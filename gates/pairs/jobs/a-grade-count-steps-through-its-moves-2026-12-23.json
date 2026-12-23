@@ -1,0 +1,96 @@
+{
+ "job": "a-grade-count-steps-through-its-moves-2026-12-23",
+ "about": "RV56 (#557, batch 18 B13; his idea 4 of 7, Wed 23 Dec): a tap on a count of the Review summary opens the first of that player's moves of that grade, says 'Brilliant 1 of 3' beside the move, and an arrow goes through the rest; any other step ends it, and nothing on the screen moves for it. With it the sideways summary's Skills line: whole names, then 'and N more'. Gate 455, every line: his phone (375x761 with 51,31) taps every count that is not zero; 320x568, 812x375 with the real side insets, 568x320 (one slot for the graph and the list) and the laptop tap three. NOT COVERED: a review whose game starts from a given position (no counts of one side), and his look on his phone.",
+ "gate": "gates/regress/455-a-grade-count-steps-through-its-moves.js",
+ "checks": [
+  "TC-RV56[a-i] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "812x375-sideways",
+   "match": "^w812h375r "
+  },
+  {
+   "name": "568x320-sideways",
+   "match": "^w568h320 "
+  },
+  {
+   "name": "laptop-1280x800",
+   "match": "^w1280h800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-tap-opens-the-first-and-says-nothing",
+   "patch": "breaks/455-the-tap-opens-the-first-and-says-nothing.diff",
+   "why": "the tree before: a tap on White's 3 Brilliants opens the first of them every time, and nothing on the screen says there are two more or takes him to them",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375-sideways",
+    "568x320-sideways",
+    "laptop-1280x800"
+   ]
+  },
+  {
+   "name": "the-arrow-follows-the-key-moments",
+   "patch": "breaks/455-the-arrow-follows-the-key-moments.diff",
+   "why": "the arrow goes to the next key moment of either player, as the star beside it does, so 'Brilliant 1 of 3' leads to a move that is not a Brilliant",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375-sideways",
+    "568x320-sideways",
+    "laptop-1280x800"
+   ]
+  },
+  {
+   "name": "the-count-forgets-the-player",
+   "patch": "breaks/455-the-count-forgets-the-player.diff",
+   "why": "a tap on White's Best moves walks through Black's as well: 1 of 9 for a count that says 5",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-walk-outlives-another-step",
+   "patch": "breaks/455-the-walk-outlives-another-step.diff",
+   "why": "after another step the walk is only hidden: back on the move it stood on, 'Brilliant 1 of 3' is there again though he left it",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375-sideways",
+    "568x320-sideways",
+    "laptop-1280x800"
+   ]
+  },
+  {
+   "name": "the-chip-pushes-the-rows",
+   "patch": "breaks/455-the-chip-pushes-the-rows.diff",
+   "why": "upright the chip makes the moves row 8 points taller, so the rows and the board move when a count is tapped and move back at the next step",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-skills-line-ends-in-dots",
+   "patch": "breaks/455-the-skills-line-ends-in-dots.diff",
+   "why": "the sideways summary's Skills line lists every skill again and ends in three dots where the room runs out, cutting a name",
+   "mustFailIn": [
+    "812x375-sideways",
+    "568x320-sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

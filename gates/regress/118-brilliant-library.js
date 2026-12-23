@@ -58,7 +58,7 @@ L.run(async()=>{
       job is for - so the library opens for him too: his one kind on the played shelf, no missed shelf, 'Practice all 1', and that button starts the
       drill on his one card with the library gone. Gate 168 covers the famous-games shelf itself. */
    const s1=await sheet(b);
-   L.say(r.lib&&r.libW>=1&&!r.top&&!!s1&&s1.shelves.join(',')==='bril-shelf-played'&&s1.chips.length===1&&s1.chips[0].k==='played|greek-gift'&&/Practi[cs]e all 1$/.test(s1.go||''),'TC-R197f one kind on one shelf: the library opens for him too (title words: '+r.libW+'), with his one kind on the played shelf and "'+(s1&&s1.go)+'"',{r,s1});
+   L.say(r.lib&&r.libW>=1&&!r.top&&!!s1&&s1.shelves.join(',')==='bril-shelf-played'&&s1.chips.length===1&&s1.chips[0].k==='played|greek-gift'&&/^Practice this one$/.test(s1.go||'')/* RE-KEYED batch 18 DR8 (his answer B on question 267): one card has its own words; it read 'Practice all 1' */,'TC-R197f one kind on one shelf: the library opens for him too (title words: '+r.libW+'), with his one kind on the played shelf and "'+(s1&&s1.go)+'"',{r,s1});
    await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000}).catch(()=>{});await b.settle(1500);
    const r2=await b.page.evaluate(()=>({lib:!!document.querySelector('[data-ct="bril-lib"]'),libW:[...document.querySelectorAll('body *')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&/^Brilliant moves by kind$/.test((x.innerText||'').trim());}).length,top:!!document.querySelector('[data-ct="pz-top"]')}));
    L.say(!r2.lib&&r2.libW===0&&r2.top,'TC-R197f Practice all starts the drill on his one card, the library gone (by hook, and by its title words: '+r2.libW+')',r2);

@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6265,5 +6265,5 @@
+    same 12 points; where two targets run into each other the room between the two marks is split half way. -1 when no mark is that near: the tap goes to the move under the
+    finger, as before. marks: [half-move index, x, y] each. */
+-const GRAPH_TAP=12;
++const GRAPH_TAP=4000;
+ function graphTapMark(marks,x,y){let k=-1,d=GRAPH_TAP;for(const m of marks){const q=Math.hypot(m[1]-x,m[2]-y);if(q<d||(k<0&&q===d)){k=m[0];d=q;}}return k;}
+ function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){

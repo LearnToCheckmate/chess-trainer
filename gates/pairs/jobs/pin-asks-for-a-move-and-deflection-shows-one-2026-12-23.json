@@ -1,0 +1,57 @@
+{
+ "job": "pin-asks-for-a-move-and-deflection-shows-one-2026-12-23",
+ "about": "Gate 496 whole. 'every card': the 13 Tactics cards read out of the bundle - each task asks for a move, the Pin card's is his sentence, and the Deflection card is one by the rules (the queen on f8 is all that stops mate on g7, the rook drags it to e8, every answer is mate at once) and by the engine (the only move that wins). The screens, at 375x761 with his insets, 320x568 and 812x375 with the real insets: both tasks on screen in full, a rook move on the Pin card told why, and the Deflection card played through. NOT COVERED: how the cards read to a learner (his look at the pictures), a real phone.",
+ "gate": "gates/regress/496-pin-asks-for-a-move-and-deflection-shows-one.js",
+ "checks": [
+  "TC-TS8"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "every card",
+   "match": "every card: "
+  },
+  {
+   "name": "kunal761",
+   "match": "kunal761: "
+  },
+  {
+   "name": "se 320x568",
+   "match": "se: "
+  },
+  {
+   "name": "sideways with the insets",
+   "match": "side-ins: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-pin-card-asks-why",
+   "patch": "breaks/496-the-pin-card-asks-why.diff",
+   "why": "the Pin card's task is the question again ('The black knight is stuck. Why?'), which no move answers",
+   "mustFailIn": [
+    "every card",
+    "kunal761",
+    "se 320x568",
+    "sideways with the insets"
+   ]
+  },
+  {
+   "name": "deflection-is-a-back-rank-trade",
+   "patch": "breaks/496-deflection-is-a-back-rank-trade.diff",
+   "why": "the old Deflection card: the rook takes on e8, on the back rank it was guarding, and is taken there",
+   "mustFailIn": [
+    "every card"
+   ]
+  },
+  {
+   "name": "the-task-is-not-folded",
+   "patch": "breaks/433-the-task-is-not-folded.diff",
+   "why": "at 320x568 the card is one line tall under its chips and the longer task is cut inside it, with no more tap to open it",
+   "mustFailIn": [
+    "se 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

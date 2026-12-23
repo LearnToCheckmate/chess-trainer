@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 10d9b2e1..dd02a73e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19825,4 +19825,6 @@ function AppMain(){
+             {/* batch 18 LS22: the second set of move buttons (first, back, LIVE, forward, last; wide screens only since #372) stood here, with a second progress
+                 strip over it. Hints, Try again and Flip left this box for the foot at LS12, and the foot carries the strip (lesson-progress). */}
++            {wide&&(()=>{const n=Math.max(0,lpHist.length-1);const cur=lpv==null?n:lpv;const sb=(lbl,fn,dis)=>(<button key={lbl} disabled={dis} onClick={fn} style={{flex:1,minHeight:36,borderRadius:8,background:'rgba(255,255,255,.09)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontWeight:800}}>{lbl}</button>);
++              return(<div style={{display:'flex',gap:6,alignItems:'center'}}>{sb('\u23EE',()=>setLpv(0),cur===0)}{sb('\u2039',()=>setLpv(Math.max(0,cur-1)),cur===0)}<span style={{minWidth:74,textAlign:'center',fontSize:13,fontWeight:800,color:'#86d99a'}}>{lpv==null?'\u25CF LIVE':('Move '+cur+'/'+n)}</span>{sb('\u203A',()=>{const nv=Math.min(n,cur+1);setLpv(nv>=n?null:nv);},cur>=n)}{sb('\u23ED',()=>setLpv(null),lpv==null)}</div>);})()}
+           </>)}
+           {null}

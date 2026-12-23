@@ -1949,6 +1949,35 @@ As a player with the phone sideways, the board is the height of the screen and e
 - Review, Rematch, New game and More are on screen, a thumb's size, and the bottom player is still on screen. (TC-PL-071c)
 - No result card covers the board. (TC-PL-071d)
 
+### US-PL-28 A clock that runs out against a side that cannot mate is a draw
+*Added in batch 18 (#557, builder seat B11), jobs/out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23. PL11, with PL5 (jobs/draws-insufficient-material-and-dead-positions): Kunal's pick of 23 Dec 2026, from the app audit (A2-02) - a queen against a lone king, his clock out, read "Time! You lose" and lowered the computer by 50.*
+As a player whose time runs out when the other side has too little left to give mate, my game is a draw and the screen tells me why.
+- A lone king, a king and one bishop and a king and one knight cannot win on time; a pawn, a rook, a queen, two knights, a knight and a bishop, or bishops on both colors can. Two knights are FIDE's rule (6.9) and lichess's; chess.com calls that a draw. (TC-PL11-01)
+- The card and the line above the board say why, whole at every size, and the computer's strength stays where it was; against a side that can still mate it is a loss on time, 50 lower, as before. (TC-PL11-03, TC-PL11-04, TC-PL11-07)
+- Pass and Play and the record of an online game follow the same rule, and the button inside the 15 seconds says Claim draw or Claim win. (TC-PL11-05, TC-PL11-06)
+- The draw by insufficient material answers exactly as it did before it was built on the same test. (TC-PL11-02)
+### US-PL-29 A game I am playing is never lost
+*Added in batch 18 (#557, builder seat B11), jobs/a-game-in-progress-survives-closing-the-app-2026-12-23. PL10: Kunal's pick of 23 Dec 2026, bug 1 of 11 of the app audit (A2-01, A2-12) - "Save a game against the computer, and a Pass and Play game, on the phone after every move ... a row at the top of Home ... The clock holds while the app is closed."*
+As a player in the middle of a game against the computer or in Pass and Play, I can close the app, or look at another screen, and find the game again.
+- Home says "Game in progress, your move" first of all, with the time I have left when there is a clock; New game offers it too; either goes straight back to the same position, moves, sides, clocks, opponent and strength. (TC-PL10-01, TC-PL10-07)
+- The clocks hold and the computer waits while I am away from the board or the app is closed; when I am back it moves once, if it is its move. (TC-PL10-03, TC-PL10-04)
+- A game that has ended is never offered back, a record the app cannot trust is not offered at all, and nothing takes a kept game's place before I have said so. (TC-PL10-02, TC-PL10-05, TC-PL10-06)
+- A lesson, a puzzle, a takeback, the promotion picker, a photo's game, Coach mode's notes and a second tab do not lose it or change it. (TC-PL10-08, TC-PL10-09, TC-PL10-10)
+- It stays on this phone: it does not go to my other devices. (TC-PL10-11)
+- Home opens, does not scroll and does not move with the row on it, from 320x568 to a computer window. (TC-PL10-07)
+### US-PL-30 I can look at the analysis in the middle of a game and go back to it
+*Added in batch 18 (#557, builder seat B11), jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23. PL12: Kunal's pick B on question 253, 23 Dec 2026, from the app audit (A2-03) - "More then Analyze opens Game review of the moves so far and the game waits: the clock holds, and Back to your game (in the place of Back to games) returns to the board."*
+As a player in the middle of a game against the computer, I can open the review of the moves so far and go back to my game as it was.
+- Both ways back on the review say Back to your game, and the time I spend there is not taken off my clock. (TC-PL12-01, TC-PL12-02, TC-PL12-07)
+- Leaving the review another way, or closing the app with it open, keeps the game on Home and on New game. (TC-PL12-03)
+- A review that fails or that I stop takes me back to my game. (TC-PL12-04, TC-PL12-05)
+- Pass and Play reviews as it did, and a review whose game has ended says Back to games. (TC-PL12-03, TC-PL12-06)
+### US-R298 The welcome and Home fit small phones held sideways
+*Added in batch 18 (#557, builder seat B11), jobs/first-open-and-home-fit-sideways-2026-12-23. HM13: Kunal's answer B on question 267, 23 Dec 2026, from the app audit (A1-07, A1-17) - "Held sideways, the welcome shows its title and all four buttons whole, clear of the home bar strip ... Home's tile captions are whole and its icons sit inside their squares; make room, do not reword."*
+As a player who holds a small phone sideways, I see the whole welcome and the whole Home.
+- Skip for now stands beside the title, the three levels are a little shorter, and all four clear the strip at the foot; upright nothing changes. (TC-HM13-01, TC-HM13-02)
+- At 568x320 every tile's caption is whole in the words it had, every icon is inside its square, and Home does not scroll, with or without a game in progress; the coach line gives its place there. (TC-HM13-03)
+- The captions and icons are the same on larger phones held sideways. (TC-HM13-04)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -2196,6 +2225,17 @@ As a player reviewing an online game I just played, the review summary shows the
 *Added #550 item (94), jobs/the-review-summary-puts-kunal-on-the-left-whichever-colour-he-played-2026-11-11 (Kunal, 11 Nov 2026: "I should always be on the left respect of whether or not it's black or white"; AUD-R08).*
 As a player reviewing a game I played as Black, my accuracy card, my count column and my Skills column are on the left, as they are when I play White; a game with no side marked mine keeps White then Black.
 - Reviewed as White: White's card and columns first; reviewed as Black: Black's first. (TC-R185a, TC-R185b)
+
+### US-R276 A count on the review summary steps through its moves
+*Added in batch 18 (#557, builder seat B13), jobs/a-grade-count-steps-through-its-moves-2026-12-23 (RV56): idea 4 of the seven Kunal picked on 23 Dec 2026, from the app audit's finding A3-15 - "A tap on a count (White's 3 Brilliants) opens the first of them and shows Brilliant 1 of 3 beside the move, with a next arrow that stays inside that grade and that player. It works for every grade." Until then the tap opened the first one every time and nothing on the screen said there were more. It goes on from US-R20 (a count names moves I can reach). The Skills line is the same job's, the lead's addition of the same day.*
+As a player reading my game's summary, I tap a number in the grade table and go through exactly those moves, one after another.
+- The tap opens the first of that player's moves of that grade, and beside the move the screen says the grade and 1 of 3. (TC-RV56b)
+- The arrow beside it goes to the next of them, in the order they were played, and to no other move; on the last one it is switched off. (TC-RV56c)
+- It works for all ten grades and for both players. (TC-RV56a, TC-RV56b)
+- Any other step ends it - forward, back, a tap on a move or on the graph, the star - and it does not come back by itself. (TC-RV56d)
+- The board, the rows and the buttons stay where they are; only the list of moves gives up some of its width. (TC-RV56e, TC-RV56f)
+- The arrow is the app's "next one" symbol, the hollow triangle with a bar: not the star, not a step triangle. (TC-RV56g)
+- With the phone sideways the summary's Skills line names as many skills as fit whole and says how many more there are; its tap opens the full panel as before. (TC-RV56h)
 
 ### US-R119 Stepping fast through a review never crashes the engine
 *Added #550 item (97), jobs/the-main-engine-worker-still-posts-go-before-the-stopped-search-answers-in-the-eval-bar-and-play-2026-11-07 (#549 antagonist A, A2-R3).*
@@ -3018,6 +3058,50 @@ As a player reading my review, a move that saved the game is not called a slip, 
 - A slip of 1.5 pawns or more whose score stands alone - the scores before and after it say otherwise - is searched again a few plies deeper before it is called one, and when the deeper answer makes it smaller the move is graded on the deeper numbers: 42...Qg3+ of one of my own games, called a Mistake, is no slip. A slip the deeper answer confirms stays as it was, and every other move keeps its grade. (TC-RV445d, TC-RV445e, TC-RV445f)
 - While that happens the waiting screen says "Checking big mistakes again", and its percent never goes back. (TC-RV445g)
 - A review I already have opens with the forced replies put right, with no new search; its doubtful slips are checked the next time the game is reviewed. (TC-RV445k)
+### US-R272 Tactics and Strategy reopen where I left off
+*Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
+As a player who leaves Tactics or Strategy half way, I come back to the tab, the motif and the idea I was on.
+- After Back and Discover, and after the app is closed and opened, the page is on the tab I left, my motif and my idea. (TC-TS7b, TC-TS7c, TC-TS7d)
+- When the motif I left on is solved, the next one I have not solved opens, round to the start; with every motif solved, the one I left on. (TC-TS7e, TC-TS7g)
+- The ticks on the motifs I have solved are not changed by it. (TC-TS7f)
+- A gallery card that opens the page does not move my place. (TC-TS7h, TC-TS7i)
+- A kept place that cannot be read opens the first motif and the first idea. (TC-TS7j)
+
+### US-R273 Tactics plays the win out, not just one move
+*Added in batch 18 (#557, builder seat B14), jobs/tactics-plays-the-win-out-2026-12-23 (TS6), idea 1 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-11): "On the 7 motifs whose gain comes a move later, the right move is followed by the forced reply and the player plays the follow-up (takes the queen, gives the mate); then the explanation shows. The other 6 motifs stay at one move." Until then the card ended after its first move, while its text described two more.*
+As a player who has found the right first move, I see Black's reply on the board and win the piece, or give the mate, myself.
+- On Fork, Skewer, Double attack, Pawn fork, Double check, Deflection and Decoy, the right move is answered on the board by itself, and the white bubble says it was good and what to do next. (TC-TS6a, TC-TS6b, TC-TS6c)
+- The explanation comes after my follow-up, and only then is the motif ticked. (TC-TS6d, TC-TS6g, TC-TS6h)
+- A wrong follow-up is handled as a wrong first move is, and Hint gives the follow-up's own hint. (TC-TS6e, TC-TS6f)
+- The other six motifs finish on their one move, as before. (TC-TS6i)
+- Leaving a card before Black's reply plays nothing on the next one. (TC-TS6j)
+- Show answer shows the move I am on: the first, or the follow-up. (TC-TS6k)
+- Each reply is the best Black has and each follow-up the best White has, by the engine. (TC-TS6n, TC-TS6o)
+
+### US-R306 A puzzle's hint is about the move I have to find now
+*Added in batch 18 (#557, builder seat B14), jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23 (PZ15), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A4-02): "The hint clears when its move has been played. On a later move, Hint writes a new one from the position on the board, by the same reading the app makes for the first move. If none can be written it says 'Good. Now finish it: look for the next forcing move.'" Until then each puzzle had one hint, for its first move: on the second it still said "mate in two" with mate in one left, or named a piece already taken. 799 of the 890 puzzles have two or more moves to find.*
+As a player who has found the first move of a puzzle, I tap Hint and it helps me with the second.
+- Once a hint's move is played the hint is gone. (TC-PZ15h)
+- Hint on a later move says something new, read from the position on the board then: the piece to take, the check to look for, how far the mate is. (TC-PZ15b, TC-PZ15f, TC-PZ15i)
+- Over every later move of every puzzle, no hint names a piece that is gone or a mate that is nearer than it says. (TC-PZ15c, TC-PZ15d)
+- No hint sends me to another piece while the move is a capture, a check, a new queen or a way out of check. (TC-PZ15e)
+- A wrong move on the way keeps that hint under the line that says why. (TC-PZ15j)
+- Where there is nothing to read, it says "Good. Now finish it: look for the next forcing move." (TC-PZ15k)
+
+### US-R307 Every Tactics card asks me for a move, and the Deflection card shows a deflection
+*Added in batch 18 (#557, builder seat B14), jobs/pin-asks-for-a-move-and-deflection-shows-one-2026-12-23 (TS8), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A6-05 and A8-13): "(1) Pin: 'White to play. The black knight is pinned to its king and cannot run. Win it with your cheapest piece.' The why stays for the hint and the answer. (2) Deflection: a new position in which a sacrifice drags a defender off the square or piece it guards, with its answer reworded to match." Until then the Pin card asked "Why?", which no move answers, and the Deflection card was a trade on the back rank, the same idea as the Back-rank mate card.*
+As a player on the Tactics page, I am always asked for a move, and each card shows the idea it is named after.
+- Each of the 13 tasks asks for a move; the Pin card's is his sentence, and the why is in its hint and its answer. (TC-TS8b, TC-TS8c, TC-TS8g)
+- On the Deflection card one black piece stops the mate; my rook drags it to another square, and the mate it stopped is there. (TC-TS8d, TC-TS8h, TC-TS8j)
+- Whatever Black answers is mate at once, and no other first move wins. (TC-TS8e, TC-TS8f)
+- A rook move on the Pin card that keeps the pin is told why it is not the one. (TC-TS8i)
+### US-R292 What a lesson says is true of the board, and Gambits & Traps has one name
+*Added in batch 18 (#557, builder seat B6), jobs/two-lesson-notes-and-one-name-for-gambits-2026-12-23 (LS21): Kunal's answer B on question 267, 23 Dec 2026 (all the app audit's other fixes), from two of its findings (A8-12, A5-13). The Caro-Kann: Classical lesson said "Recapture toward the center." at 3.Nc3, before anything had been taken, and the Marshall Gambit said 9.Bd6 stops castling long, where the bishop covers f8 and stops castling short. Discover's tile read Gambits, and the page it opens and a lesson's count box Gambits & Traps.*
+As a player going through a lesson, the note under a move is true of the board I am looking at, and a group of lessons has one name wherever I meet it.
+- A note that begins with "Recapture" or "Take" is on a move that takes something, over every note of every lesson. (TC-LS21b)
+- A castling side a note names is the side the board allows: a side that will castle still can, and a move said to stop castling hits a square the king would cross. (TC-LS21c)
+- The Caro-Kann: Classical says "Defend e4 and develop." at 3.Nc3; the Marshall Gambit says 9.Bd6 stops castling short. (TC-LS21f, TC-LS21g)
+- Discover's tile, the page it opens and a lesson's count box all say Gambits & Traps, and the tile holds the whole name at every size. (TC-LS21d, TC-LS21e)
 ### US-R274 Coach's take names the move that really cost the game
 *Added in batch 18 (#557, builder seat B12), jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23 (RV53), one of the app audit's bugs he picked on Wed 23 Dec 2026 (finding A8-03): the summary of a lost endgame named 62...h5 "a game-deciding swing", a move the review grades Excellent with Black already winning.*
 As a player reading the summary of a reviewed game, the toughest moment Coach's take names is the slip that cost the most, so it is the move worth looking at first.
@@ -3032,6 +3116,44 @@ As a player who has just reached a new rank, I go on to the next rank's puzzles 
 - Under it, quieter, Stay in Novice closes the card and leaves me on the puzzle I solved; in Free play it reads Stay in free play. (TC-PZ12b, TC-PZ12e, TC-PZ12f)
 - On the last rank there is no next one: the card keeps its one button, Continue. (TC-PZ12g)
 
+### US-R293 A tap on a mark of the review graph opens that mark's own move
+*Added in batch 18 (#557, builder seat B8), jobs/graph-tap-goes-to-the-nearest-mark-2026-12-23 (RV59): Kunal's answer B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes), from its finding A3-01 - a tap on the middle of the red mark of 15...Nxd7 opened 16.Qb8+, because every mark had a round target 24 points across, the marks of two moves in a row stand 10 points apart and the later one lay on top: 3 of the reference game's 11 marks opened the move after them. The graph takes the tap as one surface now (graphTapMark).*
+As a player looking at the graph of a reviewed game, I tap a mark and get that move, however close the next mark is.
+- A tap on the middle of any mark opens that mark's own move, upright, in the More sheet of a short phone, sideways and on a laptop; a missed Brilliant's hollow ring is a mark too. (TC-RV59c, TC-RV59h)
+- Between two marks closer than 24 points the tap goes to the nearer one. (TC-RV59a, TC-RV59d)
+- Away from every mark it goes to the move under my finger, and drawing a finger along the graph changes no move, as before. (TC-RV59e, TC-RV59f)
+- With a keyboard or a screen reader each mark is still a button named by its grade and move, and opens its own move. (TC-RV59g)
+### US-R294 The drill's words fit one card, and a solved card keeps an even row of buttons
+*Added in batch 18 (#557, builder seat B8), jobs/drill-words-for-one-card-and-an-even-button-row-2026-12-23 (DR8): Kunal's answer B on question 267, 23 Dec 2026, from two findings of the app audit - A4-08 (a run of one Brilliant began at "Practice these 1" and ended "That's all 1 brilliant moves: you found 0 of 1." behind a party popper, in the green of a win) and A4-09 (after a solve the drill's row was Analyze, Reset, a hole 100 points wide, Flip). The words are one function (drillEndTxt); in the row Analyze takes Hint's place, Show and Reset keep theirs.*
+As a player practising one card, I read words written for one card, and I am only congratulated when I found something.
+- The button reads "Practice this one"; for more cards it counts them. (TC-DR8b)
+- The end of a run of one card says "That was the only card: you found it." or "That was the only card: not this time."; on a short phone "Only card: you found it". (TC-DR8a, TC-DR8c, TC-DR8d)
+- The party popper and the green card come only when at least one card was found. (TC-DR8a, TC-DR8c)
+- After a solve the row keeps four filled places where they were - Analyze, Show switched off, Reset, Flip - upright, sideways and on a laptop; with the bubble closed Show is the eye that opens the explanation again. (TC-DR8f, TC-DR8g)
+- On a card that ends in mate the play button is in Show's place, and the place is never empty while the line is worked out. (TC-DR8h)
+- The board does not move, and the end card covers no part of it. (TC-DR8e, TC-DR8j)
+### US-R295 The review's wait line counts moves, a long name stays on the screen, and the engine's line has the right move numbers
+*Added in batch 18 (#557, builder seat B8), jobs/review-wait-line-long-names-and-engine-line-numbers-2026-12-23 (RV62): Kunal's answer B on question 267, 23 Dec 2026, from three findings of the app audit - A3-06 (a 17-move game read "Analyzing move 1 of 33", and every length was promised "about 20 seconds in all"), A3-07 (a 40-letter name with no space ran 200 points past the summary's right edge with no dots) and A8-10 (at 18...Bb7+ of a drawn game the engine's line read "17. Kb5", because the same position after 16...Bb7+ had been looked at first).*
+As a player reading a review, the numbers and names I am shown are the ones of my game.
+- While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
+- On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
+- The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
+### US-R283 The Account sheet fits every screen, and its title and Close stay put
+*Added in batch 18 (#557, builder seat B2), jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23 (AC9): Kunal's pick B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes in this batch), from findings A7-06 and A7-09 - "The Account sheet is never taller than the screen less its safe areas: it scrolls inside, with its title and Close fixed at the top, signed in, signed out, on the sign out step and on the delete step", and "Manage subscription, Sign out, Delete account and the sign out step's two buttons are 44 points tall." Until then, held sideways, the delete step ran from 43 points above the screen to 43 below it with 9 of the Close's 44 points showing, and the five buttons were 38 tall.*
+As a player opening the Account sheet, however I hold the phone, I can always read its title, reach its Close and get to its last button.
+- The sheet stays inside the screen and clear of the notch and the home bar; what does not fit scrolls inside it, under the title and the Close. (TC-AC9b, TC-AC9c, TC-AC9d)
+- Sign out and Delete account open their step at its top, so its question is the first thing I read. (TC-AC9e)
+- Every button on the sheet is 44 points tall or more. (TC-AC9f)
+- The Close closes it from every step, and nothing is signed out or deleted by it. (TC-AC9g, TC-AC9h)
+### US-R281 Nothing saved on my phone can stop the app from opening
+*Added in batch 18 (#557, builder seat B1), jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23 (HM12): Kunal's answer B on question 267, 23 Dec 2026, all of the app audit's other fixes; the finding is A7-01. With the mistakes list holding the word null, or the badges or the followed accounts holding a number, the app said "Something went wrong" at every start, and Reload brought the same screen back, because the value was still there. A player could be locked out for good, and most of these values follow the account to a second device.*
+As a player, whatever has gone wrong in what the app saved, it opens, and nothing I have that is still good is lost.
+- Any one saved value of the wrong kind, or cut off in the middle, and Home opens; that part starts empty. (TC-HM12a, TC-HM12b, TC-HM12c, TC-HM12e)
+- A list with one bad entry keeps all its good ones, my imported games too. (TC-HM12d, TC-HM12m)
+- What was bad is not thrown away: it is kept as it was, under another name, in a full store as well. Signing out takes it away with the rest. (TC-HM12d, TC-HM12e, TC-HM12i, TC-HM12j)
+- What is good is not touched: not one letter of it changes when the app starts. (TC-HM12f, TC-HM12g, TC-HM12h)
+- A bad value in my account is not taken over the good one on this phone. (TC-HM12k, TC-HM12l)
+- If the app stops at the same screen twice in a row, that screen offers to reset this device's data. It asks first, it is never there the first time, my look and sound settings stay, and signed in my progress comes back from my account. (TC-HM12n, TC-HM12o, TC-HM12p, TC-HM12q, TC-HM12r)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
@@ -3135,6 +3257,15 @@ As a player on Home, tapping the coach line opens my coach's plan - Today's plan
 *Added #554 B2, jobs/the-lesson-complete-more-control-is-a-62x22-tap-target-2026-11-27 (the #553 auditor's finding).*
 As a player reading a lesson note that does not fit its box, a tap on the small "more" chip - and anywhere in the 44-point square round it - opens the whole note.
 - At his phone, the small phone and the shorter column, the 44 square round the chip lies inside the note box and a tap on its bottom edge opens the note; the board does not move. (TC-R470a..c)
+
+### US-R289 After practice a lesson keeps its own move buttons
+*Added in batch 18 (#557, builder seat B5), jobs/one-set-of-move-buttons-in-lessons-2026-12-23 (LS22): one of the 47 audit fixes Kunal picked on question 267, 23 Dec 2026 (A5-11). Until then practice on a phone held sideways and on a computer drew a second row in the column - first, back, LIVE, forward, last, thin and 36 tall - and that row was the only way to step back once practice was over.*
+As a player who has just finished a lesson's line, I step back through it with the same two triangles I used in the demo.
+- Before, during and after practice there is one set of move buttons and no LIVE, upright, sideways and on a computer. (TC-LS22b)
+- When practice is over Back a move stands at the left end of the lesson's row and Forward a move at the right end, solid triangles of 44, and they step the whole run one move at a time, each switched off at its own end. (TC-LS22c, TC-LS22d, TC-LS22e)
+- The board does not change size or place while I step, and upright the moves line keeps every move, with the one on the board marked. (TC-LS22f, TC-LS22g)
+- A run that ended another way - a mate that is not the lesson's, or a line that plays on to its mate - steps through what was played. (TC-LS22h)
+- Playing Black, the line that says what the bulb costs is there before my first move, and switching the bulb on and off before that move costs me nothing. (TC-LS22i)
 
 ### US-R260 The Play moves panel's step buttons are easy to hit when the phone is sideways
 *Added #554 B2, jobs/sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25 (filed by #553 seat B2).*
