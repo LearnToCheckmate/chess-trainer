@@ -1,6 +1,6 @@
 {
  "job": "a-puzzle-hint-is-about-the-move-now-needed-2026-12-23",
- "about": "Gate 495 whole. 'every puzzle': the shipped pzHintAt at every later move of all 890 puzzles (node), each sentence checked by the gate's own reading of the board - the pieces it names stand where it says, the mate length holds, and it is about the move needed. The screens, at 375x761 with his insets, 320x568 and 812x375 with the real insets: the first training puzzle's hint is gone once its move is played, Hint on the second move says mate in one in the white bubble, a wrong second move keeps that hint, and a pawn ending falls back to his sentence and names the pawn one step from the queen. NOT COVERED: the Daily puzzle and the online packs (they come over the network; the same function), a real phone.",
+ "about": "Gate 495 whole. 'every puzzle': the shipped pzHintAt at every later move of all 890 puzzles (node), each sentence checked by the gate's own reading of the board - the pieces it names stand where it says, the mate length holds, and it is about the move needed. The screens, at 375x761 with his insets, 320x568, 812x375 with the real insets and a laptop at 1280x800 (its own Hint button): the first training puzzle's hint is gone once its move is played, Hint on the second move says mate in one in the white bubble, a wrong second move keeps that hint, and a pawn ending falls back to his sentence and names the pawn one step from the queen. NOT COVERED: the Daily puzzle and the online packs (they come over the network; the same function), a real phone.",
  "gate": "gates/regress/495-a-puzzle-hint-is-about-the-move-now-needed.js",
  "checks": [
   "TC-PZ15"
@@ -22,6 +22,10 @@
   {
    "name": "sideways with the insets",
    "match": "side-ins: "
+  },
+  {
+   "name": "a laptop",
+   "match": "laptop: "
   }
  ],
  "breaks": [
@@ -33,7 +37,8 @@
     "every puzzle",
     "kunal761",
     "se 320x568",
-    "sideways with the insets"
+    "sideways with the insets",
+    "a laptop"
    ]
   },
   {
@@ -52,7 +57,8 @@
     "every puzzle",
     "kunal761",
     "se 320x568",
-    "sideways with the insets"
+    "sideways with the insets",
+    "a laptop"
    ]
   }
  ],
