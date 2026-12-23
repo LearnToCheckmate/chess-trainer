@@ -11776,7 +11776,7 @@ function AppMain(){
     if(at){setDemoPlaying(false);setLearnLine(at.line);setLearnLabel(at.label);
       if(at.src!==op){setLearnNotes(at.src.notes||[]);setLearnPlans(at.src.plans||op.plans||'');setLearnIdea(at.src.idea||op.idea||'');setLearnArrows(at.src.arrows||null);}
       if(at.p==='d')setDemoPly(at.k);
-      else{learnRepRef.current=(at.rep.miss&&at.rep.at!==lessonSit())?{...at.rep,miss:false,was:true}:at.rep;learnKeyRef.current=at.key;const _ms=at.n?{g:at.g,n:at.n}:MISS0;lessonMissRef.current=_ms;setLessonMiss(_ms);/* LS29 */if(at.free)freeSet({...FREE0,...at.free});setLearnPhase('practice');setOpenMsg(at.msg);setOpenStep(at.k);setGame(at.g);setLastMv(at.lm);setFlip(at.flip);if(at.free)exactReady(op,at.g,at.msg===MATE_WAIT?(op.stages?stageIntro(op.stages,0):''):at.msg);}}
+      else{learnRepRef.current=(at.rep.miss&&at.rep.at!==lessonSit())?{...at.rep,miss:false,was:true,at:undefined}:at.rep;learnKeyRef.current=at.key;const _ms=at.n?{g:at.g,n:at.n}:MISS0;lessonMissRef.current=_ms;setLessonMiss(_ms);/* LS29 */if(at.free)freeSet({...FREE0,...at.free});setLearnPhase('practice');setOpenMsg(at.msg);setOpenStep(at.k);setGame(at.g);setLastMv(at.lm);setFlip(at.flip);if(at.free)exactReady(op,at.g,at.msg===MATE_WAIT?(op.stages?stageIntro(op.stages,0):''):at.msg);}}
     UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
   const galOpening=(i)=>selectOpening(i,{card:1});
