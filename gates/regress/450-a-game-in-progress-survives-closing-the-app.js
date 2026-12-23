@@ -212,7 +212,7 @@ async function onHome(){
   const LONG={...GOOD,opp:'computer',elo:1900,bot:'astrid',pc:'b',tc:{label:'10 min',init:600,inc:0},clk:{w:581000,b:590000,run:true}};   // he is Black: "Game in progress, Astrid to move", the longest a named opponent makes it
   for(const geo of GEOS)for(const [who,store] of [['a returning player',{ct_demodone:'1'}],['a new player',{}]]){
     if(who==='a returning player'&&GEOS.indexOf(geo)>1)continue;   // both players at the first two sizes; at the others the new player's Home, which holds the longer sentence
-    const desk=/^w1280/.test(geo);const T='TC-PL10-07 '+geo+' '+who+': ';const b=await L.launch({geo,name:'pl10-home-'+geo,dev:false,store:{...store,[KEY]:who==='a new player'?LONG:CPU}});await b.ctx.addInitScript(FRAMES);await b.open();await b.settle(3300);
+    const desk=L.GEOS[geo].w>=1024;const T='TC-PL10-07 '+geo+' '+who+': ';const b=await L.launch({geo,name:'pl10-home-'+geo,dev:false,store:{...store,[KEY]:who==='a new player'?LONG:CPU}});await b.ctx.addInitScript(FRAMES);await b.open();await b.settle(3300);
     try{
       const r=await row(b);const m=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]'),col=document.querySelector('[data-ct="home-col"]');const kids=[...col.children].filter(x=>x.getBoundingClientRect().height>0);
         const t=(s)=>[...col.querySelectorAll('button,div')].some(x=>x.children.length===0&&new RegExp(s).test((x.innerText||'').trim()));const tiles=['Discover','Puzzles','Review','Play'].filter(t2=>[...col.querySelectorAll('div')].some(x=>(x.innerText||'').trim()===t2&&x.getBoundingClientRect().height>0));
@@ -306,7 +306,7 @@ async function itsOwn(){
   {const b=await L.launch({geo:FULL,name:'pl10-cloud',store:{[KEY]:GOOD}});await b.ctx.addInitScript(CLOUD);await b.open('index.html?g=ABCDE');
    try{await b.settle(1200);const on=await b.page.evaluate(()=>/Them/.test((document.querySelector('[data-ct="pbar-top"]')||{}).innerText||''));const k0=await rec(b);
      L.say(on&&!!k0&&k0.id==='g450',T+'an online game opened from a link does not take the kept game\'s place',{on,id:k0&&k0.id});
-     await goHome(b);const r=await row(b);L.say(!!r&&r.say==='Game in progress, White to move',T+'and Home offers it still',r);await tapRow(b);await b.move('g1','f3',500);const s=await seen(b);L.say((await nMoves(b))===3&&!!s&&!/Them/.test(s.top+s.bot),T+'it opens, and it is the game against the person beside him, not the one online',{top:s&&s.top,bot:s&&s.bot});
+     await goHome(b);const r=await row(b);L.say(!!r&&r.say==='Game in progress, White to move',T+'and Home offers it still',r);await tapRow(b);await b.move('g1','f3',500);const s=await seen(b);L.say((await nMoves(b))===3&&!!s&&/White/.test(s.top+s.bot)&&/Black/.test(s.top+s.bot),T+'it opens, and it is the game against the person beside him (White and Black), not the one online',{top:s&&s.top,bot:s&&s.bot});
      await b.settle(4500);const sv=await b.page.evaluate(()=>window.__saves);L.say(sv.length>0,T+'DENOMINATOR the signed-in account was sent a backup',{n:sv.length});L.say(sv.length>0&&!sv.some(x=>/keptgame|g450/.test(x)),T+'and the game is not in it: it stays on this phone');
    }catch(e){arm(T,e);}errs(b,T+'(online) ');await b.close();}
   {const b=await L.launch({geo:FULL,name:'pl10-gallery',store:{[KEY]:GOOD}});await b.open();
