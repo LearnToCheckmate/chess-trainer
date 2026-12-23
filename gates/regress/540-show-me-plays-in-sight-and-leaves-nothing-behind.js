@@ -1,0 +1,65 @@
+'use strict';
+// GEOMETRY: his phone (kunal761, 375x761 with insets, R19), the shortest named phone (se, 320x568), where the bubble under the board has the least room, and his phone sideways (812x375 with the
+// real insets), where the sentence is beside the board. CT_G540_GEOS picks them.
+// THE ENGINE BRANCH: every launch passes ct_pool '3'. The game's review is recorded; what the live engine is asked is counted (its timed 'go' messages: a line's search
+// is one; the evaluation bar's own 'go depth 12' at each position shown is not), never what it answers.
+// gates/regress/540-show-me-plays-in-sight-and-leaves-nothing-behind.js - RV76. TC-RV76a..e. US-R354.
+//
+// WHY [batch 18, jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23; run question q27, item 8, the orchestrator's answer A]: on a move where he missed a brilliant one, Show
+// me played it behind the grade sheet, waited for a search of its own although the review holds the line, and switched the best move's green arrow on, which stood on the board after the line had
+// played, on that move and on every later one.
+//   a  the line plays in sight: while it plays nothing stands over the board (since RV64 the words are in the bubble under it)
+//   b  it is the review's own line, move for move, twice, and starts at once: no search is asked for from the tap to its end
+//   c  when it ends the board is the game's again and there is no arrow of the best move on it; the row under the move still names the line
+//   d  stopped by Next in the middle, no arrow is left, there or on the move he goes back to
+//   e  a review from before the lines were kept has none: then the engine is asked, and the line plays
+// THE INSTRUMENT: the chip by its spoken name, the board by the pieces on its squares, the arrow by its colour in the board's own drawing; no hook this change added (#432).
+// NOT COVERED: the drill of missed brilliants (gate 185, 413), Best and Play it out, which still search (gates 477, 501), real touch.
+// CONTROLS: gates/pairs/jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23.json.
+process.env.CT_EXTRACT_ALLOW_STALE='1';
+const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
+const G=JSON.parse(fs.readFileSync(path.join(__dirname,'..','brilliant-fixed-tests.json'),'utf8')).regrade;   // gate 83's game: 23.bxc6 walks past 23.Reb1
+const res=E.loadSANs(E.parsePGN(G.pgn)),sans=res.plies.map(p=>p.san),AT=45;
+// the engine's lines at the two positions round 23.bxc6 (Stockfish 18 lite, depth 16), as a review keeps them (pvU); every other position has none
+const PRE=LINE_PRE,POST=LINE_POST;
+const key=(s)=>{let h=5381;const str=s.join(' ')+'|sf18c';for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return 'g'+h.toString(36)+'-'+s.length;};   // chess.jsx evalCacheKey, as gates 82 and 83 have it
+const store=(lines)=>{const pvU=Array.from({length:sans.length+1},()=>null);if(lines){pvU[AT-1]=PRE;pvU[AT]=POST;}
+  return {ct_ccuser:'kunal2023',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G.pgn,white:'Kunal2023',black:'WataGwaan76',wr:'win',tc:'blitz',date:1793640000000}]},ct_pool:'3',
+    ct_evalcache:{[key(sans)]:{...G.cache,...(lines?{pvU}:{}),at:Date.now()}},ct_mybrilliancies:[],ct_bril_rule:'2',ct_missed_bril:'1'};};
+const occ=(g)=>g.board.flat().map(p=>p?'x':'.').join('');
+const states=(()=>{let g=res.positions[AT-1];const o=[occ(g)];for(const u of PRE.slice(0,5)){g=E.makeMove(g,E.uciToMove(g,u));o.push(occ(g));}return o;})();
+const COUNT=()=>{window.__go=0;window.__any=0;const pm=Worker.prototype.postMessage;Worker.prototype.postMessage=function(m,...a){if(typeof m==='string'&&/^go\b/.test(m)){window.__any++;if(/^go (?:nodes|movetime) /.test(m))window.__go++;}return pm.call(this,m,...a);};};
+// one reading of the screen: the board's men (his way up), what stands over it, the best move's arrow
+const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
+  const kids=[...g.children].slice(0,64),flip=/h/.test(kids[56].innerText||'');let o=kids.map(k=>k.querySelector('img')?'x':'.');if(flip)o=o.reverse();const b=g.getBoundingClientRect();
+  const over=['rev-grade-sheet','rev-side-bubble','rev-line-bubble','rev-sheet'].map(k=>[k,document.querySelector('[data-ct="'+k+'"]')]).filter(([,e])=>{if(!e||getComputedStyle(e).visibility==='hidden')return false;const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&q.left<b.right-1&&q.right>b.left+1&&q.top<b.bottom-1&&q.bottom>b.top+1;}).map(([k])=>k);
+  const green=[...document.querySelectorAll('svg *')].filter(e=>/^(#5bd16a|rgb\(91, 209, 106\))$/i.test(e.getAttribute('fill')||e.getAttribute('stroke')||'')).length;
+  const row=[...document.querySelectorAll('[data-ct="rev-bestline"]')].find(e=>e.getBoundingClientRect().height>0);
+  return {occ:o.join(''),over,green,row:row?(row.innerText||'').replace(/\s+/g,' ').trim():null,go:window.__go,any:window.__any,cards:[...document.querySelectorAll('[data-ct="rev-lines"]')].filter(e=>e.getBoundingClientRect().height>0).every(e=>e.getAttribute('data-state')==='ready'),ply:(document.querySelector('[data-ct="rev-compact"]')||{getAttribute(){return null;}}).getAttribute('data-ply'),t:Math.round(performance.now())};};
+const CELLS={kunal761:{geo:'kunal761'},se:{geo:'se'},side:{geo:'w812h375',realInsets:'0,21,47,47'}};
+L.run(async()=>{
+  L.say(PRE[0]==='e1b1'&&states.length===6&&new Set(states).size>=5,'TC-RV76 PRECONDITION the kept line starts with the missed 23.Reb1 and is five legal moves ('+PRE.slice(0,5).join(' ')+')');
+  for(const cn of (process.env.CT_G540_GEOS||'kunal761,se,side,old').split(',')){const old=cn==='old',C=old?CELLS.kunal761:CELLS[cn];if(!C)throw new Error('unknown cell '+cn);const P=(old?'kunal761, a review with no lines':cn)+' ';
+    const b=await L.launch(Object.assign({},C,{geo:C.geo,name:'g540-'+cn,store:store(!old)}));await b.ctx.addInitScript(COUNT);const rd=()=>b.page.evaluate(READ);
+    try{await b.open();await b.tile('Review');await b.settle(1000);await b.page.locator('[data-ct="game-row"]').first().click({timeout:8000});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await R.startReview(b);await R.goPly(b,AT);await R.gradeSheet(b,true);
+      // the engine is let finish what the screen asked of it
+      let q=-1,still=0;for(let t=0;t<40000&&still<1500;t+=250){const g=await rd();if(g.any===q&&g.cards)still+=250;else{q=g.any;still=0;}await b.page.waitForTimeout(250);}
+      const m0=await rd(),chip=b.page.locator('button[aria-label^="A brilliant move was here: "]').first();const there=await chip.isVisible().catch(()=>false);
+      L.say(there&&m0.occ===occ(res.positions[AT])&&m0.green===0&&still>=1500,P+'TC-RV76 DENOMINATOR 23.bxc6 is on the board, Show me is offered, no arrow of the best move is there and the engine is still',{there,green:m0.green,still});
+      if(!there){await b.close();continue;}
+      await chip.click();const t0=m0.t,seen=[];let end=null;
+      for(let k=0;k<700;k++){const m=await rd();if(!seen.length||seen[seen.length-1].occ!==m.occ||m.over.length||m.green)seen.push(m);const played=seen.filter(x=>x.occ===states[5]).length>=2||seen.length>9;if(played&&m.occ===m0.occ){if(end===null)end=m.t;if(m.t-end>1200)break;}else end=null;await b.page.waitForTimeout(40);}
+      const z=await rd();if(process.env.CT_G540_SHOT&&!old)await b.shot(process.env.CT_G540_SHOT+'-'+cn+'-after-the-line');
+      const first=seen.find(x=>x.occ===states[1]);const order=[];for(const x of seen)if(states.includes(x.occ)&&order[order.length-1]!==x.occ)order.push(x.occ);const want=states.filter((s,i)=>i===0||s!==states[i-1]),twice=want.concat(want);
+      if(!old){
+        L.say(seen.length>4&&seen.every(x=>!x.over.length),P+'TC-RV76a while it plays nothing stands over the board ('+seen.length+' changes read)',seen.filter(x=>x.over.length).slice(0,3).map(x=>x.over));
+        L.say(!!first&&order.join()===twice.join(),P+'TC-RV76b the line on the board is the review\'s own, '+want.length+' positions in order, played twice',{got:order.length,want:twice.length});
+        L.say(z.go===m0.go&&!!first&&first.t-m0.t<1200,P+'TC-RV76b it starts at once, 23.Reb1 on the board '+(first&&(first.t-m0.t))+' ms after the tap, and no search for a line is asked for ('+(z.go-m0.go)+')',{go:[m0.go,z.go]});
+        L.say(z.occ===m0.occ&&z.green===0&&/^best line 23\. ?Reb1\b/.test(String(z.row||'').replace(/[\u2654-\u265f]\s?/g,'R').replace(/RR/g,'R')),P+'TC-RV76c at its end the game\'s own position is back, no arrow of the best move is left ('+z.green+') and the row names the line ("'+String(z.row||'').slice(0,40)+'")',{green:z.green,row:z.row});
+        // stopped in the middle: played again, and Next while it plays
+        await chip.click();await b.page.waitForTimeout(1500);const mid=await rd();await b.page.locator('[aria-label="Next move"]').first().click();await b.settle(900);const n1=await rd();await b.page.locator('[aria-label="Previous move"]').first().click();await b.settle(900);const n2=await rd();
+        L.say(mid.occ!==m0.occ&&n1.occ===occ(res.positions[AT+1])&&n2.occ===m0.occ&&n1.green===0&&n2.green===0,P+'TC-RV76d stopped by Next, the game\'s next position is on the board and no arrow is left, there or back at 23.bxc6 ('+n1.green+', '+n2.green+')',{mid:mid.occ!==m0.occ,ply:[n1.ply,n2.ply]});
+      }else L.say(!!first&&z.go>m0.go&&z.green===0,P+'TC-RV76e the engine is asked ('+(z.go-m0.go)+' searches), the line plays from 23.Reb1 and no arrow is left',{go:[m0.go,z.go],first:!!first,green:z.green});
+    }catch(e){L.say(false,P+'the walk stopped: '+String(e&&e.message||e).slice(0,200));}
+    L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,P+'zero app errors',b.errs.slice(0,3));await b.close();}
+},'540-show-me-plays-in-sight-and-leaves-nothing-behind');

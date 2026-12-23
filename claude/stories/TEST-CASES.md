@@ -3099,3 +3099,12 @@ the day's edge is his midnight. Its controls are the breaks of gates/pairs/jobs/
 | id | story | what it asserts |
 |---|---|---|
 | TC-PZ17 | US-R310 | Gate 500. (a) The first solve of the day counts: Solved!, a streak of 1, one solve's XP, one step of the day. (b) Solved again nine times with Reset, each says 'Practice run: already counted today.' and adds nothing, and there is no On a Roll badge; (c) opened again with Previous or in Free play it is practice too. (d) Other puzzles count. (e) A wrong try in a practice run leaves the streak. (f) At 8.30 in the evening and at two minutes to midnight in New York it is still practice; two minutes after midnight it counts again. (g) Finished first with the answer shown: no rank, its XP and streak; again the same day, practice. (h) An online puzzle follows the same rule. (i) Two phones on one account share the day's puzzles. (j) The line is whole in its bubble and the board stays. 375x761 with his insets runs all of it; 320x568, 812x375 with his real side insets and 1280x800 a, one replay and j. |
+
+## Registered at batch 18 from the gate's own source - Show me plays in sight and leaves nothing behind (gates/regress/540-show-me-plays-in-sight-and-leaves-nothing-behind.js)
+
+RV76 (batch 18, B4). Story US-R354, jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23. Gate 83's game of 3 Nov 2026 from its recorded review, with the engine's two lines round 23.bxc6 added as a
+review keeps them. Pairs: gates/pairs/jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23.json.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-RV76 | US-R354, US-R106 | Gate 540 at 375x761 with his insets, 320x568 and 812x375 with the real insets, at 23.bxc6, where 23.Reb1 was the brilliant move; the live engine is let finish first and its searches are counted. (a) while the line plays no sheet or bubble stands over the board; (b) the positions on the board are the review's own line in order, twice, 23.Reb1 stands on the board within 1.2 s of the tap and not one search is asked for until the end; (c) then the game's position is back, no green arrow is drawn on the board and the row still names the line from 23.Reb1; (d) Next in the middle of a second play: the next position is on the board, and no arrow is left there or back at 23.bxc6; (e) a stored review with no lines, 375x761: the engine is asked, the line plays from 23.Reb1 and no arrow is left. |
