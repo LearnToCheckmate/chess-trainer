@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
+index efed2b0..5da68da 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13836,5 +13836,5 @@
-            the group (a tap opens the list of the group's lessons) and Next (_lessonSideCount). Under 360 of footer Flip and Analyze are rows in the More
-            sheet, as upright under 360 (lessonRow7s, which is lessonRow7 upright). */
+@@ -14186,5 +14186,5 @@ function AppMain(){
+            the group (a tap opens the list of the group's lessons) and Next (_lessonSideCount). Under 360 of footer Analyze is a row in the More sheet
+            (lessonRow7s, which is lessonRow7 upright), and under 310 Flip too (lessonRowFlip, LY30). */
 -        const _lsd=lessonSide&&!inFlow;const _fl=_lsd?Math.round(_grpPad+boardPx+(_edge?0:3)+12):0;
 +        const _lsd=lessonSide&&!inFlow;const _fl=0;
          /* batch 18 LS12, the audit's gap of 23 Dec (auditGap_2026_12_23 on the job): THE FOOT'S LEFT EDGE FOLLOWS THE BOARD THROUGH THE SIDE INSETS. _fl is a

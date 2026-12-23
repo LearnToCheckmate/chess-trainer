@@ -275,3 +275,4 @@
 366	365	raise	2026-12-23	557	build__1797783639411	RV55 (batch 18, B10): gate 446 - a game read only part of the way says so	-	2c4e88b525fc
 367	366	raise	2026-12-23	557	build__1797783639411	RV54 (batch 18, B10): gate 447 - a pasted game is read move for move, however deep its side lines	-	02acdc06725a
 368	367	raise	2026-12-23	557	build__1797783639411	RV57 (batch 18, B10): gate 448 - a pasted game stays in the list	-	91c8a12b026d
+371	368	raise	2026-12-23	557	build__1797783639411	LS16, LS15 and LY30 (batch 18, B5): gates 456, 457 and 466 - lesson numbers follow the page; more help on each miss; sideways screens clear of both side strips	-	f4118199855c
