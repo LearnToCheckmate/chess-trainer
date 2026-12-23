@@ -3389,6 +3389,10 @@ function rtLadder0(a,ctx,V,L,w8only){
      missed capture leads, as it did. */
   const loses=F?rtLostQ(F,post)>=1:((a.gist||{}).left||[]).length>0;const lefts=!loses?[]:F?rtLefts(post,M,mv):a.gist.left;
   if(take3&&!loses)return take3;
+  /* RV74 (gate 133 F2): WHAT HE COULD HAVE WON COMES FIRST WHEN IT IS MUCH MORE THAN WHAT HE NOW LOSES, a piece's worth or more: over 19.Bh4, with 19.Nxg5 taking a queen for a knight, the sentence spoke of a
+     knight short of guards and left the queen behind the tap. Both counted along the engine's lines, or on the board where there is no sheet. */
+  const won3=!take3?0:F?F.best.line.net:(()=>{try{const t=pre.board[bm.tr][bm.tc];return (SEEVAL[t.t]||0)-seeSq(makeMove(pre,bm),bm.tr,bm.tc,Ot);}catch(e){return 0;}})();
+  if(take3&&won3-(F?rtLostQ(F,post):lefts.reduce((x,l)=>Math.max(x,l.v||0),0))>=3)return take3;
   // W2: a piece of the mover's that can now be taken for less than it costs, the exchange counted to its end (seeSq)
   for(const lf of lefts){if(small)continue;const cap=pre.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);const sqrc=[8-(+lf.sq[1]),'abcdefgh'.indexOf(lf.sq[0])];
     const on=!!(rep&&rep.tr===sqrc[0]&&rep.tc===sqrc[1]);

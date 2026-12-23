@@ -1,7 +1,7 @@
 'use strict';
 // GEOMETRY: the sentences do not depend on the screen; the screen arm reads the words on his phone (kunal761, 375x761 with insets, R19).
 // THE ENGINE BRANCH: the screen arm passes ct_pool '3' (the pooled Stockfish path); its engines are stopped and let go again by this gate.
-// gates/regress/535-ten-sentences-of-a-review-say-what-is-true.js - RV74. TC-RV74a..j. US-R348.
+// gates/regress/535-ten-sentences-of-a-review-say-what-is-true.js - RV74. TC-RV74a..k. US-R348.
 //
 // WHY [batch 18, jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23; the last read's RW5, RW7, RW8, RW10, RW11 and RW13 to RW17]: ten sentences of a review were false in rare
 // positions, each found by playing the app's own functions over his games or a made position. This asks for the whole sentence, the true one, at each.
@@ -15,6 +15,7 @@
 //   h  the only legal move that takes the checking pawn en passant takes it, it blocks nothing (RW15)
 //   i  the words of a review that stopped say that the moves already checked are kept, and they are (RW16)
 //   j  the graph's marks in a set-up game carry its own move numbers and sides (RW17)
+//   k  a capture he missed that is worth much more than what his move loses is said first: 19.Bh4 with a queen to be taken (gate 133's F2, found red on the merged tree)
 // The eleventh of the job, 'is where it turned' with no test behind it, went away with the summary's second box (RV69).
 // NOT COVERED: his 40 games' sentences before and after (listed in the job's hand-over), a followed player's card on the screen, real touch.
 // CONTROLS: gates/pairs/jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23.json.
@@ -80,6 +81,10 @@ function unit(){
   {const g=E.fromFEN('3r4/3p4/2n5/4P1q1/4K3/r7/8/6k1 b - - 0 30'),G=play(['d5+','exd6'],g);
     L.say(E.getLegal(G.positions[1]).length===1,'TC-RV74h PRECONDITION after 30...d5 White has one legal move, exd6 en passant');
     eq('h','30...d5 with check, 31.exd6',say(G,1,'Forced',{base:59,last:1,uc:'w'}).replace(/ You are .*$/,''),'Your only legal move: it takes the pawn that gives check.');}
+  // k: what he could have won against what he now loses (RV51 put the loss first whatever the two were worth)
+  {const g=E.fromFEN('r4rk1/1pp1p2p/p1n2pp1/3b2q1/3P1b2/2P2NBP/PPB1RPP1/RQ4K1 w - - 1 19'),G=play(['Bh4','Qh5'],g);const o=(bm)=>({base:36,uc:'w',a:{loss:430,evalBefore:0.6,evalAfter:-3.7,bestMove:E.findMoveBySAN(g,bm)},next:{bestMove:E.findMoveBySAN(G.positions[1],'Qh5')}});
+    eq('k','19.Bh4 with 19.Nxg5 on the board, a queen for a knight',say(G,0,'Blunder',o('Nxg5')),'A blunder. Your knight could take their queen: 19.Nxg5.');
+    L.say(/^A blunder\. Your opponent plays the queen move \.\.\.Qh5: Bishop and queen both aim at your knight on f3/.test(say(G,0,'Blunder',o('Bxf4'))),'TC-RV74k and with only a bishop for a bishop to be had, what the move loses is said: "'+say(G,0,'Blunder',o('Bxf4'))+'"');}
 }
 
 // ── the screen: a review that stops, its words, and what Try again starts from; a set-up game's graph and take; a Black player's old card ───────────────────────────────────

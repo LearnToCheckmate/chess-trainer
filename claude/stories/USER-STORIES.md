@@ -3327,6 +3327,7 @@ As a player reading a review, what it says is true also in the rare positions.
 - The mistakes drill lays a pawn won en passant to that capture, and a knight lost for a pawn is called that. (TC-RV74f)
 - A slip that loses a piece to a fork names the piece. (TC-RV74g)
 - When my only move takes the checking pawn en passant, it says so. (TC-RV74h)
+- A slip that passed up much more than it loses, a queen for a knight, says that first. (TC-RV74k, TC-R209p)
 - When a review stops half way, it says that the moves already checked are kept, and they are. (TC-RV74i)
 ### US-R319 What Puzzles tells me is so
 *Added in batch 18 (#557, builder seat B8), jobs/puzzle-words-hint-wrong-move-shown-finish-and-journey-end-2026-12-23 (PZ19), from the app audit's A8-09, A8-14, A4-13 and A4-14; put in the batch on 23 Dec 2026.*

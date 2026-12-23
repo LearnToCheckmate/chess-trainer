@@ -3,7 +3,7 @@
  "about": "RV74 (#557, batch 18 B4; the last read's RW5, RW7, RW8, RW10, RW11, RW13 to RW17). Gate 535 asks for the whole true sentence at each of the ten, seven of them in node from chess.jsx's own functions and three on his phone's screen (a review that stopped, a set-up game's graph and take, a Black player's old Brilliant card). Each break puts three or four of the false sentences back, and each must be caught at its own. NOT COVERED: his 40 games' sentences (gate 318), a followed player's card on the screen.",
  "gate": "gates/regress/535-ten-sentences-of-a-review-say-what-is-true.js",
  "checks": [
-  "TC-RV74[a-j] "
+  "TC-RV74[a-k] "
  ],
  "build": "auto",
  "situations": [
@@ -46,17 +46,22 @@
   {
    "name": "the-graph-of-a-set-up-game",
    "match": "^TC-RV74j "
+  },
+  {
+   "name": "a-queen-passed-up",
+   "match": "^TC-RV74k "
   }
  ],
  "breaks": [
   {
    "name": "the-last-move-the-second-choice-and-the-piece-a-fork-takes",
    "patch": "breaks/535-the-last-move-the-second-choice-and-the-piece-a-fork-takes.diff",
-   "why": "the engine's reply is not read at the last move, so a swap reads as a win; every Great is the only good move; a fork that takes a piece says the fork alone",
+   "why": "the engine's reply is not read at the last move, so a swap reads as a win; every Great is the only good move; a fork that takes a piece says the fork alone; and what a slip lost is said before a queen it passed up",
    "mustFailIn": [
     "the-last-move",
     "the-second-choice",
-    "a-fork-that-takes"
+    "a-fork-that-takes",
+    "a-queen-passed-up"
    ]
   },
   {
