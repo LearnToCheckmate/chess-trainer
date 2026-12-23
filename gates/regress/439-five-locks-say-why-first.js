@@ -20,6 +20,7 @@
 //  (f) the Account sheet opens and its FIRST line, right under the title, is the reason: it names what was tapped and says it is part of Pro and that Pro is coming;
 //  (g) the reason is on screen without scrolling, whole, above the sign-in button or his name and above the Pro card, and is said once;
 //  (h) the reason asks him to buy nothing (no upgrade, unlock, buy or subscribe), and it does not stay: the same sheet from Home's account button has no reason line;
+//      signed in, once the account turns out to have Pro while the sheet is up, the reason goes and the card says ACTIVE;
 //  (i) zero app errors.
 // KNOW ITS LIMIT: signing in itself is not driven (the Google window needs the network); signed in is the stand-in CTCloud. The server review's lock (gate 357) opens the
 // sheet the same way and is read there by its words, not by its place.
@@ -27,7 +28,7 @@ const L=require('../lib');const H=require('../drive/home'),P=require('../drive/p
 const CELLS=[{tag:'kunal761',geo:'kunal761',ins:null},{tag:'se',geo:'se',ins:null},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'}];
 const ONLY=(process.env.CT_G439_CELLS||'').split(',').filter(Boolean);
 const STUB=(cfg)=>{const me={uid:'u-ac8',name:'Test Player',email:'test.player@example.test',photo:''};
-  const base={ready:true,user:cfg.user?me:null,onAuth(cb){setTimeout(()=>{try{cb(cfg.user?me:null);}catch(e){}},40);return ()=>{};},proWatch(cb){setTimeout(()=>{try{cb(false);}catch(e){}},50);return ()=>{};},
+  const base={ready:true,user:cfg.user?me:null,onAuth(cb){setTimeout(()=>{try{cb(cfg.user?me:null);}catch(e){}},40);return ()=>{};},proWatch(cb){window.__pro=cb;setTimeout(()=>{try{cb(false);}catch(e){}},50);return ()=>{};},
     load:async()=>null,save:async()=>{},signIn(){return Promise.reject(new Error('closed'));},signOut:async()=>{},gameList:async()=>[],friendId(){return cfg.user?me.uid:null;},
     friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},0);return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
@@ -95,6 +96,9 @@ L.run(async()=>{
         const below=ln.filter(x=>/^(Sign in with Google|Sign-in unavailable here|Test Player|Chess Trainer Pro)$/.test(x.x));const said=ln.filter(x=>x.x===why).length;
         L.say(isWhy&&f.onTop&&!f.cut&&f.fs>=12&&f.t>=s.sheet.title.b-6&&f.t-s.sheet.title.b<=40&&f.b<=s.vh-ins[1]+0.5&&f.l>=ins[2]-0.5&&f.r<=s.vw-ins[3]+0.5&&below.length===2&&below.every(x=>x.t>=f.b-1)&&said===1,
           'TC-AC8g '+T+'the reason is whole, on screen without scrolling, right under the title (title ends '+(s.sheet?s.sheet.title.b:'?')+', the reason runs '+(f?f.t+' to '+f.b:'?')+'), above '+below.map(x=>x.x+' at '+x.t).join(' and ')+', and said once ('+said+')',{first:f,title:s.sheet&&s.sheet.title,below:below.map(x=>[x.x,x.t])});
+        if(user&&d===LOCKS[LOCKS.length-1]){await b.page.evaluate(()=>{if(window.__pro)window.__pro(true);});await b.settle(500);const q=await LOOK(b);const act=!!q.sheet&&q.sheet.lines.some(x=>x.x==='ACTIVE');
+          L.say(isWhy&&act&&!q.sheet.lines.some(x=>x.x===why),'TC-AC8h '+T+'the account turning out to have Pro while the sheet is up takes the reason away, and the card says ACTIVE ('+(q.sheet?'first line "'+q.sheet.lines[0].x.slice(0,40)+'"':'no sheet')+')',{act,first:q.sheet&&q.sheet.lines[0]});
+          await b.page.evaluate(()=>{if(window.__pro)window.__pro(false);});await b.settle(400);}
         const sells=(why.match(/\b(upgrade|unlock|buy|purchase|subscribe)\w*/i)||[])[0]||null;
         await closeSheet(b);await account(b);const a=await LOOK(b);const af=a.sheet&&a.sheet.lines[0]&&a.sheet.lines[0].x;const kept=!!a.sheet&&a.sheet.lines.some(x=>x.x===why);
         L.say(isWhy&&sells===null&&!!a.sheet&&!kept,'TC-AC8h '+T+'the reason asks him to buy nothing (selling word: '+(sells||'none')+'), and from Home\'s account button the same sheet has no reason line (first line "'+(af||'no sheet').slice(0,50)+'")',{sells,af,kept});
