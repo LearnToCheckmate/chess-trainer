@@ -464,3 +464,4 @@
 501-why-opens-in-the-white-bubble.js	required	557	2026-12-23	build__1797783639411	GEOMETRY [batch 17 B4, QA9]: upright, the sizes RV64's close line names - his phone (kun	RV64: gate 501, why opens in the white bubble upright
 534-the-last-move-gets-the-second-look.js	required	557	2026-12-23	build__1797783639411	GEOMETRY: his phone (kunal761, 375x761 with insets 51/31) and 320x568. What is read is a	RV73: gate 534, the last move of a game gets the second look
 509-puzzle-words-say-what-is-so.js	required	557	2026-12-23	build__1797783639411	gates/regress/509-puzzle-words-say-what-is-so.js - FOUR THINGS PUZZLES SAY OR SHOW ARE S	PZ19: gate 509, the words of a puzzle at a hint, a wrong move and the finish
+529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing.js	required	557	2026-12-23	build__1797783639411	GEOMETRY: nothing in arms (a), (b), (c), (d) and (g) depends on the screen, so his phone	PL15: gate 529, a fallen flag ends the online game
