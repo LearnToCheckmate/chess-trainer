@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index ca744ad..d373ece 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11420,5 +11420,5 @@ function AppMain(){
+     /* batch 18 (B11): the second frame's number was kept in a ref and given to clearTimeout when the next step came within the half second. A page counts its
+        frames and its timers apart, each from 1, so that took away whichever timer had the same number (in the Node tool the book's answer in practice, 4 starts of 15). */
+-    let r2=0;const r1=requestAnimationFrame(()=>{r2=requestAnimationFrame(()=>setAnimTo(true));});
++    let r2=0;const r1=requestAnimationFrame(()=>{r2=requestAnimationFrame(()=>setAnimTo(true));prevDemoRef.f=r2;});if(prevDemoRef.f)clearTimeout(prevDemoRef.f);
+     const t=setTimeout(()=>setAnim(null),520);
+     return()=>{cancelAnimationFrame(r1);cancelAnimationFrame(r2);clearTimeout(t);};
