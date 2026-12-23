@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4a75d6a8..4851f962 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15603,3 +15603,2 @@ function AppMain(){
+           </div>
+-          {acctWhy&&!outAsk&&!delAsk&&<div data-ct="acct-why" style={{padding:'0 2px 12px',fontSize:'clamp(15px,3.2vw,15px)',fontWeight:700,color:'#f0d48a',lineHeight:1.45}}>{acctWhy}</div>}
+           {cloudUser?(
+@@ -15637,3 +15636,3 @@ function AppMain(){
+             )}
+-            {upgradeMsg&&<div style={{marginTop:10,fontSize:'clamp(14px,2.5vw,14px)',color:'#f0d48a',lineHeight:1.45,textAlign:'center'}}>{upgradeMsg}</div>}
++            {(upgradeMsg||acctWhy)&&<div style={{marginTop:10,fontSize:'clamp(14px,2.5vw,14px)',color:'#f0d48a',lineHeight:1.45,textAlign:'center'}}>{upgradeMsg||acctWhy}</div>}
+           </div>

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4a75d6a8..426bb4b7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5119,3 +5119,3 @@ const PRO_PLANS=[
+   {name:'Annual',price:'$9.99 a year',id:'price_1Tfk6UHP2QrcLuy1AnEX49pe',best:true}];   // TEST price
+-const PRO_WHY=(what,more)=>what+(PRO_ON_SALE?more:', and Pro is coming.');   /* batch 18 AC8: a Pro lock says why it stopped him, and never tells him to buy what is not on sale */
++const PRO_WHY=(what,more)=>what+more;   /* batch 18 AC8: a Pro lock says why it stopped him, and never tells him to buy what is not on sale */
+ /* batch 18 AC8 (jobs/friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23; his pick A on Desk question 261, the Scan pick of 21 Dec applied to the same
