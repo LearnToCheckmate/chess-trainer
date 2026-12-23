@@ -2,7 +2,7 @@
 // GEOMETRY [batch 18 B1, RV70]: the refusal of a ninth account at his phone (kunal761, 375x761), the narrowest named phone (se, 320x568) and a phone on its side with his insets (812x375, 0,21,47,47),
 // because its words and buttons are new; everything else is behaviour and is read at 375x761.
 // gates/regress/527-his-own-account-stays-and-new-games-come-when-he-comes-back.js - EIGHT ACCOUNTS IS THE MOST, AND NONE IS TAKEN OFF FOR A NINTH; NEW GAMES COME IN WHENEVER HE LOOKS AT THE
-// LIST; THE LIST AND ITS ACCOUNTS STAY WHERE HE LEFT THEM. TC-RV70-a..p, US-R340.
+// LIST; THE LIST AND ITS ACCOUNTS STAY WHERE HE LEFT THEM. TC-RV70-a..o, US-R340.
 //
 // WHY [jobs/his-own-account-never-drops-out-and-new-games-come-when-he-comes-back-2026-12-23]: five faults the final read of batch 18 found on the Review list, 23 Dec 2026.
 //  1. With eight accounts listed a ninth name took the first one off with all its games and without a word. Every visit refreshes them all in turn, so the first one was his own.
@@ -15,13 +15,14 @@
 //  (b) its words are whole, 12 points or more, inside the screen, its two buttons 44 tall; (c) Choose one to remove opens the accounts, and with one removed the ninth is fetched and listed.
 //  (d) back at the app within five minutes of an answer nothing is asked; (e) after six, with the list still open, every account is, once, and a game played meanwhile is at the top; (f) the same
 //      when he closes a review; (g) a check that failed rests nobody: with the connection back the next opening asks again, and the one after that, within five minutes of the answers, does not.
+//      (o) Back at the app before the phone's connection is, the round is tried once more by itself, 4 s on.
 //  (h) the row's download button with an empty box asks for every account and the row stays folded, the first card where it was; (i) the row he opened himself is folded again at the next visit.
 //  (j) while the accounts are refreshed one after another the chips and the Accounts sheet keep their order. (k) A game opened at about row 90 and closed: the list is where he left it, the same card
 //      in the same place, in the first frame that shows cards and after.
 //  (l) his two phones with eleven accounts between them: his own stays, the three that went are named the next time he opens Review; (m) OK puts the note away for good.
 //  (n) in Node, on the app's own rule: only an answer that worked rests an account.
 // chess.com is a stand-in here: it answers one month for any name, can be made unreachable, and can hold each answer back. The clock is driven (ct g527_skew ms are added to Date.now).
-// CT_G527_ONLY=A,B,C,D,E,F,N runs some blocks (A: a, b, c; B: d, e, f, g; C: h, i; D: j; E: k; F: l, m; N: n), CT_G527_GEOS the sizes of A. A part is never the whole gate.
+// CT_G527_ONLY=A,B,C,D,E,F,N runs some blocks (A: a, b, c; B: d, e, f, g, o; C: h, i; D: j; E: k; F: l, m; N: n), CT_G527_GEOS the sizes of A. A part is never the whole gate.
 const L=require('../lib');const R=require('../drive/review');const fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G527_ONLY||'A,B,C,D,E,F,N').split(','),GEOS=(process.env.CT_G527_GEOS||'kunal761,se,w812h375').split(',');
 const T='TC-RV70-',NAME={kunal761:'375x761',se:'320x568',w812h375:'812x375'};
@@ -90,6 +91,8 @@ L.run(async()=>{
       L.say(set(a3)===set(ALL),q+'f a review closed six minutes later brings him to the list, and '+a3+' are asked',{a3});
       n.down=true;await skew(b,18);await visit(b);await n.quiet();const a4=n.asked();n.down=false;await visit(b);await n.quiet();const a5=n.asked();await visit(b);await n.quiet();const a6=n.asked();
       L.say(set(a4)===set(ALL)&&set(a5)===set(ALL)&&a6==='nobody',q+'g no connection: '+a4+' are tried; with it back the next opening asks again ('+a5+'), and the one after, within five minutes of the answers, asks '+a6,{a4,a5,a6});
+      await skew(b,24);n.down=true;n.extra.push([HIS,'Latecomer9',NOW-30000]);await back(b);await b.settle(1200);const a7=n.asked();n.down=false;await b.settle(4200);await n.quiet();const a8=n.asked();await b.settle(400);const c8=await cards(b);
+      L.say(set(a7)===set(ALL)&&set(a8)===set(ALL)&&/^Latecomer9 vs gatemine\b/.test(c8[0]||''),q+'o back at the app while its connection is still asleep: '+a7+' are tried, and once more 4 s on ('+a8+'), and the new game is at the top ("'+c8[0]+'")',{a7,a8,c8});
     }catch(e){arm(q+'e ',e);}
     errs(b,q);await b.close();}
   // ════════ C: the download button on the folded row ════════

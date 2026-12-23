@@ -13255,7 +13255,7 @@ function AppMain(){
   // no busy Fetch button, no error card); its new games merge into the list as each walk stores them. On later openings the box accounts are
   // simply part of that quiet round. A round already running is not started twice; the download button's ask (opt.all: no cool-down) waits
   // for it and then runs over every listed account.
-  const followRunRef=useRef(null),followAgainRef=useRef(false);
+  const followRunRef=useRef(null),followAgainRef=useRef(false),followBadRef=useRef(false);   // RV70: followBadRef - the last round reached nobody
   const acctRefreshAll=(skip,opt)=>{
     if(followRunRef.current){if(opt&&opt.all)followAgainRef.current=true;return followRunRef.current;}
     const listed=()=>{try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');return Array.isArray(a)?a:[];}catch(e){return [];}};
@@ -13272,7 +13272,7 @@ function AppMain(){
         }
         if(!followAgainRef.current)break;followAgainRef.current=false;sk=[];cool=-1;res=[];
       }
-      if(res.length)acctTell(res,cool<0);})().finally(()=>{followRunRef.current=null;setCcRound(false);});
+      followBadRef.current=res.length>0&&res.every(r=>!r[1]);if(res.length)acctTell(res,cool<0);})().finally(()=>{followRunRef.current=null;setCcRound(false);});
     followRunRef.current=p;return p;
   };
   /* SP3 (batch 18, B1): WHAT A CHECK COULD NOT DO, said on the Add games row and nowhere over his list. res: [account id, did its site answer].
@@ -13289,9 +13289,10 @@ function AppMain(){
      for every way in, one account at a time. */
   const listNow=onReviewNow&&!inReview&&!analyzing;
   useLayoutEffect(()=>{if(onReviewNow){const a=acctOutLoad();if(a.length)setAcctOut(a);return;}setCcNote(null);setAcctFull(null);if(acctLoadedRef.current&&hasStoredGames())setAddOpen(null);},[onReviewNow]);   /* the Add games row folds again when he leaves, unless he has no games yet */
-  useEffect(()=>{if(!listNow)return;const back=()=>{try{if(document.visibilityState==='hidden')return;}catch(e){}acctRefreshAll([]).catch(()=>{});};
+  useEffect(()=>{if(!listNow)return;let t=0;const again=()=>{t=0;acctRefreshAll([]).catch(()=>{});};   /* a phone's connection may still be asleep in the first moment after he comes back: a round that reached nobody is tried once more, 4 s on */
+    const back=()=>{try{if(document.visibilityState==='hidden')return;}catch(e){}acctRefreshAll([]).then(()=>{if(followBadRef.current&&!t)t=setTimeout(again,4000);}).catch(()=>{});};
     try{document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);window.addEventListener('online',back);}catch(e){}
-    return()=>{try{document.removeEventListener('visibilitychange',back);window.removeEventListener('focus',back);window.removeEventListener('online',back);}catch(e){}};},[listNow]);
+    return()=>{clearTimeout(t);t=1;try{document.removeEventListener('visibilitychange',back);window.removeEventListener('focus',back);window.removeEventListener('online',back);}catch(e){}};},[listNow]);
   useEffect(()=>{if(!listNow)return;const cu=acctNoRoom(acctId('cc',chessUser),{auto:1})?'':chessUser.trim(),lu=acctNoRoom(acctId('li',lichessUser),{auto:1})?'':lichessUser.trim();const run=[],skip=[];   /* RV70: a name in the box that a full list has no room for is not asked for (he is told when he taps Fetch) */
     if(!gamesAutoRef.current&&(cu||lu)){gamesAutoRef.current=true;if(cu){run.push(fetchChessCom(undefined,{auto:true}));skip.push(acctId('cc',cu));}if(lu){run.push(fetchLichess(undefined,{auto:true}));skip.push(acctId('li',lu));}}   /* SP3: auto - with his games on the screen it is said in the Add games row's own line, so nothing above them comes or goes */
     if(run.length)setCcRound(true);

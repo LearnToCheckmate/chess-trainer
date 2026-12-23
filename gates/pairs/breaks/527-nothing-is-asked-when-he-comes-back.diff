@@ -3,7 +3,7 @@
 @@ -13290,5 +13290,5 @@
    const listNow=onReviewNow&&!inReview&&!analyzing;
    useLayoutEffect(()=>{if(onReviewNow){const a=acctOutLoad();if(a.length)setAcctOut(a);return;}setCcNote(null);setAcctFull(null);if(acctLoadedRef.current&&hasStoredGames())setAddOpen(null);},[onReviewNow]);   /* the Add games row folds again when he leaves, unless he has no games yet */
--  useEffect(()=>{if(!listNow)return;const back=()=>{try{if(document.visibilityState==='hidden')return;}catch(e){}acctRefreshAll([]).catch(()=>{});};
-+  useEffect(()=>{if(!listNow||true/* BREAK: coming back to the app with the list open asks for nothing */)return;const back=()=>{try{if(document.visibilityState==='hidden')return;}catch(e){}acctRefreshAll([]).catch(()=>{});};
+-  useEffect(()=>{if(!listNow)return;let t=0;const again=()=>{t=0;acctRefreshAll([]).catch(()=>{});};   /* a phone's connection may still be asleep in the first moment after he comes back: a round that reached nobody is tried once more, 4 s on */
++  useEffect(()=>{if(!listNow||true/* BREAK: coming back to the app with the list open asks for nothing */)return;let t=0;const again=()=>{t=0;acctRefreshAll([]).catch(()=>{});};   /* a phone's connection may still be asleep in the first moment after he comes back: a round that reached nobody is tried once more, 4 s on */
+     const back=()=>{try{if(document.visibilityState==='hidden')return;}catch(e){}acctRefreshAll([]).then(()=>{if(followBadRef.current&&!t)t=setTimeout(again,4000);}).catch(()=>{});};
      try{document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);window.addEventListener('online',back);}catch(e){}
-     return()=>{try{document.removeEventListener('visibilitychange',back);window.removeEventListener('focus',back);window.removeEventListener('online',back);}catch(e){}};},[listNow]);
