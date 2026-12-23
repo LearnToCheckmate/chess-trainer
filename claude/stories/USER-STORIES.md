@@ -3500,6 +3500,16 @@ As a Pro player, a review the server makes for me uses the app's own engine and 
 - The job keeps the app's colour, account and game key, and nothing else in their place. (TC-R555sr9)
 - The rules (a static check of their text, not an emulator test): my review jobs are readable by me only and writable by no client; my push tokens are mine only, in the app's shape; nothing else opens either; and the app stays inside them. (TC-R555fr1, TC-R555fr2, TC-R555fr3, TC-R555fr4)
 
+### US-R317 A game I played is mine, and what its review finds waits for my answer
+*Added in batch 18 (#557, builder seat B1), jobs/a-game-is-his-when-one-of-its-players-is-him-and-its-drill-cards-wait-for-his-yes-2026-12-23 (RV65), from the final read of the batch. Two accounts on the list can hold the same game, his own and one he follows, and the app took the copy of whichever name comes first in the alphabet: his win read as someone else's loss, "(not mine)", was missing under his own name and under Won, its review said YOU of the other player, and nothing of it reached his drill. And a game reviewed while "Is X your account?" stood open gave no drill card, nor did his Yes afterwards.*
+As a player who follows others, I see my own games as mine, and nothing a review of them found is lost because I had not answered a question yet.
+- A game between my account and one I follow is my game: my result, my colour, my name on the card, and the same when I open the app again. (TC-RV65a, TC-RV65b)
+- It is under my name and under Won, and under the other player's name too, because he played it. (TC-RV65c)
+- Its review is mine: YOU on my side, its words about my game, my Brilliants and mistakes in my drill. (TC-RV65d)
+- A review an older version counted for the other player comes right by itself, its cards in my drill included; until then its card shows no count rather than his. (TC-RV65e, TC-RV65f)
+- While the app still asks whether an account is mine, its reviews put nothing in my drill, but what they found waits, also when I close the app. Yes brings it in at once; No drops it. (TC-RV65g, TC-RV65h, TC-RV65i, TC-RV65j)
+- That holds for a review made on the server, for Brilliants a new grading finds, and for an answer I give on my other phone. (TC-RV65k, TC-RV65l, TC-RV65m)
+
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
 WHAT THIS SECTION IS, SAID PLAINLY. FEATURE-COVERAGE-550.md section 2 joins 55 features to stories, and 24 of them mapped to no story id at all
