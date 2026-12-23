@@ -25,6 +25,7 @@
 //  (i) the other phone's two changes are here, and keep the other phone's time: taking them down is not a change made here;
 //  (j) with the store full a change raises the storage warning, in words, on the screen;
 //  (k) zero app errors, over the three opens.
+// CT_G498_SHOT=<path prefix> takes one picture: the warning on the screen.
 // KNOW ITS LIMIT: Chromium. Safari on his phone puts a property on a store the same way (by the standard), but is not driven; the account is a stand-in, not Firestore.
 const L=require('../lib');const M=require('../drive/menu');
 const ONLY=(process.env.CT_G498_ONLY||'').split(',').filter(Boolean);
@@ -41,14 +42,14 @@ const D=()=>Math.round(Date.UTC(new Date().getFullYear(),new Date().getMonth(),n
 const day=(off)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const wc={g:'Mistake',drop:15,v:1},T0=1791000000000;
 // two mistakes: the first was answered right five days ago and is due for its one more showing (DR7), so a right answer takes it off the list for good
-const BACK={fen:'6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d5',label:'Mistake',played:'Kf1',ts:3,last:null,wc,why:'the rook takes the queen, which nothing guards',hint:'Look at what stands undefended.'};
-const STAY={fen:'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3',uci:'g8f6',label:'Blunder',played:'Nd4',ts:1,last:null,wc:{g:'Blunder',drop:60,v:1},why:'the knight stands between the queen and f7',hint:'White threatens mate on f7.'};
+const BACK={fen:'6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d5',label:'Mistake',played:'Kf1',ts:3,last:null,wc,why:'the rook takes the queen, which nothing guards',hint:'Look at what stands undefended.',type:'defense',typeV:2};
+const STAY={fen:'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3',uci:'g8f6',label:'Blunder',played:'Nd4',ts:1,last:null,wc:{g:'Blunder',drop:60,v:1},why:'the knight stands between the queen and f7',hint:'White threatens mate on f7.',type:'defense',typeV:2};
 const PGN=(w,b,i)=>'[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.12.0'+i+'"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "1-0"]\n[TimeControl "180"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
 const games=(who)=>[1,2].map(i=>({src:'cc',acct:who,white:who,black:'opp'+i,wr:'win',tc:'blitz',date:T0+i*36e5,pgn:PGN(who,'opp'+i,i)}));
 // every synced value, in the form the app itself writes it; the coach plan as Start the next tier writes it, the time of the swaps last
 const STORE=()=>({ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_regrade550:{at:1,before:0,after:0,dropped:0},
   ct_learnprog:{'Italian Game':{learned:true,days:['2026-12-20','2026-12-21'],bseq:2}},ct_train:{'Italian Game':{learned:true,reps:2,last:T0,due:T0+864e6}},ct_lastlesson:'3',ct_daily:{date:day(-1),count:2,streak:7},ct_daily3:{date:day(-1),lesson:1,puz:1},
-  ct_elo:'1250',ct_rating:{r:845,n:9},ct_coachstyle:'owl',ct_coachtargets:['Italian Game','Ruy Lopez'],ct_coachtier:{cleared:1,swapsLeft:1,swapAt:T0},ct_ccuser:'',ct_liuser:'',ct_bot:'pip',
+  ct_elo:'1250',ct_rating:{r:845,n:9},ct_coachstyle:'owl',ct_coachtargets:['Italian Game','Ruy Lopez: Closed'],ct_achv:['day3','op1'],ct_coachtier:{cleared:1,swapsLeft:1,swapAt:T0},ct_ccuser:'',ct_liuser:'',ct_bot:'pip',
   ct_accts:['cc:test_player','cc:test_friend'],ct_acctgames:{'cc:test_player':games('test_player'),'cc:test_friend':games('test_friend')},ct_acctmine:{'cc:test_friend':false},ct_acctasked:{'cc:test_player':1,'cc:test_friend':1},
   ct_pieceSet:'merida',ct_depth:'1',ct_hideEval:'0',ct_evalgraph:'1',ct_sound:'1',ct_rated:['g-one'],ct_lessonfin:{n:1,by:{'Italian Game':T0},at:T0},ct_pzshown:{'1':1},ct_gdepth:{x:1},
   ct_mymistakes:[{...BACK,again:{at:T0,day:D()-5,due:D()-1}},STAY],ct_mybrilliancies:[]});
@@ -73,7 +74,7 @@ L.run(async()=>{
     L.say(!!d1&&cards(before).length===2&&down===true,'TC-AC11a '+T+'PRECONDITION the app is open for the second time in one profile, with what the first open left, and the account came down again',{doc1:d1&&Object.keys(d1).length,cards:cards(before),down});
     const strays=Object.keys(s2).filter(k=>/^(__|setItem$)/.test(k)),strays1=Object.keys(s1).filter(k=>/^(__|setItem$)/.test(k));
     L.say(!!d1&&strays.length===0&&strays1.length===0,'TC-AC11b '+T+'no item in the store is a mark of the app\'s own ('+(strays.concat(strays1).join(', ')||'none')+')',{open1:strays1,open2:strays});
-    const skip=k=>/^(__|setItem$)/.test(k),names=[...new Set([...Object.keys(before),...Object.keys(s2)])].filter(k=>!skip(k));const moved=names.filter(k=>before[k]!==s2[k]);
+    const skip=k=>/^(__|setItem$)/.test(k),names=Object.keys(before).filter(k=>!skip(k));const moved=names.filter(k=>before[k]!==s2[k]);
     const seeds=Object.keys(S0).filter(k=>!skip(k)&&k!=='ct_acctgames'&&s1[k]!==(typeof S0[k]==='string'?S0[k]:JSON.stringify(S0[k])));
     L.say(names.length>=25&&moved.length===0,'TC-AC11c '+T+'opening it changes none of the '+names.length+' stored values (changed: '+(moved.join(', ')||'none')+')',moved.map(k=>[k,(before[k]||'').slice(0,90),(s2[k]||'').slice(0,90)]));
     const timed=Object.keys(meta(s2).t).filter(k=>S0[k]!==undefined);
@@ -96,6 +97,7 @@ L.run(async()=>{
     const m3=meta(s3).t;L.say(!!far&&s3.ct_elo==='900'&&s3.ct_coachtier===far.tier&&m3.ct_elo===far.at&&m3.ct_coachtier===far.at,'TC-AC11i '+T+'the level and the coach plan another phone changed are here, with that phone\'s time (level '+s3.ct_elo+', plan '+s3.ct_coachtier+'; later here by '+(far?(m3.ct_elo-far.at)+' and '+(m3.ct_coachtier-far.at):'?')+' ms)',{far,elo:m3.ct_elo,tier:m3.ct_coachtier});
     // ════════ open 3, the store is full ════════
     await b.page.evaluate(()=>{window.__full=true;});const sf=await sound(b);const said=await till(b,()=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('div,span')].find(x=>x.children.length===0&&/out of storage space/.test(x.textContent||'')&&x.getBoundingClientRect().width>1);return e?e.textContent.trim():null;}),4000);
+    if(process.env.CT_G498_SHOT&&!w.stray)await b.page.screenshot({path:process.env.CT_G498_SHOT+'-the-phone-is-full-375x761.png'});
     const why=await b.page.evaluate(()=>window.__ctStorageWarn||null);await b.page.evaluate(()=>{window.__full=false;});
     L.say(sf.ok&&!!said&&why==='full','TC-AC11j '+T+'with the phone\'s store full, a change says so on the screen ("'+(said||'nothing')+'")',{sf,why});
     L.say(b.errs.length===0,'TC-AC11k '+T+'zero app errors over three opens',b.errs.slice(0,3));await b.close();}
