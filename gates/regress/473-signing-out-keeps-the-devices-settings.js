@@ -18,9 +18,10 @@
 //  (e) and the Menu says so in words: Coach look Owl, Evaluation bar Left, Evaluation graph HALF.
 //  The style picker, a Pro style stored: (f) without Pro the tick is on Classic, the style the app draws, for each of the two; (g) with Pro it is on the stored style.
 //  (h) zero app errors.
+// CT_G473_SHOT=<path prefix> takes two pictures on the way: the Menu after signing out, and the style picker without Pro.
 // KNOW ITS LIMIT: what another account's own saved Coach look does when it comes down (the newer change wins) is gate 145's; the Google window and the deletion itself are not driven.
 const L=require('../lib');const M=require('../drive/menu'),H=require('../drive/home');
-const ONLY=(process.env.CT_G473_ONLY||'').split(',').filter(Boolean);const on=k=>!ONLY.length||ONLY.includes(k);
+const ONLY=(process.env.CT_G473_ONLY||'').split(',').filter(Boolean);const on=k=>!ONLY.length||ONLY.includes(k),SHOT=process.env.CT_G473_SHOT||'';
 const STUB=(cfg)=>{const ss=(k,d)=>{try{const v=sessionStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}};const put=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}};
   const me={uid:cfg.uid||'u-me',name:'Me',email:'',photo:''};
   const base={ready:true,user:null,onAuth(cb){setTimeout(()=>{const u=(cfg.out||ss('st_out',0))?null:me;base.user=u;try{cb(u);}catch(e){}},40);return ()=>{};},proWatch(cb){setTimeout(()=>{try{cb(!!cfg.pro);}catch(e){}},40);return ()=>{};},
@@ -58,12 +59,13 @@ L.run(async()=>{
     L.say(!!r&&w.done(r)&&off2.length===0,'TC-AC10c '+T+'sound, colours and pieces are too ('+Object.keys(REST).map(k=>k.slice(3)+' '+s[k]).join(', ')+')',off2);
     const left=Object.keys(DATA).filter(k=>s[k]!=null&&OLD.test(s[k]));
     L.say(!!r&&w.done(r)&&left.length===0,'TC-AC10d '+T+'the account\'s own data is cleared from the device ('+(left.length?'still there: '+left.join(', '):Object.keys(DATA).length+' looked for, none left')+')',left);
-    const m=await MENU(b);
+    const m=await MENU(b);if(SHOT&&w.k==='signout')await b.page.screenshot({path:SHOT+'-the-menu-after-signing-out-375x761.png'});
     L.say(m.ok&&/Owl/.test(m.coach||'')&&m.bar==='Left'&&/HALF/.test(m.graph||''),'TC-AC10e '+T+'the Menu says the same ("'+(m.coach||'no Coach look row')+'", Evaluation bar "'+m.bar+'", "'+(m.graph||'no Evaluation graph row').slice(0,60)+'")',m);
     L.say(b.errs.length===0,'TC-AC10h '+T+'zero app errors',b.errs.slice(0,3));await b.close();}
   if(on('style'))for(const [skin,name,pro] of [['0','Playful',false],['2','Medieval',false],['2','Medieval',true]]){const T=name+' stored, '+(pro?'with Pro':'without Pro')+': ';
     const b=await launch('style-'+skin+(pro?'-pro':''),{ct_pool:'3',ct_skin:skin},pro?{uid:'u-me',pro:true}:{out:true});await b.settle(600);let row=null,ok=true;
     try{await H.states['home-look'](b);row=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('[data-ct="look"] button')].find(e=>/^Style/.test((e.innerText||'').replace(/\s+/g,' ').trim()));return x?(x.innerText||'').replace(/\s+/g,' ').trim():null;});ok=await press(b,'[data-ct="look"] button','^Style');}catch(e){ok=false;L.note(T+String(e&&e.message||e).split('\n')[0]);}
+    if(SHOT&&skin==='2'&&!pro)await b.page.screenshot({path:SHOT+'-the-style-picker-without-pro-375x761.png'});
     const p=await b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const B={Playful:/Bright, rounded and friendly/,Classic:/Clean tournament green/,Medieval:/Aged stone, parchment & gold/};const out={};
       for(const k of Object.keys(B)){const e=[...document.querySelectorAll('button')].filter(x=>B[k].test(norm(x.innerText))&&x.getBoundingClientRect().width>1).pop();out[k]=e?{tick:/\u2713/.test(e.innerText||''),pro:/\bPRO\b/.test(e.innerText||'')}:null;}return out;});
     const ticked=Object.keys(p).filter(k=>p[k]&&p[k].tick),want=pro?name:'Classic';

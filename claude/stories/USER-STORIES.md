@@ -3005,6 +3005,12 @@ As a player opening the Account sheet, however I hold the phone, I can always re
 - Sign out and Delete account open their step at its top, so its question is the first thing I read. (TC-AC9e)
 - Every button on the sheet is 44 points tall or more. (TC-AC9f)
 - The Close closes it from every step, and nothing is signed out or deleted by it. (TC-AC9g, TC-AC9h)
+### US-R284 Signing out leaves my phone's own settings as they are
+*Added in batch 18 (#557, builder seat B2), jobs/signing-out-keeps-the-devices-own-settings-2026-12-23 (AC10): Kunal's pick B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes in this batch), from findings A7-07 and A7-14 - "Where the evaluation bar sits, the size of the evaluation graph and the coach's look stay through Sign out, Delete account and a change of account, as sound, colours, pieces and style do. The style picker ticks the style the app is drawing." Until then the three went back to how the app comes, and two of them are kept on the phone alone, so they never came back.*
+As a player signing out, deleting my account or letting someone else sign in on my phone, the way the app looks and sounds stays as I set it, and only what belongs to my account goes.
+- The evaluation bar's place, the evaluation graph's size and the Coach look stay, like sound, colours, pieces and style, and the Menu says so. (TC-AC10b, TC-AC10c, TC-AC10e)
+- My lessons, rating, mistakes, linked names, followed accounts and puzzles are cleared from the phone all the same. (TC-AC10d)
+- The style picker's tick is on the style I am looking at: Classic when a Pro style is stored and I have no Pro, the Pro style when I have. (TC-AC10f, TC-AC10g)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

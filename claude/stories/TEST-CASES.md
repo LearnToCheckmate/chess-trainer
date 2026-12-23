@@ -2661,3 +2661,12 @@ gates/pairs/jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-2
 | id | story | what it asserts |
 |---|---|---|
 | TC-AC9 | US-R283 | Gate 472 at 375x761 with his insets, 320x568, sideways 812x375 with the real insets and 568x320, and 1280x800, in seven states (signed out; signed out from a locked style; signed in with a 38 letter name and a 55 letter email; the sign out step; the delete step; signed in with Pro; its delete step): (a) the state is up; (b) the sheet is inside the screen less its safe areas on all four sides; (c) the title and the Close are whole and under a finger, the Close 44 by 44; (d) every button can be brought whole under a finger by scrolling inside the sheet, and at its end the last words are on screen with the title and the Close where they were; (e) a step's heading is on screen without scrolling; (f) every button is 44 or more tall; (g) the Close closes it; (h) no app error, nothing signed out or deleted. |
+
+## Registered at batch 18 from the gate's own source - signing out keeps the device's own settings (gates/regress/473-signing-out-keeps-the-devices-settings.js)
+
+AC10 (batch 18, B2). Signed in to a stand-in account that counts its calls; each way out is gone through once and the app starts again by itself. Its controls are the three breaks of
+gates/pairs/jobs/signing-out-keeps-the-devices-own-settings-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-AC10 | US-R284 | Gate 473 at 375x761 with his insets. A device with sound off, colours 3, Merida pieces, the evaluation bar on the left, the graph half size and the Owl coach, and an account's own data, is left by Sign out (the box ticked), by Delete account and by another account signing in: (a) the way was gone through once and the app started again; (b) the bar's place, the graph's size and the Coach look are as set; (c) sound, colours and pieces too; (d) lessons, rating, mistakes, linked name, followed accounts and puzzles are gone; (e) the Menu says Owl, Left and HALF. The style picker with Playful or Medieval stored: (f) without Pro the tick is on Classic; (g) with Pro on the stored style. (h) No app error. |
