@@ -77,15 +77,15 @@ const ROWS=[
   // upright, the drill's Previous and Next card are in the TOP ROW either side of the count (as Puzzles' and Lessons' are), so the drill is two
   // rows here as puzzle-short is, each one size: the helpers under the board, and the two triangles in pz-toprow. Was one row of five.
   ['drill',drill,[['Hint'],['Show move'],['Reset'],['Flip']],{},DSTORE,null,'[data-ct="drill-row"]'],
-  ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE,null,'[data-ct="drill-count-row"]'],   /* batch 18 LY24: the pair is the count row under the buttons, 700 tall and over and (his Desk 248 B) under 700 too */
+  ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card'],bSe:true},DSTORE,null,'[data-ct="drill-count-row"]'],   /* batch 18 LY24: the pair is the count row under the buttons, 700 tall and over and (his Desk 248 B) under 700 too */
   // RE-KEYED [#555 B2; the lessons job part (b), his q4: Desk 152 A, 153 Yes]: upright, Tactics' Previous and Next motif and Strategy's Previous and
   // Next idea are the TOP ROW either side of 'Motif N of 13' / 'Idea N of 18' (as the drill's are), so they are read in tactics-bar, a pair of one
   // size there (-top rows: TC-R555top holds them in the top row); under the board Tactics keeps Hint and Show answer, and an answered motif's row
   // holds nothing (Next motif was its only member: it is in the top row now, live before and after the answer).
   ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer'],['Flip']],{}],
-  ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
-  ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
-  ['strategy-top',strategy,[['Previous idea'],['Next idea']],{nav:['Previous idea','Next idea']},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
+  ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif'],bSe:true},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
+  ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif'],bSe:true},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
+  ['strategy-top',strategy,[['Previous idea'],['Next idea']],{nav:['Previous idea','Next idea'],bSe:true},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
   // RE-KEYED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28; the lead's 1 Dec
   // note on gate 172's 14 reds]: the lesson's buttons are ONE foot row at every height ([data-ct="lesson-icon-row"]) - in the demo Now I'll try it
   // (the amber start button, the row's primary), Back, Play, Forward, Flip, Analyze, More (under 360 wide Flip and Analyze are More-sheet rows, so
@@ -106,7 +106,7 @@ const ROWS=[
   // again (as on main, where it was kunal761 only), at both phones. WAS (q17): inside [data-ct="lesson-top"].
   // RE-KEYED [#555 B2, his rule of 9 Dec (the board is always as big as it can be), q14's option B]: under 700 tall the Lesson N of M row is the
   // More sheet's first row again (as on main, #554 item 116), so at se the row is read with the sheet open; at kunal761 it is under the top row.
-  ['lesson-count',async b=>{await D.states['demo-m4'](b);if(await b.page.evaluate(()=>innerHeight<700)){await b.page.locator('button[aria-label="More for this lesson"]').click();await b.settle(600);}},[['Previous lesson*'],['Next lesson*']],{nav:['Previous lesson*','Next lesson*']},null,null,'[data-ct="lesson-count-row"]'],
+  ['lesson-count',async b=>{await D.states['demo-m4'](b);if(await b.page.evaluate(()=>innerHeight<700)){await b.page.locator('button[aria-label="More for this lesson"]').click();await b.settle(600);}},[['Previous lesson*'],['Next lesson*']],{nav:['Previous lesson*','Next lesson*'],bSe:true},null,null,'[data-ct="lesson-count-row"]'],
   ['review-row',b=>RV.states['moves-ply10'](b),[['Previous move'],['Next key moment*','No key moments*'],['Analyze this position'],['Next move']],{step:['Previous move','Next move']}],
   /* RE-KEYED [#557 B6, after PL9 (dc36084b)]: sideways at game over the screen has TWO buttons named More - the four-button row's (land-more) and
      the live row's (play-more, 63.2 wide in a row of six) - and PL9 put the live row under the four, so an unscoped 'More' read the six-row's and
@@ -162,7 +162,13 @@ L.run(async()=>{
     L.say(ok&&ms.every(m=>m.found),'TC-R237a '+tag+' PRECONDITION the state is reached and every member is on screen and takes a tap ('+ms.map(m=>m.found?m.name:'MISSING '+m.alts.join('|')).join(', ')+'; skin font '+r.ac+')',{err,ms:ms.map(m=>({n:m.name||m.alts,f:m.found}))});
     const fm=ms.filter(m=>m.found);const row=fm.filter(m=>!inRole(m,roles.start));
     const worded=row.filter(m=>/[\p{L}\p{N}]/u.test(m.text));
-    L.say(fm.length===ms.length&&row.length>0&&worded.length===0,'TC-R237b '+tag+' no row button shows a word ('+(worded.length?worded.map(m=>JSON.stringify(m.text)).join(', '):'none of '+row.length)+')',worded.map(m=>({n:m.name,t:m.text})));
+    /* RE-KEYED batch 18 B2 (the lead's ruling of 23 Dec on this gate's ten reds; LY21, his Desk 229 A, 230 A and 244 B): the drill's, Tactics', Strategy's and
+       the lesson's Previous and Next are Puzzles' three-box row now, which carries the words Previous and Next where they fit - at 375 wide they do
+       (gate 406 holds that row), so on those five rows (roles.bSe) this line is read on the narrow phone only, where the words have gone, as
+       puzzle-short-top is since PZ10. Every other row and every other line (a, c, d, e) is read at both phones as before. Was red at 375x761 on
+       drill-top, tactics-top, tactics-answered-top, strategy-top and lesson-count in both skins (463/10 on trial 9c33d2944678; the same ten on the run head). */
+    if(roles.bSe&&tall)L.note('TC-R237b '+tag+' NOT READ at 375x761: this row is the three-box row, whose ends carry their words at this width ('+row.map(m=>JSON.stringify(m.text)).join(', ')+'); read at 320x568');
+    else L.say(fm.length===ms.length&&row.length>0&&worded.length===0,'TC-R237b '+tag+' no row button shows a word ('+(worded.length?worded.map(m=>JSON.stringify(m.text)).join(', '):'none of '+row.length)+')',worded.map(m=>({n:m.name,t:m.text})));
     const ws=row.map(m=>m.w),hs=row.map(m=>m.h);
     const one=row.length>0&&Math.max(...ws)-Math.min(...ws)<=1&&Math.max(...hs)-Math.min(...hs)<=1;
     L.say(fm.length===ms.length&&row.length>0&&row.every(m=>m.w>=43.5&&m.h>=43.5)&&one,'TC-R237c '+tag+' every row button is at least 44x44 and all are one size ('+row.map(m=>m.name+' '+m.w+'x'+m.h).join('; ')+')',row.map(m=>[m.name,m.w,m.h]));
