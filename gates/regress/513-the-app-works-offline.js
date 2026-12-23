@@ -26,8 +26,9 @@
 //  TC-WB12j back online, with nothing opened again: the lines are gone, his new games come, the account on this device is signed in by itself, and Try again opens what the tap was for.
 //  TC-WB12k a phone that shows a signal and gets nothing through: each wait ends, with a line that says to check the connection and Try again.
 //  TC-WB12l (node) the worker keeps the app before the engine, so a first visit cut short keeps it; at each open it asks for what is missing and for nothing else.
+//  TC-WB12n the file of the app breaks off on a first visit: the screen says so and it is asked for again by itself; where it never comes the wait ends with a line and Try again.
 //  TC-WB12m zero app errors.
-// CT_G513_ONLY=<letters> runs some blocks (W the worker in node, L lessons, Z puzzles, G drills, game and reviews, D the five parts signed out, I signed in, R the way back, H the waits;
+// CT_G513_ONLY=<letters> runs some blocks (W the worker in node, L lessons, Z puzzles, G drills, game and reviews, D the five parts signed out, I signed in, R the way back, H the waits, E the app's own file breaks off;
 //   probes and parts of a run). CT_SW=<path> runs block W against another sw.js (the control).
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const L=require('../lib');const LS=require('../drive/lesson');const PZ=require('../drive/puzzles');const PL=require('../drive/play');const RV=require('../drive/review');const LY=require('../drive/layout');
@@ -182,6 +183,14 @@ const blocks={
     try{await newGame(b);await PL.tapBtn(b,/^Online$/,300);await b.tapCt('setup-start',700);}catch(e){L.note(T+'lobby: '+one(e));}
     for(const [what,re,w,again] of [['A private game',/As White$/,/Could not create the game\. Check your connection and try again\./],['Quick match',/Quick match/,/No answer yet\. Check your connection and try again\./],['Joining by a code',/^Join$/,/Could not join\. Check the code and your connection\./]]){let r=null;try{if(/Join/.test(what))await b.page.locator('[data-ct="join-code"]').fill('ABCDE');await PL.tapBtn(b,re,0);r=await until(b,LATE+4000,async()=>w.test((await body(b)).replace(/\s+/g,' ')));}catch(e){L.note(T+what+': '+one(e));}
       const t=(await body(b)).replace(/\s+/g,' ');L.say(!!r&&!BUSY.test(t),T+'TC-WB12k '+what+' that nobody answers ends by itself and says to check the connection ('+(r?r.ms+' ms':'still waiting')+')',t.slice(0,200));}
-    errsOk(b,T);await b.close();}};
-L.run(async()=>{for(const k of ['W','L','Z','G','D','I','R','H'])if(on(k)){try{await blocks[k]();}catch(e){L.say(false,k+': a block threw: '+String(e&&e.stack||e).slice(0,300));}}
+    errsOk(b,T);await b.close();},
+  // ── THE APP'S OWN FILE DOES NOT ARRIVE: on a first visit, with nothing kept yet ──
+  E:async()=>{const T='kunal761 E: ';let left=1;const b=await launch('kunal761','e');await noWorker(b);await b.ctx.route(/\/app\.js$/,r=>left-->0?r.abort('connectionreset'):r.fallback());
+    const up=()=>b.page.evaluate(()=>{const r=document.getElementById('root');return !!r&&r.children.length>0&&!document.getElementById('boot');}),says=()=>read(b,'#boot','#boot-again');
+    await b.page.goto(b.url,{waitUntil:'domcontentloaded'});const s=await until(b,3000,async()=>{const r=await says();return r&&/broke off/.test(r.t)?r:null;});const h=await until(b,9000,up);
+    L.say(!!s&&!!h,T+'TC-WB12n the file of the app breaks off once: the screen says so ("'+(s?s.v.t:'nothing')+'") and the app opens by itself'+(h?' '+(h.ms/1000).toFixed(1)+' s later':': it does not'),{s,h});
+    left=99;await b.page.goto(b.url,{waitUntil:'domcontentloaded'});const n=await until(b,20000,async()=>{const r=await says();return r&&/did not arrive/.test(r.t)&&r.tap?r:null;});await b.shot('557-wb12-boot-kunal761').catch(()=>{});
+    L.say(!!n&&/^Try again$/.test(n.v.tap.t)&&n.v.tap.on&&n.v.tap.h>=43.5&&!n.v.inkOut.length,T+'TC-WB12n it breaks off every time: the waiting has an end, with a line and a Try again that can be tapped ("'+(n?n.v.t+'", after '+(n.ms/1000).toFixed(0)+' s':'still Loading'+'"')+')',n&&n.v);
+    left=0;try{await b.page.locator('#boot-again').click({timeout:3000});}catch(e){L.note(T+one(e));}const g=await until(b,9000,up);L.say(!!g,T+'TC-WB12n and Try again opens the app once the file comes',g);errsOk(b,T);await b.close();}};
+L.run(async()=>{for(const k of ['W','L','Z','G','D','I','R','H','E'])if(on(k)){try{await blocks[k]();}catch(e){L.say(false,k+': a block threw: '+String(e&&e.stack||e).slice(0,300));}}
 },'513-the-app-works-offline');

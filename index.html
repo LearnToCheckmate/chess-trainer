@@ -64,8 +64,10 @@
       display: flex; align-items: center; justify-content: center;
       color: #8fc4ec; background: #0e0e12;
       font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      letter-spacing: .5px;
+      letter-spacing: .5px; text-align: center;
     }
+    #boot-say { margin: 14px 24px 0; max-width: 300px; color: #e7ecf3; letter-spacing: 0; }
+    #boot-again { margin-top: 14px; min-width: 200px; min-height: 48px; border: 0; border-radius: 12px; background: #2b65a8; color: #fff; font: 700 16px/1.3 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac2,#9ec5ff);outline-offset:2px}
 *:focus:not(:focus-visible){outline:none}
@@ -659,10 +661,30 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
   </script>
 </head>
 <body>
-  <div id="root"><div id="boot" data-app="Loading {name}…">Loading Chess Trainer…</div></div>
+  <div id="root"><div id="boot"><div><span data-app="Loading {name}…">Loading Chess Trainer…</span><p id="boot-say" role="status" hidden></p><button id="boot-again" type="button" hidden>Try again</button></div></div></div>
   <noscript>This app needs JavaScript enabled.</noscript>
 
   <!-- batch 17 SP1: lessons.js is NOT loaded here: the app asks for it after Home's first paint (chess.jsx libLoad). -->
+  <script>
+    /* #557 WB12: "LOADING" HAS AN END. app.js is the one large file the app cannot start without, and a line that broke in the middle of it left that word on the screen until he closed
+       the app and opened it again. A file that did not arrive whole is asked for again by itself, after 1, 3 and 8 seconds and when the connection is back; where the worker keeps a copy
+       and the line is dead, that copy opens. A file that is only slow goes on coming, and after 20 seconds the screen says so. Gate 513, TC-WB12n. */
+    (function () {
+      var PAUSE = [1000, 3000, 8000], n = 0, broken = false, wait = 0;
+      function say(words, again) { var p = document.getElementById('boot-say'), b = document.getElementById('boot-again'); if (!p) return; p.textContent = words; p.hidden = false; b.hidden = !again; b.onclick = again; }
+      function ask() { clearTimeout(wait); broken = false; var s = document.createElement('script'); s.src = './app.js'; document.body.appendChild(s); }
+      function afresh() { if (broken) { n = 0; say('Trying again\u2026', null); ask(); } }
+      window.addEventListener('error', function (e) {   // a script that does not load tells only its own element, so it is caught on the way there
+        if (!e.target || !/\/app\.js$/.test(e.target.src || '')) return;
+        broken = true;
+        if (navigator.onLine === false) say('You are offline. The app opens as soon as there is a connection.', afresh);
+        else if (n < PAUSE.length) { say('The connection broke off. Trying again\u2026', null); wait = setTimeout(ask, PAUSE[n++]); }
+        else say('The app did not arrive. Check your connection.', afresh);
+      }, true);
+      window.addEventListener('online', afresh);
+      setTimeout(function () { if (!broken) say('Still loading. On a slow connection the first time takes a while.', function () { location.reload(); }); }, 20000);
+    })();
+  </script>
   <script src="./app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
