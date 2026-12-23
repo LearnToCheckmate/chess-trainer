@@ -298,3 +298,4 @@
 404	403	raise	2026-12-23	557	build__1797783639411	AC11 (batch 18, B2): gate 498 - progress is timed and backed up after every open, not only the first	-	3bdde243d7b0
 405	404	raise	2026-12-23	557	build__1797783639411	AC10 (batch 18, B2): gate 473 - signing out keeps the device's own settings; the style picker ticks the style in use	-	70bea6e30f70
 406	405	raise	2026-12-23	557	build__1797783639411	PL13 (batch 18, B10): gate 486 - an opening is named only once the game has reached it	-	29fa61d3dfa8
+407	406	raise	2026-12-23	557	build__1797783639411	LS20 (batch 18, B2): gate 474 - the notation trainer uses the standard board	-	3bf0f7325b6e

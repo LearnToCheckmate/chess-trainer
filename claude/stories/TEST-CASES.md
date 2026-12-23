@@ -2842,3 +2842,12 @@ gates/pairs/jobs/signing-out-keeps-the-devices-own-settings-2026-12-23.json and 
 | id | story | what it asserts |
 |---|---|---|
 | TC-AC10 | US-R284 | Gate 473 at 375x761 with his insets. A device with sound off, colours 3, Merida pieces, the evaluation bar on the left, the graph half size and the Owl coach, and an account's own data, is left by Sign out (the box ticked), by Delete account and by another account signing in: (a) the way was gone through once and the app started again; (b) the bar's place, the graph's size and the Coach look are as set; (c) sound, colours and pieces too; (d) lessons, rating, mistakes, linked name, followed accounts and puzzles are gone; (e) the Menu says Owl, Left and HALF. The style picker with Playful or Medieval stored: (f) without Pro the tick is on Classic; (g) with Pro on the stored style. (h) No app error. |
+
+## Registered at batch 18 from the gate's own source - the notation page on the standard board (gates/regress/474-the-notation-page-uses-the-standard-board.js)
+
+LS20 (batch 18, B2). The Tactics board is measured in the same launch, on the page beside it, and the notation board is held to it. Its controls are the three breaks of
+gates/pairs/jobs/notation-trainer-on-the-standard-board-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-LS20 | US-R285 | Gate 474 at 375x812, 320x568, 375x761 with his insets, 375x667, 360x640, 820x1180, sideways 812x375 with the real insets, 568x320 and 1280x800: (a) both pages open from their tiles; (b) the notation board's box is the Tactics board's within half a point; (c) its letters are the same size, 9 or more; (d) the three tabs are 44 tall, whole and in reach; (e) two wrong taps each name their square, "That is c4.", the score counts and the task stays; (f) the right tap counts, clears the sentence and asks another, and the board has not moved; (g) the task, the sentence and the score are on one line each and the rule in whole lines, its last reached by scrolling its own box; (h) the quiz's answers and Next are 44 tall and in reach, the right answer is ticked, and the six lines of Pieces are inside the screen; (i) one Back, to Discover, one menu, no tab bar; (j) no words under 12 points; (k) no app error. |

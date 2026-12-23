@@ -7071,49 +7071,65 @@ function HomeIntro({big,compact,force}){
   );
 }
 
-function NotationTrainer({light,dark}){
+/* batch 18 LS20 (jobs/notation-trainer-on-the-standard-board-2026-12-23; the app audit's A5-09): WHERE THE TACTICS PAGE'S BOARD STANDS UPRIGHT, for a page that wants the same
+   board. top: where the box above the board starts; foot: the end of the screen's own room; w: the screen's width. The board takes the width, unless the two rows under it and the 62
+   above it would not fit, and stands BOARD_AT from the top of the page, or higher where the rows need the room. It is TacticsTrainer's fit, sum for sum; gate 474 holds the two boards
+   to one box at every size it runs. */
+const pageBoard=(top,foot,w)=>{const R=Math.floor(foot-top-6-8),cr=TOP_SZ+6,cap=Math.max(176,Math.min(w,R-TT_BELOW.phone-cr));
+  return {cap,up:Math.max(TT_BELOW.phone-ACT_H-8-10,Math.min(Math.floor(BOARD_AT-6-top),R-cap-6-8-ACT_H-cr))};};
+/* THE PAGE IS BUILT AS THE TACTICS PAGE IS: its own top row (Back, the title, the menu), and upright the tabs and the task above the board, the board in the standard place, then one line
+   for what was tapped and the score, and the rule; sideways the board at the full height on the left and all the words beside it. It was a 300 wide board starting 369 from the top. */
+function NotationTrainer({light,dark,land,safeB,onBack,onMenu}){
   const [tab,setTab]=useState('squares');
-  const nbRef=useRef(null);const nLab=useBoardLab(nbRef,300/8);   /* batch 18 LY27: the board letters on the one rule (were 8 at every size) */
+  const [vw,setVw]=useState(()=>({w:window.innerWidth||375,h:window.innerHeight||700}));
+  const LB=land?Math.max(176,Math.floor(Math.min(vw.h,vw.w-16-240))):0;   /* sideways: the Tactics board's side */
+  const upRef=useRef(null);const [pb,setPb]=useState({cap:Math.min(vw.w,400),up:150,top:52});
+  useLayoutEffect(()=>{const fit=()=>{setVw(v=>(v.w===window.innerWidth&&v.h===window.innerHeight)?v:{w:window.innerWidth,h:window.innerHeight});const u=upRef.current;if(!u||land)return;const root=document.getElementById('root');
+      const top=u.getBoundingClientRect().top+(root?root.scrollTop:0),n=pageBoard(top,window.innerHeight-(safeB||0),Math.floor(window.innerWidth));setPb(p=>(p.cap===n.cap&&p.up===n.up&&p.top===top)?p:{...n,top});};
+    fit();let on=true,r2=0;const r1=requestAnimationFrame(()=>{if(on)fit();r2=requestAnimationFrame(()=>{if(on)fit();});});window.addEventListener('resize',fit);
+    return()=>{on=false;cancelAnimationFrame(r1);cancelAnimationFrame(r2);window.removeEventListener('resize',fit);};},[land,safeB,tab]);
+  const cap=land?LB:pb.cap;
+  const nbRef=useRef(null);const nLab=useBoardLab(nbRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 8 at every size) */
   const rnd=()=>({r:Math.floor(Math.random()*8),c:Math.floor(Math.random()*8)});
   const [tgt,setTgt]=useState(rnd);
   const [sc,setSc]=useState({right:0,total:0});
-  const [flash,setFlash]=useState(null);
-  const tap=(r,c)=>{if(flash)return;const ok=(r===tgt.r&&c===tgt.c);setFlash({r,c,ok});setSc(s=>({right:s.right+(ok?1:0),total:s.total+1}));setTimeout(()=>{setFlash(null);if(ok)setTgt(rnd());},700);};
+  const [flash,setFlash]=useState(null);const [said,setSaid]=useState(null);   /* LS20: the square tapped by mistake, named until the next tap */
+  const tap=(r,c)=>{if(flash)return;const ok=(r===tgt.r&&c===tgt.c);setFlash({r,c,ok});setSaid(ok?null:name(r,c));setSc(s=>({right:s.right+(ok?1:0),total:s.total+1}));setTimeout(()=>{setFlash(null);if(ok)setTgt(rnd());},700);};
   const name=(r,c)=>FILES[c]+(8-r);
   const MQ=[{m:'Nf3',a:'Knight to f3'},{m:'exd5',a:'Pawn on the e-file captures on d5'},{m:'O-O',a:'Castle kingside'},{m:'Qxh7#',a:'Queen captures h7, checkmate'},{m:'e8=Q',a:'A pawn promotes to a queen on e8'},{m:'Rxe8+',a:'Rook captures on e8, with check'},{m:'O-O-O',a:'Castle queenside, on the long side'},{m:'b8=N',a:'A pawn promotes to a knight on b8'},{m:'Kxf7',a:'The king captures on f7'}];
   const MO={'Nf3':['Knight to f3','Pawn to f3','Bishop to f3'],'exd5':['Pawn on the e-file captures on d5','King takes d5','Rook to d5'],'O-O':['Castle kingside','Castle queenside','Offer a draw'],'Qxh7#':['Queen captures h7, checkmate','Queen to h7, check','King takes h7'],'e8=Q':['A pawn promotes to a queen on e8','En passant on e8','Bishop to e8'],'Rxe8+':['Rook captures on e8, with check','Rook moves to e8','Bishop captures on e8'],'O-O-O':['Castle queenside, on the long side','Castle kingside','Resign the game'],'b8=N':['A pawn promotes to a knight on b8','A pawn promotes to a queen on b8','Bishop to b8'],'Kxf7':['The king captures on f7','The king moves to f7','Knight captures on f7']};
   const [mi,setMi]=useState(0);const [mPick,setMPick]=useState(null);
   const mq=MQ[mi%MQ.length];const mopts=(()=>{const a=MO[mq.m].slice();for(let i=a.length-1;i>0;i--){const j=(mi*31+i*17+7)%(i+1);const t=a[i];a[i]=a[j];a[j]=t;}return a;})();
-  const tabBtn=(k,lbl)=>(<button key={k} onClick={()=>setTab(k)} style={{flex:1,padding:'10px 4px',borderRadius:12,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',cursor:'pointer'}}>{lbl}</button>);
+  const tabBtn=(k,lbl)=>(<button key={k} data-ct={'notation-tab-'+k} aria-pressed={tab===k} onClick={()=>setTab(k)} style={{flex:1,height:ACT_H,boxSizing:'border-box',padding:'0 4px',borderRadius:12,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',cursor:'pointer'}}>{lbl}</button>);
   const pieceRow=(t,letter,desc)=>(<div key={t} style={{display:'flex',alignItems:'center',gap:11,padding:'8px 4px',borderBottom:'1px solid rgba(255,255,255,.08)'}}><span style={{width:30,textAlign:'center'}}><Piece t={t} color="w" sz={26}/></span><span style={{width:26,fontWeight:900,fontSize:18,color:'var(--ac2)',textAlign:'center'}}>{letter}</span><span style={{flex:1,fontSize:'clamp(14px,2.7vw,14.5px)',color:'rgba(255,255,255,.85)',lineHeight:1.4}}>{desc}</span></div>);
   const symRow=(s,desc)=>(<div key={s} style={{display:'flex',alignItems:'center',gap:11,padding:'7px 4px',borderBottom:'1px solid rgba(255,255,255,.08)'}}><span style={{minWidth:48,fontWeight:900,fontSize:15,color:'var(--ac2)',fontFamily:'monospace'}}>{s}</span><span style={{flex:1,fontSize:'clamp(14px,2.7vw,14.5px)',color:'rgba(255,255,255,.85)',lineHeight:1.4}}>{desc}</span></div>);
-  return(<div style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
-    <div style={{textAlign:'center',marginBottom:12}}>
-      <div style={{fontFamily:'var(--head)',fontSize:'clamp(19px,4.8vw,26px)',color:'#fff',fontWeight:700}}>Read chess notation</div>
-      <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)',marginTop:3}}>Every square has a name, and every move is written down.</div>
-    </div>
-    <div style={{display:'flex',gap:6,marginBottom:12}}>{tabBtn('squares','Squares')}{tabBtn('pieces','Pieces')}{tabBtn('symbols','Symbols')}</div>
-    {tab==='squares'&&(<div>
-      <div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'11px 13px',fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.5,marginBottom:12}}>Files are the columns <b>a</b> to <b>h</b> (left to right from White's side). Ranks are the rows <b>1</b> to <b>8</b> (bottom to top). A square is its file then its rank, like <b style={{color:'var(--ac2)'}}>e4</b>.</div>
-      <div style={{textAlign:'center',marginBottom:10,fontSize:'clamp(14px,3.2vw,17px)',fontWeight:800,color:'#fff'}}>Tap <span style={{color:'var(--ac2)',fontSize:'1.35em'}}>{name(tgt.r,tgt.c)}</span></div>
-      <div ref={nbRef} data-ct="notation-board" style={{maxWidth:300,margin:'0 auto',display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
+  /* the words, said once: upright they stand round the board, sideways beside it. The box of words shows whole lines only, and scrolls under a fade where they do not all fit. */
+  const wRef=useRef(null);const [more,setMore]=useState(false);const wCheck=()=>{const e=wRef.current;setMore(!!e&&e.scrollTop+e.clientHeight<e.scrollHeight-1);};
+  useLayoutEffect(()=>{wCheck();},[tab,pb,vw,land]);
+  const roomy=!land&&pb.up>=156;   /* the box above the board holds the page's name, its line and the task under the tabs; a shorter phone keeps the task there and puts the line under the rule */
+  const head=<div style={{fontFamily:'var(--head)',fontSize:19,lineHeight:'24px',color:'#fff',fontWeight:700,textAlign:'center'}}>Read chess notation</div>;
+  const intro=<div data-ct="notation-intro" style={{fontSize:14,lineHeight:'20px',color:'rgba(255,255,255,.62)',textAlign:roomy?'center':'left'}}>Every square has a name, and every move is written down.</div>;
+  const rule=<div data-ct="notation-rule" style={{fontSize:14,lineHeight:'20px',color:'rgba(255,255,255,.88)'}}>Files are the columns <b>a</b> to <b>h</b> (left to right from White's side). Ranks are the rows <b>1</b> to <b>8</b> (bottom to top). A square is its file then its rank, like <b style={{color:'var(--ac2)'}}>e4</b>.</div>;
+  const ask=<div data-ct="notation-ask" style={{fontSize:17,lineHeight:'24px',fontWeight:800,color:'#fff',textAlign:'center',flexShrink:0}}>Tap <span style={{color:'var(--ac2)',fontSize:'1.35em'}}>{name(tgt.r,tgt.c)}</span></div>;
+  const line=<div style={{display:'flex',justifyContent:'space-between',gap:10,height:20,flexShrink:0,fontSize:14.5,lineHeight:'20px',whiteSpace:'nowrap'}}><span role="status" data-ct="notation-said" style={{color:'#ec9a90',fontWeight:800}}>{said?'That is '+said+'.':''}</span><span data-ct="notation-score" style={{color:'rgba(255,255,255,.65)'}}>Score {sc.right}/{sc.total}{sc.total>=5&&sc.right/sc.total>=0.8?'. Nice eye!':''}</span></div>;
+  const words=(h)=><div ref={wRef} data-ct="notation-words" className="scroll" onScroll={wCheck} style={{flex:'0 1 auto',maxHeight:Math.max(20,Math.floor(h/20)*20),overflowY:'auto',WebkitMaskImage:more?'linear-gradient(#000 70%,transparent)':undefined,maskImage:more?'linear-gradient(#000 70%,transparent)':undefined}}>{rule}{!roomy&&<div style={{height:4}}/>}{!roomy&&intro}</div>;
+  const tabs=<div data-ct="notation-tabs" style={{display:'flex',gap:6,flexShrink:0}}>{tabBtn('squares','Squares')}{tabBtn('pieces','Pieces')}{tabBtn('symbols','Symbols')}</div>;
+  const board=<div ref={nbRef} data-ct="notation-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
         {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>{const lt=(r+c)%2===0;const fl=flash&&flash.r===r&&flash.c===c;const bg=fl?(flash.ok?'#52b788':'#e05a52'):(lt?light:dark);return(<div key={r+'-'+c} onClick={()=>tap(r,c)} style={{aspectRatio:'1',background:bg,position:'relative',cursor:'pointer'}}>
           {c===0&&<span style={{position:'absolute',top:1,left:2,fontSize:nLab,fontWeight:700,color:lt?'#6b8460':'#d4dccd',pointerEvents:'none'}}>{8-r}</span>}
           {r===7&&<span style={{position:'absolute',bottom:0,right:2,fontSize:nLab,fontWeight:700,color:lt?'#6b8460':'#d4dccd',pointerEvents:'none'}}>{FILES[c]}</span>}
         </div>);}))}
-      </div>
-      <div style={{textAlign:'center',marginTop:10,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.65)'}}>Score {sc.right}/{sc.total}{sc.total>=5&&sc.right/sc.total>=0.8?'. Nice eye!':''}</div>
-    </div>)}
-    {tab==='pieces'&&(<div style={{background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'6px 12px'}}>
+      </div>;
+  const card={background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'6px 12px'};
+  const pieces=<div style={card}>
       {pieceRow('k','K','King, the most important piece.')}
       {pieceRow('q','Q','Queen.')}
       {pieceRow('r','R','Rook.')}
       {pieceRow('b','B','Bishop.')}
       {pieceRow('n','N','Knight (N, because K is already taken).')}
       <div style={{display:'flex',alignItems:'center',gap:11,padding:'8px 4px'}}><span style={{width:30,textAlign:'center'}}><Piece t="p" color="w" sz={26}/></span><span style={{width:26,fontWeight:900,fontSize:18,color:'rgba(255,255,255,.62)',textAlign:'center'}}>-</span><span style={{flex:1,fontSize:'clamp(14px,2.7vw,14.5px)',color:'rgba(255,255,255,.85)',lineHeight:1.4}}>Pawns have no letter. Just write the square: <b style={{color:'var(--ac2)'}}>e4</b>.</span></div>
-    </div>)}
-    {tab==='symbols'&&(<div>
-      <div style={{background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'6px 12px',marginBottom:12}}>
+    </div>;
+  const symbols=<div style={card}>
         {symRow('x','Capture. Bxe5 = a bishop captures on e5. For a pawn, use its file: exd5.')}
         {symRow('+','Check. Qh5+.')}
         {symRow('#','Checkmate. Qh7#.')}
@@ -7121,27 +7137,34 @@ function NotationTrainer({light,dark}){
         {symRow('O-O-O','Castle queenside (long side).')}
         {symRow('=Q','Promotion. e8=Q makes a new queen.')}
         {symRow('e.p.','En passant, a special pawn capture.')}
-      </div>
-      <div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'12px 13px'}}>
+      </div>;
+  const quiz=<div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'12px 13px'}}>
         <div style={{fontSize:'clamp(14px,2.9vw,15px)',fontWeight:800,color:'#fff',marginBottom:9,textAlign:'center'}}>What does <span style={{color:'var(--ac2)',fontFamily:'monospace'}}>{mq.m}</span> mean?</div>
         <div style={{display:'flex',flexDirection:'column',gap:7}}>
-          {mopts.map((o,i)=>{const picked=mPick===o;const right=o===mq.a;const show=mPick!=null;return(<button key={i} onClick={()=>{if(mPick==null)setMPick(o);}} style={{textAlign:'left',padding:'9px 12px',borderRadius:12,background:show&&right?'rgba(82,183,136,.22)':show&&picked&&!right?'rgba(224,90,82,.2)':'rgba(255,255,255,.06)',border:show&&right?'1px solid #52b788':show&&picked?'1px solid #e05a52':'1px solid rgba(255,255,255,.16)',color:'#fff',fontSize:'clamp(14px,2.7vw,14px)',cursor:mPick==null?'pointer':'default'}}>{o}{show&&right?'  ✓':''}</button>);})}
+          {mopts.map((o,i)=>{const picked=mPick===o;const right=o===mq.a;const show=mPick!=null;return(<button key={i} data-ct="notation-answer" onClick={()=>{if(mPick==null)setMPick(o);}} style={{textAlign:'left',minHeight:ACT_H,padding:'9px 12px',borderRadius:12,background:show&&right?'rgba(82,183,136,.22)':show&&picked&&!right?'rgba(224,90,82,.2)':'rgba(255,255,255,.06)',border:show&&right?'1px solid #52b788':show&&picked?'1px solid #e05a52':'1px solid rgba(255,255,255,.16)',color:'#fff',fontSize:'clamp(14px,2.7vw,14px)',cursor:mPick==null?'pointer':'default'}}>{o}{show&&right?'  ✓':''}</button>);})}
         </div>
-        {mPick!=null&&(<button onClick={()=>{setMPick(null);setMi(i=>i+1);}} style={{marginTop:10,width:'100%',padding:'10px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>Next →</button>)}
-      </div>
-    </div>)}
+        {mPick!=null&&(<button data-ct="notation-next" onClick={()=>{setMPick(null);setMi(i=>i+1);}} style={{marginTop:10,width:'100%',minHeight:ACT_H,padding:'10px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>Next →</button>)}
+      </div>;
+  const font={fontFamily:"'Segoe UI',system-ui,sans-serif"};
+  const bar=(st)=><div data-ct="notation-bar" style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,boxSizing:'border-box',flexShrink:0,...st}}><TopBack ct="notation-back" onClick={onBack}/><div data-ct="top-title" style={TOP_TITLE}>Notation</div><TopMenu ct="notation-menu" onClick={onMenu}/></div>;
+  if(land)return(<div data-ct="notation-land" style={{width:'100%',...font,display:'grid',gridTemplateColumns:LB+'px minmax(0,520px)',justifyContent:'center',gridTemplateRows:'auto minmax(0,1fr)',columnGap:12,height:LB}}>
+      {bar({gridColumn:2,minWidth:0,marginBottom:6})}
+      <div className="scroll" style={{gridColumn:1,gridRow:'1 / -1',height:LB,...(tab==='squares'?null:{overflowY:'auto'})}}>{tab==='squares'?board:<div style={{maxWidth:520,margin:'0 auto',padding:'8px 0'}}>{tab==='pieces'?pieces:symbols}</div>}</div>
+      <div style={{gridColumn:2,gridRow:2,minWidth:0,minHeight:0,display:'flex',flexDirection:'column',gap:8,boxSizing:'border-box',paddingBottom:'calc(env(safe-area-inset-bottom,0px) + 6px)'}}>{tabs}
+        {tab==='squares'?<>{ask}{line}{words(LB-TOP_SZ-6-ACT_H-24-20-24-40)}</>:tab==='pieces'?intro:<div className="scroll" style={{flex:'1 1 auto',minHeight:0,overflowY:'auto'}}>{quiz}</div>}
+      </div></div>);
+  const room=vw.h-(safeB||0)-pb.top-pb.up-6-cap-8-8;   /* under the board: the line of 20, 6, and the words */
+  return(<div style={{width:'100%',...font}}>
+    {bar({padding:'0 '+TOP_EDGE+'px',width:'100vw',marginLeft:'calc(50% - 50vw)'})}
+    <div ref={upRef} data-ct="notation-above" style={{height:tab==='squares'?pb.up:undefined,display:'flex',flexDirection:'column',gap:6,marginTop:6,padding:'0 4px'}}>{tabs}
+      {tab==='squares'&&<div style={{flex:'1 1 0',minHeight:0,display:'flex',flexDirection:'column',justifyContent:'center',gap:6}}>{roomy&&head}{roomy&&intro}{ask}</div>}</div>
+    {tab==='squares'&&<><div style={{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}>{board}</div>
+      <div data-ct="notation-below" style={{display:'flex',flexDirection:'column',gap:6,marginTop:8,padding:'0 6px'}}>{line}{words(room-26)}</div></>}
+    {tab==='pieces'&&<div style={{padding:'8px 4px 0'}}>{pieces}</div>}
+    {tab==='symbols'&&<div style={{padding:'8px 4px 0',display:'flex',flexDirection:'column',gap:12}}>{symbols}{quiz}</div>}
   </div>);
 }
 
-/* batch 18 TS6 (jobs/tactics-plays-the-win-out-2026-12-23, idea 1 of his 7, Wed 23 Dec 2026; the app audit's A6-11: 'Tactics stops after one move'): ON THE SEVEN MOTIFS WHOSE GAIN COMES
-   A MOVE LATER (Fork, Skewer, Double attack, Pawn fork, Double check, Deflection, Decoy) THE WIN IS PLAYED OUT, as Puzzles plays its lines: the right move, Black's reply (reply), and then
-   his follow-up (then: the move, what the bubble asks of him, its own hint, and the line for a wrong try - like `miss`, a fact of that position that only the follow-up satisfies). The
-   replies and follow-ups are the engine's, not the text's (Stockfish 18 lite, the app's own, depth 20 to 22): each reply is its first choice for Black (the only legal move on Double
-   attack and Decoy; on Deflection every answer is mated at once and the capture is the one the card is about; within a tenth of a pawn of the next on Fork, Skewer and Pawn fork) and each follow-up its first choice for White, two pawns' worth or more over any
-   other move, or mate - but for Double check, where a rook check first (Rd1+) is as good and wins the queen a move later. Gate 465 holds it. The other six motifs win on the move itself and stay at one. */
-/* batch 18 TS8 (jobs/pin-asks-for-a-move-and-deflection-shows-one-2026-12-23; the audit's A6-05 and A8-13, his B on question 267): the Pin card asks for a move in his words, where it asked
-   'Why?'; and the Deflection card is a new position. The old one was a trade on the back rank (the rook took on e8 and was taken there); now the black queen alone stops mate on g7 and the
-   rook drags it to e8. Every answer is mate at once, and no other first move wins (Stockfish 18 lite: the next best is three pawns worse for White). Gates 496, 175 and 129 hold them. */
 const TACTICS=[
  {motif:'Fork',level:'Easy',fen:"6k1/3q1p1p/8/8/4N3/8/6K1/8 w - - 0 1",from:'e4',to:'f6',san:'Nf6+',idea:'White to play. One knight move hits two things at once.',hint:'A knight check that also attacks the queen.',explain:'Nf6+ forks the king and queen. The king must move out of check, then you simply take the queen. Attacking two things at once is a fork.',miss:'Have another look: one knight jump checks the king and hits the queen at the same time.',reply:{from:'g8',to:'f8',san:'Kf8'},then:{from:'f6',to:'d7',san:'Nxd7+',ask:'Now take the queen.',hint:'The knight on f6 still attacks the queen.',miss:'Have another look: your knight attacks the queen, and nothing guards it.'}},
  {motif:'Pin',level:'Easy',fen:"6k1/5p2/6n1/7P/8/8/8/1K4R1 w - - 0 1",from:'h5',to:'g6',san:'hxg6',idea:'White to play. The black knight is pinned to its king and cannot run. Win it with your cheapest piece.',hint:'The rook pins the knight to its king, so the knight is not allowed to move.',explain:'The rook on g1 pins the knight to the king, so it cannot run from your pawn. Take it: hxg6.',miss:'The g6 knight is pinned to its king, so it cannot run away. Take it with your cheapest piece.'},
@@ -9906,9 +9929,10 @@ function AppMain(){
   const evalAbove=evalUnder&&!wide&&((vp.h/Math.max(1,vp.w))>=EVAL_ABOVE_MIN_RATIO||playUp||(vp.w>440&&vp.h-328>=vp.w-22));
   const evalTop=!wide&&(evalAbove||revStream);   /* the horizontal bar above the board: portrait only */
   const pzRail=wide&&mode==='puzzle'&&(pzView==='browse'||pzView==='online');
-  const tacRail=wide&&mode==='learn'&&learnGroup==='tactics'&&openIdx===null;   /* #550 BSA-L-01: sideways Tactics & Strategy - the tab bar is the right rail, the board the full height */
+  const trPage=mode==='learn'&&(learnGroup==='tactics'||learnGroup==='notation')&&openIdx===null;   /* batch 18 LS20: the notation page is a board page as Tactics & Strategy is - its own top row, no tab bar, edge to edge upright, the board at the full height sideways */
+  const tacRail=wide&&trPage;   /* #550 BSA-L-01: sideways Tactics & Strategy - the tab bar is the right rail, the board the full height */
   const sideRail=pzRail||tacRail;
-  const boardNoTabs=!homeScreen&&((mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||(mode==='learn'&&learnGroup==='tactics'&&openIdx===null));   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
+  const boardNoTabs=!homeScreen&&((mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||trPage);   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
   /* #550 helper B (jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03, whatIsLeft; Kunal's Option A, answer a8: "on
      sideways ... that floating row at the bottom should not be there"): THE OTHER SIDEWAYS PAGES on a phone turned - Discover and its lists,
      the Review games list and the Puzzles roadmap - take the same right-hand tab rail, so the bottom row stops taking 56 of the 375. A phone
@@ -9981,7 +10005,7 @@ function AppMain(){
   // screens now run to the hardware edge; the safe-area insets stay, because those are real.
   // MUST stay below `wide`: an earlier placement above it was a TDZ ReferenceError and a white
   // screen, which is the #315 failure mode verbatim.
-  const _edge=!wide&&((mode==='learn'&&learnGroup==='tactics'&&openIdx===null)/* #550 BSA-L-45/46: Tactics & Strategy edge to edge on his phone */||(mode==='analyze'&&review!==null&&revCompact)||(mode==='play'&&!_psLay)||(mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||(mode==='learn'&&openIdx!==null));
+  const _edge=!wide&&(trPage/* #550 BSA-L-45/46: Tactics & Strategy edge to edge on his phone */||(mode==='analyze'&&review!==null&&revCompact)||(mode==='play'&&!_psLay)||(mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||(mode==='learn'&&openIdx!==null));
   const _lsUp=!wide&&mode==='learn'&&openIdx!==null;   /* LY33: an upright lesson - its board takes the room left (lessonBoardRoom), with no cap for a wide window, as Tactics' board has none */
   const SQ=useMemo(()=>{if(wide){const _bars=pzRail?-14:(landPlay?0:(((mode==='play'&&!_psLay)||(inReview&&revCompact))?130:70)); /* two 52px bars plus margins, measured on an iPad in landscape; SQ is one long line, so NEVER use // in here. #360: the 0 was wrong for puzzle and lesson screens, which keep the 62px bottom nav in flow under the board: the iPad measured a 744px board in a 768 viewport and overflowed by 50 on EVERY stored profile, which is the half of Kunal's iPad scrolling report that #355 did not reach. 70 = the nav plus its margin. */const _full=landPlay||pzRail||landRev||landOn||lessonSide; /* #550 a38 and docs/board-size-audit-2026-11-12 (BSA-P-06/07, BSA-L-25..44): his rule, the board as big as the screen allows - a sideways game, Puzzles and the drills take the whole height, with no fixed 24pt allowance and no rounding down to a multiple of 8 (344 -> 375 at 761x375, 360 -> 375) */const availH=_full?(vp.h-((landRev&&vp.h>=600)?(safeTop+safeBot):0)):(vp.h-24-_bars);   /* #554, jobs/in-the-ipad-home-screen-app-landscape-reviews-board-uses-the-full-screen-height-under-the-status-bar-and-the-bottom-strip-2026-11-25: sideways Review on a TABLET (a page 600 tall or more) leaves room for the status bar and the home-indicator strip (measured at 1180x820 installed, insets 24/20: the board ran 24-844 in an 820 page). A phone held sideways keeps its full-height board, #553's ruling held by gate 245 */const minRail=(landPlay||landOn)?320:lessonSide?270:landRev?272:Math.max(196,Math.round(vp.w*0.20)); /* #550: sideways the system insets are left and right, never top and bottom, as before; a sideways game's rail keeps 320 (so 340 with its margin) on every width, so its six 44pt controls and the MOVES row fit (gate 64 B6w at 667x375; antagonist A F1 measured 41pt at 667 and 25pt at 568 when it was 300 from 600 wide and 196 below); a sideways lesson keeps 270 (290 with the margin) so its footer's five buttons, 271 wide, fit under the right-hand column - antagonist A F2 measured More at 550..594 on a 568 screen; sideways Review keeps 272 (292 with the margin, what 667 leaves beside a 375 board): at 568x320 a 206 column pushed the bottom bar 52px off the screen */const wcap=vp.w-minRail-20;if(_full){const bpf=Math.min(availH,wcap);return Math.max(24,Math.floor((bpf-boardTrim)/8*100)/100);}const bp=Math.floor(Math.min(availH,wcap)/8)*8;return Math.max(24,Math.round((bp-boardTrim)/8*100)/100);}const _evOn=(inReview||(mode==='play'&&opponent==='computer'))&&!hideEval&&!evalTop;const reserved=(_evOn?4:0)+(_evOn?EVAL_BAR_W(inReview):0)+(_edge?0:6); /* #362: that leading 4 used to be charged on EVERY screen that was not review-compact, including lesson and puzzle screens that have no eval bar at all - a 4px gutter each side with nothing in it, which is part of what Kunal keeps reporting as empty space on the sides. It is padding for the bar, so it is only owed when the bar is actually beside the board. */const widthCap=vw-reserved;const _pzLow=mode==='puzzle'&&(pzView==='browse'||pzView==='online'); /* #333: the eval bar sits beside the board, so its width (22 in review, 18 in play) plus the root's side padding must come out of the board, or the row overflows and gets clipped on both sides (Kunal's iPhone screenshot: eval number and h-file cut off) */const wh=vp.h;const heightCap=mode==='play'?(wh-232):(_pzLow?Math.max(232,wh-safeTop-(_edge?2:8)-pzStackH-(boardNoTabs?8+safeBot:62)-18-(sideRail?8:0))/* batch 14 item 3, jobs/short-upright-boards-sized-to-height-2026-11-12 with jobs/the-mistakes-drill-board-is-not-full-size-2026-11-11, amber flags/amber-553-mistakes-drill-short-fit: THE RESERVE IS WHAT THE COLUMN HOLDS. Its terms are the root's top padding (2 on an edge-to-edge screen, which both puzzle views are, not the 8 it assumed), the stack, the tab bar's in-flow reserve (62), the board's 10 above and the controls' 8 above them, and the root's bottom padding, which is 0 on an upright puzzle screen now because it sat under the fixed tab bar. MEASURED at 320x568 on the mistakes drill: the old terms reserved 20 the column never used (a 20px band between the controls and the tab bar) and the board was 302; it is 320 */:((inReview&&revCompact)?Math.max(184,revStream?(_revRoom-revFit.rows):(wh-safeTop-safeBot-REV_CHROME)):(_lsUp?lessonBoardRoom(wh,safeTop,safeBot):(wh*0.66-16))));const hardCap=(vp.w<=900||_lsUp)?9999:(mode==='play'?900:820); /* batch 13: the 820 and 900 caps are for a desktop or tablet window; an upright phone at a small text size is up to 860 CSS px wide (430 at 50%), where 820 left a 20px band each side */const _trim=boardTrim;sqTrimFloorRef.current=Math.min(heightCap,hardCap)-widthCap;{const _c0=Math.min(widthCap,Math.min(heightCap,hardCap));sqBoard0Ref.current=8*Math.max(24,_edge?Math.round(_c0/8*100)/100:Math.floor(_c0/8));} /* #550 US-R143: the board this screen gets at trim 0, read by the engine-row reservation so the fit loop's own trim cannot switch it */ /* #549 fixr5a: the trim at which the board meets its width cap; any lower trim cannot move SQ (read by the fit loop's growth clamp) */const _cap=Math.min(widthCap,Math.min(heightCap,hardCap)-_trim);if(_edge)return Math.max(24,Math.round(_cap/8*100)/100);const bp=Math.floor(_cap/8)*8;return Math.max(24,bp/8);},[vw,vp,mode,wide,RAIL,inReview,opponent,hideEval,evalUnder,evalAbove,evalTop,revCompact,safeTop,safeBot,pzView,pzStackH,boardTrim,_edge,landPlay,landRev,landOn,lessonSide,pzRail,tacRail,revStream,revFit,_revRoom,boardNoTabs,_lsUp]);
   const boardPx=SQ*8;
@@ -16868,7 +16892,7 @@ function AppMain(){
         </div>
       </div>);})()}
 
-      {!pzLow&&!wide&&!lessonFocus&&!(inReview&&revCompact&&reviewView!=='summary')&&!(mode==='play'&&!_psLay&&opponent)&&!(mode==='learn'&&learnGroup==='tactics'&&openIdx===null)/* #550 a26: the Tactics page's own bar replaces the header */&&(()=>{/* #550 FMT-A-01/A-02/B-01/B-03 (Kunal's pick 12 Nov): this shared header is the standard TOP ROW - back top-left when the screen has
+      {!pzLow&&!wide&&!lessonFocus&&!(inReview&&revCompact&&reviewView!=='summary')&&!(mode==='play'&&!_psLay&&opponent)&&!trPage/* #550 a26: the Tactics page's own bar replaces the header */&&(()=>{/* #550 FMT-A-01/A-02/B-01/B-03 (Kunal's pick 12 Nov): this shared header is the standard TOP ROW - back top-left when the screen has
           one, the screen title CENTRED on the screen, menu top-right, both 44x44 at TOP_EDGE. It replaces the brand row and the 38x30 menu, and
           the lesson lists' second row (their Back pill and title) folds into it. */
         const _grpT={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames',train:'Train',notation:'Notation'};
@@ -19929,7 +19953,7 @@ function AppMain(){
       </div>);})()}
 
       {/* ── Learn controls ── */}
-      {mode==='learn'&&(<div style={{marginTop:(!wide&&learnGroup==='tactics'&&openIdx===null)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation')?_npW(boardPx):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
+      {mode==='learn'&&(<div style={{marginTop:(!wide&&trPage)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation')?_npW(boardPx):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
         {openIdx!==null?(
           (()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;
             const nav=(on)=>({...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),opacity:on?1:.35,cursor:on?'pointer':'default'});
@@ -19961,15 +19985,10 @@ function AppMain(){
               </button>
             </div>
           </div>
-        ):learnGroup==='notation'?(
-          <div style={{width:'100%'}}>
-            {wide&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}{/* #550 FMT-A-02: upright the top row carries Back */}
-            <NotationTrainer light={TH.light} dark={TH.dark}/>
-          </div>
-        ):learnGroup==='tactics'?(
+        ):(learnGroup==='tactics'||learnGroup==='notation')?(
           <div style={tacRail?{position:'fixed',left:_safeX('left',_tacPad),top:0,bottom:0,right:_safeX('right',_tacPad+8) /* batch 18 LY30 (his 263 B): 8 before the right strip, not 8 from the window's edge - Menu, Flip and Next stood up to 39 points in it on his phone. The board is the height of the window (LB) and does not move; the column gives the room (370 to 323), so Previous and Next draw their triangles alone, by his 239 rule. Gate 466 */,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
             {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
-            <TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)}/>{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
+            {learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
           </div>
         ):learnGroup==='train'?((()=>{
           const trainable=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});
