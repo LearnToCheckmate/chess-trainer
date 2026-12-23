@@ -21,7 +21,7 @@
 // it on the square, the piece that was taken and the piece that moved - and never with exchRead, matStand or any other function of the sentence builder. The named positions
 // assert the EXACT sentence, so an alternation cannot let two branches through.
 // CONTROL-RECORD: b023deaf 2026-12-23 total=14 red=10 scope=env:CT_G442_NODE_ONLY=1 how=RV50: THE TREE BEFORE (CT_SRC the chess.jsx of 7e437603, md5 56bf6c6ac25e): all four promotions of the audit's games read 'It makes a passed pawn' (18...dxc1=Q with 'and backs up Black's pawn on c5', the audit's own words), the engine line says only 'queens', and 12 of the 14 promotion sentences over his 40 games and the audit's name no new piece; the passed-pawn push, the slip's own line and the two denominators stay green
-// CONTROL-RECORD: df5abcd6 2026-12-23 total=37 red=28 scope=env:CT_G442_NODE_ONLY=1 how=RV49 (CT_G442_GAMES=0, the named positions without the walk): THE TREE BEFORE (CT_SRC the chess.jsx of 7e437603, md5 56bf6c6ac25e): 6.Nxd4 'It wins Black's queen', 19.Bxc7 'It wins Black's rook', 35.gxf4 'It wins Black's knight', the audit's words to the letter, and 9.bxc3 'so material is even' with White a pawn down; on RV50's tree (md5 d5e29a40be67) 19 red, every one of them RV49's or TC-RV50d
+// CONTROL-RECORD: 007caea0 2026-12-23 total=39 red=30 scope=env:CT_G442_NODE_ONLY=1 how=RV49 (CT_G442_GAMES=0, the named positions without the walk): THE TREE BEFORE (CT_SRC the chess.jsx of 7e437603, md5 56bf6c6ac25e): 6.Nxd4 'It wins Black's queen', 19.Bxc7 'It wins Black's rook', 35.gxf4 'It wins Black's knight', the audit's words to the letter, and 9.bxc3 'so material is even' with White a pawn down; on RV50's tree (md5 d5e29a40be67) 19 red, every one of them RV49's or TC-RV50d
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');
@@ -129,6 +129,8 @@ L.run(async()=>{
   one('TC-RV49h','a rook that moves up the file it was on','r4r2/p1nb4/3k1p1p/1p1p1p2/2pP4/2P3N1/PP2RPPP/4R1K1 w - - 0 26','Re7',0,'White’s best move.',null);
   one('TC-RV49h','(must still) a rook that comes to the open file','3r2k1/pp3ppp/8/8/8/8/PP3PPP/4R1K1 w - - 0 24','Rd1',0,'White’s best move. It attacks Black’s rook on d8, and puts a rook on the open d file.',null);
   one('TC-RV49h','62...h5 of the audit\'s long game: the pawn was passed before it moved','8/8/7p/4kp2/4b3/8/8/3K4 b - - 0 62','h5',0,'Black’s best move. It pushes a passed pawn.',null);
+  one('TC-RV49h','4...cxd4 of one of his games: the pawn is taken there next, so it stands in no center','rnbqkbnr/pp3ppp/4p3/2pp4/3P4/2P1PN2/PP3PPP/RNBQKB1R b KQkq - 0 4','cxd4 exd4',0,'Black’s best move. It trades pawns.',null);
+  one('TC-RV49h','(must still) 5.exd4, the take-back that stays','rnbqkbnr/pp3ppp/4p3/2pp4/3P4/2P1PN2/PP3PPP/RNBQKB1R b KQkq - 0 4','cxd4 exd4 Nc6',1,'White’s best move. It takes the pawn back and puts a pawn in the center, so material is even.',null);
   one('TC-RV49h','(must still) a pawn that takes the last pawn in its way','8/5k2/8/3p4/4P3/8/5K2/8 w - - 0 50','exd5',0,'White’s best move. It wins Black’s pawn, and makes a passed pawn.',null);
   // the engine line's words count the exchange too
   {const rv=play(null,D4),u=rv.plies.map(p=>E.fxU(p.move));let r=[];try{r=(E.explainLine(E.toFEN(rv.positions[0]),u,12,1)||[]).map(x=>x.why);}catch(e){r=['THREW '+e.message];}
