@@ -1,0 +1,14 @@
+# BR8 trade-bench.js | chess.jsx 755976eac116 | bench numbers 16 6db47aa9adb4, 18 877f0320db31, 20 cf51d698f530, 22 e29e79c52716 | 13079 plies, 710 asked
+# with every test off the copy and the shipped file agree on 1556 of 1556 verdicts
+
+test | chess.com Brilliants kept of 33, extras at Quick / Deep / Deeper / Deepest | his other 154 games: our Brilliants at Quick
+the picked rule | 33,9 / 33,9 / 33,8 / 33,9 | 64
+T1 (q18 option 2) | 33,5 / 33,5 / 33,4 / 33,5 | 56
+T2 (q18 option 3) | 33,8 / 33,8 / 33,7 / 33,8 | 64
+T1 + T2 (q18 option 1) | 33,4 / 33,4 / 33,3 / 33,4 | 56
+T1c | 33,5 / 33,5 / 33,4 / 33,5 | 55
+T1c + T2 | 33,4 / 33,4 / 33,3 / 33,4 | 55
+
+## AT QUICK, WHAT T1c TAKES OUT BEYOND T1, all 196 games: 180022403422 9.Bxf6 v ramarinchen (theirs) [no chess.com review]
+## AND WHAT T1 TAKES OUT IN THE GAMES WITH NO REVIEW: 34.g3 v kvigchess; 21...Rfc8 v kvigchess (theirs); 23...Qf5 v McChess1678 (theirs); 15.h3 v NihilisticSecret (theirs); 12...Rg7 v KnightOwl52; 13...Rg6 v KnightOwl52; 22.Ne5+ v Nevoye; 15.Qxc7 v matthewquinlan2
+BENCH-DONE
