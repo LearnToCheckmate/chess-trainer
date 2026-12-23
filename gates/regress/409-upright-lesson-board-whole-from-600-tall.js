@@ -32,7 +32,7 @@
 //  and zero app errors.
 // NOT COVERED: sideways; the Home Screen app between 600 and 699 tall (it has no such geometry; kunal761 with its insets is C2 and is gate 387's
 // 'app' line); the More sheet over the rows; every lesson phase beyond the three; the gallery card; his look on his phone.
-// CONTROL-RECORD: PENDING
+// CONTROL-RECORD: b2b2b2f0 2026-12-23 total=175 red=27 scope=trial:a298cc24cc66 how=batch 18 B4, THE TREE BEFORE (5a9859a1's chess.jsx, LY21 merged: C2 at every height from 600): TC-LS14b red at w375h640, w375h631, w390h650 and w375h600 in all three states (board 358.4, 352.5, 381 and 324 wide), TC-LS14e red at those and w375h667 (rows 1.3 to 14 off Puzzles'), TC-LS14h red at w375h600 (C2 there); the fix (trial 0e10bc0d6117, b36d59a1's chess.jsx) 175/0
 const L=require('../lib');const D=require('../drive/lesson');const P=require('../drive/puzzles');
 const C2=['kunal761','390','w375h667','w375h640','w375h631','w390h650','w320h600'],OLD=['w375h600','se'];
 const GEOS=(process.env.CT_G409_GEOS||C2.concat(OLD).join(',')).split(',').filter(Boolean);
