@@ -673,8 +673,26 @@ const OPENINGS=[
 const ENDGAMES=[
   { name:"King & Queen Mate", eco:"K+Q", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/8/3Q4/8 w - - 0 1",
+    /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026): the engine
+       picks the king's replies and judges the learner's move, as in Two Bishops Mate (freeMove). The box rule of Queen Mate: the Box Method would
+       refuse this lesson's own Qd7+ (the king's box goes from 5 squares to 18). The line and its notes are unchanged: by the exact table
+       (gates/lone-king-table.js) every move of White's is a quickest mate and every answer a longest defence. */
+    defender:"free",
+    stages:[
+      { name:"Box it in", goal:"shut the king in with the queen and bring your own king up, until every square it can reach is on the edge.",
+        rule:"Never leave the queen next to the king unless your own king guards it. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
+      { name:"Mate on the edge", goal:"checkmate it there.",
+        rule:"Leave the king a square until the move that mates: a king with no move that is not in check is stalemate, a draw.", keep:["net"], done:"mate" }
+    ],
+    fails:[
+      /* one named failure line from the lesson's own position: the demo to the corner, then the queen takes the king's last squares one move too
+         soon. 4.Qf7 is a knight's move from h8 and not a check: stalemate (checked with the app's own move code). */
+      { name:"Stalemate in the corner", why:"The king was in the corner, and Qf7 took its last squares without giving check: it has no move and is not in check, so it is stalemate, a draw. In the corner, bring your own king up first and leave the king a square until the move that mates.",
+        line:["Qd8","Kf7","Kf5","Kg7","Qd7+","Kh8","Qf7"],
+        notes:["The same start: from d8 the queen shuts the king on the kingside.","The king steps away.","Your king comes up.","The king backs toward the corner.","Check along the 7th rank.","The king is in the corner.","Qf7?? takes g8, g7 and h7, but it is not a check, and the king has no move left: stalemate, a draw. Bring your king up first (Kf6) and leave it a square."] }
+    ],
     idea:"The fastest checkmate of all: queen and king. Box the lone king against the edge, keep the queen protected, and bring your own king up to finish.",
-    plans:"Keep the queen a knight's-move from the enemy king so you never stalemate it, walk it to the edge, then escort with your king.",
+    plans:"Keep the queen a knight's move from the king: it is pushed back and can never take her. In the corner, stop: a queen a knight's move from the corner is stalemate. Bring your own king up first, then mate. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
     line:["Qd8","Kf7","Kf5","Kg7","Qd7+","Kh8","Kf6","Kg8","Qg7#"],
     notes:[
       "Start by boxing the king in. From d8 the queen holds the whole d-file and the 8th rank, so the king is shut on the kingside, with no way back across.",

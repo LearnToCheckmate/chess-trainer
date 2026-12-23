@@ -46,7 +46,7 @@ const L=require('../lib');
 const D=require('../drive/lesson');
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','..');
-const FREE=['Two Bishops Mate','Two-Rook Checkmate'];   // the lessons whose king picks its own replies (LS17 adds the four other mates one at a time)
+const FREE=['Two Bishops Mate','Two-Rook Checkmate','King & Queen Mate'];   // the lessons whose king picks its own replies (LS17 adds the four other mates one at a time)
 
 // ── the net test, read out of chess.jsx by declaration (control: CT_SRC) ──────────────────────────────────────────
 function freeHelpers(){

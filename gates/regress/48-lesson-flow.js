@@ -490,7 +490,25 @@ async function ctlSweep(b,geo,state){
 }
 const GEOS=['se','kunal761','390']; // THE LESSON THREE (the device, kunal761, since batch 18 B3, QA33; was kunal730, the column R19 superseded) - claude/stories/USER-STORIES.md, section THE GEOMETRY SETS, NAMED ONCE; gates/audit/geometry-sets.sh G2 holds this list equal to that name [#545 item (13)]
 
+// TC-LS-043's block, on its own so that CT_G48_ONLY=043 can run it alone (batch 18 LS17); the full run calls it in its old place at the end
+async function tcLs043(){const LP=require('path').join(__dirname,'..','..','lessons.js');let C=null;try{const w={};new Function('window',require('fs').readFileSync(LP,'utf8'))(w);C=w.CTLESSONS;}catch(e){}
+  const mineCount=(op)=>{const first=op.fen?(String(op.fen).split(/\s+/)[1]||'w'):'w';let n=0;for(let i=0;i<op.line.length;i++){const mv=(i%2===0)?first:(first==='w'?'b':'w');if(mv===op.side)n++;}return n;};
+  const IT=C&&C.OPENINGS.find(x=>x.name==='Italian Game'),KQ=C&&C.ENDGAMES.find(x=>x.name==='King & Pawn: the 6th Rank');   /* RE-KEYED batch 18 LS17: King & Queen Mate has a king that picks its own replies now and counts 'move 1', so the lesson read here is one that still plays a line */
+  if(L.say(!!IT&&!!KQ,'TC-LS-043 PRECONDITION lessons.js loads and the Italian Game and King & Pawn: the 6th Rank are found',{it:!!IT,kp:!!KQ})){
+   const M=mineCount(IT);const b=await L.launch({geo:'kunal730',name:'lesson-counter'});await b.open();
+   let ok=true;try{await D.states['practice-m0'](b);await b.settle(500);}catch(e){ok=false;}
+   const seen=[await D.noteText(b)];for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3']]){await b.move(f,t,1600);seen.push(await D.noteText(b));}
+   const got=seen.map(x=>{const m=/(?:^|·\s*)(\d+)\s+of\s+(\d+)/.exec(x||'');return m?[+m[1],+m[2]]:null;});   /* #553 card 83 pick A: a right move's line starts with its count, the prompt carries it after '·' */
+   L.say(ok&&got.every(x=>!!x),'TC-LS-043 PRECONDITION every practice note before the last move carries an "N of M" counter',{seen:seen.map(x=>(x||'').slice(0,50))});
+   L.say(got.every((x,i)=>!!x&&x[0]===i+1&&x[1]===M),'TC-LS-043 the counter counts the learner\'s own moves: 1 of '+M+' up to 5 of '+M+' for the Italian Game, M taken from lessons.js',{got,M});
+   await b.close();
+   const M2=mineCount(KQ);const b2=await L.launch({geo:'kunal730',name:'lesson-counter-fen'});await b2.open();
+   let ok2=true;try{await D.openLesson(b2,'Endgames',/^King & Pawn: the 6th Rank$/);await D.startDemoPaused(b2);await D.toEnd(b2);await D.tapBtn(b2,/^(✋ Now I'll try it|Now I'll try it)$/,500);await b2.settle(500);}catch(e){ok2=false;}
+   const n0=await D.noteText(b2);const g0=/·\s*(\d+)\s+of\s+(\d+)/.exec(n0||'');
+   L.say(ok2&&!!g0&&+g0[1]===1&&+g0[2]===M2,'TC-LS-043 and a lesson that starts from a position counts from it too: King & Pawn: the 6th Rank reads 1 of '+M2+' at its first move',{note:(n0||'').slice(0,60),M2});
+   await b2.close();}}
 L.run(async()=>{
+ if(process.env.CT_G48_ONLY==='043'){L.note('CT_G48_ONLY=043: TC-LS-043 alone');await tcLs043();return;}
   // ════════ TC-LS-038 (US-R79), #547 item (117): THE TECHNIQUE ENDGAMES BEGIN BEFORE THEIR GOVERNING IDEA ════════
   // jobs/seven-endgame-lessons-start-after-the-idea-2026-09-28, Kunal's 'all-six' on questions/q-seven-lessons-start-too-late.
   // Unit layer, no browser: lessons.js is loaded in node (CT_LESSONS points it at another copy, which is how the control runs).
@@ -1829,22 +1847,7 @@ L.run(async()=>{
   await b.close();}
  // TC-LS-043 (US-R92), #547 item (142): A LESSON SAYS WHERE THE LEARNER IS IN IT. Pre-fix nothing on the lesson screen gave a count,
  // a bar or a fraction. N and M are DERIVED FROM lessons.js (the learner's plies from the lesson's start, by its side), not typed.
- {const LP=require('path').join(__dirname,'..','..','lessons.js');let C=null;try{const w={};new Function('window',require('fs').readFileSync(LP,'utf8'))(w);C=w.CTLESSONS;}catch(e){}
-  const mineCount=(op)=>{const first=op.fen?(String(op.fen).split(/\s+/)[1]||'w'):'w';let n=0;for(let i=0;i<op.line.length;i++){const mv=(i%2===0)?first:(first==='w'?'b':'w');if(mv===op.side)n++;}return n;};
-  const IT=C&&C.OPENINGS.find(x=>x.name==='Italian Game'),KQ=C&&C.ENDGAMES.find(x=>x.name==='King & Queen Mate');
-  if(L.say(!!IT&&!!KQ,'TC-LS-043 PRECONDITION lessons.js loads and the Italian Game and King & Queen Mate are found',{it:!!IT,kq:!!KQ})){
-   const M=mineCount(IT);const b=await L.launch({geo:'kunal730',name:'lesson-counter'});await b.open();
-   let ok=true;try{await D.states['practice-m0'](b);await b.settle(500);}catch(e){ok=false;}
-   const seen=[await D.noteText(b)];for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3']]){await b.move(f,t,1600);seen.push(await D.noteText(b));}
-   const got=seen.map(x=>{const m=/(?:^|·\s*)(\d+)\s+of\s+(\d+)/.exec(x||'');return m?[+m[1],+m[2]]:null;});   /* #553 card 83 pick A: a right move's line starts with its count, the prompt carries it after '·' */
-   L.say(ok&&got.every(x=>!!x),'TC-LS-043 PRECONDITION every practice note before the last move carries an "N of M" counter',{seen:seen.map(x=>(x||'').slice(0,50))});
-   L.say(got.every((x,i)=>!!x&&x[0]===i+1&&x[1]===M),'TC-LS-043 the counter counts the learner\'s own moves: 1 of '+M+' up to 5 of '+M+' for the Italian Game, M taken from lessons.js',{got,M});
-   await b.close();
-   const M2=mineCount(KQ);const b2=await L.launch({geo:'kunal730',name:'lesson-counter-fen'});await b2.open();
-   let ok2=true;try{await D.states['endgame-practice-m0'](b2);await b2.settle(500);}catch(e){ok2=false;}
-   const n0=await D.noteText(b2);const g0=/·\s*(\d+)\s+of\s+(\d+)/.exec(n0||'');
-   L.say(ok2&&!!g0&&+g0[1]===1&&+g0[2]===M2,'TC-LS-043 and a lesson that starts from a position counts from it too: King & Queen Mate reads 1 of '+M2+' at its first move',{note:(n0||'').slice(0,60),M2});
-   await b2.close();}}
+ await tcLs043();
 },'LESSON-FLOW');
 // SELECTOR-OPENED: learn-practice-again reading=presence round 4: TC-LS-036 needs the row
 // SELECTOR-OPENED: lesson-hint-warn reading=presence round 4: TC-LS-037 reads its words
