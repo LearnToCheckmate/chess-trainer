@@ -1069,6 +1069,7 @@ const syncForm=(k,t)=>{if(t==null||t==='')return t;
   else if(k==='ct_mymistakes'){if(!list)return null;r=mistakesTidy(o);}
   else if(k==='ct_mybrilliancies'){if(!list)return null;r=brilTidy(o);}
   else if(k==='ct_followbril'){if(!list)return null;r=o.filter(x=>x&&x.fen&&x.uci);}
+  else if(k==='ct_tacsolved'){if(!list)return null;r=tacTicks(o);}
   else if(k==='ct_coachgames'){if(!list)return null;r=o.filter(x=>x&&x.id&&typeof x.pgn==='string');}
   return (list||rec)?JSON.stringify(r):t;};
 function syncMerge(k,lv,cv,lm,cm,mm,who){
@@ -1098,6 +1099,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
   if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
     const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0)});return s===lv?null:s;}
   if(k==='ct_achv'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...lo,...co])]);return s===lv?null:s;}
+  if(k==='ct_tacsolved'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify(tacTicks([...lo,...co]));return s===lv?null:s;}   // AC13: every tick of both
   if(k==='ct_rated'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...co,...lo])].slice(-200));return s===lv?null:s;}   // #550 SYN-11: union, as the app caps it
   if(k==='ct_pzshown'&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const s=JSON.stringify({...co,...lo});return s===lv?null:s;}
   if(k==='ct_lessonfin'&&lo&&co&&lo.by&&co.by){const by={...co.by};Object.keys(lo.by).forEach(x=>{by[x]=Math.max(+by[x]||0,+lo.by[x]||0);});
@@ -1110,10 +1112,10 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
   if(lt||ct)return ct>lt?cv:null;   // the newer change wins, whatever its length
   return String(cv).length>String(lv).length?cv:null;   // neither side has ever been stamped (two pre-#550 copies): the old rule
 }
-// ── #550 ERR-04, ERR-05, ERR-08 (errors-offline check, 12 Nov, "Batch 10, serious first"): A FAILED REQUEST SAYS WHAT HAPPENED. A network
-// failure on chess.com or Lichess printed "Fetching works once this app is on a real website - the preview sandbox blocks outside
 // one value as a pull leaves it on this phone: the text to store, or null to keep this phone's own (AC12, rule 2: in the app's form before and after)
 const syncOne=(k,lv,cv,lm,cm,mm,who)=>{const c=cv==null?null:syncForm(k,storeFit(k,String(cv)));if(c==null||(c===lv&&!SYNC_SETS[k]&&k!=='ct_accts'))return null;const r=syncForm(k,syncMerge(k,lv,c,lm,cm,mm,who));return r===lv?null:r;};
+// ── #550 ERR-04, ERR-05, ERR-08 (errors-offline check, 12 Nov, "Batch 10, serious first"): A FAILED REQUEST SAYS WHAT HAPPENED. A network
+// failure on chess.com or Lichess printed "Fetching works once this app is on a real website - the preview sandbox blocks outside
 // connections", which is false on the live site and gave him nothing to do. Offline is told apart from a server that answered with an
 // error and from a site that could not be reached; nothing a player reads asks him to set anything up.
 const ctOffline=()=>{try{return typeof navigator!=='undefined'&&navigator.onLine===false;}catch(e){return false;}};
@@ -7559,7 +7561,8 @@ const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a
    and that motif - or, where that motif is already solved, the next one that is not (round to the start; with all of them solved, the motif he left on). A
    store that does not read, or a number past the end, opens the first. Pure. */
 const TAC_PLACE='ct_tacplace';
-function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[];}catch(e){return [];}}
+const tacTicks=(a)=>[...new Set(a.filter(n=>Number.isInteger(n)))].sort((x,y)=>x-y);   // the ticks as they are kept: each once, in order
+function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?tacTicks(a):[];}catch(e){return [];}}
 function tacPlaceRead(){try{const p=JSON.parse(localStorage.getItem(TAC_PLACE)||'null');return p&&typeof p==='object'?p:null;}catch(e){return null;}}
 function tacOpenAt(p,done,nM,nS){const at=(v,n)=>(Number.isInteger(v)&&v>=0&&v<n)?v:0;let m=at(p&&p.m,nM);if(done.indexOf(m)>=0)for(let k=1;k<nM;k++){const j=(m+k)%nM;if(done.indexOf(j)<0){m=j;break;}}return {tab:(p&&p.t==='strategy')?'strategy':'motifs',m,s:at(p&&p.s,nS)};}
 function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}){
@@ -7593,7 +7596,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
      ticks are kept on this device (ct_tacsolved, a list of motif numbers) and only a solve ticks one, not Show answer. */
   const [mPick,setMPick]=useState(false);
   const [mDone,setMDone]=useState(tacDoneRead);
-  const markDone=(k)=>setMDone(a=>{if(a.indexOf(k)>=0)return a;const b=a.concat([k]).sort((x,y)=>x-y);try{localStorage.setItem('ct_tacsolved',JSON.stringify(b));}catch(e){}return b;});
+  const markDone=(k)=>setMDone(a=>{if(a.indexOf(k)>=0)return a;const b=tacTicks([...tacDoneRead(),...a,k]);/* AC13: with the ticks his other phone brought while this page was open */try{localStorage.setItem('ct_tacsolved',JSON.stringify(b));}catch(e){}return b;});
   const [si,setSi]=useState(_at0.s);
   useEffect(()=>{if(!_own||guest||demo)return;try{localStorage.setItem(TAC_PLACE,JSON.stringify({t:tab,m:mi,s:si}));}catch(e){}},[tab,mi,si]);   /* TS7: his place, kept as he moves */
   /* batch 18 LY21's gap (the app audit of Wed 23 Dec 2026; jobs/the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19):
@@ -8312,7 +8315,7 @@ function AppMain(){
   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
   const syncTooBig=(err)=>{try{const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');return /resource-exhausted/i.test(c)||/too large|exceeds the maximum|maximum allowed size|1048576/i.test(m);}catch(e){return false;}};
-  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth'];   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
+  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved'];   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
   const syncTimer=useRef(null);
   /* #550 SYN-02: NOTHING GOES UP UNTIL THE ACCOUNT'S COPY HAS COME DOWN. A push sends every synced key, so one fired before the pull (a state
      effect at start-up, a lesson finished in the first seconds) sent this device's defaults over the account's progress. syncPulledRef is
@@ -8338,14 +8341,19 @@ function AppMain(){
     syncTimer.current=setTimeout(()=>{syncTimer.current=null;if(!syncPulledRef.current)return;syncAloneRef.current.n++;syncPulledRef.current=false;syncRefocusRef.current=true;syncViaPushRef.current=true;setSyncTry(n=>n+1);},2500);};
   /* AC12, rule 1: a write of what the account brought, or of something the account does not keep, is not a change made here: no time, no backup */
   const syncPut=(k,v,quiet)=>{const q=syncQuietRef.current;if(quiet)syncQuietRef.current=true;try{localStorage.setItem(k,v);}finally{syncQuietRef.current=q;}};
-  const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
+  /* batch 18 AC13: IS EVERYTHING HE DID IN THE ACCOUNT? n counts the changes made here, sent the count when the last backup that arrived was made (-1: none yet on this opening), done is
+     who is waiting for one. Signing out with 'Remove my data' cleared the phone while a change was still on its way (a backup starts 2.5 seconds after a change), and offline that was
+     everything since the connection went. syncFlush sends it first, the puzzles with it, and answers whether it arrived. */
+  const syncSeqRef=useRef({n:0,sent:-1,done:null});
+  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||q.sent>=q.n){res(true);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
+  const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:localStorage.getItem(k);if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
       prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
-        if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
-      C.save({ctProgress:prog}).catch((err)=>{if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');syncDirtyRef.current=true;});}catch(e){}}};
+        if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
+      C.save({ctProgress:prog,...(done?{pz:{solved:pzSolvedRef.current,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}}:null)}).then(()=>{q.sent=Math.max(q.sent,at);if(done)done(true);}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');syncDirtyRef.current=true;});}catch(e){}}};
   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
   const syncDirtyRef=useRef(false);   // #550 SYN-08: a failed backup is tried again when the connection comes back
   useEffect(()=>{const on=()=>{if(syncDirtyRef.current){syncDirtyRef.current=false;syncPushRef.current();}};try{window.addEventListener('online',on);}catch(e){}return ()=>{try{window.removeEventListener('online',on);}catch(e){}};},[]);
@@ -8462,7 +8470,7 @@ function AppMain(){
       if(applied>0&&!syncRefocusRef.current){toastRef.current('Progress restored from your account','ok');}syncRefocusRef.current=false;
       // push local state up so a fresh cloud doc gets seeded - the merge just made, saved at once (cg5 SYN-07: never a push without this pull)
       syncViaPushRef.current=false;syncSaveRef.current(over);
-    }).catch(()=>{if(dead)return;syncQuietRef.current=false;
+    }).catch(()=>{if(dead)return;syncQuietRef.current=false;if(syncSeqRef.current.done)syncSeqRef.current.done(false);
       if(syncViaPushRef.current){syncViaPushRef.current=false;syncRefocusRef.current=false;try{toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');}catch(e){}}   /* cg5: the backup's pull failed - said as a failed backup was */   /* #550 SYN-02: a pull that failed is NOT a pull - pushes stay held and it is tried again */
       const again=()=>{if(!dead)setSyncTry(n=>n+1);};retry=setTimeout(again,20000);try{window.addEventListener('online',again,{once:true});}catch(e){}});
     return ()=>{dead=true;if(retry)clearTimeout(retry);};
@@ -8473,7 +8481,7 @@ function AppMain(){
       if(!sk||syncQuietRef.current||old===String(v))return;   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first); AC12, rule 1: nor is what the account brought (syncPut) */
       if(k==='ct_accts'){const ids=(t)=>{try{return JSON.parse(t||'[]').slice().sort().join('|');}catch(e){return t;}};if(ids(old)===ids(String(v)))return;}   /* AC12: the same accounts in another order: every visit to Review does that */
       else try{syncStamp(k,old,String(v),orig);}catch(e){}   /* #550 SYN-03: the time of this device's change */
-      try{syncPushRef.current();}catch(e){}};}catch(e){}},[]);
+      syncSeqRef.current.n++;try{syncPushRef.current();}catch(e){}};}catch(e){}},[]);
   /* #550 ERR-07 (errors-offline check): NOTHING CAN BE SAVED, AND IT SAYS SO. With storage blocked (every call throws, or the property
      itself throws) or full (a quota error), the app ran normally and lost every lesson, review and game in progress on the next reload,
      silently. A probe at start - write, read back, remove - and any quota error after it show one warning a session. */
@@ -11108,6 +11116,7 @@ function AppMain(){
      and by default removes their data from the device (ctDeviceWipe) and reloads, so nothing of theirs is left in memory either. With the
      choice switched off the data stays, and so does the ct_owner stamp, so a different account signing in later still starts clean. */
   const cloudSignOut=async(opts)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const wipe=!(opts&&opts.wipe===false);
+    if(wipe&&!(await syncFlush(8000))){toastRef.current('Not signed out: your latest progress could not be sent to your account. Connect and try again, or untick “Remove my data”.','err');return;}   /* AC13: clearing the phone now would lose it */
     try{if(C&&C.nearbyLeave&&cloudUser)await C.nearbyLeave();}catch(e){}
     syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* #550 SYN-05: a backup queued before sign-out never fires after it */
     try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}
@@ -17545,6 +17554,9 @@ function AppMain(){
             <div data-ct="acct-signout-what" style={{marginTop:9,paddingLeft:32,display:'flex',flexDirection:'column',gap:7,fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}>
               <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, settings, and the Chess.com and Lichess names you linked or follow.</div>
               <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and game reviews.</div>
+              {/* batch 18 AC13: his pasted games (RV57) and the game he is in the middle of (PL10) are in no account and nothing fetches them again, so 'Remove my data' ends them. They are
+                  named here, with what is not there left out, before he taps. */}
+              {(()=>{const n=pasteRef.current.length,w=[n===1?'your pasted game':n>1?'your '+n+' pasted games':'',kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
             </div>
             <div style={{display:'flex',gap:8,marginTop:12}}>
               <button data-ct="acct-signout-go" onClick={()=>{const w=outWipe;setOutAsk(false);setAcctOpen(false);cloudSignOut({wipe:w});}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#fff'}}>Sign out</button>
