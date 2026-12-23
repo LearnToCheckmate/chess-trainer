@@ -9646,14 +9646,19 @@ function AppMain(){
      board), and only a board that is actually showing under its own centre counts - a board mounted under Home's layer is not one. With no
      board on screen the card sits in the middle of the screen. Read before paint (useLayoutEffect), and again every 300 ms while the card is up,
      so a board that grows or turns sideways keeps it centred. */
-  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!!revReady&&!(mode==='analyze'&&!homeScreen);
-  useLayoutEffect(()=>{if(!_rrOn){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
+  /* batch 18 PZ18: HIS MOVE IN AN ONLINE GAME WHOSE CLOCK IS RUNNING, while its board is not in front of him (a puzzle, a lesson, a review, Home, New game). The game's moves used to be
+     laid over whatever board he was on; they wait in Play now, so he is told at once, in the review-ready card's place and make: Go to the game, or Later, which holds until
+     their next move. A game of days has no clock running, and is only heard, as before. */
+  const [onLater,setOnLater]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0;
+  const _onCall=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr'&&!!myColor&&(_onN%2===0)===(myColor==='w')&&!(mode==='play'&&!homeScreen&&!playSetup)&&onLater!==onlineGame.id+':'+_onN;
+  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!_onCall&&!!revReady&&!(mode==='analyze'&&!homeScreen);
+  useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
         const top=document.elementsFromPoint(cx,cy).find(e=>!(card&&card.contains(e)));if(!top||!g.contains(top))continue;
         if(!best||r.width*r.height>best.w*best.h)best={x:Math.round(cx*10)/10,y:Math.round(cy*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};}
       setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
-    find();return ()=>clearTimeout(t);},[_rrOn]);
+    find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
     const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
     const r=el.getBoundingClientRect();const cur=bd.getBoundingClientRect().height;const sy=rt?rt.scrollTop:0;
@@ -13943,7 +13948,7 @@ function AppMain(){
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});fullReset(undefined,{keep:1,away:modeRef.current!=='play'});});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});const away=modeRef.current!=='play';if(away)toast('Match found: your game is in Play.');fullReset(undefined,{keep:1,away});});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}setMyGamesLoading(true);try{const list=await C.gameList();setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
@@ -14327,7 +14332,7 @@ function AppMain(){
      another one, so nothing has to be told to stop. finishStop stops a lesson's finish and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
   const boardMark=(g)=>({tok:finishTokRef.current,mode:modeRef.current,g});
   const boardStill=(on)=>finishTokRef.current===on.tok&&modeRef.current===on.mode&&(gameRef.current===on.g||(on.mode==='puzzle'&&pzAtRef.current!=null));
-  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, and no confetti of it */
+  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
   const finishStop=(at)=>{const r=finishRestRef.current;finishRestRef.current=null;finishTokRef.current++;return r&&r.at===at&&r.list.length?r.list:null;};
   const playFinish=(list,from)=>{
     if(!list||!list.length)return;
@@ -14968,7 +14973,7 @@ function AppMain(){
   const pzStepBy=(d)=>{const H=pzHistRef.current;const cur=pzAtRef.current==null?H.length-1:pzAtRef.current;pzStepTo(cur+d);};
   /* batch 18 LY26: THE BUBBLE OF PUZZLES AND THE DRILLS (see pzSaySq); the hint is one of its messages since PZ13 (see pzHintMsg). _pzShut: something is
      said and its bubble is closed. While the drill's end card is up there is no bubble (it stands over the card the end card is in). */
-  const _pzSaid=mode==='puzzle'&&(pzView==='browse'||pzView==='online')&&!!puzMsg&&!drillEnd;
+  const _pzSaid=mode==='puzzle'&&(pzView==='browse'||pzView==='online')&&!!puzMsg&&!(mistakeMode&&drillEnd);   /* PZ18: the end card of the drill he is in - left by the ready card's Open the review it stood, and no puzzle after it said a word */
   const _pzShut=_pzSaid&&pzBubOff,_pzSayOn=_pzSaid&&!pzBubOff;
   const pzShowSay=(p)=>{let m=null;try{const H=pzHistRef.current;const g=(pzAtRef.current!=null&&H.length)?H[H.length-1].g:game;m=findMoveBySAN(g,p.sol[puzStep]);}catch(e){m=null;}setPzSaySq(m?[m.tr,m.tc]:null);setPzBubOff(false);};   /* Show move names the next move: the tail points at the square it goes to */
   const pzSayHint=(h)=>{const m='\u{1F4A1} '+h;setPzHintMsg(m);setPuzMsg(m);setPzSaySq(null);setPzBubOff(false);};   /* PZ13: every Hint button, Puzzles' and the drills' - the hint in the bubble, about no move, in place of whatever it holds */
@@ -15984,6 +15989,7 @@ function AppMain(){
     [onTalkOpen,'online-talk-close',()=>setOnTalkOpen(false)],
     [botPick,'bot-back',()=>setBotPick(false)],
     [revReady,'rev-ready',()=>setRevReady(null),1],
+    [_onCall,'online-call',()=>setOnLater(onlineGame.id+':'+_onN),1],
     [tourOpen,null,()=>setTourOpen(false)],
     [tourOpen&&tourView!=='list',null,()=>{setTourMsg('');setTourView('list');setTourSel(null);}],
     [nearbyOpen,null,()=>setNearbyOpen(false)],
@@ -21292,19 +21298,30 @@ function AppMain(){
       {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
           onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
-      {_rrOn&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
+      {(_rrOn||_onCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
           every screen (74 s on his #556 recording); now it is centred on the board he is looking at (rrAt), or on the screen when there is no board,
           and it never reaches up into the top row. Open the review goes to the finished review; Later puts it away; it stays until one of the two
           (or until he opens Review himself). Over the screen, never in its flow, so nothing under it moves when it comes or goes. */
         const _H=vp.h,_W=vw;const _cw=Math.round(Math.min(360,_W-24,rrAt?Math.max(264,rrAt.w-40):360));
         const _cx=rrAt?rrAt.x:_W/2;const _cy=rrAt?rrAt.y:(safeTop+(_H-safeBot))/2;
         const _l=Math.max(12,Math.min(_W-12-_cw,_cx-_cw/2));
-        return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={{position:'fixed',left:_l,top:_cy,transform:'translateY(-50%)',width:_cw,boxSizing:'border-box',zIndex:520,display:'flex',flexDirection:'column',gap:4,padding:'14px 16px 16px',borderRadius:16,background:'#10201a',border:'2px solid #4caf7a',boxShadow:'0 0 0 4px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.55)'}}>
+        const _box={position:'fixed',left:_l,top:_cy,transform:'translateY(-50%)',width:_cw,boxSizing:'border-box',zIndex:520,display:'flex',flexDirection:'column',gap:4,padding:'14px 16px 16px',borderRadius:16,background:'#10201a',border:'2px solid #4caf7a',boxShadow:'0 0 0 4px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.55)'};
+        const _go={flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'},_not={flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'};
+        if(_onCall){const _th=(onlineGame[myColor==='w'?'b':'w']||{}).name||'Your opponent',_ls=_onN?onlineGame.moves[_onN-1]:'';   /* PZ18, see _onCall */
+          return(<div ref={rrCardRef} data-ct="online-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="online-call-title" style={_box}>
+            <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your move in the online game</div>
+            <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{_ls?<>{_th+' played '}{sanTx(_ls)}{'.'}</>:('The game with '+_th+' has started.')}{' Your clock is running.'}</div>
+            <div style={{display:'flex',gap:10,marginTop:10}}>
+              <button onClick={()=>{if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);_restoreLiveSettings();setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setMode('play');}} style={_go}>Go to the game</button>
+              <button onClick={()=>setOnLater(onlineGame.id+':'+_onN)} style={_not}>Later</button>
+            </div>
+          </div>);}
+        return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={_box}>
           <div id="rev-ready-title" data-ct="rev-ready-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your review is ready</div>
           <div data-ct="rev-ready-game" style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{/* the whole line, wrapping: a long name must not hide the time class and the result */}{[revReady.who,...(revReady.sub||[])].join(' \u00b7 ')}</div>
           <div style={{display:'flex',gap:10,marginTop:10}}>
-            <button data-ct="rev-ready-open" onClick={()=>{if(drillAnaRef.current)dropAnaBoard();setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={{flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'}}>Open the review</button>
-            <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={{flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'}}>Later</button>
+            <button data-ct="rev-ready-open" onClick={()=>{if(drillAnaRef.current)dropAnaBoard();setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={_go}>Open the review</button>
+            <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={_not}>Later</button>
           </div>
         </div>);})()}
       {/* batch 17 SP1: the lesson library arrives after Home's first paint; until it has, a lesson screen says so (a short wait, under the tab bar)

@@ -67,9 +67,12 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
     const errs=b.errs.slice(e0);
     L.say(!err&&!crash&&errs.length===0&&off===null&&(!c.next||!!mvd)&&(extra===null||extra===true||extra===undefined),T+' '+what+': '+(crash?'THE APP STOPPED ("Something went wrong")':err?'NOT READ ('+err+')':(off?'the board is WRONG: '+off:(c.says||'the board is right'))+(c.next?(mvd?', and the next move is played':', and NO MOVE IS POSSIBLE'):'')+(extra&&extra!==true?', but '+extra:'')),{waits:w,errs:errs.slice(0,2),off,extra});
     if(crash||err){await b.open();if(c.back)await c.back().catch(()=>{});}return !crash&&!err;};
+  // every piece's picture, from the start position, once
+  if(E&&!Object.keys(KEY).length){const b=await start('kunal761','g506-pieces');try{await b.open();await P.states['pp-m0'](b);await learn(b,START);}catch(e){L.note('the pieces: '+String(e&&e.message||e).slice(0,160));}await b.close();}
+  L.say(new Set(Object.values(KEY)).size===12&&Object.keys(KEY).length===12,'kunal761: TC-PZ18-a DENOMINATOR the twelve pieces\' pictures are known, read off the start position ('+Object.values(KEY).sort().join('')+')');
   // -- Puzzles --
   const free=async(b)=>{await Z.states['free-play'](b);await b.settle(300);};
-  const to=async(b,i)=>{await b.page.click('[data-ct="pz-count"]');await b.settle(250);await b.page.fill('[data-ct="pz-go-num"]',String(i+1));await b.page.click('[data-ct="pz-go-btn"]');await b.settle(350);};
+  const to=async(b,i)=>{await b.tapCt('pz-count',250);await b.page.locator('[data-ct="pz-go-num"]').fill(String(i+1));await b.tapCt('pz-go-btn',350);};
   const newGame=async(b)=>{await tap(b,'Back to Journey');await b.tab('Play');await b.settle(300);await b.tapText(/Pass & Play$/).catch(()=>b.tapText(/^👥/));await P.tapStart(b,500);};
   const REPLY=async(b,T,list)=>{const A=3,a=pz(A),nx=pz(A+1),pv=pz(A-1),B=7,b8=pz(B),nx8=pz(B+1),tr=pz(0);const go=(x)=>async()=>{await b.move(x.mv[0][0],x.mv[0][1],0);};const at=(i)=>async()=>{await to(b,i);const f=pz(i).st[0];await learn(b,f);const d=await isAt(b,f);if(d)throw new Error('puzzle '+(i+1)+' is not up: '+d);};const back=()=>free(b);
     const N=(x,k)=>[x.mv[k],x.af[k],x.st[k+1]];const name=(i)=>'puzzle '+(i+1);
@@ -111,18 +114,22 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
   // -- the mistakes drill --
   if(on('drill')){const T='kunal761: TC-PZ18-f the mistakes drill, a win playing itself out,';const uci=(m)=>m[0]+m[1];const c0=lineOf(PZ[21].fen,[PZ[21].sol[0]]),c1=lineOf(w.st[1],[w.sol[1]]),c2=lineOf(PZ[2].fen,[PZ[2].sol[0]]);
     const card=(c,k,p)=>({fen:c.st[0],uci:uci(c.mv[0]),label:'Blunder',played:p,ts:1791000000000-k*1000,last:null,why:'it wins at once',hint:'look at the king',no:20+k,wc:{g:'Blunder',drop:40,v:1}});
-    const b=await start('kunal761','g506-drill',{ct_mymistakes:[card(c0,0,'Kh1'),card(c1,1,'Qd2'),card(c2,2,'Kg7')]});await b.open();
-    const drill=async()=>{await b.home();await b.tile('Review');await b.settle(500);await b.tapText(/Practice your mistakes/);await b.settle(900);};
-    const ready=async()=>{const up=await b.page.evaluate(()=>!!document.querySelector('[data-ct="drill-next"]'));if(!up)await drill();for(let i=0;i<3&&(await isAt(b,c0.st[0]))!==null;i++){const ok=await tapName(b,'Previous card');await learn(b,c0.st[0]);if(!ok)break;}await learn(b,c0.st[0]);await tap(b,'Next card');await learn(b,c1.st[0]);
-      const r=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Reset$/.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>1);return !!e;});if(r&&(await isAt(b,c1.st[0]))!==null)await tap(b,'Reset');const d=await isAt(b,c1.st[0]);if(d)throw new Error('card 2 is not up: '+d);};
-    const go=async()=>{await b.move(c1.mv[0][0],c1.mv[0][1],0);},K={wait:[1000],back:drill};
+    const b=await start('kunal761','g506-drill');await b.open();
+    const CARDS3=[card(c0,0,'Kh1'),card(c1,1,'Qd2'),card(c2,2,'Kg7')];const row=async()=>{await b.tapText(/Practice your mistakes/);await b.settle(700);};
+    const drill=async()=>{await b.home();await b.tile('Review');await b.settle(400);await row();};   // each case starts with the three cards as new: one answered right is not dealt again that day
+    const deal=async()=>{await b.page.evaluate((c)=>localStorage.setItem('ct_mymistakes',JSON.stringify(c)),CARDS3);await b.open();await drill();await learn(b,c0.st[0]);const d=await isAt(b,c0.st[0]);if(d)throw new Error('card 1 is not up: '+d);};
+    const ready=async()=>{await deal();await tap(b,'Next card');await learn(b,c1.st[0]);const d=await isAt(b,c1.st[0]);if(d)throw new Error('card 2 is not up: '+d);};
+    const go=async()=>{await b.move(c1.mv[0][0],c1.mv[0][1],0);},K={wait:[1000]};
     await one(b,T,'no tap at all',{ready,go,tap:async()=>{},want:out[1],says:'it is mate',...K});
     await one(b,T,'Next card',{ready,go,tap:()=>tap(b,'Next card'),want:c2.st[0],next:[c2.mv[0],c2.af[0]],says:'the next card is up',...K});
+    await one(b,T,'Next card between two of its moves',{ready,go:async()=>{await go();await end(b,1,true);},tap:()=>tap(b,'Next card'),want:c2.st[0],next:[c2.mv[0],c2.af[0]],says:'the next card is up',wait:[780]});
     await one(b,T,'Previous card',{ready,go,tap:()=>tap(b,'Previous card'),want:c0.st[0],next:[c0.mv[0],c0.af[0]],says:'the card before is up',...K});
-    await one(b,T,'Next card between two of its moves',{ready,go:async()=>{await go();await end(b,1,true);},tap:()=>tap(b,'Next card'),want:c2.st[0],says:'the next card is up',wait:[780],back:drill});
     await one(b,T,'Flip',{ready,go,tap:()=>tap(b,'Flip'),want:out[1],says:'the board is turned and it is mate',...K});
     await one(b,T,'Analyze this position',{ready,go,tap:async()=>{await tap(b,'Analyze this position on the review board');await b.settle(300);},want:c1.st[0],says:'the analysis board has the card\'s position',...K});
-    await b.open();await one(b,T,'Back to Review and the drill again',{ready,go,tap:async()=>{await tap(b,'Back to Review');await b.settle(200);await b.tapText(/Practice your mistakes/);await b.settle(400);},want:c0.st[0],next:[c0.mv[0],c0.af[0]],says:'the first card is up',...K});
+    await one(b,T,'Back to Review and the drill again',{ready,go,tap:async()=>{await tap(b,'Back to Review');await b.settle(200);await row();},want:c0.st[0],next:[c0.mv[0],c0.af[0]],says:'the first card is up',...K});
+    /* the other thing left over from the last puzzle: the step he had gone back (the final read's third fault). No wait in it: every card after it took no move at all */
+    const tr=pz(0);await one(b,'kunal761: TC-PZ18-f the mistakes drill,','opened after a step back in a puzzle',{ready:async()=>{await deal();await b.open();await b.home();await b.tile('Puzzles');await b.settle(400);await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,500);await b.move(tr.mv[0][0],tr.mv[0][1],900);await tap(b,'Previous move');const d=await isAt(b,tr.st[0]);if(d)throw new Error('the step back is not on the board: '+d);},
+      go:async()=>{},tap:async()=>{await tap(b,'Back to Journey');await b.tab('Review');await b.settle(400);await row();},want:c0.st[0],next:[c0.mv[0],c0.af[0]],says:'the first card is up',wait:false});
     L.say(b.errs.length===0,'kunal761: TC-PZ18-k zero app errors in the mistakes drill',b.errs.slice(0,3));await b.close();}
   // -- a solved brilliant card: its line playing, and playing on --
   if(on('line')){const T='kunal761: TC-PZ18-g a solved brilliant card,';const row=(id)=>{const r=(E.BRIL_CLASSICS||[]).find(x=>x[0]===id);return r?{fen:r[2],uci:r[3],label:'Brilliant',ts:1791000000000,last:null,why:r[6],no:r[4],line:String(r[5]).split(' ')}:null;};
@@ -170,7 +177,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
     await b.open();await back();
     await one(b,T,'Flip',{ready,go,tap:()=>tap(b,'Flip'),want:fenOf(p2),says:'the board is turned and the reply is on it',back});
     await b.open();await back();
-    await one(b,T,'the Strategy tab and back',{ready,go,tap:async()=>{await b.tapText(/^Strategy$/);await b.settle(200);await b.tapText(/^Tactics$/);await b.settle(200);},want:C.fen,next:[[C.from,C.to],fenOf(mv(p0,C)),fenOf(p2)],says:'the Fork is up as it starts',back});
+    await one(b,T,'the Strategy tab and back',{ready,go,tap:async()=>{await b.tapText(/^Strategy$/);await b.settle(200);await b.tapText(/^Tactics$/);await b.settle(200);},want:fenOf(p2),next:[[C.then.from,C.then.to],fenOf(p3)],says:'the Fork is where he left it, with the reply on the board',back});
     L.say(b.errs.length===0,'kunal761: TC-PZ18-k zero app errors in Tactics',b.errs.slice(0,3));await b.close();}
   // -- a game against someone online, while he is on a puzzle --
   if(on('person')){const T='kunal761: TC-PZ18-j';
