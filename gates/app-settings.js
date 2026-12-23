@@ -54,6 +54,7 @@ function read(file){
   if(bad.length)throw new Error(name+': '+bad.join('; '));
   return S;
 }
+const appName=()=>read(path.resolve(__dirname,'..','app-settings.json')).name;   // for a gate that reads the name on a screen: it goes on reading right when the name changes
 const emptyKeys=(S)=>KEYS.filter(k=>!S[k]);
 function values(S){return Object.assign({},S,{NAME:S.name.toUpperCase(),host:S.address.replace(/^https:\/\//,'').replace(/\/$/,'')});}
 
@@ -151,7 +152,7 @@ function pictureOld(root){
 const EMPTY_WORDS={seller:'the seller\'s name',email:'the support email',package:'the package name for the stores'};
 function sayEmpty(S){const e=emptyKeys(S);return e.length?'Still his to fill in: '+e.map(k=>EMPTY_WORDS[k]+' ("'+k+'")').join(', ')+'. Pages mark the place; nothing invents it.':'Nothing is empty.';}
 
-module.exports={KEYS,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,pngText,pictureOld};
+module.exports={appName,KEYS,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,pngText,pictureOld};
 
 if(require.main===module){
   const root=path.resolve(__dirname,'..'),a=process.argv.slice(2),cmd=a[0];

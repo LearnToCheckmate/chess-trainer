@@ -23,7 +23,7 @@
 // CT_PRIVACY and CT_INDEX name another copy of the page or of index.html (the controls). CT_G441_ONLY=lists runs (a)-(f) alone, with no browser window opened for the app.
 // KNOW ITS LIMIT: the words are checked by one phrase a name, not understood; what Google or Stripe keep is not the app's to read; his contact address, the operator's name
 // and the other bracketed facts of the page are job AC3's and are not read here.
-const fs=require('fs'),path=require('path');const L=require('../lib');
+const fs=require('fs'),path=require('path');const L=require('../lib');const APP_NAME=require('../app-settings').appName();   // WB1 (batch 18): from app-settings.json
 const ROOT=path.join(__dirname,'..','..');const PAGE=process.env.CT_PRIVACY||path.join(ROOT,'privacy.html'),IDX=process.env.CT_INDEX||path.join(ROOT,'index.html'),APP=process.env.CT_APP||path.join(ROOT,'app.js');
 const ONLY=process.env.CT_G441_ONLY||'';
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
@@ -32,7 +32,7 @@ const WORDS={ct_learnprog:/lines you have learned/i,ct_train:/opening training/i
   pz:/puzzles you solved/i,ct_pzshown:/were shown/i,ct_rating:/your rating/i,ct_rated:/online games are already counted/i,ct_elo:/computer's level/i,ct_bot:/opponent you chose/i,ct_gamestats:/game statistics: for each game you reviewed, its date, the two players' names/i,ct_gdepth:/review depth/i,
   ct_mymistakes:/saved mistakes/i,ct_mybrilliancies:/brilliant moves/i,ct_followbril:/brilliant moves of players you follow, with their usernames/i,ct_coachgames:/coach games, with their notes/i,ct_coachstyle:/its look/i,ct_coachtargets:/lessons you are aiming for/i,
   ct_coachtier:/your tier/i,coachfree:/free looks you have used/i,ct_ccuser:/Chess\.com and Lichess usernames you linked/i,ct_liuser:/Chess\.com and Lichess usernames you linked/i,ct_accts:/accounts you follow/i,ct_acctmine:/are yours/i,ct_acctasked:/you said/i,
-  handle:/Chess Trainer username, the @name/i,theme:/board colors/i,skin:/style/i,ct_pieceSet:/piece set/i,ct_depth:/board depth/i,ct_hideEval:/evaluation bar/i,ct_evalgraph:/graph/i,ct_sound:/sound/i,hintprefs:/hint preferences/i,games:/codes of your online games/i};
+  handle:{test:(t)=>t.toLowerCase().includes(APP_NAME.toLowerCase()+' username, the @name')},theme:/board colors/i,skin:/style/i,ct_pieceSet:/piece set/i,ct_depth:/board depth/i,ct_hideEval:/evaluation bar/i,ct_evalgraph:/graph/i,ct_sound:/sound/i,hintprefs:/hint preferences/i,games:/codes of your online games/i};
 // sent along with the list and not a thing of the player's: the container itself, the time of the save, the change times that merge two devices, two older copies of the last lesson
 const INNER=new Set(['ctProgress','updatedAt','ct_syncmeta','ct_lastlesson549','ct_lastlesson550']);
 const topKeys=(s,i)=>{ // the top-level property names of the object literal that opens at s[i]
