@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 87f0d36..cb07f9e 100644
+index ac649b4..b9f12e6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7891,5 +7891,4 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+@@ -7920,5 +7920,4 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
                  box alone takes what room is left and scrolls, with its fade. The board, the icon row and the count row are where they were. */}
 -            <div data-ct="tactics-card" style={{..._cardS,flexShrink:0}}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5}}>{cstr.title}</div></div>
 -            {/* batch 18 TS9 (his pick A on question 273, sideways as his picture H2): on a phone the lesson opens whole in the white bubble over this card and this box, from the card's top down to the icon row at most; folded, the box is as tall as the eyes line and its one line of the lesson */}

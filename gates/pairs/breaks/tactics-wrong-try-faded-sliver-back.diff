@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 87f0d36..895e42b 100644
+index ac649b4..ff384f9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7670,3 +7670,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+@@ -7699,3 +7699,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
      const off=()=>{setTaskFold(p=>p?null:p);ideaCheck();};
 -    if(!box||!els.length||!_bar||(st?!stPh:land)){off();return;}
 +    if(true){off();return;}

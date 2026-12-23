@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 87f0d36..0ebb1ca 100644
+index ac649b4..e0ca227 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7428,3 +7428,3 @@ const STRAT=[
+@@ -7457,3 +7457,3 @@ const STRAT=[
   {title:'Rooks love the 7th rank',fen:"6k1/R4pp1/7p/8/8/8/5PPP/6K1 w - - 0 1",text:'A rook on the 7th rank attacks the enemy pawns from the side and ties the king to defending them. A pair of rooks there can be decisive. Aim to plant a rook on the 7th whenever a file opens toward it.',look:'White rook on a7, attacking f7, which only the king defends.'},
 - {title:'Passed pawns must be pushed',fen:"7k/5ppp/8/3P4/8/8/5PPP/6K1 w - - 0 1",text:'A passed pawn has no enemy pawn in front of it or on the files beside it, so no pawn can stop it. Push it, but count the square first: here the h8 king is too far away, so d6 wins. With the king on g8, inside the square, bring yours up first.',look:'The d5 pawn has a clear run: the h8 king is outside its square.'},
 + {title:'Passed pawns must be pushed',fen:"7k/5ppp/8/3P4/8/8/5PPP/6K1 w - - 0 1",text:'A passed pawn has no enemy pawn in front of it or on the files beside it, so no pawn can stop it. Push it, but count the square first: here the h8 king is too far away to catch it, so d6 wins outright. Were the king on g8, inside the square, you would bring your own king up first.',look:'The d5 pawn has a clear run: the h8 king is outside its square.'},

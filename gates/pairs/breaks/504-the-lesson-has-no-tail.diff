@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 87f0d36..8251563 100644
+index ac649b4..56f39c5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7821,3 +7821,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+@@ -7850,3 +7850,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
      const _sfold=tab==='strategy'&&stPh?taskFold:null;
 -    const _lesB=(side)=>sOpen?(<MvBubble key={'lesson-'+si} ct="tactics-lesson" label="The lesson" closeLabel="Close the lesson" small onClose={()=>setSOff(si%STRAT.length)} side={side} z={6} sqAt={_lesAt} topAt={_topAt} botAt={_botAt} cover={()=>{const e=stratRef.current;return land&&e?e.previousElementSibling:e;}}>{_sfold&&!_sfold.all&&<div data-ct="tactics-lesson-look" style={{fontWeight:700,color:MVB_INK.info}}>{'\u{1F440} '}{cstr.look}</div>}<div>{cstr.text}</div></MvBubble>):null;
 +    const _lesB=(side)=>sOpen?(<MvBubble key={'lesson-'+si} ct="tactics-lesson" label="The lesson" closeLabel="Close the lesson" small onClose={()=>setSOff(si%STRAT.length)} side={side} z={6} topAt={_topAt} botAt={_botAt} cover={()=>{const e=stratRef.current;return land&&e?e.previousElementSibling:e;}}>{_sfold&&!_sfold.all&&<div data-ct="tactics-lesson-look" style={{fontWeight:700,color:MVB_INK.info}}>{'\u{1F440} '}{cstr.look}</div>}<div>{cstr.text}</div></MvBubble>):null;
