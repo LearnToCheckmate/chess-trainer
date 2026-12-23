@@ -929,6 +929,7 @@ its row.
 | what | where | comes out when |
 |---|---|---|
 | the ply log: records each ply change behind the Layout readout switch | `chess.jsx`, search `plyLogOnRef`; gate `gates/regress/32-plylog.js` | Kunal certifies `k12` closed on his own phone (#376, 2026-09-13) |
+| the online move delay readout: per-move send-to-ack and server-to-arrival times behind the Layout readout switch | `chess.jsx`, search `odRef` (also `odNote`, `odSend`); `index.html`, search `_clockProbe` and `_srvStamp`; gate `gates/regress/426-online-move-delay-readout.js`; pairs `gates/pairs/jobs/online-play-measure-how-long-a-move-takes-to-reach-the-opponent-2026-12-20.json`; note `claude/agents/ON5-move-delay-557.md` | the follow-up fix job for the online move delay is closed by Kunal on his own two phones (ON5, #557, 2026-12-23) |
 
 ## The overnight run
 
