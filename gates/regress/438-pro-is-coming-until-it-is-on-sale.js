@@ -57,7 +57,7 @@ const SHEET=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').
   const coming=one(/^Pro is coming\.$/),nothing=one(/^Nothing to buy yet\.$/);const promise=last?R(last):null;
   const cq=card.getBoundingClientRect();
   return {open:true,onTop:top(head),coming,nothing,promise,below:coming&&last?one(/^Pro is coming\.$/).t>=R(last).b-1:null,plan,price,
-    cardBtns:[...card.querySelectorAll('button')].filter(vis).map(x=>({t:norm(x.innerText),...R(x)})),active:leaf(/^ACTIVE$/).length>0,
+    cardBtns:[...card.querySelectorAll('button')].filter(vis).map(x=>({...R(x),t:norm(x.innerText)})),active:leaf(/^ACTIVE$/).length>0,
     card:R(card),words:norm(lay.innerText)};});
 // a tap on a visible thing found by its words, scrolled into view first and hit-tested
 const tapWords=async(b,src,sel,wait)=>{const h=await b.page.evaluate(([src,sel])=>{const re=new RegExp(src,'u');const norm=s=>(s||'').replace(/\s+/g,' ').trim();
