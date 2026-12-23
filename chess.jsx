@@ -9413,10 +9413,10 @@ function AppMain(){
     let dead=false,timer=null,wake=null;
     const got=(h)=>{if(dead)return;myHandleRef.current=h;setMyHandle(h);setHandleSt('ok');};
     const fail=()=>{if(!dead)setHandleSt(myHandleRef.current?'ok':'off');};   /* a username already known stays on screen through a failed refresh */
-    const run=async()=>{if(dead)return;if(!myHandleRef.current)setHandleSt('busy');
+    const run=async()=>{if(dead)return;if(!myHandleRef.current)setHandleSt(s=>s==='off'?s:'busy');   /* refused the last time Friends was open: the ID box stays up while it is asked again, so the sheet does not flip its words on every open */
       try{const h=await C.handleMine();if(dead)return;
         if(typeof h==='string'&&h){got(h);return;}
-        if(myHandleRef.current){myHandleRef.current=null;setMyHandle(null);setHandleSt('busy');}   /* the account no longer has the one shown (changed or freed elsewhere) */
+        if(myHandleRef.current){myHandleRef.current=null;setMyHandle(null);setHandleSt('busy');setHandleEdit(null);setHandleErr(null);}   /* the account no longer has the one shown (changed or freed elsewhere) */
         /* none yet: claim the suggestion. The chess.com and Lichess names can still be on their way down from the account on a new
            device, so the claim waits for that pull, four seconds at most. */
         if(!syncPulledRef.current){await new Promise(res=>{wake=res;timer=setTimeout(res,4000);});timer=null;wake=null;if(dead)return;}
@@ -9435,6 +9435,7 @@ function AppMain(){
     const ids=_fuids?_fuids.split(','):[];if(!ids.length){setFriendHandles({});return;}
     let dead=false;(async()=>{try{const m=await C.handlesOf(ids);if(!dead&&m&&typeof m==='object')setFriendHandles(m);}catch(e){}})();return()=>{dead=true;};
   },[friendsOpen,_cuid,_fuids]);
+  useEffect(()=>{if(!friendsOpen){setHandleEdit(null);setHandleErr(null);}},[friendsOpen]);   /* the Change field and its message do not outlive the sheet */
   const HANDLE_RULE='A username is 3 to 20 letters, digits or _ (underscore).';
   /* Change: claim the typed username. Taken, it says so and offers the same name with digits (the first one free). */
   const handleSave=async(want)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handleClaim||handleBusy)return;
