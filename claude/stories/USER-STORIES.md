@@ -3134,19 +3134,19 @@ As a signed-in player on the Online screen, one tap searches for an opponent, an
 - A match starts the game with my colour set and the board reset; a failed search says 'Matchmaking is unavailable right now: you can still play by invite code.'
 
 ### US-FT-06 - friends: add a friend and play them
-STATE: PARTIAL. The Friends sheet opens from the Play More sheet (`friendsOpen`); signed out, the tap says 'Sign in to use friends.' and opens the Account sheet. Its Firestore rules were Kunal's to publish (`HANDOFF`), so the signed-in half is not shown to work on a real account.
+STATE: PARTIAL. The Friends sheet opens from the Play More sheet (`friendsOpen`); signed out, the tap opens the small sign-in pop-up under 'Sign in to add friends' (batch 18 AC8; gates 425 and 439). Its Firestore rules were Kunal's to publish (`HANDOFF`), so the signed-in half is not shown to work on a real account.
 As a signed-in player, I can send a friend request, accept one, and start an online game with a friend.
 - The sheet opens and closes by tap.
 - Starting a game from it leaves the sheet and opens the Online screen with my colour unset until matched.
 
 ### US-FT-07 - nearby-players: find players near me
-STATE: PARTIAL. The Nearby sheet opens from Play More (`nearbyOpen`); signed out it says 'Sign in to play nearby players.'. It uses geolocation with a ZIP fallback (`nearbyJoin`, `nearbyJoinZip`).
+STATE: PARTIAL. The Nearby sheet opens from Play More (`nearbyOpen`); signed out the small sign-in pop-up asks 'Sign in to play nearby' (batch 18 AC8; gates 425 and 439). It uses geolocation with a ZIP fallback (`nearbyJoin`, `nearbyJoinZip`).
 As a signed-in player, I can list players near me, by location or by ZIP, and challenge one.
 - Declining location offers the ZIP entry instead of an error.
 - Nobody nearby shows an empty state that says so.
 
 ### US-FT-08 - tournaments: run or join a tournament
-STATE: PARTIAL. The Tournaments sheet (list, detail, create; `tourView`) opens from Play More; signed out it says 'Sign in to join tournaments.'. The bridge's `C.tourWatch` is defined and was called nowhere in the inventory's reading, so the detail does not update live.
+STATE: PARTIAL. The Tournaments sheet (list, detail, create; `tourView`) opens from Play More; signed out the small sign-in pop-up asks 'Sign in to join tournaments' (batch 18 AC8; gates 425 and 439). The bridge's `C.tourWatch` is defined and was called nowhere in the inventory's reading, so the detail does not update live.
 As a signed-in player, I can create a tournament, see the list, join one and see its detail.
 - The list, a detail and the create form each open and each has a way back.
 - A join is shown in the detail and in the list.
