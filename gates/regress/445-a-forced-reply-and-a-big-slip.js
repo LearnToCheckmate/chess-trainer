@@ -23,7 +23,7 @@
 //                   makes the slip bigger, nothing changes. Every other move keeps the grade it had. In his own game 42...Qg3+, called a Mistake on one score that stood
 //                   alone, is no slip, and 43.Qg2 is one step milder.
 //   TC-RV445f node  a position the engine did not finish leaves its slip on the first numbers, and is not asked twice.
-//   TC-RV445g       THE WAITING SCREEN says 'Checking big mistakes again', on one line, and its percent never goes back.
+//   TC-RV445g       THE WAITING SCREEN says 'Checking mistakes again', on one line, and its percent never goes back.
 //   TC-RV445h       A REVIEW RUN FROM NOTHING: 14...b6+ reads Good or better and its sentence names no better move; the numbers it stored, the second look's among
 //                   them, are the fixture's.
 //   TC-RV445i       THE BAR DOES NOT MOVE ON THE FORCED REPLY: from 14...b6+ to 15.Kb5 and back every frame prints one number, and the board does not move.
@@ -62,9 +62,12 @@ function watchWait(){window.__ana=[];const read=()=>{const p=document.querySelec
   const go=()=>{new MutationObserver(read).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-valuenow']});};if(document.documentElement)go();else document.addEventListener('DOMContentLoaded',go);}
 const review=(b)=>b.page.evaluate(()=>{const v=window.__ctReview;let e=null;try{const E=JSON.parse(localStorage.getItem('ct_evalcache')||'{}');const k=Object.keys(E).sort((x,y)=>(E[y].at||0)-(E[x].at||0))[0];e=k?E[k]:null;}catch(x){}
   return v?{path:v.engine&&v.engine.path,plies:v.plies.length,again:v.engine&&v.engine.again||null,evW:e&&e.evW,ag:e&&e.ag}:null;});
-const waitLine=(geo,a,W)=>{const again=a.filter(x=>/^Checking big mistakes again/.test(x.t)),v=a.filter(x=>x.v!=null).map(x=>x.v);let back=0;for(let i=1;i<v.length;i++)if(v[i]<v[i-1])back++;
+const waitLine=(geo,a,W)=>{const again=a.filter(x=>/^Checking mistakes again/.test(x.t)),v=a.filter(x=>x.v!=null).map(x=>x.v);let back=0;for(let i=1;i<v.length;i++)if(v[i]<v[i-1])back++;
   L.say(again.length>0&&again.every(x=>x.lines===1&&x.left>=0&&x.right<=W),'TC-RV445g '+geo+' the waiting screen says "'+(again[0]?again[0].t:'nothing about it')+'", on one line inside the screen ('+again.length+' reading(s))',again.slice(0,2));
   L.say(v.length>5&&back===0,'TC-RV445g '+geo+' and its percent never goes back ('+v.length+' changes, '+v[0]+' to '+v[v.length-1]+', '+back+' back)',v.slice(-12));};
+// with CT_SHOTS=<folder> the run saves what he would look at: the waiting line, 14...b6+ with its grade, and the cards where it was there to play
+const pic=(b,name)=>process.env.CT_SHOTS?b.shot('557-rv52-'+name).catch(()=>{}):null;
+const picWait=async(b,name,done)=>{if(!process.env.CT_SHOTS)return;for(let k=0;k<1200&&!done.v;k++){const t=await b.page.evaluate(()=>{const p=document.querySelector('[data-ct="ana-progress"]');return p?(p.textContent||''):'';}).catch(()=>'');if(/^Checking mistakes again/.test(t)){await pic(b,name);return;}await b.page.waitForTimeout(80);}};
 const SHORT='[White "Opponent"]\n[Black "Kunal"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nf6 3. Nc3 Nc6 4. Qe2 Bc5 *';   // 3.Nc3 leaves the queen on h5 to the knight and 3...Nc6 leaves it there: one score alone, after 3.Nc3
 /* numbers by hand over a quiet game: every position reads +0.2 but the ones a line names, so what is asked and what changes can be read off the line. `ans` is what the
    deeper search says of a position (none: the engine did not finish) */
@@ -104,13 +107,13 @@ L.run(async()=>{
     L.say(!!p0.bar&&fwd.length===1&&fwd[0]===p0.bar&&p1.bar===p0.bar,'TC-RV445i '+geo+' the bar reads '+p0.bar+' after 14...b6+ and prints nothing else on the way over 15.Kb5 ('+fwd.join(' > ')+')',{before:p0.bar,after:p1.bar,frames:fwd});
     L.say(bk.length===1&&bk[0]===p0.bar&&p2.bar===p0.bar,'TC-RV445i '+geo+' nor on the way back ('+bk.join(' > ')+')',bk);
     L.say(!!p0.board&&JSON.stringify(p0.board)===JSON.stringify(p1.board)&&JSON.stringify(p0.board)===JSON.stringify(p2.board),'TC-RV445i '+geo+' and the board does not move or change size ('+(p0.board||[]).join(', ')+')',[p0.board,p1.board,p2.board]);
-    L.say(p0.cards.length===1&&/^15\.Kb5, /.test(p0.cards[0])&&p0.cards[0].indexOf(', '+p0.bar)>0,'TC-RV445j '+geo+' after 14...b6+ there is one card, the only move, on the bar\'s score ("'+(p0.cards[0]||'none')+'")',p0.cards);
-    await R.goPly(b,B6);const q=await settled(b);L.say(q.cards.length>=2&&/^14\.\.\.b6\+, /.test(q.cards[0])&&q.bar===p0.bar,'TC-RV445j '+geo+' and where it was there to play the first card is 14...b6+ on the same score, before the engine\'s quicker pick ("'+q.cards.join('" / "')+'")',{cards:q.cards,bar:q.bar});};
+    await pic(b,'after-14-b6-'+geo);L.say(p0.cards.length===1&&/^15\.Kb5, /.test(p0.cards[0])&&p0.cards[0].indexOf(', '+p0.bar)>0,'TC-RV445j '+geo+' after 14...b6+ there is one card, the only move, on the bar\'s score ("'+(p0.cards[0]||'none')+'")',p0.cards);
+    await R.goPly(b,B6);const q=await settled(b);await pic(b,'before-14-b6-'+geo);L.say(q.cards.length>=2&&/^14\.\.\.b6\+, /.test(q.cards[0])&&q.bar===p0.bar,'TC-RV445j '+geo+' and where it was there to play the first card is 14...b6+ on the same score, before the engine\'s quicker pick ("'+q.cards.join('" / "')+'")',{cards:q.cards,bar:q.bar});};
   const grade=async(b,geo,id,what)=>{await R.goPly(b,B6+1);await R.gradeSheet(b,true);await b.settle(450);const o=await b.page.evaluate(SEEN,[...L.GRADES,'Forced']);await R.gradeSheet(b,false).catch(()=>{});
     L.say(!!o.line&&/b6/.test(o.line)&&GOOD.includes(o.label)&&!/bxc6/.test((o.words||'')+' '+(o.sheet||'')),'TC-RV445'+id+' '+geo+' '+what+' 14...b6+ reads "'+o.label+'" and nothing says another move was better ("'+o.words+'")',o);return o;};
   // ── HIS PHONE: the audit's game, reviewed from nothing ──
   if(GEOS.includes('kunal761')){const geo='kunal761',b=await L.launch(L.geoOpts({geo,name:'g445-review',store:{ct_pool:'3'}}));await b.ctx.addInitScript(watchWait);await b.open();
-   try{await R.importPgn(b,FX.audit.pgn);const v=await review(b),a=await b.page.evaluate(()=>window.__ana||[]),W=await b.page.evaluate(()=>innerWidth);waitLine(geo,a,W);
+   try{const done={v:false},w=picWait(b,'checking-again-'+geo,done);await R.importPgn(b,FX.audit.pgn);done.v=true;await w;const v=await review(b),a=await b.page.evaluate(()=>window.__ana||[]),W=await b.page.evaluate(()=>innerWidth);waitLine(geo,a,W);
     const q=FX.audit.levels.find(l=>l.lv===0);const deepOf=(g)=>g&&g.p?JSON.stringify([g.i,Object.keys(g.p).map(k=>[+k,g.p[k][0],g.p[k][1],g.p[k][2]])]):null;L.say(!!v&&v.path!=='cache'&&v.path!=='builtin'&&v.plies===36&&JSON.stringify(v.evW)===JSON.stringify(q.evW)&&deepOf(v.ag)===deepOf(q.ag),'TC-RV445h '+geo+' PRECONDITION the game was reviewed from nothing (path '+(v&&v.path)+') and stored the numbers of the fixture\'s Quick review, its second look too ('+deepOf(v&&v.ag)+')',v&&{again:v.again,evW:(v.evW||[]).slice(26,31),want:q.evW.slice(26,31),ag:deepOf(q.ag)});
     await R.startReview(b);await grade(b,geo,'h','in that review');await step(b,geo);errs.push(...b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)));
    }finally{await b.close();}}
