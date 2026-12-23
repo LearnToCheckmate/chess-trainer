@@ -1,5 +1,5 @@
 BR10 ON THE APP'S OWN NUMBERS - the Brilliant rules graded on numbers searched as a real review searches them
-written 2026-12-23T07:36:35Z by seat B4 (build__1797783639411), chess.jsx a5b5b8295d0e (the tree's own brilliantGate, each rule by its switch)
+written 2026-12-23T09:25:15Z by seat B4 (build__1797783639411), chess.jsx a5b5b8295d0e (the tree's own brilliantGate, each rule by its switch)
 
 THE NUMBERS. The app's engine (stockfish-18-lite-single) driven by the server review's own search (functions/review-run.js on functions/sfnode.js, which gate 356
 TC-R555sr2 holds equal to the app's recorded reviews number for number): MultiPV 2, Hash 64, go depth 16 / 18 / 20 / 22, the table cleared at each group of four
@@ -9,14 +9,14 @@ THE MOVES. The 51 candidate moves of the question (docs/run-questions build__179
 with no cap, in his 42 games with a saved chess.com review - 33 that chess.com calls Brilliant and 16 it does not - plus 26...Qxa2 and 24...Qc1+ of his reported game.
 NOT the whole of his games: a move that is Brilliant only on the app's numbers and was never a candidate on the harness's is not here (seat B6's search will give those at Quick).
 
-COVERAGE: moves with the app's numbers at Quick / Deep / Deeper / Deepest: 51 / 51 / 11 / 9 of 51.
+COVERAGE: moves with the app's numbers at Quick / Deep / Deeper / Deepest: 51 / 51 / 43 / 9 of 51.
 
 THE COUNTS. Each cell: chess.com Brilliants kept of the 33 (measured so far in brackets where not all), then others graded Brilliant (of the 16 candidates chess.com grades otherwise).
 rule | Quick | Deep | Deeper | Deepest
-rule A as it stood (3.68 on each level's own numbers, the cap asked) | 32, 10 | 31, 9 | 6 [of 7 measured], 1 [of 2] | 6 [of 6 measured], 0 [of 1]
-E with the waiver - THE BUILT RULE (3.68 on the Quick numbers, 8.21 on the level's own, the cap waived at +5) | 32, 10 | 32, 10 | 6 [of 7 measured], 1 [of 2] | 5 [of 6 measured], 0 [of 1]
-D (8.21 on each level's own numbers, no Quick anchor, the cap asked) | 33, 13 | 33, 13 | 7 [of 7 measured], 1 [of 2] | 6 [of 6 measured], 1 [of 1]
-D with the cap waived at +5 | 33, 14 | 33, 14 | 7 [of 7 measured], 2 [of 2] | 6 [of 6 measured], 1 [of 1]
+rule A as it stood (3.68 on each level's own numbers, the cap asked) | 32, 10 | 31, 9 | 28 [of 29 measured], 4 [of 12] | 6 [of 6 measured], 0 [of 1]
+E with the waiver - THE BUILT RULE (3.68 on the Quick numbers, 8.21 on the level's own, the cap waived at +5) | 32, 10 | 32, 10 | 28 [of 29 measured], 6 [of 12] | 5 [of 6 measured], 0 [of 1]
+D (8.21 on each level's own numbers, no Quick anchor, the cap asked) | 33, 13 | 33, 13 | 29 [of 29 measured], 9 [of 12] | 6 [of 6 measured], 1 [of 1]
+D with the cap waived at +5 | 33, 14 | 33, 14 | 29 [of 29 measured], 10 [of 12] | 6 [of 6 measured], 1 [of 1]
 
 THE SAME COUNTS ON THE MEASURING HARNESS'S NUMBERS (each position alone from a cleared table, Hash 16 - the numbers the question's table was counted on), for comparison:
 rule A as it stood (3.68 on each level's own numbers, the cap asked) | 33, 9 | 29, 8 | 30, 8 | 30, 8
@@ -36,12 +36,12 @@ HIS REPORTED GAME (26...Qxa2; the position of his screenshots entered as a six-p
 
 EVERY MOVE ON WHICH THE RULES DIFFER on the app's numbers (B Brilliant, - not, ? not measured; four letters are Quick, Deep, Deeper, Deepest):
 move | chess.com | A as it stood | E built | D | D with the waiver | winning chances given up on the level's own numbers (Quick, Deep, Deeper, Deepest); centipawn loss against the cap where the cap or its waiver decides
-  22.f3 (Kunal2023-mahmoudkamel77 173897575624) | Inaccuracy | B-?? | BB?? | BB?? | BB?? | 3.43, 4.27, ?, ?
-  11...Nb3 (ooelon-Kunal2023 174037540186) | Inaccuracy | B-?? | BB?? | BB?? | BB?? | 1.19, 5.32, ?, ?
-  13.Qf3 (ooelon-Kunal2023 174037540186) | Good | --?? | --?? | BB?? | BB?? | 7.34, 7.3, ?, ?
+  22.f3 (Kunal2023-mahmoudkamel77 173897575624) | Inaccuracy | B--? | BBB? | BBB? | BBB? | 3.43, 4.27, 6.06, ?
+  11...Nb3 (ooelon-Kunal2023 174037540186) | Inaccuracy | B--? | BBB? | BBB? | BBB? | 1.19, 5.32, 4.39, ?
+  13.Qf3 (ooelon-Kunal2023 174037540186) | Good | ---? | ---? | BBB? | BBB? | 7.34, 7.3, 5.79, ?
   38...Kb5 (Kunal2023-KyokaSuigetsu_0 174331795882) | Inaccuracy | ---- | ---- | ---B | BBBB | 6.55, 6.15, 4.88, 4.57 | cap: Quick 220 against 220 (mover +5.27 after: waived); Deep 249 against 220 (mover +5.75 after: waived); Deeper 223 against 220 (mover +6.25 after: waived)
-  17.Bxh7+ (Kunal2023-madefrom_WAR 174386847848) | Good | --?? | --?? | BB?? | BB?? | 6.32, 5.23, ?, ?
-  10...Nxe5 (abdallah050195-Kunal2023 184628225358) | Good | -B?? | --?? | BB?? | BB?? | 3.77, 2.39, ?, ?
+  17.Bxh7+ (Kunal2023-madefrom_WAR 174386847848) | Good | ---? | ---? | BBB? | BBB? | 6.32, 5.23, 5.41, ?
+  10...Nxe5 (abdallah050195-Kunal2023 184628225358) | Good | -B-? | ---? | BBB? | BBB? | 3.77, 2.39, 4.96, ?
   19.Nf1 (Kunal2023-homfran 184766858946) | Brilliant | ---B | ---- | BBBB | BBBB | 5.15, 4.87, 5.14, 3.12
   20.Bxa6 (Kunal2023-WataGwaan76 186474370120) | Brilliant | B-BB | BBBB | BBBB | BBBB | 1.87, 3.97, 3.08, 0
 
@@ -57,30 +57,30 @@ CHESS.COM BRILLIANTS A RULE DOES NOT KEEP, by rule and level (app's numbers):
 OTHERS GRADED BRILLIANT (chess.com grades them otherwise), by rule and level (app's numbers):
   A at Quick (10): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 15.b5 [Best]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]; 18...Bd5 [Best]; 20...Ra8 [Excellent]; 17...Bxh3 [Best]; 18.Bxg7+ [Excellent]
   A at Deep (9): 15.Qf6 [Excellent]; 15.b5 [Best]; 10...Nxe5 [Good]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]; 18...Bd5 [Best]; 20...Ra8 [Excellent]; 17...Bxh3 [Best]; 18.Bxg7+ [Excellent]
-  A at Deeper (1): 15.Qf6 [Excellent]
+  A at Deeper (4): 15.Qf6 [Excellent]; 15.b5 [Best]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]
   A at Deepest (0): 
   E at Quick (10): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 15.b5 [Best]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]; 18...Bd5 [Best]; 20...Ra8 [Excellent]; 17...Bxh3 [Best]; 18.Bxg7+ [Excellent]
   E at Deep (10): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 15.b5 [Best]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]; 18...Bd5 [Best]; 20...Ra8 [Excellent]; 17...Bxh3 [Best]; 18.Bxg7+ [Excellent]
-  E at Deeper (1): 15.Qf6 [Excellent]
+  E at Deeper (6): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 15.b5 [Best]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]
   E at Deepest (0): 
   D at Quick (13): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 13.Qf3 [Good]; 17.Bxh7+ [Good]; 15.b5 [Best]; 10...Nxe5 [Good]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]; 18...Bd5 [Best]; 20...Ra8 [Excellent]; 17...Bxh3 [Best]; 18.Bxg7+ [Excellent]
   D at Deep (13): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 13.Qf3 [Good]; 17.Bxh7+ [Good]; 15.b5 [Best]; 10...Nxe5 [Good]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]; 18...Bd5 [Best]; 20...Ra8 [Excellent]; 17...Bxh3 [Best]; 18.Bxg7+ [Excellent]
-  D at Deeper (1): 15.Qf6 [Excellent]
+  D at Deeper (9): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 13.Qf3 [Good]; 17.Bxh7+ [Good]; 15.b5 [Best]; 10...Nxe5 [Good]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]
   D at Deepest (1): 38...Kb5 [Inaccuracy]
   Dw at Quick (14): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 13.Qf3 [Good]; 38...Kb5 [Inaccuracy]; 17.Bxh7+ [Good]; 15.b5 [Best]; 10...Nxe5 [Good]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]; 18...Bd5 [Best]; 20...Ra8 [Excellent]; 17...Bxh3 [Best]; 18.Bxg7+ [Excellent]
   Dw at Deep (14): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 13.Qf3 [Good]; 38...Kb5 [Inaccuracy]; 17.Bxh7+ [Good]; 15.b5 [Best]; 10...Nxe5 [Good]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]; 18...Bd5 [Best]; 20...Ra8 [Excellent]; 17...Bxh3 [Best]; 18.Bxg7+ [Excellent]
-  Dw at Deeper (2): 15.Qf6 [Excellent]; 38...Kb5 [Inaccuracy]
+  Dw at Deeper (10): 15.Qf6 [Excellent]; 22.f3 [Inaccuracy]; 11...Nb3 [Inaccuracy]; 13.Qf3 [Good]; 38...Kb5 [Inaccuracy]; 17.Bxh7+ [Good]; 15.b5 [Best]; 10...Nxe5 [Good]; 24...Qxf1+ [Great]; 30.Qf6+ [Excellent]
   Dw at Deepest (1): 38...Kb5 [Inaccuracy]
 
 EVERY DIFF AGAINST THE MEASURING HARNESS, the built rule E, level by level (app's numbers against the harness's; a move one set calls Brilliant and the other does not):
-  30.Nxe5 (kvigchess-Kunal2023 1035761290) [Inaccuracy]: app --?? | harness BB-B | given up on the app's numbers 0, 7.88, ?, ?
-  22.f3 (Kunal2023-mahmoudkamel77 173897575624) [Inaccuracy]: app BB?? | harness ---- | given up on the app's numbers 3.43, 4.27, ?, ?
-  11...Nb3 (ooelon-Kunal2023 174037540186) [Inaccuracy]: app BB?? | harness ---- | given up on the app's numbers 1.19, 5.32, ?, ?
+  30.Nxe5 (kvigchess-Kunal2023 1035761290) [Inaccuracy]: app ---? | harness BB-B | given up on the app's numbers 0, 7.88, 6.7, ?
+  22.f3 (Kunal2023-mahmoudkamel77 173897575624) [Inaccuracy]: app BBB? | harness ---- | given up on the app's numbers 3.43, 4.27, 6.06, ?
+  11...Nb3 (ooelon-Kunal2023 174037540186) [Inaccuracy]: app BBB? | harness ---- | given up on the app's numbers 1.19, 5.32, 4.39, ?
   19.Nf1 (Kunal2023-homfran 184766858946) [Brilliant]: app ---- | harness BBBB | given up on the app's numbers 5.15, 4.87, 5.14, 3.12
 
-STILL UNMEASURED: the app's numbers of 40 moves at Deeper, 42 moves at Deepest (the low-priority search is filling them in: f-b4c/app51.json); every move outside these 51 (a Brilliant on the app's numbers that was never a candidate on the harness's - seat B6's every-position Quick search will name those at Quick; none is searched at the deeper levels); the famous games on the app's cadence (their 77 was counted on kept per-position numbers); his own 26...Qxa2 game, which is not in the repo. A real review stops at eight second looks a game; this search takes one wherever the rule fires.
+STILL UNMEASURED: the app's numbers of 8 moves at Deeper, 42 moves at Deepest (the low-priority search is filling them in: f-b4c/app51.json); every move outside these 51 (a Brilliant on the app's numbers that was never a candidate on the harness's - seat B6's every-position Quick search will name those at Quick; none is searched at the deeper levels); the famous games on the app's cadence (their 77 was counted on kept per-position numbers); his own 26...Qxa2 game, which is not in the repo. A real review stops at eight second looks a game; this search takes one wherever the rule fires.
 
 THE TWO SEARCH TOOLS AGAINST EACH OTHER (seat B6: f-b6b/search-app.js, every position of the saved-review games at Quick; this one: f-b4c/app51.js):
-  B6 so far: 2097 positions of 28 games (27 games with their second looks done, 26 second looks). Mine at depth 16: 227 positions.
-  In both: 138 positions. FIRST PASS (the table cadence alone): 138 of 138 evaluations equal.
-  THE POSITIONS THE TABLE READS (each move's before and after) in games B6 has finished: 57; final evaluation equal on 57, best move on 57, second line on 57.
+  B6 so far: 2906 positions of 42 games (42 games with their second looks done, 47 second looks). Mine at depth 16: 227 positions.
+  In both: 215 positions. FIRST PASS (the table cadence alone): 215 of 215 evaluations equal.
+  THE POSITIONS THE TABLE READS (each move's before and after) in games B6 has finished: 97; final evaluation equal on 97, best move on 97, second line on 97.
