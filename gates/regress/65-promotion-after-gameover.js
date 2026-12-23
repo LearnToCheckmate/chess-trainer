@@ -112,6 +112,7 @@ const L=require('../lib');
 // under-promotion after the result reads =R, =B or =N; the row checks below used /=Q/ and could not see those.
 const PROMO65=/=[QRBN]/;
 const P=require('../drive/play');
+const SC=require('../drive/scan');   // block M's route: a game against the computer from a chosen position
 // ── THE NINE CLOCKS ARE WAITED OUT TOGETHER [batch 18 QA3, #557; jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18] ──
 // This gate pays nine real 60-second clocks (blocks A, B, G, H, I twice, KF, L twice) and used to pay them one after another, with
 // nothing driven while each ran: 828 s of the suite's 900-second limit in the last quiet full suite (556g), 837 s on a loaded machine.
@@ -1377,6 +1378,90 @@ async function blockL(geo){
   await b.close();
 }
 
+// ── M: THE PROMOTION PICKER IN A CLOCKED GAME AGAINST THE COMPUTER, WHICH IS HOW HE PLAYS [#557 QA27, TC-PL-075;
+// jobs/gate-65-never-drives-the-human-plays-black-clock-flag-cell-and-a-register-clause-says-it-was-filed-2026-10-09] ────────────────
+// RUN IT AS:  CT_APP=<bundle> CT_B65=M node gates/regress/65-promotion-after-gameover.js
+// Blocks A and H end a game with the picker open in Pass & Play; C, I, KF and L end games against the computer and touch no picker, because no
+// game from the START position could be brought to a promotion (block I's header, 17 games). This is the cell between them.
+//
+// THE ROUTE IS THE APP'S OWN: the New Game sheet's clock set to 1 min, a picture given to Upload a photo (the reader's answer doubled at the seam
+// gates 28, 63 and 174 use), Check the board, who moves next, which side he is, Play. The game takes the sheet's clock (chess.jsx scanStart).
+// THE POSITION has TWO of his pawns one step from the last rank. Promoting the first gives check and leaves the computer ONE legal reply, so on
+// every run, whatever the engine is: the picker's own button is seen to play a move in this very game, the computer is seen to answer by itself, and
+// the second picker opens over a position known square by square. M0a, M0b and M0c assert all of that before anything is said to be absent.
+// THEN THE GAME ENDS WITH THE SECOND PICKER OPEN, two ways: his clock runs out (a real 60-second flag, nothing touched), or he resigns.
+// THE RESIGNATION IS MADE FROM THE KEYBOARD BECAUSE A FINGER CANNOT MAKE IT: the picker's backdrop covers the whole screen, so a tap on More closes the
+// picker first. Tab and Enter do reach More and Resign behind it (a laptop, a keyboard on the phone or iPad), and the picker is read as still open
+// between the two presses that resign.
+// FOUR RUNS, so that every pair of (ending, his colour, way up) is met once: clock White upright, clock Black sideways, resign Black upright, resign
+// White sideways. Upright is his phone (375x761), sideways the same phone on its side (761x375).
+const M_SET={
+  w:{fen:'6k1/P1P2pp1/7p/8/8/8/5PPP/6K1 w - - 0 1',one:['a7','a8'],two:['c7','c8'],king:['g1','h1'],row:'1.a8=Q+ 1…Kh7',on:'a8 c7 f2 f7 g1 g2 g7 h2 h6 h7'},
+  b:{fen:'6k1/5ppp/8/8/8/7P/p1p2PP1/6K1 b - - 0 1',one:['a2','a1'],two:['c2','c1'],king:['g8','h8'],row:'1…a1=Q+ 2.Kh2',on:'a1 c2 f2 f7 g2 g7 g8 h2 h3 h7'}};
+// One reading of everything the ending must leave alone, taken in one go so its parts belong to one moment: the move row, the result as the screen states
+// it (the card for its first 3.3 seconds, then, upright, the line above the board), whether the control row is the finished game's, the open picker's
+// live buttons (null when there is no picker), the two clocks, and the piece on each of the 64 squares, known by its image.
+const snapM=(b)=>b.page.evaluate(()=>{
+  const tx=(s)=>{const e=document.querySelector(s);return e?(e.innerText||'').replace(/\s+/g,' ').trim():'';};
+  const hash=(t)=>{let x=5381;for(let i=0;i<t.length;i++)x=((x*33)^t.charCodeAt(i))>>>0;return x.toString(36);};
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  const cells=g?[...g.children].slice(0,64).map(c=>{const i=c.querySelector('img');return i?hash(i.src):'';}):[];
+  const ov=[...document.querySelectorAll('div')].find(d=>/^Promote to/.test((d.innerText||'').trim())&&getComputedStyle(d).position==='fixed');
+  return {row:tx('[data-ct="play-moverow"]'),said:tx('[data-ct="result-card"]')||tx('[data-ct="play-opening"]'),card:!!document.querySelector('[data-ct="result-card"]'),
+    over:[...document.querySelectorAll('button[aria-label="Rematch"]')].some(x=>x.getBoundingClientRect().width>1),pick:ov?ov.querySelectorAll('button:not(:disabled)').length:null,
+    clk:[...document.querySelectorAll('div')].filter(e=>!e.children.length&&/^\d+:\d\d$/.test((e.innerText||'').trim())&&/monospace/.test(getComputedStyle(e).fontFamily)).map(e=>(e.innerText||'').trim()),
+    pieces:cells.filter(Boolean).length,cells:cells.join(',')};});
+const movedM=(x,y)=>{const a=x.cells.split(','),c=y.cells.split(',');return a.length!==c.length?-1:a.filter((v,i)=>v!==c[i]).length;};   // how many of the 64 squares hold something else
+// the keyboard's way to a control: Tab until the focused one carries this name, then Enter. The presses it took, or 0 when it was not reached.
+async function keyTo(b,re,cap){for(let i=1;i<=cap;i++){await b.page.keyboard.press('Tab');
+  if(await b.page.evaluate((src)=>{const e=document.activeElement;return !!e&&e!==document.body&&new RegExp(src).test((e.innerText||'').trim()||e.getAttribute('aria-label')||'');},re.source)){await b.page.keyboard.press('Enter');return i;}}
+  return 0;}
+async function resignByKeys(b){
+  const more=await keyTo(b,/^More$/,80);await b.settle(300);
+  const row=await keyTo(b,/^Resign$/,120);await b.settle(500);   // the first press arms the row and it keeps the focus; a second press inside 400 ms is not counted (#547 item 150)
+  const up=await snapM(b);await b.page.keyboard.press('Enter');await b.page.waitForTimeout(150);
+  return {more,row,pickAtResign:up.pick,clkAtResign:up.clk};}
+async function blockM(geo,side,end){
+  const V=M_SET[side],G=L.GEOS[geo],him=side==='w'?'White':'Black',T='TC-PL-075 M ['+G.w+'x'+G.h+' '+him+', '+end+'] ';
+  const secs=(clk)=>clk.reduce((n,t)=>n+60*(+t.split(':')[0])+(+t.split(':')[1]),0);
+  const b=await L.launch({geo:L.geoKey(geo),name:'65M-'+end+'-'+geo});await b.open();
+  let st=null;
+  try{st=await SC.through(b,{fen:V.fen,orientation:side==='w'?'white-bottom':'black-bottom',turn:side,side,kind:'Play',time:'1 min'});}catch(e){st='threw: '+String(e&&e.message||e).slice(0,160);}
+  if(st!=='ok'){L.say(false,T+'M0a the game against the computer could not be started from the position by the scan route, so nothing after this line was run',{st});await b.shot('557-65-M-'+end+'-'+geo+'-not-started');return b.close();}
+  const s0=await snapM(b);
+  await b.move(V.one[0],V.one[1],400);const p1=await picker(b);
+  if(p1)await b.page.mouse.click(p1.centres[0][0],p1.centres[0][1]);
+  let s1=await snapM(b);for(let w=0;w<80&&s1.row!==V.row;w++){await b.page.waitForTimeout(150);s1=await snapM(b);}
+  await b.settle(300);const on=(await SC.occupied(b)||{sq:[]}).sq.join(' ');
+  L.say(s0.clk.length===2&&s0.pieces===10&&s1.row===V.row&&on===V.on&&!s1.over,
+    T+'M0a ARRIVAL he is playing the COMPUTER on a one-minute clock from the position set up: the picker\'s queen played '+V.row.split(' ')[0].replace(/^1[.…]/,'')+' and the computer answered by itself ('+V.row+')',
+    {route:st,clocks:s0.clk,row:s1.row,on,firstPicker:p1?p1.enabled:null});
+  await b.move(V.two[0],V.two[1],400);
+  const up=await picker(b),before=await snapM(b),onNow=(await SC.occupied(b)||{sq:[]}).sq.join(' ');
+  L.say(!!up&&up.n===4&&up.enabled===4&&before.row===V.row&&onNow===V.on&&!before.over&&!before.card,
+    T+'M0b ARRIVAL the picker is open on the LIVE game with four enabled buttons and a legal promotion is waiting: the pawn is still on '+V.two[0]+', '+V.two[1]+' is empty and no move has been added',
+    {picker:up?{n:up.n,enabled:up.enabled}:'ABSENT',row:before.row,on:onNow});
+  let how;
+  if(end==='clock')how={flagAfterMs:await waitFlag(b,140000)};else how=await resignByKeys(b);
+  const at=await snapM(b);
+  L.say((end==='clock'?how.flagAfterMs!==null&&/^Time/.test(at.said):how.pickAtResign===4&&secs(how.clkAtResign)<120&&/^Resigned/.test(at.said))&&/You lose/.test(at.said)&&at.over,
+    T+'M0c ARRIVAL '+(end==='clock'?'HIS clock ran out with the picker open and nothing touched':'he RESIGNED from the keyboard with the picker open behind the More sheet and his clock running')+': the game is over and he has lost',
+    Object.assign({said:at.said,finishedRow:at.over},how));
+  L.say(at.pick===null,T+'M1 the picker is GONE once the game is over',{picker:at.pick===null?'absent':'STILL UP, '+at.pick+' live buttons'});
+  const pts=up?up.centres:[];
+  const hit=await b.page.evaluate((ps)=>ps.map(([x,y])=>{const e=document.elementFromPoint(x,y);const c=e&&e.closest('[data-ct]');return e?e.tagName+(c?' in '+c.getAttribute('data-ct'):''):null;}),pts);   // what is there now: evidence for the reader, not an assertion
+  for(const [x,y] of pts){await b.page.mouse.click(x,y);await b.page.waitForTimeout(50);}
+  await b.page.waitForTimeout(250);const af=await snapM(b);
+  L.say(pts.length===4&&af.row===before.row,T+'M2 a tap where each of its four buttons stood adds no move',{before:before.row,after:af.row,tapped:pts.length,hit});
+  L.say(before.pieces===10&&movedM(before,af)===0,T+'M3 and the board is as it was when the picker was open, all 64 squares',{squaresChanged:movedM(before,af),pieces:af.pieces});
+  L.say((end==='clock'?/^Time/:/^Resigned/).test(af.said)&&/You lose/.test(af.said)&&af.over,T+'M4 and the result stands: the card still says he lost and the control row is the finished game\'s',{said:af.said,finishedRow:af.over});
+  await b.shot('557-65-M-'+end+'-'+geo);
+  await b.move(V.king[0],V.king[1],500);const k=await snapM(b);
+  L.say(k.row===before.row&&movedM(before,k)===0,T+'M5 the board refuses his plain legal move too ('+V.king.join('-')+'): no move added, no piece moved',{before:before.row,after:k.row,squaresChanged:movedM(before,k)});
+  L.say(b.errs.length===0,T+'M6 no console errors',b.errs.slice(0,3));
+  await b.close();
+}
+
 L.run(async()=>{
   const only=(process.env.CT_B65||'').split(',').filter(Boolean);
   const want=(x)=>!only.length||only.includes(x);
@@ -1390,11 +1475,13 @@ L.run(async()=>{
   if(want('I'))for(const g of ['kunal730','land'])ST.play('I '+g,()=>blockI(g));
   if(want('KF'))ST.play('KF',blockKF);
   if(want('L'))for(const g of ['kunal730','kunal761'])ST.play('L '+g,()=>blockL(g));
+  if(want('M'))for(const [g,s] of [['kunal761','w'],['w761h375','b']])ST.play('M clock '+g,()=>blockM(g,s,'clock'));
   if(want('CDE'))for(const g of GEOS)ST.play('CDE '+g,()=>blockCDE(g));
   if(want('F'))ST.play('F',blockF);
   if(want('J'))for(const g of GEOS)ST.play('J '+g,()=>blockJ(g));
   if(want('JS'))ST.play('JS',blockJS);
   if(want('K'))ST.play('K',blockK);
+  if(want('M'))for(const [g,s] of [['kunal761','b'],['w761h375','w']])ST.play('M resign '+g,()=>blockM(g,s,'resign'));
   await ST.all();
 },'65-promotion-after-gameover');
 // SELECTOR-OPENED: land-result reading=fallback round 4: result-card first
