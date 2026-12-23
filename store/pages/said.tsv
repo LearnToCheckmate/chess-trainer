@@ -114,7 +114,7 @@ svc-chess	b38891103e	2026-12-23
 svc-youtube	46e0ab7906	2026-12-23
 svc-stripe	7c20658f0d	2026-12-23
 svc-gemini	77b2b39d61	2026-12-23
-svc-protect	884a20392d	2026-12-23
+svc-protect	d1513cb338	2026-12-23
 svc-none	b195574bad	2026-12-23
 sec-https	39fa6a3259	2026-12-23
 sec-rules	36d22c3ec1	2026-12-23
@@ -122,7 +122,7 @@ out-all	0ee6d63c05	2026-12-23
 del-how	bcf46636eb	2026-12-23
 del-ask	e736fd7ed5	2026-12-23
 cho-perm	397f1fc267	2026-12-23
-cho-rights	ad1891124e	2026-12-23
+cho-rights	eccdb65e26	2026-12-23
 kids	d68fa1f8b6	2026-12-23
 changes	0a7629a2ff	2026-12-23
 contact	ee22768712	2026-12-23

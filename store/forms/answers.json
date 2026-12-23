@@ -44,7 +44,7 @@
   },
   {
    "id": "billing",
-   "ask": "Is billing on for the project of your Gemini key? Google AI Studio shows it under API keys.",
+   "ask": "Is billing on for your Gemini key? A free project shows \"Set up billing\" in Google AI Studio, API keys.",
    "pick": "Yes",
    "where": "Google's data safety form. With billing off, photos and questions count as \"shared\"",
    "covers": []

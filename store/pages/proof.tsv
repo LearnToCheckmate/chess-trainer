@@ -233,7 +233,7 @@ svc-youtube	code	chess.jsx	{showVideo&&(<div style={{marginTop:8,position:'relat
 svc-stripe	code	index.html	if(url) window.location.assign(url); else throw new Error('no-portal-url');	Manage subscription opens Stripe's page
 svc-gemini	code	functions/index.js	const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +	the server asks
 svc-gemini	none	chess.jsx index.html	generativelanguage	the app does not
-svc-protect	his	-	the services protect the data at least as well as this page	Apple asks him to confirm this (guideline 5.1.1(i)). What it rests on: Google's Firebase Data Processing and Security Terms, the Gemini API terms for paid use, Stripe's own terms
+svc-protect	his	-	the terms of Firebase, Gemini and Stripe protect the data at least as well as this page	Apple asks him to confirm this (guideline 5.1.1(i)). What it rests on: Google's Firebase Data Processing and Security Terms, the Gemini API terms for paid use, Stripe's own terms. GitHub, Google Fonts, Chess.com, Lichess and YouTube have no contract with him, so the page promises nothing for them
 svc-none	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 svc-none	none	chess.jsx index.html sw.js	document.cookie	no cookies of its own
 svc-none	code	chess.jsx	const SRV_REVIEW_DEFAULT=false;	the only thing that would send a notification is switched off
