@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index cccdbc8d..f3eb274a 100644
+index 3cf4b5ae..7b3f2990 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -483,5 +483,6 @@ function pgnScan(pgn,headOnly){
-   sans.raw=raw;sans.stop=stop;sans.doubt=doubt;return {h,sans};
+@@ -484,5 +484,6 @@ function pgnScan(pgn,headOnly){
+   sans.raw=raw;sans.stop=stop;sans.doubt=doubt;return {h,sans,end};
  }
 -function parsePGN(pgn){return pgnScan(pgn).sans;}
 +function parsePGN(pgn){let t=String(pgn||'').replace(/\[[^\]]*\]/g,' ').replace(/\{[^}]*\}/g,' ').replace(/(^|\n)%[^\n]*/g,'$1').replace(/;[^\n]*/g,' ').replace(/\([^()]*\)/g,' ').replace(/\$\d+/g,' ').replace(/\d+\.(\.\.)?/g,' ').replace(/\b(1-0|0-1|1\/2-1\/2|\*)\b/g,' ').replace(/0-0-0/g,'O-O-O').replace(/0-0/g,'O-O');

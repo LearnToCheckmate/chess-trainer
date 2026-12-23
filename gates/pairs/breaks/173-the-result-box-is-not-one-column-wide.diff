@@ -1,11 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3cf4b5ae..55fce408 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16562,7 +16562,7 @@
-                     {_nm&&<span data-ct="game-notmine" title="Not your account: this game stays out of your mistakes drill and brilliant moves" style={{flex:'0 4 auto',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',color:_mut}}>(not mine)</span>/* the one other text that may give way, as on the old card: it shrinks (an ellipsis) before the opponent's name does */}
+@@ -17568,5 +17568,5 @@ function AppMain(){
                      {_nar&&_dt&&_acct.length<=(vp.w>=320?16:Math.floor((vp.w-189)/7.73))/* batch 18 (#557 B2, gate 178): under 320 wide the date shows only beside an account that leaves it room (7.73px a character; the opponent's 2.5em, 'vs', the date and the gaps are 149, and the date may use 8 of the card's 12px padding): a 320 phone at 125% text (256) takes 8 characters, a 360 at 125% (288) 12 - at 256 'Dec 20' ran 22px past the card beside a 12-character account; at 320 and over the 16 above is unchanged */&&<span data-ct="game-date" style={{flexShrink:0,marginLeft:'auto',paddingLeft:4,color:_mut}}>{_dt}</span>}
                    </span>
 -                  <span data-ct="game-badge" style={{gridColumn:'1',height:30,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,fontWeight:700,whiteSpace:'nowrap',color:bd.c,background:bd.bg,border:'1px solid '+bd.br,borderRadius:8}}>{bd.t}</span>
 +                  <span data-ct="game-badge" style={{gridColumn:'1',justifySelf:'start',width:'3.8em',height:30,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,fontWeight:700,whiteSpace:'nowrap',color:bd.c,background:bd.bg,border:'1px solid '+bd.br,borderRadius:8}}>{bd.t}</span>
-                   <span data-ct="game-meta" style={{gridColumn:'2 / -1',height:30,display:'flex',alignItems:'center',gap:8,minWidth:0}}>
+                   {_ask?(<span data-ct="game-ask" style={{gridColumn:'2 / -1',height:30,lineHeight:'30px',fontSize:15,fontWeight:700,color:'#fff',whiteSpace:'nowrap'}}>Remove this game?</span>):(<span data-ct="game-meta" style={{gridColumn:'2 / -1',height:30,display:'flex',alignItems:'center',gap:8,minWidth:0}}>
                      <span data-ct="game-sub" style={{flex:'1 1 auto',minWidth:0,height:30,display:'flex',flexWrap:'wrap',alignItems:'center',alignContent:'flex-start',columnGap:8,overflow:'hidden',fontSize:15,lineHeight:'30px',color:_mut,whiteSpace:'nowrap'}}>
-                       {info.userColor&&<span data-ct="game-color" data-color={info.userColor} role="img" aria-label={info.userColor==='w'?'played White':'played Black'} title={info.userColor==='w'?'played White':'played Black'} style={{flexShrink:0,alignSelf:'center',boxSizing:'border-box',width:12,height:12,margin:'9px 0',borderRadius:2,background:info.userColor==='w'?'#f2f2f2':'#141414',border:'1px solid '+(info.userColor==='w'?'rgba(255,255,255,.9)':'rgba(255,255,255,.55)')}}/>}

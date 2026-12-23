@@ -1,9 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3cf4b5ae..7ea3b5ad 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15559,5 +15559,5 @@
+@@ -16937,5 +16937,5 @@ function AppMain(){
              return(
            <div style={{ /* no data-ct on this box or its body: gates 177/178 name the fields inside by their nearest hook, and their pins name them without one */background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
 -            <div data-ct="add-games" style={{display:'flex',alignItems:'center',gap:6,minHeight:44}}>
 +            <div data-ct="add-games" style={{display:'flex',alignItems:'center',gap:6,minHeight:44,marginTop:(ccGames&&ccGames.length)?'100vh':0}}>
-               <button data-ct="add-games-toggle" onClick={()=>setAddOpen(!addOn)} aria-expanded={addOn?'true':'false'} aria-label={'Add games: '+_addSub} style={{flex:'1 1 0',minWidth:0,display:'flex',alignItems:'center',minHeight:44,padding:0,background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:'inherit'}}>
+               <button data-ct="add-games-toggle" onClick={()=>setAddOpen(!addOn)} aria-expanded={addOn?'true':'false'} aria-label={'Add games: '+(_say?_say[0]:_addSub)} style={{flex:'1 1 0',minWidth:0,display:'flex',alignItems:'center',minHeight:44,padding:0,background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:'inherit'}}>
                  <span style={{flex:1,minWidth:0}}>
