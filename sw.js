@@ -9,9 +9,13 @@ const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long app code may ta
 // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is in the first install, not only cached on a later visit
 // the worker already controls - after one visit offline, Review was graded without Stockfish and said nothing.
 const ASSETS = ['./','./index.html','./app.js','./lessons.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
+// #557 WB3 (batch 18, B15): THE FIVE PAGES OF TEXT OPEN WITH NO CONNECTION TOO. Offline, a page that had not been opened before on this device was
+// answered with index.html: Privacy opened Home. They are stored after the app's own files, one by one and apart from ASSETS (addAll stores all or
+// nothing), so a page that does not load never stops the install.
+const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS).then(() => Promise.all(PAGES.map((p) => c.add(p).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
