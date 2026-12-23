@@ -45,12 +45,16 @@ Also mended, the tests' own: 471 (the lesson driver tapped the X 310 ms after a 
 Whole and green since: 513 120, 450 187, 469 18, 535 37 (RV74), 133 62, 470 52, 481 24, 489 142.
 A HABIT FOR EVERY NEW TEST since HM14: two taps within 350 ms and 24 points of each other count as one double tap, and the second is dropped when what the first one pressed is gone.
 Reds still open:
-- The proof runner's first job reads BLIND: gate 31-antagonist373 stays green (15 of 15) with the break "the-online-back-button-does-nothing" on (S/f-b17/pairs.tsv, first row). Seat B17.
+- (DONE, 4:25pm: gate 31's break sat in the sideways copy of the Back button; cut in all three copies at 74be46c7 it is CAUGHT at both sizes, 13/2 against 15/0 on the real code. The run is in S/f-b17/store.)
+- 443, TC-RV51e: 33 pass, 1 fail on e7507615. Three lines of the game g7-stalemate name a missed queen (3...Rxa5, 5...Qxc7, 7...Bxb7) where the move also lost a piece worth less. TC-RV51f says exactly that is right, so
+  the two rules of the gate meet here: e should leave out a move whose missed capture is worth more than its loss. Seat B4, to judge.
 - 493, TC-LY33e at 820x1180: the lesson board stands 2.13 points lower than Tactics' (226.13 against 224). Seat of LY33.
 B4's last words: RV74 done. RV76 (3dff84d0) NOT to merge: gate 540 cannot run yet (line 24 lacks the engine's two lines: S/f-b4s/pv76.js with a turn, WT=S/f-b4s/wt15), its three breaks are not cut, nothing seen in a
 browser. An older false sentence, not RV74's: 174493762134 15.Bxe6 "wins a pawn", though 16.Rxe6 would lose the queen on f1: for the next sentence job. Owed: RV64's pins in gate 26; gate 529's output and picture.
 B17's last words: S/f-b17/state.md, step by step. The proof runner is pid 13854, 120 items, about 20 hours; after a restart: bash S/f-b17/proof/start.sh. b18-b17-fast (62caadbb) is NOT to merge.
 The ten jobs of the second audit (docs/run-answers-4 v1) are filed and on the table: LS34, PZ21 to PZ24, RV77, PL17, RV78, HM21, RV79; the P1 ones (LS34, PZ21, PZ22) come before the bigger pieces he picked.
+His answers of 3:43 to 4:19pm brought 24 more jobs (docs/run-answers-4 v2 to v9), all filed and on the table: SC4 to SC7, ON6 to ON8, TS12 to TS14, RV80, LS35 to LS42, HM22, LY37 to LY40; RV73 part 2 is free to
+build (290 A). THE ORDER after the checks: SC4, PZ21, PZ22; then RV73 part 2 and ON8; LS34, LS35, LS36; then the bigger pieces, one seat a screen. HOLD the rename to Gambit Coach (the settings file keeps Chess Trainer).
 Also from the orchestrator: in the mistakes drill the bar writes the score from the player's side (his game k050 reads -6.4 to -9.9 where White wins): every place that writes a score is read once more before
 RV47's check passes. Seat B1.
 
