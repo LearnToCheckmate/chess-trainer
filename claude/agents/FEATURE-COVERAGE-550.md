@@ -649,3 +649,58 @@ src=src.replace("ok=set(","for _l in open('claude/agents/FEATURE-COVERAGE-550.md
 sys.argv=[sys.argv[0],sys.argv[1],sys.argv[2]]
 exec(src)
 ```
+
+## 9. Batch 18 (B3, QA8, the Opus seat): the gate cases of section 8 - features covered 34 -> 43 of 55
+
+Written 23 Dec 2026 on the batch 18 run branch (the lead's head `8dd9d410` plus this seat's commits). Counts read from the working tree with the scripts
+of sections 5 and 6 and the corrected `join8.py` below.
+
+**SECTION 8's `join8.py` DID NOT REPRODUCE ITS OWN FIGURE, AND IS CORRECTED HERE [R18].** As published it took the text after the last `## 8.` in this
+file - and the script, once pasted into this file, itself contains that literal, so the text it read was the script's own tail with no table in it. Run as
+published on `8dd9d410` it prints `features 55 mapped 31 covered 30`, not the 34 section 8 states. The figure 34 was right (it was measured before the
+script was pasted in); the published command was not. The version below reads every table row of this file of the form `| US-FT-nn | feature |`, which only
+section 8's table carries, and prints `features 55 mapped 55 covered 34` on `8dd9d410` before any edit of this section's commit.
+
+**THE RE-COUNT BEFORE** (`8dd9d410`): **347** required-and-on-disk gates, **1253** case rows, `features 55 mapped 55 covered 34`.
+**AFTER** (gate 425 in the manifest, seven TC-FT rows in TEST-CASES.md): **348** gates, **1260** case rows, **`features 55 mapped 55 covered 43`**.
+
+| section 8 case | story, feature | state | where |
+|---|---|---|---|
+| TC-FT-OPEN | US-FT-04 play-opening-id | built | gate 425 block A. Gate 46's TC-PL-057 asserted that some text shows and the board does not move, not which opening; block A pins the name to the game (Ruy Lopez, Queen's Gambit) |
+| TC-FT-NOTATION | US-FT-10 lesson-notation | built | gate 425 block B (gate 248 stops at the sheet) |
+| TC-FT-OFFLINE | US-FT-21 offline | already asserted, registered | gate 146 block (i), the TC-R222k lines, Home among its screens; gate 145 TC-R221x for the back-up on reconnect. Not asserted anywhere: that a lesson, a puzzle and a saved game each open offline |
+| TC-FT-FONT | US-FT-22 font-sweep | already asserted, registered | gate 144 (no text under 12px), gates 177 and 178 (nothing cut without an ellipsis at 125 percent). Section 8 named gate 26; the floor is gate 144's |
+| TC-FT-QM | US-FT-05 online-quick-match | built | gate 425 block C, on a stand-in cloud |
+| TC-FT-SOCIAL-OUT | US-FT-06, 07, 08 friends, nearby-players, tournaments | built | gate 425 block D |
+| TC-FT-PRO | US-FT-19 pro-subscription | built, two of the three messages | gate 425 block E; 'Sign in to review on the server.' is not driven |
+| absence cases | US-FT-01, 03, 09, 12, 13, 14 | NOT REGISTERED, his word | four of the six are now asserted absent by gate 410 (batch 18 LY28, his Desk 235 A: the key-moments list, the captured-pieces strip and the second plans placement deleted, the Puzzles Pro screen kept off), with its own control. No TC-FT row cites them, because whether a test that a feature is absent counts as that feature covered is Kunal's to say (section 8, item 3). If he says yes, four rows naming gate 410 make it 47; US-FT-13 and 14 have no gate |
+| no case possible | US-FT-02, 15, 16, 23, 24 | wait on Kunal | nothing to assert |
+
+The 12 still uncovered: the six absence stories, the five that wait on him, and `board-scan` (US-SC-01 has a gate, 28-scan-client, and no case row cites
+it - section 8 found this; it is a register row for whoever owns the scan cases, not written here).
+
+The 13 feature stories that now have a case row are `###` headings in USER-STORIES.md, so arm (5) of `gates/verify-log.sh --citations` counts them (237
+story headings, 0 at zero cases); the other 11 stay `##` so that arm does not count a story nobody can test at zero.
+
+```
+grep -v '^#' gates/gate-manifest.tsv | awk -F'\t' 'NF>1&&$2=="required"{print $1}' | sort > required.txt
+ls gates/regress/ | grep '\.js$' | sort > ondisk.txt; comm -12 required.txt ondisk.txt > ok.txt     # 348
+python3 cases.py claude/stories/TEST-CASES.md > cases.tsv                                          # 1260
+python3 join8.py cases.tsv ok.txt join.py        # features 55 mapped 55 covered 43
+```
+
+`join8.py`, corrected (`join.py` is section 6's, unchanged):
+
+```python
+import re,sys
+src=open(sys.argv[3]).read()
+# join.py with the section 8 fmap addendum applied: every table row "| US-FT-nn | feature |" of this document
+ADD=r'''
+for _l in open('claude/agents/FEATURE-COVERAGE-550.md').read().split('\n'):
+    _m=re.match(r'^\| (US-FT-\d+) \| ([a-z0-9/-]+) \|',_l)
+    if _m: fmap.setdefault(_m.group(2),set()).add(_m.group(1))
+'''
+src=src.replace("ok=set(",ADD+"ok=set(",1)
+sys.argv=[sys.argv[0],sys.argv[1],sys.argv[2]]
+exec(src)
+```

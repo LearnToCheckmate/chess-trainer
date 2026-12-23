@@ -3120,33 +3120,33 @@ As a player in a game, I see the pieces each side has lost and the material diff
 - Shown for both sides, in the play context, with no change to the board's size or position.
 - Updates on a capture, a takeback and a new game.
 
-## US-FT-04 - play-opening-id: tell me what opening we are in, live
+### US-FT-04 - play-opening-id: tell me what opening we are in, live
 STATE: SHIPPED, in the one `play-opening` line. The line sits in the play context row; its text swaps with the app name by OPACITY ONLY, the middle being a fixed 20px box, so the board does not move (the comment at `chess.jsx` 15225 records the 14 Sep double-print and 33px blank band this replaced). The inbox asked for a box for each side; what shipped is the one line.
 As a player in a game, I read the name of the opening we are in as the moves are played.
 - The name appears when the moves reach a known opening and the line shows it exactly once.
 - 'thinking', 'Check!' and the result take the same line; none of them moves the board.
 - Before any named position the line shows the app's name, not a blank gap.
 
-## US-FT-05 - online-quick-match: find me somebody to play
+### US-FT-05 - online-quick-match: find me somebody to play
 STATE: PARTIAL. The button `⚡ Quick match` is on the Online screen of the New Game setup (`onlineQuickMatch`, `mmSearching`, `C.mmFind`, `C.mmCancel`). It needs the cloud, which a headless run replaces with a stand-in; whether live matchmaking works on his phone is his to confirm.
 As a signed-in player on the Online screen, one tap searches for an opponent, and I can stop the search.
-- Signed out, the tap says 'Sign in first: open menu, Account.' and searches nothing.
+- Signed out, the Online screen offers 'Sign in with Google' and shows no Quick match button, so nothing can be searched. (WITHDRAWN, batch 18 B3: this line read "Signed out, the tap says 'Sign in first: open menu, Account.' and searches nothing." - that sentence is in `onlineQuickMatch`, but signed out the button that calls it is not rendered, so no player sees it; measured by gate 425 block C.)
 - Searching shows that it is searching, with a way to cancel; cancelling ends it at once.
 - A match starts the game with my colour set and the board reset; a failed search says 'Matchmaking is unavailable right now: you can still play by invite code.'
 
-## US-FT-06 - friends: add a friend and play them
+### US-FT-06 - friends: add a friend and play them
 STATE: PARTIAL. The Friends sheet opens from the Play More sheet (`friendsOpen`); signed out, the tap says 'Sign in to use friends.' and opens the Account sheet. Its Firestore rules were Kunal's to publish (`HANDOFF`), so the signed-in half is not shown to work on a real account.
 As a signed-in player, I can send a friend request, accept one, and start an online game with a friend.
 - The sheet opens and closes by tap.
 - Starting a game from it leaves the sheet and opens the Online screen with my colour unset until matched.
 
-## US-FT-07 - nearby-players: find players near me
+### US-FT-07 - nearby-players: find players near me
 STATE: PARTIAL. The Nearby sheet opens from Play More (`nearbyOpen`); signed out it says 'Sign in to play nearby players.'. It uses geolocation with a ZIP fallback (`nearbyJoin`, `nearbyJoinZip`).
 As a signed-in player, I can list players near me, by location or by ZIP, and challenge one.
 - Declining location offers the ZIP entry instead of an error.
 - Nobody nearby shows an empty state that says so.
 
-## US-FT-08 - tournaments: run or join a tournament
+### US-FT-08 - tournaments: run or join a tournament
 STATE: PARTIAL. The Tournaments sheet (list, detail, create; `tourView`) opens from Play More; signed out it says 'Sign in to join tournaments.'. The bridge's `C.tourWatch` is defined and was called nowhere in the inventory's reading, so the detail does not update live.
 As a signed-in player, I can create a tournament, see the list, join one and see its detail.
 - The list, a detail and the create form each open and each has a way back.
@@ -3158,13 +3158,13 @@ As a player, I can open Puzzles without Pro.
 - Tapping Puzzles opens the roadmap, never a paywall.
 - No upgrade layer is reachable from the Puzzles tile or from solving a puzzle.
 
-## US-FT-10 - lesson-notation: learn to read and write moves
+### US-FT-10 - lesson-notation: learn to read and write moves
 STATE: SHIPPED and reachable. Home's Coach line opens the Coach's plan sheet (batch 14, his pick A of 25 Nov; gate 248 opens it by a tap); that sheet's row 'Read chess notation - Squares, pieces & move symbols' opens the Discover notation group. The FEATURE-COVERAGE-550.md section 7 finding that nothing could open the sheet was true at batch 17's tree and is out of date.
 As a beginner, I can find the notation lessons from Home without knowing their name.
 - The Coach line opens the sheet; for a free player the first three opens are free previews, the fourth says 'That was your last free Coach preview. Unlock Pro to keep your coach.'
 - 'Read chess notation' takes the sheet down, takes Home down and lands on the notation lessons.
 
-## US-FT-11 - lesson-auto-finish: play out the payoff after I solve it
+### US-FT-11 - lesson-auto-finish: play out the payoff after I solve it
 STATE: SHIPPED (#358, narrowed: only a forced mate is played out). Registered by TC-FC-375a (gate 375 block b).
 As a player who has solved a puzzle, when the line ends and a forced mate remains, the app plays that mate out for me.
 - The payoff plays with no input and ends on checkmate.
@@ -3197,38 +3197,38 @@ As a learner, taking a hint never stops me making the next move and never locks 
 - After a hint, my next legal move is accepted at once.
 - When a hint costs my flawless-day, the screen says so before I take it, and says I can bank a flawless day another time.
 
-## US-FT-17 - achievements: badges for what I have done
+### US-FT-17 - achievements: badges for what I have done
 STATE: SHIPPED. Ten badges (`ACHV`: First Solve, Sharp Eye, Tactician, On a Roll, Habit Forming, Student, Theorist, Self-Aware, Analyst, Brilliant!), stored in `ct_achv`, opened from the Progress block (`setAchvOpen(true)`). Registered by TC-FC-ACH (gate 73's TC-R49).
 As a player, I earn a badge when I do the thing it names and I can see all ten, earned and not.
 - Self-Aware unlocks when a game has been reviewed and Analyst at ten, and not before.
 - A badge once earned stays, and syncs with the account.
 - The sheet opens and closes by tap.
 
-## US-FT-18 - rating: a rating that moves when I play
+### US-FT-18 - rating: a rating that moves when I play
 STATE: SHIPPED. Starts at 400, floor 100 (`RATING_START`, `RATING_FLOOR`), changes when an online game settles, shown once as `rating-change` (for example +28). Registered by TC-FC-375b (gate 375 block c).
 As an online player, my rating changes by the result of the game and I am told by how much.
 - A win against an equal rating raises it; a loss lowers it; it never goes below 100.
 - The change is shown once, on the result, and matches the stored rating.
 
-## US-FT-19 - pro-subscription: pay for Pro
+### US-FT-19 - pro-subscription: pay for Pro
 STATE: PARTIAL. The account sheet carries the upgrade and the portal ('Opening secure checkout...', 'Opening your subscription...', 'Could not open the subscription portal. Please try again.'); the Stripe prices and the checkout test were Kunal's. A browser build can not switch Pro on for a player (gates 104 and 137).
 As a player, I can see what Pro adds and start the upgrade from the account sheet.
 - Signed out, 'Sign in first to upgrade.' and nothing opens.
 - A Pro-only action (the Coach beyond three free looks, a review on the server) says it is Pro and offers the upgrade; it never silently does nothing.
 
-## US-FT-20 - feedback: tell the team something
+### US-FT-20 - feedback: tell the team something
 STATE: SHIPPED. The Feedback sheet (`fbOpen`) takes a note, can share a picture of the screen and offers 'Copy for Claude'; notes are kept on the device (50 at most) and sent to the team behind a flag. Registered by TC-FC-FBK (gates 258, 266, 298).
 As a player, I can send a note about the app with a picture of what I was looking at.
 - The sheet opens from Home and the menu, and its buttons are 44 tall.
 - The note is kept on the device if it cannot be sent.
 
-## US-FT-21 - offline: use the app without a signal
+### US-FT-21 - offline: use the app without a signal
 STATE: PARTIAL. There is now one offline flag (`netOn`, from `navigator.onLine` and its two events, #550 ERR-08): a 2px `offline-edge` bar says 'You are offline. Lessons, puzzles and saved games still work.', and a failed back-up says progress is saved on the device and backs up on reconnect. Online play, the cloud and the engine's remote parts are not offline features.
 As a player with no signal, the app tells me I am offline and what still works, and loses nothing.
 - Going offline shows the bar; coming back removes it and clears the note after 5 seconds.
 - Lessons, puzzles and saved games open; progress is kept and syncs later.
 
-## US-FT-22 - font-sweep: make the text bigger everywhere
+### US-FT-22 - font-sweep: make the text bigger everywhere
 STATE: PARTIAL. Closed in part at #352 (tile subtitles 9.5-11.5px to 12.5-15px); the app-wide sweep is not complete and the iPad is parked (CLAUDE.md, Parked).
 As a player on my phone, no text is too small to read and larger system text makes the app larger without breaking a screen.
 - No text on a screen under the app-wide floor the invariants gate names.
