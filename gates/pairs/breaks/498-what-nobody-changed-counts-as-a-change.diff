@@ -1,14 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 35aa5d32..5b505ab2 100644
+index aa68ee36..08bc75db 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -854,3 +854,3 @@ const STORE_STRAYS=['__ctPatched','setItem'];
+@@ -1002,3 +1002,3 @@ const STORE_STRAYS=['__ctPatched','setItem'];
  // opening the app rewrote a plan in another order, and that counted as a change made here, now - newer than another phone's real one.
 -const coachTierRead=(t)=>typeof t.swapAt==='number'?t:{...t,swapAt:Date.now()};
 +const coachTierRead=(t)=>({swapAt:Date.now(),...t});
  // #550 SYN-06: the board look and eval settings that follow the account, with the value a fresh device writes at start-up (never a change)
-@@ -878,3 +878,3 @@ function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
-   if(SYNC_SETS[k]){let a=[],b=[];try{a=JSON.parse(oldV||'[]');}catch(e){}try{b=JSON.parse(newV||'[]');}catch(e){}if(!Array.isArray(a))a=[];if(!Array.isArray(b))b=[];
--    if(a.length>1&&!b.length&&(k==='ct_mymistakes'||k==='ct_mybrilliancies'))return;   /* AC11: his own cards go one at a time. A list of several gone in one write is one that could not be read at start: not a removal, so the account gives it back */
-+    if(false)return;   /* AC11: his own cards go one at a time. A list of several gone in one write is one that could not be read at start: not a removal, so the account gives it back */
-     const A=new Set(a.map(x=>syncItemId(x,k))),B=new Set(b.map(x=>syncItemId(x,k)));const S=m.s[k]||(m.s[k]={});
