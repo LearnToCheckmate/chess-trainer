@@ -573,11 +573,13 @@
   {
    "id": "drill",
    "say": "The positions a player got wrong come back as exercises",
-   "screen": "Puzzles, Practice your mistakes",
+   "screen": "Review, Practice your mistakes",
    "see": {
     "at": "drill",
-    "words": [],
-    "title": "Practice your mistakes"
+    "words": [
+     "Practice your mistakes",
+     "1 due today"
+    ]
    },
    "proof": [
     [
