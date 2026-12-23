@@ -2039,6 +2039,7 @@ As a player with a Mastery plan, I tap Run beside a lesson and practise it at on
 - A Black opening opens with White's first move played and my move asked for, and runs to its end. (TC-LS27-01)
 - A lesson whose main line I have learned opens at its next line, by name; one I have not learned opens at its main line. (TC-LS27-02, TC-LS27-03)
 - From a game in progress the lesson opens too, and the game is still there afterwards. (TC-LS27-04)
+- The words after my right moves are those of the line I am playing, whatever line of the lesson I looked at before. (TC-LS27-05, TC-LS27-06)
 ### US-R339 Every word of a lesson note is true on the board beside it
 *Added in batch 18 (#557, builder seat B11), jobs/older-lesson-notes-that-do-not-match-their-boards-are-corrected-2026-12-23. LS28: found by the lessons reader of the final read, 23 Dec 2026, and by reading all the notes with their lines after it.*
 As a player learning an opening, what the note says is what I see on the board.
