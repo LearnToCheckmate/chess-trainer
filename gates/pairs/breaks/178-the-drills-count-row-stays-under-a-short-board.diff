@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 1de9a69..a2aa0d0 100644
+index 4575eb4..5bb8edf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13416,7 +13416,6 @@ function AppMain(){
-     const a=pzTopRef.current,b=pzBotRef.current,st=(a&&b)?Math.round(a.getBoundingClientRect().height+b.getBoundingClientRect().height):0;
-     const short=st>0&&Math.abs(pzStackH-st)<=2&&sqBoard0Ref.current>0&&sqBoard0Ref.current<vw-(_edge?0:6)-1;
+@@ -13417,7 +13417,6 @@ function AppMain(){
+     if(pzStackH>0&&w>0&&drGoalRef.current){const need=_fitOver()+Math.max(0,full-w)-((sl&&!(boardTrimRef.current>0))?sl.getBoundingClientRect().height:0 /* while the board is trimmed _fitOver leaves the slot out itself */);
+       if(need>0.5)short=true;else if(full-w>1){const lg=drGaveRef.current,t0=boardTrimRef.current;if(!(lg&&lg.key===key&&Math.abs(lg.w-w)<0.5&&t0<lg.t)/* a width handed back that moved nothing is not handed back again */){drGaveRef.current={key,w,t:t0};fitLeftRef.current=null;setBoardTrim(t=>t-Math.ceil(full-w));return;}}}
      if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)||short))setDrGoalFold(key);
 -    else if(short&&drGoalFold===(_mk?key:null))setDrGoalFold(key+'|top');
      const g=drGoalRef.current;const cut=!!(g&&g.scrollWidth>g.clientWidth+0.5);if(cut!==drGoalCut)setDrGoalCut(cut);}catch(e){}});

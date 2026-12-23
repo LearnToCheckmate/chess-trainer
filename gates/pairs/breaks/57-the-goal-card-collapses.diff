@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 1de9a69..297ff7c 100644
+index 4575eb4..335af00 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18333,7 +18333,7 @@ function AppMain(){
+@@ -18334,7 +18334,7 @@ function AppMain(){
              (his 'Yes, as drawn' on picture H): THE TASK STAYS IN ITS CARD, before and after a solve, and the explanation opens in the white bubble over
              it (_pzSay); its close shows the card again. So nothing here changes its height on a message or a solve, and the board stays still. */}
          <div style={{width:'100%',position:'relative',boxSizing:'border-box'}}>
@@ -11,7 +11,7 @@ index 1de9a69..297ff7c 100644
            <div ref={pzGoalRef} style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,color:'#fff',marginBottom:6,...((puzSolved&&_pzS&&pzGoalHRef.current>0)?{minHeight:pzGoalHRef.current,boxSizing:'border-box'}:null) /* #555 B1: 'Solved' keeps the height the prompt had (two lines at a larger text size), so the board does not move up on a solve */}}>{(puzSolved&&!_pzS)?(<span style={{color:'#86d99a'}}>{'\u2713 '}</span>):'\u{1F3AF} '}{(puzSolved&&_pzS)?'Solved':p.goal}</div>{/* #554 (jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24, the orchestrator's 15 Nov gap (1)): on a short phone the card stays (a42) while the verdict shows over the board, and it went on reading the prompt ('White to move: mate in 2') beside 'Solved!' - two boxes telling two states. It says Solved now; same box, so the board does not move */}
            {!_pzS&&<div data-ct="pz-chips" style={{display:'flex',gap:6,flexWrap:'wrap'}}>
              <span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 9px'}}>{p.motif}</span>
-@@ -18567,7 +18567,7 @@ function AppMain(){
+@@ -18568,7 +18568,7 @@ function AppMain(){
                pushed the board down, then floated over it. All of them open in the white bubble over the board's top edge now (_pzSay; the verdict
                since LY26, the hint since PZ13, batch 18, 23 Dec 2026), so nothing in this column changes height and the task stays in its card. */}
            <div data-ct="pz-float" style={{position:'relative',width:'100%'}}>

@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 1de9a69..cebfd0a 100644
+index 4575eb4..e0f9b45 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -8558,7 +8558,7 @@ function AppMain(){
@@ -11,7 +11,7 @@ index 1de9a69..cebfd0a 100644
    /* #550 helper B, jobs/offline-notice-words-cover-bottom-controls-for-five-seconds-2026-11-13: the offline words sat in the toast place for their
       5 s, over Moves/Back/Forward/Hint/Flip/More in Pass and Play, the lesson's moves panel and Puzzles' Previous..Next at 320x568. Like the bank
       toast (a11, "show it over the board"), they now sit over the CENTRE OF THE BOARD, six squares wide, so no rank or file label and no control
-@@ -18334,7 +18334,7 @@ function AppMain(){
+@@ -18335,7 +18335,7 @@ function AppMain(){
              it (_pzSay); its close shows the card again. So nothing here changes its height on a message or a solve, and the board stays still. */}
          <div style={{width:'100%',position:'relative',boxSizing:'border-box'}}>
          <div data-ct="pz-card" style={{width:'100%',background:puzSolved?'rgba(123,216,143,.12)':'rgba(var(--acr),.1)',border:`1px solid ${puzSolved?'rgba(123,216,143,.4)':'rgba(var(--acr),.3)'}`,borderRadius:12,padding:_pzS?'9px 12px':'12px 14px' /* #550 short upright (9 not 6: the solved verdict reuses this card's box, and gate 57 D measured a 150-character verdict 5px past its reserve at 6) - (jobs/short-upright-boards-sized-to-height): the board is sized to the height there, so every pixel the card gives back goes to the board */}}>

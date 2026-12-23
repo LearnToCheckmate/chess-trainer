@@ -13403,18 +13403,19 @@ function AppMain(){
      mistake types keeps its place; at 375x667 it fits as is'): on an upright phone under 700 tall in the MISTAKES drill, where the room above the board
      (boardAt 'pz', the slot the row of types is drawn in) is under DRILL_TYPE_MIN with the task at its three-line reserve, the task folds to one line;
      decided once per screen size so the board never moves card to card. The more tap shows only when the line is cut.
-     THE BOARD COMES FIRST (LY24, 23 Dec 2026; gate 177 TC-R248e 'the board fills the width'): since the count row went under the buttons the rows round the
-     board could be taller than the screen leaves them at a larger text size - his phone at 125 percent (a 300 x 609 page) drew the board 281 of 300, and the
-     fold did not run, because it asked only whether the row of types lost its place. So the task folds too where the stack leaves the board less than the
-     screen's width (sqBoard0Ref: the board SQ gives with no trim, read once the stack it was sized from is the stack on screen); and where the folded task
-     is still not enough (320x568 at 125 percent: 238 of 256) the count row goes into the top row, Puzzles' second step (PZ9, his Desk 237 B) - the only
-     step the brilliant moves drill has, whose task is one line already. */
-  const _drFoldKey=vp.w+'x'+vp.h,drNavTop=!wide&&drGoalFold===_drFoldKey+'|top',drFold=!wide&&drillKindRef.current==='mistake'&&(drGoalFold===_drFoldKey||drNavTop);
+     THE BOARD COMES FIRST (LY24, 23 Dec 2026; gate 177 TC-R248e 'the board fills the width'): since the count row went under the buttons the drill's board
+     was 281 of 300 on his phone at 125 percent text (a 300 x 609 page) and short at three of the four small phones' 125 percent. The room is read as Puzzles
+     reads it (PZ9, his Desk 237 B): the column's overflow with the board at full width, the slot above the board counted as the spare it is. Where the column
+     holds the full board the board is handed the width it is short of (his phone: the slot above had taken the room). Where it does not, the rows give way:
+     the task folds to one line, and where that is still not enough (320x568 at 125 percent) the count row goes into the top row, Puzzles' second step - the
+     only step the brilliant moves drill has, whose task is one line already. */
+  const _drFoldKey=vp.w+'x'+vp.h,drNavTop=!wide&&drGoalFold===_drFoldKey+'|top',drFold=!wide&&drillKindRef.current==='mistake'&&(drGoalFold===_drFoldKey||drNavTop);const drGaveRef=useRef(null);
   useLayoutEffect(()=>{try{const key=_drFoldKey,_mk=drillKindRef.current==='mistake';const on=pzView==='online'&&mistakeMode&&!wide&&vp.h<700;
     if(!on){if(drGoalFold!==null)setDrGoalFold(null);if(drGoalBub)setDrGoalBub(false);return;}
     if(drGoalFold!==null&&drGoalFold!==key&&drGoalFold!==key+'|top'){setDrGoalFold(null);return;}
-    const a=pzTopRef.current,b=pzBotRef.current,st=(a&&b)?Math.round(a.getBoundingClientRect().height+b.getBoundingClientRect().height):0;
-    const short=st>0&&Math.abs(pzStackH-st)<=2&&sqBoard0Ref.current>0&&sqBoard0Ref.current<vw-(_edge?0:6)-1;
+    const bd=boardRef.current,sl=boardAtSlotRef.current,w=bd?bd.getBoundingClientRect().width:0,full=vw-(_edge?0:6);let short=false;
+    if(pzStackH>0&&w>0&&drGoalRef.current){const need=_fitOver()+Math.max(0,full-w)-((sl&&!(boardTrimRef.current>0))?sl.getBoundingClientRect().height:0 /* while the board is trimmed _fitOver leaves the slot out itself */);
+      if(need>0.5)short=true;else if(full-w>1){const lg=drGaveRef.current,t0=boardTrimRef.current;if(!(lg&&lg.key===key&&Math.abs(lg.w-w)<0.5&&t0<lg.t)/* a width handed back that moved nothing is not handed back again */){drGaveRef.current={key,w,t:t0};fitLeftRef.current=null;setBoardTrim(t=>t-Math.ceil(full-w));return;}}}
     if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)||short))setDrGoalFold(key);
     else if(short&&drGoalFold===(_mk?key:null))setDrGoalFold(key+'|top');
     const g=drGoalRef.current;const cut=!!(g&&g.scrollWidth>g.clientWidth+0.5);if(cut!==drGoalCut)setDrGoalCut(cut);}catch(e){}});

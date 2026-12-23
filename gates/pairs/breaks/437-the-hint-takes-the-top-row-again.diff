@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 1de9a69..dde7bb0 100644
+index 4575eb4..b1627ac 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18292,7 +18292,7 @@ function AppMain(){
+@@ -18293,7 +18293,7 @@ function AppMain(){
                chevron at 340 and below, which is what the HINT branch of this very row already does (#372 Y-03),
                and which is why the precedent is safe. Nothing changes at 360 and above: measured identical. */}
            <TopBack ct="pz-back" label="Back to Journey" onClick={()=>setPzView('roadmap')}/>

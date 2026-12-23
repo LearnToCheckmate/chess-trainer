@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 1de9a69..f892101 100644
+index 4575eb4..4a0291c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -6824,7 +6824,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
