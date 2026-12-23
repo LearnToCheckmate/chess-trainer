@@ -30,7 +30,9 @@ const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w
 const ONLYG=(process.env.CT_G462_GEOS||'').split(',').filter(Boolean),ONLYB=(process.env.CT_G462_BLOCKS||'').split(',').filter(Boolean);
 const shot=shots(process.env.CT_G462_SHOTS||'');const KEY='ct_tacplace';
 const APP=process.env.CT_APP||require('path').join(__dirname,'..','..','app.js');
-const ROWS=[...fs.readFileSync(APP,'utf8').matchAll(/\{motif:("(?:[^"\\]|\\.)*"),level:"[^"]*",fen:"[^"]*",from:("[^"]*"),to:("[^"]*"),san:("[^"]*")/g)].map(m=>({motif:JSON.parse(m[1]),from:JSON.parse(m[2]),to:JSON.parse(m[3]),san:JSON.parse(m[4])}));
+const ROWS=(()=>{const src=fs.readFileSync(APP,'utf8');const o=[...src.matchAll(/\{motif:("(?:[^"\\]|\\.)*"),level:"[^"]*",fen:"[^"]*",from:("[^"]*"),to:("[^"]*"),san:("[^"]*")/g)].map(m=>({motif:JSON.parse(m[1]),from:JSON.parse(m[2]),to:JSON.parse(m[3]),san:JSON.parse(m[4]),at:m.index}));
+  /* a card that plays its win out (TS6, the same batch) has a follow-up: the second move is his too, after Black's reply */
+  o.forEach((r,i)=>{const t=/then:\{from:"([a-h][1-8])",to:"([a-h][1-8])",san:"([^"]*)"/.exec(src.slice(r.at,i+1<o.length?o[i+1].at:r.at+3000));if(t)r.then={from:t[1],to:t[2],san:t[3]};});return o;})();
 /* the place, as the screen says it: the pressed chip of the two, and the count's name */
 const PLACE=()=>{const sh=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
   const all=[...document.querySelectorAll('button,[aria-label]')].filter(sh);const chip=(t)=>all.find(e=>e.tagName==='BUTTON'&&(e.textContent||'').trim()===t&&e.hasAttribute('aria-pressed'));
@@ -49,7 +51,7 @@ const pickMotif=async(b,k)=>{const p=await b.page.evaluate(()=>{const e=[...docu
 const ticks=async(b)=>{const p=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/: choose a motif$/.test(x.getAttribute('aria-label')||''));if(!e)return null;const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2];});if(!p)return null;await b.page.mouse.click(p[0],p[1]);await b.settle(400);
   const r=await b.page.evaluate(()=>{const s=[...document.querySelectorAll('[role=dialog]')].find(x=>x.getAttribute('aria-label')==='Choose a motif');if(!s)return null;return [...s.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>=40&&/[A-Za-z]{3}/.test(x.textContent||'')).map((x,i)=>/[\u2713\u2714]/.test(x.textContent||'')?i+1:0).filter(Boolean);});
   await b.page.keyboard.press('Escape').catch(()=>{});await b.page.evaluate(()=>{const s=[...document.querySelectorAll('[role=dialog]')].find(x=>x.getAttribute('aria-label')==='Choose a motif');if(s&&s.parentElement)s.parentElement.click();});await b.settle(300);return r;};
-const key=async(b,i)=>{await b.move(ROWS[i-1].from,ROWS[i-1].to,700);await b.settle(500);};
+const key=async(b,i)=>{const R=ROWS[i-1];await b.move(R.from,R.to,700);await b.settle(500);if(R.then){await b.settle(300);await b.move(R.then.from,R.then.to,700);await b.settle(400);}};
 
 const place=async(G,P)=>{const b=await launch(G,'g462-place-'+G.k);let err=null;const r={};
   try{await b.open();await D.states['tactics'](b);await b.settle(700);r.p0=await b.page.evaluate(PLACE);await tapName(b,'Strategy');r.s0=await b.page.evaluate(PLACE);await tapName(b,'Tactics');
@@ -68,7 +70,7 @@ const solved=async(G,P)=>{const b=await launch(G,'g462-solved-'+G.k);let err=nul
   try{await b.open();await D.states['tactics'](b);await b.settle(700);r.picked=await pickMotif(b,12);await key(b,12);r.p1=await b.page.evaluate(PLACE);await shot(b,G.k+'-5-motif-12-solved');await back(b);await reopen(b);r.p2=await b.page.evaluate(PLACE);await shot(b,G.k+'-6-opens-on-13');
     await key(b,13);r.p3=await b.page.evaluate(PLACE);await b.open();await D.states['tactics'](b);await b.settle(700);r.p4=await b.page.evaluate(PLACE);r.t=await ticks(b);
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
-  const done=(p,k)=>!!p&&p.hint===false&&p.say.some(s=>s.startsWith('✓ '+ROWS[k-1].san));
+  const done=(p,k)=>!!p&&p.hint===false&&p.say.some(s=>s.startsWith('✓ '+(ROWS[k-1].then||ROWS[k-1]).san));
   L.say(!err&&r.picked===true&&at(r.p1,'Tactics',12)&&done(r.p1,12)&&at(r.p2,'Tactics',13)&&r.p2.hint===true,P+'TC-TS7e motif 12 solved ('+((r.p1&&r.p1.say[0])||'nothing said')+'), left and opened again: '+txt(r.p2)+', the next one not solved'+(err?' ('+err+')':''),r);
   L.say(!err&&done(r.p3,13)&&at(r.p4,'Tactics',1)&&r.p4.hint===true,P+'TC-TS7e and with 13 solved too, after a reload: '+txt(r.p4)+', round to the start',{p3:r.p3,p4:r.p4});
   L.say(JSON.stringify(r.t)==='[12,13]',P+'TC-TS7f the list ticks 12 and 13 and no other: '+JSON.stringify(r.t),{t:r.t});

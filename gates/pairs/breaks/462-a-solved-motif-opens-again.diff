@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a0fd50a..cdd852c 100644
+index 24712f7..5bf86be 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6518,7 +6518,7 @@ const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a
+@@ -6524,7 +6524,7 @@ const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a
  const TAC_PLACE='ct_tacplace';
  function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[];}catch(e){return [];}}
  function tacPlaceRead(){try{const p=JSON.parse(localStorage.getItem(TAC_PLACE)||'null');return p&&typeof p==='object'?p:null;}catch(e){return null;}}

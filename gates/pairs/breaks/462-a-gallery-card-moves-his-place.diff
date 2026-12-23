@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a0fd50a..26236e8 100644
+index 24712f7..4987158 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18772,7 +18772,7 @@ function AppMain(){
+@@ -18788,7 +18788,7 @@ function AppMain(){
          ):learnGroup==='tactics'?(
            <div style={tacRail?{position:'fixed',left:'calc(env(safe-area-inset-left,0px) + '+_tacPad+'px)',top:0,bottom:0,right:_tacPad+8,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
              {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}

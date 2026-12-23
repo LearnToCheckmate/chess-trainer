@@ -71,7 +71,7 @@ const {WHITE,READ,same,byName,pt,tapName,tapClose,shots,launch:LAUNCH,sqOf,until
 
 // ── TACTICS: motif 1 (Fork; White K g2, N e4; the key move Nf6+). A wrong try (Kf1), Show answer, a right move, and Hint over a wrong try.
 const TASK1='^White to play\\. One knight move hits two things at once\\.$';
-const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-tac-'+G.k);let err=null,m0=null,w=null,wc=null,a=null,ac=null,a2=null,r=null,rc=null,h=null,f1=null,f6=null;
+const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-tac-'+G.k);let err=null,m0=null,w=null,wc=null,a=null,ac=null,a2=null,r=null,rc=null,h=null,f1=null,f6=null,d7=null;
   const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK1,gone:'^(Not (legal|Kf1)|Have another look)',show});
   try{await b.open();await D.states['tactics'](b);await b.settle(1000);m0=await rd(null);await shot(b,G.k+'-tactics-0-fresh');
     f1=await sqOf(b,'f1');f6=await sqOf(b,'f6');
@@ -83,8 +83,9 @@ const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-t
     await tapClose(b,a);ac=await rd('Answer: Nf6\\+ Nf6\\+ forks');await shot(b,G.k+'-tactics-5-answer-closed');
     await tapName(b,'Show answer');await b.settle(300);a2=await rd('Answer: Nf6\\+ Nf6\\+ forks');
     await tapName(b,'Next motif');await tapName(b,'Previous motif');await b.settle(400);
-    await b.move('e4','f6',700);await b.settle(400);r=await rd('Nf6\\+, correct!');await shot(b,G.k+'-tactics-6-right');
-    await tapClose(b,r);rc=await rd('Nf6\\+, correct! Nf6\\+ forks');await shot(b,G.k+'-tactics-7-right-closed');
+    await b.move('e4','f6',700);await b.settle(900);await b.move('f6','d7',700);await b.settle(400);r=await rd('Nxd7\\+, correct!');   /* TS6, the same batch: Fork plays its win out, so the explanation comes after the follow-up */
+    d7=await sqOf(b,'d7');await shot(b,G.k+'-tactics-6-right');
+    await tapClose(b,r);rc=await rd('Nxd7\\+, correct! Nf6\\+ forks');await shot(b,G.k+'-tactics-7-right-closed');
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
   const up=!!m0&&!!m0.board&&m0.n64===64&&!!m0.task&&byName(m0,/^Hint$/).length===1&&byName(m0,/^Show answer$/).length===1&&byName(m0,/^Flip$/).length===1;
   L.say(up&&!!w&&!!r&&!!a&&!err,P+'TC-LY26a PRECONDITION Tactics is up with its board ('+pt(m0&&m0.board)+'), its task and Hint, Show answer and Flip; a wrong try, Show answer and the key move were taken'+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task});
@@ -94,8 +95,8 @@ const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-t
     L.say(!!h&&!h.bub&&!!h.show&&h.show.hit===true,P+'TC-LY26p Hint pressed with a wrong try\'s bubble open shows the hint: the wrong try\'s line is '+(h&&h.bub?'STILL THERE':'gone')+' and the hint\'s words are '+(h&&h.show?(h.show.hit?'under their own centre':'NOT under their own centre')+' at '+pt(h.show):'NOT DRAWN'),h&&{bub:h.bub&&h.bub.box,show:h.show});
     bubble(P,'after Show answer',a,m0,f6,GG,/^Answer: Nf6\+ Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\.$/);
     closed(P,'after Show answer',ac,m0);
-    bubble(P,'after the key move (Nf6+)',r,m0,f6,GG,/^✓ Nf6\+, correct! Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\.$/);
-    closed(P,'after the key move (Nf6+)',rc,m0);
+    bubble(P,'after the key move and its follow-up (Nf6+, Nxd7+)',r,m0,d7,GG,/^✓ Nxd7\+, correct! Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\.$/);
+    closed(P,'after the key move and its follow-up (Nf6+, Nxd7+)',rc,m0);
     /* (h) the row on a finished card */
     const row=(m)=>{const x=byName(m,/^Hint$/)[0],s=byName(m,/^Show answer$/)[0],f=byName(m,/^Flip$/)[0];const h0=byName(m0,/^Hint$/)[0],s0=byName(m0,/^Show answer$/)[0],f0=byName(m0,/^Flip$/)[0];
       return {ok:!!x&&!!s&&!!f&&x.dis&&x.op<0.9&&!s.dis&&s.op>=0.99&&!f.dis&&f.op>=0.99&&same(x,h0)&&same(s,s0)&&same(f,f0)&&Math.abs(s.h-44)<=0.5,txt:[x,s,f].map((y,i)=>['Hint','Show answer','Flip'][i]+(y?(' '+(y.dis?'off':'live')+' @'+y.op+' '+y.l+','+y.t+' '+y.w+'x'+y.h):' MISSING')).join(' | ')};};

@@ -389,9 +389,10 @@ L.run(async()=>{
       L.say(claims.length>=3&&claims.some(c=>c[0]==='miss'),g+'TC-R246b '+nm+': DENOMINATOR this gate holds '+claims.length+' claims for the card, its wrong-try line among them',claims.length);
       for(const [field,re,test] of claims){const txt=row[field];let ok=false,err='';const says=typeof txt==='string'&&re.test(txt);if(says){try{ok=!!test(x);}catch(e){err=String(e&&e.message||e);}}
         L.say(says&&ok,g+'TC-R246b '+nm+' '+field+': '+(says?'"'+re.source.replace(/\\(.)/g,'$1').replace(/^\^|\$$/g,'')+'" is true of the position':'the card no longer says the sentence this claim was checked for (re-check the new words against the board)'),err||(says?row.fen:txt));}
-      // after all that, the key move still solves it, and the answer on screen is the row's explanation
-      await click(b,row.from);await click(b,row.to);await b.settle(120);s=await readTac(b);
-      L.say(s.ans==='\u2713 '+row.san+', correct! '+row.explain.replace(/\s+/g,' ').trim(),g+'TC-R246a '+nm+': after every wrong try the key move '+row.san+' is accepted and the explanation on screen is the row\'s',s.ans);
+      // after all that, the key move still solves it, and the answer on screen is the row's explanation. RE-KEYED batch 18 TS6 (jobs/tactics-plays-the-win-out-2026-12-23): a card whose gain
+      // comes a move later plays Black's reply by itself and asks for the follow-up, and the explanation comes after that one (gate 465 reads the moves between)
+      const fin=row.then||row;await click(b,row.from);await click(b,row.to);if(row.then){await b.settle(900);await click(b,row.then.from);await click(b,row.then.to);}await b.settle(120);s=await readTac(b);
+      L.say(s.ans==='\u2713 '+fin.san+', correct! '+row.explain.replace(/\s+/g,' ').trim(),g+'TC-R246a '+nm+': after every wrong try the key move '+row.san+(row.then?' and its follow-up '+fin.san+' are':' is')+' accepted and the explanation on screen is the row\'s',s.ans);
       await b.tapCt('tactics-next',250);
     }
     if(L.geoIs(geo,CUT[0],CUT[1]))L.say(nScrollAll>0,g+'TC-R298 DENOMINATOR at '+CUT.join('x')+' some wrong-try lines are longer than the room over the board and scroll in their bubble ('+nScrollAll+')',nScrollAll);

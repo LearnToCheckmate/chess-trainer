@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a0fd50a..a19a28a 100644
+index 24712f7..9fc1869 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6550,7 +6550,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
+@@ -6558,7 +6558,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
    const [mDone,setMDone]=useState(tacDoneRead);
    const markDone=(k)=>setMDone(a=>{if(a.indexOf(k)>=0)return a;const b=a.concat([k]).sort((x,y)=>x-y);try{localStorage.setItem('ct_tacsolved',JSON.stringify(b));}catch(e){}return b;});
    const [si,setSi]=useState(_at0.s);

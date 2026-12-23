@@ -2977,6 +2977,17 @@ As a player who leaves Tactics or Strategy half way, I come back to the tab, the
 - A gallery card that opens the page does not move my place. (TC-TS7h, TC-TS7i)
 - A kept place that cannot be read opens the first motif and the first idea. (TC-TS7j)
 
+### US-R271 Tactics plays the win out, not just one move
+*Added in batch 18 (#557, builder seat B14), jobs/tactics-plays-the-win-out-2026-12-23 (TS6), idea 1 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-11): "On the 7 motifs whose gain comes a move later, the right move is followed by the forced reply and the player plays the follow-up (takes the queen, gives the mate); then the explanation shows. The other 6 motifs stay at one move." Until then the card ended after its first move, while its text described two more.*
+As a player who has found the right first move, I see Black's reply on the board and win the piece, or give the mate, myself.
+- On Fork, Skewer, Double attack, Pawn fork, Double check, Deflection and Decoy, the right move is answered on the board by itself, and the white bubble says it was good and what to do next. (TC-TS6a, TC-TS6b, TC-TS6c)
+- The explanation comes after my follow-up, and only then is the motif ticked. (TC-TS6d, TC-TS6g, TC-TS6h)
+- A wrong follow-up is handled as a wrong first move is, and Hint gives the follow-up's own hint. (TC-TS6e, TC-TS6f)
+- The other six motifs finish on their one move, as before. (TC-TS6i)
+- Leaving a card before Black's reply plays nothing on the next one. (TC-TS6j)
+- Show answer shows the move I am on: the first, or the follow-up. (TC-TS6k)
+- Each reply is the best Black has and each follow-up the best White has, by the engine. (TC-TS6n, TC-TS6o)
+
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
