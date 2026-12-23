@@ -220,7 +220,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, reauthenticateWithPopup, deleteUser } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
     const cfg = {
       apiKey:"AIzaSyA_Z2O3L7I1QAHZmTdCwpUUpIG2z5Ck_QM",
@@ -352,10 +352,16 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       /* ON5 (batch 18), TEMPORARY: the two pieces the move delay readout needs from the cloud. Neither runs unless the developer switch is
          on. clockProbe writes a server timestamp to games/{id}/call/clock_<uid> (a document only the two players may read or write, and
          one the game listener does not watch, so the opponent's phone hears nothing), times the write, reads the committed value back and
-         removes the document. It returns {t0,t1,srv}: this device's clock before the write and at its acknowledgement, and the server's. */
-      C._srvStamp = function(){ return serverTimestamp(); };
-      C._clockProbe = async function(id){ const u=auth.currentUser; if(!u||!id) return null; const r=doc(db,'games',id,'call','clock_'+u.uid);
-        const t0=Date.now(); await setDoc(r,{at:serverTimestamp()}); const t1=Date.now(); const s=await getDoc(r); const v=s.exists()?s.data().at:null;
+         removes the document. It returns {t0,t1,srv}: this device's clock before the write and at its acknowledgement, and the server's.
+         serverTimestamp is NOT in this file's import list on purpose: a name the SDK did not export would stop this whole script, and with it
+         sign-in, for every player. The probe loads it on first use from the module this page already has (as the feedback note does with
+         Storage), so the worst a mistake here can do is leave the readout without a server time. Until a probe has run, srvStamp is null. */
+      let _odST=null;
+      C._srvStamp = function(){ try{ return _odST?_odST():null; }catch(e){ return null; } };
+      C._clockProbe = async function(id){ const u=auth.currentUser; if(!u||!id) return null;
+        if(!_odST){ const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"); if(typeof m.serverTimestamp!=='function') return null; _odST=m.serverTimestamp; }
+        const r=doc(db,'games',id,'call','clock_'+u.uid);
+        const t0=Date.now(); await setDoc(r,{at:_odST()}); const t1=Date.now(); const s=await getDoc(r); const v=s.exists()?s.data().at:null;
         try{ deleteDoc(r).catch(function(){}); }catch(e){}
         return {t0:t0,t1:t1,srv:(v&&typeof v.toMillis==='function')?v.toMillis():null}; };
       // ---- Tournaments (collection "tournaments") ----

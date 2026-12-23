@@ -7752,7 +7752,7 @@ function AppMain(){
   /* the mover: called from the online branch of doMove with the push it is about to send; returns the entry the acknowledgement closes */
   const odSend=(id,push,san)=>{if(!odOnRef.current)return null;const o=odRef.current,C=window.CTCloud;const n=(push.moves||[]).length;
     if(o.gid!==id){o.gid=id;o.log=[];}
-    try{if(C&&typeof C.srvStamp==='function')push.dbg={n:n,at:C.srvStamp()};}catch(e){}
+    try{const st=(C&&typeof C.srvStamp==='function')?C.srvStamp():null;if(st)push.dbg={n:n,at:st};}catch(e){}   /* no marker yet (the first probe has not loaded it): the move goes exactly as it would with the switch off */
     const e={n:n,san:san,side:'sent',t0:Date.now(),p0:odPerf(),t1:null,ack:null,srv:null,failed:false,sampled:false};o.log.push(e);if(o.log.length>40)o.log.shift();o.seen=n;return e;};
   const odAck=(e,failed)=>{if(!e)return;e.ack=Math.round(odPerf()-e.p0);e.t1=Date.now();e.failed=!!failed;if(!failed)odSettle(e);setOdTick(x=>x+1);};
   /* the receiver (and the mover's own server echo): called with every game snapshot the cloud delivers, before the app takes it */
