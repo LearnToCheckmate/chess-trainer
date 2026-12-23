@@ -11589,6 +11589,7 @@ function AppMain(){
     if(meta&&meta.paste&&!meta.deeper)meta={...meta,key:pasteKeep(text,headers,res,_st.fen||'',_cut)};   /* batch 18 RV57: listed as soon as it is read, so stopping the wait does not lose it; its review and its row share the key */
     /* batch 13 (games in progress): a review GROWING with a new move is recomputed behind the open review - no progress panel, the
        view and the move he is on kept - and is dropped if he has left that review by the time it is ready. */
+    const _gb=(meta&&meta.gal)||null;   /* QA36: a gallery card's review reads and keeps its engine work in this box, in memory, and never in his stored reviews (evalCacheAll) */
     const _grow=!!(meta&&meta.live&&meta.live.grow);
     const _deep=!!(meta&&meta.deeper)&&!_grow;   /* #553: a deeper pass of the open review, run behind it (no progress panel; the 'Going deeper' line) */
     /* batch 18 RV46 part 1 (jobs/review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21; Kunal 21 Dec 2026, on a Daily
@@ -11601,7 +11602,7 @@ function AppMain(){
        follows to the new last move). The title line says 'Adding N new moves' with a 2px bar while they are searched (newRun). The search is
        RV2's: only the table group holding the first new position and what follows, so every grade is the one a fresh review gives. A game
        a group or two on keeps RV2's one-step open (_cachedNow below). */
-    if(meta&&meta.live&&!_grow&&!_deep){const _pM=(()=>{try{const lv0=revLevel(meta.depth!=null?meta.depth:0);const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
+    if(meta&&meta.live&&!_grow&&!_deep){const _pM=(()=>{try{const lv0=revLevel(meta.depth!=null?meta.depth:0);const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll(_gb);
         for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return 0;}
         const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&pf.c.bU&&pf.c.aU&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK>2*REV_TBLK)return pf.M;}catch(e){}return 0;})();
       if(_pM>0){const _url=meta.live.url,_N=res.plies.length;
@@ -11620,7 +11621,7 @@ function AppMain(){
        for, so the waiting screen is not shown: measured on the lead head 2657a0e44de7, a cached game opened from the games list painted the
        waiting board (238 at 375x679, 320 at 375x761) for 550 to 700 ms before the review's own. The review is set as one step when it is ready;
        if it fails, the failure panel still shows (catch, below). */
-    const _cachedNow=(()=>{if(_grow||_deep)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
+    const _cachedNow=(()=>{if(_grow||_deep)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll(_gb);
       for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}
       /* batch 17 RV2: the same game a few moves on (a game in progress opened again from the list) - its earlier moves are cached, and what is
          left to search is at most two of the review's table groups (REV_TBLK positions each, the group holding the first new position searched
@@ -11651,13 +11652,13 @@ function AppMain(){
        under their own key (the Quick key is unchanged, so no review cached before this build is thrown away - the #343 lesson). */
     const _lvAsk=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));
     const _ckBase=evalCacheKey(res.plies,_st.fen);const _ckOf=(lv)=>revCacheKey(_ckBase,lv);
-    let _lv=_lvAsk;{const _all0=evalCacheAll();for(let l=REV_DEPTHS.length-1;l>_lvAsk;l--){const c=_all0[_ckOf(l)];if(c&&c.evW&&c.evW.length===res.plies.length+1){_lv=l;break;}}}
+    let _lv=_lvAsk;{const _all0=evalCacheAll(_gb);for(let l=REV_DEPTHS.length-1;l>_lvAsk;l--){const c=_all0[_ckOf(l)];if(c&&c.evW&&c.evW.length===res.plies.length+1){_lv=l;break;}}}
     const _dx=REV_DEPTHS[_lv].dx;
     if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0});
     if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */
     const _ev1=(fen,mt,d,f)=>sfEval1(fen,mt,d+_dx,f);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
     const _ckEarly=_ckOf(_lv);
-    const _c0=evalCacheAll()[_ckEarly];
+    const _c0=evalCacheAll(_gb)[_ckEarly];
     const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
     if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: stopped while the engine was loading */
     const _eng={path:useSF?'pool':'builtin',workers:0,retried:0,abandoned:0,cached:false,level:_lv,depth:16+_dx};   // #549 item (30): how this review was computed, for the harness (review.engine)
@@ -11683,7 +11684,7 @@ function AppMain(){
       const _q16={},_qPre={};let _qOn=false;
       const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i,_qOn?{quick:null,kept:_q16}:null)));
       const _qStep=async(kept,grp)=>{if(_lv<=0)return false;const want=revQ16Want(N,_gr);const st={want:want.length,quick:0,kept:0,searched:0,none:0};_eng.q16=st;if(!want.length)return false;
-        let Q=null;try{Q=revQuickOf(evalCacheAll()[_ckOf(0)],N,res.positions);}catch(e){Q=null;}
+        let Q=null;try{Q=revQuickOf(evalCacheAll(_gb)[_ckOf(0)],N,res.positions);}catch(e){Q=null;}
         let fresh=false;
         for(const i of want){const k0=revQ16At(i,null,kept);if(Q){const a=revQ16At(i,Q,null);if(a){_q16[i]=a;st.quick++;if(!k0||k0[0]!==a[0]||k0[1]!==a[1]||k0[2]!==a[2])fresh=true;continue;}}if(k0){_q16[i]=k0;st.kept++;}}
         if(grp){const n=await revQ16Fill(res,want,_q16,grp);st.searched=n;if(n)fresh=true;}
@@ -11691,7 +11692,7 @@ function AppMain(){
         _qOn=true;for(const i of want)_grC[i]=undefined;return fresh;};
       // NOTE: never change this tag without a reason. Bumping it from sf18b to sf18c in #343 silently threw away
       // every review Kunal had cached, which is why a repeat review suddenly took a minute again.
-      const _ck=_ckEarly;const _hit=evalCacheGet(_ck);
+      const _ck=_ckEarly;const _hit=evalCacheGet(_ck,_gb);
       if(_hit&&evCacheWhole(_hit,N,res.positions)){   /* #554: a cache with a missing evaluation is searched again, never graded as level */
         for(let i=0;i<=N;i++){evW[i]=_hit.evW[i];ev2W[i]=_hit.ev2W?_hit.ev2W[i]:null;if(i<N){bU[i]=_hit.bU?_hit.bU[i]:null;aU[i]=_hit.aU?_hit.aU[i]:null;}}
         if(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1){for(let i=0;i<=N;i++)pvU[i]=_hit.pvU[i];thU=_hit.thU||{};}   /* #555 B2: a review cached before the fact sheet has no lines: its rows carry no sheet and so name no threat */
@@ -11699,7 +11700,7 @@ function AppMain(){
         for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}
         _eng.path='cache';_eng.cached=true;
         /* BR10: the stored deeper review's Quick numbers (the cache's Quick review, else the entry's own); kept with the entry when the Quick review supplied them */
-        try{if(await _qStep(_hit.q16||null,null)){_hit.q16={...(_hit.q16||{}),..._q16};evalCacheSet(_ck,_hit);}}catch(e){}
+        try{if(await _qStep(_hit.q16||null,null)){_hit.q16={...(_hit.q16||{}),..._q16};evalCacheSet(_ck,_hit,_gb);}}catch(e){}
         /* #555 B2, the job's step (6) (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): A REVIEW
            STORED BY AN OLDER BUILD IS RE-CHECKED WHEN IT IS OPENED, so his phone does not keep showing an old sentence. Its evaluations are
            kept (the grades do not move); what it lacks is the engine's LINES, so the positions around each slip (the move's before and after)
@@ -11719,7 +11720,7 @@ function AppMain(){
                   if(r3&&r3.ok&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}}}catch(e){}
                 dn++;_setP(dn/tot);}};
             await Promise.all(sl.map(threats));
-            if(!_anaStop.on){const _pv=Array.from({length:N+1},(_,i)=>pvU[i]||null);evalCacheSet(_ck,{..._hit,pvU:_pv,thU});_eng.rechecked=slips.length;}}
+            if(!_anaStop.on){const _pv=Array.from({length:N+1},(_,i)=>pvU[i]||null);evalCacheSet(_ck,{..._hit,pvU:_pv,thU},_gb);_eng.rechecked=slips.length;}}
         }catch(e){if(e&&e.ctStop)throw e;}}
         if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
         _setP(1);await new Promise(r=>setTimeout(r,10));
@@ -11787,7 +11788,7 @@ function AppMain(){
            whole game would give (the #377 rule: the answer is a function of the game). The mate-boundary re-searches skip the groups not searched,
            whose stored values already carry them. _eng.prefix says how many plies were taken. */
         const _pre=new Set();
-        if(!_deep){try{const pf=revPrefixOf(evalCacheAll(),res.plies,_st.fen,_lv,res.positions);
+        if(!_deep){try{const pf=revPrefixOf(evalCacheAll(_gb),res.plies,_st.fen,_lv,res.positions);
           if(pf&&pf.c.bU&&pf.c.aU){const c=pf.c,M=pf.M;
             for(let i=0;i<M;i++){evW[i]=c.evW[i];ev2W[i]=c.ev2W?c.ev2W[i]:null;bU[i]=c.bU[i];aU[i]=c.aU[i];pvU[i]=Array.isArray(c.pvU)?(c.pvU[i]||null):null;_pre.add(i);}
             if(c.thU&&typeof c.thU==='object')for(const k of Object.keys(c.thU)){if(+k<M-1)thU[k]=c.thU[k];}
@@ -11812,7 +11813,7 @@ function AppMain(){
         /* #553 (long reviews, "progress is kept"): a group this review already finished in an earlier run is read back instead of searched
            (_part, kept per group under the review's cache key), and each group searched now is kept as soon as it is done. A group is read
            back only whole, so every number comes from a group searched from its own cleared table, as a fresh run would search it. */
-        const _part=_eng.abandoned?{}:anaPartGet(_ck);const _hasG=(g0,g1)=>{for(let i=g0;i<=g1;i++)if(!_part[i]||!_part[i].ok)return false;return true;};
+        const _part=_eng.abandoned?{}:anaPartGet(_ck,_gb);const _hasG=(g0,g1)=>{for(let i=g0;i<=g1;i++)if(!_part[i]||!_part[i].ok)return false;return true;};
         /* batch 18 RV18 (jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24, his #556 recording LNG 25:11-26:30:
            'Analyzing move 68 of 103' for the 80 s he watched): THE COUNT MOVES WITH EACH POSITION, NOT EACH GROUP. It counted only whole table
            groups (REV_TBLK positions), so while one hard endgame position searched (58 s and 90 s at depth 16, plies 69-77 of chess.com
@@ -11823,7 +11824,7 @@ function AppMain(){
           const ev=(i,f)=>{if(i===g)_inF[g]=0;return Promise.resolve(ev0(i,f)).then(r=>{if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
           {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_pNow();continue;}}   /* batch 17 RV2: taken whole from the shorter review */
           const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */delete _inF[g];for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}
-          if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp);}
+          if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp,_gb);}
           if(_main)setAnaCur(g1);_pNow();}};
         if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}setAnaClock({t:Date.now(),p:_rz/(N+1)});}
       if(_slots.length>=1){
@@ -11890,7 +11891,7 @@ function AppMain(){
           let r3=null;try{r3=(await _group(_sl3.length?((j,f)=>sfEvalOn(_sl3[0],nf,MT,true,_dx)):((j,f)=>_onAna(()=>_ev1(nf,MT,16,true))),0,0))[0];}catch(e){if(e&&e.ctStop)throw e;r3=null;}
           if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}
       }catch(e){if(e&&e.ctStop)throw e;}
-      if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1,...(Object.keys(_q16).length?{q16:_q16}:{})});anaPartDrop(_ck);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
+      if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1,...(Object.keys(_q16).length?{q16:_q16}:{})},_gb);anaPartDrop(_ck,_gb);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
       }
       /* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec 2026; jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04):
          A DRILL CARD NAMES A MATERIAL WIN ONLY WHEN TWO SEARCH DEPTHS AGREE ON IT. For every Mistake or Blunder whose best line (pvU, the
@@ -11900,7 +11901,7 @@ function AppMain(){
          that does not finish leaves that card with no w2, and the card names the threat without the win. About one search of the review's
          depth plus 4 per such card (14.Nd4 of game 183973696270: the review's 14...Rxd4 15.Qxd4 wins the exchange; depth 18's 14...Qxg2
          and depth 22's 14...Qa6 win nothing). */
-      try{const FX_D2=4;const _c2=evalCacheGet(_ck);if(_c2&&_c2.d2U&&typeof _c2.d2U==='object')Object.assign(d2U,_c2.d2U);
+      try{const FX_D2=4;const _c2=evalCacheGet(_ck,_gb);if(_c2&&_c2.d2U&&typeof _c2.d2U==='object')Object.assign(d2U,_c2.d2U);
         const want=[];for(let i=0;i<N;i++){if(d2U[i]!==undefined||!Array.isArray(pvU[i])||!pvU[i][0])continue;let g=null;try{g=_gr(i);}catch(e){}
           const _L=(g&&(GRADES2?(g.cls&&g.cls.label):(g.sel||(g.cls&&g.cls.label))))||'';if(!/^(Mistake|Blunder)$/.test(_L))continue;
           const L1=fxLine(res.positions[i],pvU[i]);if(L1.mate||Math.abs(evW[i])>=90000||!(L1.net>=1))continue;want.push(i);}
@@ -11909,7 +11910,7 @@ function AppMain(){
               const r=await sfEvalOn(slot,toFEN(makeMove(pos,bm)),2000,true,_dx+FX_D2);
               if(r&&r.ok&&Array.isArray(r.pv)){d2U[i]=[pvU[i][0],...r.pv.slice(0,15)];_new++;}}catch(e){}}};
           if(sl.length)await Promise.all(sl.map(deeper));
-          if(_new&&!_anaStop.on){const c=evalCacheGet(_ck);if(c)evalCacheSet(_ck,{...c,d2U});}}
+          if(_new&&!_anaStop.on){const c=evalCacheGet(_ck,_gb);if(c)evalCacheSet(_ck,{...c,d2U},_gb);}}
       }catch(e){if(e&&e.ctStop)throw e;}
       poolClose();
       for(let i=0;i<N;i++)out.push(_gr(i));
@@ -12656,25 +12657,23 @@ function AppMain(){
   const srvCached=(pgn,meta)=>{try{const st=pgnStart(pgn);if(st.err)return true;const sans=parsePGN(pgn);if(!sans.length)return true;const res=loadSANs(sans,st.game);if(!res.plies.length)return true;
     const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKeyOf(res.plies,st.fen);const all=evalCacheAll();
     for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}return false;}catch(e){return true;}};
-  /* QA36 (jobs/gallery-analysis-wait-steps-skip-on-his-phone-2026-12-15): THE GALLERY'S GAME SETS HIS STORED REVIEW OF IT ASIDE. The cards RVW, RVX and DSX
-     (and the other cards that open the Opera Game) show the waiting line, and on a phone that has already reviewed that game the review comes
-     out of the cache at once, so those steps went straight to the summary and showed nothing of the wait. galAside(pgn) moves that game's entries
-     (the review cache under its key at every level, and the part-way searches ct_anapart keeps) into ct_galaside - written FIRST, so a refused
-     write leaves the review where it was - and galBack() puts them back, replacing what the card's own review wrote: at the end of Play all, on
-     closing the gallery, and at the next load (ct_galaside only exists while a card is out). A game that was not stored is left alone. */
-  const galAside=(pgn)=>{try{const st=pgnStart(pgn);if(st.err)return;const sans=parsePGN(pgn);if(!sans.length)return;const res=loadSANs(sans,st.game);if(!res.plies.length)return;const kb=evalCacheKeyOf(res.plies,st.fen);
-    let S={};try{S=JSON.parse(localStorage.getItem('ct_galaside')||'{}')||{};}catch(e){S={};}
-    const ev=evalCacheAll(),pt=anaPartAll();const mine=(o)=>Object.keys(o).filter(k=>k===kb||k.indexOf(kb+'-d')===0);
-    if(S[kb]){mine(ev).forEach(k=>{delete ev[k];});mine(pt).forEach(k=>{delete pt[k];});   /* already aside: the earlier card's own review is cleared too, so this card waits as well (his copy stays in ct_galaside) */
-      localStorage.setItem('ct_evalcache',JSON.stringify(ev));localStorage.setItem('ct_anapart',JSON.stringify(pt));return;}
-    const e={},p={};mine(ev).forEach(k=>{e[k]=ev[k];delete ev[k];});mine(pt).forEach(k=>{p[k]=pt[k];delete pt[k];});
-    S[kb]={e,p};localStorage.setItem('ct_galaside',JSON.stringify(S));
-    localStorage.setItem('ct_evalcache',JSON.stringify(ev));localStorage.setItem('ct_anapart',JSON.stringify(pt));}catch(e){}};
+  /* QA36 (batch 18, B7; jobs/gallery-analysis-wait-steps-skip-on-his-phone-2026-12-15): A GALLERY CARD REVIEWS ITS GAME IN MEMORY. The cards that show
+     the waiting line open the Opera Game, and a phone that has reviewed that game before opens it from the store at once. #556 moved his stored
+     review into ct_galaside for the step, a COPY written first so a refused write left the review where it was - and a phone keeps every review it
+     runs until its storage is full (evalCacheSet), so on a full phone that write is refused, nothing is set aside, and RVW-1 went straight to the
+     summary (measured on a store filled to its limit: no ct_galaside, the summary at once; with room in the store the same review was set aside and
+     the wait showed). Now nothing moves: a card's review gets a box, meta.gal={ev,pt}, and importGame reads and keeps every engine number of that review
+     there (the _gb argument), so his stored reviews are neither read nor written - before, during or after a card, also when he leaves it half way. One box
+     is shared by the cards of a run, so a game reviewed on one card opens at once on the next; galMeta(true) starts a fresh one, for a card
+     whose step is the wait itself. */
+  const galBoxRef=useRef(null);
+  const galMeta=(fresh)=>{if(fresh||!galBoxRef.current)galBoxRef.current={ev:{},pt:{}};return {gal:galBoxRef.current};};
+  /* a phone that left a #556 card half way may still hold a review in ct_galaside: it goes back at the next load */
   const galBack=()=>{try{const raw=localStorage.getItem('ct_galaside');if(!raw)return;const S=JSON.parse(raw)||{};const ev=evalCacheAll(),pt=anaPartAll();
     for(const kb of Object.keys(S)){const mine=(o)=>Object.keys(o).filter(k=>k===kb||k.indexOf(kb+'-d')===0);const had=Object.keys(S[kb].e||{}).length+Object.keys(S[kb].p||{}).length>0;
       if(!had)continue;mine(ev).forEach(k=>{delete ev[k];});mine(pt).forEach(k=>{delete pt[k];});Object.assign(ev,S[kb].e||{});Object.assign(pt,S[kb].p||{});}
     localStorage.setItem('ct_evalcache',JSON.stringify(ev));localStorage.setItem('ct_anapart',JSON.stringify(pt));localStorage.removeItem('ct_galaside');}catch(e){}};
-  useEffect(()=>{galBack();},[]);   /* QA36: a reload with a card's game still aside gets it back */
+  useEffect(()=>{galBack();},[]);
   /* #555 B2 (job 51): the server choice. Not Pro: the Pro panel says what it is part of. Pro: the notification is asked for (only now - his
      "when they allow notifications"), the review is queued, and the waiting screen shows it with the server's progress. */
   const srvStart=async()=>{const S=srvSheet;if(!S)return;
@@ -14747,13 +14746,14 @@ function AppMain(){
   // #341: a finished Stockfish pass is worth keeping. Key on the exact move list plus the movetime budget, store only the engine's own output
   // (white-POV centipawns, the second line, the best move per ply); everything else the review shows is derived from those in pure JS.
   const evalCacheKey=evalCacheKeyOf;   /* #549 item (66): a set-up game's key carries its start, so the same SANs from two positions cannot share evaluations; an ordinary game's key is unchanged. #555 B2 (job 51): top-level, so the server review writes under the same key */
-  const evalCacheAll=()=>{try{const o=skMap(skObj)(JSON.parse(localStorage.getItem('ct_evalcache')||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}};   /* HM12: one bad entry made every later write of this cache fail (its sort by age reads each entry), so no review was kept again */
-  const evalCacheGet=(k)=>{try{const all=evalCacheAll();const v=all[k];if(!v)return null;v.at=Date.now();try{localStorage.setItem('ct_evalcache',JSON.stringify(all));}catch(e){}return v;}catch(e){return null;}};
+  const evalCacheAll=(g)=>{if(g)return g.ev;   /* QA36: g, when given, is a gallery card's box in memory (galMeta); his stored reviews are neither read nor written then. The same for every helper below that takes it */
+    try{const o=skMap(skObj)(JSON.parse(localStorage.getItem('ct_evalcache')||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}};   /* HM12: one bad entry made every later write of this cache fail (its sort by age reads each entry), so no review was kept again */
+  const evalCacheGet=(k,g)=>{if(g)return g.ev[k]||null;try{const all=evalCacheAll();const v=all[k];if(!v)return null;v.at=Date.now();try{localStorage.setItem('ct_evalcache',JSON.stringify(all));}catch(e){}return v;}catch(e){return null;}};
   /* #550 item (79) [jobs/precompute-reviews-while-the-app-is-open-2026-09-23, part (2)]: EVERY REVIEW HE RUNS IS KEPT, not the 24 most
      recently touched. The bound is now the store itself: a soft cap of EVAL_CACHE_MAX entries, and when the browser refuses the write
      (quota), the least recently touched reviews go one batch at a time until it fits - the review just run is never the one dropped
      while an older one can go instead. A failed write never throws into the review (same as before). */
-  const evalCacheSet=(k,v)=>{try{const all=evalCacheAll();all[k]={...v,at:Date.now()};
+  const evalCacheSet=(k,v,g)=>{if(g){g.ev[k]={...v,at:Date.now()};return;}try{const all=evalCacheAll();all[k]={...v,at:Date.now()};
     const keys=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));
     while(keys.length+1>EVAL_CACHE_MAX)delete all[keys.shift()];
     for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}catch(e){if(!keys.length)return;const n=Math.max(1,Math.ceil(keys.length/10));for(let i=0;i<n&&keys.length;i++)delete all[keys.shift()];}}
@@ -14764,11 +14764,11 @@ function AppMain(){
      gives), under the review's cache key; at most ANA_PART_MAX unfinished reviews; dropped when the review is cached whole. */
   const ANA_PART_MAX=3;
   const anaPartAll=()=>{try{const o=skMap(skRec({r:skObj}))(JSON.parse(localStorage.getItem('ct_anapart')||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}};   /* HM12 */
-  const anaPartGet=(k)=>{const v=anaPartAll()[k];return (v&&v.r)?v.r:{};};
-  const anaPartPut=(k,rs)=>{try{const all=anaPartAll();const cur=(all[k]&&all[k].r)||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={r:cur,at:Date.now()};
+  const anaPartGet=(k,g)=>{const v=(g?g.pt:anaPartAll())[k];return (v&&v.r)?v.r:{};};
+  const anaPartPut=(k,rs,g)=>{if(g){const c=(g.pt[k]&&g.pt[k].r)||{};for(const i of Object.keys(rs))c[i]=rs[i];g.pt[k]={r:c,at:Date.now()};return;}try{const all=anaPartAll();const cur=(all[k]&&all[k].r)||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={r:cur,at:Date.now()};
     const ks=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length+1>ANA_PART_MAX)delete all[ks.shift()];
     localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
-  const anaPartDrop=(k)=>{try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
+  const anaPartDrop=(k,g)=>{if(g){delete g.pt[k];return;}try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
   const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
@@ -15660,7 +15660,7 @@ function AppMain(){
         /* QA44 RE1: his game against rodelguadalupe is not in the repo (only gate 133's position F1). The card looks for it in his list, by the opponent and the position after ply 12; if it is not there this constructed game (legal, 27 plies, reaching F1 after 6...a6, checked with this file's own move code) stands in - only 7.Re1 e5 is his. */
         const _RE1G={src:'cc',acct:'Kunal2023',white:'Kunal2023',black:'rodelguadalupe',wr:'agreed',tc:'blitz',date:1765497600000,pgn:"[Event \"Constructed stand-in (QA44), not his real game after move 7\"]\n[Site \"Chess.com\"]\n[Date \"2026.12.12\"]\n[White \"Kunal2023\"]\n[Black \"rodelguadalupe\"]\n[Result \"1/2-1/2\"]\n\n1. d4 d5 2. e3 Nf6 3. Bd3 Nc6 4. c3 Bg4 5. Nf3 e6 6. O-O a6 7. Re1 e5 8. Nbd2 Bd6 9. h3 Bh5 10. dxe5 Nxe5 11. Nxe5 Bxe5 12. Nf3 Bd6 13. e4 dxe4 14. Bxe4 1/2-1/2"};
         const _re1ok=(p)=>{try{const sans=parsePGN(p||'');if(sans.length<13)return false;let g=initGame();for(let i=0;i<12;i++){const mv=findMoveBySAN(g,sans[i]);if(!mv)return false;g=makeMove(g,mv);}return toFEN(g).split(' ').slice(0,4).join(' ')==='r2qkb1r/1pp2ppp/p1n1pn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq -'&&sans[12]==='Re1';}catch(e){return false;}};
-        const _opera=()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});};
+        const _opera=()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,galMeta());};
         const _OPERA='[White "Morphy"] [Black "Duke Karl / Count Isouard"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
         /* #451 THE FLUSH AND THE RELOAD (jobs/preview-gallery-flush-and-load-current-asks, priority 10, Kunal
            2026-09-22: "make sure that the preview gallery is flushed of everything that you don't need anymore or
@@ -15744,7 +15744,7 @@ function AppMain(){
     {at:42000,id:'PLY-6',l:'End of card',fn:()=>{resetReview();setHomeScreen(true);setMenuOpen(false);}},   /* QA39: PLY-5 (the menu sideways) moved to card 17; PLY-4 leaves the review summary up over Home (fixed, zIndex 500), so the card's end leaves the review, as PLY-5 did */
    ], h:45000},
   {id:"RVW",g:"up",looks:"L16,L18,L27",jobs:"RV9,RV26,LY14",c:"Review of a game: the waiting line, the summary in three greens, move 7's grade sheet, Next one move on, the engine line staying off",l:"Review of a game: the waiting line, the summary in three greens, move 7's grade sheet, Next one move on, the engine line staying off", n:"Press play and screen-record. It imports and reviews a game (about 45 seconds; watch the waiting line), then shows the summary's table, the sentence under the board, a tap on Next, the engine line, and the analysis board and its Exit. The bar at the top names each check as it plays.",
-   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});},
+   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,galMeta(true));},
    steps:[
     {at:1500,id:'RVW-1',l:'While it analyses: the waiting line says what it waits for, the seconds counting'},
     {at:52000,id:'RVW-2',l:'Summary: White and Black over their numbers; Best, Excellent and Good in three greens'},
@@ -15782,7 +15782,7 @@ function AppMain(){
     {at:56000,id:'BRD-9',l:'End of card'},
    ], h:59000},
   {id:"RVX",g:"up",looks:"L18",jobs:"RV26",c:"Review while it analyses: the board plays the game from move 1, in order, at a steady pace",l:"Review while it analyses: the board plays the game from move 1, in order, at a steady pace", n:"Press play and screen-record on your phone. It reviews the Opera Game (about 45 seconds, quicker if you reviewed it before; watch the board play the game from move 1 while it waits), then shows the summary, the start position, the three line cards with the graph on Full, Next key moment, the grade sheet, the Ask why sheet and the last move. The answer to a question needs the askWhy function you deploy, so the card only opens the sheet. It puts your graph setting back at the end. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
-   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});},
+   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;setPgnText(_OPERA);importGame(_OPERA,galMeta(true));},
    steps:[
     {at:1500,id:'RVX-1',l:'While it analyses: the board plays the game from move 1, in order'},
     {at:100000,id:'RVX-10',l:'End of card',fn:()=>{const g=window.__ctRvxGraphWas;window.__ctRvxGraphWas=null;if(g)setGraphSize(g);const w=window.__ctRvxGradeWas;window.__ctRvxGradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
@@ -15796,7 +15796,7 @@ function AppMain(){
    ], h:37000},
   /* QA44: the upright half of QA39's SDW card (its steps SDW-8..12), now in the UPRIGHT group so the phone turns once, between the two recordings */
   {id:"SDU",g:"up",looks:"S03,L12",jobs:"LY20,HM7",c:"Upright: the Review row, a puzzle, the drill board and the menu",l:"Upright: the Review row, a puzzle, the drill board and the menu",
-   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});setTimeout(()=>{setReviewView('moves');setPly(0);},45000);},
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,galMeta());setTimeout(()=>{setReviewView('moves');setPly(0);},45000);},
    steps:[
     {at:1500,id:'SDU-0',l:'Upright: the game is being reviewed (about 45 seconds)'},
     {at:52000,id:'SDU-1',l:'Upright, move 7 in Review: the sentence is in the grade sheet, opened by the why chip',fn:()=>{setPly(13);if(window.__ctSdwGradeWas==null)window.__ctSdwGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);}},
@@ -15820,7 +15820,7 @@ function AppMain(){
     {at:42500,id:'ROW-9',l:'A lesson at the end of its demo: the footer icons, and the row with Flip last',fn:()=>{setMistakeMode(false);_picker(_kg,true);}},
     {at:48500,id:'ROW-10',l:'The same lesson in practice: Hint, Retry, Analyze, More, then Flip; tap Flip',fn:()=>{const j=Math.max(0,LIB.findIndex(o=>o.name==='Italian Game'));setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);setTimeout(()=>_dom('[data-ct="lesson-flip"]'),2800);},300);}},
     {at:56500,id:'ROW-11',l:'Tactics: the screen\'s own row, Flip last; tap Flip',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');setTimeout(()=>_dom('[data-ct="tactics-flip"]'),3200);}},
-    {at:64500,id:'ROW-12',l:'Review: the game is being reviewed (about 45 seconds, quicker if you reviewed it before)',fn:()=>{setLearnGroup(null);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});}},
+    {at:64500,id:'ROW-12',l:'Review: the game is being reviewed (about 45 seconds, quicker if you reviewed it before)',fn:()=>{setLearnGroup(null);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,galMeta());}},
     {at:116000,id:'ROW-13',l:'Review: Back arrows at the left, the key-move buttons, Flip, then the forward arrows at the right',fn:()=>{setReviewView('moves');setPly(10);}},
     {at:122000,id:'ROW-14',l:'Tap Flip in Review: the board turns round, the row stays the same',fn:()=>{_dom('[data-ct="rev-flip"]');}},
     {at:128000,id:'ROW-15',l:'End of card',fn:()=>{resetReview();setHomeScreen(true);}},
@@ -15930,7 +15930,7 @@ function AppMain(){
    ], h:53000},
   /* QA44: the SIDEWAYS group - he turns the phone once, before pressing Record sideways */
   {id:"SDW",g:"sw",looks:"S01,S02,L04",jobs:"LY2,LY10,RV40,LY12,QA10",c:"Sideways: Review, a puzzle, the drill and the menu",l:"Sideways: Review, a puzzle, the drill and the menu",
-   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});},
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,galMeta());},
    steps:[
     {at:1500,id:'SDW-1',l:'Sideways: the game is being reviewed (about 45 seconds)'},
     {at:52000,id:'SDW-2',l:'Sideways, move 7 in Review: the sentence under the board shows both lines whole (was RVW-7)',fn:()=>{setReviewView('moves');setPly(13);}},
@@ -15950,7 +15950,7 @@ function AppMain(){
     {at:17000,id:'SPZ-4',l:'End of card',fn:()=>{setPuzMsg('');}},
    ], h:19000},
   {id:"SRV",g:"sw",looks:"S01",jobs:"LY2,LY10,RV40",c:"Sideways Review: the board full height, the eval graph in the right-hand space, the best-line cards",l:"Sideways Review: the board full height, the eval graph in the right-hand space, the best-line cards",
-   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setLearnGroup(null);setMistakeMode(false);setPlaySetup(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});},
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setLearnGroup(null);setMistakeMode(false);setPlaySetup(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,galMeta());},
    steps:[
     {at:1500,id:'SRV-1',l:'Sideways: the game is being reviewed (about 45 seconds, quicker if you reviewed it before)'},
     {at:52000,id:'SRV-2',l:'Sideways Review at move 5 for Black: the board runs the full height of the screen; the player bars are in the right-hand column',fn:()=>{setReviewView('moves');setPly(10);}},
@@ -15984,7 +15984,7 @@ function AppMain(){
     {at:42500,id:'SRW-9',l:'Sideways, a lesson at the end of its demo: the footer is close, back, replay, forward and ⋯; Flip is in the ⋯ sheet, which opens now',fn:()=>{setMistakeMode(false);_picker(_kg,true);setTimeout(()=>setLessonMore(true),1000);}},
     {at:48500,id:'SRW-10',l:'The same lesson in practice, sideways: its ⋯ sheet holds Flip board (the footer is close and ⋯), shown here with the sheet open',fn:()=>{setLessonMore(false);const j=Math.max(0,LIB.findIndex(o=>o.name==='Italian Game'));setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);},300);setTimeout(()=>{setLessonMore(true);setTimeout(()=>{const e=document.querySelector('[data-ct="lesson-more-flip"]');if(e)e.scrollIntoView({block:'center'});},500);},2500);}},
     {at:56500,id:'SRW-11',l:'Sideways, Tactics: the foot of the right-hand column holds Hint, Show answer and Flip',fn:()=>{setLessonMore(false);setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');}},
-    {at:64500,id:'SRW-12',l:'Sideways, Review: the game is being reviewed (about 45 seconds, quicker if you reviewed it before)',fn:()=>{setLearnGroup(null);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});}},
+    {at:64500,id:'SRW-12',l:'Sideways, Review: the game is being reviewed (about 45 seconds, quicker if you reviewed it before)',fn:()=>{setLearnGroup(null);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,galMeta());}},
     {at:116000,id:'SRW-13',bp:'r',l:'Sideways, Review: the row at the top of the right-hand column steps First, Previous, Next, Last; Flip is not in it, it is in the ⋯ sheet',fn:()=>{setReviewView('moves');setPly(10);}},
     {at:122000,id:'SRW-14',l:'Sideways, Review\'s ⋯ sheet: Flip board is in it; tap it and the board turns round',fn:()=>{_dom('[data-ct="rev-more"]');setTimeout(()=>_dom('button','Flip board'),1200);}},
     {at:128000,id:'SRW-15',l:'End of card',fn:()=>{setRevMore(false);resetReview();setHomeScreen(true);}},
@@ -16161,7 +16161,7 @@ function AppMain(){
         const _runWalk=()=>{
           setPreview(false);setTrainerDemo(false);const N=WK.length;let i=0;
           const go=()=>{
-            if(i>=N){galBack();clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setLookOpen(false);},6000);return;}
+            if(i>=N){clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setLookOpen(false);},6000);return;}
             setAcctOpen(false);setCoachOpen(false);setStreakPreview(false);setIntroCard(false);setDemoBest(null);
             const sc=WK[i];if(sc.id!=='MENU')setMenuOpen(false);if(sc.id!=='LOOK')setLookOpen(false);
             setRecCap({i:i+1,n:N,id:sc.id||'',l:sc.l});sc.r();_steps(sc);const hold=Math.max(2500,sc.h||2500);i++;setTimeout(go,hold);
@@ -16196,7 +16196,7 @@ function AppMain(){
           const IT=ITEMS.find(x=>x.k===g)||ITEMS[0];let G=IT.G;try{const _f=localStorage.getItem('ct_walkfrom'),_n=localStorage.getItem('ct_walkn');const _a=(_f!=null&&/^\d+$/.test(_f))?+_f:0;G=G.slice(_a,(_n!=null&&/^\d+$/.test(_n))?_a+(+_n):undefined);}catch(e){}
           setPreview(false);setTrainerDemo(false);const N=G.length;let i=0;window.__ctGalLog=[];_glog({k:'group',g,n:N});
           const go=()=>{
-            if(i>=N){galBack();clearCapTimer();_glog({k:'end',g});setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'+IT.next});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);},12000/_gx());return;}
+            if(i>=N){clearCapTimer();_glog({k:'end',g});setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'+IT.next});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);},12000/_gx());return;}
             setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setStreakPreview(false);setIntroCard(false);setDemoBest(null);
             const sc=G[i];i++;_glog({k:'card',id:sc.id,g:sc.g,i});setRecCap({i,n:N,id:sc.id||'',l:sc.c||sc.l});try{sc.r();}catch(e){}_gPlay(sc,go);};
           clearCapTimer();setRecCap({i:0,n:N,id:'START',l:IT.start});
@@ -16211,13 +16211,13 @@ function AppMain(){
           let _WS=SC;try{const _f=localStorage.getItem('ct_walkfrom'),_n=localStorage.getItem('ct_walkn');const _a=(_f!=null&&/^\d+$/.test(_f))?+_f:0;_WS=SC.slice(_a,(_n!=null&&/^\d+$/.test(_n))?_a+(+_n):undefined);}catch(e){}
           setPreview(false);setTrainerDemo(false);const N=_WS.length;let i=0;
           const go=()=>{
-            if(i>=N){galBack();clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);},6000);return;}
+            if(i>=N){clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);},6000);return;}
             setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setStreakPreview(false);setIntroCard(false);setDemoBest(null);const sc=_WS[i];setRecCap({i:i+1,n:N,id:sc.id||'',l:sc.c||sc.l});sc.r();_steps(sc);const hold=Math.max(5000,sc.h||5000);i++;setTimeout(go,hold);
           };
           clearCapTimer();setRecCap({i:0,n:N,l:'Starting…'});setTimeout(go,1300);
         };
         return(<div data-ct="gallery-panel" style={{position:'fixed',inset:0,zIndex:9990,background:'#080a10' /* #554 B3 item 48, AUD-H19: opaque; at .94 Home's tiles and labels showed through the cards' text */,display:'flex',flexDirection:'column',padding:'calc(env(safe-area-inset-top,0px) + 16px) 12px 16px' /* #550 FMT-A-08: the 12 gutter */}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:4}}><div style={{...SHEET_TITLE /* #550 FMT-A-04 */}}>Preview gallery {BUILD_INFO&&<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11 */,fontWeight:700,color:'var(--ac2)',fontFamily:'ui-monospace,Menlo,Consolas,monospace',marginLeft:6}}>{BUILD_INFO.split(' ')[0]}</span>}</div><button onClick={()=>{galBack();setPreview(false);}} aria-label="Close the preview gallery" style={{...SHEET_X,margin:'-5px -5px -5px 0'}}>✕</button></div>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:4}}><div style={{...SHEET_TITLE /* #550 FMT-A-04 */}}>Preview gallery {BUILD_INFO&&<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11 */,fontWeight:700,color:'var(--ac2)',fontFamily:'ui-monospace,Menlo,Consolas,monospace',marginLeft:6}}>{BUILD_INFO.split(' ')[0]}</span>}</div><button onClick={()=>{setPreview(false);}} aria-label="Close the preview gallery" style={{...SHEET_X,margin:'-5px -5px -5px 0'}}>✕</button></div>
           {/* #548 item (129), jobs/gallery-header-takes-69-percent-of-a-320x568-screen-2026-10-01, Kunal's default B8-SMALL-DEFAULTS (6): THE HEADER IS SHORTER ON SMALL PHONES. Below 640px of height the five-sentence explanation (151px at 320x568, of a 390px header) folds to one line that still names both card kinds, and opens on a tap; taller phones show it whole as before. (119): the YOUR TAPS sentence now says the hold is when the card is tapped on its own. */}
           {(vp.h<640&&!galBlurb)?<button data-ct="gallery-blurb-more" onClick={()=>setGalBlurb(true)} style={{display:'block',width:'100%',textAlign:'left',background:'none',border:'none',padding:'2px 0',minHeight:44 /* a full-width control is a 44px target (gate 15 F1) */,fontSize:12,color:'rgba(255,255,255,.55)',marginBottom:8,lineHeight:1.4,cursor:'pointer'}}>Cards are ↻ DRIVES ITSELF or ☞ YOUR TAPS, marked on each · <span style={{color:'var(--ac2)',fontWeight:700}}>how it works ▾</span></button>
           :<div style={{fontSize:12,color:'rgba(255,255,255,.55)',marginBottom:14,lineHeight:1.4}}>Two kinds of card, each marked on its face. ↻ DRIVES ITSELF: the app sets the screen up, you capture it. ☞ YOUR TAPS: only you can do it, on your own account, and when you tap the card on its own its instruction stays up until you hide it with the ✕. Send exactly what the card names. Play all screen-records the self-driving cards back to back, so one recording holds every card. This list holds only what I still need.</div>}

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8adf6be2..3dfc8361 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14231,5 +14231,5 @@ function AppMain(){
+      (quota), the least recently touched reviews go one batch at a time until it fits - the review just run is never the one dropped
+      while an older one can go instead. A failed write never throws into the review (same as before). */
+-  const evalCacheSet=(k,v,g)=>{if(g){g.ev[k]={...v,at:Date.now()};return;}try{const all=evalCacheAll();all[k]={...v,at:Date.now()};
++  const evalCacheSet=(k,v,g)=>{try{const all=evalCacheAll();all[k]={...v,at:Date.now()};
+     const keys=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));
+     while(keys.length+1>EVAL_CACHE_MAX)delete all[keys.shift()];
