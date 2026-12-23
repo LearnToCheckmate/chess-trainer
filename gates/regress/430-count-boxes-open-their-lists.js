@@ -42,6 +42,7 @@
 // that is not read here. The drill's and Puzzles' count boxes are not read here (gates 194 and 337 hold them). Headless DejaVu, not his fonts:
 // the count's fit is measured in a face wider than his phone's. The Home Screen app's own insets (51 above, 31 below) are not run here.
 // CT_G430_GEOS=<a,b> and CT_G430_PAGES=lesson,strategy narrow the run (a scoped run is never the whole gate).
+// CONTROL-RECORD: 8cd23e92 2026-12-23 total=65 red=44 scope=trial:32bdcdfefcff how=batch 18 B8, THE TREE BEFORE (b6eb08c4's chess.jsx, the run head the audit read): TC-LY21h, i, j, k and l red on lessons at kunal761, w320h600, w820h1180 and se (20 lines: the count box is a DIV with the arrow pointer off and no small arrow, a tap on it opens no list) and TC-LY21m, n, o and p red on Strategy at kunal761, se, w820h1180, w812h375 with the real insets, w812h375 bare and w568h320 (24 lines: a DIV where Tactics has a button, a tap opens nothing); the precondition, the board's own lines on Tactics, zero errors and the font pin stay green; 21/44. The fixed tree (trial c171533aba7e) 65/0.
 const L=require('../lib');const D=require('../drive/lesson');
 const INS={w812h375i:'0,21,47,47'};
 const PLAN={lesson:['kunal761','w320h600','w820h1180','se'],strategy:['kunal761','se','w820h1180','w812h375i','w812h375','w568h320']};

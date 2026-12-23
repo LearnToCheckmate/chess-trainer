@@ -19,6 +19,7 @@
 // Every line names the size; zero app errors per size.
 // CT_G405_GEOS=w812h375,... narrows the sizes (a scoped run is never the whole gate).
 // CONTROL-RECORD: 162b13c9 2026-12-21 total=67 red=36 scope=trial:ea6370048fa3 how=#557 B6 TS3, THE TREE BEFORE (0f9ba4d7's chess.jsx, the run branch head): TC-TS3c x12 (the switch is its own row above the card and the level is in the old 'Fork · Easy · 1/13' chip, not in the card), d x6 (no icon row: the words Hint and Show answer), e x6 (no motif row), g x6 and h x6 (no row to hold its place; Strategy's '‹ Prev' and 'Next ›') at all six sizes; a, b, f, the count's list and zero-errors green; the TS3 tree (trial 9de9abf48029) 67/0 (run at 3fbcc348 as gate 401; renamed 402 at b2279968 and 405 at 162b13c9 with no assertion changed)
+// CONTROL-RECORD: 1a285998 2026-12-23 total=23 red=2 scope=env:CT_G405_GEOS=w812h375,w568h320,trial:32bdcdfefcff how=batch 18 B8, LY21's audit gap 2 (Strategy's count box is a button that opens the list of ideas), the re-key of TC-TS3h to the three-button row: THE TREE BEFORE (b6eb08c4's chess.jsx) - TC-TS3h red at 812x375 and at 568x320 (the row is [Previous idea, Next idea] round a plain box reading 'Idea 1 of 18 Control the center'); 21/2.
 const L=require('../lib');const D=require('../drive/lesson');
 const SIDE=(process.env.CT_G405_GEOS||'w812h375,w761h375,w667h375,w568h320,w844h390,w1280h720').split(',');
 // the board as the tree before (0f9ba4d7's chess.jsx, trial ea6370048fa3) measured it on Tactics sideways, [left, top, width]
