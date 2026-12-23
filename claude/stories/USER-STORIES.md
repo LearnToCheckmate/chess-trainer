@@ -3203,6 +3203,17 @@ As a player, whatever has gone wrong in what the app saved, it opens, and nothin
 - What is good is not touched: not one letter of it changes when the app starts. (TC-HM12f, TC-HM12g, TC-HM12h)
 - A bad value in my account is not taken over the good one on this phone. (TC-HM12k, TC-HM12l)
 - If the app stops at the same screen twice in a row, that screen offers to reset this device's data. It asks first, it is never there the first time, my look and sound settings stay, and signed in my progress comes back from my account. (TC-HM12n, TC-HM12o, TC-HM12p, TC-HM12q, TC-HM12r)
+### US-R282 The browser's Back goes back one screen
+*Added in batch 18 (#557, builder seat B1), jobs/the-browsers-back-goes-back-one-screen-2026-12-23 (HM16): Kunal's answer B on question 267, 23 Dec 2026, all of the app audit's other fixes; the finding is A1-03. "Each screen and each sheet is a step in the browser's history: Back closes an open sheet, then goes back one screen, and leaves the app only from Home. It matters for the website, for any phone browser and for the Back button and gesture on Android, which come next. Never lose a game in progress on Back: ask first, as Analyze does." Until then Back left the site from wherever he was, a lesson or a sheet included.*
+As a player in a browser, I press Back and I am one screen back, as on any other site, and nothing I was doing is lost.
+- From a lesson with its More sheet open, Back closes the sheet, then the lesson, then goes to Openings, Discover and Home, one press each; from Home it leaves the app. Forward shows nothing wrong. (TC-HM16a, TC-HM16b, TC-HM16c, TC-HM16d)
+- Any sheet I opened is closed by one press, and what was under it is there again. A card that came by itself goes away first. (TC-HM16f, TC-HM16i)
+- The screens I came through by the tab bar come back in turn, a drill goes back to Review, a review's moves to its summary. (TC-HM16g, TC-HM16h, TC-HM16s)
+- When I go back by the app's own arrows, no dead press is left behind. (TC-HM16e)
+- A game against the computer or between two players waits for me on Home as I left it, its analysis goes back to the game. An online game whose clock is running, and moves I tried on an analysis board, are asked about first. A running review asks, as Stop does. (TC-HM16l, TC-HM16m, TC-HM16n, TC-HM16o, TC-HM16q, TC-HM16r)
+- A reload in the middle keeps working. (TC-HM16j)
+- In the app on my iPhone's Home Screen nothing changes: no swipe from the edge, beside the board, goes back. (TC-HM16k)
+- The Back button of a real browser jumps over a step a page adds without a tap, so none is ever added without one. (TC-HM16p)
 ### US-R296 A game card's first numbers look like the guess they are
 *Added in batch 18 (#557, builder seat B10), jobs/game-card-first-guess-looks-like-a-guess-2026-12-23 (RV60): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's finding A3-04 - "Until a game has a real review, its card's four counts are drawn plainly fainter than reviewed ones, and the mark that says the opponent played a Brilliant is not shown." Until then a card filled itself with a quick pass's counts in full colour, a red blunder and the opponent's mark among them, and the game's own review then said otherwise.*
 As a player looking down my games, I can see at a glance which cards a review has counted and which only guess.
