@@ -1,0 +1,142 @@
+// gates/drive/free-mate.js - drives a MATE LESSON WHOSE KING PICKS ITS OWN REPLIES (lessons.js defender:'free') and says, for every move, what
+// the exact table says about it. For gates 458 to 461 [#557 batch 18, LS17, jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23].
+//
+//   const M=require('../drive/free-mate');
+//   const S=M.lesson('Two-Rook Checkmate');              // the lesson (CT_LESSONS or lessons.js), found by name
+//   M.book(S)  M.fails(S)  M.sweep(S,{games,seed})        // node only: the demo, the failure lines, and the app's own check on many positions
+//   const P=await M.practice(b,S);                       // Discover -> Endgames -> the lesson -> demo to its end -> Now I'll try it
+//   const r=await P.play('Ra5+');                        // tap a white move and read what the app did with it (see play() below)
+//   await P.offTheBook({first:'Ra5+'})  await P.refusals()  await P.byHints()     // three whole runs, each to the mate
+//
+// NOTHING HERE ASSERTS. Each function returns what it read; the gate says what is right. NO ENGINE IS ASKED: the white moves are picked with
+// gates/lone-king-table.js, which knows the exact number of moves to mate in every position, so a gate built on this measures the app's engine
+// test and the app's engine replies against the truth and not against a second engine. The king's reply is read from the note the player reads
+// AND from the pieces on the board, and the two must agree (boardOk).
+//
+// cost: how many moves a white move loses against the quickest mate (0 = a quickest move). A king's reply is `longest` when no other holds out longer.
+'use strict';
+const fs=require('fs'),path=require('path');
+const D=require('./lesson');
+const E=require('../engine-extract.js');
+const T=require('../lone-king-table');
+const ROOT=path.join(__dirname,'..','..');
+const SRC=process.env.CT_SRC||path.join(ROOT,'chess.jsx');
+const sanOf=(g,m)=>E.toSAN(g,m,E.applyMove(g.board,m));
+const bySan=(g,san)=>E.getLegal(g).find(m=>E.cleanSAN(sanOf(g,m))===E.cleanSAN(san))||null;
+const sq=(r,c)=>E.FILES[c]+(8-r);
+const sqs=(m)=>[sq(m.fr,m.fc),sq(m.tr,m.tc)];
+const mapOf=(g)=>{const o={};for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=g.board[r][c];if(p)o[sq(r,c)]=p.c+p.t;}return o;};
+const same=(a,b)=>{const ka=Object.keys(a||{}),kb=Object.keys(b||{});return ka.length===kb.length&&ka.every(k=>a[k]===b[k]);};
+const place=(g)=>E.toFEN(g).split(' ')[0];
+// the exact table: whole moves to mate for the side with the pieces, before a white move and after it; null = no mate any more
+const mateIn=(g)=>T.moves(g.board,'w');
+const costOf=(g,ng)=>{if(E.getStatus(ng)==='checkmate')return 0;const p=T.plies(ng.board,'b');return p==null?null:p/2+1-mateIn(g);};
+const kingSq=(board)=>{for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(board[r][c]&&board[r][c].c==='b'&&board[r][c].t==='k')return [r,c];return null;};
+// THE GATE'S OWN READING OF WHAT THE KING CAN DO NEXT, from its legal moves: a white piece it can take, or no move at all
+const kingCanTake=(ng)=>{const m=E.getLegal(ng).find(x=>ng.board[x.tr][x.tc]);return m?{sq:sq(m.tr,m.tc),t:ng.board[m.tr][m.tc].t}:null;};
+const stale=(ng)=>E.getStatus(ng)==='stalemate';
+// THE GATE'S OWN BOX: every square the king can walk to, over squares White does not cover, with the king lifted off the board (as gate 156's)
+function ownBox(board){const b=board.map(r=>r.slice());const k=kingSq(board);if(!k)return [];b[k[0]][k[1]]=null;const ok=(r,c)=>!b[r][c]&&!E.isAttacked(b,r,c,'w');
+  const seen={},res=[],st=[k];seen[k[0]*8+k[1]]=1;if(ok(k[0],k[1]))res.push(k);
+  while(st.length){const [r,c]=st.pop();for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr<0||nr>7||nc<0||nc>7||seen[nr*8+nc])continue;seen[nr*8+nc]=1;if(ok(nr,nc)){res.push([nr,nc]);st.push([nr,nc]);}}}
+  return res;}
+const onEdge=(bx)=>bx.length>0&&bx.every(([r,c])=>r===0||r===7||c===0||c===7);
+const inCorner=(bx)=>onEdge(bx)&&[[0,0],[0,7],[7,0],[7,7]].some(([cr,cc])=>bx.every(([r,c])=>Math.abs(r-cr)<=2&&Math.abs(c-cc)<=2));
+
+// ── the lesson and the app's own helpers ─────────────────────────────────────────────────────────────────────────────────────────────────
+const library=()=>{const ctx={};new Function('window',fs.readFileSync(process.env.CT_LESSONS||path.join(ROOT,'lessons.js'),'utf8'))(ctx);const C=ctx.CTLESSONS||{};return [].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]);};
+const lesson=(name)=>library().find(o=>o&&o.name===name)||{name,missing:true,line:[],notes:[],stages:[],fails:[]};
+// top-level functions of chess.jsx by name, run on the app's own move code; {missing:[...]} when one is not there
+function helpers(want){const src=fs.readFileSync(SRC,'utf8').split('\n');const out={},starts=[];for(let i=0;i<src.length;i++)if(/^(async\s+function|function|const|let|var)\s/.test(src[i]))starts.push(i);
+  for(let s=0;s<starts.length;s++){const m=/^(?:function|const)\s+([A-Za-z_$][\w$]*)/.exec(src[starts[s]]);if(m&&want.includes(m[1])&&!out[m[1]])out[m[1]]=src.slice(starts[s],s+1<starts.length?starts[s+1]:src.length).join('\n');}
+  const miss=want.filter(n=>!out[n]);if(miss.length)return {missing:miss};
+  return new Function('opp','isAttacked','FILES','getStatus','getLegal','findKing','makeMove',want.map(n=>out[n]).join('\n')+'\nreturn {'+want.join(',')+'};')(E.opp,E.isAttacked,E.FILES,E.getStatus,E.getLegal,E.findKing,E.makeMove);}
+const app=()=>helpers(['PNAME','freeHangs','freeSyncVerdict','freeNeeds','freeNetVerdict','stageBox','stageRim','stageEdge','stageCorner','stageDone','stageNext']);
+
+// ── node only ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// the demo line, white move by white move: what each costs, whether the king's scripted answer is a longest defence, where the app's stage
+// counter closes stage 1 and where this file's own flood first finds the king shut in (edge or corner, whichever the stage asks for)
+function book(S,H){let g=E.fromFEN(S.fen),K=0,closed=null,own=null,ok=true,bad=null;const rows=[];const shut=((S.stages||[])[0]||{}).done==='corner'?inCorner:onEdge;
+  for(let i=0;i<S.line.length;i++){const m=bySan(g,S.line[i]);if(!m){ok=false;bad='ply '+(i+1)+' '+S.line[i]+' is not legal in '+place(g);break;}const ng=E.makeMove(g,m);
+    if(i%2===0){const r={ply:i+1,san:S.line[i],cost:costOf(g,ng),take:kingCanTake(ng),status:E.getStatus(ng)};rows.push(r);
+      if(r.status!=='checkmate'){if(H&&!H.missing&&(S.stages||[]).length){const K2=H.stageNext(S.stages,K,ng);if(K2!==K&&closed==null)closed=i+1;K=K2;}if(own==null&&shut(ownBox(ng.board)))own=i+1;}}
+    else{const all=E.getLegal(g).map(x=>T.plies(E.makeMove(g,x).board,'w')).map(x=>x==null?999:x);const mine=T.plies(ng.board,'w');rows[rows.length-1].reply=S.line[i];rows[rows.length-1].longest=(mine==null?999:mine)===Math.max(...all);}
+    g=ng;}
+  return {ok,bad,rows,end:E.getStatus(g),closed,own,moves:rows.length,start:mateIn(E.fromFEN(S.fen))};}
+// every failure line: legal from the lesson's own position, and what is on the board when it stops
+function fails(S){return (S.fails||[]).map(f=>{let g=E.fromFEN(S.fen),ok=!!(f&&f.name&&f.why&&Array.isArray(f.line)&&Array.isArray(f.notes)&&f.line.length===f.notes.length),bad=null;const marks=[];
+  for(let i=0;ok&&i<f.line.length;i++){const m=bySan(g,f.line[i]);if(!m){ok=false;bad='ply '+(i+1)+' '+f.line[i];break;}const ng=E.makeMove(g,m);if(i%2===0)marks.push({ply:i+1,san:f.line[i],cost:costOf(g,ng),take:kingCanTake(ng),status:E.getStatus(ng)});g=ng;}
+  const lone=g.board.flat().filter(Boolean).map(p=>p.c+p.t).sort().join(',');return {name:f&&f.name,ok,bad,marks,status:ok?E.getStatus(g):null,turn:g.turn,left:lone,fen:place(g),mate:ok&&!/mate$/.test(E.getStatus(g))?(g.turn==='w'?T.moves(g.board,'w'):T.moves(g.board,'b')):null};});}
+let seed=1;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+// THE APP'S ENGINE-FREE CHECK (freeSyncVerdict) ON MANY POSITIONS: games of safe white moves from the lesson's start against a king that answers at random,
+// every second game at random and the others steered toward a stalemate; in every position met, every legal white move is asked. A move it passes must
+// still be a win by the exact table; a move it refuses must be stalemate, or leave a piece the king can take. Returns the counts and every disagreement.
+function sweep(S,H,o={}){seed=o.seed||458;const G=o.games||25,LEN=o.len||12;const r={positions:0,moves:0,passed:0,stalemate:0,hangs:0,drawPassed:[],wrongRefusal:[],missed:[]};const seen=new Set();
+  for(let k=0;k<G;k++){let g=E.fromFEN(S.fen);for(let n=0;n<LEN;n++){if(mateIn(g)==null)break;const first=!seen.has(place(g));seen.add(place(g));const okM=[];if(first)r.positions++;
+      for(const m of E.getLegal(g)){const ng=E.makeMove(g,m),v=H.freeSyncVerdict(ng),st=E.getStatus(ng),tk=st==='checkmate'?null:kingCanTake(ng);if(v.ok&&st!=='checkmate')okM.push(ng);if(!first)continue;r.moves++;
+        if(v.ok){r.passed++;if(st!=='checkmate'&&T.plies(ng.board,'b')==null)r.drawPassed.push(place(g)+' '+sanOf(g,m));if(tk)r.missed.push(place(g)+' '+sanOf(g,m)+' leaves '+tk.sq);if(st==='stalemate')r.missed.push(place(g)+' '+sanOf(g,m)+' stalemate');}
+        else if(v.why==='stalemate'){r.stalemate++;if(st!=='stalemate')r.wrongRefusal.push(place(g)+' '+sanOf(g,m));}else{r.hangs++;if(!tk||tk.sq!==v.sq||tk.t!==v.t)r.wrongRefusal.push(place(g)+' '+sanOf(g,m)+' says '+v.sq);}}
+      if(!okM.length)break;const tw=k%2?towardStalemate(g):null;const ng=tw?tw.ng:okM[Math.floor(rnd()*okM.length)];const rs=E.getLegal(ng);if(!rs.length)break;g=E.makeMove(ng,rs[Math.floor(rnd()*rs.length)]);}}
+  return r;}
+
+// ── white's choices, by the exact table ──────────────────────────────────────────────────────────────────────────────────────────────────
+const whites=(g)=>E.getLegal(g).map(m=>{const ng=E.makeMove(g,m),st=E.getStatus(ng);return {m,ng,san:sanOf(g,m),st,cost:st==='stalemate'?null:costOf(g,ng),take:st==='checkmate'?null:kingCanTake(ng)};});
+const quickest=(g,not)=>{const a=whites(g).filter(x=>x.cost===0&&!x.take);return a.find(x=>x.st==='checkmate')||a.find(x=>!not||E.cleanSAN(x.san)!==E.cleanSAN(not))||a[0]||null;};
+// a move that keeps the win but is not a quickest one: `cost` moves slower, not the book's, nothing left to take; null when there is none
+const slower=(g,cost,not)=>{const a=whites(g).filter(x=>x.cost===cost&&!x.take&&x.st!=='checkmate'&&(!not||E.cleanSAN(x.san)!==E.cleanSAN(not)));return a.length?a[Math.floor(rnd()*a.length)]:null;};
+// steer the king into a stalemate chance: of the safe moves at most two slower than the quickest mate, the one that brings a forced stalemate nearest,
+// whatever the king answers (the exact stalemate table); null when no such move leads there
+function towardStalemate(g){let best=null,bv=null;for(const x of whites(g)){if(x.cost==null||x.cost>2||x.take||x.st==='checkmate')continue;const p=T.toStalemate(x.ng.board,'b');if(p==null)continue;const v=p*100+x.cost;if(bv==null||v<bv){bv=v;best=x;}}return best;}
+
+// ── the page ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const raw=(b)=>b.page.evaluate(()=>{
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  if(!g)return null;const kids=[...g.children].slice(0,64);const bl=kids[56]?(kids[56].innerText||''):'',br=kids[63]?(kids[63].innerText||''):'';
+  const flip=/h/.test(bl)&&!/a/.test(bl)?true:(/a/.test(br)&&!/h/.test(br)?true:false);
+  const nm=(i)=>{const c=i%8,rw=Math.floor(i/8);return String.fromCharCode(97+(flip?7-c:c))+((flip?rw:7-rw)+1);};
+  const h=(s)=>{let x=5381;for(let i=0;i<s.length;i++)x=((x*33)^s.charCodeAt(i))>>>0;return x.toString(36);};
+  const pieces={},hint=[];kids.forEach((k,i)=>{const im=k.querySelector('img');if(im)pieces[nm(i)]=h(im.getAttribute('src')||'');if([...k.children].some(d=>d.style&&d.style.background==='rgba(255, 200, 30, 0.75)'))hint.push(nm(i));});
+  const r=g.getBoundingClientRect();return {pieces,hint:hint.sort(),rect:{x:+r.left.toFixed(1),y:+r.top.toFixed(1),w:+r.width.toFixed(1)}};});
+// the board once it stands still: two readings 160 ms apart agree
+async function still(b){let a=await raw(b);for(let i=0;i<20;i++){await b.page.waitForTimeout(160);const c=await raw(b);if(a&&c&&JSON.stringify(a)===JSON.stringify(c))return c;a=c;}return a;}
+const note=async(b)=>(await D.noteText(b))||'';
+const days=(b,name)=>b.page.evaluate((n)=>{try{const c=JSON.parse(localStorage.getItem('ct_learnprog')||'{}')[n];return c&&Array.isArray(c.days)?c.days.length:0;}catch(e){return -1;}},name);
+async function practice(b,S){
+  await D.openLesson(b,'Endgames',new RegExp('^'+S.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'));await D.startDemoPaused(b);const demo=await still(b);await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);
+  const first=await still(b);const g0=E.fromFEN(S.fen),want=mapOf(g0),name={};for(const s of Object.keys(want))if(first&&first.pieces[s])name[first.pieces[s]]=want[s];
+  const decode=(x)=>{const o={};for(const s of Object.keys((x&&x.pieces)||{}))o[s]=name[x.pieces[s]]||'?';return o;};
+  const P={S,b,g:g0,rows:[],off:false,started:same(decode(first),want),demoRect:demo&&demo.rect,rect:first&&first.rect,opening:await note(b),strip:await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-progress"]')),decode};
+  // PLAY ONE WHITE MOVE by tapping, and read what the app did: {san, cost (exact), note, ms, kept, reply (SAN in the note), replyLegal, longest,
+  // boardOk (the pieces on the board are the gate's own position after move and reply, or the position before it when refused), rest (the note
+  // after the king's answer), onBook (move and reply, and everything before them, are the demo's), mate}
+  P.play=async(x)=>{const m=typeof x==='string'?bySan(P.g,x):x;if(!m)return {san:String(x),illegal:true,kept:false,note:'(not legal here: '+x+')'};
+    const g=P.g,ng=E.makeMove(g,m),san=sanOf(g,m),r={n:P.rows.length+1,san,fen:place(g),cost:stale(ng)?null:costOf(g,ng)};const [f,t]=sqs(m);const before=await still(b);const t0=Date.now();await b.move(f,t,60);
+    let n='';for(let i=0;i<200;i++){n=await note(b);if(!/thinking|is moving/.test(n)&&n.indexOf(E.cleanSAN(san))>=0)break;await b.page.waitForTimeout(60);}r.ms=Date.now()-t0;r.note=n;
+    r.mate=/ is checkmate!/.test(n);r.kept=/^(✓|🎉) /.test(n);
+    if(!r.kept){const now=await still(b);r.boardOk=JSON.stringify(now.pieces)===JSON.stringify(before.pieces);r.refused=true;P.rows.push(r);return r;}
+    const book=E.cleanSAN(P.S.line[P.ply]||'')===E.cleanSAN(san);
+    if(r.mate){P.g=ng;P.ply++;P.off=P.off||!book;r.boardOk=same(P.decode(await still(b)),mapOf(ng));r.onBook=!P.off;P.rows.push(r);return r;}
+    const rs=(n.match(/the king answers (\S+?)\./)||[])[1],rm=rs&&bySan(ng,rs);r.reply=rs||null;r.replyLegal=!!rm;if(!rm){r.boardOk=false;P.rows.push(r);return r;}
+    const g2=E.makeMove(ng,rm);const all=E.getLegal(ng).map(y=>T.plies(E.makeMove(ng,y).board,'w')).map(y=>y==null?999:y),mine=T.plies(g2.board,'w');r.longest=(mine==null?999:mine)===Math.max(...all);
+    P.off=P.off||!book||E.cleanSAN(P.S.line[P.ply+1]||'')!==E.cleanSAN(rs);r.onBook=!P.off;r.bookNote=String((P.S.notes||[])[P.ply]||'');r.rest=n.slice(n.indexOf('the king answers '+rs+'.')+('the king answers '+rs+'.').length).replace(/\s*· move \d+\s*$/,'').trim();
+    r.shut={edge:onEdge(ownBox(ng.board)),corner:inCorner(ownBox(ng.board))};r.count=+((n.match(/· move (\d+)\s*$/)||[])[1]||0);
+    P.g=g2;P.ply+=2;r.boardOk=same(P.decode(await still(b)),mapOf(g2));P.rows.push(r);return r;};
+  P.ply=0;
+  const end=async(o)=>{const l=P.rows[P.rows.length-1]||{};return Object.assign({rows:P.rows,mated:!!l.mate&&E.getStatus(P.g)==='checkmate',last:l.note||'',days:await days(b,S.name),ms:P.rows.map(r=>r.ms)},o);};
+  // A RUN OFF THE BOOK, NO HINTS: the named first move, then moves that keep the win but are neither the book's nor a quickest one (one slower, `slow`
+  // of them), then a quickest mate. Every move is one the exact table says still wins, so every one should be kept.
+  P.offTheBook=async(o={})=>{seed=o.seed||17;let slow=o.slow==null?2:o.slow;for(let n=0;n<(o.max||30);n++){let x=null;if(n===0&&o.first)x=o.first;else{const bk=P.S.line[P.ply];const s=slow>0?slower(P.g,1,bk):null;if(s){slow--;x=s.m;}else{const q=quickest(P.g,bk);x=q&&q.m;}}
+      const r=await P.play(x||'(no move)');if(o.after)await o.after(r,P);if(!r.kept||r.mate||!r.replyLegal)break;}return end();};
+  // THE TWO REFUSALS NO ENGINE IS NEEDED FOR, met in play and not set up: play on (steering the king into a corner) and, the first time each is on the board,
+  // tap a move that leaves a piece the king can take - one the king has walked up to, when there is such a piece - and a move that is stalemate; then mate it.
+  P.refusals=async(o={})=>{seed=o.seed||23;let hang=null,st=null;for(let n=0;n<(o.max||40);n++){const w=whites(P.g);
+      if(!hang){const at=(x)=>x.take&&P.g.board[8-(+x.take.sq[1])][x.take.sq.charCodeAt(0)-97];const h=(o.hang&&w.find(x=>x.take&&E.cleanSAN(x.san)===E.cleanSAN(o.hang)))||w.find(x=>x.take&&at(x)&&at(x).t===x.take.t&&(!o.piece||x.take.t===o.piece))||(n>=(o.patience||6)?w.find(x=>x.take&&(!o.piece||x.take.t===o.piece)):null);
+        if(h){const r=await P.play(h.m);hang={san:h.san,take:h.take,r};if(r.kept)break;}}
+      if(!st){const s=w.find(x=>x.st==='stalemate');if(s){const r=await P.play(s.m);st={san:s.san,r};if(r.kept)break;}}
+      const bookMove=!hang&&!P.off&&o.follow!==false?bySan(P.g,P.S.line[P.ply]):null;const x=(hang&&st)?quickest(P.g):(bookMove?{m:bookMove}:towardStalemate(P.g)||quickest(P.g));if(!x)break;
+      const r=await P.play(x.m);if(!r.kept||r.mate||!r.replyLegal)break;}return end({hang,stale:st});};
+  // A RUN BY THE HINTS ALONE: Hints on, and at every move the painted pair of squares is the move that is played
+  P.byHints=async(o={})=>{await D.tapBtn(b,/^Hints$/,400);const hs=[];for(let n=0;n<(o.max||50);n++){let p=null;for(let i=0;i<25;i++){p=await raw(b);if(p&&p.hint.length===2)break;await b.page.waitForTimeout(120);}
+      const pair=(p&&p.hint)||[];const m=E.getLegal(P.g).find(x=>sqs(x).slice().sort().join()===pair.join());hs.push({pair,san:m?sanOf(P.g,m):null});if(!m)break;const r=await P.play(m);if(o.after)await o.after(r,P);if(!r.kept||r.mate||!r.replyLegal)break;}return end({hints:hs});};
+  return P;}
+module.exports={lesson,library,app,helpers,book,fails,sweep,practice,whites,quickest,slower,towardStalemate,mateIn,costOf,ownBox,onEdge,inCorner,kingCanTake,stale,sanOf,bySan,sqs,mapOf,place,raw,still,note,days,E,T,D,SRC,ROOT,reseed:(n)=>{seed=n;},rnd};

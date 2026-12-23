@@ -159,7 +159,8 @@ function lessonMovePos(op,line,step){try{if(!op||!Array.isArray(line))return nul
   const mine=[];for(let i=0;i<line.length;i++){const mover=(i%2===0)?first:(first==='w'?'b':'w');if(mover===side)mine.push(i);}
   if(mine.length<2)return null;const n=Math.min(mine.length,mine.filter(i=>i<step).length+1);return {n,m:mine.length};}catch(e){return null;}}
 /* #549 item (85), jobs/bench-lesson-one-format-two-content-types-2026-09-28, Kunal's 'one-first': THE FREE-DEFENDER LESSON (a lesson
-   with defender:'free' in lessons.js - Two Bishops Mate only, as his trial). In practice the defender's king chooses its own moves
+   with defender:'free' in lessons.js - Two Bishops Mate first, as his trial; Two-Rook Checkmate since LS17, his pick A on question 264, 23 Dec
+   2026: "the king picks its own replies and any move that keeps the win is accepted"). In practice the defender's king chooses its own moves
    from the engine, and the learner's move is judged by whether it KEEPS THE MATING NET rather than by whether it matches the
    script. Measured before choosing the test (flags/amber-549-two-bishops-free-defender): a static 'the king's walkable region must
    not grow' box is useless for two bishops - the script's own first move Be5 grows it from 25 to 37 squares - so the net is
@@ -170,6 +171,10 @@ function lessonMovePos(op,line,step){try{if(!op||!Array.isArray(line))return nul
    the mate, hence the slack of 2; below mate-in-6 a mate is always found, so losing sight of it there is a release. */
 function freeHangs(board,att){const def=opp(att);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&isAttacked(board,r,c,def)&&!isAttacked(board,r,c,att))return {sq:FILES[c]+(8-r),t:p.t};}return null;}
 function freeSyncVerdict(ng){const st=getStatus(ng);if(st==='checkmate')return {ok:true,mate:true};if(st==='stalemate')return {ok:false,why:'stalemate'};const h=freeHangs(ng.board,opp(ng.turn));if(h)return {ok:false,why:'hangs',sq:h.sq,t:h.t};return {ok:true};}
+/* LS17 (batch 18, B9): how the refusal for a piece left to the king ends. 'the mate needs it' is true when nothing that can mate is left behind
+   (one bishop, one knight, no piece at all); with a queen or a rook left the game is still won, and what is lost is THIS mate, which needs both. */
+function freeNeeds(board,att,h){const left=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&FILES[c]+(8-r)!==h.sq)left.push(p.t);}
+  if(!left.some(t=>t==='q'||t==='r'))return 'the mate needs it';return 'this mate needs both '+(left[0]===h.t?PNAME[h.t]+'s':'the '+PNAME[left[0]]+' and the '+PNAME[h.t]);}
 function freeNetVerdict(K,sc){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;
   if(K!=null&&M!=null&&M>=K+3)return {ok:false,M,why:'looser'};if(K!=null&&K<=5&&M==null)return {ok:false,M,why:'lost-mate'};if(M==null&&cp!=null&&cp<150)return {ok:false,M,why:'not-winning'};return {ok:true,M};}
 /* #555 B2, jobs/the-two-bishops-free-defender-trial-ships-on-with-a-slack-calibrated-on-a-fast-node-and-may-reject-a-correct-move-on-a-
@@ -11779,7 +11784,7 @@ function AppMain(){
     if(!F.on||F.busy||F.over||openStepRef.current>=line.length){clr();return;}
     const nb=applyMove(g.board,mv);const san=toSAN(g,mv,nb);const ng=makeMove(g,mv);const sv=freeSyncVerdict(ng);
     if(!sv.ok){learnRepRef.current.miss=true;
-      setOpenMsg('\u2717 '+san+(sv.why==='stalemate'?' is stalemate: the king has no move but is not in check, so it is a draw. Try again.':(' leaves your '+(PCN[sv.t]||'piece')+' on '+sv.sq+' for the king to take, and the mate needs it. Try again.')));clr();return;}
+      setOpenMsg('\u2717 '+san+(sv.why==='stalemate'?' is stalemate: the king has no move but is not in check, so it is a draw. Try again.':(' leaves your '+(PCN[sv.t]||'piece')+' on '+sv.sq+' for the king to take, and '+freeNeeds(ng.board,opp(ng.turn),sv)+'. Try again.')));clr();return;}
     const _op=LIB[openIdxRef.current];
     const _stF=!!(_op&&Array.isArray(_op.stages)&&_op.stages.length);
     if(_stF&&_op.defender!=='free'){stageMove(g,mv,ng,san,sv,_op);return;}   // #550: a stage lesson, judged on the board
