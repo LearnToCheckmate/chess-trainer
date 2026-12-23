@@ -91,7 +91,8 @@ L.run(async()=>{
   at('TC-RV50a','makes a new queen','g5-long-endgame','69...f1=Q','Black’s best move. It makes a new queen. Black is winning.');
   at('TC-RV50a','makes a new queen','g5-long-endgame','77...h1=Q','Black’s best move. It makes a new queen. Black is winning.');
   at('TC-RV50a','the same in the player\'s voice','g4-club-b','18...dxc1=Q','The best move. It takes the rook and makes a new queen. You are winning.','b');
-  at('TC-RV50b','(must still) a pawn nothing can stop is a passed pawn','g5-long-endgame','62...h5','Black’s good move. It makes a passed pawn. Black is winning.');
+  one('TC-RV50b','(must still) a pawn the push takes past White’s last pawn is a passed pawn: 22...d4 of one of his games','4r1k1/pp3ppp/1bp5/3p4/2P5/BP3P2/P3r1PP/R4R1K b - - 0 22','d4',0,'Black’s best move. It makes a passed pawn, and puts a pawn in the center.',null);
+  one('TC-RV50c','a promotion that threatens a mate says the new piece first','5nk1/P4ppp/8/8/8/B7/5PPP/6K1 w - - 0 40','a8=Q',0,'White’s best move. It makes a new queen, and threatens 41.Qxf8 mate.',null);
   one('TC-RV50c','an underpromotion names the piece it makes and what it attacks','6k1/2P1q3/8/8/8/8/5PPP/6K1 w - - 0 40','c8=N',0,'White’s best move. It makes a new knight, and attacks Black’s queen, so it has to move.',null);
   one('TC-RV50d','the queen just made is taken: nobody has won a queen','4r1k1/1P3ppp/8/8/8/7P/5PP1/6K1 w - - 0 40','b8=Q Rxb8',1,'Black’s best move. It takes the new queen, so Black is a rook up. Black is winning.',null,{evalAfter:-6});
   one('TC-RV50d','the queen just made, taken by a bishop that is taken: White has a bishop for a pawn, not "for a queen"','6k1/3R3P/8/4b3/8/8/5PP1/3R2K1 w - - 0 42','Rh1 Bg7 h8=Q+ Bxh8 Rxh8+',4,'White’s best move. It wins Black’s bishop for a pawn, and puts a rook on the open h file.',null);
