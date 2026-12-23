@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19351,5 +19351,5 @@
+@@ -19352,5 +19352,5 @@
        </div>)}
        {_lessonPickEl}
 -      {lessonFocus&&lessonMore&&(<div onClick={()=>setLessonMore(false)} style={{position:'fixed',inset:0,zIndex:lessonSide?472:470 /* batch 18 LS12, the audit's gap of 23 Dec: SIDEWAYS THE SHEET OPENS OVER THE FOOT (471). The foot there is two rows under the right column only (101 tall, 122 with the bottom inset), not a 54 bar across the screen that 72 of padding clears: under it the Flip board row had 405 of its points covered at 812x375 and took no tap at its centre. Upright the short phone's one-row bar stays on top, as it was. Gate 429 TC-LS12o */,background:'rgba(0,0,0,.55)',display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
