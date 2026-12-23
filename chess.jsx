@@ -769,7 +769,8 @@ function syncMerge(k,lv,cv,lm,cm,mm){
     C.forEach(x=>{const id=syncItemId(x,k);if(!id)return;const l=byId.get(id);
       if(l===undefined){byId.set(id,x);return;}
       if(k==='ct_coachgames'){if(x&&typeof x==='object'&&(+x.at||0)>(+(l&&l.at)||0))byId.set(id,x);return;}   /* batch 13 q14: one game is saved whole on every move, so the copy saved later is the whole game */
-      if(l&&typeof l==='object'&&x&&typeof x==='object'){const pa=Math.max(+l.practisedAt||0,+x.practisedAt||0);const mg=ct>lt?{...l,...x}:{...x,...l};if(pa)mg.practisedAt=pa;byId.set(id,mg);}});
+      if(l&&typeof l==='object'&&x&&typeof x==='object'){const pa=Math.max(+l.practisedAt||0,+x.practisedAt||0);const mg=ct>lt?{...l,...x}:{...x,...l};if(pa)mg.practisedAt=pa;
+        if(l.again&&x.again)mg.again=(+x.again.at||0)>(+l.again.at||0)?x.again:l.again;   /* DR7: of two phones' showings the later one stands, whichever phone wrote the list last */byId.set(id,mg);}});
     if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
@@ -1184,17 +1185,44 @@ const MISTAKES_CAP=300;
    at a time after the app draws) is not counted against any type - only the total applies to it until it has one - so an upgrade loses
    nothing except what the per-type rule evicts once the cards are typed. */
 const MISTAKE_TYPE_CAP={material:100,quiet:80,defense:40,check:20,fork:15,mate:15,pin:10,discovered:10,promotion:10};
+/* batch 18 DR7 (jobs/a-fixed-mistake-comes-back-once-2026-12-23, his pick of 23 Dec): A MISTAKE ANSWERED RIGHT COMES BACK ONCE, 3 TO 7 DAYS LATER,
+   AND GOES AFTER THAT SECOND RIGHT ANSWER; A WRONG ANSWER ON ITS RETURN STARTS IT AGAIN. One field on the card says where it stands:
+     again:{at,day,due}   answered right on `day`; it is out of the drill until `due`. Both are whole days of the phone's own calendar (dayNo).
+     again:{at,day:0,due:0}   started again: answered wrong, or finished with the answer shown, on its return.
+   `at` is when the field last changed. The field is always replaced whole and never taken off a card: the account merges two phones' copies of a card
+   by adding their fields together (syncMerge), so a field taken off would come back from the other phone - and a phone on an older build keeps a
+   field it does not know. The number of days is read from the position, so two phones give the same card the same day.
+   THE CLOCK: a card is out of the drill only from the day before `day` up to `due`, so never for more than 8 days. With the clock set back past
+   that (or a field that makes no sense) the card counts as never answered: it is in the drill now, and a right answer starts its wait by the clock
+   as it then stands. */
+const AGAIN_MIN=3;
+const AGAIN_MAX=7;
+const dayNo=(t)=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
+function againDays(fen){let h=0;for(const ch of String(fen||''))h=(h*31+ch.charCodeAt(0))>>>0;return AGAIN_MIN+h%(AGAIN_MAX-AGAIN_MIN+1);}
+// 'new': not answered right yet, or started again. 'wait': answered right, not due yet. 'back': due for its one more showing.
+function againState(c,today){const a=(c&&c.again&&typeof c.again==='object')?c.again:null,d=a?+a.day||0:0,u=a?+a.due||0:0;
+  if(!(d>0&&u-d>=AGAIN_MIN&&u-d<=AGAIN_MAX&&today>=d-1))return 'new';return today<u?'wait':'back';}
+const mistakesDue=(list,today)=>(list||[]).filter(c=>againState(c,today)!=='wait');
+const againAt=(c,now)=>Math.max(now,(+(c.again&&c.again.at)||0)+1);   // later than the card's last change even when the clock went back
+// the saved list after a right answer on the position `fen`: a fresh card starts its wait, a card on its return goes (shown: it was finished with the answer shown, so it waits again)
+function mistakeRight(list,fen,now,shown){const today=dayNo(now);let ch=false;const out=[];for(const c of list){const s=(c&&c.fen===fen)?againState(c,today):'wait';
+    if(s==='wait'){out.push(c);continue;}ch=true;if(s==='back'&&!shown)continue;out.push({...c,again:{at:againAt(c,now),day:today,due:today+againDays(fen)}});}return ch?out:list;}
+// and after a wrong one: only a card on its return changes, back to never answered
+function mistakeWrong(list,fen,now){const today=dayNo(now);let ch=false;const out=list.map(c=>{if(!c||c.fen!==fen||againState(c,today)!=='back')return c;ch=true;return {...c,again:{at:againAt(c,now),day:0,due:0}};});return ch?out:list;}
 function capMistakes(list,cap){
   if(!Array.isArray(list))return list;
+  const fixed=(c)=>!!(c&&c.again&&+c.again.due>0);   /* DR7: a card he has answered right once (it used to leave the list there) gives way before one he has not */
   let typed=null;const n={};
   for(const c of list){const t=(c&&c.typeV===MISTAKE_TYPES_V)?c.type:null;if(t&&MISTAKE_TYPE_CAP[t]!=null)n[t]=(n[t]||0)+1;}
   for(const t of Object.keys(n)){const q=MISTAKE_TYPE_CAP[t];let k=n[t];if(k<=q)continue;if(!typed)typed=list.slice();
     const of=(c)=>!!c&&c.typeV===MISTAKE_TYPES_V&&c.type===t;
+    for(let i=typed.length-1;i>=0&&k>q;i--){if(of(typed[i])&&fixed(typed[i])){typed.splice(i,1);k--;}}
     for(let i=typed.length-1;i>=0&&k>q;i--){if(of(typed[i])&&typed[i].practisedAt){typed.splice(i,1);k--;}}
     for(let i=typed.length-1;i>=0&&k>q;i--){if(of(typed[i])){typed.splice(i,1);k--;}}}
   if(typed)list=typed;
   if(list.length<=cap)return list;
   const out=list.slice();
+  for(let i=out.length-1;i>=0&&out.length>cap;i--){if(fixed(out[i]))out.splice(i,1);}
   for(let i=out.length-1;i>=0&&out.length>cap;i--){if(out[i]&&out[i].practisedAt)out.splice(i,1);}
   while(out.length>cap)out.pop();
   return out;
@@ -12024,7 +12052,7 @@ function AppMain(){
          rebuild it - which is strictly worse for that player than the defect being fixed. Same predicate,
          sibling site, one pass [R06]. Found by #460's antagonist A at the diff door (its F1). classSwept is
          therefore 2 found / 2 fixed / 0 left, and the earlier figure of 1/1/0 is WITHDRAWN. */
-      }else{if(!p.mine)pzBreakStreak();pzWrongRef.current++;const _old=pzWrongRef.current>=2?('✗ '+played+(vp.h<820?" isn't it either. Tap 👁 to see the move.":" isn't it either. Tap 👁 Show to see the move.")):('✗ '+played+(vp.h<820?" isn't it. Try again, or tap 💡.":" isn't it. Try again. (Tap 💡 Hint.)")); /* #373 (antagonist X-07): the one-line box on phones clipped the long form mid-sentence */
+      }else{if(!p.mine)pzBreakStreak();else if(!p.brill&&drillKindRef.current==='mistake'){const _c=(mistakeQueueRef.current||[])[mistakeIdxRef.current],_now=Date.now();if(_c)setMyMistakes(prev=>mistakeWrong(prev,_c.fen,_now));}/* DR7 */pzWrongRef.current++;const _old=pzWrongRef.current>=2?('✗ '+played+(vp.h<820?" isn't it either. Tap 👁 to see the move.":" isn't it either. Tap 👁 Show to see the move.")):('✗ '+played+(vp.h<820?" isn't it. Try again, or tap 💡.":" isn't it. Try again. (Tap 💡 Hint.)")); /* #373 (antagonist X-07): the one-line box on phones clipped the long form mid-sentence */
         /* #550 item (24) say-why: the line names one reason in words where the board proves one (wrongWhy), else where the engine's reply
            proves one (replyWhy: the analysis engine warmed if it is not (ensureAna, 5 s ceiling), asked once for 300ms, and written only if the line has not changed since); no reason leaves _old as it was.
            On Puzzles the row is one line, so the reason stands alone; in a drill the box has room for what to do next. */
@@ -13549,7 +13577,7 @@ function AppMain(){
     const dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
     const learnedN=Object.values(trainMastery).filter(m=>m&&m.learned).length;
     const dueN=Object.values(trainMastery).filter(m=>m&&m.learned&&Date.now()>(m.due||0)).length;
-    const mineN=(myMistakesRef.current||[]).filter(mistakePlayable).length;   /* #550 item (13): only the positions the drill can serve are offered */
+    const mineN=mistakesDue(myMistakesRef.current,dayNo(Date.now())).filter(mistakePlayable).length;   /* #550 item (13): only the positions the drill can serve are offered */
     const plan=[];
     if(gReviewed===0)plan.push({ic:'📥',text:gAny>0?"Review one of your games in full so I can show you where it turned.":"Import one of your games so I can show you where it turned.",goLabel:'Review',go:goRev});
     if(dTd<DAILY_GOAL)plan.push({ic:'🧩',text:'Solve '+(DAILY_GOAL-dTd)+' more puzzle'+((DAILY_GOAL-dTd)>1?'s':'')+" to finish today's goal.",goLabel:'Solve',go:goPz});
@@ -13618,6 +13646,7 @@ function AppMain(){
     try{mv=uciToMove(obj.pos,rec.uci);if(mv)ng=makeMove(obj.pos,mv);}catch(e){mv=null;ng=null;}
     if(!mv||!ng)return false;
     if(!loadExternal(obj))return false;
+    drillGradedAcceptRef.current=true;   /* DR7: he is looking at a card he answered earlier in this visit; the store changes at the answer, never at the look back */
     setGame(ng);setLastMv(mv);setPuzStep((obj.sol||[]).length);setPuzSolved(true);setPuzReveal(false);setDrillAfter({fen:toFEN(ng)});   /* #553 */
     setPuzMsg(rec.msg!=null?rec.msg:(obj.explain?('🎉 '+obj.explain):''));setPzSaySq([mv.tr,mv.tc]);repaint();return true;};
   const loadDaily=async()=>{setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr(ctOffline()?"You are offline. Online puzzles need a connection; the puzzles in the app work offline.":"Couldn't reach Lichess. Check your connection and try again.");}setPzOLoading(false);};
@@ -13673,10 +13702,12 @@ function AppMain(){
   const _mkTypeN=(qs)=>{const n={all:0};for(let i=0;i<qs.length;i++){if(!mistakePlayable(qs[i]))continue;n.all++;const t=_mkTypeOf(qs[i]);if(t)n[t]=(n[t]||0)+1;}return n;};
   const pickDrillType=(t)=>{const qs=mistakeQueueRef.current||[];const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i])&&(!t||_mkTypeOf(qs[i])===t))pl.push(i);}if(!pl.length)return;
     setDrillType(t||null);setDrillPick(false);setDrillTypeN(_mkTypeN(qs));drillPlayRef.current=pl;drillGo(0);};
-  const startMistakes=()=>{const qs=(myMistakesRef.current||[]).slice();if(!qs.length)return;drillKindRef.current='mistake';drillSolvedRef.current={};mistakeQueueRef.current=qs;const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i]))pl.push(i);}if(!pl.length){toast('None of your '+qs.length+' saved position'+(qs.length>1?'s':'')+' can be played: each needs a legal position and a legal better move. '+(qs.length>1?'They are':'It is')+' kept, not deleted.');return;}/* #550 item (13), jobs/mistakes-pool-evicts-the-tail-the-drill-starts-at-the-head-2026-09-28 (b): say why, never return silently */drillPlayRef.current=pl;drillPosRef.current=0;mistakeIdxRef.current=pl[0];setDrillType(null);setDrillTypeN(_mkTypeN(qs));setMistakeMode(true);setHomeScreen(false);setMode('puzzle');loadExternal(puzzleFromMistake(qs[pl[0]]));
+  const startMistakes=()=>{const qs=mistakesDue(myMistakesRef.current,dayNo(Date.now()));/* DR7: a card answered right is not dealt again until its day */if(!qs.length)return;drillKindRef.current='mistake';drillSolvedRef.current={};mistakeQueueRef.current=qs;const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i]))pl.push(i);}if(!pl.length){toast('None of your '+qs.length+' saved position'+(qs.length>1?'s':'')+' can be played: each needs a legal position and a legal better move. '+(qs.length>1?'They are':'It is')+' kept, not deleted.');return;}/* #550 item (13), jobs/mistakes-pool-evicts-the-tail-the-drill-starts-at-the-head-2026-09-28 (b): say why, never return silently */drillPlayRef.current=pl;drillPosRef.current=0;mistakeIdxRef.current=pl[0];setDrillType(null);setDrillTypeN(_mkTypeN(qs));setMistakeMode(true);setHomeScreen(false);setMode('puzzle');loadExternal(puzzleFromMistake(qs[pl[0]]));
     {const _f=qs[pl[0]]&&qs[pl[0]].fen;if(_f)setMyMistakes(prev=>prev.some(x=>x.fen===_f&&!x.practisedAt)?prev.map(x=>x.fen===_f&&!x.practisedAt?{...x,practisedAt:Date.now()}:x):prev);}};   /* #549 item (15): the FIRST card is served here, not through drillGo, so it is stamped practised here too - else capMistakes keeps it over an older unseen one */
-  const _mkKey=(myMistakes||[]).map(m=>m?(m.fen+' '+m.uci):'').join('|');   /* the deck's identity without its practisedAt stamps */
-  const mkPlayN=useMemo(()=>(myMistakes||[]).filter(mistakePlayable).length,[_mkKey]);   /* #550 item (13) (a), Kunal's B8-SMALL-DEFAULTS 'Use your defaults': the card counts only the rows the drill can play; nothing is deleted */
+  const mkDue=mistakesDue(myMistakes,dayNo(Date.now()));   /* DR7: what the drill would deal today - the tile shows and counts these */
+  const [,setMkDay]=useState(0);useEffect(()=>{const f=()=>{if(!document.hidden)setMkDay(dayNo(Date.now()));};document.addEventListener('visibilitychange',f);return()=>document.removeEventListener('visibilitychange',f);},[]);   /* DR7: left open on Review overnight, the row counts the new day's cards when he comes back to it */
+  const _mkKey=mkDue.map(m=>m?(m.fen+' '+m.uci):'').join('|');   /* the deck's identity without its practisedAt stamps */
+  const mkPlayN=useMemo(()=>mkDue.filter(mistakePlayable).length,[_mkKey]);   /* #550 item (13) (a), Kunal's B8-SMALL-DEFAULTS 'Use your defaults': the card counts only the rows the drill can play; nothing is deleted */
   const startBrilliant=(keep,extra)=>{const own=(myBrilliantRef.current||[]).slice();const qs=own.concat(Array.isArray(extra)?extra:[]);/* batch 13: `extra`, the famous-games cards of the chosen kinds - they ride in this drill's queue only, never in his stored list */if(!qs.length)return;drillKindRef.current='brilliant';drillSolvedRef.current={};mistakeQueueRef.current=qs;const pl=[];for(let i=0;i<qs.length;i++){if((i>=own.length||typeof keep!=='function'||keep(qs[i]))&&mistakePlayable(qs[i]))pl.push(i);}   /* #550 item (21): keep, the library's chosen kinds */if(!pl.length)return;drillPlayRef.current=pl;drillPosRef.current=0;mistakeIdxRef.current=pl[0];setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');loadExternal(puzzleFromMistake(qs[pl[0]]));};
   /* #475 ONE walker serves both directions so Prev cannot drift away from Next. It steps through the
      PLAYABLE list, so it can no longer walk into a row that cannot be rendered. */
@@ -13816,14 +13847,18 @@ function AppMain(){
   /* #547 item (147), jobs/drill-past-the-last-mistake-drops-you-on-the-review-landing-with-nothing-said-2026-09-29: Next from the last card
      used to EXIT - no board, no acknowledgement, the Review landing. The end now gets a state of its own in the drill's own space: how
      many of the set were fixed (against the session's ORIGINAL size), with Go again and back to Review. */
-  const nextMistake=()=>{if(!drillStep(1)){const n=(drillPlayRef.current||[]).length;const fixed=Object.keys(drillSolvedRef.current||{}).length;setDrillEnd({n,fixed:Math.min(fixed,n),kind:drillKindRef.current,famous:drillKindRef.current==='brilliant'&&(drillPlayRef.current||[]).some(i=>((mistakeQueueRef.current||[])[i]||{}).who)});}};
+  const nextMistake=()=>{if(!drillStep(1)){const n=(drillPlayRef.current||[]).length;const fixed=Object.keys(drillSolvedRef.current||{}).length;
+    /* DR7: how many of the cards fixed in this visit wait for one more showing, so the end card can say that they come back */
+    const _t=dayNo(Date.now()),back=drillKindRef.current!=='mistake'?0:(drillPlayRef.current||[]).filter(i=>{const c=(drillSolvedRef.current||{})[i]&&(mistakeQueueRef.current||[])[i];return !!c&&(myMistakesRef.current||[]).some(x=>x&&x.fen===c.fen&&againState(x,_t)==='wait');}).length;
+    setDrillEnd({n,fixed:Math.min(fixed,n),back,kind:drillKindRef.current,famous:drillKindRef.current==='brilliant'&&(drillPlayRef.current||[]).some(i=>((mistakeQueueRef.current||[])[i]||{}).who)});}};
   /* PREV IS INERT AT THE FRONT, NOT AN EXIT, and the asymmetry with Next is deliberate: Next falling off
      the END of the queue is a completion, so leaving the drill is the right answer there. Falling off the
      FRONT is not an event at all - he is on card 1 and asked to go back - so the control is disabled and
      visibly inert [TC-R37 (a)] instead of throwing him out of the drill he is working. */
   const prevMistake=()=>{drillStep(-1);};
   const exitMistakes=()=>{setDrillEnd(null);setMistakeMode(false);setCurPuz(null);setPzView('roadmap');setMode('analyze');};
-  useEffect(()=>{if(mistakeMode&&puzSolved&&!drillGradedAcceptRef.current&&drillKindRef.current==='mistake'){const q=mistakeQueueRef.current||[];const cur=q[mistakeIdxRef.current];if(cur)setMyMistakes(prev=>prev.filter(x=>x.fen!==cur.fen));}},[puzSolved,mistakeMode]);
+  /* DR7: a card used to leave the store here at its first right answer; now it waits for one more showing and goes after that (mistakeRight) */
+  useEffect(()=>{if(mistakeMode&&puzSolved&&!drillGradedAcceptRef.current&&drillKindRef.current==='mistake'){const q=mistakeQueueRef.current||[];const cur=q[mistakeIdxRef.current];if(cur){const now=Date.now(),shown=pzShownRef.current;setMyMistakes(prev=>mistakeRight(prev,cur.fen,now,shown));}}},[puzSolved,mistakeMode]);
   const curAnno=inReview&&ply>0?review.analysis[ply-1]:null;
   /* #464: what the current ply is PRESENTED as, by the same rule the summary counts with. */
   const curCls=curAnno?effCls(curAnno.cls,ply-1,(review&&review.summary&&review.summary.book)||0):null;
@@ -16704,12 +16739,13 @@ function AppMain(){
               PGN box, each a 46px card with its icon and its name; one alone takes the row. Their sentences (the count of positions, 'find the
               move you missed', the Brilliant counts) are kept in the button for a screen reader, not painted. The Famous tile is no longer a row
               of the games box (batch 13 q2 put it there to keep the page fitting): it is a practice card like the other. */}
-          {(myMistakes.length>0||brilTileOn())&&(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
-          {myMistakes.length>0&&(<button data-ct="mistakes-tile" onClick={startMistakes} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:vp.w<360?'4px 10px':'4px 10px 4px 4px',borderRadius:14,background:'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,.45)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX}}>
+          {(mkDue.length>0||brilTileOn())&&(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
+          {mkDue.length>0&&(<button data-ct="mistakes-tile" onClick={startMistakes} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:vp.w<360?'4px 10px':'4px 10px 4px 4px',borderRadius:14,background:'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,.45)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX}}>
             {vp.w>=360&&<span aria-hidden="true" style={{flexShrink:0,width:36,height:36,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 4px 12px rgba(180,83,9,.4)'}}>🎯</span>}{/* under 360 wide the two cards keep their names on two lines by dropping the icon square */}
             <span style={{flex:1,minWidth:0}}>
               <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:1.2}}>Practice your mistakes</span>
-              <span style={SR_ONLY}>{' '+(mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games · find the move you missed'):('None of your '+myMistakes.length+' saved position'+(myMistakes.length>1?'s':'')+' can be played yet'))}</span>
+              {mkPlayN>0&&(<span data-ct="mistakes-due" style={{display:'block',fontSize:13,fontWeight:700,lineHeight:1.2,color:'#f7c98b',whiteSpace:'nowrap'}}>{mkPlayN+' due today'}</span>)}{/* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */}
+              <span style={SR_ONLY}>{' '+(mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games · find the move you missed'):('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet'))}</span>
             </span>
           </button>)}
           {/* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile shows for EVERYONE on Review, reading "Famous brilliant moves" until
@@ -18655,7 +18691,7 @@ function AppMain(){
             </div>)}
           </div>
           {_drill&&drillEnd&&(<div data-ct="drill-end" ref={drEndRef} data-tight={drEndRoom!=null?'1':undefined} role="status" style={{position:'absolute',left:0,right:0,top:0,minHeight:(drEndRoom!=null?drEndRoom:'100%'),boxSizing:'border-box',zIndex:31,boxShadow:'0 6px 18px rgba(0,0,0,.45)',background:'linear-gradient(rgba(123,216,143,.16),rgba(123,216,143,.16)),'+baseBg,border:'1px solid rgba(123,216,143,.45)',borderLeft:'4px solid #7bd88f',borderRadius:10,padding:(drEndRoom!=null?'5px 10px':'12px 13px'),display:'flex',flexDirection:'column',justifyContent:(drEndRoom!=null?'center':undefined),gap:(drEndRoom!=null?6:10)}}>
-            {drEndRoom!=null?<div style={{fontSize:14.5,fontWeight:800,color:'#aef0bd',lineHeight:'18px',whiteSpace:'nowrap'}}>{'🎉 All '+drillEnd.n+' done: you '+(drillEnd.kind==='brilliant'?'found ':'fixed ')+drillEnd.fixed}</div>:<div style={{fontSize:'clamp(14.5px,3.2vw,16px)',fontWeight:800,color:'#aef0bd',lineHeight:1.4}}>{'🎉 That\'s all '+drillEnd.n+(drillEnd.kind==='brilliant'?(drillEnd.famous?' brilliant moves':' of your brilliant moves'):' of your mistakes')+': you '+(drillEnd.kind==='brilliant'?'found ':'fixed ')+drillEnd.fixed+' of '+drillEnd.n+'.'}</div>}
+            {drEndRoom!=null?<div style={{fontSize:14.5,fontWeight:800,color:'#aef0bd',lineHeight:'18px',whiteSpace:'nowrap'}}>{'🎉 All '+drillEnd.n+' done: you '+(drillEnd.kind==='brilliant'?'found ':'fixed ')+drillEnd.fixed}</div>:<div style={{fontSize:'clamp(14.5px,3.2vw,16px)',fontWeight:800,color:'#aef0bd',lineHeight:1.4}}>{'🎉 That\'s all '+drillEnd.n+(drillEnd.kind==='brilliant'?(drillEnd.famous?' brilliant moves':' of your brilliant moves'):' of your mistakes')+': you '+(drillEnd.kind==='brilliant'?'found ':'fixed ')+drillEnd.fixed+' of '+drillEnd.n+'.'+(drillEnd.back>0?(' '+(drillEnd.back<drillEnd.fixed?(drillEnd.back+' of them come'+(drillEnd.back===1?'s':'')):drillEnd.fixed===1?'It comes':'They come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.'):'')/* DR7; where the card has no room for it the short words above stand */}</div>}
             <div style={{display:'flex',gap:8}}><button data-ct="drill-end-again" onClick={()=>{setDrillEnd(null);drillSolvedRef.current={};drillGo(0);}} style={{...btn('rgba(255,255,255,.1)','1px solid rgba(255,255,255,.25)','#fff'),flex:1,minHeight:44}}>↻ Go again</button><button data-ct="drill-end-review" onClick={exitMistakes} style={{...btn('#4a6741','none','#fff'),flex:1,minHeight:44,fontWeight:800}}>‹ Review</button></div>
           </div>)}
           </div>

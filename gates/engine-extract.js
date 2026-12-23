@@ -83,7 +83,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // #555 B2 job 38 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01): the type every saved mistake card carries, so gate 990-mistake-types runs the shipped function over real cards (no apostrophe here, gate 79 X1)
   'MISTAKE_TYPES','MISTAKE_TYPES_V','MISTAKE_TYPE_OF','mistakeType','mistakeUntyped','typeMistakes',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
-  'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList'];
+  'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
+  // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)
+  'AGAIN_MIN','AGAIN_MAX','dayNo','againDays','againState','mistakesDue','againAt','mistakeRight','mistakeWrong'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

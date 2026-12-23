@@ -204,7 +204,7 @@ L.run(async()=>{
   // The SECOND instance of the class. #459 closed the graded-accept path on this drill; the credit itself
   // was still being banked here on main, because the guard it added keys on how the accept was reached.
   const mis=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_mymistakes')||'[]'));
-  L.say(mis.length>=1,'TC-R42 B0 INSTRUMENT: a mistakes card is still available to drill (the mistakes drill DELETES its card on solve, which is exactly why this instance is bounded and the brilliancies one is not)',{available:mis.length});
+  L.say(mis.length>=1,'TC-R42 B0 INSTRUMENT: a mistakes card is still available to drill (a card solved in the mistakes drill leaves the drill - for 3 to 7 days since batch 18 DR7, for good before it - which is exactly why this instance is bounded and the brilliancies one is not)',{available:mis.length});
   if(mis.length>=1){
     await b.home();await b.settle(500);
     await b.tile('Review');await b.settle(900);
