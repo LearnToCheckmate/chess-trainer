@@ -131,6 +131,10 @@ As a player who just finished a game on chess.com, I paste its PGN and get a rev
   moves in them, codes, marks, clock notes, results in odd places, a second game after it. Where the text cannot be followed (a bracket that
   never closes, a missing or repeated move, a word that is not a move) the reader stops there and the review says where and why; it never plays a
   move that is not the game's. The games his accounts hold come out letter for letter as before. (TC-RV54a, TC-RV54b; RV54, batch 18)
+- A pasted game stays in Your games: one card under the word Pasted, with its names, result, date and its review's counts, there after the app is
+  closed and opened again. A tap opens its kept review with nothing analysed again; pasting it again does not list it twice, nor does a game that
+  an account's list already holds; the bin on the card asks before it removes it. It counts as nobody's game: not in his reviewed games, his
+  Brilliant moves or his mistakes drill. (TC-RV57a, TC-RV57b; RV57, batch 18, his pick of 23 Dec 2026)
 
 ### US-R02 Games fetched from an account are kept, per account, across reloads
 As a player with several chess.com or Lichess accounts (or friends' accounts), every account I have fetched
