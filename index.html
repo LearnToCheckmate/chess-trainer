@@ -170,6 +170,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameJoin:function(c,meta){ return this._gameJoin ? this._gameJoin(c,meta) : Promise.reject(new Error('cloud-not-ready')); },
       gameWatch:function(id,cb){ return this._gameWatch ? this._gameWatch(id,cb) : function(){}; },
       gamePush:function(id,d){ return this._gamePush ? this._gamePush(id,d) : Promise.resolve(); },
+      /* ON5 (batch 18), TEMPORARY - the online move delay readout (chess.jsx odRef), called only with the developer switch on:
+         srvStamp is the server-timestamp marker a mover adds to its move as dbg.at; clockProbe measures this device's clock against the server's. */
+      srvStamp:function(){ return this._srvStamp ? this._srvStamp() : null; },
+      clockProbe:function(id){ return this._clockProbe ? this._clockProbe(id) : Promise.resolve(null); },
       gameChat:function(id,m){ return this._gameChat ? this._gameChat(id,m) : Promise.resolve(); },
       gameLeave:function(){ return this._gameLeave ? this._gameLeave() : undefined; },
       gameList:function(){ return this._gameList ? this._gameList() : Promise.resolve([]); },
@@ -345,6 +349,21 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(ng||!nc) ps.push(updateDoc(doc(db,'games',id), Object.assign({}, g, {updatedAt:Date.now()})));
         return Promise.all(ps); };
       C._gameChat  = function(id,m){ return updateDoc(doc(db,'games',id), {chat:arrayUnion(m)}); };
+      /* ON5 (batch 18), TEMPORARY: the two pieces the move delay readout needs from the cloud. Neither runs unless the developer switch is
+         on. clockProbe writes a server timestamp to games/{id}/call/clock_<uid> (a document only the two players may read or write, and
+         one the game listener does not watch, so the opponent's phone hears nothing), times the write, reads the committed value back and
+         removes the document. It returns {t0,t1,srv}: this device's clock before the write and at its acknowledgement, and the server's.
+         serverTimestamp is NOT in this file's import list on purpose: a name the SDK did not export would stop this whole script, and with it
+         sign-in, for every player. The probe loads it on first use from the module this page already has (as the feedback note does with
+         Storage), so the worst a mistake here can do is leave the readout without a server time. Until a probe has run, srvStamp is null. */
+      let _odST=null;
+      C._srvStamp = function(){ try{ return _odST?_odST():null; }catch(e){ return null; } };
+      C._clockProbe = async function(id){ const u=auth.currentUser; if(!u||!id) return null;
+        if(!_odST){ const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"); if(typeof m.serverTimestamp!=='function') return null; _odST=m.serverTimestamp; }
+        const r=doc(db,'games',id,'call','clock_'+u.uid);
+        const t0=Date.now(); await setDoc(r,{at:_odST()}); const t1=Date.now(); const s=await getDoc(r); const v=s.exists()?s.data().at:null;
+        try{ deleteDoc(r).catch(function(){}); }catch(e){}
+        return {t0:t0,t1:t1,srv:(v&&typeof v.toMillis==='function')?v.toMillis():null}; };
       // ---- Tournaments (collection "tournaments") ----
       C._tourCreate = async function(d){ const u=auth.currentUser; if(!u) throw new Error('signin');
         const now=Date.now(); const data=Object.assign({}, d, {host:u.uid, createdAt:now, updatedAt:now, status:(d&&d.status)||'upcoming'});

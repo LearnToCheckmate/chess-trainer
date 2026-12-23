@@ -1,0 +1,49 @@
+{
+ "job": "online-play-measure-how-long-a-move-takes-to-reach-the-opponent-2026-12-20",
+ "about": "ON5 (batch 18): the online move delay readout behind the developer switch. Gate 426 plays an online game between two browsers through a stand-in cloud whose server is the gate's own process, with White's clock 7.3 seconds behind and Black's 41.7 seconds ahead of the server's, and grades every TC-ON5 line at his phone 375x761 (all six cases) and at 320x568 (the off case, one move with the switch on, the offset and the board): with the switch off a move carries no dbg field, no probe is made and nothing is kept; with it on every move has a row with a time on both sides; the receiver's time is the server's own record of commit-to-delivery within 250 ms although the clocks are 49 seconds apart; the mover's ack and way-up are the server's record; a move from a sender whose switch is off prints no number; the board does not move. NOT COVERED, said rather than implied: index.html's _clockProbe and _srvStamp (the real Firestore server timestamp and its read-back) never run here, because Firestore is blocked on the build machine - the stand-in supplies both; no real network delay is measured; nothing here says why his moves were late. That is the two-phone step in claude/agents/ON5-move-delay-557.md.",
+ "gate": "gates/regress/426-online-move-delay-readout.js",
+ "checks": [
+  "(kunal761|se) TC-ON5-0[0-6] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "no-offset-correction",
+   "patch": "breaks/on5-no-offset-correction.diff",
+   "why": "the receiver's delay is this phone's clock less the server's commit time, with the measured offset left out: on phones whose clocks differ from the server's it prints tens of seconds (or a negative time) for a move that took one",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "no-row-for-a-received-move",
+   "patch": "breaks/on5-no-row-for-a-received-move.diff",
+   "why": "a move that arrives from the opponent is not recorded, so the receiving phone's readout shows nothing for it - the half of the measurement the job is for",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "records-with-the-switch-off",
+   "patch": "breaks/on5-records-with-the-switch-off.diff",
+   "why": "the recording runs whether or not the developer switch is on: every player's move carries the dbg field and moves played with the switch off are in the list when it is turned on",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

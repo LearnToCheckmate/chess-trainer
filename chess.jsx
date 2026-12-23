@@ -7454,7 +7454,7 @@ function AppMain(){
   const errLogRef=useRef([]);
   const diagRef=useRef({});
   const postReport=async(kind,payload)=>{if(!LOG_ENDPOINT)return;try{const C=window.CTCloud;const tok=(C&&C.idToken)?await C.idToken():null;if(!tok)return;fetch(LOG_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({kind,t:Date.now(),build:BUILD_INFO,...payload})}).catch(()=>{});}catch(e){}};
-  const collectDiagnostics=()=>{let d={...diagRef.current};try{d.ua=navigator.userAgent;d.innerW=window.innerWidth;d.innerH=window.innerHeight;d.scrollH=document.documentElement.scrollHeight;d.overflow=document.documentElement.scrollHeight>(window.__ctFullH||window.innerHeight)+4;   /* #550 item (1) follow-up (antagonist A round 1, A9): with the full-screen shell on, the page is the screen's height by design, not an overflow */}catch(e){}d.errs=errLogRef.current.slice(-10);try{d.plyLog=plyLogOnRef.current?plyLogRef.current.slice(-16):'off (turn on Layout readout to record)';}catch(e){}return JSON.stringify(d,null,2);};
+  const collectDiagnostics=()=>{let d={...diagRef.current};try{d.ua=navigator.userAgent;d.innerW=window.innerWidth;d.innerH=window.innerHeight;d.scrollH=document.documentElement.scrollHeight;d.overflow=document.documentElement.scrollHeight>(window.__ctFullH||window.innerHeight)+4;   /* #550 item (1) follow-up (antagonist A round 1, A9): with the full-screen shell on, the page is the screen's height by design, not an overflow */}catch(e){}d.errs=errLogRef.current.slice(-10);try{d.plyLog=plyLogOnRef.current?plyLogRef.current.slice(-16):'off (turn on Layout readout to record)';}catch(e){}try{if(odOnRef.current&&odRef.current.log.length)d.moveDelay={off:odRef.current.off,rtt:odRef.current.rtt,rows:odRef.current.log.slice(-16).map(e=>odRow(e).text)};}catch(e){}return JSON.stringify(d,null,2);};
   useEffect(()=>{
     const push=(o)=>{const a=errLogRef.current;a.push(o);if(a.length>20)a.shift();return o;};
     const onErr=(e)=>{try{postReport('error',push({t:Date.now(),msg:String((e&&e.message)||'error').slice(0,200),src:String((e&&e.filename)||'').slice(-60),line:e&&e.lineno,col:e&&e.colno,stack:String((e&&e.error&&e.error.stack)||'').slice(0,500),screen:diagRef.current.screen||'',build:BUILD_INFO}));}catch(_){}};
@@ -7735,6 +7735,59 @@ function AppMain(){
   /* Most ply changes arrive as setPly(p=>p+1), so the wrapper can only write "fn" - and the one thing the log
      exists to say is which ply it became. This resolves the last entry once the render has happened. */
   useEffect(()=>{if(!plyLogOnRef.current)return;const a=plyLogRef.current;const last=a[a.length-1];if(last&&last.to==='fn')last.to=ply;},[ply]);
+  /* ON5 (batch 18, B3), TEMPORARY, jobs/online-play-measure-how-long-a-move-takes-to-reach-the-opponent-2026-12-20: THE ONLINE MOVE DELAY
+     READOUT. Kunal reported 5 to 10 seconds before a move reached his opponent (20 Dec 2026). This MEASURES that and changes nothing
+     about how a move is sent or received. It is gated behind the same developer switch as the ply log (the Layout readout in the menu),
+     so for a player none of it exists: no field written, no probe, nothing kept.
+     What it records, with the switch on, per move of an online game:
+       the MOVER    'ack'  the milliseconds from handing the move to the cloud to the cloud's acknowledgement (this phone's own
+                    stopwatch, performance.now, so no clock is trusted), and 'to server' = the server's commit time less the send time.
+       the RECEIVER 'after server' = the time the move ARRIVED here less the time the SERVER committed it.
+     The two phones' clocks are never compared with each other. Each phone measures its OWN offset to the server's clock (offset =
+     server time - this phone's Date.now()) by a probe when the game connects: it writes a server timestamp, reads it back, and takes the
+     server time against the midpoint of the round trip; the error is at most half that round trip. Every move this phone sends is one
+     more sample, and the sample with the SHORTEST round trip is the one kept (a slow sample is a bad clock reading). The server's commit
+     time rides on the move itself as dbg:{n,at:<server timestamp>}, written ONLY by a mover whose switch is on, so the receiver shows a
+     time only when the sender's switch is on too. The text prints in the Layout readout block inside the menu sheet, so it takes no
+     board height and moves no row. Gate: gates/regress/426-online-move-delay-readout.js. */
+  const odOnRef=useRef(false);
+  const odRef=useRef({off:null,rtt:null,log:[],seen:-1,gid:null});
+  const [,setOdTick]=useState(0);
+  const odMs=(v)=>{try{if(typeof v==='number'&&isFinite(v))return v;if(v&&typeof v.toMillis==='function')return v.toMillis();if(v&&typeof v.seconds==='number')return v.seconds*1000+Math.round((v.nanoseconds||0)/1e6);}catch(e){}return null;};
+  const odPerf=()=>(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+  const odSample=(t0,t1,srv)=>{const o=odRef.current;const rtt=t1-t0;if(!(rtt>=0)||typeof srv!=='number')return;if(o.off==null||rtt<=o.rtt){o.off=srv-(t0+t1)/2;o.rtt=rtt;}};
+  const odSettle=(e)=>{if(e&&!e.sampled&&e.srv!=null&&e.t1!=null){e.sampled=true;odSample(e.t0,e.t1,e.srv);}};
+  const odProbe=(id)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!odOnRef.current||!C||typeof C.clockProbe!=='function'||!id)return;
+    try{const p=C.clockProbe(id);if(p&&p.then)p.then(r=>{if(!odOnRef.current||!r)return;const srv=odMs(r.srv);if(srv==null||typeof r.t0!=='number'||typeof r.t1!=='number')return;odSample(r.t0,r.t1,srv);setOdTick(x=>x+1);},()=>{});}catch(e){}};
+  /* the mover: called from the online branch of doMove with the push it is about to send; returns the entry the acknowledgement closes */
+  const odSend=(id,push,san)=>{if(!odOnRef.current)return null;const o=odRef.current,C=window.CTCloud;const n=(push.moves||[]).length;
+    if(o.gid!==id){o.gid=id;o.log=[];}
+    try{const st=(C&&typeof C.srvStamp==='function')?C.srvStamp():null;if(st)push.dbg={n:n,at:st};}catch(e){}   /* no marker yet (the first probe has not loaded it): the move goes exactly as it would with the switch off */
+    const e={n:n,san:san,side:'sent',t0:Date.now(),p0:odPerf(),t1:null,ack:null,srv:null,failed:false,sampled:false};o.log.push(e);if(o.log.length>40)o.log.shift();o.seen=n;return e;};
+  const odAck=(e,failed)=>{if(!e)return;e.ack=Math.round(odPerf()-e.p0);e.t1=Date.now();e.failed=!!failed;if(!failed)odSettle(e);setOdTick(x=>x+1);};
+  /* the receiver (and the mover's own server echo): called with every game snapshot the cloud delivers, before the app takes it */
+  const odNote=(id,d)=>{if(!odOnRef.current||!d)return;const o=odRef.current;const now=Date.now();const mv=Array.isArray(d.moves)?d.moves:[];const n=mv.length;
+    if(o.gid!==id){o.gid=id;o.log=[];o.seen=n;return;}   /* the first snapshot of a game is the game as it stands, not a move arriving */
+    if(n<o.seen){o.log=[];o.seen=n;return;}               /* a rematch starts the list again */
+    const srv=(d.dbg&&d.dbg.n===n)?odMs(d.dbg.at):null;
+    const own=o.log.find(x=>x.side==='sent'&&x.n===n);
+    if(own){if(own.srv==null&&srv!=null){own.srv=srv;odSettle(own);setOdTick(x=>x+1);}return;}
+    if(n>o.seen){o.log.push({n:n,san:mv[n-1],side:'got',at:now,srv:srv});if(o.log.length>40)o.log.shift();o.seen=n;setOdTick(x=>x+1);}
+    else{const g=o.log.find(x=>x.side==='got'&&x.n===n);if(g&&g.srv==null&&srv!=null){g.srv=srv;setOdTick(x=>x+1);}}};
+  /* what the readout prints for one entry: ms is the headline number (ack for a sent move, after-server for a received one) */
+  const odRow=(e)=>{const o=odRef.current;const nm=Math.ceil(e.n/2)+(e.n%2?'.':'...')+(e.san||'');
+    if(e.side==='sent'){const up=(e.srv!=null&&o.off!=null)?Math.round(e.srv-(e.t0+o.off)):null;
+      return {ms:e.ack,up:up,text:nm+' sent: '+(e.ack==null?'waiting for the ack':((e.failed?'FAILED after ':'ack ')+e.ack+'ms'))+(up!=null?(', to server '+up+'ms'):'')};}
+    const dl=(e.srv!=null&&o.off!=null)?Math.round(e.at+o.off-e.srv):null;
+    return {ms:dl,up:null,text:nm+' got: '+(dl!=null?(dl+'ms after server'):(e.srv==null?"no server time (sender's readout is off)":'clock offset not measured yet'))};};
+  useEffect(()=>{
+    const on=!!(layoutInfo||layoutGrid);odOnRef.current=on;
+    if(!on){odRef.current={off:null,rtt:null,log:[],seen:-1,gid:null};return;}
+    const id=(opponent==='online'&&onlineGame&&onlineGame.id&&onlineGame.status==='active')?onlineGame.id:null;if(!id)return;
+    const o=odRef.current;if(o.gid!==id){o.gid=id;o.log=[];o.seen=(onlineGame.moves||[]).length;}
+    odProbe(id);const t1=setTimeout(()=>odProbe(id),900),t2=setTimeout(()=>odProbe(id),1800);   /* three readings; the shortest round trip is kept */
+    return()=>{clearTimeout(t1);clearTimeout(t2);};
+  },[layoutInfo,layoutGrid,opponent,onlineGame&&onlineGame.id,onlineGame&&onlineGame.status]);
   const [revAuto,setRevAuto]=useState(false);
   const [analyzing,setAnalyzing]=useState(false);
   const [progress,setProgress]=useState(0);
@@ -11644,7 +11697,8 @@ function AppMain(){
          (there is no server game logic). Both clients render the result from the pushed record, so they cannot disagree. */
       else if(insufficientMaterial(ng.board)){push.result='1/2-1/2';push.status='over';push.endBy='material';}
       else if(deadPosition(ng)){push.result='1/2-1/2';push.status='over';push.endBy='dead';}
-      if(window.CTCloud)window.CTCloud.gamePush(og.id,push).catch(err=>{const c=(err&&(err.code||err.message))||'error';void c;setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');   /* #550: no message asks a player to change the database rules */});
+      const _od=odOnRef.current?odSend(og.id,push,san):null;   /* ON5 (temporary): the move delay readout, only with the developer switch on */
+      if(window.CTCloud){const _pp=window.CTCloud.gamePush(og.id,push);if(_od&&_pp&&_pp.then)_pp.then(()=>odAck(_od,false),()=>odAck(_od,true));_pp.catch(err=>{const c=(err&&(err.code||err.message))||'error';void c;setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');   /* #550: no message asks a player to change the database rules */});}
       repaint();return;
     }
     if(modeRef.current==='analyze'&&anaModeRef.current){setAnaHist(h=>[...h,g]);const _ng=makeMove(g,mv);setAnaFwd(f=>(f.length&&toFEN(f[0])===toFEN(_ng))?f.slice(1):(f.length?[]:f));sfxMove(g,mv);setGame(_ng);setLastMv(mv);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
@@ -11942,7 +11996,7 @@ function AppMain(){
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
     setOnlineErr('');setOnlineInfo('Creating game…');
     try{const tc=timeCtrlRef.current||null;const r=await C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n});setMyColor(color);
-      C.gameWatch(r.id,d=>{if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
+      C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
       setOnlineInfo('');fullReset();
     }catch(e){setOnlineErr('Could not create the game. Try again.');setOnlineInfo('');}};
@@ -11955,11 +12009,11 @@ function AppMain(){
     if(code.length<4){setOnlineErr(raw.trim()?('That does not look like a game code: '+raw.trim()+'. It is 5 letters or numbers.'):'Enter the 5-character code your friend shared.');return;}
     setOnlineErr('');setOnlineInfo('Joining…');
     try{const r=await C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n});setMyColor(r.color);
-      C.gameWatch(r.id,d=>{if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
+      C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset();};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});fullReset();});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});fullReset();});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}setMyGamesLoading(true);try{const list=await C.gameList();setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
@@ -15596,6 +15650,13 @@ function AppMain(){
               <div>{/* #554 item 1: what each pass of index.html's shell fit saw (why, page, screen, top inset, answer), so a readout from his phone shows why it is on or off */'fit '+((typeof window!=='undefined'&&window.__ctFitLog)?(window.__ctFitLog.length>4?[window.__ctFitLog[0]].concat(window.__ctFitLog.slice(-3)):window.__ctFitLog).join(' | '):'n/a')}</div>
               <div>{'safe top '+safeTop+'  bottom '+safeBot+'  trim '+boardTrim}</div>
               <div>{'board '+Math.round(boardPx)+'  square '+SQ+'  gap '+Math.round((vw-boardPx)/2)+' each side'+(gridRect?('  painted '+Math.round(gridRect.w)+'x'+Math.round(gridRect.h)):'') /* #374: the painted height beside the computed width - Kunal's #372 recording showed rank 1 at 60% height at game over, which no width can show */}</div>
+              {/* ON5 (batch 18, B3), TEMPORARY: the online move delay, one line per move (see odRef). In the menu sheet, so no board height. */}
+              {opponent==='online'&&onlineGame&&(()=>{const o=odRef.current;const rows=o.log.slice(-8);
+                return(<div data-ct="od-readout" data-off={o.off==null?'':String(Math.round(o.off))} data-rtt={o.rtt==null?'':String(Math.round(o.rtt))} style={{opacity:.92}}>
+                  <div>{'move delay  '+(o.off==null?'server clock not measured yet':('this clock is '+(Math.abs(o.off)<50?'level with':((Math.abs(Math.round(o.off/100)/10))+'s '+(o.off>0?'behind':'ahead of')))+' the server (within '+Math.max(1,Math.round(o.rtt/2))+'ms)'))}</div>
+                  {rows.length===0&&<div>no move yet since the readout was switched on</div>}
+                  {rows.map(e=>{const r=odRow(e);return <div key={e.side+e.n} data-ct="od-row" data-n={e.n} data-side={e.side} data-ms={r.ms==null?'':String(r.ms)} data-up={r.up==null?'':String(r.up)}>{r.text}</div>;})}
+                </div>);})()}
               {plyLogRef.current.length>0&&<div style={{opacity:.85}}>{'ply log '+plyLogRef.current.slice(-3).map(x=>x.to+(x.sinceInput>=0?('@'+(x.sinceInput>1500?'NO-INPUT-':'')+Math.round(x.sinceInput/100)/10+'s'):'')).join('  ')}</div>}{/* #375: the last three ply changes and how long after the last touch each one happened - k12 */}
               <div>{'mode '+mode+'  wide '+(wide?1:0)+'  edge '+(_edge?1:0)+'  compact '+(revCompact?1:0)+(mode==='puzzle'?('  pzstack '+pzStackH):'')}</div>
               <div>{'eval '+(hideEval?'off':(evalUnder?'above':'left'))+'  moves '+(movesOpen?'open':'shut')+'  build '+(typeof __BUILD__!=='undefined'?__BUILD__:'?')}</div>

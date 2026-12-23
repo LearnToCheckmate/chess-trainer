@@ -261,3 +261,4 @@
 348	347	raise	2026-12-23	557	build__1797783639411	RV10 (batch 18, B1): gate 424, the server grades a move as the app does on the same recorded games (close part 3 of the server review job)	-	bee0871d6763
 349	348	raise	2026-12-23	557	build__1797783639411	QA8 merge: gate 425 joins the required set beside RV10 gate 424	-	eb6ebf6d2364
 350	349	raise	2026-12-23	557	build__1797783639411	LS14 merge: gate 409 joins the required set	-	a2a7d8eeadee
+351	350	raise	2026-12-23	557	build__1797783639411	ON5 merge: gate 426 joins the required set	-	8cf70724f109
