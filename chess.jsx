@@ -9814,9 +9814,12 @@ function AppMain(){
      Home counted the day's lesson and two puzzles (Today 1 of 3) while Puzzles, the coach and Review's wait screen counted to five out of ct_daily.count, where a finished
      lesson is one too: after one lesson and no puzzle Home said 1 of 3, Puzzles 1 / 5 and the coach four more puzzles. Every screen that shows the day's goal or the day
      streak reads it here: L the lesson, P1 and P2 the two puzzles, n how many of the three are done, left what is still to do, in words. ct_daily.count is still kept and
-     shown nowhere. */
-  const today3=()=>{const d=(daily3&&daily3.date===dstr(new Date()))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
-    return {L,P1,P2,n,done:n===3,streak:(daily&&daily.streak)||0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ')};};
+     shown nowhere.
+     HM20 (#557, batch 18 B13; jobs/an-ended-day-streak-is-not-shown-2026-12-23, seen while PZ16 was built): A DAY STREAK COUNTS WHILE IT STANDS. ct_daily keeps the last day's number until the
+     next lesson or puzzle writes a new one, so two days after his last one Home, Puzzles and the coach still said '7-day streak' and 'any one keeps your streak', and that next one made it 1.
+     It stands while its last day is today or yesterday, the test bumpDaily makes; after that the card says Start a streak, as for somebody new. */
+  const today3=()=>{const now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const stands=!!daily&&(daily.date===dstr(now)||daily.date===dstr(y));const d=(daily3&&daily3.date===dstr(now))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
+    return {L,P1,P2,n,done:n===3,streak:stands?(daily.streak||0):0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ')};};
   /* HM19 (#557, batch 18 B13; jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23, the review screens reader's finding 14): NO LESSON
      STARTED IS A QUESTION OF ITS OWN. The streak card asked the New here card's - has the app been used at all - so a player with one solved puzzle, or one mistake card, and no
      lesson yet was sent to Discover, 166 lessons to choose from. A lesson has been started once one was opened (the last lesson), watched to its end, banked, or learned in

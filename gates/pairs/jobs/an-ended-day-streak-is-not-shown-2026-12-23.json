@@ -1,0 +1,49 @@
+{
+ "job": "an-ended-day-streak-is-not-shown-2026-12-23",
+ "about": "HM20 (#557, batch 18 B13; seen while PZ16 was built, the lead's word of 23 Dec): the day streak on Home, Puzzles and the coach counts only while it stands, that is while its last day is today or yesterday; after that Home's card says Start a streak. Gate 537, every line, in New York's time zone: his phone (375x761 with 51,31) reads the three screens with the last day today, yesterday, two, three and forty days back, solves a puzzle by hand and passes his midnight with the app open; 320x568, 812x375 with his real side insets and 1280x800 read today and two days back. NOT COVERED: a phone carried to another time zone, and his look on his phone.",
+ "gate": "gates/regress/537-an-ended-day-streak-is-not-shown.js",
+ "checks": [
+  "TC-HM20[a-g] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "812x375-insets",
+   "match": "^w812h375r "
+  },
+  {
+   "name": "1280x800",
+   "match": "^w1280h800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "an-ended-streak-keeps-its-number",
+   "patch": "breaks/537-an-ended-streak-keeps-its-number.diff",
+   "why": "the tree before: the last day's number is shown however long ago that day was",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375-insets",
+    "1280x800"
+   ]
+  },
+  {
+   "name": "yesterdays-streak-is-dropped-too",
+   "patch": "breaks/537-yesterdays-streak-is-dropped-too.diff",
+   "why": "the streak is shown only on a day that already has its lesson or puzzle, so a streak he can still keep looks lost every morning",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}
