@@ -257,3 +257,4 @@
 341	340	raise	2026-12-22	557	build__1797783639411	RV46 part 1 (batch 18, B4): gate 418, a game in progress keeps its stored review and adds only the new moves	-	f6e56c50a8eb
 344	341	raise	2026-12-22	557	build__1797783639411	LY21 (batch 18, B3) with LY24 short phones and PZ9: gates 406, 408, 415	-	08a1828373ea
 346	344	raise	2026-12-23	557	build__1797783639411	QA38 merge: gates 419 and 420 join the required set beside LY21/LY24/PZ9 406/408/415	-	b6f42ef5fb9e
+347	346	raise	2026-12-23	557	build__1797783639411	batch 18 B6 LY27: gate 422 (smallest text is 12, board letters on one rule)	-	982e0a6fef92
