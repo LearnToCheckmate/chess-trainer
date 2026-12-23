@@ -13794,7 +13794,7 @@ function AppMain(){
   /* #548 item (109): ENTER the analysis board once the one-position review is on screen. Declared AFTER the [ply] effect above on
      purpose: that one turns analysis off on every ply change, and setPly(0) is one, so this must run later in the same flush. */
   useEffect(()=>{const d=drillAnaRef.current;if(!d||!d.pending||!review||!review.fromDrill||mode!=='analyze')return;d.pending=false;
-    setShowBest(false);bestLineTokenRef.current++;setAnim(null);setSlideFromHide(false);setBestLineBoard(null);anaStart(d);if(!anaModeRef.current&&engPreAnaRef.current===null)engPreAnaRef.current=engOn;anaModeRef.current=true;setAnaMode(true);setEngOn(true);repaint();},[review,mode,ply]);
+    setShowBest(false);bestLineTokenRef.current++;setAnim(null);setSlideFromHide(false);setBestLineBoard(null);anaStart(d);if(engPreAnaRef.current===null&&(d.eng!==undefined||!anaModeRef.current))engPreAnaRef.current=d.eng!==undefined?d.eng:engOn;anaModeRef.current=true;setAnaMode(true);setEngOn(true);repaint();},[review,mode,ply]);
   // and if he leaves by any other door (a tab), the one-position review is not left behind as "the game" on the Review tab
   useEffect(()=>{if(review&&review.fromDrill&&mode!=='analyze'){const d=dropAnaBoard();if(d&&!d.lesson&&typeof d.flip==='boolean')setFlip(d.flip);if(d&&d.ready)setRevReady(d.ready);}},[mode]);
 
@@ -14854,8 +14854,9 @@ function AppMain(){
     if(!P.length||toFEN(P[P.length-1])!==toFEN(at))P=[{...at,history:[]}];   /* its moves do not lead to this board: the board alone */
     const _pm=pgnMovesFrom(P[P.length-1].history.map(x=>x.san),f0||null);   /* Copy PGN on the board copies the line */
     setDemoPlaying(false);const z={};GRADE_LADDER.forEach(x=>{z[x[0]]=0;});
-    drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,keep:{lpv,bub:lnBubOff,fin:finGone}}};
-    setRevAuto(false);setReview({positions:[P[0]],plies:[],headers:{},analysis:[],counts:z,openingName:null,summary:null,skills:null,pgn:_pm.text?(_pm.tags+(_pm.tags?'\n':'')+_pm.text):'',fromDrill:true,fromLesson:true,plyBase:P[0].turn==='b'?1:0});setReviewView('moves');setPly(0);
+    const d=drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,eng:engOn,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,keep:{lpv,bub:lnBubOff,fin:finGone}}};
+    setRevAuto(false);setReview({positions:[P[P.length-1]],plies:[],headers:{},analysis:[],counts:z,openingName:null,summary:null,skills:null,pgn:_pm.text?(_pm.tags+(_pm.tags?'\n':'')+_pm.text):'',fromDrill:true,fromLesson:true,plyBase:P[0].turn==='b'?1:0});setReviewView('moves');setPly(0);
+    anaStart(d);setAnaMode(true);setEngOn(true);   /* in the same step as the switch, so its first frame is the board at his move already (the effect that enters it does it again after the ply's own effect) */
     setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');};
   /* the lesson as he left it: its step, its board, its way round and what was folded or looked back at. A free run whose defender was still thinking comes back at his last turn, as a lesson opened again does. */
   const backToLesson=(L)=>{const op=LIB[L.idx];let g=L.game,lm=L.lastMv;

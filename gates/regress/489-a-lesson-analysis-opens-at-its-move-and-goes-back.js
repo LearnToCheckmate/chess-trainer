@@ -50,9 +50,11 @@ const at=(b)=>b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll(s)
   return {title:tx(q('[data-ct="top-title"]')),wait:!!q('[data-ct="ana-wait"]')||/Analyzing move \d+ of/.test(document.getElementById('root').innerText||''),sum:!!q('[data-ct="rev-summary"]'),lesson:!!q('[data-ct="lesson-note"]'),back,
     moves:mv.filter(e=>!e.dataset.ahead).map(e=>(e.innerText||'').trim()),ahead:mv.filter(e=>e.dataset.ahead).map(e=>(e.innerText||'').trim()),cur:mv.findIndex(e=>e.dataset.cur==='1'),nos:[...document.querySelectorAll('[data-ct="strip-no"]')].map(e=>(e.innerText||'').trim()),
     row:row?[...row.querySelectorAll('button')].map(e=>({n:e.getAttribute('aria-label')||tx(e),t:tx(e),cut:e.scrollWidth>e.clientWidth+1})):[]};});
-// a recorder of every frame: did the waiting screen or a summary paint at any time since it was started
-const watch=(b)=>b.page.evaluate(()=>{const W=window.__ls19={wait:0,sum:0,list:0,n:0,on:true};const f=()=>{W.n++;if(document.querySelector('[data-ct="ana-wait"]'))W.wait++;if(document.querySelector('[data-ct="rev-summary"]'))W.sum++;if(document.querySelector('textarea'))W.list++;if(W.on)requestAnimationFrame(f);};requestAnimationFrame(f);});
-const watched=(b)=>b.page.evaluate(()=>{const W=window.__ls19;W.on=false;return {wait:W.wait,sum:W.sum,list:W.list,n:W.n};});
+// a recorder of every frame since it was started: did the waiting screen or a summary paint, and did the board ever hold another position
+const watch=(b)=>b.page.evaluate(()=>{const W=window.__ls19={wait:0,sum:0,other:0,n:0,on:true};const sig=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  return g?[...g.children].slice(0,64).map(k=>{const i=k.querySelector('img');return i?i.src.length+'.'+i.src.slice(-30):'-';}).join(' '):null;};const s0=sig();
+  const f=()=>{W.n++;if(document.querySelector('[data-ct="ana-wait"]'))W.wait++;if(document.querySelector('[data-ct="rev-summary"]'))W.sum++;const s=sig();if(s!==s0)W.other++;if(W.on)requestAnimationFrame(f);};requestAnimationFrame(f);});
+const watched=(b)=>b.page.evaluate(()=>{const W=window.__ls19;W.on=false;return {wait:W.wait,sum:W.sum,other:W.other,n:W.n};});
 const boardUp=(b,ms)=>K.until(b,ms||4000,async()=>{const a=await at(b);return a.title==='Analysis'&&a.back?a:null;});
 const lessonUp=(b)=>K.until(b,3000,async()=>(await at(b)).lesson&&!(await at(b)).back);
 const goBack=async(b)=>{const a=await at(b);if(!a.back)throw new Error('no way back at the top left');await b.page.mouse.click(a.back.x,a.back.y);await b.settle(700);};
@@ -70,14 +72,14 @@ async function walkthrough(geo){
     await watch(b);const t0=Date.now();await D.tapAnalyze(b);const a=await boardUp(b,6000);const ms=Date.now()-t0;await b.settle(900);const w=await watched(b),a1=await at(b),s1=await K.seen(b);
     if(geo===FULL||geo==='w812h375')await shot(b,'557-ls19-analysis-'+(geo===FULL?'375x761':'812x375'));
     L.say(!!a&&w.wait===0&&w.sum===0&&!a1.wait&&!a1.sum,T+'one tap opens Analysis at once: no waiting screen and no summary on any frame ('+w.n+' frames read)',{title:a1.title,ms,watched:w});
-    L.say(!!s1&&sq(s1)===sq(l0.s),T+'on the position the lesson shows, the same way round',{diff:K.diff(l0.s,s1)});
+    L.say(!!s1&&sq(s1)===sq(l0.s)&&w.other===0,T+'on the position the lesson shows, the same way round, and no frame shows another',{diff:K.diff(l0.s,s1),watched:w});
     L.say(a1.moves.join(' ')==='e4 e5 Nf3 Nc6'&&a1.cur===3&&a1.ahead.length===0,T+'the moves that led to it are in the move list, the last one marked',{moves:a1.moves,cur:a1.cur,nos:a1.nos});
     L.say(!!a1.back&&a1.back.n==='Back to the lesson'&&a1.back.in&&a1.back.w>=44&&a1.back.h>=44&&a1.back.hit,T+'the arrow at the top left says Back to the lesson, whole, 44 and under the finger',a1.back);
     L.say(a1.row.length>=3&&a1.row.every(x=>!x.cut)&&a1.row.some(x=>x.n==='Back to the lesson'),T+'and so does the button at the end of its row, its words whole',a1.row);
     await b.move('f1','c4',500);const a2=await at(b),s2=await K.seen(b);await rowBtn(b,'Back to the lesson\'s position').catch(()=>{});const a3=await at(b),s3=await K.seen(b);
     L.say(a2.moves.join(' ')==='e4 e5 Nf3 Nc6 Bc4'&&sq(s2)!==sq(l0.s)&&a3.moves.join(' ')==='e4 e5 Nf3 Nc6'&&sq(s3)===sq(l0.s),T+'another move can be tried, and Reset brings the lesson\'s position back',{tried:a2.moves,reset:a3.moves});
-    await b.move('f1','b5',500);await goBack(b);const up=await lessonUp(b);const n1=await D.noteText(b),p1=await D.demoPly(b),s4=await K.seen(b);await b.settle(1900);const p2=await D.demoPly(b),lab=await D.playBtnLabel(b);
-    L.say(!!up&&p1===4&&n1===l0.note&&sq(s4)===sq(l0.s),T+'back: the lesson at the same move, with its note and its position',{ply:p1,note:(n1||'').slice(0,60),diff:K.diff(l0.s,s4)});
+    await b.move('f1','b5',500);await rowBtn(b,'Back to the lesson\'s position');await watch(b);await goBack(b);const up=await lessonUp(b);await b.settle(300);const wb=await watched(b);const n1=await D.noteText(b),p1=await D.demoPly(b),s4=await K.seen(b);await b.settle(1900);const p2=await D.demoPly(b),lab=await D.playBtnLabel(b);
+    L.say(!!up&&p1===4&&n1===l0.note&&sq(s4)===sq(l0.s)&&wb.other===0,T+'back: the lesson at the same move, with its note and its position, on every frame',{ply:p1,note:(n1||'').slice(0,60),diff:K.diff(l0.s,s4),watched:wb});
     L.say(p2===4&&lab==='\u25b6',T+'and it waits there, as he left it',{ply:p2,button:lab});
     await D.fwd(b,1);const p3=await D.demoPly(b);L.say(p3===5,T+'it goes on from there',{ply:p3});
   }catch(e){arm(T,e);}
