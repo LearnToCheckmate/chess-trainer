@@ -1407,8 +1407,9 @@ const snapM=(b)=>b.page.evaluate(()=>{
     clk:[...document.querySelectorAll('div')].filter(e=>!e.children.length&&/^\d+:\d\d$/.test((e.innerText||'').trim())&&/monospace/.test(getComputedStyle(e).fontFamily)).map(e=>(e.innerText||'').trim()),
     pieces:cells.filter(Boolean).length,cells:cells.join(',')};});
 const movedM=(x,y)=>{const a=x.cells.split(','),c=y.cells.split(',');return a.length!==c.length?-1:a.filter((v,i)=>v!==c[i]).length;};   // how many of the 64 squares hold something else
-// the keyboard's way to a control: Tab until the focused one carries this name, then Enter. The presses it took, or 0 when it was not reached.
-async function keyTo(b,re,cap){for(let i=1;i<=cap;i++){await b.page.keyboard.press('Tab');
+// the keyboard's way to a control: Shift and Tab until the focused one carries this name, then Enter (backwards, because the board he last touched comes after both
+// controls in the page). The presses it took, or 0 when it was not reached.
+async function keyTo(b,re,cap){for(let i=1;i<=cap;i++){await b.page.keyboard.press('Shift+Tab');
   if(await b.page.evaluate((src)=>{const e=document.activeElement;return !!e&&e!==document.body&&new RegExp(src).test((e.innerText||'').trim()||e.getAttribute('aria-label')||'');},re.source)){await b.page.keyboard.press('Enter');return i;}}
   return 0;}
 async function resignByKeys(b){
