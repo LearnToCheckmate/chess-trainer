@@ -1,8 +1,8 @@
 'use strict';
 // GEOMETRY [batch 18 B10, RV54]: his phone (kunal761, 375x761, R19) and it sideways (w812h375). The reader is the same on every screen (it never sees one);
 // the two sizes are where the pasted game's review is opened and read back.
-// INPUT SPACE: 99 hand-written texts (gates/drive/pgn-texts.js: side lines one, two, three and five deep, comments with brackets and moves in them,
-// ; and % lines, $ codes, marks, clocks, results in odd places, two games, a phone's and a book's ways of writing a move, and 21 broken texts), his own
+// INPUT SPACE: 100 hand-written texts (gates/drive/pgn-texts.js: side lines one, two, three and five deep, comments with brackets and moves in them,
+// ; and % lines, $ codes, marks, clocks, results in odd places, two games, a phone's and a book's ways of writing a move, 22 broken texts and 6 with no game to play), his own
 // games in the repository with side lines and comments made around them, those same texts broken in eleven ways, and his games as chess.com gives them.
 // NEVER VISITS: his phone's own stored games (what is in the repository stands for them), a game typed in another language's piece letters (it stops at
 // the first one and says so).
@@ -26,6 +26,7 @@
 //  TC-RV54-i zero app errors.
 // KNOW ITS LIMIT: a text that simply ends early, or loses its last move with nothing after it to show that, says nothing and cannot (TC-RV54-d counts
 // those apart); a move put in another's place that happens to fit is that move.
+// CONTROL-RECORD: 2ce9e186 2026-12-23 total=13 red=7 scope=env:CT_G447_ONLY=text,made,his how=RV54, the reader before it put back in parsePGN's place (one pattern, the innermost brackets only; break rv54-the-reader-before-is-back): 35 of 72 whole texts read right (the audit's two games, side lines three and five deep and comments with brackets among the wrong ones), 3 of 22 broken texts stopped where they should, 0 of 16 of his games with side lines made around them, and 150 broken copies with moves that are not the game's; his 81 games as they are and the server's copy stay green, as they should
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract.js');const X=require('../drive/pgn-texts.js');
 const readText=(p)=>{const st=E.pgnStart(p),s=E.parsePGN(p),r=E.loadSANs(s,st.game),c=E.pgnCut(r,st.plyBase||0);return {got:r.plies.map(x=>x.san),ok:r.ok,cut:c,s};};
