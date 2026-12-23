@@ -22,7 +22,7 @@ p{margin-top:12px;color:var(--soft);max-width:34em}.lead{font-size:20px;margin-t
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 34px;margin-top:24px;background:var(--ink);color:#fff;font-size:20px;font-weight:700;text-decoration:none;border-radius:4px}
 .go:hover{background:#343a42}.go:focus-visible,a:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 .small{font-size:16px;margin-top:14px}
-.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.stores a:not([href]){display:none}
+.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.stores a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:2px solid var(--ink);border-radius:4px;font-weight:700;font-size:17px;text-decoration:none}.stores a:not([href]){display:none}
 .sheet{position:relative;border:2px solid var(--ink);background:#fff}
 .sheet header{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--ink)}
 .sheet header span{padding:9px 14px 7px;font-size:14px;color:var(--soft)}.sheet header span+span{border-left:1px solid var(--rule)}
@@ -70,7 +70,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-fl
 <div class="in"><div class="name" data-app="name">Chess Trainer</div></div>
 <main>
 <div class="in hero">
-<div><h1>Learn from your own chess games</h1><p class="lead">Bring in a game you played and see, move by move, what was good, what was not, and why. Then practice the moves you missed.</p><a class="go" href="../">Open the app</a><p class="small">Free to start. No account needed.</p><div class="stores"><a class="store" data-store="google"></a><a class="store" data-store="apple"></a></div></div>
+<div><h1>Learn from your own chess games</h1><p class="lead">Bring in a game you played and see, move by move, what was good, what was not, and why. Then practice the moves you missed.</p><a class="go" href="../">Open the app</a><p class="small">Free to start. No account needed.</p><div class="stores"><a class="store" data-store="google">Get it on Google Play</a><a class="store" data-store="apple">Get it in the App Store</a></div></div>
 <div class="sheet" role="img" aria-label="An example game on a score sheet: White's fifth move is marked Brilliant, Black's answer a blunder, and it is mate two moves later">
 <header><span>White<b>Robin</b></span><span>Black<b>Sam</b></span></header>
 <div class="row"><table><tr><th>1</th><td>e4</td><td>e5</td></tr><tr><th>2</th><td>Nf3</td><td>d6</td></tr><tr><th>3</th><td>Bc4</td><td>Bg4</td></tr><tr><th>4</th><td>Nc3</td><td>g6</td></tr><tr><th>5</th><td><b class="br">Nxe5</b></td><td><b class="bl">Bxd1</b></td></tr><tr><th>6</th><td>Bxf7+</td><td>Ke7</td></tr><tr><th>7</th><td>Nd5#</td><td></td></tr></table>
