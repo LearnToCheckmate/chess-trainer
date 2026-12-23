@@ -7734,6 +7734,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
   const [lvp,setLvp]=useState(()=>({w:typeof window!=='undefined'?window.innerWidth:800,h:typeof window!=='undefined'?window.innerHeight:400}));
   useEffect(()=>{if(!land)return;const f=()=>setLvp(v=>(v.w===window.innerWidth&&v.h===window.innerHeight)?v:{w:window.innerWidth,h:window.innerHeight});f();window.addEventListener('resize',f);return()=>window.removeEventListener('resize',f);},[land]);
   const LB=land?Math.max(176,Math.floor(Math.min(lvp.h,lvp.w-16-240))):0;   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29): a board screen draws no tab bar, so no rail is reserved */
+  const tlRef=useRef(null);const [tlW,setTlW]=useState(0);useLayoutEffect(()=>{if(!land)return;const w=tlRef.current?Math.round(tlRef.current.clientWidth):0;if(w&&w!==tlW)setTlW(w);});   /* batch 18 LY30: the page's own width with both side strips off it, which the script cannot read from the window */
   const [tflip,setTflip]=useState(false);   /* batch 17 LY20 (his q6 = Desk 202 A): the Tactics row ends with Flip */
   const belowRef=useRef(null);const [belowH,setBelowH]=useState(0);const upRef=useRef(null);const [upH,setUpH]=useState(0);   /* #555 B2 one board height: upH is the card box's room ABOVE the board */
   const stratRef=useRef(null);const [stratMore,setStratMore]=useState(false);const stratCheck=()=>{const el=stratRef.current;setStratMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P2: the strategy text fades at its foot too
@@ -8036,7 +8037,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
        count row does not move between the tabs, as upright) and Previous, 'Idea N of M', Next. The words Previous and Next are drawn when the
        column has the room (330), else the triangles alone. */
     if(land){
-      const _sw=Math.min(520,lvp.w-LB-12-16);const _words=_sw>=330;
+      const _sw=Math.min(520,(tlW||lvp.w-16)-LB-12);const _words=_sw>=330;
       const _tri=(d,on)=>(<span style={{display:'flex',opacity:(_words&&!on)?.45:1}}><NavTri dir={d} size={22}/></span>);   /* PZ14: switched off, the arrow is the dimmer half and its word stays readable, as on Puzzles' row (PZ10) */
       const _nb=(ct,lbl,dir,on,fn)=>(<RowBtn ct={ct} label={lbl} dis={!on} soft={_words} flex={_words?'0 0 auto':'0 0 44px'} onClick={fn}>{dir==='left'&&_tri('left',on)}{_words&&<span style={{fontSize:14,fontWeight:700,padding:dir==='left'?'0 6px 0 4px':'0 4px 0 6px'}}>{dir==='left'?'Previous':'Next'}</span>}{dir==='right'&&_tri('right',on)}</RowBtn>);
       const _sNav=tab==='motifs'?(<>{_nb('tactics-prev','Previous motif','left',!mEnd.a,prevM)}
@@ -8048,7 +8049,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
       const _lg2={display:'grid',gridTemplateColumns:LB+'px minmax(0,520px)',justifyContent:'center',gridTemplateRows:'auto minmax(0,1fr) auto',columnGap:12,height:LB,alignItems:'stretch'};
       const _col={gridColumn:2,minWidth:0};
       const _cardS={...{background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:_tight?'8px 8px 6px':'8px 11px 6px' /* batch 18 LY31: 8 and 6, was 7 and 7 - the card clips, and the 44 tap area of the Tactics and Strategy tabs on its first line stands 8 above them */,color:'rgba(255,255,255,.9)'},flexShrink:1,minHeight:0,display:'flex',flexDirection:'column',overflow:'hidden'};   /* the card gives way before the status line and the rows: its idea scrolls (with the fade) */
-      return(<div data-ct="tactics-land" data-ts3="1" style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif",..._lg2}}>{mPickEl}{sPickEl}
+      return(<div ref={tlRef} data-ct="tactics-land" data-ts3="1" style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif",..._lg2}}>{mPickEl}{sPickEl}
         <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:6,height:TOP_SZ,marginBottom:6,position:'sticky',top:0,zIndex:5,..._col}}>
           <TopBack ct="tactics-back" onClick={onBack}/>
           <div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/>

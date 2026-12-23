@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 9c95ea22..08c1020b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8039,3 +8039,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+     if(land){
+-      const _sw=Math.min(520,(tlW||lvp.w-16)-LB-12);const _words=_sw>=330;
++      const _sw=Math.min(520,(lvp.w-16)-LB-12);const _words=_sw>=330;
+       const _tri=(d,on)=>(<span style={{display:'flex',opacity:(_words&&!on)?.45:1}}><NavTri dir={d} size={22}/></span>);   /* PZ14: switched off, the arrow is the dimmer half and its word stays readable, as on Puzzles' row (PZ10) */
