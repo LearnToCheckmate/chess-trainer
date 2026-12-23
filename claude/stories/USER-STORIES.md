@@ -3510,6 +3510,16 @@ As a player who follows others, I see my own games as mine, and nothing a review
 - While the app still asks whether an account is mine, its reviews put nothing in my drill, but what they found waits, also when I close the app. Yes brings it in at once; No drops it. (TC-RV65g, TC-RV65h, TC-RV65i, TC-RV65j)
 - That holds for a review made on the server, for Brilliants a new grading finds, and for an answer I give on my other phone. (TC-RV65k, TC-RV65l, TC-RV65m)
 
+### US-R340 My own account stays on the list, and new games are there when I look
+*Added in batch 18 (#557, builder seat B1), jobs/his-own-account-never-drops-out-and-new-games-come-when-he-comes-back-2026-12-23 (RV70), from the final read of the batch. With eight accounts listed a ninth took the first one off, his own, with all its games and without a word. New games were asked for only when Review was opened, not when he came back to the app with the list open, and a check that failed counted as done. The download button on the folded Add games row opened the whole panel, the accounts changed places while they were refreshed, and a game opened far down the list and closed left the list higher than it was.*
+As a player who plays on Chess.com and looks at my games here, I find my games, my accounts and my place as I left them, and what I have just played on top.
+- Eight accounts is the most. A ninth is not added, no account is taken off for it, and the screen says so and takes me to the list where I can remove one. (TC-RV70a, TC-RV70b, TC-RV70c)
+- When my two phones hold more than eight between them, my own stays, and the ones that left are named until I have read it. (TC-RV70l, TC-RV70m)
+- New games are asked for whenever the list comes up: from Home, from a review I close, and when I come back to the app with it open. Within five minutes of an answer nothing is asked twice; a check that failed does not count. (TC-RV70d, TC-RV70e, TC-RV70f, TC-RV70g, TC-RV70n)
+- The download button on the Add games row fetches, and the row stays as it is. (TC-RV70h, TC-RV70i)
+- My accounts keep their order while they are refreshed. (TC-RV70j)
+- A game I open far down the list and close leaves me where I was. (TC-RV70k)
+
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
 WHAT THIS SECTION IS, SAID PLAINLY. FEATURE-COVERAGE-550.md section 2 joins 55 features to stories, and 24 of them mapped to no story id at all
