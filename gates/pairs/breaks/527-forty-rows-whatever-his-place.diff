@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9976,5 +9976,5 @@
+   /* RV70: HE COMES BACK TO HIS PLACE ALSO BELOW ROW 40. A game opened further down took the list away, and it came back 40 rows long, so his place was past its end and he landed higher.
+      The first frame draws as many rows as his place needs, by the height a row had when he left (glDimsRef, read with his place). */
+-  const _glNeed=()=>{const d=glDimsRef.current;return (d&&d.n>0&&d.h>0&&glistPlaceRef.current>2)?Math.min(gPage,Math.ceil((glistPlaceRef.current+window.innerHeight)/(d.h/d.n))+1):0;};
++  const _glNeed=()=>{const d=glDimsRef.current;return (false/* BREAK: the list comes back forty rows long, wherever he was */&&d&&d.n>0&&d.h>0&&glistPlaceRef.current>2)?Math.min(gPage,Math.ceil((glistPlaceRef.current+window.innerHeight)/(d.h/d.n))+1):0;};
+   useEffect(()=>{if(!_glistOn){if(!glKept)setGRender(Math.max(GLIST_FIRST,_glNeed()));return;}if(gRender>=gPage||!_glHas)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,glKept,gRender,gPage,_glHas]);   /* #553 SPD-06; #555 B2: a kept list keeps its steps */
+   revNowRef.current=review;   /* #553: the open review, read by a deeper pass when it finishes */

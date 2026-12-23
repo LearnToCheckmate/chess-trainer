@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7fc4d60..759ae89 100644
+index 87f9631..88f019a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1062,5 +1062,5 @@ function syncMerge(k,lv,cv,lm,cm,mm){
+@@ -1063,5 +1063,5 @@ function syncMerge(k,lv,cv,lm,cm,mm){
      const s=JSON.stringify({...lo,count:Math.max(+lo.count||0,+co.count||0),streak:Math.max(+lo.streak||0,+co.streak||0)});return s===lv?null:s;}
    if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
 -    const ids={...(lo.ids||{}),...(co.ids||{})},ni=Object.keys(ids).length;   /* PZ17: the puzzles two phones counted on one day are put together, so neither counts one the other has, and two different ones are two steps */

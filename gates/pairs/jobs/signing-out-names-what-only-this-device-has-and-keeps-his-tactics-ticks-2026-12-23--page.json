@@ -1,0 +1,49 @@
+{
+ "job": "signing-out-names-what-only-this-device-has-and-keeps-his-tactics-ticks-2026-12-23",
+ "about": "batch 18 #557 B2, AC13, its half on the privacy page: gate 441 compared the page with the app one way only, so two new stores of his own things (the pasted games, the game in progress) came in and the page named neither. Every name the app stores under is now on one of the page's two lists or in the gate's table with what it is; the page says, in its list and under signing out, that both are only on the device; and with three pasted games and a game in progress the Sign out sheet names both before he taps, whole and readable at his phone, the small phone and sideways (TC-AC13a..c, gate 441).",
+ "gate": "gates/regress/441-the-privacy-page-says-what-is-synced.js",
+ "checks": [
+  "^TC-AC13[abc] ",
+  "^TC-AC6i "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-lists",
+   "match": "^TC-AC13[ab] "
+  },
+  {
+   "name": "his-phone",
+   "match": "^TC-(AC13c|AC6i) kunal761 "
+  },
+  {
+   "name": "a-small-phone",
+   "match": "^TC-(AC13c|AC6i) se "
+  },
+  {
+   "name": "sideways",
+   "match": "^TC-(AC13c|AC6i) w812h375-insets "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-new-store-nobody-named",
+   "patch": "breaks/441-a-new-store-nobody-named.diff",
+   "why": "the app stores something under a name that neither the page nor the gate's table knows",
+   "mustFailIn": [
+    "the-lists"
+   ]
+  },
+  {
+   "name": "the-sheet-says-nothing-of-them",
+   "patch": "breaks/473-the-sheet-says-nothing-of-them.diff",
+   "why": "the Sign out sheet does not name his pasted games and the game in progress",
+   "mustFailIn": [
+    "his-phone",
+    "a-small-phone",
+    "sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

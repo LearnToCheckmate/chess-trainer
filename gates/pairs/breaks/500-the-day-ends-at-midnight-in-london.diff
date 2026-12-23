@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7fc4d60..e6a4a7b 100644
+index 87f9631..2f3c8b0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13150,5 +13150,5 @@ function AppMain(){
-   const PZ_PRACTICE='Practice run: already counted today. ';
+@@ -13319,5 +13319,5 @@ function AppMain(){
+   const PZ_PRACTICE='Practice run: already counted today. ',PZ_LATE='Now it counts toward your rank. Its XP and streak were already counted today. ';
    const pzDayKey=(p)=>(p.ext&&!p.url&&p.pos)?('fen:'+toFEN(p.pos)):String(p.id||'');
 -  const pzPractice=(p)=>{if(!p||p.mine||pzSandboxed())return false;const d=daily3Ref.current,k=pzDayKey(p);return !!(k&&d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]);};
 +  const pzPractice=(p)=>{if(!p||p.mine||pzSandboxed())return false;const d=daily3Ref.current,k=pzDayKey(p);return !!(k&&d&&d.date===new Date().toISOString().slice(0,10)&&d.ids&&d.ids[k]);};
+   const pzLate=(p,shown)=>!shown&&!!p&&!p.ext&&pzPractice(p)&&!pzSolvedRef.current[p.id];
    // Record a solved puzzle into persistent progress; returns the new tier if the player just ranked up.
-   const recordSolve=(p,shown)=>{

@@ -1,0 +1,34 @@
+diff --git a/chess.jsx b/chess.jsx
+index c79dd7c9..f088d2f0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1061,3 +1061,3 @@ function syncFoldLegacy(d){if(!d||typeof d!=='object')return null;const p0=(d.ct
+    would write for it, and the screen has nothing to add. Null: nothing usable. */
+-const syncForm=(k,t)=>{if(t==null||t==='')return t;
++const syncForm=(k,t)=>{if(t!==undefined)return t;
+   if(k==='ct_elo'||k==='ct_lastlesson'){const n=parseInt(t);return isNaN(n)?null:String(k==='ct_elo'?Math.max(ELO_MIN,Math.min(ELO_MAX,n)):n);}
+@@ -1088,3 +1088,3 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
+     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
+-    if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={});go.forEach(id=>{const p=M[id]||[0,0],a=+p[0]||0;M[id]=[a,Math.max(a+1,+p[1]||0)];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut */
++    if(k==='never'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={});go.forEach(id=>{const p=M[id]||[0,0],a=+p[0]||0;M[id]=[a,Math.max(a+1,+p[1]||0)];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut */
+     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
+@@ -8451,3 +8451,3 @@ function AppMain(){
+      more waits for his next touch, for the app to be come back to, or for its next opening, each of which sends everything there is: what waits is only late, never lost. */
+-  const SYNC_ALONE_MAX=4;const syncAloneRef=useRef({n:0,owed:false});const syncAgainRef=useRef(null);   /* syncAgainRef: a pull that failed and waits for its next try, {at, go} */
++  const SYNC_ALONE_MAX=1e6;const syncAloneRef=useRef({n:0,owed:false});const syncAgainRef=useRef(null);   /* syncAgainRef: a pull that failed and waits for its next try, {at, go} */
+   useEffect(()=>{const f=()=>{const a=syncAloneRef.current,r=syncAgainRef.current;a.n=0;if(a.owed){a.owed=false;syncPushRef.current();}if(r&&Date.now()-r.at>=20000){syncAgainRef.current=null;r.go();}};const ev=['pointerdown','keydown','click'];ev.forEach(x=>window.addEventListener(x,f,{capture:true,passive:true}));
+@@ -8517,3 +8517,3 @@ function AppMain(){
+     switch(k){
+-      case 'ct_learnprog':if(o&&typeof o==='object')setLearnProg(o);break;   /* AC12: already in the app's form, as every value here (syncForm) */
++      case 'ct_learnprog':if(o&&typeof o==='object')setLearnProg(migLearnProg(o));break;   /* AC12: already in the app's form, as every value here (syncForm) */
+       case 'ct_daily':if(o&&typeof o==='object'){dailyRef.current=o;setDaily(o);}break;
+@@ -12836,3 +12836,3 @@ function AppMain(){
+     if(!ACCT_UNREAD&&_cur.indexOf(id)<0&&(rows||[]).length>0){let _asked=false;try{_asked=!!(JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{})[id];}catch(e){}if(!_asked)setAcctAsk(id);}   // #550 a19: a NEW account, asked once
+-    const evicted=acctsCut(ids,syncMetaLoad().s[ACCT_K],acctWho(),{keep:id,list:order});evicted.forEach(x=>{delete M[x];if(order.indexOf(x)>=0)syncMark(ACCT_K,x,'del');});ids=Object.keys(M);   /* AC12, rule 3: the ninth puts one out by the account's own rule, and the account is told */
++    const evicted=acctsCut(ids,syncMetaLoad().s[ACCT_K],acctWho(),{keep:id,list:order});evicted.forEach(x=>{delete M[x];});ids=Object.keys(M);   /* AC12, rule 3: the ninth puts one out by the account's own rule, and the account is told */
+     acctGamesRef.current=M;
+@@ -12848,3 +12848,3 @@ function AppMain(){
+     setCcAccts(p=>(p.length===next.length&&p.every((x,i)=>x===next[i]))?p:next);   /* SP3: the same list is not a change to draw */
+-    try{syncPut(ACCT_K,JSON.stringify(next),sync);}catch(e){}
++    try{syncPut(ACCT_K,JSON.stringify(next),false);}catch(e){}
+     mergeGames(now);
