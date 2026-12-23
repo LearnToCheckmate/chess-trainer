@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5ac7e45..dca4bf5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9825,6 +9825,6 @@ function AppMain(){
+     // playEndRef in the same breath (fullReset already did for null), so #439's two move guards are exact, not one flush late.
+     // PL11: a loss on time, or a draw when the other side has too little left to mate (flagEnd) - the computer's strength then stays as it was
+-    if(clock.w<=0&&(clock.w||clock.b)){const _pe=flagEnd(game.board,'w');playEndRef.current=_pe;setPlayEnd(_pe);}
+-    else if(clock.b<=0&&(clock.w||clock.b)){const _pe=flagEnd(game.board,'b');playEndRef.current=_pe;setPlayEnd(_pe);}
++    if(clock.w<=0&&(clock.w||clock.b)){const _pe={reason:'time',winner:'b'};playEndRef.current=_pe;setPlayEnd(_pe);}
++    else if(clock.b<=0&&(clock.w||clock.b)){const _pe={reason:'time',winner:'w'};playEndRef.current=_pe;setPlayEnd(_pe);}
+   },[clock.w,clock.b,mode,timeCtrl,playEnd,game]);
+ 
