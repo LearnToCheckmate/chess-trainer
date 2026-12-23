@@ -56,7 +56,7 @@ L.run(async()=>{
   const R=E.loadSANs(E.parsePGN(PGN));
   // RV52 (batch 18): a slip looked at again is read on the deeper search's two lines (kept in the entry's ag), a position with one legal move by that move, and a check that holds is its own best move
   const X=typeof E.revPairs==='function'?E.revPairs(R,{evW:e.evW,ev2W:e.ev2W,bU:e.bU,aU:e.aU},e.ag||null):null,pr=(i)=>X?X.P[i]:{};
-  const bestOf=(i)=>{const x=pr(i);return x.deep?(x.pv||[])[0]:(x.held||(X&&X.F[i]))?x.b:pv[i][0];},repOf=(i)=>{const x=pr(i);return x.deep?(x.pv1||[])[0]:(X&&X.F[i+1]&&R.plies[i+1])?uci(R.plies[i+1].move):e.bU[i+1];};
+  const bestOf=(i)=>{const x=pr(i);return x.pv!==undefined?(x.pv||[])[0]:(x.held||(X&&X.F[i]))?x.b:pv[i][0];},repOf=(i)=>{const x=pr(i);return x.pv1!==undefined?x.pv1[0]:(X&&X.F[i+1]&&R.plies[i+1])?uci(R.plies[i+1].move):e.bU[i+1];};
   const want=[];for(let i=0;i<N;i++)if(pv&&pv[i]&&pv[i].length&&pv[i+1]&&pv[i+1].length)want.push(i);
   const bad=want.filter(i=>{const r=got.rows[i];return !r||!r.fx||r.fx.best!==bestOf(i);});
   L.say(want.length>0&&bad.length===0,P+'TC-R575b every graded row with two engine lines carries a fact sheet whose best move is the line\'s first move ('+(want.length-bad.length)+' of '+want.length+')',bad.slice(0,5));
