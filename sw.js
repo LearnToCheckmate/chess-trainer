@@ -44,7 +44,7 @@ self.addEventListener('fetch', (e) => {
     // NOTHING NEW (the answer's ETag is the cached copy's): the cached copy goes out at once, nothing is stored again, and a file the browser's own
     // cache had lost is not downloaded a second time. With nothing cached the network's answer is passed on as it comes, and an answer that is an
     // error (404, 500) at once, as before.
-    const cached = caches.match(e.request);
+    const cached = caches.match(e.request).catch(() => undefined);   // a phone whose cache cannot be read still gets the network's answer
     const tag = (r) => String((r && r.headers && r.headers.get('etag')) || '').replace(/^W\//, '');
     let stored = null;
     const got = Promise.all([fetch(e.request, { cache: 'no-cache' }), cached]).then(([res, hit]) => {

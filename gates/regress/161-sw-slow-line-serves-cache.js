@@ -1,5 +1,5 @@
 // gates/regress/161-sw-slow-line-serves-cache.js - ON A SLOW LINE THE SERVICE WORKER SERVES THE CACHED APP AFTER 3 s. TC-R222o..t, US-R154;
-// TC-SP4A-1..9 (#557): the 3 s counts the WHOLE FILE.
+// TC-SP4A-1..10 (#557): the 3 s counts the WHOLE FILE.
 //
 // WHY [#550 helper B; jobs/errors-offline-check-2026-11-12, whatIsLeft "ERR-09 has no gate"]. ERR-09 (bcc4eff): on a slow line a returning
 // player waited the whole 9 s download of app.js with a copy in the cache. sw.js now still asks the network first, but serves the cached copy
@@ -28,6 +28,7 @@
 //  TC-SP4A-8 a file outside app code (an icon) is still served from the cache at once, with no request.
 //  TC-SP4A-9 nothing new - the network's answer carries the cached copy's ETag: the cached copy is served at that answer (0.1 s), however long the
 //            file itself would take, and nothing is stored again (a W/ in front is the same tag); another ETag, or none, still waits for the whole file.
+//  TC-SP4A-10 a cache that cannot be read (the phone's storage fails) counts as no cached copy: the network's answer is served, not an error.
 // CONTROL-RECORD: 54d9a51 2026-11-14 total=7 red=2 scope=env:CT_SW=sw.js@21494ed how=[sha re-pointed from c95453c, the tree the run used, at which the gate did not exist: 54d9a51 is the commit that added this gate, its L.say lines are identical to today's, and sw.js is byte-identical between c95453c and 54d9a51 (only chess.jsx differs, by cfbae1a). Scope repaired #550 test-system helper B: written 'env:CT_SW=<sw.js at 21494ed>', with spaces, which made the line unparsable] #550 helper B: sw.js before ERR-09 (21494ed, no fallback timer) - TC-R222o2 (no FRESH_WAIT_MS) and TC-R222p (never served while the network hangs, still waiting at 3700 ms) red; the denominator, q, r, s and t green. On the tree's sw.js 7 of 7 green
 // CONTROL-RECORD: d1b31559 2026-12-23 total=18 red=4 scope=env:CT_SW=sw.js@2bb84a08 how=SP4 part A (#557, seat B12): sw.js as it shipped before the change (md5 1442fa6f3b6f), whose 3 s ends at the network's first byte - TC-SP4A-1 (the late file waited for), TC-SP4A-4 (half a file handed on), TC-SP4A-7 (the same for lessons.js and the page) and TC-SP4A-9 (an unchanged file not told apart). Re-run: CT_SW=<git show 2bb84a08:sw.js> node gates/regress/161-sw-slow-line-serves-cache.js. The other new lines pass there and are held by the breaks in gates/pairs/jobs/spd-04-code-split-the-app-bundle-2026-12-15--sw-whole-file.json
 'use strict';
@@ -41,7 +42,7 @@ function load(netPlan,cached,opt){
   const key=(r)=>typeof r==='string'?new URL(r,ORIGIN+'/').href:r.url;
   // as the real Cache: put() reads the body to its end, so it settles when the last byte is in, and rejects when the body breaks or there is no room
   const caches={open:async()=>({put:async(r,res)=>{await res.whole;if(opt&&opt.full)throw new Error('QuotaExceededError');puts.push(key(r));store.set(key(r),res);},addAll:async()=>{}}),
-    match:async(r)=>store.get(key(r)),keys:async()=>[],delete:async()=>true};
+    match:async(r)=>{if(opt&&opt.unreadable)throw new Error('UnknownError');return store.get(key(r));},keys:async()=>[],delete:async()=>true};
   const fetch=(req)=>netPlan(req);
   const self={location:new URL(ORIGIN+'/'),addEventListener:(t,f)=>{listeners[t]=f;},skipWaiting:()=>{},clients:{claim:()=>{}}};
   const ctx={self,caches,fetch,URL,Promise,setTimeout,clearTimeout,console};
@@ -96,5 +97,7 @@ process.on('unhandledRejection',(e)=>L.note('a promise the worker left unhandled
    L.say(o2.settled&&o2.v.body==='fresh'&&w2.puts.length===1&&o3.settled&&o3.v.body==='fresh'&&w3.puts.length===1,'TC-SP4A-9 another ETag is a new file, and so is an answer with none ('+said(o2)+'; '+said(o3)+')',{b2:o2.ms,none:o3.ms});}
   {let asked=0;const w=load(()=>{asked++;return wait(100).then(()=>res('fresh'));},{[ORIGIN+'/icon-192.png']:res('cached icon')});const o=drive(w,'/icon-192.png');await wait(300);
    L.say(o.settled&&o.v.body==='cached icon'&&o.ms<=200&&asked===0,'TC-SP4A-8 a file outside app code is still served from the cache at once, with no request ('+said(o)+', asked '+asked+')',{ms:o.ms,asked});}
+  {const w=load(()=>wait(100).then(()=>res('fresh',wait(400))),{[ORIGIN+'/app.js']:res('cached')},{unreadable:true});const o=drive(w,'/app.js');await wait(800);
+   L.say(o.settled&&o.v&&o.v.body==='fresh'&&o.ms<=600,'TC-SP4A-10 a cache that cannot be read is no cached copy: the network answer is served ('+said(o)+')',{ms:o.ms,body:o.v&&o.v.body});}
   L.done();
 })().catch(e=>{L.say(false,'harness threw: '+String(e&&e.stack||e).slice(0,300));L.done();});
