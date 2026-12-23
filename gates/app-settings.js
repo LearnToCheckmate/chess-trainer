@@ -31,12 +31,13 @@
 //
 // MOVING TO A NEW ADDRESS (WB4, seat B12; story US-R327; gate 514). A phone keeps what the app has saved under the address it was saved at, so a new address opens empty. The way over is
 // built (chess.jsx, search MOVE) and off: it is on when address is the new one and formerAddress the one before. write refuses a new address that says neither the former one nor "none".
-//   1. The new address must answer on its own, beside the old one. A custom domain on this repository's own GitHub Pages does not do: GitHub then sends every visit of the old
-//      address on to the new one, no page of ours opens there again, and what was saved there cannot be reached by anybody.
+//   1. The new address must answer on its own, beside the old one. A custom domain on this repository's own GitHub Pages does not do, as far as we know (GitHub's own page about it
+//      could not be opened from the build machine): every visit of the old address is then sent on to the new one, no page of ours opens there again, and nobody can reach what was
+//      saved there.
 //   2. His part, before the switch: the new address in Firebase, Authentication, Settings, Authorized domains (and in the API key's own list of websites, where it has one). Without it
 //      nobody can sign in at the new address.
 //   3. The new address must not send the header Cross-Origin-Opener-Policy: same-origin: it parts the new page from the one that opened it, and only the way by file is left.
-//   4. The same build goes to both addresses, and the old one stays up for as long as people may still come there.
+//   4. The same build goes to both addresses, and the old one stays up for as long as people may still come there. The privacy page names the move.
 //   An icon on a Home Screen keeps opening the old address for ever. On an iPhone it has a store of its own, so its owner saves a file there, adds the new address from Safari, and
 //   picks the file up in the new icon; the app tells him the three steps. Signed in, his account brings lessons, ratings and lists by itself.
 'use strict';

@@ -8377,10 +8377,10 @@ const moveByFile=()=>{window.location.hash='#move-file';window.location.reload()
 const moveSaid=()=>{try{return moveObj(localStorage.getItem(MOVE_OUT_K)||'')||{};}catch(e){return {};}};
 const moveSay=(o)=>{try{localStorage.setItem(MOVE_OUT_K,JSON.stringify({...moveSaid(),...o}));}catch(e){}};
 const moveFile=(t)=>new File([t],APP_FILE+'-progress-'+new Date().toISOString().slice(0,10)+'.txt',{type:'text/plain'});
-let _moveW=null,_moveT=null,_moveOn=null;
+let _moveW=null,_moveT=null,_moveOn=null,_moveSent=0;
 function moveOpen(done){const to=moveOrigin(MOVE.to);if(_moveOn)window.removeEventListener('message',_moveOn);
-  _moveT=movePack();_moveW=window.open(MOVE.to+'#move','_blank');if(!_moveW){_moveT.catch(()=>{});return false;}
-  _moveOn=(e)=>{if(e.source!==_moveW||e.origin!==to||!e.data)return;if(e.data.ct==='move-ready')_moveT.then(text=>{_moveW.postMessage({ct:'move',text},to);}).catch(()=>{});else if(e.data.ct==='move-done'){if(e.data.ok)moveSay({at:Date.now()});done(!!e.data.ok);}};
+  _moveSent=0;_moveT=movePack();_moveW=window.open(MOVE.to+'#move','_blank');if(!_moveW){_moveT.catch(()=>{});return false;}
+  _moveOn=(e)=>{if(e.source!==_moveW||e.origin!==to||!e.data)return;if(e.data.ct==='move-ready'){if(Date.now()-_moveSent<3000)return;_moveSent=Date.now();/* the page there asks until it has it: one answer is on its way */_moveT.then(text=>{_moveW.postMessage({ct:'move',text},to);}).catch(()=>{});}else if(e.data.ct==='move-done'){if(e.data.ok)moveSay({at:Date.now()});done(!!e.data.ok);}};
   window.addEventListener('message',_moveOn);return true;}
 function MoveOut({onClose,signed}){
   const icon=navigator.standalone===true,app=icon||(()=>{try{return window.matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}})();   // iOS's own word for its Home Screen; an installed app elsewhere shares the browser's store
