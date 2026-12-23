@@ -7,8 +7,8 @@
 //   1 A FORCED REPLY CARRIES ITS SCORE BACK. A position with one legal move takes the score found after that move, so the bar does not move on a forced move; and
 //     when a check leaves one reply and the score after it is half a pawn or more better for the mover than the review knew, the move played is the best one.
 //   2 A BIG SLIP THE SCORES AROUND IT SPEAK AGAINST IS SEARCHED AGAIN. A move graded Inaccuracy or worse that swings by 1.5 pawns or more rests on two scores. One
-//     that stands 1.5 pawns or more from the score on its other side too stands alone: it is searched once more, four plies deeper, and when that takes half a pawn
-//     or more off the swing the other position is searched as deep and the move is graded on the deeper pair.
+//     that stands 1.5 pawns or more from the score on its other side too stands alone: it is searched once more, a few plies deeper, and when that takes half a pawn
+//     or more off the swing the other position is searched as deep. Where the deeper pair makes the slip smaller the move is graded on it; a slip it confirms stands.
 //
 // HOW IT READS. node: the app's own grader (gates/engine-extract.js on chess.jsx) over stored numbers, gates/fixtures/445-a-forced-reply-and-a-big-slip.json: the
 // audit's game as the app's own search reads it at each depth, and one of his games at Quick; and over numbers written here by hand. The browser: the audit's game REVIEWED FROM NOTHING on the
@@ -19,9 +19,10 @@
 //   TC-RV445c node  A FORCED MOVE DOES NOT MOVE THE SCORE: before and after every only move of the fixture, at every depth, the score is one score.
 //   TC-RV445d node  WHAT IS ASKED AGAIN: a score that stands alone, by hand on both sides of the line; not a step that stays, not a mate; and in his own game the
 //                   pinned positions and no other.
-//   TC-RV445e node  THE DEEPER ANSWER IS KEPT: when it falls the slip's other position is asked too and both moves are graded on the deeper pair; when it stands
-//                   nothing more is asked and nothing changes. Every other move keeps the grade it had.
-//   TC-RV445f node  a position the engine did not finish leaves its slip on the first numbers.
+//   TC-RV445e node  THE DEEPER ANSWER IS KEPT: when it falls the slip's other position is asked too and both moves are graded on the deeper pair; when it stands, or
+//                   makes the slip bigger, nothing changes. Every other move keeps the grade it had. In his own game 42...Qg3+, called a Mistake on one score that stood
+//                   alone, is no slip, and 43.Qg2 is one step milder.
+//   TC-RV445f node  a position the engine did not finish leaves its slip on the first numbers, and is not asked twice.
 //   TC-RV445g       THE WAITING SCREEN says 'Checking big mistakes again', on one line, and its percent never goes back.
 //   TC-RV445h       A REVIEW RUN FROM NOTHING: 14...b6+ reads Good or better and its sentence names no better move; the numbers it stored, the second look's among
 //                   them, are the fixture's.
@@ -38,7 +39,8 @@ const GEOS=(process.env.CT_G445_GEOS||'node,kunal761,se').split(',');
 const GOOD=['Good','Excellent','Best','Great','Brilliant'],SLIP=['Inaccuracy','Miss','Mistake','Blunder'];
 const B6=27;                                   // 14...b6+ is the 28th half-move; position 28 is White to move with 15.Kb5 alone
 const HIS=FX.his;                              // one of his games at Quick: {pgn,evW,ev2W,bU,aU,ag}
-const HIS_ASKED=[];                            // the positions its second look asks, by hand: each stands 1.5 pawns or more from the score before it and the one after it
+const HIS_ASKED=[51,52,59,84];                 // the positions its second look asks first, by hand: each stands 1.5 pawns or more from the score before it and the one after it
+const HIS_MOVED=[[83,'42...Qg3+','Mistake',GOOD],[84,'43.Qg2','Blunder',['Mistake']]];   // and the two grades it changes: 1.9 pawns lost on the first numbers, none on the deeper ones
 const res={};const rep=(k,pgn)=>res[k]||(res[k]=E.loadSANs(E.parsePGN(pgn)));
 const label=(g)=>g&&g.cls?g.cls.label:null;
 const graded=(r,n,ag)=>{const X=E.revPairs(r,n,ag||null);return {X,g:r.plies.map((p,i)=>E.revGradePly(r,X,i,false,null))};};
@@ -84,15 +86,17 @@ L.run(async()=>{
       let n=0;const bad=[];for(let i=0;i<A.plies.length;i++){if(E.getLegal(A.positions[i]).length!==1)continue;n++;const q=now.X.P[i],v=E.revBack(q.af,A.positions[i].turn);if(q.bf!==v||(i>0&&now.X.P[i-1].af!==q.bf))bad.push([i,A.plies[i].san,now.X.P[i-1]&&now.X.P[i-1].af,q.bf,q.af]);}
       L.say(n>0&&!bad.length,'TC-RV445c node '+l.name+': over the '+n+' only move(s) of the game the score is the same before and after it (15.Kb5: '+(l.evW[B6+1]/100).toFixed(2)+' and '+(l.evW[B6+2]/100).toFixed(2)+' on the first numbers, '+(x.af/100).toFixed(2)+' now)',bad.slice(0,4));}
     // ── d, e, f. the second look, on numbers by hand (5.d3 is half-move 8, so position 9 is the one after it) and on his game ──
-    {const J=JSON.stringify,one=await hand({9:-300},{9:-290}),near=await hand({9:-300,10:-140},{9:-290}),step=await hand(Object.fromEntries([...Array(16)].map((_,i)=>[9+i,-300])),{}),mate=await hand({9:-99700},{9:20,8:20,10:20}),under=await hand({9:-300,10:-170},{});
+    {const J=JSON.stringify,one=await hand({9:-300},{9:-290}),near=await hand({9:-300,10:-140},{9:-290}),worse=await hand({9:-300},{9:-420,8:20,10:20}),step=await hand(Object.fromEntries([...Array(16)].map((_,i)=>[9+i,-300])),{}),mate=await hand({9:-99700},{9:20,8:20,10:20}),under=await hand({9:-300,10:-170},{});
      L.say(SLIP.includes(one.a[8])&&SLIP.includes(one.a[9])&&J(one.asked)==='[[9]]'&&J(near.asked)==='[[9]]','TC-RV445d node a score 3.2 pawns from both its neighbours is searched again, once, for the two slips it makes (5.d3 '+one.a[8]+', 5...d6 '+one.a[9]+'); so is one with 1.6 given back',{one:one.asked,near:near.asked});
      L.say(SLIP.includes(step.a[8])&&step.asked.length===0&&SLIP.includes(under.a[8])&&under.asked.length===0&&SLIP.includes(mate.a[8])&&mate.asked.length===0,'TC-RV445d node a drop that stays is not (5.d3 '+step.a[8]+'), nor one with only 1.3 given back ('+under.a[8]+'), nor a mate the engine found ('+mate.a[8]+')',{step:step.asked,under:under.asked,mate:mate.asked});
      const fell=await hand({9:-300},{9:25,8:20,10:20});
-     L.say(J(fell.asked)==='[[9],[8,10]]'&&J(fell.ag.i)==='[8,9]'&&J(fell.moved)==='[8,9]'&&GOOD.includes(fell.b[8])&&GOOD.includes(fell.b[9]),'TC-RV445e node when four plies deeper it is level, the positions on both sides are searched as deep and the two moves are no slips: 5.d3 '+fell.a[8]+' to '+fell.b[8]+', 5...d6 '+fell.a[9]+' to '+fell.b[9]+', and the other '+(QUIET.plies.length-2)+' moves keep their grades',{asked:fell.asked,i:fell.ag.i,moved:fell.moved});
-     L.say(one.ag.i.length===0&&one.moved.length===0&&!!one.ag.p[9]&&one.ag.p[9][0]===-290,'TC-RV445e node when the deeper score agrees nothing more is asked, the answer is kept and no grade moves',{i:one.ag.i,moved:one.moved});
-     const none=await hand({9:-300},{}),half=await hand({9:-300},{9:25});L.say(none.moved.length===0&&none.ag.i.length===0&&half.moved.length===0&&half.ag.i.length===0,'TC-RV445f node with the search not finished, or only one of the two, 5.d3 keeps its first grade ('+none.b[8]+', '+half.b[8]+')',{none:none.ag,half:half.ag});
-     const a=graded(H,HIS,null),ask=E.revAgainAsk(H,a.X,(i)=>a.g[i]),big=a.g.filter(g=>SLIP.includes(label(g))&&(g.loss||0)>=150).length,cl=(v)=>Math.max(-1500,Math.min(1500,v)),far=(p)=>[p-1,p+1].map(q=>cl(HIS.evW[q])-cl(HIS.evW[p]));
-     L.say(HIS_ASKED.length>0&&J(ask.p)===J(HIS_ASKED)&&ask.p.every(p=>{const d=far(p);return d[0]*d[1]>0&&Math.min(Math.abs(d[0]),Math.abs(d[1]))>=150;}),'TC-RV445d node of his game\'s '+big+' big slips the second look asks '+ask.p.length+' position(s), those pinned by hand, each alone between its neighbours ('+ask.p.map(p=>'after '+(Math.floor((p-1)/2)+1)+((p-1)%2?'...':'.')+H.plies[p-1].san+': '+[p-1,p,p+1].map(q=>(HIS.evW[q]/100).toFixed(1)).join(', ')).join(' | ')+')',{asked:ask.p,pinned:HIS_ASKED});}
+     L.say(J(fell.asked)==='[[9],[8,10]]'&&J(fell.ag.i)==='[8,9]'&&J(fell.moved)==='[8,9]'&&GOOD.includes(fell.b[8])&&GOOD.includes(fell.b[9]),'TC-RV445e node when the deeper score is level, the positions on both sides are searched as deep and the two moves are no slips: 5.d3 '+fell.a[8]+' to '+fell.b[8]+', 5...d6 '+fell.a[9]+' to '+fell.b[9]+', and the other '+(QUIET.plies.length-2)+' moves keep their grades',{asked:fell.asked,i:fell.ag.i,moved:fell.moved});
+     L.say(one.ag.i.length===0&&one.moved.length===0&&!!one.ag.p[9]&&one.ag.p[9][0]===-290&&worse.ag.i.length===0&&worse.moved.length===0&&J(worse.asked)==='[[9]]','TC-RV445e node when the deeper score agrees, or makes the slip bigger, nothing more is asked, the answer is kept and no grade moves',{i:one.ag.i,moved:one.moved,worse:worse.ag.i});
+     const none=await hand({9:-300},{}),half=await hand({9:-300},{9:25});L.say(none.moved.length===0&&none.ag.i.length===0&&half.moved.length===0&&half.ag.i.length===0&&J(none.asked)==='[[9]]','TC-RV445f node with the search not finished, or only one of the two, 5.d3 keeps its first grade ('+none.b[8]+', '+half.b[8]+'), and what gave no answer is not asked twice',{none:none.asked,half:half.ag});
+     const a=graded(H,HIS,null),ask=E.revAgainAsk(H,a.X,(i)=>a.g[i]),big=a.g.filter(g=>SLIP.includes(label(g))&&(g.loss||0)>=150).length,cl=(v)=>Math.max(-1000,Math.min(1000,v)),far=(p)=>[p-1,p+1].map(q=>cl(HIS.evW[q])-cl(HIS.evW[p]));
+     L.say(HIS_ASKED.length>0&&J(ask.p)===J(HIS_ASKED)&&ask.p.every(p=>{const d=far(p);return d[0]*d[1]>0&&Math.min(Math.abs(d[0]),Math.abs(d[1]))>=150;}),'TC-RV445d node of his game\'s '+big+' big slips the second look asks '+ask.p.length+' position(s), those pinned by hand, each alone between its neighbours ('+ask.p.map(p=>'after '+(Math.floor((p-1)/2)+1)+((p-1)%2?'...':'.')+H.plies[p-1].san+': '+[p-1,p,p+1].map(q=>(HIS.evW[q]/100).toFixed(1)).join(', ')).join(' | ')+')',{asked:ask.p,pinned:HIS_ASKED});
+     const again=await E.revLookAgain(H,a.X,(i)=>a.g[i],HIS.ag.p,async()=>({}),16),b=graded(H,HIS,HIS.ag),mv=H.plies.map((p,i)=>label(a.g[i])===label(b.g[i])?null:i).filter(i=>i!==null);
+     L.say(J(again.ag.i)===J(HIS.ag.i)&&again.searched===0&&J(mv)===J(HIS_MOVED.map(m=>m[0]))&&HIS_MOVED.every(([i,nm,was,now])=>H.plies[i].san===nm.replace(/^\d+\.+/,'')&&label(a.g[i])===was&&now.includes(label(b.g[i]))),'TC-RV445e node on the answers his game\'s review stored, '+HIS_MOVED.map(([i,nm])=>nm+' goes from '+label(a.g[i])+' to '+label(b.g[i])).join(' and ')+', and the other '+(H.plies.length-mv.length)+' moves keep their grades',{moved:mv.map(i=>H.plies[i].san+' '+label(a.g[i])+' '+label(b.g[i])),i:again.ag.i});}
   }
   const errs=[];
   const step=async(b,geo)=>{// the bar over the forced move, both ways, and the cards either side

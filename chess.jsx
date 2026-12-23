@@ -4810,9 +4810,10 @@ function revMateFixes(evW,N){const _M=(v)=>Math.abs(v)>=90000;const f=[];for(let
        two scores, the one before it and the one after it (after the reply, when that is forced), and each has a neighbour on its other side, searched on its
        own. A score that stands REV_ALONE or more away from that neighbour too, the same way, stands alone: it is searched once more, REV_AGAIN_DX plies
        deeper than the review and REV_AGAIN_NODES positions at the most, from a cleared table (a search the bound stops before it is deeper than the review is
-       no answer: a long endgame can cost a hundred times the usual). When the deeper score takes half a pawn or more off the swing, the slip's other position is searched as
-       deep and the move is graded on those two; else the slip stands as it was. A mate the engine found is never in doubt. The answers are kept with the
-       review (entry.ag: i the plies graded on the deeper pair, p position -> [evaluation, second line, best, second best, line]).
+       no answer: a long endgame can cost a hundred times the usual). When the deeper score takes half a pawn or more off the swing, the slip's other position is
+       searched as deep; and where the deeper pair makes the slip smaller the move is graded on it. A slip the deeper pair confirms stands as it was: the second
+       look can take a slip back or make it smaller, never bigger. A mate the engine found is never in doubt. The answers are kept with the review (entry.ag: i
+       the plies graded on the deeper pair, p position -> [evaluation, second line, best, second best, line]).
        WHY NOT EVERY BIG SLIP: his 42 games hold 355 of them, 8 a game, and searching both positions of each would about double a review's time. 69 of them
        had both positions searched at depth 18, 20 and 22 already (BR11's numbers), 34 of those with a score standing alone: every swing stayed.
    A MOVE IS ALWAYS GRADED ON TWO SCORES OF ONE DEPTH: the moves beside such a slip keep the scores they had, so no grade moves only because one of its two
@@ -4870,22 +4871,25 @@ function revGradePly(res,X,i,wantMiss,q,okOverride,rule,more){
   return sfGradePly(res.positions[i],res.plies[i].move,x.bf,x.af,x.w2,x.b,x.alt,okOverride||null,rule,wantMiss,{...gradeHist(res,ev,bu,i,q),...(more||{})});
 }
 /* step 2's question, on the first search's numbers (X=revPairs without a second look, grade(i) its grade of ply i): i the big slips with a score that stands alone,
-   p the positions to search for them; ten pawns ahead counts as won, so ten and a mate are one score. With `got` (position -> the deeper answer, as entry.ag.p holds it) it asks for the other position of every slip whose
+   p the positions to search for them. With `got` (position -> the deeper answer, as entry.ag.p holds it) it asks for the other position of every slip whose
    deeper score takes REV_FORCED centipawns or more off the swing. */
-function revAgainAsk(res,X,grade,got){const i=[],p=new Set(),N=X.N,cl=(v)=>Math.max(-1000,Math.min(1000,v)),mate=(v)=>Math.abs(v)>=90000;
+const revTen=(v)=>Math.max(-1000,Math.min(1000,v));   // ten pawns ahead counts as won, so ten and a mate are one score
+/* what the deeper answers take off the swing of ply k, in centipawns */
+function revOff(res,X,k,got){const q=revAfter(X.F,X.N,k),s=res.positions[k].turn==='w'?1:-1,x=X.P[k],d=(b,a)=>s*(revTen(b)-revTen(a));return d(x.bf,x.af)-d(got[k]?got[k][0]:x.bf,got[q]?got[q][0]:x.af);}
+function revAgainAsk(res,X,grade,got){const i=[],p=new Set(),N=X.N,cl=revTen,mate=(v)=>Math.abs(v)>=90000;
   for(let k=0;k<N;k++){let g=null;try{g=grade(k);}catch(e){g=null;}if(!g||!g.cls||!/^(Inaccuracy|Mistake|Miss|Blunder)$/.test(g.cls.label)||!((g.loss||0)>=REV_AGAIN))continue;
     const q=revAfter(X.F,N,k),s=res.positions[k].turn==='w'?1:-1,x=X.P[k],b=s*cl(x.bf),a=s*cl(x.af);let j=k-1;while(j>=0&&X.F[j])j--;
     const after=q<N&&!mate(x.af)&&s*cl(X.ev[q+1])-a>=REV_ALONE,before=j>=0&&!mate(x.bf)&&b-s*cl(X.ev[j])>=REV_ALONE;if(!after&&!before)continue;
     i.push(k);if(after)p.add(q);if(before)p.add(k);
-    if(got&&(got[k]||got[q])&&(b-a)-s*(cl(got[k]?got[k][0]:x.bf)-cl(got[q]?got[q][0]:x.af))>=REV_FORCED){p.add(k);if(!revOver(res.positions[q]))p.add(q);}}
+    if(got&&(got[k]||got[q])&&revOff(res,X,k,got)>=REV_FORCED){p.add(k);if(!revOver(res.positions[q]))p.add(q);}}
   return {i,p:[...p].sort((a,b)=>a-b)};}
 /* the second look itself, for the app and the server alike: run(positions,round) searches them REV_AGAIN_DX plies deeper and gives position -> the engine's answer;
    `kept` is an older answer's p (a longer game keeps the shorter one's), `own` the review's depth. A position no engine finished, or none read deeper than the
-   review, leaves its slip on the first numbers. */
-async function revLookAgain(res,X,grade,kept,run,own){const p={},old=kept||{};let ask={i:[],p:[]},searched=0;
-  for(let r=0;r<2;r++){ask=revAgainAsk(res,X,grade,r?p:null);for(const k of ask.p)if(!p[k]&&old[k])p[k]=old[k];const need=ask.p.filter(k=>!p[k]);if(!need.length)continue;
-    const got=await run(need,r);searched+=need.length;for(const k of need){const v=got&&got[k];if(v&&v.ok&&(v.mate!=null||v.cp!=null)&&!(v.dp!=null&&v.dp<=own)){const z=revStoreOf(res.positions[k],v);p[k]=[z.cpW,z.cp2W,z.bm,z.alt,z.pv];}}}
-  return {ag:{i:ask.i.filter(k=>{const q=revAfter(X.F,X.N,k);return !!p[k]&&(!!p[q]||revOver(res.positions[q]));}),p},alone:ask.i.length,searched};}
+   review, leaves its slip on the first numbers and is not asked twice; so does a slip the deeper pair does not make smaller. */
+async function revLookAgain(res,X,grade,kept,run,own){const p={},old=kept||{},tried=new Set();let ask={i:[],p:[]},searched=0;
+  for(let r=0;r<2;r++){ask=revAgainAsk(res,X,grade,r?p:null);for(const k of ask.p)if(!p[k]&&old[k])p[k]=old[k];const need=ask.p.filter(k=>!p[k]&&!tried.has(k));if(!need.length)continue;
+    const got=await run(need,r);searched+=need.length;for(const k of need){tried.add(k);const v=got&&got[k];if(v&&v.ok&&(v.mate!=null||v.cp!=null)&&!(v.dp!=null&&v.dp<=own)){const z=revStoreOf(res.positions[k],v);p[k]=[z.cpW,z.cp2W,z.bm,z.alt,z.pv];}}}
+  return {ag:{i:ask.i.filter(k=>{const q=revAfter(X.F,X.N,k);return !!p[k]&&(!!p[q]||revOver(res.positions[q]))&&revOff(res,X,k,p)>0;}),p},alone:ask.i.length,searched};}
 /* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"): THE SERVER REVIEW IS OFF. With it on, a review that has not been run
    at the level picked opens a start sheet - Review here (free, keep the app open, the level's time) or Review on the server (Pro: the app can
    be closed and a "Your review is ready" notification says when it is done). It stays off until Kunal has agreed its costs and a daily cap

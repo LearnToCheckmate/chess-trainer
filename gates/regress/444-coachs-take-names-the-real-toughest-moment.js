@@ -60,11 +60,13 @@ function audit(id){const rv=AG.review(E,id);const e=JSON.parse(require('fs').rea
   const N=rv.plies.length,cp=e.evW.slice(0,N+1);for(let i=0;i<=N;i++)if(E.getStatus(rv.positions[i])==='checkmate')cp[i]=rv.positions[i].turn==='w'?-99950:99950;return {id,rv,cp,best:e.bU,uc:null};}
 function his(url,G,pg){const R=E.loadSANs(E.parsePGN(pg));if(!R.ok)return null;const e=G.entry,N=R.plies.length;if(e.evW.length<N+1)return null;const cp=e.evW.slice(0,N+1),A=[];
   for(let i=0;i<=N;i++)if(E.getStatus(R.positions[i])==='checkmate')cp[i]=R.positions[i].turn==='w'?-99950:99950;
-  for(let i=0;i<N;i++){const s=R.positions[i].turn==='w'?1:-1,drop=chance(s*cp[i])-chance(s*cp[i+1]);
-    A.push(drop>=4||s*cp[i+1]<=-9000?E.sfGradePly(R.positions[i],R.plies[i].move,cp[i],cp[i+1],e.ev2W[i],e.bU[i],e.aU[i],null,undefined,false,E.gradeHist(R,cp,e.bU,i)):
-      {cls:{label:'Good'},wdrop:Math.max(0,drop),loss:Math.max(0,s*(cp[i]-cp[i+1])),evalBefore:Math.max(-99,Math.min(99,cp[i]/100)),evalAfter:Math.max(-99,Math.min(99,cp[i+1]/100))});}
+  const X=typeof E.revPairs==='function'?E.revPairs(R,{evW:cp,ev2W:e.ev2W,bU:e.bU,aU:e.aU},null):null;   // RV52 (batch 18): graded on the move's own two scores, as the app grades; a source from before it on the two stored ones
+  for(let i=0;i<N;i++){const s=R.positions[i].turn==='w'?1:-1,bf=X?X.P[i].bf:cp[i],af=X?X.P[i].af:cp[i+1],drop=chance(s*bf)-chance(s*af);
+    A.push(drop>=4||s*af<=-9000?(X?E.revGradePly(R,X,i,false,null):E.sfGradePly(R.positions[i],R.plies[i].move,cp[i],cp[i+1],e.ev2W[i],e.bU[i],e.aU[i],null,undefined,false,E.gradeHist(R,cp,e.bU,i))):
+      {cls:{label:'Good'},wdrop:Math.max(0,drop),loss:Math.max(0,s*(bf-af)),evalBefore:Math.max(-99,Math.min(99,bf/100)),evalAfter:Math.max(-99,Math.min(99,af/100))});}
   const w=/\[White "([^"]*)"\]/.exec(pg);return {id:url.split('/').pop(),rv:{analysis:A,plies:R.plies,positions:R.positions,plyBase:0,headers:{Result:res(pg)},summary:{book:0,w:{moves:20},b:{moves:20}}},cp,best:e.bU,uc:w&&/^kunal/i.test(w[1])?'w':'b'};}
 const uci=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr)+(m.promo?String(m.promo).toLowerCase():'');
+const aft=(g,i)=>{let q=i+1;while(q<g.rv.plies.length&&E.getLegal(g.rv.positions[q]).length===1)q++;return g.cp[q];};   // RV52: the score after a move, read past the replies that were the only legal one, by this file's own count
 L.run(async()=>{
   const games=AG.ids().map(audit);const {P,D}=T.load();for(const url of Object.keys(D.games)){const g=his(url,D.games[url],P[D.games[url].gi]);if(g)games.push(g);}
   L.say(games.length>=44,'node TC-RV53b PRECONDITION the audit\'s four games and his 40 are read as reviews ('+games.length+' games, '+games.reduce((s,g)=>s+g.rv.plies.length,0)+' half moves)',games.length);
@@ -72,13 +74,13 @@ L.run(async()=>{
   for(const [id,uc,want] of TAKES){const t=take(byId.get(id).rv,uc);L.say(t===want,'node TC-RV53a '+id+', '+(uc?'his side '+uc:'no side')+': "'+t+'"'+(t===want?'':' - expected "'+want+'"'),t);}
   // every game: the audit's in the three voices, his from his side
   const rows=[];for(const g of games)for(const uc of (g.uc?[g.uc]:[null,'w','b'])){const t=take(g.rv,uc),nm=named(t),i=nm?g.rv.plies.findIndex((p,k)=>AG.name(E,g.rv,k).replace(/[+#]$/,'')===nm):-1;rows.push({g,uc,t,nm,i});}
-  const got=rows.filter(r=>r.nm);const cost=(g,i)=>{const s=g.rv.positions[i].turn==='w'?1:-1;return uci(g.rv.plies[i].move)===String(g.best[i]||'')?0:Math.max(0,chance(s*g.cp[i])-chance(s*g.cp[i+1]));};
+  const got=rows.filter(r=>r.nm);const cost=(g,i)=>{const s=g.rv.positions[i].turn==='w'?1:-1;return uci(g.rv.plies[i].move)===String(g.best[i]||'')?0:Math.max(0,chance(s*g.cp[i])-chance(s*aft(g,i)));};
   const lab=(g,i)=>AG.label(E,g.rv,i);const show=(r)=>r.g.id+' '+(r.uc||'both')+' '+r.nm+(r.i>=0?' ['+lab(r.g,r.i)+' '+cost(r.g,r.i).toFixed(1)+']':'');
   const good=got.filter(r=>r.i<0||!SLIP.test(lab(r.g,r.i)));
   L.say(got.length>=40&&good.length===0,'node TC-RV53b the toughest moment named is always a move the review grades Inaccuracy or worse ('+good.length+' of '+got.length+' are not'+(good.length?': '+good.slice(0,4).map(show).join('; '):'')+')',good.slice(0,8).map(show));
   const worse=[];for(const r of got.filter(x=>x.i>=0)){let k=-1,c=cost(r.g,r.i)+0.05;for(let j=0;j<r.g.rv.plies.length;j++){if(r.uc&&r.g.rv.positions[j].turn!==r.uc)continue;if(!SLIP.test(lab(r.g,j)))continue;const d=cost(r.g,j);if(d>c){c=d;k=j;}}if(k>=0)worse.push(show(r)+' but '+AG.name(E,r.g.rv,k)+' cost '+c.toFixed(1));}
   L.say(got.length>=40&&worse.length===0,'node TC-RV53c and no other slip of that side cost more winning chances, counted here ('+worse.length+' of '+got.length+(worse.length?': '+worse.slice(0,4).join('; '):'')+')',worse.slice(0,8));
-  const decided=(r)=>{const g=r.g,s=g.rv.positions[r.i].turn==='w'?1:-1,R=g.rv.headers.Result;const lost=R===(s>0?'0-1':'1-0');if(!lost||s*g.cp[r.i]<=-150||s*g.cp[r.i+1]>-300)return false;for(let k=r.i+2;k<g.cp.length;k++)if(s*g.cp[k]>-150)return false;return true;};
+  const decided=(r)=>{const g=r.g,s=g.rv.positions[r.i].turn==='w'?1:-1,R=g.rv.headers.Result;const lost=R===(s>0?'0-1':'1-0');if(!lost||s*g.cp[r.i]<=-150||s*aft(g,r.i)>-300)return false;for(let k=r.i+2;k<g.cp.length;k++)if(s*g.cp[k]>-150)return false;return true;};
   const said=got.filter(r=>/\(a game-deciding swing\)/.test(r.t)),wrong=got.filter(r=>r.i>=0&&/\(a game-deciding swing\)/.test(r.t)!==decided(r));
   L.say(said.length>=5&&got.length-said.length>=5&&wrong.length===0,'node TC-RV53d "a game-deciding swing" is said of a move exactly where that side was not clearly behind before it, was lost after it, never got back and lost ('+said.length+' of '+got.length+' takes say it; wrong: '+(wrong.map(show).slice(0,5).join('; ')||'none')+')',wrong.slice(0,8).map(show));
   {const g=byId.get('g5-long-endgame'),t=take(Object.assign({},g.rv,{cut:{after:120},summary:Object.assign({},g.rv.summary)}),null);L.say(t==='Most trouble came in the endgame. The toughest moment was 56.f5 (about 2.8 pawns).','node TC-RV53d (must not) of the same game read only part of the way nothing is called game-deciding: "'+t+'"',t);}
