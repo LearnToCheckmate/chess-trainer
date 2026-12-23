@@ -9404,7 +9404,12 @@ function AppMain(){
     return()=>clearInterval(id);},[wide,inReview,revCompact,mode,playSetup,pzView,_fitOver]);
   const sideW=wide?Math.max(200,Math.min(vp.w-boardPx-20,520)):RAIL;   // #550 a8: the sideways Puzzles rail leaves room for the tab rail
   // outerRowStyle / sideColStyle are defined after showBoard (they need railed = wide && showBoard)
-  const analyzeLine=()=>{const h=boardGame.history;if(!h||!h.length)return;const _pm=pgnMovesFrom(h.map(x=>x.san),mode==='play'?playStartFenRef.current:null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;   /* #550 item (88): a set-up game carries its FEN */importGame(s,{switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
+  const analyzeLine=()=>{const h=boardGame.history;if(!h||!h.length)return;const _pm=pgnMovesFrom(h.map(x=>x.san),mode==='play'?playStartFenRef.current:null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;   /* #550 item (88): a set-up game carries its FEN */
+    /* batch 18 PL12 (jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23, his pick B on question 253: keep the game): a review of the game he is
+       in the middle of against the computer carries that game's id (keptId), so its way back says Back to your game and goes there. The game itself
+       waits in the kept record, its clocks held (PL10). Pass and Play and an online game review as they did. */
+    const _kid=(mode==='play'&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;
+    importGame(s,{keptId:_kid,switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
   /* #430: THESE FLASH LABELS NOW HAVE A WIDTH BUDGET, which they did not before. The chip renames itself in
      place, and since #430 the MOVES row fits on ONE line by fitting exactly - so a long flash label re-wraps the
      row and brings back the hit-area P0 in a state the gate measures around. MEASURED at 600 12px Arial on the
@@ -9485,6 +9490,12 @@ function AppMain(){
     setFlip(r.scan?r.scan.flip:(r.opp==='computer'?r.pc==='b':K.game.turn==='b'));UI.current={sel:null,tgts:[],drag:null,dragging:false};
     setSetupFromFEN(null);setOpenIdx(null);setMistakeMode(false);setMenuOpen(false);setMoreOpen(false);
     setMode('play');setPlaySetup(false);setHomeScreen(false);repaint();};
+  /* PL12: is this review (its meta) of the game that is still kept? Then the way back is Back to your game: the review closes and the game is put
+     back whole - every move, both clocks as they were when he tapped Analyze, his side, the opponent. Once that game has ended or been replaced,
+     the same review goes back to the list, as any other. */
+  const _ofKept=(m)=>!!(m&&m.keptId&&kept&&kept.rec.id===m.keptId);
+  const backToKept=()=>{resetReview();resumeKept();};
+  const anaMetaRef=useRef(null);   /* the meta of the review now being worked out, for its Stop */
 
   /* PL10: every local game starts here, and a new one takes the kept game's place (each door to it asks first). opts.keep: an online game or a
      gallery card starts, so the kept game stays; opts.gallery: and this one is never kept. */
@@ -10522,7 +10533,7 @@ function AppMain(){
        failure panel: "The review stopped before it finished." with Try again (the same game, from the start) and Back to games. */
     const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;if(_grow)growStopRef.current=_anaStop;   /* RV46 part 2: a growth can be stopped when he swipes to another game (stopGrow) */
     const _main=!_deep&&!_grow;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
-    if(_main){anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setRevReady(null);revFlipPendRef.current=null;}
+    if(_main){anaMetaRef.current=meta||null;anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setRevReady(null);revFlipPendRef.current=null;}
     const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
     try{
     /* #549 item (30), jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04: WHICH GRADER REVIEWS THE GAME MUST NOT
@@ -16448,7 +16459,7 @@ function AppMain(){
               left in the scroller the whole summary sat 26px lower and at 320x568 the Best row went under the footer (gate 26's
               se/rev-summary pin read 1 side-by-side row, not 2). The title stays centred and clear of the button. */}
           <TopRow ct="rev-summary-top" style={{height:46,marginTop:TOP_Y /* #550 FMT-A-06: TOP_Y under the safe area, as on every screen */}} title={(deepRun||_newOn)?null:'Game review'} mid={(deepRun||_newOn)?deepTitle(TOP_TITLE):null}
-            back={<TopBack ct="rev-summary-back" label="Back to games" onClick={resetReview}/>}
+            back={<TopBack ct="rev-summary-back" label={_ofKept(review.meta)?'Back to your game':'Back to games'} onClick={_ofKept(review.meta)?backToKept:resetReview}/>}
             menu={_sideways?(<span style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}><button data-ct="rev-summary-start" onClick={()=>{setRevAuto(false);setPly(0);setReviewView('moves');}} style={{...navBtn(true),minHeight:44,height:44,padding:'0 18px',fontSize:15,whiteSpace:'nowrap'}}>Start review ›</button><TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn></span>):<TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn>}/>{/* RV43 (#557): sideways, Start review sits in this top row beside the menu (his take 3 A) and the footer goes - Back to games is the back arrow - so the summary fits one sideways screen */}{/* #550 FMT-B-01/B-03 (Kunal's pick 12 Nov): the standard top row - Back top-left (the same as the footer's Back to games), the title centred at the one size, the menu 44x44 at TOP_EDGE (was 38x30 at 12) */}
           {/* #334: the summary scrolls inside this box; the two action buttons live in a footer pinned to the bottom of the screen (Kunal: no scrolling to reach Start review or Back) */}
           <div className="scroll" style={{flex:1,minHeight:0,overflowY:'auto',display:'flex',flexDirection:'column',alignItems:'center',padding:_sideways?'4px calc(12px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))' /* RV43 (#557): sideways there is no footer, so the scroller keeps the bottom inset and the side insets itself */:'8px 12px 16px' /* #550 FMT-B-05: the 12 gutter (was 18) */,WebkitOverflowScrolling:'touch'}}>
@@ -16557,7 +16568,7 @@ function AppMain(){
           </div>
           </div>
           {!_sideways&&<div data-ct="rev-summary-foot" style={{flexShrink:0,display:'flex',gap:10,alignItems:'stretch',justifyContent:'center',padding:'10px 12px calc(10px + env(safe-area-inset-bottom,0px))' /* #550 FMT-B-05 (was 14) */,background:'rgba(13,16,21,.97)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',borderTop:'1px solid rgba(255,255,255,.10)',boxShadow:'0 -6px 20px rgba(0,0,0,.45)'}}>
-            <button onClick={resetReview} style={{...navBtn(false),flex:'0 0 auto',minWidth:0,minHeight:ACT_H,padding:'0 16px',fontSize:'clamp(14px,3.2vw,16px)'}}>‹ Back to games</button>
+            <button onClick={_ofKept(review.meta)?backToKept:resetReview} style={{...navBtn(false),flex:'0 0 auto',minWidth:0,minHeight:ACT_H,padding:'0 16px',fontSize:'clamp(14px,3.2vw,16px)'}}>{_ofKept(review.meta)?'‹ Back to your game':'‹ Back to games'}</button>
             <button onClick={()=>{setRevAuto(false);setPly(0);setReviewView('moves');}} style={{...navBtn(true),flex:'1 1 0',minWidth:0,maxWidth:432,minHeight:ACT_H,padding:'0 16px' /* #550 FMT-B-07: the footer's two buttons 44 high radius 12 (were 50 and 52, radius 13) */}}>Start review ›</button> {/* #375 (SAT TC-R08): it says Start, so it starts at move 0; the summary's chips open a particular move and "Back to your analysis" resumes */}
           </div>}
         </div>);})()}
@@ -17364,7 +17375,7 @@ function AppMain(){
           </div>
           <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
             <button data-ct="ana-fail-retry" onClick={()=>{const f=anaFail;setAnaFail(null);importGame(f.pgn,f.meta);}} style={{minHeight:44,padding:'0 20px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(15px,3.6vw,16px)'}}>Try again</button>
-            <button data-ct="ana-fail-back" onClick={()=>{setAnaFail(null);setAnalyzing(false);setProgress(0);}} style={{minHeight:44,padding:'0 20px',borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,3.6vw,16px)'}}>Back to games</button>
+            <button data-ct="ana-fail-back" onClick={()=>{const _k=_ofKept(anaFail.meta);setAnaFail(null);setAnalyzing(false);setProgress(0);if(_k)resumeKept();}} style={{minHeight:44,padding:'0 20px',borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,3.6vw,16px)'}}>{_ofKept(anaFail.meta)?'Back to your game':'Back to games'}</button>
           </div>
           <div style={{maxWidth:344,textAlign:'center',fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.62)',lineHeight:1.45,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'10px 14px'}}>💡 Try again starts this game's review from the beginning. Moves already checked are not kept.</div>
         </div>
@@ -17432,7 +17443,7 @@ function AppMain(){
           :(<div data-ct="ana-stop-ask" role="group" aria-label="Stop the review?" style={{width:'100%',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:6,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'8px 10px'}}>
             <div style={{fontSize:'clamp(13.5px,3.4vw,14px)',color:'#fff',fontWeight:700,lineHeight:1.35,textAlign:'center'}}>Stop this review? The moves checked so far are kept, so starting it again picks up here.</div>
             <div style={{display:'flex',gap:8}}>
-              <button data-ct="ana-stop-yes" onClick={stopReview} style={{flex:'1 1 0',minHeight:44,borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Stop review</button>
+              <button data-ct="ana-stop-yes" onClick={()=>{const _k=_ofKept(anaMetaRef.current);stopReview();if(_k)resumeKept();}} style={{flex:'1 1 0',minHeight:44,borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Stop review</button>
               <button data-ct="ana-stop-no" onClick={()=>setAnaStopAsk(false)} style={{flex:'1 1 0',minHeight:44,borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Keep going</button>
             </div>
           </div>)}
