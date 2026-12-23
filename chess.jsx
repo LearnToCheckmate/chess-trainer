@@ -19305,10 +19305,10 @@ function AppMain(){
             <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>The review waits where it stopped if you leave.</div>
           </div>)}
           {_pz&&<div data-ct="ana-suggest" style={{width:'100%',display:'flex',flexDirection:'column',gap:4}}>
-            <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, FROM TODAY'S STREAK</div>
+            <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, TRY A PUZZLE</div>{/* PZ16: it read FROM TODAY'S STREAK, over the goal of five; the day stands in the line under it now, and this names what Try it opens */}
             <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'6px 8px 6px 12px'}}>
               <div style={{flex:'1 1 auto',minWidth:0,textAlign:'left'}}>
-                <div data-ct="ana-suggest-title" style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#fff'}}>{_d3.say+': '+(_d3.done?'all done':_d3.P2?'puzzles done':'try a puzzle') /* PZ16: Home's count, on the one line it always had */}</div>
+                <div data-ct="ana-suggest-title" style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#fff'}}>{_d3.say+': '+(_d3.done?'all done':_d3.P2?'lesson left':(3-_d3.n)+' to go') /* PZ16: Home's count, short enough for one line at 320 (196 wide beside Try it), so the board above keeps its height */}</div>
                 <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.66)',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_pz.motif||PZ_TIERS[_act].name}</div>
               </div>
               <button data-ct="ana-suggest-try" onClick={_tryPz} style={{flex:'0 0 auto',minHeight:44,minWidth:76,padding:'0 14px',borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Try it</button>

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 93e51c4..335d9e9 100644
+index eaf617d..daed985 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15008,14 +15008,12 @@ function AppMain(){
+@@ -15097,14 +15097,12 @@ function AppMain(){
      const due=dueN>0?{ic:'🎯',text:'Review '+dueN+(dueN>1?' openings that are':' opening that is')+' due today.',goLabel:'Train',go:goTrain}:null;
      const noGames=gReviewed===0&&gAny===0,opens=noGames?(first||due||{ic:'🔭',text:'Explore a new opening over in Discover.',goLabel:'Discover',go:goDisc}):null;
 -    if(opens)plan.push(opens);

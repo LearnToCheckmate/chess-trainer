@@ -26,7 +26,7 @@
 //  TC-PZ16h THE DAY BY HAND at kunal761: a lesson is finished on the board (1 of 3 everywhere), then two puzzles are solved (3 of 3, all done), and the app's own two stores
 //           say a lesson, two puzzles and three solves of the day. With the lesson done EVERY SCREEN IS OPENED - Discover, the openings list, Train, Puzzles, a puzzle, Free
 //           play, the games list and his progress, the badges, Play's setup, the menu, the account sheet - and none shows another count for the day or names the old goal.
-//  TC-PZ16i Review's wait screen says the same count on one line: 'Today 1 of 3: try a puzzle'; two puzzles and no lesson, 'puzzles done'; all three, 'all done'.
+//  TC-PZ16i Review's wait screen says the same count on one line: 'Today 1 of 3: 2 to go'; two puzzles and no lesson, 'lesson left'; all three, 'all done'.
 //  TC-PZ16j zero app errors.
 // AND HM18 (jobs/homes-coach-line-says-what-it-opens-2026-12-23, US-R320), on the same two screens: Home's coach line named a lesson ('New to chess? Lock in the endgame basics')
 // and opened the coach, where that lesson was the sixth row, and the plan of a player with no games opened on 'Import one of your games'.
@@ -179,7 +179,7 @@ L.run(async()=>{
     if(ONLY.includes('wait')&&geo!=='w1280h800')for(const k of (geo==='se'?['one','pz','all']:['one'])){const s=STATES[k];const b=await open('wait-'+k);let w=null,says=null;
       try{await setDay(b,s);await b.tile('Review');await b.settle(500);await b.page.locator('textarea').first().fill(R.PGN_OPERA);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:100});const t0=Date.now();while(Date.now()-t0<15000&&!(w=await at(b,WAIT)))await b.page.waitForTimeout(120);says=await at(b,SAYS);
         if(SHOT&&k==='one'&&w)await b.page.screenshot({path:SHOT+'/499-'+geo+'-wait.png'}).catch(()=>{});}catch(e){L.note(P0+s.k+', the wait screen: '+String(e.message||e).slice(0,160));}
-      const n=s.l+Math.min(2,s.p),want='Today '+n+' of 3: '+(n===3?'all done':s.p>=2?'puzzles done':'try a puzzle'),T=w&&w.title;const bad=says?quiet([['the wait screen',says]],n):['it was not read'];
+      const n=s.l+Math.min(2,s.p),want='Today '+n+' of 3: '+(n===3?'all done':s.p>=2?'lesson left':(3-n)+' to go'),T=w&&w.title;const bad=says?quiet([['the wait screen',says]],n):['it was not read'];
       L.say(!!T&&T.t===want&&!!says&&says.counts.length>=1&&bad.length===0,P0+s.k+': TC-PZ16i the wait screen says "'+(T?T.t:'nothing')+'"'+(bad.length?' - '+bad.join('; '):''),{want,bad,counts:says&&says.counts});
       L.say(!!T&&T.lines===1&&T.fs>=12&&T.over<=0.5&&T.r<=T.btn+0.5&&w.tryH>=44-0.5,P0+s.k+': TC-PZ16i on one line, whole, beside Try it: '+(T?T.lines+' line of '+T.fs+' points, '+T.h+' tall; the board above it is '+w.board:'none'),w);
       errs(b,'the wait screen');await b.close();}

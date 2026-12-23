@@ -74,8 +74,8 @@ L.run(async()=>{
     const box=await b.page.evaluate(()=>{const k=document.querySelector('[data-ct="ana-keep-open"]');const t=document.querySelector('[data-ct="ana-suggest-title"]');const tr=document.querySelector('[data-ct="ana-suggest-try"]');
       return {keep:k?k.innerText:'',sug:t?t.textContent:'',tryH:tr?tr.getBoundingClientRect().height:0,tryT:tr?tr.textContent:''};});
     L.say(/^Keep the app open/.test(box.keep)&&/The review waits where it stopped if you leave\./.test(box.keep),P+'TC-R388 the box says to keep the app open and why',{keep:box.keep});
-    /* RE-KEYED [batch 18 PZ16, his question 270 answer A, one daily goal]: the line says Home's own count, 'Today 0 of 3: try a puzzle'; it read "Today's puzzle: 1 of 5" */
-    L.say(/^Today [0-3] of 3: (try a puzzle|puzzles done|all done)$/.test(box.sug)&&box.tryT==='Try it'&&box.tryH>=44,P+'TC-R388 today\'s puzzle is offered: "'+box.sug+'", Try it '+box.tryH+'px',box);
+    /* RE-KEYED [batch 18 PZ16, his question 270 answer A, one daily goal]: the line says Home's own count, 'Today 0 of 3: 3 to go'; it read "Today's puzzle: 1 of 5" */
+    L.say(/^Today [0-3] of 3: ([1-3] to go|lesson left|all done)$/.test(box.sug)&&box.tryT==='Try it'&&box.tryH>=44,P+'TC-R388 today\'s puzzle is offered: "'+box.sug+'", Try it '+box.tryH+'px',box);
     // Stop is reached by scrolling the nearest finger-scrollable ancestor, then it must sit above the tab bar
     const reach=await b.page.evaluate(async()=>{const el=document.querySelector('[data-ct="ana-stop"]');if(!el)return {ok:false,why:'no stop'};let a=el.parentElement;
       while(a&&a!==document.body){const cs=getComputedStyle(a);if(/(auto|scroll)/.test(cs.overflowY)&&a.scrollHeight>a.clientHeight)break;a=a.parentElement;}

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 93e51c4..6c38e55 100644
+index eaf617d..14f6ffc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9519,5 +9519,5 @@ function AppMain(){
+@@ -9573,5 +9573,5 @@ function AppMain(){
       streak reads it here: L the lesson, P1 and P2 the two puzzles, n how many of the three are done, left what is still to do, in words. ct_daily.count is still kept and
       shown nowhere. */
 -  const today3=()=>{const d=(daily3&&daily3.date===dstr(new Date()))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
