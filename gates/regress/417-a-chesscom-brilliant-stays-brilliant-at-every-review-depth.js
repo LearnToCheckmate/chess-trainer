@@ -20,8 +20,8 @@
 // numbers (each position alone from a cleared table, Hash 16) that the question's table was counted on, and they differ where it matters:
 // on the app's numbers 19.Nf1 gives up 5.15 at Quick and is not Brilliant at any level, and rule A as it stood already kept 33.Reg6+, 18.Nf6+,
 // 18.Rxe4 and 30.Rae1 at every level - the harness's drops of those do not reproduce. The moves of this set the app's own numbers show the
-// rule change on are 26...Qxa2 at Deep where it sits in his own game (his report) and 20.Bxa6 at Deep. A position the search did not visit carries a
-// filler evaluation and its grade is never read.
+// rule change on are 26...Qxa2 at Deep where it sits in his own game (his report) and 20.Bxa6 at Deep. A position the search did not visit
+// carries a filler evaluation and its grade is never read.
 //
 // WHAT IT ASSERTS, at 375x761 (kunal761, ct_safe 51,31) at all four levels, and at 320x568 at Deep (the waiver there at Deepest). Every checked
 // line starts 'TC-BR417x <geo> '.
@@ -38,13 +38,14 @@
 //   TC-BR417c 33.Reg6+ (Kunal2023 v bono2, chess.com 174087094684) reads Brilliant at all four (it costs nothing on the app's numbers: the
 //             deeper levels read it as a mate).
 //   TC-BR417d the other chess.com Brilliants read Brilliant at all four: 20.Bxa6 (v WataGwaan76: 1.87 given up at Quick; 3.97 on the Deep
-//             numbers, over rule A's line there, so THIS is the line the tree before reddens), 18.Nf6+ (abdallah050195), 18.Rxe4 (v ZvhnHsJ)
+//             numbers, over rule A's line there, so the tree before reddens this line too), 18.Nf6+ (abdallah050195), 18.Rxe4 (v ZvhnHsJ)
 //             and 30.Rae1 (v mahmoudkamel77).
 //   TC-BR417e PINNED NOT BRILLIANT: 19.Nf1 (v homfran), which chess.com calls Brilliant - the app's own Quick numbers put it at 5.15 given up
 //             against 3.6754, so it is not Brilliant at Quick, and so at no level (at Deepest its own numbers read 3.12, where rule A as it
 //             stood called it Brilliant: the one place in this set the new rule takes a label away; pinned so a later change shows). And
 //             38...Kb5 (v KyokaSuigetsu_0, chess.com Inaccuracy; 6.55 given up at Quick; 220, 249, 223 and 218 centipawns against the cap of
-//             220 with the mover +5.27 to +6.41 after, so the waiver alone would let it through) is NOT Brilliant at any level. 24...Qc1+ (Brilliant before this build and after it) still is, at all four.
+//             220 with the mover +5.27 to +6.41 after, so the waiver alone would let it through) is NOT Brilliant at any level. 24...Qc1+
+//             (Brilliant before this build and after it) still is, at all four.
 //   TC-BR417f THE KEPT NUMBERS: a Deep review with NO Quick review in the cache, carrying the Quick numbers it kept (q16), grades the same -
 //             26...Qxa2 (both entries), 20.Bxa6, 24...Qc1+ and 33.Reg6+ Brilliant, 38...Kb5 not.
 //   TC-BR417g THE FALLBACK: a Deep review with no Quick review in the cache and no kept numbers grades on its own numbers at 3.6754 -
@@ -63,7 +64,7 @@
 //             view's own live reading of the board, 'go depth 12', grades nothing and is counted beside it) and zero app errors.
 //
 // CONTROLS. The pairs file gates/pairs/jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19.json and its breaks, and the records below.
-// CONTROL-RECORD: 7c6a564e 2026-12-23 total=146 red=41 scope=trial:02e884af2c51 how=BR10 (batch 18, B4): THE TREE BEFORE (356f686c's chess.jsx: rule A's line on each level's own numbers, the cap always asked) - seven lines red for the rule itself: TC-BR417d 20.Bxa6 at Deep reads Good at 375x761 and at 320x568, TC-BR417f the same from the kept numbers, TC-BR417e 19.Nf1 at Deepest reads Brilliant (3.12 on its own numbers; pinned not Brilliant), TC-BR417j 33.Reg6+ on the harness's numbers reads Good at Deep and Excellent at Deepest (at both sizes); and all 34 TC-BR417i lines red for hooks that tree does not have, which is not evidence (see TC-BR417i above). The build's own bundle 745c24adc154 reads 146 pass, 0 fail
+// CONTROL-RECORD: 13f79735 2026-12-23 total=166 red=50 scope=trial:02e884af2c51 how=BR10 (batch 18, B4): THE TREE BEFORE (356f686c's chess.jsx: rule A's line on each level's own numbers, the cap always asked) - ten lines red for the rule itself: TC-BR417b 26...Qxa2 where it sits in his own game reads Good at Deep (4.62 given up; at 375x761 and at 320x568), which is his report; TC-BR417d 20.Bxa6 at Deep reads Good (both sizes); TC-BR417f both of those read Good from the kept numbers; TC-BR417e 19.Nf1 at Deepest reads Brilliant (3.12 on its own numbers; pinned not Brilliant); TC-BR417j 33.Reg6+ on the harness's numbers reads Good at Deep and Excellent at Deepest (both sizes). And all 40 TC-BR417i lines are red for hooks that tree does not have, which is not evidence (see TC-BR417i above). The build's own bundle 745c24adc154 reads 166 pass, 0 fail
 // THE PAIRS BREAKS ARE CUT AND NOT YET RUN: the lead holds the 32-minute pairs run until the orchestrator answers whether the rule stands (07:0xZ 23 Dec 2026).
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const R=require('../drive/review');
