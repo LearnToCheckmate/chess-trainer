@@ -531,6 +531,7 @@ L.run(async()=>{
      const ends=MATES.concat([KP]).filter(by).map(n=>{const l=by(n);const last=l.line[l.line.length-1]||'';return [n,l.line.length,(l.notes||[]).length,last];});
      L.say(ends.length===6&&ends.every(([n,a,b,last])=>a===b&&(n===KP?/=Q/.test(last):/#$/.test(last))),'TC-LS-038 each line ends where the technique ends - mate, or the pawn queening - with one note per ply',ends);
    }else L.note('TC-LS-038 assertions NOT RUN and not counted: lessons.js did not load, which the PRECONDITION reports red');}
+  if(process.env.CT_G48_ONLY==='node'){L.note('CT_G48_ONLY=node: the node half alone (TC-LS-038); no browser line was run');return;}
 
 
  for(const geo of GEOS){

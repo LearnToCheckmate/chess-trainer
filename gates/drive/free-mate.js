@@ -84,9 +84,10 @@ const whites=(g)=>E.getLegal(g).map(m=>{const ng=E.makeMove(g,m),st=E.getStatus(
 const quickest=(g,not)=>{const a=whites(g).filter(x=>x.cost===0&&!x.take);return a.find(x=>x.st==='checkmate')||a.find(x=>!not||E.cleanSAN(x.san)!==E.cleanSAN(not))||a[0]||null;};
 // a move that keeps the win but is not a quickest one: `cost` moves slower, not the book's, nothing left to take; null when there is none
 const slower=(g,cost,not)=>{const a=whites(g).filter(x=>x.cost===cost&&!x.take&&x.st!=='checkmate'&&(!not||E.cleanSAN(x.san)!==E.cleanSAN(not)));return a.length?a[Math.floor(rnd()*a.length)]:null;};
-// steer the king into a stalemate chance: of the safe moves at most two slower than the quickest mate, the one that brings a forced stalemate nearest,
-// whatever the king answers (the exact stalemate table); null when no such move leads there
-function towardStalemate(g){let best=null,bv=null;for(const x of whites(g)){if(x.cost==null||x.cost>2||x.take||x.st==='checkmate')continue;const p=T.toStalemate(x.ng.board,'b');if(p==null)continue;const v=p*100+x.cost;if(bv==null||v<bv){bv=v;best=x;}}return best;}
+// steer the king into a stalemate chance: of the safe moves at most three slower than the quickest mate (the app's own slack), the one that brings a forced
+// stalemate nearest, whatever the king answers (the exact stalemate table), and not one that can lead back to a position in `seen` while another will do
+function towardStalemate(g,seen){let best=null,bv=null;for(const x of whites(g)){if(x.cost==null||x.cost>3||x.take||x.st==='checkmate')continue;const p=T.toStalemate(x.ng.board,'b');if(p==null)continue;
+    const again=seen&&E.getLegal(x.ng).some(m=>seen.has(place(E.makeMove(x.ng,m))));const v=p*100+x.cost+(again?5000:0);if(bv==null||v<bv){bv=v;best=x;}}return best;}
 
 // ── the page ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const raw=(b)=>b.page.evaluate(()=>{
@@ -129,14 +130,23 @@ async function practice(b,S){
   // of them), then a quickest mate. Every move is one the exact table says still wins, so every one should be kept.
   P.offTheBook=async(o={})=>{seed=o.seed||17;let slow=o.slow==null?2:o.slow;for(let n=0;n<(o.max||30);n++){let x=null;if(n===0&&o.first)x=o.first;else{const bk=P.S.line[P.ply];const s=slow>0?slower(P.g,1,bk):null;if(s){slow--;x=s.m;}else{const q=quickest(P.g,bk);x=q&&q.m;}}
       const r=await P.play(x||'(no move)');if(!r.kept||r.mate||!r.replyLegal)break;}return end();};
-  // THE TWO REFUSALS NO ENGINE IS NEEDED FOR, met in play and not set up: play on (steering the king into a corner) and, the first time each is on the board,
+  // THE REFUSALS NO ENGINE IS NEEDED FOR, met in play and not set up: play on (steering the king toward a stalemate) and, the first time each is on the board,
   // tap a move that leaves a piece the king can take - one the king has walked up to, when there is such a piece - and a move that is stalemate; then mate it.
-  P.refusals=async(o={})=>{seed=o.seed||23;let hang=null,st=null;for(let n=0;n<(o.max||40);n++){const w=whites(P.g);
-      if(!hang){const at=(x)=>x.take&&P.g.board[8-(+x.take.sq[1])][x.take.sq.charCodeAt(0)-97];const h=(o.hang&&w.find(x=>x.take&&E.cleanSAN(x.san)===E.cleanSAN(o.hang)))||w.find(x=>x.take&&at(x)&&at(x).t===x.take.t&&(!o.piece||x.take.t===o.piece))||(n>=(o.patience||6)?w.find(x=>x.take&&(!o.piece||x.take.t===o.piece)):null);
-        if(h){const r=await P.play(h.m);hang={san:h.san,take:h.take,r};if(r.kept)break;}}
+  // o.pieces: one move of the first kind for each of these piece letters (default: one, any piece); o.hang: play this move for it, by name, when it is there
+  P.refusals=async(o={})=>{seed=o.seed||23;const seen=new Set();const want=(o.pieces||[null]).map(t=>({t,got:null}));let st=null;for(let n=0;n<(o.max||40);n++){seen.add(place(P.g));const w=whites(P.g);const at=(x)=>P.g.board[8-(+x.take.sq[1])][x.take.sq.charCodeAt(0)-97];let through=false;
+      for(const h of want){if(h.got)continue;const c=w.filter(x=>x.take&&(!h.t||x.take.t===h.t));
+        const x=(o.hang&&c.find(y=>E.cleanSAN(y.san)===E.cleanSAN(o.hang)))||c.find(y=>at(y)&&at(y).t===y.take.t&&at(y).c==='w')||(n>=(o.patience==null?6:o.patience)?c[0]:null);
+        if(x){const r=await P.play(x.m);h.got={san:x.san,take:x.take,r};if(r.kept){through=true;break;}}}   // a refused move leaves the board where it was, so the next one is looked for there too
+      if(through)break;
       if(!st){const s=w.find(x=>x.st==='stalemate');if(s){const r=await P.play(s.m);st={san:s.san,r};if(r.kept)break;}}
-      const bookMove=!hang&&!P.off&&o.follow!==false?bySan(P.g,P.S.line[P.ply]):null;const x=(hang&&st)?quickest(P.g):(bookMove?{m:bookMove}:towardStalemate(P.g)||quickest(P.g));if(!x)break;
-      const r=await P.play(x.m);if(!r.kept||r.mate||!r.replyLegal)break;}return end({hang,stale:st});};
+      const all=want.every(h=>h.got);const bookMove=!all&&!P.off&&o.follow!==false?bySan(P.g,P.S.line[P.ply]):null;const x=(all&&st)?quickest(P.g):(bookMove?{m:bookMove}:towardStalemate(P.g,seen)||quickest(P.g));if(!x)break;
+      const r=await P.play(x.m);if(!r.kept||r.mate||!r.replyLegal)break;}return end({hang:want[0].got,hangs:want.map(h=>h.got),stale:st});};
+  // THE 50-MOVE ROAD: safe moves that get nowhere (the mate no nearer than `cap` moves, no position twice while another move will do), until the mate that is left can no
+  // longer come within 50 moves; the first move that crosses that line is tapped, and then a quickest one. {over:{n,san,M (exact moves to mate after it),left,r},next}
+  P.fifty=async(o={})=>{seed=o.seed||29;const cap=o.cap||10,seen=new Set([place(P.g)]);let over=null,next=null;for(let n=1;n<=50;n++){const K=mateIn(P.g),left=50-n;const w=whites(P.g).filter(x=>x.cost!=null&&x.cost<=2&&!x.take&&x.st!=='checkmate').map(x=>Object.assign(x,{M:K-1+x.cost}));
+      const x=w.filter(y=>y.M>left).sort((p,q)=>p.M-q.M)[0];if(x){const r=await P.play(x.m);over={n,san:x.san,M:x.M,left,r};if(!r.kept){const q=quickest(P.g);next=q&&await P.play(q.m);}break;}
+      const c=w.filter(y=>y.M<=cap);const top=Math.max(...(c.length?c:w).map(y=>y.M));let pool=(c.length?c:w).filter(y=>y.M===top);const fresh=pool.filter(y=>!E.getLegal(y.ng).some(m=>seen.has(place(E.makeMove(y.ng,m)))));if(fresh.length)pool=fresh;
+      if(!pool.length)break;const r=await P.play(pool[Math.floor(rnd()*pool.length)].m);if(!r.kept||!r.replyLegal)break;seen.add(place(P.g));}return end({over,next});};
   // A RUN BY THE HINTS ALONE: Hints on, and at every move the painted pair of squares is the move that is played. o.first is played before the hints
   // go on, to take the run off the book first: on the book the hint is the demo's move, off it the engine's
   P.byHints=async(o={})=>{if(o.first){const r=await P.play(o.first);if(!r.kept||!r.replyLegal)return end({hints:[]});}await D.tapBtn(b,/^Hints$/,400);const hs=[];for(let n=0;n<(o.max||50);n++){let p=null;for(let i=0;i<25;i++){p=await raw(b);if(p&&p.hint.length===2)break;await b.page.waitForTimeout(120);}

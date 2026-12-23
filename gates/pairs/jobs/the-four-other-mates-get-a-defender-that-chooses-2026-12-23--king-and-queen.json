@@ -1,0 +1,62 @@
+{
+ "job": "the-four-other-mates-get-a-defender-that-chooses-2026-12-23",
+ "about": "Batch 18 (#557, LS17), the second of the four mates: King & Queen Mate practised against a king that picks its own replies (gate 459, every line). Graded: the lesson and its demo against the exact table (gates/lone-king-table.js), the app's own check on some 4,000 moves, the plan's claim about the corner, the opening of practice, a run off the book, the two refusals (the queen left to the king, stalemate), the words after every move, and two runs by the hints alone. NOT COVERED: sizes other than 375x761 (gate 84 holds the lesson screen's sizes with the same king), and a phone's own engine speed (the harness gives the engine a fixed number of positions to look at). A piece left to the king and the demo's notes off the book are broken in the first mate's pairs file (--two-rook), on the same code.",
+ "gate": "gates/regress/459-king-and-queen-mate-the-king-picks-its-replies.js",
+ "checks": [
+  "^TC-LS-459"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the lesson, its demo and the app's check (node)",
+   "match": "^TC-LS-459[abcd]? "
+  },
+  {
+   "name": "practice opens",
+   "match": "^TC-LS-459e "
+  },
+  {
+   "name": "a run off the book",
+   "match": "^TC-LS-459(f|g off the book)"
+  },
+  {
+   "name": "the two refusals",
+   "match": "^TC-LS-459h "
+  },
+  {
+   "name": "by the hints alone",
+   "match": "^TC-LS-459(i|g by the hints)"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "king-and-queen-goes-back-to-one-fixed-line",
+   "patch": "breaks/459-king-and-queen-goes-back-to-one-fixed-line.diff",
+   "why": "the lesson loses its free defender and its stages, as it was before this job: practice plays the script, 1.Qd5+ is refused as not the line and the king has no replies of its own",
+   "mustFailIn": [
+    "the lesson, its demo and the app's check (node)",
+    "practice opens",
+    "a run off the book",
+    "by the hints alone"
+   ]
+  },
+  {
+   "name": "a-stalemate-is-let-through",
+   "patch": "breaks/459-a-stalemate-is-let-through.diff",
+   "why": "the app's own check no longer knows stalemate: the move that throws the win away is played, the king has no reply, and the run stops without a word",
+   "mustFailIn": [
+    "the lesson, its demo and the app's check (node)",
+    "the two refusals"
+   ]
+  },
+  {
+   "name": "no-hint-once-the-run-has-left-the-book",
+   "patch": "breaks/459-no-hint-once-the-run-has-left-the-book.diff",
+   "why": "off the demo's line the hint is the engine's second move; here it is dropped, so Hints on paints nothing as soon as the king or the learner goes another way",
+   "mustFailIn": [
+    "by the hints alone"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
