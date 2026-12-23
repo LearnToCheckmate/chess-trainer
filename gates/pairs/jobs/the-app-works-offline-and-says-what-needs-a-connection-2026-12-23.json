@@ -1,9 +1,9 @@
 {
  "job": "the-app-works-offline-and-says-what-needs-a-connection-2026-12-23",
- "about": "WB12 (batch 18, B12): the app works with no connection after one open, says in one line what needs one, ends every wait, and needs no restart when the connection is back. Gate 513's TC-WB12 lines, the blocks a break can reach: the worker alone in node; the five parts that need a connection tapped with none, signed out and signed in, at his phone 375x761; the way back with this device's account and a new game; and a phone that shows a signal and gets nothing through. NOT IN THIS FILE, said rather than implied: the walk through every lesson, puzzle and motif, the game and the two reviews with no connection (blocks L, Z and G, about four minutes, which none of these breaks touches), 320x568 and the phone sideways (block D has them in the whole gate), Safari and a real phone.",
+ "about": "WB12 (batch 18, B12): the app works with no connection after one open, says in one line what needs one, ends every wait, and needs no restart when the connection is back. Gate 513's TC-WB12 lines, the blocks a break can reach: the worker alone in node; the five parts that need a connection tapped with none, signed out and signed in, at his phone 375x761; the way back with this device's account and a new game; a phone that shows a signal and gets nothing through; and a first visit whose line breaks in the middle of the app's own file. NOT IN THIS FILE, said rather than implied: the walk through every lesson, puzzle and motif, the game and the two reviews with no connection (blocks L, Z and G, about four minutes, which none of these breaks touches), 320x568 and the phone sideways (block D has them in the whole gate), Safari and a real phone.",
  "gate": "gates/regress/513-the-app-works-offline.js",
  "env": {
-  "CT_G513_ONLY": "W,D,I,R,H",
+  "CT_G513_ONLY": "W,D,I,R,H,E",
   "CT_G513_GEOS": "kunal761"
  },
  "checks": [
@@ -26,6 +26,10 @@
   {
    "name": "a signal and nothing through it",
    "match": "^kunal761 H: .*TC-WB12"
+  },
+  {
+   "name": "the file of the app breaks off",
+   "match": "^kunal761 E: .*TC-WB12"
   }
  ],
  "breaks": [
@@ -59,6 +63,14 @@
    "why": "a first visit cut short before the 7 MB engine is in keeps nothing at all",
    "mustFailIn": [
     "the worker in node"
+   ]
+  },
+  {
+   "name": "a-broken-app-file-is-the-end",
+   "patch": "breaks/513-a-broken-app-file-is-the-end.diff",
+   "why": "a line that breaks in the middle of the app's file leaves Loading on the screen for ever, as before",
+   "mustFailIn": [
+    "the file of the app breaks off"
    ]
   }
  ],
