@@ -1,7 +1,8 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; a lesson's board, rows and sheets use no engine number here.
 // gates/regress/429-sideways-lesson-clear-of-the-board-with-the-real-insets.js - A PHONE HELD SIDEWAYS WITH ITS REAL SAFE-AREA INSETS: THE LESSON'S
-// FOOT STARTS RIGHT OF THE BOARD, THE COLUMN AND ITS ROWS FIT ABOVE AND INSIDE IT, AND EVERY SHEET OPENS OVER IT. TC-LS12k..q.
+// FOOT STARTS RIGHT OF THE BOARD, THE COLUMN AND ITS ROWS FIT ABOVE AND INSIDE IT, AND EVERY SHEET OPENS OVER IT; AND THE COUNT'S LABEL
+// ('Lesson N of M') LIES INSIDE ITS OWN BUTTON AT EVERY SIDEWAYS SIZE. TC-LS12j..u.
 //
 // WHY [#557 batch 18 B5; jobs/sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20,
 // field auditGap_2026_12_23 - the orchestrator's app audit of Wed 23 Dec 2026, docs/run-answers-2 v95 items 1 and 2]. LS12 was merged with gate
@@ -51,7 +52,9 @@
 //  TC-LS12n  the icon row follows the foot's MEASURED width: 360 or more of foot - the demo's seven [Back a move, Now I'll try it, Play or
 //            pause, Analyze this line, More for this lesson, Flip board, Forward a move]; under 360 - five, with Flip board and Analyze this
 //            line in the More sheet; practice [Hints, Try again (Next lesson at Complete!), Analyze this line, More for this lesson, Flip
-//            board]; the words Previous and Next are drawn from 330 of foot.
+//            board]; the words Previous and Next are drawn on the same line, from 360 of foot. [RE-KEYED by the label fix below: the words were
+//            drawn from 330, where Previous had no room for its own arrow - at 720x360 the 22 arrow was squeezed to 6. No cell of the walk has a
+//            foot between 330 and 360, so no verdict of this line changed; block 2 reads 720x360, whose foot is 339.]
 //  TC-LS12o  the More sheet is over the foot: each of its rows - every button in it, named in the line - is the element under its own centre
 //            and under a point 6 in from its right end. A row in view when the sheet opens is read where it lies; a row under the fold is
 //            brought just into view first (the least scroll that shows it, which leaves it at the sheet's foot - the band the foot covered).
@@ -60,26 +63,57 @@
 //  TC-LS12q  the menu: the same for every button in the menu sheet.
 //  TC-LS12r  the board does not move: at every reading of the walk it is the rectangle the tree before measured (b6eb08c4, trial 7988c501ed7a).
 //  and zero app errors.
+//
+// BLOCK 2, THE COUNT'S LABEL [#557 batch 18 B5, 23 Dec; found by this seat's own label probe while the audit's gap was being closed, on the same
+// merged job]. In the sideways lesson's second row the count's box was the row's 1.35 share less its neighbours' padding: 89 wide at 667x375 and
+// 568x320, with 128 of 'Lesson 1 of 92' (138 of 'Lesson 92 of 92') in it - so the words lay 13 to 18 over Previous and over Next; on his phone
+// 'Lesson 92 of 92' stood 4.6 out of its box at each end; and 'Gambits & Traps', the line under it, was cut with an ellipsis wherever the foot is
+// under 340. RE-MEASURED before the fix on trial b480d07df6e4: 29 of 36 readings outside the box, 19 of 36 over a neighbour, 5 of 9 cut.
+// HOW: ONE launch; the window and the insets are changed in place (setViewportSize; Chromium's own setSafeAreaInsetsOverride), each reading taken
+// when two in a row agree. Four lessons - the first of Openings, and the last of Openings, of Gambits & Traps and of Endgames, reached as a
+// player does (the count's tap, the list's last row) - each at every cell of the walk and at two more phones with no notch, held sideways:
+//   720x360, 640x360     small Android phones; the first is the one named size whose foot (339) is between the old words line (330) and 360
+//  TC-LS12s  the label: it reads 'Lesson N of M' with its arrow, the numbers of the lesson that was opened; its ink (a Range over its text, not the
+//            box) keeps at least 3.5 from each end of its own button (the box's own 4 of padding, less the half point the app allows), and is clear of
+//            Previous and of Next; the element under its first and last letters is its own button; it is 13.5 or more (his smallest text is 12: at
+//            these sizes it never needs the steps under 13.5); and it is no smaller than it has to be - one step larger would not fit.
+//  TC-LS12t  every other word in the row is whole: the group's name is the group's own and is not cut; Previous and Next are drawn with their words
+//            from 360 of foot and as arrows alone under it; each one's ink is inside its own button and its arrow is its full 22; no text under 12;
+//            the three boxes are 44 tall and at least 44 wide, and stand as picture 5c draws them from 360 (102, 144 and 101 wide: the count 1.42 of
+//            Previous, and Next the width of Previous), and under 360 with the arrows in the icon row's first and last columns.
+//  TC-LS12u  nothing moves: at each cell the board, the icon row and the lesson row are the same rectangles for all four lessons, the board and
+//            the rows' tops are the tree before's (trial b480d07df6e4), and lesson 1's three boxes are where the walk's fresh launch measured
+//            them (so changing the window in place reads what a launch at that size reads).
+//  The walk reads TC-LS12s for lesson 1 as well, on its fresh launch, in each of its states (one line per cell).
 // THE SHEET ROWS ARE FOUND BY WHAT THIS BUILD DID NOT ADD (#432's rule): the More sheet through its Flip board row (data-ct lesson-more-flip,
 // there since #554), the list through lesson-pick (LS12) and the menu through menu-sheet (#373); the fix adds no hook.
 // KNOW ITS LIMIT, SAID PLAINLY: rects and elementFromPoint in headless Chromium - a real phone's rounded corners and its Dynamic Island are
 // not drawn here, so 'the last button lies in the right inset band' is his look on his phone, not something this gate can clear; one lesson
 // (the Italian Game, played as White), four states of it; the note's bubble is gate 398's (TC-LS12d/e) and is not re-read; upright is not
 // read (nothing in the fix is reached there: gate 398 TC-LS12i, gates 387 and 409 hold it).
-// CT_G429_CELLS narrows a run to some cells, separated by ';' (the insets carry commas), e.g. 'w812h375+0,21,47,47;w568h320' - a subset is
-// never the whole gate.
+// CT_G429_CELLS narrows a run to some cells, separated by ';' (the insets carry commas), e.g. 'w812h375+0,21,47,47;w568h320', and
+// CT_G429_BLOCK=walk or label runs one of the two blocks - a subset is never the whole gate.
 // CONTROLS: gates/pairs/jobs/sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20--the-audit-gap-of-23-dec.json
 // (breaks foot-left-ignores-the-inset, more-sheet-under-the-foot, column-keeps-the-bottom-inset, foot-width-worked-out and, for the two lines the
-// tree before cannot redden because the lesson list and the menu were never under the foot, list-and-menu-under-the-foot), and the tree before:
+// tree before cannot redden because the lesson list and the menu were never under the foot, list-and-menu-under-the-foot), its sister
+// ...--the-count-label-of-23-dec.json for block 2 (breaks label-over-its-neighbours, never-steps-down and stays-small-when-the-foot-grows),
+// and the trees before:
 // CONTROL-RECORD: bff5f9d5 2026-12-23 total=195 red=53 scope=trial:7988c501ed7a how=#557 B5, THE TREE BEFORE (b6eb08c4's chess.jsx; this gate as at bff5f9d5, whose L.say lines are today's): TC-LS12k red at 812x375, 844x390 and 761x375 with the insets in all four states and on both sides (the foot 32 across and 123 down over the board; h1, h2 and h3 - a8, a7 and a6 as Black - under it) and at 1280x600 with a left inset only (8.5 over); TC-LS12l red at those three inset cells in all four states (the More below chip 250..270 under a foot whose top is 252); TC-LS12o red at all six full cells at the demo's end and in practice, the bare cells too (the sheet z 470 under the foot's 471: Flip board's right end, and on his phone its centre, under the foot's buttons) - 50 reds; the other 3 are TC-LS12r at the three cells whose board pin was read from this very run and written after it; j, m, n, p, q and every zero-errors line green there. The fixed tree (trial ef17ff7d63df, this gate at b195f12c): 195 pass, 0 fail
 const L=require('../lib');const D=require('../drive/lesson');
 const INS='0,21,47,47';
 const CELLS=[{g:'w812h375',ins:INS},{g:'w844h390',ins:INS},{g:'w761h375',ins:INS},{g:'w761h375'},{g:'w667h375'},{g:'w568h320'},{g:'w1280h600',ins:'0,0,47,0',quick:true}];
+// block 2's cells, in the order the window takes them: 761x375 bare comes before 761x375 with the insets, so there the foot changes width and the
+// window does not - the one step that shows the label starts again from its full size when only the foot's width changed
+const LCELLS=[{g:'w812h375',ins:INS},{g:'w844h390',ins:INS},{g:'w761h375'},{g:'w761h375',ins:INS},{g:'w720h360'},{g:'w667h375'},{g:'w640h360'},{g:'w568h320'},{g:'w1280h600',ins:'0,0,47,0'}];
+const BLOCK=process.env.CT_G429_BLOCK||'';if(BLOCK&&BLOCK!=='walk'&&BLOCK!=='label')throw new Error('CT_G429_BLOCK is walk or label, not '+BLOCK);
 const key=C=>C.g+(C.ins?'+'+C.ins:'');
 const label=C=>C.g.replace(/^w(\d+)h(\d+)$/,'$1x$2')+(C.ins?'+'+C.ins:'');
 const ONLY=(process.env.CT_G429_CELLS||'').split(';').map(s=>s.trim()).filter(Boolean);
 // the board as the tree before (b6eb08c4, trial 7988c501ed7a) measured it at each cell, [left, top, width]
-const BOARD={'w812h375+0,21,47,47':[50,0,375],'w844h390+0,21,47,47':[50,0,390],'w761h375+0,21,47,47':[50,0,375],'w761h375':[3,0,375],'w667h375':[3,0,375],'w568h320':[3,21,278],'w1280h600+0,0,47,0':[96.5,0,600]};
+const BOARD={'w812h375+0,21,47,47':[50,0,375],'w844h390+0,21,47,47':[50,0,390],'w761h375+0,21,47,47':[50,0,375],'w761h375':[3,0,375],'w667h375':[3,0,375],'w568h320':[3,21,278],'w1280h600+0,0,47,0':[96.5,0,600],
+  'w720h360':[3,0,360],'w640h360':[3,5,350]};   /* these two: the tree before the label fix, trial b480d07df6e4 */
+// the tops of the foot's two rows on the tree before the label fix (trial b480d07df6e4): [the icon row, the lesson row]; each row is 44 tall
+const ROWS={'w812h375+0,21,47,47':[259,306],'w844h390+0,21,47,47':[274,321],'w761h375+0,21,47,47':[259,306],'w761h375':[280,327],'w720h360':[265,312],'w667h375':[280,327],'w640h360':[265,312],'w568h320':[225,272],'w1280h600+0,0,47,0':[505,552]};
 const READ=()=>{const r1=v=>Math.round(v*10)/10;
   const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1&&r.height<1)return null;return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none';};
@@ -120,6 +154,31 @@ const SHEET=(kind)=>{const r1=v=>Math.round(v*10)/10;
     out.push({name:((e.innerText||'').replace(/\s+/g,' ').trim()||e.getAttribute('aria-label')||e.getAttribute('data-ct')||'?').slice(0,30),ct:e.getAttribute('data-ct')||'',l:r1(r.left),r:r1(r.right),t:r1(r.top),b:r1(r.bottom),moved,c:c.ok,cBy:c.by,e:en.ok,eBy:en.by});}
   const pr=panel.getBoundingClientRect(),fr=foot?foot.getBoundingClientRect():null;
   return {open:true,rows:out,panel:{l:r1(pr.left),t:r1(pr.top),r:r1(pr.right),b:r1(pr.bottom)},z:getComputedStyle(back).zIndex,footZ:foot?getComputedStyle(foot).zIndex:null,footTop:fr?r1(fr.top):null};};
+// THE LESSON ROW'S OWN INK. The label is a Range over the text of lesson-count-txt (its words and its arrow); `up` is that label's width one step
+// larger (a copy laid out in its own box and taken out again), so a label smaller than it has to be can be told from one that needed the step.
+const LABEL=()=>{const r1=v=>Math.round(v*10)/10;const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none';};
+  const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
+  const foot=[...document.querySelectorAll('[data-ct="lesson-footer"]')].filter(vis)[0]||null;const row=foot?[...foot.querySelectorAll('[data-ct="lesson-count-row"]')].filter(vis)[0]||null:null;if(!row)return null;
+  const q=k=>row.querySelector('[data-ct="'+k+'"]');const texts=el=>{const o=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.nodeValue.trim())o.push(n);return o;};
+  const ink=(el,svg)=>{if(!el)return null;let l=1e9,t=1e9,r=-1e9,b=-1e9,n=0;const add=x=>{if(x.width<0.01||x.height<0.01)return;l=Math.min(l,x.left);t=Math.min(t,x.top);r=Math.max(r,x.right);b=Math.max(b,x.bottom);n++;};
+    for(const x of texts(el)){const g=document.createRange();g.selectNodeContents(x);for(const y of g.getClientRects())add(y);}if(svg)for(const k of el.querySelectorAll('svg'))add(k.getBoundingClientRect());return n?{l:r1(l),t:r1(t),r:r1(r),b:r1(b),w:r1(r-l)}:null;};
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  const cnt=q('lesson-count'),tx=q('lesson-count-txt'),pv=q('lesson-prev-lesson'),nx=q('lesson-next-lesson');if(!cnt||!tx||!pv||!nx)return null;
+  const cs=getComputedStyle(cnt);const room=cnt.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);const fs=parseFloat(getComputedStyle(tx).fontSize);const words=(tx.innerText||'').replace(/\s+/g,' ').trim();
+  const label=ink(tx);const larger=/^Lesson/.test(words)?[14.5,13.5,12].filter(x=>x>fs+0.01).pop():12;let up=null;
+  if(larger){const c=tx.cloneNode(true);c.style.fontSize=larger+'px';c.style.position='absolute';c.style.visibility='hidden';if(!/^Lesson/.test(words))c.insertBefore(document.createTextNode('Lesson '),c.firstChild);tx.parentElement.appendChild(c);up={fs:larger,w:r1(c.getBoundingClientRect().width)};c.remove();}
+  const own=(x,y)=>{const e=document.elementFromPoint(x,y);return !!e&&cnt.contains(e);};const ly=label?(label.t+label.b)/2:0;
+  const grp=[...cnt.children].find(c=>c!==tx&&(c.innerText||'').trim())||null;const side=e=>({...R(e),tx:(e.innerText||'').replace(/\s+/g,' ').trim(),ink:ink(e,true),svg:R(e.querySelector('svg')),dis:!!e.disabled});
+  const irow=foot.querySelector('[data-ct="lesson-icon-row"]');const icons=irow?[...irow.querySelectorAll('button')].filter(vis).map(R):[];
+  return {vw:innerWidth,vh:innerHeight,board:R(g),foot:R(foot),irow:R(irow),crow:R(row),icons,prev:side(pv),next:side(nx),cnt:R(cnt),room:r1(room),label,words,fs,up,ends:label?[own(label.l+1.5,ly),own(label.r-1.5,ly)]:[false,false],
+    group:grp?{tx:(grp.innerText||'').trim(),ink:ink(grp),sw:grp.scrollWidth,cw:grp.clientWidth}:null,fonts:texts(row).map(n=>parseFloat(getComputedStyle(n.parentElement).fontSize))};};
+// TC-LS12s's own reading: is the label inside its button, clear of its neighbours, and no smaller than it has to be
+const labelRead=(m,exp)=>{const o={ok:false,tx:'NOT READ - the lesson row and its label are not on screen'};if(!m||!m.label)return o;const d=v=>Math.round(v*10)/10;
+  const t=/^Lesson (\d+) of (\d+) ?\u25be$/.exec(m.words);const right=!!t&&+t[2]>1&&(exp.last?t[1]===t[2]:t[1]==='1')&&(!exp.of||+t[2]===exp.of);
+  const a=d(m.label.l-m.cnt.l),z=d(m.cnt.r-m.label.r),p=d(m.label.l-m.prev.r),n=d(m.next.l-m.label.r);const inside=a>=3.5&&z>=3.5,clear=p>=0&&n>=0,ends=m.ends[0]&&m.ends[1],step=!m.up||m.up.w>m.room+0.5;
+  o.ok=right&&inside&&clear&&ends&&m.fs>=13.49&&step;
+  o.tx='"'+m.words+'"'+(right?'':' (NOT the '+(exp.last?'last':'first')+' lesson\'s numbers'+(exp.of?' of '+exp.of:'')+')')+' at '+m.fs+' lies inside its own button: '+m.label.l+'..'+m.label.r+' in '+m.cnt.l+'..'+m.cnt.r+', '+a+' and '+z+' from its ends'+(inside?'':' - NO: LESS THAN 3.5'+(a<0||z<0?', AND OUTSIDE IT':''))+'; '+(clear?p+' clear of Previous, '+n+' of Next':'IT LIES OVER '+[p<0?'Previous by '+(-p):'',n<0?'Next by '+(-n):''].filter(Boolean).join(' and '))+'; under its first and last letters '+(ends?'is its own button':'IS NOT ALWAYS ITS OWN BUTTON')+(m.fs>=13.49?'':'; UNDER 13.5')+'; '+(m.up?(step?'one step larger ('+m.up.fs+') it would take '+m.up.w+' of the '+m.room+' it has':'IT IS SMALLER THAN IT HAS TO BE: at '+m.up.fs+' it takes '+m.up.w+' of the '+m.room+' it has'):'its full size');
+  return o;};
 const inter=(a,b)=>!!a&&!!b&&a.l<b.r-0.5&&b.l<a.r-0.5&&a.t<b.b-0.5&&b.t<a.b-0.5;
 const inBox=(x,o)=>!!x&&!!o&&x.l>=o.l-0.5&&x.r<=o.r+0.5&&x.t>=o.t-0.5&&x.b<=o.b+0.5;
 const overlap=a=>{for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j];if(p.l<q.r-0.5&&q.l<p.r-0.5&&p.t<q.b-0.5&&q.t<p.b-0.5)return p.a+' / '+q.a;}return null;};
@@ -144,8 +203,8 @@ const closeSheet=async(b,kind)=>{if(!(await sheetOpen(b,kind)))return;
 const flipBoard=async(b)=>{if(await tapIn(b,'[data-ct="lesson-footer"]','Flip board'))return 'the row';
   if(!(await tapIn(b,'[data-ct="lesson-footer"]','More for this lesson')))return null;
   const ok=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-more-flip"]');if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;});await b.settle(450);return ok?'the More sheet':null;};
-const both=async(b)=>{const o={w:null,bk:null,how:null,err:null};
-  try{o.w=await b.page.evaluate(READ);o.how=await flipBoard(b);if(o.how){const m=await b.page.evaluate(READ);if(m&&m.flip!==o.w.flip)o.bk=m;
+const both=async(b)=>{const o={w:null,bk:null,lab:null,how:null,err:null};
+  try{o.w=await b.page.evaluate(READ);o.lab=await b.page.evaluate(LABEL);o.how=await flipBoard(b);if(o.how){const m=await b.page.evaluate(READ);if(m&&m.flip!==o.w.flip)o.bk=m;
       await flipBoard(b);const back=await b.page.evaluate(READ);if(back&&back.flip!==o.w.flip){await flipBoard(b);}}}catch(e){o.err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
   return o;};
 const openSheet=async(b,kind)=>{let s=null,err=null;
@@ -153,8 +212,9 @@ const openSheet=async(b,kind)=>{let s=null,err=null;
     if(!ok)err='its opener is not on screen';else{await b.settle(350);s=await b.page.evaluate(SHEET,kind);}}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
   try{await closeSheet(b,kind);}catch(e){}
   return {s,err};};
+const FRESH={};   // lesson 1 as the walk's fresh launch at each cell measured it, for block 2's TC-LS12u
 L.run(async()=>{
-  for(const C of CELLS){if(ONLY.length&&!ONLY.includes(key(C)))continue;
+  for(const C of (BLOCK==='label'?[]:CELLS)){if(ONLY.length&&!ONLY.includes(key(C)))continue;
     const T=label(C)+' ';const botIns=C.ins?(+C.ins.split(',')[1]||0):0;const pin=BOARD[key(C)];
     const b=await L.launch(Object.assign({geo:C.g,name:'g429-'+C.g+(C.ins?'-ins':''),store:{ct_pool:'3'}},C.ins?{realInsets:C.ins}:{}));
     const rd={},sh={},errs={};const STATES=C.quick?['demo-m1']:['demo-m1','demo-end','practice-m0','practice-end'];
@@ -195,8 +255,8 @@ L.run(async()=>{
       // (m) the icon row for the foot's measured width
       {const fw=w.foot.w;const prac=/^practice/.test(st);const want=prac?(st==='practice-end'?PRAC_END:PRAC):(fw>=360?DEMO7:DEMO5);const got=w.ib.map(x=>x.a.replace(/^Next lesson.*$/,'Next lesson'));
         const cb=w.cb;const row3=cb.length===3&&/^Previous lesson/.test(cb[0].a)&&/^Lesson \d+ of \d+, .+: choose a lesson$/.test(cb[1].a)&&/^Next lesson/.test(cb[2].a);
-        const words=row3&&cb[0].tx==='Previous'&&cb[2].tx==='Next',noWords=row3&&cb[0].tx===''&&cb[2].tx==='';   /* the arrow alone, or the arrow and exactly its word: anything else is neither */const wordsOk=fw>=330?words:noWords;
-        L.say(JSON.stringify(got)===JSON.stringify(want)&&row3&&wordsOk,P+'TC-LS12n the foot measures '+fw+' wide, so the icon row is ['+want.join(', ')+'] - it is ['+got.join(', ')+']; the lesson row is ['+cb.map(x=>x.a.replace(/:.*/,'')).join(', ')+'] with the words Previous and Next '+(fw>=330?'drawn (330 or more of foot)':'not drawn (under 330 of foot)')+' - '+(words?'drawn':noWords?'not drawn':'ONE OF THE TWO'),{fw,got,want});}
+        const words=row3&&cb[0].tx==='Previous'&&cb[2].tx==='Next',noWords=row3&&cb[0].tx===''&&cb[2].tx==='';   /* the arrow alone, or the arrow and exactly its word: anything else is neither */const wordsOk=fw>=360?words:noWords;
+        L.say(JSON.stringify(got)===JSON.stringify(want)&&row3&&wordsOk,P+'TC-LS12n the foot measures '+fw+' wide, so the icon row is ['+want.join(', ')+'] - it is ['+got.join(', ')+']; the lesson row is ['+cb.map(x=>x.a.replace(/:.*/,'')).join(', ')+'] with the words Previous and Next '+(fw>=360?'drawn (360 or more of foot)':'not drawn (under 360 of foot)')+' - '+(words?'drawn':noWords?'not drawn':'ONE OF THE TWO'),{fw,got,want});}
     }
     if(!C.quick){
       L.say(chipSeen.length>=1,T+'TC-LS12l DENOMINATOR the More below chip was drawn, so its place was read, in '+chipSeen.length+' of the '+STATES.length+' states ('+(chipSeen.join(', ')||'none')+')',chipSeen);
@@ -213,9 +273,45 @@ L.run(async()=>{
         const names=rows.length>14?rows.slice(0,4).map(r=>r.name).join('; ')+'; ... '+(rows.length-7)+' more ...; '+rows.slice(-3).map(r=>r.name).join('; '):rows.map(r=>r.name).join('; ');
         L.say(rows.length>=min&&!!close&&bad.length===0,P+'TC-LS12'+id+' '+what+' (z '+s.z+') is over the foot (z '+s.footZ+'): each of its '+rows.length+' buttons is the element under its own centre and under a point 6 in from its right end ['+names+']'+(close?'':' - ITS CLOSE BUTTON IS MISSING')+(bad.length?' - NOT THEMSELVES: '+bad.slice(0,8).map(r=>r.name+' ('+(r.c?'':'centre under '+r.cBy)+(r.c||r.e?'':', ')+(r.e?'':'right end under '+r.eBy)+')').join('; '):''),{z:s.z,n:rows.length,bad:bad.slice(0,8).map(r=>[r.name,r.l,r.r,r.t,r.b,r.cBy,r.eBy])});}
     }
+    // (s) the count's label on this fresh launch, lesson 1, in every state of the walk
+    {const got=STATES.map(st=>[st,labelRead(rd[st]&&rd[st].lab,{last:false})]);const bad=got.filter(x=>!x[1].ok);if(rd['demo-m1']&&rd['demo-m1'].lab)FRESH[key(C)]=rd['demo-m1'].lab;
+      L.say(got.length===STATES.length&&bad.length===0,T+'lesson 1, a fresh launch: TC-LS12s the count\'s label in each of the '+STATES.length+' states'+(bad.length?' - NOT in '+bad.map(x=>x[0]+': '+x[1].tx).join('; '):': '+got[0][1].tx),got.map(x=>[x[0],x[1].ok]));}
     // (q) the board
     {const b0=boards[0]&&boards[0][1];const moved=boards.filter(x=>!sameB(x[1],b0)).map(x=>x[0]+' '+box(x[1]));const at=!!b0&&(pin?(Math.abs(b0.l-pin[0])<=0.5&&Math.abs(b0.t-pin[1])<=0.5&&Math.abs(b0.w-pin[2])<=0.5):false);
       L.say(boards.length>=(C.quick?2:8)&&moved.length===0&&at,T+'TC-LS12r the board does not move: '+(b0?b0.l+','+b0.t+' '+b0.w+' wide':'UNREAD')+' at each of the '+boards.length+' readings of the walk'+(moved.length?' - MOVED: '+moved.join('; '):'')+(pin?' (the tree before: '+pin.join(',')+')':' (NO PIN FOR THIS CELL)'),{board:b0,pin});}
     L.say(b.errs.length===0,T+'TC-LS12 zero app errors',b.errs.slice(0,3));await b.close();
+  }
+  // BLOCK 2, THE COUNT'S LABEL: one launch, four lessons, every cell in place
+  const LC=LCELLS.filter(C=>!ONLY.length||ONLY.includes(key(C)));
+  if(BLOCK!=='walk'&&LC.length){
+    const b=await L.launch({geo:'w812h375',name:'g429-label',store:{ct_pool:'3'},realInsets:INS});const cdp=await b.ctx.newCDPSession(b.page);
+    const at=async(C)=>{const m=/^w(\d+)h(\d+)$/.exec(C.g),i=C.ins?C.ins.split(',').map(Number):[0,0,0,0];await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:i[0],bottom:i[1],left:i[2],right:i[3]}});await b.page.setViewportSize({width:+m[1],height:+m[2]});await b.settle(300);};
+    const steady=async()=>{let a=null;for(let k=0;k<12;k++){const n=await b.page.evaluate(LABEL);if(a&&n&&JSON.stringify(a)===JSON.stringify(n))return n;a=n;await b.settle(200);}return a&&{...a,unsteady:true};};
+    const paused=async()=>{if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,120);await D.tapBtn(b,/^Play or pause$/,200).catch(()=>{});await b.settle(300);};
+    const lastOf=async()=>{if(!(await tapIn(b,'[data-ct="lesson-footer"]','lesson-count')))throw new Error('the count is not in the foot');
+      const n=await b.page.evaluate(()=>{const r=[...document.querySelectorAll('[data-ct="lesson-pick-row"]')];const e=r[r.length-1];if(!e)return 0;e.scrollIntoView({block:'center'});e.click();return r.length;});if(!n)throw new Error('the list has no lessons');await b.settle(800);await paused();return n;};
+    const LESSONS=[['Openings, the first lesson','Openings',false,async()=>{await b.open();await D.states['demo-m1'](b);await b.settle(400);return 0;}],
+      ['Openings, the last lesson','Openings',true,lastOf],
+      ['Gambits & Traps, the last lesson','Gambits & Traps',true,async()=>{await D.openLesson(b,'Gambits',0);await paused();return lastOf();}],
+      ['Endgames, the last lesson','Endgames',true,async()=>{await D.openLesson(b,'Endgames',0);await paused();return lastOf();}]];
+    const got=[];
+    for(const [name,grp,last,go] of LESSONS){const r={name,grp,last,n:0,err:null,m:{}};got.push(r);
+      try{r.n=await go();for(const C of LC){await at(C);r.m[key(C)]=await steady();}}catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,180);}
+      try{await at(LC[0]);await at({g:'w812h375',ins:INS});}catch(e){}}
+    for(const C of LC){const K=key(C),T=label(C)+' ';const all=got.map(r=>r.m[K]);
+      for(const r of got){const m=r.m[K];const P=T+r.name+': ';const err=r.err?' ('+r.err+')':'';
+        const s=labelRead(m,{last:r.last,of:r.last?r.n:0});L.say(s.ok&&!m.unsteady,P+'TC-LS12s the count\'s label '+s.tx+(m&&m.unsteady?' - THE READING NEVER SETTLED':'')+err,m&&{cnt:m.cnt,label:m.label,prev:m.prev&&[m.prev.l,m.prev.r],next:m.next&&[m.next.l,m.next.r]});
+        if(!m||!m.label){L.say(false,P+'TC-LS12t NOT READ - no lesson row'+err,null);continue;}
+        const w=m.foot.w>=360;const side=[['Previous',m.prev],['Next',m.next]].map(([nm,x])=>{const word=w?nm:'';const inside=!!x.ink&&x.ink.l>=x.l&&x.ink.r<=x.r;const arrow=!!x.svg&&Math.abs(x.svg.w-22)<=0.5&&Math.abs(x.svg.h-22)<=0.5;const size=x.w>=43.9&&Math.abs(x.h-44)<=0.5;
+          return {ok:x.tx===word&&inside&&arrow&&size,tx:nm+' '+x.w+' wide, '+(x.tx?'"'+x.tx+'"':'the arrow alone')+(x.tx===word?'':' (NOT '+(word?'with its word':'the arrow alone')+')')+(inside?'':' ITS INK '+(x.ink?x.ink.l+'..'+x.ink.r:'?')+' LEAVES ITS BOX '+x.l+'..'+x.r)+(arrow?'':' ITS ARROW IS '+(x.svg?x.svg.w+'x'+x.svg.h:'?')+', NOT 22')+(size?'':' NOT 44 BY 44')};});
+        const g=m.group;const gOk=!!g&&g.tx===r.grp&&g.sw<=g.cw+0.5&&!!g.ink&&g.ink.l>=m.cnt.l+3.5&&g.ink.r<=m.cnt.r-3.5;const minF=m.fonts.length?Math.min(...m.fonts):0;const cs=Math.abs(m.cnt.h-44)<=0.5&&m.cnt.w>=43.9;
+        const i0=m.icons[0],iz=m.icons[m.icons.length-1];const col=!w&&m.icons.length===5&&Math.abs(m.prev.l-i0.l)<=0.5&&Math.abs(m.prev.r-i0.r)<=0.5&&Math.abs(m.next.l-iz.l)<=0.5&&Math.abs(m.next.r-iz.r)<=0.5;const share=m.prev.w?m.cnt.w/m.prev.w:0;const pic=w&&Math.abs(share-1.42)<=0.03&&Math.abs(m.prev.w-m.next.w)<=0.5;
+        L.say(side.every(x=>x.ok)&&gOk&&minF>=12&&cs&&(col||pic),P+'TC-LS12t every other word in the row is whole: "'+(g?g.tx:'?')+'"'+(gOk?' '+g.ink.w+' of the '+m.room+' it has':' IS CUT OR NOT THIS GROUP\'S: '+(g&&g.ink?g.ink.w:'?')+' of ink in '+(g?g.cw:'?'))+'; '+side.map(x=>x.tx).join('; ')+'; the smallest text '+minF+'; the foot '+m.foot.w+' wide, so '+(w?'the three boxes stand as picture 5c draws them (the count '+Math.round(share*100)/100+' of Previous)'+(pic?'':' - NO'):'the arrows stand in the icon row\'s first and last of '+m.icons.length+' columns'+(col?'':' - NO: '+m.prev.l+'..'+m.prev.r+' under '+(i0?i0.l+'..'+i0.r:'?')+', '+m.next.l+'..'+m.next.r+' under '+(iz?iz.l+'..'+iz.r:'?'))),{group:g,prev:m.prev,next:m.next});}
+      const m0=all[0];const same=k=>all.every(m=>m&&m[k]&&sameB(m[k],m0[k]));const pin=BOARD[K],rows=ROWS[K];
+      const okB=!!m0&&['board','irow','crow'].every(same);const atPin=!!m0&&!!pin&&!!rows&&Math.abs(m0.board.l-pin[0])<=0.5&&Math.abs(m0.board.t-pin[1])<=0.5&&Math.abs(m0.board.w-pin[2])<=0.5&&Math.abs(m0.irow.t-rows[0])<=0.5&&Math.abs(m0.crow.t-rows[1])<=0.5&&Math.abs(m0.irow.h-44)<=0.5&&Math.abs(m0.crow.h-44)<=0.5;
+      const f=FRESH[K];const like=!f||(!!m0&&['foot','prev','cnt','next'].every(k=>sameB(m0[k],f[k])));
+      L.say(okB&&atPin&&like,T+'TC-LS12u nothing moves for a longer label: the board ('+(m0?m0.board.l+','+m0.board.t+' '+m0.board.w+' wide':'UNREAD')+'), the icon row ('+(m0?m0.irow.t+'..'+m0.irow.b:'?')+') and the lesson row ('+(m0?m0.crow.t+'..'+m0.crow.b:'?')+') are the same for the '+all.filter(Boolean).length+' lessons read'+(okB?'':' - NO')+', at the tree before\'s '+(pin?pin.join(','):'?')+' and '+(rows?rows.join(' and '):'?')+(atPin?'':' - NO')+'; '+(f?'lesson 1\'s foot and three boxes are where the fresh launch at this size measured them'+(like?'':' - NO: '+['foot','prev','cnt','next'].map(k=>k+' '+(m0?m0[k].l+'..'+m0[k].r:'?')+' against '+f[k].l+'..'+f[k].r).join(', ')):'no fresh launch at this size in this run'),{board:m0&&m0.board,irow:m0&&m0.irow,crow:m0&&m0.crow});}
+    L.say(got.length===4&&got.every(r=>!r.err&&Object.keys(r.m).length===LC.length&&Object.values(r.m).every(Boolean))&&got.slice(1).every(r=>r.n>1),'the count\'s label: TC-LS12s DENOMINATOR four lessons were opened and each was read at each of the '+LC.length+' sizes ('+got.map(r=>r.name+(r.n?' of '+r.n:'')+': '+Object.values(r.m).filter(Boolean).length+(r.err?' '+r.err:'')).join('; ')+')',null);
+    L.say(b.errs.length===0,'the count\'s label: TC-LS12 zero app errors',b.errs.slice(0,3));await b.close();
   }
 },'429-sideways-lesson-clear-of-the-board-with-the-real-insets');
