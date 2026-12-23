@@ -201,11 +201,12 @@ L.run(async()=>{
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
        return [...document.querySelectorAll('button')].some(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1&&top(e))&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'Home is on top (a finger meets its coach line)'},
     {k:'achievements',left:'back',title:/^Achievements$/,anchor:'^\\d+ of \\d+ unlocked$',titleLoose:'Achievements$',
+     /* the Review list's progress row reads 'Your progress' and, at 320 wide, 'Progress' */
      go:async b=>{await RV.states['list-stored'](b);await b.settle(500);
-       await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^your progress/i.test((x.innerText||'').trim()));if(x){x.scrollIntoView({block:'center'});x.click();}});await b.settle(500);
+       await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^(your )?progress/i.test((x.innerText||'').trim()));if(x){x.scrollIntoView({block:'center'});x.click();}});await b.settle(500);
        await b.page.evaluate(()=>{const x=[...document.querySelectorAll('span')].find(x=>x.children.length===0&&(x.textContent||'').trim()==='Achievements');if(x){x.scrollIntoView({block:'center'});x.click();}});},
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
-       const y=[...document.querySelectorAll('button')].find(x=>/^your progress/i.test((x.innerText||'').trim()));return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^\d+ of \d+ unlocked$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'the Review list (Your progress on top)'}];
+       const y=[...document.querySelectorAll('button')].find(x=>/^(your )?progress/i.test((x.innerText||'').trim()));return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^\d+ of \d+ unlocked$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'the Review list is on top (a finger meets its progress row)'}];
   const OVCELLS=[{tag:'kunal761',geo:'kunal761',it:0,il:0,ir:0},{tag:'se',geo:'se',it:0,il:0,ir:0},{tag:'app',app:true,it:51,il:0,ir:0},
     {tag:'w761h375-bare',geo:'w761h375',it:0,il:0,ir:0},{tag:'w761h375-insets',geo:'w761h375',ins:'0,21,47,47',it:0,il:47,ir:47},
     {tag:'w812h375-bare',geo:'w812h375',it:0,il:0,ir:0},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',it:0,il:47,ir:47}];

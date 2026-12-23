@@ -5682,7 +5682,7 @@ function SumCoach({text}){
 /* sides [batch 18 LY24's second part]: for a row that spans the whole screen on a phone held sideways - its corners sit TOP_EDGE inside the SAFE AREA
    (47 at each side on a notched iPhone), not under the notch band, and the title's box keeps clear of them. Upright the side insets are 0. */
 const _safeX=(side,px)=>'calc(env(safe-area-inset-'+side+',0px) + '+px+'px)';
-const LAYER_TOP={width:'auto',alignSelf:'stretch',margin:'0 -18px 12px'};   /* the one header on a full-screen layer whose own sides are padded 18 (the coach screen, Achievements): the row runs edge to edge, 12 over the content */
+const LAYER_TOP={width:'auto',alignSelf:'stretch',margin:'0 -18px 8px'};   /* the one header on a full-screen layer whose own sides are padded 18 (the coach screen, Achievements): the row runs edge to edge, with the page's own 8 under it (at 12 Achievements ran 3px past his phone's Home Screen app: 815 in 812) */
 function TopRow({ct,back,menu,title,mid,full,sides,style}){
   return(<div data-ct={ct} style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,padding:sides?('0 '+_safeX('right',TOP_EDGE)+' 0 '+_safeX('left',TOP_EDGE)):('0 '+TOP_EDGE+'px'),boxSizing:'border-box',flexShrink:0,...(full?{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)'}:{width:'100%'}),...style}}>
     {back||<span aria-hidden="true" style={{width:TOP_SZ,flexShrink:0}}/>}
