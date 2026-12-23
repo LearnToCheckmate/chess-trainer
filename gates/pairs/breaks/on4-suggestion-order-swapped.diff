@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a29b35c0..eeeec41f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9401,5 +9401,5 @@ function AppMain(){
+     const site=(k,box)=>{const own=String(box||'').trim();if(own&&!acctNotMine(acctId(k,own))){add(k,own);return;}
+       const id=(ccAccts||[]).find(x=>typeof x==='string'&&x.indexOf(k+':')===0&&!acctNotMine(x));if(id)add(k,id.slice(k.length+1));};
+-    site('cc',chessUser);site('li',lichessUser);
++    site('li',lichessUser);site('cc',chessUser);
+     const nm=String((cloudUser&&cloudUser.name)||'').trim();let g=handleFrom(nm.split(/\s+/)[0]||'');if(g.length<3)g=handleFrom(nm.replace(/\s+/g,''));add('g',g);   /* a first name under three letters: the whole name */
+     return out;};

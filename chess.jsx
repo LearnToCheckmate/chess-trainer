@@ -851,6 +851,19 @@ async function acctGamesLoadAsync(){
 // started once, when the bundle loads, so the read is under way before the first render asks for it
 const ACCT_LOAD_P=(typeof window!=='undefined')?acctGamesLoadAsync().catch(()=>{ACCT_MODE='ls';return null;}):Promise.resolve(null);
 const acctId=(src,user)=>src+':'+String(user||'').trim().toLowerCase().replace(/^@/,'');
+/* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20; Kunal's Desk 228 pick A, 20 Dec 2026): A FRIEND IS
+   ADDED BY A SHORT @USERNAME, not the 28-character account ID. The rule, in his words: 3 to 20 letters, digits or underscore; not case
+   sensitive (it is kept in small letters, so @Kunal and @kunal are one name). handleNorm reads what a player typed - with or without the @,
+   in any case - and gives the stored form, or null when it is not a username. handleFrom makes a SUGGESTION out of a name from another
+   site or from Google: a hyphen becomes an underscore, an accent is dropped, anything else outside the rule is left out, cut at 20.
+   handleCands is that suggestion and then the same name with digits, for when it is taken: kunal, kunal2 .. kunal9, then three random
+   digits. UID_RE is a pasted account ID, which still works: it is longer than any username, so the two are never confused.
+   The same rule is in index.html's bridge (the only code that touches Firestore) and in firestore.rules (usernames/{handle}). */
+const HANDLE_RE=/^[a-z0-9_]{3,20}$/;
+const handleNorm=(s)=>{const t=String(s==null?'':s).trim().replace(/^@/,'').toLowerCase();return HANDLE_RE.test(t)?t:null;};
+const handleFrom=(raw)=>{let s=String(raw==null?'':raw).trim().replace(/^@/,'');try{s=s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');}catch(e){}return s.toLowerCase().replace(/-/g,'_').replace(/[^a-z0-9_]/g,'').slice(0,20);};
+const handleCands=(base)=>{const b=HANDLE_RE.test(base)?base:'player';const out=[b];for(let n=2;n<=9;n++)out.push(b.slice(0,19)+n);for(let i=0;i<6;i++)out.push(b.slice(0,17)+String(100+Math.floor(Math.random()*900)));return out;};
+const UID_RE=/^[A-Za-z0-9]{21,128}$/;
 // Country lookup, cached in localStorage for good. An ANSWERED miss is remembered too (a player with no country set, or
 // a 404 for no such player), so they are not looked up again on every review; a refused or failed request is not (#547). Never throws, never blocks anything.
 const CC_CACHE_KEY='ct_country';
@@ -7616,6 +7629,15 @@ function AppMain(){
   const [friendsData,setFriendsData]=useState({incoming:[],friends:[]});
   const [friendIdInput,setFriendIdInput]=useState('');
   const [friendMsg,setFriendMsg]=useState('');
+  /* batch 18 ON4: the player's own @username (myHandle), where its lookup stands (handleSt: 'idle', 'busy' while it is fetched or claimed,
+     'ok', or 'off' when the cloud refused it - then the sheet shows the account ID box as it did before), the Change field (handleEdit: null
+     is closed, a string is its text), what Change last said (handleErr: {msg, offer}), and the friends' usernames by account (friendHandles). */
+  const [myHandle,setMyHandle]=useState(null);
+  const [handleSt,setHandleSt]=useState('idle');
+  const [handleEdit,setHandleEdit]=useState(null);
+  const [handleErr,setHandleErr]=useState(null);
+  const [handleBusy,setHandleBusy]=useState(false);
+  const [friendHandles,setFriendHandles]=useState({});
   const [nearbyOpen,setNearbyOpen]=useState(false);
   const [nearbyData,setNearbyData]=useState([]);
   const [nearbyGeo,setNearbyGeo]=useState(null);
@@ -9452,6 +9474,84 @@ function AppMain(){
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.save||!cloudUser||!coachFree)return;const t=setTimeout(()=>{try{const p=C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)});if(p&&p.catch)p.catch(()=>{});}catch(e){}},1500);return ()=>clearTimeout(t);},[coachFree,cloudUser]);   // #550 SEC-02
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.proWatch||!cloudUser){setSubPro(false);return;}let unsub=null;try{unsub=C.proWatch(a=>setSubPro(!!a));}catch(e){setSubPro(false);}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.friendsWatch||!cloudUser){setFriendsData({incoming:[],friends:[]});return;}let unsub=null;try{unsub=C.friendsWatch(d=>setFriendsData(d||{incoming:[],friends:[]}));}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
+  /* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20; Kunal's Desk 228 pick A, adding "I think we can also
+     suggest they use the same username as chess.com or another chess site"): THE PLAYER'S @USERNAME. The first time a signed-in player opens
+     Friends the app claims one for them - the suggestion below, with digits added when it is taken - and they can change it. chess.jsx
+     never touches Firestore: CTCloud.handleMine reads the account's username, handleClaim claims one (the bridge writes usernames/{handle}
+     and users/{uid}.handle in ONE transaction and frees the old one in it), handleResolve turns a username into an account, handlesOf
+     gives the friends' usernames. WHEN THE CLOUD REFUSES THE USERNAMES (firestore.rules is published by Kunal after this lands, and until
+     then the usernames collection is denied; or the connection is down) handleSt is 'off' and the sheet shows the account ID box as it
+     did before, with one plain line - nothing breaks, and it starts working on the next open after the rules are live.
+     handleSources is THE SUGGESTION ORDER, his: the chess.com username if the app holds one, else the Lichess username, else the Google
+     first name. A site's name is the one in his own import box, or else a followed account of that site; an account he has said is not
+     his, or has not been asked about yet (acctNotMine), is never suggested. */
+  const handleSources=()=>{const out=[],seen={};const add=(src,raw)=>{const h=handleFrom(raw);if(HANDLE_RE.test(h)&&!seen[h]){seen[h]=1;out.push({src,h});}};
+    const site=(k,box)=>{const own=String(box||'').trim();if(own&&!acctNotMine(acctId(k,own))){add(k,own);return;}
+      const id=(ccAccts||[]).find(x=>typeof x==='string'&&x.indexOf(k+':')===0&&!acctNotMine(x));if(id)add(k,id.slice(k.length+1));};
+    site('cc',chessUser);site('li',lichessUser);
+    const nm=String((cloudUser&&cloudUser.name)||'').trim();let g=handleFrom(nm.split(/\s+/)[0]||'');if(g.length<3)g=handleFrom(nm.replace(/\s+/g,''));add('g',g);   /* a first name under three letters: the whole name */
+    return out;};
+  const handleSourcesRef=useRef(handleSources);handleSourcesRef.current=handleSources;
+  const myHandleRef=useRef(myHandle);myHandleRef.current=myHandle;
+  const handleChainRef=useRef(Promise.resolve());   /* one lookup-or-claim at a time: a second run starts when the first has finished, so two claims never cross */
+  const _cuid=(cloudUser&&cloudUser.uid)||null;
+  useEffect(()=>{setMyHandle(null);myHandleRef.current=null;setHandleSt('idle');setHandleEdit(null);setHandleErr(null);setHandleBusy(false);setFriendHandles({});},[_cuid]);   /* another account, or signed out: nothing of the last player's username stays */
+  useEffect(()=>{if(!friendsOpen||!cloudUser)return;const C=(typeof window!=='undefined')?window.CTCloud:null;
+    if(!C||!C.handleMine||!C.handleClaim){setHandleSt('off');return;}
+    let dead=false,timer=null,wake=null;
+    const got=(h)=>{if(dead)return;myHandleRef.current=h;setMyHandle(h);setHandleSt('ok');};
+    const fail=()=>{if(!dead)setHandleSt(myHandleRef.current?'ok':'off');};   /* a username already known stays on screen through a failed refresh */
+    const run=async()=>{if(dead)return;if(!myHandleRef.current)setHandleSt(s=>s==='off'?s:'busy');   /* refused the last time Friends was open: the ID box stays up while it is asked again, so the sheet does not flip its words on every open */
+      try{const h=await C.handleMine();if(dead)return;
+        if(typeof h==='string'&&h){got(h);return;}
+        if(myHandleRef.current){myHandleRef.current=null;setMyHandle(null);setHandleSt('busy');setHandleEdit(null);setHandleErr(null);}   /* the account no longer has the one shown (changed or freed elsewhere) */
+        /* none yet: claim the suggestion. The chess.com and Lichess names can still be on their way down from the account on a new
+           device, so the claim waits for that pull, four seconds at most. */
+        if(!syncPulledRef.current){await new Promise(res=>{wake=res;timer=setTimeout(res,4000);});timer=null;wake=null;if(dead)return;}
+        const src=handleSourcesRef.current();
+        for(const cand of handleCands(src.length?src[0].h:'player')){if(dead)return;let r;
+          try{r=await C.handleClaim(cand);}catch(e){if(e&&e.message==='taken')continue;throw e;}
+          if(typeof r==='string'&&r){got(r);return;}break;}
+        fail();}catch(e){fail();}};
+    handleChainRef.current=handleChainRef.current.then(run,run);
+    return()=>{dead=true;if(timer)clearTimeout(timer);if(wake)wake();};
+  },[friendsOpen,_cuid,syncPulled]);
+  /* the friends' usernames, for the line under each name: one lookup when the sheet opens and when the list of friends changes. Refused or
+     failed, the rows show the names alone, as before. */
+  const _fuids=((friendsData&&friendsData.friends)||[]).map(f=>f&&f.uid).filter(x=>typeof x==='string'&&x).sort().join(',');   /* who the friends are: a request arriving or leaving does not change it, so it asks nothing */
+  useEffect(()=>{if(!friendsOpen||!cloudUser)return;const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handlesOf)return;
+    const ids=_fuids?_fuids.split(','):[];if(!ids.length){setFriendHandles({});return;}
+    let dead=false;(async()=>{try{const m=await C.handlesOf(ids);if(!dead&&m&&typeof m==='object')setFriendHandles(m);}catch(e){}})();return()=>{dead=true;};
+  },[friendsOpen,_cuid,_fuids]);
+  useEffect(()=>{if(!friendsOpen){setHandleEdit(null);setHandleErr(null);}},[friendsOpen]);   /* the Change field and its message do not outlive the sheet */
+  const HANDLE_RULE='A username is 3 to 20 letters, digits or _ (underscore).';
+  /* Change: claim the typed username. Taken, it says so and offers the same name with digits (the first one free). */
+  const handleSave=async(want)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handleClaim||handleBusy)return;
+    const h=handleNorm(want);if(!h){setHandleErr({msg:HANDLE_RULE});return;}
+    if(h===myHandle){setHandleEdit(null);setHandleErr(null);return;}
+    setHandleBusy(true);setHandleErr(null);
+    try{const r=await C.handleClaim(h);if(typeof r!=='string'||!r)throw new Error('off');
+      myHandleRef.current=r;setMyHandle(r);setHandleSt('ok');setHandleEdit(null);setFriendMsg('Your username is now @'+r+'.');}
+    catch(e){if(e&&e.message==='taken'){let offer=null;
+        try{for(const cand of handleCands(h).slice(1,9)){const x=await C.handleResolve(cand);if(x===null){offer=cand;break;}}}catch(_e){}
+        setHandleErr({msg:'@'+h+' is taken.',offer});}
+      else setHandleErr({msg:'Could not change your username just now. Check your connection and try again.'});}
+    setHandleBusy(false);};
+  /* Add a friend: a username - with or without the @, in any case - is looked up and the request goes to that ACCOUNT through the same
+     CTCloud.friendRequest as before; a pasted account ID (the long code) still works and goes straight there. Nothing else is sent. */
+  const friendAdd=async()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const raw=String(friendIdInput||'').trim();const named=handleSt!=='off';
+    if(!raw){setFriendMsg(named?"Type a friend's username first.":"Paste a friend ID first.");return;}
+    if(!C||!C.friendRequest){setFriendMsg("Sign in first.");return;}
+    const h=handleNorm(raw);let to=null;
+    if(h){if(!C.handleResolve){setFriendMsg("Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
+      setFriendMsg("Sending request...");let r=null;
+      try{r=await C.handleResolve(h);}catch(e){setFriendMsg(e&&e.message==='signin'?"Sign in first.":"Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
+      if(!r||typeof r.uid!=='string'||!r.uid){setFriendMsg("No player has the username @"+h+". Check the spelling.");return;}
+      to=r.uid;}
+    else if(raw.charAt(0)!=='@'&&UID_RE.test(raw)){setFriendMsg("Sending request...");to=raw;}
+    else{setFriendMsg(named?HANDLE_RULE:"That is not an account ID. It is the long code your friend copies from their Friends screen.");return;}
+    try{await C.friendRequest(to);setFriendIdInput('');setFriendMsg(h?("Request sent to @"+h+". They need to accept it."):"Request sent. They need to accept it.");}
+    catch(e){const m=e&&e.message;setFriendMsg(m==='self'?(h?"That is your own username.":"That is your own ID."):m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":(h?"Could not send the request. Check your connection and try again.":"Could not send the request. Check the ID and your connection."));}};
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
@@ -15079,7 +15179,16 @@ function AppMain(){
             </>)}
           </div>
         </div>)}
-      {friendsOpen&&(()=>{const myId=(window.CTCloud&&window.CTCloud.friendId&&window.CTCloud.friendId())||(cloudUser&&cloudUser.uid)||'';return(
+      {friendsOpen&&(()=>{const myId=(window.CTCloud&&window.CTCloud.friendId&&window.CTCloud.friendId())||(cloudUser&&cloudUser.uid)||'';
+        /* batch 18 ON4: hOn - the account has a username, so the sheet speaks of usernames; hWait - it is being fetched or claimed (the card
+           says so, at the height it will have); neither - the cloud refused the usernames, and the account ID box shows as it did before. */
+        const hOn=handleSt==='ok'&&!!myHandle,hWait=!hOn&&(handleSt==='busy'||handleSt==='idle');
+        const hSug=(hOn&&handleEdit!=null)?handleSources().filter(x=>x.h!==myHandle&&x.h!==handleNorm(handleEdit)):[];   /* the names he may want instead: the same as on chess.com, on Lichess, or his first name */
+        const hLbl={fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase',marginBottom:6};
+        const hBtn={flexShrink:0,padding:'9px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'};
+        const hBtn2={flexShrink:0,padding:'9px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.22)',color:'rgba(255,255,255,.88)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'};
+        const hCopy=(txt,ok,bad)=>{try{const p=navigator.clipboard.writeText(txt);setFriendMsg(ok);if(p&&p.catch)p.catch(()=>setFriendMsg(bad));}catch(e){setFriendMsg(bad);}};
+        return(
         <div style={{position:'fixed',inset:0,zIndex:540,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`max(24px,env(safe-area-inset-top,0px)) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
             <div style={{display:'flex',alignItems:'center',gap:8}}>
@@ -15087,20 +15196,55 @@ function AppMain(){
               <div style={{fontFamily:headFont,fontSize:'clamp(18px,4.4vw,24px)',fontWeight:800,color:'#fff'}}>👥 Friends</div>
             </div>
             {friendMsg&&<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:10,padding:'9px 12px'}}>{friendMsg}</div>}
-            <div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
-              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase',marginBottom:6}}>Your ID</div>
+            {hOn?(<div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
+              <div style={hLbl}>Your username</div>
+              {/* the name and its two buttons on one row; a long name (20 characters) takes the row and the buttons go under it, so nothing is cut and nothing runs off the screen */}
+              <div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8}}>
+                <div style={{flex:'1 1 auto',minWidth:0,fontSize:'clamp(18px,5vw,21px)',fontWeight:800,color:'#fff',lineHeight:1.25,overflowWrap:'anywhere'}}>@{myHandle}</div>
+                <div style={{display:'flex',gap:8,flexShrink:0}}>
+                  <button onClick={()=>hCopy('@'+myHandle,"Your username is copied. Send it to a friend so they can add you.","Could not copy. Your username is @"+myHandle+".")} style={hBtn}>Copy</button>
+                  <button onClick={()=>{if(handleEdit!=null){setHandleEdit(null);setHandleErr(null);}else{setHandleErr(null);setHandleEdit(myHandle);}}} aria-expanded={handleEdit!=null} style={hBtn2}>Change</button>
+                </div>
+              </div>
+              {handleEdit!=null&&(<div style={{marginTop:10,display:'flex',flexDirection:'column',gap:8}}>
+                <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+                  <input value={handleEdit} onChange={e=>{setHandleEdit(e.target.value);if(handleErr)setHandleErr(null);}} onKeyDown={e=>{if(e.key==='Enter')handleSave(handleEdit);}} aria-label="New username" placeholder="new username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={24} style={{flex:'1 1 150px',minWidth:0,padding:'10px 11px',borderRadius:12,background:'rgba(0,0,0,.25)',border:'1px solid rgba(255,255,255,.16)',color:'#fff',fontSize:'clamp(14px,2.6vw,14px)'}}/>
+                  <div style={{display:'flex',gap:8,flexShrink:0}}>
+                    <button disabled={handleBusy} onClick={()=>handleSave(handleEdit)} style={{...hBtn,opacity:handleBusy?.6:1}}>{handleBusy?'Saving…':'Save'}</button>
+                    <button disabled={handleBusy} onClick={()=>{setHandleEdit(null);setHandleErr(null);}} style={hBtn2}>Cancel</button>
+                  </div>
+                </div>
+                {handleErr&&(<div role="alert" style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8,fontSize:'clamp(14px,2.6vw,14px)',color:'#ffb4ab',lineHeight:1.4}}>
+                  <span style={{minWidth:0,overflowWrap:'anywhere'}}>{handleErr.msg}</span>
+                  {handleErr.offer&&<button disabled={handleBusy} onClick={()=>{setHandleEdit(handleErr.offer);handleSave(handleErr.offer);}} style={{...hBtn2,maxWidth:'100%',overflowWrap:'anywhere',textAlign:'left'}}>Use @{handleErr.offer}</button>}
+                </div>)}
+                {hSug.length>0&&(<div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8,fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.4}}>
+                  <span>Suggested:</span>
+                  {hSug.map(x=>(<button key={x.src} disabled={handleBusy} onClick={()=>{setHandleErr(null);setHandleEdit(x.h);}} style={{...hBtn2,padding:'7px 10px',maxWidth:'100%',overflowWrap:'anywhere',textAlign:'left',fontWeight:600}}>@{x.h}<span style={{color:'rgba(255,255,255,.62)',fontWeight:400}}>{x.src==='cc'?' · your chess.com name':x.src==='li'?' · your Lichess name':' · your first name'}</span></button>))}
+                </div>)}
+                <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.4}}>3 to 20 letters, digits or _ (underscore). Capital and small letters count as the same. Changing it frees your old username for someone else.</div>
+              </div>)}
+              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Friends add you by this name.</div>
+            </div>):hWait?(<div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
+              <div style={hLbl}>Your username</div>
+              <div style={{fontSize:'clamp(18px,5vw,21px)',fontWeight:800,color:'rgba(255,255,255,.72)',lineHeight:1.25,minHeight:36,display:'flex',alignItems:'center'}}>Getting your username…</div>{/* .72: at .5 it read 4.14 to 1 on a 320-wide phone, where 18px bold is not large text (gate 428, the waiting sheet) */}
+              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Friends add you by this name.</div>
+            </div>):(<div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
+              {/* the cloud refused the usernames (or cannot be reached): the account ID box, as before ON4, and one plain line saying so */}
+              <div style={hLbl}>Your ID</div>
               <div style={{display:'flex',alignItems:'center',gap:8}}>
                 <div style={{flex:1,minWidth:0,fontFamily:'ui-monospace,Menlo,Consolas,monospace',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.85)',wordBreak:'break-all',background:'rgba(0,0,0,.25)',borderRadius:8,padding:'8px 10px'}}>{myId}</div>
-                <button onClick={()=>{try{navigator.clipboard.writeText(myId);setFriendMsg("Your ID is copied. Send it to a friend so they can add you.");}catch(e){setFriendMsg("Select and copy your ID above.");}}} style={{flexShrink:0,padding:'9px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Copy</button>
+                <button onClick={()=>hCopy(myId,"Your ID is copied. Send it to a friend so they can add you.","Select and copy your ID above.")} style={hBtn}>Copy</button>
               </div>
-              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Share this so a friend can add you. You both have to accept.</div>
-            </div>
+              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Usernames are not available right now, so share this ID instead: a friend pastes it to add you. You both have to accept.</div>
+            </div>)}
             <div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
-              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.6)',fontWeight:700,letterSpacing:.5,textTransform:'uppercase',marginBottom:7}}>Add a friend by ID</div>
+              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.6)',fontWeight:700,letterSpacing:.5,textTransform:'uppercase',marginBottom:7}}>{(hOn||hWait)?'Add a friend':'Add a friend by ID'}</div>
               <div style={{display:'flex',gap:8}}>
-                <input value={friendIdInput} onChange={e=>setFriendIdInput(e.target.value)} placeholder="Paste their ID" style={{flex:1,minWidth:0,padding:'10px 11px',borderRadius:12,background:'rgba(0,0,0,.25)',border:'1px solid rgba(255,255,255,.16)',color:'#fff',fontSize:'clamp(14px,2.6vw,14px)',fontFamily:'ui-monospace,Menlo,Consolas,monospace'}}/>
-                <button onClick={async()=>{const id=friendIdInput.trim();if(!id){setFriendMsg("Paste a friend ID first.");return;}setFriendMsg("Sending request...");try{await window.CTCloud.friendRequest(id);setFriendIdInput('');setFriendMsg("Request sent. They need to accept it.");}catch(e){const m=e&&e.message;setFriendMsg(m==='self'?"That is your own ID.":m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":"Could not send the request. Check the ID and your connection.");}}} style={{flexShrink:0,padding:'10px 14px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',cursor:'pointer'}}>Add</button>
+                <input value={friendIdInput} onChange={e=>setFriendIdInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')friendAdd();}} aria-label={(hOn||hWait)?"A friend's username":"A friend's ID"} placeholder={(hOn||hWait)?"@username":"Paste their ID"} autoCapitalize="none" autoCorrect="off" spellCheck={false} style={{flex:1,minWidth:0,padding:'10px 11px',borderRadius:12,background:'rgba(0,0,0,.25)',border:'1px solid rgba(255,255,255,.16)',color:'#fff',fontSize:'clamp(14px,2.6vw,14px)',fontFamily:(hOn||hWait)?'inherit':'ui-monospace,Menlo,Consolas,monospace'}}/>
+                <button onClick={friendAdd} style={{flexShrink:0,padding:'10px 14px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',cursor:'pointer'}}>Add</button>
               </div>
+              {(hOn||hWait)&&<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Type their username, with or without the @. They get a request to accept.</div>}
             </div>
             {friendsData.incoming&&friendsData.incoming.length>0&&(<div>
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Requests</div>
@@ -15114,13 +15258,19 @@ function AppMain(){
             </div>)}
             <div>
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Your friends</div>
-              {(!friendsData.friends||friendsData.friends.length===0)?(<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.58)',lineHeight:1.5,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'14px'}}>No friends yet. Share your ID, or paste a friend ID above to send a request.</div>):(
+              {(!friendsData.friends||friendsData.friends.length===0)?(<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.58)',lineHeight:1.5,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'14px'}}>{(hOn||hWait)?"No friends yet. Share your username, or type a friend's username above to send a request.":"No friends yet. Share your ID, or paste a friend ID above to send a request."}</div>):(
                 <div style={{display:'flex',flexDirection:'column',gap:9}}>
-                  {friendsData.friends.map(f=>(<div key={f.id} style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
-                    <span style={{flexShrink:0,width:34,height:34,borderRadius:'50%',background:'linear-gradient(150deg,#0ea5e9,#0369a1)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#fff',fontSize:15}}>{(f.name||'?').slice(0,1).toUpperCase()}</span>
-                    <span style={{flex:1,minWidth:0,fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</span>
+                  {friendsData.friends.map(f=>(<div key={f.id} style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
+                    <span style={{flexShrink:0,width:34,height:34,borderRadius:'50%',background:'linear-gradient(150deg,#0369a1,#075985)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#fff',fontSize:15}}>{(f.name||'?').slice(0,1).toUpperCase()}</span>{/* batch 18 ON4: the initial is a letter, and on the lighter blue it read 2.77 to 1 (measured by gate 428 with gate 144's compositor - no gate had opened this sheet with a friend on it); on this blue it reads 5.9 */}
+                    {/* batch 18 ON4: the name and the username take at least 120 of the row; on a phone too narrow for that beside the two buttons (320 wide) the buttons go under them, at the right, so the name is not cut to a few letters and the username is not broken over three lines */}
+                    <span style={{flex:'1 1 120px',minWidth:0,display:'flex',flexDirection:'column',gap:1}}>
+                      <span style={{fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</span>
+                      {friendHandles[f.uid]&&<span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.25,overflowWrap:'anywhere'}}>@{friendHandles[f.uid]}</span>}{/* batch 18 ON4: the friend's username under the name, whole (a long one wraps) */}
+                    </span>
+                    <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>
                     <button onClick={()=>{setFriendsOpen(false);setHomeScreen(false);setMode('play');setOpponent('online');setOnlineGame(null);setMyColor(null);setOnlineErr('');setPlaySetup(false);setOnlineInfo("Game created. Send "+f.name+" your invite code to start.");setTimeout(function(){try{onlineCreate('w');}catch(e){}},0);}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Challenge</button>
                     <button aria-label="Remove friend" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={async()=>{try{await window.CTCloud.friendRemove(f.id);setFriendMsg(f.name+" removed.");}catch(e){}}} style={{flexShrink:0,width:30,height:30,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.6)',fontWeight:700,fontSize:14,cursor:'pointer'}}>✕</button>
+                    </span>
                   </div>))}
                 </div>
               )}

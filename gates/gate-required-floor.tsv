@@ -265,3 +265,4 @@
 352	351	raise	2026-12-23	557	build__1797783639411	RV46 part 2 merge: gate 427 joins the required set	-	bff79e362c55
 353	352	raise	2026-12-23	557	build__1797783639411	LY27 merge: gate 422 joins the required set	-	f13559116d53
 354	353	raise	2026-12-23	557	build__1797783639411	BR10 (batch 18, B4): gate 417 - a chess.com Brilliant stays Brilliant at every review depth (rule E with the cap waived at +5)	-	7caf9b8f5940
+355	354	raise	2026-12-23	557	build__1797783639411	the merge of ON4 (gate 428) onto BR10 (gate 417): both rows kept, the floor rebuilt	-	f6941f50cf0a
