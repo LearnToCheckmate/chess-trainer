@@ -16,7 +16,7 @@
 //  TC-RV59b DENOMINATOR the graph is on the screen with its marks, among them pairs closer than 24 points.
 //  TC-RV59c a tap on the middle of every mark opens that mark's own move.
 //  TC-RV59d between two marks closer than 24 points a tap goes to the nearer one, three tenths of the way from either.
-//  TC-RV59e away from every mark a tap goes to the move under the finger, as before.
+//  TC-RV59e away from every mark a tap goes to the move under the finger - where the finger was, not where the browser handed the tap over (it moves one to a target nearby).
 //  TC-RV59f a finger drawn along the graph changes no move, and (the laptop) a mouse pressed on the graph and let go further along it opens the move where it was let go: both
 //           as before.
 //  TC-RV59g a press with no finger - a screen reader's click, which carries no place, and Enter on the focused mark - opens that mark's own move, also where the next one is on top.
@@ -26,6 +26,7 @@
 // SIZES: kunal761 (his phone), se (320x568: the graph is in the More sheet, which each jump closes), w812h375 (a phone sideways, insets 0,21,47,47), w1280h800 (a laptop).
 // KNOW ITS LIMIT: a headless touch is a point; a real finger's place is what the phone says it is. A screen reader itself is not driven, only the click it sends.
 // CT_G482_BLOCKS=<rule,opera,crowd> and CT_G482_GEOS=<a,b> narrow the run (a scoped run is never the whole gate).
+// CONTROL-RECORD: 5755312f 2026-12-23 total=58 red=5 scope=trial:32f2ea9a3ca2 how=THE TAP READ OFF THE CLICK (RV59 as first merged): Chrome hands a finger's tap to a target up to 10 points away, at that target's edge, so a tap 16 to 22 points from a mark opened the mark or a move beside it - TC-RV59e red at kunal761, se, w812h375 and in both crowded walks, green on the laptop, where a mouse is not moved; the 53 other lines green
 const L=require('../lib');const R=require('../drive/review');const fs=require('fs'),path=require('path');
 const BLOCKS=(process.env.CT_G482_BLOCKS||'rule,opera,crowd').split(',');
 const OG=(process.env.CT_G482_GEOS||'kunal761,se,w812h375,w1280h800').split(',');const CG=(process.env.CT_G482_GEOS||'kunal761,w812h375').split(',');
