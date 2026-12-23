@@ -125,8 +125,8 @@ async function theClock(){
     await tapRow(b,150);const d0=secs((await seen(b)).cb);await goHome(b);await newGame(b);await b.settle(3500);
     await tapResume(b,150);const d1=secs((await seen(b)).cb);
     L.say(d0-d1<=2&&d0-d1>=0,T+'under New game it holds as well ('+d0+' to '+d1+' over 3.5 seconds and three taps)',{d0,d1});
-    await goHome(b);await b.tapText(/^(Discover|Openings & endgames|Openings, tactics, endgames)$/,{wait:700}).catch(()=>{});await b.settle(3000);await b.tab('Home').catch(async()=>{await b.home();});await b.settle(300);const e0=await row(b);
-    L.say(!!e0&&d1-secs(e0.clock)<=2,T+'and while he is in Discover ('+d1+' to '+(e0&&e0.clock)+')',{d1,row:e0&&e0.clock});
+    await goHome(b);await b.tile('Discover');await b.settle(3000);const away=!(await b.onHome());await b.home();await b.settle(300);const e0=await row(b);
+    L.say(away&&!!e0&&d1-secs(e0.clock)<=2&&d1-secs(e0.clock)>=0,T+'and while he is in Discover ('+d1+' to '+(e0&&e0.clock)+')',{away,d1,row:e0&&e0.clock});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();
 }
@@ -307,7 +307,7 @@ async function itsOwn(){
      await b.settle(4500);const sv=await b.page.evaluate(()=>window.__saves);L.say(sv.length>0,T+'DENOMINATOR the signed-in account was sent a backup',{n:sv.length});L.say(sv.length>0&&!sv.some(x=>/keptgame|g450/.test(x)),T+'and the game is not in it: it stays on this phone');
    }catch(e){arm(T,e);}errs(b,T+'(online) ');await b.close();}
   {const b=await L.launch({geo:FULL,name:'pl10-gallery',store:{[KEY]:GOOD}});await b.open();
-   try{await b.card('k10',9000);const s=await seen(b);const k=await rec(b);L.say(!!s&&/Qxf7/.test(s.moves)&&!!k&&k.id==='g450'&&k.mv.length===2,T+'a scripted game of the preview gallery is not kept and leaves his alone',{moves:s&&s.moves.slice(-20),id:k&&k.id});
+   try{await b.card('ROW',4500);/* the card's first step is a game against the computer that plays itself: 1.e4 and the reply */const s=await seen(b);const k=await rec(b);L.say(!!s&&/1\.?e4/.test(s.moves)&&!!k&&k.id==='g450'&&k.mv.length===2,T+'a scripted game against the computer in the preview gallery is not kept and leaves his alone',{moves:s&&s.moves.slice(-30),id:k&&k.id,mv:k&&k.mv});
    }catch(e){arm(T,e);}errs(b,T+'(gallery) ');await b.close();}
 }
 
