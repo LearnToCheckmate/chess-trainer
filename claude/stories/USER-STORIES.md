@@ -3152,6 +3152,16 @@ As a player with a few minutes a day, I have one goal for the day - a lesson and
 - My day streak is one number on all of them. (TC-PZ16c)
 - A lesson counts as the lesson and never as a puzzle, and no screen counts to five any more. (TC-PZ16b, TC-PZ16f, TC-PZ16h)
 
+### US-R310 A puzzle counts once a day, and playing it again is practice
+*Added in batch 18 (#557, builder seat B13), jobs/a-solved-puzzle-counts-once-a-day-2026-12-23 (PZ17): Kunal's answer A to question 271, 23 Dec 2026, once a day, from the app audit's finding A4-04 - "Each puzzle counts once a day toward the in a row streak, Daily 3 and the badges. Playing it again the same day (Reset, or opening a solved puzzle) still plays to the end, adds nothing, XP included, and says 'Practice run: already counted today.' in the place the result is shown. The first finish of the day keeps his 10 Oct rule for a puzzle finished with the answer shown: no rank, but its XP and streak stay." Until then one puzzle solved ten times was a streak of ten, a badge and ten solves' XP.*
+As a player who likes to play a puzzle again, I can do it as often as I want, and my numbers stay honest.
+- The first time I finish a puzzle on a day it counts, for my streak, my day and my XP. (TC-PZ17a)
+- Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
+- Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
+- After my own midnight the same puzzle counts again. (TC-PZ17f)
+- A puzzle I finished with the answer shown earns no rank and keeps its XP and streak, as before; again the same day it is practice. (TC-PZ17g)
+- My phones share the day: what one has counted the other knows. (TC-PZ17i)
+
 ### US-R306 A puzzle's hint is about the move I have to find now
 *Added in batch 18 (#557, builder seat B14), jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23 (PZ15), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A4-02): "The hint clears when its move has been played. On a later move, Hint writes a new one from the position on the board, by the same reading the app makes for the first move. If none can be written it says 'Good. Now finish it: look for the next forcing move.'" Until then each puzzle had one hint, for its first move: on the second it still said "mate in two" with mate in one left, or named a piece already taken. 799 of the 890 puzzles have two or more moves to find.*
 As a player who has found the first move of a puzzle, I tap Hint and it helps me with the second.

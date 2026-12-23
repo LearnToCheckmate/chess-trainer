@@ -46,7 +46,7 @@ const STORE_KIND={
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
   ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
-  ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum}),
+  ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum)}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
   ct_syncmeta:skRec({t:skObj,s:skMap(skObj)}),
@@ -1062,7 +1062,8 @@ function syncMerge(k,lv,cv,lm,cm,mm){
   if(k==='ct_daily'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;   // the later day's streak
     const s=JSON.stringify({...lo,count:Math.max(+lo.count||0,+co.count||0),streak:Math.max(+lo.streak||0,+co.streak||0)});return s===lv?null:s;}
   if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
-    const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0)});return s===lv?null:s;}
+    const ids={...(lo.ids||{}),...(co.ids||{})},ni=Object.keys(ids).length;   /* PZ17: the puzzles two phones counted on one day are put together, so neither counts one the other has, and two different ones are two steps */
+    const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0,Math.min(2,ni)),...(ni?{ids}:null)});return s===lv?null:s;}
   if(k==='ct_achv'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...lo,...co])]);return s===lv?null:s;}
   if(k==='ct_rated'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...co,...lo])].slice(-200));return s===lv?null:s;}   // #550 SYN-11: union, as the app caps it
   if(k==='ct_pzshown'&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const s=JSON.stringify({...co,...lo});return s===lv?null:s;}
@@ -8408,11 +8409,11 @@ function AppMain(){
   // ── Daily 3 (#310): one lesson + two puzzles per day, tied to the streak
   const [daily3,setDaily3]=useState(()=>{try{const d=JSON.parse(localStorage.getItem('ct_daily3')||'null');return (d&&d.date)?d:{date:'',lesson:0,puz:0};}catch(e){return {date:'',lesson:0,puz:0};}});
   const daily3Ref=useRef(daily3);daily3Ref.current=daily3;
-  const markDaily3=(kind)=>{const t=dstr(new Date());const cur=(daily3Ref.current&&daily3Ref.current.date===t)?daily3Ref.current:{date:t,lesson:0,puz:0};
+  const markDaily3=(kind,id)=>{const t=dstr(new Date());const cur=(daily3Ref.current&&daily3Ref.current.date===t)?daily3Ref.current:{date:t,lesson:0,puz:0};
     const nx={...cur,date:t};
     if(kind==='lesson')nx.lesson=Math.min(1,(cur.lesson||0)+1);
-    if(kind==='puz')nx.puz=Math.min(2,(cur.puz||0)+1);
-    setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}
+    if(kind==='puz'){nx.puz=Math.min(2,(cur.puz||0)+1);if(id)nx.ids={...(cur.ids||{}),[id]:1};}   /* PZ17: which puzzles the day has counted */
+    daily3Ref.current=nx;setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}
     if(nx.lesson>=1&&nx.puz>=2&&!(cur.lesson>=1&&cur.puz>=2)){toastRef.current('Today\'s 3 done! Streak safe.','ok');   /* #550: the toast named the Daily 3 card, which the Today card replaced (build-home-one-today-card) */}};
 
   /* #550 SYN-02: WHAT THE PULL BRINGS IS ON SCREEN AT ONCE. The pull used to write localStorage only, so the running app kept its pre-pull
@@ -8430,7 +8431,7 @@ function AppMain(){
       case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(capMistakes(o,MISTAKES_CAP));break;
       case 'ct_train':if(o&&typeof o==='object')setTrainMastery(migTrain(o));break;
       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
-      case 'ct_daily3':if(o&&o.date)setDaily3(o);break;
+      case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);}break;
       case 'ct_elo':{const n=parseInt(v);if(!isNaN(n))setCpuElo(Math.max(ELO_MIN,Math.min(ELO_MAX,n)));break;}
       case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
       case 'ct_coachstyle':if(v)setCoachStyle(v);break;
@@ -9612,7 +9613,7 @@ function AppMain(){
   const dstr=(dt)=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
   const [daily,setDaily]=useState(()=>{try{return JSON.parse(localStorage.getItem('ct_daily')||'null')||{date:'',count:0,streak:0};}catch{return {date:'',count:0,streak:0};}});
   const dailyRef=useRef(daily); dailyRef.current=daily;
-  const bumpDaily=(kind)=>{try{if(kind)markDaily3(kind);}catch(e){}const now=new Date();const t=dstr(now);const y=new Date(now);y.setDate(y.getDate()-1);const ys=dstr(y);const d=dailyRef.current||{date:'',count:0,streak:0};const nd=(d.date===t)?{...d,count:(d.count||0)+1}:{date:t,count:1,streak:(d.date===ys?((d.streak||0)+1):1)};setDaily(nd);try{localStorage.setItem('ct_daily',JSON.stringify(nd));}catch(e){}};
+  const bumpDaily=(kind,id)=>{try{if(kind)markDaily3(kind,id);}catch(e){}const now=new Date();const t=dstr(now);const y=new Date(now);y.setDate(y.getDate()-1);const ys=dstr(y);const d=dailyRef.current||{date:'',count:0,streak:0};const nd=(d.date===t)?{...d,count:(d.count||0)+1}:{date:t,count:1,streak:(d.date===ys?((d.streak||0)+1):1)};setDaily(nd);try{localStorage.setItem('ct_daily',JSON.stringify(nd));}catch(e){}};
   /* PZ16 (#557, batch 18 B13; jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23, his answer A to question 270, Wed 23 Dec 2026): ONE DAILY GOAL.
      Home counted the day's lesson and two puzzles (Today 1 of 3) while Puzzles, the coach and Review's wait screen counted to five out of ct_daily.count, where a finished
      lesson is one too: after one lesson and no puzzle Home said 1 of 3, Puzzles 1 / 5 and the coach four more puzzles. Every screen that shows the day's goal or the day
@@ -13306,10 +13307,20 @@ function AppMain(){
   };
 
   // ── Move handling ──
+  /* PZ17 (#557, batch 18 B13; jobs/a-solved-puzzle-counts-once-a-day-2026-12-23, his answer A to question 271, Wed 23 Dec 2026): A PUZZLE COUNTS ONCE A DAY. One puzzle
+     solved and replayed nine times read a streak of 10, two Daily 3 steps, the On a Roll badge and the XP of ten solves. ct_daily3 keeps the puzzles counted on its day (ids),
+     so the day is the phone's own local one, a new day starts empty, and the account carries the list to a second phone (syncMerge). Played again the same day a puzzle still
+     plays to its end and is practice: it adds nothing - no streak, XP, step, badge or rank - a wrong try in it breaks no streak, and its result says PZ_PRACTICE. The first finish of a day counts
+     as it did, with the answer shown too (his 10 Oct rule: no rank, its XP and streak stay). A drill card counts for none of these (#460) and is never practice here.
+     An online puzzle without an id of its own (a pack row) is known by its position: _lichessObj gives it a new random id each time it is opened. */
+  const PZ_PRACTICE='Practice run: already counted today. ';
+  const pzDayKey=(p)=>(p.ext&&!p.url&&p.pos)?('fen:'+toFEN(p.pos)):String(p.id||'');
+  const pzPractice=(p)=>{if(!p||p.mine||pzSandboxed())return false;const d=daily3Ref.current,k=pzDayKey(p);return !!(k&&d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]);};
   // Record a solved puzzle into persistent progress; returns the new tier if the player just ranked up.
   const recordSolve=(p,shown)=>{
     if(!p||!p.id)return null;
     if(pzSandboxed()){pzSandboxRef.current.solves++;return null;}   /* #555 B2: the PZS card's solve is counted in the sandbox, written nowhere */
+    if(pzPractice(p))return null;   /* PZ17: counted today already */
     // #547 item (66): a puzzle finished after Show adds NOTHING to the solved map, so the solved count, the rank and the
     // tier bar do not move; it still earns the streak, the XP and the Daily 3 step. `already` also counts an earlier
     // revealed finish (ct_pzshown), so a second reveal of the same puzzle earns +2 XP only.
@@ -13323,10 +13334,10 @@ function AppMain(){
     pzStreakAtRef.current=Date.now();setPzSolvedMap(nmap);setPzStreak(nstreak);setPzBest(nbest);setPzXP(nxp);
     PZSTORE.set(PZKEY,JSON.stringify({solved:nmap,streak:nstreak,streakAt:pzStreakAtRef.current,best:nbest,xp:nxp,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));
     const rankAfter=pzRank(nmap);
-    bumpDaily('puz');
+    bumpDaily('puz',pzDayKey(p));
     return rankAfter>rankBefore?PZ_TIERS[rankAfter-1]:null;
   };
-  const pzBreakStreak=()=>{if(pzSandboxed())return;if(pzStreakRef.current>0){pzStreakAtRef.current=Date.now();setPzStreak(0);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:0,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}};
+  const pzBreakStreak=()=>{if(pzSandboxed()||pzPractice(curPuzRef.current))return;if(pzStreakRef.current>0){pzStreakAtRef.current=Date.now();setPzStreak(0);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:0,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}};
   const LEARN_GOAL=10;
   const linesOf=(op)=>{const a=[{key:op.name,name:'Main line'}];(op.vars||[]).forEach(v=>a.push({key:op.name+'§'+v.name,name:v.name}));return a;};
   const lineDays=(k)=>{const c=learnProgRef.current[k];return (c&&Array.isArray(c.days))?c.days:[];};
@@ -13562,7 +13573,7 @@ function AppMain(){
              flags/amber-460-drill-solves-stop-earning-puzzle-xp-and-the-daily-bump. Stores written before
              #460 keep their polluted onlineIds rows and their inflated count; deleting a player's recorded
              numbers is not a build default, so there is deliberately no migration here. */
-          if(p.ext){const _mb=matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":(p.explain||'')));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?('🎉 '+_mb):'';   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
+          if(p.ext){const _prac=pzPractice(p);const _mb=_prac?((alt?'Checkmate! That works too! ':'')+PZ_PRACTICE+String(p.explain||'').replace(/^Solved!\s*/,'')).trim():matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":(p.explain||'')));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?('🎉 '+_mb):'';   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
             /* #475 KEYED ON THE QUEUE INDEX, NOT ON THE CARD ID. The id is 'lichess:mine:<fen>', so two queue
                rows in the SAME position shared one key: antagonist B solved row A and row B then arrived
                already solved, with row A's move on the board and row A's sentence under it. A review batch does
@@ -13570,9 +13581,9 @@ function AppMain(){
                Storing the PLAYER'S move and the message they actually saw also fixes the alt-mate case B
                measured: play a different legal mate, come back, and the board used to show the STORED move
                instead of yours, under a sentence you had never seen. */
-            if(!p.mine){if(!pzShownRef.current)onlineSolved(p);}else drillSolvedRef.current[mistakeIdxRef.current]={uci:_mvUci(mv),msg:_m};   // #547 item (66): Show leaves onlineSolved unchanged (Lichess puzzles have no rank)
+            if(!p.mine){if(!pzShownRef.current&&!_prac)onlineSolved(p);}else drillSolvedRef.current[mistakeIdxRef.current]={uci:_mvUci(mv),msg:_m};   // #547 item (66): Show leaves onlineSolved unchanged (Lichess puzzles have no rank)
             setPuzMsg(_m);}
-          else{const _shown=pzShownRef.current;if(!_shown&&!pzSandboxed())setPuzDone(d=>({...d,[puzIdxRef.current]:true}));const ru=recordSolve(p,_shown);if(ru)setPzCelebrate(ru);setPuzMsg(_shown?('👁 Finished with the answer shown: this one earns no rank, but it still counts for your XP and your streak. '+   /* #550, Kunal's show-no-rank (a10, 11 Nov 2026): say plainly what a revealed finish earns and what it does not */String(pzText(p).explain||'').replace(/\s*[,—]\s*nicely done\.?\s*$/,'.')) /* #548 item (153): the praise in _pzExp's 'Mate in 2 — nicely done.' contradicted 'not counted as solved' in the same breath; the streak and XP stay, which is Kunal's 'show-no-rank' (#547 item (66)) */:('🎉 '+(alt?'Checkmate! That works too! ':matchesAlso?(played+' works just as well! Solved. '):'Solved! ')+(ru?'   ⬆ Rank up: you reached '+ru.icon+' '+ru.name+'!   ':'')+pzText(p).explain));} /* #547 item (58), the orchestrator's recorded default (remedy one, 10 Oct): the rank-up news goes FIRST, right after the lead, same words, same box - it used to be appended after the explanation and was the part the box cut */
+          else{const _shown=pzShownRef.current,_prac=pzPractice(p);if(!_shown&&!_prac&&!pzSandboxed())setPuzDone(d=>({...d,[puzIdxRef.current]:true}));const ru=recordSolve(p,_shown);if(ru)setPzCelebrate(ru);setPuzMsg(_prac?((_shown?'👁 ':'🎉 ')+(alt?'Checkmate! That works too! ':matchesAlso?(played+' works just as well! '):'')+PZ_PRACTICE+(_shown?String(pzText(p).explain||'').replace(/\s*[,—]\s*nicely done\.?\s*$/,'.'):pzText(p).explain)) /* PZ17 */:_shown?('👁 Finished with the answer shown: this one earns no rank, but it still counts for your XP and your streak. '+   /* #550, Kunal's show-no-rank (a10, 11 Nov 2026): say plainly what a revealed finish earns and what it does not */String(pzText(p).explain||'').replace(/\s*[,—]\s*nicely done\.?\s*$/,'.')) /* #548 item (153): the praise in _pzExp's 'Mate in 2 — nicely done.' contradicted 'not counted as solved' in the same breath; the streak and XP stay, which is Kunal's 'show-no-rank' (#547 item (66)) */:('🎉 '+(alt?'Checkmate! That works too! ':matchesAlso?(played+' works just as well! Solved. '):'Solved! ')+(ru?'   ⬆ Rank up: you reached '+ru.icon+' '+ru.name+'!   ':'')+pzText(p).explain));} /* #547 item (58), the orchestrator's recorded default (remedy one, 10 Oct): the rank-up news goes FIRST, right after the lead, same words, same box - it used to be appended after the explanation and was the part the box cut */
           // #358 ONLY when the finish is a forced mate. The obvious-looking version, "play on after
           // any solve", is wrong: most tactics already carry their payoff in the solution itself -
           // the royal-fork puzzle's own moves are Ne2+ then Nxc3, the king step and the capture -
@@ -15234,7 +15245,7 @@ function AppMain(){
   // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier
   const pzEnterBrowse=(idx,tier)=>{setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
   // ── Lichess online puzzles ──
-  const onlineSolved=(p)=>{const ids=pzOSolvedIdsRef.current,already=!!ids[p.id];const nids=already?ids:{...ids,[p.id]:1};const nstreak=pzStreakRef.current+1,nbest=Math.max(pzBestRef.current,nstreak),nxp=pzXPRef.current+(already?3:Math.max(8,Math.round((p.rating||1200)/10))),nc=already?pzOSolvedRef.current:pzOSolvedRef.current+1;pzStreakAtRef.current=Date.now();setPzOSolvedIds(nids);setPzStreak(nstreak);setPzBest(nbest);setPzXP(nxp);setPzOSolved(nc);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:nstreak,streakAt:pzStreakAtRef.current,best:nbest,xp:nxp,online:nc,onlineIds:nids}));bumpDaily('puz');};
+  const onlineSolved=(p)=>{const ids=pzOSolvedIdsRef.current,already=!!ids[p.id];const nids=already?ids:{...ids,[p.id]:1};const nstreak=pzStreakRef.current+1,nbest=Math.max(pzBestRef.current,nstreak),nxp=pzXPRef.current+(already?3:Math.max(8,Math.round((p.rating||1200)/10))),nc=already?pzOSolvedRef.current:pzOSolvedRef.current+1;pzStreakAtRef.current=Date.now();setPzOSolvedIds(nids);setPzStreak(nstreak);setPzBest(nbest);setPzXP(nxp);setPzOSolved(nc);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:nstreak,streakAt:pzStreakAtRef.current,best:nbest,xp:nxp,online:nc,onlineIds:nids}));bumpDaily('puz',pzDayKey(p));};
   // #341: a finished Stockfish pass is worth keeping. Key on the exact move list plus the movetime budget, store only the engine's own output
   // (white-POV centipawns, the second line, the best move per ply); everything else the review shows is derived from those in pure JS.
   const evalCacheKey=evalCacheKeyOf;   /* #549 item (66): a set-up game's key carries its start, so the same SANs from two positions cannot share evaluations; an ordinary game's key is unchanged. #555 B2 (job 51): top-level, so the server review writes under the same key */
