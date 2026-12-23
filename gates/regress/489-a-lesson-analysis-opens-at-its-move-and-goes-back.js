@@ -17,7 +17,8 @@
 //              back; the arrow at the top left says Back to the lesson, is whole, 44 and under the finger, and gives back the lesson: the same position, note and
 //              move, not playing by itself; it goes on from there.
 //  TC-LS19-02  PRACTICE, his third move to play: the board shows the four moves played and none of those to come; Lesson in the button row goes back; the prompt,
-//              the position and the progress are as they were, and his next move is taken and answered, once.
+//              the position and the progress are as they were, and his next move is taken and answered, once. A finished practice looked back at two moves from its
+//              end opens there and comes back there.
 //  TC-LS19-03  tapped in the half second before the book answers: the answer is on the board, the board stays as it is, and the lesson goes on once.
 //  TC-LS19-04  AN ENDGAME, from a position: its own position, not the opening's; and back.
 //  TC-LS19-05  left by the menu's Home instead: the lesson is closed, as it always was; Discover shows its lists and Review its own page, not the lesson's board.
@@ -99,6 +100,18 @@ async function practice(){
     L.say(n1===n0&&sq(s2)===sq(s0)&&g1===g0,T+'Lesson in the row goes back: the prompt, the position and the progress are as they were',{note:(n1||'').slice(0,80),progress:g1,diff:K.diff(s0,s2)});
     await b.move('f1','c4',2300);const n2=await D.noteText(b),s3=await K.seen(b),g2=await prog(b);await D.tapAnalyze(b);await boardUp(b,6000);await b.settle(400);const a2=await at(b);
     L.say(/\u2713 Bc4/.test(n2||'')&&sq(s3)!==sq(s0)&&g2!==g0&&a2.moves.join(' ')==='e4 e5 Nf3 Nc6 Bc4 Bc5',T+'his next move is taken and answered, once',{note:(n2||'').slice(0,80),progress:g2,moves:a2.moves});
+  }catch(e){arm(T,e);}
+  errs(b,T);await b.close();
+}
+async function finished(){
+  const T='TC-LS19-02 '+SIZE[FULL].n+' a finished practice, looked back at: ';const b=await start(FULL,'over');await b.open();
+  const closed=()=>b.page.evaluate(()=>!document.querySelector('[data-ct="lesson-finish-close"]'));
+  try{
+    await D.states['practice-complete-closed'](b);await b.tapCt('lesson-over-back',400);await b.tapCt('lesson-over-back',500);const s0=await K.seen(b);
+    await D.tapAnalyze(b);await boardUp(b,6000);await b.settle(600);const a=await at(b),s1=await K.seen(b);
+    L.say(a.title==='Analysis'&&a.moves.length===8&&sq(s1)===sq(s0),T+'two moves back from the end, the board opens there, with the eight moves that led to it',{title:a.title,moves:a.moves,diff:K.diff(s0,s1)});
+    await goBack(b);await lessonUp(b);await b.settle(400);const s2=await K.seen(b),shut=await closed();const fwd=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-over-forward"]');return !!e&&!e.disabled;});
+    L.say(sq(s2)===sq(s0)&&fwd&&shut,T+'and the lesson is still two moves back, its finish card still closed',{forward:fwd,cardClosed:shut,diff:K.diff(s0,s2)});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();
 }
@@ -184,7 +197,7 @@ async function drillCard(){
 
 L.run(async()=>{
   if(runs('demo'))for(const g of GEOS)await walkthrough(g);
-  if(runs('practice'))await practice();
+  if(runs('practice')){await practice();await finished();}
   if(runs('answer'))await beforeTheAnswer();
   if(runs('endgame'))await endgame();
   if(runs('door'))await otherDoor();
