@@ -35,7 +35,7 @@ const readText=(p)=>{const st=E.pgnStart(p),s=E.parsePGN(p),r=E.loadSANs(s,st.ga
 const good=(m,t)=>!!m&&m.note===(t||NOTE)&&m.noteWhole&&m.noteCut.length===0&&m.noteFs>=12&&m.hit.length===0&&m.noteInk.l>=-.5&&m.noteInk.r<=m.vw+.5&&m.noteInk.t>=-.5&&m.noteInk.b<=m.vh+.5;
 const see=(b)=>b.page.evaluate(()=>{
   const box=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};};const q=(s)=>document.querySelector(s);
-  const ink=(e)=>{if(!e)return null;const g=document.createRange();g.selectNodeContents(e);return box(g);};const shown=(e)=>{if(!e)return false;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&+c.opacity>0;};
+  const ink=(e)=>{if(!e)return null;const g=document.createRange();g.selectNodeContents(e);return box(g);};const shown=(e)=>{if(!e)return false;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.opacity!=='0';};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const card=g?[...g.querySelectorAll('div')].find(d=>/^(White won|Black won|Draw)/.test((d.innerText||'').trim())&&d.children.length===2):null;
   const cut=q('[data-ct="rev-cut"]'),note=q('[data-ct="rev-cut-note"]'),ni=ink(note);const T=(e)=>(e?(e.innerText||''):'').replace(/\s+/g,' ').trim();
