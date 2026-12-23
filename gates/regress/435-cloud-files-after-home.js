@@ -64,9 +64,12 @@ const wire=async(b,cfg,mode)=>{const net={mode,at:{},held:[],release(){const h=n
 const TIMER=(m)=>{window.__homeAt=null;const chk=()=>{if(window.__homeAt!=null)return;const ok=[...document.querySelectorAll('div')].some(d=>d.children.length===0&&d.textContent.trim()==='Review'&&d.getBoundingClientRect().width>0);if(ok)window.__homeAt=Date.now();};
   new MutationObserver(chk).observe(document,{subtree:true,childList:true});
   if(m==='standalone'){try{Object.defineProperty(Navigator.prototype,'standalone',{configurable:true,get(){return true;}});}catch(e){}const mm=window.matchMedia.bind(window);window.matchMedia=function(q){if(/display-mode:\s*standalone/.test(String(q)))return {matches:true,media:q,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){},onchange:null,dispatchEvent(){return false;}};return mm(q);};}};
+// with the files held, the page as it was before this change never reaches DOMContentLoaded, which b.open waits for (its module script stood in front of
+// it), so a held page is opened here and waited for by what is drawn - and the control reads what a player would meet, not a time-out
+const openNow=async(b,p)=>{await b.page.goto(b.url+(p||'index.html'),{waitUntil:'commit'});await b.page.waitForFunction(()=>{const r=document.getElementById('root');return r&&r.children.length&&!document.getElementById('boot');},null,{timeout:30000});await b.settle(900);};
 const start=async(name,cfg,mode,opt)=>{const o=opt||{};const b=await L.launch(Object.assign({geo:o.geo||'kunal761',name:'g435'+name,store:Object.assign({ct_pool:'3'},o.store||{})},o.app?{app:o.app}:{}));await b.ctx.addInitScript(TIMER,o.display||'tab');const net=await wire(b,cfg,mode);
   await b.ctx.addInitScript(()=>{try{delete Navigator.prototype.serviceWorker;}catch(e){}});/* no worker: the page alone is asked here */if(o.stuck)await b.ctx.route(/\/stuck-435\.png/,()=>{});const page=o.page||(process.env.CT_INDEX?PAGE:null);if(page)await b.ctx.route(/\/(index\.html)?(\?.*)?$/,r=>r.request().resourceType()==='document'?r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:page}):r.continue());
-  await b.open(o.open);return {b,net};};
+  if(mode==='hold')await openNow(b,o.open);else await b.open(o.open);return {b,net};};
 const cl=(b)=>b.page.evaluate(()=>{const c=window.__cl||{calls:[],watch:[]};return {calls:c.calls.slice(),watch:c.watch.slice(),home:window.__homeAt,ran:!!(window.CTCloud&&window.CTCloud._signIn),ready:!!(window.CTCloud&&window.CTCloud.ready)};});
 const until=async(b,ms,f)=>{const t0=Date.now();let v=await f();while(!v&&Date.now()-t0<ms){await b.settle(120);v=await f();}return v?Date.now()-t0||1:0;};
 const text=(b)=>b.page.evaluate(()=>document.body.innerText||'');
