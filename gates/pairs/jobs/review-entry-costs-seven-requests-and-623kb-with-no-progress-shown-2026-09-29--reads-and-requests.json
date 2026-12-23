@@ -1,12 +1,12 @@
 {
  "job": "review-entry-costs-seven-requests-and-623kb-with-no-progress-shown-2026-09-29--reads-and-requests",
- "about": "Batch 18 B1, SP3, the half that is not about the screen. Gate 436 blocks C and D: opening Review and a refresh that brings nothing read no stored PGN through, and the Train page, which prints the figures that reading is for, still has them, the games that wait behind the list's button included; when only this month can hold anything new each account is asked for this month alone and a new game in it comes in; when that month does not answer, and at a month's edge, the refresh goes through the index of months as before. His phone only: the screen's size changes none of it.",
+ "about": "Batch 18 B1, SP3, the half that is not about the screen. Gate 436 blocks C, D and F: opening Review and a refresh that brings nothing read no stored PGN through, and the Train page, which prints the figures that reading is for, still has them, the games that wait behind the list's button included; when only this month can hold anything new each account is asked for this month alone and a new game in it comes in; when that month does not answer, and at a month's edge, the refresh goes through the index of months as before. And at the end of the list, with new games waiting, Load older games adds the older ones after the last card and moves nothing. His phone only: the screen's size changes none of it.",
  "gate": "gates/regress/436-review-list-holds-still-when-a-refresh-lands.js",
  "env": {
-  "CT_G436_ONLY": "C,D"
+  "CT_G436_ONLY": "C,D,F"
  },
  "checks": [
-  "TC-SP3-[ijkl] "
+  "TC-SP3-[ijklr] "
  ],
  "build": "auto",
  "situations": [
@@ -36,6 +36,14 @@
    "name": "the-index-is-asked-every-time",
    "patch": "breaks/436-the-index-is-asked-every-time.diff",
    "why": "every refresh asks for the index of months before the one month that can hold anything new",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "older-games-bring-the-waiting-ones-in",
+   "patch": "breaks/436-older-games-bring-the-waiting-ones-in.diff",
+   "why": "his tap on Load older games at the end of the list also draws the new games that were waiting, at the top, so every card he is looking at moves down",
    "mustFailIn": [
     "kunal761"
    ]

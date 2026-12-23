@@ -7,7 +7,7 @@
 //   same way), a swipe between games in progress (gate 427's ground), his phone.
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; nothing asserted reads an engine number.
 // gates/regress/436-review-list-holds-still-when-a-refresh-lands.js - OPENING REVIEW DRAWS THE GAMES ALREADY ON THE PHONE BEFORE ANY ANSWER
-// COMES, AND NOTHING HE IS READING MOVES WHEN THE ANSWER DOES. TC-SP3-a..q.
+// COMES, AND NOTHING HE IS READING MOVES WHEN THE ANSWER DOES. TC-SP3-a..r.
 //
 // WHY [batch 18 SP3; jobs/review-entry-costs-seven-requests-and-623kb-with-no-progress-shown-2026-09-29]: since RV48 every opening of Review asks
 // for new games, and the answer lands seconds after he has started to read. Measured on the tree before (bundle ac28534aade9): his name in the box,
@@ -45,11 +45,13 @@
 //           visit does not repeat it.
 //  TC-SP3-q the row's words are whole at this phone and at 125% text on it (the screen resized, which is what a text size is), and the row keeps its
 //           height whatever it says.
+//  TC-SP3-r at the end of the list, two new games waiting, he taps Load older games: no card moves while they load or when they come, the older ones
+//           follow the last card he had, and the two new ones still wait behind the button.
 //  and zero app errors.
-// CT_G436_GEOS=kunal761,se,w761h375 narrows a run, CT_G436_ONLY=A,B,C,D,E runs some blocks (A: a-g, m, o; B: h, p, q at the two upright phones;
-// C: i, j; D: k, l; E: n; C to E at his phone). A subset is never the whole gate.
+// CT_G436_GEOS=kunal761,se,w761h375 narrows a run, CT_G436_ONLY=A,B,C,D,E,F runs some blocks (A: a-g, m, o; B: h, p, q at the two upright phones;
+// C: i, j; D: k, l; E: n; F: r; C to F at his phone). A subset is never the whole gate.
 const L=require('../lib');
-const GEOS=(process.env.CT_G436_GEOS||'kunal761,se,w761h375').split(','),ONLY=(process.env.CT_G436_ONLY||'A,B,C,D,E').split(',');
+const GEOS=(process.env.CT_G436_GEOS||'kunal761,se,w761h375').split(','),ONLY=(process.env.CT_G436_ONLY||'A,B,C,D,E,F').split(',');
 const MOVES='1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 const ME='gatemine',FO='gatefollow',MIN=60*1000;
 const pgnOf=(w,bk,t)=>{const d=new Date(t),p=(n)=>String(n).padStart(2,'0');return '[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "'+d.getUTCFullYear()+'.'+p(d.getUTCMonth()+1)+'.'+p(d.getUTCDate())+'"]\n[White "'+w+'"]\n[Black "'+bk+'"]\n[Result "1-0"]\n[TimeControl "180"]\n[Link "https://www.chess.com/game/live/'+Math.floor(t/1000)+'"]\n\n'+MOVES+'\n';};
@@ -70,12 +72,12 @@ async function stub(b,st){
     const answer=()=>{st.answered++;if(st.fail===true||st.fail===who)return route.fulfill({status:503,contentType:'application/json',body:'{}'}).catch(()=>{});
       if(/\/games\/archives$/.test(u))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({archives:['2026/08','2026/09'].map(m=>'https://api.chess.com/pub/player/'+who+'/games/'+m)})}).catch(()=>{});
       const m=u.match(/games\/(\d{4})\/(\d{2})$/);if(m&&st.noDirect&&st.asked.indexOf(who+' archives')<0)return route.fulfill({status:404,contentType:'application/json',body:'{}'}).catch(()=>{});
-      const all=(who===ME?MINE:FOLL).concat(who===ME?st.extra:[]);
+      const all=(who===ME?MINE:FOLL).concat(who===ME?st.extra:[],who===ME?st.older:[]);
       const games=m?all.filter(g=>{const d=new Date(g.date);return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()+1===+m[2];}).map(api):[];
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({games})}).catch(()=>{});};
     if(st.hold)st.wait.push(answer);else answer();});
 }
-const newSt=(o)=>Object.assign({hold:false,wait:[],hits:[],asked:[],answered:0,extra:[],fail:false,noDirect:false},o||{});
+const newSt=(o)=>Object.assign({hold:false,wait:[],hits:[],asked:[],answered:0,extra:[],older:[],fail:false,noDirect:false},o||{});
 const release=(st)=>{st.hold=false;const w=st.wait.splice(0);w.forEach(f=>f());};
 let nNew=0;const add=(st,n)=>{const o=[];for(let i=0;i<n;i++){const g=mk(ME,1000+nNew,SEP(21,1)+nNew*30*MIN);nNew++;st.extra.push(g);o.push(g);}return o;};
 const nameOf=(g)=>g.black;
@@ -203,4 +205,14 @@ L.run(async()=>{
       await b.page.mouse.click(150,Math.round(r0.midY+16));await b.settle(600);release(st);await landed(b,base+2);await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(1000);await b.tapText(/^‹ Back to games$/,{wait:1200});await b.settle(700);r1=await now(b);}catch(e){ok=false;L.note('a game open: '+String(e).slice(0,160));}
     L.say(ok&&!!r0&&!!r1&&r0.st>300&&Math.abs(r1.st-r0.st)<=2&&r1.mid===r0.mid&&Math.abs(r1.midY-r0.midY)<=2&&!!r1.btn&&r1.btn.t==='2 new games'&&(await storedN(b))===base+2,T+'n two new games arrive while '+(r0&&r0.mid)+' is under review: back at the list it is where he left it ('+(r0&&r0.st)+' -> '+(r1&&r1.st)+', '+(r0&&r0.midY)+' -> '+(r1&&r1.midY)+') and the button says "'+(r1&&r1.btn?r1.btn.t:'none')+'"',{r0:r0&&[r0.mid,r0.midY,r0.st],r1:r1&&[r1.mid,r1.midY,r1.st,r1.btn&&r1.btn.t]});
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'z zero app errors (block E)',b.errs.slice(0,3));await b.close();}
+  if(ONLY.includes('F')){skew=0;nNew=0;const T='375x761 TC-SP3-';const st=newSt({older:Array.from({length:5},(_,i)=>mk(ME,900+i,Date.UTC(2026,7,6-i,12,0,0)))});   // five games from early August that the phone does not hold
+    const b=await L.launch(L.geoOpts({geo:'kunal761',dev:false,name:'g436f',store:Object.assign(STORE(),{ct_acctcap:{['cc:'+ME]:'months',['cc:'+FO]:'all'}})}));await stub(b,st);await b.open();
+    const lastK=nameOf(MINE[MINE.length-1]);const end=()=>b.page.evaluate((k)=>{const nm=(r)=>{const o=r&&r.querySelector('[data-ct="game-opp"]');return o?o.textContent:null;};const rs=[...document.querySelectorAll('[data-ct="game-row"]')];const i=rs.findIndex(r=>nm(r)===k);
+      const lb=[...document.querySelectorAll('button')].find(x=>/^Load older games$/.test((x.textContent||'').trim()));const q=lb&&lb.getBoundingClientRect();
+      return {n:rs.length,y:i<0?null:Math.round(rs[i].getBoundingClientRect().top*10)/10,next:rs.slice(i+1,i+6).map(nm),vh:innerHeight,lb:q?{x:q.left+q.width/2,y:q.top+q.height/2}:null};},lastK);
+    const base=await storedN(b);add(st,2);await openReview(b,st);await b.page.mouse.move(150,470);for(let k=0;k<3;k++){await b.page.mouse.wheel(0,60000);await b.settle(500);}release(st);await landed(b,base+2);const e0=await end(),w0=await now(b);
+    await b.page.evaluate(ARM);await b.settle(200);if(e0.lb)await b.page.mouse.click(e0.lb.x,e0.lb.y);await landed(b,base+7);const fr=await stop(b);const e1=await end(),w1=await now(b);const rg=range(fr.filter(f=>f.y0!=null).map(f=>f.y0));
+    L.say(!!e0.lb&&e0.y!=null&&e0.y>0&&e0.y<e0.vh&&!!w0.btn&&w0.btn.t==='2 new games'&&e1.y===e0.y&&rg<=0.5,T+'r at the end of the list with '+(w0.btn?w0.btn.t:'no new games')+' waiting he taps Load older games: the last card he had, '+lastK+', stays where it is ('+e0.y+' -> '+e1.y+') and no card moves while they load ('+rg+'px over '+fr.length+' changes of the screen)',{e0,rg,ys:[...new Set(fr.map(f=>f.y0))].slice(0,6)});
+    L.say(e1.next.join()===st.older.map(nameOf).join()&&!!w1.btn&&w1.btn.t==='2 new games'&&(await storedN(b))===base+7,T+'r the five older games follow it ('+e1.next.slice(0,3).join(', ')+' ...) and the new ones still wait ("'+(w1.btn?w1.btn.t:'none')+'")',{next:e1.next,btn:w1.btn&&w1.btn.t,n:[e0.n,e1.n]});
+    L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'z zero app errors (block F)',b.errs.slice(0,3));await b.close();}
 });

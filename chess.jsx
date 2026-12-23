@@ -8962,7 +8962,11 @@ function AppMain(){
     const K=new Set(P.map(acctRowKey));const n=A.reduce((t,g)=>t+(K.has(acctRowKey(g))?0:1),0);
     let last=Infinity;if(rows){last=-1;for(const r of rows){if(r.getBoundingClientRect().top>=window.innerHeight)break;last++;}}
     return {n,moves:d<=last};};
-  const glOffer=(a,now)=>{const p=ccGamesRef.current;if(now||!p||!p.length||!a.length){glPut(a);return;}
+  const glOffer=(a,now)=>{const p=ccGamesRef.current;if(!p||!p.length||!a.length){glPut(a);return;}
+    if(now){   /* he asked for these where he is (Load older games, an account removed), so they are drawn at once; new games that were waiting go on waiting, or his tap would bring them in above him */
+      const P=new Set(p.map(acctRowKey)),H=new Set((glWaitRef.current||[]).map(acctRowKey).filter(k=>!P.has(k)));const b=H.size?a.filter(g=>!H.has(acctRowKey(g))):a,w=glMoves(b,a);
+      if(b.length===a.length||!w.moves){glPut(a);return;}
+      glPut(b);glWaitRef.current=a;glSay(glAtTop()?0:w.n);return;}
     const m=glMoves(p,a),top=glAtTop();if(!m.moves||(top&&!glDownRef.current)){glPut(a);return;}
     glWaitRef.current=a;glSay(top?0:m.n);};
   const glLand=()=>{const w=glWaitRef.current;if(!w||glDownRef.current)return;if(glAtTop())glPut(w);else glSay(glMoves(ccGamesRef.current||[],w).n);};
