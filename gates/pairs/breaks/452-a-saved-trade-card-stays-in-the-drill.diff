@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index a883b5e..6f1a7f6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3862,7 +3862,7 @@ function brilTradeCard(c){
+   let o=null;try{o=brilliantGate(x.pos,x.m,0,0.5,0.5,null,undefined,{tradeTests:false});}catch(e){o=null;}
+   return !!(o&&o.isSac);
+ }
+-function brilCardsTidy(list){if(!Array.isArray(list))return list;const k=list.filter(c=>!(c&&c.missed&&brilTradeCard(c)));return k.length===list.length?list:k;}
++function brilCardsTidy(list){if(!Array.isArray(list))return list;return list;}
+ /* batch 18 BR13 (jobs/a-missed-brilliant-open-for-several-moves-in-a-row-makes-one-drill-card-2026-12-20, his Desk 225 pick A, "one card per
+    chance", and his words "If this issue is repeated elsewhere please clear that up too"): A CHANCE THAT STAYS OPEN FOR SEVERAL OF HIS MOVES IN A
+    ROW IN ONE GAME IS ONE CARD. Cards carry no game id, so "the same game, his next turn" is read off the positions themselves: card B follows card
