@@ -1,6 +1,6 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13440,5 +13440,5 @@
+@@ -13443,5 +13443,5 @@
       for each account, every time a refresh landed. libReady is in the list because the names come from the lesson library, which arrives after
       Home's first paint: worked out before it, the page had no opening names until the list next changed. */
 -  const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;

@@ -8952,7 +8952,7 @@ function AppMain(){
   const glWaitRef=useRef(null);const [glNew,setGlNew]=useState(0);const glNewRef=useRef(0),glDownRef=useRef(false),glLiftRef=useRef(null);const glSay=(n)=>{if(glNewRef.current===n)return;glNewRef.current=n;setGlNew(n);};
   const glPickRef=useRef(null);   /* the list's own filter and search, set by its render: a new game the filter hides moves nothing */
   const glUpRef=useRef(false);glUpRef.current=glistUp;
-  const glRowsNow=()=>{const g=glistRef.current;return (glUpRef.current&&g&&g.isConnected&&g.getBoundingClientRect().height>0)?[...g.querySelectorAll('[data-ct="game-row"]')]:null;};   /* null: the list is not on the screen */
+  const glRowsNow=()=>{const g=glistRef.current;return (glUpRef.current&&g&&g.isConnected&&g.getClientRects().length>0)?[...g.querySelectorAll('[data-ct="game-row"]')]:null;};   /* null: the list is not on the screen; none in it (a search with no match) is an empty list, which nothing can move */
   const glAtTop=()=>{const root=document.getElementById('root');return ((glRowsNow()&&root)?root.scrollTop:(glistPlaceRef.current||0))<=2;};
   const glSame=(p,a)=>!!p&&p.length===a.length&&p.every((g,i)=>g===a[i]||(acctRowKey(g)===acctRowKey(a[i])&&g.pgn===a[i].pgn&&g.wr===a[i].wr&&g.tc===a[i].tc&&g.acct===a[i].acct));
   const glPut=(a)=>{glWaitRef.current=null;glSay(0);if(glSame(ccGamesRef.current,a))return;setCcGames(p=>glSame(p,a)?p:(a.length?a:null));};
@@ -11173,8 +11173,11 @@ function AppMain(){
   };
   // #549 item (103): `userArg` and {quiet} are for the follow refresh (acctRefreshAll since RV48). A quiet walk paints no
   // progress, no error and no busy state: the player did not ask for it, and the games he holds stay on screen whatever it meets.
+  /* SP3 (batch 18): the error of a fetch that started by itself is drawn under the Add games row only when there is no list to push down; with his
+     games on the screen the row's own line says it (acctTell). */
+  const _autoErr=(m)=>{if(!m||!hasStoredGames())setCcErr(m);};
   const fetchChessCom=async(userArg,opt)=>{
-    const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
+    const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:(opt&&opt.auto)?_autoErr:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
     const u=String(userArg!=null?userArg:chessUser).trim().toLowerCase().replace(/^@/,'');
     if(!u){_E('Enter your Chess.com username first.');return;}
     const _gen=acctGen(acctId('cc',u));   // A1-F
@@ -11294,7 +11297,7 @@ function AppMain(){
   const tcLabel=(tc)=>{if(!tc)return '';const t=String(tc);return t.charAt(0).toUpperCase()+t.slice(1);};
   const outcomeBadge=(code)=>code==='win'?{t:'WON',c:'#bff0c0',bg:'rgba(111,214,111,.18)',br:'rgba(111,214,111,.45)'}:code==='loss'?{t:'LOST',c:'#ffc2bc',bg:'rgba(236,92,78,.16)',br:'rgba(236,92,78,.45)'}:code==='draw'?{t:'DRAW',c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{t:'GAME',c:'rgba(255,255,255,.6)',bg:'rgba(255,255,255,.06)',br:'rgba(255,255,255,.16)'};
   const fetchLichess=async(userArg,opt)=>{   // #549 item (103): userArg/{quiet} as fetchChessCom
-    const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
+    const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:(opt&&opt.auto)?_autoErr:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
     const u=String(userArg!=null?userArg:lichessUser).trim().replace(/^@/,'');
     if(!u){_E('Enter your Lichess username first.');return;}
     const _gen=acctGen(acctId('li',u));   // A1-F
@@ -16634,15 +16637,15 @@ function AppMain(){
                fetch of the name in the box starts by itself when Review opens, and its progress line appeared under the row: the whole list went
                down by that line's height as he began to read and back up when the answer came. The same for the check over his accounts, for what
                either could not do (ccNote), and for the row's fetch icon while the row is folded. With the row open, or no games on the screen yet,
-               the progress is still said in full under the row, and so is the error of a fetch he tapped. Each has a shorter form for a narrow
+               the progress is still said in full under the row, and so is the error of a fetch he tapped (_autoErr). Each has a shorter form for a narrow
                phone or larger text (FitLine), so no word is cut; the usual line comes back when the check is over. */
-            const _list=!!(ccGames&&ccGames.length>0),_progLine=!!(ccLoading&&ccProg&&!olderBusy/* the button he tapped says that one, at the list's end */&&!(_list&&(ccAuto||!addOn))),_errLine=!!ccErr&&!(_list&&ccAuto);
+            const _list=!!(ccGames&&ccGames.length>0),_progLine=!!(ccLoading&&ccProg&&!olderBusy/* the button he tapped says that one, at the list's end */&&!(_list&&(ccAuto||!addOn)));
             const _say=!_list?null:(ccRound||(ccLoading&&!addOn&&!olderBusy))?['Checking for new games\u2026','Checking\u2026']:!ccNote?null
               :ccNote.off?['You are offline','You are offline']:ccNote.all?['Couldn\u2019t check just now','Couldn\u2019t check']
               :['Couldn\u2019t reach '+(ccNote.ids.length===1?ccNote.ids[0].slice(ccNote.ids[0].indexOf(':')+1):(ccNote.ids.length+' accounts')),ccNote.ids.length+' not reached'];
             const _addSub='Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):'');
             const _subSt={display:'block',fontSize:'clamp(12px,2.9vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,lineHeight:1.3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'};
-            const _addTail=!!(_errLine||_progLine||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
+            const _addTail=!!(ccErr||_progLine||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
             const _boxFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u&&ccAccts.length){acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: the box's own Fetch and Enter, the same */
             const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);if(ccAccts.length)acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: an empty box with accounts listed refreshes every one of them */
             return(
@@ -16691,7 +16694,7 @@ function AppMain(){
             {ACCT_UNREAD&&ccAccts.length>0&&<div data-ct="acct-unread" role="status" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{'Your saved games couldn\u2019t be read on this device this time, so they aren\u2019t shown. Nothing has been deleted.'}</div>}
             <span role="status" aria-live="polite" style={SR_ONLY}>{_say?_say[0]:''}</span>{/* SP3: the row's second line for a screen reader, which the progress line was */}
             {_progLine&&<div data-ct="cc-progress" role="status" aria-live="polite" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{ccProg}</div>}
-            {_errLine&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}</div>}
+            {ccErr&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}</div>}
             {addOn&&(<div style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9,marginLeft:(!wide&&vp.h<700)?-4:0 /* the box's right padding stays 6 open or folded, so the row's fetch icon and chevron never move when it opens; the fields inside run to that same right edge, so the inner Fetch and Analyze line up under the row's fetch icon */}}>
               {/* batch 13 (Q25 B): the Import box is its import row - site, username and the fetch icon; the '📥 Import from' heading line is cut
                   (the site picker and the username box say what the row is), and Fetch is an icon with its name kept for a screen reader. */}
