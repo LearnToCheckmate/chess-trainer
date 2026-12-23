@@ -433,21 +433,24 @@ const ACCT_K='ct_accts', ACCT_G='ct_acctgames', ACCT_C='ct_acctcap', ACCT_MAX=8,
 // The auto-fetch on entering Review only ever refreshed the account typed in the username box, so another stored account
 // (a player he watches, or his own second account) changed only when he typed it in and tapped Fetch again. Each launch now
 // also refreshes AT MOST ONE other stored account, the one fetched least recently, and only if its last fetch (or last try)
-// is more than ACCT_STALE_MS old. ct_acctfresh is {acctId:{ok:<last stored fetch ms>, at:<last attempt ms>}}; an account
+// is more than 24 hours old (superseded by RV48 below). ct_acctfresh is {acctId:{ok:<last stored fetch ms>, at:<last attempt ms>}}; an account
 // with no entry (stored by an earlier build) counts as stale. The walk is fetchChessCom's own, which since #549 item (32)
 // stops at the newest held game, so a followed player with nothing new costs the index and one month; Lichess is one request.
-const ACCT_F='ct_acctfresh', ACCT_STALE_MS=24*3600*1000;
+const ACCT_F='ct_acctfresh';
 function acctFreshLoad(){try{const o=JSON.parse(localStorage.getItem(ACCT_F)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
 function acctFreshMark(id,ok){try{const o=acctFreshLoad();const now=Date.now();o[id]=Object.assign({},o[id]||{},{at:now},ok?{ok:now}:{});localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
 function acctFreshForget(id){try{const o=acctFreshLoad();if(!(id in o))return;delete o[id];localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
-// An entry left behind by an account the store evicted is harmless: acctStalest is only ever handed ids the store holds.
-// the stored account to refresh this launch, or null: not one of `skip` (the accounts the box fetch is already asking for),
-// last touched more than ACCT_STALE_MS ago, and of those the least recently touched (ties: the earlier in `order`)
-function acctStalest(order,skip,now){
-  const F=acctFreshLoad();let best=null,bestT=Infinity;
-  (order||[]).forEach(id=>{if(!id||skip.indexOf(id)>=0||!/^(cc|li):./.test(id))return;const f=F[id]||{};const t=Math.max(+f.ok||0,+f.at||0);
-    if(now-t>ACCT_STALE_MS&&t<bestT){best=id;bestT=t;}});
-  return best;
+// batch 18 RV48 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21, his words 21 Dec: "whenever we go onto that
+// page, for all the IDs that are listed, all the games should be pulled in"): the one-account-a-launch, once-a-day rule above is
+// replaced. EACH TIME Review is opened, every account listed under Imported (his own and followed, Chess.com and Lichess) is refreshed,
+// one at a time and quietly, skipping only an account fetched or tried in the last ACCT_COOL_MS, so hopping in and out does not repeat
+// the calls. ct_acctfresh keeps its shape; ACCT_STALE_MS is gone with the rule it served.
+const ACCT_COOL_MS=5*60*1000;
+// the stored accounts to refresh now, in `order`: not one of `skip` (the box accounts this entry's box fetch is already asking for),
+// and last touched (stored or tried) more than `cool` ms ago. An entry left behind by an evicted account is harmless: only held ids are handed in.
+function acctDue(order,skip,now,cool){
+  const F=acctFreshLoad();
+  return (order||[]).filter(id=>{if(!id||skip.indexOf(id)>=0||!/^(cc|li):./.test(id))return false;const f=F[id]||{};return now-Math.max(+f.ok||0,+f.at||0)>cool;});
 }
 // #549 item (104), jobs/finished-chesscom-daily-games-come-into-review-by-username-when-each-ends-2026-11-03: A GAME IS TAKEN
 // FROM CHESS.COM ONLY ONCE IT HAS ENDED. A daily game lasts days, and Chess.com's fair-play rules count outside help in a game
@@ -10826,7 +10829,7 @@ function AppMain(){
     setAcctDropped(d=>d.filter(x=>x!==id));
     mergeGames();
   };
-  // #549 item (103): `userArg` and {quiet} are for the one-account follow refresh (acctRefreshStale). A quiet walk paints no
+  // #549 item (103): `userArg` and {quiet} are for the follow refresh (acctRefreshAll since RV48). A quiet walk paints no
   // progress, no error and no busy state: the player did not ask for it, and the games he holds stay on screen whatever it meets.
   const fetchChessCom=async(userArg,opt)=>{
     const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
@@ -11163,24 +11166,36 @@ function AppMain(){
      search box (gameSearch) are PER VISIT. Leaving the Review screen used to keep them, so the next visit showed a silently
      narrowed list - the complaint the filter was built to cure. Both are reset together when the app leaves the screen. */
   useEffect(()=>{if(mode==='analyze'&&!homeScreen)return;setGFil(f=>(f.bril||f.blun||f.mist||f.acct||(f.res&&f.res.length)||(f.tc&&f.tc.length))?{bril:0,blun:0,mist:0,acct:'',res:[],tc:[]}:f);setGameSearch(q=>q?'':q);setGPage(GLIST_PAGE);},[mode,homeScreen]);
-  // #549 item (103), jobs/follow-a-player-not-reimport-2026-09-23 work[3]: ONCE PER LAUNCH, after the box account(s) above have
-  // been fetched, refresh at most ONE other stored account, the stalest one older than ACCT_STALE_MS (acctStalest). Quiet: no
-  // progress line, no busy Fetch button, no error card. The box accounts keep their every-launch fetch unchanged.
-  const followDoneRef=useRef(false);
-  const acctRefreshStale=async(skip)=>{
-    await acctReady();
-    let order=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');if(Array.isArray(a))order=a;}catch(e){}
-    order=order.filter(x=>x in (acctGamesRef.current||{}));
-    const id=acctStalest(order,skip,Date.now());if(!id)return;
-    const user=id.slice(id.indexOf(':')+1);
-    if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true});else await fetchLichess(user,{quiet:true});
+  // batch 18 RV48 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21), replacing #549 item (103)'s one stale account a
+  // launch: EACH TIME Review is opened (mode analyze with Home not over it), the box account(s) are fetched as before on the first opening of a
+  // launch, then every listed account not fetched or tried in the last ACCT_COOL_MS is refreshed, one at a time, quietly (no progress line,
+  // no busy Fetch button, no error card); its new games merge into the list as each walk stores them. On later openings the box accounts are
+  // simply part of that quiet round. A round already running is not started twice; the download button's ask (opt.all: no cool-down) waits
+  // for it and then runs over every listed account.
+  const followRunRef=useRef(null),followAgainRef=useRef(false);
+  const acctRefreshAll=(skip,opt)=>{
+    if(followRunRef.current){if(opt&&opt.all)followAgainRef.current=true;return followRunRef.current;}
+    const listed=()=>{try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');return Array.isArray(a)?a:[];}catch(e){return [];}};
+    const p=(async()=>{let sk=skip||[],cool=(opt&&opt.all)?-1:ACCT_COOL_MS;
+      for(;;){
+        await acctReady();
+        const order=listed().filter(x=>x in (acctGamesRef.current||{}));
+        for(const id of acctDue(order,sk,Date.now(),cool)){
+          if(listed().indexOf(id)<0)continue;   // removed from the Accounts sheet while an earlier walk ran
+          const user=id.slice(id.indexOf(':')+1);
+          try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true});else await fetchLichess(user,{quiet:true});}catch(e){}
+        }
+        if(!followAgainRef.current)break;followAgainRef.current=false;sk=[];cool=-1;
+      }})().finally(()=>{followRunRef.current=null;});
+    followRunRef.current=p;return p;
   };
-  useEffect(()=>{if(mode!=='analyze')return;const cu=chessUser.trim(),lu=lichessUser.trim();const run=[];
-    if(!gamesAutoRef.current&&(cu||lu)){gamesAutoRef.current=true;if(cu)run.push(fetchChessCom());if(lu)run.push(fetchLichess());}
-    if(!followDoneRef.current){followDoneRef.current=true;
-      const skip=[cu?acctId('cc',cu):'',lu?acctId('li',lu):''].filter(Boolean);
-      Promise.all(run).catch(()=>{}).then(()=>acctRefreshStale(skip)).catch(()=>{});}
-  },[mode]);
+  // the download button with the box empty (either site): refresh every listed account the same way, the button busy while it runs
+  const acctRefreshAsked=()=>{setCcLoading(true);Promise.resolve(acctRefreshAll([],{all:true})).catch(()=>{}).then(()=>setCcLoading(false));};
+  const onReviewNow=mode==='analyze'&&!homeScreen;
+  useEffect(()=>{if(!onReviewNow)return;const cu=chessUser.trim(),lu=lichessUser.trim();const run=[],skip=[];
+    if(!gamesAutoRef.current&&(cu||lu)){gamesAutoRef.current=true;if(cu){run.push(fetchChessCom());skip.push(acctId('cc',cu));}if(lu){run.push(fetchLichess());skip.push(acctId('li',lu));}}
+    Promise.all(run).catch(()=>{}).then(()=>acctRefreshAll(skip)).catch(()=>{});
+  },[onReviewNow]);
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
   useEffect(()=>{if(!cloudNamesTick)return;const n=cloudNamesRef.current||{};
@@ -16162,7 +16177,8 @@ function AppMain(){
           {(()=>{const addOn=addOpen!==null?addOpen:(acctLoadedRef.current&&!hasStoredGames()&&!(ccGames&&ccGames.length>0));const _nA=ccAccts.length;
             const _addSub='Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):'');
             const _addTail=!!(ccErr||(ccLoading&&ccProg)||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
-            const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};
+            const _boxFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u&&ccAccts.length){acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: the box's own Fetch and Enter, the same */
+            const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);if(ccAccts.length)acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: an empty box with accounts listed refreshes every one of them */
             return(
           <div style={{ /* no data-ct on this box or its body: gates 177/178 name the fields inside by their nearest hook, and their pins name them without one */background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
             <div data-ct="add-games" style={{display:'flex',alignItems:'center',gap:6,minHeight:44}}>
@@ -16217,8 +16233,8 @@ function AppMain(){
                   <option value="cc">Chess.com</option>
                   <option value="li">Lichess</option>
                 </select>
-                <input value={importSrc==='cc'?chessUser:lichessUser} onChange={e=>{(importSrc==='cc'?setChessUser:setLichessUser)(e.target.value);setAddOpen(true);}} onKeyDown={e=>{if(e.key==='Enter')(importSrc==='cc'?fetchChessCom:fetchLichess)();}} placeholder={importSrc==='cc'?'Chess.com username':'Lichess username'} style={{flex:1,minWidth:0,height:44,boxSizing:'border-box' /* LY3: 44, as the picker and Fetch */,padding:'9px 11px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)'}}/>
-                <button data-ct="import-fetch" onClick={()=>{setAddOpen(true);(importSrc==='cc'?fetchChessCom:fetchLichess)();}} disabled={ccLoading} aria-label="Fetch" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'…':(<><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg><span style={SR_ONLY}>Fetch</span></>)}</button>
+                <input value={importSrc==='cc'?chessUser:lichessUser} onChange={e=>{(importSrc==='cc'?setChessUser:setLichessUser)(e.target.value);setAddOpen(true);}} onKeyDown={e=>{if(e.key==='Enter')_boxFetch();}} placeholder={importSrc==='cc'?'Chess.com username':'Lichess username'} style={{flex:1,minWidth:0,height:44,boxSizing:'border-box' /* LY3: 44, as the picker and Fetch */,padding:'9px 11px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)'}}/>
+                <button data-ct="import-fetch" onClick={()=>{setAddOpen(true);_boxFetch();}} disabled={ccLoading} aria-label="Fetch" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'…':(<><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg><span style={SR_ONLY}>Fetch</span></>)}</button>
               </div>
               {ccAccts.length>0&&(<div data-ct="acct-chips" style={{display:'flex',gap:(!wide&&vp.h<700)?4:6,flexWrap:'wrap',alignItems:'center',marginTop:(!wide&&vp.h<700)?0:2}}>
                 <span style={{fontSize:(!wide&&vp.h<700)?12:'clamp(13px,2.4vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:700}}>Imported</span>

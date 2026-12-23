@@ -23,35 +23,41 @@ using it could be decided. Both sets are named here and every clause below says 
 from the gate sources at main f3ae36a, not read from prose [R18].*
 
 - **THE DRILL SEVEN** - `gates/regress/51-drill-explain-why.js`'s `ALLGEOS`, and the same seven in
-  `gates/measure-drill-verdict-reserve.js:51` and `gates/regress/57-pz-solved-explanation.js:55` (`G7`):
-  **320x568, 360x640, 375x667, 375x730, 390x844, 414x896, 440x956.** This is the set `prompts/test-authoring`
-  names, and gate 51 and that lane document call it **TA-7** - one set, two names, the same seven members (reconciled
-  at #545). The harness default 375x679 (`kunal`) is NOT one of them. `gates/audit/geometry-sets.sh` (TC-SUITE-253)
+  `gates/lib.js`'s `TA7`:
+  **320x568, 360x640, 375x667, 375x761, 390x844, 414x896, 440x956.** 375x761 is his phone with its insets (`kunal761`,
+  51 top and 31 bottom); the other six carry none. This is the set `prompts/test-authoring` names, and gate 51 and that
+  lane document call it **TA-7** - one set, two names, the same seven members (reconciled at #545). Until batch 18
+  (build #557, QA33) the phone member was 375x730; `gates/measure-drill-verdict-reserve.js:51` and
+  `gates/regress/57-pz-solved-explanation.js:55` (`G7`) still carry that older seven, with 375x730, and are NOT this
+  set until each moves with its own re-measure. The harness default 375x679 (`kunal`) is NOT one of them. `gates/audit/geometry-sets.sh` (TC-SUITE-253)
   holds THE DRILL SEVEN equal to gate 51's ALLGEOS and THE LESSON THREE equal to gate 48's GEOS.
 - **THE LESSON THREE** - `gates/regress/48-lesson-flow.js:424` (`GEOS`), resolved through `gates/lib.js:34`:
-  **320x568 (`se`), 375x730 (`kunal730`), 390x844 (`390`)**, with a separate short-and-wide column in that
+  **320x568 (`se`), 375x761 (`kunal761`), 390x844 (`390`)**, with a separate short-and-wide column in that
   gate's block D (320x520, 375x520, 320x540, 390x568) that is NOT part of the three and is pinned per point.
 
-**Intersection: 3 members (320x568, 375x730, 390x844).** A clause that names neither set names nothing.
+**Intersection: 3 members (320x568, 375x761, 390x844).** A clause that names neither set names nothing.
 
-**375x730 IN BOTH SETS IS THE GATES' COLUMN AND NOT THE DEVICE. R19 SETTLED THE DEVICE AT 375x761, AND A CLAUSE
-ABOUT HIM NAMES IT [#545, item (55); #549, item (110); jobs/registers-canonise-375x730-after-r19-settled-761-2026-10-06].**
-prompts/common R19 settled the device on 2026-10-03: his layout viewport is **375x761** (his own 2026-09-14
-diagnostics: vw 375, vh 761, boardPx 349.04), and the figure 730 is wrong as a statement about the device. The two
-sets above are GATE sets, held equal to gates 51 and 48 by `gates/audit/geometry-sets.sh`, and those gates still
-visit `kunal730`, so their member is 375x730 and is left as measured. What that means for a clause: **naming a set
-means "what these gates drive", not "what he sees".** A clause whose subject is the device - a height, a fold, a
-board size he will look at - names **375x761** (`GEOS.kunal761`) explicitly, beside whichever set it also names.
+**BOTH SETS NAME 375x761, THE DEVICE, AND 375x730 IS IN NEITHER [batch 18, build #557, QA33; #545, item (55); #549, item (110);
+jobs/registers-canonise-375x730-after-r19-settled-761-2026-10-06].** prompts/common R19 settled the device on 2026-10-03:
+his layout viewport is **375x761** (his own 2026-09-14 diagnostics: vw 375, vh 761, boardPx 349.04), and the figure 730
+is wrong as a statement about the device. From #545 to #556 both sets carried 375x730, the gates' superseded column,
+because gates 51 and 48 still drove `kunal730` and this section said a member moves only with its gate. At #557 both
+gates moved: gate 51's ALLGEOS and gate 48's GEOS visit `kunal761` (375x761 with insets 51,31) where they visited
+`kunal730`, gates/lib.js's `TA7` moved with gate 51, and the set lines above moved in the same commit, so the register
+and the suite still agree about what a set means. Gate 48's two pins at that member were RE-MEASURED there rather than
+copied (board top 225.9, note box 132.4). So **naming either set now names his phone**, and a clause whose subject is
+the device still names **375x761** (`GEOS.kunal761`) explicitly beside the set, which costs nothing and survives a
+later change to a set. `kunal730` stays in gates/lib.js GEOS as a column, because other gates still pin numbers
+measured there; it is not a member of either set.
 
-**THE ORDERING IS DECIDED, AND THE REGISTERS FOLLOW IT [#549, item (110)].** The orchestrator ruled on 2026-11-04
+**THE ORDERING WAS DECIDED, AND THE REGISTERS FOLLOWED IT [#549, item (110)].** The orchestrator ruled on 2026-11-04
 (decisions/the-orchestrators-calls-on-the-jobs-batch-8-left-out-for-them-2026-11-04, on Kunal's word of that
 evening): the gates/lib.js sweep first, the registers second; canonise 375x761 as the device; a literal outside both
 sets that is a legitimate column stays, named as such. The sweep landed at #549 item (23): gates/lib.js labels
 `kunal730` "superseded by R19" and `kunal761` the device. The registers followed at #549 item (110): every line of
 USER-STORIES.md and TEST-CASES.md that called 375x730 the device now names it the gates' superseded column, which
-`gates/audit/r19-phone-geometry.sh` A1 reads. 375x730 is still a set member because gates 51 and 48
-still drive it; moving a set's member to 375x761 is a gate change, made gate by gate, and the set line here moves in
-the same commit as its gate, so the register and the suite never disagree about what a set means.
+`gates/audit/r19-phone-geometry.sh` A1 reads. The set members followed at #557, gate by gate, with the set lines here
+in the same commit as their gates, so the register and the suite never disagree about what a set means.
 
 **A NUMBER THE RAISING JOB CARRIED IS WITHDRAWN HERE [R18], in the clause that inherits it.** The job measured
 gate 48 as a SEVEN-member set at 2026-09-28 ("320x568, 375x568, 375x730, 390x844, 375x520, 320x520, 320x540",
@@ -543,7 +549,7 @@ On a screen that does not scroll, no empty vertical band is over 60px. This is c
 
 Kunal adopted this rule on 11 Oct 2026, on Decision Desk card empty-space-limit-per-screen-2026-10-10 ("Yes, adopt the 60px rule"). It was written at #545 for jobs/empty-band-cases-and-clause-at-375x761-report-only-first-2026-10-12.
 
-- THIS CLAUSE NAMES ITS OWN GEOMETRY. 375x761 is in neither THE DRILL SEVEN nor THE LESSON THREE; both list 375x730. The section that names those sets says 375x730 is the gates' column and 375x761 the device (#549, item (110)); this clause names 375x761 itself.
+- THIS CLAUSE NAMES ITS OWN GEOMETRY. It names 375x761 itself rather than a set. Since batch 18 (build #557, QA33) THE DRILL SEVEN and THE LESSON THREE both list 375x761 too (see THE GEOMETRY SETS, NAMED ONCE); from #545 to #556 both listed the gates' superseded 730-tall column instead, which is why this clause was written to stand on its own figure (#549, item (110)).
 - EVERY CASE IS REPORT-ONLY TODAY. TC-S04 covers nine states across Discover, Puzzles and the Review move screen. TC-S05 covers Discover, and since #549 is asserted at 375x761 with the real insets. TC-S06 covers the Review move screen, and the drill when it is driven. The measurement is gates/regress/77-empty-bands.js.
 - PROMOTION. A state becomes asserted in the same commit as the fix that brings it to 60px or under, or on a re-measure that finds it already there.
 - OWNERS. The Review move screen is owned by jobs/eval-graph-into-the-band. Puzzles right after a solve is owned by jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24. Discover goes to its own Desk card first and then its own build. The drill is owned by jobs/board-jumps-on-drill-verdict, then jobs/drill-empty-bands-at-375x761-once-the-float-has-landed-2026-10-12. The Puzzles rankup state has no owner.

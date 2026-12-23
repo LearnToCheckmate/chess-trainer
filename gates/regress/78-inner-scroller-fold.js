@@ -47,7 +47,10 @@ const R=require('../drive/review');
 // sheet, which moves Start game DOWN 52px at every phone width from 360 up and 22px at 320x568 (the sheet tightened under 640 tall), still
 // ON SCREEN at all seven (bottom 544 from 360 up, 529 at 320x568). Measured on the batch 13 head 6e02e303 (trial 0075dfcc49e3). The same row
 // is what gate 45's Start game rest was re-keyed for (6f09ab5a). Was {"320x568":-61,"360x640":-148,"375x667":-175,"375x730":-238,"390x844":-352,"414x896":-404,"440x956":-464}.
-const FOLD_PIN={"320x568":-39,"360x640":-96,"375x667":-123,"375x730":-186,"390x844":-300,"414x896":-352,"440x956":-412};
+// batch 18 B3, QA33 (jobs/registers-canonise-375x730-after-r19-settled-761-2026-10-06): THE DRILL SEVEN's phone member is 375x761 with insets
+// 51,31 (L.TA7 kunal761, prompts/common R19) in place of 375x730, so the 375x730 pin (-186) left with it and 375x761 was MEASURED, not derived:
+// Start game's bottom 544 on a 761 viewport, -217, on trial a298cc24cc66 (the #557 head 5a9859a1). The other six are unchanged on that trial.
+const FOLD_PIN={"320x568":-39,"360x640":-96,"375x667":-123,"375x761":-217,"390x844":-300,"414x896":-352,"440x956":-412};
 L.run(async()=>{
   // TC-INV-08p THE TACTICS BOARD CAP IS RE-MEASURED WHEN THE LAYOUT SETTLES AFTER THE FIRST FRAME [#550 item (99);
   // jobs/the-tactics-board-cap-is-measured-once-per-change-with-no-animation-frame-retry-2026-11-07, whose outcome named this as NO CONTROL].
@@ -69,13 +72,13 @@ L.run(async()=>{
    const rd=()=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);
      const bar=document.querySelector('[data-ct="tabbar"]')||{getBoundingClientRect:()=>({top:window.innerHeight,height:0,bottom:window.innerHeight})};if(!gs.length||!bar)return null;const r=gs[0].getBoundingClientRect();const ab=document.querySelector('[data-ct="tactics-above"]');return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(bar.getBoundingClientRect().top*10)/10,above:ab?Math.round(ab.getBoundingClientRect().top*10)/10:null};});
    try{await D.states['tactics'](b);await b.settle(600);
-     await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^Show answer$/.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));if(x)x.click();});await b.settle(600);}catch(e){ok=false;}
+     await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^Show answer$/.test((x.getAttribute('aria-label')||(x.innerText||'').trim()||'')));if(x)x.click();});await b.settle(600);}catch(e){ok=false;}
    const m0=ok?await rd():null;   // card 1 with its answer shown, so the next tap is "Next motif" - a CARD CHANGE, which is what re-runs fit()
    const push=m0?Math.round(Math.max(40,m0.barTop-m0.bottom+40)):0;   // far enough that a board NOT re-measured ends 40px under the tab bar: at kunal761 the board is width-bound with room below it
    if(m0){await b.page.evaluate((push)=>{const tgt=()=>{const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);return gs[0]?gs[0].parentElement:null;};
        const mo=new MutationObserver(()=>{mo.disconnect();requestAnimationFrame(()=>{const ab=document.querySelector('[data-ct="tactics-above"]');if(ab){ab.style.marginTop=(parseFloat(getComputedStyle(ab).marginTop)||0)+push+'px';window.__late08p=true;window.__above08p=true;return;}const p=tgt();if(p){p.style.paddingTop=push+'px';window.__late08p=true;}});});
        mo.observe(document.getElementById('root'),{subtree:true,childList:true,characterData:true,attributes:true});
-       const x=[...document.querySelectorAll('button')].find(x=>/^Next motif/.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));window.__next08p=!!x;if(x)x.click();},push);
+       const x=[...document.querySelectorAll('button')].find(x=>/^Next motif/.test((x.getAttribute('aria-label')||(x.innerText||'').trim()||'')));window.__next08p=!!x;if(x)x.click();},push);
      await b.settle(900);}
    const m1=m0?await rd():null;const late=await b.page.evaluate(()=>!!window.__late08p&&!!window.__next08p);
    // #555 B2x: SINCE f94a1df1 (the one board height for Tactics and Strategy) THE CARD BOX IS ABOVE THE BOARD (tactics-above, height upH) and
@@ -136,7 +139,7 @@ L.run(async()=>{
     // the accounts and the note fold into one Add games row, so the primary action on arrival is that row (it opens them); Analyze is checked
     // inside it by gate 389. With no stored games the row starts open, so review-empty still carries Analyze.
     {key:'review-stored',label:'Review list (stored games)',re:/^Add games(\s|$)/,name:'"Add games"',go:b=>R.states['list-stored'](b),pinned:false}];
-  for(const g of ['kunal761',...L.TA7]){
+  for(const g of [...new Set(['kunal761',...L.TA7])]){   /* de-duplicated: kunal761 is in L.TA7 since batch 18 QA33 */
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
     const b=await L.launch(L.geoOpts({geo:g,name:'prim-'+n}));await b.open();
     for(const s of SURF){
@@ -208,6 +211,12 @@ L.run(async()=>{
   // (Tactics: "Show answer"; Strategy: "‹ Prev" and no "Show answer") - the heading is on both tabs, so it cannot tell them apart -
   // and every card from 1/N to N/N was visited, read from the card's own counter.
   const tgot={};
+  // batch 18 QA33 (found on the #557 head c33dda82, 19 red there): since LY21's three-box row (5a9859a1) Previous and Next carry their WORDS
+  // where they fit (375 wide and up: innerText 'Previous' / 'Next', aria-label 'Previous motif' / 'Next motif' / 'Previous idea' / 'Next idea')
+  // and are icons only at 320 and 360. Every finder in this block and in 08p read the painted text FIRST and the aria-label only when the
+  // text was empty, so at 375 and wider it read 'Next' and never found 'Next motif' or 'Previous idea': 08d visited one card, 08l found no
+  // Next motif and 08p never changed the card. A control's NAME is its aria-label when it has one, so the six readers now ask for that
+  // first and the painted text second (unchanged for a button with no aria-label, which is every bundle before batch 13).
   const readCard=b=>b.page.evaluate(()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;
     const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);
     const bar=document.querySelector('[data-ct="tabbar"]')||{getBoundingClientRect:()=>({top:window.innerHeight,height:0,bottom:window.innerHeight})};   /* #555 B2: no tab bar on the Tactics page now - its foot is the screen's */
@@ -216,16 +225,16 @@ L.run(async()=>{
     // the new bar's tabs both satisfy it, so the check reads the same page on a bundle from before a26.
     const head=[...document.querySelectorAll('div')].some(d=>/^Tactics & strategy$/i.test((d.innerText||'').trim()))||(['Tactics','Strategy'].every(t=>[...document.querySelectorAll('button')].some(x=>(x.innerText||'').trim()===t)));
     // #550 a26: the page's controls (Hint, Show answer, Next motif, Prev, Next) must end ABOVE the tab bar, and #root must not scroll
-    const ctls=[...document.querySelectorAll('button')].filter(x=>/^(💡 ?Hint|Hint|Show answer|Next motif|‹ Prev|Next ›|Previous idea|Next idea)/.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||''))&&x.getBoundingClientRect().height>2).map(x=>({t:((x.innerText||'').trim()||x.getAttribute('aria-label')||'').slice(0,12),bottom:Math.round(x.getBoundingClientRect().bottom*10)/10}));
+    const ctls=[...document.querySelectorAll('button')].filter(x=>/^(💡 ?Hint|Hint|Show answer|Next motif|‹ Prev|Next ›|Previous idea|Next idea)/.test((x.getAttribute('aria-label')||(x.innerText||'').trim()||''))&&x.getBoundingClientRect().height>2).map(x=>({t:(x.getAttribute('aria-label')||(x.innerText||'').trim()||'').slice(0,12),bottom:Math.round(x.getBoundingClientRect().bottom*10)/10}));
     const rsc=root?Math.max(0,root.scrollHeight-root.clientHeight):null;
     const back=[...document.querySelectorAll('button')].find(x=>/^(‹ Back)$/.test((x.innerText||'').trim())||x.getAttribute('aria-label')==='Back');const backTop=back?Math.round(back.getBoundingClientRect().top):null;
-    const btn=re=>[...document.querySelectorAll('button')].some(x=>re.test((x.innerText||'').trim()||x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().height>2);   // batch 13: icons-only RowBtn named by aria-label
+    const btn=re=>[...document.querySelectorAll('button')].some(x=>re.test(x.getAttribute('aria-label')||(x.innerText||'').trim()||'')&&x.getBoundingClientRect().height>2);   // batch 13: icons-only RowBtn named by aria-label
     const ctr=[...document.querySelectorAll('span,[data-ct="tactics-count"]')].map(x=>(x.innerText||'').trim()).map(t=>/(?:^|· )(\d+)\/(\d+)$/.exec(t)||/^(?:(?:Motif|Idea) )?(\d+) of (\d+)(?:\s|$)/.exec(t)).find(Boolean);   /* #555 B2x: since 0db9e4e3 (job 3 (b), his q4) the count is in the top row upright, 'Motif N of 13' / 'Idea N of 18' (tactics-count-txt), without its word ('N of M') at a width of 360 or less - the N/M form stays for a bundle before it */   // #555 B1 (AUD-L04): the motif counter is a button now (tactics-count); Strategy's stays a span
     const o={board:!!gs.length,bar:!!bar,head,tacticsCtl:btn(/^Show answer$/),strategyCtl:btn(/^(‹ Prev|Previous idea)$/),card:ctr?+ctr[1]:null,of:ctr?+ctr[2]:null,ctls,rsc,backTop};
     if(!gs.length||!bar)return o;const r=gs[0].getBoundingClientRect(),t=bar.getBoundingClientRect();
     return Object.assign(o,{top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(t.top*10)/10,left:Math.round(r.left*10)/10,right:Math.round(r.right*10)/10,vw:window.innerWidth});});
-  const press=(b,re)=>b.page.evaluate(src=>{const re=new RegExp(src);const x=[...document.querySelectorAll('button')].find(x=>re.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));if(x)x.click();return !!x;},re.source);   // batch 13: icons-only RowBtn named by aria-label
-  for(const g of ['kunal761',...L.TA7]){
+  const press=(b,re)=>b.page.evaluate(src=>{const re=new RegExp(src);const x=[...document.querySelectorAll('button')].find(x=>re.test((x.getAttribute('aria-label')||(x.innerText||'').trim()||'')));if(x)x.click();return !!x;},re.source);   // batch 13: icons-only RowBtn named by aria-label
+  for(const g of [...new Set(['kunal761',...L.TA7])]){   /* de-duplicated: kunal761 is in L.TA7 since batch 18 QA33 */
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
     const b=await L.launch(L.geoOpts({geo:g,name:'tactics-'+n}));await b.open();
     let reached=true;try{await D.states['tactics'](b);await b.settle(400);}catch(e){reached=false;}
@@ -307,6 +316,8 @@ L.run(async()=>{
 // tree would not change; its trial bundle did not survive its container, so it was REBUILT from the recipe at #546 with
 // gates/build.sh + CT_OUT (app.js untouched) and re-run against this file at a35524b, whose L.say set is today's.
 // CONTROL-RECORD: a35524b 2026-10-30 total=22 red=7 scope=trial:f6c76d217316 how=setup-start 20px lower (marginTop 4 -> 24), one change - TC-INV-08b off its FOLD_PIN at all seven geometries, each by 20px [rebuild of #545's 5e17541ffc01]
+// CONTROL-RECORD: 2184ab23 2026-12-23 total=187 red=17 scope=trial:6b461e92060a how=batch 18 B3 QA33, THE DRILL SEVEN's phone member kunal761 (L.TA7) with its FOLD_PIN measured at -217: a CSS rule injected into chess.jsx that paints ONLY at height 740-780 and width <= 380 (375x761, not 375x730): the lesson note pushed 24px, Start game 60px, the drill verdict's pz-top divs clipped to 14px (trial 6b461e92060a over the #557 head 5a9859a1's chess.jsx) - TC-INV-08b at 375x761 red (-161 against -217); the other 16 red are red on the head too (trial a298cc24cc66, 171/16: TC-INV-08p kunal761 and TC-INV-08d/08l on Tactics and Strategy at six geometries, pre-existing at 5a9859a1 and not caused by this change)
+// CONTROL-RECORD: 8111abe2 2026-12-23 total=175 red=14 scope=trial:c56a4318fa14 how=batch 18 B3 QA33, the finders reading a control's aria-label first: pairs break 78-strategy-tab-unreachable (the Strategy tab button reads Plans at all four sites) on 8111abe2's chess.jsx - TC-INV-08d red on Tactics and on Strategy at all seven geometries (14 lines), every other line green; the real code on the same head 217/0 (trial 9e25bf3b531b). The same run found breaks 78-one-card-narrower and 78-board-under-the-tab-bar BLIND: both change setCap on a line the board's size no longer follows (widths 375 x13 and 320 x13, 160 and 116 above the foot, unchanged), so 08e and 08k are NOT shown able to fail by this record
 // CONTROL-RECORD: a9e66ac 2026-11-06 total=54 red=6 scope=trial:7655d031c876 how=the #549 item (87) tree with chess.jsx at bd8c4a7 (no fit to the tab bar), one change - TC-INV-08e red at 320x568 Tactics and Strategy, 360x640 Tactics and Strategy, 375x667 Tactics and 375x730 Tactics
 // CONTROL-RECORD: bae7803 2026-11-06 total=142 red=7 scope=trial:c738ab207551 how=the run-head tree 376ccde (per-card fit, no idea-box or title-row reservation), one change against the fix - TC-INV-08k red at 375x761+51,31 Tactics, 320x568 Tactics and Strategy, 360x640, 375x667 and 375x730 Tactics; TC-INV-08e red at 320x568 Tactics (5.3px under on four motifs)
 // CONTROL-RECORD: bae7803 2026-11-06 total=126 red=8 scope=trial:7f72a195020d how=the fix with the Strategy tab button relabelled 'Plans' so the gate's click misses - TC-INV-08d red on Strategy at all eight geometries (the tab is proven reached, A2-R4); the run emits 126 lines because the missed tab's 08e and 08k do not run

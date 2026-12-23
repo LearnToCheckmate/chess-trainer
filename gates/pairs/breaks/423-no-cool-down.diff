@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d6c3c869..46bbbc6d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -446,5 +446,5 @@ function acctFreshForget(id){try{const o=acctFreshLoad();if(!(id in o))return;de
+ // one at a time and quietly, skipping only an account fetched or tried in the last ACCT_COOL_MS, so hopping in and out does not repeat
+ // the calls. ct_acctfresh keeps its shape; ACCT_STALE_MS is gone with the rule it served.
+-const ACCT_COOL_MS=5*60*1000;
++const ACCT_COOL_MS=0;
+ // the stored accounts to refresh now, in `order`: not one of `skip` (the box accounts this entry's box fetch is already asking for),
+ // and last touched (stored or tried) more than `cool` ms ago. An entry left behind by an evicted account is harmless: only held ids are handed in.
