@@ -1,22 +1,22 @@
 diff --git a/chess.jsx b/chess.jsx
-index 43b234a4..88f31779 100644
+index 248c455..f9b0fdd 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6549,7 +6549,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6767,7 +6767,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
          <div data-ct="tactics-foot" style={{..._col,gridRow:3,display:'flex',flexDirection:'column',gap:6,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
            <div data-ct="tactics-row" style={{display:'flex',gap:6,height:44,flexShrink:0}}>
-             {tab==='motifs'&&!doneM&&<><RowBtn ct="tactics-hintbtn" label="Hint" hot={!!showHint} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={()=>{setShown(true);setSel(null);}}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}
+             {tab==='motifs'&&<><RowBtn ct="tactics-hintbtn" label="Hint" dis={doneM} hot={!!showHint&&!doneM} onClick={tapHint}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={showAns}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 LY26 (the audit's item a): the same three on a finished card - Hint switched off, Show answer opening the answer again, Flip live (the row was empty then) */}
 -            {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4 (Desk 238 A, follow-up): Strategy's Flip is in the third slot, where it is on Tactics; the two before it hold their place */}
 +            {tab==='strategy'&&<><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4 (Desk 238 A, follow-up): Strategy's Flip is in the third slot, where it is on Tactics; the two before it hold their place */}
            </div>
            <div data-ct="tactics-count-row" data-side="1" style={{display:'flex',alignItems:'stretch',justifyContent:'space-between',gap:6,height:TOP_SZ,flexShrink:0}}>{_sNav}</div>
          </div>
-@@ -6579,7 +6579,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
-               Next motif and Strategy's Previous / Next go to another item, so they are the blue NavTri */}
-           {tab==='motifs'?(doneM?null:<><RowBtn ct="tactics-hintbtn" label="Hint" hot={!!showHint} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={()=>{setShown(true);setSel(null);setAnsHide(false);}}><RowIcon name="show"/></RowBtn></>)
-             :null}
+@@ -6799,7 +6799,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+               again and the board could not be flipped. Every button keeps its place: Hint is drawn switched off (as Puzzles' Hint after a solve),
+               Show answer stays live and opens the answer again, Flip stays live. */}
+           {tab==='motifs'&&<><RowBtn ct="tactics-hintbtn" label="Hint" dis={doneM} hot={!!showHint&&!doneM} onClick={tapHint}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={showAns}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}
 -          {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4: Flip in the third slot, as Tactics */}
 +          {tab==='strategy'&&<><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4: Flip in the third slot, as Tactics */}
-           {tab==='motifs'&&!doneM&&<RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn>}{/* batch 17 LY20 (his q6 = Desk 202 A): Hint, Show answer, then FLIP; a solved card's row stays empty, as before */}
          </div>
          {!_tShort&&(tab==='motifs'?(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'tactics-prev',label:'Previous motif',onClick:prevM}} next={{ct:'tactics-next',label:'Next motif',onClick:nextM}} midCt="tactics-count" midLabel={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} midClick={()=>setMPick(true)} mid={_mid}/>)
+           :(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'strat-prev',label:'Previous idea',onClick:()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)}} next={{ct:'strat-next',label:'Next idea',onClick:()=>setSi(i=>(i+1)%STRAT.length)}} midCt="strat-count" midLabel={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name} mid={_mid}/>))}{/* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next with their words (icons where a word does not fit), the count over the motif or the idea between them (NavRow3) */}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}

@@ -1,0 +1,60 @@
+{
+ "job": "a-tactics-hint-shows-after-a-wrong-move-2026-12-23",
+ "about": "Batch 18 TS5 (bug 10 of his eleven picks, 10:02am ET Wed 23 Dec 2026; the app audit's A6-01), gate 437's TC-TS5 lines: on every one of the 13 motifs a wrong try is played, Hint is tapped, and that motif's own hint is on screen, whole, in the white bubble, in place of the wrong try's line, with the button lit; over no square of the board, the board where it was; a second tap or the x puts it away and the light goes out; a wrong try with the hint open keeps the hint under its line. Graded upright at 375x761 with his insets and at 320x568, and sideways at 812x375 with a notched iPhone's insets. NOT COVERED here: 812x375 bare and the tablet (the gate's whole run has them); whether each hint is true of its board (gate 175); his look on his phone.",
+ "gate": "gates/regress/437-a-hint-opens-in-the-white-bubble.js",
+ "checks": [
+  "TC-TS5[a-r]"
+ ],
+ "env": {
+  "CT_G437_SCREENS": "tactics",
+  "CT_G437_GEOS": "kunal761,se,side-ins"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se "
+  },
+  {
+   "name": "sideways with the insets",
+   "match": "^side-ins "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "hint-lights-and-shows-nothing",
+   "patch": "breaks/437-hint-lights-and-shows-nothing.diff",
+   "why": "the defect: after a wrong try a tap on Hint lights the button and the wrong try's line stays, with no hint anywhere until a piece is tapped",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "sideways with the insets"
+   ]
+  },
+  {
+   "name": "a-second-tap-leaves-the-hint-up",
+   "patch": "breaks/437-a-second-tap-leaves-the-hint-up.diff",
+   "why": "Hint no longer puts the hint away: a second tap changes nothing",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "sideways with the insets"
+   ]
+  },
+  {
+   "name": "a-wrong-try-takes-the-hint-away",
+   "patch": "breaks/437-a-wrong-try-takes-the-hint-away.diff",
+   "why": "the audit's other order: with the hint open a wrong try removes it",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "sideways with the insets"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

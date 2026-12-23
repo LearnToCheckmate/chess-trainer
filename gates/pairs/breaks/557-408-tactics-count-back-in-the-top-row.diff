@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 69a05931..932455e5 100644
+index 248c455..13c3506 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6430,5 +6430,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
-         <button data-ct="tactics-answer-close" onClick={()=>setAnsHide(true)} aria-label="Close the answer" style={{...TOP_BTN,fontSize:15}}>✕</button></div>
-       <div ref={ansRef} onScroll={ansCheck} style={{overflowY:'auto',minHeight:0,padding:'2px 12px 10px',fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45,color:'rgba(255,255,255,.9)',WebkitMaskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined}}>{cur.explain}</div></div>):null;
+@@ -6711,7 +6711,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+     const _bd=(cells,extra)=>(<div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}>
+       {extra&&(<div data-ct="tactics-bubble-at" style={{position:'absolute',left:0,right:0,top:0,height:0,zIndex:6}}>{extra}</div>)}{/* LY26: a zero-height box on the board's top edge; the bubble stands on it, outside the board's own grid */}
+       <div ref={bRef} data-ct="tactics-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>{cells}</div></div>);
 -    const _tShort=false;   /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 answer and Desk 230 A, 11:3xam ET Mon 21 Dec): was innerHeight<700, which put Previous, the count and Next in the top bar on a short phone; they are the count row under the buttons at every height now, and the card box above the board gives the room (fit: _cr) - its idea scrolls inside it, as on lessons */
 +    const _tShort=((typeof window!=='undefined'&&window.innerHeight)||800)<700;
      const _tNav=(tab==='motifs'?(<><RowBtn ct="tactics-prev" label="Previous motif" flex="0 0 44px" onClick={prevM}><NavTri dir="left"/></RowBtn>
              <button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>
+             <RowBtn ct="tactics-next" label="Next motif" flex="0 0 44px" onClick={nextM}><NavTri dir="right"/></RowBtn></>)

@@ -55,7 +55,7 @@ L.run(async()=>{
     await place('TC-R536a',()=>R.states['moves-ply10'](b),'[data-mstrip]',5,'the Review move strip');
     /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); the sheet is opened at 6... Nf6, and its DENOMINATOR line is red if the move line is not found */
     await place('TC-R536b',async()=>{await R.states['moves-ply10'](b);await R.goPly(b,12);await gsOpen(R,b);},'[data-ct="rev-move-line"]',1,'the Review move line at 6... Nf6');
-    await place('TC-R536c',()=>Z.states['train-step1'](b),'[data-ct="pz-top"]',1,'the puzzle message after Re8+');
+    await place('TC-R536c',()=>Z.states['train-step1'](b),'[data-ct="pz-msg"]',1,'the puzzle message after Re8+, in the white bubble');   /* RE-KEYED batch 18 LY26 (his picture H): the message left pz-top for the bubble over the card */
     await place('TC-R536d',()=>P.states['cpu-4ply'](b),'[data-ct="moves-panel"]',1,'the Play move list');
     await place('TC-R536e',()=>D.states['demo-m4'](b),'[data-ct="lesson-moves-line"]',1,'the lesson move line');
     if(geo==='kunal761'&&skin==='classic'){

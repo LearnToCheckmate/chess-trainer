@@ -1,0 +1,75 @@
+{
+ "job": "after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20",
+ "about": "Batch 18 LY26 (his 'Yes, as drawn' on pictures H and H2, Sat 19 Dec 2026), gate 433's TC-LY26 lines: on Tactics, Puzzles and the mistakes drill what the app says after a wrong move, a right move, the solve and Show move or Show answer is in the white bubble (its colour, a dialog, whole or scrolling inside itself, no word under its close), over no square of the 64 and no button, its tail at the move's file or rank row, the task still in its card, no line of the card cut by its edge, the board where it was; its close shows the card again and the eye opens it again; a finished Tactics card keeps Hint (off), Show answer and Flip (the audit's item a) and Show answer clears a wrong try's line (item b). Graded upright at 375x761 with his insets and at 320x568, and sideways at 812x375 with a notched iPhone's insets. NOT COVERED here: 812x375 bare and the tablet (the gate's whole run has them); the drill's hint and the Puzzles hint, which stay where they were (his Desk 258); the task's whole lines (the file the-navigation-row-under-the-buttons-...--tactics-task); his look on his phone.",
+ "gate": "gates/regress/433-after-a-move-the-white-bubble.js",
+ "checks": [
+  "TC-LY26[a-p]"
+ ],
+ "env": {
+  "CT_G433_SCREENS": "tactics,puzzles,drill",
+  "CT_G433_GEOS": "kunal761,se,side-ins"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se "
+  },
+  {
+   "name": "sideways with the insets",
+   "match": "^side-ins "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-bubble-hangs-over-the-board",
+   "patch": "breaks/433-the-bubble-hangs-over-the-board.diff",
+   "why": "the bubble hangs from the board's top edge down over its first ranks instead of standing on it (what Tactics' dark answer panel did to the last three)",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "the-tail-stays-in-the-corner",
+   "patch": "breaks/433-the-tail-stays-in-the-corner.diff",
+   "why": "the tail is drawn at one corner of the bubble whatever the move, so it points at the a-file, or sideways at the top row, and not at the square the move went to",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "sideways with the insets"
+   ]
+  },
+  {
+   "name": "the-row-empties-on-a-finished-card",
+   "patch": "breaks/433-the-row-empties-on-a-finished-card.diff",
+   "why": "the audit's item a undone: once a Tactics card is finished its row is 44 points of nothing again, with no way to open the answer a second time",
+   "mustFailIn": [
+    "kunal761",
+    "sideways with the insets"
+   ]
+  },
+  {
+   "name": "show-answer-leaves-the-wrong-line",
+   "patch": "breaks/433-show-answer-leaves-the-wrong-line.diff",
+   "why": "the audit's item b undone: Show answer leaves a wrong try's line on the screen",
+   "mustFailIn": [
+    "kunal761",
+    "sideways with the insets"
+   ]
+  },
+  {
+   "name": "sideways-the-bubble-opens-over-the-buttons",
+   "patch": "breaks/433-sideways-the-bubble-opens-over-the-buttons.diff",
+   "why": "sideways the bubble opens at the foot of the right column, over the icon row and the count row, instead of over the card at its top (picture H2)",
+   "mustFailIn": [
+    "sideways with the insets"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

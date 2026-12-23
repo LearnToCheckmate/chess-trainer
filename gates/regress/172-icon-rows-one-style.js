@@ -81,8 +81,8 @@ const ROWS=[
   ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card'],bSe:true},DSTORE,null,'[data-ct="drill-count-row"]'],   /* batch 18 LY24: the pair is the count row under the buttons, 700 tall and over and (his Desk 248 B) under 700 too */
   // RE-KEYED [#555 B2; the lessons job part (b), his q4: Desk 152 A, 153 Yes]: upright, Tactics' Previous and Next motif and Strategy's Previous and
   // Next idea are the TOP ROW either side of 'Motif N of 13' / 'Idea N of 18' (as the drill's are), so they are read in tactics-bar, a pair of one
-  // size there (-top rows: TC-R555top holds them in the top row); under the board Tactics keeps Hint and Show answer, and an answered motif's row
-  // holds nothing (Next motif was its only member: it is in the top row now, live before and after the answer).
+  // size there (-top rows: TC-R555top holds them in the top row); under the board Tactics keeps Hint and Show answer. (An answered motif's row
+  // held nothing until batch 18 LY26, the app audit's item a: it keeps the same three now, Hint switched off - gate 433 TC-LY26h reads that row.)
   ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer'],['Flip']],{}],
   ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif'],bSe:true},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
   ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif'],bSe:true},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */

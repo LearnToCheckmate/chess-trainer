@@ -13,7 +13,9 @@
 //  TC-TS3e the motif row is under the icon row: [Previous motif, 'Motif 1 of 13' over the motif's name, Next motif], 44 tall, inside the column
 //          and the window; the words Previous and Next drawn where the column is 330 wide or more; a tap on the count opens the motif list.
 //  TC-TS3f the board did not move: at the tree before's rectangle (0f9ba4d7, trial ea6370048fa3) and the same in every state read here.
-//  TC-TS3g after Show answer the answer is up in the column, the icon row is empty and the motif row is where it was (nothing moves).
+//  TC-TS3g after Show answer the answer is up in the column over the card, and the icon row, the motif row and the board are where they were (nothing
+//           moves). [RE-KEYED batch 18 LY26, the app audit's item a of 23 Dec 2026 (his pick of 15 Dec, one bottom row on every board screen): it read
+//           'the icon row is empty'; the row keeps the same three now - Hint switched off, Show answer and Flip live - in the same places.]
 //  TC-TS3h Strategy: the same one-line header (title 'Strategy'), the chips in the card, and Previous, 'Idea 1 of N', Next at the motif row's
 //          rectangle.
 // Every line names the size; zero app errors per size.
@@ -28,7 +30,7 @@ const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;co
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none';};
   const q=k=>document.querySelector('[data-ct="'+k+'"]');
   const g=q('tactics-board')||[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
-  const btns=el=>el?[...el.querySelectorAll('button')].filter(vis).map(b=>({a:b.getAttribute('aria-label')||(b.innerText||'').trim(),txt:(b.innerText||'').trim(),...R(b)})):[];
+  const btns=el=>el?[...el.querySelectorAll('button')].filter(vis).map(b=>({a:b.getAttribute('aria-label')||(b.innerText||'').trim(),txt:(b.innerText||'').trim(),dis:!!b.disabled,...R(b)})):[];
   const bar=q('tactics-bar');const idea=q('tactics-idea')||q('tactics-strat-text');
   // the card: the box holding the idea (or Strategy's title), found by what it holds rather than by a hook this job adds
   let card=null;if(idea){for(let e=idea.parentElement;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(parseFloat(cs.borderTopWidth)>0&&parseFloat(cs.borderRadius)>0){card=e;break;}}}
@@ -86,7 +88,7 @@ L.run(async()=>{
       L.say(at,P+'TC-TS3f the board at '+m.board.l+','+m.board.t+' '+m.board.w+' wide'+(want?' (the tree before: '+want.join(',')+')':' (no pin at this size)'),{board:m.board,want});}
     // (g) Show answer
     {let s=null;try{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="tactics-show"]');e&&e.click();});await b.settle(800);s=await b.page.evaluate(READ);}catch(e){}
-      L.say(!!s&&!!s.ans&&s.ans.h>=30&&s.rowBtns.length===0&&sameR(s.crow,m.crow)&&sameR(s.board,m.board)&&inside(s.ans,{l:s.col.l,r:s.col.r,t:0,b:s.row.t}),P+'TC-TS3g after Show answer the answer is up in the column ('+(s&&s.ans&&[s.ans.t,s.ans.b].join('-'))+'), the icon row empty ('+(s&&s.rowBtns.length)+'), the motif row and the board where they were',s&&{ans:s.ans,row:s.row,crow:s.crow,board:s.board});}
+      L.say(!!s&&!!s.ans&&s.ans.h>=30&&s.rowBtns.length===3&&s.rowBtns.every((x,i)=>x.a===m.rowBtns[i].a&&sameR(x,m.rowBtns[i]))&&s.rowBtns[0].dis===true&&s.rowBtns[1].dis===false&&s.rowBtns[2].dis===false&&sameR(s.crow,m.crow)&&sameR(s.board,m.board)&&inside(s.ans,{l:s.col.l,r:s.col.r,t:0,b:s.row.t}),P+'TC-TS3g after Show answer the answer is up in the column ('+(s&&s.ans&&[s.ans.t,s.ans.b].join('-'))+'), the icon row ['+(s&&s.rowBtns.map(x=>x.a+(x.dis?' (off)':'')).join(', '))+'] in its places, Hint off, the motif row and the board where they were',s&&{ans:s.ans,rowBtns:s.rowBtns,row:s.row,crow:s.crow,board:s.board});}
     // (h) Strategy
     {let s=null;try{await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Strategy$/.test((x.innerText||'').trim()));e&&e.click();});await b.settle(800);s=await b.page.evaluate(READ);}catch(e){}
       const c=s?s.crowBtns:[];const t=s&&s.sw.find(x=>x.tx==='Tactics'),st=s&&s.sw.find(x=>x.tx==='Strategy');

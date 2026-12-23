@@ -14,7 +14,8 @@
 //          and must NOT fire on a capture traded back, a line that stops on the capture, a win deeper than five plies, a drop under half a pawn,
 //          no baseline (Puzzles), and a band case keeps its band.
 //  TC-DR4b BROWSER, each geometry: the drill on the card 1.e4 e5 2.d4 (best exd4), a6 played: the line reads
-//          "✗ a6 allows dxe5, winning a pawn. Try again." within 9s, is not cut by its box, the board does not move, zero app errors.
+//          "✗ a6 allows dxe5, winning a pawn. Try again." within 9s, is whole in the white bubble (batch 18 LY26: it opens there, over the card) with nothing to
+//          scroll and over no square of the board, the board does not move, zero app errors.
 //  TC-DR4c BROWSER, kunal761: his card K10, Re7 played: the engine's lines (300ms: e5 Rac8 Qd5 Bxb2 exd6 Rxe1+ ... a pawn each way; 1.2s: the pawn on
 //          d6 falls at ply 19) show nothing concrete, so the plain "isn't it" line stays, nine seconds on (the honest line, Desk 204 B's second half).
 // THE ENGINE BRANCH, STATED: launches pass ct_pool '3', so the drill's engine is the pooled Stockfish path as in gate 124. Which line the engine
@@ -23,7 +24,7 @@
 // CONTROL-RECORD: 892ce05f 2026-12-21 total=31 red=5 scope=trial:7ab93be8cb30 how=THE TREE BEFORE (60d32161's chess.jsx, bundle and CT_SRC): TC-DR4a A1 and A2 red (null), TC-DR4b's reading line red at kunal761, se and 390 ('a6 isn't it' nine seconds on); every N line, TC-DR4c and the preconditions green
 // CONTROL-RECORD: 0135c0b6 2026-12-23 total=19 red=1 scope=env:CT_G403_GEOS=se,trial:a1315f909ea5 how=batch 18 B2 LY24 (his Desk 248 B), TC-DR4b's 320x568 line re-keyed to the scroller and the more tap: a tree whose message text box does not scroll (pz-msg-text overflow-y 'auto' made 'hidden') - the re-keyed line red at se (overflow-y hidden, 44 in 22: a silent cut), every other line green; the trial 0cea02a3c715 32/0 on the whole gate, and the gate before the re-key 30/1 on trial 296b0890e157 ('not cut' red at se)
 // CT_G403_GEOS=kunal761,se narrows block b's sizes (a scoped run is never the whole gate).
-const L=require('../lib');
+const L=require('../lib');const Z=require('../drive/puzzles');
 const E=require('../engine-extract.js');
 console.log('403-drill-small-slip-reads-the-line: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' (block a); bundle '+(process.env.CT_APP||'app.js')+' (blocks b-c)');
 const K10='r3r1k1/p2q1p1p/1p1p2pB/1Pp5/3bPP2/1Q6/1PP3PP/3RR2K b - - 0 1';
@@ -67,8 +68,8 @@ L.run(async()=>{
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(2500);
       ok=await b.page.evaluate((ps)=>((document.querySelector('[data-ct="pz-top"]')||{}).innerText||'').includes('you played '+ps+' here'),ps);}catch(e){ok=false;}
     return {b,ok,pm};};
-  const read=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;const e=[...top.querySelectorAll('div,span')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^✗/.test((x.innerText||'').trim()))[0];
-    return e?{t:e.innerText.trim(),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,oy:getComputedStyle(e).overflowY,ch:e.clientHeight,sh:e.scrollHeight,more:!!top.querySelector('[data-ct="pz-msg-more"]')}:null;});
+  /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H]: the drill's ✗ line opens in the white bubble over the card (drive/puzzles said()) */
+  const read=async(b)=>{const w=await Z.said(b);return w&&/^✗/.test(w.t)?{t:w.t,painted:w.painted,reach:w.reach,chars:w.chars,sh:w.sh,ch:w.ch,oy:w.oy,over:w.over,top:w.top,bot:w.bot,vh:w.vh}:null;};
   for(const geo of GEOS){
     const {b,ok,pm}=await card(geo,OPEN,'a6','exd4','dr4-a6-'+geo);const bd0=await b.board();let moved=ok;
     if(ok){try{await b.move(E.rc2sq(pm.fr,pm.fc),E.rc2sq(pm.tr,pm.tc),0);}catch(e){moved=false;}}
@@ -76,16 +77,10 @@ L.run(async()=>{
     await b.settle(600);const t2=await read(b);const bd1=await b.board();
     L.say(ok&&moved&&!!t,'TC-DR4b '+geo+' PRECONDITION the drill opened on the card ("you played a6 here") and rejected a6 with a ✗ line',{t});
     L.say(!!t2&&t2.t==='✗ a6 allows dxe5, winning a pawn. Try again.','TC-DR4b '+geo+' the slip reads the engine line\'s concrete point within 9s ("'+(t2&&t2.t)+'", '+(Date.now()-t0)+'ms)',{t2});
-    /* RE-KEYED batch 18 B2 (LY24, his Desk 248 B): at 320x568 the mistakes drill's task folds to one line, so the message floating over it has one
-       line's window (44 tall, was 74; 38 on trial 296b0890e157) and this two-line slip no longer fits it whole - TC-DR4b 'not cut' read red at se on trial 296b0890e157
-       (30/1; green on the run head 8dd9d410). There the line must be in a REAL scroller with the more tap drawn, and the more tap must show it whole;
-       at every other geometry the line is not cut, as before. */
-    if(geo==='se'){
-      L.say(!!t2&&t2.cut&&/auto|scroll/.test(t2.oy)&&t2.more,'TC-DR4b '+geo+' the line has one line\'s window over the folded task and is not silently cut: it scrolls (overflow-y '+(t2&&t2.oy)+', '+(t2&&t2.sh)+' in '+(t2&&t2.ch)+') and the more tap is drawn ('+(t2&&t2.more)+')',{t2});
-      let t3=null;try{await b.page.locator('[data-ct="pz-msg-more"]').click({timeout:3000});await b.settle(500);t3=await read(b);}catch(e){}
-      L.say(!!t3&&t3.t===(t2&&t2.t)&&!t3.cut,'TC-DR4b '+geo+' the more tap shows the line whole (cut '+(t3&&t3.cut)+', '+(t3&&t3.sh)+' in '+(t3&&t3.ch)+')',{t3});
-      try{await b.page.locator('[data-ct="pz-msg"]').click({timeout:3000,position:{x:20,y:10}});await b.settle(400);}catch(e){}
-    }else L.say(!!t2&&!t2.cut,'TC-DR4b '+geo+' the line is not cut by its box (cut '+(t2&&t2.cut)+')',{t2});
+    /* RE-KEYED [batch 18 LY26, his picture H]: at every geometry, 320x568 included, the slip is whole in the white bubble at once - every character painted, nothing left to scroll -
+       and the bubble is over no square of the board. Was 'not cut by its box' and, at 320x568, one line's window over the folded task with a more tap (batch 18 B2, his Desk 248 B). */
+    L.say(!!t2&&t2.chars>0&&t2.painted===t2.chars&&t2.sh<=t2.ch+1,'TC-DR4b '+geo+' the line is whole in the white bubble, nothing to scroll ('+(t2&&t2.painted)+' of '+(t2&&t2.chars)+' characters painted, '+(t2&&t2.sh)+' in '+(t2&&t2.ch)+')',{t2});
+    L.say(!!t2&&!t2.over&&t2.top>=-0.5&&t2.bot<=t2.vh+0.5,'TC-DR4b '+geo+' and the bubble is on the screen, over no square of the board ('+(t2&&t2.top)+'..'+(t2&&t2.bot)+')',{t2});
     L.say(!!bd0&&!!bd1&&Math.abs(bd0.y-bd1.y)<0.5&&Math.abs(bd0.w-bd1.w)<0.5,'TC-DR4b '+geo+' the board did not move ('+JSON.stringify(bd0&&{y:bd0.y,w:bd0.w})+' -> '+JSON.stringify(bd1&&{y:bd1.y,w:bd1.w})+')',{bd0,bd1});
     L.say(b.errs.length===0,'TC-DR4b '+geo+' zero app errors',b.errs.slice(0,3));
     await b.close();}

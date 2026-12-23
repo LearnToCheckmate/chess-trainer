@@ -29,7 +29,7 @@
 // SELECTOR-OPENED: pz-kind-goal reading=unread B6 batch 17: read into d.goal and d.goalCut, which no line asserts on; the hook is gone from chess.jsx since the sentence left the goal line
 // CONTROL-RECORD: 3616e27a 2026-12-14 total=16 red=2 scope=trial:0fb07fc7ac28 how=QA12 (batch 17, B6), THE DEFECT PLANTED under another hook: the deflection sentence drawn in the kinds sheet (data-ct planted-mean, no bril-kind-mean) - TC-R468c red at kunal761 and se on the sheet's words (1 sentence found at both moments); the OLD gate text on the same bundle was 16/0, green (the hook-only line could not see it); the real tree 16/0 on trial c43eebae6bcb
 // SELECTOR-OPENED: bril-kind-mean control=3616e27a QA12: the hook is emitted nowhere in chess.jsx since his q5 answer; TC-R468c now reads the kinds' sentences in the sheet's words, and the recorded control planted one and went red
-const L=require('../lib');const E=require('../engine-extract.js');
+const L=require('../lib');const E=require('../engine-extract.js');const Z=require('../drive/puzzles');
 const MEAN=E.BRIL_KIND_MEANING||{},NAME=E.BRIL_KIND_NAME||{};
 L.run(async()=>{
   {const keys=Object.keys(NAME);const bad=keys.filter(k=>{const s=MEAN[k];return !(typeof s==='string'&&/^[A-Z]/.test(s)&&/\.$/.test(s)&&s.split(/\s+/).length<=20);});
@@ -59,15 +59,18 @@ L.run(async()=>{
     L.say(!!m0&&m0.length===0&&!!m2&&m2.length===0&&!!w0&&w0.lib&&w0.found.length===0&&!!w2&&w2.lib&&w2.found.length===0,T+'TC-R468c ... with nothing picked and after unpicking, none either - by its hook and by its words (sentences found in the sheet: '+(w0&&w0.found.length)+', '+(w2&&w2.found.length)+')',{m0,m2,w0,w2});
     let d=null,bd0=null,bd1=null;
     try{await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000});await b.settle(1500);bd0=await b.board();await b.move('h5','h7',0);await b.settle(2500);bd1=await b.board();
-      d=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-msg-text"]');const k=document.querySelector('[data-ct="pz-kind-line"]');const g=document.querySelector('[data-ct="pz-kind-goal"]');
+      d=await b.page.evaluate(()=>{const k=document.querySelector('[data-ct="pz-kind-line"]');const g=document.querySelector('[data-ct="pz-kind-goal"]');
         const top=document.querySelector('[data-ct="pz-top"]');
-        return {all:t?(t.innerText||'').replace(/\s+/g,' ').trim():null,kind:k?(k.innerText||'').replace(/\s+/g,' ').trim():null,goal:g?(g.textContent||'').replace(/\s+/g,' ').trim():null,
+        /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the solved words are the white bubble's: its bold first sentence and the text under it, read whole */
+        const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)');
+        return {all:bub?(bub.textContent||'').replace(/\s+/g,' ').trim():null,kind:k?(k.innerText||'').replace(/\s+/g,' ').trim():null,goal:g?(g.textContent||'').replace(/\s+/g,' ').trim():null,
           goalCut:g?g.scrollHeight-g.clientHeight:null,top:top?(top.innerText||'').replace(/\s+/g,' ').trim():null,vh:innerHeight};});}catch(e){L.note(T+'drill: '+String(e).slice(0,160));}
     const iK=d&&d.all?d.all.indexOf(want):-1,iW=d&&d.all?d.all.indexOf('The queen is given up'):-1;
     L.say(!!d&&iW>=0&&d.kind===want&&iK>iW,T+'TC-R468d the solved box holds the card\'s own explanation first, then "'+want+'" (explanation at '+iW+', kind line at '+iK+')',d);
-    let seen=null;try{const more=b.page.locator('[data-ct="pz-msg-more"]');if(await more.count()){await more.first().click({timeout:3000});await b.settle(600);}
-      seen=await b.page.evaluate(()=>{const k=document.querySelector('[data-ct="pz-kind-line"]');if(!k)return null;k.scrollIntoView({block:'nearest'});const r=k.getBoundingClientRect();const x=r.left+Math.min(40,r.width/2),y=r.top+Math.min(9,r.height/2);const h=document.elementFromPoint(x,y);return {hit:!!h&&(h===k||k.contains(h)),top:Math.round(r.top),bottom:Math.round(r.bottom),vh:innerHeight,on:r.top>=0&&r.bottom<=innerHeight};});}catch(e){L.note(T+'more: '+String(e).slice(0,120));}
-    L.say(!!seen&&seen.hit&&seen.on,T+'TC-R468d ... and it can be SEEN: with the box opened (more) or scrolled, the kind line is on screen and is what a finger hits at its own place ('+(seen?seen.top+'-'+seen.bottom+', hit '+seen.hit:'none')+')',seen);
+    let seen=null;try{   /* the bubble's own text scrolled until the kind line's first line is at its top, as a finger does (it was: opened with 'more') */
+      seen=await b.page.evaluate(()=>{const k=document.querySelector('[data-ct="pz-kind-line"]');if(!k)return null;let sc=k.parentElement;while(sc&&!/auto|scroll/.test(getComputedStyle(sc).overflowY))sc=sc.parentElement;if(!sc)return null;const s0=sc.getBoundingClientRect();if(k.getBoundingClientRect().bottom>s0.bottom+0.5)sc.scrollTop+=k.getBoundingClientRect().top-s0.top;
+        const r=k.getBoundingClientRect(),sr=sc.getBoundingClientRect();const x=r.left+Math.min(40,r.width/2),y=r.top+9;const h=document.elementFromPoint(x,y);return {hit:!!h&&(h===k||k.contains(h)),top:Math.round(r.top),bottom:Math.round(r.bottom),vh:innerHeight,on:r.top>=sr.top-0.5&&r.top+18<=sr.bottom+0.5&&sr.top>=0&&sr.bottom<=innerHeight,scroller:[Math.round(sr.top),Math.round(sr.bottom)],bubble:!!k.closest('[role=dialog]')};});}catch(e){L.note(T+'kind: '+String(e).slice(0,120));}
+    L.say(!!seen&&seen.bubble&&seen.hit&&seen.on,T+'TC-R468d ... and it can be SEEN: in the white bubble, scrolled to it where the words run past its room, the kind line is on screen and is what a finger hits at its own place ('+(seen?seen.top+'-'+seen.bottom+', hit '+seen.hit:'none')+')',seen);
     L.say(!!bd0&&!!bd1&&Math.abs(bd0.y-bd1.y)<0.5&&Math.abs(bd0.w-bd1.w)<0.5,T+'TC-R468d the board did not move when the card was solved and the kind appeared',{bd0,bd1});
     L.say(b.errs.length===0,T+'TC-R468 zero app errors',b.errs.slice(0,3));
     await b.browser.close();}

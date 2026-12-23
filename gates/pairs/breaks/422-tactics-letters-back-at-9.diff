@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5d18f5e7..24676b57 100644
+index 30a0a27..e717d41 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6423,5 +6423,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
-     ideaCheck();},[wrong,wrongTxt,mi,belowH,upH,tab]);
+@@ -6614,7 +6614,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+     ideaCheck();setTaskFold(p=>(p&&Math.abs(p.top-top)<0.05&&Math.abs(p.mid-mid)<0.05)?p:{top,mid});
+   },[tab,mi,upH,belowH,cap,sel,solved,shown,land,_bar,foldTick]);
    const psz=Math.min(37,Math.floor(cap/8*0.94));
 -  const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
 +  const tLab=9;   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
    useEffect(()=>{
      if(!demo)return;
+     let cancel=false;const ids=[];const at=(fn,ms)=>{ids.push(setTimeout(()=>{if(!cancel)fn();},ms));};

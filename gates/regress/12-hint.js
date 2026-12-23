@@ -13,6 +13,13 @@
 // CONTROL-RECORD: 4b093cca 2026-12-14 total=102 red=2 scope=trial:c1776ff22ad6 how=batch 17 B4 QA10 (jobs/harness-names-three-of-seven-geometries, the sideways hint header): the sideways pz-hint-head font 13 -> 16 (chess.jsx, fontSize:(vp.h<400?16:13)) - red: TC-PZ-04d at w761h375 (47 of 890 need 3 lines) and w844h390 (5 need 3); the head trial e2c4137dc934 102/0
 // CONTROL-RECORD: 72d41bdd 2026-12-15 total=41 red=2 scope=env:CT_G12_MORE_ONLY=1 how=batch 17 B4 QA10 last part (Desk 197 B), THE MORE TAP ABSENT: the run head 1d6f8458's chess.jsx built as trial c63d3435b6d1 (no more tap) - TC-PZ-04e 'more is drawn exactly when the rendered header is cut' red for PZ[95] at w667h375 and w568h320 (cut true, more absent); the fix trial 6b4286d36c3b 59/0
 // CONTROL-RECORD: 72d41bdd 2026-12-15 total=113 red=6 scope=env:CT_G12_MORE_ONLY=1 how=batch 17 B4 QA10 last part, THE MORE TAP ON AN UNCUT HINT: the fix with its cut test removed (pzMoreCut = the header exists, not scrollHeight > clientHeight + 1), trial dcc7190fc59f - TC-PZ-04e 'more is drawn exactly when the rendered header is cut' red for PZ[0] at all four sizes and PZ[95] at w761h375 and w844h390 (cut false, more drawn)
+// RE-KEYED [batch 18 PZ13, his pick A on question 258, 10:12am ET Wed 23 Dec 2026; jobs/a-puzzle-hint-opens-in-the-white-bubble-2026-12-23]: THE HINT IS IN THE WHITE BUBBLE JUST ABOVE
+// THE BOARD, upright and sideways, and no longer in the header row (upright) or the two-line header (sideways). So the box every hint is set into is the bubble's own: it grows with its
+// words up to the top row's foot, has NO line clamp and no more tap, and where the words are longer than the room it shows whole lines, fades the last and scrolls to the rest. What each
+// block asked is asked of that box: TC-PZ-04c every hint as displayed is whole in the bubble with nothing to scroll wherever the room holds it (every size of 700 tall and over, and every
+// sideways size), and on a short upright phone the count that scrolls is printed and the scroll is proved; TC-PZ-04b what cuts: an over-long hint set into the real bubble leaves whole
+// lines at rest, under a fade, and its last word is reached by scrolling; TC-PZ-04d and e sideways, all four sizes: every hint whole (177 of 890 at 667x375 and 302 at 568x320 needed the
+// more tap before), the board still, the x closing it. The records above are the header's.
 // the header row and never moves the board. The Puzzles route enters the first puzzle (PZ[0]) and the gate taps 💡 Hint (#549 item (76); it was gallery card 5, which set the hint after 700ms): the
 // board top before the hint must equal the board top with the hint showing; the hint header is on screen and its
 // text is not clipped (scrollHeight == clientHeight).
@@ -34,40 +41,39 @@ const DISPLAY=(()=>{const out=[];const i0=SRC.indexOf('const PUZZLES=[');const b
     hint:(p.n>0?("It's mate in "+p.n+': start with the most forcing check.'):('Find the forcing move: a check, capture, or strong threat. ('+p.m+')')),explain:''};
     let h=P.hint;try{h=E12.pzText(P).hint||P.hint;}catch(e){}out.push({id:P.id,motif:P.motif,level:P.level,hint:h});});
   return out;})();
+/* the bubble that holds the hint, by its colour and its words, and the box its words run in: the bulb's column aside. room: the lines the bubble may grow to (its own maximum height less
+   everything that is not a line of words), so a hint that needs no more is whole with nothing to scroll. */
+const FIT=(D)=>{const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^\u{1F4A1}/u.test((e.textContent||'').trim()));if(!bub)return null;
+  const sc=[bub,...bub.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||bub;
+  const words=[...sc.querySelectorAll('span,div')].filter(e=>/[A-Za-z]{3}/.test(e.textContent||'')&&!/^\s*\u{1F4A1}/u.test(e.textContent||'')).sort((p,q)=>q.textContent.length-p.textContent.length)[0];if(!words)return null;
+  const row=words.parentElement,bulb=row.firstElementChild;const cs=getComputedStyle(words),lh=parseFloat(cs.lineHeight),rcs=getComputedStyle(row);
+  const w=row.clientWidth-parseFloat(rcs.paddingLeft)-parseFloat(rcs.paddingRight)-(bulb&&bulb!==words?bulb.getBoundingClientRect().width+(parseFloat(rcs.columnGap)||0):0);
+  const max=parseFloat(getComputedStyle(bub).maxHeight),pad=parseFloat(getComputedStyle(sc).paddingTop)+parseFloat(getComputedStyle(sc).paddingBottom);const room=Math.floor((max-(bub.offsetHeight-sc.offsetHeight)-pad)/lh+0.02);
+  const short=window.innerHeight<700&&window.innerWidth<window.innerHeight;
+  const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;width:'+w+'px;font:'+cs.font+';letter-spacing:'+cs.letterSpacing+';line-height:'+cs.lineHeight+';white-space:normal;';document.body.appendChild(pr);
+  const over=[];let n=0,maxNeed=0;for(const p of D){pr.textContent=(short?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+p.hint;const need=Math.round(pr.getBoundingClientRect().height/lh);n++;if(need>maxNeed)maxNeed=need;if(need>room)over.push(p.id+':'+need);}
+  pr.remove();const clamps=[bub,...bub.querySelectorAll('*')].filter(e=>{const v=getComputedStyle(e).webkitLineClamp;return v&&v!=='none';}).length;
+  return {n,short,room,over,maxNeed,w:Math.round(w),lh,clamps,fs:cs.fontSize,prefix:/ \u00b7 (Easy|Medium|Hard|Expert): /.test(bub.textContent||'')};};
 async function displayFit(b,geo){
-  const r=await b.page.evaluate((D)=>{const h=document.querySelector('[data-ct="pz-hint-head"]');if(!h)return null;const cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight);
-    const clamp=parseInt(cs.webkitLineClamp||cs.WebkitLineClamp||'0',10);const short=window.innerHeight<700&&window.innerWidth<window.innerHeight;
-    const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;width:'+h.clientWidth+'px;font:'+cs.font+';letter-spacing:'+cs.letterSpacing+';line-height:'+cs.lineHeight+';white-space:normal;';document.body.appendChild(pr);
-    const over=[];let n=0,maxNeed=0;for(const p of D){const t='\u{1F4A1} '+(short?(p.motif+(p.level?' · '+p.level:'')+': '):'')+p.hint;pr.textContent=t;const need=Math.round(pr.getBoundingClientRect().height/lh);n++;if(need>maxNeed)maxNeed=need;if(need>clamp)over.push(p.id+':'+need);}
-    pr.remove();const shown=(h.textContent||'');return {n,short,clamp,over,maxNeed,shownHasPrefix:/ · (Easy|Medium|Hard|Expert): /.test(shown)};},DISPLAY);
-  L.say(!!r&&r.n===DISPLAY.length&&r.n>=800&&DISPLAY.filter(x=>x.id[0]==='c').length===14&&r.clamp===3&&r.short===r.shownHasPrefix,geo+': TC-PZ-04c DENOMINATOR every puzzle hint as the header displays it was measured ('+(r&&r.n)+': 14 curated and the generated set), with the motif and level prefix exactly where the app shows it ('+(r&&r.short?'here, a short upright phone':'not here')+'; the live header '+(r&&r.shownHasPrefix?'carries':'does not carry')+' it)',r&&{n:r.n,short:r.short,shownHasPrefix:r.shownHasPrefix});
-  L.say(!!r&&r.over.length===0,geo+': TC-PZ-04c every puzzle hint, as the header DISPLAYS it, fits the '+(r&&r.clamp)+' lines the clamp draws - '+(r?r.over.length:'?')+' need more (most needed '+(r&&r.maxNeed)+')',r&&r.over.slice(0,12));
+  const r=await b.page.evaluate(FIT,DISPLAY);
+  L.say(!!r&&r.n===DISPLAY.length&&r.n>=800&&DISPLAY.filter(x=>x.id[0]==='c').length===14&&r.clamps===0&&r.room>=1&&r.short===r.prefix,geo+': TC-PZ-04c DENOMINATOR every puzzle hint as the bubble displays it was measured ('+(r&&r.n)+': 14 curated and the generated set) in its '+(r&&r.w)+'px line, room for '+(r&&r.room)+' lines and no clamp, with the motif and level prefix exactly where the app shows it ('+(r&&r.short?'here, a short upright phone':'not here')+'; the live hint '+(r&&r.prefix?'carries':'does not carry')+' it)',r&&{n:r.n,room:r.room,w:r.w,fs:r.fs,short:r.short,prefix:r.prefix,clamps:r.clamps});
+  if(r&&r.short)L.note(geo+': TC-PZ-04c RECORDED, NOT ASSERTED - on a short upright phone the bubble has room for '+r.room+' lines under the top row and '+r.over.length+' of '+r.n+' hints need more (most needed '+r.maxNeed+'): those show whole lines and scroll, which is asserted below and on puzzle 96 in gate 437');
+  else L.say(!!r&&r.over.length===0,geo+': TC-PZ-04c every puzzle hint is whole in the bubble with nothing to scroll: '+(r?r.over.length:'?')+' need more than its '+(r&&r.room)+' lines (most needed '+(r&&r.maxNeed)+')',r&&r.over.slice(0,12));
 }
+/* TC-PZ-04b, WHAT CUTS: the longest hint of the corpus, three times over, is set into the real bubble; the app sizes the bubble from its words itself (its own observer), so what is read
+   is the app's box. At rest no line is cut through (whole lines only), a fade says there is more, and the last word is brought into view by really scrolling. */
 async function corpusFit(b,geo){
-     const fit=await b.page.evaluate((hints)=>{const h=document.querySelector('[data-ct="pz-hint-head"]');if(!h)return null;
-       const cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight),clamp=parseInt(cs.webkitLineClamp||cs.WebkitLineClamp||'0',10),orig=h.textContent,over=[];
-       for(const t of hints){const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;width:'+h.clientWidth+'px;font:'+cs.font+';letter-spacing:'+cs.letterSpacing+';line-height:'+cs.lineHeight+';white-space:normal;';
-         pr.textContent='\u{1F4A1} '+t;document.body.appendChild(pr);const need=Math.round(pr.getBoundingClientRect().height/lh*100)/100;pr.remove();if(need>clamp+0.05)over.push({n:t.length,need,t:t.slice(0,50)});}
-       // CLAMP VERSUS CLIP, IN THE REAL BOX [TC-PZ-04b]: each hint is set into the shipped element itself and its own box is read.
-       // The clamp is what may cut (it draws an ellipsis); the box edge (overflow:hidden) must never be - so the box must be no
-       // taller than the lines the clamp draws (a taller box paints a 4th line into its slack and cuts it at the edge, #396) and
-       // no shorter than the lines the text needs up to the clamp (a shorter box cuts a line with no ellipsis). The corpus has
-       // no hint over 3 lines, so one OVER-LONG input (the longest hint three times) is added: it is the case where cutting
-       // actually happens, and the box must then sit exactly on the clamp's lines.
-       const box=[],longest=hints.reduce((a,t)=>t.length>a.length?t:a,'');
-       for(const t of [...hints,longest+' '+longest+' '+longest]){
-         const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;width:'+h.clientWidth+'px;font:'+cs.font+';letter-spacing:'+cs.letterSpacing+';line-height:'+cs.lineHeight+';white-space:normal;';
-         pr.textContent='\u{1F4A1} '+t;document.body.appendChild(pr);const need=Math.round(pr.getBoundingClientRect().height/lh);pr.remove();
-         h.textContent='\u{1F4A1} '+t;const ch=h.clientHeight,want=Math.min(need,clamp);
-         const cap=Math.ceil(clamp*lh)+0.5,floor=want*lh-1;
-         if(ch>cap||ch<floor)box.push({n:t.length,need,ch,cap:Math.round(cap*10)/10,floor:Math.round(floor*10)/10,t:t.slice(0,40)});
-         if(t.length>longest.length)var cut={need,ch,lines:Math.round(ch/lh*100)/100};
-       }
-       h.textContent=orig;return {n:hints.length,clamp,over,box,cut,lh,fs:cs.fontSize,w:h.clientWidth};},HINTS);
-     L.say(!!fit&&fit.n>=20&&fit.clamp===3,geo+': DENOMINATOR the hint corpus was read from chess.jsx ('+(fit&&fit.n)+' hints) and the hint box clamps at '+(fit&&fit.clamp)+' lines',fit&&{n:fit.n,clamp:fit.clamp,fs:fit.fs,w:fit.w});
-     L.say(!!fit&&fit.over.length===0,geo+': every hint in the corpus fits the lines the clamp draws - '+(fit?fit.over.length:'?')+' need more (the clamp would cut the instruction off with an ellipsis)',fit&&fit.over);
-     L.say(!!fit&&!!fit.cut&&fit.cut.need>fit.clamp,geo+': TC-PZ-04b DENOMINATOR the over-long input needs more lines than the clamp draws ('+(fit&&fit.cut&&fit.cut.need)+' > '+(fit&&fit.clamp)+'), so the box below is read in a state where something cuts',fit&&fit.cut);
-     L.say(!!fit&&!!fit.cut&&fit.box.length===0,geo+': TC-PZ-04b the CLAMP, never the box edge, is what cuts - set into the real hint box, all '+(fit?fit.n+1:'?')+' inputs give a box no taller than the clamp\'s '+(fit&&fit.clamp)+' lines and no shorter than the lines the text needs ('+(fit?fit.box.length:'?')+' do not; the over-long one draws '+(fit&&fit.cut&&fit.cut.lines)+' lines)',fit&&fit.box.slice(0,4));
+  const fit=await b.page.evaluate(async(hints)=>{const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^\u{1F4A1}/u.test((e.textContent||'').trim()));if(!bub)return null;
+    const words=[...bub.querySelectorAll('span')].filter(e=>/[A-Za-z]{3}/.test(e.textContent||'')&&!e.querySelector('span')).sort((p,q)=>q.textContent.length-p.textContent.length)[0];if(!words||!words.firstChild)return null;
+    const tn=words.firstChild,orig=tn.data;const wait=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,60))));const longest=hints.reduce((a,t)=>t.length>a.length?t:a,'');
+    const read=()=>{const sc=[bub,...bub.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY));const z=sc.getBoundingClientRect(),lh=parseFloat(getComputedStyle(words).lineHeight);const g=document.createRange();g.selectNodeContents(words);const rs=[...g.getClientRects()].filter(q=>q.width>0.5);
+      const part=rs.filter(q=>{const m=(q.height-parseFloat(getComputedStyle(words).fontSize))/2;const t=q.top+m,bt=q.bottom-m;return (t<z.bottom-1&&bt>z.bottom+1)||(t<z.top-1&&bt>z.top+1);}).length;const l=rs[rs.length-1];
+      const foot=rs.filter(q=>{const m=(q.height-parseFloat(getComputedStyle(words).fontSize))/2;return q.top+m<z.bottom-1&&q.bottom-m>z.bottom+1;}).length;   /* cut at the foot alone: scrolled to its end, the line half gone at the TOP is a scroller's own */
+      return {sh:sc.scrollHeight,ch:sc.clientHeight,lh,part,foot,lines:rs.filter(q=>q.top>=z.top-1&&q.bottom<=z.bottom+3).length,last:!!l&&l.bottom<=z.bottom+3&&l.top>=z.top-1,fade:[...bub.querySelectorAll('*')].some(e=>/gradient/.test(getComputedStyle(e).backgroundImage)&&e.getBoundingClientRect().height>4),sc};};
+    tn.data=longest+' '+longest+' '+longest+' '+longest+' '+longest+' '+longest;await wait();const at=read();at.sc.scrollTop=at.sc.scrollHeight;await wait();const end=read();at.sc.scrollTop=0;tn.data=orig;await wait();const back=read();delete at.sc;delete end.sc;delete back.sc;
+    return {n:hints.length,len:longest.length,at,end,back,text:(bub.textContent||'').trim()};},HINTS);
+  L.say(!!fit&&fit.n>=20&&fit.at.sh>fit.at.ch+1&&fit.back.sh<=fit.back.ch+1,geo+': TC-PZ-04b DENOMINATOR the hint corpus was read from chess.jsx ('+(fit&&fit.n)+' hints, the longest '+(fit&&fit.len)+' characters) and six of the longest are longer than the bubble\'s room ('+(fit&&fit.at.sh)+' in '+(fit&&fit.at.ch)+'), so the box below is read in a state where something is out of sight; the puzzle\'s own hint is whole again after',fit&&{at:fit.at,back:fit.back});
+  L.say(!!fit&&fit.at.part===0&&fit.at.lines>=1&&fit.at.fade===true&&fit.at.last===false&&fit.end.last===true&&fit.end.foot===0,geo+': TC-PZ-04b nothing cuts a line: an over-long hint in the real bubble shows '+(fit&&fit.at.lines)+' whole lines at rest ('+(fit&&fit.at.part)+' cut through), '+(fit&&fit.at.fade?'fading at the foot':'with NO sign of more')+', and scrolls to its last word ('+(fit&&fit.end.last?'read there':'NOT reached')+')',fit&&{at:fit.at,end:fit.end});
 }
 /* TC-PZ-04d [batch 17 B4, QA10; jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30, whatIsLeft: "the
    sideways two-line layout under 400 tall is not covered"]: SIDEWAYS, UNDER 400 TALL, the hint header clamps at TWO lines (measured at
@@ -76,83 +82,46 @@ async function corpusFit(b,geo){
    generated set) is set into an unclamped probe of the real box's width and font: it must need no more lines than the clamp draws. The
    denominator asserts the clamp read is 2 and the corpus is whole, so a box that grew to 3 lines is a red here, not a silent pass.
    CT_G12_SIDE_ONLY=1 runs this block alone (a control or a probe, never the suite). */
-// ASSERTED at his phone turned (761x375) and 844x390, where every hint fits two lines. RECORDED, NOT ASSERTED, at 667x375 and 568x320:
-// measured at batch 17 on the head (bundle e2c4137dc934), 177 of 890 hints need a third line at 667x375 (272px box) and 302 need three
-// or four at 568x320 (228px), so there the clamp cuts them with an ellipsis. That is #550's own stated trade (chess.jsx pz-head-room: the
-// three-line box overran the 375 rail, so under 400 tall it keeps two lines 'and the clamp shows an ellipsis if a hint needs a third'),
-// so changing it is a layout decision (a scrolling rail, a smaller face, or the cut) and is routed to Kunal, not made here. The numbers
-// are printed every run so the day the trade changes this can be made an assertion. KUNAL RULED, Desk 197 B (15 Dec 2026): keep the two
-// lines and add a 'more' tap that opens the whole hint - built at QA10's last part and asserted in TC-PZ-04e below.
-const SIDE_GEOS=['w761h375','w844h390'],SIDE_NOTED=['w667h375','w568h320'];
+// [PZ13, 23 Dec 2026: the two-line clamp went with the header. Every one of the four sideways sizes is asserted now: 761x375, 844x390, 667x375 and 568x320, where 177 and 302 of the 890 hints
+// needed a third line under the clamp and Kunal ruled a 'more' tap (Desk 197 B, 15 Dec 2026). The bubble shows them whole, so there is nothing for that tap to open.]
+const SIDE_GEOS=['w761h375','w844h390','w667h375','w568h320'];
 async function sideFit(b,geo){
-  const r=await b.page.evaluate((D)=>{const h=document.querySelector('[data-ct="pz-hint-head"]');if(!h)return null;const cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight);
-    const clamp=parseInt(cs.webkitLineClamp||cs.WebkitLineClamp||'0',10);const pr=document.createElement('div');
-    pr.style.cssText='position:absolute;visibility:hidden;width:'+h.clientWidth+'px;font:'+cs.font+';letter-spacing:'+cs.letterSpacing+';line-height:'+cs.lineHeight+';white-space:normal;';document.body.appendChild(pr);
-    const over=[];let n=0,maxNeed=0;for(const p of D){pr.textContent='\u{1F4A1} '+p.hint;const need=Math.round(pr.getBoundingClientRect().height/lh);n++;if(need>maxNeed)maxNeed=need;if(need>clamp)over.push(p.id+' '+need+': '+p.hint.slice(0,60));}
-    pr.remove();return {n,clamp,w:h.clientWidth,over,maxNeed,prefix:/ · (Easy|Medium|Hard|Expert): /.test(h.textContent||'')};},DISPLAY);
-  L.say(!!r&&r.n===DISPLAY.length&&r.n>=800&&r.clamp===2&&!r.prefix,geo+': TC-PZ-04d DENOMINATOR sideways under 400 tall the hint header clamps at '+(r&&r.clamp)+' lines (2 expected), shows no motif/level prefix, and all '+(r&&r.n)+' displayed hints were measured in its '+(r&&r.w)+'px box',r&&{n:r.n,clamp:r.clamp,w:r.w,prefix:r.prefix});
-  L.say(!!r&&r.over.length===0,geo+': TC-PZ-04d every puzzle hint, as the sideways header displays it, fits its '+(r&&r.clamp)+' lines - '+(r?r.over.length:'?')+' need more (most needed '+(r&&r.maxNeed)+')',r&&r.over.slice(0,12));
+  const r=await b.page.evaluate(FIT,DISPLAY);
+  L.say(!!r&&r.n===DISPLAY.length&&r.n>=800&&r.clamps===0&&!r.prefix,geo+': TC-PZ-04d DENOMINATOR sideways the hint is in the bubble with no clamp and no motif/level prefix, and all '+(r&&r.n)+' displayed hints were measured in its '+(r&&r.w)+'px line, room for '+(r&&r.room)+' lines',r&&{n:r.n,room:r.room,w:r.w,prefix:r.prefix,clamps:r.clamps});
+  L.say(!!r&&r.over.length===0,geo+': TC-PZ-04d every puzzle hint is whole in the sideways bubble with nothing to scroll: '+(r?r.over.length:'?')+' need more than its '+(r&&r.room)+' lines (most needed '+(r&&r.maxNeed)+')',r&&r.over.slice(0,12));
 }
 async function sideBlock(){
-  for(const geo of SIDE_NOTED){const b=await L.launch(L.geoOpts({geo,name:'hint-side-note-'+geo}));await b.open();
-    try{await P.states['train'](b);await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1200);
-      const r=await b.page.evaluate((D)=>{const h=document.querySelector('[data-ct="pz-hint-head"]');if(!h)return null;const cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight);const clamp=parseInt(cs.webkitLineClamp||'0',10);
-        const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;width:'+h.clientWidth+'px;font:'+cs.font+';letter-spacing:'+cs.letterSpacing+';line-height:'+cs.lineHeight+';white-space:normal;';document.body.appendChild(pr);
-        let over=0,maxNeed=0;for(const p of D){pr.textContent='\u{1F4A1} '+p.hint;const need=Math.round(pr.getBoundingClientRect().height/lh);if(need>maxNeed)maxNeed=need;if(need>clamp)over++;}pr.remove();return {n:D.length,clamp,w:h.clientWidth,over,maxNeed};},DISPLAY);
-      L.note(geo+': TC-PZ-04d RECORDED, NOT ASSERTED (#550\'s two-line trade, routed to Kunal): '+(r?r.over+' of '+r.n+' displayed hints need more than the '+r.clamp+' lines of the '+r.w+'px sideways header (most needed '+r.maxNeed+'), so the clamp cuts them with an ellipsis':'no hint header'));
-    }catch(e){L.note(geo+' TC-PZ-04d record: '+String(e).slice(0,140));}
-    await b.close();}
   for(const geo of SIDE_GEOS){const b=await L.launch(L.geoOpts({geo,name:'hint-side-'+geo}));await b.open();let ok=true;
     try{await P.states['train'](b);await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1200);}catch(e){ok=false;L.note(geo+' TC-PZ-04d drive: '+String(e).slice(0,140));}
-    const up=ok&&await b.page.evaluate(()=>!!document.querySelector('[data-ct="pz-hint-head"]'));
-    L.say(up,geo+': TC-PZ-04d PRECONDITION the hint header is showing after the Hint tap, sideways');
+    const up=ok&&await hintUp(b);
+    L.say(!!up,geo+': TC-PZ-04d PRECONDITION the hint is in the white bubble after the Hint tap, sideways',up&&up.t);
     await sideFit(b,geo);L.say(b.errs.length===0,geo+': TC-PZ-04d zero app errors',b.errs.slice(0,3));await b.close();}
 }
 /* TC-PZ-04e [batch 17 B4, QA10's last part; jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30; Kunal, Desk
-   197 B, 15 Dec 2026]: SIDEWAYS UNDER 400 TALL THE HINT KEEPS TWO LINES, AND A 'more' TAP OPENS THE WHOLE HINT - only when the clamp is
-   actually cutting it. CUT is read from the rendered header (scrollHeight past clientHeight; R18 above measured that a clamped box's
-   scrollHeight counts the hidden lines in this Chromium), never from the hint's length. Two puzzles: PZ[0] (its 51-character hint fits two
-   lines at every sideways size measured) and PZ[95] (c0, the Novice tier's longest: it needs 3 lines at 667x375 and 4 at 568x320, and fits
-   two at 761x375 and 844x390). For each, PRESENCE FIRST: the header is up and its cut state is read; then 'more' is drawn IFF that cut is
-   true. Where it is drawn: its tap box is at least 44x44, every corner and its centre hit-test to it, it lies inside the header row's width
-   and on screen; tapping it opens pz-hint-full with the header's whole text, itself uncut, below the header row; tapping the overlay
-   closes it. The board's rect is read before the Hint, with the hint up, with the overlay open and after it closes: it must not move.
-   CT_G12_MORE_ONLY=1 runs this block alone (a control or a probe, never the suite). */
-const MORE_CUT=['w667h375','w568h320'],MORE_FIT=['w761h375','w844h390'];
-async function moreRead(b){return b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.left.toFixed(1),y:+r.top.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1),r:+r.right.toFixed(1)};};
-  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0];
-  const h=document.querySelector('[data-ct="pz-hint-head"]'),m=document.querySelector('[data-ct="pz-hint-more"]'),f=document.querySelector('[data-ct="pz-hint-full"]'),room=document.querySelector('[data-ct="pz-head-room"]');
-  let hits=null;if(m){const r=m.getBoundingClientRect();hits=[[r.left+1,r.top+1],[r.right-1,r.top+1],[r.left+1,r.bottom-1],[r.right-1,r.bottom-1],[r.left+r.width/2,r.top+r.height/2]].map(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&m.contains(e));});}
-  return {board:R(g),head:R(h),cut:h?h.scrollHeight>h.clientHeight+1:null,sh:h&&h.scrollHeight,ch:h&&h.clientHeight,clamp:h?parseInt(getComputedStyle(h).webkitLineClamp||'0',10):null,headTxt:h?(h.textContent||'').trim():null,
-    room:R(room),more:R(m),hits,full:R(f),fullTxt:f?(f.textContent||'').trim():null,fullCut:f?f.scrollHeight>f.clientHeight+1:null,vw:innerWidth,vh:innerHeight};});}
+   197 B, 15 Dec 2026, a 'more' tap where the two-line header cut a hint. RE-KEYED PZ13]: SIDEWAYS THE WHOLE HINT IS ON SCREEN AT ONCE, and its x puts it away. Two puzzles: PZ[0] and PZ[95]
+   (c0, the Novice tier's longest hint). For each: the bubble is absent before the tap and up after it; its words are whole (nothing to scroll, no character out of the box, no line cut)
+   and it asks for no second tap (no button in it or on the screen says more); it is over no square of the board; its x closes it. The board's rect is read before the hint, with it and
+   after it closes: it must not move. CT_G12_MORE_ONLY=1 runs this block alone (a control or a probe, never the suite). */
+async function moreRead(b){const w=await P.said(b);const m=await b.metrics();const more=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>1&&/^(\u25be |\u25b4 )?(more|less)$|whole hint/i.test((e.innerText||'').trim()+' '+(e.getAttribute('aria-label')||'')||'')).length);
+  return {w:w&&/^\u{1F4A1}/u.test(w.t)?w:null,board:m.board,more};}
 async function moreBlock(){
-  for(const geo of [...MORE_CUT,...MORE_FIT]){
+  for(const geo of SIDE_GEOS){
     for(const which of ['PZ[0]','PZ[95]']){
       const b=await L.launch(L.geoOpts({geo,name:'hint-more-'+geo+'-'+(which==='PZ[0]'?'p0':'c0')}));await b.open();const tag=geo+' '+which+': TC-PZ-04e ';let ok=true,before=null;
       try{if(which==='PZ[0]')await P.states['train'](b);else{await P.seedSolved(b,P.FIRST95);await b.tile('Puzzles');await b.settle(500);await P.tapBtn(b,/^(✓|🌱)\s*Novice/u,900);}
         await b.settle(600);before=await moreRead(b);await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1200);}catch(e){ok=false;L.note(tag+'drive: '+String(e).slice(0,160));}
-      const up=ok?await moreRead(b):null;
-      L.say(!!up&&!!up.head&&!!up.headTxt&&/^\u{1F4A1}/u.test(up.headTxt)&&up.clamp===2&&!!before&&!before.head,tag+'PRECONDITION the hint header is up after the Hint tap (absent before it), clamped at '+(up&&up.clamp)+' lines (2 expected)',up&&{headTxt:up.headTxt&&up.headTxt.slice(0,70),clamp:up.clamp,beforeHead:before&&!!before.head});
-      if(!up||!up.head){await b.close();continue;}
-      const wantCut=MORE_CUT.includes(geo)&&which==='PZ[95]';
-      L.say(up.cut===wantCut,tag+'the RENDERED header is '+(up.cut?'cut':'not cut')+' (scroll '+up.sh+' vs client '+up.ch+'; '+(wantCut?'this hint needs more than two lines here':'this hint fits two lines here')+')',{sh:up.sh,ch:up.ch});
-      L.say(!!up.more===!!up.cut,tag+'\'more\' is drawn exactly when the rendered header is cut: cut '+up.cut+', more '+(up.more?'drawn':'absent'),{more:up.more});
-      if(up.more){
-        L.say(up.more.w>=44&&up.more.h>=44,tag+'the more tap is at least 44x44 ('+up.more.w+' x '+up.more.h+')');
-        L.say(!!up.hits&&up.hits.every(Boolean),tag+'all four corners and the centre of the more tap hit-test to it',up.hits);
-        L.say(!!up.room&&up.more.x>=up.room.x-0.5&&up.more.r<=up.room.r+0.5&&up.more.y>=0&&up.more.b<=up.vh&&up.more.r<=up.vw,tag+'the more tap lies inside the header row\'s width ('+up.more.x+'..'+up.more.r+' in '+(up.room&&up.room.x)+'..'+(up.room&&up.room.r)+') and on screen');
-        await b.page.click('[data-ct="pz-hint-more"]');await b.settle(500);const op=await moreRead(b);
-        L.say(!!op.full&&op.fullTxt===up.headTxt,tag+'tapping more opens pz-hint-full with the header\'s whole hint',{full:op.fullTxt&&op.fullTxt.slice(0,90),head:up.headTxt.slice(0,90)});
-        L.say(!!op.full&&op.fullCut===false&&op.full.y>=(op.room?op.room.b:0)-0.5&&op.full.b<=op.vh&&op.full.x>=0&&op.full.r<=op.vw,tag+'the whole hint is not cut and opens below the header row, on screen',op.full);
-        L.say(!!op.board&&!!before.board&&Math.abs(op.board.y-before.board.y)<0.6&&Math.abs(op.board.x-before.board.x)<0.6&&Math.abs(op.board.w-before.board.w)<0.6,tag+'the board does not move with the whole hint open ('+JSON.stringify(before.board)+' -> '+JSON.stringify(op.board)+')');
-        L.say(!!op.room&&!!up.room&&Math.abs(op.room.x-up.room.x)<0.6&&Math.abs(op.room.y-up.room.y)<0.6,tag+'the header row does not move with the whole hint open (rail not scrolled)',{up:up.room,open:op.room});
-        if(op.full){await b.page.click('[data-ct="pz-hint-full"]');await b.settle(400);}const cl=await moreRead(b);
-        L.say(!cl.full&&!!cl.more,tag+'tapping the whole hint closes it, and more is still there',{full:!!cl.full,more:!!cl.more});
-        L.say(!!cl.board&&Math.abs(cl.board.y-before.board.y)<0.6&&Math.abs(cl.board.w-before.board.w)<0.6,tag+'the board is where it was before the Hint after the overlay closes');
-      }
-      L.say(!!up.board&&!!before.board&&Math.abs(up.board.y-before.board.y)<0.6&&Math.abs(up.board.x-before.board.x)<0.6&&Math.abs(up.board.w-before.board.w)<0.6,tag+'the board does not move with the hint up ('+JSON.stringify(before.board)+' -> '+JSON.stringify(up.board)+')');
+      const up=ok?await moreRead(b):null;const u=up&&up.w;const same=(p,q)=>!!p&&!!q&&Math.abs(p.top-q.top)<0.6&&Math.abs(p.left-q.left)<0.6&&Math.abs(p.w-q.w)<0.6;
+      L.say(!!u&&!!before&&!before.w&&(which==='PZ[0]'||u.t.length>=70),tag+'PRECONDITION the hint is in the white bubble after the Hint tap (absent before it): '+(u?u.t.length+' characters, "'+u.t.slice(0,80)+'"':'NOT FOUND'),u&&{t:u.t});
+      if(u){
+        L.say(u.sh<=u.ch+1&&u.outX===0&&u.painted===u.chars&&u.part===0&&up.more===0,tag+'the whole hint is on screen at once, with no more tap: '+u.painted+' of '+u.chars+' characters painted, its text '+u.sh+' in '+u.ch+', '+up.more+' more taps',{painted:u.painted,chars:u.chars,sh:u.sh,ch:u.ch,more:up.more});
+        L.say(u.over===false&&u.bot<=u.vh+0.5&&u.top>=-0.5&&u.r<=u.vw+0.5,tag+'the bubble is clear of the board and on screen ('+[u.l,u.top,u.r,u.bot].join(',')+')',u.over);
+        L.say(same(before.board,up.board),tag+'the board does not move with the hint up ('+JSON.stringify(before.board)+' -> '+JSON.stringify(up.board)+')');
+        const shut=await P.sayClose(b);const cl=await moreRead(b);
+        L.say(shut&&!cl.w&&same(before.board,cl.board),tag+'its x puts the hint away and the board is where it was before it ('+(cl.w?'STILL up':'gone')+')',{shut,up:!!cl.w});}
       L.say(b.errs.length===0,tag+'zero app errors',b.errs.slice(0,3));await b.close();}}
 }
+/* the hint as it stands on screen: the white bubble whose words start with the bulb (drive/puzzles said()) */
+const hintUp=async(b)=>{const w=await P.said(b);return w&&/^\u{1F4A1}/u.test(w.t)?w:null;};
 L.run(async()=>{
   if(process.env.CT_G12_MORE_ONLY==='1'){L.note('CT_G12_MORE_ONLY=1: the more-tap block alone - a control or a probe, never the suite');await moreBlock();return;}
   if(process.env.CT_G12_SIDE_ONLY==='1'){L.note('CT_G12_SIDE_ONLY=1: the sideways block alone - a control or a probe, never the suite');await sideBlock();return;}
@@ -169,12 +138,12 @@ L.run(async()=>{
     // THE HINT WAS ABSENT WHEN `before` WAS SAMPLED [#546, item (38); jobs/rotating-audit-433-two-assertions-that-cannot-
     // discriminate-2026-09-29]. 'board unmoved by the hint' compares the +350ms sample with the +2150ms one; if the hint ever
     // arrived inside 350ms both samples would be hint-up and the comparison could not fail. Read it in the same breath.
-    const hintAtBefore=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-hint-head"]');return e?(e.innerText||'').trim():null;});
+    const hintAtBefore=await hintUp(b).then(w=>w?w.t:null);
     // THE PUZZLE'S OWN MATE COUNT, read off the goal line while the hint is still absent [#547, item (21); jobs/rotating-audit-
     // 433-two-assertions-that-cannot-discriminate-2026-09-29]: the hint assertion below is pinned to it rather than to length.
     const goalN=await b.page.evaluate(()=>{const m=(document.body.innerText||'').match(/(?:White|Black) to move(?: \u2014|:) (?:mate in (\d)|find the best move)/);return m?(m[1]?+m[1]:0):null;});
     await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1800);const after=await b.metrics();await b.shot('hint-'+geo);
-    const head=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-hint-head"]');if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,sh:e.scrollHeight,ch:e.clientHeight,text:(e.innerText||'').trim()};});
+    const hu=await hintUp(b);const head=hu&&{x:hu.l,y:hu.top,w:hu.w,h:hu.h,sh:hu.sh,ch:hu.ch,text:hu.t};
     L.say(!!before.board&&!!after.board,geo+': puzzle board present before and with the hint');
     L.say(!hintAtBefore,geo+': PRECONDITION the hint was NOT yet showing at the before sample, so the next line compares a hintless board with a hinted one',{hintAtBefore:hintAtBefore&&hintAtBefore.slice(0,60)});
     if(before.board&&after.board){L.say(Math.abs(before.board.top-after.board.top)<0.6&&Math.abs(before.board.w-after.board.w)<0.6,geo+': board unmoved by the hint (top '+before.board.top+' -> '+after.board.top+', w '+after.board.w+')');}
@@ -191,23 +160,12 @@ L.run(async()=>{
         hint must not claim a mate - which keeps the stale-hint and wrong-count reds this assertion exists for. */
      const _W={one:1,two:2,three:3,four:4};const _m=t.match(HM)||t.match(/mate in (one|two|three|four|\d)/i);
      const hm=_m?[_m[0],String(_W[String(_m[1]).toLowerCase()]||_m[1])]:null,hf=HF.test(t)||(!_m&&t.replace(/^\u{1F4A1} ?/u,'').length>10);
-     L.say(!!head&&goalN!=null&&((!!hm&&!hf&&+hm[1]===goalN&&goalN>0)||(!hm&&hf&&goalN===0)),geo+': hint header shows THIS puzzle\'s hint - read from it (pzText) or one of _pzHint\'s two templates, and a mate hint\'s count equals the goal line\'s (mate in '+goalN+')',{hint:t.slice(0,80),goalN});}
+     L.say(!!head&&goalN!=null&&((!!hm&&!hf&&+hm[1]===goalN&&goalN>0)||(!hm&&hf&&goalN===0)),geo+': the bubble shows THIS puzzle\'s hint - read from it (pzText) or one of _pzHint\'s two templates, and a mate hint\'s count equals the goal line\'s (mate in '+goalN+')',{hint:t.slice(0,80),goalN});}
     L.say(!!head&&head.sh<=head.ch+1,geo+': hint text not clipped (scroll '+(head&&head.sh)+' vs '+(head&&head.ch)+')');
-    L.say(!!head&&head.y>=0&&head.y+head.h<=(after.board?after.board.top:1e9)+0.5,geo+': hint header sits above the board, on screen');
+    L.say(!!head&&head.y>=0&&head.y+head.h<=(after.board?after.board.top:1e9)+0.5&&hu.close===true,geo+': the hint\'s bubble sits above the board, on screen, with its close');
     L.say(after.over.over<=0,geo+': no scroll with the hint',after.over);
-    // #550 item (139) [jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30]: 'hint text not
-    // clipped' above reads scrollHeight<=clientHeight, which a -webkit-line-clamp makes TRUE BY CONSTRUCTION whenever the clamp is
-    // what cuts - so it cannot see a hint cut to three lines. This asks what the clamp hides: every hint in chess.jsx's corpus
-    // (read from the source, both quote styles) is set into THIS box, and the lines it NEEDS - measured in an unclamped probe
-    // of the same width, font, letter-spacing and line-height - must not exceed the 3 the clamp draws. Measured at #550 on
-    // trial 4fe71d55db29: 27 hints, 0 over 3 lines at all eight geometries (the three that clamped at #445 have been shortened).
-    // R18 [#553 B3; jobs/gate-11-asserts-consistency-on-fontsize-while-two-of-the-five-glyphs-are-svg-props-2026-09-30, its
-    // rotationPointer, which called 'hint text not clipped (scroll 27 vs 27)' a self-comparison]: MEASURED, NOT TRUE BY CONSTRUCTION.
-    // In this Chromium a line-clamped box's scrollHeight still counts the lines the clamp hides. Control trial 184ad8713b23 (pz-hint-head
-    // WebkitLineClamp 3 -> 1, gates/pairs/breaks/12-the-hint-clamps-at-one-line.diff): the line reads 'scroll 27 vs 13' at kunal and 390
-    // and '25 vs 12' at se, RED at all three, with this gate 55 pass / 21 fail (the corpus lines red too); on e97c7bcbe69e 76 / 0. So
-    // the line does see a clamp that cuts the header's OWN hint; what it cannot see is a hint in the corpus that this puzzle does not
-    // show, which is what corpusFit is for. Both stay; neither is decoration.
+    // #550 item (139) [jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30]: 'hint text not clipped' reads this puzzle's own hint; what another
+    // puzzle's hint would need is asked of the whole corpus, in this box's width and type, by displayFit, and what happens to one that is too long by corpusFit.
     await corpusFit(b,geo);await displayFit(b,geo);
     L.say(b.errs.length===0,geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
@@ -216,12 +174,12 @@ L.run(async()=>{
   // its whatIsLeft]: the corpus predicate above ran at the loop's three geometries while the job's case names every supported
   // width. These are the rest of THE DRILL SEVEN (L.TA7) plus Kunal's own phone (kunal761). Only the hint-fit block and its
   // denominator run here - the board-size pins above are measured for the three columns and are not claimed elsewhere - and the
-  // route in is the same player route (Home -> Puzzles -> Start training -> Hint), with the header asserted present first.
+  // route in is the same player route (Home -> Puzzles -> Start training -> Hint), with the hint's bubble asserted present first.
   for(const geo of [...new Set([...L.TA7.filter(g=>!['se','390','kunal'].includes(g)),'kunal761'])]){   /* de-duplicated: kunal761 is in L.TA7 since batch 18 QA33 */
     const b=await L.launch(L.geoOpts({geo,name:'hint-fit-'+geo}));await b.open();
     await P.states['train'](b);await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1200);
-    const up=await b.page.evaluate(()=>!!document.querySelector('[data-ct="pz-hint-head"]'));
-    L.say(up,geo+': PRECONDITION the hint header is showing after the Hint tap, so the corpus below is set into the real box');
+    const up=await hintUp(b);
+    L.say(!!up,geo+': PRECONDITION the hint is in the white bubble after the Hint tap, so the corpus below is set into the real box',up&&up.t);
     await corpusFit(b,geo);await displayFit(b,geo);
     L.say(b.errs.length===0,geo+': zero app errors',b.errs.slice(0,3));
     await b.close();

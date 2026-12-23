@@ -84,8 +84,13 @@ async function partB(geo,tag){
     const rr=(s)=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {top:R(r.top),h:R(r.height),w:R(r.width)};};
     const btn=(s)=>{const e=document.querySelector('[data-ct="'+s+'"]');if(!e)return null;const r=e.getBoundingClientRect();return {vis:r.width>0&&getComputedStyle(e).visibility!=='hidden',dis:e.disabled,label:e.getAttribute('aria-label')};};
     const say=document.querySelector('[data-ct="pz-line-say"]');const mv=[...document.querySelectorAll('[data-ct="pz-line-move"]')];
-    return {board:gr?{top:R(gr.top),w:R(gr.width)}:null,occ:occ.join(','),row:rr('[data-ct="drill-row"]'),msg:rr('[data-ct="pz-msg"]'),
-      msgText:(document.querySelector('[data-ct="pz-msg-text"]')||{}).innerText||'',say:say?say.innerText.trim():null,moves:mv.map(m=>m.innerText.trim()),cur:mv.findIndex(m=>m.getAttribute('data-cur')==='1'),
+    return {board:gr?{top:R(gr.top),w:R(gr.width)}:null,occ:occ.join(','),row:rr('[data-ct="drill-row"]'),
+      /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the words are in the white bubble that stands on the board's top edge and is as tall as they are,
+         so what holds still is its foot and its width (it was a box of one size over the card), and it may never be over the board. The text is the whole bubble's: its bold
+         first sentence is outside the part that scrolls */
+      msg:(()=>{const e=document.querySelector('[data-ct="pz-msg"]');if(!e)return null;const r=e.getBoundingClientRect();return {foot:R(r.bottom),w:R(r.width)};})(),
+      over:(()=>{const e=document.querySelector('[data-ct="pz-msg"]');if(!e||!gr)return null;const r=e.getBoundingClientRect();return r.top<gr.bottom-0.5&&r.bottom>gr.top+0.5&&r.left<gr.right-0.5&&r.right>gr.left+0.5;})(),
+      msgText:((document.querySelector('[data-ct="pz-msg"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),say:say?say.innerText.trim():null,moves:mv.map(m=>m.innerText.trim()),cur:mv.findIndex(m=>m.getAttribute('data-cur')==='1'),
       play:btn('pz-line-play'),back:btn('pz-line-back'),fwd:btn('pz-line-fwd'),reset:btn('pz-line-reset'),analyse:btn('drill-analyse'),vw:innerWidth,sx:document.documentElement.scrollWidth};});
   const r0=await rd();
   if(!L.say(ok&&!!r0.board,'TC-R291 PRECONDITION '+tag+' the brilliant-moves drill opened on his card with a board',{ok})){await b.close();return;}
@@ -117,7 +122,7 @@ async function partB(geo,tag){
   await b.tapCt('pz-line-fwd',300);await b.tapCt('pz-line-fwd',300);await b.tapCt('pz-line-reset',500);r=await rd();geoms.push(r);
   L.say(r.occ===occAfter&&!!r.play&&r.play.vis&&!r.back&&/If Kxg5, Qd2\+ and it is mate in 4/.test(r.msgText),'TC-R292 '+tag+' the curled arrow ends the line: the board is the position after his move, Play and Analyze are back and the box holds his sentence again',{occ:r.occ===occAfter,play:r.play,msg:r.msgText.slice(0,80)});
   const same=(k,f)=>geoms.every(x=>JSON.stringify(f(x))===JSON.stringify(f(geoms[0])));
-  L.say(same('b',x=>x.board)&&same('r',x=>x.row)&&same('m',x=>x.msg),'TC-R293 '+tag+' the board (top '+r1.board.top+', width '+r1.board.w+'), the drill row and the message box are the same in all '+geoms.length+' states',{boards:[...new Set(geoms.map(x=>JSON.stringify(x.board)))],rows:[...new Set(geoms.map(x=>JSON.stringify(x.row)))],msgs:[...new Set(geoms.map(x=>JSON.stringify(x.msg)))]});
+  L.say(same('b',x=>x.board)&&same('r',x=>x.row)&&same('m',x=>x.msg)&&geoms.every(x=>!!x.msg&&x.over===false),'TC-R293 '+tag+' the board (top '+r1.board.top+', width '+r1.board.w+'), the drill row and the bubble\'s foot and width are the same in all '+geoms.length+' states, and the bubble is over the board in none',{boards:[...new Set(geoms.map(x=>JSON.stringify(x.board)))],rows:[...new Set(geoms.map(x=>JSON.stringify(x.row)))],msgs:[...new Set(geoms.map(x=>JSON.stringify(x.msg)))]});
   L.say(geoms.every(x=>x.sx<=x.vw+1),'TC-R293 '+tag+' no sideways scroll in any state',{sx:geoms.map(x=>x.sx)});
   // a card that claims a mate the position does not have: no Play
   let nx=true;try{await b.page.locator('[data-ct="drill-next"]').click();}catch(e){nx=false;}await b.settle(1200);
