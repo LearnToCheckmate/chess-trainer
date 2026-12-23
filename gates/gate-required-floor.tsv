@@ -271,4 +271,14 @@
 360	359	raise	2026-12-23	557	build__1797783639411	RV51 (batch 18, B4): gate 443 - a slip's sentence names what is lost first	-	681eeaeef9ea
 362	360	raise	2026-12-23	557	build__1797783639411	LY26 with TS5 and PZ13 (batch 18, B14): gates 433 and 437 - what the app says after a move, and a hint, in the white bubble	-	fe643db85ccf
 364	362	raise	2026-12-23	557	build__1797783639411	DR7 and PZ14 (batch 18, B8): gates 464 and 463 - a fixed mistake comes back once; Next stops at the last puzzle	-	313e2776f5f2
-366	364	raise	2026-12-23	557	build__1797783639411	TS7 (gate 462, a tactic and a strategy reopen where he left off) and TS6 (gate 465, Tactics plays the win out), batch 18 B14	-	be0055118731
+365	364	raise	2026-12-23	557	build__1797783639411	SP3 (batch 18, B1): gate 436 - the Review list holds still when a refresh lands	-	7e4aae559d84
+366	365	raise	2026-12-23	557	build__1797783639411	RV55 (batch 18, B10): gate 446 - a game read only part of the way says so	-	2c4e88b525fc
+367	366	raise	2026-12-23	557	build__1797783639411	RV54 (batch 18, B10): gate 447 - a pasted game is read move for move, however deep its side lines	-	02acdc06725a
+368	367	raise	2026-12-23	557	build__1797783639411	RV57 (batch 18, B10): gate 448 - a pasted game stays in the list	-	91c8a12b026d
+371	368	raise	2026-12-23	557	build__1797783639411	LS16, LS15 and LY30 (batch 18, B5): gates 456, 457 and 466 - lesson numbers follow the page; more help on each miss; sideways screens clear of both side strips	-	f4118199855c
+375	371	raise	2026-12-23	557	build__1797783639411	LY24 third part, AC7, AC8, HM10 and AC6 (batch 18, B2): gates 438 to 441 - Pro is coming until it is on sale; five locks say why first; the coach counts its free looks; the privacy page says what is synced	-	4d483414981d
+379	375	raise	2026-12-23	557	build__1797783639411	PL11 with PL5, PL10 and PL12 (batch 18, B11): gates 449, 450 and 451 - out of time against a side that cannot mate is a draw; a game in progress survives closing the app; Analyze during a live game keeps the game	-	6eb726d8b8e6
+380	379	raise	2026-12-23	557	build__1797783639411	SP4 parts A and B (batch 18, B12): gate 434 - the lessons loader asks again, and says so	-	eb2dc3629c88
+381	380	raise	2026-12-23	557	build__1797783639411	SP4 part C (batch 18, B12): gate 435 - the sync files are fetched after Home is drawn	-	7602b267135f
+382	381	raise	2026-12-23	557	build__1797783639411	HM11 (batch 18, B13): gate 453 - the streak card opens the first lesson	-	14eaec58f356
+383	382	raise	2026-12-23	557	build__1797783639411	BR14 (batch 18, B6): gate 452 - a move that only offers a trade is not Brilliant	-	eae10ea1ca32

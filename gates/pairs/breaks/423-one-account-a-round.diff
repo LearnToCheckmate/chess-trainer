@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index d6c3c869..5ea48c5d 100644
+index 3cf4b5ae..b4486574 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11180,5 +11180,5 @@ function AppMain(){
+@@ -11800,5 +11800,5 @@ function AppMain(){
          await acctReady();
          const order=listed().filter(x=>x in (acctGamesRef.current||{}));
--        for(const id of acctDue(order,sk,Date.now(),cool)){
-+        for(const id of acctDue(order,sk,Date.now(),cool).slice(0,1)){
+-        const _due=acctDue(order,sk,Date.now(),cool);if(_due.length){setCcRound(true);setCcNote(null);}   /* SP3: said in the Add games row's own line */
++        const _due=acctDue(order,sk,Date.now(),cool).slice(0,1);if(_due.length){setCcRound(true);setCcNote(null);}   /* SP3: said in the Add games row's own line */
+         for(const id of _due){
            if(listed().indexOf(id)<0)continue;   // removed from the Accounts sheet while an earlier walk ran
-           const user=id.slice(id.indexOf(':')+1);

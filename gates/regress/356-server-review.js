@@ -88,7 +88,9 @@ L.run(async()=>{
        then deeper, and the same game reviewed deeper straight away, are graded from the same Quick numbers.
     (b) THE SERVER'S DEEP REVIEW KEEPS THEM: 26...Qxa2's six plies (the job's position, his screenshots) reviewed at Deep on the server's engine
        keep Quick numbers (entry.q16) for the moves that need them, each equal to what the server's own Quick review of the game gives, the
-       searches of the pass are 7 at depth 18 and the rest at depth 16, and 26...Qxa2 and 24...Qc1+ are Brilliant there. */
+       searches of the pass are 7 at depth 18 and the rest at depth 16, and 26...Qxa2 is Brilliant there. RE-PINNED BR14 (batch 18, his Desk 262 of
+       Wed 23 Dec 2026): 24...Qc1+, a queen for a rook and a new queen, is a trade offered - Great, and it asks for no Quick numbers any more, because
+       the board refuses it before the line is asked (it kept them, and read Brilliant, before). */
  if(ONLY.includes('q16')){
   {const r0=rec.games[short.link];const st=C.pgnStart(short.g);const res=C.loadSANs(C.parsePGN(short.g),st.game);const N=res.plies.length;
    const e=await openEngine();await RUN.setup(e);const search=RUN.searcher(e);let n16=0;const t0=Date.now();
@@ -104,9 +106,9 @@ L.run(async()=>{
    const same=!!Q.out&&keys.length>0&&keys.every(i=>q[i][0]===Q.out.entry.evW[i]&&q[i][1]===Q.out.entry.evW[i+1]&&(q[i][2]||null)===(Q.out.entry.bU[i]||null));
    const n18=D.gos.filter(d=>d===18).length,n16=D.gos.filter(d=>d===16).length,other=D.gos.filter(d=>d!==18&&d!==16&&d!==22).length;
    L.say(!!Q.out&&!!D.out&&Q.out.plies===6&&D.out.lv===1&&D.out.key===Q.out.key+'-d18'&&Q.gos.length>0&&Q.gos.every(d=>d===16||d===20)&&!Q.out.entry.q16,'TC-R555sr13 PRECONDITION the six plies from his position ran at Quick ('+Q.gos.length+' searches, no q16 kept: a Quick review needs none) and at Deep (key '+(D.out&&D.out.key)+')',String(Q.err||D.err||''));
-   L.say(keys.indexOf(0)>=0&&keys.indexOf(4)>=0&&same,'TC-R555sr13 the server\'s Deep review keeps the Quick numbers of the moves that need them (plies '+keys.join(', ')+'), each the before, after and best move its own Quick review gives: '+JSON.stringify(q),Q.out&&{evW:Q.out.entry.evW,bU:Q.out.entry.bU});
+   L.say(keys.indexOf(0)<0&&keys.indexOf(4)>=0&&same,'TC-R555sr13 the server\'s Deep review keeps the Quick numbers of the moves that need them (plies '+keys.join(', ')+': 26...Qxa2, and not 24...Qc1+, a trade offered), each the before, after and best move its own Quick review gives: '+JSON.stringify(q),Q.out&&{evW:Q.out.entry.evW,bU:Q.out.entry.bU});
    L.say(n18>=7&&n16>=3&&other===0,'TC-R555sr13 that pass searched its positions at depth 18 ('+n18+') and its candidates\' Quick numbers at depth 16 ('+n16+'), nothing at another depth but the deeper look at a winning line (22: '+D.gos.filter(d=>d===22).length+')',D.gos);
-   L.say(!!D.out&&D.out.grades[0]==='Brilliant'&&D.out.grades[4]==='Brilliant','TC-R555sr13 and 24...Qc1+ and 26...Qxa2 are Brilliant in the server\'s Deep review ('+JSON.stringify(D.out&&D.out.grades)+')');}
+   L.say(!!D.out&&D.out.grades[0]==='Great'&&D.out.grades[4]==='Brilliant','TC-R555sr13 and in the server\'s Deep review 24...Qc1+ is Great and 26...Qxa2 is Brilliant ('+JSON.stringify(D.out&&D.out.grades)+')');}
  }
  // an in-memory store for reviewjob.js
  const mkStore=()=>{const S={jobs:new Map(),lim:new Map(),grants:{},subs:{},pushes:[],writes:0,watchers:new Map(),n:0};

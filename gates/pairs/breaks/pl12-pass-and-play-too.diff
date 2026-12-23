@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4b89141..b483075 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9409,5 +9409,5 @@ function AppMain(){
+        in the middle of against the computer carries that game's id (keptId), so its way back says Back to your game and goes there. The game itself
+        waits in the kept record, its clocks held (PL10). Pass and Play and an online game review as they did. */
+-    const _kid=(mode==='play'&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;
++    const _kid=(mode==='play'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;
+     importGame(s,{keptId:_kid,switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
+   /* #430: THESE FLASH LABELS NOW HAVE A WIDTH BUDGET, which they did not before. The chip renames itself in

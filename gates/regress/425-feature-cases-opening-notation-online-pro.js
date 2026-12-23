@@ -20,10 +20,13 @@
 //    search the cloud refuses says matchmaking is unavailable and is not left searching. Signed out (no stand-in) the lobby offers sign-in
 //    and no Quick match.
 //  D TC-FT-SOCIAL-OUT (US-FT-06, 07, 08: friends, nearby-players, tournaments). Signed out, the New game sheet's Friends, Play nearby and
-//    Tournaments each open the Account sheet with their own sign-in sentence.
+//    Tournaments each ask for the sign-in under their own title (RE-KEYED at batch 18 AC8, his pick A on question 261: the small pop-up Scan has,
+//    with Sign in and Not now; until then each opened the Account sheet with its sentence last. Gate 439 reads the pop-up at every size).
 //  E TC-FT-PRO (US-FT-19, pro-subscription). A free player's third Coach look opens the plan (PRECONDITION: the route is live); the fourth
-//    opens the Account sheet saying it was the last free preview, with no plan sheet; a signed-out tap on a plan says 'Sign in first to
-//    upgrade.'.
+//    opens the Account sheet saying the free looks are used (its first line since batch 18 AC8; until then its last, 'That was your last free Coach
+//    preview. Unlock Pro to keep your coach.'), with no plan sheet; and signed out there is no plan to tap: 'Pro is coming.'
+//    stands where the Monthly button was (RE-KEYED at batch 18 AC7, his pick A on question 256 - a tap on Monthly said 'Sign in first to
+//    upgrade.' until then; gate 438 reads every door and the stand-in payment service).
 // HOW EACH THING IS FOUND: by WHAT IT SAYS (a button's or a leaf's painted words), never by a hook - this build adds no app code and no
 // selector. [data-ct="play-opening"] and [data-ct="chrome-app"] are #370's and #548's.
 // KNOW ITS LIMIT: the stand-in is one phone and no Firestore - whether live matchmaking, friends, nearby and tournaments work signed in on
@@ -56,7 +59,7 @@ const topLayer=(b)=>b.page.evaluate(()=>{let s=document.elementFromPoint(innerWi
 const tapWords=async(b,src,wait)=>{const h=await b.page.evaluate((src)=>{const re=new RegExp(src,'u');const el=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);
     if(!el)return {found:false};el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const at=document.elementFromPoint(x,y);return {found:true,x,y,onTop:!!at&&(el===at||el.contains(at))};},src);
   if(h.found&&h.onTop){await b.page.mouse.click(h.x,h.y);await b.settle(wait||900);}return h;};
-const COACH='^\\u{1F393} .* open$';
+const COACH='^\\u{1F393} .* (open|PRO)$';   // batch 18 HM10: the line ends in PRO once the free looks are used (gate 440 reads which)
 // THE STAND-IN CLOUD: a signed-in player; mmFind records what was asked and keeps the app's callback, mmCancel is counted, and a match is
 // delivered by the gate calling that callback. cfg.fail makes the search reject, as the bridge does when matchmaking cannot be reached.
 const CLOUD=(cfg)=>{const me={uid:'u-me',name:'Me',displayName:'Me'};const mm={find:[],cancel:0,cb:null,watch:null};window.__mm=mm;
@@ -130,28 +133,28 @@ L.run(async()=>{
   if(on('d')){
     const b=await L.launch({geo:GEO,name:'g425d',store:STORE});await b.open();await b.settle(1000);let ok=true;
     try{await b.home();await b.tile('Play');await b.settle(700);}catch(e){ok=false;L.note('D route: '+String(e.message||e).slice(0,140));}
-    const rows=[['^\\u{1F465} Friends$','Sign in to use friends.','friends (US-FT-06)'],['^\\u{1F4CD} Play nearby$','Sign in to play nearby players.','nearby-players (US-FT-07)'],['^\\u{1F3C6} Tournaments$','Sign in to join tournaments.','tournaments (US-FT-08)']];
+    const rows=[['^\\u{1F465} Friends$','Sign in to add friends','friends (US-FT-06)'],['^\\u{1F4CD} Play nearby$','Sign in to play nearby','nearby-players (US-FT-07)'],['^\\u{1F3C6} Tournaments$','Sign in to join tournaments','tournaments (US-FT-08)']];
     const ALL=rows.map(r=>r[1]);
     for(const [src,msg,nm] of rows){
       const pre=[];for(const m of ALL)pre.push(await leaf(b,m));const t0=await topLayer(b);
       const h=ok?await tapWords(b,src,900):{found:false};const t1=await topLayer(b);const shown=[];for(const m of ALL)if(await leaf(b,m))shown.push(m);
-      L.say(h.found&&h.onTop&&pre.length===3&&pre.every(x=>x===false)&&/^\u{1F3E0} New game\b/u.test(t0),'TC-FT-SOCIAL-OUT PRECONDITION '+nm+': the New game sheet is the layer in front, it shows the tile, the tap point is the tile, and none of the three sign-in sentences is up yet',{h,pre,t0:t0.slice(0,40)});
-      L.say(/^Account\b/.test(t1)&&/Sign in with Google/.test(t1)&&shown.length===1&&shown[0]===msg&&t1.indexOf(msg)>=0,'TC-FT-SOCIAL-OUT '+nm+': signed out, the tile opens the Account sheet with its own sentence ("'+shown.join('" + "')+'", want "'+msg+'")',{shown,t1:t1.slice(0,60)});
-      await tapWords(b,'^✕$',600);
+      L.say(h.found&&h.onTop&&pre.length===3&&pre.every(x=>x===false)&&/^\u{1F3E0} New game\b/u.test(t0),'TC-FT-SOCIAL-OUT PRECONDITION '+nm+': the New game sheet is the layer in front, it shows the tile, the tap point is the tile, and none of the three sign-in titles is up yet',{h,pre,t0:t0.slice(0,40)});
+      L.say(t1.replace(/ /g,'')===(msg+'Sign inNot now').replace(/ /g,'')&&shown.length===1&&shown[0]===msg,'TC-FT-SOCIAL-OUT '+nm+': signed out, the tile opens the small pop-up under its own title, with Sign in and Not now ("'+shown.join('" + "')+'", want "'+msg+'")',{shown,t1:t1.slice(0,60)});
+      const nn=await tapWords(b,'^Not now$',600);if(!nn.found)await tapWords(b,'^✕$',600);
     }
     L.say(b.errs.length===0,'TC-FT-SOCIAL-OUT zero app errors',b.errs.slice(0,3));await b.close();
   }
   // ════════ E: the upgrade messages, by their trigger ════════
   if(on('e')){
-    const LAST='That was your last free Coach preview. Unlock Pro to keep your coach.',FIRST='Sign in first to upgrade.';
+    const LAST='You have used your 3 free looks at the Coach. It is part of Pro, and Pro is coming.',FIRST='Sign in first to upgrade.';
     { const b=await L.launch({geo:GEO,name:'g425e-third',store:Object.assign({ct_coachfree:'2'},STORE)});let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;}
       const h=ok?await tapWords(b,COACH,1500):{found:false};const sheet=await leaf(b,'Your coach');const last=await leaf(b,LAST);const n=await b.page.evaluate(()=>localStorage.getItem('ct_coachfree'));
       L.say(h.found&&h.onTop&&sheet&&!last&&n==='3','TC-FT-PRO PRECONDITION a free player\'s third Coach look opens the plan and is counted (ct_coachfree 2 -> '+n+'), with no upgrade message',{h,sheet,last,n});await b.close(); }
     { const b=await L.launch({geo:GEO,name:'g425e-fourth',store:Object.assign({ct_coachfree:'3'},STORE)});let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;}
       const h=ok?await tapWords(b,COACH,1500):{found:false};const sheet=await leaf(b,'Your coach');const last=await leaf(b,LAST);const t=await topLayer(b);
       L.say(h.found&&h.onTop&&!sheet&&last&&/^Account\b/.test(t)&&/Chess Trainer Pro/.test(t),'TC-FT-PRO the fourth look opens no plan: the Account sheet is up, showing Pro and \''+LAST+'\'',{h,sheet,last,t:t.slice(0,80)});
-      const pre=await leaf(b,FIRST);const m=await tapWords(b,'^Monthly\\b',700);const first=await leaf(b,FIRST);const gone=!(await leaf(b,LAST));
-      L.say(m.found&&m.onTop&&!pre&&first&&gone,'TC-FT-PRO signed out, a tap on the Monthly plan says \''+FIRST+'\' in place of the preview message (it was not there before the tap)',{m,pre,first,gone});
+      const coming=await leaf(b,'Pro is coming.');const m=await tapWords(b,'^(Monthly|Annual)\\b',700);const first=await leaf(b,FIRST);
+      L.say(coming&&!m.found&&!first,'TC-FT-PRO signed out, the card says \'Pro is coming.\' and has no plan to tap, so \''+FIRST+'\' is never said (a plan button '+(m.found?'is':'is not')+' there)',{coming,m,first});
       L.say(b.errs.length===0,'TC-FT-PRO zero app errors',b.errs.slice(0,3));await b.close(); }
   }
 },'425-feature-cases-opening-notation-online-pro');

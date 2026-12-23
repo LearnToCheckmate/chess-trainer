@@ -51,7 +51,7 @@ L.run(async()=>{
     const geo=typeof sz[0]==='string'?sz[0]:{w:sz[0],h:sz[1],safe:'',label:sz[0]+'x'+sz[1]};const tag=geo.label||geo;
     const b=await L.launch({geo:L.geoKey(geo),name:'disc141'});await b.open();let ok=true;try{await b.tile('Discover');}catch(e){ok=false;}await b.settle(1500);
     const m=await b.page.evaluate(()=>{const lab=(w)=>[...document.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&(d.textContent||'').trim()===w&&d.getBoundingClientRect().width>0);
-      const tile=lab('Endgames')[0];const tabs=['Home','Discover','Puzzles','Review','Play'].map(w=>{const e=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()===w&&x.getBoundingClientRect().width>0&&x.getBoundingClientRect().top>innerHeight-90);return e?e.getBoundingClientRect():null;});
+      const tile=lab('Read chess notation')[0]||lab('Endgames')[0];   /* batch 18 HM10: the lowest tile is the notation one now, under the four */const tabs=['Home','Discover','Puzzles','Review','Play'].map(w=>{const e=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()===w&&x.getBoundingClientRect().width>0&&x.getBoundingClientRect().top>innerHeight-90);return e?e.getBoundingClientRect():null;});
       return {vw:innerWidth,vh:innerHeight,endB:tile?Math.round(tile.getBoundingClientRect().bottom):null,tabT:tabs[0]?Math.round(tabs[0].top):null,tabL:tabs[0]?Math.round(tabs[0].left):null,tabR:tabs[4]?Math.round(tabs[4].right):null};});
     L.say(ok&&m.endB!=null&&m.tabT!=null,tag+': TC-R217 PRECONDITION Discover is up, its tiles and the tab bar found by their words',m);
     if(!isPhone(geo)){

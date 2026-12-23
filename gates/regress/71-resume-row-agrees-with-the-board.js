@@ -64,8 +64,18 @@
 // Those two doors are therefore NOT EXERCISED here, not clean. The fix is keyed on the board rather than on any
 // one door, so it covers them by construction - and a construction argument is not a measurement, which is why
 // it is written here as the gap it is.
+//
+// CHANGED BY PL10 (batch 18, B11; jobs/a-game-in-progress-survives-closing-the-app-2026-12-23): THE GAME IS NO LONGER GONE. Until PL10 a lesson over
+// the board destroyed the game, so the honest thing was to offer nothing, and blocks B and C asserted that absence (B1, B4, C1, C2). Now the
+// game is kept as it is played (ct_keptgame), a lesson does not touch it, and the row must offer it. What these blocks were for is unchanged - the
+// row must never promise a game and hand over something else - so each now asserts the row IS there with the KEPT game's own count, Start asks before
+// it takes that game's place, and a tap gives back the kept game's own moves (B5, C3) and not the lesson's line: in block C the lesson's
+// board has the same two plies, which is what an identity check that only counts cannot tell apart.
 'use strict';
 const L=require('../lib'), P=require('../drive/play'), LE=require('../drive/lesson');
+// PL10: tap the resume row and read the game it gives back
+async function resumeAndRead(b){await b.tapCt('setup-resume',900).catch(()=>{});await P.ensureMovesShown(b);await b.settle(250);
+  return b.page.evaluate(()=>{const e=document.querySelector('[data-ct="play-moverow"]');return {sheet:!!document.querySelector('[data-ct="setup-start"]'),row:e?(e.innerText||'').replace(/\s+/g,' ').trim():null};});}
 
 const GEOS=[{k:'kunal730',w:375,h:730},{k:'se',w:320,h:568}];
 const onSheet=(b)=>b.page.evaluate(()=>!!document.querySelector('[data-ct="setup-start"]'));
@@ -79,6 +89,9 @@ async function liveGame(b){
   await b.move('f2','f3'); await b.move('e7','e5'); await b.move('g2','g4');
   await b.page.evaluate(()=>{window.__ctLive=1;});
 }
+// out of a lesson by its close button, found by its name: since LY24 (batch 18, one header on every screen) it is drawn as the arrow at the top left and carries no
+// ✕ to find, so the tap this gate made on "✕" reached nothing and every line after it in blocks B and C could not run. An older bundle still has the ✕.
+async function closeLesson(b){const x=b.page.locator('button[aria-label="Close lesson"]').last();if(await x.isVisible().catch(()=>false))await x.click();else await b.tapText(/^✕$/).catch(()=>{});await b.settle(600);}
 async function openSheet(b){ await b.tapCt('play-home').catch(()=>{}); await b.settle(400); await b.tile('Play'); await b.settle(800); }
 
 /* ▶ Start game SITS BELOW THE FOLD at 320x568 - gates/drive/play.js carries tapStart() for exactly that
@@ -151,7 +164,7 @@ for(const g of GEOS){
     // the lesson board must itself be at TWO plies, or the collision never happens and C1 proves nothing
     const lessonPlies=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="moves-panel"]');return e?(e.innerText||'').trim():null;});
     L.say(at,G+' C0b ARRIVAL: the lesson practice was reached, so the board was replaced by a PLAYED line rather than a reset',{at,lessonPlies});
-    await b.tapText(/^✕$/).catch(()=>{}); await b.settle(600);
+    await closeLesson(b);
     await b.tile('Play').catch(()=>{}); await b.settle(800);
 
     const sheet=await onSheet(b), live=await alive(b);
@@ -159,21 +172,24 @@ for(const g of GEOS){
     if(sheet&&live&&at){
       const resume=await b.text('[data-ct="setup-resume"]');
       const row=await b.text('[data-ct="play-moverow"]');
-      L.say(resume===null,G+' C1 THE COINCIDENCE: no resume row, even though the inherited board carries the SAME ply count as the dead playHist',{resume,row});
+      L.say(resume!==null&&stated(resume)===1,G+' C1 THE COINCIDENCE: the lesson\'s board carries the SAME ply count as the game, and the row offers the KEPT game (1 move played)',{resume,row});
       const s0=await b.text('[data-ct="setup-start"]');
       const t=await tapStartOnce(b,g.h);
       L.say(t.onScreen,G+' C2a ARRIVAL: Start was on screen when tapped',{rect:t.rect});
-      L.say(t.onScreen&&!/Tap again/.test(String(s0))&&!/Tap again/.test(String(t.after)),G+' C2 Start does not arm over the phantom game in the coincidence state',{before:s0,after:t.after});
+      L.say(t.onScreen&&!/Tap again/.test(String(s0))&&/Tap again/.test(String(t.after)),G+' C2 and Start asks first, because that game is there to lose',{before:s0,after:t.after});
+      const back=await resumeAndRead(b);
+      L.say(back.sheet===false&&/^1\.? ?f3 ?1…? ?e5$/.test(String(back.row||'').replace(/\u2026/g,'…')),G+' C3 a tap gives back the game itself, 1.f3 e5 - not the lesson\'s line of the same length',back);
     }else{
       L.say(false,G+' C1 NOT RUN: preconditions failed',{sheet,live,at});
       L.say(false,G+' C2a NOT RUN',{sheet,live,at});
       L.say(false,G+' C2 NOT RUN',{sheet,live,at});
+      L.say(false,G+' C3 NOT RUN',{sheet,live,at});
     }
     L.say(b.errs.length===0,G+' C9z zero app console errors',b.errs.slice(0,3));
     await b.close();
   }
 
-  /* ── BLOCK B: THE DEFECT. A lesson replaces the board; the row must not go on offering the game. ── */
+  /* ── BLOCK B: A lesson replaces the board; the row must offer the game that is kept, and give that game back. ── */
   {
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b71-stale-'+G}); await b.open();
     await liveGame(b);
@@ -201,8 +217,8 @@ for(const g of GEOS){
     L.say(hadCard||!entered,G+' TC-R64d B1a2 ARRIVAL: the lesson intro card is UP after the driver held it, so the dismissal below is a change and not a no-op',{hadCard,entered});
     if(hadCard){ await b.tapText(/^Got it/).catch(()=>{}); await b.settle(400); }
     const cardGone=await b.page.evaluate(()=>!document.querySelector('button')||![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())));
-    L.say(cardGone,G+' TC-R64d B1a3 the intro card is dismissed, so the ✕ below reaches the lesson and not the card overlay',{cardGone});
-    await b.tapText(/^✕$/).catch(()=>{}); await b.settle(600);
+    L.say(cardGone,G+' TC-R64d B1a3 the intro card is dismissed, so the close below reaches the lesson and not the card overlay',{cardGone});
+    await closeLesson(b);
     await b.tile('Play').catch(()=>{}); await b.settle(800);
 
     const sheet=await onSheet(b), live=await alive(b);
@@ -212,16 +228,19 @@ for(const g of GEOS){
       const resume=await b.text('[data-ct="setup-resume"]');
       const row=await b.text('[data-ct="play-moverow"]');
       L.say(row===''||row===null||rowMoves(row)===0,G+' B1b the board is genuinely no longer that game: the move row is empty',{row});
-      L.say(resume===null,G+' B1 THE DEFECT: no resume row is offered once the board is no longer that game',{resume,row});
+      L.say(resume!==null&&stated(resume)===2,G+' B1 the row still offers the game the lesson took off the board: it is kept (2 moves played)',{resume,row});
       const s0=await b.text('[data-ct="setup-start"]');
       const t=await tapStartOnce(b,g.h);
       L.say(t.onScreen,G+' B4a ARRIVAL: the Start button was on screen when tapped - without this B4 passes on the BROKEN bundle at 320x568, because a tap that misses produces no arm either',{rect:t.rect});
-      L.say(t.onScreen&&!/Tap again/.test(String(s0))&&!/Tap again/.test(String(t.after)),G+' B4 Start does not demand a second tap to "discard your game" when the game is already gone',{before:s0,after:t.after,onScreen:t.onScreen});
+      L.say(t.onScreen&&!/Tap again/.test(String(s0))&&/Tap again/.test(String(t.after)),G+' B4 and Start asks before it discards it',{before:s0,after:t.after,onScreen:t.onScreen});
+      const back=await resumeAndRead(b);
+      L.say(back.sheet===false&&rowMoves(back.row)===2&&/f3/.test(back.row||'')&&/g4/.test(back.row||''),G+' B5 a tap gives that game back with its moves, 1.f3 e5 2.g4',back);
     }else{
       L.say(false,G+' B1 NOT RUN: preconditions failed',{sheet,live,entered});
       L.say(false,G+' B1b NOT RUN',{sheet,live,entered});
       L.say(false,G+' B4a NOT RUN',{sheet,live,entered});
       L.say(false,G+' B4 NOT RUN',{sheet,live,entered});
+      L.say(false,G+' B5 NOT RUN',{sheet,live,entered});
     }
     L.say(b.errs.length===0,G+' B9z zero app console errors',b.errs.slice(0,3));
     await b.close();

@@ -1,0 +1,65 @@
+{
+ "job": "the-privacy-page-and-sign-out-say-what-is-synced-2026-12-23",
+ "about": "batch 18 #557 B2, AC6 (bug 11 of his 23 Dec list; the audit's finding A7-03): the privacy page's list of what is synced to the account and the app's own list (SYNC_KEYS, the other saves to the account, the fields index.html writes to users/{uid}) are the same, both ways, each line saying in words what it covers; what it lists as kept on the device is not synced; every collection the cloud functions and index.html keep is named; what the app really sends, signed in on a stand-in cloud, is on the page; and the Sign out sheet says the linked usernames stay in the account and only imported games and game reviews are on the device (TC-AC6a..k, gate 441). Graded at kunal761, se and 812x375 with the real insets. NOT covered: his contact address, the operator's name and the page's other bracketed facts (job AC3); what Google and Stripe keep; his read of the page.",
+ "gate": "gates/regress/441-the-privacy-page-says-what-is-synced.js",
+ "checks": [
+  "^TC-AC6[a-k] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-lists",
+   "match": "^TC-AC6[a-f] "
+  },
+  {
+   "name": "kunal761",
+   "match": "^TC-AC6[g-k] kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-AC6[g-k] se "
+  },
+  {
+   "name": "side812-insets",
+   "match": "^TC-AC6[g-k] w812h375-insets "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "usernames-back-under-not-synced",
+   "patch": "breaks/441-usernames-back-under-not-synced.diff",
+   "why": "the page says again that the linked usernames stay on the device, though the app sends them to the account",
+   "mustFailIn": [
+    "the-lists",
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-new-synced-thing-the-page-does-not-name",
+   "patch": "breaks/441-a-new-synced-thing-the-page-does-not-name.diff",
+   "why": "a later build syncs the Ask why questions and nobody tells the page",
+   "mustFailIn": [
+    "the-lists"
+   ]
+  },
+  {
+   "name": "sign-out-says-usernames-stay-on-the-phone",
+   "patch": "breaks/441-sign-out-says-usernames-stay-on-the-phone.diff",
+   "why": "the Sign out sheet says the linked usernames are kept only on this device, as before",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "the-daily-counts-are-not-said",
+   "patch": "breaks/441-the-daily-counts-are-not-said.diff",
+   "why": "the cloud functions keep a daily count of photos and questions under his user id and the page does not say so",
+   "mustFailIn": [
+    "the-lists"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

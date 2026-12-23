@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 835592a9..d2d3729e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -954,5 +954,5 @@ function pasteRow(text,h,res,fen,cut,at){const nm=(x)=>{const t=String(x==null?'
+   return {src:'pg',id:pasteId(san.join(' '),fen),pgn:t,white:nm(h.White),black:nm(h.Black),res:cut?'':(/^(1-0|0-1|1\/2-1\/2)$/.test(h.Result||'')?h.Result:''),day:nm(h.Date)||nm(h.UTCDate),at:at||Date.now(),mv:san.join(' '),...(cut?{cut:1}:{})};}
+ function pasteAdd(rows,r){
+-  const old=(rows||[]).find(x=>x.id.split('~')[0]===r.id&&(pasteSame(x,r)||!pasteNamed(x)||!pasteNamed(r)));
++  const old=undefined;
+   const row=old?{...((pasteNamed(old)&&!pasteNamed(r))?old:{...old,...r,id:old.id}),at:r.at}:r;
+   if(!old){let n=1;while((rows||[]).some(x=>x.id===row.id))row.id=r.id+'~'+(++n);}   // the same moves under other names: another game

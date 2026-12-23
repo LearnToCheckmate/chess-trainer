@@ -1,11 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3cf4b5ae..58dbb6a0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16550,7 +16550,7 @@
-                 const _open=()=>pickCcGame(g);const _acct=g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
+@@ -17556,5 +17556,5 @@ function AppMain(){
                  const _tc=g.tc?tcLabel(/^correspondence$/i.test(g.tc)?'daily':g.tc):'';   /* Lichess's 'correspondence' is the game Chess.com calls 'daily'; at 15px the long word does not fit the middle of row 2 beside the button at 375 or at 320, so the card says Daily for both */
                  return(
 -                <div key={i} data-ct="game-row" role="button" tabIndex={0} onClick={_open} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();_open();}}} style={{flexShrink:0,display:'grid',gridTemplateColumns:'minmax(56px,1fr) repeat(3,minmax(0,1fr))' /* batch 18 (#557 B2, gate 178): the badge's column is never under 56, so 'DRAW' (51.5 at 15px bold) sits inside its border (it was 52 and 44 wide at a 360 and a 320 phone at 125% text) */,columnGap:10,rowGap:_sht?4:8,padding:_sht?'8px 12px':12,borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:15,boxShadow:SHADOW_BTN}}>
 +                <div key={i} data-ct="game-row" role="button" tabIndex={0} onClick={_open} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();_open();}}} style={{flexShrink:0,display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))' /* batch 18 (#557 B2, gate 178): the badge's column is never under 56, so 'DRAW' (51.5 at 15px bold) sits inside its border (it was 52 and 44 wide at a 360 and a 320 phone at 125% text) */,columnGap:10,rowGap:_sht?4:8,padding:_sht?'8px 12px':12,borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:15,boxShadow:SHADOW_BTN}}>
                    {/* row 1. Only the opponent's name gives way (an ellipsis; a long one keeps at least 2.5em); the account is never cut. On a narrow phone the date
                        ends this row, and is left out there when the account's name is over 16 characters, which would leave the opponent no room
-                       (296px card: a 16-character account, 'vs', the date and 2.5em of opponent measure about 254 of its 272). */}

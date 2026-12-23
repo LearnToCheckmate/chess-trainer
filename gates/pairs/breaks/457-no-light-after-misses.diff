@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d93cf03b..a53bd673 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12493,5 +12493,5 @@ function AppMain(){
+   const onPtrCancel=(e)=>{swRef.current=null;try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}const ui=UI.current;if(ui.drag||ui.dragging){UI.current={...ui,drag:null,dragging:false};repaint();}};
+ 
+-  const hintMove=useMemo(()=>{if(mode==='play')return (opponent==='online'||pvIdx!=null)?null:playHintMv; /* #548 item (160): a hint is computed for the LIVE position, so stepping back (pvIdx) hides it - it stayed on d2/d4 at ply 2 for a ply-4 hint; returning to the live ply shows it again */if(mode==='puzzle'){if(!puzReveal||puzSolved)return null;const p=curPuz;if(!p||puzStep>=p.sol.length)return null;return findMoveBySAN(game,p.sol[puzStep]);}if(mode!=='learn'||learnPhase!=='practice'||openIdx===null||(!showHint&&!revealHint&&missN<2) /* LS15: a second miss lights too */||_lpLive /* LS15: a light is for the position to move in; stepping back hides it, as Play's hint is hidden (#548 item 160) */)return null;const op=LIB[openIdx];if(openStep>=learnLine.length||game.turn!==op.side)return null;
++  const hintMove=useMemo(()=>{if(mode==='play')return (opponent==='online'||pvIdx!=null)?null:playHintMv; /* #548 item (160): a hint is computed for the LIVE position, so stepping back (pvIdx) hides it - it stayed on d2/d4 at ply 2 for a ply-4 hint; returning to the live ply shows it again */if(mode==='puzzle'){if(!puzReveal||puzSolved)return null;const p=curPuz;if(!p||puzStep>=p.sol.length)return null;return findMoveBySAN(game,p.sol[puzStep]);}if(mode!=='learn'||learnPhase!=='practice'||openIdx===null||(!showHint&&!revealHint) /* LS15: a second miss lights too */||_lpLive /* LS15: a light is for the position to move in; stepping back hides it, as Play's hint is hidden (#548 item 160) */)return null;const op=LIB[openIdx];if(openStep>=learnLine.length||game.turn!==op.side)return null;
+     if(freeSt.on)return (freeSt.busy||freeSt.over)?null:freeHintMove(freeSt,game,learnLine);
+     return findMoveBySAN(game,learnLine[openStep]);},[mode,learnPhase,openIdx,openStep,game,showHint,revealHint,missN,_lpLive,learnLine,puzReveal,puzSolved,curPuz,puzStep,playHintMv,opponent,pvIdx,freeSt]);

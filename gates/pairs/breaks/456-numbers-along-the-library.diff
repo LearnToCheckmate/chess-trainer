@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index dadbec9c..2a28ed6e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4989,5 +4989,5 @@ function libGroups(grp,keep){
+   return groups;}
+ const _libOrd={};   /* group -> its order; LIB is filled once (libFill), so its length says whether the answer still holds */
+-function libOrder(grp){const c=_libOrd[grp];if(c&&c.n===LIB.length)return c.o;const o=[];libGroups(grp).forEach(g=>g.subs.forEach(s=>o.push(...s.idxs)));_libOrd[grp]={n:LIB.length,o};return o;}
++function libOrder(grp){const c=_libOrd[grp];if(c&&c.n===LIB.length)return c.o;const o=[];LIB.forEach((x,i)=>{if(groupOf(x.cat)===grp)o.push(i);});_libOrd[grp]={n:LIB.length,o};return o;}
+ function libStep(i,d){if(!LIB[i])return -1;const o=libOrder(groupOf(LIB[i].cat)),p=o.indexOf(i);return p<0||p+d<0||p+d>=o.length?-1:o[p+d];}
+ /* #549 item (65), jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, on the orchestrator's ruling of

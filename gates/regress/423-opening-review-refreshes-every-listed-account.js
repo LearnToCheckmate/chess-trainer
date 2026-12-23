@@ -22,6 +22,8 @@
 //  TC-RV48-d inside 5 minutes of that, the Add games row's download button with the box empty refreshes all three (no cool-down: he asked);
 //  TC-RV48-e and so does the box's own Fetch with the box empty;
 //  TC-RV48-f nothing is said on screen by a quiet refresh: no progress line, no error card (zero app errors with it);
+//            (SP3, the same batch: the Add games row's own second line does say that the check is running, which moves nothing; that is gate 436's b
+//            and q. This line is about what would push his list down: the progress line under the row, and an error)
 //  TC-RV48-g (kunal761, box TYPED with gatemine): opening Review fetches all three; Home and Review inside 5 minutes asks nothing; 6 minutes on,
 //            Home and Review in the same launch asks all three again, the typed account too ("whether or not one is typed").
 // CONTROL-RECORD: a5449cfb 2026-12-23 total=23 red=14 scope=trial:df9d36083438 how=THE TREE BEFORE (c33dda82's chess.jsx: one stale account a launch, the empty box's download asks for a name): a, c, d, e red at kunal761 and se (the first opening asks gatemine alone, 6 minutes on asks none, both buttons ask none), b's reload line red (the 24h rule refreshes gatefollow on the reload), g's first and third lines red; b's same-launch line, f and the zero-error lines green. The fixed tree reads 23 pass, 0 fail on trial c5f460ada479

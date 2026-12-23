@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index e215b172..e0ea19fe 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15062,3 +15062,3 @@ function AppMain(){
+               <Coach size={58} accent="var(--ac)" style={coachStyle}/>
+-              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{!isPro&&coachFree>0&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachFree,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
++              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{false&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachFree,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
+             </div>

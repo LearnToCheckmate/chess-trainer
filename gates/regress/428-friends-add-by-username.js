@@ -161,11 +161,11 @@ const STUB=(cfg)=>({
     'export async function reauthenticateWithPopup(){} export async function deleteUser(){}\n',
   'firebase-firestore.js':FS_SRC.replace('__CFG__',()=>JSON.stringify({uid:cfg.uid,rules:cfg.rules||'new',seed:cfg.seed||{},holdUser:!!cfg.holdUser}))});
 // ── READING THE SCREEN ──
-// the Friends sheet: the fixed layer whose title says Friends. Its text nodes (words, ink box, font size, whether a clipping box cuts
+// the Friends sheet: the fixed layer whose title says Friends (since LY24's third part the title is 'Friends' in the one header's row; before, '\u{1F465} Friends' - both are read, so a tree before is still measured). Its text nodes (words, ink box, font size, whether a clipping box cuts
 // them sideways), its buttons and fields, and every painted box that reaches past the screen's edges.
 const SHEET=(b)=>b.page.evaluate(()=>{
   const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>0.5&&r.height>0.5;};const norm=(s)=>(s||'').replace(/\s+/g,' ').trim();
-  const title=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^\u{1F465} Friends$/u.test(norm(e.textContent))&&vis(e));
+  const title=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^(\u{1F465} )?Friends$/u.test(norm(e.textContent))&&vis(e));
   if(!title)return {open:false};let sh=title;while(sh&&getComputedStyle(sh).position!=='fixed')sh=sh.parentElement;if(!sh)return {open:false};
   // an element's OWN words: its direct text nodes joined (React writes '@' and the name as two text nodes of one element), with the box of
   // their ink; an element that only wraps other elements has none
@@ -213,7 +213,7 @@ const nameReads=(st)=>st.reads.filter(x=>/^usernames/.test(x.path)).length;
 const lookups=(st)=>st.reads.filter(x=>x.op==='get'&&/^usernames\//.test(x.path)).map(x=>x.path.slice(10));   // each username asked for by name, in or out of a transaction
 // a player's tap on the sheet's button with exactly these words: scrolled into view, hit-tested at its centre, then a click there
 const tap=async(b,words,wait)=>{const h=await b.page.evaluate((words)=>{const norm=(s)=>(s||'').replace(/\s+/g,' ').trim();
-    const title=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^\u{1F465} Friends$/u.test(norm(e.textContent))&&e.getBoundingClientRect().width>1);
+    const title=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^(\u{1F465} )?Friends$/u.test(norm(e.textContent))&&e.getBoundingClientRect().width>1);
     let sh=title||null;while(sh&&getComputedStyle(sh).position!=='fixed')sh=sh.parentElement;if(!sh)return {found:false,sheet:false};
     const el=[...sh.querySelectorAll('button')].find(x=>norm(x.innerText)===words&&x.getBoundingClientRect().width>1);if(!el)return {found:false,sheet:true};
     el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const at=document.elementFromPoint(x,y);return {found:true,x,y,onTop:!!at&&(el===at||el.contains(at))};},words);
@@ -291,7 +291,7 @@ L.run(async()=>{
     await tap(b,'Change',500);await type(b,'new username','magnus_fan');const n0=nameWrites(await store(b));await tap(b,'Save',400);const s4=await until(b,s=>has(s,'@magnus_fan is taken.'),6000);const st4=await store(b);
     L.say(has(s4,'@magnus_fan is taken.')&&!!btn(s4,'Use @magnus_fan2')&&!!field(s4,'new username'),g+' TC-ON4-02 PRECONDITION an error line and its offer are showing: \'@magnus_fan is taken.\' and \'Use @magnus_fan2\', the Change field still open',{btns:s4.open&&s4.btns.map(x=>x.t)});
     const f3=fit(s4,['@'+LONG,'@'+ISHAN_H,'@magnus_fan is taken.']);L.say(f3.ok,g+' TC-ON4-02 with the error line and its offer showing, the sheet fits ('+fitSay(f3)+')',f3);
-    { await b.page.evaluate(()=>{const t=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^\u{1F465} Friends$/u.test((e.textContent||'').trim()));if(t)t.scrollIntoView({block:'start'});});await b.settle(200);
+    { await b.page.evaluate(()=>{const t=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^(\u{1F465} )?Friends$/u.test((e.textContent||'').trim()));if(t)t.scrollIntoView({block:'start'});});await b.settle(200);
       const k=await contrast(b);L.say(has(s4,'@magnus_fan is taken.')&&k.seen>=16&&k.low.length===0,g+' TC-ON4-02 with the Change field, the error line and its offer showing, every text reads at or over its line ('+k.seen+' texts read, under the line: '+JSON.stringify(k.low)+', not measurable '+k.unsure+')',k); }
     L.say(has(s4,'@magnus_fan is taken.')&&nameWrites(st4)===n0&&owner(st4,'magnus_fan')===MAGNUS&&handleOf(st4)===LONG&&owner(st4,LONG)===ME,g+' TC-ON4-06 a Change to a taken username writes nothing: @magnus_fan is still the other player\'s and this player still holds @'+LONG+' ('+(nameWrites(st4)-n0)+' writes)');
     await type(b,'new username','ab');const r0=nameReads(await store(b));await tap(b,'Save',500);const s5=await SHEET(b);const st5=await store(b);

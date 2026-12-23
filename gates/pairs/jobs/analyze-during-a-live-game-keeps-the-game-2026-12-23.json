@@ -1,0 +1,38 @@
+{
+ "job": "analyze-during-a-live-game-keeps-the-game-2026-12-23",
+ "about": "PL12 (batch 18, his pick B on question 253): Analyze in the middle of a game against the computer keeps the game. Gate 451 plays four moves into a 3 minute game against Pip at 375x761, taps More then Analyze, and reads the review's ways back (the arrow at the top left and the button at the foot: Back to your game), the clocks held while he reads, and one tap giving back the same 64 squares, moves, sides, clocks, opponent and strength, with the computer answering his next move once; as Black against Stockfish from the review's moves screen; leaving by the review's own More sheet and by closing the app, where Home's row and New game's row offer the game; a review that fails, and one that is stopped; Pass and Play as it was; and the way back whole and tappable at 320x568, 761x375, 568x320 and 1280x800. NOT COVERED, said rather than implied: an online game's Analyze (it needs the service, and is unchanged); his own phone.",
+ "gate": "gates/regress/451-analyze-during-a-live-game-keeps-the-game.js",
+ "checks": [
+  "^TC-PL12-0[1-7] "
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761 the job's own case", "match": "^TC-PL12-01 kunal761 "},
+  {"name": "kunal761 the other ways back", "match": "^TC-PL12-0[2-5] kunal761 "},
+  {"name": "kunal761 Pass and Play", "match": "^TC-PL12-06 kunal761 "},
+  {"name": "se 320x568", "match": "^TC-PL12-07 se "},
+  {"name": "sideways", "match": "^TC-PL12-07 w(761h375|568h320) "},
+  {"name": "computer window 1280x800", "match": "^TC-PL12-07 w1280h800 "}
+ ],
+ "breaks": [
+  {
+   "name": "the-review-does-not-know-the-game",
+   "patch": "breaks/pl12-the-review-does-not-know-the-game.diff",
+   "why": "the tree before: the review is not told which game it is of, so its ways back say Back to games and go to the list",
+   "mustFailIn": ["kunal761 the job's own case", "kunal761 the other ways back", "se 320x568", "sideways", "computer window 1280x800"]
+  },
+  {
+   "name": "back-to-your-game-only-closes-the-review",
+   "patch": "breaks/pl12-back-to-your-game-only-closes-the-review.diff",
+   "why": "the button says Back to your game and only closes the review: he is left on the list of games",
+   "mustFailIn": ["kunal761 the job's own case", "kunal761 the other ways back", "se 320x568", "sideways", "computer window 1280x800"]
+  },
+  {
+   "name": "pass-and-play-too",
+   "patch": "breaks/pl12-pass-and-play-too.diff",
+   "why": "the change reaches Pass and Play, which his answer left as it is",
+   "mustFailIn": ["kunal761 Pass and Play"]
+  }
+ ],
+ "timeoutSec": 1800
+}

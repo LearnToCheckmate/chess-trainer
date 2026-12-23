@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8997,5 +8997,5 @@
+     const m=glMoves(p,a),top=glAtTop();if(!m.moves||(top&&!glDownRef.current)){glPut(a);return;}
+     glWaitRef.current=a;glSay(top?0:m.n);};
+-  const glLand=()=>{const w=glWaitRef.current;if(!w||glDownRef.current)return;if(glAtTop())glPut(w);else glSay(glMoves(ccGamesRef.current||[],w).n);};
++  const glLand=()=>{const w=glWaitRef.current;if(!w||glDownRef.current)return;if(false/* BREAK: what waits never goes in by itself */)glPut(w);else glSay(glMoves(ccGamesRef.current||[],w).n);};
+   /* where the 'N new games' button stands: 6 under the list's top edge, and never higher than 8 under the status bar. It is moved with the scroll
+      by hand, because the page's column hides what runs past its sides and so is no scroller 'sticky' could hold on to */

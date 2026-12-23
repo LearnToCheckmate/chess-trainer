@@ -1,0 +1,56 @@
+{
+ "job": "pro-is-coming-until-it-is-on-sale-2026-12-23",
+ "about": "batch 18 #557 B2, AC7 (his pick A on Desk question 256, 23 Dec; the audit's finding A7-02): until Pro is on sale the Account sheet's Pro card says 'Pro is coming.' over 'Nothing to buy yet.' where the Monthly and Annual buttons were, and nothing in the app can start a payment - read signed out and signed in at every door that opens the sheet (Home's account button, a locked style, the Coach once its free looks are used, the scan pop-up's Sign in), with whatever stands where the buttons were tapped at each and the stand-in payment service asked for nothing; and someone who already has Pro keeps ACTIVE and Manage subscription, which asks for the portal and never a checkout (TC-AC7a..g, gate 438). Graded at kunal761, se and 812x375 with the real insets, Classic skin. NOT covered: the live payment service (never called); the day Pro goes on sale (CT_G438_SALE=1 on the first break's bundle reads both buttons back with their prices); his look.",
+ "gate": "gates/regress/438-pro-is-coming-until-it-is-on-sale.js",
+ "checks": [
+  "^TC-AC7[a-g] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^TC-AC7[a-g] kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-AC7[a-g] se "
+  },
+  {
+   "name": "side812-insets",
+   "match": "^TC-AC7[a-g] w812h375-insets "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-switch-is-on",
+   "patch": "breaks/438-the-switch-is-on.diff",
+   "why": "PRO_ON_SALE is true before Pro is on sale: the two plan buttons are back and a tap signed in asks for a checkout",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "the-buttons-stay-beside-the-line",
+   "patch": "breaks/438-the-buttons-stay-beside-the-line.diff",
+   "why": "the card says Pro is coming but Monthly and Annual are still drawn under it, with no price, and still start a checkout",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "a-subscriber-cannot-manage-pro",
+   "patch": "breaks/438-a-subscriber-cannot-manage-pro.diff",
+   "why": "the coming line replaces Manage subscription too, so someone who already has Pro has no way to manage or cancel it",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

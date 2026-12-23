@@ -5,6 +5,8 @@
 // WHY [#550, jobs/app-audit-findings-2026-11-11, docs/app-audit-2026-11-11]:
 //  AUD-H05 (P2): tapping the Style button (not Pro) or a locked skin opened the Account sheet with no sentence saying why, so it read as a
 //  wrong turn. The audit's fix: open it with a line such as "Playful and Medieval are Pro skins", the Coach lock's pattern, naming the skin.
+//  RE-KEYED at batch 18 AC8 (his pick A on question 261) with AC7 in: the line is the sheet's FIRST, right after the title and its close button, and while
+//  Pro is not on sale it says Pro is coming where it said 'Upgrade to use Playful and Medieval.' Gate 439 reads the line's place and its words.
 // WHAT IT READS: the bundle under test (CT_APP) at kunal761 on a fresh store (not Pro). The sentence is found by what it SAYS, not by a hook.
 // CONTROL-RECORD: c33e447 2026-11-11 total=13 red=2 scope=trial:a0832813a26e how=#550 AUD-H05: the tree before the sentence (t74) - TC-HM-059a and TC-HM-059b red, the precondition and the error line green
 // CONTROL-RECORD: c33e447 2026-11-11 total=13 red=2 scope=trial:2cc97627b2ab how=#550 AUD-L15: the tree before the road clip (t75) - both TC-HM-059c paint lines red (583 against 537 at kunal761, 390 against 344 at se); H05 and the node lines green
@@ -22,7 +24,7 @@ L.run(async()=>{
    const H=require('../drive/home');let has=true;try{await H.states['home-style'](b);await b.settle(400);}catch(e){has=false;}
    L.say(has,'TC-HM-059a PRECONDITION from Home, Look and feel -> Style -> Playful is reachable for a player who is not Pro');
    const t=has?await sheet(b):null;
-   L.say(!!t&&/Playful is a Pro (skin|style)\. Upgrade to use Playful and Medieval\./.test(t),'TC-HM-059a AUD-H05 the Account sheet it opens from Home says why: "Playful is a Pro style" ('+(t&&t.slice(0,90))+')');
+   L.say(!!t&&/^Account \u2715 Playful is a Pro style, and Pro is coming\./.test(t),'TC-HM-059a AUD-H05 the Account sheet it opens from Home says why: "Playful is a Pro style" ('+(t&&t.slice(0,90))+')');
    L.say(b.errs.length===0,'TC-HM-059a zero app errors',b.errs.slice(0,3));
    await b.close();}
   // B. a locked skin in the menu's skin sheet
@@ -34,7 +36,7 @@ L.run(async()=>{
    const has=ok&&await row.count().catch(()=>0);
    if(has){await row.click().catch(()=>{});await b.settle(600);}
    const t=has?await sheet(b):null;
-   L.say(!!t&&/Playful is a Pro (skin|style)\. Upgrade to use Playful and Medieval\./.test(t),'TC-HM-059b AUD-H05 a locked skin opens the Account sheet naming the skin tapped: "Playful is a Pro skin" ('+(t&&t.slice(0,90))+')',{found:has});
+   L.say(!!t&&/^Account \u2715 Playful is a Pro style, and Pro is coming\./.test(t),'TC-HM-059b AUD-H05 a locked skin opens the Account sheet naming the skin tapped: "Playful is a Pro skin" ('+(t&&t.slice(0,90))+')',{found:has});
    await b.close();}
   // C. AUD-L15 (P2): the roadmap's scenery ran 20 to 44px past the road's own box and painted over the Free play button below it (its label
   // almost unreadable; it still took taps, the paths being pointer-events none, so a hit test cannot see this). Measured as PAINT: the lowest
