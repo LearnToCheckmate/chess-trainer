@@ -5700,10 +5700,14 @@ function SumCoach({text}){
     {(over||open)&&<button data-ct="sum-coach-more" onClick={()=>setOpen(v=>!v)} aria-expanded={open?'true':'false'} aria-label={open?'Show less of the coach\u2019s take':'Show all of the coach\u2019s take'} style={{flexShrink:0,alignSelf:open?'flex-end':'center',height:44,margin:'-3px 0' /* drawn 44, inside the 46 box's 4px padding */,padding:'0 10px',borderRadius:10,border:'1px solid rgba(var(--acr),.35)',background:'rgba(var(--acr),.12)',color:'var(--ac2)',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}>{open?'less \u25b4':'more \u25be'}</button>}
   </div>);
 }
-function TopRow({ct,back,menu,title,mid,full,style}){
-  return(<div data-ct={ct} style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,padding:'0 '+TOP_EDGE+'px',boxSizing:'border-box',flexShrink:0,...(full?{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)'}:{width:'100%'}),...style}}>
+/* sides [batch 18 LY24's second part]: for a row that spans the whole screen on a phone held sideways - its corners sit TOP_EDGE inside the SAFE AREA
+   (47 at each side on a notched iPhone), not under the notch band, and the title's box keeps clear of them. Upright the side insets are 0. */
+const _safeX=(side,px)=>'calc(env(safe-area-inset-'+side+',0px) + '+px+'px)';
+const LAYER_TOP={width:'auto',alignSelf:'stretch',margin:'0 -18px 8px'};   /* the one header on a full-screen layer whose own sides are padded 18 (the coach screen, Achievements): the row runs edge to edge, with the page's own 8 under it (at 12 Achievements ran 3px past his phone's Home Screen app: 815 in 812) */
+function TopRow({ct,back,menu,title,mid,full,sides,style}){
+  return(<div data-ct={ct} style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,padding:sides?('0 '+_safeX('right',TOP_EDGE)+' 0 '+_safeX('left',TOP_EDGE)):('0 '+TOP_EDGE+'px'),boxSizing:'border-box',flexShrink:0,...(full?{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)'}:{width:'100%'}),...style}}>
     {back||<span aria-hidden="true" style={{width:TOP_SZ,flexShrink:0}}/>}
-    {title!=null&&<div data-ct="top-title" style={TOP_TITLE}>{title}</div>}
+    {title!=null&&<div data-ct="top-title" style={sides?{...TOP_TITLE,left:_safeX('left',TOP_EDGE+TOP_SZ+6),right:_safeX('right',TOP_EDGE+TOP_SZ+6)}:TOP_TITLE}>{title}</div>}
     {mid}
     {menu||<span aria-hidden="true" style={{width:TOP_SZ,flexShrink:0}}/>}
   </div>);
@@ -12452,7 +12456,7 @@ function AppMain(){
       }catch(e){}}
       const v={fen,rows:cards};revLinesCacheRef.current[fen]=v;setRevLines(v);});
     return()=>{dead=true;};
-  },[engOn,revStream,inReview,anaMode,review,ply]);
+  },[engOn,revStream,landRev,inReview,anaMode,review,ply]);   /* landRev (#557, found by LY29's pictures): sideways the ask waits for the summary to give way to the moves, and nothing asked again at the start position - the three cards stayed pending until the first step */
   useEffect(()=>()=>{try{if(bestLinesRef.current)bestLinesRef.current.close();}catch(e){}},[]);
   const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});setBestLineBoard(j===0?null:c.states[j]);};   // #548 item (114): the reading belongs to one position; a new one closes it
   /* batch 18 RV39 (jobs/line-card-sentence-cut-with-no-more-tap-2026-12-15; his pick B on Desk 214, 6:52pm EST Fri 18 Dec 2026, and his follow-ups at 6:53pm and
@@ -15056,14 +15060,15 @@ function AppMain(){
         if(lastLessonName)rows.push({ic:'↩',lab:'Continue where you left off',sub:lastLessonName,tint:['#f0a24e','#b4631f'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(lastLesson);}});
         if(_coachRec)rows.push({ic:'🦉',lab:"Coach's pick",sub:'Try '+_coachRec.name,tint:['#7bbf5a','#4a7a33'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(_coachRec.idx);}});
         rows.push({ic:'🔤',lab:'Read chess notation',sub:'Squares, pieces & move symbols',tint:['#0ea5e9','#0369a1'],on:()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup('notation');}});
-        return(<div style={{position:'fixed',inset:0,zIndex:540,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`max(56px,calc(env(safe-area-inset-top,0px) + 12px)) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+        /* batch 18 LY24's second part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2; found by the overnight app audit): this
+           screen kept a top row of its own - a grey '‹ Home' pill 70x32 at 56, no menu, the title a row lower. It takes the one header: the colourful
+           Home (it goes Home), 'Your coach' in the row, the menu at the right, at TOP_Y under the safe area. The coach's portrait and his line stay. */
+        return(<div style={{position:'fixed',inset:0,zIndex:540,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+          <TopRow ct="coach-top" sides title="Your coach" style={LAYER_TOP} back={<TopHome ct="coach-home" onClick={()=>{setCoachOpen(false);setHomeScreen(true);}}/>} menu={<TopMenu ct="coach-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
-            <div style={{display:'flex',alignItems:'center',gap:8}}>
-              <button onClick={()=>setCoachOpen(false)} style={{minWidth:36,height:32,borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:14,padding:'0 11px'}}>‹ Home</button>
-            </div>
             <div style={{display:'flex',alignItems:'center',gap:13}}>
               <Coach size={58} accent="var(--ac)" style={coachStyle}/>
-              <div><div style={{fontFamily:headFont,fontSize:'clamp(20px,5vw,26px)',fontWeight:800,color:'#fff',letterSpacing:.3}}>Your coach</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)',marginTop:2}}>I'll guide your training. Pick where to go next.</div></div>
+              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.</div>
             </div>
             <div style={{background:'linear-gradient(135deg,rgba(var(--acr),.16),rgba(var(--acr),.05))',border:'1px solid rgba(var(--acr),.32)',borderRadius:14,padding:'12px 13px 13px',boxShadow:SHADOW_BOX}}>
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase',marginBottom:9}}>Today's plan</div>
@@ -15071,7 +15076,7 @@ function AppMain(){
                 {plan.map((p,pi)=>(<div key={pi} style={{display:'flex',alignItems:'center',gap:10}}>
                   <span style={{flexShrink:0,fontSize:17,lineHeight:1,width:22,textAlign:'center'}}>{p.ic}</span>
                   <span style={{flex:1,minWidth:0,fontSize:'clamp(13.5px,2.8vw,14.5px)',color:'rgba(255,255,255,.9)',lineHeight:1.4}}>{p.text}</span>
-                  <button onClick={p.go} style={{flexShrink:0,padding:'6px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer',boxShadow:'0 2px 0 rgba(0,0,0,.25)'}}>{p.goLabel}</button>
+                  <button onClick={p.go} style={{flexShrink:0,minHeight:ACT_H /* batch 18 LY24: 44 tall, as every action button (Review, Solve and Learn were 28) */,padding:'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer',boxShadow:'0 2px 0 rgba(0,0,0,.25)'}}>{p.goLabel}</button>
                 </div>))}
               </div>
             </div>
@@ -15163,7 +15168,7 @@ function AppMain(){
             <div style={{display:'flex',flexDirection:'column',gap:9}}>
               {rows.map((r,ri)=>(<button key={ri} onClick={r.on} style={{display:'flex',alignItems:'center',gap:13,width:'100%',padding:'14px 14px',borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
                 <span style={{flexShrink:0,width:42,height:42,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',background:`linear-gradient(150deg,${r.tint[0]},${r.tint[1]})`,fontSize:22,lineHeight:1,boxShadow:`0 4px 11px ${r.tint[1]}66,inset 0 1px 0 rgba(255,255,255,.35)`}}>{r.ic}</span>
-                <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800}}>{r.lab}</span><span style={{display:'block',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.55)',marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.sub}</span></span>
+                <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800}}>{r.lab}</span><span style={{display:'block',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.55)',marginTop:1 /* batch 18 LY24: the line wraps ('Drill the lines you know, move by move' was cut with dots, 233 of its 256 at 375) */}}>{r.sub}</span></span>
                 <span style={{flexShrink:0,fontSize:20,color:'var(--ac2)',opacity:.6}}>›</span>
               </button>))}
             </div>
@@ -15306,12 +15311,11 @@ function AppMain(){
           </div>
         </div>);})()}
       {achvOpen&&(()=>{const earned=new Set(achv||[]);return(
-        <div style={{position:'fixed',inset:0,zIndex:545,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`max(24px,env(safe-area-inset-top,0px)) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+        <div style={{position:'fixed',inset:0,zIndex:545,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+          {/* batch 18 LY24's second part, as the coach screen above: the one header (it was a grey '‹ Back' pill 64x32, no menu, the title a row lower). The badge grid is as it was. */}
+          <TopRow ct="achv-top" sides title="Achievements" style={LAYER_TOP} back={<TopBack ct="achv-back" onClick={()=>setAchvOpen(false)}/>} menu={<TopMenu ct="achv-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
-            <div style={{display:'flex',alignItems:'center',gap:8}}>
-              <button onClick={()=>setAchvOpen(false)} style={{minWidth:36,height:32,borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:14,padding:'0 11px'}}>‹ Back</button>
-            </div>
-            <div><div style={{fontFamily:headFont,fontSize:'clamp(20px,5vw,26px)',fontWeight:800,color:'#fff',letterSpacing:.3}}>🏅 Achievements</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)',marginTop:2}}>{earned.size} of {ACHV.length} unlocked</div></div>
+            <div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>{earned.size} of {ACHV.length} unlocked</div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
               {ACHV.map(a=>{const got=earned.has(a.id);return(<div key={a.id} style={{borderRadius:14,padding:'14px 12px',textAlign:'center',background:got?'linear-gradient(150deg,rgba(240,212,138,.22),rgba(202,162,76,.08))':'rgba(255,255,255,.04)',border:got?'1px solid rgba(240,212,138,.5)':'1px solid rgba(255,255,255,.1)',boxShadow:got?SHADOW_BOX:'none',opacity:got?1:.62}}>
                 <div style={{fontSize:30,lineHeight:1,marginBottom:7,filter:got?'none':'grayscale(1)'}}>{got?a.ic:'🔒'}</div>

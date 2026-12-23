@@ -1,6 +1,6 @@
 {
  "job": "the-suite-varies-seven-geometries-and-exactly-one-font-so-no-gate-covers-a-larger-accessibility-font-2026-10-06",
- "about": "Gate 205 (browser) drives the Puzzles trainer at 320x568, 375x667 and kunal761 at text scales 1, 1.6 and 2.4 (gates/drive/textscale.js multiplies every text element's font-size and px line-height) and asserts the board is inside the viewport, above the tab bar, the same across two settles, and that #root has nothing to scroll, after proving the larger text moved the board. The breaks redden the no-scroll line at 320x568 at 2.4 only; the real code must pass everywhere. NOT COVERED: other screens, the other four of the drill seven, the job's control-row budget from gate 48, a real iOS Larger Text. #557 batch 18 B6: the checks now include the TC-R318 precondition lines (the fold term re-keyed at 4c6f2eca), and the two breaks are new - both earlier breaks (fit loop skipped for puzzles; fit loop reading no overflow) read BLIND at f0143248, because the board's height cap from the text above and below it (pzStackH) now trims the board on its own; they are deleted, not kept as decoration.",
+ "about": "Gate 205 (browser) drives the Puzzles trainer at 320x568, 375x667 and kunal761 at text scales 1, 1.6 and 2.4 (gates/drive/textscale.js multiplies every text element's font-size and px line-height) and asserts the board is inside the viewport, above the tab bar, the same across two settles, and that #root has nothing to scroll, after proving the larger text moved the board. The breaks redden the no-scroll line at 320x568 at 2.4 only; the real code must pass everywhere. NOT COVERED: other screens, the other four of the drill seven, the job's control-row budget from gate 48, a real iOS Larger Text. #557 batch 18 B6: the checks now include the TC-R318 precondition lines (the fold term re-keyed at 4c6f2eca), and the two breaks are new - both earlier breaks (fit loop skipped for puzzles; fit loop reading no overflow) read BLIND at f0143248, because the board's height cap from the text above and below it (pzStackH) now trims the board on its own; they are deleted, not kept as decoration. #557 batch 18 B2: the precondition also accepts the FIRST step of PZ9's two-step fold (the count row still under the buttons; his Desk 237 B) by its signature, and the control for it is the-larger-text-never-reaches-the-column (a driver patch: the scaler skips the Puzzles column).",
  "gate": "gates/regress/205-puzzle-board-at-larger-text.js",
  "env": {},
  "checks": [
@@ -24,10 +24,12 @@
  ],
  "breaks": [
   {
-   "name": "the-fold-leaves-the-count-under-the-board",
-   "patch": "breaks/205-the-fold-leaves-the-count-under-the-board.diff",
-   "why": "the top row and the count row are keyed to the screen's height alone (vp.h<700) instead of pzShort, so on a tall phone at larger text the layout folds but the title stays and the count stays under the board: the room above the board merely grows and the larger text moves nothing the precondition can accept",
+   "name": "the-larger-text-never-reaches-the-column",
+   "patch": "breaks/205-the-larger-text-never-reaches-the-column.diff",
+   "why": "the text scaler (gates/drive/textscale.js) skips everything inside the Puzzles column (pz-top and pz-bottom), so the larger text reaches neither the goal line nor the rows under the board: nothing the precondition reads moves, and TC-R318's 'the larger text moved the measured quantity' line must read FALSE at every size. ADDED at #557 batch 18 B2 (the lead's ruling of 23 Dec) in place of the-fold-leaves-the-count-under-the-board: since PZ9 (his Desk 237 B) the count staying under the board at larger text IS the fold's shipped first step, the precondition accepts that step by its signature (the count under the board, the goal line grown, the chips gone or the room changed), and that break's patch no longer applied (chess.jsx:17637). It is retired, not kept as decoration.",
    "mustFailIn": [
+    "se (320x568)",
+    "w375h667",
     "kunal761"
    ]
   },
