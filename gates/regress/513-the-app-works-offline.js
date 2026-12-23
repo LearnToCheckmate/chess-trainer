@@ -77,7 +77,7 @@ const BUSY=/Asking (Chess|Lichess)|Downloading up to|Reading the board|Still rea
 const TILE={friends:/Friends$/,nearby:/Play nearby$/,tourney:/Tournaments$/};
 const newGame=async(b)=>{await b.home();await b.tile('Play');await b.settle(500);};
 const account=async(b)=>{await b.home();await b.page.locator('button[title="Sign in"],button[title="Account"]').first().click({timeout:5000});await b.settle(500);};
-const GOOGLE=/^\s*(G\s*)?Sign in with Google\s*$/;const google=(b)=>b.page.locator('button:visible',{hasText:GOOGLE}).last().click({timeout:5000});
+const GOOGLE=/^\s*(G\s*)?Sign in with Google\s*$/;const google=(b)=>b.page.locator('button',{hasText:GOOGLE}).last().click({timeout:5000});
 // ── the account's four files, answered here (gate 435's way): an account kept on the device is signed in as soon as they are in ──
 const GS='https://www.gstatic.com/firebasejs/10.12.2/',UID='u-gate-513',NAME='Gate Player';
 const CLOUD={'firebase-app.js':'export function initializeApp(c){return {options:c};}',
