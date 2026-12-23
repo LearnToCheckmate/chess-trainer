@@ -20,9 +20,9 @@ function review(E,id){const G=fx().games[id],e=G.entry,R=E.loadSANs(E.parsePGN(G
   // RV52 (batch 18): a move is graded on its own two scores (revPairs: a forced reply carries its score back; a second look, e.ag, where the review took one) and its sheet reads the lines
   // of those two, as importGame does. A source from before RV52 has no revPairs: the two stored scores and lines, as it graded.
   const X=typeof E.revPairs==='function'?E.revPairs(R,{evW,ev2W:e.ev2W,bU:e.bU,aU:e.aU},e.ag||null):null,D2=e.d2U||{};
-  const post=(i)=>{const x=X.P[i];return x.deep?x.pv1:E.revLineAt(R,X,e.pvU,i+1);},pre=(i)=>{const x=X.P[i];return x.deep?x.pv:x.held?[x.b].concat(post(i)||[]):E.revLineAt(R,X,e.pvU,i);};
+  const post=(i)=>{const x=X.P[i];return x.pv1!==undefined?x.pv1:E.revLineAt(R,X,e.pvU,i+1);},pre=(i)=>{const x=X.P[i];return x.pv!==undefined?x.pv:x.held?[x.b].concat(post(i)||[]):E.revLineAt(R,X,e.pvU,i);};
   const A=[];for(let i=0;i<N;i++)A.push(X?E.revGradePly(R,X,i,true,null):E.sfGradePly(R.positions[i],R.plies[i].move,evW[i],evW[i+1],e.ev2W[i],e.bU[i],e.aU[i],null,undefined,true,E.gradeHist(R,evW,e.bU,i)));
-  for(let i=0;i<N;i++){const x=X&&X.P[i],p=X?pre(i):e.pvU[i],q=X?post(i):e.pvU[i+1];if(!p||!q)continue;const t=e.thU[i],two=x&&x.deep?((e.pvU[i]&&e.pvU[i][0]===p[0])?e.pvU[i]:false):(D2[i]||null);
+  for(let i=0;i<N;i++){const x=X&&X.P[i],p=X?pre(i):e.pvU[i],q=X?post(i):e.pvU[i+1];if(!p||!q)continue;const t=e.thU[i],two=x&&x.da?((e.pvU[i]&&e.pvU[i][0]===p[0])?e.pvU[i]:false):(D2[i]||null);
     const F=E.factSheet(R.positions[i],R.plies[i].move,{pre:{pv:p,cpW:x?x.bf:evW[i]},post:{pv:q,cpW:x?x.af:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:two});if(F)A[i].fx=F;}
   let bk=0;try{bk=E.bookSound(E.openingBookPlies(R.plies.map(p=>p.san),R.positions,[]),(i)=>A[i].cls.label)||0;}catch(x){bk=0;}
   return {id,analysis:A,plies:R.plies,positions:R.positions,plyBase:0,summary:{book:bk},headers:{}};}
