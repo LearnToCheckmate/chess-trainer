@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9ee2d0c..eef6e84 100644
+index 708480b..28b05f3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -7517,3 +7517,3 @@ function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sq
