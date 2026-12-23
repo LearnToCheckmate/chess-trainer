@@ -129,7 +129,7 @@ L.run(async()=>{
   const T=trialTree();const js=T.ok?fs.readFileSync(path.join(T.dir,'app.js'),'utf8'):'',own=settingsIn(js);const rows=T.ok?A.compute(T.dir,OTHER):[];const old=rows.filter(r=>!r.ok).map(r=>r.file);
   L.say(T.ok&&!!own&&same(own.S,OTHER)&&rows.length>8&&!old.length,'TC-WB1h DENOMINATOR the six values were changed in one file and the tree was built: the bundle and '+rows.length+' files hold the other values'+(old.length?'; not: '+old.join(', '):''),T.ok?old:T.out.split('\n').slice(-6));
   if(!T.ok)return;
-  {const w=wordsFor(Object.assign({},OTHER,{name:FIRST.name,address:FIRST.address,seller:'',email:'',package:''})).w;const f=[...typed(T.dir,w,null),...finds(js.replace(own?own.text:'',''),w,false).map(x=>'app.js '+x)];
+  {const w=wordsFor(S).w;const f=[...typed(T.dir,w,null),...finds(js.replace(own?own.text:'',''),w,false).map(x=>'app.js '+x)];
    L.say(!f.length,'TC-WB1i nothing in the trial says the first name or the first address any more'+(f.length?': '+f.slice(0,4).join(' | '):''),f.slice(0,20));}
   const srv=await serve(T.dir);const app=path.join(T.dir,'app.js');const NAME=OTHER.name.toUpperCase();
   try{
@@ -151,7 +151,7 @@ L.run(async()=>{
       L.say(!no.length,'TC-WB1m '+p+' carries the other name in its title, wordmark, text and foot, the email as a link'+(sell.length?', the seller as the operator':'')+(no.length?'; wrong: '+no.join(', '):''),{no,title:m.title,logo:m.logo,foot:m.foot,gaps:m.gaps});}
     {await c.page.setViewportSize({width:1200,height:630});await c.page.goto(srv.url+A.PICTURE.page,{waitUntil:'load'});const m=await c.page.evaluate(()=>{const n=document.querySelector('.name'),a=document.querySelector('.at');const g=(e)=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect();};return {name:n.innerText.replace(/\s+/g,' ').trim(),at:a.textContent.trim(),nr:g(n).right,ar:g(a).right,nb:g(n).bottom};});
      L.say(m.name===O.name&&m.at===A.values(O).host&&m.nr<=860&&m.ar<=1140&&m.nb<=412,'TC-WB1o the share picture\'s page shows "'+m.name+'" and '+m.at+', whole (the name ends '+Math.round(m.nr)+' of 860)',m);}
-    await c.page.setViewportSize({width:375,height:761});await c.page.goto(srv.url+'index.html?g=ABCDE',{waitUntil:'domcontentloaded'});await up(c);let inv=null;try{await c.page.getByText('Copy invite link').first().waitFor({state:'visible',timeout:15000});await c.tapText(/Copy invite link/,{wait:300});inv=await c.page.evaluate(()=>window.__copied);}catch(e){L.note('invite: '+String(e).slice(0,140));}
+    await c.page.setViewportSize({width:375,height:761});await c.page.goto(srv.url+'index.html?g=ABCDE',{waitUntil:'domcontentloaded'});await up(c);let inv=null;try{await c.page.locator('button',{hasText:/Copy invite link/}).first().waitFor({state:'visible',timeout:15000});await c.tapText(/Copy invite link/,{wait:300});inv=await c.page.evaluate(()=>window.__copied);}catch(e){L.note('invite: '+String(e).slice(0,140));}
     L.say(inv===O.address+'?g=ABCDE','TC-WB1k the invite link of an online game starts with the other address ('+inv+')',{inv});
     L.say(c.errs.length===0,'TC-WB1p kunal761 no app errors',c.errs.slice(0,3));await c.close();
   }finally{srv.close();}
