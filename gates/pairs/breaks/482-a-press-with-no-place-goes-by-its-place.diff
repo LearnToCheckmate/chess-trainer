@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6301,5 +6301,5 @@
+            centre, Miss a cross, Mistake a triangle, Inaccuracy a small dot), a transparent 24px hit circle inside the graph's own height (the
+            graph does not grow), and is a focusable button named by its grade and move. */
+-        return(<g key={'m'+i} data-ct="eval-graph-dot" data-grade={L} data-mark={m.shape} role="button" tabIndex={0} aria-label={nm} style={{cursor:'pointer'}} onClick={e=>{if(e.detail===0){e.stopPropagation();go();}}/* RV59: only a press with no finger behind it (a screen reader's, which carries no place) is answered here, with this mark's own move; a tap goes on to the graph, which knows the nearest mark */} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}}}>
++        return(<g key={'m'+i} data-ct="eval-graph-dot" data-grade={L} data-mark={m.shape} role="button" tabIndex={0} aria-label={nm} style={{cursor:'pointer'}} onClick={()=>{}/* RV59: only a press with no finger behind it (a screen reader's, which carries no place) is answered here, with this mark's own move; a tap goes on to the graph, which knows the nearest mark */} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}}}>
+           <title>{nm}</title><circle data-ct="eval-graph-hit" cx={p[0]} cy={p[1]} r={12} fill="rgba(0,0,0,0)"/>{graphMark(m,p[0],p[1])}</g>);})}
+       {/* #549 item (29): a missed brilliant is a HOLLOW ring in the Brilliant colour (a played one is the filled dot above), so the chances can be found along the game */}

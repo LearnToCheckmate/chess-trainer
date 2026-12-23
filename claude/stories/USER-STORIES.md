@@ -3053,6 +3053,28 @@ As a player who has just reached a new rank, I go on to the next rank's puzzles 
 - Under it, quieter, Stay in Novice closes the card and leaves me on the puzzle I solved; in Free play it reads Stay in free play. (TC-PZ12b, TC-PZ12e, TC-PZ12f)
 - On the last rank there is no next one: the card keeps its one button, Continue. (TC-PZ12g)
 
+### US-R293 A tap on a mark of the review graph opens that mark's own move
+*Added in batch 18 (#557, builder seat B8), jobs/graph-tap-goes-to-the-nearest-mark-2026-12-23 (RV59): Kunal's answer B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes), from its finding A3-01 - a tap on the middle of the red mark of 15...Nxd7 opened 16.Qb8+, because every mark had a round target 24 points across, the marks of two moves in a row stand 10 points apart and the later one lay on top: 3 of the reference game's 11 marks opened the move after them. The graph takes the tap as one surface now (graphTapMark).*
+As a player looking at the graph of a reviewed game, I tap a mark and get that move, however close the next mark is.
+- A tap on the middle of any mark opens that mark's own move, upright, in the More sheet of a short phone, sideways and on a laptop; a missed Brilliant's hollow ring is a mark too. (TC-RV59c, TC-RV59h)
+- Between two marks closer than 24 points the tap goes to the nearer one. (TC-RV59a, TC-RV59d)
+- Away from every mark it goes to the move under my finger, and drawing a finger along the graph changes no move, as before. (TC-RV59e, TC-RV59f)
+- With a keyboard or a screen reader each mark is still a button named by its grade and move, and opens its own move. (TC-RV59g)
+### US-R294 The drill's words fit one card, and a solved card keeps an even row of buttons
+*Added in batch 18 (#557, builder seat B8), jobs/drill-words-for-one-card-and-an-even-button-row-2026-12-23 (DR8): Kunal's answer B on question 267, 23 Dec 2026, from two findings of the app audit - A4-08 (a run of one Brilliant began at "Practice these 1" and ended "That's all 1 brilliant moves: you found 0 of 1." behind a party popper, in the green of a win) and A4-09 (after a solve the drill's row was Analyze, Reset, a hole 100 points wide, Flip). The words are one function (drillEndTxt); in the row Analyze takes Hint's place, Show and Reset keep theirs.*
+As a player practising one card, I read words written for one card, and I am only congratulated when I found something.
+- The button reads "Practice this one"; for more cards it counts them. (TC-DR8b)
+- The end of a run of one card says "That was the only card: you found it." or "That was the only card: not this time."; on a short phone "Only card: you found it". (TC-DR8a, TC-DR8c, TC-DR8d)
+- The party popper and the green card come only when at least one card was found. (TC-DR8a, TC-DR8c)
+- After a solve the row keeps four filled places where they were - Analyze, Show switched off, Reset, Flip - upright, sideways and on a laptop; with the bubble closed Show is the eye that opens the explanation again. (TC-DR8f, TC-DR8g)
+- On a card that ends in mate the play button is in Show's place, and the place is never empty while the line is worked out. (TC-DR8h)
+- The board does not move, and the end card covers no part of it. (TC-DR8e, TC-DR8j)
+### US-R295 The review's wait line counts moves, a long name stays on the screen, and the engine's line has the right move numbers
+*Added in batch 18 (#557, builder seat B8), jobs/review-wait-line-long-names-and-engine-line-numbers-2026-12-23 (RV62): Kunal's answer B on question 267, 23 Dec 2026, from three findings of the app audit - A3-06 (a 17-move game read "Analyzing move 1 of 33", and every length was promised "about 20 seconds in all"), A3-07 (a 40-letter name with no space ran 200 points past the summary's right edge with no dots) and A8-10 (at 18...Bb7+ of a drawn game the engine's line read "17. Kb5", because the same position after 16...Bb7+ had been looked at first).*
+As a player reading a review, the numbers and names I am shown are the ones of my game.
+- While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
+- On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
+- The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
