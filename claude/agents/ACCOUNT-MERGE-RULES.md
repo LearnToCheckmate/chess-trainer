@@ -33,8 +33,9 @@ In the no-browser tool (the app itself in node, a stand-in account, no drawing),
 - The four pairs that went round for ever (nine accounts; five and five on two phones; Brilliants that only offered a trade; lesson names from an older build): 2 reads and 1 backup each. On
   the code before, 8 to 11 reads and 7 to 10 backups in 22 seconds, and no end.
 - The merge alone, in node: 300 pairs of phones with random changes, some never timed: all at rest after one pull each, none with a value the app would still tidy, no list over eight.
-- In Chromium, on the form before the last (bundle fcaa91089063: it told the welcome's guess by its number, and waited longer after a failed read; no later change of this job touches a
-  game): the ten lines about a kept game, nine green, and one that did not read a heading drawn in capitals, mended since. The other parts have not been in a browser yet.
+- In Chromium: two of the six pairs of stores (both full, the account changed later; four values that cannot be read), the drill, the Accounts sheet, the emptied box and the welcome, on the
+  last form: 23 of 23 lines green. The kept game on the form before it (bundle fcaa91089063; no later change of this job touches a game): nine of ten, and one that did not read a heading
+  drawn in capitals, mended since.
 
 ## Beside an older app
 
