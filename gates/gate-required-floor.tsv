@@ -293,3 +293,4 @@
 399	398	raise	2026-12-23	557	build__1797783639411	LS22 (batch 18, B5): gate 478 - one set of move buttons in lessons	-	a3e9d3f2a445
 400	399	raise	2026-12-23	557	build__1797783639411	HM12 (batch 18, B1): gate 470 - a stored value of the wrong kind cannot stop the app from opening	-	340ea2a7195c
 401	400	raise	2026-12-23	557	build__1797783639411	RV60 (batch 18, B10): gate 485 - a game card's first numbers look like the guess they are	-	141c7cefdb4f
+402	401	raise	2026-12-23	557	build__1797783639411	PL14 (batch 18, B11): gate 488 - a game with no moves is called off, castling checks, threefold in time	-	564ce4f96ea7
