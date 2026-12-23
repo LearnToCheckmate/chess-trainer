@@ -4,22 +4,32 @@
 // IMPORTANT: only same-origin GETs are handled. Cross-origin requests (Firestore realtime,
 // Firebase SDK on gstatic, Lichess/Chess.com APIs) pass straight to the network untouched —
 // intercepting them breaks Firestore's live connection and forces slow polling.
-const CACHE = 'chess-trainer-v5';   // #550 ERR-03: v5 precaches the engine
+const CACHE = 'chess-trainer-v5';   // #550 ERR-03: v5 keeps the engine
 const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long app code may take to arrive WHOLE before a cached copy is served
-// #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is in the first install, not only cached on a later visit
-// the worker already controls - after one visit offline, Review was graded without Stockfish and said nothing.
-// #557 HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the four legal pages the Menu links to are kept too (25 KB), so they open with no
-// network. They are asked for again behind a new build (keepLegal), so a kept copy is never older than the app beside it.
-const LEGAL = ['./privacy.html','./terms.html','./refund.html','./delete-account.html'];
-const ASSETS = ['./','./index.html','./app.js','./lessons.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'].concat(LEGAL);
-const keepLegal = (c) => Promise.all(LEGAL.map((u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, r) : null).catch(() => {})));
+// #557 WB12 (batch 18, B12; jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23, story US-R326): THE APP IS KEPT FIRST, THE REST BEHIND IT. The
+// install was one step with the 7 MB engine in it, so a first visit cut short on a slow line kept nothing at all. It now stores, all or nothing, what the app
+// needs to open: Home, the lessons, the puzzles and the drills. What comes behind it is stored file by file (keepRest), asked for by the page at every open (a
+// message, kind 'keep'; index.html) and by every page this worker hands out. What is there is not asked for again, what did not arrive is asked for at the next
+// open, and a file that fails stops nothing.
+const ASSETS = ['./','./index.html','./app.js','./lessons.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+// #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is kept after the first visit too, or a review with no network is graded without it.
+// An engine under the same name is not asked for again: a new one needs a new name, or CACHE a new number.
+const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
+// #557 WB3 (batch 18, B15) and HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the five pages of text open with no network. Behind a new build they are
+// asked for again (keepPages), so a kept page is never older than the app beside it.
+const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html'];
+const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, r) : null).catch(() => {});
+const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.map((u) => keep(c, u)))).catch(() => {});
+let resting = null;   // one round at a time
+const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
+  .catch(() => {}).then(() => { resting = null; }));
 // WITH NO NETWORK AND NOTHING KEPT: the app opens at the app's own address only. It used to be handed back for every address, so a legal link
 // opened a second copy of the app. Any other page says there is no connection; a file that is not a page fails, as a file does.
 const OWN = new URL('./', self.location).pathname;
-const NO_NET = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>No connection · Chess Trainer</title><style>'
+const NO_NET = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>No connection</title><style>'
   + 'body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:24px 20px;background:#0f1217;color:#e7ecf3;text-align:center;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}'
   + 'h1{margin:0 0 6px;font-size:22px;color:#fff}p{margin:0 0 20px}a{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:220px;min-height:48px;margin:0 0 12px;padding:0 18px;border-radius:12px;font-weight:700;text-decoration:none;color:#fff;background:#2b65a8}a+a{background:rgba(255,255,255,.1)}'
-  + '</style></head><body><h1>No connection</h1><p>This page needs the internet.</p><a href="">Try again</a><a href="' + OWN + '">Open Chess Trainer</a></body></html>';
+  + '</style></head><body><h1>No connection</h1><p>This page needs the internet.</p><a href="">Try again</a><a href="' + OWN + '">Open the app</a></body></html>';
 const noNetwork = (req, url) => {
   if (req.mode !== 'navigate') return Response.error();
   const say = () => new Response(NO_NET, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
@@ -29,6 +39,7 @@ const noNetwork = (req, url) => {
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
+self.addEventListener('message', (e) => { if (e.data && e.data.kind === 'keep') e.waitUntil(keepRest()); });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -48,6 +59,7 @@ self.addEventListener('fetch', (e) => {
     || url.pathname.endsWith('/lessons.js')
     || url.pathname.endsWith('/index.html')
     || url.pathname.endsWith('/');
+  if (e.request.mode === 'navigate') e.waitUntil(keepRest());
   if (fresh) {
     // cache:'no-cache' bypasses the browser HTTP cache (Pages sends max-age=600) and revalidates by ETag,
     // so a new build shows on the very next open instead of up to 10 minutes later. (#323)
@@ -68,7 +80,7 @@ self.addEventListener('fetch', (e) => {
       if (hit && tag(res) && tag(res) === tag(hit)) { try { if (res.body) res.body.cancel().catch(() => {}); } catch (x) {} return { res: hit, whole: null }; }
       const keep = res.clone(), last = res.clone();   // cloned before the page can start reading res
       const build = !!hit && url.pathname.endsWith('/app.js');   // another app.js than the one kept: a new build
-      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => build ? keepLegal(c) : null)).catch(() => {});
+      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => build ? keepPages() : null)).catch(() => {});
       return { res, whole: last.blob() };
     });
     e.waitUntil(got.then((g) => g.whole).catch(() => {}).then(() => stored));

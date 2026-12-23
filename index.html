@@ -669,6 +669,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
       });
+      /* #557 WB12: the worker keeps the app first; the engine and the pages of text come behind it, asked for at every open and once the phone is back online
+         (sw.js keepRest: what is there is not asked for again) */
+      var keepRest = function () { navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage({kind: 'keep'}); }).catch(function () {}); };
+      window.addEventListener('load', keepRest); window.addEventListener('online', keepRest);
     }
   </script>
 </body>
