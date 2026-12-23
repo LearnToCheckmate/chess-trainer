@@ -94,8 +94,6 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'takeWhole','coachTake',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
   'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
-  // DR11 (batch 18, B8): one card for a chance that stays open for several of his moves, so gate 536 runs the merge itself in node (no apostrophe here, gate 79 X1)
-  'cardRunFollows','_cardRunMemo','cardRuns','brilRunKey','mistakeRunKey',
   // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)
   'AGAIN_MIN','AGAIN_MAX','dayNo','againDays','againState','mistakesDue','againAt','mistakeRight','mistakeWrong',
   // batch 18 RV55 (gate 446): the PGN reader whole - the tags, the first game of a paste, the set-up start - and where a half-read game stopped, with its words (no apostrophe here, gate 79 X1)
