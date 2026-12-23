@@ -19,6 +19,7 @@
 // CONTROL-RECORD: c33e447 2026-11-11 total=19 red=1 scope=env:CT_SRC=g-book how=Book overrides Forced - TC-R196c C3 red alone
 // CONTROL-RECORD: d8f11e60 2026-12-08 total=19 red=6 scope=env:CT_SRC=ctl117.jsx-md5-1bb3d1f60eb2 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): 0fd75fcb's chess.jsx with GRADES2_DEFAULT false (the old grades; sed 's/^const GRADES2_DEFAULT=true;/const GRADES2_DEFAULT=false;/') - A1, A2, C1, D3, D4 and E1 red; the real tree 24/0
 // CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=19 red=1 scope=env:CT_SRC=D.jsx-md5-3ca3233f35de how=BR7 (batch 17, B6): the tree before rule A (a84fa9cd's chess.jsx, GRADE_VER 14) - TC-R196a A2 red alone; the rule-A tree 24/0
+// CONTROL-RECORD: 0c68e64b 2026-12-23 total=19 red=1 scope=env:CT_SRC=ruleA.jsx-md5-48b6e9086f0a how=BR10 (batch 18, B4): rule A as it stood (0c68e64b's chess.jsx with GRADE_VER's rule-3 digit back at 5, the Quick numbers ignored and the cap never waived) - TC-R196a A2 red alone (GRADE_VER 15); the real tree 24/0
 const L=require('../lib');
 const E=require('../engine-extract.js');
 console.log('117-grades-as-chesscom: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' (blocks A-F); bundle '+(process.env.CT_APP||'app.js')+' (block Z)');
@@ -31,7 +32,8 @@ L.run(async()=>{
   // ── A. THE SWITCH AND ITS VERSION ──────────────────────────────────────────────────────────────────────────────────────────
   L.say(E.GRADES2_DEFAULT===true&&E.GRADES2===true,'TC-R196a A1 the item (20) grades are on by default (GRADES2_DEFAULT '+E.GRADES2_DEFAULT+')');
   // RE-PINNED BR7 (batch 17, rule A - Kunal's Desk 191, 14 Dec 2026): 15. Rule 3's digit moves 4 -> 5 because clause A's line moved to 3.6754.
-  L.say(E.GRADE_VER===15,'TC-R196a A2 GRADE_VER is 15 by default: rule 3 (5 since BR7: rule A, clause A at the top of the Excellent band) plus the item (20) grades (10), so every stored review is graded again ('+E.GRADE_VER+')');
+  // RE-PINNED BR10 (batch 18, rule E with the cap waived at +5 - Kunal's Desk 250, option 1): 16. Rule 3's digit moves 5 -> 6.
+  L.say(E.GRADE_VER===16,'TC-R196a A2 GRADE_VER is 16 by default: rule 3 (6 since BR10: rule E, the line on the Quick numbers and the cap waived at +5) plus the item (20) grades (10), so every stored review is graded again ('+E.GRADE_VER+')');
 
   // ── B. THE BANDS: 3 / 6 / 10 / 25, AND BEST IS NEVER A BAND ────────────────────────────────────────────────────────────────
   {const c=(d,t,n,g)=>E.classifyMove(d,t,n,g).label;

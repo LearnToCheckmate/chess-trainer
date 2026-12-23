@@ -1,0 +1,14 @@
+chess.jsx 0b204407253b mode E GRADE_VER 16 candidates 594
+depth 16: chess.com Brilliants kept 33 of 33, extras 9 | Reg6+ Y | Qxa2 Y | unsaved-game fires 64
+   extras: 1035761290 kvigchess-Kunal2023 15.Qf6 [e]; 1035761290 kvigchess-Kunal2023 30.Nxe5 [i]; 174433078044 Kunal2023-gentel1310 15.b5 [B]; 184869895938 Valdnei-CS-Kunal2023 24...Qxf1+ [G]; 185328827408 Kunal2023-korbanbann3d 30.Qf6+ [e]; 185887758904 koup09-Kunal2023 18...Bd5 [B]; 185887758904 koup09-Kunal2023 20...Ra8 [e]; 185958880758 scowill-Kunal2023 17...Bxh3 [B]; 186035936376 Kunal2023-MKarthill 18.Bxg7+ [e]
+   cap waived on: 
+depth 18: chess.com Brilliants kept 33 of 33, extras 9 | Reg6+ Y | Qxa2 Y | unsaved-game fires 64
+   extras: 1035761290 kvigchess-Kunal2023 15.Qf6 [e]; 1035761290 kvigchess-Kunal2023 30.Nxe5 [i]; 174433078044 Kunal2023-gentel1310 15.b5 [B]; 184869895938 Valdnei-CS-Kunal2023 24...Qxf1+ [G]; 185328827408 Kunal2023-korbanbann3d 30.Qf6+ [e]; 185887758904 koup09-Kunal2023 18...Bd5 [B]; 185887758904 koup09-Kunal2023 20...Ra8 [e]; 185958880758 scowill-Kunal2023 17...Bxh3 [B]; 186035936376 Kunal2023-MKarthill 18.Bxg7+ [e]
+   cap waived on: 1041959614 kvigchess-Kunal2023 43.Nxg4 loss 1500 evA 14.18; 174087094684 Kunal2023-bono2 33.Reg6+ loss 960 evA 7.71
+depth 20: chess.com Brilliants kept 33 of 33, extras 8 | Reg6+ Y | Qxa2 Y | unsaved-game fires 63
+   extras: 1035761290 kvigchess-Kunal2023 15.Qf6 [e]; 174433078044 Kunal2023-gentel1310 15.b5 [B]; 184869895938 Valdnei-CS-Kunal2023 24...Qxf1+ [G]; 185328827408 Kunal2023-korbanbann3d 30.Qf6+ [e]; 185887758904 koup09-Kunal2023 18...Bd5 [B]; 185887758904 koup09-Kunal2023 20...Ra8 [e]; 185958880758 scowill-Kunal2023 17...Bxh3 [B]; 186035936376 Kunal2023-MKarthill 18.Bxg7+ [e]
+   cap waived on: 174087094684 Kunal2023-bono2 33.Reg6+ loss 906 evA 8.65
+depth 22: chess.com Brilliants kept 33 of 33, extras 9 | Reg6+ Y | Qxa2 Y | unsaved-game fires 63
+   extras: 1035761290 kvigchess-Kunal2023 15.Qf6 [e]; 1035761290 kvigchess-Kunal2023 30.Nxe5 [i]; 174433078044 Kunal2023-gentel1310 15.b5 [B]; 184869895938 Valdnei-CS-Kunal2023 24...Qxf1+ [G]; 185328827408 Kunal2023-korbanbann3d 30.Qf6+ [e]; 185887758904 koup09-Kunal2023 18...Bd5 [B]; 185887758904 koup09-Kunal2023 20...Ra8 [e]; 185958880758 scowill-Kunal2023 17...Bxh3 [B]; 186035936376 Kunal2023-MKarthill 18.Bxg7+ [e]
+   cap waived on: 174087094684 Kunal2023-bono2 33.Reg6+ loss 1500 evA 11.27; 174090763228 LOLMikmikkaos-Kunal2023 42...Nxb5 loss 1135 evA 11.69
+famous-game Brilliants at Quick: 77

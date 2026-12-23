@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 88a7b08e..041e8ce2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3738,5 +3738,5 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+   const _lwQ=(_ruleE&&ext&&typeof ext.lossWinQ==='number'&&!isNaN(ext.lossWinQ))?ext.lossWinQ:null;
+   const lineOK=rule===3&&lossWin!=null&&(_lwQ!=null?(_lwQ<_lineA&&lossWin<Math.max(BRIL_A,_lineA)):lossWin<_lineA);
+-  const capWaived=rule===3&&_ruleE&&evAfter>=BRIL_CAP_WAIVE;
++  const capWaived=false;
+   /* wantQ: every other test passes on the level's own numbers (the line at BRIL_A) and no Quick numbers came - a deeper review searches these moves' Quick numbers (revQ16Fill) */
+   const wantQ=rule===3&&_ruleE&&_lwQ==null&&isSac3&&(loss<cap||capWaived)&&lossWin!=null&&lossWin<Math.max(BRIL_A,_lineA)&&evAfter>=BRIL_FLOOR;
