@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index aa68ee36..64ef4557 100644
+index 12836856..4d845c27 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16001,3 +16001,3 @@ function AppMain(){
+@@ -16004,3 +16004,3 @@ function AppMain(){
       settings by name. Each opponent and level is the game's own (rule 6), and a drill runs on its own copy of the cards, so neither is here. */
--  syncFrontRef.current=()=>{const out=(/^game$|^puzzle\/play$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
-+  syncFrontRef.current=()=>{if(homeScreen!==null)return [];const out=(/^game$|^puzzle\/play$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
+-  syncFrontRef.current=()=>{const out=(/^game$|^learn\/(tactics|notation)$|^puzzle\/play$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
++  syncFrontRef.current=()=>{if(homeScreen!==null)return [];const out=(/^game$|^learn\/(tactics|notation)$|^puzzle\/play$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
      if(acctSheet)out.push('ct_accts','ct_acctmine');if(brilLib)out.push('ct_mybrilliancies','ct_followbril','ct_acctmine');if(coachListOpen)out.push('ct_coachgames');if(coachOpen)out.push('ct_coachtargets','ct_coachtier');return out;};
