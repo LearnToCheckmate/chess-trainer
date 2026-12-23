@@ -82,20 +82,11 @@
 //     320x568 is still not driven for the flag path. The RESIGN, MATE and LIVE blocks run at both.
 //   * An ONLINE game. Its own branch in humanCanMove already gates on og.status/og.result and the fix is a no-op
 //     there, but sign-in and egress are both blocked in this sandbox so it is untraced rather than passed.
-//   * vs-COMPUTER: THE FLAG PATH IS DRIVEN SINCE #495 AND THE PICKER PATH IS STILL NOT. Rewritten rather than
-//     deleted, because the two halves have different answers and the old single entry hid that. Block I drives
-//     the CLOCK-FLAG BOARD path against the engine at BOTH geometries (22 assertions) - the diagonal nothing
-//     covered, since B1 flags with no engine and C1 faces the engine with no clock. STILL NOT DRIVEN: the
-//     PICKER in a vs-Computer game, at either geometry, which is the job's own `case` and stays its remainder.
-//     THE REASON IS MEASURED, not a cost argument: a promotion cannot be reached against the bot from the start
-//     position by anything cheap enough to live in a gate. #495 drove 17 games across six probes (5 single runs + a sweep of 6 seeds x 2 file sets = 12) - seeded and
-//     unseeded, greedy raid, single-file raid, queenside raid, and a sweep of 6 seeds x 2 file sets = 12 - and not
-//     one promoted; the bot's pawns block the raider (a2-a6 then stuck behind a7 for 18 plies is the rook-file
-//     block) or White is mated or stalemated first. Determinism is NOT the obstacle and #488's blocker is half
-//     solved: `b.ctx.addInitScript` replacing Math.random with a seeded LCG before load pins the built-in
-//     engine exactly (eloParams' randomness is 101 for Pip and never 0 below elo 1844), which makes the bot
-//     reproducible and still cannot make it COOPERATE. The route needs a position fixture play setup does not
-//     offer - there is no FEN entry, and `pp-mate` reaches its mate by playing fool's mate move by move.
+//   * vs-COMPUTER: BOTH HALVES ARE DRIVEN NOW. Block I drives the CLOCK-FLAG BOARD path against the engine at both geometries (#495), and
+//     block M the PICKER, open in a clocked game against the computer when his clock runs out or he resigns, upright and sideways (#557).
+//     Until #557 this entry said the picker could not be reached: #495 played 17 games from the START position and none came to a
+//     promotion (block I's header has the numbers), and it knew no way to start from another one. The board scan is one, on the New Game
+//     sheet's clock: gate 63 block F has started a game against the computer that way since #549. Still not driven: that cell at 320x568.
 //   * LANDSCAPE: PARTLY DRIVEN SINCE #488, and this entry is rewritten rather than deleted so the remaining hole
 //     is visible. Block H drives 730x375 for the PASS & PLAY picker-at-a-clock-flag path (12 assertions). NOT
 //     driven at 730x375: the vs-Computer path, the RESIGN/MATE/LIVE blocks C/D/E, the drag block G, and A3's
@@ -103,7 +94,7 @@
 //     (gates/.trial/app-nc2-paintonly.js, md5 14905f6f0ce3) that only A3 can distinguish. Block A still carries that.
 //     UPDATED #495: the vs-Computer entry in that "NOT driven at 730x375" list is now PARTLY wrong and is
 //     corrected here rather than left to mislead - block I drives the vs-Computer CLOCK-FLAG path at 730x375.
-//     The rest of that list stands: C/D/E, G, A3 and the vs-Computer PICKER are still portrait-only or undriven.
+//     The rest of that list stands: C/D/E, G and A3 are still portrait-only. The vs-Computer PICKER is driven sideways too, by block M (#557).
 //   * The #414 auto-draws by repetition and fifty-move. They set playEnd by the same path as resign, so the fix
 //     covers them, and this gate does not reach them.
 'use strict';
@@ -114,7 +105,7 @@ const PROMO65=/=[QRBN]/;
 const P=require('../drive/play');
 const SC=require('../drive/scan');   // block M's route: a game against the computer from a chosen position
 // ── THE NINE CLOCKS ARE WAITED OUT TOGETHER [batch 18 QA3, #557; jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18] ──
-// This gate pays nine real 60-second clocks (blocks A, B, G, H, I twice, KF, L twice) and used to pay them one after another, with
+// This gate pays nine real 60-second clocks (blocks A, B, G, H, I twice, KF, L twice; eleven since QA27's block M, twice) and used to pay them one after another, with
 // nothing driven while each ran: 828 s of the suite's 900-second limit in the last quiet full suite (556g), 837 s on a loaded machine.
 // No clock is shortened and none is faked - a real flag on the app's own timer is what those blocks are about. Each block is driven
 // ALONE up to its clock wait, exactly as before; at waitFlag it steps off the stage (gates/drive/stage.js) and the next block is driven
@@ -340,6 +331,7 @@ async function blockCDE(geo){
   //     needs a POSITION FIXTURE that play setup does not offer - there is no FEN entry, and pp-mate reaches
   //     its mate move by move. So the picker half of this cell is blocked on missing harness capability, not
   //     on anybody's attention, and asserting it here would mean driving a state nothing can reach.
+  //     [#557 QA27: the board scan starts a game from a position, and block M is that cell, his colour Black in two of its four runs.]
   // The BOARD half is the half that is reachable today, and the board half is where the measured defect was:
   // the gate's own header records "THE BOARD, which the job does not name at all" as a second, separate hole.
   {
@@ -727,6 +719,8 @@ async function blockH(){
 // position fixture the app does not offer (there is no FEN entry in play setup - `pp-mate` reaches its mate by
 // playing fool's mate move by move), and that is a feature-sized piece of work, not a line in this gate.
 // IT IS NAMED ON THE JOB rather than left here, and the NOT CHECKED list below carries it.
+// [SUPERSEDED, #557 QA27: the board scan starts a game against the computer from a position, on the sheet's clock (gate 63 block F has used it
+// since #549), and block M reaches the picker that way. What stands is that no game from the START position gets there.]
 //
 // ── SAY THE UNIT, BECAUSE "22 ASSERTIONS" WAS NEVER ONE [#495, both antagonists, independently] ─────────────
 // This block emits TEN assertions at TWO geometries = 20 PASS lines (eleven and 22 before I2 was deleted above).
@@ -779,7 +773,7 @@ async function blockH(){
 //   nothing asserts which, which is the invariance recorded at the head of this block.
 //
 // ── WHAT THIS BLOCK DOES NOT COVER, said against itself [#405, and the empty-denominator rule] ───────────────
-//   * THE PICKER, at either geometry, in vs Computer. See above; it is the job's remainder and stays open.
+//   * THE PICKER, in vs Computer. See above; it was the job's remainder until #557, and block M drives it.
 //   * applyMv's OWN GUARD, chess.jsx:3662 `if(playEndRef.current){setThinking(false);return;}`, which is the one
 //     mechanism that is genuinely vs-Computer-only: the bot's queued reply landing after the game has ended.
 //     I1b DOES redden on this block's control, so it is a real assertion - but it CANNOT TELL THAT GUARD APART
@@ -1298,6 +1292,7 @@ async function blockKF(){
 //   * NO PICKER, for the same measured reason block I gives: #495 drove 17 games over six probes and none
 //     reached a promotion against the built-in engine, so the vs-Computer picker needs a position fixture play
 //     setup does not offer. Nothing below asserts anything about the promotion overlay, in either direction.
+//     [#557 QA27: the board scan offers one, and block M drives that cell, his colour Black included.]
 //   * ONE GEOMETRY, 375x730 (kunal730). Each flag costs a real 60-second clock and this block pays one. No
 //     claim here is a claim at 320x568 or at 730x375. Block H pays the landscape clock for the Pass & Play
 //     picker path and block I pays both geometries for the vs-Computer WHITE path; this cell is portrait-only
@@ -1448,16 +1443,20 @@ async function blockM(geo,side,end){
     T+'M0c ARRIVAL '+(end==='clock'?'HIS clock ran out with the picker open and nothing touched':'he RESIGNED from the keyboard with the picker open behind the More sheet and his clock running')+': the game is over and he has lost',
     Object.assign({said:at.said,finishedRow:at.over},how));
   L.say(at.pick===null,T+'M1 the picker is GONE once the game is over',{picker:at.pick===null?'absent':'STILL UP, '+at.pick+' live buttons'});
-  const pts=up?up.centres:[];
-  const hit=await b.page.evaluate((ps)=>ps.map(([x,y])=>{const e=document.elementFromPoint(x,y);const c=e&&e.closest('[data-ct]');return e?e.tagName+(c?' in '+c.getAttribute('data-ct'):''):null;}),pts);   // what is there now: evidence for the reader, not an assertion
-  for(const [x,y] of pts){await b.page.mouse.click(x,y);await b.page.waitForTimeout(50);}
-  await b.page.waitForTimeout(250);const af=await snapM(b);
-  L.say(pts.length===4&&af.row===before.row,T+'M2 a tap where each of its four buttons stood adds no move',{before:before.row,after:af.row,tapped:pts.length,hit});
+  // M2: a finger comes down where its buttons stood. What is there is read before each tap: the board, or the button itself on a copy that left it up. Sideways some
+  // of the four places are over the column beside the board, whose graph steps the board when tapped; those are not tapped, and the line says how many were.
+  const met=[];
+  for(const [x,y] of up?up.centres:[]){const w=await b.page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);if(!e)return 'nothing';const k=e.closest('button');
+      if(k&&/^(Queen|Rook|Bishop|Knight)$/.test(k.getAttribute('aria-label')||''))return 'ITS BUTTON';
+      return [...document.querySelectorAll('div')].some(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.contains(e))?'the board':'beside the board';},[x,y]);
+    met.push(w);if(w==='the board'||w==='ITS BUTTON'){await b.page.mouse.click(x,y);await b.page.waitForTimeout(50);}}
+  await b.page.waitForTimeout(250);const af=await snapM(b);const taps=met.filter(w=>w==='the board'||w==='ITS BUTTON').length;
+  L.say(taps>=(G.w>G.h?2:4)&&af.row===before.row,T+'M2 a tap where its buttons stood ('+taps+' of the 4 places, those over the board) adds no move',{before:before.row,after:af.row,met});
   L.say(before.pieces===10&&movedM(before,af)===0,T+'M3 and the board is as it was when the picker was open, all 64 squares',{squaresChanged:movedM(before,af),pieces:af.pieces});
   L.say((end==='clock'?/^Time/:/^Resigned/).test(af.said)&&/You lose/.test(af.said)&&af.over,T+'M4 and the result stands: the card still says he lost and the control row is the finished game\'s',{said:af.said,finishedRow:af.over});
   await b.shot('557-65-M-'+end+'-'+geo);
   await b.move(V.king[0],V.king[1],500);const k=await snapM(b);
-  L.say(k.row===before.row&&movedM(before,k)===0,T+'M5 the board refuses his plain legal move too ('+V.king.join('-')+'): no move added, no piece moved',{before:before.row,after:k.row,squaresChanged:movedM(before,k)});
+  L.say(k.row===af.row&&movedM(af,k)===0,T+'M5 the board refuses his plain legal move too ('+V.king.join('-')+'): no move added, no piece moved',{before:af.row,after:k.row,squaresChanged:movedM(af,k)});
   L.say(b.errs.length===0,T+'M6 no console errors',b.errs.slice(0,3));
   await b.close();
 }
@@ -1465,7 +1464,7 @@ async function blockM(geo,side,end){
 L.run(async()=>{
   const only=(process.env.CT_B65||'').split(',').filter(Boolean);
   const want=(x)=>!only.length||only.includes(x);
-  // THE ORDER OF THE STAGE [QA3]: the nine blocks that wait on a real clock go first, in the order they always ran in, so each starts
+  // THE ORDER OF THE STAGE [QA3]: the blocks that wait on a real clock (eleven runs, block M's two the last) go first, in the order they always ran in, so each starts
   // its clock early and steps off; the blocks with no clock are then driven, in their own old order, while those clocks run. Every
   // block named by CT_B65 (or every block, with none named) is played, and ST.all() is red by name for one that did not end.
   if(want('A'))ST.play('A',blockA);
