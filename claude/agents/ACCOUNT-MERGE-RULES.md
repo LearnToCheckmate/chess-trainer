@@ -58,14 +58,14 @@ measurement, 23 Dec 2026, on the tree before AC12). Twenty puzzles are about nin
 2. Wait longer between backups while he is busy (one in 30 seconds instead of one 2.5 seconds after each change), and send at once when the app goes to the back.
 3. A small document with the time of the last change, read first; the large one only when another phone has been there.
 
-## Later: his pasted games in the account
+## Next: his pasted games in the account (job AC16)
 
-They are on one phone only, and `Sign out` with "Remove my data" ends them (the sheet and the privacy page say so since AC13). What it would take to keep them in the account:
+They are on one phone only, and `Sign out` with "Remove my data" ends them (the sheet and the privacy page say so since AC13). What it takes to keep them in the account:
 
-- **Size.** A phone keeps up to 200 (`PASTE_MAX`), each up to 8,000 letters (`PASTE_LONG`); a chess.com game with its clock times is about 3,000. So 200 games are about 600 KB and at most
-  1.6 MB, and the one account document may hold 900 KB in all. They do not fit in it: they need a document each, `users/{uid}/pasted/{id}`.
-- **Traffic.** One write for a game pasted, reviewed or removed. A new phone reads all of them once, a known one only those changed since its last read (a time in each document).
-- **Merge.** By the game's own id, a union. A removal stays as a small document without the game, so that the other phone removes it too.
-- **What else changes.** One rule in `firestore.rules`; three calls in `index.html` (save, list, remove); `Delete account` removes them as well; the privacy page and the Sign out sheet move
-  them to the other list; gates 441, 473 and 498.
+- **Size.** A phone keeps up to 200 (`PASTE_MAX`), each up to 8,000 letters (`PASTE_LONG`); a chess.com game with its clock times is about 3,000. The newest 20 are about 60 KB, at most 160, and
+  fit in the one account document (900 KB in all). All 200 are about 600 KB, at most 1.6 MB, and do not: they would need a document each, `users/{uid}/pasted/{id}`.
+- **Traffic.** In the one document they go down and up with every change he makes, so the first of the three ways above should come with them or before them.
+- **Merge.** By the game's own id, a union, with a mark for each one removed, as the drill's cards have (`SYNC_SETS`).
+- **What else changes.** The privacy page and the Sign out sheet move them to the other list; gates 441, 473 and 498. With documents of their own also a rule in `firestore.rules`, three calls
+  in `index.html`, and `Delete account`, which has to remove them.
 - **The game in progress stays on the phone.** Each phone has its own, and the account could hold only one of them (PL10).
