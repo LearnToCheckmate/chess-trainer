@@ -20,6 +20,7 @@
 //  h        the server's own grader (functions/review-core.gen.js) on the same stored numbers gives the same accuracy.
 // KNOW ITS LIMIT: the fixture's evaluations were recorded on build #550; RV52 (a forced reply, a doubtful score) has changed a few since. chess.com's formula is not published, so the
 //   distance is measured and not explained; the furthest side (chess.com 62.3) has one Miss and two Inaccuracies by our grades.
+// CONTROL-RECORD: 032b2cb2 2026-12-23 total=14 red=5 scope=env:CT_G131_NODE=1 how=#557 batch 18 B6 RV66, the Node half (no screen) on a chess.jsx whose ACC_CAP is 100 and not 18 (CT_SRC): a, b, c red (7.87 away, 197 within 5, the furthest 39.6) and both h lines (the server's copy keeps the rule); with the book moves left out of the count 5 red (4.59, 251, 32.3, d's precondition, and 33 of 886 book moves raise the number); with the engine's own move charged 2 red (e and h)
 const L=require('../lib');const RV=require('../drive/review');
 const fs=require('fs'),path=require('path');
 const E=require('../engine-extract');
