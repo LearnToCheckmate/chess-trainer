@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index c8efd2c4..f5bff18f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11835,5 +11835,5 @@ function AppMain(){
+       if(!rm){freeSet({busy:false,over:true});repaint();return;}
+       const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);
+-      const off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||'');
++      const off2=false;
+       const hint=(fromEngine&&pv.length>1)?pv[1]:null;
+       setGame(ng2);setLastMv(rm);setOpenStep(Math.min(line.length-1,hist2.length-1));

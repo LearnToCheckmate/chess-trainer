@@ -336,11 +336,11 @@ L.run(async()=>{
           L.say(u0,'TC-R82 '+label+' PRECONDITION the 10th solve raised the RANK UP card',{up:u0});
           if(u0){await b.page.waitForTimeout(10000);const u1=await up();
             L.say(u1,'TC-R82 '+label+' the RANK UP card is STILL UP 10s later with no interaction - it explains, so it does not time out',{upAfter10s:u1});
-            let tapped=true;try{await Z.tapBtn(b,/^Continue$/,800);}catch(e){tapped=false;}
+            let tapped=true;try{await Z.tapBtn(b,Z.RANK_STAY,800);}catch(e){tapped=false;}
             const u2=await up();
             L.say(tapped&&!u2,'TC-R82 '+label+' and its Continue control dismisses it',{tapped,upAfter:u2});}
         }
-        try{await Z.tapBtn(b,/^Continue$/,800);}catch(e){}
+        try{await Z.tapBtn(b,Z.RANK_STAY,800);}catch(e){}
         /* RE-KEYED [batch 18 LY26]: the verdict is in the white bubble; the news is found in its text node and counted against the bubble's own scroller, at rest */
         const r=await b.page.evaluate(()=>{const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^🎉/.test((e.textContent||'').trim()));if(!bub)return null;
           const box=[bub,...bub.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||bub;box.scrollTop=0;const br=box.getBoundingClientRect();const txt=(bub.textContent||'');

@@ -418,7 +418,8 @@ NOT MEASURED
   start.
 - GitHub Pages' and Google's real response headers: this machine's proxy refuses both hosts. The Firebase files in run V are version 10.12.2
   from the npm package, gzipped by the test server; connection set-up time to either host is not in any run.
-- Sign-in, sync and a sign-in redirect coming back with the Firebase files loaded after Home. Only the time was measured.
+- Sign-in, sync and a sign-in redirect coming back with the Firebase files loaded after Home. Only the time was measured. Shown since, with the
+  files stubbed: section 12.3.
 - What the sw.js fix does to Home on a line that beats the 3 s (section 10, item 2). Measured since: section 12.1.
 - The art cut on screen with an optional piece set chosen, and any gate on any cut bundle. The prototypes were timed, and photographed 2.5 s
   after Home at T0, where the baseline, the piece-set cut and the all-data cut gave the same picture byte for byte (`a43befbdba6c`).
@@ -463,8 +464,8 @@ visits.js are run V, swline.js is run N, blocks.js and joint.js count section 9)
 
 ## 12. Stage 2: what was built instead of a split
 
-Three of the changes this study found, each its own commits: the service worker's wait (part A), the lessons loader (part B) and, on a branch of
-its own, the Firebase files after Home (part C).
+Three of the changes this study found, each its own commits: the service worker's wait (part A), the lessons loader (part B) and the Firebase
+files after Home (part C).
 
 ### 12.1 Part A: the service worker's 3 seconds count the whole file (sw.js)
 
@@ -524,5 +525,46 @@ then come by themselves when the line is back; he does not have to close the app
 A lesson tapped and then left (Not now, or the tab bar) no longer opens by itself when the lessons arrive later. The notice lies over the screen
 under the tab bar, so neither the bar nor any board moves. It is 0.6 KB of app.js on the wire.
 
-Gate 434: every way back at 375x761, and the words and buttons at 320x568 (Classic and Medieval), on a laptop and sideways. @@G434@@
+Gate 434: every way back at 375x761, and the words and buttons at 320x568 (Classic and Medieval), on a laptop and sideways. Its two browser runs
+before the merge read every line about the app green; what was red in them the gate had caused itself, first by refusing the service worker's file
+(a console line), then by letting the real worker in, whose install asks for the lessons too. Its browser has no worker now. The counts of the run on
+the merged tree stand in its header.
 Picture: `claude/agents/shots/434-lessons-did-not-load-kunal761.png`.
+
+### 12.3 Part C: the Firebase files come after Home (index.html; three button labels in chess.jsx)
+
+What a player notices: on a FIRST visit Home is up 0.9 s sooner. On a phone with an account nothing changes: its files are in its cache and it
+asks for them where it does today. A tap on Sign in before the files are in is kept: the button says "Opening sign-in…" and Google's page
+opens when they are.
+
+The four files are asked for once Home is drawn. They are asked for at once, beside app.js as today, when the start needs them: the phone has an
+account (ct_owner in its storage, so its sync and its Pro look come no later), an invite (?g=), a server review's link (?review=) or a sign-in
+coming back from Google by redirect. And any call that needs them asks for them itself.
+
+The page's bridge answered 23 calls with "cloud-not-ready" until the files had run. Each now waits, up to 20 s, and is made once with its own
+arguments; it answers "cloud-not-ready", with the message the app has today, only when the files cannot be loaded. Seven more were watches that
+did nothing if they came early; each is now made when the files are in, unless it was stopped before that.
+
+Timed on one line (1.6 Mbit/s, 150 ms, CPU 4x; run c-time, load 3.0 to 4.6, unless the row says otherwise):
+
+| open | | before | after |
+|---|---|---|---|
+| first visit | Home | 4.53 s (4534, 4415, 4582) | **3.63 s** (3625, 3604, 3805) |
+| first visit | sign-in state known | 5.34 s (5218, 5339, 5561) | 6.50 s (6359, 6560, 6503) |
+| return, a new build, no account | Home | 3531, 3566 | 4177, 3450 |
+| return, nothing new, no account | Home | 1435 | 1241 |
+| return, nothing new, an account (c-acct, load 2.8 to 4.3) | Home | 0.71 s (719, 707, 694, 732) | 0.72 s (713, 664, 799, 730) |
+| the same | sign-in state known | 1.19 s (1356, 1050, 1319, 1069) | 1.02 s (965, 912, 1068, 1067) |
+
+The 4177 is one slow start of the page itself: its first paint came at 888 ms against 268 to 276 in the other three, before anything this part
+changed had run.
+
+Gate 435, with the four files stubbed and held back, refused, or never answering: a first visit (Home first, then the files; also when a
+picture on the page never arrives); two taps on Sign in before they are in (one pop-up, signed in; refused by the browser, one redirect); the
+same in the Home Screen app (one redirect, its mark left); back from Google by redirect, with the account and empty; a returning signed-in
+player's sync, down and up; an invite joined; a server review's link watched; all 23 calls and 7 watches; the files refused, and back; the
+files never answering; and the page and the app from two sides of this change, both ways. 45 lines, all green (bundle f3b92e29cd8a, 16:18Z).
+
+NOT SHOWN: Google itself, a sign-in with the real Firebase files (the timing runs load them, the gate stubs them), and Safari. A browser opens a
+pop-up only for a short time after a tap. If the files take longer than that it refuses, and the app goes on by redirect, as it does today when a pop-up is refused (the gate plays that refusal). How long
+Safari allows is not measured.
