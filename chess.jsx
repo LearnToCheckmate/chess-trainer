@@ -8508,8 +8508,8 @@ const GAL_CARDS=[
     {l:(s)=>(galTall()?'The graph at the top; under the board the three best lines':'Under the board: the three best lines')+(s?', here after '+s+' seconds':''),fn:async(A)=>{await A.review(GAL_OPERA);await galWait(()=>galCt('rev-summary'),20000);GAL.t0=Date.now();A.moves(12);if(!await galWait(()=>galCt('rev-lines'),900))A.eng(true);/* a computer shows the three lines with the engine on */},on:()=>[galTall()?galCt('eval-graph'):galBoard()/* a short phone has no room for the graph on this screen */,galCt('rev-lines')&&galCt('rev-lines').getAttribute('data-state')==='ready'?galAll('[data-ct="rev-line-card"]')[2]:null],max:30000},
     {l:'A best line opened: its words stand whole in a white bubble',fn:()=>galTap(()=>galAll('[data-ct="rev-line-card"]')[0]),on:()=>[galCt('rev-line-bubble'),galBoard()]},
     {l:'The board turned round for Black: the score is still White\u2019s',fn:async(A)=>{await galTap('rev-line-bubble-close');A.turn();},on:()=>[galBoard(),galCt('eval-bar-num')||galCt('eval-bar-h')]}]},
-  {id:'WHY',g:'up',jobs:'RV49,RV50,RV51,RV58,RV61,RV32,RV7',c:'What a review says of a move',steps:[
-    {l:'The why sheet opens under the board, never over it. Here: a swap of queens is not a queen won',fn:(A)=>A.why('swap',3),on:()=>[galCt('rev-why',/takes the queen back/),galBoard()]},
+  {id:'WHY',g:'up',jobs:'RV64,RV49,RV50,RV51,RV58,RV61,RV32,RV7',c:'What a review says of a move',steps:[
+    {l:'Why opens in the white bubble under the board, its tail at the move. Here: a swap of queens is not a queen won',fn:(A)=>A.why('swap',3),on:()=>[galCt('rev-why',/takes the queen back/),galCt('rev-grade-tail'),galBoard()]},
     {l:'A pawn that becomes a queen is said first',fn:(A)=>A.why('queen',2),on:()=>[galCt('rev-why',/makes a new queen/),galBoard()]},
     {l:'A blunder names what is lost first: the queen, to the knight',fn:(A)=>A.why('lost',2),on:()=>[galCt('rev-why',/queen on d5 can be taken/),galBoard()]},
     {l:'Double check and mate next move: the sentence leads with the mate',fn:(A)=>A.why('dbl',3),on:()=>[galCt('rev-why',/double check, and mate comes next move/),galBoard()]}]},
@@ -8548,7 +8548,8 @@ const GAL_CARDS=[
   {id:'STA',g:'sw',jobs:'TS9,TS3,TS1,PZ14,LY30',c:'Tactics and Strategy, sideways',steps:[
     {l:'Tactics sideways: one line at the top, the task in its card, the buttons at the foot',fn:(A)=>{A.learn('tactics');},on:()=>[galCt('tactics-board'),galCt('tactics-bar'),galCt('tactics-idea'),galCt('tactics-row'),galCt('tactics-count-row')]},
     {l:'Strategy sideways: the lesson whole in its bubble; on the first idea Previous is faded, it does not go round',fn:()=>galTap('tactics-tab-strategy'),on:()=>[galCt('tactics-lesson'),galCt('tactics-board'),galCt('strat-count'),galCt('strat-prev')]}]},
-  {id:'SPU',g:'sw',jobs:'LY25,PZ13,PZ14,LY26,LY12',c:'Puzzles and the drill, sideways',steps:[
+  {id:'SPU',g:'sw',jobs:'PZ16,LY25,PZ13,PZ14,LY26,LY12',c:'Puzzles and the drill, sideways',steps:[
+    {l:'One goal for the day on every screen: Puzzles counts Today, of 3, as Home does',fn:(A)=>{A.puzzles();},on:()=>[galLeaf(/^\d of 3$/),galCt('pz-tier-title')]},
     {l:'A puzzle sideways: the buttons, then Previous and Next. Next is faded: it is the last of its rank',fn:async(A)=>{A.lastPuzzle();const e=await galWait(()=>galCt('pz-next'),8000);await galSleep(300);if(e&&!galSee(e)){e.scrollIntoView({block:'end'});await galSleep(200);}},on:()=>[galBoard(),galCt('pz-row'),galCt('pz-next'),...galRoom(galCt('pz-card'))]},
     {l:'Its hint opens in a bubble beside the board',fn:()=>galTap('pz-hint'),on:()=>[galCt('pz-msg'),galBoard(),...galRoom(galCt('pz-row'))]},
     {l:'The mistakes drill ends the same way',fn:(A)=>{A.mistakes();},on:()=>[galBoard(),galCt('drill-row'),galCt('drill-count'),...galRoom(galCt('pz-card'))]}]},
@@ -8556,10 +8557,11 @@ const GAL_CARDS=[
     {l:'New game sideways is two halves at full size: who you play, and how',fn:(A)=>{A.setup();},on:()=>[galCt('setup-opp-online'),galCt('setup-opp-computer'),galCt('setup-opp-human'),galCt('setup-color-w'),galCt('setup-color-b'),galCt('setup-coach'),galCt('setup-time'),galCt('setup-start')]},
     {l:'A game sideways: the board as tall as the screen, both players and clocks beside it',fn:async(A)=>{galPut(KEPT_KEY,GAL_MATE());A.home();await galSleep(400);await galTap('home-kept');},on:()=>[galBoard(),galCt('pbar-top'),galCt('pbar-bottom')]},
     {l:'Checkmate: the result over the middle of the board, and Review and Rematch in the row',fn:()=>galMove('h5','f7'),on:()=>[galCt('result-card'),galCt('play-review'),galCt('play-rematch')],rest:200}]},
-  {id:'SOU',g:'sw',jobs:'SC3,AC8,HM10,AC7,AC9',c:'Signed out',steps:[
+  {id:'SOU',g:'sw',jobs:'SC3,AC8,HM18,PZ16,HM10,AC7,AC9',c:'Signed out',steps:[
     {l:'Signed out, Scan with camera opens a small pop-up that says why to sign in',fn:async(A)=>{A.setup();await galTap('scan-camera');},on:()=>[galCt('scan-signin',/Sign in to scan a board/)]},
     {l:'Friends does the same, with its own words',fn:async()=>{await galTap('scan-signin-no');await galTap(/Friends$/);},on:()=>[galCt('scan-signin',/Sign in to add friends/)]},
-    {l:'The Coach says which free look this is',fn:async(A)=>{await galTap('scan-signin-no');A.home();await galSleep(400);if(await galWait(()=>galBtn(/(open|PRO)$/),1500))await galTap(/(open|PRO)$/);else GAL.api.coachLook();/* the smallest sideways Home has no room for the Coach's line */},on:()=>[galLeaf(/^Free look 1 of 3$/)]},
+    {l:'Home\u2019s line now says what it opens: Your coach, today\u2019s plan',fn:async(A)=>{await galTap('scan-signin-no');A.home();},on:()=>[galCt('home-today'),galLeaf(/^Your coach: today.s plan$/)||(window.innerWidth<700?galCt('home-tiles-row'):null)/* the smallest sideways Home has no room for the Coach's line */]},
+    {l:'And it opens the Coach: the day\u2019s count is Home\u2019s, and it says which free look this is',fn:async()=>{if(galLeaf(/^Your coach: today.s plan$/))await galTap(()=>galLeaf(/^Your coach: today.s plan$/).closest('button'));else GAL.api.coachLook();},on:()=>[galLeaf(/^Free look 1 of 3$/),galLeaf(/^Today \d of 3: /)]},
     {l:'A locked style says why first: Pro is coming, and there is nothing to buy yet',fn:async(A)=>{A.home();await galSleep(300);A.styles();await galTap(/Bright, rounded and friendly/);},on:()=>[galCt('acct-why'),galLeaf(/^Account$/),galAll('button',/^Close$/)[0]]},
     {l:'That sheet scrolled to its end: its title and its close stay where they are',fn:async()=>{const e=await galWait(()=>galCt('acct-why'),4000),b=e&&e.parentElement;if(b)b.scrollTop=b.scrollHeight;},on:()=>[galCt('pro-coming'),galLeaf(/^Account$/),galAll('button',/^Close$/)[0]]}]},
   {id:'BRX',g:'sw',jobs:'BR2,BR3,BR6,BR7,BR9,BR12',c:'Your brilliant moves',steps:[
@@ -16628,7 +16630,7 @@ function AppMain(){
     const lesson=async(n,keep)=>{await galWait(()=>_libReady,9000);const j=LIB.findIndex(o=>o.name===n);if(j<0)throw new Error('no lesson called '+n);go('learn');selectOpening(j,keep?undefined:{card:1}/* LS18: at its start, and its place not kept, except where the step is about the place */);if(await galWait(()=>galBtn(/^Got it/),1500))await galTap(/^Got it/);return j;};
     return {board:()=>boardRef.current,flip:()=>!!flipRef.current,home(){clear();setHomeScreen(true);},busy(){return !!analyzing;},setup(){go('play');setPlaySetup(true);},look(){clear();setLookOpen(true);},learn(g){go('learn');setLearnGroup(g);},lesson,demoAt(k){setDemoPlaying(false);setDemoPly(k);},
       async practice(n){const j=await lesson(n);await galSleep(300);GAL.api.start(j);await galSleep(500);},start(j){setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);},
-      puzzle(i,t){go('puzzle');pzEnterBrowse(i,t);},lastPuzzle(){go('puzzle');pzEnterBrowse(PZ_TIERS[0].end-1,0);},
+      puzzle(i,t){go('puzzle');pzEnterBrowse(i,t);},puzzles(){go('puzzle');setPzView('roadmap');},lastPuzzle(){go('puzzle');pzEnterBrowse(PZ_TIERS[0].end-1,0);},
       /* practice, played to its end by the book's own moves */
       due(){return learnPhase==='practice'&&openStep<learnLine.length?learnLine[openStep]:null;},step(){return openStep;},ready(){return !freeSt.busy;},engine:()=>ensureAna(250),read(){return analyzing?progress+' '+anaCur:'';},
       async playOut(){for(let k=0;k<20;k++){const s=GAL.api.due();if(!s)return;const g=gameRef.current;const mv=getLegal(g).find(m=>cleanSAN(toSAN(g,m,applyMove(g.board,m)))===cleanSAN(s));if(!mv)return;const n=GAL.api.step();await galMove(rc2sq(mv.fr,mv.fc),rc2sq(mv.tr,mv.tc));await galWait(()=>GAL.api.step()!==n,2500);await galWait(()=>!GAL.api.due()||gameRef.current.turn===g.turn,2500);await galSleep(150);}},mistakes(){go('puzzle');startMistakes();},brill(){go('puzzle');startBrilliant();},

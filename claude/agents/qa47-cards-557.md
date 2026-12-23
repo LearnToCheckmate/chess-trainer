@@ -36,9 +36,9 @@ so nothing he owes a look on is dropped. "Trimmed" means the card keeps its id w
 | KEV | removed | QA35 PASS: it opened and ran on his phone; the comparison itself needs chess.com beside it | RV12, RV22: hands-on HND-CC (already there) |
 | LNG | removed as a card | RV18 FAIL (stalled at 68 of 103), fixed this batch | RV18: WAI-1 starts that review and RDY-1 shows it finished |
 | SDW | removed | LY2, QA10 PASS | LY5, LY10: SRE. LY12: SLE, SPU. RV40: SRE-4 (the three best moves) |
-| SPZ | removed | QA10 PASS | PZ13 sideways: SPU-2 |
+| SPZ | removed | QA10 PASS | PZ13 sideways: SPU-3 |
 | SRV | removed | LY2 PASS | LY10, RV40: SRE |
-| SBD | removed | replaced | LS9, LY12, PL7, TS1: SLE-1, SPU, SPL-1, STA |
+| SBD | removed | replaced | LS9, LY12, PL7, TS1: SLE-1, SPU, SPL-2, STA |
 | SRW | removed | LY20 PASS | none owed |
 | RVQ | removed | 138 s for one look | RV20: LIS-4 (a Deep review still says Deep after Quick is picked) |
 | RVA | removed | RV41 folded its chips | RV23: LIS-3 |
@@ -64,12 +64,12 @@ example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), s
 | RDY The long review is done | 1. The long review is done: a card says so, over the middle of the board, clear of the top row 2. Its summary starts with the coach’s take: the toughest moment is the one that cost the most | LY22 RV18 RV44 RV53 |
 | MIS Practice your mistakes | 1. Practice your mistakes, on the list of your games, says how many are due today 2. The drill’s kinds of mistake are as tall as a button; the empty ones share one faded chip 3. The mistakes drill: Hint says what is on the board 4. A small slip is answered with what it gives away, and the bar shows it, the drill’s name beside the bar 5. The right move, then Next: a drill of one card has its own last words 6. With nothing due the row stays on the list, faded, and a tap says when the next card comes back | DR6 DR9 DR10 DR4 DR3 DR7 DR8 LY26 |
 | MOV The move screen of a review | 1. The graph at the top; under the board the three best lines 2. A best line opened: its words stand whole in a white bubble 3. The board turned round for Black: the score is still White’s | RV5 RV14 RV25 RV29 RV39 RV9 RV47 |
-| WHY What a review says of a move | 1. The why sheet opens under the board, never over it. Here: a swap of queens is not a queen won 2. A pawn that becomes a queen is said first 3. A blunder names what is lost first: the queen, to the knight 4. Double check and mate next move: the sentence leads with the mate | RV49 RV50 RV51 RV58 RV61 RV32 RV7 |
+| WHY What a review says of a move | 1. Why opens in the white bubble under the board, its tail at the move. Here: a swap of queens is not a queen won 2. A pawn that becomes a queen is said first 3. A blunder names what is lost first: the queen, to the knight 4. Double check and mate next move: the sentence leads with the mate | RV64 RV49 RV50 RV51 RV58 RV61 RV32 RV7 |
 | GIP Look at a game while you play it | 1. In a game, More then Analyze: the moves so far, the opening they reached, and Back to your game 2. Back to your game: the same board and moves, and both clocks as they were | PL12 PL8 PL13 |
 | LIS Your games | 1. Your games sit higher: adding games is one folded row. !! is the other player’s brilliant move; faint counts are a first guess 2. New games come in while you read: the list stays still, and a button says how many 3. Add games, opened: both accounts were read again as you came in 4. Filter, then Won: only the games you won. A Deep review still says Deep after Quick is picked | RV41 RV28 RV19 RV20 RV60 RV24 RV30 SP3 RV48 RV33 RV23 RV27 |
 | SWP Your games still being played | 1. A game still being played opens at its last move; the dots say it is 1 of 3 2. A finger across the board goes to the next one, 2 of 3 | RV46 RV37 |
 
-### iPhone sideways (11 cards, 41 steps)
+### iPhone sideways (11 cards, 43 steps)
 
 | card | steps, in the words on the bar | jobs |
 |---|---|---|
@@ -78,9 +78,9 @@ example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), s
 | SWH Brilliant or not | 1. Your 26...Qxa2, the queen given up: Brilliant in a Quick review 2. The same move in a Deepest review: still Brilliant 3. A bishop that only offers a trade is a good move, not a brilliant one 4. b6+ is the only move that holds the draw. It was called a slip; now it has the ! of a great move | BR10 BR14 RV52 |
 | SLE A lesson, sideways | 1. A lesson sideways: the board as tall as the screen, the note in a bubble, the buttons at the foot 2. Practice sideways: the same places 3. A lesson learned: its card goes by itself after 3 seconds, and one row of move buttons stays 4. A side line says its name in the title, and Main line, in the place of the count, goes back 5. Rook & Knight Mate: the king picks its own replies, and a winning move that is not the book’s is kept | LS12 LS9 LS17 LS22 LS26 LY12 LY30 |
 | STA Tactics and Strategy, sideways | 1. Tactics sideways: one line at the top, the task in its card, the buttons at the foot 2. Strategy sideways: the lesson whole in its bubble; on the first idea Previous is faded, it does not go round | TS9 TS3 TS1 PZ14 LY30 |
-| SPU Puzzles and the drill, sideways | 1. A puzzle sideways: the buttons, then Previous and Next. Next is faded: it is the last of its rank 2. Its hint opens in a bubble beside the board 3. The mistakes drill ends the same way | LY25 PZ13 PZ14 LY26 LY12 |
+| SPU Puzzles and the drill, sideways | 1. One goal for the day on every screen: Puzzles counts Today, of 3, as Home does 2. A puzzle sideways: the buttons, then Previous and Next. Next is faded: it is the last of its rank 3. Its hint opens in a bubble beside the board 4. The mistakes drill ends the same way | PZ16 LY25 PZ13 PZ14 LY26 LY12 |
 | SPL A game, sideways | 1. New game sideways is two halves at full size: who you play, and how 2. A game sideways: the board as tall as the screen, both players and clocks beside it 3. Checkmate: the result over the middle of the board, and Review and Rematch in the row | PL9 PL7 LY1 LY27 |
-| SOU Signed out | 1. Signed out, Scan with camera opens a small pop-up that says why to sign in 2. Friends does the same, with its own words 3. The Coach says which free look this is 4. A locked style says why first: Pro is coming, and there is nothing to buy yet 5. That sheet scrolled to its end: its title and its close stay where they are | SC3 AC8 HM10 AC7 AC9 |
+| SOU Signed out | 1. Signed out, Scan with camera opens a small pop-up that says why to sign in 2. Friends does the same, with its own words 3. Home’s line now says what it opens: Your coach, today’s plan 4. And it opens the Coach: the day’s count is Home’s, and it says which free look this is 5. A locked style says why first: Pro is coming, and there is nothing to buy yet 6. That sheet scrolled to its end: its title and its close stay where they are | SC3 AC8 HM18 PZ16 HM10 AC7 AC9 |
 | BRX Your brilliant moves | 1. Your brilliant move, played for you: marked on its square, and the bubble says what kind it is 2. The round Play button plays its line out on the board 3. A weak move after it is named, with why, and the arrow takes you back 4. Show move explains the move, not only its squares | BR2 BR3 BR6 BR7 BR9 BR12 |
 | PAS A game you paste | 1. A pasted game with a mistyped move says where the reading stopped, above the accuracy 2. A game full of notes inside notes is read move for move 3. Pasted games stay in your list, marked Pasted, each with its own remove button | RV54 RV55 RV57 |
 | HED One header on every screen | 1. Friends: the way back at the left, the title, the menu at the right; your short name for others to add you by 2. Play nearby: the same header 3. Tournaments: the same header 4. The Coach: the same header 5. Achievements: the same header | LY24 LY3 ON4 HM7 |
@@ -93,10 +93,10 @@ are the phone's own: WAI and RDY (the long review and its card), SWP (a finger a
 | recording item | cards | steps | plays for | seconds a card |
 |---|---|---|---|---|
 | iPhone upright | 13 | 48 | 4 min 28 s | LES 19, WAI 7, LSL 24, KEP 21, TAC 33, PUZ 29, RDY 11, MIS 34, MOV 15, WHY 20, GIP 11, LIS 21, SWP 9 |
-| iPhone sideways | 11 | 41 | 3 min 43 s | WEL 13, SRE 19, SWH 18, SLE 36, STA 10, SPU 13, SPL 15, SOU 22, BRX 29, PAS 14, HED 21 |
-| the computer screen | 9 | 41 | 3 min 41 s | LES 19, LSL 24, KEP 21, TAC 33, PUZ 29, MIS 34, MOV 15, WHY 20, LIS 21 |
+| iPhone sideways | 11 | 43 | 3 min 55 s | WEL 13, SRE 19, SWH 18, SLE 36, STA 10, SPU 18, SPL 15, SOU 28, BRX 29, PAS 14, HED 21 |
+| the computer screen | 9 | 41 | 3 min 42 s | LES 19, LSL 24, KEP 21, TAC 33, PUZ 29, MIS 34, MOV 15, WHY 20, LIS 21 |
 | iPad upright (parked, a replay) | 13 | 48 | 4 min 20 s | LES 19, WAI 7, LSL 24, KEP 21, TAC 33, PUZ 29, RDY 11, MIS 34, MOV 15, WHY 20, GIP 11, LIS 21, SWP 9 |
-| iPad sideways (parked, a replay) | 11 | 41 | 3 min 35 s | WEL 13, SRE 19, SWH 18, SLE 36, STA 10, SPU 13, SPL 15, SOU 22, BRX 29, PAS 14, HED 21 |
+| iPad sideways (parked, a replay) | 11 | 43 | 3 min 47 s | WEL 13, SRE 19, SWH 18, SLE 36, STA 10, SPU 18, SPL 15, SOU 28, BRX 29, PAS 14, HED 21 |
 
 Worked out from the holds in the app and the time each step took to come up on the card walks of 23 December (headless Chromium, 375x761 and 761x375); his
 phone brings a step up sooner. RDY counts 1.5 seconds: the long review has run behind the four cards before it, and the step waits only if it is not done yet.
@@ -112,7 +112,7 @@ strict. 468 is `gates/regress/468-gallery-cards-play-on-an-example-copy.js`; its
 | 250 | TC-GL-020 the card is in the queue | 468 gal-m (every step of every card is read, and no line of the gate is about a step that is gone); 15's pin of the 24 ids in order |
 | 250 | TC-GL-021 every step's caption showed, in order, with the words that name its check | 468 gal-b (each step's own words, SAY) and gal-d (order) |
 | 250 | TC-GL-023 it plays over the screen its caption names | 468 gal-b: each named thing drawn, under its own centre, nothing over it, on both phones (250 asked for a match anywhere in the page) |
-| 250 | TC-GL-024 no lesson opening sheet over the lesson (QA37) | 468 gal-b NOINTRO on LES-1, LES-2, LSL-2, LSL-3, SLE-1, SLE-2 and SLE-4 |
+| 250 | TC-GL-024 no lesson opening sheet over the lesson (QA37) | 468 gal-b NOINTRO on LES-1, LES-2, LSL-2, LSL-3, SLE-1, SLE-2 and SLE-5 |
 | 250 | TC-GL-022 the card reaches its end and the bar goes | 468 gal-d (RECORDING COMPLETE) and gal-h (the app starts again, no bar) |
 | 250, 328, 362, 373, 374, 393, 419, 420 | zero app errors | 468 gal-n, in every block |
 | 328 | TC-R555pz-a the card reaches the solve | 468 gal-b PUZ-5 (the rank up card stands only after the solve) |
