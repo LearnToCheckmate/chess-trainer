@@ -46,7 +46,7 @@ function at(){const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>0
   const c=/(?:Puzzle )?(\d+) of (\d+)/.exec(t)||/(\d+)\s*\/\s*(890)\b/.exec(t);const r=/(Novice|Apprentice|Student|Adept|Skilled|Expert|Master|Grandmaster)\s+(\d+)\/(\d+)/.exec(t);
   return {up,n:c?+c[1]:null,of:c?+c[2]:null,tier:r?r[1]+' '+r[2]+'/'+r[3]:null,free:/Free play/.test(t),t:t.slice(0,160)};}
 L.run(async()=>{
-  for(const geo of GEOS){const P=geo+' ';const b=await L.launch(L.geoOpts({geo,name:'454-'+geo,store:{}}));await b.open();
+  for(const geo of GEOS){const P=geo+' ';const b=await L.launch(L.geoOpts(Object.assign({geo,name:'454-'+geo,store:{}},process.env.CT_G454_SHOT?{dpr:2}:{})));await b.open();
     const rd=()=>b.page.evaluate(card),here=()=>b.page.evaluate(at);
     const press=async(c,re,ms)=>{const q=c&&c.btns.find(x=>re.test(x.t));if(!q)return false;await b.page.mouse.click(q.x,q.y);await b.settle(ms||900);return true;};
     // the tenth Novice solve, from the Journey's own button

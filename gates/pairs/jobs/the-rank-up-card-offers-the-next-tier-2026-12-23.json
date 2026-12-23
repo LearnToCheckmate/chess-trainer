@@ -1,6 +1,6 @@
 {
  "job": "the-rank-up-card-offers-the-next-tier-2026-12-23",
- "about": "PZ12 (#557, batch 18 B13; his question 254, pick A, Wed 23 Dec): the Rank up card's main button starts the next rank's puzzles at its first unsolved one, a quieter one under it stays where he is, and on the last rank the card keeps Continue. Gate 454, every line: his phone (375x761 with 51,31) also plays the card with three of the next rank's puzzles solved, in Free play and on the last rank; 320x568 and his phone sideways (761x375) run the card, Start and Stay. NOT COVERED: a rank reached by an online puzzle (it raises the same card), and his look on his phone.",
+ "about": "PZ12 (#557, batch 18 B13; his question 254, pick A, Wed 23 Dec): the Rank up card's main button starts the next rank's puzzles at its first unsolved one, a quieter one under it stays where he is, and on the last rank the card keeps Continue. Gate 454, every line: his phone (375x761 with 51,31) also plays the card with three of the next rank's puzzles solved, in Free play and on the last rank; 320x568 and his phone sideways (761x375) run the card, Start and Stay. NOT COVERED: a jump of two ranks in one solve (the next rank done in Free play before), and his look on his phone.",
  "gate": "gates/regress/454-the-rank-up-card-offers-the-next-tier.js",
  "checks": [
   "TC-PZ12[a-h] "
