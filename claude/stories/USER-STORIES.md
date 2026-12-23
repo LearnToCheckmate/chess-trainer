@@ -3197,6 +3197,14 @@ As a player using the app from its Home Screen icon, every lesson shows its boar
 - In the Home Screen shell (a layout viewport short by the top inset under a page as tall as the screen), every lesson state's board is at least 90% of the screen's width at 375x812, 320x568, 390x844 and 430x932. (TC-R416, TC-R417)
 - The Puzzles board in the same shell is at least 90% of the width too. (TC-R418)
 
+### US-R304 On an iPad the lesson board fills the width, and Tactics' pieces fill their squares
+*Added in batch 18 (#557, builder seat B13), jobs/ipad-lesson-board-and-tactics-pieces-fill-their-room-2026-12-23 (LY33): one of the app audit's other fixes Kunal picked on question 267, 23 Dec 2026, from its findings A5-08 and A6-10 - "The lesson board on tablets is sized as Tactics' is, from the room really left under its two rows: 820 wide, not 763. Tactics and Strategy size each piece from its square, without the 37 point cap, so the pieces grow with the board as in Puzzles." Until then an iPad's lesson left 89 points empty under its rows, and a piece on Tactics was a third of its square.*
+As a player on an iPad, a lesson's board is as big as the screen allows, and the pieces on Tactics and Strategy are as big as their squares.
+- Upright, the lesson's board is the screen's width, as Tactics' is, with both rows under it whole on the screen and no scrolling, in the browser and from the Home Screen icon. (TC-LY33b, TC-LY33c, TC-LY33e)
+- It stays the same size in the same place from the demo to the end of practice. (TC-LY33d)
+- On Tactics and Strategy a piece fills at least nine tenths of its square, upright, sideways and on a computer. (TC-LY33f)
+- On phones nothing changes. (TC-LY33g)
+
 ### US-R245 In lesson practice a right move's line starts with my place in the lesson
 *Added #553 B3, jobs/lesson-practice-small-defects-2026-11-13, his pick A on Desk card 83 (run-answers orchestrator-B14-Q10-2026-11-24).*
 As a player practising a lesson line on my phone, after a right move I always see where I am, because the count comes before the move and its note, which may be cut short.
