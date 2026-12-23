@@ -1,0 +1,53 @@
+{
+ "job": "covered-screens-cannot-be-reached-by-the-tab-key-2026-12-23",
+ "about": "HM17 (batch 18, B12): whatever a layer that fills the window covers is switched off for the Tab key, a screen reader and a tap (the browser's inert), by one observer for the whole app; what shows over the layer stays on; and the focus goes back to its control when a sheet closes. Gate 492's TC-HM17 lines: on a computer, 1280x800, with the keyboard alone, Home, the welcome, the menu and Look and feel; the browser's accessibility tree on Home and on Discover; what can and cannot be pressed on Home, the account sheet, the menu, a lesson's sheet, the Review summary and its sheet, and the lessons notice at his phone 375x761, and on Home and the lesson's sheet sideways 812x375. NOT COVERED, said rather than implied: a real screen reader, Safari, a browser with no inert, every one of the app's forty layers, no skin (nothing is drawn).",
+ "gate": "gates/regress/492-a-covered-screen-is-switched-off.js",
+ "env": {},
+ "checks": [
+  "TC-HM17"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "a computer with the keyboard",
+   "match": "^w1280h800 .*TC-HM17"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 .*TC-HM17"
+  },
+  {
+   "name": "his phone sideways",
+   "match": "^w812h375 .*TC-HM17"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "nothing-is-switched-off",
+   "patch": "breaks/492-nothing-is-switched-off.diff",
+   "why": "the defect itself: Tab walks from Home into the Discover page under it, and a screen reader is told of its buttons",
+   "mustFailIn": [
+    "a computer with the keyboard",
+    "his phone 375x761",
+    "his phone sideways"
+   ]
+  },
+  {
+   "name": "what-shows-over-a-layer-goes-too",
+   "patch": "breaks/492-what-shows-over-a-layer-goes-too.diff",
+   "why": "everything beside the layer is switched off, the tab bar that shows over the lessons notice with it: the notice has no way out",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "the-focus-is-not-given-back",
+   "patch": "breaks/492-the-focus-is-not-given-back.diff",
+   "why": "when the menu closes the focus is nowhere, and Tab starts again from the top of the page",
+   "mustFailIn": [
+    "a computer with the keyboard"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index b9135371..93e15790 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7533,3 +7533,3 @@ function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root
+       back.splice(i,1);if(b.over.getAttribute('data-ct')==='home-scroller')continue;   /* leaving Home is a new screen, not a sheet closed */
+-      const a=d.activeElement;if((!a||a===d.body)&&b.el.isConnected&&!b.el.closest('[inert]')&&!(/^(INPUT|TEXTAREA)$/.test(b.el.tagName)&&w.matchMedia('(pointer: coarse)').matches))b.el.focus({preventScroll:true});}};   /* never bring a phone's keyboard back up */
++      const a=d.activeElement;if((!a||a===d.body)&&b.el.isConnected&&!b.el.closest('[inert]')&&!(/^(INPUT|TEXTAREA)$/.test(b.el.tagName)&&w.matchMedia('(pointer: coarse)').matches))return;}};   /* never bring a phone's keyboard back up */
+   const mo=new w.MutationObserver((recs)=>{let go=false;for(const r of recs)for(const n of r.addedNodes){if(n.nodeType!==1||!n.isConnected)continue;
