@@ -3559,7 +3559,7 @@ function reviewText0(a,ctx){
      rook out'. 'White is winning' is not added to a mate.
      A QUICKER MATE THE MOVE PASSED UP, in one or two, is named whatever the grade: 22...Qxb8 took a queen and read no word of 22...Qd2 mate. Each is proven on the board first. */
   const RT_N=['','one','two','three','four','five'],isPP=(x)=>/^the passed pawn is /.test(x||''),it=(x)=>isPP(x)?rtCap(x):('It '+x);
-  if(_mv0&&!_mv0.promo){const k=M==='w'?_mv0.tr:7-_mv0.tr;if(k>=1&&k<=5)did=did.map(x=>x==='pushes a passed pawn'?('the passed pawn is '+RT_N[k]+(k===1?' step':' steps')+' from a queen'):x);}
+  if(_mv0&&!_mv0.promo){const k=M==='w'?_mv0.tr:7-_mv0.tr;if(k>=1&&k<=5&&did.indexOf('pushes a passed pawn')>=0)did=did.filter(x=>x!=='puts a pawn in the center').map(x=>x==='pushes a passed pawn'?('the passed pawn is '+RT_N[k]+(k===1?' step':' steps')+' from a queen'):x);}
   const _pb=ctx.nextPos&&ctx.nextPos.board,_ck=!!(_pb&&isInCheck(_pb,Ot));
   const _dbl=_ck&&(()=>{const k=findKing(_pb,Ot);let n=0;if(k)for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=_pb[r][c];if(x&&x.c===M&&moveHits(_pb,r,c,k[0],k[1]))n++;}return n>=2;})();
   if(_dbl)did=['is double check'].concat(did).slice(0,2);
