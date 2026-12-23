@@ -3415,6 +3415,16 @@ As a player holding the phone sideways, I pick a colour or a piece set and see i
 - On the smallest phone the board stays whole while the choices scroll beside it. (TC-LY32h)
 - Upright the sheet is as it was. (TC-LY32i)
 
+### US-R312 Sideways, New game shows every choice at full size
+*Added in batch 18 (#557, builder seats B3 and B5), jobs/smallest-text-is-12-points-board-letters-grow-with-the-board-2026-12-21 (LY27, its gap of 23 Dec): Kunal's answer A on question 268, "two halves", picked on pictures. Until then the sheet was one narrow column shrunk to 75 to 86 in a hundred, so its words were 9 to 10.4 points on the glass and its buttons 33 to 38.*
+As a player holding the phone sideways, I set up a game without peering at small words, and Start game is always under my thumb.
+- The six opponents and the two scan buttons are at the left; White or Black, Coach mode, Time and Start game are at the right. (TC-LY27n)
+- Every word is 12 points or more and every button 44 or more, and nothing is shrunk. (TC-LY27l, TC-LY27m)
+- Nothing scrolls and no words are cut. On the smallest phone the choices alone may scroll when a long note or the way back to a game takes a line. (TC-LY27o)
+- Start game stays in one place whichever opponent I pick, on the opponent screen, over a game I have not finished and from Review. (TC-LY27q)
+- Nothing is in a side strip or under the home bar. (TC-LY27p)
+- Upright, and in a computer window, the sheet is as it was. (TC-LY27r)
+
 ### US-R260 The Play moves panel's step buttons are easy to hit when the phone is sideways
 *Added #554 B2, jobs/sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25 (filed by #553 seat B2).*
 As a player with the phone sideways, a tap on or just beside the First, Previous, Next or Last move buttons under the move list steps the game; each takes a tap over at least 44 points of height though it is drawn 30 tall, and the rail and the board do not move.
