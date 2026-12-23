@@ -25,13 +25,15 @@
 //  TC-HM16-k from an iPhone's Home Screen (navigator.standalone) nothing changes: the history is as long as it was through the whole walk, and the arrows work.
 //  TC-HM16-l a game against the computer: Back goes Home without a question, the game is offered there and opens as it was, every piece, move and clock bar.
 //  TC-HM16-m the same for two players. n its analysis: Back from the review of the game in progress is the game again.
-//  TC-HM16-o an analysis board: with nothing tried Back goes to the moves; with a move on it the first Back asks and the move stays, the second goes.
+//  TC-HM16-o an analysis board: with nothing tried Back goes to the moves; with a move on it the first Back asks and the move stays, the second goes; and the
+//            next board with a move on it asks again, however soon.
 //  TC-HM16-q an online game with a clock running: the first Back asks and the board stays, the second goes Home, and nothing was sent about the game.
-//  TC-HM16-r while a review runs Back asks as Stop does, once more puts the question away, the review runs on; Stop review goes to the list.
+//  TC-HM16-r while a review runs Back asks as Stop does, once more puts the question away, the review runs on; Stop review goes to the list. A review that
+//            stopped by itself (its engine failed) is left at once, for the list.
 //  TC-HM16-p DENOMINATOR for the buttons: over the whole walk no step was added more than a tap's own time after a tap, and none between a Back and the next tap.
 //  TC-HM16-s NODE the order of the screens on seventeen walks, among them the ones no sheet of this gate reaches (Home straight to a lesson, a late lesson library).
 //  and zero app errors.
-// CT_G471_ONLY=A,B,C,D,E,F,G,N runs some blocks (A: a to d; B: k; C: j; D: i, f; E: e, g, h; F: l to q; G: r; N: s), CT_G471_GEOS the sizes of A. A part is never the
+// CT_G471_ONLY=A,B,C,D,E,F,G,N runs some blocks (A: a to d; B: k; C: j; D: i, f; E: e, g, h, and of r a review that stopped by itself; F: l to q; G: r; N: s), CT_G471_GEOS the sizes of A. A part is never the
 // whole gate.
 const L=require('../lib');const R=require('../drive/review'),K=require('../drive/kept'),P=require('../drive/play'),H=require('../drive/lesson');const fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G471_ONLY||'A,B,C,D,E,F,G,N').split(','),GEOS=(process.env.CT_G471_GEOS||'kunal761,se,w812h375,w1280h800').split(',');
@@ -50,7 +52,7 @@ const STORE=()=>({ct_pool:'3',ct_welcome:'harness',ct_demodone:'1',ct_accts:['cc
 // ── what is in front ──
 const MARKS=[['Home','[data-ct="tile-ic-play"]'],['Discover','[data-ct="disc-ic-openings"]'],['Openings','[data-ct="lib-sec"],[data-ct="lib-filter"]'],['Openings','button','^[\u2654\u265a]'],['the lesson','[data-ct="lesson-close"]'],['its More sheet','[data-ct^="lesson-sheet-"],[data-ct="lesson-more-close"]'],
   ['Tactics','[data-ct="tactics-back"]'],['Puzzles','[data-ct="pz-freeplay"]'],['a puzzle','[data-ct="pz-back"][aria-label="Back to Journey"]'],['the drill','[data-ct="pz-back"][aria-label="Back to Review"]'],['Review','[data-ct="add-games-toggle"]'],
-  ['the summary','[data-ct="rev-summary-back"]'],['the moves','[data-ct="rev-fab"]'],['the analysis board','button','Exit analysis$'],['the lesson\'s own board','button','^\\u2039\\s*Lesson$'],['New game','[data-ct="setup-start"]'],['the game','[data-ct="play-home"]'],['the wait','[data-ct="ana-stop"]'],['its question','[data-ct="ana-stop-ask"]']];
+  ['the summary','[data-ct="rev-summary-back"]'],['the moves','[data-ct="rev-fab"]'],['the analysis board','button','Exit analysis$'],['the lesson\'s own board','button','^\\u2039\\s*Lesson$'],['New game','[data-ct="setup-start"]'],['the opponents','[data-ct="bot-back"]'],['the game','[data-ct="play-home"]'],['the wait','[data-ct="ana-stop"]'],['its question','[data-ct="ana-stop-ask"]'],['the review that stopped','[data-ct="ana-fail-back"]']];
 const FRONT=(marks)=>{const btn=(x)=>x&&x.closest?x.closest('button,[role=button]'):null;
   const hit=(e)=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>=innerWidth||y>=innerHeight)return false;const h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h)||(!!btn(e)&&btn(e)===btn(h)));};
   return [...new Set(marks.filter(m=>[...document.querySelectorAll(m[1])].some(e=>(!m[2]||new RegExp(m[2]).test((e.innerText||'').trim()))&&hit(e))).map(m=>m[0]))];};
@@ -110,7 +112,8 @@ L.run(async()=>{
     await b.ctx.addInitScript(()=>{try{Object.defineProperty(Navigator.prototype,'standalone',{configurable:true,get(){return true;}});}catch(e){}});await b.open();
     try{const on=await b.page.evaluate(()=>navigator.standalone===true);const w=await walk(b),nm=w.map(x=>x[0]),l=w.map(x=>x[1]);const st=await b.page.evaluate(()=>JSON.stringify(history.state));
       L.say(on&&nm.join('|')===WALK.join('|')&&l.every(x=>x===l[0])&&st==='null',q+'k from an iPhone\'s Home Screen the history is as long as it was through the whole walk ('+l.join(', ')+'), so a swipe from the edge has nowhere to go',{on,w,st});
-      await b.tapCt('lesson-more-close',350);const a=[await front(b)];await b.tapCt('lesson-close',450);a.push(await front(b));await b.tapCt('top-back',450);a.push(await front(b));await b.tab('Home');a.push(await front(b));
+      await H.closeSheet(b);const a=[await front(b)];   // upright the sheet has no X: a tap beside it closes it
+      await b.tapCt('lesson-close',450);a.push(await front(b));await b.tapCt('top-back',450);a.push(await front(b));await b.tab('Home');a.push(await front(b));
       L.say(a.join('|')==='the lesson|Openings|Discover|Home'&&(await len(b))===l[0],q+'k and the screens\' own arrows go back as they did: '+a.join(', '),{a,n:await len(b)});
     }catch(e){arm(q+'k ',e);}
     errs(b,q);await b.close();}
@@ -151,8 +154,8 @@ L.run(async()=>{
   // ════════ E: tabs, the drill, a review, and the arrows ════════
   if(ONLY.includes('E')){const q='375x761 '+T;const b=await L.launch(L.geoOpts({geo:'kunal761',dev:false,name:'g471e',store:STORE()}));await b.open();
     // first, because it ends outside the app: only the first page of a launch has nothing of the app before it
-    try{await walk(b);await b.tapCt('lesson-more-close',350);await b.tapCt('lesson-close',450);await b.tapCt('top-back',450);await b.tab('Home');await b.settle(500);const f=await front(b),s=await b.page.evaluate(()=>(history.state||{}).ct),f1=await back(b);
-      L.say(f==='Home'&&s===0&&f1===OUT,q+'e by the screens\' own X and arrows to '+f+' the browser is on the first step again ('+s+'), and one Back is '+f1,{f,s,f1});
+    try{await walk(b);await H.closeSheet(b);await b.tapCt('lesson-close',450);await b.tapCt('top-back',450);await b.tab('Home');await b.settle(500);const f=await front(b),s=await b.page.evaluate(()=>(history.state||{}).ct),f1=await back(b);
+      L.say(f==='Home'&&s===0&&f1===OUT,q+'e by a tap beside the sheet and the screens\' own arrows to '+f+' the browser is on the first step again ('+s+'), and one Back is '+f1,{f,s,f1});
     }catch(e){arm(q+'e ',e);}
     try{await b.open();const o=[];await b.tile('Discover');await b.settle(350);await b.tapText(/^Openings$/,{wait:450});o.push(await front(b));for(const t of ['Puzzles','Review','Play']){await b.tab(t);await b.settle(500);o.push(await front(b));}
       const got=[];for(let i=0;i<5;i++){const f=await back(b,600);got.push(f);if(f===OUT)break;}
@@ -165,7 +168,13 @@ L.run(async()=>{
       if(d1!==OUT){await b.open();await walk(b,3);await H.fwd(b,2);await H.tapAnalyze(b);}
       const l0=await front(b),l1=d1===OUT?OUT:await back(b,700);L.say(l0==='the lesson\'s own board'&&l1==='the lesson',q+'h Analyze this line in a lesson opens '+l0+', and Back is '+l1,{l0,l1});
     }catch(e){arm(q+'h ',e);}
-    errs(b,q);await b.close();}
+    errs(b,q);await b.close();
+    // a review whose engine gave up: there is nothing to ask about, so Back leaves it as its own button does
+    const c=await L.launch(L.geoOpts({geo:'kunal761',dev:false,name:'g471e2',engineFail:'review',store:STORE()}));await c.open();
+    try{await c.tile('Review');await c.settle(1000);const cd=c.page.locator('[data-ct="game-row"]',{hasText:'Boris'}).first();const r=await cd.boundingBox();await c.page.mouse.click(r.x+r.width*0.3,r.y+Math.min(30,r.height/3));await c.page.waitForSelector('[data-ct="ana-fail-back"]',{timeout:45000});await c.settle(400);
+      const f0=await front(c),f1=await back(c,600),f2=f1===OUT?OUT:await back(c,600);L.say(f0==='the review that stopped'&&f1==='Review'&&f2==='Home',q+'r from '+f0+' by itself Back is '+f1+', then '+f2,{f0,f1,f2});
+    }catch(e){arm(q+'r ',e);}
+    await c.close();}
   // ════════ F: nothing is lost ════════
   if(ONLY.includes('F')){const q='375x761 '+T;
     {const b=await L.launch(L.geoOpts({geo:'kunal761',dev:false,name:'g471f1',store:{ct_pool:'3',ct_welcome:'harness',ct_demodone:'1'}}));await b.open();
@@ -185,7 +194,8 @@ L.run(async()=>{
         L.say(a0==='the analysis board'&&a1==='the moves',q+'o an analysis board with nothing tried: Back is '+a1,{a0,a1});
         L.say(f0==='the analysis board'&&!!pp&&!!p0&&pp.sq!==p0.sq&&f1===f0&&!!p1&&p0.sq===p1.sq&&!!n&&n.on&&!n.cut&&n.pt>=12&&f2==='the moves',q+'o with a move tried the first Back asks ("'+(n&&n.t)+'") and the move stays on the board, the second is '+f2,{f0,moved:!!pp&&!!p0&&pp.sq!==p0.sq,f1,n,f2,same:!!p0&&!!p1&&p0.sq===p1.sq});
         await steps(b,q,4,'after a question that Back asked');
-        if(f2==='the moves'){await b.tapCt('rev-fab',700);await b.move('d2','d4',600);await back(b,500);await b.shot('hm16-back-asks-before-tried-moves-go-375x761');}   // the picture, apart from the readings: a second press must come within 4 seconds
+        if(f2==='the moves'){await b.tapCt('rev-fab',400);await b.move('e2','e4',300);const f3=await back(b,400),n3=f3===OUT?null:await b.page.evaluate(NOTE,'Go back again');await b.shot('hm16-back-asks-before-tried-moves-go-375x761');
+          L.say(f3==='the analysis board'&&!!n3,q+'o and the next time it asks again, however soon ('+f3+', "'+(n3&&n3.t)+'")',{f3,n3});}   // on the first tree this board was left without a question: the last one was under 4 seconds old
       }catch(e){arm(q+'o ',e);}
       errs(b,q);await b.close();}
     {const b=await L.launch(L.geoOpts({geo:'kunal761',dev:false,name:'g471f3',store:{ct_pool:'3',ct_welcome:'harness',ct_demodone:'1'}}));await b.ctx.addInitScript(ONLINE);await b.open('index.html?g=ABCDE');
