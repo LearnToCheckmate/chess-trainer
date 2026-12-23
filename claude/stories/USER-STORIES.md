@@ -2968,8 +2968,8 @@ As a player who has just tried the wrong move on a Tactics card, I tap Hint and 
 - It is over no square of the board, it cuts no line of text round it, and the board does not move. (TC-TS5n, TC-TS5q)
 - A second tap, or the bubble's x, puts the hint away and the light goes out. (TC-TS5o)
 - A wrong move with the hint open says why and keeps the hint under the line, in the one bubble. (TC-TS5p)
-### US-R270 Tactics and Strategy reopen where I left off
-*Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time, and Strategy, which has no list, was 11 taps from idea 12.*
+### US-R272 Tactics and Strategy reopen where I left off
+*Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
 As a player who leaves Tactics or Strategy half way, I come back to the tab, the motif and the idea I was on.
 - After Back and Discover, and after the app is closed and opened, the page is on the tab I left, my motif and my idea. (TC-TS7b, TC-TS7c, TC-TS7d)
 - When the motif I left on is solved, the next one I have not solved opens, round to the start; with every motif solved, the one I left on. (TC-TS7e, TC-TS7g)
@@ -2977,7 +2977,7 @@ As a player who leaves Tactics or Strategy half way, I come back to the tab, the
 - A gallery card that opens the page does not move my place. (TC-TS7h, TC-TS7i)
 - A kept place that cannot be read opens the first motif and the first idea. (TC-TS7j)
 
-### US-R271 Tactics plays the win out, not just one move
+### US-R273 Tactics plays the win out, not just one move
 *Added in batch 18 (#557, builder seat B14), jobs/tactics-plays-the-win-out-2026-12-23 (TS6), idea 1 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-11): "On the 7 motifs whose gain comes a move later, the right move is followed by the forced reply and the player plays the follow-up (takes the queen, gives the mate); then the explanation shows. The other 6 motifs stay at one move." Until then the card ended after its first move, while its text described two more.*
 As a player who has found the right first move, I see Black's reply on the board and win the piece, or give the mate, myself.
 - On Fork, Skewer, Double attack, Pawn fork, Double check, Deflection and Decoy, the right move is answered on the board by itself, and the white bubble says it was good and what to do next. (TC-TS6a, TC-TS6b, TC-TS6c)

@@ -8,7 +8,7 @@
 // after a reload, and finds them, and the next unsolved motif when 12 is solved." The lead: "Only his own leaving counts: a gallery card or a link that opens a motif does not move his place."
 // THE ENGINE BRANCH: no engine runs on this page; every launch passes ct_pool '3' and nothing asserted depends on an engine's answer.
 // HOW IT FINDS THINGS (#432: never by a hook this change adds): the place is read as he reads it - which of the two chips Tactics and Strategy is pressed, and the count's own name ('Motif 12 of
-// 13, Decoy: choose a motif', 'Idea 3 of 18, ...'); every control is tapped by its name; the page is left with Back and opened again from Discover's own tile, and the reload is a real one
+// 13, Decoy: choose a motif', 'Idea 3 of 18, ...: choose an idea'); every control is tapped by its name; the page is left with Back and opened again from Discover's own tile, and the reload is a real one
 // (a new page on the same storage). The 13 motifs' squares are read out of the bundle under test, so the solve is his own move on the board. One line reads the store by its key, to hold
 // what a gallery card must not write (TC-TS7i); that key is this change's own, so the same line is also read on the screen (TC-TS7h).
 // WHAT IT ASSERTS, at 375x761 with his insets, at 320x568 and sideways at 812x375 with the real insets:
@@ -36,7 +36,7 @@ const ROWS=(()=>{const src=fs.readFileSync(APP,'utf8');const o=[...src.matchAll(
 /* the place, as the screen says it: the pressed chip of the two, and the count's name */
 const PLACE=()=>{const sh=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
   const all=[...document.querySelectorAll('button,[aria-label]')].filter(sh);const chip=(t)=>all.find(e=>e.tagName==='BUTTON'&&(e.textContent||'').trim()===t&&e.hasAttribute('aria-pressed'));
-  const t=chip('Tactics'),s=chip('Strategy');let n=null,m=null,name='';for(const e of all){const a=/^(Motif|Idea) (\d+) of (\d+), (.*?)(: choose a motif)?$/.exec(e.getAttribute('aria-label')||'');if(a){n=a[1];m=[+a[2],+a[3]];name=a[4];break;}}
+  const t=chip('Tactics'),s=chip('Strategy');let n=null,m=null,name='';for(const e of all){const a=/^(Motif|Idea) (\d+) of (\d+), (.*?)(: choose an? [a-z]+)?$/.exec(e.getAttribute('aria-label')||'');if(a){n=a[1];m=[+a[2],+a[3]];name=a[4];break;}}
   const hint=all.find(e=>e.getAttribute('aria-label')==='Hint');const say=[...document.querySelectorAll('[role=dialog]')].filter(sh).map(e=>(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,60));
   return {tab:t&&t.getAttribute('aria-pressed')==='true'?'Tactics':s&&s.getAttribute('aria-pressed')==='true'?'Strategy':null,kind:n,n:m&&m[0],of:m&&m[1],name,hint:hint?!hint.disabled:null,say};};
 const at=(p,tab,n)=>!!p&&p.tab===tab&&p.kind===(tab==='Tactics'?'Motif':'Idea')&&p.n===n&&p.of===(tab==='Tactics'?13:18);

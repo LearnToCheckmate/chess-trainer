@@ -6614,7 +6614,7 @@ function MvHint({words,under}){return(<div data-ct="mvb-hint" style={{display:'f
 const TT_MORE_W=68;   /* #553 Q68: the room a cut wrong-try line keeps clear on its right for the 'more' chip (with the box's 12px padding, 80px from the box's edge, as pz-msg keeps) - since his pick B on card 80, on its LAST line only */
 const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a42): the card box keeps two lines (62) + 8 + the 44 action row */   // the least room the area under the board keeps (motifs: status 44 + buttons 44 + gaps; once the answer shows, the status line folds into the answer box, which takes that room)
 /* batch 18 TS7 (jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23, idea 5 of his 7, Wed 23 Dec 2026; the app audit's A6-12: leaving lost the
-   place, back to motif 1 and idea 1 every time, and Strategy has no list, so idea 12 was 11 taps away): THIS PHONE KEEPS THE PLACE. ct_tacplace holds the tab, the
+   place, back to motif 1 and idea 1 every time, and idea 12 was 11 taps away): THIS PHONE KEEPS THE PLACE. ct_tacplace holds the tab, the
    motif and the idea he was on, written as he moves, so it is there after Back and after the app is closed. tacOpenAt says where to open: on that tab, that idea
    and that motif - or, where that motif is already solved, the next one that is not (round to the start; with all of them solved, the motif he left on). A
    store that does not read, or a number past the end, opens the first. Pure. */
