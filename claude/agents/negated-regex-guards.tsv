@@ -218,4 +218,5 @@ gates/regress/490-legal-pages-open-with-no-network.js	/index\.html/	complete wit
 gates/regress/490-legal-pages-open-with-no-network.js	/ERR_INTERNET_DISCONNECTED|Failed to fetch/	exclusion filter over b.errs, not an absence claim about the UI: the two texts Chromium prints for a request made with the network off, which this gate turns off itself. Over-exclusion: an app error that quotes one of them
 gates/regress/493-ipad-lesson-board-and-tactics-pieces-fill-their-room.js	/^w820h1180/	a switch on the geometry's name, not an absence claim about the UI
 gates/regress/495-a-puzzle-hint-is-about-the-move-now-needed.js	/mate in two/	complete for its purpose: the first move's hint ('There is mate in two.') must not stand at the second; the hint that must stand is matched on the same line
+gates/regress/501-why-opens-in-the-white-bubble.js	/RuntimeError: unreachable/	exclusion filter over b.errs (see 14-uat-review-card.js); batch 18
 gates/regress/507-a-shared-game-is-his-and-finds-wait-for-his-answer.js	/RuntimeError: unreachable/	exclusion filter over b.errs (see 14-uat-review-card.js); batch 18
