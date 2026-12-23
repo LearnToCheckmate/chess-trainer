@@ -731,15 +731,15 @@ const ENDGAMES=[
     plans:"Check with one rook while the other holds the line behind the king, then swap jobs. A rook the king comes next to slides to the far side of the same line first. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
     line:["Rh5+","Kc6","Ra6+","Kb7","Rg6","Kb8","Rh7","Kc8","Rg8#"],
     notes:[
-      "The ladder begins. This rook checks along the 5th rank and the rook on a4 holds the 4th, so the king can only go up.",
+      "The ladder begins. This rook checks on the 5th rank, the one on a4 holds the 4th: the king can only go up.",
       "The king goes up, toward your other rook.",
       "That rook climbs past its partner and checks on the 6th rank. The rook on h5 holds the 5th.",
       "Now the king stands next to the rook on a6 and attacks it.",
-      "No check yet: any check here loses a rook. Slide this one to the far side. From g6 it still holds the 6th rank, out of the king's reach.",
+      "Any check here loses a rook. Slide this one to the far side instead: from g6 it still holds the 6th rank.",
       "The king steps back. It cannot cross the 6th rank.",
       "The other rook takes the 7th rank. No check is needed: the king is shut on the back rank.",
       "It can only walk along the edge.",
-      "The rook on h7 holds the 7th rank and this one checks along the 8th: checkmate. Two rooks did it alone, and your king never moved."
+      "One rook holds the 7th rank, the other checks along the 8th: checkmate, and your king never moved."
     ] },
   { name:"King & Rook Mate", eco:"K+R", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/8/8/R7 w - - 0 1",
