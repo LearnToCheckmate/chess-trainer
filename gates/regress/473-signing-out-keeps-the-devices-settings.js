@@ -24,7 +24,7 @@
 //  (d) the sheet names his pasted games and the game in progress before he taps, one or both, and says nothing of them when there are none (four openings);
 //  (e) ticks made on this phone and on another are all in the account, and all back after Sign out and signing in again; (f) the opponent he chose goes with his strength;
 //  (g) a lesson finished a moment before he taps Sign out is in the account when the phone is cleared;
-//  (h13) with an account that does not answer he is told, nothing is cleared and he is still signed in; 'Cancel' leaves it so, and 'Sign out anyway' clears it;
+//  (h) with an account that does not answer he is told, nothing is cleared and he is still signed in; 'Cancel' leaves it so, and 'Sign out anyway' clears it;
 //  (i) with the box off, nothing is cleared and nothing is asked; (k) offline, with nothing waiting, he is signed out within 5 seconds though the server never answers.
 // CT_G473_SHOT=<path prefix> takes two pictures on the way: the Menu after signing out, and the style picker without Pro.
 // KNOW ITS LIMIT: what another account's own saved Coach look does when it comes down (the newer change wins) is gate 145's; the Google window and the deletion itself are not driven.
@@ -88,7 +88,7 @@ async function ac13(){
   { // (h)(i) an account that does not answer
     const b=await L.launch({geo:'kunal761',name:'g473-fail',store:Object.assign({},PLAIN,{ct_rating:{r:845,n:9}})});await b.ctx.addInitScript(STUB13);await b.open();await until(b,async()=>(await acct(b)).ct_rating,6000);await b.settle(600);await flag(b,{st_fail:1});await b.page.evaluate(()=>localStorage.setItem('ct_rating',JSON.stringify({r:900,n:10})));
     await ask(b);const tap=await go(b);const told=await until(b,async()=>/cannot be reached/.test(await words(b)||''),9000);const w=await words(b),s1=await store(b,['ct_rating']),n1=await sess(b,'st_signout');if(SHOT)await b.page.screenshot({path:SHOT+'-sign-out-asks-375x761.png'});
-    L.say(tap&&!!told&&!n1&&/900/.test(s1.ct_rating||'')&&/Sign out anyway/.test(w||''),'TC-AC13h13 the account does not answer: he is told and asked, still signed in, and nothing is cleared ("'+((/Your account cannot[^.]*\.[^.]*\./.exec(w||'')||['nothing said'])[0])+'")',{w,n1});
+    L.say(tap&&!!told&&!n1&&/900/.test(s1.ct_rating||'')&&/Sign out anyway/.test(w||''),'TC-AC13h the account does not answer: he is told and asked, still signed in, and nothing is cleared ("'+((/Your account cannot[^.]*\.[^.]*\./.exec(w||'')||['nothing said'])[0])+'")',{w,n1});
     await go(b,'^Cancel$');await b.settle(400);const s2=await store(b,['ct_rating']);await ask(b);await b.page.evaluate(q=>{const e=document.querySelector(q+' input[type=checkbox]');if(e&&e.checked)e.click();},OUT);await b.settle(300);await go(b);const out=await out13(b,5000);await b.settle(900);const s3=await store(b,['ct_rating']);
     L.say(/900/.test(s2.ct_rating||'')&&!!out&&/900/.test(s3.ct_rating||''),'TC-AC13i after Cancel all is as it was; with the box off he is signed out at once and nothing leaves the phone ('+s3.ct_rating+')',{s2,s3});
     await flag(b,{st_out:0,st_signout:0});await b.open();await b.settle(900);await ask(b);await go(b);await until(b,async()=>/Sign out anyway/.test(await words(b)||''),9000);const any=await go(b,'^Sign out anyway$'),gone=await out13(b,6000);await afterReload(b);const s4=await store(b,['ct_rating']);

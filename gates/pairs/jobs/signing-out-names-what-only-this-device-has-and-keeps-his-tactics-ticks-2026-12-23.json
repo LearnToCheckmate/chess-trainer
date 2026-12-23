@@ -20,7 +20,7 @@
   },
   {
    "name": "an-account-that-does-not-answer",
-   "match": "^TC-AC13(h13|i|j) "
+   "match": "^TC-AC13[hij] "
   },
   {
    "name": "offline",
