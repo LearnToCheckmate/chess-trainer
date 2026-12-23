@@ -187,25 +187,21 @@ For each one the piece was actually taken, every way it can be, and the engine a
 
 ## 7. The question, drafted
 
-**Are these the missed Brilliants you want marked in your reviews?**
+One choice, as it would read on his Desk, with sheets 1 and 2 under it:
 
-Your reviews mark a miss when the engine's best move would have been a Brilliant and you played something else. Over your 42 reviewed games that is 31 marks today. Your Desk 262 pick, a trade is not a Brilliant, takes 9 of them out and leaves 22. I read them all:
+> **Which missed Brilliants should your reviews mark?**
+>
+> When you review a game, the app marks each move where a Brilliant was there and you played something else. With your pick that a trade is not a Brilliant, that is 22 marks over your 42 reviewed games. In 14 of them your own move was a slip: 12 are real sacrifices you missed, 2 win a pawn. In the other 8 the review calls your own move Good or Excellent, and still says you missed a Brilliant.
+>
+> - **A (my pick): mark one only when your own move was a slip.** 14 marks. All 12 real sacrifices stay.
+> - **B: leave it as it is.** All 22.
+> - **C: no marks in the reviews.** The missed ones are in the drill only.
+>
+> Your drill keeps every one of them, whichever you pick.
 
-- **12 are real sacrifices that cost you something** (sheet 1, and one picture each). Rxg3+ v AlemioCu was mate in three. Bf5 v homfran was mate in two. 4...Nxe4 v jpmarriott is the fork trick.
-- **8 cost you almost nothing** (sheet 3). The review calls your own move Good or Excellent there, and still says you missed a Brilliant. The plainest one is 25.Bb4 v gentel1310: your move forces mate too, just three moves slower.
-- **2 win a pawn and give nothing up** (on sheet 2, with the 8 your pick takes out).
+**Why A:** a mark should mean the move cost you something. The plainest of the 8 is 25.Bb4 v gentel1310: your move forces mate too, just three moves slower. Only one of the 8 is a real attack you would lose the mark for, 13...Bxh3 v Alcides1958, half a pawn better than what you played, and it stays in the drill.
 
-Options:
-
-- **A (my pick): mark a miss only where the review grades your own move Inaccuracy or worse.** 14 marks in these games instead of 22 (22 instead of 31 as the rule is today). All 12 real ones stay.
-- **B: leave it as it is.** Every miss where your move was half a pawn or more worse: 22 marks (31 today).
-- **C: no marks in the reviews.** The missed ones are in the drill only.
-
-The drill keeps every one of them whichever you pick.
-
-**Why A:** a mark should mean the move cost you something. What A drops is the 8, and only one of those is a real attack you would lose the mark for: 13...Bxh3 v Alcides1958, half a pawn better than what you played. It stays in the drill.
-
-*For the lead:* nothing waits on this; the marker ships as it is until he picks. A is a small change: the one test in `revMissed` (chess.jsx), gate 83's lines for it, and the switch's own words in Settings ("something half a pawn worse"). Pictures: `claude/agents/shots/br8/`, the three sheets first, then `br8-01` to `br8-12`.
+*For the lead:* nothing waits on this; the marker ships as it is until he picks. "A slip" is a move the review grades Inaccuracy, Mistake, Miss or Blunder. A is a small change: the one test in `revMissed` (chess.jsx), gate 83's lines for it, and the switch's own words in Settings ("something half a pawn worse"). Before BR14 ships the same counts are 31 marks, 22 under A. Pictures, `claude/agents/shots/br8/`: `br8-sheet-1` the 14 that stay with A, `br8-sheet-2` the 8 that go, `br8-sheet-3` the 9 his pick on trades already takes out, and `br8-01` to `br8-12`, one each for the 12 sacrifices with the phone beside the board.
 
 ## 8. How it was measured
 

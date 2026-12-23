@@ -51,16 +51,19 @@ def add(g, rows):
         x = his[r[0]]; n = len(M) + 1; ids.append(n)
         d = DATE[x['gid']].split('.'); cost = x['wdrop']
         ev = lambda v: 'a forced mate' if v >= 99 else 'level' if abs(v) < 0.25 else '%.1f pawns %s' % (abs(v), 'ahead' if v > 0 else 'behind')
-        M[n] = dict(played=x['name'], missed=x['missed'], vs='v %s, %d %s' % (x['opp'], int(d[2]), MON[int(d[1]) - 1]), cost='cost %s of 100' % (('%.0f' % cost) if cost >= 10 else ('%.1f' % cost)), say=r[1], nums='With it: %s. After your move: %s.' % (ev(x['evBest']), ev(x['evPlayed'])), test=r[2] if len(r) > 2 else '', tag='Out with your Desk 262 pick.' if len(r) > 2 and r[2] else '', group=g, key=x['key'],
+        M[n] = dict(played=x['name'], missed=x['missed'], vs='v %s, %d %s' % (x['opp'], int(d[2]), MON[int(d[1]) - 1]), cost='cost %s of 100' % (('%.0f' % cost) if cost >= 10 else ('%.1f' % cost)), say=r[1], nums='With it: %s. After your move: %s.' % (ev(x['evBest']), ev(x['evPlayed'])), test=r[2] if len(r) > 2 else '', tag='', group=g, key=x['key'],
                     slug=re.sub(r'[^A-Za-z0-9]+', '-', '%s-missed-%s-v-%s' % (x['name'].replace('...', 'b'), x['missed'], x['opp'])).strip('-'))
         L.append(dict(n=n, gid=x['gid'], i=x['i'], uci=x['uci'], played=x['name'], missed=x['missed'], **({'last': 'a1h1'} if x['missed'] == 'Ng6+' else {})))
     groups[g] = ids
 add('A', A); add('C', C); add('B', B)
 assert len(M) == len(his) == 31, (len(M), len(his))
 sub = 'Red is the move you played, blue is the one the review marks. The number is how much of your chance to win or draw your move gave away, out of 100.'
+out = [n for g in ('C', 'B') for n in groups[g] if M[n]['test']]          # what his pick on trades (Desk 262, built as BR14) takes out
+win = [n for n in groups['C'] if n not in out]; near = [n for n in groups['B'] if n not in out]
+assert (len(groups['A']), len(win), len(near), len(out)) == (12, 2, 8, 9)
 cap = dict(m=M, phones=groups['A'], sheets=[
- dict(file='br8-sheet-1-real-sacrifices-that-cost-you.png', title='12 that are real sacrifices, and missing them cost you', sub=sub, cols=4, items=groups['A']),
- dict(file='br8-sheet-2-swaps-or-cannot-be-taken.png', title='10 that are swaps, or a piece he cannot take', sub='Good moves to find, but nothing is given up. Your Desk 262 pick takes 8 of these 10 out. ' + sub, cols=5, items=groups['C']),
- dict(file='br8-sheet-3-your-own-move-was-nearly-as-good.png', title='9 where your own move was nearly as good', sub='The review itself calls your move Good or Excellent here, and marks a miss beside it. Your Desk 262 pick takes 1 of these 9 out. ' + sub, cols=5, items=groups['B'])])
+ dict(file='br8-sheet-1-the-14-that-stay-with-A.png', title='The 14 marks that stay with A: your own move was a slip', sub='The first 12 are real sacrifices you missed. The last 2 win a pawn and give nothing up. ' + sub, cols=5, items=groups['A'] + win),
+ dict(file='br8-sheet-2-the-8-that-go-with-A.png', title='The 8 marks that go with A: your own move was nearly as good', sub='The review itself calls your move Good or Excellent here, and still says you missed a Brilliant. ' + sub, cols=4, items=near),
+ dict(file='br8-sheet-3-the-9-your-pick-on-trades-takes-out.png', title='9 more that your pick on trades already takes out', sub='A trade is not a Brilliant. Good moves to find, but nothing is given up. ' + sub, cols=5, items=out)])
 json.dump(L, open(OUT + '/list.json', 'w'), indent=1); json.dump(cap, open(OUT + '/captions.json', 'w'), indent=1, ensure_ascii=False)
 print(len(L), 'marks:', {k: len(v) for k, v in groups.items()})
