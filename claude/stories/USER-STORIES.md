@@ -3413,6 +3413,13 @@ As a player who reviews a game and then starts another analysis, the waiting scr
 - From the moment the second import starts to the settled review, no frame paints a board narrower than the waiting screen's own size at 375x679 and 375x812. (TC-R441)
 
 
+### US-R320 Home's coach line says what it opens, and a player with no games starts with a lesson
+*Added in batch 18 (#557, builder seat B13), jobs/homes-coach-line-says-what-it-opens-2026-12-23 (HM18), from the app audit's finding A1-12 - "The line names a lesson ('New to chess? Lock in the endgame basics') but opens Your coach, where that lesson is the sixth row. He chose that it opens the coach (25 Nov), so the words change, not the door: 'Your coach: today's plan'. On the coach screen a player with no games gets the plan in the order lesson, puzzles, then import a game."*
+As a player on Home, the line about my coach tells me where it goes, and if I have no games yet the plan starts with something I can do.
+- The line reads "Your coach: today's plan", whatever my strength, and the screen it opens has those two headings. (TC-HM18a, TC-HM18b)
+- With no games the plan is a lesson, then the day's puzzles, and the import comes last. (TC-HM18c)
+- When my streak is at risk the line says so first, as before. (TC-HM-045)
+
 ### US-R258 Tapping the slim coach line on Home opens the Mastery plan
 *Added #553 B3, jobs/the-mastery-plan-sheet-cannot-be-opened-since-the-home-coach-card-stopped-rendering-2026-11-25; his q28 pick A, 25 Nov 2026. Amber: flags/amber-553-coach-line-opens-the-plan. Related: US-HM-09 (the coach line's one row and its at-risk wording, unchanged).*
 As a player on Home, tapping the coach line opens my coach's plan - Today's plan, the training rows and the Mastery plan with its Run rows - over Home, and the suggested lesson is one tap further, as the plan's Coach's pick.

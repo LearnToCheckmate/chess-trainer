@@ -1,0 +1,55 @@
+{
+ "job": "homes-coach-line-says-what-it-opens-2026-12-23",
+ "about": "HM18 (#557, batch 18 B13; the app audit's A1-12, Wed 23 Dec): Home's coach line says 'Your coach: today's plan', the words of the screen it opens, at every strength, and a player with no games gets the plan in the order lesson, puzzles, then import a game. It changes the coach's plan together with PZ16, so its lines are in gate 499, the block 'line', which is all this job runs. NOT COVERED: the line once the free looks are used (gate 440), its warning when the streak is at risk (gate 49), and his look on his phone.",
+ "gate": "gates/regress/499-one-daily-goal-on-every-screen.js",
+ "env": {
+  "CT_G499_ONLY": "line"
+ },
+ "checks": [
+  "TC-HM18[a-d] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "812x375-insets",
+   "match": "^w812h375r "
+  },
+  {
+   "name": "1280x800",
+   "match": "^w1280h800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-coach-line-names-a-lesson-again",
+   "patch": "breaks/499-the-coach-line-names-a-lesson-again.diff",
+   "why": "the tree before: the line names a lesson by his strength and opens the coach, where that lesson is the sixth row",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375-insets",
+    "1280x800"
+   ]
+  },
+  {
+   "name": "the-plan-opens-on-the-import-again",
+   "patch": "breaks/499-the-plan-opens-on-the-import-again.diff",
+   "why": "a player with no games is asked for a game first, and the lesson comes last",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375-insets",
+    "1280x800"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

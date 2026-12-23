@@ -389,9 +389,9 @@ const DAILY3=(b)=>b.page.evaluate(()=>{
     labels:dots.map(s=>s.nextElementSibling?(s.nextElementSibling.innerText||'').trim():null)};});
 
 // The coach line: one row of exactly three spans - the glyph, the message, and the affordance word. Asserted as
-// a shape plus the affordance, not as a pinned sentence: the message is the coach's recommendation and depends
-// on the lesson library, so pinning it would turn this red for a library edit that is not a regression. What IS
-// pinned is that a fresh store gets the new-user recommendation and not the "Your coach is ready" fallback.
+// a shape plus the affordance; its words are a line of their own (TC-HM-035). RE-KEYED [batch 18 HM18, jobs/homes-coach-line-says-what-it-opens-2026-12-23]:
+// the line says what it opens, "Your coach: today's plan", on every store and at every strength. Until then it was the coach's recommendation of the day,
+// which came from the lesson library, so only its new-user form was pinned.
 const COACHLINE=(b)=>b.page.evaluate(()=>{
   const r1=(n)=>Math.round(n*10)/10;
   const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
@@ -512,8 +512,8 @@ const SUBS_AT=(geo)=>['Openings, tactics, endgames',...SUBS.slice(1)];
 // 1.11 at all four widths (se, kunal730, 390, 430) on trial t4 (d249426cfb0c) - the value Playful's same pawn read at #550, re-measured here
 // rather than carried. The other three are unchanged.
 const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'};
-// The coach line's middle span was nowrap with an ellipsis until batch 18 HM10 (it wraps inside the 44 now), so whether the recommendation survived was a question
-// about the WIDTH. Measured with the fresh-store recommendation, "New to chess? Lock in the endgame basics":
+// The coach line's middle span was nowrap with an ellipsis until batch 18 HM10 (it wraps inside the 44 now), so whether its words survived was a question
+// about the WIDTH. Measured with the fresh-store recommendation it carried until HM18, "New to chess? Lock in the endgame basics":
 // 240px of text in a 193px box at 320, and 248 in 248 at 375 - which fits with ZERO slack. Pinned both ways.
 const CLIP={se:{clipped:false},kunal730:{clipped:false}};   // #553: at se Home is scaled to 0.85, so the sentence now fits (257 of 257); re-pinned with the fit
 // #550 AUD-H01: on a phone the 🎬/💬 pair sits INSIDE the look row (one 44pt row), so it is no longer a card of its own in the column
@@ -759,16 +759,16 @@ const blkE=async(geo)=>{
       geo+': TC-HM-033 and its third line is "bonus · any one keeps your streak" while anything is outstanding (#550 a31: any one lesson or puzzle keeps the streak and the three are a bonus)',d&&d.sub);
     const c=await COACHLINE(b);
     L.say(!!c&&near(c.h,W.coach.h)&&c.spans.length===3&&c.spans[0]==='🎓'&&c.spans[2]==='open',
-      geo+': TC-HM-034 the coach line is one '+W.coach.h+'px row of exactly three spans - the glyph, the message, and the word that says it is tappable. Asserted as a shape with a pinned affordance rather than as a pinned sentence: the message is the coach\'s recommendation and moves with the lesson library',c);
-    L.say(!!c&&/^New to chess\?/.test(c.spans[1]||''),
-      geo+': TC-HM-035 and with nothing learned it is the new-user recommendation rather than the "Your coach is ready" fallback - measured "'+(c&&c.spans[1])+'"',c&&c.spans[1]);
+      geo+': TC-HM-034 the coach line is one '+W.coach.h+'px row of exactly three spans - the glyph, the message, and the word that says it is tappable. Asserted as a shape with a pinned affordance; its words are the next line\'s',c);
+    L.say(!!c&&c.spans[1]==='Your coach: today\'s plan',
+      geo+': TC-HM-035 and it says what it opens, "Your coach: today\'s plan" (batch 18 HM18; it named a lesson and opened the coach) - measured "'+(c&&c.spans[1])+'"',c&&c.spans[1]);
     // TC-HM-036: the first run of this gate asserted "not clipped" at every width and went RED at 320x568 on a
     // correct build. It was not the gate that was wrong. Measured, and now pinned per geometry.
     const clipped=!!c&&c.sw>c.cw+1;
     L.say(clipped===CLIP[geo].clipped,
       geo+': TC-HM-036 '+(CLIP[geo].clipped
         ?('DEFECT, RECORDED NOT ENDORSED - the coach\'s recommendation IS CLIPPED at this width: '+(c&&c.sw)+'px of text in a '+(c&&c.cw)+'px box, so '+((c&&c.sw)-(c&&c.cw))+'px of it is behind an ellipsis. The middle span is nowrap + textOverflow:ellipsis (chess.jsx:4339) and the row is fixed at 39 tall, so it cannot wrap out of trouble. The only coaching a new user is offered on this screen arrives cut in half on a 320-wide phone. HM-K5')
-        :('the recommendation fits at this width - '+(c&&c.sw)+'px of text in a '+(c&&c.cw)+'px box, which is exactly '+((c&&c.cw)-(c&&c.sw))+'px of slack. Pinned BOTH ways round on purpose: at 320x568 the same sentence overflows by 47px, so this assertion is the tripwire on both the defect and on any message long enough to push this width over too')),
+        :('its words fit at this width - '+(c&&c.sw)+'px of text in a '+(c&&c.cw)+'px box, which is exactly '+((c&&c.cw)-(c&&c.sw))+'px of slack. Pinned BOTH ways round on purpose: at 320x568 the same sentence overflows by 47px, so this assertion is the tripwire on both the defect and on any message long enough to push this width over too')),
       {sw:c&&c.sw,cw:c&&c.cw,clipped,want:CLIP[geo],msg:c&&c.spans[1]});
     await b.close();
   }

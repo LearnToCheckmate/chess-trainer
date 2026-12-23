@@ -28,14 +28,21 @@
 //           play, the games list and his progress, the badges, Play's setup, the menu, the account sheet - and none shows another count for the day or names the old goal.
 //  TC-PZ16i Review's wait screen says the same count on one line: 'Today 1 of 3: try a puzzle'; two puzzles and no lesson, 'puzzles done'; all three, 'all done'.
 //  TC-PZ16j zero app errors.
-// Geometries: kunal761 (his phone) runs all of it; se (320x568), w812h375r (his phone sideways with his real insets) and w1280h800 run three states of the day and, the
-// phones, the wait screen. CT_G499_GEOS narrows a run (a subset is never the whole gate), CT_G499_ONLY takes the blocks day, hand and wait. CT_G499_SHOT (or CT_SHOTS)=<folder>
-// saves the pictures: Puzzles and the coach with one lesson done, and the wait screen.
+// AND HM18 (jobs/homes-coach-line-says-what-it-opens-2026-12-23, US-R320), on the same two screens: Home's coach line named a lesson ('New to chess? Lock in the endgame basics')
+// and opened the coach, where that lesson was the sixth row, and the plan of a player with no games opened on 'Import one of your games'.
+//  TC-HM18a the line says 'Your coach: today's plan', whole, at a strength of 800, 1200 and 1700.
+//  TC-HM18b the screen it opens has those words: its title is 'Your coach' and its first card 'Today's plan'.
+//  TC-HM18c with no games the plan is a lesson, then the day, then the import: a player who has learned nothing gets his first opening, one with an opening due gets that, one
+//           with nothing due a new one. At kunal761 the first row's button opens the lessons.
+//  TC-HM18d a player with games that are not reviewed yet is asked to review one first, as before.
+// Geometries: kunal761 (his phone) runs all of it; se (320x568), w812h375r (his phone sideways with his real insets) and w1280h800 run three states of the day, the coach line at one
+// strength and, the phones, the wait screen. CT_G499_GEOS narrows a run (a subset is never the whole gate), CT_G499_ONLY takes the blocks day, line, hand and wait. CT_G499_SHOT
+// (or CT_SHOTS)=<folder> saves the pictures: Home, Puzzles and the coach with one lesson done, and the wait screen.
 // KNOW ITS LIMIT: the coach's Mastery plan (his own five lessons, 'N/5 learned this tier') is another count and shows only once he has picked lessons, which this gate does not.
-// CONTROLS: gates/pairs/jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23.json.
+// CONTROLS: gates/pairs/jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23.json and homes-coach-line-says-what-it-opens-2026-12-23.json.
 const L=require('../lib');const Z=require('../drive/puzzles');const LS=require('../drive/lesson');const R=require('../drive/review');
 const GEOS=(process.env.CT_G499_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean);
-const ONLY=(process.env.CT_G499_ONLY||'day,hand,wait').split(',');
+const ONLY=(process.env.CT_G499_ONLY||'day,line,hand,wait').split(',');
 const SHOT=process.env.CT_G499_SHOT||process.env.CT_SHOTS||'';
 // what every screen in front says about the day, line by line
 const SAYS=()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();
@@ -80,7 +87,7 @@ const STATES={none:{k:'nothing done yet',l:0,p:0,streak:0},one:{k:'one lesson an
   pz:{k:'two puzzles and no lesson',l:0,p:2,count:2,streak:4},all:{k:'a lesson and two puzzles',l:1,p:2,count:3,streak:4},old:{k:'yesterday\'s three, on a new day',l:0,p:0,count:5,streak:4,ago:1,was:{l:1,p:2}}};
 const RUN={kunal761:['none','two','half','pz','old'],se:['one','old','all'],w812h375r:['one','old','all'],w1280h800:['one','pz','all']};
 // the three screens, one after the other, from Home
-async function three(b,shot){const r={says:[]};await b.home();r.a=await at(b,CARDS);r.says.push(['Home',await at(b,SAYS)]);
+async function three(b,shot){const r={says:[]};await b.home();if(shot)await b.page.screenshot({path:shot+'-home.png'}).catch(()=>{});r.a=await at(b,CARDS);r.says.push(['Home',await at(b,SAYS)]);
   await b.tile('Puzzles');await b.settle(700);r.b=await at(b,CARDS);r.says.push(['Puzzles',await at(b,SAYS)]);if(shot)await b.page.screenshot({path:shot+'-puzzles.png'}).catch(()=>{});
   await b.home();await b.settle(300);r.open=await press(b,COACH,900);r.c=await at(b,CARDS);r.says.push(['the coach',await at(b,SAYS)]);if(shot)await b.page.screenshot({path:shot+'-coach.png'}).catch(()=>{});return r;}
 const leftOf=(l,p)=>[l?'':'a lesson',p>=2?'':p===1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ');
@@ -110,6 +117,29 @@ L.run(async()=>{
         if(geo==='kunal761'&&(k==='half'||k==='pz')){const go=k==='pz'?'Learn':'Solve';const q=d.c.coach&&d.c.coach.row;let there=null;if(q&&q.go===go){await b.page.mouse.click(q.x,q.y);await b.settle(1000);there=await at(b,()=>({coach:/today's plan/i.test(document.body.innerText||''),pz:/Rank \d+ \/ \d+/.test(document.body.innerText||''),learn:/What do you want to learn\?/.test(document.body.innerText||'')}));}
           L.say(!!there&&!there.coach&&(go==='Solve'?there.pz&&!there.learn:there.learn&&!there.pz),P0+s.k+': TC-PZ16d '+go+' opens '+(there?(there.pz?'Puzzles':there.learn?'the lessons':'another screen'):'nothing, it is not there'),there);}}
       errs(b,'the states of the day');await b.close();}
+    // ── HM18: the coach line's words, the screen it opens and the order of a plan with no games ──
+    if(ONLY.includes('line')){const b=await open('line');
+      const COLINE=()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const e=[...document.querySelectorAll('button')].find(x=>/^\u{1F393} /u.test(norm(x.innerText))&&x.getBoundingClientRect().width>1);if(!e)return null;const m=e.children[1],c=getComputedStyle(m);const g=document.createRange();g.selectNodeContents(m);const q=g.getBoundingClientRect(),o=e.getBoundingClientRect();
+        return {words:norm(m.textContent),all:norm(e.innerText),fs:parseFloat(c.fontSize),whole:m.scrollWidth<=m.clientWidth+1&&m.scrollHeight<=m.clientHeight+1&&q.right<=o.right+0.5&&q.bottom<=o.bottom+0.5};};
+      const set=async(o)=>{await b.page.evaluate((o)=>{for(const k of ['ct_daily','ct_daily3','ct_train','ct_gamestats'])localStorage.removeItem(k);localStorage.setItem('ct_coachfree','0');for(const k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));},o);await b.open();await b.home();};
+      const plan=async()=>{const l=await at(b,COLINE);const o=await press(b,COACH,900);const c=await at(b,CARDS);const t=await at(b,()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const hit=e=>{const q=e.getBoundingClientRect();if(q.width<1)return false;const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h)||h.contains(e));};
+          const leaf=re=>[...document.querySelectorAll('div,span')].filter(e=>e.children.length===0&&re.test(norm(e.textContent))&&hit(e)).map(e=>norm(e.textContent))[0]||'';return {title:leaf(/^Your coach$/),card:leaf(/^Today's plan$/i)};});return {l,o,rows:c.coach?c.coach.rows:[],row:c.coach,...t};};
+      const LESSON=/^Learn your first opening, move by move\. \[Learn\]$/,DAY=/^Today \d of 3: .* \[Solve\]$/,GAME=/^Import one of your games so I can show you where it turned\. \[Review\]$/;const say3=(r)=>r?r.rows.map((x,i)=>(i+1)+' '+x).join('; '):'not read';
+      for(const elo of (geo==='kunal761'?[800,1200,1700]:[1200])){let x=null;try{await set({ct_elo:String(elo)});x=await plan();}catch(e){L.note(P0+'strength '+elo+': '+String(e.message||e).slice(0,160));}
+        const w=x&&x.l;L.say(!!w&&w.words==="Your coach: today's plan"&&w.whole&&w.fs>=12&&/open$/.test(w.all),P0+'at a strength of '+elo+': TC-HM18a the coach line says "'+(w?w.words:'nothing')+'", whole, '+(w?w.fs+' points':''),w);
+        L.say(!!x&&!!w&&x.o&&(x.title+': '+x.card).toLowerCase()===w.words.toLowerCase(),P0+'at a strength of '+elo+': TC-HM18b and the screen it opens is titled "'+(x?x.title:'')+'", its first card "'+(x?x.card:'')+'"',x&&{o:x.o});
+        L.say(!!x&&x.rows.length===3&&LESSON.test(x.rows[0])&&DAY.test(x.rows[1])&&GAME.test(x.rows[2]),P0+'at a strength of '+elo+': TC-HM18c with no games the plan is a lesson, the day, a game: '+say3(x),x&&x.rows);}
+      if(geo==='kunal761'){let g=null,d=null,n=null,t=null;const DAYMS=864e5,now=Date.now();
+        try{await set({ct_elo:'1200'});g=await plan();const f=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^Today's plan$/i.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);const e=c&&c.nextElementSibling.children[0].querySelector('button');if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});
+          if(f){await b.page.mouse.click(f.x,f.y);await b.settle(1000);t=await at(b,()=>/Your coverage/i.test(document.body.innerText||'')&&!/Today's plan/i.test(document.body.innerText||''));}
+          await set({ct_elo:'1200',ct_train:{'Italian Game':{learned:true,reps:2,last:now-9*DAYMS,due:now-DAYMS}}});d=await plan();
+          await set({ct_elo:'1200',ct_train:{'Italian Game':{learned:true,reps:2,last:now,due:now+9*DAYMS}}});n=await plan();}catch(e){L.note(P0+'plans: '+String(e.message||e).slice(0,160));}
+        L.say(t===true,P0+'TC-HM18c and its first button opens the lessons',{t});
+        L.say(!!d&&/^Review 1 opening that is due today\. \[Train\]$/.test(d.rows[0]||'')&&DAY.test(d.rows[1]||'')&&GAME.test(d.rows[2]||''),P0+'TC-HM18c no games and an opening due: '+say3(d),d&&d.rows);
+        L.say(!!n&&/^Explore a new opening over in Discover\. \[Discover\]$/.test(n.rows[0]||'')&&DAY.test(n.rows[1]||'')&&GAME.test(n.rows[2]||''),P0+'TC-HM18c no games and nothing due: '+say3(n),n&&n.rows);
+        let h=null;try{await set({ct_elo:'1200',ct_gamestats:{'cc:1791000000:me:you':{bril:0,great:0,inacc:1,mist:1,blun:1,src:'est'}}});h=await plan();}catch(e){L.note(P0+'games: '+String(e.message||e).slice(0,160));}
+        L.say(!!h&&/^Review one of your games in full so I can show you where it turned\. \[Review\]$/.test(h.rows[0]||'')&&DAY.test(h.rows[1]||'')&&LESSON.test(h.rows[2]||''),P0+'TC-HM18d with games, none reviewed yet, the plan is as it was: '+say3(h),h&&h.rows);}
+      errs(b,'the coach line');await b.close();}
     // ── the day by hand ──
     if(ONLY.includes('hand')&&geo==='kunal761'){const b=await open('hand');let ok=true;
       try{await LS.states['practice-complete'](b);await b.settle(600);}catch(e){ok=false;L.note(P0+'the lesson: '+String(e.message||e).slice(0,160));}

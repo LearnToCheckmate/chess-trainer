@@ -2662,7 +2662,7 @@ a record of what the suite already asserts, not new cases: re-derive with `grep 
 | TC-HM-032 | US-HM-07 US-HM-08 | the Today card reads "Start a streak", "Today 0 of 3", three empty labelled dots and Next |
 | TC-HM-033 | US-HM-07 US-HM-08 | its third line is "bonus · any one keeps your streak" while anything is outstanding |
 | TC-HM-034 | US-HM-09 | the coach line is one row of exactly three spans (glyph, message, the tappable word) |
-| TC-HM-035 | US-HM-09 | with nothing learned the coach line is the new-user recommendation, not the fallback |
+| TC-HM-035 | US-HM-09 US-R320 | the coach line says what it opens, "Your coach: today's plan" (batch 18 HM18; it was the coach's recommendation, on a fresh store the new-user one) |
 | TC-HM-036 | US-HM-09 | the coach line is not clipped at any width |
 | TC-HM-037 | US-HM-07 US-HM-08 | the earned state: NEW HERE goes and nothing takes its slot |
 | TC-HM-038 | US-HM-07 US-HM-08 | the Today card is the pinned height at the column's width |
@@ -2985,3 +2985,12 @@ screen the gate opens. Its controls are the breaks of gates/pairs/jobs/one-daily
 | id | story | what it asserts |
 |---|---|---|
 | TC-PZ16 | US-R309 | Gate 499. In each state of the day (nothing yet, one lesson, two lessons, a lesson and a puzzle, two puzzles, all three, yesterday's three): (a) Home's card, Puzzles' line and the coach's line are read; (b) all three say the same number of 3; (c) the same day streak; (d) the coach says what is left and its button is for it - Solve or Learn - and all done it has none; (e) Puzzles' bar is a third full for each step; (f) none names a puzzle goal or counts the day another way; (g) both lines are whole, 12 points or more. (h) At 375x761 a day by hand: a lesson finished on the board, every screen opened, two puzzles solved. (i) Review's wait screen says the same count on one line. 375x761 with his insets runs all of it; 320x568, 812x375 with his real side insets and 1280x800 three states each. |
+
+## Registered at batch 18 from the gate's own source - Home's coach line says what it opens (inside gates/regress/499-one-daily-goal-on-every-screen.js, its block line)
+
+HM18 (batch 18, B13). It has no gate of its own: it changes the coach's plan together with PZ16, so gate 499 holds its lines. Its controls are the breaks of
+gates/pairs/jobs/homes-coach-line-says-what-it-opens-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-HM18 | US-R320 | Gate 499, block line. (a) Home's coach line says 'Your coach: today's plan', whole, at a strength of 800, 1200 and 1700; (b) the screen it opens is titled Your coach and its first card is Today's plan; (c) with no games the plan is a lesson, the day, then the import - his first opening, or the one that is due, or a new one - and at 375x761 the first button opens the lessons; (d) with games that are not reviewed yet it still asks for a review first. 375x761 with his insets runs all of it; 320x568, 812x375 with his real side insets and 1280x800 (a), (b) and the first plan of (c) at one strength. |
