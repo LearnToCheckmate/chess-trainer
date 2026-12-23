@@ -104,8 +104,8 @@ L.run(async()=>{
      and Next go in the row under the buttons; at 375x667 it fits as is; at 320x568 the task shows one line ending in a more tap that opens the white bubble,
      so the row of mistake types keeps its place; the board stays full size (Desk 244)']. Gate 351's three typed cards (material, fork, material), entered
      from Review as gate 123 does. TC-LY24d1 the pair under the board and the buttons with the count between them, and no card arrow or count in the top
-     row; TC-LY24d2 the board full width and #root holds its content; TC-LY24d3 the row of types (ten chips) between the task and the board, each at least
-     26 tall (DR5); TC-LY24d4 at 320x568 the task is ONE line with a more tap, the tap opens the bubble with the whole task and the board does not move,
+     row; TC-LY24d2 the board full width and #root holds its content; TC-LY24d3 the row of types (All and the two he has cards of, and one faded chip for
+     the other seven: RE-KEYED batch 18 DR9, it was ten chips) between the task and the board, each at least 26 tall (DR5); TC-LY24d4 at 320x568 the task is ONE line with a more tap, the tap opens the bubble with the whole task and the board does not move,
      and its close closes it; at 375x667 the task is whole and there is no more tap. */
   {const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'],UCIS=['b2b7','c2c7','d2d7'],TY=['material','fork','material'];
    const rows=FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+(3-i)*1000,last:null,why:'w',hint:'h',wc:{g:'Blunder',drop:25},type:TY[i],typeV:1}));
@@ -119,8 +119,9 @@ L.run(async()=>{
      const task=[...document.querySelectorAll('div')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3&&/^\uD83C\uDFAF /.test(x.textContent))&&/you played Kd1/.test(e.textContent)).map(e=>({...R(e),cut:e.scrollWidth>e.clientWidth+0.5||e.scrollHeight>e.clientHeight+0.5,lines:Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight||'20'))}));
      const more=by('Show the whole task');
      const chips=[...document.querySelectorAll('[data-ct="pz-type"]')].filter(vis).map(R);   /* gate 351's hook for a chip (an older build's, not this change's) */
+     const none=[...document.querySelectorAll('span')].filter(vis).map(e=>/^(\d+) more: none yet$/.exec((e.textContent||'').trim())).find(Boolean);
      const root=document.getElementById('root');
-     return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous card'),next:by('Next card'),hint:by('Hint')[0]||null,cnt,task,more,chips};});
+     return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous card'),next:by('Next card'),hint:by('Hint')[0]||null,cnt,task,more,chips,none:none?+none[1]:0};});
    for(const geo of (process.env.CT_G408_DGEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-')){const tag=geo+' drill';
      const b=await L.launch({geo,name:'g408-drill-'+geo,store:{ct_mymistakes:rows,ct_pool:'3'}});await b.open();let ok=true;
      try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1500);}catch(e){ok=false;L.note(tag+' could not reach the drill: '+String(e&&e.message||e).split('\n')[0]);}
@@ -132,7 +133,7 @@ L.run(async()=>{
      L.say(!!pv&&!!nx&&!!h&&pv.t>=h.b-0.5&&Math.abs(pv.t-nx.t)<=1&&pv.h>=43.5&&pv.b<=m.vh+0.5&&!!c&&topNav.length===0&&topCnt.length===0,'TC-LY24d1 '+tag+' Previous and Next card are under the board ('+(m.board&&m.board.b)+') and the Hint button ('+(h&&h.b)+'), level (prev '+(pv&&(pv.t+' '+pv.w+'x'+pv.h))+', next '+(nx&&nx.t)+'), the count "'+(c&&c.txt)+'" between them; the top row holds '+topNav.length+' card arrows and '+topCnt.length+' counts',{prev:m.prev,next:m.next,cnt:m.cnt.slice(0,3)});
      L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24d2 '+tag+' the board is '+(m.board&&m.board.w)+' of '+m.vw+' wide and #root holds its content ('+m.root[0]+' of '+m.root[1]+')',{board:m.board,root:m.root});
      const tk=m.task[0];
-     L.say(m.chips.length===10&&!!tk&&!!m.board&&m.chips.every(x=>x.h>=25.5&&x.t>=tk.b-0.5&&x.b<=m.board.t+0.5),'TC-LY24d3 '+tag+' the row of types is drawn: '+m.chips.length+' chips (ten wanted), each at least 26 tall ('+m.chips.map(x=>x.h).slice(0,3).join(',')+'), between the task (ends '+(tk&&tk.b)+') and the board (from '+(m.board&&m.board.t)+')',m.chips.slice(0,3));
+     L.say(m.chips.length===3&&m.none===7&&!!tk&&!!m.board&&m.chips.every(x=>x.h>=25.5&&x.t>=tk.b-0.5&&x.b<=m.board.t+0.5),'TC-LY24d3 '+tag+' the row of types is drawn: '+m.chips.length+' chips (three wanted) and a faded one for the other '+m.none+', each at least 26 tall ('+m.chips.map(x=>x.h).slice(0,3).join(',')+'), between the task (ends '+(tk&&tk.b)+') and the board (from '+(m.board&&m.board.t)+')',m.chips.slice(0,3));
      if(geo==='se'){const one=!!tk&&tk.h<=26,mo=m.more[0];
        L.say(one&&!!tk.cut&&!!mo&&mo.h>=43.5&&mo.l>=0&&mo.r<=m.vw+0.5,'TC-LY24d4 '+tag+' the task is ONE line ('+(tk&&tk.h)+' tall), cut, with a more tap ('+(mo&&(mo.w+'x'+mo.h+' at '+mo.l+'..'+mo.r))+')',{tk,more:m.more});
        const b0=m.board;let bub=null,b1=null,shut=null;

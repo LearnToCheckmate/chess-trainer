@@ -15,12 +15,13 @@
 //             holds over its number and nothing else.
 //  TC-R555ty4 IN THE APP, ON UPGRADE: a store of 130 typed material cards and 5 fork cards and 5 with no type is cut on load to 100 material,
 //             the 5 fork and the 5 untyped kept (the store as written back).
-//  TC-R555ty5 DENOMINATOR the drill is open with the type row: All and the nine, ten chips, each 44 tall, inside the screen, in the room
-//             between the goal card and the board.
+//  TC-R555ty5 DENOMINATOR the drill is open with the type row: All, the types he has cards of, and one faded chip that counts the rest (RE-KEYED batch 18
+//             DR9, his answer A on question 272: it was ten chips, the empty ones switched off), each 44 tall (at 320x568 the room's height), inside the
+//             screen, in the room between the goal card and the board.
 //  TC-R555ty6 the row costs the board nothing: its width and top are where gate 123 pins them (375 at 226; 320 at 188; 375 at 277 in the
 //             Home Screen app).
 //  TC-R555ty7 a tap on Fork deals the fork cards only (Card 1 of 1, the fork card's position on the board); Material deals the two material
-//             cards; All deals the three again; a type with no card is disabled.
+//             cards; All deals the three again; a type with no card has no chip of its own (DR9).
 //  TC-R555ty8 zero app errors.
 // CONTROL-RECORD: 96cd4463 2026-12-10 total=38 red=27 scope=trial:c2a089aa2806 how=(run at f62a2d8d) #555 B2 job 38 step 2: the tree before the change (9633e840's chess.jsx, CT_SRC and CT_APP both on it) - no MISTAKE_TYPE_CAP and the old capMistakes (TC-R555ty1 both, ty2 two, ty3 the typed pool, ty4 the upgrade: 140 kept), and no type row in the drill (ty5 and ty7 at kunal761, 320x568 and the Home Screen app; ty6 and ty8 green); the change (trial 53f31283a202) 38/0
 // CONTROL-RECORD: e4e18e25 2026-12-15 total=46 red=1 scope=trial:292011995a53 how=DR5 (batch 17 B4): the run head's own bundle, before the change (the row needs a 32 room) - TC-R555ty9's row line red with the goal card 51 lower (room 31, no pz-types); unpushed and every other line green; the fix trial 50a1ec6e9c01 46/0
@@ -62,8 +63,8 @@ const read=(b)=>b.page.evaluate(()=>{const R=(e)=>{if(!e)return null;const q=e.g
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const pos=g?[...g.children].slice(0,64).map(k=>{const im=k.querySelector('img');return im?'x':'.';}).join(''):null;
   const ctr=document.querySelector('[data-ct="drill-counter"],[data-ct="drill-count"]');
-  const row=document.querySelector('[data-ct="pz-types"]');
-  return {board:R(g),pos,top:R(document.querySelector('[data-ct="pz-top"]')),row:R(row),rowScrolls:row?row.scrollWidth>row.clientWidth:null,vw:innerWidth,vh:innerHeight,
+  const row=document.querySelector('[data-ct="pz-types"]');const nn=[...document.querySelectorAll('span')].map(e=>/^(\d+) more: none yet$/.exec((e.textContent||'').trim())).find(Boolean);
+  return {board:R(g),pos,top:R(document.querySelector('[data-ct="pz-top"]')),row:R(row),rowScrolls:row?row.scrollWidth>row.clientWidth:null,none:nn?+nn[1]:0,vw:innerWidth,vh:innerHeight,
     chips:[...document.querySelectorAll('[data-ct="pz-type"]')].map(e=>({t:e.getAttribute('data-type'),n:+e.getAttribute('data-n'),on:e.getAttribute('aria-pressed')==='true',dis:e.disabled,box:R(e)})),
     m:ctr?+ctr.getAttribute('data-m')||(ctr.getAttribute('data-ct')==='drill-count'?1:null):null,n:ctr?+ctr.getAttribute('data-n'):null};});
 L.run(async()=>{
@@ -80,8 +81,8 @@ L.run(async()=>{
     const b=await L.launch(L.geoOpts(Object.assign({},G,{name:'g991ty-'+geo,store:Object.assign({},G.store||{},{ct_mymistakes:rows,ct_pool:'3'})})));await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1200);}catch(e){ok=false;L.note(geo+': drill not reached: '+String(e).slice(0,120));}
     const r=await read(b);const ch=r.chips;
-    L.say(ok&&ch.length===10&&!!r.row,'TC-R555ty5 DENOMINATOR '+geo+': the drill is open with the type row - '+ch.length+' chips ('+ch.map(c=>c.t+' '+c.n+(c.on?'*':'')+(c.dis?' off':'')).join(', ')+')');
-    L.say(ch.length===10&&ch.every(c=>c.box&&c.box.h>=(geo==='kunal761'?44:26)&&(geo==='kunal761'||Math.abs(c.box.h-r.row.h)<=0.5) /* RE-KEYED batch 18 LY24 (his Desk 248 B): at 320x568 the row has the room the one-line task leaves (38), so its chips are the room's height, 26 to 44, as in the Home Screen app (DR5) */)&&!!r.row&&r.row.l>=-0.5&&r.row.r<=r.vw+0.5&&!!r.top&&!!r.board&&r.row.t>=r.top.b-0.5&&r.row.b<=r.board.t+0.5,'TC-R555ty5 '+geo+': each chip is '+(geo!=='kunal761'?'the room\'s height ('+(r.row&&r.row.h)+', 26 to 44: DR5)':'44')+' tall, the row is inside the screen, between the goal card (ends '+(r.top&&r.top.b)+') and the board (from '+(r.board&&r.board.t)+'): row '+(r.row&&(r.row.t+'..'+r.row.b+' x '+r.row.l+'..'+r.row.r)));
+    L.say(ok&&ch.length===3&&r.none===7&&!!r.row /* RE-KEYED DR9: was ten chips */,'TC-R555ty5 DENOMINATOR '+geo+': the drill is open with the type row - '+ch.length+' chips ('+ch.map(c=>c.t+' '+c.n+(c.on?'*':'')+(c.dis?' off':'')).join(', ')+') and a faded one for the other '+r.none);
+    L.say(ch.length===3&&ch.every(c=>c.box&&c.box.h>=(geo==='se'?26:44)&&(geo!=='se'||Math.abs(c.box.h-r.row.h)<=0.5) /* RE-KEYED batch 18 LY24 (his Desk 248 B): at 320x568 the row has the room the one-line task leaves (38), so its chips are the room's height, 26 to 44; DR9: 44 in the Home Screen app too */)&&!!r.row&&r.row.l>=-0.5&&r.row.r<=r.vw+0.5&&!!r.top&&!!r.board&&r.row.t>=r.top.b-0.5&&r.row.b<=r.board.t+0.5,'TC-R555ty5 '+geo+': each chip is '+(geo==='se'?'the room\'s height ('+(r.row&&r.row.h)+', 26 to 44: DR5)':'44')+' tall, the row is inside the screen, between the goal card (ends '+(r.top&&r.top.b)+') and the board (from '+(r.board&&r.board.t)+'): row '+(r.row&&(r.row.t+'..'+r.row.b+' x '+r.row.l+'..'+r.row.r)));
     const B0=BOARD[geo];
     L.say(!!r.board&&Math.abs(r.board.w-B0.w)<=0.5&&Math.abs(r.board.t-B0.t)<=0.5,'TC-R555ty6 '+geo+': the board is '+(r.board&&(r.board.w+' at '+r.board.t))+', where gate 123 pins it ('+B0.w+' at '+B0.t+')');
     const all0=ch.find(c=>c.t==='all');
@@ -94,7 +95,7 @@ L.run(async()=>{
     const al=await tap('all');
     L.say(al.m===3&&(al.chips.find(c=>c.t==='all')||{}).on,'TC-R555ty7 '+geo+': All deals the three again (the counter '+al.m+')');
     const z=al.chips.filter(c=>c.n===0);
-    L.say(z.length===7&&z.every(c=>c.dis),'TC-R555ty7 '+geo+': the seven types with no card are disabled ('+z.map(c=>c.t).join(',')+')');
+    L.say(z.length===0&&al.none===7 /* RE-KEYED DR9: were seven chips switched off */,'TC-R555ty7 '+geo+': the seven types with no card have no chip of their own and are counted by the faded one ('+al.none+')');
     L.say(b.errs.length===0,'TC-R555ty8 '+geo+': zero app errors',b.errs.slice(0,3));await b.close();}
   // ── C: HIS STORE ON HIS PHONE'S ROOM [DR5, batch 17 B4; jobs/no-row-of-mistake-types-above-the-drill-board-on-his-phone-2026-12-15] ──────────────
   // His phone (recording B 1:48, gallery step BRD-7, the Home Screen app): "Practice your mistakes (Card 1 of 189)" and NO row of types; the board
@@ -102,9 +103,9 @@ L.run(async()=>{
   // sits 51 higher, which leaves about 31 - under the 32 the row needed, so it gave way. MEASURED on the run head's bundle 292011995a53 at kunal761
   // with the goal card pushed down 51 (his top inset, the board staying at 226): room 31, no pz-types; with the fix (DRILL_TYPE_MIN 26) the row is
   // 31 tall in it. The store is like his: TC-R555ty9's cards are the generated puzzles' positions saved by an older build - no type, no version.
-  //  TC-R555ty9 PRECONDITION the drill opened on the old-format store (All counts the playable cards) and the room really is under 32 (the
-  //             push reached the layout; at kunal761 unpushed it is 82).
-  //  TC-R555ty9 the row is on screen in that room: All and the nine, each at least 26 tall and no taller than the room, between the goal card
+  //  TC-R555ty9 PRECONDITION the drill opened on the old-format store (All counts the playable cards) and the room really is the small one (the
+  //             push reached the layout: 45, and 31 before batch 18 DR9 took the goal card's spare padding; at kunal761 unpushed it is 96, 82 before).
+  //  TC-R555ty9 the row is on screen in that room: All and the nine (each its chip, or counted by the faded one), each 44 tall (DR9; at least 26 before it), between the goal card
   //             and the board, inside the screen; the board stays 375 wide at 226.
   //  TC-R555ty9 and unpushed at kunal761 the same store draws the row at 44.
   //  [batch 17 B4, re-measured after LY19 (7147307c)]: the Home Screen app geometry now IS his phone's layout - the board at 226 under the 51
@@ -119,9 +120,9 @@ L.run(async()=>{
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1500);}catch(e){ok=false;}
     const r=await read(b);const room=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-above-board"]');return e?+e.getBoundingClientRect().height.toFixed(1):null;});
     const all0=r.chips.find(c=>c.t==='all');
-    L.say(ok&&old.length===189&&r.m!=null&&r.m>100&&room!=null&&((push||GK==='app')?room<32:room>=44),'TC-R555ty9 PRECONDITION '+tag+': the drill is open on '+old.length+' old-format cards (no type; Card 1 of '+r.m+') and the room above the board is '+room+(push?' (under the old 32)':''),{m:r.m,room});
-    L.say(r.chips.length===10&&!!all0&&all0.n===r.m&&!!r.row&&r.chips.every(c=>c.box&&c.box.h>=26&&c.box.h<=Math.min(44,room||0)+0.5)&&r.row.l>=-0.5&&r.row.r<=r.vw+0.5&&!!r.top&&!!r.board&&r.row.t>=r.top.b-0.5&&r.row.b<=r.board.t+0.5,
-      'TC-R555ty9 '+tag+': the row of types is on screen between the goal card and the board - All '+(all0&&all0.n)+' and '+(r.chips.length-1)+' types, '+(r.chips[0]&&r.chips[0].box?r.chips[0].box.h:'-')+' tall',{row:r.row,top:r.top&&r.top.b,board:r.board&&r.board.t,chips:r.chips.map(c=>c.t+' '+c.n+' '+(c.box&&c.box.h))});
+    L.say(ok&&old.length===189&&r.m!=null&&r.m>100&&room!=null&&((push||GK==='app')?(room>=44&&room<=47):room>=60) /* RE-KEYED DR9: were under 32, and 44 or more */,'TC-R555ty9 PRECONDITION '+tag+': the drill is open on '+old.length+' old-format cards (no type; Card 1 of '+r.m+') and the room above the board is '+room+(push?' (31 before DR9)':''),{m:r.m,room});
+    L.say(r.chips.length-1+r.none===9 /* RE-KEYED DR9 */&&!!all0&&all0.n===r.m&&!!r.row&&r.chips.every(c=>c.box&&c.box.h>=43.5&&c.box.h<=Math.min(44,room||0)+0.5)&&r.row.l>=-0.5&&r.row.r<=r.vw+0.5&&!!r.top&&!!r.board&&r.row.t>=r.top.b-0.5&&r.row.b<=r.board.t+0.5,
+      'TC-R555ty9 '+tag+': the row of types is on screen between the goal card and the board - All '+(all0&&all0.n)+' and '+(r.chips.length-1)+' types, '+r.none+' in the faded chip, '+(r.chips[0]&&r.chips[0].box?r.chips[0].box.h:'-')+' tall',{row:r.row,top:r.top&&r.top.b,board:r.board&&r.board.t,chips:r.chips.map(c=>c.t+' '+c.n+' '+(c.box&&c.box.h))});
     L.say(!!r.board&&Math.abs(r.board.w-375)<=0.5&&Math.abs(r.board.t-226)<=0.5,'TC-R555ty9 '+tag+': the board stays 375 wide at 226 ('+(r.board&&(r.board.w+' at '+r.board.t))+')');
     L.say(b.errs.length===0,'TC-R555ty8 old store '+(GK==='app'?'app':(push?'pushed':'kunal761'))+': zero app errors',b.errs.slice(0,3));await b.close();}}
 },'351-mistakes-drill-by-type');
