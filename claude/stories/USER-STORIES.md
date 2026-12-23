@@ -1903,6 +1903,35 @@ As a player with the phone sideways, the board is the height of the screen and e
 - Review, Rematch, New game and More are on screen, a thumb's size, and the bottom player is still on screen. (TC-PL-071c)
 - No result card covers the board. (TC-PL-071d)
 
+### US-PL-28 A clock that runs out against a side that cannot mate is a draw
+*Added in batch 18 (#557, builder seat B11), jobs/out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23. PL11, with PL5 (jobs/draws-insufficient-material-and-dead-positions): Kunal's pick of 23 Dec 2026, from the app audit (A2-02) - a queen against a lone king, his clock out, read "Time! You lose" and lowered the computer by 50.*
+As a player whose time runs out when the other side has too little left to give mate, my game is a draw and the screen tells me why.
+- A lone king, a king and one bishop and a king and one knight cannot win on time; a pawn, a rook, a queen, two knights, a knight and a bishop, or bishops on both colors can. Two knights are FIDE's rule (6.9) and lichess's; chess.com calls that a draw. (TC-PL11-01)
+- The card and the line above the board say why, whole at every size, and the computer's strength stays where it was; against a side that can still mate it is a loss on time, 50 lower, as before. (TC-PL11-03, TC-PL11-04, TC-PL11-07)
+- Pass and Play and the record of an online game follow the same rule, and the button inside the 15 seconds says Claim draw or Claim win. (TC-PL11-05, TC-PL11-06)
+- The draw by insufficient material answers exactly as it did before it was built on the same test. (TC-PL11-02)
+### US-PL-29 A game I am playing is never lost
+*Added in batch 18 (#557, builder seat B11), jobs/a-game-in-progress-survives-closing-the-app-2026-12-23. PL10: Kunal's pick of 23 Dec 2026, bug 1 of 11 of the app audit (A2-01, A2-12) - "Save a game against the computer, and a Pass and Play game, on the phone after every move ... a row at the top of Home ... The clock holds while the app is closed."*
+As a player in the middle of a game against the computer or in Pass and Play, I can close the app, or look at another screen, and find the game again.
+- Home says "Game in progress, your move" first of all, with the time I have left when there is a clock; New game offers it too; either goes straight back to the same position, moves, sides, clocks, opponent and strength. (TC-PL10-01, TC-PL10-07)
+- The clocks hold and the computer waits while I am away from the board or the app is closed; when I am back it moves once, if it is its move. (TC-PL10-03, TC-PL10-04)
+- A game that has ended is never offered back, a record the app cannot trust is not offered at all, and nothing takes a kept game's place before I have said so. (TC-PL10-02, TC-PL10-05, TC-PL10-06)
+- A lesson, a puzzle, a takeback, the promotion picker, a photo's game, Coach mode's notes and a second tab do not lose it or change it. (TC-PL10-08, TC-PL10-09, TC-PL10-10)
+- It stays on this phone: it does not go to my other devices. (TC-PL10-11)
+- Home opens, does not scroll and does not move with the row on it, from 320x568 to a computer window. (TC-PL10-07)
+### US-PL-30 I can look at the analysis in the middle of a game and go back to it
+*Added in batch 18 (#557, builder seat B11), jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23. PL12: Kunal's pick B on question 253, 23 Dec 2026, from the app audit (A2-03) - "More then Analyze opens Game review of the moves so far and the game waits: the clock holds, and Back to your game (in the place of Back to games) returns to the board."*
+As a player in the middle of a game against the computer, I can open the review of the moves so far and go back to my game as it was.
+- Both ways back on the review say Back to your game, and the time I spend there is not taken off my clock. (TC-PL12-01, TC-PL12-02, TC-PL12-07)
+- Leaving the review another way, or closing the app with it open, keeps the game on Home and on New game. (TC-PL12-03)
+- A review that fails or that I stop takes me back to my game. (TC-PL12-04, TC-PL12-05)
+- Pass and Play reviews as it did, and a review whose game has ended says Back to games. (TC-PL12-03, TC-PL12-06)
+### US-R298 The welcome and Home fit small phones held sideways
+*Added in batch 18 (#557, builder seat B11), jobs/first-open-and-home-fit-sideways-2026-12-23. HM13: Kunal's answer B on question 267, 23 Dec 2026, from the app audit (A1-07, A1-17) - "Held sideways, the welcome shows its title and all four buttons whole, clear of the home bar strip ... Home's tile captions are whole and its icons sit inside their squares; make room, do not reword."*
+As a player who holds a small phone sideways, I see the whole welcome and the whole Home.
+- Skip for now stands beside the title, the three levels are a little shorter, and all four clear the strip at the foot; upright nothing changes. (TC-HM13-01, TC-HM13-02)
+- At 568x320 every tile's caption is whole in the words it had, every icon is inside its square, and Home does not scroll, with or without a game in progress; the coach line gives its place there. (TC-HM13-03)
+- The captions and icons are the same on larger phones held sideways. (TC-HM13-04)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
