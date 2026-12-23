@@ -69,8 +69,16 @@ const SCREENS=[
   ['tactics',async b=>{await b.open();await D.states['tactics'](b);},'tactics-row','tactics-row'],
   ['strategy',async b=>{await b.open();await D.states['tactics'](b);await b.tapText(/^Strategy$/);await b.settle(600);},'strat-next','tactics-row'],
   ['lesson',async b=>{await b.open();await D.states['demo-m4'](b);},'lesson-icon-row','lesson-icon-row'],
-  // batch 17 LY19: THE GALLERY'S GAME (PLY-2, opponent 'demo'), which his Recording B showed about 47 above the others; read four moves in
-  ['gallery-game',async b=>{await b.open();await b.card('PLY',0);await b.page.waitForTimeout(9000);},'play-toolbar','play-toolbar'],
+  // batch 17 LY19: THE GALLERY'S GAME (opponent 'demo'), which his Recording B showed about 47 above the others.
+  // WHY THIS ONE STAYS IN THE GALLERY, AND WHICH CARD IT USES [batch 18 QA13, jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-2026-10-01]:
+  // the subject is the gallery's own game. No player route reaches it: chess.jsx sets the opponent 'demo' in ONE place, the gallery's _autogame
+  // (`grep -c "setOpponent('demo')" chess.jsx` is 1), and LY19's fix is the 'demo' arm of _playB, so a game against the computer or Pass & Play
+  // (the 'play' and 'pass-and-play' rows above, the player's routes) cannot see that arm at all. What moved is the CARD: this was
+  // b.card('PLY',0) waited 9 s to its step PLY-2, a card in Kunal's ask queue, which QA47 flushes; it is now the harness's own state card k8
+  // ("Not things I need from you", pinned by gates 15 and 249 STATE_IDS), which calls the same _autogame(['e4','e5','Nf3','Nc6']). The read is
+  // taken at the same moment of the game as before: the card's game starts on the tap (PLY-2 started 8 s after its tap and was read 1 s later),
+  // so 1 s after the tap plus the row's own settle - two of the four moves played.
+  ['gallery-game',async b=>{await b.open();await b.card('k8',1000);},'play-toolbar','play-toolbar'],
 ];
 const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const r1=v=>Math.round(v*10)/10;
