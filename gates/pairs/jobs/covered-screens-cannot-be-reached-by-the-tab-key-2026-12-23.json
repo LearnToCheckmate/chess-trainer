@@ -1,0 +1,62 @@
+{
+ "job": "covered-screens-cannot-be-reached-by-the-tab-key-2026-12-23",
+ "about": "HM17 (batch 18, B12): whatever a layer that fills the window covers is switched off for the Tab key, a screen reader and a tap (the browser's inert), by one observer for the whole app; what shows over the layer stays on; and the focus goes back to its control when a sheet closes. A layer counts only while it takes a tap, so one that closes or is hidden leaves nothing switched off, and each press asks once more. Gate 492's TC-HM17 lines: on a computer, 1280x800, with the keyboard alone, Home, the welcome, the menu and Look and feel; the browser's accessibility tree on Home and on Discover; at his phone 375x761 a walk that opens and closes the layers a signed-out player reaches, each by its own buttons (Home, the welcome, the account sheet, the gallery, Look and feel, the menu over four screens, feedback, the coach, New game and its opponents, a game's sheet and promotion box, a lesson's card, sheet and list, the motif list, Go to a puzzle, the drill's list, Rank up, the Brilliant library, a review's summary, sheet, depth menu and grade sheet; and on his installed app, whose screen is 51 points taller than its window says, the lessons notice and a lesson's sheet), what can and cannot be pressed while each is open and that nothing is off once it is closed; the menu's layer hidden in five ways; and Home and the lesson's sheet sideways 812x375. NOT COVERED, said rather than implied: a real screen reader, Safari, a browser with no inert, the layers that need an account or a photo, no skin (nothing is drawn).",
+ "gate": "gates/regress/492-a-covered-screen-is-switched-off.js",
+ "env": {},
+ "checks": [
+  "TC-HM17"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "a computer with the keyboard",
+   "match": "^w1280h800 .*TC-HM17"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761(-app)? .*TC-HM17"
+  },
+  {
+   "name": "his phone sideways",
+   "match": "^w812h375 .*TC-HM17"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "nothing-is-switched-off",
+   "patch": "breaks/492-nothing-is-switched-off.diff",
+   "why": "the defect itself: Tab walks from Home into the Discover page under it, and a screen reader is told of its buttons",
+   "mustFailIn": [
+    "a computer with the keyboard",
+    "his phone 375x761",
+    "his phone sideways"
+   ]
+  },
+  {
+   "name": "what-shows-over-a-layer-goes-too",
+   "patch": "breaks/492-what-shows-over-a-layer-goes-too.diff",
+   "why": "everything beside the layer is switched off, the tab bar that shows over the lessons notice with it: the notice has no way out",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "the-focus-is-not-given-back",
+   "patch": "breaks/492-the-focus-is-not-given-back.diff",
+   "why": "when the menu closes the focus is nowhere, and Tab starts again from the top of the page",
+   "mustFailIn": [
+    "a computer with the keyboard"
+   ]
+  },
+  {
+   "name": "a-layer-that-goes-is-not-noticed",
+   "patch": "breaks/492-a-layer-that-goes-is-not-noticed.diff",
+   "why": "a sheet that is closed or hidden leaves the page under it switched off, and no press puts it on again: a screen that no longer answers a tap",
+   "mustFailIn": [
+    "his phone 375x761",
+    "his phone sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
