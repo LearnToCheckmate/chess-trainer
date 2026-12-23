@@ -1,23 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index 09d0da17..d1b96576 100644
+index a6bd899..82b6779 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12657,18 +12657,6 @@ function AppMain(){
-     {at:88000,id:'RVW-7',l:'Turn the phone sideways now: the sentence under the board shows both lines whole. Upright it is in the grade sheet, behind the why chip',fn:()=>setPly(13)},
-     {at:97000,id:'RVW-8',l:'End of card',fn:()=>{const w=window.__ctRvwGradeWas;if(w!=null){window.__ctRvwGradeWas=null;setRevGradeOpen(w===1);}}},
-    ], h:100000},
--  {id:"LST",c:"The Review list with your games: seven checks",l:"6 · LST · The Review list with your own games: seven checks, one after another", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
+@@ -16157,13 +16157,2 @@ function AppMain(){
+    ], h:91000},
+-  {id:"LST",g:"up",looks:"L19,L20",jobs:"RV35,RV30,RV24,RV27",c:"The Review list with your games: the depth menu, Fetch and Analyze in white on blue, the Won filter and its count, the players' flags",l:"The Review list with your games: the depth menu, Fetch and Analyze in white on blue, the Won filter and its count, the players' flags", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
 -   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
 -   steps:[
--    {at:1500,id:'LST-1',l:'The Review list: Analyze game near the top, Your games with its search box, the page scrolls as one'},
 -    {at:8000,id:'LST-2',l:'A game card: three rows and its depth button (Quick, Deep, Deeper, Deepest)',fn:()=>_dom('[data-ct="game-depth"]')},
--    {at:15000,id:'LST-3',l:'Fetch and Analyze game: white words on the deeper blue',fn:()=>setDepthMenu(null)},
--    {at:21000,id:'LST-4',l:'Filter: the Result and Time control chips, and the N of M count',fn:()=>_dom('[data-ct="gf-toggle"]')},
--    {at:28000,id:'LST-5',l:'Won picked: only your wins, and the count says how many of all',fn:()=>_dom('[data-ct="gf-res-win"]')},
--    {at:35000,id:'LST-6',l:'The foot of the list: the line that says how many games are shown',fn:()=>{_dom('[data-ct="gf-res-win"]');_dom('[data-ct="gf-toggle"]');const R=document.getElementById('root');if(R)R.scrollTo({top:R.scrollHeight,behavior:'smooth'});}},
--    {at:43000,id:'LST-7',l:'Your newest game: each player\'s flag beside the name',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;setTimeout(()=>_dom('[data-ct="game-row"]'),600);}},
+-    {at:15000,id:'LST-3',l:'Add games opened. Fetch and Analyze game: white words on the deeper blue',fn:()=>{setDepthMenu(null);setAddOpen(true);/* RV41 (#557): Fetch and Analyze are folded into Add games with games stored */}},
+-    {at:28000,id:'LST-5',l:'Won picked: only your wins, and the count says how many of all',fn:()=>{if(!document.querySelector('[data-ct="gf-res-win"]'))_dom('[data-ct="gf-toggle"]');/* QA44: LST-4 (which opened the filter) is flushed, so this step opens it */setTimeout(()=>_dom('[data-ct="gf-res-win"]'),400);setTimeout(()=>_scrollTo('[data-ct="glist-filters"]',135),500);}},
+-    {at:43000,id:'LST-7',bp:'b',l:'Your newest game: each player\'s flag beside the name',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;setTimeout(()=>_dom('[data-ct="game-row"]'),600);
+-      /* QA38: the flags are in the REVIEW's player bars, which show only once the review is done and its moves are open: wait for the summary (up to 12 s) and press Start review, as PLY-4 does, so the bars are on screen */
+-      let _k=0;const _sr=setInterval(()=>{_k++;const b=[...document.querySelectorAll('[data-ct="rev-summary"] button')].find(x=>/^Start review/.test((x.innerText||'').trim()));if(b){b.click();clearInterval(_sr);}else if(_k>60)clearInterval(_sr);},200);}},
 -    {at:56000,id:'LST-8',l:'End of card'},
 -   ], h:60000},
-   /* #553 B1, jobs/load-the-550-phone-checks-into-the-preview-gallery-2026-11-16, the orchestrator's q26 ruling (run-answers
-      orchestrator-B14-Q26-RULING-2026-11-24). His rule of 16 Nov: "Anything I need to check should be setup and put there first".
-      THE IPAD CARD IS RETIRED: CLAUDE.md's Parked line - "The iPad, entirely, until the phone layout is settled. Do not spend a run
+   {id:"PZS",g:"up",looks:"L06",jobs:"PZ4,PZ6,PZ2",c:"Puzzles: a solve plays itself - the banner, the glow and the sound",l:"9 \u00b7 PZS \u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound", n:"Turn the sound on in the menu and the ringer on, press play and screen-record. The first puzzle opens and the app plays the solve itself: Re8+, the reply, then Rxf8 mate. On the mate the Solved banner shows above the board, the f8 square glows and one short sound plays. This solve is a demonstration and is not added to your puzzles, streak or XP. Then upload it in the Claude chat.", r:()=>{_sfxCtx();setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');

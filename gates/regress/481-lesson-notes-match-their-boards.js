@@ -14,7 +14,7 @@
 //                  tiles share a row - 12 or larger, and the four tiles keep one size.
 //   TC-LS21e       the page it opens is titled the same, and so is the count box of a lesson in it.
 //   TC-LS21f       ON SCREEN 3.Nc3 of the Caro-Kann: Classical reads "Defend e4 and develop."
-//   TC-LS21g       ON SCREEN 9.Bd6 of the Marshall Gambit says it stops ...O-O, castling short, and never names the long side.
+//   TC-LS21g       ON SCREEN 9.Bd6 of the Marshall Gambit says Black cannot castle short, in words (an O-O at a line's end broke in two), and never names the long side.
 //   TC-LS21h       zero app errors.
 // SITUATIONS: his phone 375x761 and 320x568 (every line), sideways 812x375 with his insets and a laptop window 1280x800 (the three names). NOT covered: what a note says of a plan or a
 // square (gates 84, 95 and 136 read other claims), the words' tone.
@@ -53,7 +53,7 @@ L.run(async()=>{
       L.say(t.length===4&&t.every(x=>x.tile&&Math.abs(x.tile.w-t[0].tile.w)<=0.5&&Math.abs(x.tile.h-t[0].tile.h)<=0.5),'TC-LS21d '+T+'and the four tiles keep one size ('+t.map(x=>x.tile&&(x.tile.w+'x'+x.tile.h)).join(', ')+')',t.map(x=>x.txt));
       await D.openLesson(b,'Gambits',/^Marshall Gambit/).catch(e=>L.note(T+'Marshall: '+String(e).slice(0,160)));
       if(await b.page.locator('button',{hasText:/^Got it/}).count())await D.startDemoPaused(b);const c=await count(b);
-      if(up){await D.fwd(b,17);await b.settle(600);const m=await note(b);if(process.env.CT_SHOTS)await b.shot('557-ls21-marshall-9-Bd6-'+geo);L.say(/Bd6/.test(m.move||'')&&/stopping …?(\.\.\.)?O-O \(castling short\)/.test(m.text||'')&&!/O-O-O|long|queenside/i.test(m.text||''),'TC-LS21g '+T+'at 9.Bd6 the note says it stops castling short ("'+m.move+'": "'+m.text+'")',m);}
+      if(up){await D.fwd(b,17);await b.settle(600);const m=await note(b);if(process.env.CT_SHOTS)await b.shot('557-ls21-marshall-9-Bd6-'+geo);L.say(/Bd6/.test(m.move||'')&&/Black cannot castle short\b/.test(m.text||'')&&!/O-O-O|long|queenside/i.test(m.text||''),'TC-LS21g '+T+'at 9.Bd6 the note says Black cannot castle short ("'+m.move+'": "'+m.text+'")',m);}
       await D.states.discover(b);await b.tapText(/^Gambits( & Traps)?$/,{wait:600});const h=await seen(b,/^Gambits( & Traps)?$/);
       L.say(h.length>0&&h.every(x=>x===NAME)&&new RegExp('^Lesson \\d+ of \\d+ '+NAME+'$').test(c||''),'TC-LS21e '+T+'the page it opens is titled "'+h.join('", "')+'" and a lesson in it counts "'+c+'"',{h,c});
       if(up){await D.openLesson(b,'Openings',/^Caro-Kann: Classical/);await D.startDemoPaused(b);await D.fwd(b,5);await b.settle(600);const m=await note(b);if(process.env.CT_SHOTS)await b.shot('557-ls21-caro-kann-3-Nc3-'+geo);L.say(/^3\S*\s*Nc3$/.test(m.move||'')&&/^Defend e4 and develop\.$/.test((m.text||'').replace(/^3\S*\s*Nc3\s*:?\s*/,'')),'TC-LS21f '+T+'at 3.Nc3 of the Caro-Kann: Classical the note reads "'+m.text+'" ("'+m.move+'")',m);}

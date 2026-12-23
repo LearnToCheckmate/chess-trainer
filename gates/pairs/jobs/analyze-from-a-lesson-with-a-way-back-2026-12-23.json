@@ -23,6 +23,8 @@
   {"name": "back-starts-the-lesson-again", "patch": "breaks/ls19-back-starts-the-lesson-again.diff", "why": "the way back opens the lesson from its start, with its first card up, and not at the move he left", "mustFailIn": ["the walkthrough, his phone", "an endgame lesson"]},
   {"name": "the-king-never-answers", "patch": "breaks/ls19-the-king-never-answers.diff", "why": "a run left while the king was thinking comes back with the king still to move, and nobody moves it", "mustFailIn": ["a king who answers for himself"]},
   {"name": "the-list-is-forgotten", "patch": "breaks/ls19-the-list-is-forgotten.diff", "why": "the place of the list behind the lesson is lost on the way to the board, so closing the lesson puts its row in the middle and not where he tapped it", "mustFailIn": ["the list behind the lesson"]},
+  {"name": "a-frames-number-stops-a-timer", "patch": "breaks/ls19-a-frames-number-stops-a-timer.diff", "why": "the tree before: a quick step through the walkthrough gives clearTimeout the number of a drawing frame, and whichever timer has that number is lost", "mustFailIn": ["the walkthrough, his phone"]},
+  {"name": "the-sideways-rows-do-not-fit", "patch": "breaks/ls19-the-sideways-rows-do-not-fit.diff", "why": "the tree before: sideways the word Analysis stands twice and its line takes two lines, so the rows are taller than the screen and the buttons run past its foot", "mustFailIn": ["the walkthrough, his phone sideways"]},
   {"name": "a-finished-review-takes-the-board", "patch": "breaks/ls19-a-finished-review-takes-the-board.diff", "why": "a review that ends while he is on the lesson's board puts itself in its place", "mustFailIn": ["a review left working"]}
  ],
  "timeoutSec": 900

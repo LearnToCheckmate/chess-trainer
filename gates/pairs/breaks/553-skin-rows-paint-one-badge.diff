@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4a75d6a8..6dc40600 100644
+index a6bd899..7a61059 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15700,3 +15700,3 @@ function AppMain(){
-             {SKINS.map((s,i)=>{const on=skin===i;const lock=s.pro&&!isPro;return(<button key={s.key} onClick={()=>{if(lock){setSkinOpen(false);openAcct(SKIN_PRO_MSG(s));}else setSkin(i);}} style={{display:'flex',alignItems:'center',gap:12,width:'100%',padding:'11px 12px',borderRadius:13,background:on?'rgba(var(--acr),.16)':'rgba(255,255,255,.04)',border:on?'1.5px solid var(--ac)':'1.5px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left',opacity:lock?.85:1}}>
+@@ -17521,3 +17521,3 @@ function AppMain(){
+             {SKINS.map((s,i)=>{const on=s.key===SK.key /* batch 18 AC10: the style the app is drawing - a stored Pro style falls back to Classic without Pro, and the tick stayed on the stored one */;const lock=s.pro&&!isPro;return(<button key={s.key} onClick={()=>{if(lock){setSkinOpen(false);openAcct(SKIN_PRO_MSG(s));}else setSkin(i);}} style={{display:'flex',alignItems:'center',gap:12,width:'100%',padding:'11px 12px',borderRadius:13,background:on?'rgba(var(--acr),.16)':'rgba(255,255,255,.04)',border:on?'1.5px solid var(--ac)':'1.5px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left',opacity:lock?.85:1}}>
 -              <span style={{flexShrink:0,display:'flex',gap:4,fontSize:19,lineHeight:1}}><span>{s.icons.learn}</span><span>{s.icons.play}</span></span>
 +              <span style={{flexShrink:0,display:'flex',gap:4,fontSize:19,lineHeight:1}}><span>{SKINS[0].icons.learn}</span><span>{SKINS[0].icons.play}</span></span>
                <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontFamily:s.font,fontSize:'clamp(15px,3.8vw,18px)',fontWeight:700,color:'#fff'}}>{s.name}</span><span style={{display:'block',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.6)'}}>{s.blurb}</span></span>

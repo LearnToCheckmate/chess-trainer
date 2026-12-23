@@ -1998,6 +1998,8 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - A solved drill card's analysis, the same board, is as it was. (TC-LS19-07)
 - In a lesson where the king answers for himself I come back to my own turn, and a mate I gave is still on the board. (TC-LS19-08)
 - When I close the lesson, the list is where I tapped its row, also after I analyzed. (TC-LS19-09)
+- With the phone held sideways every row of the analysis board fits the screen, the buttons at the foot whole. (TC-LS19-01)
+- Stepping quickly through a lesson stops nothing else the app had timed, such as the book's answer. (TC-LS19-01)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -3149,7 +3151,7 @@ As a player on the Tactics page, I am always asked for a move, and each card sho
 As a player going through a lesson, the note under a move is true of the board I am looking at, and a group of lessons has one name wherever I meet it.
 - A note that begins with "Recapture" or "Take" is on a move that takes something, over every note of every lesson. (TC-LS21b)
 - A castling side a note names is the side the board allows: a side that will castle still can, and a move said to stop castling hits a square the king would cross. (TC-LS21c)
-- The Caro-Kann: Classical says "Defend e4 and develop." at 3.Nc3; the Marshall Gambit says 9.Bd6 stops castling short. (TC-LS21f, TC-LS21g)
+- The Caro-Kann: Classical says "Defend e4 and develop." at 3.Nc3; the Marshall Gambit says at 9.Bd6 that Black cannot castle short. (TC-LS21f, TC-LS21g)
 - Discover's tile, the page it opens and a lesson's count box all say Gambits & Traps, and the tile holds the whole name at every size. (TC-LS21d, TC-LS21e)
 ### US-R274 Coach's take names the move that really cost the game
 *Added in batch 18 (#557, builder seat B12), jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23 (RV53), one of the app audit's bugs he picked on Wed 23 Dec 2026 (finding A8-03): the summary of a lost endgame named 62...h5 "a game-deciding swing", a move the review grades Excellent with Black already winning.*
@@ -3187,6 +3189,17 @@ As a player reading a review, the numbers and names I am shown are the ones of m
 - While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
 - On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
 - The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
+### US-R286 Every button takes a thumb, on the screens the audit named
+*Added in batch 18 (#557, builder seat B8), jobs/every-control-reaches-44-points-2026-12-23 (LY31): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's A1-10, A2-08, A2-11, A3-10, A5-10 and A7-13 - "Raise the touch height to 44 points, keeping the drawn size where that is enough". On those screens the smallest was 16 points tall: the Strength slider, and each move of the moves row in a Coach mode game. With them the small buttons of Friends, Play nearby and Tournaments, found by builder seat B2 in this batch.*
+As a player, I hit the button I aim at the first time, with a thumb, however I hold the phone.
+- Home's Look and feel and the coach line, on an iPad, on a computer and on a phone held sideways. (TC-LY31a)
+- New game: the two scan buttons, and a Strength slider with a handle I can take hold of. (TC-LY31b, TC-LY31c)
+- In a Coach mode game a tap anywhere on the moves row opens Note on a move, and a tap on a move opens it on that move. (TC-LY31d)
+- Review held sideways and on an iPad: the move's name, which brings its sentence back, and the pill beside it. (TC-LY31e)
+- Lessons: the lines under "How does White reply?", the Tactics and Strategy tabs, and Keep going on the Learned card. (TC-LY31f, TC-LY31g, TC-LY31h)
+- The privacy, terms, refund and delete account pages: Back to app and the links at the foot. (TC-LY31i)
+- Friends, Play nearby and Tournaments: every button, and every box I type in. (TC-LY31j)
+- None of it moves the board or makes it smaller, and no words are cut. (TC-LY31k)
 ### US-R283 The Account sheet fits every screen, and its title and Close stay put
 *Added in batch 18 (#557, builder seat B2), jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23 (AC9): Kunal's pick B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes in this batch), from findings A7-06 and A7-09 - "The Account sheet is never taller than the screen less its safe areas: it scrolls inside, with its title and Close fixed at the top, signed in, signed out, on the sign out step and on the delete step", and "Manage subscription, Sign out, Delete account and the sign out step's two buttons are 44 points tall." Until then, held sideways, the delete step ran from 43 points above the screen to 43 below it with 9 of the Close's 44 points showing, and the five buttons were 38 tall.*
 As a player opening the Account sheet, however I hold the phone, I can always read its title, reach its Close and get to its last button.

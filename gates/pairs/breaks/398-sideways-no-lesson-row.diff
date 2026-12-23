@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index efed2b0..0d821b4 100644
+index a6bd899..dd6782b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14214,5 +14214,5 @@ function AppMain(){
-           {learnPhase!=='practice'&&<FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move" flex="1 1 0"><StepArrow dir="right"/></FootBtn>}
+@@ -15750,3 +15750,3 @@ function AppMain(){
          </div>
 -        {inFlow&&_lessonRow3()}{_lsd&&_lessonSideCount}
 +        {inFlow&&_lessonRow3()}
        </div>);};
-   /* THE MOVES ON ONE LINE, under the board as Game review's strip: in the demo the whole line, the moves still to come greyed and the move on
