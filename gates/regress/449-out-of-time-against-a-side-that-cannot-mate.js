@@ -43,6 +43,8 @@ const fs=require('fs'),path=require('path');
 const GEOS=(process.env.CT_G449_GEOS||'kunal761,se,w1280h800').split(',').filter(Boolean);
 const ONLY=(process.env.CT_G449_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);
 const FULL=GEOS[0];
+// one run of the whole gate is several minutes; CT_G449_ARMS picks arms of the main block by number (0 the lone king, 1 bishop, 2 knight, 3 pawn), so a part ends sooner
+const PICK=(process.env.CT_G449_ARMS||'').split(',').filter(Boolean).map(Number);
 
 // ── the unit layer: the functions as they ship, read out of chess.jsx by name ──────────────────────────────────────────────────────────────
 const SRC=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8');
@@ -91,8 +93,9 @@ const read=(b)=>b.page.evaluate(()=>{const q=(k)=>{const e=[...document.querySel
     clocks:['pbar-top','pbar-bottom'].map(k=>{const e=document.querySelector('[data-ct="'+k+'"]');const m=e&&(e.innerText||'').match(/\d+:\d\d(\.\d)?/);return m?m[0]:null;})};});
 const plies=async(b)=>{const p=await S.played(b);return p?p.length:0;};
 async function until(b,ms,ok){for(let t=0;t<ms;t+=200){const v=await ok();if(v)return v;await b.settle(200);}return null;}
-// the app's own clock, driven: `ms` of page time, every 100 ms tick fired
-async function runClock(b,ms){await b.page.clock.runFor(ms);await b.settle(350);}
+// the app's own clock, driven: page time runs on with every 100 ms tick fired, all but the last 9 s in one go and then in halves of a second until the result
+// card is up - it leaves again by itself after a few seconds of page time, so a run past the end could miss it - or `ms` are gone
+async function runClock(b,ms){await b.page.clock.runFor(ms-9000);for(let t=0;t<9000&&!(await read(b)).card;t+=500)await b.page.clock.runFor(500);await b.settle(350);}
 async function launch(geo,name,store){const b=await L.launch({geo,name:'pl11-'+name,store:Object.assign({ct_elo:'800'},store||{})});await b.page.clock.install();
   // the engine's 'go' can be swallowed (window.__holdGo), so the computer never answers and its own clock runs down
   await b.ctx.addInitScript(()=>{const pm=Worker.prototype.postMessage;Worker.prototype.postMessage=function(m,...a){if(window.__holdGo&&typeof m==='string'&&/^go /.test(m))return;return pm.call(this,m,...a);};});
@@ -128,7 +131,7 @@ async function vsComputer(geo,arms,id){
       await b.page.clock.runFor(4000);await b.settle(400);const r2=await read(b);
       L.say(r2.elo===String(elo),T+'the computer\'s strength '+(left?'is unchanged':'goes down as after any loss')+' ('+e0+' to '+r2.elo+')',{from:e0,to:r2.elo,want:elo});
       const want=left?('Draw \u00b7 Time ran out, but '+who+' has '+left):'Time! \u00b7 You lose';
-      if(geo!=='w1280h800'||r2.line&&/Time/.test(r2.line.t))L.say(!r2.card&&!!r2.line&&r2.line.t===want&&!r2.line.cut&&r2.line.op===1,T+'and when the card has gone the line above the board says it, whole',{line:r2.line,card:r2.card&&r2.card.t});
+      if(L.GEOS[geo].w<1024||r2.line&&/Time/.test(r2.line.t))L.say(!r2.card&&!!r2.line&&r2.line.t===want&&!r2.line.cut&&r2.line.op===1,T+'and when the card has gone the line above the board says it, whole',{line:r2.line,card:r2.card&&r2.card.t});
       else L.note(T+'sideways the line keeps the strength; the result is the card (Desk 233 B): '+JSON.stringify(r2.line&&r2.line.t));
     }catch(e){L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice(0,200));}
     L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));
@@ -235,7 +238,7 @@ async function online(geo){
 
 L.run(async()=>{
   if(runs('unit'))unit();
-  if(runs('cpu')&&FULL)await vsComputer(FULL,ARMS,'TC-PL11-03');
+  if(runs('cpu')&&FULL)await vsComputer(FULL,ARMS.filter((a,i)=>!PICK.length||PICK.includes(i)),'TC-PL11-03');
   if(runs('size'))for(const g of GEOS.slice(1))await vsComputer(g,[ARMS[1]],'TC-PL11-07');   // Astrid's bishop is the longest sentence there is
   if(runs('cpuclk')&&FULL)await computersClock(FULL);
   if(runs('pp')&&FULL)await passAndPlay(FULL);
