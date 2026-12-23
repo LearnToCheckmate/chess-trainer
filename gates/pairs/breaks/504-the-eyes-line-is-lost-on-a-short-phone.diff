@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 9ee2d0c..607bb53 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7822,3 +7822,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+     const _sfold=tab==='strategy'&&stPh?taskFold:null;
+-    const _lesB=(side)=>sOpen?(<MvBubble key={'lesson-'+si} ct="tactics-lesson" label="The lesson" closeLabel="Close the lesson" small onClose={()=>setSOff(si%STRAT.length)} side={side} z={6} sqAt={_lesAt} topAt={_topAt} botAt={_botAt} cover={()=>stratRef.current}>{_sfold&&!_sfold.all&&<div data-ct="tactics-lesson-look" style={{fontWeight:700,color:MVB_INK.info}}>{'\u{1F440} '}{cstr.look}</div>}<div>{cstr.text}</div></MvBubble>):null;
++    const _lesB=(side)=>sOpen?(<MvBubble key={'lesson-'+si} ct="tactics-lesson" label="The lesson" closeLabel="Close the lesson" small onClose={()=>setSOff(si%STRAT.length)} side={side} z={6} sqAt={_lesAt} topAt={_topAt} botAt={_botAt} cover={()=>stratRef.current}>{false&&<div data-ct="tactics-lesson-look" style={{fontWeight:700,color:MVB_INK.info}}>{'\u{1F440} '}{cstr.look}</div>}<div>{cstr.text}</div></MvBubble>):null;
+     const _les1={color:'rgba(255,255,255,.88)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginRight:TT_MORE_W};   /* the card's one line of the lesson: its dots, then the more tap */

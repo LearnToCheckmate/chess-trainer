@@ -24,7 +24,7 @@
 //  TC-TS7j a kept place that does not read, or is past the end, opens motif 1 and idea 1 with no error. TC-TS7k zero app errors.
 // CT_G462_GEOS=kunal761,se,side-ins and CT_G462_BLOCKS=place,solved,gallery,broken narrow a run (a subset is never the whole gate); CT_G462_SHOTS=<dir> also writes a picture of each place.
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs');
-const {tapName,shots,launch}=require('../drive/bubble');
+const {tapName,shots,launch,foldLesson}=require('../drive/bubble');
 const INS='0,21,47,47';
 const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true}];
 const ONLYG=(process.env.CT_G462_GEOS||'').split(',').filter(Boolean),ONLYB=(process.env.CT_G462_BLOCKS||'').split(',').filter(Boolean);
@@ -43,6 +43,9 @@ const at=(p,tab,n)=>!!p&&p.tab===tab&&p.kind===(tab==='Tactics'?'Motif':'Idea')&
 const txt=(p)=>p?((p.tab||'neither tab')+', '+(p.kind?(p.kind+' '+p.n+' of '+p.of+(p.name?' ('+p.name+')':'')):'no count')):'not read';
 /* leave with the page's own Back, then open it again as he does: Discover's tile */
 const back=async(b)=>{const ok=await tapName(b,'Back');await b.settle(500);return ok;};
+/* RE-KEYED batch 18 TS9 (jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23, his pick A on question 273): on Strategy the lesson stands open in the white bubble over the card, tabs
+   and all, as his picture draws it, so he folds it with its x and then taps Tactics; it read the Tactics tab tapped at once */
+const toTactics=async(b)=>{await foldLesson(b);return tapName(b,'Tactics');};
 const reopen=async(b)=>{await b.tapText(/^Tactics( & strategy)?$/,{wait:700});await b.settle(700);};
 const pickMotif=async(b,k)=>{const p=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/: choose a motif$/.test(x.getAttribute('aria-label')||''));if(!e)return null;const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2];});if(!p)return false;
   await b.page.mouse.click(p[0],p[1]);await b.settle(400);const r=await b.page.evaluate((n)=>{const s=[...document.querySelectorAll('[role=dialog]')].find(x=>x.getAttribute('aria-label')==='Choose a motif');if(!s)return null;const rows=[...s.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>=40&&/[A-Za-z]{3}/.test(x.textContent||''));const e=rows[n-1];if(!e)return null;e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2,rows.length];},k);
@@ -54,10 +57,10 @@ const ticks=async(b)=>{const p=await b.page.evaluate(()=>{const e=[...document.q
 const key=async(b,i)=>{const R=ROWS[i-1];await b.move(R.from,R.to,700);await b.settle(500);if(R.then){await b.settle(300);await b.move(R.then.from,R.then.to,700);await b.settle(400);}};
 
 const place=async(G,P)=>{const b=await launch(G,'g462-place-'+G.k);let err=null;const r={};
-  try{await b.open();await D.states['tactics'](b);await b.settle(700);r.p0=await b.page.evaluate(PLACE);await tapName(b,'Strategy');r.s0=await b.page.evaluate(PLACE);await tapName(b,'Tactics');
+  try{await b.open();await D.states['tactics'](b);await b.settle(700);r.p0=await b.page.evaluate(PLACE);await tapName(b,'Strategy');r.s0=await b.page.evaluate(PLACE);await toTactics(b);
     r.picked=await pickMotif(b,12);r.p1=await b.page.evaluate(PLACE);await tapName(b,'Strategy');await tapName(b,'Next idea');await tapName(b,'Next idea');r.s1=await b.page.evaluate(PLACE);await shot(b,G.k+'-1-left-on-idea-3');
-    await back(b);r.away=await b.page.evaluate(PLACE);await shot(b,G.k+'-2-discover');await reopen(b);r.s2=await b.page.evaluate(PLACE);await shot(b,G.k+'-3-opened-again');await tapName(b,'Tactics');r.p2=await b.page.evaluate(PLACE);await shot(b,G.k+'-4-motif-12');
-    await tapName(b,'Strategy');await b.open();await D.states['tactics'](b);await b.settle(700);r.s3=await b.page.evaluate(PLACE);await tapName(b,'Tactics');r.p3=await b.page.evaluate(PLACE);
+    await back(b);r.away=await b.page.evaluate(PLACE);await shot(b,G.k+'-2-discover');await reopen(b);r.s2=await b.page.evaluate(PLACE);await shot(b,G.k+'-3-opened-again');await toTactics(b);r.p2=await b.page.evaluate(PLACE);await shot(b,G.k+'-4-motif-12');
+    await tapName(b,'Strategy');await b.open();await D.states['tactics'](b);await b.settle(700);r.s3=await b.page.evaluate(PLACE);await toTactics(b);r.p3=await b.page.evaluate(PLACE);
     await back(b);await reopen(b);r.p4=await b.page.evaluate(PLACE);await tapName(b,'Strategy');r.s4=await b.page.evaluate(PLACE);
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
   L.say(!err&&ROWS.length===13&&at(r.p0,'Tactics',1)&&at(r.s0,'Strategy',1)&&r.picked===true&&at(r.p1,'Tactics',12)&&at(r.s1,'Strategy',3)&&!!r.away&&!r.away.kind,P+'TC-TS7a PRECONDITION on an empty phone the page opens at '+txt(r.p0)+' and '+txt(r.s0)+'; he goes to '+txt(r.p1)+' and '+txt(r.s1)+', and Back leaves the page'+(err?' ('+err+')':''),r);
@@ -82,14 +85,14 @@ const solved=async(G,P)=>{const b=await launch(G,'g462-solved-'+G.k);let err=nul
 const gallery=async(G,P)=>{const b=await launch(G,'g462-gallery-'+G.k);let err=null;const r={seen:[],kept:[]};
   try{await b.open();await D.states['tactics'](b);await b.settle(700);r.picked=await pickMotif(b,12);await tapName(b,'Strategy');await tapName(b,'Next idea');await tapName(b,'Next idea');r.k0=await b.page.evaluate((k)=>localStorage.getItem(k),KEY);await back(b);
     await b.card('BRD');const t0=Date.now();while(Date.now()-t0<72000){const p=await b.page.evaluate(PLACE);const k=await b.page.evaluate((x)=>localStorage.getItem(x),KEY);if(p.kind){const s=p.tab+' '+p.n;if(r.seen[r.seen.length-1]!==s)r.seen.push(s);}if(k!==r.kept[r.kept.length-1])r.kept.push(k);await b.page.waitForTimeout(150);}
-    await shot(b,G.k+'-7-after-the-card');await b.open();await D.states['tactics'](b);await b.settle(700);r.s1=await b.page.evaluate(PLACE);await tapName(b,'Tactics');r.p1=await b.page.evaluate(PLACE);
+    await shot(b,G.k+'-7-after-the-card');await b.open();await D.states['tactics'](b);await b.settle(700);r.s1=await b.page.evaluate(PLACE);await toTactics(b);r.p1=await b.page.evaluate(PLACE);
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
   L.say(!err&&r.picked===true&&r.seen.join(', ')==='Tactics 1, Strategy 1'&&at(r.s1,'Strategy',3)&&at(r.p1,'Tactics',12),P+'TC-TS7h the gallery\'s board card opened the page on '+(r.seen.join(', ')||'NOTHING')+'; his place after it: '+txt(r.s1)+', '+txt(r.p1)+(err?' ('+err+')':''),r);
   L.say(!!r.k0&&r.kept.length===1&&r.kept[0]===r.k0,P+'TC-TS7i and nothing was written over the kept place while the card ran ('+JSON.stringify(r.kept)+')',{k0:r.k0,kept:r.kept});
   L.say(b.errs.length===0,P+'TC-TS7k zero app errors',b.errs.slice(0,3));await b.close();};
 
 const broken=async(G,P)=>{const out=[];let errs=[];
-  for(const v of ['not json','{"t":"motifs","m":99,"s":-4}','[]','{"t":"strategy","m":"3","s":2.5}','null']){const b=await launch(G,'g462-broken-'+G.k,{});let p=null,s=null;try{await b.open();await b.page.evaluate(([k,x])=>localStorage.setItem(k,x),[KEY,v]);await b.open();await D.states['tactics'](b);await b.settle(600);const q=await b.page.evaluate(PLACE);if(q.tab==='Strategy'){s=q;await tapName(b,'Tactics');p=await b.page.evaluate(PLACE);}else{p=q;await tapName(b,'Strategy');s=await b.page.evaluate(PLACE);}}catch(e){errs.push(String(e).slice(0,120));}
+  for(const v of ['not json','{"t":"motifs","m":99,"s":-4}','[]','{"t":"strategy","m":"3","s":2.5}','null']){const b=await launch(G,'g462-broken-'+G.k,{});let p=null,s=null;try{await b.open();await b.page.evaluate(([k,x])=>localStorage.setItem(k,x),[KEY,v]);await b.open();await D.states['tactics'](b);await b.settle(600);const q=await b.page.evaluate(PLACE);if(q.tab==='Strategy'){s=q;await toTactics(b);p=await b.page.evaluate(PLACE);}else{p=q;await tapName(b,'Strategy');s=await b.page.evaluate(PLACE);}}catch(e){errs.push(String(e).slice(0,120));}
     out.push({v,p:txt(p),s:txt(s),ok:at(p,'Tactics',1)&&at(s,'Strategy',1)});errs=errs.concat(b.errs);await b.close();}
   L.say(out.length===5&&out.every(x=>x.ok),P+'TC-TS7j a kept place that does not read, or is past the end, opens motif 1 and idea 1: '+out.filter(x=>x.ok).length+' of '+out.length+(out.some(x=>!x.ok)?'; NOT '+out.filter(x=>!x.ok).map(x=>x.v+' -> '+x.p+' / '+x.s).join(' ; '):''),out);
   L.say(errs.length===0,P+'TC-TS7k zero app errors',errs.slice(0,3));};

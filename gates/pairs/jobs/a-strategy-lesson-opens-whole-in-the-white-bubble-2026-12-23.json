@@ -1,0 +1,84 @@
+{
+ "job": "a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23",
+ "about": "Batch 18 TS9 (his pick A on question 273, 1:54pm ET Wed 23 Dec 2026; the app audit's A6-02), gate 504's TC-TS9 lines: on a phone each Strategy lesson opens by itself, whole, in the white bubble over its card, never over the top row, the board or a button; its x folds it to one line under the eyes line that ends in more; folded is for that idea only. Graded at 375x761 with his insets, held sideways at 812x375 with a notched iPhone's insets, and at 320x568, on seven of the 18 ideas (the longest lessons, the longest eyes lines, the shortest lesson and the last). NOT COVERED here: the other eleven ideas, 568x320 and the tablet (the gate's whole run has them); whether each shortened lesson is true of its board (gate 175); his look on his phone.",
+ "gate": "gates/regress/504-a-strategy-lesson-opens-whole-in-the-white-bubble.js",
+ "checks": [
+  "TC-TS9[a-k]"
+ ],
+ "env": {
+  "CT_G504_GEOS": "kunal761,side-ins,se",
+  "CT_G504_IDEAS": "1,3,8,14,15,16,18"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761: "
+  },
+  {
+   "name": "sideways with the insets",
+   "match": "^side-ins: "
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-lesson-opens-only-on-a-tap",
+   "patch": "breaks/504-a-lesson-opens-only-on-a-tap.diff",
+   "why": "his option B, not taken: each idea opens folded and the lesson is behind more",
+   "mustFailIn": [
+    "kunal761",
+    "sideways with the insets",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "a-closed-lesson-stays-closed",
+   "patch": "breaks/504-a-closed-lesson-stays-closed.diff",
+   "why": "the x closes every lesson from then on, as a lesson's own note does: the next idea does not open by itself",
+   "mustFailIn": [
+    "kunal761",
+    "sideways with the insets",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "lesson-8-in-its-old-words",
+   "patch": "breaks/504-lesson-8-in-its-old-words.diff",
+   "why": "the longest lesson with the words it had: a line more than the room over the board of his phone, so it scrolls",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-eyes-line-of-14-in-its-old-words",
+   "patch": "breaks/504-the-eyes-line-of-14-in-its-old-words.diff",
+   "why": "an eyes line of three lines: the folded card has no room for the lesson's one line",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-lesson-has-no-tail",
+   "patch": "breaks/504-the-lesson-has-no-tail.diff",
+   "why": "the bubble stands loose over the card: nothing ties it to the board",
+   "mustFailIn": [
+    "kunal761",
+    "sideways with the insets",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "the-eyes-line-is-lost-on-a-short-phone",
+   "patch": "breaks/504-the-eyes-line-is-lost-on-a-short-phone.diff",
+   "why": "where the card cannot show the eyes line with a line of the lesson, the bubble does not say it either",
+   "mustFailIn": [
+    "se 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
