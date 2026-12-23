@@ -224,7 +224,8 @@ svc-fonts	code	chess.jsx	@import url('https://fonts.googleapis.com/css2	the lett
 svc-photos	code	chess.jsx	const safePhoto=(u)=>	another player's photo only from Google
 svc-photos	code	chess.jsx	width:52,height:52,borderRadius:'50%',flexShrink:0,border:'2px solid rgba(var(--acr),.5)'}}/>	his own
 svc-stun	code	chess.jsx	const VC_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];	used by a call only
-svc-chess	code	chess.jsx	Promise.all(run).catch(()=>[]).then(rs=>acctRefreshAll(skip,	each time Review opens
+svc-chess	code	chess.jsx	Promise.all(run).catch(()=>[]).then(rs=>acctRefreshAll(skip,	each time the list comes up
+svc-chess	code	chess.jsx	const listNow=onReviewNow&&!inReview&&!analyzing;	from Home, from a review he closes, and when he comes back to the app with the list open (RV70)
 svc-chess	code	chess.jsx	const r=await fetch('https://api.chess.com/pub/player/'+encodeURIComponent(String(user).toLowerCase()));	a player's country
 svc-chess	code	chess.jsx	const r=await fetch('https://lichess.org/api/user/'+encodeURIComponent(user));	a player's country
 svc-chess	code	chess.jsx	('https://lichess.org/api/puzzle/daily')	online puzzles
