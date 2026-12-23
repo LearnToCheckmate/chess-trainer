@@ -3039,6 +3039,43 @@ As a player going through puzzles, motifs or ideas, Next always goes forward and
 - On the last puzzle of a tier, and of Free play, Next is switched off, drawn as Previous is on the first, and a tap on it changes nothing. (TC-PZ14b, TC-PZ14e, TC-PZ14f)
 - On Tactics and on Strategy Previous is switched off on number 1 and Next on the last, with the same faded look. (TC-PZ14g, TC-PZ14h)
 - The board and the row stay where they are from the first to the last. (TC-PZ14i)
+### US-R272 Tactics and Strategy reopen where I left off
+*Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
+As a player who leaves Tactics or Strategy half way, I come back to the tab, the motif and the idea I was on.
+- After Back and Discover, and after the app is closed and opened, the page is on the tab I left, my motif and my idea. (TC-TS7b, TC-TS7c, TC-TS7d)
+- When the motif I left on is solved, the next one I have not solved opens, round to the start; with every motif solved, the one I left on. (TC-TS7e, TC-TS7g)
+- The ticks on the motifs I have solved are not changed by it. (TC-TS7f)
+- A gallery card that opens the page does not move my place. (TC-TS7h, TC-TS7i)
+- A kept place that cannot be read opens the first motif and the first idea. (TC-TS7j)
+
+### US-R273 Tactics plays the win out, not just one move
+*Added in batch 18 (#557, builder seat B14), jobs/tactics-plays-the-win-out-2026-12-23 (TS6), idea 1 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-11): "On the 7 motifs whose gain comes a move later, the right move is followed by the forced reply and the player plays the follow-up (takes the queen, gives the mate); then the explanation shows. The other 6 motifs stay at one move." Until then the card ended after its first move, while its text described two more.*
+As a player who has found the right first move, I see Black's reply on the board and win the piece, or give the mate, myself.
+- On Fork, Skewer, Double attack, Pawn fork, Double check, Deflection and Decoy, the right move is answered on the board by itself, and the white bubble says it was good and what to do next. (TC-TS6a, TC-TS6b, TC-TS6c)
+- The explanation comes after my follow-up, and only then is the motif ticked. (TC-TS6d, TC-TS6g, TC-TS6h)
+- A wrong follow-up is handled as a wrong first move is, and Hint gives the follow-up's own hint. (TC-TS6e, TC-TS6f)
+- The other six motifs finish on their one move, as before. (TC-TS6i)
+- Leaving a card before Black's reply plays nothing on the next one. (TC-TS6j)
+- Show answer shows the move I am on: the first, or the follow-up. (TC-TS6k)
+- Each reply is the best Black has and each follow-up the best White has, by the engine. (TC-TS6n, TC-TS6o)
+
+### US-R306 A puzzle's hint is about the move I have to find now
+*Added in batch 18 (#557, builder seat B14), jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23 (PZ15), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A4-02): "The hint clears when its move has been played. On a later move, Hint writes a new one from the position on the board, by the same reading the app makes for the first move. If none can be written it says 'Good. Now finish it: look for the next forcing move.'" Until then each puzzle had one hint, for its first move: on the second it still said "mate in two" with mate in one left, or named a piece already taken. 799 of the 890 puzzles have two or more moves to find.*
+As a player who has found the first move of a puzzle, I tap Hint and it helps me with the second.
+- Once a hint's move is played the hint is gone. (TC-PZ15h)
+- Hint on a later move says something new, read from the position on the board then: the piece to take, the check to look for, how far the mate is. (TC-PZ15b, TC-PZ15f, TC-PZ15i)
+- Over every later move of every puzzle, no hint names a piece that is gone or a mate that is nearer than it says. (TC-PZ15c, TC-PZ15d)
+- No hint sends me to another piece while the move is a capture, a check, a new queen or a way out of check. (TC-PZ15e)
+- A wrong move on the way keeps that hint under the line that says why. (TC-PZ15j)
+- Where there is nothing to read, it says "Good. Now finish it: look for the next forcing move." (TC-PZ15k)
+
+### US-R307 Every Tactics card asks me for a move, and the Deflection card shows a deflection
+*Added in batch 18 (#557, builder seat B14), jobs/pin-asks-for-a-move-and-deflection-shows-one-2026-12-23 (TS8), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A6-05 and A8-13): "(1) Pin: 'White to play. The black knight is pinned to its king and cannot run. Win it with your cheapest piece.' The why stays for the hint and the answer. (2) Deflection: a new position in which a sacrifice drags a defender off the square or piece it guards, with its answer reworded to match." Until then the Pin card asked "Why?", which no move answers, and the Deflection card was a trade on the back rank, the same idea as the Back-rank mate card.*
+As a player on the Tactics page, I am always asked for a move, and each card shows the idea it is named after.
+- Each of the 13 tasks asks for a move; the Pin card's is his sentence, and the why is in its hint and its answer. (TC-TS8b, TC-TS8c, TC-TS8g)
+- On the Deflection card one black piece stops the mate; my rook drags it to another square, and the mate it stopped is there. (TC-TS8d, TC-TS8h, TC-TS8j)
+- Whatever Black answers is mate at once, and no other first move wins. (TC-TS8e, TC-TS8f)
+- A rook move on the Pin card that keeps the pin is told why it is not the one. (TC-TS8i)
 ### US-R274 Coach's take names the move that really cost the game
 *Added in batch 18 (#557, builder seat B12), jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23 (RV53), one of the app audit's bugs he picked on Wed 23 Dec 2026 (finding A8-03): the summary of a lost endgame named 62...h5 "a game-deciding swing", a move the review grades Excellent with Black already winning.*
 As a player reading the summary of a reviewed game, the toughest moment Coach's take names is the slip that cost the most, so it is the move worth looking at first.

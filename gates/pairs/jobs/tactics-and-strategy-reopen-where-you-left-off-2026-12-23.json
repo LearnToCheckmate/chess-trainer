@@ -1,0 +1,49 @@
+{
+ "job": "tactics-and-strategy-reopen-where-you-left-off-2026-12-23",
+ "about": "Batch 18 TS7 (idea 5 of his 7, Wed 23 Dec 2026; the app audit's A6-12), gate 462: Tactics and Strategy open where he left off - the tab, the motif and the idea are kept on the phone as he moves, so they are there after Back and after the app is closed; where the motif he left on is solved the next unsolved one opens, round to the start, and with all of them solved the one he left on. Graded by leaving on motif 12 and idea 3 at 375x761 with his insets, 320x568 and 812x375 with the real insets. NOT COVERED here: a gallery card that opens the page (its own pairs file, --a-gallery-card); a kept place that does not read (gate 462's broken block); two devices (the place is this phone's own and does not follow the account); his look.",
+ "gate": "gates/regress/462-tactics-and-strategy-reopen-where-you-left-off.js",
+ "build": "always",
+ "timeoutSec": 900,
+ "checks": [
+  "TC-TS7"
+ ],
+ "env": {
+  "CT_G462_BLOCKS": "place,solved"
+ },
+ "situations": [
+  {
+   "name": "his phone (375x761)",
+   "match": "^kunal761: "
+  },
+  {
+   "name": "320x568",
+   "match": "^se: "
+  },
+  {
+   "name": "sideways with his insets (812x375)",
+   "match": "^side-ins: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-place-is-not-kept",
+   "patch": "breaks/462-the-place-is-not-kept.diff",
+   "why": "the tree before: nothing is kept, so the page opens on motif 1 and idea 1 after Back and after a reload",
+   "mustFailIn": [
+    "his phone (375x761)",
+    "320x568",
+    "sideways with his insets (812x375)"
+   ]
+  },
+  {
+   "name": "a-solved-motif-opens-again",
+   "patch": "breaks/462-a-solved-motif-opens-again.diff",
+   "why": "the page opens on the motif he left on even when it is solved, instead of the next one that is not",
+   "mustFailIn": [
+    "his phone (375x761)",
+    "320x568",
+    "sideways with his insets (812x375)"
+   ]
+  }
+ ]
+}

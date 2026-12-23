@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index a7085ed..62ae98c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6657,3 +6657,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
+   const [si,setSi]=useState(_at0.s);
+-  useEffect(()=>{if(!_own||guest||demo)return;try{localStorage.setItem(TAC_PLACE,JSON.stringify({t:tab,m:mi,s:si}));}catch(e){}},[tab,mi,si]);   /* TS7: his place, kept as he moves */
++  useEffect(()=>{},[tab,mi,si]);   /* TS7: his place, kept as he moves */
+   /* batch 18 LY21's gap (the app audit of Wed 23 Dec 2026; jobs/the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19):
