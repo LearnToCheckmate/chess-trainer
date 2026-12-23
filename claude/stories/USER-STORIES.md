@@ -3121,7 +3121,7 @@ As a player who has just reached a new rank, I go on to the next rank's puzzles 
 As a player looking at the graph of a reviewed game, I tap a mark and get that move, however close the next mark is.
 - A tap on the middle of any mark opens that mark's own move, upright, in the More sheet of a short phone, sideways and on a laptop; a missed Brilliant's hollow ring is a mark too. (TC-RV59c, TC-RV59h)
 - Between two marks closer than 24 points the tap goes to the nearer one. (TC-RV59a, TC-RV59d)
-- Away from every mark it goes to the move under my finger, and drawing a finger along the graph changes no move, as before. (TC-RV59e, TC-RV59f)
+- Away from every mark it goes to the move under my finger, read where the finger came up and not where the browser moved the tap to, and drawing a finger along the graph changes no move, as before. (TC-RV59e, TC-RV59f)
 - With a keyboard or a screen reader each mark is still a button named by its grade and move, and opens its own move. (TC-RV59g)
 ### US-R294 The drill's words fit one card, and a solved card keeps an even row of buttons
 *Added in batch 18 (#557, builder seat B8), jobs/drill-words-for-one-card-and-an-even-button-row-2026-12-23 (DR8): Kunal's answer B on question 267, 23 Dec 2026, from two findings of the app audit - A4-08 (a run of one Brilliant began at "Practice these 1" and ended "That's all 1 brilliant moves: you found 0 of 1." behind a party popper, in the green of a win) and A4-09 (after a solve the drill's row was Analyze, Reset, a hole 100 points wide, Flip). The words are one function (drillEndTxt); in the row Analyze takes Hint's place, Show and Reset keep theirs.*
