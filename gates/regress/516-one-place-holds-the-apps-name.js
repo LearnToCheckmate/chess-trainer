@@ -20,7 +20,8 @@
 // A TRIAL WITH SIX OTHER VALUES: a copy of the tree, the six values changed in its app-settings.json and nothing else, and gates/build.sh run there as a real build. In that trial:
 //  TC-WB1h DENOMINATOR the trial was built, and its bundle and pages hold the other values;
 //  TC-WB1i nothing in it says the first name or the address any more;
-//  TC-WB1j Home's title on an iPad and on a computer is the other name, on one line, whole on the screen, a longer name than today's;
+//  TC-WB1j Home's title on an iPad (820x1180) and on a computer (1440x900) is the other name, on one line, whole on the screen, a longer name than today's. A phone and a window as
+//          low as 1280x800 have no such title;
 //  TC-WB1k the menu's Share gives the other name and the other address, and the invite link of an online game starts with it;
 //  TC-WB1l the Account sheet offers the other name's Pro;
 //  TC-WB1m each legal page: title, wordmark, text and foot with the other name, the seller where the operator stands, the email a link that can be tapped, and no gap left for them;
@@ -133,7 +134,7 @@ L.run(async()=>{
    L.say(!f.length,'TC-WB1i nothing in the trial says the first name or the first address any more'+(f.length?': '+f.slice(0,4).join(' | '):''),f.slice(0,20));}
   const srv=await serve(T.dir);const app=path.join(T.dir,'app.js');const NAME=OTHER.name.toUpperCase();
   try{
-    for(const geo of ['w820h1180','w1280h800']){const c=await L.launch({geo,name:'g516-'+geo,dev:false,app});await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(1200);const m=await c.page.evaluate(SEE,NAME);await c.shot('557-wb1-trial-home-'+geo);
+    for(const geo of ['w820h1180','w1440h900']){const c=await L.launch({geo,name:'g516-'+geo,dev:false,app});await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(1200);const m=await c.page.evaluate(SEE,NAME);await c.shot('557-wb1-trial-home-'+geo);
       L.say(!!m&&m.lines===1&&m.l>=8&&m.r<=m.vw-8&&m.fs>=20,'TC-WB1j '+geo+' Home\'s title is "'+NAME+'", on one line and whole on the screen'+(m?' (from '+m.l+' to '+m.r+' of '+m.vw+', '+m.fs+' tall)':''),m);
       L.say(c.errs.length===0,'TC-WB1p '+geo+' no app errors',c.errs.slice(0,3));await c.close();}
     const c=await L.launch({geo:'kunal761',name:'g516-trial',dev:false,app});await c.ctx.addInitScript(CLOUD);await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(900);
