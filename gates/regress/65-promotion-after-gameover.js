@@ -1429,7 +1429,7 @@ async function blockM(geo,side,end){
   if(p1)await b.page.mouse.click(p1.centres[0][0],p1.centres[0][1]);
   let s1=await snapM(b);for(let w=0;w<80&&s1.row!==V.row;w++){await b.page.waitForTimeout(150);s1=await snapM(b);}
   await b.settle(300);const on=(await SC.occupied(b)||{sq:[]}).sq.join(' ');
-  L.say(s0.clk.length===2&&s0.pieces===10&&s1.row===V.row&&on===V.on&&!s1.over,
+  L.say(s0.clk.join(' ')==='1:00 1:00'&&s0.pieces===10&&s1.row===V.row&&on===V.on&&!s1.over,
     T+'M0a ARRIVAL he is playing the COMPUTER on a one-minute clock from the position set up: the picker\'s queen played '+V.row.split(' ')[0].replace(/^1[.…]/,'')+' and the computer answered by itself ('+V.row+')',
     {route:st,clocks:s0.clk,row:s1.row,on,firstPicker:p1?p1.enabled:null});
   await b.move(V.two[0],V.two[1],400);
