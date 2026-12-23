@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -60,5 +60,5 @@
+ function storeSetAside(k,t,good){
+   let nm=null;for(let i=0;i<9&&nm===null;i++){const n=storeAsideName(k,i),h=localStorage.getItem(n);if(h===t)nm='';else if(h===null)nm=n;}   // '': this very text is already kept
+-  let kept=!nm;if(nm)try{localStorage.setItem(nm,t);kept=true;}catch(e){}
++  let kept=true;/* BREAK: a bad value is thrown away, no copy is kept */
+   if(good===null)localStorage.removeItem(k);else localStorage.setItem(k,good);
+   if(!kept){try{if(good===null){localStorage.setItem(nm,t);kept=true;}}catch(e){}   // a full store: the name is no longer than the key, so it fits once the key is gone

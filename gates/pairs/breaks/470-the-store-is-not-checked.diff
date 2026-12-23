@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -70,5 +70,5 @@
+   }catch(e){}
+   try{if(typeof window!=='undefined')window.__ctAside=STORE_SET_ASIDE;}catch(e){}}
+-storeCheck();
++/* BREAK: the store is read as it is */
+ /* #553 (jobs/one-set-of-navigation-symbols-means-one-thing-everywhere-in-the-app-2026-11-23; run-answers orchestrator-B14-Q14-2026-11-24, his
+    pick A): the worded start buttons carry no play sign - Start game, Continue, Got it, play, Play this position (and its vs Computer form),
