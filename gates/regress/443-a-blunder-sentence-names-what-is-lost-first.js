@@ -70,7 +70,7 @@ L.run(async()=>{
   for(const [id,g,nm0,want,uc] of PINS)at(id,g,nm0,want,uc);
   // ── the walk: every slip of the audit's games and of his 40 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
   const rows=[];const SL=/^(Blunder|Mistake|Inaccuracy|Miss)$/;
-  const add=(src,rv,i,label,text)=>{const F=rv.analysis[i].fx;if(!F)return;const pos=rv.positions[i],m=rv.plies[i].move;rows.push({src,nm:AG.name(E,rv,i),label,pos,post:rv.positions[i+1],m,ucis:F.after.line.ucis,best:rv.analysis[i].bestMove,line:text.line||'',more:text.more||'',
+  const add=(src,rv,i,label,text)=>{const F=rv.analysis[i].fx;if(!F)return;const pos=rv.positions[i],m=rv.plies[i].move;rows.push({src,nm:AG.name(E,rv,i),label,pos,post:rv.positions[i+1],m,ucis:F.after.line.ucis,bestUcis:F.best.line.ucis||[],best:rv.analysis[i].bestMove,line:text.line||'',more:text.more||'',
     cap:pos.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null),mate:!!F.after.mate||!!F.best.mate});};
   for(const id of Object.keys(RVS)){const rv=RVS[id];if(!rv)continue;for(let i=0;i<rv.plies.length;i++){const lb=AG.label(E,rv,i);if(SL.test(lb))add(id,rv,i,lb,AG.text(E,rv,i,null));}}
   const nAudit=rows.length;
@@ -114,11 +114,12 @@ L.run(async()=>{
   for(const r of rows){if(r.mate||r.label==='Inaccuracy')continue;const m=E.uciToMove(r.post,r.ucis[0]);if(!m)continue;const x=r.post.board[m.tr][m.tc];if(!x||V[x.t]<3)continue;
     const moved=m.tr===r.m.tr&&m.tc===r.m.tc,gain=swap(r.post,m.tr,m.tc)-(moved&&r.cap?V[r.cap.t]:0);if(gain<2)continue;
     const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0)+(r.m.promo?V[r.m.promo]-1:0));if(loss<1)continue;
-    due.push(r);const q=LOST.exec(r.line);if(!q)miss.push({g:r.src,ply:r.nm,line:r.line,lost:loss,reply:r.ucis[0]});}
-  L.say(due.length>floor(20)&&miss.length===0,'TC-RV51e every slip whose piece the engine takes at once, at a profit of two or more, names that a piece is lost ('+miss.length+' of '+due.length+' do not)',miss.slice(0,6));
+    due.push(r);if(!LOST.test(r.line)&&!WON.test(r.line))miss.push({g:r.src,ply:r.nm,line:r.line,lost:loss,reply:r.ucis[0]});}
+  L.say(due.length>floor(20)&&miss.length===0,'TC-RV51e every slip whose piece the engine takes at once, at a profit of two or more, names what is lost - the piece, or what the engine\'s line wins ('+miss.length+' of '+due.length+' do not)',miss.slice(0,6));
   // e. 'could take' leads only where the move itself loses less than it missed
   const cl=rows.filter(r=>COULD.test(r.line)),wrong=[];
-  for(const r of cl){const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0));if(loss<1)continue;const b=r.best,x=b&&(r.pos.board[b.tr][b.tc]);const got=x?V[x.t]-swap(E.makeMove(r.pos,b),b.tr,b.tc):0;if(loss>=got)wrong.push({g:r.src,ply:r.nm,line:r.line,lost:loss,missed:got});}
+  for(const r of cl){const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0));if(loss<1)continue;const b=r.best,x=b&&(r.pos.board[b.tr][b.tc]);const got=Math.max(x?V[x.t]-swap(E.makeMove(r.pos,b),b.tr,b.tc):0,lostBy(played(r.pos,r.bestUcis),0));   // what the better move wins: on its square, or along the engine's line after it
+    if(loss>=got)wrong.push({g:r.src,ply:r.nm,line:r.line,lost:loss,missed:got});}
   L.say(cl.length>floor(10)&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
   // f. the better move comes after the loss, under the board or behind the tap
   const no2=says.filter(r=>{if(!r.best)return false;const s=E.toSAN(r.pos,r.best,E.applyMove(r.pos.board,r.best)).replace(/[+#]$/,'');const t=r.line+' '+r.more,q=LOST.exec(t);return t.indexOf(s,q.index+1)<0;}),inLine=says.filter(r=>/\b(?:was better|was the steadier move|Better for them was)\b/.test(r.line));
