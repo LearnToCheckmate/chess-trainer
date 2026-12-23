@@ -1,6 +1,6 @@
 {
  "job": "review-entry-costs-seven-requests-and-623kb-with-no-progress-shown-2026-09-29--reads-and-requests",
- "about": "Batch 18 B1, SP3, the half that is not about the screen. Gate 436 blocks C and D: opening Review and a refresh that brings nothing read no stored PGN through, and the Train page, which prints the figures that reading is for, still has them; when only this month can hold anything new each account is asked for this month alone and a new game in it comes in; when that month does not answer, and at a month's edge, the refresh goes through the index of months as before. His phone only: the screen's size changes none of it.",
+ "about": "Batch 18 B1, SP3, the half that is not about the screen. Gate 436 blocks C and D: opening Review and a refresh that brings nothing read no stored PGN through, and the Train page, which prints the figures that reading is for, still has them, the games that wait behind the list's button included; when only this month can hold anything new each account is asked for this month alone and a new game in it comes in; when that month does not answer, and at a month's edge, the refresh goes through the index of months as before. His phone only: the screen's size changes none of it.",
  "gate": "gates/regress/436-review-list-holds-still-when-a-refresh-lands.js",
  "env": {
   "CT_G436_ONLY": "C,D"
@@ -20,6 +20,14 @@
    "name": "the-openings-are-read-on-review-again",
    "patch": "breaks/436-the-openings-are-read-on-review-again.diff",
    "why": "the Train page's figures are worked out whenever the games list changes, reading every stored PGN before the list can draw",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-train-page-misses-what-waits",
+   "patch": "breaks/436-the-train-page-misses-what-waits.diff",
+   "why": "new games that wait while he is down the list are left out of the Train page's figures until he has been back to the top",
    "mustFailIn": [
     "kunal761"
    ]

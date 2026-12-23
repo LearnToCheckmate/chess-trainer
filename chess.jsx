@@ -13441,12 +13441,14 @@ function AppMain(){
      WHILE THE TRAIN PAGE IS UP, not whenever the games list changes. This reads the opening moves of EVERY stored game (pgnSans and nameOpening
      over each whole PGN) and nothing but that page shows the answer, yet it ran before Review's list could draw its first row and again, twice
      for each account, every time a refresh landed. libReady is in the list because the names come from the lesson library, which arrives after
-     Home's first paint: worked out before it, the page had no opening names until the list next changed. */
+     Home's first paint: worked out before it, the page had no opening names until the list next changed. New games that wait behind the list's
+     button (glWaitRef) are his games all the same, so they are counted here; glNew is in the list for the ones that land while this page is up. */
   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
   const realOpeningStats=useMemo(()=>{
-    if(!_trainUp||!ccGames||!ccGames.length)return null;
+    const _all=glWaitRef.current||ccGames;
+    if(!_trainUp||!_all||!_all.length)return null;
     const byBucket={},byOpening={};let n=0;
-    for(const g of ccGames){
+    for(const g of _all){
       const info=gameInfo(g);if(!info.userColor||!info.code)continue;
       const sans=pgnSans(g.pgn,14);if(!sans.length)continue;
       const fk=fkOf(sans[0]);const bk=info.userColor+'|'+fk;
@@ -13456,7 +13458,7 @@ function AppMain(){
     }
     const openings=Object.values(byOpening).map(o=>({name:o.name,games:o.games,score:(o.win+0.5*o.draw)/o.games})).sort((a,b)=>b.games-a.games);
     return {byBucket,openings,n};
-  },[ccGames,_trainUp,libReady]);
+  },[ccGames,_trainUp,libReady,glNew]);
   const learnFeedbackBox=_lessonNm?(<div style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:10,padding:'8px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)'}}>{fbMap[_lessonNm]?(<span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',fontWeight:700}}>🙏 Thanks for the feedback!</span>):(<><span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)'}}>Was this lesson helpful?</span><button onClick={()=>sendLessonFb(_lessonNm,'up')} title="Helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👍</button><button onClick={()=>sendLessonFb(_lessonNm,'down')} title="Not helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👎</button></>)}</div>):null;
   // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier
   const pzEnterBrowse=(idx,tier)=>{setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};

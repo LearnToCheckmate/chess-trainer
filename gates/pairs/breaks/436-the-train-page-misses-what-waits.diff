@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13446,5 +13446,5 @@
+   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
+   const realOpeningStats=useMemo(()=>{
+-    const _all=glWaitRef.current||ccGames;
++    const _all=ccGames;/* BREAK: the games that wait behind the list's button are not in the Train page's figures */
+     if(!_trainUp||!_all||!_all.length)return null;
+     const byBucket={},byOpening={};let n=0;

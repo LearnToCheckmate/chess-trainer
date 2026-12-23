@@ -30,7 +30,8 @@
 //  TC-SP3-h none of his accounts can be reached (503): the first card does not move, nothing is drawn over or above the list, and the row says it
 //           could not check.
 //  TC-SP3-i opening Review, and a refresh that brings nothing, read no stored game's PGN through (counted as String.replace calls on one).
-//  TC-SP3-j DENOMINATOR for i: the Train page, which prints the figures that reading is for, has them from his stored games.
+//  TC-SP3-j DENOMINATOR for i: the Train page, which prints the figures that reading is for, has them from his stored games, the ones that wait behind
+//           the list's button included.
 //  TC-SP3-k when the newest stored game is of this month, a refresh asks each account for this month and nothing else (one request, no index of
 //           months), and a new game in it still comes in.
 //  TC-SP3-l when that month does not answer, the refresh goes through the index as before and the new game still comes in; and at a month's edge the
@@ -177,9 +178,13 @@ L.run(async()=>{
     const cnt=()=>b.page.evaluate(()=>window.__g436pgn);const n0=await cnt();await b.tile('Review');const up=await rowsUp(b);await waitFor(b,()=>st.answered>=4,12000);await b.settle(2000);const n1=await cnt();
     L.say(!!up&&st.answered>=4&&n1-n0===0,T+'i opening Review and a refresh of both accounts that brings nothing read no stored game through: '+(n1-n0)+' reads of a whole PGN with '+(MINE.length+FOLL.length)+' stored ('+st.answered+' answers)',{n0,n1,answered:st.answered});
     // Home's coach line (its mortar board) opens the coach's sheet, whose 'Train your openings' row opens the page the figures are for (gates 248 and 425's way in)
-    let tx='';try{await b.home();await b.settle(400);await b.page.locator('button',{hasText:/^\u{1F393}/u}).first().click({timeout:4000});await b.settle(800);await b.tapText(/^Train your openings$/);await b.settle(1500);tx=await b.page.evaluate(()=>document.body.innerText||'');}catch(e){L.note('train page: '+String(e).slice(0,160));}
-    const n2=await cnt();const m=(tx.match(/Based on (\d+) of your loaded games/)||[])[1];
+    const train=async()=>{try{await b.home();await b.settle(400);await b.page.locator('button',{hasText:/^\u{1F393}/u}).first().click({timeout:4000});await b.settle(800);await b.tapText(/^Train your openings$/);await b.settle(1500);return await b.page.evaluate(()=>document.body.innerText||'');}catch(e){L.note('train page: '+String(e).slice(0,160));return '';}};
+    const based=(t)=>(t.match(/Based on (\d+) of your loaded games/)||[])[1];
+    const tx=await train();const n2=await cnt();const m=based(tx);
     L.say(m!=null&&+m>=MINE.length&&n2>n1&&/Philidor/i.test(tx),T+'j DENOMINATOR the Train page still has its figures from his games: based on '+m+' of them, the opening they all play named ('+/Philidor/i.test(tx)+'), '+(n2-n1)+' reads of a PGN to work them out',{m,reads:n2-n1});
+    // j: and the games that wait behind the list's button are in them
+    await later(b);nNew=0;const base=await storedN(b);add(st,2);await openReview(b,st);await b.page.mouse.move(150,470);await b.page.mouse.wheel(0,700);await b.settle(500);release(st);await landed(b,base+2);const w1=await now(b);const m2=based(await train());
+    L.say(!!w1.btn&&w1.btn.t==='2 new games'&&m!=null&&+m2===+m+2,T+'j with two more waiting in the list ("'+(w1.btn?w1.btn.t:'no button')+'") the Train page counts them too ('+m+' -> '+m2+')',{btn:w1.btn&&w1.btn.t,m,m2});
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'z zero app errors (block C)',b.errs.slice(0,3));await b.close();}
   if(ONLY.includes('D')){const T='375x761 TC-SP3-';nNew=0;skew=SEP(22,12)-Date.now();   // the app's clock: noon UTC on 22 September 2026, two days after his newest stored game
     const st=newSt();const b=await L.launch(L.geoOpts({geo:'kunal761',dev:false,name:'g436d',store:Object.assign(STORE(),{g436_skew:String(skew)})}));await stub(b,st);await b.open();
