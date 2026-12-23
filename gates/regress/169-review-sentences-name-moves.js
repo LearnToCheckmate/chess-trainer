@@ -152,21 +152,25 @@ L.run(async()=>{
       if(!t.line||/^(THREW|NOMOVE)/.test(t.line))continue;n++;if(/[+#]/.test(t.line+' '+t.more))bad.push(OPERA[i]+'/'+lab+': '+t.line+' | '+t.more);}}
     L.say(n>=100,'node TC-R251a DENOMINATOR the sweep produced '+n+' sentences over the Opera Game\'s 33 plies at five grades',n);
     L.say(n>=100&&bad.length===0,'node TC-R251a no sentence of the sweep carries a + or # sign ('+bad.length+' do'+(bad.length?': '+bad.slice(0,3).join(' || '):'')+')',bad.slice(0,6));}}
-  // ── TC-R251b, Kunal's Desk answer q9 (19 Nov 2026): the summary's speech bubble points at the count tiles and the toughest moment ─────
-  // Every branch of revBubble is read; none may say "below" of a list (the key-moments list is switched off). This gate's own reading of
-  // what is below the bubble: the grade table, whose counts jump to the moves. A book-only game has no graded move and no toughest moment.
-  {const RB=typeof E.revBubble==='function'?E.revBubble:(()=>'NO revBubble'),RT=typeof E.revToughI==='function'?E.revToughI:(()=>-2);
+  // ── TC-R251b, Kunal's Desk answer q9 (19 Nov 2026): the summary points at the count tiles and the toughest moment ─────
+  // [RE-KEYED RV69, #557 batch 18: the words stood in a box of their own, the speech bubble, and are part of Coach's take now (chess.jsx takeWhole). Every branch is read here to the
+  // letter; none may say "below" of a list (the key-moments list is switched off), and nothing the take said is said again.] What is below the take is the grade table, whose counts
+  // jump to the moves. A book-only game has no graded move and no toughest moment.
+  {const TW=typeof E.takeWhole==='function'?E.takeWhole:(()=>'NO takeWhole'),RT=typeof E.revToughI==='function'?E.revToughI:(()=>-2);
    const LIST=/key moments|below show|(Step through|See) (it|them) below|blunders? below\./;
-   const C=[['lost, one blunder',{lost:true,bl:1,moves:20},/^That blunder cost you\. Tap the Blunder count below to go to it and see the better line\.$/],
-            ['lost, two blunders',{lost:true,bl:2,moves:20},/^Those 2 blunders cost you\. Tap the Blunder count below to go to the first and see the better line\.$/],
-            ['won, one blunder',{won:true,bl:1,moves:20,acc:70},/^You won, but 1 blunder made it closer than it needed to be\. Tap the Blunder count below to go to it\.$/],
-            ['a brilliant, lost, two blunders',{br:1,lost:true,bl:2,moves:20},/^Sharp eye\. You found 1 brilliant move\. Now clean up the 2 blunders: tap the Blunder count below to go to the first\.$/],
-            ['lost, no blunder, a toughest moment',{lost:true,bl:0,mi:1,moves:20,tough:'15...Nxd7'},/^A tough one\. The toughest moment, 15\.\.\.Nxd7, named in Coach’s take above, is where it turned\. Tap a count below to go to that kind of move\.$/],
-            ['lost, no blunder, no toughest moment',{lost:true,bl:0,moves:20},/^A tough one\. Tap a count below to go to those moves and see where it turned\.$/],
-            ['lost, every move from the book',{lost:true,bl:0,moves:0},/^A tough one\. Your moves all came from the opening book, so none was graded\. Start the review to step through the game\.$/]];
-   for(const [nm,o,re] of C){const t=RB(o);L.say(re.test(t)&&!LIST.test(t),'node TC-R251b the bubble, '+nm+', points at what is there (it said "below" of a list that is not): "'+t+'"',t);}
-   const keep=[RB({won:true,bl:0,moves:20,acc:90}),RB({bl:1,mi:2,moves:20}),RB({moves:20})];
-   L.say(keep[0]==='Clean game. You stayed accurate and converted without slipping.'&&keep[1]==='Solid overall. Tighten the 3 costly moves flagged below.'&&keep[2]==='Solid, accurate game throughout.','node TC-R251b (must still) the three bubble sentences q9 does not touch read as before: '+JSON.stringify(keep),keep);
+   const TOUGH='Most of your trouble came in the middlegame. The toughest moment was 15...Nxd7.',CLEAN='A clean game: no mistakes or blunders on your side. Keep testing yourself against stronger opposition.',LOST='No mistakes or blunders on your side, but the game was still lost.',BOOK='Nothing to score yet: the game never left the opening book.',STALE='Drawn by stalemate: 10.Qe6 left Black no legal move. ';
+   const C=[['lost, one blunder',TOUGH,{lost:true,bl:1,moves:20,grade:'Blunder',n:1},TOUGH+' Tap the Blunder count below to go to that moment and see the better line.'],
+            ['lost, two blunders',TOUGH,{lost:true,bl:2,moves:20,grade:'Blunder',n:2},TOUGH+' Tap the Blunder count below to step through both.'],
+            ['won, one blunder',TOUGH,{won:true,bl:1,moves:20,grade:'Blunder',n:1},TOUGH+' Tap the Blunder count below to go to that moment and see the better line. You won, but it was closer than it needed to be.'],
+            ['a brilliant, lost, three blunders',TOUGH,{br:1,lost:true,bl:3,moves:20,grade:'Blunder',n:3},TOUGH+' Tap the Blunder count below to step through all 3. You also found 1 brilliant move.'],
+            ['lost, no blunder, a mistake the toughest moment',TOUGH,{lost:true,bl:0,moves:20,grade:'Mistake',n:1},TOUGH+' Tap the Mistake count below to go to that moment and see the better line.'],
+            ['lost, no blunder, no toughest moment',LOST,{lost:true,bl:0,moves:20},LOST+' Start the review to see where it turned.'],
+            ['lost, every move from the book',BOOK,{lost:true,bl:0,moves:0},BOOK+' Start the review to step through the game.'],
+            ['won, clean, three brilliants',CLEAN,{won:true,br:3,moves:17},'You found 3 brilliant moves and made no mistakes or blunders. Keep testing yourself against stronger opposition.'],
+            ['drawn by stalemate, clean, one brilliant',STALE+CLEAN,{br:1,moves:10},STALE+CLEAN+' You also found 1 brilliant move.']];
+   for(const [nm,msg,o,want] of C){const t=TW(msg,o);L.say(t===want&&!LIST.test(t),'node TC-R251b the take, '+nm+', points at what is there and says it once: "'+t+'"'+(t===want?'':' - expected "'+want+'"'),t);}
+   const keep=[TW(CLEAN,{won:true,moves:20}),TW(CLEAN,{moves:20}),TW(CLEAN,{moves:20,lost:false})];
+   L.say(keep.every(t=>t===CLEAN)&&TW('',{br:1})==='','node TC-R251b (must not) a clean game, won or drawn, is told so once and no more, and no words stay no words: '+JSON.stringify(keep.slice(0,2)),keep);
    // the toughest-moment rule is Coach's take's own: an own Blunder or Mistake in the game, and the own slip that cost the most winning chances (wdrop)
    // [RE-KEYED RV53, batch 18: it was the largest raw loss at 90 or more, of any move; gate 444 reads the rule over whole games]
    let x=E.fromFEN(START);const pos=[x],pl=[];for(const s of OPERA){const m2=mv(x,s);pl.push({san:s,move:m2});x=E.makeMove(x,m2);pos.push(x);}
@@ -175,7 +179,7 @@ L.run(async()=>{
    const got=[RT(r1,'b'),RT(r1,'w'),RT(r1,null),RT(r2,'b'),RT(r3,'b')];
    L.say(got.join(',')==='29,-1,29,-1,21','node TC-R251b revToughI names the toughest moment exactly when Coach\'s take does: Black\'s 15...Nxd7 Blunder (29), none for White, 29 with no side, none when the only slip is an Inaccuracy, and the Mistake (21), not the good move with the larger change of score (25): '+got.join(','),got);
    const src=require('fs').readFileSync(E.SRC_PATH,'utf8');const hits=(src.match(/key moments below/g)||[]).length;
-   L.say(hits===0,'node TC-R251b the source under test says "key moments below" nowhere (the bubble and Coach\'s take both said it of a list the summary does not show): '+hits+' found',hits);}
+   L.say(hits===0,'node TC-R251b the source under test says "key moments below" nowhere (the summary said it twice of a list it does not show): '+hits+' found',hits);}
   // ── TC-R234i, residual B7: the why pill's words keep a move's own spelling ──────────────────────────────────────────────────────────
   // a control source older than a helper must go red on its own line and carry on (CLAUDE.md: a gate that halts on the first missing element hides every regression after it)
   const PWT=typeof E.playWhyTxt==='function'?E.playWhyTxt:(()=>'NO playWhyTxt'),RCH=typeof E.revChain==='function'?E.revChain:(()=>null),CWO=typeof E.coachWorst==='function'?E.coachWorst:(()=>({name:'NO coachWorst',why:''}));
@@ -265,9 +269,10 @@ L.run(async()=>{
        if(L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-brilliant');}
      await b.close();}
   }
-  // ── TC-R251c, q9 ON THE SCREEN: the bubble of a game reviewed from the games list (so the app decides which side is his, gate 101's
-  // recipe) points at what is there. The Opera Game as BLACK (a lost game): the bubble's blunder count is the Blunder tile's, and a tap on
-  // that tile opens a move graded Blunder - the pointer is followed, not only read. A book-only game as WHITE (lost): the bubble says the
+  // [RE-KEYED RV69: read off Coach's take, where the bubble's words are now; and no second box stands beside it.]
+  // ── TC-R251c, q9 ON THE SCREEN: the words of a game reviewed from the games list (so the app decides which side is his, gate 101's
+  // recipe) point at what is there. The Opera Game as BLACK (a lost game): the count the take points at is the Blunder tile's, and a tap on
+  // that tile opens a move graded Blunder - the pointer is followed, not only read. A book-only game as WHITE (lost): the take says the
   // moves were all book and points at no list. Both at kunal761 and 320x568.
   const ACCT=(u,pgn,white,black,wr)=>({ct_acctask_swept:'1',ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn,white,black,wr,tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
   const BOOK='[Event "gate 169 book"]\n[White "Bookwhite169"]\n[Black "Bookblack169"]\n[Result "0-1"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 0-1';
@@ -275,19 +280,18 @@ L.run(async()=>{
   const sumRead=(b)=>b.page.evaluate(()=>{const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;const bub=[...document.querySelectorAll('[data-ct="rev-summary"] div')].find(d=>d.children.length===2&&(d.firstElementChild.textContent||'').trim()==='\u{1F4AC}');   /* found by WHAT IT IS (the speech-bubble glyph and its sentence), never by the rev-bubble hook this build added (CLAUDE.md: a check keyed to a hook its own build adds cannot see the defect) */
     const s=document.querySelector('[data-ct="rev-summary"]');const c=s&&[...s.querySelectorAll('div,b,span')].find(d=>(d.textContent||'').trim()==="Coach's take");   /* RV44 (#557): see coachTxt */
     const row=[...document.querySelectorAll('[data-ct="grade-row"]')].find(r=>/^Blunder/.test((r.innerText||'').trim()));const btn=row?row.querySelector('button'):null;
-    let box=null;if(bub){const r=bub.getBoundingClientRect();box={l:Math.round(r.left),r:Math.round(r.right),vw:window.innerWidth};}
-    return {bub:tx(bub&&bub.lastElementChild),coach:c?(c.nextElementSibling?tx(c.nextElementSibling):((c.parentElement&&c.parentElement.textContent)||'').replace(/^\s*Coach.s take/,'').replace(/\s+/g,' ').trim()):null,blN:btn?+(btn.textContent||'').trim():null,box,acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
+    let box=null;if(c){const r=c.parentElement.getBoundingClientRect();box={l:Math.round(r.left),r:Math.round(r.right),vw:window.innerWidth};}
+    return {bub:tx(bub&&bub.lastElementChild),coach:c?((c.parentElement&&c.parentElement.textContent)||'').replace(/^\s*Coach.s take/,'').replace(/\s+/g,' ').trim():null,blN:btn?+(btn.textContent||'').trim():null,box,acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
   const openFromList=async(b)=>{await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1500);};
   for(const geo of ['kunal761','se']){const G=geo+' ';
     {const b=await L.launch(L.geoOpts({geo,name:'g169-bub-o-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jsmiller1112','DukeKarlCountIsouard99','loss')}));await b.open();let ok=true;
      try{await openFromList(b);}catch(e){ok=false;L.note('TC-R251c '+String(e).slice(0,120));}
      const r=ok?await sumRead(b):null;
-     L.say(ok&&!!r&&!!r.bub&&r.blN!=null,G+'TC-R251c PRECONDITION the Opera Game reviewed as Black from the games list shows the bubble and Black\'s Blunder count ('+(r&&r.blN)+')',r);
-     if(r&&r.bub&&r.blN!=null){
-       const m=/^(?:That blunder cost you\. Tap the Blunder count below to go to it|Those (\d+) blunders cost you\. Tap the Blunder count below to go to the first) and see the better line\.$/.exec(r.bub);
-       const tm=/^A tough one\. The toughest moment, (\S+), named in Coach’s take above, is where it turned\. Tap a count below to go to that kind of move\.$/.exec(r.bub);
-       const agree=r.blN>0?(!!m&&(r.blN===1?!m[1]:+m[1]===r.blN)):(!!tm&&(r.coach||'').indexOf('The toughest moment was '+tm[1])>=0);
-       L.say(agree&&!LIST.test(r.bub)&&r.box.l>=0&&r.box.r<=r.box.vw,G+'TC-R251c the bubble points at the tiles (Black\'s Blunder count reads '+r.blN+') and says "below" of no list: "'+r.bub+'"',r);
+     L.say(ok&&!!r&&!!r.coach&&r.blN!=null,G+'TC-R251c PRECONDITION the Opera Game reviewed as Black from the games list shows Coach\'s take and Black\'s Blunder count ('+(r&&r.blN)+')',r);
+     if(r&&r.coach&&r.blN!=null){
+       const m=/The toughest moment was \S+.* Tap the (\w+) count below to (?:go to that moment and see the better line|step through (both|all (\d+)))\./.exec(r.coach);const said=!m?null:!m[2]?1:m[2]==='both'?2:+m[3];
+       const agree=!!m&&(m[1]!=='Blunder'||said===r.blN);
+       L.say(agree&&!r.bub&&!LIST.test(r.coach)&&r.box.l>=0&&r.box.r<=r.box.vw,G+'TC-R251c the take points at the tiles (Black\'s Blunder count reads '+r.blN+'), says "below" of no list, and no second box of words stands beside it: "'+r.coach+'"',r);
        if(L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-bubble');
        if(r.blN>0){let chip=null;try{await b.page.evaluate(()=>{const row=[...document.querySelectorAll('[data-ct="grade-row"]')].find(x=>/^Blunder/.test((x.innerText||'').trim()));row.querySelector('button').click();});
            await b.page.locator('[data-ct="strip-row"]').last().waitFor({state:'visible',timeout:8000});await b.settle(700);await RV.gradeSheet(b,true);
@@ -297,8 +301,8 @@ L.run(async()=>{
     {const b=await L.launch(L.geoOpts({geo,name:'g169-bub-b-'+geo,store:ACCT('bookwhite169',BOOK,'Bookwhite169','Bookblack169','loss')}));await b.open();let ok=true;
      try{await openFromList(b);}catch(e){ok=false;L.note('TC-R251c book '+String(e).slice(0,120));}
      const r=ok?await sumRead(b):null;
-     L.say(ok&&!!r&&!!r.bub&&/^-/.test(r.acc||'')&&/never left the opening book/.test(r.coach||''),G+'TC-R251c PRECONDITION the book-only game reviewed as White shows the bubble, White is "Not scored" ('+(r&&r.acc)+') and Coach\'s take says the game never left the book',r);
-     if(r&&r.bub)L.say(r.bub==='A tough one. Your moves all came from the opening book, so none was graded. Start the review to step through the game.'&&!LIST.test(r.bub),G+'TC-R251c a book-only game that was lost: the bubble says the moves were all book and points at no list of key moments (it read "A tough one. The key moments below show where it turned."): "'+r.bub+'"',r);
+     L.say(ok&&!!r&&/^-/.test(r.acc||'')&&/never left the opening book/.test(r.coach||''),G+'TC-R251c PRECONDITION the book-only game reviewed as White: White is "Not scored" ('+(r&&r.acc)+') and Coach\'s take says the game never left the book',r);
+     if(r&&r.coach)L.say(r.coach==='Nothing to score yet: the game never left the opening book. Start the review to step through the game.'&&!r.bub&&!LIST.test(r.coach),G+'TC-R251c a book-only game that was lost: the take says the moves were all book and points at no list of key moments (it read "A tough one. The key moments below show where it turned."), with no second box: "'+r.coach+'"',r);
      if(L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-bubble-book');
      await b.close();}
   }

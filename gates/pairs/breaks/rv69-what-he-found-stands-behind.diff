@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3884,5 +3884,5 @@
+    o: br his brilliant moves, bl his blunders, moves his graded moves, won, lost; grade and n the grade of the toughest moment and how many of that grade he has. */
+ function takeWhole(msg,o){o=o||{};if(!msg)return '';const n=o.n||0,CLEAN='A clean game: no mistakes or blunders on your side.';
+-  const found=o.br>0?('You found '+o.br+' brilliant move'+(o.br>1?'s':'')):'',front=!!found&&!o.grade&&!/^Drawn by stalemate/.test(msg);
++  const found=o.br>0?('You found '+o.br+' brilliant move'+(o.br>1?'s':'')):'',front=false;
+   let t=!front?msg:msg.indexOf(CLEAN)===0?(found+' and made no mistakes or blunders.'+msg.slice(CLEAN.length)):(found+'. '+msg);
+   if(!(o.moves>0))t+=' Start the review to step through the game.';   /* every move of his from the book: nothing graded, no count to tap */

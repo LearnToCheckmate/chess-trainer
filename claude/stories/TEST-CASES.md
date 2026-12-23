@@ -2984,3 +2984,14 @@ gates/pairs/jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23
 | id | story | what it asserts |
 |---|---|---|
 | TC-DR9 | US-R315 | Gate 505 at his phone as the Home Screen app, the same phone in the browser, 390x844, 375x667, 360x640, 320x568 and an iPad upright: (a) the drill is open on three cards of two kinds; (b) each kind is drawn 44 or more, both ways, and under its own middle, and at 320x568 32 as before; (c) the seven kinds with no card are one faded chip at the end, "7 more: none yet", not a button, 12 points or more; (d) with two kinds filled the row does not run past a screen 375 wide or more, and under that it scrolls inside the screen to its end; (e) the board's box is the one of the tree before; (f) the task is whole inside its box, 66 tall on his phone; (g) a tap on Fork deals the fork card alone, the row and the board stay, and a tap on the faded chip changes nothing; (h) with one kind filled it reads "8 more: none yet", with all nine there is no faded chip; (i) zero app errors. |
+
+## Registered at batch 18 from the gates' own source - THE SUMMARY OF A GAME OF HIS OWN (TC-RV69)
+
+Case: gates 391 and 392 on the four games of a listed account (gates/drive/review.js OWN_GAMES: won and lost, as White and as Black, from recorded engine numbers), beside the pasted
+Opera Game they read before. Story US-R337, jobs/the-summary-of-his-own-games-fits-as-the-others-do-2026-12-23. Pairs:
+gates/pairs/jobs/the-summary-of-his-own-games-fits-as-the-others-do-2026-12-23.json (sideways) and --upright.json. Tests that read such a game since this job: 391 and 392.
+169 and 201 did already and read the take now, where the words are.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-RV69 | US-R337 | Gate 391, at his phone held sideways with its insets (812x375), 844x390 with them, 667x375 and 568x320, each of the four games: (a) it is his own game: the side he played, and only that one, says "you"; (b) no text stands between the players' row and the grade table; (c) Coach's take holds what the second box said, the most useful part first - "You found 3 brilliant moves and made no mistakes or blunders.", or where the trouble was and the toughest moment - and says nothing twice; (d) the count the take points at goes to the moment it named (15...Nxd7, his one blunder as Black). Every other line of the gate runs on them too: the take in two lines, one table, 44 point counts, Skills and the buttons beside it, and the whole summary on the screen with nothing to scroll (TC-R557st1 to st7, st9 to st11). Gate 392, at 375x761, in the Home Screen app, at 320x568 and 390x844: (e) his side is marked YOU; (f) no text stands between the opening and the accuracies; (g) as many whole grade rows on the first screen as the pasted game shows there, six at 375x761 and in the app (TC-R557su1 to su6 run on them too). |
