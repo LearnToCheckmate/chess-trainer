@@ -1,0 +1,59 @@
+{
+ "job": "review-entry-costs-seven-requests-and-623kb-with-no-progress-shown-2026-09-29",
+ "about": "Batch 18 B1, SP3, the screen half. Gate 436 blocks A, B and E: opening Review draws the games stored on the phone before any answer comes, and nothing he is reading moves when the answer does. With the answers held at the stub: the stored cards are up with no answer given; the first card stays where it is while the check runs and when it ends (nothing new, one account that cannot be reached, none that can), the Add games row's own second line saying so in whole words at this phone and at 125% text; down the list the card in the middle of the screen is the same game in the same place when new games land, one button names how many and stands over the list's top edge, and a tap on it, a scroll back to the top or a search puts them in; at the top they go in by themselves, but not under a finger that is down; a game opened from down the list is come back to where it was left. The other half (what is read and what is asked for) is the job file beside this one, --reads-and-requests. NOT COVERED: a Lichess account, the signed-in sync path, a real finger, chess.com itself, his phone.",
+ "gate": "gates/regress/436-review-list-holds-still-when-a-refresh-lands.js",
+ "env": {
+  "CT_G436_ONLY": "A,B,E"
+ },
+ "checks": [
+  "TC-SP3-[a-hm-q] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 "
+  },
+  {
+   "name": "sideways",
+   "match": "^761x375 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-refresh-lands-under-his-finger",
+   "patch": "breaks/436-the-refresh-lands-under-his-finger.diff",
+   "why": "a landing refresh is always drawn at once, wherever he is in the list and whatever his finger is on",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "sideways"
+   ]
+  },
+  {
+   "name": "the-check-is-said-under-the-row-again",
+   "patch": "breaks/436-the-check-is-said-under-the-row-again.diff",
+   "why": "the progress line and the error come and go above the list again, so the first card goes down and back up",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "sideways"
+   ]
+  },
+  {
+   "name": "what-waits-never-goes-in",
+   "patch": "breaks/436-what-waits-never-goes-in.diff",
+   "why": "the waiting games stay behind the button when he scrolls back to the top and when his finger lifts",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
