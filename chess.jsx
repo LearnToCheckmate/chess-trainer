@@ -5964,11 +5964,16 @@ function libStep(i,d){if(!LIB[i])return -1;const o=libOrder(groupOf(LIB[i].cat))
 /* batch 18 LS18 (jobs/lessons-keep-your-place-2026-12-23; the app audit's A5-07): WHERE EACH LESSON WAS LEFT, by the lesson's name, on this phone (ct_lessonplace).
    An entry says he has opened the lesson, so its intro card is not shown again; what is in it is the move to come back to:
      {p:'d',v,k}              the demo, k moves in
-     {p:'p',v,k,msg,h,m,b}    practice, the first k moves of the line on the board: the note, hints used, a move missed, the board turned
+     {p:'p',v,k,msg,n,h,m,b}  practice, the first k moves of the line on the board: the note, the misses on the move in hand (LS29: what is lit goes by them, as the note's last sentence does),
+                              hints used, a wrong try (the sitting it was made in, lessonSit), the board turned
      ... and s, f             a run where the king answers for himself: the moves played, and what was worked out for the position they lead to
      {}                       nothing to come back to: left at its start, or finished
    v is the line: '' the lesson's own, else a variation's name, else 'f:' and the name of a line that shows what goes wrong. lessonPlaceAt plays the moves
    again and says where to open, or null for the start: a lesson that has changed since, or a value of any other kind, opens at its start. Gate 479. */
+/* batch 18 LS29 (jobs/four-small-faults-of-practising-a-lesson-2026-12-23): A WRONG TRY COUNTS TO THE END OF ITS RUN, AND THROUGH TRY AGAIN FOR ITS SITTING. Try again never wiped the mark, so that nobody
+   misses, starts over and banks a flawless day (#547 item 134), and closing the app ended it. LS18 keeps the run, and kept the mark for good: last week's wrong try spoiled the clean run he started
+   over today. So the mark carries its sitting, the app's own start and the day (lessonSit): a kept run that he goes on with still has it (rep.was), and Try again in a later sitting starts clean. */
+const LESSON_SIT=Date.now().toString(36);const lessonSit=()=>LESSON_SIT+'.'+dayNo(Date.now());
 const LESSON_PLACE='ct_lessonplace';let _lplMem=null;   /* _lplMem: the places of this sitting, when the phone will not store them */
 /* a phone that used the app before places were kept has no value yet: the lessons with progress and the last one opened have had their first visit (nothing is written until
    a lesson is opened: a start leaves the store as it was, gate 470 TC-HM12-g) */
@@ -5979,17 +5984,17 @@ const lessonIsFree=(op,line)=>!!(op&&(op.defender==='exact'||(Array.isArray(op.s
 function lessonLineKey(op,line){if(!op||!Array.isArray(line))return null;const t=line.join('|'),is=(x)=>!!(x&&x.line&&x.line.join('|')===t);if(is(op))return '';const v=(op.vars||[]).find(is);if(v)return v.name;const f=(op.fails||[]).find(is);return f?'f:'+f.name:null;}
 function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='string'||!Number.isInteger(R.k)||R.k<0)return null;
   const bad=R.v.slice(0,2)==='f:',src=R.v===''?op:bad?(op.fails||[]).find(f=>f&&f.name===R.v.slice(2)):(op.vars||[]).find(x=>x&&x.name===R.v);if(!src||!Array.isArray(src.line))return null;
-  const line=src.line,at={p:R.p,src,line,k:R.k,key:src===op?op.name:op.name+'\u00A7'+src.name,label:src===op?op.name:op.name+' \u2192 '+(bad?'What goes wrong: ':'')+src.name};
+  const line=src.line,at={p:R.p,src,line,k:R.k,n:Number.isInteger(R.n)&&R.n>0?R.n:0,key:src===op?op.name:op.name+'\u00A7'+src.name,label:src===op?op.name:op.name+' \u2192 '+(bad?'What goes wrong: ':'')+src.name};
   if(R.p==='d')return R.k<=line.length?at:null;
   if(R.p!=='p'||bad||R.k>=line.length)return null;
   const free=lessonIsFree(op,line),sans=free?R.s:line.slice(0,R.k);if(!Array.isArray(sans))return null;
   let g=op.fen?fromFEN(op.fen):initGame(),msg=typeof R.msg==='string'?R.msg:'';const hist=[g],mvs=[null];
   for(const x of sans){const mv=typeof x==='string'?findMoveBySAN(g,x):null;if(!mv)return null;g=makeMove(g,mv);hist.push(g);mvs.push(mv);}
   if(free){if(g.turn!==op.side&&hist.length>1){hist.pop();mvs.pop();g=hist[hist.length-1];}   /* the king's answer that the close cut off is not in the line to play: his own last move is taken back, and with it the note, which says the king is thinking */
-    const f=(R.f&&typeof R.f==='object')?R.f:{},cut=hist.length-1<sans.length;if(cut)msg='';at.k=Math.min(line.length-1,hist.length-1);
+    const f=(R.f&&typeof R.f==='object')?R.f:{},cut=hist.length-1<sans.length;if(cut){msg='';at.n=0;}at.k=Math.min(line.length-1,hist.length-1);
     at.free={on:true,hist,moves:Math.floor(hist.length/2),hint:(typeof f.hint==='string'&&!cut)?f.hint:null,off:sans.slice(0,hist.length-1).some((x,i)=>cleanSAN(x)!==cleanSAN(line[i]||'')),last:mvs[mvs.length-1],stage:(op.stages&&op.stages[f.stage])?f.stage:0};}
-  else if(g.turn!==op.side){const mv=findMoveBySAN(g,line[at.k]);if(!mv||at.k+1>=line.length)return null;g=makeMove(g,mv);mvs.push(mv);at.k++;}   /* the book's answer that the close cut off */
-  return {...at,g,lm:mvs[mvs.length-1],msg,rep:{hints:!!R.h,miss:!!R.m,key:at.key},flip:!!R.b};}
+  else if(g.turn!==op.side){const mv=findMoveBySAN(g,line[at.k]);if(!mv||at.k+1>=line.length)return null;g=makeMove(g,mv);mvs.push(mv);at.k++;at.n=0;}   /* the book's answer that the close cut off */
+  return {...at,g,lm:mvs[mvs.length-1],msg,rep:{hints:!!R.h,miss:!!R.m,at:R.m,key:at.key},flip:!!R.b};}
 /* #549 item (65), jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, on the orchestrator's ruling of
    4 Nov 2026: "Petroff (Russian) Defense" is the one lesson; "Petrov (Russian) Defense" is gone. Nothing a player banked under the old name
    is lost: ct_learnprog (and its '§variation' keys) and ct_train are re-keyed to the survivor on load and on a cloud merge, days unioned.
@@ -10137,9 +10142,9 @@ function AppMain(){
      has accepted (freeSt.hist), not by the board, which shows a refused move for a moment. */
   useEffect(()=>{if(mode!=='learn'||openIdx===null||!lessonOwnRef.current)return;const op=LIB[openIdx];if(!op)return;const v=lessonLineKey(op,learnLine);let r={};
     if(v!==null&&learnPhase==='demo'&&(demoPly>0||v))r={p:'d',v,k:demoPly};
-    else if(v!==null&&learnPhase==='practice'&&!lessonOver){const q=learnRepRef.current||{};r={p:'p',v,k:openStep,msg:(freeSt.wait!=null?freeSt.wait:openMsg)||'',h:q.hints?1:0,m:q.miss?1:0,b:flip?1:0};
+    else if(v!==null&&learnPhase==='practice'&&!lessonOver){const q=learnRepRef.current||{};if(q.miss&&!q.at)q.at=lessonSit();r={p:'p',v,k:openStep,msg:(freeSt.wait!=null?freeSt.wait:openMsg)||'',n:missN,h:q.hints?1:0,m:q.miss?q.at:(q.was?1:0),b:flip?1:0};
       if(freeSt.on){const G=freeSt.hist[freeSt.hist.length-1];r.s=((G&&G.history)||[]).map(h=>h.san);r.f={hint:freeSt.hint,stage:freeSt.stage};}}
-    lplPut(op.name,r);},[mode,openIdx,learnPhase,learnLine,demoPly,openStep,openMsg,freeSt,flip,showHint,lessonOver]);
+    lplPut(op.name,r);},[mode,openIdx,learnPhase,learnLine,demoPly,openStep,openMsg,freeSt,flip,showHint,lessonOver,missN]);
   /* batch 18 (the final read's lessons-6): THE BULB HAS A MOVE WHEREVER SUCH A RUN STANDS. The next hint of a run where the king answers for himself is worked out with the king's answer, so a run that came back to his
      turn with that answer cut off - the lesson closed, or its analysis opened, while the king was thinking - had none: the bulb was on and nothing was lit, and three misses lit nothing, until his next move was
      answered. Off the demo's line and without a hint, it is worked out here, by the same two functions. Gate 479 TC-LS18q. */
@@ -11822,7 +11827,7 @@ function AppMain(){
     if(at){setDemoPlaying(false);setLearnLine(at.line);setLearnLabel(at.label);
       if(at.src!==op){setLearnNotes(at.src.notes||[]);setLearnPlans(at.src.plans||op.plans||'');setLearnIdea(at.src.idea||op.idea||'');setLearnArrows(at.src.arrows||null);}
       if(at.p==='d')setDemoPly(at.k);
-      else{learnRepRef.current=at.rep;learnKeyRef.current=at.key;if(at.free)freeSet({...FREE0,...at.free});setLearnPhase('practice');setOpenMsg(at.msg);setOpenStep(at.k);setGame(at.g);setLastMv(at.lm);setFlip(at.flip);if(at.free)exactReady(op,at.g,at.msg===MATE_WAIT?(op.stages?stageIntro(op.stages,0):''):at.msg);}}
+      else{learnRepRef.current=(at.rep.miss&&at.rep.at!==lessonSit())?{...at.rep,miss:false,was:true,at:undefined}:at.rep;learnKeyRef.current=at.key;const _ms=at.n?{g:at.g,n:at.n}:MISS0;lessonMissRef.current=_ms;setLessonMiss(_ms);/* LS29 */if(at.free)freeSet({...FREE0,...at.free});setLearnPhase('practice');setOpenMsg(at.msg);setOpenStep(at.k);setGame(at.g);setLastMv(at.lm);setFlip(at.flip);if(at.free)exactReady(op,at.g,at.msg===MATE_WAIT?(op.stages?stageIntro(op.stages,0):''):at.msg);}}
     UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
   const galOpening=(i)=>selectOpening(i,{card:1});
@@ -11845,7 +11850,8 @@ function AppMain(){
         lesson's own line, and its right moves read the wrong line's sentences ('Rd6+?? checks, but ...' at 2.Rf6 of King & Rook Mate); so did the coach's Run on a lesson left in another line. Gate 525. */
      const _w=!_op0?null:_k===_op0.name?_op0:(_op0.vars||[]).find(v=>_k===_op0.name+'§'+v.name);
      if(_w){setLearnNotes(_w.notes||[]);setLearnPlans(_w.plans||_op0.plans||'');setLearnIdea(_w.idea||_op0.idea||'');setLearnArrows(_w.arrows||null);}
-     learnRepRef.current={hints:!!showHintRef.current,miss:!!(_prevRep.miss&&_prevRep.key===_k),key:_k};
+     const _m=!!(_prevRep.miss&&_prevRep.key===_k&&(!_prevRep.at||_prevRep.at===lessonSit()));   /* LS29: a wrong try of this sitting; a kept run's earlier one (was) ends here */
+     learnRepRef.current={hints:!!showHintRef.current,miss:_m,at:_m?_prevRep.at:undefined,key:_k};
      learnKeyRef.current=_k;}
     setLearnPhase('practice');setDemoPlaying(false);setLearnLine(line);setLearnLabel(label);setOpenMsg('');setInfoOpen(false);
     const op=LIB[openIdxRef.current];let g=op&&op.fen?fromFEN(op.fen):initGame();
@@ -13612,7 +13618,7 @@ function AppMain(){
     const op=LIB[openIdxRef.current]; if(!op)return '';
     bumpDaily('lesson');
     const _lf=lessonFin(op.name);setBankOffer(false);
-    const rep=learnRepRef.current||{}; learnRepRef.current={hints:false,miss:false};
+    const rep={...learnRepRef.current}; learnRepRef.current={hints:false,miss:false};if(rep.was)rep.miss=true;   /* LS29: the wrong try of a kept run that he went on with */
     const key=learnKeyRef.current||op.name;
     const st0=lessonStats(op);
     const cur=learnProgRef.current[key]||{};
@@ -13868,7 +13874,7 @@ function AppMain(){
       const matches=cleanSAN(played)===cleanSAN(line[step]);
       if(matches||isMate){
         setGame(ng);setLastMv(mv);setRevealHint(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};
-        if(isMate&&!matches){setOpenStep(line.length);setOpenMsg('🎉 '+played+' is checkmate! That works too! Any legal mate ends the game.');repaint();return;}
+        if(isMate&&!matches){setOpenStep(line.length);setOpenMsg('🎉 Complete! '+played+' is checkmate! That works too!'+finishRep());repaint();return;}   /* LS29: a mate the book does not play ends the run as the book's own does, and counts */
         let s=step+1;{const _n=String((learnNotesRef.current||[])[step]||'').trim();setOpenMsg('✓ '+played+(_n?(', correct: '+_n.charAt(0).toLowerCase()+_n.slice(1).replace(/\.?$/,'.')):', correct!'));}   /* #550 HEX-T-13: the lesson's own note for the move, shown in the demo only until now */
         if(s<line.length){const on=boardMark(ng);setTimeout(()=>{if(boardStill(on))bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
         else{setOpenStep(s);
@@ -16216,7 +16222,7 @@ function AppMain(){
     return(<div data-ct="lesson-pick" onClick={()=>setLessonPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a lesson" style={{width:'100%',maxWidth:440,maxHeight:'86vh',scrollPaddingTop:lessonSide?56:undefined,overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:(lessonSide?0:12)+'px 14px calc(16px + env(safe-area-inset-bottom,0px))' /* sideways the 12 is the header's, which stays in place */,boxSizing:'border-box',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
       <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8,...(lessonSide?{position:'sticky',top:0,zIndex:1,paddingTop:12,background:'#10161d'}:null) /* batch 18 LS12: the list opens scrolled to the lesson on the board, so sideways its Close was off the top from about the sixth lesson on; the header stays put there now (upright as it was). Gate 429 TC-LS12v */}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{_gN+' \u00b7 '+_ix.length+' lessons'}</span><button data-ct="lesson-pick-close" onClick={()=>setLessonPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
       {_ix.map((i,k)=>{const on=i===openIdx;return(<button key={i} data-ct="lesson-pick-row" data-on={on?'1':undefined} ref={on?(el=>{if(el&&!el.__ctSeen){el.__ctSeen=1;try{el.scrollIntoView({block:'center'});}catch(e){}}}):undefined} onClick={()=>{setLessonPick(false);if(!on)selectOpening(i);}} aria-label={(k+1)+'. '+LIB[i].name+(on?', this lesson':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'0 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,cursor:'pointer',textAlign:'left'}}>
-        <span style={{width:26,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span style={{flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{LIB[i].name}</span></button>);})}
+        <span style={{width:26,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span data-ct="lesson-pick-name" style={{flex:1,minWidth:0,lineHeight:1.2,padding:'4px 0',overflowWrap:'anywhere'}}>{LIB[i].name}{/* LS29: a long name takes a second line; at 320 wide nine of the Gambits ended in dots */}</span></button>);})}
     </div></div>);})():null;
   /* batch 18 LS14: the upright lesson's foot - the icon row (and, in the column, the count row under it). inFlow false: the bar fixed at the
      screen's foot (under 700 tall, as before). inFlow true: the two rows in the panel under the board, 8 under it and 6 apart, at Puzzles'
@@ -21120,6 +21126,13 @@ function AppMain(){
               {wide&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,whiteSpace:'nowrap',flexShrink:0}}>‹ Back</button>}
               {(()=>{const g={openings:{t:'Openings',ic:'🚀'},gambits:{t:'Gambits & Traps',ic:'⚔️'},endgames:{t:'Endgames',ic:'👑'}}[learnGroup];const gn=LIB.filter(o=>groupOf(o.cat)===learnGroup).length;return(<>{wide&&<><span style={{fontSize:'clamp(21px,5vw,27px)',lineHeight:1,flexShrink:0}}>{g.ic}</span><span style={{fontSize:'clamp(18px,4.4vw,23px)',fontWeight:800,color:'#fff',letterSpacing:.2,fontFamily:"var(--head)"}}>{g.t}</span></>}<span style={{marginLeft:'auto',fontSize:'clamp(14px,2.6vw,14px)',fontWeight:800,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'3px 11px',flexShrink:0}} data-ct="lib-group-n">{libQ.trim()?(LIB.filter(o=>groupOf(o.cat)===learnGroup&&libHit(o,libQ)).length+' of '+gn):gn}</span></>);})()}
             </div>
+            {/* batch 18 LS32 (jobs/train-your-openings-has-a-way-in-from-discover-2026-12-23; run question q27, answer A): THE OPENINGS TRAINER HAS A WAY IN HERE. It could only be reached from the
+                coach page, and that page locks after three looks (question 255 B). One row at the top of the Openings, drawn once a line of an opening or a gambit has been learned (the trainer drills the
+                lines he knows, so before that there is nothing in it): until then the page is as it was. Over the filter, which is the list's, so typing in it moves nothing. Gate 538. */}
+            {learnGroup==='openings'&&LIB.some(o=>groupOf(o.cat)!=='endgames'&&lessonStats(o).linesLearned>0)&&<button data-ct="lib-train" onClick={()=>setLearnGroup('train')} style={{display:'flex',alignItems:'center',gap:11,width:'100%',boxSizing:'border-box',margin:'0 0 12px',padding:'11px 12px',borderRadius:12,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BTN,fontFamily:'"Segoe UI",system-ui,sans-serif'}}>
+              <span aria-hidden="true" style={{flexShrink:0,boxSizing:'border-box',width:34,height:34,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,lineHeight:1,background:'linear-gradient(145deg,#14b8a6,#0f766e)',border:'1px solid rgba(255,255,255,.18)'}}>🎯</span>
+              <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(13.5px,2.9vw,15px)',fontWeight:700}}>Train your openings</span><span style={{display:'block',fontSize:12.5,color:'rgba(255,255,255,.62)',lineHeight:1.3}}>Drill the lines you know, move by move</span></span>
+              <span aria-hidden="true" style={{flexShrink:0,fontSize:20,lineHeight:1,color:'rgba(255,255,255,.62)'}}>›</span></button>}
             <input data-ct="lib-filter" type="search" value={libQ} onChange={e=>setLibQ(e.target.value)} placeholder="Filter by name or idea" aria-label="Filter lessons by name or idea" autoComplete="off" autoCorrect="off" spellCheck={false} style={{display:'block',boxSizing:'border-box',width:'100%',height:44,margin:'0 0 12px',padding:'0 13px',borderRadius:11,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:16,fontFamily:"'Segoe UI',system-ui,sans-serif",outline:'none'}}/>{/* #550 item (77) [jobs/bench-97-lesson-list-is-5934px-of-scroll-with-no-filter-and-no-position-marker-2026-10-06]: ONE 44px filter box under the group header, matching a lesson's name or its idea line on either side, and every section shows its count (orchestratorRuling_2026_11_07, on his 8 Oct answer 'Yes, same rule everywhere'). 16px so iOS does not zoom on focus. No sticky headers, no jump chips. */}
             {(()=>{
               const groups=libGroups(learnGroup,op=>libHit(op,libQ));   /* batch 18 LS16: the sections and their order are libGroups', beside the library - the numbers, Previous, Next and the count box's list read the same function */

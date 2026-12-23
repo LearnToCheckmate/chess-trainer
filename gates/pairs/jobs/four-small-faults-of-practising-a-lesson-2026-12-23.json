@@ -1,0 +1,90 @@
+{
+ "job": "four-small-faults-of-practising-a-lesson-2026-12-23",
+ "about": "LS29 (#557, batch 18 B11; the lessons reader of the final read, findings 5, 7, 8 and 11, 23 Dec 2026). (1) Two misses, the lesson closed and opened: the note said to try again with the lit piece and nothing was lit, because the place kept the note and not the count. (2) A wrong try of an earlier day spoiled the clean run he started over: the mark now carries the sitting it was made in, and Try again in a later one starts clean, while the same run and the same sitting keep it. (3) Another mate than the book's was praised and not counted. (4) At 320 wide nine names of Gambits ended in dots in the list behind the count box. Gate 531 at 375x761 with his insets; the list also at 320x568 and 568x320.",
+ "gate": "gates/regress/531-four-small-faults-of-practising-a-lesson.js",
+ "checks": [
+  "^TC-LS29-0[1-5] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the lit piece",
+   "match": "^TC-LS29-01 "
+  },
+  {
+   "name": "started over on another day",
+   "match": "^TC-LS29-02 "
+  },
+  {
+   "name": "the same run or the same sitting",
+   "match": "^TC-LS29-03 "
+  },
+  {
+   "name": "another mate than the book's",
+   "match": "^TC-LS29-04 "
+  },
+  {
+   "name": "the list, 320 wide",
+   "match": "^TC-LS29-05 320x568 "
+  },
+  {
+   "name": "the list, his phone",
+   "match": "^TC-LS29-05 375x761 "
+  },
+  {
+   "name": "the list, a small phone sideways",
+   "match": "^TC-LS29-05 568x320 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-count-of-misses-is-not-kept",
+   "patch": "breaks/531-the-count-of-misses-is-not-kept.diff",
+   "why": "the tree before: the place keeps the note and not the misses it speaks of, so nothing is lit when the lesson is opened again",
+   "mustFailIn": [
+    "the lit piece"
+   ]
+  },
+  {
+   "name": "an-old-wrong-try-is-kept-for-good",
+   "patch": "breaks/531-an-old-wrong-try-is-kept-for-good.diff",
+   "why": "the tree before: a wrong try stays on the record until the line is finished once, so an earlier day's spoils a clean run",
+   "mustFailIn": [
+    "started over on another day"
+   ]
+  },
+  {
+   "name": "try-again-wipes-the-wrong-try",
+   "patch": "breaks/531-try-again-wipes-the-wrong-try.diff",
+   "why": "a wrong try, Try again, and the run counts as flawless in the same sitting",
+   "mustFailIn": [
+    "the same run or the same sitting"
+   ]
+  },
+  {
+   "name": "a-kept-runs-wrong-try-is-forgotten",
+   "patch": "breaks/531-a-kept-runs-wrong-try-is-forgotten.diff",
+   "why": "a run with a wrong try, closed and gone on with, counts as flawless",
+   "mustFailIn": [
+    "the same run or the same sitting"
+   ]
+  },
+  {
+   "name": "another-mate-does-not-count",
+   "patch": "breaks/531-another-mate-does-not-count.diff",
+   "why": "the tree before: 8...Qh2# is praised, and no day is kept and no word says why",
+   "mustFailIn": [
+    "another mate than the book's"
+   ]
+  },
+  {
+   "name": "the-list-cuts-long-names",
+   "patch": "breaks/531-the-list-cuts-long-names.diff",
+   "why": "the tree before: one line a name, cut with dots where it is longer",
+   "mustFailIn": [
+    "the list, 320 wide"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
