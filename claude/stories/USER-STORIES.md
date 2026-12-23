@@ -423,8 +423,7 @@ As a player opening the Account sheet, I see the real ways to get Pro and nothin
 ### US-HM-18 A locked skin tells me why it opened the Account sheet
 *Added #550, AUD-H05 of docs/app-audit-2026-11-11 (P2).*
 As a player who is not Pro, when I tap the Style button or a locked skin, the Account sheet that opens says that Playful and Medieval are Pro skins, naming the one I tapped, so it does not read as a wrong turn.
-- The Home Style button opens it with "Playful and Medieval are Pro skins. Upgrade to use them." (TC-HM-059a)
-- A locked skin in the menu opens it naming that skin, "Playful is a Pro skin." (TC-HM-059b)
+- From Home (Look and feel, Style) or from the menu, a locked style opens it naming that style as its first line, "Playful is a Pro style, and Pro is coming." (TC-HM-059a, TC-HM-059b; gate 439)
 
 ### US-OC-01 When I set up an online game I can choose any clock, and the sheet shows exactly one choice
 - All eight live time controls can be chosen for an Online game, not only the day-per-move limits (R-OC-1).
@@ -3213,8 +3212,9 @@ As an online player, my rating changes by the result of the game and I am told b
 ### US-FT-19 - pro-subscription: pay for Pro
 STATE: PARTIAL. The account sheet carries the upgrade and the portal ('Opening secure checkout...', 'Opening your subscription...', 'Could not open the subscription portal. Please try again.'); the Stripe prices and the checkout test were Kunal's. A browser build can not switch Pro on for a player (gates 104 and 137).
 As a player, I can see what Pro adds and start the upgrade from the account sheet.
-- Signed out, 'Sign in first to upgrade.' and nothing opens.
-- A Pro-only action (the Coach beyond three free looks, a review on the server) says it is Pro and offers the upgrade; it never silently does nothing.
+- Until Pro is on sale (PRO_ON_SALE in chess.jsx, batch 18 AC7) the card says 'Pro is coming. Nothing to buy yet.', no plan button is there and nothing can start a payment; someone who already has Pro keeps Manage subscription. (gate 438)
+- The day it is on sale: both plans with their prices; signed out, 'Sign in first to upgrade.' and nothing opens.
+- A Pro-only action (the Coach beyond three free looks, a locked style, a review on the server) says why first, and that Pro is coming; it never silently does nothing and never asks for a payment that cannot be made. (gates 439, 357)
 
 ### US-FT-20 - feedback: tell the team something
 STATE: SHIPPED. The Feedback sheet (`fbOpen`) takes a note, can share a picture of the screen and offers 'Copy for Claude'; notes are kept on the device (50 at most) and sent to the team behind a flag. Registered by TC-FC-FBK (gates 258, 266, 298).
