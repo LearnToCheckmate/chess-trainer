@@ -2685,6 +2685,15 @@ As a player reading the review of my game, the sentence under a good move says t
 - No grade changes, and each sentence can be read whole on my phone, at 320x568 and sideways. (TC-RV58h, TC-RV58j)
 - The same holds over my own 40 games. (TC-RV58k)
 
+### US-R288 The why sheet stays off the board on short phones, its sentence wraps, and buttons that can do nothing are faded
+*Added in batch 18 (#557, builder seat B4), jobs/why-sheet-stays-off-the-board-and-its-sentence-wraps-2026-12-23 (RV61): Kunal's answer to question 267, 23 Dec 2026, from three findings of the app audit (A3-12, A3-08, A3-05). His rules: the board is never covered, and long text scrolls inside. Until then the sheet behind Review's why chip grew over the board's bottom rank at 320x568 and over two ranks at his phone's 375x761, its play-out sentence was one line cut mid-word at the edge ("wins the pawn, w"), and First, Previous, Next, Last and the star looked live where they do nothing.*
+As a player reading why a move got its grade, I see the whole board while I read, I can read every word, and a button that does nothing does not look as if it would.
+- The sheet stands between the board and the buttons and never covers the board, whatever it holds; the buttons under it still take my taps. (TC-RV61a, TC-RV61b, TC-RV61k)
+- The move, its grade and the cross stay in the sheet's first line; the first lines of the sentence are in view when it opens, and what does not fit scrolls inside, with a fade at the foot while there is more. (TC-RV61c, TC-RV61d, TC-RV61e)
+- The play-out sentence wraps; only the engine's moves run on one line that scrolls sideways, and its right edge fades while there is more that way. (TC-RV61f, TC-RV61g)
+- At the start First and Previous are switched off, at the last move Next and Last are, and in a game with no key moment the star is; a screen reader is told so too. (TC-RV61h, TC-RV61i, TC-RV61j)
+- On my phone held sideways the move's sentence stands whole in its bubble, and the same buttons are switched off at the two ends. (TC-RV61l, TC-RV61h, TC-RV61i)
+
 ### US-R164 Coach mode: a game against the app with a teacher's notes, hints, takebacks and the engine's view when I ask
 *Added in batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03. Kunal, 31 Oct 2026: coaching inside a live game, "as a training exercise with a teacher"; his answer to questions/CHESSCOM-GAMES, 3 Nov 2026: "Both" (coach mode on the app's own games, and finished games in Review). Coach mode is for the app's own games against its own computer and nothing else: no game in progress on Chess.com or any other site is brought into the app, followed or analysed (Chess.com's fair play rules count outside help in a live game as a breach whatever the reason; commitments open[109]).*
 As a player learning with a teacher beside me, I can play the app's computer at the level I choose in a coach game, so that we can stop on any move, write down what to remember, ask for help, try a move again, and read it all back in the review afterwards.
