@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 71cd375..f5f45dd 100644
+index 5008a5e..96b0bd3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4905,7 +4905,7 @@ function revPairs(res,n,ag){
+@@ -4965,7 +4965,7 @@ function revPairs(res,n,ag){
       that each leave one reply carries its score back through all of them, and the free move before the run keeps the score it had */
    const ev=n.evW.slice(),via=n.evW.slice(),held=new Array(N).fill(false);
    for(let i=N-1;i>=0;i--){if(typeof via[i+1]!=='number')continue;
