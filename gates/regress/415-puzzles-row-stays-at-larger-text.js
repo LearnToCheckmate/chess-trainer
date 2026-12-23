@@ -9,8 +9,9 @@
 // and Next in the top row (2.6..46.6) and the count '1 of 111' there - while the short-phone layout (the chips behind the Hint, no verdict slot) had
 // the room for the row. The fix (chess.jsx pzFold, two steps): a column that cannot hold the board takes the short layout first with the row still
 // under the buttons, and the row goes into the top row only if that column still overflows. Also measured on the tree before: at x1.25 the count
-// 'Puzzle 1 of 111' cut, 189 wide in its 163 box, because the larger text re-sized it without a render, so the row's steps never ran (fixed by a
-// ResizeObserver on the row's text).
+// 'Puzzle 1 of 111' cut, 189 wide in its 163 box, because the larger text re-sized it without a render, so the row's steps never ran (first fixed by a
+// ResizeObserver on the row's text; since f57756ae a count that would still be cut at 14 goes straight to 'N of M', which made the observer redundant -
+// the row-steps-blind break read BLIND at cbd0452a - so the observer is removed and the break replaced by count-keeps-its-word).
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; nothing asserted depends on the engine (the puzzle is solved against its stored line).
 // THE INPUT: gates/drive/textscale.js (every text-owning element's font-size and px line-height x S, from the first paint) - not iOS Larger Text;
 // the gate proves its input reached the text (TC-PZ9a) before reading under it.
