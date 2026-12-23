@@ -29,8 +29,8 @@
 //  TC-RV57-k (a list with an account's games) a pasted game that the account's list holds is not shown a second time; another one is one card more;
 //  TC-RV57-l Filter has a Pasted chip beside the account's, and the name box finds them by the word;
 //  TC-RV57-n (a refresh lands while he is down the list, SP3) the card he is reading stays where it is and the button says 1 new game; after the tap the
-//            new game is first and the pasted one is still there, once;
-//  TC-RV57-o his account then brings the pasted game itself: it is one card, the account's;
+//            new game is first and the pasted ones are still there, once each;
+//  TC-RV57-o his account then brings one of the pasted games itself: it is one card, the account's, and the other pasted one is still there;
 //  TC-RV57-m (node) which pastes are one game, what is kept of a text, and the dates; and zero app errors in every launch.
 const L=require('../lib');const R=require('../drive/review');
 const HD='[Event "Typo"]\n[White "Anna"]\n[Black "Boris"]\n[Result "1-0"]\n[Date "2026.11.30"]\n\n';
@@ -138,15 +138,15 @@ L.run(async()=>{const ONLY=process.env.CT_G448_ONLY||'';const on=(k)=>!ONLY||ONL
       return {k:o?o.textContent:null,y:m?Math.round(m.getBoundingClientRect().top*10)/10:null,btn:nb?nb.textContent.trim():null,st:Math.round(document.getElementById('root').scrollTop)};});
     const again=async(want)=>{skew+=6*60000;await b.home();await b.page.evaluate((s)=>localStorage.setItem('g448_skew',String(s)),skew);const was=asked;await b.tile('Review');for(let i=0;i<60&&asked===was;i++)await b.settle(150);for(let i=0;i<60;i++){const A=await L.acctGames(b.page);if(((A.map||{})['cc:anna']||[]).length>=want)break;await b.settle(150);}await b.settle(900);};
     let a0=null,m0=null,m1=null,n1=null,c1=null,n2=null,c2=null,st=null;
-    try{await b.tile('Review');await b.settle(1500);await R.importPgn(b,PLAYED,240000);await back(b);a0={c:await count(),n:(await names()).slice(0,3)};
+    try{await b.tile('Review');await b.settle(1500);await R.importPgn(b,PLAYED,240000);await back(b);await R.importPgn(b,MATE);await back(b);a0={c:await count(),n:(await names()).slice(0,3)};
       await b.page.mouse.move(150,470);await b.page.mouse.wheel(0,700);await b.settle(600);m0=await mid();
       games.unshift(mk('newopp',Date.now()+skew+7*60000-60000));await again(31);m1=await mid();await b.shot('448-refresh-waits');
       if(m1.btn){await b.page.locator('button',{hasText:/^1 new game$/}).first().click();await b.settle(700);}n1=await names();c1=await count();await b.shot('448-refresh-landed');
-      games.push(mk('Boris',t0-3600e3,PLAYED));await again(32);n2=await names();c2=await count();st=await stores(b);}catch(e){L.note(T+' '+String(e).replace(/\s+/g,' ').slice(0,240));}
+      games.unshift(mk('Boris',Date.now()+skew+7*60000-60000,PLAYED));await again(32);n2=await names();c2=await count();st=await stores(b);}catch(e){L.note(T+' '+String(e).replace(/\s+/g,' ').slice(0,240));}
     const once=(a,f)=>!!a&&a.filter(f).length;
-    L.say(!!a0&&a0.c==='31 loaded'&&a0.n[0]==='Anna vs Boris (Pasted)',T+'-n PRECONDITION the pasted game stands first among his account\'s thirty ('+(a0&&a0.c)+', "'+(a0&&a0.n[0])+'")',a0);
+    L.say(!!a0&&a0.c==='32 loaded'&&a0.n[0]==='Zoe Lindqvist vs Max Okafor (Pasted)'&&a0.n[1]==='Anna vs Boris (Pasted)',T+'-n PRECONDITION two pasted games stand first, before his account\'s thirty ('+(a0&&a0.c)+', "'+(a0&&a0.n.slice(0,2).join('" and "'))+'")',a0);
     L.say(!!m0&&!!m1&&!!m0.k&&m0.st>300&&m1.k===m0.k&&Math.abs(m1.y-m0.y)<=1&&m1.btn==='1 new game',T+'-n a new game comes in while he is '+(m0&&m0.st)+' points down the list: "'+(m1&&m1.k)+'" stays under his eye ('+(m0&&m0.y)+' and '+(m1&&m1.y)+'), and the button says "'+(m1&&m1.btn)+'"',{before:m0,after:m1});
-    L.say(!!n1&&n1[0]==='newopp'&&n1[1]==='Anna vs Boris (Pasted)'&&once(n1,x=>/Pasted/.test(x))===1&&c1==='32 loaded',T+'-n after the tap the new game is first and the pasted one is there once ('+(n1&&n1.slice(0,3).join(' | '))+'; '+c1+')',n1&&n1.slice(0,4));
-    L.say(!!n2&&once(n2,x=>/Pasted/.test(x))===0&&once(n2,x=>x==='Boris')===1&&c2==='32 loaded'&&!!st&&st.pasted===1,T+'-o his account brings the pasted game itself: one card, the account\'s ('+(n2&&n2.slice(0,3).join(' | '))+'; '+c2+')',{names:n2&&n2.slice(0,5),count:c2,kept:st&&st.pasted});
+    L.say(!!n1&&n1[0]==='newopp'&&n1[1]==='Zoe Lindqvist vs Max Okafor (Pasted)'&&n1[2]==='Anna vs Boris (Pasted)'&&once(n1,x=>/Pasted/.test(x))===2&&c1==='33 loaded',T+'-n after the tap the new game is first and each pasted one is there once ('+(n1&&n1.slice(0,3).join(' | '))+'; '+c1+')',n1&&n1.slice(0,4));
+    L.say(!!n2&&once(n2,x=>x==='Anna vs Boris (Pasted)')===0&&once(n2,x=>x==='Boris')===1&&once(n2,x=>/Pasted/.test(x))===1&&c2==='33 loaded'&&!!st&&st.pasted===2,T+'-o his account brings the pasted game itself: one card, the account\'s ('+(n2&&n2.slice(0,3).join(' | '))+'; '+c2+')',{names:n2&&n2.slice(0,5),count:c2,kept:st&&st.pasted});
     L.say(b.errs.length===0,T+'-m zero app errors',b.errs.slice(0,3));await b.close();}
 },'448');
