@@ -2,17 +2,20 @@
  "job": "the-coachs-run-button-starts-the-lesson-it-names-2026-12-23",
  "about": "LS27 (batch 18; the final read of 23 Dec 2026): Run in the coach's Mastery plan starts practice of the lesson it names. A Black opening never got White's first move and took none, a lesson whose main line is learned threw and showed its walkthrough, and from a game in progress the lesson was not on the screen and its start position took the game's place. Gate 525 taps Home's coach line, the plan and Run on the Caro-Kann Defense, on the Italian Game with its main line learned and with nothing learned, plays each line to its end, and does it once from a game in progress. NOT COVERED: every other size, and his own phone.",
  "gate": "gates/regress/525-the-coachs-run-button-starts-the-lesson-it-names.js",
- "checks": ["^TC-LS27-0[1-4] "],
+ "checks": ["^TC-LS27-0[1-6] "],
  "build": "auto",
  "situations": [
   {"name": "a Black opening", "match": "^TC-LS27-01 "},
   {"name": "the main line learned", "match": "^TC-LS27-02 "},
   {"name": "nothing learned", "match": "^TC-LS27-03 "},
-  {"name": "from a game in progress", "match": "^TC-LS27-04 "}
+  {"name": "from a game in progress", "match": "^TC-LS27-04 "},
+  {"name": "a mate lesson after What goes wrong", "match": "^TC-LS27-05 "},
+  {"name": "a lesson left in another line", "match": "^TC-LS27-06 "}
  ],
  "breaks": [
   {"name": "the-lesson-is-read-too-soon", "patch": "breaks/525-the-lesson-is-read-too-soon.diff", "why": "the tree before: the lesson he opens is known only at the next drawing, so what starts it in the same step reads none", "mustFailIn": ["a Black opening", "the main line learned"]},
-  {"name": "run-stays-on-the-game", "patch": "breaks/525-run-stays-on-the-game.diff", "why": "the tree before: Run does not go to the lessons, so from a game the lesson is not on the screen and its board takes the game's place", "mustFailIn": ["from a game in progress"]}
+  {"name": "run-stays-on-the-game", "patch": "breaks/525-run-stays-on-the-game.diff", "why": "the tree before: Run does not go to the lessons, so from a game the lesson is not on the screen and its board takes the game's place", "mustFailIn": ["from a game in progress"]},
+  {"name": "the-words-stay-behind", "patch": "breaks/525-the-words-stay-behind.diff", "why": "the tree before: a practice keeps the notes of the line shown last, so a right move is answered with a sentence about another move", "mustFailIn": ["a mate lesson after What goes wrong", "a lesson left in another line"]}
  ],
  "timeoutSec": 600
 }
