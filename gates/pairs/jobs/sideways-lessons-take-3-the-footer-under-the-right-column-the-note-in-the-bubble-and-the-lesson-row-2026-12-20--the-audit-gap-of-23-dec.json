@@ -23,7 +23,10 @@
    "mustFailIn": ["his-phone-sideways", "narrow-foot-with-insets"]},
   {"name": "foot-width-worked-out", "patch": "breaks/429-foot-width-worked-out.diff",
    "why": "the icon row is chosen from the foot's worked-out width, which does not know the left inset, instead of its measured one: at 761x375 with the insets the arithmetic says 365 and draws seven icons into 318 of foot - under 44 wide each",
-   "mustFailIn": ["narrow-foot-with-insets"]}
+   "mustFailIn": ["narrow-foot-with-insets"]},
+  {"name": "list-and-menu-under-the-foot", "patch": "breaks/429-list-and-menu-under-the-foot.diff",
+   "why": "the lesson list and the menu are stacked under the foot (z 470 under 471), as the More sheet was: neither was ever broken, so this is the copy that shows the gate's two lines for them (p and q) can fail - their lower rows lose their right ends to the foot",
+   "mustFailIn": ["his-phone-sideways", "narrow-foot-with-insets", "small"]}
  ],
  "timeoutSec": 1500
 }
