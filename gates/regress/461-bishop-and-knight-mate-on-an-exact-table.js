@@ -14,6 +14,8 @@
 //   TC-LS-461j the 50-move road: (node) the sentence, with both numbers; in play safe moves that get nowhere are kept until the first after which the mate cannot come within 50 moves; that
 //             one is refused with both numbers, and a quickest move from there is kept.
 //   TC-LS-461k with the page's processor slowed four times, no task holds the screen for 50 ms while the table is worked out; how long it takes is printed.
+//             MEASURED, 23 Dec 2026, bundle 7757522a028d at kunal761 with the processor slowed four times: the table takes 6.3 s, 375 frames drawn meanwhile and no task of 50 ms or more
+//             in it; one move is judged and answered in 0.7 s, the 0.35 s pause before the answer included, with one task of 83 ms. At full speed here the table takes 1.2 to 1.7 s.
 //   TC-LS-461l where the table cannot be made (the browser refuses its memory) the lesson plays its one fixed line, as before.
 // CT_B461 picks blocks (n node, a off the book, b refusals, c hints, d the 50-move road, e slow and without a table); default all.
 const {run,L,M}=require('../drive/exact-mate');const D=M.D;
