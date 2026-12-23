@@ -2243,7 +2243,7 @@ As a player reading my game's summary, I tap a number in the grade table and go 
 - Any other step ends it - forward, back, a tap on a move or on the graph, the star - and it does not come back by itself. (TC-RV56d)
 - The board, the rows and the buttons stay where they are; only the list of moves gives up some of its width. (TC-RV56e, TC-RV56f)
 - The arrow is the app's "next one" symbol, the hollow triangle with a bar: not the star, not a step triangle. (TC-RV56g)
-- With the phone sideways the summary's Skills line names as many skills as fit whole and says how many more there are; its tap opens the full panel as before. (TC-RV56h)
+- With the phone sideways the summary's Skills line names as many skills as fit whole and says how many more there are, or only how many where none fits; its tap opens the full panel as before. (TC-RV56h)
 
 ### US-R119 Stepping fast through a review never crashes the engine
 *Added #550 item (97), jobs/the-main-engine-worker-still-posts-go-before-the-stopped-search-answers-in-the-eval-bar-and-play-2026-11-07 (#549 antagonist A, A2-R3).*
