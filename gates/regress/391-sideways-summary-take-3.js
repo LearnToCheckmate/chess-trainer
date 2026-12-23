@@ -71,6 +71,8 @@
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=15 scope=trial:bc47df7475c2 how=pairs break a-second-column-again (sideways falls back to the upright grade card): st3, st4, st5 and st6 red where they run
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=4 scope=trial:662d08fad12b how=pairs break counts-drawn-under-44 (the table's counts drawn 34 tall): st4 red at all four geometries
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=4 scope=trial:c40c9d70cbd4 how=pairs break the-footer-comes-back (the Back to games / Start review footer sideways): st6 red at the three fit sizes and one more at 730x375
+// The four records above ran the gate as it was before RV43's gap (36 lines, no inset sizes); the ones below ran it as it is now.
+// CONTROL-RECORD: c84e579c 2026-12-23 total=100 red=9 scope=trial:8cc7207a2354 how=RV43's gap (#557 B13), THE TREE BEFORE IT (080ac454's chess.jsx: ten equal-share columns, the bottom padding 8 + the inset): st10 red at 667x375, 730x375 with ct_safe, 812x375, 844x390 and 761x375 with his insets (Inaccuracy, 63.3 in 54.5 to 62.8) and at 568x320 (Excellent, Inaccuracy, Blunder in 44.59); st6 red at 812x375 and 761x375 with his insets (331 in 327); st13 red at 480x320 (widened to 667x375 Inaccuracy is still cut). Every line at 812x375 and 844x390 with the insets at zero is GREEN, which is how the gap got through
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G391_GEOS||'w812h375,w844h390,w667h375,w730h375i,w812h375r,w844h390r,w761h375r,w568h320,w480h320').split(',');
 const INS='0,21,47,47';   // his phone turned sideways: nothing on top, 21 under (the home bar), 47 each side. A key ending in r launches with these.
