@@ -2652,3 +2652,12 @@ pieces. Its controls are the three breaks of gates/pairs/jobs/next-stops-at-the-
 | id | story | what it asserts |
 |---|---|---|
 | TC-PZ14 | US-R271, US-R80 | Gate 463. NODE: (a) over every set of solved puzzles of a pack of 12 and every place in it Next goes nowhere from the last, else to the first unsolved one ahead, else to the next. SCREEN, Puzzles at 375x761 with his insets, 320x568, 375x568, sideways 812x375 and 667x375, 820x1180 and 1280x800: (b) on puzzle 1 of a tier and of Free play Previous is switched off, faded, and a tap changes nothing; (c) with 2, 3 and 4 solved Next goes from 1 to 5 in both; (d) with 110 and 111 solved it goes 109, 110, 111; (e) on 111 of 111 and 890 of 890 Next is switched off, faded, a tap changes nothing, and Previous goes one back; (f) it is drawn as the switched-off Previous. Tactics and Strategy, also at 568x320: (g) Previous is off on 1, Next on the last, each step goes one; (h) drawn as Puzzles' switched-off Previous at the same size; (i) the board and the row do not move from the first to the last. |
+
+## Registered at batch 18 from the gate's own source - the Account sheet fits the screen (gates/regress/472-account-sheet-fits-and-its-buttons-are-44.js)
+
+AC9 (batch 18, B2). The sheet is found by its words, with a stand-in for the account; the two steps are opened and never confirmed. Its controls are the three breaks of
+gates/pairs/jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-AC9 | US-R283 | Gate 472 at 375x761 with his insets, 320x568, sideways 812x375 with the real insets and 568x320, and 1280x800, in seven states (signed out; signed out from a locked style; signed in with a 38 letter name and a 55 letter email; the sign out step; the delete step; signed in with Pro; its delete step): (a) the state is up; (b) the sheet is inside the screen less its safe areas on all four sides; (c) the title and the Close are whole and under a finger, the Close 44 by 44; (d) every button can be brought whole under a finger by scrolling inside the sheet, and at its end the last words are on screen with the title and the Close where they were; (e) a step's heading is on screen without scrolling; (f) every button is 44 or more tall; (g) the Close closes it; (h) no app error, nothing signed out or deleted. |

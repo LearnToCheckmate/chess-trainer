@@ -2998,6 +2998,13 @@ As a player going through puzzles, motifs or ideas, Next always goes forward and
 - On the last puzzle of a tier, and of Free play, Next is switched off, drawn as Previous is on the first, and a tap on it changes nothing. (TC-PZ14b, TC-PZ14e, TC-PZ14f)
 - On Tactics and on Strategy Previous is switched off on number 1 and Next on the last, with the same faded look. (TC-PZ14g, TC-PZ14h)
 - The board and the row stay where they are from the first to the last. (TC-PZ14i)
+### US-R283 The Account sheet fits every screen, and its title and Close stay put
+*Added in batch 18 (#557, builder seat B2), jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23 (AC9): Kunal's pick B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes in this batch), from findings A7-06 and A7-09 - "The Account sheet is never taller than the screen less its safe areas: it scrolls inside, with its title and Close fixed at the top, signed in, signed out, on the sign out step and on the delete step", and "Manage subscription, Sign out, Delete account and the sign out step's two buttons are 44 points tall." Until then, held sideways, the delete step ran from 43 points above the screen to 43 below it with 9 of the Close's 44 points showing, and the five buttons were 38 tall.*
+As a player opening the Account sheet, however I hold the phone, I can always read its title, reach its Close and get to its last button.
+- The sheet stays inside the screen and clear of the notch and the home bar; what does not fit scrolls inside it, under the title and the Close. (TC-AC9b, TC-AC9c, TC-AC9d)
+- Sign out and Delete account open their step at its top, so its question is the first thing I read. (TC-AC9e)
+- Every button on the sheet is 44 points tall or more. (TC-AC9f)
+- The Close closes it from every step, and nothing is signed out or deleted by it. (TC-AC9g, TC-AC9h)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
