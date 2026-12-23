@@ -6312,6 +6312,50 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
     return miss?('Not '+s+'. '+miss):'';
   }catch(e){return '';}
 }
+/* batch 18 LY26 (jobs/after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20; his 'Yes, as drawn' on
+   pictures H and H2, Sat 19 Dec 2026): WHAT THE APP SAYS AFTER A MOVE - why it worked, or why not - OPENS IN THE WHITE BUBBLE OF GAME REVIEW (RV39)
+   AND LESSONS (LS13) on Tactics, Puzzles and the mistakes drill, and the task stays in its card under it. One piece for the three screens:
+   - UPRIGHT its parent is a zero-height box on the board's top edge: the bubble's foot sits one tail above the board and its tail points down at
+     the move's square. It grows UP over the task card as its words need - to the foot of the top row at most (topAt) - and then its text scrolls
+     inside it under a fade. So it covers the card and never the board, the buttons under the board, the count row or the top row.
+   - SIDEWAYS (side) its parent is the card's box in the right column: it opens from that box's top and runs down over the card, to the button rows
+     at most (botAt), its tail on its left edge at the height of the move's square, kept inside its corners where the square is above or below it
+     (as sideways lessons, LS12).
+   head is the verdict in a few words, drawn bold beside the close (44 square, as the lesson bubble's); the rest is the text (children). With no
+   head, or where the room is under MVB_SHORT, the close floats at the top right and the text keeps clear of it. sqAt() gives the centre of the
+   move's square on the screen, read after layout (null: no tail - a task opened from its more tap points at no move). The box's own text
+   (textContent) is the message as it was written: the head, a space, the rest. */
+const MVB_BG='#f5f3ee',MVB_TAIL=8,MVB_INS=8,MVB_SHORT=96;
+const MVB_INK={ok:'#17703a',bad:'#a3311f',info:'#1d4f91'};   /* on the bubble's #f5f3ee: 5.55, 6.28 and 7.34 to 1 (WCAG relative luminance, computed); the text's #15171c is 16.17 */
+/* the first sentence of a message as the bubble's header where it is short enough to be one (40 characters: '✓ Re8+: good!', 'Not Kf1.',
+   '✗ Re7 isn't it.'); a message whose first sentence is longer has no header and reads as one text. Pure. */
+function mvSplit(msg){const s=String(msg==null?'':msg);const m=/^(.{1,40}?[.!?])(?:\s+|$)/.exec(s);if(!m)return {head:'',body:s};return {head:m[1],body:s.slice(m[0].length)};}
+function MvBubble({ct,txtCt,label,head,ink,onClose,closeLabel,side,sideLeft,sqAt,topAt,botAt,sq,z,children}){
+  const ref=useRef(null),txtRef=useRef(null);const [fit,setFit]=useState({room:0,tx:null,ty:null});const [more,setMore]=useState(false);const [,setTick]=useState(0);
+  useEffect(()=>{const f=()=>setTick(t=>t+1);window.addEventListener('resize',f);return()=>window.removeEventListener('resize',f);},[]);
+  useLayoutEffect(()=>{try{const el=ref.current;if(!el||!el.parentElement)return;const ar=el.parentElement.getBoundingClientRect();let room,tx=null,ty=null;
+    if(side){const bot=botAt?botAt():null;room=Math.max(44,Math.floor(((bot==null?window.innerHeight:bot)-ar.top)*2)/2);}
+    else{const top=topAt?topAt():null;room=Math.max(44,Math.floor((ar.top-MVB_TAIL-(top==null?0:top))*2)/2);}
+    const s=sqAt?sqAt():null;const q=el.getBoundingClientRect();
+    if(s&&side)ty=Math.round(Math.max(10,Math.min(q.height-10-2*MVB_TAIL,s.y-q.top-MVB_TAIL)));   /* the tail's tip at the square's row, kept inside the bubble's rounded corners */
+    if(s&&!side)tx=Math.round(Math.max(20,Math.min(q.width-20,s.x-q.left)));
+    if(Math.abs(room-fit.room)>=0.5||tx!==fit.tx||ty!==fit.ty)setFit({room,tx,ty});
+    const t=txtRef.current;const m=!!t&&t.scrollHeight>t.clientHeight+1&&t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}catch(e){}});
+  const T=MVB_TAIL;const room=Math.max(44,fit.room);const row=!!head&&room>=MVB_SHORT;   /* a header row of its own where there is the room for one */
+  const hd=head?(<b data-ct={ct+'-head'} style={{fontSize:16,lineHeight:'21px',fontWeight:800,color:MVB_INK[ink]||'#15171c',...(row?{flex:'1 1 auto',minWidth:0,padding:'5px 0 2px'}:{display:'block',marginBottom:1})}}>{head}{' '}</b>):null;
+  return(<div ref={ref} data-ct={ct} data-mvb={side?'side':'up'} data-sq={sq||undefined} role="dialog" aria-label={label} style={{position:'absolute',...(side?{left:sideLeft==null?T:sideLeft,right:0,top:0}:{left:MVB_INS,right:MVB_INS,bottom:T}),maxHeight:room,minHeight:44,zIndex:z,display:'flex',flexDirection:'column',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'3px 4px 6px 12px',boxSizing:'border-box',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontWeight:400,cursor:'default'}}>
+    <div style={{flex:'0 0 auto',display:'flex',alignItems:'flex-start',gap:8,...(row?{minHeight:28}:{height:0})}}>
+      {row&&hd}
+      <button type="button" data-ct={ct+'-close'} aria-label={closeLabel||'Close'} onClick={(e)=>{e.stopPropagation();if(onClose)onClose();}} style={{flex:'0 0 auto',width:44,height:44,...(row?{margin:'-3px -4px -13px auto'}:{position:'absolute',top:0,right:0,margin:0,zIndex:2}),display:'inline-flex',alignItems:row?'flex-start':'center',justifyContent:'center',background:'transparent',border:0,padding:row?'8px 0 0':0 /* the x's centre on the header row's centre */,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>{/* drawn, not a character: the bubble's text stays the message */}</button>
+    </div>
+    <div style={{position:'relative',flex:'0 1 auto',minHeight:0,display:'flex',flexDirection:'column'}}>
+      <div ref={txtRef} data-ct={txtCt||(ct+'-txt')} className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const m=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}} style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',padding:row?'0 10px 0 0':'5px 40px 0 0',fontSize:14.5,lineHeight:'19px'}}>{!row&&hd}{children}</div>
+      {more&&<div data-ct={ct+'-fade'} aria-hidden="true" style={{position:'absolute',left:0,right:row?10:40,bottom:0,height:22,background:'linear-gradient(rgba(245,243,238,0),'+MVB_BG+')',pointerEvents:'none'}}/>}
+    </div>
+    {!side&&fit.tx!=null&&<div data-ct={ct+'-tail'} aria-hidden="true" style={{position:'absolute',bottom:-T,left:fit.tx-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',borderTop:T+'px solid '+MVB_BG}}/>}
+    {side&&fit.ty!=null&&<div data-ct={ct+'-tail'} data-side="left" aria-hidden="true" style={{position:'absolute',left:-T,top:fit.ty,width:0,height:0,borderTop:T+'px solid transparent',borderBottom:T+'px solid transparent',borderRight:T+'px solid '+MVB_BG}}/>}
+  </div>);
+}
 const TT_MORE_W=68;   /* #553 Q68: the room a cut wrong-try line keeps clear on its right for the 'more' chip (with the box's 12px padding, 80px from the box's edge, as pz-msg keeps) - since his pick B on card 80, on its LAST line only */
 const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a42): the card box keeps two lines (62) + 8 + the 44 action row */   // the least room the area under the board keeps (motifs: status 44 + buttons 44 + gaps; once the answer shows, the status line folds into the answer box, which takes that room)
 function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
@@ -6333,8 +6377,9 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
   const [solved,setSolved]=useState(false);
   const [shown,setShown]=useState(false);
   const [wrong,setWrong]=useState(false);const [wrongTxt,setWrongTxt]=useState('');   /* #550 HEX-T-09: the reason for a wrong try, when the board proves one */
+  const [wrongSq,setWrongSq]=useState(null);   /* batch 18 LY26: the square the wrong try went to, [row, column] - the bubble that says why points at it */
   const [showHint,setShowHint]=useState(false);
-  const [ansHide,setAnsHide]=useState(false);   /* #550 a42: the answer overlay on the board can be put away */
+  const [ansHide,setAnsHide]=useState(false);   /* #550 a42: the answer overlay on the board can be put away. batch 18 LY26: it is the white bubble now, for the answer and for a wrong try's line alike, and this is its close; the next thing the app says opens it again */
   /* #555 B1, jobs/app-audit-findings-2026-11-11 AUD-L04, his answer on B10-MOTIF-PICKER ('sheet'): THE MOTIF COUNTER IS A BUTTON. A tap opens a
      sheet listing every motif, a tick on each one solved, and choosing one shows it - so 13 motifs no longer only cycle with Next. The
      ticks are kept on this device (ct_tacsolved, a list of motif numbers) and only a solve ticks one, not Show answer. */
@@ -6356,16 +6401,16 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      scrolls inside it, and fades at its foot while there is more to read), and the strategy title row is as tall as the tallest
      title at this width (measured on a detached copy, so no hidden text is left in the page). The cap is then one number per
      screen. Amber: flags/amber-549-tactics-board-fits-above-tab-bar (its round-4 note). */
-  const bRef=useRef(null),rowRef=useRef(null),ideaRef=useRef(null),wrongRef=useRef(null),wrongScrollRef=useRef(false);
+  const bRef=useRef(null),rowRef=useRef(null),ideaRef=useRef(null),taskRef=useRef(null);
   const [cap,setCap]=useState(400);
   const [rowH,setRowH]=useState(0);
   const [ideaMore,setIdeaMore]=useState(false);
-  /* #553, Kunal's Q68 pick (docs/run-answers orchestrator-B14-Q68-2026-11-23, "A more button"; Amber: flags/amber-553-tactics-wrong-more):
-     wrongFit is 'all' while the card box holds its name, the wrong-try line and the idea at once (his phone), 'line' when it holds the whole
-     line but not the idea after it (the idea is then not drawn, so no faded part-line shows), 'cut' when the line itself is taller than the
-     box's room (the box shows the whole lines that fit and the 'more' chip); wrongOpen is the line opened whole over the board. */
-  const [wrongFit,setWrongFit]=useState('all');const [wrongUp,setWrongUp]=useState(false);   /* the box was scrolled so the line starts at its top: the card's name above it is not drawn either */
-  const [wrongOpen,setWrongOpen]=useState(false);
+  /* batch 18 LY21's third gap, built with LY26 (the app audit of Wed 23 Dec 2026, run-answers-2 v97 item 9; his picks 'no faded sliver - whole lines
+     only, then the more chip' of 23 Nov (Q68, the wrong-try line) and question 248 B (the drill's task on a short phone: a more tap that opens the
+     white bubble)): taskFold is set while the card box above the board cannot hold what it carries under its chips - the status line when there is
+     one, then the task - and holds where the more tap sits; taskOpen is the whole of it opened in the white bubble. See the fold effect below.
+     (#553's wrongFit, wrongUp and wrongOpen went with LY26: a wrong try's line is in the bubble now, whole, and never in this box.) */
+  const [taskFold,setTaskFold]=useState(null);const [taskOpen,setTaskOpen]=useState(false);
   const ideaCheck=()=>{const el=ideaRef.current;setIdeaMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};
   useLayoutEffect(()=>{
     const fit=()=>{const row=rowRef.current;
@@ -6405,37 +6450,48 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
     window.addEventListener('resize',fit);return()=>{_alive=false;cancelAnimationFrame(_r1);cancelAnimationFrame(_r2);window.removeEventListener('resize',fit);};
   },[tab,mi,si,_bar,land,LB]);   // #550 A2-P2: _bar too, so crossing the wide threshold re-fits instead of keeping the other layout's cap
   useLayoutEffect(()=>{if(ansRef.current){ansRef.current.scrollTop=0;}ansCheck();if(hintRef.current){hintRef.current.scrollTop=0;}hintCheck();if(stratRef.current){stratRef.current.scrollTop=0;}stratCheck();},[solved,shown,mi,si,belowH,tab,showHint,sel,wrong]);
-  /* batch 13 (jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12): on a short phone the card box under the board shows two lines, and the line for a
-     wrong try sits under the card's name, so its second line was cut at the box's foot (measured at 320x568: 41px of text in a 64px box with the
-     name above it). While the line shows, the box is scrolled so the line starts at its top; it goes back when the line goes. */
-  useLayoutEffect(()=>{const box=ideaRef.current,el=wrongRef.current;if(!box)return;
-    if(el){el.style.maxHeight='';el.style.overflow='';el.style.paddingRight='';el.querySelectorAll('[data-tt-more-room]').forEach(x=>x.remove());}
-    setWrongOpen(false);
-    if(!wrong||!el){setWrongFit('all');setWrongUp(false);if(wrongScrollRef.current){wrongScrollRef.current=false;box.scrollTop=0;ideaCheck();}return;}
-    /* #553, Kunal's Q68 pick ("A more button", 23 Nov 2026; Amber: flags/amber-553-tactics-wrong-more), replacing batch 13's smaller text on short
-       phones (the line stepped down to 11.5px, and the idea showed under it as a faded part-line). THE LINE STAYS AT THE BOX'S OWN SIZE AND
-       KEEPS ITS WORDS on every phone. The box keeps its height (TT_BELOW and belowH are untouched, so nothing above or below it moves):
-       - everything fits (his phone, 375x761): nothing changes;
-       - the box cannot hold the name, the line and the idea at once: the idea is not drawn while the line shows and the box neither scrolls
-         by hand nor fades, so no part-line of anything shows at its foot;
-       - the line itself is taller than the room inside the box (320x568: three lines at 14px in 46px): the LINE is cut at the whole lines that
-         fit (its own maxHeight, a whole number of line pitches, so the box never cuts it), it keeps the chip's width clear on the right, and
-         the puzzle explanation's '\u25be more' chip opens the whole line over the board until it is tapped again, as pz-msg does. */
-    {const cs=getComputedStyle(box);const pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0;const room=box.clientHeight-pt-pb;let fit='all';
-      if(box.scrollHeight>box.clientHeight+1){fit='line';
-        if(room>0&&el.offsetHeight>room+0.5){fit='cut';const pitch=parseFloat(getComputedStyle(el).lineHeight)||20.3;
-          const n=Math.max(1,Math.floor((room+0.5)/pitch));el.style.maxHeight=(n*pitch)+'px';el.style.overflow='hidden';
-          /* #553, Kunal's pick B on card 80 (docs/run-answers orchestrator-B14-Q7-2026-11-24): the chip's room is kept ONLY UNDER THE LAST LINE
-             that shows, not down the whole right side, so the lines above it run the box's full width and about three more words show before
-             'more'. Two floats ahead of the text: an empty one as tall as the lines above the last, then the chip's room on the last line. Built
-             here with the cut, like maxHeight, and removed at the top of this effect, so React's text node is never touched. */
-          const f1=document.createElement('span');f1.setAttribute('data-tt-more-room','1');f1.setAttribute('aria-hidden','true');f1.style.cssText='float:right;width:0;height:'+((n-1)*pitch)+'px';
-          const f2=document.createElement('span');f2.setAttribute('data-tt-more-room','2');f2.setAttribute('aria-hidden','true');f2.style.cssText='float:right;clear:right;width:'+TT_MORE_W+'px;height:'+pitch+'px';
-          el.insertBefore(f2,el.firstChild);el.insertBefore(f1,f2);}}
-      setWrongFit(fit);
-      const br=box.getBoundingClientRect(),er=el.getBoundingClientRect();
-      const bw=box.clientTop||0;if(er.bottom>br.bottom-bw-pb+0.5||er.top<br.top+bw+pt-0.5){box.scrollTop+=er.top-br.top-bw-pt;wrongScrollRef.current=true;}setWrongUp(box.scrollTop>0);}
-    ideaCheck();},[wrong,wrongTxt,mi,belowH,upH,tab]);
+  /* batch 18 LY21's third gap, built with LY26 (the app audit of Wed 23 Dec 2026, run-answers-2 v97 item 9): UPRIGHT, THE CARD BOX ABOVE THE BOARD
+     NEVER SHOWS A PART OF A LINE. Since the count row went under the buttons on short phones (LY24) the box is 72 tall at 320x568, where its
+     chips and its task need up to 109: it scrolled under a fade, and the task's second line showed as a faded sliver on 11 of the 13 motifs.
+     When the box cannot hold what it carries under its chips (the hint or the status line when there is one, then the task): each shows the
+     WHOLE lines of it that fit, what does not fit is not drawn, the box neither scrolls nor fades, and a more tap at the end of the last line
+     shown opens all of it in the white bubble (taskOpen) - the bubble LY26 builds for this screen, with no tail (it is about no move). It is
+     measured before paint, so a phone whose box holds its task (his, 375x761) is untouched. Only maxHeight and overflow are set on the box's
+     own children here, and two empty floats go ahead of a line's text to keep the tap's room on that one line (as #553 did for the wrong-try
+     line, his pick B on card 80): nothing React writes is touched, and every child still holds its whole words. Batch 13's scroll-the-line-to-
+     the-top and #553's cut of the wrong-try line (Q68) went with LY26: that line is in the bubble now, whole, never in this box. */
+  const [foldTick,setFoldTick]=useState(0);
+  useEffect(()=>{let ok=true;const f=()=>{if(ok)setFoldTick(t=>t+1);};window.addEventListener('resize',f);try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);}catch(e){}return()=>{ok=false;window.removeEventListener('resize',f);};},[]);
+  useEffect(()=>{setTaskOpen(false);},[mi,tab,showHint,sel,solved,shown,wrong]);
+  useLayoutEffect(()=>{const box=ideaRef.current,tk=taskRef.current;
+    if(tk){tk.querySelectorAll('[data-tt-more-room]').forEach(x=>x.remove());for(const e of tk.children){e.style.maxHeight='';e.style.overflow='';}}
+    const off=()=>{setTaskFold(p=>p?null:p);ideaCheck();};
+    if(!box||!tk||!_bar||land||tab!=='motifs'){off();return;}
+    if(box.scrollTop)box.scrollTop=0;
+    if(box.scrollHeight<=box.clientHeight+1){off();return;}   /* the box holds it whole */
+    const br=box.getBoundingClientRect();const foot=br.top+(box.clientTop||0)+box.clientHeight-(parseFloat(getComputedStyle(box).paddingBottom)||0);   /* the foot of the room inside the box */
+    const pitch=parseFloat(getComputedStyle(tk).lineHeight)||20.3;
+    const lines=e=>Math.max(1,Math.round(e.getBoundingClientRect().height/pitch));
+    const clamp=(e,n)=>{e.style.maxHeight=(n*pitch)+'px';e.style.overflow='hidden';};
+    const keep=(e,n)=>{   /* the more tap's room on line n of e and on no other line: two floats ahead of its text */
+      const f1=document.createElement('span');f1.setAttribute('data-tt-more-room','1');f1.setAttribute('aria-hidden','true');f1.style.cssText='float:right;width:0;height:'+((n-1)*pitch)+'px';
+      const f2=document.createElement('span');f2.setAttribute('data-tt-more-room','2');f2.setAttribute('aria-hidden','true');f2.style.cssText='float:right;clear:right;width:'+TT_MORE_W+'px;height:'+pitch+'px';
+      e.insertBefore(f2,e.firstChild);e.insertBefore(f1,f2);};
+    let at=null,prev=null,cut=false;   /* at: the element and the line of it that the tap ends */
+    for(const e of [...tk.children]){
+      if(cut){clamp(e,0);continue;}   /* after the first thing that did not fit, nothing more is drawn */
+      const fit=Math.floor((foot-e.getBoundingClientRect().top+0.5)/pitch),n=lines(e);
+      if(fit>=n){prev={e,n};continue;}   /* whole */
+      cut=true;
+      if(fit>=1){keep(e,fit);clamp(e,fit);at={e,line:fit};}   /* its whole lines that fit, the tap at the end of the last of them */
+      else if(prev){clamp(e,0);keep(prev.e,prev.n);clamp(prev.e,prev.n);at={e:prev.e,line:prev.n};}   /* not one whole line of it fits: it is not drawn, and the tap ends the line above it */
+      else{keep(e,1);clamp(e,1);at={e,line:1};}   /* nothing above it and not one line's room (a much larger text): its first line all the same, and the tap */
+    }
+    if(!at){off();return;}
+    const ur=upRef.current?upRef.current.getBoundingClientRect():br;const cy=at.e.getBoundingClientRect().top+(at.line-0.5)*pitch-ur.top;   /* the centre of the line the tap ends, from the top of the box's own row */
+    const top=Math.round(Math.max(0,Math.min(ur.height-44,cy-22))*10)/10,mid=Math.round((cy-top)*10)/10;   /* a 44 tap kept inside that row; the pill inside it sits on the line */
+    ideaCheck();setTaskFold(p=>(p&&Math.abs(p.top-top)<0.05&&Math.abs(p.mid-mid)<0.05)?p:{top,mid});
+  },[tab,mi,upH,belowH,cap,showHint,sel,solved,shown,land,_bar,foldTick]);
   const psz=Math.min(37,Math.floor(cap/8*0.94));
   const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
   useEffect(()=>{
@@ -6472,8 +6528,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
     if(sel){
       if(p&&p.c==='w'){setSel([r,c]);setWrong(false);return;}
       const f=alg(sel[0],sel[1]),t=alg(r,c);
-      if(f===cur.from&&t===cur.to){setSolved(true);setWrong(false);markDone(mi%TACTICS.length);}
-      else{setWrongTxt(tacWrongLine(cur,pos,sel[0],sel[1],r,c));setWrong(true);setSel(null);}   /* #550 HEX-T-09 (jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12): one fixed sentence on every wrong move of all 13 cards; wrongWhy names a mate allowed or a piece hung, as Puzzles does. batch 13: where the board proves neither, and on a tap that is no legal move, the card's own authored line (tacWrongLine) */
+      if(f===cur.from&&t===cur.to){setSolved(true);setWrong(false);setAnsHide(false);markDone(mi%TACTICS.length);}
+      else{setWrongTxt(tacWrongLine(cur,pos,sel[0],sel[1],r,c));setWrong(true);setWrongSq([r,c]);setAnsHide(false) /* batch 18 LY26: the line opens in the bubble, pointing at the square the try went to; a bubble closed earlier opens again for it */;setSel(null);}   /* #550 HEX-T-09 (jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12): one fixed sentence on every wrong move of all 13 cards; wrongWhy names a mate allowed or a piece hung, as Puzzles does. batch 13: where the board proves neither, and on a tap that is no legal move, the card's own authored line (tacWrongLine) */
     } else if(p&&p.c==='w'){setSel([r,c]);setWrong(false);}
   };
   const hiFrom=(solved||shown)?fromRC:sel;
@@ -6513,18 +6569,33 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
     const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
     const _mid=(<><span data-ct="tactics-count-txt" style={{fontSize:(vwT<=340?12.5:13.5),lineHeight:'15px',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{tab==='motifs'?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{(vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m}</span>):((vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m)}{tab==='motifs'?' \u25be':''}</span>
       <span data-ct="tactics-name" style={{fontSize:12 /* batch 18 LY27: 12 at every width (was 11 at 340 wide or less); the two 13px lines are unchanged, so the row is too */,lineHeight:'13px',fontWeight:700,color:'rgba(255,255,255,.62)',textAlign:'center',maxWidth:'100%',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere' /* two lines under the count, as the lesson's name: 'Trade pieces when you are ahead' does not fit one line between the triangles */}}>{_tn.name}</span></>);
-    const _st=wrong?<div key="wrong" ref={wrongRef} data-ct="tactics-wrong" style={{color:'#f0a24e',fontWeight:700,marginBottom:3}}>{wrongTxt||'Not the key move. Try again.'}</div>
-      :(showHint&&!doneM)?<div data-ct="tactics-hint" style={{color:'rgba(255,255,255,.78)',marginBottom:3}}>💡 {sanTx(cur.hint)}</div>
+    /* batch 18 LY26: the card's own line under its chips - the hint, the prompt once a piece is picked up, the state of a finished card. A wrong
+       try's line is not one of them any more: it opens in the white bubble (see _mvB), and Show answer clears it (the audit's item b, 23 Dec). */
+    const _st=(showHint&&!doneM)?<div data-ct="tactics-hint" style={{color:'rgba(255,255,255,.78)',marginBottom:3}}>💡 {sanTx(cur.hint)}</div>
       :(sel&&!doneM)?<div style={{color:'rgba(255,255,255,.62)',marginBottom:3}}>Now tap where it goes.</div>
       :solved?<div style={{color:'#6fce97',fontWeight:800,marginBottom:3}}>✓ {cur.san}: correct!</div>
       :shown?<div style={{color:'var(--ac2)',fontWeight:800,marginBottom:3}}>Answer: {cur.san}</div>:null;
-    const _wf=tab==='motifs'&&wrong&&wrongFit!=='all',_wcut=tab==='motifs'&&wrong&&wrongFit==='cut';   /* #553 Q68: the wrong-try line does not fit beside the idea / is itself cut (see the wrong-line effect) */
+    const _tf=tab==='motifs'&&!land&&!!taskFold;   /* batch 18 LY21's third gap: the box cannot hold its task whole - whole lines only and the more tap (see the fold effect) */
+    /* batch 18 LY26 (his 'Yes, as drawn' on pictures H and H2): WHAT THE APP SAYS AFTER A MOVE OPENS IN THE WHITE BUBBLE (MvBubble) - the answer once the
+       card is solved or shown ('✓ Nf6+, correct!' or 'Answer: Nf6+' over the explanation), pointing at the square the key move goes to, and the
+       line for a wrong try, pointing at the square the try went to. Upright it sits on the board's top edge over the card box (it was a dark
+       panel over the board's last three ranks, the king on g2 under it); sideways it opens over the card in the right column and points left.
+       Its close puts it away (ansHide) and the card is there again; the next thing the app says opens it, and so does Show answer, which
+       stays live on a finished card (the audit's item a). The task opened from its more tap is the same bubble, with no tail. */
+    const _sqAt=(rc)=>()=>{const g=bRef.current;if(!g||!rc)return null;const c=g.children[tflip?((7-rc[0])*8+(7-rc[1])):(rc[0]*8+rc[1])];if(!c)return null;const q=c.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};};
+    const _topAt=()=>{const u=upRef.current,bar=u&&u.parentElement&&u.parentElement.querySelector('[data-ct="tactics-bar"]');return bar?bar.getBoundingClientRect().bottom+4:null;};   /* upright: up to the top row's foot, never over it */
+    const _botAt=()=>{const d=belowRef.current,f=d&&d.parentElement&&d.parentElement.querySelector('[data-ct="tactics-foot"]');return f?f.getBoundingClientRect().top-2:null;};   /* sideways: down to the icon row, never over it */
+    const showAns=()=>{if(!doneM){setShown(true);setSel(null);}setWrong(false);setAnsHide(false);};   /* on a finished card it opens the answer again */
+    const _mvB=(side)=>{if(tab!=='motifs')return null;
+      if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" head={sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san))} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} sideLeft={0} z={6} sq={cur.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt}>{cur.explain}</MvBubble>);
+      if(wrong&&!doneM&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" head={w.head||null} ink="bad" onClose={()=>setAnsHide(true)} side={side} sideLeft={0} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt}>{w.body}</MvBubble>);}
+      if(taskOpen&&!side)return(<MvBubble key="task" ct="tactics-task-bubble" label="The task" closeLabel="Close the task" onClose={()=>setTaskOpen(false)} z={6} topAt={_topAt}>
+        {(showHint&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>💡 {sanTx(cur.hint)}</div>:(sel&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>Now tap where it goes.</div>:solved?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.ok}}>✓ {cur.san}: correct!</div>:shown?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.info}}>Answer: {cur.san}</div>:null}
+        <div data-ct="tactics-task-bubble-idea">{cur.idea}</div></MvBubble>);
+      return null;};
     const _bd=(cells,extra)=>(<div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}>
-      <div ref={bRef} data-ct="tactics-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>{cells}</div>{extra}</div>);
-    const _ans=(tab==='motifs'&&doneM&&!ansHide)?(<div data-ct="tactics-answer" role="dialog" aria-label="Answer" style={{position:'absolute',left:6,right:6,bottom:6,maxHeight:'58%',display:'flex',flexDirection:'column',background:'rgba(18,20,27,.94)',border:'1px solid '+(solved?'rgba(111,206,151,.55)':'rgba(var(--acr),.5)'),borderRadius:12,boxShadow:'0 10px 30px rgba(0,0,0,.55)',zIndex:3}}>
-      <div style={{display:'flex',alignItems:'center',gap:8,padding:'4px 4px 0 12px',flexShrink:0}}><span style={{flex:1,minWidth:0,fontWeight:800,fontSize:15,color:solved?'#6fce97':'var(--ac2)'}}>{sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san))}</span>
-        <button data-ct="tactics-answer-close" onClick={()=>setAnsHide(true)} aria-label="Close the answer" style={{...TOP_BTN,fontSize:15}}>✕</button></div>
-      <div ref={ansRef} onScroll={ansCheck} style={{overflowY:'auto',minHeight:0,padding:'2px 12px 10px',fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45,color:'rgba(255,255,255,.9)',WebkitMaskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined}}>{cur.explain}</div></div>):null;
+      {extra&&(<div data-ct="tactics-bubble-at" style={{position:'absolute',left:0,right:0,top:0,height:0,zIndex:6}}>{extra}</div>)}{/* LY26: a zero-height box on the board's top edge; the bubble stands on it, outside the board's own grid */}
+      <div ref={bRef} data-ct="tactics-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>{cells}</div></div>);
     const _tShort=false;   /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 answer and Desk 230 A, 11:3xam ET Mon 21 Dec): was innerHeight<700, which put Previous, the count and Next in the top bar on a short phone; they are the count row under the buttons at every height now, and the card box above the board gives the room (fit: _cr) - its idea scrolls inside it, as on lessons */
     const _tNav=(tab==='motifs'?(<><RowBtn ct="tactics-prev" label="Previous motif" flex="0 0 44px" onClick={prevM}><NavTri dir="left"/></RowBtn>
             <button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>
@@ -6561,16 +6632,18 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
         <div ref={bRef} data-ct="tactics-board" style={{gridColumn:1,gridRow:'1 / -1',width:LB,maxWidth:LB,margin:0,alignSelf:'start',display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
           {tab==='motifs'?Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))):Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c)))}
         </div>
-        <div ref={belowRef} data-ct="tactics-below" style={{..._col,gridRow:2,display:'flex',flexDirection:'column',minHeight:0,gap:6}}>
+        <div ref={belowRef} data-ct="tactics-below" style={{..._col,gridRow:2,display:'flex',flexDirection:'column',minHeight:0,gap:6,position:'relative' /* batch 18 LY26: the bubble opens from this box's top, over the card */}}>
           {tab==='motifs'?(<>
             <div data-ct="tactics-card" style={_cardS}>{_hd(cur.motif,cur.level)}
               <div ref={ideaRef} data-ct="tactics-idea" onScroll={ideaCheck} style={{maxHeight:'4.35em',flex:'0 1 auto',minHeight:0,overflowY:'auto',fontSize:14.5,lineHeight:1.45,WebkitMaskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined,maskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined}}>{cur.idea}</div></div>
-            {!doneM&&!(showHint&&!sel&&!wrong)&&<div data-ct="tactics-status" style={{minHeight:40,height:40,overflowY:'auto',textAlign:'center',flexShrink:0,display:'flex',flexDirection:'column'}}>{/* the line is centred by its auto margins, not by align-items: a wrong-try line of three lines then starts at the slot's top and scrolls inside it, where centring would push its first line above the slot (gate 175 TC-R246e) */}
-              {wrong?<span style={{color:'#f0a24e',fontWeight:700,fontSize:14,margin:'auto 0'}}>{wrongTxt||'Not the key move. Try again.'}</span>
+            {/* batch 18 LY26 (his 'Yes, as drawn' on picture H2): sideways too, what the app says after a move - the answer, and the line for a wrong try - opens in the white bubble over this card (see _mvB at this box's foot), pointing left at the move's rank; the answer was a box in the column's flow and the wrong-try line scrolled inside this 40 slot. The slot keeps the prompt, and on a finished card the card's state, so nothing under the card moves when the bubble opens or closes. While the hint shows it takes the slot's room, as before */}
+            {!(showHint&&!doneM&&!sel)&&<div data-ct="tactics-status" style={{minHeight:40,height:40,overflowY:'auto',textAlign:'center',flexShrink:0,display:'flex',flexDirection:'column'}}>
+              {solved?<span style={{color:'#6fce97',fontWeight:800,fontSize:14,margin:'auto 0'}}>✓ {cur.san}: correct!</span>
+               :shown?<span style={{color:'var(--ac2)',fontWeight:800,fontSize:14,margin:'auto 0'}}>Answer: {cur.san}</span>
                :sel?<span style={{color:'rgba(255,255,255,.6)',fontSize:14,margin:'auto 0'}}>Now tap where it goes.</span>
                :<span style={{color:'rgba(255,255,255,.6)',fontSize:14,margin:'auto 0'}}>Tap the piece to move.</span>}</div>}
-            {doneM&&<div data-ct="tactics-answer" ref={ansRef} onScroll={ansCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',WebkitMaskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}><div style={{fontWeight:800,marginBottom:3,color:solved?'#6fce97':'var(--ac2)'}}>{sanTx(solved?('\u2713 '+cur.san+', correct!'):('Answer: '+cur.san))}</div>{cur.explain}</div>}
             {showHint&&!doneM&&<div data-ct="tactics-hint" ref={hintRef} onScroll={hintCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',textAlign:'center',color:'rgba(255,255,255,.75)',fontSize:14,WebkitMaskImage:hintMore?'linear-gradient(#000 65%,transparent)':undefined,maskImage:hintMore?'linear-gradient(#000 65%,transparent)':undefined}}>{'\uD83D\uDCA1 '}{sanTx(cur.hint)}</div>}
+            {_mvB(true)}
           </>):(<>
             <div data-ct="tactics-card" style={_cardS}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5,marginBottom:2}}>{cstr.title}</div><div style={{color:'var(--ac2)',fontWeight:700,fontSize:14}}>{'\uD83D\uDC40 '}{cstr.look}</div></div>
             <div data-ct="tactics-strat-text" ref={stratRef} onScroll={stratCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}>{cstr.text}</div>
@@ -6578,7 +6651,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
         </div>
         <div data-ct="tactics-foot" style={{..._col,gridRow:3,display:'flex',flexDirection:'column',gap:6,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
           <div data-ct="tactics-row" style={{display:'flex',gap:6,height:44,flexShrink:0}}>
-            {tab==='motifs'&&!doneM&&<><RowBtn ct="tactics-hintbtn" label="Hint" hot={!!showHint} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={()=>{setShown(true);setSel(null);}}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}
+            {tab==='motifs'&&<><RowBtn ct="tactics-hintbtn" label="Hint" dis={doneM} hot={!!showHint&&!doneM} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={showAns}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 LY26 (the audit's item a): the same three on a finished card - Hint switched off, Show answer opening the answer again, Flip live (the row was empty then) */}
             {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4 (Desk 238 A, follow-up): Strategy's Flip is in the third slot, where it is on Tactics; the two before it hold their place */}
           </div>
           <div data-ct="tactics-count-row" data-side="1" style={{display:'flex',alignItems:'stretch',justifyContent:'space-between',gap:6,height:TOP_SZ,flexShrink:0}}>{_sNav}</div>
@@ -6593,24 +6666,25 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
       </div>
       {/* #555 B2 one board height: the card box is above the board (upH, see fit), the board at 226, the row right under it */}
       <div ref={upRef} data-ct="tactics-above" style={{height:upH||undefined,display:'flex',flexDirection:'column',marginTop:6,minHeight:0,padding:'0 4px',position:'relative'}}>
-        {/* #553 Q68 (Amber: flags/amber-553-tactics-wrong-more): the cut wrong-try line opened whole, over the box and up over the board's foot, opaque, until 'less' or the panel is tapped - the puzzle explanation's 'more' (pz-msg-more), same chip, same gesture */}
-        {tab==='motifs'&&_wcut&&wrongOpen&&(<div data-ct="tactics-wrong-open" onClick={()=>setWrongOpen(false)} style={{position:'absolute',left:4,right:4,top:0,minHeight:upH||undefined,maxHeight:'70vh',overflowY:'auto',boxSizing:'border-box',zIndex:6,background:'linear-gradient(rgba(var(--acr),.14),rgba(var(--acr),.14)),rgb(20,22,27)',border:'1px solid rgba(var(--acr),.45)',borderRadius:12,boxShadow:'0 -6px 18px rgba(0,0,0,.45)',padding:'8px 80px 8px 12px',fontSize:'clamp(14px,3.1vw,15px)',lineHeight:1.45,color:'#f0a24e',fontWeight:700}}>{sanTx(wrongTxt)}</div>)}
-        {tab==='motifs'&&_wcut&&(<button data-ct="tactics-wrong-more" aria-label={wrongOpen?'Show less of the line':'Show the rest of the line'} onClick={()=>setWrongOpen(o=>!o)} style={{position:'absolute',right:12,bottom:6,zIndex:7,minHeight:28,padding:'3px 10px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',color:'#fff',fontSize:12.5,fontWeight:800,cursor:'pointer'}}>{wrongOpen?'\u25b4 less':'\u25be more'}</button>)}
-        {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fit={wrong?wrongFit:undefined} onScroll={ideaCheck} style={{..._box,...(_wf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_wf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_wf)?'linear-gradient(#000 70%,transparent)':undefined}}>
-            {_hd(cur.motif,cur.level,_wf&&wrongUp)}{_st}<div style={_wf?{visibility:'hidden'}:undefined}>{cur.idea}</div></div>)
+        {/* batch 18 LY21's third gap: where the box cannot hold its task whole (320x568: 72 tall for up to 109), the more tap at the end of the last line shown; it opens the whole of it in the white bubble (taskOpen, see _mvB). The tap is beside the box, not in it: the box's children stay the chips and the task */}
+        {_tf&&(<button type="button" data-ct="tactics-task-more" aria-label="Show the whole task" onClick={()=>setTaskOpen(true)} style={{position:'absolute',right:6,top:taskFold.top,zIndex:2,height:44,minWidth:44,boxSizing:'border-box',padding:'0 6px',margin:0,background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{position:'relative',top:taskFold.mid-22 /* the pill sits on the line it ends; its 44 tap stays inside the box's row */,fontSize:12.5,fontWeight:700,lineHeight:'15px',color:'#fff',padding:'3px 9px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'\u25be more'}</span></button>)}
+        {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fold={_tf?'1':undefined} onScroll={ideaCheck} style={{..._box,...(_tf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined}}>
+            {_hd(cur.motif,cur.level)}<div ref={taskRef} data-ct="tactics-task">{_st}<div>{cur.idea}</div></div></div>)
           :(<div ref={stratRef} data-ct="tactics-strat-text" onScroll={stratCheck} style={{..._box,WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined}}>
             {_hd(cstr.title,null)}<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div><div style={{color:'rgba(255,255,255,.88)'}}>{cstr.text}</div></div>)}
       </div>
-      {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))),_ans)
+      {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))),_mvB(false))
         :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c))),null)}
       <div ref={belowRef} data-ct="tactics-below" style={{display:'flex',flexDirection:'column',marginTop:8,minHeight:0,padding:'0 4px',position:'relative'}}>
-        <div data-ct="tactics-row" style={{display:'flex',gap:8,flexShrink:0,minHeight:ACT_H /* #555 B2 job 3 (b): Previous and Next are in the top row now, so Strategy's row and a solved motif's row hold nothing; the row keeps its height so nothing moves */}}>
-          {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: Tactics and Strategy's row is RowBtn, icons only;
-              Next motif and Strategy's Previous / Next go to another item, so they are the blue NavTri */}
-          {tab==='motifs'?(doneM?null:<><RowBtn ct="tactics-hintbtn" label="Hint" hot={!!showHint} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={()=>{setShown(true);setSel(null);setAnsHide(false);}}><RowIcon name="show"/></RowBtn></>)
-            :null}
+        <div data-ct="tactics-row" style={{display:'flex',gap:8,flexShrink:0,minHeight:ACT_H}}>
+          {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: Tactics and Strategy's row is RowBtn, icons only.
+              batch 17 LY20 (his q6 = Desk 202 A): Hint, Show answer, then FLIP.
+              batch 18 LY26, the audit's item a (Wed 23 Dec 2026; his pick of 15 Dec, one bottom row on every board screen): THE ROW IS THE SAME
+              THREE ON A FINISHED CARD TOO - it was 44 points of nothing once a motif was solved or shown, so a closed answer could not be opened
+              again and the board could not be flipped. Every button keeps its place: Hint is drawn switched off (as Puzzles' Hint after a solve),
+              Show answer stays live and opens the answer again, Flip stays live. */}
+          {tab==='motifs'&&<><RowBtn ct="tactics-hintbtn" label="Hint" dis={doneM} hot={!!showHint&&!doneM} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={showAns}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}
           {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4: Flip in the third slot, as Tactics */}
-          {tab==='motifs'&&!doneM&&<RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn>}{/* batch 17 LY20 (his q6 = Desk 202 A): Hint, Show answer, then FLIP; a solved card's row stays empty, as before */}
         </div>
         {!_tShort&&(tab==='motifs'?(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'tactics-prev',label:'Previous motif',onClick:prevM}} next={{ct:'tactics-next',label:'Next motif',onClick:nextM}} midCt="tactics-count" midLabel={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} midClick={()=>setMPick(true)} mid={_mid}/>)
           :(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'strat-prev',label:'Previous idea',onClick:()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)}} next={{ct:'strat-next',label:'Next idea',onClick:()=>setSi(i=>(i+1)%STRAT.length)}} midCt="strat-count" midLabel={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name} mid={_mid}/>))}{/* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next with their words (icons where a word does not fit), the count over the motif or the idea between them (NavRow3) */}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}
