@@ -983,7 +983,10 @@ const STORE_STRAYS=['__ctPatched','setItem'];
 const coachTierRead=(t)=>typeof t.swapAt==='number'?t:{...t,swapAt:Date.now()};
 // #550 SYN-06: the board look and eval settings that follow the account, with the value a fresh device writes at start-up (never a change)
 const SYNC_PREF_DEFAULT={ct_pieceSet:'classic',ct_depth:'0',ct_hideEval:'0',ct_evalgraph:'1',ct_sound:'1'};
-const WELCOME_ELO=[600,1200,1800];   // what the welcome's three answers set on a new phone (AC12): with no change time each is a guess, as 800 is
+const WELCOME_ELO={new:'600',club:'1200',strong:'1800'};   // the level each of the welcome's answers sets on a new phone
+/* AC12, rule 6: IS THE LEVEL HERE ONLY THE WELCOME'S GUESS? ('I play sometimes': 1200.) This phone's own answer says so, not the number: 1200 with no change time is also what an older
+   build stored for a player who had reached it. A guess (asked only where the level has no change time) gives way to any level in the account, and is not sent there. */
+const lvlGuess=(v)=>{try{const g=WELCOME_ELO[localStorage.getItem('ct_welcome')];return !!g&&g===v;}catch(e){return false;}};
 const SYNC_LOOK=['ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_coachstyle'];   // AC12, rule 7: the synced values a board shows
 const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1};   // lists merged item by item (id = the position), removals kept as tombstones
 // batch 13 q14: a saved coach game is one item, its id the game's own ('c' + a time), which it keeps while it is played; it has no fen
@@ -1006,7 +1009,7 @@ const listRead=(k,f)=>{let v=null;try{v=localStorage.getItem(k);if(!v)return [];
 // a value nobody chose: what a fresh device writes at start-up. It never outranks the account's copy.
 function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle')return v==='comb';if(SYNC_PREF_DEFAULT[k]!==undefined)return v===SYNC_PREF_DEFAULT[k];let o;try{o=JSON.parse(v);}catch(e){return false;}
   if(k==='ct_rating')return !!o&&o.r===RATING_START&&!o.n;if(k==='ct_daily')return !!o&&!o.date&&!o.streak&&!o.count;if(k==='ct_daily3')return !!o&&!o.date;
-  if(k==='ct_coachtier')return !!o&&!o.cleared&&o.swapsLeft===2;if(k==='ct_elo')return o===800||WELCOME_ELO.indexOf(o)>=0;
+  if(k==='ct_coachtier')return !!o&&!o.cleared&&o.swapsLeft===2;if(k==='ct_elo')return o===800;
   if(Array.isArray(o))return o.length===0;if(o&&typeof o==='object')return Object.keys(o).length===0;return false;}
 // record a change this device made (called from the patched setItem; raw = the unpatched setItem)
 function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
@@ -1088,7 +1091,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
     let arr=out.map(e=>e[1]);if(k==='ct_coachgames')arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.pgn==='string').sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,COACH_KEEP);   /* batch 13 q14: newest first, the last 30, as the device keeps them */
     if(k==='ct_mymistakes')arr=capMistakes(arr,MISTAKES_CAP);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
     const s=JSON.stringify(arr);return (s===lv||(lv==null&&s==='[]'))?null:s;}
-  const lEmpty=lv==null||(!lt&&syncIsDefault(k,lv));   /* AC12, rule 4: an empty text with a change time is a value taken away, and counts as one; without a time it is what a new phone writes */
+  const lEmpty=lv==null||(!lt&&(syncIsDefault(k,lv)||(k==='ct_elo'&&lvlGuess(lv))));   /* AC12, rule 4: an empty text with a change time is a value taken away, and counts as one; without a time it is what a new phone writes */
   if(lEmpty)return (lv===cv||(lv==null&&cv==='')||(k==='ct_elo'&&lv!=null&&!ct&&cv==='800'))?null:cv;   /* the 800 nobody chose does not replace the welcome's answer */
   if(lv===cv)return null;
   if(!ct&&syncIsDefault(k,cv))return null;
@@ -8381,7 +8384,7 @@ function AppMain(){
   const _lvlSet=(p)=>{const r=lvlRef.current;r.my={...r.my,...p};if(r.g){r.g={...r.g,...p};setGameLvl(r.g);}};
   const setCpuElo=(v)=>{const r=lvlRef.current,n=typeof v==='function'?v((r.g||r.my).elo):v;_lvlSet({elo:n});setMyElo(n);};
   const setSelBot=(b)=>{_lvlSet({bot:b});setMyBot(b);};
-  const lvlGuessRef=useRef(false);   // the level is the welcome's answer ('I play sometimes'), a guess for a new phone: stored with no change time, so the level he has reached in his account stands over it
+  const lvlGuessRef=useRef(false);   // the level being set is the welcome's answer: stored with no change time and not sent (lvlGuess)
   const pinLevel=(g)=>{const r=lvlRef.current;r.g=g||r.g||{...r.my};setGameLvl(r.g);};   // the game that starts now has its own: g, or what is on the screen, or what he set
   const [coachStyle,setCoachStyle]=useState(()=>{try{return localStorage.getItem('ct_coachstyle')||'comb';}catch{return 'comb';}});   // coach look A/B/C/D
   const [cloudUser,setCloudUser]=useState(null);
@@ -8446,8 +8449,8 @@ function AppMain(){
   /* batch 18 AC12, rule 8: A STOP FOR ANY LOOP, WHATEVER ITS CAUSE. Since AC11 every change is sent, a send pulls first, and a pull can change what is stored here: three ways round were
      found in one day. Each is closed at its cause (syncForm, acctsCut, syncPut), and this one closes the next: at most SYNC_ALONE_MAX backups start with nobody touching the app. One
      more waits for his next touch, for the app to be come back to, or for its next opening, each of which sends everything there is: what waits is only late, never lost. */
-  const SYNC_ALONE_MAX=4;const syncAloneRef=useRef({n:0,owed:false});
-  useEffect(()=>{const f=()=>{const a=syncAloneRef.current;a.n=0;if(a.owed){a.owed=false;syncPushRef.current();}};const ev=['pointerdown','keydown','click'];ev.forEach(x=>window.addEventListener(x,f,{capture:true,passive:true}));
+  const SYNC_ALONE_MAX=4;const syncAloneRef=useRef({n:0,owed:false});const syncAgainRef=useRef(null);   /* syncAgainRef: a pull that failed and waits for its next try, {at, go} */
+  useEffect(()=>{const f=()=>{const a=syncAloneRef.current,r=syncAgainRef.current;a.n=0;if(a.owed){a.owed=false;syncPushRef.current();}if(r&&Date.now()-r.at>=20000){syncAgainRef.current=null;r.go();}};const ev=['pointerdown','keydown','click'];ev.forEach(x=>window.addEventListener(x,f,{capture:true,passive:true}));
     return()=>ev.forEach(x=>window.removeEventListener(x,f,{capture:true}));},[]);
   const syncPush=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
     if(syncAloneRef.current.n>=SYNC_ALONE_MAX){syncAloneRef.current.owed=true;return;}
@@ -8464,6 +8467,7 @@ function AppMain(){
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:localStorage.getItem(k);if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
       prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
+      if(lvlGuess(prog.ct_elo)&&!(+syncMetaLoad().t.ct_elo>0))delete prog.ct_elo;   /* AC12, rule 6: a guess is not his level */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
@@ -8491,7 +8495,7 @@ function AppMain(){
   useEffect(()=>{const h=syncHeldRef.current;if(!h.length||!cloudUser)return;const f=syncFrontRef.current();if(!h.some(k=>f.indexOf(k)>=0))syncTake();});
   useEffect(()=>{if(!cloudUser)return;const back=()=>{try{if(document.visibilityState==='hidden'){syncAwayRef.current=true;return;}}catch(e){}
       const away=syncAwayRef.current;syncAwayRef.current=false;if(away&&syncHeldRef.current.length){syncFreeRef.current=true;syncTake();return;}
-      if(!syncPulledRef.current)return;const now=Date.now();if(now-syncLastPullRef.current<20000)return;syncLastPullRef.current=now;
+      if(!syncPulledRef.current){const r=syncAgainRef.current;if(r){syncAgainRef.current=null;r.go();}return;}const now=Date.now();if(now-syncLastPullRef.current<20000)return;syncLastPullRef.current=now;
       syncPulledRef.current=false;syncRefocusRef.current=true;setSyncTry(n=>n+1);};
     try{document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);}catch(e){}
     return()=>{try{document.removeEventListener('visibilitychange',back);window.removeEventListener('focus',back);}catch(e){}};},[cloudUser]);
@@ -8537,11 +8541,11 @@ function AppMain(){
       case 'ct_followbril':if(Array.isArray(o))setFollowBril(o);break;   // batch 14: the library's followed shelf reads them at once
       case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
       default:break;}};
-  const syncFailRef=useRef(0);   // pulls that failed one after another: each waits longer than the last, 20 seconds up to 5 minutes (a phone left open and offline for a day asked 4,300 times); the connection coming back asks at once
+  const syncFailRef=useRef(0);   // pulls that failed one after another: each waits longer than the last, 20 seconds up to 5 minutes (a phone left open and offline for a day asked 4,300 times). The connection coming back asks at once; so does he, by coming back to the app, and by a touch 20 seconds after the last try (syncAgainRef)
   useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
     let dead=false,retry=null;
-    syncLastPullRef.current=Date.now();
-    C.load().then(d=>{if(dead)return;syncFailRef.current=0;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
+    syncLastPullRef.current=Date.now();syncAgainRef.current=null;
+    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
       const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
       let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
@@ -8582,14 +8586,14 @@ function AppMain(){
       changed.forEach(([k,v])=>{try{syncApplyState(k,v);}catch(e){}});
       if(namesIn.cc)setChessUser(namesIn.cc);if(namesIn.li)setLichessUser(namesIn.li);
       if(namesIn.cc||namesIn.li){cloudNamesRef.current=namesIn;setCloudNamesTick(t=>t+1);}
-      syncPulledRef.current=true;setSyncPulled(true);
+      syncPulledRef.current=true;setSyncPulled(true);syncFailRef.current=0;
       try{window.__ctSyncPulled={at:Date.now(),applied,keys:changed.map(x=>x[0]),waits:syncHeldRef.current};}catch(e){}
       if(applied>0&&!syncRefocusRef.current){toastRef.current('Progress restored from your account','ok');}syncRefocusRef.current=false;
       // push local state up so a fresh cloud doc gets seeded - the merge just made, saved at once (cg5 SYN-07: never a push without this pull)
       syncViaPushRef.current=false;syncSaveRef.current(over);
     }).catch(()=>{if(dead)return;syncQuietRef.current=false;if(syncSeqRef.current.done)syncSeqRef.current.done(false);
       if(syncViaPushRef.current){syncViaPushRef.current=false;syncRefocusRef.current=false;try{toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');}catch(e){}}   /* cg5: the backup's pull failed - said as a failed backup was */   /* #550 SYN-02: a pull that failed is NOT a pull - pushes stay held and it is tried again */
-      const again=()=>{if(!dead)setSyncTry(n=>n+1);};retry=setTimeout(again,20000*Math.pow(2,Math.min(4,syncFailRef.current++)));try{window.addEventListener('online',again,{once:true});}catch(e){}});
+      const again=()=>{if(!dead)setSyncTry(n=>n+1);};syncAgainRef.current={at:Date.now(),go:again};retry=setTimeout(again,20000*Math.pow(2,Math.min(4,syncFailRef.current++)));try{window.addEventListener('online',again,{once:true});}catch(e){}});
     return ()=>{dead=true;if(retry)clearTimeout(retry);};
   },[cloudUser,syncTry]);
   // push on any progress-shaped localStorage write: wrap setItem once a page, at every open (AC11, see STORE_OWN_SET)
@@ -15231,7 +15235,7 @@ function AppMain(){
      const p=C.feedbackSend(d,file||null);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
    const sendFbNote=()=>{const t=String(fbText||'').trim();if(!t){setFbOpen(false);return;}const ctx=fbCtx();const block='[Chess Trainer feedback]\n'+ctx+'\nnote: '+t;let ok=false;const _viaTa=()=>{try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);return !!r;}catch(_){return false;}};try{const _pr=navigator.clipboard.writeText(block);ok=true;if(_pr&&_pr.catch)_pr.catch(()=>{/* #554 item 99 (gate 298 TC-R539e): a refused clipboard rejected unhandled - a page error on every send where the browser denies it; it falls back to the textarea copy and says so if that fails too */if(!_viaTa())setFbCopied(false);});}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}const _ts=Date.now();try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:_ts});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}try{postReport('feedback',{ctx,note:t,ts:_ts});}catch(_){}fbCloud(t,ctx,_ts,fbFile(fbShotRef.current));setFbCopied(ok);setFbSent(true);setFbText('');};
   const _lessonNm=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:null;
-  const _coachRec=useMemo(()=>{const lvl=myElo<1000?'endgames':(myElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=cpuElo<1000?'New to chess? Lock in the endgame basics':(cpuElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[myElo,libReady]);
+  const _coachRec=useMemo(()=>{const lvl=myElo<1000?'endgames':(myElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=myElo<1000?'New to chess? Lock in the endgame basics':(myElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[myElo,libReady]);
   const coachNudge=()=>{const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;const gReviewed=gsRealKeys().length,gAny=Object.keys(gameStatsRef.current||{}).length;const dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
     if(gReviewed===0)return{tip:gAny>0?"Review one of your games in full and I'll show you where it turned.":"Import one of your games and I'll show you exactly where it turned.",goLabel:'Review',go:()=>{setCoachOpen(false);setHomeScreen(false);setMode('analyze');}};
     if(pTot===0)return{tip:"Warm up with a quick tactics puzzle. They sharpen your eye fast.",goLabel:'Solve puzzles',go:()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
@@ -16998,11 +17002,11 @@ function AppMain(){
         </div>);})()}
       {homeScreen&&welcomeOn&&(()=>{/* #555 B2, AUD-H21: the one-screen welcome (see welcomeOn). Over Home (zIndex 600), opaque, nothing scrolls. */
         const _li=(re)=>{const i=LIB.findIndex(o=>re.test(o.name));return i>=0?i:null;};
-        const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and your first lesson is the Italian Game',elo:600,ls:_li(/^Italian Game$/)},
-          {k:'club',ic:'\u2658',t:'I play sometimes',d:'A club-strength computer; start with the Queen\u2019s Gambit',elo:1200,ls:_li(/^Queen's Gambit$/)},
-          {k:'strong',ic:'\u265B',t:'I\u2019m a strong player',d:'A strong computer; start with the Sicilian Defense',elo:1800,ls:_li(/^Sicilian Defense$/)}];
+        const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and your first lesson is the Italian Game',elo:+WELCOME_ELO.new,ls:_li(/^Italian Game$/)},
+          {k:'club',ic:'\u2658',t:'I play sometimes',d:'A club-strength computer; start with the Queen\u2019s Gambit',elo:+WELCOME_ELO.club,ls:_li(/^Queen's Gambit$/)},
+          {k:'strong',ic:'\u265B',t:'I\u2019m a strong player',d:'A strong computer; start with the Sicilian Defense',elo:+WELCOME_ELO.strong,ls:_li(/^Sicilian Defense$/)}];
         const pick=(l)=>{try{localStorage.setItem('ct_welcome',l?l.k:'skip');}catch(e){}
-          if(l){lvlGuessRef.current=l.elo!==myElo;/* AC12, rule 6 */setCpuElo(Math.max(ELO_MIN,Math.min(ELO_MAX,l.elo)));if(l.ls!=null){setFirstLesson(l.ls);try{localStorage.setItem('ct_firstlesson',String(l.ls));}catch(e){}}}
+          if(l){if(myElo===800&&!(+syncMetaLoad().t.ct_elo>0)){lvlGuessRef.current=true;setCpuElo(l.elo);}/* AC12, rule 6: not over the level the account brought while he was reading */if(l.ls!=null){setFirstLesson(l.ls);try{localStorage.setItem('ct_firstlesson',String(l.ls));}catch(e){}}}
           setWelcomeOn(false);};
         /* batch 18 HM13: held sideways the screen is wide and low, so Skip for now stands beside the title, the three levels are a little shorter, and all four clear the
            bottom strip. Upright nothing changes. */
