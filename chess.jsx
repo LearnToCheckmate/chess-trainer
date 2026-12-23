@@ -499,6 +499,8 @@ function ccLiveGames(j,from){return ((j&&j.games)||[]).filter(g=>g&&typeof g==='
 // whose games are his: the Chess.com username in the box and every followed Chess.com account, except one he marked "not yours"
 function liveOwnNames(chessUser,accts,mine){const out=[];const add=(u)=>{u=String(u||'').trim().toLowerCase().replace(/^@/,'');if(u&&(mine||{})['cc:'+u]!==false&&out.indexOf(u)<0)out.push(u);};
   add(chessUser);(accts||[]).forEach(id=>{if(/^cc:./.test(id))add(id.slice(3));});return out;}
+const LIVE_TAG_FULL=170,LIVE_TAG_MID=150;   /* RV46 part 2: the top bar's room (px, less its buttons) at which the place tag shows its dots and '1 of 3', and '1 of 3' alone; under that '1/3' (320x568, where Back, More and the menu share the bar and leave 146: '1 of 3' cut a ten-letter name there, '1/3' leaves it whole) */
+const LIVE_SWIPE_PX=60;   /* RV46 part 2: how far to the side a finger must lift from where it went down on the board to change game */
 function liveReviewWaits(g,own){return LIVE_OWN_GAMES_WAIT&&!!g&&((own||[]).indexOf(g.white)>=0||(own||[]).indexOf(g.black)>=0);}
 function acctCapLoad(){try{const o=JSON.parse(localStorage.getItem(ACCT_C)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
 function acctGamesLoad(){try{const o=JSON.parse(localStorage.getItem(ACCT_G)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
@@ -7746,7 +7748,7 @@ function AppMain(){
   const liveOn=devOn&&LIVE_REVIEW;
   const [liveGames,setLiveGames]=useState(null);   // null: not asked yet
   const [liveStat,setLiveStat]=useState(null);     // the open game: {at: last check, ended, err}
-  const liveAtRef=useRef({}),liveByRef=useRef({}),liveCurRef=useRef(null),liveBusyRef=useRef(false),liveTickRef=useRef(null),liveRevRef=useRef(null),liveOwnRef=useRef([]);
+  const liveAtRef=useRef({}),liveByRef=useRef({}),liveCurRef=useRef(null),liveBusyRef=useRef(false),livePlaceRef=useRef({}),growStopRef=useRef(null),liveSwipeRef=useRef(null),swRef=useRef(null),liveTickRef=useRef(null),liveRevRef=useRef(null),liveOwnRef=useRef([]);
   const gamesListRef=useRef(null);
   const [ccErr,setCcErr]=useState('');
   const [ccLoading,setCcLoading]=useState(false);
@@ -10267,12 +10269,12 @@ function AppMain(){
       if(_pM>0){const _url=meta.live.url,_N=res.plies.length;
         const _hdr=String(text).split(/\r?\n/).filter(l=>/^\s*\[/.test(l)).join('\n');
         const _pre=(_hdr?_hdr+'\n\n':'')+pgnMovesFrom(res.plies.slice(0,_pM).map(p=>p.san),_st.game?_st.fen:null).text+' *';
-        liveBusyRef.current=true;
+        const _tk={};liveBusyRef.current=_tk;   /* RV46 part 2: a token, so a growth stopped by a swipe does not clear the next game's hold when it unwinds */
         try{const _cur=await importGame(_pre,meta);   /* the stored review: whole in the cache, so it opens in one step with no waiting screen */
           if(liveCurRef.current===_url&&_cur&&_cur.plies&&_cur.plies.length===_pM){
             setNewRun({url:_url,n:_N-_pM,M:_pM,N:_N,f:0});
             await importGame(text,{...meta,live:{...meta.live,grow:true}});}
-        }finally{liveBusyRef.current=false;setNewRun(r=>(r&&r.url===_url)?null:r);}
+        }finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;setNewRun(r=>(r&&r.url===_url)?null:r);}
         return;}}
     if(!_grow)stopDeep();   /* #553: any other review, or a second deeper pick, stops a deeper pass still running */
     /* #554 B2 (jobs/re-analysing-an-already-analysed-line-flashes-the-wait-screen-before-the-review-2026-11-25): a game whose engine output is
@@ -10293,7 +10295,7 @@ function AppMain(){
        engine after all its retries (it was stored from a partial or static score and the review shown as if it were whole) - left the
        player on "Analyzing your game" for ever, or on a review graded by a different engine with nothing said. Now both end on the
        failure panel: "The review stopped before it finished." with Try again (the same game, from the start) and Back to games. */
-    const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;
+    const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;if(_grow)growStopRef.current=_anaStop;   /* RV46 part 2: a growth can be stopped when he swipes to another game (stopGrow) */
     const _main=!_deep&&!_grow;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
     if(_main){anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setRevReady(null);revFlipPendRef.current=null;}
     const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
@@ -10803,7 +10805,7 @@ function AppMain(){
     const summary={w:_sideStats('w'),b:_sideStats('b'),userColor:(meta&&meta.userColor)||null,book:bookN};
     let skills=null;try{skills=gameSkills(res.positions,res.plies,out,bookN,_pb);}catch(e){skills=null;} /* #368 y17b */
     const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',engine:_eng,meta:(meta&&meta.deeper)?(({deeper,...m})=>m)(meta):(meta||null),coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
-    if(_grow){analyzingRef.current=false;if(liveCurRef.current!==meta.live.url)return;const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
+    if(_grow){analyzingRef.current=false;if(growStopRef.current===_anaStop)growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
       setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;setPly(p=>(p>=_was?_rv.plies.length:p));/* on the last move he follows the game; anywhere else he stays put */return;}
     /* #553: a deeper pass that finished replaces the open review in one step - the move he is on, the view and the flip kept - and only if
        that review is still the one open (the same game's moves); anything else and the pass is dropped (its cache and tally stay). */
@@ -10828,13 +10830,13 @@ function AppMain(){
       const _tcn=meta&&meta.tc?tcLabel(/^correspondence$/i.test(meta.tc)?'daily':meta.tc):'';
       setRevReady({who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black')),sub:[_tcn,_out].filter(Boolean)});}
     if(typeof window!=='undefined')window.__ctReview=_rv; /* #549 item (55), jobs/widen-the-input-space: the harness seam - review.analysis is React state, so a per-ply invariant over a real review needs one page.evaluate per game instead of one tap per ply. Read-only, invisible to a player. */
-    setPly(_liveLast?_rv.plies.length:0);{const _rf=!!(meta&&meta.userColor==='b');if(_swNow||(modeRef.current==='analyze'&&!homeScreenRef.current)){revFlipPendRef.current=null;setFlip(_rf);}else revFlipPendRef.current=_rf;}/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */setAnalyzing(false);setProgress(1);
+    setPly(_liveLast?((meta.live.at!=null)?Math.max(0,Math.min(meta.live.at,_rv.plies.length)):_rv.plies.length):0);/* RV46 part 2: a game he swiped back to opens at the move he left it on (live.at); otherwise RV37's last move */{const _rf=!!(meta&&meta.userColor==='b');if(_swNow||(modeRef.current==='analyze'&&!homeScreenRef.current)){revFlipPendRef.current=null;setFlip(_rf);}else revFlipPendRef.current=_rf;}/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */setAnalyzing(false);analyzingRef.current=false;/* RV46 part 2, found by gate 427: a review that came up in one step from the store (_cachedNow) set this ref and never cleared it - the state it mirrors never changed, so its effect never ran - and the open review's check (liveTick) and the next swipe both read it as 'a review is still running': a game in progress opened from its store never took its new moves */setProgress(1);
     return _rv;   /* RV46: the opened review, for the caller that opens a stored review and then adds the new moves */
     }catch(e){
       if(_anaStop.ext)return;   /* #553: stopped from outside (stopDeep, or his Stop on the waiting screen): the pool is already another run's or closed - leave it alone */
       _anaStop.on=true;try{poolClose();}catch(_){}setAnaLoadAt(0);
       if(_deep){if(deepStopRef.current===_anaStop){deepStopRef.current=null;analyzingRef.current=false;setDeepRun(null);}return;}   /* #553: a deeper pass that failed leaves the open review as it was */
-      if(_grow){analyzingRef.current=false;return;}   /* batch 13: a growth that failed leaves the open review as it is; the next check tries again */
+      if(_grow){analyzingRef.current=false;if(growStopRef.current===_anaStop)growStopRef.current=null;return;}   /* batch 13: a growth that failed leaves the open review as it is; the next check tries again */
       if(typeof window!=='undefined')window.__ctAnaFail={why:(e&&e.ctEngine)?'engine':'error',msg:String((e&&e.message)||e).slice(0,160)};   // harness seam, read-only
       setAnaFail({pgn:text,meta:meta||null,why:(e&&e.ctEngine)?'engine':'error'});
       if(_cachedNow){_swGo();setAnalyzing(true);}   /* #554 B2: a cached review never raised the waiting screen, so the failure panel (shown under analyzing) is raised here */
@@ -11202,7 +11204,8 @@ function AppMain(){
   const liveListRefresh=async()=>{const us=liveOwnNames('',ccAccts,{});   /* every followed Chess.com account, his or not, one at a time */
     for(const u of us){const r=await liveAsk(u);if(r&&r.games)liveByRef.current[u]=r.games;}
     liveMerge();};
-  const liveOpen=(g,lv)=>{if(!liveOn||liveReviewWaits(g,liveOwnRef.current))return;setPgnText(g.pgn);setLiveStat({at:liveAtRef.current[g.from]||Date.now()});liveCurRef.current=g.url;importGame(g.pgn,{live:{url:g.url,from:g.from},...(lv?{depth:lv}:{})});};   /* #554: lv, the level picked on its card (0 Quick) */
+  const stopGrow=()=>{const d=growStopRef.current;if(!d)return;d.on=true;d.ext=true;growStopRef.current=null;try{poolClose();}catch(e){}analyzingRef.current=false;};   /* RV46 part 2: as stopDeep - the new-moves search of the game he is leaving stops; that game's stored review is untouched and the search starts again from it when he comes back */
+  const liveOpen=(g,lv,at)=>{if(!liveOn||liveReviewWaits(g,liveOwnRef.current))return;stopGrow();setPgnText(g.pgn);setLiveStat({at:liveAtRef.current[g.from]||Date.now()});liveCurRef.current=g.url;importGame(g.pgn,{live:{url:g.url,from:g.from,...(at!=null?{at}:{})},...(lv?{depth:lv}:{})});};   /* #554: lv, the level picked on its card (0 Quick) */
   const liveTick=async()=>{const rv=liveRevRef.current,lv=rv&&rv.meta&&rv.meta.live;
     if(!liveOn||!lv||liveBusyRef.current||analyzingRef.current||(typeof document!=='undefined'&&document.hidden))return;
     const r=await liveAsk(lv.from);if(!r||liveCurRef.current!==lv.url)return;
@@ -11211,7 +11214,7 @@ function AppMain(){
     if(!g){setLiveStat({at:Date.now(),ended:true});return;}
     if(liveReviewWaits(g,liveOwnRef.current))return;   // the rule holds at every growth too (an account marked his after the review opened)
     setLiveStat({at:Date.now()});
-    if(parsePGN(g.pgn).length>rv.plies.length){liveBusyRef.current=true;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true}});}finally{liveBusyRef.current=false;}}};
+    if(parsePGN(g.pgn).length>rv.plies.length){const _tk={};liveBusyRef.current=_tk;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true}});}finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;}}};
   liveTickRef.current=liveTick;liveOwnRef.current=liveOwnNames(chessUser,ccAccts,acctMine);
   /* batch 14, jobs/review-a-chess-com-game-while-it-is-being-played-kept-private-2026-11-16 ("the games box is squeezed"): THE GAMES IN PROGRESS
      ARE THE TOP OF THE GAMES BOX, NOT A SECTION ABOVE IT. Above it, the three rows took 207px of a fixed page, the box's fit fell to its 88px
@@ -11241,6 +11244,30 @@ function AppMain(){
         </div>);});})()}
   </div>);
   const _liveUrl=(liveOn&&mode==='analyze'&&review&&review.meta&&review.meta.live)?review.meta.live.url:null;liveRevRef.current=_liveUrl?review:null;
+  /* batch 18 RV46 PART 2 (jobs/review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21; his Desk 249 answer A, picture
+     267ad15a): IN THE REVIEW OF A GAME IN PROGRESS A SIDEWAYS SWIPE ACROSS THE BOARD GOES TO HIS NEXT OR PREVIOUS GAME IN PROGRESS, in the
+     order of the list of games in progress (the games that list lets him open), stopping at each end. A small tag after the name in the top
+     player's bar shows the place: one dot per game and '1 of 3'. No buttons. One game in progress: no tag and no swipe.
+     WHAT IS A SWIPE (onPtrDown / onPtrUp on the board): a finger or pointer that goes DOWN ON THE BOARD'S SQUARES (not within 10px of the
+     screen's edge, the phone's own back gesture) and LIFTS at least LIVE_SWIPE_PX to the side of where it went down, having gone at least
+     twice as far sideways as up or down. Leftwards is the next game, rightwards the previous one. It exists only on the move screen of a
+     review of a game in progress and NOT on the analysis board, so it cannot meet a piece drag: in the review the board takes no piece
+     input at all (humanCanMove is false), and on the analysis board, where pieces are dragged, there is no swipe. The step buttons, the
+     move strip (which scrolls sideways), the graph and a line's bubble are all outside the board's squares, so a touch that starts on them
+     is never a swipe. Each game opens as part 1 opens it - its stored review at once, the new moves added behind it - at the move he left
+     it on (livePlaceRef, for as long as the app is open), or at its last move if he was on the last move or has not been to it. The board
+     keeps its size and place: nothing slides. */
+  const _swList=_liveUrl?(liveGames||[]).filter(g=>!liveReviewWaits(g,liveOwnRef.current)):[];
+  const _swAt=_swList.findIndex(g=>g.url===_liveUrl);
+  const _swTag=_swAt>=0&&_swList.length>1&&!anaMode;
+  const _swOn=_swTag&&reviewView!=='summary'&&!analyzing;
+  liveSwipeRef.current=_swOn?((dir)=>{const j=_swAt+dir;if(j<0||j>=_swList.length)return false;
+    if(analyzingRef.current&&!growStopRef.current&&!deepStopRef.current)return false;   /* a review coming up in one step: wait for it */
+    const rv=liveRevRef.current;if(rv)livePlaceRef.current[_liveUrl]={ply,n:rv.plies.length};
+    let g=_swList[j];const _fr=(liveByRef.current[g.from]||[]).find(x=>x.url===g.url);if(_fr)g=_fr;   /* its newest moves, if the open review's own check has brought them */
+    const pl=livePlaceRef.current[g.url];const at=(pl&&pl.ply<pl.n)?pl.ply:null;
+    setRevAuto(false);setRevLineSel(null);setShowBest(false);bestLineTokenRef.current++;setBestLineBoard(null);setEngWhy(false);
+    liveOpen(g,revLevel(gDepth['live:'+g.url]),at);return true;}):null;
   const _newOn=!!newRun&&!!_liveUrl&&newRun.url===_liveUrl;   /* RV46: the new-moves line shows only on the review of the game it is adding to */
   useEffect(()=>{liveCurRef.current=_liveUrl;if(!_liveUrl)return;const t=setInterval(()=>{try{liveTickRef.current&&liveTickRef.current();}catch(e){}},5000);return ()=>clearInterval(t);},[_liveUrl]);   /* asked only while that review is open; liveAsk spaces the requests */
   useEffect(()=>{if(liveOn&&mode==='analyze'&&!review)liveListRefresh();},[liveOn,mode,!review,ccAccts.join(',')]);
@@ -12225,10 +12252,10 @@ function AppMain(){
   };
   const getSquare=(cx,cy)=>{const rect=boardRef.current?.getBoundingClientRect();if(!rect)return null;const x=cx-rect.left,y=cy-rect.top;const dC=Math.floor(x/SQ),dR=Math.floor(y/SQ);if(dR<0||dR>=8||dC<0||dC>=8)return null;const f=flipRef.current;return[f?7-dR:dR,f?7-dC:dC];};
   const canMoveNow=humanCanMove();
-  const onPtrDown=(e)=>{if(e.pointerType==='touch'&&(e.clientX<=10||e.clientX>=((window.innerWidth||9999)-10)))return;if(modeRef.current==='play'&&pvIdxRef.current!=null){setPvIdx(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&lpvRef.current!=null){setLpv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(!humanCanMove()){const pmc=canPreMoveNow();if(pmc){e.preventDefault();const sq=getSquare(e.clientX,e.clientY);const g=gameRef.current;const ui=UI.current;if(preMvRef.current)setPreMv(null);if(sq){const[r,c]=sq;const piece=g.board[r][c];if(piece&&piece.c===pmc){if(ui.sel&&ui.sel[0]===r&&ui.sel[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else UI.current={sel:[r,c],tgts:[],drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}else if(ui.sel){const[fr,fc]=ui.sel;const p2=g.board[fr][fc];if(p2&&p2.c===pmc)setPreMv({fr,fc,tr:r,tc:c});UI.current={sel:null,tgts:[],drag:null,dragging:false};}else UI.current={sel:null,tgts:[],drag:null,dragging:false};}repaint();return;}return;}e.preventDefault();const sq=getSquare(e.clientX,e.clientY);if(!sq)return;const[r,c]=sq;const g=gameRef.current;const ui=UI.current;if(ui.sel){if(commitOrPromote(g,ui.tgts,r,c))return;}const piece=g.board[r][c];if(piece&&piece.c===g.turn){if(ui.sel?.[0]===r&&ui.sel?.[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else{const moves=getMovesFrom(g,r,c);UI.current={sel:[r,c],tgts:moves,drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}}else UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
-  const onPtrMove=(e)=>{const ui=UI.current;if(!ui.drag)return;e.preventDefault();const dx=e.clientX-ui.drag.sx,dy=e.clientY-ui.drag.sy;const dragging=ui.dragging||(dx*dx+dy*dy>30);UI.current={...ui,drag:{...ui.drag,x:e.clientX,y:e.clientY},dragging};repaint();};
-  const onPtrUp=(e)=>{try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}const ui=UI.current;if(!ui.drag)return;e.preventDefault();if(ui.dragging){const sq=getSquare(e.clientX,e.clientY);if(sq){const[r,c]=sq;if(commitOrPromote(gameRef.current,ui.tgts,r,c))return;const pmc=canPreMoveNow();const g=gameRef.current;const fp=g.board[ui.drag.from[0]][ui.drag.from[1]];if(pmc&&fp&&fp.c===pmc&&!(ui.drag.from[0]===r&&ui.drag.from[1]===c)){setPreMv({fr:ui.drag.from[0],fc:ui.drag.from[1],tr:r,tc:c});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}}}UI.current={...ui,drag:null,dragging:false};repaint();};
-  const onPtrCancel=(e)=>{try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}const ui=UI.current;if(ui.drag||ui.dragging){UI.current={...ui,drag:null,dragging:false};repaint();}};
+  const onPtrDown=(e)=>{swRef.current=null;if(e.pointerType==='touch'&&(e.clientX<=10||e.clientX>=((window.innerWidth||9999)-10)))return;if(liveSwipeRef.current&&e.isPrimary!==false&&boardRef.current&&boardRef.current.contains(e.target))swRef.current={id:e.pointerId,x:e.clientX,y:e.clientY};/* RV46 part 2: a swipe between games in progress can start here (see _swList) */if(modeRef.current==='play'&&pvIdxRef.current!=null){setPvIdx(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&lpvRef.current!=null){setLpv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(!humanCanMove()){const pmc=canPreMoveNow();if(pmc){e.preventDefault();const sq=getSquare(e.clientX,e.clientY);const g=gameRef.current;const ui=UI.current;if(preMvRef.current)setPreMv(null);if(sq){const[r,c]=sq;const piece=g.board[r][c];if(piece&&piece.c===pmc){if(ui.sel&&ui.sel[0]===r&&ui.sel[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else UI.current={sel:[r,c],tgts:[],drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}else if(ui.sel){const[fr,fc]=ui.sel;const p2=g.board[fr][fc];if(p2&&p2.c===pmc)setPreMv({fr,fc,tr:r,tc:c});UI.current={sel:null,tgts:[],drag:null,dragging:false};}else UI.current={sel:null,tgts:[],drag:null,dragging:false};}repaint();return;}return;}e.preventDefault();const sq=getSquare(e.clientX,e.clientY);if(!sq)return;const[r,c]=sq;const g=gameRef.current;const ui=UI.current;if(ui.sel){if(commitOrPromote(g,ui.tgts,r,c))return;}const piece=g.board[r][c];if(piece&&piece.c===g.turn){if(ui.sel?.[0]===r&&ui.sel?.[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else{const moves=getMovesFrom(g,r,c);UI.current={sel:[r,c],tgts:moves,drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}}else UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  const onPtrMove=(e)=>{const _sw=swRef.current;if(_sw&&!_sw.cap&&_sw.id===e.pointerId&&Math.abs(e.clientX-_sw.x)>10){_sw.cap=1;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}}/* RV46 part 2: once it is plainly not a tap, the lift is heard wherever it happens */const ui=UI.current;if(!ui.drag)return;e.preventDefault();const dx=e.clientX-ui.drag.sx,dy=e.clientY-ui.drag.sy;const dragging=ui.dragging||(dx*dx+dy*dy>30);UI.current={...ui,drag:{...ui.drag,x:e.clientX,y:e.clientY},dragging};repaint();};
+  const onPtrUp=(e)=>{try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}{const _sw=swRef.current;swRef.current=null;if(_sw&&_sw.id===e.pointerId&&liveSwipeRef.current){const dx=e.clientX-_sw.x,dy=e.clientY-_sw.y;if(Math.abs(dx)>=LIVE_SWIPE_PX&&Math.abs(dx)>=2*Math.abs(dy))liveSwipeRef.current(dx<0?1:-1);}}/* RV46 part 2 */const ui=UI.current;if(!ui.drag)return;e.preventDefault();if(ui.dragging){const sq=getSquare(e.clientX,e.clientY);if(sq){const[r,c]=sq;if(commitOrPromote(gameRef.current,ui.tgts,r,c))return;const pmc=canPreMoveNow();const g=gameRef.current;const fp=g.board[ui.drag.from[0]][ui.drag.from[1]];if(pmc&&fp&&fp.c===pmc&&!(ui.drag.from[0]===r&&ui.drag.from[1]===c)){setPreMv({fr:ui.drag.from[0],fc:ui.drag.from[1],tr:r,tc:c});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}}}UI.current={...ui,drag:null,dragging:false};repaint();};
+  const onPtrCancel=(e)=>{swRef.current=null;try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}const ui=UI.current;if(ui.drag||ui.dragging){UI.current={...ui,drag:null,dragging:false};repaint();}};
 
   const hintMove=useMemo(()=>{if(mode==='play')return (opponent==='online'||pvIdx!=null)?null:playHintMv; /* #548 item (160): a hint is computed for the LIVE position, so stepping back (pvIdx) hides it - it stayed on d2/d4 at ply 2 for a ply-4 hint; returning to the live ply shows it again */if(mode==='puzzle'){if(!puzReveal||puzSolved)return null;const p=curPuz;if(!p||puzStep>=p.sol.length)return null;return findMoveBySAN(game,p.sol[puzStep]);}if(mode!=='learn'||learnPhase!=='practice'||openIdx===null||(!showHint&&!revealHint))return null;const op=LIB[openIdx];if(openStep>=learnLine.length||game.turn!==op.side)return null;
     /* #549 item (85): a free run hints the book move while the game is still on the book line, and the engine's move after that */
@@ -18819,6 +18846,11 @@ function AppMain(){
                 {marks.map((m,i)=>(<line key={i} x1={m.x} y1="1" x2={m.x} y2={gh-1} stroke={m.c} strokeWidth="1.5"/>))}
                 {cur>=0&&<line x1={xs(cur)} y1="0" x2={xs(cur)} y2={gh} stroke="var(--ac)" strokeWidth="2"/>}
               </svg>);})()}
+            {isTop&&inReview&&_swTag&&(()=>{const n=_swList.length,k=_swAt+1;   /* RV46 part 2 (his Desk 249 A): the game's place among his games in progress, after the name. It never wraps and never grows the bar: where the bar is narrow it shortens - the dots go first, then '1 of 3' becomes '1/3' */
+              const _room=boardPx-18-(_hb?(((!landBars||landRev)?3:2)*52):((landBars&&vp.w<720)?0:54));const _full=n<=5&&_room>=LIVE_TAG_FULL,_mid=_room>=LIVE_TAG_MID;
+              return(<span data-ct="live-place" role="status" aria-label={'Game '+k+' of '+n+' in progress. Swipe the board sideways for the next or previous game.'} style={{flex:'0 0 auto',display:'inline-flex',alignItems:'center',gap:5,height:20,padding:(_full||_mid)?'0 8px':'0 5px',boxSizing:'border-box',borderRadius:10,background:_pillBg,border:'1px solid '+_pillBd,color:_fg,fontSize:12,fontWeight:800,lineHeight:1,whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+                {_full&&<span data-ct="live-place-dots" aria-hidden="true" style={{display:'inline-flex',alignItems:'center',gap:3}}>{_swList.map((g,i)=>(<span key={g.url} style={{width:5,height:5,borderRadius:'50%',boxSizing:'border-box',background:i===_swAt?_fg:'transparent',border:'1px solid '+_fg,opacity:i===_swAt?1:.6}}/>))}</span>}
+                <span data-ct="live-place-txt">{(_full||_mid)?(k+' of '+n):(k+'/'+n)}</span></span>);})()}
             {_hb&&<button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" className={_hbX} style={{..._hbSty,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button>}{_hb&&(!landBars||landRev)&&<button data-ct="rev-menu" onClick={()=>setMenuOpen(true)} aria-label="Menu and settings" title="Menu and settings" className={_hbX} style={{..._hbSty,fontSize:18}}>{'\u2630'}</button>}{/* batch 18 LY24, q3 answered (his B): on a short phone, where Back and More sit in the top player's bar, the menu sits beside More too */}
             {/* #381 A-08: Analyze, moved off the board into the right edge of the bottom player bar ("Morphy's
                 box"). Kept ROUND and kept at 40px rather than taking the 34x30 of its siblings: A-11, the

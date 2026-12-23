@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6f38c0c3..88453c96 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18669,5 +18669,5 @@ function AppMain(){
+                 {cur>=0&&<line x1={xs(cur)} y1="0" x2={xs(cur)} y2={gh} stroke="var(--ac)" strokeWidth="2"/>}
+               </svg>);})()}
+-            {isTop&&inReview&&_swTag&&(()=>{const n=_swList.length,k=_swAt+1;   /* RV46 part 2 (his Desk 249 A): the game's place among his games in progress, after the name. It never wraps and never grows the bar: where the bar is narrow it shortens - the dots go first, then '1 of 3' becomes '1/3' */
++            {false&&isTop&&inReview&&_swTag&&(()=>{const n=_swList.length,k=_swAt+1;   /* RV46 part 2 (his Desk 249 A): the game's place among his games in progress, after the name. It never wraps and never grows the bar: where the bar is narrow it shortens - the dots go first, then '1 of 3' becomes '1/3' */
+               const _room=boardPx-18-(_hb?(((!landBars||landRev)?3:2)*52):((landBars&&vp.w<720)?0:54));const _full=n<=5&&_room>=LIVE_TAG_FULL,_mid=_room>=LIVE_TAG_MID;
+               return(<span data-ct="live-place" role="status" aria-label={'Game '+k+' of '+n+' in progress. Swipe the board sideways for the next or previous game.'} style={{flex:'0 0 auto',display:'inline-flex',alignItems:'center',gap:5,height:20,padding:(_full||_mid)?'0 8px':'0 5px',boxSizing:'border-box',borderRadius:10,background:_pillBg,border:'1px solid '+_pillBd,color:_fg,fontSize:12,fontWeight:800,lineHeight:1,whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>

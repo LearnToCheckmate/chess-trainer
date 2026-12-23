@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6f38c0c3..45edcac9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11090,5 +11090,5 @@ function AppMain(){
+   const _swList=_liveUrl?(liveGames||[]).filter(g=>!liveReviewWaits(g,liveOwnRef.current)):[];
+   const _swAt=_swList.findIndex(g=>g.url===_liveUrl);
+-  const _swTag=_swAt>=0&&_swList.length>1&&!anaMode;
++  const _swTag=_swAt>=0&&_swList.length>1;
+   const _swOn=_swTag&&reviewView!=='summary'&&!analyzing;
+   liveSwipeRef.current=_swOn?((dir)=>{const j=_swAt+dir;if(j<0||j>=_swList.length)return false;

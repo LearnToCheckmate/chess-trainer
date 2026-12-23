@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6f38c0c3..4bad868e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11036,5 +11036,5 @@ function AppMain(){
+     liveMerge();};
+   const stopGrow=()=>{const d=growStopRef.current;if(!d)return;d.on=true;d.ext=true;growStopRef.current=null;try{poolClose();}catch(e){}analyzingRef.current=false;};   /* RV46 part 2: as stopDeep - the new-moves search of the game he is leaving stops; that game's stored review is untouched and the search starts again from it when he comes back */
+-  const liveOpen=(g,lv,at)=>{if(!liveOn||liveReviewWaits(g,liveOwnRef.current))return;stopGrow();setPgnText(g.pgn);setLiveStat({at:liveAtRef.current[g.from]||Date.now()});liveCurRef.current=g.url;importGame(g.pgn,{live:{url:g.url,from:g.from,...(at!=null?{at}:{})},...(lv?{depth:lv}:{})});};   /* #554: lv, the level picked on its card (0 Quick) */
++  const liveOpen=(g,lv,at)=>{if(!liveOn||liveReviewWaits(g,liveOwnRef.current))return;stopGrow();setPgnText(g.pgn);setLiveStat({at:liveAtRef.current[g.from]||Date.now()});liveCurRef.current=g.url;importGame(g.pgn,{live:{url:g.url,from:g.from},...(lv?{depth:lv}:{})});};   /* #554: lv, the level picked on its card (0 Quick) */
+   const liveTick=async()=>{const rv=liveRevRef.current,lv=rv&&rv.meta&&rv.meta.live;
+     if(!liveOn||!lv||liveBusyRef.current||analyzingRef.current||(typeof document!=='undefined'&&document.hidden))return;
