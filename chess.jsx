@@ -8113,6 +8113,289 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
   </div>);
 }
 
+/* ── batch 18 LS30 (jobs/first-steps-lessons-one-to-five-2026-12-23, and LS31, lessons six to ten and the way in; his pick A on question 277, Wed 23 Dec 2026: 'Yes, ten short lessons
+   where you learn by moving the pieces'): FIRST STEPS, FOR SOMEBODY WHO HAS NEVER PLAYED. Nothing in the app taught how a piece moves: New to chess opened the Italian Game. Ten lessons of
+   about two minutes on the Tactics page's layout and its board (pageBoard): the words in the white bubble, the board, the bulb, the eye and Flip, then Previous, 'Lesson 4 of 10' and Next.
+   HE LEARNS BY TAPPING: every square a piece can reach, or a move to the square with the star. WHICH SQUARES AND MOVES ARE RIGHT IS NEVER WRITTEN DOWN: FSTEPS holds the positions and
+   the words, and fsRight, fsDoes and fsFewest ask the app's own move rules. A wrong tap costs nothing and gets one line that says why (fsWhy, fsTapSay, fsMoveSay), from the same rules.
+   The words were read by the lead as a beginner would, 23 Dec 2026. Gate 544, story US-R358.
+   A step: k  sq     tap the named squares, one after another (ask)              line  one tap on a file, a rank or a diagonal; the whole line lights up
+              men    tap his own pieces by name, one kind after another (ask)     reach tap every square the piece on `at` can go to
+              can    tap every piece that passes a test: 'move' (his pawns that can move), 'take' (black pieces that `at` can take), 'check' (what gives check)
+              go     bring the piece on `at` to the star on `to`, Black standing still (promo: there it becomes a queen; any: he finds the piece himself)
+              do     one move that passes a test: 'take', 'most', 'free', 'out', 'check', 'mate', 'castle', 'passing'
+              tell   checkmate or stalemate: tap the piece that gives check, or the black king when none does (boards, one after another)
+              play   play on against the app's king, from the exact table, to checkmate
+           then  a line worth reading when the step is done: it waits for Go on. A step without one goes on by itself after a second. */
+const FS_START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const FSTEPS=[
+ {n:'The board and the squares',steps:[
+  {k:'sq',fen:'8/8/8/8/8/8/8/8',head:'The board',txt:'The board has 64 squares. Each one has a name: its letter is at the bottom, its number at the side. Tap e4.',ask:['e4'],hint:'Find the e at the bottom, then go up to the 4.'},
+  {k:'sq',fen:'8/8/8/8/8/8/8/8',head:'Names',txt:'First comes the letter, then the number. Tap {sq}.',ask:['c6','g2','a7'],hint:'Find the {f} at the bottom, then go up to the {r}.'},
+  {k:'line',fen:'8/8/8/8/8/8/8/8',line:'d',head:'Files',txt:'A line of squares from the bottom to the top is a file. Tap any square of the d-file.',hint:'Every square whose name begins with d.'},
+  {k:'line',fen:'8/8/8/8/8/8/8/8',line:'3',head:'Ranks',txt:'A line from one side to the other is a rank. Tap any square of the 3rd rank.',hint:'Every square whose name ends in 3.'},
+  {k:'line',fen:'8/8/8/8/8/8/8/8',line:'a1h8',head:'Diagonals',txt:'A slanting line is a diagonal. All its squares have one color. One runs from a1 to h8. Tap any square on it.',hint:'It starts in the corner on a1 and goes from corner to corner.'},
+  {k:'men',fen:FS_START,head:'The pieces',ask:[['k','Every game begins like this. You play White, and White moves first. Your king is on e1. Tap it.'],['q','Your queen stands beside it, on d1. Tap it.'],['r','Two rooks stand in the corners. Tap both.'],['n','Next to the rooks stand two knights. Tap both.'],['b','And then two bishops. Tap both.']],hint:'Your pieces are the white ones.',then:'The eight in front of them are pawns. All of them together are called the pieces.'}],
+  end:'You can find any square now, and you know the pieces by name.'},
+ {n:'Rook, bishop and queen',steps:[
+  {k:'reach',fen:'8/8/8/8/3R4/8/8/8',at:'d4',head:'The rook',txt:'The rook goes in a straight line, along a file or a rank, as far as it likes. Tap every square it can reach.',hint:'All of the d-file and all of the 4th rank. Tap the end of a line, and the squares on the way count too.'},
+  {k:'go',fen:'8/8/8/8/8/8/R7/8',at:'a2',to:'f7',head:'Move the rook',txt:'Now move it: tap the rook, then a square. Bring it to the square with the star, in as few moves as you can.',hint:'First get to the 7th rank or to the f-file.'},
+  {k:'reach',fen:'8/8/8/8/4B3/8/8/8',at:'e4',head:'The bishop',txt:'The bishop goes along the diagonals, as far as it likes. Tap every square it can reach.',hint:'Two slanting lines cross where it stands. Follow both of them to the edge.',then:'Every one of them is light. A bishop stays on its color for the whole game.'},
+  {k:'go',fen:'8/8/8/8/8/8/8/5B2',at:'f1',to:'b7',head:'Move the bishop',txt:'Bring it to the star in as few moves as you can.',hint:'Look where the diagonals from f1 and from b7 cross.'},
+  {k:'reach',fen:'8/8/8/8/3Q4/8/8/8',at:'d4',head:'The queen',txt:'The queen goes like a rook and like a bishop. No piece can do more. Tap every square it can reach.',hint:'Eight lines: four straight and four slanting.'},
+  {k:'reach',fen:'8/8/8/8/3P4/5N2/2P5/3Q1B2',at:'d1',head:'In the way',txt:'Rook, bishop and queen cannot jump. Here your own pieces stand in the way. Tap every square the queen can reach.',hint:'Each line stops in front of your own piece.'}],
+  end:'Rook, bishop and queen go far. The king does not.'},
+ {n:'The king',steps:[
+  {k:'reach',fen:'8/8/8/3K4/8/8/8/8',at:'d5',head:'The king',txt:'The king goes to any square next to it, and no further. Tap every square it can reach.',hint:'Straight or slanting, but only one step.'},
+  {k:'go',fen:'8/8/8/8/8/8/8/4K3',at:'e1',to:'b4',head:'A short walk',txt:'Bring the king to the star in as few moves as you can.',hint:'A slanting step takes you over and up in one move.'},
+  {k:'reach',fen:'3r4/8/8/8/4K3/8/8/8',at:'e4',head:'Not safe',txt:'The king may not go to a square that a black piece can reach. Tap every square that is safe for it.',hint:'The black rook can reach every square of the d-file.'},
+  {k:'go',fen:'3r4/8/8/4K3/3P4/8/8/8',at:'e5',to:'c5',head:'Past the rook',txt:'Your pawn stands in the rook\'s way. Use that: bring the king to the star, and keep it safe.',hint:'Behind your pawn the d-file is safe.'},
+  {k:'reach',fen:'8/8/4k3/8/4K3/8/8/8',at:'e4',head:'Two kings',txt:'One king may never stand next to the other. Tap every square your king can reach.',hint:'The black king reaches the squares next to it too. Stay off those.'}],
+  end:'Look after your king. When it is caught, the game is lost.'},
+ {n:'The knight',steps:[
+  {k:'reach',fen:'8/8/8/8/4N3/8/8/8',at:'e4',head:'The knight',txt:'The knight jumps in the shape of an L, over anything in its way. Tap every square it can reach.',hint:'Two squares in a line, then one to the side.',then:'It stood on a light square, and every one of these is dark. With each jump the color changes.'},
+  {k:'reach',fen:'8/8/8/8/8/8/8/N7',at:'a1',head:'In the corner',txt:'Near the edge it has less room. Tap every square it can reach from here.',hint:'Two squares in a line, then one to the side.'},
+  {k:'reach',fen:FS_START,at:'b1',head:'Over the others',txt:'No other piece can jump. This is how a game begins. Tap every square the knight on b1 can reach.',hint:'It jumps over the pawns in front of it.'},
+  {k:'go',fen:'8/8/8/8/8/8/8/1N6',at:'b1',to:'f4',head:'One L after another',txt:'Bring it to the star in as few moves as you can.',hint:'Work back from the star: from which squares can a knight jump to f4?'}],
+  end:'That was the hardest one. Now the smallest.'},
+ {n:'The pawn, and becoming a queen',steps:[
+  {k:'reach',fen:'8/8/8/8/8/8/4P3/8',at:'e2',head:'The pawn',txt:'The pawn goes one square straight ahead. From where it starts it may also go two. Tap every square it can reach.',hint:'Straight ahead, on the e-file.'},
+  {k:'can',test:'move',fen:'8/8/4p3/4P3/2P5/n7/P5P1/8',head:'Stopped',txt:'A pawn never goes back, and a piece right in front of it stops it. Tap every white pawn that can move.',hint:'Look at the square in front of each pawn. It must be empty.'},
+  {k:'go',fen:'8/8/1P6/8/8/8/8/8',at:'b6',to:'b8',promo:1,head:'The last rank',txt:'A pawn that gets to the last rank becomes another piece. Bring it there and choose a queen.',hint:'Two steps straight ahead.',then:'This is called promotion. Nearly everybody takes a queen, because no piece can do more.'},
+  {k:'go',fen:'8/8/3p4/1p1P2P1/1P6/8/8/8',at:'g5',to:'g8',promo:1,any:1,head:'A free way',txt:'Only one of these pawns has a free way to the last rank. Find it and make a queen.',hint:'Two of them have a black pawn right in front.'}],
+  end:'Now you know how every piece moves. Next you learn to take.'},
+ {n:'Taking, and what each piece is worth',steps:[
+  {k:'do',test:'take',fen:'8/3n4/8/8/8/8/3R4/8',head:'Taking',txt:'You take a black piece by moving onto its square. It leaves the board. Take the knight with your rook.',hint:'The knight stands on d7, on the same file as your rook.'},
+  {k:'can',test:'take',at:'d4',fen:'3r3b/b5n1/8/8/3Q1pn1/1p6/8/8',head:'What can it take?',txt:'On each of its lines the queen can take the first black piece. Tap every piece it can take.',hint:'Follow the queen\'s lines one by one. What stands behind another piece is safe.'},
+  {k:'can',test:'take',at:'e4',fen:'8/8/8/3pbn2/4P3/8/8/8',head:'The pawn takes',txt:'A pawn goes straight ahead, but it takes diagonally: one square, to the left or the right. Tap what it can take.',hint:'Not the piece right in front of it.'},
+  {k:'do',test:'most',fen:'8/2r1b3/1p6/3N4/5n2/8/8/8',head:'What it is worth',txt:'A pawn is worth 1, a knight 3, a bishop 3, a rook 5 and a queen 9. Take the piece that is worth the most.',hint:'Your knight can take a rook, a bishop, a knight or a pawn.'},
+  {k:'do',test:'free',fen:'8/2p5/3p4/1p5n/b7/8/8/3Q4',head:'Look first',txt:'Before you take, look: can a black piece take back? Take the one that nothing guards.',hint:'A black pawn guards the squares diagonally ahead of it.'}],
+  end:'Look first: what do you win, and what can you lose?'},
+ {n:'Check, and three ways out of it',steps:[
+  {k:'can',test:'check',fen:'r5k1/8/8/2b5/4n3/8/6PP/6K1',head:'Check',txt:'If a black piece could take your king next, your king is in check. Tap the piece that gives check.',hint:'Which of the black pieces can reach g1?'},
+  {k:'do',test:'out',fen:'4r1k1/8/8/8/8/8/8/4K3',head:'One: step away',txt:'You must get out of check at once. The first way: the king goes to a safe square.',hint:'Off the e-file: the rook can reach all of it.'},
+  {k:'do',test:'out',fen:'6k1/8/8/8/8/3B4/5PPP/r5K1',head:'Two: put a piece between',txt:'Here the king has no safe square. The second way: put your bishop between the rook and the king.',hint:'The bishop can get to f1 or to b1.'},
+  {k:'do',test:'out',fen:'6k1/8/8/8/8/3N4/5PPP/4r1K1',head:'Three: take it',txt:'The third way: take the piece that gives check.',hint:'Your knight is one jump away from e1.'},
+  {k:'do',test:'out',fen:'4r1k1/8/8/1B6/8/6N1/3P4/4K3',head:'You choose',txt:'Check again, and here all three ways are open. Get out of it as you like.',hint:'Your bishop can take the rook. The knight or the bishop can go between.'},
+  {k:'do',test:'check',fen:'4k3/8/8/8/3N4/8/3B1PPP/R5K1',head:'Your turn',txt:'Now give check yourself: move a piece so that it could take the black king next.',hint:'Look at the rook. The black king is on the 8th rank and on the e-file.'}],
+  end:'There are three ways out of check. When none is left, it is checkmate.'},
+ {n:'Checkmate and stalemate',steps:[
+  {k:'do',test:'mate',fen:'6k1/5ppp/8/8/8/8/8/R5K1',head:'Checkmate',txt:'Check with no way out is checkmate, and the game is won. Give checkmate in one move.',hint:'The black king is shut in by its own pawns.'},
+  {k:'do',test:'mate',fen:'4k3/8/4K3/2Q5/8/8/8/8',head:'Queen and king',txt:'People also say mate. Here your king guards the squares in front of the black king. Find the mate with the queen.',hint:'The queen may go right next to the black king when your own king guards it.'},
+  {k:'do',test:'mate',fen:'7k/8/5K2/8/8/8/8/6Q1',head:'Stalemate',txt:'No move left, but not in check: that is stalemate, a draw. Nobody wins. Do not let it happen here, find the mate.',hint:'Put the queen right next to the king, where your own king guards it.'},
+  {k:'tell',boards:['7k/5K2/6Q1/8/8/8/8/8','R5k1/5ppp/8/8/8/8/8/6K1','k7/2Q5/2K5/8/8/8/8/8','7k/6Q1/5K2/8/8/8/8/8'],head:'Which is it?',txt:'Black has no move left. Tap the white piece that gives check. If none does, tap the black king.',hint:'Could one of your pieces take the black king next?'}],
+  end:'Checkmate wins the game. Stalemate is only a draw.'},
+ {n:'Castling and en passant',steps:[
+  {k:'do',test:'castle',fen:'4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1',head:'Castling',txt:'The king goes two squares toward the rook, and the rook lands on its other side. Both in one move. King to g1.',hint:'Tap the king, then g1. The rook goes by itself.'},
+  {k:'do',test:'castle',fen:'4k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1',head:'The other side',txt:'It works on this side too, and again the king goes two squares. Castle with the rook on a1.',hint:'Tap the king, then c1.'},
+  {k:'do',test:'castle',fen:'4k3/8/b7/8/8/8/P4PPP/R3K2R w KQ - 0 1',head:'Not always',txt:'The king may not pass a square that Black can reach, and the bishop can reach f1. Castle on the other side.',hint:'Tap the king, then c1.',then:'You also may not castle out of check, with a piece in between, or after the king or that rook has moved.'},
+  {k:'do',test:'passing',fen:'4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1',head:'En passant',txt:'Black\'s pawn has just gone from d7 to d5. You may take it as if it had gone only one square. Move your pawn to d6.',hint:'Tap your pawn on e5, then d6.',then:'This is called en passant, French for "in passing". You can do it only right away, on your next move.'}],
+  end:'Now you know every move there is.'},
+ {n:'Your first mate: king and queen',steps:[
+  {k:'do',test:'mate',fen:'3k4/8/3K4/8/8/8/6Q1/8',head:'The last move',txt:'The black king is on the edge, and yours stands in front of it. Give checkmate in one move.',hint:'Go to the 8th rank, away from the king.'},
+  {k:'play',fen:'3k4/6Q1/8/8/4K3/8/8/8',head:'Bring your king',txt:'The queen holds the black king on the edge, but alone it cannot give mate. Bring your king. Black moves too.',hint:'Walk your king to the 6th rank, in front of the black king.'},
+  {k:'play',fen:'8/8/8/4k3/8/8/8/3QK3',head:'The whole way',txt:'Put the queen a knight\'s jump away from the black king, and follow it to the edge. Then bring your king.',hint:'A knight\'s jump away, the queen is safe, and the king has to give way.',then:'Checkmate! With an extra queen you can win a game now.'}],
+  end:'That was the last lesson. Next comes your first opening: the Italian Game.'}
+];
+const FS_PLACE='ct_firststeps',FS_WORTH={p:1,n:3,b:3,r:5,q:9,k:0};
+const fsGame=(fen)=>fromFEN(/ [wb] /.test(fen)?fen:fen+' w - - 0 1');
+const fsWhite=(g)=>({...g,turn:'w'});
+const fsAt=(g,s)=>{const [r,c]=sq2rc(s);return g.board[r][c];};
+const fsMoves=(g,s)=>{const [r,c]=sq2rc(s);return getMovesFrom(fsWhite(g),r,c);};
+const FS_SQ=(()=>{const a=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)a.push(rc2sq(r,c));return a;})();
+/* the squares of a line: 'd' the d-file, '3' the 3rd rank, 'a1h8' the diagonal between the two */
+function fsLine(l){if(l.length<4)return FS_SQ.filter(s=>l>='a'?s[0]===l:s[1]===l);const [r0,c0]=sq2rc(l.slice(0,2)),[r1,c1]=sq2rc(l.slice(2)),o=[];for(let i=0;i<=Math.abs(r1-r0);i++)o.push(rc2sq(r0+Math.sign(r1-r0)*i,c0+Math.sign(c1-c0)*i));return o;}
+const fsMen=(g,c,t)=>FS_SQ.filter(s=>{const p=fsAt(g,s);return p&&p.c===c&&(!t||p.t===t);});
+const fsKing=(g,c)=>{const k=findKing(g.board,c);return k?rc2sq(k[0],k[1]):null;};
+/* the pieces of colour c that could land on square s next, whoever is to move (checks on their own king left aside, as in the rule for check itself) */
+const fsHit=(g,c,s)=>{const [r1,c1]=sq2rc(s);return fsMen(g,c).filter(a=>{const [r,k]=sq2rc(a);return pseudoMoves(g,r,k).some(m=>m.tr===r1&&m.tc===c1);});};
+/* the squares that are right in a step where he taps; i: which of the step's asks (men) or boards (tell) is open */
+function fsRight(st,g,i){
+  if(st.k==='sq')return st.ask;if(st.k==='line')return fsLine(st.line);if(st.k==='men')return fsMen(g,'w',st.ask[i||0][0]);
+  if(st.k==='reach')return [...new Set(fsMoves(g,st.at).map(m=>rc2sq(m.tr,m.tc)))];
+  if(st.k==='tell'){const k=fsKing(g,'b'),h=fsHit(g,'w',k);return h.length?h:[k];}
+  if(st.k==='can')return st.test==='move'?fsMen(g,'w','p').filter(s=>fsMoves(g,s).length):st.test==='take'?fsMen(g,'b').filter(s=>fsMoves(g,st.at).some(m=>rc2sq(m.tr,m.tc)===s)):fsHit(g,'b',fsKing(g,'w'));
+  return [];}
+/* whether a legal move does what the step asks */
+function fsDoes(st,g,m){const h=makeMove(fsWhite(g),m),t=rc2sq(m.tr,m.tc),cap=g.board[m.tr][m.tc],s=getStatus(h);
+  if(st.test==='take')return !!cap;if(st.test==='most'){const w=getLegal(fsWhite(g)).map(x=>g.board[x.tr][x.tc]).filter(Boolean).map(p=>FS_WORTH[p.t]);return !!cap&&FS_WORTH[cap.t]===Math.max(...w);}
+  if(st.test==='free')return !!cap&&!getLegal(h).some(x=>rc2sq(x.tr,x.tc)===t);if(st.test==='out')return true;if(st.test==='check')return s==='check'||s==='checkmate';if(st.test==='mate')return s==='checkmate';
+  if(st.test==='castle')return !!m.castle;if(st.test==='passing')return !!m.epCap;return false;}
+/* the shortest way of one piece to a square while Black stands still: the squares it lands on */
+function fsWay(g0,a,b){let q=[[g0,a,[]]];const seen=new Set([a]);for(let d=1;d<9&&q.length;d++){const n=[];for(const [g,s,w] of q)for(const m of fsMoves(g,s)){const t=rc2sq(m.tr,m.tc);if(t===b)return w.concat(t);if(seen.has(t))continue;seen.add(t);n.push([{...makeMove(fsWhite(g),m),turn:'w',ep:null},t,w.concat(t)]);}q=n;}return null;}
+/* the first piece between two squares of one line: '' when the way is open, null when they are not on one line */
+function fsBetween(g,a,b){const [r0,c0]=sq2rc(a),[r1,c1]=sq2rc(b),dr=Math.sign(r1-r0),dc=Math.sign(c1-c0);if(a===b||!(r0===r1||c0===c1||Math.abs(r1-r0)===Math.abs(c1-c0)))return null;let r=r0+dr,c=c0+dc;while(r!==r1||c!==c1){if(g.board[r][c])return rc2sq(r,c);r+=dr;c+=dc;}return '';}
+const fsLight=(s)=>{const [r,c]=sq2rc(s);return (r+c)%2===0;};
+/* why the piece on a cannot go to b, in one kind line; early: before the lesson about taking */
+function fsWhy(g,a,b,early){const p=fsAt(g,a),q=fsAt(g,b),n=PNAME[p.t],[r0,c0]=sq2rc(a),[r1,c1]=sq2rc(b),dr=r1-r0,dc=c1-c0,far=Math.max(Math.abs(dr),Math.abs(dc)),str=!dr||!dc,dia=Math.abs(dr)===Math.abs(dc),x=fsBetween(g,a,b);
+  const nm=(s)=>{const o=fsAt(g,s);return (o.c==='b'?'black ':'')+PNAME[o.t];},stop=(s)=>(fsAt(g,s).c==='w'?'Your own '+nm(s)+' on '+s+' is in the way.':'The '+nm(s)+' on '+s+' stops it there.');
+  if(a===b)return 'That is the '+n+' itself. Tap a square it can go to.';
+  if(p.t!=='k'&&fsKing(g,'w')&&pseudoMoves(fsWhite(g),r0,c0).some(m=>m.tr===r1&&m.tc===c1))return isInCheck(g.board,'w')?'Your king is still in check then.':'Then your king would be in check.';
+  if(p.t==='p'){if(dr>0)return 'A pawn never goes back.';
+    if(!dc)return q?'The '+nm(b)+' stands right in front of it.':x?'The '+nm(x)+' on '+x+' stops it.':r0===6?'That is too far. Two squares are the most.':'It may go two squares only from where it starts.';
+    if(dr===-1&&Math.abs(dc)===1)return early?'A pawn goes straight ahead. Only when it takes a black piece does it go diagonally: that is lesson 6.':'There is nothing to take there. A pawn goes diagonally only when it takes.';
+    return 'A pawn goes straight ahead, not to the side.';}
+  if(q&&q.c==='w'&&(p.t==='n'?Math.abs(dr*dc)===2:p.t==='k'?far===1:(x===''&&((p.t!=='b'&&str)||(p.t!=='r'&&dia)))))return 'Your own '+PNAME[q.t]+' stands there.';
+  if(p.t==='r')return (str&&x)?stop(x):dia?'That is a diagonal. The rook goes only in a straight line.':'Not in one move. The rook goes only in a straight line.';
+  if(p.t==='b')return (dia&&x)?stop(x):fsLight(a)!==fsLight(b)?'That is a '+(fsLight(b)?'light':'dark')+' square. This bishop stays on the '+(fsLight(a)?'light':'dark')+' ones.':'The color is right, but it is not on one of its diagonals.';
+  if(p.t==='q')return ((str||dia)&&x)?stop(x):'Not in one move. The queen goes in a straight line or on a diagonal.';
+  if(p.t==='n')return 'That is not an L. Count two squares in a line, then one to the side.';
+  const seen=(c)=>{const bd=cloneB(g.board);bd[r0][c0]=null;bd[r0===r1&&far===2?r0:r1][c]=p;const s=rc2sq(r0===r1&&far===2?r0:r1,c),o=fsHit({...g,board:bd},'b',s)[0];return o?'The '+nm(o)+' can reach '+s+'. ':'';};   /* what of Black's reaches the king there */
+  if(r0===7&&c0===4&&r1===7&&Math.abs(dc)===2&&g.castling&&(dc>0?g.castling.wK:g.castling.wQ)){const st=Math.sign(dc);if(isInCheck(g.board,'w'))return 'You may not castle out of check.';for(let c=c0+st;c>0&&c<7;c+=st)if(g.board[7][c])return 'A piece stands between the king and the rook.';
+    const w=seen(c0+st);if(w)return w+'The king may not pass there.';}
+  if(far>1&&!(r0===7&&Math.abs(dc)===2&&seen(c1)&&g.castling&&(g.castling.wK||g.castling.wQ)))return 'Too far. The king goes only to a square next to it.';
+  const w=seen(c1);return w?w+'Your king may not go there.':FS_NOT;}
+const FS_NOT='Not that one. Look again, or tap the bulb for help.';   /* for a tap that no line fits: never silence */
+/* the line for a wrong tap in a step where he taps squares or pieces; i: the ask or the board that is open; li: the lesson, from 0 */
+function fsTapSay(st,g,s,i,li){const p=fsAt(g,s),rk=(d)=>({1:'1st',2:'2nd',3:'3rd'})[d]||d+'th',no='There is no piece on '+s+'.',his='That one is Black\'s. Yours are the white ones.';
+  if(st.k==='sq'){const t=st.ask[i||0];return 'That is '+s+'. '+(s[0]===t[0]?'The letter is right. Now look for the '+t[1]+'.':s[1]===t[1]?'The number is right. Now look for the '+t[0]+'.':'First find the '+t[0]+' at the bottom, then go up to the '+t[1]+'.');}
+  if(st.k==='line')return 'That is '+s+(st.line.length>2?'. Begin in the corner on '+st.line.slice(0,2)+' and go from corner to corner.':st.line>='a'?', on the '+s[0]+'-file. Look for the letter '+st.line+'.':', on the '+rk(s[1])+' rank. Look for the number '+st.line+'.');
+  if(st.k==='men')return !p?no:p.c==='b'?his:'That is a '+PNAME[p.t]+', on '+s+'.';
+  if(st.k==='reach')return fsWhy(g,st.at,s,li<5);
+  if(st.k==='tell')return !p?no:p.c==='w'?(p.t==='k'?'A king never gives check.':'The '+PNAME[p.t]+' cannot reach '+fsKing(g,'b')+' from there.'):p.t==='k'?'Look again: one of your pieces could take it.':'Tap a white piece, or the black king.';
+  if(st.test==='move'){if(!p)return 'There is no pawn on '+s+'.';if(p.c==='b')return his;const [r,c]=sq2rc(s),o=r>0&&g.board[r-1][c];return o?'The '+(o.c==='b'?'black ':'')+PNAME[o.t]+' stands right in front of it.':FS_NOT;}
+  if(st.test==='take'){if(!p)return 'There is nothing to take on '+s+'.';if(p.c==='w')return s===st.at?'That is your own '+PNAME[p.t]+'. Tap a black piece it can take.':'That is your own '+PNAME[p.t]+'.';const me=fsAt(g,st.at),[r0,c0]=sq2rc(st.at),[r1,c1]=sq2rc(s);
+    if(me.t==='p')return c0===c1&&r1===r0-1?'Straight ahead it cannot take. That piece only stops it.':'Too far. It takes only one square ahead, diagonally.';
+    const x=fsBetween(g,st.at,s);return x?(fsAt(g,x).c==='w'?'Your own ':'The black ')+PNAME[fsAt(g,x).t]+' on '+x+' stands in front of it.':'The '+PNAME[me.t]+' cannot reach '+s+' in one move.';}
+  if(st.test==='check')return !p?no:p.c==='w'?'That one is yours. Look for the black piece that can reach your king.':'The black '+PNAME[p.t]+' cannot reach '+fsKing(g,'w')+' from there.';
+  return FS_NOT;}
+/* the line after a legal move that does not do what the step asks: the move is shown and taken back */
+function fsMoveSay(st,g,m){const h=makeMove(fsWhite(g),m),s=getStatus(h),t=rc2sq(m.tr,m.tc),p=g.board[m.fr][m.fc],cap=g.board[m.tr][m.tc];
+  if(st.test==='take'){const b=fsMen(g,'b').filter(x=>x!==fsKing(g,'b'))[0];return b?'The '+PNAME[fsAt(g,b).t]+' is still there. Go onto its square, '+b+'.':FS_NOT;}
+  if(st.test==='most'||st.test==='free'){if(!cap)return 'That takes nothing. Go onto the square of a black piece.';if(st.test==='most')return 'A '+PNAME[cap.t]+' is worth '+FS_WORTH[cap.t]+'. There is more to win.';
+    const b=getLegal(h).find(x=>rc2sq(x.tr,x.tc)===t);return b?'The black '+PNAME[h.board[b.fr][b.fc].t]+' on '+rc2sq(b.fr,b.fc)+' takes back. You lose '+FS_WORTH[p.t]+' and win '+FS_WORTH[cap.t]+'.':FS_NOT;}
+  if(st.test==='check')return 'No check yet. From there none of your pieces could take the black king.';
+  if(st.test==='mate'){if(s==='stalemate')return 'Stalemate: Black has no move left, and it is not check. That is only a draw.';if(s!=='check')return 'That is no check. The black king must be in check and have no way out.';
+    const k=getLegal(h).find(x=>h.board[x.fr][x.fc].t==='k'),y=k&&h.board[k.tr][k.tc];return 'Check, but '+(k?(y?'the king takes your '+PNAME[y.t]+'.':'the king gets away to '+rc2sq(k.tr,k.tc)+'.'):'Black can still help the king.');}
+  if(st.test==='castle')return p.t==='k'?'That is one step. To castle, the king goes two squares toward the rook.':'Here you castle. Tap the king first; the rook goes by itself.';
+  if(st.test==='passing')return p.t==='p'?'The black pawn is still there. Go to '+(g.ep?rc2sq(g.ep[0],g.ep[1]):'the square behind it')+', and it is taken on the way.':'Here your pawn moves.';
+  return FS_NOT;}
+/* what the bubble says once a move has done it */
+function fsDoneSay(st,g,m){const cap=g.board[m.tr][m.tc],p=g.board[m.fr][m.fc];
+  return st.test==='out'?(cap?'You took it.':p.t==='k'?'You stepped away.':'You put a piece between.'):st.test==='take'?'Taken.':st.test==='most'?'The '+PNAME[cap.t]+' is worth '+FS_WORTH[cap.t]+'. Nothing here is worth more.':st.test==='free'?'A free '+PNAME[cap.t]+'. Nothing can take back.'
+    :st.test==='check'?'Check!':st.test==='mate'?'Checkmate!':st.test==='castle'?'Castled. King and rook moved together.':st.test==='passing'?'The black pawn is gone.':'Right.';}
+/* his place: {l: the lesson, s: the step (past the last one: the lesson is done), d: the lessons he has finished}, lessons and steps from 0. A store that does not read opens the first */
+function fsPlaceRead(){let p=null;try{p=JSON.parse(localStorage.getItem(FS_PLACE)||'null');}catch(e){}const n=FSTEPS.length,l=(p&&Number.isInteger(p.l)&&p.l>=0&&p.l<n)?p.l:0,s=(p&&Number.isInteger(p.s)&&p.s>=0)?p.s:0;
+  return {l,s:Math.min(s,FSTEPS[l].steps.length),d:(p&&Array.isArray(p.d))?[...new Set(p.d.filter(x=>Number.isInteger(x)&&x>=0&&x<n))].sort((a,b)=>a-b):[]};}
+/* where the page opens: where he left it, or at the start of the next lesson when he left a finished one */
+function fsOpenAt(p){const n=FSTEPS.length;return p.s<FSTEPS[p.l].steps.length?{l:p.l,s:p.s}:p.l+1<n?{l:p.l+1,s:0}:{l:p.l,s:0};}
+function FirstSteps({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDone,onItalian}){
+  const [p0]=useState(()=>guest?{l:0,s:0,d:[]}:fsPlaceRead());const [o0]=useState(()=>fsOpenAt(p0));
+  const [li,setLi]=useState(o0.l),[si,setSi]=useState(o0.s),[done,setDone]=useState(p0.d);
+  const cur=FSTEPS[li],st=si<cur.steps.length?cur.steps[si]:null;   /* no step: the lesson is done */
+  const fresh=(s)=>({g:s?fsGame(s.fen||s.boards[0]):null,at:s&&!s.any?s.at||null:null,   /* any: which piece it is he finds himself, so nothing points at it */
+    found:[],i:0,n:0,last:null,busy:false,ok:null,wait:false,far:null});
+  const [S,setS]=useState(()=>fresh(st));const SR=useRef(S);SR.current=S;const put=(o)=>{SR.current={...SR.current,...o};setS(SR.current);};
+  const [sel,setSel]=useState(null),[msg,setMsg]=useState(null),[hint,setHint]=useState(false),[lit,setLit]=useState(false),[bub,setBub]=useState(true),[promo,setPromo]=useState(null),[pick,setPick]=useState(false),[tflip,setTflip]=useState(false),[day,setDay]=useState(false);
+  /* one timer at a time; a step that is left takes its timer with it */
+  const tRef=useRef(0),later=(f,ms)=>{clearTimeout(tRef.current);tRef.current=setTimeout(f,ms);};useEffect(()=>()=>clearTimeout(tRef.current),[]);
+  const go=(l,s)=>{clearTimeout(tRef.current);const x=FSTEPS[l],t=s<x.steps.length?x.steps[s]:null;SR.current=fresh(t);setS(SR.current);setLi(l);setSi(s);setSel(null);setMsg(null);setHint(false);setLit(false);setPromo(null);setPick(false);setBub(true);
+    if(!t){setDay(!guest&&!!(onDone&&onDone(l)));setDone(d=>d.includes(l)?d:[...d,l].sort((a,b)=>a-b));}};
+  useEffect(()=>{if(guest)return;try{localStorage.setItem(FS_PLACE,JSON.stringify({l:li,s:si,d:done}));}catch(e){}},[li,si,done]);
+  useEffect(()=>{if(onSheet)onSheet(()=>pick?()=>setPick(false):null);},[pick]);useEffect(()=>()=>{if(onSheet)onSheet(()=>null);},[]);   /* HM16: the browser's Back closes the list that is open */
+  const next=()=>go(li,si+1);
+  const finish=(ok)=>{put({ok,wait:!!st.then,busy:false});setSel(null);setMsg(null);setHint(false);setLit(false);setBub(true);if(!st.then)later(next,1100);};
+  const bad=(t,s)=>{setMsg({t:t||FS_NOT,s});setHint(false);setBub(true);};
+  const good=()=>{setMsg(null);setHint(false);};
+  const tell=st&&st.k==='tell';
+  const right=useMemo(()=>(st&&['sq','line','men','reach','can','tell'].includes(st.k))?fsRight(st,S.g,S.i):[],[st,S.g,S.i]);
+  const total=!st?0:st.k==='men'?st.ask.reduce((a,x)=>a+fsMen(S.g,'w',x[0]).length,0):st.k==='sq'?st.ask.length:tell?st.boards.length:right.length;
+  const way=useMemo(()=>(st&&st.k==='go')?fsWay(fsGame(st.fen),st.at,st.to):null,[st]);
+  /* the last lesson: the king answers from the exact table (mateReady), and its distance to mate is what the bubble counts down */
+  const tab=useRef(null);useEffect(()=>{if(!st||st.k!=='play')return;let on=true;tab.current=null;put({busy:true});mateReady(mateKey(SR.current.g.board)).then(t=>{if(!on)return;tab.current=t;put({busy:false,far:t?matePlies(t,SR.current.g.board):null});});return()=>{on=false;};},[li,si]);
+  const land1=(g,m,o)=>put({g,last:[rc2sq(m.fr,m.fc),rc2sq(m.tr,m.tc)],...o});
+  const move=(m)=>{const g=SR.current.g,t=rc2sq(m.tr,m.tc),h=makeMove(fsWhite(g),m);setSel(null);setLit(false);good();
+    if(st.k==='go'){const n=SR.current.n+1;land1({...h,turn:'w',ep:null},m,{n,at:t});
+      if(t===st.to)finish(st.promo?'A new queen!':'There in '+n+(n===1?' move. ':' moves. ')+(n<=way.length?'That is the fewest.':way.length+' are enough.'));return;}
+    if(st.k==='do'){if(fsDoes(st,g,m)){land1(h,m,{});finish(fsDoneSay(st,g,m));return;}
+      const last=SR.current.last;land1(h,m,{busy:true});bad(fsMoveSay(st,g,m),t);later(()=>put({g,last,busy:false}),900);return;}
+    /* play: any move that still wins is accepted; one that lets the king take the queen, or leaves it no move, is shown and taken back */
+    const T=tab.current,s=getStatus(h),n=SR.current.n+1;if(s==='checkmate'){land1(h,m,{n});finish('Checkmate in '+n+' moves!');return;}
+    const a=s==='stalemate'?null:T?mateAnswer(T,h,null):{mv:freeFallbackReply(h),plies:255};const lost=a&&a.mv&&h.board[a.mv.tr][a.mv.tc];
+    if(!a||!a.mv||(T?a.plies===255:lost)){const last=SR.current.last;land1(h,m,{busy:true});bad(!a||!a.mv?'Stalemate: Black has no move left, and it is not check. That is only a draw. Leave the king a square.':'The black king takes your '+(PNAME[(lost||{}).t]||'queen')+' there.',t);later(()=>put({g,last,busy:false}),1100);return;}
+    land1(h,m,{n,busy:true});later(()=>{land1(makeMove(h,a.mv),a.mv,{busy:false,far:T?a.plies:null});},600);};
+  const tap=(s)=>{const X=SR.current;if(!st){return;}if(X.ok){if(X.wait)next();return;}if(X.busy||promo)return;const g=X.g,p=fsAt(g,s);
+    if(['sq','line','men','reach','can','tell'].includes(st.k)){if(X.found.includes(s)&&!tell)return;
+      const ok=st.k==='sq'?s===st.ask[X.i]:right.includes(s);if(!ok){bad(fsTapSay(st,g,s,X.i,li),s);return;}good();
+      if(st.k==='line'){put({found:right});finish(st.line.length>2?'The whole diagonal.':st.line>='a'?'The whole '+st.line+'-file.':'The whole '+({1:'1st',2:'2nd',3:'3rd'}[st.line]||st.line+'th')+' rank.');return;}
+      if(tell){const c=right[0]!==fsKing(g,'b'),i=X.i+1;put({found:[s],busy:true,say:c?'Check, and no way out: checkmate.':'No check, and no move: stalemate, a draw.'});later(()=>{if(i<st.boards.length)put({g:fsGame(st.boards[i]),i,found:[],busy:false,say:null});else finish('All '+i+' right.');},1700);return;}
+      /* a rook, a bishop or a queen passes the squares on its way: they count with the one he taps (the lead's yes, 23 Dec 2026) */
+      const add=[s];if(st.k==='reach'&&'rbq'.includes(fsAt(g,st.at).t)){const [r0,c0]=sq2rc(st.at),[r1,c1]=sq2rc(s);let r=r1-Math.sign(r1-r0),c=c1-Math.sign(c1-c0);while(r!==r0||c!==c0){add.push(rc2sq(r,c));r-=Math.sign(r1-r0);c-=Math.sign(c1-c0);}}
+      const found=[...new Set(X.found.concat(add))];
+      if(st.k==='sq'){const i=X.i+1;put({found,i:Math.min(i,st.ask.length-1)});if(i>=st.ask.length)finish(i>1?'All '+i+' found.':'That is '+s+'.');return;}
+      if(st.k==='men'){const all=right.every(q=>found.includes(q)),i=X.i+(all?1:0);if(i>=st.ask.length){put({found});finish('All '+found.length+' found.');}else put({found,i});return;}
+      put({found});if(found.length>=right.length)finish(right.length>1?'All '+right.length+' found.':'That is the one.');return;}
+    /* a move: first the piece, then the square */
+    const mine=p&&p.c==='w',only=st.k==='go'&&!st.any?X.at:null;
+    if(!sel||(mine&&s!==sel&&!only)){if(!mine){bad(p?'That one is Black\'s. Yours are the white ones.':'First tap the piece you want to move.',s);return;}
+      if(only&&s!==only){bad('Here you move the '+PNAME[fsAt(g,only).t]+'.',s);return;}
+      if(!fsMoves(g,s).length){const [r,c]=sq2rc(s),o=p.t==='p'&&r>0&&g.board[r-1][c];bad(o?'The '+(o.c==='b'?'black ':'')+PNAME[o.t]+' stands right in front of it.':'That '+PNAME[p.t]+' has no move here.',s);return;}
+      good();setSel(s);return;}
+    if(s===sel){setSel(null);return;}
+    const ms=fsMoves(g,sel).filter(m=>rc2sq(m.tr,m.tc)===s);if(!ms.length){bad(fsWhy(g,sel,s,li<5),s);return;}
+    if(ms[0].promo){setPromo(ms);good();return;}move(ms[0]);};
+  /* the eye: what is still to find, or the next move, lit on the board; he still taps it himself */
+  const show=useMemo(()=>{if(!lit||!st||S.ok)return [];if(right.length)return right.filter(s=>!S.found.includes(s));
+    if(st.k==='go'){const a=S.at||st.at,w=fsWay(S.g,a,st.to);return w?[a,w[0]]:[];}
+    if(st.k==='do'){const m=getLegal(fsWhite(S.g)).find(x=>fsDoes(st,S.g,x));return m?[rc2sq(m.fr,m.fc),rc2sq(m.tr,m.tc)]:[];}
+    if(st.k==='play'){const m=tab.current&&!S.busy?mateHint(tab.current,S.g):null;return m?[rc2sq(m.fr,m.fc),rc2sq(m.tr,m.tc)]:[];}return [];},[lit,st,S,right]);
+  const upRef=useRef(null),bRef=useRef(null),belowRef=useRef(null);const [vw,setVw]=useState(()=>({w:window.innerWidth||375,h:window.innerHeight||700}));const [pb,setPb]=useState({cap:Math.min(vw.w,400),up:150});
+  const LB=land?Math.max(176,Math.floor(Math.min(vw.h,vw.w-16-240))):0;   /* the Tactics board's side, sideways and upright: the board stands where it stands there */
+  useLayoutEffect(()=>{const fit=()=>{setVw(v=>(v.w===window.innerWidth&&v.h===window.innerHeight)?v:{w:window.innerWidth,h:window.innerHeight});const u=upRef.current;if(!u||land)return;const root=document.getElementById('root');
+      const n=pageBoard(u.getBoundingClientRect().top+(root?root.scrollTop:0),window.innerHeight-(safeB||0),Math.floor(window.innerWidth));setPb(p=>(p.cap===n.cap&&p.up===n.up)?p:n);};
+    fit();let on=true,r2=0;const r1=requestAnimationFrame(()=>{if(on)fit();r2=requestAnimationFrame(()=>{if(on)fit();});});window.addEventListener('resize',fit);
+    return()=>{on=false;cancelAnimationFrame(r1);cancelAnimationFrame(r2);window.removeEventListener('resize',fit);};},[land,safeB]);
+  const cap=land?LB:pb.cap,sz=cap/8,psz=cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
+  const N=FSTEPS.length,g=S.g||fsGame('8/8/8/8/8/8/8/8');
+  const cell=(r,c)=>{const s=rc2sq(r,c),lt=(r+c)%2===0,p=g.board[r][c],hit=S.found.includes(s),wrong=msg&&msg.s===s,ls=S.last&&S.last.includes(s),star=st&&st.k==='go'&&st.to===s&&!p;
+    const bg=wrong?'#e05a52':hit?'#52b788':sel===s?'#d8b24a':lt?light:dark;
+    return(<div key={s} data-sq={s} data-mark={wrong?'wrong':hit?'found':star?'star':undefined} data-lit={show.includes(s)?'1':undefined} onClick={()=>tap(s)} style={{aspectRatio:'1',background:(ls&&!wrong&&!hit)?('linear-gradient('+HL_LAST+','+HL_LAST+'),'+bg):bg,position:'relative',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}>
+      {show.includes(s)&&<span aria-hidden="true" style={{position:'absolute',inset:'8%',borderRadius:'50%',boxShadow:'0 0 0 3px #2f7fe0, inset 0 0 0 2px rgba(255,255,255,.75)',pointerEvents:'none'}}/>}
+      {c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:lab,fontWeight:700,color:(hit||wrong)?'#fff':lt?'#6b8460':'#d4dccd',pointerEvents:'none'}}>{8-r}</span>}
+      {r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:lab,fontWeight:700,color:(hit||wrong)?'#fff':lt?'#6b8460':'#d4dccd',pointerEvents:'none'}}>{FILES[c]}</span>}
+      {star&&<svg data-ct="fs-star" aria-hidden="true" width={Math.round(sz*.66)} height={Math.round(sz*.66)} viewBox="0 0 24 24" style={{display:'block',pointerEvents:'none'}}><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9 5.7 21.4 7 14.3l-5.2-5 7.1-.9z" fill="#f0c24d" stroke="#5b430c" strokeWidth="1.3" strokeLinejoin="round"/></svg>}
+      {p?<Piece t={p.t} color={p.c} sz={psz}/>:hit?<svg aria-hidden="true" width={Math.round(sz*.5)} height={Math.round(sz*.5)} viewBox="0 0 24 24" style={{display:'block',pointerEvents:'none'}}><path d="M4.5 12.8l5 5L19.8 6.8" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>:null}
+    </div>);};
+  const sqAt=(s)=>()=>{const e=bRef.current&&bRef.current.querySelector('[data-sq="'+s+'"]');if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};};
+  const topAt=()=>{const u=upRef.current,b=u&&u.parentElement&&u.parentElement.querySelector('[data-ct="fs-bar"]');return b?b.getBoundingClientRect().bottom+2:null;},botAt=()=>{const d=belowRef.current,f=d&&d.parentElement&&d.parentElement.querySelector('[data-ct="fs-foot"]');return f?f.getBoundingClientRect().top-2:null;};
+  /* the words of the step as it stands: what he is asked, or what the app has to say, and under it how far he is */
+  const fill=(t)=>st&&st.k==='sq'?t.replace('{sq}',st.ask[S.i]).replace('{f}',st.ask[S.i][0]).replace('{r}',st.ask[S.i][1]):t;
+  const ask=!st?cur.end:st.k==='men'?st.ask[S.i][1]:fill(st.txt),head=st?st.head:'Lesson '+(li+1)+' is done';
+  const count=!st?'':S.ok?S.ok:S.say?S.say:st.k==='go'?(st.promo?'':S.n?S.n+(S.n===1?' move so far':' moves so far'):'It can be done in '+way.length+' moves'):st.k==='do'?'':st.k==='play'?(S.busy&&S.far==null?MATE_WAIT:S.far!=null&&S.far<255?'Checkmate can come in '+((S.far+1)/2)+(S.far>1?' moves':' move'):''):tell?(S.i+1)+' of '+total:total>1?S.found.length+' of '+total+' found':'';
+  const text=S.ok&&st.then?st.then:hint&&st&&!S.ok?<MvHint words={fill(st.hint)}/>:msg?msg.t:ask,ink=msg&&!S.ok&&!hint?'bad':null;
+  const mark=msg&&msg.s?msg.s:sel||(st&&!S.ok?(S.at||(st.k==='can'&&st.at)):null);
+  const goOn=(ct,t,f)=>(<button type="button" data-ct={ct} className="ct-hit44" onClick={(e)=>{e.stopPropagation();f();}} style={{flexShrink:0,height:26,padding:'0 12px',margin:0,borderRadius:13,border:'none',background:'#1d4f91',color:'#fff',fontFamily:'inherit',fontSize:14,fontWeight:800,lineHeight:'26px',cursor:'pointer',whiteSpace:'nowrap'}}>{t+' \u203a'}</button>);
+  const act=!st?(li+1<N?goOn('fs-go','Next lesson',()=>go(li+1,0)):onItalian?goOn('fs-go','Italian Game',onItalian):null):S.wait?goOn('fs-go','Go on',next):null;
+  const under=(count||act||day)?(<div style={{display:'flex',alignItems:'center',gap:8,minHeight:act?28:18,marginTop:2}}><span data-ct="fs-count" role="status" style={{flex:'1 1 auto',minWidth:0,fontWeight:800,color:MVB_INK.ok}}>{!st?(day?'That is today\'s lesson done.':''):(S.ok||S.say?'\u2713 ':'')+count}</span>{act}</div>):null;
+  const bubble=(side)=>bub?(<MvBubble key={li+'-'+si} ct="fs-bubble" label="First steps" closeLabel="Fold the words to one line" small head={head} onClose={()=>setBub(false)} side={side} z={6} sq={mark||undefined} sqAt={mark?sqAt(mark):undefined} topAt={topAt} botAt={botAt}>
+      <div data-ct="fs-txt" data-ink={ink||undefined} style={ink?{color:MVB_INK.bad,fontWeight:600}:undefined}>{text}</div>{under}</MvBubble>)
+    :(<button type="button" data-ct="fs-line" aria-label="Show the whole text" onClick={()=>setBub(true)} style={{position:'absolute',left:0,right:0,...(side?{top:0}:{bottom:4}),height:44,display:'flex',alignItems:'center',gap:8,padding:'0 6px 0 11px',boxSizing:'border-box',background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,color:'rgba(255,255,255,.88)',fontFamily:'inherit',fontSize:14.5,cursor:'pointer',textAlign:'left'}}>
+      <span style={{flex:'1 1 auto',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}><b style={{color:'#f0b429'}}>{head}</b>{count?': '+count:''}</span><span style={{flex:'0 0 auto',fontSize:12,fontWeight:800,color:'var(--ac2)',background:'rgba(20,24,32,.92)',border:'1px solid rgba(255,255,255,.18)',borderRadius:7,padding:'2px 7px'}}>{'more \u25be'}</span></button>);
+  const cells=Array.from({length:64},(_,k)=>{const r=k>>3,c=k&7;return tflip?cell(7-r,7-c):cell(r,c);});
+  const board=(x)=>(<div ref={bRef} data-ct="fs-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741',...x}}>{cells}</div>);
+  /* the choice of a piece on the last rank: the four of the app's own choice, side by side. Another one than the queen is allowed, and the bubble says what is better */
+  const proEl=promo?(<div data-ct="fs-promo" onClick={()=>setPromo(null)} style={{position:'fixed',inset:0,zIndex:9000,background:'rgba(0,0,0,.45)',display:'flex',alignItems:'center',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a piece" style={{background:'#1c2130',border:'1px solid rgba(255,255,255,.16)',borderRadius:16,padding:'12px 14px',textAlign:'center',color:'#fff',maxWidth:'92vw'}}>
+      <div style={{fontSize:15,fontWeight:800,marginBottom:8}}>Your pawn becomes</div><div style={{display:'flex',gap:8,justifyContent:'center'}}>{['q','r','b','n'].map(t=>(<button key={t} type="button" data-ct={'fs-promo-'+t} aria-label={PNAME[t]} onClick={()=>{const m=promo.find(x=>x.promo===t);setPromo(null);if(t!=='q'){bad('That is allowed too. But try the queen: no piece can do more.',rc2sq(m.tr,m.tc));return;}move(m);}} style={{width:52,height:52,padding:0,borderRadius:12,background:dark,border:'1px solid rgba(255,255,255,.3)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><Piece t={t} color="w" sz={38}/></button>))}</div></div></div>):null;
+  const pickEl=pick?(<div data-ct="fs-pick" onClick={()=>setPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a lesson" style={{width:'100%',maxWidth:440,maxHeight:'80vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxSizing:'border-box',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{'First steps, '+done.length+' of '+N+' done'}</span><button data-ct="fs-pick-close" onClick={()=>setPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
+      {FSTEPS.map((x,k)=>(<button key={k} data-ct="fs-pick-row" data-on={k===li?'1':undefined} data-done={done.includes(k)?'1':undefined} onClick={()=>go(k,0)} aria-label={(k+1)+'. '+x.n+(done.includes(k)?', done':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'3px 12px',boxSizing:'border-box',borderRadius:10,background:k===li?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:k===li?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,lineHeight:1.2,cursor:'pointer',textAlign:'left'}}>
+        <span style={{width:22,flexShrink:0,color:'rgba(255,255,255,.62)'}}>{k+1}</span><span style={{flex:1,minWidth:0}}>{x.n}</span><span aria-hidden="true" style={{width:18,flexShrink:0,textAlign:'right',color:'#6fce97',fontWeight:800}}>{done.includes(k)?'\u2713':''}</span></button>))}</div></div>):null;
+  const icons=(<><RowBtn ct="fs-hint" label="Hint" dis={!st||!!S.ok} hot={hint} onClick={()=>{setMsg(null);setHint(h=>!h);setBub(true);}}><RowIcon name="hint"/></RowBtn><RowBtn ct="fs-show" label="Show me" dis={!st||!!S.ok} hot={lit} onClick={()=>setLit(v=>!v)}><RowIcon name="show"/></RowBtn><RowBtn ct="fs-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>);
+  const mid=(<><span data-ct="fs-count-txt" style={{fontSize:15,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{'Lesson '+(li+1)+' of '+N}<span aria-hidden="true" style={{fontSize:12,marginLeft:4}}>{'\u25be'}</span></span><span style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap'}}>First steps</span></>);
+  const nav=(<NavRow3 ct="fs-count-row" style={land?undefined:{marginTop:6}} prev={{ct:'fs-prev',label:li?'Previous lesson: '+FSTEPS[li-1].n:'Previous lesson (this is the first)',dis:!li,onClick:()=>go(li-1,0)}} next={{ct:'fs-next',label:li+1<N?'Next lesson: '+FSTEPS[li+1].n:'Next lesson (this is the last)',dis:li+1>=N,onClick:()=>go(li+1,0)}} midCt="fs-count-box" midLabel={'Lesson '+(li+1)+' of '+N+', '+cur.n+': choose a lesson'} midClick={()=>setPick(true)} mid={mid}/>);
+  const font={fontFamily:"'Segoe UI',system-ui,sans-serif"},bar=(x)=>(<div data-ct="fs-bar" style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,boxSizing:'border-box',flexShrink:0,...x}}><TopBack ct="fs-back" onClick={onBack}/><div data-ct="top-title" style={TOP_TITLE}>First steps</div><TopMenu ct="fs-menu" onClick={onMenu}/></div>);
+  if(land)return(<div data-ct="fs-land" style={{width:'100%',...font,display:'grid',gridTemplateColumns:LB+'px minmax(0,520px)',justifyContent:'center',gridTemplateRows:'auto minmax(0,1fr) auto',columnGap:12,height:LB}}>{pickEl}{proEl}
+      {bar({gridColumn:2,minWidth:0,marginBottom:6})}{board({gridColumn:1,gridRow:'1 / -1',alignSelf:'start'})}
+      <div ref={belowRef} data-ct="fs-below" style={{gridColumn:2,gridRow:2,minWidth:0,minHeight:0,position:'relative'}}>{bubble(true)}</div>
+      <div data-ct="fs-foot" style={{gridColumn:2,gridRow:3,minWidth:0,display:'flex',flexDirection:'column',gap:6,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}><div data-ct="fs-row" style={{display:'flex',gap:6,height:44,flexShrink:0}}>{icons}</div>{nav}</div></div>);
+  return(<div style={{width:'100%',...font}}>{pickEl}{proEl}
+    {bar({padding:'0 '+TOP_EDGE+'px',width:'100vw',marginLeft:'calc(50% - 50vw)'})}
+    <div ref={upRef} data-ct="fs-above" style={{height:pb.up,marginTop:6,position:'relative',boxSizing:'border-box',padding:'0 4px'}}>{!bub&&bubble(false)}</div>
+    <div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}>{bub&&<div data-ct="fs-bubble-at" style={{position:'absolute',left:0,right:0,top:0,height:0,zIndex:6}}>{bubble(false)}</div>}{board()}</div>
+    <div ref={belowRef} style={{marginTop:8,padding:'0 4px'}}><div data-ct="fs-row" style={{display:'flex',gap:8,minHeight:ACT_H}}>{icons}</div>{nav}</div>
+  </div>);
+}
+
 // Achievements: unlocked permanently once their test passes against the player's stats.
 const ACHV=[
   {id:'pz1',ic:'🧩',name:'First Solve',desc:'Solve your first puzzle',test:s=>s.pz>=1},
@@ -9132,7 +9415,7 @@ function AppMain(){
   const [libDown,setLibDown]=useState(_libDown);const libWantRef=useRef(null);
   useEffect(()=>{const f=(d)=>setLibDown(d);_libWatch.add(f);f(_libDown);return()=>{_libWatch.delete(f);};},[]);
   const libLeave=()=>{libWantRef.current=null;setLibWait(false);};
-  const libNeed=!libReady&&((!homeScreen&&mode==='learn')||libWait);
+  const libNeed=!libReady&&((!homeScreen&&mode==='learn'&&learnGroup!=='first'/* LS30: its ten lessons are in the app itself */)||libWait);
   useEffect(()=>{if(!libNeed)return;libLoad();const t=setInterval(()=>{if(!document.hidden)libLoad('quiet');},LIB_AGAIN_MS);return()=>clearInterval(t);},[libNeed]);
   useEffect(()=>{if(_libReady){setLibReady(true);return;}let dead=false;const go=()=>{libLoad().then(()=>{if(dead)return;setLibReady(true);setCoachTargets(t=>{const m=migSlate(t);return (m.length===t.length&&m.every((x,i)=>x===t[i]))?t:m;});});};
     let r1=0,r2=0;try{r1=requestAnimationFrame(()=>{r2=requestAnimationFrame(()=>setTimeout(go,0));});}catch(e){setTimeout(go,50);}
@@ -9774,6 +10057,8 @@ function AppMain(){
      lesson is one too: after one lesson and no puzzle Home said 1 of 3, Puzzles 1 / 5 and the coach four more puzzles. Every screen that shows the day's goal or the day
      streak reads it here: L the lesson, P1 and P2 the two puzzles, n how many of the three are done, left what is still to do, in words. ct_daily.count is still kept and
      shown nowhere. */
+  /* LS30: a finished lesson of First steps is the day's lesson, once a day, as any other lesson is (Daily 3). True when it was this one that did it */
+  const firstDone=(l)=>{const d=daily3Ref.current,had=!!(d&&d.date===dstr(new Date())&&d.lesson>=1);bumpDaily('lesson');return !had;};
   const today3=()=>{const d=(daily3&&daily3.date===dstr(new Date()))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
     return {L,P1,P2,n,done:n===3,streak:(daily&&daily.streak)||0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ')};};
   /* HM19 (#557, batch 18 B13; jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23, the review screens reader's finding 14): NO LESSON
@@ -10511,7 +10796,7 @@ function AppMain(){
   const evalAbove=evalUnder&&!wide&&((vp.h/Math.max(1,vp.w))>=EVAL_ABOVE_MIN_RATIO||playUp||(vp.w>440&&vp.h-328>=vp.w-22));
   const evalTop=!wide&&(evalAbove||revStream);   /* the horizontal bar above the board: portrait only */
   const pzRail=wide&&mode==='puzzle'&&(pzView==='browse'||pzView==='online');
-  const trPage=mode==='learn'&&(learnGroup==='tactics'||learnGroup==='notation')&&openIdx===null;   /* batch 18 LS20: the notation page is a board page as Tactics & Strategy is - its own top row, no tab bar, edge to edge upright, the board at the full height sideways */
+  const trPage=mode==='learn'&&(learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')&&openIdx===null;   /* batch 18 LS20: the notation page is a board page as Tactics & Strategy is - its own top row, no tab bar, edge to edge upright, the board at the full height sideways */
   const tacRail=wide&&trPage;   /* #550 BSA-L-01: sideways Tactics & Strategy - the tab bar is the right rail, the board the full height */
   const sideRail=pzRail||tacRail;
   const boardNoTabs=!homeScreen&&((mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||trPage);   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
@@ -20960,7 +21245,7 @@ function AppMain(){
       </div>);})()}
 
       {/* ── Learn controls ── */}
-      {mode==='learn'&&(<div style={{marginTop:(!wide&&trPage)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation')?_npW(boardPx):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
+      {mode==='learn'&&(<div style={{marginTop:(!wide&&trPage)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?_npW(boardPx):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
         {openIdx!==null?(
           (()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;
             const nav=(on)=>({...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),opacity:on?1:.35,cursor:on?'pointer':'default'});
@@ -20971,7 +21256,7 @@ function AppMain(){
               {wide?<div style={{fontFamily:"var(--head)",fontSize:'clamp(20px,5.2vw,28px)',color:'#fff',fontWeight:700,letterSpacing:.3,lineHeight:1.12}}>What do you want to learn?</div>:<div style={{fontSize:'clamp(15px,4vw,16px)',color:'rgba(255,255,255,.88)',fontWeight:700,lineHeight:1.25}}>What do you want to learn?</div>}{/* #550 FMT-A-01: upright the title is the top row's 'Discover'; the question stays as the first line */}
               <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)',marginTop:4}}>{LIB.length?(LIB.length+' lessons, taught move by move'):'\u00a0' /* batch 17 SP1: never '0 lessons' while the library loads */}</div>
             </div>
-            <div ref={discGridRef} data-ct="discover-tiles" style={{display:'grid',gridTemplateColumns:pageRail?'repeat(5,1fr)':'1fr 1fr',rowGap:6,columnGap:10,width:'100%',maxWidth:pageRail?560:380,margin:'0 auto',...(discRowH?{gridTemplateRows:discRowH+'px '+discRowH+'px auto'}:null)}}>
+            <div ref={discGridRef} data-ct="discover-tiles" style={{display:'grid',gridTemplateColumns:pageRail?'repeat(6,1fr)':'1fr 1fr',rowGap:6,columnGap:10,width:'100%',maxWidth:pageRail?560:380,margin:'0 auto',...(discRowH?{gridTemplateRows:discRowH+'px '+discRowH+'px auto'}:null)}}>
               {[{key:'openings',label:'Openings',icon:'🚀',tint:['#3b82f6','#1d4ed8']},{key:'gambits',label:'Gambits & Traps' /* batch 18 LS21 (the app audit's A5-13): the page it opens and a lesson's count box say the same */,icon:'⚔️',tint:['#ef4444','#b91c1c']},{key:'endgames',label:'Endgames',icon:'👑',tint:['#a855f7','#7c3aed']},{key:'tactics',label:'Tactics & strategy',icon:'💡',tint:['#10b981','#047857'],isNew:true}].map((t,gi)=>{const n=t.isNew?null:LIB.filter(o=>groupOf(o.cat)===t.key).length;if(!t.isNew&&!n)return null;return(
                 <button key={t.key} onClick={()=>setLearnGroup(t.key)} style={{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:pageRail?'flex-start':'center',color:'inherit'}}>
                   <div style={{position:'relative',height:(discRowH?_discIc:76),aspectRatio:'1',minHeight:0,borderRadius:22,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:10,fontSize:(discRowH?Math.round(_discIc/2):38),lineHeight:1,background:`linear-gradient(150deg,${t.tint[0]},${t.tint[1]})`,border:SK.trim?`1.5px solid ${SK.trim}`:'none',boxShadow:`0 5px 0 rgba(0,0,0,.26),0 12px 20px ${t.tint[1]}55,inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 9px rgba(0,0,0,.26)`,animation:'iconpop .5s cubic-bezier(.34,1.56,.64,1) both',animationDelay:`${gi*0.07}s`,...(DISC_SETS[SK.key]&&DISC_SETS[SK.key].svg[t.key]?{...DISC_SETS[SK.key].tile,background:'none',border:'none'}:null)}}>{DISC_SETS[SK.key]&&DISC_SETS[SK.key].svg[t.key]?<span data-ct={'disc-ic-'+t.key} data-set={DISC_SETS[SK.key].set} style={{display:'block',width:'100%',height:'100%'}} dangerouslySetInnerHTML={{__html:DISC_SETS[SK.key].svg[t.key]}}/>:t.icon}</div>
@@ -20981,21 +21266,22 @@ function AppMain(){
               {/* batch 18 HM10 (jobs/the-coach-shows-its-three-free-looks-2026-12-23; his pick B on Desk question 255, Wed 23 Dec 2026: 'Read chess notation gets its own tile on
                   Discover'): the page's only door was a row on the Coach, which shuts after three free looks. Upright it takes the width under the four, so no tile sits
                   alone in a row; sideways it is the fifth in the row. The four give up its height (the measure above), so the page still ends above the tab bar. */}
-              <button ref={discNoteRef} onClick={()=>setLearnGroup('notation')} style={pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
-                :{gridColumn:'1 / -1',width:'100%',background:'transparent',border:'none',padding:'6px 8px',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',justifyContent:'center',gap:13,color:'inherit'}}>
-                {(()=>{const set=DISC_SETS[SK.key];const svg=set&&set.svg.notation;const sz=pageRail?76:(vp.h<620?52:64);return(
-                <div style={{flexShrink:0,position:'relative',height:sz,width:sz,borderRadius:pageRail?22:18,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:pageRail?10:0,fontSize:Math.round(sz/2),lineHeight:1,background:'linear-gradient(150deg,#f59e0b,#b45309)',border:SK.trim?`1.5px solid ${SK.trim}`:'none',boxShadow:'0 5px 0 rgba(0,0,0,.26),0 12px 20px #b4530955,inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 9px rgba(0,0,0,.26)',animation:'iconpop .5s cubic-bezier(.34,1.56,.64,1) both',animationDelay:'.28s',...(svg?{...set.tile,background:'none',border:'none'}:null)}}>{svg?<span data-ct="disc-ic-notation" data-set={set.set} style={{display:'block',width:'100%',height:'100%'}} dangerouslySetInnerHTML={{__html:svg}}/>:'🔤'}</div>);})()}
+              {(()=>{const tile=(t)=>{const set=DISC_SETS[SK.key],svg=set&&set.svg[t.k],sz=pageRail?76:(vp.h<620?44:52);return(   /* LS31 (batch 18; his pick A on question 277, 'beside the notation guide'): First steps stands beside it, two small tiles in the one row; sideways the six stand in one row */
+              <button key={t.k} data-ct={'disc-'+t.k} onClick={()=>setLearnGroup(t.k)} style={pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
+                :{minWidth:0,background:'transparent',border:'none',padding:'6px 2px',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',justifyContent:'center',gap:vp.w<360?8:10,color:'inherit'}}>
+                <div style={{flexShrink:0,position:'relative',height:sz,width:sz,borderRadius:pageRail?22:16,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:pageRail?10:0,fontSize:Math.round(sz/2),lineHeight:1,background:`linear-gradient(150deg,${t.tint[0]},${t.tint[1]})`,border:SK.trim?`1.5px solid ${SK.trim}`:'none',boxShadow:`0 5px 0 rgba(0,0,0,.26),0 12px 20px ${t.tint[1]}55,inset 0 2px 0 rgba(255,255,255,.45),inset 0 -5px 9px rgba(0,0,0,.26)`,animation:'iconpop .5s cubic-bezier(.34,1.56,.64,1) both',animationDelay:'.28s',...(svg?{...set.tile,background:'none',border:'none'}:null)}}>{svg?<span data-ct={'disc-ic-'+t.k} data-set={set.set} style={{display:'block',width:'100%',height:'100%'}} dangerouslySetInnerHTML={{__html:svg}}/>:t.icon}</div>
                 <div style={{minWidth:0}}>
-                  <div style={{color:'rgba(255,255,255,.98)',fontSize:pageRail?16:'clamp(15px,4.1vw,18px)',fontWeight:800,marginBottom:2,letterSpacing:.2}}>Read chess notation</div>
-                  <div style={{color:'rgba(255,255,255,.62)',fontSize:'clamp(12px,2.6vw,12.5px)',lineHeight:1.3}}>{pageRail?'The basics':'Squares, pieces & move symbols'}</div>
+                  <div style={{color:'rgba(255,255,255,.98)',fontSize:pageRail?16:15,fontWeight:800,marginBottom:2,letterSpacing:pageRail?.2:0,lineHeight:pageRail?undefined:1.15}}>{t.label}</div>
+                  <div style={{color:'rgba(255,255,255,.62)',fontSize:'clamp(12px,2.6vw,12.5px)',lineHeight:1.3}}>{pageRail?t.short:t.sub}</div>
                 </div>
-              </button>
+              </button>);};const two=[tile({k:'first',icon:'\u{1F463}',tint:['#38bdf8','#0369a1'],label:'First steps',sub:'How the pieces move',short:'New to chess'}),tile({k:'notation',icon:'\u{1F524}',tint:['#f59e0b','#b45309'],label:'Read chess notation',sub:'Squares, pieces & move symbols',short:'The basics'})];
+                return pageRail?two:<div ref={discNoteRef} data-ct="disc-small" style={{gridColumn:'1 / -1',display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:10}}>{two}</div>;})()}
             </div>
           </div>
-        ):(learnGroup==='tactics'||learnGroup==='notation')?(
+        ):(learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?(
           <div style={tacRail?{position:'fixed',left:_safeX('left',_tacPad),top:0,bottom:0,right:_safeX('right',_tacPad+8) /* batch 18 LY30 (his 263 B): 8 before the right strip, not 8 from the window's edge - Menu, Flip and Next stood up to 39 points in it on his phone. The board is the height of the window (LB) and does not move; the column gives the room (370 to 323), so Previous and Next draw their triangles alone, by his 239 rule. Gate 466 */,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
             {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
-            {learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
+            {learnGroup==='first'?<FirstSteps light={TH.light} dark={TH.dark} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)} onSheet={setNavKid} onDone={firstDone} onItalian={null}/>:learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
           </div>
         ):learnGroup==='train'?((()=>{
           const trainable=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});
