@@ -1,0 +1,35 @@
+{
+ "job": "entering-review-refreshes-every-listed-account-each-time-2026-12-21",
+ "about": "Batch 18 B1, RV48. Gate 423: with three listed accounts (cc his, cc followed, Lichess) and an empty box, opening Review refreshes all three (one walk each, counted as requests on a stubbed network) and merges their new games; Home and Review again, or a reload, inside 5 minutes asks nothing; with the clock driven 6 minutes on, it asks all three again; the Add games row's download and the box's own Fetch with the box empty refresh all three; nothing is said on screen. With the box typed, the same, the typed account included on a later opening. Geometries kunal761 and 320x568 (the typed story at kunal761 only). NOT COVERED: the cloud-sync path, a failing account inside a round (gate 61 A24e), his phone.",
+ "gate": "gates/regress/423-opening-review-refreshes-every-listed-account.js",
+ "env": {},
+ "checks": [
+  "TC-RV48-[a-g] "
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "kunal761", "match": "^kunal761: " },
+  { "name": "320x568", "match": "^se: " }
+ ],
+ "breaks": [
+  {
+   "name": "one-account-a-round",
+   "patch": "breaks/423-one-account-a-round.diff",
+   "why": "the refresh round takes only the first due account, the one-account rule put back",
+   "mustFailIn": ["kunal761", "320x568"]
+  },
+  {
+   "name": "no-cool-down",
+   "patch": "breaks/423-no-cool-down.diff",
+   "why": "the 5-minute cool-down is 0, so hopping in and out of Review repeats every call",
+   "mustFailIn": ["kunal761", "320x568"]
+  },
+  {
+   "name": "empty-box-download-asks-for-a-name",
+   "patch": "breaks/423-empty-box-download-asks-for-a-name.diff",
+   "why": "the download buttons with an empty box do as before: the row's only opens the row and the box's asks for a username",
+   "mustFailIn": ["kunal761", "320x568"]
+  }
+ ],
+ "timeoutSec": 2400
+}

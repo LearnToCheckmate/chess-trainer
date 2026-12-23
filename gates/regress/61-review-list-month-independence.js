@@ -1345,13 +1345,13 @@ async function blockA10(){
   }
   {
     // TC-R175 (#549 antagonist A final read, A1-F): A FOLLOWED ACCOUNT REMOVED DURING ITS QUIET REFRESH STAYS REMOVED. The once-a-day
-    // follow refresh (A24) walks one stale account with no busy state, so the chip's x stays enabled; pre-fix, acctStore re-added the
+    // follow refresh (A24; every listed account due since RV48) walks with no busy state, so the chip's x stays enabled; pre-fix, acctStore re-added the
     // account when the walk ended (antagonist A: ct_accts [a] after the tap, [a,c] after the walk, 60 games back). Every month request
     // is held DELAY ms by a route registered after the stub, so the tap lands inside the walk.
     const FA='gatefollowa',FC='gatefollowc',FAID='cc:'+FA,FCID='cc:'+FC,HR=3600e3,NOW=Date.now(),DELAY=4000;
     const held=(who)=>[30,29,28].map(d=>({src:'cc',acct:who,pgn:'[Event "Live Chess"]\n[Site "Chess.com"]\n[White "'+who+'"]\n[Black "'+who+'_held'+d+'"]\n[Result "1-0"]\n\n'+MOVES+'\n',white:who,black:who+'_held'+d,wr:'win',tc:'blitz',date:Date.UTC(2026,7,d,12,0,0)}));
     const state={seed:'c',hits:[],refuse:false};
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_acctask_swept:'1',ct_accts:[FAID,FCID],ct_acctgames:{[FAID]:held(FA),[FCID]:held(FC)},ct_acctfresh:{[FCID]:{ok:NOW-50*HR,at:NOW-50*HR},[FAID]:{ok:NOW-2*HR,at:NOW-2*HR}}},name:'remove-mid-walk'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_acctask_swept:'1',ct_accts:[FAID,FCID],ct_acctgames:{[FAID]:held(FA),[FCID]:held(FC)},ct_acctfresh:{[FCID]:{ok:NOW-50*HR,at:NOW-50*HR},[FAID]:{ok:NOW,at:NOW}}},name:'remove-mid-walk'});   /* RV48 (batch 18): FA fetched just now, inside the 5-minute cool-down, so FC's walk is the only one (was 2h under the one-a-day rule) */
     await stub(b,state);
     const asked=[];   // month requests as they ARRIVE (the stub records a hit only when the held request reaches it)
     await b.ctx.route(/api\.chess\.com.*games\/\d{4}\/\d{2}$/,async(route)=>{asked.push(route.request().url().replace('https://api.chess.com/pub/player/',''));await new Promise(r=>setTimeout(r,DELAY));await route.fallback();});
@@ -1380,7 +1380,11 @@ async function blockA10(){
 
   {
     // ── A24 TC-R141 / TC-R142 #549 item (103), jobs/follow-a-player-not-reimport-2026-09-23, work[3]: A FOLLOWED PLAYER IS
-    //    REFRESHED ON OPEN, ONE ACCOUNT PER OPEN, ONLY WHEN STALE. Before this the auto-fetch on entering Review asked only for
+    //    REFRESHED ON OPEN. RE-KEYED BY batch 18 RV48 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21): the rule
+    //    was ONE ACCOUNT PER OPEN, ONLY WHEN OVER A DAY OLD; it is now EVERY LISTED ACCOUNT ON EVERY OPEN, skipping only one fetched or tried in
+    //    the last 5 minutes. So: the fresh account is stamped 1 minute old (was 2h); launch 1 asks BOTH stale ones (A24b); launch 2 ages the
+    //    30h one's stamp to 6 minutes and fails it (A24d/e); launch 3 asks none (A24f); launch 4 ages the fresh one to 6 minutes (A24g). Gate 423
+    //    owns the new rule's own story (three accounts, the cool-down inside one launch, the empty box's download). The old text follows. Before this the auto-fetch on entering Review asked only for
     //    the account typed in the username box, so another stored account (peter-patzer in Kunal's own words) changed only
     //    when he typed it in and fetched again. The seed: the box account gateacct1 with nothing held, and three followed
     //    accounts holding 3 games each (Aug 28-30) whose last fetch (ct_acctfresh) is 2h, 30h and 50h old. Launch 1 must ask
@@ -1391,7 +1395,7 @@ async function blockA10(){
     const NOW=Date.now(), HR=3600*1000, FA='gatefollowa', FB='gatefollowb', FC='gatefollowc';
     const heldRow=(who,d)=>({src:'cc',acct:who,pgn:'[Event "Live Chess"]\n[Site "Chess.com"]\n[White "'+who+'"]\n[Black "'+who+'_held'+d+'"]\n[Result "1-0"]\n\n'+MOVES+'\n',white:who,black:who+'_held'+d,wr:'win',tc:'blitz',date:Date.UTC(2026,7,d,12,0,0)});
     const seedG={};[FA,FB,FC].forEach(w=>{seedG['cc:'+w]=[30,29,28].map(d=>heldRow(w,d));});
-    const fresh={['cc:'+FA]:{ok:NOW-2*HR,at:NOW-2*HR},['cc:'+FB]:{ok:NOW-30*HR,at:NOW-30*HR},['cc:'+FC]:{ok:NOW-50*HR,at:NOW-50*HR}};
+    const fresh={['cc:'+FA]:{ok:NOW-60e3,at:NOW-60e3},['cc:'+FB]:{ok:NOW-30*HR,at:NOW-30*HR},['cc:'+FC]:{ok:NOW-50*HR,at:NOW-50*HR}};
     const state={seed:'c',hits:[],refuse:false};
     const b=await L.launch({geo:'kunal761',store:{ct_ccuser:ACCTS[0],ct_accts:JSON.stringify(['cc:'+FA,'cc:'+FB,'cc:'+FC]),ct_acctgames:JSON.stringify(seedG),ct_acctfresh:JSON.stringify(fresh)},name:'follow-refresh'});
     await stub(b,state);
@@ -1408,29 +1412,30 @@ async function blockA10(){
     // AT LEAST 3, not exactly: a build that refreshes every stale account grows FB too, and that must reach A24b and go red THERE
     if(L.say(asked(hs1,ACCTS[0])>=2&&n(r1.idbMap,FA)>=3&&n(r1.idbMap,FB)>=3&&n(r1.idbMap,FC)>=3,'A24-0 vacuity '+tag+': the box account was walked and the three seeded followed accounts are held (at least their 3 seeded games each) in the store',{boxRequests:asked(hs1,ACCTS[0]),held:{[FA]:n(r1.idbMap,FA),[FB]:n(r1.idbMap,FB),[FC]:n(r1.idbMap,FC)},store:r1.storeFrom})){
       L.say(w1.ok&&asked(hs1,FC)===3&&n(r1.idbMap,FC)===63,'A24a '+tag+': the STALEST followed account (last fetched 50h ago) is refreshed on open without being typed in - its index, Sep and Aug asked (3 requests, the walk stops at its newest held game) and Sep\'s 60 games added to the 3 it held (63)',{requests:asked(hs1,FC),held:n(r1.idbMap,FC),expect:63,waited:w1.ok});
-      L.say(asked(hs1,FB)===0&&asked(hs1,FA)===0,'A24b '+tag+': ONE ACCOUNT PER OPEN - the other stale account (30h) is not asked this launch, and the fresh one (2h) is not asked',{[FB+' (30h)']:asked(hs1,FB),[FA+' (2h)']:asked(hs1,FA)});
+      L.say(asked(hs1,FB)===3&&n(r1.idbMap,FB)===63&&asked(hs1,FA)===0,'A24b '+tag+': EVERY LISTED ACCOUNT DUE (RV48) - the other stale account (30h) is refreshed on the same open (3 requests, 63 held), and the one fetched a minute ago is not asked',{[FB+' (30h)']:asked(hs1,FB),heldB:n(r1.idbMap,FB),[FA+' (1 min)']:asked(hs1,FA)});
       const keep1=(r1.idbMap['cc:'+FC]||[]).filter(g=>/_held\d+$/.test(g.black||'')).length;
       L.say(keep1===3,'A24c '+tag+': the refresh merged - the 3 games the followed account held are all still held',{heldKept:keep1});
-      // launch 2: the next-stalest is refreshed, and its every request fails
-      // what FB holds going in: A24e compares against THIS, so a build that already refreshed FB a launch early reds A24b and A24d and not A24e
+      // launch 2: FB's stamp aged past the 5-minute cool-down, and its every request fails (RV48: was "the next-stalest", one a launch)
+      // what FB holds going in: A24e compares against THIS
       const heldB=n(r1.idbMap,FB);
+      await b.page.evaluate(([id,t])=>{const o=JSON.parse(localStorage.getItem('ct_acctfresh')||'{}');o[id]={ok:t,at:t};localStorage.setItem('ct_acctfresh',JSON.stringify(o));},['cc:'+FB,Date.now()-6*60e3]);
       const h2=state.hits.length;state.failWho=FB;
       await b.open();await b.tile('Review');await b.settle(1800);await rowsSettled(b,1);
       await until(M=>false,4000);
       const hs2=state.hits.slice(h2);const r2=await READ(b);
-      L.say(asked(hs2,FB)>=1&&asked(hs2,FC)===0&&asked(hs2,FA)===0,'A24d '+tag+': the next launch refreshes the NEXT stalest (30h) and not the one refreshed a launch ago',{[FB]:asked(hs2,FB),[FC]:asked(hs2,FC),[FA]:asked(hs2,FA)});
+      L.say(asked(hs2,FB)>=1&&asked(hs2,FC)===0&&asked(hs2,FA)===0,'A24d '+tag+': the next launch refreshes the account last fetched 6 minutes ago and not those fetched inside 5 minutes (RV48)',{[FB]:asked(hs2,FB),[FC]:asked(hs2,FC),[FA]:asked(hs2,FA)});
       L.say(!ERR_RE.test(r2.body||'')&&heldB>=3&&n(r2.idbMap,FB)>=heldB,'TC-R142 A24e '+tag+': A REFRESH HE DID NOT ASK FOR FAILS QUIETLY - the followed account answering 503 puts no error sentence on the Review screen, and every game it held going in stays',{errorOnScreen:((r2.body||'').match(ERR_RE)||['none'])[0],heldBefore:heldB,held:n(r2.idbMap,FB)});
-      // launch 3: every followed account was touched inside a day (FB's failed try counts), so none is asked
+      // launch 3: every followed account was touched inside 5 minutes (FB's failed try counts), so none is asked
       const h3=state.hits.length;state.failWho=null;
       await b.open();await b.tile('Review');await b.settle(1800);await rowsSettled(b,1);await until(M=>false,4000);
       const hs3=state.hits.slice(h3);
-      L.say(asked(hs3,FA)+asked(hs3,FB)+asked(hs3,FC)===0&&asked(hs3,ACCTS[0])>=1,'A24f '+tag+': ONLY WHEN STALE - with every followed account touched inside a day (a failed try counts, so a failing account cannot take the slot every launch) no followed account is asked; the box account still is',{followed:{[FA]:asked(hs3,FA),[FB]:asked(hs3,FB),[FC]:asked(hs3,FC)},box:asked(hs3,ACCTS[0])});
-      // launch 4: the 2h account's stamp aged past a day
-      await b.page.evaluate(([id,t])=>{const o=JSON.parse(localStorage.getItem('ct_acctfresh')||'{}');o[id]={ok:t,at:t};localStorage.setItem('ct_acctfresh',JSON.stringify(o));},['cc:'+FA,Date.now()-25*HR]);
+      L.say(asked(hs3,FA)+asked(hs3,FB)+asked(hs3,FC)===0&&asked(hs3,ACCTS[0])>=1,'A24f '+tag+': ONLY WHEN DUE - with every followed account touched inside 5 minutes (a failed try counts, so a failing account is not asked on every open) no followed account is asked; the box account still is, once a launch',{followed:{[FA]:asked(hs3,FA),[FB]:asked(hs3,FB),[FC]:asked(hs3,FC)},box:asked(hs3,ACCTS[0])});
+      // launch 4: the fresh account's stamp aged past the 5-minute cool-down (RV48: was 25h, past a day)
+      await b.page.evaluate(([id,t])=>{const o=JSON.parse(localStorage.getItem('ct_acctfresh')||'{}');o[id]={ok:t,at:t};localStorage.setItem('ct_acctfresh',JSON.stringify(o));},['cc:'+FA,Date.now()-6*60e3]);
       const h4=state.hits.length;
       await b.open();await b.tile('Review');await b.settle(1800);await rowsSettled(b,1);await until(M=>false,4000);
       const hs4=state.hits.slice(h4);const r4=await READ(b);
-      L.say(asked(hs4,FA)>=1&&n(r4.idbMap,FA)===63,'A24g '+tag+': and once that account\'s last fetch is more than a day old (25h) it is refreshed too, adding its 60 new games',{requests:asked(hs4,FA),held:n(r4.idbMap,FA)});
+      L.say(asked(hs4,FA)>=1&&n(r4.idbMap,FA)===63,'A24g '+tag+': and once that account\'s last fetch is more than 5 minutes old (6 min) it is refreshed too, adding its 60 new games',{requests:asked(hs4,FA),held:n(r4.idbMap,FA)});
       L.say(b.errs.length===0,'A24h '+tag+': zero app errors',b.errs.slice(0,3));
     }
     await b.close();

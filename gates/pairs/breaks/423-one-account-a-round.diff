@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d6c3c869..5ea48c5d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11180,5 +11180,5 @@ function AppMain(){
+         await acctReady();
+         const order=listed().filter(x=>x in (acctGamesRef.current||{}));
+-        for(const id of acctDue(order,sk,Date.now(),cool)){
++        for(const id of acctDue(order,sk,Date.now(),cool).slice(0,1)){
+           if(listed().indexOf(id)<0)continue;   // removed from the Accounts sheet while an earlier walk ran
+           const user=id.slice(id.indexOf(':')+1);
