@@ -3588,7 +3588,7 @@ As a player who began with puzzles or with my own games, the day's lesson is one
 - Once I have started a lesson nothing changes. (TC-HM19e)
 
 ### US-R351 A day streak that has ended is not shown as if I still had it
-*Added in batch 18 (#557, builder seat B13), jobs/an-ended-day-streak-is-not-shown-2026-12-23 (HM20), seen while the one daily goal was built (PZ16): two days after my last lesson or puzzle Home said "7-day streak" and "any one keeps your streak", Puzzles and the coach said it too, and the next puzzle made it "1-day streak".*
+*Added in batch 18 (#557, builder seat B13), jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23 (HM20), seen while the one daily goal was built (PZ16): two days after my last lesson or puzzle Home said "7-day streak" and "any one keeps your streak", Puzzles and the coach said it too, and the next puzzle made it "1-day streak".*
 As a player with a day streak, I see it while I can still keep it, and not after.
 - On a day that has its lesson or puzzle, and on the day after, Home, Puzzles and the coach show my streak; on the day after Home also says it is at risk. (TC-HM20a, TC-HM20b)
 - From the second day on it is gone from all three, and Home's card says "Start a streak". (TC-HM20c, TC-HM20d, TC-HM20f)

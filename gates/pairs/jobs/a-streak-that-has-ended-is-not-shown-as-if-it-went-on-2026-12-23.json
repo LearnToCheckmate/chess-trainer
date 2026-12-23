@@ -1,5 +1,5 @@
 {
- "job": "an-ended-day-streak-is-not-shown-2026-12-23",
+ "job": "a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23",
  "about": "HM20 (#557, batch 18 B13; seen while PZ16 was built, the lead's word of 23 Dec): the day streak on Home, Puzzles and the coach counts only while it stands, that is while its last day is today or yesterday; after that Home's card says Start a streak. Gate 537, every line, in New York's time zone: his phone (375x761 with 51,31) reads the three screens with the last day today, yesterday, two, three and forty days back, solves a puzzle by hand and passes his midnight with the app open; 320x568, 812x375 with his real side insets and 1280x800 read today and two days back. NOT COVERED: a phone carried to another time zone, and his look on his phone.",
  "gate": "gates/regress/537-an-ended-day-streak-is-not-shown.js",
  "checks": [

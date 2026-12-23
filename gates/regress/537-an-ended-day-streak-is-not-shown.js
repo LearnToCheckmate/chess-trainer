@@ -3,7 +3,7 @@
 // review's workers off.
 // gates/regress/537-an-ended-day-streak-is-not-shown.js - A DAY STREAK IS SHOWN WHILE IT STANDS, AND NOT AFTER. TC-HM20a..g, US-R351.
 //
-// WHY [#557 HM20, batch 18 B13; jobs/an-ended-day-streak-is-not-shown-2026-12-23, seen while PZ16 was built]: two days after his last lesson or puzzle Home said "7-day streak" and "any one
+// WHY [#557 HM20, batch 18 B13; jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23, seen while PZ16 was built]: two days after his last lesson or puzzle Home said "7-day streak" and "any one
 // keeps your streak", Puzzles and the coach said it too, and the next puzzle made it "1-day streak". Nothing had said that it ended, and the promise was not true.
 //
 // WHAT IT READS: the bundle under test (CT_APP): every line on Home, on Puzzles and on the coach's screen that says 'N-day streak', and Home's card. The day's store is written as the app
@@ -18,7 +18,7 @@
 //  TC-HM20g zero app errors.
 // Geometries: kunal761 (his phone) runs all of it; se (320x568), w812h375r (his phone sideways with his real insets) and w1280h800 a and c. CT_G537_GEOS narrows a run (a subset is never
 // the whole gate).
-// CONTROLS: gates/pairs/jobs/an-ended-day-streak-is-not-shown-2026-12-23.json.
+// CONTROLS: gates/pairs/jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23.json.
 process.env.TZ='America/New_York';   // his time zone, for the browser the harness starts too: the day's edge is his midnight
 const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G537_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean);

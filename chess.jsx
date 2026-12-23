@@ -9815,7 +9815,7 @@ function AppMain(){
      lesson is one too: after one lesson and no puzzle Home said 1 of 3, Puzzles 1 / 5 and the coach four more puzzles. Every screen that shows the day's goal or the day
      streak reads it here: L the lesson, P1 and P2 the two puzzles, n how many of the three are done, left what is still to do, in words. ct_daily.count is still kept and
      shown nowhere.
-     HM20 (#557, batch 18 B13; jobs/an-ended-day-streak-is-not-shown-2026-12-23, seen while PZ16 was built): A DAY STREAK COUNTS WHILE IT STANDS. ct_daily keeps the last day's number until the
+     HM20 (#557, batch 18 B13; jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23, seen while PZ16 was built): A DAY STREAK COUNTS WHILE IT STANDS. ct_daily keeps the last day's number until the
      next lesson or puzzle writes a new one, so two days after his last one Home, Puzzles and the coach still said '7-day streak' and 'any one keeps your streak', and that next one made it 1.
      It stands while its last day is today or yesterday, the test bumpDaily makes; after that the card says Start a streak, as for somebody new. */
   const today3=()=>{const now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const stands=!!daily&&(daily.date===dstr(now)||daily.date===dstr(y));const d=(daily3&&daily3.date===dstr(now))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
@@ -9830,7 +9830,6 @@ function AppMain(){
     const start=(firstLesson!=null&&(!_libReady||LIB[firstLesson]))?firstLesson /* #555 AUD-H21: the welcome's pick */:(ti.length?ti[0]:0);setHomeScreen(false);setMode('learn');selectOpening(start);newHereRef.current=true;};
   const [coachHidden,setCoachHidden]=useState(()=>{try{return localStorage.getItem('ct_coach_dismiss')===dstr(new Date());}catch{return false;}});
   const [streakDismiss,setStreakDismiss]=useState(()=>{try{return localStorage.getItem('ct_streak_dismiss')===dstr(new Date());}catch{return false;}});
-  const [streakPreview,setStreakPreview]=useState(false);
   const [coachOpen,setCoachOpen]=useState(false);
   /* #385 coach-bubble, decided 2026-09-13: "Build it, over the board, dismiss on tap", with the note
      "would it dismiss when the player plays the next move. DOn't want to make it an explicit dismissal by
@@ -17085,7 +17084,7 @@ function AppMain(){
           setPreview(false);setTrainerDemo(false);const N=WK.length;let i=0;
           const go=()=>{
             if(i>=N){clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setLookOpen(false);},6000);return;}
-            setAcctOpen(false);setCoachOpen(false);setStreakPreview(false);setIntroCard(false);setDemoBest(null);
+            setAcctOpen(false);setCoachOpen(false);setIntroCard(false);setDemoBest(null);
             const sc=WK[i];if(sc.id!=='MENU')setMenuOpen(false);if(sc.id!=='LOOK')setLookOpen(false);
             setRecCap({i:i+1,n:N,id:sc.id||'',l:sc.l});sc.r();_steps(sc);const hold=Math.max(2500,sc.h||2500);i++;setTimeout(go,hold);
           };
@@ -17120,7 +17119,7 @@ function AppMain(){
           setPreview(false);setTrainerDemo(false);const N=G.length;let i=0;window.__ctGalLog=[];_glog({k:'group',g,n:N});
           const go=()=>{
             if(i>=N){clearCapTimer();_glog({k:'end',g});setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'+IT.next});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);},12000/_gx());return;}
-            setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setStreakPreview(false);setIntroCard(false);setDemoBest(null);
+            setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setIntroCard(false);setDemoBest(null);
             const sc=G[i];i++;_glog({k:'card',id:sc.id,g:sc.g,i});setRecCap({i,n:N,id:sc.id||'',l:sc.c||sc.l});try{sc.r();}catch(e){}_gPlay(sc,go);};
           clearCapTimer();setRecCap({i:0,n:N,id:'START',l:IT.start});
           /* QA47: the iPhone items open with the test sound, after the opening frame and before the first card: the line, three notes at once and again 3.5 s later, held 8 s */
@@ -17135,7 +17134,7 @@ function AppMain(){
           setPreview(false);setTrainerDemo(false);const N=_WS.length;let i=0;
           const go=()=>{
             if(i>=N){clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);},6000);return;}
-            setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setStreakPreview(false);setIntroCard(false);setDemoBest(null);const sc=_WS[i];setRecCap({i:i+1,n:N,id:sc.id||'',l:sc.c||sc.l});sc.r();_steps(sc);const hold=Math.max(5000,sc.h||5000);i++;setTimeout(go,hold);
+            setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setIntroCard(false);setDemoBest(null);const sc=_WS[i];setRecCap({i:i+1,n:N,id:sc.id||'',l:sc.c||sc.l});sc.r();_steps(sc);const hold=Math.max(5000,sc.h||5000);i++;setTimeout(go,hold);
           };
           clearCapTimer();setRecCap({i:0,n:N,l:'Starting…'});setTimeout(go,1300);
         };
@@ -17261,20 +17260,6 @@ function AppMain(){
                one row above the card that opened the lesson itself. HM19: and it does so for whoever has started no lesson, New here or not (lessonStarted). */
             const _first=(()=>{const isNew=!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);return isNew?openFirstLesson:null;})();
             const _newhere=(()=>{if(!_first)return null;return(<button data-ct="home-newhere" onClick={_first} style={{width:'100%',marginBottom:hbig?22:16,padding:hShort?'8px 12px':'16px 18px',borderRadius:12,border:'none',cursor:'pointer',textAlign:'left',background:'linear-gradient(135deg,var(--ac),var(--ac2))',boxShadow:'0 6px 22px rgba(0,0,0,.3)'}}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'#0b1420' /* #553 A11Y-14 (amber flags/amber-553-new-here-label-ink): was 55% black, 3.33:1 on the card */,textTransform:'uppercase'}}>New here? Start here</div><div style={{fontSize:'clamp(15px,3.8vw,18px)',fontWeight:800,color:'#0b0b0b',marginTop:3}}>Learn your first opening →</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(0,0,0,.78)' /* #554 item 119: .62 read 3.91:1 on the accent card */,marginTop:2}}>Two minutes, move by move. Then play it yourself to bank your first day.</div></button>);})();
-            const _risk=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const _ys=dstr(_yd);const _n=(daily&&daily.streak)||0;
-            const _risk=daily&&daily.date===_ys&&_n>=1&&!streakDismiss;if(_risk||streakPreview){const _dn=_n>=1?_n:5;return(
-              <div style={{width:'100%',marginBottom:hbig?22:16,display:'flex',alignItems:'center',gap:11,background:'linear-gradient(135deg,rgba(245,158,11,.22),rgba(180,83,9,.16))',border:'1px solid rgba(245,158,11,.5)',borderRadius:12,padding:'13px 14px',boxShadow:SHADOW_BOX}}>
-                <div onClick={()=>{setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}} style={{flex:1,minWidth:0,cursor:'pointer',display:'flex',alignItems:'center',gap:11}}>
-                  <span style={{fontSize:30,lineHeight:1,flexShrink:0}}>🔥</span>
-                  <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#f0b429',lineHeight:1.2}}>{_dn}-day streak at risk</div>
-                    <div style={{fontSize:'clamp(13.5px,2.7vw,13.5px)',color:'rgba(255,255,255,.82)',lineHeight:1.35,marginTop:2}}>Do one lesson or puzzle today to keep it going. Tap to solve a puzzle →</div>
-                  </div>
-                </div>
-                <button onClick={()=>{if(streakPreview){setStreakPreview(false);}else{setStreakDismiss(true);try{localStorage.setItem('ct_streak_dismiss',_t);}catch(e){}}}} aria-label="Dismiss" style={{flexShrink:0,width:28,height:28,borderRadius:8,background:'rgba(255,255,255,.1)',border:'1px solid rgba(255,255,255,.22)',color:'rgba(255,255,255,.7)',fontSize:13,lineHeight:1,cursor:'pointer'}}>✕</button>
-              </div>);}
-
-            return null;})();
             const _coachline=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const atRisk=daily&&daily.date===dstr(_yd)&&(daily.streak||0)>=1&&!streakDismiss;const txt=atRisk?('Streak at risk - do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on an iPad, a computer and a phone held sideways, tapped 44 */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&noPro&&coachFree>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:12}}>PRO</span>:<span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
               /* THE ONE TODAY CARD (#550, the ruling above): 3 a day - the day's lesson and two puzzles, a dot each - with his streak on the same card and
                  Next, which goes to the next undone item (the lesson - the first one for whoever has started none, Discover for anyone else - or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The

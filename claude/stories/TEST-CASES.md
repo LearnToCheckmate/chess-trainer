@@ -2697,7 +2697,7 @@ a record of what the suite already asserts, not new cases: re-derive with `grep 
 | TC-HM-043 | US-HM-07 US-HM-08 | all three done ticks all three, "Today 3 of 3", "done for today", action "Puzzles ›" |
 | TC-HM-044 | US-HM-08 | with a lesson in progress the first dot names it ("Continue: Italian Game"), truncated at 18 characters |
 | TC-HM-045 | US-HM-09 | the at-risk wording on the coach line when the streak is at risk |
-| TC-HM-046 | US-HM-09 | the dead full at-risk BANNER stays absent even in the state it was written for |
+| TC-HM-046 | US-HM-09 | the coach line is the only warning: the full at-risk banner, which nothing ever drew, is out of the code since batch 18 (HM20) and absent in the state it was written for |
 
 ## Registered at batch 17 from the gate's own source - Play hint and clock (gates/regress/46-play.js)
 
@@ -3137,7 +3137,7 @@ gates/pairs/jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23.json; o
 ## Registered at batch 18 from the gate's own source - an ended day streak is not shown (gates/regress/537-an-ended-day-streak-is-not-shown.js)
 
 HM20 (batch 18, B13). The three screens are read by every line that says 'N-day streak'; the page's clock is moved and the gate runs in New York's time zone. Its controls are the
-breaks of gates/pairs/jobs/an-ended-day-streak-is-not-shown-2026-12-23.json and its CONTROL-RECORD lines.
+breaks of gates/pairs/jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23.json and its CONTROL-RECORD lines.
 
 | id | story | what it asserts |
 |---|---|---|
