@@ -83,6 +83,7 @@ usage(){
   echo "       gates/records-gate.sh --harnesses [--write|--selftest]   # held/verify-log/buildnum selftests under a case-count ratchet (#550)"
   echo "       gates/records-gate.sh --checks [--selftest|--list]   # part (4)'s first population: citations/cited-not-run/verify-patch-set selftests and the cited-not-run report (#550)"
   echo "       gates/records-gate.sh --binaries   # part (3): the formerly-ratcheted checks as binaries - any standing breach refuses (#550)"
+  echo "       gates/records-gate.sh --nolog <suite log>   # the landing door: nolog=0 and every gate on disk in a FULL suite's own log (batch 18 QA17)"
   echo "exit 0 = every ratcheted record grew or was untouched; 1 = one was CHANGED; 2 = this door could not run."
 }
 
@@ -168,7 +169,47 @@ binaries(){
   bash "$HERE/door-checks.sh" --only "${RECORDS_BINARIES// /,}"
 }
 
+# -- THE LANDING DOOR'S NOLOG BINARY [batch 18 QA17, #557; jobs/build-one-door-for-every-non-gate-check-2026-10-10, the
+# orchestratorRuling_2026_12_16: "nolog is not a refusal at build time, because a gate added in a batch cannot be in a suite log
+# before that batch's suite runs. It is a binary at the landing door: before the push every gate the push carries must appear in
+# the authorising suite log, so nolog must be 0 there."]. `--nolog <suite log>` is called by gates/gates.sh's records_door at the
+# end of a FULL suite only, over the log that suite has just written (a subset and a CT_PART part exit before the door, and
+# control-audit.js --suite-log refuses their logs as well). It refuses (1) when control-audit reads nolog > 0 over that log, or
+# when any gate on disk has no result in it at all (its NOT-IN-SUITE-LOG line, which also counts a gate that never ran and whose
+# verdict is a higher one than NO-LOG). A gate legitimately not run is not on disk: a retired gate's file is deleted (its manifest
+# row stays) and a known-absent gate has none, and control-audit enumerates the files in gates/regress/ - the same glob the full
+# suite runs. Exit 2, never a clearance, when no log was given, the audit refused the log or could not decide (a shallow clone),
+# or either count is missing from its output. NOT at build time and NOT on the fast tier: gates/fastgate.sh keeps its ratchet.
+# CT_CA_SCRIPT overrides the audit script (the selftest uses it).
+nolog_door(){ # nolog_door <suite log>
+  local log="${1:-}" ca="${CT_CA_SCRIPT:-$HERE/control-audit.js}" out rc line v miss mn
+  if [ -z "$log" ]; then say "NOLOG DOOR COULD NOT RUN - no suite log given, so no log says which gates ran"; return 2; fi
+  if [ ! -f "$log" ]; then say "NOLOG DOOR COULD NOT RUN - the suite log $log is absent"; return 2; fi
+  out="$(cd "$ROOT" && node "$ca" --suite-log "$log" 2>&1)"; rc=$?
+  case "$rc" in
+    0|1) : ;;   # 1 is the audit RED on its other counts (uncovered, assertionsmoved, ...), which are not this check's verdict
+    3) say "NOLOG DOOR COULD NOT RUN - the control audit is UNDECIDED (exit 3: a shallow clone); run git fetch --unshallow"; return 2 ;;
+    *) say "NOLOG DOOR COULD NOT RUN - the control audit exited $rc over $log:"; printf '%s\n' "$out" | grep -E '^control-audit:' | sed 's/^/    /'; return 2 ;;
+  esac
+  line="$(printf '%s\n' "$out" | grep -E '^CONTROL-AUDIT RATCHET: ' | tail -1)"
+  v="$(printf '%s\n' "$line" | grep -oE '(^| )nolog=[0-9]+' | tail -1 | cut -d= -f2)"
+  if [ -z "$v" ]; then say "NOLOG DOOR COULD NOT RUN - the control audit printed no nolog= count (exit $rc)"; return 2; fi
+  miss="$(printf '%s\n' "$out" | grep -E '^NOT-IN-SUITE-LOG  [0-9]+ ' | tail -1)"
+  mn="$(printf '%s\n' "$miss" | awk '{print $2}')"
+  if [ -z "$mn" ]; then say "NOLOG DOOR COULD NOT RUN - the control audit printed no NOT-IN-SUITE-LOG line (exit $rc)"; return 2; fi
+  if [ "$v" -eq 0 ] && [ "$mn" -eq 0 ]; then
+    say "NOLOG DOOR OK - nolog=0 and every gate on disk has a result in $log"; return 0; fi
+  say "NOLOG DOOR REFUSED - every gate the push carries must appear in the authorising suite log, and over $log:"
+  if [ "$v" -gt 0 ]; then
+    say "    nolog=$v: gate(s) whose control records the log cannot check, because the log has no green result for them:"
+    printf '%s\n' "$out" | awk '/^--- NO-LOG \(/{f=1;next} /^--- /{f=0} f && /^  [^ ]/{l=$0; sub(/^  /,"",l); sub(/ *not in log.*$/,"",l); print "      " l}'   # a name of 24+ characters runs into 'not in log' (padEnd)
+  fi
+  [ "$mn" -gt 0 ] && say "    $miss"
+  return 1
+}
+
 case "${1:-}" in
+  --nolog)     shift; nolog_door "$@"; exit $? ;;                     # batch 18 QA17: the landing door's nolog binary (gates.sh records_door, full suite only)
   --harnesses) shift; exec bash "$HERE/harness-counts.sh" "$@" ;;   # #550 item (104): part (4)'s three push-check harnesses under a case-count ratchet
   --checks)    shift; exec bash "$HERE/door-checks.sh" "$@" ;;
   --binaries)  binaries; exit $? ;;                                  # #550 helper A round 6: part (3), ratchets as binaries      # #550: part (4)'s first population - checks that must exit clean
@@ -934,6 +975,52 @@ SHIM
   sed -e "s/^FROZEN_RE=.*/FROZEN_RE='.'/" "$door" > "$T/frozen-all.sh"
   chk "C14d MUTATION setup: FROZEN_RE was found and widened back to the whole folder" 1 "$(grep -c "^FROZEN_RE='.'" "$T/frozen-all.sh")"
   chk "C14d MUTATION: with FROZEN's scope stubbed back to every file, the same README edit IS refused - the scope line is what passes it" 1 "$(frz "$T/c14d" README.md 'his q22 ruling' "$T/frozen-all.sh")"
+
+  # N1-N12 THE LANDING DOOR'S NOLOG BINARY [batch 18 QA17, #557]. N1-N9 drive `--nolog` over a STUB control audit (CT_CA_SCRIPT)
+  # that prints a given ratchet line and NOT-IN-SUITE-LOG line at a given exit, so each arm is a real exit code over a known answer.
+  # N10-N11 run the REAL control-audit.js --suite-log in a scratch repository, so the two files' line shapes are held to each other.
+  # N12 is the check with its subject removed: the same arms over a copy whose refusal is defanged, where N2 and N3 must pass.
+  local nd="$T/nolog"; mkdir -p "$nd"; printf 'gates.sh #9  bundle x  md5 0\nref: HEAD %040d\n' 0 > "$nd/suite.log"
+  nl_stub(){ # nl_stub <exit> <nolog count or -> <not-in-log count or -> [names]
+    { printf 'console.log("CONTROL AUDIT   log=stub");\n'
+      [ "$2" != - ] && printf 'console.log("--- NO-LOG (%s) ---\\n  77-a-stub-gate-name-of-24-or-morenot in log      x\\n");\nconsole.log("CONTROL-AUDIT RATCHET: RED uncovered=9 none=0 unparsable=0 dirty=0 assertionsmoved=2 nolog=%s nored=0 badrecord=0");\n' "$2" "$2"
+      [ "$3" != - ] && printf 'console.log("NOT-IN-SUITE-LOG  %s gate(s) on disk have no result in this log%s");\n' "$3" "${4:+: $4}"
+      printf 'process.exitCode=%s;\n' "$1"; } > "$nd/ca.js"; }
+  nl(){ ( cd "$T" && CT_CA_SCRIPT="$nd/ca.js" bash "${2:-$door}" --nolog "${1-$nd/suite.log}" ) > "$nd/last" 2>&1; echo $?; }
+  nl_stub 1 0 0; chk "N1 nolog=0 and every gate in the log PASSES (exit 0), though the audit itself is RED on its other counts" 0 "$(nl)"
+  case "$(cat "$nd/last")" in *"NOLOG DOOR OK - nolog=0"*) ok "N1 and says NOLOG DOOR OK" ;; *) no "N1 the OK line is missing" ;; esac
+  nl_stub 1 3 0; chk "N2 nolog=3 REFUSES (exit 1): a gate the push carries is not in the authorising suite log" 1 "$(nl)"
+  case "$(cat "$nd/last")" in *"nolog=3"*"      77-a-stub-gate-name-of-24-or-more") ok "N2 the refusal names the count and the gate, whole (a long name runs into 'not in log' in the report)" ;; *) no "N2 the refusal does not name nolog=3 and its gate" ;; esac
+  nl_stub 1 0 1 50-drill-verdict-no-jump; chk "N3 nolog=0 but a gate on disk with NO result in the log REFUSES (exit 1)" 1 "$(nl)"
+  case "$(cat "$nd/last")" in *"NOT-IN-SUITE-LOG  1 "*"50-drill-verdict-no-jump"*) ok "N3 the refusal names the gate not in the log" ;; *) no "N3 the refusal does not name the missing gate" ;; esac
+  nl_stub 0 0 0; chk "N4 no suite log given: 2, never a clearance" 2 "$(nl '')"
+  chk "N4b a suite log that is absent: 2" 2 "$(nl "$nd/no-such.log")"
+  nl_stub 2 0 0; chk "N5 the audit refused the log (exit 2: a subset or part log, or not a suite log): 2" 2 "$(nl)"
+  nl_stub 3 0 0; chk "N6 the audit is UNDECIDED on a shallow clone (exit 3): 2" 2 "$(nl)"
+  nl_stub 1 - 0; chk "N7 no ratchet line (no nolog= count): 2" 2 "$(nl)"
+  nl_stub 1 0 -; chk "N8 no NOT-IN-SUITE-LOG line: 2" 2 "$(nl)"
+  nl_stub 4 0 0; chk "N9 an exit the audit never gives (4): 2" 2 "$(nl)"
+  # N10-N11: the real audit. One gate with a sound-shaped record (its sha carried the same L.say line), and a mountcheck file.
+  local ne="$T/nolog-e2e"; mkdir -p "$ne/gates/regress"; git -C "$ne" init -q -b main
+  cp "$door" "$ne/gates/records-gate.sh"; cp "$HERE/control-audit.js" "$ne/gates/control-audit.js"
+  printf "L.say('a', true);\n" > "$ne/gates/regress/01-e2e.js"; local nes; nes="$(commitas "$ne" seed)"
+  printf "// CONTROL-RECORD: %s 2026-12-01 total=1 red=1 scope=full how=the fixture\nL.say('a', true);\n" "$nes" > "$ne/gates/regress/01-e2e.js"
+  printf 'x\n' > "$ne/gates/mountcheck.js"; commitas "$ne" record >/dev/null
+  local nh; nh="$(git -C "$ne" rev-parse HEAD)"
+  printf 'gates.sh #9  bundle x  md5 0\n=== mountcheck ===\n    mountcheck: green (2 PASS)\n=== 01-e2e ===\n    01-e2e: green (1 PASS)\nref: HEAD %s | bundle md5 0\n' "$nh" > "$ne/full.log"
+  printf 'gates.sh #9  bundle x  md5 0\n=== mountcheck ===\n    mountcheck: green (2 PASS)\nref: HEAD %s | bundle md5 0\n' "$nh" > "$ne/short.log"
+  chk "N10 REAL audit: a full suite log carrying every gate on disk PASSES (nolog=0, 0 not in the log)" 0 "$( ( cd "$ne" && bash gates/records-gate.sh --nolog "$ne/full.log" ) > "$nd/e2e" 2>&1; echo $?)"
+  chk "N11 REAL audit: the same log without the recorded gate REFUSES" 1 "$( ( cd "$ne" && bash gates/records-gate.sh --nolog "$ne/short.log" ) > "$nd/e2e" 2>&1; echo $?)"
+  case "$(cat "$nd/e2e")" in *"nolog=1"*"01-e2e"*"NOT-IN-SUITE-LOG  1 "*) ok "N11 and names it on both counts, nolog=1 and NOT-IN-SUITE-LOG 1" ;; *) no "N11 the refusal does not carry nolog=1 and NOT-IN-SUITE-LOG 1 for 01-e2e" ;; esac
+  printf 'gates.sh #9  bundle x  md5 0\nSUBSET RUN: 2 of 2 gates — 01-e2e\n=== 01-e2e ===\n    01-e2e: green (1 PASS)\nref: HEAD %s | bundle md5 0\n' "$nh" > "$ne/subset.log"
+  chk "N11b REAL audit: a SUBSET log is not a landing log: 2" 2 "$( ( cd "$ne" && bash gates/records-gate.sh --nolog "$ne/subset.log" ) > "$nd/e2e" 2>&1; echo $?)"
+  # N12 THE SUBJECT REMOVED: the refusal's condition defanged to `if true`, so every count passes. N2 and N3 must then read 0.
+  sed 's/^  if \[ "\$v" -eq 0 \] && \[ "\$mn" -eq 0 \]; then$/  if true; then/' "$door" > "$nd/defanged.sh"
+  if cmp -s "$door" "$nd/defanged.sh"; then no "N12 the defang edit did not apply"
+  else
+    nl_stub 1 3 0; chk "N12 control: with the refusal defanged, N2's nolog=3 PASSES (exit 0) - N2 is what catches it" 0 "$(nl "$nd/suite.log" "$nd/defanged.sh")"
+    nl_stub 1 0 1 x; chk "N12b control: and N3's missing gate PASSES (exit 0) - N3 is what catches it" 0 "$(nl "$nd/suite.log" "$nd/defanged.sh")"
+  fi
 
   # THE NOT-RUN COUNT IS ITSELF PINNED. notrun() is a counter and not a comment, and the defect it replaces (C9c as an
   # unconditional `ok`) was a declaration scored as a pass. If notrun() ever counted as a pass this footer would still print
