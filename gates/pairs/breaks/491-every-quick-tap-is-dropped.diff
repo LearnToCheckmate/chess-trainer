@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index ced9b30e..772d7562 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7759,3 +7759,3 @@ function tapGuard(w){const d=w.document;let el=null,board=null,x=0,y=0,t=-1e9,dr
+     const r=el.getBoundingClientRect(),h=d.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(el.contains(h)||h.contains(el));};
+-  const down=(e)=>{if(e.isPrimary===false)return;const n=near(e.target);drop=!!n&&now()-t<TAP_AGAIN_MS&&Math.abs(e.clientX-x)<=TAP_NEAR&&Math.abs(e.clientY-y)<=TAP_NEAR&&!there(n);
++  const down=(e)=>{if(e.isPrimary===false)return;const n=near(e.target);drop=!!n&&now()-t<TAP_AGAIN_MS&&Math.abs(e.clientX-x)<=TAP_NEAR&&Math.abs(e.clientY-y)<=TAP_NEAR;
+     if(drop){e.stopPropagation();return;}

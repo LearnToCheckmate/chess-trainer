@@ -2003,6 +2003,13 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - Stepping quickly through a lesson stops nothing else the app had timed, such as the book's answer. (TC-LS19-01)
 - Whatever the lesson was waiting for when I left is there when I come back: the king getting ready, or the way out of a refused move. It never stays stuck. (TC-LS19-10)
 - A finish the app is still playing out moves only its own lesson's board, not the analysis board and not a game I take up again, and goes on when I am back. (TC-LS19-11)
+### US-R322 The Learned card goes by itself, a side line says its name, and the note follows the move I look back at
+*Added in batch 18 (#557, builder seat B11), jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23. LS26: from the app audit (A5-16 and A5-17), his go-ahead on 23 Dec 2026 - "if there are jobs to be added, I would rather add them now". The last point is from the final read of the same day.*
+As a player at the end of a lesson, or in one of its side lines, I can see what I am on and go on with one tap.
+- LEARNED shows for 3 seconds and fades by itself; Next lesson and Practice again are then one tap away. MASTERED stays until I tap it. (TC-LS26-01, TC-LS26-02)
+- While a side line plays or I practise it, the title says its name after the lesson's, on up to two lines, with dots if it is longer. (TC-LS26-03, TC-LS26-05)
+- The count box then says Main line, and a tap goes back to the lesson's own line at its start; the board does not move. (TC-LS26-03, TC-LS26-04)
+- Stepping back through a finished run, the note says the move on the board and the lesson's own words for it, not Complete! every time. (TC-LS26-06)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -3247,6 +3254,25 @@ As a player looking down my games, I can see at a glance which cards a review ha
 - After its review the card shows the review's own counts, the summary's, each above 0 in its grade's colour. (TC-RV60)
 - The mark that says my opponent played a Brilliant is on a card only when a review found one. (TC-RV60)
 - Nothing else on the card moves when the review lands, and both looks read at 4.5 to 1 or better. (TC-RV60)
+### US-R301 With no network the legal links open their pages
+*Added in batch 18 (#557, builder seat B12), jobs/legal-links-open-with-no-network-2026-12-23 (HM15), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A7-08): offline, Privacy, Terms, Refunds and Delete account each opened a second copy of the app instead of the page.*
+As a player with no network, I tap a legal link in the Menu and read the page it names.
+- The four pages open from the copies kept on the device. They are kept again with every new build, and a page opened with a network is the network's. (TC-HM15)
+- Any other address of the app says "No connection", with a button to try again and one that opens the app; it is never the app itself. (TC-HM15)
+- The app still opens with no network, as before. (TC-HM15)
+### US-R302 The second tap of a double tap does not fall through to the next screen
+*Added in batch 18 (#557, builder seat B12), jobs/a-second-quick-tap-does-not-fall-through-2026-12-23 (HM14), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A1-08): a double tap on Home's Discover ended in the Openings list, and one on the menu button opened the menu and closed it.*
+As a player who taps twice by habit, I end on the screen I tapped, not on whatever came up under my finger.
+- A second tap within a third of a second at the same spot does nothing when what I pressed first is gone or covered: Discover stays Discover, the menu stays open. It holds on every screen and sheet. (TC-HM14)
+- Stepping through moves is as quick as before: ten quick taps on Next step ten moves. A board never holds a tap back. (TC-HM14)
+- A tap anywhere else on the new screen counts at once. (TC-HM14)
+### US-R303 A screen that is covered cannot be reached by the Tab key or a screen reader
+*Added in batch 18 (#557, builder seat B12), jobs/covered-screens-cannot-be-reached-by-the-tab-key-2026-12-23 (HM17), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A1-09): on a computer Tab walked from Home into five controls of the Discover page drawn under it.*
+As a player using the keyboard or a screen reader, I meet only what is on the screen.
+- While Home, the welcome or a sheet covers a page, Tab stops only on its own controls, and the covered page is not read out. (TC-HM17)
+- When a sheet closes, the focus is back on the control it was on. (TC-HM17)
+- What shows over a layer stays usable: the tab bar over the lessons notice, a lesson's foot over its sheet. (TC-HM17)
+- A screen never stays dead: once a sheet is closed, or hidden in any way, everything under it answers a tap again. (TC-HM17)
 ### US-R308 What I change is backed up a few seconds later, every time I use the app
 *Added in batch 18 (#557, builder seat B2), jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23 (AC11), found by seat B7 while it built the preview gallery. The app has been meant to do this since #310; it did it only on the first open of a browser profile, because its "already done" mark was kept in the phone's store and was found there again at the next open.*
 As a signed-in player, whatever I change reaches my account within seconds while the app is open, on the first open and on every one after it.
