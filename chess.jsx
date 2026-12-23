@@ -4400,7 +4400,8 @@ function revPairs(res,n,ag){
     const x={bf:held[i]?via[i]:ev[i],af:F[i]?via[i+1]:ev[i+1],w2:F[i]||!n.ev2W?null:o?ev[i]:n.ev2W[i],b:u,alt:o?b:(n.aU?n.aU[i]:null)};if(held[i])x.held=true;return x;});
   if(ag&&ag.p&&Array.isArray(ag.i))for(const i of ag.i){const r=revAfter(F,N,i),a=ag.p[i],b=ag.p[r],over=revOver(res.positions[r]);if(!a||!P[i]||(!b&&!over))continue;
     let v=over?ev[r]:b[0];const fm=[];for(let k=r-1;k>i;k--){const w=revBack(v,turn(k));P[k].bf=w;P[k].af=v;fm.unshift(_moveU(res.plies[k].move));v=w;}
-    P[i]={bf:a[0],af:v,w2:a[1],b:a[2],alt:a[3],deep:true,pv:a[4]||null,pv1:fm.concat(b&&b[4]||[])};}
+    const me=turn(i),u=_moveU(res.plies[i].move),pv1=fm.concat(b&&b[4]||[]),h=!!F[i+1]&&isInCheck(res.positions[i+1].board,turn(i+1))&&(me==='w'?v-a[0]:a[0]-v)>=REV_FORCED,o=h&&a[2]!==u;   // the check that holds, on the deeper numbers
+    P[i]={bf:h?v:a[0],af:v,w2:o?a[0]:a[1],b:h?u:a[2],alt:o?a[2]:a[3],deep:true,pv:h?[u].concat(pv1):a[4]||null,pv1};if(h)P[i].held=true;}
   return {P,F,N};
 }
 /* the position whose score stands for "after move i": the next one, or the first after it that is not forced */
@@ -10836,7 +10837,7 @@ function AppMain(){
           if(_new&&!_anaStop.on){const c=evalCacheGet(_ck);if(c)evalCacheSet(_ck,{...c,d2U});}}
       }catch(e){if(e&&e.ctStop)throw e;}
       poolClose();
-      for(let i=0;i<N;i++){const g=_gr(i),x=_prs().P[i];out.push(x.held&&!x.deep?{...g,hold:{cpW:x.bf,pv:(_preL(i)||[]).slice(0,16)}}:g);}   /* RV52: hold - the move that holds, for the three cards of the position before it */
+      for(let i=0;i<N;i++){const g=_gr(i),x=_prs().P[i];out.push(x.held?{...g,hold:{cpW:x.bf,pv:(_preL(i)||[]).slice(0,16)}}:g);}   /* RV52: hold - the move that holds, for the three cards of the position before it */
       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
       /* #555 B2y (gate 147 TC-R439): the sheets are built six plies to a task - each sheet plays three engine lines of up to 16 plies (about
          30 ms a ply at 4x), so a whole game in one go was a second-long task on the page thread at the review's end. The yield is a
