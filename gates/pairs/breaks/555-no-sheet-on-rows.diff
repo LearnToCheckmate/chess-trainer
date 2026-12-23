@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..6f49541 100644
+index 24d6e6f..2404e43 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12159,3 +12159,3 @@ function AppMain(){
-       for(let i=0;i<N;i++){if(i%6===0)await _yield();try{const _p=_preL(i),_q=_postL(i),_x=_prs().P[i];if(!_p||!_q)continue;const t=thU[i];const _2=_x.deep?((pvU[i]&&pvU[i][0]===_p[0])?pvU[i]:null):(d2U[i]||null);   /* RV52: the move's own two scores and lines; a slip looked at again names a material win only when its first search found the same move too */
+@@ -12334,3 +12334,3 @@ function AppMain(){
+       for(let i=0;i<N;i++){if(i%6===0)await _yield();try{const _p=_preL(i),_q=_postL(i),_x=_prs().P[i];if(!_p||!_q)continue;const t=thU[i];const _2=_x.da?((pvU[i]&&pvU[i][0]===_p[0])?pvU[i]:false):(d2U[i]||null);   /* RV52: the move's own two scores and lines; a slip looked at again names a material win only when its first search found the same move too */
 -        const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:_p,cpW:_x.bf},post:{pv:_q,cpW:_x.af},rep:t?t.rep:null,thr:t||null,pre2:_2});if(F)out[i].fx=F;}catch(e){}}
 +        const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:_p,cpW:_x.bf},post:{pv:_q,cpW:_x.af},rep:t?t.rep:null,thr:t||null,pre2:_2});if(F&&false)out[i].fx=F;}catch(e){}}
        // #357 done in a second pass because the line reads FORWARD from each move, so the whole

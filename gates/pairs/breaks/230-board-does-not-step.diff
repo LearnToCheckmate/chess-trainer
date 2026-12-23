@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..2ba0669 100644
+index 24d6e6f..90660e3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12029,3 +12029,3 @@ function AppMain(){
+@@ -12189,3 +12189,3 @@ function AppMain(){
          const _fen=(i)=>toFEN(res.positions[i]);
 -        const _try=async(ev,g0,g1,last)=>{const rs=[];for(let i=g0;i<=g1;i++){if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}/* #550 A3-5: a stopped review starts no further search - its zombie workers would otherwise abort the next run's sfEval1 */const r=await ev(i,i===g0);if(!_okR(r)&&!last)return null;if(_main&&!_anaStop.on)setAnaCur(i);/* #553: the waiting screen's board shows each position as its search ends */rs.push(r);}return rs;};
 +        const _try=async(ev,g0,g1,last)=>{const rs=[];for(let i=g0;i<=g1;i++){if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}/* #550 A3-5: a stopped review starts no further search - its zombie workers would otherwise abort the next run's sfEval1 */const r=await ev(i,i===g0);if(!_okR(r)&&!last)return null;/* #553: the waiting screen's board shows each position as its search ends */rs.push(r);}return rs;};
-         const _group=async(ev,g0,g1)=>{
-@@ -12053,3 +12053,3 @@ function AppMain(){
+         const _sm={n:0,t:0};   /* RV52: how long this review's searches take, for the waiting screen's last part (_tail) */
+@@ -12214,3 +12214,3 @@ function AppMain(){
            if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp,_gb);}
 -          if(_main)setAnaCur(g1);_pNow();}};
 +          _pNow();}};
