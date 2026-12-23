@@ -4882,7 +4882,9 @@ function revMateFixes(evW,N){const _M=(v)=>Math.abs(v)>=90000;const f=[];for(let
        look can take a slip back or make it smaller, never bigger. A mate the engine found is never in doubt. The answers are kept with the review (entry.ag: i
        the plies graded on the deeper pair, p position -> [evaluation, second line, best, second best, line]).
        WHY NOT EVERY BIG SLIP: his 42 games hold 355 of them, 8 a game, and searching both positions of each would about double a review's time. 69 of them
-       had both positions searched at depth 18, 20 and 22 already (BR11's numbers), 34 of those with a score standing alone: every swing stayed.
+       had both positions searched four plies deeper already (BR11's numbers): of the 37 whose scores do not stand alone the deeper pair makes two milder, one of them
+       chess.com's own grade and the other not. WHY FOUR PLIES AND NOT TWO: over 60 scores that stood alone at Quick four plies took half a pawn or more off four of
+       them; two plies, in half the time, found none of those four.
    A MOVE IS ALWAYS GRADED ON TWO SCORES OF ONE DEPTH: the moves beside such a slip keep the scores they had, so no grade moves only because one of its two
    numbers came from another depth, and the review's stored numbers (evW and its companions) stay the first search's, as every other reader of the cache
    expects. Pure: the app, the regrade preview and the server review (functions/review-run.js) read the same functions. */
