@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6d5d4813..6287e265 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5529,5 +5529,5 @@ function libStep(i,d){if(!LIB[i])return -1;const o=libOrder(groupOf(LIB[i].cat))
+ const LESSON_PLACE='ct_lessonplace';let _lplMem=null;   /* _lplMem: the places of this sitting, when the phone will not store them */
+ function lplRead(){if(_lplMem)return _lplMem;try{const P=JSON.parse(localStorage.getItem(LESSON_PLACE)||'{}');return (P&&typeof P==='object'&&!Array.isArray(P))?P:{};}catch(e){return {};}}
+-function lplPut(name,r){const P=lplRead();P[name]=r;try{localStorage.setItem(LESSON_PLACE,JSON.stringify(P));_lplMem=null;}catch(e){_lplMem=P;}}
++function lplPut(name,r){const P=lplRead();P[name]=r;_lplMem=P;}
+ /* a phone that used the app before places were kept: the lessons with progress and the last one opened have had their first visit */
+ function lplBoot(){try{if(localStorage.getItem(LESSON_PLACE)!=null)return;const P={};Object.keys(JSON.parse(localStorage.getItem('ct_learnprog')||'{}')||{}).forEach(k=>{P[k.split('\u00A7')[0]]={};});
