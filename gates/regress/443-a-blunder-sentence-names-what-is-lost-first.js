@@ -88,7 +88,7 @@ L.run(async()=>{
        const nx=rep?{bestMove:rep}:null;   // the reply the line starts with is the reply the sentence names, as in the app, where both come from one search
        const t=E.reviewText(A[i],{pos:R.positions[i],ply:R.plies[i],prev:AG.prevOf(E,rv,i),next:nx,nextPly:R.plies[i+1],nextPos:R.positions[i+1],moveNo:E.revNo(rv,i),label:lb,userColor:null,maxw:150})||{};
        add(url.split('/').pop(),rv,i,lb,t);}}
-   L.say(rows.length-nAudit>floor(200)&&nAudit>20,'TC-RV51d DENOMINATOR '+nAudit+' slips of the audit\'s games and '+(rows.length-nAudit)+' of '+g+' of his games, each with its recorded engine line',{audit:nAudit,his:rows.length-nAudit});}
+   L.say((!FULL||rows.length-nAudit>200)&&nAudit>20,'TC-RV51d DENOMINATOR '+nAudit+' slips of the audit\'s games and '+(rows.length-nAudit)+' of '+g+' of his games, each with its recorded engine line',{audit:nAudit,his:rows.length-nAudit});}
   if(process.env.CT_G443_DUMP)require('fs').writeFileSync(process.env.CT_G443_DUMP,rows.map(r=>r.src+' '+r.nm+' ['+r.label+'] '+E.toFEN(r.pos).split(' ').slice(0,2).join(' ')+' | '+r.ucis.slice(0,6).join(' ')+'\n    '+r.line+'  || '+r.more).join('\n')+'\n');   // every sentence judged, to be read
   // c. a piece named lost can be taken as the sentence says, at a profit counted here, and the recorded line takes it where it stands
   const says=[],bad=[];
