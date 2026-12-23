@@ -2003,6 +2003,13 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - Stepping quickly through a lesson stops nothing else the app had timed, such as the book's answer. (TC-LS19-01)
 - Whatever the lesson was waiting for when I left is there when I come back: the king getting ready, or the way out of a refused move. It never stays stuck. (TC-LS19-10)
 - A finish the app is still playing out moves only its own lesson's board, not the analysis board and not a game I take up again, and goes on when I am back. (TC-LS19-11)
+### US-R322 The Learned card goes by itself, a side line says its name, and the note follows the move I look back at
+*Added in batch 18 (#557, builder seat B11), jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23. LS26: from the app audit (A5-16 and A5-17), his go-ahead on 23 Dec 2026 - "if there are jobs to be added, I would rather add them now". The last point is from the final read of the same day.*
+As a player at the end of a lesson, or in one of its side lines, I can see what I am on and go on with one tap.
+- LEARNED shows for 3 seconds and fades by itself; Next lesson and Practice again are then one tap away. MASTERED stays until I tap it. (TC-LS26-01, TC-LS26-02)
+- While a side line plays or I practise it, the title says its name after the lesson's, on up to two lines, with dots if it is longer. (TC-LS26-03, TC-LS26-05)
+- The count box then says Main line, and a tap goes back to the lesson's own line at its start; the board does not move. (TC-LS26-03, TC-LS26-04)
+- Stepping back through a finished run, the note says the move on the board and the lesson's own words for it, not Complete! every time. (TC-LS26-06)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
