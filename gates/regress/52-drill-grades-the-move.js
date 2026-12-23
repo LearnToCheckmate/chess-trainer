@@ -57,6 +57,7 @@
 // CONTROL-RECORD: 612488e3 2026-12-01 total=39 red=3 scope=env:CT_GEO52=kunal761 how=#554 B3 item 58: bundle 2cde64f53880, the drill's advantage bar never drawn (_bar=false&&... in the pz-toprow) - C8b C8c C8d red; real bundle ddbaa8a24e6e 39/0
 // CONTROL-RECORD: 612488e3 2026-12-01 total=39 red=1 scope=env:CT_GEO52=kunal761 how=#554 B3 item 58: bundle f85865b49329, the bar drawn whenever a drill card is up (_bar=_drill&&p, the hint his #553 pick rules out) - C8a red; real bundle ddbaa8a24e6e 39/0
 // CONTROL-RECORD: f0086459 2026-12-08 total=102 red=1 scope=trial:dd5bbc0133dd how=#555 B2 (jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01), the gate after C2-C5c left with the quick grade: break 555-dg-alt2-not-accepted on ba9c9e66's chess.jsx (the review's second move no longer accepted) - TC-R179 E1 red (Rhxd5 told 'isn't it'); the deletion itself (trial ae5c10b7f4db) 102/0 over the full sweep
+// CONTROL-RECORD: aa934b00 2026-12-23 total=92 red=2 scope=trial:a1315f909ea5 how=batch 18 B2 LY24 (his Desk 248 B), C7b and C7c re-keyed to the message's inner text box: a tree whose pz-msg-text does not scroll (its overflow-y 'auto' made 'hidden') - C7b red at 320x568 ACCEPTED and REJECTED (overflow-y hidden, sh 65 v ch 22: a silent clip), every other line green (C7c stays green there: a script can scroll a hidden box, which is why C7b is the line that holds it); the merged trial 296b0890e157 92/0, and 90/2 on the gate before the re-key (C7c at 320x568, the outer box scrolled)
 'use strict';
 const L=require('../lib');
 
@@ -91,10 +92,17 @@ const verdict=(b)=>b.page.evaluate(async()=>{
     const v=n.nodeValue.replace(/\s+$/,'');const rg=document.createRange();rg.setStart(n,v.length-1);rg.setEnd(n,v.length);return rg.getBoundingClientRect();};
   const inside=(q)=>{const o=el.getBoundingClientRect();return !!q&&q.top>=o.top-0.5&&q.bottom<=o.bottom+0.5&&q.top>=-0.5&&q.bottom<=innerHeight+0.5;};
   const atRest=inside(lastRect());
-  el.scrollTop=el.scrollHeight;await new Promise(f=>setTimeout(f,120));
-  const atBottom=inside(lastRect());el.scrollTop=0;
-  return {text,ch:el.clientHeight,sh:el.scrollHeight,need:Math.ceil(lh+padV),lh,overflowY:st.overflowY,
-    overflows:el.scrollHeight>el.clientHeight+1,lastAtRest:atRest,lastAtBottom:atBottom,box:{top:Math.round(r.top),h:Math.round(r.height)}};});
+  /* RE-KEYED batch 18 B2 (LY24, his Desk 248 B: at 320x568 the mistakes drill's task folds to one line, so the message floating over it has ONE line's
+     window, 44 tall where it was 74; 38 on trial 296b0890e157, before the card took the more tap's height): the sentence scrolls in the box's INNER text box ([data-ct="pz-msg-text"], overflow-y auto; the outer box is
+     overflow hidden at exactly the reserve), so C7b and C7c read THAT box where it is the one that overflows - the outer box read 'sh 36 v ch 36,
+     nothing overflows' with two lines out of sight, C7b passing over nothing and C7c scrolling a box that does not scroll (90/2 on trial
+     296b0890e157; the inner box 22 tall holding 65, the last character painted once IT is scrolled). The lines' words are unchanged. */
+  const inn=el.querySelector('[data-ct="pz-msg-text"]');const innSt=inn?getComputedStyle(inn):null;const innOver=!!inn&&inn.scrollHeight>inn.clientHeight+1;
+  el.scrollTop=el.scrollHeight;if(inn)inn.scrollTop=inn.scrollHeight;await new Promise(f=>setTimeout(f,120));
+  const atBottom=inside(lastRect());el.scrollTop=0;if(inn)inn.scrollTop=0;
+  const outOver=el.scrollHeight>el.clientHeight+1;
+  return {text,ch:(innOver&&!outOver)?inn.clientHeight:el.clientHeight,sh:(innOver&&!outOver)?inn.scrollHeight:el.scrollHeight,boxCh:el.clientHeight,need:Math.ceil(lh+padV),lh,overflowY:(innOver&&!outOver)?innSt.overflowY:st.overflowY,scroller:(innOver&&!outOver)?'pz-msg-text':'pz-msg',
+    overflows:outOver||innOver,lastAtRest:atRest,lastAtBottom:atBottom,box:{top:Math.round(r.top),h:Math.round(r.height)}};});
 const screenText=(b)=>b.page.evaluate(()=>{const r=document.getElementById('root');return (r?r.innerText:'').replace(/\s+/g,' ').trim();});
 const storeLen=(b)=>b.page.evaluate(()=>{try{return (JSON.parse(localStorage.getItem('ct_mymistakes')||'[]')||[]).length;}catch(e){return -1;}});
 // C8 [#554 B3, item 58]: the drill's own advantage bar, data-ct drill-eval in the drill's top row (#547 item (111), Kunal's top-bar
@@ -240,7 +248,7 @@ L.run(async()=>{
       const b=await L.launch(L.geoOpts({geo:name,name:'drill52-fit-'+name+'-'+uci,store:STORE2}));   /* #555: the ACCEPTED verdict is the alt2 accept */await b.open();
       const r=await drillPlay(b,uci);const v=r.v;const tag=L.GEOS[name].label+' '+kind;
       L.say(!!v&&v.text.length>0,'C7 '+tag+': the graded verdict rendered',v&&v.text);
-      L.say(!!v&&v.ch>=v.need,'C7a '+tag+': the box holds ONE FULL LINE of its own type without scrolling (clientHeight '+(v?v.ch:'n/a')+' >= '+(v?v.need:'n/a')+')',v);
+      L.say(!!v&&v.boxCh>=v.need,'C7a '+tag+': the box holds ONE FULL LINE of its own type without scrolling (clientHeight '+(v?v.boxCh:'n/a')+' >= '+(v?v.need:'n/a')+')',v);
       L.say(!!v&&(!v.overflows||/auto|scroll/.test(v.overflowY)),'C7b '+tag+': where the sentence overflows the box, the box is a REAL scroller, never a silent clip (overflow-y '+(v?v.overflowY:'n/a')+', sh '+(v?v.sh:'n/a')+' v ch '+(v?v.ch:'n/a')+')');
       L.say(!!v&&v.lastAtBottom,'C7c '+tag+': the LAST character of the sentence is painted once the box is scrolled to its bottom ('+(v?('at rest '+v.lastAtRest):'n/a')+')');
       L.say(same(r.before,r.after),'C9 '+tag+': the board did not move when the graded verdict landed ('+fmt(r.before)+' -> '+fmt(r.after)+')');

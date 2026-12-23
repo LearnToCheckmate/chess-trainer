@@ -1,0 +1,130 @@
+[runslot] waiting in line at 08:18:34Z (pid 11429, 4 slots): timeout 1500 node /tmp/claude-0/-home-user-chess-trainer/b6e970b2-dd05-5460-9815-e9766458d6a3/scratchpad/f-b9/probe-ls11.js 2b,rn,an,kr
+     bundle: ../../../../../../tmp/claude-0/-home-user-chess-trainer/b6e970b2-dd05-5460-9815-e9766458d6a3/scratchpad/f-b9/base-b0ff3117.js  md5 0b101929d23f  stamp #557 - 2026-12-23 03:04 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+     dev: off - the player view (no developer tools)
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+08:20:18 == Two Bishops Mate | bundle 0b101929d23f01a226b9c9582789373a |  | geo kunal761
+08:20:30 intro card: "Two Bishops Mate Two bishops and a king can force mate, but only in a corner. Work the bishops side by side to build a wall, herd the lone king to the corner, and bring your own king up to finish. Keep the bishops on adjacent diagonals so they fence the enemy king toward a corner; march your king up for support; then mate with both bishops raking the corner squares. Got it, play ✕"
+08:20:30 practice m0: note = "Stage 1 of 2 · Into the corner: herd the king into a corner, until every square it can reach is on the edge within two squares of one corner. · move 1" | prompt = "Stage 1 of 2 · Into the corner: herd the king into a corner, until every square it can reach is on the edge within two squares of one corner. · move 1" | strip = null | count row = "Lesson 4 of 21" | board is the lesson fen: true | board {"x":0,"y":225.9,"w":375,"h":375}
+08:20:31 hint at move 1: painted ["d4","e5"] (book move Be5 = ["d4","e5"]) | words = null | warn = null
+08:20:35 own engine, 1.5M nodes, score after the move from Black's side: book Be5 {"san":"Be5","legal":true,"status":"playing","best":"e6f7","mate":-11,"cp":null,"depth":43} | off-book Bc4+ {"san":"Bc4+","legal":true,"status":"check","best":"e6d6","mate":-12,"cp":null,"depth":53}
+08:20:37 OFF-BOOK Bc4+ -> KEPT | reply Kd6 | note = "✓ Bc4+: the king answers Kd6. · move 2"
+08:20:41   hint run move 1 : hint ["a7","d4"]  -> played Ba7 kept | reply Ke7 | note = "✓ Ba7: the king answers Ke7. · move 3"
+08:20:44   hint run move 2 : hint ["e4","e5"]  -> played Ke5 kept | reply Kd7 | note = "✓ Ke5: the king answers Kd7. · move 4"
+08:20:47   hint run move 3 : hint ["a7","d4"]  -> played Bd4 kept | reply Ke7 | note = "✓ Bd4: the king answers Ke7. · move 5"
+08:20:49   hint run move 4 : hint ["c5","d4"]  -> played Bc5+ kept | reply Ke8 | note = "✓ Bc5+: the king answers Ke8. · move 6"
+08:20:52   hint run move 5 : hint ["e5","e6"]  -> played Ke6 kept | reply Kd8 | note = "✓ Ke6: the king answers Kd8. · move 7"
+08:20:55   hint run move 6 : hint ["b6","c5"]  -> played Bb6+ kept | reply Kc8 | note = "✓ Bb6+: the king answers Kc8. · move 8"
+08:20:58   hint run move 7 : hint ["a6","c4"]  -> played Ba6+ kept | reply Kb8 | note = "✓ Ba6+: the king answers Kb8. Stage 1 done. Stage 2 of 2 · Mate in the corner: checkmate it there. · move 9"
+08:21:00   hint run move 8 : hint ["d5","e6"]  -> played Kd5 kept | reply Ka8 | note = "✓ Kd5: the king answers Ka8. · move 10"
+08:21:03   hint run move 9 : hint ["b6","g1"]  -> played Bg1 kept | reply Kb8 | note = "✓ Bg1: the king answers Kb8. · move 11"
+08:21:06   hint run move 10 : hint ["c6","d5"]  -> played Kc6 kept | reply Ka8 | note = "✓ Kc6: the king answers Ka8. · move 12"
+08:21:08   hint run move 11 : hint ["b6","c6"]  -> played Kb6 kept | reply Kb8 | note = "✓ Kb6: the king answers Kb8. · move 13"
+08:21:11   hint run move 12 : hint ["g1","h2"]  -> played Bh2+ kept | reply Ka8 | note = "✓ Bh2+: the king answers Ka8. · move 14"
+08:21:14   hint run move 13 : hint ["a6","b7"]  -> played Bb7# kept | reply  | note = "🎉 Bb7# is checkmate! That's the Two Bishops Mate. Hints were on during this run, so it doesn’t bank a day. Play it with 💡 off to bank one."
+08:21:14 MATE with hints on: true | moves 13 | moves with no hint painted 0 | note = "🎉 Bb7# is checkmate! That's the Two Bishops Mate. Hints were on during this run, so it doesn’t bank a day. Play it with 💡 off to bank one." | finish = null | buttons = ["Close lesson","Menu and settings","Fold the note to one line","Hints","Bank it: play again with hints off","Analyze this line","More for this lesson","Flip board","Previous lesson: King & Rook Mate","Next lesson: Smothered Mate"]
+08:21:15 replay start via Bank it -> {"via":"Bank it","prompt":"Stage 1 of 2 · Into the corner: herd the king into a corner, until every square it can reach is on the edge within two squares of one corner. · move 1","note":"Stage 1 of 2 · Into the corner: herd the king into a corner, until every square it can reach is on the edge within two squares of one corner. · move 1","hintPainted":[]}
+08:21:18   replay move 1 Bc4+ kept | reply Kd6 (run 1: Kd6)
+08:21:20   replay move 2 Ba7 kept | reply Ke7 (run 1: Ke7)
+08:21:23   replay move 3 Ke5 kept | reply Kd7 (run 1: Kd7)
+08:21:25   replay move 4 Bd4 kept | reply Ke7 (run 1: Ke7)
+08:21:28   replay move 5 Bc5+ kept | reply Ke8 (run 1: Ke8)
+08:21:31   replay move 6 Ke6 kept | reply Kd8 (run 1: Kd8)
+08:21:33   replay move 7 Bb6+ kept | reply Kc8 (run 1: Kc8)
+08:21:36   replay move 8 Ba6+ kept | reply Kb8 (run 1: Kb8)
+08:21:38   replay move 9 Kd5 kept | reply Ka8 (run 1: Ka8)
+08:21:40   replay move 10 Bg1 kept | reply Kb8 (run 1: Kb8)
+08:21:43   replay move 11 Kc6 kept | reply Ka8 (run 1: Ka8)
+08:21:45   replay move 12 Kb6 kept | reply Kb8 (run 1: Kb8)
+08:21:48   replay move 13 Bh2+ kept | reply Ka8 (run 1: Ka8)
+08:21:50   replay move 14 Bb7# kept | reply  (run 1: null)
+08:21:50 MATE with hints off: true diverged: false | note = "🎉 Bb7# is checkmate! That's the Two Bishops Mate. Flawless · Learned ✓ and day 1 of 10 toward Mastered." | celebrate = {"kind":"learned","txt":"✓ LEARNED Two Bishops Mate Day 1 of 10 to Mastered Keep going"} | days = {"learned":true,"days":["2026-12-23"],"bseq":1798014108512}
+08:21:51   after the celebration closes: finish = {"r":{"x":8,"y":608.9,"w":359,"h":94},"txt":"🎉 Complete! ↻ Practice again Next lesson ✕","btns":["Practice again 140x48","Next lesson: Smothered Mate 138x48","Close 44x48"]} | board {"x":0,"y":225.9,"w":375,"h":375} | buttons = ["Practice again","Next lesson: Smothered Mate","Close","Close lesson","Menu and settings","Fold the note to one line","Hints","Next lesson: Smothered Mate","Analyze this line","More for this lesson","Flip board","Previous lesson: King & Rook Mate","Next lesson: Smothered Mate"]
+08:21:52 Next lesson -> "Smothered Mate" | "Lesson 5 of 21"
+     dev: off - the player view (no developer tools)
+08:21:54 == Rook & Knight Mate | bundle 0b101929d23f01a226b9c9582789373a |  | geo kunal761
+08:22:03 intro card: "Rook & Knight Mate A rook and knight combine for a neat forced mate in the corner. The knight takes away the escape squares while the rook delivers along the edge. Use the knight (and your king) to remove the lone king's flight squares, then check with the rook along the back rank or the h-file for mate. Got it, play ✕"
+08:22:04 practice m0: note = "Your move (White) · 1 of 10 Using 💡 means this run won’t bank a day." | prompt = "Your move (White) · 1 of 10" | strip = {"r":{"x":4,"y":602.9,"w":367,"h":4},"fill":"0%"} | count row = "Lesson 9 of 21" | board is the lesson fen: true | board {"x":0,"y":225.9,"w":375,"h":375}
+08:22:04 hint at move 1: painted ["e5","f3"] (book move Ne5 = ["e5","f3"]) | words = "💡 The knight goes to the center, taking d7, f7, c6 and g6 from the king." | warn = "Hints are on, so this run won’t bank a day."
+08:22:08 own engine, 1.5M nodes, score after the move from Black's side: book Ne5 {"san":"Ne5","legal":true,"status":"playing","best":"e6d6","mate":-7,"cp":null,"depth":55} | off-book Rh6+ {"san":"Rh6+","legal":true,"status":"check","best":"e6d7","mate":-7,"cp":null,"depth":52}
+08:22:12 OFF-BOOK Rh6+ -> REFUSED (board unchanged) | reply  | note = "✗ Rh6+ isn't the line. Try again. (Tap 💡 Hint to see it.) · 1 of 10"
+08:22:15   run1 ply 1 Ne5 kept | reply Kd6 (script Kd6) | strip "11%" | note = "2 of 10 · ✓ Ne5, correct: the knight goes to the center, taking d7, f7, c6 and g6 from the king."
+08:22:17   run1 ply 3 Rc1 kept | reply Ke7 (script Ke7) | strip "21%" | note = "3 of 10 · ✓ Rc1, correct: the rook cuts it off along the c-file."
+08:22:20   run1 ply 5 Rc8 kept | reply Kf6 (script Kf6) | strip "32%" | note = "4 of 10 · ✓ Rc8, correct: the rook moves to the far side, so the back rank is shut too."
+08:22:22   run1 ply 7 Rc7 kept | reply Ke6 (script Ke6) | strip "42%" | note = "5 of 10 · ✓ Rc7, correct: the rook takes the 7th rank. Your king guards the knight, so the king cannot take it."
+08:22:25   run1 ply 9 Rc6+ kept | reply Ke7 (script Ke7) | strip "53%" | note = "6 of 10 · ✓ Rc6+, correct: check on the 6th rank: the king must go back to the 7th."
+08:22:27   run1 ply 11 Kf5 kept | reply Kf8 (script Kf8) | strip "63%" | note = "7 of 10 · ✓ Kf5, correct: your king walks up beside the knight."
+08:22:29   run1 ply 13 Kf6 kept | reply Kg8 (script Kg8) | strip "74%" | note = "8 of 10 · ✓ Kf6, correct: your king takes e7, f7 and g7, so the king is stuck on the back rank."
+08:22:32   run1 ply 15 Rc8+ kept | reply Kh7 (script Kh7) | strip "84%" | note = "9 of 10 · ✓ Rc8+, correct: check on the back rank."
+08:22:34   run1 ply 17 Nd3 kept | reply Kh6 (script Kh6) | strip "95%" | note = "10 of 10 · ✓ Nd3, correct: a waiting move. The knight steps away, and the king must take its last free square, h6."
+08:22:36   run1 ply 19 Rh8# kept | reply  (script null) | strip "100%" | note = "🎉 Complete! That's the Rook & Knight Mate. A wrong try slipped in. Learned needs one flawless run: no hints, no wrong tries. You are close."
+08:22:37 COMPLETE (run 1, after the refused off-book try): note = "🎉 Complete! That's the Rook & Knight Mate. A wrong try slipped in. Learned needs one flawless run: no hints, no wrong tries. You are close." | finish card = {"r":{"x":8,"y":608.9,"w":359,"h":94},"btns":["Practice again","Next lesson: Lucena Position","Close"]} | celebrate = null | days = 
+08:22:38 Practice again -> {"prompt":"Your move (White) · 1 of 10","note":"Your move (White) · 1 of 10 Using 💡 means this run won’t bank a day.","progress":{"r":{"x":4,"y":602.9,"w":367,"h":4},"fill":"0%"}}
+08:22:40   run2 ply 1 Ne5 kept | reply Kd6 (script Kd6) | strip "11%" | note = "2 of 10 · ✓ Ne5, correct: the knight goes to the center, taking d7, f7, c6 and g6 from the king."
+08:22:43   run2 ply 3 Rc1 kept | reply Ke7 (script Ke7) | strip "21%" | note = "3 of 10 · ✓ Rc1, correct: the rook cuts it off along the c-file."
+08:22:45   run2 ply 5 Rc8 kept | reply Kf6 (script Kf6) | strip "32%" | note = "4 of 10 · ✓ Rc8, correct: the rook moves to the far side, so the back rank is shut too."
+08:22:47   run2 ply 7 Rc7 kept | reply Ke6 (script Ke6) | strip "42%" | note = "5 of 10 · ✓ Rc7, correct: the rook takes the 7th rank. Your king guards the knight, so the king cannot take it."
+08:22:50   run2 ply 9 Rc6+ kept | reply Ke7 (script Ke7) | strip "53%" | note = "6 of 10 · ✓ Rc6+, correct: check on the 6th rank: the king must go back to the 7th."
+08:22:52   run2 ply 11 Kf5 kept | reply Kf8 (script Kf8) | strip "63%" | note = "7 of 10 · ✓ Kf5, correct: your king walks up beside the knight."
+08:22:55   run2 ply 13 Kf6 kept | reply Kg8 (script Kg8) | strip "74%" | note = "8 of 10 · ✓ Kf6, correct: your king takes e7, f7 and g7, so the king is stuck on the back rank."
+08:22:57   run2 ply 15 Rc8+ kept | reply Kh7 (script Kh7) | strip "84%" | note = "9 of 10 · ✓ Rc8+, correct: check on the back rank."
+08:22:59   run2 ply 17 Nd3 kept | reply Kh6 (script Kh6) | strip "95%" | note = "10 of 10 · ✓ Nd3, correct: a waiting move. The knight steps away, and the king must take its last free square, h6."
+08:23:01   run2 ply 19 Rh8# kept | reply  (script null) | strip "100%" | note = "🎉 Complete! That's the Rook & Knight Mate. Flawless · Learned ✓ and day 1 of 10 toward Mastered."
+08:23:02 COMPLETE (run 2, flawless): note = "🎉 Complete! That's the Rook & Knight Mate. Flawless · Learned ✓ and day 1 of 10 toward Mastered." | celebrate = {"kind":"learned","txt":"✓ LEARNED Rook & Knight Mate Day 1 of 10 to Mastered Keep going"} | finish = {"r":{"x":8,"y":608.9,"w":359,"h":94},"btns":["Practice again","Next lesson: Lucena Position","Close"]} | days = {"learned":true,"days":["2026-12-23"],"bseq":1798014180381}
+08:23:03   after the celebration closes: finish = {"r":{"x":8,"y":608.9,"w":359,"h":94},"txt":"🎉 Complete! ↻ Practice again Next lesson ✕","btns":["Practice again 140x48","Next lesson: Lucena Position 138x48","Close 44x48"]} | board {"x":0,"y":225.9,"w":375,"h":375}
+08:23:04 Next lesson -> "Lucena Position" | "Lesson 10 of 21"
+     dev: off - the player view (no developer tools)
+08:23:06 == Anastasia's Mate | bundle 0b101929d23f01a226b9c9582789373a |  | geo kunal761
+08:23:12 intro card: "Anastasia's Mate A gorgeous forced mate using a knight and rook: the knight bottles up the king's escape squares, a queen sacrifice drags the king to the edge, and the rook delivers down the open file. Plant the knight where it covers the king's escape squares, sacrifice the queen to force the king onto the open file, then mate with the rook along that file. Got it, play ✕"
+08:23:12 practice m0: note = "Your move (White) · 1 of 3 Using 💡 means this run won’t bank a day." | prompt = "Your move (White) · 1 of 3" | strip = {"r":{"x":4,"y":602.9,"w":367,"h":4},"fill":"0%"} | count row = "Lesson 12 of 21" | board is the lesson fen: true | board {"x":0,"y":225.9,"w":375,"h":375}
+08:23:13 hint at move 1: painted ["e7","g6"] (book move Ne7+ = ["e7","g6"]) | words = "💡 The knight checks and, crucially, covers g8 and g6. The king's only escape squares." | warn = "Hints are on, so this run won’t bank a day."
+08:23:14 own engine, 1.5M nodes, score after the move from Black's side: book Ne7+ {"san":"Ne7+","legal":true,"status":"check","best":"g8h8","mate":-2,"cp":null,"depth":245} | off-book Nxf8 {"san":"Nxf8","legal":true,"status":"playing","best":"h7h6","mate":-3,"cp":null,"depth":245}
+08:23:18 OFF-BOOK Nxf8 -> REFUSED (board unchanged) | reply  | note = "✗ Nxf8 isn't the line. Try again. (Tap 💡 Hint to see it.) · 1 of 3"
+08:23:20   run1 ply 1 Ne7+ kept | reply Kh8 (script Kh8) | strip "40%" | note = "2 of 3 · ✓ Ne7+, correct: the knight checks and, crucially, covers g8 and g6. The king's only escape squares."
+08:23:23   run1 ply 3 Qxh7+ kept | reply Kxh7 (script Kxh7) | strip "80%" | note = "3 of 3 · ✓ Qxh7+, correct: the queen sacrifices herself to drag the king out."
+08:23:25   run1 ply 5 Rh1# kept | reply  (script null) | strip "100%" | note = "🎉 Complete! That's the Anastasia's Mate. A wrong try slipped in. Learned needs one flawless run: no hints, no wrong tries. You are close."
+08:23:26 COMPLETE (run 1, after the refused off-book try): note = "🎉 Complete! That's the Anastasia's Mate. A wrong try slipped in. Learned needs one flawless run: no hints, no wrong tries. You are close." | finish card = {"r":{"x":8,"y":608.9,"w":359,"h":94},"btns":["Practice again","Next lesson: Boden's Mate","Close"]} | celebrate = null | days = 
+08:23:26 Practice again -> {"prompt":"Your move (White) · 1 of 3","note":"Your move (White) · 1 of 3 Using 💡 means this run won’t bank a day.","progress":{"r":{"x":4,"y":602.9,"w":367,"h":4},"fill":"0%"}}
+08:23:29   run2 ply 1 Ne7+ kept | reply Kh8 (script Kh8) | strip "40%" | note = "2 of 3 · ✓ Ne7+, correct: the knight checks and, crucially, covers g8 and g6. The king's only escape squares."
+08:23:31   run2 ply 3 Qxh7+ kept | reply Kxh7 (script Kxh7) | strip "80%" | note = "3 of 3 · ✓ Qxh7+, correct: the queen sacrifices herself to drag the king out."
+08:23:33   run2 ply 5 Rh1# kept | reply  (script null) | strip "100%" | note = "🎉 Complete! That's the Anastasia's Mate. Flawless · Learned ✓ and day 1 of 10 toward Mastered."
+08:23:34 COMPLETE (run 2, flawless): note = "🎉 Complete! That's the Anastasia's Mate. Flawless · Learned ✓ and day 1 of 10 toward Mastered." | celebrate = {"kind":"learned","txt":"✓ LEARNED Anastasia's Mate Day 1 of 10 to Mastered Keep going"} | finish = {"r":{"x":8,"y":608.9,"w":359,"h":94},"btns":["Practice again","Next lesson: Boden's Mate","Close"]} | days = {"learned":true,"days":["2026-12-23"],"bseq":1798014212109}
+08:23:35   after the celebration closes: finish = {"r":{"x":8,"y":608.9,"w":359,"h":94},"txt":"🎉 Complete! ↻ Practice again Next lesson ✕","btns":["Practice again 140x48","Next lesson: Boden's Mate 138x48","Close 44x48"]} | board {"x":0,"y":225.9,"w":375,"h":375}
+08:23:36 Next lesson -> "Boden's Mate" | "Lesson 13 of 21"
+     dev: off - the player view (no developer tools)
+08:23:37 == King & Rook Mate | bundle 0b101929d23f01a226b9c9582789373a |  | geo kunal761
+08:23:49 intro card: "King & Rook Mate King and rook vs king, the most important basic mate to know, taught as the box method. The king's box is every square it can walk to. The rook cuts the king off and shrinks the box one line at a time; your king comes up to guard the rook whenever the rook cannot shrink it safely alone; and on the edge, your king and rook mate together. Stage 1: never let the box grow and never leave the rook unguarded. Shrink the box with the rook when it is safe; when it is not, walk your king up. Stage 2: with the king on the edge, keep it there and mate it. Any move that keeps to the stage's rule is accepted, not only the moves shown. Got it, play ✕"
+08:23:50 practice m0: note = "Stage 1 of 2 · Cut it off: cut the king off with the rook and shrink its box, bringing your king up to guard the rook, until every square it can reach is on the edge. · move 1" | prompt = "Stage 1 of 2 · Cut it off: cut the king off with the rook and shrink its box, bringing your king up to guard the rook, until every square it can reach is on the edge. · move 1" | strip = null | count row = "Lesson 3 of 21" | board is the lesson fen: true | board {"x":0,"y":225.9,"w":375,"h":375}
+08:23:50 hint at move 1: painted ["a1","a6"] (book move Ra6+ = ["a1","a6"]) | words = null | warn = null
+08:23:53 own engine, 1.5M nodes, score after the move from Black's side: book Ra6+ {"san":"Ra6+","legal":true,"status":"check","best":"e6d7","mate":-10,"cp":null,"depth":56} | off-book Ra5 {"san":"Ra5","legal":true,"status":"playing","best":"e6d6","mate":-11,"cp":null,"depth":50}
+08:23:56 OFF-BOOK Ra5 -> KEPT | reply Kd6 | note = "✓ Ra5: the king answers Kd6. Its box: 21 squares. · move 2"
+08:23:59   hint run move 1 : hint ["a5","e5"]  -> played Re5 kept | reply Kc6 | note = "✓ Re5: the king answers Kc6. Its box: 12 squares. · move 3"
+08:24:02   hint run move 2 : hint ["d5","e5"]  -> played Rd5 kept | reply Kc7 | note = "✓ Rd5: the king answers Kc7. Its box: 9 squares. · move 4"
+08:24:04   hint run move 3 : hint ["e4","e5"]  -> played Ke5 kept | reply Kc6 | note = "✓ Ke5: the king answers Kc6. Its box: 9 squares. · move 5"
+08:24:07   hint run move 4 : hint ["e5","e6"]  -> played Ke6 kept | reply Kc7 | note = "✓ Ke6: the king answers Kc7. Its box: 9 squares. · move 6"
+08:24:10   hint run move 5 : hint ["d5","d6"]  -> played Rd6 kept | reply Kb7 | note = "✓ Rd6: the king answers Kb7. Its box: 6 squares. · move 7"
+08:24:13   hint run move 6 : hint ["d7","e6"]  -> played Kd7 kept | reply Kb8 | note = "✓ Kd7: the king answers Kb8. Its box: 4 squares. · move 8"
+08:24:15   hint run move 7 : hint ["b6","d6"]  -> played Rb6+ kept | reply Ka7 | note = "✓ Rb6+: the king answers Ka7. Stage 1 done. Stage 2 of 2 · Mate on the edge: checkmate it there. · move 9"
+08:24:18   hint run move 8 : hint ["c7","d7"]  -> played Kc7 kept | reply Ka8 | note = "✓ Kc7: the king answers Ka8. Its box: 2 squares. · move 10"
+08:24:20   hint run move 9 : hint ["a6","b6"]  -> played Ra6# kept | reply  | note = "🎉 Ra6# is checkmate! That's the King & Rook Mate. Hints were on during this run, so it doesn’t bank a day. Play it with 💡 off to bank one."
+08:24:21 MATE with hints on: true | moves 9 | moves with no hint painted 0 | note = "🎉 Ra6# is checkmate! That's the King & Rook Mate. Hints were on during this run, so it doesn’t bank a day. Play it with 💡 off to bank one." | finish = null | buttons = ["Close lesson","Menu and settings","Fold the note to one line","Hints","Bank it: play again with hints off","Analyze this line","More for this lesson","Flip board","Previous lesson: Two-Rook Checkmate","Next lesson: Two Bishops Mate"]
+08:24:22 replay start via Bank it -> {"via":"Bank it","prompt":"Stage 1 of 2 · Cut it off: cut the king off with the rook and shrink its box, bringing your king up to guard the rook, until every square it can reach is on the edge. · move 1","note":"Stage 1 of 2 · Cut it off: cut the king off with the rook and shrink its box, bringing your king up to guard the rook, until every square it can reach is on the edge. · move 1","hintPainted":[]}
+08:24:24   replay move 1 Ra5 kept | reply Kd6 (run 1: Kd6)
+08:24:27   replay move 2 Re5 kept | reply Kc6 (run 1: Kc6)
+08:24:29   replay move 3 Rd5 kept | reply Kc7 (run 1: Kc7)
+08:24:32   replay move 4 Ke5 kept | reply Kc6 (run 1: Kc6)
+08:24:34   replay move 5 Ke6 kept | reply Kc7 (run 1: Kc7)
+08:24:36   replay move 6 Rd6 kept | reply Kb7 (run 1: Kb7)
+08:24:39   replay move 7 Kd7 kept | reply Kb8 (run 1: Kb8)
+08:24:41   replay move 8 Rb6+ kept | reply Ka7 (run 1: Ka7)
+08:24:43   replay move 9 Kc7 kept | reply Ka8 (run 1: Ka8)
+08:24:45   replay move 10 Ra6# kept | reply  (run 1: null)
+08:24:46 MATE with hints off: true diverged: false | note = "🎉 Ra6# is checkmate! That's the King & Rook Mate. Flawless · Learned ✓ and day 1 of 10 toward Mastered." | celebrate = {"kind":"learned","txt":"✓ LEARNED King & Rook Mate Day 1 of 10 to Mastered Keep going"} | days = {"learned":true,"days":["2026-12-23"],"bseq":1798014284438}
+08:24:47   after the celebration closes: finish = {"r":{"x":8,"y":608.9,"w":359,"h":94},"txt":"🎉 Complete! ↻ Practice again Next lesson ✕","btns":["Practice again 140x48","Next lesson: Two Bishops Mate 138x48","Close 44x48"]} | board {"x":0,"y":225.9,"w":375,"h":375} | buttons = ["Practice again","Next lesson: Two Bishops Mate","Close","Close lesson","Menu and settings","Fold the note to one line","Hints","Next lesson: Two Bishops Mate","Analyze this line","More for this lesson","Flip board","Previous lesson: Two-Rook Checkmate","Next lesson: Two Bishops Mate"]
+08:24:48 Next lesson -> "Two Bishops Mate" | "Lesson 4 of 21"
+08:24:48 PROBE DONE
+FAIL HARNESS: this gate ran 1 assertion(s) and exited (code 0) without reaching done() - every assertion after the point it stopped never ran
+exit=1
