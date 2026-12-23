@@ -4956,7 +4956,8 @@ function libFill(){if(_libReady)return true;if(typeof window==='undefined')retur
    the library is asked for again when a screen that needs it is opened, while it stays open (one quiet try every LIB_AGAIN_MS), when a review or
    a tapped lesson needs it, when the phone is back online, when the app is looked at again, and on a tap on Try again.
    ONE REQUEST AT A TIME: while one is out nothing else is asked. A request with no answer for LIB_LATE_MS is said to be down too (if it answers
-   after all, that counts); only a tap or the phone coming back online asks beside such a one, and from then on the newer one is the round's. */
+   after all, that counts); only a tap, the phone coming back online or the app looked at again asks beside such a one, and from then on the newer
+   one is the round's. */
 const LIB_LATE_MS=20000,LIB_AGAIN_MS=15000;
 let _libDown=false,_libId=0,_libOut=false,_libLate=false,_libT=0,_libTries=0;const _libWatch=new Set();   /* what the screen says; the newest request, whether it is out and late; the next try's timer; tries spent */
 function libSay(down){if(_libDown===down)return;_libDown=down;_libWatch.forEach(f=>{try{f(down);}catch(e){}});}
