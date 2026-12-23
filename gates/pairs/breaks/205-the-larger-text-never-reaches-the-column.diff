@@ -1,0 +1,13 @@
+diff --git a/gates/drive/textscale.js b/gates/drive/textscale.js
+index faf8812f..be4d8827 100644
+--- a/gates/drive/textscale.js
++++ b/gates/drive/textscale.js
+@@ -13,7 +13,7 @@ const SCRIPT=`(()=>{const S=__S__;if(!(S>0)||window.__ctTS)return;
+  const orig=new WeakMap();let n=0;
+  const own=(el)=>{for(const c of el.childNodes)if(c.nodeType===3&&c.nodeValue.trim())return true;return false;};
+  const sweep=()=>{const root=document.getElementById('root')||document.body;if(!root)return;n=0;
+-  for(const el of root.querySelectorAll('*')){if(!own(el))continue;
++  for(const el of root.querySelectorAll('*')){if(!own(el))continue;if(el.closest('[data-ct="pz-top"],[data-ct="pz-bottom"]'))continue;
+    let o=orig.get(el);if(!o){const cs=getComputedStyle(el);const fs=parseFloat(cs.fontSize),lh=/px$/.test(cs.lineHeight)?parseFloat(cs.lineHeight):0;if(!(fs>0))continue;o={fs,lh};orig.set(el,o);}
+    el.style.setProperty('font-size',(o.fs*S)+'px','important');if(o.lh)el.style.setProperty('line-height',(o.lh*S)+'px','important');n++;}
+   window.__ctTSn=n;};

@@ -5680,10 +5680,37 @@ function SumCoach({text}){
     {(over||open)&&<button data-ct="sum-coach-more" onClick={()=>setOpen(v=>!v)} aria-expanded={open?'true':'false'} aria-label={open?'Show less of the coach\u2019s take':'Show all of the coach\u2019s take'} style={{flexShrink:0,alignSelf:open?'flex-end':'center',height:44,margin:'-3px 0' /* drawn 44, inside the 46 box's 4px padding */,padding:'0 10px',borderRadius:10,border:'1px solid rgba(var(--acr),.35)',background:'rgba(var(--acr),.12)',color:'var(--ac2)',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit',whiteSpace:'nowrap'}}>{open?'less \u25b4':'more \u25be'}</button>}
   </div>);
 }
-function TopRow({ct,back,menu,title,mid,full,style}){
-  return(<div data-ct={ct} style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,padding:'0 '+TOP_EDGE+'px',boxSizing:'border-box',flexShrink:0,...(full?{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)'}:{width:'100%'}),...style}}>
+/* RV43's gap (#557, batch 18 B13; the app audit of Wed 23 Dec 2026, the job's auditGap_2026_12_23): THE SIDEWAYS GRADE TABLE SIZES ITS COLUMNS
+   BY THEIR WORDS. Its ten columns were equal shares of the row ('58px repeat(10,minmax(0,1fr))'), so a head got a tenth of the room whatever
+   its word needed: on his phone turned sideways (812x375, the 47-point side insets leave the table 694) each head was 59.6 wide and
+   'Inaccuracy' needs 63.3, drawn 'Inaccur...'; cut too at 844x390 and 761x375 with the insets, at 667x375, and three heads at 568x320
+   (Excellent, Inaccuracy, Blunder in 44.6). MEASURED headless (DejaVu Sans, the text's own box by a Range); the audit's 61.4 and 50.3 for
+   Inaccuracy and Excellent read 63.3 and 53.02 by that instrument.
+   NOW every grade column is at least as wide as its own head's word and its 44-point count, and the room left over is shared equally
+   (minmax(max-content,1fr), the counts' min-width 44), so the columns stay equal wherever the words allow and only a column whose word
+   needs more gets more. The first column (White, Black) keeps its 58 where there is room and gives up to its own words where there is
+   not, and the gap between columns runs from 4 down to 2 as the table narrows (4 from 580 wide, so his phone and every wider screen keep
+   theirs); nothing is drawn under 12 points and no word is shortened.
+   THE FALLBACK IS MEASURED, NOT A WIDTH WRITTEN HERE: a column that cannot shrink under its word would push the table past its box on a
+   screen too narrow to hold ten whole heads and ten 44-point counts (about 561 wide in the gate's font; the fonts on phones are narrower).
+   So after layout the last head's right edge is read against the table's own (SumCoach's idiom, one function up), and a table that runs
+   past its box goes back to the equal shares it had, where the long words end in the ellipsis as they did; it tries the whole heads again
+   whenever its width changes. */
+function SumTable({n,children}){
+  const ref=useRef(null);const wRef=useRef(-1);const [tight,setTight]=useState(false);
+  useLayoutEffect(()=>{const e=ref.current;if(!e)return;const w=e.clientWidth;
+    if(tight){if(w!==wRef.current)setTight(false);return;}
+    wRef.current=w;const h=e.children[n];if(h&&h.getBoundingClientRect().right>e.getBoundingClientRect().right+0.25)setTight(true);});
+  return(<div ref={ref} data-ct="sum-table" data-fit={tight?'shares':'words'} style={{display:'grid',gridTemplateColumns:tight?('58px repeat('+n+',minmax(0,1fr))'):('minmax(max-content,58px) repeat('+n+',minmax(max-content,1fr))'),columnGap:tight?4:'clamp(2px, calc(5% - 25px), 4px)',rowGap:4,alignItems:'center'}}>{children(tight)}</div>);
+}
+/* sides [batch 18 LY24's second part]: for a row that spans the whole screen on a phone held sideways - its corners sit TOP_EDGE inside the SAFE AREA
+   (47 at each side on a notched iPhone), not under the notch band, and the title's box keeps clear of them. Upright the side insets are 0. */
+const _safeX=(side,px)=>'calc(env(safe-area-inset-'+side+',0px) + '+px+'px)';
+const LAYER_TOP={width:'auto',alignSelf:'stretch',margin:'0 -18px 8px'};   /* the one header on a full-screen layer whose own sides are padded 18 (the coach screen, Achievements): the row runs edge to edge, with the page's own 8 under it (at 12 Achievements ran 3px past his phone's Home Screen app: 815 in 812) */
+function TopRow({ct,back,menu,title,mid,full,sides,style}){
+  return(<div data-ct={ct} style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,padding:sides?('0 '+_safeX('right',TOP_EDGE)+' 0 '+_safeX('left',TOP_EDGE)):('0 '+TOP_EDGE+'px'),boxSizing:'border-box',flexShrink:0,...(full?{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)'}:{width:'100%'}),...style}}>
     {back||<span aria-hidden="true" style={{width:TOP_SZ,flexShrink:0}}/>}
-    {title!=null&&<div data-ct="top-title" style={TOP_TITLE}>{title}</div>}
+    {title!=null&&<div data-ct="top-title" style={sides?{...TOP_TITLE,left:_safeX('left',TOP_EDGE+TOP_SZ+6),right:_safeX('right',TOP_EDGE+TOP_SZ+6)}:TOP_TITLE}>{title}</div>}
     {mid}
     {menu||<span aria-hidden="true" style={{width:TOP_SZ,flexShrink:0}}/>}
   </div>);
@@ -12503,7 +12530,7 @@ function AppMain(){
       }catch(e){}}
       const v={fen,rows:cards};revLinesCacheRef.current[fen]=v;setRevLines(v);});
     return()=>{dead=true;};
-  },[engOn,revStream,inReview,anaMode,review,ply]);
+  },[engOn,revStream,landRev,inReview,anaMode,review,ply]);   /* landRev (#557, found by LY29's pictures): sideways the ask waits for the summary to give way to the moves, and nothing asked again at the start position - the three cards stayed pending until the first step */
   useEffect(()=>()=>{try{if(bestLinesRef.current)bestLinesRef.current.close();}catch(e){}},[]);
   const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});setBestLineBoard(j===0?null:c.states[j]);};   // #548 item (114): the reading belongs to one position; a new one closes it
   /* batch 18 RV39 (jobs/line-card-sentence-cut-with-no-more-tap-2026-12-15; his pick B on Desk 214, 6:52pm EST Fri 18 Dec 2026, and his follow-ups at 6:53pm and
@@ -15142,14 +15169,15 @@ function AppMain(){
         if(lastLessonName)rows.push({ic:'↩',lab:'Continue where you left off',sub:lastLessonName,tint:['#f0a24e','#b4631f'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(lastLesson);}});
         if(_coachRec)rows.push({ic:'🦉',lab:"Coach's pick",sub:'Try '+_coachRec.name,tint:['#7bbf5a','#4a7a33'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(_coachRec.idx);}});
         rows.push({ic:'🔤',lab:'Read chess notation',sub:'Squares, pieces & move symbols',tint:['#0ea5e9','#0369a1'],on:()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup('notation');}});
-        return(<div style={{position:'fixed',inset:0,zIndex:540,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`max(56px,calc(env(safe-area-inset-top,0px) + 12px)) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+        /* batch 18 LY24's second part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2; found by the overnight app audit): this
+           screen kept a top row of its own - a grey '‹ Home' pill 70x32 at 56, no menu, the title a row lower. It takes the one header: the colourful
+           Home (it goes Home), 'Your coach' in the row, the menu at the right, at TOP_Y under the safe area. The coach's portrait and his line stay. */
+        return(<div style={{position:'fixed',inset:0,zIndex:540,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+          <TopRow ct="coach-top" sides title="Your coach" style={LAYER_TOP} back={<TopHome ct="coach-home" onClick={()=>{setCoachOpen(false);setHomeScreen(true);}}/>} menu={<TopMenu ct="coach-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
-            <div style={{display:'flex',alignItems:'center',gap:8}}>
-              <button onClick={()=>setCoachOpen(false)} style={{minWidth:36,height:32,borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:14,padding:'0 11px'}}>‹ Home</button>
-            </div>
             <div style={{display:'flex',alignItems:'center',gap:13}}>
               <Coach size={58} accent="var(--ac)" style={coachStyle}/>
-              <div><div style={{fontFamily:headFont,fontSize:'clamp(20px,5vw,26px)',fontWeight:800,color:'#fff',letterSpacing:.3}}>Your coach</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)',marginTop:2}}>I'll guide your training. Pick where to go next.</div></div>
+              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.</div>
             </div>
             <div style={{background:'linear-gradient(135deg,rgba(var(--acr),.16),rgba(var(--acr),.05))',border:'1px solid rgba(var(--acr),.32)',borderRadius:14,padding:'12px 13px 13px',boxShadow:SHADOW_BOX}}>
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase',marginBottom:9}}>Today's plan</div>
@@ -15157,7 +15185,7 @@ function AppMain(){
                 {plan.map((p,pi)=>(<div key={pi} style={{display:'flex',alignItems:'center',gap:10}}>
                   <span style={{flexShrink:0,fontSize:17,lineHeight:1,width:22,textAlign:'center'}}>{p.ic}</span>
                   <span style={{flex:1,minWidth:0,fontSize:'clamp(13.5px,2.8vw,14.5px)',color:'rgba(255,255,255,.9)',lineHeight:1.4}}>{p.text}</span>
-                  <button onClick={p.go} style={{flexShrink:0,padding:'6px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer',boxShadow:'0 2px 0 rgba(0,0,0,.25)'}}>{p.goLabel}</button>
+                  <button onClick={p.go} style={{flexShrink:0,minHeight:ACT_H /* batch 18 LY24: 44 tall, as every action button (Review, Solve and Learn were 28) */,padding:'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer',boxShadow:'0 2px 0 rgba(0,0,0,.25)'}}>{p.goLabel}</button>
                 </div>))}
               </div>
             </div>
@@ -15249,7 +15277,7 @@ function AppMain(){
             <div style={{display:'flex',flexDirection:'column',gap:9}}>
               {rows.map((r,ri)=>(<button key={ri} onClick={r.on} style={{display:'flex',alignItems:'center',gap:13,width:'100%',padding:'14px 14px',borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
                 <span style={{flexShrink:0,width:42,height:42,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',background:`linear-gradient(150deg,${r.tint[0]},${r.tint[1]})`,fontSize:22,lineHeight:1,boxShadow:`0 4px 11px ${r.tint[1]}66,inset 0 1px 0 rgba(255,255,255,.35)`}}>{r.ic}</span>
-                <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800}}>{r.lab}</span><span style={{display:'block',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.55)',marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.sub}</span></span>
+                <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800}}>{r.lab}</span><span style={{display:'block',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.55)',marginTop:1 /* batch 18 LY24: the line wraps ('Drill the lines you know, move by move' was cut with dots, 233 of its 256 at 375) */}}>{r.sub}</span></span>
                 <span style={{flexShrink:0,fontSize:20,color:'var(--ac2)',opacity:.6}}>›</span>
               </button>))}
             </div>
@@ -15392,12 +15420,11 @@ function AppMain(){
           </div>
         </div>);})()}
       {achvOpen&&(()=>{const earned=new Set(achv||[]);return(
-        <div style={{position:'fixed',inset:0,zIndex:545,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`max(24px,env(safe-area-inset-top,0px)) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+        <div style={{position:'fixed',inset:0,zIndex:545,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+          {/* batch 18 LY24's second part, as the coach screen above: the one header (it was a grey '‹ Back' pill 64x32, no menu, the title a row lower). The badge grid is as it was. */}
+          <TopRow ct="achv-top" sides title="Achievements" style={LAYER_TOP} back={<TopBack ct="achv-back" onClick={()=>setAchvOpen(false)}/>} menu={<TopMenu ct="achv-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
-            <div style={{display:'flex',alignItems:'center',gap:8}}>
-              <button onClick={()=>setAchvOpen(false)} style={{minWidth:36,height:32,borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:14,padding:'0 11px'}}>‹ Back</button>
-            </div>
-            <div><div style={{fontFamily:headFont,fontSize:'clamp(20px,5vw,26px)',fontWeight:800,color:'#fff',letterSpacing:.3}}>🏅 Achievements</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)',marginTop:2}}>{earned.size} of {ACHV.length} unlocked</div></div>
+            <div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>{earned.size} of {ACHV.length} unlocked</div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
               {ACHV.map(a=>{const got=earned.has(a.id);return(<div key={a.id} style={{borderRadius:14,padding:'14px 12px',textAlign:'center',background:got?'linear-gradient(150deg,rgba(240,212,138,.22),rgba(202,162,76,.08))':'rgba(255,255,255,.04)',border:got?'1px solid rgba(240,212,138,.5)':'1px solid rgba(255,255,255,.1)',boxShadow:got?SHADOW_BOX:'none',opacity:got?1:.62}}>
                 <div style={{fontSize:30,lineHeight:1,marginBottom:7,filter:got?'none':'grayscale(1)'}}>{got?a.ic:'🔒'}</div>
@@ -16446,7 +16473,7 @@ function AppMain(){
             back={<TopBack ct="rev-summary-back" label="Back to games" onClick={resetReview}/>}
             menu={_sideways?(<span style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}><button data-ct="rev-summary-start" onClick={()=>{setRevAuto(false);setPly(0);setReviewView('moves');}} style={{...navBtn(true),minHeight:44,height:44,padding:'0 18px',fontSize:15,whiteSpace:'nowrap'}}>Start review ›</button><TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn></span>):<TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn>}/>{/* RV43 (#557): sideways, Start review sits in this top row beside the menu (his take 3 A) and the footer goes - Back to games is the back arrow - so the summary fits one sideways screen */}{/* #550 FMT-B-01/B-03 (Kunal's pick 12 Nov): the standard top row - Back top-left (the same as the footer's Back to games), the title centred at the one size, the menu 44x44 at TOP_EDGE (was 38x30 at 12) */}
           {/* #334: the summary scrolls inside this box; the two action buttons live in a footer pinned to the bottom of the screen (Kunal: no scrolling to reach Start review or Back) */}
-          <div className="scroll" style={{flex:1,minHeight:0,overflowY:'auto',display:'flex',flexDirection:'column',alignItems:'center',padding:_sideways?'4px calc(12px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))' /* RV43 (#557): sideways there is no footer, so the scroller keeps the bottom inset and the side insets itself */:'8px 12px 16px' /* #550 FMT-B-05: the 12 gutter (was 18) */,WebkitOverflowScrolling:'touch'}}>
+          <div className="scroll" style={{flex:1,minHeight:0,overflowY:'auto',display:'flex',flexDirection:'column',alignItems:'center',padding:_sideways?'4px calc(12px + env(safe-area-inset-right,0px)) max(8px, env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))' /* RV43 (#557): sideways there is no footer, so the scroller keeps the bottom inset and the side insets itself. RV43's gap (B13, the audit of 23 Dec): the bottom was 8 + the inset, and with his real insets (21 under, 47 each side) that made the summary scroll 4 points on his phone (331 in 327: the players line wraps beside the two accuracies at 694 wide). The home bar's 21 is the clearance the last row needs, so the padding is the larger of 8 and the inset: 323 in 327, the Skills row ending at 350 with the home bar zone from 354 */:'8px 12px 16px' /* #550 FMT-B-05: the 12 gutter (was 18) */,WebkitOverflowScrolling:'touch'}}>
           <div style={{width:'100%',maxWidth:_sideways?920:460,display:'flex',flexDirection:'column',gap:_sideways?6:14}}>
             {/* RV44 + RV43 (#557, batch 18 B6; jobs/the-upright-review-summary-puts-the-coachs-take-first-2026-12-20 and
                 jobs/sideways-review-summary-take-3-the-coachs-take-on-top-and-one-table-2026-12-20, his picks D and take 3 A of Sat 19 Dec): ONE ORDER IN
@@ -16482,10 +16509,10 @@ function AppMain(){
 {(()=>{const uc=S.userColor;if(!uc)return null;const me=S[uc];const c=me.counts;const acc=me.accuracy;const R=review.headers.Result;const won=(R==='1-0'&&uc==='w')||(R==='0-1'&&uc==='b');const lost=(R==='1-0'&&uc==='b')||(R==='0-1'&&uc==='w');const bl=c.Blunder||0,mi=(c.Mistake||0)+(c.Miss||0),br=c.Brilliant||0;const _tI=revToughI(review,uc);const m=revBubble({bl,mi,br,won,lost,acc,moves:me.moves,tough:_tI>=0?(coachWorst(review,_tI,uc).name||''):''});   /* batch 13, q9: revBubble */return(<div data-ct="rev-bubble" style={{display:'flex',gap:9,alignItems:'flex-start',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:14,padding:'10px 13px'}}><span style={{fontSize:18,lineHeight:1.2}}>💬</span><span style={{fontSize:'clamp(14px,3.1vw,15.5px)',color:'#fff',fontWeight:600,lineHeight:1.45}}>{sanTx(m)}</span></div>);})()}
             {_sideways?(()=>{const W=S.w,B=S.b,uc=S.userColor;const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};
               const jumpTo=(sd,lbl)=>{const an=review.analysis||[];for(let i=0;i<an.length;i++){const mc=revMover(review,i);if(mc===sd&&effLabel(an[i].cls,i,S.book||0)===lbl){setRevAuto(false);setReviewView('moves');setPly(i+1);return;}}};
-              return(<div data-ct="sum-table" style={{display:'grid',gridTemplateColumns:'58px repeat('+GRADE_LADDER.length+',minmax(0,1fr))',columnGap:4,rowGap:4,alignItems:'center'}}>
+              return(<SumTable n={GRADE_LADDER.length}>{(tight)=>(<>{/* RV43's gap (#557, B13): the columns are sized by SumTable - each at least its head's word and its 44-point count, the rest shared; `tight` is its measured fallback to equal shares on a screen too narrow for ten whole heads */}
                 <span/>{GRADE_LADDER.map(([lbl,col,gl])=>(<div key={lbl} data-ct="sum-thead" data-grade={lbl} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,minWidth:0}}><span aria-hidden="true" style={{width:20,height:20,borderRadius:'50%',background:col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#0b0d10',lineHeight:1}}>{gl}</span><span style={{maxWidth:'100%',fontSize:12,color:'rgba(255,255,255,.75)',fontWeight:500,letterSpacing:-0.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{lbl}</span></div>))}
-                {ORD.map(sd=>{const C=sd==='w'?W:B;return [<span key={sd+'-l'} data-ct="sum-side" style={{fontSize:14,fontWeight:700,color:uc===sd?'var(--ac2)':'rgba(255,255,255,.85)'}}>{SN[sd]}</span>,...GRADE_LADDER.map(([lbl])=>{const n=C.counts[lbl];return(<button key={sd+lbl} data-ct="sum-count" data-grade={lbl} data-side={sd} onClick={()=>{if(n)jumpTo(sd,lbl);}} disabled={!n} aria-label={SN[sd]+' '+lbl+': '+(n||0)} style={{justifySelf:'center',width:'100%',maxWidth:56,height:44,background:n?'rgba(255,255,255,.06)':'none',border:n?'1px solid rgba(255,255,255,.18)':'none',borderRadius:9,padding:0,color:n?'#fff':'rgba(255,255,255,.55)',fontWeight:800,fontSize:18,cursor:n?'pointer':'default'}}>{n}</button>);})];})}
-              </div>);})():(<>
+                {ORD.map(sd=>{const C=sd==='w'?W:B;return [<span key={sd+'-l'} data-ct="sum-side" style={{fontSize:14,fontWeight:700,color:uc===sd?'var(--ac2)':'rgba(255,255,255,.85)'}}>{SN[sd]}</span>,...GRADE_LADDER.map(([lbl])=>{const n=C.counts[lbl];return(<button key={sd+lbl} data-ct="sum-count" data-grade={lbl} data-side={sd} onClick={()=>{if(n)jumpTo(sd,lbl);}} disabled={!n} aria-label={SN[sd]+' '+lbl+': '+(n||0)} style={{justifySelf:'center',width:'100%',minWidth:tight?undefined:44,maxWidth:56,height:44,background:n?'rgba(255,255,255,.06)':'none',border:n?'1px solid rgba(255,255,255,.18)':'none',borderRadius:9,padding:0,color:n?'#fff':'rgba(255,255,255,.55)',fontWeight:800,fontSize:18,cursor:n?'pointer':'default'}}>{n}</button>);})];})}
+              </>)}</SumTable>);})():(<>
             {(()=>{const W=S.w,B=S.b,uc=S.userColor;/* #550 item (94) [jobs/the-review-summary-puts-kunal-on-the-left-whichever-colour-he-played-2026-11-11, AUD-R08]: HIS side is the left column of the accuracy cards, the count columns and the Skills columns, whichever colour he played; a game with no side marked his keeps White then Black */const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};const colHead=(sk,sl,d)=>{const me=uc===sk;const _hr=hdrElo((review&&review.headers)||{},sk);return(<div style={{flex:1,minWidth:0,textAlign:'center',padding:'6px 2px',borderRadius:12,background:me?'rgba(var(--acr),.14)':'transparent',border:me?'1px solid var(--ac)':'1px solid transparent'}}>
                 <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:6,marginBottom:5}}><Piece t="k" color={sk} sz={20}/><span style={{fontSize:'clamp(14px,3.4vw,16px)',fontWeight:800,color:'#fff'}}>{sl}</span>{me&&<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 8.5 */,fontWeight:800,color:'var(--ac2)',background:'rgba(var(--acr),.2)',borderRadius:6,padding:'1px 5px'}}>YOU</span>}</div>
                 <div data-ct={'rev-acc-'+sk} style={{fontSize:'clamp(27px,8vw,38px)',fontWeight:900,color:'#fff',lineHeight:1}}>{d.moves>0?<>{d.accuracy}<span style={{fontSize:'.45em',fontWeight:700,color:'rgba(255,255,255,.55)'}}>%</span></>:'-'}</div>

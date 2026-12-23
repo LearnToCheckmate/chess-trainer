@@ -1237,7 +1237,7 @@ The clauses, each one measurable:
    sits on the move COMMITTER rather than on its callers, which is what makes clause 1 a property of the game
    rather than a property of however many input routes someone has remembered to enumerate.
 
-Case: TC-PL-036. Gate: gates/regress/65-promotion-after-gameover.js.
+Cases: TC-PL-036, and TC-PL-075 for the picker of clause 2 in a clocked game against the computer (#557). Gate: gates/regress/65-promotion-after-gameover.js.
 
 *Clause 5, and the mode term in clause 4, were both added after the #439 antagonist pass vetoed the first
 candidate. The story is stronger for them and neither was in the job that asked for this work.*
