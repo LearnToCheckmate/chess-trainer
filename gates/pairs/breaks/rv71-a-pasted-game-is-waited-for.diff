@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 53d5d6de..fcaa2954 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18955,5 +18955,5 @@ function AppMain(){
+                  does not - which is why B's measurement of "nothing a player sees changes" still holds. */
+               /* RV71: a pasted game is counted by its review alone, never in the background: without one it is not "still to grade" - the line said so for ever after a stopped review */
+-              const _gradable=_preGrade.filter(g=>g.src!=='pg'||gradeCacheUsable(_stOf(g))),_pgNo=_preGrade.length-_gradable.length;
++              const _gradable=_preGrade,_pgNo=_preGrade.length-_gradable.length;
+               const _ungr=_gradeOn?_gradable.filter(g=>!gradeCacheUsable(_stOf(g))).length:0;
+               // #476 THE LABEL SAYS "all of" WHEN MORE THAN ONE GRADE IS ON, because the chips INTERSECT and

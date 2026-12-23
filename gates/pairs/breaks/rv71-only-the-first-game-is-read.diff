@@ -1,0 +1,17 @@
+diff --git a/chess.jsx b/chess.jsx
+index 53d5d6de..504dfcb3 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9216,5 +9216,5 @@ function AppMain(){
+   const pasteHold=(rows)=>{let all=pasteRef.current,id=null;for(let i=rows.length-1;i>=0;i--){all=pasteAdd(all,rows[i]);id=all[0].id;}
+     all=all.slice().sort((x,y)=>y.at-x.at);const out=all.slice(PASTE_MAX);pasteRef.current=pasteSave(all);mergeGames(true);
+-    if(out.length)pasteSay('Your games keeps '+PASTE_MAX+' pasted games. '+(out.length===1?('The oldest, '+(out[0].white||'White')+' vs '+(out[0].black||'Black')+', has gone'):('The '+out.length+' oldest have gone'))+' to make room.',true);
++    if(false)pasteSay('Your games keeps '+PASTE_MAX+' pasted games. '+(out.length===1?('The oldest, '+(out[0].white||'White')+' vs '+(out[0].black||'Black')+', has gone'):('The '+out.length+' oldest have gone'))+' to make room.',true);
+     return 'pg:'+id;};
+   const pasteKeep=(text,h,res,fen,cut,at)=>pasteHold([pasteRow(text,h,res,fen,cut,at)]);
+@@ -11989,5 +11989,4 @@ function AppMain(){
+     if(!_libReady){try{await Promise.race([libLoad(),new Promise(r=>setTimeout(r,8000))]);}catch(e){}}   /* batch 17 SP1: the opening name and the book read the lesson library */
+     const text=(typeof pgnArg==='string')?pgnArg:pgnText;
+-    if(meta&&meta.paste&&!meta.deeper&&!meta.at){const G=pgnSplit(text);if(G.length>1)return pasteMany(G,meta);}   /* RV71 */
+     /* #554 B2: a caller that would switch to Review before the review exists (Analyze this line) passes the switch as meta.switchTo; it runs
+        at once unless the game's output is cached, when it runs with the finished review, so no other Review screen paints in between. */

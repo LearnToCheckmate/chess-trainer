@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 53d5d6de..9382d39e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1160,5 +1160,5 @@ const _gameMv=new WeakMap();
+ const gameMv=(g)=>{let v=_gameMv.get(g);if(v===undefined){try{v=pasteBare(parsePGN(g.pgn||'').join(' '));}catch(e){v='';}_gameMv.set(g,v);}return v;};
+ /* the account's own row of a pasted game, or nothing; and the pasted games to list beside the accounts' rows: not one that an account's list holds */
+-const pasteTwin=(p,held)=>pasteNamed(p)?(held||[]).find(g=>pasteSame(g,p)&&gameMv(g)===pasteBare(p.mv)):undefined;
++const pasteTwin=()=>undefined;
+ const pasteShown=(rows,held)=>(rows||[]).filter(p=>!pasteTwin(p,held));
+ const glWhen=(g)=>(g.src==='pg'?g.at:g.date)||0;
