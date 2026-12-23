@@ -691,6 +691,17 @@ const ACCT_K='ct_accts', ACCT_G='ct_acctgames', ACCT_C='ct_acctcap', ACCT_MAX=8,
 // with no entry (stored by an earlier build) counts as stale. The walk is fetchChessCom's own, which since #549 item (32)
 // stops at the newest held game, so a followed player with nothing new costs the index and one month; Lichess is one request.
 const ACCT_F='ct_acctfresh';
+/* batch 18 AC12, rule 3: WHICH FOLLOWED ACCOUNTS STAY WHEN THERE ARE MORE THAN ACCT_MAX. The app keeps eight. With a ninth in the account, this phone put its oldest out to make room,
+   without saying so to the account; the next pull brought that one back, which put the next one out, and so on without end, a removal of stored games each time. One rule now, for a
+   ninth account followed on one phone and for two phones whose lists add up to more: the names in his own two boxes stay first, then every account he has not marked as someone else's,
+   then the ones followed last (equal times: by name, so two phones choose alike). An account in the store but on no list goes before any of them. What is put out is marked as removed
+   at the time it was followed: it stays away on every phone, and following it again brings it back.
+   who: {box: his own names, mine: ct_acctmine}. opt: {keep: the one being stored now, list: the list in use}. Answers the ones that go. */
+function acctsCut(ids,S,who,opt){if(!ids||ids.length<=ACCT_MAX)return [];const box=(who&&who.box)||[],mine=(who&&who.mine)||{},at=(id)=>(S&&S[id]&&+S[id][0])||0;
+  const rk=(id)=>(opt&&opt.keep===id)?-1:(opt&&opt.list&&opt.list.indexOf(id)<0)?3:box.indexOf(id)>=0?0:mine[id]===false?2:1;
+  return ids.slice().sort((a,b)=>rk(a)-rk(b)||at(b)-at(a)||(a<b?-1:a>b?1:0)).slice(ACCT_MAX);}
+const acctWho=()=>{let mine={};const nm=(k)=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};try{mine=JSON.parse(localStorage.getItem('ct_acctmine')||'{}')||{};}catch(e){}return {box:[acctId('cc',nm('ct_ccuser')),acctId('li',nm('ct_liuser'))],mine};};
+const ACCT_AGAIN_MS=10*60*1000;   // an account the pull named and this phone could not fetch is asked for again after this long, not on every pull (a pull follows every change)
 function acctFreshLoad(){try{const o=JSON.parse(localStorage.getItem(ACCT_F)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
 function acctFreshMark(id,ok){try{const o=acctFreshLoad();const now=Date.now();o[id]=Object.assign({},o[id]||{},{at:now},ok?{ok:now}:{});localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
 function acctFreshForget(id){try{const o=acctFreshLoad();if(!(id in o))return;delete o[id];localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
@@ -930,7 +941,7 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
 // the device's own settings (look, sound, board options) and the one-shot migration markers (removing a marker would re-run a migration
 // over data pulled from the cloud), plus the puzzle progress and the imported-games IndexedDB store. ct_owner records which uid this
 // device's progress belongs to, so a DIFFERENT account signing in later starts clean instead of absorbing it (see the onAuth handler).
-const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_evalunder','ct_graphsize','ct_coachstyle' /* batch 18 AC10: the eval bar's place, the graph's size and the Coach look are the device's own too (gate 473) */,'ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_bot','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
+const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_evalunder','ct_graphsize','ct_coachstyle' /* batch 18 AC10: the eval bar's place, the graph's size and the Coach look are the device's own too (gate 473). AC13: the opponent he chose (ct_bot) is not: it goes with his strength (ct_elo), or New game offered the next player Viktor, master strength, at 800 */,'ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
 const ctWipeKeep=(k)=>CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migrated$/.test(k);
 function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;if((k.indexOf('ct_')===0&&!ctWipeKeep(k))||k==='chesstrainer.progress.v1'||STORE_ASIDE.test(k)/* HM12: what was set aside is his data too */)out.push(k);}}catch(e){}return out;}
 // opts.set: keys to write once the wipe is done; opts.freeze: the caller reloads next, so every later localStorage write is dropped -
@@ -943,6 +954,22 @@ async function ctDeviceWipe(opts){opts=opts||{};
   if(opts.freeze){try{Storage.prototype.setItem=function(k,v){if(this!==window.localStorage&&STORE_OWN_SET)STORE_OWN_SET.call(this,k,v);};}catch(e){}}
   try{window.__ctLastWipe={keys:ks,idb,at:Date.now()};}catch(e){}
   return {keys:ks,idb};}
+/* batch 18 AC12 and AC13: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
+   app to them. Change a rule here and there together. HOW IT RUNS: the values in SYNC_KEYS live in this phone's store and, when he is signed in, in the account too. 2.5 seconds after a
+   change the account's copy is read, merged with this phone's, stored here, and sent back (syncPush, the pull, syncSave). The same happens at every opening and on coming back to the app.
+     1  A CHANGE IS WHAT HE OR THE APP DOES ON THIS PHONE. It gets a time and is sent. What a pull brings, and the fetches and removals it starts, get neither (syncPut), and neither
+        does what the account does not keep (the background pass's estimates).
+     2  WHAT ARRIVES IS PUT IN THE FORM THIS APP WRITES before it is merged and again after (syncForm), so the app never tidies, and never re-sends, what a pull brought.
+     3  THE FOLLOWED ACCOUNTS ARE NEVER MORE THAN ACCT_MAX. The merged list is cut before anything is worked out from it, by one order on every phone (acctsCut), and what goes is marked.
+     4  A VALUE TAKEN AWAY IS A CHANGE LIKE ANY OTHER, written as an empty text with a time; the later change stands. A synced key is never taken out of the store (removeItem).
+     5  A LIST THAT EMPTIES IS A REMOVAL. A value or a list that could not be read at the start is set aside, and its time with it, so the account's copy is the one that counts.
+     6  HIS LEVEL AND OPPONENT ARE NOT THE GAME'S. A pull changes what he set; a game, kept or on the board, keeps its own (gameLvl). The welcome's answer on a new phone is a guess and
+        has no time: the level in the account stands over it.
+     7  WHAT IS ON THE SCREEN IN FRONT OF HIM WAITS (syncFrontRef). The account has the merged copy at once; this phone takes it when he leaves that screen, or comes back to the app, or
+        opens it again.
+     8  AT MOST SYNC_ALONE_MAX BACKUPS START WITH NOBODY TOUCHING THE APP, whatever asks for them. The next one waits for a touch, and goes up at the next opening in any case.
+     9  A TICK, A FINISHED LESSON, AN ACHIEVEMENT IS NEVER LOST BY A MERGE: those are unions. And clearing the phone at sign-out waits until everything is in the account (syncFlush).
+   His other phone may run an older build for days: it knows nothing of rules 2 to 9 and must be able to read whatever this one sends (the page says what he sees there). */
 // ── #550 SYN-03 and SYN-04 (accounts-devices check, 12 Nov, "Batch 10, serious first"): WHICH COPY WINS WHEN TWO DEVICES DISAGREE. The pull
 // used to keep "the longer string" for 12 of 14 keys, so a fresh device's default rating {r:400,n:0} beat the cloud's {r:845,n:9} (equal
 // length, local kept, then pushed) and a stale streak beat a newer one; drill cards and brilliant moves were replaced as whole lists, so one
@@ -962,6 +989,11 @@ const STORE_STRAYS=['__ctPatched','setItem'];
 const coachTierRead=(t)=>typeof t.swapAt==='number'?t:{...t,swapAt:Date.now()};
 // #550 SYN-06: the board look and eval settings that follow the account, with the value a fresh device writes at start-up (never a change)
 const SYNC_PREF_DEFAULT={ct_pieceSet:'classic',ct_depth:'0',ct_hideEval:'0',ct_evalgraph:'1',ct_sound:'1'};
+const WELCOME_ELO={new:'600',club:'1200',strong:'1800'};   // the level each of the welcome's answers sets on a new phone
+/* AC12, rule 6: IS THE LEVEL HERE ONLY THE WELCOME'S GUESS? ('I play sometimes': 1200.) This phone's own answer says so, not the number: 1200 with no change time is also what an older
+   build stored for a player who had reached it. A guess (asked only where the level has no change time) gives way to any level in the account, and is not sent there. */
+const lvlGuess=(v)=>{try{const g=WELCOME_ELO[localStorage.getItem('ct_welcome')];return !!g&&g===v;}catch(e){return false;}};
+const SYNC_LOOK=['ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_coachstyle'];   // AC12, rule 7: the synced values a board shows
 const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1};   // lists merged item by item (id = the position), removals kept as tombstones
 // batch 13 q14: a saved coach game is one item, its id the game's own ('c' + a time), which it keeps while it is played; it has no fen
 /* batch 14 (jobs/brilliancy-library-and-motif-coverage-2026-09-23, remainingToClose_b14 item 2): THE FOLLOWED PLAYERS' BRILLIANT MOVES FOLLOW
@@ -974,6 +1006,12 @@ function syncMetaPrune(m){const old=Date.now()-120*24*3600*1000;Object.keys(m.s)
   Object.keys(S).forEach(id=>{const p=S[id];if(!Array.isArray(p)||((+p[1]||0)>(+p[0]||0)&&(+p[1]||0)<old))delete S[id];});   // a tombstone older than 120 days has reached every device that matters
   const left=Object.keys(S);if(left.length>600)left.sort((a,b)=>Math.max(+S[a][0]||0,+S[a][1]||0)-Math.max(+S[b][0]||0,+S[b][1]||0)).slice(0,left.length-600).forEach(id=>delete S[id]);});return m;}
 function syncMetaSave(m,raw){try{const s=JSON.stringify(syncMetaPrune(m));if(raw)raw(SYNC_META,s);else localStorage.setItem(SYNC_META,s);}catch(e){}}
+/* batch 18 AC12, rule 5: WHAT COULD NOT BE READ AT THIS START WAS NOT CHANGED HERE. A value the start check set aside (HM12, STORE_SET_ASIDE) kept its old change time, equal to the
+   account's, so the default the app then wrote counted as the same change and went up over the account's good copy. Its time goes with it: the account's copy is the newer one. */
+function syncTimeDrop(ks){try{const m=syncMetaLoad();let ch=false;ks.forEach(k=>{if(m.t[k]!==undefined){delete m.t[k];ch=true;}});if(ch)syncMetaSave(m);}catch(e){}}
+syncTimeDrop(STORE_SET_ASIDE);
+// one of his own lists as the app starts with it. One the app cannot work with is set aside in the same way, so the empty list written in its place takes nothing off his other phone.
+const listRead=(k,f)=>{let v=null;try{v=localStorage.getItem(k);if(!v)return [];const r=f(JSON.parse(v));return Array.isArray(r)?r:[];}catch(e){try{if(v){storeSetAside(k,v,null);syncTimeDrop([k]);}}catch(_e){}return [];}};
 // a value nobody chose: what a fresh device writes at start-up. It never outranks the account's copy.
 function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle')return v==='comb';if(SYNC_PREF_DEFAULT[k]!==undefined)return v===SYNC_PREF_DEFAULT[k];let o;try{o=JSON.parse(v);}catch(e){return false;}
   if(k==='ct_rating')return !!o&&o.r===RATING_START&&!o.n;if(k==='ct_daily')return !!o&&!o.date&&!o.streak&&!o.count;if(k==='ct_daily3')return !!o&&!o.date;
@@ -983,7 +1021,6 @@ function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle
 function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
   if(!(oldV==null&&syncIsDefault(k,newV)))m.t[k]=now;
   if(SYNC_SETS[k]){let a=[],b=[];try{a=JSON.parse(oldV||'[]');}catch(e){}try{b=JSON.parse(newV||'[]');}catch(e){}if(!Array.isArray(a))a=[];if(!Array.isArray(b))b=[];
-    if(a.length>1&&!b.length&&(k==='ct_mymistakes'||k==='ct_mybrilliancies'))return;   /* AC11: his own cards go one at a time. A list of several gone in one write is one that could not be read at start: not a removal, so the account gives it back */
     const A=new Set(a.map(x=>syncItemId(x,k))),B=new Set(b.map(x=>syncItemId(x,k)));const S=m.s[k]||(m.s[k]={});
     B.forEach(id=>{if(id&&!A.has(id)){const p=S[id]||[0,0];S[id]=[now,+p[1]||0];}});A.forEach(id=>{if(id&&!B.has(id)){const p=S[id]||[0,0];S[id]=[+p[0]||0,now];}});}
   syncMetaSave(m,raw);}
@@ -1024,7 +1061,26 @@ function syncFoldLegacy(d){if(!d||typeof d!=='object')return null;const p0=(d.ct
     if(!stamped&&lr&&cc!=null&&lr.cleared>cc){p.ct_coachtier=tier(lr);if(lt)p.ct_coachtargets=JSON.stringify(lt);}
     else if(!stamped){if(lr&&cc==null)p.ct_coachtier=tier(lr);if(lt&&lt.length&&!hasT&&(cc==null||!lr||lr.cleared===cc))p.ct_coachtargets=JSON.stringify(lt);}}
   return p;}
-function syncMerge(k,lv,cv,lm,cm,mm){
+/* batch 18 AC12, rule 2: WHAT ARRIVES IS PUT IN THE FORM THIS APP WRITES, before it is merged and again after. The app tidies what it holds: lesson names of older builds are renamed, a
+   missed chance that only offered a trade leaves the drill, the level stays inside its limits. A pull that brought the untidied value back was tidied again on the screen, which counted
+   as a change made here, which was sent, which pulled the untidied value back: without end, with nobody touching the app. So the text that is merged and stored is the text the app
+   would write for it, and the screen has nothing to add. Null: nothing usable. */
+const syncForm=(k,t)=>{if(t==null||t==='')return t;
+  if(k==='ct_elo'||k==='ct_lastlesson'){const n=parseInt(t);return isNaN(n)?null:String(k==='ct_elo'?Math.max(ELO_MIN,Math.min(ELO_MAX,n)):n);}
+  if(k==='ct_depth'||k==='ct_hideEval')return t==='1'?'1':'0';if(k==='ct_evalgraph'||k==='ct_sound')return t==='0'?'0':'1';
+  let o;try{o=JSON.parse(t);}catch(e){o=undefined;}const list=Array.isArray(o),rec=!!o&&typeof o==='object'&&!list;
+  let r=o;
+  if(k==='ct_learnprog'){if(!rec)return null;r=migLearnProg(o);}
+  else if(k==='ct_train'){if(!rec)return null;r=migTrain(o);}
+  else if(k==='ct_coachtier'){if(!rec||typeof o.cleared!=='number'||typeof o.swapsLeft!=='number')return null;r=coachTierRead(o);}
+  else if(k==='ct_coachtargets'){if(!list)return null;r=migSlate(o);}
+  else if(k==='ct_mymistakes'){if(!list)return null;r=mistakesTidy(o);}
+  else if(k==='ct_mybrilliancies'){if(!list)return null;r=brilTidy(o);}
+  else if(k==='ct_followbril'){if(!list)return null;r=o.filter(x=>x&&x.fen&&x.uci);}
+  else if(k==='ct_tacsolved'){if(!list)return null;r=tacTicks(o);}
+  else if(k==='ct_coachgames'){if(!list)return null;r=o.filter(x=>x&&x.id&&typeof x.pgn==='string');}
+  return (list||rec)?JSON.stringify(r):t;};
+function syncMerge(k,lv,cv,lm,cm,mm,who){
   const lt=+(lm.t[k]||0),ct=+(cm.t[k]||0);const P=(s)=>{try{return JSON.parse(s);}catch(e){return undefined;}};
   const lo=P(lv),co=P(cv);
   if(SYNC_SETS[k]||k==='ct_accts'){const L=Array.isArray(lo)?lo:[],C=Array.isArray(co)?co:[];const S=(mm.s[k])||{};
@@ -1036,12 +1092,13 @@ function syncMerge(k,lv,cv,lm,cm,mm){
         if(l.again&&x.again)mg.again=(+x.again.at||0)>(+l.again.at||0)?x.again:l.again;   /* DR7: of two phones' showings the later one stands, whichever phone wrote the list last */byId.set(id,mg);}});
     if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
+    if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={});go.forEach(id=>{const p=M[id]||[0,0],a=+p[0]||0;M[id]=[a,Math.max(a+1,+p[1]||0)];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut */
     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
     let arr=out.map(e=>e[1]);if(k==='ct_coachgames')arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.pgn==='string').sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,COACH_KEEP);   /* batch 13 q14: newest first, the last 30, as the device keeps them */
     if(k==='ct_mymistakes')arr=capMistakes(arr,MISTAKES_CAP);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
     const s=JSON.stringify(arr);return (s===lv||(lv==null&&s==='[]'))?null:s;}
-  const lEmpty=lv==null||(!lt&&syncIsDefault(k,lv));
-  if(lEmpty)return lv===cv?null:cv;
+  const lEmpty=lv==null||(!lt&&(syncIsDefault(k,lv)||(k==='ct_elo'&&lvlGuess(lv))));   /* AC12, rule 4: an empty text with a change time is a value taken away, and counts as one; without a time it is what a new phone writes */
+  if(lEmpty)return (lv===cv||(lv==null&&cv==='')||(k==='ct_elo'&&lv!=null&&!ct&&cv==='800'))?null:cv;   /* the 800 nobody chose does not replace the welcome's answer */
   if(lv===cv)return null;
   if(!ct&&syncIsDefault(k,cv))return null;
   if(k==='ct_rating'&&lo&&co){const ln=+lo.n||0,cn=+co.n||0;if(cn!==ln)return cn>ln?cv:null;return ct>lt?cv:null;}   // more rated games is the newer rating
@@ -1050,6 +1107,7 @@ function syncMerge(k,lv,cv,lm,cm,mm){
   if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
     const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0)});return s===lv?null:s;}
   if(k==='ct_achv'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...lo,...co])]);return s===lv?null:s;}
+  if(k==='ct_tacsolved'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify(tacTicks([...lo,...co]));return s===lv?null:s;}   // AC13: every tick of both
   if(k==='ct_rated'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...co,...lo])].slice(-200));return s===lv?null:s;}   // #550 SYN-11: union, as the app caps it
   if(k==='ct_pzshown'&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const s=JSON.stringify({...co,...lo});return s===lv?null:s;}
   if(k==='ct_lessonfin'&&lo&&co&&lo.by&&co.by){const by={...co.by};Object.keys(lo.by).forEach(x=>{by[x]=Math.max(+by[x]||0,+lo.by[x]||0);});
@@ -1062,6 +1120,8 @@ function syncMerge(k,lv,cv,lm,cm,mm){
   if(lt||ct)return ct>lt?cv:null;   // the newer change wins, whatever its length
   return String(cv).length>String(lv).length?cv:null;   // neither side has ever been stamped (two pre-#550 copies): the old rule
 }
+// one value as a pull leaves it on this phone: the text to store, or null to keep this phone's own (AC12, rule 2: in the app's form before and after)
+const syncOne=(k,lv,cv,lm,cm,mm,who)=>{const c=cv==null?null:syncForm(k,storeFit(k,String(cv)));if(c==null||(c===lv&&!SYNC_SETS[k]&&k!=='ct_accts'))return null;const r=syncForm(k,syncMerge(k,lv,c,lm,cm,mm,who));return r===lv?null:r;};
 // ── #550 ERR-04, ERR-05, ERR-08 (errors-offline check, 12 Nov, "Batch 10, serious first"): A FAILED REQUEST SAYS WHAT HAPPENED. A network
 // failure on chess.com or Lichess printed "Fetching works once this app is on a real website - the preview sandbox blocks outside
 // connections", which is false on the live site and gave him nothing to do. Offline is told apart from a server that answered with an
@@ -4548,6 +4608,9 @@ function cardRuns(list,keyOf){
 }
 const brilRunKey=(c)=>(c&&c.missed)?('missed|'+brilKind(c)):null;   /* played Brilliants are not touched */
 const mistakeRunKey=(c)=>(c&&c.uci)?c.uci:null;                     /* the same answer move */
+/* AC12: how each of his two lists is tidied, in one place: as the app starts, on every change, and on what the account brings (syncForm) */
+const brilTidy=(list)=>cardRuns(brilCardsTidy(list),brilRunKey);
+const mistakesTidy=(list)=>capMistakes(cardRuns(mistakeMigrateList(list),mistakeRunKey),MISTAKES_CAP);
 function runLine(n){return n>1?(' This was there for '+n+' moves in a row.'):'';}
 /* batch 13, jobs/brilliancy-library-and-motif-coverage-2026-09-23, seeding source 3: THE CLASSICS. Brilliant moves from famous games,
    each a row [id, who played it, FEN before the move, the move, its move number, the moves that followed, the explanation]. A row is
@@ -7561,7 +7624,8 @@ const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a
    and that motif - or, where that motif is already solved, the next one that is not (round to the start; with all of them solved, the motif he left on). A
    store that does not read, or a number past the end, opens the first. Pure. */
 const TAC_PLACE='ct_tacplace';
-function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[];}catch(e){return [];}}
+const tacTicks=(a)=>[...new Set(a.filter(n=>Number.isInteger(n)))].sort((x,y)=>x-y);   // the ticks as they are kept: each once, in order
+function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?tacTicks(a):[];}catch(e){return [];}}
 function tacPlaceRead(){try{const p=JSON.parse(localStorage.getItem(TAC_PLACE)||'null');return p&&typeof p==='object'?p:null;}catch(e){return null;}}
 function tacOpenAt(p,done,nM,nS){const at=(v,n)=>(Number.isInteger(v)&&v>=0&&v<n)?v:0;let m=at(p&&p.m,nM);if(done.indexOf(m)>=0)for(let k=1;k<nM;k++){const j=(m+k)%nM;if(done.indexOf(j)<0){m=j;break;}}return {tab:(p&&p.t==='strategy')?'strategy':'motifs',m,s:at(p&&p.s,nS)};}
 function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}){
@@ -7595,7 +7659,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
      ticks are kept on this device (ct_tacsolved, a list of motif numbers) and only a solve ticks one, not Show answer. */
   const [mPick,setMPick]=useState(false);
   const [mDone,setMDone]=useState(tacDoneRead);
-  const markDone=(k)=>setMDone(a=>{if(a.indexOf(k)>=0)return a;const b=a.concat([k]).sort((x,y)=>x-y);try{localStorage.setItem('ct_tacsolved',JSON.stringify(b));}catch(e){}return b;});
+  const markDone=(k)=>setMDone(a=>{if(a.indexOf(k)>=0)return a;const b=tacTicks([...tacDoneRead(),...a,k]);/* AC13: with the ticks his other phone brought while this page was open */try{localStorage.setItem('ct_tacsolved',JSON.stringify(b));}catch(e){}return b;});
   const [si,setSi]=useState(_at0.s);
   useEffect(()=>{if(!_own||guest||demo)return;try{localStorage.setItem(TAC_PLACE,JSON.stringify({t:tab,m:mi,s:si}));}catch(e){}},[tab,mi,si]);   /* TS7: his place, kept as he moves */
   /* batch 18 LY21's gap (the app audit of Wed 23 Dec 2026; jobs/the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19):
@@ -8331,8 +8395,21 @@ function AppMain(){
   const [myGamesLoading,setMyGamesLoading]=useState(false);
   const [corrNow,setCorrNow]=useState(Date.now());  // ticks so "time left" labels refresh
   const [liveNow,setLiveNow]=useState(Date.now());  // fast tick for the live online clock
-  const [cpuElo,setCpuElo]=useState(()=>{try{const v=localStorage.getItem('ct_elo');return v!==null?parseInt(v):800;}catch{return 800;}});          // adaptive strength; nudged by results
-  const [selBot,setSelBot]=useState(()=>{try{return localStorage.getItem('ct_bot')||null;}catch{return null;}});   // chosen named opponent
+  /* batch 18 AC12, rule 6: HIS LEVEL AND OPPONENT ARE ONE THING, A GAME'S OWN ARE ANOTHER. myElo and myBot are what he set, or reached: they are stored (ct_elo, ct_bot), they follow the
+     account, and New game opens with them. gameLvl is what the game on the board is played at: taken when it starts, or from the kept game's record when it is gone back to (resumeKept),
+     and it stays until the next game starts. They were one, so a pull that landed in a game turned Rosa 900 into Viktor 2350 on the board and in the kept record, and going back to a
+     kept game wrote its 900 over the 1250 he had reached on his other phone. cpuElo and selBot, which the rest of the app reads, are the game's own where there is one; setCpuElo and
+     setSelBot are a choice of his, and change both. lvlRef holds the newest of each inside one handler too. */
+  const [gameLvl,setGameLvl]=useState(null);
+  const [myElo,setMyElo]=useState(()=>{try{const v=localStorage.getItem('ct_elo');return v!==null?parseInt(v):800;}catch{return 800;}});          // adaptive strength; nudged by results
+  const [myBot,setMyBot]=useState(()=>{try{return localStorage.getItem('ct_bot')||null;}catch{return null;}});   // chosen named opponent
+  const cpuElo=gameLvl?gameLvl.elo:myElo,selBot=gameLvl?gameLvl.bot:myBot;
+  const lvlRef=useRef({});lvlRef.current={my:{elo:myElo,bot:myBot},g:gameLvl};
+  const _lvlSet=(p)=>{const r=lvlRef.current;r.my={...r.my,...p};if(r.g){r.g={...r.g,...p};setGameLvl(r.g);}};
+  const setCpuElo=(v)=>{const r=lvlRef.current,n=typeof v==='function'?v((r.g||r.my).elo):v;_lvlSet({elo:n});setMyElo(n);};
+  const setSelBot=(b)=>{_lvlSet({bot:b});setMyBot(b);};
+  const lvlGuessRef=useRef(false);   // the level being set is the welcome's answer: stored with no change time and not sent (lvlGuess)
+  const pinLevel=(g)=>{const r=lvlRef.current;r.g=g||r.g||{...r.my};setGameLvl(r.g);};   // the game that starts now has its own: g, or what is on the screen, or what he set
   const [coachStyle,setCoachStyle]=useState(()=>{try{return localStorage.getItem('ct_coachstyle')||'comb';}catch{return 'comb';}});   // coach look A/B/C/D
   const [cloudUser,setCloudUser]=useState(null);
   // ── Toast layer (#310): tiny non-blocking notices for failures/confirmations
@@ -8379,7 +8456,7 @@ function AppMain(){
   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
   const syncTooBig=(err)=>{try{const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');return /resource-exhausted/i.test(c)||/too large|exceeds the maximum|maximum allowed size|1048576/i.test(m);}catch(e){return false;}};
-  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth'];   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
+  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved'];   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
   const syncTimer=useRef(null);
   /* #550 SYN-02: NOTHING GOES UP UNTIL THE ACCOUNT'S COPY HAS COME DOWN. A push sends every synced key, so one fired before the pull (a state
      effect at start-up, a lesson finished in the first seconds) sent this device's defaults over the account's progress. syncPulledRef is
@@ -8393,17 +8470,33 @@ function AppMain(){
      SYN-03/04 rules. So the debounced push now re-runs that pull (quietly, as a refocus pull does) and the pull ends by saving the merge
      (syncSave). A pull that fails holds the push as before and is retried on reconnect or after 20 s. */
   const syncViaPushRef=useRef(false);
+  /* batch 18 AC12, rule 8: A STOP FOR ANY LOOP, WHATEVER ITS CAUSE. Since AC11 every change is sent, a send pulls first, and a pull can change what is stored here: three ways round were
+     found in one day. Each is closed at its cause (syncForm, acctsCut, syncPut), and this one closes the next: at most SYNC_ALONE_MAX backups start with nobody touching the app. One
+     more waits for his next touch, for the app to be come back to, or for its next opening, each of which sends everything there is: what waits is only late, never lost. */
+  const SYNC_ALONE_MAX=4;const syncAloneRef=useRef({n:0,owed:false});const syncAgainRef=useRef(null);   /* syncAgainRef: a pull that failed and waits for its next try, {at, go} */
+  useEffect(()=>{const f=()=>{const a=syncAloneRef.current,r=syncAgainRef.current;a.n=0;if(a.owed){a.owed=false;syncPushRef.current();}if(r&&Date.now()-r.at>=20000){syncAgainRef.current=null;r.go();}};const ev=['pointerdown','keydown','click'];ev.forEach(x=>window.addEventListener(x,f,{capture:true,passive:true}));
+    return()=>ev.forEach(x=>window.removeEventListener(x,f,{capture:true}));},[]);
   const syncPush=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
+    if(syncAloneRef.current.n>=SYNC_ALONE_MAX){syncAloneRef.current.owed=true;return;}
     if(syncTimer.current)clearTimeout(syncTimer.current);
-    syncTimer.current=setTimeout(()=>{syncTimer.current=null;if(!syncPulledRef.current)return;syncPulledRef.current=false;syncRefocusRef.current=true;syncViaPushRef.current=true;setSyncTry(n=>n+1);},2500);};
-  const syncSave=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
+    syncTimer.current=setTimeout(()=>{syncTimer.current=null;if(!syncPulledRef.current)return;syncAloneRef.current.n++;syncPulledRef.current=false;syncRefocusRef.current=true;syncViaPushRef.current=true;setSyncTry(n=>n+1);},2500);};
+  /* AC12, rule 1: a write of what the account brought, or of something the account does not keep, is not a change made here: no time, no backup */
+  const syncPut=(k,v,quiet)=>{const q=syncQuietRef.current;if(quiet)syncQuietRef.current=true;try{localStorage.setItem(k,v);}finally{syncQuietRef.current=q;}};
+  /* batch 18 AC13: IS EVERYTHING HE DID IN THE ACCOUNT? n counts the changes made here, sent the count when the last backup that arrived was made (-1: none yet on this opening), done is
+     who is waiting for one. Signing out with 'Remove my data' cleared the phone while a change was still on its way (a backup starts 2.5 seconds after a change), and offline that was
+     everything since the connection went. syncFlush sends it first, the puzzles with it, and answers whether it arrived. */
+  const syncSeqRef=useRef({n:0,sent:-1,done:null});
+  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||q.sent>=q.n){res(true);return;}if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
+  const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
-    {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
-      prog[SYNC_META]=JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
+    {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:localStorage.getItem(k);if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
+      prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
+      if(lvlGuess(prog.ct_elo)&&!(+syncMetaLoad().t.ct_elo>0))delete prog.ct_elo;   /* AC12, rule 6: a guess is not his level */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
-        if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
-      C.save({ctProgress:prog}).catch((err)=>{if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');syncDirtyRef.current=true;});}catch(e){}}};
+        if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
+      const pzToo=done?C.save({pz:{solved:pzSolvedRef.current,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along */
+      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{q.sent=Math.max(q.sent,at);if(done)done(true);}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');syncDirtyRef.current=true;});}catch(e){}}};
   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
   const syncDirtyRef=useRef(false);   // #550 SYN-08: a failed backup is tried again when the connection comes back
   useEffect(()=>{const on=()=>{if(syncDirtyRef.current){syncDirtyRef.current=false;syncPushRef.current();}};try{window.addEventListener('online',on);}catch(e){}return ()=>{try{window.removeEventListener('online',on);}catch(e){}};},[]);
@@ -8417,8 +8510,16 @@ function AppMain(){
      on it. Now coming back to the app (the page becomes visible again, or the window takes focus) pulls the account again first - at most
      once in 20 s - and holds pushes until that pull has been merged by the same per-key rules (SYN-03/04); the pull then pushes the merge. */
   const syncRefocusRef=useRef(false);const syncLastPullRef=useRef(0);
-  useEffect(()=>{if(!cloudUser)return;const back=()=>{try{if(document.visibilityState==='hidden')return;}catch(e){}
-      if(!syncPulledRef.current)return;const now=Date.now();if(now-syncLastPullRef.current<20000)return;syncLastPullRef.current=now;
+  /* batch 18 AC12, rule 7: WHAT IS ON THE SCREEN IN FRONT OF HIM WAITS. A pull follows every change now, so it lands while he plays, drills or edits a list, and what another phone
+     changed would move under his finger: the eval bar comes or goes and the board jumps, a list grows a row as he taps it. syncFrontRef answers which values are on the screen now. Of
+     those the account still gets the merged copy at once; this phone keeps its own, untouched and with its own change time, so nothing is lost if he closes the app: the next opening
+     takes it. syncHeldRef names what waits. It is taken with one more pull as soon as he leaves that screen, by whatever way, and when the app goes to the back and comes again. */
+  const syncFrontRef=useRef(()=>[]);const syncHeldRef=useRef([]);const syncAwayRef=useRef(false);const syncFreeRef=useRef(false);
+  const syncTake=()=>{syncHeldRef.current=[];syncLastPullRef.current=Date.now();syncPulledRef.current=false;syncRefocusRef.current=true;setSyncTry(n=>n+1);};
+  useEffect(()=>{const h=syncHeldRef.current;if(!h.length||!cloudUser)return;const f=syncFrontRef.current();if(!h.some(k=>f.indexOf(k)>=0))syncTake();});
+  useEffect(()=>{if(!cloudUser)return;const back=()=>{try{if(document.visibilityState==='hidden'){syncAwayRef.current=true;return;}}catch(e){}
+      const away=syncAwayRef.current;syncAwayRef.current=false;if(away&&syncHeldRef.current.length){syncFreeRef.current=true;syncTake();return;}
+      if(!syncPulledRef.current){const r=syncAgainRef.current;if(r){syncAgainRef.current=null;r.go();}return;}const now=Date.now();if(now-syncLastPullRef.current<20000)return;syncLastPullRef.current=now;
       syncPulledRef.current=false;syncRefocusRef.current=true;setSyncTry(n=>n+1);};
     try{document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);}catch(e){}
     return()=>{try{document.removeEventListener('visibilitychange',back);window.removeEventListener('focus',back);}catch(e){}};},[cloudUser]);
@@ -8438,21 +8539,21 @@ function AppMain(){
      a change). */
   const syncApplyState=(k,v)=>{const J=()=>{try{return JSON.parse(v);}catch(e){return null;}};const o=J();
     switch(k){
-      case 'ct_learnprog':if(o&&typeof o==='object')setLearnProg(migLearnProg(o));break;
+      case 'ct_learnprog':if(o&&typeof o==='object')setLearnProg(o);break;   /* AC12: already in the app's form, as every value here (syncForm) */
       case 'ct_daily':if(o&&typeof o==='object'){dailyRef.current=o;setDaily(o);}break;
       case 'ct_gamestats':if(o&&typeof o==='object')gameStatsRef.current=o;break;
       case 'ct_gdepth':if(o&&typeof o==='object'&&!Array.isArray(o))setGDepth(o);break;   /* #553 */
       case 'ct_achv':if(Array.isArray(o))setAchv(o);break;
       case 'ct_mybrilliancies':if(Array.isArray(o))setMyBrilliant(o);break;
-      case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(capMistakes(o,MISTAKES_CAP));break;
-      case 'ct_train':if(o&&typeof o==='object')setTrainMastery(migTrain(o));break;
+      case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(o);break;
+      case 'ct_train':if(o&&typeof o==='object')setTrainMastery(o);break;
       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
       case 'ct_daily3':if(o&&o.date)setDaily3(o);break;
-      case 'ct_elo':{const n=parseInt(v);if(!isNaN(n))setCpuElo(Math.max(ELO_MIN,Math.min(ELO_MAX,n)));break;}
+      case 'ct_elo':setMyElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
       case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
       case 'ct_coachstyle':if(v)setCoachStyle(v);break;
-      case 'ct_coachtargets':if(Array.isArray(o))setCoachTargets(migSlate(o));break;
-      case 'ct_coachtier':if(o&&typeof o.cleared==='number'&&typeof o.swapsLeft==='number')setCoachTier(coachTierRead(o));break;
+      case 'ct_coachtargets':if(Array.isArray(o))setCoachTargets(o);break;
+      case 'ct_coachtier':if(o&&typeof o.cleared==='number'&&typeof o.swapsLeft==='number')setCoachTier(o);break;
       case 'ct_acctmine':if(o&&typeof o==='object')setAcctMine(o);break;
       case 'ct_acctasked':if(o&&typeof o==='object')setAcctAskQ(q=>{const n=q.filter(id=>!(+o[id]>1));return n.length===q.length?q:n;});break;   // RV65: answered on another phone of his (a time, not the 1 of an account that only arrived there)
       case 'ct_pieceSet':if(v)setPieceSet(v);break;   // #550 SYN-06
@@ -8460,21 +8561,22 @@ function AppMain(){
       case 'ct_hideEval':setHideEval(v==='1');break;
       case 'ct_evalgraph':setEvalGraph(v!=='0');break;
       case 'ct_sound':setSoundOn(v!=='0');break;
-      case 'ct_bot':if(v)setSelBot(v);break;
-      case 'ct_followbril':if(Array.isArray(o))setFollowBril(o.filter(x=>x&&x.fen&&x.uci));break;   // batch 14: the library's followed shelf reads them at once
-      case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o.filter(x=>x&&x.id&&typeof x.pgn==='string'));break;   // batch 13 q14: More > Saved coach games lists them at once
+      case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
+      case 'ct_followbril':if(Array.isArray(o))setFollowBril(o);break;   // batch 14: the library's followed shelf reads them at once
+      case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
       default:break;}};
+  const syncFailRef=useRef(0);   // pulls that failed one after another: each waits longer than the last, 20 seconds up to 5 minutes (a phone left open and offline for a day asked 4,300 times). The connection coming back asks at once; so does he, by coming back to the app, and by a touch 20 seconds after the last try (syncAgainRef)
   useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
     let dead=false,retry=null;
-    syncLastPullRef.current=Date.now();
+    syncLastPullRef.current=Date.now();syncAgainRef.current=null;
     C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
-      const raw=rawSet;
+      const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
       let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
       syncQuietRef.current=true;
       if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
-        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);if(k==='ct_coachtargets'){try{cloudV=JSON.stringify(migSlate(JSON.parse(cloudV)));}catch(e){}}const localV=localStorage.getItem(k);
-        if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
+        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=localStorage.getItem(k);
+        if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
         /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
            and refresh the in-memory map in the same step. */
@@ -8485,16 +8587,19 @@ function AppMain(){
         if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
            rest by the newer change - never by string length, and never a fresh device's untouched default over the account's value. */
-        const mv=syncMerge(k,localV,String(cloudV),lm,cm,mm);
-        if(mv!=null&&mv!==localV){raw(k,mv);changed.push([k,mv]);applied++;}
+        const mv=syncOne(k,localV,cloudV,lm,cm,mm);
+        if(mv!=null){let put=wait.indexOf(k)<0;if(put)try{raw(k,mv);}catch(e){put=false;}   /* a full store takes it no more than a screen he is at: this phone keeps its own value with its own time, and the account keeps the merged one */
+          if(put){changed.push([k,mv]);applied++;}else{over[k]=mv;held.push(k);}}
       }catch(e){}});
         /* #550 SYN-01: the followed accounts. The merged list (both devices' accounts, less the ones removed on either) is compared with
            this device's: an account that arrived is fetched (quietly, one at a time) and one removed elsewhere is forgotten here. */
-        try{const mv=syncMerge('ct_accts',JSON.stringify(acctsBefore),storeFit('ct_accts',String(prog.ct_accts||'[]'))||'[]',lm,cm,mm);const merged=mv!=null?JSON.parse(mv):acctsBefore;
-          const add=merged.filter(x=>acctsBefore.indexOf(x)<0&&/^(cc|li):./.test(x)),del=acctsBefore.filter(x=>merged.indexOf(x)<0);
+        try{const mv=syncMerge('ct_accts',JSON.stringify(acctsBefore),storeFit('ct_accts',String(prog.ct_accts||'[]'))||'[]',lm,cm,mm,acctWho());const merged=mv!=null?JSON.parse(mv):acctsBefore;
+          over.ct_accts=JSON.stringify(merged);   /* AC12: the account gets the list as it is agreed, not this phone's list from before the fetches */
+          const add=merged.filter(x=>acctsBefore.indexOf(x)<0&&/^(cc|li):./.test(x)&&!(Date.now()-(acctTriedRef.current[x]||0)<ACCT_AGAIN_MS)),del=acctsBefore.filter(x=>merged.indexOf(x)<0);
           add.forEach(id=>{const S=mm.s.ct_accts||(mm.s.ct_accts={});const p=S[id]||[0,0];if(!(+p[0]>0))S[id]=[1,+p[1]||0];});   // kept alive in the meta until its games arrive, so a push before the fetch does not lose it
-          if(add.length||del.length){cloudAcctsRef.current={add,del};setCloudAcctsTick(t=>t+1);applied++;}}catch(e){}}
-      try{const S=Object.assign({},mm);raw(SYNC_META,JSON.stringify(syncMetaPrune(S)));}catch(e){}
+          if(add.length||del.length){if(wait.indexOf('ct_accts')>=0)held.push('ct_accts');else{cloudAcctsRef.current={add,del};setCloudAcctsTick(t=>t+1);applied++;}}}catch(e){}}
+      over[SYNC_META]=JSON.stringify(syncMetaPrune(mm));held.forEach(k=>{['t','s'].forEach(p=>{if(lm[p][k]!==undefined)mm[p][k]=lm[p][k];else delete mm[p][k];});});syncHeldRef.current=held.filter(k=>wait.indexOf(k)>=0);   /* AC12, rule 7: what waits keeps this phone's own times, so the next pull brings it again */
+      try{raw(SYNC_META,JSON.stringify(mm));}catch(e){}
       /* #550 cg5 SYN-11 (accounts-devices check): THE PUZZLE STREAK FOLLOWS THE ACCOUNT. It was never pulled, so a fresh device showed 0 and
          its backup then wrote 0 over the account's 5. The newer real change wins (streakAt: when a device last solved or missed - a fresh
          device has none, so its 0 never does); two copies that were never stamped keep the longer streak; best is the max of both. */
@@ -8505,22 +8610,23 @@ function AppMain(){
       changed.forEach(([k,v])=>{try{syncApplyState(k,v);}catch(e){}});
       if(namesIn.cc)setChessUser(namesIn.cc);if(namesIn.li)setLichessUser(namesIn.li);
       if(namesIn.cc||namesIn.li){cloudNamesRef.current=namesIn;setCloudNamesTick(t=>t+1);}
-      syncPulledRef.current=true;setSyncPulled(true);
-      try{window.__ctSyncPulled={at:Date.now(),applied,keys:changed.map(x=>x[0])};}catch(e){}
+      syncPulledRef.current=true;setSyncPulled(true);syncFailRef.current=0;
+      try{window.__ctSyncPulled={at:Date.now(),applied,keys:changed.map(x=>x[0]),waits:syncHeldRef.current};}catch(e){}
       if(applied>0&&!syncRefocusRef.current){toastRef.current('Progress restored from your account','ok');}syncRefocusRef.current=false;
       // push local state up so a fresh cloud doc gets seeded - the merge just made, saved at once (cg5 SYN-07: never a push without this pull)
-      syncViaPushRef.current=false;syncSaveRef.current();
-    }).catch(()=>{if(dead)return;syncQuietRef.current=false;
+      syncViaPushRef.current=false;syncSaveRef.current(over);
+    }).catch(()=>{if(dead)return;syncQuietRef.current=false;if(syncSeqRef.current.done)syncSeqRef.current.done(false);
       if(syncViaPushRef.current){syncViaPushRef.current=false;syncRefocusRef.current=false;try{toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');}catch(e){}}   /* cg5: the backup's pull failed - said as a failed backup was */   /* #550 SYN-02: a pull that failed is NOT a pull - pushes stay held and it is tried again */
-      const again=()=>{if(!dead)setSyncTry(n=>n+1);};retry=setTimeout(again,20000);try{window.addEventListener('online',again,{once:true});}catch(e){}});
+      const again=()=>{if(!dead)setSyncTry(n=>n+1);};syncAgainRef.current={at:Date.now(),go:again};retry=setTimeout(again,20000*Math.pow(2,Math.min(4,syncFailRef.current++)));try{window.addEventListener('online',again,{once:true});}catch(e){}});
     return ()=>{dead=true;if(retry)clearTimeout(retry);};
   },[cloudUser,syncTry]);
   // push on any progress-shaped localStorage write: wrap setItem once a page, at every open (AC11, see STORE_OWN_SET)
   useEffect(()=>{try{STORE_STRAYS.forEach(k=>localStorage.removeItem(k));if(window.__ctStoreWrapped||!STORE_OWN_SET)return;window.__ctStoreWrapped=true;const orig=rawSet;
     Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);const sk=SYNC_KEYS.indexOf(k)>=0;let old=null;if(sk){try{old=localStorage.getItem(k);}catch(e){}}try{orig(k,v);}catch(e){try{if(e&&(e.name==='QuotaExceededError'||e.code===22))storageWarnRef.current('full');}catch(_e){}throw e;}
-      if(!sk)return;try{if(!syncQuietRef.current&&old!==String(v)&&k!=='ct_accts')syncStamp(k,old,String(v),orig);}catch(e){}   /* #550 SYN-03: the time of this device's change */
-      if(old===String(v))return;   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first) */
-      try{syncPushRef.current();}catch(e){}};}catch(e){}},[]);
+      if(!sk||syncQuietRef.current||old===String(v))return;   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first); AC12, rule 1: nor is what the account brought (syncPut) */
+      if(k==='ct_accts'){const ids=(t)=>{try{return JSON.parse(t||'[]').slice().sort().join('|');}catch(e){return t;}};if(ids(old)===ids(String(v)))return;}   /* AC12: the same accounts in another order: every visit to Review does that */
+      else try{syncStamp(k,old,String(v),orig);}catch(e){}   /* #550 SYN-03: the time of this device's change */
+      syncSeqRef.current.n++;try{syncPushRef.current();}catch(e){}};}catch(e){}},[]);
   /* #550 ERR-07 (errors-offline check): NOTHING CAN BE SAVED, AND IT SAYS SO. With storage blocked (every call throws, or the property
      itself throws) or full (a quota error), the app ran normally and lost every lesson, review and game in progress on the next reload,
      silently. A probe at start - write, read back, remove - and any quota error after it show one warning a session. */
@@ -8539,7 +8645,7 @@ function AppMain(){
   const [cloudErr,setCloudErr]=useState('');
   const [cloudWait,setCloudWait]=useState(false);   /* #557 SP4 part C: sign-in was tapped while the Firebase files were still coming (they load after Home): the button says so until they are in, instead of a tap that seems to do nothing */
   /* #550 SEC-15 / SEC-13: the sign-out confirm (with its 'remove my data from this device' choice, on by default) and the Delete account confirm */
-  const [outAsk,setOutAsk]=useState(false);const [outWipe,setOutWipe]=useState(true);
+  const [outAsk,setOutAsk]=useState(false);const [outWipe,setOutWipe]=useState(true);const [outBusy,setOutBusy]=useState(false);const [outFail,setOutFail]=useState(false);   /* AC13: the last backup is on its way; it could not be sent, and he is asked */
   const [delAsk,setDelAsk]=useState(false);const [delBusy,setDelBusy]=useState(false);const [delMsg,setDelMsg]=useState('');
   useEffect(()=>{if(!acctOpen){setOutAsk(false);setDelAsk(false);}},[acctOpen]);
   const syncRef=useRef({theme:2,elo:800,skin:0});         // latest values for first-sign-in push
@@ -9220,7 +9326,7 @@ function AppMain(){
   const pasteKeep=(text,h,res,fen,cut)=>{pasteRef.current=pasteSave(pasteAdd(pasteRef.current,pasteRow(text,h,res,fen,cut)));mergeGames(true);return 'pg:'+pasteRef.current[0].id;};
   const pasteDrop=(id)=>{setPasteAsk(null);pasteRef.current=pasteSave(pasteRef.current.filter(r=>r.id!==id));mergeGames(true);};
   const recordGameStats=(k,v)=>{if(String(k).indexOf('pg:')===0){pasteRef.current=pasteSave(pasteRef.current.map(r=>'pg:'+r.id===k?{...r,st:{...v,gv:GRADE_VER}}:r));setGsVer(x=>x+1);return;}   /* RV57 */
-    gameStatsRef.current={...gameStatsRef.current,[k]:{...v,gv:GRADE_VER}};try{localStorage.setItem('ct_gamestats',JSON.stringify(gameStatsRef.current));}catch{}setGsVer(x=>x+1);};
+    gameStatsRef.current={...gameStatsRef.current,[k]:{...v,gv:GRADE_VER}};try{syncPut('ct_gamestats',JSON.stringify(gameStatsRef.current),!!v&&v.src==='est');}catch{}setGsVer(x=>x+1);};   /* AC12, rule 1: the background pass's estimates stay on the phone (gsForSync), so one is no reason for a backup: it was one for every game in the list */
   const [ccGames,setCcGames]=useState(null);
   const ccGamesRef=useRef(null);ccGamesRef.current=ccGames;   /* #555 B2 (job 54): the gallery's KEV and LNG cards find his game in the list as it is AFTER they open Review (their own render's ccGames can still be null) */
   /* batch 13 (games in progress, developer only - see LIVE_REVIEW): liveOn is the whole gate. The list is memory only. */
@@ -9256,8 +9362,8 @@ function AppMain(){
   const [revListKey,setRevListKey]=useState(()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem('ct_revlist')==='key';}catch(e){return false;}});
   const [pgnCopied,setPgnCopied]=useState(false);
   const [lastReview,setLastReview]=useState(null);
-  const [myBrilliant,setMyBrilliant]=useState(()=>{try{const v=localStorage.getItem('ct_mybrilliancies');return v?cardRuns(brilCardsTidy(JSON.parse(v)),brilRunKey):[];}catch{return [];}});   /* BR14: a missed chance that only offered a trade leaves the drill (brilCardsTidy) */   /* batch 18 BR13: a missed chance open on several of his turns in a row is one card (cardRuns), cards saved before merged on load */
-  useEffect(()=>{const m=cardRuns(brilCardsTidy(myBrilliant),brilRunKey);if(m!==myBrilliant)setMyBrilliant(m);},[myBrilliant]);   /* and on every change: a review, a regrade, a sync */
+  const [myBrilliant,setMyBrilliant]=useState(()=>listRead('ct_mybrilliancies',brilTidy));   /* BR14: a missed chance that only offered a trade leaves the drill (brilCardsTidy) */   /* batch 18 BR13: a missed chance open on several of his turns in a row is one card (cardRuns), cards saved before merged on load */
+  useEffect(()=>{const m=brilTidy(myBrilliant);if(m!==myBrilliant)setMyBrilliant(m);},[myBrilliant]);   /* and on every change: a review, a regrade, a sync */
   const [followBril,setFollowBril]=useState(()=>{try{const v=JSON.parse(localStorage.getItem(FOLLOW_BRIL_K)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}});   /* batch 13 q4: the followed players' Brilliant moves (their own store, never his list) */
   const [ply,_setPlyRaw]=useState(0);
   /* #376 PLY LOG - TEMPORARY, WITH AN EXPIRY. REMOVE IT WHEN KUNAL CERTIFIES k12 CLOSED ON HIS OWN PHONE.
@@ -9610,7 +9716,7 @@ function AppMain(){
   const [pzPin,setPzPin]=useState('');              // PIN input box
   const [pzPinErr,setPzPinErr]=useState('');
   const [curPuz,setCurPuz]=useState(null);          // puzzle currently on the board (roadmap or external)
-  const [myMistakes,setMyMistakes]=useState(()=>{try{const v=localStorage.getItem('ct_mymistakes');return v?capMistakes(cardRuns(mistakeMigrateList(JSON.parse(v)),mistakeRunKey),MISTAKES_CAP):[];}catch{return [];}});
+  const [myMistakes,setMyMistakes]=useState(()=>listRead('ct_mymistakes',mistakesTidy));
   useEffect(()=>{const m=cardRuns(myMistakes,mistakeRunKey);if(m!==myMistakes)setMyMistakes(capMistakes(m,MISTAKES_CAP));},[myMistakes]);   /* batch 18 BR13: the same rule for the mistakes drill - one card for a chance with the same answer on his turns in a row */   /* DR1: version-1 cards re-keyed on load (mistakeMigrateList) */   /* #549 item (15): the 150 cap on load too, not only on the review merge - a store arriving over it (an earlier build, a sync) is trimmed by the same rule, practised first, then oldest */
   const [mistakeMode,setMistakeMode]=useState(false); // practicing your own mistakes (uses the puzzle player, bypasses the puzzle paywall)
   const myMistakesRef=useRef([]); const mistakeQueueRef=useRef([]); const mistakeIdxRef=useRef(0);
@@ -10057,17 +10163,17 @@ function AppMain(){
      and a pending choice the player made is kept unless that same field moved underneath it. #470's snapshot and restore stay as the
      backstop: with nothing on the sheet writing the live state they restore the values already there. */
   const [setupDraft,setSetupDraft]=useState(null);
-  const _setupLiveRef=useRef(null);
+  const _setupLiveRef=useRef(null);const _draftPickRef=useRef(false);
   useEffect(()=>{
-    const live={opponent,pColor,timeCtrl,cpuElo,selBot};
+    const live={opponent,pColor,timeCtrl,cpuElo:myElo,selBot:myBot};   /* AC12, rule 6: New game opens with what he set, not with what the game behind it is played at */
     if(!playSetup){_setupLiveRef.current=null;setSetupDraft(d=>d?null:d);return;}
     const prev=_setupLiveRef.current;_setupLiveRef.current=live;
-    if(!prev){setSetupDraft({...live,onlineReset:false});return;}
-    const ch={};for(const k of Object.keys(live))if(live[k]!==prev[k])ch[k]=live[k];
+    if(!prev){_draftPickRef.current=false;setSetupDraft({...live,onlineReset:false});return;}
+    const ch={};for(const k of Object.keys(live))if(live[k]!==prev[k]&&!(_draftPickRef.current&&(k==='cpuElo'||k==='selBot')))ch[k]=live[k];   /* AC12, rule 7: an opponent or a strength he has just picked here is not picked again by a pull */
     if(Object.keys(ch).length)setSetupDraft(d=>({...(d||live),...ch}));
-  },[playSetup,opponent,pColor,timeCtrl,cpuElo,selBot]);
-  const _sDraft=(playSetup&&setupDraft)||{opponent,pColor,timeCtrl,cpuElo,selBot,onlineReset:false};
-  const _setDraft=(patch)=>setSetupDraft(d=>({...(d||{opponent,pColor,timeCtrl,cpuElo,selBot,onlineReset:false}),...patch}));
+  },[playSetup,opponent,pColor,timeCtrl,myElo,myBot]);
+  const _sDraft=(playSetup&&setupDraft)||{opponent,pColor,timeCtrl,cpuElo:myElo,selBot:myBot,onlineReset:false};
+  const _setDraft=(patch)=>{if('cpuElo' in patch||'selBot' in patch)_draftPickRef.current=true;setSetupDraft(d=>({...(d||{opponent,pColor,timeCtrl,cpuElo:myElo,selBot:myBot,onlineReset:false}),...patch}));};
   useEffect(()=>{setStartArm(false);},[_sDraft.opponent]);   /* the Start arm drops when the sheet's opponent changes, as it did when the tiles wrote the live one */
   useEffect(()=>{const t=setTimeout(_botMeasure,60);return()=>clearTimeout(t);},[_sDraft.opponent]);   /* the bot row appears with the PENDING Computer */
   /* START: the pending choices become the game's, in the same handler (one render), before the game is reset. */
@@ -10929,7 +11035,7 @@ function AppMain(){
       let on=null;try{on=JSON.parse(localStorage.getItem(KEPT_KEY)||'null');}catch(e){}if(!on||on.id!==old.rec.id||on.tab!==KEPT_TAB)return;
       const rec={...old.rec,at:Date.now(),clk:{w:Math.round(c.w),b:Math.round(c.b),run:!!c.run}};try{localStorage.setItem(KEPT_KEY,JSON.stringify(rec));}catch(e){}setKept({...old,rec});return;}
     if(mode!=='play'||(opponent!=='computer'&&opponent!=='human')||!_keptBoard())return;
-    const began=!!keptIdRef.current;if(!began)keptIdRef.current='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const began=!!keptIdRef.current;if(!began){keptIdRef.current='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!lvlRef.current.g)pinLevel();}   /* AC12, rule 6: a game begun on the open board, with no Start */
     const rec=keptPack({id:keptIdRef.current,opp:opponent,pc:pColor,elo:cpuElo,bot:selBot,tc:timeCtrlRef.current,clock:clockRef.current,start:playStartFenRef.current,began,game,coach:opponent==='computer'&&coachGame,notes:coachNotes,reqs:coachReqs,coachId:coachIdRef.current,scan:scanGameRef.current||(mine?old.rec.scan:null) /* a lesson clears the scan off the screen, not out of the game */});
     rec.tab=KEPT_TAB;try{localStorage.setItem(KEPT_KEY,JSON.stringify(rec));}catch(e){}
     setKept({rec,game,hist:playHist,last:lastMv});};
@@ -10951,7 +11057,7 @@ function AppMain(){
     liveSettingsRef.current=null;keptIdRef.current=r.id;keptOffRef.current=false;playStartFenRef.current=r.start||null;
     scanArmRef.current=false;scanGameRef.current=r.scan||null;setScanGame(r.scan||null);setScanBest(null);
     coachIdRef.current=r.coach?r.coach.id:null;setCoachGame(!!r.coach);setCoachNotes(r.coach?r.coach.notes:{});setCoachReqs(r.coach?r.coach.reqs:[]);setCoachNoteAt(null);setCoachEngTxt('');
-    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);setCpuElo(r.elo);setSelBot(r.bot);
+    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);pinLevel({elo:typeof r.elo==='number'?r.elo:myElo,bot:r.bot||null});   /* AC12, rule 6: the game's own, from its record; what he set stays as it is */
     playEndRef.current=null;setPlayEnd(null);setPreMv(null);setPromo(null);setPvIdx(null);eloDoneRef.current=false;setEloMsg('');setThinking(false);setPlayHintMv(null);
     setGame(K.game);setPlayHist(K.hist);setLastMv(K.last);setClock(r.clk?{w:r.clk.w,b:r.clk.b,run:r.clk.run}:{w:0,b:0,run:false});
     setFlip(r.scan?r.scan.flip:(r.opp==='computer'?r.pc==='b':K.game.turn==='b'));UI.current={sel:null,tgts:[],drag:null,dragging:false};
@@ -10966,7 +11072,7 @@ function AppMain(){
 
   /* PL10: every local game starts here, and a new one takes the kept game's place (each door to it asks first). opts.keep: an online game or a
      gallery card starts, so the kept game stays; opts.gallery: and this one is never kept. */
-  const fullReset=(g=initGame(),opts)=>{keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */if(!(opts&&opts.away)){setGame(g);setLastMv(null);}/* PZ18: an online game that is made or matched while he is on a puzzle, a lesson or a review waits for him in Play */setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  const fullReset=(g=initGame(),opts)=>{pinLevel();/* AC12, rule 6 */keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */if(!(opts&&opts.away)){setGame(g);setLastMv(null);}/* PZ18: an online game that is made or matched while he is on a puzzle, a lesson or a review waits for him in Play */setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
 
   /* #471: the one place that decides whether a control may replace the running game.
      IT IS DELIBERATELY NOT KEYED ON `!_gameOver`. A finished game is still worth a confirm - SIT run 12
@@ -11023,10 +11129,12 @@ function AppMain(){
 
   useEffect(()=>{if(cyclingRef.current)return;try{localStorage.setItem('ct_theme',theme);}catch{}},[theme]);
   useEffect(()=>{try{localStorage.setItem('ct_skin',skin);}catch{}},[skin]);
-  useEffect(()=>{try{localStorage.setItem('ct_elo',cpuElo);}catch{}},[cpuElo]);
+  useEffect(()=>{const guess=lvlGuessRef.current;lvlGuessRef.current=false;try{syncPut('ct_elo',myElo,guess);}catch{}},[myElo]);
   useEffect(()=>{try{localStorage.setItem('ct_rating',JSON.stringify(rating));}catch{}},[rating]);
   useEffect(()=>{SFX_ON=soundOn;try{localStorage.setItem('ct_sound',soundOn?'1':'0');}catch{}},[soundOn]);
-  useEffect(()=>{try{if(selBot)localStorage.setItem('ct_bot',selBot);else localStorage.removeItem('ct_bot');}catch{}},[selBot]);
+  /* AC12, rule 4: NO OPPONENT IS WRITTEN AS AN EMPTY TEXT, never taken out of the store. A key that is not there says nothing about when it went, so the account's old value came back with
+     the next pull: he set his own strength, tapped Start, and two seconds later the game was against Rosa. */
+  useEffect(()=>{try{if(myBot||localStorage.getItem('ct_bot')!=null)localStorage.setItem('ct_bot',myBot||'');}catch{}},[myBot]);
   useEffect(()=>{try{localStorage.setItem('ct_coachstyle',coachStyle);}catch{}},[coachStyle]);
 
   useEffect(()=>{try{localStorage.setItem('ct_train',JSON.stringify(trainMastery));}catch{}},[trainMastery]);
@@ -11138,7 +11246,7 @@ function AppMain(){
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
-  useEffect(()=>{syncRef.current={theme,elo:cpuElo,skin};},[theme,cpuElo,skin]);
+  useEffect(()=>{syncRef.current={theme,elo:myElo,skin};},[theme,myElo,skin]);
   // ── Cloud sync (deployed app only; bridge absent in the artifact preview) ──
   useEffect(()=>{
     const C=(typeof window!=='undefined')?window.CTCloud:null;
@@ -11202,8 +11310,12 @@ function AppMain(){
   /* #550 SEC-15 and SEC-16: signing out takes this player off Play nearby and Quick match while still signed in (the rules need the uid),
      and by default removes their data from the device (ctDeviceWipe) and reloads, so nothing of theirs is left in memory either. With the
      choice switched off the data stays, and so does the ct_owner stamp, so a different account signing in later still starts clean. */
+  /* batch 18 AC13: THE SIGN OUT SHEET'S OWN BUTTON. With 'Remove my data' ticked, what he did last is sent first (syncFlush); where that cannot be done the sheet says so and asks, and
+     nothing is cleared until he has answered. */
+  const signOutTap=async()=>{if(outBusy)return;if(outWipe&&!outFail){setOutBusy(true);const ok=await syncFlush(6000);setOutBusy(false);if(!ok){setOutFail(true);return;}}
+    setOutAsk(false);setAcctOpen(false);cloudSignOut({wipe:outWipe});};
   const cloudSignOut=async(opts)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const wipe=!(opts&&opts.wipe===false);
-    try{if(C&&C.nearbyLeave&&cloudUser)await C.nearbyLeave();}catch(e){}
+    try{if(C&&C.nearbyLeave&&cloudUser)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
     syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* #550 SYN-05: a backup queued before sign-out never fires after it */
     try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}
     try{if(C)await C.signOut();}catch(e){}
@@ -11506,6 +11618,7 @@ function AppMain(){
     else if(st==='stalemate')draw=true;
     else return;
     if(eloDoneRef.current)return;eloDoneRef.current=true;
+    if(myElo!==cpuElo)return;   /* AC12, rule 6: a game played at its own level, while his has moved on (on his other phone, or since he left this game): its result moves neither, and nothing is said */
     if(draw){setEloMsg('Draw: strength stays ~'+cpuElo+' Elo');return;}
     const ne=Math.max(ELO_MIN,Math.min(ELO_MAX,cpuElo+(winner===pColor?50:-50)));
     if(ne!==cpuElo){setCpuElo(ne);setEloMsg((winner===pColor?'▲ ':'▼ ')+'Strength now ~'+ne+' Elo');}
@@ -12726,7 +12839,9 @@ function AppMain(){
   // about what is HELD: an account whose whole history was once fetched ('all') stays 'all' while a later walk
   // overlaps what is stored, and a later walk that was cut and does NOT reach back to the newest stored game has
   // left games out between the two, which is recorded as a gap ('+gap') rather than hidden.
-  const acctStore=async(src,user,rows,bound,gen,now)=>{   /* SP3: now - he asked for these games where he is (Load older games), so they are drawn at once (glOffer) */
+  const acctTriedRef=useRef({});   /* AC12: when the pull last had an account fetched here ({id: ms}; Infinity: this phone has no room for it) */
+  const acctListed=()=>{try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');return Array.isArray(a)?a:ccAccts;}catch(e){return ccAccts;}};
+  const acctStore=async(src,user,rows,bound,gen,now,sync)=>{   /* SP3: now - he asked for these games where he is (Load older games), so they are drawn at once (glOffer) */   /* AC12: sync - the account named it, so nothing written here is a change of his */
     const id=acctId(src,user); if(!id.split(':')[1])return false;
     await acctReady();
     if(gen!==undefined&&acctGen(id)!==gen)return false;   // A1-F: removed since this walk began
@@ -12755,16 +12870,15 @@ function AppMain(){
        started it, so the second store rebuilt the list from a stale [] and dropped the first account - measured on gate 61's
        mixed-source input: 230 rows from two accounts, ccAccts ['cc:...'] alone, and a limit line that never mentioned the
        Lichess account's 200-game cut. ACCT_K is written synchronously below, so it is always the newest list. */
-    const _cur=(()=>{try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');return Array.isArray(a)?a:ccAccts;}catch(e){return ccAccts;}})();
+    const _cur=acctListed();
     /* #549 antagonist B final read (B1-F): ON A LAUNCH THAT COULD NOT READ THE STORE (ACCT_UNREAD) M holds only what this
        session fetched, so "x in M" is false of every account still held in IndexedDB. Filtering by it wrote ct_accts as
        [id] alone and _caps dropped every other account's bound - their games came back on the next good launch with no
        chip to remove, follow or grow them. In such a session the list and the bounds are only ADDED to, never cut. */
     const order=[..._cur.filter(x=>x!==id&&(ACCT_UNREAD||x in M)),id];
-    if(!ACCT_UNREAD&&_cur.indexOf(id)<0&&(rows||[]).length>0)syncMark(ACCT_K,id,'add');   // #550 SYN-01: a followed account joins the account's list
+    if(!sync&&!ACCT_UNREAD&&_cur.indexOf(id)<0&&(rows||[]).length>0)syncMark(ACCT_K,id,'add');   // #550 SYN-01: a followed account joins the account's list. AC12: one that came from it keeps the time it was followed at
     if(!ACCT_UNREAD&&_cur.indexOf(id)<0&&(rows||[]).length>0){let _asked=false;try{_asked=!!(JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{})[id];}catch(e){}if(!_asked)setAcctAsk(id);}   // #550 a19: a NEW account, asked once
-    const evicted=[],_evq=order.filter(x=>x in M);
-    while(ids.length>ACCT_MAX){const drop=_evq.shift()||ids[0];delete M[drop];evicted.push(drop);ids=Object.keys(M);}
+    const evicted=acctsCut(ids,syncMetaLoad().s[ACCT_K],acctWho(),{keep:id,list:order});evicted.forEach(x=>{delete M[x];if(order.indexOf(x)>=0)syncMark(ACCT_K,x,'del');});ids=Object.keys(M);   /* AC12, rule 3: the ninth puts one out by the account's own rule, and the account is told */
     acctGamesRef.current=M;
     // #432 the bound rides the SAME eviction as the games it describes, in this one place, so a
     // dropped account cannot leave a stale limit behind for the screen to state.
@@ -12776,7 +12890,7 @@ function AppMain(){
     _caps(M,evicted);
     const next=order.filter(x=>M[x]||(ACCT_UNREAD&&evicted.indexOf(x)<0));
     setCcAccts(p=>(p.length===next.length&&p.every((x,i)=>x===next[i]))?p:next);   /* SP3: the same list is not a change to draw */
-    try{localStorage.setItem(ACCT_K,JSON.stringify(next));}catch(e){}
+    try{syncPut(ACCT_K,JSON.stringify(next),sync);}catch(e){}
     mergeGames(now);
     // #431 oldest account first: `order` is [...older, justFetched]. #549 item (31): and what was STORED is what the
     // screen keeps - an account the device had no room for leaves the list and is named on screen, instead of being
@@ -12787,7 +12901,8 @@ function AppMain(){
       const M2={...(acctGamesRef.current||{})};lost.forEach(k=>delete M2[k]);acctGamesRef.current=M2;
       _caps(M2,evicted.concat(lost));
       let _now=next;try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');if(Array.isArray(a))_now=a;}catch(e){}
-      const n2=_now.filter(x=>lost.indexOf(x)<0);setCcAccts(n2);try{localStorage.setItem(ACCT_K,JSON.stringify(n2));}catch(e){}
+      lost.forEach(x=>{acctTriedRef.current[x]=Infinity;});   /* AC12: it stays in the account, for a phone with room; this one does not fetch it again at every pull */
+      const n2=_now.filter(x=>lost.indexOf(x)<0);setCcAccts(n2);try{syncPut(ACCT_K,JSON.stringify(n2),sync);}catch(e){}
       setAcctDropped(d=>[...new Set([...d,...lost])]);
       mergeGames(now);
     }
@@ -12801,8 +12916,8 @@ function AppMain(){
     if(!(opt&&opt.fromSync))syncMark(ACCT_K,id,'del');   // #550 SYN-04: his removal travels to his other devices (a tombstone), instead of the other device's list bringing it back
     const C={...(acctCapRef.current||{})}; delete C[id];   // #432
     acctCapRef.current=C; try{localStorage.setItem(ACCT_C,JSON.stringify(C));}catch(e){}
-    const next=ccAccts.filter(x=>x!==id); setCcAccts(next);
-    try{localStorage.setItem(ACCT_K,JSON.stringify(next));}catch(e){}
+    const next=acctListed().filter(x=>x!==id); setCcAccts(next);   /* AC12: read from what is stored, as acctStore does (#547 item (61)): two accounts removed by one pull were each cut from the same old list, and the first came back */
+    try{syncPut(ACCT_K,JSON.stringify(next),!!(opt&&opt.fromSync));}catch(e){}
     setAcctDropped(d=>d.filter(x=>x!==id));
     mergeGames(true);
   };
@@ -12915,7 +13030,7 @@ function AppMain(){
       const bound=(reached?'held':(cutByGames?'games':(i<0?'all':'months')))+(missed?'+gap':'');
       if(!games.length&&!reached)throw (lost||new Error('no recent games found'));   /* WB12: months that could not be read are not months without games */
       const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000}));
-      ccRawRef.current=null; if(await acctStore('cc',u,rows,bound,_gen)!==false)acctFreshMark(acctId('cc',u),true); mergeGames();ok=true;
+      ccRawRef.current=null; if(await acctStore('cc',u,rows,bound,_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(acctId('cc',u),true); mergeGames();ok=true;
     }catch(e){
       /* #547 item (144), jobs/review-fetch-blames-the-network-for-an-empty-month-2026-09-28: every failure here - including a fetch that
          SUCCEEDED and found no games - printed 'Couldn't reach Chess.com ... the preview sandbox blocks outside connections'. The cause
@@ -12954,7 +13069,7 @@ function AppMain(){
       // #432 Lichess is ONE request with max=ACCT_GMAX, so the month window cannot bind here and
       // 'months' is not reachable on this path. Fewer rows back than we asked for means the account
       // had no more to give, so nothing was cut. Swept with chess.com rather than left [R06].
-      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':'all',_gen)!==false)acctFreshMark(acctId('li',u),true); mergeGames();ok=true;
+      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':'all',_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(acctId('li',u),true); mergeGames();ok=true;
     }catch(e){const _m=String((e&&e.message)||'');   /* #550 ERR-04: told apart as chess.com's are */
       if(/username not found/.test(_m))_E('Lichess has no account called “'+u+'”. Check the spelling, or paste a PGN below.');
       else if(/no games on that account|no recent games found/.test(_m))_E('Lichess answered, but “'+u+'” has no games to fetch. Paste a PGN below to review one now.');
@@ -13237,16 +13352,16 @@ function AppMain(){
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
   useEffect(()=>{if(!cloudNamesTick)return;const n=cloudNamesRef.current||{};
-    if(mode==='analyze'){gamesAutoRef.current=true;if(n.cc)fetchChessCom(n.cc,{quiet:true}).catch(()=>{});if(n.li)fetchLichess(n.li,{quiet:true}).catch(()=>{});}
+    if(mode==='analyze'){gamesAutoRef.current=true;if(n.cc)fetchChessCom(n.cc,{quiet:true,sync:true}).catch(()=>{});if(n.li)fetchLichess(n.li,{quiet:true,sync:true}).catch(()=>{});}
     else gamesAutoRef.current=false;
   },[cloudNamesTick]);
   /* #550 SYN-01: FOLLOWED ACCOUNTS FOLLOW THE ACCOUNT. An account another device follows is fetched here as soon as the pull names it (quietly,
      one at a time; the fetch is what files it on this device's list), whatever screen he is on; one he removed on another device is
      forgotten here. It was asked about on the device that imported it, so it is not asked about again. */
-  useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;
+  useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;(q.add||[]).forEach(id=>{acctTriedRef.current[id]=Date.now();});   /* AC12: asked for once; the next pull, a few seconds on, does not start the same fetches beside these */
     (async()=>{for(const id of (q.del||[])){try{await acctForget(id,{fromSync:true});}catch(e){}}
-      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{if(!a[id])a[id]=1;});if((q.add||[]).length)localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
-      for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true});else await fetchLichess(user,{quiet:true});}catch(e){}}})();
+      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{if(!a[id])a[id]=1;});if((q.add||[]).length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}
+      for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true,sync:true});else await fetchLichess(user,{quiet:true,sync:true});}catch(e){}}})();
   },[cloudAcctsTick]);
   useEffect(()=>{analyzingRef.current=analyzing;},[analyzing]);
   // Background pass: fill in move-quality counts for every fetched game, one at a time, only while on the Review screen, pausing while a manual review is computing.
@@ -15181,7 +15296,7 @@ function AppMain(){
      const p=C.feedbackSend(d,file||null);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
    const sendFbNote=()=>{const t=String(fbText||'').trim();if(!t){setFbOpen(false);return;}const ctx=fbCtx();const block='['+APP_SET.name+' feedback]\n'+ctx+'\nnote: '+t;let ok=false;const _viaTa=()=>{try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);return !!r;}catch(_){return false;}};try{const _pr=navigator.clipboard.writeText(block);ok=true;if(_pr&&_pr.catch)_pr.catch(()=>{/* #554 item 99 (gate 298 TC-R539e): a refused clipboard rejected unhandled - a page error on every send where the browser denies it; it falls back to the textarea copy and says so if that fails too */if(!_viaTa())setFbCopied(false);});}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}const _ts=Date.now();try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:_ts});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}try{postReport('feedback',{ctx,note:t,ts:_ts});}catch(_){}fbCloud(t,ctx,_ts,fbFile(fbShotRef.current));setFbCopied(ok);setFbSent(true);setFbText('');};
   const _lessonNm=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:null;
-  const _coachRec=useMemo(()=>{const lvl=cpuElo<1000?'endgames':(cpuElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=cpuElo<1000?'New to chess? Lock in the endgame basics':(cpuElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[cpuElo,libReady]);
+  const _coachRec=useMemo(()=>{const lvl=myElo<1000?'endgames':(myElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=myElo<1000?'New to chess? Lock in the endgame basics':(myElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[myElo,libReady]);
   const coachNudge=()=>{const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;const gReviewed=gsRealKeys().length,gAny=Object.keys(gameStatsRef.current||{}).length;const dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
     if(gReviewed===0)return{tip:gAny>0?"Review one of your games in full and I'll show you where it turned.":"Import one of your games and I'll show you exactly where it turned.",goLabel:'Review',go:()=>{setCoachOpen(false);setHomeScreen(false);setMode('analyze');}};
     if(pTot===0)return{tip:"Warm up with a quick tactics puzzle. They sharpen your eye fast.",goLabel:'Solve puzzles',go:()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
@@ -16024,6 +16139,10 @@ function AppMain(){
     :mode==='puzzle'?(mistakeMode?'analyze/drill':pzView==='roadmap'?'puzzle':'puzzle/play')
     :mode==='analyze'?(analyzing?'analyze/run':!inReview?'analyze':review.fromLesson?'learn'+(learnGroup?'/'+learnGroup:'')+'/lesson/ana':review.fromDrill?'analyze/drill/ana':(review.summary?'analyze/sum':'analyze')+(review.summary&&reviewView==='summary'?'':'/moves'+(anaMode?'/ana':'')))
     :playSetup?'new':(opponent==='online'&&!cloudUser)?'new/signin':'game';
+  /* AC12, rule 7: the synced values that are on this screen. A board he is at shows the board settings, a list or a plan he is editing shows itself; the menu and the Look sheet show the
+     settings by name. Each opponent and level is the game's own (rule 6), and a drill runs on its own copy of the cards, so neither is here. */
+  syncFrontRef.current=()=>{const out=(/^game$|^learn\/(tactics|notation)$|^puzzle\/play$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?SYNC_LOOK.slice():[];
+    if(acctSheet)out.push('ct_accts','ct_acctmine');if(brilLib)out.push('ct_mybrilliancies','ct_followbril','ct_acctmine');if(coachListOpen)out.push('ct_coachgames');if(coachOpen)out.push('ct_coachtargets','ct_coachtier');return out;};
   const [navKid,setNavKid]=useState(null);
   const navSheets=[
     [engWhy,'rev-engwhy',()=>setEngWhy(false)],
@@ -16947,11 +17066,11 @@ function AppMain(){
         </div>);})()}
       {homeScreen&&welcomeOn&&(()=>{/* #555 B2, AUD-H21: the one-screen welcome (see welcomeOn). Over Home (zIndex 600), opaque, nothing scrolls. */
         const _li=(re)=>{const i=LIB.findIndex(o=>re.test(o.name));return i>=0?i:null;};
-        const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and your first lesson is the Italian Game',elo:600,ls:_li(/^Italian Game$/)},
-          {k:'club',ic:'\u2658',t:'I play sometimes',d:'A club-strength computer; start with the Queen\u2019s Gambit',elo:1200,ls:_li(/^Queen's Gambit$/)},
-          {k:'strong',ic:'\u265B',t:'I\u2019m a strong player',d:'A strong computer; start with the Sicilian Defense',elo:1800,ls:_li(/^Sicilian Defense$/)}];
+        const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and your first lesson is the Italian Game',elo:+WELCOME_ELO.new,ls:_li(/^Italian Game$/)},
+          {k:'club',ic:'\u2658',t:'I play sometimes',d:'A club-strength computer; start with the Queen\u2019s Gambit',elo:+WELCOME_ELO.club,ls:_li(/^Queen's Gambit$/)},
+          {k:'strong',ic:'\u265B',t:'I\u2019m a strong player',d:'A strong computer; start with the Sicilian Defense',elo:+WELCOME_ELO.strong,ls:_li(/^Sicilian Defense$/)}];
         const pick=(l)=>{try{localStorage.setItem('ct_welcome',l?l.k:'skip');}catch(e){}
-          if(l){setCpuElo(Math.max(ELO_MIN,Math.min(ELO_MAX,l.elo)));if(l.ls!=null){setFirstLesson(l.ls);try{localStorage.setItem('ct_firstlesson',String(l.ls));}catch(e){}}}
+          if(l){if(myElo===800&&!(+syncMetaLoad().t.ct_elo>0)){lvlGuessRef.current=true;setCpuElo(l.elo);}/* AC12, rule 6: not over the level the account brought while he was reading */if(l.ls!=null){setFirstLesson(l.ls);try{localStorage.setItem('ct_firstlesson',String(l.ls));}catch(e){}}}
           setWelcomeOn(false);};
         /* batch 18 HM13: held sideways the screen is wide and low, so Skip for now stands beside the title, the three levels are a little shorter, and all four clear the
            bottom strip. Upright nothing changes. */
@@ -17719,21 +17838,25 @@ function AppMain(){
             {upgradeMsg&&<div style={{marginTop:10,fontSize:'clamp(14px,2.5vw,14px)',color:'#f0d48a',lineHeight:1.45,textAlign:'center'}}>{upgradeMsg}</div>}
           </div>
           {cloudUser&&!outAsk&&!delAsk&&<div style={{display:'flex',gap:8,marginTop:14}}>
-            <button data-ct="acct-signout" onClick={()=>{setOutWipe(true);setOutAsk(true);}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1}}>Sign out</button>
+            <button data-ct="acct-signout" onClick={()=>{setOutWipe(true);setOutFail(false);setOutAsk(true);}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1}}>Sign out</button>
             <button data-ct="acct-delete" onClick={()=>{setDelMsg('');setDelBusy(false);setDelAsk(true);}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#ec9a90',border:'1px solid rgba(236,154,144,.4)'}}>Delete account</button>
           </div>}
           {cloudUser&&outAsk&&<div data-ct="acct-signout-confirm" style={{marginTop:6,borderRadius:14,padding:'14px',background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.14)'}}>
             <div style={{fontWeight:800,fontSize:'clamp(15px,3.4vw,16px)',color:'#fff',marginBottom:8}}>Sign out?</div>
-            <label style={{display:'flex',gap:10,alignItems:'flex-start',cursor:'pointer',...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}}><input data-ct="acct-signout-wipe" type="checkbox" checked={outWipe} onChange={e=>setOutWipe(e.target.checked)} style={{width:22,height:22,flexShrink:0,margin:'1px 0 0' /* batch 18 AC6: a browser's own side margins (7 here) put the first sentence right of the two under it */}}/><span>Remove my data from this device. Recommended on a shared phone.</span></label>
+            <label style={{display:'flex',gap:10,alignItems:'flex-start',cursor:'pointer',...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}}><input data-ct="acct-signout-wipe" type="checkbox" checked={outWipe} disabled={outBusy} onChange={e=>{setOutWipe(e.target.checked);setOutFail(false);}} style={{width:22,height:22,flexShrink:0,margin:'1px 0 0' /* batch 18 AC6: a browser's own side margins (7 here) put the first sentence right of the two under it */}}/><span>Remove my data from this device. Recommended on a shared phone.</span></label>
             {/* batch 18 AC6 (jobs/the-privacy-page-and-sign-out-say-what-is-synced-2026-12-23; the audit's finding A7-03): it said linked usernames are kept only on this device; they have
                 followed the account since job AC5. The two lists are the privacy page's own, in short; gate 441 compares the page with what the app sends. */}
             <div data-ct="acct-signout-what" style={{marginTop:9,paddingLeft:32,display:'flex',flexDirection:'column',gap:7,fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}>
               <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, settings, and the Chess.com and Lichess names you linked or follow.</div>
               <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and game reviews.</div>
+              {/* batch 18 AC13: his pasted games (RV57) and the game he is in the middle of (PL10) are in no account and nothing fetches them again, so 'Remove my data' ends them. They are
+                  named here, with what is not there left out, before he taps. */}
+              {(()=>{const n=pasteRef.current.length,w=[n===1?'your pasted game':n>1?'your '+n+' pasted games':'',kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
             </div>
+            {outFail&&<div data-ct="acct-signout-unsent" role="alert" style={{marginTop:11,padding:'10px 12px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account cannot be reached, so your latest progress may not be in it yet. If you sign out now, that part is gone.</div>}
             <div style={{display:'flex',gap:8,marginTop:12}}>
-              <button data-ct="acct-signout-go" onClick={()=>{const w=outWipe;setOutAsk(false);setAcctOpen(false);cloudSignOut({wipe:w});}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#fff'}}>Sign out</button>
-              <button onClick={()=>setOutAsk(false)} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1}}>Cancel</button>
+              <button data-ct="acct-signout-go" disabled={outBusy} onClick={signOutTap} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#fff',opacity:outBusy?.6:1}}>{outBusy?'Signing out…':outFail?'Sign out anyway':'Sign out'}</button>
+              <button disabled={outBusy} onClick={()=>setOutAsk(false)} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1}}>Cancel</button>
             </div>
           </div>}
           {cloudUser&&delAsk&&<div data-ct="acct-delete-confirm" style={{marginTop:6,borderRadius:14,padding:'14px',background:'rgba(236,154,144,.07)',border:'1px solid rgba(236,154,144,.4)'}}>
@@ -21453,7 +21576,7 @@ function AppMain(){
                       lessons end in checkmate by construction, so this branch is REACHABLE rather than inert.
                       `isOver` is the right question here: it reads boardGame, which is the position this button
                       would play from. */}
-                  <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame));setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);fullReset(pos);setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
+                  <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame));setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);lvlRef.current.g=null;/* AC12, rule 6: a game of his own setting, not of the last game's */fullReset(pos);setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
                   </div>)}
           {lessonShort&&lessonCountFold&&_lessonCountRow(44)}{/* #555 B2 (his rule of 9 Dec, the board is always as big as it can be): under 700 tall the Lesson N of M row is the More sheet's first row again, as on main (#554 item 116) */}
           {(()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;const nb=(on)=>({flex:1,minHeight:44,padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:on?'pointer':'default',opacity:on?1:.35,lineHeight:1.3,paddingTop:6,paddingBottom:6,overflowWrap:'anywhere'});/* #549 item (100): the previous and next lesson NAMES wrap inside their buttons instead of ellipsising (the longest real name, 209px with its arrow, was cut to 140 at 320 and 168 at 375); this is a sheet, so a taller button costs no board */
