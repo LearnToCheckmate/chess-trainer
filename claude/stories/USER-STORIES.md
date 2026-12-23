@@ -3161,6 +3161,14 @@ As a player looking down my games, I can see at a glance which cards a review ha
 - After its review the card shows the review's own counts, the summary's, each above 0 in its grade's colour. (TC-RV60)
 - The mark that says my opponent played a Brilliant is on a card only when a review found one. (TC-RV60)
 - Nothing else on the card moves when the review lands, and both looks read at 4.5 to 1 or better. (TC-RV60)
+### US-R285 Learning the squares' names is done on the same board as everything else
+*Added in batch 18 (#557, builder seat B2), jobs/notation-trainer-on-the-standard-board-2026-12-23 (LS20): Kunal's pick B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes in this batch), from finding A5-09 - "The trainer is drawn on the standard board: full width, starting at 226, with letters at the usual size. Its three tabs and the quiz answers are 44 points tall. A wrong tap names the square that was tapped." Until then the board was 300 wide of 375 and started 369 from the top, and a wrong tap only flashed red. A round from Black's side is not part of it.*
+As a player learning to read chess notation, I tap squares on a board as big as the app's other boards, and when I tap the wrong one I learn its name.
+- The board is the Tactics page's board: the same place and size at every screen, upright and sideways, with its letters the same size. (TC-LS20b, TC-LS20c)
+- A wrong tap says which square it was, "That is c4.", and I am still asked for the same one; the right tap asks for another, and the board never moves. (TC-LS20e, TC-LS20f)
+- Squares, Pieces and Symbols, the quiz's three answers and its Next are 44 points tall and in reach. (TC-LS20d, TC-LS20h)
+- Every word on the three tabs can be read, in whole lines, at 12 points or more. (TC-LS20g, TC-LS20h, TC-LS20j)
+- The page has one Back, to Discover, and one menu, and no tab bar, as every page with a board. (TC-LS20i)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

@@ -2825,3 +2825,12 @@ gates/pairs/jobs/ipad-lesson-board-and-tactics-pieces-fill-their-room-2026-12-23
 | id | story | what it asserts |
 |---|---|---|
 | TC-LY33 | US-R304 | Gate 493. On an upright iPad (820x1180 in the browser, and from its Home Screen icon with insets 24 and 20) and at 700x1000: (a) the lesson is read at its demo's first move and end, in practice and at Complete!; (b) its board is the screen's width at each and the page does not scroll; (c) both rows are under it, whole on the screen, 44 tall, and the note is over no square; (d) the board does not move or change size between them; (e) it is as wide as Tactics' board there. (f) At 820x1180, 1180x820 and 1360x900 every piece on Tactics and on Strategy is 90 percent of its square or more and inside it. (g) On his phone upright and sideways and at 320x568 the pieces are the 37 they were, and upright the lesson's board is the screen's width. |
+
+## Registered at batch 18 from the gate's own source - the notation page on the standard board (gates/regress/474-the-notation-page-uses-the-standard-board.js)
+
+LS20 (batch 18, B2). The Tactics board is measured in the same launch, on the page beside it, and the notation board is held to it. Its controls are the three breaks of
+gates/pairs/jobs/notation-trainer-on-the-standard-board-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-LS20 | US-R285 | Gate 474 at 375x812, 320x568, 375x761 with his insets, 375x667, 360x640, 820x1180, sideways 812x375 with the real insets, 568x320 and 1280x800: (a) both pages open from their tiles; (b) the notation board's box is the Tactics board's within half a point; (c) its letters are the same size, 9 or more; (d) the three tabs are 44 tall, whole and in reach; (e) two wrong taps each name their square, "That is c4.", the score counts and the task stays; (f) the right tap counts, clears the sentence and asks another, and the board has not moved; (g) the task, the sentence and the score are on one line each and the rule in whole lines, its last reached by scrolling its own box; (h) the quiz's answers and Next are 44 tall and in reach, the right answer is ticked, and the six lines of Pieces are inside the screen; (i) one Back, to Discover, one menu, no tab bar; (j) no words under 12 points; (k) no app error. |
