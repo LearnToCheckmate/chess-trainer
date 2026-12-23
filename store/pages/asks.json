@@ -211,7 +211,7 @@
    "url": "https://support.google.com/googleplay/android-developer/answer/13327111",
    "read": "2026-12-23",
    "how": "read through the search tool",
-   "asks": "The data that belongs to the account is deleted with it. Freezing or switching off an account is not enough.",
+   "asks": "The data that belongs to the account is deleted with it. Freezing or switching off an account is not enough. What is kept for safety or because a law asks for it is said on the page.",
    "answer": [
     "d-progress",
     "d-queue",
@@ -219,9 +219,11 @@
     "d-tournaments",
     "d-invites",
     "d-games",
-    "d-signin"
+    "d-signin",
+    "k-pro"
    ],
-   "missing": "two small things stay behind today: the daily counts of photos and questions, and our copy of a Pro subscription. The page says so. Firebase has a ready-made helper, \"Delete User Data\", that would remove both."
+   "missing": "two small things stay behind today: the daily counts of photos and questions, and the state of a Pro subscription. No law asks us to keep either; Stripe keeps the bills.",
+   "waits": "Firebase's own helper \"Delete User Data\" clears both, line 8 on the list for the stores' forms"
   },
   {
    "id": "g-del-kept",
@@ -435,13 +437,15 @@
    "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/",
    "read": "2026-12-23",
    "how": "read on the page itself",
-   "asks": "\"Offer to delete the entire account record, along with associated personal data.\" Switching an account off is not enough.",
+   "asks": "\"Deleting an account removes the account from the developer's records, along with any data associated with the account that the developer isn't legally required to maintain.\" Switching an account off is not enough.",
    "answer": [
     "d-progress",
     "d-signin",
-    "d-friends"
+    "d-friends",
+    "k-games"
    ],
-   "missing": "the same two small things as under Google stay behind today."
+   "missing": "the same two small things as under Google stay behind today.",
+   "waits": "the same line 8"
   },
   {
    "id": "a-del-shared",

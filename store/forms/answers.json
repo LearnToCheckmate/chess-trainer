@@ -70,9 +70,9 @@
   },
   {
    "id": "leftover",
-   "ask": "Shall Firebase's own helper \"Delete User Data\" clear the two things that stay when an account is deleted?",
-   "pick": "Yes",
-   "where": "the Firebase console, about ten clicks. Until then you do it by hand when somebody asks",
+   "ask": "Shall Firebase's \"Delete User Data\" clear what a deleted account leaves behind? Both stores ask for it.",
+   "pick": "Yes, before the first store opens",
+   "where": "the Firebase console, about ten clicks, in the sitting after this build is live. Until then you do it by hand when somebody asks",
    "covers": [
     "cnt-remove",
     "pay-remove",
