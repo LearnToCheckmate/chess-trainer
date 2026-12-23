@@ -13797,6 +13797,7 @@ function AppMain(){
     setShowBest(false);bestLineTokenRef.current++;setAnim(null);setSlideFromHide(false);setBestLineBoard(null);anaStart(d);if(engPreAnaRef.current===null&&(d.eng!==undefined||!anaModeRef.current))engPreAnaRef.current=d.eng!==undefined?d.eng:engOn;anaModeRef.current=true;setAnaMode(true);setEngOn(true);repaint();},[review,mode,ply]);
   // and if he leaves by any other door (a tab), the one-position review is not left behind as "the game" on the Review tab
   useEffect(()=>{if(review&&review.fromDrill&&mode!=='analyze'){const d=dropAnaBoard();if(d&&!d.lesson&&typeof d.flip==='boolean')setFlip(d.flip);if(d&&d.ready)setRevReady(d.ready);}},[mode]);
+  useEffect(()=>{const d=drillAnaRef.current;if(homeScreen&&d&&d.ready){setRevReady(d.ready);d.ready=null;}},[homeScreen]);   /* LS19: he went Home with the board still open behind it: he is told there */
 
   const{sel:_uSel,tgts:_uTgts,drag,dragging}=UI.current;const sel=_pvLive?null:_uSel;const tgts=_pvLive?[]:_uTgts;
   const dBoard=flip?[...boardGame.board].reverse().map(r=>[...r].reverse()):boardGame.board;
