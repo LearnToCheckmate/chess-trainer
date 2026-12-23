@@ -1,7 +1,7 @@
 'use strict';
 // GEOMETRY [LS19, batch 18 B11]: the lesson's Analyze button stands in another place at each size, and so does the way back, so the main lines run at his phone
 // (kunal761, 375x761 with insets, R19), the small phone (se, 320x568, where the button is a row of the lesson's More sheet), his phone held sideways (812x375
-// with its real insets, 47 at each side and 21 at the foot) and a computer window (1280x800). CT_G489_GEOS picks the sizes, CT_G489_ONLY the blocks.
+// with its real insets, 47 at each side and 21 at the foot), the smallest phone sideways (568x320) and a computer window (1280x800). CT_G489_GEOS picks the sizes, CT_G489_ONLY the blocks.
 // THE ENGINE BRANCH, STATED: no launch names ct_pool; the analysis board's engine line runs as it does on a phone of this machine's cores and no line reads it.
 // Block (behind) holds the engine's 'go' while the lesson is opened, so the other game's review is still being worked out when the board comes up.
 // gates/regress/489-a-lesson-analysis-opens-at-its-move-and-goes-back.js - ANALYZE THIS LINE IN A LESSON OPENS THE BOARD AT THE LESSON'S MOVE, AND THE WAY BACK
@@ -45,8 +45,8 @@ const R=require('../drive/review');
 const K=require('../drive/kept');
 const path=require('path');const fs=require('fs');
 const E=require('../engine-extract');
-const SIZE={kunal761:{geo:'kunal761',n:'375x761'},se:{geo:'se',n:'320x568'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47',n:'812x375 sideways'},w1280h800:{geo:'w1280h800',n:'1280x800'}};
-const GEOS=(process.env.CT_G489_GEOS||'kunal761,se,w812h375,w1280h800').split(',').filter(Boolean);
+const SIZE={kunal761:{geo:'kunal761',n:'375x761'},se:{geo:'se',n:'320x568'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47',n:'812x375 sideways'},w568h320:{geo:'w568h320',n:'568x320 sideways'},w1280h800:{geo:'w1280h800',n:'1280x800'}};
+const GEOS=(process.env.CT_G489_GEOS||'kunal761,se,w812h375,w568h320,w1280h800').split(',').filter(Boolean);
 const ONLY=(process.env.CT_G489_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);
 const FULL='kunal761';const SHOTS=process.env.CT_SHOTDIR||null;
 const errs=(b,T)=>L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));
@@ -58,10 +58,10 @@ const ITALIAN=/^Italian Game$/;
 // ── readings ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // which of Review's screens is painted, the board's move list, and the way back at the top left: its name, its box, whether a finger on its middle lands on it,
 // and how far up and down a finger still does (on the small phone it is drawn 30 tall in the player's bar, with its touch area longer than its box); every button of the
-// row: whole on the screen or not; and what the sideways column still has to scroll (its rows are then taller than the screen)
+// row: whole on the screen or not; and what the sideways column, or the band of words in it, still has to scroll (its rows are then taller than their room)
 const at=(b)=>b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll(s)].find(e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';})||null;const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():'';
   const bk=q('[data-ct="rev-back"]');let back=null;if(bk){const r=bk.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);back={n:(bk.getAttribute('aria-label')||tx(bk)),x:r.left+r.width/2,y:r.top+r.height/2,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,in:r.left>=-0.5&&r.top>=-0.5&&r.right<=innerWidth+0.5&&r.bottom<=innerHeight+0.5,hit:!!h&&(h===bk||bk.contains(h)),reach:0};for(let y=Math.max(0,Math.floor(r.top)-16);y<r.bottom+24;y++){const e=document.elementFromPoint(back.x,y);if(e&&(e===bk||bk.contains(e)))back.reach++;}}
-  const mv=[...document.querySelectorAll('[data-ct="strip-ana-move"]')];const row=q('[data-ct="rev-row1"]');const col=document.querySelector('.ctside');const over=col?col.scrollHeight-col.clientHeight:0;
+  const mv=[...document.querySelectorAll('[data-ct="strip-ana-move"]')];const row=q('[data-ct="rev-row1"]');const col=document.querySelector('.ctside');const band=q('[data-ct="rev-compact"]');const over=col?(col.scrollHeight-col.clientHeight)+(band?Math.max(0,band.scrollHeight-band.clientHeight-1):0):0;
   return {title:tx(q('[data-ct="top-title"]')),wait:!!q('[data-ct="ana-wait"]')||/Analyzing move \d+ of/.test(document.getElementById('root').innerText||''),sum:!!q('[data-ct="rev-summary"]'),lesson:!!q('[data-ct="lesson-note"]'),back,
     moves:mv.filter(e=>!e.dataset.ahead).map(e=>(e.innerText||'').trim()),ahead:mv.filter(e=>e.dataset.ahead).map(e=>(e.innerText||'').trim()),cur:mv.findIndex(e=>e.dataset.cur==='1'),nos:[...document.querySelectorAll('[data-ct="strip-no"]')].map(e=>(e.innerText||'').trim()),
     row:row?[...row.querySelectorAll('button')].map(e=>{const r=e.getBoundingClientRect();return {n:e.getAttribute('aria-label')||tx(e),t:tx(e),cut:e.scrollWidth>e.clientWidth+1,on:r.top>=-0.5&&r.bottom<=innerHeight+0.5&&r.left>=-0.5&&r.right<=innerWidth+0.5};}):[],over};});
@@ -254,7 +254,7 @@ async function ownKing(){
 const HOLD=()=>{const st=window.setTimeout.bind(window);const H=window.__hold={table:0,finish:0,t:[],f:[],n:0,last:0};
   window.setTimeout=(fn,ms,...a)=>{const s=typeof fn==='function'&&!ms?String(fn):'';if(s&&/performance\.now\(\)/.test(s)&&/\.next\(\)/.test(s)){H.n++;H.last=Date.now();if(H.table){H.t.push(fn);return 0;}}
     else if(H.finish&&(ms===1000||ms===780)){H.f.push([fn,ms]);return 0;}return st(fn,ms,...a);};
-  window.__letGo=(k)=>{H[k]=0;if(k==='table')for(const f of H.t.splice(0))st(f,0);else for(const [f,ms] of H.f.splice(0))st(f,ms);};};
+  window.__letGo=(k)=>{H[k]=0;H.last=Date.now();if(k==='table')for(const f of H.t.splice(0))st(f,0);else for(const [f,ms] of H.f.splice(0))st(f,ms);};};
 const tableDone=(b)=>K.until(b,60000,()=>b.page.evaluate(()=>{const H=window.__hold;return !H.table&&H.n>0&&Date.now()-H.last>600;}));
 const answered=(b,not)=>K.until(b,12000,async()=>{const n=await D.noteText(b);return /the king answers/.test(n||'')&&!(n||'').includes(not)?n:null;});
 const squares=(op,n)=>lastOf(op,n);
@@ -268,7 +268,7 @@ async function waits(){
       if(!late){await b.page.evaluate(()=>window.__letGo('table'));await tableDone(b);await goBack(b);await lessonUp(b);}
       else{await b.settle(600);await goBack(b);await lessonUp(b);n1=await D.noteText(b);await b.page.evaluate(()=>window.__letGo('table'));await tableDone(b);}
       await b.settle(600);const n2=await D.noteText(b),s2=await K.seen(b);
-      L.say(/getting ready/.test(n0||'')&&!!a&&a.moves.join(' ')==='Rh5 Kc6'&&(!late||/getting ready/.test(n1||'')),T+'DENOMINATOR opened again, the note says the king is getting ready; the board has the two moves'+(late?'; back, he still is':''),{note:(n0||'').slice(0,60),moves:a&&a.moves,back:n1&&n1.slice(0,60)});
+      L.say(/getting ready/.test(n0||'')&&!!a&&a.moves.join(' ')==='Rh5+ Kc6'&&(!late||/getting ready/.test(n1||'')),T+'DENOMINATOR opened again, the note says the king is getting ready; the board has the two moves'+(late?'; back, he still is':''),{note:(n0||'').slice(0,60),moves:a&&a.moves,back:n1&&n1.slice(0,60)});
       L.say((n2||'').includes(SAY)&&sq(s2)===sq(s0),T+'the lesson is as it was, and the note says what it said before the wait',{note:(n2||'').slice(0,80),diff:K.diff(s0,s2)});
       const [f,t]=squares(rr,3);await b.move(f,t,900);const n3=await answered(b,SAY);
       L.say(!!n3,T+'his next move is taken and answered',{move:f+t,note:(n3||await D.noteText(b)||'').slice(0,80)});
@@ -304,8 +304,8 @@ async function finishes(){
   errs(b,T);await b.close();}
   {const T='TC-LS19-11 '+SIZE[FULL].n+' the same, and he takes up his game: ';const b=await start(FULL,'finish-game',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
   try{
-    await K.clockGame(b,{pp:1});for(const [f,t] of [['e2','e4'],['c7','c5'],['g1','f3']])await b.move(f,t,350);const g0=await K.seen(b);await K.goHome(b);const n0=await toEnd(b),h=await held(b);await b.home();await b.settle(500);await K.tapRow(b,700);const g1=await K.seen(b);await b.page.evaluate(()=>window.__letGo('finish'));await b.settle(3200);const g2=await K.seen(b);await b.move('d7','d6',500);const k=await K.rec(b);
-    L.say(/Watch how it finishes/.test(n0||'')&&h>0&&K.same(g0,g1),T+'DENOMINATOR the finish is due, and Home gives his game back',{held:h,diff:K.diff(g0,g1)});
+    await K.clockGame(b,{pp:1});for(const [f,t] of [['e2','e4'],['c7','c5'],['g1','f3']])await b.move(f,t,350);const g0=await K.seen(b);await K.goHome(b);const n0=await toEnd(b),h=await held(b);await b.page.evaluate(()=>{window.__stay=1;});await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(200);await b.home();await b.settle(400);await K.tapRow(b,700);const g1=await K.seen(b),stay=await b.page.evaluate(()=>window.__stay===1);await b.page.evaluate(()=>window.__letGo('finish'));await b.settle(3200);const g2=await K.seen(b);await b.move('d7','d6',500);const k=await K.rec(b);
+    L.say(/Watch how it finishes/.test(n0||'')&&h>0&&stay&&K.same(g0,g1),T+'DENOMINATOR the finish is due, and Home gives his game back, the page never loaded again',{held:h,stay,diff:K.diff(g0,g1)});
     L.say(K.same(g0,g2)&&!!k&&k.mv&&k.mv.length===4,T+'the finish does not touch it, and his next move is the fourth',{diff:K.diff(g0,g2),moves:k&&k.mv&&k.mv.length});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();}
