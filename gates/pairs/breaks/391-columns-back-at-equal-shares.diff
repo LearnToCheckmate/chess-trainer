@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index fb15caa6..c4f82bd9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5601,5 +5601,5 @@ function SumTable({n,children}){
+     if(tight){if(w!==wRef.current)setTight(false);return;}
+     wRef.current=w;const h=e.children[n];if(h&&h.getBoundingClientRect().right>e.getBoundingClientRect().right+0.25)setTight(true);});
+-  return(<div ref={ref} data-ct="sum-table" data-fit={tight?'shares':'words'} style={{display:'grid',gridTemplateColumns:tight?('58px repeat('+n+',minmax(0,1fr))'):('minmax(max-content,58px) repeat('+n+',minmax(max-content,1fr))'),columnGap:tight?4:'clamp(2px, calc(5% - 25px), 4px)',rowGap:4,alignItems:'center'}}>{children(tight)}</div>);
++  return(<div ref={ref} data-ct="sum-table" data-fit={tight?'shares':'words'} style={{display:'grid',gridTemplateColumns:tight?('58px repeat('+n+',minmax(0,1fr))'):('58px repeat('+n+',minmax(0,1fr))'),columnGap:tight?4:'clamp(2px, calc(5% - 25px), 4px)',rowGap:4,alignItems:'center'}}>{children(tight)}</div>);
+ }
+ function TopRow({ct,back,menu,title,mid,full,style}){
