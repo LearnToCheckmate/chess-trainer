@@ -73,7 +73,21 @@ const roomFor=(b,streak)=>b.page.evaluate((streak)=>{const vis=x=>{const q=x.get
   return {line:(e.textContent||'').trim(),need:Math.round(need*10)/10,room:e.parentElement.clientWidth,cut:e.scrollWidth>e.clientWidth+0.5};},streak);
 const tapBtn=async(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[1]);const el=[...document.querySelectorAll('button')].filter(x=>r.test((x.innerText||'').trim())||(!/[A-Za-z]/.test(x.innerText||'')&&/^(Show move|Hint|Reset)$/.test(x.getAttribute('aria-label')||'')&&r.test({'Show move':'\u{1F441} Show','Hint':'\u{1F4A1} Hint','Reset':'\u21ba Reset'}[x.getAttribute('aria-label')])))[0];   /* batch 13: the phone puzzle row is icons only; its buttons are matched by aria-label mapped to the words this gate's patterns name */if(el){el.scrollIntoView({block:'center'});el.click();return true;}return false;},[re.source,re.flags]);
 
+// ---- TC-PZ-STREAKROOM [batch 18 PZ16]: AT EVERY PHONE WIDTH THE STREAK IS THERE, OR THERE IS TRULY NO ROOM FOR IT. A streak of 4 in Novice, and the widest line it can be: 12 in a row in
+// Grandmaster (its road node opens with the tiers unlocked). It is read with the hint up and without it, and where it is absent the line's own type has to need more than the box has. CT_G39_ONLY=streakroom runs this block alone (for its pairs; a subset is never the whole gate).
+async function streakRoom(){
+  for(const geo of ['kunal761','390','430','w360','se'])for(const [tier,streak] of [['Novice',4],['Grandmaster',12]]){const G=geoOf(geo),at=G.w+'x'+G.h;
+    const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-room-'+geo+'-'+tier,store:{[PZKEY]:{solved:{},streak,best:streak+2,xp:40,online:0,onlineIds:{}},'chesstrainer.unlock.v1':'1'}});await b.open();
+    await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,new RegExp(tier+' \\d+/\\d+$'),900).catch(()=>{});const said=[];
+    for(const hint of [false,true]){if(hint){await tapBtn(b,/^\u{1F4A1} Hint$/u);await b.settle(700);}said.push({hint:hint?!!(await hintSays(b)):null,box:await countBox(b),room:await roomFor(b,streak)});}
+    const R=said[0].room,shown=said.every(x=>x.box&&x.box.streak===streak),noRoom=!!R&&R.need>R.room;
+    L.say(said.every(x=>!!x.room&&!x.room.cut&&new RegExp(tier).test(x.room.line))&&said[1].hint===true&&(shown||(noRoom&&said.every(x=>x.box&&x.box.streak===null))),
+      at+': TC-PZ-STREAKROOM '+tier+' with '+streak+' in a row, the hint down and up: "'+(R?R.line:'no line')+'" - '+(shown?'the streak is there':noRoom?'no room for it: the tier and the streak need '+R.need+' and the box has '+R.room:'the streak is missing, and '+(R?R.need+' would fit in '+R.room:'the line was not read')),said);
+    if(isPhone(geo)&&tier==='Novice')L.say(shown,at+': TC-PZ-STREAKROOM on his phone the streak is there',said.map(x=>x.box&&x.box.t));
+    await b.close();}
+}
 L.run(async()=>{
+  if(process.env.CT_G39_ONLY==='streakroom'){await streakRoom();return;}
   for(const [geo,wantH] of [['kunal730',30],['se',30],['390',74]]){
     // ---- no streak yet: the fresh-store case, which is what a new user sees
     const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-'+geo,store:{}});await b.open();
@@ -129,17 +143,7 @@ L.run(async()=>{
     L.say(!!pre.board&&!!post.board&&Math.abs(pre.board.w-post.board.w)<0.6&&Math.abs(pre.board.top-post.board.top)<0.6,geo+': the board does not move on the streak branch either');
     await b2.close();
   }
-  // ---- TC-PZ-STREAKROOM [batch 18 PZ16]: AT EVERY PHONE WIDTH THE STREAK IS THERE, OR THERE IS TRULY NO ROOM FOR IT. A streak of 4 in Novice, and the widest line it can be: 12 in a row in
-  // Grandmaster (its road node opens with the tiers unlocked). It is read with the hint up and without it, and where it is absent the line's own type has to need more than the box has.
-  for(const geo of ['kunal761','390','430','w360','se'])for(const [tier,streak] of [['Novice',4],['Grandmaster',12]]){const G=geoOf(geo),at=G.w+'x'+G.h;
-    const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-room-'+geo+'-'+tier,store:{[PZKEY]:{solved:{},streak,best:streak+2,xp:40,online:0,onlineIds:{}},'chesstrainer.unlock.v1':'1'}});await b.open();
-    await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,new RegExp(tier+' \\d+/\\d+$'),900).catch(()=>{});const said=[];
-    for(const hint of [false,true]){if(hint){await tapBtn(b,/^\u{1F4A1} Hint$/u);await b.settle(700);}said.push({hint:hint?!!(await hintSays(b)):null,box:await countBox(b),room:await roomFor(b,streak)});}
-    const R=said[0].room,shown=said.every(x=>x.box&&x.box.streak===streak),noRoom=!!R&&R.need>R.room;
-    L.say(said.every(x=>!!x.room&&!x.room.cut&&new RegExp(tier).test(x.room.line))&&said[1].hint===true&&(shown||(noRoom&&said.every(x=>x.box&&x.box.streak===null))),
-      at+': TC-PZ-STREAKROOM '+tier+' with '+streak+' in a row, the hint down and up: "'+(R?R.line:'no line')+'" - '+(shown?'the streak is there':noRoom?'no room for it: the tier and the streak need '+R.need+' and the box has '+R.room:'the streak is missing, and '+(R?R.need+' would fit in '+R.room:'the line was not read')),said);
-    if(isPhone(geo)&&tier==='Novice')L.say(shown,at+': TC-PZ-STREAKROOM on his phone the streak is there',said.map(x=>x.box&&x.box.t));
-    await b.close();}
+  await streakRoom();
   // ---- THE OTHER STREAK BRANCHES, at one column [#545, item (50)]: chess.jsx shows a streak only at pzStreak>=2, so a
   // streak of 1 must fall back to the rating, and a two-digit streak must print whole. One geometry, because this is the
   // value under test, not the layout, which the loop above already pins at three. PZ13: an upright tablet, where the count
