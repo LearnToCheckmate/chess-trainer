@@ -13226,6 +13226,11 @@ function AppMain(){
     if(typeof ResizeObserver!=='undefined'){try{const ro=new ResizeObserver(rd);ro.observe(el);lsFootRO.current=ro;}catch(e){}}},[]);
   const _lsFootW=lessonSide?(lsFootW>0?lsFootW:(vp.w-Math.round(_grpPad+boardPx+(_edge?0:3)+12)-_grpPad)):0;
   const lessonRow7s=lessonSide?(_lsFootW>=360):lessonRow7;
+  /* batch 18 LY30 (his 263 B): SIDEWAYS THE ROW GIVES UP ONE BUTTON AT A TIME. n buttons need 44n + 6(n-1) + 16 of foot: five 260, six 310, seven 360. It
+     went from seven straight to five, so a foot of 322 (his phone, out of both strips) put Flip in the More sheet with room for it in the row. Now Flip
+     stays from 310 (his pick for every screen with a board) and Analyze this line is the one that goes, to the More sheet, under 360. Upright the one
+     switch is as it was. */
+  const lessonRowFlip=lessonSide?(_lsFootW>=310):lessonRow7;
   const _lsFold=lessonSide&&vp.h<900;   // #550 DSK-10: a sideways lesson on a window under 900 tall (see learnBranchesBox)
   const learnPlansBox=(mode==='learn'&&openIdx!==null&&learnPlans&&_lsFold&&!lsPlans)?(<button data-ct="lesson-plans-fold" aria-expanded="false" onClick={()=>setLsPlans(true)} style={{width:'100%',minHeight:40,flexShrink:0,background:'linear-gradient(150deg,rgba(var(--acr),.18),rgba(var(--acr),.06))',border:'1px solid rgba(var(--acr),.42)',borderRadius:12,padding:'0 13px',display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:14,fontWeight:800,color:'var(--ac2)',cursor:'pointer'}}><span>{'\uD83C\uDFAF What we\'re trying to do'}</span><span style={{fontSize:13,opacity:.85}}>{'\u25B8'}</span></button>):(mode==='learn'&&openIdx!==null&&learnPlans)?(<div onClick={_lsFold?()=>setLsPlans(false):undefined} style={{width:'100%',cursor:_lsFold?'pointer':undefined,background:'linear-gradient(150deg,rgba(var(--acr),.18),rgba(var(--acr),.06))',border:'1px solid rgba(var(--acr),.42)',borderRadius:12,padding:'11px 13px',boxShadow:SHADOW_BOX}}>
 <div style={{fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,color:'var(--ac2)',marginBottom:4}}>🎯 What we're trying to do</div><div style={{fontSize:'clamp(14px,2.7vw,14.5px)',color:'rgba(255,255,255,.9)',lineHeight:1.55}}>{learnPlans}</div></div>):null;
@@ -14178,20 +14183,23 @@ function AppMain(){
         /* batch 18 LS12 (jobs/sideways-lessons-take-3-...-2026-12-20, his 'Yes, take 3' on picture 5c): SIDEWAYS THE FOOT IS THIS SAME FOOT (the fixed bar,
            inFlow false), under the right column only (nothing over the board), in two rows: the icon row (demo: Back, Now I'll try it, Play, Analyze, More,
            Flip, Forward; practice: Hints, Try again, Analyze, More, Flip - his list, the upright row's own order) and under it Previous, 'Lesson N of M' over
-           the group (a tap opens the list of the group's lessons) and Next (_lessonSideCount). Under 360 of footer Flip and Analyze are rows in the More
-           sheet, as upright under 360 (lessonRow7s, which is lessonRow7 upright). */
+           the group (a tap opens the list of the group's lessons) and Next (_lessonSideCount). Under 360 of footer Analyze is a row in the More sheet
+           (lessonRow7s, which is lessonRow7 upright), and under 310 Flip too (lessonRowFlip, LY30). */
         const _lsd=lessonSide&&!inFlow;const _fl=_lsd?Math.round(_grpPad+boardPx+(_edge?0:3)+12):0;
         /* batch 18 LS12, the audit's gap of 23 Dec (auditGap_2026_12_23 on the job): THE FOOT'S LEFT EDGE FOLLOWS THE BOARD THROUGH THE SIDE INSETS. _fl is a
            number that knows nothing of env(safe-area-inset-left), and the board sits inside the root's padding-left, which is that inset plus 3: on his
            phone held sideways (812x375, 47 each side) the board ran 50..425 and the foot began at 393, 32 points over it - h1 and h2 (a8 and a7 flipped)
            took no tap. The edge is now the greater of two places, both 15 right of the board: (1) the board hard against the root's padding - the left
            inset plus _fb, which is what _fl is when the group has no spare width; (2) the group centred in a wider window - _fl, moved by half the
-           difference of the two side insets, as the centred group is. With no insets both are the number it was. The RIGHT end stays where it was (3 from
-           the window's edge on a phone, inside the right inset band), as his picture 5c draws it: his seven buttons need 360 and that leaves 369.
-           Gate 429 TC-LS12k. */
+           difference of the two side insets, as the centred group is. With no insets both are the number it was. Gate 429 TC-LS12k.
+           batch 18 LY30 (jobs/sideways-screens-keep-out-of-both-side-strips-2026-12-23, his 263 B of Wed 23 Dec): THE RIGHT END KEEPS OUT OF THE RIGHT
+           STRIP, by the same two places from the other side - 3 inside the right inset, or the centred group's own end, moved by half the difference of
+           the insets. It ran to 3 from the window's edge, so on his phone Forward a move had 36 of its 45 points in the strip and Next 36 of its 106.
+           The foot is 322 wide there (369 before), so the row carries six buttons (lessonRowFlip). With no insets it is where it was. Gate 466. */
         const _fb=_fl-Math.max(0,_grpPad-3);
         const _flCss=_lsd?('max(calc(env(safe-area-inset-left,0px) + '+_fb+'px), calc('+_fl+'px + (env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) / 2))'):_fl;
-        return(<div data-ct="lesson-footer" ref={_lsd?lsFootRef:undefined} data-flow={inFlow?'1':undefined} data-side={_lsd?'1':undefined} style={inFlow?{position:'relative',flexShrink:0,display:'flex',flexDirection:'column',gap:6,padding:'8px 4px 0',boxSizing:'border-box'}:{position:'fixed',left:_flCss,right:_lsd?_grpPad:0,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
+        const _frCss=_lsd?('max(calc(env(safe-area-inset-right,0px) + '+Math.min(3,_grpPad)+'px), calc('+_grpPad+'px + (env(safe-area-inset-right,0px) - env(safe-area-inset-left,0px)) / 2))'):0;
+        return(<div data-ct="lesson-footer" ref={_lsd?lsFootRef:undefined} data-flow={inFlow?'1':undefined} data-side={_lsd?'1':undefined} style={inFlow?{position:'relative',flexShrink:0,display:'flex',flexDirection:'column',gap:6,padding:'8px 4px 0',boxSizing:'border-box'}:{position:'fixed',left:_flCss,right:_frCss,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
         {learnPhase==='practice'&&!freeSt.on&&<div data-ct="lesson-progress" style={{position:'absolute',left:inFlow?4:8,right:inFlow?4:8,top:2,height:4,borderRadius:2,background:'rgba(255,255,255,.12)',overflow:'hidden'}}><div style={{height:'100%',width:(learnLine.length?Math.round(100*Math.min(openStep,learnLine.length)/learnLine.length):0)+'%',background:'var(--ac)',borderRadius:2,transition:'width .25s'}}/></div>}
         <div data-ct="lesson-icon-row" style={{display:'flex',gap:6,alignItems:'center',height:44,minWidth:0}}>
           {learnPhase!=='practice'&&(<>
@@ -14202,7 +14210,7 @@ function AppMain(){
           </>)}
           {learnPhase==='practice'&&(<>{_prRow(true)}<RowBtn ct="lesson-row-analyze" onClick={analyzeLine} dis={_anaDis} label="Analyze this line" flex="1 1 0"><RowIcon name="analyze"/></RowBtn></>)}
           <FootBtn onClick={()=>setLessonMore(v=>!v)} label="More for this lesson" hot={lessonMore} flex="1 1 0"><RowIcon name="more"/></FootBtn>{/* batch 17 QA43: the same svg More as Play's row (19.5 of ink on its larger side, the row's size); it was the ⋯ text glyph, whose ink no instrument here can read past its line box */}
-          {(learnPhase==='practice'||lessonRow7s)&&<RowBtn ct={learnPhase==='practice'?'lesson-flip':'lesson-row-flip'} onClick={()=>setFlip(f=>!f)} label="Flip board" flex="1 1 0"><RowIcon name="flip"/></RowBtn>}{/* batch 17 LY20 (his q6 = Desk 202 A): Back at the left end, Now I'll try it, Play, Analyze and More (practice: Hints, Try again, Analyze, More), FLIP, then Forward at the right end; under 360 the demo's Flip and Analyze stay in the More sheet (lessonRow7) */}
+          {(learnPhase==='practice'||lessonRowFlip)&&<RowBtn ct={learnPhase==='practice'?'lesson-flip':'lesson-row-flip'} onClick={()=>setFlip(f=>!f)} label="Flip board" flex="1 1 0"><RowIcon name="flip"/></RowBtn>}{/* batch 17 LY20 (his q6 = Desk 202 A): Back at the left end, Now I'll try it, Play, Analyze and More (practice: Hints, Try again, Analyze, More), FLIP, then Forward at the right end; under 360 the demo's Flip and Analyze stay in the More sheet (lessonRow7) */}
           {learnPhase!=='practice'&&<FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move" flex="1 1 0"><StepArrow dir="right"/></FootBtn>}
         </div>
         {inFlow&&_lessonRow3()}{_lsd&&_lessonSideCount}
@@ -16477,7 +16485,7 @@ function AppMain(){
           {/* #549 item (44), gate 26 at se: the title moved up into this row so the row costs no summary height. With the title
               left in the scroller the whole summary sat 26px lower and at 320x568 the Best row went under the footer (gate 26's
               se/rev-summary pin read 1 side-by-side row, not 2). The title stays centred and clear of the button. */}
-          <TopRow ct="rev-summary-top" style={{height:46,marginTop:TOP_Y /* #550 FMT-A-06: TOP_Y under the safe area, as on every screen */}} title={(deepRun||_newOn)?null:'Game review'} mid={(deepRun||_newOn)?deepTitle(TOP_TITLE):null}
+          <TopRow ct="rev-summary-top" sides={_sideways} /* batch 18 LY30 (his 263 B): sideways the back arrow and the menu stand 8 inside the safe area at each side, as on the coach screen (LY24); each had 39 of its 44 points in a strip on his phone. Gate 466 */ style={{height:46,marginTop:TOP_Y /* #550 FMT-A-06: TOP_Y under the safe area, as on every screen */}} title={(deepRun||_newOn)?null:'Game review'} mid={(deepRun||_newOn)?deepTitle(TOP_TITLE):null}
             back={<TopBack ct="rev-summary-back" label="Back to games" onClick={resetReview}/>}
             menu={_sideways?(<span style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}><button data-ct="rev-summary-start" onClick={()=>{setRevAuto(false);setPly(0);setReviewView('moves');}} style={{...navBtn(true),minHeight:44,height:44,padding:'0 18px',fontSize:15,whiteSpace:'nowrap'}}>Start review ›</button><TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn></span>):<TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn>}/>{/* RV43 (#557): sideways, Start review sits in this top row beside the menu (his take 3 A) and the footer goes - Back to games is the back arrow - so the summary fits one sideways screen */}{/* #550 FMT-B-01/B-03 (Kunal's pick 12 Nov): the standard top row - Back top-left (the same as the footer's Back to games), the title centred at the one size, the menu 44x44 at TOP_EDGE (was 38x30 at 12) */}
           {/* #334: the summary scrolls inside this box; the two action buttons live in a footer pinned to the bottom of the screen (Kunal: no scrolling to reach Start review or Back) */}
@@ -18789,7 +18797,7 @@ function AppMain(){
             <NotationTrainer light={TH.light} dark={TH.dark}/>
           </div>
         ):learnGroup==='tactics'?(
-          <div style={tacRail?{position:'fixed',left:'calc(env(safe-area-inset-left,0px) + '+_tacPad+'px)',top:0,bottom:0,right:_tacPad+8,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
+          <div style={tacRail?{position:'fixed',left:_safeX('left',_tacPad),top:0,bottom:0,right:_safeX('right',_tacPad+8) /* batch 18 LY30 (his 263 B): 8 before the right strip, not 8 from the window's edge - Menu, Flip and Next stood up to 39 points in it on his phone. The board is the height of the window (LB) and does not move; the column gives the room (370 to 323), so Previous and Next draw their triangles alone, by his 239 rule. Gate 466 */,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
             {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
             <TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)}/>{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
           </div>
