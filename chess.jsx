@@ -14169,7 +14169,7 @@ function AppMain(){
     try{const tc=timeCtrlRef.current||null;const r=await C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n});setMyColor(color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
-      setOnlineInfo('');fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
+      setOnlineInfo('');if(opponentRef.current==='online')/* PL16: not over another game he has started meanwhile */fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
     }catch(e){setOnlineErr('Could not create the game. Try again.');setOnlineInfo('');}};
   const onlineJoin=async(codeArg)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
