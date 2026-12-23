@@ -1,0 +1,20 @@
+{
+ "job": "a-deeper-review-drops-a-chesscom-brilliant-2026-12-19",
+ "about": "BR10 (#557, batch 18 B4; Kunal's Desk 250, option 1): the Brilliant rule is rule E with the cap waived at +5 - rule A's 3.6754 line is asked of the move's Quick (depth 16) numbers with the level's own numbers under 8.2096, and the centipawn cap is not asked when the mover is still 5 pawns or more ahead after the move. Gate 417, every line: each review opens from recorded engine numbers at the level asked, with the Quick numbers from where the block says (a); the grade chip he sees in Review reads Brilliant on 26...Qxa2 (b), 33.Reg6+ (c), 19.Nf1, 18.Nf6+, 18.Rxe4 and 30.Rae1 (d) at Quick, Deep, Deeper and Deepest; 38...Kb5 is never Brilliant and 24...Qc1+ still is (e); a Deep review with no Quick review in the cache grades the same from the numbers it kept (f); with none at all it grades on its own numbers at 3.6754 (g); no review search is asked of the engine and zero errors (h). Situations: his phone 375x761 (all four levels, the kept numbers, the fallback) and 320x568 (Deep). NOT covered: a live deeper review's own depth-16 searches (revQ16Fill against a real engine: gate 356 runs it on the server path; the app path is not driven by any gate), a laptop window (the grade is not a layout), the 42 saved reviews' whole table (measured in node, claude/agents/brilliant/br10-rule-e-table.txt), his look on his phone.",
+ "gate": "gates/regress/417-a-chesscom-brilliant-stays-brilliant-at-every-review-depth.js",
+ "checks": ["TC-BR417[a-h] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^TC-BR417[a-h] kunal761 "},
+  {"name": "small", "match": "^TC-BR417[a-h] 320x568 "}
+ ],
+ "breaks": [
+  {"name": "the-line-is-asked-of-the-levels-own-numbers", "patch": "breaks/417-the-line-is-asked-of-the-levels-own-numbers.diff",
+   "why": "the grader ignores the Quick numbers, so the 3.6754 line falls on each level's own numbers again (rule A): 26...Qxa2 is Good at Deep, his report", "mustFailIn": ["kunal761", "small"]},
+  {"name": "the-cap-is-never-waived", "patch": "breaks/417-the-cap-is-never-waived.diff",
+   "why": "the 220-centipawn cap is asked however far ahead the mover is, so 33.Reg6+ (960 behind 33.Re3, White still +7.71) loses its label at every deeper level", "mustFailIn": ["kunal761", "small"]},
+  {"name": "the-line-is-8-21-everywhere", "patch": "breaks/417-the-line-is-8-21-everywhere.diff",
+   "why": "the line is the top of the Good band on every level's own numbers (option D): 38...Kb5, which chess.com grades an Inaccuracy, becomes Brilliant", "mustFailIn": ["kunal761", "small"]}
+ ],
+ "timeoutSec": 1800
+}
