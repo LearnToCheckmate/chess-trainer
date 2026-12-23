@@ -74,7 +74,7 @@ const BLOCK=/gstatic\.com|googleapis\.com|firebaseio|firebase\.com|api\.chess\.c
 // gates/audit/geometry-sets.sh G6 refuses an entry without one, so a new column cannot arrive unexplained.
 const GEOS={
 kunal761:{w:375,h:761,safe:'51,31',label:'375x761 with ct_safe 51,31',why:"Kunal's phone (R19, settled 2026-10-03): iPhone 15 Pro Max at Larger Text, 375x812pt less the 51px top inset. NEW GATES USE IT."},
-kunal730:{w:375,h:730,safe:'',label:'375x730 = superseded by R19 (which settled 375x761), kept for gates pinned here',why:'the 2026-09-13 layout-viewport reading R19 superseded; kept as a column because gates still pin numbers measured here, and a member of THE DRILL SEVEN and THE LESSON THREE.'},
+kunal730:{w:375,h:730,safe:'',label:'375x730 = superseded by R19 (which settled 375x761), kept for gates pinned here',why:'the 2026-09-13 layout-viewport reading R19 superseded; kept as a column because gates still pin numbers measured here; no longer a member of THE DRILL SEVEN or THE LESSON THREE (kunal761 took its place, batch 18 QA33).'},
 kunal:{w:375,h:679,safe:'',label:'375x679 = shorter-phone column',why:'the 2026-09-12 usable-area figure (the 51pt bar subtracted twice); kept as the shorter-phone column CLAUDE.md names.'},
 '390':{w:390,h:844,safe:'',label:'390x844',why:'the wider-phone column CLAUDE.md names; a member of THE DRILL SEVEN and THE LESSON THREE.'},
 '430':{w:430,h:932,safe:'',label:'430x932',why:'the widest-and-tallest column outside TA-7, for layouts that only fail with spare width and height (gates 38, 39, 45, 47, 48, 49).'},
@@ -156,7 +156,7 @@ w2560h1320:{w:2560,h:1320,safe:'',label:'2560x1320',why:'a desktop window 2560x1
 w2560h1440:{w:2560,h:1440,safe:'',label:'2560x1440',why:'a desktop window 2560x1440 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'}};
 // THE DRILL SEVEN as GEOS names, in gate 51's order. gates/audit/geometry-sets.sh G4 holds this equal to gate 51's
 // ALLGEOS, so a gate that iterates L.TA7 cannot silently cover six.
-const TA7=['se','w360','w375h667','kunal730','390','w414','w440'];
+const TA7=['se','w360','w375h667','kunal761','390','w414','w440'];   // the phone member kunal761 (R19) since batch 18 B3, QA33; was kunal730
 
 // #480. WHAT THIS CONTAINER IS, PRINTED INTO EVERY LOG, BECAUSE THE PINS DEPEND ON IT AND NOTHING RECORDED IT.
 // gates/package.json pins esbuild, react and react-dom and NO BROWSER. pw() below resolves whatever playwright

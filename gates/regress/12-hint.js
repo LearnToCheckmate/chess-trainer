@@ -217,7 +217,7 @@ L.run(async()=>{
   // width. These are the rest of THE DRILL SEVEN (L.TA7) plus Kunal's own phone (kunal761). Only the hint-fit block and its
   // denominator run here - the board-size pins above are measured for the three columns and are not claimed elsewhere - and the
   // route in is the same player route (Home -> Puzzles -> Start training -> Hint), with the header asserted present first.
-  for(const geo of [...L.TA7.filter(g=>!['se','390','kunal'].includes(g)),'kunal761']){
+  for(const geo of [...new Set([...L.TA7.filter(g=>!['se','390','kunal'].includes(g)),'kunal761'])]){   /* de-duplicated: kunal761 is in L.TA7 since batch 18 QA33 */
     const b=await L.launch(L.geoOpts({geo,name:'hint-fit-'+geo}));await b.open();
     await P.states['train'](b);await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1200);
     const up=await b.page.evaluate(()=>!!document.querySelector('[data-ct="pz-hint-head"]'));

@@ -76,7 +76,7 @@ const BANDS=['brilliant','best','excellent','good','inaccuracy','mistake','blund
 const bandsIn=(s)=>{const t=' '+String(s||'').toLowerCase()+' ';return BANDS.filter(b=>t.indexOf(b)>=0);};
 const GENERIC=/isn't it/;
 
-const SWEEP=['kunal761'].concat(L.TA7);
+const SWEEP=[...new Set(['kunal761'].concat(L.TA7))];   // de-duplicated: kunal761 is THE DRILL SEVEN's phone member since batch 18 QA33, so it is visited once
 const GEOS=process.env.CT_GEO52?SWEEP.filter(n=>process.env.CT_GEO52.split(',').indexOf(n)>=0):SWEEP;
 
 // the verdict box and its readability, in one read: text, at-rest paint of its first line and its last character,

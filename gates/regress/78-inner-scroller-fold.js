@@ -47,7 +47,10 @@ const R=require('../drive/review');
 // sheet, which moves Start game DOWN 52px at every phone width from 360 up and 22px at 320x568 (the sheet tightened under 640 tall), still
 // ON SCREEN at all seven (bottom 544 from 360 up, 529 at 320x568). Measured on the batch 13 head 6e02e303 (trial 0075dfcc49e3). The same row
 // is what gate 45's Start game rest was re-keyed for (6f09ab5a). Was {"320x568":-61,"360x640":-148,"375x667":-175,"375x730":-238,"390x844":-352,"414x896":-404,"440x956":-464}.
-const FOLD_PIN={"320x568":-39,"360x640":-96,"375x667":-123,"375x730":-186,"390x844":-300,"414x896":-352,"440x956":-412};
+// batch 18 B3, QA33 (jobs/registers-canonise-375x730-after-r19-settled-761-2026-10-06): THE DRILL SEVEN's phone member is 375x761 with insets
+// 51,31 (L.TA7 kunal761, prompts/common R19) in place of 375x730, so the 375x730 pin (-186) left with it and 375x761 was MEASURED, not derived:
+// Start game's bottom 544 on a 761 viewport, -217, on trial a298cc24cc66 (the #557 head 5a9859a1). The other six are unchanged on that trial.
+const FOLD_PIN={"320x568":-39,"360x640":-96,"375x667":-123,"375x761":-217,"390x844":-300,"414x896":-352,"440x956":-412};
 L.run(async()=>{
   // TC-INV-08p THE TACTICS BOARD CAP IS RE-MEASURED WHEN THE LAYOUT SETTLES AFTER THE FIRST FRAME [#550 item (99);
   // jobs/the-tactics-board-cap-is-measured-once-per-change-with-no-animation-frame-retry-2026-11-07, whose outcome named this as NO CONTROL].
@@ -136,7 +139,7 @@ L.run(async()=>{
     // the accounts and the note fold into one Add games row, so the primary action on arrival is that row (it opens them); Analyze is checked
     // inside it by gate 389. With no stored games the row starts open, so review-empty still carries Analyze.
     {key:'review-stored',label:'Review list (stored games)',re:/^Add games(\s|$)/,name:'"Add games"',go:b=>R.states['list-stored'](b),pinned:false}];
-  for(const g of ['kunal761',...L.TA7]){
+  for(const g of [...new Set(['kunal761',...L.TA7])]){   /* de-duplicated: kunal761 is in L.TA7 since batch 18 QA33 */
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
     const b=await L.launch(L.geoOpts({geo:g,name:'prim-'+n}));await b.open();
     for(const s of SURF){
@@ -225,7 +228,7 @@ L.run(async()=>{
     if(!gs.length||!bar)return o;const r=gs[0].getBoundingClientRect(),t=bar.getBoundingClientRect();
     return Object.assign(o,{top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(t.top*10)/10,left:Math.round(r.left*10)/10,right:Math.round(r.right*10)/10,vw:window.innerWidth});});
   const press=(b,re)=>b.page.evaluate(src=>{const re=new RegExp(src);const x=[...document.querySelectorAll('button')].find(x=>re.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));if(x)x.click();return !!x;},re.source);   // batch 13: icons-only RowBtn named by aria-label
-  for(const g of ['kunal761',...L.TA7]){
+  for(const g of [...new Set(['kunal761',...L.TA7])]){   /* de-duplicated: kunal761 is in L.TA7 since batch 18 QA33 */
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
     const b=await L.launch(L.geoOpts({geo:g,name:'tactics-'+n}));await b.open();
     let reached=true;try{await D.states['tactics'](b);await b.settle(400);}catch(e){reached=false;}
