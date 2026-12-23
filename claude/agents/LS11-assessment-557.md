@@ -320,8 +320,9 @@ judge it before anything spreads. It is built and in the app. This is the questi
 What is in the app today (measured at 375x761 on this build):
 
 - Three lessons have a defender that chooses. In Two Bishops Mate the engine picks the king's moves. In King & Rook Mate and
-  Queen Mate: the Box Method a lone king picks its own moves, with no engine (your pick B on Desk 194: the mates first,
-  King & Rook Mate and Two Bishops Mate next, and the king and pawn lessons after you have seen those).
+  Queen Mate: the Box Method a lone king picks its own moves, with no engine.
+- King & Rook Mate and Two Bishops Mate are taught in stages since your pick B on Desk 194 (the mates first: those two next,
+  and the king and pawn lessons after you have seen those). You have not been asked about them since.
 - In those three, a good move that is not the book's is accepted. Picture 2: Two Bishops Mate keeps 1.Bc4+ and the king
   answers Kd6.
 - The other ten technique lessons still play one fixed line. Picture 3: Rook & Knight Mate refuses 1.Rh6+ ("isn't the
