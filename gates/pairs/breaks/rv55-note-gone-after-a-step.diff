@@ -1,0 +1,25 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab50f184..587362d6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17449,5 +17449,5 @@ function AppMain(){
+           <div data-ct="rev-head" data-side="1" style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',height:TOP_SZ,flexShrink:0}}>
+             <button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label="Back" title="Back to the summary" style={{..._hs,fontSize:24}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>
+-            {(!anaMode&&(deepRun||_newOn))?deepTitle(_tt):(!anaMode&&review&&review.cut)?cutTitle(_tt,review.cut,sideW<300):<div data-ct="top-title" style={_tt}>{anaMode?'Analysis':'Game review'}</div>}
++            {(!anaMode&&(deepRun||_newOn))?deepTitle(_tt):(!anaMode&&review&&review.cut&&ply===0)?cutTitle(_tt,review.cut,sideW<300):<div data-ct="top-title" style={_tt}>{anaMode?'Analysis':'Game review'}</div>}
+             <div data-ct="rev-head-right" style={{display:'flex',gap:6,flexShrink:0}}><button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" style={{..._hs,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button><TopMenu ct="rev-menu" onClick={()=>setMenuOpen(true)}/></div>
+           </div>);};
+@@ -19021,5 +19021,5 @@ function AppMain(){
+              and the name steps down (16 -> 14 at most) before it is cut. Not where the 'Going deeper' strip holds that line. Heights unchanged. */
+           const _nameFit=inReview&&!landBars;
+-          const _cutBar=!isTop&&inReview&&revCompact&&!revHead&&!revSideHead&&!anaMode&&!!(review&&review.cut);   /* batch 18 RV55: no title row to hold the note, so it ends this bar's captured-pieces line (18 tall either way: nothing moves); the rating is back beside the name there, and a long tally overlaps tighter instead of being cut */
++          const _cutBar=!isTop&&inReview&&revCompact&&!revHead&&!revSideHead&&!anaMode&&!!(review&&review.cut)&&ply===0;   /* batch 18 RV55: no title row to hold the note, so it ends this bar's captured-pieces line (18 tall either way: nothing moves); the rating is back beside the name there, and a long tally overlaps tighter instead of being cut */
+           const _rateDown=_nameFit&&!!rating&&!_cutBar&&!(!isTop&&inReview&&revCompact&&!revHead&&(deepRun||_newOn)&&!anaMode);   // #550 a21: in the streamlined view back and more sit in the header row (rev-head)
+           const _hbS=_hb&&!landBars&&(vp.h<640||revFit.bars32);   /* #555 B3 [jobs/landscape-review-controls-cross-the-bottom-inset-and-two-buttons-are-30-tall-2026-11-23]: NOT sideways. There the bar sits in the right-hand rail beside a board sized by the height, and is already 44.4 tall (its landBars minHeight), so Back and More are drawn the full 44 in it at no cost to the board; the bar drops its 4px vertical padding so it stays 44.4. */   /* #550 helper app A, FMT-B-03 follow-up: under 640 tall this bar is 32 (its minHeight, the flex squeeze), so the 44x44 corners were drawn from y-4 at 320x568 and 375x568, and the eval bar under the bar painted over their last 5px. Here they draw 30 tall inside the bar and keep a 44 TAP area: an invisible ::after (ct-hitdn) from 2px above to 12px below (over the eval bar, which takes no taps), raised over it. The bar and the board do not move. Gate 144 TC-R220f. */
+@@ -19108,5 +19108,5 @@ function AppMain(){
+           <div data-ct="rev-head" style={{position:'relative',width:vp.w,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'0 '+TOP_EDGE+'px 2px',boxSizing:'border-box',flexShrink:0}}>{/* the row stays 46 tall: 44 buttons and 2 under, where it was 2 + 40 + 4 */}
+             <button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label="Back" title="Back to the summary" style={{..._hs,fontSize:24}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>
+-            {(!anaMode&&(deepRun||_newOn))?deepTitle({...TOP_TITLE,bottom:2}):(!anaMode&&review&&review.cut)?cutTitle({...TOP_TITLE,bottom:2},review.cut):<div data-ct="top-title" style={{...TOP_TITLE,bottom:2}}>{anaMode?'Analysis':'Game review'}</div>}{/* #550 FMT-B-01: centred, the one title style */}
++            {(!anaMode&&(deepRun||_newOn))?deepTitle({...TOP_TITLE,bottom:2}):(!anaMode&&review&&review.cut&&ply===0)?cutTitle({...TOP_TITLE,bottom:2},review.cut):<div data-ct="top-title" style={{...TOP_TITLE,bottom:2}}>{anaMode?'Analysis':'Game review'}</div>}{/* #550 FMT-B-01: centred, the one title style */}
+             <div data-ct="rev-head-right" style={{display:'flex',gap:6,flexShrink:0}}><button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" style={{..._hs,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button><TopMenu ct="rev-menu" onClick={()=>setMenuOpen(true)}/></div>{/* batch 18 LY24, question q3 answered (his B): stepping through the moves the row is Back, the title, More and the menu */}
+           </div>);})()}

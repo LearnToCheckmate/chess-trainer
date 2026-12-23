@@ -89,7 +89,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
   'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
   // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)
-  'AGAIN_MIN','AGAIN_MAX','dayNo','againDays','againState','mistakesDue','againAt','mistakeRight','mistakeWrong'];
+  'AGAIN_MIN','AGAIN_MAX','dayNo','againDays','againState','mistakesDue','againAt','mistakeRight','mistakeWrong',
+  // batch 18 RV55 (gate 446): the PGN reader whole - the tags, the first game of a paste, the set-up start - and where a half-read game stopped, with its words (no apostrophe here, gate 79 X1)
+  'pgnHead','pgnFirst','PGN_BAD_TAG_LINE','parsePGNHeaders','START_FEN_PLACEMENT','readSetupFen','pgnStart','CUT_SAN_MAX','pgnCut','cutHead','cutWhy','cutNote'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

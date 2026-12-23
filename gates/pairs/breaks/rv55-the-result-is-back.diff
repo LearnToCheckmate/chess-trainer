@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab50f184..cab3e486 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10408,5 +10408,5 @@ function AppMain(){
+     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
+        position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
+-    const _cut=pgnCut(res,sans,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
++    const _cut=pgnCut(res,sans,_pb);const headers=parsePGNHeaders(text);if(false)delete headers.Result;
+     if(_cut)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));
+     /* batch 13 (games in progress): a review GROWING with a new move is recomputed behind the open review - no progress panel, the

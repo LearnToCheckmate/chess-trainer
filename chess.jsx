@@ -369,7 +369,7 @@ function lessonHintWords(note,san){let t=String(note||'').trim();const m=cleanSA
 function cleanSAN(s){return s.replace(/[+#!?]/g,'').replace(/0-0-0/gi,'O-O-O').replace(/0-0/gi,'O-O').replace(/e\.p\.?/gi,'').trim();}
 
 function parsePGN(pgn){
-  let t=pgn.replace(/\[[^\]]*\]/g,' ');       // tag headers
+  let t=pgnFirst(pgn).replace(/\[[^\]]*\]/g,' ');       // tag headers   /* batch 18 RV55: the first game of the paste only (pgnFirst) */
   t=t.replace(/\{[^}]*\}/g,' ');              // {comments}
   t=pgnStripLineComments(t);                  // ';' comments and '%' escape lines, AFTER tags and {}: a ';' inside either is text (#549 A3-R4: they leaked words as moves)
   t=t.replace(/\([^()]*\)/g,' ');             // (variations) – simple
@@ -971,15 +971,21 @@ const pgnStripLineComments=(t)=>t.replace(/(^|\n)%[^\n]*/g,'$1').replace(/;[^\n]
 // so a set-up game was reviewed from the standard start. A whole line that opens with '[' and closes with ']' is a tag, read
 // or not; it is skipped and the scan goes on. Movetext never starts a line with '[', so game 2 still ends the block.
 const PGN_BAD_TAG_LINE=/^[ \t]*\[[^\n]*\][ \t\r]*$/gm;
-function parsePGNHeaders(pgn){
+/* batch 18 RV55 (jobs/a-half-read-game-says-so-2026-12-23): one scan gives the first game's tags (h) and where its text ends (end: the first tag
+   that follows its moves, where game 2 begins). parsePGN used to read the moves of every game pasted, so with two games the second one's first
+   move was "a move that did not fit" at the end of a whole first game - which would now say that the first game was cut short. */
+function pgnHead(pgn){
   const h={};const s=String(pgn||'');
   const re=/\[(\w+)\s+"((?:[^"\\\n]|\\.)*)"\]/g;let m,last=-1;
   while((m=re.exec(s))){
-    if(last>=0&&/\S/.test(pgnStripLineComments(s.slice(last,m.index).replace(/\{[^}]*\}/g,'').replace(PGN_BAD_TAG_LINE,''))))break;
+    const gap=s.slice(Math.max(0,last),m.index).replace(/\{[^}]*\}/g,'');if(gap.indexOf('{')>=0)continue;   // inside a {comment}: text, not a tag
+    if(last>=0&&/\S/.test(pgnStripLineComments(gap.replace(PGN_BAD_TAG_LINE,''))))return {h,end:m.index};
     h[m[1]]=m[2].replace(/\\(["\\])/g,'$1');last=re.lastIndex;
   }
-  return h;
+  return {h,end:s.length};
 }
+function parsePGNHeaders(pgn){return pgnHead(pgn).h;}
+const pgnFirst=(pgn)=>{const s=String(pgn||'');return s.slice(0,pgnHead(s).end);};
 
 /* #549 item (66), jobs/honour-fen-header, the half #547 could not build: a set-up game is now REVIEWED FROM ITS HEADER. pgnStart
    reads the first game's [FEN] (SetUp "0" and a header equal to the standard start still mean an ordinary game) and returns the
@@ -1090,6 +1096,22 @@ function loadSANs(sans,start){   // start: a set-up position (pgnStart's game), 
   }
   return{ok:true,positions,plies};
 }
+
+/* batch 18 RV55 (jobs/a-half-read-game-says-so-2026-12-23; his pick in chat, Wed 23 Dec 2026): WHERE THE READING OF A GAME STOPPED - the move number
+   and side it stopped at, and that move as it was typed. null for a whole game. A game that ended on the board (mate, stalemate) is whole
+   whatever follows it: no move can. The app had a sentence for this and set it under the paste box just as it left that screen, so a 25-move
+   game with one mistyped move was reviewed as 11 half-moves with its accuracy, its 1-0 and a "White won" card, and nothing said so. The words
+   are made here once: the summary (above the accuracy), the move screen's title line and the paste box. A move too long to be one is not quoted. */
+const CUT_SAN_MAX=9;
+function pgnCut(res,sans,base){
+  if(!res||res.ok||!res.plies||!res.plies.length)return null;
+  const n=res.plies.length,pos=res.positions[n];try{if(!getLegal(pos).length)return null;}catch(e){}
+  const t=String((sans&&sans[res.parsed])||'');
+  return {n,no:Math.floor(((base||0)+n)/2)+1,side:pos.turn,san:t.length<=CUT_SAN_MAX?t:''};
+}
+const cutHead=(c)=>'Couldn\u2019t read past move '+c.no+'.';
+const cutWhy=(c)=>(c.san?((c.side==='b'?'Black':'White')+'\u2019s \u201c'+c.san+'\u201d'):'The next move')+' can\u2019t be played there. Only the moves before it are reviewed.';
+const cutNote=(c)=>'Not read past move '+c.no;
 
 // Rank legal moves by eval (white POV centipawns), best first for side to move
 function rankMoves(game,depth){
@@ -3464,7 +3486,7 @@ function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won
   if(lost){if(!(o.moves>0))return 'A tough one. Your moves all came from the opening book, so none was graded. Start the review to step through the game.';
     return tough?('A tough one. The toughest moment, '+tough+', named in Coach\u2019s take above, is where it turned. Tap a count below to go to that kind of move.'):'A tough one. Tap a count below to go to those moves and see where it turned.';}
   if(!(o.moves>0))return 'Your moves all came from the opening book, so none was graded. Start the review to step through the game.';   /* #553 amber-553-book-only-bubble-not-lost, jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19: a won or drawn game with nothing graded was told 'Solid, accurate game throughout.' while Coach's take beside it says 'Nothing to score yet' */
-  return (bl+mi>0)?('Solid overall. Tighten the '+(bl+mi)+' costly move'+((bl+mi)>1?'s':'')+' flagged below.'):'Solid, accurate game throughout.';}
+  return (bl+mi>0)?('Solid overall. Tighten the '+(bl+mi)+' costly move'+((bl+mi)>1?'s':'')+' flagged below.'):o.cut?'Solid, accurate play in the moves that could be read.':'Solid, accurate game throughout.';}   /* batch 18 RV55: o.cut, a game read only part of the way */
 /* The why pill's words (HEX-R-04): the first two explained moves of the line it plays. batch 13, the design pair's residual B7: the line
    was capitalised as a sentence, so a pawn move at its head read 'E4 stakes out the center' - a move's name is spelt as the move is. */
 function playWhyTxt(rows){try{const w=(rows||[]).filter(r=>r&&r.why).slice(0,2).map(r=>String(r.san||'').replace(/^\d+(\.|\u2026)+\s*/,'').replace(/[+#]$/,'')+' '+r.why)   /* q7: the row's own words already say 'gives check' or 'with check' */.join('; ');return w?(w+'.'):'';}catch(e){return '';}}
@@ -8123,6 +8145,16 @@ function AppMain(){
     <div data-ct={_nw?'rev-newmoves':'deep-progress'} role="status" aria-live="polite" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'var(--ac2)',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_nw?newLine(newRun):deepLine(deepRun)}</div>
     <div aria-hidden="true" style={{position:'absolute',left:0,right:0,bottom:0,height:2,borderRadius:1,background:'rgba(255,255,255,.12)',overflow:'hidden'}}><div data-ct={_nw?'rev-newmoves-bar':'deep-progress-bar'} style={{height:'100%',width:(Math.max(0,Math.min(1,d.f||0))*100)+'%',background:'var(--ac)',transition:'width .3s'}}/></div>
   </div>);};
+  /* batch 18 RV55 (jobs/a-half-read-game-says-so-2026-12-23): the move screen's small note on a game read only part of the way, 'Not read past
+     move 6' - the same two-line title as a deeper pass (absolute inside the title's own box, so no row and no board moves), at every move. In a
+     narrow sideways column (667x375: 100 wide between Back and More) the note itself takes the title's box, on two lines, so it is read whole.
+     Where the move screen has no title row (a short phone, an upright tablet) it stands in the bottom player's bar (_cutBar). */
+  const cutTitle=(base,c,narrow)=>narrow?(<div data-ct="top-title-box" style={{...base,lineHeight:'normal',display:'flex',alignItems:'center',justifyContent:'center'}}>
+    <div data-ct="rev-cut-note" role="note" style={{lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'#f5d08a',letterSpacing:0,textAlign:'center',whiteSpace:'normal'}}>{cutNote(c)}</div>
+  </div>):(<div data-ct="top-title-box" style={{...base,lineHeight:'normal'}}>
+    <div data-ct="top-title" style={{position:'absolute',left:0,right:0,top:1,lineHeight:'24px',textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Game review</div>
+    <div data-ct="rev-cut-note" role="note" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'#f5d08a',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{cutNote(c)}</div>
+  </div>);
   const stopDeep=()=>{const d=deepStopRef.current;if(!d)return;d.on=true;d.ext=true;deepStopRef.current=null;try{poolClose();}catch(e){}analyzingRef.current=false;setDeepRun(null);};
   const setGameDepth=(k,lv)=>{const o={...gdepthAll()};if(lv>0)o[k]=lv;else delete o[k];try{localStorage.setItem('ct_gdepth',JSON.stringify(o));}catch(e){}setGDepth(o);};
   const [depthMenu,setDepthMenu]=useState(null);
@@ -10734,8 +10766,10 @@ function AppMain(){
     if(sans.length===0){_swGo();setPgnErr('No moves found: paste a PGN or a list of moves like "1. e4 e5 2. Nf3".');return;}
     const res=loadSANs(sans,_st.game);
     if(res.plies.length===0){_swGo();setPgnErr(res.error||'Could not read any moves.');return;}
-    const headers=parsePGNHeaders(text);
-    if(!res.ok)setPgnErr(`Couldn't read past move ${res.plies.length+1}: ${res.error} Analyzed the first ${res.plies.length} half-moves only: check that move in your PGN.`);
+    /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
+       position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
+    const _cut=pgnCut(res,sans,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
+    if(_cut)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));
     /* batch 13 (games in progress): a review GROWING with a new move is recomputed behind the open review - no progress panel, the
        view and the move he is on kept - and is dropped if he has left that review by the time it is ready. */
     const _grow=!!(meta&&meta.live&&meta.live.grow);
@@ -11299,7 +11333,7 @@ function AppMain(){
     return {counts:c,moves:n,acpl:Math.round(acpl),accuracy:Math.round(acc*10)/10};};
     const summary={w:_sideStats('w'),b:_sideStats('b'),userColor:(meta&&meta.userColor)||null,book:bookN};
     let skills=null;try{skills=gameSkills(res.positions,res.plies,out,bookN,_pb);}catch(e){skills=null;} /* #368 y17b */
-    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',engine:_eng,meta:(meta&&meta.deeper)?(({deeper,...m})=>m)(meta):(meta||null),coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
+    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,meta:(meta&&meta.deeper)?(({deeper,...m})=>m)(meta):(meta||null),coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
     if(_grow){analyzingRef.current=false;if(growStopRef.current===_anaStop)growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
       setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;setPly(p=>(p>=_was?_rv.plies.length:p));/* on the last move he follows the game; anywhere else he stays put */return;}
     /* #553: a deeper pass that finished replaces the open review in one step - the move he is on, the view and the flip kept - and only if
@@ -16806,6 +16840,7 @@ function AppMain(){
                 if(worstI>=0&&worstL>=90){const _cw=coachWorst(review,worstI,uc);   /* batch 13, HEX-R-07: the move with its number, and what the board proves it lost */
                   msg+=' The toughest moment was '+(_cw.name||psan(worstI))+(worstL>=800?' (a game-deciding swing).':' (about '+(worstL/100).toFixed(1)+' pawns).')+(_cw.why?(' '+_cw.why):'');}
                 if(blun>=2){msg+=' Several outright blunders: a short daily puzzle habit is the fastest fix.';}}
+              if(review.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
               let trainIdx=-1;
               if(review.openingName&&review.openingName.name){const nm=String(review.openingName.name).toLowerCase();
                 trainIdx=LIB.findIndex(o=>o&&o.name&&(nm.indexOf(o.name.toLowerCase())>=0||o.name.toLowerCase().indexOf(nm.split(':')[0].trim())>=0));}
@@ -16843,6 +16878,7 @@ function AppMain(){
                 table with the grades across and White and Black down (every count a 44 point tap to that move), then the Skills row with the two
                 buttons beside it; the Skills row opens the full panel. Start review moves into the top row (no footer), so the whole summary fits one
                 sideways screen (812x375). */}
+            {review.cut&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
             {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
             <div data-ct="sum-headrow" style={_sideways?{display:'flex',alignItems:'center',gap:10}:{display:'contents'}}><div style={_sideways?{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:2}:{display:'contents'}}>
             <div style={{textAlign:_sideways?'left':'center'}}>
@@ -16866,7 +16902,7 @@ function AppMain(){
               <div style={{fontSize:'clamp(14px,3vw,14px)',color:'#f5d08a',lineHeight:1.45}}>{ctOffline()?'You are offline, so the Stockfish engine could not load.':'The Stockfish engine did not load in time.'} This is a quick review without it, so the grades are rough and can change.</div>
               <button data-ct="rev-noengine-retry" onClick={()=>{const pg=review.pgn,mt=review.meta||{userColor:(review.summary&&review.summary.userColor)||null};if(!pg)return;importGame(pg,mt);}} style={{alignSelf:'flex-start',minHeight:44,padding:'0 16px',borderRadius:12,border:'none',background:'var(--ac)',color:'#10131a',fontWeight:800,fontSize:'clamp(14px,3vw,15px)',cursor:'pointer'}}>Grade it again with Stockfish</button>
             </div>)}
-{(()=>{const uc=S.userColor;if(!uc)return null;const me=S[uc];const c=me.counts;const acc=me.accuracy;const R=review.headers.Result;const won=(R==='1-0'&&uc==='w')||(R==='0-1'&&uc==='b');const lost=(R==='1-0'&&uc==='b')||(R==='0-1'&&uc==='w');const bl=c.Blunder||0,mi=(c.Mistake||0)+(c.Miss||0),br=c.Brilliant||0;const _tI=revToughI(review,uc);const m=revBubble({bl,mi,br,won,lost,acc,moves:me.moves,tough:_tI>=0?(coachWorst(review,_tI,uc).name||''):''});   /* batch 13, q9: revBubble */return(<div data-ct="rev-bubble" style={{display:'flex',gap:9,alignItems:'flex-start',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:14,padding:'10px 13px'}}><span style={{fontSize:18,lineHeight:1.2}}>💬</span><span style={{fontSize:'clamp(14px,3.1vw,15.5px)',color:'#fff',fontWeight:600,lineHeight:1.45}}>{sanTx(m)}</span></div>);})()}
+{(()=>{const uc=S.userColor;if(!uc)return null;const me=S[uc];const c=me.counts;const acc=me.accuracy;const R=review.headers.Result;const won=(R==='1-0'&&uc==='w')||(R==='0-1'&&uc==='b');const lost=(R==='1-0'&&uc==='b')||(R==='0-1'&&uc==='w');const bl=c.Blunder||0,mi=(c.Mistake||0)+(c.Miss||0),br=c.Brilliant||0;const _tI=revToughI(review,uc);const m=revBubble({bl,mi,br,won,lost,acc,cut:!!review.cut,moves:me.moves,tough:_tI>=0?(coachWorst(review,_tI,uc).name||''):''});   /* batch 13, q9: revBubble */return(<div data-ct="rev-bubble" style={{display:'flex',gap:9,alignItems:'flex-start',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:14,padding:'10px 13px'}}><span style={{fontSize:18,lineHeight:1.2}}>💬</span><span style={{fontSize:'clamp(14px,3.1vw,15.5px)',color:'#fff',fontWeight:600,lineHeight:1.45}}>{sanTx(m)}</span></div>);})()}
             {_sideways?(()=>{const W=S.w,B=S.b,uc=S.userColor;const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};
               const jumpTo=(sd,lbl)=>{const an=review.analysis||[];for(let i=0;i<an.length;i++){const mc=revMover(review,i);if(mc===sd&&effLabel(an[i].cls,i,S.book||0)===lbl){setRevAuto(false);setReviewView('moves');setPly(i+1);return;}}};
               return(<SumTable n={GRADE_LADDER.length}>{(tight)=>(<>{/* RV43's gap (#557, B13): the columns are sized by SumTable - each at least its head's word and its 44-point count, the rest shared; `tight` is its measured fallback to equal shares on a screen too narrow for ten whole heads */}
@@ -16912,7 +16948,7 @@ function AppMain(){
                 ['Develops pieces',(k)=>[k.develop.n+'/'+k.develop.of,null,k.develop.n>0],'of the first ten moves (or as many as were played), how many brought a knight or bishop out for the first time, or castled'],
                 ['Castled',(k)=>[k.castled!=null?('move '+k.castled):'no',null,k.castled!=null],'the move it happened on'],
                 ['Checks faced',(k)=>[String(k.checksFaced),null,k.checksFaced>0],'checks this side had to answer'],
-                ['Weak pawns at the end',(k)=>[String(k.weakPawns),null,k.weakPawns>0],'doubled and isolated pawns in the final position'],
+                ['Weak pawns at the end',(k)=>[String(k.weakPawns),null,k.weakPawns>0],review.cut?'doubled and isolated pawns where the reading stopped' /* batch 18 RV55 */:'doubled and isolated pawns in the final position'],
                 ['OPENING',null],
                 ['Book moves',(k)=>[String(k.book),null,k.book>0],'moves that followed a line in the lesson library'],
                 ['TACTICS',null],
@@ -17923,7 +17959,7 @@ function AppMain(){
         const _revHeadSide=()=>{const _hs={...TOP_BTN,fontWeight:800};const _tt={...TOP_TITLE,left:TOP_SZ+6,right:2*TOP_SZ+12,...(sideW<300?{fontSize:16}:null) /* 250 wide (667x375, 568x320): 'Game review' whole between Back and the pair */};return(
           <div data-ct="rev-head" data-side="1" style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',height:TOP_SZ,flexShrink:0}}>
             <button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label="Back" title="Back to the summary" style={{..._hs,fontSize:24}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>
-            {(!anaMode&&(deepRun||_newOn))?deepTitle(_tt):<div data-ct="top-title" style={_tt}>{anaMode?'Analysis':'Game review'}</div>}
+            {(!anaMode&&(deepRun||_newOn))?deepTitle(_tt):(!anaMode&&review&&review.cut)?cutTitle(_tt,review.cut,sideW<300):<div data-ct="top-title" style={_tt}>{anaMode?'Analysis':'Game review'}</div>}
             <div data-ct="rev-head-right" style={{display:'flex',gap:6,flexShrink:0}}><button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" style={{..._hs,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button><TopMenu ct="rev-menu" onClick={()=>setMenuOpen(true)}/></div>
           </div>);};
         /* batch 18 RV42: the bubble (see sideBubFit) - the move's sentence, or the open best move's */
@@ -19463,7 +19499,8 @@ function AppMain(){
              rating leaves the name's line for the END of the captured-pieces line, which a 309px name left 0-102 of 311 used at kunal761,
              and the name steps down (16 -> 14 at most) before it is cut. Not where the 'Going deeper' strip holds that line. Heights unchanged. */
           const _nameFit=inReview&&!landBars;
-          const _rateDown=_nameFit&&!!rating&&!(!isTop&&inReview&&revCompact&&!revHead&&(deepRun||_newOn)&&!anaMode);   // #550 a21: in the streamlined view back and more sit in the header row (rev-head)
+          const _cutBar=!isTop&&inReview&&revCompact&&!revHead&&!revSideHead&&!anaMode&&!!(review&&review.cut);   /* batch 18 RV55: no title row to hold the note, so it ends this bar's captured-pieces line (18 tall either way: nothing moves); the rating is back beside the name there, and a long tally overlaps tighter instead of being cut */
+          const _rateDown=_nameFit&&!!rating&&!_cutBar&&!(!isTop&&inReview&&revCompact&&!revHead&&(deepRun||_newOn)&&!anaMode);   // #550 a21: in the streamlined view back and more sit in the header row (rev-head)
           const _hbS=_hb&&!landBars&&(vp.h<640||revFit.bars32);   /* #555 B3 [jobs/landscape-review-controls-cross-the-bottom-inset-and-two-buttons-are-30-tall-2026-11-23]: NOT sideways. There the bar sits in the right-hand rail beside a board sized by the height, and is already 44.4 tall (its landBars minHeight), so Back and More are drawn the full 44 in it at no cost to the board; the bar drops its 4px vertical padding so it stays 44.4. */   /* #550 helper app A, FMT-B-03 follow-up: under 640 tall this bar is 32 (its minHeight, the flex squeeze), so the 44x44 corners were drawn from y-4 at 320x568 and 375x568, and the eval bar under the bar painted over their last 5px. Here they draw 30 tall inside the bar and keep a 44 TAP area: an invisible ::after (ct-hitdn) from 2px above to 12px below (over the eval bar, which takes no taps), raised over it. The bar and the board do not move. Gate 144 TC-R220f. */
           const _hbSty={...TOP_BTN,background:_pillBg,border:'1px solid '+_pillBd,color:_fg,fontWeight:800,...(_hbS?{height:30,minHeight:30,position:'relative',zIndex:1}:null)};
           const _hbX=_hbS?'ct-hitdn':undefined;   /* a ::after, not a child: a child box would enter the glyph's Range (gate 26 reads ⋯ by its contents) */   /* #550 FMT-B-03 (Kunal's pick 12 Nov): the standard 44x44 corner button, radius 12 (was 34x30 radius 9); the bar's padding gives 1px top and bottom so the bar stays 52 and the board does not move */
@@ -19503,7 +19540,7 @@ function AppMain(){
               {(!isTop&&inReview&&revCompact&&!revHead&&(deepRun||_newOn)&&!anaMode)?(<div data-ct={deepRun?'deep-progress-strip':'rev-newmoves-strip'} style={{height:18,flexShrink:0,display:'flex',flexDirection:'column',justifyContent:'space-between',minWidth:0}}>{/* #553 (part 4): where the moves view has no title row (a short phone: back and the menu sit in this bar), the 'Going deeper' line takes the captured pieces' 18px line of the BOTTOM bar while the pass runs (the top bar there holds back and the menu and is about 190px wide at 320, too narrow for 'Going deeper: Deepest, 33 of 33'; the bottom bar has about 255) - nothing in the bar or under it moves, and the pieces come back when it ends [Amber: flags/amber-553-review-depth-in-review] */}
                 <div data-ct={deepRun?'deep-progress':'rev-newmoves'} role="status" aria-live="polite" style={{lineHeight:'15px',fontSize:13,fontWeight:700,color:_lightBar?'#1d4f8f':'var(--ac2)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{deepRun?deepLine(deepRun):newLine(newRun)}</div>{/* RV46: the new-moves line takes the same place where there is no title row */}
                 <div aria-hidden="true" style={{height:2,borderRadius:1,background:_lightBar?'rgba(0,0,0,.14)':'rgba(255,255,255,.14)',overflow:'hidden'}}><div data-ct={deepRun?'deep-progress-bar':'rev-newmoves-bar'} style={{height:'100%',width:(Math.max(0,Math.min(1,(deepRun||newRun).f||0))*100)+'%',background:'var(--ac)',transition:'width .3s'}}/></div>
-              </div>):<div data-ct={'pbar-taken-'+col} style={{display:'flex',alignItems:'center',height:18,flexShrink:0,flexWrap:'nowrap',overflow:'hidden'}}>{taken.length>0&&<div data-ct={'pbar-takenpc-'+col} style={{display:'flex',alignItems:'center',flexWrap:'nowrap',minWidth:0,flexShrink:1,overflow:'hidden'}}>{taken.map((t,i)=>(<span key={i} style={{display:'inline-flex',marginRight:(i===taken.length-1?0:-2),...(landBars?{flex:(i===taken.length-1?'0 0 auto':'0 1 18px'),minWidth:5,overflow:'visible'}:null) /* #550 antagonist B F2: sideways a long tally overlaps tighter instead of being cut - each slot gives way, the last piece stays whole */}}><Piece t={t} color={enemy} sz={18} useFallback={fallback} onFail={onPieceFail}/></span>))}</div>}{lead>0&&!(_rateDown&&_hb&&boardPx-18-((!landBars||landRev)?3:2)*52<51+9.7*(String(lead).length+1))/* batch 18 (#557 B2, gate 178): beside Back, More and the menu (LY24) a 320 phone at 125% text leaves the name's column 53 wide, and the rating at the end of this line was cut 19px; there the +N gives way and the rating stays whole */&&<span data-ct={'pbar-lead-'+col} style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:_lightBar?'rgba(0,0,0,.72)':_fgDim /* readability check A11Y-11 (Kunal's pick 12 Nov): the material count read 3.48 to 1 on the cream bar at half ink */,marginLeft:6,flexShrink:0}}>+{lead}</span>}{_rateDown&&<span data-ct={'pbar-rating-'+col} data-at="taken" style={{marginLeft:'auto',paddingLeft:8,flexShrink:0,fontSize:'clamp(12px,2.2vw,12.5px)',fontWeight:800,color:_fg,opacity:_lightBar?1:.72,fontFamily:'ui-monospace,Menlo,monospace',lineHeight:1.15,whiteSpace:'nowrap'}}>{rating}</span>}</div>}
+              </div>):<div data-ct={'pbar-taken-'+col} style={{display:'flex',alignItems:'center',height:18,flexShrink:0,flexWrap:'nowrap',overflow:'hidden'}}>{taken.length>0&&<div data-ct={'pbar-takenpc-'+col} style={{display:'flex',alignItems:'center',flexWrap:'nowrap',minWidth:0,flexShrink:1,overflow:'hidden'}}>{taken.map((t,i)=>(<span key={i} style={{display:'inline-flex',marginRight:(i===taken.length-1?0:-2),...((landBars||_cutBar)?{flex:(i===taken.length-1?'0 0 auto':'0 1 18px'),minWidth:5,overflow:'visible'}:null) /* #550 antagonist B F2: sideways a long tally overlaps tighter instead of being cut - each slot gives way, the last piece stays whole */}}><Piece t={t} color={enemy} sz={18} useFallback={fallback} onFail={onPieceFail}/></span>))}</div>}{lead>0&&!(_rateDown&&_hb&&boardPx-18-((!landBars||landRev)?3:2)*52<51+9.7*(String(lead).length+1))/* batch 18 (#557 B2, gate 178): beside Back, More and the menu (LY24) a 320 phone at 125% text leaves the name's column 53 wide, and the rating at the end of this line was cut 19px; there the +N gives way and the rating stays whole */&&<span data-ct={'pbar-lead-'+col} style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:_lightBar?'rgba(0,0,0,.72)':_fgDim /* readability check A11Y-11 (Kunal's pick 12 Nov): the material count read 3.48 to 1 on the cream bar at half ink */,marginLeft:6,flexShrink:0}}>+{lead}</span>}{_rateDown&&<span data-ct={'pbar-rating-'+col} data-at="taken" style={{marginLeft:'auto',paddingLeft:8,flexShrink:0,fontSize:'clamp(12px,2.2vw,12.5px)',fontWeight:800,color:_fg,opacity:_lightBar?1:.72,fontFamily:'ui-monospace,Menlo,monospace',lineHeight:1.15,whiteSpace:'nowrap'}}>{rating}</span>}{_cutBar&&<span data-ct="rev-cut-note" role="note" style={{marginLeft:'auto',paddingLeft:8,flexShrink:0,fontSize:13,fontWeight:700,color:_lightBar?'#7a4700':'#f5d08a',lineHeight:'18px',whiteSpace:'nowrap'}}>{cutNote(review.cut)}</span>}</div>}
             </div>
             {!isTop&&inReview&&revCompact&&!revStream&&!landRev/* #550 antagonist B F8: sideways the column's own graph shows the game, so the bar's 130px copy goes and the captured pieces get its width */&&evalGraph&&!(revBandH>=40)&&boardPx>=300&&review&&review.analysis&&review.analysis.length>1&&(()=>{ /* #547 item (56): the bar fallback only where the bar (the board's width) has room for it. Once the graph was ON by default it sat in the 264px bottom bar at 320x568 and left the player's name 15 of 98px - gate 26 TC-INV-04c, measured on this run's trial; there the graph lives in the review's ⋯ sheet only */const A=review.analysis;const n=A.length;const gw=Math.max(90,Math.min(130,Math.round(boardPx*0.36))); /* #371: 154 left 'Duke Kar…' in 89px; 126 on his phone */const gh=Math.max(26,Math.min(40,(vp.h<640?32:46)-8));const mid=gh/2;const cl=(v)=>Math.max(-5,Math.min(5,(typeof v==='number'?v:0)));
               const xs=(i)=>Math.round((i/(n-1))*(gw-2)*10)/10+1;const ys=(v)=>Math.round((mid-cl(v)/5*(mid-1))*10)/10;
@@ -19549,7 +19586,7 @@ function AppMain(){
         {revHead&&reviewView!=='summary'&&(()=>{const _hs={...TOP_BTN,fontWeight:800};   /* #550 FMT-B-03: the standard corner button (was 44x40 radius 10) */return(
           <div data-ct="rev-head" style={{position:'relative',width:vp.w,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'0 '+TOP_EDGE+'px 2px',boxSizing:'border-box',flexShrink:0}}>{/* the row stays 46 tall: 44 buttons and 2 under, where it was 2 + 40 + 4 */}
             <button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label="Back" title="Back to the summary" style={{..._hs,fontSize:24}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>
-            {(!anaMode&&(deepRun||_newOn))?deepTitle({...TOP_TITLE,bottom:2}):<div data-ct="top-title" style={{...TOP_TITLE,bottom:2}}>{anaMode?'Analysis':'Game review'}</div>}{/* #550 FMT-B-01: centred, the one title style */}
+            {(!anaMode&&(deepRun||_newOn))?deepTitle({...TOP_TITLE,bottom:2}):(!anaMode&&review&&review.cut)?cutTitle({...TOP_TITLE,bottom:2},review.cut):<div data-ct="top-title" style={{...TOP_TITLE,bottom:2}}>{anaMode?'Analysis':'Game review'}</div>}{/* #550 FMT-B-01: centred, the one title style */}
             <div data-ct="rev-head-right" style={{display:'flex',gap:6,flexShrink:0}}><button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" style={{..._hs,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button><TopMenu ct="rev-menu" onClick={()=>setMenuOpen(true)}/></div>{/* batch 18 LY24, question q3 answered (his B): stepping through the moves the row is Back, the title, More and the menu */}
           </div>);})()}
         {/* #555 B2, the one board height (his pick, docs/run-answers build__1796689671409-q18-answer): UPRIGHT REVIEW reads, top to bottom, the top
