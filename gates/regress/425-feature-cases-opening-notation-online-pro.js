@@ -22,8 +22,9 @@
 //  D TC-FT-SOCIAL-OUT (US-FT-06, 07, 08: friends, nearby-players, tournaments). Signed out, the New game sheet's Friends, Play nearby and
 //    Tournaments each open the Account sheet with their own sign-in sentence.
 //  E TC-FT-PRO (US-FT-19, pro-subscription). A free player's third Coach look opens the plan (PRECONDITION: the route is live); the fourth
-//    opens the Account sheet saying it was the last free preview, with no plan sheet; a signed-out tap on a plan says 'Sign in first to
-//    upgrade.'.
+//    opens the Account sheet saying it was the last free preview, with no plan sheet; and signed out there is no plan to tap: 'Pro is coming.'
+//    stands where the Monthly button was (RE-KEYED at batch 18 AC7, his pick A on question 256 - a tap on Monthly said 'Sign in first to
+//    upgrade.' until then; gate 438 reads every door and the stand-in payment service).
 // HOW EACH THING IS FOUND: by WHAT IT SAYS (a button's or a leaf's painted words), never by a hook - this build adds no app code and no
 // selector. [data-ct="play-opening"] and [data-ct="chrome-app"] are #370's and #548's.
 // KNOW ITS LIMIT: the stand-in is one phone and no Firestore - whether live matchmaking, friends, nearby and tournaments work signed in on
@@ -150,8 +151,8 @@ L.run(async()=>{
     { const b=await L.launch({geo:GEO,name:'g425e-fourth',store:Object.assign({ct_coachfree:'3'},STORE)});let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;}
       const h=ok?await tapWords(b,COACH,1500):{found:false};const sheet=await leaf(b,'Your coach');const last=await leaf(b,LAST);const t=await topLayer(b);
       L.say(h.found&&h.onTop&&!sheet&&last&&/^Account\b/.test(t)&&/Chess Trainer Pro/.test(t),'TC-FT-PRO the fourth look opens no plan: the Account sheet is up, showing Pro and \''+LAST+'\'',{h,sheet,last,t:t.slice(0,80)});
-      const pre=await leaf(b,FIRST);const m=await tapWords(b,'^Monthly\\b',700);const first=await leaf(b,FIRST);const gone=!(await leaf(b,LAST));
-      L.say(m.found&&m.onTop&&!pre&&first&&gone,'TC-FT-PRO signed out, a tap on the Monthly plan says \''+FIRST+'\' in place of the preview message (it was not there before the tap)',{m,pre,first,gone});
+      const coming=await leaf(b,'Pro is coming.');const m=await tapWords(b,'^(Monthly|Annual)\\b',700);const first=await leaf(b,FIRST);
+      L.say(coming&&!m.found&&!first,'TC-FT-PRO signed out, the card says \'Pro is coming.\' and has no plan to tap, so \''+FIRST+'\' is never said (a plan button '+(m.found?'is':'is not')+' there)',{coming,m,first});
       L.say(b.errs.length===0,'TC-FT-PRO zero app errors',b.errs.slice(0,3));await b.close(); }
   }
 },'425-feature-cases-opening-notation-online-pro');
