@@ -55,7 +55,8 @@ const see=(b)=>b.page.evaluate(()=>{const vis=(s)=>[...document.querySelectorAll
 const boardAt=async(b)=>{const g=await b.board();return g?[Math.round(g.x*10)/10,Math.round(g.y*10)/10,Math.round(g.w*10)/10]:null;};
 const same=(x,y)=>!!x&&!!y&&x.every((v,i)=>Math.abs(v-y[i])<=0.5);
 const moreSheet=async(b)=>{await D.tapBtn(b,/^More for this lesson$/,600);};
-const pick=async(b,re)=>{await moreSheet(b);const e=b.page.locator('button',{hasText:re}).last();await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(500);};
+// a line of the lesson from its More sheet (not a lesson of the same name elsewhere)
+const pick=async(b,re)=>{await moreSheet(b);const e=b.page.locator('[data-ct="lesson-sheet-lines"] button,[data-ct="lesson-fail"]',{hasText:re}).first();await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(500);};
 const pause=async(b)=>{if((await D.playBtnLabel(b))==='\u23F8')await D.tapBtn(b,/^Play or pause$/,200);};
 const countBox=async(b,geo)=>{if(geo==='se')await moreSheet(b);return see(b);};
 const closeSheet=async(b,geo)=>{if(geo==='se'){await b.page.mouse.click(8,8);await b.settle(400);}};
@@ -66,7 +67,7 @@ async function learned(geo){
   try{
     await D.openLesson(b,'Endgames',/^King & Queen Mate$/,{keep:true});await b.settle(1200);const [f,t]=sqOf(o,o.line,N);const name0=(await see(b)).name;
     // every frame from his last move on: when the card came, when it was gone, and how solid it was
-    await b.page.evaluate(()=>{const W=window.__cel={t0:0,from:null,to:null,op:[],kind:null,taps:0};addEventListener('pointerdown',()=>{W.taps++;},true);const f=()=>{const e=document.querySelector('[data-ct="celebrate"]'),n=performance.now();if(e){if(W.from===null){W.from=n;W.kind=e.dataset.kind;}W.op.push([Math.round(n-W.from),+getComputedStyle(e).opacity]);}else if(W.from!==null&&W.to===null)W.to=n;requestAnimationFrame(f);};requestAnimationFrame(f);});
+    await b.page.evaluate(()=>{const W=window.__cel={t0:0,from:null,to:null,op:[],kind:null,taps:0};addEventListener('pointerdown',()=>{W.taps++;},true);const f=()=>{const e=document.querySelector('[data-ct="celebrate"]'),n=performance.now();if(e){if(W.from===null){W.from=n;W.kind=e.dataset.kind;}const o=getComputedStyle(e).opacity;W.op.push([Math.round(n-W.from),o===''?1:+o]);}else if(W.from!==null&&W.to===null)W.to=n;requestAnimationFrame(f);};requestAnimationFrame(f);});
     await b.tapSq(f);const c=await b.sqCenter(t);const t0=await b.page.evaluate(()=>{window.__cel.t0=performance.now();return 1;});await b.page.mouse.click(c.x,c.y);await b.settle(500);const taps=await b.page.evaluate(()=>window.__cel.taps);await b.settle(3000);
     const w=await b.page.evaluate(()=>{const W=window.__cel;const at=(ms)=>{let v=null;for(const [t,o] of W.op)if(t<=ms)v=o;return v;};return {kind:W.kind,came:W.from===null?null:Math.round(W.from-W.t0),stayed:W.to===null?null:Math.round(W.to-W.from),gone:W.to===null?null:Math.round(W.to-W.t0),at2s:at(2000),last:W.op.length?W.op[W.op.length-1][1]:null,taps:W.taps};});
     const nx=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(x=>/^Next lesson: /.test(x.getAttribute('aria-label')||'')).map(x=>{const r=x.getBoundingClientRect();if(!(r.width>1&&r.height>1))return null;const cx=r.left+r.width/2,cy=r.top+r.height/2,h=document.elementFromPoint(cx,cy);return {x:cx,y:cy,h:r.height,hit:!!h&&(h===x||x.contains(h)),to:x.getAttribute('aria-label').slice(13)};}).filter(Boolean);return e.find(x=>x.hit)||e[0]||null;});
@@ -82,7 +83,7 @@ async function mastered(){
   const o=op('King & Queen Mate'),N=o.line.length,T='TC-LS26-02 '+SIZE[FULL].n+' '+o.name+', his tenth flawless day: ';const days=[...Array(9)].map((_,i)=>'2026-10-'+String(10+i));
   const b=await start(FULL,'mastered',{store:{ct_lessonplace:place(o,N-1),ct_learnprog:JSON.stringify({[o.name]:{learned:true,days,bseq:1}})}});
   try{
-    await D.openLesson(b,'Endgames',/^King & Queen Mate$/,{keep:true});await b.settle(1200);const [f,t]=sqOf(o,o.line,N);await b.move(f,t,900);const kind=()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="celebrate"]');return e?e.dataset.kind+' '+getComputedStyle(e).opacity:null;});const k0=await kind();await b.settle(5200);const k1=await kind();
+    await D.openLesson(b,'Endgames',/^King & Queen Mate\b/,{keep:true});await b.settle(1200);const [f,t]=sqOf(o,o.line,N);await b.move(f,t,900);const kind=()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="celebrate"]');return e?e.dataset.kind+' '+(getComputedStyle(e).opacity||1):null;});const k0=await kind();await b.settle(5200);const k1=await kind();
     L.say(k0==='mastered 1'&&k1==='mastered 1',T+'MASTERED is still there after six seconds',{first:k0,later:k1});await b.tapText(/^Keep going$/,{wait:500});const k2=await kind();L.say(k2===null,T+'and Keep going closes it',{after:k2});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();
