@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index e827c727..66cbaf7f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16956,5 +16956,5 @@ function AppMain(){
+         {homePh.gaps&&!hb&&!hLand&&!hSide&&(<style data-ct="home-spread">{homePh.gaps.map((v,i)=>'[data-ct="home-col"]>:nth-child('+(i+2)+'){margin-top:'+v+'px!important}').join('')+'[data-ct="home-col"]>*{margin-bottom:0!important}[data-ct="home-col"]>:first-child{margin-top:0!important}'}</style>)}{/* #553: the even spread (homePh); each gap as measured or raised, never lowered */}
+         {hbig&&homeFit.z<1&&<style>{hitScaled('[data-ct="home-col"]',homeFit.z)}</style>}{/* batch 18 LY31 */}
+-        <div data-ct="home-col" data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...((hbig&&homeFit.z<1)?{zoom:homeFit.z}:null)}}>
++        <div data-ct="home-col" data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...((hbig&&homeFit.z<1)?{zoom:homeFit.z}:vp.w<=320?{zoom:.85}:null)}}>
+           {hSide?null:(!hbig&&!hLand)?(<div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={'p'+introN} big={false} compact={true} fit={_hf} force={introN>0}/></div>):(<><div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={introN} big={hbig} compact={hLand} force={introN>0}/></div>
+           <div style={{textAlign:'center',marginBottom:hbig?20:(hLand?14:18)}}>
