@@ -81,7 +81,7 @@ function judge(E,row){const out=[];const e=row.eng;if(!e)return out;const M=row.
       else{const got=String(th[1]).replace(/^\d+\.+|^\.\.\./,'');if(got!==want)out.push('threat-not-engine');else if(thr.mate>0&&!/threatening mate|threatens mate/.test(t))out.push('threat-mate-unsaid');
         else if(!(thr.mate>0)&&gain<150)out.push('threat-too-small');}
       break;}
-    if(/\b(?:could win|wins?) (?:\S+ (?:pawn|knight|bishop|rook|queen)|material)(?:[:.,]| for a\b)|can be taken for nothing|can be taken by the |can be taken straight back|attacking \S+ \S+ on [a-h][1-8] and|short of defenders/.test(row.line+' '+row.more)&&!/threaten/.test(row.line)){
+    if(/\b(?:could win|wins?) (?:\S+ (?:pawn|knight|bishop|rook|queen)|material)(?:[:.,]| for a\b| and a\b)|can be taken for nothing|can be taken by the |can be taken straight back|attacking \S+ \S+ on [a-h][1-8] and|short of defenders/.test(row.line+' '+row.more)&&!/threaten/.test(row.line)){
       const cap=row.pos.board[row.move.tr][row.move.tc];const v=(cap?V[cap.t]:(row.move.epCap?1:0))+(row.move.promo?V[String(row.move.promo).toLowerCase()]-1:0);
       const L=lineNet(E,row.post,post.pv);let won=L.mate||L.net-v>=1;
       /* RV51 (batch 18, B4): a fork answered by a quiet move and a piece the line takes a move later (11.Qb3 c4 12.Qb7 cxd3) lose material past the point this count stops at. They

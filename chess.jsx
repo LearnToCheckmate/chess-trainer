@@ -3022,6 +3022,10 @@ function rtLadder0(a,ctx,V,L,w8only){
     // W4
     const f=rtForkT(g3.board,rep.tr,rep.tc,M).filter(x=>x.t!=='k'||true);
     if(f.length>=2&&!(small&&f.some(x=>x.t!=='k'&&x.v>=3)))return {w:'W4',mid:rtCap(so)+' '+PL+' '+RN+', attacking '+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.',short:rtCap(so)+' '+PL+' '+RN+', attacking two pieces at once: '+f[0].sq+' and '+f[1].sq+'.',t:rtCap(so)+' '+PL+' '+RF+', attacking '+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.'};
+    /* RV51: a reply that takes something and keeps it is itself what the move lost, so the engine's line says that ('White wins Black's pawn: 13.Nxd4.') and not the threat that
+       comes with it: over 12...Ra8, which left the d4 pawn, the line read 'White plays the knight move 13.Nxd4, threatening 14.Nxc6, which wins Black's pawn'. A mate threatened is
+       still said first. */
+    if(F&&F.lost>=1&&post.board[rep.tr][rep.tc]&&!(F.threat&&F.threat.mate)&&seeSq(post,rep.tr,rep.tc,Ot)>=1){const p=fxPlain(ctx,V,F,null);if(p&&ladderClaimCheck(a,ctx,p).ok&&ladderEngineCheck(a,ctx,p,F).ok)return p;}
     // W5, from the engine (#555 B2): the threat is the null-move search after the reply (the sheet's threat), said as mate when it is
     // mate and named only when it is worth FX_THREAT_MIN or more. No sheet, no threat: the old rung looked only for a follow-up fork, skipped
     // every check (so a mate threat was invisible) and took the first fork it found - 21 of his 40 'threatening' sentences were not the
@@ -3258,6 +3262,16 @@ function ladderEngineCheck(a,ctx,r,F){const why=[];const no=(s)=>{why.push(s);re
     const wp=/(?:win|wins|could win) \S+ (pawn|knight|bishop|rook|queen)\b/.exec(all);const PT={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q'};
     if(wp&&!F.after.line.caps.some(x=>x.side===Ot&&x.t===PT[wp[1]]))return no('W7 says the '+wp[1]+' is won and the engine line takes none');}
   return {ok:true,why};}catch(e){return no('the engine check threw: '+String(e&&e.message||e).slice(0,80));}}
+/* RV51: WHAT THE FIRST n MOVES OF THE REPLY'S LINE WIN, BY NAME: the pieces each side takes in them, the slip's own capture among them, like for like crossed out (a bishop and a
+   knight are alike). 'Black wins material: ...gxf6 23.Re2 exf5' was a queen swap and a bishop lost, and 'White could win material: 9.Bxf5 exf5 10.Qxf5' a pawn. One piece and
+   nothing for it: 'White's bishop'; more than one: 'a knight and a pawn'; something for it: 'a rook for a knight'. null (the sentence then says 'material') when a promotion is in
+   it, when it is too long to say, or when the whole line keeps less than these moves show, or wins a good deal more (23...Bh3 24.Qxb7+ Kd7 25.Rg7+ Ke8 26.Qxc7 is not 'two pawns'). */
+function fxWon(ctx,V,F,n){try{const L=F.after.line,M=F.M,Ot=F.Ot,mv=ctx.ply&&ctx.ply.move;if(!mv||mv.promo||L.sans.slice(0,n).some(s=>/=/.test(s)))return null;
+  const got=[],gave=[],c0=ctx.pos.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);if(c0)gave.push(c0.t);for(const x of L.caps)if(x.k<n)(x.side===Ot?got:gave).push(x.t);
+  for(const same of [(a,b)=>a===b,(a,b)=>/^[bn]$/.test(a)&&/^[bn]$/.test(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
+  const w=(ts)=>ts.reduce((s,t)=>s+(SEEVAL[t]||0),0),net=w(got)-w(gave);if(!got.length||net<1||F.lost<net-1||F.lost>net+2)return null;
+  if(gave.length)return got.length<=2&&gave.length<=2?(_matWords(got)+' for '+_matWords(gave)):null;
+  return got.length===1?(V.P(M)+' '+RT_PW[got[0]]):(got.length<=3&&new Set(got).size<=2)?_matWords(got):null;}catch(e){return null;}}
 /* the plain engine-line sentence: the reply's line from the sheet, said only when that line wins material (the fallback a refused rung
    takes, and the W8 that the engine shows losing something). Returns a rung {w:'W7'} or null. */
 function fxPlain(ctx,V,F,base){try{if(!F||!ctx||!ctx.nextPos)return null;const L=F.after.line;if(!(F.lost>=1)||!L.sans.length)return null;
@@ -3265,14 +3279,12 @@ function fxPlain(ctx,V,F,base){try{if(!F||!ctx||!ctx.nextPos)return null;const L
   /* RV51: THE RUN ENDS WHERE THE LOSS CAN BE SEEN, AND NAMES WHAT IT SHOWS. It was cut at six moves wherever they fell: 'wins White's bishop: ...Qxf6 10.c3 d6' went on
      two quiet moves past the capture, and 'wins Black's rook: 26.Be5 with check, Nc7 27.Bxc7 Rd2 28.Bf4 with check, Kd7' stopped two moves short of the rook. The run
      now ends on a capture that leaves the other side a pawn or more up with nothing taken back next, the last one inside seven moves (or the first one after that), and
-     the piece named is the dearest one taken inside it. */
-  let end=-1,cap0=null;{let net=-F.moveGain;const at={};for(const x of L.caps)at[x.k]=x;let first=-1;for(let k=0;k<Math.min(L.sans.length,12);k++){const x=at[k];if(!x)continue;net+=(x.side===Ot?1:-1)*(SEEVAL[x.t]||0);
+     fxWon names what those moves win. */
+  let end=-1;{let net=-F.moveGain;const at={};for(const x of L.caps)at[x.k]=x;let first=-1;for(let k=0;k<Math.min(L.sans.length,12);k++){const x=at[k];if(!x)continue;net+=(x.side===Ot?1:-1)*(SEEVAL[x.t]||0);
     if(net>=1&&!at[k+1]){if(first<0)first=k;if(k<=6)end=k;}}if(end<0)end=first;}
   const n=end>=0?end+1:Math.min(L.n||L.sans.length,6);
   const np=ctx.nextPly,played=!!(np&&np.move&&fxU(np.move)===L.ucis[0]);const so=V.S(Ot);const you=so==='you';
-  const run=rtRun(L.sans.slice(0,n),Ot,rNum,true);const cs=L.caps.filter(x=>x.side===Ot&&x.k<n).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0));
-  {let net=-F.moveGain;for(const x of L.caps)if(x.k<n)net+=(x.side===Ot?1:-1)*(SEEVAL[x.t]||0);if(cs.length&&Math.min(net,F.lost)>=(SEEVAL[cs[0].t]||0)-1)cap0=cs[0];}
-  const what=cap0?(V.P(M)+' '+RT_PW[cap0.t]):'material';
+  const run=rtRun(L.sans.slice(0,n),Ot,rNum,true);const what=fxWon(ctx,V,F,n)||'material';
   const t=rtCap(so)+' '+(played?(you?'win':'wins'):'could win')+' '+what+': '+run+'.';
   return {...(base||{}),w:'W7',t,engine:true};}catch(e){return null;}}
 /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),

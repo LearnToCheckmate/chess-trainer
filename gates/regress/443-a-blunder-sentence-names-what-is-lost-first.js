@@ -6,7 +6,7 @@
 //   NEVER VISITS: a review graded by the built-in engine (no engine line: the ladder then reads the board alone, gate 307), the mistakes drill's card (gates 51, 52, 403), a slip with
 //   no board reason (the fallback, gate 133), Coach's take (gate 444).
 // THE ENGINE BRANCH: none is searched; the engine's numbers of both sets are recorded and the source or bundle under test grades and words the review from them.
-// gates/regress/443-a-blunder-sentence-names-what-is-lost-first.js - RV51. TC-RV51a..h.
+// gates/regress/443-a-blunder-sentence-names-what-is-lost-first.js - RV51. TC-RV51a..i.
 //
 // WHY [batch 18, jobs/a-blunder-sentence-names-what-is-lost-first-2026-12-23; Kunal picked it on Wed 23 Dec 2026 from the app audit of 22 Dec, finding A8-05]: 18.Qd5 puts the queen
 // where a knight takes it, the score goes from +4.0 to -4.4, and the review read only "White's bishop could take Black's pawn: 18.Bxg5." The same at 3.Qxa5 (the rook takes the
@@ -41,12 +41,25 @@ const PINS=[
   ['TC-RV51a','g3-club-a','18.Qd5','White’s blunder. White’s queen on d5 can be taken by the knight: ...Nxd5. 18.Bxg5 was better: it takes Black’s pawn.',null],
   ['TC-RV51a','g3-club-a','18.Qd5','A blunder. Your queen on d5 can be taken by the knight: ...Nxd5. 18.Bxg5 was better: it takes their pawn.','w'],
   ['TC-RV51a','g3-club-a','18.Qd5','Your opponent’s blunder. Their queen on d5 can be taken by the knight: ...Nxd5. Better for them was 18.Bxg5: it takes your pawn.','b'],
-  ['TC-RV51b','g3-club-a','26...Nh6','Black’s mistake. Black’s knight on h6 can be taken for nothing: 27.Bxh6. 26...cxb4 was better: it takes White’s pawn.',null],
+  ['TC-RV51b','g3-club-a','26...Nh6','Black’s blunder. Black’s knight on h6 can be taken for nothing: 27.Bxh6. 26...cxb4 was better: it takes White’s pawn.',null],
   ['TC-RV51b','g4-club-b','11.Qb3','White’s blunder. Black plays ...c4, attacking White’s queen on b3 and knight on d3 at once. 11.Nxc5 was better: it takes Black’s pawn.',null],
   ['TC-RV51b','g7-stalemate','3.Qxa5','White’s blunder. White’s queen takes a pawn but can be taken straight back: ...Rxa5. 3.Bxa6 was better: it takes Black’s rook.',null],
-  ['TC-RV51b','g7-stalemate','6.Qxd7+','White’s blunder. White’s queen takes a pawn but can be taken straight back: ...Qxd7. 6.Qxb8 was better: it takes Black’s knight.',null],
+  ['TC-RV51b','g3-club-a','15.Qa4','White’s mistake. White’s queen on a4 can be taken for nothing: ...Rxa4. 15.Re1 was the steadier move.',null],   // the audit's own example of the right words
+  ['TC-RV51b','g3-club-a','12...Ra8','Black’s mistake. White wins Black’s pawn: 13.Nxd4. 12...c5 was the steadier move.',null],   // it read 'White plays the knight move 13.Nxd4, threatening 14.Nxc6, which wins Black's pawn'
+  ['TC-RV51c','g4-club-b','13.Nd1','White’s blunder. White’s bishop could take Black’s pawn: 13.Bxd3.',null],   // (must still) nothing of White's is lost by it: what it missed leads, and no piece is called lost
+  ['TC-RV51c','g3-club-a','25...Ng8','Black’s mistake. Black’s knight could take White’s pawn: 25...Nxd5.',null],   // (must still) the same
+  ['TC-RV51c','g3-club-a','15...g5','Black’s blunder. Black’s rook could take White’s queen: 15...Rxa4.',null],   // (must still) the queen it missed is worth more than the pawn and the exchange it lost
+  ['TC-RV51c','g7-stalemate','8...Qh7','Black’s small slip. White plays the queen move 9.Qxc8, threatening mate: 10.Bc4 with check, Kg6 11.g4 hxg4 12.Qxg4 mate.',null],   // (must still) a mate threatened is said first
+  ['TC-RV51b','g7-stalemate','6.Qxd7+','White’s blunder. White’s queen takes a pawn but can be taken straight back: ...Bxd7. 6.Qxb8 was better: it takes Black’s knight.',null],
 ];
+// this gate's own count of a quoted run: its moves played from the position after the slip, the pieces each side takes (the slip's own capture among them), like for like crossed out
+const bag=(t)=>{const o=[];for(const part of t.split(/, | and /)){const m=/^(?:(a|two|three) )?(?:(?:White|Black)’s )?(pawn|knight|bishop|rook|queen)s?$/.exec(part.trim());if(!m)return null;for(let i=0;i<({a:1,two:2,three:3}[m[1]||'a']);i++)o.push(NM[m[2]]);}return o.sort().join('');};
+function runWins(r,txt){let cur=r.post;const M=r.pos.turn,got=[],gave=r.cap?[r.cap.t]:[];for(const w of txt.replace(/ with check,?/g,'').replace(/,/g,'').trim().split(/\s+/)){const san=w.replace(/^\d+\.|^\.\.\./,'');
+    const m=E.getLegal(cur).find(z=>E.toSAN(cur,z,E.applyMove(cur.board,z)).replace(/[+#]$/,'')===san);if(!m)return {bad:san+' is not a move there'};const x=cur.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null);if(x)(cur.turn===M?gave:got).push(x.t);cur=E.makeMove(cur,m);}
+  for(const same of [(a,b)=>a===b,(a,b)=>'bn'.includes(a)&&'bn'.includes(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
+  const w=(ts)=>ts.reduce((s,t)=>s+V[t],0);return {got:got.sort().join(''),gave:gave.sort().join(''),net:w(got)-w(gave)};}
 const LOST=/ (pawn|knight|bishop|rook|queen) (?:on ([a-h][1-8]) can be taken (?:for nothing(?: by the (\w+))?|by the (\w+))|takes a (pawn|knight|bishop|rook|queen) but can be taken straight back)(?:: (?:\d+\.|\.\.\.)?(\S+?)(?: with check)?)?\./;
+const WON=/ (?:wins?|could win) ((?:White|Black)’s (?:pawn|knight|bishop|rook|queen)|(?:a|two|three) (?:pawn|knight|bishop|rook|queen)s?(?:(?:, | and | for )(?:a|two|three) (?:pawn|knight|bishop|rook|queen)s?)*|material): ((?:(?:\d+\.|\.\.\.)?[KQRBNa-hO][^\s.:]*(?: with check,?)? ?)+)\./;
 const COULD=/^[^.]*\. \S+ (?:pawn|knight|bishop|rook|queen|king) could take /;
 L.run(async()=>{
   // ── TC-RV51a, b: the audit's moves, each to the letter ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -85,6 +98,13 @@ L.run(async()=>{
       if(played(r.post,r.ucis).took.indexOf(sq[0]*8+sq[1])<0)why.push('the engine line does not take it');}
     if(why.length)bad.push({g:r.src,ply:r.nm,line:r.line,why});}
   L.say(says.length>20&&bad.length===0,'TC-RV51d every sentence that names a piece lost is true: it can be taken as said, at a profit by this gate\'s own count, and the engine\'s line takes it ('+bad.length+' of '+says.length+' are not)',bad.slice(0,6));
+  // c2. what the engine's line is said to win is what its quoted moves win, by name (22.Qxf6 of one of his games: 'Black wins material: ...gxf6 23.Re2 exf5' was a queen swap and a bishop lost)
+  const wl=rows.map(r=>({r,q:WON.exec(r.line)})).filter(x=>x.q),wbad=[],kinds={};
+  for(const {r,q} of wl){const c=runWins(r,q[2]);const [a,b]=q[1].split(' for ');const k=q[1]==='material'?'material':b?'one for another':/’s /.test(q[1])?'one piece':'more than one';kinds[k]=(kinds[k]||0)+1;
+    const ok=!c.bad&&c.net>=1&&(q[1]==='material'||(bag(a)===c.got&&(b?bag(b):'')===c.gave));if(!ok)wbad.push({g:r.src,ply:r.nm,line:r.line,counted:c});}
+  L.say(wl.length>10&&wbad.length===0,'TC-RV51i every sentence that says what a line wins names what its quoted moves win, counted here with like for like crossed out ('+wbad.length+' of '+wl.length+' do not; '+Object.keys(kinds).map(k=>k+' '+kinds[k]).join(', ')+')',wbad.slice(0,6));
+  {const r=rows.find(x=>x.src==='1028125854'&&x.nm==='22.Qxf6');const want='White’s blunder. Black wins White’s bishop: ...gxf6 23.Re2 exf5. 22.Qg3 was the steadier move.';
+   if(r||process.env.CT_G443_GAMES==null)L.say(!!r&&r.line===want,'TC-RV51i 22.Qxf6 of one of his games, a queen swap and a bishop lost: "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'),r&&r.line);}
   // d. and it is said first wherever the engine's first reply takes a piece for less than it costs (a Mistake, a Blunder or a Miss with no mate in the engine's lines)
   const miss=[],due=[];
   for(const r of rows){if(r.mate||r.label==='Inaccuracy')continue;const m=E.uciToMove(r.post,r.ucis[0]);if(!m)continue;const x=r.post.board[m.tr][m.tc];if(!x||V[x.t]<3)continue;
