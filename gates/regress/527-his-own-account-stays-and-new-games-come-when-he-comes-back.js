@@ -41,7 +41,10 @@ const net=async(b)=>{const n={hits:[],down:false,hold:false,wait:[],extra:[]};aw
     const G=[['Old'+who,NOW-DAY*(2+Math.max(0,[HIS,...FO].indexOf(who)))],...n.extra.filter(x=>x[0]===who).map(x=>[x[1],x[2]])];
     return J({games:G.map(([o,at],i)=>({url:'https://www.chess.com/game/live/'+i,pgn:pgn(who,o),white:{username:who,result:'win'},black:{username:o,result:'resigned'},time_class:'blitz',rules:'chess',end_time:Math.floor(at/1000)}))});});
   n.asked=()=>{const h=n.hits.splice(0);return [...new Set(h)].join(' ')||'nobody';};n.quiet=async(ms)=>{let last=-1;for(let i=0;i<60;i++){if(n.hits.length===last)return;last=n.hits.length;await b.settle(ms||500);}};
+  /* the names asked for in one round: until k of them have been (15 s at most) and it has been quiet a while, so a busy machine cannot end it between two accounts; k 0: nobody within 2 s */
+  n.round=async(k)=>{if(!k)await b.settle(1500);for(let i=0;i<60&&new Set(n.hits).size<k;i++)await b.settle(250);await n.quiet(700);return n.asked();};
   n.step=()=>{const w=n.wait.splice(0);w.forEach(r=>r());return w.length;};return n;};
+const until=async(b,f,ms)=>{const t=Date.now();while(Date.now()-t<(ms||8000)){if(await f().catch(()=>false))return true;await b.settle(200);}return false;};
 const skew=(b,min)=>b.page.evaluate((ms)=>localStorage.setItem('g527_skew',String(ms)),min*60000);
 const start=async(geo,name,store,init)=>{const b=await L.launch(L.geoOpts({geo,dev:false,name:'g527'+name,store,...(geo==='w812h375'?{realInsets:'0,21,47,47'}:{})}));const n=await net(b);if(init)await b.ctx.addInitScript(init[0],init[1]);await b.open();return [b,n];};
 const list=async(b)=>{await b.tile('Review');await b.page.waitForSelector('[data-ct="game-row"]',{timeout:15000});await b.settle(500);};
@@ -70,7 +73,7 @@ L.run(async()=>{
       L.say(at(400000)==='cc:a cc:b cc:c'&&at(1000+300000)==='cc:b',q+'an account rests for five minutes after an answer that worked, a try that failed rests nobody: '+at(400000)+' / '+at(301000));}catch(e){arm(q,e);}}
   // ════════ A: a ninth ════════
   if(ONLY.includes('A'))for(const g of GEOS){const q=NAME[g]+' '+T;const [b,n]=await start(g,'a-'+g,LISTED(8));
-    try{await list(b);await n.quiet();n.asked();const l0=await listed(b);await type(b,'zoe99');await press(b,'import-fetch',400);await n.quiet(700);const a=n.asked(),l1=await listed(b),note=await b.page.evaluate(NOTE);
+    try{await list(b);await n.round(8);const l0=await listed(b);await type(b,'zoe99');await press(b,'import-fetch',400);const a=await n.round(0),l1=await listed(b),note=await b.page.evaluate(NOTE);
       const mine=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-names"]')].filter(e=>/ vs gatemine\b/.test((e.innerText||'').replace(/\s+/g,' '))).length);
       L.say(l0.length===8&&l0[0]===HIS&&l1.join()===l0.join()&&mine>0&&a==='nobody',q+'a eight accounts listed, a ninth fetched: '+a+' is asked, the list stays '+l1.length+' long with '+l1[0]+' first, his games are there ('+mine+')',{l0,l1,a});
       L.say(!!note&&/^8 accounts is the most this list holds\. To add zoe99, remove one of them first\./.test(note.t),q+'a and the screen says so: "'+(note&&note.t)+'"',note);
@@ -78,34 +81,34 @@ L.run(async()=>{
       if(g==='kunal761')await b.shot('rv70-eight-is-the-most-375x761');
       const pick=b.page.locator('button',{hasText:/^Choose one to remove$/}).first();await pick.scrollIntoViewIfNeeded();await pick.click();await b.settle(500);const rows=await b.page.locator('[data-ct="acct-row"]').count();
       await b.page.locator('[data-ct="acct-row"][data-acct="cc:dirk4"] [data-ct="acct-rm"]').click();await b.settle(300);await press(b,'acct-rm-yes',500);await press(b,'acct-done',500);const gone=await b.page.evaluate(NOTE);
-      await press(b,'import-fetch',400);await n.quiet(700);const a2=n.asked(),l2=await listed(b);
+      await press(b,'import-fetch',400);const a2=await n.round(1);await until(b,async()=>(await listed(b)).length===8);const l2=await listed(b);
       L.say(rows===8&&gone===null&&a2==='zoe99'&&l2.length===8&&l2[0]===HIS&&l2.indexOf('dirk4')<0&&l2.indexOf('zoe99')===7,q+'c Choose one to remove shows the '+rows+'; with one removed the note is gone and Fetch asks for '+a2+', which joins at the end ('+l2.join(' ')+')',{rows,gone,l2});
     }catch(e){arm(q+'a ',e);}
     errs(b,q);await b.close();}
   // ════════ B: coming back, and a check that failed ════════
   if(ONLY.includes('B')){const q='375x761 '+T;const [b,n]=await start('kunal761','b',LISTED(3));const ALL=[HIS,'anna1','bert2'].join(' '),set=(s)=>s.split(' ').sort().join(' ');
-    try{await list(b);await n.quiet();const a0=n.asked();await back(b);await n.quiet();const a1=n.asked();
+    try{await list(b);const a0=await n.round(3);await back(b);const a1=await n.round(0);
       L.say(set(a0)===set(ALL)&&a1==='nobody',q+'d opening the list asks for '+a0+'; back at the app within five minutes of the answers: '+a1,{a0,a1});
-      n.extra.push([HIS,'Newcomer8',NOW-60000]);await skew(b,6);await back(b);await n.quiet();const a2=n.asked();await b.settle(500);const c=await cards(b);
+      n.extra.push([HIS,'Newcomer8',NOW-60000]);await skew(b,6);await back(b);const a2=await n.round(3);await until(b,async()=>/^Newcomer8/.test((await cards(b))[0]||''));const c=await cards(b);
       L.say(set(a2)===set(ALL)&&/^Newcomer8 vs gatemine\b/.test(c[0]||''),q+'e after six, the list still open: '+a2+' are asked, and the game he played meanwhile is at the top ("'+c[0]+'")',{a2,c});
-      await b.page.locator('[data-ct="game-names"]').first().click();await b.page.waitForSelector('[data-ct="rev-summary-back"]',{timeout:60000});await b.settle(400);n.asked();await skew(b,12);await b.tapCt('rev-summary-back',600);await n.quiet();const a3=n.asked();
+      await b.page.locator('[data-ct="game-names"]').first().click();await b.page.waitForSelector('[data-ct="rev-summary-back"]',{timeout:60000});await b.settle(400);n.asked();await skew(b,12);await b.tapCt('rev-summary-back',600);const a3=await n.round(3);
       L.say(set(a3)===set(ALL),q+'f a review closed six minutes later brings him to the list, and '+a3+' are asked',{a3});
-      n.down=true;await skew(b,18);await visit(b);await n.quiet();const a4=n.asked();n.down=false;await visit(b);await n.quiet();const a5=n.asked();await visit(b);await n.quiet();const a6=n.asked();
+      n.down=true;await skew(b,18);await visit(b);const a4=await n.round(3);n.down=false;await visit(b);const a5=await n.round(3);await visit(b);const a6=await n.round(0);
       L.say(set(a4)===set(ALL)&&set(a5)===set(ALL)&&a6==='nobody',q+'g no connection: '+a4+' are tried; with it back the next opening asks again ('+a5+'), and the one after, within five minutes of the answers, asks '+a6,{a4,a5,a6});
-      await skew(b,24);n.down=true;n.extra.push([HIS,'Latecomer9',NOW-30000]);await back(b);await b.settle(1200);const a7=n.asked();n.down=false;await b.settle(4200);await n.quiet();const a8=n.asked();await b.settle(400);const c8=await cards(b);
+      await skew(b,24);n.down=true;n.extra.push([HIS,'Latecomer9',NOW-30000]);await back(b);const a7=await n.round(3);n.down=false;const a8=await n.round(3);await until(b,async()=>/^Latecomer9/.test((await cards(b))[0]||''));const c8=await cards(b);
       L.say(set(a7)===set(ALL)&&set(a8)===set(ALL)&&/^Latecomer9 vs gatemine\b/.test(c8[0]||''),q+'o back at the app while its connection is still asleep: '+a7+' are tried, and once more 4 s on ('+a8+'), and the new game is at the top ("'+c8[0]+'")',{a7,a8,c8});
     }catch(e){arm(q+'e ',e);}
     errs(b,q);await b.close();}
   // ════════ C: the download button on the folded row ════════
   if(ONLY.includes('C')){const q='375x761 '+T;const [b,n]=await start('kunal761','c',LISTED(3));const top=()=>b.page.evaluate(()=>{const r=[...document.querySelectorAll('[data-ct="game-row"]')].find(e=>e.getBoundingClientRect().height>0);return r?Math.round(r.getBoundingClientRect().top):null;});
-    try{await list(b);await n.quiet();n.asked();const o0=await panel(b),t0=await top();await b.tapCt('add-games-fetch',400);await n.quiet();await b.settle(400);const a=n.asked(),o1=await panel(b),t1=await top();
+    try{await list(b);await n.round(3);const o0=await panel(b),t0=await top();await b.tapCt('add-games-fetch',400);const a=await n.round(3);await b.settle(400);const o1=await panel(b),t1=await top();
       L.say(!o0&&!o1&&a.split(' ').length===3&&t0!==null&&t0===t1,q+'h the row\'s download button with no name in the box asks for '+a+', the row stays folded and the first card stays at '+t1+' (it was at '+t0+')',{o0,o1,t0,t1,a});
       await press(b,'add-games-toggle',400);const o2=await panel(b);await visit(b);const o3=await panel(b);L.say(o2&&!o3,q+'i the row he opened himself is folded again at the next visit',{o2,o3});
     }catch(e){arm(q+'h ',e);}
     errs(b,q);await b.close();}
   // ════════ D: the order of the accounts ════════
   if(ONLY.includes('D')){const q='375x761 '+T;const [b,n]=await start('kunal761','d',LISTED(4));
-    try{await list(b);await n.quiet();n.asked();await press(b,'add-games-toggle',400);const chips=()=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="acct-chip"]')].map(e=>e.getAttribute('data-acct').slice(3)).join(' '));const o0=await chips();
+    try{await list(b);await n.round(4);await press(b,'add-games-toggle',400);const chips=()=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="acct-chip"]')].map(e=>e.getAttribute('data-acct').slice(3)).join(' '));const o0=await chips();
       n.hold=true;await skew(b,6);await back(b);const seen=new Set();let steps=0;for(let i=0;i<40&&steps<8;i++){await b.settle(200);seen.add(await chips());if(n.step())steps++;else if(steps>3)break;}n.hold=false;n.step();await n.quiet();seen.add(await chips());
       await press(b,'acct-gear',500);const sheet=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="acct-row"]')].map(e=>e.getAttribute('data-acct').slice(3)).join(' '));
       L.say(o0.split(' ').length===4&&seen.size===1&&[...seen][0]===o0&&sheet===o0&&n.asked().split(' ').length===4&&steps>=4,q+'j while the four accounts are refreshed one after another ('+steps+' answers) the chips keep their order: '+[...seen].join(' | ')+'; the Accounts sheet: '+sheet,{o0,seen:[...seen],sheet,steps});
