@@ -50,7 +50,9 @@ const LINE_FNS=`
   const find=(what)=>what.ct?document.querySelector('[data-ct="'+what.ct+'"]'):([...document.querySelectorAll('div,span')].filter(e=>{const tx=(e.textContent||'').trim();return tx.indexOf(what.lead)===0&&[...e.childNodes].some(x=>x.nodeType===3&&x.textContent.trim());}).sort((p,q)=>(p.textContent||'').length-(q.textContent||'').length)[0]||null);
   const linesOf=(el)=>{const rs=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let tn;while((tn=w.nextNode())){if(!tn.nodeValue.trim())continue;const rg=document.createRange();rg.selectNodeContents(tn);for(const q of rg.getClientRects()){if(q.width<0.01&&q.height<0.01)continue;rs.push({l:q.left,t:q.top,r:q.right,b:q.bottom});}}
     rs.sort((a,c)=>a.t-c.t||a.l-c.l);const out=[];for(const r of rs){const z=out[out.length-1];if(z&&Math.abs((r.t+r.b)/2-(z.t+z.b)/2)<=3){z.l=Math.min(z.l,r.l);z.r=Math.max(z.r,r.r);z.t=Math.min(z.t,r.t);z.b=Math.max(z.b,r.b);}else out.push({l:r.l,t:r.t,r:r.r,b:r.b});}return out;};
-  const clipOf=(x)=>{const q=x.getBoundingClientRect();return {l:q.left+x.clientLeft,t:q.top+x.clientTop,r:q.left+x.clientLeft+x.clientWidth,b:q.top+x.clientTop+x.clientHeight};};
+  /* the box an ancestor clips to: its padding box, from the rectangle and the computed borders - NOT clientHeight, which is a whole number and
+     reads a 87.3 tall box as 87 (the first draft of this gate read a 1.7 cut as 2, and would have read a 0.8 cut under a 87.6 box as 0.4) */
+  const clipOf=(x)=>{const q=x.getBoundingClientRect();const cs=getComputedStyle(x);return {l:q.left+(parseFloat(cs.borderLeftWidth)||0),t:q.top+(parseFloat(cs.borderTopWidth)||0),r:q.right-(parseFloat(cs.borderRightWidth)||0),b:q.bottom-(parseFloat(cs.borderBottomWidth)||0)};};
   const name=(x)=>x.getAttribute('data-ct')||x.id||x.tagName.toLowerCase();
   const fingerScrolls=(x)=>{const cs=getComputedStyle(x);return /(auto|scroll)/.test(cs.overflowY)&&x.scrollHeight>x.clientHeight+1;};
   const clips=(x)=>{const cs=getComputedStyle(x);return cs.overflowY!=='visible'||cs.overflowX!=='visible';};
