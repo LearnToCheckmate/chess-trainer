@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 104d133..fcd8d36 100644
+index a6bd899..7adb0b4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12854,7 +12854,7 @@ function AppMain(){
-   useLayoutEffect(()=>{try{const key=vp.w+'x'+vp.h;const on=pzView==='online'&&mistakeMode&&drillKindRef.current==='mistake'&&!wide&&vp.h<700;
-     if(!on){if(drGoalFold!==null)setDrGoalFold(null);if(drGoalBub)setDrGoalBub(false);return;}
-     if(drGoalFold!==null&&drGoalFold!==key){setDrGoalFold(null);return;}
--    if(drGoalFold===null&&boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)setDrGoalFold(key);
+@@ -14880,3 +14880,3 @@ function AppMain(){
+       if(need>0.5)short=true;else if(full-w>1){const lg=drGaveRef.current,t0=boardTrimRef.current;if(!(lg&&lg.key===key&&Math.abs(lg.w-w)<0.5&&t0<lg.t)/* a width handed back that moved nothing is not handed back again */){drGaveRef.current={key,w,t:t0};fitLeftRef.current=null;setBoardTrim(t=>t-Math.ceil(full-w));return;}}}
+-    if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)||short))setDrGoalFold(key);
 +    if(false)setDrGoalFold(key);
-     const g=drGoalRef.current;const cut=!!(g&&g.scrollWidth>g.clientWidth+0.5);if(cut!==drGoalCut)setDrGoalCut(cut);}catch(e){}});
-   useEffect(()=>{setDrGoalBub(false);},[curPuz]);
-   const pzGoalRef=useRef(null),pzGoalHRef=useRef(0);   /* #555 B1: the goal line's height while unsolved, which 'Solved' keeps on a short-phone layout */
+     else if(short&&drGoalFold===(_mk?key:null))setDrGoalFold(key+'|top');
