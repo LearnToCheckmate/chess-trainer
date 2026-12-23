@@ -12,6 +12,11 @@
 //
 // HOW: drive/lesson's demo-m4 (the Italian, 2... Nc6) and practice-m0, sideways at 761x375, 667x375, 568x320, 844x390, 812x375 (his phone held
 // sideways, the full width) and a laptop 1280x720; upright at his phone (kunal761) to show upright did not move. Lines are prefixed with the size.
+// AND HIS PHONE HELD SIDEWAYS AS IT REALLY IS, 812x375+0,21,47,47 [batch 18 B5, the audit's gap of 23 Dec; auditGap_2026_12_23 on the job]: the
+// same size with L.launch's realInsets (Chromium reports env(safe-area-inset-*): bottom 21, left 47, right 47, as every notched iPhone held
+// sideways does). Every cell above is a bare GEOS key, where env() is 0, and that is why this gate was green over a foot that covered h1 and h2
+// on his phone: the foot's fixed left edge was a number that never counted the left inset, and with the inset 0 nothing shows. The cell is
+// written 'w812h375+ins' in CT_G398_GEOS and its lines are prefixed '812x375+0,21,47,47 '. The states and the sheets are gate 429's.
 //  TC-LS12a PRECONDITION / DENOMINATOR: the lesson state reached sideways - the board, the foot and the note (bubble or line).
 //  TC-LS12b nothing crosses the board's edge: the top row, the bubble and its tail, the folded line and the foot (and every button in them) start at
 //           or right of the board's right edge, and the h-file squares (h8..h1, the column next to the right column) hit-test to the board's squares.
@@ -31,21 +36,25 @@
 //  TC-LS12h the board does not move: its rectangle is the one the tree before measured (each size, both states), and the same open and folded.
 //  TC-LS12i upright did not move (kunal761): the board, the top row, the count row, the bubble and the foot at the run branch's rectangles (LS14's).
 //  and zero app errors.
-// NOT COVERED: the real safe-area insets of a phone held sideways (env() is 0 in headless Chromium and ct_safe pads nothing; the foot's bottom
-// padding carries env(safe-area-inset-bottom)), every lesson phase beyond demo move 4 and practice move 1, the gallery card, his look on his phone.
+// NOT COVERED: the real insets at any size but his phone's (844x390, 761x375 and 667x375 run bare here; gate 429 runs 844x390 and 761x375 with
+// them), every lesson phase beyond demo move 4 and practice move 1 (gate 429 walks the demo's first move, its end, practice and Complete!), the
+// gallery card, his look on his phone. [Until batch 18 B5 this line read 'the real safe-area insets of a phone held sideways (env() is 0 in
+// headless Chromium ...)' - a limit that was written down and was the defect: see the audit's gap above.]
 // CONTROL-RECORD: de626a3f 2026-12-21 total=112 red=60 scope=trial:33c52566ddd6 how=#557 LS12 B6, THE TREE BEFORE (85fb27eb's chess.jsx, this gate as at de626a3f): TC-LS12c (no top row in the column: the corner menu only), d (the bubble from the room's foot with its tail down under it), e (the folded line leaves the cards where they were: 0 of 31), f (the old one-row bar: no icon row) and g (no lesson row) red in demo-m4 and practice-m0 at all six sideways sizes; a, b, h, the upright TC-LS12i and every zero-errors line green; the fixed tree (trial 3b1dd4b4d876) 114/0
 const L=require('../lib');const D=require('../drive/lesson');
-const SIDE=(process.env.CT_G398_GEOS||'w761h375,w667h375,w568h320,w844h390,w812h375,w1280h720').split(',');
+const SIDE=(process.env.CT_G398_GEOS||'w761h375,w667h375,w568h320,w844h390,w812h375,w812h375+ins,w1280h720').split(',');
+const INS='0,21,47,47';   // a notched iPhone held sideways: top 0, bottom 21, left 47, right 47 (L.launch realInsets)
+const CELL=s=>{const m=/^(\w+)\+ins$/.exec(s);return m?{geo:m[1],ins:INS}:{geo:s,ins:''};};
 const UPRIGHT=process.env.CT_G398_NO_UP?[]:['kunal761'];
 // the board as the tree before (85fb27eb, trial 33c52566ddd6) measured it, [left, top, width], the same in demo and practice
-const BOARD={w761h375:[3,0,375],w667h375:[3,0,375],w568h320:[3,21,278],w844h390:[3,0,390],w812h375:[3,0,375],w1280h720:null};
+const BOARD={w761h375:[3,0,375],w667h375:[3,0,375],w568h320:[3,21,278],w844h390:[3,0,390],w812h375:[3,0,375],'w812h375+ins':[50,0,375] /* the 47 left inset and the root's 3: b6eb08c4, trial 7988c501ed7a */,w1280h720:null};
 // upright at kunal761 (demo-m4): board, lesson-top, lesson-count-row, lesson-bubble, lesson-footer as [l,t,r,b]. RE-PINNED [#557 B6, the merge onto
 // the run branch]: LS14 (gate 387, jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20)
 // moved the count row and the foot into the column under the board and the bubble up on purpose; these are the run branch head's own rectangles
 // (0f9ba4d7, trial ea6370048fa3, read by this gate), which the merged tree must hold - LS12 changes nothing upright. Was cnt 0,46,375,90, bub
 // 8,163.4,367,216.4, foot 0,706,375,761 (85fb27eb, trial 33c52566ddd6).
 const UP={board:[0,226.4,375,601.4],top:[0,2,375,46],cnt:[4,658.9,371,702.9],bub:[8,130.9,367,183.9],foot:[0,600.9,375,702.9]};
-const LAUNCH=(geo,name)=>L.launch({geo,name,store:{ct_pool:'3'}});
+const LAUNCH=(geo,name,ins)=>L.launch(Object.assign({geo,name,store:{ct_pool:'3'}},ins?{realInsets:ins}:{}));
 const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1&&r.height<1)return null;return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none';};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
@@ -78,8 +87,8 @@ const DEMO7=['Back a move',"Now I'll try it",'Play or pause','Analyze this line'
 const DEMO5=['Back a move',"Now I'll try it",'Play or pause','More for this lesson','Forward a move'];
 const PRAC=['Hints','Try again','Analyze this line','More for this lesson','Flip board'];
 L.run(async()=>{
-  for(const geo of SIDE){const T=geo.replace(/^w(\d+)h(\d+)$/,'$1x$2')+' ';
-    for(const st of ['demo-m4','practice-m0']){const b=await LAUNCH(geo,'g398-'+geo+'-'+st);let m=null,f=null,o=null,err=null,pick=null,after=null;
+  for(const geo of SIDE){const C=CELL(geo);const T=C.geo.replace(/^w(\d+)h(\d+)$/,'$1x$2')+(C.ins?'+'+C.ins:'')+' ';
+    for(const st of ['demo-m4','practice-m0']){const b=await LAUNCH(C.geo,'g398-'+C.geo+(C.ins?'-ins':'')+'-'+st,C.ins);let m=null,f=null,o=null,err=null,pick=null,after=null;
       try{await b.open();await D.states[st](b);await b.settle(1200);await b.page.evaluate(()=>{const c=document.querySelector('.ctside');if(c)c.scrollTop=0;});await b.settle(300);m=await b.page.evaluate(READ);
         if(m&&m.bub){await b.page.click('[data-ct="lesson-bubble-close"]');await b.settle(500);f=await b.page.evaluate(READ);
           if(f&&f.line){await b.page.click('[data-ct="lesson-note-line"]');await b.settle(500);o=await b.page.evaluate(READ);}}

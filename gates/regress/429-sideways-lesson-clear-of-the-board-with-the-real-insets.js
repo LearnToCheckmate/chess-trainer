@@ -77,7 +77,7 @@ const key=C=>C.g+(C.ins?'+'+C.ins:'');
 const label=C=>C.g.replace(/^w(\d+)h(\d+)$/,'$1x$2')+(C.ins?'+'+C.ins:'');
 const ONLY=(process.env.CT_G429_CELLS||'').split(';').map(s=>s.trim()).filter(Boolean);
 // the board as the tree before (b6eb08c4, trial 7988c501ed7a) measured it at each cell, [left, top, width]
-const BOARD={'w812h375+0,21,47,47':[50,0,375],'w844h390+0,21,47,47':null,'w761h375+0,21,47,47':null,'w761h375':[3,0,375],'w667h375':[3,0,375],'w568h320':[3,21,278],'w1280h600+0,0,47,0':null};
+const BOARD={'w812h375+0,21,47,47':[50,0,375],'w844h390+0,21,47,47':[50,0,390],'w761h375+0,21,47,47':[50,0,375],'w761h375':[3,0,375],'w667h375':[3,0,375],'w568h320':[3,21,278],'w1280h600+0,0,47,0':[96.5,0,600]};
 const READ=()=>{const r1=v=>Math.round(v*10)/10;
   const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1&&r.height<1)return null;return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none';};

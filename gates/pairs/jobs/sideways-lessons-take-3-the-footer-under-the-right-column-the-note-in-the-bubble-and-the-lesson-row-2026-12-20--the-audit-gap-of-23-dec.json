@@ -1,0 +1,29 @@
+{
+ "job": "sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20",
+ "about": "LS12's gap from the app audit of Wed 23 Dec 2026 (auditGap_2026_12_23 on the job; #557, batch 18 B5): on his phone held sideways with its real insets the lesson's foot covered h1 and h2, and the More sheet opened under the foot. Gate 429 TC-LS12j..r, one launch per cell walked through the demo's first move, its end, practice and Complete!, the board read as White and as Black: nothing over the board - the foot's box against the board's and the element under the centre of h1 and h2 (a8 and a7), each a named square (k); the column and its More below chip end above the foot (l); the rows fit, 44 by 44 or more, clear of the home bar (m); the icon row follows the foot's measured width (n); every row of the More sheet, the lesson list and the menu is the element under its own centre and under a point 6 in from its right end (o, p, q); the board does not move (r). Situations: his phone held sideways (812x375 with realInsets 0,21,47,47); 761x375 with the same insets, where the foot measures 318 and the old arithmetic said 365; the short 568x320, bare (no notch on a phone that size); and a 1280x600 window with a left inset only, the one cell where the foot's left edge takes its centred-group half with an inset in it. NOT COVERED here (the gate's full run covers them): 844x390 with the insets, 761x375 and 667x375 bare. Not covered by any cell: a real phone's rounded corners and Dynamic Island, the note's bubble (gate 398), upright, his look.",
+ "gate": "gates/regress/429-sideways-lesson-clear-of-the-board-with-the-real-insets.js",
+ "env": {"CT_G429_CELLS": "w812h375+0,21,47,47;w761h375+0,21,47,47;w568h320;w1280h600+0,0,47,0"},
+ "checks": ["TC-LS12[j-r]? "],
+ "build": "auto",
+ "situations": [
+  {"name": "his-phone-sideways", "match": "^812x375\\+0,21,47,47 "},
+  {"name": "narrow-foot-with-insets", "match": "^761x375\\+0,21,47,47 "},
+  {"name": "small", "match": "^568x320 "},
+  {"name": "one-sided-inset-with-spare-width", "match": "^1280x600\\+0,0,47,0 "}
+ ],
+ "breaks": [
+  {"name": "foot-left-ignores-the-inset", "patch": "breaks/429-sideways-foot-left-ignores-the-inset.diff",
+   "why": "the foot's left edge is the number that never counts the left inset (the tree before): the foot starts 32 points over the board wherever the left inset is 47, and 8.5 over it in the window with a left inset only",
+   "mustFailIn": ["his-phone-sideways", "narrow-foot-with-insets", "one-sided-inset-with-spare-width"]},
+  {"name": "more-sheet-under-the-foot", "patch": "breaks/429-more-sheet-under-the-foot.diff",
+   "why": "sideways the More sheet is stacked under the foot again (z 470 under 471): its lower rows lose their right ends, and on his phone their centres, to the foot's buttons",
+   "mustFailIn": ["his-phone-sideways", "narrow-foot-with-insets", "small"]},
+  {"name": "column-keeps-the-bottom-inset", "patch": "breaks/429-column-keeps-the-bottom-inset.diff",
+   "why": "the lesson column keeps the height it has with no bottom inset, while the foot under it grows by the 21: the More below chip sits under the foot",
+   "mustFailIn": ["his-phone-sideways", "narrow-foot-with-insets"]},
+  {"name": "foot-width-worked-out", "patch": "breaks/429-foot-width-worked-out.diff",
+   "why": "the icon row is chosen from the foot's worked-out width, which does not know the left inset, instead of its measured one: at 761x375 with the insets the arithmetic says 365 and draws seven icons into 318 of foot - under 44 wide each",
+   "mustFailIn": ["narrow-foot-with-insets"]}
+ ],
+ "timeoutSec": 1500
+}

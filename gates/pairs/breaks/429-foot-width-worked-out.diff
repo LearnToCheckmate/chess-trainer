@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12904,5 +12904,5 @@
+     const rd=()=>{const w=Math.round(el.getBoundingClientRect().width);if(w>0)setLsFootW(v=>v===w?v:w);};rd();
+     if(typeof ResizeObserver!=='undefined'){try{const ro=new ResizeObserver(rd);ro.observe(el);lsFootRO.current=ro;}catch(e){}}},[]);
+-  const _lsFootW=lessonSide?(lsFootW>0?lsFootW:(vp.w-Math.round(_grpPad+boardPx+(_edge?0:3)+12)-_grpPad)):0;
++  const _lsFootW=lessonSide?(vp.w-Math.round(_grpPad+boardPx+(_edge?0:3)+12)-_grpPad):0;
+   const lessonRow7s=lessonSide?(_lsFootW>=360):lessonRow7;
+   const _lsFold=lessonSide&&vp.h<900;   // #550 DSK-10: a sideways lesson on a window under 900 tall (see learnBranchesBox)
