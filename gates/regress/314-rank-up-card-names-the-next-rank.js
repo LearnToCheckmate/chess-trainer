@@ -28,7 +28,7 @@ L.run(async()=>{
       const goal=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||''):'';});
       if(!/mate in 2/.test(goal))throw new Error('expected PZ[9], got '+goal.replace(/\s+/g,' ').slice(0,80));
       await b.move('d5','d8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('d1','d8',0);await b.settle(1600);
-      c=await card(b);await Z.tapBtn(b,/^Continue$/,800);await b.settle(600);const R=await road(b);h=R.next;if(!h)L.note(gk+' '+cid+': roadmap nodes '+JSON.stringify(R.nodes));
+      c=await card(b);await Z.tapBtn(b,Z.RANK_STAY,800);await b.settle(600);const R=await road(b);h=R.next;if(!h)L.note(gk+' '+cid+': roadmap nodes '+JSON.stringify(R.nodes));
     }catch(e){ok=false;L.note(gk+' '+cid+': drive threw: '+String(e.message).slice(0,140));}
     L.say(ok&&!!c,'TC-R564 '+gk+' case '+cid+' PRECONDITION the 10th Novice solve raised the RANK UP card ('+(c?c.txt.slice(0,90):'none')+')',c);
     L.say(!!h&&!!h.name&&h.name!=='Novice','TC-R564 '+gk+' case '+cid+' PRECONDITION after Continue the roadmap shows the next rank unlocked with its count, from the app\'s own table ('+JSON.stringify(h)+')',h);

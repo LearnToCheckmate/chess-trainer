@@ -1,0 +1,62 @@
+{
+ "job": "the-rank-up-card-offers-the-next-tier-2026-12-23",
+ "about": "PZ12 (#557, batch 18 B13; his question 254, pick A, Wed 23 Dec): the Rank up card's main button starts the next rank's puzzles at its first unsolved one, a quieter one under it stays where he is, and on the last rank the card keeps Continue. Gate 454, every line: his phone (375x761 with 51,31) also plays the card with three of the next rank's puzzles solved, in Free play and on the last rank; 320x568 and his phone sideways (761x375) run the card, Start and Stay. NOT COVERED: a rank reached by an online puzzle (it raises the same card), and his look on his phone.",
+ "gate": "gates/regress/454-the-rank-up-card-offers-the-next-tier.js",
+ "checks": [
+  "TC-PZ12[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "761x375-sideways",
+   "match": "^w761h375 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-card-only-says-continue",
+   "patch": "breaks/454-the-card-only-says-continue.diff",
+   "why": "the tree before: the card says the next rank is ten solves away and its one button is Continue, which leaves him in the rank he has just finished",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "761x375-sideways"
+   ]
+  },
+  {
+   "name": "start-goes-on-in-the-finished-rank",
+   "patch": "breaks/454-start-goes-on-in-the-finished-rank.diff",
+   "why": "the button says Start Apprentice puzzles and opens Novice's next puzzle, which counts for nothing it promised",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "761x375-sideways"
+   ]
+  },
+  {
+   "name": "start-opens-a-puzzle-he-has-solved",
+   "patch": "breaks/454-start-opens-a-puzzle-he-has-solved.diff",
+   "why": "it opens the next rank at its very first puzzle whether he has solved it or not",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-last-rank-offers-one-too",
+   "patch": "breaks/454-the-last-rank-offers-one-too.diff",
+   "why": "on Grandmaster, with no rank after it, the card offers to start Novice's puzzles again instead of Continue",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

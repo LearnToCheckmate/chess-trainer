@@ -19571,7 +19571,16 @@ function AppMain(){
             const _i=PZ_TIERS.indexOf(pzCelebrate),_n=_i>=0?PZ_TIERS[_i+1]:null;if(!_n)return <>You've climbed to a new rank. You've reached the top rank.</>;
             const _left=Math.max(0,_n.need-pzSolvedInTier(pzSolvedMap,_i+1));
             return <>You've climbed to a new rank.<br/><span data-ct="pz-rank-next" style={{fontWeight:800,color:'#fff'}}>{'Next: '+_n.icon+' '+_n.name+' in '+_left+' '+(_left===1?'solve':'solves')+'.'}</span></>;})()}</div>
-          <button onClick={()=>setPzCelebrate(null)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)'}}>Continue</button>
+          {/* PZ12 (#557, batch 18 B13; jobs/the-rank-up-card-offers-the-next-tier-2026-12-23, his question 254, pick A, Wed 23 Dec 2026): THE CARD OFFERS THE TIER IT NAMES.
+              Continue left him in the tier he had just finished: Next went on through Novice 11, 12, ... to 111, the box stuck at 'Novice 10/10', and none of them counted
+              towards the rank the card had just promised. The main button now starts that tier, at its first puzzle he has not solved (pzNextInTier, as the Journey's Train
+              next puzzle does); the quieter one under it stays where he is and goes on as Continue did. IT NAMES WHERE HE IS, not the rank he reached: a tenth Novice solve can
+              jump two ranks when the next tier was already done in free play, and in free play he is in no tier at all. The top rank has no next tier, so it keeps Continue. */}
+          {(()=>{const _i=PZ_TIERS.indexOf(pzCelebrate),_n=_i>=0?PZ_TIERS[_i+1]:null;const _main={...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',minHeight:44,fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)'};
+            if(!_n)return(<button onClick={()=>setPzCelebrate(null)} style={_main}>Continue</button>);
+            const _here=(pzTrainTier!=null&&PZ_TIERS[pzTrainTier])?PZ_TIERS[pzTrainTier].name:'free play';
+            return(<><button data-ct="pz-rank-start" onClick={()=>{setPzCelebrate(null);pzEnterBrowse(pzNextInTier(pzSolvedMap,_i+1),_i+1);}} style={_main}>{'Start '+_n.name+' puzzles'}</button>
+              <button data-ct="pz-rank-stay" onClick={()=>setPzCelebrate(null)} style={{width:'100%',minHeight:44,marginTop:6,padding:'0 12px',background:'none',border:'none',borderRadius:12,color:'rgba(255,255,255,.78)',fontWeight:700,fontSize:'clamp(14px,3vw,15px)',fontFamily:'inherit',cursor:'pointer'}}>{'Stay in '+_here}</button></>);})()}
         </div>
       </div>)}
 
