@@ -16,13 +16,13 @@
 //      the move being the engine-safe one, the two agree in sign
 //   X  White Q v Black R on a4, the WRONG move Qd7+?? (Kxd7 leaves Black a rook up): before positive (a queen against a rook, and the
 //      rook hangs), after NEGATIVE; then the right move Qxa4+ on the same card: before unchanged, after a queen up (at least +5)
-//   Y  the same, mirrored for BLACK (the sign test): Black's Q v White's R on a5, the wrong Qd2+?? - before positive FROM BLACK'S SIDE, after
-//      negative; White's view would print both the other way round
+//   Y  the same, mirrored for BLACK (the sign test): Black's Q v White's R on a5, the wrong Qd2+?? - before NEGATIVE, after positive: the numbers
+//      count from White's side. RE-KEYED batch 18 PZ20 (his answer for RV47, Desk 243 B); they counted from the player's side, before + and after -
 // WHAT IT ASSERTS, at kunal761 (375x761, ct_safe 51,31) and 320x568:
-//  a  before his move there is no bar, no painted evaluation in the drill's top panel and no element named 'Evaluation for you' - while
+//  a  before his move there is no bar, no painted evaluation in the drill's top panel and no element named 'Evaluation' - while
 //     the card's own position IS being searched behind it (no hint)
 //  b  after the move the bar reads '<before> -> <after>' in two painted values (drill-eval-before, drill-eval-after), and the values
-//     agree with the domain fact for that card and that result, from the PLAYER's side
+//     agree with the domain fact for that card and that result, from White's side
 //  c  after a wrong move the bar stays up while he tries again and the next move re-reads 'after', keeping 'before'
 //  d  the board's top and width and the top row's height are the same before the move and after it (the bar shares the row)
 //  e  the two values are whole: the value chip sits inside the bar, is not cut (scrollWidth <= clientWidth) and the bar is on screen;
@@ -63,7 +63,7 @@ L.run(async()=>{
           before:bf?bf.innerText.trim():null,after:af?af.innerText.trim():null,
           chip:nr?{l:R(nr.left),r:R(nr.right),sw:n.scrollWidth,cw:n.clientWidth,fs:parseFloat(getComputedStyle(n).fontSize)}:null,label:e.getAttribute('aria-label')}:null,
         board:gr?{w:R(gr.width),top:R(gr.top)}:null,vw:innerWidth,sx:document.documentElement.scrollWidth,
-        evw:t?[...t.querySelectorAll('*')].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-−]\d+(\.\d+)?|[+\-−]?M\d+|-?#|…)$/.test((x.innerText||'').trim()))||/^Evaluation for you/.test(x.getAttribute('aria-label')||''))).length:-1};});
+        evw:t?[...t.querySelectorAll('*')].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-−]\d+(\.\d+)?|[+\-−]?M\d+|-?#|…)$/.test((x.innerText||'').trim()))||/^Evaluation/.test(x.getAttribute('aria-label')||''))).length:-1};});
     const settled=async()=>{let r=await rd();for(let k=0;k<40&&(!r.bar||num(r.bar.before)==null||num(r.bar.after)==null);k++){await b.page.waitForTimeout(500);r=await rd();}return r;};
     const fits=(r,where)=>{const c=r.bar&&r.bar.chip;
       L.say(!!c&&c.l>=r.bar.l-0.5&&c.r<=r.bar.r+0.5&&c.sw<=c.cw+1&&r.bar.r<=r.vw+0.5&&r.bar.l>=-0.5&&r.sx<=r.vw+1,'TC-R267e '+tag+' '+where+': both values are whole - the chip ('+(c&&c.l)+'..'+(c&&c.r)+', '+(c&&c.sw)+' of '+(c&&c.cw)+') sits inside the bar ('+(r.bar&&r.bar.l)+'..'+(r.bar&&r.bar.r)+') on a '+r.vw+' screen, no sideways scroll',{bar:r.bar,vw:r.vw,sx:r.sx});};
@@ -75,7 +75,7 @@ L.run(async()=>{
     const r0=await rd();
     if(!L.say(ok&&!!r0.board&&r0.hdr>0,'TC-R267 PRECONDITION '+tag+' the brilliant-moves drill opened on card W with its top row and a board',{ok,r0})){await b.close();continue;}
     await b.page.waitForTimeout(2500);const r0b=await rd();
-    L.say(r0.bar===null&&r0.evw===0&&r0b.bar===null&&r0b.evw===0,'TC-R267a '+tag+' card W, before his move: no bar, no painted evaluation, nothing named "Evaluation for you" (at once and 2.5s on, while the card is searched behind it: '+r0.evw+', '+r0b.evw+')',{r0:r0.bar,r0b:r0b.bar});
+    L.say(r0.bar===null&&r0.evw===0&&r0b.bar===null&&r0b.evw===0,'TC-R267a '+tag+' card W, before his move: no bar, no painted evaluation, nothing named "Evaluation" (at once and 2.5s on, while the card is searched behind it: '+r0.evw+', '+r0b.evw+')',{r0:r0.bar,r0b:r0b.bar});
     // ── card W: the right move
     await b.move('b2','b7',900);const r1=await settled();
     const w0=num(r1.bar&&r1.bar.before),w1=num(r1.bar&&r1.bar.after);
@@ -108,7 +108,7 @@ L.run(async()=>{
     const nx2=await next();
     await b.move('d8','d2',900);const r5=await settled();
     const y0=num(r5.bar&&r5.bar.before),y1=num(r5.bar&&r5.bar.after);
-    L.say(nx2&&y0!=null&&y1!=null&&y0>=5&&y1<=-2,'TC-R267b '+tag+' card Y (BLACK to move), wrong move Qd2+: the values are HIS - before positive (a queen against a hanging rook, at least +5), after negative (a rook down, at most -2) - where White\'s view prints them the other way round: '+y0+' -> '+y1,{y0,y1,bar:r5.bar});
+    L.say(nx2&&y0!=null&&y1!=null&&y0<=-5&&y1>=2,'TC-R267b '+tag+' card Y (BLACK to move), wrong move Qd2+: the values count from White\'s side - before negative (Black\'s queen against a hanging rook, at most -5), after positive (Black a rook down, at least +2): '+y0+' -> '+y1,{y0,y1,bar:r5.bar});
     L.say(b.errs.length===0,'TC-R267f '+tag+' no console errors',{errs:b.errs.slice(0,2)});
     await b.close();
   }

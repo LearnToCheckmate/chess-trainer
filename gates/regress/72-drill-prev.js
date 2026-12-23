@@ -14,7 +14,7 @@
 // CONTROL-RECORD: e3f89f0 2026-11-24 total=31 red=2 scope=env:CT_G72_ONLY=M,CT_G72_M_GEOS=se,kunal761,844x390,trial:e7e75112315f how=#553 B2 (the pair gates/pairs/jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04.json): the drill's whole bottom area drawn 56px lower by a transform, upright - TC-R181 asking red at 320x568 in both drills (Prev and Next under the tab bar), kunal761 and 844x390 green; the five-button row drawn 56px lower (trial:d8cf102cdbc4) 29/2 the same; sideways the row drawn 80px lower (trial:8b7b679daf00) 27/4, red at 844x390 only; the tree (trial:64e32a8da41a) 31/0. NOTE: #550's own control above (pz-bottom marginTop 70) no longer reddens block M - the layout absorbs it on this tree
 // CONTROL-RECORD: 914f15d 2026-11-06 total=262 red=3 scope=full how=the pre-fix #548 bundle (app.js e07e3d4fb9ea, no first-card stamp in startMistakes, no cap on load): TC-R108 A2 A4 A5 red
 // BLOCK D, TC-R81 (US-R76, #547 item (111)): the drill's evaluation bar - absent until solved or shown, in the header row,
-// from the player's side.
+// from White's side (batch 18 PZ20; it was the player's).
 //
 // WHY IT EXISTS. Kunal asked for this TWICE - 2026-09-23 ("I also want the ability to go backwards, not just
 // forward, because sometimes I see a position and I want to come back to it after four or five additional
@@ -402,7 +402,7 @@ L.run(async()=>{
               board:gr?{w:Math.round(gr.width),top:Math.round(gr.top)}:null,vw:innerWidth,
               /* #550 #432 sweep (lead): the bar also counted by its WORDS - a painted evaluation ('+9.0', '-1.2', 'M3', or the waiting '\u2026') or an element named 'Evaluation for you' inside the drill's top panel -
                  so D1/D5/D7's absence lines do not read only the hooks this build added */
-              evw:t?[...t.querySelectorAll('*'),...(document.querySelector('[data-ct="drill-count-row"]')?document.querySelector('[data-ct="drill-count-row"]').querySelectorAll('*'):[])/* batch 18 LY24: and the count row under the buttons, where the bar shows on a tall phone */].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-\u2212]\d+(\.\d+)?|[+\-\u2212]?M\d+|\u2026)$/.test((x.innerText||'').trim()))||/^Evaluation for you/.test(x.getAttribute('aria-label')||''))).length:-1};});
+              evw:t?[...t.querySelectorAll('*'),...(document.querySelector('[data-ct="drill-count-row"]')?document.querySelector('[data-ct="drill-count-row"]').querySelectorAll('*'):[])/* batch 18 LY24: and the count row under the buttons, where the bar shows on a tall phone */].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-\u2212]\d+(\.\d+)?|[+\-\u2212]?M\d+|\u2026)$/.test((x.innerText||'').trim()))||/^Evaluation/.test(x.getAttribute('aria-label')||''))).length:-1};});
     const settled=async()=>{let r=await rd();for(let k=0;k<20&&r.bar&&(r.bar.num==='…'||r.bar.num==null);k++){await b.page.waitForTimeout(500);r=await rd();}return r;};
     const r0=await rd();
     if(!L.say(ok&&!!r0.board&&r0.hdr>0,'TC-R81 D0 '+tag+' PRECONDITION the brilliancies drill opened with its header row and a board',r0)){await b.close();continue;}
@@ -416,7 +416,8 @@ L.run(async()=>{
     const r2=await rd();
     L.say(nx&&r2.bar===null&&r2.evw===0,'TC-R81 D5 '+tag+' the next (unsolved) card hides the bar again (by hook, and no painted evaluation: '+r2.evw+')',{nx,bar:r2.bar,evw:r2.evw});
     await b.move('b7','b2',900);await b.settle(1500);const r3=await settled();
-    L.say(!!r3.bar&&/^\+\d/.test(r3.bar.num||''),'TC-R81 D6 '+tag+' BLACK a queen up ALSO reads positive: the number is the PLAYER\'s, not White\'s (White\'s view prints it negative)',r3.bar);
+    /* RE-KEYED batch 18 PZ20 (every score counts from White's side since his answer for RV47, Desk 243 B): it read positive, the player's side */
+    L.say(!!r3.bar&&/^[-\u2212]M?\d/.test(r3.bar.num||'')&&r3.bar.fill<r3.bar.w/2,'TC-R81 D6 '+tag+' BLACK a queen up reads NEGATIVE and fills less than half: number and light part count from White\'s side, as everywhere: '+(r3.bar&&r3.bar.num),r3.bar);
     try{await b.page.locator('[data-ct="drill-next"]').click();}catch(e){}await b.settle(1200);
     const r4=await rd();
     let sh=true;try{await (async()=>{/* #550 item (66): the drill's helpers are one 44pt row and show their icon only under 430 wide, so they are tapped by their accessible name */const _l=b.page.locator('button[aria-label="Show move"]:visible').first();await _l.click({timeout:2000});await b.page.waitForTimeout(700);})()}catch(e){sh=false;}await b.settle(1500);const r5=await settled();
