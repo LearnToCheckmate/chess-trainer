@@ -1,6 +1,6 @@
 'use strict';
 // gates/regress/378-one-header-pattern.js - ONE HEADER ON EVERY SCREEN: one way out at the left, a white title in the heading face, the menu
-// at the right; the count rows under the buttons; the board tops unchanged. TC-LY24a..g.
+// at the right; the count rows under the buttons; the board tops unchanged. TC-LY24a..k.
 //
 // WHY [batch 18 #557 B2; jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2 'Headers, take 2' ('Yes, take 2', Sat 19 Dec)]:
 // every screen's top row is one line - the colourful Home where it goes Home (a game, New game) or a back arrow where it goes back a screen
@@ -24,6 +24,9 @@
 //     tier 'Novice', 'Mistakes drill', the motif 'Fork') between them;
 // (f) a lesson's name too long for one line at 18 is drawn whole on two lines (never cut) - 'Albin Counter-Gambit: Lasker Trap' at se;
 // (g) zero app errors.
+// (k) THE COACH SCREEN AND ACHIEVEMENTS (batch 18 B2, LY24's second part; the overnight app audit of 23 Dec): two full-screen layers over another page,
+//     read by the block at the foot of this file (TC-LY24k) - the one header on each, 8 inside the safe area sideways with the real insets, the plan's
+//     buttons 44 tall, 'Drill the lines you know, move by move' whole, the badge grid as it was, the menu over the screen, the way back.
 // ITS LIMIT AT se, AS IT WAS AND AS IT IS: until his Desk 248 B the drill under 700 tall kept Previous, the count and Next IN the top row (the count
 // row would have cost it its type row at 320x568) and was read for (d) only; since Desk 248 B (batch 18 B2) the task folds to one line there, the drill
 // has the one header and the count row under the buttons, and it is read whole at se - (a), (b), (c), (d) at 136 and (e). Puzzles and Tactics are read whole at se since LY24's short-phone part (his Desk 227 and 230 A answers; gate 408). Sideways is read by (h) (TC-LY24h, batch 18 B2's second pass): Puzzles, the drill, Tactics and the lesson footer at 812x375 and 667x375; the sideways Home beside the menu is not changed (question q3). Review's in-review header (Back, title, More) is not read: his picture keeps Game review unchanged.
@@ -199,14 +202,15 @@ L.run(async()=>{
     {k:'coach',left:'home',title:/^Your coach$/,anchor:"^Today's plan$",titleLoose:'^Your coach$',
      go:async b=>{await H.states['home-coachline'](b);},
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
-       return [...document.querySelectorAll('button')].some(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1&&top(e))&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'Home is on top (a finger meets its coach line)'},
+       const y=[...document.querySelectorAll('button')].find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1);if(y)y.scrollIntoView({block:'center'});
+       return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'Home is on top (a finger meets its coach line)'},
     {k:'achievements',left:'back',title:/^Achievements$/,anchor:'^\\d+ of \\d+ unlocked$',titleLoose:'Achievements$',
      /* the Review list's progress row reads 'Your progress' and, at 320 wide, 'Progress' */
      go:async b=>{await RV.states['list-stored'](b);await b.settle(500);
        await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^(your )?progress/i.test((x.innerText||'').trim()));if(x){x.scrollIntoView({block:'center'});x.click();}});await b.settle(500);
        await b.page.evaluate(()=>{const x=[...document.querySelectorAll('span')].find(x=>x.children.length===0&&(x.textContent||'').trim()==='Achievements');if(x){x.scrollIntoView({block:'center'});x.click();}});},
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
-       const y=[...document.querySelectorAll('button')].find(x=>/^(your )?progress/i.test((x.innerText||'').trim()));return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^\d+ of \d+ unlocked$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'the Review list is on top (a finger meets its progress row)'}];
+       const y=[...document.querySelectorAll('button')].find(x=>/^(your )?progress/i.test((x.innerText||'').trim()));if(y)y.scrollIntoView({block:'center'});return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^\d+ of \d+ unlocked$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'the Review list is on top (a finger meets its progress row)'}];
   const OVCELLS=[{tag:'kunal761',geo:'kunal761',it:0,il:0,ir:0},{tag:'se',geo:'se',it:0,il:0,ir:0},{tag:'app',app:true,it:51,il:0,ir:0},
     {tag:'w761h375-bare',geo:'w761h375',it:0,il:0,ir:0},{tag:'w761h375-insets',geo:'w761h375',ins:'0,21,47,47',it:0,il:47,ir:47},
     {tag:'w812h375-bare',geo:'w812h375',it:0,il:0,ir:0},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',it:0,il:47,ir:47}];
@@ -239,8 +243,8 @@ L.run(async()=>{
     else{const g=[...lay.querySelectorAll('div')].find(d=>getComputedStyle(d).display==='grid'&&d.children.length>=4);
       out.grid=g?{n:g.children.length,cols:getComputedStyle(g).gridTemplateColumns.split(' ').length,w:R(g).w,l:R(g).l,card:(q=>[q.w,q.h])(R(g.children[0]))}:null;}
     return out;},{k:o.k,anchor:o.anchor,titleLoose:o.titleLoose});
-  /* the badge grid as it was on the tree before (bc3dabc1's chess.jsx, trial c4d124d7c3c0; this block's own reading): [cards, grid width, first card width, first card height] */
-  const GRID_WANT={};
+  /* the badge grid as it was on the tree before (40e4fd13's chess.jsx, trial 6bd02ce3c9cc, measured 23 Dec): [cards, grid width, first card width, first card height] */
+  const GRID_WANT={kunal761:[10,339,164.5,121.1],se:[10,284,137,121.1],app:[10,339,164.5,121.1],'w761h375-bare':[10,460,225,106.5],'w761h375-insets':[10,460,225,106.5],'w812h375-bare':[10,460,225,106.5],'w812h375-insets':[10,460,225,106.5]};
   const OVONLY=(process.env.CT_G378_OVCELLS||'').split(',').filter(Boolean);
   for(const cell of OVCELLS)for(const sc of OV){if(OVONLY.length&&!OVONLY.includes(cell.tag))continue;if(ONLY.length&&!ONLY.includes('ov')&&!ONLY.includes('ov-'+sc.k))continue;
     const tag='TC-LY24k '+cell.tag+' '+sc.k;
