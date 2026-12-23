@@ -83,8 +83,8 @@ const READ=()=>{
   const tile=btns.find(x=>x.p.some(y=>y.t==='Practice your mistakes')),bril=btns.find(x=>x.p.some(y=>/ brilliant moves$/.test(y.t)));
   const dueP=tile?tile.p.find(y=>/^\d+ due today$/.test(y.t)):null;
   let st=[];try{st=JSON.parse(localStorage.getItem('ct_mymistakes')||'[]')||[];}catch(e){}
-  const pack=(x)=>x?{...R0(x.e.getBoundingClientRect()),p:x.p}:null;
-  return {games:document.querySelectorAll('[data-ct="game-row"]').length,tile:pack(tile),bril:pack(bril),due:dueP?parseInt(dueP.t,10):null,dueP:dueP||null,
+  const pack=(x)=>x?{...R0(x.e.getBoundingClientRect()),p:x.p}:null;const tb=document.querySelector('[data-ct="tabbar"]'),tq=tb&&tb.getBoundingClientRect();
+  return {rows:[...document.querySelectorAll('[data-ct="game-row"]')].slice(0,4).map(e=>e.getBoundingClientRect()).map(q=>[Math.round(q.top*10)/10,Math.round(q.bottom*10)/10]),tab:tq&&tq.height>0?tq.top:innerHeight,games:document.querySelectorAll('[data-ct="game-row"]').length,tile:pack(tile),bril:pack(bril),due:dueP?parseInt(dueP.t,10):null,dueP:dueP||null,
     sr:tile?(tile.e.textContent||'').replace(/\s+/g,' '):'',saved:st.map(c=>(c&&c.played)||'?'),again:st.map(c=>(c&&c.again)||null),vw:innerWidth,vh:innerHeight};};
 const CARD=()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
   const txt=(n)=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1){const p=c.getAttribute('data-san-piece');s+=p?p:txt(c);}});return s;};
@@ -270,6 +270,7 @@ L.run(async()=>{
     for(const want of [3,128]){
       if(want===128)await b.page.evaluate(v=>localStorage.setItem('ct_mymistakes',v),JSON.stringify(MANY));
       const r=await on(0);if(want===3&&(geo==='kunal761'||geo==='w761h375'))await b.shot('dr7-review-3-due-'+geo);
+      if(want===3)L.note(tag+': the game cards under the row stand at '+r.rows.map(x=>x.join('..')).join(', ')+', the tab bar at '+r.tab+' (gates 182 and 389 hold how many start above it)');
       const t=r.tile,q=r.dueP,nm=t&&t.p.find(x=>x.t==='Practice your mistakes');const inT=(x)=>!!x&&x.r.l>=t.l-0.5&&x.r.r<=t.r-4&&x.r.t>=t.t+0.5&&x.r.b<=t.b-0.5;
       L.say(!!t&&!!r.bril&&r.due===want,tag+': TC-DR7q DENOMINATOR with '+want+' cards due the row says "'+want+' due today" beside the Brilliant card (read: '+r.due+')',{tile:!!t,bril:!!r.bril,due:r.due,saved:r.saved.length});
       L.say(!!t&&!!q&&inT(nm)&&inT(q)&&q.lines===1&&q.fs>=12&&nm.fs>=12&&q.r.t>=nm.r.b-1.5,tag+': TC-DR7q '+want+' due: the name and the count are whole inside the card, the count on one line of '+(q&&q.fs)+' points under the name (the count '+(q&&[q.r.l,q.r.t,q.r.r,q.r.b].map(v=>v.toFixed(1)).join(' '))+' in '+(t&&[t.l,t.t,t.r,t.b].map(v=>v.toFixed(1)).join(' '))+')',{name:nm,due:q});
