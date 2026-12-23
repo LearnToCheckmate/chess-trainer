@@ -1,6 +1,6 @@
 'use strict';
 // gates/regress/433-after-a-move-the-white-bubble.js - IN TACTICS, PUZZLES AND THE MISTAKES DRILL, WHAT THE APP SAYS AFTER A MOVE OPENS IN THE
-// WHITE BUBBLE, POINTING AT THE MOVE, AND NEVER COVERS THE BOARD, A BUTTON OR THE PREVIOUS, COUNT, NEXT ROW. TC-LY26a..p, TC-LY21g3a..d.
+// WHITE BUBBLE, POINTING AT THE MOVE, AND NEVER COVERS THE BOARD, A BUTTON OR THE PREVIOUS, COUNT, NEXT ROW. TC-LY26a..p, TC-LY21g3a..d, TC-LY24e.
 //
 // WHY [batch 18 #557 B14; jobs/after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20; his 'Yes, as
 // drawn' on pictures H (upright) and H2 (sideways), Sat 19 Dec 2026]: "In Tactics, Puzzles and the mistakes drill the task stays in its card.
@@ -56,11 +56,14 @@
 //  TC-LY21g3d the more tap's room is kept on the line it ends and on no other (his pick B on card 80, which gate 175 read on the wrong-try line until that
 //           line went into the bubble): where two or more lines of the task show, each line above the last breaks where the same words break at the full
 //           width of the box (laid out beside it for the comparison). Read at 360x640, the size at which two lines show over the tap (motifs 4 and 12).
-// CT_G433_SCREENS=tactics,puzzles,drill,task and CT_G433_GEOS=kunal761,se,side-ins,side,tablet,w360 narrow a run (a subset is never the whole gate).
+//  TC-LY24e [LY24's short-phone part, the lead's ruling of 23 Dec 2026: 'The board is never covered' holds at the end of the drill too] the drill's end card is
+//           over no square of the board, its words whole, its two buttons 44 tall and under their own centres, and Go again takes it away. Read at every size of the
+//           list and at 375x667 (at 320x568 the card, 121 tall from 50, stood over rank 8 from 136 on the tree before; it is drawn compact there now).
+// CT_G433_SCREENS=tactics,puzzles,drill,task,end and CT_G433_GEOS=kunal761,se,side-ins,side,tablet,w360,w375h667 narrow a run (a subset is never the whole gate).
 // CT_G433_SHOTS=<dir> also writes a picture of each state read.
 const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');const path=require('path');const fs=require('fs');
 const INS='0,21,47,47';
-const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true},{k:'side',geo:'w812h375',side:true},{k:'tablet',geo:'w820h1180',only:['tactics']},{k:'w360',geo:'w360',only:['task']}];
+const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true},{k:'side',geo:'w812h375',side:true},{k:'tablet',geo:'w820h1180',only:['tactics']},{k:'w360',geo:'w360',only:['task']},{k:'w375h667',geo:'w375h667',only:['end']}];
 const ONLYG=(process.env.CT_G433_GEOS||'').split(',').filter(Boolean),ONLYS=(process.env.CT_G433_SCREENS||'').split(',').filter(Boolean);
 const SHOTS=process.env.CT_G433_SHOTS||'';if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
 const WHITE=/^rgb\(245, 243, 238\)$/;
@@ -238,6 +241,32 @@ const drill=async(G)=>{const P=G.k+' drill: ';const b=await LAUNCH(G,'g433-dr-'+
       L.say(!!end&&!end.bub&&!!end.show&&end.show.hit===true&&!!go&&go.hit&&!!rv&&rv.hit&&same(end.board,m0.board),P+'TC-LY26o at the end of the set its card is up with no bubble over it: '+(end?(end.bub?'the bubble is STILL OPEN':'no bubble')+', the words '+(end.show?(end.show.hit?'under their own centre':'COVERED'):'NOT DRAWN')+', Go again '+(go?(go.hit?'under its own centre':'COVERED'):'missing')+', Review '+(rv?(rv.hit?'under its own centre':'COVERED'):'missing'):'not read'),end&&{bub:end.bub&&end.bub.box,show:end.show,go,rv});}}
   L.say(b.errs.length===0,P+'TC-LY26k zero app errors',b.errs.slice(0,3));await b.close();};
 
+// ── THE END OF THE DRILL (LY24's short-phone part; the lead's ruling, 23 Dec 2026): a set of one card, solved, and Next past it. Since the count row went under the buttons
+//    the board starts at 136 at 320x568 and the end card, 121 tall from 50, stood over rank 8, the king on it included.
+const ENDREAD=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
+  const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+  const own=e=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('').replace(/\s+/g,' ').trim();
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&shown(d)).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
+  const e=[...document.querySelectorAll('div,span')].find(x=>shown(x)&&/(That's all \d+|All \d+ done)/.test(own(x)));let card=null;
+  for(let x=e&&e.parentElement;x&&x!==document.body;x=x.parentElement){const cs=getComputedStyle(x);if(parseFloat(cs.borderTopWidth)>0&&parseFloat(cs.borderTopLeftRadius)>0){card=x;break;}}
+  if(!e||!card||!g)return {board:R(g),words:null};const cq=card.getBoundingClientRect(),gq=g.getBoundingClientRect();
+  const on=[];[...g.children].filter(c=>c.tagName==='DIV').slice(0,64).forEach((c,i)=>{const q=c.getBoundingClientRect();const pts=[[q.left+q.width/2,q.top+q.height/2],[q.left+2,q.top+2],[q.right-2,q.top+2],[q.left+2,q.bottom-2],[q.right-2,q.bottom-2]];if(pts.some(([x,y])=>{const h=document.elementFromPoint(x,y);return !!h&&card.contains(h);}))on.push('abcdefgh'[i%8]+(8-Math.floor(i/8)));});
+  const rs=[...e.childNodes].filter(n=>n.nodeType===3).flatMap(n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()];}).filter(q=>q.width>0.5);
+  const btns=[...card.querySelectorAll('button')].map(x=>{const q=x.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return {n:x.getAttribute('aria-label')||(x.textContent||'').trim(),...R(x),hit:!!h&&x.contains(h),cut:x.scrollWidth>x.clientWidth+1||q.bottom>cq.bottom+0.5||q.right>cq.right+0.5};});
+  const root=document.getElementById('root');
+  return {board:R(g),card:R(card),words:own(e),lines:rs.length,whole:rs.length>0&&rs.every(q=>q.left>=cq.left-0.5&&q.right<=cq.right+0.5&&q.top>=cq.top-0.5&&q.bottom<=cq.bottom+0.5),on,over:r1(Math.max(0,Math.min(cq.right,gq.right)-Math.max(cq.left,gq.left))>0?Math.max(0,Math.min(cq.bottom,gq.bottom)-Math.max(cq.top,gq.top)):0),btns,root:[root.scrollHeight,root.clientHeight]};};
+const endcard=async(G)=>{const P=G.k+' drill end: ';const b=await LAUNCH(G,'g433-end-'+G.k,{ct_mymistakes:[DROWS[0]]});let err=null,m0=null,r=null,again=null;
+  try{await b.open();await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1300);m0=await b.page.evaluate(READ,{task:TASK3});
+    await b.move('b2','b7',300);await until(b,'🎉 The queen reaches');await b.settle(1200);await tapName(b,'Next card');await b.settle(900);r=await b.page.evaluate(ENDREAD);await shot(b,G.k+'-drill-end-card');
+    await tapName(b,'↻ Go again');await b.settle(700);again=await b.page.evaluate(ENDREAD);
+  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  L.say(!!m0&&!!m0.board&&!!r&&!!r.words&&/\d/.test(r.words)&&!err,P+'TC-LY24e PRECONDITION the one card was solved and Next brought the end card: '+(r&&r.words?'"'+r.words+'"':'NOT FOUND')+(err?' ('+err+')':''),r&&{words:r.words});
+  if(r&&r.words&&m0){
+    L.say(r.on.length===0&&r.over===0&&same(r.board,m0.board)&&r.root[0]<=r.root[1],P+'TC-LY24e the board is never covered: the end card '+pt(r.card)+' is over '+r.over+'px of the board '+pt(r.board)+' and '+r.on.length+' of its 64 squares'+(r.on.length?' ('+r.on.join(' ')+')':'')+', and the board is where it was ('+pt(m0.board)+')',{card:r.card,board:r.board,on:r.on,over:r.over});
+    L.say(r.whole&&r.btns.length===2&&r.btns.every(x=>x.h>=43.5&&x.hit&&!x.cut)&&/Go again$/.test(r.btns[0].n)&&/Review$/.test(r.btns[1].n),P+'TC-LY24e its words are whole in '+r.lines+' line(s) and its two buttons are 44 tall, whole and under their own centres: '+r.btns.map(x=>x.n+' '+x.w+'x'+x.h+(x.hit?'':' NOT HIT')+(x.cut?' CUT':'')).join(' | '),{whole:r.whole,btns:r.btns});
+    L.say(!!again&&!again.words&&same(again.board,m0.board),P+'TC-LY24e Go again takes the card away and the board has not moved ('+(again&&again.words?'STILL THERE':'gone')+')',again&&{words:again.words,board:again.board});}
+  L.say(b.errs.length===0,P+'TC-LY26k zero app errors',b.errs.slice(0,3));await b.close();};
+
 // ── LY21's THIRD GAP: Tactics' task at 320x568 (and whole at 375x761), over all 13 motifs.
 const TASKREAD=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
   const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
@@ -301,5 +330,6 @@ L.run(async()=>{
     if(on('task')&&!G.side)await task(G);
     if(on('puzzles'))await puzzles(G);
     if(on('drill'))await drill(G);
+    if(on('end'))await endcard(G);
   }
 },'433-after-a-move-the-white-bubble');
