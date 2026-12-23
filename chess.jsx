@@ -3435,7 +3435,7 @@ const EVAL_BAR_W = (inReview) => inReview ? 22 : 18;
 const TAB_RAIL_W = 62;
 // #550 AUD-H05 (P2): a locked skin opened the Account sheet with no sentence saying why, so it read as a wrong turn. The sheet now opens
 // with the reason, in the pattern the Coach lock already uses, naming the skin that was tapped.
-const SKIN_PRO_MSG=(s)=>{const pro=(typeof SKINS!=='undefined'?SKINS:[]).filter(x=>x.pro).map(x=>x.name);return s&&s.name?(s.name+' is a Pro style. Upgrade to use '+pro.join(' and ')+'.'):(pro.join(' and ')+' are Pro styles. Upgrade to use them.');};   // #550 a8: the sideways Puzzles tab rail's width
+const SKIN_PRO_MSG=(s)=>{const pro=(typeof SKINS!=='undefined'?SKINS:[]).filter(x=>x.pro).map(x=>x.name);return s&&s.name?(s.name+' is a Pro style. '+(PRO_ON_SALE?'Upgrade to use '+pro.join(' and ')+'.':PRO_NOT_YET)):(pro.join(' and ')+' are Pro styles. '+(PRO_ON_SALE?'Upgrade to use them.':PRO_NOT_YET));};   // #550 a8: the sideways Puzzles tab rail's width
 
 /* #549 item (28), jobs/one-brilliant-rule-with-its-sentence-replaces-twelve-items-2026-11-03: THE ONE BRILLIANT RULE. A move is
    Brilliant when all four hold, and this function is the one place every brilliant in the app is decided (the review label at both
@@ -5114,6 +5114,12 @@ const THEMES=[
    with no price is not drawn). Before turning it on, put the LIVE price ids and the amounts they charge in PRO_PLANS: the two below are the Stripe TEST prices. Someone who
    already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html). */
 const PRO_ON_SALE=false;
+const PRO_NOT_YET='Pro is not on sale yet.';   /* batch 18 AC8: a Pro lock says why it stopped him and never tells him to buy what he cannot */
+const COACH_PRO_MSG=PRO_ON_SALE?'That was your last free Coach preview. Unlock Pro to keep your coach.':'You have used your three free looks at the Coach. It is part of Pro. '+PRO_NOT_YET;
+/* batch 18 AC8 (jobs/friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23; his pick A on Desk question 261, the Scan pick of 21 Dec applied to the same
+   case): what only needs a sign-in opens the small pop-up Scan has (SC3) under its own title, with Sign in and Not now and no Pro card; what is part of Pro keeps the
+   Account sheet with the reason as its FIRST line (it was the last of 18, inside the Pro card). Gate 439. */
+const SIGN_ASK={scan:'Sign in to scan a board',friends:'Sign in to add friends',nearby:'Sign in to play nearby',tourney:'Sign in to join tournaments'};
 const PRO_PLANS=[
   {name:'Monthly',price:'$0.99 a month',id:'price_1Tfk6UHP2QrcLuy1Y3H5livy'},   // TEST price
   {name:'Annual',price:'$9.99 a year',id:'price_1Tfk6UHP2QrcLuy1AnEX49pe',best:true}];   // TEST price
@@ -7176,7 +7182,9 @@ function AppMain(){
     if(!ok)storageWarn('blocked');},[]);
    // {uid,name,email,photo} when signed in (deployed app only)
   const [acctOpen,setAcctOpen]=useState(false);    // account panel (opened from the Home avatar)
-  const [upgradeMsg,setUpgradeMsg]=useState('');   // upgrade-flow feedback (payments not wired yet)
+  const [upgradeMsg,setUpgradeMsg]=useState('');   // upgrade-flow feedback, inside the Pro card (Manage subscription's own answers)
+  const [acctWhy,setAcctWhy]=useState('');         // batch 18 AC8: why a Pro lock opened the Account sheet - the sheet's first line
+  const openAcct=(why)=>{setAcctWhy(why||'');setUpgradeMsg('');setAcctOpen(true);};   // the one way the sheet is opened, so a reason never outlives its door
   const [cloudAvail,setCloudAvail]=useState(false);// true when the Firebase bridge is present
   const [cloudErr,setCloudErr]=useState('');
   /* #550 SEC-15 / SEC-13: the sign-out confirm (with its 'remove my data from this device' choice, on by default) and the Delete account confirm */
@@ -7313,7 +7321,7 @@ function AppMain(){
   const [scanBest,setScanBest]=useState(null);
   const scanBestEngRef=useRef(null);const scanArmRef=useRef(false);
   const scanInputRef=useRef(null);
-  const [scanSignAsk,setScanSignAsk]=useState(false); // batch 18 SC3 (his Desk 236 A): signed out, Scan with camera opens a small pop-up instead of the Account sheet
+  const [signAsk,setSignAsk]=useState(null); // the small sign-in pop-up's title, or null: batch 18 SC3 (his Desk 236 A) for Scan with camera, AC8 (question 261 A) for Upload a photo, Friends, Play nearby and Tournaments
   const uploadInputRef=useRef(null);
   const timeCtrlRef=useRef(null);
   const [clock,setClock]=useState({w:0,b:0,run:false}); // ms remaining; run starts after move 1
@@ -11439,7 +11447,7 @@ function AppMain(){
   /* #555 B2 (job 51): the server choice. Not Pro: the Pro panel says what it is part of. Pro: the notification is asked for (only now - his
      "when they allow notifications"), the review is queued, and the waiting screen shows it with the server's progress. */
   const srvStart=async()=>{const S=srvSheet;if(!S)return;
-    if(!isPro){setSrvSheet(null);setUpgradeMsg('Reviews on the server are part of Pro: start one, close the app, and we tell you when it is ready.');setAcctOpen(true);return;}
+    if(!isPro){setSrvSheet(null);openAcct('Reviews on the server are part of Pro: start one, close the app, and we tell you when it is ready.'+(PRO_ON_SALE?'':' '+PRO_NOT_YET));return;}
     let push=false;try{push=!!(await window.CTCloud.pushEnable());}catch(e){push=false;}
     let r=null;try{r=await window.CTCloud.reviewQueue({pgn:S.pgn,lv:S.lv,title:srvTitle(S.pgn,S.meta),color:(S.meta&&S.meta.userColor)||null,acct:(S.meta&&S.meta.acctId)||null,gkey:(S.meta&&S.meta.key)||null});}catch(e){setSrvErr(srvErrText(e));return;}
     if(!r||!r.jobId){setSrvErr('The server did not answer. Review it here instead.');return;}
@@ -12223,7 +12231,7 @@ function AppMain(){
     img.src=url;
   };
   const nearbyJoin=()=>{
-    if(!cloudUser){ setUpgradeMsg('Sign in to play nearby players.'); setAcctOpen(true); return; }
+    if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(typeof navigator==='undefined'||!navigator.geolocation){ setNearbyMsg('Location is not available here. Enter your ZIP or postcode below instead.'); return; }
     setNearbyBusy(true); setNearbyMsg('Finding players near you…');
     navigator.geolocation.getCurrentPosition(async(pos)=>{
@@ -12237,7 +12245,7 @@ function AppMain(){
   };
   const nearbyJoinZip=async()=>{
     const z=nearbyZip.trim();
-    if(!cloudUser){ setUpgradeMsg('Sign in to play nearby players.'); setAcctOpen(true); return; }
+    if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(!z){ setNearbyMsg('Enter your ZIP or postcode first.'); return; }
     setNearbyBusy(true); setNearbyMsg('Turning on nearby…');
     try{
@@ -14914,7 +14922,7 @@ function AppMain(){
       {homeScreen&&(<div ref={homeScrRef} data-ct="home-scroller" style={{position:'fixed',inset:0,zIndex:500,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',padding:`max(12px,env(safe-area-inset-top,0px)) 12px max(20px,env(safe-area-inset-bottom,0px))` /* #550 FMT-A-08: the 12 gutter (was 18) */,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
         {/* #373 (audit A-04): Home had no way into the menu - every ☰ sits under this overlay (zIndex 500). Same size and row as the account button. */}
         <button data-ct="home-menu" onClick={()=>setMenuOpen(true)} aria-label="Menu and settings" title="Menu and settings" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px)',right:'calc(env(safe-area-inset-right,0px) + '+TOP_EDGE+'px)',zIndex:6,fontSize:20}}>☰{/* #550 FMT-A-02: the standard 44x44 corner button (fill, border, radius 12). #550 helper B (docs/movement-check-2026-11-12 MOV-09, jobs/movement-check-2026-11-12): it sits in the SAME corner as on every tab screen (TOP_Y, TOP_EDGE) - at 15 from the top and 71 from the right it jumped 13px down and 63px left on every switch between Home and a tab; the account button moves to its left */}</button>
-        <button onClick={()=>{setUpgradeMsg('');setAcctOpen(true);}} title={cloudUser?'Account':'Sign in'} style={{position:'fixed',top:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px)',right:'calc(env(safe-area-inset-right,0px) + '+(TOP_EDGE+TOP_SZ+8)+'px)' /* #550 helper B MOV-09: left of the menu, centred on the same row. #550 lead (checker seat 2's GAP on notices-cut): its top at TOP_Y, the menu's own top, not TOP_Y-1 - the circle's top pixel sat under the 2px offline edge (top:env, height 2) on every device. It stays 46 (gate 49 TC-HM-028), so its centre is 1px below the menu's */,zIndex:6,width:46,height:46,borderRadius:'50%',padding:0,overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',background:cloudUser?'rgba(var(--acr),.18)':'rgba(255,255,255,.08)',border:'2px solid rgba(var(--acr),.55)',cursor:'pointer',boxShadow:'0 3px 10px rgba(0,0,0,.4)'}}>{cloudUser&&cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span style={{fontSize:22,lineHeight:1}}>{cloudUser?'👤':'👋'}</span>}</button>
+        <button onClick={()=>openAcct('')} title={cloudUser?'Account':'Sign in'} style={{position:'fixed',top:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px)',right:'calc(env(safe-area-inset-right,0px) + '+(TOP_EDGE+TOP_SZ+8)+'px)' /* #550 helper B MOV-09: left of the menu, centred on the same row. #550 lead (checker seat 2's GAP on notices-cut): its top at TOP_Y, the menu's own top, not TOP_Y-1 - the circle's top pixel sat under the 2px offline edge (top:env, height 2) on every device. It stays 46 (gate 49 TC-HM-028), so its centre is 1px below the menu's */,zIndex:6,width:46,height:46,borderRadius:'50%',padding:0,overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',background:cloudUser?'rgba(var(--acr),.18)':'rgba(255,255,255,.08)',border:'2px solid rgba(var(--acr),.55)',cursor:'pointer',boxShadow:'0 3px 10px rgba(0,0,0,.4)'}}>{cloudUser&&cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span style={{fontSize:22,lineHeight:1}}>{cloudUser?'👤':'👋'}</span>}</button>
         {homePh.gaps&&!hb&&!hLand&&!hSide&&(<style data-ct="home-spread">{homePh.gaps.map((v,i)=>'[data-ct="home-col"]>:nth-child('+(i+2)+'){margin-top:'+v+'px!important}').join('')+'[data-ct="home-col"]>*{margin-bottom:0!important}[data-ct="home-col"]>:first-child{margin-top:0!important}'}</style>)}{/* #553: the even spread (homePh); each gap as measured or raised, never lowered */}
         <div data-ct="home-col" data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...(((hbig||homeFit.compact)&&!hLand&&!hSide&&hb&&homeFit.z<1)?{zoom:homeFit.z}:null),...((!hb&&!hLand&&!hSide&&homePh.z<1)?{zoom:homePh.z}:null)}}>
           {hSide?null:(!hbig&&!hLand)?(<div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={'p'+introN} big={false} compact={true} force={introN>0}/></div>):(<><div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={introN} big={hbig} compact={hLand} force={introN>0}/></div>
@@ -14947,7 +14955,7 @@ function AppMain(){
               </div>);}
 
             return null;})();
-            const _coachline=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const atRisk=daily&&daily.date===dstr(_yd)&&(daily.streak||0)>=1&&!streakDismiss;const txt=atRisk?('Streak at risk - do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):(_coachRec?_coachRec.msg:'Your coach is ready');return(<button data-fix44="1" onClick={()=>{if(atRisk){setStreakDismiss(true);return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{setUpgradeMsg('That was your last free Coach preview. Unlock Pro to keep your coach.');setAcctOpen(true);}}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,color:'rgba(255,255,255,.78)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{txt}</span><span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span></button>);})();
+            const _coachline=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const atRisk=daily&&daily.date===dstr(_yd)&&(daily.streak||0)>=1&&!streakDismiss;const txt=atRisk?('Streak at risk - do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):(_coachRec?_coachRec.msg:'Your coach is ready');return(<button data-fix44="1" onClick={()=>{if(atRisk){setStreakDismiss(true);return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,color:'rgba(255,255,255,.78)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{txt}</span><span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span></button>);})();
               /* THE ONE TODAY CARD (#550, the ruling above): 3 a day - the day's lesson and two puzzles, a dot each - with his streak on the same card and
                  Next, which goes to the next undone item (the lesson, or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
                  third line keeps answer a31 (Kunal, 11 Nov 2026: 'any one lesson or puzzle keeps the streak ... so all three read as a bonus'). */
@@ -14980,7 +14988,7 @@ function AppMain(){
               </button>);})}
           </div>);
             const _coach=(()=>{const cn=coachNudge();return(
-            <div onClick={()=>{if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{setUpgradeMsg('That was your last free Coach preview. Unlock Pro to keep your coach.');setAcctOpen(true);}}} style={{marginTop:16,width:'100%',display:'flex',alignItems:'center',gap:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'12px 13px',boxShadow:SHADOW_BOX,cursor:'pointer'}}>
+            <div onClick={()=>{if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}}} style={{marginTop:16,width:'100%',display:'flex',alignItems:'center',gap:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'12px 13px',boxShadow:SHADOW_BOX,cursor:'pointer'}}>
               <Coach size={46} accent="var(--ac)" style={coachStyle}/>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:wide?'clamp(15px,1.7vw,17px)':'clamp(13.5px,2.9vw,15px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase'}}>Your coach</div>
@@ -15301,7 +15309,7 @@ function AppMain(){
           <div style={{position:'relative',width:96,height:96,borderRadius:26,display:'flex',alignItems:'center',justifyContent:'center',fontSize:52,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 6px 0 rgba(0,0,0,.28),0 14px 26px rgba(180,83,9,.5),inset 0 2px 0 rgba(255,255,255,.45)'}}>🧩<span style={{position:'absolute',right:-6,bottom:-6,width:34,height:34,borderRadius:'50%',background:'#191622',border:'2px solid #f0d48a',display:'flex',alignItems:'center',justifyContent:'center',fontSize:17}}>🔒</span></div>
           <div style={{fontFamily:"var(--head)",fontSize:'clamp(24px,6vw,32px)',fontWeight:700,color:'#fff',marginTop:18}}>Puzzles is a Pro feature</div>
           <div style={{fontSize:'clamp(14px,3vw,15px)',color:'rgba(255,255,255,.6)',lineHeight:1.5,marginTop:8,maxWidth:340}}>Unlock 890 tactical puzzles and the full training roadmap with Chess Trainer Pro.</div>
-          <button onClick={()=>{setUpgradeMsg('');setAcctOpen(true);}} style={{marginTop:22,padding:'13px 24px',borderRadius:13,background:'linear-gradient(150deg,#f0d48a,#caa24c)',border:'1px solid #f0d48a',color:'#2a2010',cursor:'pointer',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',boxShadow:'0 4px 0 rgba(0,0,0,.25),0 9px 18px rgba(201,162,76,.45)'}}>⚜️ Upgrade to Pro</button>
+          <button onClick={()=>openAcct('')} style={{marginTop:22,padding:'13px 24px',borderRadius:13,background:'linear-gradient(150deg,#f0d48a,#caa24c)',border:'1px solid #f0d48a',color:'#2a2010',cursor:'pointer',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',boxShadow:'0 4px 0 rgba(0,0,0,.25),0 9px 18px rgba(201,162,76,.45)'}}>⚜️ Upgrade to Pro</button>
           <button onClick={()=>setHomeScreen(true)} style={{marginTop:12,padding:'9px 18px',borderRadius:11,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.78)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>‹ Back to Home</button>
         </div>
       </div>)}
@@ -15386,8 +15394,8 @@ function AppMain(){
             :(<div style={{padding:'10px 13px',borderRadius:12,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',fontSize:'clamp(14px,2.6vw,14px)',color:'var(--ac2)',lineHeight:1.45}}>♟ Continuing from your reviewed position. You'll play <b>{pColor==='w'?'White':'Black'}</b> (the side to move): switch the color below if you'd rather take the other side.</div>))}
           <div style={_sg(2)}>
             <div style={{display:'flex',gap:10}}>
-              <button data-ct="scan-camera" className="ct-hit44" onClick={()=>{ setScanMsg(''); setScanAsk(null); if(!cloudUser){ setScanSignAsk(true); return; } if(scanInputRef.current) scanInputRef.current.click(); }} disabled={scanBusy} style={{flex:1,minWidth:0,padding:_tight?'9px 10px':'13px 10px',borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>📷 Scan with camera</button>
-              <button data-ct="scan-upload" className="ct-hit44" onClick={()=>{ setScanMsg(''); setScanAsk(null); if(!cloudUser){ setUpgradeMsg('Sign in to read a board.'); setAcctOpen(true); return; } if(uploadInputRef.current) uploadInputRef.current.click(); }} disabled={scanBusy} style={{flex:1,minWidth:0,padding:_tight?'9px 10px':'13px 10px',borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>🖼 Upload a photo</button>
+              <button data-ct="scan-camera" className="ct-hit44" onClick={()=>{ setScanMsg(''); setScanAsk(null); if(!cloudUser){ setSignAsk(SIGN_ASK.scan); return; } if(scanInputRef.current) scanInputRef.current.click(); }} disabled={scanBusy} style={{flex:1,minWidth:0,padding:_tight?'9px 10px':'13px 10px',borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>📷 Scan with camera</button>
+              <button data-ct="scan-upload" className="ct-hit44" onClick={()=>{ setScanMsg(''); setScanAsk(null); if(!cloudUser){ setSignAsk(SIGN_ASK.scan); return; } if(uploadInputRef.current) uploadInputRef.current.click(); }} disabled={scanBusy} style={{flex:1,minWidth:0,padding:_tight?'9px 10px':'13px 10px',borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>🖼 Upload a photo</button>
             </div>
             <input ref={scanInputRef} type="file" accept="image/*" capture="environment" onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanBoardFile(f);}} style={{display:'none'}}/>
             <input ref={uploadInputRef} type="file" accept="image/*" onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanBoardFile(f);}} style={{display:'none'}}/>
@@ -15458,7 +15466,7 @@ function AppMain(){
             </div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8,marginTop:8}}>
               {[{k:'friends',ic:'👥',t:'Friends',tint:['#0ea5e9','#0369a1']},{k:'nearby',ic:'📍',t:'Play nearby',tint:['#10b981','#047857']},{k:'tourney',ic:'🏆',t:'Tournaments',tint:['#eab308','#a16207']}].map(o=>(
-                <button key={o.k} onClick={()=>{ setSoonMsg(''); if(o.k==='tourney'){ if(!cloudUser){ setUpgradeMsg('Sign in to join tournaments.'); setAcctOpen(true); return; } setTourMsg(''); setTourSel(null); setTourView('list'); setTourOpen(true); return; } if(!cloudUser){ setUpgradeMsg(o.k==='nearby'?'Sign in to play nearby players.':'Sign in to use friends.'); setAcctOpen(true); return; } if(o.k==='friends'){ setFriendMsg(''); setFriendsOpen(true); } else { setNearbyMsg(''); setNearbyOpen(true); } }} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:_sw2?4:2,padding:_sw2?'8px 4px':'6px 4px',borderRadius:12,cursor:'pointer',background:'rgba(255,255,255,.05)',border:'1.5px solid rgba(255,255,255,.14)',color:'rgba(255,255,255,.62)',position:'relative'}}>
+                <button key={o.k} onClick={()=>{ setSoonMsg(''); if(!cloudUser){ setSignAsk(SIGN_ASK[o.k]); return; } if(o.k==='tourney'){ setTourMsg(''); setTourSel(null); setTourView('list'); setTourOpen(true); return; } if(o.k==='friends'){ setFriendMsg(''); setFriendsOpen(true); } else { setNearbyMsg(''); setNearbyOpen(true); } }} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:_sw2?4:2,padding:_sw2?'8px 4px':'6px 4px',borderRadius:12,cursor:'pointer',background:'rgba(255,255,255,.05)',border:'1.5px solid rgba(255,255,255,.14)',color:'rgba(255,255,255,.62)',position:'relative'}}>
                   {o.soon&&<span style={{position:'absolute',top:6,right:8,fontSize:12,fontWeight:800,letterSpacing:.5,color:'var(--acInk,#0b0d10)',background:'var(--acf)',borderRadius:6,padding:'1px 6px'}}>SOON</span>}
                   <span style={{width:_sw2?46:32,height:_sw2?46:32,borderRadius:_sw2?13:11,display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,background:`linear-gradient(150deg,${o.tint[0]},${o.tint[1]})`,border:SK.trim?`1.5px solid ${SK.trim}`:'none',boxShadow:`0 3px 0 rgba(0,0,0,.22),0 6px 12px ${o.tint[1]}55,inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.22)`,opacity:.92}}>{o.ic}</span>
                   <span style={{fontSize:'clamp(14px,2.6vw,14px)',fontWeight:700}}>{o.t}</span>
@@ -15593,6 +15601,7 @@ function AppMain(){
             <span style={SHEET_TITLE}>Account</span>
             <button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setAcctOpen(false)} style={SHEET_X}>✕</button>
           </div>
+          {acctWhy&&!outAsk&&!delAsk&&<div data-ct="acct-why" style={{padding:'0 2px 12px',fontSize:'clamp(15px,3.2vw,15px)',fontWeight:700,color:'#f0d48a',lineHeight:1.45}}>{acctWhy}</div>}
           {cloudUser?(
             <div style={{display:'flex',alignItems:'center',gap:12,padding:'4px 2px 14px'}}>
               {cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:52,height:52,borderRadius:'50%',flexShrink:0,border:'2px solid rgba(var(--acr),.5)'}}/>:<span style={{fontSize:40,flexShrink:0}}>👤</span>}
@@ -15652,11 +15661,11 @@ function AppMain(){
           </div>}
         </div>
       </div>)}
-      {scanSignAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>setScanSignAsk(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
-        <div data-ct="scan-signin" role="dialog" aria-label="Sign in to scan a board" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
-          <div style={{...SHEET_TITLE,marginBottom:14,lineHeight:1.3}}>Sign in to scan a board</div>
-          <button data-ct="scan-signin-go" onClick={()=>{setScanSignAsk(false);setUpgradeMsg('');setAcctOpen(true);}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>
-          <button data-ct="scan-signin-no" onClick={()=>setScanSignAsk(false)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
+      {signAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>setSignAsk(null)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+        <div data-ct="scan-signin" role="dialog" aria-label={signAsk} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+          <div style={{...SHEET_TITLE,marginBottom:14,lineHeight:1.3}}>{signAsk}</div>
+          <button data-ct="scan-signin-go" onClick={()=>{setSignAsk(null);openAcct('');}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>
+          <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
         </div>
       </div>)}
       {fbOpen&&(<div onClick={()=>setFbOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
@@ -15688,7 +15697,7 @@ function AppMain(){
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}><span style={SHEET_TITLE}>🎭 Style</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setSkinOpen(false)} style={SHEET_X}>✕</button></div>
           <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.55)',marginBottom:11,lineHeight:1.45}}>Fonts, icons and piece finish. Your colors stay separate.</div>
           <div style={{display:'flex',flexDirection:'column',gap:9}}>
-            {SKINS.map((s,i)=>{const on=skin===i;const lock=s.pro&&!isPro;return(<button key={s.key} onClick={()=>{if(lock){setSkinOpen(false);setUpgradeMsg(SKIN_PRO_MSG(s));setAcctOpen(true);}else setSkin(i);}} style={{display:'flex',alignItems:'center',gap:12,width:'100%',padding:'11px 12px',borderRadius:13,background:on?'rgba(var(--acr),.16)':'rgba(255,255,255,.04)',border:on?'1.5px solid var(--ac)':'1.5px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left',opacity:lock?.85:1}}>
+            {SKINS.map((s,i)=>{const on=skin===i;const lock=s.pro&&!isPro;return(<button key={s.key} onClick={()=>{if(lock){setSkinOpen(false);openAcct(SKIN_PRO_MSG(s));}else setSkin(i);}} style={{display:'flex',alignItems:'center',gap:12,width:'100%',padding:'11px 12px',borderRadius:13,background:on?'rgba(var(--acr),.16)':'rgba(255,255,255,.04)',border:on?'1.5px solid var(--ac)':'1.5px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left',opacity:lock?.85:1}}>
               <span style={{flexShrink:0,display:'flex',gap:4,fontSize:19,lineHeight:1}}><span>{s.icons.learn}</span><span>{s.icons.play}</span></span>
               <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontFamily:s.font,fontSize:'clamp(15px,3.8vw,18px)',fontWeight:700,color:'#fff'}}>{s.name}</span><span style={{display:'block',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.6)'}}>{s.blurb}</span></span>
               {lock&&<span style={{flexShrink:0,fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:'#2a2010',background:'#f0d48a',borderRadius:8,padding:'2px 7px'}}>PRO</span>}
@@ -15837,7 +15846,7 @@ function AppMain(){
                 <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflowWrap:'anywhere'}}>{cloudUser.email}{cloudUser.email?' · ':''}<span style={{whiteSpace:'nowrap'}}>☁ synced</span></div>
               </div>
             </div>
-              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);setAcctOpen(true);}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
+              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
             </div>
           ):(<>
             <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
