@@ -131,7 +131,7 @@ async function vsComputer(geo,arms,id){
       await b.page.clock.runFor(4000);await b.settle(400);const r2=await read(b);
       L.say(r2.elo===String(elo),T+'the computer\'s strength '+(left?'is unchanged':'goes down as after any loss')+' ('+e0+' to '+r2.elo+')',{from:e0,to:r2.elo,want:elo});
       const want=left?('Draw \u00b7 Time ran out, but '+who+' has '+left):'Time! \u00b7 You lose';
-      if(geo!=='w1280h800'||r2.line&&/Time/.test(r2.line.t))L.say(!r2.card&&!!r2.line&&r2.line.t===want&&!r2.line.cut&&r2.line.op===1,T+'and when the card has gone the line above the board says it, whole',{line:r2.line,card:r2.card&&r2.card.t});
+      if(L.GEOS[geo].w<1024||r2.line&&/Time/.test(r2.line.t))L.say(!r2.card&&!!r2.line&&r2.line.t===want&&!r2.line.cut&&r2.line.op===1,T+'and when the card has gone the line above the board says it, whole',{line:r2.line,card:r2.card&&r2.card.t});
       else L.note(T+'sideways the line keeps the strength; the result is the card (Desk 233 B): '+JSON.stringify(r2.line&&r2.line.t));
     }catch(e){L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice(0,200));}
     L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));
