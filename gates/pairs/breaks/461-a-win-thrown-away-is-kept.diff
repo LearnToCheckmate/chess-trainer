@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index c91897dc..95d288c6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11883,5 +11883,5 @@ function AppMain(){
+       let K0=null,T=null;if(_exact){T=await bnReady();if(!live())return;}
+       if(T){const p0=bnPlies(T,g.board,_op.side);K0=p0<255?(p0+1)/2:null;await new Promise(z=>setTimeout(z,STAGE_MS));if(!live())return;
+-        const a=bnAnswer(T,ng);search=async()=>{if(!a)return null;const h=a.plies<255?bnHint(T,makeMove(ng,a.mv)):null;return {pv:[_mvUci(a.mv)].concat(h?[_mvUci(h)]:[]),sc:a.plies<255?{mate:-(a.plies+1)/2,cp:null}:{mate:null,cp:0}};};}
++        const a=bnAnswer(T,ng);search=async()=>{if(!a)return null;const h=a.plies<255?bnHint(T,makeMove(ng,a.mv)):null;return {pv:[_mvUci(a.mv)].concat(h?[_mvUci(h)]:[]),sc:a.plies<255?{mate:-(a.plies+1)/2,cp:null}:null};};}
+       let J=null;try{J=await freeJudge(T?null:F.K,search,FREE_MS,FREE_MAXMOVES-n);}catch(e){J=null;}
+       if(!live())return;

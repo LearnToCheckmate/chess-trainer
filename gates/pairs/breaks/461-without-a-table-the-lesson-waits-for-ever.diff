@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index c91897dc..e984104c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10159,5 +10159,5 @@ function AppMain(){
+        note says so; if it cannot be made the lesson plays its one fixed line, as it did before. */
+     if(op&&op.defender==='exact'&&freeRef.current.on&&!BN){const tok=freeTokRef.current;freeSet({busy:true});setOpenMsg('The king is getting ready\u2026');
+-      bnReady().then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;if(t)freeSet({busy:false});else freeSet(FREE0);setOpenMsg(t?_opens:'');repaint();});}
++      bnReady().then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;freeSet({busy:!t});if(t)setOpenMsg(_opens);repaint();});}
+     setGame(g);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
+   };

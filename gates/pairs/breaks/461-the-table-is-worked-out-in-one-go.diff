@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index c91897dc..9f710be7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -231,5 +231,5 @@ function* bnTable(){
+ const BN_SLICE_MS=10;let BN=null,BN_P=null;   // the table, and the promise of it while it is being worked out
+ function bnReady(){if(BN)return Promise.resolve(BN);
+-  if(!BN_P)BN_P=new Promise((ok,no)=>{const it=bnTable();const slice=()=>{try{const t=performance.now();let r;do{r=it.next();}while(!r.done&&performance.now()-t<BN_SLICE_MS);if(r.done){BN=r.value;ok(BN);}else setTimeout(slice,0);}catch(e){no(e);}};setTimeout(slice,0);}).catch(()=>{BN_P=null;return null;});
++  if(!BN_P)BN_P=new Promise((ok,no)=>{const it=bnTable();const slice=()=>{try{const t=performance.now();let r;do{r=it.next();}while(!r.done);if(r.done){BN=r.value;ok(BN);}else setTimeout(slice,0);}catch(e){no(e);}};setTimeout(slice,0);}).catch(()=>{BN_P=null;return null;});
+   return BN_P;}
+ /* the table read on a board: plies to mate with the learner (colour att) to move, 255 when there is no forced mate */

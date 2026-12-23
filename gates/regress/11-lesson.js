@@ -683,7 +683,7 @@ L.run(async()=>{
            clientHeight. The clause text is read from window.CTLESSONS (the note must CONTAIN it), so a note edit that drops the clause goes red
            here as 'clause not found' rather than passing over nothing. */
         const M058=[['Back-Rank Mate',1,"Make 'luft' (a flight square) with a pawn move"],['King & Queen Mate',9,'The method: box it in, bring your king, and mate on the edge.'],
-          ['Queen vs Pawn',11,'Check, freeze the pawn, king up: it beats a knight- or center-pawn.'],['Bishop & Knight Mate',31,"Mate only in the corner of your bishop's color."],
+          ['Queen vs Pawn',11,'Check, freeze the pawn, king up: it beats a knight- or center-pawn.'],['Bishop & Knight Mate',43,"This mate can be forced only in a corner of your bishop's color."],   // batch 18 LS17: the demo is a new line of 43 plies
           ['Rook vs Pawn',3,'A rook beats a runaway pawn if your king is close enough to help.']];
         const mc=await b.page.evaluate((M)=>{const box=document.querySelector('[data-ct="lesson-note"]');const sc=box&&box.firstElementChild;if(!sc)return null;
           const cs=getComputedStyle(sc);const w0=sc.clientWidth-(parseFloat(cs.paddingRight)||0);const h=sc.clientHeight;
