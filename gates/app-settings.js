@@ -22,15 +22,26 @@
 //   <file>.tpl under site/, store/, android/ or ios/, for a file that cannot carry a mark (JSON, XML, Gradle, YAML, text): {{name}}, or
 //     {{package|the words to write while it is empty}}. <file>, beside it, is written from it.
 //
-// THE VALUES: name, shortName, address (whole, ending in /), seller, email, package. Made from them: NAME (capitals), host (the address as people
+// THE VALUES: name, shortName, address (whole, ending in /), seller, email, package; and formerAddress, which is empty until the app has moved. Made from them: NAME (capitals), host (the address as people
 //   read it: no https://, no last /), and in .html only: logo (the wordmark in its two colours, its words run together), logoLines (the same with its
 //   words apart, for two lines) and mailto (the email as a link).
 //
 // AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-gap words, or
 //   "[to be filled in before the store opens]", and carries class ph, the colour the pages mark a gap with; an attribute that needs it is left out.
+//
+// MOVING TO A NEW ADDRESS (WB4, seat B12; story US-R327; gate 514). A phone keeps what the app has saved under the address it was saved at, so a new address opens empty. The way over is
+// built (chess.jsx, search MOVE) and off: it is on when address is the new one and formerAddress the one before. write refuses a new address that says neither the former one nor "none".
+//   1. The new address must answer on its own, beside the old one. A custom domain on this repository's own GitHub Pages does not do: GitHub then sends every visit of the old
+//      address on to the new one, no page of ours opens there again, and what was saved there cannot be reached by anybody.
+//   2. His part, before the switch: the new address in Firebase, Authentication, Settings, Authorized domains (and in the API key's own list of websites, where it has one). Without it
+//      nobody can sign in at the new address.
+//   3. The new address must not send the header Cross-Origin-Opener-Policy: same-origin: it parts the new page from the one that opened it, and only the way by file is left.
+//   4. The same build goes to both addresses, and the old one stays up for as long as people may still come there.
+//   An icon on a Home Screen keeps opening the old address for ever. On an iPhone it has a store of its own, so its owner saves a file there, adds the new address from Safari, and
+//   picks the file up in the new icon; the app tells him the three steps. Signed in, his account brings lessons, ratings and lists by itself.
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const KEYS=['name','shortName','address','seller','email','package'];
+const KEYS=['name','shortName','address','seller','email','package'],MOVED='formerAddress';   // MOVED: the one value that is allowed to be missing
 const GAP='[to be filled in before the store opens]';
 const PLAN_PAGES=['chess-tracker.html','chess-tracker.template.html'];   // gen_tracker.py's page about the project, not the app
 const FOLDERS=['site','store','android','ios'];                          // read when they are there
@@ -43,11 +54,13 @@ function read(file){
   try{S=JSON.parse(fs.readFileSync(file,'utf8'));}catch(e){throw new Error(name+' cannot be read: '+e.message);}
   const bad=[];
   for(const k of KEYS)if(typeof S[k]!=='string')bad.push('"'+k+'" is missing or is not text');
-  for(const k of Object.keys(S))if(!KEYS.includes(k))bad.push('"'+k+'" is not one of its six values');
+  if(S[MOVED]===undefined)S[MOVED]='';
+  for(const k of Object.keys(S))if(!KEYS.includes(k)&&k!==MOVED)bad.push('"'+k+'" is not one of its values');
   if(!bad.length){
-    for(const k of KEYS)if(S[k]!==S[k].trim()||/[\u0000-\u001f\u2028\u2029]/.test(S[k]))bad.push('"'+k+'" has a space at an end or a line break in it');
+    for(const k of KEYS.concat(MOVED))if(typeof S[k]!=='string')bad.push('"'+k+'" is not text');else if(S[k]!==S[k].trim()||/[\u0000-\u001f\u2028\u2029]/.test(S[k]))bad.push('"'+k+'" has a space at an end or a line break in it');
     for(const k of ['name','shortName','address'])if(!S[k])bad.push('"'+k+'" is empty: the app cannot do without it');
-    if(S.address&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[A-Za-z0-9._~-]+)*\/$/.test(S.address))bad.push('"address" is not of the form https://name.example/ or https://name.example/path/, with the / at the end');
+    for(const k of ['address',MOVED])if(S[k]&&!(k===MOVED&&S[k]==='none')&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[A-Za-z0-9._~-]+)*\/$/.test(S[k]))bad.push('"'+k+'" is not of the form https://name.example/ or https://name.example/path/, with the / at the end');
+    if(S[MOVED]&&S[MOVED]===S.address)bad.push('"'+MOVED+'" is the address itself: it is the one the app had before, or empty, or none');
     if(S.email&&!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(S.email))bad.push('"email" is not an email address');
     if(S.package&&!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(S.package))bad.push('"package" is not of the form com.example.app (small letters, digits and _)');
   }
@@ -55,6 +68,9 @@ function read(file){
   return S;
 }
 const emptyKeys=(S)=>KEYS.filter(k=>!S[k]);
+// the address this tree was last filled with, when the settings file now names another and does not say what becomes of what people have saved at the first
+function movedWithoutAWord(root,S){let was='';try{const m=/^const APP_SET=(\{.*\});[ \t]*\/\/ app-settings\.json/m.exec(fs.readFileSync(path.join(root,'chess.jsx'),'utf8'));was=m?JSON.parse(m[1]).address:'';}catch(e){}
+  return (was&&was!==S.address&&S[MOVED]!==was&&S[MOVED]!=='none')?was:null;}
 function values(S){return Object.assign({},S,{NAME:S.name.toUpperCase(),host:S.address.replace(/^https:\/\//,'').replace(/\/$/,'')});}
 
 // ── ONE FILE OF EACH KIND ──────────────────────────────────────────────────────────────────────────────────────
@@ -151,7 +167,7 @@ function pictureOld(root){
 const EMPTY_WORDS={seller:'the seller\'s name',email:'the support email',package:'the package name for the stores'};
 function sayEmpty(S){const e=emptyKeys(S);return e.length?'Still his to fill in: '+e.map(k=>EMPTY_WORDS[k]+' ("'+k+'")').join(', ')+'. Pages mark the place; nothing invents it.':'Nothing is empty.';}
 
-module.exports={KEYS,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,pngText,pictureOld};
+module.exports={KEYS,MOVED,movedWithoutAWord,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,pngText,pictureOld};
 
 if(require.main===module){
   const root=path.resolve(__dirname,'..'),a=process.argv.slice(2),cmd=a[0];
@@ -159,6 +175,8 @@ if(require.main===module){
   try{
     if(cmd==='write'||cmd==='check'){
       const S=read(path.join(root,'app-settings.json'));const rows=compute(root,S),old=rows.filter(r=>!r.ok);
+      const was=cmd==='write'?movedWithoutAWord(root,S):null;
+      if(was)throw new Error('the address changes from '+was+' to '+S.address+'. What people have saved stays at the first one unless the app is told: write "'+MOVED+'": "'+was+'" in app-settings.json (gates/app-settings.js, MOVING TO A NEW ADDRESS), or "none" to leave it behind on purpose');
       if(cmd==='write'){for(const r of old)fs.writeFileSync(path.join(root,r.file),r.text);
         console.log('app-settings: '+(old.length?'wrote '+old.map(r=>r.file).join(', '):'every file already says what app-settings.json says')+' ('+rows.length+' files, '+rows.reduce((s,r)=>s+r.marks,0)+' places)');}
       else if(old.length){console.log('OUT OF DATE: '+old.map(r=>r.file).join(', ')+(old.length>1?' do':' does')+' not say what app-settings.json says. Run: node gates/app-settings.js write');process.exitCode=1;}

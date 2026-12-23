@@ -5,7 +5,7 @@ const BUILD_INFO = (typeof __BUILD__ !== "undefined") ? __BUILD__ : null;
 /* WB1 (batch 18; jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23): THE APP'S NAME AND ADDRESS ARE IN ONE PLACE, app-settings.json at the root of the
    repository, and gates/app-settings.js writes the next line from it on every build. Never change it here, and never type the name or the address anywhere else in the app
    (gate 516 refuses it): use APP_SET.name, and APP_SET.address, which ends in a slash. seller, email and package stay empty until Kunal gives them. */
-const APP_SET={"name":"Chess Trainer","shortName":"Chess","address":"https://learntocheckmate.github.io/chess-trainer/","seller":"","email":"","package":""};   // app-settings.json
+const APP_SET={"name":"Chess Trainer","shortName":"Chess","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"","package":""};   // app-settings.json
 const APP_FILE=APP_SET.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';   // the name as the start of a file's name
 const appNameFs=(f)=>APP_SET.name.length>14?'calc('+f+' * '+(14/APP_SET.name.length).toFixed(3)+')':f;   // Home's wide title: a name longer than 14 letters is drawn smaller, to stay on its one line
 /* #550 wording check TXT-01..04 (Kunal "Batch 10"; run-answers a43): the four legal pages still carry marked placeholders (contact email,
@@ -1122,6 +1122,73 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
 }
 // one value as a pull leaves it on this phone: the text to store, or null to keep this phone's own (AC12, rule 2: in the app's form before and after)
 const syncOne=(k,lv,cv,lm,cm,mm,who)=>{const c=cv==null?null:syncForm(k,storeFit(k,String(cv)));if(c==null||(c===lv&&!SYNC_SETS[k]&&k!=='ct_accts'))return null;const r=syncForm(k,syncMerge(k,lv,c,lm,cm,mm,who));return r===lv?null:r;};
+/* WB4 (batch 18, B12; story US-R327; jobs/moving-to-a-new-address-keeps-saved-progress-2026-12-23): MOVING TO A NEW ADDRESS KEEPS WHAT HE HAS SAVED. A browser keeps what a site
+   stores under the site's address, so the same app at a new address opens empty. app-settings.json holds the app's address and, once it has moved, its former one. Today there is no
+   former one: MOVE is {} and nothing of this is reached. On a page that runs anywhere else than at one of the two (a trial, a local copy) it is {} too.
+     AT THE FORMER ADDRESS (MOVE.to) the app says once "We have a new home" (MoveOut), and one tap opens the new address and hands over every stored value and every imported game.
+       Nothing is changed or deleted there, so a hand over that breaks off costs nothing, and it can be done as often as he likes (the menu, More settings).
+     AT THE NEW ADDRESS (MOVE.from) the page that tap opens is MoveIn and not the app: it asks the page that opened it, takes an answer from the former address and from nobody else,
+       checks that it came whole (moveRead), joins it with what is here (moveJoin), and only then writes and starts the app.
+     THE ICON ON AN IPHONE'S HOME SCREEN keeps a store that no other page reaches, not even the same address in Safari. There the same text goes through a file: he saves it, and
+       picks it up in the new icon.
+   WHO WINS (moveJoin): what the account keeps too is joined by the account's own rules, syncOne, with the change times of both (claude/agents/ACCOUNT-MERGE-RULES.md), so what he did
+   last at either address stands, and nothing he earned is lost. What only this device keeps is put together, the copy that is here first: stored reviews, pasted games, places.
+   Settings nobody times (the colours, the graph's size) come along the first time and are this address's own after that. */
+const moveDir=(u)=>{try{const x=new URL(u);return x.origin+x.pathname.replace(/[^/]*$/,'');}catch(e){return '';}};
+const MOVE=(()=>{try{const to=APP_SET.address,from=APP_SET.formerAddress;if(!/^http/.test(from)||from===to)return {};const here=moveDir(window.location.href);return here===from?{to}:here===to?{from}:{};}catch(e){return {};}})();
+const moveHost=(u)=>String(u||'').replace(/^https?:\/\//,'').replace(/\/$/,'');
+const moveOrigin=(u)=>{try{return new URL(u).origin;}catch(e){return '';}};
+const MOVE_OUT_K='ct_moved',MOVE_IN_K='ct_movedin',MOVE_LATE_MS=15000;   // what each address remembers of it: when it was said and handed over; when it last arrived
+const moveKey=(k)=>(/^(ct_[A-Za-z0-9_]+|chesstrainer\.[a-z0-9.]+)$/.test(k)||STORE_ASIDE.test(k))&&!/^ct_(moved|movedin|errrow|signin_redirect|galaside|acctforget|probe_.*)$/.test(k);
+const moveKeys=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&moveKey(k))o[k]=localStorage.getItem(k);}return o;};
+async function moveGames(){const db=await acctIdbOpen();if(!db)return null;return new Promise(res=>{try{const out={},tx=db.transaction(ACCT_IDB_OS,'readonly'),rq=tx.objectStore(ACCT_IDB_OS).openCursor();
+  rq.onsuccess=()=>{const c=rq.result;if(c){out[String(c.key)]=c.value;c.continue();}};tx.oncomplete=()=>res(out);tx.onerror=()=>res(null);tx.onabort=()=>res(null);}catch(e){res(null);}});}
+const moveSum=(t)=>{let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=((a*33)^c)>>>0;b=((b*31)^c)>>>0;}return t.length+'.'+a.toString(36)+'.'+b.toString(36);};
+// everything of this address as one text, the same for the other page and for the file: a first line that says what it is and its sum, then the store
+async function movePack(){const games=(await moveGames())||{};acctFqLoad().forEach(id=>{delete games[id];});   // an account he has taken off, whose games could not be deleted yet
+  const b=JSON.stringify({at:Date.now(),keys:moveKeys(),games});return JSON.stringify({progress:1,app:APP_SET.name,sum:moveSum(b)})+'\n'+b;}
+// the store in such a text, or why there is none: not one of ours, from a newer app, or not whole
+function moveRead(text){const t=String(text||''),n=t.indexOf('\n');let h=null;try{h=JSON.parse(t.slice(0,n));}catch(e){}
+  if(!h||!h.progress)return {why:'kind'};if(h.progress!==1)return {why:'newer'};const b=t.slice(n+1).replace(/\s+$/,'');if(moveSum(b)!==h.sum)return {why:'cut'};
+  try{const o=JSON.parse(b);if(skObj(o)!==SK_BAD&&skObj(o.keys)!==SK_BAD&&skObj(o.games)!==SK_BAD)return {b:o};}catch(e){}return {why:'cut'};}
+const moveObj=(t)=>{let o;try{o=JSON.parse(t);}catch(e){}return o;};
+const moveMap=(cap)=>(h,t)=>{const a=moveObj(h),b=moveObj(t);if(skObj(a)===SK_BAD)return t;if(skObj(b)===SK_BAD||Object.keys(b).every(k=>k in a))return h;const o={...b,...a},at=(k)=>+(o[k]&&o[k].at)||0;
+  if(cap)Object.keys(o).sort((x,y)=>at(y)-at(x)).slice(cap()).forEach(k=>{delete o[k];});return JSON.stringify(o);};   // two records of many entries: every entry of both, the one that is here first (cap: a function, for the caps stand further down the file)
+const moveList=(id,at,cap)=>(h,t)=>{const a=moveObj(h),b=moveObj(t);if(!Array.isArray(a))return t;if(!Array.isArray(b))return h;const has=new Set(a.map(id)),o=a.concat(b.filter(x=>!has.has(id(x))));if(o.length===a.length)return h;
+  if(at)o.sort((x,y)=>at(y)-at(x));const n=cap?cap():0;return JSON.stringify(n>0?o.slice(0,n):n<0?o.slice(n):o);};
+const MOVE_JOIN={
+  ct_gamestats:moveMap(),ct_feedback:moveMap(),ct_askwhy:moveMap(),ct_lessonplace:moveMap(),ct_acctcap:moveMap(),ct_acctfresh:moveMap(),ct_acctwait:moveMap(),ct_country:moveMap(),ct_evalcache:moveMap(()=>EVAL_CACHE_MAX),ct_anapart:moveMap(()=>3),
+  ct_pasted:moveList(x=>x&&x.id,x=>+(x&&x.at)||0,()=>PASTE_MAX),ct_feedback_notes:moveList(x=>(x&&x.ts)+'|'+(x&&x.t),x=>-(+(x&&x.ts)||0),()=>-50),ct_srvjobs:moveList(x=>x&&x.id,null,()=>-20),ct_acctask_pending:moveList(x=>x),
+  ct_keptgame:(h,t)=>((+(moveObj(t)||{}).at||0)>(+(moveObj(h)||{}).at||0)?t:h),ct_coachfree:(h,t)=>String(Math.max(parseInt(h)||0,parseInt(t)||0)),
+  'chesstrainer.unlock.v1':(h,t)=>(h==='1'||t==='1')?'1':h,
+  'chesstrainer.progress.v1':(h,t)=>{const a=moveObj(h)||{},b=moveObj(t)||{},N=(x)=>+x||0,s=(N(b.streakAt)>N(a.streakAt)||(!N(b.streakAt)&&!N(a.streakAt)&&N(b.streak)>N(a.streak)))?b:a;   /* as the puzzles in the account are read: every solved one of both, the newer streak */
+    const o={...a,solved:{...b.solved,...a.solved},streak:N(s.streak),streakAt:N(s.streakAt),best:Math.max(N(a.best),N(b.best)),xp:Math.max(N(a.xp),N(b.xp)),onlineIds:{...b.onlineIds,...a.onlineIds}};o.online=Math.max(N(a.online),N(b.online),Object.keys(o.onlineIds).length);
+    return JSON.stringify(o);}};
+// a setting or a mark that has no change time: the look and the switches of this device, and what it has shown once
+const moveOwn=(k)=>(ctWipeKeep(k)&&k!=='ct_bot'&&SYNC_LOOK.indexOf(k)<0)||/^ct_(tacplace|firstlesson|coach_dismiss|streak_dismiss|acctask_swept|revgrade|revlist|sideslot|lastlessonname)$/.test(k);
+/* here and b: {keys:{name:text},games:{account:rows}}, this address and what arrived; first: nothing was handed over to this address before. Answers what to write here: puts (texts),
+   games and dels (imported games); or other:1, where the progress here and the one that arrived belong to two accounts. Pure. */
+function moveJoin(here,b,first){
+  const H=here.keys,T=b.keys,puts={},games={};if(H.ct_owner&&T.ct_owner&&H.ct_owner!==T.ct_owner)return {other:1};
+  const lm=syncMetaRead(H[SYNC_META]),cm=syncMetaRead(T[SYNC_META]),mm=syncMetaMerge(lm,cm),get=(k)=>puts[k]!==undefined?puts[k]:H[k];
+  Object.keys(T).forEach(k=>{if(!moveKey(k)||k===SYNC_META||k==='ct_accts'||typeof T[k]!=='string')return;const h=H[k],t=storeFit(k,T[k]);if(t==null||t===h)return;
+    const r=h==null?t:STORE_ASIDE.test(k)?h:MOVE_JOIN[k]?MOVE_JOIN[k](h,t):moveOwn(k)?(first?t:h):syncOne(k,h,t,lm,cm,mm);
+    if(r!=null&&r!==h)puts[k]=r;});
+  if(puts.ct_lastlesson!==undefined&&T.ct_lastlessonname)puts.ct_lastlessonname=T.ct_lastlessonname;else if(H.ct_lastlessonname!=null)delete puts.ct_lastlessonname;   // the lesson's name goes with its number
+  const ta=T.ct_accts==null?null:storeFit('ct_accts',T.ct_accts);
+  if(ta!=null){if(H.ct_accts==null)puts.ct_accts=ta;else{const v=syncMerge('ct_accts',H.ct_accts,ta,lm,cm,mm,{box:[acctId('cc',get('ct_ccuser')),acctId('li',get('ct_liuser'))],mine:moveObj(get('ct_acctmine'))||{}});if(v!=null&&v!==H.ct_accts)puts.ct_accts=v;}}
+  if(T[SYNC_META]!=null){const m=H[SYNC_META]==null?T[SYNC_META]:JSON.stringify(syncMetaPrune(mm));if(m!==H[SYNC_META])puts[SYNC_META]=m;}
+  const list=(t)=>{const a=moveObj(t);return Array.isArray(a)?a:null;},now=list(get('ct_accts')),was=list(H.ct_accts)||[];
+  Object.keys(b.games||{}).forEach(id=>{const h=here.games[id],r=b.games[id];if(id.indexOf('aside:')===0){if(h===undefined)games[id]=r;return;}
+    if(!Array.isArray(r)||(now&&now.indexOf(id)<0))return;const m=h?acctMergeRows(h,r,ACCT_GMAX_STORE):r;if(!h||m.length!==h.length||m.some((g,i)=>g!==h[i]))games[id]=m;});
+  return {puts,games,dels:now?Object.keys(here.games).filter(id=>was.indexOf(id)>=0&&now.indexOf(id)<0):[]};}
+/* writes them, the small ones first and the stored reviews last. Where the device has no more room the oldest stored reviews give way, a tenth at a time, as they do for a new one
+   (evalCacheSet). Answers what found no room even so (left), and whether reviews were let go (cut). */
+const moveTrim=(t)=>{const o=moveObj(t);if(skObj(o)===SK_BAD)return null;const k=Object.keys(o).sort((x,y)=>(+(o[x]&&o[x].at)||0)-(+(o[y]&&o[y].at)||0));if(!k.length)return null;k.slice(0,Math.ceil(k.length/10)).forEach(x=>{delete o[x];});return JSON.stringify(o);};
+function movePut(puts){const late=['ct_anapart','ct_evalcache'],C='ct_evalcache',left=[];let cut=false;
+  Object.keys(puts).sort((a,b)=>(late.indexOf(a)-late.indexOf(b))||(puts[a].length-puts[b].length)).forEach(k=>{let t=puts[k];
+    for(;;){try{localStorage.setItem(k,t);return;}catch(e){const s=moveTrim(k===C?t:localStorage.getItem(C)||'');if(s===null){left.push(k);return;}cut=true;if(k===C)t=s;else try{localStorage.setItem(C,s);}catch(_e){left.push(k);return;}}}});
+  return {left,cut};}
 // ── #550 ERR-04, ERR-05, ERR-08 (errors-offline check, 12 Nov, "Batch 10, serious first"): A FAILED REQUEST SAYS WHAT HAPPENED. A network
 // failure on chess.com or Lichess printed "Fetching works once this app is on a real website - the preview sandbox blocks outside
 // connections", which is false on the live site and gave him nothing to do. Offline is told apart from a server that answered with an
@@ -8266,7 +8333,83 @@ function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root
     if(go)try{pass();}catch(e){}});
   mo.observe(root,{childList:true,subtree:true});const t=w.setTimeout(()=>{try{pass();}catch(e){}},0);const again=()=>{try{pass();}catch(e){}};w.addEventListener('resize',again);w.addEventListener('pointerdown',net,true);d.addEventListener('visibilitychange',net);
   return ()=>{mo.disconnect();own.disconnect();w.clearTimeout(t);w.removeEventListener('resize',again);w.removeEventListener('pointerdown',net,true);d.removeEventListener('visibilitychange',net);for(const e of off)e.inert=false;};}
-export default function App(){useEffect(()=>{const off=[];for(const g of [tapGuard,coverGuard]){try{off.push(g(window));}catch(e){}}return()=>{for(const f of off)if(f)f();};},[]);return(<CtErrorBoundary><AppMain/></CtErrorBoundary>);}
+/* WB4: THE PAGE THE HAND OVER OPENS AT THE NEW ADDRESS (see MOVE). It stands in the app's place, so nothing of the app reads or writes the store while it is joined. '#move' asks the page
+   that opened it; '#move-file' asks for the file. It ends by opening the app, which starts on the joined store. */
+const MOVE_BAD={kind:'That is not a file of saved progress.',newer:'That file is from a newer version of the app. Close the app, open it again and pick the file once more.',cut:'Not all of it arrived, so nothing was changed here.'};
+function MoveIn(){
+  const byFile=/^#move-file/.test(window.location.hash),[st,setSt]=useState({k:byFile?'file':'ask'}),pick=useRef(null),old=moveHost(MOVE.from);
+  const start=()=>{try{window.history.replaceState(null,'',window.location.pathname);}catch(e){}window.location.reload();};
+  const take=async(text)=>{const r=moveRead(text);if(!r.b){setSt({k:'bad',why:r.why});return false;}setSt({k:'join'});
+    await ACCT_LOAD_P;const games=(await moveGames())||{};let first=true;try{first=!localStorage.getItem(MOVE_IN_K);}catch(e){}
+    const j=moveJoin({keys:moveKeys(),games},r.b,first);if(j.other){setSt({k:'other'});return false;}
+    const w=movePut(j.puts),n=Object.keys(j.games);let kept=true;if(n.length||j.dels.length){kept=await acctIdbWrite(j.games,j.dels);if(kept)acctFqDrop(n);}
+    try{localStorage.setItem(MOVE_IN_K,JSON.stringify({at:Date.now()}));}catch(e){}
+    const all=kept&&!w.left.length&&!w.cut;setSt({k:'done',all,left:!!w.left.length||!kept});if(all)setTimeout(start,900);return true;};
+  useEffect(()=>{if(byFile)return;const w=window.opener,from=moveOrigin(MOVE.from);if(!w||!from){setSt({k:'none'});return;}
+    let got=false;const ask=()=>{try{w.postMessage({ct:'move-ready'},from);}catch(e){}};
+    const on=(e)=>{if(got||e.source!==w||e.origin!==from||!e.data||e.data.ct!=='move'||typeof e.data.text!=='string')return;got=true;stop();
+      take(e.data.text).catch(()=>{setSt({k:'bad',why:'cut'});return false;}).then(ok=>{try{w.postMessage({ct:'move-done',ok},from);}catch(_e){}});};
+    const i=setInterval(ask,400),t=setTimeout(()=>{if(!got){got=true;stop();setSt({k:'none'});}},MOVE_LATE_MS),stop=()=>{clearInterval(i);clearTimeout(t);window.removeEventListener('message',on);};
+    window.addEventListener('message',on);ask();return stop;},[]);
+  const B=(main)=>({width:'100%',minHeight:48,padding:'0 16px',borderRadius:12,border:main?'none':'1px solid rgba(255,255,255,.34)',background:main?'#6ea8fe':'transparent',color:main?'#0b0d10':'#fff',fontSize:16,fontWeight:800,cursor:'pointer',fontFamily:'inherit',marginTop:10});
+  const [head,text]=st.k==='ask'||st.k==='join'?['Bringing your progress','From '+old+'. This takes a few seconds.']
+    :st.k==='done'?[st.all?'Everything is here':'Almost everything is here',st.all?'Opening the app.':st.left?'This device had no room for some of it. It is still at '+old+'.':'This device had no room for the oldest stored reviews. Those games are worked out again when you open them.']
+    :st.k==='file'?['Bring your progress','At '+old+', tap Save my progress. Then pick that file here.']
+    :st.k==='other'?['This is another account\u2019s progress','What you play here belongs to one account and what arrived to another, so nothing was changed. Sign in here with the account you used at '+old+', then try again.']
+    :st.k==='bad'?['Your progress is not here yet',MOVE_BAD[st.why]+' It is still at '+old+'.']
+    :['Your progress is not here yet','No answer from '+old+'. Go back to that page and tap Open it with my progress again, or save your progress there as a file and pick it here.'];
+  const wait=st.k==='ask'||st.k==='join'||(st.k==='done'&&st.all);
+  return(<div data-ct="move-in" data-st={st.k} style={{position:'fixed',inset:0,display:'flex',overflowY:'auto',padding:24,boxSizing:'border-box',background:'#0d1015',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+    <div style={{width:'100%',maxWidth:360,margin:'auto'}}>
+      <div aria-hidden="true" style={{fontSize:44,lineHeight:1,marginBottom:12}}>{'\u265E'}</div>
+      <div data-ct="move-in-head" role="status" style={{fontSize:20,fontWeight:800,marginBottom:8}}>{head}</div>
+      <div data-ct="move-in-text" style={{fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.82)',minHeight:44}}>{text}</div>
+      {!wait&&<div style={{marginTop:8}}>
+        {st.k==='done'&&<button data-ct="move-in-start" onClick={start} style={B(1)}>Open the app</button>}
+        {st.k!=='done'&&<button data-ct="move-in-pick" onClick={()=>{if(pick.current)pick.current.click();}} style={B(st.k==='file'||byFile)}>Pick the file</button>}
+        {st.k!=='done'&&!byFile&&<button data-ct="move-in-again" onClick={()=>window.location.reload()} style={B(1)}>Try again</button>}
+        {st.k!=='done'&&<button data-ct="move-in-skip" onClick={start} style={B(0)}>{byFile?'Not now':'Start without it'}</button>}</div>}
+      <input ref={pick} data-ct="move-in-file" type="file" accept=".txt,.json,text/plain,application/json" onChange={async(e)=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let t='';try{t=await f.text();}catch(_e){}take(t).catch(()=>setSt({k:'bad',why:'cut'}));}} style={{display:'none'}}/>
+    </div></div>);}
+/* WB4: WHAT THE FORMER ADDRESS SAYS, once by itself and after that from the menu. One tap opens the new address; the page there asks, and is answered for as long as this one is open,
+   so closing the sheet stops nothing. On an iPhone's Home Screen it is the three steps with the file (see MOVE). */
+const moveByFile=()=>{window.location.hash='#move-file';window.location.reload();};   // at the new address: MoveIn, asking for the file
+const moveSaid=()=>{try{return moveObj(localStorage.getItem(MOVE_OUT_K)||'')||{};}catch(e){return {};}};
+const moveSay=(o)=>{try{localStorage.setItem(MOVE_OUT_K,JSON.stringify({...moveSaid(),...o}));}catch(e){}};
+const moveFile=(t)=>new File([t],APP_FILE+'-progress-'+new Date().toISOString().slice(0,10)+'.txt',{type:'text/plain'});
+let _moveW=null,_moveT=null,_moveOn=null;
+function moveOpen(done){const to=moveOrigin(MOVE.to);if(_moveOn)window.removeEventListener('message',_moveOn);
+  _moveT=movePack();_moveW=window.open(MOVE.to+'#move','_blank');if(!_moveW){_moveT.catch(()=>{});return false;}
+  _moveOn=(e)=>{if(e.source!==_moveW||e.origin!==to||!e.data)return;if(e.data.ct==='move-ready')_moveT.then(text=>{_moveW.postMessage({ct:'move',text},to);}).catch(()=>{});else if(e.data.ct==='move-done'){if(e.data.ok)moveSay({at:Date.now()});done(!!e.data.ok);}};
+  window.addEventListener('message',_moveOn);return true;}
+function MoveOut({onClose,signed}){
+  const icon=navigator.standalone===true,app=icon||(()=>{try{return window.matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}})();   // iOS's own word for its Home Screen; an installed app elsewhere shares the browser's store
+  const host=moveHost(MOVE.to),[st,setSt]=useState(icon?'icon':'offer'),[said,setSaid]=useState(''),text=useRef(null),live=useRef(true);
+  useEffect(()=>{live.current=true;return ()=>{live.current=false;};},[]);
+  useEffect(()=>{if(st==='icon'&&!text.current)movePack().then(t=>{text.current=t;}).catch(()=>{});},[st]);   // ready before the tap: a phone lets a file be shared only straight from one
+  const go=()=>{setSt(moveOpen((ok)=>{if(live.current)setSt(ok?'done':'offer');})?'sent':'icon');};
+  const save=async()=>{const t=text.current||await movePack(),f=moveFile(t);
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});setSaid('Saved. Now open the new address.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
+    try{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);setSaid('Saved. Now open the new address.');}catch(e){setSaid('Could not save it here. Try again.');}};
+  const copy=async()=>{try{await navigator.clipboard.writeText(MOVE.to);setSaid('Address copied.');}catch(e){setSaid(MOVE.to);}};
+  const B=(main)=>({width:'100%',minHeight:46,marginTop:8,padding:'10px 12px',borderRadius:12,border:main?'none':'1px solid rgba(255,255,255,.2)',background:main?'var(--acf)':'rgba(255,255,255,.08)',color:main?'var(--acInk,#0b0d10)':'#fff',fontWeight:800,fontSize:15,cursor:'pointer'});
+  const T={fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.82)',textAlign:'left'};
+  return(<div data-ct="move-out-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:9996,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+    <div data-ct="move-out" data-st={st} role="dialog" aria-label="We have a new home" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:340,maxHeight:'100%',overflowY:'auto',boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:18,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+      <div style={{...SHEET_TITLE,marginBottom:2,lineHeight:1.3}}>{st==='done'?'Your progress has moved':'We have a new home'}</div>
+      <div data-ct="move-out-host" style={{fontSize:16,fontWeight:800,color:'var(--ac2)',marginBottom:10,overflowWrap:'anywhere'}}>{host}</div>
+      {st==='offer'&&<div data-ct="move-out-text" style={T}>One tap opens it with everything you have here: lessons, streaks, puzzles, games, reviews and settings. Nothing is deleted here.{app?' The icon you use now keeps opening the old address: add the new one, then delete it.':''}{signed?' Sign in there with the same account.':''}</div>}
+      {st==='sent'&&<div data-ct="move-out-text" style={T}>Your progress is on its way. Leave this page open until the new one has it.</div>}
+      {st==='done'&&<div data-ct="move-out-text" style={T}>Use the new address from now on. What you do here stays here until you tap Open it with my progress again, in the menu under More settings.</div>}
+      {st==='icon'&&<><div data-ct="move-out-text" style={T}>{icon?'This icon keeps opening the old address. To take everything with you:':'The new page did not open. You can also take everything with you like this:'}</div>
+        <ol style={{...T,margin:'8px 0 4px',paddingLeft:22}}><li>Tap Save my progress and keep the file.</li><li>{icon?'Open the new address in Safari, tap Share, then Add to Home Screen.':'Open the new address.'}</li><li>{icon?'Open the new icon, tap Bring my progress and pick the file. Then delete this icon.':'Tap Bring my progress there and pick the file.'}</li></ol>
+        {signed&&<div style={T}>Signed in, your lessons, ratings and lists also come back by themselves when you sign in there. The file brings the rest.</div>}</>}
+      <div role="status" data-ct="move-out-said" style={{minHeight:st==='icon'?22:0,fontSize:14,lineHeight:'22px',color:'var(--ac2)',overflowWrap:'anywhere'}}>{said}</div>
+      {st==='offer'&&<button data-ct="move-out-go" onClick={go} style={B(1)}>Open it with my progress</button>}
+      {st==='icon'&&<><button data-ct="move-out-save" onClick={save} style={B(1)}>Save my progress</button><button data-ct="move-out-copy" onClick={copy} style={B(0)}>Copy the new address</button></>}
+      <button data-ct="move-out-no" onClick={onClose} style={B(st==='done'?1:0)}>{st==='offer'||st==='icon'?'Not now':'Close'}</button>
+    </div></div>);}
+export default function App(){useEffect(()=>{const off=[];for(const g of [tapGuard,coverGuard]){try{off.push(g(window));}catch(e){}}return()=>{for(const f of off)if(f)f();};},[]);return(<CtErrorBoundary>{MOVE.from&&/^#move/.test(window.location.hash)?<MoveIn/>:<AppMain/>}</CtErrorBoundary>);}
 function AppMain(){
   const [mode,setMode]=useState('learn');
   const [infoOpen,setInfoOpen]=useState(false);
@@ -8784,6 +8927,7 @@ function AppMain(){
      what the tap was for as soon as there is a connection, without a restart. An app that was opened without one has not heard yet who is signed in, so it
      waits for that answer first, 9 s at most. netAsk: k the part, go what the tap was for, n how often it was tried, busy while it waits, late when the wait
      was for nothing. */
+  const [moveSheet,setMoveSheet]=useState(false);   // WB4: 'We have a new home' is open (at the former address only, see MOVE)
   const [netAsk,setNetAsk]=useState(null);const netAskRef=useRef(null);netAskRef.current=netAsk;const cloudUserRef=useRef(null);cloudUserRef.current=cloudUser;
   const offTryRef=useRef({});const offTry=(k)=>{const o=offTryRef.current;o[k]=(o[k]||0)+1;return o[k]-1;};   // how often a part was tried before in this spell without a connection: the second time the line says so, or the tap would look dead
   const needNet=(k,go)=>{if(!ctOffline())return false;setNetAsk({k,go,n:0});return true;};
@@ -16161,6 +16305,7 @@ function AppMain(){
     [acctOpen,null,()=>setAcctOpen(false)],
     [signAsk,'scan-signin-veil',()=>setSignAsk(null)],
     [netAsk,'net-ask-veil',()=>setNetAsk(null)],
+    [moveSheet,'move-out-veil',()=>setMoveSheet(false),1],
     [fbOpen,null,()=>setFbOpen(false)],
     [themeOpen,null,()=>setThemeOpen(false)],
     [skinOpen,null,()=>setSkinOpen(false)],
@@ -16190,6 +16335,8 @@ function AppMain(){
     [pzCelebrate,'pz-celebrate',()=>setPzCelebrate(null),1],
     [celebrate&&celebrate.kind!=='bank','celebrate',()=>setCelebrate(null),1]];
   const navRef=useRef(null);if(!navRef.current)navRef.current={at:0,top:0,own:null,todo:0,trail:[],sheets:[],taps:0,tapAt:0,movedAt:0,seen:-1,since:0,back:false,asked:null,sure:0,miss:0,t:0,t2:0,url:null};
+  /* WB4: at the former address, once, on Home and with nothing else open */
+  useEffect(()=>{if(!MOVE.to||!homeScreen||welcomeOn||moveSheet||moveSaid().said)return;const t=setTimeout(()=>{if(navRef.current.sheets.length)return;moveSay({said:Date.now()});setMoveSheet(true);},1200);return ()=>clearTimeout(t);},[homeScreen,welcomeOn]);
   const [,navTick]=useState(0);
   const navLeave=(p)=>{const k=p.slice(p.lastIndexOf('/')+1);          // what the arrow of screen p does
     if(p==='coach')setCoachOpen(false);
@@ -17083,6 +17230,7 @@ function AppMain(){
             {LV.map(l=>(<button key={l.k} data-ct={'welcome-'+l.k} onClick={()=>pick(l)} style={{display:'flex',alignItems:'center',gap:12,width:'100%',minHeight:hSide?52:64,padding:hSide?'5px 14px':'10px 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BTN}}>
               <span aria-hidden="true" style={{fontSize:30,lineHeight:1,flexShrink:0,width:34,textAlign:'center'}}>{l.ic}</span>
               <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:16,fontWeight:800}}>{l.t}</span><span style={{display:'block',fontSize:13,color:'rgba(255,255,255,.75)',marginTop:2}}>{l.d}</span></span></button>))}
+            {MOVE.from&&<button data-ct="welcome-bring" onClick={moveByFile} style={{alignSelf:'center',minHeight:44,padding:'0 16px',background:'none',border:'none',color:'var(--ac2)',fontSize:15,fontWeight:700,cursor:'pointer'}}>Bring my progress from the old address</button>}{/* WB4 */}
             {hSide?null:_skip}
           </div>
         </div>);})()}
@@ -17872,6 +18020,7 @@ function AppMain(){
           </div>
         </div>
       </div>)}
+      {moveSheet&&<MoveOut signed={!!cloudUser} onClose={()=>setMoveSheet(false)}/>}
       {netAsk&&(<div data-ct="net-ask-veil" onClick={()=>setNetAsk(null)} style={{position:'fixed',inset:0,zIndex:9996,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
         <div data-ct="net-ask" role="dialog" aria-label={NET_NEEDS[netAsk.k]} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
           <div data-ct="net-ask-what" style={{...SHEET_TITLE,marginBottom:6,lineHeight:1.3}}>{NET_NEEDS[netAsk.k]}</div>
@@ -18160,6 +18309,8 @@ function AppMain(){
             <span style={{display:'block',fontSize:12,fontWeight:700,color:'var(--ac2)',marginTop:2}}>{_more?'Fewer settings ▴':'More settings ▾'}</span>
           </button>
           {_more&&<div data-ct="menu-more">
+            {MOVE.to&&<button data-ct="menu-move" onClick={()=>{setMenuOpen(false);setMoveSheet(true);}} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:'7px 11px',borderRadius:12,background:'rgba(var(--acr),.10)',border:'1px solid rgba(var(--acr),.35)',cursor:'pointer',marginBottom:6}}><span style={{fontSize:14,color:'#fff',fontWeight:700}}>Our new home</span><span style={{fontSize:13,fontWeight:700,color:'var(--ac2)',minWidth:0,overflowWrap:'anywhere',textAlign:'right'}}>{moveHost(MOVE.to)} ›</span></button>}{/* WB4: only once the app has moved */}
+            {MOVE.from&&<button data-ct="menu-bring" onClick={moveByFile} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:'7px 11px',borderRadius:12,background:'rgba(var(--acr),.10)',border:'1px solid rgba(var(--acr),.35)',cursor:'pointer',marginBottom:6}}><span style={{fontSize:14,color:'#fff',fontWeight:700}}>Bring my progress</span><span style={{fontSize:13,fontWeight:700,color:'var(--ac2)',minWidth:0,textAlign:'right'}}>from the old address ›</span></button>}
             <button data-ct="menu-evalgraph" data-size={graphSize} onClick={()=>setGraphSize(g=>g==='full'?'half':g==='half'?'none':'full') /* #554 his q14: one tap steps Full, Half, Off */} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,width:'100%',minHeight:44 /* #550 FMT-A-11: behind the foot line the sheet scrolls, so these rows take a real 44 box (two 6px-apart ct-hit44 areas would overlap by 1px); TC-MN-056 */,padding:'7px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',marginTop:6}}>
               <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Evaluation graph</span>
               <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:evalGraph?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:evalGraph?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)'}}>{graphSize==='full'?'FULL':graphSize==='half'?'HALF':'OFF'}</span>
