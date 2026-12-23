@@ -13,7 +13,8 @@
 // the page again with the same storage. The bulb's squares are the ones painted in its colour (as gates 48 and 84 read them).
 // NODE (block rule), over every lesson, every line of it and every move of the line, with the app's own functions taken out of chess.jsx by name:
 //  TC-LS18a a place kept in the demo or in practice leads back to that line, that move and that position; where the close cut off the book's answer it is
-//           played; a run where the king answers for himself is played again move by move; a finished one, or a value of any other kind, leads to the start
+//           played; a run where the king answers for himself is played again move by move, and where the close cut his answer off the move is taken back with
+//           its note; a finished one, or a value of any other kind, leads to the start
 // THE LIST (375x761 with his insets, 320x568, 812x375 with the real insets, 1280x800):
 //  TC-LS18b PRECONDITION the Openings with every section open hold row 19 and row 41, further down than one screen
 //  TC-LS18c from row 41, and from row 19 with only its own section open: the lesson closed, the row is on the screen, whole, where it was tapped
@@ -29,7 +30,8 @@
 //  TC-LS18k in one of the other lines (the Two Knights Defense of the Italian Game): Continue after a restart comes back to that line, and the next
 //           right move is praised with that line's own words
 //  TC-LS18l a lesson where the king answers for himself (Queen Mate: the Box Method), one move in: Continue after a restart has the same position and
-//           note, and the move the bulb lights is taken
+//           note, and the move the bulb lights is taken; closed in the moment before the king answers, it comes back at his own turn with no note that the
+//           king is moving
 //  TC-LS18m practice before its first move: Continue after a restart is practice at its first move
 //  TC-LS18n a finished lesson opens at its demo, with no intro card
 //  TC-LS18o a phone from before: with progress in a lesson and no kept places, Continue opens it with no intro card
@@ -54,7 +56,7 @@ function rule(){const src=fs.readFileSync(process.env.CT_SRC||path.join(__dirnam
       if(v.slice(0,2)==='f:'){if(F.lessonPlaceAt(op,{p:'p',v,k:1}))no(op,v,'a line that shows what goes wrong came back as practice');continue;}
       let g=op.fen?E.fromFEN(op.fen):E.initGame();const G=[g];for(const s of o.line){const m=E.findMoveBySAN(g,s);if(!m){no(op,v,'no move '+s);break;}g=E.makeMove(g,m);G.push(g);}if(G.length!==n+1)continue;
       const isFree=F.lessonIsFree(op,o.line);
-      for(let k=0;k<n;k++){const mine=G[k].turn===op.side;if(isFree){free++;const a=F.lessonPlaceAt(op,{p:'p',v,k,msg:'x',s:o.line.slice(0,k),f:{K:9,hint:null,stage:0}}),to=mine?k:k-1;if(!a||!a.free||str(a.g)!==str(G[Math.max(0,to)])||a.free.hist.length!==Math.max(0,to)+1||a.free.off||a.free.moves!==Math.floor((Math.max(0,to)+1)/2)||(a.free.K===9)!==mine)no(op,v,'the run at move '+k+' does not come back');continue;}
+      for(let k=0;k<n;k++){const mine=G[k].turn===op.side;if(isFree){free++;const a=F.lessonPlaceAt(op,{p:'p',v,k,msg:'x',s:o.line.slice(0,k),f:{K:9,hint:null,stage:0}}),to=mine?k:k-1;if(!a||!a.free||str(a.g)!==str(G[Math.max(0,to)])||a.free.hist.length!==Math.max(0,to)+1||a.free.off||a.free.moves!==Math.floor((Math.max(0,to)+1)/2)||(a.free.K===9)!==mine||a.msg!==(mine?'x':''))no(op,v,'the run at move '+k+' does not come back');continue;}
         const a=F.lessonPlaceAt(op,{p:'p',v,k,msg:'x',m:1}),to=mine?k:k+1;prac++;if(!mine)cut++;
         if(to>=n){if(a)no(op,v,'a run whose last answer was cut off came back at move '+k);continue;}
         if(!a||a.p!=='p'||a.k!==to||str(a.g)!==str(G[to])||a.msg!=='x'||a.rep.miss!==true||a.rep.hints!==false||a.key!==(v?op.name+'\u00A7'+v:op.name))no(op,v,'practice at move '+k+' does not come back');}
@@ -112,7 +114,7 @@ async function lists(at,opt){const T=at+' ';const b=await L.launch({...opt,store
   try{A=await trip(n41,null,'557-ls18-back-from-row-41-'+at.replace(/[+,]/g,'-'));}catch(e){err=short(e);}judge('row 41, every section open',A,n41);
   try{await b.page.locator('input[type="search"]').first().fill('gambit');await b.settle(400);const f=await ROWS(b);const nm=f.rows[Math.min(3,f.n-1)].name;C=await trip(nm);C.nm=nm;C.n=f.n;}catch(e){err=short(e);}
   if(C){judge('row 4 of the '+C.n+' the filter "'+C.s0.words+'" leaves',C,C.nm);say(C.s1.words==='gambit'&&C.r1.n===C.n&&C.n<(r0?r0.n:0),T+'TC-LS18f the filter keeps its word and its '+C.n+' rows of '+(r0?r0.n:'?'),{s:C.s1,n:C.r1.n});}else say(false,T+'TC-LS18f NOT READ ('+err+')',null);
-  try{await b.page.locator('input[type="search"]').first().fill('');await b.settle(300);G=await trip(n41,async()=>{for(let i=0;i<2;i++){await b.page.locator('button[aria-label^="Next lesson:"]').first().click({timeout:6000});await b.settle(700);await gotIt(b);}left=await b.page.evaluate(()=>((document.querySelector('[data-ct="lesson-name"]')||{}).innerText||'').trim());});}catch(e){err=short(e);}
+  try{await b.page.locator('input[type="search"]').first().fill('');await b.settle(300);G=await trip(n41,async()=>{for(let i=0;i<2;i++){if(!(await D.hasBtn(b,/^Next lesson: /)))await D.tapBtn(b,/^More for this lesson$/,500);/* under 700 tall the lesson row is the More sheet's first row */await D.tapBtn(b,/^Next lesson: /,700);await gotIt(b);}left=await b.page.evaluate(()=>((document.querySelector('[data-ct="lesson-name"]')||{}).innerText||'').trim());});}catch(e){err=short(e);}
   const g1=G&&row(G.r1,left);say(!!g1&&g1.on&&left!==n41&&G.r1.rows.filter(x=>x.odd).map(x=>x.name).join()===left,T+'TC-LS18g two lessons on from "'+n41+'" with Next: "'+left+'", the lesson he left, is on the screen ('+(g1?g1.t+' to '+g1.b:'NO SUCH ROW')+') and is the row marked',{err,odd:G&&G.r1.rows.filter(x=>x.odd).map(x=>x.name),g1});
   say(b.errs.length===0,T+'TC-LS18 zero app errors',b.errs.slice(0,3));await b.close();}
 
@@ -153,6 +155,9 @@ async function lines(){const b=await L.launch({geo:'kunal761',name:'g479-lines',
   try{const g=E.fromFEN(box.fen),m=E.findMoveBySAN(g,box.line[0]);const sq=(f,k)=>'abcdefgh'[f]+(8-k);await D.openLesson(b,'Endgames',/^Queen Mate: the Box Method$/);await D.startDemoPaused(b);await D.tapBtn(b,/^(\u270B Now I'll try it|Now I'll try it)$/,700);await b.move(sq(m.fc,m.fr),sq(m.tc,m.tr),1500);await b.settle(700);s=await see(b);
     await restart(b);await cont(b);r=await see(b);await D.tapBtn(b,/^Hints$/,500);lit=await LIT(b);const from=lit.find(x=>x.man),to=lit.find(x=>x!==from);await b.move(from.sq,to.sq,1500);await b.settle(700);n2=await note(b);}catch(e){err=short(e);}
   say(!err&&!!s&&/the king answers/.test(s.note)&&sameSee(s,r)&&/^\S* ?\u2713 \S+: the king answers/.test(n2.replace(/^.*?\u2713/,'\u2713'))&&n2!==s.note,Q+'TC-LS18l one move in, '+tell(s)+'; Continue after a restart '+tell(r)+', the same position; the move the bulb lights ('+(lit?lit.map(x=>x.sq).join(' and '):'NONE')+') is taken: "'+n2.slice(0,60)+'"',{err,lit,n2});
+  // l, closed before the king has answered: his own move is taken back, and the note with it
+  let c0=null,c1=null;err=null;try{await D.openLesson(b,'Endgames',/^Queen Mate: the Box Method$/);await D.startDemoPaused(b);await D.tapBtn(b,/^(\u270B Now I'll try it|Now I'll try it)$/,700);c0=await see(b);const g=E.fromFEN(box.fen),m=E.findMoveBySAN(g,box.line[0]);await b.tapSq('abcdefgh'[m.fc]+(8-m.fr));const to=await b.sqCenter('abcdefgh'[m.tc]+(8-m.tr));await b.page.mouse.click(to.x,to.y);await b.page.waitForTimeout(60);const mid=await note(b);await restart(b);await cont(b);c1={...await see(b),mid};}catch(e){err=short(e);}
+  say(!err&&!!c0&&!!c1&&/king is (moving|thinking)/.test(c1.mid)&&!c1.card&&!!c1.pos&&c1.pos.sig===c0.pos.sig&&!/king is (moving|thinking)|the king answers/.test(c1.note)&&/^(Your move|Stage 1)/.test(c1.note),Q+'TC-LS18l closed while the note read "'+(c1?c1.mid.slice(0,40):'?')+'": Continue after a restart has the position before that move, and '+tell(c1),{err,note:c1&&c1.note});
   // m: before the first move
   const M=A+'Ruy L\u00f3pez (Spanish): ';err=null;s=r=null;try{await D.openLesson(b,'Openings',/^Ruy L\u00f3pez \(Spanish\)$/);await D.startDemoPaused(b);await D.tapBtn(b,/^(\u270B Now I'll try it|Now I'll try it)$/,700);s=await see(b);await restart(b);await cont(b);r=await see(b);}catch(e){err=short(e);}
   say(!err&&!!s&&/^Your move/.test(s.note)&&/1 of \d/.test(s.note)&&sameSee(s,r),M+'TC-LS18m practice before its first move, '+tell(s)+'; Continue after a restart '+tell(r),{err});

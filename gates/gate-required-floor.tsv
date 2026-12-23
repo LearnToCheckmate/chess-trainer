@@ -307,3 +307,4 @@
 413	412	raise	2026-12-23	557	build__1797783639411	LS19 (batch 18): gate 489-analyze-from-a-lesson-and-back joins, one gate file more than this register had	-	fa2d37a4f344
 414	413	raise	2026-12-23	557	build__1797783639411	LS17 (batch 18): gate 461-bishop-and-knight-mate-on-an-exact-table joins, one gate file more than this register had	-	d70a9781f0e7
 415	414	raise	2026-12-23	557	build__1797783639411	RV61 (batch 18): gate 477-the-why-sheet-stays-off-the-board joins, one gate file more than this register had	-	5096d6618e59
+416	415	raise	2026-12-23	557	build__1797783639411	LY32 (batch 18): gate 480 joins, one gate file more than this register had	-	b42fa858a8d8
