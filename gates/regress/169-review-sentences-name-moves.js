@@ -197,7 +197,9 @@ L.run(async()=>{
    const rv={plies:pl,positions:pos,analysis:[],plyBase:14};const ch=RCH(rv,2);
    const t=line(E.toFEN(pos[3]),'Bxb4+','Best',{n:9,prev:{move:pl[2].move,pos:pos[2],chain:ch}});
    const mat=(b)=>{let w=0,k=0;for(const r of b)for(const p of r){if(!p||p.t==='k')continue;const v={p:1,n:3,b:3,r:5,q:9}[p.t];if(p.c==='w')w+=v;else k+=v;}return w-k;};
-   L.say(ch===false&&/takes the queen back, so material is even/.test(t.line)&&!/\bwins\b/.test(t.line)&&mat(pos[2].board)===mat(pos[4].board),'node TC-R234k 9...Bxb4+ after 8...Qb4+ 9.Qxb4 takes the queen back (material counted here before the trade and after it: '+mat(pos[2].board)+' and '+mat(pos[4].board)+'), it does not "win" one: "'+t.line+'"',t.line);
+   /* RE-KEYED at RV49 (batch 18, B4; jobs/a-review-sentence-counts-the-whole-exchange-2026-12-23): it pinned 'takes the queen back, so material is even', and this line's own count
+      has read 1 and 1 since it was written - Black, whose move it is, is a pawn down before the queens come off and after. The sentence now says what the count says. */
+   L.say(ch===false&&t.line==='The best move. It takes the queen back and brings a bishop out, and you are still a pawn down.'&&mat(pos[2].board)===1&&mat(pos[4].board)===1,'node TC-R234k 9...Bxb4+ after 8...Qb4+ 9.Qxb4 takes the queen back (material counted here before the trade and after it: '+mat(pos[2].board)+' and '+mat(pos[4].board)+'), it does not "win" one: "'+t.line+'"',t.line);
    let g2=E.fromFEN('3q4/6k1/5Q2/4P3/8/8/8/6K1 b - - 0 1');const p2=[g2],l2=[];for(const s of ['Qxf6','exf6+','Kxf6']){const m=mv(g2,s);l2.push({san:s,move:m});g2=E.makeMove(g2,m);p2.push(g2);}
    L.say(RCH({plies:l2,positions:p2},1)===true&&RCH({plies:l2,positions:p2},0)===false,'node TC-R234k (must still) after 1...Qxf6 2.exf6+ the pawn\'s capture IS a take-back, so the king\'s capture after it wins what it takes');}
   // ── TC-R234l, HEX-R-07: the Coach's take names its toughest moment with the move number and what the board proves it lost ───────────

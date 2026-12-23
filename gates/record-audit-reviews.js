@@ -15,14 +15,14 @@ const RUN=require(path.join(ROOT,"functions","review-run.js")),SF=require(path.j
 const LV=Math.max(0,Math.min(3,parseInt(process.argv[2]||"0",10)||0)),NAME=["quick","deep","deeper","deepest"][LV];
 const OUT=path.join(FX,"reviews-"+NAME+".json");
 const IDS=(process.argv[3]?process.argv[3].split(","):fs.readdirSync(FX).filter(f=>/\.pgn$/.test(f)).map(f=>f.replace(/\.pgn$/,""))).sort();
-const TMP=process.env.CT_PART||os.tmpdir();
+const TMP=process.env.CT_PART||os.tmpdir(),MAX=+(process.env.CT_MAXSEC||0),T0=Date.now();   // CT_MAXSEC: stop cleanly after that many seconds, the finished table groups kept
 const load=()=>{try{return JSON.parse(fs.readFileSync(OUT,"utf8"));}catch(e){return {what:"",games:{}};}};
 (async()=>{
   for(const id of IDS){
     if(load().games[id]&&!process.env.CT_AGAIN){console.log(id+": already recorded at "+NAME);continue;}
     const pgn=fs.readFileSync(path.join(FX,id+".pgn"),"utf8"),pf=path.join(TMP,"record-audit-"+id+"-"+LV+".json");let part={};try{part=JSON.parse(fs.readFileSync(pf,"utf8"));}catch(e){part={};}
     const t0=Date.now(),eng=await SF.openEngine();
-    const r=await RUN.runReview(eng,pgn,LV,{part,onGroup:async(g,rs)=>{rs.forEach((x,j)=>{part[g+j]=x;});fs.writeFileSync(pf,JSON.stringify(part));}});
+    let r=null;try{r=await RUN.runReview(eng,pgn,LV,{part,stopped:()=>MAX>0&&(Date.now()-T0)/1000>MAX,onGroup:async(g,rs)=>{rs.forEach((x,j)=>{part[g+j]=x;});fs.writeFileSync(pf,JSON.stringify(part));}});}catch(e){if(!e||!e.stopped)throw e;console.log(id+": stopped after "+MAX+" s with "+Object.keys(part).length+" positions kept; run it again to go on");process.exit(0);}
     eng.quit();const D=load();
     D.what="The app's own "+NAME+" review (level "+LV+") of the app audit's games of 22 Dec 2026 (finding ids A8-01 to A8-05; the players are invented or from old published games). Written by gates/record-audit-reviews.js: functions/review-run.js on the app's own Stockfish file, which gate 356 holds equal to the app's recorded reviews. For each game: pgn as the audit pasted it, key (its ct_evalcache key), entry (what the app keeps under it: evW, ev2W, bU, aU, pvU, thU, d2U), and the grades the same source gave it. Read by gates 442 and 443.";
     D.games[id]={pgn,key:r.key,lv:r.lv,plies:r.plies,gradeVer:r.gradeVer,coreMd5:r.coreMd5,entry:r.entry,grades:r.grades};

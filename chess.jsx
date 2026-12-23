@@ -1034,11 +1034,11 @@ const revNo=(rv,i)=>Math.floor((revBase(rv)+i)/2)+1;
 const revChain=(rv,i)=>{try{const a=rv.plies[i-1]&&rv.plies[i-1].move,b=rv.plies[i]&&rv.plies[i].move;return !!(i>0&&a&&b&&a.tr===b.tr&&a.tc===b.tc&&rv.positions[i].board[b.tr][b.tc]&&rv.positions[i-1].board[a.tr][a.tc]);}catch(e){return false;}};
 /* RV49 (batch 18, B4; jobs/a-review-sentence-counts-the-whole-exchange-2026-12-23; the audit's finding A8-01): THE EXCHANGE ON ONE SQUARE. revRun is every
    capture made on ply i's square on the plies straight before it, one after another, oldest first: who took (c), what was taken (t), what the take gained in
-   points (g, a promotion's gain included) and the piece it became when it promoted (p). 5.Qxd4 Qxd4 6.Nxd4 reads [Black took a pawn, White took a pawn,
-   Black took the queen] before 6.Nxd4, so its sentence can count all four captures instead of the last one ('It wins Black's queen' over a queen swap). A move
-   anywhere else ends the exchange. revPrev is what both callers of reviewText hand it about the move before. */
+   points (g, a promotion's gain included) and the piece it became when it promoted (p); a promotion that took nothing opens a run too (t null). Before 6.Nxd4 in
+   5.Qxd4 Qxd4 6.Nxd4 it reads [Black took a pawn, White took a pawn, Black took the queen], so the sentence can count all four captures instead of the last one
+   ('It wins Black's queen' over a queen swap). A move anywhere else ends the exchange. revPrev is what both callers of reviewText hand it about the move before. */
 const revRun=(rv,i)=>{const out=[];try{const b=rv.plies[i].move;for(let j=i-1;j>=0;j--){const m=rv.plies[j]&&rv.plies[j].move,p=rv.positions[j];if(!m||!p||m.tr!==b.tr||m.tc!==b.tc)break;
-  const x=p.board[m.tr][m.tc]||(m.epCap?{t:'p',c:opp(p.turn)}:null);if(!x||x.c===p.turn)break;out.unshift({c:p.turn,t:x.t,g:(SEEVAL[x.t]||0)+(m.promo?((SEEVAL[m.promo]||0)-1):0),p:m.promo||null});}}catch(e){}return out;};
+  const x=p.board[m.tr][m.tc]||(m.epCap?{t:'p',c:opp(p.turn)}:null);if((!x&&!m.promo)||(x&&x.c===p.turn))break;out.unshift({c:p.turn,t:x?x.t:null,g:(x?(SEEVAL[x.t]||0):0)+(m.promo?((SEEVAL[m.promo]||0)-1):0),p:m.promo||null});if(!x)break;}}catch(e){}return out;};
 const revPrev=(rv,i)=>(i>0&&rv&&rv.plies&&rv.plies[i-1]&&rv.positions)?{move:rv.plies[i-1].move,pos:rv.positions[i-1],chain:revChain(rv,i-1),run:revRun(rv,i)}:null;
 const revNoTxt=(rv,i)=>revNo(rv,i)+(revMover(rv,i)==='w'?'.':'…');
 /* The move strip and the key-moments rows render the number and its dot as TWO text nodes, as they did before revNo: one node
@@ -2157,7 +2157,7 @@ function explainLine(fen,pv,k,no0){
          queen' on the recapture: Qb4+ took nothing. The move before must have captured there too. */
       /* RV49: the line's own exchange so far, as revRun reads a game's: every capture straight before the next move on this square (exchRead counts it) */
       const _cp=g.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null),_sq0=!!(prevL&&prevL.move.tr===m.tr&&prevL.move.tc===m.tc);
-      const _run=_cp?((_sq0?(prevL.run||[]):[]).concat([{c:me,t:_cp.t,g:(SEEVAL[_cp.t]||0)+(m.promo?((SEEVAL[m.promo]||0)-1):0),p:m.promo||null}])):[];
+      const _run=(_cp||m.promo)?((_cp&&_sq0?(prevL.run||[]):[]).concat([{c:me,t:_cp?_cp.t:null,g:(_cp?(SEEVAL[_cp.t]||0):0)+(m.promo?((SEEVAL[m.promo]||0)-1):0),p:m.promo||null}])):[];
       prevL={move:m,pos:g,chain:!!(_sq0&&g.board[m.tr][m.tc]&&prevL.pos.board[m.tr][m.tc]),run:_run};g=makeMove(g,m);
     }
   }catch(e){}
@@ -2788,15 +2788,14 @@ function typeMistakes(list,max){
 function exchRead(pos,mv,prev,next){try{
   if(!pos||!mv||!prev||!prev.move||!prev.pos||prev.move.tr!==mv.tr||prev.move.tc!==mv.tc)return null;
   const me=pos.turn,cap=pos.board[mv.tr][mv.tc];if(!cap||cap.c===me)return null;const fresh=prev.move.promo?cap.t:null;
-  let run=prev.run;if(!run){const l=prev.pos.board[mv.tr][mv.tc]||(prev.move.epCap?{t:'p'}:null);if(prev.chain)return null;run=l?[{c:cap.c,t:l.t,g:(SEEVAL[l.t]||0)+(prev.move.promo?((SEEVAL[prev.move.promo]||0)-1):0),p:prev.move.promo||null}]:[];}
-  if(!run.length&&!fresh)return null;
-  let before=0;const got=[],gave=[];run.forEach((x,i)=>{const mine=x.c===me;before+=mine?x.g:-x.g;(mine?got:gave).push(i>0&&run[i-1].p?'p':x.t);});
-  if(fresh&&!(run.length&&run[run.length-1].p))before-=(SEEVAL[prev.move.promo]||0)-1;   // promoted without taking anything
+  let run=prev.run;if(!run){const l=prev.pos.board[mv.tr][mv.tc]||(prev.move.epCap?{t:'p'}:null);if(prev.chain)return null;run=(l||fresh)?[{c:cap.c,t:l?l.t:null,g:(l?(SEEVAL[l.t]||0):0)+(prev.move.promo?((SEEVAL[prev.move.promo]||0)-1):0),p:prev.move.promo||null}]:[];}
+  if(!run.length)return null;
+  let before=0;const got=[],gave=[];run.forEach((x,i)=>{const mine=x.c===me;before+=mine?x.g:-x.g;if(x.t)(mine?got:gave).push(i>0&&run[i-1].p?'p':x.t);});   // a queen just made is a pawn's worth
   if(before>=0)return null;
   got.push(fresh?'p':cap.t);
   for(let i=got.length-1;i>=0;i--){const j=gave.indexOf(got[i]);if(j>=0){gave.splice(j,1);got.splice(i,1);}}
-  const like=!fresh&&!!run.length&&(run[run.length-1].t===cap.t||(!got.length&&!gave.length));
-  return {t:cap.t,by:(pos.board[mv.fr][mv.fc]||{}).t,sq:rc2sq(mv.tr,mv.tc),like,lost:run.length?run[run.length-1].t:null,n:run.length,before,net:before+(SEEVAL[cap.t]||0)+(mv.promo?((SEEVAL[mv.promo]||0)-1):0),got,gave,fresh,
+  const lost=run[run.length-1].t,like=!fresh&&(lost===cap.t||(!got.length&&!gave.length));
+  return {t:cap.t,by:(pos.board[mv.fr][mv.fc]||{}).t,sq:rc2sq(mv.tr,mv.tc),like,lost,n:run.length,before,net:before+(SEEVAL[cap.t]||0)+(mv.promo?((SEEVAL[mv.promo]||0)-1):0),got,gave,fresh,
     on:!!(next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc)};}catch(e){return null;}}
 // a list of pieces in words, the biggest first: 'a queen', 'two pawns', 'a knight and a pawn', 'a rook, a bishop and a pawn'
 function _matWords(ts){const n={};for(const t of ts||[])n[t]=(n[t]||0)+1;const W=['','a','two','three','four','five','six','seven','eight'];
@@ -2822,13 +2821,17 @@ function gistInContext(did,pos,mv,prev,next){
           X.got.length?(_matWords(X.got)+' up on the trade'):X.gave.length?(_matWords(X.gave)+' down on the trade'):'so the trade is even')));}
     /* RV49: moveGist reads what the other side CAN take back. When the move they played next takes back nothing there, no trade was made and nothing was given
        up: the move took a piece, and that is all it says ('wins the rook' keeps its win, without the price nobody collected). */
-    if(!X&&cap&&next&&next.move&&!(next.move.tr===mv.tr&&next.move.tc===mv.tc)){d=d.map(x=>{const m=/^(wins the \w+) for the \w+$/.exec(x);return m?m[1]:x;});
-      const k=d.findIndex(x=>/^(?:trades|gives up) the |^starts a trade /.test(x));if(k>=0){d.splice(k,1);d.unshift('takes the '+PNAME[cap.t]);}}
+    const took=cap||(mv.epCap?{t:'p'}:null);   // en passant takes a pawn that does not stand on the square
+    if(!X&&took&&next&&next.move&&!(next.move.tr===mv.tr&&next.move.tc===mv.tc)){d=d.map(x=>{const m=/^(wins the \w+) for the \w+$/.exec(x);return m?m[1]:x;});
+      const k=d.findIndex(x=>/^(?:trades|gives up) the |^starts a trade /.test(x));if(k>=0){d.splice(k,1);d.unshift('takes the '+PNAME[took.t]);}}
     // jobs/explain-engine-lines-in-plain-words (checker seat 2): 'wins' is never said of a capture the very next move takes back LIKE FOR LIKE
     // (1.Qf6+ Qxf6 read 'wins the queen' and 2.exf6+ 'wins the queen' again; 27 of 225 'wins' on the bench corpus) - it is a trade
     const pc=pos.board[mv.fr]&&pos.board[mv.fr][mv.fc];
     if(cap&&pc&&pc.t===cap.t&&next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc&&!d.some(x=>/^takes (?:back|the new) /.test(x))){d=d.filter(x=>!/^wins the /.test(x));if(!d.some(x=>/^trades /.test(x)))d.unshift('trades the '+PNAME[cap.t]+'s');}
     if(next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc)d=d.filter(x=>!/^(chases|hits|pins) /.test(x)&&!(cap&&/^(takes the open|gets the|makes a passed) /.test(x)));   // RV49: a piece that captures and is taken there next holds no file, is out of no danger and is no passed pawn (18.Rxc7 Rxc7: 'moves White's rook out of danger')
+    /* RV49: a capture is what the move did, so it leads: 'puts a pawn in the center, and trades pawns', 'backs up the queen, and gives up a rook for a knight' said it last, and
+       with two other readings above it (10...dxe4) it was not said at all */
+    const kc=took?d.findIndex(x=>/^(?:wins|trades|gives up|takes back|starts a trade|takes the (?!open ))/.test(x)):-1;if(kc>0)d.unshift(d.splice(kc,1)[0]);
   }catch(e){}
   return d;
 }

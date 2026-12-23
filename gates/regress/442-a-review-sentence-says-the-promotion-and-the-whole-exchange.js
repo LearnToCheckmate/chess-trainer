@@ -1,13 +1,13 @@
 'use strict';
 // GEOMETRY [batch 17 B4, QA9]: his phone (kunal761) and the narrowest and shortest named screen (se, 320x568), where the two sentences are longest against their box.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
-//   VISITS: in node, the audit's positions and hand-made exchanges and promotions through the shipped reviewText, and EVERY capture and promotion of his 40 recorded games
-//   (gates/fixtures/kunal/kunal-40.pgn) in both voices; on screen, the audit's opening (1.d4 d5 2.c4 dxc4 3.e4 e5 4.Nf3 exd4 5.Qxd4 Qxd4 6.Nxd4) and its 18...dxc1=Q, each
-//   pasted into Review and read on the move's own line.
+//   VISITS: in node, the audit's four games (gates/drive/audit-games.js: g3-club-a, g4-club-b, g5-long-endgame, g7-stalemate) as the app reviews them, hand-made exchanges and
+//   promotions through the shipped reviewText, and EVERY capture and promotion of those games and of his 40 recorded games (gates/fixtures/kunal/kunal-40.pgn) in both voices; on
+//   screen, the audit's g5-long-endgame and g4-club-b, opened from their recorded reviews and read on each move's own line.
 //   NEVER VISITS: the sentence of a slip (its reason is the ladder's: gates 307, 318 and 443), a Brilliant's sentence (gates 21 and 271), an exchange with a move elsewhere
 //   between two of its captures (the count is of captures on one square straight after one another), the spoken text (Ask why).
-// THE ENGINE BRANCH: the two screen games are reviewed by the pooled Stockfish path (ct_pool 3). No assertion depends on which path graded them: both moves are the only
-// sensible ones and every good grade prints the same clause; the grade read is printed beside it.
+// THE ENGINE BRANCH: none is searched. The engine's numbers of the audit's games are recorded (gates/record-audit-reviews.js) and seeded as the app's own review cache; the bundle
+// under test grades and words the review from them (rv.engine.path 'cache', asserted). The moves view's own live reading of the board decides nothing read here.
 // gates/regress/442-a-review-sentence-says-the-promotion-and-the-whole-exchange.js - RV50 and RV49. TC-RV50a..e, TC-RV49a..g.
 //
 // WHY [batch 18, jobs/a-review-sentence-says-the-promotion-first-2026-12-23 and jobs/a-review-sentence-counts-the-whole-exchange-2026-12-23; Kunal picked both on Wed 23 Dec 2026
@@ -23,6 +23,7 @@
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');
+const AG=require('../drive/audit-games');
 const fs=require('fs'),path=require('path');
 console.log('442-a-review-sentence-says-the-promotion-and-the-whole-exchange: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' (node lines); bundle '+(process.env.CT_APP||'app.js')+' (screen lines)');
 const V={p:1,n:3,b:3,r:5,q:9,k:0},NM={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q'},NO={a:1,an:1,two:2,three:3};
@@ -41,7 +42,8 @@ const nm=(rv,i)=>E.revNo(rv,i)+(rv.positions[i].turn==='w'?'.':'...')+rv.plies[i
 const pts=(b,side)=>{let s=0;for(const r of b)for(const x of r)if(x)s+=(x.c===side?1:-1)*V[x.t];return s;};
 const took=(rv,i)=>{const m=rv.plies[i].move,b=rv.positions[i].board;return b[m.tr][m.tc]?b[m.tr][m.tc].t:(m.epCap?'p':null);};
 const same=(rv,i,j)=>rv.plies[i]&&rv.plies[j]&&rv.plies[i].move.tr===rv.plies[j].move.tr&&rv.plies[i].move.tc===rv.plies[j].move.tc;
-function runBefore(rv,i){const o=[];for(let j=i-1;j>=0&&same(rv,j,i)&&took(rv,j);j--)o.unshift({c:rv.positions[j].turn,t:took(rv,j),pro:rv.plies[j].move.promo||null});return o;}
+function runBefore(rv,i){const o=[];for(let j=i-1;j>=0&&same(rv,j,i);j--){const t=took(rv,j),pro=rv.plies[j].move.promo||null;if(!t&&!pro)break;o.unshift({c:rv.positions[j].turn,t,pro});if(!t)break;}
+  o.forEach((x,k)=>{x.w=k>0&&o[k-1].pro?'p':x.t;});return o;}   // w: what the piece taken was worth on the square - a queen just made there is a pawn
 const listOf=(s)=>{const c={};for(const part of s.trim().split(/, | and /)){const m=/^(?:(a|an|two|three) )?(pawn|knight|bishop|rook|queen)s?$/.exec(part.trim());if(!m)return null;c[NM[m[2]]]=(c[NM[m[2]]]||0)+NO[m[1]||'a'];}return c;};
 const bag=(ts)=>{const c={};for(const t of ts)c[t]=(c[t]||0)+1;return c;};
 const minus=(a,b)=>{const o={};for(const t in a){const n=a[t]-Math.min(a[t],b[t]||0);if(n)o[t]=n;}return o;};
@@ -49,8 +51,8 @@ const eq=(a,b)=>!!a&&!!b&&JSON.stringify(Object.keys(a).sort().map(k=>[k,a[k]]))
 // what is wrong with one capture's sentence, [] when nothing is; `kinds` counts what it claimed
 function wrong(rv,i,l,uc,kinds){const bad=[],pos=rv.positions[i],m=rv.plies[i].move,me=pos.turn,x=took(rv,i),mover=pos.board[m.fr][m.fc].t,run=runBefore(rv,i);
   const again=same(rv,i+1,i),last=i+1>=rv.plies.length,tot=pts(rv.positions[i+1].board,me);const k=(n)=>{kinds[n]=(kinds[n]||0)+1;};let q;
-  let owed=0;for(let j=0;j<run.length;j++){const g=V[run[j].t]+(run[j].pro?V[run[j].pro]-1:0);owed+=run[j].c===me?g:-g;}
-  const freshQ=i>0&&same(rv,i-1,i)&&rv.plies[i-1].move.promo;if(freshQ&&!(run.length&&run[run.length-1].pro))owed-=V[rv.plies[i-1].move.promo]-1;
+  let owed=0;for(const x0 of run){const g=(x0.t?V[x0.t]:0)+(x0.pro?V[x0.pro]-1:0);owed+=x0.c===me?g:-g;}
+  const freshQ=i>0&&same(rv,i-1,i)&&rv.plies[i-1].move.promo;
   const gain=(x?V[x]:0)+(m.promo?V[m.promo]-1:0);
   if(/^Checkmate\.|^Stalemate\./.test(l))return bad;
   if(/material is even/.test(l)){k('even');if(tot!==0)bad.push('says material is even and this gate counts '+tot);if(again)bad.push('gives the result while the next move takes there again');}
@@ -60,7 +62,7 @@ function wrong(rv,i,l,uc,kinds){const bad=[],pos=rv.positions[i],m=rv.plies[i].m
     if(q[2]&&owed+gain!==0)bad.push('says still, and the exchange changed the count by '+(owed+gain));}
   if((q=/takes the (pawn|knight|bishop|rook|queen) back/.exec(l))){k('back');if(x!==NM[q[1]])bad.push('took a '+x);if(!run.length||run[run.length-1].c===me||run[run.length-1].t!==NM[q[1]])bad.push('no '+q[1]+' of the mover was just taken there');}
   if((q=/takes back on ([a-h][1-8])(?: and gets (.+?) for (.+?)(?=\.|, and (?!a |two |three )))?/.exec(l))){k('back on');if(!run.length||run[run.length-1].c===me)bad.push('nothing of the mover was just taken there');
-    if(q[2]){if(again)bad.push('gives the result while the next move takes there again');const got=bag(run.filter(z=>z.c===me).map(z=>z.t).concat([x])),gave=bag(run.filter(z=>z.c!==me).map(z=>z.t));
+    if(q[2]){if(again)bad.push('gives the result while the next move takes there again');const got=bag(run.filter(z=>z.c===me&&z.w).map(z=>z.w).concat([x])),gave=bag(run.filter(z=>z.c!==me&&z.w).map(z=>z.w));
       if(!eq(listOf(q[2]),minus(got,gave))||!eq(listOf(q[3]),minus(gave,got)))bad.push('gets '+q[2]+' for '+q[3]+', counted '+JSON.stringify(minus(got,gave))+' for '+JSON.stringify(minus(gave,got)));}}
   if((q=/\bwins (?:White’s|Black’s|your|their) (pawn|knight|bishop|rook|queen)(?: for (a (?:pawn|knight|bishop|rook|queen)\b)?)?/.exec(l))){const f=/ for /.test(q[0]);k(f?'wins for':'wins');if(x!==NM[q[1]])bad.push('took a '+x);
     if(!f&&owed<0)bad.push('says wins, and the mover was '+(-owed)+' down on the square');if(run.length&&owed<0&&owed+gain<2)bad.push('says wins, and the exchange nets '+(owed+gain));
@@ -72,33 +74,40 @@ function wrong(rv,i,l,uc,kinds){const bad=[],pos=rv.positions[i],m=rv.plies[i].m
   if(/takes the new /.test(l)){k('new taken');if(!freshQ)bad.push('no promotion stood there');}
   if(m.promo){k('promotes');const w=/^[^.]*\. It (?:takes the (pawn|knight|bishop|rook|queen) and )?makes a new (knight|bishop|rook|queen)\b/.exec(l);
     if(!w||NM[w[2]]!==m.promo||(x?w[1]===undefined||NM[w[1]]!==x:w[1]!==undefined))bad.push('the promotion is not said first, with what it took ('+x+', '+m.promo+')');if(/passed pawn/.test(l))bad.push('a pawn that promoted is called passed');}
-  if(!m.promo&&!/\b(takes|wins|trades|gives up|starts a trade)\b/.test(l))bad.push('a capture and the sentence does not say it');
+  if(!m.promo&&!/^[^.]*\. It (?:(?:stops|threatens) \S+ mate, and )?(?:takes|wins|trades|gives up|starts a trade)\b/.test(l))bad.push('a capture, and the sentence does not say it first');
   return bad;}
 // ── the named positions: the exact sentence, and this gate's own count of the board beside it ───────────────────────────────────────────────────────────────────────────
-const C1='r1r3k1/pRp2p1p/2b3p1/8/2Bn1B2/7P/P4PP1/3R2K1 w - - 0 18';
 L.run(async()=>{
   const one=(id,what,fen,line,at,want,uc,o,label)=>{let rv=null,l='';try{rv=play(fen,line);if(label)rv.analysis[at].cls={label};l=say(rv,at,uc,o);}catch(e){l='THREW '+e.message;}
     L.say(l===want,id+' '+what+': "'+l+'"'+(rv?' (material after it, counted here from the mover: '+pts(rv.positions[at+1].board,rv.positions[at].turn)+')':'')+(l===want?'':' - expected "'+want+'"'),l);return rv;};
-  // RV50, the promotions
-  one('TC-RV50a','18...dxc1=Q (the audit\'s g4-club-b) takes the rook and makes a new queen, and no passed pawn is spoken of','r2q1rk1/1Q1bbppp/4p3/2pp4/3PnB2/4P3/PP1pKPPP/2RN1B1R b - - 3 18','dxc1=Q',0,'Black’s best move. It takes the rook and makes a new queen. Black is winning.',null,{evalAfter:-9});
-  one('TC-RV50a','69...f1=Q (the audit\'s g5-long-endgame, played on from its position at move 62) makes a new queen','8/8/7p/4kp2/4b3/8/8/3K4 b - - 1 62','h5 Kd2 h4 Ke3 h3 Kf2 f4 Kg1 f3 Kh1 f2+ Kh2 Kf4 Kxh3 f1=Q+',14,'Black’s best move. It makes a new queen. Black is winning.',null,{evalAfter:-12});
-  one('TC-RV50a','77...h1=Q (the same game\'s other promotion)','8/8/8/8/4bk2/8/6Kp/8 b - - 1 77','h1=Q+',0,'Black’s best move. It makes a new queen. Black is winning.',null,{evalAfter:-12});
-  one('TC-RV50a','36.e8=Q+ (the audit\'s g3-club-a promotion, on a board of the same shape), in the player\'s voice','6k1/4Pppp/8/8/8/8/5PPP/6K1 w - - 0 36','e8=Q#',0,'Checkmate.','w');
-  one('TC-RV50a','36.e8=Q+ with a square for the king: the check does not hide the new queen','6k1/4Ppp1/7p/8/8/8/5PPP/6K1 w - - 0 36','e8=Q+',0,'The best move. It makes a new queen. You are winning.','w',{evalAfter:9});
-  one('TC-RV50b','(must still) 62...h5, a pawn nothing can stop, is a passed pawn','8/8/7p/4kp2/4b3/8/8/3K4 b - - 1 62','h5',0,'Black’s good move. It makes a passed pawn. Black is winning.',null,{evalAfter:-9},'Excellent');
+  // ── THE AUDIT'S GAMES, reviewed by the source under test from their recorded engine numbers ──────────────────────────────────────────────────────────────────────────────
+  const RVS={};for(const id of ['g3-club-a','g4-club-b','g5-long-endgame','g7-stalemate']){try{RVS[id]=AG.review(E,id);}catch(e){RVS[id]=null;L.note(id+': '+String(e.message||e).slice(0,160));}}
+  L.say(Object.values(RVS).every(Boolean),'TC-RV49a PRECONDITION the audit\'s four games are read and graded from their recorded reviews: '+Object.keys(RVS).map(k=>k+' '+(RVS[k]?RVS[k].plies.length:'none')).join(', '));
+  const at=(id,what,g,nm0,want,uc)=>{const rv=RVS[g];let l='',i=-1,lab='';try{i=AG.ply(E,rv,nm0);lab=AG.label(E,rv,i);l=AG.line(E,rv,i,uc);}catch(e){l='THREW '+e.message;}
+    L.say(i>=0&&l===want,id+' '+g+' '+nm0+' ('+lab+') '+what+': "'+l+'"'+(i>=0?' (material after it, counted here from the mover: '+pts(rv.positions[i+1].board,rv.positions[i].turn)+')':'')+(l===want?'':' - expected "'+want+'"'),l);};
+  // RV50: the four promotions the audit read, every one 'It makes a passed pawn' before this build
+  at('TC-RV50a','takes the rook and makes a new queen','g4-club-b','18...dxc1=Q','Black’s best move. It takes the rook and makes a new queen. Black is winning.');
+  at('TC-RV50a','makes a new queen','g3-club-a','36.e8=Q+','White’s good move. It makes a new queen. White is winning.');
+  at('TC-RV50a','makes a new queen','g5-long-endgame','69...f1=Q','Black’s best move. It makes a new queen. Black is winning.');
+  at('TC-RV50a','makes a new queen','g5-long-endgame','77...h1=Q','Black’s best move. It makes a new queen. Black is winning.');
+  at('TC-RV50a','the same in the player\'s voice','g4-club-b','18...dxc1=Q','The best move. It takes the rook and makes a new queen. You are winning.','b');
+  at('TC-RV50b','(must still) a pawn nothing can stop is a passed pawn','g5-long-endgame','62...h5','Black’s good move. It makes a passed pawn. Black is winning.');
   one('TC-RV50c','an underpromotion names the piece it makes and what it attacks','6k1/2P1q3/8/8/8/8/5PPP/6K1 w - - 0 40','c8=N',0,'White’s best move. It makes a new knight, and attacks Black’s queen, so it has to move.',null);
   one('TC-RV50d','the queen just made is taken: nobody has won a queen','4r1k1/1P3ppp/8/8/8/7P/5PP1/6K1 w - - 0 40','b8=Q Rxb8',1,'Black’s best move. It takes the new queen, so Black is a rook up. Black is winning.',null,{evalAfter:-6});
+  one('TC-RV50d','the queen just made, taken by a bishop that is taken: White has a bishop for a pawn, not "for a queen"','6k1/3R3P/8/4b3/8/8/5PP1/3R2K1 w - - 0 42','Rh1 Bg7 h8=Q+ Bxh8 Rxh8+',4,'White’s best move. It wins Black’s bishop for a pawn, and puts a rook on the open h file.',null);
   one('TC-RV50e','the better move of a slip that promotes says so','6k1/4Ppp1/7p/8/8/8/5PPP/6K1 w - - 0 36','h3 Kh7',0,'White’s blunder. Black’s best reply is the king move ...Kh7.',null,(()=>{const g=E.fromFEN('6k1/4Ppp1/7p/8/8/8/5PPP/6K1 w - - 0 36');return {loss:900,evalAfter:0,bestMove:E.findMoveBySAN(g,'e8=Q+')};})(),'Blunder');
   {const g0='6k1/4Ppp1/7p/8/8/8/5PPP/6K1 w - - 0 36';let more='';try{const rv=play(g0,'h3 Kh7');const a=Object.assign({},rv.analysis[0],{cls:{label:'Blunder'},loss:900,bestMove:E.findMoveBySAN(rv.positions[0],'e8=Q+')});
      more=(E.reviewText(a,{pos:rv.positions[0],ply:rv.plies[0],prev:null,next:rv.analysis[1],nextPly:rv.plies[1],nextPos:rv.positions[1],moveNo:36,label:'Blunder',userColor:null,maxw:150})||{}).more||'';}catch(e){more='THREW '+e.message;}
    L.say(/36\.e8=Q with check was better: it makes a new queen\./.test(more)&&!/passed pawn/.test(more),'TC-RV50e the same slip, behind the tap: "'+more+'"',more);}
-  // RV49, the exchanges
+  // RV49: the three the audit named, and the recapture it held up as the right words
   const D4='d4 d5 c4 dxc4 e4 e5 Nf3 exd4 Qxd4 Qxd4 Nxd4';
-  one('TC-RV49a','6.Nxd4 after 5.Qxd4 Qxd4 (the audit\'s g5-long-endgame): the queens are swapped, and White is still the pawn down that 2...dxc4 took',null,D4,10,'White’s best move. It takes the queen back, and White is still a pawn down.',null);
-  one('TC-RV49a','the same in the player\'s voice',null,D4,10,'The best move. It takes the queen back, and you are still a pawn down.','w');
-  one('TC-RV49a','5.Qxd4, taken there next: what it takes, and no result yet (it read "so material is even")',null,D4,8,'White’s best move. It takes the pawn back.',null);
-  one('TC-RV49b','19.Bxc7 after 18.Rxc7 Rxc7 (the audit\'s position): the rooks are swapped and the pawn taken first makes the count even',C1,'Rxc7 Rxc7 Bxc7',2,'White’s best move. It takes the rook back, so material is even. White is a little better.',null,{evalAfter:1});
-  one('TC-RV49c','35.gxf4 after 34.Bxf4 Nxf4: a knight for the bishop, and the pawn taken first is what White is up','6k1/5p1p/6p1/3n4/5p2/6P1/P4PKP/2B5 w - - 0 34','Bxf4 Nxf4+ gxf4',2,'White’s best move. It takes back on f4, so White is a pawn up. White is a little better.',null,{evalAfter:1.2});
+  at('TC-RV49a','the queens are swapped, and White is still the pawn down that 2...dxc4 took','g5-long-endgame','6.Nxd4','White’s best move. It takes the queen back, and White is still a pawn down.');
+  at('TC-RV49a','the same in the player\'s voice','g5-long-endgame','6.Nxd4','The best move. It takes the queen back, and you are still a pawn down.','w');
+  at('TC-RV49a','taken there next: what it takes, and no result yet (it read "so material is even")','g5-long-endgame','5.Qxd4','White’s best move. It takes the pawn back.');
+  at('TC-RV49a','the audit\'s own example of the right words, "so material is even", with White a pawn down','g5-long-endgame','9.bxc3','White’s best move. It takes the knight back, and White is still a pawn down.');
+  at('TC-RV49b','the rooks are swapped, and the pawn taken first makes the count even','g5-long-endgame','19.Bxc7','White’s best move. It takes the rook back, so material is even. White is a little better.');
+  at('TC-RV49c','a knight for the bishop, and the pawn taken first makes the count even','g5-long-endgame','35.gxf4','White’s best move. It takes back on f4, so material is even.');
+  one('TC-RV49c','35.gxf4 with one white pawn more: what White is up is said','6k1/5p1p/6p1/3n4/5p2/6P1/P4PKP/2B5 w - - 0 34','Bxf4 Nxf4+ gxf4',2,'White’s best move. It takes back on f4, so White is a pawn up. White is a little better.',null,{evalAfter:1.2});
   one('TC-RV49c','34...Nxf4, taken there next, gives no result','6k1/5p1p/6p1/3n4/5p2/6P1/P4PKP/2B5 w - - 0 34','Bxf4 Nxf4+ gxf4',1,'Black’s best move. It takes back on f4.',null);
   one('TC-RV49d','(must still) a real win is said as one: 9.bxc3-like take-backs aside, a queen for a knight','4k3/8/4q3/4p3/8/5N2/5PPP/4R1K1 w - - 0 20','Nxe5 Qxe5 Rxe5+',2,'White’s best move. It wins a queen and a pawn for a knight, and puts a rook on the open e file.',null);
   one('TC-RV49d','(must still) a knight given for a pawn is won',null,'e4 e5 Nf3 Nc6 Nxe5 Nxe5',5,'Black’s best move. It wins White’s knight for a pawn.',null);
@@ -116,33 +125,37 @@ L.run(async()=>{
    L.say(s==='takes the rook and queens','TC-RV50a the engine line in words: 18...dxc1=Q "'+s+'" (it read "queens")',s);}
   // ── TC-RV49g / TC-RV50f: every capture and promotion of his 40 games, judged by this file's own count ─────────────────────────────────────────────────────────────────
   {const P=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
-   const NG=process.env.CT_G442_GAMES?+process.env.CT_G442_GAMES:P.length;if(NG<P.length)L.note('CT_G442_GAMES='+NG+': the first '+NG+' games only - a probe, never the suite');
+   for(const id of AG.ids())P.push(AG.pgn(id));   // and the audit's own games
+   const NG=process.env.CT_G442_GAMES!=null&&process.env.CT_G442_GAMES!==''?+process.env.CT_G442_GAMES:P.length;if(NG<P.length)L.note('CT_G442_GAMES='+NG+': the first '+NG+' games only - a probe, never the suite');
    const kinds={},bad=[];let caps=0,said=0,games=0;
    for(const pgn of P.slice(0,NG)){const R=E.loadSANs(E.parsePGN(pgn));if(!R||!R.ok)continue;games++;const id=(/\/(\d+)"\]/.exec((/\[Link "[^"]*"\]/.exec(pgn)||[''])[0])||[])[1]||('game '+games);
      const rv={positions:R.positions,plies:R.plies,analysis:R.plies.map(()=>({})),plyBase:0,summary:{book:0},headers:{}};
      for(let i=0;i<R.plies.length;i++){const m=R.plies[i].move;if(!took(rv,i)&&!m.promo)continue;caps++;rv.analysis[i]=row(R.positions[i],m);
        for(const uc of [null,R.positions[i].turn]){const l=say(rv,i,uc);said++;const w=wrong(rv,i,l,uc,kinds);if(w.length)bad.push({g:id,ply:nm(rv,i),line:l,why:w});}}}
-   L.say(games===NG&&caps>(NG===P.length?700:20),'TC-RV49g DENOMINATOR his '+games+' games hold '+caps+' captures and promotions, '+said+' sentences in two voices',{games,caps});
+   if(NG)L.say(games===NG&&caps>(NG===P.length?700:20),'TC-RV49g DENOMINATOR his 40 games and the audit\'s ('+games+' games) hold '+caps+' captures and promotions, '+said+' sentences in two voices',{games,caps});
    const need=['even','up','down','back','back on','wins','wins for','trades','trades alike','gives up','takes','promotes'];
-   L.say(NG<P.length||need.every(k=>kinds[k]>0),'TC-RV49g every wording is met in them, so none is judged over nothing: '+Object.keys(kinds).sort().map(k=>k+' '+kinds[k]).join(', '),kinds);
-   L.say(bad.length===0,'TC-RV49g every one of them is true of the board it is said over, by this gate\'s own count ('+bad.length+' of '+said+' are not)',bad.slice(0,6));}
+   if(NG===P.length)L.say(need.every(k=>kinds[k]>0),'TC-RV49g every wording is met in them, so none is judged over nothing: '+Object.keys(kinds).sort().map(k=>k+' '+kinds[k]).join(', '),kinds);
+   if(NG)L.say(said>0&&bad.length===0,'TC-RV49g every one of them is true of the board it is said over, by this gate\'s own count ('+bad.length+' of '+said+' are not)',bad.slice(0,6));}
   if(process.env.CT_G442_NODE_ONLY){L.note('442 NARROWED by CT_G442_NODE_ONLY: the node lines only - the screen lines at kunal761 and 320x568 did NOT run');return;}
   // ── THE SCREEN: the two sentences where he reads them ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   const read=(b)=>b.page.evaluate(()=>{const vis=(s)=>[...document.querySelectorAll('[data-ct="'+s+'"]')].find(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1;});const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;
     const w=vis('rev-why-txt');let fit=null;if(w){const r=w.getBoundingClientRect(),st=getComputedStyle(w);const ch=r.height,lc=w.style.webkitLineClamp,hh=w.style.height;w.style.webkitLineClamp='none';w.style.height='auto';const sh=w.getBoundingClientRect().height;w.style.webkitLineClamp=lc;w.style.height=hh;
       fit={ch:Math.round(ch*10)/10,sh:Math.round(sh*10)/10,l:Math.round(r.left),r:Math.round(r.right),vw:window.innerWidth,fs:parseFloat(st.fontSize)};}
     return {why:tx(w),move:tx(vis('rev-move-line')),fit};});
-  const H=(t,x)=>'[Event "gate 442"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n'+(t||'')+'\n'+x+' *';
-  const G1=H('','1. d4 d5 2. c4 dxc4 3. e4 e5 4. Nf3 exd4 5. Qxd4 Qxd4 6. Nxd4'),G2=H('[SetUp "1"]\n[FEN "r2q1rk1/1Q1bbppp/4p3/2pp4/3PnB2/4P3/PP1pKPPP/2RN1B1R b - - 3 18"]\n','18... dxc1=Q');
   RV.keepGradeOpen(true);
+  const SCREEN=[['g5-long-endgame',[['TC-RV49a','6.Nxd4',/^White’s \w+ move\. It takes the queen back, and White is still a pawn down\.$/],['TC-RV49b','19.Bxc7',/^White’s \w+ move\. It takes the rook back, so material is even\. White is a little better\.$/],
+      ['TC-RV49c','35.gxf4',/^White’s \w+ move\. It takes back on f4, so material is even\.$/],['TC-RV50a','69...f1=Q',/^Black’s \w+ move\. It makes a new queen\. Black is winning\.$/]]],
+    ['g4-club-b',[['TC-RV50a','18...dxc1=Q',/^Black’s \w+ move\. It takes the rook and makes a new queen\. Black is winning\.$/]]]];
   for(const geo of (process.env.CT_G442_GEOS||'kunal761,se').split(',')){const G=geo+' ';
-    const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g442-'+geo}));await b.open();
-    for(const [id,pgn,ply,re,what] of [['TC-RV49a',G1,11,/ It takes the queen back, and White is still a pawn down\./,'6.Nxd4'],['TC-RV50a',G2,1,/ It takes the rook and makes a new queen\. Black is winning\.$/,'18...dxc1=Q']]){
-      let ok=true,r=null;try{await RV.importPgn(b,pgn,240000);await RV.startReview(b);await RV.goPly(b,ply);await b.page.waitForTimeout(500);r=await read(b);}catch(e){ok=false;L.note(G+id+' '+String(e).slice(0,160));}
-      L.say(ok&&!!r&&!!r.why,G+id+' PRECONDITION '+what+' is reviewed and its sentence is on screen (grade line "'+(r&&r.move)+'")',r);
-      if(ok&&r&&r.why){L.say(re.test(r.why)&&!/\bwins\b|passed pawn/.test(r.why),G+id+' '+what+' reads "'+r.why+'"',r.why);
-        L.say(!!r.fit&&r.fit.sh<=r.fit.ch+0.5&&r.fit.l>=0&&r.fit.r<=r.fit.vw&&r.fit.fs>=12,G+id+' '+what+': the whole sentence is in its box ('+(r.fit?r.fit.sh+' in '+r.fit.ch+', '+r.fit.l+'..'+r.fit.r+' of '+r.fit.vw+', '+r.fit.fs+'px':'none')+')',r.fit);
-        if(process.env.CT_G442_SHOT)await b.shot(process.env.CT_G442_SHOT+'-'+geo+'-'+(ply===1?'promotion':'swap'));}
-      try{await RV.toList(b);}catch(e){}}
+    const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3',ct_evalcache:AG.cache(SCREEN.map(x=>x[0]))},name:'g442-'+geo}));await b.open();
+    for(const [id,reads] of SCREEN){let open=false,st=null;
+      try{await RV.importPgn(b,AG.pgn(id),60000);await RV.startReview(b);open=true;st=await b.page.evaluate(()=>{const r=window.__ctReview;return r&&r.engine?{path:r.engine.path,plies:r.plies.length}:null;});}catch(e){L.note(G+id+' '+String(e).slice(0,160));}
+      L.say(open&&!!st&&st.path==='cache'&&!!RVS[id]&&st.plies===RVS[id].plies.length,G+'TC-RV49a PRECONDITION '+id+' is open in Review from its recorded engine numbers (path '+(st&&st.path)+', '+(st&&st.plies)+' half moves)',st);
+      if(open)for(const [tc,nm0,re] of reads){let r=null;const i=RVS[id]?AG.ply(E,RVS[id],nm0):-1;try{await RV.goPly(b,i+1);await b.page.waitForTimeout(450);r=await read(b);}catch(e){L.note(G+tc+' '+String(e).slice(0,160));}
+        const san=nm0.replace(/^\d+\.+/,'');
+        L.say(!!r&&!!r.why&&(r.move||'').replace(/\s/g,'').indexOf(san)>=0&&re.test(r.why)&&r.why===AG.line(E,RVS[id],i,null),G+tc+' '+nm0+' ('+(r&&r.move)+') reads "'+(r&&r.why)+'"',r);
+        L.say(!!r&&!!r.fit&&r.fit.sh<=r.fit.ch+0.5&&r.fit.l>=0&&r.fit.r<=r.fit.vw&&r.fit.fs>=12,G+tc+' '+nm0+': the whole sentence is in its box ('+(r&&r.fit?r.fit.sh+' in '+r.fit.ch+', '+r.fit.l+'..'+r.fit.r+' of '+r.fit.vw+', '+r.fit.fs+'px':'none')+')',r&&r.fit);
+        if(process.env.CT_G442_SHOT&&/6\.Nxd4|18\.\.\.dxc1/.test(nm0))await b.shot(process.env.CT_G442_SHOT+'-'+geo+'-'+(/dxc1/.test(nm0)?'promotion':'swap'));}
+      try{await RV.gradeSheet(b,false);}catch(e){}}
     await b.close();}
 });
