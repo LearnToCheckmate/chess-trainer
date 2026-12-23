@@ -21,7 +21,8 @@
 //             demo's (off the book none does), and the stage closes on the move after which this gate's own flood finds the king shut in on the edge.
 //   TC-LS-458h the two refusals, met in play: a rook the king has walked up to and that is left there, and stalemate. Each says why, truly, and the board
 //             does not move; the run still mates, and banks nothing.
-//   TC-LS-458i a run by the hints alone: a pair of squares is painted at every move, each is a legal move, none is refused, and it ends in mate.
+//   TC-LS-458i two runs by the hints alone, one from the first move and one after 1.Ra5+ has left the book (there the hint is the engine's): a pair of
+//             squares is painted at every move, each is a legal move, none is refused, and both end in mate.
 // CT_B458 picks blocks (n node, a off the book, b refusals, c hints); default all. The mate's own numbers are printed, not pinned to one engine's choices:
 // on a phone the engine is timed, and which of two equal answers it gives can differ.
 const L=require('../lib');
@@ -74,9 +75,10 @@ L.run(async()=>{
     L.say(!!h&&!h.r.kept&&h.r.boardOk&&h.r.note.indexOf('✗ '+h.san)===0&&h.r.note.indexOf('leaves your rook on '+h.take.sq+' for the king to take, and this mate needs both rooks. Try again.')>0,'TC-LS-458h '+(h?h.san+' leaves the rook on '+h.take.sq+' next to the king: refused, the reason names it and says this mate needs both rooks, and the board does not move ("'+h.r.note+'")':'a rook the king could take was never met'),h&&{note:h.r.note,boardOk:h.r.boardOk});
     L.say(!!s&&!s.r.kept&&s.r.boardOk&&s.r.note.indexOf('✗ '+s.san+' is stalemate: the king has no move but is not in check, so it is a draw.')===0,'TC-LS-458h '+(s?s.san+' is stalemate: refused, the reason says so, and the board does not move ("'+s.r.note+'")':'a stalemating move was never met'),s&&{note:s.r.note,boardOk:s.r.boardOk,fen:s.r.fen});
     L.say(R.mated&&R.rows.filter(r=>r.refused).length===2&&R.days===0&&/wrong try|wrong tries/i.test(R.last),'TC-LS-458h with those two refused and nothing else, the run still mates, says what went wrong and banks nothing ("'+R.last.slice(0,110)+'")',{refused:R.rows.filter(r=>r.refused).map(r=>r.san),days:R.days,last:R.last});});
-  if(ON.includes('c'))await go('TC-LS-458i','g458-hints',async(b)=>{const P=await M.practice(b,S);const R=await P.byHints();L.note('TC-LS-458i the run: '+line(R.rows)+' | a check of one move took '+secs(R.ms));
-    L.say(R.hints.length>0&&R.hints.every(x=>x.pair.length===2&&!!x.san),'TC-LS-458i a hint is painted at every one of the '+R.hints.length+' moves, on the two squares of a legal move ('+R.hints.map(x=>x.san).join(' ')+')',R.hints);
-    L.say(R.mated&&R.rows.every(r=>r.kept)&&R.rows.length<=2*M.mateIn(M.E.fromFEN(START)),'TC-LS-458i the hints alone mate: '+R.rows.length+' moves, none refused (the quickest mate from here is '+M.mateIn(M.E.fromFEN(START))+')',{moves:R.rows.length,refused:R.rows.filter(r=>r.refused).map(r=>r.san)});
-    L.say(R.days===0,'TC-LS-458i and a run with hints on banks no day',R.days);
-    words('by the hints',R);});
+  if(ON.includes('c'))await go('TC-LS-458i','g458-hints',async(b)=>{for(const first of [null,FIRST]){const tag=first?'after 1.'+first:'from the first move';
+    const P=await M.practice(b,S);const R=await P.byHints({first});L.note('TC-LS-458i '+tag+', the run: '+line(R.rows)+' | a check of one move took '+secs(R.ms));const best=M.mateIn(M.E.fromFEN(START));
+    L.say(R.hints.length>0&&R.hints.every(x=>x.pair.length===2&&!!x.san),'TC-LS-458i '+tag+': a hint is painted at every one of the '+R.hints.length+' moves, on the two squares of a legal move ('+R.hints.map(x=>x.san).join(' ')+')',R.hints);
+    L.say(R.mated&&R.rows.every(r=>r.kept)&&R.rows.length<=2*best,'TC-LS-458i '+tag+': the hints alone mate, none refused: '+R.rows.length+' moves (the quickest mate from the start is '+best+')',{moves:R.rows.length,refused:R.rows.filter(r=>r.refused).map(r=>r.san)});
+    L.say(R.days===0,'TC-LS-458i '+tag+': a run with hints on banks no day',R.days);
+    words('by the hints '+tag,R);}});
 },'458-two-rook-mate-the-king-picks-its-replies');

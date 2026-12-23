@@ -84,7 +84,7 @@ const KR_BOOK=['Ra6+','Kd7','Rf6','Ke7','Ke5','Kd7','Re6','Kc7','Rd6','Kb7','Ke6
 // read off the board by hand: after 1.Ra6+ the king is held on the 7th and 8th ranks, and the a-file takes a7 and a8
 const BOX_RA6=['b7','b8','c7','c8','d7','d8','e7','e8','f7','f8','g7','g8','h7','h8'];
 const TB='Two Bishops Mate';
-const STAGED=[NAME,KR,TB];   // batch 17 B6 (LS5, Desk 194 B): Two Bishops Mate converted in place, TC-LS-080
+const STAGED=[NAME,KR,TB,'Two-Rook Checkmate'];   // batch 17 B6 (LS5, Desk 194 B): Two Bishops Mate converted in place, TC-LS-080; batch 18 LS17: Two-Rook Checkmate, gate 458
 // LS5 (batch 17): the lessons that carry stages and failure lines. The Box Method is the worked example; Two Bishops Mate was converted
 // in place by B6 (Desk 194 B) and keeps its free defender (TC-LS-080).
 const TB_START='8/8/4k3/8/3BK3/8/4B3/8 w - - 0 1';

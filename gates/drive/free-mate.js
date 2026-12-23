@@ -135,8 +135,10 @@ async function practice(b,S){
       if(!st){const s=w.find(x=>x.st==='stalemate');if(s){const r=await P.play(s.m);st={san:s.san,r};if(r.kept)break;}}
       const bookMove=!hang&&!P.off&&o.follow!==false?bySan(P.g,P.S.line[P.ply]):null;const x=(hang&&st)?quickest(P.g):(bookMove?{m:bookMove}:towardStalemate(P.g)||quickest(P.g));if(!x)break;
       const r=await P.play(x.m);if(!r.kept||r.mate||!r.replyLegal)break;}return end({hang,stale:st});};
-  // A RUN BY THE HINTS ALONE: Hints on, and at every move the painted pair of squares is the move that is played
-  P.byHints=async(o={})=>{await D.tapBtn(b,/^Hints$/,400);const hs=[];for(let n=0;n<(o.max||50);n++){let p=null;for(let i=0;i<25;i++){p=await raw(b);if(p&&p.hint.length===2)break;await b.page.waitForTimeout(120);}
-      const pair=(p&&p.hint)||[];const m=E.getLegal(P.g).find(x=>sqs(x).slice().sort().join()===pair.join());hs.push({pair,san:m?sanOf(P.g,m):null});if(!m)break;const r=await P.play(m);if(o.after)await o.after(r,P);if(!r.kept||r.mate||!r.replyLegal)break;}return end({hints:hs});};
+  // A RUN BY THE HINTS ALONE: Hints on, and at every move the painted pair of squares is the move that is played. o.first is played before the hints
+  // go on, to take the run off the book first: on the book the hint is the demo's move, off it the engine's
+  P.byHints=async(o={})=>{if(o.first){const r=await P.play(o.first);if(!r.kept||!r.replyLegal)return end({hints:[]});}await D.tapBtn(b,/^Hints$/,400);const hs=[];for(let n=0;n<(o.max||50);n++){let p=null;for(let i=0;i<25;i++){p=await raw(b);if(p&&p.hint.length===2)break;await b.page.waitForTimeout(120);}
+      const pair=(p&&p.hint)||[];const m=E.getLegal(P.g).find(x=>sqs(x).slice().sort().join()===pair.join());hs.push({pair,san:m?sanOf(P.g,m):null});if(!m)break;const r=await P.play(m);if(o.after)await o.after(r,P);if(!r.kept||r.mate||!r.replyLegal)break;}
+    await D.tapBtn(b,/^Hints$/,200).catch(()=>{});return end({hints:hs});};
   return P;}
 module.exports={lesson,library,app,helpers,book,fails,sweep,practice,whites,quickest,slower,towardStalemate,mateIn,costOf,ownBox,onEdge,inCorner,kingCanTake,stale,sanOf,bySan,sqs,mapOf,place,raw,still,note,days,E,T,D,SRC,ROOT,reseed:(n)=>{seed=n;},rnd};
