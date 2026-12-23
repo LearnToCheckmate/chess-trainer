@@ -43,7 +43,8 @@
 //  TC-LY26l no line of the card is left cut by the bubble: upright its top edge runs through no line of text and no chip of the card; sideways
 //           its foot is at or below the card's.
 //  TC-LY26m [Puzzles, the drill] after a solve, with its bubble closed, the eye (named 'Show the explanation') opens the words again.
-//  TC-LY26n [the drill, upright] the row of mistake types is not drawn behind the bubble and is back where it was when the bubble closes.
+//  TC-LY26n [the drill, upright] the row of mistake types is not drawn behind the bubble and is back where it was when the bubble closes, with the same
+//           type chosen (the lead's ruling, 23 Dec 2026: the bubble stands on the board's edge, where that row is).
 //  TC-LY26o [the drill] at the end of the set the end card is up with no bubble over it, and its two buttons are under their own centres.
 //  TC-LY26p [Tactics] Hint pressed with a wrong try's bubble open shows the hint: the bubble closes and the hint's words are under their own centre.
 //  TC-LY21g3a [LY21's third gap] at 320x568, over ALL 13 motifs: no line of the task is cut by its box (each line box of the task's text that
@@ -98,7 +99,7 @@ const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
       sc:sc?{sh:sc.scrollHeight,ch:sc.clientHeight,oy:getComputedStyle(sc).overflowY}:null,clamps,close:cl?{...R(cl),n:cl.getAttribute('aria-label'),hit:clHit,over:clOver}:null,on,cut,
       overBoard:g?(cross(R(box),R(g))||cross(R(tail),R(g))):null};}
   const btns=[...document.querySelectorAll('button,[role=button]')].filter(e=>shown(e)&&!(box&&box.contains(e))).map(e=>{const q=e.getBoundingClientRect();const h=hitOf(q.left+q.width/2,q.top+q.height/2);let op=1;for(let x=e;x&&x.nodeType===1;x=x.parentElement)op*=+getComputedStyle(x).opacity;
-    return {n:e.getAttribute('aria-label')||norm(e.textContent).slice(0,40),...R(e),dis:!!e.disabled||e.getAttribute('aria-disabled')==='true',op:r1(op),off:q.left+q.width/2<0||q.left+q.width/2>=innerWidth,card:!!card&&(card.contains(e)||(q.left>=card.getBoundingClientRect().left-1&&q.right<=card.getBoundingClientRect().right+1&&q.top>=card.getBoundingClientRect().top-1&&q.bottom<=card.getBoundingClientRect().bottom+1)) /* the card's own: in it, or drawn inside its box (the more tap of a folded task) */,hit:!!h&&(h===e||e.contains(h)),under:!!bq&&cross(R(e),R(box))};});
+    return {n:e.getAttribute('aria-label')||norm(e.textContent).slice(0,40),...R(e),dis:!!e.disabled||e.getAttribute('aria-disabled')==='true',pr:e.getAttribute('aria-pressed'),op:r1(op),off:q.left+q.width/2<0||q.left+q.width/2>=innerWidth,card:!!card&&(card.contains(e)||(q.left>=card.getBoundingClientRect().left-1&&q.right<=card.getBoundingClientRect().right+1&&q.top>=card.getBoundingClientRect().top-1&&q.bottom<=card.getBoundingClientRect().bottom+1)) /* the card's own: in it, or drawn inside its box (the more tap of a folded task) */,hit:!!h&&(h===e||e.contains(h)),under:!!bq&&cross(R(e),R(box))};});
   const gone=a.gone?[...document.querySelectorAll('div,span,b,p')].filter(e=>shown(e)&&new RegExp(a.gone).test(norm(own(e)))).length:null;
   /* any word of a.show drawn and under its own centre (the hint, the end card's words) */
   let show=null;if(a.show){const re=new RegExp(a.show);const e=[...document.querySelectorAll('div,span')].find(x=>shown(x)&&re.test(norm(own(x))));if(e){const f=firstLine(e);const h=f?hitOf(f.left+Math.min(20,f.width/2),f.top+f.height/2):null;show={...R(e),hit:!!h&&(h===e||e.contains(h)||h.contains(e))};}}
@@ -207,7 +208,7 @@ const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',
 const WHY='The queen reaches the seventh rank and shuts the king in on its own back rank, so the rest is easy.';
 const DROWS=FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+(3-i)*1000,last:null,why:WHY,hint:'Look at the seventh rank.',wc:{g:'Blunder',drop:25},type:TY[i],typeV:1}));
 const TASK3='you played Kd1 here';
-const drill=async(G)=>{const P=G.k+' drill: ';const b=await LAUNCH(G,'g433-dr-'+G.k,{ct_mymistakes:DROWS});let err=null,m0=null,w=null,wc=null,s=null,sc=null,s2=null,n0=null,v=null,vc=null,end=null,b3=null,b7=null,c7=null;
+const drill=async(G)=>{const P=G.k+' drill: ';const b=await LAUNCH(G,'g433-dr-'+G.k,{ct_mymistakes:DROWS});let err=null,m0=null,w=null,wc=null,s=null,sc=null,s2=null,n0=null,v=null,vc=null,end=null,b3=null,b7=null,c7=null,f0=null,f1=null,f2=null;
   const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK3,show});
   try{await b.open();await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1300);m0=await rd(null);await shot(b,G.k+'-drill-0-fresh');
     b3=await sqOf(b,'b3');b7=await sqOf(b,'b7');c7=await sqOf(b,'c7');
@@ -219,6 +220,7 @@ const drill=async(G)=>{const P=G.k+' drill: ';const b=await LAUNCH(G,'g433-dr-'+
     await tapName(b,'Next card');await b.settle(900);n0=await rd(null);await tapName(b,'Show move');await until(b,'👁 Play Qc7');await b.settle(400);v=await rd('👁 Play Qc7');await shot(b,G.k+'-drill-5-show');
     await tapClose(b,v);vc=await rd('👁 Play Qc7');
     await tapName(b,'Next card');await b.settle(900);await b.move('d2','d7',300);await until(b,'🎉 The queen reaches');await b.settle(1200);await tapName(b,'Next card');await b.settle(700);end=await rd('🎉 The queen reaches','That\'s all 3 of your mistakes');await shot(b,G.k+'-drill-6-end');
+    if(!G.side){await tapName(b,'↻ Go again');await b.settle(900);await tapName(b,'Fork: 1 card');await b.settle(900);f0=await rd(null);await b.move('c2','c3',300);await until(b,'✗ Qc3 ');await b.settle(500);f1=await rd('✗ Qc3 ');await tapClose(b,f1);f2=await rd('✗ Qc3 ');}   /* the types row with a type chosen, across one bubble */
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
   const up=!!m0&&!!m0.board&&m0.n64===64&&!!m0.task&&byName(m0,/^Hint$/).length===1&&byName(m0,/^Show move$/).length===1;
   L.say(up&&!!w&&!!s&&!!v&&!err,P+'TC-LY26a PRECONDITION the drill is up with its board ('+pt(m0&&m0.board)+'), its task and Hint and Show move; a wrong move, the solve and Show move were taken'+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task});
@@ -229,7 +231,9 @@ const drill=async(G)=>{const P=G.k+' drill: ';const b=await LAUNCH(G,'g433-dr-'+
     L.say(!!sc&&!sc.bub&&!!s2&&!!s2.bub&&WHITE.test(s2.bub.bg)&&/^🎉 The queen reaches/.test(s2.bub.text)&&same(s2.board,m0.board),P+'TC-LY26m the eye opens the closed explanation again ('+(s2&&s2.bub?('"'+s2.bub.text.slice(0,40)+'" in '+s2.bub.bg):'no bubble')+'; closed before it: '+(sc&&!sc.bub)+')',s2&&s2.bub&&s2.bub.box);
     bubble(P,'after Show move on card 2',v,n0,c7,G2,/^👁 Play Qc7/);closed(P,'after Show move on card 2',vc,n0);
     if(!G.side){const ty=m=>m?m.btns.filter(x=>/: \d+ cards?$/.test(x.n)):[];const t0=ty(m0),tw=ty(w),tc=ty(wc);
-      L.say(t0.length===10&&tw.length===0&&tc.length===10&&tc.every((x,i)=>same(x,t0[i])),P+'TC-LY26n the row of mistake types ('+t0.length+' chips fresh) is not drawn behind the bubble ('+tw.length+' with it open) and is back where it was once it closes ('+tc.length+')',{fresh:t0.slice(0,2),open:tw.slice(0,2),closed:tc.slice(0,2)});}
+      L.say(t0.length===10&&tw.length===0&&tc.length===10&&tc.every((x,i)=>same(x,t0[i])),P+'TC-LY26n the row of mistake types ('+t0.length+' chips fresh) is not drawn behind the bubble ('+tw.length+' with it open) and is back where it was once it closes ('+tc.length+')',{fresh:t0.slice(0,2),open:tw.slice(0,2),closed:tc.slice(0,2)});
+      const on=m=>ty(m).filter(x=>x.pr==='true').map(x=>x.n).join(', ');const a0=ty(f0),a2=ty(f2);
+      L.say(!!f1&&!!f1.bub&&ty(f1).length===0&&on(f0)==='Fork: 1 card'&&a2.length===a0.length&&a2.every((x,i)=>same(x,a0[i]))&&on(f2)==='Fork: 1 card',P+'TC-LY26n with a type chosen the row comes back after the x with the same chip chosen: "'+on(f0)+'" before the bubble, '+ty(f1).length+' chips with it open, "'+on(f2)+'" after ('+a2.length+' chips where they were)',{before:on(f0),after:on(f2),open:!!(f1&&f1.bub)});}
     {const go=end?byName(end,/Go again$/)[0]:null,rv=end?end.btns.filter(x=>/^‹ Review$/.test(x.n))[0]:null;
       L.say(!!end&&!end.bub&&!!end.show&&end.show.hit===true&&!!go&&go.hit&&!!rv&&rv.hit&&same(end.board,m0.board),P+'TC-LY26o at the end of the set its card is up with no bubble over it: '+(end?(end.bub?'the bubble is STILL OPEN':'no bubble')+', the words '+(end.show?(end.show.hit?'under their own centre':'COVERED'):'NOT DRAWN')+', Go again '+(go?(go.hit?'under its own centre':'COVERED'):'missing')+', Review '+(rv?(rv.hit?'under its own centre':'COVERED'):'missing'):'not read'),end&&{bub:end.bub&&end.bub.box,show:end.show,go,rv});}}
   L.say(b.errs.length===0,P+'TC-LY26k zero app errors',b.errs.slice(0,3));await b.close();};
