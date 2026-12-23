@@ -1,0 +1,37 @@
+{
+ "job": "every-control-reaches-44-points-2026-12-23",
+ "about": "batch 18 #557 B8, LY31 (his answer B on question 267, 23 Dec 2026; the app audit's A1-10, A2-08, A2-11, A3-10, A5-10 and A7-13: 'Raise the touch height to 44 points, keeping the drawn size where that is enough'): gate 475. The pairs run reads three of its seven blocks at four sizes (375x761, 320x568, 812x375 sideways with his insets, 820x1180): New game with its slider, a Coach mode game's moves row, and Review's move name and pill. The whole gate reads Home, lessons, the four legal pages and Friends, Play nearby and Tournaments as well, and Home on a computer. NOT covered: a real finger; an iPhone's own way with a slider's handle (the handle is the app's, 44 by 44 on every browser); larger text sizes; his look at the slider's new handle.",
+ "gate": "gates/regress/475-every-control-reaches-44-points.js",
+ "env": { "CT_G475_BLOCKS": "setup,coach,review" },
+ "checks": [
+  "^TC-LY31"
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "kunal761", "match": "^TC-LY31[a-k]? kunal761 " },
+  { "name": "se", "match": "^TC-LY31[a-k]? se " },
+  { "name": "w812h375", "match": "^TC-LY31[a-k]? w812h375 " },
+  { "name": "w820h1180", "match": "^TC-LY31[a-k]? w820h1180 " }
+ ],
+ "breaks": [
+  {
+   "name": "the-slider-is-16-tall-again",
+   "patch": "breaks/475-the-slider-is-16-tall-again.diff",
+   "why": "the audit's A2-08 put back: the Strength slider answers a finger over 16 points, and a press 18 above or below its line does nothing",
+   "mustFailIn": ["kunal761", "se", "w812h375", "w820h1180"]
+  },
+  {
+   "name": "only-the-move-itself-opens-its-note",
+   "patch": "breaks/475-only-the-move-itself-opens-its-note.diff",
+   "why": "the audit's A2-11 put back: in a Coach mode game only the letters of a move open its note, 16 points tall, and the rest of the moves row does nothing",
+   "mustFailIn": ["kunal761", "se", "w820h1180"]
+  },
+  {
+   "name": "the-pill-cuts-its-tap-area-off",
+   "patch": "breaks/475-the-pill-cuts-its-tap-area-off.diff",
+   "why": "the 'why' pill beside the move clips what hangs out of it again, so the unseen tap area round it is cut off and it answers over 27 points",
+   "mustFailIn": ["w812h375", "w820h1180"]
+  }
+ ],
+ "timeoutSec": 1500
+}
