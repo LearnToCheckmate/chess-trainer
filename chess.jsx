@@ -3889,6 +3889,21 @@ const BRIL_A_LINE=3.6754;   // clause A: lossWin must be under this, the top of 
    Deepest with 9, 9, 8, 9 extras; 77 in the famous games at Quick, as before. ext.ruleE===false grades by rule A as it stood (the regrade
    preview's old side for a review stamped 5). GRADE_VER counts 6. */
 const BRIL_CAP_WAIVE=5.0;   // BR10: the centipawn cap is waived when the mover's eval after the move is at least this
+/* BR14 (batch 18, jobs/a-trade-offered-is-not-brilliant-2026-12-23; Kunal's answer on Desk question 262, option 1, both tests, about 10am ET Wed
+   23 Dec 2026): A MOVE THAT ONLY OFFERS A TRADE IS NOT BRILLIANT. Two tests on top of BR10's rule, both read off the board alone, so the answer is the
+   same at every review depth:
+     THE SWAP TEST   a piece LEFT where it can be taken does not count when taking it costs the taker as much or more, through a capture the move
+                     set up - with what the move itself has just taken counted on the mover's side. #554's item 69 asked this of a queen only; it is
+                     asked of every piece now. 18...Bd5 (v koup09, chess.com Best) leaves the f8 rook and takes the b7 rook back; 15.b5 (v
+                     gentel1310, Best) leaves a knight that cannot be taken, because b5 uncovers the bishop on his queen. Counting the piece taken is
+                     BR8's finding: without it 23...exf4 (v Valdnei-CS, queen for queen with a pawn on top) still passed as a queen sacrifice.
+     THE QUEEN TEST  a queen PUT where it can be taken does not count when, with every capture on that square played out and a pawn that queens
+                     counted as a queen (brilSqNet), the mover ends level or ahead: 24...Qxf1+ (v Valdnei-CS, chess.com Great) is a queen for two
+                     rooks, and 24...Qc1+ of his 19 Dec game (Great) is a queen for a rook and a new queen. Asked of checks too, unlike clause T.
+   Measured on the built rule (claude/agents/brilliant/br14/table.js; the table of docs/run-questions build__1797783639411-q18): in his 42 reviews
+   chess.com's Brilliants kept of 33 and extras go 33,9 / 33,9 / 33,8 / 33,9 to 33,4 / 33,4 / 33,3 / 33,4 at Quick, Deep, Deeper, Deepest on the bench
+   numbers and 32,10 to 32,5 on the app's own; the 50 named famous Brilliants all stay. ext.tradeTests===false grades without the two (the regrade
+   preview's old side for a review stamped 6). GRADE_VER counts 7. */
 const BRIL_RULE_DEFAULT=3;
 // #550 jobs/suite-never-asserts-after-a-success-2026-09-27 theFix (4): the lesson bank celebration's auto-clear delay, as a test seam.
 // ct_celebrate_ms unset -> 2800 (shipped behaviour); '0' -> never auto-clear, so a gate can assert on the state after the success; any other positive number -> that delay.
@@ -3955,6 +3970,15 @@ function brilTakeFree(g2,r,c,basePos){
     let back=0;try{for(const [k,v] of gainsIn(g3,me)){if(pre.has(k)&&pre.get(k)>=v)continue;if(v>back)back=v;}}catch(e){back=0;}
     if(!best||back<best.back)best={free:back<=won,won,back,by:rc2sq(cm.fr,cm.fc)};}
   return best||none;
+}
+/* BR14: WHAT THE SIDE TO MOVE NETS ON ONE SQUARE when the captures there are played out by both sides as well as they can: every capture is tried
+   (seeSq takes with the cheapest piece only) and a pawn that promotes as it takes counts as the piece it becomes. In 24...Qc1+ 25.Rxc1 bxc1=Q+ the
+   rook wins a queen and loses a rook and a new queen: 9 - 5 - 8 = -4, so White does not take, and the queen was never given. 0 when nothing is won. */
+function brilSqNet(g,r,c,d){
+  const tgt=g&&g.board[r]&&g.board[r][c];if(!tgt||(d||0)>12)return 0;let best=0,L=[];try{L=getLegal(g);}catch(e){return 0;}
+  for(const m of L){if(m.tr!==r||m.tc!==c)continue;const pg=m.promo?(SEEVAL[String(m.promo).toLowerCase()]||0)-(SEEVAL.p||0):0;let g2=null;try{g2=makeMove(g,m);}catch(e){g2=null;}if(!g2)continue;
+    const v=(SEEVAL[tgt.t]||0)+pg-brilSqNet(g2,r,c,(d||0)+1);if(v>best)best=v;}
+  return best;
 }
 /* #554 B3, item 69 (jobs/one-brilliant-rule-with-its-sentence-replaces-twelve-items-2026-11-03; docs/run-answers
    orchestrator-B15-Q11-RULING-2026-12-01, its named case 184628225358 16.exf4, which Chess.com grades Great, not Brilliant): A PIECE LEFT
@@ -4116,6 +4140,8 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
        q15): A CHECK IS NOT ASKED THE TAKE TEST. The bishop gives check, so taking it is the king's forced reply, not a free choice, and what
        the take then costs (Qxd1, the queen the king no longer guards) is the point of the sacrifice, not a reason it was not one. */
     const _chkMove=(()=>{try{return isInCheck(r3.g2.board,mc==='w'?'b':'w');}catch(e){return false;}})();
+    const _trade=!(E.tradeTests===false);
+    if(_trade&&land>=2){const q=r3.g2.board[pl.tr][pl.tc];if(q&&q.t==='q'){const net=brilSqNet(r3.g2,pl.tr,pl.tc,0)-r3.capV-r3.pg;if(net<1){take={sq:rc2sq(pl.tr,pl.tc),won:SEEVAL.q,back:SEEVAL.q-net,trade:true};land=0;}}}   // BR14, the queen test
     if(land>=2&&!_chkMove){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}
     let h=0;
     if(!r3.inChk&&hangSq){
@@ -4131,7 +4157,10 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
       for(const x of cand){const hx=Math.max(0,price(x)-r3.capV-r3.pg-originPre);   // B
         if(hx<2)break;
         if(_nt===null)_nt=brilNewThreat(pos,r3.g2,mc);
-        {const t2=brilTakeFree(r3.g2,x.r,x.c,pos);if(x.t==='q'&&t2.won>0&&t2.back>=t2.won){if(!take)take={sq:rc2sq(x.r,x.c),won:t2.won,back:t2.back,counter:true};continue;}}   // item 69: a QUEEN left whose taking loses the taker's queen to a threat the move made - a queen trade offered, not a gift (16.exf4); a lesser piece left with a counter-threat stays a sacrifice (Immortal 10.g4, Nezhmetdinov 24.f4)
+        /* BR14, the swap test, for every piece: what the taker wins against what the move sets up to win back plus what the move itself took. Before it (tradeTests false)
+           item 69's form: a QUEEN only, and without the piece taken - a queen trade offered, not a gift (16.exf4). A lesser piece left with a counter-threat was still a sacrifice
+           then; two famous Brilliants go with it, Nezhmetdinov 24.f4 and Petrosian-Spassky 15...e4, neither of them one of the 50 named. The Immortal's 11.Rg1 stays. */
+        {const t2=brilTakeFree(r3.g2,x.r,x.c,pos);if(t2.won>0&&(_trade?t2.back+r3.capV>=t2.won:x.t==='q'&&t2.back>=t2.won)){if(!take)take={sq:rc2sq(x.r,x.c),won:t2.won,back:t2.back,counter:true};continue;}}
         const tf=brilTakeFree(r3.g2,x.r,x.c);
         if(!tf.free){if(!take)take={sq:rc2sq(x.r,x.c),won:tf.won,back:tf.back};continue;}
         h=hx;hang=x.v;hangT=x.t;hangSq=rc2sq(x.r,x.c);break;}
@@ -4201,12 +4230,30 @@ const BRIL_KIND_NAME={'greek-gift':'Greek gift','queen-sac':'Queen sacrifice','e
 const BRIL_KIND_MEANING={'greek-gift':'A bishop takes the pawn beside the castled king, then a knight and the queen join the attack.','queen-sac':'You give up your queen for a bigger gain, usually mate or a winning attack.','exchange-sac':'You give a rook for a bishop or knight and get a better position or an attack in return.','underpromotion':'A pawn promotes to a knight, rook or bishop instead of a queen, because that wins or avoids stalemate.','smothered-mate':'A knight gives mate to a king boxed in by its own pieces.','back-rank':'A rook or queen mates a king trapped on its first rank behind its own pawns.','mating-attack':'Your pieces come at the king together and the position ends in forced mate.','king-hunt':'You chase the king across the board with checks until it is mated or loses material.','attraction':'A sacrifice forces the king onto a square where it can be attacked or mated.','deflection':'A piece is pulled away from a key job, like guarding a square or defending a piece.','interference':'A piece lands between two enemy pieces and cuts the line they use to protect each other.','clearance':'A piece leaves a square or line, often giving itself up, so another piece can use it at once.','quiet-sac':'You give up material with a calm move, not a check or capture, and the threat wins it back.','positional-sac':'You give up material for lasting gains, like a safer king, open lines or a strong outpost.','fork':'One piece attacks two or more enemy pieces at once, so you win one of them.','discovered-check':'A piece moves away and uncovers a check from another piece, so the first piece moves with a free threat.','sacrifice':'You give up material on purpose to get something worth more, such as mate or a bigger gain.'};
 // The kind of one practice card (a stored brilliant or missed brilliant): brilMotifs over the card's own position and move, the gate read
 // on the board alone (no eval enters a motif). Memoised by fen and move, since the shelves are drawn every time the sheet opens.
+const _brilCardMemo=new Map();
+function brilCardGate(c){   // {pos,m,g}: the gate's answer for one card, asked once a card however many readers it has (the kind, the trade check below)
+  const k=c.fen+'|'+c.uci;if(_brilCardMemo.has(k))return _brilCardMemo.get(k);
+  let r=null;try{const pos=fromFEN(c.fen),m=uciToMove(pos,c.uci);if(m)r={pos,m,g:brilliantGate(pos,m,0,0.5,0.5,null)};}catch(e){r=null;}
+  _brilCardMemo.set(k,r);return r;
+}
 const _brilKindMemo=new Map();
 function brilKind(c){
   if(!c||!c.fen||!c.uci)return 'sacrifice';const k=c.fen+'|'+c.uci;if(_brilKindMemo.has(k))return _brilKindMemo.get(k);
-  let r='sacrifice';try{const pos=fromFEN(c.fen),m=uciToMove(pos,c.uci);if(m){const g=brilliantGate(pos,m,0,0.5,0.5,null);r=(brilMotifs(pos,m,g,Array.isArray(c.line)?c.line:undefined)||{}).primary||'sacrifice';}}catch(e){r='sacrifice';}
+  let r='sacrifice';try{const x=brilCardGate(c);if(x)r=(brilMotifs(x.pos,x.m,x.g,Array.isArray(c.line)?c.line:undefined)||{}).primary||'sacrifice';}catch(e){r='sacrifice';}
   _brilKindMemo.set(k,r);return r;
 }
+/* BR14 (batch 18, jobs/a-trade-offered-is-not-brilliant-2026-12-23): A STORED DRILL CARD WHOSE MOVE ONLY OFFERS A TRADE. The card says 'You gave up
+   the rook ...' and the move is no sacrifice by the rule now, so the card leaves the drill (and the tile's counts with it). Read off the board alone:
+   the gate finds no sacrifice, and found one without the two trade tests - a card the rule refuses for any other reason is left as it was. WHO ASKS:
+     a missed chance     when the app opens and on every change (brilCardsTidy, before BR13's one-card-per-chance merge);
+     a followed player's  where the shelf reads them (followShown);
+     a move HE played    is graded, so it goes when his grade does: Update on the 'Grading changed' sheet, or the opening of that game's review. */
+function brilTradeCard(c){
+  if(!c||!c.fen||!c.uci)return false;const x=brilCardGate(c);if(!x||!x.g||x.g.isSac)return false;
+  let o=null;try{o=brilliantGate(x.pos,x.m,0,0.5,0.5,null,undefined,{tradeTests:false});}catch(e){o=null;}
+  return !!(o&&o.isSac);
+}
+function brilCardsTidy(list){if(!Array.isArray(list))return list;const k=list.filter(c=>!(c&&c.missed&&brilTradeCard(c)));return k.length===list.length?list:k;}
 /* batch 18 BR13 (jobs/a-missed-brilliant-open-for-several-moves-in-a-row-makes-one-drill-card-2026-12-20, his Desk 225 pick A, "one card per
    chance", and his words "If this issue is repeated elsewhere please clear that up too"): A CHANCE THAT STAYS OPEN FOR SEVERAL OF HIS MOVES IN A
    ROW IN ONE GAME IS ONE CARD. Cards carry no game id, so "the same game, his next turn" is read off the positions themselves: card B follows card
@@ -4315,7 +4362,7 @@ const BRIL_CLASSIC_CARDS=BRIL_CLASSICS.map(r=>({fen:r[2],uci:r[3],label:'Brillia
 const _brilKindsMemo=new Map();
 function brilKinds(c){
   if(!c||!c.fen||!c.uci)return ['sacrifice'];const k=c.fen+'|'+c.uci;if(_brilKindsMemo.has(k))return _brilKindsMemo.get(k);
-  let r=['sacrifice'];try{const pos=fromFEN(c.fen),m=uciToMove(pos,c.uci);if(m){const g=brilliantGate(pos,m,0,0.5,0.5,null);const t=brilMotifs(pos,m,g,Array.isArray(c.line)?c.line:undefined)||{};
+  let r=['sacrifice'];try{const x=brilCardGate(c);if(x){const t=brilMotifs(x.pos,x.m,x.g,Array.isArray(c.line)?c.line:undefined)||{};
     const hi=(t.tags||[]).filter(x=>x.conf==='high').map(x=>x.tag);r=hi.length?hi:[t.primary||'sacrifice'];}}catch(e){r=['sacrifice'];}
   _brilKindsMemo.set(k,r);return r;
 }
@@ -4718,7 +4765,7 @@ const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
-const GRADE_VER=(BRIL_RULE===3?6:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* BR10 (batch 18): rule 3 counts 6 since the line reads the Quick numbers and the cap is waived at +5 (Kunal's Desk 250, rule E), so every saved review re-grades once - 16 by default; a saved Quick review re-grades from its own cached numbers with no engine. */   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
+const GRADE_VER=(BRIL_RULE===3?7:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* BR14 (batch 18): rule 3 counts 7 since a move that only offers a trade is not Brilliant (Kunal's Desk 262, both tests), so every saved review re-grades once from its own cached numbers with no engine - 17 by default. */   /* BR10 (batch 18): rule 3 counts 6 since the line reads the Quick numbers and the cap is waived at +5 (Kunal's Desk 250, rule E), so every saved review re-grades once - 16 by default; a saved Quick review re-grades from its own cached numbers with no engine. */   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
 const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;
 /* A cached tally is usable when its grading version is the current one. A src:'review' tally is ALSO left
    alone when stale, and that is not an oversight: the background pass can only produce a depth-2 ESTIMATE, so
@@ -4804,7 +4851,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
     // #549 item (28): the NEEDED test reads the best move OTHER than the one played - the second line when the move was the
     // engine's first choice, the first line (evW[i] itself) when it was not. Clamped to pawns exactly as evA and evB are.
     const _nbW=nextBestW(before,ev2,_wasBest);
-    const _g=brilliantGate(pos,pl,loss,evA,evB,_nbW==null?null:Math.max(-99,Math.min(99,_nbW/100)),rule,{lossWin:_wd,playedIsBest:_wasBest,positions:hist&&hist.positions,i:hist?hist.i:undefined,lineA:hist?hist.lineA:undefined,ruleE:hist?hist.ruleE:undefined,lossWinQ:revLossWinQ(pos,pl,hist&&hist.q16)});
+    const _g=brilliantGate(pos,pl,loss,evA,evB,_nbW==null?null:Math.max(-99,Math.min(99,_nbW/100)),rule,{lossWin:_wd,playedIsBest:_wasBest,positions:hist&&hist.positions,i:hist?hist.i:undefined,lineA:hist?hist.lineA:undefined,ruleE:hist?hist.ruleE:undefined,tradeTests:hist?hist.tradeTests:undefined,lossWinQ:revLossWinQ(pos,pl,hist&&hist.q16)});
     // okOverride: the regrade preview asks what the SAME engine data graded under the previous rule (brilliantV1ok) would have
     // labelled this move, so the two runs differ in the brilliant decision and nothing else.
     const _ok=typeof okOverride==='function'?!!okOverride(_g):_g.ok;
@@ -4976,7 +5023,7 @@ function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = 
   let _bkO=_bk,_bkN=_bk;   // #553: each run's own book, cut at its own first Mistake, Blunder or Miss (bookSound, applied as the plies are graded)
   for(let i=0;i<N;i++){
     const pos=res.positions[i],pl=res.plies[i].move,ev2=cache.ev2W?cache.ev2W[i]:null,bu=cache.bU?cache.bU[i]:null,au=cache.aU?cache.aU[i]:null;
-    const _h=gradeHist(res,evW,cache.bU,i,q),_oV=(oldVer||1)%10,_oR=_oV>=3?3:_oV,_hO={..._h,grades2:(oldVer||1)>=10,lineA:(_oV===3||_oV===4)?BRIL_A:undefined,ruleE:_oV>=6?undefined:false};   /* BR10: a review stamped 5 or lower was graded before rule E (the line on its own numbers, the cap always asked) */   // the stored review's own rule and grades; BR7: a rule-3 review stamped 3 or 4 was graded with clause A at 8.2096
+    const _h=gradeHist(res,evW,cache.bU,i,q),_oV=(oldVer||1)%10,_oR=_oV>=3?3:_oV,_hO={..._h,grades2:(oldVer||1)>=10,lineA:(_oV===3||_oV===4)?BRIL_A:undefined,ruleE:_oV>=6?undefined:false,tradeTests:_oV>=7?undefined:false};   /* BR10: a review stamped 5 or lower was graded before rule E (the line on its own numbers, the cap always asked); BR14: one stamped 6 or lower before the two trade tests */   // the stored review's own rule and grades; BR7: a rule-3 review stamped 3 or 4 was graded with clause A at 8.2096
     const nw=sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,rule,false,_h);   // rule: the app's own (BRIL_RULE) unless a caller names one
     const ol=_oR===1?sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,brilliantV1ok,1,false,_hO):sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,_oR,false,_hO);
     rows.push(nw);
@@ -8496,8 +8543,8 @@ function AppMain(){
   const [revListKey,setRevListKey]=useState(()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem('ct_revlist')==='key';}catch(e){return false;}});
   const [pgnCopied,setPgnCopied]=useState(false);
   const [lastReview,setLastReview]=useState(null);
-  const [myBrilliant,setMyBrilliant]=useState(()=>{try{const v=localStorage.getItem('ct_mybrilliancies');return v?cardRuns(JSON.parse(v),brilRunKey):[];}catch{return [];}});   /* batch 18 BR13: a missed chance open on several of his turns in a row is one card (cardRuns), cards saved before merged on load */
-  useEffect(()=>{const m=cardRuns(myBrilliant,brilRunKey);if(m!==myBrilliant)setMyBrilliant(m);},[myBrilliant]);   /* and on every change: a review, a regrade, a sync */
+  const [myBrilliant,setMyBrilliant]=useState(()=>{try{const v=localStorage.getItem('ct_mybrilliancies');return v?cardRuns(brilCardsTidy(JSON.parse(v)),brilRunKey):[];}catch{return [];}});   /* BR14: a missed chance that only offered a trade leaves the drill (brilCardsTidy) */   /* batch 18 BR13: a missed chance open on several of his turns in a row is one card (cardRuns), cards saved before merged on load */
+  useEffect(()=>{const m=cardRuns(brilCardsTidy(myBrilliant),brilRunKey);if(m!==myBrilliant)setMyBrilliant(m);},[myBrilliant]);   /* and on every change: a review, a regrade, a sync */
   const [followBril,setFollowBril]=useState(()=>{try{const v=JSON.parse(localStorage.getItem(FOLLOW_BRIL_K)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}});   /* batch 13 q4: the followed players' Brilliant moves (their own store, never his list) */
   const [ply,_setPlyRaw]=useState(0);
   /* #376 PLY LOG - TEMPORARY, WITH AN EXPIRY. REMOVE IT WHEN KUNAL CERTIFIES k12 CLOSED ON HIS OWN PHONE.
@@ -9048,7 +9095,7 @@ function AppMain(){
   },[homeScreen]);
   useEffect(()=>{try{localStorage.setItem('ct_mybrilliancies',JSON.stringify(myBrilliant));}catch{}},[myBrilliant]);
   useEffect(()=>{try{if(!followBril.length&&localStorage.getItem(FOLLOW_BRIL_K)==null)return;localStorage.setItem(FOLLOW_BRIL_K,JSON.stringify(followBril));}catch(e){}},[followBril]);   /* batch 13 q4: nothing is written until there is something to keep */
-  const followShown=()=>BRIL_LIB?(followBril||[]).filter(c=>c&&c.acct&&c.fen&&c.uci&&ccAccts.indexOf(c.acct)>=0&&acctMine[c.acct]===false):[];   /* batch 13 q4: only accounts still followed and still marked not his */
+  const followShown=()=>BRIL_LIB?(followBril||[]).filter(c=>c&&c.acct&&c.fen&&c.uci&&ccAccts.indexOf(c.acct)>=0&&acctMine[c.acct]===false&&!brilTradeCard(c)/* BR14 */):[];   /* batch 13 q4: only accounts still followed and still marked not his */
   /* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile, shown for EVERYONE on Review (brilTileOn). With none of his own it reads
      "Famous brilliant moves"; when his games list is up, that tile sits as one compact row (no second line) at the top of the games box
      (a 36px icon, so the row is 46px: still a full tap target), so the fixed Review page (gate 164) keeps its games box. With a card of his own it is the tile it always was, where it always was. */
@@ -11651,6 +11698,9 @@ function AppMain(){
           const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
           const changed=add.length||up.some((x,i)=>x!==prev[i]);
           return changed?capMistakes([...add,...up],MISTAKES_CAP):prev;});   /* #548 item (132): practised first, then oldest */
+        /* BR14: this review has just graded his moves by the rule now, so a card of a move he played here that only offered a trade leaves the drill with its Brilliant (brilTradeCard) */
+        {const _hf=new Set();for(let i=0;i<out.length;i++)if(res.positions[i]&&res.positions[i].turn===uc2)_hf.add(toFEN(res.positions[i]));
+          setMyBrilliant(prev=>{const k=prev.filter(x=>!(x&&!x.missed&&_hf.has(x.fen)&&brilTradeCard(x)));return k.length===prev.length?prev:k;});}
         if(bril.length)setMyBrilliant(prev=>{const seen=new Set(prev.map(x=>x.fen));const add=bril.filter(c=>!seen.has(c.fen));
           /* #550 HEX-T-08: a card already in the deck that still closes on the generic phrase takes the fresh capture's line when the same position
              is reviewed again (the mistakes merge above does the same for a missing why); nothing else about it changes */
@@ -15862,7 +15912,13 @@ function AppMain(){
                banked lesson day, and for a player whose only use is the mistakes or brilliancies drill (#460 stopped drill solves earning XP).
                Finding C [Amber: flags/amber-549-new-here-promise]: the card promised 'your first win banked'; the walkthrough banks nothing and a
                clean practice run banks a DAY (finishRep), so the card now names that step and that word. */
-            const _newhere=(()=>{const isNew=!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);if(!isNew)return null;const ti=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});const start=(firstLesson!=null&&LIB[firstLesson])?firstLesson /* #555 AUD-H21: the welcome's pick */:(ti.length?ti[0]:0);return(<button onClick={()=>{setHomeScreen(false);setMode('learn');selectOpening(start);newHereRef.current=true;}} style={{width:'100%',marginBottom:hbig?22:16,padding:hShort?'8px 12px':'16px 18px',borderRadius:12,border:'none',cursor:'pointer',textAlign:'left',background:'linear-gradient(135deg,var(--ac),var(--ac2))',boxShadow:'0 6px 22px rgba(0,0,0,.3)'}}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'#0b1420' /* #553 A11Y-14 (amber flags/amber-553-new-here-label-ink): was 55% black, 3.33:1 on the card */,textTransform:'uppercase'}}>New here? Start here</div><div style={{fontSize:'clamp(15px,3.8vw,18px)',fontWeight:800,color:'#0b0b0b',marginTop:3}}>Learn your first opening →</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(0,0,0,.78)' /* #554 item 119: .62 read 3.91:1 on the accent card */,marginTop:2}}>Two minutes, move by move. Then play it yourself to bank your first day.</div></button>);})();
+            /* HM11 (#557, batch 18 B13; jobs/the-streak-card-opens-the-first-lesson-2026-12-23, his idea 2 of 7, Wed 23 Dec 2026): ONE FIRST LESSON FOR TWO CARDS.
+               _first is what the New here card does - his first lesson, and closing it comes back to Home - and it is null once the app has been used, by that
+               card's own test. While it is there the Today card's Next does the same thing (goNext below); it used to open Discover, 166 lessons to choose from,
+               one row above the card that opened the lesson itself. A pick made at the welcome is used even when the tap comes before the lessons have loaded
+               (selectOpening waits for them): asking LIB for it first gave a club player the Italian Game. */
+            const _first=(()=>{const isNew=!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);if(!isNew)return null;const ti=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});const start=(firstLesson!=null&&(!_libReady||LIB[firstLesson]))?firstLesson /* #555 AUD-H21: the welcome's pick */:(ti.length?ti[0]:0);return ()=>{setHomeScreen(false);setMode('learn');selectOpening(start);newHereRef.current=true;};})();
+            const _newhere=(()=>{if(!_first)return null;return(<button onClick={_first} style={{width:'100%',marginBottom:hbig?22:16,padding:hShort?'8px 12px':'16px 18px',borderRadius:12,border:'none',cursor:'pointer',textAlign:'left',background:'linear-gradient(135deg,var(--ac),var(--ac2))',boxShadow:'0 6px 22px rgba(0,0,0,.3)'}}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'#0b1420' /* #553 A11Y-14 (amber flags/amber-553-new-here-label-ink): was 55% black, 3.33:1 on the card */,textTransform:'uppercase'}}>New here? Start here</div><div style={{fontSize:'clamp(15px,3.8vw,18px)',fontWeight:800,color:'#0b0b0b',marginTop:3}}>Learn your first opening →</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(0,0,0,.78)' /* #554 item 119: .62 read 3.91:1 on the accent card */,marginTop:2}}>Two minutes, move by move. Then play it yourself to bank your first day.</div></button>);})();
             const _risk=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const _ys=dstr(_yd);const _n=(daily&&daily.streak)||0;
             const _risk=daily&&daily.date===_ys&&_n>=1&&!streakDismiss;if(_risk||streakPreview){const _dn=_n>=1?_n:5;return(
               <div style={{width:'100%',marginBottom:hbig?22:16,display:'flex',alignItems:'center',gap:11,background:'linear-gradient(135deg,rgba(245,158,11,.22),rgba(180,83,9,.16))',border:'1px solid rgba(245,158,11,.5)',borderRadius:12,padding:'13px 14px',boxShadow:SHADOW_BOX}}>
@@ -15879,11 +15935,12 @@ function AppMain(){
             return null;})();
             const _coachline=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const atRisk=daily&&daily.date===dstr(_yd)&&(daily.streak||0)>=1&&!streakDismiss;const txt=atRisk?('Streak at risk - do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):(_coachRec?_coachRec.msg:'Your coach is ready');return(<button data-fix44="1" onClick={()=>{if(atRisk){setStreakDismiss(true);return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&noPro&&coachFree>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:12}}>PRO</span>:<span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
               /* THE ONE TODAY CARD (#550, the ruling above): 3 a day - the day's lesson and two puzzles, a dot each - with his streak on the same card and
-                 Next, which goes to the next undone item (the lesson, or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
+                 Next, which goes to the next undone item (the lesson - a new player's first lesson, Discover for anyone who has used the app - or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
                  third line keeps answer a31 (Kunal, 11 Nov 2026: 'any one lesson or puzzle keeps the streak ... so all three read as a bonus'). */
               const _today=(()=>{const t=dstr(new Date());const d=(daily3&&daily3.date===t)?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const allDone=L&&P1&&P2;const nDone=(L?1:0)+(P1?1:0)+(P2?1:0);
               const _ds=(daily&&daily.streak)||0;const _cont=(!L&&!!lastLessonName) /* batch 17 SP1: the name, drawn before the library loads */;
-              const goNext=()=>{setHomeScreen(false);if(!L&&_cont){setMode('learn');selectOpening(lastLesson);}else if(!L){setMode('learn');setOpenIdx(null);}else{setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
+              const goNext=()=>{if(!L&&!_cont&&_first){_first();return;}   /* HM11: a new player's lesson for today is his first lesson, not Discover */
+                setHomeScreen(false);if(!L&&_cont){setMode('learn');selectOpening(lastLesson);}else if(!L){setMode('learn');setOpenIdx(null);}else{setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
               const dot=(done,lab)=>(<span style={{display:'flex',alignItems:'center',gap:6,maxWidth:'100%'}}><span style={{width:18,height:18,borderRadius:9,flexShrink:0,display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:12,background:done?'#2e6b3f':'rgba(255,255,255,.08)',border:'1px solid '+(done?'#4faf6b':'rgba(255,255,255,.22)'),color:done?'#eaf6ec':'#bbb'}}>{done?'✓':''}</span><span style={{fontSize:12,color:done?'#cfe8d4':'#cfc9bd',minWidth:0,overflowWrap:'anywhere'}}>{lab}</span></span>);
               return(<button data-ct="home-today" onClick={goNext} style={{width:'100%',display:'flex',flexDirection:'column',gap:7,background:allDone?'linear-gradient(135deg,rgba(79,175,107,.16),rgba(46,107,63,.10))':'linear-gradient(135deg,rgba(212,175,55,.14),rgba(120,90,20,.10))',border:'1px solid '+(allDone?'rgba(79,175,107,.45)':'rgba(212,175,55,.4)'),borderRadius:12,padding:'11px 14px',boxShadow:SHADOW_BOX,cursor:'pointer',textAlign:'left',color:'inherit'}}>
                 <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8}}><span style={{fontWeight:700,fontSize:14,color:'#f0e6cf',minWidth:0}}>{'🔥 '+(_ds>=1?(_ds+'-day streak'):'Start a streak')}</span><span style={{fontSize:12,fontWeight:600,color:'#d8c48d',flexShrink:0}}>{'Today '+nDone+' of 3'}</span></div>

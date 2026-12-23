@@ -44,7 +44,7 @@ function need(names){
 const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList','bestLineSay','_anaCap','anaSay','FILES','rc2sq','inB','opp','initBoard','initGame','fromFEN','toFEN','cloneB','isAttacked','findKing','isInCheck','pseudoMoves',
   'applyMove','getLegal','getMovesFrom','disambig','toSAN','makeMove','getStatus','VAL','mateW','PST',
   'evaluate','makeFast','orderMoves','QDEPTH','quiesce','minimax','evalPawns','cleanSAN','parsePGN',
-  'PGN_TAG','PGN_WORD','PGN_DOUBT','PGN_HID','pgnMove','pgnScan','matchSanLenient','loadSANs','rankMoves','classify','SEEVAL','seeSq','BRIL_FLOOR','BRIL_NEEDED','BRIL_RULE_DEFAULT','BRIL_RULE','BRIL_A','BRIL_A_LINE','BRIL_CAP_WAIVE','brilHangAge','brilCheckArm','brilTakeFree','brilHasEscape','brilNewThreat','brilCounterHolds','brilClaimCheck','brilPlainTxt','brilShowTxt','sq2rc','brilliantGate','isBrilliant','nextBestW','missedBrilliant','MISSED_BRIL_DEFAULT','MISS_CLEAR','MISSED_BRIL',
+  'PGN_TAG','PGN_WORD','PGN_DOUBT','PGN_HID','pgnMove','pgnScan','matchSanLenient','loadSANs','rankMoves','classify','SEEVAL','seeSq','BRIL_FLOOR','BRIL_NEEDED','BRIL_RULE_DEFAULT','BRIL_RULE','BRIL_A','BRIL_A_LINE','BRIL_CAP_WAIVE','brilHangAge','brilCheckArm','brilTakeFree','brilSqNet','brilHasEscape','brilNewThreat','brilCounterHolds','brilClaimCheck','brilPlainTxt','brilShowTxt','sq2rc','brilliantGate','isBrilliant','nextBestW','missedBrilliant','MISSED_BRIL_DEFAULT','MISS_CLEAR','MISSED_BRIL',
   // #545 item (91): the eleven grading helpers #440 and #491 added. classify reads CLS_BANDS, so without them E.classify()
   // threw "CLS_BANDS is not defined" on every call.
   'winPct','moveAcc','winDrop','classifyByLoss','CLS_BANDS','GRADES2_DEFAULT','GRADES2','GRADE_VER','CLS_BANDS2','FORCED_CLS','BEST_CLS','classifyMove','clsByName','matesMover','mateLadder','DRILL_GRADES','drillGrade','gameAcc',
@@ -53,7 +53,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // shipped functions (whyShape is the generator the accept sentence reuses).
   'whyShape','findMoveBySAN','whyBand','DRILL_RANK_DEPTH','_drillRankMax','_drillRank','_drillRankStore','ownRankWarm','DRILL_ACCEPT','drillAcceptMsg',
   // #549 item (35): the brilliancy motif tagger, read by gates/measure-brilliancy-motifs.js and gate 89.
-  'BRIL_MOTIF_ORDER','brilBears','brilBetween','brilMotifs','BRIL_LIB_DEFAULT','BRIL_LIB','BRIL_LIB_MAX','BRIL_KIND_NAME','BRIL_KIND_MEANING','_brilKindMemo','brilKind','BRIL_CLASSICS','BRIL_CLASSIC_CARDS','_brilKindsMemo','brilKinds',
+  'BRIL_MOTIF_ORDER','brilBears','brilBetween','brilMotifs','BRIL_LIB_DEFAULT','BRIL_LIB','BRIL_LIB_MAX','BRIL_KIND_NAME','BRIL_KIND_MEANING','_brilCardMemo','brilCardGate','_brilKindMemo','brilKind','brilTradeCard','brilCardsTidy','BRIL_CLASSICS','BRIL_CLASSIC_CARDS','_brilKindsMemo','brilKinds',
   // batch 13 q4: the followed players shelf of the Brilliant library (their cards, the sentence in the third person, the merge), so gate 179 runs the shipped functions (no apostrophe here, gate 79 X1)
   'FOLLOW_BRIL_K','FOLLOW_BRIL_MAX','brilWhyOf','followWho','followBrilCards','followBrilMerge',
   // #549 item (98): the opening book - the named-position table, its key, and the Book count the review reads, so gate 87 and

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index a883b5e..2891adc 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3750,7 +3750,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+        the take then costs (Qxd1, the queen the king no longer guards) is the point of the sacrifice, not a reason it was not one. */
+     const _chkMove=(()=>{try{return isInCheck(r3.g2.board,mc==='w'?'b':'w');}catch(e){return false;}})();
+     const _trade=!(E.tradeTests===false);
+-    if(_trade&&land>=2){const q=r3.g2.board[pl.tr][pl.tc];if(q&&q.t==='q'){const net=brilSqNet(r3.g2,pl.tr,pl.tc,0)-r3.capV-r3.pg;if(net<1){take={sq:rc2sq(pl.tr,pl.tc),won:SEEVAL.q,back:SEEVAL.q-net,trade:true};land=0;}}}   // BR14, the queen test
++    if(false&&_trade&&land>=2){const q=r3.g2.board[pl.tr][pl.tc];if(q&&q.t==='q'){const net=brilSqNet(r3.g2,pl.tr,pl.tc,0)-r3.capV-r3.pg;if(net<1){take={sq:rc2sq(pl.tr,pl.tc),won:SEEVAL.q,back:SEEVAL.q-net,trade:true};land=0;}}}   // BR14, the queen test
+     if(land>=2&&!_chkMove){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}
+     let h=0;
+     if(!r3.inChk&&hangSq){
