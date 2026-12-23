@@ -707,7 +707,8 @@ L.run(async()=>{
      block N proves the app never renders anything illegal. */
   /* PIN MOVED WITH A FIX [#550 helper lessons, docs/review-text-design-2026-11-14]: measured on trial d06ec3689cf0 (P4 notation, colour voice,
      the standing and the comparison behind the tap); the Great forms are kept for a rule that grades 13.Rxd7 Great. */
-  const P25OK=['The only good move. If ...Nxd7, 14.Bxe7 Bxe7 15.Bxd7 with check. White is winning.',
+  const FAR=(t)=>t.replace(/^The only good move\./,'The best move by far.');   /* RV74 (batch 18, B4): where the second choice (13.Rd5) is still three pawns ahead, a Great 13.Rxd7 is no longer 'the only good move' */
+  const P25GREAT=['The only good move. If ...Nxd7, 14.Bxe7 Bxe7 15.Bxd7 with check. White is winning.',
                'The only good move. If ...Nxd7, 14.Bxe7. White is winning.',
                'White gives up the rook for a knight. If ...Nxd7, 14.Bxe7. White is winning. Nothing else came close: 13.Rd5 was 1.7 pawns worse.',
                'White gives up the rook for a knight. If ...Nxd7, 14.Bxe7 Bxe7 15.Bxd7 with check. White is winning. Nothing else came close: 13.Rd5 was 1.7 pawns worse.',
@@ -723,6 +724,7 @@ L.run(async()=>{
                'White gives up the rook for a knight. If ...Nxd7, 14.Bxe7 Kxe7 15.Bxd7. White is winning. Nothing else came close: 13.Rd5 was 1.7 pawns worse.',
                'The only good move. If ...Nxd7, 14.Bxe7 Kxe7 15.Qa3 with check. White is winning.',
                'White gives up the rook for a knight. If ...Nxd7, 14.Bxe7 Kxe7 15.Qa3+. White is winning. Nothing else came close: 13.Rd5 was 1.7 pawns worse.'];
+  const P25OK=P25GREAT.concat(P25GREAT.filter(t=>/^The only good move\./.test(t)).map(FAR));
   let P25hit=P25OK.filter(t=>P25.why===t).length;   // #551: may become 1 below when the sentence is not listed but obeys the rule (N11)
   /* #512: THE PLY COUNT DERIVED FROM THE RENDERED SENTENCE, so an arm that has only the text can still
      contribute a sample. Validated against all four sentence shapes this fixture produces (3-ply, 1-ply,
@@ -777,7 +779,7 @@ L.run(async()=>{
       let g=E.makeMove(pre,cap);for(let k=0;k<r.moves.length;k++){const m=E.getLegal(g).find(x=>E.cleanSAN(E.toSAN(g,x,E.applyMove(g.board,x)))===E.cleanSAN(r.moves[k]));if(!m)return Object.assign(out,{why:'ply '+(k+1)+' '+r.moves[k]+' is not legal'});
         const san=E.toSAN(g,m,E.applyMove(g.board,m));if(k>0&&!/[x+#]/.test(san))return Object.assign(out,{why:'ply '+(k+1)+' '+san+' is not forcing'});g=E.makeMove(g,m);}
       if(!(r.moves.length===1||r.moves.length===3))return Object.assign(out,{why:'the line is '+r.moves.length+' plies'});
-      if(!/^(The only good move\. |White gives up the rook for a knight\. )If \.\.\.Nxd7, 14\.\S+( \S+ 15\.\S+( with check)?)?\. White is winning\.( Nothing else came close: 13\.Rd5 was 1\.7 pawns worse\.)?$/.test(why))return Object.assign(out,{why:'the sentence is not one of the two openings with White is winning after the line'});
+      if(!/^(The only good move\. |The best move by far\. |White gives up the rook for a knight\. )If \.\.\.Nxd7, 14\.\S+( \S+ 15\.\S+( with check)?)?\. White is winning\.( Nothing else came close: 13\.Rd5 was 1\.7 pawns worse\.)?$/.test(why))return Object.assign(out,{why:'the sentence is not one of the two openings with White is winning after the line'});
       return Object.assign(out,{ok:true});}catch(e){return {ok:false,why:'threw: '+e.message};}};
   const P25RULE=ruleOf(P25.why);
   if(P25hit===0&&P25RULE.ok)P25hit=1;   // #551: N10 below passes on a listed sentence OR on the rule; its own line is left byte-identical so the controls recorded on it stay sound

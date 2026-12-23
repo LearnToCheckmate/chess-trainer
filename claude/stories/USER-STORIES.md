@@ -3331,6 +3331,19 @@ As a player opening the review of a game I played, I see the same summary as for
 - Upright six whole grade rows stand on my first screen, as for any other game. (TC-RV69f, TC-RV69g, TC-R557su4)
 - Coach's take opens with what matters most: the move to look at where there is one, else what I found ("You found 3 brilliant moves and made no mistakes or blunders."). The rest is behind "more", and nothing is said twice. (TC-RV69c, TC-R251b)
 - The way to that move is one tap: the take names the count to tap, and the count goes there. (TC-RV69d, TC-R251c)
+### US-R348 Ten sentences of a review say what is true
+*Added in batch 18 (#557, builder seat B4), jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23 (RV74): findings RW5, RW7, RW8, RW10, RW11 and RW13 to RW17 of the batch's last read, 23 Dec 2026, each found at one move of a game or in a made position. The eleventh, "is where it turned" with nothing tested, left with the summary's second box (US-R337).*
+As a player reading a review, what it says is true also in the rare positions.
+- Coach's take sends me to Practice your mistakes only for moves that are kept there. (TC-RV74a)
+- In a game still being played, a swap at its last move is called a swap, not a piece won. (TC-RV74b)
+- A Brilliant card of mine as Black shows the score the bar shows, cards I already have too. (TC-RV74c)
+- "The only good move" is said where there was no other; where a second move still wins it is "The best move by far". (TC-RV74d, TC-RV58k)
+- In a game from a set-up position or a photo the trouble is laid to the right part of the game, and the graph's marks carry the game's own move numbers. (TC-RV74e, TC-RV74j)
+- The mistakes drill lays a pawn won en passant to that capture, and a knight lost for a pawn is called that. (TC-RV74f)
+- A slip that loses a piece to a fork names the piece. (TC-RV74g)
+- When my only move takes the checking pawn en passant, it says so. (TC-RV74h)
+- A slip that passed up much more than it loses, a queen for a knight, says that first. (TC-RV74k, TC-R209p)
+- When a review stops half way, it says that the moves already checked are kept, and they are. (TC-RV74i)
 ### US-R319 What Puzzles tells me is so
 *Added in batch 18 (#557, builder seat B8), jobs/puzzle-words-hint-wrong-move-shown-finish-and-journey-end-2026-12-23 (PZ19), from the app audit's A8-09, A8-14, A4-13 and A4-14; put in the batch on 23 Dec 2026.*
 As a player working through the puzzles, I can trust each thing the screen tells me: the hint, the reason a move was wrong, whether I solved it, and what is next.
