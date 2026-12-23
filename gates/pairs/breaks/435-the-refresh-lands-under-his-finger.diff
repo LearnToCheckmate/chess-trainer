@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8958,5 +8958,5 @@
+     let last=Infinity;if(rows){last=-1;for(const r of rows){if(r.getBoundingClientRect().top>=window.innerHeight)break;last++;}}
+     return {n,moves:d<=last};};
+-  const glOffer=(a,now)=>{const p=ccGamesRef.current;if(now||!p||!p.length||!a.length){glPut(a);return;}
++  const glOffer=(a,now)=>{const p=ccGamesRef.current;if(now||!p||!p.length||!a.length||true/* BREAK: a landing refresh is always drawn at once */){glPut(a);return;}
+     const m=glMoves(p,a),top=glAtTop();if(!m.moves||(top&&!glDownRef.current)){glPut(a);return;}
+     glWaitRef.current=a;glSay(top?0:m.n);};

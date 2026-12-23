@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11184,5 +11184,5 @@
+       const _games=`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/`;
+       let archives=null,_first=null;
+-      if(_top>0&&_stopYM===_ym(Date.now()+36*3600*1000)){const _mu=_games+Math.floor(_stopYM/12)+'/'+String(_stopYM%12+1).padStart(2,'0');
++      if(false/* BREAK: every refresh asks for the index of months first */){const _mu=_games+Math.floor(_stopYM/12)+'/'+String(_stopYM%12+1).padStart(2,'0');
+         try{const mr=await fetch(_mu);if(mr.ok){const mj=await mr.json();if(ccMonthGames(mj).done.some(g=>(g.end_time||0)*1000<=_top)){_first=mj;archives=[_mu];}}}catch(e){}}
+       if(!archives){

@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16615,5 +16615,5 @@
+                error, and for the row's fetch icon while the row is folded. With the row open, or no games on the screen yet, the progress is still
+                said in full under the row, and so is the error of a fetch he tapped. */
+-            const _list=!!(ccGames&&ccGames.length>0),_inRow=_list&&(ccAuto||!addOn),_errIn=_list&&ccAuto;
++            const _list=!!(ccGames&&ccGames.length>0),_inRow=false,_errIn=false;/* BREAK: the progress line and the error come and go above the list again */
+             const _progLine=!!(ccLoading&&ccProg&&!_inRow&&!olderBusy)/* olderBusy: the button he tapped says it, at the list's end */,_errLine=!!ccErr&&!_errIn;
+             const _addSub=(ccRound||(_inRow&&ccLoading&&!olderBusy))?'Checking for new games\u2026':(_errIn&&ccErr)?(ctOffline()?'Offline: saved games only':'Couldn\u2019t check for new games'):('Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):''));
