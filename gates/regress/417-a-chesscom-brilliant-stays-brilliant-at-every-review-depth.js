@@ -30,7 +30,8 @@
 //             26...Qxa2 and 33.Reg6+ Brilliant, 38...Kb5 not.
 //   TC-BR417g THE FALLBACK: a Deep review with no Quick review in the cache and no kept numbers grades on its own numbers at 3.6754 -
 //             26...Qxa2 (4.62 given up at Deep) and 33.Reg6+ (5.36) are NOT Brilliant there, and 24...Qc1+ (0) is.
-//   TC-BR417h no review in this gate asked the engine for a review search ('go depth N' posted to a Stockfish worker: none) and zero app errors.
+//   TC-BR417h no review in this gate asked the engine for a review search ('go depth 16' or deeper posted to a Stockfish worker: none; the moves
+//             view's own live reading of the board, 'go depth 12', grades nothing and is counted beside it) and zero app errors.
 //
 // CONTROLS. The pairs file gates/pairs/jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19.json and its breaks, and the records below.
 // CONTROL-RECORD: PENDING
@@ -99,6 +100,8 @@ L.run(async()=>{
     }
   }
   const go=rows.go||[],errs=rows.errs||[];
-  L.say(go.length===0,'TC-BR417h kunal761 no review search was asked of the engine in this gate ("go depth N" posted to a Stockfish worker: '+go.length+(go.length?' at depths '+[...new Set(go)].join(','):'')+')',{go:go.slice(0,20)});
+  /* a review searches at 16 (Quick) or deeper; the moves view's own live reading of the position on the board is a 'go depth 12' and decides no grade */
+  const rev=go.filter(d=>d>=16);
+  L.say(rev.length===0,'TC-BR417h kunal761 no review search was asked of the engine in this gate ("go depth 16" or deeper posted to a Stockfish worker: '+rev.length+(rev.length?' at depths '+[...new Set(rev)].join(','):'')+'; the board\'s own live readings, which grade nothing: '+(go.length-rev.length)+(go.length-rev.length?' at depth '+[...new Set(go.filter(d=>d<16))].join(','):'')+')',{go:go.slice(0,20)});
   L.say(errs.length===0,'TC-BR417h kunal761 zero app errors ('+errs.length+')',errs.slice(0,5));
 });
