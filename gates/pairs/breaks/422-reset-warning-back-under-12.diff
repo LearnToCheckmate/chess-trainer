@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5d18f5e7..2c4fc256 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15468,5 +15468,5 @@ function AppMain(){
+                words, "Tap again to discard your game" - the More sheet's New game, the setup pills (whose armed pill still turns amber), the setup Start and the lesson's
+                Play this position. The four used to read four different sentences (#549 measured 1+1+2+3 occurrences). */}
+-            {somethingToLose&&<div data-ct="setup-reset-warn" style={{width:'100%',boxSizing:'border-box',height:34,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',padding:'0 6px',margin:'0 0 4px',overflow:'hidden',fontSize:12,lineHeight:1.35,fontWeight:700,color:resetArm?'#ffd98a':'rgba(255,255,255,.42)'}}>{resetArm?'Tap again to discard your game':'Changing any of these starts a new game.'}</div>}
++            {somethingToLose&&<div data-ct="setup-reset-warn" style={{width:'100%',boxSizing:'border-box',height:34,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',padding:'0 6px',margin:'0 0 4px',overflow:'hidden',fontSize:11.5,lineHeight:1.35,fontWeight:700,color:resetArm?'#ffd98a':'rgba(255,255,255,.42)'}}>{resetArm?'Tap again to discard your game':'Changing any of these starts a new game.'}</div>}
+             <div style={{display:'flex',gap:6,flexWrap:'wrap',justifyContent:'center',marginBottom:8}}>
+               <span data-ct="setup-opp-human" style={armPill('opp-human',opponent==='human')} onClick={()=>guardReset('opp-human',()=>{setOpponent('human');/* #400 R-OC-2 says clear the clock only when it is MEANINGLESS for the new opponent. A day-per-move limit is exactly that in an offline game, and it was reachable before #400 (Online -> 3 days / move -> Computer) and is more reachable now, so drop it here and keep everything else. */if(timeCtrlRef.current&&timeCtrlRef.current.kind==='corr'){timeCtrlRef.current=null;setTimeCtrl(null);}fullReset();})}>👤 vs Human</span>

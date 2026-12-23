@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index c303c4ee..20b92509 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8556,5 +8556,5 @@ function AppMain(){
+            layout shrinks the board, and his Desk 230 A that the text box gives the room and scrolls: so the room gives up what the board lacks,
+            down to NOTE_ROOM_MIN, and the note scrolls inside its bubble. Under 600 (568 tall) the layout is today's and this never runs. */
+-        if(lessonC2Fits(vp.w,vp.h,safeTop,safeBot)){const c=Math.min(75-NOTE_ROOM_MIN,noteCut+Math.ceil((sqBoard0Ref.current||0)-boardPx));if(c!==noteCut)setNoteCut(c);}
++        if(false){const c=Math.min(75-NOTE_ROOM_MIN,noteCut+Math.ceil((sqBoard0Ref.current||0)-boardPx));if(c!==noteCut)setNoteCut(c);}
+         return;}   /* LY19: the spacer goes first */
+       const kids=[...pn.children];const pr=pn.getBoundingClientRect();const used=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):pr.top;

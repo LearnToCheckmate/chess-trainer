@@ -37,6 +37,8 @@
 // CONTROL-RECORD: 1c083f4e 2026-12-15 total=211 red=6 scope=trial:292011995a53 how=LY19 (batch 17, B2), the run head 35781c67's app.js (THE TREE BEFORE), whole gate at its default geometries kunal761,app,390,se: TC-R555bh-c red at 'app' on pass-and-play, puzzles, drill, tactics, strategy (277) and the lesson (277.4), every other line green; the trial 86c174068eb1 (pre-rebase source of 2305bc5e, first committed as 14d6e6e0) 211/0
 // CONTROL-RECORD: 514d7185 2026-12-15 total=230 red=16 scope=trial:292011995a53 how=LY19 (batch 17, B2), the run head 35781c67's app.js (THE TREE BEFORE), whole gate at kunal761,app,390,se with the gallery's game: TC-R555bh-c red at 'app' on 6 screens (277) and on the gallery game at kunal761 (120.5), app (165.7) and 390 (128); its -f (moves box under the board) at those three; -b at se (280 of 320); -e at kunal761, app and 390; the trial c779fdba5b5f (0e4fcb00's chess.jsx before the rebase onto 39d6726a; first committed as 70c01859) 230/0
 // CONTROL-RECORD: e4fdfd79 2026-12-15 total=230 red=16 scope=trial:292011995a53 how=LY19 (batch 17, B2), the run head 35781c67's app.js (THE TREE BEFORE), whole gate at kunal761,app,390,se as e4fdfd79 holds it (first committed as 23c28a81) (the se gallery-game width now 288 or more): the same 16 red as 514d7185's record, the se one now 'TC-R555bh-b ... 280 of 320 (288 at least)'; the trial e1b05f0e1451 (23c28a81's chess.jsx rebased onto 39d6726a) 230/0
+// THE 'gallery-game' ROW IS A HARNESS-ONLY STATE, NOT A PLAYER'S ROUTE [batch 18 QA13]: it enters by the gallery's state card k8, because the opponent 'demo' it reads is set only by the gallery's _autogame and no screen a player has can start it; the players' games are the 'play' and 'pass-and-play' rows.
+// CONTROL-RECORD: bf481284 2026-12-23 total=20 red=7 scope=trial:b0e0d3246549 how=QA13 (batch 18, B4), the gallery game moved from the ask card PLY to the state card k8, CT_G990_ONLY=gallery-game at kunal761,app,390,se: bf481284's chess.jsx with 'demo' dropped from _playB (the LY19 arm) - TC-R555bh-c red at kunal761 (120.5), app (165.7) and 390 (128), -f at those three (the moves box under the board), -b at se (280 of 320); the real tree (trial e85e7579f56f) 20/0 by the PLY card (ad15c5ac's gate) and 20/0 by k8, every PASS line the same
 const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson');
 const LY=require('../drive/layout');
 // ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 2]: each review
@@ -69,8 +71,16 @@ const SCREENS=[
   ['tactics',async b=>{await b.open();await D.states['tactics'](b);},'tactics-row','tactics-row'],
   ['strategy',async b=>{await b.open();await D.states['tactics'](b);await b.tapText(/^Strategy$/);await b.settle(600);},'strat-next','tactics-row'],
   ['lesson',async b=>{await b.open();await D.states['demo-m4'](b);},'lesson-icon-row','lesson-icon-row'],
-  // batch 17 LY19: THE GALLERY'S GAME (PLY-2, opponent 'demo'), which his Recording B showed about 47 above the others; read four moves in
-  ['gallery-game',async b=>{await b.open();await b.card('PLY',0);await b.page.waitForTimeout(9000);},'play-toolbar','play-toolbar'],
+  // batch 17 LY19: THE GALLERY'S GAME (opponent 'demo'), which his Recording B showed about 47 above the others.
+  // WHY THIS ONE STAYS IN THE GALLERY, AND WHICH CARD IT USES [batch 18 QA13, jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-2026-10-01]:
+  // the subject is the gallery's own game. No player route reaches it: chess.jsx sets the opponent 'demo' in ONE place, the gallery's _autogame
+  // (`grep -c "setOpponent('demo')" chess.jsx` is 1), and LY19's fix is the 'demo' arm of _playB, so a game against the computer or Pass & Play
+  // (the 'play' and 'pass-and-play' rows above, the player's routes) cannot see that arm at all. What moved is the CARD: this was
+  // b.card('PLY',0) waited 9 s to its step PLY-2, a card in Kunal's ask queue, which QA47 flushes; it is now the harness's own state card k8
+  // ("Not things I need from you", pinned by gates 15 and 249 STATE_IDS), which calls the same _autogame(['e4','e5','Nf3','Nc6']). The read is
+  // taken at the same moment of the game as before: the card's game starts on the tap (PLY-2 started 8 s after its tap and was read 1 s later),
+  // so 1 s after the tap plus the row's own settle - two of the four moves played.
+  ['gallery-game',async b=>{await b.open();await b.card('k8',1000);},'play-toolbar','play-toolbar'],
 ];
 const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const r1=v=>Math.round(v*10)/10;

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index aa48122b..2dc3a444 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7768,7 +7768,7 @@ function AppMain(){
+   const odRow=(e)=>{const o=odRef.current;const nm=Math.ceil(e.n/2)+(e.n%2?'.':'...')+(e.san||'');
+     if(e.side==='sent'){const up=(e.srv!=null&&o.off!=null)?Math.round(e.srv-(e.t0+o.off)):null;
+       return {ms:e.ack,up:up,text:nm+' sent: '+(e.ack==null?'waiting for the ack':((e.failed?'FAILED after ':'ack ')+e.ack+'ms'))+(up!=null?(', to server '+up+'ms'):'')};}
+-    const dl=(e.srv!=null&&o.off!=null)?Math.round(e.at+o.off-e.srv):null;
++    const dl=(e.srv!=null&&o.off!=null)?Math.round(e.at-e.srv):null;
+     return {ms:dl,up:null,text:nm+' got: '+(dl!=null?(dl+'ms after server'):(e.srv==null?"no server time (sender's readout is off)":'clock offset not measured yet'))};};
+   useEffect(()=>{
+     const on=!!(layoutInfo||layoutGrid);odOnRef.current=on;

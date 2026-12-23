@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5d18f5e7..24676b57 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6423,5 +6423,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+     ideaCheck();},[wrong,wrongTxt,mi,belowH,upH,tab]);
+   const psz=Math.min(37,Math.floor(cap/8*0.94));
+-  const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
++  const tLab=9;   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
+   useEffect(()=>{
+     if(!demo)return;

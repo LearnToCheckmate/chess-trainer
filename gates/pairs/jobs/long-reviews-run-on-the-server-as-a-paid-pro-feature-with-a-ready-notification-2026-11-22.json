@@ -1,0 +1,36 @@
+{
+ "job": "long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22",
+ "about": "#557 batch 18 B1, RV10, close part 3 (grading that matches the app, a check on the same games; NOT LIVE - nothing is deployed or switched on): gate 424-server-grading-is-the-apps-grading. The server's copy of the grader (functions/review-core.gen.js) is byte for byte what functions/gen-review-core.js generates from chess.jsx at the base, and on his own recorded games (gates/fixtures/kunal, the first two here: 157 moves) the grade the bundle shows for every move - its cached review, read through window.__ctReview - is the grade the server's copy gives the same recorded engine output. NOT covered: the server's engine output being the app's (gate 356 TC-R555sr2, the --555-server file), the queue, stop and leg rules (--555-server), the start sheet and waiting screen (--555-client), the Firestore rules (--555-rules), a deploy, his look.",
+ "gate": "gates/regress/424-server-grading-is-the-apps-grading.js",
+ "checks": [
+  "TC-R557gp"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "kunal761",
+   "env": {
+    "CT_G424_GAMES": "2"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-server-copy-grades-on-another-band",
+   "patch": "breaks/557-b1-424-the-server-copy-grades-on-another-band.diff",
+   "why": "the server's copy of the grader calls a drop under 14 an Inaccuracy where the app says under 10, so the server grades some of his Mistakes as Inaccuracies (and the copy is no longer what chess.jsx generates)",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-app-changed-and-the-server-copy-was-not-regenerated",
+   "patch": "breaks/557-b1-424-the-app-changed-and-the-server-copy-was-not-regenerated.diff",
+   "why": "the app's grading band is changed in chess.jsx and functions/review-core.gen.js is left as it was: the server would grade by the old band",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
