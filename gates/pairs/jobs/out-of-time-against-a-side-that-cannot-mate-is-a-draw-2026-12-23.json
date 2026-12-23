@@ -1,0 +1,38 @@
+{
+ "job": "out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23",
+ "about": "PL11 with PL5's rule (batch 18): when a clock runs out and the other side cannot give mate, the game is a draw and says why. Gate 449 reads the one test and what is built on it out of chess.jsx (a table of ten men for each colour; 40000 random boards against the old draw rule), then plays it in the browser with the app's own clock run to zero: against the computer his clock against a lone king, a king and bishop, a king and knight (a draw, the card and the line above the board say why, the computer's strength stays) and a king and pawn (still a loss, and 50 lower), the computer's clock against his lone king and his queen; Pass and Play both ways, and what the game's review says; online on a stand-in cloud, where the phone must record 1/2-1/2 or the loss once. The sentence is read whole at 375x761, 320x568 and in a 1280x800 window. NOT COVERED, said rather than implied: two real phones and the live service (QA47 is that check); a multi-day game's claim (the same function, no arm of its own); a position where the loser's own men could shut its king in, which FIDE and lichess give to the side with one bishop or knight and his record calls a draw.",
+ "gate": "gates/regress/449-out-of-time-against-a-side-that-cannot-mate.js",
+ "checks": [
+  "^TC-PL11-0[1-7] "
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "the rule, read out of the app", "match": "^TC-PL11-0[12] "},
+  {"name": "kunal761 against the computer", "match": "^TC-PL11-0[34] kunal761 "},
+  {"name": "kunal761 Pass and Play", "match": "^TC-PL11-05 kunal761 "},
+  {"name": "kunal761 online", "match": "^TC-PL11-06 kunal761 "},
+  {"name": "se 320x568", "match": "^TC-PL11-07 se "},
+  {"name": "computer window 1280x800", "match": "^TC-PL11-07 w1280h800 "}
+ ],
+ "breaks": [
+  {
+   "name": "a-fallen-flag-ignores-the-men",
+   "patch": "breaks/pl11-a-fallen-flag-ignores-the-men.diff",
+   "why": "the tree before: a clock that runs out loses the game whatever the other side has left, so a queen against a lone king is 'Time! You lose' and the computer is lowered 50 points",
+   "mustFailIn": ["kunal761 against the computer", "kunal761 Pass and Play", "se 320x568", "computer window 1280x800"]
+  },
+  {
+   "name": "one-knight-counts-as-enough",
+   "patch": "breaks/pl11-one-knight-counts-as-enough.diff",
+   "why": "a king and one knight is taken to be able to mate, so it wins on time, on this phone and online",
+   "mustFailIn": ["the rule, read out of the app", "kunal761 against the computer", "kunal761 online"]
+  },
+  {
+   "name": "the-online-flag-records-the-loss",
+   "patch": "breaks/pl11-the-online-flag-records-the-loss.diff",
+   "why": "the phones keep the rule for a game on one phone but still write a loss on time into an online game against a lone king",
+   "mustFailIn": ["the rule, read out of the app", "kunal761 online"]
+  }
+ ],
+ "timeoutSec": 1500
+}
