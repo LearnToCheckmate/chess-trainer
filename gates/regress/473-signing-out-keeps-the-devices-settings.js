@@ -39,8 +39,8 @@ async function afterReload(b){await b.settle(2500);try{await b.page.waitForFunct
 async function launch(name,st,cfg){const b=await L.launch({geo:'kunal761',name:'g473-'+name,store:st});await b.ctx.addInitScript(STUB,cfg);await b.open();await b.settle(700);return b;}
 const press=async(b,sel,re)=>{const ok=await b.page.evaluate(([sel,s])=>{const re=new RegExp(s);const e=[...document.querySelectorAll(sel)].filter(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1).pop();if(!e)return false;e.click();return true;},[sel,re]);await b.settle(500);return ok;};
 const sheet=async b=>{await b.home();await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>x.title==='Account'&&x.getBoundingClientRect().width>1);if(x)x.click();});await b.settle(700);};
-// the Menu's rows by their hooks, with every row it can fold open; words are compared without the spaces between them
-const MENU=async b=>{let ok=true;try{await M.states['menu-bottom'](b);await b.settle(400);}catch(e){ok=false;L.note('Menu: '+String(e&&e.message||e).split('\n')[0]);}
+// the Menu from Home's own button, its rows by their hooks, with every row it can fold open; words are compared without the spaces between them
+const MENU=async b=>{let ok=true;try{await b.home();await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-menu"]');if(e)e.click();});await b.settle(700);await M.openCoach(b);await M.openMore(b);await b.settle(400);}catch(e){ok=false;L.note('Menu: '+String(e&&e.message||e).split('\n')[0]);}
   return b.page.evaluate(ok=>{const norm=e=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;const s=document.querySelector('[data-ct="menu-sheet"]');if(!s)return {ok:false};const q=c=>s.querySelector('[data-ct="'+c+'"]');
     const bar=q('menu-evalbar');return {ok,coach:norm(q('menu-coach')),graph:norm(q('menu-evalgraph')),bar:bar?[...bar.querySelectorAll('button[aria-pressed="true"]')].map(norm).join('+'):null};},ok);};
 const WAYS=[
