@@ -5,7 +5,7 @@
 updated	text	-	-	the day the words were last changed; the check compares it with said.tsv
 intro	text	-	-	what the page is; the check holds it to it: every kind of data has its five answers, every address the app talks to is named
 who-we-are	his	-	operator and contact	both come from app-settings.json and are empty until he gives them
-short-free	code	chess.jsx	const syncSave=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return	nothing is saved to an account while nobody is signed in
+short-free	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return	nothing is saved to an account while nobody is signed in
 short-account	code	chess.jsx	C.save({ctProgress:prog})	the progress is saved to the account
 short-account	code	index.html	C._save    = async function(d){ const u=auth.currentUser; if(!u) return;	only for a signed-in player
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
@@ -23,7 +23,7 @@ dev-what	code	chess.jsx	const CC_CACHE_KEY='ct_country';	the countries of player
 dev-what	code	chess.jsx	const PASTE_K='ct_pasted'	pasted games
 dev-what	code	chess.jsx	const KEPT_KEY='ct_keptgame'	the game in progress
 dev-why	code	chess.jsx	function keptLoad(){	read back when the app opens; every record above has its own such reader
-dev-where	code	chess.jsx	const syncSave=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return	no save without an account
+dev-where	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return	no save without an account
 dev-where	code	chess.jsx	const LOG_ENDPOINT = "";	no report is sent to us
 dev-where	code	chess.jsx	const FB_CLOUD_SEND = false;	a feedback note is not sent
 dev-long	none	chess.jsx index.html sw.js	storage.persist	the app never asks the browser to keep it for good, so the browser may clear it
@@ -150,7 +150,7 @@ near-why	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==
 near-where	code	firestore.rules	match /nearby/{uid} {\n      allow read: if signedIn();	every signed-in player may read it
 near-where	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==',geo));	the app asks for its own area only
 near-long	code	index.html	C._nearbyLeave=async function(){	Stop
-near-long	code	chess.jsx	try{if(C&&C.nearbyLeave&&cloudUser)await C.nearbyLeave();}catch(e){}	signing out
+near-long	code	chess.jsx	try{if(C&&C.nearbyLeave&&cloudUser)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}	signing out; with no connection nothing is removed, so the sentence says so
 near-long	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	deleting the account
 near-long	code	chess.jsx	const cutoff=Date.now()-14*24*3600*1000;	14 days
 near-remove	code	chess.jsx	onClick={nearbyLeave}	the Stop button
