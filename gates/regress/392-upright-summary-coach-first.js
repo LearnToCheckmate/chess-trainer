@@ -22,15 +22,27 @@
 //  TC-R557su5 the two buttons sit just above Skills: below the last grade row, above the Skills panel, the gap to Skills at most 24px, each 44 tall.
 //  TC-R557su6 every count stays a 44 point tap (each grade row's two cells at least 44 tall).
 //  and zero app errors.
-// CT_G392_GEOS=kunal761,se,390 narrows a run (a subset is never the whole gate).
+//
+// HIS OWN GAMES, ADDED BY RV69 [#557 batch 18, B8; the finding of Wed 23 Dec 2026, story US-R337]. The Opera Game is PASTED above, and a pasted game has no side. For every game of
+// his own the summary drew one more box, 63 to 83 tall, between the opening and the grades: four whole grade rows on his first screen, not the six he picked, one at 320x568, and
+// this gate was green. So the same lines now also run on four games of a listed account (drive/review OWN_GAMES: won and lost, as White and as Black), at the three sizes and in the
+// Home Screen app (375x812, insets 51 and 31):
+//  TC-RV69e DENOMINATOR it is his own game: the side he played, and only that one, is marked YOU over its accuracy.
+//  TC-RV69f one box of words: no text stands between the opening's line and the accuracies (read by where text is painted, never by the old box's hook).
+//  TC-RV69g his own game shows as many whole grade rows on the first screen as the pasted one does, at every size: six at 375x761 and in the Home Screen app.
+// CT_G392_OWN=kunal761,app,se,390 narrows the own games' sizes ('none' leaves them out).
+// CT_G392_GEOS=kunal761,app,se,390 narrows a run ('none' leaves the pasted game out; a subset is never the whole gate).
 // CONTROLS: gates/pairs/jobs/the-upright-review-summary-puts-the-coachs-take-first-2026-12-20.json.
 // CONTROL-RECORD: 5e2f8fc4 2026-12-21 total=22 red=11 scope=trial:d36913e26719 how=THE TREE BEFORE (5e2f8fc4's chess.jsx: the coach's take under the players line, four lines with its buttons inside it): su2, su3, su5 red at all three sizes, su4 at 375x761 (3 rows) and 320x568 (0 rows)
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=22 red=3 scope=trial:e0034b5bc42b how=pairs break coach-take-below-the-grades: su2 red at all three sizes
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=22 red=4 scope=trial:a17d224893bb how=pairs break buttons-back-in-the-coach-take: su5 red at all three sizes, su4 at 375x761
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=22 red=7 scope=trial:978dd1e5f84c how=pairs break coach-take-not-clamped: su2 and su3 at all three sizes, su4 at 375x761
 const L=require('../lib');const R=require('../drive/review');
-const GEOS=(process.env.CT_G392_GEOS||'kunal761,se,390').split(',');
-const LBL={kunal761:'375x761',se:'320x568','390':'390x844'};
+const only=(v,d)=>v==='none'?[]:(v||d).split(',');
+const GEOS=only(process.env.CT_G392_GEOS,'kunal761,app,se,390'),OWNGEOS=only(process.env.CT_G392_OWN,'kunal761,app,se,390');   // app and his own games: RV69
+const LBL={kunal761:'375x761',se:'320x568','390':'390x844',app:'the Home Screen app 375x812'};
+const SIX={kunal761:1,app:1};   // his phone, in the browser and as the app: six whole rows, his pick
+const wholeRows={};   // the pasted game's count at each size, which his own games are held to (TC-RV69g)
 function read(){
   const R0=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();if(q.width<1||q.height<1)return null;return {l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height};};
   const sum=document.querySelector('[data-ct="rev-summary"]');if(!sum)return {sum:false};
@@ -45,29 +57,55 @@ function read(){
   const skH=leafTxt(/^Skills$/);let sk=skH;while(sk&&sk!==sum){const c=getComputedStyle(sk);if(parseFloat(c.borderTopWidth)>0&&c.borderTopStyle!=='none')break;sk=sk.parentElement;}if(sk===sum)sk=null;
   const foot=document.querySelector('[data-ct="rev-summary-foot"]');const top=document.querySelector('[data-ct="rev-summary-top"]');
   const players=all.filter(e=>/\S vs \S/.test(e.textContent||'')).sort((p,q)=>p.textContent.length-q.textContent.length||(p.contains(q)?1:-1))[0];   /* RE-KEYED batch 18 RV62: each name has a box of its own now, so the line is the smallest box that holds both names and the 'vs' (it was one leaf) */
-  return {sum:true,vh:innerHeight,coach:R0(coach),txtH:txt?txt.clientHeight-pad:null,lh,over:txt?txt.scrollHeight>txt.clientHeight+1:null,more:R0(more),moreTxt:more?(more.innerText||'').trim():null,
+  // RV69: the side marked his, by the word YOU beside White or Black over the accuracies; and every line of text painted between the opening's line and the accuracies
+  const nameOf=(n)=>all.filter(e=>e.children.length===0&&(e.textContent||'').trim()===n&&e.parentElement&&/^(White|Black)(\s*YOU)?$/.test((e.parentElement.innerText||'').replace(/\s+/g,' ').trim())&&e.getBoundingClientRect().width>1).sort((p,q)=>p.getBoundingClientRect().top-q.getBoundingClientRect().top)[0]||null;
+  const hw=nameOf('White'),hb=nameOf('Black');const you=[hw,hb].map(e=>!!e&&/YOU/.test(e.parentElement.innerText||''));
+  const own=(e)=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();
+  const open=all.filter(e=>/^\u{1F4D6}/u.test((e.textContent||'').trim())).sort((p,q)=>p.textContent.length-q.textContent.length)[0]||players;   // the opening's line starts with the book
+  const from=open?open.getBoundingClientRect().bottom:null,to=hw?hw.getBoundingClientRect().top:null;
+  const between=(from!=null&&to!=null)?all.filter(e=>own(e)).map(e=>({t:own(e),q:e.getBoundingClientRect()})).filter(x=>x.q.width>1&&x.q.height>1&&x.q.top>=from-1&&x.q.bottom<=to+1).map(x=>x.t):null;
+  return {you,between,take:txt?((txt.innerText||'').replace(/\s+/g,' ').replace(/^\s*Coach.s take\s*/,'').trim()):null,sum:true,vh:innerHeight,coach:R0(coach),txtH:txt?txt.clientHeight-pad:null,lh,over:txt?txt.scrollHeight>txt.clientHeight+1:null,more:R0(more),moreTxt:more?(more.innerText||'').trim():null,
     rows:rows.map(d=>({r:R0(d),cells:[...d.querySelectorAll(':scope > button')].map(R0)})),train:R0(train),sharpen:R0(sharpen),skills:R0(sk),foot:R0(foot),top:R0(top),players:R0(players)};
 }
 L.run(async()=>{
   R.shareAnalysis(true);
-  for(const geo of GEOS){const P=(LBL[geo]||geo)+' ';
-    const b=await L.launch(L.geoOpts({geo,name:'392-'+geo,store:{ct_pool:'3'}}));await b.open();
-    let ok=true;try{await R.ensureReview(b,'opera');await b.settle(1200);}catch(e){ok=false;L.note(P+'review: '+String(e).slice(0,140));}
+  // one summary, line by line: the pasted game's (own null), or one of his own (own a row of drive/review OWN_GAMES)
+  const cell=async(b,geo,P,ok,own)=>{
     const m=ok?await b.page.evaluate(read):{sum:false};
-    const den=m.sum&&!!m.coach&&m.rows.length===10&&!!m.train&&!!m.sharpen&&!!m.skills&&!!m.foot;
+    const noLesson=!!own&&own.game!=='opera';   /* RV69: his long endgame's opening has no lesson, so the summary offers Sharpen with puzzles alone */
+    const den=m.sum&&!!m.coach&&m.rows.length===10&&(!!m.train||noLesson)&&!!m.sharpen&&!!m.skills&&!!m.foot;
     L.say(den,P+'TC-R557su1 DENOMINATOR the summary is up: the coach\'s take '+!!m.coach+', '+(m.rows?m.rows.length:0)+' grade rows, the two buttons '+!!m.train+'/'+!!m.sharpen+', Skills '+!!m.skills+', the footer '+!!m.foot,{});
-    if(!den){L.say(b.errs.length===0,P+'zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();continue;}
+    if(!den)return;
+    if(own){
+      L.say(m.you[own.side==='w'?0:1]&&!m.you[own.side==='w'?1:0],P+'TC-RV69e DENOMINATOR it is his own game: the side marked YOU is '+(m.you[0]&&!m.you[1]?'White':m.you[1]&&!m.you[0]?'Black':'neither or both')+', and he played '+(own.side==='w'?'White':'Black'),m.you);
+      L.say(!!m.between&&m.between.length===0,P+'TC-RV69f one box of words: '+(m.between?(m.between.length?'between the opening and the accuracies stands "'+m.between.join(' ').slice(0,140)+'"':'nothing stands between the opening and the accuracies'):'the opening or the accuracies were not read')+'; the take reads "'+(m.take||'').slice(0,90)+'"',m.between);
+    }
     L.say(m.coach.t>=m.top.b-0.5&&m.coach.t-m.top.b<=16&&!!m.players&&m.coach.b<=m.players.t+0.5&&m.coach.h<=50&&m.txtH<=2*m.lh+1,P+'TC-R557su2 the coach\'s take comes first: at '+Math.round(m.coach.t)+' under the top row ('+Math.round(m.top.b)+'), above the players line ('+(m.players?Math.round(m.players.t):'-')+'), '+Math.round(m.coach.h)+' tall, its words '+m.txtH+'px (two lines of '+m.lh+')',{coach:m.coach});
     {let o=null,c=null;if(m.more){try{await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^more/}).first().click();await b.settle(400);o=await b.page.evaluate(read);await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^less/}).first().click();await b.settle(400);c=await b.page.evaluate(read);}catch(e){L.note(P+'more: '+String(e).slice(0,100));}}
       L.say(m.over&&!!m.more&&m.more.h>=44-0.5&&!!o&&o.txtH>2*o.lh+1&&/^less/.test(o.moreTxt||'')&&!!c&&c.txtH<=2*c.lh+1&&/^more/.test(c.moreTxt||''),P+'TC-R557su3 the more tap: the words run longer '+m.over+', more drawn '+(m.more?Math.round(m.more.h):'-')+' tall; tapped, '+(o&&o.txtH)+'px reading "'+(o&&o.moreTxt)+'"; again, '+(c&&c.txtH)+'px',{});}
     const whole=m.rows.filter(x=>x.r.t>=0&&x.r.b<=m.foot.t+0.5).length;
-    if(geo==='kunal761')L.say(whole>=6,P+'TC-R557su4 the first screen holds '+whole+' whole grade rows above the footer at '+Math.round(m.foot.t)+' (six or more; the sixth ends at '+(m.rows[5]?Math.round(m.rows[5].r.b):'-')+')',{whole,bottoms:m.rows.map(x=>Math.round(x.r.b))});
+    if(!own)wholeRows[geo]=whole;
+    else if(wholeRows[geo]!=null)L.say(whole>=wholeRows[geo],P+'TC-RV69g his own game shows as many whole grade rows on the first screen as the pasted one: '+whole+' against '+wholeRows[geo],{whole});
+    else L.note(P+'TC-RV69g NOT READ: the pasted game was not run at this size in this narrowed run ('+whole+' whole rows here)');
+    if(SIX[geo])L.say(whole>=6,P+'TC-R557su4 the first screen holds '+whole+' whole grade rows above the footer at '+Math.round(m.foot.t)+' (six or more; the sixth ends at '+(m.rows[5]?Math.round(m.rows[5].r.b):'-')+')',{whole,bottoms:m.rows.map(x=>Math.round(x.r.b))});
     else L.say(whole>=1&&m.rows[0].r.b<=m.foot.t+0.5,P+'TC-R557su4 the first grade row is whole above the footer ('+whole+' whole rows on the first screen here)',{whole});
-    const last=m.rows[m.rows.length-1].r;const gap=m.skills.t-Math.max(m.train.b,m.sharpen.b);
-    L.say(m.train.t>=last.b-0.5&&m.sharpen.t>=last.b-0.5&&gap>=-0.5&&gap<=24&&m.train.h>=44-0.5&&m.sharpen.h>=44-0.5,P+'TC-R557su5 the two buttons sit just above Skills: below the last grade row ('+Math.round(last.b)+'), at '+Math.round(m.train.t)+', '+Math.round(gap)+'px above Skills, '+Math.round(m.train.h)+'/'+Math.round(m.sharpen.h)+' tall',{gap});
+    const last=m.rows[m.rows.length-1].r;const bt=[m.train,m.sharpen].filter(Boolean);const gap=m.skills.t-Math.max(...bt.map(x=>x.b));
+    L.say(bt.every(x=>x.t>=last.b-0.5&&x.h>=44-0.5)&&gap>=-0.5&&gap<=24,P+'TC-R557su5 '+(m.train?'the two buttons sit':'the one button there is (no lesson of this opening) sits')+' just above Skills: below the last grade row ('+Math.round(last.b)+'), at '+Math.round(bt[0].t)+', '+Math.round(gap)+'px above Skills, '+bt.map(x=>Math.round(x.h)).join('/')+' tall',{gap});
     const small=m.rows.filter(x=>x.cells.some(c=>!c||c.h<44-0.5)).length;
     L.say(small===0,P+'TC-R557su6 every count stays a 44 point tap: '+(small?small+' rows with a cell under 44':'all 20 cells 44 tall or more'),{small});
+  };
+  const launch=(geo,name,store)=>L.launch(L.geoOpts(geo==='app'?Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,store)}):{geo,name,store}));
+  for(const geo of GEOS){const P=(LBL[geo]||geo)+' ';const b=await launch(geo,'392-'+geo,{ct_pool:'3'});await b.open();
+    let ok=true;try{await R.ensureReview(b,'opera');await b.settle(1200);}catch(e){ok=false;L.note(P+'review: '+String(e).slice(0,140));}
+    await cell(b,geo,P,ok,null);
     L.say(b.errs.length===0,P+'zero app errors ('+b.errs.length+')',b.errs.slice(0,3));
+    await b.close();
+  }
+  for(const geo of OWNGEOS){const b=await launch(geo,'392-own-'+geo,R.ownStore());await b.open();
+    for(const o of R.OWN_GAMES){const P=(LBL[geo]||geo)+' '+o.say+': ';let ok=true;try{await R.openOwn(b,o.id);await b.settle(400);}catch(e){ok=false;L.note(P+'review: '+String(e).slice(0,140));}
+      if(ok&&process.env.CT_G392_SHOT)await b.shot('392-own-'+o.id+'-'+geo);
+      await cell(b,geo,P,ok,o);}
+    L.say(b.errs.length===0,(LBL[geo]||geo)+' his own games: zero app errors ('+b.errs.length+')',b.errs.slice(0,3));
     await b.close();
   }
 },'392-upright-summary-coach-first');
