@@ -1,0 +1,42 @@
+# BR8 trade-tests.js | chess.jsx 755976eac116, copy 0573b3248280 | app numbers 6ae07d87030a | famous games on gates/fixtures/brilliancy-classics-engine.json
+# with every test off the copy keeps 42 of 42 played Brilliants, 77 of 77 in the famous games, 38 of 38 missed ones (the same)
+
+test | chess.com Brilliants kept of 33, extras (app, Quick) | famous Brilliants, named kept of 50 | his missed: drill, marked
+the picked rule | 32,10 | 77, 50 | 38, 31
+T1 (q18 option 2) | 32,6 | 75, 50 | 30, 25
+T2 (q18 option 3) | 32,9 | 77, 50 | 38, 31
+T1 + T2 (q18 option 1) | 32,5 | 75, 50 | 30, 25
+T1c | 32,6 | 75, 50 | 27, 22
+T1c + T2 | 32,5 | 75, 50 | 27, 22
+T3 | 27,5 | 71, 49 | 23, 19
+T3 + T2 | 27,4 | 71, 49 | 23, 19
+
+## WHAT EACH TAKES OUT, against the picked rule
+T1 (q18 option 2):
+  played: 15.b5 v gentel1310 [Best]; 30.Qf6+ v korbanbann3d [Excellent]; 18...Bd5 v koup09 [Best]; 20...Ra8 v koup09 [Excellent]
+  famous: nezhmetdinov 24.f4; petrosian-spassky 15...e4
+  missed: 18...Qxd7 > Nb5 v kvigchess; 28...Nd3 > f5 v kvigchess (drill only); 14.Be4 > Re4 v mahmoudkamel77; 18.Bxg6 > Bg5 v bono2; 21.Qh6+ > Rxe6 v bono2; 22.Ra1 > Rxe6 v bono2; 9...Ng3+ > Bg3 v edsonsidney1; 21.Be4 > Qg3 v MKarthill (drill only)
+T2 (q18 option 3):
+  played: 24...Qxf1+ v Valdnei-CS [Great]
+  famous: none
+  missed: none
+T1 + T2 (q18 option 1):
+  played: 15.b5 v gentel1310 [Best]; 24...Qxf1+ v Valdnei-CS [Great]; 30.Qf6+ v korbanbann3d [Excellent]; 18...Bd5 v koup09 [Best]; 20...Ra8 v koup09 [Excellent]
+  famous: nezhmetdinov 24.f4; petrosian-spassky 15...e4
+  missed: 18...Qxd7 > Nb5 v kvigchess; 28...Nd3 > f5 v kvigchess (drill only); 14.Be4 > Re4 v mahmoudkamel77; 18.Bxg6 > Bg5 v bono2; 21.Qh6+ > Rxe6 v bono2; 22.Ra1 > Rxe6 v bono2; 9...Ng3+ > Bg3 v edsonsidney1; 21.Be4 > Qg3 v MKarthill (drill only)
+T1c:
+  played: 15.b5 v gentel1310 [Best]; 30.Qf6+ v korbanbann3d [Excellent]; 18...Bd5 v koup09 [Best]; 20...Ra8 v koup09 [Excellent]
+  famous: nezhmetdinov 24.f4; petrosian-spassky 15...e4
+  missed: 18...Qxd7 > Nb5 v kvigchess; 28...Nd3 > f5 v kvigchess (drill only); 14.Be4 > Re4 v mahmoudkamel77; 18.Bxg6 > Bg5 v bono2; 21.Qh6+ > Rxe6 v bono2; 22.Ra1 > Rxe6 v bono2; 9...Ng3+ > Bg3 v edsonsidney1; 6.Ba4 > dxe5 v ChessWizardMichel; 23...Rf8 > exf4 v Valdnei-CS; 21.Be4 > Qg3 v MKarthill (drill only); 15.c5 > cxd5 v WataGwaan76
+T1c + T2:
+  played: 15.b5 v gentel1310 [Best]; 24...Qxf1+ v Valdnei-CS [Great]; 30.Qf6+ v korbanbann3d [Excellent]; 18...Bd5 v koup09 [Best]; 20...Ra8 v koup09 [Excellent]
+  famous: nezhmetdinov 24.f4; petrosian-spassky 15...e4
+  missed: 18...Qxd7 > Nb5 v kvigchess; 28...Nd3 > f5 v kvigchess (drill only); 14.Be4 > Re4 v mahmoudkamel77; 18.Bxg6 > Bg5 v bono2; 21.Qh6+ > Rxe6 v bono2; 22.Ra1 > Rxe6 v bono2; 9...Ng3+ > Bg3 v edsonsidney1; 6.Ba4 > dxe5 v ChessWizardMichel; 23...Rf8 > exf4 v Valdnei-CS; 21.Be4 > Qg3 v MKarthill (drill only); 15.c5 > cxd5 v WataGwaan76
+T3:
+  played: 15...Nf5 v kvigchess [Brilliant]; 11...Nb3 v ooelon [Inaccuracy]; 15...Rxf7 v ooelon [Brilliant]; 15.b5 v gentel1310 [Best]; 19...Bxh3 v Astojke [Brilliant]; 22...Qxc3 v tolleredgnget [Brilliant]; 25.Nxf7 v korbanbann3d [Brilliant]; 30.Qf6+ v korbanbann3d [Excellent]; 18...Bd5 v koup09 [Best]; 20...Ra8 v koup09 [Excellent]
+  famous: opera 13.Rxd7 [named]; gold-coins 19.Rxd5; rubinstein 20...Ng4; nezhmetdinov 8...Ng4; nezhmetdinov 24.f4; petrosian-spassky 15...e4
+  missed: 18...Qxd7 > Nb5 v kvigchess; 28...Nd3 > f5 v kvigchess (drill only); 14.Be4 > Re4 v mahmoudkamel77; 17.Ne5 > Bxf5 v mahmoudkamel77; 18.Bxg6 > Bg5 v bono2; 21.Qh6+ > Rxe6 v bono2; 22.Ra1 > Rxe6 v bono2; 9...Ng3+ > Bg3 v edsonsidney1; 17...c5 > Bxh3 v Astojke (drill only); 9...Bf5 > Nxe5 v abdallah050195; 6.Ba4 > dxe5 v ChessWizardMichel; 23...Rf8 > exf4 v Valdnei-CS; 14.Nb3 > Nxe4 v plevalevente; 21.Be4 > Qg3 v MKarthill (drill only); 15.c5 > cxd5 v WataGwaan76
+T3 + T2:
+  played: 15...Nf5 v kvigchess [Brilliant]; 11...Nb3 v ooelon [Inaccuracy]; 15...Rxf7 v ooelon [Brilliant]; 15.b5 v gentel1310 [Best]; 19...Bxh3 v Astojke [Brilliant]; 22...Qxc3 v tolleredgnget [Brilliant]; 24...Qxf1+ v Valdnei-CS [Great]; 25.Nxf7 v korbanbann3d [Brilliant]; 30.Qf6+ v korbanbann3d [Excellent]; 18...Bd5 v koup09 [Best]; 20...Ra8 v koup09 [Excellent]
+  famous: opera 13.Rxd7 [named]; gold-coins 19.Rxd5; rubinstein 20...Ng4; nezhmetdinov 8...Ng4; nezhmetdinov 24.f4; petrosian-spassky 15...e4
+  missed: 18...Qxd7 > Nb5 v kvigchess; 28...Nd3 > f5 v kvigchess (drill only); 14.Be4 > Re4 v mahmoudkamel77; 17.Ne5 > Bxf5 v mahmoudkamel77; 18.Bxg6 > Bg5 v bono2; 21.Qh6+ > Rxe6 v bono2; 22.Ra1 > Rxe6 v bono2; 9...Ng3+ > Bg3 v edsonsidney1; 17...c5 > Bxh3 v Astojke (drill only); 9...Bf5 > Nxe5 v abdallah050195; 6.Ba4 > dxe5 v ChessWizardMichel; 23...Rf8 > exf4 v Valdnei-CS; 14.Nb3 > Nxe4 v plevalevente; 21.Be4 > Qg3 v MKarthill (drill only); 15.c5 > cxd5 v WataGwaan76

@@ -1032,6 +1032,14 @@ const revNo=(rv,i)=>Math.floor((revBase(rv)+i)/2)+1;
    capture after it wins what it takes.) It asked only whether ply i-1 landed there, so after 8...Qb4+ 9.Qxb4 the recapture 9...Bxb4+ read
    'wins a queen'. */
 const revChain=(rv,i)=>{try{const a=rv.plies[i-1]&&rv.plies[i-1].move,b=rv.plies[i]&&rv.plies[i].move;return !!(i>0&&a&&b&&a.tr===b.tr&&a.tc===b.tc&&rv.positions[i].board[b.tr][b.tc]&&rv.positions[i-1].board[a.tr][a.tc]);}catch(e){return false;}};
+/* RV49 (batch 18, B4; jobs/a-review-sentence-counts-the-whole-exchange-2026-12-23; the audit's finding A8-01): THE EXCHANGE ON ONE SQUARE. revRun is every
+   capture made on ply i's square on the plies straight before it, one after another, oldest first: who took (c), what was taken (t), what the take gained in
+   points (g, a promotion's gain included) and the piece it became when it promoted (p); a promotion that took nothing opens a run too (t null). Before 6.Nxd4 in
+   5.Qxd4 Qxd4 6.Nxd4 it reads [Black took a pawn, White took a pawn, Black took the queen], so the sentence can count all four captures instead of the last one
+   ('It wins Black's queen' over a queen swap). A move anywhere else ends the exchange. revPrev is what both callers of reviewText hand it about the move before. */
+const revRun=(rv,i)=>{const out=[];try{const b=rv.plies[i].move;for(let j=i-1;j>=0;j--){const m=rv.plies[j]&&rv.plies[j].move,p=rv.positions[j];if(!m||!p||m.tr!==b.tr||m.tc!==b.tc)break;
+  const x=p.board[m.tr][m.tc]||(m.epCap?{t:'p',c:opp(p.turn)}:null);if((!x&&!m.promo)||(x&&x.c===p.turn))break;out.unshift({c:p.turn,t:x?x.t:null,g:(x?(SEEVAL[x.t]||0):0)+(m.promo?((SEEVAL[m.promo]||0)-1):0),p:m.promo||null});if(!x)break;}}catch(e){}return out;};
+const revPrev=(rv,i)=>(i>0&&rv&&rv.plies&&rv.plies[i-1]&&rv.positions)?{move:rv.plies[i-1].move,pos:rv.positions[i-1],chain:revChain(rv,i-1),run:revRun(rv,i)}:null;
 const revNoTxt=(rv,i)=>revNo(rv,i)+(revMover(rv,i)==='w'?'.':'…');
 /* The move strip and the key-moments rows render the number and its dot as TWO text nodes, as they did before revNo: one node
    shapes about 0.1px narrower per number, and that drift moved gate 26's pinned occluded set under the review's sheet at 375x568. */
@@ -1540,8 +1548,12 @@ function moveGist(pos,mv){
     const cap=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap&&pos.board[mv.fr]&&pos.board[mv.fr][mv.tc])||null;   // #547 item (164)(3): en passant lands on an EMPTY square
     const nb=applyMove(pos.board,mv);
     const g2={...pos,board:nb,ep:null};   // ep from BEFORE the move must not survive into a SEE probe
-    const mvVal=SEEVAL[pc.t]||0;
+    const mvVal=SEEVAL[mv.promo||pc.t]||0;   // RV50: after a promotion the piece on the board is the new one
     const tgtSq=rc2sq(mv.tr,mv.tc);
+    /* RV50 (batch 18, B4; jobs/a-review-sentence-says-the-promotion-first-2026-12-23; the audit's finding A8-02): A MOVE THAT PROMOTES SAYS SO FIRST. All four
+       promotions the audit read said 'It makes a passed pawn' (18...dxc1=Q, a pawn that took a rook and became a queen): the pawn is gone, and the rook and
+       the new queen were not mentioned. The new piece is named, after the piece it took, and the passed-pawn reading below is not asked of a pawn that promotes. */
+    if(mv.promo)D.push({r:95,s:(cap?('takes the '+PNAME[cap.t]+' and '):'')+'makes a new '+(PNAME[mv.promo]||'queen')});
     // --- castling reads for itself
     if(mv.castle){D.push({r:50,s:'castles the king to safety'});}
     // --- development: a minor off its home rank, and only while there is still developing to do
@@ -1552,17 +1564,16 @@ function moveGist(pos,mv){
     }
     // --- a pawn taking one of the four central squares
     if(pc.t==='p'&&(mv.tr===3||mv.tr===4)&&(mv.tc===3||mv.tc===4))D.push({r:35,s:'stakes out the center'});
-    // --- a rook arriving on a file with no pawns left on it
-    if(pc.t==='r'){
+    // --- a rook arriving on a file with no pawns left on it (RV49: arriving - a rook that moves along its own file was on it already: 78 of the 137 sentences of his 40 games that said it)
+    if(pc.t==='r'&&mv.fc!==mv.tc){
       let pawns=0;for(let r=0;r<8;r++){const p=nb[r][mv.tc];if(p&&p.t==='p')pawns++;}
       if(pawns===0)D.push({r:38,s:'takes the open '+FILES[mv.tc]+' file'});
     }
-    // --- a passed pawn: nothing of theirs can stop it on its file or either neighbour
-    if(pc.t==='p'){
-      const dir=me==='w'?-1:1;let blocked=false;
-      for(let c=Math.max(0,mv.tc-1);c<=Math.min(7,mv.tc+1)&&!blocked;c++)
-        for(let r=mv.tr+dir;r>=0&&r<8;r+=dir){const p=nb[r][c];if(p&&p.t==='p'&&p.c===them){blocked=true;break;}}
-      if(!blocked&&Math.abs(mv.tr-homeR)>=3)D.push({r:55,s:'makes a passed pawn'});
+    /* --- a passed pawn: nothing of theirs can stop it on its file or either neighbour. RV49: the move MAKES one only when the pawn was not passed before it; a pawn that
+       was passed already is pushed (62 of the 79 'makes a passed pawn' of his 40 games and the audit's), and when it captures, the capture is what is said */
+    if(pc.t==='p'&&!mv.promo){
+      const dir=me==='w'?-1:1;const free=(b,r0,c0)=>{for(let c=Math.max(0,c0-1);c<=Math.min(7,c0+1);c++)for(let r=r0+dir;r>=0&&r<8;r+=dir){const p=b[r][c];if(p&&p.t==='p'&&p.c===them)return false;}return true;};
+      if(Math.abs(mv.tr-homeR)>=3&&free(nb,mv.tr,mv.tc)){if(!free(pos.board,mv.fr,mv.fc))D.push({r:55,s:'makes a passed pawn'});else if(!cap)D.push({r:55,s:'pushes a passed pawn'});}
     }
     // --- what the piece now attacks. Cheapest useful reading of "creates a threat".
     let best=null;
@@ -1605,10 +1616,16 @@ function moveGist(pos,mv){
     if(cap&&!mv.promo){
       const capV=SEEVAL[cap.t]||0;
       const back=seeSq({...g2,turn:them},mv.tr,mv.tc,them);
-      if(capV-back>=1)D.push({r:90,s:'wins the '+PNAME[cap.t]});
+      /* RV49: the exchange is counted to its end from its first capture too. 'wins the rook' stood on a knight that takes a rook and is taken back (22...Nxd6,
+         Nxd6), and 'wins the bishop' on a knight for a bishop that nets one pawn: when they can take back at a profit the price is part of the sentence. */
+      if(capV-back>=1)D.push({r:90,s:back<=0?('wins the '+PNAME[cap.t]):mvVal<capV?('wins the '+PNAME[cap.t]+' for the '+PNAME[pc.t]):
+        mvVal===capV?((pc.t===cap.t?('trades the '+PNAME[cap.t]+'s off'):('trades the '+PNAME[pc.t]+' for the '+PNAME[cap.t]))+' and wins '+(capV-back===1?'a pawn':'material')):('takes the '+PNAME[cap.t])});
       // #549 item (50), Amber: flags/amber-549-capture-that-gives-more-is-not-a-trade. A recaptured capture is a TRADE only
       // when it is even AND like for like. 25.Bxg6 hxg6 (a bishop for a pawn) and 18.Rxe4 dxe4 (a rook for a knight) both
       // printed 'trades the <captured>s off' - once with no white knight left to trade. Say what is given for what is got.
+      // RV49: the one-for-one words are said only of a one-for-one exchange. When the recapture is itself taken back (back under the piece's own worth) the
+      // exchange is longer: 19.Nxf7 Rxf7 20.Bxf7+ Qxf7 is a knight and a bishop for a rook and a pawn, and read 'trades the knight for the pawn'.
+      else if(back>0&&capV>0&&mvVal>capV&&back<mvVal)D.push({r:20,s:'starts a trade on '+tgtSq});
       else if(back>0&&capV>0&&back-capV>=1&&pc.t!==cap.t)D.push({r:20,s:'gives up the '+PNAME[pc.t]+' for the '+PNAME[cap.t]});
       else if(back>0&&capV>0&&pc.t!==cap.t)D.push({r:20,s:'trades the '+PNAME[pc.t]+' for the '+PNAME[cap.t]});
       else if(back>0&&capV>0)D.push({r:20,s:'trades the '+PNAME[cap.t]+'s off'});
@@ -2117,9 +2134,9 @@ function explainLine(fen,pv,k,no0){
             const onP=mj.tr===P[0]&&mj.tc===P[1],onB=mj.tr===B[0]&&mj.tc===B[1];if((onP||onB)&&gq.turn===me){ok=true;break;}
             if((mj.fr===P[0]&&mj.fc===P[1])||(mj.fr===B[0]&&mj.fc===B[1]))break;gq=makeMove(gq,mj);}}}catch(e){}
           if(!ok)gist0='';}}
-      const takes=capP&&!/^(takes back|wins|captures|trades|gives up|exchanges)\b|\btakes the \w+ on\b/.test(gist0)?('takes the '+PNAME[capP.t]+' on '+rc2sq(m.tr,m.tc)):'';
+      const takes=capP&&!/^(takes back|takes the new|wins|captures|trades|gives up|exchanges|starts a trade)\b|\btakes the \w+ on\b/.test(gist0)?('takes the '+PNAME[capP.t]+' on '+rc2sq(m.tr,m.tc)):'';
       if(mo.indexOf('mate')>=0)why='mates';
-      else if(m.promo)why=(m.promo==='q'?'queens':'promotes')+(mo.indexOf('check')>=0?', with check':'');
+      else if(m.promo)why=(capP?('takes the '+PNAME[capP.t]+' and '):'')+(m.promo==='q'?'queens':('makes a new '+(PNAME[m.promo]||'piece')))+(mo.indexOf('check')>=0?', with check':'');   /* RV50: a promotion that takes a piece says what it takes too, and an underpromotion names the piece it makes ('promotes' named neither) */
       else if(mo.indexOf('discovered check')>=0)why='a discovered check';
       else if(aim)why=aim;
       else if(blk)why=blk;
@@ -2137,7 +2154,10 @@ function explainLine(fen,pv,k,no0){
       if(g.turn==='b')no++;/* batch 13, HEX-R-08: `chain` says the capture just made was ITSELF a take-back, so the next capture on the square wins what it takes
          (1...Qxf6 2.exf6+ Kxf6). It was set whenever the move before merely LANDED on the square, so 8...Qb4+ 9.Qxb4 Bxb4+ read 'wins the
          queen' on the recapture: Qb4+ took nothing. The move before must have captured there too. */
-      prevL={move:m,pos:g,chain:!!(prevL&&prevL.move.tr===m.tr&&prevL.move.tc===m.tc&&g.board[m.tr][m.tc]&&prevL.pos.board[m.tr][m.tc])};g=makeMove(g,m);
+      /* RV49: the line's own exchange so far, as revRun reads a game's: every capture straight before the next move on this square (exchRead counts it) */
+      const _cp=g.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null),_sq0=!!(prevL&&prevL.move.tr===m.tr&&prevL.move.tc===m.tc);
+      const _run=(_cp||m.promo)?((_cp&&_sq0?(prevL.run||[]):[]).concat([{c:me,t:_cp?_cp.t:null,g:(_cp?(SEEVAL[_cp.t]||0):0)+(m.promo?((SEEVAL[m.promo]||0)-1):0),p:m.promo||null}])):[];
+      prevL={move:m,pos:g,chain:!!(_sq0&&g.board[m.tr][m.tc]&&prevL.pos.board[m.tr][m.tc]),run:_run};g=makeMove(g,m);
     }
   }catch(e){}
   return out;
@@ -2754,20 +2774,63 @@ function typeMistakes(list,max){
    the knight on f3, so it is a bishop for a knight; a piece the next move takes was still "chased". explainLine had both rules (#548), the
    review sentence had neither. In the game's context: a capture on the square the opponent just captured on TAKES BACK (what for what); and
    'chases', 'hits' and 'pins' are dropped when the next move played takes the piece that moved. */
+/* RV49 (batch 18, B4; jobs/a-review-sentence-counts-the-whole-exchange-2026-12-23; the audit's finding A8-01): THE WHOLE EXCHANGE, COUNTED ONCE. A capture on
+   the square the move before captured on was read against that one capture only, and from the third capture in a row on ('chain') it was read as if nothing had
+   gone before: after 5.Qxd4 Qxd4, 6.Nxd4 said 'It wins Black's queen' over a queen swap, 19.Bxc7 'wins Black's rook' over a rook swap, 35.gxf4 'wins Black's
+   knight' for a bishop just lost there. exchRead counts every capture of the run (prev.run, revRun) for both sides:
+     before - what the mover is up or down on this square BEFORE this capture. At 0 or more nothing is owed, so the capture is a gain in its own right (1...Qxf6
+              2.exf6+ Kxf6: the queens are traded and the king wins a pawn) and null comes back: the move's own reading stands. Under 0 it takes back.
+     net    - what the mover is up or down once this capture is made; got and gave are the pieces behind it, like for like crossed out.
+     on     - the next move played captures here again, so the exchange is not over and no result is said yet.
+     fresh  - the piece taken had just been made by a promotion: it is a pawn's worth, and nobody has 'won a queen'.
+   Pure: read from the board and the two moves around it, never from an evaluation. */
+function exchRead(pos,mv,prev,next){try{
+  if(!pos||!mv||!prev||!prev.move||!prev.pos||prev.move.tr!==mv.tr||prev.move.tc!==mv.tc)return null;
+  const me=pos.turn,cap=pos.board[mv.tr][mv.tc];if(!cap||cap.c===me)return null;const fresh=prev.move.promo?cap.t:null;
+  let run=prev.run;if(!run){const l=prev.pos.board[mv.tr][mv.tc]||(prev.move.epCap?{t:'p'}:null);if(prev.chain)return null;run=(l||fresh)?[{c:cap.c,t:l?l.t:null,g:(l?(SEEVAL[l.t]||0):0)+(prev.move.promo?((SEEVAL[prev.move.promo]||0)-1):0),p:prev.move.promo||null}]:[];}
+  if(!run.length)return null;
+  let before=0;const got=[],gave=[];run.forEach((x,i)=>{const mine=x.c===me;before+=mine?x.g:-x.g;if(x.t)(mine?got:gave).push(i>0&&run[i-1].p?'p':x.t);});   // a queen just made is a pawn's worth
+  if(before>=0)return null;
+  got.push(fresh?'p':cap.t);
+  for(let i=got.length-1;i>=0;i--){const j=gave.indexOf(got[i]);if(j>=0){gave.splice(j,1);got.splice(i,1);}}
+  const lost=run[run.length-1].t,like=!fresh&&(lost===cap.t||(!got.length&&!gave.length));
+  return {t:cap.t,by:(pos.board[mv.fr][mv.fc]||{}).t,sq:rc2sq(mv.tr,mv.tc),like,lost,n:run.length,before,net:before+(SEEVAL[cap.t]||0)+(mv.promo?((SEEVAL[mv.promo]||0)-1):0),got,gave,fresh,
+    on:!!(next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc)};}catch(e){return null;}}
+// a list of pieces in words, the biggest first: 'a queen', 'two pawns', 'a knight and a pawn', 'a rook, a bishop and a pawn'
+function _matWords(ts){const n={};for(const t of ts||[])n[t]=(n[t]||0)+1;const W=['','a','two','three','four','five','six','seven','eight'];
+  const o='qrbnp'.split('').filter(t=>n[t]).map(t=>n[t]===1?('a '+PNAME[t]):((W[n[t]]||String(n[t]))+' '+PNAME[t]+'s'));return o.length<2?(o[0]||''):(o.slice(0,-1).join(', ')+' and '+o[o.length-1]);}
+/* what `side` is up or down on the whole board, counted piece by piece (a bishop and a knight cancel): {k:'even'}, {k:'up'|'down',txt:'a pawn'} when one side
+   simply has more, or {k:'mix'} when each side has something the other has not, or the difference is too long to say (over two kinds or three pieces) */
+function matStand(board,side){const d={q:0,r:0,b:0,n:0,p:0};for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=board[r][c];if(x&&x.t!=='k')d[x.t]+=x.c===side?1:-1;}
+  let mm=false;while(d.b*d.n<0){const s=Math.sign(d.b);d.b-=s;d.n+=s;mm=true;}
+  const up=[],down=[];for(const t of 'qrbnp')for(let i=0;i<Math.abs(d[t]);i++)(d[t]>0?up:down).push(t);
+  if(!up.length&&!down.length)return {k:'even'};if(up.length&&down.length)return {k:'mix'};const l=up.length?up:down;
+  if(l.length>3||new Set(l).size>2)return {k:'mix'};
+  let txt=_matWords(l);if(mm)txt=txt.replace(/\ba (?:bishop|knight)\b/,'a piece').replace(/\btwo (?:bishops|knights)\b/,'two pieces');   // two knights against a bishop: a piece up, not 'a knight up'
+  return {k:up.length?'up':'down',txt};}
 function gistInContext(did,pos,mv,prev,next){
   let d=(did||[]).slice();
   try{
     if(!pos||!mv)return d;
     const cap=pos.board[mv.tr]&&pos.board[mv.tr][mv.tc];const sq=rc2sq(mv.tr,mv.tc);
-    if(cap&&prev&&prev.move&&prev.pos&&!prev.chain&&prev.move.tr===mv.tr&&prev.move.tc===mv.tc){   // not when that capture was itself a take-back: 1...Qxf6 2.exf6+ Kxf6 - the queens are already traded, the king wins a pawn
-      const lost=prev.pos.board[mv.tr][mv.tc];
-      if(lost&&lost.c!==cap.c){d=d.filter(x=>!/^(wins|trades|gives up) the /.test(x));
-        d.unshift(lost.t===cap.t?('takes back on '+sq+', so the '+PNAME[cap.t]+'s are traded'):('takes back on '+sq+', a '+PNAME[cap.t]+' for the '+PNAME[lost.t]));}}
+    const X=mv.promo?null:exchRead(pos,mv,prev,next);   /* RV50: a take-back that promotes says the promotion, moveGist's own first reading */
+    if(X){d=d.filter(x=>!/^(wins|trades|gives up|takes) the (?!open )|^starts a trade /.test(x));
+      d.unshift(X.fresh?('takes the new '+PNAME[X.t]+' on '+sq):X.lost===X.t?('takes back on '+sq+', so the '+PNAME[X.t]+'s are traded'):(X.on&&X.by===X.t)?('trades the '+PNAME[X.t]+'s'):X.on?('takes back on '+sq):('takes back on '+sq+', '+
+        ((X.got.length&&X.gave.length)?(X.n===1?('a '+PNAME[X.t]+' for the '+PNAME[X.lost]):(_matWords(X.got)+' for '+_matWords(X.gave))):
+          X.got.length?(_matWords(X.got)+' up on the trade'):X.gave.length?(_matWords(X.gave)+' down on the trade'):'so the trade is even')));}
+    /* RV49: moveGist reads what the other side CAN take back. When the move they played next takes back nothing there, no trade was made and nothing was given
+       up: the move took a piece, and that is all it says ('wins the rook' keeps its win, without the price nobody collected). */
+    const took=cap||(mv.epCap?{t:'p'}:null);   // en passant takes a pawn that does not stand on the square
+    if(!X&&took&&next&&next.move&&!(next.move.tr===mv.tr&&next.move.tc===mv.tc)){d=d.map(x=>{const m=/^(wins the \w+) for the \w+$/.exec(x);return m?m[1]:x;});
+      const k=d.findIndex(x=>/^(?:trades|gives up) the |^starts a trade /.test(x));if(k>=0){d.splice(k,1);d.unshift('takes the '+PNAME[took.t]);}}
     // jobs/explain-engine-lines-in-plain-words (checker seat 2): 'wins' is never said of a capture the very next move takes back LIKE FOR LIKE
     // (1.Qf6+ Qxf6 read 'wins the queen' and 2.exf6+ 'wins the queen' again; 27 of 225 'wins' on the bench corpus) - it is a trade
     const pc=pos.board[mv.fr]&&pos.board[mv.fr][mv.fc];
-    if(cap&&pc&&pc.t===cap.t&&next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc&&!d.some(x=>/^takes back /.test(x))){d=d.filter(x=>!/^wins the /.test(x));if(!d.some(x=>/^trades /.test(x)))d.unshift('trades the '+PNAME[cap.t]+'s');}
-    if(next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc)d=d.filter(x=>!/^(chases|hits|pins) /.test(x));
+    if(cap&&pc&&pc.t===cap.t&&next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc&&!d.some(x=>/^takes (?:back|the new) /.test(x))){d=d.filter(x=>!/^wins the /.test(x));if(!d.some(x=>/^trades /.test(x)))d.unshift('trades the '+PNAME[cap.t]+'s');}
+    if(next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc)d=d.filter(x=>!/^(chases|hits|pins) /.test(x)&&!(cap&&/^(takes the open|gets the|makes a passed|pushes a passed|stakes out|develops) /.test(x)));   // RV49: a piece that captures and is taken there next holds no file, is out of no danger, is no passed pawn and stands in no center (18.Rxc7 Rxc7: 'moves White's rook out of danger')
+    /* RV49: a capture is what the move did, so it leads: 'puts a pawn in the center, and trades pawns', 'backs up the queen, and gives up a rook for a knight' said it last, and
+       with two other readings above it (10...dxe4) it was not said at all */
+    const kc=took?d.findIndex(x=>/^(?:wins|trades|gives up|takes back|starts a trade|takes the (?!open ))/.test(x)):-1;if(kc>0)d.unshift(d.splice(kc,1)[0]);
   }catch(e){}
   return d;
 }
@@ -2810,20 +2873,43 @@ function rtGist(cl,post,side,V){
   if((m=/^develops the (\w+)$/.exec(x)))return 'brings a '+m[1]+' out';
   if(/^stakes out the cent(re|er)$/.test(x))return 'puts a pawn in the center';
   if((m=/^takes the open (\w) file$/.exec(x)))return 'puts a rook on the open '+m[1]+' file';
-  if(x==='makes a passed pawn')return 'makes a passed pawn';
+  if(/^(?:makes|pushes) a passed pawn$/.test(x))return x;
+  if(/^(?:takes the \w+ and )?makes a new \w+$/.test(x))return x;   // RV50: 'takes the rook and makes a new queen', the words of his record
   if((m=/^chases the (\w+) off ([a-h][1-8])$/.exec(x)))return 'attacks '+(side?V.P(side==='w'?'b':'w'):'the')+' '+m[1]+', so it has to move';
   if((m=/^hits the (\w+) on ([a-h][1-8])$/.exec(x)))return 'attacks '+own(m[2])+' '+m[1]+' on '+m[2];
   if((m=/^pins the (\w+) to the (\w+)$/.exec(x)))return 'pins '+(side?V.P(side==='w'?'b':'w'):'the')+' '+m[1]+' to the '+m[2];
-  if((m=/^wins the (\w+)$/.exec(x)))return 'wins '+(side?V.P(side==='w'?'b':'w'):'a')+' '+m[1];
+  if((m=/^(wins|takes) the (\w+)(?: for the (\w+))?$/.exec(x)))return m[1]+' '+(side?V.P(side==='w'?'b':'w'):'a')+' '+m[2]+(m[3]?(' for a '+m[3]):'');   // RV49: the price ('for a knight'), and a capture nobody took back ('takes')
+  if(/^starts a trade on [a-h][1-8]$/.test(x))return x;
   if((m=/^gives up the (\w+) for the (\w+)$/.exec(x)))return 'gives up a '+m[1]+' for a '+m[2];
-  if((m=/^trades the (\w+) for the (\w+)$/.exec(x)))return 'trades a '+m[1]+' for a '+m[2];
-  if((m=/^trades the (\w+)s off$/.exec(x))||(m=/^trades the (\w+)s$/.exec(x)))return 'trades '+m[1]+'s';
-  if((m=/^takes back on ([a-h][1-8]), so the (\w+)s are traded$/.exec(x)))return 'takes the '+m[2]+' back, so material is even';
-  if((m=/^takes back on ([a-h][1-8]), a (\w+) for the (\w+)$/.exec(x)))return 'takes back on '+m[1]+': a '+m[2]+' for a '+m[3];
+  if((m=/^trades the (\w+) for the (\w+)( and wins .+)?$/.exec(x)))return 'trades a '+m[1]+' for a '+m[2]+(m[3]||'');
+  if((m=/^trades the (\w+)s(?: off)?( and wins .+)?$/.exec(x)))return 'trades '+m[1]+'s'+(m[2]||'');
+  if((m=/^takes back on ([a-h][1-8]), so the (\w+)s are traded$/.exec(x)))return 'takes the '+m[2]+' back, so the '+m[2]+'s are traded';   // RV49: it said 'so material is even', which only the count of the board can say (rtExch)
+  if((m=/^takes back on ([a-h][1-8]), a (\w+) for the (\w+)$/.exec(x)))return 'takes back on '+m[1]+' and gets a '+m[2]+' for a '+m[3];
   if((m=/^gets the (\w+) out of danger$/.exec(x)))return 'moves '+(side?V.P(side):'the')+' '+m[1]+' out of danger';
   if((m=/^defends the (\w+) on ([a-h][1-8])$/.exec(x)))return 'backs up '+own(m[2])+' '+m[1]+' on '+m[2];
   return x.replace(/\bcentre\b/g,'center');
 }
+/* RV49: THE REVIEW LINE'S WORDS FOR A CAPTURE THAT ENDS AN EXCHANGE (X from exchRead): what it takes, then what the player is up or down on the whole board once the
+   captures on that square are done, read off the board after the move (matStand). 'so material is even' is said only when it is: it stood on every like-for-like
+   recapture, so 5.Qxd4 in the audit's game said it with White a pawn down. While the next move played captures there again nothing is said about the result.
+     a queen for a queen              'takes the queen back, so material is even' | ', and White is still a pawn down' | ', so White is a pawn up'
+     a real win of two or more        'wins Black's knight for a pawn', only where the engine's line (F) does not take it back
+     two different pieces, one each   'takes back on c6 and gets a bishop for a knight' ('takes back on c6: a knight for a rook' could be read either way round)
+   post: the position after the move; F: the engine fact sheet, or null. Returns {s, tail}: what else the move does is said between the two ('It takes the
+   pawn back and brings a bishop out, so material is even'), so the result is the last thing read. */
+function rtExch(X,post,M,V,F){try{
+  const Ot=M==='w'?'b':'w',nm=PNAME[X.t],be=V.k?(V.S(M)==='you'?'you are':'they are'):((M==='w'?'White':'Black')+' is');
+  const take=X.fresh?('takes the new '+nm):(X.on&&X.by===X.t)?('trades '+nm+'s'):X.lost===X.t?('takes the '+nm+' back'):('takes back on '+X.sq);
+  if(X.on)return {s:take,tail:''};
+  const T=post&&post.board?matStand(post.board,M):{k:'mix'};
+  const tail=T.k==='even'?', so material is even':T.k==='up'?(X.net>0?(', so '+be+' '+T.txt+' up'):(', and '+be+(X.net===0?' still ':' ')+T.txt+' up')):T.k==='down'?(', and '+be+(X.net===0?' still ':' ')+T.txt+' down'):'';
+  if(X.fresh)return {s:take,tail};
+  if(X.like)return {s:take,tail:tail||(X.lost===X.t?(', so the '+nm+'s are traded'):', so the trade is even')};
+  if(X.net>=2&&X.got.length&&X.gave.length&&(!F||(F.after.mate&&F.after.mate.side===M)||!F.after.line||X.net-F.after.line.net>=1))
+    return {s:'wins '+(X.got.length===1?(V.P(Ot)+' '+PNAME[X.got[0]]):_matWords(X.got))+' for '+_matWords(X.gave),tail:''};
+  if(X.n>1&&tail)return {s:take,tail};
+  return {s:take+(X.got.length&&X.gave.length?(' and gets '+_matWords(X.got)+' for '+_matWords(X.gave)):X.got.length?(', '+_matWords(X.got)+' up on the trade'):(', '+_matWords(X.gave)+' down on the trade')),tail:''};
+}catch(e){return null;}}
 // the two quiet readings (4h): a move that adds a defender to an attacked piece ('backs up your pawn on d4') and one that opens a line for
 // a bishop, rook or queen ('lets your f1 bishop out'), each from the two positions alone
 function rtQuiet(pre,mv,V){const out=[];try{const M=pre.turn,Ot=M==='w'?'b':'w',post=makeMove(pre,mv),A={...post,turn:M};
@@ -2898,7 +2984,7 @@ function rtLadder0(a,ctx,V,L,w8only){
     if(!F&&cb&&cb.k==='mate1'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed checkmate: '+BN+' was mate.',usedBest:true};
     if(!F&&cb&&cb.k==='mate2'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed a mate in two that starts '+BN+'.',usedBest:true};
     if(cb&&cb.k==='take'){const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];if(pc&&tk&&!(small&&(SEEVAL[tk.t]||0)>=3))
-      return {w:'W3',t:rtCap(V.P(M))+' '+RT_PW[pc.t]+' could take '+V.P(Ot)+' '+RT_PW[tk.t]+': '+BN+'.',usedBest:true};}}
+      return {w:'W3',t:rtCap(V.P(M))+' '+RT_PW[pc.t]+' could take '+V.P(Ot)+' '+RT_PW[tk.t]+(bm.promo?(' and make a new '+(PNAME[bm.promo]||'queen')):'')+': '+BN+'.',usedBest:true};}}   /* RV50: a capture that promotes says both */
   // W2
   const G=a.gist||{};const lf=(G.left||[])[0];
   if(lf&&!(small&&lf.v>=3)){const cap=pre.board[mv.tr][mv.tc];const sqrc=[8-(+lf.sq[1]),'abcdefgh'.indexOf(lf.sq[0])];
@@ -3006,7 +3092,8 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
     else if(r.w==='W3'){if(!bm)return no('W3 with no best move');const gb=makeMove(pre,bm);
       if((m=/missed checkmate: (\S+(?: with check)?) was mate\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(!mate1(gb))return no('W3 says '+m[1]+' was mate and it is not');}
       else if((m=/missed a mate in two that starts (\S+(?: with check)?)\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(mate1(gb)||!forced2(gb))return no('W3 says '+m[1]+' starts a forced mate in two and it does not');}
-      else if((m=/ (pawn|knight|bishop|rook|queen|king) could take \S+ (pawn|knight|bishop|rook|queen): (\S+(?: with check)?)\.$/.exec(t))){
+      else if((m=/ (pawn|knight|bishop|rook|queen|king) could take \S+ (pawn|knight|bishop|rook|queen)(?: and make a new (?:knight|bishop|rook|queen))?: (\S+(?: with check)?)\.$/.exec(t))){
+        if(/ and make a new /.test(t)!==!!bm.promo||(bm.promo&&t.indexOf(' and make a new '+PNAME[bm.promo]+':')<0))return no('W3 names a promotion the best move does not make');
         if(!isMv(pre,bm,m[3]))return no('W3 quotes '+m[3]+', not the best move');const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];
         if(!pc||pc.t!==PT[m[1]]||!tk||tk.c!==Ot||tk.t!==PT[m[2]])return no('W3 names a '+m[1]+' taking a '+m[2]+' and the board does not');
         const net=V0(tk.t)-seeSq(gb,bm.tr,bm.tc,Ot);if(!(net>0))return no('W3 says '+m[3]+' takes the '+m[2]+' and it wins nothing ('+net+')');}
@@ -3162,16 +3249,26 @@ function reviewText0(a,ctx){
   const fit=(parts)=>{let o='';for(const t of parts){if(!t)continue;const n=o?(o+' '+t):t;if(n.length>maxw)continue;o=n;}return o;};   // a clause that does not fit is skipped, never everything after it (4g)
   if(mot.indexOf('mate')>=0)return {line:'Checkmate.',more:'',rung:''};
   if(mot.indexOf('stalemate')>=0)return {line:'Stalemate. The game is drawn.',more:'',rung:''};
-  const G=a.gist||{};const d=gistInContext(G.did,ctx.pos,ctx.ply&&ctx.ply.move,ctx.prev,ctx.nextPly);
-  let did=d.slice(0,2).map(x=>rtGist(x,ctx.nextPos,M,V)).filter(Boolean);
-  if(ctx.pos&&ctx.ply&&ctx.ply.move&&did.length<2&&!/^(takes|wins|gives|trades)/.test(did[0]||''))did=did.concat(rtQuiet(ctx.pos,ctx.ply.move,V)).slice(0,2);
-  if(ctx.pos&&ctx.ply&&ctx.ply.move&&(L==='Best'||L==='Excellent'||L==='Good'||L==='Book'||L==='Great')){   // HEX-R-02: the point the board proves comes first
-    const rd=rtRead(ctx.pos,ctx.ply.move,num,V);if(rd.length)did=rd.concat(did.filter(x=>!/ out of danger$/.test(x))).slice(0,2);}
+  const _nx=ctx.nextPly||(ctx.nextPos?{move:{tr:-1,tc:-1}}:null);   // RV49: the game's last ply - no move came after it, so nothing was taken back
+  const G=a.gist||{};const d=gistInContext(G.did,ctx.pos,ctx.ply&&ctx.ply.move,ctx.prev,_nx);
+  const _mv0=ctx.ply&&ctx.ply.move,_X=(ctx.pos&&_mv0&&!_mv0.promo)?exchRead(ctx.pos,_mv0,ctx.prev,ctx.nextPly):null,_XW=_X?rtExch(_X,ctx.nextPos,M,V,a.fx):null;   // RV49
+  let did=d.slice(0,2).map((x,i)=>(_XW&&i===0)?_XW.s:rtGist(x,ctx.nextPos,M,V)).filter(Boolean);
+  if(ctx.pos&&_mv0&&!_mv0.promo&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=did.concat(rtQuiet(ctx.pos,_mv0,V)).slice(0,2);
+  if(ctx.pos&&_mv0&&(L==='Best'||L==='Excellent'||L==='Good'||L==='Book'||L==='Great')){   // HEX-R-02: the point the board proves comes first
+    let rd=rtRead(ctx.pos,_mv0,num,V);
+    if(rd.length&&/^stops /.test(rd[0])&&ctx.pos.board[_mv0.tr][_mv0.tc]){const th=_mateInOne({...ctx.pos,turn:Ot,ep:null});if(th&&th.fr===_mv0.tr&&th.fc===_mv0.tc)rd=[];}   // RV49: the capture took the very piece that threatened the mate, which is what the sentence says already
+    if(rd.length&&_XW)did=did.slice(0,1).concat(rd).slice(0,2);   /* RV49: what the exchange came to is said first, what the capture stops or threatens after it */
+    else if(rd.length&&!_mv0.promo)did=rd.concat(did.filter(x=>!/ out of danger$/.test(x))).slice(0,2);
+    /* RV50: a promotion leads its sentence; what may follow it is a mate it threatens or stops, or a piece the new piece attacks or pins - nothing quieter
+       (18...dxc1=Q went on '... and backs up Black's pawn on c5') */
+    if(_mv0.promo)did=did.slice(0,1).concat(rd.filter(x=>/^(stops|threatens) /.test(x)),did.slice(1).filter(x=>/^(attacks|pins) /.test(x))).slice(0,2);}
   /* #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, the carried "'wins the X' is said only
      when the engine line wins it"): with an engine fact sheet, a capture the engine's line answers - the move's take minus what the reply's
      line takes back is under a pawn - is said as 'takes', never 'wins' (22 of his 1839 good-move lines said 'wins' for a trade, measured) */
   {const F=a.fx;if(F&&F.after&&F.after.line&&!(F.after.mate&&F.after.mate.side===F.M)&&(F.moveGain-F.after.line.net)<1)did=did.map(x=>String(x).replace(/^wins (the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/,'takes $1 $2'));}
-  const itDid=did.length?('It '+did[0]+(did[1]?(', and '+did[1]):'')+'.'):'';
+  if(_XW&&did[0]===_XW.s)did=did.filter((x,i)=>i===0||!/ out of danger$|^backs up /.test(x)).map(x=>x.replace(/, so it has to move$/,''));   // RV49: beside the count of the exchange, not that the piece left danger or guards something
+  const _xt=(_XW&&did[0]===_XW.s&&_XW.tail)||'';
+  const itDid=did.length?('It '+did[0]+(did[1]?((_xt?' and ':', and ')+did[1]):'')+_xt+'.'):'';
   const num0=(a.loss>=15&&a.loss<1495)?('The engine counts it as about '+lossP.toFixed(1)+' '+(lossP.toFixed(1)==='1.0'?'pawn':'pawns')+'.'):'';   // Q3: the number behind the tap
   if(L==='Brilliant'){const g=a.gate||{};const R=ctx.refute;
     const subj=mine?'You':theirs?'Your opponent':(M==='w'?'White':'Black');
@@ -3227,10 +3324,10 @@ function reviewText0(a,ctx){
     const r=rtLadder(a,ctx,V,L)||{w:'W8',t:null};
     const bmN=(a.bestMove&&ctx.pos)?rtN(ctx.pos,a.bestMove,num,false):rtSay(a.bestSan||'');
     let better='';
-    if(bmN&&!r.usedBest){let why='';try{const cb=concreteRead(ctx.pos,a.bestMove);if(cb&&cb.k==='take'){const tk=ctx.pos.board[a.bestMove.tr][a.bestMove.tc];why=tk?('it takes '+V.P(Ot)+' '+RT_PW[tk.t]):'';}}catch(e){}
+    if(bmN&&!r.usedBest){let why='';try{const cb=concreteRead(ctx.pos,a.bestMove);if(cb&&cb.k==='take'){const tk=ctx.pos.board[a.bestMove.tr][a.bestMove.tc];why=tk?('it takes '+V.P(Ot)+' '+RT_PW[tk.t]+(a.bestMove.promo?(' and makes a new '+(PNAME[a.bestMove.promo]||'queen')):'')):'';}}catch(e){}   /* RV50 */
       if(!why&&ctx.pos&&a.bestMove){try{const gb=gistInContext((moveGist(ctx.pos,a.bestMove)||{}).did,ctx.pos,a.bestMove,ctx.prev,null);const g0=gb[0];
         const playedHas=(G.did||[]).some(x=>String(x).split(' ')[0]===String(g0||'').split(' ')[0]);   // H2 in its plain form: a reason the played move has too explains nothing
-        const quiet=g0&&/^(develops|stakes out|castles|takes the open|makes a passed|gets the|defends the|hits the|pins the)/.test(g0);   // no capture accounting for a move not played: '...Qxd7 gives up a queen' read one square at one moment
+        const quiet=g0&&/^(develops|stakes out|castles|takes the open|makes a passed|pushes a passed|makes a new|gets the|defends the|hits the|pins the)/.test(g0);   // no capture accounting for a move not played: '...Qxd7 gives up a queen' read one square at one moment
         if(quiet&&!playedHas)why='it '+rtGist(g0,makeMove(ctx.pos,a.bestMove),M,V);
         }catch(e){}}
       better=theirs?('Better for them was '+bmN+(why?(': '+why):'')+'.'):why?(bmN+' was better: '+why+'.'):(bmN+' was the steadier move.');}
@@ -6559,6 +6656,10 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
   const markDone=(k)=>setMDone(a=>{if(a.indexOf(k)>=0)return a;const b=a.concat([k]).sort((x,y)=>x-y);try{localStorage.setItem('ct_tacsolved',JSON.stringify(b));}catch(e){}return b;});
   const [si,setSi]=useState(_at0.s);
   useEffect(()=>{if(!_own||guest||demo)return;try{localStorage.setItem(TAC_PLACE,JSON.stringify({t:tab,m:mi,s:si}));}catch(e){}},[tab,mi,si]);   /* TS7: his place, kept as he moves */
+  /* batch 18 LY21's gap (the app audit of Wed 23 Dec 2026; jobs/the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19):
+     STRATEGY'S COUNT BOX IS A BUTTON TOO. It sat in the same place at the same size as Tactics' box and a tap opened nothing; it opens a list
+     of the 18 ideas by number and name now (strat-pick, built as the motif list is), the idea on the board marked, and choosing one shows it. */
+  const [sPick,setSPick]=useState(false);
   /* #549 item (87), jobs/tactics-landing-overflows-104px-and-sits-under-the-tab-bar-2026-09-28 (Kunal, 4 Nov 2026, B8-SMALL-DEFAULTS
      (5): "Tactics keeps the board clear of the tab bar, as Lessons and Puzzles do"). The board here was width-sized (maxWidth 400)
      and never asked how tall the screen is, so at rest its bottom ranks sat under the fixed tab bar: 14px at 375x730, 65 at 375x679,
@@ -6693,6 +6794,15 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
     {TACTICS.map((m,k)=>{const on=k===mi%TACTICS.length,ok=mDone.indexOf(k)>=0;return(<button key={k} data-ct="tactics-pick-row" data-done={ok?'1':undefined} onClick={()=>goM(k)} aria-label={(k+1)+'. '+m.motif+', '+m.level+(ok?', solved':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'0 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,cursor:'pointer',textAlign:'left'}}>
       <span style={{width:22,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span style={{flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{m.motif}</span><span style={{fontSize:13,color:'rgba(255,255,255,.62)',fontWeight:600}}>{m.level}</span><span aria-hidden="true" style={{width:18,flexShrink:0,textAlign:'right',color:'#6fce97',fontWeight:800}}>{ok?'\u2713':''}</span></button>);})}
   </div></div>):null;
+  /* batch 18 LY21's gap: the idea list, the motif list's sheet and rows (44 tall, the idea on the board marked and scrolled into view - 18 rows
+     run past the sheet on his phone). A title that does not fit one line takes a second inside its row rather than be cut ('Activate your king
+     in the endgame' at 320 wide); there is no tick, because an idea is read, not solved. */
+  const goS=(k)=>{setSPick(false);setSi(k);};
+  const sPickEl=sPick?(<div data-ct="strat-pick" onClick={()=>setSPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose an idea" style={{width:'100%',maxWidth:440,maxHeight:'80vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+    <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{'Go to an idea \u00b7 '+STRAT.length+' ideas'}</span><button data-ct="strat-pick-close" onClick={()=>setSPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
+    {STRAT.map((s,k)=>{const on=k===si%STRAT.length;return(<button key={k} data-ct="strat-pick-row" data-on={on?'1':undefined} ref={on?(el=>{if(el&&!el.__ctSeen){el.__ctSeen=1;try{el.scrollIntoView({block:'center'});}catch(e){}}}):undefined} onClick={()=>goS(k)} aria-label={(k+1)+'. '+s.title+(on?', this idea':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'3px 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,lineHeight:1.2,cursor:'pointer',textAlign:'left'}}>
+      <span style={{width:22,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span style={{flex:1,minWidth:0,overflowWrap:'anywhere'}}>{s.title}</span></button>);})}
+  </div></div>):null;
   const mCount=(st,txt)=>(<button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+((mi%TACTICS.length)+1)+' of '+TACTICS.length+': choose a motif'} style={{...st,margin:0,fontFamily:'inherit',lineHeight:'inherit',cursor:'pointer',textDecoration:'underline dotted',textUnderlineOffset:3}}>{txt}</button>);
   const alg=(r,c)=>FILES[c]+(8-r);
   const fromRC=_rc(K.from),toRC=_rc(K.to);
@@ -6743,7 +6853,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
     const vwT=(typeof window!=='undefined'&&window.innerWidth)||375;
     const _tn=tab==='motifs'?{n:(mi%TACTICS.length)+1,m:TACTICS.length,w:'Motif',name:cur.motif}:{n:(si%STRAT.length)+1,m:STRAT.length,w:'Idea',name:cstr.title};
     const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
-    const _mid=(<><span data-ct="tactics-count-txt" style={{fontSize:(vwT<=340?12.5:13.5),lineHeight:'15px',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{tab==='motifs'?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{(vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m}</span>):((vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m)}{tab==='motifs'?' \u25be':''}</span>
+    const _mid=(<><span data-ct="tactics-count-txt" style={{fontSize:(vwT<=340?12.5:13.5),lineHeight:'15px',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}><span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{(vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m}</span>{' \u25be'}{/* batch 18 LY21's gap: Strategy's count opens its list too, so it is drawn as Tactics' - underlined, with the small arrow (was: plain on Strategy) */}</span>
       <span data-ct="tactics-name" style={{fontSize:12 /* batch 18 LY27: 12 at every width (was 11 at 340 wide or less); the two 13px lines are unchanged, so the row is too */,lineHeight:'13px',fontWeight:700,color:'rgba(255,255,255,.62)',textAlign:'center',maxWidth:'100%',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere' /* two lines under the count, as the lesson's name: 'Trade pieces when you are ahead' does not fit one line between the triangles */}}>{_tn.name}</span></>);
     /* batch 18 LY26: the card's own line under its chips - the prompt once a piece is picked up, the state of a finished card. A wrong try's line is
        not one of them any more: it opens in the white bubble (see _mvB), and Show answer clears it (the audit's item b, 23 Dec). Nor is the hint
@@ -6802,12 +6912,12 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
             <button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} style={{..._ms,cursor:'pointer',borderRadius:12,background:'rgba(255,255,255,.06)'}}>{_mid}</button>
             {_nb('tactics-next','Next motif','right',true,nextM)}</>)
           :(<>{_nb('strat-prev','Previous idea','left',true,()=>setSi(i=>(i-1+STRAT.length)%STRAT.length))}
-            <div data-ct="strat-count" aria-label={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name} style={{..._ms,borderRadius:12,background:'rgba(255,255,255,.06)'}}>{_mid}</div>
+            <button type="button" data-ct="strat-count" className="ct-hit44" onClick={()=>setSPick(true)} aria-label={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose an idea'} style={{..._ms,cursor:'pointer',borderRadius:12,background:'rgba(255,255,255,.06)'}}>{_mid}</button>{/* batch 18 LY21's gap: a button that opens the idea list, as Tactics' count opens the motif list (was a plain box) */}
             {_nb('strat-next','Next idea','right',true,()=>setSi(i=>(i+1)%STRAT.length))}</>);
       const _lg2={display:'grid',gridTemplateColumns:LB+'px minmax(0,520px)',justifyContent:'center',gridTemplateRows:'auto minmax(0,1fr) auto',columnGap:12,height:LB,alignItems:'stretch'};
       const _col={gridColumn:2,minWidth:0};
       const _cardS={...{background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:_tight?'7px 8px':'7px 11px',color:'rgba(255,255,255,.9)'},flexShrink:1,minHeight:0,display:'flex',flexDirection:'column',overflow:'hidden'};   /* the card gives way before the status line and the rows: its idea scrolls (with the fade) */
-      return(<div data-ct="tactics-land" data-ts3="1" style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif",..._lg2}}>{mPickEl}
+      return(<div data-ct="tactics-land" data-ts3="1" style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif",..._lg2}}>{mPickEl}{sPickEl}
         <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:6,height:TOP_SZ,marginBottom:6,position:'sticky',top:0,zIndex:5,..._col}}>
           <TopBack ct="tactics-back" onClick={onBack}/>
           <div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/>
@@ -6829,8 +6939,13 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
                :<span style={{color:'rgba(255,255,255,.6)',fontSize:14,margin:'auto 0'}}>Tap the piece to move.</span>}</div>
             {_mvB(true)}
           </>):(<>
-            <div data-ct="tactics-card" style={_cardS}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5,marginBottom:2}}>{cstr.title}</div><div style={{color:'var(--ac2)',fontWeight:700,fontSize:14}}>{'\uD83D\uDC40 '}{cstr.look}</div></div>
-            <div data-ct="tactics-strat-text" ref={stratRef} onScroll={stratCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}>{cstr.text}</div>
+            {/* batch 18 TS3's gap (the app audit of Wed 23 Dec 2026; "no text is cut"): the blue eyes line sat in the card, and the card gave way with the
+                text box (both shrank) and does not scroll, so the line was cut at the card's foot - through the middle of its second line on his
+                phone held sideways (812x375 with its insets: 11 of the 18 ideas, by up to 17.9), and on every idea at 568x320. The line is the FIRST
+                LINE OF THE SCROLLING TEXT BOX now, as upright has it, and the card (the chips and the idea's title) no longer gives way: the text
+                box alone takes what room is left and scrolls, with its fade. The board, the icon row and the count row are where they were. */}
+            <div data-ct="tactics-card" style={{..._cardS,flexShrink:0}}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5}}>{cstr.title}</div></div>
+            <div data-ct="tactics-strat-text" ref={stratRef} onScroll={stratCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}><div data-ct="tactics-strat-look" style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>{'\uD83D\uDC40 '}{cstr.look}</div><div>{cstr.text}</div></div>
           </>)}
         </div>
         <div data-ct="tactics-foot" style={{..._col,gridRow:3,display:'flex',flexDirection:'column',gap:6,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
@@ -6842,7 +6957,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
         </div>
       </div>);
     }
-    return(<div style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{mPickEl}
+    return(<div style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{mPickEl}{sPickEl}
       <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:((vwT<=340&&_tShort)?2:6) /* #555 job 3 (b): at 320 the count and the name get the room the gaps gave */,height:TOP_SZ,padding:'0 '+((vwT<=340&&_tShort)?4:TOP_EDGE)+'px' /* batch 18 LY24's short-phone part: the 4 and the 2 were for the count in this bar; with the count row under the buttons the bar is Back, the title, the menu at TOP_EDGE as every top row (gate 378 TC-LY24a at 320x568) */,boxSizing:'border-box',width:'100vw',marginLeft:'calc(50% - 50vw)',position:'sticky',top:0,zIndex:5}}>
         <TopBack ct="tactics-back" onClick={onBack}/>
         {_tShort?_tNav:(<><div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): upright with the room (700 tall and over) the bar is the one header - Back, the title in the one title's face, the menu - and Previous, the count over the motif's name and Next are the count row under the buttons (tactics-count-row). Under 700 tall they stay here: the row would cost the board (a question for him, as Puzzles') */}
@@ -6871,7 +6986,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
           {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4: Flip in the third slot, as Tactics */}
         </div>
         {!_tShort&&(tab==='motifs'?(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'tactics-prev',label:'Previous motif',onClick:prevM}} next={{ct:'tactics-next',label:'Next motif',onClick:nextM}} midCt="tactics-count" midLabel={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} midClick={()=>setMPick(true)} mid={_mid}/>)
-          :(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'strat-prev',label:'Previous idea',onClick:()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)}} next={{ct:'strat-next',label:'Next idea',onClick:()=>setSi(i=>(i+1)%STRAT.length)}} midCt="strat-count" midLabel={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name} mid={_mid}/>))}{/* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next with their words (icons where a word does not fit), the count over the motif or the idea between them (NavRow3) */}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}
+          :(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'strat-prev',label:'Previous idea',onClick:()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)}} next={{ct:'strat-next',label:'Next idea',onClick:()=>setSi(i=>(i+1)%STRAT.length)}} midCt="strat-count" midLabel={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose an idea'} midClick={()=>setSPick(true)} mid={_mid}/>))}{/* batch 18 LY21's gap: Strategy's count box opens the idea list (strat-pick) */}{/* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next with their words (icons where a word does not fit), the count over the motif or the idea between them (NavRow3) */}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}
       </div>
     </div>);
   }
@@ -8874,16 +8989,23 @@ function AppMain(){
         if(lessonC2Fits(vp.w,vp.h,safeTop,safeBot)){const c=Math.min(75-NOTE_ROOM_MIN,noteCut+Math.ceil((sqBoard0Ref.current||0)-boardPx));if(c!==noteCut)setNoteCut(c);}
         return;}   /* LY19: the spacer goes first */
       const kids=[...pn.children];const pr=pn.getBoundingClientRect();const used=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):pr.top;
-      if(noteCut>0){const g=Math.floor(Math.max(0,pr.bottom-used-0.25)*2)/2;   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */if(g>=0.5)setNoteCut(Math.max(0,noteCut-g));if(noteL!==3)setNoteL(3);if(noteSp)setNoteSp(0);return;}   /* LS14: with the board whole, any slack goes back to the room first */
-      const S=Math.floor(pr.bottom-used-1)+(noteL-3)*lh;
+      /* batch 18 LS14 (#557 B8, the lead's ruling of 23 Dec; gate 335 at 375x679, gate 409 TC-LS14i): THE FREE ROOM IS COUNTED AS IF THE BOX WERE THREE LINES,
+         WITH NO SPACER AND NO CUT, and the cut, the lines and the spacer are each worked out from that one number - so nothing here rests on what the last
+         pass chose, and one pass settles it. LS14 let the spacer take the panel's slack to the half pixel and counted only what was left for the lines, so the
+         next pass took back the line it had just given: at 375 wide and 664 to 711 tall the note held three lines where four, five or six fit (375x667 and
+         375x679: three for four), with the difference empty above it. The panel never shrinks under its rows, so a screen that has just become shorter shows no
+         slack rather than a negative one: what is over the screen's foot is read off the fit loop's own measure (_fitOver). */
+      const c2=lessonC2Fits(vp.w,vp.h,safeTop,safeBot),left=pr.bottom-used,grown=box.getBoundingClientRect().height-75;
+      const free=left-(left<0.25?Math.max(0,_fitOver()):0)+noteSp+grown;
+      const cut=c2&&free<0.25?Math.min(75-NOTE_ROOM_MIN,Math.ceil((0.25-free)*2)/2):0;if(cut!==noteCut)setNoteCut(cut);   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */
       /* batch 17 LY19: the lesson's rows put its board at 226 from the TOP ROW; in the Home Screen app the top row sits under the status bar (its top
          51 down), so the board sat at 277 from the screen's top. The box gives back whole lines for that offset and a spacer under it makes up the
          rest, so the board starts at 226 from the top of the page there too (6 lines at kunal761; with a 51 inset 3 lines and a spacer, read off the board's own top). */
       const top=document.querySelector('[data-ct="lesson-top"]');const off=top?Math.max(0,Math.round(top.getBoundingClientRect().top-2)):0;
       const give=off>0?Math.ceil(off/lh):0;const cap=Math.max(3,6-give);
-      const L=Math.max(3,Math.min(cap,3+Math.floor(S/lh)));if(L!==noteL)setNoteL(L);
-      /* the spacer is read off the board itself once the box has its lines: whatever is still between the board's top and 226 */
-      let sp=0;if(off>0||lessonC2Fits(vp.w,vp.h,safeTop,safeBot) /* lessonUp (the effect runs above its definition; batch 18 LY21: from 600 tall, was 700, as lessonCountFold) - batch 18 LS14: with the moves line above the board the six lines leave the board short of 226 at his phone; the spacer makes up the rest */){const bd=boardRef.current;sp=noteSp;if(bd&&L===noteL)sp=Math.max(0,Math.min(noteSp+Math.floor(Math.max(0,pr.bottom-used-0.25)*2)/2 /* LS14 (B4): to the half pixel (was floor(slack-1), which left the board and its rows 1.2 to 1.7 above Puzzles' from 600 to 699 tall) */,Math.round((noteSp+BOARD_AT-bd.getBoundingClientRect().top)*2)/2));}   /* only the panel's own slack: the spacer never costs the board its width (gate 238 at 320x568) */
+      const L=Math.max(3,Math.min(cap,3+Math.floor(Math.floor(free-1)/lh)));if(L!==noteL)setNoteL(L);
+      /* the spacer: whatever is still between the board's top (read off the board, less what the box and the spacer hold now, plus the lines just chosen) and 226 */
+      let sp=0;if(off>0||c2 /* lessonUp (the effect runs above its definition; batch 18 LY21: from 600 tall, was 700, as lessonCountFold) - batch 18 LS14: with the moves line above the board the six lines leave the board short of 226 at his phone; the spacer makes up the rest */){const bd=boardRef.current,g=(L-3)*lh;sp=bd?Math.max(0,Math.min(Math.floor(Math.max(0,free-g-0.25)*2)/2 /* LS14 (B4): to the half pixel (was floor(slack-1), which left the board and its rows 1.2 to 1.7 above Puzzles' from 600 to 699 tall) */,Math.round((BOARD_AT-(bd.getBoundingClientRect().top-noteSp-grown+g))*2)/2)):noteSp;}   /* only the free room: the spacer never costs the board its width (gate 238 at 320x568) */
       if(Math.abs(sp-noteSp)>=0.5)setNoteSp(sp);}catch(e){}
   });
   useEffect(()=>{setLnBubOff(false);setLessonPick(false);},[openIdx]);   /* batch 18 LS13: a folded note opens again in the next lesson */
@@ -11146,7 +11268,7 @@ function AppMain(){
   const _dskRevList=wide&&vp.h>=600;
   const revListNotes=useMemo(()=>{if(!_dskRevList||!review||!review.analysis||!review.plies)return null;const _bk=(review.summary&&review.summary.book)||0;const out={};
     for(const p of keyPlies){const i=p-1;const a=review.analysis[i];if(!a)continue;let t='';
-      try{const r=reviewText(a,{mover:revMover(review,i)==='w'?'White':'Black',label:effLabel(a.cls,i,_bk),moveNo:Math.floor((revBase(review)+i)/2)+1,opening:review.openingName||null,userColor:(review.summary&&review.summary.userColor)||(review.meta&&review.meta.userColor)||null,pos:review.positions&&review.positions[i],ply:review.plies[i],prev:(i>0&&review.plies[i-1]&&review.positions)?{move:review.plies[i-1].move,pos:review.positions[i-1],chain:revChain(review,i-1)}:null,next:review.analysis[i+1],nextPly:review.plies[i+1],nextPos:review.positions&&review.positions[i+1],refute:null,refuteDue:false,maxw:WHY_MAXW});t=(r&&r.line)||'';}catch(e){t='';}
+      try{const r=reviewText(a,{mover:revMover(review,i)==='w'?'White':'Black',label:effLabel(a.cls,i,_bk),moveNo:Math.floor((revBase(review)+i)/2)+1,opening:review.openingName||null,userColor:(review.summary&&review.summary.userColor)||(review.meta&&review.meta.userColor)||null,pos:review.positions&&review.positions[i],ply:review.plies[i],prev:revPrev(review,i),next:review.analysis[i+1],nextPly:review.plies[i+1],nextPos:review.positions&&review.positions[i+1],refute:null,refuteDue:false,maxw:WHY_MAXW});t=(r&&r.line)||'';}catch(e){t='';}
       out[i]=t;}
     return out;},[_dskRevList,review,keyPlies]);
   const jumpKey=(d)=>{setRevAuto(false);if(!keyPlies.length)return;let nx;if(d>0){nx=keyPlies.find(p=>p>ply);if(nx===undefined)nx=keyPlies[0];}else{const b=keyPlies.filter(p=>p<ply);nx=b.length?b[b.length-1]:keyPlies[keyPlies.length-1];}setPly(nx);};
@@ -13239,9 +13361,25 @@ function AppMain(){
   const railCheck=useCallback(()=>{const e=railRef.current;const m=!!e&&(e.scrollHeight-e.clientHeight-e.scrollTop>4);setRailMore(v=>v===m?v:m);},[]);
   useEffect(()=>{if(!railed){setRailMore(false);return;}railCheck();const e=railRef.current;if(!e||typeof ResizeObserver==='undefined')return;const ro=new ResizeObserver(railCheck);ro.observe(e);[...e.children].forEach(c=>ro.observe(c));const t=setTimeout(railCheck,600);return()=>{ro.disconnect();clearTimeout(t);};},[railed,mode,openIdx,learnPhase,demoPly,inReview,railCheck]);
   const sideColStyle=railed?{display:'flex',flexDirection:'column',alignItems:'stretch',justifyContent:'flex-start',gap:landRev?(vp.h<340?2:3):(landBars?5:8) /* batch 18 RV42: sideways Review's eight rows sit 3 apart (2 under 340 tall) */,...((sideFull&&landBars)?{paddingBottom:'env(safe-area-inset-bottom,0px)'}:null) /* #553 B2 (amber flags/amber-553-bottom-rows-clear-the-home-indicator): sideways the rail runs the full height and the bottom player bar, with Review's round Analyze button in it, sat in the home-indicator band (812x375, inset 21: the button ended 16 past) */,width:sideW,height:(sideFull?(vp.h-(lessonSide?(126+Math.max(0,Math.floor((vp.h-boardPx)/2))) /* batch 18 LS12: the lesson foot is two rows now (6+44+3+44+4 = 101), and the 'More below' chip (about 22) hangs between the column and it; where the board is shorter than the window (568x320: 278) the row is centred, so the column starts that much lower and ends that much lower too */:0)-((landRev&&vp.h>=600)?(safeTop+safeBot):0)/* #554 (the iPad landscape job): the column fits under the root's top inset padding and above the bottom strip on a tablet */ /* #550 gate 48 TC-R78 at 568x320: 86 left the 20px 'More below' chip, which hangs below the rail, over the lesson footer (chip 256..276, footer from 259) - 110 keeps it clear */):(boardPx+((inReview&&revCompact&&!pzRail&&!landRev)?108:0)) /* #550 a36: the sideways review's rail runs to the foot of the bottom player bar (two 52px bars and their 2px margins), so the graph under the explanation has room */)-(lessonSide?56:0),paddingTop:pzRail?6:(landBars?6:(lessonSide?0:42)),marginTop:lessonSide?56:0 /* #550 helper lessons, jobs/sideways-lesson-corner-buttons-overlap-the-note-box-2026-11-13 (its tab-rail remainder): a lesson's column is a SCROLLER, and its 56px top was PADDING, so a scrolled column carried the note box up under the corner Home and menu (measured 932x430 practice: note box -28..47 under buttons 6..50; 844x390 the same). As a MARGIN the scroller itself starts at 56 and clips what scrolls above it, 6px under the buttons; its height gives the 56 back so its foot is where it was */ /* #550 a23: the corner Home and Menu end at y38; the sideways game's top bar starts just under them. jobs/sideways-lesson-corner-buttons-overlap-the-note-box-2026-11-13: the corner buttons are the 44px standard now (top 6, bottom 50), and a sideways lesson's note box started at 42, under them by 5px at 1280x620 to 1440x900 (and 761x375); a lesson's column starts at 56, a 6px gap */,overflowY:'auto',overflowX:'hidden'}:{display:'contents'};
+  /* batch 18 LS12, the audit's gap of 23 Dec: THE LESSON COLUMN GIVES UP THE BOTTOM INSET, as the foot under it takes it. The foot pads its bottom by
+     env(safe-area-inset-bottom) (21 on a notched phone held sideways), so it is that much taller, and the column's height above counted a foot of 101:
+     at 812x375 with the insets the foot's top was 252 and the column still ended at 249, so its 'More below' chip (250..272) sat under the foot. The
+     board does not move; the room comes out of the column. With no inset the calc is the number it was. Gate 429 TC-LS12l. */
+  if(railed&&lessonSide&&typeof sideColStyle.height==='number')sideColStyle.height='calc('+sideColStyle.height+'px - env(safe-area-inset-bottom,0px))';
   /* batch 18 LS12: the lesson foot's seven icons need 7x44 + 6x6 + 16 = 360; sideways the foot is the column's width (269 at 568x320, 271 at 667x375,
      365 at 761x375, 433 at 844x390), so under 360 of FOOT, as upright under 360 of screen, Flip and Analyze are rows in the More sheet. */
-  const lessonRow7s=lessonSide?((vp.w-Math.round(_grpPad+boardPx+(_edge?0:3)+12)-_grpPad)>=360):lessonRow7;
+  /* batch 18 LS12, the audit's gap of 23 Dec (jobs/sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20,
+     auditGap_2026_12_23): THE FOOT'S WIDTH IS MEASURED, NOT WORKED OUT. The foot is position:fixed and its left edge follows the board through
+     env(safe-area-inset-left) now (_lessonFoot), a value this code cannot read as a number: on a notched phone held sideways the foot is narrower than
+     vp.w says by the left inset (812x375 with 47 each side: 369, where the arithmetic says 416). lsFootW is the foot's own box, read when it mounts and
+     whenever it changes size (the phone turning, the insets arriving after the resize); 0 is 'not measured yet', and then the arithmetic stands in - it
+     is exact wherever the side insets are 0, so nothing moves there. Gate 429 TC-LS12n (761x375 with the insets: 318 of foot, five icons). */
+  const [lsFootW,setLsFootW]=useState(0);const lsFootRO=useRef(null);
+  const lsFootRef=useCallback((el)=>{if(lsFootRO.current){try{lsFootRO.current.disconnect();}catch(e){}lsFootRO.current=null;}if(!el){setLsFootW(0);return;}
+    const rd=()=>{const w=Math.round(el.getBoundingClientRect().width);if(w>0)setLsFootW(v=>v===w?v:w);};rd();
+    if(typeof ResizeObserver!=='undefined'){try{const ro=new ResizeObserver(rd);ro.observe(el);lsFootRO.current=ro;}catch(e){}}},[]);
+  const _lsFootW=lessonSide?(lsFootW>0?lsFootW:(vp.w-Math.round(_grpPad+boardPx+(_edge?0:3)+12)-_grpPad)):0;
+  const lessonRow7s=lessonSide?(_lsFootW>=360):lessonRow7;
   const _lsFold=lessonSide&&vp.h<900;   // #550 DSK-10: a sideways lesson on a window under 900 tall (see learnBranchesBox)
   const learnPlansBox=(mode==='learn'&&openIdx!==null&&learnPlans&&_lsFold&&!lsPlans)?(<button data-ct="lesson-plans-fold" aria-expanded="false" onClick={()=>setLsPlans(true)} style={{width:'100%',minHeight:40,flexShrink:0,background:'linear-gradient(150deg,rgba(var(--acr),.18),rgba(var(--acr),.06))',border:'1px solid rgba(var(--acr),.42)',borderRadius:12,padding:'0 13px',display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:14,fontWeight:800,color:'var(--ac2)',cursor:'pointer'}}><span>{'\uD83C\uDFAF What we\'re trying to do'}</span><span style={{fontSize:13,opacity:.85}}>{'\u25B8'}</span></button>):(mode==='learn'&&openIdx!==null&&learnPlans)?(<div onClick={_lsFold?()=>setLsPlans(false):undefined} style={{width:'100%',cursor:_lsFold?'pointer':undefined,background:'linear-gradient(150deg,rgba(var(--acr),.18),rgba(var(--acr),.06))',border:'1px solid rgba(var(--acr),.42)',borderRadius:12,padding:'11px 13px',boxShadow:SHADOW_BOX}}>
 <div style={{fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,color:'var(--ac2)',marginBottom:4}}>🎯 What we're trying to do</div><div style={{fontSize:'clamp(14px,2.7vw,14.5px)',color:'rgba(255,255,255,.9)',lineHeight:1.55}}>{learnPlans}</div></div>):null;
@@ -14046,7 +14184,7 @@ function AppMain(){
        not read off the pending marker, because that marker is written by the effect AFTER this first render. */
     const _L=curAnno.cls&&curAnno.cls.label;
     const refuteDue=!refute&&!(R&&(R.none||R.failed))&&(_L==='Brilliant'||_L==='Great')&&ai>=0&&(()=>{const pos=review.positions&&review.positions[ai],pl=review.plies[ai];return !!(pos&&pl&&pl.move&&sacTaker(pos,pl.move));})();
-    return reviewText(curAnno,{mover:revMover(review,ai)==='w'?'White':'Black',label:(curCls&&curCls.label)||null/* H6: the chip's grade */,moveNo:Math.floor((revBase(review)+ai)/2)+1,opening:review.openingName||null,userColor:(review.summary&&review.summary.userColor)||(review.meta&&review.meta.userColor)||null,pos:review.positions&&review.positions[ai],ply:review.plies[ai],prev:(ai>0&&review.plies[ai-1]&&review.positions)?{move:review.plies[ai-1].move,pos:review.positions[ai-1],chain:revChain(review,ai-1)}:null,next:review.analysis[ai+1],nextPly:review.plies[ai+1],nextPos:review.positions&&review.positions[ai+1],refute,refuteDue,maxw:(!wide?150:WHY_MAXW)});
+    return reviewText(curAnno,{mover:revMover(review,ai)==='w'?'White':'Black',label:(curCls&&curCls.label)||null/* H6: the chip's grade */,moveNo:Math.floor((revBase(review)+ai)/2)+1,opening:review.openingName||null,userColor:(review.summary&&review.summary.userColor)||(review.meta&&review.meta.userColor)||null,pos:review.positions&&review.positions[ai],ply:review.plies[ai],prev:revPrev(review,ai),next:review.analysis[ai+1],nextPly:review.plies[ai+1],nextPos:review.positions&&review.positions[ai+1],refute,refuteDue,maxw:(!wide?150:WHY_MAXW)});
   },[curAnno,inReview,review,ply,sacTick,wide]);
   /* docs/review-text-design-2026-11-14 Q2 (Kunal): three lines under the board, the rest (parts 3 and 4, and the pawn number, Q3) behind a
      'more' tap; the board keeps its size. _annoWhy stays the name every reader of the line uses (the bubble, gates 120 and 121). */
@@ -14162,6 +14300,17 @@ function AppMain(){
   const [lessonNameLong,setLessonNameLong]=useState(false);
   useLayoutEffect(()=>{setLessonNameLong(false);},[openIdx,vw,vp.h,skin]);
   useLayoutEffect(()=>{if(lessonNameLong)return;const el=document.querySelector('[data-ct="lesson-name"]');if(!el)return;if(el.scrollHeight>33)setLessonNameLong(true);});
+  /* batch 18 LY21's gap (the app audit of 23 Dec 2026): the upright count box is a button with the small arrow now (_lessonRow3), and the arrow
+     takes room the count had: 'Lesson 92 of 92' with it is wider than the box on a 320-wide phone. So the count steps down to fit, measured
+     before paint so no cut frame is drawn (as the lesson's name above): 15, then 13.5, then 12 (the smallest text), then the numbers without
+     the word 'Lesson'. Reset on every lesson, size and skin.
+     batch 18 LS12: the SIDEWAYS row's count (_lessonSideCount) steps down with this same state and this same reading; its row is as wide as the
+     foot, whose width follows the side insets, so a change of _lsFootW starts it again too (0 upright, where nothing changes). */
+  const [lessonCntLvl,setLessonCntLvl]=useState(0);
+  useLayoutEffect(()=>{setLessonCntLvl(0);},[openIdx,vp.w,vp.h,skin,_lsFootW]);
+  useLayoutEffect(()=>{if(lessonCntLvl>=3)return;const box=document.querySelector('[data-nav3="1"] > [data-ct="lesson-count"], [data-ct="lesson-count-row"][data-side="1"] > [data-ct="lesson-count"]');const tx=box&&box.querySelector('[data-ct="lesson-count-txt"]');if(!tx)return;
+    if(!(box.clientWidth>0))return;   /* not laid out (a screen kept mounted under another): nothing to measure, and a zero width must not read as 'does not fit' */
+    const cs=getComputedStyle(box);const room=box.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);if(tx.getBoundingClientRect().width>room+0.5)setLessonCntLvl(l=>Math.min(3,l+1));});
   const _lessonNav=(()=>{if(!(mode==='learn'&&openIdx!==null&&LIB[openIdx]))return null;const _g=groupOf(LIB[openIdx].cat);const _ix=LIB.map((o,i)=>groupOf(o.cat)===_g?i:-1).filter(i=>i>=0);const _p=_ix.indexOf(openIdx);
     return {p:_p,n:_ix.length,pv:_p>0?_ix[_p-1]:-1,nx:(_p>=0&&_p<_ix.length-1)?_ix[_p+1]:-1};})();
   /* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2 'Headers, take 2'): the lesson's top row is the one
@@ -14184,7 +14333,7 @@ function AppMain(){
     return(
         <div data-ct="lesson-count-row" style={{display:'flex',alignItems:'center',justifyContent:row?'space-between':'center',gap:row?6:10,height:h,flexShrink:0}}>
           <button type="button" data-ct="lesson-prev-lesson" disabled={_pv<0} aria-label={_pv>=0?('Previous lesson: '+LIB[_pv].name):'Previous lesson (this is the first)'} title={_pv>=0?('Previous lesson: '+LIB[_pv].name):'This is the first lesson'} onClick={()=>{if(_pv>=0){setLessonMore(false);selectOpening(_pv);}}} style={{flex:row?'0 0 calc((100% - 30px) / 6)' /* LS14: one of Puzzles' six columns (pz-prev, pz-next) */:'0 1 64px',minWidth:44 /* #555 B2: gives way to 44 before the count is covered (gate 178 TC-R248a, 'Lesson 1 of 92' under Next lesson at 320x568@125) */,height:h,borderRadius:12,background:ROW_BTN_BG,border:'none',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:0,opacity:_pv>=0?1:.35,cursor:_pv>=0?'pointer':'default'}}><NavTri dir="left" size={h>=44?26.6:22}/></button>
-          <div data-ct="lesson-count" style={{flex:row?'1 1 auto':'0 0 auto',minWidth:row?0:undefined,textAlign:'center',lineHeight:1.1,fontFamily:"'Segoe UI',system-ui,sans-serif"}}><div data-ct="lesson-count-txt" style={{fontSize:15,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n}</div><div style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap'}}>{_gN}</div></div>
+          <button type="button" data-ct="lesson-count" onClick={()=>{setLessonMore(false);setLessonPick(true);}} aria-label={'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n+', '+_gN+': choose a lesson'} style={{flex:row?'1 1 auto':'0 0 auto',minWidth:row?0:undefined,minHeight:h,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',lineHeight:1.1,fontFamily:"'Segoe UI',system-ui,sans-serif",background:'none',border:'none',padding:0,margin:0,color:'inherit',cursor:'pointer'}}><span data-ct="lesson-count-txt" style={{fontSize:15,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n}<span aria-hidden="true" style={{fontSize:12,marginLeft:4}}>{'\u25be'}</span></span><span style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap'}}>{_gN}</span></button>{/* batch 18 LY21's gap: under 600 tall this row is the More sheet's first row, and its count is the same button as in the row under the buttons - the small arrow, a tap closes the sheet and opens the list of the group's lessons (lesson-pick). It was plain words here too */}
           <button type="button" data-ct="lesson-next-lesson" disabled={_nx<0} aria-label={_nx>=0?('Next lesson: '+LIB[_nx].name):'Next lesson (this is the last)'} title={_nx>=0?('Next lesson: '+LIB[_nx].name):'This is the last lesson'} onClick={()=>{if(_nx>=0){setLessonMore(false);selectOpening(_nx);}}} style={{flex:row?'0 0 calc((100% - 30px) / 6)' /* LS14: one of Puzzles' six columns (pz-prev, pz-next) */:'0 1 64px',minWidth:44 /* #555 B2: gives way to 44 before the count is covered (gate 178 TC-R248a, 'Lesson 1 of 92' under Next lesson at 320x568@125) */,height:h,borderRadius:12,background:ROW_BTN_BG,border:'none',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:0,opacity:_nx>=0?1:.35,cursor:_nx>=0?'pointer':'default'}}><NavTri dir="right" size={h>=44?26.6:22}/></button>
         </div>);};
   /* batch 18 LY21 (jobs/the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19, his Desk 229 A, the row as
@@ -14194,21 +14343,31 @@ function AppMain(){
   const _lessonRow3=()=>{if(!_lessonNav||!LIB[openIdx])return null;const _g=groupOf(LIB[openIdx].cat);const _pv=_lessonNav.pv,_nx=_lessonNav.nx;const _gN={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames'}[_g]||'Lessons';
     return(<NavRow3 ct="lesson-count-row" prev={{ct:'lesson-prev-lesson',label:_pv>=0?('Previous lesson: '+LIB[_pv].name):'Previous lesson (this is the first)',dis:_pv<0,onClick:()=>{if(_pv>=0){setLessonMore(false);selectOpening(_pv);}}}}
       next={{ct:'lesson-next-lesson',label:_nx>=0?('Next lesson: '+LIB[_nx].name):'Next lesson (this is the last)',dis:_nx<0,onClick:()=>{if(_nx>=0){setLessonMore(false);selectOpening(_nx);}}}}
-      midCt="lesson-count" mid={(<><span data-ct="lesson-count-txt" style={{fontSize:15,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n}</span><span style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis'}}>{_gN}</span></>)}/>);};
+      midCt="lesson-count" midLabel={'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n+', '+_gN+': choose a lesson'} midClick={()=>{setLessonMore(false);setLessonPick(true);}} /* batch 18 LY21's gap (the app audit of 23 Dec; his picture C2 draws the box with the small arrow, and his picks on Puzzles (227) and sideways lessons (5b) make the count a tap that opens the list): upright the box is the button it is sideways - the same label, the same small arrow, the same list of the group's lessons (lesson-pick). It was a plain box here, and a tap did nothing */
+      mid={(<><span data-ct="lesson-count-txt" data-lvl={lessonCntLvl||undefined} style={{fontSize:[15,13.5,12,13.5][lessonCntLvl],fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{(lessonCntLvl>=3?'':'Lesson ')+(_lessonNav.p+1)+' of '+_lessonNav.n /* the count steps down to fit its box with the arrow: see lessonCntLvl */}<span aria-hidden="true" style={{fontSize:12,marginLeft:4}}>{'\u25be'}</span></span><span style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis'}}>{_gN}</span></>)}/>);};
   /* batch 18 LS12 (his 'Yes, take 3' on picture 5c): SIDEWAYS the foot's second row - Previous, 'Lesson N of M' over the group with a ▾ (a tap opens the
-     list of the group's lessons, lesson-pick), Next. The words Previous and Next are drawn when the foot has the room for them (330), else card 70's
-     NavTri alone, as upright; every button is 44 tall and at least 44 wide. */
-  const _lsFootW=lessonSide?(vp.w-Math.round(_grpPad+boardPx+(_edge?0:3)+12)-_grpPad):0;
-  const _lessonSideCount=(lessonSide&&_lessonNav&&LIB[openIdx])?(()=>{const _g=groupOf(LIB[openIdx].cat);const _pv=_lessonNav.pv,_nx=_lessonNav.nx;const _gN={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames'}[_g]||'Lessons';const words=_lsFootW>=330;
-    const nb=(on)=>({flex:'1 1 0',minWidth:44,height:44,borderRadius:12,background:ROW_BTN_BG,border:'none',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6,padding:'0 8px',boxSizing:'border-box',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:14,fontWeight:700,whiteSpace:'nowrap',opacity:on?1:.35,cursor:on?'pointer':'default'});
-    return(<div data-ct="lesson-count-row" data-side="1" style={{display:'flex',alignItems:'stretch',gap:6,height:44,flexShrink:0,minWidth:0}}>
-      <button type="button" data-ct="lesson-prev-lesson" disabled={_pv<0} aria-label={_pv>=0?('Previous lesson: '+LIB[_pv].name):'Previous lesson (this is the first)'} title={_pv>=0?('Previous lesson: '+LIB[_pv].name):'This is the first lesson'} onClick={()=>{if(_pv>=0){setLessonMore(false);selectOpening(_pv);}}} style={nb(_pv>=0)}><NavTri dir="left" size={22}/>{words&&<span>Previous</span>}</button>
-      <button type="button" data-ct="lesson-count" onClick={()=>{setLessonMore(false);setLessonPick(true);}} aria-label={'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n+', '+_gN+': choose a lesson'} style={{...nb(true),flex:'1.35 1 0',flexDirection:'column',gap:0,lineHeight:1.15,padding:'0 4px'}}><span data-ct="lesson-count-txt" style={{fontSize:14.5,fontWeight:800}}>{'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n}<span aria-hidden="true" style={{fontSize:12,marginLeft:4}}>{'\u25be'}</span></span><span style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis'}}>{_gN}</span></button>
-      <button type="button" data-ct="lesson-next-lesson" disabled={_nx<0} aria-label={_nx>=0?('Next lesson: '+LIB[_nx].name):'Next lesson (this is the last)'} title={_nx>=0?('Next lesson: '+LIB[_nx].name):'This is the last lesson'} onClick={()=>{if(_nx>=0){setLessonMore(false);selectOpening(_nx);}}} style={nb(_nx>=0)}>{words&&<span>Next</span>}<NavTri dir="right" size={22}/></button>
+     list of the group's lessons, lesson-pick), Next. Every button is 44 tall and at least 44 wide.
+     THE LABEL LIES INSIDE ITS OWN BOX (23 Dec, found while the audit's gap was being closed). The count had 1.35 shares beside two boxes of one, and
+     its neighbours' 16 of padding came out first: at 667x375 and 568x320 it was 89 wide with a label of 128 ('Lesson 1 of 92') to 138 ('Lesson 92 of
+     92') in it, so the words lay 13 to 18 over Previous and over Next; on his phone 'Lesson 92 of 92' stood 4.6 out of its box at each end; and
+     'Gambits & Traps' under it was cut wherever the foot was under 340. The row has two shapes now, and it changes at the icon row's own line (360 of
+     foot, lessonRow7s; the words were kept from 330, where Previous had no room for its arrow):
+       360 and over: Previous, the count and Next as picture 5c draws them (102, 144 and 101 wide: 1 to 1.42 to 1), the two words and their arrows
+         as the upright row draws them (13.5 and 19, NavRow3: at 14 and 22 'Previous' was wider than its box and its arrow was squeezed to 15). The
+         words keep their own line height here: with the upright's 1 they stood 2.5 above their arrows' middle in this row, 1.3 in that one;
+       under 360: card 70's NavTri alone, as upright, in the icon row's first and last columns, and the count across the three columns between them.
+     A label that still does not fit steps down as the upright row's does, the same state and the same reading (lessonCntLvl, above): 14.5, 13.5, 12, then
+     the numbers without the word 'Lesson'. The row is 44 tall whatever it holds. Gate 429 TC-LS12s and t. */
+  const _lessonSideCount=(lessonSide&&_lessonNav&&LIB[openIdx])?(()=>{const _g=groupOf(LIB[openIdx].cat);const _pv=_lessonNav.pv,_nx=_lessonNav.nx;const _gN={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames'}[_g]||'Lessons';const words=lessonRow7s;
+    const nb=(on)=>({minWidth:44,height:44,borderRadius:12,background:ROW_BTN_BG,border:'none',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:3,padding:0,boxSizing:'border-box',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13.5,fontWeight:800,whiteSpace:'nowrap',opacity:on?1:.35,cursor:on?'pointer':'default'});
+    return(<div data-ct="lesson-count-row" data-side="1" style={{display:'grid',gridTemplateColumns:words?'minmax(0,1fr) minmax(0,1.42fr) minmax(0,1fr)':'minmax(44px,1fr) repeat(3,minmax(0,1fr)) minmax(44px,1fr)',alignItems:'stretch',gap:6,height:44,flexShrink:0,minWidth:0}}>
+      <button type="button" data-ct="lesson-prev-lesson" disabled={_pv<0} aria-label={_pv>=0?('Previous lesson: '+LIB[_pv].name):'Previous lesson (this is the first)'} title={_pv>=0?('Previous lesson: '+LIB[_pv].name):'This is the first lesson'} onClick={()=>{if(_pv>=0){setLessonMore(false);selectOpening(_pv);}}} style={nb(_pv>=0)}><NavTri dir="left" size={words?19:22}/>{words&&<span>Previous</span>}</button>
+      <button type="button" data-ct="lesson-count" onClick={()=>{setLessonMore(false);setLessonPick(true);}} aria-label={'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n+', '+_gN+': choose a lesson'} style={{...nb(true),gridColumn:words?undefined:'span 3',flexDirection:'column',gap:0,lineHeight:1.15,padding:'0 4px'}}><span data-ct="lesson-count-txt" data-lvl={lessonCntLvl||undefined} style={{fontSize:[14.5,13.5,12,13.5][lessonCntLvl],fontWeight:800}}>{(lessonCntLvl>=3?'':'Lesson ')+(_lessonNav.p+1)+' of '+_lessonNav.n}<span aria-hidden="true" style={{fontSize:12,marginLeft:4}}>{'\u25be'}</span></span><span style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis'}}>{_gN}</span></button>
+      <button type="button" data-ct="lesson-next-lesson" disabled={_nx<0} aria-label={_nx>=0?('Next lesson: '+LIB[_nx].name):'Next lesson (this is the last)'} title={_nx>=0?('Next lesson: '+LIB[_nx].name):'This is the last lesson'} onClick={()=>{if(_nx>=0){setLessonMore(false);selectOpening(_nx);}}} style={nb(_nx>=0)}>{words&&<span>Next</span>}<NavTri dir="right" size={words?19:22}/></button>
     </div>);})():null;
   const _lessonPickEl=(lessonPick&&mode==='learn'&&openIdx!==null&&LIB[openIdx])?(()=>{const _g=groupOf(LIB[openIdx].cat);const _ix=LIB.map((o,i)=>groupOf(o.cat)===_g?i:-1).filter(i=>i>=0);const _gN={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames'}[_g]||'Lessons';
-    return(<div data-ct="lesson-pick" onClick={()=>setLessonPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a lesson" style={{width:'100%',maxWidth:440,maxHeight:'86vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxSizing:'border-box',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
-      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{_gN+' \u00b7 '+_ix.length+' lessons'}</span><button data-ct="lesson-pick-close" onClick={()=>setLessonPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
+    return(<div data-ct="lesson-pick" onClick={()=>setLessonPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a lesson" style={{width:'100%',maxWidth:440,maxHeight:'86vh',scrollPaddingTop:lessonSide?56:undefined,overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:(lessonSide?0:12)+'px 14px calc(16px + env(safe-area-inset-bottom,0px))' /* sideways the 12 is the header's, which stays in place */,boxSizing:'border-box',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8,...(lessonSide?{position:'sticky',top:0,zIndex:1,paddingTop:12,background:'#10161d'}:null) /* batch 18 LS12: the list opens scrolled to the lesson on the board, so sideways its Close was off the top from about the sixth lesson on; the header stays put there now (upright as it was). Gate 429 TC-LS12v */}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{_gN+' \u00b7 '+_ix.length+' lessons'}</span><button data-ct="lesson-pick-close" onClick={()=>setLessonPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
       {_ix.map((i,k)=>{const on=i===openIdx;return(<button key={i} data-ct="lesson-pick-row" data-on={on?'1':undefined} ref={on?(el=>{if(el&&!el.__ctSeen){el.__ctSeen=1;try{el.scrollIntoView({block:'center'});}catch(e){}}}):undefined} onClick={()=>{setLessonPick(false);if(!on)selectOpening(i);}} aria-label={(k+1)+'. '+LIB[i].name+(on?', this lesson':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'0 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,cursor:'pointer',textAlign:'left'}}>
         <span style={{width:26,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span style={{flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{LIB[i].name}</span></button>);})}
     </div></div>);})():null;
@@ -14222,7 +14381,17 @@ function AppMain(){
            the group (a tap opens the list of the group's lessons) and Next (_lessonSideCount). Under 360 of footer Flip and Analyze are rows in the More
            sheet, as upright under 360 (lessonRow7s, which is lessonRow7 upright). */
         const _lsd=lessonSide&&!inFlow;const _fl=_lsd?Math.round(_grpPad+boardPx+(_edge?0:3)+12):0;
-        return(<div data-ct="lesson-footer" data-flow={inFlow?'1':undefined} data-side={_lsd?'1':undefined} style={inFlow?{position:'relative',flexShrink:0,display:'flex',flexDirection:'column',gap:6,padding:'8px 4px 0',boxSizing:'border-box'}:{position:'fixed',left:_fl,right:_lsd?_grpPad:0,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
+        /* batch 18 LS12, the audit's gap of 23 Dec (auditGap_2026_12_23 on the job): THE FOOT'S LEFT EDGE FOLLOWS THE BOARD THROUGH THE SIDE INSETS. _fl is a
+           number that knows nothing of env(safe-area-inset-left), and the board sits inside the root's padding-left, which is that inset plus 3: on his
+           phone held sideways (812x375, 47 each side) the board ran 50..425 and the foot began at 393, 32 points over it - h1 and h2 (a8 and a7 flipped)
+           took no tap. The edge is now the greater of two places, both 15 right of the board: (1) the board hard against the root's padding - the left
+           inset plus _fb, which is what _fl is when the group has no spare width; (2) the group centred in a wider window - _fl, moved by half the
+           difference of the two side insets, as the centred group is. With no insets both are the number it was. The RIGHT end stays where it was (3 from
+           the window's edge on a phone, inside the right inset band), as his picture 5c draws it: his seven buttons need 360 and that leaves 369.
+           Gate 429 TC-LS12k. */
+        const _fb=_fl-Math.max(0,_grpPad-3);
+        const _flCss=_lsd?('max(calc(env(safe-area-inset-left,0px) + '+_fb+'px), calc('+_fl+'px + (env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) / 2))'):_fl;
+        return(<div data-ct="lesson-footer" ref={_lsd?lsFootRef:undefined} data-flow={inFlow?'1':undefined} data-side={_lsd?'1':undefined} style={inFlow?{position:'relative',flexShrink:0,display:'flex',flexDirection:'column',gap:6,padding:'8px 4px 0',boxSizing:'border-box'}:{position:'fixed',left:_flCss,right:_lsd?_grpPad:0,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
         {learnPhase==='practice'&&!freeSt.on&&<div data-ct="lesson-progress" style={{position:'absolute',left:inFlow?4:8,right:inFlow?4:8,top:2,height:4,borderRadius:2,background:'rgba(255,255,255,.12)',overflow:'hidden'}}><div style={{height:'100%',width:(learnLine.length?Math.round(100*Math.min(openStep,learnLine.length)/learnLine.length):0)+'%',background:'var(--ac)',borderRadius:2,transition:'width .25s'}}/></div>}
         <div data-ct="lesson-icon-row" style={{display:'flex',gap:6,alignItems:'center',height:44,minWidth:0}}>
           {learnPhase!=='practice'&&(<>
@@ -19433,8 +19602,14 @@ function AppMain(){
         <FootBtn onClick={()=>setLessonMore(v=>!v)} label="More for this lesson" hot={lessonMore}><IconGlyph g={'\u22EF'} em={LF_EM.dots}/></FootBtn>
       </div>)}
       {_lessonPickEl}
-      {lessonFocus&&lessonMore&&(<div onClick={()=>setLessonMore(false)} style={{position:'fixed',inset:0,zIndex:470,background:'rgba(0,0,0,.55)',display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
-        <div onClick={e=>e.stopPropagation()} style={{maxHeight:'72vh',overflowY:'auto',background:'#151922',borderTop:'1px solid rgba(212,175,55,.35)',borderRadius:'16px 16px 0 0',padding:lessonUp?'14px 14px calc(16px + env(safe-area-inset-bottom,0px))' /* batch 18 LS14: no bar at the foot to clear */:'14px 14px calc(72px + env(safe-area-inset-bottom,0px))',display:'flex',flexDirection:'column',gap:10}}>
+      {lessonFocus&&lessonMore&&(<div onClick={()=>setLessonMore(false)} style={{position:'fixed',inset:0,zIndex:lessonSide?472:470 /* batch 18 LS12, the audit's gap of 23 Dec: SIDEWAYS THE SHEET OPENS OVER THE FOOT (471). The foot there is two rows under the right column only (101 tall, 122 with the bottom inset), not a 54 bar across the screen that 72 of padding clears: under it the Flip board row had 405 of its points covered at 812x375 and took no tap at its centre. Upright the short phone's one-row bar stays on top, as it was. Gate 429 TC-LS12o */,background:'rgba(0,0,0,.55)',display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
+        <div onClick={e=>e.stopPropagation()} style={{maxHeight:lessonSide?'92%' /* of the window (the backdrop's box): see the header below */:'72vh',scrollPaddingTop:lessonSide?52:undefined /* a row brought into view stops under the header, never behind it */,overflowY:'auto',background:'#151922',borderTop:'1px solid rgba(212,175,55,.35)',borderRadius:'16px 16px 0 0',padding:lessonSide?'0 calc(14px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))' /* the gap: over the foot there is no bar to clear, and the rows keep inside the side insets (as RV43's sideways scroller does) */:lessonUp?'14px 14px calc(16px + env(safe-area-inset-bottom,0px))' /* batch 18 LS14: no bar at the foot to clear */:'14px 14px calc(72px + env(safe-area-inset-bottom,0px))',display:'flex',flexDirection:'column',gap:10}}>
+          {/* batch 18 LS12 (the lead's note of 23 Dec): SIDEWAYS THE SHEET CARRIES ITS OWN CLOSE. It covers the foot, so the three dots that opened it are
+              under it and cannot close it; the strip of board above it still does, but nothing said so. The header is the lesson list's (its words, the 44
+              Close) and it stays at the sheet's top while the rows scroll under it. The other way was a sheet that ends above the foot and leaves the dots
+              showing: at 375 tall that is at most 252 of sheet on his phone (274 with no inset); this one shows 293 of its rows, because it is 92% of the
+              window now and not 72. Upright is as it was. Gate 429 TC-LS12o and v. */}
+          {lessonSide&&(<div data-ct="lesson-more-head" style={{position:'sticky',top:0,zIndex:1,flexShrink:0,display:'flex',alignItems:'center',gap:8,height:52,paddingTop:8 /* the sheet's own top padding is here: above a header that stays, it was a strip in which the rows showed as they went by */,boxSizing:'border-box',background:'#151922'}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>More for this lesson</span><button type="button" data-ct="lesson-more-close" onClick={()=>setLessonMore(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>)}
           {learnPhase==='practice'&&(<div data-ct="lesson-sheet-practice" style={{display:'flex',flexDirection:'column',gap:8}}>{/* #550 FMT-A-05: what the practice row's ⋯ held */}
                   {/* #547 antagonist A on item (82): once Next takes the row's slot at Complete!, practising the same line again lives HERE */}
                   {/* #550 a33: when Bank it takes the row's slot, the next lesson moves here */}

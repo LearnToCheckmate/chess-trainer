@@ -1,0 +1,14 @@
+'use strict';
+// BR8 compare.js - THE APP AGAINST THE NODE LIST, ply by ply: inapp.js's lines (the built app in Chromium: its own graded rows, the '(!!)' marks painted on
+// the strip, the drill's store) against out/missed-42.json. usage: node compare.js <inapp jsonl...> [--store <store jsonl...>]
+const fs=require('fs'),path=require('path');const B=require('./lib8.js');const a=process.argv.slice(2),k=a.indexOf('--store'),F=k<0?a:a.slice(0,k),SF=k<0?[]:a.slice(k+1);
+const D=JSON.parse(fs.readFileSync(path.join(B.OUT,'missed-42.json'),'utf8'));const rd=(fs2)=>fs2.flatMap(f=>fs.readFileSync(f,'utf8').split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)));
+const G={};for(const o of rd(F))if(o.gid)G[o.gid]=o;const node={};for(const x of D.his.concat(D.opp))(node[x.gid]=node[x.gid]||[]).push(x);let ok=0,bad=0,rows=0,marks=0,strips=0,errs=0;const s0=(s)=>s.replace(/[+#]/g,'');
+for(const c of D.cards){const o=G[c.gid];if(!o){console.log('not opened in the app: '+c.gid);bad++;continue;}
+  const want=(node[c.gid]||[]).map(x=>x.i+' '+x.missed+' '+x.loss+' '+x.label).sort().join('; '),got=o.mbril.map(x=>x.i+' '+x.san+' '+x.loss+' '+x.label).sort().join('; ');
+  const wm=(node[c.gid]||[]).filter(x=>x.mark).sort((p,q)=>p.i-q.i).map(x=>s0(x.played)),gm=o.strip.map(s=>s0(s.replace(/\(!!\)$/,'')).replace(/[?!×·]+$/,''));
+  const same=want===got&&JSON.stringify(wm)===JSON.stringify(gm)&&o.book===c.book&&o.engine&&o.engine.path==='cache';rows+=o.mbril.length;marks+=wm.length;strips+=gm.length;errs+=o.errs;if(same)ok++;else{bad++;console.log('DIFFERS '+c.gid+'\n  node '+want+' | marks '+wm+' | book '+c.book+'\n  app  '+got+' | strip '+gm+' | book '+o.book+' | '+JSON.stringify(o.engine));}}
+console.log('games equal '+ok+' of '+D.cards.length+(bad?', '+bad+' NOT':'')+' | missed Brilliants in the app\'s rows '+rows+' (node '+(D.his.length+D.opp.length)+', both sides) | marks painted on the strip '+strips+' (node '+marks+') | app errors '+errs+' | every review opened from its stored numbers');
+if(SF.length){const st=rd(SF).filter(o=>o.store);const cards=st.flatMap(o=>o.store.filter(c=>c.missed));const by={};D.cards.forEach(c=>c.cards.forEach(x=>{by[x.fen+'|'+x.uci]=x;}));const miss=Object.keys(by).filter(x=>!cards.some(c=>c.fen+'|'+c.uci===x)),extra=cards.filter(c=>!by[c.fen+'|'+c.uci]);
+  const runs=cards.filter(c=>c.run>1).length,wr=Object.values(by).filter(c=>c.run>1).length;console.log('drill store: '+cards.length+' missed cards in the app (node '+Object.keys(by).length+'), '+runs+' of them a run of moves (node '+wr+')'+(miss.length||extra.length?' | missing '+miss.length+', extra '+extra.length:' | the same cards')+' | and '+st.reduce((n,o)=>n+o.store.filter(c=>!c.missed).length,0)+' cards of Brilliants he played');
+  for(const c of cards)console.log('  '+(c.no||'?')+' '+c.played+' > '+c.uci+(c.run>1?' (run of '+c.run+')':'')+' | '+c.why);}

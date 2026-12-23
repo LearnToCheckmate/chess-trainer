@@ -1,0 +1,167 @@
+#!/usr/bin/env node
+'use strict';
+// gates/pairs/recut.js - RE-CUTS A STALE BREAK WITH THE SAME MUTATION. A break is a patch on the app; a later merge that moves or edits a line
+// beside it makes the patch stop applying, so its job reads ERROR instead of being graded (jobs/pairs-break-patches-go-stale-as-later-merges-move-
+// their-context-2026-11-24, QA18: 100 to 124 stale breaks a batch). This finds where the mutated text stands now, makes the same change there and
+// writes the patch again. It never invents a change: what a break takes out and puts in is copied from the old patch, piece by piece, and every
+// piece must be found in exactly one place, or the break is left alone and named for a person.
+//
+//   node gates/pairs/recut.js                   every break of every job in gates/pairs/jobs/: which are stale and how each would be re-cut (writes nothing)
+//   node gates/pairs/recut.js --write           the same, and writes the re-cut patches
+//   node gates/pairs/recut.js --only a,b        only the breaks whose file name contains one of these
+//   node gates/pairs/recut.js --selftest        its own test on a scratch repository (about 3 seconds)
+//
+// HOW EACH PIECE IS FOUND, in this order; the report says which:
+//   line      the lines the break removes stand in the file as they were, once (or once beside the same neighbours)
+//   words     the line has been edited since: the break's change inside the line is found by the words on both sides of it, in one place only
+//   between   a break that only adds lines: the line before and the line after it still stand together, or one of them stands once
+// Anything else reads BY HAND. `words` changes the text the patch removes (the line is new), never the change itself; read those before you trust them.
+// AFTER IT: node gates/pairs/run-pairs.js --apply-check must read OK, and each re-cut break is graded again by its job's own run.
+// Exit 0: nothing stale is left (with --write) or nothing was stale. Exit 1: breaks are left for a person. Exit 2: could not run.
+const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
+const sh=(a,cwd,input)=>cp.spawnSync('git',a,{cwd,encoding:'utf8',maxBuffer:256*1024*1024,input});
+
+// ---- reading a patch
+function parse(text){
+  const L=text.split('\n');const files=[];let pre=[],f=null,h=null,i=0;
+  for(;i<L.length;i++){const l=L[i];
+    if(/^diff --git /.test(l)){h=null;f=null;continue;}
+    if(/^--- /.test(l)&&/^\+\+\+ /.test(L[i+1]||'')){const a=l.slice(4).split('\t')[0],b=L[i+1].slice(4).split('\t')[0];
+      f={a,b,path:b.replace(/^b\//,''),hunks:[]};files.push(f);h=null;i++;continue;}
+    const m=/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(l);
+    if(m&&f){h={at:+m[1],left:m[2]===undefined?1:+m[2],right:m[4]===undefined?1:+m[4],lines:[]};f.hunks.push(h);continue;}
+    if(h&&(h.left>0||h.right>0)){const t=l[0]===undefined?' ':l[0];
+      if(t==='\\')continue;
+      if(t===' '||l===''){h.lines.push([' ',l.slice(1)]);h.left--;h.right--;}
+      else if(t==='-'){h.lines.push(['-',l.slice(1)]);h.left--;}
+      else if(t==='+'){h.lines.push(['+',l.slice(1)]);h.right--;}
+      else return {bad:'line '+(i+1)+' is no patch line'};
+      continue;}
+    if(!f)pre.push(l);
+  }
+  return {pre:pre.filter(l=>!/^(index |old mode|new mode|similarity)/.test(l)).join('\n').replace(/\n+$/,''),files};
+}
+// a hunk as its separate changes: lines out, lines in, and the unchanged lines on both sides
+function groups(h){
+  const G=[];let k=0;const X=h.lines;
+  while(k<X.length){if(X[k][0]===' '){k++;continue;}
+    const s=k;const out=[],inn=[];while(k<X.length&&X[k][0]!==' '){(X[k][0]==='-'?out:inn).push(X[k][1]);k++;}
+    const before=[],after=[];for(let q=s-1;q>=0&&X[q][0]===' ';q--)before.unshift(X[q][1]);for(let q=k;q<X.length&&X[q][0]===' ';q++)after.push(X[q][1]);
+    G.push({out,inn,before,after});}
+  return G;
+}
+// the changes inside a line, word by word: [{before, old, now, after}] with the old line's text around each
+function words(r,a){
+  const T=s=>s.match(/[A-Za-z0-9_$]+|\s+|[^A-Za-z0-9_$\s]/g)||[];const R=T(r),A=T(a);
+  let p=0;while(p<R.length&&p<A.length&&R[p]===A[p])p++;let q=0;while(q<R.length-p&&q<A.length-p&&R[R.length-1-q]===A[A.length-1-q])q++;
+  const x=R.slice(p,R.length-q),y=A.slice(p,A.length-q),n=x.length,m=y.length;
+  const at=k=>R.slice(0,k).join('').length;
+  if(n*m>4e6)return [{i:at(p),old:x.join(''),now:y.join('')}];
+  const D=Array.from({length:n+1},()=>new Uint32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=x[i]===y[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+  const E=[];let i=0,j=0,c=null;
+  while(i<n||j<m){if(i<n&&j<m&&x[i]===y[j]){c=null;i++;j++;continue;}
+    if(!c){c={i:at(p+i),old:'',now:''};E.push(c);}
+    if(j>=m||(i<n&&D[i+1][j]>=D[i][j+1]))c.old+=x[i++];else c.now+=y[j++];}
+  // changes closer than 12 characters are one change: a lone comma or bracket between them would be looked for on its own
+  const M=[];for(const e of E){const l=M[M.length-1];if(l&&e.i-(l.i+l.old.length)<12){const mid=r.slice(l.i+l.old.length,e.i);l.old+=mid+e.old;l.now+=mid+e.now;}else M.push(e);}
+  return M;
+}
+const count=(t,s)=>{let n=0,i=-1;while((i=t.indexOf(s,i+1))>=0){n++;if(n>1)break;}return n;};
+// one change group put into the file's lines; returns how it was found, or null
+function place(cur,g){
+  const near=(p,len)=>{let s=0;for(let k=1;k<=g.before.length&&k<=3;k++)if(cur[p-k]===g.before[g.before.length-k])s++;for(let k=0;k<g.after.length&&k<3;k++)if(cur[p+len+k]===g.after[k])s++;return s;};
+  const one=c=>{if(c.length===1)return c[0];if(!c.length)return null;const s=c.map(x=>[near(x,g.out.length),x]).sort((a,b)=>b[0]-a[0]);return s[0][0]>s[1][0]?s[0][1]:null;};
+  if(g.out.length){
+    const hit=[];for(let p=0;p+g.out.length<=cur.length;p++){let k=0;while(k<g.out.length&&cur[p+k]===g.out[k])k++;if(k===g.out.length)hit.push(p);}
+    const p=one(hit);if(p!==null){cur.splice(p,g.out.length,...g.inn);return {how:'line',at:p+1};}
+    if(hit.length)return {fail:'the removed line stands in '+hit.length+' places with the same neighbours'};
+    // the line was edited since: every change inside it, by the words on both sides
+    if(g.out.length!==g.inn.length)return {fail:'the removed line is not in the file any more, and the break changes the number of lines'};
+    const done=[];const save=cur.slice();
+    for(let k=0;k<g.out.length;k++){if(g.out[k]===g.inn[k])continue;
+      for(const e of words(g.out[k],g.inn[k])){
+        let ok=null;const r=g.out[k];
+        for(const n of [120,80,60,45,34,26,20,15])if(!ok)for(const [x,y] of [[n,n],[n,0],[0,n]]){
+          if((x===0||y===0)&&n<26)continue;
+          const b=r.slice(Math.max(0,e.i-x),e.i),a=r.slice(e.i+e.old.length,e.i+e.old.length+y);const s=b+e.old+a;if(s.length<12)continue;
+          if(!e.old&&(x===0||y===0))continue;   // an insertion needs both sides
+          const at=[];for(let q=0;q<cur.length;q++){const c=count(cur[q],s);if(c)at.push([q,c]);if(at.length>1)break;}
+          if(at.length===1&&at[0][1]===1){ok={q:at[0][0],s,t:b+e.now+a};break;}
+        }
+        if(!ok){for(let q=0;q<save.length;q++)cur[q]=save[q];cur.length=save.length;return {fail:'the change "'+e.old.slice(0,40)+'" to "'+e.now.slice(0,40)+'" is not found in one place'};}
+        cur[ok.q]=cur[ok.q].split(ok.s).join(ok.t);done.push(ok.q+1);
+      }}
+    return {how:'words',at:done[0]};
+  }
+  const b=g.before[g.before.length-1],a=g.after[0];
+  if(b!==undefined&&a!==undefined){const c=[];for(let p=0;p+1<cur.length;p++)if(cur[p]===b&&cur[p+1]===a)c.push(p);if(c.length===1){cur.splice(c[0]+1,0,...g.inn);return {how:'between',at:c[0]+2};}}
+  for(const [t,add] of [[b,1],[a,0]]){if(t===undefined||t.trim().length<12)continue;const c=[];for(let p=0;p<cur.length;p++)if(cur[p]===t)c.push(p);if(c.length===1){cur.splice(c[0]+add,0,...g.inn);return {how:'between',at:c[0]+add+1};}}
+  return {fail:'the neighbours of the added line are not found in one place'};
+}
+function recut(tree,file){
+  const text=fs.readFileSync(file,'utf8');const P=parse(text);if(P.bad)return {fail:P.bad};if(!P.files.length)return {fail:'no file in the patch'};
+  const how=[];const edits=[];
+  for(const f of P.files){if(f.a==='/dev/null'||f.b==='/dev/null')return {fail:'it adds or removes a whole file'};
+    const full=path.join(tree,f.path);if(!fs.existsSync(full))return {fail:f.path+' is gone'};
+    const cur=fs.readFileSync(full,'utf8').split('\n');
+    for(const h of f.hunks)for(const g of groups(h)){const r=place(cur,g);if(!r||r.fail)return {fail:(r&&r.fail)||'not found'};how.push(r.how+' '+f.path+':'+r.at);}
+    edits.push([f.path,cur.join('\n')]);}
+  // the new patch, from git itself, against the committed file
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'recut-'));let out='';
+  try{for(const [p,t] of edits){const A=path.join(tmp,'a',p),B=path.join(tmp,'b',p);for(const x of [A,B])fs.mkdirSync(path.dirname(x),{recursive:true});
+      fs.copyFileSync(path.join(tree,p),A);fs.writeFileSync(B,t);
+      const d=sh(['diff','--no-index','--no-color','-U1','a/'+p,'b/'+p],tmp);if(d.status!==1)return {fail:'the change leaves '+p+' as it is'};
+      out+=d.stdout.replace(/^diff --git .*$/m,'diff --git a/'+p+' b/'+p).replace(/^--- .*$/m,'--- a/'+p).replace(/^\+\+\+ .*$/m,'+++ b/'+p);}
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+  const c=sh(['apply','--check','--whitespace=nowarn','-'],tree,out);if(c.status!==0)return {fail:'the new patch does not apply: '+(c.stderr||'').split('\n')[0]};
+  return {how,text:(P.pre?P.pre+'\n':'')+out};
+}
+function breaksOf(root){const dir=path.join(root,'gates','pairs','jobs');const S=new Map();
+  for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.json')).sort()){let j;try{j=JSON.parse(fs.readFileSync(path.join(dir,f),'utf8'));}catch(e){continue;}
+    for(const b of j.breaks||[]){if(!b.patch)continue;const p=path.isAbsolute(b.patch)?b.patch:path.resolve(root,'gates','pairs',b.patch);if(!S.has(p))S.set(p,[]);S.get(p).push(f.replace(/\.json$/,'')+' / '+b.name);}}
+  return S;}
+function run(root,opt){
+  const S=breaksOf(root);let n=0,stale=0,cut=0,hand=0;const words=[];
+  for(const [p,jobs] of S){const name=path.basename(p);if(opt.only&&!opt.only.some(o=>name.includes(o)))continue;n++;
+    if(!fs.existsSync(p)){console.log('MISSING '+name+'  ('+jobs[0]+')');hand++;continue;}
+    if(sh(['apply','--check','--whitespace=nowarn',p],root).status===0)continue;
+    stale++;const r=recut(root,p);
+    if(r.fail){hand++;console.log('BY HAND '+name+': '+r.fail+'  ('+jobs[0]+')');continue;}
+    cut++;if(r.how.some(x=>/^words/.test(x)))words.push(name);
+    console.log((opt.write?'RE-CUT  ':'WOULD   ')+name+': '+r.how.join(', '));if(opt.write)fs.writeFileSync(p,r.text);}
+  console.log('RE-CUT: '+n+' breaks read, '+stale+' stale, '+cut+(opt.write?' re-cut':' can be re-cut')+' ('+words.length+' of them on an edited line: read those), '+hand+' by hand');
+  return {n,stale,cut,hand,words};
+}
+function selftest(){
+  const T=fs.mkdtempSync(path.join(os.tmpdir(),'recut-self-'));let ok=0,bad=0;const say=(c,t)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+t);};
+  try{const w=(p,t)=>{fs.mkdirSync(path.dirname(path.join(T,p)),{recursive:true});fs.writeFileSync(path.join(T,p),t);};
+    const base=['const top=1;','function a(){ return big(3, "left", true); }','// a note that stands before the size','const size=(vw<=340?12.5:13.5), tone="dark", wide=vw>360;','let k=0;','k=k+1;','let m=0;','k=k+1;','done();',''];
+    sh(['init','-q'],T);w('app.js',base.join('\n'));sh(['add','-A'],T);sh(['-c','user.name=t','-c','user.email=t@t','-c','commit.gpgsign=false','commit','-q','-m','base'],T);
+    const mk=(name,f)=>{w('app.js',f(base.slice()).join('\n'));const d=sh(['diff','-U1'],T).stdout;sh(['checkout','--','app.js'],T);w('gates/pairs/breaks/'+name+'.diff',d);};
+    mk('line',b=>{b[1]=b[1].replace('"left"','"right"');return b;});mk('words',b=>{b[3]=b[3].replace('12.5','11');return b;});mk('add',b=>{b.splice(3,0,'return;');return b;});
+    mk('twice',b=>{b[7]='k=k+2;';return b;});mk('gone',b=>{b[8]='undone();';return b;});
+    w('gates/pairs/jobs/j.json',JSON.stringify({job:'j',breaks:['line','words','add','twice','gone'].map(n=>({name:n,patch:'breaks/'+n+'.diff'}))}));
+    // the later merge: lines moved down, a neighbour changed, the mutated line itself edited, one line gone
+    const now=['const top=1;','const more=2;','const evenMore=3;','function a(){ return big(3, "left", true); }','// a note that stands before the size','const size=(vw<=340?12.5:13.5), tone="light", wide=vw>380;','let kk=0;','k=k+1;','let mm=0;','k=k+1;','finished();',''];
+    w('app.js',now.join('\n'));sh(['add','app.js'],T);sh(['-c','user.name=t','-c','user.email=t@t','-c','commit.gpgsign=false','commit','-q','-m','merge'],T);
+    const log=console.log;const out=[];console.log=s=>out.push(s);let r;try{r=run(T,{write:true});}finally{console.log=log;}
+    const after=n=>{const p=path.join(T,'gates/pairs/breaks/'+n+'.diff');const a=sh(['apply','--whitespace=nowarn',p],T);const t=fs.readFileSync(path.join(T,'app.js'),'utf8').split('\n');sh(['checkout','--','app.js'],T);return a.status===0?t:null;};
+    const l=after('line'),x=after('words'),d=after('add');
+    say(!!l&&l[3]==='function a(){ return big(3, "right", true); }'&&l.length===now.length,'a moved line gets the same change where it stands now');
+    say(!!x&&x[5]==='const size=(vw<=340?11:13.5), tone="light", wide=vw>380;','an edited line keeps its edit and gets the break\'s own change, nothing else');
+    say(!!d&&d[5]==='return;'&&d[4]==='// a note that stands before the size'&&d.length===now.length+1,'an added line goes in after the same neighbour');
+    say(out.some(s=>/^BY HAND twice/.test(s)),'a line that stands twice with changed neighbours is left for a person  ['+(out.find(s=>/twice/.test(s))||'not named')+']');
+    say(out.some(s=>/^BY HAND gone/.test(s)),'a line that is gone is left for a person  ['+(out.find(s=>/gone/.test(s))||'not named')+']');
+    say(r.stale===5&&r.cut===3&&r.hand===2,'the counts say so: 5 stale, 3 re-cut, 2 by hand  ['+JSON.stringify([r.stale,r.cut,r.hand])+']');
+  }finally{fs.rmSync(T,{recursive:true,force:true});}
+  console.log('SELFTEST '+(bad?'RED':'OK')+': '+ok+' pass, '+bad+' fail');return bad?1:0;
+}
+const av=process.argv.slice(2);
+if(av.includes('--selftest'))process.exit(selftest());
+const o=av.indexOf('--only'),t=av.indexOf('--tree');
+const root=t>=0?path.resolve(av[t+1]):path.resolve(__dirname,'..','..');
+if(!fs.existsSync(path.join(root,'gates','pairs','jobs'))){console.error('no gates/pairs/jobs under '+root);process.exit(2);}
+if(sh(['diff','--quiet','HEAD','--','chess.jsx','index.html','sw.js','gates/regress','functions'],root).status!==0){console.error('REFUSED: the app or a gate has changes that are not committed; a patch is cut against the committed tree');process.exit(2);}
+const res=run(root,{write:av.includes('--write'),only:o>=0?av[o+1].split(','):null});
+process.exit(res.hand?1:(res.stale&&!av.includes('--write')?1:0));

@@ -164,6 +164,7 @@ const PAGELOCK_OK=(p)=>!!p&&p.bodyPos==='fixed'&&p.htmlOvY==='hidden'&&p.bodyOvY
 // CONTROL-RECORD: cc278cb4 2026-12-08 total=285 red=10 scope=trial:1a9202de1281 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree before the gate's last change (c186c214's chess.jsx, before his q17 top row) - red: ; run against the trial bundle with CT_SRC that tree's chess.jsx
 // CONTROL-RECORD: 2822c87e 2026-12-14 total=320 red=21 scope=trial:2ba9e50e7438 how=batch 17 B4 QA5, TC-LS-DEMOLATCH: the #556 tree with a latch forced in the lesson DEMO only (SQ's _trim = boardTrim + 40 while mode is learn and learnPhase is demo, built with CT_OUT) - TC-LS-DEMOLATCH red at both states of short375, 390x568, 375x520, 320x520, 320x540 and 320x568 (12: 318.88/287.19/300.39 against 342.88/295.19/303.19/320, 'SMALLER: the board latched'); green at 375x761, where the board is width-bound and the trim leaves it 375.03; the other 9 red are gate 48's se demo and practice pins (board 318.9 at top 125, note box 75) seeing the same shrink
 // CONTROL-RECORD: 0b7517de 2026-12-16 total=320 red=10 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) the demo foot row (pick A) red at se, kunal730 and 390, the practice foot row at the same three, 'the practice row is exactly' and 'the row is the foot row ... Flip at the right end' at kunal730 and 390 (both lines do not run at 320). Trial 35612533357e 320/0
+// CONTROL-RECORD: 9a293efc 2026-12-23 total=328 red=4 scope=trial:e5a69f41f769 how=batch 18 B8 LY21's audit gap, the foot row's count row held by name and in order (Previous lesson, Lesson 1 of N, Next lesson): the run head with the lesson's count box a plain box again (gates/pairs/breaks/557-430-lesson-count-a-plain-box-again.diff) - the demo's and the practice's foot-row lines red at kunal761 and 390 (two names, not three), every other line green; the real tree (trial 66c5a5c67ca8) 328/0
 const D=require('../drive/lesson');
 /* #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov; run-answers a42): on a SHORT upright phone (vh<700) the lesson's rows under the board fold into the lesson bar - Now I'll try it
    is a bar button, Other lines is in the ⋯ sheet, the practice row (Flip, Hints, Try again) sits in the bar - so the assertions about those
@@ -472,8 +473,13 @@ const BTOP={se:144.1,kunal761:225.9/* MOVED [batch 18 B3, QA33; jobs/registers-c
 let SHEET_SEEN=[];   // #554 B4 AUD-L13: the geometries where the long note still overflowed, so the note sheet (TC-LS-017) was driven
 const FOOT_H_OF=(vh)=>SHORT(vh)?FOOT_H_SHORT:FOOT_H_TALL;
 const FOOT_H_FLOW=8+44+6+44;   // batch 18 LS14: at 700 tall and up, the foot in the column under the board
-const ICON_ROW=(btns)=>(btns||[]).filter(a=>!/^(Previous|Next) lesson/.test(a));   // the icon row's names, the count row's two triangles left out
-const COUNT_ROW=(btns)=>(btns||[]).filter(a=>/^(Previous|Next) lesson/.test(a));
+/* RE-KEYED batch 18 B8, LY21's audit gap (jobs/the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19, auditGap_2026_12_23): the
+   count box between Previous and Next lesson is a BUTTON that opens the lesson list (it was a plain box), so the row under the icon row reads THREE buttons,
+   and they are held BY NAME AND IN ORDER, as the foot's last three - where the line used to ask only that two of them were there. */
+const COUNT_RE=/^(Previous|Next) lesson|^Lesson \d+ of \d+/;
+const ICON_ROW=(btns)=>(btns||[]).filter(a=>!COUNT_RE.test(a));   // the icon row's names, the count row's three left out
+const COUNT_WANT=[/^Previous lesson\b/,/^Lesson 1 of \d+, Openings: choose a lesson$/,/^Next lesson: \S/];   // this gate's lesson is the first of the Openings (LIB 0)
+const COUNT_OK=(btns,vh)=>{const n=(btns||[]).filter(a=>COUNT_RE.test(a)).length;const last=(btns||[]).slice(-3);return SHORT(vh)?n===0:n===3&&last.length===3&&last.every((a,i)=>COUNT_WANT[i].test(a));};
 const LINE=['1. e4','1… e5','2. Nf3','2… Nc6','3. Bc4','3… Bc5','4. c3','4… Nf6','5. d3','5… d6']; // LIB 0, the Italian Game
 const ROW=['Hints','Try again','Flip board']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right   // #550 FMT-A-05: one ⋯ per screen - the row's own ⋯ (More actions) went into the bar's ⋯ sheet
 // #550 item (47): TC-INV-05c's sweep, one helper so every state the main loop visits runs it (US-INV-05 bullet 3 names no state, and the
@@ -553,8 +559,8 @@ L.run(async()=>{
     L.say(!!f0&&near(f0.h,FOOT_H)&&f0.flow===!SHORT(vh),geo+': the lesson footer is '+FOOT_H+' tall ('+(SHORT(vh)?'the icon row in the bar at the foot; the Lesson N of M row is the More sheet\'s under 700 tall':'8, the icon row, 6 and the Lesson N of M row, in the column under the board - LS14, his C2')+')',f0&&{h:f0.h,flow:f0.flow});
     L.say(!!f0&&(f0.flow?near(f0.top,f0.bb):(near(f0.bottom,vh)&&near(f0.top,vh-FOOT_H))),geo+': and '+(SHORT(vh)?'is pinned to the bottom of the viewport (top '+(f0&&f0.top)+' = '+vh+' - '+FOOT_H+')':'starts at the board\'s bottom (top '+(f0&&f0.top)+', the board ends at '+(f0&&f0.bb)+')'),f0);
     const DEMO_ROW="Back a move,Now I'll try it,Play or pause,"+(vw>=360?'Analyze this line,':'')+'More for this lesson,'+(vw>=360?'Flip board,':'')+'Forward a move';   /* RE-KEYED batch 17 LY20 (pick A) */
-    L.say(!!f0&&ICON_ROW(f0.btns).join(',')===DEMO_ROW&&COUNT_ROW(f0.btns).length===(SHORT(vh)?0:2) /* #555: was (SHORT(vh)?0:2) - the triangles were the top row's; batch 18 LS14 (his C2): at 700 tall and up they are the row under the icon row again */,
-      geo+': in the demo the foot row is pick A\'s (LY20) - Back, Now I\'ll try it, Play, '+(vw>=360?'Analyze, ':'')+'⋯, '+(vw>=360?'Flip, ':'')+'then Forward LAST'+(SHORT(vh)?', and no previous or next lesson in the foot (the More sheet\'s under 700 tall)':', and the previous and next lesson under it (LS14)'),f0&&f0.btns.join(','));
+    L.say(!!f0&&ICON_ROW(f0.btns).join(',')===DEMO_ROW&&COUNT_OK(f0.btns,vh) /* #555: the triangles were the top row's; batch 18 LS14 (his C2): at 700 tall and up they are the row under the icon row again, and since LY21's gap the count between them is a button too */,
+      geo+': in the demo the foot row is pick A\'s (LY20) - Back, Now I\'ll try it, Play, '+(vw>=360?'Analyze, ':'')+'⋯, '+(vw>=360?'Flip, ':'')+'then Forward LAST'+(SHORT(vh)?', and no previous or next lesson in the foot (the More sheet\'s under 700 tall)':', and under it Previous lesson, Lesson 1 of N (choose a lesson) and Next lesson, in that order (LS14, LY21)'),f0&&f0.btns.join(','));
 
     // --- TC-LS-008: THE ASSERTION L.over() CANNOT MAKE. over() <= 0 above says the column ends at the
     // viewport; it says nothing about the 61px of it the fixed footer covers. Every laid-out control must end
@@ -811,8 +817,8 @@ L.run(async()=>{
       geo+': the practice board is '+Pr.w+' wide at left '+Pr.left+', top '+BOARD_TOP+(Pr.w===Dm.w?' - the SAME square as the demo\'s '+Dm.w+' (#547 (124): the progress strip no longer takes layout)':' - a different square from the demo\'s '+Dm.w),{measured:p0.board,want:Pr});
     L.say(p0.over.over<=0,geo+': nothing scrolls in practice either',p0.over);
     const fp=await footer(b);
-    L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Hints,Try again,Analyze this line,More for this lesson,Flip board' /* RE-KEYED batch 17 LY20 (pick A) */&&COUNT_ROW(fp.btns).length===(SHORT(vh)?0:2) /* #555: was (SHORT(vh)?0:2); batch 18 LS14: it is again */,
-      geo+': in practice the foot row drops the transport and reads Hints, Try again, Analyze, ⋯, Flip (LY20 pick A) - there is no demo to step through',fp&&fp.btns.join(','));
+    L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Hints,Try again,Analyze this line,More for this lesson,Flip board' /* RE-KEYED batch 17 LY20 (pick A) */&&COUNT_OK(fp.btns,vh) /* batch 18 LS14, and LY21's gap: the same three as in the demo */,
+      geo+': in practice the foot row drops the transport and reads Hints, Try again, Analyze, ⋯, Flip (LY20 pick A) - there is no demo to step through'+(SHORT(vh)?'':', and under it Previous lesson, Lesson 1 of N (choose a lesson) and Next lesson, in that order (LY21)'),fp&&fp.btns.join(','));
     const _fh=SHORT(vh)?FOOT_H_OF(vh):FOOT_H_FLOW;   /* batch 18 LS14: the demo's foot is read in another block; the same height and place, pinned to the same numbers */
     L.say(!!fp&&near(fp.h,_fh)&&fp.flow===!SHORT(vh)&&(fp.flow?near(fp.top,fp.bb):near(fp.bottom,vh)),geo+': and it is the same '+_fh+'px '+(SHORT(vh)?'bar pinned to the same place':'foot from the board\'s bottom ('+(fp&&fp.top)+' against '+(fp&&fp.bb)+')')+', so the screen does not jump when the phase changes',fp);
     const lo=await laidOut(b);

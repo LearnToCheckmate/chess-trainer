@@ -1,0 +1,49 @@
+# BR8 options.js | shipped chess.jsx 755976eac116 | patched copy 0573b3248280 | numbers 6ae07d87030a | 42 games
+
+## THE COPY WITH ITS SWITCHES OFF AGAINST THE SHIPPED FUNCTION: 2864 of 2864 graded moves equal in every field (53 of them carry a missed Brilliant, both sides), 0 differ
+
+## THE SHORTCUT CHECKED: option A graded over every move, 2864 of 2864 rows give the same grade, loss and missed Brilliant as the regrade of the moves that can change (12 of them differ only inside the gate's record: a move that was not Brilliant before the test either)
+
+## PLAYED BRILLIANTS UNDER EACH OPTION, against BR11's cand-APP.txt (chess.com's 33 kept, then extras)
+  A both tests (option 1): 32,5 (BR11 32,5) the same
+  B T1 only (option 2): 32,6 (BR11 32,6) the same
+  C T2 only (option 3): 32,9 (BR11 32,9) the same
+  D the rule as it is (option 4): 32,10 (BR11 32,10) the same
+  A+ both, T1 with the taken piece counted: 32,5 (BR11 32,5) the same
+  B+ T1 only, with the taken piece counted: 32,6 (BR11 32,6) the same
+
+## THE MISSED LIST UNDER EACH OPTION (his moves)
+option | drill positions | drill cards | marked by the review (games) | marked where the review grades his move Inaccuracy or worse (games) | leave the drill list | leave the marks | come in
+A both tests (option 1) | 31 | 28 | 25 (21) | 17 (14) | 8 | 6 | 1 (30.Qf6+ > Ng4, drill only)
+B T1 only (option 2) | 31 | 28 | 25 (21) | 17 (14) | 8 | 6 | 1 (30.Qf6+ > Ng4, drill only)
+C T2 only (option 3) | 38 | 33 | 31 (23) | 22 (16) | 0 | 0 | 0
+D the rule as it is (option 4) | 38 | 33 | 31 (23) | 22 (16) | 0 | 0 | 0
+A+ both, T1 with the taken piece counted | 28 | 25 | 22 (19) | 14 (12) | 11 | 9 | 1 (30.Qf6+ > Ng4, drill only)
+B+ T1 only, with the taken piece counted | 28 | 25 | 22 (19) | 14 (12) | 11 | 9 | 1 (30.Qf6+ > Ng4, drill only)
+
+## WHAT EACH TEST TAKES OUT, BY NAME
+A both tests (option 1):
+  1030379640 v kvigchess 18...Qxd7 (missed Nb5) MARKED | hang rf8 sac 2 | taking the rook on f8 wins 5 and gives back 9 (taker from d7) | engine line Nb5 Qb3 Bxf2+ Kd2 Qxd7 Rhf1 Bd4 Rac1
+  1035761290 v kvigchess 28...Nd3 (missed f5) drill only | hang nb4 sac 3 | taking the knight on b4 wins 3 and gives back 4 (taker from b5) | engine line f5 Re3 Nc2 Rc3 Nd4 Nxd4 exd4 Rd3
+  173897575624 v mahmoudkamel77 14.Be4 (missed Re4) MARKED | hang bh7 sac 3 | taking the bishop on h7 wins 3 and gives back 3 (taker from h8) | engine line Re4 Nh6 Bxh6 gxh6 Qd2 Kxh7 Rh4 Bf4
+  174087094684 v bono2 18.Bxg6 (missed Bg5) MARKED | hang bh7 sac 3 | taking the bishop on h7 wins 3 and gives back 9 (taker from h8) | engine line Bg5 f6 Qxg6 Qg7 Bh6 Qxh7 Qxh7+ Kxh7
+  174087094684 v bono2 21.Qh6+ (missed Rxe6) MARKED | hang rb1 sac 4 | taking the rook on b1 wins 5 and gives back 9 (taker from a2) | engine line Rxe6 Qxg5 Bxg5 Bxb1 Qxb1 Rf7 Rh6+ Kg8
+  174087094684 v bono2 22.Ra1 (missed Rxe6) MARKED | hang rb1 sac 4 | taking the rook on b1 wins 5 and gives back 9 (taker from a2) | engine line Rxe6 Rf6 Rxf6 Bxb1 Rf7 Qxf7 Nxf7 Kxf7
+  180000436342 v edsonsidney1 9...Ng3+ (missed Bg3) MARKED | hang ne4 sac 2 | taking the knight on e4 wins 3 and gives back 3 (taker from d3) | engine line Bg3 dxe4 Bxe5 Qxd8 Rxd8 Nc3 Be6 Kf3
+  186035936376 v MKarthill 21.Be4 (missed Qg3) drill only | hang bh7 sac 3 | taking the bishop on h7 wins 3 and gives back 3 (taker from g7) | engine line Qg3 Rh8 Qxg4+ Kf8 f5 Re8 Qh4 Re5
+C T2 only (option 3):
+  nothing
+A+ both, T1 with the taken piece counted:
+  1030379640 v kvigchess 18...Qxd7 (missed Nb5) MARKED | hang rf8 sac 2 | taking the rook on f8 wins 5 and gives back 9 (taker from d7) | engine line Nb5 Qb3 Bxf2+ Kd2 Qxd7 Rhf1 Bd4 Rac1
+  1035761290 v kvigchess 28...Nd3 (missed f5) drill only | hang nb4 sac 3 | taking the knight on b4 wins 3 and gives back 4 (taker from b5) | engine line f5 Re3 Nc2 Rc3 Nd4 Nxd4 exd4 Rd3
+  173897575624 v mahmoudkamel77 14.Be4 (missed Re4) MARKED | hang bh7 sac 3 | taking the bishop on h7 wins 3 and gives back 3 (taker from h8) | engine line Re4 Nh6 Bxh6 gxh6 Qd2 Kxh7 Rh4 Bf4
+  174087094684 v bono2 18.Bxg6 (missed Bg5) MARKED | hang bh7 sac 3 | taking the bishop on h7 wins 3 and gives back 9 (taker from h8) | engine line Bg5 f6 Qxg6 Qg7 Bh6 Qxh7 Qxh7+ Kxh7
+  174087094684 v bono2 21.Qh6+ (missed Rxe6) MARKED | hang rb1 sac 4 | taking the rook on b1 wins 5 and gives back 9 (taker from a2) | engine line Rxe6 Qxg5 Bxg5 Bxb1 Qxb1 Rf7 Rh6+ Kg8
+  174087094684 v bono2 22.Ra1 (missed Rxe6) MARKED | hang rb1 sac 4 | taking the rook on b1 wins 5 and gives back 9 (taker from a2) | engine line Rxe6 Rf6 Rxf6 Bxb1 Rf7 Qxf7 Nxf7 Kxf7
+  180000436342 v edsonsidney1 9...Ng3+ (missed Bg3) MARKED | hang ne4 sac 2 | taking the knight on e4 wins 3 and gives back 3 (taker from d3) | engine line Bg3 dxe4 Bxe5 Qxd8 Rxd8 Nc3 Be6 Kf3
+  184677084648 v ChessWizardMichel 6.Ba4 (missed dxe5) MARKED | hang bb5 sac 2 | taking the bishop on b5 wins 3 and gives back 2 (taker from c6) | engine line dxe5 cxb5 exf6 Qxf6 h3 Bxf3 Qxf3 Qxf3
+  184869895938 v Valdnei-CS 23...Rf8 (missed exf4) MARKED | hang qf6 sac 8 | taking the queen on f6 wins 9 and gives back 8 (taker from b2) | engine line exf4 Qc3 Qxc3 Bxc3 cxb3 axb3 Bc7 Rxf4
+  186035936376 v MKarthill 21.Be4 (missed Qg3) drill only | hang bh7 sac 3 | taking the bishop on h7 wins 3 and gives back 3 (taker from g7) | engine line Qg3 Rh8 Qxg4+ Kf8 f5 Re8 Qh4 Re5
+  186474370120 v WataGwaan76 15.c5 (missed cxd5) MARKED | hang ne5 sac 2 | taking the knight on e5 wins 3 and gives back 2 (taker from d6) | engine line cxd5 Nf6 Nxd7 Qxd7 dxe6 Qe7 Nc4 Ng4
+
+## AND OF HIS OPPONENTS' (not marked by the app): A 14, B 14, C 15, D 15, A+ 13, B+ 13

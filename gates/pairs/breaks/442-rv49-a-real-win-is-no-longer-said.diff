@@ -1,0 +1,18 @@
+diff --git a/chess.jsx b/chess.jsx
+index 485ff37c..a8c0b848 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1619,5 +1619,5 @@ function moveGist(pos,mv){
+       /* RV49: the exchange is counted to its end from its first capture too. 'wins the rook' stood on a knight that takes a rook and is taken back (22...Nxd6,
+          Nxd6), and 'wins the bishop' on a knight for a bishop that nets one pawn: when they can take back at a profit the price is part of the sentence. */
+-      if(capV-back>=1)D.push({r:90,s:back<=0?('wins the '+PNAME[cap.t]):mvVal<capV?('wins the '+PNAME[cap.t]+' for the '+PNAME[pc.t]):
++      if(capV-back>=1)D.push({r:90,s:back<=0?('takes the '+PNAME[cap.t]):mvVal<capV?('wins the '+PNAME[cap.t]+' for the '+PNAME[pc.t]):
+         mvVal===capV?((pc.t===cap.t?('trades the '+PNAME[cap.t]+'s off'):('trades the '+PNAME[pc.t]+' for the '+PNAME[cap.t]))+' and wins '+(capV-back===1?'a pawn':'material')):('takes the '+PNAME[cap.t])});
+       // #549 item (50), Amber: flags/amber-549-capture-that-gives-more-is-not-a-trade. A recaptured capture is a TRADE only
+@@ -2907,5 +2907,5 @@ function rtExch(X,post,M,V,F){try{
+   if(X.like)return {s:take,tail:tail||(X.lost===X.t?(', so the '+nm+'s are traded'):', so the trade is even')};
+   if(X.net>=2&&X.got.length&&X.gave.length&&(!F||(F.after.mate&&F.after.mate.side===M)||!F.after.line||X.net-F.after.line.net>=1))
+-    return {s:'wins '+(X.got.length===1?(V.P(Ot)+' '+PNAME[X.got[0]]):_matWords(X.got))+' for '+_matWords(X.gave),tail:''};
++    return {s:'takes '+(X.got.length===1?(V.P(Ot)+' '+PNAME[X.got[0]]):_matWords(X.got))+' for '+_matWords(X.gave),tail:''};
+   if(X.n>1&&tail)return {s:take,tail};
+   return {s:take+(X.got.length&&X.gave.length?(' and gets '+_matWords(X.got)+' for '+_matWords(X.gave)):X.got.length?(', '+_matWords(X.got)+' up on the trade'):(', '+_matWords(X.gave)+' down on the trade')),tail:''};

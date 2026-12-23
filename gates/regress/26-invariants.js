@@ -214,6 +214,7 @@
 // CONTROL-RECORD: 5f06797 2026-11-11 total=121 red=3 scope=trial:4b875403fa5a how=#550 antagonist A round 2 P1 (e856800), CT_INV_GEOS=kunal761: the tree before the stroke-aware equalisation (Learn and Review scaled by their stroke-less outline) read through the STROKE-AWARE instrument - TC-INV-02e red on puzzles, pz-solved and pz-rankup, ink Discover 18.15 and Review 18.67 against 16.5; on t52 (28378590a526) all green
 // CONTROL-RECORD: 5f06797 2026-11-11 total=171 red=6 scope=trial:455ff0ea4f3f how=#550 AUD-H01 (df7946d), CT_INV_GEOS=kunal730: the tree before the compact Home and before both icon fixes - the re-pinned home row count (1, not 3), TC-INV-03's set (no 16), TC-INV-01b's set (home-look 199.9x30 present) and TC-INV-02e on the three puzzle screens red; on t52 514 of 514 green over the default sweep
 // CONTROL-RECORD: 107530f 2026-11-11 total=121 red=3 scope=trial:1aaa8b5f2858 how=#550 answer a5, CT_INV_GEOS=kunal761: the tree before the equalised tab icons (ink 13.93..18.15) - the promoted TC-INV-02e tab-bar line red on the three screens of that geometry the walk reads it on, everything else green; the full gate on the a5 trial b19697cd53cb reads 514 pass, 0 fail
+// CONTROL-RECORD: 9a293efc 2026-12-23 total=172 red=1 scope=env:CT_INV_GEOS=kunal761,trial:e5a69f41f769 how=batch 18 B8 LY21's audit gap, the lesson count row's pin (19, 19, 32): the run head with the count box a plain box again (gates/pairs/breaks/557-430-lesson-count-a-plain-box-again.diff) - TC-INV-02c red, the pinned row missing in lesson-demo, lesson-practice and lesson-complete, every other line green; the real tree (trial 66c5a5c67ca8) 738/0 at all four sizes
 const L=require('../lib');
 const R=require('../drive/review');
 const P=require('../drive/play');
@@ -680,6 +681,16 @@ const PIN_ROWS=[
    vh:'short',
    at:['se/puzzles','se/pz-solved'],
    why:'Puzzle count row under the buttons on the 320 short phone (batch 18 LY24): the same row as the entry above, which carries the reason.'},
+  /* NEW PIN batch 18 B8, LY21's audit gap (jobs/the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19, auditGap_2026_12_23): the count box on
+     an upright lesson was a plain box and is a BUTTON that opens the lesson list now, as Puzzles' is, so it joins this row's population between Previous and Next lesson. The same
+     known shape as the Puzzles count row above: the arrows are the 19 triangles beside their word, the count is two text lines. WHAT IT MEASURES: the three lesson states this gate
+     visits (demo, practice, complete) at the 375 phones 700 tall and over, 19 / 32 / 19 at kunal730 and kunal761 alike (bundle 3a66da2ff9dd). WHAT IT DOES NOT: a 320 phone, where the
+     arrows lose their word and are icons - this gate's 320 phones are 540 and 568 tall and keep the whole row in the More sheet; and Tactics and Strategy, which are not among
+     this gate's screens. Gate 430 holds the count box itself on lessons and Strategy at every one of those sizes. */
+  {sig:'Lesson 1 of 92, Openings: choose a|Next lesson: Ruy López (Spanish)|Previous lesson (this is the first', h:{375:[19,19,32]}, spread:13,
+   vh:'tall',
+   at:['kunal730/lesson-demo','kunal730/lesson-practice','kunal730/lesson-complete'],
+   why:"Lesson count row under the buttons on a tall phone (LY21): the count's two text lines (32) between Previous and Next lesson's 19 triangles; the triangles are the size every arrow beside a word has (invariant 3's set)."},
   {sig:'Menu and settings|👋', h:{'*':[22,25]}, spread:3,
    at:['kunal730/home','se/home','short375/home'],
    why:'Home greeting row, and this one IS user-visible and hittable - the 46x46 home-menu button, glyph 22, whose centre elementFromPoint returns itself. The waving hand paints 25 against the menu glyph 22, at font size 13.33 against 20: the same shape as #347, a bare glyph left at a size chosen for something else.'},

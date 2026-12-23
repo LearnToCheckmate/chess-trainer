@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 485ff37c..0fdae47f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2788,5 +2788,5 @@ function exchRead(pos,mv,prev,next){try{
+   if(!pos||!mv||!prev||!prev.move||!prev.pos||prev.move.tr!==mv.tr||prev.move.tc!==mv.tc)return null;
+   const me=pos.turn,cap=pos.board[mv.tr][mv.tc];if(!cap||cap.c===me)return null;const fresh=prev.move.promo?cap.t:null;
+-  let run=prev.run;if(!run){const l=prev.pos.board[mv.tr][mv.tc]||(prev.move.epCap?{t:'p'}:null);if(prev.chain)return null;run=(l||fresh)?[{c:cap.c,t:l?l.t:null,g:(l?(SEEVAL[l.t]||0):0)+(prev.move.promo?((SEEVAL[prev.move.promo]||0)-1):0),p:prev.move.promo||null}]:[];}
++  let run=prev.chain?null:prev.run;if(!run){const l=prev.pos.board[mv.tr][mv.tc]||(prev.move.epCap?{t:'p'}:null);if(prev.chain)return null;run=(l||fresh)?[{c:cap.c,t:l?l.t:null,g:(l?(SEEVAL[l.t]||0):0)+(prev.move.promo?((SEEVAL[prev.move.promo]||0)-1):0),p:prev.move.promo||null}]:[];}
+   if(!run.length)return null;
+   let before=0;const got=[],gave=[];run.forEach((x,i)=>{const mine=x.c===me;before+=mine?x.g:-x.g;if(x.t)(mine?got:gave).push(i>0&&run[i-1].p?'p':x.t);});   // a queen just made is a pawn's worth

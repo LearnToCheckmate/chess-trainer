@@ -266,7 +266,6 @@
 353	352	raise	2026-12-23	557	build__1797783639411	LY27 merge: gate 422 joins the required set	-	f13559116d53
 354	353	raise	2026-12-23	557	build__1797783639411	BR10 (batch 18, B4): gate 417 - a chess.com Brilliant stays Brilliant at every review depth (rule E with the cap waived at +5)	-	7caf9b8f5940
 355	354	raise	2026-12-23	557	build__1797783639411	the merge of ON4 (gate 428) onto BR10 (gate 417): both rows kept, the floor rebuilt	-	f6941f50cf0a
-356	355	raise	2026-12-23	557	build__1797783639411	batch 18 LY26 and LY21 (B14): gate 433, what the app says after a move opens in the white bubble in Tactics, Puzzles and the drill, and the Tactics task shows whole lines	-	0f3396dc10d7
-357	356	raise	2026-12-23	557	build__1797783639411	batch 18 B14: gate 437, a hint opens in the white bubble on Puzzles, the drill and Tactics (PZ13, TS5)	-	8e01e8794100
-358	357	raise	2026-12-23	557	build__1797783639411	TS7 (batch 18, B14): gate 462, Tactics and Strategy reopen where he left off	-	de131c27fffb
-359	358	raise	2026-12-23	557	build__1797783639411	TS6 (batch 18, B14): gate 465, Tactics plays the win out on the seven motifs whose gain comes a move later	-	d283b70ca6ae
+358	355	raise	2026-12-23	557	build__1797783639411	LS12, LY21 and TS3 gaps (batch 18, B5 and B8), the app audit of 23 Dec: gates 429 (the sideways lesson with the real insets), 430 (the count boxes open their lists) and 431 (sideways Strategy eyes line whole) join the required set	-	d94a14b9afb3
+359	358	raise	2026-12-23	557	build__1797783639411	RV50 and RV49 (batch 18, B4): gate 442 - a review sentence says the promotion first and counts the whole exchange	-	25231b8de80e
+361	359	raise	2026-12-23	557	build__1797783639411	the merge of LY26 and LY21's task (gate 433) and of PZ13 and TS5 (gate 437), batch 18 B14, onto the run head c60f5827	-	b54473901166
