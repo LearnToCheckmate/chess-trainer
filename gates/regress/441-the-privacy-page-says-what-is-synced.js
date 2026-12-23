@@ -16,7 +16,8 @@
 //  THE APP ITSELF, signed in on a recording stand-in for the cloud (no live service is ever called):
 //  (g) what it really sends to the account is all on the page, and the linked usernames are among it;
 //  (h) the Sign out sheet says the usernames he linked or follows and his coach games stay in the account, and that only imported games and game reviews are on this
-//      device; (i) its words are whole, on screen and 12px or more, and both its buttons can be reached, at his phone, the small phone and sideways;
+//      device; (i) its words are whole, on screen and 12px or more, its three sentences start on one left edge, and both its buttons can be reached, at his phone, the small
+//      phone and sideways;
 //  (j) the page is readable there: no sideways scrolling, every line of the two lists painted, 12px or more; (k) zero app errors.
 // THE ENGINE BRANCH: nothing here asks an engine for anything; ct_pool '3' keeps the review pool off.
 // CT_PRIVACY and CT_INDEX name another copy of the page or of index.html (the controls). CT_G441_ONLY=lists runs (a)-(f) alone, with no browser window opened for the app.
@@ -95,6 +96,8 @@ L.run(async()=>{
     L.say(t1&&t2&&/Chess\.com and Lichess names you linked or follow/.test(keep)&&/coach games and their notes/.test(keep)&&/ratings/.test(keep)&&/imported games/.test(dev)&&/game reviews/.test(dev)&&dev.indexOf('linked')<0&&dev.indexOf('username')<0,'TC-AC6h '+T+'the Sign out sheet says what stays in the account and what is only on this device ("'+(keep||w).slice(0,150)+'" / "'+dev.slice(0,110)+'")',{t1,t2,w});
     const bad=(c?c.parts:[]).filter(p=>!p.onTop||p.cut||p.fs<12||p.l<ins[2]-0.5||p.r>c.vw-ins[3]+0.5||p.b>c.vh-ins[1]+0.5||p.t<ins[0]-0.5);
     L.say(!!c&&c.parts.length>=4&&bad.length===0&&c.btns.length===2&&c.btns.every(x=>x.onTop&&x.b<=c.vh-ins[1]+0.5),'TC-AC6i '+T+'its words are whole and readable and both buttons can be reached ('+(c?c.parts.length+' lines, '+c.btns.map(x=>x.x).join(' and '):'no sheet')+(bad.length?'; not whole: '+bad.map(p=>'"'+p.x.slice(0,40)+'"').join(', '):'')+')',{bad,btns:c&&c.btns});
+    const edge=(c?c.parts:[]).filter(p=>/^(Remove my data|Stays in your account:|Only on this device:)/.test(p.x)).map(p=>p.l);
+    L.say(edge.length===3&&Math.max(...edge)-Math.min(...edge)<=1,'TC-AC6i '+T+'its three sentences start on one left edge ('+edge.join(', ')+')',edge);
     L.say(b.errs.length===0,'TC-AC6k '+T+'zero app errors',b.errs.slice(0,3));
     const url=PAGE===path.join(ROOT,'privacy.html')?b.url+'privacy.html':'file://'+PAGE;await b.page.goto(url,{waitUntil:'load'});await b.settle(300);
     const pg=await b.page.evaluate(()=>{const li=[...document.querySelectorAll('ul[data-list] li')];const small=li.filter(e=>parseFloat(getComputedStyle(e).fontSize)<12).length;const out=li.filter(e=>{const q=e.getBoundingClientRect();return !(q.width>40&&q.height>10&&q.left>=-0.5&&q.right<=innerWidth+0.5);}).length;return {n:li.length,small,out,sw:document.documentElement.scrollWidth,vw:innerWidth};});
