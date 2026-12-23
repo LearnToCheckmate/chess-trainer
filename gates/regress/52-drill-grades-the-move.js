@@ -93,7 +93,7 @@ const verdict=(b)=>b.page.evaluate(async()=>{
   const inside=(q)=>{const o=el.getBoundingClientRect();return !!q&&q.top>=o.top-0.5&&q.bottom<=o.bottom+0.5&&q.top>=-0.5&&q.bottom<=innerHeight+0.5;};
   const atRest=inside(lastRect());
   /* RE-KEYED batch 18 B2 (LY24, his Desk 248 B: at 320x568 the mistakes drill's task folds to one line, so the message floating over it has ONE line's
-     window, 38 tall where it was 74): the sentence scrolls in the box's INNER text box ([data-ct="pz-msg-text"], overflow-y auto; the outer box is
+     window, 44 tall where it was 74; 38 on trial 296b0890e157, before the card took the more tap's height): the sentence scrolls in the box's INNER text box ([data-ct="pz-msg-text"], overflow-y auto; the outer box is
      overflow hidden at exactly the reserve), so C7b and C7c read THAT box where it is the one that overflows - the outer box read 'sh 36 v ch 36,
      nothing overflows' with two lines out of sight, C7b passing over nothing and C7c scrolling a box that does not scroll (90/2 on trial
      296b0890e157; the inner box 22 tall holding 65, the last character painted once IT is scrolled). The lines' words are unchanged. */
