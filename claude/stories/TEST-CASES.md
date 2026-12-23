@@ -3091,3 +3091,14 @@ the day's edge is his midnight. Its controls are the breaks of gates/pairs/jobs/
 | id | story | what it asserts |
 |---|---|---|
 | TC-PZ17 | US-R310 | Gate 500. (a) The first solve of the day counts: Solved!, a streak of 1, one solve's XP, one step of the day. (b) Solved again nine times with Reset, each says 'Practice run: already counted today.' and adds nothing, and there is no On a Roll badge; (c) opened again with Previous or in Free play it is practice too. (d) Other puzzles count. (e) A wrong try in a practice run leaves the streak. (f) At 8.30 in the evening and at two minutes to midnight in New York it is still practice; two minutes after midnight it counts again. (g) Finished first with the answer shown: no rank, its XP and streak; again the same day, practice. (h) An online puzzle follows the same rule. (i) Two phones on one account share the day's puzzles. (j) The line is whole in its bubble and the board stays. 375x761 with his insets runs all of it; 320x568, 812x375 with his real side insets and 1280x800 a, one replay and j. |
+
+## Registered at batch 18 from the gate's own source - the strip of moves in Review takes a tap over 44 points
+
+LY34, jobs/reviews-moves-strip-reaches-44-on-the-ipad-and-sideways-2026-12-23. The record came from gate 475's own list, which counted only the box of the move itself: 36 points on an iPad and
+42 sideways. The two clear bands over and under the strip (batch 16, TC-R555b3m to q, gate 325) hand a tap on to the move in their column, so a finger had 47 and 53 all along. The app is
+unchanged; the list counts the bands now, and these lines ask with real taps. Their control is the break of gates/pairs/jobs/reviews-moves-strip-reaches-44-on-the-ipad-and-sideways-2026-12-23.json,
+the strip without its bands.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-LY34 | US-R286 | Gate 475, block `strip`, at 820x1180, 1180x820, 812x375 with his insets and 375x761, on 7.Qb3 of a game of his own: (a) the strip shows at least three whole moves, 7.Qb3 the current one; (b) the move after it goes on the board from a tap over at least 44 points, up and down from its middle, asked half a point at a time; (c) a press of the mouse 21.5 above and 21.5 below the middle of the move before and of the move after puts that move on the board. The board is where it was and as big (TC-LY31k). |
