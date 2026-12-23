@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 72243eeb..a4e97e10 100644
+index b51cdfa7..2581f5f5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19543,5 +19543,5 @@ function AppMain(){
+@@ -19562,5 +19562,5 @@ function AppMain(){
                    {_whyCorner&&(<button data-ct="rev-why-graph" onClick={()=>setRevWhyGraph(v=>!v)} aria-label={_whyGraph?'Show the explanation':'Show the graph while the explanation is coming'} aria-pressed={_whyGraph} title={_whyGraph?'Show the explanation':'Show the graph'} style={{position:'absolute',right:-6,top:0,width:44,height:44,zIndex:3,padding:0,margin:0,border:'none',background:'transparent',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:INK}}><span style={{width:32,height:32,borderRadius:9,display:'flex',alignItems:'center',justifyContent:'center',background:_whyGraph?'rgba(29,79,145,.16)':'rgba(0,0,0,.06)',border:'1px solid '+(_whyGraph?'rgba(29,79,145,.6)':'rgba(0,0,0,.25)')}}><AppIcon name="graph" size={18} sw={2.2}/></span></button>)}
                    {bestLineSan&&showBest&&(<MoreRow data-ct="rev-bestline" className="scroll" style={{flex:'0 0 auto',display:'flex',alignItems:'baseline',gap:7,fontSize:'clamp(13px,2.8vw,14.5px)',whiteSpace:'nowrap',overflowX:'auto',overflowY:'hidden'}}><b style={{flex:'0 0 auto',fontWeight:800,color:SOFT}}>best line</b><span style={{flex:'0 0 auto',color:BLUE,fontWeight:700,fontFamily:'ui-monospace,Menlo,monospace'}}>{sanTx(bestLineSan)}</span></MoreRow>)}
 -                  {bestLineSan&&!showBest&&playWhy&&(<div data-ct="rev-bestline" style={tx}><b style={{fontWeight:800,color:SOFT}}>Played out: </b><span data-ct="rev-playwhy">{sanTx(playWhy,true)}</span></div>)}

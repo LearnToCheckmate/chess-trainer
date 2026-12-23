@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 72243eeb..0a9f549f 100644
+index b51cdfa7..3805e43b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14073,5 +14073,5 @@ function AppMain(){
+@@ -14082,5 +14082,5 @@ function AppMain(){
      const r=sh.getBoundingClientRect(),br=bd.getBoundingClientRect(),foot=(row?row.getBoundingClientRect().top:window.innerHeight)-4;
      const top=Math.ceil((br.bottom+WHY_TAIL)*2-0.02)/2,room=Math.max(0,Math.floor(foot-br.bottom-WHY_TAIL)),more=gradeMore();
 -    const mv=review&&review.plies[ply-1]&&review.plies[ply-1].move;const tail=mv?Math.round(Math.max(20,Math.min(r.width-20,br.left+((flip?7-mv.tc:mv.tc)+0.5)*br.width/8-r.left))*2)/2:20;

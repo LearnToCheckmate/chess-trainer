@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 72243eeb..e099ebbd 100644
+index b51cdfa7..728613ef 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14072,5 +14072,5 @@ function AppMain(){
+@@ -14081,5 +14081,5 @@ function AppMain(){
    useLayoutEffect(()=>{if(!revGradeOpen)return;try{const sh=gradeRef.current,bd=boardRef.current,row=document.querySelector('[data-ct="rev-toolbar"] [data-ct="rev-row1"]');if(!sh||!bd)return;
      const r=sh.getBoundingClientRect(),br=bd.getBoundingClientRect(),foot=(row?row.getBoundingClientRect().top:window.innerHeight)-4;
 -    const top=Math.ceil((br.bottom+WHY_TAIL)*2-0.02)/2,room=Math.max(0,Math.floor(foot-br.bottom-WHY_TAIL)),more=gradeMore();
