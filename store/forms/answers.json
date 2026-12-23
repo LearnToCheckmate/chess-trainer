@@ -1,0 +1,1552 @@
+{
+ "about": "What to answer in the forms of Google Play and the App Store, with the code that makes each answer true. WB9, batch 18 #557, B15. {address}, {email} and {seller} come from app-settings.json. An answer takes its proof from the sentences of the privacy page it names (store/pages/proof.tsv), or brings its own.",
+ "typesFrom": {
+  "google": "https://developer.android.com/privacy-and-security/declare-data-use",
+  "apple": "https://developer.apple.com/app-store/app-privacy-details/"
+ },
+ "his": [
+  {
+   "id": "email",
+   "ask": "Your support email and the name of the seller. Both stores show them.",
+   "pick": "",
+   "where": "app-settings.json, \"email\" and \"seller\""
+  },
+  {
+   "id": "age",
+   "ask": "The youngest age the app is meant for.",
+   "pick": "13",
+   "where": "the privacy page, Google's target audience, Apple's age rating"
+  },
+  {
+   "id": "account",
+   "ask": "A Google account only for the stores' reviewers, without two-step sign-in: its name and password.",
+   "pick": "",
+   "where": "the review notes; never in this folder, which everybody can read"
+  },
+  {
+   "id": "billing",
+   "ask": "Is billing on for the project of your Gemini key? Look in Google AI Studio under API keys.",
+   "pick": "Yes",
+   "where": "Google's data safety form: with billing off, photos and questions are \"shared\""
+  },
+  {
+   "id": "trader",
+   "ask": "Are you a trader in the European Union? A trader's address, phone and email are shown in the store there.",
+   "pick": "No, as long as nothing is sold",
+   "where": "both stores' accounts"
+  },
+  {
+   "id": "protect",
+   "ask": "Do you confirm that Google and Stripe protect the data at least as well as your privacy page says? Apple asks you to.",
+   "pick": "Yes",
+   "where": "the privacy page, the sentence before \"There are no ads\""
+  },
+  {
+   "id": "leftover",
+   "ask": "Shall Firebase's own helper \"Delete User Data\" remove the two things that stay behind when somebody deletes an account?",
+   "pick": "Yes",
+   "where": "the Firebase console: about ten clicks, no code"
+  },
+  {
+   "id": "days",
+   "ask": "Within how many days do you delete an account when somebody asks by email?",
+   "pick": "30",
+   "where": "the delete page"
+  },
+  {
+   "id": "chat",
+   "ask": "Report and Block, the yes before Gemini, and Gemini under 18: the three questions of 23 December.",
+   "pick": "",
+   "where": "the answers marked with a clock below change with yours"
+  }
+ ],
+ "sections": [
+  {
+   "id": "google-data",
+   "store": "Google Play",
+   "title": "Data safety",
+   "where": "Play Console, your app, App content, Data safety",
+   "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "intro": "Google's list of data types was opened on developer.android.com/privacy-and-security/declare-data-use. The rules of the form were read through the search tool. Go through the form from top to bottom.",
+   "answers": [
+    {
+     "id": "g-collect",
+     "q": "Does your app collect or share any of the required user data types?",
+     "a": "Yes",
+     "why": "An account keeps data in the cloud. Without an account nothing is collected.",
+     "privacy": [
+      "prog-what",
+      "short-free"
+     ]
+    },
+    {
+     "id": "g-transit",
+     "q": "Is all of the user data collected by your app encrypted in transit?",
+     "a": "Yes",
+     "why": "Every address the app talks to is asked by https.",
+     "privacy": [
+      "sec-https"
+     ]
+    },
+    {
+     "id": "g-create",
+     "q": "Which methods of account creation does your app support?",
+     "a": "OAuth",
+     "why": "The only way in is Sign in with Google.",
+     "privacy": [
+      "acct-choice"
+     ]
+    },
+    {
+     "id": "g-delurl",
+     "q": "Delete account URL",
+     "a": "{address}delete-account.html",
+     "why": "The page has the steps, what is deleted, and what is kept and for how long.",
+     "privacy": [
+      "del-how"
+     ],
+     "copy": true
+    },
+    {
+     "id": "g-partial",
+     "q": "Do you provide a way for users to request that some or all of their data is deleted, without requiring them to delete their account?",
+     "a": "Yes",
+     "why": "The same page has a part \"Remove something and keep your account\".",
+     "privacy": [
+      "dev-remove",
+      "near-remove"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "aria-label=\"Manage accounts\"",
+       "an account and its games are removed in Review"
+      ]
+     ]
+    },
+    {
+     "id": "g-loc",
+     "q": "Location: Approximate location",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "detail": "Only when a player turns on Play nearby. Other players see it because the player chose to be found.",
+     "types": [
+      "Approximate location"
+     ],
+     "kinds": [
+      "nearby"
+     ],
+     "privacy": [
+      "near-what",
+      "near-where"
+     ]
+    },
+    {
+     "id": "g-locp",
+     "q": "Location: Precise location",
+     "a": "No",
+     "why": "The position is rounded to about 11 km on the device, before anything is sent.",
+     "types": [
+      "Precise location"
+     ],
+     "kinds": [
+      "nearby"
+     ],
+     "privacy": [
+      "near-what"
+     ]
+    },
+    {
+     "id": "g-name",
+     "q": "Personal info: Name",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purposes: App functionality, Account management.",
+     "detail": "The name of the Google account. The people a player meets see it.",
+     "types": [
+      "Name"
+     ],
+     "kinds": [
+      "identity",
+      "games",
+      "quickmatch",
+      "tournaments",
+      "friends",
+      "nearby"
+     ],
+     "privacy": [
+      "id-what",
+      "id-seen",
+      "game-what",
+      "mm-what",
+      "to-what"
+     ]
+    },
+    {
+     "id": "g-mail",
+     "q": "Personal info: Email address",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: Account management.",
+     "detail": "From Google at sign-in. No other player sees it.",
+     "types": [
+      "Email address"
+     ],
+     "kinds": [
+      "identity"
+     ],
+     "privacy": [
+      "id-what",
+      "id-seen"
+     ]
+    },
+    {
+     "id": "g-uid",
+     "q": "Personal info: User IDs",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purposes: App functionality, Account management.",
+     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames.",
+     "types": [
+      "User IDs"
+     ],
+     "kinds": [
+      "identity",
+      "friends",
+      "progress",
+      "counts"
+     ],
+     "privacy": [
+      "id-what",
+      "fr-what",
+      "sync-handle",
+      "sync-names",
+      "cnt-what"
+     ]
+    },
+    {
+     "id": "g-pers",
+     "q": "Personal info: Address, Phone number, Race and ethnicity, Political or religious beliefs, Sexual orientation, Other info",
+     "a": "No",
+     "why": "The app never asks for any of these.",
+     "types": [
+      "Address",
+      "Phone number",
+      "Race and ethnicity",
+      "Political or religious beliefs",
+      "Sexual orientation",
+      "Other info"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "type=\"tel\"|navigator.contacts|street-address|birthdate",
+       "no box and no permission for them"
+      ]
+     ]
+    },
+    {
+     "id": "g-fin",
+     "q": "Financial info: User payment info, Purchase history, Credit score, Other financial info",
+     "a": "No",
+     "why": "Nothing is on sale. This changes on the day Pro goes on sale.",
+     "types": [
+      "User payment info",
+      "Purchase history",
+      "Credit score",
+      "Other financial info"
+     ],
+     "kinds": [
+      "payments"
+     ],
+     "privacy": [
+      "pay-now",
+      "pay-what"
+     ]
+    },
+    {
+     "id": "g-health",
+     "q": "Health and fitness: Health info, Fitness info",
+     "a": "No",
+     "why": "The app has nothing to do with health.",
+     "types": [
+      "Health info",
+      "Fitness info"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "HealthKit|DeviceMotionEvent|googlefit",
+       "no such data is read"
+      ]
+     ]
+    },
+    {
+     "id": "g-msg",
+     "q": "Messages: Other in-app messages",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "detail": "The chat of an online game. Only the two players can read it.",
+     "types": [
+      "Other messages"
+     ],
+     "kinds": [
+      "games"
+     ],
+     "privacy": [
+      "game-what",
+      "game-seen"
+     ],
+     "his": "chat"
+    },
+    {
+     "id": "g-msgno",
+     "q": "Messages: Emails, SMS or MMS",
+     "a": "No",
+     "why": "The app reads neither.",
+     "types": [
+      "Emails",
+      "SMS or MMS"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "sms:|OTPCredential",
+       "no such data is read"
+      ]
+     ]
+    },
+    {
+     "id": "g-photo",
+     "q": "Photos and videos: Photos",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "detail": "A photo of a board that a player sends to be read, and the profile photo from Google. The board photo goes to Google's Gemini, which works for us: \"Shared\" stays no only while billing is on for the key.",
+     "types": [
+      "Photos"
+     ],
+     "kinds": [
+      "photos",
+      "identity"
+     ],
+     "privacy": [
+      "scan-what",
+      "scan-where",
+      "scan-long",
+      "id-what"
+     ],
+     "his": "billing"
+    },
+    {
+     "id": "g-video",
+     "q": "Photos and videos: Videos. Audio files: Voice or sound recordings",
+     "a": "No",
+     "why": "A video call goes straight from one player's device to the other's, encrypted between the two, and is not recorded. Nobody else can see or hear it.",
+     "types": [
+      "Videos",
+      "Voice or sound recordings"
+     ],
+     "kinds": [
+      "calls"
+     ],
+     "privacy": [
+      "call-what",
+      "call-ip"
+     ]
+    },
+    {
+     "id": "g-files",
+     "q": "Audio files: Music files, Other audio files. Files and docs. Calendar",
+     "a": "No",
+     "why": "The app reads none of them.",
+     "types": [
+      "Music files",
+      "Other audio files",
+      "Files and docs",
+      "Calendar"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "showOpenFilePicker|accept=\"audio|text/calendar",
+       "the only file a player can pick is a picture"
+      ]
+     ]
+    },
+    {
+     "id": "g-contacts",
+     "q": "Contacts",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "detail": "The careful answer: the phone's address book is never read, but the app keeps who a player's friends in the app are.",
+     "types": [
+      "Contacts"
+     ],
+     "kinds": [
+      "friends"
+     ],
+     "privacy": [
+      "fr-what",
+      "fr-seen"
+     ]
+    },
+    {
+     "id": "g-act",
+     "q": "App activity: App interactions",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purposes: App functionality, Personalization.",
+     "detail": "The lessons finished, the days in a row, and how many photos and questions were sent on a day.",
+     "types": [
+      "App interactions"
+     ],
+     "kinds": [
+      "progress",
+      "counts"
+     ],
+     "privacy": [
+      "sync-lessons",
+      "sync-daily",
+      "cnt-what"
+     ]
+    },
+    {
+     "id": "g-ugc",
+     "q": "App activity: Other user-generated content",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "detail": "Notes on coach games, Ask why questions, names of tournaments. Questions go to Google's Gemini, as photos do.",
+     "types": [
+      "Other user-generated content"
+     ],
+     "kinds": [
+      "progress",
+      "questions",
+      "tournaments"
+     ],
+     "privacy": [
+      "sync-coachgames",
+      "ask-what",
+      "to-what"
+     ],
+     "his": "billing"
+    },
+    {
+     "id": "g-other",
+     "q": "App activity: Other actions",
+     "a": "Yes",
+     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purposes: App functionality, Personalization.",
+     "detail": "Game play: puzzles solved, game statistics, saved positions, the moves of online games.",
+     "types": [
+      "Other actions"
+     ],
+     "kinds": [
+      "progress",
+      "games"
+     ],
+     "privacy": [
+      "sync-puzzles",
+      "sync-stats",
+      "sync-cards",
+      "game-what"
+     ]
+    },
+    {
+     "id": "g-actno",
+     "q": "App activity: In-app search history, Installed apps. Web browsing",
+     "a": "No",
+     "why": "What a player types in a search box is not kept. The other two are not read.",
+     "types": [
+      "In-app search history",
+      "Installed apps",
+      "Web browsing"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "getInstalledRelatedApps",
+       "installed apps are not read"
+      ]
+     ]
+    },
+    {
+     "id": "g-perf",
+     "q": "App info and performance: Crash logs, Diagnostics, Other app performance data",
+     "a": "No",
+     "why": "No report leaves the device.",
+     "types": [
+      "Crash logs",
+      "Diagnostics",
+      "Other app performance data"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "const LOG_ENDPOINT = \"\";",
+       "the place such reports would go to is empty"
+      ],
+      [
+       "none",
+       "chess.jsx index.html sw.js functions/index.js",
+       "firebase-analytics|firebase-performance|crashlytics|sentry",
+       "no tool that would send them"
+      ]
+     ]
+    },
+    {
+     "id": "g-ids",
+     "q": "Device or other IDs",
+     "a": "No",
+     "why": "The app reads no device ID and no advertising ID.",
+     "types": [
+      "Device or other IDs"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "AdvertisingId|getInstallations|firebase-installations|navigator.usb",
+       "no ID of a device is made or read"
+      ],
+      [
+       "code",
+       "index.html",
+       "import(\"https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js\")",
+       "the last of the four Firebase parts that are loaded: app, sign-in, database, server"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google-content",
+   "store": "Google Play",
+   "title": "App content and store settings",
+   "where": "Play Console, your app, App content",
+   "url": "https://support.google.com/googleplay/android-developer/answer/9859455",
+   "read": "2026-12-23",
+   "how": "read through the search tool",
+   "intro": "The other questions Google asks before the first release.",
+   "answers": [
+    {
+     "id": "gc-privacy",
+     "q": "Privacy policy URL",
+     "a": "{address}privacy.html",
+     "why": "A public page, open to everyone.",
+     "privacy": [
+      "intro"
+     ],
+     "copy": true
+    },
+    {
+     "id": "gc-access",
+     "q": "App access",
+     "a": "All or some functionality is restricted",
+     "why": "Most of the app works without signing in. Online play, friends, nearby, tournaments, the board scan and Ask why need a Google account. Give the reviewers' account and the review notes below.",
+     "privacy": [
+      "meet-signedin"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "const SIGN_ASK={scan:'Sign in to scan a board'",
+       "what asks for a sign-in"
+      ]
+     ],
+     "his": "account"
+    },
+    {
+     "id": "gc-ads",
+     "q": "Ads: does your app contain ads?",
+     "a": "No",
+     "why": "The app shows no ads. A lesson's video is YouTube's own player, and only after a tap.",
+     "privacy": [
+      "svc-none",
+      "svc-youtube"
+     ]
+    },
+    {
+     "id": "gc-adid",
+     "q": "Advertising ID: does your app use it?",
+     "a": "No",
+     "why": "Nothing in the app reads it.",
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "AdvertisingId",
+       "not in the app"
+      ]
+     ]
+    },
+    {
+     "id": "gc-target",
+     "q": "Target audience: age groups",
+     "a": "13 to 15, 16 to 17, 18 and over",
+     "why": "A learning app for everyone from 13. With a younger group Google's Families rules would apply.",
+     "privacy": [
+      "kids"
+     ],
+     "his": "age",
+     "pick": true
+    },
+    {
+     "id": "gc-rate",
+     "q": "Content rating: the facts to answer from",
+     "a": "Players can talk to each other: yes, in the chat and in video calls. Players can share where they are: yes, a rough area, if they turn it on. Players can buy digital things: no. The app opens any web page: no. Violence, fear, sex, bad language, drugs, gambling: none.",
+     "why": "The questions themselves can only be read in the Play Console.",
+     "privacy": [
+      "game-what",
+      "call-what",
+      "near-what",
+      "pay-now"
+     ],
+     "his": "chat",
+     "copy": true
+    },
+    {
+     "id": "gc-cat",
+     "q": "Type and category",
+     "a": "Game, Board",
+     "why": "My pick. \"Education\" is the other fit.",
+     "proof": [
+      [
+       "code",
+       "manifest.webmanifest",
+       "\"games\",\\n    \"education\"",
+       "what the app says about itself today"
+      ]
+     ],
+     "pick": true
+    },
+    {
+     "id": "gc-none",
+     "q": "News app, Government app, Financial features, Health features",
+     "a": "No to each",
+     "why": "The app is about chess.",
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "loan|cryptocurrency|newsletter",
+       "nothing of the kind"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "apple-privacy",
+   "store": "Apple",
+   "title": "App Privacy",
+   "where": "App Store Connect, your app, App Privacy",
+   "url": "https://developer.apple.com/app-store/app-privacy-details/",
+   "read": "2026-12-23",
+   "how": "opened",
+   "intro": "Tick every kind that says Yes. Apple then asks the same three things for each: linked, tracking, purpose.",
+   "answers": [
+    {
+     "id": "a-first",
+     "q": "Do you or your third-party partners collect data from this app?",
+     "a": "Yes, we collect data from this app",
+     "why": "An account keeps data in the cloud.",
+     "privacy": [
+      "prog-what"
+     ]
+    },
+    {
+     "id": "a-track",
+     "q": "Tracking, for every kind",
+     "a": "No",
+     "why": "Nothing is joined with data of other companies, and there are no ads.",
+     "privacy": [
+      "short-ads",
+      "svc-none"
+     ]
+    },
+    {
+     "id": "a-name",
+     "q": "Contact Info: Name",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "types": [
+      "Name"
+     ],
+     "kinds": [
+      "identity",
+      "games",
+      "quickmatch",
+      "tournaments",
+      "friends",
+      "nearby"
+     ],
+     "privacy": [
+      "id-what",
+      "id-seen",
+      "mm-what",
+      "to-what"
+     ]
+    },
+    {
+     "id": "a-mail",
+     "q": "Contact Info: Email Address",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "types": [
+      "Email Address"
+     ],
+     "kinds": [
+      "identity"
+     ],
+     "privacy": [
+      "id-what"
+     ]
+    },
+    {
+     "id": "a-cno",
+     "q": "Contact Info: Phone Number, Physical Address, Other User Contact Info",
+     "a": "No",
+     "why": "The app never asks for them.",
+     "types": [
+      "Phone Number",
+      "Physical Address",
+      "Other User Contact Info"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "type=\"tel\"|street-address",
+       "no box for them"
+      ]
+     ]
+    },
+    {
+     "id": "a-hf",
+     "q": "Health & Fitness: Health, Fitness",
+     "a": "No",
+     "why": "The app has nothing to do with health.",
+     "types": [
+      "Health",
+      "Fitness"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "HealthKit|DeviceMotionEvent",
+       "no such data is read"
+      ]
+     ]
+    },
+    {
+     "id": "a-fin",
+     "q": "Financial Info: Payment Info, Credit Info, Other Financial Info",
+     "a": "No",
+     "why": "Nothing is on sale. And where a payment service takes the card outside the app, Apple says it is not collected.",
+     "types": [
+      "Payment Info",
+      "Credit Info",
+      "Other Financial Info"
+     ],
+     "kinds": [
+      "payments"
+     ],
+     "privacy": [
+      "pay-now",
+      "pay-what"
+     ]
+    },
+    {
+     "id": "a-locp",
+     "q": "Location: Precise Location",
+     "a": "No",
+     "why": "Apple calls a position precise from three decimal places. The app sends one.",
+     "types": [
+      "Precise Location"
+     ],
+     "kinds": [
+      "nearby"
+     ],
+     "privacy": [
+      "near-what"
+     ]
+    },
+    {
+     "id": "a-loc",
+     "q": "Location: Coarse Location",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "detail": "Only when a player turns on Play nearby.",
+     "types": [
+      "Coarse Location"
+     ],
+     "kinds": [
+      "nearby"
+     ],
+     "privacy": [
+      "near-what",
+      "near-where"
+     ]
+    },
+    {
+     "id": "a-sens",
+     "q": "Sensitive Info",
+     "a": "No",
+     "why": "The app never asks for it.",
+     "types": [
+      "Sensitive Info"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "religion|ethnicity|FaceDetector",
+       "nothing of the kind"
+      ]
+     ]
+    },
+    {
+     "id": "a-cont",
+     "q": "Contacts",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "detail": "The careful answer: the phone's contacts are never read, but Apple counts a \"social graph\", and the app keeps who a player's friends are.",
+     "types": [
+      "Contacts"
+     ],
+     "kinds": [
+      "friends"
+     ],
+     "privacy": [
+      "fr-what",
+      "fr-seen"
+     ]
+    },
+    {
+     "id": "a-msg",
+     "q": "User Content: Emails or Text Messages",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "detail": "The chat of an online game.",
+     "types": [
+      "Emails or Text Messages"
+     ],
+     "kinds": [
+      "games"
+     ],
+     "privacy": [
+      "game-what"
+     ],
+     "his": "chat"
+    },
+    {
+     "id": "a-photo",
+     "q": "User Content: Photos or Videos",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "detail": "The profile photo from Google, and a photo of a board that a player sends to be read. We do not keep that one, but Google keeps it for 55 days, which Apple counts.",
+     "types": [
+      "Photos or Videos"
+     ],
+     "kinds": [
+      "photos",
+      "identity"
+     ],
+     "privacy": [
+      "scan-what",
+      "scan-where",
+      "scan-long",
+      "id-what"
+     ]
+    },
+    {
+     "id": "a-audio",
+     "q": "User Content: Audio Data",
+     "a": "No",
+     "why": "A video call goes straight from one device to the other and is not recorded.",
+     "types": [
+      "Audio Data"
+     ],
+     "kinds": [
+      "calls"
+     ],
+     "privacy": [
+      "call-what",
+      "call-ip"
+     ]
+    },
+    {
+     "id": "a-game",
+     "q": "User Content: Gameplay Content",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purposes: App Functionality, Product Personalization.",
+     "detail": "Puzzles solved, statistics, saved positions, coach games, online games, and the waiting list of Quick match.",
+     "types": [
+      "Gameplay Content"
+     ],
+     "kinds": [
+      "progress",
+      "games",
+      "quickmatch"
+     ],
+     "privacy": [
+      "sync-puzzles",
+      "sync-stats",
+      "sync-cards",
+      "sync-coachgames",
+      "game-what",
+      "mm-what"
+     ]
+    },
+    {
+     "id": "a-supp",
+     "q": "User Content: Customer Support",
+     "a": "No",
+     "why": "There is no support form in the app. People write an email.",
+     "types": [
+      "Customer Support"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "const FB_CLOUD_SEND = false;",
+       "the feedback box sends nothing"
+      ]
+     ]
+    },
+    {
+     "id": "a-ucont",
+     "q": "User Content: Other User Content",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "detail": "Ask why questions, names of tournaments, notes on coach games.",
+     "types": [
+      "Other User Content"
+     ],
+     "kinds": [
+      "questions",
+      "tournaments",
+      "progress"
+     ],
+     "privacy": [
+      "ask-what",
+      "ask-long",
+      "to-what",
+      "sync-coachgames"
+     ]
+    },
+    {
+     "id": "a-hist",
+     "q": "Browsing History. Search History",
+     "a": "No",
+     "why": "The app sees no other website, and what a player types in a search box is not kept.",
+     "types": [
+      "Browsing History",
+      "Search History"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "document.referrer",
+       "not read"
+      ]
+     ]
+    },
+    {
+     "id": "a-uid",
+     "q": "Identifiers: User ID",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames.",
+     "types": [
+      "User ID"
+     ],
+     "kinds": [
+      "identity",
+      "friends",
+      "progress",
+      "counts"
+     ],
+     "privacy": [
+      "id-what",
+      "fr-what",
+      "sync-handle",
+      "sync-names",
+      "cnt-what"
+     ]
+    },
+    {
+     "id": "a-did",
+     "q": "Identifiers: Device ID",
+     "a": "No",
+     "why": "The app reads no ID of the device.",
+     "types": [
+      "Device ID"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "AdvertisingId|identifierForVendor|firebase-installations",
+       "no ID of a device is made or read"
+      ]
+     ]
+    },
+    {
+     "id": "a-pur",
+     "q": "Purchases: Purchase History",
+     "a": "No",
+     "why": "Nothing is on sale. This changes on the day Pro goes on sale.",
+     "types": [
+      "Purchase History"
+     ],
+     "kinds": [
+      "payments"
+     ],
+     "privacy": [
+      "pay-now"
+     ]
+    },
+    {
+     "id": "a-use",
+     "q": "Usage Data: Product Interaction",
+     "a": "Yes",
+     "why": "Linked to the user: yes. Used to track the user: no. Purposes: App Functionality, Product Personalization.",
+     "detail": "Apple counts a \"saved place in a game\". The app keeps the lessons finished and the last one opened, the days in a row, and how many photos and questions were sent on a day.",
+     "types": [
+      "Product Interaction"
+     ],
+     "kinds": [
+      "progress",
+      "counts"
+     ],
+     "privacy": [
+      "sync-lessons",
+      "sync-daily",
+      "cnt-what"
+     ]
+    },
+    {
+     "id": "a-useno",
+     "q": "Usage Data: Advertising Data, Other Usage Data",
+     "a": "No",
+     "why": "There are no ads, and nothing else is counted.",
+     "types": [
+      "Advertising Data",
+      "Other Usage Data"
+     ],
+     "privacy": [
+      "svc-none"
+     ]
+    },
+    {
+     "id": "a-diag",
+     "q": "Diagnostics: Crash Data, Performance Data, Other Diagnostic Data",
+     "a": "No",
+     "why": "No report leaves the device.",
+     "types": [
+      "Crash Data",
+      "Performance Data",
+      "Other Diagnostic Data"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "const LOG_ENDPOINT = \"\";",
+       "the place such reports would go to is empty"
+      ],
+      [
+       "none",
+       "chess.jsx index.html sw.js functions/index.js",
+       "firebase-performance|crashlytics|sentry",
+       "no tool that would send them"
+      ]
+     ]
+    },
+    {
+     "id": "a-rest",
+     "q": "Surroundings: Environment Scanning. Body: Hands, Head. Other Data Types",
+     "a": "No",
+     "why": "The app reads none of these.",
+     "types": [
+      "Environment Scanning",
+      "Hands",
+      "Head",
+      "Other Data Types"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "XRSession|requestSession",
+       "no such sensor is used"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "apple-age",
+   "store": "Apple",
+   "title": "Age Rating",
+   "where": "App Store Connect, your app, App Information, Age Ratings",
+   "url": "https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions",
+   "read": "2026-12-23",
+   "how": "opened",
+   "intro": "In the order Apple asks. The words are those of Apple's list.",
+   "answers": [
+    {
+     "id": "r-ctrl",
+     "q": "In-App Controls: Parental Controls, Age Assurance",
+     "a": "No to both",
+     "why": "The app has neither.",
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "DeclaredAgeRange|parental",
+       "not in the app"
+      ]
+     ]
+    },
+    {
+     "id": "r-web",
+     "q": "Capabilities: Unrestricted Web Access",
+     "a": "No",
+     "why": "The app opens only its own links.",
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "webview|<browser",
+       "no browser in the app"
+      ]
+     ]
+    },
+    {
+     "id": "r-ugc",
+     "q": "Capabilities: User-Generated Content",
+     "a": "Yes",
+     "why": "Every signed-in player can see usernames and the names of tournaments, which players write.",
+     "privacy": [
+      "fr-seen",
+      "to-where"
+     ],
+     "his": "chat"
+    },
+    {
+     "id": "r-social",
+     "q": "Capabilities: Social Media, Social Media Disabled for Users Under 13",
+     "a": "No to both",
+     "why": "There is no feed, and nothing can be liked or passed on.",
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "likeCount|repost|newsfeed",
+       "no feed"
+      ]
+     ]
+    },
+    {
+     "id": "r-chat",
+     "q": "Capabilities: Messaging and Chat",
+     "a": "Yes",
+     "why": "The chat and the video call of an online game.",
+     "privacy": [
+      "game-what",
+      "call-what"
+     ],
+     "his": "chat"
+    },
+    {
+     "id": "r-share",
+     "q": "Capabilities: Shared Location",
+     "a": "Yes",
+     "why": "Play nearby shows a player to others in the same rough area.",
+     "privacy": [
+      "near-what",
+      "near-where"
+     ]
+    },
+    {
+     "id": "r-ads",
+     "q": "Capabilities: Advertising",
+     "a": "No",
+     "why": "There are no ads.",
+     "privacy": [
+      "svc-none"
+     ]
+    },
+    {
+     "id": "r-mature",
+     "q": "Mature Themes: all four",
+     "a": "None",
+     "why": "Chess lessons, puzzles and games.",
+     "proof": [
+      [
+       "none",
+       "lessons.js",
+       "whisky|cigarette|heroin",
+       "nothing of the kind in the lessons"
+      ]
+     ]
+    },
+    {
+     "id": "r-med",
+     "q": "Medical or Wellness: both",
+     "a": "None",
+     "why": "Not in the app.",
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "medication|calorie",
+       "nothing of the kind"
+      ]
+     ]
+    },
+    {
+     "id": "r-sex",
+     "q": "Sexuality or Nudity: all three",
+     "a": "None",
+     "why": "Not in the app.",
+     "proof": [
+      [
+       "none",
+       "lessons.js",
+       "nude|erotic",
+       "nothing of the kind in the lessons"
+      ]
+     ]
+    },
+    {
+     "id": "r-viol",
+     "q": "Violence: all four",
+     "a": "None",
+     "why": "Pieces are taken off the board. No fighting is shown.",
+     "proof": [
+      [
+       "none",
+       "lessons.js",
+       "blood|shotgun",
+       "nothing of the kind in the lessons"
+      ]
+     ]
+    },
+    {
+     "id": "r-gamb",
+     "q": "Chance-Based Activities: Gambling, Simulated Gambling, Loot Boxes",
+     "a": "No, None, No",
+     "why": "There is nothing to bet and nothing to buy.",
+     "privacy": [
+      "pay-now"
+     ]
+    },
+    {
+     "id": "r-cont",
+     "q": "Chance-Based Activities: Contests",
+     "a": "Frequent",
+     "why": "Rated games and tournaments are always open. Apple then gives the app 13+, which fits the youngest age I propose. With \"Infrequent\" it gives 4+.",
+     "privacy": [
+      "to-what",
+      "sync-rating"
+     ],
+     "his": "age",
+     "pick": true
+    },
+    {
+     "id": "r-over",
+     "q": "Age Categories and Override",
+     "a": "Not Applicable",
+     "why": "The answers already give 13+. Made for Kids: no, it cannot be taken back once approved.",
+     "privacy": [
+      "kids"
+     ],
+     "pick": true
+    }
+   ]
+  },
+  {
+   "id": "apple-info",
+   "store": "Apple",
+   "title": "The other fields",
+   "where": "App Store Connect, your app, App Information and the version page",
+   "url": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "read": "2026-12-23",
+   "how": "opened",
+   "intro": "Links to paste, and the questions beside them.",
+   "answers": [
+    {
+     "id": "i-privacy",
+     "q": "Privacy Policy URL",
+     "a": "{address}privacy.html",
+     "why": "The same page as for Google.",
+     "privacy": [
+      "intro"
+     ],
+     "copy": true
+    },
+    {
+     "id": "i-choices",
+     "q": "User Privacy Choices URL (may stay empty)",
+     "a": "{address}delete-account.html",
+     "why": "What a player can remove, and how.",
+     "privacy": [
+      "del-how"
+     ],
+     "copy": true
+    },
+    {
+     "id": "i-support",
+     "q": "Support URL",
+     "a": "{address}support.html",
+     "why": "How to reach us, and common questions. It counts only when your email is on it.",
+     "privacy": [
+      "contact"
+     ],
+     "his": "email",
+     "copy": true
+    },
+    {
+     "id": "i-enc",
+     "q": "Export compliance: does the app use encryption?",
+     "a": "Only encryption that is exempt",
+     "why": "The app uses https and the system's own video call, nothing of its own. In the project file: ITSAppUsesNonExemptEncryption = NO.",
+     "privacy": [
+      "sec-https"
+     ],
+     "proof": [
+      [
+       "none",
+       "chess.jsx index.html",
+       "crypto.subtle|CryptoJS|sodium",
+       "the app does no encryption itself"
+      ]
+     ]
+    },
+    {
+     "id": "i-rights",
+     "q": "Content Rights: does the app contain third-party content?",
+     "a": "Yes, and I have the rights to it",
+     "why": "Puzzles from the Lichess database, which is free for everyone (CC0), and YouTube's own player for lesson videos.",
+     "proof": [
+      [
+       "code",
+       "terms.html",
+       "published under the Creative Commons CC0 dedication",
+       "said on our terms page"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "https://www.youtube-nocookie.com/embed/",
+       "the player"
+      ]
+     ]
+    },
+    {
+     "id": "i-cat",
+     "q": "Category",
+     "a": "Games, Board; second: Education",
+     "why": "My pick.",
+     "proof": [
+      [
+       "code",
+       "manifest.webmanifest",
+       "\"games\",\\n    \"education\"",
+       "what the app says about itself today"
+      ]
+     ],
+     "pick": true
+    },
+    {
+     "id": "i-copy",
+     "q": "Copyright",
+     "a": "2026 {seller}",
+     "why": "Apple adds the sign itself.",
+     "proof": [
+      [
+       "code",
+       "app-settings.json",
+       "\"seller\":",
+       "your name or company goes here"
+      ]
+     ],
+     "his": "email",
+     "copy": true
+    },
+    {
+     "id": "i-signin",
+     "q": "Sign-in required?",
+     "a": "Yes, with the reviewers' account",
+     "why": "Only a part of the app needs it. Without an account the reviewer cannot see online play.",
+     "privacy": [
+      "meet-signedin"
+     ],
+     "his": "account"
+    },
+    {
+     "id": "i-trader",
+     "q": "Are you a trader under the EU's Digital Services Act?",
+     "a": "No, as long as nothing is sold",
+     "why": "Only you can say this. Apple shows a trader's address, phone and email in the European Union.",
+     "proof": [
+      [
+       "page",
+       "https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements",
+       "You must assess whether you're a trader for EU law purposes",
+       "opened on 23 Dec 2026"
+      ]
+     ],
+     "his": "trader",
+     "pick": true
+    }
+   ]
+  },
+  {
+   "id": "notes",
+   "store": "Both stores",
+   "title": "Notes for the reviewers",
+   "where": "Google: App access. Apple: App Review Information, Notes",
+   "url": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "read": "2026-12-23",
+   "how": "opened",
+   "intro": "With a way to see every part of the app that needs no account, and what needs one.",
+   "answers": [
+    {
+     "id": "n-notes",
+     "q": "Notes for the reviewers (both stores)",
+     "a": "This is a chess learning app: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {address}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below, and tap Analyze. The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n\nWHAT NEEDS AN ACCOUNT (sign in with Google): online games, Quick match, Friends, Play nearby, Tournaments, scanning a board, and Ask why in a review.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nTo see an online game, open the app on two devices with two accounts. On the first: Play, Online, create a game. On the second: type the code.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- The camera and the microphone are used only in a video call that a player starts or answers. A photo is used only to read a chess position. The rough position is used only for Play nearby, when a player turns it on.\n- A photo of a board and an Ask why question go to Google's Gemini service, which reads them.\n- Delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {address}delete-account.html\n- Contact: {email}",
+     "why": "Fill in the test account where you paste it, not here. Apple allows 4,000 bytes.",
+     "privacy": [
+      "short-free",
+      "meet-signedin",
+      "pay-now",
+      "svc-none",
+      "cho-perm",
+      "scan-where",
+      "del-how"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "total===0?'Start training':'Train next puzzle'",
+       "Puzzles"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       ">Add games</span>",
+       "Review"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "const SIGN_ASK={scan:'Sign in to scan a board'",
+       "what needs an account"
+      ]
+     ],
+     "his": "account",
+     "copy": true
+    }
+   ]
+  }
+ ],
+ "later": [
+  "The day Pro goes on sale: \"Purchase History\" becomes Yes in both stores, and each store asks for its own way of paying inside its app. Read both payment rules then.",
+  "When you have answered the question on Report and Block: the answers on chat and user-generated content, and the notes, get the new buttons.",
+  "When you have answered the questions on Gemini: the answers on photos and questions name the service that reads them.",
+  "When a new kind of data goes to the cloud: the privacy page first, then this page. A check goes red when the two differ."
+ ],
+ "types": {
+  "google": [
+   "Approximate location",
+   "Precise location",
+   "Name",
+   "Email address",
+   "User IDs",
+   "Address",
+   "Phone number",
+   "Race and ethnicity",
+   "Political or religious beliefs",
+   "Sexual orientation",
+   "Other info",
+   "User payment info",
+   "Purchase history",
+   "Credit score",
+   "Other financial info",
+   "Health info",
+   "Fitness info",
+   "Emails",
+   "SMS or MMS",
+   "Other messages",
+   "Photos",
+   "Videos",
+   "Voice or sound recordings",
+   "Music files",
+   "Other audio files",
+   "Files and docs",
+   "Calendar",
+   "Contacts",
+   "App interactions",
+   "In-app search history",
+   "Installed apps",
+   "Other user-generated content",
+   "Other actions",
+   "Web browsing",
+   "Crash logs",
+   "Diagnostics",
+   "Other app performance data",
+   "Device or other IDs"
+  ],
+  "apple": [
+   "Name",
+   "Email Address",
+   "Phone Number",
+   "Physical Address",
+   "Other User Contact Info",
+   "Health",
+   "Fitness",
+   "Payment Info",
+   "Credit Info",
+   "Other Financial Info",
+   "Precise Location",
+   "Coarse Location",
+   "Sensitive Info",
+   "Contacts",
+   "Emails or Text Messages",
+   "Photos or Videos",
+   "Audio Data",
+   "Gameplay Content",
+   "Customer Support",
+   "Other User Content",
+   "Browsing History",
+   "Search History",
+   "User ID",
+   "Device ID",
+   "Purchase History",
+   "Product Interaction",
+   "Advertising Data",
+   "Other Usage Data",
+   "Crash Data",
+   "Performance Data",
+   "Other Diagnostic Data",
+   "Environment Scanning",
+   "Hands",
+   "Head",
+   "Other Data Types"
+  ]
+ }
+}
