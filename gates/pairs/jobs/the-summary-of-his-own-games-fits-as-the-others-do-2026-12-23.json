@@ -1,0 +1,67 @@
+{
+ "job": "the-summary-of-his-own-games-fits-as-the-others-do-2026-12-23",
+ "about": "RV69 (#557, batch 18 B8): the Review summary of a game of his own, held sideways. The app knows his side there, and until this job drew one more box between the players' row and the grades, which pushed the Skills row and its two buttons off his phone. Gate 391 on the four games of a listed account (gates/drive/review.js OWN_GAMES: won and lost, as White and as Black, from recorded engine numbers), at 812x375 and 844x390 with his real insets, 667x375 and 568x320 (the fit is not asserted at 320 tall). The gate's pasted game is left out here (CT_G391_GEOS=none): the three breaks are about his own games and the older job sideways-review-summary-take-3 holds the rest. NOT COVERED: a game played in the app, whose line saying how it ended is one line more in the players' row; a half-read game of his own; his look on his phone.",
+ "gate": "gates/regress/391-sideways-summary-take-3.js",
+ "env": {
+  "CT_G391_GEOS": "none"
+ },
+ "checks": [
+  "TC-RV69[a-d] ",
+  "TC-R557st[0-9]+ "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "812x375-his-insets",
+   "match": "^w812h375r "
+  },
+  {
+   "name": "844x390-real-insets",
+   "match": "^w844h390r "
+  },
+  {
+   "name": "667x375",
+   "match": "^w667h375 "
+  },
+  {
+   "name": "568x320",
+   "match": "^w568h320 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-second-box-again",
+   "patch": "breaks/rv69-a-second-box-again.diff",
+   "why": "the second box stands between the players' row and the grades again whenever his side is known: the Skills row and its two buttons are under his phone's foot",
+   "mustFailIn": [
+    "812x375-his-insets",
+    "844x390-real-insets",
+    "667x375",
+    "568x320"
+   ]
+  },
+  {
+   "name": "what-he-found-stands-behind",
+   "patch": "breaks/rv69-what-he-found-stands-behind.diff",
+   "why": "what he found is put behind the take on a clean win too, so the two lines open with 'A clean game' and his three brilliant moves are only there after a tap on more",
+   "mustFailIn": [
+    "812x375-his-insets",
+    "844x390-real-insets",
+    "667x375",
+    "568x320"
+   ]
+  },
+  {
+   "name": "the-count-is-not-named",
+   "patch": "breaks/rv69-the-count-is-not-named.diff",
+   "why": "the take no longer names the count that goes to the moment it speaks of: the box's one offer is lost",
+   "mustFailIn": [
+    "812x375-his-insets",
+    "844x390-real-insets",
+    "667x375",
+    "568x320"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

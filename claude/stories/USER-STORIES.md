@@ -2473,7 +2473,6 @@ As a player reading my summary, the accuracy is close to the one chess.com gives
 - A game in which my moves lost nothing reads 99.5, and one where each lost next to nothing still 95 or more. (TC-RV66e)
 - A move that loses more never raises the number, wherever in the game it is, in the opening too. (TC-RV66f)
 - The summary shows the same number upright and sideways, for a review made now, one stored before (nothing is searched again) and one made on the server. (TC-RV66g, TC-RV66h)
-- "Clean game. You stayed accurate and converted without slipping." is said only of a win with no move graded a slip. (TC-R251b)
 
 ### US-R140 The mistakes drill's hint and verdict say what is in the position, and a solved card keeps Reset
 *Added #550, run-answers build__1794388896663-a37; docs/hint-audit-2026-11-12 HEX-T-01 and HEX-T-02; Kunal, 12 Nov: "they left the queen hanging take it with the bishop"; "give me the option to reset the board even after I get the answer right".*
@@ -2877,7 +2876,7 @@ As the project owner comparing which model does a job best, I can see how many t
 *Added in batch 13, jobs/review-sentences-name-what-the-moves-do-2026-11-12, Kunal's Decision Desk answers of 19 Nov 2026: q7 BUILD ("'with check' in words": docs/review-text-design-2026-11-14 rule P5) and q9 BUILD ("the bubble points at the tiles and the toughest moment"). q9 also closes jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19. q8 (the size in brackets on Coach's take) stands as built.*
 As a player reading my game's review, I read moves in sentences as words rather than notation marks, and the summary sends me to things that are actually on the screen, so that nothing I read points at something I cannot find.
 - A move a Review sentence quotes (the line under the board, its "more", a run of moves, a refutation, the Coach's take, the why button's words) has no + or # sign. A move that gives check is followed by "with check"; a mate is said by the sentence ("17.Rd8 mate"). The move strip, the best chip and the engine line's notation keep their signs: they are notation, not sentences. (TC-R251a)
-- The summary's speech bubble never says "below" of a list of key moments, because the summary does not show one. A blunder sentence sends me to the Blunder count in the table under it (a tap on the count opens that move); a lost game with no blunder names the toughest moment Coach's take names, above it, and the counts below it; a lost game whose moves were all from the opening book says so and sends me to Start review. Coach's take no longer says "The key moments below show where it turned." either. (TC-R251b, TC-R251c)
+- *(Since RV69, US-R337, these words are part of Coach's take; there is no speech bubble.)* The summary's speech bubble never says "below" of a list of key moments, because the summary does not show one. A blunder sentence sends me to the Blunder count in the table under it (a tap on the count opens that move); a lost game with no blunder names the toughest moment Coach's take names, above it, and the counts below it; a lost game whose moves were all from the opening book says so and sends me to Start review. Coach's take no longer says "The key moments below show where it turned." either. (TC-R251b, TC-R251c)
 ### US-R176 Everyone finds the brilliant moves on Review, and I practise the brilliant moves of the players I follow
 *Added in batch 13, jobs/brilliancy-library-and-motif-coverage-2026-09-23, on Kunal's Desk answers of 19 Nov 2026 to run-questions build__1795066268355-q2 ("the Brilliant tile for everyone": it shows for everyone on Review, reading "Famous brilliant moves" until the player has a brilliant move of his own, then its usual label) and -q4 ("a shelf of the players he follows": their brilliant moves as their own shelf in the library, labelled by player). His words, 23 Sep 2026: "I'd like to see his brilliant moves without actually having to keep importing them". q1 (the tile opens the library) stands as built under US-R162; q3 (the shelf) is a separate job.*
 As a player with no brilliant move of my own yet, I see a "Famous brilliant moves" tile on Review and practise the famous ones; and as a player who follows other players' accounts, I practise their brilliant moves from a shelf of their own, named for them, without importing their games again.
@@ -3068,7 +3067,7 @@ As a player looking at the Review's evaluation graph, I can see and tap the mark
 ### US-R211 A review of a game that never left the opening book says so, whoever won
 *Added in batch 14 (#553), jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19. Antagonist B on #551. Amber: flags/amber-553-book-only-bubble-not-lost.*
 As a player reviewing a game in which none of my moves was graded (every move was opening book), the speech bubble on the summary says my moves were all book and that none was graded, and never sends me to key moments that are not there or calls the game accurate, whether I lost, won or drew.
-- Lost: "A tough one. Your moves all came from the opening book, so none was graded. Start the review to step through the game." (batch 13, TC-R251c). Won or drawn: the same sentence without "A tough one." (TC-R301)
+- Lost, won or drawn: "Nothing to score yet: the game never left the opening book. Start the review to step through the game." (TC-R301, TC-R251c; since RV69, US-R337, said once, in Coach's take - it stood in a speech bubble beside it)
 - A game with a graded move never reads this way. A book move graded Mistake, Blunder or Miss ends the book, so only a game of sound book moves is a book-only game. (TC-R301)
 ### US-R212 A wrong move's reason names what the reply captures or checks before anything else
 *Added in batch 14 (#553), jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13 and jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13. Checker GAP, 15 Nov: "allows Qxg5, a fork" for a queen taking a knight. Amber: flags/amber-553-drill-reply-capture-before-fork.*
@@ -3210,6 +3209,21 @@ As a player reading a review, the numbers and names I am shown are the ones of m
 - While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
 - On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
 - The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
+### US-R318 Practice your mistakes is on Review from the first day
+*Added in batch 18 (#557, builder seat B8), jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23 (DR10), from the app audit's A4-10; put in the batch on 23 Dec 2026. Review had no Practice your mistakes row until a review saved a card, and it vanished again after the last one was fixed.*
+As a player on Review, I always see where the moves I missed go, also before I have any and after I have fixed them all.
+- With no card yet the card stands in its place, faded, and says "None yet"; a tap says "Review a game and the moves you missed land here." and opens nothing. (TC-DR10a, TC-DR10b)
+- After the last one is fixed it says "All fixed"; a tap says "All fixed. Review another game to add more." (TC-DR10e)
+- While the ones I fixed wait for their day it says "None due today", and a tap says when the next one comes back. (TC-DR10f)
+- With cards to practise it is as it was: the count, and a tap opens the drill. (TC-DR10d)
+- It never comes and goes, so nothing under it moves. (TC-DR10c)
+### US-R337 The summary of my own game fits my screen, and says what it has to say once
+*Added in batch 18 (#557, builder seat B8), jobs/the-summary-of-his-own-games-fits-as-the-others-do-2026-12-23 (RV69): the final read of batch 18, 23 Dec 2026. When the app knew which side I played, which is every game of my own, the summary drew one box more between the names and the grades: on my phone held sideways the Skills row and its two buttons fell under the screen's foot, and upright I saw four whole grade rows and not the six I had picked. Every test and every picture had read a pasted game, which has no side.*
+As a player opening the review of a game I played, I see the same summary as for any other game, with nothing pushed off the screen, and the coach says in one place what it saw.
+- Held sideways the whole summary, down to Skills and the two buttons beside it, is on one screen with nothing to scroll, won or lost, as White or as Black. (TC-RV69b, TC-R557st6)
+- Upright six whole grade rows stand on my first screen, as for any other game. (TC-RV69f, TC-RV69g, TC-R557su4)
+- Coach's take opens with what matters most: the move to look at where there is one, else what I found ("You found 3 brilliant moves and made no mistakes or blunders."). The rest is behind "more", and nothing is said twice. (TC-RV69c, TC-R251b)
+- The way to that move is one tap: the take names the count to tap, and the count goes there. (TC-RV69d, TC-R251c)
 ### US-R315 In the mistakes drill the kinds are easy to tap, and the empty ones are out of the way
 *Added in batch 18 (#557, builder seat B8), jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23 (DR9): Kunal's answer A on question 272, 23 Dec 2026, "44 tall, empties folded", from the app audit's A4-06. On his phone the kinds over the board were 31 points tall, and the eight he had no card of stood in the row as chips that did nothing, 878 points long on a screen of 375.*
 As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
@@ -3312,6 +3326,14 @@ As a player learning to read chess notation, I tap squares on a board as big as 
 - Squares, Pieces and Symbols, the quiz's three answers and its Next are 44 points tall and in reach. (TC-LS20d, TC-LS20h)
 - Every word on the three tabs can be read, in whole lines, at 12 points or more. (TC-LS20g, TC-LS20h, TC-LS20j)
 - The page has one Back, to Discover, and one menu, and no tab bar, as every page with a board. (TC-LS20i)
+### US-R316 A quick tap never breaks a puzzle, and a move that waited is played on its own board
+*Added in batch 18 (#557, builder seat B10), jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23 (PZ18), from the final read of the batch on 23 Dec 2026: Start training, a right first move, Next puzzle within half a second, and the app stopped on "Something went wrong"; Reset in that time left a board on which no move was possible. The reply had been played on whatever board was up by then. The whole family was read: the reply, the win that plays itself out, a drill card's line, an online puzzle that comes late, the opponent's move in an online game, and what the last puzzle leaves behind.*
+As a player who taps on before the last move has been drawn, I always have the board I asked for, whole, and I can move on it.
+- Next, Previous, Reset, Back, a tab, a new game, Flip, Hint or a step back while the app is about to move: the right board, no error, and a move is possible. (TC-PZ18)
+- Hint and Show in that moment are about the move I need next. (TC-PZ18)
+- A drill opened after a step back in a puzzle, or after another drill's end card, starts clean: I can move, and Hint and my moves get their words. (TC-PZ18)
+- An online puzzle that comes after I have gone on to something else is let go, and one I left for a game starts again when I come back. (TC-PZ18)
+- My opponent's move in an online game never touches the puzzle, lesson or game I am on. When my clock is running I am told at once, over the board I am on: "Your move in the online game", what was played, Go to the game or Later. (TC-PZ18)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
@@ -3508,6 +3530,16 @@ As a Pro player, a review the server makes for me uses the app's own engine and 
 - The functions are exported with the right triggers and limits and the switch defaults to off. (TC-R555sr8)
 - The job keeps the app's colour, account and game key, and nothing else in their place. (TC-R555sr9)
 - The rules (a static check of their text, not an emulator test): my review jobs are readable by me only and writable by no client; my push tokens are mine only, in the app's shape; nothing else opens either; and the app stays inside them. (TC-R555fr1, TC-R555fr2, TC-R555fr3, TC-R555fr4)
+
+### US-R317 A game I played is mine, and what its review finds waits for my answer
+*Added in batch 18 (#557, builder seat B1), jobs/a-game-is-his-when-one-of-its-players-is-him-and-its-drill-cards-wait-for-his-yes-2026-12-23 (RV65), from the final read of the batch. Two accounts on the list can hold the same game, his own and one he follows, and the app took the copy of whichever name comes first in the alphabet: his win read as someone else's loss, "(not mine)", was missing under his own name and under Won, its review said YOU of the other player, and nothing of it reached his drill. And a game reviewed while "Is X your account?" stood open gave no drill card, nor did his Yes afterwards.*
+As a player who follows others, I see my own games as mine, and nothing a review of them found is lost because I had not answered a question yet.
+- A game between my account and one I follow is my game: my result, my colour, my name on the card, and the same when I open the app again. (TC-RV65a, TC-RV65b)
+- It is under my name and under Won, and under the other player's name too, because he played it. (TC-RV65c)
+- Its review is mine: YOU on my side, its words about my game, my Brilliants and mistakes in my drill. (TC-RV65d)
+- A review an older version counted for the other player comes right by itself, its cards in my drill included; until then its card shows no count rather than his. (TC-RV65e, TC-RV65f)
+- While the app still asks whether an account is mine, its reviews put nothing in my drill, but what they found waits, also when I close the app. Yes brings it in at once; No drops it. (TC-RV65g, TC-RV65h, TC-RV65i, TC-RV65j)
+- That holds for a review made on the server, for Brilliants a new grading finds, and for an answer I give on my other phone. (TC-RV65k, TC-RV65l, TC-RV65m)
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 

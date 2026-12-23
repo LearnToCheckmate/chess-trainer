@@ -41,7 +41,7 @@ const SK_TALLY=skRec({bril:skNum,great:skNum,best:skNum,grt:skNum,inacc:skNum,mi
 const STORE_KIND={
   ct_mymistakes:skList(SK_CARD),ct_mybrilliancies:skList(SK_CARD),ct_followbril:skList(SK_CARD),
   ct_accts:skList((v)=>(typeof v==='string'&&v)?v:SK_BAD),ct_acctask_pending:skList(skStr),ct_acctforget:skList(skStr),
-  ct_acctmine:skObj,ct_acctasked:skObj,ct_acctcap:skObj,ct_acctfresh:skMap(skObj),ct_acctgames:skMap(skList(SK_GAME)),
+  ct_acctmine:skObj,ct_acctasked:skObj,ct_acctwait:skMap(skRec({m:skList(SK_CARD),b:skList(SK_CARD),d:skList(skStr)})),ct_acctcap:skObj,ct_acctfresh:skMap(skObj),ct_acctgames:skMap(skList(SK_GAME)),
   ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
@@ -1008,6 +1008,7 @@ function syncMetaMerge(a,b){const out={t:{...a.t},s:{}};Object.keys(b.t).forEach
   new Set([...Object.keys(a.s),...Object.keys(b.s)]).forEach(k=>{const A=a.s[k]||{},B=b.s[k]||{};const S={};
     new Set([...Object.keys(A),...Object.keys(B)]).forEach(id=>{const p=A[id]||[0,0],q=B[id]||[0,0];S[id]=[Math.max(+p[0]||0,+q[0]||0),Math.max(+p[1]||0,+q[1]||0)];});out.s[k]=S;});return out;}
 const syncAlive=(S,id)=>{const p=S&&S[id];return !p||(+p[0]||0)>=(+p[1]||0);};
+const mistakesHad=()=>{const S=syncMetaLoad().s.ct_mymistakes;return !!S&&Object.keys(S).some(id=>!syncAlive(S,id));};   /* DR10: a mistakes card was saved and has left the list (a removal is kept 120 days, signed in or not, from the account's other phones too) */
 // the merged value to store for key k, or null to keep this device's own. lm/cm: this device's and the account's meta; mm: both merged.
 /* #555 B2 SYN-10 (jobs/accounts-devices-check-2026-11-12, "data stored twice"): ONE COPY IN THE ACCOUNT. Lesson progress, the computer's
    strength and the coach plan were written twice into users/{uid} - inside ctProgress (ct_learnprog, ct_elo, ct_coachtargets, ct_coachtier),
@@ -1171,6 +1172,24 @@ async function acctGamesLoadAsync(){
 const ACCT_LOAD_P=(typeof window!=='undefined')?acctGamesLoadAsync().catch(()=>{ACCT_MODE='ls';return null;}):Promise.resolve(null);
 if(Object.keys(STORE_LATE).length)ACCT_LOAD_P.then(()=>acctIdbWrite(STORE_LATE,[])).catch(()=>{});   // HM12: a set-aside copy that found no room in a full store
 const acctId=(src,user)=>src+':'+String(user||'').trim().toLowerCase().replace(/^@/,'');
+/* batch 18 RV65 (jobs/a-game-is-his-when-one-of-its-players-is-him-and-its-drill-cards-wait-for-his-yes-2026-12-23), 1: A GAME BETWEEN TWO LISTED ACCOUNTS IS SHOWN FROM HIS SIDE. Each account holds its own copy of it, and the list took the copy of
+   whichever name comes first: he beat a player he follows whose name sorts before his, and his card read 'LOST', '(not mine)', was missing under his own chip and under Won, its
+   review said YOU of the other player, and nothing of it reached his drill. Now the copies are taken in this order: an account that is his (rank 2), one he has not answered about
+   (1), one that is not his (0); of two that are his, the one that became his first (since: his Yes, else when it was added); the rest by name, so nothing changes by itself. */
+const acctCopyOrder=(ids,rank,since)=>ids.slice().sort((a,b)=>(rank(b)-rank(a))||(rank(a)===2?since(a)-since(b):0)||(a<b?-1:a>b?1:0));
+const acctSide=(g,id)=>{const n=String(id||'').replace(/^[^:]*:/,'').toLowerCase(),l=(x)=>String(x||'').toLowerCase();return !g||!n?null:l(g.white)===n?'w':l(g.black)===n?'b':null;};   // the side that account played in this game
+/* RV65, 2: WHAT A REVIEW FINDS WAITS FOR HIS ANSWER. While 'Is X your account?' stands, X's games feed no drill (RV33), and what their reviews found was thrown away: his Yes
+   brought nothing until each game was opened again. It is kept here now, under X: ct_acctwait {account: {m: mistake cards, b: Brilliant cards, d: Brilliants the new grading took
+   back, as position|move}}. Yes brings it into his drills at once, No drops it, and it stands over a restart (acctAskQ's own effect). On this phone only; the answer, here or on
+   another phone of his, settles it. */
+const ACCT_WAIT_K='ct_acctwait';
+function acctWaitLoad(){try{const o=skObj(JSON.parse(localStorage.getItem(ACCT_WAIT_K)||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}}
+function acctWaitSave(o){try{if(Object.keys(o).length)localStorage.setItem(ACCT_WAIT_K,JSON.stringify(o));else localStorage.removeItem(ACCT_WAIT_K);}catch(e){}return o;}
+/* one review's finds put with what already waits for that account: the newest first, a position once (a game reviewed twice gives its cards once), as many as the drills hold */
+function acctWaitAdd(o,id,m,b,d){const w=o[id]||{},K=(c)=>c.fen+'|'+c.uci,D=new Set(d||[]),B=new Set((b||[]).map(K));
+  const put=(nw,old,cap)=>{const s=new Set(nw.map(c=>c.fen));return nw.concat((old||[]).filter(c=>!s.has(c.fen))).slice(0,cap);};
+  const x={m:put(m||[],w.m,MISTAKES_CAP),b:put(b||[],(w.b||[]).filter(c=>!D.has(K(c))),80),d:[...new Set((w.d||[]).filter(k=>!B.has(k)).concat(d||[]))]};
+  return (x.m.length||x.b.length||x.d.length)?{...o,[id]:x}:o;}
 /* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20; Kunal's Desk 228 pick A, 20 Dec 2026): A FRIEND IS
    ADDED BY A SHORT @USERNAME, not the 28-character account ID. The rule, in his words: 3 to 20 letters, digits or underscore; not case
    sensitive (it is kept in small letters, so @Kunal and @kunal are one name). handleNorm reads what a player typed - with or without the @,
@@ -1559,6 +1578,12 @@ function drillEndTxt(d,tight){const br=d.kind==='brilliant',got=d.fixed>0,v=br?'
   if(tight)return pop+(one?('Only card: '+did):('All '+d.n+' done: you '+v+d.fixed));
   const back=!(d.back>0)?'':(' '+(d.back<d.fixed?(d.back+' of them come'+(d.back===1?'s':'')):d.fixed===1?'It comes':'They come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');   // DR7: only where the card has the room
   return pop+(one?('That was the only card: '+did+'.'):("That's all "+d.n+(br?(d.famous?' brilliant moves':' of your brilliant moves'):' of your mistakes')+': you '+v+d.fixed+' of '+d.n+'.'))+back;}
+/* batch 18 DR10 (jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23): PRACTICE YOUR MISTAKES IS ALWAYS ON REVIEW. What its card says when the drill has nothing to
+   deal, null when it has: [the short line painted under the name, the whole line a tap says]. list: every saved card; due: how many are not waiting for their day; play: how many of
+   those the drill can put on a board; had: whether cards were saved here before and have left. */
+function mistakesIdle(list,due,play,had,today){if(play>0)return null;if(due>0)return ['None ready yet',null];   /* saved, but none with a legal position and a legal better move: the tap keeps the drill's own words for it */
+  if(list.length>0){const n=Math.min(...list.map(c=>+(c&&c.again&&c.again.due)||0).filter(x=>x>today))-today;return ['None due today','Nothing is due today. The next one comes back '+(n===1?'tomorrow':n<=AGAIN_MAX+1?('in '+n+' days'):'soon')+'.'];}
+  return had?['All fixed','All fixed. Review another game to add more.']:['None yet','Review a game and the moves you missed land here.'];}
 function capMistakes(list,cap){
   if(!Array.isArray(list))return list;
   const fixed=(c)=>!!(c&&c.again&&+c.again.due>0);   /* DR7: a card he has answered right once (it used to leave the list there) gives way before one he has not */
@@ -3811,7 +3836,7 @@ function coachWorst(rv,i,uc){const out={name:'',why:''};try{const a=rv.analysis[
    sentences now point at those two. A game with no graded move of the player's (every move from the book) has no counts to tap and no
    toughest moment, so it says that instead (jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-
    are-none-2026-11-19). revToughI is Coach's take's own rule for naming a toughest moment (RV53, below), so the bubble names one exactly when
-   Coach's take does. Pure: gate 169 runs both. */
+   Coach's take does. Pure: gate 169 runs both. Since RV69 there is no bubble: its words are part of Coach's take (takeWhole, below). */
 /* #557 RV53 (batch 18; jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23, his pick of Wed 23 Dec 2026 from the app audit's finding A8-03):
    Coach's take picked the largest change of the RAW SCORE, so a jump from winning by 13 to mate beat the move that lost the game: it named
    62...h5 'a game-deciding swing', a move the review grades Excellent with Black already winning, and in his own 40 games it named a good move
@@ -3858,16 +3883,27 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
   if(rv.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
   if(stale)msg=stale+' '+msg;
   return msg;}
-function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won,lost=!!o.lost,tough=o.tough||'';
-  const tapB=bl>1?'Tap the Blunder count below to go to the first.':'Tap the Blunder count below to go to it.';
-  if(br>0)return 'Sharp eye. You found '+br+' brilliant move'+(br>1?'s':'')+'. '+(won?'A deserved win.':bl>0?('Now clean up the '+bl+' blunder'+(bl>1?'s':'')+': '+tapB.charAt(0).toLowerCase()+tapB.slice(1)):'Strong play.');
-  if(won&&bl+mi+(o.ia||0)===0&&(o.moves||0)>0&&(o.acc||0)>=85)return 'Clean game. You stayed accurate and converted without slipping.';   /* RV66: and no move graded a slip; the accuracy reads 85 with a mistake in the game */
-  if(won&&bl>0)return 'You won, but '+bl+' blunder'+(bl>1?'s':'')+' made it closer than it needed to be. '+tapB;
-  if(lost&&bl>0)return (bl>1?('Those '+bl+' blunders cost you. Tap the Blunder count below to go to the first and see the better line.'):'That blunder cost you. Tap the Blunder count below to go to it and see the better line.');   /* #548 item (160): it read 'Those 1 blunder cost you.' */
-  if(lost){if(!(o.moves>0))return 'A tough one. Your moves all came from the opening book, so none was graded. Start the review to step through the game.';
-    return tough?('A tough one. The toughest moment, '+tough+', named in Coach\u2019s take above, is where it turned. Tap a count below to go to that kind of move.'):'A tough one. Tap a count below to go to those moves and see where it turned.';}
-  if(!(o.moves>0))return 'Your moves all came from the opening book, so none was graded. Start the review to step through the game.';   /* #553 amber-553-book-only-bubble-not-lost, jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19: a won or drawn game with nothing graded was told 'Solid, accurate game throughout.' while Coach's take beside it says 'Nothing to score yet' */
-  return (bl+mi>0)?('Solid overall. Tighten the '+(bl+mi)+' costly move'+((bl+mi)>1?'s':'')+' flagged below.'):o.cut?'Solid, accurate play in the moves that could be read.':'Solid, accurate game throughout.';}   /* batch 18 RV55: o.cut, a game read only part of the way */
+/* #557 RV69 (batch 18, B8; the finding of Wed 23 Dec 2026): THE SUMMARY SAYS IT IN ONE BOX. When the app knew which side was his - every game of his own - a second box stood
+   under the players line ("Sharp eye. You found 3 brilliant moves. A deserved win."), 45 to 67 tall sideways and 63 to 83 upright: on his phone held sideways the Skills row and
+   its two buttons went off the screen (356 to 400 and 379 to 423 of 375), and upright four grade rows showed where he picked six (RV44). Its words are part of Coach's take now.
+   WHAT STANDS IN FRONT is what the two lines should hold: the move to look at where the take names one, else what he found, in one sentence with a clean game's. The rest follows
+   behind "more". NOTHING IS SAID TWICE: no second verdict on a clean game, the toughest moment is named once, and the count to tap is the grade of the move just named (a tap steps
+   through that grade's moves, RV56; his q9 of 19 Nov 2026: point at the counts, never at a list that is not there). A game that ended in stalemate still says so first (RV53).
+   Pure: gates 169 and 201 run it in node, 391 and 392 read it on his own games, won and lost, as White and as Black.
+   o: br his brilliant moves, bl his blunders, moves his graded moves, won, lost; grade and n the grade of the toughest moment and how many of that grade he has. */
+function takeWhole(msg,o){o=o||{};if(!msg)return '';const n=o.n||0,CLEAN='A clean game: no mistakes or blunders on your side.';
+  const found=o.br>0?('You found '+o.br+' brilliant move'+(o.br>1?'s':'')):'',front=!!found&&!o.grade&&!/^Drawn by stalemate/.test(msg);
+  let t=!front?msg:msg.indexOf(CLEAN)===0?(found+' and made no mistakes or blunders.'+msg.slice(CLEAN.length)):(found+'. '+msg);
+  if(!(o.moves>0))t+=' Start the review to step through the game.';   /* every move of his from the book: nothing graded, no count to tap */
+  else if(o.grade&&n>0)t+=' Tap the '+o.grade+' count below to '+(n>1?('step through '+(n===2?'both':('all '+n))):'go to that moment and see the better line')+'.';
+  else if(o.lost&&!/Step through it below/.test(msg))t+=' Start the review to see where it turned.';
+  if(found&&!front)t+=' '+found.replace('You found','You also found')+'.';
+  if(o.won&&o.bl>0)t+=' You won, but it was closer than it needed to be.';
+  return t;}
+/* Coach's take as the summary prints it: coachTakeMsg's words, and for a game of his own takeWhole's. With no side known they are coachTakeMsg's, to the letter (gate 444). */
+function coachTake(rv){const msg=coachTakeMsg(rv),S=(rv&&rv.summary)||{},uc=S.userColor,me=uc&&S[uc],c=me&&me.counts;if(!msg||!c)return msg;
+  const R=rv.headers&&rv.headers.Result,tI=revToughI(rv,uc),grade=tI>=0?(effLabel(rv.analysis[tI].cls,tI,S.book||0)||''):'';
+  return takeWhole(msg,{br:c.Brilliant||0,bl:c.Blunder||0,moves:me.moves||0,won:R===(uc==='w'?'1-0':'0-1'),lost:R===(uc==='w'?'0-1':'1-0'),grade,n:grade?(c[grade]||0):0});}
 /* The why pill's words (HEX-R-04): the first two explained moves of the line it plays. batch 13, the design pair's residual B7: the line
    was capitalised as a sentence, so a pawn move at its head read 'E4 stakes out the center' - a move's name is spelt as the move is. */
 function playWhyTxt(rows){try{const w=(rows||[]).filter(r=>r&&r.why).slice(0,2).map(r=>String(r.san||'').replace(/^\d+(\.|\u2026)+\s*/,'').replace(/[+#]$/,'')+' '+r.why)   /* q7: the row's own words already say 'gives check' or 'with check' */.join('; ');return w?(w+'.'):'';}catch(e){return '';}}
@@ -8268,7 +8304,7 @@ function AppMain(){
   // ── Toast layer (#310): tiny non-blocking notices for failures/confirmations
   const [toasts,setToasts]=useState([]);
   const toastSeq=useRef(1);
-  const toast=(msg,kind)=>{const id=toastSeq.current++;setToasts(t=>[...t.slice(-2),{id,msg:String(msg||''),kind:kind||'info'}]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3200);};
+  const toast=(msg,kind,ms)=>{const id=toastSeq.current++;setToasts(t=>[...t.filter(x=>x.msg!==String(msg||'')).slice(-2),{id,msg:String(msg||''),kind:kind||'info'}]);   /* the same words again take the place of the first ones: never the same note twice */setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),ms||3200);};
   const toastRef=useRef(toast);toastRef.current=toast;
   const [lessonMore,setLessonMore]=useState(false); // #316 focus-mode sheet
   const [lessonPick,setLessonPick]=useState(false);   /* batch 18 LS12: the sideways 'Lesson N of M' opens the list of the group's lessons */
@@ -8384,6 +8420,7 @@ function AppMain(){
       case 'ct_coachtargets':if(Array.isArray(o))setCoachTargets(migSlate(o));break;
       case 'ct_coachtier':if(o&&typeof o.cleared==='number'&&typeof o.swapsLeft==='number')setCoachTier(coachTierRead(o));break;
       case 'ct_acctmine':if(o&&typeof o==='object')setAcctMine(o);break;
+      case 'ct_acctasked':if(o&&typeof o==='object')setAcctAskQ(q=>{const n=q.filter(id=>!(+o[id]>1));return n.length===q.length?q:n;});break;   // RV65: answered on another phone of his (a time, not the 1 of an account that only arrived there)
       case 'ct_pieceSet':if(v)setPieceSet(v);break;   // #550 SYN-06
       case 'ct_depth':setBoardDepth(v==='1');break;
       case 'ct_hideEval':setHideEval(v==='1');break;
@@ -9025,7 +9062,7 @@ function AppMain(){
   const [acctAskQ,setAcctAskQ]=useState(()=>{try{const a=JSON.parse(localStorage.getItem('ct_acctask_pending')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[];}catch(e){return [];}});
   useEffect(()=>{try{localStorage.setItem('ct_acctask_pending',JSON.stringify(acctAskQ));}catch(e){}},[acctAskQ]);
   const setAcctAsk=(id)=>{if(id)setAcctAskQ(q=>q.indexOf(id)>=0?q:[...q,id]);};
-  const acctAskAnswer=(id,mine)=>{try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};a[id]=1;localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
+  const acctAskAnswer=(id,mine)=>{try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};a[id]=Date.now();/* RV65: when he answered (it was 1); an account that came from another phone is 1 */localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
     if(!mine)setAcctMine(m=>({...m,[id]:false}));else setAcctMine(m=>{if(m[id]!==false)return m;const n={...m};delete n[id];return n;});setAcctAskQ(q=>q.filter(x=>x!==id));};
   useEffect(()=>{try{localStorage.setItem('ct_acctmine',JSON.stringify(acctMine));}catch(e){}},[acctMine]);
   const [ccAccts,setCcAccts]=useState(()=>{try{return JSON.parse(localStorage.getItem(ACCT_K)||'[]')||[];}catch(e){return [];}});
@@ -9042,6 +9079,15 @@ function AppMain(){
     if(held.length)setAcctAskQ(q=>[...q,...held.filter(id=>q.indexOf(id)<0)]);
   },[]);
   const acctNotMine=(id)=>!!id&&(((acctMineRef.current||{})[id]===false)||(acctAskQRef.current||[]).indexOf(id)>=0);
+  const acctAsked=(id)=>!!id&&(acctAskQRef.current||[]).indexOf(id)>=0;   // RV65: his answer about it still to come
+  const acctWaitRef=useRef(null);if(acctWaitRef.current===null)acctWaitRef.current=acctWaitLoad();
+  const acctWaitPut=(id,m,b,d)=>{acctWaitRef.current=acctWaitSave(acctWaitAdd(acctWaitRef.current,id,m,b,d));};
+  const glAlsoRef=useRef({});   // RV65: {a game more than one listed account holds: {ids: those accounts, was: the side of the one first by name}}, written by mergeGames
+  /* RV65: his answer about an account (or its mine switch) settles what waited for it, and the list and the review behind it are drawn again from the side that is his now */
+  useEffect(()=>{const W=acctWaitRef.current,done=Object.keys(W).filter(id=>!acctAsked(id));
+    if(done.length){const left={...W};for(const id of done){const w=W[id]||{};delete left[id];if(!acctNotMine(id))cardsTake(w.m||[],w.b||[],w.d||[]);}acctWaitRef.current=acctWaitSave(left);}
+    if(!acctLoadedRef.current||!hasStoredGames())return;mergeGames(true);
+    setLastReview(r=>{const m=r&&r.meta,c=(m&&m.key&&m.acctId)?acctCopies(m.key)[0]:null;return (c&&c[0]!==m.acctId)?null:r;});},[acctAskQ,acctMine]);
   /* #554 B2, AUD-R11 (Kunal's q26 pick B, 11:09 and 11:13pm ET 1 Dec 2026): an account is removed only from the Accounts sheet, behind
      the Review list's gear, and only after it asks. The chips lost their 20pt x, which sat 6pt from the mine toggle, so one slip
      deleted an account and its games. acctSheet opens the sheet; acctRmAsk is the account whose removal is being asked. */
@@ -9590,14 +9636,19 @@ function AppMain(){
      board), and only a board that is actually showing under its own centre counts - a board mounted under Home's layer is not one. With no
      board on screen the card sits in the middle of the screen. Read before paint (useLayoutEffect), and again every 300 ms while the card is up,
      so a board that grows or turns sideways keeps it centred. */
-  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!!revReady&&!(mode==='analyze'&&!homeScreen);
-  useLayoutEffect(()=>{if(!_rrOn){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
+  /* batch 18 PZ18: HIS MOVE IN AN ONLINE GAME WHOSE CLOCK IS RUNNING, while its board is not in front of him (a puzzle, a lesson, a review, another game, Home, New game). The game's moves used to be
+     laid over whatever board he was on; they wait in Play now, so he is told at once, in the review-ready card's place and make: Go to the game, or Later, which holds until
+     their next move. A game of days has no clock running, and is only heard, as before. */
+  const [onLater,setOnLater]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0;
+  const _onCall=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr'&&!!myColor&&(_onN%2===0)===(myColor==='w')&&!(mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup)&&onLater!==onlineGame.id+':'+_onN;
+  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!_onCall&&!!revReady&&!(mode==='analyze'&&!homeScreen);
+  useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
         const top=document.elementsFromPoint(cx,cy).find(e=>!(card&&card.contains(e)));if(!top||!g.contains(top))continue;
         if(!best||r.width*r.height>best.w*best.h)best={x:Math.round(cx*10)/10,y:Math.round(cy*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};}
       setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
-    find();return ()=>clearTimeout(t);},[_rrOn]);
+    find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
     const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
     const r=el.getBoundingClientRect();const cur=bd.getBoundingClientRect().height;const sy=rt?rt.scrollTop:0;
@@ -10855,7 +10906,7 @@ function AppMain(){
 
   /* PL10: every local game starts here, and a new one takes the kept game's place (each door to it asks first). opts.keep: an online game or a
      gallery card starts, so the kept game stays; opts.gallery: and this one is never kept. */
-  const fullReset=(g=initGame(),opts)=>{keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */setGame(g);setLastMv(null);setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  const fullReset=(g=initGame(),opts)=>{keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */if(!(opts&&opts.away)){setGame(g);setLastMv(null);}/* PZ18: an online game that is made or matched while he is on a puzzle, a lesson or a review waits for him in Play */setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
 
   /* #471: the one place that decides whether a control may replace the running game.
      IT IS DELIBERATELY NOT KEYED ON `!_gameOver`. A finished game is still worth a confirm - SIT run 12
@@ -11180,11 +11231,12 @@ function AppMain(){
     const mover=game.turn;
     const applyMv=(mv)=>{
       if(playEndRef.current){setThinking(false);return;}
-      if(mv){setPlayHist(h=>[...h,game]);setGame(g=>makeMove(g,mv));setLastMv(mv);sfxMove(game,mv);const tc=timeCtrlRef.current;if(tc)setClock(c=>({...c,run:true,[mover]:c[mover]+tc.inc*1000}));}
+      const ng=mv?makeMove(game,mv):null;
+      if(mv){setPlayHist(h=>[...h,game]);setGame(ng);setLastMv(mv);sfxMove(game,mv);const tc=timeCtrlRef.current;if(tc)setClock(c=>({...c,run:true,[mover]:c[mover]+tc.inc*1000}));}
       setThinking(false);
-      if(mv&&preMvRef.current){const ng=makeMove(game,mv);const pm=preMvRef.current;const st2=getStatus(ng);
+      if(mv&&preMvRef.current){const pm=preMvRef.current;const st2=getStatus(ng);
         if(st2==='checkmate'||st2==='stalemate'||playEndRef.current){setPreMv(null);}
-        else if(ng.turn===pColor){setPreMv(null);const pmv=getLegal(ng).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));if(pmv)setTimeout(()=>{doMove(ng,pmv);},40);}
+        else if(ng.turn===pColor){setPreMv(null);const pmv=getLegal(ng).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));if(pmv)setTimeout(()=>{if(gameRef.current===ng)doMove(ng,pmv);},40);   /* PZ18 */}
       }
     };
     if(sfRef.current&&sfReadyRef.current&&cpuElo>=1320){
@@ -11442,7 +11494,9 @@ function AppMain(){
     const moves=onlineGame.moves||[];
     let g=initGame(),last=null;const hist=[];
     for(const san of moves){const mv=findMoveBySAN(g,san);if(!mv)break;hist.push(g);last=mv;g=makeMove(g,mv);}
-    setGame(g);setLastMv(last);setPlayHist(hist);{const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
+    {const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
+    if(mode!=='play')return;   /* PZ18: a move that comes while he is on a puzzle, a lesson or a review is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
+    setGame(g);setLastMv(last);setPlayHist(hist);
     UI.current={sel:null,tgts:[],drag:null,dragging:false};
     const pm=preMvRef.current;
     if(pm){
@@ -11450,11 +11504,11 @@ function AppMain(){
       else if(myColor&&g.turn===myColor){
         setPreMv(null);
         const pmv=getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
-        if(pmv)setTimeout(()=>{doMove(g,pmv);},40);
+        if(pmv)setTimeout(()=>{if(gameRef.current===g)doMove(g,pmv);},40);
       }
     }
-  },[opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
-  useEffect(()=>{if(opponent==='online'&&myColor)setFlip(myColor==='b');},[opponent,myColor,onlineGame&&onlineGame.status]);
+  },[mode,opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
+  useEffect(()=>{if(mode==='play'&&opponent==='online'&&myColor)setFlip(myColor==='b');},[mode,opponent,myColor,onlineGame&&onlineGame.status]);   /* PZ18: his side at the bottom of his game, as for the other two kinds of game: a friend who joined turned the puzzle he was on, and back from a puzzle his own game stood the puzzle's way up */
 
   // Auto-play the demo walkthrough (gentle pace so the glide can register)
   useEffect(()=>{
@@ -11557,7 +11611,7 @@ function AppMain(){
   // ── Puzzles ──
   const loadPuzzle=(idx)=>{
     const n=PZ.length;const i=((idx%n)+n)%n;const p=PZ[i];const g=fromFEN(p.fen);
-    finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;   /* #554 item 117: a new or reset puzzle starts its own history (and a finish still playing from the last one stops) */
+    pzFresh();
     setPuzIdx(i);setCurPuz(p);setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);{const _k='pz:'+i;pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}/* Show then Reset then play used to earn a full solve */setPuzSide(g.turn);
     setGame(g);setLastMv(null);setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
@@ -11840,13 +11894,39 @@ function AppMain(){
     else stopIdle(slot.w,slot.S,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}run();});
   });
 
+  /* RV65: what a review found goes into his drills - at the review's end, or when he says that the account is his (these are importGame's own two merges, moved here whole). gone:
+     the Brilliants the new grading took back meanwhile */
+  const cardsTake=(caps,bril,gone)=>{
+        /* #426 antagonist B, P0-3, MEASURED: this merge is fen-keyed and used to DROP every position it
+           already held, so re-reviewing the same game left an entry captured by an older build with no `why`
+           for ever - and the ~148 mistakes already in Kunal's store are exactly the ones that produced the
+           complaint, twice. A solved card is also deleted from the queue, so there is no second chance.
+           Existing entries are now UPGRADED in place when a fresh capture of the same position carries a
+           sentence they lack. Nothing else about them is touched, so ts, last and played stay as they were. */
+        if(caps.length)setMyMistakes(prev=>{
+          const fresh=new Map(caps.map(c=>[c.fen,c]));
+          const up=prev.map(x=>{const f=fresh.get(x.fen);if(!f)return x;
+            const patch={};if(mistakeUntyped(x)&&f.typeV===MISTAKE_TYPES_V){patch.type=f.type;patch.typeV=f.typeV;}/* #555 B2 job 38 */if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
+            return Object.keys(patch).length?{...x,...patch}:x;});
+          const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
+          const changed=add.length||up.some((x,i)=>x!==prev[i]);
+          return changed?capMistakes([...add,...up],MISTAKES_CAP):prev;});   /* #548 item (132): practised first, then oldest */
+        if(gone&&gone.length){const D=new Set(gone);setMyBrilliant(prev=>{const k=prev.filter(x=>!(x&&D.has(x.fen+'|'+x.uci)));return k.length===prev.length?prev:k;});}
+        if(bril.length)setMyBrilliant(prev=>{const seen=new Set(prev.map(x=>x.fen));const add=bril.filter(c=>!seen.has(c.fen));
+          /* #550 HEX-T-08: a card already in the deck that still closes on the generic phrase takes the fresh capture's line when the same position
+             is reviewed again (the mistakes merge above does the same for a missing why); nothing else about it changes */
+          const fresh=new Map(bril.map(c=>[c.fen+'|'+c.uci,c]));let up=false;
+          const prev2=prev.map(x=>{const f=fresh.get(x.fen+'|'+x.uci);if(f&&/Hard to see, and it holds\.$/.test(x.why||'')&&f.why&&!/Hard to see, and it holds\.$/.test(f.why)){up=true;return {...x,why:f.why};}return x;});
+          return (add.length||up)?[...add,...prev2].slice(0,80):prev;});
+  };
   const importGame=async(pgnArg,meta)=>{   // batch 18 RV57: meta.paste - the text came from the paste box, so the game goes into Your games (pasteKeep)
     if(!_libReady){try{await Promise.race([libLoad(),new Promise(r=>setTimeout(r,8000))]);}catch(e){}}   /* batch 17 SP1: the opening name and the book read the lesson library */
     const text=(typeof pgnArg==='string')?pgnArg:pgnText;
     /* #554 B2: a caller that would switch to Review before the review exists (Analyze this line) passes the switch as meta.switchTo; it runs
        at once unless the game's output is cached, when it runs with the finished review, so no other Review screen paints in between. */
     const _sw=(meta&&typeof meta.switchTo==='function')?meta.switchTo:null;let _swDone=false;const _swGo=()=>{if(_sw&&!_swDone){_swDone=true;_sw();}};
-    setPgnErr('');
+    const _quiet=!!(meta&&meta.quiet);   /* RV65: a kept review counted again behind the list (sideRedo): nothing on the screen changes and no engine is started; null when its engine numbers are not kept whole */
+    if(!_quiet)setPgnErr('');
     /* #549 item (66): a set-up game starts from its [FEN] header (pgnStart); only a header that cannot be read is refused, with a
        sentence that names it. #547 refused every set-up game here, because the review could only start from the opening position. */
     const _st=pgnStart(text);
@@ -11859,7 +11939,10 @@ function AppMain(){
     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
        position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
     const _cut=pgnCut(res,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
-    if(_cut)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));
+    if(_cut&&!_quiet)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));
+    /* RV65: whose game it is, is read from the list as it is now: a review the server was asked for, or one open since before his answer, was sent off with the side the game had then */
+    if(meta&&meta.key&&!acctLoadedRef.current)await acctReady();
+    const _cp=(meta&&meta.key)?acctCopies(meta.key):[];if(_cp.length){const g=_cp[0][1];meta={...meta,userColor:gameInfo(g).userColor,acctId:g.acct?acctId(g.src,g.acct):null};}
     if(meta&&meta.paste&&!meta.deeper)meta={...meta,key:pasteKeep(text,headers,res,_st.fen||'',_cut)};   /* batch 18 RV57: listed as soon as it is read, so stopping the wait does not lose it; its review and its row share the key */
     /* batch 13 (games in progress): a review GROWING with a new move is recomputed behind the open review - no progress panel, the
        view and the move he is on kept - and is dropped if he has left that review by the time it is ready. */
@@ -11889,7 +11972,7 @@ function AppMain(){
             await importGame(text,{...meta,live:{...meta.live,grow:true}});}
         }finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;setNewRun(r=>(r&&r.url===_url)?null:r);}
         return;}}
-    if(!_grow)stopDeep();   /* #553: any other review, or a second deeper pick, stops a deeper pass still running */
+    if(!_grow&&!_quiet)stopDeep();   /* #553: any other review, or a second deeper pick, stops a deeper pass still running */
     /* #554 B2 (jobs/re-analysing-an-already-analysed-line-flashes-the-wait-screen-before-the-review-2026-11-25): a game whose engine output is
        already cached at the level asked for (or deeper - the same test the review makes below to take the cache path) has nothing to wait
        for, so the waiting screen is not shown: measured on the lead head 2657a0e44de7, a cached game opened from the games list painted the
@@ -11901,17 +11984,17 @@ function AppMain(){
          left to search is at most two of the review's table groups (REV_TBLK positions each, the group holding the first new position searched
          whole from its cleared start), a second or two of engine time: no waiting screen, the review comes up in one step when it is ready. */
       const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK<=2*REV_TBLK)return true;}catch(e){}return false;})();
-    if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
-    if(_cachedNow)setAnaFail(null);else _swGo();
+    if(_quiet){}else if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
+    if(_quiet){}else if(_cachedNow)setAnaFail(null);else _swGo();
     await new Promise(r=>setTimeout(r,30));
     /* #550 a32: THE ANALYSIS RUNS INSIDE ONE try. Before this, anything that threw in here - or a table group that failed on every
        engine after all its retries (it was stored from a partial or static score and the review shown as if it were whole) - left the
        player on "Analyzing your game" for ever, or on a review graded by a different engine with nothing said. Now both end on the
        failure panel: "The review stopped before it finished." with Try again (the same game, from the start) and Back to games. */
     const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;if(_grow)growStopRef.current=_anaStop;   /* RV46 part 2: a growth can be stopped when he swipes to another game (stopGrow) */
-    const _main=!_deep&&!_grow;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
+    const _main=!_deep&&!_grow&&!_quiet;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
     if(_main){anaMetaRef.current=meta||null;anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setRevReady(null);revFlipPendRef.current=null;}
-    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
+    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else if(!_quiet)setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
     try{
     /* #549 item (30), jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04: WHICH GRADER REVIEWS THE GAME MUST NOT
        DEPEND ON HOW BUSY THE PHONE IS. This read `sfReadyRef.current?await ensureAna():false`: if the play worker had not answered readyok
@@ -11932,7 +12015,7 @@ function AppMain(){
     if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */
     const _ev1=(fen,mt,d,f,nn)=>sfEval1(fen,mt,d+_dx,f,nn);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
     const _ckEarly=_ckOf(_lv);
-    const _c0=evalCacheAll(_gb)[_ckEarly];
+    const _c0=evalCacheAll(_gb)[_ckEarly];if(_quiet&&!(_c0&&evCacheWhole(_c0,res.plies.length,res.positions)))return null;
     const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
     if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: stopped while the engine was loading */
     const _eng={path:useSF?'pool':'builtin',workers:0,retried:0,abandoned:0,cached:false,level:_lv,depth:16+_dx};   // #549 item (30): how this review was computed, for the harness (review.engine)
@@ -11989,7 +12072,7 @@ function AppMain(){
            kept (the grades do not move); what it lacks is the engine's LINES, so the positions around each slip (the move's before and after)
            are searched once on the pool at the review's depth, then each slip's null-move threat, and the lines are cached with the entry -
            the next open reads them. Only the slips: about three searches each. A search that does not finish leaves that slip with no sheet. */
-        if(!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
+        if(!_quiet&&!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
           const slips=[];for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}
             if(/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))slips.push(i);}
           const sl=slips.length?(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead):[];
@@ -12214,14 +12297,14 @@ function AppMain(){
           const _L=(g&&(GRADES2?(g.cls&&g.cls.label):(g.sel||(g.cls&&g.cls.label))))||'';if(!/^(Mistake|Blunder)$/.test(_L))continue;
           if(_prs().P[i].da)continue;   /* RV52: the position before it was searched deeper already: its sheet's line is that one and the first search's is the other depth (below) - no third search */
           const L1=fxLine(res.positions[i],pvU[i]);if(L1.mate||Math.abs(evW[i])>=90000||!(L1.net>=1))continue;want.push(i);}
-        if(want.length&&!_anaStop.on){const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);let k=0,_new=0;
+        if(want.length&&!_anaStop.on&&!_quiet){const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);let k=0,_new=0;
           const deeper=async(slot)=>{while(k<want.length&&!_anaStop.on){const i=want[k++];try{const pos=res.positions[i];const bm=uciToMove(pos,pvU[i][0]);if(!bm)continue;
               const r=await sfEvalOn(slot,toFEN(makeMove(pos,bm)),2000,true,_dx+FX_D2);
               if(r&&r.ok&&Array.isArray(r.pv)){d2U[i]=[pvU[i][0],...r.pv.slice(0,15)];_new++;}}catch(e){}}};
           if(sl.length)await Promise.all(sl.map(deeper));
           if(_new&&!_anaStop.on){const c=evalCacheGet(_ck,_gb);if(c)evalCacheSet(_ck,{...c,d2U},_gb);}}
       }catch(e){if(e&&e.ctStop)throw e;}
-      poolClose();
+      if(!_quiet)poolClose();
       for(let i=0;i<N;i++){const g=_gr(i),x=_prs().P[i];out.push(x.held?{...g,hold:{cpW:x.bf,pv:(_preL(i)||[]).slice(0,16)}}:g);}   /* RV52: hold - the move that holds, for the three cards of the position before it */
       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
       /* #555 B2y (gate 147 TC-R439): the sheets are built six plies to a task - each sheet plays three engine lines of up to 16 plies (about
@@ -12308,8 +12391,8 @@ function AppMain(){
       // silently erasing the pill. A later review that finds the brilliant again clears the note.
       const _prev=glStats()[meta.key];
       let _was=null;
-      if(_prev){if((_prev.bril||0)>bril)_was=_prev.bril||0;else if(_prev.was!=null&&(_prev.bril||0)===bril)_was=_prev.was;}
-      recordGameStats(meta.key,{bril,great,inacc,mist,blun,obril,src:'review',engine:useSF?'sf':'fallback',dp:useSF?_lv:0 /* batch 13: the level this tally was graded at */,...(_was!=null?{was:_was}:{})});
+      if(_prev&&!sideOff(meta.key,uc)){if((_prev.bril||0)>bril)_was=_prev.bril||0;else if(_prev.was!=null&&(_prev.bril||0)===bril)_was=_prev.was;}
+      recordGameStats(meta.key,{bril,great,inacc,mist,blun,obril,...(uc?{sd:uc}:{})/* RV65: whose moves were counted */,src:'review',engine:useSF?'sf':'fallback',dp:useSF?_lv:0 /* batch 13: the level this tally was graded at */,...(_was!=null?{was:_was}:{})});
     }
     const playedSans=res.positions.slice(0,res.plies.length).map((pos,i)=>toSAN(pos,res.plies[i].move,applyMove(pos.board,res.plies[i].move)));
     const openingName=nameOpening(playedSans,res.positions.slice(0,OPEN_PLIES+1).map(bookLabel),_st.game?[]:undefined);   // #549 item (66): a set-up game has no book moves; PL13: it is called what the position it starts from, or comes to, is called
@@ -12317,7 +12400,7 @@ function AppMain(){
     try{
       const uc2=meta&&meta.userColor;
       const _notMine=acctNotMine(meta&&meta.acctId);   // #547 item (79): an account he marked not his feeds neither pool
-      if(uc2&&!_notMine){
+      const _cards=async(uc2)=>{   // RV65: the cards of one side
         const caps=[],bril=[];
         const lastOf=(j)=>{if(j<=0||!res.plies[j-1])return null;const lm=res.plies[j-1].move;return {fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc};};
         for(let i=0;i<out.length;i++){
@@ -12373,12 +12456,6 @@ function AppMain(){
             bril.push({fen:toFEN(res.positions[i]),uci:u,label:'Brilliant',ts:Date.now(),last:lastOf(i),why:_why,no:Math.floor((_pb+i)/2)+1/* final-read antagonist A veto: brilliant cards carry their move number too */,_o:out[i],_mc:mc/* #550 HEX-T-08: dropped before the card is stored */});
           }
         }
-        /* #426 antagonist B, P0-3, MEASURED: this merge is fen-keyed and used to DROP every position it
-           already held, so re-reviewing the same game left an entry captured by an older build with no `why`
-           for ever - and the ~148 mistakes already in Kunal's store are exactly the ones that produced the
-           complaint, twice. A solved card is also deleted from the queue, so there is no second chance.
-           Existing entries are now UPGRADED in place when a fresh capture of the same position carries a
-           sentence they lack. Nothing else about them is touched, so ts, last and played stay as they were. */
         /* #548 item (125): each new card carries the next two or three moves of the better line, from a short engine search on the
            card's own position (the line starts with the better move; bestLineTail formats what follows it). Bounded: 12 cards, 300ms
            each, only with the analysis engine up - a card without a line simply shows none. */
@@ -12386,46 +12463,41 @@ function AppMain(){
            engine's reply. Searching the card's position instead (#548) let a fresh search prefer a DIFFERENT move - measured on gate 51's
            fixture, 15...Qxd7 (e6d7) came back as f6d7 at 300ms and at 900ms, twice - and bestLineTail's own guard then dropped the card's
            line, so 1 of 2 cards carried none. Every card whose better move leaves a legal reply now gets its continuation. */
-        if(caps.length&&useSF&&sfAnaReadyRef.current){for(const c of caps.slice(0,12)){try{
+        if(caps.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of caps.slice(0,12)){try{
           const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;const fa=toFEN(makeMove(g0,m0));
           const tail=async(ms)=>{const pv=await sfBestLine(fa,ms);return pv&&pv.length?bestLineTail(c.fen,[c.uci,...pv],3,c.no,c.uci):'';};
           let t=await tail(300);if(!t)t=await tail(900);/* a 300ms pv can stop after one reply; one longer try */if(t)c.line=t;}catch(e){}}}
         /* #550 HEX-T-08: a Brilliant card whose sentence would close on "Hard to see, and it holds." gets the line that follows the capture
            instead, from one 700ms search (the review's own sacRun budget) on the position after the capture brilTaker names. Bounded like the
            mistake cards above: 12 cards, the analysis engine up; a card whose search gives no real answer keeps the sentence it had. */
-        if(bril.length&&useSF&&sfAnaReadyRef.current){for(const c of bril.slice(0,12)){try{
+        if(bril.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of bril.slice(0,12)){try{
           if(!c._o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,c._o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(o)=>{ok=o;});
           const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilCardWhy(c._o,c._mc,rt,{pos:g0,move:m0});}catch(e){}}}
         for(const c of bril){delete c._o;delete c._mc;}
-        if(caps.length)setMyMistakes(prev=>{
-          const fresh=new Map(caps.map(c=>[c.fen,c]));
-          const up=prev.map(x=>{const f=fresh.get(x.fen);if(!f)return x;
-            const patch={};if(mistakeUntyped(x)&&f.typeV===MISTAKE_TYPES_V){patch.type=f.type;patch.typeV=f.typeV;}/* #555 B2 job 38 */if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
-            return Object.keys(patch).length?{...x,...patch}:x;});
-          const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
-          const changed=add.length||up.some((x,i)=>x!==prev[i]);
-          return changed?capMistakes([...add,...up],MISTAKES_CAP):prev;});   /* #548 item (132): practised first, then oldest */
+        return [caps,bril];};
+      /* RV65: the listed accounts this game belongs to, the one it is shown for first, each with its side. His own side feeds his drills. When none is his yet, each account he has not
+         answered about keeps its own side's cards until he does; the answer may come while the engine writes their lines, so it is read again after them. */
+      const _who=_cp.length?_cp.map(([id,g])=>[id,acctSide(g,id)]):[[meta&&meta.acctId,uc2]];
+      if(uc2&&_notMine)for(const [id,sd] of _who){if(!sd||!acctAsked(id))continue;const [m,b]=await _cards(sd);if(acctAsked(id))acctWaitPut(id,m,b);else if(!acctNotMine(id))cardsTake(m,b);}
+      if(uc2&&!_notMine){
+        const [caps,bril]=await _cards(uc2);
         /* BR14: this review has just graded his moves by the rule now, so a card of a move he played here that only offered a trade leaves the drill with its Brilliant (brilTradeCard) */
         {const _hf=new Set();for(let i=0;i<out.length;i++)if(res.positions[i]&&res.positions[i].turn===uc2)_hf.add(toFEN(res.positions[i]));
           setMyBrilliant(prev=>{const k=prev.filter(x=>!(x&&!x.missed&&_hf.has(x.fen)&&brilTradeCard(x)));return k.length===prev.length?prev:k;});}
-        if(bril.length)setMyBrilliant(prev=>{const seen=new Set(prev.map(x=>x.fen));const add=bril.filter(c=>!seen.has(c.fen));
-          /* #550 HEX-T-08: a card already in the deck that still closes on the generic phrase takes the fresh capture's line when the same position
-             is reviewed again (the mistakes merge above does the same for a missing why); nothing else about it changes */
-          const fresh=new Map(bril.map(c=>[c.fen+'|'+c.uci,c]));let up=false;
-          const prev2=prev.map(x=>{const f=fresh.get(x.fen+'|'+x.uci);if(f&&/Hard to see, and it holds\.$/.test(x.why||'')&&f.why&&!/Hard to see, and it holds\.$/.test(f.why)){up=true;return {...x,why:f.why};}return x;});
-          return (add.length||up)?[...add,...prev2].slice(0,80):prev;});
-      }else if(uc2&&_notMine&&BRIL_LIB){
+        cardsTake(caps,bril);
+      }
+      if(uc2&&BRIL_LIB)for(const [id,sd] of _who){if(!sd||!acctNotMine(id))continue;   // RV65: also when the game is shown from his own side - the player he follows had the other one
         /* batch 13 q4 (his Desk answer, 19 Nov): a game of a player he follows - an account he marked not his - keeps THAT player's Brilliant
            moves for the followed players' shelf of the library, never for his own pools */
-        const fc=followBrilCards(out,res.positions,res.plies,uc2,meta.acctId,_pb);
+        const fc=followBrilCards(out,res.positions,res.plies,sd,id,_pb);
         /* the same refutation line his own cards get (#550 HEX-T-08, above): a card that would close on the generic phrase takes the line after the capture */
-        if(fc.length&&useSF&&sfAnaReadyRef.current){for(const c of fc.slice(0,12)){try{const o=out[c._i];
+        if(fc.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of fc.slice(0,12)){try{const o=out[c._i];
           if(!o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(x)=>{ok=x;});
-          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilWhyOf(brilCardWhy(o,uc2,rt,{pos:g0,move:m0}),c.who);}catch(e){}}}
+          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilWhyOf(brilCardWhy(o,sd,rt,{pos:g0,move:m0}),c.who);}catch(e){}}}
         for(const c of fc)delete c._i;
         if(fc.length)setFollowBril(prev=>followBrilMerge(prev,fc));
       }
@@ -12435,6 +12507,7 @@ function AppMain(){
       const uc=meta.userColor;let best=0,grt=0;out.forEach((o,i)=>{if(uc&&res.positions[i].turn!==uc)return;const E=effLabel(o.cls,i,bookN);if(E==='Best')best++;else if(E==='Great')grt++;});
       recordGameStats(meta.key,{...glStats()[meta.key],best,grt});
     }
+    if(_quiet)return true;
     const _sideStats=(side)=>{const c={};GRADE_LADDER.forEach(g=>{c[g[0]]=0;});   /* #549 item (1): the buckets come from the one ladder, not a hand-typed list */let sl=0,n=0;const _mv=[];out.forEach((o,i)=>{const mc=res.positions[i].turn;if(mc!==side)return;const L=effLabel(o.cls,i,bookN);if(L==='Book'){c.Book++;return;}if(Object.prototype.hasOwnProperty.call(c,L))c[L]++;sl+=Math.max(0,o.loss||0);n++;_mv.push(o);});const acpl=n?sl/n:0;
     /* #491 R45 RESOLUTION, and the two halves of this line were built four days apart by two runs that
        could not see each other. #440 (this pile) replaced the ACCURACY aggregation; #464 (already on main)
@@ -12484,6 +12557,7 @@ function AppMain(){
     {const _at=_liveLast?((meta.live.at!=null)?Math.max(0,Math.min(meta.live.at,_rv.plies.length)):_rv.plies.length):0;if(_bd)_bd.ply=_at;else setPly(_at);}/* RV46 part 2: a game he swiped back to opens at the move he left it on (live.at); otherwise RV37's last move */{const _rf=!!(meta&&meta.userColor==='b');if(_swNow||(modeRef.current==='analyze'&&!homeScreenRef.current&&!_bd)){revFlipPendRef.current=null;setFlip(_rf);}else revFlipPendRef.current=_rf;}/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */setAnalyzing(false);analyzingRef.current=false;/* RV46 part 2, found by gate 427: a review that came up in one step from the store (_cachedNow) set this ref and never cleared it - the state it mirrors never changed, so its effect never ran - and the open review's check (liveTick) and the next swipe both read it as 'a review is still running': a game in progress opened from its store never took its new moves */setProgress(1);
     return _rv;   /* RV46: the opened review, for the caller that opens a stored review and then adds the new moves */
     }catch(e){
+      if(_quiet)return null;
       if(_anaStop.ext)return;   /* #553: stopped from outside (stopDeep, or his Stop on the waiting screen): the pool is already another run's or closed - leave it alone */
       _anaStop.on=true;try{poolClose();}catch(_){}setAnaLoadAt(0);
       if(_deep){if(deepStopRef.current===_anaStop){deepStopRef.current=null;analyzingRef.current=false;setDeepRun(null);}return;}   /* #553: a deeper pass that failed leaves the open review as it was */
@@ -12548,12 +12622,21 @@ function AppMain(){
   const jumpKey=(d)=>{setRevAuto(false);if(!keyPlies.length)return;let nx;if(d>0){nx=keyPlies.find(p=>p>ply);if(nx===undefined)nx=keyPlies[0];}else{const b=keyPlies.filter(p=>p<ply);nx=b.length?b[b.length-1]:keyPlies[keyPlies.length-1];}setPly(nx);};
   // #353 every imported account contributes; a fetch adds to the pile instead of becoming it.
   // Deduped on the game key, because re-fetching an account returns games you already have.
+  /* RV65: the held accounts in the order their copies are taken (acctCopyOrder); one listed game's copies, [[account, its row], ...]; and whether a game's stored counts were made for
+     the other player: a tally says whose moves it counted (sd), and one from before RV65 counted for the account that comes first by name, whose copy the list took then */
+  const acctCopyIds=()=>{let T=null;const since=(id)=>{if(!T){let a=null;try{a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}');}catch(e){}T=[a||{},syncMetaLoad().s[ACCT_K]||{}];}
+      const y=+T[0][id]||0,d=+((T[1][id]||[])[0])||0;return y>1?y:d>1?d:(id===acctId('cc',chessUser)||id===acctId('li',lichessUser))?0:1;};   // no time kept (an older build): the name in his import box, then the others
+    return acctCopyOrder(Object.keys(acctGamesRef.current||{}),(id)=>(acctMineRef.current||{})[id]===false?0:acctAsked(id)?1:2,since);};
+  const acctCopies=(key)=>{const out=[],M=acctGamesRef.current||{};if(String(key).indexOf('pg:')!==0)for(const id of acctCopyIds()){const g=(M[id]||[]).find(x=>acctRowKey(x)===key);if(g)out.push([id,g]);}return out;};
+  const sideOff=(key,uc)=>{const st=gameStatsRef.current[key];if(!st||!uc)return false;if(st.sd)return st.sd!==uc;
+    const w=(glAlsoRef.current[key]||{}).was;return !!w&&w!==uc;};
   const mergeGames=(now)=>{   /* SP3: drawn through glOffer, which holds a change back while it would move what he is reading; now: he asked for this one (an account removed, older games loaded), so it is drawn at once */
     const seen={},a=[];
     const push=(g)=>{const k=(g.src||'')+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'');if(seen[k])return;seen[k]=1;a.push(g);};
     (ccRawRef.current||[]).forEach(push); (liRawRef.current||[]).forEach(push);
-    const M=acctGamesRef.current||{};
-    Object.keys(M).forEach(id=>(M[id]||[]).forEach(push));
+    const M=acctGamesRef.current||{},also={};
+    /* RV65: his own copy of a shared game first; and who else holds it */
+    const one={};acctCopyIds().forEach(id=>(M[id]||[]).forEach(g=>{const k=acctRowKey(g);if(!seen[k]){one[k]=id;push(g);return;}const x=also[k]||(also[k]={ids:[one[k]]});x.ids.push(id);x.was=acctSide(g,x.ids.slice().sort()[0]);}));glAlsoRef.current=also;
     a.push(...pasteShown(pasteRef.current,a));   /* RV57 */
     a.sort((x,y)=>glWhen(y)-glWhen(x));
     glOffer(a,now===true);
@@ -12651,7 +12734,7 @@ function AppMain(){
     await acctReady();
     const M={...(acctGamesRef.current||{})}; delete M[id];
     acctGamesRef.current=M; acctGamesSave(M,null,[],[id]);
-    acctFreshForget(id);
+    acctFreshForget(id);{const w={...acctWaitRef.current};if(w[id]){delete w[id];acctWaitRef.current=acctWaitSave(w);}}   // RV65
     if(!(opt&&opt.fromSync))syncMark(ACCT_K,id,'del');   // #550 SYN-04: his removal travels to his other devices (a tombstone), instead of the other device's list bringing it back
     const C={...(acctCapRef.current||{})}; delete C[id];   // #432
     acctCapRef.current=C; try{localStorage.setItem(ACCT_C,JSON.stringify(C));}catch(e){}
@@ -13088,7 +13171,7 @@ function AppMain(){
      forgotten here. It was asked about on the device that imported it, so it is not asked about again. */
   useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;
     (async()=>{for(const id of (q.del||[])){try{await acctForget(id,{fromSync:true});}catch(e){}}
-      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{a[id]=1;});if((q.add||[]).length)localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
+      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{if(!a[id])a[id]=1;});if((q.add||[]).length)localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
       for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true});else await fetchLichess(user,{quiet:true});}catch(e){}}})();
   },[cloudAcctsTick]);
   useEffect(()=>{analyzingRef.current=analyzing;},[analyzing]);
@@ -13097,6 +13180,11 @@ function AppMain(){
     if(mode!=='analyze'||!ccGames||!ccGames.length)return;
     let cancelled=false;
     (async()=>{
+      /* RV65: first the games whose counts were made for the other player (sideOff): a kept review is counted again from its own engine numbers, and what it finds for him reaches his
+         drills, all as if he had opened it; one whose numbers are gone gets a guess below, and says so, until he reviews it */
+      for(const g of ccGames){const k=gkey(g),uc=gameInfo(g).userColor;if(!sideOff(k,uc)||gameStatsRef.current[k].src==='est')continue;
+        while((analyzingRef.current||regradeHoldRef.current)&&!cancelled)await new Promise(r=>setTimeout(r,150));
+        if(cancelled)return;await importGame(g.pgn,{key:k,userColor:uc,acctId:g.acct?acctId(g.src,g.acct):null,depth:0,quiet:1});}
       for(const g of ccGames){
         if(cancelled)return;if(g.src==='pg')continue;   /* RV57: a pasted game's counts are its review's own; no estimate, and nothing in ct_gamestats */
         const k=gkey(g);
@@ -13104,12 +13192,12 @@ function AppMain(){
         // under a superseded rule was served for ever and no bump could ever reach it. Now it must also be
         // USABLE: see gradeCacheUsable beside analyzeGameCounts for what that means and for why a stale
         // src:'review' tally is deliberately left for a real review rather than downgraded to an estimate.
-        if(gradeCacheUsable(gameStatsRef.current[k]))continue;
+        const uc=gameInfo(g).userColor;if(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))continue;   /* RV65: and counted for him */
         while(analyzingRef.current&&!cancelled)await new Promise(r=>setTimeout(r,150));
         if(cancelled)return;
-        const c=await analyzeGameCounts(g.pgn,gameInfo(g).userColor);
+        const c=await analyzeGameCounts(g.pgn,uc);
         if(cancelled)return;
-        if(c)recordGameStats(k,{...c,src:'est'}); // #331: background tallies are ESTIMATES (depth-2 static eval) until a full review stamps the game
+        if(c&&!(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))/* RV65: his review of it may have come in while this was worked out: a guess never takes its place */)recordGameStats(k,{...c,...(uc?{sd:uc}:{}),src:'est'}); // #331: background tallies are ESTIMATES (depth-2 static eval) until a full review stamps the game
         await new Promise(r=>setTimeout(r,60));
       }
     })();
@@ -13137,7 +13225,7 @@ function AppMain(){
     const _cacheEmpty=!all||Object.keys(all).length===0;let _t0=performance.now();
     for(const g of ccGames){
       if(dead)return;
-      const k=gkey(g),st=GS[k];if(!st||st.src!=='review'||gradeVerOf(st)>=GRADE_VER)continue;
+      const k=gkey(g),st=GS[k];if(!st||st.src!=='review'||gradeVerOf(st)>=GRADE_VER||sideOff(k,gameInfo(g).userColor)/* RV65: counted again whole, above */)continue;
       if(regradeSeenRef.current.has(k))continue;regradeSeenRef.current.add(k);
       if(_cacheEmpty){noCache++;continue;}
       if(performance.now()-_t0>12){await new Promise(r=>setTimeout(r,0));if(dead){regradeSeenRef.current.delete(k);return;}_t0=performance.now();}
@@ -13165,11 +13253,12 @@ function AppMain(){
       for(const f of ['bril','great','inacc','mist','blun','obril'])if(d[f])nt[f]=Math.max(0,(nt[f]||0)+d[f]);
       for(const f of ['best','grt'])if(d[f]&&nt[f]!=null)nt[f]=Math.max(0,nt[f]+d[f]);   // #550 a9: only a tally that already carries the split
       recordGameStats(G.key,nt);
-      const _notMine=acctNotMine(G.acct);   // #547 item (79): an account he marked not his feeds no pool
-      if(_notMine)continue;
+      const _ask=acctAsked(G.acct),_notMine=!_ask&&acctNotMine(G.acct);   // #547 item (79): an account he marked not his feeds no pool; RV65: one he has not answered about keeps its changes until he does
+      if(_notMine)continue;const _add=[],_gone=[];
       for(const c of G.changes){if(!c.mine)continue;
-        if(c.from==='Brilliant')dropB.add(c.fen+'|'+c.uci);
-        else if(c.to==='Brilliant')addB.push({fen:c.fen,uci:c.uci,label:'Brilliant',ts:Date.now(),last:c.last,why:c.why,no:c.no});}
+        if(c.from==='Brilliant')_gone.push(c.fen+'|'+c.uci);
+        else if(c.to==='Brilliant')_add.push({fen:c.fen,uci:c.uci,label:'Brilliant',ts:Date.now(),last:c.last,why:c.why,no:c.no});}
+      if(_ask)acctWaitPut(G.acct,[],_add,_gone);else{addB.push(..._add);_gone.forEach(x=>dropB.add(x));}
     }
     if(addB.length||dropB.size)setMyBrilliant(prev=>{const kept=prev.filter(x=>!dropB.has(x.fen+'|'+x.uci));const seen=new Set(kept.map(x=>x.fen));const add=addB.filter(c=>!seen.has(c.fen));return [...add,...kept].slice(0,80);});
   };
@@ -13448,8 +13537,8 @@ function AppMain(){
           // so playing further would append a random continuation to a finished tactic. A mate is
           // never noise, and it is the case Kunal actually named (the Fishing Pole queen).
           if(!isMate){const _fl=finishLine(ng,4);
-            if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl);}
-        }else{setPuzMsg('✓ '+played+': good! Now finish it.');const rep=p.reply&&p.reply[step];if(rep){setTimeout(()=>{const omv=findMoveBySAN(ng,rep);if(omv){if(pzAtRef.current!=null&&modeRef.current==='puzzle'){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */{const _rg=makeMove(ng,omv);pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});}setPzHistN(pzHistRef.current.length);}else{setGame(g2=>makeMove(g2,omv));setLastMv(omv);}}setPuzStep(s);},450);}else setPuzStep(s);}
+            if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl,ng);}
+        }else{setPuzMsg('✓ '+played+': good! Now finish it.');setPuzStep(s);/* PZ18: at once, not with the reply: Hint and Show inside the wait spoke of the move just played */const rep=p.reply&&p.reply[step];if(rep){const on=boardMark(ng);setTimeout(()=>{const omv=boardStill(on)?findMoveBySAN(ng,rep):null;if(!omv)return;const _rg=makeMove(ng,omv);if(pzAtRef.current!=null){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});setPzHistN(pzHistRef.current.length);}else{setGame(_rg);setLastMv(omv);}},450);}}
         repaint();
       /* #460, THE SECOND HALF OF THE SAME CLASS, and it was my own class sweep that was wrong rather than
          this site that was hidden. I first counted the class as "call sites of onlineSolved" and got 1 of 1.
@@ -13466,7 +13555,7 @@ function AppMain(){
            On Puzzles the row is one line, so the reason stands alone; in a drill the box has room for what to do next. */
         let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv);}catch(e){}if(w)return w.text;return pzMissNote(p,g,mv);})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[0]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
         setPuzMsg(_ww?('✗ '+played+' '+_ww.text+'.'+_tail):_old);
-        if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);if(!r)return;
+        if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;const tok=finishTokRef.current;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);if(!r)return;
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */
           let _base=null;if(p.mine){try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sb=x;});}catch(e){_sb=null;}if(_sb)_base=(_sb.mate!=null)?(_sb.mate>0?99:-99):(typeof _sb.cp==='number'?_sb.cp/100:null);}
@@ -13475,7 +13564,7 @@ function AppMain(){
              longer look (1.2s) at the engine's line, read by the same rule (replyWhy's lineWinWhy, the quick search's score); still nothing, and the
              plain line stays. Written only if the line on screen is still the one this move put there. */
           if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3);}
-          if(t)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
+          if(t&&finishTokRef.current===tok/* PZ18: not on the next puzzle, where the same words may stand about another move */)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
       return;
     }
     if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&freeRef.current.on){freeMove(g,mv);return;}   // #549 item (85)
@@ -13489,7 +13578,7 @@ function AppMain(){
         setGame(ng);setLastMv(mv);setRevealHint(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};
         if(isMate&&!matches){setOpenStep(line.length);setOpenMsg('🎉 '+played+' is checkmate! That works too! Any legal mate ends the game.');repaint();return;}
         let s=step+1;{const _n=String((learnNotesRef.current||[])[step]||'').trim();setOpenMsg('✓ '+played+(_n?(', correct: '+_n.charAt(0).toLowerCase()+_n.slice(1).replace(/\.?$/,'.')):', correct!'));}   /* #550 HEX-T-13: the lesson's own note for the move, shown in the demo only until now */
-        if(s<line.length){setTimeout(()=>{if(gameRef.current===ng)bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
+        if(s<line.length){const on=boardMark(ng);setTimeout(()=>{if(boardStill(on))bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
         else{setOpenStep(s);
           const _fl=finishLine(ng,4),_mates=_fl.length>0&&getStatus(_fl[_fl.length-1].g)==='checkmate',_rep=finishRep();   /* once: it clears the run's marks and banks the day, so a second call read a run with a wrong try as clean and banked it, and a clean one as banked already */
           setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+(_mates?' Watch how it finishes.':'')+_rep);if(_mates)playFinish(_fl,ng);}
@@ -13823,7 +13912,7 @@ function AppMain(){
     try{const tc=timeCtrlRef.current||null;const r=await C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n});setMyColor(color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
-      setOnlineInfo('');fullReset(undefined,{keep:1});/* PL10: an online game does not take the kept game's place */
+      setOnlineInfo('');fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
     }catch(e){setOnlineErr('Could not create the game. Try again.');setOnlineInfo('');}};
   const onlineJoin=async(codeArg)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
@@ -13838,7 +13927,7 @@ function AppMain(){
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});fullReset(undefined,{keep:1});});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});const away=modeRef.current!=='play';if(away)toast('Match found: your game is in Play.');fullReset(undefined,{keep:1,away});});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}setMyGamesLoading(true);try{const list=await C.gameList();setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
@@ -14214,18 +14303,24 @@ function AppMain(){
   // The line is computed up front rather than a move at a time, because a lesson only plays its
   // finish when that finish is a forced mate, and that cannot be known without looking first.
   const finishTokRef=useRef(0),finishRestRef=useRef(null);
-  /* A finish moves only the board it was started on. It went on over whatever board came next (batch 18, B11): the analysis board opened from a lesson or a drill card, a game taken
-     up again within its four seconds. So it ends when he is on another screen, and a lesson's (from: its board at the end of the line) when that board has moved on. finishStop
-     stops it and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
+  /* batch 18 PZ18 (jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23), with B11's rule for the finish of the same day (LS25): WHAT IS PLAYED AFTER A WAIT IS PLAYED ON ITS OWN BOARD
+     OR NOT AT ALL. Next puzzle inside the 0.45 seconds before Black's reply played that reply on the next puzzle: the piece it moves was not there, and the app stopped on 'Something
+     went wrong'. Reset played it on the start position; a mate that plays itself out went on over the next card, the analysis board, a game taken up again. boardMark(g) notes the
+     board a waiting move is made for - the screen he is on, the board itself, and finishTokRef, which counts the puzzles and cards put up (pzFresh) and the finishes started - and
+     boardStill(mark) says whether that is still what he has: the very board, or an earlier position of the same puzzle he has stepped back to. Whatever else puts a board up puts up
+     another one, so nothing has to be told to stop. finishStop stops a lesson's finish and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
+  const boardMark=(g)=>({tok:finishTokRef.current,mode:modeRef.current,g});
+  const boardStill=(on)=>finishTokRef.current===on.tok&&modeRef.current===on.mode&&(gameRef.current===on.g||(on.mode==='puzzle'&&pzAtRef.current!=null));
+  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
   const finishStop=(at)=>{const r=finishRestRef.current;finishRestRef.current=null;finishTokRef.current++;return r&&r.at===at&&r.list.length?r.list:null;};
   const playFinish=(list,from)=>{
     if(!list||!list.length)return;
-    const tok=++finishTokRef.current,on=from?'learn':modeRef.current;
-    let i=0,at=from||null;finishRestRef.current=at?{at,list}:null;
+    finishTokRef.current++;const on=boardMark(from),rest=(at,l)=>{finishRestRef.current=on.mode==='learn'?{at,list:l}:null;};
+    let i=0;rest(from,list);
     const step=()=>{
-      if(finishTokRef.current!==tok||i>=list.length)return;
-      if(modeRef.current!==on||(at&&gameRef.current!==at)){finishRestRef.current=null;return;}
-      const {mv,g}=list[i++];if(at){at=g;finishRestRef.current={at,list:list.slice(i)};}
+      if(finishTokRef.current!==on.tok||i>=list.length)return;
+      if(!boardStill(on)){finishRestRef.current=null;return;}
+      const {mv,g}=list[i++];on.g=g;rest(g,list.slice(i));
       if(modeRef.current==='puzzle'&&pzAtRef.current!=null){pzHistRef.current.push({g,last:mv,fen:toFEN(g)});setPzHistN(pzHistRef.current.length);}   /* #554 item 117: stepped back while the finish plays - it joins the history, the board stays where he is */
       else{setGame(g); setLastMv(mv);}
       setTimeout(step,780);
@@ -14857,7 +14952,7 @@ function AppMain(){
   const pzStepBy=(d)=>{const H=pzHistRef.current;const cur=pzAtRef.current==null?H.length-1:pzAtRef.current;pzStepTo(cur+d);};
   /* batch 18 LY26: THE BUBBLE OF PUZZLES AND THE DRILLS (see pzSaySq); the hint is one of its messages since PZ13 (see pzHintMsg). _pzShut: something is
      said and its bubble is closed. While the drill's end card is up there is no bubble (it stands over the card the end card is in). */
-  const _pzSaid=mode==='puzzle'&&(pzView==='browse'||pzView==='online')&&!!puzMsg&&!drillEnd;
+  const _pzSaid=mode==='puzzle'&&(pzView==='browse'||pzView==='online')&&!!puzMsg&&!(mistakeMode&&drillEnd);   /* PZ18: the end card of the drill he is in - left by the ready card's Open the review it stood, and no puzzle after it said a word */
   const _pzShut=_pzSaid&&pzBubOff,_pzSayOn=_pzSaid&&!pzBubOff;
   const pzShowSay=(p)=>{let m=null;try{const H=pzHistRef.current;const g=(pzAtRef.current!=null&&H.length)?H[H.length-1].g:game;m=findMoveBySAN(g,p.sol[puzStep]);}catch(e){m=null;}setPzSaySq(m?[m.tr,m.tc]:null);setPzBubOff(false);};   /* Show move names the next move: the tail points at the square it goes to */
   const pzSayHint=(h)=>{const m='\u{1F4A1} '+h;setPzHintMsg(m);setPuzMsg(m);setPzSaySq(null);setPzBubOff(false);};   /* PZ13: every Hint button, Puzzles' and the drills' - the hint in the bubble, about no move, in place of whatever it holds */
@@ -15110,7 +15205,7 @@ function AppMain(){
     const ks=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length+1>ANA_PART_MAX)delete all[ks.shift()];
     localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
   const anaPartDrop=(k,g)=>{if(g){delete g.pt[k];return;}try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
-  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
+  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
      away the work he went back to look at, which is the thing he actually asked for twice.
@@ -15125,11 +15220,15 @@ function AppMain(){
     drillGradedAcceptRef.current=true;   /* DR7: he is looking at a card he answered earlier in this visit; the store changes at the answer, never at the look back */
     setGame(ng);setLastMv(mv);setPuzStep((obj.sol||[]).length);setPuzSolved(true);setPuzReveal(false);setDrillAfter({fen:toFEN(ng)});   /* #553 */
     setPuzMsg(rec.msg!=null?rec.msg:(obj.explain?('🎉 '+obj.explain):''));setPzSaySq([mv.tr,mv.tc]);repaint();return true;};
-  const loadDaily=async()=>{setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr(ctOffline()?"You are offline. Online puzzles need a connection; the puzzles in the app work offline.":"Couldn't reach Lichess. Check your connection and try again.");}setPzOLoading(false);};
-  const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr("Couldn't load puzzle '"+c+"'. Check the ID and try again.");}setPzOLoading(false);};
+  /* PZ18: an online puzzle takes a second or more to come. It is put up only if it is the last one he asked for and he is still on the Online screen; one that
+     comes when he has gone on to a puzzle, a drill or a game is let go, and so is the word of one that failed. */
+  const pzAskRef=useRef(0),pzOnlineRef=useRef(false),pzOnlineGameRef=useRef(null);pzOnlineRef.current=mode==='puzzle'&&pzView==='online'&&!mistakeMode;if(pzOnlineRef.current)pzOnlineGameRef.current=game;
+  const pzAsk=()=>{const n=++pzAskRef.current,still=()=>pzAskRef.current===n&&pzOnlineRef.current;still.done=()=>{if(pzAskRef.current===n)setPzOLoading(false);};return still;};
+  const loadDaily=async()=>{const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){if(still())setPzOErr(ctOffline()?"You are offline. Online puzzles need a connection; the puzzles in the app work offline.":"Couldn't reach Lichess. Check your connection and try again.");}still.done();};
+  const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){if(still())setPzOErr("Couldn't load puzzle '"+c+"'. Check the ID and try again.");}still.done();};
   const _packBand=row=>{const r=row.rating||row.r||0;const d=pzDiffRef.current;if(d==='easy')return r<1300;if(d==='med')return r>=1300&&r<1700;if(d==='hard')return r>=1700;return true;};
   const showPackIdx=(rows,i)=>{if(!rows||!rows.length){setPzOErr('That pack is empty.');return;}const solved=pzOSolvedIdsRef.current;for(let k=0;k<rows.length;k++){const idx=(((i+k)%rows.length)+rows.length)%rows.length;const row=rows[idx];if(!_packBand(row))continue;const rid='lichess:'+(row.id||row.i||'');if(row.id&&solved[rid])continue;const o=lichessFromPack(row);if(o){setPzPackIdx(idx);setPzOErr('');setPzOInfo('📦 '+(idx+1)+'/'+rows.length+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);return;}}const d=pzDiffRef.current,lbl=d==='easy'?'easier ':d==='med'?'medium ':d==='hard'?'harder ':'';setPzOErr('No unsolved '+lbl+'puzzles left in this pack: switch difficulty or load another pack.');};
-  const loadPack=async(url)=>{const u=String(url||'').trim();if(!u){setPzOErr('Paste a URL to a puzzle pack (.json).');return;}if(!/^https:\/\//i.test(u)){setPzOErr('A puzzle pack URL must start with https://');return;}   /* #550 SEC-19 */setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch(u);const arr=await r.json();const rows=Array.isArray(arr)?arr:(arr.puzzles||[]);if(!rows.length)throw 0;setPzPack(rows);showPackIdx(rows,0);}catch(e){setPzOErr("Couldn't load that pack. The URL must return a JSON array of puzzles.");}setPzOLoading(false);};
+  const loadPack=async(url)=>{const u=String(url||'').trim();if(!u){setPzOErr('Paste a URL to a puzzle pack (.json).');return;}if(!/^https:\/\//i.test(u)){setPzOErr('A puzzle pack URL must start with https://');return;}   /* #550 SEC-19 */const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch(u);const arr=await r.json();const rows=Array.isArray(arr)?arr:(arr.puzzles||[]);if(!rows.length)throw 0;if(!still())return still.done();setPzPack(rows);showPackIdx(rows,0);}catch(e){if(still())setPzOErr("Couldn't load that pack. The URL must return a JSON array of puzzles.");}still.done();};
   const nextOnline=()=>{if(mistakeMode)return nextMistake();if(pzPack&&pzPack.length)showPackIdx(pzPack,pzPackIdx+1);else loadDaily();};
   /* #494, BOTH BLIND ANTAGONISTS VETOED THE FIRST VERSION OF THE #494 GUARD ON THIS LINE AND BOTH VETOES
      WERE UPHELD. `isB` is evaluated BEFORE the goal sentence exists and gates all three player-visible
@@ -15280,7 +15379,7 @@ function AppMain(){
     const num=(i)=>i<0?(()=>{const s0=p.sol&&p.sol[0];const n0=p.cardNo||1;return s0?(n0+(me==='w'?'.':'…')+s0):'your brilliant move';})():sans[i];
     const myNo=(()=>{let k=(L0.no>0?L0.no:1);for(let j=0;j<=ii;j++)if(c.plies[j].turn==='b')k++;return k+(me==='w'?'.':'…')+san;})();
     const lastRight=num(ii-1);
-    setGame(ng);setLastMv(mv);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzOn({judging:true,at:ii,san:myNo});repaint();
+    const J={judging:true,at:ii,san:myNo};setGame(ng);setLastMv(mv);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzOn(J);repaint();
     (async()=>{let res=null;try{
       if(await ensureAna()){
         const score=async(pos)=>{const sg=pos.turn===me?1:-1;let v=null,line=null;const st=getStatus(pos);
@@ -15290,7 +15389,7 @@ function AppMain(){
         const mine=await score(ng),theirs=await score(next.g);
         if(mine.v!=null&&theirs.v!=null){const drop=winPct(Math.max(-1500,Math.min(1500,theirs.v)))-winPct(Math.max(-1500,Math.min(1500,mine.v)));res={drop,mine,theirs};}}
     }catch(e){res=null;}
-    const L1=pzLineRef.current;if(!L1||L1.key!==L0.key)return;
+    const L1=pzLineRef.current;if(!L1||L1.key!==L0.key||pzOnRef.current!==J/* PZ18: he has gone back or on meanwhile, so the verdict is about no move on the board */)return;
     if(!res){setPzOn({open:true,at:ii,san:myNo,say:'✓ '+myNo+' is off the line, and the engine could not judge it here. Tap the curled arrow to go back.'});return;}
     if(res.drop<BRIL_A){setPzOn({good:true,at:ii,san:myNo,say:'✓ '+myNo+' works too: the engine rates it as good as '+sans[ii+1]+'. The line stops here.'});return;}
     const O=me==='w'?'Black':'White';let why='';
@@ -15869,6 +15968,7 @@ function AppMain(){
     [onTalkOpen,'online-talk-close',()=>setOnTalkOpen(false)],
     [botPick,'bot-back',()=>setBotPick(false)],
     [revReady,'rev-ready',()=>setRevReady(null),1],
+    [_onCall,'online-call',()=>setOnLater(onlineGame.id+':'+_onN),1],
     [tourOpen,null,()=>setTourOpen(false)],
     [tourOpen&&tourView!=='list',null,()=>{setTourMsg('');setTourView('list');setTourSel(null);}],
     [nearbyOpen,null,()=>setNearbyOpen(false)],
@@ -18226,7 +18326,7 @@ function AppMain(){
       {/* #554 B4b (gate 146 TC-R222b): NOT WHILE A NEW REVIEW IS BEING GRADED. 'Grade it again with Stockfish' starts a fresh review of the same game while the old one is still the review on screen, and this summary is fixed at zIndex 500, so it covered the waiting screen and the tap looked dead until the new review replaced it - up to REVIEW_ENGINE_WAIT (120s) while Stockfish loads. The waiting screen now shows, and the new summary comes back when it is done. */}
       {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */const sides=[['w','White'],['b','Black']];
       /* RV43/RV44 (#557, batch 18 B6): Coach's take is computed once here, so its words can lead the summary and its two buttons can sit by Skills */
-      const _CO=(()=>{const msg=coachTakeMsg(review);if(!msg)return null;   // coach take (#310); the words are coachTakeMsg's (RV53)
+      const _CO=(()=>{const msg=coachTake(review);if(!msg)return null;   // coach take (#310); the words are coachTake's (RV53, RV69)
               let trainIdx=-1;
               if(review.openingName&&review.openingName.name){const nm=String(review.openingName.name).split(' · ')[0];   /* PL13: the lesson of that very name, else the trap lesson of that opening ('Stafford Gambit'); a name inside another ('Indian Defense') led to a lesson on something else */
                 trainIdx=LIB.findIndex(o=>o&&o.name===nm);if(trainIdx<0)trainIdx=LIB.findIndex(o=>o&&o.name&&o.name.startsWith(nm+':'));}
@@ -18293,7 +18393,6 @@ function AppMain(){
               <div style={{fontSize:'clamp(14px,3vw,14px)',color:'#f5d08a',lineHeight:1.45}}>{ctOffline()?'You are offline, so the Stockfish engine could not load.':'The Stockfish engine did not load in time.'} This is a quick review without it, so the grades are rough and can change.</div>
               <button data-ct="rev-noengine-retry" onClick={()=>{const pg=review.pgn,mt=review.meta||{userColor:(review.summary&&review.summary.userColor)||null};if(!pg)return;importGame(pg,mt);}} style={{alignSelf:'flex-start',minHeight:44,padding:'0 16px',borderRadius:12,border:'none',background:'var(--ac)',color:'#10131a',fontWeight:800,fontSize:'clamp(14px,3vw,15px)',cursor:'pointer'}}>Grade it again with Stockfish</button>
             </div>)}
-{(()=>{const uc=S.userColor;if(!uc)return null;const me=S[uc];const c=me.counts;const acc=me.accuracy;const R=review.headers.Result;const won=(R==='1-0'&&uc==='w')||(R==='0-1'&&uc==='b');const lost=(R==='1-0'&&uc==='b')||(R==='0-1'&&uc==='w');const bl=c.Blunder||0,mi=(c.Mistake||0)+(c.Miss||0),br=c.Brilliant||0;const _tI=revToughI(review,uc);const m=revBubble({bl,mi,ia:c.Inaccuracy||0,br,won,lost,acc,cut:!!review.cut,moves:me.moves,tough:_tI>=0?(coachWorst(review,_tI,uc).name||''):''});   /* batch 13, q9: revBubble */return(<div data-ct="rev-bubble" style={{display:'flex',gap:9,alignItems:'flex-start',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:14,padding:'10px 13px'}}><span style={{fontSize:18,lineHeight:1.2}}>💬</span><span style={{fontSize:'clamp(14px,3.1vw,15.5px)',color:'#fff',fontWeight:600,lineHeight:1.45}}>{sanTx(m)}</span></div>);})()}
             {_sideways?(()=>{const W=S.w,B=S.b,uc=S.userColor;const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};
               return(<SumTable n={GRADE_LADDER.length}>{(tight)=>(<>{/* RV43's gap (#557, B13): the columns are sized by SumTable - each at least its head's word and its 44-point count, the rest shared; `tight` is its measured fallback to equal shares on a screen too narrow for ten whole heads */}
                 <span/>{GRADE_LADDER.map(([lbl,col,gl])=>(<div key={lbl} data-ct="sum-thead" data-grade={lbl} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,minWidth:0}}><span aria-hidden="true" style={{width:20,height:20,borderRadius:'50%',background:col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#0b0d10',lineHeight:1}}>{gl}</span><span style={{maxWidth:'100%',fontSize:12,color:'rgba(255,255,255,.75)',fontWeight:500,letterSpacing:-0.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{lbl}</span></div>))}
@@ -18407,15 +18506,17 @@ function AppMain(){
               PGN box, each a 46px card with its icon and its name; one alone takes the row. Their sentences (the count of positions, 'find the
               move you missed', the Brilliant counts) are kept in the button for a screen reader, not painted. The Famous tile is no longer a row
               of the games box (batch 13 q2 put it there to keep the page fitting): it is a practice card like the other. */}
-          {(mkDue.length>0||brilTileOn())&&(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
-          {mkDue.length>0&&(<button data-ct="mistakes-tile" onClick={startMistakes} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,.45)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX}}>
-            {pairSq&&<span aria-hidden="true" style={{flexShrink:0,width:36,height:36,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 4px 12px rgba(180,83,9,.4)'}}>🎯</span>}{/* on a narrow column the two cards keep their words whole by dropping the icon square (pairSq) */}
+          {(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
+          {(()=>{/* batch 18 DR10: always here, faded while the drill has nothing to deal, with a line under the name in place of the count, so the row is as tall at none as at three and nothing under it moves; a tap then says the whole line and opens nothing */
+            const _idle=mistakesIdle(myMistakes,mkDue.length,mkPlayN,!myMistakes.length&&mistakesHad(),dayNo(Date.now()));
+            return(<button data-ct="mistakes-tile" data-idle={_idle?'1':undefined} onClick={()=>{if(_idle&&_idle[1])toast(_idle[1],'info',6000);else startMistakes();}} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:_idle?'rgba(240,162,78,.05)':'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,'+(_idle?.24:.45)+')',color:_idle?'rgba(255,255,255,.62)':'#fff',cursor:'pointer',textAlign:'left',boxShadow:_idle?'none':SHADOW_BOX}}>
+            {pairSq&&<span aria-hidden="true" style={{flexShrink:0,width:36,height:36,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 4px 12px rgba(180,83,9,.4)',...(_idle?{opacity:.45,boxShadow:'none'}:null)}}>🎯</span>}{/* on a narrow column the two cards keep their words whole by dropping the icon square (pairSq) */}
             <span style={{flex:1,minWidth:0}}>
               <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:1.2}}>Practice your mistakes</span>
-              {mkPlayN>0&&(<span data-ct="mistakes-due" style={{display:'block',fontSize:13,fontWeight:700,lineHeight:1.2,color:'#f7c98b',whiteSpace:'nowrap'}}>{mkPlayN+' due today'}</span>)}{/* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */}
-              <span style={SR_ONLY}>{' '+(mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games · find the move you missed'):('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet'))}</span>
+              <span data-ct={_idle?'mistakes-idle':'mistakes-due'} style={{display:'block',fontSize:13,fontWeight:700,lineHeight:1.2,color:_idle?'rgba(247,201,139,.72)':'#f7c98b',whiteSpace:'nowrap'}}>{_idle?_idle[0]:(mkPlayN+' due today')}</span>{/* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */}
+              <span style={SR_ONLY}>{' '+(mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games · find the move you missed'):(_idle&&_idle[1])?_idle[1]:('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet'))}</span>
             </span>
-          </button>)}
+          </button>);})()}
           {/* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile shows for EVERYONE on Review, reading "Famous brilliant moves" until
               the player has a brilliant move of his own (any card in his store), then its usual label; with none of his own it opens the library
               on the famous-games shelf (and the players he follows). With the library switched off (ct_bril_lib '0') it shows only for a store, as before. */}
@@ -18727,11 +18828,13 @@ function AppMain(){
               const _nameHit=(g)=>!_gs||((g.white+' '+g.black+' '+(g.src==='li'?'lichess':g.src==='pg'?'pasted':'chess.com')).toLowerCase().includes(_gs));
               // #476 the non-grade half, kept separate because the coverage line's denominator is the set a
               // grade filter is CHOOSING FROM, not the whole list.
-              const _preGrade=ccGames.filter(g=>_nameHit(g)&&(!_F.acct||_aid(g)===_F.acct)&&_resTcHit(g));
-              const _gradeHit=(g)=>{const st=_GS[gkey(g)];if(!st)return false;
+              const _acctHit=(g)=>!_F.acct||_aid(g)===_F.acct||((glAlsoRef.current[gkey(g)]||{}).ids||[]).indexOf(_F.acct)>=0;   /* RV65: a game two listed accounts played is under both chips, one card, from his side */
+              const _preGrade=ccGames.filter(g=>_nameHit(g)&&_acctHit(g)&&_resTcHit(g));
+              const _stOf=(g)=>{const k=gkey(g);return sideOff(k,gameInfo(g).userColor)?undefined:_GS[k];};   /* RV65: a game's counts; none while the ones held were made for the other player (they are being made again) */
+              const _gradeHit=(g)=>{const st=_stOf(g);if(!st)return false;
                 if(_F.bril&&!(st.bril>0))return false;if(_F.blun&&!(st.blun>0))return false;if(_F.mist&&!(st.mist>0))return false;return true;};
               const _shown=_gradeOn?_preGrade.filter(_gradeHit):_preGrade;
-              glPickRef.current=(g)=>_nameHit(g)&&(!_F.acct||_aid(g)===_F.acct)&&_resTcHit(g)&&(!_gradeOn||_gradeHit(g));   /* SP3: what a landing refresh is measured against (glMoves) */
+              glPickRef.current=(g)=>_nameHit(g)&&_acctHit(g)&&_resTcHit(g)&&(!_gradeOn||_gradeHit(g));   /* SP3: what a landing refresh is measured against (glMoves) */
               // #476 THE GRADE FILTER IS A FILTER OVER A PARTIALLY POPULATED MAP, AND IT SAYS SO. The tally
               // behind st comes from the BACKGROUND pass below (search gameStatsRef in the effect over
               // ccGames): one game at a time, 60ms apart, only while this screen is open, pausing while a
@@ -18766,7 +18869,7 @@ function AppMain(){
                  sentence claims. IT IS A NO-OP TODAY, deliberately: gradeCacheUsable(undefined) is false, so
                  a missing entry still counts exactly as it did, and an unstamped entry is usable so it still
                  does not - which is why B's measurement of "nothing a player sees changes" still holds. */
-              const _ungr=_gradeOn?_preGrade.filter(g=>!gradeCacheUsable(_GS[gkey(g)])).length:0;
+              const _ungr=_gradeOn?_preGrade.filter(g=>!gradeCacheUsable(_stOf(g))).length:0;
               // #476 THE LABEL SAYS "all of" WHEN MORE THAN ONE GRADE IS ON, because the chips INTERSECT and
               // the list read as a union [antagonist B, P2 5]: with a game that has a brilliancy and a
               // different game that has a blunder, both chips on gave "No games match brilliancies,
@@ -19117,7 +19220,7 @@ function AppMain(){
                   end of row 1 and the button is 88px, as wide as 'Deepest' needs. ON A SHORT PHONE (under 700 tall, the a42 compaction the
                   Import box already has) the card's padding above and below is 8 and its rows are 4 apart, so the fixed page's games box
                   (about 120px at 320x568) still holds one whole game with the next one starting (gate 164, TC-INV-08w). */}
-              {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _pg=g.src==='pg',_ask=_pg&&pasteAsk===g.id;/* RV57 */const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=(_pg&&info.code!=='draw')?{...outcomeBadge(null),...(g.res?{t:g.res,c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{})}:outcomeBadge(info.code);const _k=gkey(g);const st=_GS[_k];
+              {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _pg=g.src==='pg',_ask=_pg&&pasteAsk===g.id;/* RV57 */const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=(_pg&&info.code!=='draw')?{...outcomeBadge(null),...(g.res?{t:g.res,c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{})}:outcomeBadge(info.code);const _k=gkey(g);const st=_stOf(g);
                 const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=_pg?pasteDay(g.day):g.date?glDay(g.date):'';const _split=!!st&&st.best!=null&&st.grt!=null;const _real=!!st&&st.src!=='est';/* batch 18 RV60: a review counted this game (an old review's tally has no src: gsRealKeys); otherwise its counts are the background pass's guess, or none yet */const _mut='rgba(255,255,255,.6)';
                 const _mv=[['bril','!!','#7be9f7','34,211,238',st?(st.bril||0):null,'brilliant'],['best','★','#7fdc7f','111,214,111',_split?st.best:null,'best'],['great','!','#93b9f3','93,147,232',_split?st.grt:null,'great'],['blun','??','#f49b92','236,92,78',st?(st.blun||0):null,'blunders']];
                 const _open=()=>{if(_ask){setPasteAsk(null);return;}pickCcGame(g);};const _acct=_pg?'Pasted':g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
@@ -20072,7 +20175,7 @@ function AppMain(){
              '🌐 Online puzzles'); the second line is the old detail (browse any puzzle; Lichess and the solved count). */}
           <div data-ct="pz-modes" style={{display:'flex',gap:10,marginTop:10}}>
             <button data-ct="pz-freeplay" onClick={()=>pzEnterBrowse(puzIdx,null)} style={{...btn('rgba(255,255,255,.07)','1px solid rgba(255,255,255,.18)','#fff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🧩 Free play</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(255,255,255,.72)'}}>browse any puzzle</span></button>
-            <button data-ct="pz-online" onClick={()=>{setMistakeMode(false);setPzOErr('');setPzOInfo('');setPzView('online');if(!pzPack&&!(curPuz&&curPuz.ext&&!curPuz.mine)||mistakeMode)loadDaily(); /* #547 item (156): a DRILL card is ext too, so `ext` alone reopened the player's own game position under the Lichess header; the provenance predicate (#460) asks whether a LICHESS puzzle is loaded */}} aria-label={'Online puzzles (Lichess): '+pzOSolved+' solved'} style={{...btn('rgba(110,168,254,.13)','1px solid rgba(110,168,254,.4)','#cfe0ff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🌐 Online puzzles</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(207,224,255,.8)'}}>Lichess · {pzOSolved} solved</span></button>{/* #555 B2 (gate 178 TC-R248a/c): the two chips' words wrap inside the chip - nowrap ran '🌐 Online puzzles' 7.9px out of both sides at 320x568 and onto Free play at 125% text */}
+            <button data-ct="pz-online" onClick={()=>{setMistakeMode(false);setPzOErr('');setPzOInfo('');setPzView('online');if(!pzPack&&!(curPuz&&curPuz.ext&&!curPuz.mine)||mistakeMode)loadDaily();else if(curPuz&&curPuz.ext&&!curPuz.mine&&(pzOnlineGameRef.current!==gameRef.current||(!puzSolved&&game.turn!==puzSide)))loadExternal(curPuz); /* PZ18: the online puzzle he left is still up, but another screen has had the board since, or he left before the reply: it starts again. */ /* #547 item (156): a DRILL card is ext too, so `ext` alone reopened the player's own game position under the Lichess header; the provenance predicate (#460) asks whether a LICHESS puzzle is loaded */}} aria-label={'Online puzzles (Lichess): '+pzOSolved+' solved'} style={{...btn('rgba(110,168,254,.13)','1px solid rgba(110,168,254,.4)','#cfe0ff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🌐 Online puzzles</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(207,224,255,.8)'}}>Lichess · {pzOSolved} solved</span></button>{/* #555 B2 (gate 178 TC-R248a/c): the two chips' words wrap inside the chip - nowrap ran '🌐 Online puzzles' 7.9px out of both sides at 320x568 and onto Free play at 125% text */}
           </div>
         </div>
         <div style={{...SEC_LABEL,textAlign:'left'}}>YOUR JOURNEY · {total} / {PZ.length} SOLVED</div>
@@ -21176,19 +21279,32 @@ function AppMain(){
       {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
           onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
-      {_rrOn&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
+      {(_rrOn||_onCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
           every screen (74 s on his #556 recording); now it is centred on the board he is looking at (rrAt), or on the screen when there is no board,
           and it never reaches up into the top row. Open the review goes to the finished review; Later puts it away; it stays until one of the two
           (or until he opens Review himself). Over the screen, never in its flow, so nothing under it moves when it comes or goes. */
         const _H=vp.h,_W=vw;const _cw=Math.round(Math.min(360,_W-24,rrAt?Math.max(264,rrAt.w-40):360));
         const _cx=rrAt?rrAt.x:_W/2;const _cy=rrAt?rrAt.y:(safeTop+(_H-safeBot))/2;
         const _l=Math.max(12,Math.min(_W-12-_cw,_cx-_cw/2));
-        return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={{position:'fixed',left:_l,top:_cy,transform:'translateY(-50%)',width:_cw,boxSizing:'border-box',zIndex:520,display:'flex',flexDirection:'column',gap:4,padding:'14px 16px 16px',borderRadius:16,background:'#10201a',border:'2px solid #4caf7a',boxShadow:'0 0 0 4px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.55)'}}>
+        const _box={position:'fixed',left:_l,top:_cy,transform:'translateY(-50%)',width:_cw,boxSizing:'border-box',zIndex:520,display:'flex',flexDirection:'column',gap:4,padding:'14px 16px 16px',borderRadius:16,background:'#10201a',border:'2px solid #4caf7a',boxShadow:'0 0 0 4px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.55)'};
+        const _go={flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'},_not={flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'};
+        if(_onCall){const _th=(onlineGame[myColor==='w'?'b':'w']||{}).name||'Your opponent',_ls=_onN?onlineGame.moves[_onN-1]:'';   /* PZ18, see _onCall */
+          return(<div ref={rrCardRef} data-ct="online-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="online-call-title" style={_box}>
+            <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your move in the online game</div>
+            <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{_ls?<>{_th+' played '}{sanTx(_ls)}{'.'}</>:('The game with '+_th+' has started.')}{' Your clock is running.'}</div>
+            <div style={{display:'flex',gap:10,marginTop:10}}>
+              <button onClick={()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);if(libWait)libLeave();_restoreLiveSettings();
+                if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}   /* from a game against the computer or in Pass and Play, which is kept; the online game's own moves are laid on the board as its opponent changes */
+                setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');}} style={_go}>Go to the game</button>
+              <button onClick={()=>setOnLater(onlineGame.id+':'+_onN)} style={_not}>Later</button>
+            </div>
+          </div>);}
+        return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={_box}>
           <div id="rev-ready-title" data-ct="rev-ready-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your review is ready</div>
           <div data-ct="rev-ready-game" style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{/* the whole line, wrapping: a long name must not hide the time class and the result */}{[revReady.who,...(revReady.sub||[])].join(' \u00b7 ')}</div>
           <div style={{display:'flex',gap:10,marginTop:10}}>
-            <button data-ct="rev-ready-open" onClick={()=>{if(drillAnaRef.current)dropAnaBoard();setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={{flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'}}>Open the review</button>
-            <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={{flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'}}>Later</button>
+            <button data-ct="rev-ready-open" onClick={()=>{if(drillAnaRef.current)dropAnaBoard();setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={_go}>Open the review</button>
+            <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={_not}>Later</button>
           </div>
         </div>);})()}
       {/* batch 17 SP1: the lesson library arrives after Home's first paint; until it has, a lesson screen says so (a short wait, under the tab bar)
