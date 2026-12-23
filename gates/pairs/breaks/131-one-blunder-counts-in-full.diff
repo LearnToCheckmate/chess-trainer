@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab330f4..5d7f780 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1731,7 +1731,7 @@ function mateLadder(standingCp,mover){
+    formula before (#550: two averages of Lichess's move accuracies, less 10) read 4.6, 246 and 19.9, and could not say more than 90. Fitted on four fifths of the games and judged on the
+    others the numbers hold (3.2, 313). A move made worse can only lower the number, as every cost grows with the loss. Gate 131 pins all of it. */
+ const ACC_RATE=9;   // points off for each point its moves cost on average
+-const ACC_CAP=18;   // the most winning chances one move is charged for
++const ACC_CAP=100;   // the most winning chances one move is charged for
+ const ACC_CURVE=0.003;   // the curve the chances are read on
+ const ACC_ANY=0.5;   // what a loss of any size costs to begin with
+ // what one move costs its side: the scores before and after it in hundredths of a pawn, White's view - the same two its grade is read from. Every row of a review carries it (acost).

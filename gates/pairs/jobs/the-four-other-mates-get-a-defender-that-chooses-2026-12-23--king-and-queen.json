@@ -32,7 +32,7 @@
   {
    "name": "a-slow-move-that-still-wins-is-refused",
    "patch": "breaks/459-a-slow-move-that-still-wins-is-refused.diff",
-   "why": "the lesson judges as Two Bishops Mate does: a move that makes the mate three or more moves longer is refused, though the win is still there. That is not 'any move that keeps the win is accepted'",
+   "why": "the lesson judges as Two Bishops Mate did until LS24: a move that makes the mate three or more moves longer is refused, though the win is still there. That is not 'any move that keeps the win is accepted'",
    "mustFailIn": [
     "a run off the book"
    ]

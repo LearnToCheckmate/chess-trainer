@@ -29,6 +29,11 @@
 //   fab-corner-last   a 7-ply game whose last move is 4.Rh1: the round button must step to the bottom-left
 //   fab-corner-mid    the same game at 3...Rb8 (last move on b8): the button is back at the bottom-right
 //   stored-review     a stored account row tapped (pickCcGame) -> the summary of that game
+//   own-summary       [RV69] the summary of a game of his own, lost as Black (the Opera Game, from recorded engine numbers): his side known
+//   own-move-10       [RV69] the same game's move screen at ply 10: the board his way round, his bar below
+//
+// HIS OWN GAMES [batch 18 RV69]: launch with store ownStore(), then openOwn(b,'wonW'|'lostB'|'wonB'|'lostW') - see OWN_GAMES below. A gate that reads a
+// review only on the pasted game never sees what the app draws when it knows his side.
 //
 // HELPERS exported for the audit: gradeSheet, PGN_OPERA, PGN_CORNER, SEED, goPly, importPgn, toList, inMoves, ensureReview
 'use strict';
@@ -238,7 +243,35 @@ const states={
   'back-list':async(b)=>{await ensureReview(b,'opera');await b.tapText(/^‹ Back to games$/);await b.settle(600);},
   'fab-corner-last':async(b)=>{await exitAnalysis(b);await movesAt(b,CORNER_PLIES,'corner');},
   'fab-corner-mid':async(b)=>{await exitAnalysis(b);await movesAt(b,6,'corner');},
+  'own-summary':async(b)=>{await exitAnalysis(b);await ownAsBlack(b);},   /* RV69: his own game, lost as Black */
+  'own-move-10':async(b)=>{await exitAnalysis(b);await ownAsBlack(b);await startReview(b);await goPly(b,10);},
   'stored-review':async(b)=>{await seed(b,SEED);await b.open();b._ctReview=null;await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(900);b._ctReview='stored';}
 };
-module.exports={slotShow,REOPEN_AFTER_SUMMARY,keepGradeOpen,gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,openAdd,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
+// ── HIS OWN GAMES, FOUR WAYS [batch 18 RV69; story US-R337]. A pasted game has no side. Every game of his own does (a listed account, or a game played in the app), and the
+// app then draws more: his side first and marked, his board way round, his name for the slips - and, until RV69, a second box on the summary that pushed the Skills row off his
+// phone held sideways and hid two of the six grade rows upright. Every gate read the summary on a pasted game, so every gate was green.
+// One stored account holds four games: won and lost, as White and as Black. Both games open from recorded engine numbers, so no engine is searched and a cell takes about two
+// seconds: the Opera Game (White wins with three brilliant moves; Black has one blunder) and the audit's long endgame (Black wins; White's 56.f5 loses it). The names are the
+// reference game's two, one of each long, so the players line is as long as it is on the pasted game.
+//   const b=await L.launch(L.geoOpts({geo,name,store:R.ownStore()}));await b.open();for(const o of R.OWN_GAMES){await R.openOwn(b,o.id);...}
+// THE SWEEPS (gate 26, and 177 and 178 through drive/layout.js) take one of the four, the game he lost as Black, as two states, own-summary and own-move-10: his side marked, the
+// board his way round, the two bars swapped.
+// openOwn(b,id,{as:'opera'}) marks an own OPERA game (wonW, lostB) as the review the state functions stand on, so states['moves-ply10'] and goPly go on with it.
+const OWN_NAME='Jsmiller1112',OPP_NAME='DukeKarlCountIsouard99';
+const OWN_GAMES=[{id:'wonW',say:'his game, won as White',side:'w',won:true,game:'opera'},{id:'lostB',say:'his game, lost as Black',side:'b',won:false,game:'opera'},
+  {id:'wonB',say:'his game, won as Black',side:'b',won:true,game:'g5-long-endgame'},{id:'lostW',say:'his game, lost as White',side:'w',won:false,game:'g5-long-endgame'}];
+function ownPgn(o){const src=o.game==='opera'?PGN_OPERA:require('./audit-games').pgn(o.game);
+  return src.replace(/\[White "[^"]*"\]/,'[White "'+(o.side==='w'?OWN_NAME:OPP_NAME)+'"]').replace(/\[Black "[^"]*"\]/,'[Black "'+(o.side==='b'?OWN_NAME:OPP_NAME)+'"]');}
+function ownCache(){const opera=JSON.parse(_fs.readFileSync(_path.join(__dirname,'..','fixtures','opera-review-cache.json'),'utf8')).ct_evalcache;return Object.assign({},opera,require('./audit-games').cache(['g5-long-endgame']));}
+function ownStore(extra,ids){const acct=OWN_NAME.toLowerCase(),id='cc:'+acct;
+  return Object.assign({ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_acctasked:{[id]:1},ct_accts:[id],ct_evalcache:ownCache(),
+    ct_acctgames:{[id]:OWN_GAMES.filter(o=>!ids||ids.includes(o.id)).map((o,i)=>({src:'cc',acct,pgn:ownPgn(o),white:o.side==='w'?OWN_NAME:OPP_NAME,black:o.side==='b'?OWN_NAME:OPP_NAME,wr:(o.side==='w')===o.won?'win':'resigned' /* White's result, as chess.com stores it */,tc:'blitz',date:Date.now()-(i+1)*DAY}))}},extra||{});}
+// the summary of one of them, opened from its card in the list (his games stand newest first, in the order above)
+async function openOwn(b,id,opt){const o=OWN_GAMES.find(x=>x.id===id);const i=(b._ctOwn||OWN_GAMES.map(x=>x.id)).indexOf(id);if(!o||i<0)throw new Error('openOwn: no own game called '+id);
+  await toList(b);const row=b.page.locator('[data-ct="game-row"]').filter({hasNotText:'Pasted'}).nth(i);await row.waitFor({state:'visible',timeout:15000});await row.locator('[data-ct="game-opp"]').first().click();
+  await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:60000});await b.settle(800);b._ctReview=(opt&&opt.as)||('own-'+id);return o;}
+// the sweeps' one: the app reads its store when it starts, so it is opened again on a store that holds this game; a second state on the same game stands on the review it finds
+async function ownAsBlack(b){if(b._ctReview==='own-lostB'&&((await onSummary(b))||(await inMoves(b)))){if(await inMoves(b)){await closeSheet(b);await tapBack(b);await b.settle(400);}return;}
+  await seed(b,ownStore(null,['lostB']));await b.open();b._ctReview=null;b._ctOwn=['lostB'];await openOwn(b,'lostB');}
+module.exports={OWN_GAMES,OWN_NAME,OPP_NAME,ownStore,ownPgn,ownCache,openOwn,slotShow,REOPEN_AFTER_SUMMARY,keepGradeOpen,gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,openAdd,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
   notes:'Home tile Review -> the list (textarea + "⚡ Analyze Game"). The summary is a fixed overlay (rev-summary) with a pinned footer (rev-summary-foot: "‹ Back to games" / "Start review ›"). The move screen: top player bar holds rev-back and rev-more, the round rev-fab sits on the board, rev-compact holds the move line, the reason (rev-why/rev-why-txt), the control row (rev-row1: ⏮ ▶ ⏭ ★) and the strip (strip-row: 26px arrows + [data-mstrip] move spans). Plies are reached by clicking the strip spans (goPly). Stored games render as "Review ›" rows from ct_accts/ct_acctgames (SEED). The eval cache (ct_evalcache) makes a repeat import instant; a first analysis of the Opera Game takes ~20-60 s with ct_pool=3. b._ctReview remembers which PGN is loaded.'};

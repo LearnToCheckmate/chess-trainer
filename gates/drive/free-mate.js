@@ -1,6 +1,6 @@
 // gates/drive/free-mate.js - drives a MATE LESSON WHOSE KING PICKS ITS OWN REPLIES (lessons.js defender:'exact') and says, for every move, what
-// the gates' exact table says about it. For gates 458 to 461 [#557 batch 18, LS17, jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23]; the
-// checks the four share are in gates/drive/exact-mate.js.
+// the gates' exact table says about it. For gates 458 to 461 [#557 batch 18, LS17, jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23] and
+// 503 [LS24, Two Bishops Mate]; the checks the five share are in gates/drive/exact-mate.js. Gate 84 plays its runs at three sizes with it.
 //
 //   const M=require('../drive/free-mate');
 //   const S=M.lesson('Two-Rook Checkmate');              // the lesson (CT_LESSONS or lessons.js), found by name
@@ -58,13 +58,13 @@ function helpers(want){const src=fs.readFileSync(SRC,'utf8').split('\n');const o
 const app=(more)=>helpers(['PNAME','freeHangs','freeSyncVerdict','freeNeeds','freeFiftySay','mateTable','mateKey','matePlies','mateAnswer','mateHint','mateGoneSay','stageBox','stageRim','stageEdge','stageCorner','stageDone','stageNext'].concat(more||[]));
 
 // ── node only ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// the demo line, white move by white move: what each costs, whether the king's scripted answer is a longest defence, where the app's stage
+// the demo line, white move by white move: what each costs, whether the king's scripted answer is a longest defence and how many moves it gives away when it is not, where the app's stage
 // counter closes stage 1 and where this file's own flood first finds the king shut in (edge or corner, whichever the stage asks for)
 function book(S,H){let g=E.fromFEN(S.fen),K=0,closed=null,own=null,ok=true,bad=null;const rows=[];const shut=((S.stages||[])[0]||{}).done==='corner'?inCorner:onEdge;
   for(let i=0;i<S.line.length;i++){const m=bySan(g,S.line[i]);if(!m){ok=false;bad='ply '+(i+1)+' '+S.line[i]+' is not legal in '+place(g);break;}const ng=E.makeMove(g,m);
     if(i%2===0){const r={ply:i+1,san:S.line[i],cost:costOf(g,ng),take:kingCanTake(ng),status:E.getStatus(ng)};rows.push(r);
       if(r.status!=='checkmate'){if(H&&!H.missing&&(S.stages||[]).length){const K2=H.stageNext(S.stages,K,ng);if(K2!==K&&closed==null)closed=i+1;K=K2;}if(own==null&&shut(ownBox(ng.board)))own=i+1;}}
-    else{const all=E.getLegal(g).map(x=>T.keep(E.makeMove(g,x).board,'w')).map(x=>x==null?999:x);const mine=T.keep(ng.board,'w');rows[rows.length-1].reply=S.line[i];rows[rows.length-1].longest=(mine==null?999:mine)===Math.max(...all);}
+    else{const all=E.getLegal(g).map(x=>T.keep(E.makeMove(g,x).board,'w')).map(x=>x==null?999:x);const mine=T.keep(ng.board,'w');const top=Math.max(...all);Object.assign(rows[rows.length-1],{reply:S.line[i],longest:(mine==null?999:mine)===top,gave:mine==null||top===999?0:(top-mine)/2});}
     g=ng;}
   return {ok,bad,rows,end:E.getStatus(g),closed,own,moves:rows.length,start:mateIn(E.fromFEN(S.fen))};}
 // every failure line: legal from the lesson's own position, and what is on the board when it stops
@@ -78,7 +78,7 @@ const whites=(g)=>E.getLegal(g).map(m=>{const ng=E.makeMove(g,m),st=E.getStatus(
 const quickest=(g,not)=>{const a=whites(g).filter(x=>x.cost===0&&!x.take);return a.find(x=>x.st==='checkmate')||a.find(x=>!not||E.cleanSAN(x.san)!==E.cleanSAN(not))||a[0]||null;};
 // a move that keeps the win but is not a quickest one: `cost` moves slower, not the book's, nothing left to take; null when there is none
 const slower=(g,cost,not)=>{const a=whites(g).filter(x=>x.cost===cost&&!x.take&&x.st!=='checkmate'&&(!not||E.cleanSAN(x.san)!==E.cleanSAN(not)));return a.length?a[Math.floor(rnd()*a.length)]:null;};
-// a move that makes the mate at least three moves longer (cost 4 or more) and leaves nothing to take: the ones Two Bishops Mate's test would refuse. Two rooks have none in any position five or
+// a move that makes the mate at least three moves longer (cost 4 or more) and leaves nothing to take: the ones Two Bishops Mate's engine test refused until LS24. Two rooks have none in any position five or
 // more moves from mate, and in only some of the nearer ones, so toFar looks one move ahead: a move at most one slower than the quickest after which, whichever of its longest defences the king
 // chooses, the next position has one. null when there is no such move
 const farMove=(g)=>whites(g).filter(y=>y.cost!=null&&y.cost>=4&&!y.take&&y.st!=='checkmate').sort((p,q)=>p.cost-q.cost)[0]||null;
@@ -128,6 +128,13 @@ function runs(P,end){
       const x=w.filter(y=>y.M>left).sort((p,q)=>p.M-q.M)[0];if(x){const r=await P.play(x.m);over={n,san:x.san,M:x.M,left,r};if(!r.kept){const q=quickest(P.g);next=q&&await P.play(q.m);}break;}
       const c=w.filter(y=>y.M<=cap);const top=Math.max(...(c.length?c:w).map(y=>y.M));let pool=(c.length?c:w).filter(y=>y.M===top);const fresh=pool.filter(y=>!E.getLegal(y.ng).some(m=>seen.has(place(E.makeMove(y.ng,m)))));if(fresh.length)pool=fresh;
       if(!pool.length)break;const r=await P.play(pool[Math.floor(rnd()*pool.length)].m);if(!r.kept||!r.replyLegal)break;seen.add(place(P.g));}return end({over,next});};
+  // ROUND IN A CIRCLE: after o.first, two safe moves that bring the position back whatever the table's king does about it (P.king, the app's own king, is needed to foresee it), played twice; a
+  // quickest move goes in between while there is no such pair. {circle:[san,san], at: the rows played before it}. A position that comes up a third time ends the run
+  P.circle=async(o={})=>{seed=o.seed||31;if(o.first){const r=await P.play(o.first);if(!r.kept)return end({circle:null});}const safe=(g)=>whites(g).filter(x=>x.cost!=null&&!x.take&&x.st!=='checkmate').sort((p,q)=>p.cost-q.cost),next=(x)=>{const m=P.king&&P.king(x.ng,null);return m?E.makeMove(x.ng,m):null;};
+    for(let n=0;n<6;n++){const home=place(P.g);let two=null;for(const a of safe(P.g)){const g1=next(a);if(!g1)continue;const b=safe(g1).find(y=>{const g2=next(y);return !!g2&&place(g2)===home;});if(b){two=[a.san,b.san];break;}}
+      if(two){const at=P.rows.length;for(let i=0;i<4;i++){const r=await P.play(two[i%2]);if(!r.kept)break;}return end({circle:two,at});}
+      const q=quickest(P.g);if(!q)break;const r=await P.play(q.m);if(!r.kept||r.mate)break;}
+    return end({circle:null});};
   return P;}
 
 // ── the page ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

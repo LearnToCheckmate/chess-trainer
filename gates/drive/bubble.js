@@ -7,7 +7,8 @@
 // the nearest box with a border and round corners round them.
 const L=require('../lib');const path=require('path');const fs=require('fs');
 const WHITE=/^rgb\(245, 243, 238\)$/;
-// One reading of the screen. a.says / a.task / a.gone are regular-expression sources.
+// One reading of the screen. a.says / a.task / a.gone are regular-expression sources. a.dialog: only a dialog counts as the box that says them (TS9: a Strategy card draws one line of the
+// same words under the bubble, and that line is the smaller box).
 const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
   const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
   const norm=s=>(s||'').replace(/\s+/g,' ').trim();const own=e=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('');
@@ -17,7 +18,7 @@ const READ=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
   const sqs=g?[...g.children].filter(c=>c.tagName==='DIV').slice(0,64):[];
   const firstLine=(e)=>{for(const n of e.childNodes){if(n.nodeType!==3||!/\S/.test(n.data))continue;const rg=document.createRange();rg.selectNodeContents(n);const f=[...rg.getClientRects()].filter(q=>q.width>1&&q.height>1)[0];if(f)return f;}return null;};   /* the first line of an element's own words, whatever stands beside them */
   /* the box that says the words: the smallest painted element whose text holds them, then the dialog it stands in, else itself */
-  let say=null;if(a.says){const re=new RegExp(a.says);let ba=1e12;for(const e of document.querySelectorAll('div,span,b,p')){if(!shown(e)||!re.test(norm(e.textContent)))continue;const q=e.getBoundingClientRect();if(q.width*q.height<ba){ba=q.width*q.height;say=e;}}}
+  let say=null;if(a.says){const re=new RegExp(a.says);let ba=1e12;for(const e of document.querySelectorAll(a.dialog?'[role=dialog]':'div,span,b,p')){if(!shown(e)||!re.test(norm(e.textContent)))continue;const q=e.getBoundingClientRect();if(q.width*q.height<ba){ba=q.width*q.height;say=e;}}}
   const box=say?(say.closest('[role=dialog]')||say):null;const bq=box?box.getBoundingClientRect():null;
   /* the task: the element whose own text is the task's words; its card: the nearest box round it with a border and round corners */
   let task=null,card=null,te=null;if(a.task){const re=new RegExp(a.task);te=[...document.querySelectorAll('div,span')].find(x=>!(box&&box.contains(x))&&!x.closest('[role=dialog]')&&re.test(norm(own(x))))||null;
@@ -56,6 +57,10 @@ const tapName=async(b,name)=>{const p=await b.page.evaluate((n)=>{const sh=e=>{c
   const e=[...document.querySelectorAll('button,[role=button]')].filter(x=>sh(x)&&(x.getAttribute('aria-label')||(x.textContent||'').trim()||'')===n).sort((p,q)=>q.getBoundingClientRect().top-p.getBoundingClientRect().top)[0];if(!e)return null;const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2];},name);
   if(!p)return false;await b.page.mouse.click(p[0],p[1]);await b.page.waitForTimeout(500);return true;};
 const tapClose=async(b,m)=>{if(!m||!m.bub||!m.bub.close)return false;const c=m.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await b.page.waitForTimeout(500);return true;};
+/* foldLesson(b) [batch 18 TS9, his pick A on question 273]: on a phone a Strategy lesson opens by itself in the bubble over its card, and the two tabs in the card are under it, as on his picture.
+   This taps the bubble's own x, so the card and its tabs can be read and tapped; a screen with no lesson open is left as it is. It says whether one was folded. */
+const foldLesson=async(b,ms)=>{const q=await b.page.evaluate(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&e.getAttribute('aria-label')==='The lesson');const c=d&&[...d.querySelectorAll('button')].find(e=>/^Close/.test(e.getAttribute('aria-label')||''));if(!c)return null;const r=c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
+  if(!q)return false;await b.page.mouse.click(q[0],q[1]);await b.page.waitForTimeout(ms==null?200:ms);return true;};
 /* shots(dir) gives shot(b,tag): a numbered picture of the screen in dir, or nothing where no dir was asked for */
 const shots=(dir)=>{let n=0;if(dir)fs.mkdirSync(dir,{recursive:true});return async(b,tag)=>{if(!dir)return;try{await b.page.screenshot({path:path.join(dir,String(++n).padStart(2,'0')+'-'+tag.replace(/[^a-z0-9+]+/gi,'-')+'.png')});}catch(e){}};};
 const launch=(G,name,store)=>L.launch(Object.assign({geo:G.geo,name,store:Object.assign({ct_pool:'3'},store||{})},G.ins?{realInsets:G.ins}:{}));
@@ -84,4 +89,4 @@ const closed=(P,what,c,m0,id='TC-LY26')=>{
   const more=!!c&&c.btns.find(x=>x.card&&x.n==='Show the whole task');
   L.say(!!c&&!c.bub&&!!c.task&&(c.task.hit===true||(!c.task.shown&&!!more&&more.hit)),P+id+'f '+what+': x closes it and the task card is back - '+(c?(c.bub?'the words are STILL in a box ("'+c.bub.text.slice(0,40)+'")':'the words are gone')+', the task\'s first line '+(c.task?(c.task.shown?((c.task.hit?'is under its own centre':'is NOT under its own centre')+' ('+(c.task.first&&[c.task.first.l,c.task.first.t].join(','))+')'):(more?'is behind the more tap, which '+(more.hit?'is under its own centre':'is NOT under its own centre'):'is NOT DRAWN')):'NOT FOUND'):'not read'),c&&{bub:c.bub&&c.bub.box,task:c.task});
   L.say(!!c&&!!m0&&same(c.board,m0.board)&&c.root[0]<=c.root[1],P+id+'g '+what+', closed: the board is where the fresh screen had it ('+pt(c&&c.board)+')',{closed:c&&c.board,fresh:m0&&m0.board});};
-module.exports={WHITE,READ,same,byName,pt,tapName,tapClose,shots,launch,sqOf,until,bubble,closed};
+module.exports={WHITE,READ,same,byName,pt,tapName,tapClose,foldLesson,shots,launch,sqOf,until,bubble,closed};
