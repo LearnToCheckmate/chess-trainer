@@ -52,7 +52,7 @@ const read=(b)=>b.page.evaluate(()=>{
   return {vp:[innerWidth,innerHeight],sh:sc.scrollHeight,ch:sc.clientHeight,sw:sc.scrollWidth,cw:sc.clientWidth,tiles,today,newhere,game,clock,btns,zoom:col?getComputedStyle(col).zoom:null,minFont:Math.round(minFont*100)/100,minTxt,far:Math.round(far*10)/10,farTxt};});
 const RETURNING={ct_lastlesson:'0',ct_demodone:'1','chesstrainer.progress.v1':JSON.stringify({solved:{g1:1,g2:1},streak:2,streakAt:Date.now(),best:2,xp:40,online:0,onlineIds:{}})};
 L.run(async()=>{
-  for(const geo of ['w761h375','w667h375','w844h390','w812h375','kunal761'])for(const who of ['new','returning','game']){
+  for(const geo of (process.env.CT_G329_GEOS||'w761h375,w667h375,w844h390,w812h375,kunal761').split(','))for(const who of ['new','returning','game']){   // CT_G329_GEOS narrows it (a scoped run is never the whole gate)
     if(geo==='kunal761'&&who!=='new')continue;if(who==='game'&&geo!=='w667h375'&&geo!=='w812h375')continue;
     const T=geo+' '+who+': ';const side=geo!=='kunal761';
     const b=await L.launch(L.geoOpts({geo,name:'ghs-'+geo+'-'+who,...(STRIPS[geo]?{realInsets:STRIPS[geo]}:{}),store:Object.assign({ct_pool:'1'},who==='new'?{}:RETURNING,who==='game'?{ct_keptgame:GAME}:{})}));
@@ -60,6 +60,7 @@ L.run(async()=>{
     const four=!!s&&s.tiles.every(Boolean);
     L.say(four&&!!s.today&&(who!=='new'||!!s.newhere),T+'TC-R555hs-a DENOMINATOR Home is up: the four tiles found by their captions and the Today card'+(who==='new'?' and the first-lesson card':'')+' by their words',s&&{tiles:s.tiles,today:s.today,newhere:s.newhere});
     if(!s){await b.browser.close();continue;}
+    await b.shot('g329-'+geo+'-'+who);
     const t=s.tiles;
     if(side){
       const oneRow=four&&t.every(x=>Math.abs(x.y-t[0].y)<=2)&&t.every((x,i)=>i===0||x.x>t[i-1].r-1);
