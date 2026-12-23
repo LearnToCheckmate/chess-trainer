@@ -57,7 +57,8 @@ const arm=(T,e)=>L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice
 
 // ── 01 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function theCase(){
-  for(const o of [{bot:'Pip',time:'10 min',say:'your move'},{pp:1,time:'5 min',say:'White to move'},{bot:'Pip',black:1,say:'your move'}]){
+  const pick=(process.env.CT_G450_CASE||'').split(',').filter(Boolean).map(Number);   // one of the three by number, so a part ends sooner
+  for(const o of [{bot:'Pip',time:'10 min',say:'your move'},{pp:1,time:'5 min',say:'White to move'},{bot:'Pip',black:1,say:'your move'}].filter((x,i)=>!pick.length||pick.includes(i))){
     const T='TC-PL10-01 '+FULL+' '+(o.pp?'Pass and Play':'against Pip')+(o.black?' as Black':'')+(o.time?', '+o.time:', no clock')+': ';
     const b=await L.launch({geo:FULL,name:'pl10-case'});await b.open();
     try{
