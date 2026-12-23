@@ -1,0 +1,23 @@
+# RV34's changed-grade list: 21 moves became Brilliant under rule 2 at #549 | today: the picked rule on harness numbers Quick/Deep/Deeper/Deepest ; B4 app cadence Quick/Deep
+ 1035761290 15.Qf6 (White) | #549: Best -> Brilliant | chess.com: Excellent | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover -0.76 > -0.88
+ 1035761290 31.Re3 (White) | #549: Best -> Brilliant | chess.com: Best | picked rule today: nnnn ; app - | Quick: gave up 0%, mover -0.25 > -0.24
+ 174386847848 17.Bxh7+ (White, Kunal) | #549: Good -> Brilliant | chess.com: Good | picked rule today: nnnn ; app nn | Quick: gave up 4.86%, mover +0 > -0.53
+ 174433078044 15.b5 (White, Kunal) | #549: Best -> Brilliant | chess.com: Best | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover +2.88 > +3.25
+ 184222697658 22...Qxc3 (Black, Kunal) | #549: Best -> Brilliant | chess.com: Brilliant | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover +0.66 > +0.76
+ 184222697658 23...Qa5 (Black, Kunal) | #549: Excellent -> Brilliant | chess.com: Excellent | picked rule today: nnnn ; app - | Quick: gave up 0%, mover +0.93 > +1.03
+ 184267782076 25.Bxg6 (White, Kunal) | #549: Great -> Brilliant | chess.com: Brilliant | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover -0.58 > -0.55
+ 184628225358 10...Nxe5 (Black) | #549: Good -> Brilliant | chess.com: Good | picked rule today: nnnn ; app nn | Quick: gave up 4.22%, mover -0.02 > -0.48
+ 184628225358 22...Qh3 (Black) | #549: Great -> Brilliant | chess.com: Brilliant | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover +mate > +mate
+ 184766858946 19.Nf1 (White, Kunal) | #549: Good -> Brilliant | chess.com: Brilliant | picked rule today: YYYY ; app nn | Quick: gave up 3.4%, mover +0.03 > -0.34
+ 184869895938 24...Qxf1+ (Black, Kunal) | #549: Great -> Brilliant | chess.com: Great | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover +mate > +mate
+ 185163502752 18.Rxe4 (White, Kunal) | #549: Excellent -> Brilliant | chess.com: Brilliant | picked rule today: YYYY ; app YY | Quick: gave up 2.27%, mover +0.71 > +0.46
+ 185163502752 30...Qf1+ (Black) | #549: Great -> Brilliant | chess.com: Brilliant | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover +mate > +mate
+ 185328827408 30.Qf6+ (White, Kunal) | #549: Best -> Brilliant | chess.com: Excellent | picked rule today: YYYY ; app YY | Quick: gave up 2%, mover +5.86 > +5.32
+ 185721181566 6...Qh4 (Black, Kunal) | #549: Best -> Brilliant | chess.com: Great | picked rule today: nnnn ; app - | Quick: gave up 0%, mover +0 > -0.15
+ 185721181566 7...Nf6 (Black, Kunal) | #549: Best -> Brilliant | chess.com: Brilliant | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover +0.41 > +1.21
+ 185887758904 18...Bd5 (Black, Kunal) | #549: Excellent -> Brilliant | chess.com: Best | picked rule today: YYYY ; app YY | Quick: gave up 1.16%, mover +4.55 > +4.32
+ 185887758904 20...Ra8 (Black, Kunal) | #549: Excellent -> Brilliant | chess.com: Excellent | picked rule today: YYYY ; app YY | Quick: gave up 1.05%, mover +4.93 > +4.7
+ 185887758904 30...Qxf7 (Black, Kunal) | #549: Great -> Brilliant | chess.com: Best | picked rule today: nnnn ; app - | Quick: gave up 0%, mover +5.79 > +5.92
+ 185958880758 17...Bxh3 (Black, Kunal) | #549: Best -> Brilliant | chess.com: Best | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover -0.7 > -0.74
+ 185958880758 18...Bxg2 (Black, Kunal) | #549: Great -> Brilliant | chess.com: Brilliant | picked rule today: YYYY ; app YY | Quick: gave up 0%, mover +4.53 > +4.43
+# of the 21: chess.com Brilliant 8 | chess.com graded otherwise and the picked rule still calls it Brilliant 7 | chess.com otherwise and no longer Brilliant 6 | no saved review 0

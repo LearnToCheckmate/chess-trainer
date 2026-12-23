@@ -1,0 +1,12 @@
+# BR11 reproduction | chess.jsx 90b6edc098ae (patched c765a1154d17) | HARNESS numbers (one position at a time, Hash 16): caches 16:6db47aa9adb4 (1209 positions), 18:877f0320db31 (457 positions), 20:cf51d698f530 (457 positions), 22:e29e79c52716 (457 positions)
+# cell: chess.com Brilliants kept of 33, extras, in the 42 saved reviews, at Quick / Deep / Deeper / Deepest | every one of the 161 saved-review candidates has numbers at all four levels (the caches of BR10 as finished at 06:34Z)
+REPRODUCED A | 33,9 / 29,8 / 30,8 / 30,8 | famous 77 | named 50 of 50 | Reg6+ Ynnn | Qxa2 YnYY
+REPRODUCED D | 33,16 / 32,15 / 32,14 / 32,14 | famous 84 | named 50 of 50 | Reg6+ Ynnn | Qxa2 YYYY
+REPRODUCED E | 33,9 / 32,9 / 32,8 / 32,9 | famous 77 | named 50 of 50 | Reg6+ Ynnn | Qxa2 YYYY
+REPRODUCED E+K1-5 | 33,9 / 33,9 / 33,8 / 33,9 | famous 77 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY
+PER-CANDIDATE: 7128 verdicts compared with BR10's files (A, D, D+K1-5 at four depths), 0 differ, 0 differ in having numbers
+SELF-CHECK: the gate's own ok against rule A written as a predicate over its inputs: 1329 compared, 0 differ
+SELF-CHECK famous games: sfGradePly's Brilliant label against rule A as a predicate, 1211 plies, 0 differ
+B4 CADENCE TABLE: 49 of its saved-review rows compared (Quick rule A, Deep built rule, Deep rule A), 0 differ
+B4 CADENCE COUNTS in the 42 reviews (its 49 saved-review moves; 26...Qxa2 and 24...Qc1+ are outside the 42): Quick rule A 32,10 | Deep built rule 32,10 | Deep rule A 31,9   (B4 prints 33/33/32 kept and 11/11/10 others with the two outside moves counted in: 26...Qxa2 kept, 24...Qc1+ an other)
+RESULT: reproduced

@@ -27,3 +27,16 @@ console.log('\n## chess.com Brilliants kept: '+kept.length);for(const r of kept)
 // every B4 move in these games: do the two cadence searches agree?
 let n=0,same=0,vd=0,fs2=0;const difs=[];for(const k of fs.readFileSync(process.env.BR11_B4LIST||require('path').join(F,'cache','b4-cands.txt'),'utf8').split(/\s+/).filter(Boolean)){const [gid,i]=k.split(':');const r=R.find(x=>x.gid===gid&&x.i===+i);if(!r)continue;const x=b4(r);if(!x)continue;n++;if(x.same)same++;else{if(x.firstSame)fs2++;difs.push(nm(r)+' vs '+opp(r)+': '+x.txt);}if(/VERDICT DIFFERS/.test(x.txt))vd++;}
 console.log('\n## THE TWO CADENCE SEARCHES: '+n+' of B4\'s moves fall in the games searched here; identical numbers (before, after, best move, second line) on '+same+'; identical first pass and then re-searched here as the app does on '+fs2+'; otherwise different on '+(n-same-fs2)+'; verdict differs on '+vd);for(const d of difs)console.log('  '+d);
+// THE SAME TWO COUNTS UNDER OTHER LINES AT QUICK, on the same numbers: the candidate records (h.js with BR11_SRC=app16) read as rules.
+// D is the 8.21 line; P is the rule picked on Desk 250 (at Quick it is rule A with the 220-centipawn cap waived at +5); D with that waiver too.
+try{const L=require('./lib11');const S=L.loadSet('APP');const k=x=>x.gid+':'+x.i;
+  const viaGrader=new Set(ours.map(r=>r.gid+':'+r.i)),viaRule=new Set(L.fires(S,L.RULES.A,'16').filter(L.saved).map(k));
+  const onlyG=[...viaGrader].filter(x=>!viaRule.has(x)),onlyR=[...viaRule].filter(x=>!viaGrader.has(x));
+  console.log('\n## THE SAME COUNTS UNDER OTHER LINES AT QUICK (same numbers; candidate records out/recs-app16.json '+S.R.caches['16'].md5+')');
+  console.log('cross-check: rule A read from the candidate records fires on '+viaRule.size+' moves, the shipped grader over every move labels '+viaGrader.size+' Brilliant; in one and not the other: '+(onlyG.length+onlyR.length)+(onlyG.length?' (grader only: '+onlyG.join(', ')+')':'')+(onlyR.length?' (records only: '+onlyR.join(', ')+')':''));
+  const one=(name,rule)=>{const c=L.cell(S,rule,'16');const all33=S.R.K['16'].filter(x=>L.cc(x)==='!');const lostD=all33.filter(x=>!rule(x,S.Q16[k(x)]));
+    console.log('\n'+name+': chess.com Brilliants kept '+c.hit.length+' of '+all33.length+' | extras '+c.ex.length);
+    for(const x of lostD)console.log('  LOST '+L.nm(x)+' v '+L.opp(x)+(x.miss?' (no numbers)':' | gives up '+L.r2(x.lossWin)+'%, '+x.loss+' cp against a cap of '+x.cap+', mover '+L.sg(x.evB)+' > '+L.sg(x.evA)+', sacrifice test '+(x.isSac3?'yes':'no')));
+    for(const x of c.ex)console.log('  EXTRA '+L.nm(x)+' v '+L.opp(x)+' ('+k(x)+') | chess.com '+L.LET[L.cc(x)]+' | gives up '+L.r2(x.lossWin)+'%'+(x.wasBest?' (first choice)':'')+', mover '+L.sg(x.evB)+' > '+L.sg(x.evA));};
+  one('RULE A (3.68 line), from the records',L.RULES.A);one('RULE D (the 8.21 line)',L.RULES.D);one('P, THE RULE PICKED ON DESK 250 (at Quick: rule A, cap waived when the mover is still +5)',L.PICKED());one('D WITH THE SAME WAIVER',L.mk({line:L.LINE_D,cap:L.capK15}));
+}catch(e){console.log('\n## OTHER LINES AT QUICK: not computed ('+e.message+')');}

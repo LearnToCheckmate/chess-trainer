@@ -1,0 +1,17 @@
+# BR11 facts33.js | set B4 | chess.jsx 90b6edc098ae | Quick d611738d5764, Deep d611738d5764
+
+Quick: 33 of the 33 have numbers
+  the engine's first choice: 26 | gives up most: 19.Nf1 (homfran) 5.15% | over 3.68%: 19.Nf1 5.15
+  mover worst off after the move: 25.Bxg6 (Bloodyfloor) -0.53 | under 0: 20.Bxf4 -0.03, 25.Bxg6 -0.53, 19.Nf1 -0.44
+  without the move (the best other move): +3 or more 6, +5 or more 1, +7 or more 1 | highest: 33.Reg6+ +8.61 | at +3 or more: 30.Rae1 +4.76, 33.Reg6+ +8.61, 18.Nf6+ +3.24, 15...Nxg4 +3.47, 20.Bxa6 +3.11, 29.c6 +4.95
+  material before the move, mover ahead by: -5: 2, -3: 1, -2: 1, -1: 6, 0: 16, 1: 1, 2: 2, 3: 2, 4: 2
+  the gate's sacrifice: the piece is put where it can be taken 24, left where it can be taken 9 | sacrifice test fails at this level: 
+  exchange on the landing square played out (LS) among the 24 put-where-taken: loses 2+ 11, loses 1 12, loses nothing 15...Rxf7
+
+Deep: 33 of the 33 have numbers
+  the engine's first choice: 23 | gives up most: 19.Nf1 (homfran) 4.87% | over 3.68%: 19.Nf1 4.87, 20.Bxa6 3.97
+  mover worst off after the move: 19.Nf1 (homfran) -0.42 | under 0: 25.Bxg6 -0.31, 19.Nf1 -0.42
+  without the move (the best other move): +3 or more 7, +5 or more 2, +7 or more 1 | highest: 33.Reg6+ +11.7 | at +3 or more: 30.Rae1 +4.9, 33.Reg6+ +11.7, 14...Rxf4 +3.24, 18.Nf6+ +4.49, 15...Nxg4 +4, 20.Bxa6 +3.41, 29.c6 +5.73
+  material before the move, mover ahead by: -5: 2, -3: 1, -2: 1, -1: 6, 0: 16, 1: 1, 2: 2, 3: 2, 4: 2
+  the gate's sacrifice: the piece is put where it can be taken 24, left where it can be taken 9 | sacrifice test fails at this level: 
+  exchange on the landing square played out (LS) among the 24 put-where-taken: loses 2+ 11, loses 1 12, loses nothing 15...Rxf7
