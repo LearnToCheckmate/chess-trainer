@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ios/check.js - THE IPHONE PROJECT AGAINST THE RULES OF CAPACITOR, XCODE AND THE APP STORE, with no network and nothing installed.
-// [WB7, batch 18 #557, builder seat B16; jobs/iphone-app-ready-to-build-2026-12-23]
+// [WB7, batch 18 #557, builder seat B16; jobs/iphone-app-shell-ready-to-build-2026-12-23]
 //
 //   node ios/check.js                every rule, one line each; exit 1 when one fails; what is still Kunal's to fill in comes last and is no failure
 //   node ios/check.js --root <dir>   the same for another copy of the repository (the tests)
