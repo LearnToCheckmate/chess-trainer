@@ -2,15 +2,40 @@
  "job": "review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21",
  "about": "RV46 PART 2: in the review of a game in progress a sideways swipe across the board moves to the next or previous game in progress in list order and stops at the ends; each game's stored review comes up at once at the move he left it on; a game that moved on shows its new moves; the place tag ('1 of 3') sits in the top bar after the name without changing the bar or the board; a step tap, the move strip's scroll, a graph touch, a line's bubble and a piece drag on the analysis board keep their own job; one game in progress has no tag and no swipe. Gate 427 runs kunal761 and se in one run. Not covered: sideways phones and the laptop; a game never reviewed before the swipe; a place kept across a reload; iOS touch on his phone. Part 1 is graded by this job's other file (gate 418).",
  "gate": "gates/regress/427-swipe-between-games-in-progress.js",
- "checks": ["TC-R427"],
+ "checks": [
+  "TC-R427"
+ ],
  "situations": [
-  {"name": "kunal761", "match": "^kunal761 "},
-  {"name": "se", "match": "^se "}
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^se "
+  }
  ],
  "breaks": [
-  {"name": "the-swipe-resets-his-place", "patch": "breaks/427-the-swipe-resets-his-place.diff", "why": "a game he swipes back to opens at its last move, not where he left it (TC-R427d, e)"},
-  {"name": "a-piece-drag-changes-game", "patch": "breaks/427-a-piece-drag-changes-game.diff", "why": "the swipe is live on the analysis board too, so a rook dragged sideways changes game, and the tag shows there (TC-R427h5)"},
-  {"name": "no-place-tag", "patch": "breaks/427-no-place-tag.diff", "why": "the swipe works with nothing on screen saying which game he is on (TC-R427a, b, e, g)"}
+  {
+   "name": "the-swipe-resets-his-place",
+   "patch": "breaks/427-the-swipe-resets-his-place.diff",
+   "why": "a game he swipes back to opens at its last move, not where he left it (TC-R427d, e)"
+  },
+  {
+   "name": "a-piece-drag-changes-game",
+   "patch": "breaks/427-a-piece-drag-changes-game.diff",
+   "why": "the swipe is live on the analysis board too, so a rook dragged sideways changes game, and the tag shows there (TC-R427h5)"
+  },
+  {
+   "name": "no-place-tag",
+   "patch": "breaks/427-no-place-tag.diff",
+   "why": "the swipe works with nothing on screen saying which game he is on (TC-R427a, b, e, g)"
+  },
+  {
+   "name": "the-running-mark-is-never-cleared",
+   "patch": "breaks/427-the-running-mark-is-never-cleared.diff",
+   "why": "the tree before 95fb0314's one line: a review that came up in one step from its store leaves analyzingRef set, so the open review's 45 s check never takes the game's new moves and the next swipe is refused (TC-R427e2, b)"
+  }
  ],
  "timeoutSec": 2400
 }
