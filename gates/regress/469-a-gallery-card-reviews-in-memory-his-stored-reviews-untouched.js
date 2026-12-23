@@ -82,3 +82,4 @@ L.run(async()=>{
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'TC-R557qa36 zero app errors',b.errs.slice(0,3));await b.close();
   }
 },'469-a-gallery-card-reviews-in-memory-his-stored-reviews-untouched');
+// CONTROL-RECORD: b0be935d 2026-12-23 total=9 red=1 scope=env:CT_G469_ONLY=B,trial:cf316ba53c5b how=QA36 (batch 18, B7), THE TREE BEFORE (chess.jsx as it was before QA36, his stored review with room left in the store): red on 'everything stored reads the same' - ct_evalcache 4386 to 2 characters, ct_galaside added, ct_anapart changed while the card was out; the same block on the change (trial 2ec65fb92f05) read 9/0. Run in the browser 17:43Z on the gate's text at b0be935d, before its rebase
