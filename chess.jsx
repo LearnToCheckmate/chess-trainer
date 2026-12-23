@@ -19107,7 +19107,7 @@ function AppMain(){
           <div style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,paddingBottom:4}}><span data-ct="rev-grade-count" style={{flex:'0 0 auto',fontSize:13,color:'rgba(255,255,255,.62)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>
           <button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={{flex:'1 1 auto',minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center',gap:8,borderRadius:11,background:'rgba(var(--acr),.14)',border:'1px solid rgba(var(--acr),.45)',color:'#fff',fontSize:15,fontWeight:800,cursor:'pointer',fontFamily:'inherit'}}><span aria-hidden="true" style={{color:'var(--ac2)',fontWeight:900}}>?</span>Ask why</button></div>
           </div>
-          {gradeFit.more&&<div data-ct="rev-grade-fade" aria-hidden="true" style={{position:'absolute',left:10,right:10,bottom:0,height:20,background:'linear-gradient(rgba(21,24,31,0),#15181f)',pointerEvents:'none'}}/>}
+          {gradeFit.more&&<div data-ct="rev-grade-fade" aria-hidden="true" style={{position:'absolute',left:10,right:10,bottom:0,height:14 /* low on the last line in view, so on his phone the third line of a sentence is still read through it */,background:'linear-gradient(rgba(21,24,31,0),#15181f)',pointerEvents:'none'}}/>}
         </div>)}
         {askOpen&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
           const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;setAskBusy(true);setAskMsg('');
