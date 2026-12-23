@@ -1,7 +1,7 @@
 'use strict';
 // GEOMETRY [LS27, batch 18 B11]: what is read is which lesson is on, whose move it is and whether a move is taken, which the screen size does not change, so his phone (kunal761, 375x761 with
 // insets, R19) is the one size; the plan's own reach at three sizes is gate 248's. THE ENGINE BRANCH, STATED: no launch names ct_pool; no line here reads an engine number.
-// gates/regress/525-the-coachs-run-button-starts-the-lesson-it-names.js - RUN IN THE COACH'S MASTERY PLAN STARTS THE LESSON IT NAMES. TC-LS27-01..04.
+// gates/regress/525-the-coachs-run-button-starts-the-lesson-it-names.js - RUN IN THE COACH'S MASTERY PLAN STARTS THE LESSON IT NAMES. TC-LS27-01..06.
 //
 // WHY [LS27, batch 18; jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23; found by the lessons reader of the final read, 23 Dec 2026, live until then]: Home, the coach line,
 // Mastery plan, Run. On a Black opening (the Caro-Kann Defense; 79 of the 145 lessons the plan can hold) practice opened on the start position, White's first move never came and no move was
@@ -14,6 +14,9 @@
 //  TC-LS27-02  THE ITALIAN GAME WITH ITS MAIN LINE LEARNED: practice of its next line, the Giuoco Pianissimo, named in the title; played to Complete!, and that line's day is kept.
 //  TC-LS27-03  THE ITALIAN GAME, nothing learned: practice of the main line, as it was.
 //  TC-LS27-04  FROM A GAME IN PROGRESS (Pass and Play, three moves): the lesson is on the screen in practice; and Home still has the game, with its three moves.
+//  TC-LS27-05  KING & ROOK MATE, from its "What goes wrong" to Now I'll try it: the lesson's own line is practised, and its right moves read its own notes ("Rd6+?? checks, but ..." was read at 2.Rf6).
+//  TC-LS27-06  THE ITALIAN GAME, left in its Two Knights line, then Run: the main line is practised, and each right move reads the main line's own note ("White lunges at f7" was read at 4.c3).
+//              Both [#557, B11, from B9's reading of the merges, 23 Dec 2026]: startPractice took the line and its name, and the notes stayed those of the line shown last.
 //
 // EVERY OTHER CALLER THAT OPENS A LESSON, read on 23 Dec 2026: the list's rows, Continue, Next and Previous, the lesson picker, the related chips, the review summary's chip and the finish
 // card's Next lesson open it and start nothing; the kept place starts it inside selectOpening, from the lesson itself; the gallery's steps start practice 300 ms later. Only coachRun did both
@@ -60,4 +63,20 @@ async function fromAGame(){const o=op('Italian Game'),T='TC-LS27-04 '+N+'from a 
   }catch(e){arm(T,e);}
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}
 
-L.run(async()=>{if(runs('black'))await black();if(runs('next'))await nextLine(true);if(runs('main'))await nextLine(false);if(runs('game'))await fromAGame();},'525-the-coachs-run-button-starts-the-lesson-it-names');
+// the words that go with a line: his right moves read that line's own notes, whatever line was on the screen before
+const lc=(t)=>{t=String(t||'').trim();return t?t.charAt(0).toLowerCase()+t.slice(1):'';},flat=(t)=>String(t||'').replace(/\s+/g,' ').trim();
+async function words(what){const kr=what==='mate',o=op(kr?'King & Rook Mate':'Italian Game'),side=kr?o.fails[0]:(o.vars||[]).find(v=>/^Two Knights/.test(v.name)),T='TC-LS27-0'+(kr?5:6)+' '+N+(kr?'King & Rook Mate, practised after "What goes wrong": ':'the Italian Game, left in its Two Knights line, then Run: ');
+  const b=await start('words-'+what,kr?{}:{ct_coachtargets:[o.name]});const got=[];
+  try{
+    await D.openLesson(b,kr?'Endgames':'Openings',new RegExp('^'+o.name+'$'));if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,300);await D.tapBtn(b,/^More for this lesson$/,500);
+    const e=b.page.locator('[data-ct="lesson-sheet-lines"] button,[data-ct="lesson-fail"]',{hasText:side.name.replace(/ \(.*/,'')}).first();await e.scrollIntoViewIfNeeded().catch(()=>{});await e.click({timeout:6000});await b.settle(1500);
+    const shown=flat(await D.noteText(b)),on=side.notes.some(s=>shown.includes(flat(s).slice(0,24))&&!o.notes.some(q=>flat(q).slice(0,24)===flat(s).slice(0,24)))||(await see(b)).name!==o.name;
+    if(kr){await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);await D.ready(b);}else{await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(300);await b.home();await b.settle(300);await run(b);}
+    const s=await see(b);L.say(on&&s.practice&&!s.demo&&s.name===o.name,T+'DENOMINATOR the other line was on the screen, and the lesson\'s own line is practised',{shown:shown.slice(0,70),title:s.name});
+    const mv=his(o,o.line),mine=o.line.map((x,i)=>i).filter(i=>i%2===(o.side==='b'?1:0));
+    for(let k=0;k<(kr?2:mv.length-1);k++){await b.move(mv[k][0],mv[k][1],1500);await b.settle(300);const n=flat(await D.noteText(b)),i=mine[k],own=[o.notes[i],o.notes[i+1]].some(q=>n.includes(flat(q).slice(0,40))||n.includes(lc(flat(q)).slice(0,40))),other=side.notes.filter(q=>!o.notes.includes(q)).find(q=>n.includes(flat(q).slice(0,40))||n.includes(lc(flat(q)).slice(0,40)));got.push({move:o.line[i],own,other:other||'',n:n.slice(0,110)});if(kr&&!n.includes('the king answers '+o.line[i+1]))break;}
+    L.say(got.length>0&&got.every(x=>x.own&&!x.other),T+'each right move reads the words of its own line'+(got.some(x=>x.other)?' - NOT: '+got.filter(x=>x.other).map(x=>x.move+' "'+x.other.slice(0,60)+'"').join('; '):''),got);
+  }catch(e){arm(T,e);}
+  L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}
+
+L.run(async()=>{if(runs('black'))await black();if(runs('next'))await nextLine(true);if(runs('main'))await nextLine(false);if(runs('game'))await fromAGame();if(runs('mate'))await words('mate');if(runs('words'))await words('run');},'525-the-coachs-run-button-starts-the-lesson-it-names');

@@ -11788,6 +11788,10 @@ function AppMain(){
     const _prevRep=learnRepRef.current||{};
     {const _op0=LIB[openIdxRef.current];let _k=_op0?_op0.name:(label||'');
      if(_op0&&Array.isArray(line)){const lj=line.join('|');if(_op0.line&&_op0.line.join('|')===lj)_k=_op0.name;else{const _vv=(_op0.vars||[]).find(v=>v.line&&v.line.join('|')===lj);if(_vv)_k=_op0.name+'§'+_vv.name;}}
+     /* batch 18 (the final read, B9): THE WORDS GO WITH THE LINE. A practice took its line and its name here and its notes from the line shown last: 'Now I'll try it' after 'What goes wrong' starts the
+        lesson's own line, and its right moves read the wrong line's sentences ('Rd6+?? checks, but ...' at 2.Rf6 of King & Rook Mate); so did the coach's Run on a lesson left in another line. Gate 525. */
+     const _w=!_op0?null:_k===_op0.name?_op0:(_op0.vars||[]).find(v=>_k===_op0.name+'§'+v.name);
+     if(_w){setLearnNotes(_w.notes||[]);setLearnPlans(_w.plans||_op0.plans||'');setLearnIdea(_w.idea||_op0.idea||'');setLearnArrows(_w.arrows||null);}
      learnRepRef.current={hints:!!showHintRef.current,miss:!!(_prevRep.miss&&_prevRep.key===_k),key:_k};
      learnKeyRef.current=_k;}
     setLearnPhase('practice');setDemoPlaying(false);setLearnLine(line);setLearnLabel(label);setOpenMsg('');setInfoOpen(false);
@@ -14533,13 +14537,13 @@ function AppMain(){
      board a waiting move is made for - the screen he is on, the board itself, and finishTokRef, which counts the puzzles and cards put up (pzFresh) and the finishes started - and
      boardStill(mark) says whether that is still what he has: the very board, or an earlier position of the same puzzle he has stepped back to. Whatever else puts a board up puts up
      another one, so nothing has to be told to stop. finishStop stops a lesson's finish and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
-  const boardMark=(g)=>({tok:finishTokRef.current,mode:modeRef.current,g});
+  const boardMark=(g,m)=>({tok:finishTokRef.current,mode:m||modeRef.current,g});   /* m: the screen the board is for, where the same step changes the screen (backToLesson) - modeRef still says the one he is leaving */
   const boardStill=(on)=>finishTokRef.current===on.tok&&modeRef.current===on.mode&&(gameRef.current===on.g||(on.mode==='puzzle'&&pzAtRef.current!=null));
   const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
   const finishStop=(at)=>{const r=finishRestRef.current;finishRestRef.current=null;finishTokRef.current++;return r&&r.at===at&&r.list.length?r.list:null;};
-  const playFinish=(list,from)=>{
+  const playFinish=(list,from,m)=>{
     if(!list||!list.length)return;
-    finishTokRef.current++;const on=boardMark(from),rest=(at,l)=>{finishRestRef.current=on.mode==='learn'?{at,list:l}:null;};
+    finishTokRef.current++;const on=boardMark(from,m),rest=(at,l)=>{finishRestRef.current=on.mode==='learn'?{at,list:l}:null;};
     let i=0;rest(from,list);
     const step=()=>{
       if(finishTokRef.current!==on.tok||i>=list.length)return;
@@ -15687,7 +15691,7 @@ function AppMain(){
       g=H[H.length-1];const h=g.history||[];lm=h.length?h[h.length-1].move:null;freeTokRef.current++;freeSet({hist:H,moves:Math.floor(H.length/2),busy:false,wait:null,...(cut?{hint:null}:null)});
       if(cut)setOpenStep(Math.min(learnLine.length-1,H.length-1));setOpenMsg(say);exactReady(op,g,say,H.length===1);}
     lessonKeepRef.current=L.keep;newHereRef.current=L.home;libPlaceRef.current=L.list;setLpv(L.keep.lpv);setLnBubOff(L.keep.bub);setFinGone(L.keep.fin);
-    setGame(g);setLastMv(lm);setFlip(L.flip);setOpenIdx(L.idx);setMode('learn');if(L.finish)playFinish(L.finish,g);};
+    setGame(g);setLastMv(lm);setFlip(L.flip);setOpenIdx(L.idx);setMode('learn');if(L.finish)playFinish(L.finish,g,'learn');};
   /* #547 item (147), jobs/drill-past-the-last-mistake-drops-you-on-the-review-landing-with-nothing-said-2026-09-29: Next from the last card
      used to EXIT - no board, no acknowledgement, the Review landing. The end now gets a state of its own in the drill's own space: how
      many of the set were fixed (against the session's ORIGINAL size), with Go again and back to Review. */
