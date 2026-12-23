@@ -309,3 +309,6 @@
 415	414	raise	2026-12-23	557	build__1797783639411	RV61 (batch 18): gate 477-the-why-sheet-stays-off-the-board joins, one gate file more than this register had	-	5096d6618e59
 416	415	raise	2026-12-23	557	build__1797783639411	LY32 (batch 18): gate 480 joins, one gate file more than this register had	-	b42fa858a8d8
 417	416	raise	2026-12-23	557	build__1797783639411	HM16 (batch 18): gate 471 joins, one gate file more than this register had	-	e263343788ed
+418	417	raise	2026-12-23	557	build__1797783639411	LY31 (batch 18): gate 475-every-control-reaches-44-points joins, one gate file more than this register had	-	d7670bed17b5
+419	418	raise	2026-12-23	557	build__1797783639411	DR9 (batch 18): gate 505-the-drills-kinds-are-44-and-the-empty-ones-fold joins, one gate file more than this register had	-	15951bbfcbe5
+420	419	raise	2026-12-23	557	build__1797783639411	LY27 (batch 18): gate 502 joins, one gate file more than this register had	-	a67c8b08534b

@@ -1,0 +1,27 @@
+{
+ "job": "smallest-text-is-12-points-board-letters-grow-with-the-board-2026-12-21",
+ "about": "LY27's gap of 23 Dec 2026 (batch 18, seats B3 and B5; question 268, his A): on a phone held sideways the New game sheet is two halves at full size - the six opponents over the two scan buttons at the left; White or Black, Coach mode, Time and Start game at the right - instead of a 660 column drawn at 75 to 86 in a hundred. The gate reads the DRAWN size of every word (font size times every zoom and scale, and by a line's own width), every control's box, what scrolls, what is cut, the side strips and the home bar, and Start game's place in every state: the computer, the same with the longest line under Start game, the opponent screen, Pass and Play, Online, days a move, over a kept game, and from Review. NOT covered: a scan's own answers on the sheet, and the upright and computer-window sheets beyond their width and Start game's (TC-LY27r). The three breaks: the shrunk column again, the sheet run out to the window's edges, and Start game standing under whatever the choices take.",
+ "gate": "gates/regress/502-new-game-sheet-sideways-is-two-halves-at-full-size.js",
+ "env": {"CT_G502_BLOCKS": "main,kept"},
+ "checks": ["TC-LY27[k-q] "],
+ "build": "auto",
+ "situations": [
+  {"name": "his-phone-with-its-strips", "env": {"CT_G502_CELLS": "his"}},
+  {"name": "761x375-no-strips", "env": {"CT_G502_CELLS": "w761h375"}},
+  {"name": "667x375-no-strips", "env": {"CT_G502_CELLS": "w667h375"}},
+  {"name": "568x320-no-strips", "env": {"CT_G502_CELLS": "w568h320"}},
+  {"name": "932x430-with-its-strips", "env": {"CT_G502_CELLS": "big"}}
+ ],
+ "breaks": [
+  {"name": "the-shrunk-column-again", "patch": "breaks/502-the-shrunk-column-again.diff",
+   "why": "a phone held sideways gets the 660 column drawn small to fit (or, under 720 wide, the upright column that scrolls) again: words of 9 to 10.4 points, 33 point buttons, no halves",
+   "mustFailIn": ["his-phone-with-its-strips", "761x375-no-strips", "667x375-no-strips", "568x320-no-strips", "932x430-with-its-strips"]},
+  {"name": "into-the-side-strips", "patch": "breaks/502-into-the-side-strips.diff",
+   "why": "the sheet runs to 12 from the window's edges whatever the strips are, so the opponents start in the left one and the choices end in the right one",
+   "mustFailIn": ["his-phone-with-its-strips", "932x430-with-its-strips"]},
+  {"name": "start-game-follows-the-choices", "patch": "breaks/502-start-game-follows-the-choices.diff",
+   "why": "the halves take the height of what is in them, so Start game stands right under them and moves when the opponent changes",
+   "mustFailIn": ["his-phone-with-its-strips", "761x375-no-strips"]}
+ ],
+ "timeoutSec": 900
+}
