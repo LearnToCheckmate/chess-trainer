@@ -70,10 +70,12 @@ L.run(async()=>{
     const lp=lp_(l),ln=ln_(l);const ci=l?l.items.findIndex(x=>x.n==='Close lesson'):-1,pi=l?l.items.indexOf(lp):-1,ni=l?l.items.indexOf(ln):-1;   /* #555 q1: Close is in the row ABOVE, so ci is -1 here */
     L.say(!!lp&&!!ln&&lp.w>=44&&lp.h>=44&&ln.w>=44&&ln.h>=44&&lp.hollow&&ln.hollow,T+'TC-R541e the previous and next lesson are in the Lesson row, each at least 44x44 and the hollow triangle ('+(lp?lp.w+'x'+lp.h:'none')+', '+(ln?ln.w+'x'+ln.h:'none')+')',l&&l.items);
     L.say(ci===-1&&pi===0&&ni>pi,T+'TC-R541e the order: the previous lesson leftmost, then the next, and Close not in this row (it is the top row\'s) ('+(l?l.items.map(x=>x.n.replace(/:.*/,'')).join(' | '):'none')+')');
-    const lw=l&&between(l,/^Lesson 1 of \d+$/,lp,ln);
-    L.say(!!lw&&!!lp&&lp.dis===true&&!!ln&&ln.dis===false&&l.words.filter(x=>/^Lesson \d+ of \d+$/.test(x.t)).length===1,T+'TC-R541e "Lesson 1 of M" is painted between them, once on the screen, the previous lesson off on the first and the next on',l&&{words:l.words.map(x=>x.t),prev:lp&&lp.dis,next:ln&&ln.dis});
+    /* RE-KEYED batch 18 #557 B8 (LY21's gap, the app audit of 23 Dec 2026; his picture C2 draws the arrow): the count is a button that opens the lesson list, and its line
+       ends with the small arrow, on the row under the buttons and in the More sheet alike; WAS 'Lesson N of M' with no arrow. The count is still found by its own words. */
+    const lw=l&&between(l,/^Lesson 1 of \d+\u25be$/,lp,ln);
+    L.say(!!lw&&!!lp&&lp.dis===true&&!!ln&&ln.dis===false&&l.words.filter(x=>/^Lesson \d+ of \d+\u25be$/.test(x.t)).length===1,T+'TC-R541e "Lesson 1 of M" is painted between them, once on the screen, the previous lesson off on the first and the next on',l&&{words:l.words.map(x=>x.t),prev:lp&&lp.dis,next:ln&&ln.dis});
     L.say(!!lw&&!!lw.under&&lw.under.t==='Openings'&&lw.under.y>=lw.b-0.5&&lw.under.b<=lp.b+0.5&&!lw.under.cut&&l.lessonName==='Italian Game',T+'TC-R541e the group word is under the count, inside the row, not cut, and the lesson\'s name is the top row\'s ('+JSON.stringify(lw&&lw.under)+', '+(l&&l.lessonName)+')');
-    const lwS=l&&l.words.find(x=>/^Lesson \d+ of \d+$/.test(x.t));
+    const lwS=l&&l.words.find(x=>/^Lesson \d+ of \d+\u25be$/.test(x.t));
     L.say(!!l&&!!l.board&&Math.abs(l.board.w-l.vw)<=0.6&&!!lp&&!!lwS&&(fold?lwS.sheet:(!lwS.sheet&&lp.y>=l.board.b-0.5&&lwS.y>=l.board.b-0.5)),T+(fold?'TC-R541e (under 700 tall) the Lesson row is in the More sheet':'TC-R541e the Lesson row is under the board (LS14)')+' and the board is as wide as the screen ('+(l&&l.board?l.board.w+' of '+l.vw+', top '+l.board.y+', bottom '+l.board.b:'none')+', row top '+(lp&&lp.y)+', count top '+(lwS&&lwS.y)+', in the sheet '+(lwS&&lwS.sheet)+')',l&&l.board);
     /* RE-KEYED [#557 B2, LS14 ee0357ef, jobs/...-lesson-row-right-under-the-board-with-the-moves-line-above-2026-12-20]: at 700 tall and up the
        Previous / Lesson N of M / Next row sits in the column UNDER the board (659 at 375x761), so the line reads the previous-lesson button's top
@@ -93,7 +95,7 @@ L.run(async()=>{
     // g
     let p=null;try{await D.states['practice-m0'](b);await b.settle(900);if(fold)await openMore(b);p=await row(b,'Previous lesson');if(fold)await closeMore(b);}catch(e){L.note(T+'practice: '+String(e).slice(0,140));}
     const pp=lp_(p),pn=ln_(p);
-    L.say(!!p&&!!pp&&!!pn&&!!between(p,/^Lesson \d+ of \d+$/,pp,pn)&&pp.w>=44&&pn.w>=44,T+'TC-R541g in practice the Lesson row keeps the two triangles and "Lesson N of M" between them ('+(p?p.items.map(x=>x.n.replace(/:.*/,'')).join(' | '):'none')+')',p&&p.words);
+    L.say(!!p&&!!pp&&!!pn&&!!between(p,/^Lesson \d+ of \d+\u25be$/,pp,pn)&&pp.w>=44&&pn.w>=44,T+'TC-R541g in practice the Lesson row keeps the two triangles and "Lesson N of M" between them ('+(p?p.items.map(x=>x.n.replace(/:.*/,'')).join(' | '):'none')+')',p&&p.words);
     // h
     let h=null;try{await b.page.click('button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(600);
       h=await b.page.evaluate(()=>{const v=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden';};
