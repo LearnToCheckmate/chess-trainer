@@ -2753,6 +2753,19 @@ As a player reading why a move got its grade, I see the whole board while I read
 - The play-out sentence wraps; only the engine's moves run on one line that scrolls sideways, and its right edge fades while there is more that way. (TC-RV61f, TC-RV61g)
 - At the start First and Previous are switched off, at the last move Next and Last are, and in a game with no key moment the star is; a screen reader is told so too. (TC-RV61h, TC-RV61i, TC-RV61j)
 - On my phone held sideways the move's sentence stands whole in its bubble, and the same buttons are switched off at the two ends. (TC-RV61l, TC-RV61h, TC-RV61i)
+- Since RV64 (US-R311) the sheet is a white bubble under the board; everything above holds of the bubble. (TC-RV61a to TC-RV61g, TC-RV61k)
+
+### US-R311 Upright, why opens in a white bubble that points at the move
+*Added in batch 18 (#557, builder seat B4), jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23 (RV64): Kunal's answer A, "white bubble", to question 274, Wed 23 Dec 2026, from the app audit's finding A3-12. Until then Review spoke in two boxes: the best moves' lines and sideways Review in a white bubble with a tail at the move, and upright "why" in a dark sheet with no tail, its two small pills in the first line and a second dark sheet for the rest of the text.*
+As a player reading why a move got its grade on my upright phone, I see one bubble under the board that points at the move, with the words, Play it out and Ask why in it.
+- The bubble is white, its tail is under the board in the file of the move I am on, and it never covers the board, whatever it holds; the board does not move. (TC-RV64a, TC-RV64b)
+- It holds the move, its grade in words, how far in the game I am and the sentence, all easy to read. (TC-RV64c)
+- Play it out (at a slip the best move) and Ask why are full-size buttons in it: the first plays the line on the board and says what it does, the second opens the question box. (TC-RV64d)
+- The rest of a long explanation, and what the engine's line means, open inside the bubble; no dark sheet comes up. (TC-RV64e)
+- It stays up while I step through the game, its tail goes to each move, also with the board turned; the cross closes it and "why" opens it. (TC-RV64f)
+- Only one white bubble is on the screen: with a best move's line open, "why" closes that line. (TC-RV64g)
+- Where the phone has the room I see the sentence and both buttons at once; on a shorter one the text scrolls inside, with a fade while there is more. (TC-RV64h, TC-RV61c, TC-RV61d, TC-RV61e)
+- Held sideways nothing changes: the sentence is in the bubble beside the board. (TC-RV64i)
 
 ### US-R164 Coach mode: a game against the app with a teacher's notes, hints, takebacks and the engine's view when I ask
 *Added in batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03. Kunal, 31 Oct 2026: coaching inside a live game, "as a training exercise with a teacher"; his answer to questions/CHESSCOM-GAMES, 3 Nov 2026: "Both" (coach mode on the app's own games, and finished games in Review). Coach mode is for the app's own games against its own computer and nothing else: no game in progress on Chess.com or any other site is brought into the app, followed or analysed (Chess.com's fair play rules count outside help in a live game as a breach whatever the reason; commitments open[109]).*
@@ -3151,11 +3164,20 @@ As a player going through puzzles, motifs or ideas, Next always goes forward and
 *Added in batch 18 (#557, builder seat B6), jobs/a-forced-reply-carries-its-score-back-before-a-move-is-called-a-slip-2026-12-23 (RV52): bug 6 of the 11 Kunal went through in chat on 23 Dec 2026, the app audit's A8-04. In Hamppe v Meitner, Vienna 1872, 14...b6+ is the only move that draws; a Quick review called it an Inaccuracy, showed 14...bxc6, which loses, as best, and the bar fell from +4.2 to 0.0 on 15.Kb5, White's only legal move.*
 As a player reading my review, a move that saved the game is not called a slip, and the bar does not jump on a move that was forced.
 - A position with one legal move takes the score found after that move, in the grade, on the graph and on the bar, whichever way I step over it. (TC-RV445c, TC-RV445i)
-- When a check leaves one reply and the score after it is half a pawn or more better than the review knew, the check is the best move: 14...b6+ reads Good or better at every depth, no sentence names a better move, and it is the first of the three cards where it was there to play. (TC-RV445b, TC-RV445h, TC-RV445j)
+- When a check leaves one reply and the score after it is half a pawn or more better than the review knew, the check is the best move: 14...b6+ reads Good or better at Quick, Deep and Deeper (Deepest is not measured), no sentence names a better move, and it is the first of the three cards where it was there to play. (TC-RV445b, TC-RV445h, TC-RV445j)
 - When the scores on both sides of a move say the same side is winning and the score between them says 1.5 pawns or more less, that score is searched again, deeper, before the two moves beside it are called slips. Each takes the deeper score where it gives a milder grade: 42...Qg3+ of one of my own games, called a Mistake, is no slip. No other move changes. (TC-RV445d, TC-RV445e, TC-RV445f)
 - For the last part of a review the waiting screen says "Checking mistakes again" and the bar keeps moving to the end; the words come only when they will stand long enough to read, and the percent never goes back. (TC-RV445g)
 - A Quick review on my phone takes no longer than it did: the engines share what used to run on one of them. (measured, claude/agents/RV52-forced-reply-557.md; gate 294)
-- A review I already have opens with the forced replies put right, with no new search; its doubtful slips are checked the next time the game is reviewed. (TC-RV445k)
+- A review I already have opens with the forced replies put right, with no new search. Its doubtful slips stay as they were: whether it is looked at again is a question for me (claude/agents/shots/557-q-looked-again-375x761.png). (TC-RV445k)
+### US-R347 The last move of a game is judged like any other
+*Added in batch 18 (#557, builder seat B6), jobs/the-second-look-reaches-the-last-move-and-a-review-he-already-has-2026-12-23 (RV73), its first half: the final read of the batch, RW3. A game in progress opens on its last move, and there 14...b6+ of Hamppe v Meitner read Inaccuracy, "You are losing", beside a bar at 0.0; one move later it read Great.*
+As a player whose game is still going, or has just ended, the grade of its last move does not change when the next one is played.
+- When the last move leaves one legal reply, the score is the one after that reply, found by one search more. (TC-RV73b, TC-RV73c, TC-RV73g)
+- When the last move seems to give away a pawn and a half of a winning lead, its score is looked at again, deeper, before it is called a slip: 42...Qg3+ of one of my own games is no Mistake while it is the last move either. (TC-RV73d)
+- A game that is over is not looked past, and a last slip from a position that was not winning stays as it is. (TC-RV73e)
+- A review made on the server says the same. (TC-RV73f)
+- It takes no time to speak of: of my 42 reviewed games two ask for one search each; of the moves of a game in progress 1 in 60 leaves one reply and 1 in 20 is such a slip, one search of about three seconds on my phone. (measured, claude/agents/RV52-forced-reply-557.md)
+
 ### US-R272 Tactics and Strategy reopen where I left off
 *Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
 As a player who leaves Tactics or Strategy half way, I come back to the tab, the motif and the idea I was on.

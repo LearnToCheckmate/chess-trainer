@@ -32,7 +32,7 @@ const days=(b,k)=>b.page.evaluate((k)=>{try{const p=JSON.parse(localStorage.getI
 // his moves of a line, in order, each as two squares
 const his=(o,line)=>{let g=o.fen?E.fromFEN(o.fen):E.initGame();const out=[],at=(f,r)=>'abcdefgh'[f]+(8-r);for(const s of line){const m=E.findMoveBySAN(g,s);if(g.turn===o.side)out.push([at(m.fc,m.fr),at(m.tc,m.tr)]);g=E.makeMove(g,m);}return out;};
 const playOn=async(b,mv)=>{let n='';for(const [f,t] of mv){await b.move(f,t,1200);n=(await D.noteText(b))||'';if(/Complete!/.test(n))break;}return n;};
-const start=async(name,store)=>{const b=await L.launch(L.geoOpts({geo:'kunal761',name:'ls27-'+name,store}));await b.open();await b.settle(900);await H.fresh(b);return b;};
+const start=async(name,store)=>{const b=await L.launch(L.geoOpts({geo:'kunal761',name:'ls27-'+name,store}));await b.open();await b.settle(900);await H.fresh(b,store.ct_learnprog?{ct_learnprog:JSON.stringify(store.ct_learnprog)}:null);return b;};   // fresh clears what decides Home's cards, the days learned among them, so they are handed to it again
 
 async function black(){const o=op('Caro-Kann Defense'),T='TC-LS27-01 '+N+'the Caro-Kann Defense: ';const b=await start('black',{ct_coachtargets:[o.name]});
   try{
@@ -45,6 +45,7 @@ async function black(){const o=op('Caro-Kann Defense'),T='TC-LS27-01 '+N+'the Ca
 async function nextLine(learned){const o=op('Italian Game'),v=learned?o.vars[0]:null,T=(learned?'TC-LS27-02 '+N+'the Italian Game, its main line learned: ':'TC-LS27-03 '+N+'the Italian Game, nothing learned: ');
   const b=await start(learned?'next':'main',Object.assign({ct_coachtargets:[o.name]},learned?{ct_learnprog:{[o.name]:{learned:true,days:['2026-12-01'],bseq:1}}}:{}));
   try{
+    if(learned)L.say(await days(b,o.name)===1,T+'DENOMINATOR the store has a day for its main line when Run is tapped');
     await run(b);const s=await see(b),n=(await D.noteText(b))||'';const line=learned?v.line:o.line,key=learned?o.name+'\u00A7'+v.name:o.name;
     L.say(s.name.indexOf(o.name)===0&&s.practice&&!s.demo&&/Your move \(White\)/.test(n)&&(!learned||s.name.includes(v.name)),T+(learned?'Run opens practice of its next line, and the title names it':'Run opens practice of the main line'),{name:s.name,practice:s.practice,note:n.slice(0,60)});
     const end=await playOn(b,his(o,line)),d=await days(b,key);L.say(/Complete!/.test(end)&&d===1,T+'played to Complete!, that line\'s day is kept',{note:end.slice(0,90),line:key,days:d});
