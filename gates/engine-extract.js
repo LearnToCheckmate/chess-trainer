@@ -77,7 +77,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 13: the pure pieces of the scan steps (the grid of a scanned board, its problems, the FEN a game starts from), so gate 174 runs the shipped functions (no apostrophe here, gate 79 X1)
   'scanGridOf','scanPlacement','scanBoardProblem','scanFenFor','scanTurnProblem',
   // batch 13, Desk answers q7 and q9: the one place a quoted move loses its sign, and the summary bubble with the toughest-moment rule it shares with Coach s take, so gate 169 runs the shipped functions (no apostrophe here, gate 79 X1)
-  'rtSay','revMover','revToughI','revBubble',
+  'rtSay','revMover','revToughI',
   // batch 14, jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12: the line a wrong try on a Tactics card shows, so gate 175 TC-R246f runs the shipped function over every legal wrong move in node and TC-R246g holds the screen to it (no apostrophe here, gate 79 X1)
   'tacWrongLine',
   // batch 14, jobs/brilliancy-library-and-motif-coverage-2026-09-23: the account merge, so gate 181 TC-R250l runs the shipped rule for the followed players store (no apostrophe here, gate 79 X1)
@@ -90,6 +90,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon',
   // RV53 (batch 18, B12): what Coach s take says of a game, its toughest moment and whether that move decided the game, so gate 444 reads whole takes in node (no apostrophe here, gate 79 X1)
   'TOUGH_GRADES','revWinner','revDecided','revStaleSay','coachTakeMsg',
+  // RV69 (batch 18, B8): the words of the summary second box, part of Coach s take now, and the take as the summary prints it, so gates 169 and 201 run them in node (no apostrophe here, gate 79 X1)
+  'takeWhole','coachTake',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
   'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
   // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)
