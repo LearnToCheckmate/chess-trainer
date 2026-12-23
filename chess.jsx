@@ -7765,7 +7765,35 @@ function tapGuard(w){const d=w.document;let el=null,board=null,x=0,y=0,t=-1e9,dr
     e.stopPropagation();};
   const REST=['touchstart','touchend','pointerup','mousedown','mouseup','click'];w.addEventListener('pointerdown',down,true);for(const k of REST)w.addEventListener(k,rest,{capture:true,passive:k!=='click'});
   return ()=>{w.removeEventListener('pointerdown',down,true);for(const k of REST)w.removeEventListener(k,rest,true);};}
-export default function App(){useEffect(()=>{try{return tapGuard(window);}catch(e){}},[]);return(<CtErrorBoundary><AppMain/></CtErrorBoundary>);}
+/* #557 HM17 (batch 18; jobs/covered-screens-cannot-be-reached-by-the-tab-key-2026-12-23, the app audit's finding A1-09): A SCREEN THAT IS COVERED
+   IS SWITCHED OFF FOR THE TAB KEY AND FOR SCREEN READERS. Home, the welcome, the menu and every sheet lie over the page, which stays drawn under
+   them, so Tab walked from Home into five controls of the Discover page and Enter opened a list from behind. The one place for the whole app: when a
+   layer that fills the window comes or goes, everything it covers is made inert (the browser's own switch: no focus, no screen reader, no tap).
+   What still shows over the layer and can be pressed - the tab bar over the lessons notice, a lesson's foot over its sheet - is found by asking
+   what lies under its middle, and stays on. When a layer closes, the focus goes back to the control it was on when the layer came. */
+const COVER_SEL='[style*="position: fixed"]',FOCUS_SEL='button,a[href],input,select,textarea,summary,[tabindex],[contenteditable="true"]';
+function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root||!w.MutationObserver||!('inert' in w.HTMLElement.prototype))return;
+  const layers=new Set(root.querySelectorAll(COVER_SEL)),off=new Set(),back=[];let top=null;
+  const fills=(e)=>{const r=e.getBoundingClientRect();return r.left<=1&&r.top<=1&&r.right>=w.innerWidth-1&&r.bottom>=w.innerHeight-1;};
+  const pressed=(e)=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const h=d.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&e.contains(h);};
+  const onTop=()=>{const full=[...layers].filter(fills);if(!full.length)return null;for(const [x,y] of [[.5,.5],[.5,.2],[.04,.5]])for(const e of d.elementsFromPoint(w.innerWidth*x,w.innerHeight*y)){let c=null;for(const f of full)if(f.contains(e)&&(!c||c.contains(f)))c=f;if(c)return c;}return null;};
+  const pass=()=>{for(const e of off)e.inert=false;off.clear();const was=top;top=onTop();
+    if(top){const a=d.activeElement;if(top!==was&&a&&a!==d.body&&root.contains(a)&&!top.contains(a)&&!back.some(b=>b.over===top))back.push({over:top,el:a});
+      const free=[...root.querySelectorAll(FOCUS_SEL)].filter(e=>!top.contains(e)&&pressed(e));
+      const cut=(e)=>{const on=free.filter(f=>e.contains(f));if(!on.length){e.inert=true;off.add(e);}else if(!on.includes(e))for(const k of e.children)cut(k);};
+      for(let p=top;p&&p!==root&&p.parentElement;p=p.parentElement)for(const e of p.parentElement.children)if(e!==p)cut(e);}
+    for(let i=back.length-1;i>=0;i--){const b=back[i];if(b.over.isConnected)continue;
+      if(top&&b.el.isConnected&&b.el.closest('[inert]')&&!back.some(x=>x.over===top)){b.over=top;continue;}   /* one sheet made way for the next: it is owed when that one closes */
+      back.splice(i,1);if(b.over.getAttribute('data-ct')==='home-scroller')continue;   /* leaving Home is a new screen, not a sheet closed */
+      const a=d.activeElement;if((!a||a===d.body)&&b.el.isConnected&&!b.el.closest('[inert]')&&!(/^(INPUT|TEXTAREA)$/.test(b.el.tagName)&&w.matchMedia('(pointer: coarse)').matches))b.el.focus({preventScroll:true});}};   /* never bring a phone's keyboard back up */
+  const mo=new w.MutationObserver((recs)=>{let go=false;for(const r of recs)for(const n of r.addedNodes){if(n.nodeType!==1||!n.isConnected)continue;
+        const f=n.matches(COVER_SEL)?[n]:[];for(const x of n.querySelectorAll(COVER_SEL))f.push(x);for(const x of f)if(!layers.has(x)){layers.add(x);go=true;}
+        if(top&&!top.contains(n)&&!n.closest('[inert]'))go=true;}
+    for(const x of layers)if(!x.isConnected){layers.delete(x);go=true;}
+    if(go)try{pass();}catch(e){}});
+  mo.observe(root,{childList:true,subtree:true});const t=w.setTimeout(()=>{try{pass();}catch(e){}},0);const again=()=>{try{pass();}catch(e){}};w.addEventListener('resize',again);
+  return ()=>{mo.disconnect();w.clearTimeout(t);w.removeEventListener('resize',again);for(const e of off)e.inert=false;};}
+export default function App(){useEffect(()=>{const off=[];for(const g of [tapGuard,coverGuard]){try{off.push(g(window));}catch(e){}}return()=>{for(const f of off)if(f)f();};},[]);return(<CtErrorBoundary><AppMain/></CtErrorBoundary>);}
 function AppMain(){
   const [mode,setMode]=useState('learn');
   const [infoOpen,setInfoOpen]=useState(false);
