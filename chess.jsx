@@ -3548,7 +3548,7 @@ function factSheet(pos,mv,eng){try{if(!pos||!mv||!eng||!eng.pre||!eng.post)retur
   F.gap=(F.best.cp!=null&&F.after.cp!=null)?F.best.cp-F.after.cp:null;
   /* #555 B2 q7 (b): eng.pre2 is the second, deeper search's line for the same best move (the best move, then the deeper search's line from
      the position after it); drillFx reads whether it nets the material too */
-  if(Array.isArray(eng.pre2)&&eng.pre2[0]&&eng.pre2[0]===bestU)F.best.line2=fxLine(pos,eng.pre2);
+  if(Array.isArray(eng.pre2)&&eng.pre2[0]&&eng.pre2[0]===bestU)F.best.line2=fxLine(pos,eng.pre2);else if(eng.pre2===false)F.best.line2={net:0,mate:null};   /* RV52: false - the two searches of a slip looked at again name different best moves, so no win is agreed on (w2 0) */
   // what the move itself took, so the reply's line is counted from BEFORE the move: a recapture after a capture is a trade, not a loss
   {const cap=mv.epCap?{t:'p'}:pos.board[mv.tr][mv.tc];F.moveGain=(cap?(SEEVAL[cap.t]||0):0)+(mv.promo?((SEEVAL[String(mv.promo).toLowerCase()]||0)-1):0);F.lost=F.after.line.net-F.moveGain;}   // signed, in the mover's frame: a better alternative is never clipped to zero
   if(eng.rep&&eng.thr){const rm=uciToMove(post,eng.rep);if(rm){const g3=makeMove(post,rm);
@@ -12041,7 +12041,7 @@ function AppMain(){
          MessageChannel turn, not a timer, so a review left running in a hidden tab is not held to the browser's background timer rate. Nothing
          here reads state outside this review's own arrays, so the sheets are the same ones. */
       const _yield=()=>new Promise(r=>{try{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r();};c.port2.postMessage(0);}catch(e){setTimeout(r,0);}});
-      for(let i=0;i<N;i++){if(i%6===0)await _yield();try{const _p=_preL(i),_q=_postL(i),_x=_prs().P[i];if(!_p||!_q)continue;const t=thU[i];const _2=_x.deep?((pvU[i]&&pvU[i][0]===_p[0])?pvU[i]:null):(d2U[i]||null);   /* RV52: the move's own two scores and lines; a slip looked at again names a material win only when its first search found the same move too */
+      for(let i=0;i<N;i++){if(i%6===0)await _yield();try{const _p=_preL(i),_q=_postL(i),_x=_prs().P[i];if(!_p||!_q)continue;const t=thU[i];const _2=_x.deep?((pvU[i]&&pvU[i][0]===_p[0])?pvU[i]:false):(d2U[i]||null);   /* RV52: the move's own two scores and lines; a slip looked at again names a material win only when its first search found the same move too */
         const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:_p,cpW:_x.bf},post:{pv:_q,cpW:_x.af},rep:t?t.rep:null,thr:t||null,pre2:_2});if(F)out[i].fx=F;}catch(e){}}
       // #357 done in a second pass because the line reads FORWARD from each move, so the whole
       // array has to exist first. Only the classes that are worth a demonstration carry one.
