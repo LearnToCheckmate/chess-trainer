@@ -63,10 +63,11 @@ L.run(async()=>{
       r.secs=Math.round((Date.now()-t0)/100)/10;}catch(e){err=String(e.message||e).slice(0,160);}
     const eng=r&&r.engine;
     L.say(!err&&!!r&&r.held===1&&r.heldMs>=R.hold-50&&!!eng&&eng.path===R.path&&r.plies===33&&eng.retried===0&&eng.abandoned===0,'TC-R557rv18a '+tag+' DENOMINATOR: one search held '+(r?r.heldMs:0)+' ms (at least '+R.hold+'), the review reached its summary on path '+(eng&&eng.path)+' (want '+R.path+') with '+(r?r.plies:'-')+' plies, retried '+(eng&&eng.retried)+', abandoned '+(eng&&eng.abandoned)+', in '+(r?r.secs:'-')+' s',err||r);
-    const rel=r&&r.rel;const km=rel&&rel.txt?/Analyzing move (\d+) of (\d+)/.exec(rel.txt):null;
+    const rel=r&&r.rel;const km=rel&&rel.txt?/Analyzing move (\d+) of (\d+) · (\d+)%/.exec(rel.txt):null;
     if(R.tag==='pool2'){
       L.say(!!rel&&rel.fin===R.fin,'TC-R557rv18b '+tag+': while one position was held the other worker searched every other group - '+(rel?rel.fin:'-')+' of 34 positions finished at release (want '+R.fin+': all but the held one and the one after it)',rel);
       const ws=r?Object.values(r.byW||{}):[];L.say(ws.length>=2&&ws.every(x=>x>0)&&Math.max(...ws)<34,'TC-R557rv18d '+tag+': both workers searched the review ('+JSON.stringify(r&&r.byW)+')',r&&r.byW);}
-    L.say(!!km&&+km[2]===33&&!!rel&&+km[1]===rel.fin&&rel.fin===R.k,'TC-R557rv18c '+tag+': the waiting screen counts each finished position - it read "'+(rel&&rel.txt)+'" at release with '+(rel?rel.fin:'-')+' finished (want move '+R.k+' of 33)',rel);
+    /* RE-KEYED batch 18 RV62: the line counts moves (17), so a position finished shows in the count at every second one and in the per cent at each: both are held */
+    L.say(!!km&&+km[2]===17&&!!rel&&+km[1]===Math.ceil(rel.fin/2)&&+km[3]===Math.round(100*rel.fin/34)&&rel.fin===R.k,'TC-R557rv18c '+tag+': the waiting screen counts each finished position - it read "'+(rel&&rel.txt)+'" at release with '+(rel?rel.fin:'-')+' finished (want move '+Math.ceil(R.k/2)+' of 17 and '+Math.round(100*R.k/34)+'%)',rel);
     if(b){L.say(b.errs.length===0,'TC-R557rv18a '+tag+' zero app errors',b.errs.slice(0,3));if(R.engineFail){const ef=await b.engineFail();L.say(!!ef&&ef.failed>0,'TC-R557rv18a '+tag+' the harness really failed the pool workers ('+JSON.stringify(ef)+')',ef);}await b.close();}}
 },'404-a-slow-position-holds-only-its-own-worker');
