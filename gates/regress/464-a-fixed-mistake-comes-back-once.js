@@ -83,21 +83,21 @@ const READ=()=>{
   const tile=btns.find(x=>x.p.some(y=>y.t==='Practice your mistakes')),bril=btns.find(x=>x.p.some(y=>/ brilliant moves$/.test(y.t)));
   const dueP=tile?tile.p.find(y=>/^\d+ due today$/.test(y.t)):null;
   let st=[];try{st=JSON.parse(localStorage.getItem('ct_mymistakes')||'[]')||[];}catch(e){}
-  const pack=(x)=>x?{...R0(x.e.getBoundingClientRect()),p:x.p}:null;
-  return {games:document.querySelectorAll('[data-ct="game-row"]').length,tile:pack(tile),bril:pack(bril),due:dueP?parseInt(dueP.t,10):null,dueP:dueP||null,
+  const pack=(x)=>x?{...R0(x.e.getBoundingClientRect()),p:x.p}:null;const tb=document.querySelector('[data-ct="tabbar"]'),tq=tb&&tb.getBoundingClientRect();
+  return {rows:[...document.querySelectorAll('[data-ct="game-row"]')].slice(0,4).map(e=>e.getBoundingClientRect()).map(q=>[Math.round(q.top*10)/10,Math.round(q.bottom*10)/10]),tab:tq&&tq.height>0?tq.top:innerHeight,games:document.querySelectorAll('[data-ct="game-row"]').length,tile:pack(tile),bril:pack(bril),due:dueP?parseInt(dueP.t,10):null,dueP:dueP||null,
     sr:tile?(tile.e.textContent||'').replace(/\s+/g,' '):'',saved:st.map(c=>(c&&c.played)||'?'),again:st.map(c=>(c&&c.again)||null),vw:innerWidth,vh:innerHeight};};
 const CARD=()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
   const txt=(n)=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1){const p=c.getAttribute('data-san-piece');s+=p?p:txt(c);}});return s;};
   const m=/you played (\S+) here/.exec(txt(top).replace(/\s+/g,' '));
   const cnt=/(\d+) of (\d+)/.exec([...document.querySelectorAll('[data-ct="drill-count-row"],[data-ct="pz-top"]')].map(e=>(e.innerText||'').replace(/\s+/g,' ')).join(' | '));
-  // the end card by its words: the smallest box that holds 'you fixed N' and both its buttons
-  const end=[...document.querySelectorAll('div')].filter(e=>/you fixed \d+/.test(e.textContent||'')&&/Go again/.test(e.textContent||'')&&/Review/.test(e.textContent||'')&&e.getBoundingClientRect().height>1).sort((p,q)=>p.textContent.length-q.textContent.length)[0];
+  // the end card by its words: the smallest box that holds 'you fixed N' (a run of one card: 'only card: you found it', batch 18 DR8) and both its buttons
+  const end=[...document.querySelectorAll('div')].filter(e=>/you fixed \d+|only card: /i.test(e.textContent||'')&&/Go again/.test(e.textContent||'')&&/Review/.test(e.textContent||'')&&e.getBoundingClientRect().height>1).sort((p,q)=>p.textContent.length-q.textContent.length)[0];
   return {played:m?m[1]:null,done:/\u2713 (White|Black) to move/.test(txt(top)),i:cnt?+cnt[1]:null,n:cnt?+cnt[2]:null,msg:'',end:end?(end.innerText||'').replace(/\s+/g,' ').trim():null};};
 // a reading of the card with what the app said (the white bubble, found by its colour and its words: drive/puzzles said())
 const look=async(b)=>{const c=await b.page.evaluate(CARD);if(c){const w=await Z.said(b);c.msg=w?w.t:'';}return c;};
 
 // the end card, by its words: its box against the board, every line of its words inside it, its two buttons
-const ENDCARD=()=>{const box=[...document.querySelectorAll('div')].filter(e=>/you fixed \d+/.test(e.textContent||'')&&/Go again/.test(e.textContent||'')&&/Review/.test(e.textContent||'')&&e.getBoundingClientRect().height>1).sort((p,q)=>p.textContent.length-q.textContent.length)[0];if(!box)return null;
+const ENDCARD=()=>{const box=[...document.querySelectorAll('div')].filter(e=>/you fixed \d+|only card: /i.test(e.textContent||'')&&/Go again/.test(e.textContent||'')&&/Review/.test(e.textContent||'')&&e.getBoundingClientRect().height>1).sort((p,q)=>p.textContent.length-q.textContent.length)[0];if(!box)return null;
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((p,q)=>q.width-p.width)[0],r=box.getBoundingClientRect();
   const ox=Math.min(r.right,g.right)-Math.max(r.left,g.left),oy=Math.min(r.bottom,g.bottom)-Math.max(r.top,g.top);const cut=[];let lines=0;
   const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/\S/.test(n.data)||n.parentElement.closest('button'))continue;const q=document.createRange();q.selectNodeContents(n);for(const k of q.getClientRects()){if(k.width<1)continue;lines++;let lim=r;for(let x=n.parentElement;x&&x!==box;x=x.parentElement){if(/hidden|clip/.test(getComputedStyle(x).overflowX))lim=x.getBoundingClientRect();}
@@ -260,7 +260,7 @@ L.run(async()=>{
     if(q&&geo==='kunal761')await b.shot('dr7-end-card-one-kunal761');
     L.say(solved(x)&&!!e&&!!e.end&&!!q,geo+': TC-DR7i DENOMINATOR the one card was answered right and Next brought the end card: "'+(e&&e.end)+'"',{e});
     L.say(!!q&&!!bd0&&q.over===0&&q.lines>0&&q.cut.length===0&&q.btns.length===2&&q.btns.every(k=>k.h>=43.5&&k.hit)&&Math.abs(q.board.t-bd0.y)<0.6&&Math.abs(q.board.w-bd0.w)<0.6,geo+': TC-DR7i the end card with its new words is whole ('+(q&&q.lines)+' line(s) of words, none cut), over no part of the board, its two buttons 44 tall and under their own centres, and the board has not moved',q);
-    if(geo==='kunal761')L.say(!!e&&/fixed 1 of 1\. It comes back once, in 3 to 7 days\./.test(e.end||''),geo+': TC-DR7i on his phone it says that the card comes back: "'+(e&&e.end)+'"',{end:e&&e.end});
+    if(geo==='kunal761')L.say(!!e&&/That was the only card: you found it\. It comes back once, in 3 to 7 days\./.test(e.end||'')/* RE-KEYED batch 18 DR8 (his answer B on question 267): one card has its own words; it read 'you fixed 1 of 1.' */,geo+': TC-DR7i on his phone it says that the card comes back: "'+(e&&e.end)+'"',{end:e&&e.end});
     L.say(b.errs.length===0,geo+': TC-DR7 the end card: zero app errors',b.errs.slice(0,3));await b.close();
   }
 
@@ -270,6 +270,7 @@ L.run(async()=>{
     for(const want of [3,128]){
       if(want===128)await b.page.evaluate(v=>localStorage.setItem('ct_mymistakes',v),JSON.stringify(MANY));
       const r=await on(0);if(want===3&&(geo==='kunal761'||geo==='w761h375'))await b.shot('dr7-review-3-due-'+geo);
+      if(want===3)L.note(tag+': the game cards under the row stand at '+r.rows.map(x=>x.join('..')).join(', ')+', the tab bar at '+r.tab+' (gates 182 and 389 hold how many start above it)');
       const t=r.tile,q=r.dueP,nm=t&&t.p.find(x=>x.t==='Practice your mistakes');const inT=(x)=>!!x&&x.r.l>=t.l-0.5&&x.r.r<=t.r-4&&x.r.t>=t.t+0.5&&x.r.b<=t.b-0.5;
       L.say(!!t&&!!r.bril&&r.due===want,tag+': TC-DR7q DENOMINATOR with '+want+' cards due the row says "'+want+' due today" beside the Brilliant card (read: '+r.due+')',{tile:!!t,bril:!!r.bril,due:r.due,saved:r.saved.length});
       L.say(!!t&&!!q&&inT(nm)&&inT(q)&&q.lines===1&&q.fs>=12&&nm.fs>=12&&q.r.t>=nm.r.b-1.5,tag+': TC-DR7q '+want+' due: the name and the count are whole inside the card, the count on one line of '+(q&&q.fs)+' points under the name (the count '+(q&&[q.r.l,q.r.t,q.r.r,q.r.b].map(v=>v.toFixed(1)).join(' '))+' in '+(t&&[t.l,t.t,t.r,t.b].map(v=>v.toFixed(1)).join(' '))+')',{name:nm,due:q});

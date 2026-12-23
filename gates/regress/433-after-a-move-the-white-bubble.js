@@ -175,7 +175,7 @@ const ENDREAD=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null
   const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
   const own=e=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('').replace(/\s+/g,' ').trim();
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&shown(d)).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
-  const e=[...document.querySelectorAll('div,span')].find(x=>shown(x)&&/(That's all \d+|All \d+ done)/.test(own(x)));let card=null;
+  const e=[...document.querySelectorAll('div,span')].find(x=>shown(x)&&/(That's all \d+|All \d+ done|only card: )/i.test(own(x))/* DR8 (batch 18): a run of one card has words of its own */);let card=null;
   for(let x=e&&e.parentElement;x&&x!==document.body;x=x.parentElement){const cs=getComputedStyle(x);if(parseFloat(cs.borderTopWidth)>0&&parseFloat(cs.borderTopLeftRadius)>0){card=x;break;}}
   if(!e||!card||!g)return {board:R(g),words:null};const cq=card.getBoundingClientRect(),gq=g.getBoundingClientRect();
   const on=[];[...g.children].filter(c=>c.tagName==='DIV').slice(0,64).forEach((c,i)=>{const q=c.getBoundingClientRect();const pts=[[q.left+q.width/2,q.top+q.height/2],[q.left+2,q.top+2],[q.right-2,q.top+2],[q.left+2,q.bottom-2],[q.right-2,q.bottom-2]];if(pts.some(([x,y])=>{const h=document.elementFromPoint(x,y);return !!h&&card.contains(h);}))on.push('abcdefgh'[i%8]+(8-Math.floor(i/8)));});
@@ -188,7 +188,7 @@ const endcard=async(G)=>{const P=G.k+' drill end: ';const b=await LAUNCH(G,'g433
     await b.move('b2','b7',300);await until(b,'🎉 The queen reaches');await b.settle(1200);await tapName(b,'Next card');await b.settle(900);r=await b.page.evaluate(ENDREAD);await shot(b,G.k+'-drill-end-card');
     await tapName(b,'↻ Go again');await b.settle(700);again=await b.page.evaluate(ENDREAD);
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
-  L.say(!!m0&&!!m0.board&&!!r&&!!r.words&&/\d/.test(r.words)&&!err,P+'TC-LY24e PRECONDITION the one card was solved and Next brought the end card: '+(r&&r.words?'"'+r.words+'"':'NOT FOUND')+(err?' ('+err+')':''),r&&{words:r.words});
+  L.say(!!m0&&!!m0.board&&!!r&&!!r.words&&/only card: you found it/i.test(r.words)/* RE-KEYED batch 18 DR8: it read 'you fixed 1 of 1' and this line asked for a number */&&!err,P+'TC-LY24e PRECONDITION the one card was solved and Next brought the end card: '+(r&&r.words?'"'+r.words+'"':'NOT FOUND')+(err?' ('+err+')':''),r&&{words:r.words});
   if(r&&r.words&&m0){
     L.say(r.on.length===0&&r.over===0&&same(r.board,m0.board)&&r.root[0]<=r.root[1],P+'TC-LY24e the board is never covered: the end card '+pt(r.card)+' is over '+r.over+'px of the board '+pt(r.board)+' and '+r.on.length+' of its 64 squares'+(r.on.length?' ('+r.on.join(' ')+')':'')+', and the board is where it was ('+pt(m0.board)+')',{card:r.card,board:r.board,on:r.on,over:r.over});
     L.say(r.whole&&r.btns.length===2&&r.btns.every(x=>x.h>=43.5&&x.hit&&!x.cut)&&/Go again$/.test(r.btns[0].n)&&/Review$/.test(r.btns[1].n),P+'TC-LY24e its words are whole in '+r.lines+' line(s) and its two buttons are 44 tall, whole and under their own centres: '+r.btns.map(x=>x.n+' '+x.w+'x'+x.h+(x.hit?'':' NOT HIT')+(x.cut?' CUT':'')).join(' | '),{whole:r.whole,btns:r.btns});
