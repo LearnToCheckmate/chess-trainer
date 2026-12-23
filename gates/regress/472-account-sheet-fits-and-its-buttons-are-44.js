@@ -21,10 +21,11 @@
 //  (e) a step shows its own heading ('Sign out?', 'Delete your account?') without scrolling, though the button that opened it was at the sheet's end;
 //  (f) every button of the state is 44 or more tall - Manage subscription, Sign out, Delete account, the sign out step's Sign out and Cancel, the delete step's two;
 //  (g) the Close closes the sheet; (h) zero app errors.
+// CT_G472_SHOT=<path prefix> takes the pictures on the way: the sign out step on his phone, and every step sideways, the delete step also at its end.
 // KNOW ITS LIMIT: scrolling is a scrollTop on the element a finger can scroll, not a drag; a browser's own zoom of the text is not driven.
 const L=require('../lib');const H=require('../drive/home');
 const CELLS=[{tag:'kunal761',geo:'kunal761',ins:null},{tag:'se',geo:'se',ins:null},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'},{tag:'w568h320',geo:'w568h320',ins:null},{tag:'w1280h800',geo:'w1280h800',ins:null}];
-const ONLY=(process.env.CT_G472_CELLS||'').split(',').filter(Boolean);
+const ONLY=(process.env.CT_G472_CELLS||'').split(',').filter(Boolean),SHOT=process.env.CT_G472_SHOT||'';
 const STUB=(cfg)=>{const me={uid:'u-ac9',name:'Maximiliana Alexandrina Featherstonehaugh',email:'maximiliana.alexandrina.featherstonehaugh@example-mail.test',photo:''};
   const base={ready:true,user:cfg.user?me:null,onAuth(cb){setTimeout(()=>{try{cb(cfg.user?me:null);}catch(e){}},40);return ()=>{};},proWatch(cb){setTimeout(()=>{try{cb(!!cfg.pro);}catch(e){}},50);return ()=>{};},
     load:async()=>null,save:async()=>{},signIn(){return Promise.reject(new Error('closed'));},signOut(){window.__did=(window.__did||0)+1;return Promise.resolve();},deleteAccount(){window.__did=(window.__did||0)+1;return Promise.reject(new Error('closed'));},proPortal(){return Promise.resolve();},
@@ -70,9 +71,10 @@ L.run(async()=>{
         L.say(up&&s.card.t>=ins[0]-0.5&&s.card.b<=s.vh-ins[1]+0.5&&s.card.l>=ins[2]-0.5&&s.card.r<=s.vw-ins[3]+0.5,'TC-AC9b '+T+'the sheet is inside the screen less its safe areas ('+s.card.t+' to '+s.card.b+' of '+s.vh+' less '+ins[0]+' and '+ins[1]+', '+s.card.l+' to '+s.card.r+' of '+s.vw+')',s.card);
         L.say(up&&s.title.met&&!!s.x&&s.x.met&&s.x.w>=44&&s.x.h>=44,'TC-AC9c '+T+'the title and the Close are whole and in reach, the Close '+(s.x?s.x.w+'x'+s.x.h+' at '+s.x.t:'absent'),{title:s.title,x:s.x});
         if(st.head)L.say(up&&!!s.head&&s.head.met,'TC-AC9e '+T+'its heading "'+st.head+'" is on screen without scrolling ('+(s.head?s.head.t+' to '+s.head.b:'absent')+')',s.head);
+        const pic=(cell.tag==='kunal761'&&st.n==='the sign out step')||cell.tag==='w812h375-insets'&&run.k!=='out',shot=async(x)=>{if(SHOT&&pic)await b.page.screenshot({path:SHOT+'-'+st.n.replace(/[^a-z]+/gi,'-').toLowerCase()+x+'-'+cell.tag+'.png'});};await shot('');
         const g=await LOOK(b,{end:0,bring:1});const wants=st.want.map(w=>g.btns.find(x=>new RegExp(w).test(x.n)));
         L.say(up&&wants.every(Boolean)&&g.btns.every(x=>x.met),'TC-AC9d '+T+'every button can be brought whole under a finger inside the sheet ('+g.btns.map(x=>x.n+(x.met?' yes':' NO')).join(', ')+')',{btns:g.btns});
-        const e=await LOOK(b,{end:1,head:st.head});const last=e.lastTxt;
+        const e=await LOOK(b,{end:1,head:st.head});const last=e.lastTxt;if(st.n==='the delete step')await shot('-at-its-end');
         L.say(up&&!!last&&last.b<=Math.min(e.card.b,e.vh-ins[1])+0.5&&last.t>=e.title.b-0.5&&!!e.x&&!!s.x&&Math.abs(e.x.t-s.x.t)<=0.5&&Math.abs(e.title.t-s.title.t)<=0.5&&e.x.met&&e.title.met,'TC-AC9d '+T+'at the sheet\'s end its last words "'+(last?last.x:'none')+'" are on screen, and the title and the Close stand where they were ('+(s.scrolls.length?'it scrolls inside, '+s.scrolls.join(', '):'nothing to scroll')+')',{last,x:e.x,title:e.title,scrolls:s.scrolls});
         const low=g.btns.filter(x=>x.h<44-0.05);
         L.say(up&&wants.every(Boolean)&&low.length===0,'TC-AC9f '+T+'every button is 44 or more tall ('+g.btns.map(x=>x.n+' '+x.h).join(', ')+')',{low,missing:st.want.filter((w,i)=>!wants[i])});
