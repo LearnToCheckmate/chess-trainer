@@ -1,0 +1,48 @@
+{
+ "job": "the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18",
+ "about": "Batch 18 (#557, QA3), gate 22: its blocks are driven two at a time on gates/drive/stage.js, block Q (five browsers at once) alone after them; the shared-analysis switch is set once and block P's review still analyses from nothing. No L.say line and no wait changed. Graded: EVERY line of the whole gate, run alone in a fresh worktree. The breaks are the two halves of the fix the race block guards (jobs/two-analysis-queries-on-one-worker-abort-each-other-..., #511), each removed by itself, because the two race arms (ct_pool 3 and ct_pool 1) are the blocks that running beside another block could most easily make blind: (1) sacRun no longer waits for the engine line's search and kills it - R3c must go red in both arms; (2) an aborted search is stored as the answer - R4 must go red in both arms. NOT COVERED: TC-R105 and TC-R116 have batch 13's file beside this one (--b13-gate-22.json); the stage's own count of its blocks is graded by the gate 65 file; the WASM trap itself, which this container has not shown since #544 (the gate says so in a note).",
+ "gate": "gates/regress/22-engline-recovery.js",
+ "checks": [
+  "."
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the race at ct_pool 3, beside another block",
+   "match": "^R (?!\\[ct_pool=1\\])"
+  },
+  {
+   "name": "the race at ct_pool 1, beside another block",
+   "match": "^R \\[ct_pool=1\\] "
+  },
+  {
+   "name": "block Q, the handshake, alone",
+   "match": "^TC-R109 handshake "
+  },
+  {
+   "name": "every other line of the gate",
+   "match": "^(?!R )(?!TC-R109 handshake )"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "sacrun-does-not-yield-to-the-engine-line",
+   "patch": "breaks/qa3-22-sacrun-does-not-yield-to-the-engine-line.diff",
+   "why": "sacRun takes the analysis worker while the engine line's search is on it, so the line loses its variation on the Brilliant ply (the yield half of #511)",
+   "mustFailIn": [
+    "the race at ct_pool 3, beside another block",
+    "the race at ct_pool 1, beside another block"
+   ]
+  },
+  {
+   "name": "an-aborted-search-is-stored-as-the-answer",
+   "patch": "breaks/qa3-22-an-aborted-search-is-stored-as-the-answer.diff",
+   "why": "the attempt token and the real-answer test are gone, so a search aborted by stepping away is stored and the 'If they take it' clause never comes back (the cache and token half of #511)",
+   "mustFailIn": [
+    "the race at ct_pool 3, beside another block",
+    "the race at ct_pool 1, beside another block"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
