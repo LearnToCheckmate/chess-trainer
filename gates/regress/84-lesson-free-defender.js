@@ -29,7 +29,7 @@
 //             The two older lines this change touched: the driver's mate test reads ' is checkmate!' (the stage goal 'checkmate it there.'
 //             matched the bare word), and the 'move 1' line takes the 'Stage 1 of 2 · ' prefix off before its ' of N' test.
 //
-// CONTROLS: CT_APP trial bundles, one change each to chess.jsx; NC2 also runs its unit layer on the mutated source (CT_SRC). Baseline on
+// CT_G84_UNIT=1 runs the node half alone (TC-LS-054, a few seconds). CONTROLS: CT_APP trial bundles, one change each to chess.jsx; NC2 also runs its unit layer on the mutated source (CT_SRC). Baseline on
 // the shipped trial a943b81e0a47: 94 pass / 0 fail, twice.
 // CONTROL-RECORD: 4b6f9ddf 2026-12-01 total=100 red=21 scope=trial:fcb228ea9ec7 how=#554 item 116 (Q28), THE TREE BEFORE THE CHANGE: TC-LS-055's board top 48 and foot 55 / 102 red at kunal761, se and 390 in all three moments (18); TC-LS-077 red at all three (3) and ALSO RED ON THE FIX (97/3, trial ec85a531474c) - one king reply the driver did not predict, on both trees, so not this change's; left for the lead
 // CONTROL-RECORD: 8652829 2026-11-06 total=55 red=17 scope=trial:13835aeec175 how=startPractice sets the free run off (on:false&&...), so the lesson practises the script again - every TC-LS-055 move/strip/Bc4+/reply line red at all three sizes and TC-LS-056 red (Bf6 refused as "isn't the line", no mate, no loosening reached); the run stops early, hence total 55
@@ -210,6 +210,7 @@ L.run(async()=>{
    L.say(all.length>100,'TC-LS-054 PRECONDITION lessons.js loads ('+all.length+' lessons)');
    L.say(free.length===FREE.length&&FREE.every(n=>free.includes(n+'=free')),'TC-LS-054 the lessons with a free defender are exactly '+FREE.join(', ')+', and no other lesson changes format',free);}
 
+  if(process.env.CT_G84_UNIT==='1'){L.note('CT_G84_UNIT=1: the node half only (TC-LS-054); no browser line was run');L.done();return;}
   // ════════ TC-LS-055: a flawless off-book run to mate, at THE LESSON THREE's three sizes ════════
   const SIZES=[[375,761],[320,568],[390,844]];
   const geos=SIZES.map(([w,h])=>Object.keys(L.GEOS).find(k=>L.GEOS[k].w===w&&L.GEOS[k].h===h&&(w!==375||!!L.GEOS[k].safe)));
