@@ -1,0 +1,11 @@
+diff --git a/lessons.js b/lessons.js
+index ffed6df..814ac39 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -1130,5 +1130,5 @@ const MORE=[
+     line:["d4","d5","c4","Nc6","Nc3","Nf6","Nf3","Bg4"],
+     idea:"A provocative, piece-play answer to the Queen's Gambit: develop the knight to c6 and press with …Bg4, fighting for the center with pieces instead of the usual pawn chains. Unbalanced and fun.",
+-    notes:["Central pawn.","Black takes the center.","The Queen's Gambit: pressure d5.","The Chigorin: develop a piece and eye d4, unconcerned about the c-pawn.","Develop, add pressure to d5.","Develop and guard d5.","Develop and defend d4.","Hit the knight; …Bxf3 and …e5 are coming."],
++    notes:["Central pawn.","Black takes the center.","The Queen's Gambit: pressure d5.","The Chigorin: develop a piece and eye d4, unconcerned about the c-pawn.","Develop, add pressure to d5.","Develop and guard d5.","Develop and defend d4.","Pin the knight; …Bxf3 and …e5 are coming."],
+     plans:"…Bxf3 to damage White's structure, …e5 or …e6 with active piece play, and pressure on d4. Black accepts a slightly looser position for dynamic chances and the bishop-versus-knight imbalance." },
+   { name:"Nimzowitsch Defense", video:{ id:"fqQHlOCFmW8", title:"Nimzowitsch Defense Opening Theory", author:"Hanging Pawns", length:"38 min" }, eco:"B00", side:"b", cat:"Defenses to 1. e4",

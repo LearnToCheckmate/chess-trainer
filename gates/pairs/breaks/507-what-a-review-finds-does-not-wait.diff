@@ -1,7 +1,7 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9027,5 +9027,5 @@
-   const acctAsked=(id)=>!!id&&(acctAskQRef.current||[]).indexOf(id)>=0;   // RV65: his answer about it still to come
+@@ -9210,5 +9210,5 @@
+   const acctNoRoom=(id,opt)=>{if(ACCT_UNREAD||(opt&&opt.sync))return false;const L=acctListed();if(L.length<ACCT_MAX||L.indexOf(id)>=0)return false;if(!opt||(!opt.quiet&&!opt.auto))setAcctFull(id);return true;};
    const acctWaitRef=useRef(null);if(acctWaitRef.current===null)acctWaitRef.current=acctWaitLoad();
 -  const acctWaitPut=(id,m,b,d)=>{acctWaitRef.current=acctWaitSave(acctWaitAdd(acctWaitRef.current,id,m,b,d));};
 +  const acctWaitPut=(id,m,b,d)=>{if(true)return;/* BREAK: what a review finds before his answer is thrown away, as before */acctWaitRef.current=acctWaitSave(acctWaitAdd(acctWaitRef.current,id,m,b,d));};

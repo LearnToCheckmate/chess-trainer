@@ -1,0 +1,35 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--259",
+ "about": "QA49 (batch 18, B17), the final read's T4: gate 259's preconditions ask that each wrong move painted ONE cross line, and read the bubble's line or nothing; they read every painted line that starts with the cross now, as gate 211 does.",
+ "gate": "gates/regress/259-pz-wrong-line-clears-the-board.js",
+ "checks": [
+  "TC-R480 ",
+  "TC-R500 "
+ ],
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "kunal730",
+   "match": "^375x730 "
+  },
+  {
+   "name": "short",
+   "match": "^(375x679|320x568) "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-wrong-move-line-is-left-on-the-card-too",
+   "patch": "breaks/qa49-the-wrong-move-line-is-left-on-the-card-too.diff",
+   "why": "the row under the puzzle's card draws the wrong move's line again, under the bubble that says it",
+   "mustFailIn": [
+    "kunal761",
+    "kunal730"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

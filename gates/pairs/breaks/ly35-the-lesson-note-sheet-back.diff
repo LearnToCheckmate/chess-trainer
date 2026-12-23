@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6bc3cc4..0fdf8fb 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18362,2 +18362,7 @@ function AppMain(){
+         )}
++        {lessonFocus&&(<div data-ct="lesson-note-sheet"  style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:560,background:'#1c2130',borderRadius:'16px 16px 0 0',padding:'14px 16px calc(16px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -8px 40px rgba(0,0,0,.6)',maxHeight:'70vh',overflowY:'auto',fontSize:16,lineHeight:1.45,color:'rgba(255,255,255,.92)',textAlign:'left'}}>
++          {(learnPhase==='demo'&&demoPly>0||(lnLook&&lnLook.mv))&&<div style={{fontWeight:800,color:'#f0b429',marginBottom:6}}>{lnLook?lnLook.mv:<>{Math.ceil(demoPly/2)}{demoPly%2===1?'.':'…'} {learnLine[demoPly-1]}</>}</div>}
++          <div>{lnLook?lnLook.txt:learnPhase==='demo'?(curNote||''):((openMsgV||'')+(lessonHintTxt?(' '+lessonHintTxt):''))}</div>
++          <button  style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),width:'100%',marginTop:14,minHeight:44}}>Close</button>
++        </div></div>)}
+         {learnPhase==='demo'&&!lessonFocus&&((<><div style={{margin:'9px auto 0',maxWidth:340,display:'flex',gap:6,alignItems:'stretch'}}>

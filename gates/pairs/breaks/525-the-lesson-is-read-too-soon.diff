@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index cbbeb36..2be041d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11518,5 +11518,5 @@ function AppMain(){
+     /* LS18: o.card - a gallery card opens it; o.row - the list's own row was tapped. The list he leaves is kept (libPlaceRef), for the way back */
+     const own=!(o&&o.card);lessonOwnRef.current=own;if(own&&openIdx===null){const R0=document.getElementById('root');libPlaceRef.current=(mode==='learn'&&learnGroup&&!homeScreen)?{g:learnGroup,i:idx,row:!!(o&&o.row),top:R0?R0.scrollTop:0}:null;}
+-    setOpenIdx(idx);openIdxRef.current=idx;   /* LS27: at once, not at the next drawing - whoever opens a lesson and starts it in one step (coachRun: startPractice, pickVariation) reads the lesson from it */
++    setOpenIdx(idx);   /* LS27: at once, not at the next drawing - whoever opens a lesson and starts it in one step (coachRun: startPractice, pickVariation) reads the lesson from it */
+     setLastLesson(idx);try{localStorage.setItem('ct_lastlesson',String(idx));}catch{}setLearnCat(op.cat);setLearnPhase('demo');setLearnLine(op.line);setLearnLabel(op.name);setOpenMsg('');setOpenStep(0);const _hp=readHintPrefs();setShowHint(_hp[op.name]!==undefined?_hp[op.name]:false);setRevealHint(false);
+     setDemoPly(0);setDemoPlaying(true);

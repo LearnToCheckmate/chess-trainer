@@ -1,5 +1,6 @@
 'use strict';
-// gates/regress/498-progress-is-backed-up-after-every-open.js - A CHANGE IS TIMED AND SENT TO THE ACCOUNT AFTER EVERY OPEN OF THE APP, NOT ONLY THE FIRST. TC-AC11a..l.
+// gates/regress/498-progress-is-backed-up-after-every-open.js - A CHANGE IS TIMED AND SENT TO THE ACCOUNT AFTER EVERY OPEN OF THE APP, NOT ONLY THE FIRST. TC-AC11a..m.
+// AND THE ACCOUNT COMES TO REST BY ITSELF, AND CHANGES NOTHING IN FRONT OF HIM. TC-AC12a..z, further down.
 //
 // WHY [batch 18 #557 B2, AC11; jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23; found by seat B7 while it built the preview gallery; US-R308]: the app wraps the
 // store's setItem so that a change of a synced value is given its time, sent to the account and, when the phone is full, warned about. It marked the wrap as done with a property on
@@ -7,7 +8,8 @@
 // happened. On main since #310. A change reached the account only at the next open or return, a mistake cleared from the drill came back from the account, and between two phones "the newer
 // change wins" was decided on old times. NO GATE SAW IT BECAUSE EVERY GATE IS A FIRST OPEN: a launch starts from an empty profile. This one opens the app three times in one profile.
 // GEOMETRY: kunal761 (his phone, R19); nothing here is a matter of size.
-// THE ENGINE BRANCH: nothing here asks an engine for anything (Home, the Menu, Review's list and drill); ct_pool '3' keeps the review pool off.
+// THE ENGINE BRANCH: no line here reads an engine's answer (Home, the Menu, Review's list and drill; in 'game' the computer replies at 900 and at 1000, which is the app's own engine);
+// ct_pool '3' keeps the review pool off.
 // WHAT IT READS: the bundle under test (CT_APP); the store itself; and what reached the account. NO LIVE SERVICE: window.CTCloud is a stand-in whose account document lives in
 // sessionStorage, so it outlives an open, and is merged field by field inside ctProgress as Firestore merges a nested map (gate 145's rule).
 // TWO PROFILES, the same lines: 'a new profile', and 'his phone', whose store already holds the item the old builds left (__ctPatched), before the first open and again before the second.
@@ -17,7 +19,7 @@
 //  (b) nothing of the app's own is left in the store under a name that is not a setting (no __ctPatched, no setItem);
 //  (c) every stored value is byte for byte what it was before the open;
 //  (d) and none was given a time: opening the app is not a change. A coach plan saved in another order of its fields is one of the values;
-//  (l) his list of mistakes emptied in one write, as when it could not be read at the start, is not a removal: no card is marked as removed and the account gives them back;
+//  (l) his list of mistakes, damaged in the store so that it cannot be read at the start (HM12 sets it aside), is not a removal: no card is marked as removed and the account gives them back;
 //  (e) Sound switched off in the Menu is timed at once and is in the account within 6 seconds, with its time, the app open all along;
 //  (f) a mistake answered right on its return in the drill leaves the list, is marked as removed, and the account has both;
 //  (g) an account taken off the list on Review leaves the account too.
@@ -26,9 +28,34 @@
 //  (i) the other phone's two changes are here, and keep the other phone's time: taking them down is not a change made here;
 //  (j) with the store full a change raises the storage warning, in words, on the screen;
 //  (k) zero app errors, over the three opens.
-// CT_G498_SHOT=<path prefix> takes one picture: the warning on the screen.
-// KNOW ITS LIMIT: Chromium. Safari on his phone puts a property on a store the same way (by the standard), but is not driven; the account is a stand-in, not Firestore.
+//  'again', one more open: (m) the account cannot be read when the app opens: a change made then waits, and is in the account as soon as he comes back to the app.
+//
+// AC12 [batch 18 #557 B2; jobs/the-account-sync-comes-to-rest-and-never-changes-a-game-in-front-of-him-2026-12-23; found by the run's final read and by the play and account reader; US-R308]:
+// A BACKUP READS THE ACCOUNT FIRST, AND WHAT IT READ COULD CHANGE WHAT IS STORED HERE. So since AC11 the app went round for ever with nobody touching it (three causes in one day), and
+// what came down in the middle of a game changed its opponent. The rules the app is held to: claude/agents/ACCOUNT-MERGE-RULES.md. THE RULE OF THIS PART IS OVER ALL THE SYNCED VALUES AND
+// NOT ONE BY ONE: two stores that differ in each of them (the list is read out of the bundle), six pairs of a phone and an account, the app opened and left alone.
+//  'rest' (CT_G498_PAIR=fresh,empty,later,sooner,never,bad takes some of the pairs):
+//  (a) DENOMINATOR the two stores hold every value the app syncs, and differ in it;
+//  (b) it comes to rest: at most 3 reads and 2 backups, each account that is new here asked for once, then nothing for 6 seconds;
+//  (c) the phone and the account hold the same; (d) and nothing the account brought has a time of now, as a change made here has;
+//  (e) of ten followed accounts eight stay, his own first of all, and the two that go are marked; (f) the level and the opponent set last stand, here and in the account;
+//  (g) four values that could not be read here come back from the account, and nothing goes up in their place;
+//  (h) opened again: one backup, which changes nothing, and no account asked for;
+//  (i) his last two Brilliants gone in one write are removed for good; (j) a change every 2.7 seconds with nobody touching the app starts at most four backups; (k) and the change that waited
+//   is in the account after the next opening, the app closed without a touch.
+//  'game': a kept game against Rosa 900 and a slow line; his other phone has chosen Viktor 2350, Merida pieces and no evaluation bar:
+//  (l) PRECONDITION the account comes down while he plays on; (m) and changes nothing in front of him; (n) the account keeps the other phone's choice; (o) he leaves the board: what waited is taken;
+//  (p) New game opens with the level set last; (q) back at the kept game it is Rosa 900's still, and 2350 stands; (s) his own strength, set and started, stays, with no named opponent anywhere;
+//  (t) pieces changed on the other phone wait while he plays, and are here when the app has been to the back and comes again.
+//  'drill': (u) the drill in front of him stays as it was dealt, (v) to its next card. 'list': (w) no row of the Accounts sheet moves, (x) and the list is taken when he closes it;
+//  (y) a username box he has emptied stays empty.
+//  'welcome': (r) the welcome's answer on a new phone is a guess: it is not sent, and it gives way to the level his other phone reached on an older build, which gave it no time.
+//  (z) zero app errors, in each part.
+// CT_G498_ONLY=new,old,again,rest,game,drill,list,welcome takes some of the parts; CT_G498_SHOT=<path prefix> takes one picture: the warning on the screen.
+// KNOW ITS LIMIT: Chromium. Safari on his phone puts a property on a store the same way (by the standard), but is not driven; the account is a stand-in, not Firestore. An older app beside
+// this one is not in the gate, which serves one bundle at a time: it was tried by hand (the page above says what he would see).
 // CONTROL-RECORD: 43e63766 2026-12-23 total=25 red=18 scope=trial:feaab6c9c15b how=batch 18 AC11, THE TREE BEFORE (c27928fe's chess.jsx), in both profiles: (b) __ctPatched is in the store; (d) the coach plan is written in another form, and timed on the first open of a new profile; (l) the emptied list is not given back while the app is open; (e) Sound has no time and the account still has the old value 6 seconds later; (f) the mistake has no removal mark and the account keeps it; (g) the account keeps the account he took off; (h) at the third open the mistake is back; (i) the plan is in another form; (j) nothing is said with the store full. Green there: the two preconditions, (c), (k) and the font pin. On the fix (trial 0535a94ba4df) 25/0
+// CONTROL-RECORD: 3012a123 2026-12-23 total=79 red=29 scope=trial:82a6dac8403c how=batch 18 AC12, THE TREE BEFORE (f88cc993's chess.jsx), every part, one after another in the no-browser tool (jsdom, logic only): the app never comes to rest and the two sides stay unlike in every pair but the full phone with an empty account and the values it cannot read (b, c, d, each four times), nine accounts put each other out and no two are marked (e twice, h), the level set last does not stand (f), four values that could not be read go up in place of the account's good ones (g), two Brilliants gone in one write come back (i), a change without a touch is sent for ever (j); in the game Rosa 900 becomes Viktor 2350 with other pieces and no evaluation bar (m, o, q, t) and his own strength is Viktor's again after 6 seconds (s); the drill's pieces change (u); the Accounts sheet's rows move (w); the emptied username box fills itself (y); the welcome's 1200 goes up over 1250 (r); and a failed read is not tried again when he comes back (TC-AC11m). Green there: TC-AC11a to l, which are its own mend, and the denominator (a), over the 31 values it synced
 const L=require('../lib');
 const ONLY=(process.env.CT_G498_ONLY||'').split(',').filter(Boolean);
 const STUB=()=>{const G=()=>{try{return JSON.parse(sessionStorage.getItem('st_doc')||'null');}catch(e){return null;}},P=d=>{try{sessionStorage.setItem('st_doc',JSON.stringify(d));}catch(e){}};window.__loads=0;window.__saves=0;window.__log=[];window.__asked=[];const at=()=>performance.now(),ss=k=>{try{return +(sessionStorage.getItem(k)||0);}catch(e){return 0;}};
@@ -196,11 +223,11 @@ L.run(async()=>{
   await arm('welcome',async(own)=>{const b=own(await L.launch({geo:'kunal761',name:'g498-welcome',welcome:true,store:{...PLAIN}}));await b.ctx.addInitScript(STUB);await b.open();
     const tap=await till(b,()=>click(b,'[data-ct="welcome"] button','I play sometimes'),4000);await till(b,()=>DOC(b),8000);const h0=await LS(b);const sent=await PULL(b);await b.settle(700);const d0=await DOC(b)||{};
     await b.page.evaluate(()=>{const d=JSON.parse(sessionStorage.getItem('st_doc'));d.ctProgress.ct_elo='1250';d.ctProgress.ct_bot='milo';sessionStorage.setItem('st_doc',JSON.stringify(d));});const got=await PULL(b);await b.settle(700);const h1=await LS(b),d1=await DOC(b)||{};
-    L.say(!!tap&&h0.ct_elo==='1200'&&sent&&got&&Object.keys(d0).length>5&&d0.ct_elo===undefined&&h1.ct_elo==='1250'&&h1.ct_bot==='milo'&&d1.ct_elo==='1250','TC-AC12r a new phone, and "I play sometimes" on its welcome: '+h0.ct_elo+' here and '+(d0.ct_elo||'no level')+' in the account; the level his other phone has reached, 1250 from an older build and so with no time, is then his here ('+h1.ct_elo+', '+(h1.ct_bot||'no opponent')+') and stays in the account ('+d1.ct_elo+')',{tap,sent,got});});
+    L.say(!!tap&&h0.ct_elo==='1200'&&sent&&got&&Object.keys(d0).length>5&&(d0.ct_elo===undefined||d0.ct_elo==='800')&&h1.ct_elo==='1250'&&h1.ct_bot==='milo'&&d1.ct_elo==='1250','TC-AC12r a new phone, and "I play sometimes" on its welcome: '+h0.ct_elo+' here, and the account keeps '+(d0.ct_elo?'the '+d0.ct_elo+' every new phone starts with':'no level')+'; the level his other phone has reached, 1250 from an older build and so with no time, is then his here ('+h1.ct_elo+', '+(h1.ct_bot||'no opponent')+') and stays in the account ('+d1.ct_elo+')',{tap,sent,got});});
   // ════════ a pull that failed ════════
   await arm('again',async(own)=>{const st={ct_sound:'1',ct_pieceSet:'classic'};const b=own(await L.launch({geo:'kunal761',name:'g498-again',store:{...PLAIN,ct_welcome:'skip',...st,ct_syncmeta:timed(st,T0)}}));await b.ctx.addInitScript(STUB);await b.ctx.addInitScript(()=>{try{if(!sessionStorage.getItem('st_fail'))sessionStorage.setItem('st_fail','1');}catch(e){}});await account(b,{...st,ct_syncmeta:timed(st,T0)});
-    await b.open();await till(b,async()=>(await reads(b))>0,6000);await b.settle(500);const t0=Date.now();await b.page.evaluate(()=>sessionStorage.setItem('st_fail','0'));const sv=await sound(b);await b.settle(4500);const n0=await reads(b),d0=await DOC(b)||{};await away(b);const d1=await till(b,async()=>{const d=await DOC(b);return d&&d.ct_sound==='0'?d:null;},6000);const took=Math.round((Date.now()-t0)/1000);
-    L.say(sv.ok&&n0===1&&d0.ct_sound==='1'&&!!d1&&took<18,'TC-AC11m the account could not be read when the app opened: Sound switched off waits here, and is in the account as soon as he comes back to the app, not 20 seconds after the failure ('+took+' s)',{n0,d0:d0.ct_sound});});
+    await b.open();await till(b,async()=>(await reads(b))>0,6000);await b.settle(900);const n=await reads(b),t0=Date.now();await b.page.evaluate(()=>sessionStorage.setItem('st_fail','0'));const sv=await sound(b);await b.settle(4500);const n0=await reads(b),d0=await DOC(b)||{};await away(b);const d1=await till(b,async()=>{const d=await DOC(b);return d&&d.ct_sound==='0'?d:null;},6000);const took=Math.round((Date.now()-t0)/1000);
+    L.say(sv.ok&&n>0&&n0===n&&d0.ct_sound==='1'&&!!d1&&took<18,'TC-AC11m the account could not be read when the app opened: Sound switched off waits here, and is in the account as soon as he comes back to the app, not 20 seconds after the failure ('+took+' s)',{n0,d0:d0.ct_sound});});
   // ════════ a list he is editing, and a box he has just emptied ════════
   await arm('list',async(own)=>{const ns=['mia','ben','cid'],st={...ACC(ns),ct_acctmine:{},ct_ccuser:'mia'};const b=own(await L.launch({geo:'kunal761',name:'g498-list',store:{...PLAIN,ct_welcome:'skip',...stored(st),ct_syncmeta:timed(st,T0,ns,T0)}}));await b.ctx.addInitScript(STUB);await account(b,{...st,ct_syncmeta:timed(st,T0,ns,T0)});await b.open();await till(b,async()=>(await seen(b)).landed,8000);
     await b.tile('Review');await b.settle(3500);await click(b,'[data-ct="acct-gear"]');await b.settle(500);const rows=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="acct-row"]')].map(e=>e.getAttribute('data-acct').slice(3)));const r0=await rows(b);

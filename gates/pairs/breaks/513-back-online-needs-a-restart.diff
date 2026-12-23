@@ -1,8 +1,8 @@
 diff --git a/index.html b/index.html
-index 308edd35..7f47ee46 100644
+index 60d28e48..c2651385 100644
 --- a/index.html
 +++ b/index.html
-@@ -638,3 +638,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+@@ -640,3 +640,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
      }
 -    function cloudAgain(){ if (asked && !ran && !files && !document.hidden) cloudStart(); }
 +    function cloudAgain(){}
