@@ -12889,7 +12889,7 @@ function AppMain(){
   /* batch 18 LS12, the audit's gap of 23 Dec: THE LESSON COLUMN GIVES UP THE BOTTOM INSET, as the foot under it takes it. The foot pads its bottom by
      env(safe-area-inset-bottom) (21 on a notched phone held sideways), so it is that much taller, and the column's height above counted a foot of 101:
      at 812x375 with the insets the foot's top was 252 and the column still ended at 249, so its 'More below' chip (250..272) sat under the foot. The
-     board does not move; the room comes out of the column. With no inset the calc is the number it was. Gate 429 TC-LS12k. */
+     board does not move; the room comes out of the column. With no inset the calc is the number it was. Gate 429 TC-LS12l. */
   if(railed&&lessonSide&&typeof sideColStyle.height==='number')sideColStyle.height='calc('+sideColStyle.height+'px - env(safe-area-inset-bottom,0px))';
   /* batch 18 LS12: the lesson foot's seven icons need 7x44 + 6x6 + 16 = 360; sideways the foot is the column's width (269 at 568x320, 271 at 667x375,
      365 at 761x375, 433 at 844x390), so under 360 of FOOT, as upright under 360 of screen, Flip and Analyze are rows in the More sheet. */
@@ -12898,7 +12898,7 @@ function AppMain(){
      env(safe-area-inset-left) now (_lessonFoot), a value this code cannot read as a number: on a notched phone held sideways the foot is narrower than
      vp.w says by the left inset (812x375 with 47 each side: 369, where the arithmetic says 416). lsFootW is the foot's own box, read when it mounts and
      whenever it changes size (the phone turning, the insets arriving after the resize); 0 is 'not measured yet', and then the arithmetic stands in - it
-     is exact wherever the side insets are 0, so nothing moves there. Gate 429 TC-LS12m (761x375 with the insets: 318 of foot, five icons). */
+     is exact wherever the side insets are 0, so nothing moves there. Gate 429 TC-LS12n (761x375 with the insets: 318 of foot, five icons). */
   const [lsFootW,setLsFootW]=useState(0);const lsFootRO=useRef(null);
   const lsFootRef=useCallback((el)=>{if(lsFootRO.current){try{lsFootRO.current.disconnect();}catch(e){}lsFootRO.current=null;}if(!el){setLsFootW(0);return;}
     const rd=()=>{const w=Math.round(el.getBoundingClientRect().width);if(w>0)setLsFootW(v=>v===w?v:w);};rd();
@@ -13843,7 +13843,7 @@ function AppMain(){
            inset plus _fb, which is what _fl is when the group has no spare width; (2) the group centred in a wider window - _fl, moved by half the
            difference of the two side insets, as the centred group is. With no insets both are the number it was. The RIGHT end stays where it was (3 from
            the window's edge on a phone, inside the right inset band), as his picture 5c draws it: his seven buttons need 360 and that leaves 369.
-           Gate 429 TC-LS12j. */
+           Gate 429 TC-LS12k. */
         const _fb=_fl-Math.max(0,_grpPad-3);
         const _flCss=_lsd?('max(calc(env(safe-area-inset-left,0px) + '+_fb+'px), calc('+_fl+'px + (env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) / 2))'):_fl;
         return(<div data-ct="lesson-footer" ref={_lsd?lsFootRef:undefined} data-flow={inFlow?'1':undefined} data-side={_lsd?'1':undefined} style={inFlow?{position:'relative',flexShrink:0,display:'flex',flexDirection:'column',gap:6,padding:'8px 4px 0',boxSizing:'border-box'}:{position:'fixed',left:_flCss,right:_lsd?_grpPad:0,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
@@ -19032,7 +19032,7 @@ function AppMain(){
         <FootBtn onClick={()=>setLessonMore(v=>!v)} label="More for this lesson" hot={lessonMore}><IconGlyph g={'\u22EF'} em={LF_EM.dots}/></FootBtn>
       </div>)}
       {_lessonPickEl}
-      {lessonFocus&&lessonMore&&(<div onClick={()=>setLessonMore(false)} style={{position:'fixed',inset:0,zIndex:lessonSide?472:470 /* batch 18 LS12, the audit's gap of 23 Dec: SIDEWAYS THE SHEET OPENS OVER THE FOOT (471). The foot there is two rows under the right column only (101 tall, 122 with the bottom inset), not a 54 bar across the screen that 72 of padding clears: under it the Flip board row had 405 of its points covered at 812x375 and took no tap at its centre. Upright the short phone's one-row bar stays on top, as it was. Gate 429 TC-LS12n */,background:'rgba(0,0,0,.55)',display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
+      {lessonFocus&&lessonMore&&(<div onClick={()=>setLessonMore(false)} style={{position:'fixed',inset:0,zIndex:lessonSide?472:470 /* batch 18 LS12, the audit's gap of 23 Dec: SIDEWAYS THE SHEET OPENS OVER THE FOOT (471). The foot there is two rows under the right column only (101 tall, 122 with the bottom inset), not a 54 bar across the screen that 72 of padding clears: under it the Flip board row had 405 of its points covered at 812x375 and took no tap at its centre. Upright the short phone's one-row bar stays on top, as it was. Gate 429 TC-LS12o */,background:'rgba(0,0,0,.55)',display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
         <div onClick={e=>e.stopPropagation()} style={{maxHeight:'72vh',overflowY:'auto',background:'#151922',borderTop:'1px solid rgba(212,175,55,.35)',borderRadius:'16px 16px 0 0',padding:lessonSide?'14px calc(14px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))' /* the gap: over the foot there is no bar to clear, and the rows keep inside the side insets (as RV43's sideways scroller does) */:lessonUp?'14px 14px calc(16px + env(safe-area-inset-bottom,0px))' /* batch 18 LS14: no bar at the foot to clear */:'14px 14px calc(72px + env(safe-area-inset-bottom,0px))',display:'flex',flexDirection:'column',gap:10}}>
           {learnPhase==='practice'&&(<div data-ct="lesson-sheet-practice" style={{display:'flex',flexDirection:'column',gap:8}}>{/* #550 FMT-A-05: what the practice row's ⋯ held */}
                   {/* #547 antagonist A on item (82): once Next takes the row's slot at Complete!, practising the same line again lives HERE */}
