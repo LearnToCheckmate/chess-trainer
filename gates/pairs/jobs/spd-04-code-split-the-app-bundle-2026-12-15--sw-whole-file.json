@@ -3,7 +3,7 @@
  "about": "SP4 part A (#557): the service worker's 3 s wait for app code counts the whole file, so a returning player on a slow line gets the cached app at 3 s and the new build on the next open. Graded by gate 161's TC-SP4A lines, which run the real sw.js in node with a network that answers at once and finishes late, breaks off, or meets a phone with no room. NOT COVERED: a real browser's worker (measured by hand, SP4-split-design-557.md section 10), Safari.",
  "gate": "gates/regress/161-sw-slow-line-serves-cache.js",
  "checks": [
-  "^TC-SP4A-[1-8] ",
+  "^TC-SP4A-[1-9] ",
   "^TC-R222[opqrst]"
  ],
  "build": "never",
@@ -15,6 +15,10 @@
   {
    "name": "the other files, and an error answer",
    "match": "^TC-SP4A-[78] "
+  },
+  {
+   "name": "nothing new",
+   "match": "^TC-SP4A-9 "
   },
   {
    "name": "the lines of #550",
