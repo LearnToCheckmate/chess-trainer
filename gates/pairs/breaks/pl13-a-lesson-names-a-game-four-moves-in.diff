@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 79ff0e7c..a2027dd5 100644
+index 134aac4e..c738fba6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5086,9 +5086,9 @@ function nameOpening(playedSans,labs,openings){
-   const played=playedSans.slice(0,OPEN_PLIES).map(cleanSAN),own=[],by=[''];let list='';
+@@ -5212,9 +5212,9 @@ function nameOpening(playedSans,labs,openings){
+   const played=playedSans.slice(0,OPEN_PLIES).map(cleanSAN),own=[];let list=(labs&&labs[0])||'';const by=[list];
    for(const o of openingLessons(openings)){const at=OPEN_AT[o.name],L=o.line||[];let m=0;while(m<L.length&&m<played.length&&played[m]===cleanSAN(L[m]))m++;
 -    if(at&&m>=at)own.push({name:o.name,at,to:m===L.length?OPEN_PLIES:m});}
 +    if(at&&m>=4)own.push({name:o.name,at:4,to:m});}

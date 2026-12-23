@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 79ff0e7c..15106154 100644
+index 134aac4e..f0932d60 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5095,5 +5095,5 @@ function nameOpening(playedSans,labs,openings){
+@@ -5221,5 +5221,5 @@ function nameOpening(playedSans,labs,openings){
  }
  // What a review calls the game after its first n moves; a name without the list by move is the whole game's.
 -function openingAt(nm,n){if(!nm||!nm.by)return nm||null;const s=nm.by[Math.min(n,nm.by.length-1)];return s?{name:s}:null;}
