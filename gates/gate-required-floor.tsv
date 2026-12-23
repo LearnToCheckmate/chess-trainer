@@ -270,3 +270,4 @@
 359	358	raise	2026-12-23	557	build__1797783639411	LS17: gate 458, Two-Rook Checkmate against a king that picks its own replies (batch 18, B9)	-	4c11ba2ac2b4
 360	359	raise	2026-12-23	557	build__1797783639411	LS17: gate 459, King & Queen Mate against a king that picks its own replies (batch 18, B9)	-	4bb44bbf6fbc
 361	360	raise	2026-12-23	557	build__1797783639411	LS17: gate 460, Rook & Knight Mate against a king that picks its own replies (batch 18, B9)	-	7c8dc60655ba
+362	361	raise	2026-12-23	557	build__1797783639411	LS17: gate 461, Bishop & Knight Mate against a king that answers from an exact table (batch 18, B9)	-	93b3c08c444c
