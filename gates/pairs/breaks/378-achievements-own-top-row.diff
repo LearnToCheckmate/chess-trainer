@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index 22b47431..db62b70c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15286,7 +15286,7 @@ function AppMain(){
+         <div style={{position:'fixed',inset:0,zIndex:545,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+           {/* batch 18 LY24's second part, as the coach screen above: the one header (it was a grey '‹ Back' pill 64x32, no menu, the title a row lower). The badge grid is as it was. */}
+-          <TopRow ct="achv-top" sides title="Achievements" style={LAYER_TOP} back={<TopBack ct="achv-back" onClick={()=>setAchvOpen(false)}/>} menu={<TopMenu ct="achv-menu" onClick={()=>setMenuOpen(true)}/>}/>
++          <div style={{width:'100%',maxWidth:460,display:'flex',alignItems:'center',gap:8,margin:'22px 0 14px'}}><button onClick={()=>setAchvOpen(false)} style={{minWidth:36,height:32,borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:14,padding:'0 11px'}}>‹ Back</button></div>
+           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
+-            <div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>{earned.size} of {ACHV.length} unlocked</div>
++            <div><div style={{fontFamily:headFont,fontSize:'clamp(20px,5vw,26px)',fontWeight:800,color:'#fff',letterSpacing:.3}}>🏅 Achievements</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)',marginTop:2}}>{earned.size} of {ACHV.length} unlocked</div></div>
+             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+               {ACHV.map(a=>{const got=earned.has(a.id);return(<div key={a.id} style={{borderRadius:14,padding:'14px 12px',textAlign:'center',background:got?'linear-gradient(150deg,rgba(240,212,138,.22),rgba(202,162,76,.08))':'rgba(255,255,255,.04)',border:got?'1px solid rgba(240,212,138,.5)':'1px solid rgba(255,255,255,.1)',boxShadow:got?SHADOW_BOX:'none',opacity:got?1:.62}}>
