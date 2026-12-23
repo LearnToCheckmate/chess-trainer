@@ -61,20 +61,22 @@ const page=(b)=>b.page.evaluate(()=>{
   const bg=document.querySelector('[data-ct="lib-group-n"]');
   return {rows,badge:bg?parseInt(bg.innerText):null,secs:[...document.querySelectorAll('[data-ct="lib-sec-n"]')].map(e=>+e.innerText)};});
 // the lesson on the board: its name, the count as painted and as spoken, and what Previous and Next say (wherever this screen draws them)
-const READ=`(()=>{const vis=s=>[...document.querySelectorAll('[data-ct="'+s+'"]')].find(x=>x.getBoundingClientRect().height>0)||null;const t=e=>e?(e.innerText||'').replace(/\\s+/g,' ').trim():'';
+// (put on every page load as window.__g456: the page's script policy has no 'unsafe-eval', so the reader is a function there and never a string)
+const READ=()=>{window.__g456=()=>{const vis=s=>[...document.querySelectorAll('[data-ct="'+s+'"]')].find(x=>x.getBoundingClientRect().height>0)||null;const t=e=>e?(e.innerText||'').replace(/\s+/g,' ').trim():'';
   const p=vis('lesson-prev-lesson'),n=vis('lesson-next-lesson'),c=vis('lesson-count');const nm=vis('lesson-name');
-  return {name:t(nm),cnt:t(vis('lesson-count-txt')).replace(/\\s*\\u25be$/,''),lab:c?c.getAttribute('aria-label')||'':'',pv:p?p.getAttribute('aria-label')||'':'',pvOff:p?p.disabled:null,nx:n?n.getAttribute('aria-label')||'':'',nxOff:n?n.disabled:null};})()`;
-const read=(b)=>b.page.evaluate(READ);
+  return {name:t(nm),cnt:t(vis('lesson-count-txt')).replace(/\s*\u25be$/,''),lab:c?c.getAttribute('aria-label')||'':'',pv:p?p.getAttribute('aria-label')||'':'',pvOff:p?p.disabled:null,nx:n?n.getAttribute('aria-label')||'':'',nxOff:n?n.disabled:null};};};
+const open456=async(o)=>{const b=await L.launch(o);await b.page.addInitScript(READ);await b.open();return b;};
+const read=(b)=>b.page.evaluate(()=>window.__g456());
 // press Next (dir 1) or Previous (dir -1) until it is off, reading the lesson at each step. In the page, so the walk of a whole group takes seconds
-const walk=(b,dir)=>b.page.evaluate(async([dir,READ])=>{const rd=()=>eval(READ);const fr=()=>new Promise(r=>requestAnimationFrame(r));const out=[rd()];
+const walk=(b,dir)=>b.page.evaluate(async(dir)=>{const rd=window.__g456;const fr=()=>new Promise(r=>requestAnimationFrame(r));const out=[rd()];
   for(let i=0;i<400;i++){const k=[...document.querySelectorAll('[data-ct="'+(dir>0?'lesson-next-lesson':'lesson-prev-lesson')+'"]')].find(x=>x.getBoundingClientRect().height>0);if(!k||k.disabled)break;
     const a=out[out.length-1].name;k.click();const t0=performance.now();while(rd().name===a&&performance.now()-t0<4000)await fr();await fr();await fr();const s=rd();out.push(s.name===a?{...s,stuck:true}:s);if(s.name===a)break;}
-  return out;},[dir,READ]);
+  return out;},dir);
 const list=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="lesson-pick-row"]')].map(e=>{const s=[...e.querySelectorAll('span')];return {n:((s[0]||{}).innerText||'').trim(),name:((s[1]||{}).innerText||'').trim(),lab:e.getAttribute('aria-label')||'',on:e.getAttribute('data-on')==='1'};}));
 const gotIt=async(b)=>{if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,200);};
 // a real press of a button by its hook; then the lesson that opened, its card put away
 async function press(b,ct){const was=(await read(b)).name;await b.page.click('[data-ct="'+ct+'"]',{timeout:6000});
-  await b.page.waitForFunction(([READ,was])=>{const n=eval(READ).name;return n&&n!==was;},[READ,was],{timeout:4000}).catch(()=>{});await b.settle(150);await gotIt(b);return read(b);}
+  await b.page.waitForFunction((was)=>{const n=window.__g456().name;return n&&n!==was;},was,{timeout:4000}).catch(()=>{});await b.settle(150);await gotIt(b);return read(b);}
 async function backToPage(b){await b.page.click('[data-ct="lesson-close"]',{timeout:6000});await b.settle(400);await D.openSections(b);await b.settle(150);return page(b);}
 
 // ── what a reading should be, from the page's rows ──
@@ -110,7 +112,7 @@ async function group(b,at,g){const T=at+' '+g+': ';let P=null,err=null;
   return names;}
 
 // ── the cells ──
-async function phone(){const at='375x761+51,31';const b=await L.launch({geo:'kunal761',name:'g456-phone',store:store()});await b.open();const R={};
+async function phone(){const at='375x761+51,31';const b=await open456({geo:'kunal761',name:'g456-phone',store:store()});const R={};
   for(const g of GROUPS)R[g]=await group(b,at,g);
   const O=R.Openings,G=R.Gambits;
   if(O){const T=at+' Openings: ';let s=null,n1=null,p1=null,err=null;const k=O.indexOf(HIS);
@@ -145,7 +147,7 @@ async function phone(){const at='375x761+51,31';const b=await L.launch({geo:'kun
   say(b.errs.length===0,at+': TC-LS16 zero app errors',b.errs.slice(0,3));await b.close();}
 
 // one lesson, its list and its two neighbours, as this screen draws them (the list only where the screen has the count button)
-async function other(at,opt,x){const b=await L.launch({...opt,store:store(x.store)});await b.open();const T=at+' Openings: ';let O=[],P=null,s=null,Ls=[],n1=null,p1=null,home='',err=null;
+async function other(at,opt,x){const b=await open456({...opt,store:store(x.store)});const T=at+' Openings: ';let O=[],P=null,s=null,Ls=[],n1=null,p1=null,home='',err=null;
   const show=async()=>{if(x.sheet)await D.tapBtn(b,/^More for this lesson$/,500);};
   try{await D.group(b,'Openings');P=await page(b);O=P.rows.map(r=>r.name);
     if(x.home){await b.home();await b.settle(300);home=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="home-today"]');return c?(c.innerText||'').replace(/\s+/g,' '):'';});await b.page.click('[data-ct="home-today"]',{timeout:6000});await b.settle(600);}
