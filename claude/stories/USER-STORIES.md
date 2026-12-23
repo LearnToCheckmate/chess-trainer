@@ -352,7 +352,7 @@ US-LS-08  hints are on by default and paint EXACTLY the two squares of the book 
 US-LS-09  a wrong move changes nothing on the board and does not advance the progress bar; ↻ Try again puts the lesson back to move 0; a correct move advances it one step and moves the hint on. (48-lesson-flow.js)
 US-LS-10  the ⋯ sheet's prev/next row names the neighbouring lessons and disables the end it is at. (48-lesson-flow.js)
 US-LS-11  the footer controls are the same size and shape on every board screen: the lesson footer (demo and practice) and the Review transport row are one component - one glyph size, one radius, no outline, a 44px floor - so they cannot drift apart again (#549 item (80), jobs/lesson-footer-icons-consistent). (11-lesson.js)
-US-LS-12  a lesson left mid-practice - closed with X, or left for Home and re-reached through Discover - re-opens where it was left, in practice on the same move and note, for the rest of the sitting; a finished or never-started practice opens at the demo as before (#549 item (107), flags/amber-549-lesson-resume). (11-lesson.js)
+US-LS-12  a lesson left mid-practice - closed with X, or left for Home and re-reached through Discover - re-opens where it was left, in practice on the same move and note, for the rest of the sitting (since #557, US-R290, kept on the phone: after the app was closed too, the demo's move as well, and a practice not yet started opens at its first move); a finished practice opens at the demo as before (#549 item (107), flags/amber-549-lesson-resume). (11-lesson.js)
 US-LS-13  every move of every lesson line and every variation line is legal in its own position, replayed with the app's own move code - a lesson never stops at a move that does not exist (#550; jobs/lessons-teach-the-finish-not-the-method-2026-09-24 work item 4). (95-lesson-lines-legal.js TC-LS-059)
 US-LS-14  the 'Line learned' toast after a practice line shows over the centre of the board for its three seconds, the way a game result does, and closes by itself (#550 answer a11, Kunal's card on build__1794388896663-q11; jobs/explanation-boxes-must-not-time-out-2026-09-24). (105-bank-toast-over-the-board.js TC-LS-060)
 US-LS-15  in the Medieval skin the four Discover tiles draw their own painted shields on banner cloth (Kunal's pick, medieval-b); the Classic and Playful skins keep today's icons (#550 answer a22, jobs/discover-tile-icons-should-match-each-theme-2026-11-11). Since batch 18 HM10 there are five tiles - Read chess notation is the fifth - and each set draws the fifth too. (108-medieval-discover-icons.js TC-LS-061)
@@ -3322,6 +3322,15 @@ As a player who has just finished a lesson's line, I step back through it with t
 - The board does not change size or place while I step, and upright the moves line keeps every move, with the one on the board marked. (TC-LS22f, TC-LS22g)
 - A run that ended another way - a mate that is not the lesson's, or a line that plays on to its mate - steps through what was played. (TC-LS22h)
 - Playing Black, the line that says what the bulb costs is there before my first move, and switching the bulb on and off before that move costs me nothing. (TC-LS22i)
+
+### US-R290 Lessons keep my place: the list comes back where it was, and a lesson opens where I stopped
+*Added in batch 18 (#557, builder seat B5), jobs/lessons-keep-your-place-2026-12-23 (LS18): one of the 47 audit fixes Kunal picked on question 267, 23 Dec 2026 (A5-06, A5-07). Until then closing the 41st opening put the list back at its top, about four screens away, and Home's Continue opened a lesson I had left at move 3 of 5 with its intro card and the demo at its start.*
+As a player who leaves a lesson half way, I find the list and the lesson as I left them, also tomorrow.
+- Closing a lesson brings the list back at its row, whole and where I tapped it, marked for a moment; the open sections and the words in the filter are as they were. (TC-LS18c, TC-LS18d, TC-LS18e, TC-LS18f)
+- If I went on with Next, the row of the lesson I leave is the one on the screen. (TC-LS18g)
+- A lesson opened again - from its row, from Home's Continue, after the app was closed - is at the demo or practice move where I left it, with the same note and position; the demo stands still until I press Play. (TC-LS18i, TC-LS18j, TC-LS18m)
+- The same in one of a lesson's other lines, with that line's own words, and in an ending where the king picks its own replies. (TC-LS18k, TC-LS18l)
+- The intro card is for my first visit to a lesson. A lesson I finished opens at its demo, without the card. (TC-LS18h, TC-LS18n, TC-LS18o)
 
 ### US-R260 The Play moves panel's step buttons are easy to hit when the phone is sideways
 *Added #554 B2, jobs/sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25 (filed by #553 seat B2).*
