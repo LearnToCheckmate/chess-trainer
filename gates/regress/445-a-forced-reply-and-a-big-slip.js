@@ -44,8 +44,9 @@ const HIS_ASKED=[51,52,59,84];                 // the positions its second look 
 const HIS_MOVED=[[83,'42...Qg3+','Mistake',GOOD],[84,'43.Qg2','Blunder',['Mistake']]];   // and the two grades it changes: 1.9 pawns lost on the first numbers, none on the deeper ones
 const res={};const rep=(k,pgn)=>res[k]||(res[k]=E.loadSANs(E.parsePGN(pgn)));
 const label=(g)=>g&&g.cls?g.cls.label:null;
-const graded=(r,n,ag)=>{const X=E.revPairs(r,n,ag||null);return {X,g:r.plies.map((p,i)=>E.revGradePly(r,X,i,false,null))};};
-const first=(r,n)=>r.plies.map((p,i)=>E.sfGradePly(r.positions[i],p.move,n.evW[i],n.evW[i+1],n.ev2W[i],n.bU[i],n.aU[i],null,undefined,false,E.gradeHist(r,n.evW,n.bU,i,null)));   // the review before: each move on its neighbours' scores
+const has=(n,i)=>typeof n.evW[i]==='number'&&typeof n.evW[i+1]==='number';   // a deeper level holds positions 24 to 31 alone (claude/agents/rv52/window.js)
+const graded=(r,n,ag)=>{const X=E.revPairs(r,n,ag||null);return {X,g:r.plies.map((p,i)=>has(n,i)?E.revGradePly(r,X,i,false,null):null)};};
+const first=(r,n)=>r.plies.map((p,i)=>!has(n,i)?null:E.sfGradePly(r.positions[i],p.move,n.evW[i],n.evW[i+1],n.ev2W[i],n.bU[i],n.aU[i],null,undefined,false,E.gradeHist(r,n.evW,n.bU,i,null)));   // the review before: each move on its neighbours' scores
 // what the page shows
 const SEEN=(labels)=>{const o={};const row=document.querySelector('[data-ct="rev-move-line"]');o.line=row?(row.innerText||'').replace(/\s+/g,' ').trim():null;
   if(row){for(const s of row.querySelectorAll('span')){const t=(s.textContent||'').replace(/\s+/g,'').trim();for(const l of labels)if(t===l||(t.length>l.length&&t.length-l.length<=2&&t.slice(-l.length)===l)){o.label=l;break;}if(o.label)break;}
@@ -87,8 +88,8 @@ L.run(async()=>{
     // ── b, c. every depth ──
     for(const l of FX.audit.levels){const now=graded(A,l,l.ag),was=label(first(A,l)[B6]),x=now.X.P[B6],g=now.g[B6];
       L.say(GOOD.includes(label(g))&&x.b==='b7b6'&&!g.bestSan,'TC-RV445b node '+l.name+': 14...b6+ is "'+label(g)+'" and the review\'s own best move ("'+was+'" on the first numbers, with '+(l.bU[B6]||'none')+' as best)',{bf:x.bf,af:x.af,loss:g.loss});
-      let n=0;const bad=[];for(let i=0;i<A.plies.length;i++){if(E.getLegal(A.positions[i]).length!==1)continue;n++;const q=now.X.P[i],v=E.revBack(q.af,A.positions[i].turn);if(q.bf!==v||(i>0&&now.X.P[i-1].af!==q.bf))bad.push([i,A.plies[i].san,now.X.P[i-1]&&now.X.P[i-1].af,q.bf,q.af]);}
-      L.say(n>0&&!bad.length,'TC-RV445c node '+l.name+': over the '+n+' only move(s) of the game the score is the same before and after it (15.Kb5: '+(l.evW[B6+1]/100).toFixed(2)+' and '+(l.evW[B6+2]/100).toFixed(2)+' on the first numbers, '+(x.af/100).toFixed(2)+' now)',bad.slice(0,4));}
+      let n=0;const bad=[];for(let i=0;i<A.plies.length;i++){if(!has(l,i)||E.getLegal(A.positions[i]).length!==1)continue;n++;const q=now.X.P[i],v=E.revBack(q.af,A.positions[i].turn);if(q.bf!==v||(i>0&&now.X.P[i-1].af!==q.bf))bad.push([i,A.plies[i].san,now.X.P[i-1]&&now.X.P[i-1].af,q.bf,q.af]);}
+      L.say(n>0&&!bad.length,'TC-RV445c node '+l.name+': over the '+n+' only move(s) '+(l.to?'among moves '+(l.from/2+1)+' to '+Math.ceil(l.to/2):'of the game')+' the score is the same before and after it (15.Kb5: '+(l.evW[B6+1]/100).toFixed(2)+' and '+(l.evW[B6+2]/100).toFixed(2)+' on the first numbers, '+(x.af/100).toFixed(2)+' now)',bad.slice(0,4));}
     // ── d, e, f. the second look, on numbers by hand (5.d3 is half-move 8, so position 9 is the one after it) and on his game ──
     {const J=JSON.stringify,one=await hand({9:-300},{9:-290}),near=await hand({9:-300,10:-140},{9:-290}),worse=await hand({9:-300},{9:-420,8:20,10:20}),step=await hand(Object.fromEntries([...Array(16)].map((_,i)=>[9+i,-300])),{}),mate=await hand({9:-99700},{9:20,8:20,10:20}),under=await hand({9:-300,10:-170},{});
      L.say(SLIP.includes(one.a[8])&&SLIP.includes(one.a[9])&&J(one.asked)==='[[9]]'&&J(near.asked)==='[[9]]','TC-RV445d node a score 3.2 pawns from both its neighbours is searched again, once, for the two slips it makes (5.d3 '+one.a[8]+', 5...d6 '+one.a[9]+'); so is one with 1.6 given back',{one:one.asked,near:near.asked});

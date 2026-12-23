@@ -1,6 +1,6 @@
 'use strict';
 // RV52 fixture.js - writes gates/fixtures/445-a-forced-reply-and-a-big-slip.json from what the measuring scripts left: the audit's game at each depth hamppe.js was run at
-// (<RV_OUT>/hamppe-<level>.json), and one of his games at Quick with the answers again.js wrote down for it, the opponent's name left out. WHICH positions are asked and which moves are
+// (<RV_OUT>/hamppe-<level>.json), or the two groups of positions around 14...b6+ alone (window.js), and one of his games at Quick with the answers again.js wrote down for it, the opponent's name left out. WHICH positions are asked and which moves are
 // graded on the deeper pair is worked out here by the app's own revLookAgain over those answers, so the fixture always speaks for the rule in chess.jsx; a position it asks that nobody has
 // searched stops it.
 // usage: RV_OUT=<folder> BR11_DATA=<folder> node fixture.js <game id> <again.jsonl ...>
@@ -12,6 +12,8 @@ const cut=(ag)=>({i:ag.i,p:Object.fromEntries(Object.entries(ag.p).map(([k,v])=>
   for(const lv of [0,1,2,3]){const f=path.join(O,'hamppe-'+lv+'.json');if(!fs.existsSync(f))continue;const h=JSON.parse(fs.readFileSync(f,'utf8')),e=h.entry;if(lv===0)key=h.key;const n={evW:e.evW,ev2W:e.ev2W,bU:e.bU,aU:e.aU};
     const ag=await look('the audit\'s game at level '+lv,res,n,(e.ag&&e.ag.p)||{},{},lv);levels.push({lv,name:C.REV_DEPTHS[lv].name,...n,pvU:lv===0?e.pvU:undefined,ag:cut(ag)});}
   if(!levels.length||levels[0].lv!==0)throw new Error('no hamppe-0.json in '+O);
+  for(const lv of [1,2,3]){if(levels.some(l=>l.lv===lv))continue;const f=path.join(O,'window-'+lv+'.json');if(!fs.existsSync(f))continue;const w=JSON.parse(fs.readFileSync(f,'utf8')),e=w.entry;if(e.evW.slice(w.from,w.to+1).some(v=>typeof v!=='number'))throw new Error('window-'+lv+'.json is not whole');levels.push({lv,name:C.REV_DEPTHS[lv].name,from:w.from,to:w.to,evW:e.evW,ev2W:e.ev2W,bU:e.bU,aU:e.aU,ag:{i:[],p:{}}});}   // window.js: positions 24 to 31 alone
+  levels.sort((a,b)=>a.lv-b.lv);
   const held={};for(const f of files)for(const l of fs.readFileSync(f,'utf8').split('\n')){if(!l.trim())continue;const o=JSON.parse(l);if(o.gid===id&&o.dx===E.REV_AGAIN_DX[0])held[o.p]=o.r;}
   const g=B.games42(E,[id]).games[0],n={evW:g.evW,ev2W:g.ev2W,bU:g.bU,aU:g.aU},ag=await look('his game',g.res,n,null,held,0);
   const pgn=B.readPgn(id),me=/\[White "kunal/i.test(pgn)?'w':'b';const anon=pgn.replace(/\[(?!White |Black |Result )[^\]]*\]\n?/g,'').replace(/\[White "[^"]*"\]/,'[White "'+(me==='w'?'Kunal':'Opponent')+'"]').replace(/\[Black "[^"]*"\]/,'[Black "'+(me==='b'?'Kunal':'Opponent')+'"]').replace(/\{[^}]*\}/g,'').replace(/\s+\n/g,'\n').replace(/[ ]{2,}/g,' ').replace(/(\d+\. \S+) \d+\.\.\. /g,'$1 ').trim();
