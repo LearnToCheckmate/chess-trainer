@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 53d5d6de..378be84e 100644
+index b16e7fb4..c0ea782f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -985,5 +985,5 @@ function storeRoom(need){try{const t=localStorage.getItem('ct_evalcache')||'';if
