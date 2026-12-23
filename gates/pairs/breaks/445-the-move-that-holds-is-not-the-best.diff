@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 078488e..54d893f 100644
+index f403f02..a2a36f1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5030,7 +5030,7 @@ function revPairs(res,n,ag,F0){
+@@ -5054,7 +5054,7 @@ function revPairs(res,n,ag,F0){
    for(let i=N-1;i>=0;i--){if(typeof via[i+1]!=='number')continue;
      if(F[i]){ev[i]=via[i]=revBack(via[i+1],turn(i));continue;}
-     if(!F[i+1]||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
+     if(!only(i+1)||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
 -    const me=turn(i),v=revBack(ev[i+1],me);if(revHolds(v,ev[i],me)){via[i]=v;held[i]=true;}}
 +    const me=turn(i),v=revBack(ev[i+1],me);if(false){via[i]=v;held[i]=true;}}
    const P=res.plies.map((p,i)=>{const b=n.bU?n.bU[i]:null,u=(F[i]||held[i])?_moveU(p.move):b,o=held[i]&&b!==u;

@@ -19,6 +19,7 @@
 //  f node  THE SERVER'S REVIEW (functions/review-run.js) with a stand-in engine that answers from the same numbers: the same searches, the same grade.
 //  g       LIVE, his phone: the game cut at 14...b6+ reviewed from nothing; the last move reads Good or better, no sentence names a better move, and its score is the bar's.
 //  h       320x568: that review stored and opened again: the same grade, nothing searched.
+// CONTROL-RECORD: 79bafb5e 2026-12-23 total=10 red=4 scope=env:CT_G534_GEOS=node how=RV73 (#557, seat B6) from the breaks of its pairs file, the node half: the-last-position-is-not-read-past-its-only-move reddens b at Quick and Deep (Inaccuracy), c (118 of 121) and f; a-last-slip-is-not-asked-again two (d); the-server-stops-at-the-last-position one (f)
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract.js');
 const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','445-a-forced-reply-and-a-big-slip.json'),'utf8'));
