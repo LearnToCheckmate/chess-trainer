@@ -1,0 +1,36 @@
+gates/fixtures/chesscom-panels.json (32 rows, transcribed 2026-11-07) against readings.json: which reading each row's twenty counts are, and whether the row's readAt is that reading's time.
+
+1030379640  readAt 2026-09-27T02:15:21Z  counts are the reading of 2026-09-27 02:23Z ok
+1034559274  readAt 2026-10-04T00:24:16Z  counts are the reading of 2026-10-04 00:24Z ok
+1035735492  readAt 2026-10-04T00:22:19Z  counts are the reading of 2026-10-04 00:22Z ok
+1035761290  readAt 2026-10-04T00:22:30Z  counts are the reading of 2026-10-04 00:22Z ok
+174087094684  readAt 2026-09-27T02:35:00Z  counts are the reading of 2026-09-27 02:39Z ok
+174137371866  readAt 2026-09-27T02:35:00Z  counts are the reading of 2026-09-27 02:37Z ok
+174294340246  readAt 2026-09-27T02:15:21Z  counts are the reading of 2026-09-27 02:28Z ok
+174331795882  readAt 2026-09-18T22:23:54Z  counts are the reading of 2026-09-27 02:55Z READAT IS 8.2 DAYS OFF (top-level)
+174386847848  readAt 2026-09-18T22:23:54Z  counts are the reading of 2026-09-27 02:55Z READAT IS 8.2 DAYS OFF (top-level)
+174431023868  readAt 2026-09-18T22:23:54Z  counts are the reading of 2026-09-27 02:54Z READAT IS 8.2 DAYS OFF (top-level)
+174433078044  readAt 2026-09-18T22:23:54Z  counts are the reading of 2026-09-27 02:54Z READAT IS 8.2 DAYS OFF (top-level)
+174540842570  readAt 2026-09-18T22:23:54Z  counts are the reading of 2026-09-27 02:57Z READAT IS 8.2 DAYS OFF (top-level)
+180000436342  readAt 2026-09-18T20:52Z     counts are the reading of 2026-09-27 02:54Z READAT IS 8.3 DAYS OFF (top-level)
+184024052818  readAt 2026-09-18T23:00Z     counts are the reading of 2026-09-27 02:53Z READAT IS 8.2 DAYS OFF (top-level)
+184116683632  readAt 2026-09-27T02:15:21Z  counts are the reading of 2026-09-27 02:22Z ok
+184179360928  readAt 2026-09-22T22:01:53Z  counts are the reading of 2026-09-27 02:56Z READAT IS 4.2 DAYS OFF (top-level)
+184222697658  readAt 2026-09-22T22:01:53Z  counts are the reading of 2026-09-27 02:55Z READAT IS 4.2 DAYS OFF (top-level)
+184267782076  readAt 2026-09-23T17:51:56Z  counts are the reading of 2026-09-27 02:16Z READAT IS 3.4 DAYS OFF (reread20260927_reviewPage)
+184422899706  readAt 2026-09-27T02:15:21Z  counts are the reading of 2026-09-27 02:57Z ok
+184628225358  readAt 2026-10-04T00:20:57Z  counts are the reading of 2026-10-04 00:20Z ok
+184766858946  readAt 2026-10-27T02:54:56Z  counts are the reading of 2026-10-27 02:54Z ok
+184869895938  readAt 2026-10-27T02:55:28Z  counts are the reading of 2026-10-27 02:55Z ok
+184924183572  readAt 2026-10-27T02:55:09Z  counts are the reading of 2026-10-27 02:55Z ok
+185124478280  readAt 2026-10-27T02:52:47Z  counts are the reading of 2026-10-27 02:52Z ok
+185163502752  readAt 2026-10-27T02:50:44Z  counts are the reading of 2026-10-27 02:50Z ok
+185267153616  readAt 2026-10-27T02:51:17Z  counts are the reading of 2026-10-27 02:51Z ok
+185328827408  readAt 2026-10-27T02:51:01Z  counts are the reading of 2026-10-27 02:51Z ok
+185445195262  readAt 2026-10-27T02:48:37Z  counts are the reading of 2026-10-27 02:48Z ok
+185721181566  readAt 2026-10-27T02:46:30Z  counts are the reading of 2026-10-27 02:46Z ok
+185762944264  readAt 2026-10-27T02:45:11Z  counts are the reading of 2026-10-27 02:45Z ok
+185887758904  readAt 2026-10-27T02:43:49Z  counts are the reading of 2026-10-27 02:43Z ok
+185958880758  readAt 2026-10-27T02:42:12Z  counts are the reading of 2026-10-27 02:42Z ok
+
+rows whose readAt is the time of the reading they carry (within an hour): 22; rows whose readAt is another reading's time: 10; rows matching no reading: 0.

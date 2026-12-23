@@ -21,6 +21,7 @@
 // returns is not under the gate's control; b and c were measured identical over repeated runs on this machine (DR4 build notes), and a's pins
 // use fixed lines so the rule itself is pinned without the engine.
 // CONTROL-RECORD: 892ce05f 2026-12-21 total=31 red=5 scope=trial:7ab93be8cb30 how=THE TREE BEFORE (60d32161's chess.jsx, bundle and CT_SRC): TC-DR4a A1 and A2 red (null), TC-DR4b's reading line red at kunal761, se and 390 ('a6 isn't it' nine seconds on); every N line, TC-DR4c and the preconditions green
+// CONTROL-RECORD: 0135c0b6 2026-12-23 total=19 red=1 scope=env:CT_G403_GEOS=se,trial:a1315f909ea5 how=batch 18 B2 LY24 (his Desk 248 B), TC-DR4b's 320x568 line re-keyed to the scroller and the more tap: a tree whose message text box does not scroll (pz-msg-text overflow-y 'auto' made 'hidden') - the re-keyed line red at se (overflow-y hidden, 44 in 22: a silent cut), every other line green; the trial 0cea02a3c715 32/0 on the whole gate, and the gate before the re-key 30/1 on trial 296b0890e157 ('not cut' red at se)
 // CT_G403_GEOS=kunal761,se narrows block b's sizes (a scoped run is never the whole gate).
 const L=require('../lib');
 const E=require('../engine-extract.js');
@@ -67,7 +68,7 @@ L.run(async()=>{
       ok=await b.page.evaluate((ps)=>((document.querySelector('[data-ct="pz-top"]')||{}).innerText||'').includes('you played '+ps+' here'),ps);}catch(e){ok=false;}
     return {b,ok,pm};};
   const read=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;const e=[...top.querySelectorAll('div,span')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^✗/.test((x.innerText||'').trim()))[0];
-    return e?{t:e.innerText.trim(),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1}:null;});
+    return e?{t:e.innerText.trim(),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,oy:getComputedStyle(e).overflowY,ch:e.clientHeight,sh:e.scrollHeight,more:!!top.querySelector('[data-ct="pz-msg-more"]')}:null;});
   for(const geo of GEOS){
     const {b,ok,pm}=await card(geo,OPEN,'a6','exd4','dr4-a6-'+geo);const bd0=await b.board();let moved=ok;
     if(ok){try{await b.move(E.rc2sq(pm.fr,pm.fc),E.rc2sq(pm.tr,pm.tc),0);}catch(e){moved=false;}}
@@ -75,7 +76,16 @@ L.run(async()=>{
     await b.settle(600);const t2=await read(b);const bd1=await b.board();
     L.say(ok&&moved&&!!t,'TC-DR4b '+geo+' PRECONDITION the drill opened on the card ("you played a6 here") and rejected a6 with a ✗ line',{t});
     L.say(!!t2&&t2.t==='✗ a6 allows dxe5, winning a pawn. Try again.','TC-DR4b '+geo+' the slip reads the engine line\'s concrete point within 9s ("'+(t2&&t2.t)+'", '+(Date.now()-t0)+'ms)',{t2});
-    L.say(!!t2&&!t2.cut,'TC-DR4b '+geo+' the line is not cut by its box (cut '+(t2&&t2.cut)+')',{t2});
+    /* RE-KEYED batch 18 B2 (LY24, his Desk 248 B): at 320x568 the mistakes drill's task folds to one line, so the message floating over it has one
+       line's window (44 tall, was 74; 38 on trial 296b0890e157) and this two-line slip no longer fits it whole - TC-DR4b 'not cut' read red at se on trial 296b0890e157
+       (30/1; green on the run head 8dd9d410). There the line must be in a REAL scroller with the more tap drawn, and the more tap must show it whole;
+       at every other geometry the line is not cut, as before. */
+    if(geo==='se'){
+      L.say(!!t2&&t2.cut&&/auto|scroll/.test(t2.oy)&&t2.more,'TC-DR4b '+geo+' the line has one line\'s window over the folded task and is not silently cut: it scrolls (overflow-y '+(t2&&t2.oy)+', '+(t2&&t2.sh)+' in '+(t2&&t2.ch)+') and the more tap is drawn ('+(t2&&t2.more)+')',{t2});
+      let t3=null;try{await b.page.locator('[data-ct="pz-msg-more"]').click({timeout:3000});await b.settle(500);t3=await read(b);}catch(e){}
+      L.say(!!t3&&t3.t===(t2&&t2.t)&&!t3.cut,'TC-DR4b '+geo+' the more tap shows the line whole (cut '+(t3&&t3.cut)+', '+(t3&&t3.sh)+' in '+(t3&&t3.ch)+')',{t3});
+      try{await b.page.locator('[data-ct="pz-msg"]').click({timeout:3000,position:{x:20,y:10}});await b.settle(400);}catch(e){}
+    }else L.say(!!t2&&!t2.cut,'TC-DR4b '+geo+' the line is not cut by its box (cut '+(t2&&t2.cut)+')',{t2});
     L.say(!!bd0&&!!bd1&&Math.abs(bd0.y-bd1.y)<0.5&&Math.abs(bd0.w-bd1.w)<0.5,'TC-DR4b '+geo+' the board did not move ('+JSON.stringify(bd0&&{y:bd0.y,w:bd0.w})+' -> '+JSON.stringify(bd1&&{y:bd1.y,w:bd1.w})+')',{bd0,bd1});
     L.say(b.errs.length===0,'TC-DR4b '+geo+' zero app errors',b.errs.slice(0,3));
     await b.close();}

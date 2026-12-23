@@ -1,0 +1,10 @@
+# BR11 facts33.js | set APP | chess.jsx 90b6edc098ae | Quick 6ae07d87030a
+
+Quick: 33 of the 33 have numbers
+  the engine's first choice: 26 | gives up most: 19.Nf1 (homfran) 5.15% | over 3.68%: 19.Nf1 5.15
+  mover worst off after the move: 25.Bxg6 (Bloodyfloor) -0.53 | under 0: 20.Bxf4 -0.03, 25.Bxg6 -0.53, 19.Nf1 -0.44
+  without the move (the best other move): +3 or more 6, +5 or more 1, +7 or more 1 | highest: 33.Reg6+ +8.61 | at +3 or more: 30.Rae1 +4.76, 33.Reg6+ +8.61, 18.Nf6+ +3.24, 15...Nxg4 +3.47, 20.Bxa6 +3.11, 29.c6 +4.95
+  material before the move, mover ahead by: -5: 2, -3: 1, -2: 1, -1: 6, 0: 16, 1: 1, 2: 2, 3: 2, 4: 2
+  the gate's sacrifice: the piece is put where it can be taken 24, left where it can be taken 9 | sacrifice test fails at this level: 
+  in the engine's own line after the move: the mover ends 2+ points down (or mates after being down) 4; is 2+ down at some point and wins it back 9; is never down (the piece is not taken in the line) 20
+  exchange on the landing square played out (LS) among the 24 put-where-taken: loses 2+ 11, loses 1 12, loses nothing 15...Rxf7

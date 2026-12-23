@@ -1,0 +1,37 @@
+# BR11 facts33.js | set H | chess.jsx 90b6edc098ae | Quick 6db47aa9adb4, Deep 877f0320db31, Deeper cf51d698f530, Deepest e29e79c52716
+
+Quick: 33 of the 33 have numbers
+  the engine's first choice: 25 | gives up most: 19.Nf1 (homfran) 3.4% | over 3.68%: 
+  mover worst off after the move: 25.Bxg6 (Bloodyfloor) -0.55 | under 0: 20.Bxf4 -0.15, 25.Bxg6 -0.55, 19.Nf1 -0.34
+  without the move (the best other move): +3 or more 6, +5 or more 1, +7 or more 1 | highest: 33.Reg6+ +8.61 | at +3 or more: 30.Rae1 +4.48, 33.Reg6+ +8.61, 18.Nf6+ +3.38, 15...Nxg4 +3.6, 20.Bxa6 +3.15, 29.c6 +4.95
+  material before the move, mover ahead by: -5: 2, -3: 1, -2: 1, -1: 6, 0: 16, 1: 1, 2: 2, 3: 2, 4: 2
+  the gate's sacrifice: the piece is put where it can be taken 24, left where it can be taken 9 | sacrifice test fails at this level: 
+  in the engine's own line after the move: the mover ends 2+ points down (or mates after being down) 4; is 2+ down at some point and wins it back 9; is never down (the piece is not taken in the line) 20
+  exchange on the landing square played out (LS) among the 24 put-where-taken: loses 2+ 11, loses 1 12, loses nothing 15...Rxf7
+
+Deep: 33 of the 33 have numbers
+  the engine's first choice: 23 | gives up most: 33.Reg6+ (bono2) 5.36% | over 3.68%: 33.Reg6+ 5.36, 18.Nf6+ 4.24, 19.Nf1 3.86, 18.Rxe4 4
+  mover worst off after the move: 25.Bxg6 (Bloodyfloor) -0.54 | under 0: 25.Bxg6 -0.54, 19.Nf1 -0.4
+  without the move (the best other move): +3 or more 7, +5 or more 2, +7 or more 1 | highest: 33.Reg6+ +17.31 | at +3 or more: 30.Rae1 +4.65, 33.Reg6+ +17.31, 14...Rxf4 +3.21, 18.Nf6+ +4.26, 15...Nxg4 +3.84, 20.Bxa6 +3.29, 29.c6 +5.59
+  material before the move, mover ahead by: -5: 2, -3: 1, -2: 1, -1: 6, 0: 16, 1: 1, 2: 2, 3: 2, 4: 2
+  the gate's sacrifice: the piece is put where it can be taken 24, left where it can be taken 9 | sacrifice test fails at this level: 
+  in the engine's own line after the move: the mover ends 2+ points down (or mates after being down) 4; is 2+ down at some point and wins it back 10; is never down (the piece is not taken in the line) 19
+  exchange on the landing square played out (LS) among the 24 put-where-taken: loses 2+ 11, loses 1 12, loses nothing 15...Rxf7
+
+Deeper: 33 of the 33 have numbers
+  the engine's first choice: 24 | gives up most: 18.Nf6+ (abdallah050195) 4% | over 3.68%: 33.Reg6+ 3.83, 18.Nf6+ 4, 19.Nf1 3.86
+  mover worst off after the move: 19.Nf1 (homfran) -0.42 | under 0: 20.Bxf4 -0.01, 25.Bxg6 -0.28, 19.Nf1 -0.42
+  without the move (the best other move): +3 or more 7, +5 or more 2, +7 or more 1 | highest: 33.Reg6+ +17.71 | at +3 or more: 30.Rae1 +4.98, 33.Reg6+ +17.71, 14...Rxf4 +3.41, 18.Nf6+ +4.38, 15...Nxg4 +4.75, 20.Bxa6 +3.61, 29.c6 +6.16
+  material before the move, mover ahead by: -5: 2, -3: 1, -2: 1, -1: 6, 0: 16, 1: 1, 2: 2, 3: 2, 4: 2
+  the gate's sacrifice: the piece is put where it can be taken 24, left where it can be taken 9 | sacrifice test fails at this level: 
+  in the engine's own line after the move: the mover ends 2+ points down (or mates after being down) 6; is 2+ down at some point and wins it back 10; is never down (the piece is not taken in the line) 17
+  exchange on the landing square played out (LS) among the 24 put-where-taken: loses 2+ 11, loses 1 12, loses nothing 15...Rxf7
+
+Deepest: 33 of the 33 have numbers
+  the engine's first choice: 24 | gives up most: 19.Nf1 (homfran) 4.13% | over 3.68%: 30.Rae1 3.89, 19.Nf1 4.13
+  mover worst off after the move: 19.Nf1 (homfran) -0.45 | under 0: 25.Bxg6 -0.24, 19.Nf1 -0.45
+  without the move (the best other move): +3 or more 7, +5 or more 4, +7 or more 1 | highest: 33.Reg6+ +mate | at +3 or more: 30.Rae1 +5.34, 33.Reg6+ +mate, 14...Rxf4 +3.41, 18.Nf6+ +4.52, 15...Nxg4 +5.36, 20.Bxa6 +3.72, 29.c6 +6.93
+  material before the move, mover ahead by: -5: 2, -3: 1, -2: 1, -1: 6, 0: 16, 1: 1, 2: 2, 3: 2, 4: 2
+  the gate's sacrifice: the piece is put where it can be taken 24, left where it can be taken 9 | sacrifice test fails at this level: 
+  in the engine's own line after the move: the mover ends 2+ points down (or mates after being down) 7; is 2+ down at some point and wins it back 9; is never down (the piece is not taken in the line) 17
+  exchange on the landing square played out (LS) among the 24 put-where-taken: loses 2+ 11, loses 1 12, loses nothing 15...Rxf7

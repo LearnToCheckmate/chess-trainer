@@ -1,0 +1,8 @@
+# BR11 index42.js | Quick, APP-42 | chess.jsx 90b6edc098ae | 2864 moves, 2678 outside chess.com's Book
+rule | same grade as chess.com (moves outside its Book) | grade distance, all grades | Brilliant distance | Great distance | Brilliant: ours, both | Great: ours, both
+A, today (the shipped grader) | 1614 of 2678 | 984 | 11 | 50 | 42, 32 | 100, 70
+P, picked on Desk 250 | 1614 of 2678 | 984 | 11 | 50 | 42, 32 | 100, 70
+P + T1 | 1616 of 2678 | 982 | 7 | 50 | 38, 32 | 100, 70
+P + T2 | 1615 of 2678 | 982 | 10 | 49 | 41, 32 | 101, 71
+P + T1 + T2 | 1617 of 2678 | 980 | 6 | 49 | 37, 32 | 101, 71
+D, the 8.21 line | 1614 of 2678 | 984 | 13 | 50 | 46, 33 | 100, 70

@@ -136,6 +136,7 @@
 // CONTROL-RECORD: 7f7fdf73 2026-11-20 total=236 red=16 scope=trial:f441ebae3739 how=batch 13 red repair: the Moves finder as it was before the re-key (innerText 'Moves' only) on the branch head, where the game row is icons only since 1cc57a16 - tap1/tap2 false, so every TC-R64-D15 'control was applied' and 'Moves toggled back' line red at its six cells and D17's applied and recovery lines at 375x730 and 375x761 (the 16 reds the brief measured on 6e02e303); with the finder reading the name too, the same trial is 236 PASS 0 FAIL (9m28s)
 // CONTROL-RECORD: 64afd33 2026-11-12 total=236 red=4 scope=trial:b06b4a724838 how=#550 item (64): the tree before the eval bar moved above - D17's re-calibrated blocks (56, 86) reach no overflow there, so both state-reached and both corrected lines red
 // CONTROL-RECORD: c000fa53 2026-12-09 total=236 red=1 scope=trial:5844e54e5e5a how=#555 B2 TC-R64-D18 375x730 re-pin (px 80 -> 140): the head trial with the cell at its old 80 - THE STATE WAS REACHED red (375.03 -> 375.03, the block never reaches the board) and nothing else (235/1); at 140 236/0. The cell's overflow line keeps its #549 control on aba4af0
+// CONTROL-RECORD: b6eb08c4 2026-12-23 total=236 red=4 scope=trial:12427fe4faf5 how=batch 18 TC-R64-D17 re-calibration (px 56 -> 64 and 86 -> 94): the gate as it stood on the run head, its blocks still 56 and 86 after LY23 (dca2842a) made the computer game's bar 8 shorter - no overflow at either cell (0 and 0), so THE STATE WAS REACHED and THE SMALL OVERFLOW IS CORRECTED red at 375x730 and 375x761, the only reds
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib.js');
 const D=require('../drive/lesson.js');
@@ -726,8 +727,16 @@ L.run(async()=>{
     const SCELLS=[
       // #550 item (64) move 1 RE-CALIBRATED: the eval bar sits above the board now and the board is 375 wide, so each cell has 44px less
       // slack (measured on trial 4beae0ee40d6: 100px gave a 57px overflow at 375x730, 130px gave 56 at 375x761). Was 100 and 130.
-      {n:'375x730', g:L.GEOS.kunal730, px:56},
-      {n:'375x761', g:L.GEOS.kunal761, px:86},
+      // [batch 18, #557] RE-CALIBRATED AGAIN, 56 -> 64 and 86 -> 94: LY23 (dca2842a) made the computer game's bar above the board 8 shorter
+      // (17+5 -> 8+6), so each cell has 8px more slack and the old blocks reached no overflow at all - THE STATE WAS REACHED and THE SMALL
+      // OVERFLOW IS CORRECTED red at both cells. MEASURED with this block run alone, blocks 56/86: main 135b2e43 (trial 69bea8785eed) and
+      // LY23's parent 40ffdf54 (f631cb71f148) overflow 3.03 at 375x730 and 2.03 at 375x761, all 12 lines pass; LY23 dca2842a (fc29bdafa213) and the
+      // run head b6eb08c4 (12427fe4faf5) 0 and 0, 8 pass 4 fail. With 64/94 the head reads what main read with 56/86: 3.03 and 2.03,
+      // corrected at frames 14 and 19, all 12 pass. NOT +12: 68/98 gives 7.03 and 6.03 and at 375x761 the loop stops with 0.03 left (board
+      // 375.03 -> 369.03), which reddens the corrected line - main does the same at that overflow (blocks 60/90 there), so that is the
+      // stimulus point and not this batch. +16 (72/102, overflow 11.03 and 10.03) is green too; +8 keeps the readings the cell had.
+      {n:'375x730', g:L.GEOS.kunal730, px:64},
+      {n:'375x761', g:L.GEOS.kunal761, px:94},
     ];
     const STEP=8,SAME=1,FRAMES=90,SMALL=20;
     for(const c of SCELLS){
