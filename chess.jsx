@@ -3509,7 +3509,7 @@ const BRIL_CAP_WAIVE=5.0;   // BR10: the centipawn cap is waived when the mover'
      THE QUEEN TEST  a queen PUT where it can be taken does not count when, with every capture on that square played out and a pawn that queens
                      counted as a queen (brilSqNet), the mover ends level or ahead: 24...Qxf1+ (v Valdnei-CS, chess.com Great) is a queen for two
                      rooks, and 24...Qc1+ of his 19 Dec game (Great) is a queen for a rook and a new queen. Asked of checks too, unlike clause T.
-   Measured (claude/agents/brilliant/br8/trade-tests.js and trade-bench.js, the table of docs/run-questions build__1797783639411-q18): in his 42 reviews
+   Measured on the built rule (claude/agents/brilliant/br14/table.js; the table of docs/run-questions build__1797783639411-q18): in his 42 reviews
    chess.com's Brilliants kept of 33 and extras go 33,9 / 33,9 / 33,8 / 33,9 to 33,4 / 33,4 / 33,3 / 33,4 at Quick, Deep, Deeper, Deepest on the bench
    numbers and 32,10 to 32,5 on the app's own; the 50 named famous Brilliants all stay. ext.tradeTests===false grades without the two (the regrade
    preview's old side for a review stamped 6). GRADE_VER counts 7. */
@@ -3839,12 +3839,30 @@ const BRIL_KIND_NAME={'greek-gift':'Greek gift','queen-sac':'Queen sacrifice','e
 const BRIL_KIND_MEANING={'greek-gift':'A bishop takes the pawn beside the castled king, then a knight and the queen join the attack.','queen-sac':'You give up your queen for a bigger gain, usually mate or a winning attack.','exchange-sac':'You give a rook for a bishop or knight and get a better position or an attack in return.','underpromotion':'A pawn promotes to a knight, rook or bishop instead of a queen, because that wins or avoids stalemate.','smothered-mate':'A knight gives mate to a king boxed in by its own pieces.','back-rank':'A rook or queen mates a king trapped on its first rank behind its own pawns.','mating-attack':'Your pieces come at the king together and the position ends in forced mate.','king-hunt':'You chase the king across the board with checks until it is mated or loses material.','attraction':'A sacrifice forces the king onto a square where it can be attacked or mated.','deflection':'A piece is pulled away from a key job, like guarding a square or defending a piece.','interference':'A piece lands between two enemy pieces and cuts the line they use to protect each other.','clearance':'A piece leaves a square or line, often giving itself up, so another piece can use it at once.','quiet-sac':'You give up material with a calm move, not a check or capture, and the threat wins it back.','positional-sac':'You give up material for lasting gains, like a safer king, open lines or a strong outpost.','fork':'One piece attacks two or more enemy pieces at once, so you win one of them.','discovered-check':'A piece moves away and uncovers a check from another piece, so the first piece moves with a free threat.','sacrifice':'You give up material on purpose to get something worth more, such as mate or a bigger gain.'};
 // The kind of one practice card (a stored brilliant or missed brilliant): brilMotifs over the card's own position and move, the gate read
 // on the board alone (no eval enters a motif). Memoised by fen and move, since the shelves are drawn every time the sheet opens.
+const _brilCardMemo=new Map();
+function brilCardGate(c){   // {pos,m,g}: the gate's answer for one card, asked once a card however many readers it has (the kind, the trade check below)
+  const k=c.fen+'|'+c.uci;if(_brilCardMemo.has(k))return _brilCardMemo.get(k);
+  let r=null;try{const pos=fromFEN(c.fen),m=uciToMove(pos,c.uci);if(m)r={pos,m,g:brilliantGate(pos,m,0,0.5,0.5,null)};}catch(e){r=null;}
+  _brilCardMemo.set(k,r);return r;
+}
 const _brilKindMemo=new Map();
 function brilKind(c){
   if(!c||!c.fen||!c.uci)return 'sacrifice';const k=c.fen+'|'+c.uci;if(_brilKindMemo.has(k))return _brilKindMemo.get(k);
-  let r='sacrifice';try{const pos=fromFEN(c.fen),m=uciToMove(pos,c.uci);if(m){const g=brilliantGate(pos,m,0,0.5,0.5,null);r=(brilMotifs(pos,m,g,Array.isArray(c.line)?c.line:undefined)||{}).primary||'sacrifice';}}catch(e){r='sacrifice';}
+  let r='sacrifice';try{const x=brilCardGate(c);if(x)r=(brilMotifs(x.pos,x.m,x.g,Array.isArray(c.line)?c.line:undefined)||{}).primary||'sacrifice';}catch(e){r='sacrifice';}
   _brilKindMemo.set(k,r);return r;
 }
+/* BR14 (batch 18, jobs/a-trade-offered-is-not-brilliant-2026-12-23): A STORED DRILL CARD WHOSE MOVE ONLY OFFERS A TRADE. The card says 'You gave up
+   the rook ...' and the move is no sacrifice by the rule now, so the card leaves the drill (and the tile's counts with it). Read off the board alone:
+   the gate finds no sacrifice, and found one without the two trade tests - a card the rule refuses for any other reason is left as it was. WHO ASKS:
+     a missed chance     when the app opens and on every change (brilCardsTidy, before BR13's one-card-per-chance merge);
+     a followed player's  where the shelf reads them (followShown);
+     a move HE played    is graded, so it goes when his grade does: Update on the 'Grading changed' sheet, or the opening of that game's review. */
+function brilTradeCard(c){
+  if(!c||!c.fen||!c.uci)return false;const x=brilCardGate(c);if(!x||!x.g||x.g.isSac)return false;
+  let o=null;try{o=brilliantGate(x.pos,x.m,0,0.5,0.5,null,undefined,{tradeTests:false});}catch(e){o=null;}
+  return !!(o&&o.isSac);
+}
+function brilCardsTidy(list){if(!Array.isArray(list))return list;const k=list.filter(c=>!(c&&c.missed&&brilTradeCard(c)));return k.length===list.length?list:k;}
 /* batch 18 BR13 (jobs/a-missed-brilliant-open-for-several-moves-in-a-row-makes-one-drill-card-2026-12-20, his Desk 225 pick A, "one card per
    chance", and his words "If this issue is repeated elsewhere please clear that up too"): A CHANCE THAT STAYS OPEN FOR SEVERAL OF HIS MOVES IN A
    ROW IN ONE GAME IS ONE CARD. Cards carry no game id, so "the same game, his next turn" is read off the positions themselves: card B follows card
@@ -3953,7 +3971,7 @@ const BRIL_CLASSIC_CARDS=BRIL_CLASSICS.map(r=>({fen:r[2],uci:r[3],label:'Brillia
 const _brilKindsMemo=new Map();
 function brilKinds(c){
   if(!c||!c.fen||!c.uci)return ['sacrifice'];const k=c.fen+'|'+c.uci;if(_brilKindsMemo.has(k))return _brilKindsMemo.get(k);
-  let r=['sacrifice'];try{const pos=fromFEN(c.fen),m=uciToMove(pos,c.uci);if(m){const g=brilliantGate(pos,m,0,0.5,0.5,null);const t=brilMotifs(pos,m,g,Array.isArray(c.line)?c.line:undefined)||{};
+  let r=['sacrifice'];try{const x=brilCardGate(c);if(x){const t=brilMotifs(x.pos,x.m,x.g,Array.isArray(c.line)?c.line:undefined)||{};
     const hi=(t.tags||[]).filter(x=>x.conf==='high').map(x=>x.tag);r=hi.length?hi:[t.primary||'sacrifice'];}}catch(e){r=['sacrifice'];}
   _brilKindsMemo.set(k,r);return r;
 }
@@ -7850,8 +7868,8 @@ function AppMain(){
   const [revListKey,setRevListKey]=useState(()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem('ct_revlist')==='key';}catch(e){return false;}});
   const [pgnCopied,setPgnCopied]=useState(false);
   const [lastReview,setLastReview]=useState(null);
-  const [myBrilliant,setMyBrilliant]=useState(()=>{try{const v=localStorage.getItem('ct_mybrilliancies');return v?cardRuns(JSON.parse(v),brilRunKey):[];}catch{return [];}});   /* batch 18 BR13: a missed chance open on several of his turns in a row is one card (cardRuns), cards saved before merged on load */
-  useEffect(()=>{const m=cardRuns(myBrilliant,brilRunKey);if(m!==myBrilliant)setMyBrilliant(m);},[myBrilliant]);   /* and on every change: a review, a regrade, a sync */
+  const [myBrilliant,setMyBrilliant]=useState(()=>{try{const v=localStorage.getItem('ct_mybrilliancies');return v?cardRuns(brilCardsTidy(JSON.parse(v)),brilRunKey):[];}catch{return [];}});   /* BR14: a missed chance that only offered a trade leaves the drill (brilCardsTidy) */   /* batch 18 BR13: a missed chance open on several of his turns in a row is one card (cardRuns), cards saved before merged on load */
+  useEffect(()=>{const m=cardRuns(brilCardsTidy(myBrilliant),brilRunKey);if(m!==myBrilliant)setMyBrilliant(m);},[myBrilliant]);   /* and on every change: a review, a regrade, a sync */
   const [followBril,setFollowBril]=useState(()=>{try{const v=JSON.parse(localStorage.getItem(FOLLOW_BRIL_K)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}});   /* batch 13 q4: the followed players' Brilliant moves (their own store, never his list) */
   const [ply,_setPlyRaw]=useState(0);
   /* #376 PLY LOG - TEMPORARY, WITH AN EXPIRY. REMOVE IT WHEN KUNAL CERTIFIES k12 CLOSED ON HIS OWN PHONE.
@@ -8426,7 +8444,7 @@ function AppMain(){
   },[homeScreen]);
   useEffect(()=>{try{localStorage.setItem('ct_mybrilliancies',JSON.stringify(myBrilliant));}catch{}},[myBrilliant]);
   useEffect(()=>{try{if(!followBril.length&&localStorage.getItem(FOLLOW_BRIL_K)==null)return;localStorage.setItem(FOLLOW_BRIL_K,JSON.stringify(followBril));}catch(e){}},[followBril]);   /* batch 13 q4: nothing is written until there is something to keep */
-  const followShown=()=>BRIL_LIB?(followBril||[]).filter(c=>c&&c.acct&&c.fen&&c.uci&&ccAccts.indexOf(c.acct)>=0&&acctMine[c.acct]===false):[];   /* batch 13 q4: only accounts still followed and still marked not his */
+  const followShown=()=>BRIL_LIB?(followBril||[]).filter(c=>c&&c.acct&&c.fen&&c.uci&&ccAccts.indexOf(c.acct)>=0&&acctMine[c.acct]===false&&!brilTradeCard(c)/* BR14 */):[];   /* batch 13 q4: only accounts still followed and still marked not his */
   /* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile, shown for EVERYONE on Review (brilTileOn). With none of his own it reads
      "Famous brilliant moves"; when his games list is up, that tile sits as one compact row (no second line) at the top of the games box
      (a 36px icon, so the row is 46px: still a full tap target), so the fixed Review page (gate 164) keeps its games box. With a card of his own it is the tile it always was, where it always was. */
@@ -10914,6 +10932,9 @@ function AppMain(){
           const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
           const changed=add.length||up.some((x,i)=>x!==prev[i]);
           return changed?capMistakes([...add,...up],MISTAKES_CAP):prev;});   /* #548 item (132): practised first, then oldest */
+        /* BR14: this review has just graded his moves by the rule now, so a card of a move he played here that only offered a trade leaves the drill with its Brilliant (brilTradeCard) */
+        {const _hf=new Set();for(let i=0;i<out.length;i++)if(res.positions[i]&&res.positions[i].turn===uc2)_hf.add(toFEN(res.positions[i]));
+          setMyBrilliant(prev=>{const k=prev.filter(x=>!(x&&!x.missed&&_hf.has(x.fen)&&brilTradeCard(x)));return k.length===prev.length?prev:k;});}
         if(bril.length)setMyBrilliant(prev=>{const seen=new Set(prev.map(x=>x.fen));const add=bril.filter(c=>!seen.has(c.fen));
           /* #550 HEX-T-08: a card already in the deck that still closes on the generic phrase takes the fresh capture's line when the same position
              is reviewed again (the mistakes merge above does the same for a missing why); nothing else about it changes */
