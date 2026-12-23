@@ -16,6 +16,7 @@
 //          RE-KEYED batch 18 #557 B8 (LY21's gap 2, the app audit of 23 Dec 2026): it asked for exactly TWO buttons, because Strategy's count was plain
 //          words; the count is a button that opens the idea list now, as Tactics' count opens the motif list (gate 430 taps it). Nothing else moved.
 // CONTROL-RECORD: f4d26a69 2026-12-21 total=33 red=12 scope=trial:6ff0dee2729b how=THE TREE BEFORE (HEAD~1 chess.jsx, no Strategy Flip): TC-TS4b x4 (no Flip button on Strategy), c x4 (the board cannot turn), f x4 (the flip cannot hold or turn back) at all four sizes; a, d, e, g and zero-errors green; the TS4 tree (trial e811073818f3) 33/0
+// CONTROL-RECORD: ce712c8f 2026-12-23 total=33 red=4 scope=trial:32bdcdfefcff how=batch 18 B8, TC-TS4g re-keyed, THE TREE BEFORE LY21's gap (b6eb08c4's chess.jsx, Strategy's count plain words in a box that is not a button): TC-TS4g red at all four sizes - the count row is two buttons, Previous idea and Next idea - and the other 29 lines green; the fixed tree (trial f963391848da) 33/0
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G411_GEOS||'kunal761,se,w761h375,w568h320').split(',');
 const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1&&r.height<1)return null;return {l:r1(r.left),t:r1(r.top),w:r1(r.width),h:r1(r.height)};};
