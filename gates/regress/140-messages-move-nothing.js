@@ -33,8 +33,8 @@ const snap=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div'
   const root=document.getElementById('root');
   /* RE-KEYED [batch 18 LY26, jobs/after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20, his 'Yes, as drawn' on picture H]:
      the note is in the white bubble, found by its colour and its mark, never by a hook */
-  const ov=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(\u2717|\u2713|\u{1F389}|\u{1F441})/u.test((e.textContent||'').trim()))||null;
-  return {board:g?R(g):null,btn,scroll:root?root.scrollHeight-root.clientHeight:null,vw:innerWidth,ov:ov&&getComputedStyle(ov).display!=='none'?{txt:(ov.textContent||'').replace(/\s+/g,' ').trim(),op:+getComputedStyle(ov).opacity,r:R(ov),x:[...ov.querySelectorAll('button')].filter(e=>/^Close/.test(e.getAttribute('aria-label')||'')).map(R)[0]||null}:null,hintHead:(document.querySelector('[data-ct="pz-hint-head"]')||{}).innerText||'',
+  const ov=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(\u2717|\u2713|\u{1F389}|\u{1F441}|\u{1F4A1})/u.test((e.textContent||'').trim()))||null;
+  return {board:g?R(g):null,btn,scroll:root?root.scrollHeight-root.clientHeight:null,vw:innerWidth,ov:ov&&getComputedStyle(ov).display!=='none'?{txt:(ov.textContent||'').replace(/\s+/g,' ').trim(),op:+getComputedStyle(ov).opacity,r:R(ov),x:[...ov.querySelectorAll('button')].filter(e=>/^Close/.test(e.getAttribute('aria-label')||'')).map(R)[0]||null}:null,hint:ov&&/^\u{1F4A1}/u.test((ov.textContent||'').trim())?(ov.textContent||'').replace(/\s+/g,' ').trim():'' /* PZ13 (his pick A on question 258): the hint is in the bubble, it took the header row before */,
     /* the wrong-move note FOUND BY ITS TEXT, not by the pz-overlay hook a42 added: every painted leaf whose text starts with the cross, with its
        effective opacity (the product up its ancestor chain, since the overlay fades by opacity) above 0.05 */
     xs:[...document.querySelectorAll('div,span,p,b')].filter(e=>((typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)||e.hasAttribute('data-san'))&&/^\u2717/.test((e.textContent||'').trim())).filter(e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1||r.bottom<0||r.top>innerHeight)return false;
@@ -70,7 +70,7 @@ L.run(async()=>{
          and can be read at his own pace. It is there 3.5 s later, whole, and gone once its close is tapped, with no painted note left. */
       L.say(!!fl&&!!fl.ov&&fl.ov.op>0.95&&fl.xs.length>0,tag+': TC-R216d the note is still there to read 3.5s later (opacity '+(fl&&fl.ov?fl.ov.op:'no bubble')+')',fl&&{ov:fl.ov,xs:fl.xs});
       L.say(!!fc&&!fc.ov&&fc.xs.length===0,tag+': TC-R216d and its close takes it away (painted \u2717 notes by text: '+(fc?JSON.stringify(fc.xs):'not closed')+')',fc&&{ov:fc.ov,xs:fc.xs});
-      const h=shot['train-hint'];L.say(!!h&&/Back-rank mate/.test(h.hintHead),tag+': TC-R216d the motif lives behind the Hint ("'+(h?h.hintHead.slice(0,80):'')+'")',h&&h.hintHead);}
+      const h=shot['train-hint'];L.say(!!h&&/^\u{1F4A1} Back-rank mate \u00b7 /u.test(h.hint),tag+': TC-R216d the motif lives behind the Hint, in its bubble ("'+(h?h.hint.slice(0,80):'')+'")',h&&h.hint);}
   }
   // the mistakes drill: the same rule, on a seeded card (marked already re-graded, so the a41 pass leaves it)
   const card={fen:'r5k1/3r1p1p/3p2pP/pp1Pp3/4R3/5N2/Pn3PP1/1R4K1 b - - 0 1',uci:'b2a4',label:'Mistake',played:'Nd3',ts:1791000000000,last:null,wc:{g:'Mistake',drop:20}};

@@ -30,6 +30,10 @@
 //      split is chosen by viewport height (vp.h<820), so it is a branch the DEVICE picks and both are run.
 //
 // CONTROL-RECORD: 9b89943 2026-11-06 total=131 red=6 scope=trial:31bbe1d9345a how=HEAD's chess.jsx, the chip '<icon> <tier> · ✓ N' - the TC-PZ-CHIP naming line red in all six states (3 states x 375x761, 320x568), every other line green [#549 item (16)]
+// RE-KEYED [batch 18 PZ13, his pick A on question 258, 10:12am ET Wed 23 Dec 2026: "the top row stays whole, the hint opens in the white bubble just above the board ... the 1 / 890 line goes, because
+// the count box already names the puzzle and its rating"]: the hint no longer takes the counters away, so nothing stands in for them. Points 1, 3, 5 and 6 above became: with a hint up the
+// screen carries ONE count - the count box under the buttons, as fresh, with the same values the fill was read for (a real place N of M, the rating, or the streak from 2 up) - and no second
+// count is drawn under the task (by its words and by its old hook). Point 2 and 4, the board, are read as before; the hint and the verdict are read in the bubble (drive/puzzles said()).
 // NEGATIVE CONTROL: proved against a bundle with the pz-streak block deleted - the box goes back to empty and
 // assertion 1 goes red at every geometry. See claude/agents/REGRESSION-LOG.md.
 // CONTROL-RECORD: 5e332e7 2026-11-06 total=155 red=3 scope=trial:e824097dfb8e how=#549 item (37) control ncA: HEAD's chess.jsx (no data-ct on the rank-up layer) - TC-PZ-RANKUP hook line red at kunal761, kunal730 and se
@@ -59,7 +63,10 @@ const box=(b)=>b.page.evaluate(()=>{
 // counter it carries ('N / D · ' and then the streak, a solved tick or the rating) - so the three absence lines below do not read only
 // the hook. The header's own puzzle counter carries the same 'N / D ·' but sits in a narrow span, so the width bound keeps it out.
 const fillWords=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div')].filter(x=>{const q=x.getBoundingClientRect();return q.width>=innerWidth*0.6&&q.height>0&&q.height<=80&&/^\d+ \/ \d+ \u00b7 .*(in a row|solved|rating)/.test((x.innerText||'').replace(/\s+/g,' ').trim());}).length);
-const hintHead=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-hint-head"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
+/* PZ13: the hint is the white bubble's words; the count is the count box's two lines, found by its words ('Puzzle N of M', 'N of M' or 'N/M' over the tier) */
+const hintSays=async(b)=>{const w=await Z.said(b);return w&&/^\u{1F4A1}/u.test(w.t)?w.t:null;};
+const countBox=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[role=button],div')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=40&&q.height<=64&&q.width>60&&q.width<innerWidth*0.7&&/^(?:Puzzle )?\d+ ?(?:of|\/) ?\d+/.test((x.innerText||'').replace(/\s+/g,' ').trim());}).sort((p,q)=>p.getBoundingClientRect().width*p.getBoundingClientRect().height-q.getBoundingClientRect().width*q.getBoundingClientRect().height)[0];
+  if(!e)return null;const t=(e.innerText||'').replace(/\s+/g,' ').trim();const m=/^(?:Puzzle )?(\d+) ?(?:of|\/) ?(\d+)/.exec(t);const r=/\u00b7 (?:\u{1F525} (\d+) \u00b7 )?(\u2713|\d{3,4})$/u.exec(t);return {t,n:+m[1],d:+m[2],streak:r&&r[1]?+r[1]:null,rating:r?(r[2]==='\u2713'?'solved':+r[2]):null};});
 const tapBtn=async(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[1]);const el=[...document.querySelectorAll('button')].filter(x=>r.test((x.innerText||'').trim())||(!/[A-Za-z]/.test(x.innerText||'')&&/^(Show move|Hint|Reset)$/.test(x.getAttribute('aria-label')||'')&&r.test({'Show move':'\u{1F441} Show','Hint':'\u{1F4A1} Hint','Reset':'\u21ba Reset'}[x.getAttribute('aria-label')])))[0];   /* batch 13: the phone puzzle row is icons only; its buttons are matched by aria-label mapped to the words this gate's patterns name */if(el){el.scrollIntoView({block:'center'});el.click();return true;}return false;},[re.source,re.flags]);
 
 L.run(async()=>{
@@ -72,22 +79,13 @@ L.run(async()=>{
     L.say(empty===null&&emptyW===0,geo+': with no hint up the streak fill is absent (by hook, and by its words: '+emptyW+') - it exists only in the branch where the box would otherwise be empty, so it never competes with a verdict',empty);
 
     await Z.states['train-hint'](b);await b.settle(500);
-    const hh=await hintHead(b);
-    L.say(!!hh&&/^\u{1F4A1}/u.test(hh),geo+': the hint really did take the header row, which is the state this whole item is about',hh&&hh.slice(0,50));
+    const hh=await hintSays(b);
+    L.say(!!hh,geo+': the hint is up, in the white bubble, which is the state this whole item is about',hh&&hh.slice(0,60));
     const filled=await box(b);const afterHint=await b.metrics();
-    const filledW=await fillWords(b);if(!isSE(geo))L.say(!!filled&&filledW>=1,geo+': PRECONDITION with the hint up the fill is found by its words as well as its hook ('+filledW+') - so the word count can see it',filledW);
-    // #550 a42 (1603f06): on a short upright phone (320x568 here) Puzzles keeps NO reserved verdict box - the notes are overlays over
-    // the board - so there is no box for the streak to fill, BY DESIGN. That arm is therefore asserted the other way round: the box
-    // and the fill are both ABSENT there (found by structure as well as by hook), and the fill lines below run at the other two only.
-    const SHORT=isSE(geo);
-    if(SHORT){const resv=await b.page.evaluate(()=>!!document.querySelector('[data-ct="pz-verdict-box"]'));
-      L.say(filled===null&&filledW===0&&!resv,geo+': a42 - no reserved verdict box and so no streak fill on a short upright phone, the board takes the room (fill by its words: '+filledW+')',{filled,filledW,resv});
-      L.note(geo+': the reserved-box fill lines (filled, exact height, no hint repeat) do not apply here by a42 and are NOT credited');}
-    else{
-      L.say(!!filled&&filled.h>0,geo+': the reserved box is FILLED while the hint is up (it used to be empty bordered space)',filled);
-      L.say(!!filled&&Math.abs(filled.h-wantH)<0.6,geo+': the fill is exactly the reserved height, '+wantH+'px - it borrows the space, it does not ask for more',filled&&filled.h);
-      L.say(!!filled&&!/\u{1F4A1}/u.test(filled.t||''),geo+': the box does NOT repeat the hint text',filled&&filled.t);
-    }
+    const filledW=await fillWords(b);const cnt=await countBox(b);const SHORT=isSE(geo);
+    /* PZ13: one count. The fill ('1 / 890 \u00b7 rating 600', his answer 'Streak' of #381) stood in for the counters a hint displaced; they are not displaced now */
+    L.say(filled===null&&filledW===0,geo+': no second count stands under the task with the hint up (by the old hook, and by its words: '+filledW+')',{filled,filledW});
+    L.say(!!cnt&&cnt.n===1&&cnt.d>=100&&(SHORT||(cnt.rating>=400&&cnt.rating<=3200&&cnt.streak===null)),geo+': the one count, under the buttons, names the puzzle with the hint up - a real place N of D'+(SHORT?' (at 320 wide the rating yields first)':' and the rating, never a streak of zero')+' ("'+(cnt&&cnt.t)+'")',cnt);
     L.say(!!before.board&&!!afterHint.board&&Math.abs(before.board.w-afterHint.board.w)<0.6&&Math.abs(before.board.top-afterHint.board.top)<0.6,
           geo+': the board does not move when the hint appears (w '+(before.board&&before.board.w)+' -> '+(afterHint.board&&afterHint.board.w)+', top '+(before.board&&before.board.top)+' -> '+(afterHint.board&&afterHint.board.top)+')');
     // #384 (derived test-lane item 6): the board-movement assertion nearby compares two MEASURED values and
@@ -95,32 +93,15 @@ L.run(async()=>{
     // exactly what left 10-gameover passing 12 of 12 on a board 16px wrong. Pinned for the same reason; measured on #383.
     const WANTB={kunal730:375,se:320,'390':390};   /* #550 short upright (BSA-L-16): 259 -> 277 at 320x568; then a42 (1603f06) took the reserved box away on short upright phones, so the board is full width there: 277 -> 320, measured on 342f7329901b */
     if(WANTB[geo]!=null)L.say(!!afterHint.board&&Math.abs(afterHint.board.w-WANTB[geo])<0.6,geo+': the puzzle board is '+WANTB[geo]+' wide with the hint up - the measured size, not merely unmoved',{measured:afterHint.board&&afterHint.board.w,want:WANTB[geo]});
-    // A VALUE, NOT A SHAPE [#545, item (50); jobs/two-gate-39-streak-assertions-are-shapes-not-values-and-gate-41-forces-the-
-    // worker-pool-2026-10-03]. This read /\/\s*\d+/, which '0 / 0' satisfies. chess.jsx prints the fill as
-    // '{puzIdx+1} / {PZ.length} · {streak | ✓ solved | rating R}', so on a fresh store it must parse as a real position
-    // in a real set (1 <= N <= D, D >= 2) followed by the puzzle's rating - and must not claim any streak at all.
-    // THE SEPARATOR IS ACCEPTED IN BOTH FORMS, AND THE WRONG ONE IS NAMED. Pinning the value found a real defect the
-    // shape regex had hidden: chess.jsx writes this separator as \u00b7 in JSX TEXT, where escapes are not processed, so
-    // the player reads a literal backslash-u-00b7 (measured on 049b41dfb6f1: '1 / 890 \u00b7 rating 600'). This run
-    // ships no app code, so the numbers are pinned here with either separator and the escape is reported by name below,
-    // never silently: jobs/the-puzzle-hint-fill-prints-a-literal-unicode-escape-2026-10-29.
-    const cTxt=((filled&&filled.t)||'').replace(/\s+/g,' ').trim();
-    // #547 item (102): the escape is fixed in chess.jsx (the separator is now {'\u00b7'}, an expression, so JSX
-    // processes it), so the counter must carry the REAL middle dot; the literal backslash form is no longer accepted.
-    const cm=/^(\d+) \/ (\d+) \u00b7 rating (\d{3,4})$/.exec(cTxt);
-    if(/\\u[0-9a-fA-F]{4}/.test(cTxt))L.note(geo+': KNOWN DEFECT, REPORTED NOT ASSERTED - the fill prints a literal escape where the app meant a middle dot: '+JSON.stringify(cTxt)+' (jobs/the-puzzle-hint-fill-prints-a-literal-unicode-escape-2026-10-29)');
-    const cN=cm?+cm[1]:null,cD=cm?+cm[2]:null,cR=cm?+cm[3]:null;
-    if(!SHORT)L.say(!!cm&&cN>=1&&cN<=cD&&cD>=2&&cR>=400&&cR<=3200&&!/in a row/.test(filled.t||''),geo+': with no streak yet it falls back to the counter the header gave up - a real position N of D (1 <= N <= D, D >= 2) and the puzzle rating, never a streak of zero',{text:filled&&filled.t,N:cN,D:cD,rating:cR});
-
-    // ---- the verdict takes the same box back, instantly, and the board still does not move
+    // ---- a wrong move with the hint up: the bubble says why, still one count, and the board does not move
     await b.move('e1','e7',900);await b.settle(600);
     const afterWrong=await b.metrics();
     const gone=await box(b);const goneW=await fillWords(b);
-    const verdict=await b.page.evaluate(()=>{const d=[...document.querySelectorAll('div')].map(x=>(x.innerText||'').trim()).filter(t=>/^✗/.test(t));return d[0]?d[0].slice(0,44):null;});
+    const verdict=await Z.said(b).then(w=>w&&/^✗/.test(w.t)?w.t.slice(0,44):null);
     L.say(!!verdict,geo+': a wrong move produces the verdict',verdict);
-    if(!isSE(geo))L.say(gone===null&&goneW===0,geo+': and the streak fill steps back out of the box for it - one box, never two (by hook, and by its words: '+goneW+')',{gone,goneW});
+    L.say(gone===null&&goneW===0,geo+': and no second count is drawn beside it (by the old hook, and by its words: '+goneW+')',{gone,goneW});
     L.say(!!afterHint.board&&!!afterWrong.board&&Math.abs(afterHint.board.w-afterWrong.board.w)<0.6&&Math.abs(afterHint.board.top-afterWrong.board.top)<0.6,
-          geo+': the board does not move when the verdict replaces the streak - the transition is the half that would break silently');
+          geo+': the board does not move when the verdict takes the hint\'s bubble - the transition is the half that would break silently');
     await b.shot('pzstreak-'+geo);
     const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
     L.say(bad.length===0,geo+': no app error beyond the allowed engine trap',bad.slice(0,2));
@@ -134,30 +115,27 @@ L.run(async()=>{
     await tapBtn(b2,/^(Start training|Train next puzzle)$/);await b2.settle(900);
     const pre=await b2.metrics();
     await tapBtn(b2,/^\u{1F4A1} Hint$/u);await b2.settle(700);
-    const live=await box(b2);const post=await b2.metrics();
-    if(!isSE(geo))L.say(!!live&&/in a row/.test(live.t||''),geo+': with a live streak the box reads the STREAK, which is the one word of his answer',live&&live.t);
-    // THE STREAK, NOT ANY 4 [#545, item (50)]. This read /\b4\b/ over the whole fill, which a box printing 'best 4' or
-    // '4 / 40' satisfies. The seed carries streak 4 and best 6, so the pin is the streak's own phrase, and best's must
-    // be absent; the branches the one seed never reaches (1, and two digits) are driven once, after this loop.
-    if(!isSE(geo))L.say(!!live&&/(^|\s)4 in a row/.test(live.t||'')&&!/\b6 in a row/.test(live.t||''),geo+': and it is the STREAK the store carries ("4 in a row"), not best (6) and not a placeholder',live&&live.t);
-    if(!isSE(geo))L.say(!!live&&Math.abs(live.h-wantH)<0.6,geo+': the streak text does not change the reserved height either',live&&live.h);
-    if(isSE(geo))L.note(geo+': a42 - with the hint up on a short upright phone there is no box to carry the streak, so the three live-streak fill lines are NOT run here (where the streak shows instead is not asserted by this gate)');
+    const hs2=await hintSays(b2),live=await countBox(b2);const post=await b2.metrics();
+    // THE STREAK, NOT ANY 4 [#545, item (50)]: the seed carries streak 4 and best 6, so the pin is the streak's own mark and number; the branches the one seed never reaches
+    // (1, and two digits) are driven once, after this loop. PZ13: read in the count box with the hint up, where it was in the fill under the task.
+    if(!isSE(geo))L.say(!!hs2&&!!live&&live.streak===4,geo+': with a live streak and the hint up the count box reads the STREAK the store carries (4), not best (6) and not a placeholder ("'+(live&&live.t)+'")',{hint:!!hs2,live});
+    else L.note(geo+': at 320 wide the tier line has no room for the rating or the streak (they yield first), so the live-streak line is NOT run here (where the streak shows instead is not asserted by this gate)');
     L.say(!!pre.board&&!!post.board&&Math.abs(pre.board.w-post.board.w)<0.6&&Math.abs(pre.board.top-post.board.top)<0.6,geo+': the board does not move on the streak branch either');
     await b2.close();
   }
   // ---- THE OTHER STREAK BRANCHES, at one column [#545, item (50)]: chess.jsx shows a streak only at pzStreak>=2, so a
   // streak of 1 must fall back to the rating, and a two-digit streak must print whole. One geometry, because this is the
   // value under test, not the layout, which the loop above already pins at three.
-  for(const [streak,best,want] of [[1,9,null],[11,3,'11 in a row']]){
+  for(const [streak,best,want] of [[1,9,null],[11,3,11]]){
     const b3=await L.launch({geo:'kunal730',name:'pzstreak-v'+streak,store:{}});await b3.open();
     await b3.page.evaluate(([k,st,be])=>localStorage.setItem(k,JSON.stringify({solved:{},streak:st,best:be,xp:40,online:0,onlineIds:{}})),[PZKEY,streak,best]);
     await b3.open();
     await b3.tile('Puzzles');await b3.settle(600);
     await tapBtn(b3,/^(Start training|Train next puzzle)$/);await b3.settle(900);
     await tapBtn(b3,/^\u{1F4A1} Hint$/u);await b3.settle(700);
-    const v=await box(b3);const t=(v&&v.t)||'';
-    if(want)L.say(new RegExp('(^|\\s)'+want).test(t)&&!new RegExp('\\b'+best+' in a row').test(t),'kunal730: a streak of '+streak+' (best '+best+') prints "'+want+'" whole, and not best',t);
-    else L.say(!!v&&!/in a row/.test(t)&&/rating \d{3,4}/.test(t),'kunal730: a streak of 1 is below the display floor (pzStreak>=2), so the box shows the rating and no streak, not "1 in a row" and not best ('+best+')',t);
+    const v=await countBox(b3);const t=(v&&v.t)||'';
+    if(want)L.say(!!v&&v.streak===want,'kunal730: a streak of '+streak+' (best '+best+') prints '+want+' whole with the hint up, and not best ("'+t+'")',v);
+    else L.say(!!v&&v.streak===null&&v.rating>=400,'kunal730: a streak of 1 is below the display floor (pzStreak>=2), so the count box shows the rating and no streak, not 1 and not best ('+best+') ("'+t+'")',v);
     await b3.close();
   }
   // ---- R: A REVEALED ANSWER FINISHES THE PUZZLE BUT DOES NOT RANK IT [#547, item (66), TC-PZ-03;
@@ -220,6 +198,7 @@ L.run(async()=>{
   // jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28. Pre-fix the hint and the ✗ line shared one slot: after 💡 Hint then a
   // wrong move (Re7) the header lost the hint, and every wrong move printed the same sentence. Phones only (the header carries
   // the hint below the iPad width); 375x730 and 320x568.
+  // [PZ13, 23 Dec 2026: the hint moved from the header into the white bubble, his pick A on question 258; the promise is the same - a wrong move does not take it away.]
   // TC-R86b [#549, item (46); same job, amber flags/amber-549-pz-hint-rail]: AND IN LANDSCAPE. On HEAD before #549 the wide rail held
   // the hint only in puzMsg, so at 730x375 and 844x390 the first wrong move replaced it (measured: the verdict box read the hint, then
   // '✗ Re7 isn't it...', and no pz-hint-head existed). The hint now takes the rail's counter row. Same drive, same assertions, plus the
@@ -227,17 +206,15 @@ L.run(async()=>{
   for(const g0 of ['kunal730','se',{w:730,h:375,safe:''},{w:844,h:390,safe:''}]){
     const geo=typeof g0==='object'?(g0.w+'x'+g0.h):g0;
     const b=await L.launch({geo:L.geoKey(g0),name:'pz-hint-keep-'+geo});await b.open();
-    /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H]: the ✗ line is in the white bubble over the card (drive/puzzles said()); the hint is read where it was */
-    const rd=async()=>{const w=await Z.said(b);const o=await b.page.evaluate(()=>{const h=document.querySelector('[data-ct="pz-hint-head"]');const t=document.querySelector('[data-ct="pz-top"]');
-      const x=t?[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^✗/.test((e.innerText||'').trim())).map(e=>e.innerText.trim()):[];const hl=t?[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\u{1F4A1}/u.test((e.innerText||'').trim())):[];
-      /* #549 (46): the hint is found by WHAT IT SAYS (a leaf in pz-top starting 💡), pz-hint-head first - not by the hook alone, which on the pre-#549 landscape rail does not exist, so the control would only have failed the precondition */
-      return {head:h?(h.innerText||'').trim():(hl.length?hl[0].innerText.trim():null),x};});if(w&&/^✗/.test(w.t))o.x.push(w.t);return o;};
+    /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H; PZ13, his pick A on question 258]: the ✗ line is in the white bubble over the card, and so is the hint - alone when it
+       is asked for, under the ✗ line after a wrong move (drive/puzzles said()). head: the hint's words wherever the bubble carries them; x: the ✗ line without them */
+    const rd=async()=>{const w=await Z.said(b);const t=w?w.t:'';const k=t.lastIndexOf('\u{1F4A1} ');const hint=k>=0&&t.length-k>14?t.slice(k).trim():null;const line=hint?t.slice(0,k).trim():t;return {head:hint,x:/^✗/.test(line)?[line]:[]};};
     let ok=true,m0=null;try{await Z.states['train'](b);await b.settle(400);m0=await b.metrics();await Z.tapBtn(b,/^(💡 Hint|Hint)$/,600);await b.settle(400);}catch(e){ok=false;}
     const r0=await rd();
-    if(!L.say(ok&&!!r0.head&&/^\u{1F4A1}/u.test(r0.head),geo+': TC-R86 PRECONDITION the hint was asked for and is in the header',r0)){await b.close();continue;}
+    if(!L.say(ok&&!!r0.head&&/^\u{1F4A1}/u.test(r0.head),geo+': TC-R86 PRECONDITION the hint was asked for and is in the bubble',r0)){await b.close();continue;}
     await b.move('e1','e7',0);try{await Z.waitMsg(b,/^✗/,3000);}catch(e){}await b.settle(500);const r1=await rd();
     L.say(r1.x.length===1,geo+': TC-R86 PRECONDITION the wrong move printed its ✗ line',r1);
-    L.say(r1.head===r0.head,geo+': TC-R86 the hint is STILL in the header after the wrong move - it is state, not an event the next message overwrites',{before:r0.head,after:r1.head});
+    L.say(r1.head===r0.head,geo+': TC-R86 the hint is STILL on screen after the wrong move, under the line in the one bubble - it is state, not an event the next message overwrites',{before:r0.head,after:r1.head});
     await b.move('e1','e7',0);await b.settle(900);const r2=await rd();
     L.say(r2.head===r0.head,geo+': TC-R86 and still after a second wrong move',{after:r2.head});
     L.say(r2.x.length===1&&r2.x[0]!==r1.x[0]&&/\u{1F441}/u.test(r2.x[0]),geo+': TC-R86 the second wrong move says something new: it points at 👁 Show instead of repeating the first sentence',{first:r1.x[0],second:r2.x[0]});

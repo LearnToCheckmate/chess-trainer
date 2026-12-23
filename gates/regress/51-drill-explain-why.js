@@ -221,9 +221,7 @@ async function drillSolve(b,m){
   // o.hint at the render site, reached the only way a player reaches it
   let hint='';
   try{await (async()=>{/* #550 item (66): the drill's helpers are one 44pt row and show their icon only under 430 wide, so they are tapped by their accessible name */const _l=b.page.locator('button[aria-label="Hint"]:visible').first();await _l.click({timeout:2000});await b.page.waitForTimeout(900);})()
-      hint=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return '';
-        const c=[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^💡/.test((e.innerText||'').trim()));
-        return c.length?(c[c.length-1].innerText||'').replace(/\s+/g,' ').trim():'';});
+      hint=await Z.said(b).then(w=>w&&/^\u{1F4A1}/u.test(w.t)?w.t:'');   /* RE-KEYED [batch 18 PZ13, his pick A on question 258, 23 Dec 2026]: the hint opens in the white bubble, read by its words (drive/puzzles said()); it was a leaf in pz-top */
   }catch(e){hint='<HINT BUTTON NOT REACHED: '+e.message.slice(0,60)+'>';}
   // THE BOARD PAIR, for B11 (US-R13's "without the board moving"). A jump is a DIFFERENCE between two states, so
   // the rect is read immediately BEFORE the solving move (hint already up, so the hint line is present in both

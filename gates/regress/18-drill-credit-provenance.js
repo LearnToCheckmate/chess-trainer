@@ -102,8 +102,8 @@ const mineIds=(s)=>Object.keys((s&&s.onlineIds)||{}).filter(k=>/(^|:)mine:/.test
 // the drill verdict box: the childless descendant of pz-top whose own text is the verdict. Located
 // structurally because that box carries no data-ct (jobs/pz-verdict-box-has-no-data-ct); gate 51 does the
 // same and says so, and the charter forbids inventing a selector.
-/* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the verdict opens in the white bubble over the card (drive/puzzles said(), found by its colour and its words);
-   a hint, and the verdict of an older bundle, are read in pz-top as before */
+/* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026; the hint too, PZ13]: the verdict opens in the white bubble over the card (drive/puzzles said(), found by its colour
+   and its words); what an older bundle says is read in pz-top as before */
 const verdict=async(b)=>{const w=await Z.said(b);return w?w.t:verdict0(b);};
 const verdict0=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
   // #554 B3 (item 58's acceptance at the head): since item 108 the solved brilliant card's box holds the kind's meaning as a CHILD of the

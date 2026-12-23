@@ -147,19 +147,12 @@ const DR=(k,path)=>async(b)=>{const card=DRCARD[k];if(!card)throw new Error('PHA
   await b.tile('Review');await b.settle(700);
   await b.tapText(k==='mistakes'?/find the move you missed/:/can you spot them again\?/,{wait:1800});
   await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});
-  const leaf=(re)=>b.page.evaluate((src)=>{const re=new RegExp(src,'u');const t=document.querySelector('[data-ct="pz-top"]');if(!t)return '';
-    const own=(e)=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim();
-    const c=[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?re.test((e.innerText||'').trim()):re.test(own(e)));return c.length?(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?(e.innerText||'').trim():own(e))(c[c.length-1]):'';},re.source);
-  /* #554 B3 (the lead's 77 red, 'drill brilliant solved' at all three columns): a verdict is read from the element whose OWN text carries it,
-     not only from a leaf. Since fda24563 (n108) the solved box holds the 🎉 sentence as a bare text node beside the kind line's div
-     (pz-kind-line), so pz-msg-text has an element child and no LEAF starts with 🎉 - the card was accepted and the verdict painted
-     (probe on 7d138805ad83: "🎉 You gave up the knight for a pawn. If cxb5, Bxb5+ and you are winning." then "Sacrifice: ..."), and
-     the leaf-only reader said it was not. The sentence stays a direct text node because gates 118 and 124 find it that way. */
-  /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the ✗ and 🎉 words are in the white bubble over the card (drive/puzzles said()); the hint is where it was */
+  /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the ✗ and 🎉 words are in the white bubble over the card (drive/puzzles said()), and since PZ13 (his pick A on
+     question 258, 23 Dec 2026) so is the hint */
   if(path==='wrong'){const w=wrongFor(card);await b.move(w.slice(0,2),w.slice(2,4),900);await b.settle(1100);
     if(!/^✗/.test(((await PZ.said(b))||{}).t||''))throw new Error('wrong move '+w+' played and no ✗ verdict rendered - the wrong-move state was not entered');}
   if(path==='hint'){const _hb=b.page.locator('button[aria-label="Hint"]:visible');if(await _hb.count())await _hb.first().click({timeout:4000});else await b.tapText(/^\u{1F4A1} Hint$/u);await b.page.waitForTimeout(900);   /* #550 item (66): the drills' Hint is an icon named by aria-label on phones; the text form stays for any wider screen */
-    if(!(await leaf(/^\u{1F4A1}/u)))throw new Error('hint tapped and no 💡 line rendered - the hint state was not entered');}
+    if(!/^\u{1F4A1}/u.test(((await PZ.said(b))||{}).t||''))throw new Error('hint tapped and no 💡 line rendered - the hint state was not entered');}
   if(path==='solved'){await b.move(card.uci.slice(0,2),card.uci.slice(2,4),900);await b.settle(1500);
     if(!/^🎉/u.test(((await PZ.said(b))||{}).t||''))throw new Error('captured move '+card.uci+' played and no 🎉 verdict rendered - the solved state was not entered');}
 };
