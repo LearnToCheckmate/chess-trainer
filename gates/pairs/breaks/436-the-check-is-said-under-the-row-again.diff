@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16631,6 +16631,6 @@
+                the progress is still said in full under the row, and so is the error of a fetch he tapped. Each has a shorter form for a narrow
+                phone or larger text (FitLine), so no word is cut; the usual line comes back when the check is over. */
+-            const _list=!!(ccGames&&ccGames.length>0),_progLine=!!(ccLoading&&ccProg&&!olderBusy/* the button he tapped says that one, at the list's end */&&!(_list&&(ccAuto||!addOn))),_errLine=!!ccErr&&!(_list&&ccAuto);
+-            const _say=!_list?null:(ccRound||(ccLoading&&!addOn&&!olderBusy))?['Checking for new games\u2026','Checking\u2026']:!ccNote?null
++            const _list=!!(ccGames&&ccGames.length>0),_progLine=!!(ccLoading&&ccProg&&!olderBusy/* the button he tapped says that one, at the list's end */),_errLine=!!ccErr;/* BREAK: the progress line and the error come and go above the list again */
++            const _say=true?null:(ccRound||(ccLoading&&!addOn&&!olderBusy))?['Checking for new games\u2026','Checking\u2026']:!ccNote?null
+               :ccNote.off?['You are offline','You are offline']:ccNote.all?['Couldn\u2019t check just now','Couldn\u2019t check']
+               :['Couldn\u2019t reach '+(ccNote.ids.length===1?ccNote.ids[0].slice(ccNote.ids[0].indexOf(':')+1):(ccNote.ids.length+' accounts')),ccNote.ids.length+' not reached'];

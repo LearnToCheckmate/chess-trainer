@@ -594,6 +594,9 @@ async function acctGamesSave(map,order,changed,removed){
 // migration; after it there is no localStorage copy to fall back to, and that launch is ACCT_UNREAD - see below.] A device with no IndexedDB keeps the old store: localStorage,
 // byte-bounded, ACCT_GMAX per account.
 const SF_IDLE_MS=3000;   // #553 SPD-05: how long Home may sit before the engine starts anyway
+/* SP3 (batch 18): the day on a game card ('Dec 21'). One formatter kept for the page: toLocaleDateString makes a new one at every call, and at 200
+   cards that was 95% of the drawing's own time (measured in a CPU profile: about 55 ms of every redraw of the list at 4x CPU, against under 1). */
+let _glDay=null;const glDay=(t)=>{try{if(!_glDay)_glDay=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'});return _glDay.format(new Date(t));}catch(e){return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});}};
 const GLIST_FIRST=40;   // #553 SPD-06: rows drawn with the list's first frame; the rest of the page follows a tick later
 const GLIST_PAGE=ACCT_GMAX;   // #549 item (78): rows rendered before the player asks for more
 const ACCT_GMAX_STORE=2000, ACCT_IDB='ct', ACCT_IDB_OS='acctgames', ACCT_MIG='ct_acctgames_migrated';
@@ -7809,8 +7812,9 @@ function AppMain(){
      every phone. gPage (what the player has asked for) is unchanged; leaving the list resets the steps. */
   const [gRender,setGRender]=useState(GLIST_FIRST);
   const [ccProg,setCcProg]=useState('');   // #547 item (166): what the fetch is doing, while it does it
-  const [ccAuto,setCcAuto]=useState(false);const ccAutoRef=useRef(false);ccAutoRef.current=ccAuto;   // SP3 (batch 18): that fetch started by itself (Review was opened); nobody tapped Fetch
-  const [ccRound,setCcRound]=useState(false);   // SP3: the quiet round over the listed accounts (RV48) is asking a site now
+  const [ccAuto,setCcAuto]=useState(false);   // SP3 (batch 18): that fetch started by itself (Review was opened); nobody tapped Fetch
+  const [ccRound,setCcRound]=useState(false);   // SP3: the check that runs each time Review is opened (RV48) is asking a site now
+  const [ccNote,setCcNote]=useState(null);const ccToldRef=useRef({});   // SP3: what that check could not do, said on the Add games row (acctTell); the accounts already named this launch
   const [review,setReview]=useState(null);
   const [reviewView,setReviewView]=useState('moves');
   /* LY4 DSK-07 (batch 17, seat B6; jobs/desktop-check-remaining-2026-11-12): the laptop Review move list's switch - every move, or only the key
@@ -11130,7 +11134,7 @@ function AppMain(){
       acctCapRef.current=C; try{localStorage.setItem(ACCT_C,JSON.stringify(C));}catch(e){}};
     _caps(M,evicted);
     const next=order.filter(x=>M[x]||(ACCT_UNREAD&&evicted.indexOf(x)<0));
-    setCcAccts(next);
+    setCcAccts(p=>(p.length===next.length&&p.every((x,i)=>x===next[i]))?p:next);   /* SP3: the same list is not a change to draw */
     try{localStorage.setItem(ACCT_K,JSON.stringify(next));}catch(e){}
     mergeGames(now);
     // #431 oldest account first: `order` is [...older, justFetched]. #549 item (31): and what was STORED is what the
@@ -11168,8 +11172,9 @@ function AppMain(){
     const u=String(userArg!=null?userArg:chessUser).trim().toLowerCase().replace(/^@/,'');
     if(!u){_E('Enter your Chess.com username first.');return;}
     const _gen=acctGen(acctId('cc',u));   // A1-F
-    _E('');_L(true);if(!quiet)setCcAuto(!!(opt&&opt.auto));_P('Asking Chess.com for '+u+'’s game list…');
+    _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}_P('Asking Chess.com for '+u+'’s game list…');
     acctFreshMark(acctId('cc',u),false);   // #549 item (103): an attempt, so a failing account cannot take the slot every launch
+    let ok=false;   /* SP3: what the check over his accounts is told (acctTell) */
     try{
       await acctReady();
       const _hid=acctId('cc',u), _pb=String((acctCapRef.current||{})[_hid]||'');
@@ -11262,7 +11267,7 @@ function AppMain(){
       const bound=(reached?'held':(cutByGames?'games':(i<0?'all':'months')))+(missed?'+gap':'');
       if(!games.length&&!reached)throw new Error('no recent games found');
       const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000}));
-      ccRawRef.current=null; if(await acctStore('cc',u,rows,bound,_gen)!==false)acctFreshMark(acctId('cc',u),true); mergeGames();
+      ccRawRef.current=null; if(await acctStore('cc',u,rows,bound,_gen)!==false)acctFreshMark(acctId('cc',u),true); mergeGames();ok=true;
     }catch(e){
       /* #547 item (144), jobs/review-fetch-blames-the-network-for-an-empty-month-2026-09-28: every failure here - including a fetch that
          SUCCEEDED and found no games - printed 'Couldn't reach Chess.com ... the preview sandbox blocks outside connections'. The cause
@@ -11272,7 +11277,7 @@ function AppMain(){
       else if(/no games on that account|no recent games found/.test(_m))_E('Chess.com answered, but “'+u+'” has no games in the months searched. Paste a PGN below to review one now.');
       else if(/^server \d+/.test(_m))_E('Chess.com answered with an error ('+_m+'). Try again in a minute, or paste a PGN below.');
       else _E(fetchFailMsg('Chess.com',e));}   /* #550 ERR-04 */
-    _L(false);_P('');
+    _L(false);_P('');return ok;
   };
   const ccResult=(g)=>{const w=g.wr;if(w==='win')return g.white+' won';if(['checkmated','resigned','timeout','abandoned','lose','loss','kingofthehill','threecheck','bughousepartnerlose'].includes(w))return g.black+' won';return 'draw';};
   const gkey=(g)=>g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'');
@@ -11287,8 +11292,8 @@ function AppMain(){
     const u=String(userArg!=null?userArg:lichessUser).trim().replace(/^@/,'');
     if(!u){_E('Enter your Lichess username first.');return;}
     const _gen=acctGen(acctId('li',u));   // A1-F
-    _E('');_L(true);if(!quiet)setCcAuto(!!(opt&&opt.auto));_P('Downloading up to '+ACCT_GMAX+' games from Lichess…');
-    acctFreshMark(acctId('li',u),false);
+    _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}_P('Downloading up to '+ACCT_GMAX+' games from Lichess…');
+    acctFreshMark(acctId('li',u),false);let ok=false;
     try{
       const r=await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
       if(!r.ok)throw new Error(r.status===404?'username not found':'server '+r.status);
@@ -11300,12 +11305,12 @@ function AppMain(){
       // #432 Lichess is ONE request with max=ACCT_GMAX, so the month window cannot bind here and
       // 'months' is not reachable on this path. Fewer rows back than we asked for means the account
       // had no more to give, so nothing was cut. Swept with chess.com rather than left [R06].
-      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':'all',_gen)!==false)acctFreshMark(acctId('li',u),true); mergeGames();
+      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':'all',_gen)!==false)acctFreshMark(acctId('li',u),true); mergeGames();ok=true;
     }catch(e){const _m=String((e&&e.message)||'');   /* #550 ERR-04: told apart as chess.com's are */
       if(/username not found/.test(_m))_E('Lichess has no account called “'+u+'”. Check the spelling, or paste a PGN below.');
       else if(/no games on that account|no recent games found/.test(_m))_E('Lichess answered, but “'+u+'” has no games to fetch. Paste a PGN below to review one now.');
       else _E(fetchFailMsg('Lichess',e));}
-    _L(false);_P('');
+    _L(false);_P('');return ok;
   };
   /* #549 item (78), jobs/review-list-caps-at-about-40-games-2026-09-23 work[3] [Amber: flags/amber-549-review-load-older-games].
      LOAD OLDER GAMES. Every walk above starts at the NEWEST month and stops at ACCT_GMAX games or ACCT_GMONTHS archive entries, so
@@ -11546,26 +11551,35 @@ function AppMain(){
   const acctRefreshAll=(skip,opt)=>{
     if(followRunRef.current){if(opt&&opt.all)followAgainRef.current=true;return followRunRef.current;}
     const listed=()=>{try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');return Array.isArray(a)?a:[];}catch(e){return [];}};
-    const p=(async()=>{let sk=skip||[],cool=(opt&&opt.all)?-1:ACCT_COOL_MS;
+    const p=(async()=>{let sk=skip||[],cool=(opt&&opt.all)?-1:ACCT_COOL_MS;let res=(opt&&opt.first)||[];
       for(;;){
         await acctReady();
         const order=listed().filter(x=>x in (acctGamesRef.current||{}));
-        const _due=acctDue(order,sk,Date.now(),cool);if(_due.length){setCcRound(true);if(!sk.length&&ccAutoRef.current)setCcErr('');}   /* SP3: said in the Add games row's own line; a round over every account answers the error the opening fetch left there */
+        const _due=acctDue(order,sk,Date.now(),cool);if(_due.length){setCcRound(true);setCcNote(null);}   /* SP3: said in the Add games row's own line */
         for(const id of _due){
           if(listed().indexOf(id)<0)continue;   // removed from the Accounts sheet while an earlier walk ran
-          const user=id.slice(id.indexOf(':')+1);
-          try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true});else await fetchLichess(user,{quiet:true});}catch(e){}
+          const user=id.slice(id.indexOf(':')+1);let ok=false;
+          try{ok=await (id.startsWith('cc:')?fetchChessCom:fetchLichess)(user,{quiet:true});}catch(e){}
+          res.push([id,ok!==false]);
         }
-        if(!followAgainRef.current)break;followAgainRef.current=false;sk=[];cool=-1;
-      }})().finally(()=>{followRunRef.current=null;setCcRound(false);});
+        if(!followAgainRef.current)break;followAgainRef.current=false;sk=[];cool=-1;res=[];
+      }
+      if(res.length)acctTell(res,cool<0);})().finally(()=>{followRunRef.current=null;setCcRound(false);});
     followRunRef.current=p;return p;
   };
+  /* SP3 (batch 18, B1): WHAT A CHECK COULD NOT DO, said on the Add games row and nowhere over his list. res: [account id, did its site answer].
+     Nothing when every account answered. When none did, that he is offline or that it could not check. When some did, the ones that did not, each
+     named once a launch (an account that has closed is not news on every visit), and again when he tapped the download button himself. */
+  const acctTell=(res,asked)=>{const bad=res.filter(r=>!r[1]).map(r=>r[0]);if(!bad.length){setCcNote(null);return;}
+    if(bad.length===res.length){setCcNote({all:1,off:ctOffline()});return;}
+    const nw=asked?bad:bad.filter(id=>!ccToldRef.current[id]);nw.forEach(id=>{ccToldRef.current[id]=1;});setCcNote(nw.length?{ids:nw}:null);};
   // the download button with the box empty (either site): refresh every listed account the same way, the button busy while it runs
   const acctRefreshAsked=()=>{setCcLoading(true);Promise.resolve(acctRefreshAll([],{all:true})).catch(()=>{}).then(()=>setCcLoading(false));};
   const onReviewNow=mode==='analyze'&&!homeScreen;
-  useEffect(()=>{if(!onReviewNow)return;const cu=chessUser.trim(),lu=lichessUser.trim();const run=[],skip=[];
-    if(!gamesAutoRef.current&&(cu||lu)){gamesAutoRef.current=true;if(cu){run.push(fetchChessCom(undefined,{auto:true}));skip.push(acctId('cc',cu));}if(lu){run.push(fetchLichess(undefined,{auto:true}));skip.push(acctId('li',lu));}}   /* SP3: auto - said in the Add games row's own line while his games are on the screen, so nothing above them comes or goes */
-    Promise.all(run).catch(()=>{}).then(()=>acctRefreshAll(skip)).catch(()=>{});
+  useEffect(()=>{if(!onReviewNow){setCcNote(null);return;}const cu=chessUser.trim(),lu=lichessUser.trim();const run=[],skip=[];
+    if(!gamesAutoRef.current&&(cu||lu)){gamesAutoRef.current=true;if(cu){run.push(fetchChessCom(undefined,{auto:true}));skip.push(acctId('cc',cu));}if(lu){run.push(fetchLichess(undefined,{auto:true}));skip.push(acctId('li',lu));}}   /* SP3: auto - with his games on the screen it is said in the Add games row's own line, so nothing above them comes or goes */
+    if(run.length)setCcRound(true);
+    Promise.all(run).catch(()=>[]).then(rs=>acctRefreshAll(skip,{first:skip.map((id,i)=>[id,(rs||[])[i]!==false])})).catch(()=>{});
   },[onReviewNow]);
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
@@ -16612,22 +16626,26 @@ function AppMain(){
           {(()=>{const addOn=addOpen!==null?addOpen:(acctLoadedRef.current&&!hasStoredGames()&&!(ccGames&&ccGames.length>0));const _nA=ccAccts.length;
             /* SP3 (batch 18): WITH HIS GAMES ON THE SCREEN A CHECK IS SAID IN THIS ROW'S OWN SECOND LINE, so nothing above them comes or goes. The
                fetch of the name in the box starts by itself when Review opens, and its progress line appeared under the row: the whole list went
-               down by that line's height as he began to read and back up when the answer came. The same for the round over his accounts, for its
-               error, and for the row's fetch icon while the row is folded. With the row open, or no games on the screen yet, the progress is still
-               said in full under the row, and so is the error of a fetch he tapped. */
-            const _list=!!(ccGames&&ccGames.length>0),_inRow=_list&&(ccAuto||!addOn),_errIn=_list&&ccAuto;
-            const _progLine=!!(ccLoading&&ccProg&&!_inRow&&!olderBusy)/* olderBusy: the button he tapped says it, at the list's end */,_errLine=!!ccErr&&!_errIn;
-            const _addSub=(ccRound||(_inRow&&ccLoading&&!olderBusy))?'Checking for new games\u2026':(_errIn&&ccErr)?(ctOffline()?'Offline: saved games only':'Couldn\u2019t check for new games'):('Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):''));
+               down by that line's height as he began to read and back up when the answer came. The same for the check over his accounts, for what
+               either could not do (ccNote), and for the row's fetch icon while the row is folded. With the row open, or no games on the screen yet,
+               the progress is still said in full under the row, and so is the error of a fetch he tapped. Each has a shorter form for a narrow
+               phone or larger text (FitLine), so no word is cut; the usual line comes back when the check is over. */
+            const _list=!!(ccGames&&ccGames.length>0),_progLine=!!(ccLoading&&ccProg&&!olderBusy/* the button he tapped says that one, at the list's end */&&!(_list&&(ccAuto||!addOn))),_errLine=!!ccErr&&!(_list&&ccAuto);
+            const _say=!_list?null:(ccRound||(ccLoading&&!addOn&&!olderBusy))?['Checking for new games\u2026','Checking\u2026']:!ccNote?null
+              :ccNote.off?['You are offline','You are offline']:ccNote.all?['Couldn\u2019t check just now','Couldn\u2019t check']
+              :['Couldn\u2019t reach '+(ccNote.ids.length===1?ccNote.ids[0].slice(ccNote.ids[0].indexOf(':')+1):(ccNote.ids.length+' accounts')),ccNote.ids.length+' not reached'];
+            const _addSub='Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):'');
+            const _subSt={display:'block',fontSize:'clamp(12px,2.9vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,lineHeight:1.3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'};
             const _addTail=!!(_errLine||_progLine||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
             const _boxFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u&&ccAccts.length){acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: the box's own Fetch and Enter, the same */
             const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);if(ccAccts.length)acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: an empty box with accounts listed refreshes every one of them */
             return(
           <div style={{ /* no data-ct on this box or its body: gates 177/178 name the fields inside by their nearest hook, and their pins name them without one */background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
             <div data-ct="add-games" style={{display:'flex',alignItems:'center',gap:6,minHeight:44}}>
-              <button data-ct="add-games-toggle" onClick={()=>setAddOpen(!addOn)} aria-expanded={addOn?'true':'false'} aria-label={'Add games: '+_addSub} style={{flex:'1 1 0',minWidth:0,display:'flex',alignItems:'center',minHeight:44,padding:0,background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:'inherit'}}>
+              <button data-ct="add-games-toggle" onClick={()=>setAddOpen(!addOn)} aria-expanded={addOn?'true':'false'} aria-label={'Add games: '+(_say?_say[0]:_addSub)} style={{flex:'1 1 0',minWidth:0,display:'flex',alignItems:'center',minHeight:44,padding:0,background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:'inherit'}}>
                 <span style={{flex:1,minWidth:0}}>
                   <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:1.2}}>Add games</span>
-                  <span data-ct="add-games-sub" style={{display:'block',fontSize:'clamp(12px,2.9vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,lineHeight:1.3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_addSub}</span>
+                  {_say?<FitLine ct="add-games-sub" long={_say[0]} short={_say[1]} w={vp.w+':'+_say[0]} style={_subSt}/>:<span data-ct="add-games-sub" style={_subSt}>{_addSub}</span>}
                 </span>
               </button>
               <button data-ct="add-games-fetch" onClick={_rowFetch} disabled={ccLoading} aria-label="Fetch games" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,height:44,minHeight:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'\u2026':(<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>)}</button>
@@ -17214,7 +17232,12 @@ function AppMain(){
                   that an element below the fold is unreachable only when no scrollable ancestor can bring it
                   on screen. Gate 73's own B6c already proves one can. B6c is therefore left exactly as it
                   is: it was already the right assertion, and this build does not touch it. */}
-              <div ref={glistRef} data-ct="glist-box" style={{display:'flex',flexDirection:'column',gap:10}}>{/* #553 B1: no height cap and no scroller of its own - the page scrolls (card 69) */}
+              <div ref={glistRef} data-ct="glist-box" style={{position:'relative',display:'flex',flexDirection:'column',gap:10}}>{/* #553 B1: no height cap and no scroller of its own - the page scrolls (card 69) */}
+              {/* SP3 (batch 18, B1): NEW GAMES CAME IN WHILE HE WAS DOWN THE LIST. They are stored and wait (glOffer). This says how many; a tap goes to the
+                  top and shows them, and it goes by itself when he gets there. It stands over the top edge of the list, or of the screen once that
+                  edge is scrolled away (sticky, in a layer of its own that takes no room), so it moves no card and never covers the Add games row. */}
+              {glNew>0&&(<div data-ct="glist-new" role="status" aria-live="polite" style={{position:'absolute',left:0,right:0,top:6,bottom:0,zIndex:3,pointerEvents:'none'}}><div style={{position:'sticky',top:'calc(max('+safeTop+'px, env(safe-area-inset-top,0px)) + 8px)',display:'flex',justifyContent:'center'}}>
+                <button onClick={()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;const w=glWaitRef.current;if(w)glPut(w);else glSay(0);}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),borderRadius:22,padding:'0 18px',pointerEvents:'auto'}}>{glNew+(glNew===1?' new game':' new games')}</button></div></div>)}
               {liveOn&&liveSecEl()}{/* batch 14: the games in progress, at the top of the games box (liveSecEl) */}
               {/* batch 13, jobs/review-depth-per-game-on-the-new-game-card-2026-11-15 (2) and (3), his round-6 card ("Yes, this is good. Thanks.", 15 Nov
                   2026; decisions/the-game-card-has-three-rows-and-the-games-list-gets-search-and-filter-2026-11-15): THREE ROWS ON FOUR EQUAL COLUMNS.
@@ -17234,7 +17257,7 @@ function AppMain(){
                   Import box already has) the card's padding above and below is 8 and its rows are 4 apart, so the fixed page's games box
                   (about 120px at 320x568) still holds one whole game with the next one starting (gate 164, TC-INV-08w). */}
               {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=outcomeBadge(info.code);const _k=gkey(g);const st=gameStatsRef.current[_k];
-                const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=g.date?new Date(g.date).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';const _split=!!st&&st.best!=null&&st.grt!=null;const _mut='rgba(255,255,255,.6)';
+                const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=g.date?glDay(g.date):'';const _split=!!st&&st.best!=null&&st.grt!=null;const _mut='rgba(255,255,255,.6)';
                 const _mv=[['bril','!!','#7be9f7','34,211,238',st?(st.bril||0):null,'brilliant'],['best','★','#7fdc7f','111,214,111',_split?st.best:null,'best'],['great','!','#93b9f3','93,147,232',_split?st.grt:null,'great'],['blun','??','#f49b92','236,92,78',st?(st.blun||0):null,'blunders']];
                 const _open=()=>pickCcGame(g);const _acct=g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
                 const _tc=g.tc?tcLabel(/^correspondence$/i.test(g.tc)?'daily':g.tc):'';   /* Lichess's 'correspondence' is the game Chess.com calls 'daily'; at 15px the long word does not fit the middle of row 2 beside the button at 375 or at 320, so the card says Daily for both */
@@ -19310,9 +19333,6 @@ function AppMain(){
           </div>
         </div>);})()}
       {((!libReady&&!homeScreen&&mode==='learn')||libWait)&&(<div data-ct="lessons-wait" role="status" aria-live="polite" style={{position:'fixed',inset:0,zIndex:465,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(13,16,21,.94)',color:'rgba(255,255,255,.82)',fontSize:15,fontWeight:700,letterSpacing:.2}}>Loading the lessons…</div>)}{/* batch 17 SP1: the lesson library arrives after Home's first paint; until it has, a lesson screen says so (a short wait, under the tab bar) instead of drawing an empty list */}
-      {/* SP3 (batch 18, B1): new games came in while he was down the list. They are stored and wait (glOffer); one tap goes to the top and shows them */}
-      {glNew>0&&_glistOn&&!homeScreen&&(<div role="status" aria-live="polite" style={{position:'fixed',left:'50%',transform:'translateX(-50%)',top:'calc(max('+safeTop+'px, env(safe-area-inset-top,0px)) + 8px)',zIndex:460}}>
-        <button data-ct="glist-new" onClick={()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;const w=glWaitRef.current;if(w)glPut(w);else glSay(0);}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),borderRadius:22,padding:'0 18px'}}>{glNew+(glNew===1?' new game':' new games')}</button></div>)}
       {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
       {/* #394 (kunal-lesson-footer-icons-small): THE BOXES WERE NEVER THE PROBLEM, THE GLYPHS WERE.
           Measured off his screenshot (1125x2436, 2.616 px/pt, so pt == CSS px): the five buttons are 50.5pt
