@@ -3282,6 +3282,14 @@ As a signed-in player, whatever I change reaches my account within seconds while
 - If my saved cards cannot be read when the app opens, my account gives them back instead of losing them too. (TC-AC11l)
 - When the phone is full and a change cannot be saved, the app says so. (TC-AC11j)
 - Nothing I have saved is changed by the repair; the one item the old versions left in the store is taken out. (TC-AC11b, TC-AC11c)
+*Extended in the same batch, jobs/the-account-sync-comes-to-rest-and-never-changes-a-game-in-front-of-him-2026-12-23 (AC12), from the run's final read: with every change sent and every send reading the account first, the app could go round for ever on its own, and a change from the other phone could land in the middle of a game. The rules are in claude/agents/ACCOUNT-MERGE-RULES.md.*
+- Left alone, the app looks at my account once and is quiet; whatever goes wrong, it stops after four backups until I touch it, and what waited goes up when I open it again. (TC-AC12b, TC-AC12h, TC-AC12j, TC-AC12k)
+- My phone and my account hold the same, and where both changed something the later change stands, a thing I took away included. (TC-AC12c, TC-AC12d, TC-AC12f, TC-AC12i)
+- I follow at most eight accounts, the same eight on both my phones, and my own is never the one that goes. (TC-AC12e)
+- A setting or a plan that cannot be read when the app opens comes back from my account. (TC-AC12g)
+- A change from my other phone never moves the game, the drill or the list in front of me; it is there when I leave that screen, or come back to the app. (TC-AC12m, TC-AC12o, TC-AC12t, TC-AC12u to x)
+- A game keeps its own opponent and strength; the level I reached stays mine, on both phones. (TC-AC12m, TC-AC12n, TC-AC12p, TC-AC12q, TC-AC12s)
+- A username box I have emptied stays empty until I type. (TC-AC12y)
 ### US-R284 Signing out leaves my phone's own settings as they are
 *Added in batch 18 (#557, builder seat B2), jobs/signing-out-keeps-the-devices-own-settings-2026-12-23 (AC10): Kunal's pick B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes in this batch), from findings A7-07 and A7-14 - "Where the evaluation bar sits, the size of the evaluation graph and the coach's look stay through Sign out, Delete account and a change of account, as sound, colours, pieces and style do. The style picker ticks the style the app is drawing." Until then the three went back to how the app comes, and two of them are kept on the phone alone, so they never came back.*
 As a player signing out, deleting my account or letting someone else sign in on my phone, the way the app looks and sounds stays as I set it, and only what belongs to my account goes.
