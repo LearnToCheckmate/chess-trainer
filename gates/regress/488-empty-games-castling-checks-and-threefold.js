@@ -27,6 +27,7 @@
 //
 // WHERE python chess's ANSWERS COME FROM: gates/fixtures/488-moves-by-python-chess.json, written once by python chess 2.0.0 (board.san for every legal move;
 // board.is_repetition(3) after every ply). The gate needs no python. The audit did not list its 29 positions; its own game is among these.
+// The opposite mistake, a rule that drops every such square, was tried by hand (23 Dec 2026): the fourth line reads ply 12 where python chess says 13.
 // LIMITS: online games are not driven (an online game that ends before a move is the service's to settle). The strength is read off the bar and ct_elo.
 const L=require('../lib');
 const P=require('../drive/play');

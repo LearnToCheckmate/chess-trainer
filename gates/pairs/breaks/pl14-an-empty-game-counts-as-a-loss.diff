@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0c91387..738b7d1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12919,5 +12919,5 @@ function AppMain(){
+     const st=getStatus(game);if(st==='checkmate'||st==='stalemate')return;
+     const loser=opponent==='computer'?pColor:game.turn;
+-    setThinking(false);setPreMv(null);{const _pe=noMoveYet?{reason:'off'} /* PL14 */:{reason:'resign',winner:opp(loser)};playEndRef.current=_pe;setPlayEnd(_pe);}   /* #547 item (181) */setClock(c=>({...c,run:false}));
++    setThinking(false);setPreMv(null);{const _pe={reason:'resign',winner:opp(loser)};playEndRef.current=_pe;setPlayEnd(_pe);}   /* #547 item (181) */setClock(c=>({...c,run:false}));
+   };
+ 
