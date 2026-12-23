@@ -77,7 +77,12 @@ const shut=async(b)=>{try{await b.tapCt('net-ask-no',300);}catch(e){}};
 const BUSY=/Asking (Chess|Lichess)|Downloading up to|Reading the board|Still reading|Opening sign-in|Creating game|Joining…|Finding an opponent|Connecting…|Sending request|Turning on nearby|Finding players|Checking for new games|Loading…/;
 const TILE={friends:/Friends$/,nearby:/Play nearby$/,tourney:/Tournaments$/};
 const newGame=async(b)=>{await b.home();await b.tile('Play');await b.settle(500);};
-const account=async(b)=>{await b.home();await b.page.locator('button[title="Sign in"],button[title="Account"]').first().click({timeout:5000});await b.settle(500);};
+// Home from the New game sheet by its own house. b.home() ends in a reload where that takes long, and with no connection and no worker a reload is the end of the page; what stands in the way is said
+const account=async(b)=>{const house=b.page.locator('[data-ct="setup-home"]').last(),me=b.page.locator('button[title="Sign in"],button[title="Account"]').first();
+  if(await house.isVisible().catch(()=>false)){let why='';try{await house.click({timeout:4000});}catch(e){why=String(e&&e.message||e).replace(/\s+/g,' ').slice(0,500);}
+    if(!(await until(b,6000,()=>me.isVisible()))){const at=await b.page.evaluate(()=>{const h=document.querySelector('[data-ct="setup-home"]');if(!h)return 'no house';const r=h.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [r.left,r.top,r.width,r.height].map(Math.round).join(',')+' '+(x?x.outerHTML.slice(0,160):'nothing')+' | '+document.body.innerText.replace(/\s+/g,' ').slice(0,120);});throw new Error('Home did not come from the New game sheet: '+why+' '+at);}}
+  else await b.home();
+  await me.click({timeout:5000});await b.settle(500);};
 const GOOGLE=/^\s*(G\s*)?Sign in with Google\s*$/;const google=(b)=>b.page.locator('button',{hasText:GOOGLE}).last().click({timeout:5000});
 // ── the account's four files, answered here (gate 435's way): an account kept on the device is signed in as soon as they are in ──
 const GS='https://www.gstatic.com/firebasejs/10.12.2/',UID='u-gate-513',NAME='Gate Player';
