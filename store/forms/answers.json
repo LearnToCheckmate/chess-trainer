@@ -1592,7 +1592,7 @@
       [
        "code",
        "chess.jsx",
-       "total===0?'Start training':'Train next puzzle'",
+       "data-ct=\"pz-train\"",
        "Puzzles"
       ],
       [

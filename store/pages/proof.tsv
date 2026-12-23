@@ -89,6 +89,7 @@ only-imported	code	chess.jsx	const acctRefreshAll=(skip,opt)=>{	fetched again fr
 only-pasted	code	chess.jsx	const PASTE_K='ct_pasted'	kept on the device
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
+only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
 only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
@@ -226,7 +227,7 @@ svc-stun	code	chess.jsx	const VC_ICE=[{urls:['stun:stun.l.google.com:19302','stu
 svc-chess	code	chess.jsx	Promise.all(run).catch(()=>[]).then(rs=>acctRefreshAll(skip,	each time Review opens
 svc-chess	code	chess.jsx	const r=await fetch('https://api.chess.com/pub/player/'+encodeURIComponent(String(user).toLowerCase()));	a player's country
 svc-chess	code	chess.jsx	const r=await fetch('https://lichess.org/api/user/'+encodeURIComponent(user));	a player's country
-svc-chess	code	chess.jsx	const r=await fetch('https://lichess.org/api/puzzle/daily');	online puzzles
+svc-chess	code	chess.jsx	('https://lichess.org/api/puzzle/daily')	online puzzles
 svc-youtube	code	chess.jsx	{showVideo&&(<div style={{marginTop:8,position:'relative'	the frame is drawn only when he opens the video
 svc-stripe	code	index.html	if(url) window.location.assign(url); else throw new Error('no-portal-url');	Manage subscription opens Stripe's page
 svc-gemini	code	functions/index.js	const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +	the server asks
