@@ -40,7 +40,9 @@
 //          Review counts the new day's cards when he comes back to it.
 //  TC-DR7p a card finished with the review's second move is still due, also after he has looked back at it from the next card.
 //  TC-DR7q THE ROW AT EVERY SIZE, with 3 and with 128 cards due: the name and the count are whole inside the row's card, the count on one line, 12 points or more,
-//          under the name; the card is as tall as the Brilliant card beside it, 44 or more, inside the screen.
+//          under the name; the card is as tall as the Brilliant card beside it, 44 or more, inside the screen; and that card holds its own name too. RED on the tree of the
+//          first whole run (bundle 32f2ea9a3ca2, 115 pass, 2 fail): at 568x320 the list's column is 246 wide, and beside the icon square a card of 119 had 57 for its
+//          words, so the name ran 4.8 past the card's right edge and '128 due today' 18.7, over the card beside it. The pair drops its icon squares there now, as it did under 360 wide.
 // KNOW ITS LIMIT: headless DejaVu, not his fonts: the count's fit is measured in a face wider than his phone's. Two real phones are not driven: the account is read
 // at the merge the app runs (TC-DR7e). The server's clock is not asked, by design: the date is the phone's own.
 // CT_G464_BLOCKS=<node,days,after,clock,end,sizes> and CT_G464_GEOS=<a,b> narrow the run (a scoped run is never the whole gate). 'after' (day 14 on) goes on from the list
@@ -269,11 +271,12 @@ L.run(async()=>{
     const tag=geo;const b=await L.launch(L.geoOpts({geo,dev:false,name:'b464-size-'+geo,store:STORE}));await b.ctx.addInitScript(CLOCK);await b.open();const on=opener(b);
     for(const want of [3,128]){
       if(want===128)await b.page.evaluate(v=>localStorage.setItem('ct_mymistakes',v),JSON.stringify(MANY));
-      const r=await on(0);if(want===3&&(geo==='kunal761'||geo==='w761h375'))await b.shot('dr7-review-3-due-'+geo);
+      const r=await on(0);if(want===3&&(geo==='kunal761'||geo==='w761h375'))await b.shot('dr7-review-3-due-'+geo);if(want===128&&geo==='w568h320')await b.shot('dr7-review-128-due-'+geo);
       if(want===3)L.note(tag+': the game cards under the row stand at '+r.rows.map(x=>x.join('..')).join(', ')+', the tab bar at '+r.tab+' (gates 182 and 389 hold how many start above it)');
       const t=r.tile,q=r.dueP,nm=t&&t.p.find(x=>x.t==='Practice your mistakes');const inT=(x)=>!!x&&x.r.l>=t.l-0.5&&x.r.r<=t.r-4&&x.r.t>=t.t+0.5&&x.r.b<=t.b-0.5;
       L.say(!!t&&!!r.bril&&r.due===want,tag+': TC-DR7q DENOMINATOR with '+want+' cards due the row says "'+want+' due today" beside the Brilliant card (read: '+r.due+')',{tile:!!t,bril:!!r.bril,due:r.due,saved:r.saved.length});
       L.say(!!t&&!!q&&inT(nm)&&inT(q)&&q.lines===1&&q.fs>=12&&nm.fs>=12&&q.r.t>=nm.r.b-1.5,tag+': TC-DR7q '+want+' due: the name and the count are whole inside the card, the count on one line of '+(q&&q.fs)+' points under the name (the count '+(q&&[q.r.l,q.r.t,q.r.r,q.r.b].map(v=>v.toFixed(1)).join(' '))+' in '+(t&&[t.l,t.t,t.r,t.b].map(v=>v.toFixed(1)).join(' '))+')',{name:nm,due:q});
+      const k=r.bril,kn=k&&k.p.find(x=>/ brilliant moves$/.test(x.t));if(want===128)L.say(!!kn&&kn.r.l>=k.l-0.5&&kn.r.r<=k.r-4&&kn.r.t>=k.t+0.5&&kn.r.b<=k.b-0.5,tag+': TC-DR7q the card beside it holds its own name too: "'+(kn&&kn.t)+'" '+(kn&&[kn.r.l,kn.r.r].map(v=>v.toFixed(1)).join(' to '))+' in '+(k&&[k.l,k.r].map(v=>v.toFixed(1)).join(' to ')),{name:kn,card:k&&[k.l,k.t,k.r,k.b]});
       L.say(!!t&&!!r.bril&&Math.abs(t.t-r.bril.t)<=1&&Math.abs(t.h-r.bril.h)<=1&&t.h>=44&&t.l>=0&&r.bril.r<=r.vw+0.5&&(t.r<=r.bril.l+0.5),tag+': TC-DR7q '+want+' due: one row of two cards of one height ('+(t&&t.h.toFixed(1))+' and '+(r.bril&&r.bril.h.toFixed(1))+'), side by side, inside the screen',{t:t&&[t.l,t.t,t.r,t.b],b:r.bril&&[r.bril.l,r.bril.t,r.bril.r,r.bril.b]});
     }
     L.say(b.errs.length===0,tag+': TC-DR7 zero app errors',b.errs.slice(0,3));await b.close();
