@@ -113,6 +113,12 @@ const checkers=p=>{const k=find(p.board,'k',p.turn)[0];return attackers(p.board,
 const mover=(p,m)=>p.board[m.fr][m.fc];
 const target=(p,m)=>p.board[m.tr][m.tc];
 const to=m=>sqn(m.tr,m.tc), from=m=>sqn(m.fr,m.fc);
+// RE-KEYED batch 18 PZ19 (the app audit's A8-14): a reply spelt as the move it answers is said by its piece now - "Nxe5 hangs the knight: the knight on c6 takes back" - and read back here
+// into its notation by this gate's own legal moves, so every check below stands as it is. a the board after the wrong move m. A line that still spells the two the same is given back
+// marked, so it fits none of the known forms.
+const paren=(T,a,m)=>{const x=/^(\S+) (allows mate|hangs the \w+): the (\w+) on ([a-h][1-8]) takes back\. Try again\.$/.exec(T||'');const N={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+  if(!x){const y=/^(\S+) .*\((\S+)\)\. Try again\.$/.exec(T||'');return y&&y[1].replace(/[+#]+$/,'')===y[2].replace(/[+#]+$/,'')?T+' [the reply is spelt as the move]':T;}
+  const r=legal(a).find(z=>from(z)===x[4]&&to(z)===to(m)&&N[mover(a,z).t]===x[3]);return r?(x[1]+' '+x[2]+' ('+san(a,r)+'). Try again.'):T;};
 const movesOf=(p,t)=>legal(p).filter(m=>mover(p,m).t===t);
 const hits=(p2,m,s)=>{const [r,c]=rc(s);return attackers(p2.board,r,c,opp(p2.turn)).some(a=>a.r===m.tr&&a.c===m.tc);};   // after m, does the moved piece attack s
 const sans=(p,ms)=>ms.map(m=>san(p,m));
@@ -333,7 +339,7 @@ L.run(async()=>{
       if(i===0)L.say(hasFn,g+'TC-R246f PRECONDITION gates/engine-extract.js exports the shipped tacWrongLine (chess.jsx md5 '+E.SOURCE_MD5+')',typeof E.tacWrongLine);
       const fn=(m)=>{try{return hasFn?E.tacWrongLine(row,p,m.fr,m.fc,m.tr,m.tc):null;}catch(e){return 'THREW '+(e&&e.message||e);}};
       {const fBare=[],fMate=[],fWrong=[];let fM=0,fH=0,fN=0;
-        for(const m of wrongs){const S=san(p,m),T=fn(m);const a=mk(p,m);const mr=(st(a)==='playing'||st(a)==='check')?legal(a).find(x=>isMate(mk(a,x))):null;let mm;
+        for(const m of wrongs){const S=san(p,m),a=mk(p,m),T=paren(fn(m),a,m);const mr=(st(a)==='playing'||st(a)==='check')?legal(a).find(x=>isMate(mk(a,x))):null;let mm;
           if(T==null||T===''||T===BARE){fBare.push(S+' -> '+JSON.stringify(T));continue;}
           if(mr){if((mm=/^(\S+) allows mate \((\S+)\)\. Try again\.$/.exec(T))&&mm[1]===S&&(()=>{const r=legal(a).find(x=>san(a,x)===mm[2]);return !!r&&isMate(mk(a,r));})())fM++;else fMate.push(S+' (a reply mates: '+san(a,mr)+') -> '+T);continue;}
           if(/allows mate/.test(T)){fWrong.push(S+' (no reply mates) -> '+T);continue;}
@@ -348,8 +354,8 @@ L.run(async()=>{
       const moreCheck=(S,s)=>{const M=s.more;if(!M){moreBad.push(S+': no line read');return;}if(M.scrolls)nScroll++;
         if(!(M.whole||(M.scrolls&&M.last)))moreBad.push(S+': the line is not whole in its bubble and does not scroll to its last word '+JSON.stringify(M));else if(M.overBoard)moreBad.push(S+': the bubble is over the board '+M.box);
         if(M.mask||M.sliver.length)sliverBad.push(S+': '+(M.mask?'the box fades; ':'')+M.sliver.join('; '));};
-      for(const m of wrongs){await click(b,from(m));await click(b,to(m));s=await readTac(b);const T=s.wrong,S=san(p,m);let mm;
-        if(hasFn){const F=fn(m);if(T!==F)drift.push(S+': screen '+JSON.stringify(T)+' function '+JSON.stringify(F));}
+      for(const m of wrongs){await click(b,from(m));await click(b,to(m));s=await readTac(b);const T=paren(s.wrong,mk(p,m),m),S=san(p,m);let mm;
+        if(hasFn){const F=fn(m);if(s.wrong!==F)drift.push(S+': screen '+JSON.stringify(s.wrong)+' function '+JSON.stringify(F));}
         if(T==null||T===''||T===BARE){bare.push(S+' -> '+JSON.stringify(T));continue;}
         if(s.wrongIn!==true)cut.push(S+' ('+s.wrongH+' in a box of '+s.boxH+')');maxH=Math.max(maxH,s.wrongH||0);
         if(s.wrongFs!=null){minFs=Math.min(minFs,s.wrongFs);if(s.wrongFs<s.boxFs-0.01)shrunk.push(S+' '+s.wrongFs+'px');if(s.wrongFs<11.5+0.01)tiny.push(S+' '+s.wrongFs+'px');}

@@ -1,0 +1,122 @@
+{
+ "job": "older-lesson-notes-that-do-not-match-their-boards-are-corrected-2026-12-23",
+ "about": "LS28 (#557, batch 18 B11; the lessons reader of the final read, 23 Dec 2026). 98 texts of lessons.js said what their board does not show and are mended with the smallest change of words. Gate 526 reads, in Node, every note with the board before and after its move, and the cards' own texts with the boards of their lesson: pins (a man is pinned when his king, his queen or a dearer man stands right behind him), forks, hits, men on squares, files, counts, named moves, symmetrical structures and forced moves. One situation a reader; each break puts one of the old wordings back and must be red in its reader alone.",
+ "gate": "gates/regress/526-lesson-notes-say-what-the-board-shows.js",
+ "checks": [
+  "TC-LS28-(0[1-9]|10) "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "pins",
+   "match": "^TC-LS28-02 "
+  },
+  {
+   "name": "forks",
+   "match": "^TC-LS28-03 "
+  },
+  {
+   "name": "hits",
+   "match": "^TC-LS28-04 "
+  },
+  {
+   "name": "men",
+   "match": "^TC-LS28-05 "
+  },
+  {
+   "name": "files",
+   "match": "^TC-LS28-06 "
+  },
+  {
+   "name": "counts",
+   "match": "^TC-LS28-07 "
+  },
+  {
+   "name": "moves",
+   "match": "^TC-LS28-08 "
+  },
+  {
+   "name": "structures",
+   "match": "^TC-LS28-09 "
+  },
+  {
+   "name": "cards",
+   "match": "^TC-LS28-10 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-pin-with-his-own-pawn-behind",
+   "patch": "breaks/526-a-pin-with-his-own-pawn-behind.diff",
+   "why": "the tree before: 4...Bg4 of the Chigorin pins a knight that has its own pawn on e2 behind it",
+   "mustFailIn": [
+    "pins"
+   ]
+  },
+  {
+   "name": "a-fork-of-one-knight",
+   "patch": "breaks/526-a-fork-of-one-knight.diff",
+   "why": "the tree before: 5.d4 of the Halloween Gambit forks one knight",
+   "mustFailIn": [
+    "forks"
+   ]
+  },
+  {
+   "name": "a-hit-that-is-none",
+   "patch": "breaks/526-a-hit-that-is-none.diff",
+   "why": "the tree before: 10.Nc3 of the Milner-Barry Gambit hits a queen on d4 that it does not look at",
+   "mustFailIn": [
+    "hits"
+   ]
+  },
+  {
+   "name": "the-queen-that-is-a-bishop",
+   "patch": "breaks/526-the-queen-that-is-a-bishop.diff",
+   "why": "the tree before: Legal's Mate has Black's queen on d1, where his bishop stands",
+   "mustFailIn": [
+    "men"
+   ]
+  },
+  {
+   "name": "an-open-file-with-a-pawn-of-each",
+   "patch": "breaks/526-an-open-file-with-a-pawn-of-each.diff",
+   "why": "the tree before: 3...Qf6 of the Latvian Gambit eyes an open f-file with a pawn of each side on it",
+   "mustFailIn": [
+    "files"
+   ]
+  },
+  {
+   "name": "two-pawns-down-called-one",
+   "patch": "breaks/526-two-pawns-down-called-one.diff",
+   "why": "the tree before: 6.O-O of the Cunningham is a pawn down where White has six pawns and Black eight",
+   "mustFailIn": [
+    "counts"
+   ]
+  },
+  {
+   "name": "a-move-with-the-wrong-number",
+   "patch": "breaks/526-a-move-with-the-wrong-number.diff",
+   "why": "the tree before: 3...d5 of the Vienna Game names 4...exf4, which is Black's third move",
+   "mustFailIn": [
+    "moves"
+   ]
+  },
+  {
+   "name": "forced-with-three-moves-to-choose",
+   "patch": "breaks/526-forced-with-three-moves-to-choose.diff",
+   "why": "the tree before: 7...Kxg6 of the Tennison Gambit is called forced with three legal moves",
+   "mustFailIn": [
+    "structures"
+   ]
+  },
+  {
+   "name": "the-plan-gives-him-an-extra-piece",
+   "patch": "breaks/526-the-plan-gives-him-an-extra-piece.diff",
+   "why": "the tree before: the plans of the Traxler's 5.Bxf7+ line tell Black to keep an extra piece he does not have",
+   "mustFailIn": [
+    "cards"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

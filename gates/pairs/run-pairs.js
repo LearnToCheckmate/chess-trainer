@@ -255,4 +255,4 @@ function main(){
   process.stdout.write(txt);process.exit(all?0:1);
 }
 if(require.main===module)main();
-module.exports={loadJob,runJob,judge,shortReport,writeReport,EXPECT,evalExpect};
+module.exports={loadJob,runJob,judge,shortReport,writeReport,EXPECT,evalExpect,mkTree,rmTree,build,runGate};   // the last four for gates/pairs/control-records.js (batch 18 QA49)

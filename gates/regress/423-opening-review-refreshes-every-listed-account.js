@@ -78,6 +78,7 @@ L.run(async()=>{
     const c4=await round(b,hits,h,1);
     L.say(tapped&&each1(c4),tag+'-d inside 5 minutes of that, the Add games row\'s download button with the box empty refreshes all three '+JSON.stringify(c4),{tapped,c4});
     await b.settle(1500);h=hits.length;const inBtn=b.page.locator('[data-ct="import-fetch"]').first();let tapped2=false;
+    if(!(await inBtn.count())||!(await inBtn.isVisible()))await b.tapCt('add-games-toggle',500);   // RV70: the row's own button no longer opens the panel, so he opens it here
     if(await inBtn.count()&&await inBtn.isVisible()){const v=await b.page.evaluate(()=>{const i=[...document.querySelectorAll('input')].find(x=>/username/i.test(x.placeholder||''));return i?i.value:null;});
       if(v==='')  {await inBtn.scrollIntoViewIfNeeded().catch(()=>{});await inBtn.click().catch(()=>{});tapped2=true;}}
     const c5=await round(b,hits,h,1);

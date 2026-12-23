@@ -1,0 +1,34 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--48",
+ "about": "QA49 (batch 18, B17), the final read's T4: gate 48's 'the whole note is laid out UNCLIPPED' compared the text's height with its scroll place plus its box after a script had scrolled it to its end, and 'at least as much text as the box' compared the text with itself. The first asks for a box a finger can scroll and the last character inside what shows; the second holds the text to the lesson's own note (lessons.js). Read where the long note overflows its bubble (320x568).",
+ "gate": "gates/regress/48-lesson-flow.js",
+ "checks": [
+  "and in the sheet the whole note is laid out UNCLIPPED",
+  "the sheet carries at least as much text as the box"
+ ],
+ "situations": [
+  {
+   "name": "small",
+   "match": "^se: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-lesson-bubble-cannot-be-scrolled",
+   "patch": "breaks/qa49-48-the-lesson-bubble-cannot-be-scrolled.diff",
+   "why": "the lesson bubble's text is cut where it should scroll (overflow hidden): a script can still move it, a finger cannot",
+   "mustFailIn": [
+    "small"
+   ]
+  },
+  {
+   "name": "the-lesson-bubble-drops-the-notes-end",
+   "patch": "breaks/qa49-48-the-lesson-bubble-drops-the-notes-end.diff",
+   "why": "the bubble holds the first 210 characters of the note and nothing says that there is more",
+   "mustFailIn": [
+    "small"
+   ]
+  }
+ ],
+ "timeoutSec": 3000
+}
