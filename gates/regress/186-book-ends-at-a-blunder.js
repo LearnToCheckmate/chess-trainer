@@ -103,7 +103,7 @@ async function review(geo,name,pgn){
   await b.settle(380);
   const walk=[];const seen={};const sheets=[];
   for(let i=0;i<12;i++){const before=await b.page.evaluate(MOVENO);
-    await b.page.locator('[aria-label="Next move"]').first().click({timeout:6000}).catch(()=>{});
+    if(!(await b.page.locator('[aria-label="Next move"]').first().isDisabled().catch(()=>false)))/* batch 18 RV61: switched off at the end - a click would wait for it */ await b.page.locator('[aria-label="Next move"]').first().click({timeout:6000}).catch(()=>{});
     /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened after each step (it stays up once open), none at ply 0, which has no grade */
     sheets.push(await gsOpen(require('../drive/review'),b));
     await b.page.waitForTimeout(150);let mv=await b.page.evaluate(MOVENO);

@@ -144,8 +144,10 @@ async function ensureReview(b,which){
 async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"],[data-ct="rev-side-slot"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}
 // #550 a21: the streamlined review's toolbar is Back, Analyze, Key move, Forward - First move and Last move live in the more sheet
 // (data-ct rev-sheet-nav). A visible titled button is tapped where there is one; otherwise the sheet is opened and its button tapped.
-async function navTap(b,title){const v=b.page.locator('button[title="'+title+'"]:visible');if(await v.count()){await v.last().click();return;}
-  await b.tapCt('rev-more',400);await b.page.locator('[data-ct="rev-sheet-nav"] button[title="'+title+'"]').click();}
+// batch 18 RV61: First at the start and Last at the last move are switched off (disabled), and a click waits for a disabled button until it times out: the position asked for is the one on
+// screen then, so nothing is tapped.
+async function navTap(b,title){const v=b.page.locator('button[title="'+title+'"]:visible');if(await v.count()){if(await v.last().isDisabled())return;await v.last().click();return;}
+  await b.tapCt('rev-more',400);const s=b.page.locator('[data-ct="rev-sheet-nav"] button[title="'+title+'"]');if(await s.isDisabled()){await closeSheet(b);return;}await s.click();}
 // ply n of the current review: 0 = first, the strip's n-th move span otherwise (title buttons for first/last)
 // #554 q19 C: a gate that reads the move's grade row, its explanation, the engine line or the best-move chips (all in the grade sheet on an
 // upright phone now) calls keepGradeOpen(true) once; goPly and startReview then leave that sheet up after they land. Off by default, so a gate

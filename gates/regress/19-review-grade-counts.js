@@ -340,7 +340,7 @@ async function runFixture(geo,name,pgn,acc){
   let visited=0,last=null,forced=0;const sheetSteps=[];
   for(let i=1;i<=n+2;i++){
     const mvBefore=await b.page.evaluate(MOVENO);
-    await b.page.locator('[aria-label="Next move"]').first().click({timeout:6000}).catch(()=>{});
+    if(!(await b.page.locator('[aria-label="Next move"]').first().isDisabled().catch(()=>false)))/* batch 18 RV61: switched off at the end - a click would wait for it */ await b.page.locator('[aria-label="Next move"]').first().click({timeout:6000}).catch(()=>{});
     sheetSteps.push(await gsOpen(require('../drive/review'),b));   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); it stays up once open, none at ply 0 */
     await b.page.waitForTimeout(150);
     let mv=await b.page.evaluate(MOVENO);
