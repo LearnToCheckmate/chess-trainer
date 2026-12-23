@@ -1,5 +1,5 @@
 // gates/regress/161-sw-slow-line-serves-cache.js - ON A SLOW LINE THE SERVICE WORKER SERVES THE CACHED APP AFTER 3 s. TC-R222o..t, US-R154;
-// TC-SP4A-1..8 (#557): the 3 s counts the WHOLE FILE.
+// TC-SP4A-1..9 (#557): the 3 s counts the WHOLE FILE.
 //
 // WHY [#550 helper B; jobs/errors-offline-check-2026-11-12, whatIsLeft "ERR-09 has no gate"]. ERR-09 (bcc4eff): on a slow line a returning
 // player waited the whole 9 s download of app.js with a copy in the cache. sw.js now still asks the network first, but serves the cached copy
@@ -26,6 +26,8 @@
 //  TC-SP4A-6 the network's file comes in time and the phone has no room to store it: the network's file is served all the same.
 //  TC-SP4A-7 the same wait covers lessons.js and opening the page; an error answer (503) is still passed on at once.
 //  TC-SP4A-8 a file outside app code (an icon) is still served from the cache at once, with no request.
+//  TC-SP4A-9 nothing new - the network's answer carries the cached copy's ETag: the cached copy is served at that answer (0.1 s), however long the
+//            file itself would take, and nothing is stored again (a W/ in front is the same tag); another ETag, or none, still waits for the whole file.
 // CONTROL-RECORD: 54d9a51 2026-11-14 total=7 red=2 scope=env:CT_SW=sw.js@21494ed how=[sha re-pointed from c95453c, the tree the run used, at which the gate did not exist: 54d9a51 is the commit that added this gate, its L.say lines are identical to today's, and sw.js is byte-identical between c95453c and 54d9a51 (only chess.jsx differs, by cfbae1a). Scope repaired #550 test-system helper B: written 'env:CT_SW=<sw.js at 21494ed>', with spaces, which made the line unparsable] #550 helper B: sw.js before ERR-09 (21494ed, no fallback timer) - TC-R222o2 (no FRESH_WAIT_MS) and TC-R222p (never served while the network hangs, still waiting at 3700 ms) red; the denominator, q, r, s and t green. On the tree's sw.js 7 of 7 green
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -46,7 +48,7 @@ function load(netPlan,cached,opt){
   return {listeners,puts,store,wait:ctx.__wait};
 }
 // a response whose last byte arrives when `whole` settles (at once unless given); its readers settle or break with it, as a real body's do
-const res=(body,whole,status)=>{const w=whole||Promise.resolve();w.catch(()=>{});return {ok:!status||status<400,status:status||200,type:'basic',body,whole:w,blob:()=>w.then(()=>body),arrayBuffer:()=>w.then(()=>body),text:()=>w.then(()=>body),clone(){return res(body,w,status);}};};
+const res=(body,whole,status,etag)=>{const w=whole||Promise.resolve();w.catch(()=>{});return {ok:!status||status<400,status:status||200,type:'basic',body,whole:w,headers:{get:(k)=>String(k).toLowerCase()==='etag'?(etag||null):null},blob:()=>w.then(()=>body),arrayBuffer:()=>w.then(()=>body),text:()=>w.then(()=>body),clone(){return res(body,w,status,etag);}};};
 function drive(w,url,mode){let called=false,t0=Date.now(),out={settled:false};
   const ev={request:{method:'GET',url:ORIGIN+url,mode:mode||'no-cors'},respondWith:(p)=>{called=true;Promise.resolve(p).then(v=>{out.settled=true;out.v=v;out.ms=Date.now()-t0;});},waitUntil:()=>{}};
   w.listeners.fetch(ev);out.called=()=>called;return out;}
@@ -86,6 +88,11 @@ process.on('unhandledRejection',(e)=>L.note('a promise the worker left unhandled
    const w5=load(()=>wait(100).then(()=>res('server down',null,503)),{[ORIGIN+'/app.js']:res('cached')});const c=drive(w5,'/app.js');await wait(3700);
    L.say(a.settled&&a.v.body==='cached lessons'&&a.ms>=2900&&b.settled&&b.v.body==='cached page'&&b.ms>=2900,'TC-SP4A-7 lessons.js and opening the page have the same wait ('+said(a)+'; '+said(b)+')',{a:a.ms,b:b.ms});
    L.say(c.settled&&c.v.status===503&&c.ms<=600,'TC-SP4A-7 an error answer is passed on at once, as before ('+(c.settled?c.v.status:'-')+' at '+c.ms+' ms)',{ms:c.ms});}
+  {const w=load(()=>wait(100).then(()=>res('the same file again',wait(9000),200,'W/"b1"')),{[ORIGIN+'/app.js']:res('cached',null,200,'"b1"')});const o=drive(w,'/app.js');
+   const w2=load(()=>wait(100).then(()=>res('fresh',wait(500),200,'"b2"')),{[ORIGIN+'/app.js']:res('cached',null,200,'"b1"')});const o2=drive(w2,'/app.js');
+   const w3=load(()=>wait(100).then(()=>res('fresh',wait(500))),{[ORIGIN+'/app.js']:res('cached')});const o3=drive(w3,'/app.js');await wait(1300);
+   L.say(o.settled&&o.v&&o.v.body==='cached'&&o.ms<=600&&w.puts.length===0,'TC-SP4A-9 nothing new (the same ETag): the cached copy is served at the network\'s answer and nothing is stored again ('+said(o)+', stored '+w.puts.length+')',{ms:o.ms,body:o.v&&o.v.body,puts:w.puts});
+   L.say(o2.settled&&o2.v.body==='fresh'&&w2.puts.length===1&&o3.settled&&o3.v.body==='fresh'&&w3.puts.length===1,'TC-SP4A-9 another ETag is a new file, and so is an answer with none ('+said(o2)+'; '+said(o3)+')',{b2:o2.ms,none:o3.ms});}
   {let asked=0;const w=load(()=>{asked++;return wait(100).then(()=>res('fresh'));},{[ORIGIN+'/icon-192.png']:res('cached icon')});const o=drive(w,'/icon-192.png');await wait(300);
    L.say(o.settled&&o.v.body==='cached icon'&&o.ms<=200&&asked===0,'TC-SP4A-8 a file outside app code is still served from the cache at once, with no request ('+said(o)+', asked '+asked+')',{ms:o.ms,asked});}
   L.done();

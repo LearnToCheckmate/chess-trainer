@@ -40,22 +40,27 @@ self.addEventListener('fetch', (e) => {
     // the download carries on behind it and refreshes the cache, so the new build shows on the next open.
     // #557 SP4: THE WAIT COUNTS THE WHOLE FILE. fetch() answers at the first byte, and until now that answer ended the wait, so a line that
     // answered at once and then took ten seconds over app.js was waited for in full (measured at 0.4 Mbit/s: Home at 11.4 s with the copy in
-    // the cache). `whole` settles when the last byte is in; storing it is apart, so a phone with no room left still gets the new file.
-    // With nothing cached the network's answer is passed on as it comes, and an answer that is an error (404, 500) at once, as before.
-    const net = fetch(e.request, { cache: 'no-cache' });
+    // the cache). The new file is handed over when its last byte is in; storing it is apart, so a phone with no room left still gets it.
+    // NOTHING NEW (the answer's ETag is the cached copy's): the cached copy goes out at once, nothing is stored again, and a file the browser's own
+    // cache had lost is not downloaded a second time. With nothing cached the network's answer is passed on as it comes, and an answer that is an
+    // error (404, 500) at once, as before.
+    const cached = caches.match(e.request);
+    const tag = (r) => String((r && r.headers && r.headers.get('etag')) || '').replace(/^W\//, '');
     let stored = null;
-    const whole = net.then((res) => {
-      if (!res || !res.ok) return res;
-      const keep = res.clone(), last = res.clone();   // cloned here and not after an await: the page may already be reading res by then
+    const got = Promise.all([fetch(e.request, { cache: 'no-cache' }), cached]).then(([res, hit]) => {
+      if (!res || !res.ok) return { res, whole: null };
+      if (hit && tag(res) && tag(res) === tag(hit)) { try { if (res.body) res.body.cancel().catch(() => {}); } catch (x) {} return { res: hit, whole: null }; }
+      const keep = res.clone(), last = res.clone();   // cloned before the page can start reading res
       stored = caches.open(CACHE).then((c) => c.put(e.request, keep)).catch(() => {});
-      return last.blob().then(() => res);
+      return { res, whole: last.blob() };
     });
-    e.waitUntil(whole.catch(() => {}).then(() => stored));
-    e.respondWith(caches.match(e.request).then((hit) => {
-      if (!hit) return net.catch(() => caches.match('./index.html'));
+    e.waitUntil(got.then((g) => g.whole).catch(() => {}).then(() => stored));
+    e.respondWith(cached.then((hit) => {
+      if (!hit) return got.then((g) => g.res, () => caches.match('./index.html'));
       return new Promise((resolve) => {
         const timer = setTimeout(() => resolve(hit), FRESH_WAIT_MS);
-        whole.then((res) => { clearTimeout(timer); resolve(res); }, () => { clearTimeout(timer); resolve(hit); });
+        const give = (r) => { clearTimeout(timer); resolve(r); };
+        got.then((g) => Promise.resolve(g.whole).then(() => give(g.res))).catch(() => give(hit));
       });
     }));
   } else {
