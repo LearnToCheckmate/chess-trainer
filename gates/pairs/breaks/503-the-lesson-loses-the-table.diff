@@ -1,8 +1,8 @@
 diff --git a/lessons.js b/lessons.js
-index ac12864d..fad890f4 100644
+index 3735de66..b966ec4a 100644
 --- a/lessons.js
 +++ b/lessons.js
-@@ -803,7 +803,7 @@ const ENDGAMES=[
+@@ -804,7 +804,7 @@ const ENDGAMES=[
         king and a move that gives the win away are refused; every other move still wins and is kept.
         The demo is unchanged but for its first note, which said that 1.Bc4+ mates faster. It does not: by the exact table (gates/lone-king-table.js) 1.Be5 is a quickest first move, mate in
         12, and 1.Bc4+ takes one move more. White's 3.Kd6 gives two moves away, and so does the king's 2...Kc8 before it: in practice the king plays 2...Kd8 there, and the run goes its own way. */

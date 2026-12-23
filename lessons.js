@@ -710,7 +710,8 @@ const ENDGAMES=[
     fen:"8/8/8/3k4/R7/8/8/6KR w - - 0 1",
     /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026: "the king picks
        its own replies and any move that keeps the win is accepted"). The king answers from an exact table of the ending (chess.jsx mateTable), and
-       so do the refusals and the hint: stalemate and a rook left to the king are refused, every other move still wins and is kept. NOT the box rule King &
+       so do the refusals and the hint: stalemate and a rook left to the king are refused, every other move still wins and is kept. (One rook still wins, but not by this mate, so the rule and the plan
+       say 'keeps both rooks and the win'.) NOT the box rule King &
        Rook Mate uses, though the old line fitted it: over 1,500 positions the lesson can reach that rule refused more than a third of the quickest moves,
        and at the start 1.Ra5+, which mates one move later than the book's.
        The line is new: the old demo's king walked straight back, and a king that picks its own replies walks at the rooks instead. Every move of
@@ -718,7 +719,7 @@ const ENDGAMES=[
     defender:"exact",
     stages:[
       { name:"The ladder", goal:"walk the king to the edge one line at a time. One rook checks, the other holds the line behind it.",
-        rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
+        rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps both rooks and the win is accepted.", keep:["net"], done:"edge" },
       { name:"Mate on the edge", goal:"checkmate it there.",
         rule:"One rook holds the line next to the edge, the other checks along the edge.", keep:["net"], done:"mate" }
     ],
@@ -730,7 +731,7 @@ const ENDGAMES=[
         notes:["The same start: check on the 5th rank, with the rook on a4 holding the 4th.","The king goes up, toward your other rook.","Check on the 6th rank.","Now the king stands next to the rook on a6 and attacks it.","Rh7+?? checks with the other rook. Nothing guards the rook on a6.","The king takes it. One rook can still mate, but that is the longer King & Rook Mate. The rook on a6 had to move first: Rg6, still on the 6th rank."] }
     ],
     idea:"Two rooks mate a lone king with no help at all: the 'ladder', or 'lawnmower'. One rook checks while the other holds the line behind, and the king is walked to the edge one line at a time. When the king comes next to a rook, slide that rook to the far side and go on.",
-    plans:"Check with one rook while the other holds the line behind the king, then swap jobs. A rook the king comes next to slides to the far side of the same line first. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+    plans:"Check with one rook while the other holds the line behind the king, then swap jobs. A rook the king comes next to slides to the far side of the same line first. In practice the king picks its own way, and any move that keeps both rooks and the win is accepted, not only the moves shown.",
     line:["Rh5+","Kc6","Ra6+","Kb7","Rg6","Kb8","Rh7","Kc8","Rg8#"],
     notes:[
       "The ladder begins. This rook checks on the 5th rank, the one on a4 holds the 4th: the king can only go up.",
@@ -905,7 +906,7 @@ const ENDGAMES=[
         notes:["The same start: the knight goes to the center, guarded by your king.","The king walks up to the knight.","Check: the rook takes the whole d-file from the king.","The king steps to e6.","Rd6+?? checks from a square next to the king, and neither your king nor the knight guards it.","The king takes the rook. A king and a knight cannot mate: a draw."] }
     ],
     idea:"A rook, a knight and your king force mate together. The rook cuts the king off and gives the mate along the edge; the knight and your king take away its escape squares.",
-    plans:"Bring the knight to the center where your king guards it, cut the king off with the rook, and walk your king up beside the knight. Once the king is on the edge, check along it with the rook. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+    plans:"Bring the knight to the center where your king guards it, cut the king off with the rook, and walk your king up beside the knight. Once the king is on the edge, check along it with the rook. In practice the king picks its own way, and any move that keeps both pieces and the win is accepted, not only the moves shown.",
     line:["Ne5","Kd6","Rc1","Ke7","Rc8","Ke6","Rc6+","Ke7","Kf5","Kf8","Kf6","Kg8","Rc8+","Kh7","Nd3","Kh6","Rh8#"],
     notes:[
       "The knight goes to the center, taking d7, f7, c6 and g6 from the king. Your king guards it.",

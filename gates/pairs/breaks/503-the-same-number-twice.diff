@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b7ca59e1..e42acf36 100644
+index 72ae97f7..849ec490 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13273,7 +13273,7 @@ function AppMain(){
+@@ -13282,7 +13282,7 @@ function AppMain(){
        /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while
           the move AND the reply are both the book's (off2 false), because a note describes the scripted position and may name the reply. */
        const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();

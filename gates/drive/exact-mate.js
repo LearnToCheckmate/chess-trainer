@@ -52,10 +52,10 @@ function run(o){return L.run(async()=>{
       const Q=T.quiet(key);
       L.say(Q.positions>20000&&(o.lost?Q.lost>0:Q.lost===0),id+'c over the whole ending, of '+Q.positions+' positions with the king to move and nothing for it to take, '+Q.lost+' are without a mate that keeps every piece'+(o.lost?': those moves are refused, with what the king wins':', so no move that leaves nothing to take is refused, except stalemate'),Q);
       // every legal white move of the positions met in play, and of others taken at random over the ending: the app's checks against the gates' own reading
-      M.reseed(+o.id);let pos=0,asked=0,kept=0;const by={stalemate:0,hangs:0,gone:0},bad=[],poor=[],seen=new Set();
+      M.reseed(+o.id);let pos=0,asked=0,kept=0,still=0,ex='';const by={stalemate:0,hangs:0,gone:0},bad=[],poor=[],seen=new Set();
       const ask=(g)=>{const k=M.place(g);if(seen.has(k))return M.whites(g);seen.add(k);pos++;const w=M.whites(g),h=H.mateHint(A,g);if(!h||M.costOf(g,E.makeMove(g,h))!==0||M.kingCanTake(E.makeMove(g,h)))poor.push(k+' '+(h?M.sanOf(g,h):'none'));
         for(const z of w){asked++;const v=H.freeSyncVerdict(z.ng),ans=v.ok&&!v.mate?H.mateAnswer(A,z.ng,null):null,why=!v.ok?v.why:v.mate||(ans&&ans.plies<255)?null:'gone',is=z.st==='stalemate'?'stalemate':z.take?'hangs':z.cost==null?'gone':null;
-          if(why)by[why]++;else kept++;if(why!==is||(why==='hangs'&&!canTake(z.ng,v.sq,v.t)))bad.push(k+' '+z.san+' '+(why||'kept')+(v.sq?' '+v.sq:'')+', should be '+(is||'kept'));}return w;};
+          if(why)by[why]++;else kept++;if((why==='hangs'||why==='gone')&&T.plies(z.ng.board,'b')!=null){still++;ex=ex||z.san+' in '+k;}if(why!==is||(why==='hangs'&&!canTake(z.ng,v.sq,v.t)))bad.push(k+' '+z.san+' '+(why||'kept')+(v.sq?' '+v.sq:'')+', should be '+(is||'kept'));}return w;};
       for(let k=0;k<(o.games||20);k++){let g=E.fromFEN(S.fen);for(let m=0;m<12;m++){const w=ask(g),next=w.filter(z=>z.cost!=null&&!z.take&&z.st!=='checkmate');if(!next.length)break;const z=k%3===2?(M.towardStalemate(g)||next[0]):next[Math.floor(M.rnd()*next.length)];const rs=E.getLegal(z.ng);g=E.makeMove(z.ng,rs[Math.floor(M.rnd()*rs.length)]);if(M.mateIn(g)==null)break;}}
       const met=pos;for(let k=0;k<20000&&pos<met+(o.random||150);k++){const s=Array.from({length:key.length+2},()=>Math.floor(M.rnd()*64));if(new Set(s).size<s.length)continue;const g=E.fromFEN('8/8/8/8/8/8/8/8 w - - 0 1');const put=(q,c,t)=>{g.board[q>>3][q&7]={c,t};};put(s[0],'w','k');put(s[1],'b','k');key.split('').forEach((t,i)=>put(s[i+2],'w',t));
         if(Math.max(Math.abs((s[0]>>3)-(s[1]>>3)),Math.abs((s[0]&7)-(s[1]&7)))<2||E.isAttacked(g.board,s[1]>>3,s[1]&7,'w')||M.mateIn(g)==null)continue;ask(g);}
@@ -63,6 +63,10 @@ function run(o){return L.run(async()=>{
       L.say(met>=(o.met||60)&&pos>=met+100&&by.stalemate>=5&&by.hangs>=100&&(!o.lost||by.gone>=3),id+'d DENOMINATOR the app was asked about '+asked+' moves in '+pos+' positions ('+met+' of them met in games): '+kept+' kept, '+by.stalemate+' stalemates, '+by.hangs+' that leave a piece'+(o.lost?' and '+by.gone+' after which the king wins one':'')+' refused',by);
       L.say(kept>0&&bad.length===0,id+'d it keeps a move exactly when a mate that keeps every piece is still there, and every refusal is of the kind it says and names a piece the king can take, for all '+asked+' moves',bad.slice(0,6));
       L.say(poor.length===0,id+'d its hint is a quickest move, and one it would keep, in every one of the '+pos+' positions',poor.slice(0,6));
+      // what the lesson says it accepts, in its plan and its stages' rules: 'any move that keeps the win', unless some refused move loses a piece and still wins the game with the other
+      const says=[S.plans||''].concat(ST.map(x=>x.rule)).flatMap(t=>t.match(/any move that keeps [^.,]*? is accepted/gi)||[]);
+      const both=says.filter(t=>/keeps both (rooks|pieces) and the win/.test(t)).length;
+      L.say(says.length>0&&both===(still?says.length:0),id+'d what the lesson says it accepts is what it accepts ("'+[...new Set(says)].join('", "')+'"): '+(still?still+' of the refused moves lose a piece and still win the game with the other (the first met: '+ex+'), so it has to say that both are needed, and does in '+both+' of '+says.length+' places':'no refused move still wins'),{says,still});
       if(o.node)await o.node({id,S,H,A,E,T});}
   }
   const go=async(tag,name,fn,init)=>{let b=null;try{b=await L.launch(L.geoOpts({geo:'kunal761',name}));if(init)await b.ctx.addInitScript(init);await b.open();L.note(id+tag+': bundle stamp '+(await b.stamp()));await fn(b);}catch(e){L.say(false,id+tag+' could not run to its end: '+String(e&&e.message||e).slice(0,200));}finally{if(b)try{await b.close();}catch(e){}}};

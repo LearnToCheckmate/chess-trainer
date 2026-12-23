@@ -9796,6 +9796,12 @@ function AppMain(){
     else if(v!==null&&learnPhase==='practice'&&!lessonOver){const q=learnRepRef.current||{};r={p:'p',v,k:openStep,msg:openMsg||'',h:q.hints?1:0,m:q.miss?1:0,b:flip?1:0};
       if(freeSt.on){const G=freeSt.hist[freeSt.hist.length-1];r.s=((G&&G.history)||[]).map(h=>h.san);r.f={hint:freeSt.hint,stage:freeSt.stage};}}
     lplPut(op.name,r);},[mode,openIdx,learnPhase,learnLine,demoPly,openStep,openMsg,freeSt,flip,showHint,lessonOver]);
+  /* batch 18 (the final read's lessons-6): THE BULB HAS A MOVE WHEREVER SUCH A RUN STANDS. The next hint of a run where the king answers for himself is worked out with the king's answer, so a run that came back to his
+     turn with that answer cut off - the lesson closed, or its analysis opened, while the king was thinking - had none: the bulb was on and nothing was lit, and three misses lit nothing, until his next move was
+     answered. Off the demo's line and without a hint, it is worked out here, by the same two functions. Gate 479 TC-LS18q. */
+  useEffect(()=>{const F=freeSt,op=openIdx===null?null:LIB[openIdx],g=F.hist[F.hist.length-1];if(!F.on||F.busy||F.over||!F.off||F.hint||!op||!g||g.turn!==op.side||mode!=='learn'||learnPhase!=='practice')return;
+    let h=null;try{const T=op.defender==='exact'?MATE[mateKey(g.board)]:null;h=T?mateHint(T,g):op.defender==='exact'?null:stageHint(op.stages[F.stage||0],g,new Set(F.hist.filter(x=>x.turn===op.side).map(x=>stageKey(x.board))));}catch(e){h=null;}
+    if(h)freeSet({hint:_mvUci(h)});},[freeSt,openIdx,mode,learnPhase]);
   const _pvLive=(mode==='play'&&!inReview&&!inDemo&&pvIdx!=null&&pvIdx<playHist.length);
   /* #547 item (149), jobs/promotion-picker-survives-navigation-and-replays-the-abandoned-ply-2026-09-29: the picker stayed up after
      Back rewound the board, and choosing from it quietly restored the abandoned ply and played the promotion. The picker records the

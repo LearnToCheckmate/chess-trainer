@@ -1,8 +1,8 @@
 diff --git a/lessons.js b/lessons.js
-index ac12864d..85360dad 100644
+index 3735de66..625c19f4 100644
 --- a/lessons.js
 +++ b/lessons.js
-@@ -715,8 +715,8 @@ const ENDGAMES=[
+@@ -716,8 +716,8 @@ const ENDGAMES=[
         and at the start 1.Ra5+, which mates one move later than the book's.
         The line is new: the old demo's king walked straight back, and a king that picks its own replies walks at the rooks instead. Every move of
         White's below is a quickest mate and every answer a longest defence, by the exact table (gates/lone-king-table.js). */
@@ -11,5 +11,5 @@ index ac12864d..85360dad 100644
 +    wasDefender:"exact",
 +    wasStages:[
        { name:"The ladder", goal:"walk the king to the edge one line at a time. One rook checks, the other holds the line behind it.",
-         rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
+         rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps both rooks and the win is accepted.", keep:["net"], done:"edge" },
        { name:"Mate on the edge", goal:"checkmate it there.",
