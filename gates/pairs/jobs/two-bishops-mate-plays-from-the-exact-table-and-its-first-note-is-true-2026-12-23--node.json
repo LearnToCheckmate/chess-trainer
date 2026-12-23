@@ -1,0 +1,53 @@
+{
+ "job": "two-bishops-mate-plays-from-the-exact-table-and-its-first-note-is-true-2026-12-23",
+ "about": "Batch 18 (#557, LS24), the half of gate 503 that needs no page (block n, some six seconds a try). Graded: the lesson, its demo and its failure line; the app's table against the gates' own (gates/lone-king-table.js) in every one of its places; the app's verdict and hint on some 8,000 moves; the first note, true of the board and of the table; and the refusal of the one move that throws this win away with nothing left to take.",
+ "gate": "gates/regress/503-two-bishops-mate-on-the-exact-table.js",
+ "env": {
+  "CT_B503": "n"
+ },
+ "checks": [
+  "^TC-LS-503"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the lesson and its demo",
+   "match": "^TC-LS-503[ab]? "
+  },
+  {
+   "name": "the table, the verdicts and the hints",
+   "match": "^TC-LS-503[cd] "
+  },
+  {
+   "name": "the first note and the shut-in bishop",
+   "match": "^TC-LS-503j "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-first-note-says-another-move-is-faster",
+   "patch": "breaks/503-the-first-note-says-another-move-is-faster.diff",
+   "why": "the first note says again that 1.Bc4+ mates faster, which is false: it takes one move more",
+   "mustFailIn": [
+    "the first note and the shut-in bishop"
+   ]
+  },
+  {
+   "name": "the-king-gives-the-demos-weaker-answer",
+   "patch": "breaks/503-the-king-gives-the-demos-weaker-answer.diff",
+   "why": "the king plays the demo's move whenever the learner does, though another holds out two moves longer",
+   "mustFailIn": [
+    "the lesson and its demo"
+   ]
+  },
+  {
+   "name": "a-bishop-left-to-the-king-is-let-through",
+   "patch": "breaks/458-a-piece-left-to-the-king-is-let-through.diff",
+   "why": "the app no longer sees a piece the king can take: the table still finds the mate gone, but the refusal does not name the bishop, its square and what the mate needs",
+   "mustFailIn": [
+    "the table, the verdicts and the hints"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

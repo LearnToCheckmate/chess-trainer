@@ -64,7 +64,7 @@ const same=(a,c)=>!!a&&!!c&&Math.abs(a.x-c.x)<0.6&&Math.abs(a.y-c.y)<0.6&&Math.a
 const sq=(a)=>a&&a.length?a.join(' and '):'none';const eq=(a,c)=>!!a&&a.join()===c.slice().sort().join();
 async function miss(b,m){await b.move(m[0],m[1],700);await b.settle(250);return at(b);}
 const bulb=async(b)=>{await D.tapBtn(b,/^Hints$/,450);return at(b);};
-async function practice(b,x){await D.openLesson(b,x.grp,x.re);await D.startDemoPaused(b);await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);await b.settle(300);}
+async function practice(b,x){await D.openLesson(b,x.grp,x.re);await D.startDemoPaused(b);await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);await D.ready(b);await b.settle(300);}
 
 // ── the three misses, the right move, the next move's first miss and the bulb: every cell ──
 async function three(b,T,x,o){o=o||{};let err=null,s0=null,m=[],r=null,f=null,g1=null,g0=null,C=null;

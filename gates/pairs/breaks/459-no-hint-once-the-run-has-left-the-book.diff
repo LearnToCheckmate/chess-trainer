@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 38d17b44..d1a25af0 100644
+index bdd45b14..8fb6d5a2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13116,7 +13116,7 @@ function AppMain(){
-       if(!rm){freeSet({busy:false,over:true});repaint();return;}
-       const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);
-       const off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||'');
--      const hint=(fromEngine&&pv.length>1)?pv[1]:null;
-+      const hint=null;
+@@ -13259,7 +13259,7 @@ function AppMain(){
+       /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): a refusal names the king's answer, so the line says where the king gets out rather than only that it did */
+       if(T&&(M==null||M>left)){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
+         setOpenMsg('\u2717 '+san+(M==null?mateGoneSay(ng.board,_op.side,rsan,a.near):freeFiftySay(M,left))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);repaint();return;}
+-      const ng2=makeMove(ng,rm),hist2=hist.concat([ng2]),off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||''),h=T?mateHint(T,ng2):null,hint=h?_mvUci(h):null;
++      const ng2=makeMove(ng,rm),hist2=hist.concat([ng2]),off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||''),h=null,hint=h?_mvUci(h):null;
        setGame(ng2);setLastMv(rm);setOpenStep(Math.min(line.length-1,hist2.length-1));
-       if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,K:v.M,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
+       if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
        /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while

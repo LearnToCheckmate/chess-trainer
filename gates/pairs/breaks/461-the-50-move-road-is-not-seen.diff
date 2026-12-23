@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 38d17b44..b5c5a3fe 100644
+index bdd45b14..ac310fe1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13103,7 +13103,7 @@ function AppMain(){
-       let T=null,K0=null,pv=null,v=null,near=0;if(_exact){T=await mateReady(mateKey(g.board));if(!live())return;}
-       if(T){const p0=matePlies(T,g.board);K0=p0<255?(p0+1)/2:null;await new Promise(z=>setTimeout(z,STAGE_MS));if(!live())return;
-         const a=mateAnswer(T,ng,off?null:findMoveBySAN(ng,line[iBook+1]||'')),M=a.plies<255?(a.plies+1)/2:null,h=M!=null?mateHint(T,makeMove(ng,a.mv)):null;near=a.near;
--        pv=[_mvUci(a.mv)].concat(h?[_mvUci(h)]:[]);v={ok:M!=null&&M<=FREE_MAXMOVES-n,M,why:M==null?'gone':'fifty'};
-+        pv=[_mvUci(a.mv)].concat(h?[_mvUci(h)]:[]);v={ok:M!=null,M,why:M==null?'gone':'fifty'};
-       }else{let J=null;try{J=await freeJudge(F.K,search,FREE_MS);}catch(e){J=null;}
-         if(!live())return;
-         pv=(J&&J.r)?J.r.pv:null;v=J?J.v:freeNetVerdict(F.K,null);}
+@@ -13257,7 +13257,7 @@ function AppMain(){
+       const far=(p)=>p<255?(p+1)/2:null,K0=T?far(matePlies(T,g.board)):null,left=FREE_MAXMOVES-n;
+       const a=T?mateAnswer(T,ng,off?null:findMoveBySAN(ng,line[iBook+1]||'')):{mv:freeFallbackReply(ng),plies:255,near:0},rm=a.mv,M=far(a.plies),rsan=toSAN(ng,rm,applyMove(ng.board,rm));
+       /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): a refusal names the king's answer, so the line says where the king gets out rather than only that it did */
+-      if(T&&(M==null||M>left)){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
++      if(T&&M==null){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
+         setOpenMsg('\u2717 '+san+(M==null?mateGoneSay(ng.board,_op.side,rsan,a.near):freeFiftySay(M,left))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);repaint();return;}
+       const ng2=makeMove(ng,rm),hist2=hist.concat([ng2]),off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||''),h=T?mateHint(T,ng2):null,hint=h?_mvUci(h):null;
+       setGame(ng2);setLastMv(rm);setOpenStep(Math.min(line.length-1,hist2.length-1));

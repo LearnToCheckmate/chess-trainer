@@ -1,0 +1,13 @@
+diff --git a/lessons.js b/lessons.js
+index ac12864d..00485e1d 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -827,7 +827,7 @@ const ENDGAMES=[
+     plans:"Keep the bishops on adjacent diagonals so they fence the enemy king toward a corner; march your king up for support; then mate with both bishops raking the corner squares. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+     line:["Be5","Kd7","Kd5","Kc8","Kd6","Kb7","Kc5","Kc8","Bb5","Kb7","Bg3","Kc8","Kb6","Kd8","Bh4+","Kc8","Bf6","Kb8","Ba6","Ka8","Bb7+","Kb8","Be5#"],
+     notes:[
+-      "The dark bishop takes d6 and f6, and your king holds d5, e5 and f5: a wall. The king can only step back.",
++      "The dark bishop takes d6 and f6: a wall. (Bc4+ mates faster here; the wall is the method to learn.)",
+       "The king backs away.",
+       "Your king steps in front, taking c6, d6 and e6.",
+       "The king runs for the queenside, away from your king.",
