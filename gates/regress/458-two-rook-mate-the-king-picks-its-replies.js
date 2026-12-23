@@ -62,6 +62,7 @@ L.run(async()=>{
   if(ON.includes('a'))await go('TC-LS-458f','g458-off',async(b)=>{const P=await M.practice(b,S);
     L.say(P.started&&!P.strip&&/^Stage 1 of 2 · The ladder: walk the king to the edge/.test(P.opening),'TC-LS-458e practice opens on the lesson\'s position and stage 1\'s goal, with no line-length strip: "'+P.opening+'"',{started:P.started,strip:P.strip});
     L.say(!!P.rect&&!!P.demoRect&&Math.abs(P.rect.y-P.demoRect.y)<0.6&&Math.abs(P.rect.w-P.demoRect.w)<0.6&&P.rect.w>374,'TC-LS-458e the practice board stands where the demo\'s did, at full width',{demo:P.demoRect,practice:P.rect});
+    P.onRow=async(r)=>{if(r.n===1||r.mate)await b.shot('g458-'+(r.mate?'mate':'kept'));};
     const R=await P.offTheBook({first:FIRST,slow:2});L.note('TC-LS-458f the run: '+line(R.rows)+' | a check of one move took '+secs(R.ms));
     const r1=R.rows[0]||{};const k=R.rows.filter(r=>r.kept),late=R.rows.filter(r=>r.cost>0);
     L.say(r1.kept===true&&r1.cost>0&&r1.replyLegal===true,'TC-LS-458f 1.'+FIRST+' is not the demo\'s move and mates '+r1.cost+' move later: it is KEPT and the king answers '+r1.reply,{note:r1.note});
@@ -70,7 +71,7 @@ L.run(async()=>{
     L.say(ans.length>0&&best.length>=ans.length-1,'TC-LS-458f the king defends for itself: '+best.length+' of its '+ans.length+' answers hold out as long as any could ('+ans.map(r=>r.reply).join(' ')+')',ans.filter(r=>!r.longest).map(r=>r.n+'.'+r.san+' '+r.reply));
     L.say(R.mated&&/Flawless/.test(R.last)&&R.days===1,'TC-LS-458f the run ends in checkmate at move '+R.rows.length+', is flawless and banks the day ("'+R.last.slice(0,90)+'")',{days:R.days,last:R.last});
     words('off the book',R);});
-  if(ON.includes('b'))await go('TC-LS-458h','g458-refuse',async(b)=>{const P=await M.practice(b,S);const R=await P.refusals({piece:'r'});L.note('TC-LS-458h the run: '+line(R.rows)+' | a check of one move took '+secs(R.ms));
+  if(ON.includes('b'))await go('TC-LS-458h','g458-refuse',async(b)=>{const P=await M.practice(b,S);P.onRow=async(r)=>{if(r.refused)await b.shot('g458-refused-'+(/stalemate/.test(r.note)?'stalemate':'rook'));};const R=await P.refusals({piece:'r'});L.note('TC-LS-458h the run: '+line(R.rows)+' | a check of one move took '+secs(R.ms));
     const h=R.hang,s=R.stale;
     L.say(!!h&&!h.r.kept&&h.r.boardOk&&h.r.note.indexOf('✗ '+h.san)===0&&h.r.note.indexOf('leaves your rook on '+h.take.sq+' for the king to take, and this mate needs both rooks. Try again.')>0,'TC-LS-458h '+(h?h.san+' leaves the rook on '+h.take.sq+' next to the king: refused, the reason names it and says this mate needs both rooks, and the board does not move ("'+h.r.note+'")':'a rook the king could take was never met'),h&&{note:h.r.note,boardOk:h.r.boardOk});
     L.say(!!s&&!s.r.kept&&s.r.boardOk&&s.r.note.indexOf('✗ '+s.san+' is stalemate: the king has no move but is not in check, so it is a draw.')===0,'TC-LS-458h '+(s?s.san+' is stalemate: refused, the reason says so, and the board does not move ("'+s.r.note+'")':'a stalemating move was never met'),s&&{note:s.r.note,boardOk:s.r.boardOk,fen:s.r.fen});

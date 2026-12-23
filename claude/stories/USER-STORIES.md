@@ -1792,14 +1792,20 @@ As a player learning a basic mate, I start where the method is still to be used,
 - Every line ends where the technique ends, in mate or the pawn queening, with a note for every move. Each new line was checked move by move: legal in chess.js, a forced mate by Stockfish depth 22 with the distance to mate falling by one each move, and 70 square claims in the notes checked against the board. That is not a tablebase, which this environment cannot reach. (TC-LS-038)
 - Rook vs Pawn keeps its position, with the rook in front of a pawn on the 7th, and its plan now says why that is right there. (no case: one clause of text)
 
-### US-R107 In the Two Bishops Mate trial, the defending king chooses its own moves
+### US-R107 In a mate lesson with a free defender, the king chooses its own moves
 *Added #549, from jobs/bench-lesson-one-format-two-content-types-2026-09-28 and Kunal's 'one-first' answer on questions/endgame-lessons-should-the-defender-choose-2026-10-10 (11 Oct 2026). One lesson only, for him to judge before anything spreads; the calls his answer did not settle are flags/amber-549-two-bishops-free-defender.*
 As a player practising the two-bishops mate, I play the method against a king that tries to escape, not a script, so any move that keeps the net counts and the king can run the other way.
 - The demo still plays the book line with its notes. In practice the defender's reply comes from the engine, not the script, and a first move off the book line is accepted. (TC-LS-055)
 - A move that keeps the mating net is accepted. A stalemate, a bishop left where the king can take it, or a move that lets the king out of the net is refused with the reason, and the board does not move. (TC-LS-054, TC-LS-056)
 - The run ends at checkmate, however many moves it took. A clean run banks a day as before; a run with a hint or a refused move does not. After 50 of my moves without mate it is a draw (the 50-move rule). (TC-LS-055, TC-LS-056)
 - The progress text counts my moves ("move 5") rather than out of a fixed total, and the line-length strip is not drawn. The lesson screen's sizes hold at 375x761, 320x568 and 390x844: board top 92, note box 75, footer 61, practice buttons 44, no page scroll. (TC-LS-055)
-- No other lesson changes. (TC-LS-054)
+- The lessons with such a king are the ones gate 84 names: Two Bishops Mate and, since #557, Two-Rook Checkmate. (TC-LS-054)
+
+*Extended #557 (batch 18, LS17), jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, his pick A on question 264 (23 Dec 2026): King and Queen, Two-Rook, Rook and Knight, and Bishop and Knight get the same king, one at a time, each with its own test. "The king picks its own replies and any move that keeps the win is accepted, as in Two Bishops Mate."*
+- Two-Rook Checkmate: a good move that is not the demo's is kept, for example 1.Ra5+. The king walks up to the rooks, so the demo shows what to do then: slide that rook to the far side of the same line. (TC-LS-458a, TC-LS-458e, TC-LS-458f)
+- A rook left where the king can take it is refused with "this mate needs both rooks", because one rook would still win; stalemate is refused as a draw. The board does not move. (TC-LS-458c, TC-LS-458d, TC-LS-458h)
+- What the note says fits the board: the king's own reply, the demo's note only while the game is still the demo's, and the stage line when the king is shut in on the edge. (TC-LS-458g)
+- Following the hints alone mates, from the first move and after leaving the book. The More sheet shows what goes wrong: the king takes a rook. (TC-LS-458b, TC-LS-458i)
 
 ### US-R80 Stepping back from a tier's first puzzle keeps me in my tier
 *Added #547, from jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28.*

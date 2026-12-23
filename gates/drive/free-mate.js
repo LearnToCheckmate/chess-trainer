@@ -109,7 +109,9 @@ async function practice(b,S){
   // PLAY ONE WHITE MOVE by tapping, and read what the app did: {san, cost (exact), note, ms, kept, reply (SAN in the note), replyLegal, longest,
   // boardOk (the pieces on the board are the gate's own position after move and reply, or the position before it when refused), rest (the note
   // after the king's answer), onBook (move and reply, and everything before them, are the demo's), mate}
-  P.play=async(x)=>{const m=typeof x==='string'?bySan(P.g,x):x;if(!m)return {san:String(x),illegal:true,kept:false,note:'(not legal here: '+x+')'};
+  // P.onRow, when a gate sets it, is called with every row as it is read (a gate takes its pictures there)
+  P.play=async(x)=>{const r=await one(x);if(P.onRow)await P.onRow(r,P);return r;};
+  const one=async(x)=>{const m=typeof x==='string'?bySan(P.g,x):x;if(!m)return {san:String(x),illegal:true,kept:false,note:'(not legal here: '+x+')'};
     const g=P.g,ng=E.makeMove(g,m),san=sanOf(g,m),r={n:P.rows.length+1,san,fen:place(g),cost:stale(ng)?null:costOf(g,ng)};const [f,t]=sqs(m);const before=await still(b);const t0=Date.now();await b.move(f,t,60);
     let n='';for(let i=0;i<200;i++){n=await note(b);if(!/thinking|is moving/.test(n)&&n.indexOf(E.cleanSAN(san))>=0)break;await b.page.waitForTimeout(60);}r.ms=Date.now()-t0;r.note=n;
     r.mate=/ is checkmate!/.test(n);r.kept=/^(✓|🎉) /.test(n);
@@ -126,7 +128,7 @@ async function practice(b,S){
   // A RUN OFF THE BOOK, NO HINTS: the named first move, then moves that keep the win but are neither the book's nor a quickest one (one slower, `slow`
   // of them), then a quickest mate. Every move is one the exact table says still wins, so every one should be kept.
   P.offTheBook=async(o={})=>{seed=o.seed||17;let slow=o.slow==null?2:o.slow;for(let n=0;n<(o.max||30);n++){let x=null;if(n===0&&o.first)x=o.first;else{const bk=P.S.line[P.ply];const s=slow>0?slower(P.g,1,bk):null;if(s){slow--;x=s.m;}else{const q=quickest(P.g,bk);x=q&&q.m;}}
-      const r=await P.play(x||'(no move)');if(o.after)await o.after(r,P);if(!r.kept||r.mate||!r.replyLegal)break;}return end();};
+      const r=await P.play(x||'(no move)');if(!r.kept||r.mate||!r.replyLegal)break;}return end();};
   // THE TWO REFUSALS NO ENGINE IS NEEDED FOR, met in play and not set up: play on (steering the king into a corner) and, the first time each is on the board,
   // tap a move that leaves a piece the king can take - one the king has walked up to, when there is such a piece - and a move that is stalemate; then mate it.
   P.refusals=async(o={})=>{seed=o.seed||23;let hang=null,st=null;for(let n=0;n<(o.max||40);n++){const w=whites(P.g);
@@ -138,7 +140,7 @@ async function practice(b,S){
   // A RUN BY THE HINTS ALONE: Hints on, and at every move the painted pair of squares is the move that is played. o.first is played before the hints
   // go on, to take the run off the book first: on the book the hint is the demo's move, off it the engine's
   P.byHints=async(o={})=>{if(o.first){const r=await P.play(o.first);if(!r.kept||!r.replyLegal)return end({hints:[]});}await D.tapBtn(b,/^Hints$/,400);const hs=[];for(let n=0;n<(o.max||50);n++){let p=null;for(let i=0;i<25;i++){p=await raw(b);if(p&&p.hint.length===2)break;await b.page.waitForTimeout(120);}
-      const pair=(p&&p.hint)||[];const m=E.getLegal(P.g).find(x=>sqs(x).slice().sort().join()===pair.join());hs.push({pair,san:m?sanOf(P.g,m):null});if(!m)break;const r=await P.play(m);if(o.after)await o.after(r,P);if(!r.kept||r.mate||!r.replyLegal)break;}
+      const pair=(p&&p.hint)||[];const m=E.getLegal(P.g).find(x=>sqs(x).slice().sort().join()===pair.join());hs.push({pair,san:m?sanOf(P.g,m):null});if(!m)break;const r=await P.play(m);if(!r.kept||r.mate||!r.replyLegal)break;}
     await D.tapBtn(b,/^Hints$/,200).catch(()=>{});return end({hints:hs});};
   return P;}
 module.exports={lesson,library,app,helpers,book,fails,sweep,practice,whites,quickest,slower,towardStalemate,mateIn,costOf,ownBox,onEdge,inCorner,kingCanTake,stale,sanOf,bySan,sqs,mapOf,place,raw,still,note,days,E,T,D,SRC,ROOT,reseed:(n)=>{seed=n;},rnd};
