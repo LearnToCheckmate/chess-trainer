@@ -37,7 +37,7 @@
 //              in stages, and a refused move or the king's way out of it being shown: nothing moves on the analysis board, back is his turn, on the board before that
 //              move, with the reason where it was refused, and his next move is taken and answered.
 //  TC-LS19-11  A FINISH THAT IS STILL PLAYING (the Traxler Counterattack ends two moves before mate, and the app plays them) moves no other board: not the analysis
-//              board, and not a game he takes up again; back at the lesson it goes on to the mate.
+//              board, and not a game he takes up again; back at the lesson it goes on to the mate. A puzzle's finish does not touch his game either.
 //
 // LIMITS: the engine's own words on the board are not read. Row 41's place is a place on the screen, so (09) says nothing in a tool that has no layout.
 const L=require('../lib');
@@ -312,10 +312,13 @@ async function finishes(){
     L.say(!!on&&a2.moves.length>N&&/#$/.test(a2.moves[a2.moves.length-1]||''),T+'back at the lesson the finish goes on to the mate',{went:!!on,last:a2.moves.slice(N-1)});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();}
-  {const T='TC-LS19-11 '+SIZE[FULL].n+' the same, and he takes up his game: ';const b=await start(FULL,'finish-game',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
+  // a puzzle's finish is played out the same way (#358; the puzzle is gate 375's, number 57 of the first rank: Rxe6, and after the answer Qxg6+)
+  const puzzle=async(b)=>{await require('../drive/puzzles').states['train'](b);await b.tapCt('pz-count',400);await b.page.fill('[data-ct="pz-go-num"]','57');await b.tapCt('pz-go-btn',900);await b.move('e1','e6',1500);await b.page.evaluate(()=>{window.__hold.finish=1;});await b.move('c2','g6',700);return (await b.page.evaluate(()=>(document.getElementById('root').innerText||''))).replace(/\s+/g,' ');};
+  for(const [what,go] of [['the Traxler Counterattack',async(b)=>{const n=await toEnd(b);await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(200);return /Watch how it finishes/.test(n||'');}],['a puzzle solved two moves before mate',async(b)=>{const w=await puzzle(b);return /Next puzzle|Solved|solved|Nicely|nicely|mate/.test(w);}]]){
+    const T='TC-LS19-11 '+SIZE[FULL].n+' '+what+', its finish still to play, and he takes up his game: ';const b=await start(FULL,'finish-game',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
   try{
-    await K.clockGame(b,{pp:1});for(const [f,t] of [['e2','e4'],['c7','c5'],['g1','f3']])await b.move(f,t,350);const g0=await K.seen(b);await K.goHome(b);const n0=await toEnd(b),h=await held(b);await b.page.evaluate(()=>{window.__stay=1;});await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(200);await b.home();await b.settle(400);await K.tapRow(b,700);const g1=await K.seen(b),stay=await b.page.evaluate(()=>window.__stay===1);await b.page.evaluate(()=>window.__letGo('finish'));await b.settle(3200);const g2=await K.seen(b);await b.move('d7','d6',500);const k=await K.rec(b);
-    L.say(/Watch how it finishes/.test(n0||'')&&h>0&&stay&&K.same(g0,g1),T+'DENOMINATOR the finish is due, and Home gives his game back, the page never loaded again',{held:h,stay,diff:K.diff(g0,g1)});
+    await K.clockGame(b,{pp:1});for(const [f,t] of [['e2','e4'],['c7','c5'],['g1','f3']])await b.move(f,t,350);const g0=await K.seen(b);await K.goHome(b);await b.page.evaluate(()=>{window.__stay=1;});const done=await go(b),h=await held(b);await b.home();await b.settle(400);await K.tapRow(b,700);const g1=await K.seen(b),stay=await b.page.evaluate(()=>window.__stay===1);await b.page.evaluate(()=>window.__letGo('finish'));await b.settle(3200);const g2=await K.seen(b);await b.move('d7','d6',500);const k=await K.rec(b);
+    L.say(done&&h>0&&stay&&K.same(g0,g1),T+'DENOMINATOR the finish is due, and Home gives his game back, the page never loaded again',{done,held:h,stay,diff:K.diff(g0,g1)});
     L.say(K.same(g0,g2)&&!!k&&k.mv&&k.mv.length===4,T+'the finish does not touch it, and his next move is the fourth',{diff:K.diff(g0,g2),moves:k&&k.mv&&k.mv.length});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();}
