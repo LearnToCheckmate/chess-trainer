@@ -145,22 +145,31 @@ async function cardBox(b){return b.page.evaluate(()=>{const e=document.querySele
 async function moveRow(b){return b.page.evaluate(()=>{const e=document.querySelector('[data-ct="play-moverow"]');return e?(e.textContent||'').replace(/\s+/g,' ').trim():null;});}
 async function tapBack(b){try{const r=await P.tapBtn(b,/^Back$/,500);return {ok:true,box:r&&r.x!=null?{x:+r.x.toFixed(2),y:+r.y.toFixed(2)}:null};}catch(e){return {ok:false,err:e.message};}}
 async function tapFwd(b){try{await P.tapBtn(b,/^Forward$/,500);return {ok:true};}catch(e){return {ok:false,err:e.message};}}
+/* RE-KEYED [#557 batch 18 B11, PL14, his pick on question 267, 23 Dec 2026]: a game he has not moved in is called off now - no result, no change of
+   strength (gate 488) - so every block here that read a resignation at move 0 plays first: 1.e4 against the computer, 1.e4 e5 in Pass and Play, where the
+   side to move is the one that resigns and these blocks have White resigning. */
+async function firstMoves(b,opp){
+  await b.move('e2','e4',500);
+  if(opp==='pp')await b.move('e7','e5',500);else await P.waitPlies(b,2,15000).catch(()=>{});
+  await b.settle(400);
+}
 async function resign(b){
   await P.tapBtn(b,/^More$/,700);await P.tapBtn(b,/^Resign$/,600);await P.tapBtn(b,/^Tap again to resign$/,1200);
 }
 
 L.run(async()=>{
-  // ══ A and B: vs the COMPUTER (Pip, 500 Elo), resigning as White at move 0, at two geometries ══
+  // ══ A and B: vs the COMPUTER (Pip, 500 Elo), resigning as White after 1.e4 (at move 0 until PL14), at two geometries ══
   // Resign is the fastest deterministic decisive termination vs the computer and it is one of the two the
   // auditor measured; it sets eloMsg because 500-50 = 450 != 500, which is the state under test.
   for(const [tag,geo] of [['A','kunal730'],['B','se']]){
     const b=await L.launch({geo:L.geoKey(geo),name:'cpu-result-'+geo,store:{ct_pool:'3'}});await b.open();
     await P.states['setup'](b);await P.pickBot(b,'Pip');await P.tapBtn(b,/^Start game$/,900);
     await b.settle(250);
+    await firstMoves(b,'cpu');
     await resign(b);
     await b.settle(600);                                   // card still up (it fades at ~3s)
     const upCard=await b.text('[data-ct="result-card"]'),upSlot=await slot(b),upBd=await b.board();
-    L.say(!!upCard&&/Resigned/.test(upCard),tag+'1a '+geo+': resigning as White at move 0 puts the result CARD up, reading Resigned',{card:upCard});
+    L.say(!!upCard&&/Resigned/.test(upCard),tag+'1a '+geo+': resigning as White after his first move puts the result CARD up, reading Resigned',{card:upCard});
     L.say(!!upSlot&&/Strength now ~\d+ Elo/.test(upSlot.t),tag+'1b '+geo+': and while the card is up the status slot carries the adaptive-strength note - asserted BEFORE the absence below, so a green here cannot come from eloMsg never being set (#385). The number is deliberately NOT pinned: a literal ~450 couples this gate to Pip being 500 and the step being 50, so changing either constant would redden an assertion that is about the slot and not about the ladder (antagonist A, F12)',{slot:upSlot&&upSlot.t});
     await b.settle(5000);                                  // card gone
     const goneCard=await b.text('[data-ct="result-card"]'),dn=await slot(b),hits=await resultHits(b),dnBd=await b.board();
@@ -187,6 +196,7 @@ L.run(async()=>{
     await P.states['setup'](b);await P.tapBtn(b,/^Start game$/,900);await b.settle(250);
     const elo=await b.page.evaluate(()=>{try{return localStorage.getItem('ct_elo');}catch(e){return null;}});
     L.say(elo==='400','C0 375x730: the floor is READ BACK, not inferred - ct_elo is 400 going into the termination, so ne = max(400, 400-50) = 400 == cpuElo and chess.jsx:3144 cannot fire. Without this the whole C block explained an empty slot by a state it never checked (antagonist A, F10)',{ct_elo:elo});
+    await firstMoves(b,'cpu');
     await resign(b);
     await b.settle(600);const upSlot=await slot(b);
     // ANY STRENGTH NOTE, IN EITHER CASE [#545, item (49)]. chess.jsx's three notes are '▲ Strength now ~N Elo',
@@ -206,6 +216,7 @@ L.run(async()=>{
   {
     const b=await L.launch({geo:'kunal730',name:'cpu-result-passplay',store:{ct_pool:'3'}});await b.open();
     await P.states['pp-m0'](b);await b.settle(250);
+    await firstMoves(b,'pp');
     await resign(b);
     await b.settle(5600);const dn=await slot(b),hits=await resultHits(b);
     L.say(!!dn&&dn.t==='Resigned · Black wins','D1 375x730: Pass & Play states its result in the same slot - White resigned, so BLACK wins, and the sentence names the winner rather than a first person who does not exist in a two-player game',{slot:dn&&dn.t});
@@ -481,7 +492,7 @@ L.run(async()=>{
     L.say(vpw==='730x375',tag+'0 730x375: the viewport really is landscape - asserted because `wide` is a computed flag and every other assertion in this block is about the branch it selects',{viewport:vpw});
     if(opp==='pp'){await P.states['pp-m0'](b);}
     else{await P.states['setup'](b);await P.pickBot(b,'Pip');await P.tapBtn(b,/^Start game$/,900);}
-    await b.settle(400);
+    await firstMoves(b,opp);   // PL14, see above resign()
     const liveBd=await b.board(),liveSlot=await slot(b);
     L.say(!!liveSlot,tag+'1 730x375: the status row is rendered while the game is LIVE - the precondition, so a green below cannot come from a row that was never there in either state (#385)',{slot:liveSlot&&liveSlot.t});
     await resign(b);

@@ -20,7 +20,7 @@
 //  TC-PL11-02  (node) insufficientMaterial, rebuilt on that test, answers exactly as before over 40000 random boards (the old function is
 //              copied below as the reference), with both answers well represented.
 //  TC-PL11-03  AGAINST THE COMPUTER, his clock runs out: against a lone king, a king and bishop, a king and knight the card says Draw and why,
-//              the result line says the same once the card has gone, whole; the computer's strength stays 800 and the note says so. Against a
+//              the result line says so once the card has gone, whole (in fewer words: 'cannot mate'); the computer's strength stays 800 and the note says so. Against a
 //              king and pawn it is still "Time! You lose" and 750.
 //  TC-PL11-04  AGAINST THE COMPUTER, the computer's clock runs out: with a lone king of his own it is a draw that says "you have only a king"
 //              and the strength stays; with his queen on the board he wins on time and it goes up 50.
@@ -130,7 +130,7 @@ async function vsComputer(geo,arms,id){
       }else L.say(!!r1.card&&/^Time! You lose$/.test(r1.card.t),T+'his clock runs out and it is still a loss on time',{card:r1.card&&r1.card.t});
       await b.page.clock.runFor(4000);await b.settle(400);const r2=await read(b);
       L.say(r2.elo===String(elo),T+'the computer\'s strength '+(left?'is unchanged':'goes down as after any loss')+' ('+e0+' to '+r2.elo+')',{from:e0,to:r2.elo,want:elo});
-      const want=left?('Draw \u00b7 Time ran out, but '+who+' has '+left):'Time! \u00b7 You lose';
+      const want=left?('Draw \u00b7 Time ran out, but '+who+' cannot mate'):'Time! \u00b7 You lose';   // the line has two short rows; what is left is on the card (cut at 320 wide in the first whole run, 23 Dec 2026)
       if(L.GEOS[geo].w<1024||r2.line&&/Time/.test(r2.line.t))L.say(!r2.card&&!!r2.line&&r2.line.t===want&&!r2.line.cut&&r2.line.op===1,T+'and when the card has gone the line above the board says it, whole',{line:r2.line,card:r2.card&&r2.card.t});
       else L.note(T+'sideways the line keeps the strength; the result is the card (Desk 233 B): '+JSON.stringify(r2.line&&r2.line.t));
     }catch(e){L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice(0,200));}
@@ -172,7 +172,7 @@ async function passAndPlay(geo){
     await runClock(b,61000);const r1=await until(b,4000,async()=>{const r=await read(b);return r.card?r:null;})||await read(b);
     L.say(!!r1.card&&r1.card.t==='Draw Time ran out, but Black has only a king',T+'White\'s clock runs out against a lone king and it is a draw that names Black',{card:r1.card&&r1.card.t});
     await b.page.clock.runFor(4000);await b.settle(400);const r2=await read(b);
-    L.say(!!r2.line&&r2.line.t==='Draw \u00b7 Time ran out, but Black has only a king'&&!r2.line.cut,T+'and the line above the board says it, whole',{line:r2.line});
+    L.say(!!r2.line&&r2.line.t==='Draw \u00b7 Time ran out, but Black cannot mate'&&!r2.line.cut,T+'and the line above the board says it, whole',{line:r2.line});
     // its review says how it ended
     await b.page.clock.resume().catch(()=>{});await P.tapBtn(b,/^Review$/,800);
     const ended=await until(b,60000,()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-ended"]');return e&&e.getBoundingClientRect().width>0?{t:(e.innerText||'').trim(),cut:e.scrollWidth>e.clientWidth+1}:null;}));
@@ -239,7 +239,7 @@ async function online(geo){
 L.run(async()=>{
   if(runs('unit'))unit();
   if(runs('cpu')&&FULL)await vsComputer(FULL,ARMS.filter((a,i)=>!PICK.length||PICK.includes(i)),'TC-PL11-03');
-  if(runs('size'))for(const g of GEOS.slice(1))await vsComputer(g,[ARMS[1]],'TC-PL11-07');   // Astrid's bishop is the longest sentence there is
+  if(runs('size'))for(const g of GEOS.slice(1))await vsComputer(g,[[ARMS[1][0],ARMS[1][1],ARMS[1][2],null]],'TC-PL11-07');   // the computer with no name, and a bishop: the longest words the card and the line can have
   if(runs('cpuclk')&&FULL)await computersClock(FULL);
   if(runs('pp')&&FULL)await passAndPlay(FULL);
   if(runs('online')&&FULL)await online(FULL);

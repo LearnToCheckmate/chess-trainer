@@ -58,7 +58,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'FOLLOW_BRIL_K','FOLLOW_BRIL_MAX','brilWhyOf','followWho','followBrilCards','followBrilMerge',
   // #549 item (98): the opening book - the named-position table, its key, and the Book count the review reads, so gate 87 and
   // gates/opening-book/build.js run the shipped functions (lessonBookPlies takes the lesson list as an argument; the stub window has none).
-  'BOOK_TABLE_DEFAULT','BOOK_TABLE','bookKey','_bookSet','bookHas','bookTablePlies','lessonBookPlies','openingBookPlies','BOOK_POS',
+  'BOOK_TABLE_DEFAULT','BOOK_TABLE','bookKey','_bookSet','bookIdx','bookHas','bookTablePlies','lessonBookPlies','openingBookPlies','BOOK_POS',
+  // batch 18 PL13 (gate 486): the name of a named position, and the opening a game is called by (gates/opening-book/build.js writes the tables)
+  'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','openingByMoves','_openGame','openingLive',
   // #550 item (51): the second move a review rated, on a drill card - its switch, so the E0 line of gate 52 reads the shipped default.
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',

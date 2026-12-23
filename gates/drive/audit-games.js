@@ -1,7 +1,7 @@
-// gates/drive/audit-games.js - THE APP AUDIT'S GAMES, REVIEWED FROM RECORDED ENGINE NUMBERS (batch 18, B4: gates 442 and 443).
+// gates/drive/audit-games.js - THE APP AUDIT'S GAMES, REVIEWED FROM RECORDED ENGINE NUMBERS (batch 18, B4: gates 442, 443 and 476).
 //
-// The app audit of 22 Dec 2026 read its review findings (A8-01, A8-02, A8-03 and A8-05) off four pasted games: g3-club-a (38 moves), g4-club-b (25), g5-long-endgame (79) and
-// g7-stalemate (10). gates/fixtures/audit-2026-12-22 holds them as pasted, and reviews-quick.json holds the app's own Quick review of each (gates/record-audit-reviews.js: the server's
+// The app audit of 22 Dec 2026 read its review findings (area A8) off nine pasted games, and these six hold every sentence that changed: g1-legal (Legal's mate, 7 moves), g2-reti (Reti v
+// Tartakower, 11), g3-club-a (38), g4-club-b (25), g5-long-endgame (79) and g7-stalemate (10). gates/fixtures/audit-2026-12-22 holds them as pasted, and reviews-quick.json holds the app's own Quick review of each (gates/record-audit-reviews.js: the server's
 // review, which gate 356 holds equal to the app's, number for number). Two ways to read them, both with the SOURCE OR BUNDLE UNDER TEST doing the grading and the words:
 //   in node     review(E,id) builds the review the app builds from that cache entry - positions, sfGradePly with gradeHist, factSheet with the kept lines, threats and second lines -
 //               with the functions of the chess.jsx that engine-extract read (since RV52 a move's own two scores, revPairs); line(E,rv,i,uc) is the sentence of ply i as the move screen asks for it.
@@ -32,4 +32,10 @@ function text(E,rv,i,uc,maxw){const pos=rv.positions[i];return E.reviewText(rv.a
 const line=(E,rv,i,uc,maxw)=>text(E,rv,i,uc,maxw).line||'';
 const name=(E,rv,i)=>E.revNo(rv,i)+(rv.positions[i].turn==='w'?'.':'...')+rv.plies[i].san;
 const ply=(E,rv,nm)=>rv.plies.findIndex((p,i)=>name(E,rv,i)===nm);
-module.exports={ids,pgn,cache,review,label,text,line,name,ply,prevOf,FILE};
+// row(E,rv,i): the ply as gates/explain-truth.js judges it - the sentence with no voice, the two positions, and the recorded engine numbers before and after it in the side to move's
+// frame ({mate:n} above 0 when that side mates in n, else {cp}); no threat was searched for them, so a slip's 'threatening' is not judged from here (gate 318 does)
+const rawOf=(v,stm)=>{const x=stm==='w'?v:-v;return Math.abs(x)>=90000?{mate:Math.sign(x)*Math.max(1,Math.round((100000-Math.abs(x))/100))}:{cp:x};};
+function row(E,rv,i,uc){const e=fx().games[rv.id].entry,pos=rv.positions[i],post=rv.positions[i+1],lb=label(E,rv,i),t=text(E,rv,i,uc||null);
+  return {id:rv.id,i,mv:name(E,rv,i),label:lb,slip:/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(lb),line:t.line||'',more:t.more||'',rung:t.rung||'',coach:'',pos,move:rv.plies[i].move,post,san:rv.plies[i].san,a:rv.analysis[i],
+    eng:{raw:{pre:rawOf(e.evW[i],pos.turn),post:rawOf(e.evW[i+1],post.turn),thr:null},rep:null}};}
+module.exports={ids,pgn,cache,review,label,text,line,name,ply,prevOf,row,FILE};

@@ -9,7 +9,7 @@
 //  A TC-FT-OPEN (US-FT-04, play-opening-id). Gate 46's TC-PL-057 asserts that SOME text shows in the play context row after five plies
 //    and that the board does not move; it does not read WHICH opening. Here the name is pinned to the game: 1.e4 e5 2.Nf3 Nc6 3.Bb5 is the
 //    Ruy Lopez and 1.d4 d5 2.c4 e6 3.Nc3 Nf6 is a Queen's Gambit, whatever the app's list calls its entries - a wrong name is wrong on the
-//    chess, not on a copy of the app's table. Before a named position (three plies) the row shows the app's name and no opening; the name
+//    chess, not on a copy of the app's table. Before a named position (three half-moves of the Ruy, two of the Queen's Gambit, which 2.c4 names since PL13) the row shows the app's name and no opening; the name
 //    is painted exactly once.
 //  B TC-FT-NOTATION (US-FT-10, lesson-notation). Home's coach line opens the Coach's plan (gate 248 stops there); the sheet's row
 //    'Read chess notation' takes the sheet and Home down and lands on the notation trainer ('Every square has a name, and every move is
@@ -76,11 +76,11 @@ const lobby=(b)=>b.page.evaluate(()=>{const t=document.body.innerText.replace(/\
 L.run(async()=>{
   // ════════ A: the opening is named, by the game ════════
   if(on('a')){
-    for(const [nm,moves,want,pre] of [['1.e4 e5 2.Nf3 Nc6 3.Bb5',[['e2','e4'],['e7','e5'],['g1','f3'],['b8','c6'],['f1','b5']],/^Ruy L[oó]pez\b/,3],['1.d4 d5 2.c4 e6 3.Nc3 Nf6',[['d2','d4'],['d7','d5'],['c2','c4'],['e7','e6'],['b1','c3'],['g8','f6']],/^Queen's Gambit\b/,3]]){
+    for(const [nm,moves,want,pre] of [['1.e4 e5 2.Nf3 Nc6 3.Bb5',[['e2','e4'],['e7','e5'],['g1','f3'],['b8','c6'],['f1','b5']],/^Ruy L[oó]pez\b/,3],['1.d4 d5 2.c4 e6 3.Nc3 Nf6',[['d2','d4'],['d7','d5'],['c2','c4'],['e7','e6'],['b1','c3'],['g8','f6']],/^Queen's Gambit\b/,2 /* RE-KEYED batch 18 PL13: 3 before - the Queen's Gambit is named at 2.c4, its own move, so nothing is named for one half-move less */]]){
       const b=await L.launch({geo:GEO,name:'g425a',store:STORE});await b.open();let ok=true;try{await P.states['pp-m0'](b);}catch(e){ok=false;L.note('A route: '+String(e.message||e).slice(0,140));}await b.settle(600);
       let m3=null;try{for(let i=0;i<moves.length;i++){await b.move(moves[i][0],moves[i][1],500);if(i===pre-1){await b.settle(700);m3=await mid(b);}}}catch(e){ok=false;L.note('A moves: '+String(e.message||e).slice(0,140));}
       await b.settle(900);const m=await mid(b);
-      L.say(ok&&!!m3&&m3.op===0&&!m3.txt&&m3.appOp===1&&!!m3.app,'TC-FT-OPEN PRECONDITION '+nm+': after three plies no opening is named and the row shows the app\'s name, not a gap ("'+(m3&&m3.app)+'")',m3);
+      L.say(ok&&!!m3&&m3.op===0&&!m3.txt&&m3.appOp===1&&!!m3.app,'TC-FT-OPEN PRECONDITION '+nm+': after '+pre+' half-moves no opening is named and the row shows the app\'s name, not a gap ("'+(m3&&m3.app)+'")',m3);
       L.say(ok&&!!m.txt&&want.test(m.txt)&&m.op===1,'TC-FT-OPEN after '+nm+' the row names the opening the game is in ("'+m.txt+'", want '+want+')',m);
       L.say(ok&&m.n===1,'TC-FT-OPEN '+nm+': the name is painted exactly once on the screen ('+m.n+' painted leaf/leaves carry "'+m.txt+'")',m);
       L.say(ok&&m.appOp===0,'TC-FT-OPEN '+nm+': the app\'s name has given the row to it (the app name\'s opacity is '+m.appOp+')',m);

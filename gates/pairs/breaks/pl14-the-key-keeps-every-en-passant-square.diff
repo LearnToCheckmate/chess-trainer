@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0c91387..9fc1172 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10667,5 +10667,5 @@ function AppMain(){
+     if(mode!=='play'||opponent==='online'||playEnd)return null;
+     const st=getStatus(game); if(st==='checkmate'||st==='stalemate')return null;
+-    const keys=[...playHist,game].map(repKey);   // PL14: was toFEN
++    const keys=[...playHist,game].map(toFEN);   // PL14: was toFEN
+     const cur=keys[keys.length-1];
+     let seen=0; for(const k of keys) if(k===cur) seen++;

@@ -1,0 +1,23 @@
+{
+ "job": "lessons-keep-your-place-2026-12-23",
+ "about": "LS18 (batch 18, B5; question 267, his B of Wed 23 Dec 2026; the app audit's A5-06 and A5-07): closing a lesson brings the list back where it was, the row of the lesson marked for a moment, and a lesson opened again - from its row, from Home's Continue, after the app was closed - opens at the demo or practice move where it was left, with no intro card after the first visit. The gate runs the app's own rule in node over every move of every line of the 166 lessons (TC-LS18a). On the screen it opens the 41st opening with every section open and the 19th with one, closes it and reads the rows: on the screen, where it was tapped, marked and then not (b, c, d), the sections and a typed filter as they were (e, f), and after two Nexts the row of the lesson left (g), at 375x761 with his insets, 320x568, 812x375 with the real insets and 1280x800. At 375x761 it leaves the Italian Game four moves into the demo (j) and two moves into practice (i), one of its other lines (k), an ending where the king picks its own replies (l), and practice before its first move (m), closes the app by loading the page again, and reads the note and the 64 squares after Continue; the intro card on the first visit only (h, n, o); nine kept values of another kind (p). NOT covered: a real iPhone closing the app. The three breaks: the list back at its top, the place kept for the sitting only, and one of the other lines coming back with the lesson's own words.",
+ "gate": "gates/regress/479-lessons-keep-your-place.js",
+ "cmd": ["node", "gates/regress/479-lessons-keep-your-place.js"],
+ "checks": ["TC-LS18[a-p] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761\\+51,31 "},
+  {"name": "small", "match": "^320x568 "},
+  {"name": "sideways-real-insets", "match": "^812x375\\+0,21,47,47 "},
+  {"name": "laptop", "match": "^1280x800 "}
+ ],
+ "breaks": [
+  {"name": "list-back-at-its-top", "patch": "breaks/479-list-back-at-its-top.diff",
+   "why": "closing a lesson puts the list back at its top, as before this job, and marks no row", "mustFailIn": ["kunal761", "small", "sideways-real-insets", "laptop"]},
+  {"name": "place-kept-for-the-sitting-only", "patch": "breaks/479-place-kept-for-the-sitting-only.diff",
+   "why": "the place is kept while the app is open and is gone once it is closed, so Continue after a restart opens the demo at its start", "mustFailIn": ["kunal761"]},
+  {"name": "other-line-with-the-lessons-own-words", "patch": "breaks/479-other-line-with-the-lessons-own-words.diff",
+   "why": "one of a lesson's other lines comes back with the main line's notes, so the next right move is praised for something it does not do", "mustFailIn": ["kunal761"]}
+ ],
+ "timeoutSec": 1500
+}

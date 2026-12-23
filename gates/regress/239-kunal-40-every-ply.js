@@ -72,7 +72,7 @@ const _LS=new Map();const legalSans=(pos)=>{let k;try{k=E.toFEN(pos);}catch(e){k
 // dropTxt (the alternative, on a Brilliant's 'more'), the Good rung's 'X was a little stronger.', and a slip's 'X was better: ...',
 // 'X was the steadier move.' and 'Better for them was X' (the engine's best move). Each names one move, which must not be the played one.
 const OTHER=[/([^\s:]+), the next best, throws the win away\./g,/Nothing else came close: ([^\s:]+) was [\d.]+ pawns worse\./g,/([^\s:]+) was the only other try, [\d.]+ worse\./g,/([^\s:]+) was as good on paper, but nothing like as forcing\./g,
-  /([^\s:]+) was a little stronger\./g,/([^\s:]+) was better(?:: |\.)/g,/([^\s:]+) was the steadier move\./g,/Better for them was ([^\s:.]+)/g];   // RV51: 'was better.' too, the reason behind the tap
+  /([^\s:]+) was a little stronger\./g,/([^\s:]+) was better(?:: |\.)/g,/([^\s:]+) was the steadier move\./g,/Better for them was ([^\s:.]+)/g,/([^\s:]+)(?: with check)? was mate (?:at once|in two)\./g];   // RV51: 'was better.' too, the reason behind the tap; RV58: a quicker mate a good move passed up
 const stripNo=(t)=>String(t).replace(/^(?:\d+)?(?:\.\.\.|…|\.)/,'');
 // a move as reviewText quotes one (rtN, rtRun): '12.Nxe5' (White), '12...Qa5' or '12…Qa5' (Black), '...Qa5' (Black, the very next move,
 // no number). rtSay drops the + and #. A bare White move with no number is not parsed: it cannot be told from prose.
@@ -117,6 +117,9 @@ const POST=[
   // RV51: under a sentence that names the piece lost, the better move comes second, without its reason when the box has no room for it (the reason is behind the tap)
   ['other try: was better, the reason behind the tap', /^(?: with check)? was better\.(?: |$)/,['before']],   // "26...cxb4 was better."
   ['other try: was a little stronger', /^(?: with check)? was a little stronger\./,['before']], // "5.Ne2 was a little stronger."
+  // RV58 (batch 18, B4): a mate at once or in two that a good move passed up
+  ['other try: was mate at once', /^(?: with check)? was mate at once\./,['before']],           // "24.Qe7 was mate at once."
+  ['other try: was mate in two', /^(?: with check)? was mate in two\./,['before']],             // "28...Rc5 was mate in two."
   ['other try: dropTxt', /^(?: with check)?(?:, the next best, throws| was \d| was the only other try| was as good on paper)/,['before']],
 ];
 // A LINE: the next quoted move continues the previous one when the words between them are one of these (measured).

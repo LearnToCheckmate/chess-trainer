@@ -58,7 +58,7 @@ L.run(async()=>{
   {const b=await L.launch({geo:L.geoKey(geo),dpr:1.5,name:'rev-hold-1063',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
     let ok=true;try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,4);await b.settle(1500);}catch(e){ok=false;}
     L.say(ok,'TC-R211 PRECONDITION the Opera Game is reviewed and on ply 4 at 1063x1134');
-    const lay=await b.page.evaluate(()=>({tb:!!document.querySelector('[data-ct="rev-row1"][data-tb]'),cmp:!!document.querySelector('[data-ct="rev-compact"]')}));
+    const lay=await b.page.evaluate(()=>({tb:!!document.querySelector('[data-ct="rev-toolbar"]') /* RE-KEYED batch 18 RV63: a tablet's row is the phone's seven now (data-tb), in its own band; the phone's view is told by the toolbar pinned to the foot of the screen */,cmp:!!document.querySelector('[data-ct="rev-compact"]')}));
     L.say(lay.cmp&&!lay.tb,'TC-R211 PRECONDITION 1063 wide is the portrait-tablet compact review (rev-compact, no streamlined phone toolbar)',lay);
     const main=await column(b,'1063x1134 @1.5',4);
     const res={};
