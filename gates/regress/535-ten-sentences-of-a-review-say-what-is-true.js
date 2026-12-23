@@ -75,8 +75,8 @@ function unit(){
     eq('f','a rook for a knight',line('6k1/5ppp/4p3/3r4/8/2N5/5PPP/5RK1 w - - 0 25',['c3d5','e6d5','f1d1','g8f8']),'winning the exchange');}
   // g: 18.Rd1 of a made game: ...Qxc3 with check takes the knight and forks king and pawn
   {const g=E.fromFEN('r3k1r1/2p3pp/2ppp3/p3p3/1q6/1PNPB1PP/P1P2P2/R3KR2 w q - 1 18'),G=play(['Rd1','Qxc3+'],g);const o={base:34,a:{loss:130,evalBefore:-2.2,evalAfter:-3.5,bestMove:E.uciToMove(g,'c3e4')},next:{bestMove:E.uciToMove(G.positions[1],'b4c3')},pre:['c3e4','b4b5','e4g5'],post:['b4c3','e1e2','c3c2','d1d2'],cb:-220,ca:-350};
-    eq('g','18.Rd1, a small slip',say(G,0,'Inaccuracy',o),'White’s small slip. Black plays ...Qxc3 with check, taking White’s knight and attacking two pieces at once: e1 and c2.');
-    eq('g','his own',say(G,0,'Inaccuracy',{...o,uc:'w'}),'A small slip. Your opponent plays ...Qxc3 with check, taking your knight and attacking two pieces at once: e1 and c2.');}
+    eq('g','18.Rd1, a small slip',say(G,0,'Inaccuracy',o),'White’s small slip. Black plays ...Qxc3 with check, taking White’s knight and attacking White’s king on e1 and pawn on c2 at once.');
+    eq('g','his own',say(G,0,'Inaccuracy',{...o,uc:'w'}),'A small slip. Your opponent plays ...Qxc3 with check, taking your knight and attacking your king on e1 and pawn on c2 at once.');}
   // h: the pawn that gives check, taken en passant
   {const g=E.fromFEN('3r4/3p4/2n5/4P1q1/4K3/r7/8/6k1 b - - 0 30'),G=play(['d5+','exd6'],g);
     L.say(E.getLegal(G.positions[1]).length===1,'TC-RV74h PRECONDITION after 30...d5 White has one legal move, exd6 en passant');
