@@ -148,7 +148,7 @@ async function otherDoor(){
   try{
     await demoAt(b,'Openings',ITALIAN,4);await D.tapAnalyze(b);const a=await boardUp(b,6000);await b.tapCt('rev-menu',500);await b.tapText(/^(\S+\s+)?Home$/,{wait:700});const home=await b.onHome();
     L.say(!!a&&home,T+'DENOMINATOR the menu\'s Home was reached from the board',{board:!!a,home});
-    await b.tile('Discover');await b.settle(700);const d=await at(b);const lists=await b.page.evaluate(()=>['Openings','Gambits','Endgames'].filter(t=>[...document.querySelectorAll('button,div')].some(e=>new RegExp('^'+t+'$').test((e.innerText||'').trim())&&e.getBoundingClientRect().height>0)));
+    await b.tile('Discover');await b.settle(700);const d=await at(b);const lists=await b.page.evaluate(()=>['Openings$','Gambits','Endgames$'].filter(t=>[...document.querySelectorAll('button,div')].some(e=>new RegExp('^'+t).test((e.innerText||'').trim())&&e.children.length===0&&e.getBoundingClientRect().height>0)));
     L.say(!d.lesson&&d.title!=='Analysis'&&!d.back&&lists.length===3,T+'Discover shows its lists: the lesson was closed, as it always was',{title:d.title,lists});
     await b.home();await b.tile('Review');await b.settle(900);const r=await at(b);const list=await b.page.evaluate(()=>!!document.querySelector('textarea')||!!document.querySelector('[data-ct="add-games-toggle"]'));
     L.say(r.title!=='Analysis'&&!r.back&&list,T+'and Review shows its own page, not the lesson\'s board',{title:r.title,list});
