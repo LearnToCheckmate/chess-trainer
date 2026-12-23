@@ -1,0 +1,65 @@
+{
+ "job": "a-trade-offered-is-not-brilliant-2026-12-23",
+ "about": "BR14 (#557, batch 18 B6; Kunal's Desk 262, option 1, both tests): a move that only offers a trade is not Brilliant. The swap test - a piece LEFT where it can be taken does not count when taking it costs the taker as much or more through a capture the move set up, with what the move itself took counted for the mover; the queen test - a queen PUT where it can be taken does not count when, with the captures on that square played out and a pawn that queens counted as a queen, the mover ends level or ahead. Gate 452, every line, on six of his reviewed games with the numbers a saved Quick review holds, saved as the tree before would have saved them (grade version 16) and opened by the bundle: each test on both sides of its edge, read in node from chess.jsx (b, c, d); when the app opens the missed chances that only offered a trade leave the drill and no played card does (e); the Grading changed sheet lists his five moves and nothing else, and nothing moves before he answers (f); Update takes the five cards out, each game's count falls by its own moves and the tile counts what is left (g); Not now keeps them, and opening one game's review takes that game's two (h); the five read Excellent or Great and 33.Reg6+ and 25.Nxf7 stay Brilliant (i); their sentences name no sacrifice (j); three missed marks are gone and two stay (k); a chance open for two moves whose first move only offered a trade leaves the second its own card (l); a followed player's trade is not on his shelf, no review search is asked of the engine, zero errors (m). Situations: node (the board side), his phone 375x761 (the sheet, Update, six reviews, the marker), 320x568 (Not now, one review, the followed shelf). NOT covered here: the deeper levels (both tests are read off the board; gate 417 reads 24...Qc1+ and 26...Qxa2 at all four), the server's grader (gates 356 and 424), the table over his 42 games and the famous games (claude/agents/brilliant/br14/, gate 271), a laptop window (nothing is laid out), his look on his phone.",
+ "gate": "gates/regress/452-a-trade-offered-is-not-brilliant.js",
+ "checks": [
+  "TC-BR452[a-m] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^TC-BR452[a-m] node "
+  },
+  {
+   "name": "kunal761",
+   "match": "^TC-BR452[a-m] kunal761 "
+  },
+  {
+   "name": "small",
+   "match": "^TC-BR452[a-m] 320x568 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-swap-test-asks-only-a-queen",
+   "patch": "breaks/452-the-swap-test-asks-only-a-queen.diff",
+   "why": "the swap test is asked of a queen only, as before (#554's item 69): 18...Bd5, 20...Ra8, 15.b5 and 30.Qf6+ are Brilliant again, with their sentences, and the missed swaps stay in the drill",
+   "mustFailIn": [
+    "node",
+    "kunal761",
+    "small"
+   ]
+  },
+  {
+   "name": "the-queen-test-is-not-asked",
+   "patch": "breaks/452-the-queen-test-is-not-asked.diff",
+   "why": "a queen put where it can be taken counts however the captures on that square end: 24...Qxf1+ (a queen for two rooks) stays Brilliant and the sheet does not list it",
+   "mustFailIn": [
+    "node",
+    "kunal761",
+    "small"
+   ]
+  },
+  {
+   "name": "the-piece-the-move-took-is-not-counted",
+   "patch": "breaks/452-the-piece-the-move-took-is-not-counted.diff",
+   "why": "what the move itself took is left out of the swap: 23...exf4, a queen trade with a pawn on top, is still marked as a missed Brilliant and keeps its card",
+   "mustFailIn": [
+    "node",
+    "kunal761",
+    "small"
+   ]
+  },
+  {
+   "name": "a-saved-trade-card-stays-in-the-drill",
+   "patch": "breaks/452-a-saved-trade-card-stays-in-the-drill.diff",
+   "why": "the cards already saved are never asked: the app opens with the four missed chances that only offered a trade still in the drill, each with a sentence about a piece left to be taken",
+   "mustFailIn": [
+    "kunal761",
+    "small"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

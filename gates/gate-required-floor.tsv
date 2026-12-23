@@ -281,3 +281,4 @@
 380	379	raise	2026-12-23	557	build__1797783639411	SP4 parts A and B (batch 18, B12): gate 434 - the lessons loader asks again, and says so	-	eb2dc3629c88
 381	380	raise	2026-12-23	557	build__1797783639411	SP4 part C (batch 18, B12): gate 435 - the sync files are fetched after Home is drawn	-	7602b267135f
 382	381	raise	2026-12-23	557	build__1797783639411	HM11 (batch 18, B13): gate 453 - the streak card opens the first lesson	-	14eaec58f356
+383	382	raise	2026-12-23	557	build__1797783639411	BR14 (batch 18, B6): gate 452 - a move that only offers a trade is not Brilliant	-	eae10ea1ca32
