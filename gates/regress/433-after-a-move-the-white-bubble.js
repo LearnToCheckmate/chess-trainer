@@ -151,7 +151,7 @@ const drill=async(G)=>{const P=G.k+' drill: ';const b=await LAUNCH(G,'g433-dr-'+
     await tapName(b,'Show the explanation');s2=await rd('🎉 The queen reaches');
     await tapName(b,'Next card');await b.settle(900);n0=await rd(null);await tapName(b,'Show move');await until(b,'👁 Play Qc7');await b.settle(400);v=await rd('👁 Play Qc7');await shot(b,G.k+'-drill-5-show');
     await tapClose(b,v);vc=await rd('👁 Play Qc7');
-    await tapName(b,'Next card');await b.settle(900);await b.move('d2','d7',300);await until(b,'🎉 The queen reaches');await b.settle(1200);await tapName(b,'Next card');await b.settle(700);end=await rd('🎉 The queen reaches','(That\'s all 3 of your mistakes|All 3 done: you fixed 3)');   /* the compact card at 320x568 (LY24) says it in one line */await shot(b,G.k+'-drill-6-end');
+    await tapName(b,'Next card');await b.settle(900);await b.move('d2','d7',300);await until(b,'🎉 The queen reaches');await b.settle(1200);await tapName(b,'Next card');await b.settle(700);end=await rd('🎉 The queen reaches','(That\'s all 3 of your mistakes|All 3 done: you fixed 2)');   /* the compact card at 320x568 (LY24) says it in one line; the third card was shown, not found */await shot(b,G.k+'-drill-6-end');
     if(!G.side){await tapName(b,'↻ Go again');await b.settle(900);await tapName(b,'Fork: 1 card');await b.settle(900);f0=await rd(null);await b.move('c2','c3',300);await until(b,'✗ Qc3 ');await b.settle(500);f1=await rd('✗ Qc3 ');await tapClose(b,f1);f2=await rd('✗ Qc3 ');}   /* the types row with a type chosen, across one bubble */
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
   const up=!!m0&&!!m0.board&&m0.n64===64&&!!m0.task&&byName(m0,/^Hint$/).length===1&&byName(m0,/^Show move$/).length===1;
