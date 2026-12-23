@@ -25,10 +25,22 @@ const PGN='[White "Morphy"] [Black "Duke Karl / Count Isouard"] 1. e4 e5 2. Nf3 
 // reloads the page (the harness's home() falls back to a reload when no tab bar is on screen) silently turns it
 // off again, and the gate then measures an app that is not in the state it thinks it is. From the review move
 // screen the ... sheet has a "Menu and settings" row, so the whole journey happens without a navigation.
+// RE-DRIVEN batch 18 (B3, #557) BY THE ROUTE A PLAYER TAKES NOW. Since LY24 q3 (040417da, Kunal's answer B: stepping through a
+// game review the header is Back, the title, More and the menu) the review move screen carries its own menu button, rev-menu,
+// beside More, so a player opens the menu with ONE tap on it. The old route here (rev-more, then tapText 'Menu and settings')
+// went stale on that commit without the sheet's row changing at all: lib's tapText lets a wordless button answer to its
+// aria-label and takes the SMALLEST match, so with the More sheet up it chose the 44x44 rev-menu button (aria-label 'Menu and
+// settings') over the 345x45 row, and the click at that button's centre landed on the sheet's backdrop - the sheet shut and no
+// menu opened (measured on trial 43442026f17b at 375x730: hit under rev-menu's centre is the backdrop, menu-sheet absent after).
+// The shared opener is gates/drive/menu.js tapHeaderMenu (the standard top-row button by its aria-label), used here rather
+// than a private one. The More sheet's row is still a route (gate 26's rev-more-sheet reads it); a bundle with no top-row
+// button falls back to it, tapping THE ROW ITSELF inside rev-sheet.
+const M=require('../drive/menu');
 const openMenu=async(b)=>{
   if(await b.page.locator('[data-ct="home-menu"]').first().isVisible().catch(()=>false)){await b.tapCt('home-menu',600);return;}
+  if(await b.page.locator('[data-ct="rev-menu"]').first().isVisible().catch(()=>false)){await M.tapHeaderMenu(b);return;}
   if(await b.page.locator('[data-ct="rev-more"]').first().isVisible().catch(()=>false)){
-    await b.tapCt('rev-more',400);await b.tapText(/^Menu and settings$/,{wait:600});return;}
+    await b.tapCt('rev-more',400);await M.tapSheetMenuRow(b);return;}
   await b.tapText(/^☰$/,{wait:600});
 };
 // Read the Layout readout block with the menu open. Returns {shown, plyLine}; leaves the menu OPEN.
