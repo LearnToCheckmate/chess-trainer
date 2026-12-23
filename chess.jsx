@@ -3653,8 +3653,8 @@ function coachWorst(rv,i,uc){const out={name:'',why:''};try{const a=rv.analysis[
    counts are buttons that jump to that grade's first move, and what is above it is Coach's take, which names the toughest moment. So the
    sentences now point at those two. A game with no graded move of the player's (every move from the book) has no counts to tap and no
    toughest moment, so it says that instead (jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-
-   are-none-2026-11-19). revToughI is Coach's take's own rule for naming a toughest moment (an own Blunder or Mistake in the game, and the
-   costliest own move at 90 or more), so the bubble names one exactly when Coach's take does. Pure: gate 169 runs both. */
+   are-none-2026-11-19). revToughI is Coach's take's own rule for naming a toughest moment (RV53, below), so the bubble names one exactly when
+   Coach's take does. Pure: gate 169 runs both. */
 /* #557 RV53 (batch 18; jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23, his pick of Wed 23 Dec 2026 from the app audit's finding A8-03):
    Coach's take picked the largest change of the RAW SCORE, so a jump from winning by 13 to mate beat the move that lost the game: it named
    62...h5 'a game-deciding swing', a move the review grades Excellent with Black already winning, and in his own 40 games it named a good move
