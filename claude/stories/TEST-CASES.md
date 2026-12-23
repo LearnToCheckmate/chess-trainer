@@ -2725,6 +2725,16 @@ own picture. Its controls are the three breaks of gates/pairs/jobs/look-and-feel
 |---|---|---|
 | TC-LY32 | US-R291 | Gate 480. At 812x375 with the real insets and bare, and at 667x375: (a) the sheet is up from Home's button with 64 squares, twelve colours, five piece sets, two rows and its X; (b) the whole board and every button are on the screen at once and nothing scrolls; (c) the board is at the left and takes at least 85 in a hundred of the height between the strips; (d) every button is 44 or more both ways, none over another, and the sheet is out of the side strips and off the home bar; (e) each colour and (f) each piece set, tapped, is on the whole board at once with its name over it; (g) no text but the board's letters is under 12 and none is cut. At 568x320: (h) the board is whole and does not move while the choices scroll beside it, each reachable. Upright at 375x761 with his insets and 320x568: (i) the sheet is as it was. |
 
+## Registered at batch 18 from the gate's own source - New game held sideways in two halves (gates/regress/502-new-game-sheet-sideways-is-two-halves-at-full-size.js)
+
+LY27, its gap of 23 Dec (batch 18, B3 and B5). The size of a word is read as it is drawn, by two instruments that must agree: the font size times every zoom and scale above it, and the
+width a line takes on the page over the width the same words take on a canvas. Buttons are found by what they say. Its controls are the three breaks of
+gates/pairs/jobs/smallest-text-is-12-points-board-letters-grow-with-the-board-2026-12-21--new-game-sideways.json.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-LY27k | US-R312 | Gate 502 at 812x375 with his insets, 761x375, 667x375, 568x320 and 932x430 with its insets, in nine states (the computer; the same with Viktor, Coach mode and a clock; the opponent screen; Pass and Play; Online; days a move; over a kept game twice and with Start game tapped once) and at his size from Review too: (k) the sheet is up and read, with the strips the launch asked for; (l) every word is drawn at 12 points or more and nothing is scaled; (m) every control is 44 or more both ways; (n) the opponents and the scan buttons are left of the game's choices and Start game, and on the opponent screen the five cards stand in one row; (o) nothing scrolls, nothing is cut or lies over another, and the line under Start game is one line (at 568x320 the choices alone may scroll under a long note or a line above, and the rest of them is reached); (p) nothing is in a side strip, under the home bar or off the screen; (q) Start game is in one place in every state of that size and takes a tap; (r) at 375x761, 320x568 and 1280x800 the sheet is one column with Start game across it, as it was; (s) zero app errors. |
+
 ## Registered at batch 18 - the feature cases of FEATURE-COVERAGE-550.md section 8 (gates/regress/425-feature-cases-opening-notation-online-pro.js)
 
 QA8 (batch 18, B3; jobs/coverage-count-features). Seven rows for nine of the feature stories US-FT-nn (USER-STORIES.md, last section). Five are

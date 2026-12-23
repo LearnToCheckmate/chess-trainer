@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 73407194..a837bea5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14564,5 +14564,5 @@ function AppMain(){
+      screen lets it be inside the side strips the phone keeps for its camera and corners. _setSd is that state: Home's own rule for a phone held
+      sideways (hSide), from 560 wide up. Laptop and tablet windows keep DSK-09's 660 column and its zoom (_sw2); upright keeps the 420 column. */
+-  const _setSd=vp.w>vp.h&&vp.h<=500&&vp.w<=1000&&vp.w>=560;
++  const _setSd=false;
+   const _sw2=!_setSd&&vp.w>vp.h&&vp.w>=720;
+   const _sg=(c)=>_sw2?{gridColumn:String(c)}:undefined;
