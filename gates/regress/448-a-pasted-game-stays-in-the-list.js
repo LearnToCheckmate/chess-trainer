@@ -3,7 +3,8 @@
 // his phone sideways (w812h375) for the card, its bin and its question; kunal761 again for a list that already holds an account's games.
 // INPUT SPACE: the audit's 25-move game, as it was played and with one move mistyped (dated 30 Nov), the Opera game (it has Brilliant moves and mistakes,
 // so a count that should not grow has something to grow from), a seven half-move mate, and (in node) two games in one paste, a game with no names, the
-// same moves under other names, a book's worth of notes, a set-up game, dates with parts missing. NEVER VISITS: a phone whose storage is full (pasteSave's
+// same moves under other names, a book's worth of notes, a set-up game, dates with parts missing, and a refresh of a stored account (api.chess.com
+// stubbed: nothing leaves the container; the clock moved on by localStorage 'g448_skew') with a pasted game in the list. NEVER VISITS: a phone whose storage is full (pasteSave's
 // own loop), a signed-in account (the pasted games stay on the phone they were pasted on), the server review.
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; what is read of the engine is only how many
 // positions it was asked to search (recordPos), and that a second reading of one kept review gives the first one's numbers.
@@ -27,6 +28,9 @@
 //            another, and a tap on each lands on it;
 //  TC-RV57-k (a list with an account's games) a pasted game that the account's list holds is not shown a second time; another one is one card more;
 //  TC-RV57-l Filter has a Pasted chip beside the account's, and the name box finds them by the word;
+//  TC-RV57-n (a refresh lands while he is down the list, SP3) the card he is reading stays where it is and the button says 1 new game; after the tap the
+//            new game is first and the pasted one is still there, once;
+//  TC-RV57-o his account then brings the pasted game itself: it is one card, the account's;
 //  TC-RV57-m (node) which pastes are one game, what is kept of a text, and the dates; and zero app errors in every launch.
 const L=require('../lib');const R=require('../drive/review');
 const HD='[Event "Typo"]\n[White "Anna"]\n[Black "Boris"]\n[Result "1-0"]\n[Date "2026.11.30"]\n\n';
@@ -56,7 +60,7 @@ const hit=(b,ct,i)=>b.page.evaluate(([ct,i])=>{const c=[...document.querySelecto
 const tapOn=async(b,ct,i)=>{const e=b.page.locator('[data-ct="game-row"]').nth(i||0).locator('[data-ct="'+ct+'"]');if(await e.count()===0)return false;await e.scrollIntoViewIfNeeded();await e.click({timeout:5000});await b.settle(350);return true;};
 const apart=(p,q)=>!!p&&!!q&&(p.r<=q.l+.5||q.r<=p.l+.5||p.b<=q.t+.5||q.b<=p.t+.5);
 const big=(x)=>!!x&&x.w>=43.5&&x.h>=43.5&&x.centre&&x.corners.every(Boolean);
-L.run(async()=>{const ONLY=process.env.CT_G448_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);   // CT_G448_ONLY=node,kunal761,card,acct runs some blocks (controls; never the graded run)
+L.run(async()=>{const ONLY=process.env.CT_G448_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);   // CT_G448_ONLY=node,kunal761,card,acct,refresh runs some blocks (controls; never the graded run)
   // -- node: which pastes are one game, and what is kept of a text --
   if(on('node')){const E=require('../engine-extract.js');const row=(t,at)=>{const st=E.pgnStart(t),r=E.loadSANs(E.parsePGN(t),st.game);return E.pasteRow(t,E.parsePGNHeaders(t),r,st.fen||'',E.pgnCut(r,st.plyBase||0),at);};const list=(...rs)=>rs.reduce((a,r)=>E.pasteAdd(a,r),[]);const say=(ok,t,x)=>L.say(ok,'node: TC-RV57-m '+t,x);
     const A=()=>row(PLAYED,1000),C=()=>row(TYPO,900);const names=(l)=>l.map(r=>(r.white||'-')+(r.cut?' half':'')).join(', ');
@@ -118,5 +122,31 @@ L.run(async()=>{const ONLY=process.env.CT_G448_ONLY||'';const on=(k)=>!ONLY||ONL
     L.say(!!st&&st.tallies.length>0&&st.tallies.every(k=>/^cc:/.test(k)),T+'-g the stored tallies are the account\'s games only ('+(st&&st.tallies.length)+')',st&&st.tallies);
     L.say(!!chips&&chips.join('|')==='anna|Pasted'&&!!f1&&f1.join('|')==='Zoe Lindqvist vs Max Okafor',T+'-l Filter has a Pasted chip beside the account\'s ('+(chips&&chips.join(', '))+'), and it leaves the pasted game ('+(f1&&f1.join(', '))+')',{chips,f1});
     L.say(!!f2&&f2.join('|')==='Zoe Lindqvist vs Max Okafor',T+'-l and the name box finds it by the word pasted',f2);
+    L.say(b.errs.length===0,T+'-m zero app errors',b.errs.slice(0,3));await b.close();}
+  // -- a refresh with a pasted game in the list --
+  if(on('refresh')){const T='kunal761 refresh: TC-RV57';const t0=Date.now();const SHORT='1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 1-0';
+    const mk=(k,t,pgn)=>({src:'cc',acct:'anna',pgn:pgn||'[Event "Live Chess"]\n[White "Anna"]\n[Black "'+k+'"]\n[Result "1-0"]\n\n'+SHORT,white:'Anna',black:k,wr:'win',tc:'blitz',date:t});
+    const games=Array.from({length:30},(_,i)=>mk('opp'+(100+i),t0-(i+1)*12*3600e3));const HELD=games.slice();let asked=0,skew=0;
+    const api=(g)=>({url:'https://www.chess.com/game/live/'+Math.floor(g.date/1000),pgn:g.pgn,white:{username:g.white,result:'win'},black:{username:g.black,result:'checkmated'},time_class:g.tc,rules:'chess',end_time:Math.floor(g.date/1000)});
+    const ym=(t)=>{const d=new Date(t);return d.getUTCFullYear()+'/'+String(d.getUTCMonth()+1).padStart(2,'0');};
+    const b=await L.launch({geo:'kunal761',name:'g448-refresh',store:{ct_pool:'3',ct_acctask_swept:'1',ct_acctasked:{'cc:anna':1},ct_ccuser:'anna',ct_liuser:'',ct_accts:['cc:anna'],ct_acctcap:{'cc:anna':'all'},ct_acctgames:{'cc:anna':HELD}}});
+    await b.ctx.addInitScript(()=>{try{const n=Date.now.bind(Date);Date.now=()=>n()+(+localStorage.getItem('g448_skew')||0);}catch(e){}});
+    await b.ctx.route(/api\.chess\.com/,(route)=>{const u=route.request().url();asked++;const j=(o)=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(o)}).catch(()=>{});
+      if(/\/games\/archives$/.test(u))return j({archives:[...new Set(games.map(g=>ym(g.date)))].sort().map(m=>'https://api.chess.com/pub/player/anna/games/'+m)});const m=/games\/(\d{4}\/\d{2})$/.exec(u);return j({games:m?games.filter(g=>ym(g.date)===m[1]).map(api):[]});});
+    await b.open();const names=async()=>(await cards(b)).map(c=>c.names+(c.src==='Pasted'?' (Pasted)':''));const count=()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="glist-count"]');return e?(e.innerText||'').trim():null;});
+    const mid=()=>b.page.evaluate(()=>{const el=document.elementFromPoint(Math.round(innerWidth*.4),Math.round(innerHeight*.62));const m=el&&el.closest&&el.closest('[data-ct="game-row"]');const o=m&&m.querySelector('[data-ct="game-opp"]');const nb=[...document.querySelectorAll('button')].find(x=>/^\d+ new games?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);
+      return {k:o?o.textContent:null,y:m?Math.round(m.getBoundingClientRect().top*10)/10:null,btn:nb?nb.textContent.trim():null,st:Math.round(document.getElementById('root').scrollTop)};});
+    const again=async(want)=>{skew+=6*60000;await b.home();await b.page.evaluate((s)=>localStorage.setItem('g448_skew',String(s)),skew);const was=asked;await b.tile('Review');for(let i=0;i<60&&asked===was;i++)await b.settle(150);for(let i=0;i<60;i++){const A=await L.acctGames(b.page);if(((A.map||{})['cc:anna']||[]).length>=want)break;await b.settle(150);}await b.settle(900);};
+    let a0=null,m0=null,m1=null,n1=null,c1=null,n2=null,c2=null,st=null;
+    try{await b.tile('Review');await b.settle(1500);await R.importPgn(b,PLAYED,240000);await back(b);a0={c:await count(),n:(await names()).slice(0,3)};
+      await b.page.mouse.move(150,470);await b.page.mouse.wheel(0,700);await b.settle(600);m0=await mid();
+      games.unshift(mk('newopp',Date.now()+skew+7*60000-60000));await again(31);m1=await mid();await b.shot('448-refresh-waits');
+      if(m1.btn){await b.page.locator('button',{hasText:/^1 new game$/}).first().click();await b.settle(700);}n1=await names();c1=await count();await b.shot('448-refresh-landed');
+      games.push(mk('Boris',t0-3600e3,PLAYED));await again(32);n2=await names();c2=await count();st=await stores(b);}catch(e){L.note(T+' '+String(e).replace(/\s+/g,' ').slice(0,240));}
+    const once=(a,f)=>!!a&&a.filter(f).length;
+    L.say(!!a0&&a0.c==='31 loaded'&&a0.n[0]==='Anna vs Boris (Pasted)',T+'-n PRECONDITION the pasted game stands first among his account\'s thirty ('+(a0&&a0.c)+', "'+(a0&&a0.n[0])+'")',a0);
+    L.say(!!m0&&!!m1&&!!m0.k&&m0.st>300&&m1.k===m0.k&&Math.abs(m1.y-m0.y)<=1&&m1.btn==='1 new game',T+'-n a new game comes in while he is '+(m0&&m0.st)+' points down the list: "'+(m1&&m1.k)+'" stays under his eye ('+(m0&&m0.y)+' and '+(m1&&m1.y)+'), and the button says "'+(m1&&m1.btn)+'"',{before:m0,after:m1});
+    L.say(!!n1&&n1[0]==='newopp'&&n1[1]==='Anna vs Boris (Pasted)'&&once(n1,x=>/Pasted/.test(x))===1&&c1==='32 loaded',T+'-n after the tap the new game is first and the pasted one is there once ('+(n1&&n1.slice(0,3).join(' | '))+'; '+c1+')',n1&&n1.slice(0,4));
+    L.say(!!n2&&once(n2,x=>/Pasted/.test(x))===0&&once(n2,x=>x==='Boris')===1&&c2==='32 loaded'&&!!st&&st.pasted===1,T+'-o his account brings the pasted game itself: one card, the account\'s ('+(n2&&n2.slice(0,3).join(' | '))+'; '+c2+')',{names:n2&&n2.slice(0,5),count:c2,kept:st&&st.pasted});
     L.say(b.errs.length===0,T+'-m zero app errors',b.errs.slice(0,3));await b.close();}
 },'448');
