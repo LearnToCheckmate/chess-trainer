@@ -32,6 +32,7 @@ const L=require('../lib');const D=require('../drive/lesson');
 const LESSON=['w820h1180','w820h1180r','w700h1000','kunal761','se'],PIECES=['w820h1180','w1180h820','w1360h900','kunal761','se','w812h375r'],PHONE=['kunal761','se','w812h375r'];
 const GEOS=(process.env.CT_G493_GEOS||[...new Set(LESSON.concat(PIECES))].join(',')).split(',').filter(Boolean);
 const INS={w820h1180r:'24,20',w812h375r:'0,21,47,47'};
+const SHOT=process.env.CT_G493_SHOT||process.env.CT_SHOTS||'';   // where its pictures go: this gate's own folder (then drawn at twice the size), else the run's
 const read=()=>{const f=(x)=>Math.round(x*100)/100;const vis=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.opacity!=='0';};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&vis(d)).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
   const b=g.getBoundingClientRect(),R=document.getElementById('root');
@@ -50,7 +51,7 @@ const span=(p)=>p.length?Math.min(...p.map(x=>x.part))+' to '+Math.max(...p.map(
 L.run(async()=>{
   for(const geo of GEOS){const P=geo+' ';const phone=PHONE.includes(geo);const real=/r$/.test(geo);const ib=geo==='w820h1180r'?20:0;
     const b=await L.launch(Object.assign(L.geoOpts({geo:real?geo.slice(0,-1):geo,name:'493-'+geo,store:{}}),process.env.CT_G493_SHOT?{dpr:2}:{},INS[geo]?{realInsets:INS[geo]}:{}));await b.open();
-    const shot=async(n)=>{if(process.env.CT_G493_SHOT)await b.page.screenshot({path:process.env.CT_G493_SHOT+'/493-'+geo+'-'+n+'.png'}).catch(()=>{});};
+    const shot=async(n)=>{if(SHOT)await b.page.screenshot({path:SHOT+'/493-'+geo+'-'+n+'.png'}).catch(()=>{});};
     let tac=null,str=null;
     try{await D.states.tactics(b);await b.settle(700);tac=await b.page.evaluate(read);await shot('tactics');await b.tapText(/^Strategy$/,{wait:700});str=await b.page.evaluate(read);}catch(e){L.note(P+'Tactics: '+String(e.message||e).slice(0,140));}
     if(PIECES.includes(geo)){const T=[['Tactics',tac],['Strategy',str]];
