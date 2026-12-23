@@ -2003,6 +2003,13 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - Stepping quickly through a lesson stops nothing else the app had timed, such as the book's answer. (TC-LS19-01)
 - Whatever the lesson was waiting for when I left is there when I come back: the king getting ready, or the way out of a refused move. It never stays stuck. (TC-LS19-10)
 - A finish the app is still playing out moves only its own lesson's board, not the analysis board and not a game I take up again, and goes on when I am back. (TC-LS19-11)
+### US-R322 The Learned card goes by itself, a side line says its name, and the note follows the move I look back at
+*Added in batch 18 (#557, builder seat B11), jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23. LS26: from the app audit (A5-16 and A5-17), his go-ahead on 23 Dec 2026 - "if there are jobs to be added, I would rather add them now". The last point is from the final read of the same day.*
+As a player at the end of a lesson, or in one of its side lines, I can see what I am on and go on with one tap.
+- LEARNED shows for 3 seconds and fades by itself; Next lesson and Practice again are then one tap away. MASTERED stays until I tap it. (TC-LS26-01, TC-LS26-02)
+- While a side line plays or I practise it, the title says its name after the lesson's, on up to two lines, with dots if it is longer. (TC-LS26-03, TC-LS26-05)
+- The count box then says Main line, and a tap goes back to the lesson's own line at its start; the board does not move. (TC-LS26-03, TC-LS26-04)
+- Stepping back through a finished run, the note says the move on the board and the lesson's own words for it, not Complete! every time. (TC-LS26-06)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -3110,8 +3117,9 @@ As a player going through puzzles, motifs or ideas, Next always goes forward and
 As a player reading my review, a move that saved the game is not called a slip, and the bar does not jump on a move that was forced.
 - A position with one legal move takes the score found after that move, in the grade, on the graph and on the bar, whichever way I step over it. (TC-RV445c, TC-RV445i)
 - When a check leaves one reply and the score after it is half a pawn or more better than the review knew, the check is the best move: 14...b6+ reads Good or better at every depth, no sentence names a better move, and it is the first of the three cards where it was there to play. (TC-RV445b, TC-RV445h, TC-RV445j)
-- A slip of 1.5 pawns or more whose score stands alone - the scores before and after it say otherwise - is searched again a few plies deeper before it is called one, and when the deeper answer makes it smaller the move is graded on the deeper numbers: 42...Qg3+ of one of my own games, called a Mistake, is no slip. A slip the deeper answer confirms stays as it was, and every other move keeps its grade. (TC-RV445d, TC-RV445e, TC-RV445f)
-- While that happens the waiting screen says "Checking mistakes again", and its percent never goes back. (TC-RV445g)
+- When the scores on both sides of a move say the same side is winning and the score between them says 1.5 pawns or more less, that score is searched again, deeper, before the two moves beside it are called slips. Each takes the deeper score where it gives a milder grade: 42...Qg3+ of one of my own games, called a Mistake, is no slip. No other move changes. (TC-RV445d, TC-RV445e, TC-RV445f)
+- For the last part of a review the waiting screen says "Checking mistakes again" and the bar keeps moving to the end; the words come only when they will stand long enough to read, and the percent never goes back. (TC-RV445g)
+- A Quick review on my phone takes no longer than it did: the engines share what used to run on one of them. (measured, claude/agents/RV52-forced-reply-557.md; gate 294)
 - A review I already have opens with the forced replies put right, with no new search; its doubtful slips are checked the next time the game is reviewed. (TC-RV445k)
 ### US-R272 Tactics and Strategy reopen where I left off
 *Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
@@ -3253,6 +3261,25 @@ As a player looking down my games, I can see at a glance which cards a review ha
 - After its review the card shows the review's own counts, the summary's, each above 0 in its grade's colour. (TC-RV60)
 - The mark that says my opponent played a Brilliant is on a card only when a review found one. (TC-RV60)
 - Nothing else on the card moves when the review lands, and both looks read at 4.5 to 1 or better. (TC-RV60)
+### US-R301 With no network the legal links open their pages
+*Added in batch 18 (#557, builder seat B12), jobs/legal-links-open-with-no-network-2026-12-23 (HM15), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A7-08): offline, Privacy, Terms, Refunds and Delete account each opened a second copy of the app instead of the page.*
+As a player with no network, I tap a legal link in the Menu and read the page it names.
+- The four pages open from the copies kept on the device. They are kept again with every new build, and a page opened with a network is the network's. (TC-HM15)
+- Any other address of the app says "No connection", with a button to try again and one that opens the app; it is never the app itself. (TC-HM15)
+- The app still opens with no network, as before. (TC-HM15)
+### US-R302 The second tap of a double tap does not fall through to the next screen
+*Added in batch 18 (#557, builder seat B12), jobs/a-second-quick-tap-does-not-fall-through-2026-12-23 (HM14), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A1-08): a double tap on Home's Discover ended in the Openings list, and one on the menu button opened the menu and closed it.*
+As a player who taps twice by habit, I end on the screen I tapped, not on whatever came up under my finger.
+- A second tap within a third of a second at the same spot does nothing when what I pressed first is gone or covered: Discover stays Discover, the menu stays open. It holds on every screen and sheet. (TC-HM14)
+- Stepping through moves is as quick as before: ten quick taps on Next step ten moves. A board never holds a tap back. (TC-HM14)
+- A tap anywhere else on the new screen counts at once. (TC-HM14)
+### US-R303 A screen that is covered cannot be reached by the Tab key or a screen reader
+*Added in batch 18 (#557, builder seat B12), jobs/covered-screens-cannot-be-reached-by-the-tab-key-2026-12-23 (HM17), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A1-09): on a computer Tab walked from Home into five controls of the Discover page drawn under it.*
+As a player using the keyboard or a screen reader, I meet only what is on the screen.
+- While Home, the welcome or a sheet covers a page, Tab stops only on its own controls, and the covered page is not read out. (TC-HM17)
+- When a sheet closes, the focus is back on the control it was on. (TC-HM17)
+- What shows over a layer stays usable: the tab bar over the lessons notice, a lesson's foot over its sheet. (TC-HM17)
+- A screen never stays dead: once a sheet is closed, or hidden in any way, everything under it answers a tap again. (TC-HM17)
 ### US-R308 What I change is backed up a few seconds later, every time I use the app
 *Added in batch 18 (#557, builder seat B2), jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23 (AC11), found by seat B7 while it built the preview gallery. The app has been meant to do this since #310; it did it only on the first open of a browser profile, because its "already done" mark was kept in the phone's store and was found there again at the next open.*
 As a signed-in player, whatever I change reaches my account within seconds while the app is open, on the first open and on every one after it.
@@ -3421,6 +3448,16 @@ As a player holding the phone sideways, I pick a colour or a piece set and see i
 - A tap on a colour or a piece set changes the board at once, and the line over the choices names it. (TC-LY32e, TC-LY32f)
 - On the smallest phone the board stays whole while the choices scroll beside it. (TC-LY32h)
 - Upright the sheet is as it was. (TC-LY32i)
+
+### US-R312 Sideways, New game shows every choice at full size
+*Added in batch 18 (#557, builder seats B3 and B5), jobs/smallest-text-is-12-points-board-letters-grow-with-the-board-2026-12-21 (LY27, its gap of 23 Dec): Kunal's answer A on question 268, "two halves", picked on pictures. Until then the sheet was one narrow column shrunk to 75 to 86 in a hundred, so its words were 9 to 10.4 points on the glass and its buttons 33 to 38.*
+As a player holding the phone sideways, I set up a game without peering at small words, and Start game is always under my thumb.
+- The six opponents and the two scan buttons are at the left; White or Black, Coach mode, Time and Start game are at the right. (TC-LY27n)
+- Every word is 12 points or more and every button 44 or more, and nothing is shrunk. (TC-LY27l, TC-LY27m)
+- Nothing scrolls and no words are cut. On the smallest phone the choices alone may scroll when a long note or the way back to a game takes a line. (TC-LY27o)
+- Start game stays in one place whichever opponent I pick, on the opponent screen, over a game I have not finished and from Review. (TC-LY27q)
+- Nothing is in a side strip or under the home bar. (TC-LY27p)
+- Upright, and in a computer window, the sheet is as it was. (TC-LY27r)
 
 ### US-R260 The Play moves panel's step buttons are easy to hit when the phone is sideways
 *Added #554 B2, jobs/sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25 (filed by #553 seat B2).*
