@@ -3656,3 +3656,12 @@ As a player, I can choose generated piece and board art.
 STATE: NOT LIVE (research done: `claude/agents/BENCHMARK-REFERENCE.md`; build not started).
 As a player coming from chess.com or Lichess, the review and play screens use the layout I already know.
 - No change to the board's size, its place or what the buttons do.
+
+### US-R332 The app for Google Play is ready to build, and nothing of it is in the app I use
+*Added in batch 18 (#557, builder seat B16), jobs/google-play-project-ready-to-build-2026-12-23. WB5: his question 217 (the website, then Google Play, then the App Store) and his words of 23 Dec 2026 - "Is there anything else we can front load for the run to build, since we have a ton of usage?"*
+As the owner, I can put the app on Google Play when I am ready, without anyone building anything first.
+- The folder android/ holds the whole project: the shell that opens the web app full screen, its icons in every shape a phone cuts, its start screen, the four entries of a long press and the ownership file for the website. (TC-WB5a)
+- The name, the address and the package name come from the one settings file; with other values the project is right for them at once. (TC-WB5a, TC-WB5b)
+- One tap on GitHub builds a test app on their free machine. It starts only when I start it, has no key and sends nothing to a store. (TC-WB5a)
+- A page I can read on my phone says every step, what it costs, how long it takes and what is not finished. (TC-WB5d, TC-WB5e, TC-WB5f)
+- The app I use does not change and does not get larger. (TC-WB5c)

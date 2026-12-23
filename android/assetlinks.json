@@ -3,6 +3,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.example.app",
-    "sha256_cert_fingerprints": ["[the code from the Play Console, step 9 of android/steps.html]"]
+    "sha256_cert_fingerprints": ["[the code from the Play Console, step 8 of android/steps.html]"]
   }
 }]
