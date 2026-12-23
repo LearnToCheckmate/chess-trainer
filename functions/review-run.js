@@ -104,8 +104,9 @@ async function runReview(eng, pgn, lv, opts) {
     for (const k of ask.p) { const r = await one(fen(k), true, dx + C.REV_AGAIN_DX); if (r.ok && (r.mate != null || r.cp != null)) { const v = C.revStoreOf(res.positions[k], r); p[k] = [v.cpW, v.cp2W, v.bm, v.alt, v.pv]; } }
     ag = {i: ask.i, p}; X = null;
   }
-  const preL = (i) => { const x = prs().P[i]; return x.deep ? x.pv : pvU[i]; }, postL = (i) => { const x = prs().P[i]; return x.deep ? x.pv1 : pvU[i + 1]; };
-  const repU = (i) => { const x = prs().P[i]; return x.deep ? ((x.pv1 && x.pv1[0]) || null) : bU[i + 1]; };
+  const postL = (i) => { const q = prs(), x = q.P[i]; return x.deep ? x.pv1 : C.revLineAt(res, q, pvU, i + 1); };
+  const preL = (i) => { const q = prs(), x = q.P[i]; return x.deep ? x.pv : x.held ? [x.b].concat(postL(i) || []) : C.revLineAt(res, q, pvU, i); };
+  const repU = (i) => { const q = prs(), x = q.P[i]; return x.deep ? ((x.pv1 && x.pv1[0]) || null) : q.F[i + 1] ? C._moveU(res.plies[i + 1].move) : bU[i + 1]; };
   if (L > 0) {
     const want = C.revQ16Want(N, grade);
     if (want.length) await C.revQ16Fill(res, want, q16, async (g0, g1) => { const rs = []; for (let i = g0; i <= g1; i++) rs.push(await one(fen(i), i === g0, 0)); return rs; });
