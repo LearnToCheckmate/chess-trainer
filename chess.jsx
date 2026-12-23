@@ -1255,9 +1255,9 @@ function classifyMove(drop,isTop,nLegal,g2){
 }
 // #550 item (20): the inputs Great and Miss read about the PREVIOUS ply - the opponent's move and what it cost them (0 when it was the
 // engine's own move, as the review grades it), from the same cached evaluations the review grades by. No second search.
-function gradeHist(res,evW,bU,i,q){   // BR10: q = {evW,bU}, the game's Quick (depth 16) evaluations and best moves when the review is a deeper one
+function gradeHist(res,evW,bU,i,q){   // BR10: q = {quick,kept}, where a DEEPER review's Quick (depth 16) numbers come from (revQ16At); absent on a Quick review
   const h={positions:res&&res.positions,i};
-  if(q&&q.evW&&typeof q.evW[i]==='number'&&typeof q.evW[i+1]==='number')h.q16={before:q.evW[i],after:q.evW[i+1],best:q.bU?q.bU[i]:null};
+  {const _q=q?revQ16At(i,q.quick,q.kept):null;if(_q)h.q16={before:_q[0],after:_q[1],best:_q[2]};}
   if(!res||!res.plies||i<=0||!res.plies[i-1])return h;
   const pm=res.plies[i-1].move,pp=res.positions[i-1];h.prevMove=pm;
   try{const u=bU&&bU[i-1];const was=!!u&&uciToMove(pp,u)&&(()=>{const b=uciToMove(pp,u);return b.fr===pm.fr&&b.fc===pm.fc&&b.tr===pm.tr&&b.tc===pm.tc;})();
@@ -3738,9 +3738,11 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
   const _lwQ=(_ruleE&&ext&&typeof ext.lossWinQ==='number'&&!isNaN(ext.lossWinQ))?ext.lossWinQ:null;
   const lineOK=rule===3&&lossWin!=null&&(_lwQ!=null?(_lwQ<_lineA&&lossWin<Math.max(BRIL_A,_lineA)):lossWin<_lineA);
   const capWaived=rule===3&&_ruleE&&evAfter>=BRIL_CAP_WAIVE;
+  /* wantQ: every other test passes on the level's own numbers (the line at BRIL_A) and no Quick numbers came - a deeper review searches these moves' Quick numbers (revQ16Fill) */
+  const wantQ=rule===3&&_ruleE&&_lwQ==null&&isSac3&&(loss<cap||capWaived)&&lossWin!=null&&lossWin<Math.max(BRIL_A,_lineA)&&evAfter>=BRIL_FLOOR;
   const ok=rule===3?(isSac3 && (loss<cap||capWaived) && lineOK && evAfter>=BRIL_FLOOR):rule===2?(loss<cap && isSac && evAfter>=BRIL_FLOOR && needed):(loss<cap && isSac && evAfter>=0.8 && evBefore>-1.0 && evBefore<4.5);
   return {ok, rule, lossWin:lossWin==null?null:Math.round(lossWin*100)/100, gapWin:gapWin==null?null:(gapWin===Infinity?null:Math.round(gapWin*100)/100), hangAge, originPre, chk:chkV, hang:Math.round(hang*10)/10, hangT, hangSq, loss:Math.round(loss), sac:Math.round(sac*10)/10, given:Math.round(given*10)/10, evAfter:Math.round(evAfter*100)/100, evBefore:Math.round(evBefore*100)/100, cap, isSac:rule===3?isSac3:isSac,
-    needed, evNext:evNext==null?null:Math.round(evNext*100)/100, arm, gT, gSq, capT, sacLand:Math.round(sacLand*10)/10, escape, take, lossWinQ:_lwQ==null?null:Math.round(_lwQ*100)/100, capWaived};   // sacLand: the landing-square arm alone, which is the whole of the pre-#549 measure
+    needed, evNext:evNext==null?null:Math.round(evNext*100)/100, arm, gT, gSq, capT, sacLand:Math.round(sacLand*10)/10, escape, take, lossWinQ:_lwQ==null?null:Math.round(_lwQ*100)/100, capWaived, wantQ};   // sacLand: the landing-square arm alone, which is the whole of the pre-#549 measure
 }
 function isBrilliant(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,rule,ext){
   if(loss>=250)return false;
@@ -4314,6 +4316,48 @@ const gradeCacheUsable=(st)=>!!st&&(gradeVerOf(st)===GRADE_VER||st.src==='review
 /* BR10: the winning chances a move gave up on the QUICK (depth 16) numbers - q16 is {before,after,best}: the two White-frame centipawn evaluations
    and the engine's move at depth 16 - computed exactly as sfGradePly computes it on a review's own numbers (0 when the move was the engine's).
    null when there are none, and the grader then falls back to the level's own numbers. */
+/* BR10: THE QUICK NUMBERS OF ONE MOVE OF A DEEPER REVIEW, [before, after, best]: from the game's own Quick review when the cache holds it whole
+   (`quick`, revQuickOf), otherwise the ones kept with the deeper review (`kept`, the entry's q16 map: ply -> [before, after, best], searched at
+   depth 16 by revQ16Fill when the deeper review ran). null when there are none: the move is then graded on the level's own numbers. */
+function revQ16At(i,quick,kept){
+  if(quick&&quick.evW&&typeof quick.evW[i]==='number'&&isFinite(quick.evW[i])&&typeof quick.evW[i+1]==='number'&&isFinite(quick.evW[i+1]))return [quick.evW[i],quick.evW[i+1],quick.bU?(quick.bU[i]||null):null];
+  const k=kept?kept[i]:null;return (Array.isArray(k)&&typeof k[0]==='number'&&isFinite(k[0])&&typeof k[1]==='number'&&isFinite(k[1]))?k:null;}
+/* the game's Quick review as the grader reads it ({evW,bU}, a mated side to move patched as importGame patches it on read), or null when the cache does not hold it whole */
+function revQuickOf(c,N,positions){
+  if(!c||!evCacheWhole(c,N,positions))return null;const evW=c.evW.slice();
+  for(let i=0;i<=N;i++){const _p=positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}
+  return {evW,bU:c.bU||null};}
+/* BR10: THE QUICK NUMBERS ARE SEARCHED, NOT READ OFF THE DEEPER SEARCH AS IT PASSES DEPTH 16. Measured (seat B4, 23 Dec 2026, the app's engine in
+   node at the app's own cadence, Hash 64, MultiPV 2, 51 candidate moves of his saved reviews): the depth-16 readings a depth-18 search prints on
+   its way down equal a real Quick review's numbers on 3 of 51 moves, and put 5 of 51 on the other side of the 3.6754 line (30.Rae1 and 38.Bxa6,
+   both chess.com Brilliants, among them) - the table a deeper search has filled is not the table a Quick review meets. So a deeper review
+   searches its candidates' positions again at depth 16 exactly as a Quick review searches them: the table group of REV_TBLK positions the
+   position sits in, from its cleared start (the #377 rule: the answer is a function of the game), and the Quick review's own second look at
+   a move that allows a mate. A game reviewed at Quick and then deeper, and the same game reviewed deeper straight away, therefore grade from
+   the same Quick numbers. revQ16Plan: the runs of positions [first,last] to search for the move at ply i. */
+function revQ16Plan(i,N){const g=Math.floor(i/REV_TBLK)*REV_TBLK,h=Math.min(N,i+1),g1=Math.floor(h/REV_TBLK)*REV_TBLK;return g1===g?[[g,h]]:[[g,i],[g1,h]];}
+/* `grp(first,last)` resolves the search results of positions first..last at the Quick depth, the first from a cleared table (the app's pool or
+   analysis worker; the server's engine). A move whose searches do not all finish is left without numbers (the fallback grades it). Fills `kept`
+   (ply -> [before, after, best]) for every ply of `want` it does not already hold, and returns how many it searched. */
+async function revQ16Fill(res,want,kept,grp){
+  const N=res.plies.length;let n=0;
+  for(const i of want){
+    if(revQ16At(i,null,kept))continue;
+    const w={},b={};let ok=true;
+    for(const [g0,g1] of revQ16Plan(i,N)){
+      let rs=null;try{rs=await grp(g0,g1);}catch(e){if(e&&(e.ctStop||e.stopped))throw e;rs=null;}
+      if(!rs||rs.length!==g1-g0+1||rs.some(r=>!r||!r.ok)){ok=false;break;}
+      for(let p=g0;p<=g1;p++){const v=revStoreOf(res.positions[p],rs[p-g0]);w[p]=v.cpW;b[p]=v.bm;}
+    }
+    if(!ok||typeof w[i]!=='number'||typeof w[i+1]!=='number')continue;
+    if(Math.abs(w[i+1])>=90000&&Math.abs(w[i])<90000){   /* revMateFixes, as the Quick review runs it: the move that allows a mate is searched again from a cleared table */
+      let r2=null;try{r2=(await grp(i,i))[0];}catch(e){if(e&&(e.ctStop||e.stopped))throw e;r2=null;}
+      if(r2&&r2.ok&&(r2.mate!=null||r2.cp!=null)){const v=revStoreOf(res.positions[i],r2);w[i]=v.cpW;b[i]=v.bm;}}
+    kept[i]=[w[i],w[i+1],b[i]||null];n++;
+  }
+  return n;}
+/* the plies of a deeper review whose Brilliant verdict needs Quick numbers it does not hold (`grade(i)` is the review's own grade of ply i) */
+function revQ16Want(N,grade){const out=[];for(let i=0;i<N;i++){let g=null;try{g=grade(i);}catch(e){g=null;}if(g&&g.gate&&g.gate.wantQ)out.push(i);}return out;}
 function revLossWinQ(pos,pl,q16){
   if(!q16||typeof q16.before!=='number'||typeof q16.after!=='number'||!isFinite(q16.before)||!isFinite(q16.after))return null;
   let was=false;try{const b=q16.best?uciToMove(pos,q16.best):null;was=!!b&&b.fr===pl.fr&&b.fc===pl.fc&&b.tr===pl.tr&&b.tc===pl.tc;}catch(e){was=false;}
@@ -4493,8 +4537,9 @@ function evCacheWhole(c,N,positions){
   for(let i=0;i<=N;i++){const v=c.evW[i];if(typeof v==='number'&&isFinite(v))continue;let mate=false;try{mate=!!(positions&&positions[i]&&getStatus(positions[i])==='checkmate');}catch(e){}if(!mate)return false;}
   return true;
 }
-function regradeGame(res,cache,userColor,rule,oldVer,q){   // BR10: q = {evW,bU}, the game's Quick numbers when `cache` is a deeper review's (revQuickOf); absent, the review's own (the fallback)
-    // oldVer: the stored tally's GRADE_VER (#550 item 17: a v2 review's old grade is rule 2's, not the v1 rule's)
+function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = the game's Quick review ({evW,bU}, revQuickOf) when `cache` is a deeper review's; with it or with the numbers the deeper review kept (cache.q16) the new side grades by rule E, with neither on the review's own numbers (the fallback)
+  const q=(quick||(cache&&cache.q16))?{quick:quick||null,kept:(cache&&cache.q16)||null}:null;
+   // oldVer: the stored tally's GRADE_VER (#550 item 17: a v2 review's old grade is rule 2's, not the v1 rule's)
   if(!res||!res.plies||!res.plies.length||!cache||!cache.evW)return null;
   const N=res.plies.length;if(cache.evW.length!==N+1)return null;if(!evCacheWhole(cache,N,res.positions))return null;   /* #554: a hole is not read as 0 */
   const evW=cache.evW.slice();
@@ -10289,7 +10334,21 @@ function AppMain(){
          moves, so the first call's result is the answer for every later one; a call that throws is not kept and throws again where it did.
          The passes before the final one only read the label, so sharing the object the final pass keeps (and later gives fx and pv) changes
          nothing they read. */
-      const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i)));
+      /* BR10: A DEEPER REVIEW'S QUICK NUMBERS (_q16: ply -> [before, after, best]). _qStep runs once the review's own numbers are final and before
+         any pass reads a grade for good: the moves whose Brilliant verdict needs them (gate.wantQ on a first grade) take them from the game's Quick
+         review when the cache holds it whole, else from the ones this review kept (its cache entry, or the shorter game's it grew from), else -
+         a review being searched now - from depth-16 searches of those positions (revQ16Fill, the Quick review's own cadence). They are kept with
+         the review (entry.q16), so its grades do not move when the Quick review leaves the cache. A deeper review saved before this build whose
+         Quick review is gone has none: it grades on its own numbers, as it did, until its next review. _eng.q16 says where they came from. */
+      const _q16={},_qPre={};let _qOn=false;
+      const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i,_qOn?{quick:null,kept:_q16}:null)));
+      const _qStep=async(kept,grp)=>{if(_lv<=0)return false;const want=revQ16Want(N,_gr);const st={want:want.length,quick:0,kept:0,searched:0,none:0};_eng.q16=st;if(!want.length)return false;
+        let Q=null;try{Q=revQuickOf(evalCacheAll()[_ckOf(0)],N,res.positions);}catch(e){Q=null;}
+        let fresh=false;
+        for(const i of want){const k0=revQ16At(i,null,kept);if(Q){const a=revQ16At(i,Q,null);if(a){_q16[i]=a;st.quick++;if(!k0||k0[0]!==a[0]||k0[1]!==a[1]||k0[2]!==a[2])fresh=true;continue;}}if(k0){_q16[i]=k0;st.kept++;}}
+        if(grp){const n=await revQ16Fill(res,want,_q16,grp);st.searched=n;if(n)fresh=true;}
+        st.none=want.filter(i=>!_q16[i]).length;
+        _qOn=true;for(const i of want)_grC[i]=undefined;return fresh;};
       // NOTE: never change this tag without a reason. Bumping it from sf18b to sf18c in #343 silently threw away
       // every review Kunal had cached, which is why a repeat review suddenly took a minute again.
       const _ck=_ckEarly;const _hit=evalCacheGet(_ck);
@@ -10299,6 +10358,8 @@ function AppMain(){
         /* #371: reviews cached before the mate-0 fix hold the mated side as the winner at a checkmate; the position itself says who is mated, so patch on read rather than throw the cache away (the #343 lesson) */
         for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}
         _eng.path='cache';_eng.cached=true;
+        /* BR10: the stored deeper review's Quick numbers (the cache's Quick review, else the entry's own); kept with the entry when the Quick review supplied them */
+        try{if(await _qStep(_hit.q16||null,null)){_hit.q16={...(_hit.q16||{}),..._q16};evalCacheSet(_ck,_hit);}}catch(e){}
         /* #555 B2, the job's step (6) (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): A REVIEW
            STORED BY AN OLDER BUILD IS RE-CHECKED WHEN IT IS OPENED, so his phone does not keep showing an old sentence. Its evaluations are
            kept (the grades do not move); what it lacks is the engine's LINES, so the positions around each slip (the move's before and after)
@@ -10391,6 +10452,7 @@ function AppMain(){
             for(let i=0;i<M;i++){evW[i]=c.evW[i];ev2W[i]=c.ev2W?c.ev2W[i]:null;bU[i]=c.bU[i];aU[i]=c.aU[i];pvU[i]=Array.isArray(c.pvU)?(c.pvU[i]||null):null;_pre.add(i);}
             if(c.thU&&typeof c.thU==='object')for(const k of Object.keys(c.thU)){if(+k<M-1)thU[k]=c.thU[k];}
             if(c.d2U&&typeof c.d2U==='object')for(const k of Object.keys(c.d2U)){if(+k<M)d2U[k]=c.d2U[k];}
+            if(c.q16&&typeof c.q16==='object')for(const k of Object.keys(c.q16)){if(+k<M-1)_qPre[k]=c.q16[k];}   /* BR10: the shorter review's Quick numbers, for the moves whose two positions it holds */
             _eng.prefix=M;}}catch(e){}}
         const _skip=new Set();   /* the positions of the table groups taken whole from the shorter review */
         let done=0;
@@ -10461,6 +10523,12 @@ function AppMain(){
         }
       }catch(e){}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
+      /* BR10: a deeper review's candidate Brilliants are searched at the Quick depth (see _qStep), on a pool worker or else the analysis worker.
+         A search that does not finish leaves that move graded on the review's own numbers; it does not stop or un-cache the review. */
+      try{const _sl4=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
+        await _qStep(_qPre,async(g0,g1)=>{const _ab=_eng.abandoned;try{return await _group(_sl4.length?((j,f)=>sfEvalOn(_sl4[0],_fen(j),MT,f,0)):((j,f)=>_onAna(()=>sfEval1(_fen(j),MT,16,f))),g0,g1);}catch(e){if(e&&e.ctStop)throw e;_eng.abandoned=_ab;return null;}});
+      }catch(e){if(e&&e.ctStop)throw e;}
+      if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
       /* #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): THE THREAT COMES FROM THE ENGINE.
          For every slip (Inaccuracy, Mistake, Blunder, Miss) the position after the reply the review names (the engine's best reply, or the
          reply played) is searched once more with the replying side to move AGAIN - a null-move search - and its line and score are the
@@ -10474,7 +10542,7 @@ function AppMain(){
           let r3=null;try{r3=(await _group(_sl3.length?((j,f)=>sfEvalOn(_sl3[0],nf,MT,true,_dx)):((j,f)=>_onAna(()=>_ev1(nf,MT,16,true))),0,0))[0];}catch(e){if(e&&e.ctStop)throw e;r3=null;}
           if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}
       }catch(e){if(e&&e.ctStop)throw e;}
-      if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1});anaPartDrop(_ck);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
+      if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1,...(Object.keys(_q16).length?{q16:_q16}:{})});anaPartDrop(_ck);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
       }
       /* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec 2026; jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04):
          A DRILL CARD NAMES A MATERIAL WIN ONLY WHEN TWO SEARCH DEPTHS AGREE ON IT. For every Mistake or Blunder whose best line (pvU, the
@@ -11367,7 +11435,7 @@ function AppMain(){
          review is running or open, as the estimate pass above already waits for analyzingRef; its sheet only shows on the list anyway. */
       while(!dead&&(analyzingRef.current||regradeHoldRef.current))await new Promise(r=>setTimeout(r,200));
       if(dead){regradeSeenRef.current.delete(k);return;}_t0=performance.now();
-      let r=null;try{const _st=pgnStart(g.pgn);/* #549 item (66): a set-up game is regraded from its [FEN] header, under its own cache key */const sans=_st.err?null:parsePGN(g.pgn);const res=sans&&sans.length?loadSANs(sans,_st.game):null;if(res){res.plyBase=_st.game?_st.plyBase:0;}if(res&&res.plies.length)r=regradeGame(res,all[revCacheKey(evalCacheKey(res.plies,_st.fen),st.dp)]||null,/* #553: the pass this tally was graded from (st.dp, its level), not always the Quick one */gameInfo(g).userColor,undefined,gradeVerOf(st));}catch(e){r=null;}
+      let r=null;try{const _st=pgnStart(g.pgn);/* #549 item (66): a set-up game is regraded from its [FEN] header, under its own cache key */const sans=_st.err?null:parsePGN(g.pgn);const res=sans&&sans.length?loadSANs(sans,_st.game):null;if(res){res.plyBase=_st.game?_st.plyBase:0;}if(res&&res.plies.length){const _kb=evalCacheKey(res.plies,_st.fen);r=regradeGame(res,all[revCacheKey(_kb,st.dp)]||null,/* #553: the pass this tally was graded from (st.dp, its level), not always the Quick one */gameInfo(g).userColor,undefined,gradeVerOf(st),/* BR10: a deeper review reads the game's Quick numbers */revLevel(st.dp)>0?revQuickOf(all[_kb],res.plies.length,res.positions):null);}}catch(e){r=null;}
       if(!r){noCache++;continue;}
       if(!r.changes.length){recordGameStats(k,{...st});continue;}   // restamp: the same tally under the new version
       const info=gameInfo(g);
