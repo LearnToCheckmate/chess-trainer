@@ -120,10 +120,13 @@ L.run(async()=>{
     ['kunal761','kunal761',1,'kept',FEW,'kept'],['kunal761','kunal761',1,'none',FEW,'none'],
     ['kunal761','kunal761',1,'quick',HW,'waiver',FX.harness.games],['kunal761','kunal761',3,'quick',HW,'waiver',FX.harness.games],
     ['se','320x568',1,'quick',FEW,'small'],['se','320x568',3,'quick',HW,'small',FX.harness.games]];
+  /* EACH BLOCK'S LINES ARE PRINTED WHEN THE BLOCK ENDS, NOT ALL AT THE END. This gate prints about 75 KB; printed in one burst just before
+     the harness's process.exit it lost its tail whenever its output was a pipe (the pairs machine reads a gate through one): a try that
+     failed 34 lines came back cut at 64.9 KB, mid-line, with no 320x568 line and no GATE line (pairs run of 07:51Z 23 Dec 2026, the first
+     break). A block is 5 to 15 KB, and the last write is awaited before the harness ends the run. */
   const rows=[];
-  for(const [geo,gn,lv,mode,ids,tag,set] of BLOCKS){if(!want(tag))continue;const out=[];await block(geo,gn,lv,mode,ids,out,set||FX.games);for(const r of out){r.gn=gn;r.tag=tag;r.h=!!set;rows.push(r);}rows.go=(rows.go||[]).concat(out.go||[]);rows.errs=(rows.errs||[]).concat(out.errs||[]);}
-  L.say(rows.length>0,'TC-BR417a kunal761 PRECONDITION the gate read at least one move ('+rows.length+')',{n:rows.length});
-  for(const r of rows){const gn=r.gn,LN=LEVELS[r.lv].n,where=r.mode==='quick'?(r.lv?'with the Quick review in the cache':'the Quick review itself'):r.mode==='kept'?'no Quick review in the cache, the Quick numbers kept with the review':'no Quick review in the cache and none kept';
+  const tellRows=(rs)=>{
+  for(const r of rs){const gn=r.gn,LN=LEVELS[r.lv].n,where=r.mode==='quick'?(r.lv?'with the Quick review in the cache':'the Quick review itself'):r.mode==='kept'?'no Quick review in the cache, the Quick numbers kept with the review':'no Quick review in the cache and none kept';
     const e=r.st&&r.st.eng,q=e&&e.q16;
     L.say(r.opened&&!!e&&e.path==='cache'&&e.level===r.lv&&e.depth===LEVELS[r.lv].d&&r.st.plies===r.g.plies&&r.st.san===r.c.san&&sanOnLine(r),
       'TC-BR417a '+gn+' PRECONDITION '+LN+' ('+where+'), '+nm(r.c)+': the review opened from the cache at depth '+(e&&e.depth)+' (path '+(e&&e.path)+', level '+(e&&e.level)+') and the move line reads "'+(r.seen&&r.seen.line)+'"',{eng:e,seen:r.seen,plies:r.st&&r.st.plies});
@@ -138,10 +141,14 @@ L.run(async()=>{
     const never=!r.c.brilliant.some(Boolean);
     const id=r.h?'TC-BR417j':r.mode==='kept'?'TC-BR417f':r.mode==='none'?'TC-BR417g':r.c.name==='26...Qxa2'?'TC-BR417b':r.c.name==='33.Reg6+'?'TC-BR417c':(never||r.c.cc!=='Brilliant')?'TC-BR417e':'TC-BR417d';
     L.say(read&&isB===exp&&(!r.h||(!!r.st&&!!r.st.gate&&r.st.gate.capWaived===true&&r.st.gate.loss>=r.st.gate.cap)),id+' '+gn+' '+(r.h?'THE CAP\'S WAIVER, on the measuring harness\'s numbers of this move (not a review\'s own): ':'')+(r.mode==='none'?'THE FALLBACK ':'')+LN+' ('+where+'): '+nm(r.c)+' (chess.com '+r.c.cc+') reads '+tell(r)+' - pinned '+(exp?'Brilliant':'not Brilliant')+(never&&r.c.cc==='Brilliant'?' (chess.com calls it Brilliant; the app\'s own Quick numbers put it over the 3.6754 line)':''),{seen:r.seen,gate:r.st&&r.st.gate});
-  }
+  }};
+  for(const [geo,gn,lv,mode,ids,tag,set] of BLOCKS){if(!want(tag))continue;const out=[];await block(geo,gn,lv,mode,ids,out,set||FX.games);for(const r of out){r.gn=gn;r.tag=tag;r.h=!!set;rows.push(r);}rows.go=(rows.go||[]).concat(out.go||[]);rows.errs=(rows.errs||[]).concat(out.errs||[]);
+    tellRows(out);await new Promise(res=>process.stdout.write('',res));}
+  L.say(rows.length>0,'TC-BR417a kunal761 PRECONDITION the gate read at least one move ('+rows.length+')',{n:rows.length});
   const go=rows.go||[],errs=rows.errs||[];
   /* a review searches at 16 (Quick) or deeper; the moves view's own live reading of the position on the board is a 'go depth 12' and decides no grade */
   const rev=go.filter(d=>d>=16);
   L.say(rev.length===0,'TC-BR417h kunal761 no review search was asked of the engine in this gate ("go depth 16" or deeper posted to a Stockfish worker: '+rev.length+(rev.length?' at depths '+[...new Set(rev)].join(','):'')+'; the board\'s own live readings, which grade nothing: '+(go.length-rev.length)+(go.length-rev.length?' at depth '+[...new Set(go.filter(d=>d<16))].join(','):'')+')',{go:go.slice(0,20)});
   L.say(errs.length===0,'TC-BR417h kunal761 zero app errors ('+errs.length+')',errs.slice(0,5));
+  await new Promise(res=>process.stdout.write('',res));   // the last lines reach the pipe before the harness exits
 });
