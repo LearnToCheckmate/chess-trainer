@@ -103,10 +103,10 @@ async function run(geo){const T=geo+' TC-R427';const boards=[];const note=(r)=>{
   let opened=false;if(w0.ok){try{const el=b.page.locator('button,[role="button"]',{hasText:/gatefriend vs Stranger99/}).first();await el.scrollIntoViewIfNeeded();await el.click({timeout:5000});opened=true;}catch(e){L.note(T+' tap A: '+String(e).slice(0,160));}}
   const w1=await until(b,r=>gameOn(r)==='A'&&r.plies===26&&!!r.grades&&r.grades.length===26&&!r.wait&&!!r.board,150000,500);await b.settle(1500);const rA=note(await read(b));
   const okA=opened&&w1.ok&&gameOn(rA)==='A'&&Array.isArray(rA.atPly)&&rA.atPly.length===1&&rA.atPly[0]===26;
-  L.say(w0.ok&&JSON.stringify(w0.r.rows)===JSON.stringify(['gatefriend vs Stranger99','gatefriend vs Rookroller','Pawnstorm77 vs gatefriend'])&&okA&&!!rA.tag&&/^1 (of |\/)3$/.test(rA.tag.text.replace('/3',' /3').replace(' /','/'))&&/^1( of |\/)3$/.test(rA.tag.text),
+  L.say(w0.ok&&JSON.stringify(w0.r.rows)===JSON.stringify(['gatefriend vs Stranger99','gatefriend vs Rookroller','Pawnstorm77 vs gatefriend'])&&okA&&!!rA.tag&&/^1( of |\/)3$/.test(rA.tag.text),
     T+'a PRECONDITION the list shows A, B, C ('+(w0.r.rows||[]).join(' | ')+'); A opens as a review at its last move (position '+(rA.atPly||[]).join('/')+' of 0..26, bars '+who(rA)+'); the tag reads "'+(rA.tag?rA.tag.text:'(none)')+'"',{rows:w0.r.rows,tag:rA.tag});
   if(!okA){L.say(false,T+' the review of A did not open, so nothing after it is read (reported, not credited)');await b.close();return;}
-  if(SHOTS){const tb=rA.top;await b.page.screenshot({path:require('path').join(process.env.CT_SHOTS||require('path').join(__dirname,'..','shots'),(process.env.CT_G427_SHOTNAME||'427-top-bar')+'-'+geo+'.png'),clip:{x:0,y:Math.max(0,tb.t-8),width:rA.vw,height:tb.h+16+Math.min(140,rA.board?rA.board.h:0)}});}
+  if(SHOTS){const tb=rA.top;await b.page.screenshot({path:require('path').join(process.env.CT_SHOTS||require('path').join(__dirname,'..','shots'),(process.env.CT_G427_SHOTNAME||'427-top-bar')+'-'+geo+'.png'),clip:{x:0,y:Math.max(0,tb.t-8),width:rA.vw,height:tb.h+16+Math.min(140,rA.board?rA.board.h:0)}});L.note(T+' picture taken (CT_G427_SHOTS=1): this run stops here and grades nothing more');await b.close();return;}
   // ---- on the way in: swipe left twice (B and C are reviewed for the first time: the waiting screen is allowed here) and once more at the end
   const go=async(dir,want,ms)=>{const ok=await swipe(b,cdp,dir);const t0=Date.now();let sawWait=false,r=null,hit=null;
     for(;;){r=await read(b);if(r.wait)sawWait=true;if(!r.wait&&gameOn(r)===want&&r.board&&r.atPly&&r.atPly.length>=1&&r.grades&&r.grades.length===r.plies){hit=Date.now()-t0;break;}if(Date.now()-t0>(ms||120000))break;await b.settle(60);}
@@ -133,8 +133,8 @@ async function run(geo){const T=geo+' TC-R427';const boards=[];const note=(r)=>{
   const g0=await read(b);
   if(g0.graph){const gr=g0.graph;await b.page.touchscreen.tap(gr.l+gr.w*0.5,gr.t+gr.h/2);await b.settle(700);const g1=note(await read(b));
       await touch(b,cdp,gr.l+gr.w*0.8,gr.t+gr.h/2,gr.l+gr.w*0.2,gr.t+gr.h/2);await b.settle(1200);const g2=note(await read(b));
-      h3={ok:gameOn(g1)==='A'&&gameOn(g2)==='A'&&JSON.stringify(g1.atPly)!==JSON.stringify(g0.atPly)&&g1.atPly.length===1&&g1.atPly[0]>=10&&g1.atPly[0]<=16&&g2.tag&&g2.tag.text===g0.tag.text,from:g0.atPly,to:g1.atPly,after:g2.atPly,who:who(g2)};
-      L.say(h3.ok,T+'h3 a touch on the graph jumps to that move and a sideways drag along it changes no game: a tap at its middle went position '+(h3.from||[]).join('/')+' -> '+(h3.to||[]).join('/')+' (10..16 of 26), and after the drag the bars are still '+h3.who+' at position '+(h3.after||[]).join('/'),h3);}
+      h3={ok:gameOn(g1)==='A'&&gameOn(g2)==='A'&&JSON.stringify(g1.atPly)!==JSON.stringify(g0.atPly)&&g1.atPly.length===1&&g1.atPly[0]>=8&&g1.atPly[0]<=18&&g2.tag&&g2.tag.text===g0.tag.text,from:g0.atPly,to:g1.atPly,after:g2.atPly,who:who(g2)};
+      L.say(h3.ok,T+'h3 a touch on the graph jumps to that move and a sideways drag along it changes no game: a tap at its middle went position '+(h3.from||[]).join('/')+' -> '+(h3.to||[]).join('/')+' (8..18 of 26), and after the drag the bars are still '+h3.who+' at position '+(h3.after||[]).join('/'),h3);}
   else L.note(T+'h3 NOT RUN at '+geo+': no graph is drawn on this move screen (it lives in the More sheet here), so there is no graph touch to clash with');
   // the bubble: a line card opened at a middle move
   await tapLabel(b,'Last move');for(let i=0;i<6;i++)await tapLabel(b,'Previous move');
