@@ -1992,9 +1992,11 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - One tap opens Analysis on the position the lesson shows, with the moves that led to it, at once; there is no review of a line that is the book's. (TC-LS19-01, TC-LS19-04)
 - The arrow at the top left and the button in the row say Back to the lesson and go to it at the same move, in the walkthrough and in practice, upright and sideways. (TC-LS19-01, TC-LS19-02)
 - The book's answer that was on its way is not lost and not played twice. (TC-LS19-03)
-- Leaving the board for another game closes the lesson, as it did. (TC-LS19-05)
+- Leaving the board for another game closes the lesson, as it did; opened again it is at the move where I left it. (TC-LS19-05)
 - A review I left working goes on behind the board, and I am told when it is ready once I am back at the lesson. (TC-LS19-06)
 - A solved drill card's analysis, the same board, is as it was. (TC-LS19-07)
+- In a lesson where the king answers for himself I come back to my own turn, and a mate I gave is still on the board. (TC-LS19-08)
+- When I close the lesson, the list is where I tapped its row, also after I analyzed. (TC-LS19-09)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
