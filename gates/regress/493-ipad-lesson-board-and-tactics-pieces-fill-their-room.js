@@ -32,7 +32,7 @@ const L=require('../lib');const D=require('../drive/lesson');
 const LESSON=['w820h1180','w820h1180r','w700h1000','kunal761','se'],PIECES=['w820h1180','w1180h820','w1360h900','kunal761','se','w812h375r'],PHONE=['kunal761','se','w812h375r'];
 const GEOS=(process.env.CT_G493_GEOS||[...new Set(LESSON.concat(PIECES))].join(',')).split(',').filter(Boolean);
 const INS={w820h1180r:'24,20',w812h375r:'0,21,47,47'};
-const read=()=>{const f=(x)=>Math.round(x*100)/100;const vis=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&+s.opacity>0;};
+const read=()=>{const f=(x)=>Math.round(x*100)/100;const vis=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.opacity!=='0';};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&vis(d)).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
   const b=g.getBoundingClientRect(),R=document.getElementById('root');
   // the squares are the grid's cells that are an eighth of it; a piece is the picture in one
