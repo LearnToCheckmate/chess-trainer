@@ -3362,6 +3362,11 @@ As a player who taps on before the last move has been drawn, I always have the b
 - A drill opened after a step back in a puzzle, or after another drill's end card, starts clean: I can move, and Hint and my moves get their words. (TC-PZ18)
 - An online puzzle that comes after I have gone on to something else is let go, and one I left for a game starts again when I come back. (TC-PZ18)
 - My opponent's move in an online game never touches the puzzle, lesson or game I am on. When my clock is running I am told at once, over the board I am on: "Your move in the online game", what was played, Go to the game or Later. (TC-PZ18)
+### US-R350 No switched-off piece is left in the code by batch 18
+*Added in batch 18 (#557, builder seat B14), LY35, after LY28 deleted four pieces that sat behind false&& (Desk 235 A). Two new ones had come in the same batch: the more chip of the lesson's old note box (LS13 moved the note to the white bubble) and the house beside the menu on sideways pages (LY24, his yes on q3). Nothing could switch either on: each stood behind a literal false. The built app is the same without them but for two empty children that draw nothing.*
+As a player I see no difference; as a builder I read only code that can run.
+- The lesson's note is in the bubble and no second more chip stands under it, with Hints on or off. (TC-LY35a)
+- Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
