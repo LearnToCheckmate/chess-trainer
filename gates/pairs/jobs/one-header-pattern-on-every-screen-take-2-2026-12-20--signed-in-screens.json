@@ -1,0 +1,60 @@
+{
+ "job": "one-header-pattern-on-every-screen-take-2-2026-12-20--signed-in-screens",
+ "about": "batch 18 #557 B2, LY24's third part (this seat's own finding when the second part was handed back, 23 Dec): the three screens only a signed-in player reaches - Friends, Play nearby and Tournaments - draw the one header (the back arrow at the left, the title in the row in white in the heading face, the menu at the right, 8 inside the safe area), the menu opens over each and its arrow goes back to New game; and the coach screen's opened Mastery plan has no button under 44 (Run, the swap, Suggest lessons, the questions it opens), its lesson row no taller than 60 and no word cut (TC-LY24k, gate 378's block (k) alone). Graded at kunal761, se and 812x375 with the real insets 0,21,47,47, the Classic skin; signed in on the library's stand-in. NOT covered: the screens' contents (their own buttons under 44 - Copy, Add, Use), a tournament's own page and Create (gate 144 block k walks them), the plan's Browse grid, his look.",
+ "gate": "gates/regress/378-one-header-pattern.js",
+ "env": {
+  "CT_G378_ONLY": "ov-coach,ov-signed",
+  "CT_G378_OVCELLS": "kunal761,se,w812h375-insets"
+ },
+ "checks": [
+  "^TC-LY24k "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^TC-LY24k kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-LY24k se "
+  },
+  {
+   "name": "side812-insets",
+   "match": "^TC-LY24k w812h375-insets "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "friends-own-top-row",
+   "patch": "breaks/378-friends-own-top-row.diff",
+   "why": "Friends draws the top row it had: a grey '‹ Back' pill 32 tall with the title beside it, no menu",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "tournaments-own-top-row",
+   "patch": "breaks/378-tournaments-own-top-row.diff",
+   "why": "Tournaments draws the top row it had: its title at the left and an X 34 square at the right, no menu",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "plan-buttons-as-before",
+   "patch": "breaks/378-plan-buttons-as-before.diff",
+   "why": "the opened Mastery plan's Run is 28 tall, its swap 32 square and the questions' chips 32 again",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}
