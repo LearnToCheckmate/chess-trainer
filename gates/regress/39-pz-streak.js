@@ -167,7 +167,8 @@ L.run(async()=>{
   // and the Daily 3 puzzle step still credited, and the closing line is not "Solved!" and says the answer was shown.
   const prog=(b)=>b.page.evaluate((k)=>{let p=null,d=null;try{p=JSON.parse(localStorage.getItem(k)||'null');}catch(e){}try{d=JSON.parse(localStorage.getItem('ct_daily3')||'null');}catch(e){}
     return {solved:p&&p.solved?Object.keys(p.solved).length:0,streak:p?p.streak:null,xp:p?p.xp:null,puz:d?d.puz:null};},PZKEY);
-  const closing=(b)=>b.page.evaluate(()=>{const d=[...document.querySelectorAll('div')].map(x=>(x.innerText||'').trim()).filter(t=>/^(\u{1F389}|\u{1F441})/u.test(t)&&t.length>12);return d.length?d[d.length-1]:null;});   /* #553 B2: read WHOLE - the 120-character cap made R4b vacuous once a10's 108-character prefix took most of it (checker, 15 Nov); gate 218 holds the full line against the store */
+  /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H]: the closing line is the white bubble's words, read whole (its bold first sentence and the text after it) */
+  const closing=async(b)=>{const w=await Z.said(b);return w&&/^(\u{1F389}|\u{1F441})/u.test(w.t)&&w.t.length>12?w.t:null;};   /* #553 B2: read WHOLE - the 120-character cap made R4b vacuous once a10's 108-character prefix took most of it (checker, 15 Nov); gate 218 holds the full line against the store */
   for(const geo of ['kunal730','kunal761']){
     for(const shown of [false,true]){
       const tag=geo+(shown?' shown':' unaided');
@@ -439,12 +440,11 @@ L.run(async()=>{
   const pzLayer=(b)=>b.page.evaluate(()=>{const leaf=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^RANK UP!$/.test((d.textContent||'').trim()));
     if(!leaf)return null;let e=leaf;while(e&&getComputedStyle(e).position!=='fixed')e=e.parentElement;if(!e)return {fixed:false};
     const r=e.getBoundingClientRect();return {fixed:true,ct:e.getAttribute('data-ct'),z:getComputedStyle(e).zIndex,cover:r.width>=innerWidth-1&&r.height>=innerHeight-1};});
-  const pzVerdictHit=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;
-    const leaf=[...t.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^\u{1F389}/u.test((d.innerText||'').trim())).pop();if(!leaf)return {found:false};
-    const rg=document.createRange();rg.selectNodeContents(leaf);const rs=[...rg.getClientRects()].filter(r=>r.width>0&&r.height>0);
-    const pts=rs.slice(0,2).map(r=>[r.left+Math.min(8,r.width/2),r.top+r.height/2]);
-    const hits=pts.map(([x,y])=>{const h=document.elementFromPoint(x,y);return {x:Math.round(x),y:Math.round(y),self:!!h&&(h===leaf||leaf.contains(h)),got:h?(h.getAttribute('data-ct')||h.tagName):null};});
-    return {found:true,news:/⬆ Rank up/.test(leaf.textContent||''),hits};});
+  /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H]: the verdict is in the white bubble over the card: found by its colour and its mark, its first two lines hit-tested */
+  const pzVerdictHit=(b)=>b.page.evaluate(()=>{const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^\u{1F389}/u.test((e.textContent||'').trim()));if(!bub)return {found:false};
+    const rs=[];const w=document.createTreeWalker(bub,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/\S/.test(n.data))continue;const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>2&&r.height>2&&!rs.some(q=>Math.abs(q.top-r.top)<8))rs.push(r);}
+    const hits=rs.slice(0,2).map(r=>{const x=r.left+Math.min(8,r.width/2),y=r.top+r.height/2;const h=document.elementFromPoint(x,y);return {x:Math.round(x),y:Math.round(y),self:!!h&&bub.contains(h),got:h?(h.getAttribute('data-ct')||h.tagName):null};});
+    return {found:true,news:/⬆ Rank up/.test(bub.textContent||''),hits};});
   for(const geo of ['kunal761','kunal730','se']){
     const b=await L.launch({geo:L.geoKey(geo),name:'pz-rankup-'+geo,store:{}});await b.open();let ok=true,m0=null,m1=null,lay=null,m2=null,vh=null,gone=null;
     try{await Z.seedSolved(b,Z.FIRST9);await Z.startTraining(b);await b.settle(500);m0=await b.metrics();
@@ -468,11 +468,7 @@ L.run(async()=>{
   // TC-PZ-SOLVED39 [#550 item (23); jobs/suite-never-asserts-after-a-success-2026-09-27 theFix (2), the half batch 9's checker found left to
   // gate 57]: THE ORDINARY SOLVE IN THIS GATE TOO. After the first training puzzle is solved (state 'train-solved'), the board keeps the
   // unsolved card's rect and the verdict is on top at its first lines - the same two readings as TC-PZ-RANKUP, on the common success.
-  const pzSolvedHit=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;
-    const leaf=[...t.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^\u{1F389}/u.test((d.innerText||'').trim())).pop();if(!leaf)return {found:false};
-    const rg=document.createRange();rg.selectNodeContents(leaf);const rs=[...rg.getClientRects()].filter(r=>r.width>0&&r.height>0);
-    const hits=rs.slice(0,2).map(r=>{const x=r.left+Math.min(8,r.width/2),y=r.top+r.height/2;const h=document.elementFromPoint(x,y);return {x:Math.round(x),y:Math.round(y),self:!!h&&(h===leaf||leaf.contains(h)),got:h?(h.getAttribute('data-ct')||h.tagName):null};});
-    return {found:true,hits};});
+  const pzSolvedHit=pzVerdictHit;   /* the same reading of the bubble's first lines */
   for(const geo of ['kunal761','se']){
     const b=await L.launch({geo:L.geoKey(geo),name:'pz-solved39-'+geo,store:{}});await b.open();let ok=true,m0=null,m1=null,vh=null;
     try{await Z.states['train-step1'](b);await b.settle(400);m0=await b.metrics();await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1600);m1=await b.metrics();vh=await pzSolvedHit(b);}
