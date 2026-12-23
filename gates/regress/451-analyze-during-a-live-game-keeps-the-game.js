@@ -25,8 +25,8 @@
 //  TC-PL12-06  Pass and Play is as it was: the review says Back to games and goes to the list; the game is on Home (that is PL10's).
 //  TC-PL12-07  at the other sizes the way back is whole, on the screen, 44 tall and what is under the finger, and goes back to the game.
 //
-// LIMITS: an online game has its own Analyze as before (not driven here: it needs the service). Closed while the computer is thinking and closed with a
-// review open are gate 450's: both come back through the same row.
+// LIMITS: an online game has its own Analyze as before (not driven here: it needs the service). Closed while the computer is thinking is gate 450's: it comes
+// back through the same row.
 const L=require('../lib');
 const P=require('../drive/play');
 const R=require('../drive/review');
