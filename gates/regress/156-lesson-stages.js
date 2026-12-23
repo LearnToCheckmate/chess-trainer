@@ -86,6 +86,7 @@ const KR_BOOK=['Ra6+','Kd7','Rf6','Ke7','Ke5','Kd7','Re6','Kc7','Rd6','Kb7','Ke6
 const BOX_RA6=['b7','b8','c7','c8','d7','d8','e7','e8','f7','f8','g7','g8','h7','h8'];
 const TB='Two Bishops Mate';
 const STAGED=[NAME,KR,TB,'Two-Rook Checkmate','King & Queen Mate'];   // batch 17 B6 (LS5, Desk 194 B): Two Bishops Mate converted in place, TC-LS-080; batch 18 LS17: Two-Rook Checkmate (gate 458), King & Queen Mate (gate 459)
+const FAILED=STAGED.concat(['Rook & Knight Mate']);   // batch 18 LS17: the lessons that carry a named failure line - every stage lesson, and Rook & Knight Mate, which has no stages (gate 460)
 // LS5 (batch 17): the lessons that carry stages and failure lines. The Box Method is the worked example; Two Bishops Mate was converted
 // in place by B6 (Desk 194 B) and keeps its free defender (TC-LS-080).
 const TB_START='8/8/4k3/8/3BK3/8/4B3/8 w - - 0 1';
@@ -313,7 +314,7 @@ L.run(async()=>{
    L.say(/^2 of 6 · ✓ Ke6/.test(n2),'TC-LS-074 and accepts its book move Ke6 (its line led by the count, #553 card 83 pick A)',n2);});
   // TC-LS-077: the failure line (batch 17 LS5)
   {const op=loadLessons().find(o=>o&&o.name===NAME)||{};const withF=loadLessons().filter(o=>o&&o.fails!=null);const F=Array.isArray(op.fails)?op.fails:[];
-   L.say(F.length>=1&&withF.length===STAGED.length&&STAGED.every(n=>withF.some(o=>o.name===n)),'TC-LS-077 the worked example carries named failure lines ('+F.length+'), and the lessons that carry them are exactly the stage lessons ('+withF.map(o=>o.name).join(', ')+')');
+   L.say(F.length>=1&&withF.length===FAILED.length&&FAILED.every(n=>withF.some(o=>o.name===n)),'TC-LS-077 the worked example carries named failure lines ('+F.length+'), and the lessons that carry them are exactly the ones this gate names: the stage lessons and the mates added since ('+withF.map(o=>o.name).join(', ')+')');
    const chk=F.map(f=>{let g=E.fromFEN(op.fen||START),ok=!!(f&&f.name&&f.why&&Array.isArray(f.line)&&Array.isArray(f.notes)&&f.notes.length===f.line.length),bad=null;
      for(let i=0;ok&&i<f.line.length;i++){const m=bySan(E,g,f.line[i]);if(!m){ok=false;bad='ply '+(i+1)+' '+f.line[i];break;}g=E.makeMove(g,m);}
      return {name:f&&f.name,ok,bad,status:ok?E.getStatus(g):null,turn:g.turn};});

@@ -1799,7 +1799,7 @@ As a player practising the two-bishops mate, I play the method against a king th
 - A move that keeps the mating net is accepted. A stalemate, a bishop left where the king can take it, or a move that lets the king out of the net is refused with the reason, and the board does not move. (TC-LS-054, TC-LS-056)
 - The run ends at checkmate, however many moves it took. A clean run banks a day as before; a run with a hint or a refused move does not. After 50 of my moves without mate it is a draw (the 50-move rule). (TC-LS-055, TC-LS-056)
 - The progress text counts my moves ("move 5") rather than out of a fixed total, and the line-length strip is not drawn. The lesson screen's sizes hold at 375x761, 320x568 and 390x844: board top 92, note box 75, footer 61, practice buttons 44, no page scroll. (TC-LS-055)
-- The lessons with such a king are the ones gate 84 names: Two Bishops Mate and, since #557, Two-Rook Checkmate and King & Queen Mate. (TC-LS-054)
+- The lessons with such a king are the ones gate 84 names: Two Bishops Mate and, since #557, Two-Rook Checkmate, King & Queen Mate and Rook & Knight Mate. (TC-LS-054)
 
 *Extended #557 (batch 18, LS17), jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, his pick A on question 264 (23 Dec 2026): King and Queen, Two-Rook, Rook and Knight, and Bishop and Knight get the same king, one at a time, each with its own test. "The king picks its own replies and any move that keeps the win is accepted, as in Two Bishops Mate."*
 - Two-Rook Checkmate: a good move that is not the demo's is kept, for example 1.Ra5+. The king walks up to the rooks, so the demo shows what to do then: slide that rook to the far side of the same line. (TC-LS-458a, TC-LS-458e, TC-LS-458f)
@@ -1807,6 +1807,8 @@ As a player practising the two-bishops mate, I play the method against a king th
 - What the note says fits the board: the king's own reply, the demo's note only while the game is still the demo's, and the stage line when the king is shut in on the edge. (TC-LS-458g)
 - Following the hints alone mates, from the first move and after leaving the book. The More sheet shows what goes wrong: the king takes a rook. (TC-LS-458b, TC-LS-458i)
 - King & Queen Mate: the same, for example 1.Qd5+ is kept. A queen left where the king can take her, and stalemate, are refused with the reason. The plan says what the old one got wrong: a queen a knight's move from the corner is stalemate, and the More sheet shows it. (TC-LS-459a to TC-LS-459i)
+- Rook & Knight Mate: the same; 1.Rh6+, refused until #557, is kept. A knight left to the king reads "this mate needs both the rook and the knight" (the rook alone still wins), a rook left reads "the mate needs it", and the More sheet shows the draw that follows. (TC-LS-460a to TC-LS-460i)
+- In every such lesson a move after which the mate can no longer come within 50 moves is refused, with how far away the mate is and how many moves are left. (TC-LS-460d, TC-LS-460j)
 
 ### US-R80 Stepping back from a tier's first puzzle keeps me in my tier
 *Added #547, from jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28.*

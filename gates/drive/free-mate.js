@@ -51,7 +51,7 @@ function helpers(want){const src=fs.readFileSync(SRC,'utf8').split('\n');const o
   for(let s=0;s<starts.length;s++){const m=/^(?:function|const)\s+([A-Za-z_$][\w$]*)/.exec(src[starts[s]]);if(m&&want.includes(m[1])&&!out[m[1]])out[m[1]]=src.slice(starts[s],s+1<starts.length?starts[s+1]:src.length).join('\n');}
   const miss=want.filter(n=>!out[n]);if(miss.length)return {missing:miss};
   return new Function('opp','isAttacked','FILES','getStatus','getLegal','findKing','makeMove',want.map(n=>out[n]).join('\n')+'\nreturn {'+want.join(',')+'};')(E.opp,E.isAttacked,E.FILES,E.getStatus,E.getLegal,E.findKing,E.makeMove);}
-const app=()=>helpers(['PNAME','freeHangs','freeSyncVerdict','freeNeeds','freeNetVerdict','stageBox','stageRim','stageEdge','stageCorner','stageDone','stageNext']);
+const app=(more)=>helpers(['PNAME','freeHangs','freeSyncVerdict','freeNeeds','freeNetVerdict','stageBox','stageRim','stageEdge','stageCorner','stageDone','stageNext'].concat(more||[]));
 
 // ── node only ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the demo line, white move by white move: what each costs, whether the king's scripted answer is a longest defence, where the app's stage

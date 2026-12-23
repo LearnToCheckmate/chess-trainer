@@ -1,0 +1,67 @@
+{
+ "job": "the-four-other-mates-get-a-defender-that-chooses-2026-12-23",
+ "about": "Batch 18 (#557, LS17), the third of the four mates: Rook & Knight Mate practised against a king that picks its own replies (gate 460, every line). Graded: the lesson, its demo and its failure line against the exact table (gates/lone-king-table.js), the app's own check on some 5,000 moves, the 50-move road's arithmetic and words, the opening of practice, a run off the book from 1.Rh6+, the three refusals (the knight left, the rook left, stalemate), the words after every move, two runs by the hints alone, and about forty safe moves that get nowhere until the 50-move rule refuses one. NOT COVERED: sizes other than 375x761 (gate 84 holds the lesson screen's sizes with the same king), and a phone's own engine speed (the harness gives the engine a fixed number of positions to look at).",
+ "gate": "gates/regress/460-rook-and-knight-mate-the-king-picks-its-replies.js",
+ "checks": [
+  "^TC-LS-460"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the lesson, its demo and the app's check (node)",
+   "match": "^TC-LS-460[abcd]? "
+  },
+  {
+   "name": "practice opens",
+   "match": "^TC-LS-460e "
+  },
+  {
+   "name": "a run off the book",
+   "match": "^TC-LS-460(f|g off the book)"
+  },
+  {
+   "name": "the three refusals",
+   "match": "^TC-LS-460h "
+  },
+  {
+   "name": "by the hints alone",
+   "match": "^TC-LS-460(i|g by the hints)"
+  },
+  {
+   "name": "the 50-move road",
+   "match": "^TC-LS-460j "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "rook-and-knight-goes-back-to-one-fixed-line",
+   "patch": "breaks/460-rook-and-knight-goes-back-to-one-fixed-line.diff",
+   "why": "the lesson loses its free defender, as it was before this job: practice plays the script, 1.Rh6+ is refused as not the line and the king has no replies of its own",
+   "mustFailIn": [
+    "the lesson, its demo and the app's check (node)",
+    "practice opens",
+    "a run off the book",
+    "the three refusals",
+    "by the hints alone",
+    "the 50-move road"
+   ]
+  },
+  {
+   "name": "the-50-move-road-is-not-seen",
+   "patch": "breaks/460-the-50-move-road-is-not-seen.diff",
+   "why": "the app no longer counts the moves left before the 50-move rule: a move after which the mate cannot come in time is kept, and the run ends in a draw nobody was warned of",
+   "mustFailIn": [
+    "the 50-move road"
+   ]
+  },
+  {
+   "name": "every-piece-lost-reads-the-same",
+   "patch": "breaks/460-every-piece-lost-reads-the-same.diff",
+   "why": "a knight left to the king is refused with 'the mate needs it', which is not true: the rook alone still mates",
+   "mustFailIn": [
+    "the three refusals"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}
