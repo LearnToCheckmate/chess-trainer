@@ -4335,8 +4335,8 @@ const REVIEW_HASH_MB=64;
 const REV_DCAP=16;   /* the review's search depth at Quick; a deeper level adds REV_DEPTHS[lv].dx */
 const REV_TBLK=4;    /* #377: the table is cleared at every position index that is a multiple of this, so the answer is a function of the game */
 const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash value '+REVIEW_HASH_MB];   /* a review worker's options (ensurePool) */
-/* the commands of one review search (sfEvalOn): fresh clears the table first */
-function revGoCmds(fen,fresh,dx){return ['setoption name UCI_LimitStrength value false',...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))];}
+/* the commands of one review search (sfEvalOn): fresh clears the table first; nodes (RV52, the second look only) stops it there if the depth has not come first */
+function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))+(nodes>0?' nodes '+nodes:'')];}
 /* one engine 'info' line -> its score (poolSlotMsg), or null when it carries none */
 function uciScoreOf(msg){if(!(msg.startsWith('info')&&msg.indexOf(' score ')!==-1))return null;
   const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;
@@ -4348,12 +4348,12 @@ function uciScoreOf(msg){if(!(msg.startsWith('info')&&msg.indexOf(' score ')!==-
   if(cm)return {mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_d,pv:_pv};
   return null;}
 /* a search's running answer (sfEvalOn): each score line folded in, White's side (sign is +1 with White to move, -1 with Black) */
-function revFoldNew(){return {cp:null,mate:null,cp2:null,mate2:null,alt:null,pv:null};}
+function revFoldNew(){return {cp:null,mate:null,cp2:null,mate2:null,alt:null,pv:null,dp:null};}
 function revFold(a,sc,sign){const _m=sc.mpv||1;
-  if(_m===1){if(sc.mate!=null){a.mate=mateW(sc.mate,sign);a.cp=null;}else{a.cp=sign*sc.cp;a.mate=null;}if(sc.pv)a.pv=sc.pv;}
+  if(_m===1){if(sc.mate!=null){a.mate=mateW(sc.mate,sign);a.cp=null;}else{a.cp=sign*sc.cp;a.mate=null;}if(sc.pv)a.pv=sc.pv;if(sc.depth!=null)a.dp=sc.depth;/* RV52: how deep the score was read */}
   else if(_m===2){if(sc.mate!=null){a.mate2=mateW(sc.mate,sign);a.cp2=null;}else{a.cp2=sign*sc.cp;a.mate2=null;}if(sc.first)a.alt=sc.first;}
   return a;}
-function revResult(a,bm,ok){return {cp:a.cp,mate:a.mate,cp2:a.cp2,mate2:a.mate2,alt:a.alt,pv:a.pv,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok};}
+function revResult(a,bm,ok){return {cp:a.cp,mate:a.mate,cp2:a.cp2,mate2:a.mate2,alt:a.alt,pv:a.pv,dp:a.dp,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok};}
 /* a search's result -> what the review stores for that position (importGame's _store): White-side centipawns, mate as 100000 less 100 a move */
 function revStoreOf(pos,r){
   let cpW;
@@ -4375,7 +4375,8 @@ function revMateFixes(evW,N){const _M=(v)=>Math.abs(v)>=90000;const f=[];for(let
      2 A BIG SLIP THE SCORES AROUND IT SPEAK AGAINST IS SEARCHED AGAIN. A move graded Inaccuracy or worse that swings by REV_AGAIN centipawns or more rests on
        two scores, the one before it and the one after it (after the reply, when that is forced), and each has a neighbour on its other side, searched on its
        own. A score that stands REV_ALONE or more away from that neighbour too, the same way, stands alone: it is searched once more, REV_AGAIN_DX plies
-       deeper than the review, from a cleared table. When the deeper score takes half a pawn or more off the swing, the slip's other position is searched as
+       deeper than the review and REV_AGAIN_NODES positions at the most, from a cleared table (a search the bound stops before it is deeper than the review is
+       no answer: a long endgame can cost a hundred times the usual). When the deeper score takes half a pawn or more off the swing, the slip's other position is searched as
        deep and the move is graded on those two; else the slip stands as it was. A mate the engine found is never in doubt. The answers are kept with the
        review (entry.ag: i the plies graded on the deeper pair, p position -> [evaluation, second line, best, second best, line]).
        WHY NOT EVERY BIG SLIP: his 42 games hold 355 of them, 8 a game, and searching both positions of each would about double a review's time. 69 of them
@@ -4386,7 +4387,8 @@ function revMateFixes(evW,N){const _M=(v)=>Math.abs(v)>=90000;const f=[];for(let
 const REV_FORCED=50;     // centipawns: how much better the score after a forced reply must be for the move played to become the best move
 const REV_AGAIN=150;     // centipawns: the swing at which a slip is searched again
 const REV_ALONE=150;     // centipawns: how far one of its two scores must stand from the score on its other side
-const REV_AGAIN_DX=4;    // plies deeper than the review's own depth
+const REV_AGAIN_DX=[4,4,3,2];   // plies deeper than the review's own depth, by level (Quick 20, Deep 22, Deeper 23, Deepest 24)
+const REV_AGAIN_NODES=[5000000,8000000,12000000,20000000];   // positions the engine may look at in one of those searches, by level (a usual one takes 1 to 2 million at Quick)
 const REV_FIRST_SHARE=0.85;   // the first pass's share of the waiting screen's bar; the second look fills the rest, so the bar and the time left count it from the start
 const _moveU=(m)=>rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
 /* a score one move earlier: the same, but a mate is one move further off when the side to move is the side that mates */
@@ -4434,9 +4436,9 @@ function revGradePly(res,X,i,wantMiss,q,okOverride,rule,more){
   return sfGradePly(res.positions[i],res.plies[i].move,x.bf,x.af,x.w2,x.b,x.alt,okOverride||null,rule,wantMiss,{...gradeHist(res,ev,bu,i,q),...(more||{})});
 }
 /* step 2's question, on the first search's numbers (X=revPairs without a second look, grade(i) its grade of ply i): i the big slips with a score that stands alone,
-   p the positions to search for them. With `got` (position -> the deeper answer, as entry.ag.p holds it) it asks for the other position of every slip whose
+   p the positions to search for them; ten pawns ahead counts as won, so ten and a mate are one score. With `got` (position -> the deeper answer, as entry.ag.p holds it) it asks for the other position of every slip whose
    deeper score takes REV_FORCED centipawns or more off the swing. */
-function revAgainAsk(res,X,grade,got){const i=[],p=new Set(),N=X.N,cl=(v)=>Math.max(-1500,Math.min(1500,v)),mate=(v)=>Math.abs(v)>=90000;
+function revAgainAsk(res,X,grade,got){const i=[],p=new Set(),N=X.N,cl=(v)=>Math.max(-1000,Math.min(1000,v)),mate=(v)=>Math.abs(v)>=90000;
   for(let k=0;k<N;k++){let g=null;try{g=grade(k);}catch(e){g=null;}if(!g||!g.cls||!/^(Inaccuracy|Mistake|Miss|Blunder)$/.test(g.cls.label)||!((g.loss||0)>=REV_AGAIN))continue;
     const q=revAfter(X.F,N,k),s=res.positions[k].turn==='w'?1:-1,x=X.P[k],b=s*cl(x.bf),a=s*cl(x.af);let j=k-1;while(j>=0&&X.F[j])j--;
     const after=q<N&&!mate(x.af)&&s*cl(X.ev[q+1])-a>=REV_ALONE,before=j>=0&&!mate(x.bf)&&b-s*cl(X.ev[j])>=REV_ALONE;if(!after&&!before)continue;
@@ -4444,10 +4446,11 @@ function revAgainAsk(res,X,grade,got){const i=[],p=new Set(),N=X.N,cl=(v)=>Math.
     if(got&&(got[k]||got[q])&&(b-a)-s*(cl(got[k]?got[k][0]:x.bf)-cl(got[q]?got[q][0]:x.af))>=REV_FORCED){p.add(k);if(!revOver(res.positions[q]))p.add(q);}}
   return {i,p:[...p].sort((a,b)=>a-b)};}
 /* the second look itself, for the app and the server alike: run(positions,round) searches them REV_AGAIN_DX plies deeper and gives position -> the engine's answer;
-   `kept` is an older answer's p (a longer game keeps the shorter one's). A position no engine finished leaves its slip on the first numbers. */
-async function revLookAgain(res,X,grade,kept,run){const p={},old=kept||{};let ask={i:[],p:[]},searched=0;
+   `kept` is an older answer's p (a longer game keeps the shorter one's), `own` the review's depth. A position no engine finished, or none read deeper than the
+   review, leaves its slip on the first numbers. */
+async function revLookAgain(res,X,grade,kept,run,own){const p={},old=kept||{};let ask={i:[],p:[]},searched=0;
   for(let r=0;r<2;r++){ask=revAgainAsk(res,X,grade,r?p:null);for(const k of ask.p)if(!p[k]&&old[k])p[k]=old[k];const need=ask.p.filter(k=>!p[k]);if(!need.length)continue;
-    const got=await run(need,r);searched+=need.length;for(const k of need){const v=got&&got[k];if(v&&v.ok&&(v.mate!=null||v.cp!=null)){const z=revStoreOf(res.positions[k],v);p[k]=[z.cpW,z.cp2W,z.bm,z.alt,z.pv];}}}
+    const got=await run(need,r);searched+=need.length;for(const k of need){const v=got&&got[k];if(v&&v.ok&&(v.mate!=null||v.cp!=null)&&!(v.dp!=null&&v.dp<=own)){const z=revStoreOf(res.positions[k],v);p[k]=[z.cpW,z.cp2W,z.bm,z.alt,z.pv];}}}
   return {ag:{i:ask.i.filter(k=>{const q=revAfter(X.F,X.N,k);return !!p[k]&&(!!p[q]||revOver(res.positions[q]));}),p},alone:ask.i.length,searched};}
 /* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"): THE SERVER REVIEW IS OFF. With it on, a review that has not been run
    at the level picked opens a start sheet - Review here (free, keep the app open, the level's time) or Review on the server (Pro: the app can
@@ -10316,12 +10319,12 @@ function AppMain(){
      loaded phone is slow, not stuck, and a wall clock cut it short and handed back a shallower score - which is how the same game read
      differently with eight analyses running (measured at #549: 28 abandoned searches, 19 of the Opera Game's 34 positions moved, Black
      88.9 -> 86.4). Without a depth (a quick opinion inside a fixed budget) it stays a wall clock. */
-  const sfEval1=(fen,movetime,depth,fresh)=>new Promise(resolve=>{
+  const sfEval1=(fen,movetime,depth,fresh,nodes)=>new Promise(resolve=>{   /* RV52: nodes, the second look's bound (revGoCmds) */
     const w=sfAnaRef.current;
     if(!w||!sfAnaReadyRef.current){resolve(null);return;}
     try{const _p=sfAnaAbortRef.current;if(_p)_p();}catch(e){}
     const stm=(fen.split(' ')[1]||'w'),sign=stm==='w'?1:-1;
-    let cp=null,mate=null,cp2=null,mate2=null,alt=null,done=false,pv=null;   /* #555 B2: pv, the best line (fact sheet) */
+    let cp=null,mate=null,cp2=null,mate2=null,alt=null,done=false,pv=null,dp=null;   /* #555 B2: pv, the best line (fact sheet); RV52: dp, how deep the score was read */
     /* #511: `ok` SAYS WHETHER THE ENGINE ACTUALLY ANSWERED, because `bestmove:null` cannot.
        Five paths resolve this promise with no move - abort (a new caller killed this search, #356),
        the stuck-worker timeout, the idle check failing, postMessage throwing, and the engine legitimately
@@ -10333,7 +10336,7 @@ function AppMain(){
        either (#392: a dead search's score is as untrustworthy as its missing line). Purely additive -
        no caller before this one reads it, and the review pass at sfEvalOn's fallback is untouched. */
     sfAnaBusyRef.current=true;
-    const finish=(bm,ok)=>{if(done)return;done=true;sfAnaCbRef.current=null;sfAnaBusyRef.current=false;if(sfAnaAbortRef.current===_abort)sfAnaAbortRef.current=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,pv,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
+    const finish=(bm,ok)=>{if(done)return;done=true;sfAnaCbRef.current=null;sfAnaBusyRef.current=false;if(sfAnaAbortRef.current===_abort)sfAnaAbortRef.current=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,pv,dp,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
     const _abort=()=>finish(null,false); sfAnaAbortRef.current=_abort;
     const _ceil=depth?Math.max(20000,movetime*8):Math.max(4000,movetime*8);let _last=Date.now();
     const to=setInterval(()=>{if(Date.now()-_last>_ceil)finish(null,false);},250);
@@ -10347,7 +10350,7 @@ function AppMain(){
        close it, because the yield reads the same busy flag. Moving the assignment inside the idle callback
        means a stray message from a search we did not issue finds a null slot and is ignored (see the handler's
        own `if(!cb)return`). anaIdle's own `readyok` handling does not read this slot, so nothing else moves. */
-    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},pv:(arr)=>{if(arr&&arr.length)pv=arr.slice(0,16);},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
+    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.depth!=null)dp=s.depth;if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},pv:(arr)=>{if(arr&&arr.length)pv=arr.slice(0,16);},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth+(nodes>0?' nodes '+nodes:'')):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
   });
   // Engine's best line (principal variation) from a position; resolves an array of UCI moves or null. Lets Review play the better line out at full engine strength.
   /* #512, ANTAGONIST A's F1, VETO UPHELD: THIS FUNCTION NOW SAYS WHETHER THE ENGINE ACTUALLY ANSWERED.
@@ -10451,7 +10454,7 @@ function AppMain(){
   const poolClose=()=>{try{sfPoolRef.current.forEach(s=>{try{s.w&&s.w.terminate();}catch(e){}});}catch(e){}sfPoolRef.current=[];};
   useEffect(()=>()=>poolClose(),[]);
   // One eval on one pool worker. Same contract as sfEval1.
-  const sfEvalOn=(slot,fen,movetime,fresh,dx)=>new Promise(resolve=>{   /* batch 13: dx = the picked review depth's extra plies over DCAP (REV_DEPTHS); absent or 0 is Quick */
+  const sfEvalOn=(slot,fen,movetime,fresh,dx,nodes)=>new Promise(resolve=>{   /* batch 13: dx = the picked review depth's extra plies over DCAP (REV_DEPTHS); absent or 0 is Quick */
     if(!slot||!slot.w||!slot.ready||slot.dead){resolve(null);return;}
     const stm=(fen.split(' ')[1]||'w'),sign=stm==='w'?1:-1;
     const _a=revFoldNew();let done=false;   /* #555 B2: pv, the best line (fact sheet); #555 B2 job 51: the answer is folded by revFold, shared with the server review */
@@ -10486,7 +10489,7 @@ function AppMain(){
        scored differently - the same game reviewed twice gave Black 84.6% one run and 58.4% the next, with the
        verdicts to match. A fixed DEPTH makes a review reproducible, correct on the Opera Game's famous moves,
        and about 7 s faster. `fresh` clears the table for the handful of positions that need a clean look. */
-    try{for(const _c of revGoCmds(fen,fresh,dx))slot.w.postMessage(_c);slot.S.go.current++;}catch(e){finish(null,false);}};   /* #555 B2 job 51: revGoCmds (REV_DCAP is DCAP), shared with the server review */
+    try{for(const _c of revGoCmds(fen,fresh,dx,nodes))slot.w.postMessage(_c);slot.S.go.current++;}catch(e){finish(null,false);}};   /* #555 B2 job 51: revGoCmds (REV_DCAP is DCAP), shared with the server review */
     if(!slot.S.go.current&&!slot.S.owed.current)run();
     else stopIdle(slot.w,slot.S,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}run();});
   });
@@ -10577,7 +10580,7 @@ function AppMain(){
     const _dx=REV_DEPTHS[_lv].dx;
     if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0});
     if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */
-    const _ev1=(fen,mt,d,f)=>sfEval1(fen,mt,d+_dx,f);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
+    const _ev1=(fen,mt,d,f,nn)=>sfEval1(fen,mt,d+_dx,f,nn);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
     const _ckEarly=_ckOf(_lv);
     const _c0=evalCacheAll()[_ckEarly];
     const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
@@ -10607,7 +10610,7 @@ function AppMain(){
          the moves it touches graded afresh. */
       let _ag=null,_prs0=null;const _prs=()=>_prs0||(_prs0=revPairs(res,{evW,ev2W,bU,aU},_ag));
       const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=revGradePly(res,_prs(),i,MISSED_BRIL,_qOn?{quick:null,kept:_q16}:null));
-      const _lookAgain=async(run)=>{const r=await revLookAgain(res,_prs(),_gr,_ag&&_ag.p,run);_ag=r.ag;_prs0=null;_eng.again={slips:r.alone,searched:r.searched,moved:_ag.i.length};
+      const _lookAgain=async(run)=>{const r=await revLookAgain(res,_prs(),_gr,_ag&&_ag.p,run,16+_dx);_ag=r.ag;_prs0=null;_eng.again={slips:r.alone,searched:r.searched,moved:_ag.i.length};
         const F=_prs().F;for(const i of _ag.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++)_grC[k]=undefined;return r.searched;};   /* the slip, a forced reply after it and the next move (it reads what the slip cost) are graded again; the rest keep theirs */
       /* the lines a slip's sheet and threat are read from: its own second look's when it had one */
       const _postL=(i)=>{const X=_prs(),x=X.P[i];return x.deep?x.pv1:revLineAt(res,X,pvU,i+1);},_preL=(i)=>{const X=_prs(),x=X.P[i];return x.deep?x.pv:x.held?[x.b].concat(_postL(i)||[]):revLineAt(res,X,pvU,i);},
@@ -10800,7 +10803,7 @@ function AppMain(){
       try{const _sl5=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
         await _lookAgain(async(ps,rd)=>{const got={},p0=rd?0.97:REV_FIRST_SHARE,p1=rd?1:0.97;let k=0,dn=0;if(_main&&!_anaStop.on)setAnaAgain(true);
           const one=async(ev)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;try{r=await ev(q);}catch(e){r=null;}got[q]=r;dn++;if(!_anaStop.on)_setP(p0+(p1-p0)*dn/ps.length);}};
-          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX))));else await one((q)=>_onAna(()=>_ev1(_fen(q),MT,16+REV_AGAIN_DX,true)));return got;});
+          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]))));else await one((q)=>_onAna(()=>_ev1(_fen(q),MT,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv])));return got;});
       }catch(e){if(e&&e.ctStop)throw e;}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
       _setP(1);

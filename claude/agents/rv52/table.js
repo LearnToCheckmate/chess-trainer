@@ -7,13 +7,13 @@
 // them (outside its Book); our slips it does not call slips, and its slips we do not. Then every grade that changes, his moves and theirs, with chess.com's own.
 // A game whose second look is not wholly on disk is in the first table (before, step 1) and not in the second (before, step 1, both).
 // usage: BR11_DATA=<folder> node table.js [again.jsonl ...]
-const fs=require('fs');const B=require('../brilliant/br8/lib8.js');const E=B.engine(null);const DX=E.REV_AGAIN_DX;
+const fs=require('fs');const B=require('../brilliant/br8/lib8.js');const E=B.engine(null);const DX=E.REV_AGAIN_DX[0];
 const held={};let ms=0,ns=0;for(const f of process.argv.slice(2)){let t='';try{t=fs.readFileSync(f,'utf8');}catch(e){console.log('no '+f);}for(const l of t.split('\n')){if(!l.trim())continue;const o=JSON.parse(l);if(o.dx!==DX)continue;held[o.gid+'|'+o.p]=o;ms+=o.ms;ns++;}}
 const G=B.games42(E).games,LAD=['Brilliant','Great','Best','Excellent','Good','Book','Forced','Inaccuracy','Miss','Mistake','Blunder'],SL=(l)=>/^(Inaccuracy|Mistake|Miss|Blunder)$/.test(l);
 console.log('# RV52 table.js | chess.jsx '+E.SOURCE_MD5+' (GRADE_VER '+E.GRADE_VER+') | Quick numbers '+B.md5f(B.APP16)+' | second look: depth '+(16+DX)+', slips of '+E.REV_AGAIN+' or more with a score '+E.REV_ALONE+' from its neighbour, '+ns+' searches on disk'+(ns?', '+Math.round(ms/ns)+' ms each':''));
 const V={};const ent=(g)=>({evW:g.evW,ev2W:g.ev2W,bU:g.bU,aU:g.aU});let asked=0,pos=0,most=0,whole=0,big=0;const per=[];
 (async()=>{for(const g of G){const n=ent(g),X=E.revPairs(g.res,n,null);const r0=g.res.plies.map((p,i)=>B.gradePly(E,g,i,undefined,E.MISSED_BRIL)),r1=g.res.plies.map((p,i)=>E.revGradePly(g.res,X,i,E.MISSED_BRIL,null));big+=r1.filter(r=>SL(r.cls.label)&&(r.loss||0)>=E.REV_AGAIN).length;
-  let all=true,k=0;const r=await E.revLookAgain(g.res,X,(i)=>r1[i],null,async(ps)=>{const got={};for(const p of ps){k++;const h=held[g.gid+'|'+p];if(!h)all=false;else got[p]=h.r;}return got;});per.push({g,slips:r.alone,ps:k});pos+=g.res.positions.length;
+  let all=true,k=0;const r=await E.revLookAgain(g.res,X,(i)=>r1[i],null,async(ps)=>{const got={};for(const p of ps){k++;const h=held[g.gid+'|'+p];if(!h)all=false;else got[p]=h.r;}return got;},16);per.push({g,slips:r.alone,ps:k});pos+=g.res.positions.length;
   const Y=all?E.revPairs(g.res,n,r.ag):null,r2=Y?g.res.plies.map((q,i)=>E.revGradePly(g.res,Y,i,E.MISSED_BRIL,null)):null;if(all)whole++;asked+=k;most=Math.max(most,k);
   V[g.gid]={before:[r0,g.res.plies.map((q,i)=>[g.evW[i],g.evW[i+1]])],'step 1':[r1,X.P.map(x=>[x.bf,x.af])],both:r2?[r2,Y.P.map(x=>[x.bf,x.af])]:null,all};}
 const tab=(games,names)=>{console.log('\nover '+games.length+' games | '+LAD.join(' ')+' | as chess.com, outside its Book | our slips it does not call slips | its slips we do not | Brilliants kept,extra of its | Greats matched');

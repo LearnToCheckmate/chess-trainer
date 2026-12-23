@@ -33,11 +33,11 @@ function searcher(eng) {
     if (msg.startsWith("info") && msg.indexOf(" score ") !== -1) { const sc = C.uciScoreOf(msg); if (sc) cb.score(sc); }
     else if (msg.startsWith("bestmove")) cb.best(msg.split(" ")[1]);
   });
-  return (fen, fresh, dx) => new Promise((resolve) => {
+  return (fen, fresh, dx, nodes) => new Promise((resolve) => {
     const sign = (fen.split(" ")[1] || "w") === "w" ? 1 : -1;
     const a = C.revFoldNew();
     cb = {score: (sc) => C.revFold(a, sc, sign), best: (bm) => { cb = null; resolve(C.revResult(a, bm, true)); }};
-    for (const c of C.revGoCmds(fen, fresh, dx)) eng.send(c);
+    for (const c of C.revGoCmds(fen, fresh, dx, nodes)) eng.send(c);
   });
 }
 
@@ -70,7 +70,7 @@ async function runReview(eng, pgn, lv, opts) {
   const evW = new Array(N + 1), ev2W = new Array(N + 1), bU = new Array(N), aU = new Array(N), pvU = new Array(N + 1);
   const thU = {}, d2U = {};
   const store = (i, r) => { const v = C.revStoreOf(res.positions[i], r); evW[i] = v.cpW; ev2W[i] = v.cp2W; if (i < N) { bU[i] = v.bm; aU[i] = v.alt; } pvU[i] = v.pv; };
-  const one = async (f, fresh, d) => { if (stopped()) throw stopErr(); return search(f, fresh, d); };
+  const one = async (f, fresh, d, nodes) => { if (stopped()) throw stopErr(); return search(f, fresh, d, nodes); };
   // (1) every position, by groups from a cleared table
   const part = opts.part || {};
   let done = 0;
@@ -94,13 +94,13 @@ async function runReview(eng, pgn, lv, opts) {
   // (2b) BR10: a deeper review's candidate Brilliants are graded on their Quick (depth 16) numbers too. The app reads its stored Quick review
   // first; the server holds none, so it searches them as importGame does when the cache has none (revQ16Fill: each candidate's table group
   // from its cleared start at the Quick depth) and keeps them with the entry (q16), where the app reads them.
-  // (2a) RV52: a forced reply's score is carried back, and a score that makes a big slip and stands alone is searched once more, C.REV_AGAIN_DX plies deeper,
-  // from a cleared table (importGame's step 2, C.revLookAgain; opts.again === false leaves it out)
+  // (2a) RV52: a forced reply's score is carried back, and a score that makes a big slip and stands alone is searched once more, C.REV_AGAIN_DX plies deeper
+  // and C.REV_AGAIN_NODES positions at the most, from a cleared table (importGame's step 2, C.revLookAgain; opts.again === false leaves it out)
   const q16 = {}; let qOn = false, ag = null, X = null;
   const prs = () => X || (X = C.revPairs(res, {evW, ev2W, bU, aU}, ag));
   const grade = (i) => { try { return C.revGradePly(res, prs(), i, C.MISSED_BRIL, qOn ? {quick: null, kept: q16} : null); } catch (e) { return null; } };
   if (opts.again !== false) {
-    const r = await C.revLookAgain(res, prs(), grade, null, async (ps) => { const got = {}; for (const k of ps) got[k] = await one(fen(k), true, dx + C.REV_AGAIN_DX); return got; });
+    const r = await C.revLookAgain(res, prs(), grade, null, async (ps) => { const got = {}; for (const k of ps) got[k] = await one(fen(k), true, dx + C.REV_AGAIN_DX[L], C.REV_AGAIN_NODES[L]); return got; }, 16 + dx);
     ag = r.ag; X = null;
   }
   const postL = (i) => { const q = prs(), x = q.P[i]; return x.deep ? x.pv1 : C.revLineAt(res, q, pvU, i + 1); };
