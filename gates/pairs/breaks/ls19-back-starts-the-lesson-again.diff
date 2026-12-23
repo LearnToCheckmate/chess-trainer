@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7e8cc2b..6ec6170 100644
+index b2010fa..822dd52 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14590,5 +14590,5 @@ function AppMain(){
-     if(op&&L.phase==='practice'&&freeSt.on&&!freeSt.over&&g.turn!==op.side){const o=lessonGoOn({game:g,lastMv:lm,step:openStep,line:learnLine,free:freeSt},op);g=o.g;lm=o.lm;}
-     lessonKeepRef.current=L.keep;newHereRef.current=L.home;setLpv(L.keep.lpv);setLnBubOff(L.keep.bub);setFinGone(L.keep.fin);
+@@ -15015,5 +15015,5 @@ function AppMain(){
+       g=H[H.length-1];const h=g.history||[];lm=h.length?h[h.length-1].move:null;freeTokRef.current++;freeSet({...freeSt,hist:H,moves:Math.floor(H.length/2),busy:false,hint:H.length<freeSt.hist.length?null:freeSt.hint});setOpenStep(Math.min(learnLine.length-1,H.length-1));setOpenMsg('');}
+     lessonKeepRef.current=L.keep;newHereRef.current=L.home;libPlaceRef.current=L.list;setLpv(L.keep.lpv);setLnBubOff(L.keep.bub);setFinGone(L.keep.fin);
 -    setGame(g);setLastMv(lm);setFlip(L.flip);setOpenIdx(L.idx);setMode('learn');};
-+    setMode('learn');selectOpening(L.idx);};
++    setMode('learn');selectOpening(L.idx,{card:1});};
    /* #547 item (147), jobs/drill-past-the-last-mistake-drops-you-on-the-review-landing-with-nothing-said-2026-09-29: Next from the last card
       used to EXIT - no board, no acknowledgement, the Review landing. The end now gets a state of its own in the drill's own space: how
