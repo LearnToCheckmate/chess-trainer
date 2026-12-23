@@ -25,8 +25,9 @@
 //  TC-PZ15i Hint then says 'There is mate in one.', in the white bubble: whole, over no square, no button and no row, with no tail, the board where it was (gate 433's lines b, c, d, e, g).
 //  TC-PZ15j a wrong second move says why and keeps THAT hint under it.
 //  TC-PZ15k where no reading is to be had (a king and pawn ending: h4, h3, h2, h1=Q) the hint is his sentence, and one step from the queen it names the pawn.
+//  TC-PZ15l a puzzle of the Daily or an online pack - a position and no FEN, an id of its own - gets the same later hints (40 of the pack's puzzles handed over that way).
 //  TC-PZ15m zero app errors.
-// KNOW ITS LIMIT: the Daily puzzle and the online packs come over the network and are not here; they go through the same function. His fonts are not here.
+// KNOW ITS LIMIT: the Daily puzzle and the online packs come over the network and are not driven on the screen; TC-PZ15l hands their kind of puzzle to the function. His fonts are not here.
 // CT_G495_BLOCKS=hints,screen, CT_G495_GEOS=kunal761,se,side-ins,laptop and CT_G495_PART=<i>/<n> (a slice of the pack) narrow a run (a subset is never the whole gate); CT_G495_SHOTS=<dir> also
 // writes a picture of each state.
 const L=require('../lib');const Z=require('../drive/puzzles');const E=require('../engine-extract');const fs=require('fs');
@@ -81,7 +82,10 @@ const hints=()=>{L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const src=f
   L.say(later>0&&bad.c.length===0,'every puzzle: TC-PZ15c every piece a hint names stands where it says, in the colour it says ('+bad.c.length+' of '+later+' wrong'+few(bad.c)+')',bad.c.length);
   L.say(later>0&&bad.d.length===0,'every puzzle: TC-PZ15d every mate length and every mate threat a hint names holds ('+bad.d.length+' of '+later+' wrong'+few(bad.d)+')',bad.d.length);
   L.say(later>0&&bad.e.length===0,'every puzzle: TC-PZ15e every hint is about the move needed ('+bad.e.length+' of '+later+' are not'+few(bad.e)+')',bad.e.length);
-  L.say(later>0&&bad.f.length===0&&own>=1000/n&&own+his===later,'every puzzle: TC-PZ15f '+own+' of the '+later+' hints are read from the position and '+his+' are his sentence; '+bad.f.length+' are unknown to this gate'+few(bad.f),{own,his});};
+  L.say(later>0&&bad.f.length===0&&own>=1000/n&&own+his===later,'every puzzle: TC-PZ15f '+own+' of the '+later+' hints are read from the position and '+his+' are his sentence; '+bad.f.length+' are unknown to this gate'+few(bad.f),{own,his});
+  const O=pack.filter(p=>p.sol&&p.sol.length>1).slice(0,40);const off=[];let read=0;for(const p of O){const q={pos:E.fromFEN(p.fen),id:'lichess:'+p.id,sol:p.sol,reply:p.reply,goal:p.goal,motif:p.motif,level:p.level,hint:say(p,0),explain:'Solved!'};
+    for(let k=1;k<p.sol.length;k++){read++;let a='',b='';try{a=say(q,k);b=say(p,k);}catch(e){a='THREW '+e.message;}if(a!==b||!a)off.push(p.id+' move '+(k+1)+': "'+a+'" and "'+b+'"');}}
+  L.say(read>=40&&off.length===0,'every puzzle: TC-PZ15l '+O.length+' puzzles handed over as the Daily and the packs hand theirs (a position, no FEN) get the same later hints: '+(read-off.length)+' of '+read+few(off),read);};
 
 const H1='There is mate in two, and it starts with a check\\.',H2='There is mate in one\\.';const TASK='(White to move: mate in 2|Solved)$';const PRE='(Back-rank mate · Easy: )?';   /* a short upright phone writes the puzzle's motif and level before its hint (#550 a42) */
 const NEEDP=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous puzzle$/,/^Next puzzle$/,/^(Puzzle )?1 of \d+/];
