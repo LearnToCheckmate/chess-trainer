@@ -19,7 +19,7 @@
   {
    "name": "the-online-back-button-does-nothing",
    "patch": "breaks/qa49-31-the-online-back-button-does-nothing.diff",
-   "why": "the Back button of the Online lobby is drawn and a tap on it changes nothing",
+   "why": "the Back button of the Online lobby is drawn, upright and sideways, and a tap on it changes nothing (cut in the sideways pill alone at first, which upright never draws: the run read BLIND, 23 Dec)",
    "mustFailIn": [
     "375x679",
     "320x568"
