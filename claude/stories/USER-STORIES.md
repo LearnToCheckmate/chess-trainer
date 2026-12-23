@@ -3312,6 +3312,13 @@ As a player learning to read chess notation, I tap squares on a board as big as 
 - Squares, Pieces and Symbols, the quiz's three answers and its Next are 44 points tall and in reach. (TC-LS20d, TC-LS20h)
 - Every word on the three tabs can be read, in whole lines, at 12 points or more. (TC-LS20g, TC-LS20h, TC-LS20j)
 - The page has one Back, to Discover, and one menu, and no tab bar, as every page with a board. (TC-LS20i)
+### US-R326 The app works with no connection, and says plainly what needs one
+*Added in batch 18 (#557, builder seat B12), jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23 (WB12), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: store reviewers and train rides both test this.*
+As a player on a train, I open the app and play, learn and review as ever; what cannot work without a connection tells me so at once.
+- After one open with a connection everything opens with none: Home, every lesson, every puzzle, the drills, a game against the computer, and the review of a pasted or a stored game, graded by the real engine. (TC-WB12)
+- Fetching games, friends, online games, a scan and signing in each say in one line that they need a connection, with Try again. Nothing waits for ever, also when the phone shows a signal and nothing comes through. (TC-WB12)
+- Back online I open nothing again: the line goes, my new games come, I am signed in, and Try again opens what I had tapped. (TC-WB12)
+- A first visit on a slow line keeps the app as soon as the app itself is in; the engine follows behind it. (TC-WB12)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

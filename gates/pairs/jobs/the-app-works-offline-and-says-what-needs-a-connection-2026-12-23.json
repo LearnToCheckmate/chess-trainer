@@ -1,0 +1,66 @@
+{
+ "job": "the-app-works-offline-and-says-what-needs-a-connection-2026-12-23",
+ "about": "WB12 (batch 18, B12): the app works with no connection after one open, says in one line what needs one, ends every wait, and needs no restart when the connection is back. Gate 513's TC-WB12 lines, the blocks a break can reach: the worker alone in node; the five parts that need a connection tapped with none, signed out and signed in, at his phone 375x761; the way back with this device's account and a new game; and a phone that shows a signal and gets nothing through. NOT IN THIS FILE, said rather than implied: the walk through every lesson, puzzle and motif, the game and the two reviews with no connection (blocks L, Z and G, about four minutes, which none of these breaks touches), 320x568 and the phone sideways (block D has them in the whole gate), Safari and a real phone.",
+ "gate": "gates/regress/513-the-app-works-offline.js",
+ "env": {
+  "CT_G513_ONLY": "W,D,I,R,H",
+  "CT_G513_GEOS": "kunal761"
+ },
+ "checks": [
+  "TC-WB12"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the worker in node",
+   "match": "^node W: .*TC-WB12"
+  },
+  {
+   "name": "what needs a connection, tapped with none",
+   "match": "^kunal761 [DI]: .*TC-WB12"
+  },
+  {
+   "name": "back online",
+   "match": "^kunal761 R: .*TC-WB12"
+  },
+  {
+   "name": "a signal and nothing through it",
+   "match": "^kunal761 H: .*TC-WB12"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-doors-do-not-ask-for-a-connection",
+   "patch": "breaks/513-the-doors-do-not-ask-for-a-connection.diff",
+   "why": "Friends, Play nearby, Tournaments, an online game and a scan ask him to sign in, or wait, with no connection, as before",
+   "mustFailIn": [
+    "what needs a connection, tapped with none"
+   ]
+  },
+  {
+   "name": "back-online-needs-a-restart",
+   "patch": "breaks/513-back-online-needs-a-restart.diff",
+   "why": "an app opened with no connection never asks for the account's files again by itself, so its player stays signed out until he opens it anew",
+   "mustFailIn": [
+    "back online"
+   ]
+  },
+  {
+   "name": "a-wait-has-no-end",
+   "patch": "breaks/513-a-wait-has-no-end.diff",
+   "why": "a request nobody answers keeps the button busy for ever",
+   "mustFailIn": [
+    "a signal and nothing through it"
+   ]
+  },
+  {
+   "name": "the-install-waits-for-the-engine",
+   "patch": "breaks/513-the-install-waits-for-the-engine.diff",
+   "why": "a first visit cut short before the 7 MB engine is in keeps nothing at all",
+   "mustFailIn": [
+    "the worker in node"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}
