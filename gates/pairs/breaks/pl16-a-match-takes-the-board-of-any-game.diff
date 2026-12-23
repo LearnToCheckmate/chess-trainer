@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 57f2263a..3c49bd2a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14188,5 +14188,5 @@ function AppMain(){
+       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
+          Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
+-      if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
++      fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
+   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
+   const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}setMyGamesLoading(true);try{const list=await C.gameList();setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
