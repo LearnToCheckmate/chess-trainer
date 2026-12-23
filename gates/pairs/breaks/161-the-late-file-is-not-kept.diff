@@ -1,0 +1,24 @@
+diff --git a/sw.js b/sw.js
+--- a/sw.js
++++ b/sw.js
+@@ -47,11 +47,10 @@
+     const cached = caches.match(e.request).catch(() => undefined);   // a phone whose cache cannot be read still gets the network's answer
+     const tag = (r) => String((r && r.headers && r.headers.get('etag')) || '').replace(/^W\//, '');
+-    let stored = null;
++    let stored = null, late = false;
+     const got = Promise.all([fetch(e.request, { cache: 'no-cache' }), cached]).then(([res, hit]) => {
+       if (!res || !res.ok) return { res, whole: null };
+       if (hit && tag(res) && tag(res) === tag(hit)) { try { if (res.body) res.body.cancel().catch(() => {}); } catch (x) {} return { res: hit, whole: null }; }
+       const keep = res.clone(), last = res.clone();   // cloned before the page can start reading res
+-      stored = caches.open(CACHE).then((c) => c.put(e.request, keep)).catch(() => {});
+-      return { res, whole: last.blob() };
++      return { res, whole: last.blob().then(() => { if (!late) stored = caches.open(CACHE).then((c) => c.put(e.request, keep)).catch(() => {}); }) };
+     });
+     e.waitUntil(got.then((g) => g.whole).catch(() => {}).then(() => stored));
+@@ -59,5 +58,5 @@
+       if (!hit) return got.then((g) => g.res, () => caches.match('./index.html'));
+       return new Promise((resolve) => {
+-        const timer = setTimeout(() => resolve(hit), FRESH_WAIT_MS);
++        const timer = setTimeout(() => { late = true; resolve(hit); }, FRESH_WAIT_MS);
+         const give = (r) => { clearTimeout(timer); resolve(r); };
+         got.then((g) => Promise.resolve(g.whole).then(() => give(g.res))).catch(() => give(hit));

@@ -5332,10 +5332,32 @@ let _libReady=false;const _libSubs=new Set();
 function libFill(){if(_libReady)return true;if(typeof window==='undefined')return false;const C=window.CTLESSONS;if(!C||!C.OPENINGS)return false;
   OPENINGS.push(...C.OPENINGS);ENDGAMES.push(...C.ENDGAMES);MORE.push(...C.MORE);LIB.push(...OPENINGS,...ENDGAMES,...MORE);_libReady=true;try{window.__ctLessonsLoaded=1;}catch(e){}
   _libSubs.forEach(f=>{try{f();}catch(e){}});_libSubs.clear();return true;}
-function libLoad(){if(libFill())return Promise.resolve(true);if(typeof window==='undefined'||typeof document==='undefined')return Promise.resolve(false);if(window.__ctLibP)return window.__ctLibP;
-  window.__ctLibP=new Promise(res=>{_libSubs.add(()=>res(true));let tries=0;const go=()=>{const sc=document.createElement('script');sc.src='./lessons.js';sc.async=true;
-    sc.onload=()=>{if(!libFill()&&tries<3){tries++;setTimeout(go,1500*tries);}};sc.onerror=()=>{if(tries<3){tries++;setTimeout(go,1500*tries);}};document.head.appendChild(sc);};go();});
-  return window.__ctLibP;}
+/* #557 SP4 part B (jobs/spd-04-code-split-the-app-bundle-2026-12-15; claude/agents/SP4-split-design-557.md 8.1): THE LOADER ASKS AGAIN. It used to
+   stop for the whole session after four tries in nine seconds, and "Loading the lessons…" then stayed on Discover until the app was closed. A
+   round is still four tries (at once, then 1.5, 3 and 4.5 s after each failure). A spent round leaves the library DOWN: the screen says so, and
+   the library is asked for again when a screen that needs it is opened, while it stays open (one quiet try every LIB_AGAIN_MS), when a review or
+   a tapped lesson needs it, when the phone is back online, when the app is looked at again, and on a tap on Try again.
+   ONE REQUEST AT A TIME: while one is out nothing else is asked. A request with no answer for LIB_LATE_MS is said to be down too (if it answers
+   after all, that counts); only a tap, the phone coming back online or the app looked at again asks beside such a one, and from then on the newer
+   one is the round's. */
+const LIB_LATE_MS=20000,LIB_AGAIN_MS=15000;
+let _libDown=false,_libId=0,_libOut=false,_libLate=false,_libT=0,_libTries=0;const _libWatch=new Set();   /* what the screen says; the newest request, whether it is out and late; the next try's timer; tries spent */
+function libSay(down){if(_libDown===down)return;_libDown=down;_libWatch.forEach(f=>{try{f(down);}catch(e){}});}
+function libAsk(){_libT=0;const id=++_libId;_libOut=true;_libLate=false;const sc=document.createElement('script');sc.src='./lessons.js';sc.async=true;
+  const late=setTimeout(()=>{if(id===_libId&&_libOut&&!_libReady){_libLate=true;libSay(true);}},LIB_LATE_MS);
+  const end=(ok)=>{clearTimeout(late);if(!ok)try{sc.remove();}catch(e){}if(id!==_libId)return;_libOut=false;if(ok||_libReady)return;
+    if(_libTries<3){_libTries++;_libT=setTimeout(libAsk,1500*_libTries);}else libSay(true);};
+  sc.onload=()=>end(libFill());sc.onerror=()=>end(false);document.head.appendChild(sc);}
+/* how: nothing - something needs the library; 'now' - the phone is back, do not wait for the next try's turn; 'quiet' - one try, the words stay; 'tap' */
+function libRound(how){if(_libReady)return;const press=how==='tap'||how==='now';
+  if(_libOut&&!(press&&_libLate)){if(how==='tap'){_libTries=0;libSay(false);}return;}   /* a tap while a quiet try is out: that try is the round's first */
+  if(_libT){if(!press)return;clearTimeout(_libT);_libT=0;}
+  if(how==='quiet'){if(!_libDown)return;_libTries=3;libAsk();return;}
+  _libTries=0;libSay(false);libAsk();}
+function libLoad(how){if(libFill())return Promise.resolve(true);if(typeof window==='undefined'||typeof document==='undefined')return Promise.resolve(false);
+  if(!window.__ctLibP){window.__ctLibP=new Promise(res=>{_libSubs.add(()=>res(true));});
+    try{window.addEventListener('online',()=>libRound('now'));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&_libDown)libRound('now');});}catch(e){}}
+  libRound(how);return window.__ctLibP;}
 libFill();   /* a page that ran lessons.js before the app (an older index.html, or a harness that injects it) has it at once */
 /* batch 18 LS16 (jobs/lesson-numbers-follow-the-page-2026-12-23, his pick A on question 260): THE LESSONS' ORDER HAS ONE HOME, HERE. The Openings and
    Gambits pages sort their lessons into sections (White's and Black's, by the first move, the best known first), while 'Lesson N of M', Previous, Next,
@@ -8233,6 +8255,13 @@ function AppMain(){
      drawn - and the screen re-renders when it is filled. libWait: a lesson was tapped before it arrived (a short wait is shown). The last lesson's
      NAME is kept (ct_lastlessonname) so Home's Continue line is drawn on the first frame, before the library is there. */
   const [libReady,setLibReady]=useState(_libReady);const [libWait,setLibWait]=useState(false);
+  /* #557 SP4 part B: libDown - the lessons did not load (the loader's own word, see libRound); libWantRef - the lesson a tap is waiting for, dropped
+     when he goes elsewhere, so a late arrival never opens it over another screen; libNeed - a screen that needs the lessons is open. */
+  const [libDown,setLibDown]=useState(_libDown);const libWantRef=useRef(null);
+  useEffect(()=>{const f=(d)=>setLibDown(d);_libWatch.add(f);f(_libDown);return()=>{_libWatch.delete(f);};},[]);
+  const libLeave=()=>{libWantRef.current=null;setLibWait(false);};
+  const libNeed=!libReady&&((!homeScreen&&mode==='learn')||libWait);
+  useEffect(()=>{if(!libNeed)return;libLoad();const t=setInterval(()=>{if(!document.hidden)libLoad('quiet');},LIB_AGAIN_MS);return()=>clearInterval(t);},[libNeed]);
   useEffect(()=>{if(_libReady){setLibReady(true);return;}let dead=false;const go=()=>{libLoad().then(()=>{if(dead)return;setLibReady(true);setCoachTargets(t=>{const m=migSlate(t);return (m.length===t.length&&m.every((x,i)=>x===t[i]))?t:m;});});};
     let r1=0,r2=0;try{r1=requestAnimationFrame(()=>{r2=requestAnimationFrame(()=>setTimeout(go,0));});}catch(e){setTimeout(go,50);}
     return ()=>{dead=true;try{cancelAnimationFrame(r1);cancelAnimationFrame(r2);}catch(e){}};},[]);
@@ -10744,7 +10773,7 @@ function AppMain(){
   const readHintPrefs=()=>{if(hintPrefsRef.current===null){try{hintPrefsRef.current=JSON.parse(localStorage.getItem('ct_hintprefs')||'{}');}catch{hintPrefsRef.current={};}}return hintPrefsRef.current;};
   const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}const C=(typeof window!=='undefined')?window.CTCloud:null;if(C&&cloudUser){try{C.save({hintprefs:p});}catch(e){}}};
   // ── Learn: load opening ──
-  const selectOpening=(idx)=>{if(!_libReady){setLibWait(true);libLoad().then(()=>{setLibWait(false);selectOpening(idx);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it */
+  const selectOpening=(idx)=>{if(!_libReady){libWantRef.current=idx;setLibWait(true);libLoad().then(()=>{if(libWantRef.current!==idx)return;libLeave();selectOpening(idx);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it (#557 SP4: unless he has gone elsewhere since) */
     setBankOffer(false);
     const op=LIB[idx];
     if(!op)return;
@@ -20136,13 +20165,24 @@ function AppMain(){
             <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={{flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'}}>Later</button>
           </div>
         </div>);})()}
-      {((!libReady&&!homeScreen&&mode==='learn')||libWait)&&(<div data-ct="lessons-wait" role="status" aria-live="polite" style={{position:'fixed',inset:0,zIndex:465,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(13,16,21,.94)',color:'rgba(255,255,255,.82)',fontSize:15,fontWeight:700,letterSpacing:.2}}>Loading the lessons…</div>)}{/* batch 17 SP1: the lesson library arrives after Home's first paint; until it has, a lesson screen says so (a short wait, under the tab bar) instead of drawing an empty list */}
+      {/* batch 17 SP1: the lesson library arrives after Home's first paint; until it has, a lesson screen says so (a short wait, under the tab bar)
+          instead of drawing an empty list. #557 SP4 part B: when it did not load it says that, with Try again - and Not now when a tapped lesson is
+          what it was wanted for. The layer is fixed and over the screen, so neither the board nor the tab bar (zIndex 470) moves. */
+      libNeed&&(<div data-ct="lessons-wait" data-state={libDown?'down':'loading'} role="status" aria-live="polite" style={{position:'fixed',inset:0,zIndex:465,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',boxSizing:'border-box',padding:'calc(env(safe-area-inset-top,0px) + 12px) 20px calc(env(safe-area-inset-bottom,0px) + 70px)',textAlign:'center',background:libDown?'rgba(13,16,21,.985)':'rgba(13,16,21,.94)',color:'rgba(255,255,255,.82)',fontSize:15,fontWeight:700,letterSpacing:.2}}>
+        {!libDown?'Loading the lessons…':(<>
+          <div data-ct="lessons-down" style={{fontSize:'clamp(17px,4.8vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>The lessons did not load</div>
+          <div data-ct="lessons-down-why" style={{marginTop:6,maxWidth:300,fontSize:'clamp(14.5px,4vw,15.5px)',fontWeight:600,lineHeight:1.4,letterSpacing:0,textWrap:'balance'}}>{netOn?'Check your connection.':'You are offline. They will load when you are back online.'}</div>
+          <div style={{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:10,marginTop:16}}>
+            <button data-ct="lessons-retry" onClick={()=>libLoad('tap')} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),minWidth:128}}>Try again</button>
+            {libWait&&<button data-ct="lessons-not-now" onClick={()=>{libLeave();if(mode==='learn')setHomeScreen(true);}} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.22)','#fff'),minWidth:104}}>Not now</button>}
+          </div></>)}
+      </div>)}
       {/* SP3 (batch 18, B1): NEW GAMES CAME IN WHILE HE WAS DOWN THE LIST. They are stored and wait (glOffer). This says how many; a tap goes to the top
           and shows them, and it goes by itself when he gets there. It stands over the top edge of the list, or of the screen once that edge is
           scrolled away (glSeat), so it takes no room, moves no card and never covers the Add games row above the list. */}
       {glNew>0&&_glistOn&&!homeScreen&&(<div ref={glBtnRef} data-ct="glist-new" role="status" aria-live="polite" style={{position:'fixed',left:'50%',top:0,transform:'translateX(-50%)',zIndex:460}}>
         <button onClick={()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;const w=glWaitRef.current;if(w)glPut(w);else glSay(0);}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),borderRadius:22,padding:'0 18px'}}>{glNew+(glNew===1?' new game':' new games')}</button></div>)}
-      {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
+      {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(libWait)libLeave();   /* #557 SP4: he has gone elsewhere, so the lesson he tapped is no longer waited for */if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
       {/* #394 (kunal-lesson-footer-icons-small): THE BOXES WERE NEVER THE PROBLEM, THE GLYPHS WERE.
           Measured off his screenshot (1125x2436, 2.616 px/pt, so pt == CSS px): the five buttons are 50.5pt
           square, ABOVE the 44pt minimum and the same height as the pills above them - but the ink inside them

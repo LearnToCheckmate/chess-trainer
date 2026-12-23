@@ -5,7 +5,7 @@
 // Firebase SDK on gstatic, Lichess/Chess.com APIs) pass straight to the network untouched —
 // intercepting them breaks Firestore's live connection and forces slow polling.
 const CACHE = 'chess-trainer-v5';   // #550 ERR-03: v5 precaches the engine
-const FRESH_WAIT_MS = 3000;   // #550 ERR-09: how long app code waits for the network before a cached copy is served
+const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long app code may take to arrive WHOLE before a cached copy is served
 // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is in the first install, not only cached on a later visit
 // the worker already controls - after one visit offline, Review was graded without Stockfish and said nothing.
 const ASSETS = ['./','./index.html','./app.js','./lessons.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
@@ -35,21 +35,33 @@ self.addEventListener('fetch', (e) => {
   if (fresh) {
     // cache:'no-cache' bypasses the browser HTTP cache (Pages sends max-age=600) and revalidates by ETag,
     // so a new build shows on the very next open instead of up to 10 minutes later. (#323)
-    // #550 ERR-09 (errors-offline check, 12 Nov): on a slow line a returning player waited the whole 9 s download of app.js even with a
-    // copy in the cache. The network still goes first, but if it has not answered in FRESH_WAIT_MS and a cached copy exists, the cached
-    // copy is served; the network fetch carries on and refreshes the cache, so the new build shows on the next open. A normal line answers
-    // well inside the wait and nothing changes for it.
-    const net = fetch(e.request, { cache: 'no-cache' }).then((res) => {
-      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
-      return res;
+    // #550 ERR-09 (errors-offline check, 12 Nov): on a slow line a returning player waited the whole download of app.js with a copy already in
+    // the cache. The network goes first, but if the new file is not in within FRESH_WAIT_MS and a cached copy exists, the cached copy is served;
+    // the download carries on behind it and refreshes the cache, so the new build shows on the next open.
+    // #557 SP4: THE WAIT COUNTS THE WHOLE FILE. fetch() answers at the first byte, and until now that answer ended the wait, so a line that
+    // answered at once and then took ten seconds over app.js was waited for in full (measured at 0.4 Mbit/s: Home at 11.4 s with the copy in
+    // the cache). The new file is handed over when its last byte is in; storing it is apart, so a phone with no room left still gets it.
+    // NOTHING NEW (the answer's ETag is the cached copy's): the cached copy goes out at once, nothing is stored again, and a file the browser's own
+    // cache had lost is not downloaded a second time. With nothing cached the network's answer is passed on as it comes, and an answer that is an
+    // error (404, 500) at once, as before.
+    const cached = caches.match(e.request).catch(() => undefined);   // a phone whose cache cannot be read still gets the network's answer
+    const tag = (r) => String((r && r.headers && r.headers.get('etag')) || '').replace(/^W\//, '');
+    let stored = null;
+    const got = Promise.all([fetch(e.request, { cache: 'no-cache' }), cached]).then(([res, hit]) => {
+      if (!res || !res.ok) return { res, whole: null };
+      if (hit && tag(res) && tag(res) === tag(hit)) { try { if (res.body) res.body.cancel().catch(() => {}); } catch (x) {} return { res: hit, whole: null }; }
+      const keep = res.clone(), last = res.clone();   // cloned before the page can start reading res
+      stored = caches.open(CACHE).then((c) => c.put(e.request, keep)).catch(() => {});
+      return { res, whole: last.blob() };
     });
-    e.waitUntil(net.catch(() => {}));
-    e.respondWith(new Promise((resolve) => {
-      let done = false;
-      const fallback = () => caches.match(e.request).then((hit) => hit || caches.match('./index.html'));
-      const timer = setTimeout(() => { caches.match(e.request).then((hit) => { if (hit && !done) { done = true; resolve(hit); } }); }, FRESH_WAIT_MS);
-      net.then((res) => { clearTimeout(timer); if (!done) { done = true; resolve(res); } })
-        .catch(() => { clearTimeout(timer); if (!done) { done = true; resolve(fallback()); } });
+    e.waitUntil(got.then((g) => g.whole).catch(() => {}).then(() => stored));
+    e.respondWith(cached.then((hit) => {
+      if (!hit) return got.then((g) => g.res, () => caches.match('./index.html'));
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(hit), FRESH_WAIT_MS);
+        const give = (r) => { clearTimeout(timer); resolve(r); };
+        got.then((g) => Promise.resolve(g.whole).then(() => give(g.res))).catch(() => give(hit));
+      });
     }));
   } else {
     e.respondWith(
