@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3777469e..5609b930 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14113,5 +14113,5 @@ function AppMain(){
+     {at:1500,id:'PLY-1',l:'Look and feel: Playful and Classic each show their own icons',fn:()=>{setTimeout(()=>{setLookOpen(false);setSkinOpen(true);},3500);}},   /* QA38: the Style sheet is where each skin shows its own icons; the Look sheet only had the board and the pieces */
+     {at:8000,id:'PLY-2',bp:'b',l:'A game four moves in: the board sits between the two player bars and stays full size',fn:()=>{setSkinOpen(false);setLookOpen(false);_autogame(['e4','e5','Nf3','Nc6']);}},
+-    {at:20000,id:'PLY-3',bp:'b',l:'A game from a set-up position: 3. Bc4 Nf6, numbered from move 3',fn:()=>_autogame(['Bc4','Nf6'],'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3')},
++    {at:20000,id:'PLY-3',l:'A game from a set-up position: 3. Bc4 Nf6, numbered from move 3',fn:()=>_autogame(['Bc4','Nf6'],'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3')},
+     {at:30000,id:'PLY-4',l:'Analyze it: the review strip reads 3. Bc4 Nf6, not 1.',fn:()=>{_dom('[data-ct="play-more"]');setTimeout(()=>_dom('[data-ct="moves-analyze"]'),400);
+       /* #555 B2: then Start review, so the strip the caption names is ON SCREEN - since the one board height a tall phone draws the strip above the

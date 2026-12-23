@@ -18,6 +18,14 @@
 // CONTROL-RECORD: 1232b710 2026-12-22 total=24 red=1 scope=env:CT_G373_GEOS=kunal761,CT_G373_CARDS=PLY,LST,trial:93fb8ef0b42a how=QA38 (batch 18, B1), THE NEW bp: VALUES REMOVED: red on PLY-3; LST-7 stays green (its default bar is clear of both player bars in the harness)
 // CT_G373_GEOS (default kunal761,se) and CT_G373_CARDS (comma list of card ids) narrow the run.
 const L=require('../lib');
+// ── THE TWO GEOMETRIES ARE WALKED AT ONCE [batch 18 QA3, #557; jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18] ──
+// 556g read this gate at 691 s of the suite's 900. Its time is the cards' own length: each plays on the app's timer, once per geometry, one
+// geometry after the other. No card is shortened and no step is dropped. Each geometry is walked in its own browser, exactly as before, on a
+// stage two wide (gates/drive/stage.js); the second starts 25 s behind the first, so the two never begin the same step in the same second
+// (the review card's analysis above all). Lines of the two interleave in the log and each carries its geometry, as before. What changed in
+// this file is the geometry loop's first line and the lines after its end; no L.say line is changed, added or removed.
+// CT_STAGE_SERIAL=1 walks them one after the other, as it was.
+const ST=require('../drive/stage')(L,{width:2});const QA3_BEHIND_MS=25000;
 const GEOS=(process.env.CT_G373_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);
 const ONLY=(process.env.CT_G373_CARDS||'').split(',').map(s=>s.trim()).filter(Boolean);
 // gate 194's legal drill positions, three of them: black king e8, a white queen on rank 2, the answer is the queen up its file
@@ -54,9 +62,10 @@ const CARDS=[
 ];
 const hit=(a,b)=>!(a.y+a.h<=b.y+0.5||a.y>=b.y+b.h-0.5||a.x+a.w<=b.x+0.5||a.x>=b.x+b.w-0.5);
 (async()=>{
-  for(const geo of GEOS){
+  await L.serve();   // [QA3] the stage is two wide: the bundle's server is started once, before two first launches could each start it
+  const walk=async(geo)=>{
     const g=geo==='se'?'320x568':(geo==='kunal761'?'375x761':(L.GEOS[geo]?L.GEOS[geo].w+'x'+L.GEOS[geo].h:geo));const sideways=!!(L.GEOS[geo]&&L.GEOS[geo].w>L.GEOS[geo].h);
-    const mine=CARDS.filter(c=>!!c.sw===sideways&&(!ONLY.length||ONLY.includes(c.id)));if(!mine.length)continue;
+    const mine=CARDS.filter(c=>!!c.sw===sideways&&(!ONLY.length||ONLY.includes(c.id)));if(!mine.length)return;
     const b=await L.launch(L.geoOpts({geo,name:'g373-'+g,store:STORE}));await b.open();
     for(const C of mine){
       const tag=g+' '+C.id+': ';
@@ -90,5 +99,7 @@ const hit=(a,b)=>!(a.y+a.h<=b.y+0.5||a.y>=b.y+b.h-0.5||a.x+a.w<=b.x+0.5||a.x>=b.
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,g+': TC-R556gb1 zero app errors across the cards',b.errs.slice(0,3));
     await b.close();
   }
+  GEOS.forEach((geo,i)=>ST.play(geo,async()=>{if(i&&ST.width>1)await new Promise(r=>setTimeout(r,i*QA3_BEHIND_MS));await walk(geo);}));
+  await ST.all();
   L.done();
 })().catch(e=>{L.say(false,'gate 373 threw: '+String(e&&e.stack||e).slice(0,400));L.done();});
