@@ -2462,9 +2462,18 @@ As a player asking the computer for help, the hint points at the best move - nev
 ### US-R139 The game accuracy reads near chess.com's
 *Added #550 item (44), run-answers build__1794388896663-a39; Kunal, 12 Nov: "Change the formula".*
 As a player comparing my review with chess.com's, one blunder does not drag a good game's accuracy far under theirs.
-- Over the 196 reviewed games of his account, the mean distance from chess.com's number is at most 5.5 points. (TC-R207a)
-- At least 330 of the 388 player-games are within 10 points. (TC-R207b)
-- No game is more than 25 points away. (TC-R207c)
+- Over the 388 sides of his reviewed games, our number is at most 3.3 points from chess.com's on average (5.5 until RV66, #557). (TC-R207a)
+- At least 310 of the 388 are within 5 points. (TC-R207b)
+- No side is more than 19 points away. (TC-R207c)
+
+### US-R323 The accuracy says how well I played, in one rule I can be told
+*Added in batch 18 (#557, builder seat B6), jobs/game-accuracy-reads-closer-to-chesscoms-2026-12-23 (RV66).*
+As a player reading my summary, the accuracy is close to the one chess.com gives me, and it moves the way I expect.
+- It is 100, less nine times what my moves cost on average. A move costs the winning chances it lost, 18 at most, and half a point more; a move that lost nothing costs nothing. A book move cost nothing, a forced move is not counted. (TC-RV66d)
+- A game in which my moves lost nothing reads 99.5, and one where each lost next to nothing still 95 or more. (TC-RV66e)
+- A move that loses more never raises the number, wherever in the game it is, in the opening too. (TC-RV66f)
+- The summary shows the same number upright and sideways, for a review made now, one stored before (nothing is searched again) and one made on the server. (TC-RV66g, TC-RV66h)
+- "Clean game. You stayed accurate and converted without slipping." is said only of a win with no move graded a slip. (TC-R251b)
 
 ### US-R140 The mistakes drill's hint and verdict say what is in the position, and a solved card keeps Reset
 *Added #550, run-answers build__1794388896663-a37; docs/hint-audit-2026-11-12 HEX-T-01 and HEX-T-02; Kunal, 12 Nov: "they left the queen hanging take it with the bishop"; "give me the option to reset the board even after I get the answer right".*

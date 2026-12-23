@@ -14,7 +14,7 @@
 //   per game: the book length and chess.com's own accuracy for each side) - numbers only, no names or links. The screen half reads the bundle under test.
 //  a, b, c  the app's number against chess.com's over the 388 sides: the mean distance, how many are within 5, the furthest.
 //  d        HELD OUT: the four numbers fitted on four fifths of the games, by this gate's own copy of the formula, and judged on the fifth not seen; three shuffles.
-//  e        a side whose moves lost nothing reads the top, and one whose every move lost next to nothing still reads 95 or more.
+//  e        a side whose moves lost nothing reads the top, and one whose every move lost next to nothing still reads 95 or more; the engine's own move costs nothing.
 //  f        a move made worse never raises its side's number: every move of the 388 sides, one at a time, by a pawn and by a queen - a book move too, where the book then ends at it.
 //  g        the number on the summary (upright and turned) is gameAcc over the stored engine numbers: a review stored before shows it, and nothing is searched.
 //  h        the server's own grader (functions/review-core.gen.js) on the same stored numbers gives the same accuracy.
@@ -76,6 +76,9 @@ L.run(async()=>{
   const rows=(Q,g,e)=>{const st=Q.pgnStart(g),res=Q.loadSANs(Q.parsePGN(g),st.game),X=Q.revPairs(res,e,null);return {res,out:res.plies.map((pl,i)=>Q.revGradePly(res,X,i,Q.MISSED_BRIL,null))};};
   const read=(g,Q,e)=>{const {res,out}=rows(Q,g,e),bk=E.bookSound(E.openingBookPlies(res.plies.map(q=>q.san),res.positions),(i)=>out[i].cls&&out[i].cls.label),o={};
     for(const sd of ['w','b']){const mine=out.map((a,i)=>({a,i})).filter(q=>res.positions[q.i].turn===sd),m=mine.filter(q=>E.effLabel(q.a.cls,q.i,bk)!=='Book').map(q=>q.a);o[sd]=shown(E.gameAcc(m,mine.length-m.length));o[sd+'n']=m.filter(a=>a.cls.label==='Forced').length+' forced, '+(mine.length-m.length)+' book';}return o;};
+  // e, the engine's own move, over the two recorded games: the score after it can read lower than the score before it (the next search sees further), and that costs him nothing
+  {let own=0,fell=0,paid=0,slips=0;for(const gi of [20,5]){const {res,out}=rows(E,PGN[gi],REC.games[tag(PGN[gi],'Link')].entry);out.forEach((a,i)=>{const s=res.positions[i].turn==='w'?1:-1,fall=s*(a.evalBefore-a.evalAfter);if(!a.bestSan&&a.loss===0){own++;if(fall>0.05)fell++;if(a.acost!==0)paid++;}else if(a.wdrop>0&&a.acost>=E.ACC_ANY)slips++;});}
+    L.say(own>20&&fell>3&&paid===0&&slips>20,'TC-RV66e the engine\'s own move costs nothing ('+own+' in the two games, '+fell+' with a lower score after them, '+paid+' charged), and each of the '+slips+' that lost something does',{own,fell,paid,slips});}
   if(process.env.CT_G131_NODE==='1'){for(const gi of [20,5]){const g=PGN[gi],e=REC.games[tag(g,'Link')].entry,x=read(g,E,e),y=G&&read(g,G,e);L.say(!!y&&y.w===x.w&&y.b===x.b,'TC-RV66h game '+gi+': the server\'s grader on the same numbers gives '+(y&&y.w)+' and '+(y&&y.b)+', the app\'s '+x.w+' and '+x.b,y);}
     L.note('CT_G131_NODE=1: no screen is opened - a try, never the suite');return;}
   const b=await L.launch({geo:'kunal761',name:'g131',store:{ct_pool:'3'}});await b.open();
