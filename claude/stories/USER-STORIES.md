@@ -3018,6 +3018,14 @@ As a player who has found the right first move, I see Black's reply on the board
 - Show answer shows the move I am on: the first, or the follow-up. (TC-TS6k)
 - Each reply is the best Black has and each follow-up the best White has, by the engine. (TC-TS6n, TC-TS6o)
 
+### US-R307 Every Tactics card asks me for a move, and the Deflection card shows a deflection
+*Added in batch 18 (#557, builder seat B14), jobs/pin-asks-for-a-move-and-deflection-shows-one-2026-12-23 (TS8), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A6-05 and A8-13): "(1) Pin: 'White to play. The black knight is pinned to its king and cannot run. Win it with your cheapest piece.' The why stays for the hint and the answer. (2) Deflection: a new position in which a sacrifice drags a defender off the square or piece it guards, with its answer reworded to match." Until then the Pin card asked "Why?", which no move answers, and the Deflection card was a trade on the back rank, the same idea as the Back-rank mate card.*
+As a player on the Tactics page, I am always asked for a move, and each card shows the idea it is named after.
+- Each of the 13 tasks asks for a move; the Pin card's is his sentence, and the why is in its hint and its answer. (TC-TS8b, TC-TS8c, TC-TS8g)
+- On the Deflection card one black piece stops the mate; my rook drags it to another square, and the mate it stopped is there. (TC-TS8d, TC-TS8h, TC-TS8j)
+- Whatever Black answers is mate at once, and no other first move wins. (TC-TS8e, TC-TS8f)
+- A rook move on the Pin card that keeps the pin is told why it is not the one. (TC-TS8i)
+
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

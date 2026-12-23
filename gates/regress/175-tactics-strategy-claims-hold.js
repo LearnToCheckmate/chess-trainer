@@ -131,6 +131,8 @@ const behindKing=(p2,m)=>{const k=find(p2.board,'k',p2.turn)[0];const dr=Math.si
 // x = {p: the position, key: the stored move, a: the position after it, row}
 const kingOnly=(x)=>legal(x.a).every(m=>mover(x.a,m).t==='k');
 const thenTakes=(x,piece,victim,sq)=>legal(x.a).every(r=>{const p3=mk(x.a,r);return legal(p3).some(m=>mover(p3,m).t===piece&&target(p3,m)&&target(p3,m).t===victim&&(!sq||to(m)===sq));});
+/* a true deflection: before the move the defender guards the square the mate needs; it takes the piece offered on ANOTHER square, and guards the mating square no longer */
+const dragged=(x)=>{const r=legal(x.a).find(m=>mover(x.a,m).t==='q'&&to(m)===to(x.key));if(!r||to(x.key)==='g7')return false;const p3=mk(x.a,r);const [gr,gc]=rc('g7');return attackers(x.p.board,gr,gc,'b').some(a=>a.t==='q')&&!attackers(p3.board,gr,gc,'b').some(a=>a.t==='q');};
 const TCL={
  'Fork':[
   ['explain',/forks the king and queen/,x=>st(x.a)==='check'&&find(x.a.board,'q','b').every(([r,c])=>hits(x.a,x.key,sqn(r,c)))],
@@ -138,6 +140,8 @@ const TCL={
   ['hint',/A knight check that also attacks the queen/,x=>mover(x.p,x.key).t==='n'&&st(x.a)==='check'&&hits(x.a,x.key,sqn(...find(x.a.board,'q','b')[0]))],
   ['miss',/^Have another look: one knight jump checks the king and hits the queen at the same time\.$/,x=>only(x.p,movesOf(x.p,'n').filter(m=>{const a=mk(x.p,m);return inCheck(a)&&hits(a,m,sqn(...find(a.board,'q','b')[0]));}),x.key)]],
  'Pin':[
+  ['idea',/^White to play\. The black knight is pinned to its king and cannot run\. Win it with your cheapest piece\.$/,x=>{const b={...x.p,turn:'b',ep:null};const cs=legal(x.p).filter(m=>to(m)==='g6');
+     return at(x.p.board,'g6').t==='n'&&legal(b).filter(m=>from(m)==='g6').length===0&&cs.length>=2&&cs.every(m=>from(m)===from(x.key)||VAL[mover(x.p,m).t]>VAL[mover(x.p,x.key).t])&&cs.some(m=>from(m)===from(x.key));}],   /* batch 18 TS8: the task asks for a move (it asked 'Why?') */
   ['hint',/The rook pins the knight to its king, so the knight is not allowed to move/,x=>{const b={...x.p,turn:'b',ep:null};const none=legal(b).filter(m=>from(m)==='g6').length===0;
      const bd=x.p.board.map(r=>r.slice());bd[2][6]=null;const k=find(bd,'k','b')[0];return none&&attackers(bd,k[0],k[1],'w').some(a=>a.t==='r'&&sqn(a.r,a.c)==='g1');}],
   ['explain',/The rook on g1 pins the knight to the king, so it cannot run from your pawn\. Take it: hxg6/,x=>san(x.p,x.key)==='hxg6'&&target(x.p,x.key).t==='n'&&at(x.p.board,'g1').t==='r'],
@@ -192,11 +196,12 @@ const TCL={
   ['miss',/take it for free/,x=>!!target(x.p,x.key)&&target(x.p,x.key).c==='b'&&!legal(x.a).some(m=>to(m)===to(x.key))],
   ['miss',/^Have a look around: one black piece has nothing defending it\. Find it and take it for free\.$/,x=>{let loose=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=x.p.board[r][c];if(q&&q.c==='b'&&q.t!=='k'&&attackers(x.p.board,r,c,'b').length===0)loose.push(sqn(r,c));}
      return loose.length===1&&loose[0]===to(x.key)&&only(x.p,legal(x.p).filter(m=>to(m)===loose[0]),x.key);}]],
- 'Deflection':[
-  ['idea',/The rook on a8 is the only thing guarding the back rank/,x=>{const a=attackers(x.p.board,0,4,'b');return a.length===1&&a[0].t==='r'&&sqn(a[0].r,a[0].c)==='a8';}],
-  ['hint',/A queen check on e8 that the rook is forced to take/,x=>to(x.key)==='e8'&&mover(x.p,x.key).t==='q'&&forcedThenMate(x.p,x.key,'r','r')],
-  ['explain',/the rook must capture \(Rxe8\), abandoning the back rank, and then Rxe8 is checkmate/,x=>{const rs=legal(x.a);if(rs.length!==1||san(x.a,rs[0])!=='Rxe8')return false;const p3=mk(x.a,rs[0]);return legal(p3).some(m=>san(p3,m)==='Rxe8#'&&isMate(mk(p3,m)));}],
-  ['miss',/^Look for the queen check that the a8 rook is forced to take\. Once the rook leaves, you mate\.$/,x=>at(x.p.board,'a8').t==='r'&&only(x.p,movesOf(x.p,'q').filter(m=>forcedThenMate(x.p,m,'r','r')||forcedThenMate(x.p,m,'r','q')),x.key)]],
+ 'Deflection':[   /* batch 18 TS8 (the audit's A8-13): a new position - the queen on f8 guards the mating square g7 and the rook drags it to e8; the old one was a trade on the back rank */
+  ['idea',/^White to play\. Only the black queen on f8 stops mate on g7\. Drag it away\.$/,x=>{const q=legal(x.p).find(m=>mover(x.p,m).t==='q'&&to(m)==='g7');if(!q||at(x.p.board,'f8').t!=='q'||isMate(mk(x.p,q)))return false;
+     if(legal(mk(x.p,q)).some(m=>to(m)==='g7'&&from(m)!=='f8'))return false;const bd=x.p.board.map(r=>r.slice());bd[0][5]=null;const g={...x.p,board:bd};return isMate(mk(g,legal(g).find(m=>mover(g,m).t==='q'&&to(m)==='g7')));}],   /* mate on g7 but for that queen, and only that queen can take there */
+  ['hint',/^Give up your rook on the back rank\. What stops mate on g7 once the queen takes it\?$/,x=>mover(x.p,x.key).t==='r'&&x.key.tr===0&&legal(x.a).filter(m=>to(m)===to(x.key)).length===1&&legal(x.a).some(m=>mover(x.a,m).t==='q'&&to(m)===to(x.key))&&dragged(x)],
+  ['explain',/^Re8 is a deflection: only the queen on f8 stops mate on g7\. If it takes the rook \(Qxe8\), Qg7 is checkmate; if it does not, Rxf8 is\./,x=>{const rs=legal(x.a);return rs.length>1&&rs.filter(r=>san(x.a,r)==='Qxe8').length===1&&rs.every(r=>{const p3=mk(x.a,r);const want=san(x.a,r)==='Qxe8'?'Qg7#':'Rxf8#';return legal(p3).some(m=>san(p3,m)===want);})&&dragged(x);}],
+  ['miss',/^Look for the rook move that the queen has to answer\. Once it leaves f8, nothing stops mate on g7\.$/,x=>only(x.p,movesOf(x.p,'r').filter(m=>hits(mk(x.p,m),m,'f8')),x.key)&&legal(x.a).filter(m=>mover(x.a,m).t==='q').every(m=>{const p3=mk(x.a,m);return legal(p3).some(k=>to(k)==='g7'&&isMate(mk(p3,k)));})]],   /* the one rook move that attacks the queen; wherever she then goes, g7 is mate */
  'Decoy':[
   ['hint',/Give up the queen with check on g8/,x=>to(x.key)==='g8'&&mover(x.p,x.key).t==='q'&&st(x.a)==='check'],
   ['explain',/Rxg8 is forced, and now the king is smothered by its own pieces, so Nf7 is checkmate/,x=>{const rs=legal(x.a);if(rs.length!==1||san(x.a,rs[0])!=='Rxg8')return false;const p3=mk(x.a,rs[0]);return legal(p3).some(m=>san(p3,m)==='Nf7#'&&isMate(mk(p3,m)));}],
