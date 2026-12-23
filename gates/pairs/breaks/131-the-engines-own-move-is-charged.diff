@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab330f4..80bd7c4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5153,7 +5153,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
+     // inferred from bestMv being null - bestMv is ALSO null when the engine returned no best move at
+     // all, and those two cases must not share a branch. A played move that IS the engine's best scores
+     // a zero drop instead of being charged for the sharpness of the position it was played in.
+-    const _wd=_wasBest?0:winDrop(before,after,mover),_ac=_wasBest?0:accCost(before,after,mover);   /* RV66: _ac, what the move costs the accuracy */
++    const _wd=_wasBest?0:winDrop(before,after,mover),_ac=accCost(before,after,mover);   /* RV66: _ac, what the move costs the accuracy */
+     // #549 item (28): the NEEDED test reads the best move OTHER than the one played - the second line when the move was the
+     // engine's first choice, the first line (evW[i] itself) when it was not. Clamped to pawns exactly as evA and evB are.
+     const _nbW=nextBestW(before,ev2,_wasBest);

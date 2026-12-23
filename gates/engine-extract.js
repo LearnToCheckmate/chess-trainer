@@ -47,8 +47,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'PGN_TAG','PGN_WORD','PGN_DOUBT','PGN_HID','pgnMove','pgnScan','matchSanLenient','loadSANs','rankMoves','classify','SEEVAL','seeSq','BRIL_FLOOR','BRIL_NEEDED','BRIL_RULE_DEFAULT','BRIL_RULE','BRIL_A','BRIL_A_LINE','BRIL_CAP_WAIVE','brilHangAge','brilCheckArm','brilTakeFree','brilSqNet','brilHasEscape','brilNewThreat','brilCounterHolds','brilClaimCheck','brilPlainTxt','brilShowTxt','sq2rc','brilliantGate','isBrilliant','nextBestW','missedBrilliant','MISSED_BRIL_DEFAULT','MISS_CLEAR','MISSED_BRIL',
   // #545 item (91): the eleven grading helpers #440 and #491 added. classify reads CLS_BANDS, so without them E.classify()
   // threw "CLS_BANDS is not defined" on every call.
-  'winPct','moveAcc','winDrop','classifyByLoss','CLS_BANDS','GRADES2_DEFAULT','GRADES2','GRADE_VER','CLS_BANDS2','FORCED_CLS','BEST_CLS','classifyMove','clsByName','matesMover','mateLadder','DRILL_GRADES','drillGrade','gameAcc',
-  'PNAME','brilGiveTxt','forkTargets','forkTxt','brilCardWhy','uciToMove','moveMotifs','moveGist','REV_TBLK','revStoreOf','revQ16At','revQuickOf','revQ16Plan','revQ16Fill','revQ16Want','revLossWinQ','REV_FORCED','REV_AGAIN','REV_ALONE','REV_AGAIN_DX','REV_AGAIN_NODES','_moveU','revBack','revHolds','revPairs','revAfter','revOver','onlyMoves','onlyBack','revLineAt','holdFirst','revGradePly','revTen','revOff','revAgainAsk','revLookAgain','sfGradePly','brilliantV1ok','_tallyBucket','_tallySplit','BOOK_CLS','effCls','effLabel','BOOK_BREAKS','bookBreaks','bookSound','gradeHist','START_PLACEMENT','evCacheWhole','regradeGame','moveHits','bestMove','styleBias',
+  'winPct','winDrop','classifyByLoss','CLS_BANDS','GRADES2_DEFAULT','GRADES2','GRADE_VER','CLS_BANDS2','FORCED_CLS','BEST_CLS','classifyMove','clsByName','matesMover','mateLadder','DRILL_GRADES','drillGrade','ACC_RATE','ACC_CAP','ACC_CURVE','ACC_ANY','accCost','gameAcc',
+  'PNAME','brilGiveTxt','forkTargets','forkTxt','brilCardWhy','uciToMove','moveMotifs','moveGist','REV_TBLK','revStoreOf','revQ16At','revQuickOf','revQ16Plan','revQ16Fill','revQ16Want','revLossWinQ','REV_FORCED','REV_AGAIN','REV_ALONE','REV_AGAIN_DX','REV_AGAIN_NODES','_moveU','revBack','revHolds','revPairs','revAfter','revOver','onlyMoves','onlyBack','revLineAt','holdFirst','revGradePly','REV_AHEAD','revTen','revDoubt','REV_SEV','revSev','revAgainAsk','revAt','revRead','revGot','revEndLook','revLookAgain','sfGradePly','brilliantV1ok','_tallyBucket','_tallySplit','BOOK_CLS','effCls','effLabel','BOOK_BREAKS','bookBreaks','bookSound','gradeHist','START_PLACEMENT','evCacheWhole','regradeGame','moveHits','bestMove','styleBias',
   // #549 item (97): the mistakes-drill grader and its two sentences, so gate 17 and the disagreement measurement of job (106) run the
   // shipped functions (whyShape is the generator the accept sentence reuses).
   'whyShape','findMoveBySAN','whyBand','DRILL_RANK_DEPTH','_drillRankMax','_drillRank','_drillRankStore','ownRankWarm','DRILL_ACCEPT','drillAcceptMsg',
@@ -65,7 +65,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',
   // #550 hint audit: the concrete reading and the two drill texts it feeds
-  'concreteRead','_cheapAttacker','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','ACC_HARM_FLOOR','ACC_SHIFT','pzText','pzHintAt','PZ_FINISH','pzMissNote','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
+  'concreteRead','_cheapAttacker','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','pzText','pzHintAt','PZ_FINISH','pzMissNote','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
   // #550 HEX-T-08: the Brilliant card refutation line (the review sacrifice pieces, and the taker and sentence of the card); no apostrophes in this list, gate 79 reads its names by quote marks
   'SAC_LINE_MAX','sacTaker','sacLine','sacKeep','refuteTxt','brilTaker','brilRefuteTxt',
   // #553 jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19: what a message claims, the one check a mate line passes, and its words (gate 187)
@@ -77,7 +77,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 13: the pure pieces of the scan steps (the grid of a scanned board, its problems, the FEN a game starts from), so gate 174 runs the shipped functions (no apostrophe here, gate 79 X1)
   'scanGridOf','scanPlacement','scanBoardProblem','scanFenFor','scanTurnProblem',
   // batch 13, Desk answers q7 and q9: the one place a quoted move loses its sign, and the summary bubble with the toughest-moment rule it shares with Coach s take, so gate 169 runs the shipped functions (no apostrophe here, gate 79 X1)
-  'rtSay','revMover','revToughI','revBubble',
+  'rtSay','revMover','revToughI',
   // batch 14, jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12: the line a wrong try on a Tactics card shows, so gate 175 TC-R246f runs the shipped function over every legal wrong move in node and TC-R246g holds the screen to it (no apostrophe here, gate 79 X1)
   'tacWrongLine',
   // batch 14, jobs/brilliancy-library-and-motif-coverage-2026-09-23: the account merge, so gate 181 TC-R250l runs the shipped rule for the followed players store (no apostrophe here, gate 79 X1)
@@ -90,6 +90,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon',
   // RV53 (batch 18, B12): what Coach s take says of a game, its toughest moment and whether that move decided the game, so gate 444 reads whole takes in node (no apostrophe here, gate 79 X1)
   'TOUGH_GRADES','revWinner','revDecided','revStaleSay','coachTakeMsg',
+  // RV69 (batch 18, B8): the words of the summary second box, part of Coach s take now, and the take as the summary prints it, so gates 169 and 201 run them in node (no apostrophe here, gate 79 X1)
+  'takeWhole','coachTake',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
   'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
   // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)

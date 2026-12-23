@@ -31,7 +31,9 @@ const P=require('../drive/play');
 // below the bottom bar (the list is no longer between them); the board pins move to the one height: 375 @226 at kunal761 (both games), Pass & Play
 // 320 @150 at 320x568 (its list above the bar now), 320 @129 vs the computer at 320x568 (the sheet tier, unchanged). Measured on trial
 // 3c77508f368e (f94a1df1's tree).
-const BOARD_PIN={'kunal761/cpu':{w:375,top:226},'kunal761/pp':{w:375,top:226},'se/cpu':{w:320,top:129},'se/pp':{w:320,top:150}};
+// RE-PINNED [batch 18 LY23, jobs/every-board-starts-at-226-the-computer-game-gets-the-thin-eval-bar-and-review-holds-226-without-its-graph-2026-12-20]: se/cpu 320 @129 -> 320 @125.
+// The bar above the board is 8 + 6 tall against the computer (it was 17 + 5); of the 8 it gave back 4 went to the top player bar and 4 to the board's top, which gate 46 pins too.
+const BOARD_PIN={'kunal761/cpu':{w:375,top:226},'kunal761/pp':{w:375,top:226},'se/cpu':{w:320,top:125},'se/pp':{w:320,top:150}};
 L.run(async()=>{
   for(const geo of ['kunal761','se'])for(const st of ['cpu','pp']){const tag=geo+' '+(st==='cpu'?'vs the computer':'Pass & Play');
     const b=await L.launch(L.geoOpts({geo,name:'optb-'+st,store:{ct_pool:'3'}}));await b.open();let ok=true;

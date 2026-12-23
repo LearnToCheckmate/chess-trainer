@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5008a5e..e8c12bf 100644
+index f403f02..a2a36f1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4967,7 +4967,7 @@ function revPairs(res,n,ag){
+@@ -5054,7 +5054,7 @@ function revPairs(res,n,ag,F0){
    for(let i=N-1;i>=0;i--){if(typeof via[i+1]!=='number')continue;
      if(F[i]){ev[i]=via[i]=revBack(via[i+1],turn(i));continue;}
-     if(!F[i+1]||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
+     if(!only(i+1)||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
 -    const me=turn(i),v=revBack(ev[i+1],me);if(revHolds(v,ev[i],me)){via[i]=v;held[i]=true;}}
 +    const me=turn(i),v=revBack(ev[i+1],me);if(false){via[i]=v;held[i]=true;}}
    const P=res.plies.map((p,i)=>{const b=n.bU?n.bU[i]:null,u=(F[i]||held[i])?_moveU(p.move):b,o=held[i]&&b!==u;
      const x={bf:held[i]?via[i]:ev[i],af:F[i]?via[i+1]:ev[i+1],w2:F[i]||!n.ev2W?null:o?ev[i]:n.ev2W[i],b:u,alt:o?b:(n.aU?n.aU[i]:null)};if(held[i])x.held=true;return x;});
-   if(ag&&ag.p&&Array.isArray(ag.i))for(const i of ag.i){const r=revAfter(F,N,i),a=ag.p[i],b=ag.p[r],over=revOver(res.positions[r]);if(!a||!P[i]||(!b&&!over))continue;
+   if(ag&&ag.p&&Array.isArray(ag.i))for(const i of ag.i){const x=P[i],r=revAfter(F,N,i),a=ag.p[i]||null,b=ag.p[r]||null;if(!x||(!a&&!b))continue;   // a: the deeper answer before the move, b: after it (after the reply, when that is forced)

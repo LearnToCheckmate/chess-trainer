@@ -1,6 +1,6 @@
 {
  "job": "the-move-sheet-stays-open-over-the-review-summary-2026-12-04",
- "about": "#555 B3. Gate 327 at kunal761, 320x568 and 761x375: open the 'more about this move' sheet on a move of the Opera Game, go back to the summary, and no sheet and no grade sheet may be left over it. NOT COVERED: leaving the move screen by any route but the back arrow, and the sheet at a move other than the first one that opens it.",
+ "about": "#555 B3, re-keyed twice at #557. Gate 327 at kunal761, 320x568, 761x375 and 820x1180: open the move's words on a move of the Opera Game, go back to the summary, and none of them and no grade sheet may be left over it. What holds the words is each size's own: upright on a phone the rest of the text inside the white bubble (RV64), sideways the bubble at the move, which must be open at the precondition and the summary on top where it stood (B8, with RV69), and on a tablet the 'more about this move' sheet. That sheet is a tablet's since RV64, so its two breaks fail there and nowhere else. NOT COVERED: leaving the move screen by any route but the back arrow, and the text at a move other than the first one that opens it.",
  "gate": "gates/regress/327-move-sheet-closes-on-the-summary.js",
  "env": {},
  "checks": [
@@ -19,6 +19,10 @@
   {
    "name": "761x375",
    "match": "^761x375[ :]"
+  },
+  {
+   "name": "820x1180",
+   "match": "^820x1180[ :]"
   }
  ],
  "breaks": [
@@ -27,9 +31,7 @@
    "patch": "breaks/555-move-sheet-stays-open-on-the-summary.diff",
    "why": "the tree before: the effect that shuts the sheet is not told the screen changed, so it is still open over the summary",
    "mustFailIn": [
-    "kunal761",
-    "320x568",
-    "761x375"
+    "820x1180"
    ]
   },
   {
@@ -37,9 +39,7 @@
    "patch": "breaks/555-move-sheet-closes-only-on-entering-the-moves.diff",
    "why": "the sheet is shut when the move screen is ENTERED, not when it is left, so going back to the summary leaves it",
    "mustFailIn": [
-    "kunal761",
-    "320x568",
-    "761x375"
+    "820x1180"
    ]
   },
   {
@@ -49,6 +49,25 @@
    "mustFailIn": [
     "kunal761",
     "320x568"
+   ]
+  },
+  {
+   "name": "the-move-words-never-open",
+   "patch": "breaks/327-the-move-words-never-open.diff",
+   "why": "nothing opens the move's words: the tap on the sentence does nothing, in the white bubble upright and under the board on a tablet, and sideways the bubble is never drawn. The precondition must say so, not pass",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "761x375",
+    "820x1180"
+   ]
+  },
+  {
+   "name": "the-bubble-stands-over-the-summary",
+   "patch": "breaks/327-the-bubble-stands-over-the-summary.diff",
+   "why": "sideways the bubble is drawn above everything, as the sheet was, so it is left over the summary",
+   "mustFailIn": [
+    "761x375"
    ]
   }
  ],

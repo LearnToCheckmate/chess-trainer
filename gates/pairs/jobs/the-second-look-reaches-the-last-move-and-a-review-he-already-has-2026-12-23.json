@@ -1,0 +1,51 @@
+{
+ "job": "the-second-look-reaches-the-last-move-and-a-review-he-already-has-2026-12-23",
+ "about": "RV73 (#557, batch 18 B6), its first half: the last move of a game gets the two steps of RV52 before it is called a slip. A last position with one legal move is read past that move, once, at the review's own depth; a last score 1.5 pawns or more less than the winning one before it is searched again deeper. Gate 534, every line: in node, two games cut at every move, on stored numbers (a to e), and the server's review with a stand-in engine (f); in the browser Hamppe v Meitner cut at 14...b6+, reviewed from nothing on his phone (g) and opened again at 320x568 (h). Situations: node, his phone 375x761, 320x568. NOT covered here: Deepest, a game in progress of the developer switch (the same review, run again), a review stored before this - that half is Kunal's question (claude/agents/shots/557-q-looked-again-375x761.png).",
+ "gate": "gates/regress/534-the-last-move-gets-the-second-look.js",
+ "checks": [
+  "TC-RV73[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^TC-RV73[a-h] node "
+  },
+  {
+   "name": "kunal761",
+   "match": "^TC-RV73[a-h] kunal761 "
+  },
+  {
+   "name": "small",
+   "match": "^TC-RV73[a-h] 320x568 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-last-position-is-not-read-past-its-only-move",
+   "patch": "breaks/534-the-last-position-is-not-read-past-its-only-move.diff",
+   "why": "nothing is searched past the end: 14...b6+ as the last move is an Inaccuracy again, beside a bar at 0.0",
+   "mustFailIn": [
+    "node",
+    "kunal761",
+    "small"
+   ]
+  },
+  {
+   "name": "a-last-slip-is-not-asked-again",
+   "patch": "breaks/534-a-last-slip-is-not-asked-again.diff",
+   "why": "the last score is never doubted: his 42...Qg3+ stays a Mistake while it is the last move",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-server-stops-at-the-last-position",
+   "patch": "breaks/534-the-server-stops-at-the-last-position.diff",
+   "why": "the server's review leaves the look past the end out, so a review made there grades the last move differently from the phone",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ]
+}

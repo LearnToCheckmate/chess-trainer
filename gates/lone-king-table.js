@@ -16,6 +16,7 @@
 //       T.keepMoves(g.board,g.turn)        // the board it is not the same thing: the quickest mate can give the other piece away, and a win can remain when this mate does not (rook and knight)
 //       T.quiet('rn')                      // {positions, lost}: the lone king to move, with a move to make and nothing it can take - and from how many of those it wins a piece or draws.
 //                                          // lost 0 means: in that ending every move that leaves nothing to take and is not stalemate keeps this mate
+//                                          // (two bishops: only positions with one on each color are counted; two on one color never mate)
 //       T.toStalemate(g.board,g.turn)      // half-moves until White can force STALEMATE on the board (a draw), or null: a gate that must see
 //                                          // a stalemating move refused in play steers there with this, whatever the lone king answers
 // board is the app's (gates/engine-extract fromFEN): 8 rows of 8, row 0 = the 8th rank, each square null or {c:'w'|'b',t:'k'|'q'|'r'|'b'|'n'}.
@@ -45,12 +46,12 @@ function cover(att,k,t1,p,t2,q){att.fill(0);for(const x of KM[k])att[x]=1;
 function solve(t1,t2,goal){const two=!!t2,Q=two?64:1,N=10*64*Q*64,mate=goal!=='stale',smaller=two&&goal==='mate';
   const left1=smaller?table(t1):null,left2=smaller?table(t2):null;   // what is on the board after the lone king takes the other piece
   const W=new Uint8Array(N).fill(255),B=new Uint8Array(N).fill(255),cnt=new Uint8Array(N),wl=new Uint8Array(N),att=new Uint8Array(64);
-  const cap=new Map();let fr=[];const calm=[];   // calm: the lone king to move, with a move to make and nothing it can take
+  const cap=new Map();let fr=[];const calm=[],mono=(p,q)=>t1==='b'&&t2==='b'&&(((p>>3)+p+(q>>3)+q)&1)===0;   // calm: the lone king to move, with a move to make and nothing it can take; mono: two bishops on one color
   for(let ki=0;ki<10;ki++){const k=TSQ[ki];for(let p=0;p<64;p++){if(p===k)continue;for(let q0=0;q0<Q;q0++){const q=two?q0:-1;if(q===k||q===p)continue;const base=((ki*64+p)*Q+q0)*64;cover(att,k,t1,p,t2,q);
     for(let b=0;b<64;b++){if(b===k||b===p||b===q||NEAR[k*64+b])continue;const i=base+b;if(!att[b])wl[i]=1;   // White to move is a legal position only when the lone king is not in check
       let n=0,draw=false,takes=false;for(const x of KM[b]){if(att[x])continue;n++;
         if(x===p||x===q){takes=true;const v=!smaller?255:(x===p?left2.W[left2.at(k,q,-1,x)]:left1.W[left1.at(k,p,-1,x)]);if(v===255)draw=true;else{if(!cap.has(v))cap.set(v,[]);cap.get(v).push(i);}}}
-      if(n===0){if(!!att[b]===mate){B[i]=0;fr.push(i);}}else{cnt[i]=draw?255:n;if(!takes)calm.push(i);}}}}}
+      if(n===0){if(!!att[b]===mate){B[i]=0;fr.push(i);}}else{cnt[i]=draw?255:n;if(!takes&&!mono(p,q))calm.push(i);}}}}}
   const at=(k,p,q,b)=>{const m=SYM[TURN[k]];return ((TRI[k]*64+m[p])*Q+(two?m[q]:0))*64+m[b];};
   const maxCap=cap.size?Math.max(...cap.keys()):0;
   for(let d=0;fr.length||d+1<=maxCap;d+=2){const nw=[];const put=(j)=>{if(wl[j]&&W[j]===255){W[j]=d+1;nw.push(j);}};

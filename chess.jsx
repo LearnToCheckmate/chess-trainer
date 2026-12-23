@@ -41,7 +41,7 @@ const SK_TALLY=skRec({bril:skNum,great:skNum,best:skNum,grt:skNum,inacc:skNum,mi
 const STORE_KIND={
   ct_mymistakes:skList(SK_CARD),ct_mybrilliancies:skList(SK_CARD),ct_followbril:skList(SK_CARD),
   ct_accts:skList((v)=>(typeof v==='string'&&v)?v:SK_BAD),ct_acctask_pending:skList(skStr),ct_acctforget:skList(skStr),
-  ct_acctmine:skObj,ct_acctasked:skObj,ct_acctcap:skObj,ct_acctfresh:skMap(skObj),ct_acctgames:skMap(skList(SK_GAME)),
+  ct_acctmine:skObj,ct_acctasked:skObj,ct_acctwait:skMap(skRec({m:skList(SK_CARD),b:skList(SK_CARD),d:skList(skStr)})),ct_acctcap:skObj,ct_acctfresh:skMap(skObj),ct_acctgames:skMap(skList(SK_GAME)),
   ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
@@ -239,17 +239,11 @@ const ONLINE_ACK_RE=/^(Code copied!|Invite link copied|Creating game…|Joining�
 function lessonMovePos(op,line,step){try{if(!op||!Array.isArray(line))return null;const first=op.fen?((String(op.fen).split(/\s+/)[1]||'w')):'w';const side=op.side||'w';
   const mine=[];for(let i=0;i<line.length;i++){const mover=(i%2===0)?first:(first==='w'?'b':'w');if(mover===side)mine.push(i);}
   if(mine.length<2)return null;const n=Math.min(mine.length,mine.filter(i=>i<step).length+1);return {n,m:mine.length};}catch(e){return null;}}
-/* #549 item (85), jobs/bench-lesson-one-format-two-content-types-2026-09-28, Kunal's 'one-first': THE FREE-DEFENDER LESSON (a lesson
-   with defender:'free' in lessons.js - Two Bishops Mate first, as his trial; Two-Rook Checkmate since LS17, his pick A on question 264, 23 Dec
-   2026: "the king picks its own replies and any move that keeps the win is accepted"). In practice the defender's king chooses its own moves
-   from the engine, and the learner's move is judged by whether it KEEPS THE MATING NET rather than by whether it matches the
-   script. Measured before choosing the test (flags/amber-549-two-bishops-free-defender): a static 'the king's walkable region must
-   not grow' box is useless for two bishops - the script's own first move Be5 grows it from 25 to 37 squares - so the net is
-   judged on the search the defender already runs. freeSyncVerdict is what needs no engine: a stalemate, or a piece left where
-   the lone king takes it (the mate needs every piece). freeNetVerdict reads the engine's score AFTER the move, from the
-   defender's side: K is the learner's mate distance before the move (null until the engine first sees a mate). Stockfish's own
-   mating moves raise its reported distance by at most 1 at 300 ms in node, and the releases measured jump by 3 or more or lose
-   the mate, hence the slack of 2; below mate-in-6 a mate is always found, so losing sight of it there is a release. */
+/* #549 item (85), jobs/bench-lesson-one-format-two-content-types-2026-09-28, Kunal's 'one-first': THE FREE-DEFENDER LESSON. In practice the lone king picks its own replies, and a move is
+   judged by whether it keeps the win and not by whether it is the script's. Two Bishops Mate was his trial; the four other mates followed at LS17 (his pick A on question 264, 23 Dec 2026: "the
+   king picks its own replies and any move that keeps the win is accepted"). Since LS24 all five say defender:'exact' in lessons.js and read an exact table (mateTable, below): the trial asked the
+   engine, which refused every move that made the mate three moves longer, about one winning move in five.
+   freeSyncVerdict is what needs no table: a stalemate, or a piece left where the lone king takes it (the mate needs every piece). */
 /* LS17: open = the board with the lone king lifted. A piece standing behind the king on a rook's, bishop's or queen's line is guarded along that line - the king cannot step onto it, it would
    still be on the line - so it is not left to it; asked on the board itself, 3 of 100 such refusals with two rooks were wrong. (Two bishops never share a line, so nothing changes there.) */
 function freeHangs(board,att){const def=opp(att),open=board.map(row=>row.map(p=>p&&p.t==='k'&&p.c===def?null:p));for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&isAttacked(board,r,c,def)&&!isAttacked(open,r,c,att))return {sq:FILES[c]+(8-r),t:p.t};}return null;}
@@ -260,37 +254,19 @@ function freeNeeds(board,att,h){const left=[];for(let r=0;r<8;r++)for(let c=0;c<
   if(!left.some(t=>t==='q'||t==='r'))return 'the mate needs it';return 'this mate needs both '+(left[0]===h.t?PNAME[h.t]+'s':'the '+PNAME[left[0]]+' and the '+PNAME[h.t]);}
 /* LS17: the 50-move rule in a lesson on the exact table: a move after which the mate cannot come within the learner's moves still left throws the win away */
 const freeFiftySay=(M,left)=>left>0?(' throws the win away: the mate is '+M+' moves away now, and only '+left+(left===1?' is':' are')+' left before 50 moves without a mate make it a draw.'):' throws the win away: this is the last of 50 moves, and 50 moves without a mate is a draw.';
-function freeNetVerdict(K,sc){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;
-  if(K!=null&&M!=null&&M>=K+3)return {ok:false,M,why:'looser'};if(K!=null&&K<=5&&M==null)return {ok:false,M,why:'lost-mate'};if(M==null&&cp!=null&&cp<150)return {ok:false,M,why:'not-winning'};return {ok:true,M};}
-/* #555 B2, jobs/the-two-bishops-free-defender-trial-ships-on-with-a-slack-calibrated-on-a-fast-node-and-may-reject-a-correct-move-on-a-
-   phone-2026-11-07, his pick A (Desk card 130, 2 Dec 2026): BEFORE SAYING TRY AGAIN, LOOK AGAIN FOR ABOUT 2 SECONDS. #553 B3 measured
-   (gates/measure-free-defender-slack.js) that every correct move the 500 ms look refused was a NOISY mate distance - Bf5 with a true mate
-   in 8 read as mate in 14 - and that a 2000 ms look of the same position kept all five while still refusing 8 of 18 suspected escapes.
-   So: one look of FREE_MS as before; only when freeNetVerdict would refuse, a second look of FREE_RELOOK_MS of the same position, and the
-   move is refused only if the second look refuses it too (judged against the same K). A kept move then carries the second look's mate
-   distance and its reply. No added wait on a move the first look keeps. search(ms) resolves {pv,sc} or null (a failed or abandoned
-   search); a second look that fails keeps the first look's verdict, which is what shipped before. gate 990-free-defender-relook drives
-   this function in node over the app's own engine. */
-const FREE_RELOOK_MS=2000;
-async function freeJudge(K,search,ms){
-  const r=await search(ms);const v=freeNetVerdict(K,(r&&r.pv)?r.sc:null);
-  if(v.ok||!(r&&r.pv))return {v,r,looks:1};
-  const r2=await search(FREE_RELOOK_MS);
-  if(!(r2&&r2.pv))return {v,r,looks:2,first:v};
-  return {v:freeNetVerdict(K,r2.sc),r:r2,looks:2,first:v};}
-/* the reply when no engine is available (no Worker): the lone king heads for the centre, the textbook defence. */
+/* the lone king heads for the centre, the textbook defence: the king of a stage lesson judged on the board (stageMove), and of a kept run whose table cannot be made (freeMove). */
 function freeFallbackReply(g){const ms=getLegal(g);if(!ms.length)return null;let best=null,bv=-1e9;for(const m of ms){const v=-Math.max(Math.abs(3.5-m.tr),Math.abs(3.5-m.tc))-0.1*(Math.abs(3.5-m.tr)+Math.abs(3.5-m.tc));if(v>bv){bv=v;best=m;}}return best;}
 /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, his pick A on question 264: "the king picks its own replies and any move that keeps the win is
-   accepted"; the lead's rulings of 23 Dec 2026): FOUR MATES ON AN EXACT TABLE - King & Queen, Two-Rook, Rook & Knight and Bishop & Knight Mate, the lessons with defender:'exact'.
-   Two Bishops Mate asks the engine (freeJudge), and that does not carry these: in Bishop & Knight Mate it saw no mate at all; in Rook & Knight Mate it kept moves after which the king
-   attacks both pieces, where every next move is refused; and its quickest mate gives a piece away in 1 position of 22 there (1 of 500 with two rooks), so Hints lit a move the lesson then
-   refused. So the app works the ending out itself, every position of it, backwards from the checkmates (retrograde analysis), and from that come the king's best answer, how many moves
+   accepted"; the lead's rulings of 23 Dec 2026): FOUR MATES ON AN EXACT TABLE - King & Queen, Two-Rook, Rook & Knight and Bishop & Knight Mate, the lessons with defender:'exact' -
+   and since LS24 Two Bishops Mate, the trial, which asked the engine. The engine does not carry them: in Bishop & Knight Mate it saw no mate at all; in Rook & Knight Mate it kept moves
+   after which the king attacks both pieces, where every next move is refused; its quickest mate gives a piece away in 1 position of 22 there (1 of 500 with two rooks), so Hints lit a move
+   the lesson then refused; and in Two Bishops Mate it refused moves that still win. So the app works the ending out itself, every position of it, backwards from the checkmates (retrograde analysis), and from that come the king's best answer, how many moves
    away the mate is, and a quickest move for the hint: all exact, and the same on every device. A piece the king can take ends the mate, so what is counted is the mate that keeps them all.
    A position is (the learner's king, piece, piece, the lone king), squares 0..63 as board rows (row*8+column). The board's eight symmetries turn the learner's king into the ten squares of
    one corner triangle: 10 x 64 x 64 x 64 = 2,621,440 positions with two pieces, 40,960 with one, a byte each: W = plies to mate with the learner to move, 255 = no such mate, 254 = not a
    position (a square taken twice, the kings side by side, the lone king in check).
    mateTable is a generator: it stops every few thousand positions so that mateReady can work in slices of MATE_SLICE_MS and the screen is never held. A table is started when its lesson's
-   practice opens and not before, and stays until the app is closed or reloaded; if it cannot be made the lesson plays its one fixed line. Gates 458 to 461. */
+   practice opens and not before, and stays until the app is closed or reloaded; if it cannot be made the lesson plays its one fixed line. Gates 458 to 461, and 503 for two bishops. */
 function* mateTable(key){
   const K8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],N8=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],on=(r,c)=>r>=0&&r<8&&c>=0&&c<8,S64=Array.from({length:64},(_,i)=>i);
   const lines=(st,far)=>S64.map(s=>st.map(([a,b])=>{const o=[];let r=(s>>3)+a,c=(s&7)+b;while(on(r,c)){o.push(r*8+c);if(!far)break;r+=a;c+=b;}return o;}).filter(o=>o.length));   // a king's or a knight's step is a line of one square
@@ -313,7 +289,7 @@ function* mateTable(key){
     last=[];for(const z of won){if(!(++turn&1023))yield;const x=z&63;for(const y of KM[x]){const w=z-x+y,c=left[w];if(c&&c<255&&!(left[w]=c-1))last.push(w);}}}
   return {key,W,at};}
 const MATE_SLICE_MS=10,MATE={},MATE_P={},MATE_WAIT='The king is getting ready\u2026';   // the tables made, and the promise of one while it is being worked out, by key; what the note says meanwhile
-/* which ending a board is: the letters of the pieces that are not kings, in the order q r b n ('q', 'rr', 'rn', 'bn') */
+/* which ending a board is: the letters of the pieces that are not kings, in the order q r b n ('q', 'rr', 'rn', 'bn', 'bb') */
 const mateKey=(b)=>b.flat().filter(p=>p&&p.t!=='k').map(p=>p.t).sort((x,y)=>'qrbn'.indexOf(x)-'qrbn'.indexOf(y)).join('');
 function mateReady(key){if(MATE[key])return Promise.resolve(MATE[key]);
   if(!MATE_P[key])MATE_P[key]=new Promise((ok,no)=>{const it=mateTable(key);const slice=()=>{try{const t=performance.now();let r;do{r=it.next();}while(!r.done&&performance.now()-t<MATE_SLICE_MS);if(r.done)ok(MATE[key]=r.value);else setTimeout(slice,0);}catch(e){no(e);}};setTimeout(slice,0);}).catch(()=>null).then(t=>{delete MATE_P[key];return t;});
@@ -342,9 +318,9 @@ function mateGoneSay(board,att,rs,near){const ts=board.flat().filter(p=>p&&p.c==
    must not grow; 'edge' - every square of the box must be on the edge of the board (as a keep) / is (as a done); 'mate'. In every stage a stalemate,
    or a piece left where the lone king takes it, is refused (freeSyncVerdict). stageBox is the box: the squares the lone king (colour def)
    can walk to - a flood from its square over squares no attacking piece covers, with the king lifted off the board so a line through it
-   still counts, and never onto an attacking piece. The two-bishop lesson keeps its own engine test (defender:'free'): since LS5 it has stages
-   too, and there the engine still judges the net and chooses the king's replies (freeMove); its stages keep only 'net' (the engine's test -
-   the box is useless for two bishops, see freeNetVerdict's header) and close on 'corner' (stageCorner) and mate. */
+   still counts, and never onto an attacking piece. A lesson on the exact table can have stages too (freeMove): they keep only 'net', which refuses
+   nothing here - the table judges the move - and close on 'edge', or for two bishops on 'corner' (stageCorner), and on mate. (The box rule is
+   useless for two bishops: the demo's own first move lets the box grow from 25 squares to 36.) */
 function stageBox(board,def){const att=opp(def);const b=board.map(row=>row.slice());let kr=-1,kc=-1;
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.c===def&&p.t==='k'){kr=r;kc=c;b[r][c]=null;}}
   if(kr<0)return [];const free=(r,c)=>r>=0&&r<8&&c>=0&&c<8&&!b[r][c]&&!isAttacked(b,r,c,att);
@@ -400,6 +376,10 @@ function stageHint(st,g,seen){let best=null,bv=null;const kd=(b)=>{const w=findK
 /* a position's key for the hint's repetition check (seen: the keys of the positions the run has reached with the learner to move) */
 /* the line that opens stage k: 'Stage 1 of 2 · Box it in: <goal>' */
 function stageIntro(stages,k){const st=(stages||[])[k];if(!st)return '';return 'Stage '+(k+1)+' of '+stages.length+' \u00b7 '+st.name+': '+st.goal;}
+/* how often the position on the board (the pieces and the side to move) has come up in a run, and what the note says of it: a warning the second time; the third time it is a draw, and the run ends. One count and
+   one text for the lessons judged on the board (stageMove, #550) and, since batch 18, for the five mates on the exact table (freeMove), where a run could go round in circles without a word. */
+const repCount=(hist,g)=>{const k=stageKey(g.board);return hist.filter(x=>x.turn===g.turn&&stageKey(x.board)===k).length;};
+const REP_WARN=' This position has come up before: a third time is a draw by repetition.',REP_DRAW=', and this position has now come up three times: a draw by repetition.';
 function stageKey(board){let k='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];k+=p?(p.c==='w'?p.t.toUpperCase():p.t):'.';}return k;}
 const mateLbl=(m)=>(Math.abs(m)<1?(m>0?'1-0':'0-1'):((m>0?'M':'-M')+Math.abs(m)));
 const PST={
@@ -1008,6 +988,7 @@ function syncMetaMerge(a,b){const out={t:{...a.t},s:{}};Object.keys(b.t).forEach
   new Set([...Object.keys(a.s),...Object.keys(b.s)]).forEach(k=>{const A=a.s[k]||{},B=b.s[k]||{};const S={};
     new Set([...Object.keys(A),...Object.keys(B)]).forEach(id=>{const p=A[id]||[0,0],q=B[id]||[0,0];S[id]=[Math.max(+p[0]||0,+q[0]||0),Math.max(+p[1]||0,+q[1]||0)];});out.s[k]=S;});return out;}
 const syncAlive=(S,id)=>{const p=S&&S[id];return !p||(+p[0]||0)>=(+p[1]||0);};
+const mistakesHad=()=>{const S=syncMetaLoad().s.ct_mymistakes;return !!S&&Object.keys(S).some(id=>!syncAlive(S,id));};   /* DR10: a mistakes card was saved and has left the list (a removal is kept 120 days, signed in or not, from the account's other phones too) */
 // the merged value to store for key k, or null to keep this device's own. lm/cm: this device's and the account's meta; mm: both merged.
 /* #555 B2 SYN-10 (jobs/accounts-devices-check-2026-11-12, "data stored twice"): ONE COPY IN THE ACCOUNT. Lesson progress, the computer's
    strength and the coach plan were written twice into users/{uid} - inside ctProgress (ct_learnprog, ct_elo, ct_coachtargets, ct_coachtier),
@@ -1171,6 +1152,24 @@ async function acctGamesLoadAsync(){
 const ACCT_LOAD_P=(typeof window!=='undefined')?acctGamesLoadAsync().catch(()=>{ACCT_MODE='ls';return null;}):Promise.resolve(null);
 if(Object.keys(STORE_LATE).length)ACCT_LOAD_P.then(()=>acctIdbWrite(STORE_LATE,[])).catch(()=>{});   // HM12: a set-aside copy that found no room in a full store
 const acctId=(src,user)=>src+':'+String(user||'').trim().toLowerCase().replace(/^@/,'');
+/* batch 18 RV65 (jobs/a-game-is-his-when-one-of-its-players-is-him-and-its-drill-cards-wait-for-his-yes-2026-12-23), 1: A GAME BETWEEN TWO LISTED ACCOUNTS IS SHOWN FROM HIS SIDE. Each account holds its own copy of it, and the list took the copy of
+   whichever name comes first: he beat a player he follows whose name sorts before his, and his card read 'LOST', '(not mine)', was missing under his own chip and under Won, its
+   review said YOU of the other player, and nothing of it reached his drill. Now the copies are taken in this order: an account that is his (rank 2), one he has not answered about
+   (1), one that is not his (0); of two that are his, the one that became his first (since: his Yes, else when it was added); the rest by name, so nothing changes by itself. */
+const acctCopyOrder=(ids,rank,since)=>ids.slice().sort((a,b)=>(rank(b)-rank(a))||(rank(a)===2?since(a)-since(b):0)||(a<b?-1:a>b?1:0));
+const acctSide=(g,id)=>{const n=String(id||'').replace(/^[^:]*:/,'').toLowerCase(),l=(x)=>String(x||'').toLowerCase();return !g||!n?null:l(g.white)===n?'w':l(g.black)===n?'b':null;};   // the side that account played in this game
+/* RV65, 2: WHAT A REVIEW FINDS WAITS FOR HIS ANSWER. While 'Is X your account?' stands, X's games feed no drill (RV33), and what their reviews found was thrown away: his Yes
+   brought nothing until each game was opened again. It is kept here now, under X: ct_acctwait {account: {m: mistake cards, b: Brilliant cards, d: Brilliants the new grading took
+   back, as position|move}}. Yes brings it into his drills at once, No drops it, and it stands over a restart (acctAskQ's own effect). On this phone only; the answer, here or on
+   another phone of his, settles it. */
+const ACCT_WAIT_K='ct_acctwait';
+function acctWaitLoad(){try{const o=skObj(JSON.parse(localStorage.getItem(ACCT_WAIT_K)||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}}
+function acctWaitSave(o){try{if(Object.keys(o).length)localStorage.setItem(ACCT_WAIT_K,JSON.stringify(o));else localStorage.removeItem(ACCT_WAIT_K);}catch(e){}return o;}
+/* one review's finds put with what already waits for that account: the newest first, a position once (a game reviewed twice gives its cards once), as many as the drills hold */
+function acctWaitAdd(o,id,m,b,d){const w=o[id]||{},K=(c)=>c.fen+'|'+c.uci,D=new Set(d||[]),B=new Set((b||[]).map(K));
+  const put=(nw,old,cap)=>{const s=new Set(nw.map(c=>c.fen));return nw.concat((old||[]).filter(c=>!s.has(c.fen))).slice(0,cap);};
+  const x={m:put(m||[],w.m,MISTAKES_CAP),b:put(b||[],(w.b||[]).filter(c=>!D.has(K(c))),80),d:[...new Set((w.d||[]).filter(k=>!B.has(k)).concat(d||[]))]};
+  return (x.m.length||x.b.length||x.d.length)?{...o,[id]:x}:o;}
 /* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20; Kunal's Desk 228 pick A, 20 Dec 2026): A FRIEND IS
    ADDED BY A SHORT @USERNAME, not the 28-character account ID. The rule, in his words: 3 to 20 letters, digits or underscore; not case
    sensitive (it is kept in small letters, so @Kunal and @kunal are one name). handleNorm reads what a player typed - with or without the @,
@@ -1447,10 +1446,6 @@ function rankMoves(game,depth){
 // copy except their output, and that output was measured moving 6 accuracy points on the SAME game in
 // two hours (q-match-chesscom-moving-target). Lichess publishes the whole method with exact constants.
 function winPct(cp){ return 50 + 50*(2/(1+Math.exp(-0.00368208*cp)) - 1); }
-// Lichess's published per-move accuracy curve, clamped to a real percentage. It is a function of the
-// DROP alone - the two win percentages only ever enter as their difference - so it takes the drop, and
-// there is then no second place where a before/after pair could be assembled differently.
-function moveAcc(drop){ return Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*Math.max(0,drop||0)) - 3.1669)); }
 // THE ONE PLACE THE DROP IS DEFINED, and it takes the two EVALUATIONS rather than a loss on purpose.
 // Before #440 each of the three call sites computed its own `loss` and only ONE of them clamped at 1500.
 // Under a linear centipawn ladder that difference is invisible, because everything past 320 is a Blunder
@@ -1563,6 +1558,12 @@ function drillEndTxt(d,tight){const br=d.kind==='brilliant',got=d.fixed>0,v=br?'
   if(tight)return pop+(one?('Only card: '+did):('All '+d.n+' done: you '+v+d.fixed));
   const back=!(d.back>0)?'':(' '+(d.back<d.fixed?(d.back+' of them come'+(d.back===1?'s':'')):d.fixed===1?'It comes':'They come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');   // DR7: only where the card has the room
   return pop+(one?('That was the only card: '+did+'.'):("That's all "+d.n+(br?(d.famous?' brilliant moves':' of your brilliant moves'):' of your mistakes')+': you '+v+d.fixed+' of '+d.n+'.'))+back;}
+/* batch 18 DR10 (jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23): PRACTICE YOUR MISTAKES IS ALWAYS ON REVIEW. What its card says when the drill has nothing to
+   deal, null when it has: [the short line painted under the name, the whole line a tap says]. list: every saved card; due: how many are not waiting for their day; play: how many of
+   those the drill can put on a board; had: whether cards were saved here before and have left. */
+function mistakesIdle(list,due,play,had,today){if(play>0)return null;if(due>0)return ['None ready yet',null];   /* saved, but none with a legal position and a legal better move: the tap keeps the drill's own words for it */
+  if(list.length>0){const n=Math.min(...list.map(c=>+(c&&c.again&&c.again.due)||0).filter(x=>x>today))-today;return ['None due today','Nothing is due today. The next one comes back '+(n===1?'tomorrow':n<=AGAIN_MAX+1?('in '+n+' days'):'soon')+'.'];}
+  return had?['All fixed','All fixed. Review another game to add more.']:['None yet','Review a game and the moves you missed land here.'];}
 function capMistakes(list,cap){
   if(!Array.isArray(list))return list;
   const fixed=(c)=>!!(c&&c.again&&+c.again.due>0);   /* DR7: a card he has answered right once (it used to leave the list there) gives way before one he has not */
@@ -1726,34 +1727,22 @@ function mateLadder(standingCp,mover){
   const mb=(mover==='w')?standingCp:-standingCp;
   return (mb>=-700)?classify(Infinity):(mb>=-999)?clsByName('Mistake'):clsByName('Inaccuracy');
 }
-// Lichess's published game aggregation: the mean of a volatility-weighted mean and a harmonic mean of
-// the per-move accuracies. `winsW` is the game's Win% series from WHITE's point of view at every
-// position (length = plies+1); `accs` and `idxs` are one side's per-move accuracies and their ply
-// indices. The volatility weight is the standard deviation of Win% inside a sliding window, so a move
-// played in a quiet position counts for less than one played in a sharp one.
-// NOT CHECKED, and it is the same gap the benchmark lane declared: Lichess's published description says
-// the window depends on game length without fixing the constant, so clamp(ceil(plies/10),2,8) is a
-// reading of it and it moves the weighted half of this number. lichess.org was not fetched [R21].
-function gameAcc(winsW,accs,idxs){
-  if(!accs||!accs.length)return null;
-  const n=winsW.length; if(n<2)return accs.reduce((a,b)=>a+b,0)/accs.length;
-  const ws=Math.max(2,Math.min(8,Math.ceil((n-1)/10)));
-  let sw=0;const wt=idxs.map(i=>{
-    const lo=Math.max(0,Math.min(i-ws+1,n-ws)),w=winsW.slice(lo,lo+ws);
-    if(w.length<2)return 0.5;
-    const m=w.reduce((a,b)=>a+b,0)/w.length;
-    const v=w.reduce((a,b)=>a+(b-m)*(b-m),0)/w.length;
-    const sd=Math.max(0.5,Math.min(12,Math.sqrt(v)));sw+=sd;return sd;});
-  const weighted=sw>0?accs.reduce((a,v,k)=>a+v*wt[k],0)/sw:accs.reduce((a,b)=>a+b,0)/accs.length;
-  /* #550 item (44), run-answers build__1794388896663-a39 (Kunal, 12 Nov: "Change the formula"): in the harsh half no single move counts as worse
-     than 25, and the result is lowered 10. Measured over all 196 of his games against chess.com's own numbers (gates/measure-accuracy-
-     alternatives.py, claude/agents/ACCURACY-MEASURE-550.md): mean error 10.09 shipped against 4.63 with this change, 4.72 on the held-out
-     half; the floor stops one blunder dragging a good game 38 points under (the job's own game read 16 against chess.com's 54). */
-  const harmonic=accs.length/accs.reduce((a,v)=>a+1/Math.max(ACC_HARM_FLOOR,v),0);
-  return (weighted+harmonic)/2-ACC_SHIFT;
-}
-const ACC_HARM_FLOOR=25;   /* #550 a39; was 0.01 */
-const ACC_SHIFT=10;   /* #550 a39; was 0 */
+/* RV66 (batch 18): THE ACCURACY OF ONE SIDE OF A GAME, as near chess.com's own number as one line gets: 100, less ACC_RATE times what its moves cost on average.
+     - A move that lost nothing costs nothing. Any other costs the winning chances it lost, and ACC_ANY more. The chances are read on a curve a little flatter than the grades'
+       (ACC_CURVE against 0.00368), so a slip in a game already won or lost still counts for something.
+     - No move costs more than ACC_CAP (and ACC_ANY), so one blunder cannot sink a good game.
+     - A book move cost nothing and counts as a move. A forced move does not count: there was nothing to find.
+   Over the 388 sides we hold chess.com's number for (gates/fixtures/accuracy-vs-chesscom-196.json) it is 3.2 points away on average, 319 are within 5 and the furthest is 18.6 away. The
+   formula before (#550: two averages of Lichess's move accuracies, less 10) read 4.6, 246 and 19.9, and could not say more than 90. Fitted on four fifths of the games and judged on the
+   others the numbers hold (3.2, 313). A move made worse can only lower the number, as every cost grows with the loss. Gate 131 pins all of it. */
+const ACC_RATE=9;   // points off for each point its moves cost on average
+const ACC_CAP=18;   // the most winning chances one move is charged for
+const ACC_CURVE=0.003;   // the curve the chances are read on
+const ACC_ANY=0.5;   // what a loss of any size costs to begin with
+// what one move costs its side: the scores before and after it in hundredths of a pawn, White's view - the same two its grade is read from. Every row of a review carries it (acost).
+function accCost(beforeW,afterW,mover){if(!(winDrop(beforeW,afterW,mover)>0))return 0;const s=mover==='w'?1:-1,p=(cp)=>100/(1+Math.exp(-ACC_CURVE*s*cp));return ACC_ANY+Math.min(ACC_CAP,p(beforeW)-p(afterW));}
+// moves: the review's rows of one side's moves outside the book; book: how many book moves it made. null when there is no move to judge.
+function gameAcc(moves,book){const m=(moves||[]).filter(o=>!(o&&o.cls&&o.cls.label==='Forced')),n=m.length+(book||0);return n?100-ACC_RATE*m.reduce((t,o)=>t+((o&&o.acost)||0),0)/n:null;}
 
 /* #464, jobs/review-grade-counts-vs-the-moves-they-name. THE BOOK REASSIGNMENT LIVED IN ONE PLACE AND HAD THREE
    CONSUMERS, SO THE NUMBER ON THE SUMMARY AND THE MOVES IT NAMED WERE COMPUTED BY DIFFERENT RULES.
@@ -3602,7 +3591,7 @@ function factSheet(pos,mv,eng){try{if(!pos||!mv||!eng||!eng.pre||!eng.post)retur
   F.gap=(F.best.cp!=null&&F.after.cp!=null)?F.best.cp-F.after.cp:null;
   /* #555 B2 q7 (b): eng.pre2 is the second, deeper search's line for the same best move (the best move, then the deeper search's line from
      the position after it); drillFx reads whether it nets the material too */
-  if(Array.isArray(eng.pre2)&&eng.pre2[0]&&eng.pre2[0]===bestU)F.best.line2=fxLine(pos,eng.pre2);
+  if(Array.isArray(eng.pre2)&&eng.pre2[0]&&eng.pre2[0]===bestU)F.best.line2=fxLine(pos,eng.pre2);else if(eng.pre2===false)F.best.line2={net:0,mate:null};   /* RV52: false - the two searches of a slip looked at again name different best moves, so no win is agreed on (w2 0) */
   // what the move itself took, so the reply's line is counted from BEFORE the move: a recapture after a capture is a trade, not a loss
   {const cap=mv.epCap?{t:'p'}:pos.board[mv.tr][mv.tc];F.moveGain=(cap?(SEEVAL[cap.t]||0):0)+(mv.promo?((SEEVAL[String(mv.promo).toLowerCase()]||0)-1):0);F.lost=F.after.line.net-F.moveGain;}   // signed, in the mover's frame: a better alternative is never clipped to zero
   if(eng.rep&&eng.thr){const rm=uciToMove(post,eng.rep);if(rm){const g3=makeMove(post,rm);
@@ -3827,7 +3816,7 @@ function coachWorst(rv,i,uc){const out={name:'',why:''};try{const a=rv.analysis[
    sentences now point at those two. A game with no graded move of the player's (every move from the book) has no counts to tap and no
    toughest moment, so it says that instead (jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-
    are-none-2026-11-19). revToughI is Coach's take's own rule for naming a toughest moment (RV53, below), so the bubble names one exactly when
-   Coach's take does. Pure: gate 169 runs both. */
+   Coach's take does. Pure: gate 169 runs both. Since RV69 there is no bubble: its words are part of Coach's take (takeWhole, below). */
 /* #557 RV53 (batch 18; jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23, his pick of Wed 23 Dec 2026 from the app audit's finding A8-03):
    Coach's take picked the largest change of the RAW SCORE, so a jump from winning by 13 to mate beat the move that lost the game: it named
    62...h5 'a game-deciding swing', a move the review grades Excellent with Black already winning, and in his own 40 games it named a good move
@@ -3874,16 +3863,27 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
   if(rv.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
   if(stale)msg=stale+' '+msg;
   return msg;}
-function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won,lost=!!o.lost,tough=o.tough||'';
-  const tapB=bl>1?'Tap the Blunder count below to go to the first.':'Tap the Blunder count below to go to it.';
-  if(br>0)return 'Sharp eye. You found '+br+' brilliant move'+(br>1?'s':'')+'. '+(won?'A deserved win.':bl>0?('Now clean up the '+bl+' blunder'+(bl>1?'s':'')+': '+tapB.charAt(0).toLowerCase()+tapB.slice(1)):'Strong play.');
-  if(won&&bl===0&&(o.moves||0)>0&&(o.acc||0)>=85)return 'Clean game. You stayed accurate and converted without slipping.';
-  if(won&&bl>0)return 'You won, but '+bl+' blunder'+(bl>1?'s':'')+' made it closer than it needed to be. '+tapB;
-  if(lost&&bl>0)return (bl>1?('Those '+bl+' blunders cost you. Tap the Blunder count below to go to the first and see the better line.'):'That blunder cost you. Tap the Blunder count below to go to it and see the better line.');   /* #548 item (160): it read 'Those 1 blunder cost you.' */
-  if(lost){if(!(o.moves>0))return 'A tough one. Your moves all came from the opening book, so none was graded. Start the review to step through the game.';
-    return tough?('A tough one. The toughest moment, '+tough+', named in Coach\u2019s take above, is where it turned. Tap a count below to go to that kind of move.'):'A tough one. Tap a count below to go to those moves and see where it turned.';}
-  if(!(o.moves>0))return 'Your moves all came from the opening book, so none was graded. Start the review to step through the game.';   /* #553 amber-553-book-only-bubble-not-lost, jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19: a won or drawn game with nothing graded was told 'Solid, accurate game throughout.' while Coach's take beside it says 'Nothing to score yet' */
-  return (bl+mi>0)?('Solid overall. Tighten the '+(bl+mi)+' costly move'+((bl+mi)>1?'s':'')+' flagged below.'):o.cut?'Solid, accurate play in the moves that could be read.':'Solid, accurate game throughout.';}   /* batch 18 RV55: o.cut, a game read only part of the way */
+/* #557 RV69 (batch 18, B8; the finding of Wed 23 Dec 2026): THE SUMMARY SAYS IT IN ONE BOX. When the app knew which side was his - every game of his own - a second box stood
+   under the players line ("Sharp eye. You found 3 brilliant moves. A deserved win."), 45 to 67 tall sideways and 63 to 83 upright: on his phone held sideways the Skills row and
+   its two buttons went off the screen (356 to 400 and 379 to 423 of 375), and upright four grade rows showed where he picked six (RV44). Its words are part of Coach's take now.
+   WHAT STANDS IN FRONT is what the two lines should hold: the move to look at where the take names one, else what he found, in one sentence with a clean game's. The rest follows
+   behind "more". NOTHING IS SAID TWICE: no second verdict on a clean game, the toughest moment is named once, and the count to tap is the grade of the move just named (a tap steps
+   through that grade's moves, RV56; his q9 of 19 Nov 2026: point at the counts, never at a list that is not there). A game that ended in stalemate still says so first (RV53).
+   Pure: gates 169 and 201 run it in node, 391 and 392 read it on his own games, won and lost, as White and as Black.
+   o: br his brilliant moves, bl his blunders, moves his graded moves, won, lost; grade and n the grade of the toughest moment and how many of that grade he has. */
+function takeWhole(msg,o){o=o||{};if(!msg)return '';const n=o.n||0,CLEAN='A clean game: no mistakes or blunders on your side.';
+  const found=o.br>0?('You found '+o.br+' brilliant move'+(o.br>1?'s':'')):'',front=!!found&&!o.grade&&!/^Drawn by stalemate/.test(msg);
+  let t=!front?msg:msg.indexOf(CLEAN)===0?(found+' and made no mistakes or blunders.'+msg.slice(CLEAN.length)):(found+'. '+msg);
+  if(!(o.moves>0))t+=' Start the review to step through the game.';   /* every move of his from the book: nothing graded, no count to tap */
+  else if(o.grade&&n>0)t+=' Tap the '+o.grade+' count below to '+(n>1?('step through '+(n===2?'both':('all '+n))):'go to that moment and see the better line')+'.';
+  else if(o.lost&&!/Step through it below/.test(msg))t+=' Start the review to see where it turned.';
+  if(found&&!front)t+=' '+found.replace('You found','You also found')+'.';
+  if(o.won&&o.bl>0)t+=' You won, but it was closer than it needed to be.';
+  return t;}
+/* Coach's take as the summary prints it: coachTakeMsg's words, and for a game of his own takeWhole's. With no side known they are coachTakeMsg's, to the letter (gate 444). */
+function coachTake(rv){const msg=coachTakeMsg(rv),S=(rv&&rv.summary)||{},uc=S.userColor,me=uc&&S[uc],c=me&&me.counts;if(!msg||!c)return msg;
+  const R=rv.headers&&rv.headers.Result,tI=revToughI(rv,uc),grade=tI>=0?(effLabel(rv.analysis[tI].cls,tI,S.book||0)||''):'';
+  return takeWhole(msg,{br:c.Brilliant||0,bl:c.Blunder||0,moves:me.moves||0,won:R===(uc==='w'?'1-0':'0-1'),lost:R===(uc==='w'?'0-1':'1-0'),grade,n:grade?(c[grade]||0):0});}
 /* The why pill's words (HEX-R-04): the first two explained moves of the line it plays. batch 13, the design pair's residual B7: the line
    was capitalised as a sentence, so a pawn move at its head read 'E4 stakes out the center' - a move's name is spelt as the move is. */
 function playWhyTxt(rows){try{const w=(rows||[]).filter(r=>r&&r.why).slice(0,2).map(r=>String(r.san||'').replace(/^\d+(\.|\u2026)+\s*/,'').replace(/[+#]$/,'')+' '+r.why)   /* q7: the row's own words already say 'gives check' or 'with check' */.join('; ');return w?(w+'.'):'';}catch(e){return '';}}
@@ -3998,6 +3998,7 @@ const LF_EM={x:1.5,play:1.19,replay:1.33,pause:1.9,hand:0.86,dots:1.06,flip:1.10
    footBtnStyle, shared with RowBtn (below ChevIcon), so the footer rows and every other button row cannot drift apart. FootBtn renders
    exactly what it did before this change (same keys, same values). */
 const LESSON_TRY_AMBER='#f0b429',LESSON_TRY_INK='#1a1206';   // #554 item 116: the lesson's Now I'll try it, the amber of Q28-v3.png with dark ink (9.9 to 1), in every skin
+const WHY_TAIL=9,WHY_BIG=190,WHY_PIN=143;   /* batch 18 RV64: upright Review's why bubble - its tail under the board's edge, the room from which its text is 16 as in sideways Review's (else 13), and the room from which its two buttons stand still under the text (the first line 30, three lines of 13, the buttons 44 and the gaps); in less they come after it */
 const ROW_BTN_BG='rgba(255,255,255,.08)';   // the shared row button's face (Kunal, questions/Q24 'A, icons only': one background)
 function footBtnStyle({hot,primary,go,clip,wide,flex,minW,text}){
   return {flex:flex||'0 0 auto',minWidth:(minW==null?44:minW),minHeight:(wide?48:44),borderRadius:12,cursor:'pointer',fontSize:(text?'clamp(14px,2.9vw,15px)':FOOT_ICON_GLYPH),fontWeight:800,textShadow:primary?'var(--acSh,none)':'none',background:primary?'var(--acf)':go?'#4a6741':hot?'rgba(var(--acr),.22)':ROW_BTN_BG,backgroundImage:'none',border:'none',color:primary?'var(--acInk,#0b0d10)':go?'#fff':hot?'var(--ac2)':'#fff',letterSpacing:.3,fontFamily:"'Segoe UI',system-ui,sans-serif",display:'inline-flex',alignItems:'center',justifyContent:'center',whiteSpace:'nowrap',boxShadow:'none',padding:'0 6px',...(clip?{overflow:'hidden',textOverflow:'ellipsis'}:null)};
@@ -4955,8 +4956,10 @@ const REVIEW_HASH_MB=64;
 const REV_DCAP=16;   /* the review's search depth at Quick; a deeper level adds REV_DEPTHS[lv].dx */
 const REV_TBLK=4;    /* #377: the table is cleared at every position index that is a multiple of this, so the answer is a function of the game */
 const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash value '+REVIEW_HASH_MB];   /* a review worker's options (ensurePool) */
-/* the commands of one review search (sfEvalOn): fresh clears the table first; nodes (RV52, the second look only) stops it there if the depth has not come first */
-function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))+(nodes>0?' nodes '+nodes:'')];}
+/* the commands of one review search (sfEvalOn): fresh clears the table first; nodes (RV52, the second look only) stops it there if the depth has not come first, and
+   asks for the best line alone, about half the work of two: whoever sends that puts the two lines back after it (REV_TWO_LINES) */
+const REV_TWO_LINES='setoption name MultiPV value 2';
+function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(nodes>0?['setoption name MultiPV value 1']:[]),...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))+(nodes>0?' nodes '+nodes:'')];}
 /* one engine 'info' line -> its score (poolSlotMsg), or null when it carries none */
 function uciScoreOf(msg){if(!(msg.startsWith('info')&&msg.indexOf(' score ')!==-1))return null;
   const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;
@@ -4992,50 +4995,54 @@ function revMateFixes(evW,N){const _M=(v)=>Math.abs(v)>=90000;const f=[];for(let
      1 A FORCED REPLY CARRIES ITS SCORE BACK. A position with one legal move is the position after it, one move earlier, so it takes the score found after the
        reply, and the bar does not move on a forced move. And when a CHECK leaves one reply and the score after it is REV_FORCED centipawns or more better for
        the mover than the search before it knew, the move played is the best move there (for its own grade; the old best move becomes the second).
-     2 A BIG SLIP THE SCORES AROUND IT SPEAK AGAINST IS SEARCHED AGAIN. A move graded Inaccuracy or worse that swings by REV_AGAIN centipawns or more rests on
-       two scores, the one before it and the one after it (after the reply, when that is forced), and each has a neighbour on its other side, searched on its
-       own. A score that stands REV_ALONE or more away from that neighbour too, the same way, stands alone: it is searched once more, REV_AGAIN_DX plies
-       deeper than the review and REV_AGAIN_NODES positions at the most, from a cleared table (a search the bound stops before it is deeper than the review is
-       no answer: a long endgame can cost a hundred times the usual). When the deeper score takes half a pawn or more off the swing, the slip's other position is
-       searched as deep; and where the deeper pair makes the slip smaller the move is graded on it. A slip the deeper pair confirms stands as it was: the second
-       look can take a slip back or make it smaller, never bigger. A mate the engine found is never in doubt. The answers are kept with the review (entry.ag: i
-       the plies graded on the deeper pair, p position -> [evaluation, second line, best, second best, line]).
-       WHY NOT EVERY BIG SLIP: his 42 games hold 355 of them, 8 a game, and searching both positions of each would about double a review's time. 69 of them
-       had both positions searched four plies deeper already (BR11's numbers): of the 37 whose scores do not stand alone the deeper pair makes two milder, one of them
-       chess.com's own grade and the other not. WHY FOUR PLIES AND NOT TWO: over 60 scores that stood alone at Quick four plies took half a pawn or more off four of
-       them; two plies, in half the time, found none of those four.
-   A MOVE IS ALWAYS GRADED ON TWO SCORES OF ONE DEPTH: the moves beside such a slip keep the scores they had, so no grade moves only because one of its two
-   numbers came from another depth, and the review's stored numbers (evW and its companions) stay the first search's, as every other reader of the cache
-   expects. Pure: the app, the regrade preview and the server review (functions/review-run.js) read the same functions. */
+     2 A DOUBTFUL SCORE IS SEARCHED ONCE MORE. A review that does not look deep enough to see a win reads a winning position as less than it is, and then the move
+       into it looks like a slip, and so does the reply. The tell: the scores on both sides of it say the same side is REV_AHEAD centipawns or more ahead, and it
+       says REV_ALONE or more less than both. Where one of the two moves beside it is graded Inaccuracy or worse for a swing of REV_AGAIN or more, the position is
+       searched again, REV_AGAIN_DX plies deeper than the review and REV_AGAIN_NODES positions at the most, from a cleared table and for its best line alone (one
+       line costs about half of two). Each of the two slips takes the deeper score in the doubtful one's place where that gives it a milder grade. A slip it does
+       not, and every other move, keeps what it had: the second look can take a slip back or make it milder, never worse, and no neighbour moves for it. A mate
+       the engine found is never in doubt. The answers are kept with the review (entry.ag: i the plies graded on a deeper score, p position -> [evaluation, second
+       line, best, second best, line]).
+       WHY ONLY THESE (his 42 games at Quick; claude/agents/RV52-forced-reply-557.md): 355 slips swing by 1.5 pawns or more, 8 a game, and searching them all would
+       about double a review. 118 rest on a score 1.5 pawns or more from both its neighbours. Searched four plies deeper 12 of those came back by half a pawn or
+       more, every one of the kind above, and none of the 65 others: a score further out than its neighbours is a chance somebody missed.
+   THE LAST MOVE OF A GAME gets both (RV73; a game in progress opens on it, and 14...b6+ read Inaccuracy there and Great one move later). When the side to move at the
+   end has one legal move, the position after it is searched once at the review's own depth (entry.ag.e: [evaluation, line], revEndLook), as nobody has played it yet. And
+   the last score has no other beside it to be held against, so it is doubtful when the side that made the last move was REV_AHEAD or more ahead and it says REV_ALONE or
+   more less.
+   The review's stored numbers (evW and its companions) stay the first search's, as every other reader of the cache expects. Pure: the app, the regrade preview and
+   the server review (functions/review-run.js) read the same functions. */
 const REV_FORCED=50;     // centipawns: how much better the score after a forced reply must be for the move played to become the best move
-const REV_AGAIN=150;     // centipawns: the swing at which a slip is searched again
-const REV_ALONE=150;     // centipawns: how far one of its two scores must stand from the score on its other side
-const REV_AGAIN_DX=[4,4,3,2];   // plies deeper than the review's own depth, by level (Quick 20, Deep 22, Deeper 23, Deepest 24)
-const REV_AGAIN_NODES=[5000000,8000000,12000000,20000000];   // positions the engine may look at in one of those searches, by level (a usual one takes 1 to 2 million at Quick)
-const REV_FIRST_SHARE=0.85;   // the first pass's share of the waiting screen's bar; the second look fills the rest, so the bar and the time left count it from the start
+const REV_AGAIN=150;     // centipawns: the swing a slip beside it must have
+const REV_AHEAD=150;     // centipawns: how far ahead the scores on both sides of a doubtful one must put the same side
+const REV_ALONE=150;     // centipawns: how much less than both of them it must say
+const REV_AGAIN_DX=[5,4,3,2];   // plies deeper than the review's own depth, by level (Quick 21, Deep 22, Deeper 23, Deepest 24)
+const REV_AGAIN_NODES=[3000000,6000000,12000000,20000000];   // positions the engine may look at in one of those searches, by level (a usual one takes under 2 million at Quick)
+const REV_FIRST_SHARE=0.9;   // the first pass's share of the waiting screen's bar; the doubtful scores and the slips' threats fill the rest, so the bar and the time left count them from the start
+const REV_TAIL_MS=1500;   // how long that rest must last, by the review's own pace, before the waiting screen says 'Checking mistakes again': shorter, the words would flash
 const _moveU=(m)=>rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
 /* a score one move earlier: the same, but a mate is one move further off when the side to move is the side that mates */
 function revBack(v,side){if(!(Math.abs(v)>=90000))return v;const s=v>0?1:-1;if(Math.abs(v)===99950)return s*99900;return (s>0)===(side==='w')?v-s*100:v;}
 /* the score after a check and its only reply (v) is REV_FORCED or more better for the mover than the one the search before it gave (b); the same mate a move sooner is not */
 const revHolds=(v,b,me)=>(me==='w'?v-b:b-v)>=REV_FORCED&&!(Math.abs(v)>=90000&&Math.abs(b)>=90000&&(v>0)===(b>0));
 /* what each move is graded on: P[i] {bf,af,w2,b,alt} - the score before it and after it, the second line, the best and the second-best move - from the
-   review's numbers n {evW,ev2W,bU,aU} and its second look `ag`; F[i] says the move was the only legal one */
-function revPairs(res,n,ag){
-  const N=res.plies.length,F=res.plies.map((p,i)=>{try{return getLegal(res.positions[i]).length===1;}catch(e){return false;}}),turn=(i)=>res.positions[i].turn;
+   review's numbers n {evW,ev2W,bU,aU} and its second look `ag`; F[i] says the move was the only legal one (F0: the same, already counted) */
+function revPairs(res,n,ag,F0){
+  const N=res.plies.length,F=F0||res.plies.map((p,i)=>{try{return getLegal(res.positions[i]).length===1;}catch(e){return false;}}),turn=(i)=>res.positions[i].turn,e=ag&&Array.isArray(ag.e)?ag.e:null,only=(i)=>!!F[i]||(!!e&&i===N);   // e: the last position's score, found after its only move
   /* ev: a position's score as the move into it is graded on; via: as a FORCED move into it reads it - better when the check played there holds, so a run of checks
      that each leave one reply carries its score back through all of them, and the free move before the run keeps the score it had */
-  const ev=n.evW.slice(),via=n.evW.slice(),held=new Array(N).fill(false);
+  const ev=n.evW.slice(),via=n.evW.slice(),held=new Array(N).fill(false);if(e)ev[N]=via[N]=e[0];
   for(let i=N-1;i>=0;i--){if(typeof via[i+1]!=='number')continue;
     if(F[i]){ev[i]=via[i]=revBack(via[i+1],turn(i));continue;}
-    if(!F[i+1]||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
+    if(!only(i+1)||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
     const me=turn(i),v=revBack(ev[i+1],me);if(revHolds(v,ev[i],me)){via[i]=v;held[i]=true;}}
   const P=res.plies.map((p,i)=>{const b=n.bU?n.bU[i]:null,u=(F[i]||held[i])?_moveU(p.move):b,o=held[i]&&b!==u;
     const x={bf:held[i]?via[i]:ev[i],af:F[i]?via[i+1]:ev[i+1],w2:F[i]||!n.ev2W?null:o?ev[i]:n.ev2W[i],b:u,alt:o?b:(n.aU?n.aU[i]:null)};if(held[i])x.held=true;return x;});
-  if(ag&&ag.p&&Array.isArray(ag.i))for(const i of ag.i){const r=revAfter(F,N,i),a=ag.p[i],b=ag.p[r],over=revOver(res.positions[r]);if(!a||!P[i]||(!b&&!over))continue;
-    let v=over?ev[r]:b[0];const fm=[];for(let k=r-1;k>i;k--){const w=revBack(v,turn(k));P[k].bf=w;P[k].af=v;fm.unshift(_moveU(res.plies[k].move));v=w;}
-    const me=turn(i),u=_moveU(res.plies[i].move),pv1=fm.concat(b&&b[4]||[]),h=!!F[i+1]&&isInCheck(res.positions[i+1].board,turn(i+1))&&revHolds(v,a[0],me),o=h&&a[2]!==u;   // the check that holds, on the deeper numbers
-    P[i]={bf:h?v:a[0],af:v,w2:o?a[0]:a[1],b:h?u:a[2],alt:o?a[2]:a[3],deep:true,pv:h?[u].concat(pv1):a[4]||null,pv1};if(h)P[i].held=true;}
-  return {P,F,N,ev};
+  if(ag&&ag.p&&Array.isArray(ag.i))for(const i of ag.i){const x=P[i],r=revAfter(F,N,i),a=ag.p[i]||null,b=ag.p[r]||null;if(!x||(!a&&!b))continue;   // a: the deeper answer before the move, b: after it (after the reply, when that is forced)
+    let af=x.af;const fm=[];if(b){let v=b[0];for(let k=r-1;k>i;k--){const w=revBack(v,turn(k));P[k].bf=w;P[k].af=v;fm.unshift(_moveU(res.plies[k].move));v=w;}af=v;}
+    const u=_moveU(res.plies[i].move),bf=a?a[0]:x.bf,bm=a?a[2]:x.b,h=!!b&&only(i+1)&&isInCheck(res.positions[i+1].board,turn(i+1))&&revHolds(af,bf,turn(i)),o=h&&bm!==u;   // h: the check that holds, on the deeper score
+    const y={bf:h?af:bf,af,w2:o?bf:a?a[1]:x.w2,b:h?u:bm,alt:o?bm:a?a[3]:x.alt,deep:true,first:x};if(a)y.da=true;if(h)y.held=true;if(b)y.pv1=fm.concat(b[4]||[]);if(h)y.pv=[u].concat(y.pv1);else if(a)y.pv=a[4]||null;P[i]=y;}
+  return {P,F,N,ev,n,e,over:revOver(res.positions[N])};
 }
 /* the position whose score stands for "after move i": the next one, or the first after it that is not forced */
 function revAfter(F,N,i){let r=i+1;while(r<N&&F[r])r++;return r;}
@@ -5048,36 +5055,43 @@ function onlyMoves(pos){const mv=[];let g=pos;for(let k=0;k<8;k++){let l=[];try{
 function onlyBack(m,fw){if(m==null||!fw||Math.abs(m)<1)return m;const own=(m>0)===(fw.turn==='w');return m+(m>0?1:-1)*(own?Math.ceil(fw.mv.length/2):Math.floor(fw.mv.length/2));}
 /* the engine's line from position i (L: a line a position), read past a run of forced moves: those moves, then the line of the position after them - the score
    that is carried back belongs to that line and not to the one the search before the forced move gave */
-function revLineAt(res,X,L,i){if(!(i<X.N&&X.F[i]))return L[i]||null;const r=revAfter(X.F,X.N,i),m=[];for(let k=i;k<r;k++)m.push(_moveU(res.plies[k].move));return L[r]?m.concat(L[r]):m;}
+function revLineAt(res,X,L,i){if(i===X.N&&X.e)return X.e[1];if(!(i<X.N&&X.F[i]))return L[i]||null;const r=revAfter(X.F,X.N,i),m=[];for(let k=i;k<r;k++)m.push(_moveU(res.plies[k].move));return L[r]?m.concat(L[r]):m;}
 /* the move that holds, first among the three cards of the position it was played from, when the quicker search there scores its own best REV_FORCED centipawns or
    more under it: h {cpW,pv} is the review's carried score and line, got the search's rows (scores from the mover's side) */
 function holdFirst(got,h,turn){const v=(turn==='w'?1:-1)*h.cpW,c=got[0],cv=c.mate!=null?(c.mate>0?1:-1)*100000:c.cp;if(!(v-cv>=REV_FORCED))return got;const M=Math.abs(v)>=90000;
   return [{pv:h.pv.slice(0,6),cp:M?null:v,mate:M?(v>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(v))/100)):null},...got.filter(r=>r.pv[0]!==h.pv[0])].slice(0,3);}
 /* one move's grade, from its own two scores (X, revPairs) and what the move before it cost on ITS two (gradeHist reads that) */
 function revGradePly(res,X,i,wantMiss,q,okOverride,rule,more){
-  const x=X.P[i],y=X.P[i-1],ev={},bu={};ev[i]=x.bf;if(y){ev[i-1]=y.bf;ev[i]=y.af;bu[i-1]=y.b;}
+  const x=X.P[i],y0=X.P[i-1],y=y0&&y0.first&&!x.deep?y0.first:y0,ev={},bu={};ev[i]=x.bf;   // a move that is not graded on a deeper score itself reads the move before it as the review first had it
+  if(y){ev[i-1]=y.bf;ev[i]=y.af;bu[i-1]=y.b;}
   return sfGradePly(res.positions[i],res.plies[i].move,x.bf,x.af,x.w2,x.b,x.alt,okOverride||null,rule,wantMiss,{...gradeHist(res,ev,bu,i,q),...(more||{})});
 }
-/* step 2's question, on the first search's numbers (X=revPairs without a second look, grade(i) its grade of ply i): i the big slips with a score that stands alone,
-   p the positions to search for them. With `got` (position -> the deeper answer, as entry.ag.p holds it) it asks for the other position of every slip whose
-   deeper score takes REV_FORCED centipawns or more off the swing. */
 const revTen=(v)=>Math.max(-1000,Math.min(1000,v));   // ten pawns ahead counts as won, so ten and a mate are one score
-/* what the deeper answers take off the swing of ply k, in centipawns */
-function revOff(res,X,k,got){const q=revAfter(X.F,X.N,k),s=res.positions[k].turn==='w'?1:-1,x=X.P[k],d=(b,a)=>s*(revTen(b)-revTen(a));return d(x.bf,x.af)-d(got[k]?got[k][0]:x.bf,got[q]?got[q][0]:x.af);}
-function revAgainAsk(res,X,grade,got){const i=[],p=new Set(),N=X.N,cl=revTen,mate=(v)=>Math.abs(v)>=90000;
-  for(let k=0;k<N;k++){let g=null;try{g=grade(k);}catch(e){g=null;}if(!g||!g.cls||!/^(Inaccuracy|Mistake|Miss|Blunder)$/.test(g.cls.label)||!((g.loss||0)>=REV_AGAIN))continue;
-    const q=revAfter(X.F,N,k),s=res.positions[k].turn==='w'?1:-1,x=X.P[k],b=s*cl(x.bf),a=s*cl(x.af);let j=k-1;while(j>=0&&X.F[j])j--;
-    const after=q<N&&!mate(x.af)&&s*cl(X.ev[q+1])-a>=REV_ALONE,before=j>=0&&!mate(x.bf)&&b-s*cl(X.ev[j])>=REV_ALONE;if(!after&&!before)continue;
-    i.push(k);if(after)p.add(q);if(before)p.add(k);
-    if(got&&(got[k]||got[q])&&revOff(res,X,k,got)>=REV_FORCED){p.add(k);if(!revOver(res.positions[q]))p.add(q);}}
-  return {i,p:[...p].sort((a,b)=>a-b)};}
-/* the second look itself, for the app and the server alike: run(positions,round) searches them REV_AGAIN_DX plies deeper and gives position -> the engine's answer;
+/* step 2: is the score of position p doubtful (the rule above)? The two free moves beside it (at the game's end the one before it), or null. Two doubtful scores are never next to each
+   other, but for the last position and the one before it */
+function revDoubt(X,p){const end=p===X.N;if(!(p>0&&p<=X.N)||(end?X.over:X.F[p])||!(Math.abs(X.ev[p])<90000))return null;let j=p-1;while(j>=0&&X.F[j])j--;if(j<0)return null;
+  const l=revTen(X.ev[j]),s=l>0?1:-1,m=end?s*l:Math.min(s*l,s*revTen(X.ev[p+1]));return m>=REV_AHEAD&&m-s*revTen(X.ev[p])>=REV_ALONE?(end?[j]:[j,p]):null;}
+/* what it asks, on the first search's numbers (X=revPairs without a second look, grade(i) its grade of ply i): p the positions, i the slips beside them */
+function revAgainAsk(res,X,grade){const i=[],p=[];for(let q=1;q<=X.N;q++){const bad=(revDoubt(X,q)||[]).filter(k=>{let g=null;try{g=grade(k);}catch(e){g=null;}return revSev(g)>0&&(g.loss||0)>=REV_AGAIN;});if(bad.length){p.push(q);i.push(...bad);}}
+  return {i,p};}
+/* what is searched for position q, and what the answer says of q itself ([evaluation, second line, best, second best, line]): q, but for a game's last position with one legal move,
+   which is read past that move - and past any only move after it (RV73) */
+function revAt(res,q){const o=q===res.plies.length?onlyMoves(res.positions[q]):null;return o||{mv:[],pos:res.positions[q],fen:toFEN(res.positions[q])};}
+function revRead(res,q,v){const a=revAt(res,q),z=revStoreOf(a.pos,v);if(!a.mv.length)return [z.cpW,z.cp2W,z.bm,z.alt,z.pv];
+  let c=z.cpW,t=a.pos.turn;for(let k=a.mv.length;k>0;k--){t=t==='w'?'b':'w';c=revBack(c,t);}const m=a.mv.map(_moveU);return [c,null,m[0],null,m.concat(z.pv||[])];}
+const revGot=(v)=>!!(v&&v.ok&&(v.mate!=null||v.cp!=null));
+/* the last position's score past its only move, [evaluation, line], or null where there is a choice, where it is known, and where the search did not finish; run(positions,slips,true) is a
+   search at the review's own depth */
+async function revEndLook(res,X,run){if(X.e||!revAt(res,X.N).mv.length)return null;const g=await run([X.N],[],true),v=g&&g[X.N];if(!revGot(v))return null;const z=revRead(res,X.N,v);return [z[0],z[4]];}
+/* the second look itself, for the app and the server alike: run(positions,slips) searches them (revAt) REV_AGAIN_DX plies deeper and gives position -> the engine's answer;
    `kept` is an older answer's p (a longer game keeps the shorter one's), `own` the review's depth. A position no engine finished, or none read deeper than the
-   review, leaves its slip on the first numbers and is not asked twice; so does a slip the deeper pair does not make smaller. */
-async function revLookAgain(res,X,grade,kept,run,own){const p={},old=kept||{},tried=new Set();let ask={i:[],p:[]},searched=0;
-  for(let r=0;r<2;r++){ask=revAgainAsk(res,X,grade,r?p:null);for(const k of ask.p)if(!p[k]&&old[k])p[k]=old[k];const need=ask.p.filter(k=>!p[k]&&!tried.has(k));if(!need.length)continue;
-    const got=await run(need,r);searched+=need.length;for(const k of need){tried.add(k);const v=got&&got[k];if(v&&v.ok&&(v.mate!=null||v.cp!=null)&&!(v.dp!=null&&v.dp<=own)){const z=revStoreOf(res.positions[k],v);p[k]=[z.cpW,z.cp2W,z.bm,z.alt,z.pv];}}}
-  return {ag:{i:ask.i.filter(k=>{const q=revAfter(X.F,X.N,k);return !!p[k]&&(!!p[q]||revOver(res.positions[q]))&&revOff(res,X,k,p)>0;}),p},alone:ask.i.length,searched};}
+   review, leaves its slips on the first numbers. */
+const REV_SEV={Inaccuracy:1,Mistake:2,Miss:2,Blunder:3};
+const revSev=(g)=>(g&&g.cls&&REV_SEV[g.cls.label])||0;
+async function revLookAgain(res,X,grade,kept,run,own){const ask=revAgainAsk(res,X,grade),old=kept||{},p={},need=[];for(const k of ask.p)if(old[k])p[k]=old[k];else need.push(k);
+  const got=need.length?await run(need,ask.i):null;for(const k of need){const v=got&&got[k];if(revGot(v)&&!(v.dp!=null&&v.dp<=own))p[k]=revRead(res,k,v);}
+  const i=ask.i.filter(k=>(p[k]||p[revAfter(X.F,X.N,k)])&&revSev(revGradePly(res,revPairs(res,X.n,{i:[k],p,e:X.e},X.F),k,false,null))<revSev(grade(k)));
+  return {ag:{i,p,...(X.e?{e:X.e}:{})},alone:ask.p.length,searched:need.length};}
 /* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"): THE SERVER REVIEW IS OFF. With it on, a review that has not been run
    at the level picked opens a start sheet - Review here (free, keep the app open, the level's time) or Review on the server (Pro: the app can
    be closed and a "Your review is ready" notification says when it is done). It stays off until Kunal has agreed its costs and a daily cap
@@ -5170,8 +5184,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
     // inferred from bestMv being null - bestMv is ALSO null when the engine returned no best move at
     // all, and those two cases must not share a branch. A played move that IS the engine's best scores
     // a zero drop instead of being charged for the sharpness of the position it was played in.
-    const _wd=_wasBest?0:winDrop(before,after,mover);
-    const _ma=moveAcc(_wd);
+    const _wd=_wasBest?0:winDrop(before,after,mover),_ac=_wasBest?0:accCost(before,after,mover);   /* RV66: _ac, what the move costs the accuracy */
     // #549 item (28): the NEEDED test reads the best move OTHER than the one played - the second line when the move was the
     // engine's first choice, the first line (evW[i] itself) when it was not. Clamped to pawns exactly as evA and evB are.
     const _nbW=nextBestW(before,ev2,_wasBest);
@@ -5238,7 +5251,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
        clamp has already destroyed when the position is a forced mate: evalBefore is then exactly 99, so a second line that is also mate
        (drop 200) printed '+97.0' and one that is not a mate at all (drop 99239) printed '-mate', a mate for the other side. */
     const altEv=(altSan&&ev2!=null)?Math.max(-99,Math.min(99,ev2/100)):null;
-    return ({loss:Math.round(loss),wdrop:_wd,macc:_ma,sel:_selL,cls,bestSan,bestMove:bestMv,evalAfter:evA,evalBefore:evB,gate:_g,altSan,altDrop,altUci,altLabel,altEv,motifs:moveMotifs(pos,pl),gist:moveGist(pos,pl),pv:null,forkT:forkTargets(pos,pl),mbril:_mbG?{san:bestSan,move:bestMv,gate:_mbG}:null});
+    return ({loss:Math.round(loss),wdrop:_wd,acost:_ac,sel:_selL,cls,bestSan,bestMove:bestMv,evalAfter:evA,evalBefore:evB,gate:_g,altSan,altDrop,altUci,altLabel,altEv,motifs:moveMotifs(pos,pl),gist:moveGist(pos,pl),pv:null,forkT:forkTargets(pos,pl),mbril:_mbG?{san:bestSan,move:bestMv,gate:_mbG}:null});
 }
 /* #549 item (28): THE RULE THIS BUILD REPLACED, from the fields brilliantGate still returns - kept ONLY so the regrade preview can
    say which stored Brilliants go and which appear. The landing arm alone (sacLand) was the whole sacrifice measure, the cap read
@@ -5845,7 +5858,7 @@ const LESSON_PLACE='ct_lessonplace';let _lplMem=null;   /* _lplMem: the places o
 function lplOld(){const P={};try{Object.keys(JSON.parse(localStorage.getItem('ct_learnprog')||'{}')||{}).forEach(k=>{P[k.split('\u00A7')[0]]={};});}catch(e){}try{const n=localStorage.getItem('ct_lastlessonname');if(n)P[n]={};}catch(e){}return P;}
 function lplRead(){if(_lplMem)return _lplMem;try{const t=localStorage.getItem(LESSON_PLACE);if(t==null)return lplOld();const P=JSON.parse(t);return (P&&typeof P==='object'&&!Array.isArray(P))?P:{};}catch(e){return {};}}
 function lplPut(name,r){const P=lplRead();P[name]=r;try{localStorage.setItem(LESSON_PLACE,JSON.stringify(P));_lplMem=null;}catch(e){_lplMem=P;}}
-const lessonIsFree=(op,line)=>!!(op&&(op.defender==='free'||op.defender==='exact'||(Array.isArray(op.stages)&&op.stages.length))&&op.fen&&op.line&&Array.isArray(line)&&op.line.join('|')===line.join('|'));
+const lessonIsFree=(op,line)=>!!(op&&(op.defender==='exact'||(Array.isArray(op.stages)&&op.stages.length))&&op.fen&&op.line&&Array.isArray(line)&&op.line.join('|')===line.join('|'));
 function lessonLineKey(op,line){if(!op||!Array.isArray(line))return null;const t=line.join('|'),is=(x)=>!!(x&&x.line&&x.line.join('|')===t);if(is(op))return '';const v=(op.vars||[]).find(is);if(v)return v.name;const f=(op.fails||[]).find(is);return f?'f:'+f.name:null;}
 function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='string'||!Number.isInteger(R.k)||R.k<0)return null;
   const bad=R.v.slice(0,2)==='f:',src=R.v===''?op:bad?(op.fails||[]).find(f=>f&&f.name===R.v.slice(2)):(op.vars||[]).find(x=>x&&x.name===R.v);if(!src||!Array.isArray(src.line))return null;
@@ -5857,7 +5870,7 @@ function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='stri
   for(const x of sans){const mv=typeof x==='string'?findMoveBySAN(g,x):null;if(!mv)return null;g=makeMove(g,mv);hist.push(g);mvs.push(mv);}
   if(free){if(g.turn!==op.side&&hist.length>1){hist.pop();mvs.pop();g=hist[hist.length-1];}   /* the king's answer that the close cut off is not in the line to play: his own last move is taken back, and with it the note, which says the king is thinking */
     const f=(R.f&&typeof R.f==='object')?R.f:{},cut=hist.length-1<sans.length;if(cut)msg='';at.k=Math.min(line.length-1,hist.length-1);
-    at.free={on:true,hist,moves:Math.floor(hist.length/2),K:(typeof f.K==='number'&&!cut)?f.K:null,hint:(typeof f.hint==='string'&&!cut)?f.hint:null,off:sans.slice(0,hist.length-1).some((x,i)=>cleanSAN(x)!==cleanSAN(line[i]||'')),last:mvs[mvs.length-1],stage:(op.stages&&op.stages[f.stage])?f.stage:0};}
+    at.free={on:true,hist,moves:Math.floor(hist.length/2),hint:(typeof f.hint==='string'&&!cut)?f.hint:null,off:sans.slice(0,hist.length-1).some((x,i)=>cleanSAN(x)!==cleanSAN(line[i]||'')),last:mvs[mvs.length-1],stage:(op.stages&&op.stages[f.stage])?f.stage:0};}
   else if(g.turn!==op.side){const mv=findMoveBySAN(g,line[at.k]);if(!mv||at.k+1>=line.length)return null;g=makeMove(g,mv);mvs.push(mv);at.k++;}   /* the book's answer that the close cut off */
   return {...at,g,lm:mvs[mvs.length-1],msg,rep:{hints:!!R.h,miss:!!R.m,key:at.key},flip:!!R.b};}
 /* #549 item (65), jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, on the orchestrator's ruling of
@@ -7401,21 +7414,27 @@ function NotationTrainer({light,dark,land,safeB,onBack,onMenu}){
   </div>);
 }
 
+/* batch 18 TS10 (jobs/the-fork-and-pawn-fork-examples-end-in-a-win-2026-12-23): on the two fork cards the win is a win. The card's line used to end level by the engine (a knight against two pawns, two pawns
+   against a knight), so White has a rook more on both, and the Pawn fork card the pawns of an endgame. At depth 20: Nf6+ is worth 4.8 and the next move -0.9, d5 4.6 and the next 1.2; the lines end 4.5 and 5.2 up.
+   Every sentence of the two cards is the one they had. Gate 465 TC-TS10a, b. */
 const TACTICS=[
- {motif:'Fork',level:'Easy',fen:"6k1/3q1p1p/8/8/4N3/8/6K1/8 w - - 0 1",from:'e4',to:'f6',san:'Nf6+',idea:'White to play. One knight move hits two things at once.',hint:'A knight check that also attacks the queen.',explain:'Nf6+ forks the king and queen. The king must move out of check, then you simply take the queen. Attacking two things at once is a fork.',miss:'Have another look: one knight jump checks the king and hits the queen at the same time.',reply:{from:'g8',to:'f8',san:'Kf8'},then:{from:'f6',to:'d7',san:'Nxd7+',ask:'Now take the queen.',hint:'The knight on f6 still attacks the queen.',miss:'Have another look: your knight attacks the queen, and nothing guards it.'}},
+ {motif:'Fork',level:'Easy',fen:"6k1/3q1p1p/8/8/4N3/8/6K1/5R2 w - - 0 1",from:'e4',to:'f6',san:'Nf6+',idea:'White to play. One knight move hits two things at once.',hint:'A knight check that also attacks the queen.',explain:'Nf6+ forks the king and queen. The king must move out of check, then you simply take the queen. Attacking two things at once is a fork.',miss:'Have another look: one knight jump checks the king and hits the queen at the same time.',reply:{from:'g8',to:'f8',san:'Kf8'},then:{from:'f6',to:'d7',san:'Nxd7+',ask:'Now take the queen.',hint:'The knight on f6 still attacks the queen.',miss:'Have another look: your knight attacks the queen, and nothing guards it.'}},
  {motif:'Pin',level:'Easy',fen:"6k1/5p2/6n1/7P/8/8/8/1K4R1 w - - 0 1",from:'h5',to:'g6',san:'hxg6',idea:'White to play. The black knight is pinned to its king and cannot run. Win it with your cheapest piece.',hint:'The rook pins the knight to its king, so the knight is not allowed to move.',explain:'The rook on g1 pins the knight to the king, so it cannot run from your pawn. Take it: hxg6.',miss:'The g6 knight is pinned to its king, so it cannot run away. Take it with your cheapest piece.'},
  {motif:'Skewer',level:'Easy',fen:"6q1/8/8/6k1/8/8/8/R6K w - - 0 1",from:'a1',to:'g1',san:'Rg1+',idea:'White to play. Line up the king and the queen.',hint:'Check the king down the g-file. Look what is behind it.',explain:'Rg1+ skewers the king and queen on the g-file. The king must step aside, then Rxg8 wins the queen. A skewer is a pin in reverse: the bigger piece is in front.',miss:'Look again: one rook check has the queen standing right behind the king, so the queen falls next.',reply:{from:'g5',to:'f6',san:'Kf6'},then:{from:'g1',to:'g8',san:'Rxg8',ask:'Now take the queen.',hint:'The king has left the g-file. What does your rook see now?',miss:'Have another look: the king has stepped aside, and your rook sees the queen.'}},
  {motif:'Discovered check',level:'Medium',fen:"4k3/3q4/8/4N3/8/8/8/4R1K1 w - - 0 1",from:'e5',to:'d7',san:'Nxd7+',idea:'White to play. Move one piece so another delivers check, and take something on the way.',hint:'Move the knight, and the rook gives check down the e-file.',explain:'Nxd7+ grabs the queen and uncovers the rook check on the e-file at the same moment. Black can take the knight back with Kxd7, but the queen is gone and White is left a whole rook up. That is a discovered check.',miss:'Every knight move here gives check from the rook. Pick the one that also takes the queen.'},
  {motif:'Back-rank mate',level:'Easy',fen:"6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",from:'a1',to:'a8',san:'Ra8#',idea:'White to play. Mate in one.',hint:'The king is fenced in by its own pawns on the back rank.',explain:'Ra8# is checkmate. The f7, g7 and h7 pawns that shelter the king also trap it on the back rank, with no escape and nothing to block.',miss:"Have another look: there is a mate in one on the back rank, where the king's own pawns hem it in."},
  {motif:'Smothered mate',level:'Medium',fen:"6rk/6pp/8/6N1/8/8/8/7K w - - 0 1",from:'g5',to:'f7',san:'Nf7#',idea:'White to play. Mate in one.',hint:'The king is boxed in by its own rook and pawns. Only a knight can reach it.',explain:'Nf7# is the smothered mate. The king is hemmed in by its own rook and pawns, so the knight check has no answer at all.',miss:'There is a mate in one here, and only the knight can give it: the king is boxed in by its own pieces.'},
  {motif:'Double attack',level:'Medium',fen:"6k1/5pp1/1r5p/8/8/8/8/3Q2K1 w - - 0 1",from:'d1',to:'d8',san:'Qd8+',idea:'White to play. One queen move checks the king and hits a rook at the same time.',hint:'Check along the back rank, and notice what the queen also eyes on the short diagonal down to b6.',explain:'Qd8+ is a double attack: it checks the king and attacks the rook on b6 in one move. Black must answer the check with Kh7, then Qxb6 wins the rook. Hitting two things at once, with one of them a check, is the cleanest way to win material.',miss:'Look again: one queen check also hits the rook on b6, so once the king steps away the rook is yours.',reply:{from:'g8',to:'h7',san:'Kh7'},then:{from:'d8',to:'b6',san:'Qxb6',ask:'Now take the rook.',hint:'Your queen still sees the rook on b6.',miss:'Have another look: your queen attacks a rook, and nothing guards it.'}},
- {motif:'Pawn fork',level:'Easy',fen:"6k1/8/2n1b3/8/3PP3/8/8/6K1 w - - 0 1",from:'d4',to:'d5',san:'d5',idea:'White to play. Push a humble pawn to attack two pieces at once.',hint:'A pawn on d5 would attack both the knight and the bishop.',explain:'d5 forks the knight on c6 and the bishop on e6, and the e4 pawn guards it, so Bxd5 is no answer. A pawn fork is the cheapest fork of all: the pawn is worth far less than either piece, so whichever one moves, you simply take the other.',miss:'Look for the pawn push that attacks the knight and the bishop together. Whichever one runs, you take the other.',reply:{from:'c6',to:'b4',san:'Nb4'},then:{from:'d5',to:'e6',san:'dxe6',ask:'Now take the bishop.',hint:'The knight got away. The bishop on e6 did not.',miss:'Have another look: the knight got away, but your pawn still attacks the bishop.'}},
+ {motif:'Pawn fork',level:'Easy',fen:"8/4k1pp/2n1b3/p7/P2PP3/8/3R2PP/6K1 w - - 0 1",from:'d4',to:'d5',san:'d5',idea:'White to play. Push a humble pawn to attack two pieces at once.',hint:'A pawn on d5 would attack both the knight and the bishop.',explain:'d5 forks the knight on c6 and the bishop on e6, and the e4 pawn guards it, so Bxd5 is no answer. A pawn fork is the cheapest fork of all: the pawn is worth far less than either piece, so whichever one moves, you simply take the other.',miss:'Look for the pawn push that attacks the knight and the bishop together. Whichever one runs, you take the other.',reply:{from:'c6',to:'b4',san:'Nb4'},then:{from:'d5',to:'e6',san:'dxe6',ask:'Now take the bishop.',hint:'The knight got away. The bishop on e6 did not.',miss:'Have another look: the knight got away, but your pawn still attacks the bishop.'}},
  {motif:'Double check',level:'Medium',fen:"4k1q1/8/8/8/4N3/8/8/4R2K w - - 0 1",from:'e4',to:'f6',san:'Nf6+',idea:'White to play. Move the knight so two pieces check the king together, and win the queen.',hint:'Land the knight on f6: the knight checks the king, and the rook checks down the e-file behind it.',explain:'Nf6+ is a double check, from the knight and the rook at the same moment. You cannot block or capture two checkers at once, so the king is forced to move, and then Nxg8 scoops the queen.',miss:'Two knight moves give double check, and only one of them also attacks the queen. Find that one.',reply:{from:'e8',to:'d8',san:'Kd8'},then:{from:'f6',to:'g8',san:'Nxg8',ask:'Now take the queen.',hint:'The king had to move, and the knight on f6 attacks the queen.',miss:'Have another look: your knight attacks the queen, and nothing guards it.'}},
  {motif:'Hanging piece',level:'Easy',fen:"6k1/1b3ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1",from:'b1',to:'b7',san:'Rxb7',idea:'White to play. Black has left a piece undefended. Take it.',hint:'Look at the bishop on b7. What is guarding it?',explain:'Rxb7 wins a whole bishop for free, because nothing defends it. Before every move, scan for what your opponent left undefended: a hanging piece is the single most common way games are won and lost.',miss:'Have a look around: one black piece has nothing defending it. Find it and take it for free.'},
  {motif:"Deflection",level:"Hard",fen:"5qk1/pb3p1p/5PpQ/8/8/7P/1r3PPK/4R3 w - - 0 1",from:"e1",to:"e8",san:"Re8",idea:"White to play. Only the black queen on f8 stops mate on g7. Drag it away.",hint:"Give up your rook on the back rank. What stops mate on g7 once the queen takes it?",explain:"Re8 is a deflection: only the queen on f8 stops mate on g7. If it takes the rook (Qxe8), Qg7 is checkmate; if it does not, Rxf8 is. Sacrificing to drag a defender off its job is one of the strongest ideas in chess.",miss:'Look for the rook move that the queen has to answer. Once it leaves f8, nothing stops mate on g7.',reply:{from:'f8',to:'e8',san:'Qxe8'},then:{from:'h6',to:'g7',san:'Qg7#',ask:'Now give checkmate.',hint:'The black queen has left f8. Look at g7, next to the king.',miss:'There is a mate in one now: the queen no longer guards g7, and your f6 pawn does.'}},
  {motif:"Decoy",level:"Hard",fen:"5r1k/6pp/7N/8/8/1Q6/P5P1/6K1 w - - 0 1",from:"b3",to:"g8",san:"Qg8+",idea:"White to play. The knight is set for a smothered mate, if only the king were boxed in completely.",hint:"Give up the queen with check on g8. What must recapture, and where does it trap the king?",explain:"Qg8+ decoys the rook: Rxg8 is forced, and now the king is smothered by its own pieces, so Nf7 is checkmate. Luring a piece to a square where it blocks its own king is a decoy.",miss:'Look for the check the rook is forced to take. Then the rook boxes in its own king, and your knight mates.',reply:{from:'f8',to:'g8',san:'Rxg8'},then:{from:'h6',to:'f7',san:'Nf7#',ask:'Now give checkmate.',hint:'The king is boxed in by its own pieces. Only a knight can reach it.',miss:'There is a mate in one now, and only the knight can give it: the king has no square left.'}},
  {motif:"Discovered attack",level:"Medium",fen:"6kr/3q1p1p/8/4N3/8/8/PB4PP/6K1 w - - 0 1",from:"e5",to:"d7",san:"Nxd7",idea:"White to play. Moving the knight unleashes the bishop waiting behind it.",hint:"The knight can grab the queen, and as it leaves, the bishop on b2 looks straight down the long diagonal.",explain:"Nxd7 wins the queen and, by stepping aside, uncovers the bishop's attack on the rook on h8 at the same time. Black has lost the queen for nothing and must save the rook as well. When moving one piece reveals an attack from the piece behind it, that is a discovered attack.",miss:"Have another look: one knight move takes the queen and uncovers your bishop's attack on the h8 rook."},
 ];
+/* batch 18 TS9: on a phone each lesson opens whole in the white bubble, whose room over his board (375x812, from the Home Screen icon) is SIX lines of 14 on 18 (119 points), and its card keeps the
+   eyes line whole on TWO lines of 14 bold. A new or changed lesson keeps to both (gate 504 measures them): ideas 8 and 15 lost a line of words and the eyes lines of
+   14 and 16 a few, the chess unchanged (gate 175 plays each claim on the board). */
 const STRAT=[
  {title:'Control the center',fen:"r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3",text:'Pawns and pieces in the center control the most squares and give your army room to move. Here White has built a broad pawn center on d4 and e4.',look:'Big pawn center on d4 and e4.'},
  {title:'Develop and castle early',fen:"rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",text:'Get your knights and bishops out, then tuck your king away by castling, all before you go hunting. White is developed and castled; Black still has work to do.',look:'Pieces out, king safely castled on g1.'},
@@ -7424,15 +7443,15 @@ const STRAT=[
  {title:'The bishop pair',fen:"4k3/pp3ppp/2n2b2/8/8/8/PP3PPP/2B1KB2 w - - 0 1",text:'Two bishops cover squares of both colors and rake an open position from a distance. Holding on to both of them is a small but lasting edge.',look:'White has both bishops; Black has a bishop and a knight.'},
  {title:'King safety first',fen:"r4rk1/pp3ppp/8/8/8/8/PP3PPP/R3K2R w KQ - 0 1",text:'A castled king behind three healthy pawns is hard to get at; a king stuck in the center is a target. Black is tucked away here, while White has not castled yet.',look:'Black is castled and shielded; White is still in the middle.'},
  {title:'Rooks love the 7th rank',fen:"6k1/R4pp1/7p/8/8/8/5PPP/6K1 w - - 0 1",text:'A rook on the 7th rank attacks the enemy pawns from the side and ties the king to defending them. A pair of rooks there can be decisive. Aim to plant a rook on the 7th whenever a file opens toward it.',look:'White rook on a7, attacking f7, which only the king defends.'},
- {title:'Passed pawns must be pushed',fen:"7k/5ppp/8/3P4/8/8/5PPP/6K1 w - - 0 1",text:'A passed pawn has no enemy pawn in front of it or on the files beside it, so no pawn can stop it. Push it, but count the square first: here the h8 king is too far away to catch it, so d6 wins outright. Were the king on g8, inside the square, you would bring your own king up first.',look:'The d5 pawn has a clear run: the h8 king is outside its square.'},
+ {title:'Passed pawns must be pushed',fen:"7k/5ppp/8/3P4/8/8/5PPP/6K1 w - - 0 1",text:'A passed pawn has no enemy pawn in front of it or on the files beside it, so no pawn can stop it. Push it, but count the square first: here the h8 king is too far away, so d6 wins. With the king on g8, inside the square, bring yours up first.',look:'The d5 pawn has a clear run: the h8 king is outside its square.'},
  {title:'Trade pieces when you are ahead',fen:"4r1k1/5pp1/5n1p/8/8/8/5PPP/3QR1K1 w - - 0 1",text:'When you are up material, swap pieces, not pawns. Fewer pieces on the board lets your extra material decide the game and gives the other side less to play with. When you are behind, do the opposite and keep pieces on.',look:'White is well ahead, so simplify toward the win.'},
  {title:'Keep your queen home early',fen:"rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",text:'Bringing the queen out in the first few moves looks aggressive, but the opponent develops by attacking her and gains time. Get your knights and bishops out first, castle, and let the queen come later.',look:'The lone queen on h5 will just be chased around.'},
  {title:'Doubled pawns are a weakness',fen:"6k1/5p1p/8/8/8/5P2/5P1P/6K1 w - - 0 1",text:'Two pawns stacked on the same file cannot defend each other and no longer form a healthy chain. They are often weak in the endgame. Avoid creating your own, and try to saddle your opponent with them.',look:'White has doubled f-pawns that cannot support each other.'},
  {title:'A knight on the rim is dim',fen:"4k3/8/8/8/8/N7/8/4K3 w - - 0 1",text:'A knight in the center can reach up to eight squares; a knight on the edge reaches only four, and in the corner just two. Develop your knights toward the middle, not out to the side.',look:'The a3 knight is stuck on the edge with little to do.'},
  {title:"Rooks belong behind passed pawns",fen:"r5k1/5ppp/8/P7/8/8/R4PPP/6K1 w - - 0 1",text:"Put a rook behind a passed pawn, yours or the enemy's. Behind your own passer it shoves the pawn forward; behind theirs it halts the pawn while staying active. A rook stuck in front of a passer is passive and tied down.",look:"White's rook backs its a-pawn; Black's rook sits passively in front."},
- {title:"Good bishop, bad bishop",fen:"2b1k3/5p2/4p3/3p4/8/6P1/5PBP/4K3 w - - 0 1",text:"A bishop hemmed in by its own pawns sitting on its own color is a bad bishop with little to do. One with open diagonals is a good bishop. Trade off your bad bishop, and try to leave your opponent stuck with theirs.",look:"Black's bishop is buried behind its own d5 and e6 pawns; White's rakes the long diagonal."},
- {title:"Space gives your pieces room",fen:"4k3/pp3ppp/2ppp3/8/2PPPP2/8/PP4PP/4K3 w - - 0 1",text:"Pawns pushed into the opponent's half win space, giving your pieces more squares while cramping theirs. Use the room to swing pieces from one wing to the other faster than the defender can react. Avoid overextending, though: advanced pawns can become targets.",look:"White's pawns on the fourth rank grant a clear space edge."},
- {title:"The opposition",fen:"8/8/3k4/8/3K4/3P4/8/8 b - - 0 1",text:"In king-and-pawn endgames, when the kings face each other one square apart and it is the OTHER side's move, you have the opposition and can push their king back. It is the key technique for escorting a pawn to promotion or holding a draw.",look:"With Black to move, White holds the opposition and will shepherd the pawn home."},
+ {title:"Good bishop, bad bishop",fen:"2b1k3/5p2/4p3/3p4/8/6P1/5PBP/4K3 w - - 0 1",text:"A bishop hemmed in by its own pawns sitting on its own color is a bad bishop with little to do. One with open diagonals is a good bishop. Trade off your bad bishop, and try to leave your opponent stuck with theirs.",look:"The d5 and e6 pawns bury Black's bishop; White's rakes the long diagonal."},
+ {title:"Space gives your pieces room",fen:"4k3/pp3ppp/2ppp3/8/2PPPP2/8/PP4PP/4K3 w - - 0 1",text:"Pawns pushed into the opponent's half win space, giving your pieces more squares while cramping theirs. Use the room to swing pieces from wing to wing faster than the defender can. But take care: advanced pawns can become targets.",look:"White's pawns on the fourth rank grant a clear space edge."},
+ {title:"The opposition",fen:"8/8/3k4/8/3K4/3P4/8/8 b - - 0 1",text:"In king-and-pawn endgames, when the kings face each other one square apart and it is the OTHER side's move, you have the opposition and can push their king back. It is the key technique for escorting a pawn to promotion or holding a draw.",look:"With Black to move, White holds the opposition and will bring the pawn home."},
  {title:"Connected passed pawns",fen:"4k3/8/8/1PP5/8/8/8/4K3 w - - 0 1",text:"Two passed pawns on neighboring files protect each other as they advance, so the enemy king or rook cannot blockade both. A pair of connected passers, especially far from the enemy king, often wins the game on its own.",look:"The b- and c-pawns guard each other and roll forward together."},
  {title:"Activate your king in the endgame",fen:"6k1/5ppp/8/8/4K3/8/5PPP/8 w - - 0 1",text:"In the middlegame the king hides from attack, but once the queens are gone it becomes a strong piece. March it toward the center and into the action. An active, centralized king is often worth an extra pawn in the endgame.",look:"White's king strides to the center while Black's stays at home."},
 ];
@@ -7472,9 +7491,10 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
    head is the verdict in a few words, drawn bold beside the close (44 square, as the lesson bubble's); the rest is the text (children). Where the
    room is under MVB_SHORT the head runs into the text, and there and with no head the close floats at the top right with the text clear of it.
    solo: the head is the whole message, so nothing stands under it (no text to keep clear of the close).
+   small (TS9): a Strategy lesson's words, 14 on 18 lines in 4 points less padding, so its six lines (118) stand in the 119 points between the top row and a phone's board.
    sqAt() gives the centre of the move's square on the screen, read after layout (null: no tail - a task opened from its more tap points at no
    move). The box's own text (textContent) is the message as it was written: the head, a space, the rest. */
-const MVB_BG='#f5f3ee',MVB_TAIL=8,MVB_INS=8,MVB_SHORT=96,MVB_LN=19;
+const MVB_BG='#f5f3ee',MVB_TAIL=8,MVB_INS=8,MVB_SHORT=96,MVB_LN=19,MVB_LN2=18;
 const MVB_INK={ok:'#17703a',bad:'#a3311f',info:'#1d4f91'};   /* on the bubble's #f5f3ee: 5.55, 6.28 and 7.34 to 1 (WCAG relative luminance, computed); the text's #15171c is 16.17 */
 /* the first sentence of a message as the bubble's header where it is short enough to be one (40 characters: '✓ Re8+: good!', 'Not Kf1.',
    '✗ Re7 isn't it.'); a message whose first sentence is longer has no header and reads as one text. Pure. */
@@ -7484,7 +7504,7 @@ function mvLines(card,skip){const out=[];try{const w=document.createTreeWalker(c
     const chip=p.closest('button')||((parseFloat(cs.borderTopWidth)>0&&p!==card)?p:null);
     if(chip&&chip!==card&&card.contains(chip)){const q=chip.getBoundingClientRect();out.push([q.top,q.bottom]);continue;}
     const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())if(q.width>0.5&&q.height>0.5)out.push([q.top,q.bottom]);}}catch(e){}return out;}
-function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,topAt,botAt,cover,sq,z,children}){
+function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sqAt,topAt,botAt,cover,sq,z,children}){
   const ref=useRef(null),txtRef=useRef(null),inRef=useRef(null);const [fit,setFit]=useState({room:0,min:44,top:0,th:null,tx:null,ty:null});const [more,setMore]=useState(false);const [,setTick]=useState(0);
   useEffect(()=>{const f=()=>setTick(t=>t+1);window.addEventListener('resize',f);let ro=null;if(typeof ResizeObserver!=='undefined'&&inRef.current){ro=new ResizeObserver(f);ro.observe(inRef.current);}/* a text size changed after layout re-sizes the words without a render: measure again from them */return()=>{window.removeEventListener('resize',f);if(ro)ro.disconnect();};},[]);
   useLayoutEffect(()=>{try{const el=ref.current;if(!el||!el.parentElement)return;const ar=el.parentElement.getBoundingClientRect();let room,min=44,top=0,tx=null,ty=null;
@@ -7505,13 +7525,13 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
     if(Math.abs(room-fit.room)>=0.5||Math.abs(min-fit.min)>=0.5||Math.abs(top-fit.top)>=0.5||th!==fit.th||tx!==fit.tx||ty!==fit.ty)setFit({room,min,top,th,tx,ty});
     const m=!!t&&t.scrollHeight>t.clientHeight+1&&t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}catch(e){}});
   const T=MVB_TAIL;const room=Math.max(44,fit.room);const row=!!head&&room>=MVB_SHORT;   /* a header row of its own where there is the room for one; else the head runs into the text */
-  return(<div ref={ref} data-ct={ct} data-mvb={side?'side':'up'} data-sq={sq||undefined} role="dialog" aria-label={label} style={{position:'absolute',...(side?{left:0,right:0,top:fit.top}:{left:MVB_INS,right:MVB_INS,bottom:T}),maxHeight:room,minHeight:Math.min(room,fit.min),zIndex:z,display:'flex',flexDirection:'column',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'3px 4px 6px 12px',boxSizing:'border-box',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontWeight:400,cursor:'default'}}>
+  return(<div ref={ref} data-ct={ct} data-mvb={side?'side':'up'} data-sq={sq||undefined} role="dialog" aria-label={label} style={{position:'absolute',...(side?{left:0,right:0,top:fit.top}:{left:MVB_INS,right:MVB_INS,bottom:T}),maxHeight:room,minHeight:Math.min(room,fit.min),zIndex:z,display:'flex',flexDirection:'column',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:small?'2px 4px 4px 12px':'3px 4px 6px 12px',boxSizing:'border-box',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontWeight:400,cursor:'default'}}>
     <div style={{flex:'0 0 auto',display:'flex',alignItems:'flex-start',gap:8,...(row?{minHeight:28}:{height:0})}}>
       {row&&(<b data-ct={ct+'-head'} style={{flex:'1 1 auto',minWidth:0,padding:'5px 0 2px',fontSize:16,lineHeight:'21px',fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>)}
       <button type="button" data-ct={ct+'-close'} aria-label={closeLabel||'Close'} onClick={(e)=>{e.stopPropagation();if(onClose)onClose();}} style={{flex:'0 0 auto',width:44,height:44,position:'relative',zIndex:2,...(row?{margin:'-3px -4px -13px auto'}:{position:'absolute',top:0,right:0,margin:0}),display:'inline-flex',alignItems:row?'flex-start':'center',justifyContent:'center',background:'transparent',border:0,padding:row?'8px 0 0':0 /* the x's centre on the header row's centre */,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>{/* drawn, not a character: the bubble's text stays the message */}</button>
     </div>
     <div style={{position:'relative',flex:'0 1 auto',minHeight:0,display:'flex',flexDirection:'column'}}>
-      <div ref={txtRef} data-ct={txtCt||(ct+'-txt')} className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const m=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}} style={{flex:'0 1 auto',minHeight:0,maxHeight:fit.th==null?undefined:fit.th,boxSizing:'border-box',overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',padding:row?'0 10px 0 0':'5px 40px 0 0',fontSize:14.5,lineHeight:MVB_LN+'px'}}><div ref={inRef}>{row&&!solo&&<span aria-hidden="true" style={{float:'right',width:32,height:13}}/>/* the close's 44 square ends 13 under the header row: the first line stops short of it */}{(head&&!row)?<b data-ct={ct+'-head'} style={{fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>:null}{children}</div></div>
+      <div ref={txtRef} data-ct={txtCt||(ct+'-txt')} className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const m=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}} style={{flex:'0 1 auto',minHeight:0,maxHeight:fit.th==null?undefined:fit.th,boxSizing:'border-box',overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',padding:row?'0 10px 0 0':small?'4px 38px 0 0':'5px 40px 0 0',fontSize:small?14:14.5,lineHeight:(small?MVB_LN2:MVB_LN)+'px'}}><div ref={inRef}>{row&&!solo&&<span aria-hidden="true" style={{float:'right',width:32,height:13}}/>/* the close's 44 square ends 13 under the header row: the first line stops short of it */}{(head&&!row)?<b data-ct={ct+'-head'} style={{fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>:null}{children}</div></div>
       {more&&<div data-ct={ct+'-fade'} aria-hidden="true" style={{position:'absolute',left:0,right:row?10:40,bottom:0,height:20,background:'linear-gradient(rgba(245,243,238,0),'+MVB_BG+')',pointerEvents:'none'}}/>}
     </div>
     {!side&&fit.tx!=null&&<div data-ct={ct+'-tail'} aria-hidden="true" style={{position:'absolute',bottom:-T,left:fit.tx-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',borderTop:T+'px solid '+MVB_BG}}/>}
@@ -7524,7 +7544,7 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
    beside it, as his picture draws it; it is about no move, so the bubble has no tail. Its text reads as it was written: the bulb, a space, the words.
    under: it stands under a wrong move's line (the hint he asked for stays readable until he closes it or its move is played). */
 function MvHint({words,under}){return(<div data-ct="mvb-hint" style={{display:'flex',alignItems:'flex-start',gap:7,...(under?{marginTop:6}:null)}}><span style={{flex:'0 0 auto'}}>{'\u{1F4A1} '}</span><span style={{minWidth:0}}>{sanTx(words,true)}</span></div>);}
-const TT_MORE_W=68;   /* #553 Q68: the room a cut wrong-try line keeps clear on its right for the 'more' chip (with the box's 12px padding, 80px from the box's edge, as pz-msg keeps) - since his pick B on card 80, on its LAST line only */
+const TT_MORE_W=68;   /* TS9: also the room a Strategy lesson's folded line keeps for its own. #553 Q68: the room a cut wrong-try line keeps clear on its right for the 'more' chip (with the box's 12px padding, 80px from the box's edge, as pz-msg keeps) - since his pick B on card 80, on its LAST line only */
 const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a42): the card box keeps two lines (62) + 8 + the 44 action row */   // the least room the area under the board keeps (motifs: status 44 + buttons 44 + gaps; once the answer shows, the status line folds into the answer box, which takes that room)
 /* batch 18 TS7 (jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23, idea 5 of his 7, Wed 23 Dec 2026; the app audit's A6-12: leaving lost the
    place, back to motif 1 and idea 1 every time, and idea 12 was 11 taps away): THIS PHONE KEEPS THE PLACE. ct_tacplace holds the tab, the
@@ -7598,6 +7618,14 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
      one, then the task - and holds where the more tap sits; taskOpen is the whole of it opened in the white bubble. See the fold effect below.
      (#553's wrongFit, wrongUp and wrongOpen went with LY26: a wrong try's line is in the bubble now, whole, and never in this box.) */
   const [taskFold,setTaskFold]=useState(null);const [taskOpen,setTaskOpen]=useState(false);
+  /* batch 18 TS9 (jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23, the app audit's A6-02; his pick A on question 273, Wed 23 Dec 2026: 'It opens
+     by itself on each idea, and the x folds it to one line'): ON A PHONE A STRATEGY LESSON IS IN THE WHITE BUBBLE, WHOLE. All 18 sat in the small card over
+     the board, where about one line showed and the rest scrolled under a fade. sOff is the idea whose bubble he closed: every other idea opens with its own, and that
+     one opens again when he comes back to it - from another idea, the other tab, the list, or the page opened again. The card under it keeps the eyes line and
+     ONE line of the lesson that ends in a more tap (the fold effect below places it). stPh: a phone's board (LY33's 480): on an iPad and a computer the
+     card holds the whole lesson and stays as it was. */
+  const [sOff,setSOff]=useState(-1);useEffect(()=>{setSOff(-1);},[si,tab]);
+  const stPh=_bar&&cap<=480,sOpen=stPh&&tab==='strategy'&&sOff!==si%STRAT.length;
   const ideaCheck=()=>{const el=ideaRef.current;setIdeaMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};
   useLayoutEffect(()=>{
     const fit=()=>{const row=rowRef.current;
@@ -7650,22 +7678,26 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
   const [foldTick,setFoldTick]=useState(0);
   useEffect(()=>{let ok=true;const f=()=>{if(ok)setFoldTick(t=>t+1);};window.addEventListener('resize',f);try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);}catch(e){}return()=>{ok=false;window.removeEventListener('resize',f);};},[]);
   useEffect(()=>{setTaskOpen(false);},[mi,tab,showHint,sel,solved,shown,wrong]);
-  useLayoutEffect(()=>{const box=ideaRef.current,tk=taskRef.current;
-    if(tk){tk.querySelectorAll('[data-tt-more-room]').forEach(x=>x.remove());for(const e of tk.children){e.style.maxHeight='';e.style.overflow='';}}
+  /* TS9: the Strategy card on a phone is folded the same way, upright and sideways: its two parts are the eyes line and the lesson, which is always ONE line here
+     (data-one: it draws its own dots at the end) with the tap at its end. Where a short phone has no room for that line under the eyes line, the tap ends the eyes
+     line (its whole lines that fit), and the bubble then starts with the eyes line, so nothing is out of reach (all: whether the card shows both). */
+  useLayoutEffect(()=>{const st=tab==='strategy',box=st?stratRef.current:ideaRef.current,tk=st?box:taskRef.current;
+    const els=!tk?[]:st?[...tk.children].filter(e=>e.getAttribute('data-ct')!=='tactics-head'):[...tk.children],one=e=>e.hasAttribute('data-one');
+    if(tk){tk.querySelectorAll('[data-tt-more-room]').forEach(x=>x.remove());for(const e of els){e.style.maxHeight='';if(!one(e))e.style.overflow='';}}
     const off=()=>{setTaskFold(p=>p?null:p);ideaCheck();};
-    if(!box||!tk||!_bar||land||tab!=='motifs'){off();return;}
+    if(!box||!els.length||!_bar||(st?!stPh:land)){off();return;}
     if(box.scrollTop)box.scrollTop=0;
-    if(box.scrollHeight<=box.clientHeight+1){off();return;}   /* the box holds it whole */
-    const br=box.getBoundingClientRect();const foot=br.top+(box.clientTop||0)+box.clientHeight-(parseFloat(getComputedStyle(box).paddingBottom)||0);   /* the foot of the room inside the box */
-    const pitch=parseFloat(getComputedStyle(tk).lineHeight)||20.3;
+    if(!st&&box.scrollHeight<=box.clientHeight+1){off();return;}   /* the box holds it whole */
+    const br=box.getBoundingClientRect(),bcs=getComputedStyle(box);const foot=br.bottom-(parseFloat(bcs.borderBottomWidth)||0)-(parseFloat(bcs.paddingBottom)||0);   /* the foot of the room inside the box (not clientHeight, a whole number: TS9's sideways box is as tall as its words) */
+    const pitch=parseFloat(getComputedStyle(els[0]).lineHeight)||20.3;
     const lines=e=>Math.max(1,Math.round(e.getBoundingClientRect().height/pitch));
-    const clamp=(e,n)=>{e.style.maxHeight=(n*pitch)+'px';e.style.overflow='hidden';};
+    const clamp=(e,n)=>{e.style.maxHeight=(n*pitch)+'px';if(!one(e))e.style.overflow='hidden';};
     const keep=(e,n)=>{   /* the more tap's room on line n of e and on no other line: two floats ahead of its text */
       const f1=document.createElement('span');f1.setAttribute('data-tt-more-room','1');f1.setAttribute('aria-hidden','true');f1.style.cssText='float:right;width:0;height:'+((n-1)*pitch)+'px';
       const f2=document.createElement('span');f2.setAttribute('data-tt-more-room','2');f2.setAttribute('aria-hidden','true');f2.style.cssText='float:right;clear:right;width:'+TT_MORE_W+'px;height:'+pitch+'px';
       e.insertBefore(f2,e.firstChild);e.insertBefore(f1,f2);};
     let at=null,prev=null,cut=false;   /* at: the element and the line of it that the tap ends */
-    for(const e of [...tk.children]){
+    for(const e of els){
       if(cut){clamp(e,0);continue;}   /* after the first thing that did not fit, nothing more is drawn */
       const fit=Math.floor((foot-e.getBoundingClientRect().top+0.5)/pitch),n=lines(e);
       if(fit>=n){prev={e,n};continue;}   /* whole */
@@ -7674,11 +7706,12 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
       else if(prev){clamp(e,0);keep(prev.e,prev.n);clamp(prev.e,prev.n);at={e:prev.e,line:prev.n};}   /* not one whole line of it fits: it is not drawn, and the tap ends the line above it */
       else{keep(e,1);clamp(e,1);at={e,line:1};}   /* nothing above it and not one line's room (a much larger text): its first line all the same, and the tap */
     }
+    const all=st&&!cut;if(all&&prev)at={e:prev.e,line:prev.n};   /* TS9: both are drawn: the tap ends the lesson's one line */
     if(!at){off();return;}
-    const ur=upRef.current?upRef.current.getBoundingClientRect():br;const cy=at.e.getBoundingClientRect().top+(at.line-0.5)*pitch-ur.top;   /* the centre of the line the tap ends, from the top of the box's own row */
+    const host=land?belowRef.current:upRef.current,ur=host?host.getBoundingClientRect():br;const cy=at.e.getBoundingClientRect().top+(at.line-0.5)*pitch-ur.top;   /* the centre of the line the tap ends, from the top of the box's own row */
     const top=Math.round(Math.max(0,Math.min(ur.height-44,cy-22))*10)/10,mid=Math.round((cy-top)*10)/10;   /* a 44 tap kept inside that row; the pill inside it sits on the line */
-    ideaCheck();setTaskFold(p=>(p&&Math.abs(p.top-top)<0.05&&Math.abs(p.mid-mid)<0.05)?p:{top,mid});
-  },[tab,mi,upH,belowH,cap,sel,solved,shown,leg,land,_bar,foldTick]);
+    const k=st?si:mi;ideaCheck();setTaskFold(p=>(p&&p.k===k&&p.all===all&&Math.abs(p.top-top)<0.05&&Math.abs(p.mid-mid)<0.05)?p:{top,mid,all,k});
+  },[tab,mi,si,upH,belowH,cap,sel,solved,shown,leg,land,_bar,foldTick]);
   /* LY33 (#557, batch 18 B13; the same job, A6-10): A PIECE IS SIZED FROM ITS SQUARE ON EVERY BOARD LARGER THAN A PHONE'S. The 37 limit made it a third of the square on an
      iPad (37 in 102.5) and on a computer. On a phone, whose board is 440 at most (55 a square), it stays the 37 it was: his answer changes nothing there. */
   const psz=cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
@@ -7718,7 +7751,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
   /* batch 18 LY21's gap: the idea list, the motif list's sheet and rows (44 tall, the idea on the board marked and scrolled into view - 18 rows
      run past the sheet on his phone). A title that does not fit one line takes a second inside its row rather than be cut ('Activate your king
      in the endgame' at 320 wide); there is no tick, because an idea is read, not solved. */
-  const goS=(k)=>{setSPick(false);setSi(k);};
+  const goS=(k)=>{setSPick(false);setSi(k);setSOff(-1);};   /* TS9: the idea on the board, chosen again, opens its lesson too */
   const sPickEl=sPick?(<div data-ct="strat-pick" onClick={()=>setSPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose an idea" style={{width:'100%',maxWidth:440,maxHeight:'80vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
     <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{'Go to an idea \u00b7 '+STRAT.length+' ideas'}</span><button data-ct="strat-pick-close" onClick={()=>setSPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
     {STRAT.map((s,k)=>{const on=k===si%STRAT.length;return(<button key={k} data-ct="strat-pick-row" data-on={on?'1':undefined} ref={on?(el=>{if(el&&!el.__ctSeen){el.__ctSeen=1;try{el.scrollIntoView({block:'center'});}catch(e){}}}):undefined} onClick={()=>goS(k)} aria-label={(k+1)+'. '+s.title+(on?', this idea':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'3px 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,lineHeight:1.2,cursor:'pointer',textAlign:'left'}}>
@@ -7799,7 +7832,14 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
        wrong-move line' - the button lit and nothing showed until a piece was tapped, on all 13 motifs): a tap on Hint opens the hint in the bubble, in place of
        whatever it holds; a second tap, with the hint alone in it, puts it away. A wrong move with the hint open keeps the hint, under the line that says why. */
     const tapHint=()=>{setShowHint(!(showHint&&!wrong));setWrong(false);setGoOpen(false);setAnsHide(false);};
-    const _mvB=(side)=>{if(tab!=='motifs')return null;
+    /* batch 18 TS9 (his pick A on question 273; the picture there): the lesson, whole, in the bubble over its card. It is about no move, so its tail only ties it to the board:
+       upright on the board's edge over the fourth file, as drawn; sideways, on its left edge at the third row down. It starts with the eyes line only where the card under it cannot show both (a short phone). */
+    const _lesAt=()=>{const g=bRef.current,c=g&&g.children[land?16:3];if(!c)return null;const q=c.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};};
+    const _sfold=tab==='strategy'&&stPh?taskFold:null;
+    const _lesB=(side)=>sOpen?(<MvBubble key={'lesson-'+si} ct="tactics-lesson" label="The lesson" closeLabel="Close the lesson" small onClose={()=>setSOff(si%STRAT.length)} side={side} z={6} sqAt={_lesAt} topAt={_topAt} botAt={_botAt} cover={()=>{const e=stratRef.current;return land&&e?e.previousElementSibling:e;}}>{_sfold&&!_sfold.all&&<div data-ct="tactics-lesson-look" style={{fontWeight:700,color:MVB_INK.info}}>{'\u{1F440} '}{cstr.look}</div>}<div>{cstr.text}</div></MvBubble>):null;
+    const _les1={color:'rgba(255,255,255,.88)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginRight:TT_MORE_W};   /* the card's one line of the lesson: its dots, then the more tap */
+    const _lesMore=(right)=>(_sfold&&!sOpen)?(<button type="button" data-ct="tactics-lesson-more" aria-label="Show the whole lesson" onClick={()=>setSOff(-1)} style={{position:'absolute',right,top:_sfold.top,zIndex:2,height:44,minWidth:44,boxSizing:'border-box',padding:'0 6px',margin:0,background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{position:'relative',top:_sfold.mid-22,fontSize:12,fontWeight:800,lineHeight:'15px',color:'var(--ac2)',padding:'2px 7px',borderRadius:7,border:'1px solid rgba(255,255,255,.18)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'more \u25be'}</span></button>):null;   /* drawn as his picture has it, which is the pill of a lesson's folded note (LS13) */
+    const _mvB=(side)=>{if(tab!=='motifs')return _lesB(side);
       if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+K.san+', correct!'):('Answer: '+K.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={K.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(cur.explain,true)}</MvBubble>);
       if(wrong&&!doneM&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" solo={!w.body&&!showHint} head={w.head?sanTx(w.head,true):null} ink="bad" onClose={()=>{setAnsHide(true);setShowHint(false);}} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body,true)}{showHint&&<>{' '}<MvHint words={K.hint} under/></>}</MvBubble>);}
       if(showHint&&!doneM)return(<MvBubble key="hint" ct="tactics-hint" label="Hint" closeLabel="Close the hint" onClose={()=>setShowHint(false)} side={side} z={6} topAt={_topAt} botAt={_botAt} cover={_cover}><MvHint words={K.hint}/></MvBubble>);
@@ -7867,7 +7907,9 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
                 LINE OF THE SCROLLING TEXT BOX now, as upright has it, and the card (the chips and the idea's title) no longer gives way: the text
                 box alone takes what room is left and scrolls, with its fade. The board, the icon row and the count row are where they were. */}
             <div data-ct="tactics-card" style={{..._cardS,flexShrink:0}}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5}}>{cstr.title}</div></div>
-            <div data-ct="tactics-strat-text" ref={stratRef} onScroll={stratCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}><div data-ct="tactics-strat-look" style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>{'\uD83D\uDC40 '}{cstr.look}</div><div>{cstr.text}</div></div>
+            {/* batch 18 TS9 (his pick A on question 273, sideways as his picture H2): on a phone the lesson opens whole in the white bubble over this card and this box, from the card's top down to the icon row at most; folded, the box is as tall as the eyes line and its one line of the lesson */}
+            <div data-ct="tactics-strat-text" data-fold={stPh?'1':undefined} ref={stratRef} onScroll={stratCheck} style={{flex:stPh?'0 1 auto':'1 1 auto',minHeight:0,overflowY:stPh?'hidden':'auto',WebkitMaskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45,...(sOpen?{visibility:'hidden'}:null) /* under the open lesson, which is as tall as its words and covers the card over this box */}}><div data-ct="tactics-strat-look" style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>{'\uD83D\uDC40 '}{cstr.look}</div>{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div>{cstr.text}</div>}</div>
+            {_lesMore(7)}{_mvB(true)}
           </>)}
         </div>
         <div data-ct="tactics-foot" style={{..._col,gridRow:3,display:'flex',flexDirection:'column',gap:6,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
@@ -7891,11 +7933,12 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
         {_tf&&(<button type="button" data-ct="tactics-task-more" aria-label="Show the whole task" onClick={()=>setTaskOpen(true)} style={{position:'absolute',right:6,top:taskFold.top,zIndex:2,height:44,minWidth:44,boxSizing:'border-box',padding:'0 6px',margin:0,background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{position:'relative',top:taskFold.mid-22 /* the pill sits on the line it ends; its 44 tap stays inside the box's row */,fontSize:12.5,fontWeight:700,lineHeight:'15px',color:'#fff',padding:'3px 9px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'\u25be more'}</span></button>)}
         {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fold={_tf?'1':undefined} onScroll={ideaCheck} style={{..._box,...(_tf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined}}>
             {_hd(cur.motif,cur.level)}<div ref={taskRef} data-ct="tactics-task">{_st}<div>{cur.idea}</div></div></div>)
-          :(<div ref={stratRef} data-ct="tactics-strat-text" onScroll={stratCheck} style={{..._box,WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined}}>
-            {_hd(cstr.title,null)}<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div><div style={{color:'rgba(255,255,255,.88)'}}>{cstr.text}</div></div>)}
+          :(<div ref={stratRef} data-ct="tactics-strat-text" data-fold={stPh?'1':undefined} onScroll={stratCheck} style={{..._box,...(stPh?{overflowY:'hidden'}:null),WebkitMaskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined}}>
+            {_hd(cstr.title,null)}<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div>{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div style={{color:'rgba(255,255,255,.88)'}}>{cstr.text}</div>}</div>)}
+        {_lesMore(11)}
       </div>
       {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))),_mvB(false))
-        :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c))),null)}
+        :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c))),_mvB(false))}
       <div ref={belowRef} data-ct="tactics-below" style={{display:'flex',flexDirection:'column',marginTop:8,minHeight:0,padding:'0 4px',position:'relative'}}>
         <div data-ct="tactics-row" style={{display:'flex',gap:8,flexShrink:0,minHeight:ACT_H}}>
           {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: Tactics and Strategy's row is RowBtn, icons only.
@@ -8286,7 +8329,7 @@ function AppMain(){
   // ── Toast layer (#310): tiny non-blocking notices for failures/confirmations
   const [toasts,setToasts]=useState([]);
   const toastSeq=useRef(1);
-  const toast=(msg,kind)=>{const id=toastSeq.current++;setToasts(t=>[...t.slice(-2),{id,msg:String(msg||''),kind:kind||'info'}]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3200);};
+  const toast=(msg,kind,ms)=>{const id=toastSeq.current++;setToasts(t=>[...t.filter(x=>x.msg!==String(msg||'')).slice(-2),{id,msg:String(msg||''),kind:kind||'info'}]);   /* the same words again take the place of the first ones: never the same note twice */setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),ms||3200);};
   const toastRef=useRef(toast);toastRef.current=toast;
   const [lessonMore,setLessonMore]=useState(false); // #316 focus-mode sheet
   const [lessonPick,setLessonPick]=useState(false);   /* batch 18 LS12: the sideways 'Lesson N of M' opens the list of the group's lessons */
@@ -8402,6 +8445,7 @@ function AppMain(){
       case 'ct_coachtargets':if(Array.isArray(o))setCoachTargets(migSlate(o));break;
       case 'ct_coachtier':if(o&&typeof o.cleared==='number'&&typeof o.swapsLeft==='number')setCoachTier(coachTierRead(o));break;
       case 'ct_acctmine':if(o&&typeof o==='object')setAcctMine(o);break;
+      case 'ct_acctasked':if(o&&typeof o==='object')setAcctAskQ(q=>{const n=q.filter(id=>!(+o[id]>1));return n.length===q.length?q:n;});break;   // RV65: answered on another phone of his (a time, not the 1 of an account that only arrived there)
       case 'ct_pieceSet':if(v)setPieceSet(v);break;   // #550 SYN-06
       case 'ct_depth':setBoardDepth(v==='1');break;
       case 'ct_hideEval':setHideEval(v==='1');break;
@@ -8859,9 +8903,9 @@ function AppMain(){
   useEffect(()=>{setLessonMore(false);},[openIdx,mode]);
   const [openStep,setOpenStep]=useState(0);
   /* #549 item (85): the free-defender practice run. hist = the positions played (for the step-back row), moves = the learner's moves,
-     K = the engine's mate distance for the learner, hint = the engine's next move for the learner (uci), off = left the book line,
-     busy = the defender is thinking, over = the run ended without mate (the 50-move rule). */
-  const FREE0={on:false,hist:[],moves:0,K:null,hint:null,off:false,busy:false,over:false,last:null,stage:0,wait:null};   /* #550: stage = the open stage of a stage lesson. wait: while the king is getting ready (exactReady), what the note says once he is */
+     hint = the lesson's next move for the learner (uci), off = left the book line, busy = the king is not ready for a move yet,
+     over = the run ended without mate (the 50-move rule). */
+  const FREE0={on:false,hist:[],moves:0,hint:null,off:false,busy:false,over:false,last:null,stage:0,wait:null};   /* #550: stage = the open stage of a stage lesson. wait: while the king is getting ready (exactReady), what the note says once he is */
   const [freeSt,setFreeSt]=useState(FREE0);
   const freeRef=useRef(freeSt); freeRef.current=freeSt;
   const freeTokRef=useRef(0);
@@ -9043,7 +9087,7 @@ function AppMain(){
   const [acctAskQ,setAcctAskQ]=useState(()=>{try{const a=JSON.parse(localStorage.getItem('ct_acctask_pending')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[];}catch(e){return [];}});
   useEffect(()=>{try{localStorage.setItem('ct_acctask_pending',JSON.stringify(acctAskQ));}catch(e){}},[acctAskQ]);
   const setAcctAsk=(id)=>{if(id)setAcctAskQ(q=>q.indexOf(id)>=0?q:[...q,id]);};
-  const acctAskAnswer=(id,mine)=>{try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};a[id]=1;localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
+  const acctAskAnswer=(id,mine)=>{try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};a[id]=Date.now();/* RV65: when he answered (it was 1); an account that came from another phone is 1 */localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
     if(!mine)setAcctMine(m=>({...m,[id]:false}));else setAcctMine(m=>{if(m[id]!==false)return m;const n={...m};delete n[id];return n;});setAcctAskQ(q=>q.filter(x=>x!==id));};
   useEffect(()=>{try{localStorage.setItem('ct_acctmine',JSON.stringify(acctMine));}catch(e){}},[acctMine]);
   const [ccAccts,setCcAccts]=useState(()=>{try{return JSON.parse(localStorage.getItem(ACCT_K)||'[]')||[];}catch(e){return [];}});
@@ -9060,6 +9104,15 @@ function AppMain(){
     if(held.length)setAcctAskQ(q=>[...q,...held.filter(id=>q.indexOf(id)<0)]);
   },[]);
   const acctNotMine=(id)=>!!id&&(((acctMineRef.current||{})[id]===false)||(acctAskQRef.current||[]).indexOf(id)>=0);
+  const acctAsked=(id)=>!!id&&(acctAskQRef.current||[]).indexOf(id)>=0;   // RV65: his answer about it still to come
+  const acctWaitRef=useRef(null);if(acctWaitRef.current===null)acctWaitRef.current=acctWaitLoad();
+  const acctWaitPut=(id,m,b,d)=>{acctWaitRef.current=acctWaitSave(acctWaitAdd(acctWaitRef.current,id,m,b,d));};
+  const glAlsoRef=useRef({});   // RV65: {a game more than one listed account holds: {ids: those accounts, was: the side of the one first by name}}, written by mergeGames
+  /* RV65: his answer about an account (or its mine switch) settles what waited for it, and the list and the review behind it are drawn again from the side that is his now */
+  useEffect(()=>{const W=acctWaitRef.current,done=Object.keys(W).filter(id=>!acctAsked(id));
+    if(done.length){const left={...W};for(const id of done){const w=W[id]||{};delete left[id];if(!acctNotMine(id))cardsTake(w.m||[],w.b||[],w.d||[]);}acctWaitRef.current=acctWaitSave(left);}
+    if(!acctLoadedRef.current||!hasStoredGames())return;mergeGames(true);
+    setLastReview(r=>{const m=r&&r.meta,c=(m&&m.key&&m.acctId)?acctCopies(m.key)[0]:null;return (c&&c[0]!==m.acctId)?null:r;});},[acctAskQ,acctMine]);
   /* #554 B2, AUD-R11 (Kunal's q26 pick B, 11:09 and 11:13pm ET 1 Dec 2026): an account is removed only from the Accounts sheet, behind
      the Review list's gear, and only after it asks. The chips lost their 20pt x, which sat 6pt from the mine toggle, so one slip
      deleted an account and its games. acctSheet opens the sheet; acctRmAsk is the account whose removal is being asked. */
@@ -9608,14 +9661,19 @@ function AppMain(){
      board), and only a board that is actually showing under its own centre counts - a board mounted under Home's layer is not one. With no
      board on screen the card sits in the middle of the screen. Read before paint (useLayoutEffect), and again every 300 ms while the card is up,
      so a board that grows or turns sideways keeps it centred. */
-  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!!revReady&&!(mode==='analyze'&&!homeScreen);
-  useLayoutEffect(()=>{if(!_rrOn){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
+  /* batch 18 PZ18: HIS MOVE IN AN ONLINE GAME WHOSE CLOCK IS RUNNING, while its board is not in front of him (a puzzle, a lesson, a review, another game, Home, New game). The game's moves used to be
+     laid over whatever board he was on; they wait in Play now, so he is told at once, in the review-ready card's place and make: Go to the game, or Later, which holds until
+     their next move. A game of days has no clock running, and is only heard, as before. */
+  const [onLater,setOnLater]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0;
+  const _onCall=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr'&&!!myColor&&(_onN%2===0)===(myColor==='w')&&!(mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup)&&onLater!==onlineGame.id+':'+_onN;
+  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!_onCall&&!!revReady&&!(mode==='analyze'&&!homeScreen);
+  useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
         const top=document.elementsFromPoint(cx,cy).find(e=>!(card&&card.contains(e)));if(!top||!g.contains(top))continue;
         if(!best||r.width*r.height>best.w*best.h)best={x:Math.round(cx*10)/10,y:Math.round(cy*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};}
       setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
-    find();return ()=>clearTimeout(t);},[_rrOn]);
+    find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
     const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
     const r=el.getBoundingClientRect();const cur=bd.getBoundingClientRect().height;const sy=rt?rt.scrollTop:0;
@@ -9856,6 +9914,9 @@ function AppMain(){
      lessonFirst: practice before its first move. A lesson played as Black starts one move in, White's first having been made (startPractice), so 'openStep
      is 0' was never true there: the line saying what the bulb costs was not drawn, and switching the bulb on and off before moving marked the run. */
   const lessonFirst=mode==='learn'&&learnPhase==='practice'&&openIdx!==null&&openStep===((LIB[openIdx]&&!LIB[openIdx].fen&&LIB[openIdx].side==='b')?1:0);
+  /* batch 18: THE LINE SAYING WHAT THE BULB COSTS stands before the first move of every lesson (Kunal's 'warn-first'). It was drawn only while the note had nothing of its own to say, and a stage
+     lesson opens on its first stage's words (stageIntro, '' where there are no stages), so the five stage lessons never had it. Gate 457 TC-LS15l. */
+  const lessonWarn=lessonFirst&&(!openMsg||openMsg===stageIntro((LIB[openIdx]||{}).stages,0));
   const lessonOver=mode==='learn'&&learnPhase==='practice'&&openIdx!==null&&learnLine.length>0&&(openStep>=learnLine.length||(freeSt.on&&freeSt.over));
   const lpN=Math.max(0,lpHist.length-1),lpCur=lpv==null?lpN:Math.min(lpv,lpN);const lpTo=(k)=>setLpv(k>=lpN?null:Math.max(0,k));
   /* batch 18 (B11, from B9's list of the final read): STEPPED BACK THROUGH A FINISHED RUN, THE NOTE IS ABOUT THE MOVE ON THE BOARD, as in the walkthrough: its
@@ -9869,8 +9930,14 @@ function AppMain(){
   useEffect(()=>{if(mode!=='learn'||openIdx===null||!lessonOwnRef.current)return;const op=LIB[openIdx];if(!op)return;const v=lessonLineKey(op,learnLine);let r={};
     if(v!==null&&learnPhase==='demo'&&(demoPly>0||v))r={p:'d',v,k:demoPly};
     else if(v!==null&&learnPhase==='practice'&&!lessonOver){const q=learnRepRef.current||{};r={p:'p',v,k:openStep,msg:(freeSt.wait!=null?freeSt.wait:openMsg)||'',h:q.hints?1:0,m:q.miss?1:0,b:flip?1:0};
-      if(freeSt.on){const G=freeSt.hist[freeSt.hist.length-1];r.s=((G&&G.history)||[]).map(h=>h.san);r.f={K:freeSt.K,hint:freeSt.hint,stage:freeSt.stage};}}
+      if(freeSt.on){const G=freeSt.hist[freeSt.hist.length-1];r.s=((G&&G.history)||[]).map(h=>h.san);r.f={hint:freeSt.hint,stage:freeSt.stage};}}
     lplPut(op.name,r);},[mode,openIdx,learnPhase,learnLine,demoPly,openStep,openMsg,freeSt,flip,showHint,lessonOver]);
+  /* batch 18 (the final read's lessons-6): THE BULB HAS A MOVE WHEREVER SUCH A RUN STANDS. The next hint of a run where the king answers for himself is worked out with the king's answer, so a run that came back to his
+     turn with that answer cut off - the lesson closed, or its analysis opened, while the king was thinking - had none: the bulb was on and nothing was lit, and three misses lit nothing, until his next move was
+     answered. Off the demo's line and without a hint, it is worked out here, by the same two functions. Gate 479 TC-LS18q. */
+  useEffect(()=>{const F=freeSt,op=openIdx===null?null:LIB[openIdx],g=F.hist[F.hist.length-1];if(!F.on||F.busy||F.over||!F.off||F.hint||!op||!g||g.turn!==op.side||mode!=='learn'||learnPhase!=='practice')return;
+    let h=null;try{const T=op.defender==='exact'?MATE[mateKey(g.board)]:null;h=T?mateHint(T,g):op.defender==='exact'?null:stageHint(op.stages[F.stage||0],g,new Set(F.hist.filter(x=>x.turn===op.side).map(x=>stageKey(x.board))));}catch(e){h=null;}
+    if(h)freeSet({hint:_mvUci(h)});},[freeSt,openIdx,mode,learnPhase]);
   const _pvLive=(mode==='play'&&!inReview&&!inDemo&&pvIdx!=null&&pvIdx<playHist.length);
   /* #547 item (149), jobs/promotion-picker-survives-navigation-and-replays-the-abandoned-ply-2026-09-29: the picker stayed up after
      Back rewound the board, and choosing from it quietly restored the abandoned ply and played the promotion. The picker records the
@@ -10175,16 +10242,16 @@ function AppMain(){
      graph off (or no graph to draw) Review KEEPS the room above the strip, empty, so its board holds 226 as with the graph on (it went up to 166
      at kunal761, 218 on his phone). The slot is never off now; the name stays so the reader at the slot reads the same. */
   const _revSlotOff=false;
-  const _engLineEls=()=>(<>
+  const _engLineEls=(lt)=>(<>   {/* lt: on the white bubble's ground (batch 18 RV64) */}
             {engOn&&anaMode&&(<div data-ct="rev-engline-label" style={{fontSize:'clamp(12px,2.6vw,12.5px)' /* #553 q23 part 2a (his pick A, 12px minimum): was min 11.5 */,fontWeight:800,letterSpacing:.4,color:'rgba(255,255,255,.55)',lineHeight:1.2,marginBottom:-2}}>Engine's best line</div>)}
             {engOn&&(<MoreRow data-ct="rev-engline" data-wrap={anaMode?'1':undefined} onClick={()=>{if(engLine&&engLine.pv&&engLine.pv.length)setEngWhy(o=>!o);}} role={engLine&&engLine.pv&&engLine.pv.length?"button":undefined} tabIndex={engLine&&engLine.pv&&engLine.pv.length?0:undefined} onKeyDown={(e)=>{if((e.key==="Enter"||e.key===" ")&&engLine&&engLine.pv&&engLine.pv.length){e.preventDefault();setEngWhy(o=>!o);}}} aria-label={(anaMode?"Engine's best line":"Engine line")+" - tap for what each move is for"} style={{...(anaMode?{minHeight:20,whiteSpace:'normal',overflowX:'hidden',lineHeight:1.35}:{height:20,whiteSpace:'nowrap',overflowX:'auto'}),flexShrink:0,display:'flex',alignItems:'baseline',gap:7,fontSize:'clamp(13px,2.8vw,14.5px)',overflowY:'hidden',cursor:'pointer'}} className="scroll">
               {/* #547 item (116), jobs/terminal-ply-engine-line-bare-ellipsis-2026-09-27: at a checkmate or a stalemate there is no
                   line to find, and the row used to print '0.0 …' for ever - the exact shape of a dead query (#389). It now says
                   why in words, so a bare ellipsis means only one thing: the engine has not answered yet. */}
-              {(status==='checkmate'||status==='stalemate')?(<span data-ct="rev-engline-over" style={{flex:'0 0 auto',color:'rgba(255,255,255,.62)',fontWeight:700}}>{status==='checkmate'?'Checkmate: the game is over.':'Stalemate: no legal move.'}</span>):(<>
-              {engLine&&engLine.pv&&engLine.pv.length>0&&<span data-ct="rev-engwhy-open" aria-hidden="true" style={{flex:'0 0 auto',alignSelf:'center',display:'inline-flex',alignItems:'center',justifyContent:'center',width:16,height:16,borderRadius:8,fontSize:12,fontWeight:800,color:'var(--ac2)',border:'1px solid rgba(var(--acr),.55)'}} className="ct-q"/>}{/* the '?' is CSS generated content, NOT text: every reader of this row's innerText (gate 22's leading-number checks, the eval cross-checks) must still see the evaluation first - the first draft put a text '?' here and turned gate 22 red at ply 19 and 25 */}
-              {engLine&&<b style={{flex:'0 0 auto',fontFamily:'ui-monospace,Menlo,monospace',fontWeight:800,color:engLine.cp==null?'rgba(255,255,255,.5)':(engLine.cp>=0?'#e8e8ea':'#9fb4c9')}}>{engLine.txt}</b>}
-              {engLine&&<span data-ct="rev-engline-moves" style={{...(anaMode?{flex:'1 1 0px',minWidth:0,overflowWrap:'anywhere'}:{flex:'0 0 auto'}),color:'var(--ac2)',fontWeight:700,fontFamily:'ui-monospace,Menlo,monospace'}}>{sanTx(engLine.line)||'…'}</span>}</>)}
+              {(status==='checkmate'||status==='stalemate')?(<span data-ct="rev-engline-over" style={{flex:'0 0 auto',color:lt?'#55565e':'rgba(255,255,255,.62)',fontWeight:700}}>{status==='checkmate'?'Checkmate: the game is over.':'Stalemate: no legal move.'}</span>):(<>
+              {engLine&&engLine.pv&&engLine.pv.length>0&&<span data-ct="rev-engwhy-open" aria-hidden="true" style={{flex:'0 0 auto',alignSelf:'center',display:'inline-flex',alignItems:'center',justifyContent:'center',width:16,height:16,borderRadius:8,fontSize:12,fontWeight:800,color:lt?MVB_INK.info:'var(--ac2)',border:'1px solid '+(lt?'rgba(29,79,145,.55)':'rgba(var(--acr),.55)')}} className="ct-q"/>}{/* the '?' is CSS generated content, NOT text: every reader of this row's innerText (gate 22's leading-number checks, the eval cross-checks) must still see the evaluation first - the first draft put a text '?' here and turned gate 22 red at ply 19 and 25 */}
+              {engLine&&<b style={{flex:'0 0 auto',fontFamily:'ui-monospace,Menlo,monospace',fontWeight:800,color:lt?'#15171c':engLine.cp==null?'rgba(255,255,255,.5)':(engLine.cp>=0?'#e8e8ea':'#9fb4c9')}}>{engLine.txt}</b>}
+              {engLine&&<span data-ct="rev-engline-moves" style={{...(anaMode?{flex:'1 1 0px',minWidth:0,overflowWrap:'anywhere'}:{flex:'0 0 auto'}),color:lt?MVB_INK.info:'var(--ac2)',fontWeight:700,fontFamily:'ui-monospace,Menlo,monospace'}}>{sanTx(engLine.line)||'…'}</span>}</>)}
             </MoreRow>)}
   </>);
   /* #550 answer a23 (Kunal on the Desk, B10-Q23: "Option A: the board on the left, everything else on the right";
@@ -10873,7 +10940,7 @@ function AppMain(){
 
   /* PL10: every local game starts here, and a new one takes the kept game's place (each door to it asks first). opts.keep: an online game or a
      gallery card starts, so the kept game stays; opts.gallery: and this one is never kept. */
-  const fullReset=(g=initGame(),opts)=>{keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */setGame(g);setLastMv(null);setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  const fullReset=(g=initGame(),opts)=>{keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */if(!(opts&&opts.away)){setGame(g);setLastMv(null);}/* PZ18: an online game that is made or matched while he is on a puzzle, a lesson or a review waits for him in Play */setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
 
   /* #471: the one place that decides whether a control may replace the running game.
      IT IS DELIBERATELY NOT KEYED ON `!_gameOver`. A finished game is still worth a confirm - SIT run 12
@@ -11198,11 +11265,12 @@ function AppMain(){
     const mover=game.turn;
     const applyMv=(mv)=>{
       if(playEndRef.current){setThinking(false);return;}
-      if(mv){setPlayHist(h=>[...h,game]);setGame(g=>makeMove(g,mv));setLastMv(mv);sfxMove(game,mv);const tc=timeCtrlRef.current;if(tc)setClock(c=>({...c,run:true,[mover]:c[mover]+tc.inc*1000}));}
+      const ng=mv?makeMove(game,mv):null;
+      if(mv){setPlayHist(h=>[...h,game]);setGame(ng);setLastMv(mv);sfxMove(game,mv);const tc=timeCtrlRef.current;if(tc)setClock(c=>({...c,run:true,[mover]:c[mover]+tc.inc*1000}));}
       setThinking(false);
-      if(mv&&preMvRef.current){const ng=makeMove(game,mv);const pm=preMvRef.current;const st2=getStatus(ng);
+      if(mv&&preMvRef.current){const pm=preMvRef.current;const st2=getStatus(ng);
         if(st2==='checkmate'||st2==='stalemate'||playEndRef.current){setPreMv(null);}
-        else if(ng.turn===pColor){setPreMv(null);const pmv=getLegal(ng).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));if(pmv)setTimeout(()=>{doMove(ng,pmv);},40);}
+        else if(ng.turn===pColor){setPreMv(null);const pmv=getLegal(ng).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));if(pmv)setTimeout(()=>{if(gameRef.current===ng)doMove(ng,pmv);},40);   /* PZ18 */}
       }
     };
     if(sfRef.current&&sfReadyRef.current&&cpuElo>=1320){
@@ -11460,7 +11528,9 @@ function AppMain(){
     const moves=onlineGame.moves||[];
     let g=initGame(),last=null;const hist=[];
     for(const san of moves){const mv=findMoveBySAN(g,san);if(!mv)break;hist.push(g);last=mv;g=makeMove(g,mv);}
-    setGame(g);setLastMv(last);setPlayHist(hist);{const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
+    {const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
+    if(mode!=='play')return;   /* PZ18: a move that comes while he is on a puzzle, a lesson or a review is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
+    setGame(g);setLastMv(last);setPlayHist(hist);
     UI.current={sel:null,tgts:[],drag:null,dragging:false};
     const pm=preMvRef.current;
     if(pm){
@@ -11468,11 +11538,11 @@ function AppMain(){
       else if(myColor&&g.turn===myColor){
         setPreMv(null);
         const pmv=getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
-        if(pmv)setTimeout(()=>{doMove(g,pmv);},40);
+        if(pmv)setTimeout(()=>{if(gameRef.current===g)doMove(g,pmv);},40);
       }
     }
-  },[opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
-  useEffect(()=>{if(opponent==='online'&&myColor)setFlip(myColor==='b');},[opponent,myColor,onlineGame&&onlineGame.status]);
+  },[mode,opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
+  useEffect(()=>{if(mode==='play'&&opponent==='online'&&myColor)setFlip(myColor==='b');},[mode,opponent,myColor,onlineGame&&onlineGame.status]);   /* PZ18: his side at the bottom of his game, as for the other two kinds of game: a friend who joined turned the puzzle he was on, and back from a puzzle his own game stood the puzzle's way up */
 
   // Auto-play the demo walkthrough (gentle pace so the glide can register)
   useEffect(()=>{
@@ -11536,7 +11606,7 @@ function AppMain(){
   const galOpening=(i)=>selectOpening(i,{card:1});
   /* LS17: in a lesson on the exact table the king answers from it (mateReady), worked out in slices the first time its practice is on the screen: at its start (fresh), or where a kept place
      brings it back (LS18). Until it is there the board waits, and with two pieces (a second or more) the note says so and then goes back to say. If it cannot be made, a fresh run plays the
-     lesson's one fixed line, as it did before; a kept run, which may stand anywhere, goes on with the engine (freeMove). */
+     lesson's one fixed line, as it did before; a kept run, which may stand anywhere, goes on against a king that heads for the centre (freeMove). */
   const exactReady=(op,g,say,fresh)=>{const key=(op&&op.defender==='exact'&&freeRef.current.on)?mateKey(g.board):'';if(!key||MATE[key])return;
     const tok=freeTokRef.current;freeSet({busy:true,wait:say||''});if(key.length>1)setOpenMsg(MATE_WAIT);
     mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;/* he is elsewhere: backToLesson picks it up */freeSet((t||!fresh)?{busy:false,wait:null}:FREE0);setOpenMsg((t||!fresh)?say:'');repaint();});};
@@ -11555,7 +11625,7 @@ function AppMain(){
     const op=LIB[openIdxRef.current];let g=op&&op.fen?fromFEN(op.fen):initGame();
     if(op&&!op.fen&&op.side==='b'){const mv=findMoveBySAN(g,line[0]);if(mv){g=makeMove(g,mv);setLastMv(mv);setOpenStep(1);}else setOpenStep(0);}
     else{setLastMv(null);setOpenStep(0);}
-    /* #549 item (85): a free-defender lesson's MAIN line practises against the engine; any other line keeps the script. */
+    /* #549 item (85): a free-defender lesson's MAIN line practises against a king that picks its replies; any other line keeps the script. */
     /* #550 (jobs/lessons-teach-the-finish-not-the-method-2026-09-24): so does a STAGE lesson's (op.stages), judged by stageVerdict, and the
        run opens on stage 1's goal so the learner knows what the first stretch is for. */
     const _stg=!!(op&&Array.isArray(op.stages)&&op.stages.length);
@@ -11576,7 +11646,7 @@ function AppMain(){
   // ── Puzzles ──
   const loadPuzzle=(idx)=>{
     const n=PZ.length;const i=((idx%n)+n)%n;const p=PZ[i];const g=fromFEN(p.fen);
-    finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;   /* #554 item 117: a new or reset puzzle starts its own history (and a finish still playing from the last one stops) */
+    pzFresh();
     setPuzIdx(i);setCurPuz(p);setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);{const _k='pz:'+i;pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}/* Show then Reset then play used to earn a full solve */setPuzSide(g.turn);
     setGame(g);setLastMv(null);setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
@@ -11701,7 +11771,7 @@ function AppMain(){
        either (#392: a dead search's score is as untrustworthy as its missing line). Purely additive -
        no caller before this one reads it, and the review pass at sfEvalOn's fallback is untouched. */
     sfAnaBusyRef.current=true;
-    const finish=(bm,ok)=>{if(done)return;done=true;sfAnaCbRef.current=null;sfAnaBusyRef.current=false;if(sfAnaAbortRef.current===_abort)sfAnaAbortRef.current=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,pv,dp,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
+    const finish=(bm,ok)=>{if(done)return;done=true;if(nodes)try{w.postMessage(REV_TWO_LINES);}catch(e){}sfAnaCbRef.current=null;sfAnaBusyRef.current=false;if(sfAnaAbortRef.current===_abort)sfAnaAbortRef.current=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,pv,dp,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
     const _abort=()=>finish(null,false); sfAnaAbortRef.current=_abort;
     const _ceil=depth?Math.max(20000,movetime*8):Math.max(4000,movetime*8);let _last=Date.now();
     const to=setInterval(()=>{if(Date.now()-_last>_ceil)finish(null,false);},250);
@@ -11715,7 +11785,7 @@ function AppMain(){
        close it, because the yield reads the same busy flag. Moving the assignment inside the idle callback
        means a stray message from a search we did not issue finds a null slot and is ignored (see the handler's
        own `if(!cb)return`). anaIdle's own `readyok` handling does not read this slot, so nothing else moves. */
-    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.depth!=null)dp=s.depth;if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},pv:(arr)=>{if(arr&&arr.length)pv=arr.slice(0,16);},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth+(nodes>0?' nodes '+nodes:'')):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
+    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.depth!=null)dp=s.depth;if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},pv:(arr)=>{if(arr&&arr.length)pv=arr.slice(0,16);},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(nodes>0)w.postMessage('setoption name MultiPV value 1');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth+(nodes>0?' nodes '+nodes:'')):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
   });
   // Engine's best line (principal variation) from a position; resolves an array of UCI moves or null. Lets Review play the better line out at full engine strength.
   /* #512, ANTAGONIST A's F1, VETO UPHELD: THIS FUNCTION NOW SAYS WHETHER THE ENGINE ACTUALLY ANSWERED.
@@ -11826,7 +11896,7 @@ function AppMain(){
     /* #549 item (30): `ok` says the search reached its bestmove (sfEval1's #511 contract). Every other settle - the guard, a slot that
        could not be made idle, postMessage throwing - resolves ok:false with whatever PARTIAL score had arrived, and importGame now
        searches that position's table group again instead of grading from it. */
-    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;clearInterval(to);resolve(revResult(_a,bm,ok));};
+    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;clearInterval(to);if(nodes)try{slot.w.postMessage(REV_TWO_LINES);}catch(e){}resolve(revResult(_a,bm,ok));};
     /* #375: the search is bounded by depth now, so this is only a stuck-worker guard. At 4 s it cut real searches short and stored a shallow opinion as the answer - which is how a move that walks into mate came to be called "Great".
        #549 item (30): AND IT IS A SILENCE CEILING NOW, NOT A WALL CLOCK. At 20 s of wall clock it did the same thing on a loaded machine:
        measured on the Opera Game with ten busy processes sharing the core, 28 searches abandoned, 19 of 34 positions stored at a shallower
@@ -11859,13 +11929,39 @@ function AppMain(){
     else stopIdle(slot.w,slot.S,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}run();});
   });
 
+  /* RV65: what a review found goes into his drills - at the review's end, or when he says that the account is his (these are importGame's own two merges, moved here whole). gone:
+     the Brilliants the new grading took back meanwhile */
+  const cardsTake=(caps,bril,gone)=>{
+        /* #426 antagonist B, P0-3, MEASURED: this merge is fen-keyed and used to DROP every position it
+           already held, so re-reviewing the same game left an entry captured by an older build with no `why`
+           for ever - and the ~148 mistakes already in Kunal's store are exactly the ones that produced the
+           complaint, twice. A solved card is also deleted from the queue, so there is no second chance.
+           Existing entries are now UPGRADED in place when a fresh capture of the same position carries a
+           sentence they lack. Nothing else about them is touched, so ts, last and played stay as they were. */
+        if(caps.length)setMyMistakes(prev=>{
+          const fresh=new Map(caps.map(c=>[c.fen,c]));
+          const up=prev.map(x=>{const f=fresh.get(x.fen);if(!f)return x;
+            const patch={};if(mistakeUntyped(x)&&f.typeV===MISTAKE_TYPES_V){patch.type=f.type;patch.typeV=f.typeV;}/* #555 B2 job 38 */if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
+            return Object.keys(patch).length?{...x,...patch}:x;});
+          const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
+          const changed=add.length||up.some((x,i)=>x!==prev[i]);
+          return changed?capMistakes([...add,...up],MISTAKES_CAP):prev;});   /* #548 item (132): practised first, then oldest */
+        if(gone&&gone.length){const D=new Set(gone);setMyBrilliant(prev=>{const k=prev.filter(x=>!(x&&D.has(x.fen+'|'+x.uci)));return k.length===prev.length?prev:k;});}
+        if(bril.length)setMyBrilliant(prev=>{const seen=new Set(prev.map(x=>x.fen));const add=bril.filter(c=>!seen.has(c.fen));
+          /* #550 HEX-T-08: a card already in the deck that still closes on the generic phrase takes the fresh capture's line when the same position
+             is reviewed again (the mistakes merge above does the same for a missing why); nothing else about it changes */
+          const fresh=new Map(bril.map(c=>[c.fen+'|'+c.uci,c]));let up=false;
+          const prev2=prev.map(x=>{const f=fresh.get(x.fen+'|'+x.uci);if(f&&/Hard to see, and it holds\.$/.test(x.why||'')&&f.why&&!/Hard to see, and it holds\.$/.test(f.why)){up=true;return {...x,why:f.why};}return x;});
+          return (add.length||up)?[...add,...prev2].slice(0,80):prev;});
+  };
   const importGame=async(pgnArg,meta)=>{   // batch 18 RV57: meta.paste - the text came from the paste box, so the game goes into Your games (pasteKeep)
     if(!_libReady){try{await Promise.race([libLoad(),new Promise(r=>setTimeout(r,8000))]);}catch(e){}}   /* batch 17 SP1: the opening name and the book read the lesson library */
     const text=(typeof pgnArg==='string')?pgnArg:pgnText;
     /* #554 B2: a caller that would switch to Review before the review exists (Analyze this line) passes the switch as meta.switchTo; it runs
        at once unless the game's output is cached, when it runs with the finished review, so no other Review screen paints in between. */
     const _sw=(meta&&typeof meta.switchTo==='function')?meta.switchTo:null;let _swDone=false;const _swGo=()=>{if(_sw&&!_swDone){_swDone=true;_sw();}};
-    setPgnErr('');
+    const _quiet=!!(meta&&meta.quiet);   /* RV65: a kept review counted again behind the list (sideRedo): nothing on the screen changes and no engine is started; null when its engine numbers are not kept whole */
+    if(!_quiet)setPgnErr('');
     /* #549 item (66): a set-up game starts from its [FEN] header (pgnStart); only a header that cannot be read is refused, with a
        sentence that names it. #547 refused every set-up game here, because the review could only start from the opening position. */
     const _st=pgnStart(text);
@@ -11878,7 +11974,10 @@ function AppMain(){
     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
        position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
     const _cut=pgnCut(res,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
-    if(_cut)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));
+    if(_cut&&!_quiet)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));
+    /* RV65: whose game it is, is read from the list as it is now: a review the server was asked for, or one open since before his answer, was sent off with the side the game had then */
+    if(meta&&meta.key&&!acctLoadedRef.current)await acctReady();
+    const _cp=(meta&&meta.key)?acctCopies(meta.key):[];if(_cp.length){const g=_cp[0][1];meta={...meta,userColor:gameInfo(g).userColor,acctId:g.acct?acctId(g.src,g.acct):null};}
     if(meta&&meta.paste&&!meta.deeper)meta={...meta,key:pasteKeep(text,headers,res,_st.fen||'',_cut)};   /* batch 18 RV57: listed as soon as it is read, so stopping the wait does not lose it; its review and its row share the key */
     /* batch 13 (games in progress): a review GROWING with a new move is recomputed behind the open review - no progress panel, the
        view and the move he is on kept - and is dropped if he has left that review by the time it is ready. */
@@ -11908,7 +12007,7 @@ function AppMain(){
             await importGame(text,{...meta,live:{...meta.live,grow:true}});}
         }finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;setNewRun(r=>(r&&r.url===_url)?null:r);}
         return;}}
-    if(!_grow)stopDeep();   /* #553: any other review, or a second deeper pick, stops a deeper pass still running */
+    if(!_grow&&!_quiet)stopDeep();   /* #553: any other review, or a second deeper pick, stops a deeper pass still running */
     /* #554 B2 (jobs/re-analysing-an-already-analysed-line-flashes-the-wait-screen-before-the-review-2026-11-25): a game whose engine output is
        already cached at the level asked for (or deeper - the same test the review makes below to take the cache path) has nothing to wait
        for, so the waiting screen is not shown: measured on the lead head 2657a0e44de7, a cached game opened from the games list painted the
@@ -11920,17 +12019,17 @@ function AppMain(){
          left to search is at most two of the review's table groups (REV_TBLK positions each, the group holding the first new position searched
          whole from its cleared start), a second or two of engine time: no waiting screen, the review comes up in one step when it is ready. */
       const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK<=2*REV_TBLK)return true;}catch(e){}return false;})();
-    if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
-    if(_cachedNow)setAnaFail(null);else _swGo();
+    if(_quiet){}else if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
+    if(_quiet){}else if(_cachedNow)setAnaFail(null);else _swGo();
     await new Promise(r=>setTimeout(r,30));
     /* #550 a32: THE ANALYSIS RUNS INSIDE ONE try. Before this, anything that threw in here - or a table group that failed on every
        engine after all its retries (it was stored from a partial or static score and the review shown as if it were whole) - left the
        player on "Analyzing your game" for ever, or on a review graded by a different engine with nothing said. Now both end on the
        failure panel: "The review stopped before it finished." with Try again (the same game, from the start) and Back to games. */
     const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;if(_grow)growStopRef.current=_anaStop;   /* RV46 part 2: a growth can be stopped when he swipes to another game (stopGrow) */
-    const _main=!_deep&&!_grow;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
+    const _main=!_deep&&!_grow&&!_quiet;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
     if(_main){anaMetaRef.current=meta||null;anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setRevReady(null);revFlipPendRef.current=null;}
-    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
+    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else if(!_quiet)setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
     try{
     /* #549 item (30), jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04: WHICH GRADER REVIEWS THE GAME MUST NOT
        DEPEND ON HOW BUSY THE PHONE IS. This read `sfReadyRef.current?await ensureAna():false`: if the play worker had not answered readyok
@@ -11951,7 +12050,7 @@ function AppMain(){
     if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */
     const _ev1=(fen,mt,d,f,nn)=>sfEval1(fen,mt,d+_dx,f,nn);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
     const _ckEarly=_ckOf(_lv);
-    const _c0=evalCacheAll(_gb)[_ckEarly];
+    const _c0=evalCacheAll(_gb)[_ckEarly];if(_quiet&&!(_c0&&evCacheWhole(_c0,res.plies.length,res.positions)))return null;
     const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
     if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: stopped while the engine was loading */
     const _eng={path:useSF?'pool':'builtin',workers:0,retried:0,abandoned:0,cached:false,level:_lv,depth:16+_dx};   // #549 item (30): how this review was computed, for the harness (review.engine)
@@ -11979,11 +12078,13 @@ function AppMain(){
          the moves it touches graded afresh. */
       let _ag=null,_prs0=null;const _prs=()=>_prs0||(_prs0=revPairs(res,{evW,ev2W,bU,aU},_ag));
       const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=revGradePly(res,_prs(),i,MISSED_BRIL,_qOn?{quick:null,kept:_q16}:null));
-      const _lookAgain=async(run)=>{const r=await revLookAgain(res,_prs(),_gr,_ag&&_ag.p,run,16+_dx);_ag=r.ag;_prs0=null;_eng.again={slips:r.alone,searched:r.searched,moved:_ag.i.length};
+      const _lookAgain=async(run)=>{const A=_prs(),z=await revEndLook(res,A,run);   /* RV73: the last position with one legal move first; the moves it changes, and the one after each, are graded afresh */
+        if(z){_ag={i:[],p:(_ag&&_ag.p)||{},e:z};_prs0=null;const B=_prs();for(let k=0;k<N;k++)if(A.P[k].bf!==B.P[k].bf||A.P[k].af!==B.P[k].af||A.P[k].b!==B.P[k].b)_grC[k]=_grC[k+1]=undefined;}
+        const r=await revLookAgain(res,_prs(),_gr,_ag&&_ag.p,run,16+_dx);_ag=r.ag;_prs0=null;_eng.again={slips:r.alone,searched:r.searched,moved:_ag.i.length};
         const F=_prs().F;for(const i of _ag.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++)_grC[k]=undefined;return r.searched;};   /* the slip, a forced reply after it and the next move (it reads what the slip cost) are graded again; the rest keep theirs */
       /* the lines a slip's sheet and threat are read from: its own second look's when it had one */
-      const _postL=(i)=>{const X=_prs(),x=X.P[i];return x.deep?x.pv1:revLineAt(res,X,pvU,i+1);},_preL=(i)=>{const X=_prs(),x=X.P[i];return x.deep?x.pv:x.held?[x.b].concat(_postL(i)||[]):revLineAt(res,X,pvU,i);},
-        _repU=(i)=>{const X=_prs(),x=X.P[i];return x.deep?((x.pv1&&x.pv1[0])||null):X.F[i+1]?_moveU(res.plies[i+1].move):bU[i+1];};
+      const _postL=(i)=>{const X=_prs(),x=X.P[i];return x.pv1!==undefined?x.pv1:revLineAt(res,X,pvU,i+1);},_preL=(i)=>{const X=_prs(),x=X.P[i];return x.pv!==undefined?x.pv:x.held?[x.b].concat(_postL(i)||[]):revLineAt(res,X,pvU,i);},
+        _repU=(i)=>{const X=_prs(),x=X.P[i];return x.pv1!==undefined?(x.pv1[0]||null):X.F[i+1]?_moveU(res.plies[i+1].move):bU[i+1];};
       const _qStep=async(kept,grp)=>{if(_lv<=0)return false;const want=revQ16Want(N,_gr);const st={want:want.length,quick:0,kept:0,searched:0,none:0};_eng.q16=st;if(!want.length)return false;
         let Q=null;try{Q=revQuickOf(evalCacheAll(_gb)[_ckOf(0)],N,res.positions);}catch(e){Q=null;}
         let fresh=false;
@@ -12008,7 +12109,7 @@ function AppMain(){
            kept (the grades do not move); what it lacks is the engine's LINES, so the positions around each slip (the move's before and after)
            are searched once on the pool at the review's depth, then each slip's null-move threat, and the lines are cached with the entry -
            the next open reads them. Only the slips: about three searches each. A search that does not finish leaves that slip with no sheet. */
-        if(!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
+        if(!_quiet&&!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
           const slips=[];for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}
             if(/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))slips.push(i);}
           const sl=slips.length?(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead):[];
@@ -12103,8 +12204,9 @@ function AppMain(){
         const _okR=(r)=>!!(r&&r.ok);
         let _anaQ=Promise.resolve();
         const _onAna=(fn)=>{const p=_anaQ.then(fn,fn);_anaQ=p.catch(()=>{});return p;};
-        const _fen=(i)=>toFEN(res.positions[i]);
+        const _fen=(i)=>i.fen||toFEN(res.positions[i]);   /* a position of the game by its number, or one of its own (revAt) */
         const _try=async(ev,g0,g1,last)=>{const rs=[];for(let i=g0;i<=g1;i++){if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}/* #550 A3-5: a stopped review starts no further search - its zombie workers would otherwise abort the next run's sfEval1 */const r=await ev(i,i===g0);if(!_okR(r)&&!last)return null;if(_main&&!_anaStop.on)setAnaCur(i);/* #553: the waiting screen's board shows each position as its search ends */rs.push(r);}return rs;};
+        const _sm={n:0,t:0};   /* RV52: how long this review's searches take, for the waiting screen's last part (_tail) */
         const _group=async(ev,g0,g1)=>{
           for(let a=0;a<2;a++){if(a){_eng.retried++;await new Promise(r=>setTimeout(r,800));}const rs=await _try(ev,g0,g1,false);if(rs)return rs;}
           for(let a=0;a<3;a++){_eng.retried++;const rs=await _onAna(()=>_try((i,f)=>_ev1(_fen(i),MT,16,f),g0,g1,false));if(rs)return rs;await new Promise(r=>setTimeout(r,800<<a));}
@@ -12124,7 +12226,7 @@ function AppMain(){
            (_inF, per group in flight); a group that is searched again starts its count again, and the shown count never goes back (_pTop). */
         const _inF={};let _pTop=0;const _pNow=()=>{let x=done;for(const k in _inF)x+=_inF[k];const f=x/(N+1);if(f>_pTop)_pTop=f;_setP(_pTop*REV_FIRST_SHARE);};
         const _block=async(ev0,lo,hi)=>{for(let g=lo;g<=hi;g+=_TBLK){if(_anaStop.on)return;const g1=Math.min(hi,g+_TBLK-1);
-          const ev=(i,f)=>{if(i===g)_inF[g]=0;return Promise.resolve(ev0(i,f)).then(r=>{if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
+          const ev=(i,f)=>{if(i===g)_inF[g]=0;const _a=Date.now();return Promise.resolve(ev0(i,f)).then(r=>{_sm.n++;_sm.t+=Date.now()-_a;if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
           {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_pNow();continue;}}   /* batch 17 RV2: taken whole from the shorter review */
           const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */delete _inF[g];for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}
           if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp,_gb);}
@@ -12167,15 +12269,29 @@ function AppMain(){
         }
       }catch(e){}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
-      /* RV52, step 2: the scores that stand alone searched again REV_AGAIN_DX plies deeper, each from a cleared table, across the pool's workers (else on the
-         analysis worker) - so the answer does not depend on how many there are. */
+      /* the threat after slip i's reply, one null-move search (the note at the threats, below): the question, null where there is none, and its answer. One that fails twice on its engine is
+         asked once of the analysis worker (RV52: it used to fall back through _group, which searched position 0 there and kept that line as the slip's threat). */
+      const _thrQ=(i)=>{if(thU[i]||!_preL(i)||!_postL(i))return null;let g=null;try{g=_gr(i);}catch(e){}if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))return null;
+        const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)return null;
+        const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';return isInCheck(g3.board,M)?null:{i,rp,nf:toFEN({...g3,turn:Ot,ep:null})};};
+      const _byAna=(nf)=>_onAna(()=>_ev1(nf,MT,16,true)),_thrA=async(t,ev)=>{let r3=null;for(let a=0;a<3&&!_okR(r3)&&!_anaStop.on;a++){if(a)_eng.retried++;try{r3=await (a<2?ev:_byAna)(t.nf);}catch(e){r3=null;}}
+        if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[t.i]={rep:fxU(t.rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};_tick(1);};
+      /* RV52: THE LAST PART OF THE REVIEW, for the waiting screen: the doubtful scores (a deeper search takes about four threats' time) and one threat a slip. The bar moves through it, where
+         it stood at 100% until now, and the words say what is going on when it will last long enough to read them (REV_TAIL_MS). */
+      const _tail=(()=>{let q=0,t=0;try{const k=(_ag&&_ag.p)||{};q=revAgainAsk(res,_prs(),_gr).p.filter(p=>!k[p]).length;for(let i=0;i<N;i++)if(_thrQ(i))t++;if(!(_ag&&_ag.e)&&revAt(res,N).mv.length)t++;}catch(e){}
+        return {n:4*q+t,d:0,ms:(_sm.n?_sm.t/_sm.n:0)*Math.max(q?4:0,(4*q+t)/Math.max(1,_slots.length))};})();
+      const _tick=(u)=>{_tail.d+=u;if(_tail.n&&!_anaStop.on)_setP(REV_FIRST_SHARE+(1-REV_FIRST_SHARE)*Math.min(1,_tail.d/_tail.n));};
+      if(_main&&!_anaStop.on&&_tail.ms>=REV_TAIL_MS)setAnaAgain(true);
+      /* RV52, step 2: the doubtful scores searched again REV_AGAIN_DX plies deeper, each from a cleared table, across the pool's workers (else on the analysis worker) -
+         so the answer does not depend on how many there are. The engines with none of them take the threats of the slips this look cannot touch meanwhile. */
       try{const _sl5=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
-        await _lookAgain(async(ps,rd)=>{const got={},p0=rd?0.97:REV_FIRST_SHARE,p1=rd?1:0.97;let k=0,dn=0;if(_main&&!_anaStop.on)setAnaAgain(true);
-          const one=async(ev)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;try{r=await ev(q);}catch(e){r=null;}got[q]=r;dn++;if(!_anaStop.on)_setP(p0+(p1-p0)*dn/ps.length);}};
-          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]))));else await one((q)=>_onAna(()=>_ev1(_fen(q),MT,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv])));return got;});
+        await _lookAgain(async(ps,slips,own)=>{const got={};let k=0,dn=0;const at=(q)=>{const a=revAt(res,q);return a.mv.length?a:q;};   /* own: the last position past its only move, at the review's own depth (RV73) */
+          const X=_prs(),t=new Set(),free=[];for(const i of slips)for(let j=i;j<=revAfter(X.F,N,i);j++)t.add(j);if(_sl5.length>1)for(let i=0;i<N;i++){const q=t.has(i)?null:_thrQ(i);if(q)free.push(q);}
+          const one=async(ev,th)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;try{r=await ev(at(q));}catch(e){r=null;}got[q]=r;dn++;_tick(own?1:4);}
+            while(th&&dn<ps.length&&free.length&&!_anaStop.on)await _thrA(free.shift(),th);};
+          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>own?sfEvalOn(sl,_fen(q),MT,true,_dx):sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]),(nf)=>sfEvalOn(sl,nf,MT,true,_dx))));else await one((q)=>_onAna(()=>own?_ev1(_fen(q),MT,16,true):_ev1(_fen(q),MT,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv])));return got;});
       }catch(e){if(e&&e.ctStop)throw e;}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
-      _setP(1);
       /* BR10: a deeper review's candidate Brilliants are searched at the Quick depth (see _qStep), on a pool worker or else the analysis worker:
          the run of positions one after another, the first from a cleared table, tried twice. Its own loop and not _group, so the waiting
          screen's board and the review's retry and abandon counts are left alone. A run that does not finish leaves that move graded on the
@@ -12195,14 +12311,14 @@ function AppMain(){
          reply played) is searched once more with the replying side to move AGAIN - a null-move search - and its line and score are the
          sheet's threat. One search per slip, on a fresh table, at the review's own depth; a search that does not finish leaves that slip
          with no threat (and so no threat sentence), never a partial one. */
-      try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
-        for(let i=0;i<N;i++){if(thU[i]||!_preL(i)||!_postL(i))continue;let g=null;try{g=_gr(i);}catch(e){}
-          const _L=g&&g.cls&&g.cls.label;if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(_L||''))continue;
-          const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)continue;
-          const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(isInCheck(g3.board,M))continue;const nf=toFEN({...g3,turn:Ot,ep:null});
-          let r3=null;try{r3=(await _group(_sl3.length?((j,f)=>sfEvalOn(_sl3[0],nf,MT,true,_dx)):((j,f)=>_onAna(()=>_ev1(nf,MT,16,true))),0,0))[0];}catch(e){if(e&&e.ctStop)throw e;r3=null;}
-          if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}
+      /* RV52 (batch 18): THE POOL'S ENGINES SHARE THESE SEARCHES. They ran one after another on one of the three while the other two stood idle, 10 to 20 a game; shared, they give back on
+         his phone about what the second look takes. Each is from a cleared table, so it does not matter which engine answers, or when. */
+      try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead),want=[];for(let i=0;i<N;i++){const q=_thrQ(i);if(q)want.push(q);}
+        const share=async(ev)=>{while(want.length&&!_anaStop.on)await _thrA(want.shift(),ev);};
+        if(_sl3.length)await Promise.all(_sl3.map(sl=>share((nf)=>sfEvalOn(sl,nf,MT,true,_dx))));else await share(_byAna);
       }catch(e){if(e&&e.ctStop)throw e;}
+      if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
+      _setP(1);
       if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1,...(Object.keys(_q16).length?{q16:_q16}:{}),...(_ag?{ag:_ag}:{})/* RV52 */},_gb);anaPartDrop(_ck,_gb);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
       }
       /* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec 2026; jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04):
@@ -12216,16 +12332,16 @@ function AppMain(){
       try{const FX_D2=4;const _c2=evalCacheGet(_ck,_gb);if(_c2&&_c2.d2U&&typeof _c2.d2U==='object')Object.assign(d2U,_c2.d2U);
         const want=[];for(let i=0;i<N;i++){if(d2U[i]!==undefined||!Array.isArray(pvU[i])||!pvU[i][0])continue;let g=null;try{g=_gr(i);}catch(e){}
           const _L=(g&&(GRADES2?(g.cls&&g.cls.label):(g.sel||(g.cls&&g.cls.label))))||'';if(!/^(Mistake|Blunder)$/.test(_L))continue;
-          if(_prs().P[i].deep)continue;   /* RV52: its sheet's line is the deeper one and the first search's is the other depth (below) - no third search */
+          if(_prs().P[i].da)continue;   /* RV52: the position before it was searched deeper already: its sheet's line is that one and the first search's is the other depth (below) - no third search */
           const L1=fxLine(res.positions[i],pvU[i]);if(L1.mate||Math.abs(evW[i])>=90000||!(L1.net>=1))continue;want.push(i);}
-        if(want.length&&!_anaStop.on){const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);let k=0,_new=0;
+        if(want.length&&!_anaStop.on&&!_quiet){const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);let k=0,_new=0;
           const deeper=async(slot)=>{while(k<want.length&&!_anaStop.on){const i=want[k++];try{const pos=res.positions[i];const bm=uciToMove(pos,pvU[i][0]);if(!bm)continue;
               const r=await sfEvalOn(slot,toFEN(makeMove(pos,bm)),2000,true,_dx+FX_D2);
               if(r&&r.ok&&Array.isArray(r.pv)){d2U[i]=[pvU[i][0],...r.pv.slice(0,15)];_new++;}}catch(e){}}};
           if(sl.length)await Promise.all(sl.map(deeper));
           if(_new&&!_anaStop.on){const c=evalCacheGet(_ck,_gb);if(c)evalCacheSet(_ck,{...c,d2U},_gb);}}
       }catch(e){if(e&&e.ctStop)throw e;}
-      poolClose();
+      if(!_quiet)poolClose();
       for(let i=0;i<N;i++){const g=_gr(i),x=_prs().P[i];out.push(x.held?{...g,hold:{cpW:x.bf,pv:(_preL(i)||[]).slice(0,16)}}:g);}   /* RV52: hold - the move that holds, for the three cards of the position before it */
       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
       /* #555 B2y (gate 147 TC-R439): the sheets are built six plies to a task - each sheet plays three engine lines of up to 16 plies (about
@@ -12233,7 +12349,7 @@ function AppMain(){
          MessageChannel turn, not a timer, so a review left running in a hidden tab is not held to the browser's background timer rate. Nothing
          here reads state outside this review's own arrays, so the sheets are the same ones. */
       const _yield=()=>new Promise(r=>{try{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r();};c.port2.postMessage(0);}catch(e){setTimeout(r,0);}});
-      for(let i=0;i<N;i++){if(i%6===0)await _yield();try{const _p=_preL(i),_q=_postL(i),_x=_prs().P[i];if(!_p||!_q)continue;const t=thU[i];const _2=_x.deep?((pvU[i]&&pvU[i][0]===_p[0])?pvU[i]:null):(d2U[i]||null);   /* RV52: the move's own two scores and lines; a slip looked at again names a material win only when its first search found the same move too */
+      for(let i=0;i<N;i++){if(i%6===0)await _yield();try{const _p=_preL(i),_q=_postL(i),_x=_prs().P[i];if(!_p||!_q)continue;const t=thU[i];const _2=_x.da?((pvU[i]&&pvU[i][0]===_p[0])?pvU[i]:false):(d2U[i]||null);   /* RV52: the move's own two scores and lines; a slip looked at again names a material win only when its first search found the same move too */
         const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:_p,cpW:_x.bf},post:{pv:_q,cpW:_x.af},rep:t?t.rep:null,thr:t||null,pre2:_2});if(F)out[i].fx=F;}catch(e){}}
       // #357 done in a second pass because the line reads FORWARD from each move, so the whole
       // array has to exist first. Only the classes that are worth a demonstration carry one.
@@ -12278,8 +12394,7 @@ function AppMain(){
         const _evB=evalPawns(res.positions[i]);
         // #440: same ladder on the fallback engine. This is the #375 rule - a code path the DEVICE
         // chooses is covered or the gate is not a gate - so the drop is computed here too, not only above.
-        const _wd2=winDrop(bestVal,actualVal,mover);
-        const _ma2=moveAcc(_wd2);
+        const _wd2=winDrop(bestVal,actualVal,mover),_ac2=accCost(bestVal,actualVal,mover);
         const _nbF=nextBestW(bestVal,scored[1]?scored[1].v:null,!!actual&&actual===scored[0]);   // #549 item (28): as in analyzeGameCounts
         const _g=brilliantGate(res.positions[i],pl,Math.round(loss),_evA,_evB,_nbF==null?null:Math.max(-99,Math.min(99,_nbF/100)),undefined,{lossWin:_wd2,playedIsBest:!!actual&&actual===scored[0],positions:res.positions,i});
         /* #491: THE MATE RULE REACHES THIS SITE TOO, and until antagonist A measured it, it did not.
@@ -12298,7 +12413,7 @@ function AppMain(){
         // #549 item (29): the missed brilliant on this engine too (the #375 rule: a path the device chooses is covered). The best move's
         // eval after is read the way this site reads a played move's (the static eval of the position it leaves); its next best is scored[1].
         let _mbF=null;if(MISSED_BRIL&&_bMv2&&!_g.ok){let _evAB=null;try{_evAB=evalPawns(makeMove(res.positions[i],_bMv2));}catch(e){}const _g2=_evAB==null?null:missedBrilliant(res.positions[i],_bMv2,_evAB,_evB,scored[1]?Math.max(-99,Math.min(99,scored[1].v/100)):null,undefined,{positions:res.positions,i});if(_g2)_mbF={san:bestSan,move:_bMv2,gate:_g2};}
-        out.push({loss:Math.round(loss),wdrop:_wd2,macc:_ma2,sel:classifyByLoss(loss),cls:_cls,bestSan,bestMove:_bMv2,evalAfter:_evA,evalBefore:_evB,gate:_g,mbril:_mbF});
+        out.push({loss:Math.round(loss),wdrop:_wd2,acost:_ac2,sel:classifyByLoss(loss),cls:_cls,bestSan,bestMove:_bMv2,evalAfter:_evA,evalBefore:_evB,gate:_g,mbril:_mbF});
         if(i%2===0){_setP((i+1)/res.plies.length);if(_main)setAnaCur(i+1);await new Promise(r=>setTimeout(r,0));if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}}
       }
     }
@@ -12313,8 +12428,8 @@ function AppMain(){
       // silently erasing the pill. A later review that finds the brilliant again clears the note.
       const _prev=glStats()[meta.key];
       let _was=null;
-      if(_prev){if((_prev.bril||0)>bril)_was=_prev.bril||0;else if(_prev.was!=null&&(_prev.bril||0)===bril)_was=_prev.was;}
-      recordGameStats(meta.key,{bril,great,inacc,mist,blun,obril,src:'review',engine:useSF?'sf':'fallback',dp:useSF?_lv:0 /* batch 13: the level this tally was graded at */,...(_was!=null?{was:_was}:{})});
+      if(_prev&&!sideOff(meta.key,uc)){if((_prev.bril||0)>bril)_was=_prev.bril||0;else if(_prev.was!=null&&(_prev.bril||0)===bril)_was=_prev.was;}
+      recordGameStats(meta.key,{bril,great,inacc,mist,blun,obril,...(uc?{sd:uc}:{})/* RV65: whose moves were counted */,src:'review',engine:useSF?'sf':'fallback',dp:useSF?_lv:0 /* batch 13: the level this tally was graded at */,...(_was!=null?{was:_was}:{})});
     }
     const playedSans=res.positions.slice(0,res.plies.length).map((pos,i)=>toSAN(pos,res.plies[i].move,applyMove(pos.board,res.plies[i].move)));
     const openingName=nameOpening(playedSans,res.positions.slice(0,OPEN_PLIES+1).map(bookLabel),_st.game?[]:undefined);   // #549 item (66): a set-up game has no book moves; PL13: it is called what the position it starts from, or comes to, is called
@@ -12322,7 +12437,7 @@ function AppMain(){
     try{
       const uc2=meta&&meta.userColor;
       const _notMine=acctNotMine(meta&&meta.acctId);   // #547 item (79): an account he marked not his feeds neither pool
-      if(uc2&&!_notMine){
+      const _cards=async(uc2)=>{   // RV65: the cards of one side
         const caps=[],bril=[];
         const lastOf=(j)=>{if(j<=0||!res.plies[j-1])return null;const lm=res.plies[j-1].move;return {fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc};};
         for(let i=0;i<out.length;i++){
@@ -12378,12 +12493,6 @@ function AppMain(){
             bril.push({fen:toFEN(res.positions[i]),uci:u,label:'Brilliant',ts:Date.now(),last:lastOf(i),why:_why,no:Math.floor((_pb+i)/2)+1/* final-read antagonist A veto: brilliant cards carry their move number too */,_o:out[i],_mc:mc/* #550 HEX-T-08: dropped before the card is stored */});
           }
         }
-        /* #426 antagonist B, P0-3, MEASURED: this merge is fen-keyed and used to DROP every position it
-           already held, so re-reviewing the same game left an entry captured by an older build with no `why`
-           for ever - and the ~148 mistakes already in Kunal's store are exactly the ones that produced the
-           complaint, twice. A solved card is also deleted from the queue, so there is no second chance.
-           Existing entries are now UPGRADED in place when a fresh capture of the same position carries a
-           sentence they lack. Nothing else about them is touched, so ts, last and played stay as they were. */
         /* #548 item (125): each new card carries the next two or three moves of the better line, from a short engine search on the
            card's own position (the line starts with the better move; bestLineTail formats what follows it). Bounded: 12 cards, 300ms
            each, only with the analysis engine up - a card without a line simply shows none. */
@@ -12391,46 +12500,41 @@ function AppMain(){
            engine's reply. Searching the card's position instead (#548) let a fresh search prefer a DIFFERENT move - measured on gate 51's
            fixture, 15...Qxd7 (e6d7) came back as f6d7 at 300ms and at 900ms, twice - and bestLineTail's own guard then dropped the card's
            line, so 1 of 2 cards carried none. Every card whose better move leaves a legal reply now gets its continuation. */
-        if(caps.length&&useSF&&sfAnaReadyRef.current){for(const c of caps.slice(0,12)){try{
+        if(caps.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of caps.slice(0,12)){try{
           const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;const fa=toFEN(makeMove(g0,m0));
           const tail=async(ms)=>{const pv=await sfBestLine(fa,ms);return pv&&pv.length?bestLineTail(c.fen,[c.uci,...pv],3,c.no,c.uci):'';};
           let t=await tail(300);if(!t)t=await tail(900);/* a 300ms pv can stop after one reply; one longer try */if(t)c.line=t;}catch(e){}}}
         /* #550 HEX-T-08: a Brilliant card whose sentence would close on "Hard to see, and it holds." gets the line that follows the capture
            instead, from one 700ms search (the review's own sacRun budget) on the position after the capture brilTaker names. Bounded like the
            mistake cards above: 12 cards, the analysis engine up; a card whose search gives no real answer keeps the sentence it had. */
-        if(bril.length&&useSF&&sfAnaReadyRef.current){for(const c of bril.slice(0,12)){try{
+        if(bril.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of bril.slice(0,12)){try{
           if(!c._o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,c._o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(o)=>{ok=o;});
           const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilCardWhy(c._o,c._mc,rt,{pos:g0,move:m0});}catch(e){}}}
         for(const c of bril){delete c._o;delete c._mc;}
-        if(caps.length)setMyMistakes(prev=>{
-          const fresh=new Map(caps.map(c=>[c.fen,c]));
-          const up=prev.map(x=>{const f=fresh.get(x.fen);if(!f)return x;
-            const patch={};if(mistakeUntyped(x)&&f.typeV===MISTAKE_TYPES_V){patch.type=f.type;patch.typeV=f.typeV;}/* #555 B2 job 38 */if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
-            return Object.keys(patch).length?{...x,...patch}:x;});
-          const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
-          const changed=add.length||up.some((x,i)=>x!==prev[i]);
-          return changed?capMistakes([...add,...up],MISTAKES_CAP):prev;});   /* #548 item (132): practised first, then oldest */
+        return [caps,bril];};
+      /* RV65: the listed accounts this game belongs to, the one it is shown for first, each with its side. His own side feeds his drills. When none is his yet, each account he has not
+         answered about keeps its own side's cards until he does; the answer may come while the engine writes their lines, so it is read again after them. */
+      const _who=_cp.length?_cp.map(([id,g])=>[id,acctSide(g,id)]):[[meta&&meta.acctId,uc2]];
+      if(uc2&&_notMine)for(const [id,sd] of _who){if(!sd||!acctAsked(id))continue;const [m,b]=await _cards(sd);if(acctAsked(id))acctWaitPut(id,m,b);else if(!acctNotMine(id))cardsTake(m,b);}
+      if(uc2&&!_notMine){
+        const [caps,bril]=await _cards(uc2);
         /* BR14: this review has just graded his moves by the rule now, so a card of a move he played here that only offered a trade leaves the drill with its Brilliant (brilTradeCard) */
         {const _hf=new Set();for(let i=0;i<out.length;i++)if(res.positions[i]&&res.positions[i].turn===uc2)_hf.add(toFEN(res.positions[i]));
           setMyBrilliant(prev=>{const k=prev.filter(x=>!(x&&!x.missed&&_hf.has(x.fen)&&brilTradeCard(x)));return k.length===prev.length?prev:k;});}
-        if(bril.length)setMyBrilliant(prev=>{const seen=new Set(prev.map(x=>x.fen));const add=bril.filter(c=>!seen.has(c.fen));
-          /* #550 HEX-T-08: a card already in the deck that still closes on the generic phrase takes the fresh capture's line when the same position
-             is reviewed again (the mistakes merge above does the same for a missing why); nothing else about it changes */
-          const fresh=new Map(bril.map(c=>[c.fen+'|'+c.uci,c]));let up=false;
-          const prev2=prev.map(x=>{const f=fresh.get(x.fen+'|'+x.uci);if(f&&/Hard to see, and it holds\.$/.test(x.why||'')&&f.why&&!/Hard to see, and it holds\.$/.test(f.why)){up=true;return {...x,why:f.why};}return x;});
-          return (add.length||up)?[...add,...prev2].slice(0,80):prev;});
-      }else if(uc2&&_notMine&&BRIL_LIB){
+        cardsTake(caps,bril);
+      }
+      if(uc2&&BRIL_LIB)for(const [id,sd] of _who){if(!sd||!acctNotMine(id))continue;   // RV65: also when the game is shown from his own side - the player he follows had the other one
         /* batch 13 q4 (his Desk answer, 19 Nov): a game of a player he follows - an account he marked not his - keeps THAT player's Brilliant
            moves for the followed players' shelf of the library, never for his own pools */
-        const fc=followBrilCards(out,res.positions,res.plies,uc2,meta.acctId,_pb);
+        const fc=followBrilCards(out,res.positions,res.plies,sd,id,_pb);
         /* the same refutation line his own cards get (#550 HEX-T-08, above): a card that would close on the generic phrase takes the line after the capture */
-        if(fc.length&&useSF&&sfAnaReadyRef.current){for(const c of fc.slice(0,12)){try{const o=out[c._i];
+        if(fc.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of fc.slice(0,12)){try{const o=out[c._i];
           if(!o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(x)=>{ok=x;});
-          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilWhyOf(brilCardWhy(o,uc2,rt,{pos:g0,move:m0}),c.who);}catch(e){}}}
+          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilWhyOf(brilCardWhy(o,sd,rt,{pos:g0,move:m0}),c.who);}catch(e){}}}
         for(const c of fc)delete c._i;
         if(fc.length)setFollowBril(prev=>followBrilMerge(prev,fc));
       }
@@ -12440,9 +12544,8 @@ function AppMain(){
       const uc=meta.userColor;let best=0,grt=0;out.forEach((o,i)=>{if(uc&&res.positions[i].turn!==uc)return;const E=effLabel(o.cls,i,bookN);if(E==='Best')best++;else if(E==='Great')grt++;});
       recordGameStats(meta.key,{...glStats()[meta.key],best,grt});
     }
-    const _sideStats=(side)=>{const c={};GRADE_LADDER.forEach(g=>{c[g[0]]=0;});   /* #549 item (1): the buckets come from the one ladder, not a hand-typed list */let sl=0,n=0;const _accs=[],_idxs=[];/* #440: the game's Win% series from WHITE's point of view at every position, length plies+1. It is the
-   input to the volatility weighting, and it spans the WHOLE game rather than one side's moves, because a
-   move's weight comes from how sharp the position was, which both players share. */const _winsW=out.length?[winPct((out[0].evalBefore||0)*100)].concat(out.map(o=>winPct((o.evalAfter||0)*100))):[];out.forEach((o,i)=>{const mc=res.positions[i].turn;if(mc!==side)return;const L=effLabel(o.cls,i,bookN);if(L==='Book'){c.Book++;return;}if(Object.prototype.hasOwnProperty.call(c,L))c[L]++;sl+=Math.max(0,o.loss||0);n++;_accs.push(typeof o.macc==='number'?o.macc:moveAcc(o.wdrop||0));_idxs.push(i);});const acpl=n?sl/n:0;
+    if(_quiet)return true;
+    const _sideStats=(side)=>{const c={};GRADE_LADDER.forEach(g=>{c[g[0]]=0;});   /* #549 item (1): the buckets come from the one ladder, not a hand-typed list */let sl=0,n=0;const _mv=[];out.forEach((o,i)=>{const mc=res.positions[i].turn;if(mc!==side)return;const L=effLabel(o.cls,i,bookN);if(L==='Book'){c.Book++;return;}if(Object.prototype.hasOwnProperty.call(c,L))c[L]++;sl+=Math.max(0,o.loss||0);n++;_mv.push(o);});const acpl=n?sl/n:0;
     /* #491 R45 RESOLUTION, and the two halves of this line were built four days apart by two runs that
        could not see each other. #440 (this pile) replaced the ACCURACY aggregation; #464 (already on main)
        replaced the BOOK REASSIGNMENT with effLabel, the one definition of "the grade this ply is presented
@@ -12452,17 +12555,9 @@ function AppMain(){
        pile wholesale would have silently reverted #464 and brought that navigation defect back, which is
        exactly the shape R45 exists to catch. Both are kept: effLabel for the label question, gameAcc for
        the accuracy question. */
-    /* #440 piece 2, the half Kunal took over the recommendation: accuracy is no longer an exponential
-       decay on AVERAGE CENTIPAWN LOSS (100*exp(-acpl/300)). It is Lichess's published aggregation of the
-       per-move accuracies, which are themselves keyed to the win-percentage drop - so the same position
-       term that fixed the labels fixes this number too, and a long lost endgame stops being charged for
-       every move played after the game was already decided.
-       acpl IS STILL COMPUTED AND STILL RETURNED: it remains a true statement about the game and callers
-       read it. It is simply no longer what accuracy is derived from.
-       THE 15 AND 99.5 CLAMP IS DELIBERATELY KEPT. It is the existing display contract and the reason the
-       rating line has a structural ceiling of 1986 (measured by the benchmark lane); moving it would be a
-       second product change nobody asked for, so it stays and is named under notChecked instead. */
-    const _ga=gameAcc(_winsW,_accs,_idxs);
+    /* RV66: the accuracy is gameAcc over this side's moves outside the book, from the review's own numbers, worked out each time the review opens - so a review stored before, or made on the
+       server, shows it without a new search. The 15 and 99.5 it is held between are the display's own. acpl is still returned: callers read it. */
+    const _ga=gameAcc(_mv,c.Book);
     const acc=Math.max(15,Math.min(99.5,_ga==null?100:_ga));
     /* #547 item (186): the accuracy-derived `rating` this returned was rendered nowhere after #429 - dropped. */
     return {counts:c,moves:n,acpl:Math.round(acpl),accuracy:Math.round(acc*10)/10};};
@@ -12499,6 +12594,7 @@ function AppMain(){
     {const _at=_liveLast?((meta.live.at!=null)?Math.max(0,Math.min(meta.live.at,_rv.plies.length)):_rv.plies.length):0;if(_bd)_bd.ply=_at;else setPly(_at);}/* RV46 part 2: a game he swiped back to opens at the move he left it on (live.at); otherwise RV37's last move */{const _rf=!!(meta&&meta.userColor==='b');if(_swNow||(modeRef.current==='analyze'&&!homeScreenRef.current&&!_bd)){revFlipPendRef.current=null;setFlip(_rf);}else revFlipPendRef.current=_rf;}/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */setAnalyzing(false);analyzingRef.current=false;/* RV46 part 2, found by gate 427: a review that came up in one step from the store (_cachedNow) set this ref and never cleared it - the state it mirrors never changed, so its effect never ran - and the open review's check (liveTick) and the next swipe both read it as 'a review is still running': a game in progress opened from its store never took its new moves */setProgress(1);
     return _rv;   /* RV46: the opened review, for the caller that opens a stored review and then adds the new moves */
     }catch(e){
+      if(_quiet)return null;
       if(_anaStop.ext)return;   /* #553: stopped from outside (stopDeep, or his Stop on the waiting screen): the pool is already another run's or closed - leave it alone */
       _anaStop.on=true;try{poolClose();}catch(_){}setAnaLoadAt(0);
       if(_deep){if(deepStopRef.current===_anaStop){deepStopRef.current=null;analyzingRef.current=false;setDeepRun(null);}return;}   /* #553: a deeper pass that failed leaves the open review as it was */
@@ -12563,12 +12659,21 @@ function AppMain(){
   const jumpKey=(d)=>{setRevAuto(false);if(!keyPlies.length)return;let nx;if(d>0){nx=keyPlies.find(p=>p>ply);if(nx===undefined)nx=keyPlies[0];}else{const b=keyPlies.filter(p=>p<ply);nx=b.length?b[b.length-1]:keyPlies[keyPlies.length-1];}setPly(nx);};
   // #353 every imported account contributes; a fetch adds to the pile instead of becoming it.
   // Deduped on the game key, because re-fetching an account returns games you already have.
+  /* RV65: the held accounts in the order their copies are taken (acctCopyOrder); one listed game's copies, [[account, its row], ...]; and whether a game's stored counts were made for
+     the other player: a tally says whose moves it counted (sd), and one from before RV65 counted for the account that comes first by name, whose copy the list took then */
+  const acctCopyIds=()=>{let T=null;const since=(id)=>{if(!T){let a=null;try{a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}');}catch(e){}T=[a||{},syncMetaLoad().s[ACCT_K]||{}];}
+      const y=+T[0][id]||0,d=+((T[1][id]||[])[0])||0;return y>1?y:d>1?d:(id===acctId('cc',chessUser)||id===acctId('li',lichessUser))?0:1;};   // no time kept (an older build): the name in his import box, then the others
+    return acctCopyOrder(Object.keys(acctGamesRef.current||{}),(id)=>(acctMineRef.current||{})[id]===false?0:acctAsked(id)?1:2,since);};
+  const acctCopies=(key)=>{const out=[],M=acctGamesRef.current||{};if(String(key).indexOf('pg:')!==0)for(const id of acctCopyIds()){const g=(M[id]||[]).find(x=>acctRowKey(x)===key);if(g)out.push([id,g]);}return out;};
+  const sideOff=(key,uc)=>{const st=gameStatsRef.current[key];if(!st||!uc)return false;if(st.sd)return st.sd!==uc;
+    const w=(glAlsoRef.current[key]||{}).was;return !!w&&w!==uc;};
   const mergeGames=(now)=>{   /* SP3: drawn through glOffer, which holds a change back while it would move what he is reading; now: he asked for this one (an account removed, older games loaded), so it is drawn at once */
     const seen={},a=[];
     const push=(g)=>{const k=(g.src||'')+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'');if(seen[k])return;seen[k]=1;a.push(g);};
     (ccRawRef.current||[]).forEach(push); (liRawRef.current||[]).forEach(push);
-    const M=acctGamesRef.current||{};
-    Object.keys(M).forEach(id=>(M[id]||[]).forEach(push));
+    const M=acctGamesRef.current||{},also={};
+    /* RV65: his own copy of a shared game first; and who else holds it */
+    const one={};acctCopyIds().forEach(id=>(M[id]||[]).forEach(g=>{const k=acctRowKey(g);if(!seen[k]){one[k]=id;push(g);return;}const x=also[k]||(also[k]={ids:[one[k]]});x.ids.push(id);x.was=acctSide(g,x.ids.slice().sort()[0]);}));glAlsoRef.current=also;
     a.push(...pasteShown(pasteRef.current,a));   /* RV57 */
     a.sort((x,y)=>glWhen(y)-glWhen(x));
     glOffer(a,now===true);
@@ -12666,7 +12771,7 @@ function AppMain(){
     await acctReady();
     const M={...(acctGamesRef.current||{})}; delete M[id];
     acctGamesRef.current=M; acctGamesSave(M,null,[],[id]);
-    acctFreshForget(id);
+    acctFreshForget(id);{const w={...acctWaitRef.current};if(w[id]){delete w[id];acctWaitRef.current=acctWaitSave(w);}}   // RV65
     if(!(opt&&opt.fromSync))syncMark(ACCT_K,id,'del');   // #550 SYN-04: his removal travels to his other devices (a tombstone), instead of the other device's list bringing it back
     const C={...(acctCapRef.current||{})}; delete C[id];   // #432
     acctCapRef.current=C; try{localStorage.setItem(ACCT_C,JSON.stringify(C));}catch(e){}
@@ -13103,7 +13208,7 @@ function AppMain(){
      forgotten here. It was asked about on the device that imported it, so it is not asked about again. */
   useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;
     (async()=>{for(const id of (q.del||[])){try{await acctForget(id,{fromSync:true});}catch(e){}}
-      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{a[id]=1;});if((q.add||[]).length)localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
+      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{if(!a[id])a[id]=1;});if((q.add||[]).length)localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
       for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true});else await fetchLichess(user,{quiet:true});}catch(e){}}})();
   },[cloudAcctsTick]);
   useEffect(()=>{analyzingRef.current=analyzing;},[analyzing]);
@@ -13112,6 +13217,11 @@ function AppMain(){
     if(mode!=='analyze'||!ccGames||!ccGames.length)return;
     let cancelled=false;
     (async()=>{
+      /* RV65: first the games whose counts were made for the other player (sideOff): a kept review is counted again from its own engine numbers, and what it finds for him reaches his
+         drills, all as if he had opened it; one whose numbers are gone gets a guess below, and says so, until he reviews it */
+      for(const g of ccGames){const k=gkey(g),uc=gameInfo(g).userColor;if(!sideOff(k,uc)||gameStatsRef.current[k].src==='est')continue;
+        while((analyzingRef.current||regradeHoldRef.current)&&!cancelled)await new Promise(r=>setTimeout(r,150));
+        if(cancelled)return;await importGame(g.pgn,{key:k,userColor:uc,acctId:g.acct?acctId(g.src,g.acct):null,depth:0,quiet:1});}
       for(const g of ccGames){
         if(cancelled)return;if(g.src==='pg')continue;   /* RV57: a pasted game's counts are its review's own; no estimate, and nothing in ct_gamestats */
         const k=gkey(g);
@@ -13119,12 +13229,12 @@ function AppMain(){
         // under a superseded rule was served for ever and no bump could ever reach it. Now it must also be
         // USABLE: see gradeCacheUsable beside analyzeGameCounts for what that means and for why a stale
         // src:'review' tally is deliberately left for a real review rather than downgraded to an estimate.
-        if(gradeCacheUsable(gameStatsRef.current[k]))continue;
+        const uc=gameInfo(g).userColor;if(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))continue;   /* RV65: and counted for him */
         while(analyzingRef.current&&!cancelled)await new Promise(r=>setTimeout(r,150));
         if(cancelled)return;
-        const c=await analyzeGameCounts(g.pgn,gameInfo(g).userColor);
+        const c=await analyzeGameCounts(g.pgn,uc);
         if(cancelled)return;
-        if(c)recordGameStats(k,{...c,src:'est'}); // #331: background tallies are ESTIMATES (depth-2 static eval) until a full review stamps the game
+        if(c&&!(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))/* RV65: his review of it may have come in while this was worked out: a guess never takes its place */)recordGameStats(k,{...c,...(uc?{sd:uc}:{}),src:'est'}); // #331: background tallies are ESTIMATES (depth-2 static eval) until a full review stamps the game
         await new Promise(r=>setTimeout(r,60));
       }
     })();
@@ -13152,7 +13262,7 @@ function AppMain(){
     const _cacheEmpty=!all||Object.keys(all).length===0;let _t0=performance.now();
     for(const g of ccGames){
       if(dead)return;
-      const k=gkey(g),st=GS[k];if(!st||st.src!=='review'||gradeVerOf(st)>=GRADE_VER)continue;
+      const k=gkey(g),st=GS[k];if(!st||st.src!=='review'||gradeVerOf(st)>=GRADE_VER||sideOff(k,gameInfo(g).userColor)/* RV65: counted again whole, above */)continue;
       if(regradeSeenRef.current.has(k))continue;regradeSeenRef.current.add(k);
       if(_cacheEmpty){noCache++;continue;}
       if(performance.now()-_t0>12){await new Promise(r=>setTimeout(r,0));if(dead){regradeSeenRef.current.delete(k);return;}_t0=performance.now();}
@@ -13180,11 +13290,12 @@ function AppMain(){
       for(const f of ['bril','great','inacc','mist','blun','obril'])if(d[f])nt[f]=Math.max(0,(nt[f]||0)+d[f]);
       for(const f of ['best','grt'])if(d[f]&&nt[f]!=null)nt[f]=Math.max(0,nt[f]+d[f]);   // #550 a9: only a tally that already carries the split
       recordGameStats(G.key,nt);
-      const _notMine=acctNotMine(G.acct);   // #547 item (79): an account he marked not his feeds no pool
-      if(_notMine)continue;
+      const _ask=acctAsked(G.acct),_notMine=!_ask&&acctNotMine(G.acct);   // #547 item (79): an account he marked not his feeds no pool; RV65: one he has not answered about keeps its changes until he does
+      if(_notMine)continue;const _add=[],_gone=[];
       for(const c of G.changes){if(!c.mine)continue;
-        if(c.from==='Brilliant')dropB.add(c.fen+'|'+c.uci);
-        else if(c.to==='Brilliant')addB.push({fen:c.fen,uci:c.uci,label:'Brilliant',ts:Date.now(),last:c.last,why:c.why,no:c.no});}
+        if(c.from==='Brilliant')_gone.push(c.fen+'|'+c.uci);
+        else if(c.to==='Brilliant')_add.push({fen:c.fen,uci:c.uci,label:'Brilliant',ts:Date.now(),last:c.last,why:c.why,no:c.no});}
+      if(_ask)acctWaitPut(G.acct,[],_add,_gone);else{addB.push(..._add);_gone.forEach(x=>dropB.add(x));}
     }
     if(addB.length||dropB.size)setMyBrilliant(prev=>{const kept=prev.filter(x=>!dropB.has(x.fen+'|'+x.uci));const seen=new Set(kept.map(x=>x.fen));const add=addB.filter(c=>!seen.has(c.fen));return [...add,...kept].slice(0,80);});
   };
@@ -13264,11 +13375,9 @@ function AppMain(){
     setCelebrate({kind:'bank',title:'Day '+stN.unionDays+' banked · flawless',sub:op.name+' · '+Math.max(0,LEARN_GOAL-stN.unionDays)+' to Mastered'});
     return ' Flawless \u00b7 day '+stN.unionDays+' of '+LEARN_GOAL+' toward Mastered.'+tail;
   };
-  /* #549 item (85): the learner's move in a free-defender lesson. One engine search per move does both jobs: its score after the
-     move is the net test (freeNetVerdict) and its best move is the defender's reply; the move after that is the hint. A refused
-     move is taken back and marks the run as not flawless, exactly like a wrong move in a scripted lesson; a mate completes the
-     run whatever its length and banks through finishRep unchanged. */
-  const FREE_MS=500, FREE_MAXMOVES=50, PCN={b:'bishop',n:'knight',r:'rook',q:'queen',p:'pawn'};
+  /* #549 item (85): the learner's move in a free-defender lesson (freeMove, below). A refused move is taken back and marks the run as not flawless, exactly like a wrong
+     move in a scripted lesson; a mate completes the run whatever its length and banks through finishRep unchanged. */
+  const FREE_MAXMOVES=50, PCN={b:'bishop',n:'knight',r:'rook',q:'queen',p:'pawn'};
   /* #550, jobs/lessons-teach-the-finish-not-the-method-2026-09-24: the learner's move in a STAGE lesson (op.stages). The open stage's keep
      tests judge it on the board (stageVerdict) - any move that passes is accepted, the book move or not - and a refusal names what the
      board shows: how far the box grew, or the square off the edge the king can now reach. The lone king answers at once (freeFallbackReply,
@@ -13308,9 +13417,9 @@ function AppMain(){
       if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,stage:K2});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
       /* #550 jobs/lesson-practice-small-defects-2026-11-13 (3): a repeated position is called out, and the third time is a draw by repetition
          that ends the run honestly (it accepted 30+ repetitions of a king shuffle in stage 2). Same position = same pieces and same side to move. */
-      const _rk=stageKey(ng2.board),_rep=hist2.filter(x=>x.turn===ng2.turn&&stageKey(x.board)===_rk).length;
-      if(_rep>=3){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,stage:K2});setOpenMsg('\u2717 '+san+': the king answers '+rsan+', and this position has now come up three times: a draw by repetition. Squeeze the box instead of repeating. Tap \u21bb Try again.');repaint();return;}
-      const _repTail=_rep===2?' This position has come up before: a third time is a draw by repetition.':'';
+      const _rep=repCount(hist2,ng2);
+      if(_rep>=3){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,stage:K2});setOpenMsg('\u2717 '+san+': the king answers '+rsan+REP_DRAW+' Squeeze the box instead of repeating. Tap \u21bb Try again.');repaint();return;}
+      const _repTail=_rep===2?REP_WARN:'';
       const seen=new Set(hist2.filter(x=>x.turn===op.side).map(x=>stageKey(x.board)));
       let hint=null;if(off2){try{hint=_mvUci(stageHint(op.stages[K2],ng2,seen));}catch(e){hint=null;}}
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
@@ -13328,51 +13437,36 @@ function AppMain(){
       setOpenMsg('\u2717 '+san+(sv.why==='stalemate'?' is stalemate: the king has no move but is not in check, so it is a draw.':(' leaves your '+(PCN[sv.t]||'piece')+' on '+sv.sq+' for the king to take, and '+freeNeeds(ng.board,opp(ng.turn),sv)+'.'))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);clr();return;}
     const _op=LIB[openIdxRef.current];
     const _stF=!!(_op&&Array.isArray(_op.stages)&&_op.stages.length);
-    const _exact=!!(_op&&_op.defender==='exact');   // LS17: the king answers, and the move is judged, from the exact table (mateTable) instead of the engine
-    if(_stF&&_op.defender!=='free'&&!_exact){stageMove(g,mv,ng,san,sv,_op);return;}   // #550: a stage lesson, judged on the board
-    /* LS5 (batch 17, B6; Desk 194 B, and the lead's ruling of 2:37am EST 15 Dec 2026: his earlier 'one-first' answer is not dropped): a
-       stage lesson that ALSO says defender:'free' (Two Bishops Mate) keeps the engine. The open stage's keep tests judge the learner's move
-       first, exactly as stageMove does (a refusal goes to stageMove, which refuses it and shows the way out); a move that passes goes on
-       to the free run below, so the engine still judges the net (freeJudge) and still CHOOSES THE KING'S REPLY. Only the stage counter
+    if(_stF&&_op.defender!=='exact'){stageMove(g,mv,ng,san,sv,_op);return;}   // #550: a stage lesson, judged on the board
+    /* LS5 (batch 17, B6; Desk 194 B): a lesson on the table can have stages. They refuse nothing of their own (keep 'net'): the table judges the move, and the stage counter
        (stageNext) and the stage-done line are added to it. */
-    let _sK=0,_sK2=0;if(_stF){_sK=Math.min(F.stage||0,_op.stages.length-1);_sK2=_sK;
-      if(!sv.mate){const _v0=stageVerdict(_op.stages[_sK],g,ng);if(!_v0.ok){stageMove(g,mv,ng,san,sv,_op);return;}_sK2=stageNext(_op.stages,_sK,ng);}}
+    let _sK=0,_sK2=0;if(_stF){_sK=Math.min(F.stage||0,_op.stages.length-1);_sK2=sv.mate?_sK:stageNext(_op.stages,_sK,ng);}
     const _stTail=(_stF&&_sK2!==_sK)?(' '+(_sK2-_sK>1?('Stages '+(_sK+1)+' to '+_sK2):('Stage '+(_sK+1)))+' done. '+stageIntro(_op.stages,_sK2)):'';
     const hist=F.hist.concat([ng]),n=F.moves+1,iBook=F.hist.length-1,off=F.off||cleanSAN(san)!==cleanSAN(line[iBook]||'');
     setGame(ng);setLastMv(mv);setRevealHint(false);clr();
     if(sv.mate){freeSet({hist,moves:n,hint:null,off,busy:false});setOpenStep(line.length);setOpenMsg('\ud83c\udf89 '+san+' is checkmate! That\'s the '+learnLabel+'.'+finishRep());return;}
     freeSet({hist,moves:n,hint:null,off,busy:true});setOpenStep(Math.min(line.length-1,hist.length-1));setOpenMsg('\u2713 '+san+': the king is thinking\u2026');
-    const tok=++freeTokRef.current,fen=toFEN(ng);
+    const tok=++freeTokRef.current;
     (async()=>{const live=()=>tok===freeTokRef.current&&modeRef.current==='learn'&&learnPhaseRef.current==='practice';
-      /* #555 his pick A: freeJudge looks once, and again for FREE_RELOOK_MS only when the first look would refuse (see freeJudge) */
-      const search=async(ms)=>{if(!live())return null;let sc=null,pv=null;
-        try{if(sfReadyRef.current&&await ensureAna())pv=await sfBestLine(fen,ms,(x)=>{if(x&&(x.mpv||1)===1)sc=x;});}catch(e){pv=null;}return {pv,sc};};
-      /* LS17: a lesson on the exact table reads the same three things instead of searching for them: the king's answer, how far the mate is, and the hint. A move is refused only when the mate
-         is gone, or cannot come within the moves left before 50 (his words: any move that keeps the win is accepted); a slower one is kept, and the note says how far the mate is now, and K0, how
-         far it was, when the move brought it no nearer. The answer comes after STAGE_MS, as in the stage lessons, so the learner's move is seen first. */
-      let T=null,K0=null,pv=null,v=null,near=0;if(_exact){T=await mateReady(mateKey(g.board));if(!live())return;}
-      if(T){const p0=matePlies(T,g.board);K0=p0<255?(p0+1)/2:null;await new Promise(z=>setTimeout(z,STAGE_MS));if(!live())return;
-        const a=mateAnswer(T,ng,off?null:findMoveBySAN(ng,line[iBook+1]||'')),M=a.plies<255?(a.plies+1)/2:null,h=M!=null?mateHint(T,makeMove(ng,a.mv)):null;near=a.near;
-        pv=[_mvUci(a.mv)].concat(h?[_mvUci(h)]:[]);v={ok:M!=null&&M<=FREE_MAXMOVES-n,M,why:M==null?'gone':'fifty'};
-      }else{let J=null;try{J=await freeJudge(F.K,search,FREE_MS);}catch(e){J=null;}
-        if(!live())return;
-        pv=(J&&J.r)?J.r.pv:null;v=J?J.v:freeNetVerdict(F.K,null);}
-      if(!v.ok){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
-        /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): the two engine verdicts now name the king's answer - the reply the SAME search returned
-           (pv[0], the move the mate distance was measured after) - so the line says where the king gets out rather than only that it did. */
-        let _rs='';try{const _rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;if(_rm)_rs=toSAN(ng,_rm,applyMove(ng.board,_rm));}catch(e){_rs='';}
-        setOpenMsg('\u2717 '+san+(v.why==='fifty'?freeFiftySay(v.M,FREE_MAXMOVES-n):v.why==='gone'?mateGoneSay(ng.board,_op.side,_rs,near):((v.why==='not-winning'?(' throws the win away'+(_rs?(': the king answers '+_rs):'')):(' lets the king out of the net'+(_rs?(': after '+_rs+' the mate is further away now'):': the mate is further away now')))+'.'))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);repaint();return;}
-      let rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;const fromEngine=!!rm;if(!rm)rm=freeFallbackReply(ng);
-      if(!rm){freeSet({busy:false,over:true});repaint();return;}
-      const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);
-      const off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||'');
-      const hint=(fromEngine&&pv.length>1)?pv[1]:null;
+      /* LS17: from the exact table (T) come the king's answer (a), how far the mate is after it (M) and was before the move (K0), and the hint. A move is refused only when the mate is gone, or
+         cannot come within the moves left before 50 (his words: any move that keeps the win is accepted); a slower one is kept, and the note says how far the mate is now, and how far it was
+         when it is further away. The answer comes after STAGE_MS, as in the stage lessons, so the learner's move is seen first. Without a table (exactReady: a kept run on a phone that
+         cannot make it) the king heads for the centre, the board's own two refusals above are all there are, and the note gives no distance. */
+      const T=await mateReady(mateKey(g.board));if(!live())return;await new Promise(z=>setTimeout(z,STAGE_MS));if(!live())return;
+      const far=(p)=>p<255?(p+1)/2:null,K0=T?far(matePlies(T,g.board)):null,left=FREE_MAXMOVES-n;
+      const a=T?mateAnswer(T,ng,off?null:findMoveBySAN(ng,line[iBook+1]||'')):{mv:freeFallbackReply(ng),plies:255,near:0},rm=a.mv,M=far(a.plies),rsan=toSAN(ng,rm,applyMove(ng.board,rm));
+      /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): a refusal names the king's answer, so the line says where the king gets out rather than only that it did */
+      if(T&&(M==null||M>left)){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
+        setOpenMsg('\u2717 '+san+(M==null?mateGoneSay(ng.board,_op.side,rsan,a.near):freeFiftySay(M,left))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);repaint();return;}
+      const ng2=makeMove(ng,rm),hist2=hist.concat([ng2]),off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||''),h=T?mateHint(T,ng2):null,hint=h?_mvUci(h):null;
       setGame(ng2);setLastMv(rm);setOpenStep(Math.min(line.length-1,hist2.length-1));
-      if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,K:v.M,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
+      if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
+      const _rep=repCount(hist2,ng2);if(_rep>=3){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+san+': the king answers '+rsan+REP_DRAW+' Tap \u21bb Try again.');repaint();return;}
       /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while
          the move AND the reply are both the book's (off2 false), because a note describes the scripted position and may name the reply. */
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
-      freeSet({hist:hist2,K:v.M,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):'')+((T&&v.M!=null)?(' Mate in '+v.M+' now'+(K0!=null&&v.M>=K0?', it was '+K0:'')+'.'):'')+_stTail);repaint();
+      const _far=M==null?'':M===K0?(' Still mate in '+M+'.'):(' Mate in '+M+' now'+(M>K0?', it was '+K0:'')+'.');
+      freeSet({hist:hist2,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):'')+_far+_stTail+(_rep===2?REP_WARN:''));repaint();
     })();
   };
   const sfxMove=(gB,mv)=>{try{if(!gB||!mv)return;const ng=makeMove(gB,mv);let k='move';if(ng&&ng.board&&isInCheck(ng.board,ng.turn))k='check';else if(mv.castle)k='castle';else if(mv.promo)k='promote';else if((gB.board&&gB.board[mv.tr]&&gB.board[mv.tr][mv.tc])||mv.epCap)k='capture';playSfx(k);}catch(e){}};
@@ -13463,8 +13557,8 @@ function AppMain(){
           // so playing further would append a random continuation to a finished tactic. A mate is
           // never noise, and it is the case Kunal actually named (the Fishing Pole queen).
           if(!isMate){const _fl=finishLine(ng,4);
-            if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl);}
-        }else{setPuzMsg('✓ '+played+': good! Now finish it.');const rep=p.reply&&p.reply[step];if(rep){setTimeout(()=>{const omv=findMoveBySAN(ng,rep);if(omv){if(pzAtRef.current!=null&&modeRef.current==='puzzle'){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */{const _rg=makeMove(ng,omv);pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});}setPzHistN(pzHistRef.current.length);}else{setGame(g2=>makeMove(g2,omv));setLastMv(omv);}}setPuzStep(s);},450);}else setPuzStep(s);}
+            if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl,ng);}
+        }else{setPuzMsg('✓ '+played+': good! Now finish it.');setPuzStep(s);/* PZ18: at once, not with the reply: Hint and Show inside the wait spoke of the move just played */const rep=p.reply&&p.reply[step];if(rep){const on=boardMark(ng);setTimeout(()=>{const omv=boardStill(on)?findMoveBySAN(ng,rep):null;if(!omv)return;const _rg=makeMove(ng,omv);if(pzAtRef.current!=null){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});setPzHistN(pzHistRef.current.length);}else{setGame(_rg);setLastMv(omv);}},450);}}
         repaint();
       /* #460, THE SECOND HALF OF THE SAME CLASS, and it was my own class sweep that was wrong rather than
          this site that was hidden. I first counted the class as "call sites of onlineSolved" and got 1 of 1.
@@ -13481,7 +13575,7 @@ function AppMain(){
            On Puzzles the row is one line, so the reason stands alone; in a drill the box has room for what to do next. */
         let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv);}catch(e){}if(w)return w.text;return pzMissNote(p,g,mv);})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[0]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
         setPuzMsg(_ww?('✗ '+played+' '+_ww.text+'.'+_tail):_old);
-        if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);if(!r)return;
+        if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;const tok=finishTokRef.current;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);if(!r)return;
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */
           let _base=null;if(p.mine){try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sb=x;});}catch(e){_sb=null;}if(_sb)_base=(_sb.mate!=null)?(_sb.mate>0?99:-99):(typeof _sb.cp==='number'?_sb.cp/100:null);}
@@ -13490,7 +13584,7 @@ function AppMain(){
              longer look (1.2s) at the engine's line, read by the same rule (replyWhy's lineWinWhy, the quick search's score); still nothing, and the
              plain line stays. Written only if the line on screen is still the one this move put there. */
           if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3);}
-          if(t)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
+          if(t&&finishTokRef.current===tok/* PZ18: not on the next puzzle, where the same words may stand about another move */)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
       return;
     }
     if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&freeRef.current.on){freeMove(g,mv);return;}   // #549 item (85)
@@ -13504,7 +13598,7 @@ function AppMain(){
         setGame(ng);setLastMv(mv);setRevealHint(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};
         if(isMate&&!matches){setOpenStep(line.length);setOpenMsg('🎉 '+played+' is checkmate! That works too! Any legal mate ends the game.');repaint();return;}
         let s=step+1;{const _n=String((learnNotesRef.current||[])[step]||'').trim();setOpenMsg('✓ '+played+(_n?(', correct: '+_n.charAt(0).toLowerCase()+_n.slice(1).replace(/\.?$/,'.')):', correct!'));}   /* #550 HEX-T-13: the lesson's own note for the move, shown in the demo only until now */
-        if(s<line.length){setTimeout(()=>{if(gameRef.current===ng)bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
+        if(s<line.length){const on=boardMark(ng);setTimeout(()=>{if(boardStill(on))bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
         else{setOpenStep(s);
           const _fl=finishLine(ng,4),_mates=_fl.length>0&&getStatus(_fl[_fl.length-1].g)==='checkmate',_rep=finishRep();   /* once: it clears the run's marks and banks the day, so a second call read a run with a wrong try as clean and banked it, and a clean one as banked already */
           setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+(_mates?' Watch how it finishes.':'')+_rep);if(_mates)playFinish(_fl,ng);}
@@ -13838,7 +13932,7 @@ function AppMain(){
     try{const tc=timeCtrlRef.current||null;const r=await C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n});setMyColor(color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
-      setOnlineInfo('');fullReset(undefined,{keep:1});/* PL10: an online game does not take the kept game's place */
+      setOnlineInfo('');fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
     }catch(e){setOnlineErr('Could not create the game. Try again.');setOnlineInfo('');}};
   const onlineJoin=async(codeArg)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
@@ -13853,7 +13947,7 @@ function AppMain(){
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});fullReset(undefined,{keep:1});});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});const away=modeRef.current!=='play';if(away)toast('Match found: your game is in Play.');fullReset(undefined,{keep:1,away});});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}setMyGamesLoading(true);try{const list=await C.gameList();setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
@@ -14069,16 +14163,20 @@ function AppMain(){
       const w=(e,base)=>{const q=getComputedStyle(e);cv.font=q.fontWeight+' '+base+'px '+q.fontFamily;const t=e.textContent||'';return cv.measureText(t).width+(parseFloat(q.letterSpacing)||0)*t.length;};
       const nat=w(f,12.5)+w(sc,12);if(nat>avail&&avail>0)need=Math.min(need,avail/nat);}
     const v=Math.max(0.6,Math.floor(need*100)/100);if(Math.abs(v-sideCardFs)>=0.01)setSideCardFs(v);}catch(e){}});
-  /* batch 18 RV61 (jobs/why-sheet-stays-off-the-board-and-its-sentence-wraps-2026-12-23; the app audit's A3-12; his rule: long text scrolls inside, the board is never covered):
-     THE WHY SHEET STANDS BETWEEN THE BOARD AND THE BUTTONS. Its foot is 4 over the button row and its height at most the room up to the board's bottom edge, both read from the page after
-     each draw (it stood 64 over the screen's foot and grew to 55% of the screen: over the bottom rank at 320x568, over two ranks at his phone's 375x761). What does not fit scrolls under
-     the sheet's first line, with a fade at the foot while there is more. gradeFit: the sheet's own bottom in px, the room, whether more is below; gradeWord: the move whose verdict word
-     gave way because the first line wrapped with it (the icon, the badge on the board and the sentence still say it), kept for that move so it cannot flicker. */
-  const gradeRef=useRef(null),gradeBodyRef=useRef(null);const [gradeFit,setGradeFit]=useState({b:null,room:0,more:false});const [gradeWord,setGradeWord]=useState(-1);
+  /* batch 18 RV64 (jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23; his A on question 274, Wed 23 Dec 2026), on RV61's measures (his rule: long text scrolls inside,
+     the board is never covered): UPRIGHT REVIEW'S WHY BUBBLE STANDS UNDER THE BOARD. Its top is one tail under the board's bottom edge and its height at most the room down to 4 over
+     the button row, both read from the page after each draw; what does not fit scrolls inside it, with a fade while there is more. gradeFit: the bubble's own top in px, that room,
+     the tail's middle (the file of the move he is on, kept clear of the rounded corners), whether more is below; gradeWord: the move whose verdict word gave way because the first
+     line wrapped with it (the icon, the badge on the board and the sentence still say it), kept for that move so it cannot flicker. */
+  const gradeRef=useRef(null),gradeBodyRef=useRef(null);const [gradeFit,setGradeFit]=useState({top:null,room:0,tail:20,more:false});const [gradeWord,setGradeWord]=useState(-1);
+  /* ONE WHITE BUBBLE AT A TIME: while a best move's line is open its own bubble shows and this one waits (sideways one bubble holds either); the why chip, or a tap on the move he is on, closes that line */
+  const whyTap=()=>{if(revLineSel){bestLineTokenRef.current++;setRevLineSel(null);setBestLineBoard(null);setRevGradeOpen(true);}else setRevGradeOpen(o=>!o);};
   const gradeMore=()=>{const t=gradeBodyRef.current;return !!t&&t.scrollTop+t.clientHeight<t.scrollHeight-1;};
   useLayoutEffect(()=>{if(!revGradeOpen)return;try{const sh=gradeRef.current,bd=boardRef.current,row=document.querySelector('[data-ct="rev-toolbar"] [data-ct="rev-row1"]');if(!sh||!bd)return;
-    const r=sh.getBoundingClientRect(),foot=row?row.getBoundingClientRect().top-4:r.bottom;const b=Math.round(((parseFloat(getComputedStyle(sh).bottom)||0)+r.bottom-foot)*2)/2,room=Math.max(0,Math.floor(foot-bd.getBoundingClientRect().bottom-1)),more=gradeMore();
-    if(gradeFit.b==null||Math.abs(b-gradeFit.b)>=0.5||Math.abs(room-gradeFit.room)>=1||more!==gradeFit.more)setGradeFit({b,room,more});
+    const r=sh.getBoundingClientRect(),br=bd.getBoundingClientRect(),foot=(row?row.getBoundingClientRect().top:window.innerHeight)-4;
+    const top=Math.ceil((br.bottom+WHY_TAIL)*2-0.02)/2,room=Math.max(0,Math.floor(foot-br.bottom-WHY_TAIL)),more=gradeMore();
+    const mv=review&&review.plies[ply-1]&&review.plies[ply-1].move;const tail=mv?Math.round(Math.max(20,Math.min(r.width-20,br.left+((flip?7-mv.tc:mv.tc)+0.5)*br.width/8-r.left))*2)/2:20;
+    if(gradeFit.top==null||Math.abs(top-gradeFit.top)>=0.5||Math.abs(room-gradeFit.room)>=1||tail!==gradeFit.tail||more!==gradeFit.more)setGradeFit({top,room,tail,more});
     const h=sh.querySelector('[data-ct="rev-move-line"]');if(h&&h.offsetHeight>40&&gradeWord!==ply)setGradeWord(ply);}catch(e){}});
   const [revBubOff,setRevBubOff]=useState('');const revBubRef=useRef(null),revBubBelowRef=useRef(null);const [revBubFit,setRevBubFit]=useState({room:0,below:false});const [revBubMore,setRevBubMore]=useState(false);const revBubTxtRef=useRef(null);
   const _bubSel=(inReview&&revStream&&!wide&&!anaMode&&reviewView!=='summary'&&revLineSel&&revLines&&revLines.rows&&revLines.rows[revLineSel.k])?revLineSel:null;
@@ -14229,18 +14327,24 @@ function AppMain(){
   // The line is computed up front rather than a move at a time, because a lesson only plays its
   // finish when that finish is a forced mate, and that cannot be known without looking first.
   const finishTokRef=useRef(0),finishRestRef=useRef(null);
-  /* A finish moves only the board it was started on. It went on over whatever board came next (batch 18, B11): the analysis board opened from a lesson or a drill card, a game taken
-     up again within its four seconds. So it ends when he is on another screen, and a lesson's (from: its board at the end of the line) when that board has moved on. finishStop
-     stops it and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
+  /* batch 18 PZ18 (jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23), with B11's rule for the finish of the same day (LS25): WHAT IS PLAYED AFTER A WAIT IS PLAYED ON ITS OWN BOARD
+     OR NOT AT ALL. Next puzzle inside the 0.45 seconds before Black's reply played that reply on the next puzzle: the piece it moves was not there, and the app stopped on 'Something
+     went wrong'. Reset played it on the start position; a mate that plays itself out went on over the next card, the analysis board, a game taken up again. boardMark(g) notes the
+     board a waiting move is made for - the screen he is on, the board itself, and finishTokRef, which counts the puzzles and cards put up (pzFresh) and the finishes started - and
+     boardStill(mark) says whether that is still what he has: the very board, or an earlier position of the same puzzle he has stepped back to. Whatever else puts a board up puts up
+     another one, so nothing has to be told to stop. finishStop stops a lesson's finish and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
+  const boardMark=(g)=>({tok:finishTokRef.current,mode:modeRef.current,g});
+  const boardStill=(on)=>finishTokRef.current===on.tok&&modeRef.current===on.mode&&(gameRef.current===on.g||(on.mode==='puzzle'&&pzAtRef.current!=null));
+  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
   const finishStop=(at)=>{const r=finishRestRef.current;finishRestRef.current=null;finishTokRef.current++;return r&&r.at===at&&r.list.length?r.list:null;};
   const playFinish=(list,from)=>{
     if(!list||!list.length)return;
-    const tok=++finishTokRef.current,on=from?'learn':modeRef.current;
-    let i=0,at=from||null;finishRestRef.current=at?{at,list}:null;
+    finishTokRef.current++;const on=boardMark(from),rest=(at,l)=>{finishRestRef.current=on.mode==='learn'?{at,list:l}:null;};
+    let i=0;rest(from,list);
     const step=()=>{
-      if(finishTokRef.current!==tok||i>=list.length)return;
-      if(modeRef.current!==on||(at&&gameRef.current!==at)){finishRestRef.current=null;return;}
-      const {mv,g}=list[i++];if(at){at=g;finishRestRef.current={at,list:list.slice(i)};}
+      if(finishTokRef.current!==on.tok||i>=list.length)return;
+      if(!boardStill(on)){finishRestRef.current=null;return;}
+      const {mv,g}=list[i++];on.g=g;rest(g,list.slice(i));
       if(modeRef.current==='puzzle'&&pzAtRef.current!=null){pzHistRef.current.push({g,last:mv,fen:toFEN(g)});setPzHistN(pzHistRef.current.length);}   /* #554 item 117: stepped back while the finish plays - it joins the history, the board stays where he is */
       else{setGame(g); setLastMv(mv);}
       setTimeout(step,780);
@@ -14872,7 +14976,7 @@ function AppMain(){
   const pzStepBy=(d)=>{const H=pzHistRef.current;const cur=pzAtRef.current==null?H.length-1:pzAtRef.current;pzStepTo(cur+d);};
   /* batch 18 LY26: THE BUBBLE OF PUZZLES AND THE DRILLS (see pzSaySq); the hint is one of its messages since PZ13 (see pzHintMsg). _pzShut: something is
      said and its bubble is closed. While the drill's end card is up there is no bubble (it stands over the card the end card is in). */
-  const _pzSaid=mode==='puzzle'&&(pzView==='browse'||pzView==='online')&&!!puzMsg&&!drillEnd;
+  const _pzSaid=mode==='puzzle'&&(pzView==='browse'||pzView==='online')&&!!puzMsg&&!(mistakeMode&&drillEnd);   /* PZ18: the end card of the drill he is in - left by the ready card's Open the review it stood, and no puzzle after it said a word */
   const _pzShut=_pzSaid&&pzBubOff,_pzSayOn=_pzSaid&&!pzBubOff;
   const pzShowSay=(p)=>{let m=null;try{const H=pzHistRef.current;const g=(pzAtRef.current!=null&&H.length)?H[H.length-1].g:game;m=findMoveBySAN(g,p.sol[puzStep]);}catch(e){m=null;}setPzSaySq(m?[m.tr,m.tc]:null);setPzBubOff(false);};   /* Show move names the next move: the tail points at the square it goes to */
   const pzSayHint=(h)=>{const m='\u{1F4A1} '+h;setPzHintMsg(m);setPuzMsg(m);setPzSaySq(null);setPzBubOff(false);};   /* PZ13: every Hint button, Puzzles' and the drills' - the hint in the bubble, about no move, in place of whatever it holds */
@@ -15129,7 +15233,7 @@ function AppMain(){
     const ks=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length+1>ANA_PART_MAX)delete all[ks.shift()];
     localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
   const anaPartDrop=(k,g)=>{if(g){delete g.pt[k];return;}try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
-  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
+  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
      away the work he went back to look at, which is the thing he actually asked for twice.
@@ -15144,11 +15248,15 @@ function AppMain(){
     drillGradedAcceptRef.current=true;   /* DR7: he is looking at a card he answered earlier in this visit; the store changes at the answer, never at the look back */
     setGame(ng);setLastMv(mv);setPuzStep((obj.sol||[]).length);setPuzSolved(true);setPuzReveal(false);setDrillAfter({fen:toFEN(ng)});   /* #553 */
     setPuzMsg(rec.msg!=null?rec.msg:(obj.explain?('🎉 '+obj.explain):''));setPzSaySq([mv.tr,mv.tc]);repaint();return true;};
-  const loadDaily=async()=>{setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr(ctOffline()?"You are offline. Online puzzles need a connection; the puzzles in the app work offline.":"Couldn't reach Lichess. Check your connection and try again.");}setPzOLoading(false);};
-  const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr("Couldn't load puzzle '"+c+"'. Check the ID and try again.");}setPzOLoading(false);};
+  /* PZ18: an online puzzle takes a second or more to come. It is put up only if it is the last one he asked for and he is still on the Online screen; one that
+     comes when he has gone on to a puzzle, a drill or a game is let go, and so is the word of one that failed. */
+  const pzAskRef=useRef(0),pzOnlineRef=useRef(false),pzOnlineGameRef=useRef(null);pzOnlineRef.current=mode==='puzzle'&&pzView==='online'&&!mistakeMode;if(pzOnlineRef.current)pzOnlineGameRef.current=game;
+  const pzAsk=()=>{const n=++pzAskRef.current,still=()=>pzAskRef.current===n&&pzOnlineRef.current;still.done=()=>{if(pzAskRef.current===n)setPzOLoading(false);};return still;};
+  const loadDaily=async()=>{const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){if(still())setPzOErr(ctOffline()?"You are offline. Online puzzles need a connection; the puzzles in the app work offline.":"Couldn't reach Lichess. Check your connection and try again.");}still.done();};
+  const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){if(still())setPzOErr("Couldn't load puzzle '"+c+"'. Check the ID and try again.");}still.done();};
   const _packBand=row=>{const r=row.rating||row.r||0;const d=pzDiffRef.current;if(d==='easy')return r<1300;if(d==='med')return r>=1300&&r<1700;if(d==='hard')return r>=1700;return true;};
   const showPackIdx=(rows,i)=>{if(!rows||!rows.length){setPzOErr('That pack is empty.');return;}const solved=pzOSolvedIdsRef.current;for(let k=0;k<rows.length;k++){const idx=(((i+k)%rows.length)+rows.length)%rows.length;const row=rows[idx];if(!_packBand(row))continue;const rid='lichess:'+(row.id||row.i||'');if(row.id&&solved[rid])continue;const o=lichessFromPack(row);if(o){setPzPackIdx(idx);setPzOErr('');setPzOInfo('📦 '+(idx+1)+'/'+rows.length+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);return;}}const d=pzDiffRef.current,lbl=d==='easy'?'easier ':d==='med'?'medium ':d==='hard'?'harder ':'';setPzOErr('No unsolved '+lbl+'puzzles left in this pack: switch difficulty or load another pack.');};
-  const loadPack=async(url)=>{const u=String(url||'').trim();if(!u){setPzOErr('Paste a URL to a puzzle pack (.json).');return;}if(!/^https:\/\//i.test(u)){setPzOErr('A puzzle pack URL must start with https://');return;}   /* #550 SEC-19 */setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch(u);const arr=await r.json();const rows=Array.isArray(arr)?arr:(arr.puzzles||[]);if(!rows.length)throw 0;setPzPack(rows);showPackIdx(rows,0);}catch(e){setPzOErr("Couldn't load that pack. The URL must return a JSON array of puzzles.");}setPzOLoading(false);};
+  const loadPack=async(url)=>{const u=String(url||'').trim();if(!u){setPzOErr('Paste a URL to a puzzle pack (.json).');return;}if(!/^https:\/\//i.test(u)){setPzOErr('A puzzle pack URL must start with https://');return;}   /* #550 SEC-19 */const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch(u);const arr=await r.json();const rows=Array.isArray(arr)?arr:(arr.puzzles||[]);if(!rows.length)throw 0;if(!still())return still.done();setPzPack(rows);showPackIdx(rows,0);}catch(e){if(still())setPzOErr("Couldn't load that pack. The URL must return a JSON array of puzzles.");}still.done();};
   const nextOnline=()=>{if(mistakeMode)return nextMistake();if(pzPack&&pzPack.length)showPackIdx(pzPack,pzPackIdx+1);else loadDaily();};
   /* #494, BOTH BLIND ANTAGONISTS VETOED THE FIRST VERSION OF THE #494 GUARD ON THIS LINE AND BOTH VETOES
      WERE UPHELD. `isB` is evaluated BEFORE the goal sentence exists and gates all three player-visible
@@ -15299,7 +15407,7 @@ function AppMain(){
     const num=(i)=>i<0?(()=>{const s0=p.sol&&p.sol[0];const n0=p.cardNo||1;return s0?(n0+(me==='w'?'.':'…')+s0):'your brilliant move';})():sans[i];
     const myNo=(()=>{let k=(L0.no>0?L0.no:1);for(let j=0;j<=ii;j++)if(c.plies[j].turn==='b')k++;return k+(me==='w'?'.':'…')+san;})();
     const lastRight=num(ii-1);
-    setGame(ng);setLastMv(mv);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzOn({judging:true,at:ii,san:myNo});repaint();
+    const J={judging:true,at:ii,san:myNo};setGame(ng);setLastMv(mv);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzOn(J);repaint();
     (async()=>{let res=null;try{
       if(await ensureAna()){
         const score=async(pos)=>{const sg=pos.turn===me?1:-1;let v=null,line=null;const st=getStatus(pos);
@@ -15309,7 +15417,7 @@ function AppMain(){
         const mine=await score(ng),theirs=await score(next.g);
         if(mine.v!=null&&theirs.v!=null){const drop=winPct(Math.max(-1500,Math.min(1500,theirs.v)))-winPct(Math.max(-1500,Math.min(1500,mine.v)));res={drop,mine,theirs};}}
     }catch(e){res=null;}
-    const L1=pzLineRef.current;if(!L1||L1.key!==L0.key)return;
+    const L1=pzLineRef.current;if(!L1||L1.key!==L0.key||pzOnRef.current!==J/* PZ18: he has gone back or on meanwhile, so the verdict is about no move on the board */)return;
     if(!res){setPzOn({open:true,at:ii,san:myNo,say:'✓ '+myNo+' is off the line, and the engine could not judge it here. Tap the curled arrow to go back.'});return;}
     if(res.drop<BRIL_A){setPzOn({good:true,at:ii,san:myNo,say:'✓ '+myNo+' works too: the engine rates it as good as '+sans[ii+1]+'. The line stops here.'});return;}
     const O=me==='w'?'Black':'White';let why='';
@@ -15630,6 +15738,9 @@ function AppMain(){
   const _annoWhy=_cNote?(_cNote.head+(_annoWhy0?(' \u00b7 '+_annoWhy0):'')):_annoWhy0;
   const _annoMore=_cNote?([(_cNote.note&&_cNote.asked)?_cNote.asked:'',_annoMore0].filter(Boolean).join(' ')||'From your coach game.'):_annoMore0;
   const [revMoreOpen,setRevMoreOpen]=useState(false);
+  useLayoutEffect(()=>{const t=gradeBodyRef.current;if(!t||!(revMoreOpen||engWhy))return;const e=t.querySelector(revMoreOpen?'[data-ct="rev-why-sheet"]':'[data-ct="rev-engwhy"]');if(!e)return;   /* batch 18 RV64: what a tap opened in the why bubble is scrolled into view, clear of the fade at the foot and with whole lines over it, its own first line at the top at most */
+    const a=e.getBoundingClientRect(),b=t.getBoundingClientRect(),big=gradeFit.room>=WHY_BIG,up=a.top-b.top,d=Math.min(up,a.bottom-b.bottom+(big?22:14)),h=revMoreOpen?(big?22:16.9):20,n=Math.floor((up-d-2)/h);if(d>0)t.scrollTop+=up-(n<1?0:2+(revMoreOpen?n:1)*h);},[revMoreOpen,engWhy]);
+  useEffect(()=>{if(!revGradeOpen){setRevMoreOpen(false);setEngWhy(false);}},[revGradeOpen]);   /* and closing the bubble closes what was opened in it */
   /* #554 item 106, jobs/review-a-small-switch-shows-the-eval-graph-in-place-of-a-coming-explanation-2026-11-20 (his comment on Q50, then q4 and
      q12 A, 1 Dec): WHILE A MOVE'S EXPLANATION IS STILL COMING (the pending reason of batch 13, held whole so the graph stays out), a graph button
      lets the player see the eval graph in that box instead. The words stay the default; one tap shows the graph, another the words; the
@@ -15686,7 +15797,7 @@ function AppMain(){
   const _lnPromptFull=()=>{try{const _cnt=((p=>(p&&!/^\u{1F389}/u.test(openMsg||''))?(p.m?(' · '+p.n+' of '+p.m):(' · move '+p.n)):'')(freeSt.on?{n:freeSt.moves+1,m:0}:lessonMovePos(LIB[openIdx],learnLine,openStep)));
     if(openMsgV)return sanTx((/^✓/.test(openMsgV)&&/^ · \d+ of \d+$/.test(_cnt))?(_cnt.slice(3)+' · '+openMsgV):(openMsgV+_cnt));return 'Your move ('+(LIB[openIdx].side==='w'?'White':'Black')+')'+_cnt;}catch(e){return openMsg||'';}};
   const _lnOverlay=()=>{const demo=learnPhase==='demo',look=lnLook;const mv=look?look.mv:demo&&demoPly>0?(Math.ceil(demoPly/2)+(demoPly%2===1?'.':'\u2026')+' '+learnLine[demoPly-1]):'';
-    const warn=(!openMsg&&lessonFirst)?(showHint?'Hints are on, so this run won\u2019t bank a day.':'Using \u{1F4A1} means this run won\u2019t bank a day.'):'';
+    const warn=lessonWarn?(showHint?'Hints are on, so this run won\u2019t bank a day.':'Using \u{1F4A1} means this run won\u2019t bank a day.'):'';
     const parts=look?[sanTx(look.txt)]:demo?[demoPly===0?'Press Play to watch':sanTx(curNote||'')]:[lessonHintTxt?sanTx(lessonHintTxt):'',_lnPromptFull(),warn];const hooks=(look||demo)?['lesson-bubble-note']:['lesson-hint-words','lesson-prompt','lesson-hint-warn'];
     const line=(mv?mv+(parts[0]?': ':''):'')+parts.filter(Boolean).join(' ');
     if(lnBubOff)return(<button data-ct="lesson-note-line" aria-label="Show the whole note" onClick={(e)=>{e.stopPropagation();setLnBubOff(false);}} style={{position:'absolute',left:0,right:0,top:0,height:44,display:'flex',alignItems:'center',gap:8,padding:'0 6px 0 11px',boxSizing:'border-box',background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,color:'rgba(255,255,255,.88)',fontSize:14.5,cursor:'pointer',textAlign:'left'}}>
@@ -15718,8 +15829,8 @@ function AppMain(){
               ? (demoPly===0?<span style={{color:'var(--ac2)'}}><span style={{display:'inline-block',verticalAlign:'-3px',marginRight:4}}><PlayCircle size={16}/></span>Press Play to watch</span>:<span><span style={{fontWeight:700,color:'#f0b429'}}>{Math.ceil(demoPly/2)}{demoPly%2===1?'.':'…'} {sanTx(learnLine[demoPly-1])}</span>{curNote?<span>: {sanTx(curNote)}</span>:null}</span>)
               : <>{lessonHintTxt?<span data-ct="lesson-hint-words" data-clamp={noteSClamp===0?3:2} style={{display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:noteSClamp===0?3:2,overflow:'hidden',color:'rgba(255,255,255,.92)',fontWeight:600}}>{sanTx(lessonHintTxt)}</span>:null/* #550 HEX-T-13: the hint in words. jobs/lesson-practice-hint-words-sit-below-the-note-box-edge-2026-11-13: it FOLLOWED the last move's note ('\u2713 e4, correct: ...' runs two lines), so at kunal761 the hint started below the box edge (lines at 71-87 and 90-106 against a box ending at 72) and the player saw '\u00b7 4 of 5 \ud83d\udca1' and a 'more' chip. The hint is what the player needs now, so it comes FIRST, on its own line; the note of the move just played follows and the 'more' chip opens it */}<span data-ct="lesson-prompt" data-clamp={noteSClamp} style={{display:noteSClamp===0?'none':'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:noteSClamp,overflow:'hidden',fontWeight:600,color:openMsg.startsWith('✗')?'#ffb86b':(openMsg.startsWith('🎉')?'var(--ac2)' /* #554 item 119: var(--ac) read 3.81:1 on the lesson card */:'var(--ac2)')}}>{(()=>{const _cnt=((p=>(p&&!/^\u{1F389}/u.test(openMsg||''))?(p.m?(' · '+p.n+' of '+p.m):(' · move '+p.n)):'')(freeSt.on?{n:freeSt.moves+1,m:0}/* #549 item (85): a free run has no fixed length to count against */:lessonMovePos(LIB[openIdx],learnLine,openStep)));if(openMsgV)return sanTx((/^✓/.test(openMsgV)&&/^ · \d+ of \d+$/.test(_cnt))?(_cnt.slice(3)+' · '+openMsgV):(openMsgV+_cnt)); /* #553 B3, his pick A on Desk card 83 (run-answers orchestrator-B14-Q10-2026-11-24): a right move's confirm line STARTS with the count ('4 of 5 · ✓ Nf3, correct: ...') so the count always shows on his phone, where the note behind it may be clamped; the prompt, a miss and a free run's 'move N' keep the count where it was */const _full='Your move ('+(LIB[openIdx].side==='w'?'White':'Black')+')'+_cnt;
                 /* #550 helper lessons, jobs/lesson-practice-small-defects-2026-11-13 (2), the checker's finding: with the hint words up the prompt has ONE line, and at 320x568 'Your move (White) · 1 of 5' is 227px of a 222px line beside the 'more' chip, so the clamp's ellipsis ate the count ('1 of \u2026'). Where the one line cannot hold it the side name goes (the board shows whose move it is) and the count stays whole; with more lines it wraps as before */
-                if(noteSClamp>1||!notePW)return _full;let _w=1e9;try{const c=window.__ctNoteMC||(window.__ctNoteMC=document.createElement('canvas').getContext('2d'));c.font='600 14.5px '+notePW.ff;_w=c.measureText(_full+(lessonFirst?' \u2026':'')).width;/* the warn line follows on the same line at move 1, so the clamp's ellipsis must fit AFTER the count, or it takes the count's last word */}catch(e){}return _w<=notePW.w-(noteOver?74:0)-2?_full:('Your move'+_cnt);})()}{(!openMsg&&lessonFirst)&&<span data-ct="lesson-hint-warn" style={{fontWeight:600,color:'rgba(255,255,255,.62)'}}>{showHint?' Hints are on, so this run won\u2019t bank a day.':' Using \u{1F4A1} means this run won\u2019t bank a day.'}</span>}</span></>}
-          </div>{false&&noteOver&&<span data-ct="lesson-note-more" /* batch 18 LS13: the bubble shows the whole note; the closed line carries its own more */ style={{position:'absolute',right:7,bottom:11 /* #554 jobs/the-lesson-complete-more-control-is-a-62x22-tap-target-2026-11-27: the chip is drawn 62.8x21.8 and is a span with no pointer events - a tap on it lands on the note box, which opens the sheet (onClick above), so the tap is the note box. Was bottom:6, which put the chip's centre 17.6 above the box's bottom edge: a 44 square round the chip (22 each way) ran 4 past it, onto the moves panel below. At 11 the whole 44 square is inside the note box (35.1 to 79.1 in a box 5 to 80), nothing moves (absolute), gate 255 TC-R470 */,fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11.5 */,fontWeight:800,letterSpacing:.3,color:'var(--ac2)',background:'rgba(20,24,32,.92)',border:'1px solid rgba(255,255,255,.18)',borderRadius:7,padding:'2px 7px',pointerEvents:'none'}}>more ▾</span>}</div>):null;
+                if(noteSClamp>1||!notePW)return _full;let _w=1e9;try{const c=window.__ctNoteMC||(window.__ctNoteMC=document.createElement('canvas').getContext('2d'));c.font='600 14.5px '+notePW.ff;_w=c.measureText(_full+(lessonFirst?' \u2026':'')).width;/* the warn line follows on the same line at move 1, so the clamp's ellipsis must fit AFTER the count, or it takes the count's last word */}catch(e){}return _w<=notePW.w-(noteOver?74:0)-2?_full:('Your move'+_cnt);})()}{lessonWarn&&<span data-ct="lesson-hint-warn" style={{fontWeight:600,color:'rgba(255,255,255,.62)'}}>{showHint?' Hints are on, so this run won\u2019t bank a day.':' Using \u{1F4A1} means this run won\u2019t bank a day.'}</span>}</span></>}
+          </div></div>):null;
 
   /* THE TOP ROW: Close is the top-left icon (it left the foot row), the lesson's name beside it. A 44 box on the right balances Close so the
      name is centred over the board, as Game review's title is. The name keeps data-ct lesson-name (it had its own line above the moves). */
@@ -15888,6 +15999,7 @@ function AppMain(){
     [onTalkOpen,'online-talk-close',()=>setOnTalkOpen(false)],
     [botPick,'bot-back',()=>setBotPick(false)],
     [revReady,'rev-ready',()=>setRevReady(null),1],
+    [_onCall,'online-call',()=>setOnLater(onlineGame.id+':'+_onN),1],
     [tourOpen,null,()=>setTourOpen(false)],
     [tourOpen&&tourView!=='list',null,()=>{setTourMsg('');setTourView('list');setTourSel(null);}],
     [nearbyOpen,null,()=>setNearbyOpen(false)],
@@ -16253,12 +16365,12 @@ function AppMain(){
       let _k=0;const _sr=setInterval(()=>{_k++;const b=[...document.querySelectorAll('[data-ct="rev-summary"] button')].find(x=>/^Start review/.test((x.innerText||'').trim()));if(b){b.click();clearInterval(_sr);}else if(_k>40)clearInterval(_sr);},200);}},   /* by its button, as his finger would: a step's closure is the render the card was tapped in, so analyzeLine() there read the old board. 400ms, not 900: the review must be on screen early in the step, or the caption's first second shows the play board turning into another (gate 15's settle window is 900ms) */
     {at:42000,id:'PLY-6',l:'End of card',fn:()=>{resetReview();setHomeScreen(true);setMenuOpen(false);}},   /* QA39: PLY-5 (the menu sideways) moved to card 17; PLY-4 leaves the review summary up over Home (fixed, zIndex 500), so the card's end leaves the review, as PLY-5 did */
    ], h:45000},
-  {id:"RVW",g:"up",looks:"L16,L18,L27",jobs:"RV9,RV26,LY14",c:"Review of a game: the waiting line, the summary in three greens, move 7's grade sheet, Next one move on, the engine line staying off",l:"Review of a game: the waiting line, the summary in three greens, move 7's grade sheet, Next one move on, the engine line staying off", n:"Press play and screen-record. It imports and reviews a game (about 45 seconds; watch the waiting line), then shows the summary's table, the sentence under the board, a tap on Next, the engine line, and the analysis board and its Exit. The bar at the top names each check as it plays.",
+  {id:"RVW",g:"up",looks:"L16,L18,L27",jobs:"RV9,RV26,LY14",c:"Review of a game: the waiting line, the summary in three greens, move 7's why bubble, Next one move on, the engine line staying off",l:"Review of a game: the waiting line, the summary in three greens, move 7's why bubble, Next one move on, the engine line staying off", n:"Press play and screen-record. It imports and reviews a game (about 45 seconds; watch the waiting line), then shows the summary's table, the sentence under the board, a tap on Next, the engine line, and the analysis board and its Exit. The bar at the top names each check as it plays.",
    r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,galMeta(true));},
    steps:[
     {at:1500,id:'RVW-1',l:'While it analyses: the waiting line says what it waits for, the seconds counting'},
     {at:52000,id:'RVW-2',l:'Summary: White and Black over their numbers; Best, Excellent and Good in three greens'},
-    {at:59000,id:'RVW-3',l:'Move 7: the grade sheet, opened by the why chip, says what the moves do' /* #555 B2 (jobs/the-rvw-7-gallery-caption-no-longer-matches-the-upright-review-2026-12-04, the RVW-3 half): was 'the sentence under the board' - upright the sentence is in the grade sheet the why chip opens (q19 C), as this card's own fn does */,fn:()=>{setReviewView('moves');setPly(13);if(window.__ctRvwGradeWas==null)window.__ctRvwGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);/* #554 q19 C: on an upright phone the sentence is in the grade sheet, opened as a player would with the why chip; it stays up for RVW-4, RVW-5 and RVW-7. Its state before the card (revGradeOpen as this card's render saw it) is kept on window and put back at RVW-8, so the card does not leave his sheet open through ct_revgrade */}},
+    {at:59000,id:'RVW-3',l:'Move 7: the white bubble, opened by the why chip, says what the moves do' /* batch 18 RV64: was 'the grade sheet'. */ /* #555 B2 (jobs/the-rvw-7-gallery-caption-no-longer-matches-the-upright-review-2026-12-04, the RVW-3 half): was 'the sentence under the board' - upright the sentence is in the grade sheet the why chip opens (q19 C), as this card's own fn does */,fn:()=>{setReviewView('moves');setPly(13);if(window.__ctRvwGradeWas==null)window.__ctRvwGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);/* #554 q19 C: on an upright phone the sentence is in the grade sheet, opened as a player would with the why chip; it stays up for RVW-4, RVW-5 and RVW-7. Its state before the card (revGradeOpen as this card's render saw it) is kept on window and put back at RVW-8, so the card does not leave his sheet open through ct_revgrade */}},
     {at:66000,id:'RVW-4',l:'Next tapped: one move on, never the star',fn:()=>_dom('[aria-label="Next move"]')},
     {at:80000,id:'RVW-6',bp:'p',l:'Engine line off, the analysis board, then Exit: the engine line stays off',fn:()=>{setEngOn(false);setTimeout(()=>_dom('[data-ct="rev-fab"]'),600);setTimeout(()=>_dom('button','✕ Exit analysis'),4000);}},
     {at:88000,id:'RVW-8',l:'End of card',fn:()=>{const w=window.__ctRvwGradeWas;if(w!=null){window.__ctRvwGradeWas=null;setRevGradeOpen(w===1);}}},
@@ -16309,7 +16421,7 @@ function AppMain(){
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,galMeta());setTimeout(()=>{setReviewView('moves');setPly(0);},45000);},
    steps:[
     {at:1500,id:'SDU-0',l:'Upright: the game is being reviewed (about 45 seconds)'},
-    {at:52000,id:'SDU-1',l:'Upright, move 7 in Review: the sentence is in the grade sheet, opened by the why chip',fn:()=>{setPly(13);if(window.__ctSdwGradeWas==null)window.__ctSdwGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);}},
+    {at:52000,id:'SDU-1',l:'Upright, move 7 in Review: the sentence is in the white bubble, opened by the why chip',fn:()=>{setPly(13);if(window.__ctSdwGradeWas==null)window.__ctSdwGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);}},
     {at:60000,id:'SDU-2',l:'Upright, Review: the row steps one move back and on',fn:()=>{setRevGradeOpen(false);setPly(10);}},
     {at:68000,id:'SDU-3',l:'Upright, a puzzle: Prev and Next puzzle are clear of the tab bar',fn:()=>{setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);setPuzMsg('');}},
     {at:76000,id:'SDU-4',l:'Upright, Practice your mistakes: the board at the one height, full width',fn:()=>startMistakes()},
@@ -16370,11 +16482,11 @@ function AppMain(){
     {at:68000,id:'RV6-4',l:'Settled on move 13: three cards, no first move named twice'},
     {at:76000,id:'RV6-5',l:'End of card'},
    ], h:79000},
-  {id:"RE1",g:"up",looks:"L15",jobs:"RV39,RV32,RV7,RV9",c:"Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap",l:"Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap",
+  {id:"RE1",g:"up",looks:"L15",jobs:"RV39,RV32,RV7,RV9,RV64",c:"Your game against rodelguadalupe, 7.Re1: the why bubble - every sentence whole, a cut one ends in a more tap",l:"Your game against rodelguadalupe, 7.Re1: the why bubble - every sentence whole, a cut one ends in a more tap",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');setReview(null);window.__ctRe1Own=null;setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/rodelguadalupe/i.test(x.black||'')&&_re1ok(x.pgn));window.__ctRe1Own=!!g;pickCcGame(g||_RE1G);},900);},
    steps:[
     {at:1500,id:'RE1-1',l:'Your game against rodelguadalupe opens and is analyzed (about 40 seconds)'},
-    {at:55000,id:'RE1-2',l:'7.Re1, the why sheet: each sentence whole, or a cut one ending in a more tap',fn:()=>{setReviewView('moves');setPly(13);if(window.__ctRe1GradeWas==null)window.__ctRe1GradeWas=revGradeOpen?1:0;setRevGradeOpen(true);if(!window.__ctRe1Own)setRecCap(p=>p?{...p,l:p.l+' (stand-in game, yours is not in this list: only 7.Re1 e5 is yours)'}:p);}},
+    {at:55000,id:'RE1-2',l:'7.Re1, the why bubble: each sentence whole, or a cut one ending in a more tap',fn:()=>{setReviewView('moves');setPly(13);if(window.__ctRe1GradeWas==null)window.__ctRe1GradeWas=revGradeOpen?1:0;setRevGradeOpen(true);if(!window.__ctRe1Own)setRecCap(p=>p?{...p,l:p.l+' (stand-in game, yours is not in this list: only 7.Re1 e5 is yours)'}:p);}},
     {at:66000,id:'RE1-3',l:'Still move 7: does the slip sentence say whose move it was, what it did, and name Nbd2; does the explanation name ...e4 as the threat'},
     {at:75000,id:'RE1-4',l:'End of card',fn:()=>{const w=window.__ctRe1GradeWas;window.__ctRe1GradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
    ], h:78000},
@@ -17519,14 +17631,8 @@ function AppMain(){
         return(<TopRow ct="top-row" full title={_hT2} style={{marginBottom:8,marginTop:TOP_Y-(_edge?2:8) /* #550 FMT-A-06: the row at TOP_Y on every screen (the root pads 8 here, 2 on an edge to edge screen) */}}
           back={_bk?<TopBack ct="top-back" onClick={_bk}/>:(_rvBk?<TopBack ct="rev-list-back" label="Back to your analysis" onClick={_rvBk}/>:null)}
           menu={lessonFocus?null:<TopMenu ct="top-menu" onClick={()=>setMenuOpen(true)}/>}/>);})()}
-      {/* #435: the play clause dropped !isOver&&!playEnd. Landscape used to SWAP this button for the tab bar at
-          game over - not show both - so with the bar now hidden for the whole game (see _hideTabs) this button is
-          the route off the screen and must stay. Measured on the shipped #434 at 730x375, +6.8s after a
-          resignation: buttons were [menu,-,+,Moves,Back,Forward,Hint,Flip,More,Home,Discover,Puzzles,Review,Play]
-          with no title="Home" button at all; on #435 they are [HOME,menu,-,+,Moves,Back,Forward,Hint,Flip,More].
-          Gate 16 E11/F11 assert this button is present; nothing asserts Review or Rematch here, and landscape
-          does not offer them at game over anyway (:6226 gives them slots only when !wide). */}
-      {false/* batch 18 LY24, q3 answered (his yes, and his sideways pick G): this page-level house beside the menu is gone - on Home it led nowhere, a lesson goes back by its own chevron, and a sideways game has Home at the LEFT of its own top row (side-top, beside the bar) */&&(<button onClick={()=>setHomeScreen(true)} title="Home" aria-label="Home" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+TOP_SZ+6)+'px)',zIndex:60,fontSize:16}}>🏠</button>)}
+      {/* batch 18 LY35: the page-level house beside the menu (#435) is out of the code; it was switched off by LY24 (q3, his yes and his sideways pick G). On Home it led nowhere, a lesson goes back by its own
+          chevron, and a sideways game has Home at the LEFT of its own top row (side-top, beside the bar). Gate 410 TC-LY35b. */}
       {!pzLow&&wide&&!tacRail&&!(landPlay||landOn||landRev)/* batch 18 RV42: sideways Review's menu is in its own top row (rev-head data-side) */&&!lessonSide/* batch 18 LS12: a sideways lesson's menu is in its own top row (lesson-side-top) */ /* batch 18 LY24: a sideways game's menu is in its own top row (side-top) */ /* #550 jobs/tactics-sideways-paints-a-second-page-level-menu-button-2026-11-13: sideways Tactics & strategy draws its own menu in its bar (TacticsTrainer onMenu), so this one was a second button - beside the group at 1920x1080, under the rail's Home tab on laptops (gate 149 TC-R225k) */&&!(inReview&&reviewView==='summary'&&review&&review.summary&&!analyzing)/* RV45 (batch 18, B1; jobs/the-sideways-summary-shows-two-menu-buttons-while-a-review-runs-2026-12-20): the review summary is a full-screen layer with its own menu (rev-summary-menu), so this page-level one - still mounted at z60 underneath it - is a second 'Menu and settings' button in the sideways page; it is not drawn while the summary is up */&&(<button onClick={()=>setMenuOpen(true)} title="Menu and settings" aria-label="Menu and settings" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+(pageRail?TAB_RAIL_W:0))+'px)',zIndex:60,fontSize:17}}>☰</button>)}
       {!netOn&&(<div data-ct="offline-edge" role="status" aria-label="You are offline. Lessons, puzzles and saved games still work." style={{position:'fixed',top:'env(safe-area-inset-top,0px)',left:0,right:0,height:2,zIndex:9995,pointerEvents:'none',background:'#f0b429'}}/>)}{!netOn&&offNote&&offAt&&!offAt.none&&(<div data-ct="offline-banner" aria-hidden="true" style={{position:'fixed',top:offAt.top,left:offAt.left,width:offAt.w,zIndex:9999,pointerEvents:'none',boxSizing:'border-box',padding:OFF_PAD,borderRadius:10,background:'rgba(52,40,16,.97)',border:'1px solid rgba(240,180,41,.6)',color:'#ffe7a8',fontSize:13,fontWeight:700,lineHeight:'18px',textAlign:'center',boxShadow:'0 4px 14px rgba(0,0,0,.5)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{offAt.short?OFF_SHORT:OFF_WORDS}</div>)}{/* #550 errors check ERR-08 (US-R154): an overlay, out of the flow - it moves nothing on the page and takes no tap. jobs/notices-cut-their-own-key-words-on-kunals-phone-2026-11-13: it was ONE nowrap pill over the top row, cut to 'You are offline \u00b7 lessons, puzzle...' at kunal761 and painted over the lesson prompt, the Puzzles title and Home's corner buttons, because no screen has a free band at the top. Now the words show WHOLE (they wrap) for 5 s in the app's toast place, like every other notice, and what STAYS is a 2px amber line along the top edge (above every top row: the corner buttons start 2px down), which covers no text and no control */}
       {acctOpen&&(<div onClick={()=>setAcctOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:['top','right','bottom','left'].map(d=>'max('+SHEET_EDGE+'px,env(safe-area-inset-'+d+',0px))').join(' ') /* LY3 FMT-A-04: was 16 */}}>
@@ -18212,7 +18318,7 @@ function AppMain(){
                 ? <span style={{color:'var(--ac2)',fontWeight:600}}>{/* #553 nav symbols: the hint draws the Play symbol it names */}<span style={{display:'inline-block',verticalAlign:'-3px',marginRight:4}}><PlayCircle size={16}/></span>Press Play to watch it move by move: you'll be {LIB[openIdx].side==='w'?'White':'Black'}</span>
                 : <span style={{color:'rgba(255,255,255,.92)'}}><span style={{fontWeight:800,color:'#f0b429'}}>{Math.ceil(demoPly/2)}{demoPly%2===1?'.':'…'} {sanTx(learnLine[demoPly-1])}</span>{curNote?<span>: {sanTx(curNote)}</span>:null}</span>
               ):(
-                <span style={{fontWeight:600,color:openMsg.startsWith('✗')?'#ffb86b':(openMsg.startsWith('🎉')?'var(--ac2)' /* #554 item 119: var(--ac) read 3.81:1 on the lesson card */:'var(--ac2)')}}>{((m,c)=>(m&&/^✓/.test(m)&&/^ · \d+ of \d+$/.test(c))?(c.slice(3)+' · '+m):((m||`Your move: you play ${LIB[openIdx].side==='w'?'White':'Black'}`)+c))(openMsgV,((p=>(p&&!/^\u{1F389}/u.test(openMsg||''))?(p.m?(' · '+p.n+' of '+p.m):(' · move '+p.n)):'')(freeSt.on?{n:freeSt.moves+1,m:0}/* #549 item (85): a free run has no fixed length to count against */:lessonMovePos(LIB[openIdx],learnLine,openStep))))}{lessonHintTxt?<span data-ct="lesson-hint-words" style={{color:'rgba(255,255,255,.9)'}}>{sanTx(' '+lessonHintTxt)}</span>:null/* #550 HEX-T-13: the hint in words */}{(!openMsg&&lessonFirst)&&<span data-ct="lesson-hint-warn" style={{display:'block',marginTop:3,fontWeight:600,fontSize:'.9em',color:'rgba(255,255,255,.62)'}}>{showHint?'Hints are on, so this run won\u2019t bank a day.':'Using \u{1F4A1} means this run won\u2019t bank a day.'}</span>/* #547 item (90), Kunal's 'warn-first' (11 Oct): before the first move, one line saying what a hint costs */}</span>
+                <span style={{fontWeight:600,color:openMsg.startsWith('✗')?'#ffb86b':(openMsg.startsWith('🎉')?'var(--ac2)' /* #554 item 119: var(--ac) read 3.81:1 on the lesson card */:'var(--ac2)')}}>{((m,c)=>(m&&/^✓/.test(m)&&/^ · \d+ of \d+$/.test(c))?(c.slice(3)+' · '+m):((m||`Your move: you play ${LIB[openIdx].side==='w'?'White':'Black'}`)+c))(openMsgV,((p=>(p&&!/^\u{1F389}/u.test(openMsg||''))?(p.m?(' · '+p.n+' of '+p.m):(' · move '+p.n)):'')(freeSt.on?{n:freeSt.moves+1,m:0}/* #549 item (85): a free run has no fixed length to count against */:lessonMovePos(LIB[openIdx],learnLine,openStep))))}{lessonHintTxt?<span data-ct="lesson-hint-words" style={{color:'rgba(255,255,255,.9)'}}>{sanTx(' '+lessonHintTxt)}</span>:null/* #550 HEX-T-13: the hint in words */}{lessonWarn&&<span data-ct="lesson-hint-warn" style={{display:'block',marginTop:3,fontWeight:600,fontSize:'.9em',color:'rgba(255,255,255,.62)'}}>{showHint?'Hints are on, so this run won\u2019t bank a day.':'Using \u{1F4A1} means this run won\u2019t bank a day.'}</span>/* #547 item (90), Kunal's 'warn-first' (11 Oct): before the first move, one line saying what a hint costs */}</span>
               )}
             </div>
           </div>
@@ -18245,7 +18351,7 @@ function AppMain(){
       {/* #554 B4b (gate 146 TC-R222b): NOT WHILE A NEW REVIEW IS BEING GRADED. 'Grade it again with Stockfish' starts a fresh review of the same game while the old one is still the review on screen, and this summary is fixed at zIndex 500, so it covered the waiting screen and the tap looked dead until the new review replaced it - up to REVIEW_ENGINE_WAIT (120s) while Stockfish loads. The waiting screen now shows, and the new summary comes back when it is done. */}
       {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */const sides=[['w','White'],['b','Black']];
       /* RV43/RV44 (#557, batch 18 B6): Coach's take is computed once here, so its words can lead the summary and its two buttons can sit by Skills */
-      const _CO=(()=>{const msg=coachTakeMsg(review);if(!msg)return null;   // coach take (#310); the words are coachTakeMsg's (RV53)
+      const _CO=(()=>{const msg=coachTake(review);if(!msg)return null;   // coach take (#310); the words are coachTake's (RV53, RV69)
               let trainIdx=-1;
               if(review.openingName&&review.openingName.name){const nm=String(review.openingName.name).split(' · ')[0];   /* PL13: the lesson of that very name, else the trap lesson of that opening ('Stafford Gambit'); a name inside another ('Indian Defense') led to a lesson on something else */
                 trainIdx=LIB.findIndex(o=>o&&o.name===nm);if(trainIdx<0)trainIdx=LIB.findIndex(o=>o&&o.name&&o.name.startsWith(nm+':'));}
@@ -18312,7 +18418,6 @@ function AppMain(){
               <div style={{fontSize:'clamp(14px,3vw,14px)',color:'#f5d08a',lineHeight:1.45}}>{ctOffline()?'You are offline, so the Stockfish engine could not load.':'The Stockfish engine did not load in time.'} This is a quick review without it, so the grades are rough and can change.</div>
               <button data-ct="rev-noengine-retry" onClick={()=>{const pg=review.pgn,mt=review.meta||{userColor:(review.summary&&review.summary.userColor)||null};if(!pg)return;importGame(pg,mt);}} style={{alignSelf:'flex-start',minHeight:44,padding:'0 16px',borderRadius:12,border:'none',background:'var(--ac)',color:'#10131a',fontWeight:800,fontSize:'clamp(14px,3vw,15px)',cursor:'pointer'}}>Grade it again with Stockfish</button>
             </div>)}
-{(()=>{const uc=S.userColor;if(!uc)return null;const me=S[uc];const c=me.counts;const acc=me.accuracy;const R=review.headers.Result;const won=(R==='1-0'&&uc==='w')||(R==='0-1'&&uc==='b');const lost=(R==='1-0'&&uc==='b')||(R==='0-1'&&uc==='w');const bl=c.Blunder||0,mi=(c.Mistake||0)+(c.Miss||0),br=c.Brilliant||0;const _tI=revToughI(review,uc);const m=revBubble({bl,mi,br,won,lost,acc,cut:!!review.cut,moves:me.moves,tough:_tI>=0?(coachWorst(review,_tI,uc).name||''):''});   /* batch 13, q9: revBubble */return(<div data-ct="rev-bubble" style={{display:'flex',gap:9,alignItems:'flex-start',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:14,padding:'10px 13px'}}><span style={{fontSize:18,lineHeight:1.2}}>💬</span><span style={{fontSize:'clamp(14px,3.1vw,15.5px)',color:'#fff',fontWeight:600,lineHeight:1.45}}>{sanTx(m)}</span></div>);})()}
             {_sideways?(()=>{const W=S.w,B=S.b,uc=S.userColor;const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};
               return(<SumTable n={GRADE_LADDER.length}>{(tight)=>(<>{/* RV43's gap (#557, B13): the columns are sized by SumTable - each at least its head's word and its 44-point count, the rest shared; `tight` is its measured fallback to equal shares on a screen too narrow for ten whole heads */}
                 <span/>{GRADE_LADDER.map(([lbl,col,gl])=>(<div key={lbl} data-ct="sum-thead" data-grade={lbl} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,minWidth:0}}><span aria-hidden="true" style={{width:20,height:20,borderRadius:'50%',background:col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#0b0d10',lineHeight:1}}>{gl}</span><span style={{maxWidth:'100%',fontSize:12,color:'rgba(255,255,255,.75)',fontWeight:500,letterSpacing:-0.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{lbl}</span></div>))}
@@ -18426,15 +18531,17 @@ function AppMain(){
               PGN box, each a 46px card with its icon and its name; one alone takes the row. Their sentences (the count of positions, 'find the
               move you missed', the Brilliant counts) are kept in the button for a screen reader, not painted. The Famous tile is no longer a row
               of the games box (batch 13 q2 put it there to keep the page fitting): it is a practice card like the other. */}
-          {(mkDue.length>0||brilTileOn())&&(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
-          {mkDue.length>0&&(<button data-ct="mistakes-tile" onClick={startMistakes} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,.45)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX}}>
-            {pairSq&&<span aria-hidden="true" style={{flexShrink:0,width:36,height:36,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 4px 12px rgba(180,83,9,.4)'}}>🎯</span>}{/* on a narrow column the two cards keep their words whole by dropping the icon square (pairSq) */}
+          {(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
+          {(()=>{/* batch 18 DR10: always here, faded while the drill has nothing to deal, with a line under the name in place of the count, so the row is as tall at none as at three and nothing under it moves; a tap then says the whole line and opens nothing */
+            const _idle=mistakesIdle(myMistakes,mkDue.length,mkPlayN,!myMistakes.length&&mistakesHad(),dayNo(Date.now()));
+            return(<button data-ct="mistakes-tile" data-idle={_idle?'1':undefined} onClick={()=>{if(_idle&&_idle[1])toast(_idle[1],'info',6000);else startMistakes();}} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:_idle?'rgba(240,162,78,.05)':'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,'+(_idle?.24:.45)+')',color:_idle?'rgba(255,255,255,.62)':'#fff',cursor:'pointer',textAlign:'left',boxShadow:_idle?'none':SHADOW_BOX}}>
+            {pairSq&&<span aria-hidden="true" style={{flexShrink:0,width:36,height:36,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 4px 12px rgba(180,83,9,.4)',...(_idle?{opacity:.45,boxShadow:'none'}:null)}}>🎯</span>}{/* on a narrow column the two cards keep their words whole by dropping the icon square (pairSq) */}
             <span style={{flex:1,minWidth:0}}>
               <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:1.2}}>Practice your mistakes</span>
-              {mkPlayN>0&&(<span data-ct="mistakes-due" style={{display:'block',fontSize:13,fontWeight:700,lineHeight:1.2,color:'#f7c98b',whiteSpace:'nowrap'}}>{mkPlayN+' due today'}</span>)}{/* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */}
-              <span style={SR_ONLY}>{' '+(mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games · find the move you missed'):('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet'))}</span>
+              <span data-ct={_idle?'mistakes-idle':'mistakes-due'} style={{display:'block',fontSize:13,fontWeight:700,lineHeight:1.2,color:_idle?'rgba(247,201,139,.72)':'#f7c98b',whiteSpace:'nowrap'}}>{_idle?_idle[0]:(mkPlayN+' due today')}</span>{/* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */}
+              <span style={SR_ONLY}>{' '+(mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games · find the move you missed'):(_idle&&_idle[1])?_idle[1]:('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet'))}</span>
             </span>
-          </button>)}
+          </button>);})()}
           {/* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile shows for EVERYONE on Review, reading "Famous brilliant moves" until
               the player has a brilliant move of his own (any card in his store), then its usual label; with none of his own it opens the library
               on the famous-games shelf (and the players he follows). With the library switched off (ct_bril_lib '0') it shows only for a store, as before. */}
@@ -18746,11 +18853,13 @@ function AppMain(){
               const _nameHit=(g)=>!_gs||((g.white+' '+g.black+' '+(g.src==='li'?'lichess':g.src==='pg'?'pasted':'chess.com')).toLowerCase().includes(_gs));
               // #476 the non-grade half, kept separate because the coverage line's denominator is the set a
               // grade filter is CHOOSING FROM, not the whole list.
-              const _preGrade=ccGames.filter(g=>_nameHit(g)&&(!_F.acct||_aid(g)===_F.acct)&&_resTcHit(g));
-              const _gradeHit=(g)=>{const st=_GS[gkey(g)];if(!st)return false;
+              const _acctHit=(g)=>!_F.acct||_aid(g)===_F.acct||((glAlsoRef.current[gkey(g)]||{}).ids||[]).indexOf(_F.acct)>=0;   /* RV65: a game two listed accounts played is under both chips, one card, from his side */
+              const _preGrade=ccGames.filter(g=>_nameHit(g)&&_acctHit(g)&&_resTcHit(g));
+              const _stOf=(g)=>{const k=gkey(g);return sideOff(k,gameInfo(g).userColor)?undefined:_GS[k];};   /* RV65: a game's counts; none while the ones held were made for the other player (they are being made again) */
+              const _gradeHit=(g)=>{const st=_stOf(g);if(!st)return false;
                 if(_F.bril&&!(st.bril>0))return false;if(_F.blun&&!(st.blun>0))return false;if(_F.mist&&!(st.mist>0))return false;return true;};
               const _shown=_gradeOn?_preGrade.filter(_gradeHit):_preGrade;
-              glPickRef.current=(g)=>_nameHit(g)&&(!_F.acct||_aid(g)===_F.acct)&&_resTcHit(g)&&(!_gradeOn||_gradeHit(g));   /* SP3: what a landing refresh is measured against (glMoves) */
+              glPickRef.current=(g)=>_nameHit(g)&&_acctHit(g)&&_resTcHit(g)&&(!_gradeOn||_gradeHit(g));   /* SP3: what a landing refresh is measured against (glMoves) */
               // #476 THE GRADE FILTER IS A FILTER OVER A PARTIALLY POPULATED MAP, AND IT SAYS SO. The tally
               // behind st comes from the BACKGROUND pass below (search gameStatsRef in the effect over
               // ccGames): one game at a time, 60ms apart, only while this screen is open, pausing while a
@@ -18785,7 +18894,7 @@ function AppMain(){
                  sentence claims. IT IS A NO-OP TODAY, deliberately: gradeCacheUsable(undefined) is false, so
                  a missing entry still counts exactly as it did, and an unstamped entry is usable so it still
                  does not - which is why B's measurement of "nothing a player sees changes" still holds. */
-              const _ungr=_gradeOn?_preGrade.filter(g=>!gradeCacheUsable(_GS[gkey(g)])).length:0;
+              const _ungr=_gradeOn?_preGrade.filter(g=>!gradeCacheUsable(_stOf(g))).length:0;
               // #476 THE LABEL SAYS "all of" WHEN MORE THAN ONE GRADE IS ON, because the chips INTERSECT and
               // the list read as a union [antagonist B, P2 5]: with a game that has a brilliancy and a
               // different game that has a blunder, both chips on gave "No games match brilliancies,
@@ -19136,7 +19245,7 @@ function AppMain(){
                   end of row 1 and the button is 88px, as wide as 'Deepest' needs. ON A SHORT PHONE (under 700 tall, the a42 compaction the
                   Import box already has) the card's padding above and below is 8 and its rows are 4 apart, so the fixed page's games box
                   (about 120px at 320x568) still holds one whole game with the next one starting (gate 164, TC-INV-08w). */}
-              {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _pg=g.src==='pg',_ask=_pg&&pasteAsk===g.id;/* RV57 */const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=(_pg&&info.code!=='draw')?{...outcomeBadge(null),...(g.res?{t:g.res,c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{})}:outcomeBadge(info.code);const _k=gkey(g);const st=_GS[_k];
+              {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _pg=g.src==='pg',_ask=_pg&&pasteAsk===g.id;/* RV57 */const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=(_pg&&info.code!=='draw')?{...outcomeBadge(null),...(g.res?{t:g.res,c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{})}:outcomeBadge(info.code);const _k=gkey(g);const st=_stOf(g);
                 const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=_pg?pasteDay(g.day):g.date?glDay(g.date):'';const _split=!!st&&st.best!=null&&st.grt!=null;const _real=!!st&&st.src!=='est';/* batch 18 RV60: a review counted this game (an old review's tally has no src: gsRealKeys); otherwise its counts are the background pass's guess, or none yet */const _mut='rgba(255,255,255,.6)';
                 const _mv=[['bril','!!','#7be9f7','34,211,238',st?(st.bril||0):null,'brilliant'],['best','★','#7fdc7f','111,214,111',_split?st.best:null,'best'],['great','!','#93b9f3','93,147,232',_split?st.grt:null,'great'],['blun','??','#f49b92','236,92,78',st?(st.blun||0):null,'blunders']];
                 const _open=()=>{if(_ask){setPasteAsk(null);return;}pickCcGame(g);};const _acct=_pg?'Pasted':g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
@@ -19335,7 +19444,7 @@ function AppMain(){
         <div style={{display:'inline-flex',alignItems:'center',fontSize:'clamp(14px,2.9vw,16px)',fontFamily:'monospace'}}>
           {_dAna&&_aN===0&&<span aria-hidden="true" style={{display:'inline-flex',alignItems:'center',visibility:'hidden'}}><span style={{margin:'0 3px 0 7px'}}>1.</span><span style={{padding:'3px 6px'}}>e4</span></span>/* #553: the empty box keeps the height a move gives it (33 -> 36 at 375x761 without this, gate 196), so nothing under it moves on the first move */}
           {_dAna&&_aPos.slice(1).map((pa,k)=>{const h=pa.history[pa.history.length-1];const isCur=k===_aCur,ahead=k>_aCur;const mv=_aPos[k].turn;return(<span key={'a'+k} style={{display:'inline-flex',alignItems:'center'}}>{!review.noNum&&(mv==='w'||k===0)&&<span data-ct="strip-no" style={{color:'#a6a9ae',margin:'0 3px 0 7px',opacity:ahead?.6:1}}>{revNo(review,k)}{mv==='w'?'.':'\u2026'}</span>}<span data-ct="strip-ana-move" data-cur={isCur?'1':undefined} data-ahead={ahead?'1':undefined} ref={isCur?(el=>{if(!el)return;const c=el.closest('[data-mstrip]');if(c){const t=el.offsetLeft-(c.clientWidth-el.offsetWidth)/2;c.scrollTo({left:Math.max(0,t),behavior:'smooth'});}}):undefined} onClick={()=>_aGo(k)} role="button" tabIndex={0} aria-label={'Go to '+(h?h.san:'')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();_aGo(k);}}} className="ct-hitv" style={{cursor:'pointer',color:mv==='w'?'#e0e0e0':'var(--ac2)',opacity:ahead?.5:1,padding:'3px 6px',borderRadius:5,background:isCur?'rgba(255,216,77,.28)':'transparent',boxShadow:isCur?'inset 0 0 0 1px rgba(255,216,77,.5)':'none',fontWeight:isCur?'bold':'normal'}}>{h?sanTx(h.san):''}</span></span>);})}
-          {review.plies.map((p,i)=>{const a0=review.analysis[i];const a={...a0,cls:effCls(a0.cls,i,(review.summary&&review.summary.book)||0)};   /* #549 item (1), folded job: the strip paints the grade the badge shows (effCls), so a book ply no longer shows its raw grade here. Amber: flags/amber-549-strip-book-ply */const isCur=ply===i+1;const notable=['Brilliant','Great','Miss','Inaccuracy','Mistake','Blunder'].indexOf(a.cls.label)>=0;return(<span key={i} style={{display:'inline-flex',alignItems:'center'}}>{(revMover(review,i)==='w'||i===0)&&<span data-ct="strip-no" style={{color:'#a6a9ae' /* readability check A11Y-06 (Kunal's pick 12 Nov): white at .35 read 3.17 to 1; still quieter than the moves */,margin:'0 3px 0 7px'}}>{revNo(review,i)}{revMover(review,i)==='w'?'.':'…'}</span>}<span data-cur={isCur?'1':undefined} /* RV43 (#557): the move on the board, for a reader of the page (the analysis strip already marks it) */ ref={isCur?(el=>{if(!el)return;const c=el.closest('[data-mstrip]');if(c){const t=el.offsetLeft-(c.clientWidth-el.offsetWidth)/2;c.scrollTo({left:Math.max(0,t),behavior:'smooth'});}}):undefined} onClick={()=>{if(ply===i+1&&revStream&&!anaMode){setRevGradeOpen(o=>!o);return;}setPly(i+1);}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPly(i+1);}}} className="ct-hitv" /* readability check A11Y-15 and A11Y-16 (Kunal's pick 12 Nov): each move is reachable by keyboard, and its tap area is the strip's full height (22 drawn; the strip itself is the limit, see gate 144) */ style={{cursor:'pointer',color:notable?GRADE_INK(a.cls.c):(revMover(review,i)==='w'?'#e0e0e0':'var(--ac2)'),padding:'3px 6px',borderRadius:5,background:isCur?(notable?a.cls.c+'3d':'rgba(255,216,77,.2)' /* #554 item 119: at .28 Black's light-blue move read 4.02:1 on it; .2 gives 5.08 */):'transparent',boxShadow:isCur?('inset 0 0 0 1px '+(notable?a.cls.c+'aa':'rgba(255,216,77,.5)')):'none',fontWeight:isCur?'bold':'normal'}}>{sanTx(p.san)}{notable?a.cls.i:''}{revMissed&&revMissed.indexOf(i)>=0&&<span data-ct="strip-missbril" title="A brilliant move was available here" style={{color:'#22d3ee',fontSize:'.78em',fontWeight:800,marginLeft:2}}>(!!)</span>/* #549 item (29): the missed-brilliant mark on the move strip, in the annotator's bracket for a move not played */}</span></span>);})}
+          {review.plies.map((p,i)=>{const a0=review.analysis[i];const a={...a0,cls:effCls(a0.cls,i,(review.summary&&review.summary.book)||0)};   /* #549 item (1), folded job: the strip paints the grade the badge shows (effCls), so a book ply no longer shows its raw grade here. Amber: flags/amber-549-strip-book-ply */const isCur=ply===i+1;const notable=['Brilliant','Great','Miss','Inaccuracy','Mistake','Blunder'].indexOf(a.cls.label)>=0;return(<span key={i} style={{display:'inline-flex',alignItems:'center'}}>{(revMover(review,i)==='w'||i===0)&&<span data-ct="strip-no" style={{color:'#a6a9ae' /* readability check A11Y-06 (Kunal's pick 12 Nov): white at .35 read 3.17 to 1; still quieter than the moves */,margin:'0 3px 0 7px'}}>{revNo(review,i)}{revMover(review,i)==='w'?'.':'…'}</span>}<span data-cur={isCur?'1':undefined} /* RV43 (#557): the move on the board, for a reader of the page (the analysis strip already marks it) */ ref={isCur?(el=>{if(!el)return;const c=el.closest('[data-mstrip]');if(c){const t=el.offsetLeft-(c.clientWidth-el.offsetWidth)/2;c.scrollTo({left:Math.max(0,t),behavior:'smooth'});}}):undefined} onClick={()=>{if(ply===i+1&&revStream&&!anaMode){whyTap();return;}setPly(i+1);}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPly(i+1);}}} className="ct-hitv" /* readability check A11Y-15 and A11Y-16 (Kunal's pick 12 Nov): each move is reachable by keyboard, and its tap area is the strip's full height (22 drawn; the strip itself is the limit, see gate 144) */ style={{cursor:'pointer',color:notable?GRADE_INK(a.cls.c):(revMover(review,i)==='w'?'#e0e0e0':'var(--ac2)'),padding:'3px 6px',borderRadius:5,background:isCur?(notable?a.cls.c+'3d':'rgba(255,216,77,.2)' /* #554 item 119: at .28 Black's light-blue move read 4.02:1 on it; .2 gives 5.08 */):'transparent',boxShadow:isCur?('inset 0 0 0 1px '+(notable?a.cls.c+'aa':'rgba(255,216,77,.5)')):'none',fontWeight:isCur?'bold':'normal'}}>{sanTx(p.san)}{notable?a.cls.i:''}{revMissed&&revMissed.indexOf(i)>=0&&<span data-ct="strip-missbril" title="A brilliant move was available here" style={{color:'#22d3ee',fontSize:'.78em',fontWeight:800,marginLeft:2}}>(!!)</span>/* #549 item (29): the missed-brilliant mark on the move strip, in the annotator's bracket for a move not played */}</span></span>);})}
         </div>
         </div>
         {!(_dAna&&_aN===0)&&['top','bottom'].map(side=>(<div key={side} aria-hidden="true" data-ct={'strip-tapband-'+side} onClick={(e)=>{
@@ -19345,7 +19454,7 @@ function AppMain(){
           style={{position:'absolute',left:0,right:0,height:revFit.tight?3:5,[side]:revFit.tight?-2:-4 /* never past the gap: the strip and rev-compact sit revFit.tight?2:6 apart, and the player bar 2:6 above */,cursor:'pointer',WebkitTapHighlightColor:'transparent'}}/>))}
         </div>
         {!inSlot&&_walkEl()}{/* RV56: beside the current move */}
-        {revStream&&!anaMode&&<button data-ct="rev-why-chip" aria-label="This move: its grade and why" aria-expanded={revGradeOpen?'true':'false'} onClick={()=>{if(curAnno)setRevGradeOpen(o=>!o);}} style={{flex:'0 0 auto',minWidth:44,height:44,margin:'-4px 0' /* a 44 tap box in the strip's 36 row; the margin cancels the extra, so the strip does not grow */,boxSizing:'border-box',borderRadius:8,background:revGradeOpen?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',color:'var(--ac2)',fontSize:13,fontWeight:800,cursor:curAnno?'pointer':'default',padding:'0 6px',visibility:curAnno?'visible':'hidden' /* the start position has no move to grade; the chip keeps its place so the strip never moves */,position:'relative'}}>why{/* #555 jobs/a-dot-on-the-why-chip-at-a-move-with-his-coach-note (his pick A, q134): a small dot where the move has HIS coach note, so he sees there is one before opening the sheet. A note only: a move that merely records a hint or a take-back has none. */(!!(_cNote&&_cNote.note))&&<span data-ct="rev-why-dot" aria-hidden="true" style={{position:'absolute',top:5,right:4,width:7,height:7,borderRadius:'50%',background:'#f0b429',pointerEvents:'none'}}/>}</button>}{/* #554 q19 C (the lead's call): the one tap that opens the grade-and-explanation sheet, at the end of the move strip's row */}
+        {revStream&&!anaMode&&<button data-ct="rev-why-chip" aria-label="This move: its grade and why" aria-expanded={(revGradeOpen&&!revLineSel)?'true':'false'} onClick={()=>{if(curAnno)whyTap();}} style={{flex:'0 0 auto',minWidth:44,height:44,margin:'-4px 0' /* a 44 tap box in the strip's 36 row; the margin cancels the extra, so the strip does not grow */,boxSizing:'border-box',borderRadius:8,background:(revGradeOpen&&!revLineSel)?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',color:'var(--ac2)',fontSize:13,fontWeight:800,cursor:curAnno?'pointer':'default',padding:'0 6px',visibility:curAnno?'visible':'hidden' /* the start position has no move to grade; the chip keeps its place so the strip never moves */,position:'relative'}}>why{/* #555 jobs/a-dot-on-the-why-chip-at-a-move-with-his-coach-note (his pick A, q134): a small dot where the move has HIS coach note, so he sees there is one before opening the sheet. A note only: a move that merely records a hint or a take-back has none. */(!!(_cNote&&_cNote.note))&&<span data-ct="rev-why-dot" aria-hidden="true" style={{position:'absolute',top:5,right:4,width:7,height:7,borderRadius:'50%',background:'#f0b429',pointerEvents:'none'}}/>}</button>}{/* #554 q19 C (the lead's call): the one tap that opens the grade-and-explanation sheet, at the end of the move strip's row */}
       </div>);};
         /* LY4 DSK-07 (batch 17, seat B6), Kunal's Desk pick of 11:39pm EST Sun 15 Nov 2026 (questions/B10-REVIEW-WIDE-SPACE, "Move list with grades"):
            on a laptop the Review keeps the board at full height and the bottom player bar at the FOOT of the right column; above the bar the
@@ -19523,13 +19632,61 @@ function AppMain(){
           </div>);
           return(!_none&&_lblNarrow)?(<><div data-ct="rev-lines-side" data-side={_stm==='b'?'b':'w'} aria-hidden="true" style={{flexShrink:0,height:14,marginBottom:2,fontSize:12,lineHeight:'14px',fontWeight:800,color:'rgba(255,255,255,.72)',whiteSpace:'nowrap'}}>{_lblTxt}</div>{_lst}</>):_lst;};
         const _anaAsk=!anaMode?'':anaHist.length?(anaHist.length+' move'+(anaHist.length===1?'':'s')+' in · '+(boardGame.turn==='w'?'White':'Black')+' to play'):(()=>{const _st=getStatus(boardGame);/* #548 item (29), jobs/terminal-ply-engine-line-bare-ellipsis-2026-09-27: at a stalemate or a checkmate there is no move to play, so the prompt says what the position is instead of inviting one */return _st==='stalemate'?'your board · stalemate, no legal move':_st==='checkmate'?'your board · checkmate, no legal move':'your board · play any move';})();   /* what the analysis board says before a move has its sentence */
-        const _gradeEls=(gs,part)=>(<>   {/* gs: drawn in the sheet, where the explanation shows whole (the band's line budget does not apply); part [batch 18 RV61]: 'head' the first line alone, 'body' the rest */}
-          {part!=='body'&&<div data-ct="rev-move-line" style={{display:(!gs&&anaMode&&(_engTop||landRev))?'none':'flex' /* #555 B2 q19 B: under the tall fit the analysis band is the move's sentence alone - the 44 under the board holds two of its lines and not the Analysis chip row as well (the title says Analysis). LS19 (batch 18, B11): nor sideways - this row took two lines there, and the button row ran past the foot of the screen; what it says stands in the sentence's place until there is a sentence (_anaAsk) */,alignItems:'center',gap:landRev?5:7,rowGap:4,flexWrap:((landRev&&!revSideSlot)||gs)?'wrap':'nowrap' /* batch 18 RV42: at 568x320 one line - the chips shrink (they ellipsize), so the slot and the foot keep their room */ /* #554 q19 C: in the grade sheet (narrower than the band) the chips wrap rather than cut the best move (gate 20 TC-R36 at 375x730: 97 of 70). #550 antagonist B F4: sideways the chips wrap to a second line rather than cut; the graph under them gives way */,minHeight:(landRev&&!gs)?(vp.h<340?32:34):(wide?38:32) /* batch 18 RV42: sideways 34 (32 under 340 tall), so the graph keeps its room under the top row and the three best moves */,whiteSpace:'nowrap',...(gs?{paddingRight:38}:null) /* #555 B3: the sheet's cross sits at this line's right end */}}>
+        const _engRead=!!(engOn&&engWhy&&engLine&&engLine.pv&&engLine.pv.length>0);
+        const _engSay=(lt)=>{const rows=explainLine(engLine.fen,engLine.pv,4,engLine.no).map(r=>(review&&review.noNum)?{...r,san:String(r.san||'').replace(/^\d+(\.|\u2026)+\s*/,'')}:r);const ew=evalWords(engLine.cp);return(<>
+                {ew&&<div data-ct="rev-engwhy-eval" style={{fontWeight:800,color:lt?'#15171c':'#fff',marginBottom:lt?2:6}}>{ew}</div>}
+                {rows.map((r,i)=>(<div key={i} data-ct="rev-engwhy-move" style={{display:'flex',gap:8,alignItems:'baseline'}}><b style={{flex:'0 0 auto',fontFamily:'ui-monospace,Menlo,monospace',color:lt?MVB_INK.info:'var(--ac2)'}}>{sanTx(r.san)}</b><span style={{minWidth:0}}>{r.why||'\u00a0'}</span></div>))}</>);};
+        /* batch 18 RV64 (jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23; his A on question 274: 'white bubble'): UPRIGHT, WHY OPENS IN THE WHITE BUBBLE the best moves'
+           lines (RV39) and sideways Review (RV42) use; the dark sheet it opened in is gone. It stands under the board, never over it (gradeFit), its tail's tip on the board's edge in the
+           file of the move: the move, its grade and how far in the game; the sentence, over it the play-out's words or the best line, under it the engine's line where it is on; then
+           Play it out (or the best move) and Ask why, 44 each. 'more', and what the engine's line means, open in place. Where the room is short (his 375x761 in a browser tab, 89) the text
+           is 13 and the buttons follow it in the part that scrolls; in the Home Screen app (219) it is 16 and they stand still. It stays up while he steps and follows the move; the cross
+           closes it. The hooks keep the names they had in the sheet (rev-grade-sheet, rev-move-line, rev-why-txt and the rest): whoever reads the sheet reads the bubble. */
+        const _whyBub=()=>{const f=gradeFit,big=f.room>=WHY_BIG,pin=f.room>=WHY_PIN,INK='#15171c',SOFT='#55565e',BLUE=MVB_INK.info;const tx={flex:'0 0 auto',fontSize:big?16:13,lineHeight:big?'22px':1.3,overflowWrap:'anywhere'};
+          const best=(showBest&&bestSay)?bestSay:'',txt=best||_annoWhy||'',add=[best?_annoWhy:'',_annoMore].filter(Boolean).join(' '),open=revMoreOpen&&!!add;   /* while the best line shows, the sentence says what it does and the played move's own is a tap away (HEX-R-05) */
+          const btn=(bg,bd)=>({flex:'1 1 auto',minWidth:0,minHeight:44,boxSizing:'border-box',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6,padding:'0 6px',borderRadius:12,background:bg,border:'1px solid '+bd,color:INK,fontFamily:'inherit',fontSize:15,fontWeight:800,whiteSpace:'nowrap',overflow:'hidden',cursor:'pointer'});const tick=showBest?<span aria-hidden="true">{'\u2713'}</span>:null;
+          const foot=(<div style={{flex:'0 0 auto',display:'flex',gap:8,marginTop:big?8:6,...(pin?{paddingRight:10}:null)}}>
+              {_mbr?(<button data-ct="rev-missbril" onClick={()=>{setShowBest(true);setEngOn(true);playBestLine(_mbr.move);}} title={'A brilliant move was here: '+_mbr.san+'. Show me'} aria-label={'A brilliant move was here: '+_mbr.san+'. Show me'} style={{...btn('rgba(34,211,238,.18)','#0e7490'),borderStyle:'dashed'}}><span style={{fontWeight:900,letterSpacing:-0.5}}>!!</span>{!rowNarrow&&<span style={{color:SOFT}}>missed</span>}{sanTx(_mbr.san)}{tick}</button>)
+              :_hasBetter?(<button data-ct="rev-best" onClick={()=>{setShowBest(true);setEngOn(true);playBestLine();}} title="Show the best move on the board" style={btn('rgba(29,79,145,.1)','rgba(29,79,145,.5)')}><span style={{color:SOFT}}>Best</span>{sanTx(curAnno.bestSan)}{tick}</button>)
+              :_wasBest?(<button data-ct="rev-playout" onClick={()=>{setEngOn(true);playBestLine(review.plies[ply-1].move);}} title="Play this move out and see what it leads to" style={btn(curCls.c+'33',curCls.c)}>Play it out</button>):null}
+              {/* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy) */}
+              <button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={btn('rgba(0,0,0,.05)','rgba(21,23,28,.35)')}><span aria-hidden="true" style={{color:BLUE,fontWeight:900}}>?</span>Ask why</button>
+            </div>);
+          return(<div ref={gradeRef} data-ct="rev-grade-sheet" role="dialog" aria-label="This move: its grade and why" style={{position:'fixed',left:8,right:8,top:f.top==null?0:f.top,maxHeight:f.room||200,visibility:f.top==null?'hidden':undefined,zIndex:9990,display:'flex',flexDirection:'column',background:MVB_BG,color:INK,borderRadius:16,boxShadow:'0 12px 20px -6px rgba(0,0,0,.6)' /* downward: nothing of it on the board */,padding:'4px 4px '+(pin?(big?10:6):3)+'px 14px',boxSizing:'border-box',textAlign:'left'}}>
+            <style>{".ct-onlight.ct-hasmore::after{color:"+BLUE+"}.ct-hasless::after{content:' less \\25B4';font-size:max(12px,.85em);font-weight:800;color:"+BLUE+";white-space:nowrap}"}</style>
+            <div aria-hidden="true" style={{position:'absolute',top:3-WHY_TAIL,left:-8,right:-8,height:WHY_TAIL-3,background:baseBg}}/>{/* the ground the tail stands on, from the board's own edge down: the player's bar behind showed through there, half its name at 320x568 and 375x667 */}
+            <div data-ct="rev-grade-tail" aria-hidden="true" style={{position:'absolute',top:-WHY_TAIL,left:f.tail-WHY_TAIL,width:0,height:0,borderLeft:WHY_TAIL+'px solid transparent',borderRight:WHY_TAIL+'px solid transparent',borderBottom:WHY_TAIL+'px solid '+MVB_BG}}/>
+            <button data-ct="rev-grade-close" aria-label="Close" onClick={()=>setRevGradeOpen(false)} style={{position:'absolute',top:0,right:0,zIndex:1,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:SOFT,cursor:'pointer',padding:big?0:'0 0 6px' /* the cross on the first line's middle, 19 down (22 with the bigger text) */}}><RowIcon name="close" size={18}/></button>
+            <div data-ct="rev-move-line" style={{flex:'0 0 auto',display:'flex',alignItems:'center',flexWrap:'wrap',gap:'2px 8px',minHeight:big?36:30,paddingRight:42 /* clear of the cross's 44 */,whiteSpace:'nowrap'}}>
+              <b style={{fontSize:big?18:15,fontWeight:800}}>{sanTx(_mvTxt)}</b>
+              <span title={curCls.label} aria-label={curCls.label} style={{flex:'0 0 auto',display:'inline-flex',alignItems:'center',gap:4,fontSize:big?15:13,lineHeight:'20px',fontWeight:800,color:INK,background:curCls.c,borderRadius:22,padding:big?'2px 10px':'1px 8px'}}><span>{curCls.i}</span>{(_mbr||gradeWord===ply)?null:curCls.label}</span>
+              <span data-ct="rev-grade-count" style={{flex:'0 0 auto',marginLeft:'auto',fontSize:13,color:SOFT,fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>
+            </div>
+            <div style={{position:'relative',flex:'0 1 auto',minHeight:0,marginTop:2,display:'flex',flexDirection:'column'}}>
+              {/* a new key at each move (and when a line is played out or the best move shown) starts the text at its top */}
+              <div key={'gb'+ply+(playWhy?'w':'')+(showBest?'b':'')} ref={gradeBodyRef} data-ct="rev-grade-body" className="scroll ct-bubscroll" onScroll={()=>{const m=gradeMore();if(m!==gradeFit.more)setGradeFit(g=>({...g,more:m}));}} style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',paddingRight:10}}>
+                <div data-ct="rev-why" style={{display:'flex',flexDirection:'column',gap:2,...(_whyCorner?{position:'relative',minHeight:44}:null)}}>
+                  {_whyCorner&&(<button data-ct="rev-why-graph" onClick={()=>setRevWhyGraph(v=>!v)} aria-label={_whyGraph?'Show the explanation':'Show the graph while the explanation is coming'} aria-pressed={_whyGraph} title={_whyGraph?'Show the explanation':'Show the graph'} style={{position:'absolute',right:-6,top:0,width:44,height:44,zIndex:3,padding:0,margin:0,border:'none',background:'transparent',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:INK}}><span style={{width:32,height:32,borderRadius:9,display:'flex',alignItems:'center',justifyContent:'center',background:_whyGraph?'rgba(29,79,145,.16)':'rgba(0,0,0,.06)',border:'1px solid '+(_whyGraph?'rgba(29,79,145,.6)':'rgba(0,0,0,.25)')}}><AppIcon name="graph" size={18} sw={2.2}/></span></button>)}
+                  {bestLineSan&&showBest&&(<MoreRow data-ct="rev-bestline" className="scroll" style={{flex:'0 0 auto',display:'flex',alignItems:'baseline',gap:7,fontSize:'clamp(13px,2.8vw,14.5px)',whiteSpace:'nowrap',overflowX:'auto',overflowY:'hidden'}}><b style={{flex:'0 0 auto',fontWeight:800,color:SOFT}}>best line</b><span style={{flex:'0 0 auto',color:BLUE,fontWeight:700,fontFamily:'ui-monospace,Menlo,monospace'}}>{sanTx(bestLineSan)}</span></MoreRow>)}
+                  {bestLineSan&&!showBest&&playWhy&&(<div data-ct="rev-bestline" style={tx}><b style={{fontWeight:800,color:SOFT}}>Played out: </b><span data-ct="rev-playwhy">{sanTx(playWhy,true)}</span></div>)}
+                  <div data-ct="rev-why-txt" data-say={best?'best':undefined} data-pending={(!best&&_annoRT&&_annoRT.pending&&!_cNote)?'1':undefined} data-graph={_whyGraph?'1':undefined} data-more={_annoMore||undefined} role={add?'button':undefined} aria-expanded={add?open:undefined} aria-label={add?(txt+' More about this move'):undefined} onClick={add?()=>setRevMoreOpen(o=>!o):undefined} className={(add&&!open)?'ct-onlight ct-hasmore':undefined} style={{...tx,cursor:add?'pointer':'default',...(_whyCorner?{paddingRight:46}:null),...(_whyGraph?{visibility:'hidden',position:'relative'}:null) /* #554 item 106: the graph (BoxGraph, over the hidden words) in place of the coming ones */}}>{sanTx(txt,true)||'\u00a0'}{_whyGraph&&<BoxGraph analysis={review.analysis} bookN={(review.summary&&review.summary.book)||0} plies={review.plies} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)}/>}</div>
+                  {open&&<div data-ct="rev-why-sheet" className="ct-hasless" onClick={()=>setRevMoreOpen(false)} style={{...tx,cursor:'pointer'}}>{sanTx(add,true)}</div>}
+                  {_engLineEls(true)}
+                  {_engRead&&<div data-ct="rev-engwhy" onClick={()=>setEngWhy(false)} style={{...tx,cursor:'pointer',background:'rgba(0,0,0,.05)',borderRadius:10,padding:'6px 10px'}}>{_engSay(true)}</div>}
+                </div>
+                {!pin&&foot}
+              </div>
+              {f.more&&<div data-ct="rev-grade-fade" aria-hidden="true" style={{position:'absolute',left:0,right:10,bottom:0,height:big?22:14 /* low on the last line in view, so where three lines stand the third is still read through it */,background:'linear-gradient(rgba(245,243,238,0),'+MVB_BG+')',pointerEvents:'none'}}/>}
+            </div>
+            {pin&&foot}
+          </div>);};
+        const _gradeEls=()=>(<>
+          <div data-ct="rev-move-line" style={{display:(anaMode&&(_engTop||landRev))?'none':'flex' /* #555 B2 q19 B: under the tall fit the analysis band is the move's sentence alone - the 44 under the board holds two of its lines and not the Analysis chip row as well (the title says Analysis). LS19 (batch 18, B11): nor sideways - this row took two lines there, and the button row ran past the foot of the screen; what it says stands in the sentence's place until there is a sentence (_anaAsk) */,alignItems:'center',gap:landRev?5:7,rowGap:4,flexWrap:(landRev&&!revSideSlot)?'wrap':'nowrap' /* batch 18 RV42: at 568x320 one line - the chips shrink (they ellipsize), so the slot and the foot keep their room */ /* #550 antagonist B F4: sideways the chips wrap to a second line rather than cut; the graph under them gives way */,minHeight:landRev?(vp.h<340?32:34):(wide?38:32) /* batch 18 RV42: sideways 34 (32 under 340 tall), so the graph keeps its room under the top row and the three best moves */,whiteSpace:'nowrap'}}>
             {anaMode?(<>
               <span style={{flex:'0 0 auto',display:'inline-flex',alignItems:'center',gap:5,fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.5)',borderRadius:22,padding:'3px 10px'}}>⌕ Analysis</span>
               <span style={{flex:'1 1 auto',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',fontSize:'clamp(13px,2.8vw,14.5px)',color:'rgba(255,255,255,.62)',fontWeight:700}}>{_anaAsk}</span>
             </>):curAnno?(<>
-              <span data-ct={(landRev&&!gs)?'rev-side-say':undefined} className={(landRev&&!gs)?'ct-hit44 ct-hitup':undefined /* batch 18 LY31: 22 tall, tapped 44 */} role={(landRev&&!gs)?'button':undefined} aria-label={(landRev&&!gs)?('Why '+_mvTxt):undefined} onClick={(landRev&&!gs)?(()=>{if(_sb)setSideBubOff(o=>o===_sb.key?'':_sb.key);}):undefined} /* batch 18 RV42 (Desk 231 A): the bubble opens on every move; a tap on the move opens it again after its x (and closes it) */ style={{flex:'0 0 auto',fontSize:'clamp(15px,3.8vw,19px)',fontWeight:800,color:'#fff',...((landRev&&!gs)?{cursor:'pointer',textDecoration:'underline dotted rgba(255,255,255,.55)',textUnderlineOffset:5,textDecorationThickness:2}:null) /* the dotted line says it opens */}}>{sanTx(_mvTxt)}</span>
+              <span data-ct={landRev?'rev-side-say':undefined} className={landRev?'ct-hit44 ct-hitup':undefined /* batch 18 LY31: 22 tall, tapped 44 */} role={landRev?'button':undefined} aria-label={landRev?('Why '+_mvTxt):undefined} onClick={landRev?(()=>{if(_sb)setSideBubOff(o=>o===_sb.key?'':_sb.key);}):undefined} /* batch 18 RV42 (Desk 231 A): the bubble opens on every move; a tap on the move opens it again after its x (and closes it) */ style={{flex:'0 0 auto',fontSize:'clamp(15px,3.8vw,19px)',fontWeight:800,color:'#fff',...(landRev?{cursor:'pointer',textDecoration:'underline dotted rgba(255,255,255,.55)',textUnderlineOffset:5,textDecorationThickness:2}:null) /* the dotted line says it opens */}}>{sanTx(_mvTxt)}</span>
               {/* #404, flag `recur-rev-playout-clipped-320`: at 320 this nowrap row demanded ~19px more than it
                   had, flex-shrink took every one of them out of the ONE shrinkable item - rev-playout, the only
                   member with flex:'0 1 auto' - and the button read "▶ wh" with no ellipsis. The row fits when
@@ -19541,11 +19698,11 @@ function AppMain(){
               {/* batch 18 LY31 (the audit's A3-10): the pills after the grade - the missed brilliant move, 'why' and the best move - are 27 tall and take a tap over 44 (ct-hit44).
                   They were overflow:hidden, which cut that area off with the text, so the text that does not fit is clipped by clip-path instead: at the sides as it was, and 9 past the
                   pill above and below, where only the tap area is. Sideways (ct-hitup) the area stands higher, 15 over and 7 under the middle row of 34: over it is the player's bar,
-                  which takes no tap, and under it the three best moves, which are 44 themselves. */}{landRev&&!gs&&<style>{'.ct-hit44.ct-hitup::after{top:calc((100% - 52px) / 2);bottom:calc((100% - 36px) / 2)}'}</style>}
-              <span style={{flex:'0 0 auto',display:'inline-flex',alignItems:'center',gap:4,fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,color:GRADE_INK(curCls.c),background:curCls.c+'22',border:'1px solid '+curCls.c+'66',borderRadius:22,padding:(rowNarrow?'3px 5px':'3px 10px')}} title={curCls.label} aria-label={curCls.label}><span style={{fontSize:'clamp(13px,3.2vw,17px)',lineHeight:1}}>{curCls.i}</span>{(_mbr||(_hasBetter&&rowNarrow)||(revSideSlot&&_wasBest)||(gs&&gradeWord===ply))?null:curCls.label}{/* batch 18 RV42 (Desk 232 B): at 568x320 beside the 'why' chip the verdict WORD yields (its icon and colour stay, and the bubble and the board badge say it), so the move line stays one line and the buttons at the foot stay on the screen (16.Qb8+ '!! Brilliant' and 'why' wrapped, 57 tall, and pushed the foot 19 off) */}{/* #549 item (29): beside the missed-brilliant chip the verdict WORD always yields (its icon and colour stay, as under rowNarrow): measured at 375x761, '23. bxc6 \u2713 Excellent' plus '!! missed Reb1 \u203a' overran the row by 4px and cut the chip's own text */}{/* #547 item (103), Kunal's answer 'drop-word' (desk round 1): on a narrow BOARD the verdict word yields to the best move - the ?? and its colour stay, and the verdict is on screen twice more (the board badge and the coach sentence) */}</span>
-              {_mbr&&<button data-ct="rev-missbril" className={'ct-hit44'+((landRev&&!gs)?' ct-hitup':'')} onClick={()=>{setShowBest(true);setEngOn(true);playBestLine(_mbr.move);}} title={'A brilliant move was here: '+_mbr.san+'. Show me'} aria-label={'A brilliant move was here: '+_mbr.san+'. Show me'} style={{flex:'0 1 auto',minWidth:0,display:'inline-flex',alignItems:'center',gap:(rowNarrow?3:5),padding:(rowNarrow?'3px 5px':'3px 10px'),borderRadius:22,background:'rgba(34,211,238,.10)',border:'1px dashed rgba(34,211,238,.85)',color:'#22d3ee',cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,clipPath:'inset(-13px -1px -9px)' /* LY31 */,whiteSpace:'nowrap'}}><span style={{fontWeight:900,letterSpacing:-0.5}}>!!</span>{!rowNarrow&&<span style={{fontWeight:600,color:'rgba(255,255,255,.6)',fontSize:'.85em'}}>missed</span>}{sanTx(_mbr.san)}<span style={{opacity:.8}}>{showBest?'\u2713':'\u203a'}</span></button>}
-              {_wasBest&&!_mbr&&<button data-ct="rev-playout" className={'ct-hit44'+((landRev&&!gs)?' ct-hitup':'')} onClick={()=>{setEngOn(true);playBestLine(review.plies[ply-1].move);}} title="Play this move out and see what it leads to" aria-label="Play this move out and see what it leads to" style={{flex:'0 1 auto',minWidth:0,display:'inline-flex',alignItems:'center',gap:(rowNarrow?3:5),padding:(rowNarrow?'3px 5px':'3px 11px'),borderRadius:22,background:curCls.c+'22',border:'1px solid '+curCls.c+'88',color:GRADE_INK(curCls.c),cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,clipPath:'inset(-13px -1px -9px)' /* LY31 */,whiteSpace:'nowrap'}}>why</button>}
-              {_hasBetter&&!_mbr&&<button data-ct="rev-best" className={'ct-hit44'+((landRev&&!gs)?' ct-hitup':'')} onClick={()=>{setShowBest(true);setEngOn(true);playBestLine();}} title="Show the best move on the board" style={{flex:'0 1 auto',minWidth:0,display:'inline-flex',alignItems:'center',gap:(rowNarrow?3:5),padding:(rowNarrow?'3px 5px':(revStream&&vp.w<=380)?'3px 7px'/* #550 round 3: gate 20 TC-R36 measured the chip's text 1px past its box at 375x730 (103/102, '?! Inaccuracy' beside it) in the streamlined row */:'3px 10px'),borderRadius:22,background:'rgba(var(--acr),.14)',border:'1px solid rgba(var(--acr),.45)',color:'var(--ac2)',cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,clipPath:'inset(-13px -1px -9px)' /* LY31 */}}>{/* #441 (amber-441-rev-best-drops-the-decorative-best-word-under-rownarrow): THE PREFIX GOES BEFORE
+                  which takes no tap, and under it the three best moves, which are 44 themselves. */}{landRev&&<style>{'.ct-hit44.ct-hitup::after{top:calc((100% - 52px) / 2);bottom:calc((100% - 36px) / 2)}'}</style>}
+              <span style={{flex:'0 0 auto',display:'inline-flex',alignItems:'center',gap:4,fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,color:GRADE_INK(curCls.c),background:curCls.c+'22',border:'1px solid '+curCls.c+'66',borderRadius:22,padding:(rowNarrow?'3px 5px':'3px 10px')}} title={curCls.label} aria-label={curCls.label}><span style={{fontSize:'clamp(13px,3.2vw,17px)',lineHeight:1}}>{curCls.i}</span>{(_mbr||(_hasBetter&&rowNarrow)||(revSideSlot&&_wasBest))?null:curCls.label}{/* batch 18 RV42 (Desk 232 B): at 568x320 beside the 'why' chip the verdict WORD yields (its icon and colour stay, and the bubble and the board badge say it), so the move line stays one line and the buttons at the foot stay on the screen (16.Qb8+ '!! Brilliant' and 'why' wrapped, 57 tall, and pushed the foot 19 off) */}{/* #549 item (29): beside the missed-brilliant chip the verdict WORD always yields (its icon and colour stay, as under rowNarrow): measured at 375x761, '23. bxc6 \u2713 Excellent' plus '!! missed Reb1 \u203a' overran the row by 4px and cut the chip's own text */}{/* #547 item (103), Kunal's answer 'drop-word' (desk round 1): on a narrow BOARD the verdict word yields to the best move - the ?? and its colour stay, and the verdict is on screen twice more (the board badge and the coach sentence) */}</span>
+              {_mbr&&<button data-ct="rev-missbril" className={'ct-hit44'+(landRev?' ct-hitup':'')} onClick={()=>{setShowBest(true);setEngOn(true);playBestLine(_mbr.move);}} title={'A brilliant move was here: '+_mbr.san+'. Show me'} aria-label={'A brilliant move was here: '+_mbr.san+'. Show me'} style={{flex:'0 1 auto',minWidth:0,display:'inline-flex',alignItems:'center',gap:(rowNarrow?3:5),padding:(rowNarrow?'3px 5px':'3px 10px'),borderRadius:22,background:'rgba(34,211,238,.10)',border:'1px dashed rgba(34,211,238,.85)',color:'#22d3ee',cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,clipPath:'inset(-13px -1px -9px)' /* LY31 */,whiteSpace:'nowrap'}}><span style={{fontWeight:900,letterSpacing:-0.5}}>!!</span>{!rowNarrow&&<span style={{fontWeight:600,color:'rgba(255,255,255,.6)',fontSize:'.85em'}}>missed</span>}{sanTx(_mbr.san)}<span style={{opacity:.8}}>{showBest?'\u2713':'\u203a'}</span></button>}
+              {_wasBest&&!_mbr&&<button data-ct="rev-playout" className={'ct-hit44'+(landRev?' ct-hitup':'')} onClick={()=>{setEngOn(true);playBestLine(review.plies[ply-1].move);}} title="Play this move out and see what it leads to" aria-label="Play this move out and see what it leads to" style={{flex:'0 1 auto',minWidth:0,display:'inline-flex',alignItems:'center',gap:(rowNarrow?3:5),padding:(rowNarrow?'3px 5px':'3px 11px'),borderRadius:22,background:curCls.c+'22',border:'1px solid '+curCls.c+'88',color:GRADE_INK(curCls.c),cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,clipPath:'inset(-13px -1px -9px)' /* LY31 */,whiteSpace:'nowrap'}}>why</button>}
+              {_hasBetter&&!_mbr&&<button data-ct="rev-best" className={'ct-hit44'+(landRev?' ct-hitup':'')} onClick={()=>{setShowBest(true);setEngOn(true);playBestLine();}} title="Show the best move on the board" style={{flex:'0 1 auto',minWidth:0,display:'inline-flex',alignItems:'center',gap:(rowNarrow?3:5),padding:(rowNarrow?'3px 5px':(revStream&&vp.w<=380)?'3px 7px'/* #550 round 3: gate 20 TC-R36 measured the chip's text 1px past its box at 375x730 (103/102, '?! Inaccuracy' beside it) in the streamlined row */:'3px 10px'),borderRadius:22,background:'rgba(var(--acr),.14)',border:'1px solid rgba(var(--acr),.45)',color:'var(--ac2)',cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,clipPath:'inset(-13px -1px -9px)' /* LY31 */}}>{/* #441 (amber-441-rev-best-drops-the-decorative-best-word-under-rownarrow): THE PREFIX GOES BEFORE
                   THE MOVE DOES. This build's win-percentage grades can make a grade label a LONGER WORD
                   ('?? Blunder' -> '?! Inaccuracy'), the grade pill beside us is flex:'0 0 auto' and cannot
                   shrink, so the row's deficit lands here. `best` is a 0.85em label at 60% white carrying
@@ -19562,10 +19719,10 @@ function AppMain(){
                 {!rowNarrow&&<span style={{fontWeight:600,color:'rgba(255,255,255,.6)',fontSize:'.85em'}}>best</span>}{sanTx(curAnno.bestSan)}<span style={{opacity:.8}}>{showBest?'✓':'›'}</span></button>}
             </>):(<span style={{fontSize:'clamp(14px,3vw,16px)',fontWeight:700,color:'rgba(255,255,255,.6)'}}>Start position</span>)}
             {!anaMode&&<span style={{flex:'1 1 auto'}}/>}
-            {!anaMode&&!landRev&&!gs&&<span style={{flex:'0 0 auto',fontSize:'clamp(12.5px,2.4vw,13.5px)',color:'rgba(255,255,255,.55)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>}{/* #550: sideways the counter moves to rev-row1's end (rev-count), where it does not wrap the move line; batch 18 RV61: in the sheet it stands beside Ask why, for the same reason */}
-          </div>}
+            {!anaMode&&!landRev&&<span style={{flex:'0 0 auto',fontSize:'clamp(12.5px,2.4vw,13.5px)',color:'rgba(255,255,255,.55)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>}{/* #550: sideways the counter moves to rev-row1's end (rev-count), where it does not wrap the move line */}
+          </div>
           {/* #341: chess.com-style one-liner on why the move got its verdict, plain text, no box (Kunal asked for the reason back, and for the box gone). */}
-          {part!=='head'&&!(landRev&&!anaMode&&!gs)/* batch 18 RV42 (take 4): sideways the move's sentence is in the bubble at the move (rev-side-bubble), and the three best moves take the comparison line's place */&&(()=>{const _tall=!wide;const _stripH=(wide&&!anaMode)?20:0;/* #550 US-R151 MOV-04: sideways the comparison strip's 20px is reserved at EVERY ply - it was charged only while _cmpStrip existed (not at ply 0, not where the best move was played), so the box grew and shrank 20px and the graph and move strip under it jumped. An empty spacer holds the row where there is no strip (gate 143 TC-R219e) *//* #397 (uat394-rev-why-clips-fourth-line-320): THE BOX MUST BE NO TALLER THAN THE LINES ITS CLAMP ALLOWS.
+          {!(landRev&&!anaMode)/* batch 18 RV42 (take 4): sideways the move's sentence is in the bubble at the move (rev-side-bubble), and the three best moves take the comparison line's place */&&(()=>{const _tall=!wide;const _stripH=(wide&&!anaMode)?20:0;/* #550 US-R151 MOV-04: sideways the comparison strip's 20px is reserved at EVERY ply - it was charged only while _cmpStrip existed (not at ply 0, not where the best move was played), so the box grew and shrank 20px and the graph and move strip under it jumped. An empty spacer holds the row where there is no strip (gate 143 TC-R219e) *//* #397 (uat394-rev-why-clips-fourth-line-320): THE BOX MUST BE NO TALLER THAN THE LINES ITS CLAMP ALLOWS.
                  It was 58 for a 3-line clamp at line-height 16.9, so 3 x 16.9 = 50.7 fitted with 7.3px of SLACK left over -
                  and overflow:hidden cut the FOURTH line at the box edge instead of never drawing it. At 320 on ply 19 that
                  painted a row of decapitated glyphs UNDERNEATH an ellipsis that had already ended the sentence. Measured by
@@ -19612,8 +19769,8 @@ function AppMain(){
                  rev-bestline, which is overflowY:hidden and therefore cuts its own text with no ellipsis, the very
                  silent cut this build exists to remove. The two-row state has no slack and no shrinkable row, which
                  is why the defect showed up there and only there. See the note on rev-bestline below. */
-                 /* batch 13: where the rows have given way the engine line and the best line take the explanation's lines instead of adding to them (an overlay, not a reserved row), so a line just switched on is on screen and not under the buttons; the explanation is a tap away in its sheet */const _anaCap=(anaMode&&_tall&&_reasonH0>0&&((engOn&&!_engTop)||_engRes))?14:0;/* #553 (lead's ruling at the merge with gate 187; Amber: flags/amber-553-analysis-sentence-two-lines-with-the-engine-line): on the analysis board the engine line carries its caption "Engine's best line" (14px), so the sentence for the move just tried reserves what the box has left after the caption and the line - 2 lines where it had 3 at 375x761, never under 1, on an upright phone only (sideways the rail has room) - and where that cuts it, it ends in an ellipsis and a tap opens it whole in the sheet (rev-why-sheet), so nothing is cut silently and the board does not move (gate 196 TC-R296) */const _reasonH=(_tall&&revFit.lines<3)?Math.max(17,17*Math.floor(Math.max(0,_reasonH0-_engH-_bestH-_anaCap)/17)):(_anaCap?Math.max(17,17*Math.floor((_reasonH0-_anaCap)/17)):_reasonH0);/* batch 13 (gate 21's sweep, 448a848a): BUT NEVER LESS THAN ONE LINE. It was 17*floor((34-20)/17) = 0 at 375x679 and 375x667 with the engine line on (and at 320x568 from 20), so rev-why-txt was not rendered and the explanation - its tap, its sheet, its comparison clause - could not be reached at all until the engine line was switched off. It keeps one line and its tap; where the switched-on lines leave no room for it, it goes AFTER them (_reasonLast) and rev-compact scrolls to it behind its fade, so the line just switched on is still on screen and the board, which revFit sizes and engOn does not touch, does not move */const _reasonLast=_tall&&revFit.lines<3&&(_engH+_bestH)>0;const _bSay=(showBest&&bestSay&&!anaMode)?bestSay:'';/* batch 14, HEX-R-05: while the best line shows, the row says what it does; the played move's sentence is a tap away in the sheet */const _rTxt=anaMode?anaTxt:(_bSay||_annoWhy);const _rTap=gs?!!_annoMore:(anaMode?!!anaTxt:(_annoMore||(_tall&&revFit.lines<3&&!!_annoWhy)||(!!_bSay&&!!_annoWhy)));   /* #554 q19 C: in the grade sheet the explanation is whole, so it is a tap only where it has more to open (_annoMore) */const _whyH=_stripH+_reasonH+_engH+_bestH;const _whyTap=_tall&&revFit.lines<3&&!!_annoWhy;return _whyH>0&&(
-            <div data-ct="rev-why" style={{...(gs?{}:anaMode?{minHeight:_whyH}:{height:_whyH}) /* #553: on the analysis board the engine's line has a caption and wraps, so this box grows with it (rev-compact scrolls past its floor, so the board does not move); its fixed 20 cut the line in half under the caption (gate 196 TC-R296) */,flexShrink:0,overflow:'hidden',display:'flex',flexDirection:'column',gap:0,...(_whyCorner?{position:'relative',overflow:'visible'}:null)}}>{_whyCorner&&(<button data-ct="rev-why-graph" onClick={(e)=>{e.stopPropagation();setRevWhyGraph(v=>!v);}} aria-label={_whyGraph?'Show the explanation':'Show the graph while the explanation is coming'} aria-pressed={_whyGraph} title={_whyGraph?'Show the explanation':'Show the graph'} style={{position:'absolute',right:0,top:_whyH-36 /* its foot 8 under the box, at the button row's top edge (9 below at 320x568), so the 44 tap never reaches into the row */,width:44,height:44,zIndex:3,padding:0,margin:0,border:'none',background:'transparent',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#fff'}}><span style={{width:32,height:32,borderRadius:9,display:'flex',alignItems:'center',justifyContent:'center',background:_whyGraph?'rgba(var(--acr),.28)':'rgba(30,34,42,.96)',border:'1px solid '+(_whyGraph?'rgba(var(--acr),.7)':'rgba(255,255,255,.28)')}}><AppIcon name="graph" size={18} sw={2.2}/></span></button>)}{/* #554 item 106 (his q12 A): under 364 wide (seven do not fit the row at 44) the graph button sits in the explanation box's corner - a 44 tap, centred on the box, the words kept clear of it */}
+                 /* batch 13: where the rows have given way the engine line and the best line take the explanation's lines instead of adding to them (an overlay, not a reserved row), so a line just switched on is on screen and not under the buttons; the explanation is a tap away in its sheet */const _anaCap=(anaMode&&_tall&&_reasonH0>0&&((engOn&&!_engTop)||_engRes))?14:0;/* #553 (lead's ruling at the merge with gate 187; Amber: flags/amber-553-analysis-sentence-two-lines-with-the-engine-line): on the analysis board the engine line carries its caption "Engine's best line" (14px), so the sentence for the move just tried reserves what the box has left after the caption and the line - 2 lines where it had 3 at 375x761, never under 1, on an upright phone only (sideways the rail has room) - and where that cuts it, it ends in an ellipsis and a tap opens it whole in the sheet (rev-why-sheet), so nothing is cut silently and the board does not move (gate 196 TC-R296) */const _reasonH=(_tall&&revFit.lines<3)?Math.max(17,17*Math.floor(Math.max(0,_reasonH0-_engH-_bestH-_anaCap)/17)):(_anaCap?Math.max(17,17*Math.floor((_reasonH0-_anaCap)/17)):_reasonH0);/* batch 13 (gate 21's sweep, 448a848a): BUT NEVER LESS THAN ONE LINE. It was 17*floor((34-20)/17) = 0 at 375x679 and 375x667 with the engine line on (and at 320x568 from 20), so rev-why-txt was not rendered and the explanation - its tap, its sheet, its comparison clause - could not be reached at all until the engine line was switched off. It keeps one line and its tap; where the switched-on lines leave no room for it, it goes AFTER them (_reasonLast) and rev-compact scrolls to it behind its fade, so the line just switched on is still on screen and the board, which revFit sizes and engOn does not touch, does not move */const _reasonLast=_tall&&revFit.lines<3&&(_engH+_bestH)>0;const _bSay=(showBest&&bestSay&&!anaMode)?bestSay:'';/* batch 14, HEX-R-05: while the best line shows, the row says what it does; the played move's sentence is a tap away in the sheet */const _rTxt=anaMode?anaTxt:(_bSay||_annoWhy);const _rTap=anaMode?!!anaTxt:(_annoMore||(_tall&&revFit.lines<3&&!!_annoWhy)||(!!_bSay&&!!_annoWhy));const _whyH=_stripH+_reasonH+_engH+_bestH;const _whyTap=_tall&&revFit.lines<3&&!!_annoWhy;return _whyH>0&&(
+            <div data-ct="rev-why" style={{...(anaMode?{minHeight:_whyH}:{height:_whyH}) /* #553: on the analysis board the engine's line has a caption and wraps, so this box grows with it (rev-compact scrolls past its floor, so the board does not move); its fixed 20 cut the line in half under the caption (gate 196 TC-R296) */,flexShrink:0,overflow:'hidden',display:'flex',flexDirection:'column',gap:0,...(_whyCorner?{position:'relative',overflow:'visible'}:null)}}>{_whyCorner&&(<button data-ct="rev-why-graph" onClick={(e)=>{e.stopPropagation();setRevWhyGraph(v=>!v);}} aria-label={_whyGraph?'Show the explanation':'Show the graph while the explanation is coming'} aria-pressed={_whyGraph} title={_whyGraph?'Show the explanation':'Show the graph'} style={{position:'absolute',right:0,top:_whyH-36 /* its foot 8 under the box, at the button row's top edge (9 below at 320x568), so the 44 tap never reaches into the row */,width:44,height:44,zIndex:3,padding:0,margin:0,border:'none',background:'transparent',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#fff'}}><span style={{width:32,height:32,borderRadius:9,display:'flex',alignItems:'center',justifyContent:'center',background:_whyGraph?'rgba(var(--acr),.28)':'rgba(30,34,42,.96)',border:'1px solid '+(_whyGraph?'rgba(var(--acr),.7)':'rgba(255,255,255,.28)')}}><AppIcon name="graph" size={18} sw={2.2}/></span></button>)}{/* #554 item 106 (his q12 A): under 364 wide (seven do not fit the row at 44) the graph button sits in the explanation box's corner - a 44 tap, centred on the box, the words kept clear of it */}
             {/* #398: THIS ROW IS THE ONE WITH NO DECLARED HEIGHT, AND THAT IS DELIBERATE. rev-why reserves a fixed
                 height summed from its rows' declared heights; this row is content-sized and _bestH reserves 20 for
                 it, which measures 12-15 in practice - so it carries the slack for the whole box. It is also the only
@@ -19625,23 +19782,22 @@ function AppMain(){
                 That is why gate 22's three-row assertion checks scrollHeight against clientHeight on every row and
                 not just whether anything overflows the parent. If you change this row's height, its overflow or its
                 shrink, run gate 22 - the three-row block is the only thing watching it. */}
-            {(showBest||playWhy)&&bestLineSan&&!anaMode&&(<MoreRow data-ct="rev-bestline" style={{display:'flex',alignItems:'baseline',gap:7,fontSize:'clamp(13px,2.8vw,14.5px)',...((gs&&!showBest)?{whiteSpace:'normal',lineHeight:1.3,flexShrink:0} /* batch 18 RV61 (the audit's A3-08): in the sheet the play-out's sentence wraps to as many lines as it needs; it was one line, cut mid-word at the sheet's edge ('wins the pawn, w') */:{whiteSpace:'nowrap',overflowX:'auto'}),overflowY:'hidden'}} className="scroll">
+            {(showBest||playWhy)&&bestLineSan&&!anaMode&&(<MoreRow data-ct="rev-bestline" style={{display:'flex',alignItems:'baseline',gap:7,fontSize:'clamp(13px,2.8vw,14.5px)',whiteSpace:'nowrap',overflowX:'auto',overflowY:'hidden'}} className="scroll">
               <b style={{flex:'0 0 auto',fontWeight:800,color:'rgba(255,255,255,.55)'}}>{(!showBest&&playWhy)?'why':'best line'}</b>
-              {(!showBest&&playWhy)?(<span data-ct="rev-playwhy" style={{...(gs?{flex:'1 1 0px',minWidth:0,overflowWrap:'anywhere'}:{flex:'0 0 auto'}),color:'#fff'}}>{sanTx(playWhy,gs)}</span>):(<span style={{flex:'0 0 auto',color:'var(--ac2)',fontWeight:700,fontFamily:'ui-monospace,Menlo,monospace'}}>{sanTx(bestLineSan)}</span>)}
+              {(!showBest&&playWhy)?(<span data-ct="rev-playwhy" style={{flex:'0 0 auto',color:'#fff'}}>{sanTx(playWhy)}</span>):(<span style={{flex:'0 0 auto',color:'var(--ac2)',fontWeight:700,fontFamily:'ui-monospace,Menlo,monospace'}}>{sanTx(bestLineSan)}</span>)}
             </MoreRow>)}
             {_stripH>0&&!_cmpStrip&&<div data-ct="rev-cmp-space" aria-hidden="true" style={{height:20,flexShrink:0}}/>}
             {_stripH>0&&_cmpStrip&&(<div data-ct="rev-cmp" style={{height:20,flexShrink:0,display:'flex',alignItems:'baseline',gap:10,fontSize:'clamp(12.5px,2.7vw,14px)',fontFamily:'ui-monospace,Menlo,monospace',whiteSpace:'nowrap',overflow:'hidden'}}>
               {_cmpStrip.map((r,i)=>(<span key={i} style={{display:'inline-flex',gap:5,alignItems:'baseline'}}><b style={{fontWeight:800,color:i===0?'#e8e8ea':'rgba(255,255,255,.6)'}}>{sanTx(r.san)}</b><span style={{color:i===0?'var(--ac2)':'rgba(255,255,255,.55)',fontWeight:700}}>{evPawnsTxt(r.ev)}</span>{i>0&&<span style={{color:'rgba(255,255,255,.62)',fontSize:'.85em'}}>{r.best?'best':'next best'}</span>}</span>))}
             </div>)}
-            {_reasonH>0&&<div data-ct="rev-why-txt" data-say={anaMode?'ana':(_bSay?'best':undefined)} data-pending={(!anaMode&&!_bSay&&_annoRT&&_annoRT.pending&&!_cNote)?'1':undefined} data-graph={_whyGraph?'1':undefined} data-last={_reasonLast?'1':undefined} style={{height:gs?'auto':_reasonH,flexShrink:0,...(_whyGraph?{visibility:'hidden'}:null) /* #554 item 106: the graph in place of the coming words */,...(gs&&_whyGraph?{position:'relative'}:null) /* #554 B2 gate 299: the sheet's own graph layer (BoxGraph) sits over the hidden words */,...(_whyCorner?{paddingRight:46}:null),...(_reasonLast?{order:1}:null),fontSize:'clamp(13px,2.8vw,14.5px)',lineHeight:Math.min(1.3,16.99/Math.min(14.5,Math.max(13,0.028*vp.w))) /* #553 (jobs/the-review-sentence-box-gives-each-line-17px-against-an-18-85px-line-height-2026-11-24; Amber: flags/amber-553-review-sentence-lines-17px): the box reserves 17 a line (_reasonH, and the clamp is _reasonH/17), so a line may be no taller than 17. At 1.3 the 14.5px font of a wide screen (the clamp below at 2.8vw) set lines 18.85 apart, and the box edge, not the clamp, cut the second line's foot by 1.84px (761x375, 812x375, 1440x900). So the RATIO comes down only where the font is over 13: on a phone it is 1.3 exactly as before (13px, 16.9). A ratio and not '17px': MEASURED, a length line height adds a pixel to the block (1 line 18, 3 lines 52 at 13px), which reddened gate 120's portrait fit (52 in 51). Gate 121 TC-R118b */,color:'rgba(255,255,255,.78)',overflow:'hidden',display:'-webkit-box',WebkitLineClamp:gs?'none':((_tall||_reasonH<34)?Math.round(_reasonH/17):2),WebkitBoxOrient:'vertical',cursor:_rTap?'pointer':'default'}} className={_rTap?'ct-hasmore':undefined} data-more={(!anaMode&&_annoMore)||undefined} role={_rTap?'button':undefined} aria-label={_rTap?((_rTxt||'')+' More about this move'):undefined} onClick={()=>{if(_rTap)setRevMoreOpen(true);}}>{sanTx(_rTxt)||((landRev&&!gs&&_anaAsk)||'\u00a0')}{gs&&_whyGraph&&review&&review.analysis&&review.analysis.length>1&&<BoxGraph analysis={review.analysis} bookN={(review.summary&&review.summary.book)||0} plies={review.plies} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)}/>}</div>}
+            {_reasonH>0&&<div data-ct="rev-why-txt" data-say={anaMode?'ana':(_bSay?'best':undefined)} data-pending={(!anaMode&&!_bSay&&_annoRT&&_annoRT.pending&&!_cNote)?'1':undefined} data-graph={_whyGraph?'1':undefined} data-last={_reasonLast?'1':undefined} style={{height:_reasonH,flexShrink:0,...(_whyGraph?{visibility:'hidden'}:null) /* #554 item 106: the graph in place of the coming words */,...(_whyCorner?{paddingRight:46}:null),...(_reasonLast?{order:1}:null),fontSize:'clamp(13px,2.8vw,14.5px)',lineHeight:Math.min(1.3,16.99/Math.min(14.5,Math.max(13,0.028*vp.w))) /* #553 (jobs/the-review-sentence-box-gives-each-line-17px-against-an-18-85px-line-height-2026-11-24; Amber: flags/amber-553-review-sentence-lines-17px): the box reserves 17 a line (_reasonH, and the clamp is _reasonH/17), so a line may be no taller than 17. At 1.3 the 14.5px font of a wide screen (the clamp below at 2.8vw) set lines 18.85 apart, and the box edge, not the clamp, cut the second line's foot by 1.84px (761x375, 812x375, 1440x900). So the RATIO comes down only where the font is over 13: on a phone it is 1.3 exactly as before (13px, 16.9). A ratio and not '17px': MEASURED, a length line height adds a pixel to the block (1 line 18, 3 lines 52 at 13px), which reddened gate 120's portrait fit (52 in 51). Gate 121 TC-R118b */,color:'rgba(255,255,255,.78)',overflow:'hidden',display:'-webkit-box',WebkitLineClamp:(_tall||_reasonH<34)?Math.round(_reasonH/17):2,WebkitBoxOrient:'vertical',cursor:_rTap?'pointer':'default'}} className={_rTap?'ct-hasmore':undefined} data-more={(!anaMode&&_annoMore)||undefined} role={_rTap?'button':undefined} aria-label={_rTap?((_rTxt||'')+' More about this move'):undefined} onClick={()=>{if(_rTap)setRevMoreOpen(true);}}>{sanTx(_rTxt)||((landRev&&_anaAsk)||'\u00a0')}</div>}
             
-            {engOn&&engWhy&&engLine&&engLine.pv&&engLine.pv.length>0&&(()=>{const rows=explainLine(engLine.fen,engLine.pv,4,engLine.no).map(r=>(review&&review.noNum)?{...r,san:String(r.san||'').replace(/^\d+(\.|\u2026)+\s*/,'')}:r);const ew=evalWords(engLine.cp);return(
+            {_engRead&&(
               <div data-ct="rev-engwhy" role="dialog" aria-label="What the engine line means" onClick={()=>setEngWhy(false)} style={{position:'fixed',left:8,right:8,bottom:'calc(env(safe-area-inset-bottom,0px) + 64px)',zIndex:480,maxHeight:'45vh',overflowY:'auto',background:'#15181f',border:'1px solid rgba(var(--acr),.45)',borderRadius:14,padding:'11px 13px',boxShadow:'0 10px 30px rgba(0,0,0,.6)',fontSize:'clamp(14px,3.3vw,15px)',lineHeight:1.45,color:'rgba(255,255,255,.9)'}}>
                 {/* #548 item (114): what each move of the engine's line is FOR, in words the board can confirm (explainLine), and what the
                     number means (evalWords). An overlay, so opening it moves nothing; a tap anywhere on it closes it. */}
-                {ew&&<div data-ct="rev-engwhy-eval" style={{fontWeight:800,color:'#fff',marginBottom:6}}>{ew}</div>}
-                {rows.map((r,i)=>(<div key={i} data-ct="rev-engwhy-move" style={{display:'flex',gap:8,alignItems:'baseline'}}><b style={{flex:'0 0 auto',fontFamily:'ui-monospace,Menlo,monospace',color:'var(--ac2)'}}>{sanTx(r.san)}</b><span style={{minWidth:0}}>{r.why||'\u00a0'}</span></div>))}
-              </div>);})()}
+                {_engSay()}
+              </div>)}
             {/* #553 (jobs/every-move-list-keeps-the-newest-move-in-view-and-drill-analysis-lists-your-moves-2026-11-19, his pick 'Box lists my
                 moves'): on the analysis board the engine's line is named, on a caption of its own so every reader of the row still sees the
                 evaluation first, and it WRAPS onto more lines instead of running off the right edge ("... Qg5 21" and nothing). rev-compact
@@ -19684,24 +19840,7 @@ function AppMain(){
           {devOn&&showGates&&(curAnno&&curAnno.gate?(()=>{const G=curAnno.gate;return(<div style={{fontSize:'clamp(12px,2.3vw,12.5px)',fontFamily:'monospace',color:'rgba(255,255,255,.85)',background:'rgba(0,0,0,.28)',border:'1px solid rgba(255,255,255,.14)',borderRadius:9,padding:'6px 10px',textAlign:'center'}}>loss {G.loss} · sac {G.sac} · evAfter {G.evAfter} · evBefore {G.evBefore} · cap {G.cap} · {G.ok?'!! passes':'no'}</div>);})():null)}
           {!revFit.head /* #555 B2 one board height: on a tall phone the graph is drawn under the top row (rev-graph-top in _board); under the tall fit it keeps this band, as before */&&revStream&&evalGraph&&review&&review.analysis&&review.analysis.length>1&&(<div key={'band'+(anaMode?1:0)+':'+ply+':'+(engOn?1:0)+(showBest?1:0)} ref={revBandRef} data-to='[data-ct="rev-toolbar"]' /* #550 round 6 (gate 20 TC-R72): measured to the toolbar's own top, so the graph never reaches 4px into it */ data-ink={anaMode?undefined:'1'} /* #550 a21: in analysis too - its row hides the reason, and the room it leaves (81px at 375x761, gate 77) is the graph's, not an empty band */ data-ct="rev-graph-band" style={{position:'relative',width:'100%',height:0,flex:'0 0 0px'}}>{(revBandH-revBandOff)>=GRAPH_SLIM_MIN&&(<div data-ct="eval-graph" style={{position:'absolute',left:0,top:revBandOff,width:'100%',height:revBandH-revBandOff,display:'flex',alignItems:'center',justifyContent:'center'}}><EvalGraph analysis={review.analysis} bookN={(review&&review.summary&&review.summary.book)||0} plies={review.plies} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)} height={graphSize==='half'?Math.max(16,Math.round(Math.min(84,revBandH-revBandOff-8)/2)):Math.min(84,revBandH-revBandOff-8) /* #554 his q14: half the graph's drawn height, never under 16 */}/></div>)}</div>)}
         </div>
-        {_q19&&revGradeOpen&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&(<div ref={gradeRef} data-ct="rev-grade-sheet" role="dialog" aria-label="This move: its grade and why" style={{position:'fixed',left:8,right:8,bottom:gradeFit.b==null?'calc(env(safe-area-inset-bottom,0px) + 64px)':gradeFit.b,zIndex:9990,maxHeight:gradeFit.room>0?gradeFit.room:'55vh',overflow:'hidden',background:'#15181f',border:'1px solid rgba(var(--acr),.45)',borderRadius:14,padding:'6px 10px 4px' /* batch 18 RV61: 6 over the first line, 4 at the foot, 3 between: at 375x761 the room is 98 and three lines of the sentence stand in it whole */,boxShadow:'0 10px 30px rgba(0,0,0,.6)',display:'flex',flexDirection:'column',gap:3,boxSizing:'border-box'}}>
-          {/* #554 q19 C: the grade row and the explanation, the same elements the band used to hold; it stays up while he steps (the buttons under it
-              still work) and follows the move on screen; the cross closes it */}
-          {/* #555 B3 [jobs/the-move-sheet-close-x-goes-on-its-header-line-2026-12-04], his words 4 Dec: "The cross on the moves row takes up an entire
-              row which is a waste of space. We should use the entire rest of the row for text". The cross sits at the right end of the header line
-              (the move, its grade, the best move), not on a row of its own above it: centred on that line (sheet top 8 + 32/2 = 24 = 2 + 44/2), and
-              the line keeps 38px clear at its right (44 less the sheet's 10 padding, plus 4) so no chip runs under it. The sheet is 36 shorter. batch 18 RV61: centred still, 6 + 32/2 = 22 = 44/2. */}
-          <button data-ct="rev-grade-close" aria-label="Close" onClick={()=>setRevGradeOpen(false)} style={{position:'absolute',top:0,right:0,zIndex:1,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:'rgba(255,255,255,.8)',cursor:'pointer',padding:0}}><RowIcon name="close" size={18}/></button>
-          {_gradeEls(true,'head')}
-          {/* batch 18 RV61: all under the first line scrolls in here; a new key at each move (and when a line is played out or the best move shown) starts it at its top */}
-          <div key={'gb'+ply+(playWhy?'w':'')+(showBest?'b':'')} ref={gradeBodyRef} data-ct="rev-grade-body" className="scroll" onScroll={()=>{const m=gradeMore();if(m!==gradeFit.more)setGradeFit(f=>({...f,more:m}));}} style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',display:'flex',flexDirection:'column',gap:6}}>
-          {_gradeEls(true,'body')}
-          {/* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy) */}
-          <div style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,paddingBottom:4}}><span data-ct="rev-grade-count" style={{flex:'0 0 auto',fontSize:13,color:'rgba(255,255,255,.62)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>
-          <button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={{flex:'1 1 auto',minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center',gap:8,borderRadius:11,background:'rgba(var(--acr),.14)',border:'1px solid rgba(var(--acr),.45)',color:'#fff',fontSize:15,fontWeight:800,cursor:'pointer',fontFamily:'inherit'}}><span aria-hidden="true" style={{color:'var(--ac2)',fontWeight:900}}>?</span>Ask why</button></div>
-          </div>
-          {gradeFit.more&&<div data-ct="rev-grade-fade" aria-hidden="true" style={{position:'absolute',left:10,right:10,bottom:0,height:14 /* low on the last line in view, so on his phone the third line of a sentence is still read through it */,background:'linear-gradient(rgba(21,24,31,0),#15181f)',pointerEvents:'none'}}/>}
-        </div>)}
+        {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&_whyBub()}
         {askOpen&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
           const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;setAskBusy(true);setAskMsg('');
             const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',pgn:pgnPublic(review.pgn||'')||'',history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
@@ -19710,7 +19849,7 @@ function AppMain(){
             catch(e){setAskMsg(askErrText(e));}
             setAskBusy(false);};
           return <AskWhySheet moveTxt={_mv} qa={_qa} busy={askBusy} msg={askMsg} draft={askDraft} setDraft={setAskDraft} onSend={_send} onClose={()=>setAskOpen(false)}/>;})()}
-        {revMoreOpen&&(anaMode?!!anaTxt:(_annoMore||(revFit.lines<3&&_annoWhy)||(showBest&&bestSay&&_annoWhy)))&&(<div data-ct="rev-why-sheet" role="dialog" aria-label="More about this move" onClick={()=>setRevMoreOpen(false)} style={{position:'fixed',left:8,right:8,bottom:'calc(env(safe-area-inset-bottom,0px) + 64px)',zIndex:9990 /* antagonist B, B2: at 320x568 the player bar and the move strip sat over the sheet's first lines. The z-index was never the cause: rev-compact carries a mask-image (its bottom fade), a mask makes a stacking context, and inside one a z-index only orders siblings, so the strip and the player bar painted over the sheet at any value. The sheet now renders OUTSIDE rev-compact, as its sibling. Gate 21 TC-R10s */,maxHeight:'45vh',overflowY:'auto',background:'#15181f',border:'1px solid rgba(var(--acr),.45)',borderRadius:14,padding:'11px 13px',boxShadow:'0 10px 30px rgba(0,0,0,.6)',fontSize:'clamp(14px,3.3vw,15px)',lineHeight:1.45,color:'rgba(255,255,255,.9)'}}><div style={{marginBottom:6}}>{sanTx(anaMode?anaTxt:_annoWhy)}</div>{!anaMode&&_annoMore&&<div style={{color:'rgba(255,255,255,.78)'}}>{sanTx(_annoMore)}</div>}<div style={{marginTop:8,fontSize:'.85em',color:'rgba(255,255,255,.62)'}}>Tap to close.</div></div>)}
+        {revMoreOpen&&!_q19 /* batch 18 RV64: upright the rest of the text opens inside the why bubble */&&(anaMode?!!anaTxt:(_annoMore||(revFit.lines<3&&_annoWhy)||(showBest&&bestSay&&_annoWhy)))&&(<div data-ct="rev-why-sheet" role="dialog" aria-label="More about this move" onClick={()=>setRevMoreOpen(false)} style={{position:'fixed',left:8,right:8,bottom:'calc(env(safe-area-inset-bottom,0px) + 64px)',zIndex:9990 /* antagonist B, B2: at 320x568 the player bar and the move strip sat over the sheet's first lines. The z-index was never the cause: rev-compact carries a mask-image (its bottom fade), a mask makes a stacking context, and inside one a z-index only orders siblings, so the strip and the player bar painted over the sheet at any value. The sheet now renders OUTSIDE rev-compact, as its sibling. Gate 21 TC-R10s */,maxHeight:'45vh',overflowY:'auto',background:'#15181f',border:'1px solid rgba(var(--acr),.45)',borderRadius:14,padding:'11px 13px',boxShadow:'0 10px 30px rgba(0,0,0,.6)',fontSize:'clamp(14px,3.3vw,15px)',lineHeight:1.45,color:'rgba(255,255,255,.9)'}}><div style={{marginBottom:6}}>{sanTx(anaMode?anaTxt:_annoWhy)}</div>{!anaMode&&_annoMore&&<div style={{color:'rgba(255,255,255,.78)'}}>{sanTx(_annoMore)}</div>}<div style={{marginTop:8,fontSize:'.85em',color:'rgba(255,255,255,.62)'}}>Tap to close.</div></div>)}
         {/* #550 a21: THE BOARD IS A FUNCTION OF THE SCREEN, NOT OF THE PLY. rev-compact takes the room between the strip and this
             toolbar (flex 1 1 0, at least the move line plus the why box's reason, and the engine line and best line when they are SWITCHED on - a setting, not a ply), and
             scrolls anything beyond it, so a ply with a longer explanation, the engine line, the best line or analysis cannot
@@ -20091,7 +20230,7 @@ function AppMain(){
              '🌐 Online puzzles'); the second line is the old detail (browse any puzzle; Lichess and the solved count). */}
           <div data-ct="pz-modes" style={{display:'flex',gap:10,marginTop:10}}>
             <button data-ct="pz-freeplay" onClick={()=>pzEnterBrowse(puzIdx,null)} style={{...btn('rgba(255,255,255,.07)','1px solid rgba(255,255,255,.18)','#fff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🧩 Free play</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(255,255,255,.72)'}}>browse any puzzle</span></button>
-            <button data-ct="pz-online" onClick={()=>{setMistakeMode(false);setPzOErr('');setPzOInfo('');setPzView('online');if(!pzPack&&!(curPuz&&curPuz.ext&&!curPuz.mine)||mistakeMode)loadDaily(); /* #547 item (156): a DRILL card is ext too, so `ext` alone reopened the player's own game position under the Lichess header; the provenance predicate (#460) asks whether a LICHESS puzzle is loaded */}} aria-label={'Online puzzles (Lichess): '+pzOSolved+' solved'} style={{...btn('rgba(110,168,254,.13)','1px solid rgba(110,168,254,.4)','#cfe0ff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🌐 Online puzzles</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(207,224,255,.8)'}}>Lichess · {pzOSolved} solved</span></button>{/* #555 B2 (gate 178 TC-R248a/c): the two chips' words wrap inside the chip - nowrap ran '🌐 Online puzzles' 7.9px out of both sides at 320x568 and onto Free play at 125% text */}
+            <button data-ct="pz-online" onClick={()=>{setMistakeMode(false);setPzOErr('');setPzOInfo('');setPzView('online');if(!pzPack&&!(curPuz&&curPuz.ext&&!curPuz.mine)||mistakeMode)loadDaily();else if(curPuz&&curPuz.ext&&!curPuz.mine&&(pzOnlineGameRef.current!==gameRef.current||(!puzSolved&&game.turn!==puzSide)))loadExternal(curPuz); /* PZ18: the online puzzle he left is still up, but another screen has had the board since, or he left before the reply: it starts again. */ /* #547 item (156): a DRILL card is ext too, so `ext` alone reopened the player's own game position under the Lichess header; the provenance predicate (#460) asks whether a LICHESS puzzle is loaded */}} aria-label={'Online puzzles (Lichess): '+pzOSolved+' solved'} style={{...btn('rgba(110,168,254,.13)','1px solid rgba(110,168,254,.4)','#cfe0ff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🌐 Online puzzles</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(207,224,255,.8)'}}>Lichess · {pzOSolved} solved</span></button>{/* #555 B2 (gate 178 TC-R248a/c): the two chips' words wrap inside the chip - nowrap ran '🌐 Online puzzles' 7.9px out of both sides at 320x568 and onto Free play at 125% text */}
           </div>
         </div>
         <div style={{...SEC_LABEL,textAlign:'left'}}>YOUR JOURNEY · {total} / {PZ.length} SOLVED</div>
@@ -21195,19 +21334,32 @@ function AppMain(){
       {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
           onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
-      {_rrOn&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
+      {(_rrOn||_onCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
           every screen (74 s on his #556 recording); now it is centred on the board he is looking at (rrAt), or on the screen when there is no board,
           and it never reaches up into the top row. Open the review goes to the finished review; Later puts it away; it stays until one of the two
           (or until he opens Review himself). Over the screen, never in its flow, so nothing under it moves when it comes or goes. */
         const _H=vp.h,_W=vw;const _cw=Math.round(Math.min(360,_W-24,rrAt?Math.max(264,rrAt.w-40):360));
         const _cx=rrAt?rrAt.x:_W/2;const _cy=rrAt?rrAt.y:(safeTop+(_H-safeBot))/2;
         const _l=Math.max(12,Math.min(_W-12-_cw,_cx-_cw/2));
-        return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={{position:'fixed',left:_l,top:_cy,transform:'translateY(-50%)',width:_cw,boxSizing:'border-box',zIndex:520,display:'flex',flexDirection:'column',gap:4,padding:'14px 16px 16px',borderRadius:16,background:'#10201a',border:'2px solid #4caf7a',boxShadow:'0 0 0 4px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.55)'}}>
+        const _box={position:'fixed',left:_l,top:_cy,transform:'translateY(-50%)',width:_cw,boxSizing:'border-box',zIndex:520,display:'flex',flexDirection:'column',gap:4,padding:'14px 16px 16px',borderRadius:16,background:'#10201a',border:'2px solid #4caf7a',boxShadow:'0 0 0 4px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.55)'};
+        const _go={flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'},_not={flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'};
+        if(_onCall){const _th=(onlineGame[myColor==='w'?'b':'w']||{}).name||'Your opponent',_ls=_onN?onlineGame.moves[_onN-1]:'';   /* PZ18, see _onCall */
+          return(<div ref={rrCardRef} data-ct="online-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="online-call-title" style={_box}>
+            <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your move in the online game</div>
+            <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{_ls?<>{_th+' played '}{sanTx(_ls)}{'.'}</>:('The game with '+_th+' has started.')}{' Your clock is running.'}</div>
+            <div style={{display:'flex',gap:10,marginTop:10}}>
+              <button onClick={()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);if(libWait)libLeave();_restoreLiveSettings();
+                if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}   /* from a game against the computer or in Pass and Play, which is kept; the online game's own moves are laid on the board as its opponent changes */
+                setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');}} style={_go}>Go to the game</button>
+              <button onClick={()=>setOnLater(onlineGame.id+':'+_onN)} style={_not}>Later</button>
+            </div>
+          </div>);}
+        return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={_box}>
           <div id="rev-ready-title" data-ct="rev-ready-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your review is ready</div>
           <div data-ct="rev-ready-game" style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{/* the whole line, wrapping: a long name must not hide the time class and the result */}{[revReady.who,...(revReady.sub||[])].join(' \u00b7 ')}</div>
           <div style={{display:'flex',gap:10,marginTop:10}}>
-            <button data-ct="rev-ready-open" onClick={()=>{if(drillAnaRef.current)dropAnaBoard();setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={{flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'}}>Open the review</button>
-            <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={{flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'}}>Later</button>
+            <button data-ct="rev-ready-open" onClick={()=>{if(drillAnaRef.current)dropAnaBoard();setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={_go}>Open the review</button>
+            <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={_not}>Later</button>
           </div>
         </div>);})()}
       {/* batch 17 SP1: the lesson library arrives after Home's first paint; until it has, a lesson screen says so (a short wait, under the tab bar)
