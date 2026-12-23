@@ -1446,10 +1446,6 @@ function rankMoves(game,depth){
 // copy except their output, and that output was measured moving 6 accuracy points on the SAME game in
 // two hours (q-match-chesscom-moving-target). Lichess publishes the whole method with exact constants.
 function winPct(cp){ return 50 + 50*(2/(1+Math.exp(-0.00368208*cp)) - 1); }
-// Lichess's published per-move accuracy curve, clamped to a real percentage. It is a function of the
-// DROP alone - the two win percentages only ever enter as their difference - so it takes the drop, and
-// there is then no second place where a before/after pair could be assembled differently.
-function moveAcc(drop){ return Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*Math.max(0,drop||0)) - 3.1669)); }
 // THE ONE PLACE THE DROP IS DEFINED, and it takes the two EVALUATIONS rather than a loss on purpose.
 // Before #440 each of the three call sites computed its own `loss` and only ONE of them clamped at 1500.
 // Under a linear centipawn ladder that difference is invisible, because everything past 320 is a Blunder
@@ -1731,34 +1727,22 @@ function mateLadder(standingCp,mover){
   const mb=(mover==='w')?standingCp:-standingCp;
   return (mb>=-700)?classify(Infinity):(mb>=-999)?clsByName('Mistake'):clsByName('Inaccuracy');
 }
-// Lichess's published game aggregation: the mean of a volatility-weighted mean and a harmonic mean of
-// the per-move accuracies. `winsW` is the game's Win% series from WHITE's point of view at every
-// position (length = plies+1); `accs` and `idxs` are one side's per-move accuracies and their ply
-// indices. The volatility weight is the standard deviation of Win% inside a sliding window, so a move
-// played in a quiet position counts for less than one played in a sharp one.
-// NOT CHECKED, and it is the same gap the benchmark lane declared: Lichess's published description says
-// the window depends on game length without fixing the constant, so clamp(ceil(plies/10),2,8) is a
-// reading of it and it moves the weighted half of this number. lichess.org was not fetched [R21].
-function gameAcc(winsW,accs,idxs){
-  if(!accs||!accs.length)return null;
-  const n=winsW.length; if(n<2)return accs.reduce((a,b)=>a+b,0)/accs.length;
-  const ws=Math.max(2,Math.min(8,Math.ceil((n-1)/10)));
-  let sw=0;const wt=idxs.map(i=>{
-    const lo=Math.max(0,Math.min(i-ws+1,n-ws)),w=winsW.slice(lo,lo+ws);
-    if(w.length<2)return 0.5;
-    const m=w.reduce((a,b)=>a+b,0)/w.length;
-    const v=w.reduce((a,b)=>a+(b-m)*(b-m),0)/w.length;
-    const sd=Math.max(0.5,Math.min(12,Math.sqrt(v)));sw+=sd;return sd;});
-  const weighted=sw>0?accs.reduce((a,v,k)=>a+v*wt[k],0)/sw:accs.reduce((a,b)=>a+b,0)/accs.length;
-  /* #550 item (44), run-answers build__1794388896663-a39 (Kunal, 12 Nov: "Change the formula"): in the harsh half no single move counts as worse
-     than 25, and the result is lowered 10. Measured over all 196 of his games against chess.com's own numbers (gates/measure-accuracy-
-     alternatives.py, claude/agents/ACCURACY-MEASURE-550.md): mean error 10.09 shipped against 4.63 with this change, 4.72 on the held-out
-     half; the floor stops one blunder dragging a good game 38 points under (the job's own game read 16 against chess.com's 54). */
-  const harmonic=accs.length/accs.reduce((a,v)=>a+1/Math.max(ACC_HARM_FLOOR,v),0);
-  return (weighted+harmonic)/2-ACC_SHIFT;
-}
-const ACC_HARM_FLOOR=25;   /* #550 a39; was 0.01 */
-const ACC_SHIFT=10;   /* #550 a39; was 0 */
+/* RV66 (batch 18): THE ACCURACY OF ONE SIDE OF A GAME, as near chess.com's own number as one line gets: 100, less ACC_RATE times what its moves cost on average.
+     - A move that lost nothing costs nothing. Any other costs the winning chances it lost, and ACC_ANY more. The chances are read on a curve a little flatter than the grades'
+       (ACC_CURVE against 0.00368), so a slip in a game already won or lost still counts for something.
+     - No move costs more than ACC_CAP (and ACC_ANY), so one blunder cannot sink a good game.
+     - A book move cost nothing and counts as a move. A forced move does not count: there was nothing to find.
+   Over the 388 sides we hold chess.com's number for (gates/fixtures/accuracy-vs-chesscom-196.json) it is 3.2 points away on average, 319 are within 5 and the furthest is 18.6 away. The
+   formula before (#550: two averages of Lichess's move accuracies, less 10) read 4.6, 246 and 19.9, and could not say more than 90. Fitted on four fifths of the games and judged on the
+   others the numbers hold (3.2, 313). A move made worse can only lower the number, as every cost grows with the loss. Gate 131 pins all of it. */
+const ACC_RATE=9;   // points off for each point its moves cost on average
+const ACC_CAP=18;   // the most winning chances one move is charged for
+const ACC_CURVE=0.003;   // the curve the chances are read on
+const ACC_ANY=0.5;   // what a loss of any size costs to begin with
+// what one move costs its side: the scores before and after it in hundredths of a pawn, White's view - the same two its grade is read from. Every row of a review carries it (acost).
+function accCost(beforeW,afterW,mover){if(!(winDrop(beforeW,afterW,mover)>0))return 0;const s=mover==='w'?1:-1,p=(cp)=>100/(1+Math.exp(-ACC_CURVE*s*cp));return ACC_ANY+Math.min(ACC_CAP,p(beforeW)-p(afterW));}
+// moves: the review's rows of one side's moves outside the book; book: how many book moves it made. null when there is no move to judge.
+function gameAcc(moves,book){const m=(moves||[]).filter(o=>!(o&&o.cls&&o.cls.label==='Forced')),n=m.length+(book||0);return n?100-ACC_RATE*m.reduce((t,o)=>t+((o&&o.acost)||0),0)/n:null;}
 
 /* #464, jobs/review-grade-counts-vs-the-moves-they-name. THE BOOK REASSIGNMENT LIVED IN ONE PLACE AND HAD THREE
    CONSUMERS, SO THE NUMBER ON THE SUMMARY AND THE MOVES IT NAMED WERE COMPUTED BY DIFFERENT RULES.
@@ -5190,8 +5174,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
     // inferred from bestMv being null - bestMv is ALSO null when the engine returned no best move at
     // all, and those two cases must not share a branch. A played move that IS the engine's best scores
     // a zero drop instead of being charged for the sharpness of the position it was played in.
-    const _wd=_wasBest?0:winDrop(before,after,mover);
-    const _ma=moveAcc(_wd);
+    const _wd=_wasBest?0:winDrop(before,after,mover),_ac=_wasBest?0:accCost(before,after,mover);   /* RV66: _ac, what the move costs the accuracy */
     // #549 item (28): the NEEDED test reads the best move OTHER than the one played - the second line when the move was the
     // engine's first choice, the first line (evW[i] itself) when it was not. Clamped to pawns exactly as evA and evB are.
     const _nbW=nextBestW(before,ev2,_wasBest);
@@ -5258,7 +5241,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
        clamp has already destroyed when the position is a forced mate: evalBefore is then exactly 99, so a second line that is also mate
        (drop 200) printed '+97.0' and one that is not a mate at all (drop 99239) printed '-mate', a mate for the other side. */
     const altEv=(altSan&&ev2!=null)?Math.max(-99,Math.min(99,ev2/100)):null;
-    return ({loss:Math.round(loss),wdrop:_wd,macc:_ma,sel:_selL,cls,bestSan,bestMove:bestMv,evalAfter:evA,evalBefore:evB,gate:_g,altSan,altDrop,altUci,altLabel,altEv,motifs:moveMotifs(pos,pl),gist:moveGist(pos,pl),pv:null,forkT:forkTargets(pos,pl),mbril:_mbG?{san:bestSan,move:bestMv,gate:_mbG}:null});
+    return ({loss:Math.round(loss),wdrop:_wd,acost:_ac,sel:_selL,cls,bestSan,bestMove:bestMv,evalAfter:evA,evalBefore:evB,gate:_g,altSan,altDrop,altUci,altLabel,altEv,motifs:moveMotifs(pos,pl),gist:moveGist(pos,pl),pv:null,forkT:forkTargets(pos,pl),mbril:_mbG?{san:bestSan,move:bestMv,gate:_mbG}:null});
 }
 /* #549 item (28): THE RULE THIS BUILD REPLACED, from the fields brilliantGate still returns - kept ONLY so the regrade preview can
    say which stored Brilliants go and which appear. The landing arm alone (sacLand) was the whole sacrifice measure, the cap read
@@ -12411,8 +12394,7 @@ function AppMain(){
         const _evB=evalPawns(res.positions[i]);
         // #440: same ladder on the fallback engine. This is the #375 rule - a code path the DEVICE
         // chooses is covered or the gate is not a gate - so the drop is computed here too, not only above.
-        const _wd2=winDrop(bestVal,actualVal,mover);
-        const _ma2=moveAcc(_wd2);
+        const _wd2=winDrop(bestVal,actualVal,mover),_ac2=accCost(bestVal,actualVal,mover);
         const _nbF=nextBestW(bestVal,scored[1]?scored[1].v:null,!!actual&&actual===scored[0]);   // #549 item (28): as in analyzeGameCounts
         const _g=brilliantGate(res.positions[i],pl,Math.round(loss),_evA,_evB,_nbF==null?null:Math.max(-99,Math.min(99,_nbF/100)),undefined,{lossWin:_wd2,playedIsBest:!!actual&&actual===scored[0],positions:res.positions,i});
         /* #491: THE MATE RULE REACHES THIS SITE TOO, and until antagonist A measured it, it did not.
@@ -12431,7 +12413,7 @@ function AppMain(){
         // #549 item (29): the missed brilliant on this engine too (the #375 rule: a path the device chooses is covered). The best move's
         // eval after is read the way this site reads a played move's (the static eval of the position it leaves); its next best is scored[1].
         let _mbF=null;if(MISSED_BRIL&&_bMv2&&!_g.ok){let _evAB=null;try{_evAB=evalPawns(makeMove(res.positions[i],_bMv2));}catch(e){}const _g2=_evAB==null?null:missedBrilliant(res.positions[i],_bMv2,_evAB,_evB,scored[1]?Math.max(-99,Math.min(99,scored[1].v/100)):null,undefined,{positions:res.positions,i});if(_g2)_mbF={san:bestSan,move:_bMv2,gate:_g2};}
-        out.push({loss:Math.round(loss),wdrop:_wd2,macc:_ma2,sel:classifyByLoss(loss),cls:_cls,bestSan,bestMove:_bMv2,evalAfter:_evA,evalBefore:_evB,gate:_g,mbril:_mbF});
+        out.push({loss:Math.round(loss),wdrop:_wd2,acost:_ac2,sel:classifyByLoss(loss),cls:_cls,bestSan,bestMove:_bMv2,evalAfter:_evA,evalBefore:_evB,gate:_g,mbril:_mbF});
         if(i%2===0){_setP((i+1)/res.plies.length);if(_main)setAnaCur(i+1);await new Promise(r=>setTimeout(r,0));if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}}
       }
     }
@@ -12563,9 +12545,7 @@ function AppMain(){
       recordGameStats(meta.key,{...glStats()[meta.key],best,grt});
     }
     if(_quiet)return true;
-    const _sideStats=(side)=>{const c={};GRADE_LADDER.forEach(g=>{c[g[0]]=0;});   /* #549 item (1): the buckets come from the one ladder, not a hand-typed list */let sl=0,n=0;const _accs=[],_idxs=[];/* #440: the game's Win% series from WHITE's point of view at every position, length plies+1. It is the
-   input to the volatility weighting, and it spans the WHOLE game rather than one side's moves, because a
-   move's weight comes from how sharp the position was, which both players share. */const _winsW=out.length?[winPct((out[0].evalBefore||0)*100)].concat(out.map(o=>winPct((o.evalAfter||0)*100))):[];out.forEach((o,i)=>{const mc=res.positions[i].turn;if(mc!==side)return;const L=effLabel(o.cls,i,bookN);if(L==='Book'){c.Book++;return;}if(Object.prototype.hasOwnProperty.call(c,L))c[L]++;sl+=Math.max(0,o.loss||0);n++;_accs.push(typeof o.macc==='number'?o.macc:moveAcc(o.wdrop||0));_idxs.push(i);});const acpl=n?sl/n:0;
+    const _sideStats=(side)=>{const c={};GRADE_LADDER.forEach(g=>{c[g[0]]=0;});   /* #549 item (1): the buckets come from the one ladder, not a hand-typed list */let sl=0,n=0;const _mv=[];out.forEach((o,i)=>{const mc=res.positions[i].turn;if(mc!==side)return;const L=effLabel(o.cls,i,bookN);if(L==='Book'){c.Book++;return;}if(Object.prototype.hasOwnProperty.call(c,L))c[L]++;sl+=Math.max(0,o.loss||0);n++;_mv.push(o);});const acpl=n?sl/n:0;
     /* #491 R45 RESOLUTION, and the two halves of this line were built four days apart by two runs that
        could not see each other. #440 (this pile) replaced the ACCURACY aggregation; #464 (already on main)
        replaced the BOOK REASSIGNMENT with effLabel, the one definition of "the grade this ply is presented
@@ -12575,17 +12555,9 @@ function AppMain(){
        pile wholesale would have silently reverted #464 and brought that navigation defect back, which is
        exactly the shape R45 exists to catch. Both are kept: effLabel for the label question, gameAcc for
        the accuracy question. */
-    /* #440 piece 2, the half Kunal took over the recommendation: accuracy is no longer an exponential
-       decay on AVERAGE CENTIPAWN LOSS (100*exp(-acpl/300)). It is Lichess's published aggregation of the
-       per-move accuracies, which are themselves keyed to the win-percentage drop - so the same position
-       term that fixed the labels fixes this number too, and a long lost endgame stops being charged for
-       every move played after the game was already decided.
-       acpl IS STILL COMPUTED AND STILL RETURNED: it remains a true statement about the game and callers
-       read it. It is simply no longer what accuracy is derived from.
-       THE 15 AND 99.5 CLAMP IS DELIBERATELY KEPT. It is the existing display contract and the reason the
-       rating line has a structural ceiling of 1986 (measured by the benchmark lane); moving it would be a
-       second product change nobody asked for, so it stays and is named under notChecked instead. */
-    const _ga=gameAcc(_winsW,_accs,_idxs);
+    /* RV66: the accuracy is gameAcc over this side's moves outside the book, from the review's own numbers, worked out each time the review opens - so a review stored before, or made on the
+       server, shows it without a new search. The 15 and 99.5 it is held between are the display's own. acpl is still returned: callers read it. */
+    const _ga=gameAcc(_mv,c.Book);
     const acc=Math.max(15,Math.min(99.5,_ga==null?100:_ga));
     /* #547 item (186): the accuracy-derived `rating` this returned was rendered nowhere after #429 - dropped. */
     return {counts:c,moves:n,acpl:Math.round(acpl),accuracy:Math.round(acc*10)/10};};
@@ -15847,7 +15819,7 @@ function AppMain(){
               : <>{lessonHintTxt?<span data-ct="lesson-hint-words" data-clamp={noteSClamp===0?3:2} style={{display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:noteSClamp===0?3:2,overflow:'hidden',color:'rgba(255,255,255,.92)',fontWeight:600}}>{sanTx(lessonHintTxt)}</span>:null/* #550 HEX-T-13: the hint in words. jobs/lesson-practice-hint-words-sit-below-the-note-box-edge-2026-11-13: it FOLLOWED the last move's note ('\u2713 e4, correct: ...' runs two lines), so at kunal761 the hint started below the box edge (lines at 71-87 and 90-106 against a box ending at 72) and the player saw '\u00b7 4 of 5 \ud83d\udca1' and a 'more' chip. The hint is what the player needs now, so it comes FIRST, on its own line; the note of the move just played follows and the 'more' chip opens it */}<span data-ct="lesson-prompt" data-clamp={noteSClamp} style={{display:noteSClamp===0?'none':'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:noteSClamp,overflow:'hidden',fontWeight:600,color:openMsg.startsWith('✗')?'#ffb86b':(openMsg.startsWith('🎉')?'var(--ac2)' /* #554 item 119: var(--ac) read 3.81:1 on the lesson card */:'var(--ac2)')}}>{(()=>{const _cnt=((p=>(p&&!/^\u{1F389}/u.test(openMsg||''))?(p.m?(' · '+p.n+' of '+p.m):(' · move '+p.n)):'')(freeSt.on?{n:freeSt.moves+1,m:0}/* #549 item (85): a free run has no fixed length to count against */:lessonMovePos(LIB[openIdx],learnLine,openStep)));if(openMsgV)return sanTx((/^✓/.test(openMsgV)&&/^ · \d+ of \d+$/.test(_cnt))?(_cnt.slice(3)+' · '+openMsgV):(openMsgV+_cnt)); /* #553 B3, his pick A on Desk card 83 (run-answers orchestrator-B14-Q10-2026-11-24): a right move's confirm line STARTS with the count ('4 of 5 · ✓ Nf3, correct: ...') so the count always shows on his phone, where the note behind it may be clamped; the prompt, a miss and a free run's 'move N' keep the count where it was */const _full='Your move ('+(LIB[openIdx].side==='w'?'White':'Black')+')'+_cnt;
                 /* #550 helper lessons, jobs/lesson-practice-small-defects-2026-11-13 (2), the checker's finding: with the hint words up the prompt has ONE line, and at 320x568 'Your move (White) · 1 of 5' is 227px of a 222px line beside the 'more' chip, so the clamp's ellipsis ate the count ('1 of \u2026'). Where the one line cannot hold it the side name goes (the board shows whose move it is) and the count stays whole; with more lines it wraps as before */
                 if(noteSClamp>1||!notePW)return _full;let _w=1e9;try{const c=window.__ctNoteMC||(window.__ctNoteMC=document.createElement('canvas').getContext('2d'));c.font='600 14.5px '+notePW.ff;_w=c.measureText(_full+(lessonFirst?' \u2026':'')).width;/* the warn line follows on the same line at move 1, so the clamp's ellipsis must fit AFTER the count, or it takes the count's last word */}catch(e){}return _w<=notePW.w-(noteOver?74:0)-2?_full:('Your move'+_cnt);})()}{lessonWarn&&<span data-ct="lesson-hint-warn" style={{fontWeight:600,color:'rgba(255,255,255,.62)'}}>{showHint?' Hints are on, so this run won\u2019t bank a day.':' Using \u{1F4A1} means this run won\u2019t bank a day.'}</span>}</span></>}
-          </div>{false&&noteOver&&<span data-ct="lesson-note-more" /* batch 18 LS13: the bubble shows the whole note; the closed line carries its own more */ style={{position:'absolute',right:7,bottom:11 /* #554 jobs/the-lesson-complete-more-control-is-a-62x22-tap-target-2026-11-27: the chip is drawn 62.8x21.8 and is a span with no pointer events - a tap on it lands on the note box, which opens the sheet (onClick above), so the tap is the note box. Was bottom:6, which put the chip's centre 17.6 above the box's bottom edge: a 44 square round the chip (22 each way) ran 4 past it, onto the moves panel below. At 11 the whole 44 square is inside the note box (35.1 to 79.1 in a box 5 to 80), nothing moves (absolute), gate 255 TC-R470 */,fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11.5 */,fontWeight:800,letterSpacing:.3,color:'var(--ac2)',background:'rgba(20,24,32,.92)',border:'1px solid rgba(255,255,255,.18)',borderRadius:7,padding:'2px 7px',pointerEvents:'none'}}>more ▾</span>}</div>):null;
+          </div></div>):null;
 
   /* THE TOP ROW: Close is the top-left icon (it left the foot row), the lesson's name beside it. A 44 box on the right balances Close so the
      name is centred over the board, as Game review's title is. The name keeps data-ct lesson-name (it had its own line above the moves). */
@@ -17648,14 +17620,8 @@ function AppMain(){
         return(<TopRow ct="top-row" full title={_hT2} style={{marginBottom:8,marginTop:TOP_Y-(_edge?2:8) /* #550 FMT-A-06: the row at TOP_Y on every screen (the root pads 8 here, 2 on an edge to edge screen) */}}
           back={_bk?<TopBack ct="top-back" onClick={_bk}/>:(_rvBk?<TopBack ct="rev-list-back" label="Back to your analysis" onClick={_rvBk}/>:null)}
           menu={lessonFocus?null:<TopMenu ct="top-menu" onClick={()=>setMenuOpen(true)}/>}/>);})()}
-      {/* #435: the play clause dropped !isOver&&!playEnd. Landscape used to SWAP this button for the tab bar at
-          game over - not show both - so with the bar now hidden for the whole game (see _hideTabs) this button is
-          the route off the screen and must stay. Measured on the shipped #434 at 730x375, +6.8s after a
-          resignation: buttons were [menu,-,+,Moves,Back,Forward,Hint,Flip,More,Home,Discover,Puzzles,Review,Play]
-          with no title="Home" button at all; on #435 they are [HOME,menu,-,+,Moves,Back,Forward,Hint,Flip,More].
-          Gate 16 E11/F11 assert this button is present; nothing asserts Review or Rematch here, and landscape
-          does not offer them at game over anyway (:6226 gives them slots only when !wide). */}
-      {false/* batch 18 LY24, q3 answered (his yes, and his sideways pick G): this page-level house beside the menu is gone - on Home it led nowhere, a lesson goes back by its own chevron, and a sideways game has Home at the LEFT of its own top row (side-top, beside the bar) */&&(<button onClick={()=>setHomeScreen(true)} title="Home" aria-label="Home" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+TOP_SZ+6)+'px)',zIndex:60,fontSize:16}}>🏠</button>)}
+      {/* batch 18 LY35: the page-level house beside the menu (#435) is out of the code; it was switched off by LY24 (q3, his yes and his sideways pick G). On Home it led nowhere, a lesson goes back by its own
+          chevron, and a sideways game has Home at the LEFT of its own top row (side-top, beside the bar). Gate 410 TC-LY35b. */}
       {!pzLow&&wide&&!tacRail&&!(landPlay||landOn||landRev)/* batch 18 RV42: sideways Review's menu is in its own top row (rev-head data-side) */&&!lessonSide/* batch 18 LS12: a sideways lesson's menu is in its own top row (lesson-side-top) */ /* batch 18 LY24: a sideways game's menu is in its own top row (side-top) */ /* #550 jobs/tactics-sideways-paints-a-second-page-level-menu-button-2026-11-13: sideways Tactics & strategy draws its own menu in its bar (TacticsTrainer onMenu), so this one was a second button - beside the group at 1920x1080, under the rail's Home tab on laptops (gate 149 TC-R225k) */&&!(inReview&&reviewView==='summary'&&review&&review.summary&&!analyzing)/* RV45 (batch 18, B1; jobs/the-sideways-summary-shows-two-menu-buttons-while-a-review-runs-2026-12-20): the review summary is a full-screen layer with its own menu (rev-summary-menu), so this page-level one - still mounted at z60 underneath it - is a second 'Menu and settings' button in the sideways page; it is not drawn while the summary is up */&&(<button onClick={()=>setMenuOpen(true)} title="Menu and settings" aria-label="Menu and settings" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+(pageRail?TAB_RAIL_W:0))+'px)',zIndex:60,fontSize:17}}>☰</button>)}
       {!netOn&&(<div data-ct="offline-edge" role="status" aria-label="You are offline. Lessons, puzzles and saved games still work." style={{position:'fixed',top:'env(safe-area-inset-top,0px)',left:0,right:0,height:2,zIndex:9995,pointerEvents:'none',background:'#f0b429'}}/>)}{!netOn&&offNote&&offAt&&!offAt.none&&(<div data-ct="offline-banner" aria-hidden="true" style={{position:'fixed',top:offAt.top,left:offAt.left,width:offAt.w,zIndex:9999,pointerEvents:'none',boxSizing:'border-box',padding:OFF_PAD,borderRadius:10,background:'rgba(52,40,16,.97)',border:'1px solid rgba(240,180,41,.6)',color:'#ffe7a8',fontSize:13,fontWeight:700,lineHeight:'18px',textAlign:'center',boxShadow:'0 4px 14px rgba(0,0,0,.5)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{offAt.short?OFF_SHORT:OFF_WORDS}</div>)}{/* #550 errors check ERR-08 (US-R154): an overlay, out of the flow - it moves nothing on the page and takes no tap. jobs/notices-cut-their-own-key-words-on-kunals-phone-2026-11-13: it was ONE nowrap pill over the top row, cut to 'You are offline \u00b7 lessons, puzzle...' at kunal761 and painted over the lesson prompt, the Puzzles title and Home's corner buttons, because no screen has a free band at the top. Now the words show WHOLE (they wrap) for 5 s in the app's toast place, like every other notice, and what STAYS is a 2px amber line along the top edge (above every top row: the corner buttons start 2px down), which covers no text and no control */}
       {acctOpen&&(<div onClick={()=>setAcctOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:['top','right','bottom','left'].map(d=>'max('+SHEET_EDGE+'px,env(safe-area-inset-'+d+',0px))').join(' ') /* LY3 FMT-A-04: was 16 */}}>

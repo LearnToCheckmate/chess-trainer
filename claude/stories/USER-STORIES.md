@@ -2475,9 +2475,17 @@ As a player asking the computer for help, the hint points at the best move - nev
 ### US-R139 The game accuracy reads near chess.com's
 *Added #550 item (44), run-answers build__1794388896663-a39; Kunal, 12 Nov: "Change the formula".*
 As a player comparing my review with chess.com's, one blunder does not drag a good game's accuracy far under theirs.
-- Over the 196 reviewed games of his account, the mean distance from chess.com's number is at most 5.5 points. (TC-R207a)
-- At least 330 of the 388 player-games are within 10 points. (TC-R207b)
-- No game is more than 25 points away. (TC-R207c)
+- Over the 388 sides of his reviewed games, our number is at most 3.3 points from chess.com's on average (5.5 until RV66, #557). (TC-R207a)
+- At least 310 of the 388 are within 5 points. (TC-R207b)
+- No side is more than 19 points away. (TC-R207c)
+
+### US-R323 The accuracy says how well I played, in one rule I can be told
+*Added in batch 18 (#557, builder seat B6), jobs/game-accuracy-reads-closer-to-chesscoms-2026-12-23 (RV66).*
+As a player reading my summary, the accuracy is close to the one chess.com gives me, and it moves the way I expect.
+- It is 100, less nine times what my moves cost on average. A move costs the winning chances it lost, 18 at most, and half a point more; a move that lost nothing costs nothing. A book move cost nothing, a forced move is not counted. (TC-RV66d)
+- A game in which my moves lost nothing reads 99.5, and one where each lost next to nothing still 95 or more. (TC-RV66e)
+- A move that loses more never raises the number, wherever in the game it is, in the opening too. (TC-RV66f)
+- The summary shows the same number upright and sideways, for a review made now, one stored before (nothing is searched again) and one made on the server. (TC-RV66g, TC-RV66h)
 
 ### US-R140 The mistakes drill's hint and verdict say what is in the position, and a solved card keeps Reset
 *Added #550, run-answers build__1794388896663-a37; docs/hint-audit-2026-11-12 HEX-T-01 and HEX-T-02; Kunal, 12 Nov: "they left the queen hanging take it with the bishop"; "give me the option to reset the board even after I get the answer right".*
@@ -3361,6 +3369,11 @@ As a player who taps on before the last move has been drawn, I always have the b
 - A drill opened after a step back in a puzzle, or after another drill's end card, starts clean: I can move, and Hint and my moves get their words. (TC-PZ18)
 - An online puzzle that comes after I have gone on to something else is let go, and one I left for a game starts again when I come back. (TC-PZ18)
 - My opponent's move in an online game never touches the puzzle, lesson or game I am on. When my clock is running I am told at once, over the board I am on: "Your move in the online game", what was played, Go to the game or Later. (TC-PZ18)
+### US-R350 No switched-off piece is left in the code by batch 18
+*Added in batch 18 (#557, builder seat B14), LY35, after LY28 deleted four pieces that sat behind false&& (Desk 235 A). Two new ones had come in the same batch: the more chip of the lesson's old note box (LS13 moved the note to the white bubble) and the house beside the menu on sideways pages (LY24, his yes on q3). Nothing could switch either on: each stood behind a literal false. The built app is the same without them but for two empty children that draw nothing.*
+As a player I see no difference; as a builder I read only code that can run.
+- The lesson's note is in the bubble and no second more chip stands under it, with Hints on or off. (TC-LY35a)
+- Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
