@@ -273,3 +273,4 @@
 364	362	raise	2026-12-23	557	build__1797783639411	DR7 and PZ14 (batch 18, B8): gates 464 and 463 - a fixed mistake comes back once; Next stops at the last puzzle	-	313e2776f5f2
 365	364	raise	2026-12-23	557	build__1797783639411	SP3 (batch 18, B1): gate 436 - the Review list holds still when a refresh lands	-	7e4aae559d84
 366	365	raise	2026-12-23	557	build__1797783639411	RV55 (batch 18, B10): gate 446 - a game read only part of the way says so	-	2c4e88b525fc
+367	366	raise	2026-12-23	557	build__1797783639411	RV54 (batch 18, B10): gate 447 - a pasted game is read move for move, however deep its side lines	-	02acdc06725a

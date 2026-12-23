@@ -127,6 +127,10 @@ As a player who just finished a game on chess.com, I paste its PGN and get a rev
   typed, above both accuracies, and the move screen keeps a small note, "Not read past move 6", at every move. Its result is shown nowhere (not
   beside the names, not as a "White won" card on the board), because its review ends before the game did. A whole game has none of this, and the
   board is the same size in the same place with the note and without it. (TC-RV55; RV55, batch 18, his pick of 23 Dec 2026)
+- A pasted game is read move for move, whatever stands between its moves: side lines inside side lines to any depth, comments with brackets or
+  moves in them, codes, marks, clock notes, results in odd places, a second game after it. Where the text cannot be followed (a bracket that
+  never closes, a missing or repeated move, a word that is not a move) the reader stops there and the review says where and why; it never plays a
+  move that is not the game's. The games his accounts hold come out letter for letter as before. (TC-RV54a, TC-RV54b; RV54, batch 18)
 
 ### US-R02 Games fetched from an account are kept, per account, across reloads
 As a player with several chess.com or Lichess accounts (or friends' accounts), every account I have fetched

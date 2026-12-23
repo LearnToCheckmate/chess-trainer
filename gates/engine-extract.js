@@ -44,7 +44,7 @@ function need(names){
 const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList','bestLineSay','_anaCap','anaSay','FILES','rc2sq','inB','opp','initBoard','initGame','fromFEN','toFEN','cloneB','isAttacked','findKing','isInCheck','pseudoMoves',
   'applyMove','getLegal','getMovesFrom','disambig','toSAN','makeMove','getStatus','VAL','mateW','PST',
   'evaluate','makeFast','orderMoves','QDEPTH','quiesce','minimax','evalPawns','cleanSAN','parsePGN',
-  'pgnStripLineComments','matchSanLenient','loadSANs','rankMoves','classify','SEEVAL','seeSq','BRIL_FLOOR','BRIL_NEEDED','BRIL_RULE_DEFAULT','BRIL_RULE','BRIL_A','BRIL_A_LINE','BRIL_CAP_WAIVE','brilHangAge','brilCheckArm','brilTakeFree','brilHasEscape','brilNewThreat','brilCounterHolds','brilClaimCheck','brilPlainTxt','brilShowTxt','sq2rc','brilliantGate','isBrilliant','nextBestW','missedBrilliant','MISSED_BRIL_DEFAULT','MISS_CLEAR','MISSED_BRIL',
+  'PGN_TAG','PGN_WORD','PGN_DOUBT','PGN_HID','pgnMove','pgnScan','matchSanLenient','loadSANs','rankMoves','classify','SEEVAL','seeSq','BRIL_FLOOR','BRIL_NEEDED','BRIL_RULE_DEFAULT','BRIL_RULE','BRIL_A','BRIL_A_LINE','BRIL_CAP_WAIVE','brilHangAge','brilCheckArm','brilTakeFree','brilHasEscape','brilNewThreat','brilCounterHolds','brilClaimCheck','brilPlainTxt','brilShowTxt','sq2rc','brilliantGate','isBrilliant','nextBestW','missedBrilliant','MISSED_BRIL_DEFAULT','MISS_CLEAR','MISSED_BRIL',
   // #545 item (91): the eleven grading helpers #440 and #491 added. classify reads CLS_BANDS, so without them E.classify()
   // threw "CLS_BANDS is not defined" on every call.
   'winPct','moveAcc','winDrop','classifyByLoss','CLS_BANDS','GRADES2_DEFAULT','GRADES2','GRADE_VER','CLS_BANDS2','FORCED_CLS','BEST_CLS','classifyMove','clsByName','matesMover','mateLadder','DRILL_GRADES','drillGrade','gameAcc',
@@ -91,7 +91,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)
   'AGAIN_MIN','AGAIN_MAX','dayNo','againDays','againState','mistakesDue','againAt','mistakeRight','mistakeWrong',
   // batch 18 RV55 (gate 446): the PGN reader whole - the tags, the first game of a paste, the set-up start - and where a half-read game stopped, with its words (no apostrophe here, gate 79 X1)
-  'pgnHead','pgnFirst','PGN_BAD_TAG_LINE','parsePGNHeaders','START_FEN_PLACEMENT','readSetupFen','pgnStart','CUT_SAN_MAX','pgnCut','cutHead','cutWhy','cutNote'];
+  'parsePGNHeaders','START_FEN_PLACEMENT','readSetupFen','pgnStart','CUT_SAN_MAX','pgnCut','cutHead','cutWhy','cutNote'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

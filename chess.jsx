@@ -368,18 +368,121 @@ function lessonHintWords(note,san){let t=String(note||'').trim();const m=cleanSA
   return '\u{1F4A1} '+t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?'':'.');}
 function cleanSAN(s){return s.replace(/[+#!?]/g,'').replace(/0-0-0/gi,'O-O-O').replace(/0-0/gi,'O-O').replace(/e\.p\.?/gi,'').trim();}
 
-function parsePGN(pgn){
-  let t=pgnFirst(pgn).replace(/\[[^\]]*\]/g,' ');       // tag headers   /* batch 18 RV55: the first game of the paste only (pgnFirst) */
-  t=t.replace(/\{[^}]*\}/g,' ');              // {comments}
-  t=pgnStripLineComments(t);                  // ';' comments and '%' escape lines, AFTER tags and {}: a ';' inside either is text (#549 A3-R4: they leaked words as moves)
-  t=t.replace(/\([^()]*\)/g,' ');             // (variations) – simple
-  t=t.replace(/\$\d+/g,' ');                  // $NAGs
-  t=t.replace(/\d+\.(\.\.)?/g,' ');           // move numbers 12. / 12...
-  t=t.replace(/\b(1-0|0-1|1\/2-1\/2|\*)\b/g,' '); // results
-  t=t.replace(/0-0-0/g,'O-O-O').replace(/0-0/g,'O-O'); // zero-castling -> letter O (else the filter below drops it and desyncs the game)
-  t=t.replace(/[\u2654\u265A]/g,'K').replace(/[\u2655\u265B]/g,'Q').replace(/[\u2656\u265C]/g,'R').replace(/[\u2657\u265D]/g,'B').replace(/[\u2658\u265E]/g,'N'); // figurine pieces -> letters
-  return t.trim().split(/\s+/).filter(x=>x.length>0&&/[a-hKQRBNO]/.test(x));
+/* batch 18 RV54 (jobs/a-pasted-game-strips-side-lines-however-deep-2026-12-23; his pick in chat, Wed 23 Dec 2026): THE READER GOES THROUGH THE TEXT
+   ONCE AND COUNTS THE BRACKETS. It stripped each side line's innermost ( ) with one pattern, so a side line inside a side line left the outer
+   one's moves in the game: the audit's 10-move game was reviewed as 6 moves, two of them never played, with "White won" on a level position.
+   A game is now read move for move, or the reader stops at a point it can name (sans.stop) and the review says so (RV55, pgnCut):
+     side lines ( ) at any depth, comments { } with brackets inside them, [ ] notes, ; and % lines, $ codes, move marks and results are not moves;
+     a bracket that never closes stops the game there when moves stand after it: what is inside it cannot be told from what is not;
+     the first game only: its result, or the next game's tags, end it, so a second game or "White resigns" after it is never read into it.
+   THE MOVE NUMBERS ARE THE TEXT'S OWN CHECK. A word that is not a move is passed over only when the next number shows that no move was lost with
+   it; numbers that jump mean that moves are missing there, numbers that go back that one is given twice; and after one closing bracket too many
+   the next number says where the game goes on (what stands between is the side line whose opening bracket was lost). Where no number settles it
+   the reader says where the doubt is (sans.doubt) and loadSANs, which knows the position, settles it. A list numbered some other way (1. e4
+   2. e5) is read without them.
+   EVERY MOVE OF AN ORDINARY GAME COMES OUT EXACTLY AS IT WENT IN: the stored reviews are keyed by the move text (evalCacheKeyOf). A move written
+   another way (0-0, e8Q, nf3, Nf3!?, a figurine) comes out in standard form, and sans.raw keeps what was typed. */
+const PGN_TAG=/\[\s*([A-Za-z_]\w*)\s+"((?:[^"\\\n]|\\.)*)"\s*\]/y;
+const PGN_WORD=/[^\s{}()[\],;$]+/y;
+const PGN_DOUBT=12;   // how many half-moves a wrong turn can look right for: a doubt this near before the move that did not fit is where the game was lost (3 for one bracket too many)
+const PGN_HID=/[\u00AD\u200B-\u200F\u202A-\u202E\u2060\uFE0E\uFE0F]/g;   // soft hyphens, zero-width and direction marks that a web page or a phone puts in
+/* one word as the move it names, in standard form; '' when it names none */
+function pgnMove(w){
+  let m=/^(?:0-0(-0)?|[Oo]-?[Oo](-?[Oo])?)(?:(\+{1,2})|(#))?(?:ch|mate)?[^A-Za-z0-9]*$/.exec(w);
+  if(m)return ((m[1]||m[2])?'O-O-O':'O-O')+(m[3]?'+':m[4]||'');
+  if(/^[AC-H]/.test(w)||/^B[1-8](?![a-h])/.test(w))w=w[0].toLowerCase()+w.slice(1);   // "1. E4": the capital a phone puts after a full stop
+  m=/^([KQRBNPkqrnp])?([a-h]?)([1-8]?)([x:\u00D7-]?)([a-h])([1-8])(?:[=\/]?([QRBNqrbn]))?(?:(\+{1,2})|(#))?(?:ch|mate|e\.?p\.?)?[^A-Za-z0-9]*$/.exec(w);
+  if(!m)return '';
+  const pc=(m[1]||'').toUpperCase().replace('P',''),q=(m[7]||'').toUpperCase(),last=!pc&&(m[6]==='8'||m[6]==='1');
+  if(q&&!last&&m[7]!=='N')return '';   // "Nf3N" is the mark for a new move; "Nf3q" is nothing
+  return pc+m[2]+m[3]+(m[4]&&m[4]!=='-'?'x':'')+m[5]+m[6]+(q&&last?'='+q:'')+(m[8]?'+':m[9]||'');
 }
+/* the first game of a paste: its tags (h) and its moves (sans, with raw, stop and doubt on it). headOnly: the tags alone */
+function pgnScan(pgn,headOnly){
+  const s=String(pgn||''),N=s.length,sans=[],raw=[];let h={},i=0,tags=false,text=false,ended=false,stop=null,doubt=null;
+  const bol=(k)=>k===0||s[k-1]==='\n'||s[k-1]==='\r';
+  const eol=(k)=>{while(k<N&&s[k]!=='\n'&&s[k]!=='\r')k++;return k;};
+  const at=(re,k)=>{re.lastIndex=k;return re.exec(s);};
+  const tagLine=(k)=>s[k]==='['&&bol(k)&&!!at(PGN_TAG,k);   // a line that opens with a tag: no bracket runs on into the next game
+  const brace=(k)=>{let d=0,first=-1;for(;k<N&&!tagLine(k)&&(first<0||k-first<4000);k++){if(s[k]==='{')d++;else if(s[k]==='}'){if(first<0)first=k;if(--d===0)return k;}}return first;};   // the brace that matches; if none does (within 4000 characters), the first one, as PGN itself ends a comment
+  const close=(k,o,c,semi)=>{let d=0;for(;k<N&&!tagLine(k);k++){const x=s[k];
+    if(x==='{'){k=brace(k);if(k<0)return -1;}else if((x===';'&&semi)||(x==='%'&&bol(k)))k=eol(k)-1;else if(x===o)d++;else if(x===c&&--d===0)return k;}return -1;};
+  const nest=(k,o,c)=>{const e=close(k,o,c,true);return e<0?close(k,o,c,false):e;};   // a ; in a side line is a comment to the end of its line, unless that would hide the bracket that closes it
+  const word=(x)=>pgnMove(x.replace(PGN_HID,'').replace(/^\d+[.\u2026]+/,''));
+  const hides=(k)=>{while(k<N&&!tagLine(k)){const m=at(PGN_WORD,k);if(!m){k++;continue;}if(word(m[0]))return true;k+=m[0].length;}return false;};   // does a move stand after k in this game's text?
+  /* base: the ply the text's numbers count from (0 without a [FEN]). num: the number just read. soft, hard: the first word since the last number that
+     followed on which is not a move - hard when it looks like one. brk: the first move since then that stands after a bracket, a word or a new line
+     with no number of its own. sure: the moves read when a number last followed on. jump: a number that did not. shut: the moves read when a bracket
+     last closed. extra: the moves read when a closing bracket stood there that nothing opened */
+  let base=null,num=null,soft=null,hard=null,jump=null,odd=0,nums=0,shut=0,extra=-1,brk=-1,sure=0,after=false;
+  const halt=(k,x)=>{sans.length=raw.length=k;stop={i:k,why:x.why,txt:x.txt||'',lost:x.lost||0};};
+  const agree=()=>{soft=hard=jump=null;brk=extra=-1;sure=sans.length;};
+  /* the first move number between k and e with a move after it, outside brackets: its ply, and whether a closing bracket that nothing opened stands
+     before it. next: only one that is the game's own next number */
+  const ahead=(k,e,next)=>{let stray=false;while(k<e&&!tagLine(k)){const c=s[k];if(c==='{'||c==='('){const z=c==='{'?brace(k):nest(k,'(',')');if(z>=0){k=z+1;continue;}}
+    if(c===')')stray=true;const m=at(PGN_WORD,k);if(!m){k++;continue;}k+=m[0].length;const n=/^(\d{1,3})(\.+|\u2026)(?!\d)/.exec(m[0]);if(!n)continue;
+    const f=/^[\s.\u2026]*([^\s{}()[\],;$]*)/.exec(m[0].slice(n[0].length)+s.slice(k,k+40)),p=2*(n[1]-1)+(n[2]!=='.'||/^\s*[.\u2026]/.test(f[0])?1:0);
+    if(word(f[1])&&(!next||p===base+sans.length))return {p,stray};}return null;};
+  const count=()=>{const k=sans.length;if(!num){if(after&&brk<0)brk=k;return;}
+    const p=2*(num.n-1)+(num.b?1:0),slack=num.b?0:1,on=(b,d)=>p+d===b+k;num=null;   // slack: "12." again before Black's move is no jump
+    if(base===null)base=h.FEN!=null?p-k:0;
+    if(odd>1)return;
+    if(extra>=0){const r=p-base-(k-extra);if(r>0&&r<=extra){sans.splice(r,extra-r);raw.splice(r,extra-r);agree();return;}}
+    if(soft&&k>soft.i&&p===base+soft.i){sans.length=raw.length=soft.i;agree();return;}   // the number names the ply the words began at: the moves among them were part of a remark
+    if(on(base,0)||(!jump&&on(base,slack))){agree();return;}
+    if(hard){halt(hard.i,hard);return;}
+    if(jump){if(on(jump.base,0)){halt(jump.i,jump);return;}if(on(base,slack)){agree();return;}if(on(jump.base,slack)){halt(jump.i,jump);return;}if(++odd>1)jump=null;else jump.base=p-k;return;}
+    /* numbers that go back give a move twice, so neither is taken; numbers that go on have lost some - and with one of a move's two half-moves lost,
+       "3. d5 4. e3", the one that is left may be either side's, so it is not taken */
+    const back=p<base+k,half=(p-k-base)%2!==0,i0=back?Math.max(0,p-base):half?Math.min(sure,brk>=0?brk:k):brk>=0?brk:k;
+    jump=soft&&soft.i<=i0?{...soft,base:p-k}:{i:i0,why:back?'twice':half?'half':'gap',base:p-k,lost:p-k-base};};
+  while(i<N&&!stop&&!ended){
+    const c=s[i];
+    if(c==='['){const t=at(PGN_TAG,i);
+      if(t){if(!tags&&!(sans.length&&nums)){sans.length=raw.length=nums=0;text=after=false;base=num=null;agree();}   // words before the first tag are not the game
+        if(text||sans.length)break;
+        tags=true;h[t[1]]=t[2].replace(/\\(["\\])/g,'$1');i+=t[0].length;continue;}
+      const e=eol(i),ln=s.slice(i,e).trim();
+      if(bol(i)&&/\]$/.test(ln)&&(!text||/^\[\s*\w+\s+"/.test(ln))){if(text)break;i=e;continue;}   // a tag line this cannot parse is still a tag line
+      const k=nest(i,'[',']');if(k>=0){i=k+1;continue;}
+      if(!text){i=bol(i)?e:i+1;continue;}
+      if(hides(i+1)){halt(sans.length,{why:'['});break;}
+      i++;continue;}
+    if(c==='{'||c==='('){const n=sans.length-1,q=c==='('&&n>=0&&s[i-1]===sans[n].slice(-1)&&/^(?:[a-h]x?)?[a-h][18]$/.test(sans[n])&&/^\(([QRBNqrbn])\)/.exec(s.slice(i,i+3));
+      if(q){raw[n]=(raw[n]||sans[n])+q[0];sans[n]+='='+q[1].toUpperCase();i+=3;continue;}   // e8(Q)
+      const k=c==='{'?brace(i):nest(i,'(',')');
+      if(k>=0){i=k+1;after=true;shut=sans.length;continue;}
+      if(hides(i+1))halt(sans.length,{why:c});
+      break;}
+    if(c===')'||c==='}'){if(sans.length){extra=sans.length;doubt={i:shut,why:c,near:3};}i++;continue;}   // one closing bracket too many: what was read since the last bracket closed may belong to it
+    if(c===';'||(c==='%'&&bol(i))){const e=eol(i);let z=e;while(z<N&&/\s/.test(s[z]))z++;
+      if(c===';'&&sans.length&&base!==null&&(z>=N||tagLine(z))&&ahead(i+1,e,true))halt(sans.length,{why:';'});   // "1. e4 e5; 2. Nf3 Nc6": the ; hides the rest of the game
+      i=e;continue;}
+    if(c==='$'){i++;while(i<N&&s[i]>='0'&&s[i]<='9')i++;continue;}
+    const W=at(PGN_WORD,i);if(!W){if(c==='\n')after=true;i++;continue;}   // white space, a comma, a stray ]
+    if(headOnly&&tags)break;
+    i+=W[0].length;const clean=W[0].replace(PGN_HID,''),typed=clean.replace(/^\d{1,3}[.\u2026]+(?=\D|0-0)/,'');
+    let w=clean.replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\u2026/g,'...').replace(/[\u2654\u265A]/g,'K').replace(/[\u2655\u265B]/g,'Q').replace(/[\u2656\u265C]/g,'R').replace(/[\u2657\u265D]/g,'B').replace(/[\u2658\u265E]/g,'N').replace(/[\u2659\u265F]/g,'');
+    const n=/^(\d{1,3})(\.*)(?=\D|$|0-[01]|1-0|1\/2)/.exec(w);
+    if(n&&(n[2]||(n[0]===w&&base!==null&&+n[1]===Math.floor((base+sans.length)/2)+1))){num={n:+n[1],b:n[2].length>1};nums++;text=true;w=w.slice(n[0].length);}
+    if(/^\.\./.test(w)&&num)num.b=true;
+    w=w.replace(/^\.+/,'');if(!w)continue;
+    if(/^(?:1-0|0-1|1\/2(?:-1\/2)?|\u00BD(?:-\u00BD)?|\*)\.?$/.test(w)){text=true;if(sans.length){const g=base===null?null:ahead(i,N),d=g?g.p-base-sans.length:1;
+      if(g&&g.stray&&d<=0&&g.p>base)continue;   // the result of a side line whose opening bracket was lost
+      if(d===0)halt(sans.length,{why:'end'});else ended=true;}continue;}   // a result ends the game; if the game's own next move stands after it, the text says two things
+    const mv=pgnMove(w);
+    if(!mv&&(/^[\d.:]+s?$/.test(w)||!/[A-Za-z@\u0400-\u04FF]/.test(w)&&!/^-{2,}$/.test(w)))continue;   // marks (!!, +-, =), times and scores
+    text=true;count();if(stop)break;after=!mv;
+    if(mv){if(mv!==typed)raw[sans.length]=typed;sans.push(mv);continue;}
+    const bare=w.replace(/[^A-Za-z0-9]+$/,''),part=/^(?:[KQRBN](?:[a-h1-8]?x?[a-h]?)|[a-h](?:x[a-h]?)?|O(?:-O)?)$/.test(bare);   // the start of a move ("Bf", "Nx"), as a copy that broke off leaves it
+    const x={i:sans.length,why:'bad',txt:typed,part};
+    if(part||/^-{2,}$/.test(w)||(w.length<=8&&(/[a-h][1-8]/.test(w)||/^[A-Za-z][A-Za-z0-9=+#x:-]*\d[A-Za-z0-9=+#!?]*$/.test(w)))){if(!hard)hard=x;}   // or one mistyped ("Nf9"), in other letters ("Sf3"), a null move, a dropped piece: a move this cannot play
+    else{if(hard&&hard.part&&hard.i===x.i){if(!soft)soft=hard;hard=null;}if(!soft)soft=x;}   // "a draw agreed" is words, not the start of a move
+  }
+  if(!stop){if(hard)halt(hard.i,hard);else if(jump&&!odd)halt(jump.i,jump);else if(soft&&soft.i<sans.length&&(!doubt||soft.i<=doubt.i))doubt=soft;}
+  sans.raw=raw;sans.stop=stop;sans.doubt=doubt;return {h,sans};
+}
+function parsePGN(pgn){return pgnScan(pgn).sans;}
 
 // Also pull the player names / result for display
 // #348: ISO country code -> flag. #550 (Kunal, 12 Nov, his screenshot of the Review board in Chrome on Windows: "T on top on the white
@@ -965,27 +1068,11 @@ function coachPlyNote(coach,ply){if(!coach||!(ply>0))return null;const note=(coa
 // movetext - a ';' rest-of-line comment, a '%' escape line (a '%' in column 1) and a value holding an escaped quote
 // ([Annotator "Joe \"JJ\" Smith"]) - and each one used to end the header block early, dropping every later tag, so the
 // names and ratings vanished. All three are now skipped, and \" and \\ in a value are read as the characters they escape.
-const pgnStripLineComments=(t)=>t.replace(/(^|\n)%[^\n]*/g,'$1').replace(/;[^\n]*/g,' ');
 // #549 antagonist B final read (B6-F): A MALFORMED TAG IS NOT MOVETEXT. A tag the reader cannot parse (an unescaped quote,
 // [Event "Rapid "Open""]) used to count as text between tags and end the block, dropping every later tag - [FEN] among them,
 // so a set-up game was reviewed from the standard start. A whole line that opens with '[' and closes with ']' is a tag, read
 // or not; it is skipped and the scan goes on. Movetext never starts a line with '[', so game 2 still ends the block.
-const PGN_BAD_TAG_LINE=/^[ \t]*\[[^\n]*\][ \t\r]*$/gm;
-/* batch 18 RV55 (jobs/a-half-read-game-says-so-2026-12-23): one scan gives the first game's tags (h) and where its text ends (end: the first tag
-   that follows its moves, where game 2 begins). parsePGN used to read the moves of every game pasted, so with two games the second one's first
-   move was "a move that did not fit" at the end of a whole first game - which would now say that the first game was cut short. */
-function pgnHead(pgn){
-  const h={};const s=String(pgn||'');
-  const re=/\[(\w+)\s+"((?:[^"\\\n]|\\.)*)"\]/g;let m,last=-1;
-  while((m=re.exec(s))){
-    const gap=s.slice(Math.max(0,last),m.index).replace(/\{[^}]*\}/g,'');if(gap.indexOf('{')>=0)continue;   // inside a {comment}: text, not a tag
-    if(last>=0&&/\S/.test(pgnStripLineComments(gap.replace(PGN_BAD_TAG_LINE,''))))return {h,end:m.index};
-    h[m[1]]=m[2].replace(/\\(["\\])/g,'$1');last=re.lastIndex;
-  }
-  return {h,end:s.length};
-}
-function parsePGNHeaders(pgn){return pgnHead(pgn).h;}
-const pgnFirst=(pgn)=>{const s=String(pgn||'');return s.slice(0,pgnHead(s).end);};
+function parsePGNHeaders(pgn){return pgnScan(pgn,true).h;}   // batch 18 RV54: the tags come from the reader's own scan, so names and moves are always the same game's
 
 /* #549 item (66), jobs/honour-fen-header, the half #547 could not build: a set-up game is now REVIEWED FROM ITS HEADER. pgnStart
    reads the first game's [FEN] (SetUp "0" and a header equal to the standard start still mean an ordinary game) and returns the
@@ -1065,7 +1152,7 @@ function matchSanLenient(game,raw){
   if(s==='O-O'||s==='O-O-O'){const want=s==='O-O'?'K':'Q';return legal.find(m=>m.castle===want)||null;}
   let promo=null;const pm=s.match(/=([QRBN])/i);if(pm){promo=pm[1].toLowerCase();s=s.replace(/=([QRBN]).*$/i,'');}
   let pieceType='p';if(/^[KQRBN]/.test(s)){pieceType=s[0].toLowerCase();s=s.slice(1);}
-  s=s.replace(/x/g,'');
+  const cap=/x/.test(s);s=s.replace(/x/g,'');
   const dm=s.match(/([a-h])([1-8])(?![\s\S]*[a-h][1-8])/);if(!dm)return null;
   const tc=FILES.indexOf(dm[1]),tr=8-parseInt(dm[2],10);
   const before=s.slice(0,dm.index);let dfile=null,drank=null;
@@ -1077,6 +1164,8 @@ function matchSanLenient(game,raw){
     if(promo){if(!m.promo||m.promo.toLowerCase()!==promo)return false;}else if(m.promo)return false;
     if(dfile!=null&&m.fc!==dfile)return false;
     if(drank!=null&&m.fr!==drank)return false;
+    /* batch 18 RV54: 'Nxf3' with nothing on f3, or 'd5' that only exd5 could make, says that the text and the position are out of step: not this move */
+    if(cap?!(game.board[tr][tc]||m.epCap):(pieceType==='p'&&m.fc!==tc&&dfile==null))return false;
     return true;
   });
   if(cands.length===1)return cands[0];
@@ -1087,14 +1176,18 @@ function matchSanLenient(game,raw){
 function loadSANs(sans,start){   // start: a set-up position (pgnStart's game), or nothing for the opening position
   let game=start||initGame();
   const positions=[game];const plies=[];
+  /* batch 18 RV54: cut says why the reading ended there (pgnScan's stop or doubt, or the move that did not fit) - the summary's words (cutWhy) */
+  const short=(i,x)=>({ok:false,positions:positions.slice(0,i+1),plies:plies.slice(0,i),error:`Move ${i+1} ("${x.txt||sans[i]}") didn't fit the position${(start&&i===0)?' its [FEN] header sets up':''}.`,parsed:i,cut:{why:x.why,txt:x.txt||'',lost:x.lost||0}});
   for(let i=0;i<sans.length;i++){
     const want=cleanSAN(sans[i]);let found=null;
     for(const mv of getLegal(game)){const nb=applyMove(game.board,mv);if(cleanSAN(toSAN(game,mv,nb))===want){found=mv;break;}}
     if(!found)found=matchSanLenient(game,sans[i]); // tolerant fallback before giving up
-    if(!found)return{ok:false,positions,plies,error:`Move ${i+1} ("${sans[i]}") didn't fit the position${(start&&i===0)?' its [FEN] header sets up':''}.`,parsed:i};
-    game=makeMove(game,found);positions.push(game);plies.push({san:sans[i],move:found});
+    const typed=sans.raw&&sans.raw[i];
+    if(!found){const d=sans.doubt;return (d&&d.i<=i&&i-d.i<=(d.near||PGN_DOUBT))?short(d.i,d):short(i,{why:'move',txt:typed||sans[i]});}
+    const san=typed==null?sans[i]:toSAN(game,found,applyMove(game.board,found));   // a move typed another way is kept as the app writes it
+    game=makeMove(game,found);positions.push(game);plies.push({san,move:found});
   }
-  return{ok:true,positions,plies};
+  return sans.stop?short(sans.length,sans.stop):{ok:true,positions,plies};
 }
 
 /* batch 18 RV55 (jobs/a-half-read-game-says-so-2026-12-23; his pick in chat, Wed 23 Dec 2026): WHERE THE READING OF A GAME STOPPED - the move number
@@ -1103,14 +1196,22 @@ function loadSANs(sans,start){   // start: a set-up position (pgnStart's game), 
    game with one mistyped move was reviewed as 11 half-moves with its accuracy, its 1-0 and a "White won" card, and nothing said so. The words
    are made here once: the summary (above the accuracy), the move screen's title line and the paste box. A move too long to be one is not quoted. */
 const CUT_SAN_MAX=9;
-function pgnCut(res,sans,base){
+function pgnCut(res,base){
   if(!res||res.ok||!res.plies||!res.plies.length)return null;
   const n=res.plies.length,pos=res.positions[n];try{if(!getLegal(pos).length)return null;}catch(e){}
-  const t=String((sans&&sans[res.parsed])||'');
-  return {n,no:Math.floor(((base||0)+n)/2)+1,side:pos.turn,san:t.length<=CUT_SAN_MAX?t:''};
+  const x=res.cut||{},t=x.txt||'';
+  return {n,no:Math.floor(((base||0)+n)/2)+1,to:Math.floor(((base||0)+n+(x.lost||1)-1)/2)+1,side:pos.turn,why:x.why,lost:x.lost||0,san:t.length<=CUT_SAN_MAX?t:''};
 }
 const cutHead=(c)=>'Couldn\u2019t read past move '+c.no+'.';
-const cutWhy=(c)=>(c.san?((c.side==='b'?'Black':'White')+'\u2019s \u201c'+c.san+'\u201d'):'The next move')+' can\u2019t be played there. Only the moves before it are reviewed.';
+/* batch 18 RV54: why it stopped there, one short sentence for each reason the reader or the position gives */
+const cutWhy=(c)=>{const side=c.side==='b'?'Black':'White',mv=c.san?(side+'\u2019s \u201c'+c.san+'\u201d'):'The next move';
+  const opens=(what,b)=>what+' opens there with '+b+' and never closes.';
+  const say=c.why==='('?opens('A side line','('):c.why==='{'?opens('A comment','{'):c.why==='['?opens('A note','['):(c.why===')'||c.why==='}')?('There is one '+c.why+' too many there.'):c.why==='end'?'A result stands there, with more moves after it.':c.why===';'?'A ; there hides the rest of its line.'
+    :c.why==='twice'?(side+'\u2019s move '+c.no+' is given twice.')
+    :c.why==='gap'?(c.to>c.no?('Moves '+c.no+' to '+c.to+' are missing there.'):('Move '+c.no+' is missing there.'))
+    :c.why==='half'?'One of its two moves is missing there.'
+    :c.why==='bad'?((c.san?mv:'What stands there')+' is not a move.'):(mv+' can\u2019t be played there.');
+  return say+' Only the moves before it are reviewed.';};
 const cutNote=(c)=>'Not read past move '+c.no;
 
 // Rank legal moves by eval (white POV centipawns), best first for side to move
@@ -10763,12 +10864,12 @@ function AppMain(){
     if(_st.err){_swGo();setPgnErr(_st.err);if(meta&&meta.key)setCcErr(_st.err);/* #547 antagonist A on (78): from the games list the paste-box error sits below the list, so the tap looked like it did nothing */;return;}
     const _pb=_st.game?_st.plyBase:0;   // the plies before the review's first position: move numbers and movers follow the header
     const sans=parsePGN(text);
-    if(sans.length===0){_swGo();setPgnErr('No moves found: paste a PGN or a list of moves like "1. e4 e5 2. Nf3".');return;}
+    if(sans.length===0){_swGo();setPgnErr((sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):'No moves found: paste a PGN or a list of moves like "1. e4 e5 2. Nf3".');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
     const res=loadSANs(sans,_st.game);
     if(res.plies.length===0){_swGo();setPgnErr(res.error||'Could not read any moves.');return;}
     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
        position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
-    const _cut=pgnCut(res,sans,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
+    const _cut=pgnCut(res,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
     if(_cut)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));
     /* batch 13 (games in progress): a review GROWING with a new move is recomputed behind the open review - no progress panel, the
        view and the move he is on kept - and is dropped if he has left that review by the time it is ready. */
