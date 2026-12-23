@@ -143,7 +143,7 @@ const REJ2=(san)=>new RegExp('^✗ '+_esc(san)+"( isn't it either\\. Tap 👁 to
 const playMore=async(b,uci)=>{await b.move(uci.slice(0,2),uci.slice(2,4),900);await b.settle(1600);return {v:await verdict(b),left:await storeLen(b)};};
 
 L.run(async()=>{
-  L.note('GEOMETRIES THIS RUN: '+GEOS.join(', ')+(process.env.CT_GEO52?'   *** NARROWED by CT_GEO52 - NOT the full sweep ***':'   (full sweep: kunal761 + THE DRILL SEVEN)'));
+  L.note('GEOMETRIES THIS RUN: '+GEOS.join(', ')+(process.env.CT_GEO52?'   *** NARROWED by CT_GEO52 - NOT the full sweep ***':'   (full sweep: THE DRILL SEVEN, whose phone member is kunal761)'));
   L.note('CONTENT assertions run at kunal761 only. Input count: 4 mine: moves on one card + 1 move on the benchmark card.');
 
   // ===== CONTENT, at Kunal's phone =====================================================================
