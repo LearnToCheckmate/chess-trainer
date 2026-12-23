@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 30a0a27..c1b967f 100644
+index 78d6bc2..f482a29 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18293,7 +18293,7 @@ function AppMain(){
+@@ -18297,7 +18297,7 @@ function AppMain(){
              it (_pzSay); its close shows the card again. So nothing here changes its height on a message or a solve, and the board stays still. */}
          <div style={{width:'100%',position:'relative',boxSizing:'border-box'}}>
          <div data-ct="pz-card" style={{width:'100%',background:puzSolved?'rgba(123,216,143,.12)':'rgba(var(--acr),.1)',border:`1px solid ${puzSolved?'rgba(123,216,143,.4)':'rgba(var(--acr),.3)'}`,borderRadius:12,padding:_pzS?'9px 12px':'12px 14px' /* #550 short upright (9 not 6: the solved verdict reuses this card's box, and gate 57 D measured a 150-character verdict 5px past its reserve at 6) - (jobs/short-upright-boards-sized-to-height): the board is sized to the height there, so every pixel the card gives back goes to the board */}}>

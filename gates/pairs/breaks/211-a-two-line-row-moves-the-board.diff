@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 30a0a27..45d481f 100644
+index 78d6bc2..835f3b0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19155,7 +19155,7 @@ function AppMain(){
+@@ -19159,7 +19159,7 @@ function AppMain(){
          {revStream&&revFit.head&&reviewView!=='summary'&&_stripEl(true)}{/* under the tall fit (no top row: back and more ride in the top player bar) the strip keeps its place under the bottom bar, so it never becomes the screen's first row */}
          {_showBars&&!landBars&&pBar(topColor,true)}
          {_bubOn&&revStream&&(<div ref={revBubRef} data-ct="rev-line-bubble-anchor" style={{position:'relative',height:0,width:boardPx,flexShrink:0,zIndex:60}}>{!revBubFit.below&&_bubEl(false)}</div>)}

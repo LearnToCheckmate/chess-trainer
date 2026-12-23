@@ -5179,7 +5179,7 @@ const SAN_REST_RE=/^[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?/;
 function sanTx(x,whole){   /* whole [batch 18 LY26]: in running text (the white bubble) a move stays on one line - without it a line may end on the icon and the next begin 'xf8' */
   if(typeof x!=='string'||!/[KQRBN]/.test(x))return x;
   const out=[];let last=0,k=0,m;SAN_PIECE_RE.lastIndex=0;
-  while((m=SAN_PIECE_RE.exec(x))){const at=m.index+m[1].length;if(at>last)out.push(x.slice(last,at));const r=whole&&SAN_REST_RE.exec(x.slice(at+1));if(r){out.push(<span key={'sg'+(k++)} style={{whiteSpace:'nowrap'}}><SanGlyph p={m[2]}/>{r[0]}</span>);last=at+1+r[0].length;continue;}out.push(<SanGlyph key={'sg'+(k++)} p={m[2]}/>);last=at+1;}
+  while((m=SAN_PIECE_RE.exec(x))){const at=m.index+m[1].length;const r=whole&&SAN_REST_RE.exec(x.slice(at+1));const op=r&&/[(\["'\u201c\u2018]/.test(m[1])&&at-1>=last?1:0;   /* a bracket or a quote stays with the move it opens on: 'hangs the rook (' may not end a line */if(at-op>last)out.push(x.slice(last,at-op));if(r){out.push(<span key={'sg'+(k++)} style={{whiteSpace:'nowrap'}}>{op?m[1]:null}<SanGlyph p={m[2]}/>{r[0]}</span>);last=at+1+r[0].length;continue;}out.push(<SanGlyph key={'sg'+(k++)} p={m[2]}/>);last=at+1;}
   if(!k)return x;if(last<x.length)out.push(x.slice(last));
   return <span data-san="1">{out}</span>;   /* ONE inline box: a move printed straight into a flex row (the best chip, a button) would otherwise split into flex items - the icon, the gap, then 'xd7' - and the page text would read 'Q' and 'xd7' apart (gate 22 TC-R109 read the best chip as 'xd7') */
 }
@@ -6424,7 +6424,8 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
      (as sideways lessons, LS12).
    - Words longer than the room show as whole lines, the last of them under the fade, and scroll by finger.
    - NO LINE OF THE CARD IS LEFT CUT BY ITS EDGE (cover: the card under it). Upright, where its top edge would run through a line or a chip of the
-     card, it grows by the rest of that line; sideways, where the whole card is under it (picture H2), it is at least as tall as the card.
+     card, it grows by the rest of that line; sideways, where the whole card is under it (picture H2), it is at least as tall as the card, and
+     where its foot would run through a line under the card it grows by the rest of that line too.
    head is the verdict in a few words, drawn bold beside the close (44 square, as the lesson bubble's); the rest is the text (children). Where the
    room is under MVB_SHORT the head runs into the text, and there and with no head the close floats at the top right with the text clear of it.
    solo: the head is the whole message, so nothing stands under it (no text to keep clear of the close).
@@ -6436,7 +6437,7 @@ const MVB_INK={ok:'#17703a',bad:'#a3311f',info:'#1d4f91'};   /* on the bubble's 
    '✗ Re7 isn't it.'); a message whose first sentence is longer has no header and reads as one text. Pure. */
 function mvSplit(msg){const s=String(msg==null?'':msg);const m=/^(.{1,40}?[.!?])(?:\s+|$)/.exec(s);if(!m)return {head:'',body:s};return {head:m[1],body:s.slice(m[0].length)};}
 /* the top and bottom of everything drawn in the card under a bubble: a line of text by its own box, a chip or a button by its whole box */
-function mvLines(card){const out=[];try{const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/\S/.test(n.data))continue;const p=n.parentElement;if(!p)continue;const cs=getComputedStyle(p);if(cs.visibility==='hidden')continue;
+function mvLines(card,skip){const out=[];try{const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/\S/.test(n.data))continue;const p=n.parentElement;if(!p||(skip&&skip.contains(p)))continue;const cs=getComputedStyle(p);if(cs.visibility==='hidden')continue;
     const chip=p.closest('button')||((parseFloat(cs.borderTopWidth)>0&&p!==card)?p:null);
     if(chip&&chip!==card&&card.contains(chip)){const q=chip.getBoundingClientRect();out.push([q.top,q.bottom]);continue;}
     const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())if(q.width>0.5&&q.height>0.5)out.push([q.top,q.bottom]);}}catch(e){}return out;}
@@ -6447,7 +6448,10 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
     if(side){const t0=topAt?topAt():null;top=t0==null?0:Math.max(0,Math.round((t0-ar.top)*2)/2);const bot=botAt?botAt():null;room=Math.max(44,Math.floor(((bot==null?window.innerHeight:bot)-ar.top-top)*2)/2);}
     else{const t0=topAt?topAt():null;room=Math.max(44,Math.floor((ar.top-MVB_TAIL-(t0==null?0:t0))*2)/2);}
     const c=cover?cover():null;
-    if(c&&side)min=Math.ceil(Math.min(room,Math.max(44,c.getBoundingClientRect().bottom-ar.top-top)));
+    if(c&&side){min=Math.ceil(Math.min(room,Math.max(44,c.getBoundingClientRect().bottom-ar.top-top)));
+      el.style.minHeight=min+'px';const q0=el.getBoundingClientRect();el.style.minHeight=Math.min(Math.max(44,fit.room),fit.min)+'px';let t=q0.bottom;const ls=mvLines(el.parentElement,el);
+      for(let k=0;k<8;k++){const hit=ls.filter(x=>x[0]<t-0.5&&x[1]>t+0.5);if(!hit.length)break;t=Math.max(...hit.map(x=>x[1]))+1;}
+      if(t>q0.bottom)min=Math.ceil(Math.min(room,t-q0.top));}   /* TS5: nor does its foot run through the line under the card ('Tap the piece to move.' beside a wrong try's line with the hint under it) */
     else if(c){el.style.minHeight='44px';const q0=el.getBoundingClientRect();el.style.minHeight=fit.min+'px';let t=q0.top;const ls=mvLines(c);
       for(let k=0;k<8;k++){const hit=ls.filter(x=>x[0]<t-0.5&&x[1]>t+0.5);if(!hit.length)break;t=Math.min(...hit.map(x=>x[0]))-1;}
       if(t<q0.top)min=Math.ceil(Math.min(room,q0.bottom-t));}

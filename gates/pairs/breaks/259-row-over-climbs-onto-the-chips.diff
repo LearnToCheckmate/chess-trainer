@@ -1,17 +1,17 @@
 diff --git a/chess.jsx b/chess.jsx
-index 30a0a27..65990ec 100644
+index 78d6bc2..3c5ace5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6446,7 +6446,7 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
+@@ -6447,7 +6447,7 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
    useLayoutEffect(()=>{try{const el=ref.current;if(!el||!el.parentElement)return;const ar=el.parentElement.getBoundingClientRect();let room,min=44,top=0,tx=null,ty=null;
      if(side){const t0=topAt?topAt():null;top=t0==null?0:Math.max(0,Math.round((t0-ar.top)*2)/2);const bot=botAt?botAt():null;room=Math.max(44,Math.floor(((bot==null?window.innerHeight:bot)-ar.top-top)*2)/2);}
      else{const t0=topAt?topAt():null;room=Math.max(44,Math.floor((ar.top-MVB_TAIL-(t0==null?0:t0))*2)/2);}
 -    const c=cover?cover():null;
 +    const c=(cover&&side)?cover():null;
-     if(c&&side)min=Math.ceil(Math.min(room,Math.max(44,c.getBoundingClientRect().bottom-ar.top-top)));
-     else if(c){el.style.minHeight='44px';const q0=el.getBoundingClientRect();el.style.minHeight=fit.min+'px';let t=q0.top;const ls=mvLines(c);
-       for(let k=0;k<8;k++){const hit=ls.filter(x=>x[0]<t-0.5&&x[1]>t+0.5);if(!hit.length)break;t=Math.min(...hit.map(x=>x[0]))-1;}
-@@ -6458,7 +6458,7 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
+     if(c&&side){min=Math.ceil(Math.min(room,Math.max(44,c.getBoundingClientRect().bottom-ar.top-top)));
+       el.style.minHeight=min+'px';const q0=el.getBoundingClientRect();el.style.minHeight=Math.min(Math.max(44,fit.room),fit.min)+'px';let t=q0.bottom;const ls=mvLines(el.parentElement,el);
+       for(let k=0;k<8;k++){const hit=ls.filter(x=>x[0]<t-0.5&&x[1]>t+0.5);if(!hit.length)break;t=Math.max(...hit.map(x=>x[1]))+1;}
+@@ -6462,7 +6462,7 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
      if(Math.abs(room-fit.room)>=0.5||Math.abs(min-fit.min)>=0.5||Math.abs(top-fit.top)>=0.5||th!==fit.th||tx!==fit.tx||ty!==fit.ty)setFit({room,min,top,th,tx,ty});
      const m=!!t&&t.scrollHeight>t.clientHeight+1&&t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}catch(e){}});
    const T=MVB_TAIL;const room=Math.max(44,fit.room);const row=!!head&&room>=MVB_SHORT;   /* a header row of its own where there is the room for one; else the head runs into the text */

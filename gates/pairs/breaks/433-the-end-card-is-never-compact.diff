@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 30a0a27..20874d1 100644
+index 78d6bc2..0a9cdbb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13386,7 +13386,7 @@ function AppMain(){
+@@ -13390,7 +13390,7 @@ function AppMain(){
       paint from the full card itself, so the size of the text decides, not the size of the phone; a new size of the window measures again. */
    const drEndRef=useRef(null);const [drEndRoom,setDrEndRoom]=useState(null);
    useLayoutEffect(()=>{setDrEndRoom(null);},[drillEnd,vp.w,vp.h]);

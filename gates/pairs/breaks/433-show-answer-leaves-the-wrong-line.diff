@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 30a0a27..32768d6 100644
+index 78d6bc2..1d27afc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6707,14 +6707,14 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6711,14 +6711,14 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      const _topAt=()=>{const u=upRef.current,bar=u&&u.parentElement&&u.parentElement.querySelector('[data-ct="tactics-bar"]');return bar?bar.getBoundingClientRect().bottom+2:null;};   /* upright: up to the top row's foot, never over it */
      const _botAt=()=>{const d=belowRef.current,f=d&&d.parentElement&&d.parentElement.querySelector('[data-ct="tactics-foot"]');return f?f.getBoundingClientRect().top-2:null;};   /* sideways: down to the icon row, never over it */
      const _cover=()=>{const i=ideaRef.current;return land?(i&&i.parentElement):i;};   /* the task card the bubble stands over */

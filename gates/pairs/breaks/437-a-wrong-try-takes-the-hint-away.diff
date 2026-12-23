@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 30a0a27..37d67e2 100644
+index 78d6bc2..f94d5a8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6650,7 +6650,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6654,7 +6654,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
        if(p&&p.c==='w'){setSel([r,c]);setWrong(false);return;}
        const f=alg(sel[0],sel[1]),t=alg(r,c);
        if(f===cur.from&&t===cur.to){setSolved(true);setWrong(false);setAnsHide(false);markDone(mi%TACTICS.length);}

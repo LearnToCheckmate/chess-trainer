@@ -34,6 +34,7 @@
 //  TC-TS5n  on every motif the bubble is over no square of the board and the board is where it was.
 //  TC-TS5o  a second tap on Hint puts the hint away, the button's light goes out and the task card is back.
 //  TC-TS5p  a wrong try with the hint open keeps the hint under its line, and the x closes both and puts the light out.
+//  TC-TS5q  on every motif no line of text round the bubble is cut by its edge: upright the card's line at its top, sideways the line under the card at its foot.
 //  TC-PZ13r / TC-TS5r zero app errors.
 // CT_G437_SCREENS=puzzles,long,drill,tactics and CT_G437_GEOS=kunal761,se,w375h667,tablet,side-ins,side narrow a run (a subset is never the whole gate); CT_G437_SHOTS=<dir>
 // also writes a picture of each state read.
@@ -129,7 +130,7 @@ const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await launch(G,'g437-t
   try{await b.open();await D.states['tactics'](b);await b.settle(1000);m0=await rd(null,task(ROWS[0]));lit0=lit(m0);await shot(b,G.k+'-tactics-0-fresh');
     for(let i=0;i<ROWS.length;i++){const r=ROWS[i],to=wrongSq(r);const f0=i?await rd(null,task(r)):m0;await b.move(r.from,to,200);await b.settle(200);const w=await rd(TACWRONG,task(r));if(i===0)await shot(b,G.k+'-tactics-1-wrong');
       await tapName(b,'Hint');const h=await rd(esc(r.hint),task(r));if(i===0){h1=h;await shot(b,G.k+'-tactics-2-hint-after-a-wrong-try');}
-      rows.push({i:i+1,motif:r.motif,hint:r.hint,to,wrong:w&&w.bub&&w.bub.text,h:h&&h.bub?{t:h.bub.text,white:WHITE.test(h.bub.bg)&&h.bub.dialog,sc:h.bub.sc,on:h.bub.on.length,over:h.bub.overBoard}:null,gone:h&&h.gone,lit:lit(h),board:h&&h.board,fresh:f0&&f0.board});
+      rows.push({i:i+1,motif:r.motif,hint:r.hint,to,wrong:w&&w.bub&&w.bub.text,h:h&&h.bub?{t:h.bub.text,white:WHITE.test(h.bub.bg)&&h.bub.dialog,sc:h.bub.sc,on:h.bub.on.length,over:h.bub.overBoard}:null,cut:[...(w&&w.bub?w.bub.cut.map(x=>'wrong: '+x):['no wrong line']),...(h&&h.bub?h.bub.cut.map(x=>'hint: '+x):['no hint'])],gone:h&&h.gone,lit:lit(h),board:h&&h.board,fresh:f0&&f0.board});
       if(i===0){await tapClose(b,h);hc=await rd(esc(r.hint),task(r));await tapName(b,'Hint');await tapName(b,'Hint');off=await rd(esc(r.hint),task(r));
         await tapName(b,'Hint');await b.move(r.from,to,200);await b.settle(200);wh=await rd(TACWRONG,task(r),esc(r.hint));await shot(b,G.k+'-tactics-3-wrong-with-the-hint');await tapClose(b,wh);whc=await rd(esc(r.hint),task(r));}
       await tapName(b,'Next motif');}
@@ -141,6 +142,8 @@ const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await launch(G,'g437-t
     L.say(bad.length===0,P+'TC-TS5m on every motif a tap on Hint after a wrong try shows that motif\'s own hint in the white bubble, in place of the wrong try\'s line, with the button lit: '+(13-bad.length)+' of 13 ('+scr+' scroll inside it)'+(bad.length?'; NOT on '+bad.map(r=>r.i+' '+r.motif+' ['+(r.h?(r.h.white?'':'not white ')+JSON.stringify(r.h.t.slice(0,40)):'the hint is not drawn')+(r.gone?', the wrong line is still there':'')+(r.lit?'':', not lit')+']').join(' '):''),bad.slice(0,4));
     const ov=rows.filter(r=>!r.h||r.h.on>0||r.h.over!==false||!same(r.board,r.fresh)||!same(r.board,m0.board));
     L.say(ov.length===0,P+'TC-TS5n on every motif the hint is over no square of the board and the board is where it was ('+pt(m0.board)+'): '+(13-ov.length)+' of 13'+(ov.length?'; NOT on '+ov.map(r=>r.i+(r.h?(' ('+r.h.on+' squares, '+pt(r.board)+')'):' (no bubble)')).join(' '):''),ov.slice(0,4).map(r=>({i:r.i,h:r.h&&{on:r.h.on,over:r.h.over},board:r.board,fresh:r.fresh})));
+    const ct=rows.filter(r=>r.cut.length);
+    L.say(ct.length===0&&!!wh&&!!wh.bub&&wh.bub.cut.length===0,P+'TC-TS5q on every motif no line of text round the bubble is cut by its edge, with the wrong try\'s line in it and with the hint, nor on motif 1 with both: '+(13-ct.length)+' of 13'+(ct.length?'; CUT on '+ct.map(r=>r.i+' ['+r.cut.join(' | ')+']').join(' '):'')+(wh&&wh.bub?(wh.bub.cut.length?'; with both CUT: '+wh.bub.cut.join(' | '):''):'; with both: no bubble'),ct.slice(0,6).map(r=>({i:r.i,cut:r.cut})));
     const GG=Object.assign({},G,{need:[/^Back$/,/^Menu and settings$/,/^Hint$/,/^Show answer$/,/^Flip$/,/^Previous motif$/,/^Next motif$/,/^Motif 1 of 13/]});
     bubble(P,'the hint after a wrong try',h1,m0,null,GG,new RegExp('^💡 '+esc(ROWS[0].hint)+'$'),'TC-TS5');closed(P,'the hint after a wrong try',hc,m0,'TC-TS5');
     L.say(!!off&&!off.bub&&lit(off)===false&&!!hc&&lit(hc)===false,P+'TC-TS5o a second tap on Hint puts the hint away and the button\'s light goes out ('+(off?(off.bub?'the hint is STILL up':'gone')+', '+(lit(off)?'STILL LIT':'not lit'):'not read')+'), and so does its x ('+(hc?(lit(hc)?'STILL LIT':'not lit'):'not read')+')',{off:off&&off.bub&&off.bub.text,lit:lit(off),x:lit(hc)});

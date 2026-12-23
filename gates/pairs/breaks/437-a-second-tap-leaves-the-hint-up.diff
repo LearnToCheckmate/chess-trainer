@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 30a0a27..f0c1282 100644
+index 78d6bc2..6e78a84 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6711,7 +6711,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6715,7 +6715,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      /* batch 18 TS5 (jobs/a-tactics-hint-shows-after-a-wrong-move-2026-12-23, the audit's A6-01: 'after a wrong move a tap on Hint puts the hint in place of the
         wrong-move line' - the button lit and nothing showed until a piece was tapped, on all 13 motifs): a tap on Hint opens the hint in the bubble, in place of
         whatever it holds; a second tap, with the hint alone in it, puts it away. A wrong move with the hint open keeps the hint, under the line that says why. */

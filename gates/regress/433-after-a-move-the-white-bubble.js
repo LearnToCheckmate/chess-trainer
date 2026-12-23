@@ -41,7 +41,7 @@
 //           where a finished card's state takes the one line there is, the more tap that opens them is in the card).
 //  TC-LY26k zero app errors.
 //  TC-LY26l no line of the card is left cut by the bubble: upright its top edge runs through no line of text and no chip of the card; sideways
-//           its foot is at or below the card's.
+//           its foot is at or below the card's, and runs through no line of what stands under it.
 //  TC-LY26m [Puzzles, the drill] after a solve, with its bubble closed, the eye (named 'Show the explanation') opens the words again.
 //  TC-LY26n [the drill, upright] the row of mistake types is not drawn behind the bubble and is back where it was when the bubble closes, with the same
 //           type chosen (the lead's ruling, 23 Dec 2026: the bubble stands on the board's edge, where that row is).
