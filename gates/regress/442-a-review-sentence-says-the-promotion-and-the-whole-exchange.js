@@ -20,6 +20,8 @@
 // NOT THE SAME OBJECT TWICE (CLAUDE.md): the 40-game walk judges every sentence with THIS FILE'S OWN COUNT - the pieces on the board after the move, the captures straight before
 // it on the square, the piece that was taken and the piece that moved - and never with exchRead, matStand or any other function of the sentence builder. The named positions
 // assert the EXACT sentence, so an alternation cannot let two branches through.
+// CONTROL-RECORD: b023deaf 2026-12-23 total=14 red=10 scope=env:CT_G442_NODE_ONLY=1 how=RV50: THE TREE BEFORE (CT_SRC the chess.jsx of 7e437603, md5 56bf6c6ac25e): all four promotions of the audit's games read 'It makes a passed pawn' (18...dxc1=Q with 'and backs up Black's pawn on c5', the audit's own words), the engine line says only 'queens', and 12 of the 14 promotion sentences over his 40 games and the audit's name no new piece; the passed-pawn push, the slip's own line and the two denominators stay green
+// CONTROL-RECORD: df5abcd6 2026-12-23 total=37 red=28 scope=env:CT_G442_NODE_ONLY=1 how=RV49 (CT_G442_GAMES=0, the named positions without the walk): THE TREE BEFORE (CT_SRC the chess.jsx of 7e437603, md5 56bf6c6ac25e): 6.Nxd4 'It wins Black's queen', 19.Bxc7 'It wins Black's rook', 35.gxf4 'It wins Black's knight', the audit's words to the letter, and 9.bxc3 'so material is even' with White a pawn down; on RV50's tree (md5 d5e29a40be67) 19 red, every one of them RV49's or TC-RV50d
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');
@@ -91,7 +93,7 @@ L.run(async()=>{
   // RV50: the four promotions the audit read, every one 'It makes a passed pawn' before this build
   at('TC-RV50a','takes the rook and makes a new queen','g4-club-b','18...dxc1=Q','Black’s best move. It takes the rook and makes a new queen. Black is winning.');
   at('TC-RV50a','makes a new queen','g3-club-a','36.e8=Q+','White’s good move. It makes a new queen. White is winning.');
-  at('TC-RV50a','makes a new queen','g5-long-endgame','69...f1=Q','Black’s best move. It makes a new queen. Black is winning.');
+  at('TC-RV50a','makes a new queen','g5-long-endgame','69...f1=Q','Black’s good move. It makes a new queen. Black is winning.');
   at('TC-RV50a','makes a new queen','g5-long-endgame','77...h1=Q','Black’s best move. It makes a new queen. Black is winning.');
   at('TC-RV50a','the same in the player\'s voice','g4-club-b','18...dxc1=Q','The best move. It takes the rook and makes a new queen. You are winning.','b');
   one('TC-RV50b','(must still) a pawn the push takes past White’s last pawn is a passed pawn: 22...d4 of one of his games','4r1k1/pp3ppp/1bp5/3p4/2P5/BP3P2/P3r1PP/R4R1K b - - 0 22','d4',0,'Black’s best move. It makes a passed pawn, and puts a pawn in the center.',null);
@@ -107,8 +109,9 @@ L.run(async()=>{
   const D4='d4 d5 c4 dxc4 e4 e5 Nf3 exd4 Qxd4 Qxd4 Nxd4';
   at('TC-RV49a','the queens are swapped, and White is still the pawn down that 2...dxc4 took','g5-long-endgame','6.Nxd4','White’s best move. It takes the queen back, and White is still a pawn down.');
   at('TC-RV49a','the same in the player\'s voice','g5-long-endgame','6.Nxd4','The best move. It takes the queen back, and you are still a pawn down.','w');
-  at('TC-RV49a','taken there next: what it takes, and no result yet (it read "so material is even")','g5-long-endgame','5.Qxd4','White’s best move. It takes the pawn back.');
-  at('TC-RV49a','the audit\'s own example of the right words, "so material is even", with White a pawn down','g5-long-endgame','9.bxc3','White’s best move. It takes the knight back, and White is still a pawn down.');
+  one('TC-RV49a','5.Qxd4 of that game, taken there next: what it takes, and no result yet (it read "so material is even")',null,D4,8,'White’s best move. It takes the pawn back.',null);
+  at('TC-RV49a','5...Qxd4, the capture between: a trade, and no result yet','g5-long-endgame','5...Qxd4','Black’s best move. It trades queens.');
+  at('TC-RV49a','the audit\'s own example of the right words, "so material is even", with White a pawn down','g5-long-endgame','9.bxc3','White’s best move. It takes the knight back, and White is still a pawn down. Black is a little better.');
   at('TC-RV49b','the rooks are swapped, and the pawn taken first makes the count even','g5-long-endgame','19.Bxc7','White’s best move. It takes the rook back, so material is even. White is a little better.');
   at('TC-RV49c','a knight for the bishop, and the pawn taken first makes the count even','g5-long-endgame','35.gxf4','White’s best move. It takes back on f4, so material is even.');
   one('TC-RV49c','35.gxf4 with one white pawn more: what White is up is said','6k1/5p1p/6p1/3n4/5p2/6P1/P4PKP/2B5 w - - 0 34','Bxf4 Nxf4+ gxf4',2,'White’s best move. It takes back on f4, so White is a pawn up. White is a little better.',null,{evalAfter:1.2});
