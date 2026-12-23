@@ -304,3 +304,4 @@
 410	409	raise	2026-12-23	557	build__1797783639411	QA36 (batch 18): gate 469-a-gallery-card-reviews-in-memory-his-stored-reviews-untouched joins, one gate file more than this register had	-	2f2b6acf6e10
 411	410	raise	2026-12-23	557	build__1797783639411	RV63 (batch 18): gate 494 joins, one gate file more than this register had	-	1bfc47a6d827
 412	411	raise	2026-12-23	557	build__1797783639411	RV52 (batch 18): gate 445-a-forced-reply-and-a-big-slip joins, one gate file more than this register had	-	f66e14561221
+413	412	raise	2026-12-23	557	build__1797783639411	LS19 (batch 18): gate 489-analyze-from-a-lesson-and-back joins, one gate file more than this register had	-	fa2d37a4f344

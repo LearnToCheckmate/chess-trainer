@@ -1986,6 +1986,17 @@ As a player, a game I never moved in costs nothing, the moves are written the wa
 - If my time runs out before my first move the game is called off too, and the screen says why. (TC-PL14-03)
 - Castling that gives check or mate has its + or #, in the moves and in the copied game, and every other move is written as before. (TC-PL14-06)
 - After 1.e4 e5 and the knights out and back twice the draw comes after 5...Ng8, not a move later. (TC-PL14-07)
+### US-R300 Analyze this line opens the board at the lesson's move, and goes back to it
+*Added in batch 18 (#557, builder seat B11), jobs/analyze-from-a-lesson-with-a-way-back-2026-12-23. LS19: Kunal's answer B on question 267, 23 Dec 2026, from the app audit (A5-14) - "From a lesson, Analyze this line opens the move by move board straight on the current move, with no wait and no empty summary for a line that is all book. Its back arrow returns to the lesson at the same move."*
+As a player in the middle of a lesson, I can try a move of my own on the board and come back to the lesson where I was.
+- One tap opens Analysis on the position the lesson shows, with the moves that led to it, at once; there is no review of a line that is the book's. (TC-LS19-01, TC-LS19-04)
+- The arrow at the top left and the button in the row say Back to the lesson and go to it at the same move, in the walkthrough and in practice, upright and sideways. (TC-LS19-01, TC-LS19-02)
+- The book's answer that was on its way is not lost and not played twice. (TC-LS19-03)
+- Leaving the board for another game closes the lesson, as it did; opened again it is at the move where I left it. (TC-LS19-05)
+- A review I left working goes on behind the board, and I am told when it is ready once I am back at the lesson. (TC-LS19-06)
+- A solved drill card's analysis, the same board, is as it was. (TC-LS19-07)
+- In a lesson where the king answers for himself I come back to my own turn, and a mate I gave is still on the board. (TC-LS19-08)
+- When I close the lesson, the list is where I tapped its row, also after I analyzed. (TC-LS19-09)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
