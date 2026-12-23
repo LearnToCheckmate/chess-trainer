@@ -1,0 +1,77 @@
+{
+ "job": "a-quick-next-never-breaks-a-puzzle-2026-12-23",
+ "about": "PZ18 (batch 18): what is played after a wait is played on its own board or not at all. Graded, the whole of gate 506: Black's reply, the win that plays itself out, a solved brilliant card's line, Tactics' reply and an online puzzle on its way, each interrupted by Next, Previous, Reset, Back, a tab and a new game, Flip, Hint and a step back, the page's own timers held so that the tap falls inside the wait; and an online opponent's move, a friend who joins and a match found while he is on a puzzle or in another game. After each tap: no app error, the right board, and a move possible. The breaks: nothing asks whose board it is; a card keeps what the last puzzle left (the step back, the end card, a win still playing); an online move is laid on any board; he is not told that his clock runs. NOT COVERED: the network itself, and a page in the background.",
+ "gate": "gates/regress/506-a-quick-next-never-breaks-a-puzzle.js",
+ "checks": [
+  "TC-PZ18-[a-l] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the wait before the reply, on his phone (kunal761)",
+   "match": "^kunal761: TC-PZ18-b "
+  },
+  {
+   "name": "the wait before the reply, sideways (w812h375)",
+   "match": "^w812h375: TC-PZ18-c "
+  },
+  {
+   "name": "the win that plays itself out (kunal761)",
+   "match": "^kunal761: TC-PZ18-e "
+  },
+  {
+   "name": "the mistakes drill (kunal761)",
+   "match": "^kunal761: TC-PZ18-f "
+  },
+  {
+   "name": "an online puzzle on its way (kunal761)",
+   "match": "^kunal761: TC-PZ18-h "
+  },
+  {
+   "name": "an online game while he is elsewhere (kunal761)",
+   "match": "^kunal761: TC-PZ18-j "
+  },
+  {
+   "name": "a drill's end card (kunal761)",
+   "match": "^kunal761: TC-PZ18-l "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "nothing-asks-whose-board-it-is",
+   "patch": "breaks/pz18-nothing-asks-whose-board-it-is.diff",
+   "why": "a move that waited is played on the board that is up by then, and an online puzzle that comes late is put up over whatever he has gone on to: the defect the final read found",
+   "mustFailIn": [
+    "the win that plays itself out (kunal761)",
+    "an online puzzle on its way (kunal761)"
+   ]
+  },
+  {
+   "name": "a-card-keeps-what-the-last-puzzle-left",
+   "patch": "breaks/pz18-a-card-keeps-what-the-last-puzzle-left.diff",
+   "why": "a drill card or an online puzzle starts without clearing the last one's step back, end card and finish: no move is possible, the old end card stands over card 1 and nothing speaks, and the last card's mate plays on over the new one",
+   "mustFailIn": [
+    "the mistakes drill (kunal761)",
+    "an online puzzle on its way (kunal761)",
+    "a drill's end card (kunal761)"
+   ]
+  },
+  {
+   "name": "an-online-move-is-laid-on-any-board",
+   "patch": "breaks/pz18-an-online-move-is-laid-on-any-board.diff",
+   "why": "his opponent's move puts the online game's board over the puzzle he is on, and a friend who joins turns it",
+   "mustFailIn": [
+    "an online game while he is elsewhere (kunal761)"
+   ]
+  },
+  {
+   "name": "he-is-not-told-that-his-clock-runs",
+   "patch": "breaks/pz18-he-is-not-told-that-his-clock-runs.diff",
+   "why": "the move waits in Play and nothing says so while he is on a puzzle, so his time runs out unseen",
+   "mustFailIn": [
+    "an online game while he is elsewhere (kunal761)"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
