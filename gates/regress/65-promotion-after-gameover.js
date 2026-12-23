@@ -112,6 +112,15 @@ const L=require('../lib');
 // under-promotion after the result reads =R, =B or =N; the row checks below used /=Q/ and could not see those.
 const PROMO65=/=[QRBN]/;
 const P=require('../drive/play');
+// ── THE NINE CLOCKS ARE WAITED OUT TOGETHER [batch 18 QA3, #557; jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18] ──
+// This gate pays nine real 60-second clocks (blocks A, B, G, H, I twice, KF, L twice) and used to pay them one after another, with
+// nothing driven while each ran: 828 s of the suite's 900-second limit in the last quiet full suite (556g), 837 s on a loaded machine.
+// No clock is shortened and none is faked - a real flag on the app's own timer is what those blocks are about. Each block is driven
+// ALONE up to its clock wait, exactly as before; at waitFlag it steps off the stage (gates/drive/stage.js) and the next block is driven
+// while that clock runs; its readings after the flag are taken at its flag, as before. No block's code changed: the only lines this
+// touches are the require below, the first line of waitFlag and the list of blocks at the foot of the file.
+// CT_STAGE_SERIAL=1 runs the gate as it was (every clock waited out alone), for telling a red the overlap causes from one it does not.
+const ST=require('../drive/stage')(L);
 
 const GEOS=['kunal730','se'];
 
@@ -183,7 +192,8 @@ const selDots=(b)=>b.page.evaluate(()=>{const gr=[...document.querySelectorAll('
   return {dots:ds.filter(d=>{const st=d.style;return st.position==='absolute'&&st.borderRadius==='50%'&&/rgba\(0, ?0, ?0, ?0?\.(18|22)\)/.test(st.background||'');}).length,
     sel:ds.filter(d=>{const st=d.style;return st.position==='absolute'&&/rgba\(255, ?255, ?0, ?0?\.5\)/.test(st.background||'');}).length};});
 async function resignHere(b){await tapBtn(b,/^More$/,500);await tapBtn(b,/^Resign$/,600);await tapBtn(b,/^Tap again to resign$/,1100);}
-async function waitFlag(b,ms){const t0=Date.now();while(Date.now()-t0<(ms||140000)){if(await card(b))return Date.now()-t0;await b.page.waitForTimeout(250);}return null;}
+async function waitFlag(b,ms){ST.stepOff();   /* [QA3] from here the block only waits on its own clock: it leaves the stage and the next block is driven while this clock runs */
+  const t0=Date.now();while(Date.now()-t0<(ms||140000)){if(await card(b))return Date.now()-t0;await b.page.waitForTimeout(250);}return null;}
 
 // ── A: the picker at a clock flag, and the Rematch resurrection. 375x730 only (each flag is a real 60s). ──────
 async function blockA(){
@@ -1370,17 +1380,21 @@ async function blockL(geo){
 L.run(async()=>{
   const only=(process.env.CT_B65||'').split(',').filter(Boolean);
   const want=(x)=>!only.length||only.includes(x);
-  if(want('A'))await blockA();
-  if(want('B'))await blockB();
-  if(want('CDE'))for(const g of GEOS)await blockCDE(g);
-  if(want('F'))await blockF();
-  if(want('G'))await blockG();
-  if(want('H'))await blockH();
-  if(want('I'))for(const g of ['kunal730','land'])await blockI(g);
-  if(want('J'))for(const g of GEOS)await blockJ(g);
-  if(want('JS'))await blockJS();
-  if(want('K'))await blockK();
-  if(want('KF'))await blockKF();
-  if(want('L'))for(const g of ['kunal730','kunal761'])await blockL(g);
+  // THE ORDER OF THE STAGE [QA3]: the nine blocks that wait on a real clock go first, in the order they always ran in, so each starts
+  // its clock early and steps off; the blocks with no clock are then driven, in their own old order, while those clocks run. Every
+  // block named by CT_B65 (or every block, with none named) is played, and ST.all() is red by name for one that did not end.
+  if(want('A'))ST.play('A',blockA);
+  if(want('B'))ST.play('B',blockB);
+  if(want('G'))ST.play('G',blockG);
+  if(want('H'))ST.play('H',blockH);
+  if(want('I'))for(const g of ['kunal730','land'])ST.play('I '+g,()=>blockI(g));
+  if(want('KF'))ST.play('KF',blockKF);
+  if(want('L'))for(const g of ['kunal730','kunal761'])ST.play('L '+g,()=>blockL(g));
+  if(want('CDE'))for(const g of GEOS)ST.play('CDE '+g,()=>blockCDE(g));
+  if(want('F'))ST.play('F',blockF);
+  if(want('J'))for(const g of GEOS)ST.play('J '+g,()=>blockJ(g));
+  if(want('JS'))ST.play('JS',blockJS);
+  if(want('K'))ST.play('K',blockK);
+  await ST.all();
 },'65-promotion-after-gameover');
 // SELECTOR-OPENED: land-result reading=fallback round 4: result-card first
