@@ -467,6 +467,29 @@
    ]
   },
   {
+   "id": "ranks",
+   "say": "The puzzles are a road through eight ranks, from Novice to Grandmaster",
+   "screen": "Puzzles",
+   "see": {
+    "at": "road",
+    "words": [
+     "Novice"
+    ]
+   },
+   "count": {
+    "n": 8,
+    "of": "ranks"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "const _RANKS=[['Novice',",
+     "the ranks"
+    ]
+   ]
+  },
+  {
    "id": "paste",
    "say": "You can paste a game",
    "screen": "Review, Add games",

@@ -5,7 +5,7 @@
 //   NEVER VISITS: the stores' own consoles (whether a form still asks these questions on the day he fills it in); Safari; the parts that need an account, which the
 //   pictures of store/forms/reviewers.html show and store/forms/draw.js draws; which of the two texts is the better one (Kunal's to say).
 // THE ENGINE BRANCH: one review of a short game at Quick, by a pool of three (ct_pool '3'); what is read is that it ends and what its words are, no evaluation.
-// gates/regress/522-the-store-answers-and-texts-are-true.js - WB9 and WB11. TC-WB9a..r, TC-WB11a..h.
+// gates/regress/522-the-store-answers-and-texts-are-true.js - WB9 and WB11. TC-WB9a..s, TC-WB11a..i.
 //
 // WHY [batch 18, jobs/the-answers-for-both-stores-forms-2026-12-23 and jobs/the-store-texts-2026-12-23]: both stores ask what the app keeps, sends and shows, and take a false answer as a reason to
 // remove it. The answers were nowhere, and nothing tied them to the code or to the privacy page. store/forms/check.js and store/texts/check.js do that, and this gate runs them:
@@ -14,7 +14,7 @@
 //  TC-WB9h what he pastes leads to a page of ours, and the notes name the app's buttons;  TC-WB9i nothing secret stands there;  TC-WB9j the page to copy from is current;
 //  TC-WB9k a reviewer can see every part that needs an account without signing in;
 //  TC-WB11a the texts fit both stores;  TC-WB11b every line names its claims and each claim its proof;  TC-WB11c the numbers are the app's;  TC-WB11d nobody else is named where it is not allowed;
-//  TC-WB11e the stores' rules for such texts;  TC-WB11f short sentences;  TC-WB11g the page is current.
+//  TC-WB11e the stores' rules for such texts;  TC-WB11f short sentences;  TC-WB11g the page is current;  TC-WB11i the line over each picture for the stores.
 // THE PAGES AS DRAWN: TC-WB9m whole, nothing sideways, no letters under 13;  TC-WB9n contrast;  TC-WB9o each button takes a tap of 44;  TC-WB9p Copy puts exactly that text on the clipboard;
 //  TC-WB9q each picture for the reviewers is there, in its part;  TC-WB9r no page error.
 // THE APP: TC-WB11h each claim of the texts is on the screen it names, signed out;  TC-WB9l the four things the reviewers' notes say work without an account do, with the game from the notes, and
@@ -28,7 +28,7 @@ const SIZES=['kunal761','se','w1280h800'].filter(s=>!process.env.CT_G522_GEOS||p
 const CARD={fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',no:1,uci:'e2e4',label:'Mistake',ts:1791000000000,last:null,why:'the center is open',hint:'take the center'};
 const STORE={ct_pool:'3',ct_welcome:'1',ct_demodone:'1',ct_mymistakes:[CARD]};
 const press=(b,src,ms)=>b.page.evaluate((src)=>{const re=new RegExp(src);const n=s=>(s||'').replace(/\s+/g,' ').trim();const e=[...document.querySelectorAll('button,[role="button"],[role="tab"]')].find(x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1&&(re.test(n(x.innerText))||re.test(x.getAttribute('aria-label')||'')||re.test(x.title||''));});if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;},src).then(async r=>{await b.settle(ms||500);return r;});
-const AT={home:b=>H.states['home'](b),discover:b=>H.states['discover'](b),lesson:b=>LS.states['demo-m1'](b),'lesson-wrong':b=>LS.states['practice-wrong'](b),puzzle:b=>PZ.states['train'](b),tactics:b=>LS.states['tactics'](b),
+const AT={home:b=>H.states['home'](b),discover:b=>H.states['discover'](b),lesson:b=>LS.states['demo-m1'](b),'lesson-wrong':b=>LS.states['practice-wrong'](b),puzzle:b=>PZ.states['train'](b),road:b=>PZ.states['roadmap'](b),tactics:b=>LS.states['tactics'](b),
   strategy:async b=>{await LS.states['tactics'](b);await press(b,'^Strategy');},review:b=>RV.states['list-empty'](b),drill:async b=>{await b.page.evaluate(c=>localStorage.setItem('ct_mymistakes',JSON.stringify([c])),CARD);await b.open();await b.tile('Review');await b.settle(700);},
   setup:b=>P.states['setup'](b),bots:b=>P.states['setup-bots'](b),online:async b=>{await P.states['setup-online'](b);await press(b,'^\\W*Start game$',700);},account:async b=>{await b.home();await press(b,'^Sign in$',700);},
   'review-summary':b=>RV.states['summary'](b),'review-move':async b=>{await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);}};
