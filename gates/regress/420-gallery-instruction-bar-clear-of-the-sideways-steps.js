@@ -6,6 +6,7 @@
 // QA38 (batch 18, B1; jobs/gallery-instruction-bar-covers-what-a-step-checks-2026-12-15): the steps his #556 recording still found under the bar. Split off gate 373 only because one gate has 900 s (gates.sh).
 // WHAT IT READS: per named step, sampled every 250 ms while its caption is up, the checked things must be on screen and clear of the bar's rect at the step's last sample; an item with any:true is checked at every sample that draws it.
 // NOTE: the bar is kept over the right-hand column, so the board and the row at the foot of that column stay clear (the row is at the foot, not the top as SRW-13's caption words say).
+// CONTROL-RECORD: 8419de1a 2026-12-22 total=12 red=2 scope=env:CT_G420_GEOS=w761h375,trial:93fb8ef0b42a how=QA38 (batch 18, B1), THE NEW bp: VALUES REMOVED: red on SDW-3 and SRW-13 (the full-width bar across the board); the fix (trial eefb541af966) 23 pass, 0 fail at both sizes
 // CT_G420_GEOS and CT_G420_CARDS narrow the run.
 const L=require('../lib');
 const GEOS=(process.env.CT_G420_GEOS||'w761h375,w568h320').split(',').map(s=>s.trim()).filter(Boolean);
