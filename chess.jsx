@@ -5011,8 +5011,8 @@ const REV_FORCED=50;     // centipawns: how much better the score after a forced
 const REV_AGAIN=150;     // centipawns: the swing a slip beside it must have
 const REV_AHEAD=150;     // centipawns: how far ahead the scores on both sides of a doubtful one must put the same side
 const REV_ALONE=150;     // centipawns: how much less than both of them it must say
-const REV_AGAIN_DX=[4,4,3,2];   // plies deeper than the review's own depth, by level (Quick 20, Deep 22, Deeper 23, Deepest 24)
-const REV_AGAIN_NODES=[5000000,8000000,12000000,20000000];   // positions the engine may look at in one of those searches, by level (a usual one takes 1 to 2 million at Quick)
+const REV_AGAIN_DX=[5,4,3,2];   // plies deeper than the review's own depth, by level (Quick 21, Deep 22, Deeper 23, Deepest 24)
+const REV_AGAIN_NODES=[3000000,6000000,12000000,20000000];   // positions the engine may look at in one of those searches, by level (a usual one takes under 2 million at Quick)
 const REV_FIRST_SHARE=0.9;   // the first pass's share of the waiting screen's bar; the doubtful scores and the slips' threats fill the rest, so the bar and the time left count them from the start
 const REV_TAIL_MS=1500;   // how long that rest must last, by the review's own pace, before the waiting screen says 'Checking mistakes again': shorter, the words would flash
 const _moveU=(m)=>rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
