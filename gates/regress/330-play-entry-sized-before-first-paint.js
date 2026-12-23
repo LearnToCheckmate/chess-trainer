@@ -29,6 +29,7 @@
 // KNOW ITS LIMIT: headless Chromium; the gallery's route into a game with moves (the job's own); a game started from the setup sheet at move 0
 // was measured clean before the fix and is gate 75's.
 // CONTROL-RECORD: d7640170 2026-12-08 total=19 red=2 scope=trial:fa7c261f4bad how=(run at 8cabf9de) #555 B2: THE TREE BEFORE (0734614c's chess.jsx, the pre-paint refit for Review only) - TC-R555pe-b and -c red at se for PLY-2 (320 over 28 -> 296 over 4 -> 280); PLY-3 and the other two phones green (width-bound, painted clean before and after). The fix (trial 8c99c9509fd9) 19/0 [cited at 5ec611a9, the commit that numbered the gate 99x; run at the sha first written here, under the 9xx name; the L.say lines are unchanged by the rename]
+// CONTROL-RECORD: 4d7cd4a4 2026-12-23 total=19 red=2 scope=trial:c51c6a44b16c how=QA13 (batch 18, B4), the two games moved off the ask card PLY (game 1 by the state card k8, game 2 by the board scan): 4d7cd4a4's chess.jsx with the pairs break gates/pairs/breaks/555-pe-play-not-prefitted.diff (the pre-paint refit covers Review only) - TC-R555pe-b and -c red at se for game 1; game 2 and the other two phones green, as on the card route. Pairs CHECKED at 4d7cd4a4 (3 of 3 breaks CAUGHT at 320x568, 2 FAIL each); the real tree 19/0 (pairs bundle d6e0b4011e7a, trial e85e7579f56f)
 const L=require('../lib');
 const SC=require('../drive/scan');
 const SETUP3='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';   // the position the gallery's PLY-3 set up
