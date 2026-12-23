@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d45d74cf..1091f767 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14027,5 +14027,5 @@ function AppMain(){
+    steps:[
+     {at:1500,id:'RVF-1',l:'The Opera Game is being analyzed (about 45 seconds)'},
+-    {at:52000,id:'RVF-2',bp:'p',l:'Move 4, graph on Full, board as normal: note the first card\'s score and the graph',fn:()=>{setGraphSize('full');setReviewView('moves');setPly(7);setFlip(false);}},
++    {at:52000,id:'RVF-2',l:'Move 4, graph on Full, board as normal: note the first card\'s score and the graph',fn:()=>{setGraphSize('full');setReviewView('moves');setPly(7);setFlip(false);}},
+     {at:62000,id:'RVF-3',l:'Flipped: Black at the bottom. Every score now counts from Black\'s side - the cards and the graph turn over together',fn:()=>setFlip(true)},
+     {at:72000,id:'RVF-4',l:'One move on, still flipped: the scores still count from the bottom side',fn:()=>setPly(8)},
