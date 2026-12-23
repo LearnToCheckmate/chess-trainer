@@ -1,12 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
+index 248c455..1589ddf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5752,7 +5752,7 @@
-       :solved?<div style={{color:'#6fce97',fontWeight:800,marginBottom:3}}>✓ {cur.san}: correct!</div>
-       :shown?<div style={{color:'var(--ac2)',fontWeight:800,marginBottom:3}}>Answer: {cur.san}</div>:null;
-     const _wf=tab==='motifs'&&wrong&&wrongFit!=='all',_wcut=tab==='motifs'&&wrong&&wrongFit==='cut';   /* #553 Q68: the wrong-try line does not fit beside the idea / is itself cut (see the wrong-line effect) */
+@@ -6708,7 +6708,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+         {(showHint&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>💡 {sanTx(cur.hint)}</div>:(sel&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>Now tap where it goes.</div>:solved?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.ok}}>✓ {cur.san}: correct!</div>:shown?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.info}}>Answer: {cur.san}</div>:null}
+         <div data-ct="tactics-task-bubble-idea">{cur.idea}</div></MvBubble>);
+       return null;};
 -    const _bd=(cells,extra)=>(<div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}>
 +    const _bd=(cells,extra)=>(<div style={{position:'relative',width:cap,marginLeft:'calc(50% + '+(tab==='motifs'&&mi===11?80:0)+'px - '+(cap/2)+'px)',marginTop:6}}>
-       <div ref={bRef} data-ct="tactics-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>{cells}</div>{extra}</div>);
-     const _ans=(tab==='motifs'&&doneM&&!ansHide)?(<div data-ct="tactics-answer" role="dialog" aria-label="Answer" style={{position:'absolute',left:6,right:6,bottom:6,maxHeight:'58%',display:'flex',flexDirection:'column',background:'rgba(18,20,27,.94)',border:'1px solid '+(solved?'rgba(111,206,151,.55)':'rgba(var(--acr),.5)'),borderRadius:12,boxShadow:'0 10px 30px rgba(0,0,0,.55)',zIndex:3}}>
-       <div style={{display:'flex',alignItems:'center',gap:8,padding:'4px 4px 0 12px',flexShrink:0}}><span style={{flex:1,minWidth:0,fontWeight:800,fontSize:15,color:solved?'#6fce97':'var(--ac2)'}}>{sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san))}</span>
+       {extra&&(<div data-ct="tactics-bubble-at" style={{position:'absolute',left:0,right:0,top:0,height:0,zIndex:6}}>{extra}</div>)}{/* LY26: a zero-height box on the board's top edge; the bubble stands on it, outside the board's own grid */}
+       <div ref={bRef} data-ct="tactics-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>{cells}</div></div>);
+     const _tShort=false;   /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 answer and Desk 230 A, 11:3xam ET Mon 21 Dec): was innerHeight<700, which put Previous, the count and Next in the top bar on a short phone; they are the count row under the buttons at every height now, and the card box above the board gives the room (fit: _cr) - its idea scrolls inside it, as on lessons */
