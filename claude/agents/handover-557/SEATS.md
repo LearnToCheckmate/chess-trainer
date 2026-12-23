@@ -51,11 +51,14 @@ Reds still open:
   panel closes on the way, or a line above the list goes. Seat B10.
 Also mended, the tests' own: 436 (sideways the pointer stood on the fixed new games button), 437 (the drill's row has the kinds he has since DR9), 378 (Play's title is read before the first move; the coach's lesson
 row at 320 wide is 71.6 since LY27 made the text larger, nothing is cut). Whole and green since 4:20pm: 466 106, 440 70, 439 109, 443 34, 496 22, 434 55, 471 73, 479 72, 498 79, 442 67, 447 22, 431 41, 405 67,
-429 303, 39 267, 72 359. BLIND in the proof runs so far: opponent-brilliancies-on-the-games-list (gate 73), its break "the-opponent-marker-is-on-every-row" is not caught (189 of 189). Seat B17.
+429 303, 39 267, 72 359, 436 71, 437 291, 490 25, 491 19, 492 131, 502 355, 507 57, 510 63. BLIND in the proof runs so far: opponent-brilliancies-on-the-games-list (gate 73), its break "the-opponent-marker-is-on-every-row" is not caught (189 of 189). Seat B17.
 A second proof runner walks the list from its end (S/f-b17/proof/runner2.sh, pid in pid2); S/int/proofnow.sh <job> runs one job's proof on today's head.
 Mended by the lead since, the tests' own: 443 (34 of 34: its rules e and f met on a new game), 496 (22 of 22), 439 (109 of 109: the Pro card's title is two pieces of text since WB1), 440 (70 of 70: the tile is
 called Gambits & Traps), 434 (five tiles since HM10), 466's reader. ONE REAL FAULT came out of that last one and is mended in the app (6b3cd709): sideways Tactics and Strategy reckoned their column from the window, so at
 323 wide (both side strips) Previous and Next kept their words; the page's own width is measured now. Its break: 466-words-by-the-windows-width.
+- 433 (LY26), 458 pass, 41 fail on b9d939c4 at 5:04pm, at five sizes. Two stale readings by the look of it: Tactics' line after a wrong try is no longer "Not Kf1. Have another look..." (TS7, TS10), so no bubble is
+  found by those words; and in Puzzles and the drill the bubble's words are not where the gate reads them ("its text 0 of 0 ... NO WORDS IN IT") when the bubble holds its first line alone. (n) wants ten kinds in the
+  drill's row (see 437). Seat B14: read whether every one of the 41 is the test's own before a line is changed.
 - 505 (DR9), 56 pass, 2 fail on ffd1f9c6 at 5:02pm. (b) at 360x640 the kinds are 42 tall, not 44 (116 to 158; every other size is right): something takes 2 points of that row there. (h) with a card of every kind
   stored, Defense has no button and "1 more: none yet" stands at the end: read whether that card is given another kind on the way (DR10, DR11) or the test's card no longer is one. Seat B8.
 - 493, TC-LY33e at 820x1180: the lesson board stands 2.13 points lower than Tactics' (226.13 against 224). Seat of LY33.
