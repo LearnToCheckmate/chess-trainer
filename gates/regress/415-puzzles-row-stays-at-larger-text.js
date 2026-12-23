@@ -33,6 +33,7 @@
 // CONTROL-RECORD: 32900669 2026-12-22 total=45 red=18 scope=trial:444fb4476c75 how=batch 18 B2 pairs break fold-straight-to-the-top-row (557-415-fold-straight-to-the-top-row.diff): 9 red at x1.5 and 9 at x1.6; the real tree (baa520ba8bea) 15/15 in each of the three situations
 // CONTROL-RECORD: 32900669 2026-12-22 total=45 red=6 scope=trial:1da0b7e87801 how=batch 18 B2 pairs break row-steps-blind-to-a-text-size (557-415-row-steps-blind-to-a-text-size.diff): 2 red in each of x1.25, x1.5 and x1.6 (the count cut)
 // CONTROL-RECORD: 32900669 2026-12-22 total=45 red=4 scope=trial:b09f2b4f9d97 how=batch 18 B2 pairs break bare-arrows-stay-small (557-415-bare-arrows-stay-small.diff): TC-PZ9d red at x1.5 and x1.6 in both states (the Previous triangle 11.9 of polygon ink)
+// CONTROL-RECORD: 19eb9dd2 2026-12-23 total=45 red=15 scope=trial:f8e14e31e399 how=batch 18 B2 pairs break count-keeps-its-word (557-415-count-keeps-its-word.diff), which replaced row-steps-blind-to-a-text-size (BLIND once the count jumps to 'N of M'): 5 red in each of x1.25, x1.5 and x1.6 (the count cut in its box); the real tree (7338e065addf) 15/15 in each
 const L=require('../lib');const Z=require('../drive/puzzles');const TS=require('../drive/textscale');
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
