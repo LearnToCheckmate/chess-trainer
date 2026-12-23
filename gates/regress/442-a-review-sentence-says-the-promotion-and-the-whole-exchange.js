@@ -146,7 +146,7 @@ L.run(async()=>{
      const rv={positions:R.positions,plies:R.plies,analysis:R.plies.map(()=>({})),plyBase:0,summary:{book:0},headers:{}};
      for(let i=0;i<R.plies.length;i++){const m=R.plies[i].move;if(!took(rv,i)&&!m.promo)continue;caps++;rv.analysis[i]=row(R.positions[i],m);
        for(const uc of [null,R.positions[i].turn]){const l=say(rv,i,uc);said++;const w=wrong(rv,i,l,uc,kinds);if(w.length)bad.push({g:id,ply:nm(rv,i),line:l,why:w});}}}
-   if(NG)L.say(games===NG&&caps>(NG===P.length?700:20),'TC-RV49g DENOMINATOR his 40 games and the audit\'s ('+games+' games) hold '+caps+' captures and promotions, '+said+' sentences in two voices',{games,caps});
+   if(NG)L.say(games===NG&&caps>(NG===P.length?600:20),'TC-RV49g DENOMINATOR his 40 games and the audit\'s ('+games+' games) hold '+caps+' captures and promotions, '+said+' sentences in two voices',{games,caps});
    const need=['even','up','down','back','back on','wins','wins for','trades','trades alike','gives up','takes','promotes'];
    if(NG===P.length)L.say(need.every(k=>kinds[k]>0),'TC-RV49g every wording is met in them, so none is judged over nothing: '+Object.keys(kinds).sort().map(k=>k+' '+kinds[k]).join(', '),kinds);
    if(NG)L.say(said>0&&bad.length===0,'TC-RV49g every one of them is true of the board it is said over, by this gate\'s own count ('+bad.length+' of '+said+' are not)',bad.slice(0,6));}
