@@ -611,19 +611,34 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._emit(null);
     }
     }
-    let files = null, ran = false;
+    /* #557 WB12 (batch 18, B12; jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23, story US-R326): BACK ONLINE NEEDS NO RESTART.
+       An app opened with no connection gave up on these files until some tap needed them, so a signed-in player stayed signed out, and his progress
+       unsaved to his account, until he closed the app and opened it again. Now:
+       (1) with no connection nothing is asked for; the files are asked for when the phone is back online, when the app is looked at again, and in
+           between every AGAIN_MS, twice as long after each time that failed, up to five minutes (a network that comes back without telling the page);
+       (2) they are fetched before they are imported. A browser may keep a FAILED import for good, until the page is loaded again (the standard said so
+           until July 2026: whatwg/html pull 10327, read 23 Dec 2026); a failed fetch is forgotten, and the import then takes the browser's own copy. */
+    const FILES = ['app','auth','firestore','functions'].map(function(n){ return 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '.js'; });
+    const AGAIN_MS = 30000, FILE_WAIT_MS = 45000;
+    let files = null, ran = false, asked = false, wait = AGAIN_MS, timer = 0;
+    function cloudFetch(){
+      if (navigator.onLine === false) return Promise.reject(new Error('offline'));
+      const c = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if (c) c.abort(); }, FILE_WAIT_MS);
+      return Promise.all(FILES.map(function(u){ return fetch(u, c ? {signal:c.signal} : undefined).then(function(r){ if (!r.ok) throw new Error('server ' + r.status); return r.arrayBuffer(); }); }))
+        .then(function(){ clearTimeout(t); }, function(e){ clearTimeout(t); throw e; });
+    }
     function cloudStart(){
+      asked = true;
       if (!files) {
-        files = Promise.all([
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js")
-        ]).then(function(m){ cloudRun(m[0], m[1], m[2], m[3]); ran = true; });
-        files.catch(function(){ files = null; });   // offline or blocked: as before nothing is said, and the next call that needs them asks again
+        clearTimeout(timer); timer = 0;
+        files = cloudFetch().then(function(){ return Promise.all(FILES.map(function(u){ return import(u); })); }).then(function(m){ cloudRun(m[0], m[1], m[2], m[3]); ran = true; });
+        files.catch(function(){ files = null; timer = setTimeout(function(){ timer = 0; cloudAgain(); }, wait); wait = Math.min(wait * 2, 300000); });   // nothing is said here: the part that needs an account says it
       }
       return files;
     }
+    function cloudAgain(){ if (asked && !ran && !files && !document.hidden) cloudStart(); }
+    window.addEventListener('online', function(){ wait = AGAIN_MS; cloudAgain(); });
+    document.addEventListener('visibilitychange', cloudAgain);
     window.CTCloud._when = function(){
       if (ran) return Promise.resolve();
       return new Promise(function(ok, no){

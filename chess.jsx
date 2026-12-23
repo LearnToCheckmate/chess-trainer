@@ -1085,12 +1085,30 @@ function syncMerge(k,lv,cv,lm,cm,mm){
 // connections", which is false on the live site and gave him nothing to do. Offline is told apart from a server that answered with an
 // error and from a site that could not be reached; nothing a player reads asks him to set anything up.
 const ctOffline=()=>{try{return typeof navigator!=='undefined'&&navigator.onLine===false;}catch(e){return false;}};
+/* #557 WB12 (batch 18, B12; jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23, story US-R326): NO WAIT WITHOUT AN END. A phone that
+   shows a signal and gets nothing through is not "offline" to the browser: a request there is neither answered nor refused, and the button that asked
+   stayed busy for as long as he looked at it. A request to another site ends when nothing of it has come for NET_LATE_MS (a long answer that keeps
+   coming is never cut), and a call to the account's cloud after CLOUD_LATE_MS; both then read as a place that could not be reached. */
+const NET_LATE_MS=12000,CLOUD_LATE_MS=15000,netMs=(ms)=>{try{return window.__ctNetLateMs||ms;}catch(e){return ms;}};   // a gate shortens it
+const netWait=(p,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('no answer')),netMs(ms||CLOUD_LATE_MS));Promise.resolve(p).then(v=>{clearTimeout(t);ok(v);},e=>{clearTimeout(t);no(e);});});
+async function netFetch(url,opt){const c=typeof AbortController==='function'?new AbortController():null;let t=0;const more=()=>{clearTimeout(t);t=setTimeout(()=>{try{c.abort();}catch(e){}},netMs(NET_LATE_MS));};
+  if(!c)return netWait(fetch(url,opt),NET_LATE_MS);
+  try{more();const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)return r;
+    if(!r.body||!r.body.getReader)return {ok:true,status:r.status,json:()=>netWait(r.json(),NET_LATE_MS),text:()=>netWait(r.text(),NET_LATE_MS)};
+    const rd=r.body.getReader(),td=new TextDecoder();let txt='';for(;;){more();const x=await rd.read();if(x.done)break;txt+=td.decode(x.value,{stream:true});}
+    txt+=td.decode();return {ok:true,status:r.status,text:async()=>txt,json:async()=>JSON.parse(txt)};
+  }finally{clearTimeout(t);}}
+/* WB12: WHAT NEEDS A CONNECTION SAYS SO AT THE TAP, in one sentence, with Try again (needNet in AppMain; the sheet is net-ask). */
+const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection'};
+const TryAgain=({ct,on})=>(<button type="button" data-ct={ct} className="ct-hit44" onClick={on} style={{padding:0,margin:0,background:'none',border:'none',font:'inherit',fontWeight:800,color:'var(--ac2)',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',whiteSpace:'nowrap'}}>Try again</button>);
+const NetOff=({k,style})=>(<div data-ct="net-off" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px',...style}}>{'You are offline. '+NET_NEEDS[k]+'.'}</div>);
 function fetchFailMsg(site,e){const m=String((e&&e.message)||'');
   if(ctOffline())return 'You are offline. Your saved games are below; fetching new ones from '+site+' needs a connection.';
   if(/^server \d+/.test(m))return site+' answered with an error ('+m+'). Try again in a minute, or paste a PGN below.';
   return 'Couldn’t reach '+site+'. Check your connection and try again, or paste a PGN below.';}
 function signInFailMsg(e){const code=String((e&&(e.code||e.message))||'');
-  if(ctOffline()||/network-request-failed/.test(code))return 'You are offline. Signing in needs a connection; everything else works offline.';
+  if(ctOffline())return 'You are offline. Signing in needs a connection.';   /* WB12: it went on "everything else works offline", which friends, online games and scanning do not */
+  if(/network-request-failed/.test(code))return 'Sign-in could not reach Google. Check your connection and try again.';
   if(/popup-closed-by-user|cancelled-popup-request/.test(code))return '';
   if(/popup-blocked/.test(code))return 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.';
   if(/unauthorized-domain/.test(code))return 'Sign-in does not work at this web address. Open the app at its usual address to sign in.';
@@ -8625,6 +8643,22 @@ function AppMain(){
   const scanBestEngRef=useRef(null);const scanArmRef=useRef(false);
   const scanInputRef=useRef(null);
   const [signAsk,setSignAsk]=useState(null); // the small sign-in pop-up's title, or null: batch 18 SC3 (his Desk 236 A) for Scan with camera, AC8 (question 261 A) for Upload a photo, Friends, Play nearby and Tournaments
+  /* WB12 (story US-R326; NET_NEEDS holds the sentences): WHAT NEEDS A CONNECTION SAYS SO AT THE TAP. Friends, Play nearby, Tournaments, an online game and a
+     scan each ask needNet first: with no connection the sheet net-ask says it in one line and offers Try again, and nothing is left waiting. Try again does
+     what the tap was for as soon as there is a connection, without a restart. An app that was opened without one has not heard yet who is signed in, so it
+     waits for that answer first, 9 s at most. netAsk: k the part, go what the tap was for, n how often it was tried, busy while it waits, late when the wait
+     was for nothing. */
+  const [netAsk,setNetAsk]=useState(null);const netAskRef=useRef(null);netAskRef.current=netAsk;const cloudUserRef=useRef(null);cloudUserRef.current=cloudUser;
+  const needNet=(k,go)=>{if(!ctOffline())return false;setNetAsk({k,go,n:0});return true;};
+  const netRetry=async()=>{const q=netAskRef.current;if(!q||q.busy)return;if(ctOffline()){setNetAsk({...q,n:q.n+1,late:0});return;}
+    const C=(typeof window!=='undefined')?window.CTCloud:null;
+    if(C&&!C.ready&&C._when){const b={...q,busy:1};setNetAsk(b);let ok=false;try{await netWait(new Promise((y,no)=>{C.onAuth(()=>y());C._when().catch(no);}),9000);await new Promise(r=>setTimeout(r,120));ok=true;}catch(e){}   /* the 120 ms: the app draws itself with the answer */
+      if(netAskRef.current!==b)return;   /* closed meanwhile */
+      if(!ok){setNetAsk({...q,n:q.n+1,late:1});return;}}
+    setNetAsk(null);q.go();};
+  const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
+    if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
+  const openScan=(cam)=>{setScanMsg('');setScanAsk(null);if(needNet('scan',()=>openScan(cam)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK.scan);return;}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};
   useEffect(()=>{if(cloudUser)setSignAsk(null);},[cloudUser]);   // batch 18 AC8: signed in while it was up, it does not wait for the next sign-out
   const uploadInputRef=useRef(null);
   const timeCtrlRef=useRef(null);
@@ -9154,7 +9188,7 @@ function AppMain(){
   const [liveStat,setLiveStat]=useState(null);     // the open game: {at: last check, ended, err}
   const liveAtRef=useRef({}),liveByRef=useRef({}),liveCurRef=useRef(null),liveBusyRef=useRef(false),livePlaceRef=useRef({}),growStopRef=useRef(null),liveSwipeRef=useRef(null),swRef=useRef(null),liveTickRef=useRef(null),liveRevRef=useRef(null),liveOwnRef=useRef([]);
   const gamesListRef=useRef(null);
-  const [ccErr,setCcErr]=useState('');
+  const [ccErr,setCcErr]=useState('');const [ccAgain,setCcAgain]=useState(null);   // WB12: {m, k, u} - the line that offers Try again, and what it asks for again
   const [ccLoading,setCcLoading]=useState(false);
   const [olderBusy,setOlderBusy]=useState(false);   // #549 item (78): the Load older games walk is running
   /* #549 item (78) work[3]: the list renders ONE PAGE and pages on in the oldest direction by an explicit tap. MEASURED on the
@@ -11015,8 +11049,9 @@ function AppMain(){
   const handleSave=async(want)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handleClaim||handleBusy)return;
     const h=handleNorm(want);if(!h){setHandleErr({msg:HANDLE_RULE});return;}
     if(h===myHandle){setHandleEdit(null);setHandleErr(null);return;}
+    if(needNet('friends',()=>handleSave(want)))return;
     setHandleBusy(true);setHandleErr(null);
-    try{const r=await C.handleClaim(h);if(typeof r!=='string'||!r)throw new Error('off');
+    try{const r=await netWait(C.handleClaim(h));if(typeof r!=='string'||!r)throw new Error('off');
       myHandleRef.current=r;setMyHandle(r);setHandleSt('ok');setHandleEdit(null);setFriendMsg('Your username is now @'+r+'.');}
     catch(e){if(e&&e.message==='taken'){let offer=null;
         try{for(const cand of handleCands(h).slice(1,9)){const x=await C.handleResolve(cand);if(x===null){offer=cand;break;}}}catch(_e){}
@@ -11028,15 +11063,16 @@ function AppMain(){
   const friendAdd=async()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const raw=String(friendIdInput||'').trim();const named=handleSt!=='off';
     if(!raw){setFriendMsg(named?"Type a friend's username first.":"Paste a friend ID first.");return;}
     if(!C||!C.friendRequest){setFriendMsg("Sign in first.");return;}
+    if(needNet('friends',friendAdd))return;
     const h=handleNorm(raw);let to=null;
     if(h){if(!C.handleResolve){setFriendMsg("Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
       setFriendMsg("Sending request...");let r=null;
-      try{r=await C.handleResolve(h);}catch(e){setFriendMsg(e&&e.message==='signin'?"Sign in first.":"Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
+      try{r=await netWait(C.handleResolve(h));}catch(e){setFriendMsg(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':e&&e.message==='signin'?"Sign in first.":"Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
       if(!r||typeof r.uid!=='string'||!r.uid){setFriendMsg("No player has the username @"+h+". Check the spelling.");return;}
       to=r.uid;}
     else if(raw.charAt(0)!=='@'&&UID_RE.test(raw)){setFriendMsg("Sending request...");to=raw;}
     else{setFriendMsg(named?HANDLE_RULE:"That is not an account ID. It is the long code your friend copies from their Friends screen.");return;}
-    try{await C.friendRequest(to);setFriendIdInput('');setFriendMsg(h?("Request sent to @"+h+". They need to accept it."):"Request sent. They need to accept it.");}
+    try{await netWait(C.friendRequest(to));setFriendIdInput('');setFriendMsg(h?("Request sent to @"+h+". They need to accept it."):"Request sent. They need to accept it.");}
     catch(e){const m=e&&e.message;setFriendMsg(m==='self'?(h?"That is your own username.":"That is your own ID."):m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":(h?"Could not send the request. Check your connection and try again.":"Could not send the request. Check the ID and your connection."));}};
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
@@ -11101,6 +11137,7 @@ function AppMain(){
   const cloudSignIn=()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C)return;setCloudErr('');if(ctOffline()){setCloudErr(signInFailMsg(null));return;}   /* #550 ERR-05: offline, said at once instead of a tap that does nothing */
     if(C._late&&C._when&&!C._signIn){const off=()=>setCloudWait(false);setCloudWait(true);try{C._when().then(off,off);}catch(e){off();}}
     try{const p=C.signIn();if(p&&p.catch)p.catch(e=>{setCloudErr(signInFailMsg(e));});}catch(e){setCloudErr(signInFailMsg(e));}};   /* #550: no message asks a player to set anything up */
+  const signAgainEl=cloudErr&&/connection/.test(cloudErr)?<>{' '}<TryAgain ct="signin-again" on={cloudSignIn}/></>:null;   // WB12: beside each of the three lines that say a sign-in found no connection
   /* #550 SEC-15 and SEC-16: signing out takes this player off Play nearby and Quick match while still signed in (the rules need the uid),
      and by default removes their data from the device (ctDeviceWipe) and reloads, so nothing of theirs is left in memory either. With the
      choice switched off the data stays, and so does the ct_owner stamp, so a different account signing in later still starts clean. */
@@ -12675,10 +12712,14 @@ function AppMain(){
   /* SP3 (batch 18): the error of a fetch that started by itself is drawn under the Add games row only when there is no list to push down; with his
      games on the screen the row's own line says it (acctTell). */
   const _autoErr=(m)=>{if(!m||!hasStoredGames())setCcErr(m);};
+  /* WB12 (story US-R326): a fetch that found no connection offers Try again beside its line. ccAgain holds that line and which fetch it was; the button shows
+     only while that very line stands. Without a connection nothing is asked and nothing is marked as tried, so the check runs again once he is back online. */
+  const fetchersRef=useRef({});const fetchLost=(site,e,k,u)=>{const m=fetchFailMsg(site,e);setCcAgain({m,k,u});return m;};
   const fetchChessCom=async(userArg,opt)=>{
     const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:(opt&&opt.auto)?_autoErr:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
     const u=String(userArg!=null?userArg:chessUser).trim().toLowerCase().replace(/^@/,'');
     if(!u){_E('Enter your Chess.com username first.');return;}
+    if(ctOffline()){_E(quiet?'':fetchLost('Chess.com',null,'cc',u));return false;}
     const _gen=acctGen(acctId('cc',u));   // A1-F
     _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}_P('Asking Chess.com for '+u+'’s game list…');
     acctFreshMark(acctId('cc',u),false);   // #549 item (103): an attempt, so a failing account cannot take the slot every launch
@@ -12698,9 +12739,9 @@ function AppMain(){
       const _games=`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/`;
       let archives=null,_first=null;
       if(_top>0&&_stopYM===_ym(Date.now()+36*3600*1000)){const _mu=_games+Math.floor(_stopYM/12)+'/'+String(_stopYM%12+1).padStart(2,'0');
-        try{const mr=await fetch(_mu);if(mr.ok){const mj=await mr.json();if(ccMonthGames(mj).done.some(g=>(g.end_time||0)*1000<=_top)){_first=mj;archives=[_mu];}}}catch(e){}}
+        try{const mr=await netFetch(_mu);if(mr.ok){const mj=await mr.json();if(ccMonthGames(mj).done.some(g=>(g.end_time||0)*1000<=_top)){_first=mj;archives=[_mu];}}}catch(e){}}
       if(!archives){
-        const ar=await fetch(_games+'archives');
+        const ar=await netFetch(_games+'archives');
         if(!ar.ok)throw new Error(ar.status===404?'username not found':'server '+ar.status);
         const arj=await ar.json();archives=arj.archives||[];
         if(!archives.length)throw new Error('no games on that account');}
@@ -12731,7 +12772,7 @@ function AppMain(){
       // game, and stopping there would leave "some games are missing" on screen for good. While the account's recorded
       // bound carries '+gap' the walk reads the whole window as before, which is what lets a recovered month fill in.
       // (_top, the newest held game, and _stopYM, the oldest month that can hold anything newer, are worked out above, before the first request.)
-      const games=[];let i=archives.length-1,missed=0,leftover=false,reached=false;
+      const games=[];let i=archives.length-1,missed=0,leftover=false,reached=false,lost=null;
       for(;i>=0&&games.length<ACCT_GMAX&&(archives.length-i)<=ACCT_GMONTHS;i--){
         const _am=String(archives[i]).match(/(\d{4})\/(\d{2})\/?$/);
         if(_top>0&&_am&&(+_am[1])*12+(+_am[2]-1)<_stopYM){reached=true;break;}
@@ -12740,7 +12781,7 @@ function AppMain(){
            requests with nothing on screen but a collapsed '…'. It now says which month it is reading and what it has so far. */
         _P('Reading Chess.com, month '+(archives.length-i)+' of up to '+Math.min(ACCT_GMONTHS,archives.length)+' · '+games.length+' game'+(games.length===1?'':'s')+' so far…');
         if(_first)mj=_first;   /* SP3: the one month, already answered */
-        else try{const mr=await fetch(archives[i]);if(!mr.ok){missed++;continue;}mj=await mr.json();}catch(e){missed++;continue;}
+        else try{const mr=await netFetch(archives[i]);if(!mr.ok){missed++;lost=new Error('server '+mr.status);continue;}mj=await mr.json();}catch(e){missed++;lost=e;if(ctOffline()||(e&&e.name==='AbortError'))break;continue;}   /* WB12: with the connection gone the other months are not asked for one by one */
         // #549 item (104): only ENDED games (ccEnded); a month whose every entry is a game in progress is not a gap, it is skipped
         const _cm=ccMonthGames(mj),mg=_cm.done;
         // #433 AND A MONTH THAT ANSWERS 200 WITH NOTHING USABLE IS A GAP TOO. The first version of this
@@ -12773,7 +12814,7 @@ function AppMain(){
       const cutByGames=games.length>=ACCT_GMAX&&(leftover||i>=0);
       // #549 item (32) 'held': the walk reached the newest held game, so acctStore keeps the bound already recorded
       const bound=(reached?'held':(cutByGames?'games':(i<0?'all':'months')))+(missed?'+gap':'');
-      if(!games.length&&!reached)throw new Error('no recent games found');
+      if(!games.length&&!reached)throw (lost||new Error('no recent games found'));   /* WB12: months that could not be read are not months without games */
       const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000}));
       ccRawRef.current=null; if(await acctStore('cc',u,rows,bound,_gen)!==false)acctFreshMark(acctId('cc',u),true); mergeGames();ok=true;
     }catch(e){
@@ -12784,7 +12825,7 @@ function AppMain(){
       if(/username not found/.test(_m))_E('Chess.com has no account called “'+u+'”. Check the spelling, or paste a PGN below.');
       else if(/no games on that account|no recent games found/.test(_m))_E('Chess.com answered, but “'+u+'” has no games in the months searched. Paste a PGN below to review one now.');
       else if(/^server \d+/.test(_m))_E('Chess.com answered with an error ('+_m+'). Try again in a minute, or paste a PGN below.');
-      else _E(fetchFailMsg('Chess.com',e));}   /* #550 ERR-04 */
+      else _E(quiet?'':fetchLost('Chess.com',e,'cc',u));}   /* #550 ERR-04 */
     _L(false);_P('');return ok;
   };
   const ccResult=(g)=>{const w=g.wr;if(w==='win')return g.white+' won';if(['checkmated','resigned','timeout','abandoned','lose','loss','kingofthehill','threecheck','bughousepartnerlose'].includes(w))return g.black+' won';return 'draw';};
@@ -12799,11 +12840,12 @@ function AppMain(){
     const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:(opt&&opt.auto)?_autoErr:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
     const u=String(userArg!=null?userArg:lichessUser).trim().replace(/^@/,'');
     if(!u){_E('Enter your Lichess username first.');return;}
+    if(ctOffline()){_E(quiet?'':fetchLost('Lichess',null,'li',u));return false;}
     const _gen=acctGen(acctId('li',u));   // A1-F
     _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}_P('Downloading up to '+ACCT_GMAX+' games from Lichess…');
     acctFreshMark(acctId('li',u),false);let ok=false;
     try{
-      const r=await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
+      const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
       if(!r.ok)throw new Error(r.status===404?'username not found':'server '+r.status);
       const txt=await r.text();const lines=txt.trim().split('\n').filter(Boolean);
       if(!lines.length)throw new Error('no games on that account');
@@ -12817,7 +12859,7 @@ function AppMain(){
     }catch(e){const _m=String((e&&e.message)||'');   /* #550 ERR-04: told apart as chess.com's are */
       if(/username not found/.test(_m))_E('Lichess has no account called “'+u+'”. Check the spelling, or paste a PGN below.');
       else if(/no games on that account|no recent games found/.test(_m))_E('Lichess answered, but “'+u+'” has no games to fetch. Paste a PGN below to review one now.');
-      else _E(fetchFailMsg('Lichess',e));}
+      else _E(quiet?'':fetchLost('Lichess',e,'li',u));}
     _L(false);_P('');return ok;
   };
   /* #549 item (78), jobs/review-list-caps-at-about-40-games-2026-09-23 work[3] [Amber: flags/amber-549-review-load-older-games].
@@ -12845,7 +12887,7 @@ function AppMain(){
       try{
         if(src==='cc'){
           setCcProg('Asking Chess.com for '+u+'’s game list…');
-          const ar=await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/archives`);
+          const ar=await netFetch(`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/archives`);
           if(!ar.ok)throw new Error(ar.status===404?'username not found':'server '+ar.status);
           const archives=((await ar.json()).archives)||[];
           // start AT the month holding the oldest held game, not the one before it: a walk cut by games inside a month left
@@ -12853,10 +12895,10 @@ function AppMain(){
           const od=new Date(old),okey=od.getUTCFullYear()*100+(od.getUTCMonth()+1);
           const mkey=(s)=>{const m=String(s).match(/(\d{4})\/(\d{2})\/?$/);return m?(+m[1])*100+(+m[2]):0;};
           let i=archives.length-1;while(i>=0&&mkey(archives[i])>okey)i--;
-          const start=i,games=[];let missed=0,leftover=false;
+          const start=i,games=[];let missed=0,leftover=false,lost=null;
           for(;i>=0&&games.length<ACCT_GMAX&&(start-i)<ACCT_GMONTHS;i--){
             setCcProg('Reading older Chess.com games, month '+(start-i+1)+' of up to '+Math.min(ACCT_GMONTHS,start+1)+' · '+games.length+' game'+(games.length===1?'':'s')+' so far…');
-            let mj=null;try{const mr=await fetch(archives[i]);if(!mr.ok){missed++;continue;}mj=await mr.json();}catch(e){missed++;continue;}
+            let mj=null;try{const mr=await netFetch(archives[i]);if(!mr.ok){missed++;lost=new Error('server '+mr.status);continue;}mj=await mr.json();}catch(e){missed++;lost=e;if(ctOffline()||(e&&e.name==='AbortError'))break;continue;}   /* WB12, as the walk above */
             const _cm=ccMonthGames(mj),all=_cm.done;   // #549 item (104): ended games only, as the newest-first walk
             if(!all.length){if(!(_cm.all>0&&_cm.open===_cm.all))missed++;continue;}   // #433: a listed month with nothing usable is a gap
             const mg=all.filter(g=>(g.end_time||0)*1000<=old).sort((x,y)=>(y.end_time||0)-(x.end_time||0));
@@ -12864,25 +12906,27 @@ function AppMain(){
             for(let k=0;k<mg.length&&games.length<ACCT_GMAX;k++)games.push(mg[k]);
             if(mg.length>games.length-took)leftover=true;
           }
+          if(!games.length&&lost)throw lost;
           const cutByGames=games.length>=ACCT_GMAX&&(leftover||i>=0);
           const bound=(cutByGames?'games':(i<0?'all':'months'))+((missed||_pgap)?'+gap':'');
           const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000}));
           await acctStore('cc',u,rows,bound,_gen,true);
         }else if(src==='li'){
           setCcProg('Downloading up to '+ACCT_GMAX+' older games from Lichess…');
-          const r=await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}&until=${old}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
+          const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}&until=${old}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
           if(!r.ok)throw new Error(r.status===404?'username not found':'server '+r.status);
           const games=(await r.text()).trim().split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l);}catch{return null;}}).filter(g=>g&&g.pgn);
           const rows=games.map(g=>{const wn=(g.players&&g.players.white&&g.players.white.user&&g.players.white.user.name)||'White';const bn=(g.players&&g.players.black&&g.players.black.user&&g.players.black.user.name)||'Black';return {src:'li',acct:u,pgn:g.pgn,white:wn,black:bn,wr:g.winner==='white'?'win':(g.winner==='black'?'resigned':'draw'),tc:g.speed||'game',date:g.lastMoveAt||g.createdAt||0};});
           await acctStore('li',u,rows,(rows.length>=ACCT_GMAX?'games':'all')+(_pgap?'+gap':''),_gen,true);
         }
-      }catch(e){setCcErr((ctOffline()?'You are offline, so older games for '+u+' cannot load now.':'Could not load older games for '+u+(/^server \d+/.test(String((e&&e.message)||''))?' (the site answered '+String(e.message)+')':'')+'.')+' The games already listed are kept.');}   /* #550 ERR-04 */
+      }catch(e){const m=(ctOffline()?'You are offline, so older games for '+u+' cannot load now.':'Could not load older games for '+u+(/^server \d+/.test(String((e&&e.message)||''))?' (the site answered '+String(e.message)+')':'')+'.')+' The games already listed are kept.';setCcErr(m);setCcAgain({m,k:'older',u});}   /* #550 ERR-04 */
     }
     // the games this tap brought in are SHOWN: the page grows by what was added, so the tap is never answered by a list that
     // looks unchanged. The next visit starts again at one page (the per-visit reset beside item (133)).
     const n1=_heldN();if(n1>n0)setGPage(p=>Math.max(p,n0)+(n1-n0));
     setCcLoading(false);setCcProg('');setOlderBusy(false);setGsVer(v=>v+1);
   };
+  fetchersRef.current={cc:fetchChessCom,li:fetchLichess,older:loadOlderGames};   // WB12: what Try again asks
   /* batch 13 (games in progress, developer only). liveAsk is the ONLY request to chess.com's in-progress list, and it refuses to ask
      about one account twice within LIVE_POLL_MS. */
   const liveAsk=async(u)=>{const now=Date.now();if(now-(liveAtRef.current[u]||0)<LIVE_POLL_MS)return null;liveAtRef.current[u]=now;
@@ -13087,6 +13131,9 @@ function AppMain(){
     if(run.length)setCcRound(true);
     Promise.all(run).catch(()=>[]).then(rs=>acctRefreshAll(skip,{first:skip.map((id,i)=>[id,(rs||[])[i]!==false])})).catch(()=>{});
   },[onReviewNow]);
+  const wasOffRef=useRef(false);   /* WB12: BACK ONLINE NEEDS NO RESTART */
+  useEffect(()=>{if(!netOn){wasOffRef.current=true;return;}if(!wasOffRef.current)return;wasOffRef.current=false;
+    const gone=(m)=>/^You are offline/.test(m||'')?'':m;setCcErr(gone);setCloudErr(gone);if(onReviewNow&&ccNote&&ccNote.off)acctRefreshAll([],{all:true});},[netOn]);
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
   useEffect(()=>{if(!cloudNamesTick)return;const n=cloudNamesRef.current||{};
@@ -13697,6 +13744,7 @@ function AppMain(){
        feedback session: "a client guard is not a lock, and assigning a wrapper is not a deployed function."
        `if(!C)` stays: CTCloud genuinely can be absent if index.html's plain script has not run. */
     if(!C){ setScanMsg('Board scanning is not available right now.'); return; }
+    if(needNet('scan',()=>scanBoardFile(file)))return;   /* WB12: the picture is kept, so Try again reads it */
     setScanBusy(true); setScanMsg('Reading the board…');
     const url=URL.createObjectURL(file);
     const img=new Image();
@@ -13788,13 +13836,14 @@ function AppMain(){
            with 'Please try again', so neither he nor a check could tell which happened. A message that is a SENTENCE (a space in it, ending in
            . ! or ?) is shown as the server wrote it; a bare code word (internal, deadline-exceeded) keeps the line below. */
         const _said=(typeof m==='string'&&/\s/.test(m.trim())&&/[.!?]$/.test(m.trim())&&m.length<=200)?m.trim():'';
-        setScanMsg(_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Set the position up by hand.'   /* #550 TXT-13: no message tells a player about the server setup */:_said?_said:'Could not read the board right now. Please try again.');
+        setScanMsg(ctOffline()?'You are offline. '+NET_NEEDS.scan+'.':_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Set the position up by hand.'   /* #550 TXT-13: no message tells a player about the server setup */:_said?_said:'Could not read the board right now. Please try again.');
       }
     };
     img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that image.'); };
     img.src=url;
   };
   const nearbyJoin=()=>{
+    if(needNet('nearby',nearbyJoin))return;
     if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(typeof navigator==='undefined'||!navigator.geolocation){ setNearbyMsg('Location is not available here. Enter your ZIP or postcode below instead.'); return; }
     setNearbyBusy(true); setNearbyMsg('Finding players near you…');
@@ -13802,23 +13851,25 @@ function AppMain(){
       try{
         const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;
         const cell='geo:'+lat+','+lng;
-        await window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player');
+        await netWait(window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));
         setNearbyGeo(cell); setNearbyBusy(false); setNearbyMsg('');
       }catch(e){ setNearbyBusy(false); setNearbyMsg('Could not turn on nearby right now. Please try again.'); }
     },()=>{ setNearbyBusy(false); setNearbyMsg('Location was blocked. You can enter your ZIP or postcode below instead.'); },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
   };
   const nearbyJoinZip=async()=>{
     const z=nearbyZip.trim();
+    if(needNet('nearby',nearbyJoinZip))return;
     if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(!z){ setNearbyMsg('Enter your ZIP or postcode first.'); return; }
     setNearbyBusy(true); setNearbyMsg('Turning on nearby…');
     try{
       const cell='zip:'+nearbyArea(z);   // #550 SEC-16: only the AREA part of a postcode is stored (see nearbyArea), never the full code
-      await window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player');
+      await netWait(window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));
       setNearbyGeo(cell); setNearbyBusy(false); setNearbyMsg('');
     }catch(e){ setNearbyBusy(false); setNearbyMsg('Could not turn on nearby right now. Please try again.'); }
   };
   const nearbyLeave=async()=>{
+    if(needNet('nearby',nearbyLeave))return;   /* WB12: without a connection he stays listed, so it must not say he is not */
     try{ await window.CTCloud.nearbyLeave(); }catch(e){}
     setNearbyGeo(null); setNearbyData([]); setNearbyMsg('You are no longer visible to nearby players.');
   };
@@ -13829,12 +13880,13 @@ function AppMain(){
   };
   const onlineCreate=async(color)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
+    if(needNet('online',()=>onlineCreate(color)))return;
     setOnlineErr('');setOnlineInfo('Creating game…');
-    try{const tc=timeCtrlRef.current||null;const r=await C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n});setMyColor(color);
+    try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}));setMyColor(color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
       setOnlineInfo('');fullReset(undefined,{keep:1});/* PL10: an online game does not take the kept game's place */
-    }catch(e){setOnlineErr('Could not create the game. Try again.');setOnlineInfo('');}};
+    }catch(e){setOnlineErr('Could not create the game. Check your connection and try again.');setOnlineInfo('');}};
   const onlineJoin=async(codeArg)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
     const raw=String((codeArg!=null?codeArg:onlineCodeInput)||'');
@@ -13842,15 +13894,16 @@ function AppMain(){
     // invite-link path does. Typed codes used to go through with a stray character and 404 as 'not found'.
     const code=raw.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
     if(code.length<4){setOnlineErr(raw.trim()?('That does not look like a game code: '+raw.trim()+'. It is 5 letters or numbers.'):'Enter the 5-character code your friend shared.');return;}
+    if(needNet('online',()=>onlineJoin(code)))return;
     setOnlineErr('');setOnlineInfo('Joining…');
-    try{const r=await C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n});setMyColor(r.color);
+    try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}));setMyColor(r.color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});fullReset(undefined,{keep:1});});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});fullReset(undefined,{keep:1});}));}catch(e){if(e&&e.message==='no answer')try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':'Matchmaking is unavailable right now: you can still play by invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
-  const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}setMyGamesLoading(true);try{const list=await C.gameList();setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
+  const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}if(ctOffline())return;setMyGamesLoading(true);try{const list=await netWait(C.gameList());setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
   /* PL11: the board of an online game, replayed from the moves in its record (every online game starts from the initial position); the board on
      screen if a move will not replay. */
@@ -15135,11 +15188,12 @@ function AppMain(){
     drillGradedAcceptRef.current=true;   /* DR7: he is looking at a card he answered earlier in this visit; the store changes at the answer, never at the look back */
     setGame(ng);setLastMv(mv);setPuzStep((obj.sol||[]).length);setPuzSolved(true);setPuzReveal(false);setDrillAfter({fen:toFEN(ng)});   /* #553 */
     setPuzMsg(rec.msg!=null?rec.msg:(obj.explain?('🎉 '+obj.explain):''));setPzSaySq([mv.tr,mv.tc]);repaint();return true;};
-  const loadDaily=async()=>{setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr(ctOffline()?"You are offline. Online puzzles need a connection; the puzzles in the app work offline.":"Couldn't reach Lichess. Check your connection and try again.");}setPzOLoading(false);};
-  const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr("Couldn't load puzzle '"+c+"'. Check the ID and try again.");}setPzOLoading(false);};
+  const PZ_OFF='You are offline. Online puzzles need a connection; the puzzles in the app work offline.';
+  const loadDaily=async()=>{setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await netFetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr(ctOffline()?PZ_OFF:"Couldn't reach Lichess. Check your connection and try again.");}setPzOLoading(false);};
+  const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await netFetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr(ctOffline()?PZ_OFF:"Couldn't load puzzle '"+c+"'. Check the ID and try again.");}setPzOLoading(false);};
   const _packBand=row=>{const r=row.rating||row.r||0;const d=pzDiffRef.current;if(d==='easy')return r<1300;if(d==='med')return r>=1300&&r<1700;if(d==='hard')return r>=1700;return true;};
   const showPackIdx=(rows,i)=>{if(!rows||!rows.length){setPzOErr('That pack is empty.');return;}const solved=pzOSolvedIdsRef.current;for(let k=0;k<rows.length;k++){const idx=(((i+k)%rows.length)+rows.length)%rows.length;const row=rows[idx];if(!_packBand(row))continue;const rid='lichess:'+(row.id||row.i||'');if(row.id&&solved[rid])continue;const o=lichessFromPack(row);if(o){setPzPackIdx(idx);setPzOErr('');setPzOInfo('📦 '+(idx+1)+'/'+rows.length+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);return;}}const d=pzDiffRef.current,lbl=d==='easy'?'easier ':d==='med'?'medium ':d==='hard'?'harder ':'';setPzOErr('No unsolved '+lbl+'puzzles left in this pack: switch difficulty or load another pack.');};
-  const loadPack=async(url)=>{const u=String(url||'').trim();if(!u){setPzOErr('Paste a URL to a puzzle pack (.json).');return;}if(!/^https:\/\//i.test(u)){setPzOErr('A puzzle pack URL must start with https://');return;}   /* #550 SEC-19 */setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch(u);const arr=await r.json();const rows=Array.isArray(arr)?arr:(arr.puzzles||[]);if(!rows.length)throw 0;setPzPack(rows);showPackIdx(rows,0);}catch(e){setPzOErr("Couldn't load that pack. The URL must return a JSON array of puzzles.");}setPzOLoading(false);};
+  const loadPack=async(url)=>{const u=String(url||'').trim();if(!u){setPzOErr('Paste a URL to a puzzle pack (.json).');return;}if(!/^https:\/\//i.test(u)){setPzOErr('A puzzle pack URL must start with https://');return;}   /* #550 SEC-19 */setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await netFetch(u);const arr=await r.json();const rows=Array.isArray(arr)?arr:(arr.puzzles||[]);if(!rows.length)throw 0;setPzPack(rows);showPackIdx(rows,0);}catch(e){setPzOErr(ctOffline()?PZ_OFF:"Couldn't load that pack. The URL must return a JSON array of puzzles.");}setPzOLoading(false);};
   const nextOnline=()=>{if(mistakeMode)return nextMistake();if(pzPack&&pzPack.length)showPackIdx(pzPack,pzPackIdx+1);else loadDaily();};
   /* #494, BOTH BLIND ANTAGONISTS VETOED THE FIRST VERSION OF THE #494 GUARD ON THIS LINE AND BOTH VETOES
      WERE UPHELD. `isB` is evaluated BEFORE the goal sentence exists and gates all three player-visible
@@ -15879,6 +15933,7 @@ function AppMain(){
     [menuOpen,null,()=>setMenuOpen(false)],
     [acctOpen,null,()=>setAcctOpen(false)],
     [signAsk,'scan-signin-veil',()=>setSignAsk(null)],
+    [netAsk,'net-ask-veil',()=>setNetAsk(null)],
     [fbOpen,null,()=>setFbOpen(false)],
     [themeOpen,null,()=>setThemeOpen(false)],
     [skinOpen,null,()=>setSkinOpen(false)],
@@ -15978,8 +16033,8 @@ function AppMain(){
         const whenTxt=(ms)=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});};
         const joined=(t)=>!!(me&&t.players&&t.players.some(p=>p&&p.uid===me.uid));
         const card={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'13px 15px'};
-        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}setTourBusy(true);setTourMsg('');try{const f=FMT[tourFmt];await C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]});setTourName('');setTourWhen('');setTourView('list');}catch(e){const m=String((e&&e.message)||e);setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
-        const doJoin=async(t)=>{const C=window.CTCloud;if(!C||!me)return;setTourMsg('');try{await C.tourJoin(t.id,me);}catch(e){setTourMsg('Could not join.');}};
+        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');try{const f=FMT[tourFmt];await netWait(C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]}));setTourName('');setTourWhen('');setTourView('list');}catch(e){const m=String((e&&e.message)||e);setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
+        const doJoin=async(t)=>{const C=window.CTCloud;if(!C||!me||needNet('tourney',()=>doJoin(t)))return;setTourMsg('');try{await netWait(C.tourJoin(t.id,me));}catch(e){setTourMsg('Could not join. Check your connection and try again.');}};
         const sel=tourSel?tours.find(x=>x.id===tourSel):null;
         const _rr=(ids)=>{let a=ids.slice();if(a.length%2)a.push(null);const n=a.length;const rounds=[];let arr=a.slice();for(let r=0;r<n-1;r++){const pairs=[];for(let i=0;i<n/2;i++){const p1=arr[i],p2=arr[n-1-i];if(p1!=null&&p2!=null)pairs.push([p1,p2]);}rounds.push(pairs);const rest=arr.slice(1);rest.unshift(rest.pop());arr=[arr[0]].concat(rest);}return rounds;};
         const _ko=(ids)=>{let size=1;while(size<ids.length)size*=2;const a=ids.slice();while(a.length<size)a.push(null);const r=[];for(let i=0;i<size/2;i++)r.push([a[i],a[size-1-i]]);return r;};
@@ -15993,6 +16048,7 @@ function AppMain(){
         const _tl=tourView==='list';
         return(<div style={{position:'fixed',inset:0,zIndex:540,background:'rgba(10,12,18,.97)',display:'flex',flexDirection:'column',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 0 0`}}>
           <TopRow ct="tour-top" sides title="Tournaments" style={{marginBottom:8}} back={<TopBack ct="tour-back" label={_tl?'Back':'Back to all tournaments'} onClick={()=>{if(_tl){setTourOpen(false);return;}setTourMsg('');setTourView('list');setTourSel(null);}}/>} menu={<TopMenu ct="tour-menu" onClick={()=>setMenuOpen(true)}/>}/>
+          {!netOn&&<NetOff k="tourney" style={{margin:'0 '+_safeX('right',16)+' 12px '+_safeX('left',16)}}/>}
           {tourMsg&&<div style={{background:'rgba(224,168,58,.16)',border:'1px solid rgba(224,168,58,.4)',color:'#f0c24d',borderRadius:10,padding:'9px 12px',fontSize:12.5,margin:'0 '+_safeX('right',16)+' 12px '+_safeX('left',16)}}>{tourMsg}</div>}
           <div style={{flex:1,minHeight:0,overflowY:'auto',padding:'0 '+_safeX('right',16)+' max(16px,env(safe-area-inset-bottom,0px)) '+_safeX('left',16)}}>
           {tourView==='list'&&<div style={{display:'flex',flexDirection:'column',gap:10}}>
@@ -17064,6 +17120,7 @@ function AppMain(){
           {/* batch 18 LY24's third part: the one header on the three screens only a signed-in player reaches (Play nearby, Friends, Tournaments) - each drew a grey '‹ Back' pill or an X of its own, and no menu */}
           <TopRow ct="nearby-top" sides title="Play nearby" style={LAYER_TOP} back={<TopBack ct="nearby-back" onClick={()=>setNearbyOpen(false)}/>} menu={<TopMenu ct="nearby-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
+            {!netOn&&<NetOff k="nearby"/>}
             {nearbyMsg&&<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:10,padding:'9px 12px'}}>{nearbyMsg}</div>}
             {!nearbyGeo?(<>
               <div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'14px 13px',lineHeight:1.5,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.8)'}}>Find other players in your area and challenge them. You choose to be visible, and only an approximate area is shared (never your exact location). You can turn this off any time.</div>
@@ -17107,6 +17164,7 @@ function AppMain(){
         <div style={{position:'fixed',inset:0,zIndex:540,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <TopRow ct="friends-top" sides title="Friends" style={LAYER_TOP} back={<TopBack ct="friends-back" onClick={()=>setFriendsOpen(false)}/>} menu={<TopMenu ct="friends-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
+            {!netOn&&<NetOff k="friends"/>}
             {friendMsg&&<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:10,padding:'9px 12px'}}>{friendMsg}</div>}
             {hOn?(<div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
               <div style={hLbl}>Your username</div>
@@ -17163,8 +17221,8 @@ function AppMain(){
               <div style={{display:'flex',flexDirection:'column',gap:9}}>
                 {friendsData.incoming.map(r=>(<div key={r.id} style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
                   <span style={{flex:1,minWidth:0,fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.fromName}</span>
-                  <button className="ct-hit44" onClick={async()=>{setFriendMsg('');try{await window.CTCloud.friendAccept(r);setFriendMsg(r.fromName+" is now your friend.");}catch(e){setFriendMsg("Could not accept right now.");}}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Accept</button>
-                  <button className="ct-hit44" onClick={async()=>{try{await window.CTCloud.friendDecline(r.id);}catch(e){}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
+                  <button className="ct-hit44" onClick={async()=>{setFriendMsg('');if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendAccept(r));setFriendMsg(r.fromName+" is now your friend.");}catch(e){setFriendMsg("Could not accept right now.");}}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Accept</button>
+                  <button className="ct-hit44" onClick={async()=>{if(needNet('friends',()=>{}))return;try{await window.CTCloud.friendDecline(r.id);}catch(e){}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
                 </div>))}
               </div>
             </div>)}
@@ -17181,7 +17239,7 @@ function AppMain(){
                     </span>
                     <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>
                     <button className="ct-hit44" onClick={()=>{setFriendsOpen(false);setHomeScreen(false);setMode('play');setOpponent('online');setOnlineGame(null);setMyColor(null);setOnlineErr('');setPlaySetup(false);setOnlineInfo("Game created. Send "+f.name+" your invite code to start.");setTimeout(function(){try{onlineCreate('w');}catch(e){}},0);}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Challenge</button>
-                    <button aria-label="Remove friend" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={async()=>{try{await window.CTCloud.friendRemove(f.id);setFriendMsg(f.name+" removed.");}catch(e){}}} style={{flexShrink:0,width:30,height:30,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.6)',fontWeight:700,fontSize:14,cursor:'pointer'}}>✕</button>
+                    <button aria-label="Remove friend" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={async()=>{if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(f.name+" removed.");}catch(e){}}} style={{flexShrink:0,width:30,height:30,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.6)',fontWeight:700,fontSize:14,cursor:'pointer'}}>✕</button>
                     </span>
                   </div>))}
                 </div>
@@ -17309,8 +17367,8 @@ function AppMain(){
             :(<div style={{padding:'10px 13px',borderRadius:12,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',fontSize:'clamp(14px,2.6vw,14px)',color:'var(--ac2)',lineHeight:1.45,..._sdAt('1 / -1',2,{marginTop:8,padding:'4px 12px',fontSize:13,lineHeight:1.4})}}>♟ Continuing from your reviewed position. You'll play <b>{pColor==='w'?'White':'Black'}</b> (the side to move): switch the color below if you'd rather take the other side.</div>))}
           <div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(2)}>
             <div style={{display:'flex',gap:_setSd?_sdG:10}}>
-              <button data-ct="scan-camera" className="ct-hit44" onClick={()=>{ setScanMsg(''); setScanAsk(null); if(!cloudUser){ setSignAsk(SIGN_ASK.scan); return; } if(scanInputRef.current) scanInputRef.current.click(); }} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>📷 Scan with camera</button>
-              <button data-ct="scan-upload" className="ct-hit44" onClick={()=>{ setScanMsg(''); setScanAsk(null); if(!cloudUser){ setSignAsk(SIGN_ASK.scan); return; } if(uploadInputRef.current) uploadInputRef.current.click(); }} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>🖼 Upload a photo</button>
+              <button data-ct="scan-camera" className="ct-hit44" onClick={()=>openScan(true)} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>📷 Scan with camera</button>
+              <button data-ct="scan-upload" className="ct-hit44" onClick={()=>openScan(false)} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>🖼 Upload a photo</button>
             </div>
             <input ref={scanInputRef} type="file" accept="image/*" capture="environment" onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanBoardFile(f);}} style={{display:'none'}}/>
             <input ref={uploadInputRef} type="file" accept="image/*" onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanBoardFile(f);}} style={{display:'none'}}/>
@@ -17381,7 +17439,7 @@ function AppMain(){
             </div>
             <div style={{display:'grid',gridTemplateColumns:_setSd?'repeat(3,minmax(0,1fr))':'1fr 1fr 1fr',gap:_sdG,marginTop:_setSd?0:8}}>
               {[{k:'friends',ic:'👥',t:'Friends',tint:['#0ea5e9','#0369a1']},{k:'nearby',ic:'📍',t:'Play nearby',tint:['#10b981','#047857']},{k:'tourney',ic:'🏆',t:'Tournaments',tint:['#eab308','#a16207']}].map(o=>(
-                <button key={o.k} onClick={()=>{ setSoonMsg(''); if(!cloudUser){ setSignAsk(SIGN_ASK[o.k]); return; } if(o.k==='tourney'){ setTourMsg(''); setTourSel(null); setTourView('list'); setTourOpen(true); return; } if(o.k==='friends'){ setFriendMsg(''); setFriendsOpen(true); } else { setNearbyMsg(''); setNearbyOpen(true); } }} style={{display:'flex',flexDirection:'column',alignItems:'center',...(_setSd?{justifyContent:'center'}:null),gap:_sw2||_sdB?4:2,padding:_setSd?'2px 0':(_sw2?'8px 4px':'6px 4px'),borderRadius:12,cursor:'pointer',background:'rgba(255,255,255,.05)',border:'1.5px solid rgba(255,255,255,.14)',color:'rgba(255,255,255,.62)',position:'relative'}}>
+                <button key={o.k} onClick={()=>openDoor(o.k)} style={{display:'flex',flexDirection:'column',alignItems:'center',...(_setSd?{justifyContent:'center'}:null),gap:_sw2||_sdB?4:2,padding:_setSd?'2px 0':(_sw2?'8px 4px':'6px 4px'),borderRadius:12,cursor:'pointer',background:'rgba(255,255,255,.05)',border:'1.5px solid rgba(255,255,255,.14)',color:'rgba(255,255,255,.62)',position:'relative'}}>
                   {o.soon&&<span style={{position:'absolute',top:6,right:8,fontSize:12,fontWeight:800,letterSpacing:.5,color:'var(--acInk,#0b0d10)',background:'var(--acf)',borderRadius:6,padding:'1px 6px'}}>SOON</span>}
                   <span style={{width:_sw2?46:(_sdB?44:32),height:_sw2?46:(_sdB?44:32),borderRadius:_sw2||_sdB?13:11,display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,background:`linear-gradient(150deg,${o.tint[0]},${o.tint[1]})`,border:SK.trim?`1.5px solid ${SK.trim}`:'none',boxShadow:`0 3px 0 rgba(0,0,0,.22),0 6px 12px ${o.tint[1]}55,inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.22)`,opacity:.92}}>{o.ic}</span>
                   <span style={{fontSize:_sdS?12:'clamp(14px,2.6vw,14px)',fontWeight:700}}>{o.t}</span>
@@ -17461,6 +17519,7 @@ function AppMain(){
 
           {opponent==='online'&&!botPick&&(<div style={_setSd?{gridColumn:'1 / -1',marginTop:2}:_sg(2)}>
             <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen. You need to sign in with Google first.</div>
+            {!netOn&&<NetOff k="online" style={{marginTop:8}}/>}
           </div>)}
           </>)}
 
@@ -17483,7 +17542,7 @@ function AppMain(){
               over a sheet over a mounted game, and this screen already has the resume row saying what is at
               stake. Gate 54's assertion D accepts EITHER this arm OR the game surviving, so it does not
               certify my choice of the two - see the amber record. */}
-          <button data-ct="setup-start" disabled={setupBlocked} onClick={()=>{if(setupBlocked)return;if((kept||(_livePlies>0&&!setupFromFEN))&&opponent!=='online'&&!startArm){setStartArm(true);return;}/* PL10: a kept game asks too - the one on the board, one from before the app was closed, and before Review's position is played *//* #474: _livePlies, not playHist.length - after a lesson replaced the board this armed over a game that no longer existed and printed "Tap again to discard your game and start" about it */setStartArm(false);/* #470: a game is actually starting, so the live game's old settings die with it - this is what keeps the close-effect's restore off the Start path */liveSettingsRef.current=null;_applySetupDraft();/* #550 item (58): the pending choices become the game's here and nowhere else */setPlaySetup(false);if(opponent!=='online'){fullReset(setupFromFEN?fromFEN(setupFromFEN):undefined);if(setupFromFEN&&playStartFenRef.current)playStartFenRef.current=String(setupFromFEN).trim();}/* #550 item (88): keep the position's own move counters (toFEN of the board writes 0 1) */;setSetupFromFEN(null);}} style={{marginTop:_setSd?0:4,..._sdAt(2,_sdR+2,{alignSelf:'start'}),padding:_setSd?'0 8px':'0 15px',minHeight:ACT_H,borderRadius:12 /* #550 FMT-B-07: the one main button, 44 high radius 12 (was 48, radius 14) */,border:'none',background:startArm?'#e0a83a':'var(--acf)',color:startArm?'#191919':'var(--acInk,#0b0d10)',fontWeight:800,fontSize:_setSd?16:'clamp(15px,3.6vw,17px)',cursor:setupBlocked?'not-allowed':'pointer',opacity:setupBlocked?.5:1,boxShadow:startArm?'0 8px 24px rgba(224,168,58,.35)':`0 8px 24px rgba(${TH.rgb},.35)`}}>{opponent==='online'?'Continue →':(setupBlocked?'That position is already over':(startArm?'Tap again to discard your game':(setupFromFEN?'Play this position':'Start game')))}</button>
+          <button data-ct="setup-start" disabled={setupBlocked} onClick={()=>{if(setupBlocked||(opponent==='online'&&needNet('online',()=>{const e=document.querySelector('[data-ct="setup-start"]');if(e)e.click();})))return;if((kept||(_livePlies>0&&!setupFromFEN))&&opponent!=='online'&&!startArm){setStartArm(true);return;}/* PL10: a kept game asks too - the one on the board, one from before the app was closed, and before Review's position is played *//* #474: _livePlies, not playHist.length - after a lesson replaced the board this armed over a game that no longer existed and printed "Tap again to discard your game and start" about it */setStartArm(false);/* #470: a game is actually starting, so the live game's old settings die with it - this is what keeps the close-effect's restore off the Start path */liveSettingsRef.current=null;_applySetupDraft();/* #550 item (58): the pending choices become the game's here and nowhere else */setPlaySetup(false);if(opponent!=='online'){fullReset(setupFromFEN?fromFEN(setupFromFEN):undefined);if(setupFromFEN&&playStartFenRef.current)playStartFenRef.current=String(setupFromFEN).trim();}/* #550 item (88): keep the position's own move counters (toFEN of the board writes 0 1) */;setSetupFromFEN(null);}} style={{marginTop:_setSd?0:4,..._sdAt(2,_sdR+2,{alignSelf:'start'}),padding:_setSd?'0 8px':'0 15px',minHeight:ACT_H,borderRadius:12 /* #550 FMT-B-07: the one main button, 44 high radius 12 (was 48, radius 14) */,border:'none',background:startArm?'#e0a83a':'var(--acf)',color:startArm?'#191919':'var(--acInk,#0b0d10)',fontWeight:800,fontSize:_setSd?16:'clamp(15px,3.6vw,17px)',cursor:setupBlocked?'not-allowed':'pointer',opacity:setupBlocked?.5:1,boxShadow:startArm?'0 8px 24px rgba(224,168,58,.35)':`0 8px 24px rgba(${TH.rgb},.35)`}}>{opponent==='online'?'Continue →':(setupBlocked?'That position is already over':(startArm?'Tap again to discard your game':(setupFromFEN?'Play this position':'Start game')))}</button>
           <div style={{..._sdAt(2,_sdR+2,{alignSelf:'start',lineHeight:'18px'}),textAlign:'center',fontSize:'clamp(13px,2.3vw,13px)',color:'rgba(255,255,255,.62)',marginTop:_setSd?ACT_H+4:(_tight?-2:-6) /* batch 13 q10: the same 2 under Start game when the rows are 4 apart */,pointerEvents:'none'/* #430 class sweep [R06], same decision as the MOVES chips below: this caption is pulled 6px up over the bottom edge of the primary Continue button above it, at EVERY width and height, and is later in the DOM - so those 6px of the button answered for a div. pointerEvents:'none' rather than dropping the margin, because the caption is not interactive and this costs no vertical space, where removing the margin would take 6px off the board. */}}>{opponent==='computer'?`vs ${selBot&&botById(selBot)?botById(selBot).name:'Computer'} · ${pColor==='w'?'White':'Black'} · ${timeCtrl?timeCtrl.label:'No clock'}${coachWant?' · Coach mode':''}`:opponent==='human'?`Pass & play on one device · ${timeCtrl?timeCtrl.label:'No clock'}`:'Online · play a friend by invite code'}</div>
           {devOn&&BUILD_INFO&&<div data-ct="setup-build" style={{..._sdAt('1 / -1',_sdR+3),textAlign:'center',fontSize:12 /* #553 q23 (12px minimum): was fitted to the width between 8 and 11. At 12px the 53-glyph stamp is 368 wide at 375 (gate 30 TC-PL-044: one line, uncut, in 351), so the glyphs are drawn 0.6px closer (about 336); on a 320 screen the ellipsis truncates it (dev tool only) */,color:'rgba(255,255,255,.62)',letterSpacing:'-0.6px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',fontFamily:'ui-monospace,Menlo,Consolas,monospace',marginTop:vp.h<720?2:12 /* #547: item (1) put ' (src <12 hex>)' in the stamp, which wrapped this line to two at 375 and pushed the Pass & Play sheet 12px past a 640px screen (gate 30 A-13). One line, the font fitted to the width (monospace is 0.6em a glyph), the ellipsis only a backstop */}}>Build {BUILD_INFO}</div>}
         </div>
@@ -17536,7 +17595,7 @@ function AppMain(){
             <div style={{padding:'2px 2px 14px'}}>
               <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>{'Sign in to sync your progress, Elo, themes and lessons across devices'+(PRO_ON_SALE?', and to unlock Pro.':'.')}</div>
               <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
-              {(cloudErr||!cloudAvail)&&<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.58)',marginTop:6,lineHeight:1.4}}>{cloudErr||'Sign-in is not available here right now.'}</div>}
+              {(cloudErr||!cloudAvail)&&<div data-ct="signin-err" style={{fontSize:'clamp(13px,2.2vw,13px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.58)',marginTop:6,lineHeight:1.4}}>{cloudErr||'Sign-in is not available here right now.'}{signAgainEl}</div>}
             </div>
           )}
           <div style={{display:(outAsk||delAsk)?'none':'block',borderRadius:12 /* #550 cg6 FMT-A-09: the Pro card */,padding:'14px 14px 15px',background:'linear-gradient(150deg,rgba(201,162,76,.16),rgba(201,162,76,.05))',border:'1px solid rgba(201,162,76,.4)',boxShadow:SHADOW_BOX}}>
@@ -17587,6 +17646,14 @@ function AppMain(){
             {delMsg&&<div data-ct="acct-delete-msg" style={{...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45},marginTop:10,color:'#f0d48a'}}>{delMsg}</div>}
           </div>}
           </div>
+        </div>
+      </div>)}
+      {netAsk&&(<div data-ct="net-ask-veil" onClick={()=>setNetAsk(null)} style={{position:'fixed',inset:0,zIndex:9996,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+        <div data-ct="net-ask" role="dialog" aria-label={NET_NEEDS[netAsk.k]} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+          <div data-ct="net-ask-what" style={{...SHEET_TITLE,marginBottom:6,lineHeight:1.3}}>{NET_NEEDS[netAsk.k]}</div>
+          <div data-ct="net-ask-why" role="status" style={{minHeight:44,marginBottom:12,fontSize:15,lineHeight:'22px',color:'rgba(255,255,255,.75)'}}>{netAsk.busy?'Connecting…':netAsk.late?'No answer yet. Check your connection and try again.':netOn?'You are back online.':netAsk.n?'Still no connection. Lessons, puzzles and saved games work without one.':'You are offline. Lessons, puzzles and saved games still work.'}</div>
+          <button data-ct="net-ask-again" onClick={netRetry} disabled={!!netAsk.busy} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer',opacity:netAsk.busy?.6:1}}>Try again</button>
+          <button data-ct="net-ask-no" onClick={()=>setNetAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
         </div>
       </div>)}
       {signAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>setSignAsk(null)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
@@ -17779,7 +17846,7 @@ function AppMain(){
             </div>
           ):(<>
             <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
-            <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.3}}>{cloudErr||(cloudAvail?'Sync your Elo, theme & lesson settings across all your devices.':'Sign-in is not available here right now.')}</div>
+            <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.3}}>{cloudErr||(cloudAvail?'Sync your Elo, theme & lesson settings across all your devices.':'Sign-in is not available here right now.')}{signAgainEl}</div>
           </>)}
           {mode==='play'&&(<>
             <div style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.58)',fontWeight:700,letterSpacing:1,textTransform:'uppercase',margin:'16px 2px 8px'}}>Game setup</div>
@@ -18550,7 +18617,8 @@ function AppMain(){
             {ACCT_UNREAD&&ccAccts.length>0&&<div data-ct="acct-unread" role="status" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{'Your saved games couldn\u2019t be read on this device this time, so they aren\u2019t shown. Nothing has been deleted.'}</div>}
             <span role="status" aria-live="polite" style={SR_ONLY}>{_say?_say[0]:''}</span>{/* SP3: the row's second line for a screen reader, which the progress line was */}
             {_progLine&&<div data-ct="cc-progress" role="status" aria-live="polite" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{ccProg}</div>}
-            {ccErr&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}</div>}
+            {ccErr&&<div data-ct="cc-err" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}{ccAgain&&ccAgain.m===ccErr&&!ccLoading&&<>{' '}<TryAgain ct="cc-again" on={()=>{const f=fetchersRef.current[ccAgain.k];if(f)f(ccAgain.k==='older'?undefined:ccAgain.u);}}/></>}</div>}
+
             {addOn&&(<div style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9,marginLeft:(!wide&&vp.h<700)?-4:0 /* the box's right padding stays 6 open or folded, so the row's fetch icon and chevron never move when it opens; the fields inside run to that same right edge, so the inner Fetch and Analyze line up under the row's fetch icon */}}>
               {/* batch 13 (Q25 B): the Import box is its import row - site, username and the fetch icon; the '📥 Import from' heading line is cut
                   (the site picker and the username box say what the row is), and Fetch is an icon with its name kept for a screen reader. */}
@@ -19867,15 +19935,18 @@ function AppMain(){
         const _ogLive=!!onlineGame&&(onlineGame.status==='active'||!!onlineGame.result);   /* #550 FMT-B-02: game over gets the live game's tight panel too */   /* #550 BSA-P-01: a live game's panel is tight, so the board gets the height */
          const card={width:boardPx,maxWidth:_edge?'100vw':'98vw',marginTop:_ogLive?4:10,...(_onUp?{order:2,flexShrink:0,marginBottom:SAFE_B_EXTRA}:null) /* batch 17 ON1: at the foot, after the spare (play-foot), as the other games' button row */,background:'rgba(110,168,254,.08)',border:'1px solid rgba(110,168,254,.28)',borderRadius:14,padding:_ogLive?'8px 10px':'14px 15px',display:'flex',flexDirection:'column',gap:_ogLive?6:10,alignItems:'stretch',...((_onUp&&playFit.tight)?{marginTop:0,padding:'0',border:'none',background:'none',gap:4}:null) /* batch 17 ON1: on a short phone, the step that closes the gaps also drops the card's frame round the one button row (22px), as the other games' rows */};
         const lbl=SEC_LABEL;   /* #550 cg6 FMT-B-08: the lobby's labels are the one section label (they were 14/700/0.5) */
+        const _off=!netOn&&<NetOff k="online"/>;   /* WB12 */
         if(!cloudUser)return(<div style={card}>
           {/* #374 (audit N-play-1, P0): this card was a dead end without sign-in - no house, no tab bar, no way back but a reload */}
           <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{setPlaySetup(true);}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
+          {_off}
           <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.65)',lineHeight:1.5}}>{onlineCodeInput?('A friend invited you to game '+onlineCodeInput+': sign in to join.'):"Sign in with Google, then share a code with anyone who has the app. You'll get to choose your account."}</div>
           <button onClick={cloudSignIn} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>{cloudWait?'Opening sign-in…':'Sign in with Google'}</button>
-          {cloudErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{cloudErr}</div>}
+          {cloudErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{cloudErr}{signAgainEl}</div>}
         </div>);
         if(!og&&mmSearching)return(<div style={card}>
           <div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>⚡ Quick match</div>
+          {_off}
           <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,padding:'8px 0'}}>
             <div style={{fontSize:'clamp(14px,3.2vw,16px)',fontWeight:800,color:'#cfe0ff'}}>🔎 Finding an opponent…</div>
             <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.6)',textAlign:'center',lineHeight:1.5}}>Pairing you with anyone else tapping Quick match{timeCtrl?(' at '+timeCtrl.label):''}. Keep this screen open.</div>
@@ -19885,6 +19956,7 @@ function AppMain(){
         </div>);
         if(!og)return(<div style={card}>
           <div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play online</div>
+          {_off}
           <button onClick={onlineQuickMatch} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800,width:'100%'}}>⚡ Quick match{timeCtrl?(' · '+timeCtrl.label):''}</button>
           <div style={{textAlign:'center',fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:-4}}>pairs you with anyone else searching</div>
           <div style={lbl}>or start a private game</div>
