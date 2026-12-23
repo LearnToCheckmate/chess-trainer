@@ -9646,11 +9646,11 @@ function AppMain(){
      board), and only a board that is actually showing under its own centre counts - a board mounted under Home's layer is not one. With no
      board on screen the card sits in the middle of the screen. Read before paint (useLayoutEffect), and again every 300 ms while the card is up,
      so a board that grows or turns sideways keeps it centred. */
-  /* batch 18 PZ18: HIS MOVE IN AN ONLINE GAME WHOSE CLOCK IS RUNNING, while its board is not in front of him (a puzzle, a lesson, a review, Home, New game). The game's moves used to be
+  /* batch 18 PZ18: HIS MOVE IN AN ONLINE GAME WHOSE CLOCK IS RUNNING, while its board is not in front of him (a puzzle, a lesson, a review, another game, Home, New game). The game's moves used to be
      laid over whatever board he was on; they wait in Play now, so he is told at once, in the review-ready card's place and make: Go to the game, or Later, which holds until
      their next move. A game of days has no clock running, and is only heard, as before. */
   const [onLater,setOnLater]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0;
-  const _onCall=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr'&&!!myColor&&(_onN%2===0)===(myColor==='w')&&!(mode==='play'&&!homeScreen&&!playSetup)&&onLater!==onlineGame.id+':'+_onN;
+  const _onCall=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr'&&!!myColor&&(_onN%2===0)===(myColor==='w')&&!(mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup)&&onLater!==onlineGame.id+':'+_onN;
   const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!_onCall&&!!revReady&&!(mode==='analyze'&&!homeScreen);
   useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
@@ -11518,7 +11518,7 @@ function AppMain(){
       }
     }
   },[mode,opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
-  useEffect(()=>{if(opponent==='online'&&myColor)setFlip(myColor==='b');},[opponent,myColor,onlineGame&&onlineGame.status]);
+  useEffect(()=>{if(mode==='play'&&opponent==='online'&&myColor)setFlip(myColor==='b');},[mode,opponent,myColor,onlineGame&&onlineGame.status]);   /* PZ18: his side at the bottom of his game, as for the other two kinds of game: a friend who joined turned the puzzle he was on, and back from a puzzle his own game stood the puzzle's way up */
 
   // Auto-play the demo walkthrough (gentle pace so the glide can register)
   useEffect(()=>{
@@ -21312,7 +21312,9 @@ function AppMain(){
             <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your move in the online game</div>
             <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{_ls?<>{_th+' played '}{sanTx(_ls)}{'.'}</>:('The game with '+_th+' has started.')}{' Your clock is running.'}</div>
             <div style={{display:'flex',gap:10,marginTop:10}}>
-              <button onClick={()=>{if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);_restoreLiveSettings();setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setMode('play');}} style={_go}>Go to the game</button>
+              <button onClick={()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);if(libWait)libLeave();_restoreLiveSettings();
+                if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}   /* from a game against the computer or in Pass and Play, which is kept; the online game's own moves are laid on the board as its opponent changes */
+                setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');}} style={_go}>Go to the game</button>
               <button onClick={()=>setOnLater(onlineGame.id+':'+_onN)} style={_not}>Later</button>
             </div>
           </div>);}
