@@ -172,9 +172,11 @@ const btn=(s,t)=>s.open?s.btns.find(x=>x.t===t):null;
 const field=(s,ph)=>s.open?s.inputs.find(x=>x.ph===ph):null;
 // THE FIT, one reading: nothing painted past the screen's sides, the sheet does not scroll sideways, no text cut at a clipping box's
 // side or behind an ellipsis, no text under 12 points, the fields at 16. `whole` are words that must be on screen and uncut.
-const fit=(s,whole)=>{if(!s.open)return {ok:false,why:'no sheet'};const W=s.W;const out=s.texts.filter(x=>x.l<-0.5||x.r>W+0.5);const cut=s.texts.filter(x=>x.cut||x.ell);
+// DENOMINATOR inside it: the sheet was really read - at least `floor` painted boxes (20 with a friend's row on it; the waiting sheet of a
+// player with no friends is smaller and says so) and more than 5 texts.
+const fit=(s,whole,floor)=>{if(!s.open)return {ok:false,why:'no sheet'};const W=s.W;const out=s.texts.filter(x=>x.l<-0.5||x.r>W+0.5);const cut=s.texts.filter(x=>x.cut||x.ell);
   const small=s.texts.filter(x=>x.fs<12-0.01);const fld=s.inputs.filter(x=>x.fs<16-0.01||x.l<-0.5||x.r>W+0.5);const miss=(whole||[]).filter(t=>!s.texts.some(x=>x.t===t&&!x.cut&&!x.ell&&x.l>=-0.5&&x.r<=W+0.5));
-  return {ok:s.nBoxes>20&&s.texts.length>5&&s.spill.length===0&&s.sw<=s.cw+0.5&&s.docSw<=W+0.5&&out.length===0&&cut.length===0&&small.length===0&&fld.length===0&&miss.length===0,
+  return {ok:s.nBoxes>(floor||20)&&s.texts.length>5&&s.spill.length===0&&s.sw<=s.cw+0.5&&s.docSw<=W+0.5&&out.length===0&&cut.length===0&&small.length===0&&fld.length===0&&miss.length===0,
     boxes:s.nBoxes,texts:s.texts.length,spill:s.spill.slice(0,4),scroll:[s.sw,s.cw,s.docSw],out:out.slice(0,3).map(x=>x.t+' '+x.l+'..'+x.r),cut:cut.slice(0,3).map(x=>x.t),minFont:Math.min(...s.texts.map(x=>x.fs)),small:small.slice(0,3).map(x=>x.t+' '+x.fs),fld,miss};};
 const fitSay=(f)=>'boxes '+f.boxes+', texts '+f.texts+', past the edge '+JSON.stringify(f.spill)+', scroll/client/page widths '+JSON.stringify(f.scroll)+', text cut '+JSON.stringify(f.cut)+', smallest text '+f.minFont+', not whole '+JSON.stringify(f.miss);
 const EMPTY={docs:{},log:[],txs:[],denied:[],reads:[]};
@@ -337,7 +339,7 @@ L.run(async()=>{
     // read until the gate lets it go, about a second after the sheet opens; the app waits four seconds at most). While it waits the
     // sheet says so - and that waiting sheet is read at both sizes, because it is the one state no other arm stays in.
     for(const g2 of ['kunal761','se']){ const b=await launch(g2,'g428d-pull-'+g2,{holdUser:true,seed:{['users/'+ME]:{ctProgress:{ct_ccuser:'CloudKunal'}}}});await openFriends(b);await b.settle(300);const s=await SHEET(b);const d=await store(b);
-      const held=await b.page.evaluate(()=>!!(window.__fs&&window.__fs.held&&window.__fs.held()));const k=await contrast(b);const f=fit(s,['Getting your username…']);
+      const held=await b.page.evaluate(()=>!!(window.__fs&&window.__fs.held&&window.__fs.held()));const k=await contrast(b);const f=fit(s,['Getting your username…'],12);
       L.say(held&&has(s,'Getting your username…')&&d.txs.length===0&&names(d).length===0,g2+' TC-ON4-07 PRECONDITION on a new device whose account holds the chess.com name \'CloudKunal\', the account\'s copy has not come down when Friends opens: the sheet says \'Getting your username…\' and nothing is claimed yet ('+d.txs.length+' transactions)',{held,txs:d.txs.length,said:saysAll(s).slice(0,120)});
       L.say(has(s,'Getting your username…')&&f.ok&&k.seen>=8&&k.low.length===0,g2+' TC-ON4-02 while the username is being fetched, the sheet fits and every text reads at or over its line ('+fitSay(f)+'; '+k.seen+' texts read, under the line: '+JSON.stringify(k.low)+')',{f,k});
       await b.page.evaluate(()=>{if(window.__fs&&window.__fs.release)window.__fs.release();});const s2=await until(b,settled);const d2=await store(b);const shown=s2.open?s2.texts.filter(x=>/^@[a-z0-9_]{3,20}$/.test(x.t)).map(x=>x.t):[];
