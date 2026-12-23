@@ -343,7 +343,7 @@ US-LS-11  the footer controls are the same size and shape on every board screen:
 US-LS-12  a lesson left mid-practice - closed with X, or left for Home and re-reached through Discover - re-opens where it was left, in practice on the same move and note, for the rest of the sitting; a finished or never-started practice opens at the demo as before (#549 item (107), flags/amber-549-lesson-resume). (11-lesson.js)
 US-LS-13  every move of every lesson line and every variation line is legal in its own position, replayed with the app's own move code - a lesson never stops at a move that does not exist (#550; jobs/lessons-teach-the-finish-not-the-method-2026-09-24 work item 4). (95-lesson-lines-legal.js TC-LS-059)
 US-LS-14  the 'Line learned' toast after a practice line shows over the centre of the board for its three seconds, the way a game result does, and closes by itself (#550 answer a11, Kunal's card on build__1794388896663-q11; jobs/explanation-boxes-must-not-time-out-2026-09-24). (105-bank-toast-over-the-board.js TC-LS-060)
-US-LS-15  in the Medieval skin the four Discover tiles draw their own painted shields on banner cloth (Kunal's pick, medieval-b); the Classic and Playful skins keep today's icons (#550 answer a22, jobs/discover-tile-icons-should-match-each-theme-2026-11-11). (108-medieval-discover-icons.js TC-LS-061)
+US-LS-15  in the Medieval skin the four Discover tiles draw their own painted shields on banner cloth (Kunal's pick, medieval-b); the Classic and Playful skins keep today's icons (#550 answer a22, jobs/discover-tile-icons-should-match-each-theme-2026-11-11). Since batch 18 HM10 there are five tiles - Read chess notation is the fifth - and each set draws the fifth too. (108-medieval-discover-icons.js TC-LS-061)
 
 The Play header numbers its ten lines 1 to 10 under the heading "US-PL-01 … US-PL-10"; line n is US-PL-0n, which
 is how the gate's own comments use them (TC-PL-009 under US-PL-04, TC-PL-012 under US-PL-06). US-PL-02 and
@@ -373,7 +373,8 @@ because no case can execute them, and the gate header names them as NOT COVERED.
 ### US-HM-12 The Discover tiles fill the screen they are on
 
 Kunal's answer on questions/B8-DISCOVER ('tiles', 4 Nov 2026): the four Discover tiles grow into the space the screen gives them
-rather than leaving most of it empty (jobs/bench-discover-is-57-per-cent-empty-2026-09-30).
+rather than leaving most of it empty (jobs/bench-discover-is-57-per-cent-empty-2026-09-30). Since batch 18 HM10 (his pick B on Desk
+question 255) Read chess notation is a fifth tile, a row under the four at its own height; the four share what it leaves.
 
 - The band between the last row of tiles and the tab bar is at most 60px at 320x568, 375x730 and 375x812, because the extra height
   went into the tiles and their icons, and no tile runs under the tab bar. (TC-HM-DISC)
