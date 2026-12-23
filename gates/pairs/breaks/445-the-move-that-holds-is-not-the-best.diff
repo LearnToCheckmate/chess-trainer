@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 25e4054..01d0fa8 100644
+index cffbfb2..603c986 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -5028,7 +5028,7 @@ function revPairs(res,n,ag,F0){

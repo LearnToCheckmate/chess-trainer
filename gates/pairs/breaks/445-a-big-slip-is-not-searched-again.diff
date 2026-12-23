@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 25e4054..7c0e161 100644
+index cffbfb2..3ab6dc9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -5065,7 +5065,7 @@ const revTen=(v)=>Math.max(-1000,Math.min(1000,v));   // ten pawns ahead counts
