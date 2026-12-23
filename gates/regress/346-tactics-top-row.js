@@ -12,7 +12,9 @@
 //             count reads 'Motif 1 of 13' over the first motif's name, whole (no text cut).
 //  TC-R555j3b the switch (Tactics, Strategy) is in the card box's header and not in the top row; Strategy's tap shows its card with
 //             'Idea 1 of 18' over the idea's title in the top row, and its Previous / Next idea there.
-//  TC-R555j3c Previous motif: from motif 3 it goes to motif 2; from motif 1 to motif 13 (round, as Next goes round from 13 to 1).
+//  TC-R555j3c Previous motif: from motif 3 it goes to motif 2; on motif 1 it is switched off and a tap leaves motif 1 up. RE-KEYED batch 18 PZ14 (his pick A on
+//             question 259, 23 Dec 2026, "Previous switched off on number 1 and Next on the last"): it read 'from motif 1 to motif 13 (round, as Next goes round
+//             from 13 to 1)'; the ends of both sets are gate 463's.
 //  TC-R555j3d Next motif works while the motif waits for an answer (nothing tapped, no answer shown): motif 1 -> motif 2, no answer panel.
 //  TC-R555j3e the board's top is the same on every card and both tabs (226 within 1 on the two tall phones) and the board is the full width.
 //  TC-R555j3f every motif's name is whole in the count at this width (13 read) and every idea's title (18 read).
@@ -61,9 +63,8 @@ L.run(async()=>{
     await tap(b,'tactics-next',500);n=await b.page.evaluate(READ);L.say(n.cnt===cntW('Motif',3,13),T+'TC-R555j3c PRECONDITION on motif 3: "'+n.cnt+'"');
     await tap(b,'tactics-prev',500);n=await b.page.evaluate(READ);tops.push(n.board&&n.board.t);
     L.say(n.cnt===cntW('Motif',2,13),T+'TC-R555j3c Previous motif from motif 3 goes to "'+n.cnt+'"');
-    await tap(b,'tactics-prev',500);await tap(b,'tactics-prev',500);n=await b.page.evaluate(READ);
-    L.say(n.cnt===cntW('Motif',13,13),T+'TC-R555j3c Previous motif from motif 1 comes round to "'+n.cnt+'"');
-    await tap(b,'tactics-next',500);
+    await tap(b,'tactics-prev',500);await tap(b,'tactics-prev',500);n=await b.page.evaluate(READ);const p1=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="tactics-prev"]');return !!e&&e.disabled===true;});
+    L.say(n.cnt===cntW('Motif',1,13)&&p1,T+'TC-R555j3c on motif 1 Previous motif is switched off and a tap on it leaves "'+n.cnt+'" up (batch 18 PZ14)',{cnt:n.cnt,off:p1});
     // j3f: every motif's name whole
     const names=[];for(let i=0;i<13;i++){const r=await b.page.evaluate(READ);names.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut});tops.push(r.board&&r.board.t);widths.push(r.board&&r.board.w);await tap(b,'tactics-next',300);}
     L.say(names.length===13&&names.every((x,i)=>x.c===cntW('Motif',i+1,13)&&x.n&&!x.cut),T+'TC-R555j3f every motif\'s count and name is whole in the top row ('+names.filter(x=>!x.cut).length+' of 13)',names.filter(x=>x.cut));
@@ -75,7 +76,8 @@ L.run(async()=>{
     /* at 320 wide one title ('Rooks belong behind passed pawns') needs three lines between the triangles (measured 39 of 26 at 128 wide):
        there the name may be cut ONLY by its two-line clamp, which draws the ellipsis, never by a clip (CLAUDE.md, #387: say when you cut) */
     L.say(ideas.every((x,i)=>x.c===cntW('Idea',i+1,18)&&x.n&&(tall?!x.cut:(!x.cut||x.clamp))),T+'TC-R555j3f every idea\'s count and title is whole in the top row ('+ideas.filter(x=>!x.cut).length+' of 18'+(tall?'':'; at 320 a title longer than two lines is cut by its clamp, with the ellipsis')+')',ideas.filter(x=>x.cut));
-    await tap(b,'strat-prev',400);s=await b.page.evaluate(READ);L.say(s.cnt===cntW('Idea',18,18),T+'TC-R555j3b Previous idea from idea 1 comes round to "'+s.cnt+'"');
+    /* RE-KEYED batch 18 PZ14: Next idea stops on idea 18 (the loop's last tap leaves it up) and Previous idea goes one back from it; it read 'Previous idea from idea 1 comes round to 18' */
+    s=await b.page.evaluate(READ);const s18=s.cnt;await tap(b,'strat-prev',400);s=await b.page.evaluate(READ);L.say(s18===cntW('Idea',18,18)&&s.cnt===cntW('Idea',17,18),T+'TC-R555j3b Next idea stops at the last ("'+s18+'") and Previous idea goes one back from it, to "'+s.cnt+'"');
     await tap(b,'tactics-tab-motifs',600);s=await b.page.evaluate(READ);L.say(s.kind==='tactics-idea'&&new RegExp('^'+cntW('Motif','\\d+',13)+'$').test(s.cnt||''),T+'TC-R555j3b the switch\'s Tactics goes back to the motifs: "'+s.cnt+'"');
     const tt=tops.filter(v=>v!=null);const spread=Math.max(...tt)-Math.min(...tt);
     L.say(tt.length===tops.length&&spread<=0.5&&(!tall||Math.abs(tt[0]-TARGET)<=1)&&widths.every(w=>w!=null&&Math.abs(w-m.vw)<=0.5),T+'TC-R555j3e the board does not move: its top is '+tt[0]+' on all '+tt.length+' cards of both tabs (spread '+Math.round(spread*10)/10+(tall?', 226 within 1':'')+') and it is the full width',{tops:[...new Set(tt)],widths:[...new Set(widths)]});

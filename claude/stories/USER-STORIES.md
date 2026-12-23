@@ -1803,8 +1803,8 @@ As a player practising the two-bishops mate, I play the method against a king th
 
 ### US-R80 Stepping back from a tier's first puzzle keeps me in my tier
 *Added #547, from jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28.*
-As a beginner training in my tier, tapping Previous on its first puzzle takes me to that tier's last puzzle, not to the hardest puzzle in the whole collection under my tier's name.
-- Previous from the tier's first puzzle lands on the tier's last puzzle; Next from there stays in the tier. (TC-R84)
+As a beginner training in my tier, tapping Previous on its first puzzle never takes me to the hardest puzzle in the whole collection under my tier's name: I stay in my tier.
+- Previous on the tier's first puzzle is switched off and stays on it (#554 item 117, his Q27; it used to land on the tier's last), and since batch 18 PZ14 Next on the tier's last puzzle is switched off too. (TC-R84, TC-PZ14b, TC-PZ14e)
 
 ### US-R81 When a solved puzzle's explanation is longer than its box, the box says there is more
 *Added #547, from jobs/pz-solved-explanation-longest-curated-still-overruns-the-new-box-2026-09-28.*
@@ -2979,6 +2979,13 @@ As a player drilling my own mistakes, a mistake I have just answered right is as
 - A device on an older version of the app does not wipe where a card stands, and of two devices' answers the later one counts. (TC-DR7e)
 - When my list is full, a card I have answered right once gives way before one I have not solved. (TC-DR7f)
 - A card I finished with the review's second move is still due, as it was, also after I have looked back at it. (TC-DR7p)
+### US-R271 Next stops at the last puzzle, and Tactics and Strategy stop at both ends
+*Added in batch 18 (#557, builder seat B8), jobs/next-stops-at-the-last-puzzle-2026-12-23 (PZ14): Kunal's pick A on question 259, 23 Dec 2026, from two findings of the app audit (A4-05, A6-08) - "Next opens the next puzzle ahead that is not solved; with none ahead, the next puzzle; on the last puzzle of a tier, and of Free play, it is switched off, as Previous is on the first. Tactics and Strategy follow the same rule: Previous switched off on number 1 and Next on the last." Until then Next went round from 111 of 111 to 1 without a word, turned back to a puzzle I had left behind, and Tactics and Strategy went round at both ends.*
+As a player going through puzzles, motifs or ideas, Next always goes forward and tells me when I am at the end.
+- Next goes to the next puzzle ahead that I have not solved, in a tier and in Free play; with only solved ones ahead it goes to the next one, never back. (TC-PZ14a, TC-PZ14c, TC-PZ14d)
+- On the last puzzle of a tier, and of Free play, Next is switched off, drawn as Previous is on the first, and a tap on it changes nothing. (TC-PZ14b, TC-PZ14e, TC-PZ14f)
+- On Tactics and on Strategy Previous is switched off on number 1 and Next on the last, with the same faded look. (TC-PZ14g, TC-PZ14h)
+- The board and the row stay where they are from the first to the last. (TC-PZ14i)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

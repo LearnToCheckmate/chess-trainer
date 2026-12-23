@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6696,6 +6696,6 @@
+   /* batch 18 PZ14 (his pick A on question 259, 23 Dec; the app audit's A6-08): the two sets END - Previous is switched off on number 1 and Next on the last, as in Puzzles. Both
+      used to go round (motif 1 back to 13, 13 on to 1) without a word. mEnd and sEnd: which of the two ends the motif or the idea on screen is. */
+-  const mEnd={a:mi%TACTICS.length===0,z:mi%TACTICS.length===TACTICS.length-1},sEnd={a:si%STRAT.length===0,z:si%STRAT.length===STRAT.length-1};
+-  const stepIn=(i,n,d)=>Math.max(0,Math.min(n-1,(i%n)+d));   /* held at the ends too, for two taps inside one drawing */
++  const mEnd={a:false,z:false},sEnd={a:false,z:false};
++  const stepIn=(i,n,d)=>((i%n)+d+n)%n;   /* held at the ends too, for two taps inside one drawing */
+   const prevS=()=>setSi(i=>stepIn(i,STRAT.length,-1)),nextS=()=>setSi(i=>stepIn(i,STRAT.length,1));
+   const nextM=()=>{if(mEnd.z)return;setMi(i=>stepIn(i,TACTICS.length,1));setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};
