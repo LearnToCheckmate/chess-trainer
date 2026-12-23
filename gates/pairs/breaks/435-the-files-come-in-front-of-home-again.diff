@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index 6a9a96cc..95e13bc1 100644
+--- a/index.html
++++ b/index.html
+@@ -633,5 +633,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+     let needed = false;
+     try { needed = /[?&](g|game|join|review)=/.test(location.search) || !!localStorage.getItem('ct_signin_redirect') || !!localStorage.getItem('ct_owner'); } catch(e) {}
+-    if (needed) cloudStart();
++    if (true) cloudStart();
+     else document.addEventListener('DOMContentLoaded', function(){ let n = 0;   // not 'load': a picture or a file that hangs would hold that back
+       (function look(){

@@ -1,0 +1,52 @@
+{
+ "job": "a-pasted-game-strips-side-lines-however-deep-2026-12-23",
+ "about": "RV54 (batch 18): a pasted game is read move for move, or the reader stops where it can say why. Graded, the whole of gate 447: in node a hundred hand-written texts (side lines one to five deep, comments with brackets in them, ; and % lines, codes, marks, results in odd places, broken texts), sixteen of his games with side lines up to three deep made around them and 150 broken copies of those, his 81 games in the repository read letter for letter as before, and the server's copy of the reader; on the screen the audit's two games pasted at 375x761 and sideways, move for move, and a side line that never closes. The breaks: the reader before this job is back (one pattern, the innermost brackets only); the brackets inside a comment are counted with the side line's own; the text's move numbers are no longer checked. NOT COVERED: his phone's own stored games (the 81 stand for them).",
+ "gate": "gates/regress/447-a-pasted-game-is-read-move-for-move.js",
+ "checks": [
+  "TC-RV54-[a-i] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the texts, in node",
+   "match": "^node: TC-RV54"
+  },
+  {
+   "name": "his phone (kunal761)",
+   "match": "^kunal761: TC-RV54"
+  },
+  {
+   "name": "his phone sideways (w812h375)",
+   "match": "^w812h375: TC-RV54"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-reader-before-is-back",
+   "patch": "breaks/rv54-the-reader-before-is-back.diff",
+   "why": "side lines are taken out with one pattern that sees only the innermost brackets, so the moves of a side line around another one stay in the game: the defect the audit found",
+   "mustFailIn": [
+    "the texts, in node",
+    "his phone (kunal761)",
+    "his phone sideways (w812h375)"
+   ]
+  },
+  {
+   "name": "brackets-in-a-comment-are-counted",
+   "patch": "breaks/rv54-brackets-in-a-comment-are-counted.diff",
+   "why": "a bracket written inside a comment closes the side line the comment stands in, so the rest of that side line is read as the game",
+   "mustFailIn": [
+    "the texts, in node"
+   ]
+  },
+  {
+   "name": "the-move-numbers-are-not-checked",
+   "patch": "breaks/rv54-the-move-numbers-are-not-checked.diff",
+   "why": "a move left out of the text goes unnoticed: the moves after it are read as if they followed on, one player's as the other's",
+   "mustFailIn": [
+    "the texts, in node"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

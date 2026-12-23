@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index a883b5e..f278a79 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3769,7 +3769,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+         /* BR14, the swap test, for every piece: what the taker wins against what the move sets up to win back plus what the move itself took. Before it (tradeTests false)
+            item 69's form: a QUEEN only, and without the piece taken - a queen trade offered, not a gift (16.exf4). A lesser piece left with a counter-threat was still a sacrifice
+            then; two famous Brilliants go with it, Nezhmetdinov 24.f4 and Petrosian-Spassky 15...e4, neither of them one of the 50 named. The Immortal's 11.Rg1 stays. */
+-        {const t2=brilTakeFree(r3.g2,x.r,x.c,pos);if(t2.won>0&&(_trade?t2.back+r3.capV>=t2.won:x.t==='q'&&t2.back>=t2.won)){if(!take)take={sq:rc2sq(x.r,x.c),won:t2.won,back:t2.back,counter:true};continue;}}
++        {const t2=brilTakeFree(r3.g2,x.r,x.c,pos);if(t2.won>0&&(x.t==='q'&&t2.back>=t2.won)){if(!take)take={sq:rc2sq(x.r,x.c),won:t2.won,back:t2.back,counter:true};continue;}}
+         const tf=brilTakeFree(r3.g2,x.r,x.c);
+         if(!tf.free){if(!take)take={sq:rc2sq(x.r,x.c),won:tf.won,back:tf.back};continue;}
+         h=hx;hang=x.v;hangT=x.t;hangSq=rc2sq(x.r,x.c);break;}

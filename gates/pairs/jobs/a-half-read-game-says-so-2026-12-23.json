@@ -1,0 +1,65 @@
+{
+ "job": "a-half-read-game-says-so-2026-12-23",
+ "about": "RV55 (batch 18): a pasted game that could be read only up to a move says so. Graded, in gate 446, with the audit's own 25-move game (its sixth Black move typed b4 for b5) and the same game as it was played, one after the other in the same launch: the line on the summary above both accuracies, the small note on the move screen at the start, in the middle and at the last move read, whole and clear of every button (at 320x568 also beside twelve captured pieces), no result and no 'White won' card on the half-read game, and none of it on the whole one. The breaks: the line is gone from the summary; the note is gone as soon as he steps to a move; the result is shown again. NOT COVERED: the words themselves over many kinds of broken text (gate 447), and the stored account game opened from Your games (the gate's list block, run in the whole gate and not in these tries).",
+ "gate": "gates/regress/446-a-half-read-game-says-so.js",
+ "env": {
+  "CT_G446_ONLY": "kunal761,se,w812h375,w667h375"
+ },
+ "checks": [
+  "TC-RV55-[a-g] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone (kunal761)",
+   "match": "^kunal761: TC-RV55"
+  },
+  {
+   "name": "a narrow phone with no title row (se)",
+   "match": "^se: TC-RV55"
+  },
+  {
+   "name": "his phone sideways (w812h375)",
+   "match": "^w812h375: TC-RV55"
+  },
+  {
+   "name": "a small phone sideways (w667h375)",
+   "match": "^w667h375: TC-RV55"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "no-line-on-the-summary",
+   "patch": "breaks/rv55-no-line-on-the-summary.diff",
+   "why": "the summary of a half-read game says nothing: it reads as a whole game's review, which is the defect he picked",
+   "mustFailIn": [
+    "his phone (kunal761)",
+    "a narrow phone with no title row (se)",
+    "his phone sideways (w812h375)",
+    "a small phone sideways (w667h375)"
+   ]
+  },
+  {
+   "name": "note-gone-after-a-step",
+   "patch": "breaks/rv55-note-gone-after-a-step.diff",
+   "why": "the move screen's note is there at the start and gone as soon as he steps to a move, in all three of its places",
+   "mustFailIn": [
+    "his phone (kunal761)",
+    "a narrow phone with no title row (se)",
+    "his phone sideways (w812h375)",
+    "a small phone sideways (w667h375)"
+   ]
+  },
+  {
+   "name": "the-result-is-back",
+   "patch": "breaks/rv55-the-result-is-back.diff",
+   "why": "the half-read game shows its result again: 1-0 beside the names, and the 'White won' card over the board at the last move read",
+   "mustFailIn": [
+    "his phone (kunal761)",
+    "a narrow phone with no title row (se)",
+    "his phone sideways (w812h375)"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

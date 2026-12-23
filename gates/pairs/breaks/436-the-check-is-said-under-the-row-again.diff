@@ -1,0 +1,18 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11207,5 +11207,5 @@
+   /* SP3 (batch 18): the error of a fetch that started by itself is drawn under the Add games row only when there is no list to push down; with his
+      games on the screen the row's own line says it (acctTell). */
+-  const _autoErr=(m)=>{if(!m||!hasStoredGames())setCcErr(m);};
++  const _autoErr=(m)=>{setCcErr(m);};
+   const fetchChessCom=async(userArg,opt)=>{
+     const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:(opt&&opt.auto)?_autoErr:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
+@@ -16673,6 +16673,6 @@
+                the progress is still said in full under the row, and so is the error of a fetch he tapped (_autoErr). Each has a shorter form for a narrow
+                phone or larger text (FitLine), so no word is cut; the usual line comes back when the check is over. */
+-            const _list=!!(ccGames&&ccGames.length>0),_progLine=!!(ccLoading&&ccProg&&!olderBusy/* the button he tapped says that one, at the list's end */&&!(_list&&(ccAuto||!addOn)));
+-            const _say=!_list?null:(ccRound||(ccLoading&&!addOn&&!olderBusy))?['Checking for new games\u2026','Checking\u2026']:!ccNote?null
++            const _list=!!(ccGames&&ccGames.length>0),_progLine=!!(ccLoading&&ccProg&&!olderBusy/* the button he tapped says that one, at the list's end */);/* BREAK: the progress line comes and goes above the list again, and so does the error */
++            const _say=true?null:(ccRound||(ccLoading&&!addOn&&!olderBusy))?['Checking for new games\u2026','Checking\u2026']:!ccNote?null
+               :ccNote.off?['You are offline','You are offline']:ccNote.all?['Couldn\u2019t check just now','Couldn\u2019t check']
+               :['Couldn\u2019t reach '+(ccNote.ids.length===1?ccNote.ids[0].slice(ccNote.ids[0].indexOf(':')+1):(ccNote.ids.length+' accounts')),ccNote.ids.length+' not reached'];

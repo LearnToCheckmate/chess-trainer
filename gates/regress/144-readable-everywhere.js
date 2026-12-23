@@ -223,7 +223,7 @@ async function blockK(){
       const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};
       L.say(ok&&on&&m.seen>=5,'TC-R440 tournaments '+geo+' '+v+' PRECONDITION the view is up with its words ('+m.seen+' texts)');
       L.say(ok&&on&&m.small.length===0,'TC-R440 tournaments '+geo+' '+v+': no text under 12px ('+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none')+')',m.small);
-      if(v==='tournament page')await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^(‹|←)?\s*(Back|All tournaments)/.test((x.innerText||'').trim()));if(e)e.click();});
+      if(v==='tournament page')await b.page.evaluate(()=>{/* batch 18 LY24: a tournament's page goes back by the header's arrow, named 'Back to all tournaments' (it was a '‹ All tournaments' pill in the page) */const e=[...document.querySelectorAll('button')].find(x=>/all tournaments$/i.test((x.getAttribute('aria-label')||x.innerText||'').trim()));if(e)e.click();});
     }
     L.say(b.errs.length===0,'TC-R440 tournaments '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
 }

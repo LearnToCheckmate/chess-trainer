@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index cccdbc8d..c6426fea 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -424,5 +424,5 @@ function pgnScan(pgn,headOnly){
+     const f=/^[\s.\u2026]*([^\s{}()[\],;$]*)/.exec(m[0].slice(n[0].length)+s.slice(k,k+40)),p=2*(n[1]-1)+(n[2]!=='.'||/^\s*[.\u2026]/.test(f[0])?1:0);
+     if(word(f[1])&&(!next||p===base+sans.length))return {p,stray};}return null;};
+-  const count=()=>{const k=sans.length;if(!num){if(after&&brk<0)brk=k;return;}
++  const count=()=>{const k=sans.length;num=null;if(!num){if(after&&brk<0)brk=k;return;}
+     const p=2*(num.n-1)+(num.b?1:0),slack=num.b?0:1,on=(b,d)=>p+d===b+k;num=null;   // slack: "12." again before Black's move is no jump
+     if(base===null)base=h.FEN!=null?p-k:0;

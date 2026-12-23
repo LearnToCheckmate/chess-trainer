@@ -45,12 +45,13 @@
 //             stood called it Brilliant: the one place in this set the new rule takes a label away; pinned so a later change shows). And
 //             38...Kb5 (v KyokaSuigetsu_0, chess.com Inaccuracy; 6.55 given up at Quick; 220, 249, 223 and 218 centipawns against the cap of
 //             220 with the mover +5.27 to +6.41 after, so the waiver alone would let it through) is NOT Brilliant at any level. 24...Qc1+
-//             (Brilliant before this build and after it) still is, at all four.
+//             (RE-PINNED BR14, batch 18, his Desk 262 of Wed 23 Dec 2026: a queen for a rook and a new queen is a trade offered, not a gift; it was
+//             Brilliant before BR10 and after it) reads GREAT at all four, which is Chess.com's own grade of it.
 //   TC-BR417f THE KEPT NUMBERS: a Deep review with NO Quick review in the cache, carrying the Quick numbers it kept (q16), grades the same -
-//             26...Qxa2 (both entries), 20.Bxa6, 24...Qc1+ and 33.Reg6+ Brilliant, 38...Kb5 not.
+//             26...Qxa2 (both entries), 20.Bxa6 and 33.Reg6+ Brilliant, 38...Kb5 not, 24...Qc1+ Great (BR14).
 //   TC-BR417g THE FALLBACK: a Deep review with no Quick review in the cache and no kept numbers grades on its own numbers at 3.6754 -
 //             26...Qxa2 where it sits in his own game (4.62 there) and 20.Bxa6 (3.97) are NOT Brilliant, as they showed before this build;
-//             26...Qxa2 in the six-ply entry (2.88), 24...Qc1+ and 33.Reg6+ (0) are.
+//             26...Qxa2 in the six-ply entry (2.88) and 33.Reg6+ (0) are; 24...Qc1+ reads Great there too (BR14: the test is read off the board).
 //   TC-BR417i WHERE THE QUICK NUMBERS CAME FROM, as the review reports it (review.engine.q16, gate.lossWinQ): the stored Quick review in the
 //             levels blocks - and the deeper review's own cache entry now keeps them (ct_evalcache q16, equal to the Quick review's before,
 //             after and best move) - the kept numbers in block f, none in block g, and none searched anywhere. THESE HOOKS ARRIVE WITH THIS
@@ -142,7 +143,7 @@ L.run(async()=>{
     const isB=!!(r.seen&&r.seen.label==='Brilliant'),read=!!(r.seen&&r.seen.label);
     const never=!r.c.brilliant.some(Boolean);
     const id=r.h?'TC-BR417j':r.mode==='kept'?'TC-BR417f':r.mode==='none'?'TC-BR417g':r.c.name==='26...Qxa2'?'TC-BR417b':r.c.name==='33.Reg6+'?'TC-BR417c':(never||r.c.cc!=='Brilliant')?'TC-BR417e':'TC-BR417d';
-    L.say(read&&isB===exp&&(!r.h||(!!r.st&&!!r.st.gate&&r.st.gate.capWaived===true&&r.st.gate.loss>=r.st.gate.cap)),id+' '+gn+' '+(r.h?'THE CAP\'S WAIVER, on the measuring harness\'s numbers of this move (not a review\'s own): ':'')+(r.mode==='none'?'THE FALLBACK ':'')+LN+' ('+where+'): '+nm(r.c)+' (chess.com '+r.c.cc+') reads '+tell(r)+' - pinned '+(exp?'Brilliant':'not Brilliant')+(never&&r.c.cc==='Brilliant'?' (chess.com calls it Brilliant; the app\'s own Quick numbers put it over the 3.6754 line)':''),{seen:r.seen,gate:r.st&&r.st.gate});
+    L.say(read&&isB===exp&&(!r.c.reads||r.seen.label===r.c.reads)&&(!r.h||(!!r.st&&!!r.st.gate&&r.st.gate.capWaived===true&&r.st.gate.loss>=r.st.gate.cap)),id+' '+gn+' '+(r.h?'THE CAP\'S WAIVER, on the measuring harness\'s numbers of this move (not a review\'s own): ':'')+(r.mode==='none'?'THE FALLBACK ':'')+LN+' ('+where+'): '+nm(r.c)+' (chess.com '+r.c.cc+') reads '+tell(r)+' - pinned '+(r.c.reads||(exp?'Brilliant':'not Brilliant'))+(never&&r.c.cc==='Brilliant'?' (chess.com calls it Brilliant; the app\'s own Quick numbers put it over the 3.6754 line)':''),{seen:r.seen,gate:r.st&&r.st.gate});
   }};
   for(const [geo,gn,lv,mode,ids,tag,set] of BLOCKS){if(!want(tag))continue;const out=[];await block(geo,gn,lv,mode,ids,out,set||FX.games);for(const r of out){r.gn=gn;r.tag=tag;r.h=!!set;rows.push(r);}rows.go=(rows.go||[]).concat(out.go||[]);rows.errs=(rows.errs||[]).concat(out.errs||[]);
     tellRows(out);await new Promise(res=>process.stdout.write('',res));}

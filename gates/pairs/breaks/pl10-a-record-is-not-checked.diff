@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1ed5ec1..7b27c16 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5078,6 +5078,4 @@ function keptRead(r){try{
+     let g=r.start?fromFEN(r.start):initGame();if(!findKing(g.board,'w')||!findKing(g.board,'b'))return null;
+     const hist=[];let last=null;for(const u of r.mv){const m=typeof u==='string'?uciToMove(g,u):null;if(!m)return null;hist.push(g);g=makeMove(g,m);last=m;}
+-    if(toFEN(g)!==r.fen)return null;
+-    const st=getStatus(g);if(st==='checkmate'||st==='stalemate'||insufficientMaterial(g.board)||deadPosition(g))return null;
+     const rec={...r,elo:Math.max(ELO_MIN,Math.min(ELO_MAX,Math.round(+r.elo)||800)),bot:(r.bot&&botById(r.bot))?r.bot:null};
+     if(r.tc){const c=r.clk;if(!(r.tc.init>0)||!(r.tc.inc>=0)||!c||!(c.w>0)||!(c.b>0))return null;rec.tc={label:String(r.tc.label||''),init:r.tc.init,inc:r.tc.inc};rec.clk={w:c.w,b:c.b,run:!!c.run};}else{rec.tc=null;rec.clk=null;}

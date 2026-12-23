@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15624,5 +15624,5 @@ function AppMain(){
+               </div>
+             ):(
+-              <div data-ct="pro-coming" style={{textAlign:'center',padding:'6px 0 4px',color:'#f0d48a',lineHeight:1.4}}><div style={{fontSize:'clamp(15px,3.4vw,16px)',fontWeight:800}}>Pro is coming.</div><div style={{marginTop:2,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(240,212,138,.86)'}}>Nothing to buy yet.</div></div>
++              <div data-ct="pro-coming" style={{textAlign:'center',padding:'6px 0 4px',color:'#f0d48a',lineHeight:1.4}}><div style={{fontSize:'clamp(15px,3.4vw,16px)',fontWeight:800}}>Pro is coming.</div><div style={{marginTop:2,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(240,212,138,.86)'}}>Nothing to buy yet.</div><div style={{display:'flex',gap:8}}>{PRO_PLANS.map(pl=>(<button key={pl.name} onClick={async()=>{try{await window.CTCloud.proCheckout(pl.id);}catch(e){}}} style={{flex:1,minHeight:ACT_H,borderRadius:12}}>{pl.name}</button>))}</div></div>
+               /* #550 SEC-01: the test unlock (AUD-H14 hid it behind ct_protest) is gone from the bundle entirely - hiding the button had not removed the switch. */
+             )}

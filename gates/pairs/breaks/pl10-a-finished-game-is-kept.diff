@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1ed5ec1..aba2846 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9464,5 +9464,5 @@ function AppMain(){
+   const keptSaveRef=useRef(null);keptSaveRef.current=keptSave;
+   useEffect(()=>{if(mode!=='play'||(opponent!=='computer'&&opponent!=='human'))return;
+-    if(_gameOver){if(keptIdRef.current&&_keptBoard())keptDrop(keptIdRef.current);return;}
++    if(_gameOver)return;
+     keptSave(false);},[mode,game,playHist,playEnd,opponent,pColor,cpuElo,selBot,timeCtrl,coachGame,coachNotes,coachReqs,scanGame,clock.run]);
+   useLayoutEffect(()=>{if(!_boardFront)keptSaveRef.current(true);},[_boardFront]);   /* leaving the board: before Home is painted, so its row has the clock he left */

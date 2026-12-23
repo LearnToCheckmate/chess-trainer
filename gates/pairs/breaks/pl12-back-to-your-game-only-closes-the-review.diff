@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4b89141..f461ca6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9495,5 +9495,5 @@ function AppMain(){
+      the same review goes back to the list, as any other. */
+   const _ofKept=(m)=>!!(m&&m.keptId&&kept&&kept.rec.id===m.keptId);
+-  const backToKept=()=>{resetReview();resumeKept();};
++  const backToKept=()=>{resetReview();};
+   const anaMetaRef=useRef(null);   /* the meta of the review now being worked out, for its Stop */
+ 

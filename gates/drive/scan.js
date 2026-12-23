@@ -81,7 +81,9 @@ const answered=(b,which)=>b.page.evaluate(([DLG,q])=>{const d=document.querySele
   const g=[...d.querySelectorAll('[role="group"]')].find(e=>(e.getAttribute('aria-label')||'')===q&&(e.innerText||'').indexOf(q)>=0);if(!g)return null;
   const r=g.getBoundingClientRect();if(!(r.width>0&&r.height>0))return null;
   const on=[...g.querySelectorAll('button')].filter(e=>e.getAttribute('aria-pressed')==='true').map(e=>(e.innerText||'').trim());return {painted:true,on};},[DLG,Q[which]]);
-const start=(b,kind)=>tapBtn(b,kind);
+// PL10 (batch 18): a game he has not finished is kept, so a second scan's Play or Analyze asks first ("Tap Play again to discard your game"). A gate that
+// starts one scan after another means it, so the question is answered here, and only when the screen is really asking it (gate 450 (doors) reads the asking).
+const start=async(b,kind)=>{const st=await tapBtn(b,kind);if(st!=='ok')return st;const c=await check(b).catch(()=>null);return c&&c.line==='Tap '+kind+' again to discard your game'?tapBtn(b,kind):st;};
 // the whole route for a gate that only needs the game: the scan, the board accepted as read, both questions, the start
 async function through(b,o){
   await scan(b,o);

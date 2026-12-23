@@ -1,13 +1,15 @@
+diff --git a/chess.jsx b/chess.jsx
+index a98f11b5..be4ed786 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15454,5 +15454,5 @@
-                 buttons beside it; the Skills row opens the full panel. Start review moves into the top row (no footer), so the whole summary fits one
+@@ -16406,5 +16406,5 @@ function AppMain(){
                  sideways screen (812x375). */}
+             {review.cut&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
 -            {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
 +            {_CO&&_sideways&&<SumCoach text={sanTx(_CO.msg)}/>}
              <div data-ct="sum-headrow" style={_sideways?{display:'flex',alignItems:'center',gap:10}:{display:'contents'}}><div style={_sideways?{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:2}:{display:'contents'}}>
              <div style={{textAlign:_sideways?'left':'center'}}>
-@@ -15502,4 +15502,5 @@
+@@ -16454,4 +16454,5 @@ function AppMain(){
              </div>);})()}
              </>)}
 +            {!_sideways&&_CO&&<SumCoach text={sanTx(_CO.msg)}/>}

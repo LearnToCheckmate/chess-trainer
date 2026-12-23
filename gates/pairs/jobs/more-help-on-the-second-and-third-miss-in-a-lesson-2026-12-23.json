@@ -1,0 +1,23 @@
+{
+ "job": "more-help-on-the-second-and-third-miss-in-a-lesson-2026-12-23",
+ "about": "LS15 (batch 18, B5; his idea 6 of 23 Dec; the app audit's A5-15): in lesson practice the first miss on a move reads as it did and lights nothing, the second lights the square of the piece to move, the third lights the move and names it with the lesson's note, and the line does not offer the bulb while the bulb is on. The gate misses three times in the Italian Game (his phone upright, his phone on its side with the real insets, a laptop) and, as Black on a turned board, in the Sicilian Defense at 320x568, and reads the line whole and the lit squares by name (TC-LS15b, c, d); the board stands still (e); the right move puts the light out and the next move starts from a first miss (f); the bulb tapped on and off (g). On his phone the run is played to its end: not flawless, no day kept, and not called hinted (h); a new run counts from none (i); Two Bishops Mate, where the king answers for himself, takes the same three steps (j). On a laptop stepping back hides the light (k). NOT covered: which wrong moves get a reason of their own (gates 124 and 11), and the engine's refusals in a free run (gate 84), which end in the same three sentences. The three breaks: no light however often he misses, the count carried on to the next move, and the bulb still offered while it is on.",
+ "gate": "gates/regress/457-each-lesson-miss-helps-a-little-more.js",
+ "cmd": ["node", "gates/regress/457-each-lesson-miss-helps-a-little-more.js"],
+ "checks": ["TC-LS15[a-k] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761\\+51,31 "},
+  {"name": "small", "match": "^320x568 "},
+  {"name": "sideways-real-insets", "match": "^812x375\\+0,21,47,47 "},
+  {"name": "laptop", "match": "^1280x800 "}
+ ],
+ "breaks": [
+  {"name": "no-light-after-misses", "patch": "breaks/457-no-light-after-misses.diff",
+   "why": "only the bulb lights the board, as before this job: the second and third miss say the piece or the move is lit and nothing is", "mustFailIn": ["kunal761", "small", "sideways-real-insets", "laptop"]},
+  {"name": "count-carried-to-the-next-move", "patch": "breaks/457-count-carried-to-the-next-move.diff",
+   "why": "the misses are counted over the whole run, not for the move in hand: the first miss on the next move gives the move away", "mustFailIn": ["kunal761", "small", "sideways-real-insets", "laptop"]},
+  {"name": "offer-stays-with-the-bulb-on", "patch": "breaks/457-offer-stays-with-the-bulb-on.diff",
+   "why": "the line still says to tap the Hint with the bulb on and the move lit on the board, the half of the finding everyone agreed on", "mustFailIn": ["kunal761", "small", "sideways-real-insets", "laptop"]}
+ ],
+ "timeoutSec": 900
+}

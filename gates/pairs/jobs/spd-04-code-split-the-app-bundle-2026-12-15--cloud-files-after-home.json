@@ -1,0 +1,50 @@
+{
+ "job": "spd-04-code-split-the-app-bundle-2026-12-15--cloud-files-after-home",
+ "about": "SP4 part C (#557): the four Firebase files are asked for once Home is drawn (at once for an invite, a review link or a sign-in coming back by redirect), and a call made before they have run waits for them instead of answering 'cloud-not-ready'. Graded by gate 435 with the files stubbed and held, refused or never answered. NOT COVERED: the real Firebase files, Google's pop-up and redirect, Safari's pop-up rule after a wait.",
+ "gate": "gates/regress/435-cloud-files-after-home.js",
+ "checks": [
+  "TC-SP4C-[0-9]+ "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 "
+  },
+  {
+   "name": "the bridge alone",
+   "match": "^bridge "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-files-come-in-front-of-home-again",
+   "patch": "breaks/435-the-files-come-in-front-of-home-again.diff",
+   "why": "every start asks for the files at once, so a first visit shares its line with them again and Home comes later",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "an-early-call-is-refused",
+   "patch": "breaks/435-an-early-call-is-refused.diff",
+   "why": "a call made before the files have run is refused as it used to be, and now there are seconds in which that can happen: the first tap on Sign in fails",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-link-waits-for-home",
+   "patch": "breaks/435-a-link-waits-for-home.diff",
+   "why": "an invite, a review link and the way back from Google wait for Home before the files are asked for, so the game or the account comes later than it does today",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

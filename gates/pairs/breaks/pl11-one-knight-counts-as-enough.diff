@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5ac7e45..4d98b01 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -72,5 +72,5 @@ function materialDiff(board){const v={p:1,n:3,b:3,r:5,q:9,k:0};let s=0;for(let r
+    flagEnd is what a fallen flag makes of the game: `side` lost on time, or a draw because the other side has too little left to mate.
+    Each kept to one line so gates 29 and 449 can read it out of this file and run it. */
+-function mateLeft(board,side){const a=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(!p||p.c!==side||p.t==='k')continue;if(p.t==='p'||p.t==='r'||p.t==='q')return '';a.push(p.t==='b'?(r+c)%2:2);}if(!a.length)return 'k';if(a[0]===2)return a.length===1?'kn':'';return a.every(x=>x===a[0])?(a.length===1?'kb':'kbs'):'';}
++function mateLeft(board,side){const a=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(!p||p.c!==side||p.t==='k')continue;if(p.t==='p'||p.t==='r'||p.t==='q')return '';a.push(p.t==='b'?(r+c)%2:2);}if(!a.length)return 'k';if(a[0]===2)return '';return a.every(x=>x===a[0])?(a.length===1?'kb':'kbs'):'';}
+ function flagEnd(board,side){const o=side==='w'?'b':'w',left=mateLeft(board,o);return left?{reason:'draw',by:'time',side:o,left}:{reason:'time',winner:o};}
+ // the same for an online game, as the fields a phone writes into the game record when `side` is out of time

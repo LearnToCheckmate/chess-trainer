@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 66b93aa7..a8b92d1c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4968,5 +4968,5 @@ function libAsk(){_libT=0;const id=++_libId;_libOut=true;_libLate=false;const sc
+ /* how: nothing - something needs the library; 'now' - the phone is back, do not wait for the next try's turn; 'quiet' - one try, the words stay; 'tap' */
+ function libRound(how){if(_libReady)return;const press=how==='tap'||how==='now';
+-  if(_libOut&&!(press&&_libLate)){if(how==='tap'){_libTries=0;libSay(false);}return;}   /* a tap while a quiet try is out: that try is the round's first */
++  if(_libOut&&how==='quiet'){if(how==='tap'){_libTries=0;libSay(false);}return;}   /* a tap while a quiet try is out: that try is the round's first */
+   if(_libT){if(!press)return;clearTimeout(_libT);_libT=0;}
+   if(how==='quiet'){if(!_libDown)return;_libTries=3;libAsk();return;}

@@ -1,7 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index a98f11b5..18f604ae 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15455,4 +15455,8 @@
-                 sideways screen (812x375). */}
+@@ -16407,4 +16407,8 @@ function AppMain(){
+             {review.cut&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
              {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
 +            {!_sideways&&_CO&&(<div data-ct="sum-coach-btns" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
 +              {_CO.trainIdx>=0&&<button data-ct="sum-chip" onClick={()=>{setMode('learn');selectOpening(_CO.trainIdx);}} style={{background:'rgba(212,175,55,.18)',border:'1px solid rgba(212,175,55,.5)',borderRadius:9,color:'#f0e6cf',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Train this opening</button>}
@@ -9,7 +11,7 @@
 +            </div>)}
              <div data-ct="sum-headrow" style={_sideways?{display:'flex',alignItems:'center',gap:10}:{display:'contents'}}><div style={_sideways?{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:2}:{display:'contents'}}>
              <div style={{textAlign:_sideways?'left':'center'}}>
-@@ -15502,8 +15506,4 @@
+@@ -16454,8 +16458,4 @@ function AppMain(){
              </div>);})()}
              </>)}
 -            {!_sideways&&_CO&&(<div data-ct="sum-coach-btns" style={{display:'flex',gap:8,flexWrap:'wrap'}}>

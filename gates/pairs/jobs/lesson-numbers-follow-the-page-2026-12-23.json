@@ -1,0 +1,23 @@
+{
+ "job": "lesson-numbers-follow-the-page-2026-12-23",
+ "about": "LS16 (batch 18, B5; his question 260, pick A; the app audit's A5-03): 'Lesson N of M', Previous, Next, the count box's list and the finish card's Next run in the order the lesson page shows its rows, section by section from the top, and progress stays with the lesson. The gate reads the page's painted rows with every section open and compares them with the lesson screen: on his phone every lesson of Openings, Gambits and Endgames is opened by Next and again by Previous (TC-LS16b number, c Next, d Previous), the list is read row by row (e), the marks of finished lessons are read before and after (f), his example is opened by a tap (g), Home's Continue and the coach's pick open at their row's number (h), and the Vienna Game is played to its finish card (i). His phone on its side with the real insets, 320x568 and a laptop read the same lesson, its list and its neighbours as each screen draws them (j). NOT covered: whether the page's own order is a good one (this job leaves it as it was, and the page and the numbers read one function, so a change to it moves both), and the Tactics and Strategy lists, which have no sections and are numbered by their own rows. The three breaks are the three ways the old order can come back: into the one order everything reads, into the steps alone, into the list alone.",
+ "gate": "gates/regress/456-lesson-numbers-follow-the-page.js",
+ "cmd": ["node", "gates/regress/456-lesson-numbers-follow-the-page.js"],
+ "checks": ["TC-LS16[a-j] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761\\+51,31 "},
+  {"name": "sideways-real-insets", "match": "^812x375\\+0,21,47,47 "},
+  {"name": "small", "match": "^320x568 "},
+  {"name": "laptop", "match": "^1280x800 "}
+ ],
+ "breaks": [
+  {"name": "numbers-along-the-library", "patch": "breaks/456-numbers-along-the-library.diff",
+   "why": "libOrder gives the lessons in the order the library holds them, as the numbers, the steps and the list all counted before this job: Sicilian Defense reads Lesson 5 of 92 on row 38 again", "mustFailIn": ["kunal761", "sideways-real-insets", "small", "laptop"]},
+  {"name": "next-along-the-library", "patch": "breaks/456-next-along-the-library.diff",
+   "why": "libStep alone walks the library: the numbers and the list are right, and Previous, Next and the finish card's Next lead to another lesson than the row beside this one", "mustFailIn": ["kunal761", "sideways-real-insets", "small", "laptop"]},
+  {"name": "list-along-the-library", "patch": "breaks/456-list-along-the-library.diff",
+   "why": "the count box's list alone counts along the library: row 5 of the list is Sicilian Defense where row 5 of the page is the Four Knights Game", "mustFailIn": ["kunal761", "sideways-real-insets", "small", "laptop"]}
+ ],
+ "timeoutSec": 900
+}

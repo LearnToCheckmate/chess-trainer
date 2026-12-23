@@ -136,9 +136,9 @@ L.run(async()=>{
         const moved=ideas.filter(o=>!eq(o.a.flip,f0)||!eq(o.a.prev,p0)||!eq(o.a.next,n0));
         const at=!!want&&!!f0&&!!p0&&!!n0&&Math.abs(f0.t-want.row)<=0.5&&Math.abs(p0.t-want.crow)<=0.5&&Math.abs(n0.t-want.crow)<=0.5&&Math.abs(f0.h-44)<=0.5&&Math.abs(p0.h-44)<=0.5&&n0.b<=ideas[0].a.vh+0.5;
         L.say(ideas.length===18&&moved.length===0&&at,P+'strategy: TC-TS3n the icon row (Flip at '+(f0&&f0.t)+') and the count row (Previous idea and Next idea at '+(p0&&p0.t)+', '+(n0&&n0.t)+', 44 tall, their foot '+(n0&&n0.b)+' of '+ideas[0].a.vh+') are in the same place on all 18 ideas (moved on '+(moved.map(o=>o.k).join(',')||'none')+') and at the tree before\'s ('+(want?want.row+' and '+want.crow:'NO PIN FOR THIS SIZE')+')',{f0,p0,n0,want});}
-      /* NOT ASSERTED, printed for the run question the lead posted on Wed 23 Dec 2026: the sideways Tactics and Strategy page keeps clear of the LEFT
-         inset and not of the right one (its page box ends 8 from the window's edge), so with his insets the column's buttons sit inside the right
-         band. Whether the column gives the band up is his call (it would take the words off Previous and Next, Desk 239), so this is a note. */
+      /* NOT ASSERTED HERE, printed: what of the column stands inside the right strip. It was a question for him while this gate was written (the page
+         ended 8 from the window's edge); he answered it on Wed 23 Dec 2026 (question 263, pick B) and batch 18 LY30 ends the page 8 before the strip, so
+         this reads 'nothing' now. Gate 466 TC-LY30b, c and g judge it, on every motif and idea. */
       if(INS[geo]){const ir=+INS[geo].split(',')[3]||0;const a=ideas[0].a;const edge=a.vw-ir;const in_=[['Menu',a.menu],['Flip',a.flip],['Next idea',a.next]].filter(x=>x[1]&&x[1].r>edge+0.5).map(x=>x[0]+' to '+x[1].r+' ('+Math.round((x[1].r-edge)*10)/10+' inside)');
         L.note(P+'strategy: NOT ASSERTED - the right inset is '+ir+' (the band '+edge+'..'+a.vw+'); inside it: '+(in_.join(', ')||'nothing'));}
     }

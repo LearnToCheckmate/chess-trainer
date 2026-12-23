@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5ac7e45..b319f4f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -75,5 +75,5 @@ function mateLeft(board,side){const a=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++
+ function flagEnd(board,side){const o=side==='w'?'b':'w',left=mateLeft(board,o);return left?{reason:'draw',by:'time',side:o,left}:{reason:'time',winner:o};}
+ // the same for an online game, as the fields a phone writes into the game record when `side` is out of time
+-const onlineFlagEnd=(board,side)=>({result:flagEnd(board,side).reason==='draw'?'1/2-1/2':(side==='w'?'0-1':'1-0'),status:'over',endBy:'time'});
++const onlineFlagEnd=(board,side)=>({result:side==='w'?'0-1':'1-0',status:'over',endBy:'time'});
+ const MATE_LEFT_WORDS={k:'only a king',kn:'only a king and knight',kb:'only a king and bishop',kbs:'only a king and bishops on one color'};
+ // why it is a draw, for the card and the result line: "Time ran out, but Pip has only a king". `who` is a name, White, Black or 'you'.

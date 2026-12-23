@@ -199,10 +199,10 @@ L.run(async()=>{
   // tree before is read for what it draws (one pill, no menu, no title in the row) and reddens for that. SIZES: kunal761, se, his phone as the Home
   // Screen app (real insets 51/31, which kunal761's ct_safe does not hand to env()), and SIDEWAYS 761x375 and 812x375 BARE AND WITH THE REAL INSETS
   // 0,21,47,47 (L.launch realInsets): with the insets the row's two corners must sit 8 inside the safe area, not under the notch band.
-  // CT_G378_ONLY=ov runs this block alone; ov-coach / ov-achievements one screen of it; CT_G378_OVCELLS=<tags> scopes its sizes (the job's pairs run
+  // CT_G378_ONLY=ov runs this block alone; ov-coach / ov-achievements one screen of it, ov-signed the three signed-in ones (CT_G378_SKIP=ov-signed leaves those out: the base pairs job, whose breaks do not touch them); CT_G378_OVCELLS=<tags> scopes its sizes (the job's pairs run
   // grades kunal761, se and w812h375-insets; the whole gate runs all seven). A scoped run is never the whole gate.
   const OV=[
-    {k:'coach',left:'home',title:/^Your coach$/,anchor:"^Today's plan$",titleLoose:'^Your coach$',
+    {k:'coach',left:'home',title:/^Your coach$/,anchor:"^Today's plan$",titleLoose:'^Your coach$',store:{ct_coachtargets:['Italian Game']} /* one lesson on the Mastery plan, so its row draws Run and the swap */,
      go:async b=>{await H.states['home-coachline'](b);},
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
        const y=[...document.querySelectorAll('button')].find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1);if(y)y.scrollIntoView({block:'center'});
@@ -214,6 +214,18 @@ L.run(async()=>{
        await b.page.evaluate(()=>{const x=[...document.querySelectorAll('span')].find(x=>x.children.length===0&&(x.textContent||'').trim()==='Achievements');if(x){x.scrollIntoView({block:'center'});x.click();}});},
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
        const y=[...document.querySelectorAll('button')].find(x=>/^(your )?progress/i.test((x.innerText||'').trim()));if(y)y.scrollIntoView({block:'center'});return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^\d+ of \d+ unlocked$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'the Review list is on top (a finger meets its progress row)'}];
+  /* THE THREE SCREENS ONLY A SIGNED-IN PLAYER REACHES [batch 18 B2, LY24's third part; this seat's own finding at 7e437603]: Friends, Play nearby and
+     Tournaments, each a full-screen layer over the New game sheet that drew its own row (a grey '‹ Back' pill beside an emoji title; Tournaments its
+     title at the left and a 34x34 X) and no menu. Signed in by the library's stand-in (pro:true - a sign-in is all these ask for). One launch per
+     size drives all three, each opened by its New game tile and left by its own back arrow. */
+  const TILE=(re)=>async b=>{await b.page.evaluate((src)=>{const re=new RegExp(src,'u');const x=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);if(x){x.scrollIntoView({block:'center'});x.click();}},re);};
+  const ONSETUP=(anchor)=>b=>b.page.evaluate((anchor)=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
+    const y=[...document.querySelectorAll('button')].find(x=>/^\u{1F465} Friends$/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);if(y)y.scrollIntoView({block:'center'});
+    return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&new RegExp(anchor).test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);},anchor);
+  const SIGNED=[
+    {k:'friends',left:'back',title:/^Friends$/,anchor:'^Your friends$',titleLoose:'Friends$',go:TILE('^\\u{1F465} Friends$'),back:ONSETUP('^Your friends$'),backWords:'New game is on top (a finger meets its Friends tile)'},
+    {k:'nearby',left:'back',title:/^Play nearby$/,anchor:'^Find other players in your area',titleLoose:'Play nearby$',go:TILE('^\\u{1F4CD} Play nearby$'),back:ONSETUP('^Find other players in your area'),backWords:'New game is on top (a finger meets its Friends tile)'},
+    {k:'tournaments',left:'back',title:/^Tournaments$/,anchor:'^No tournaments yet',titleLoose:'Tournaments$',go:TILE('^\\u{1F3C6} Tournaments$'),back:ONSETUP('^No tournaments yet'),backWords:'New game is on top (a finger meets its Friends tile)'}];
   const OVCELLS=[{tag:'kunal761',geo:'kunal761',it:0,il:0,ir:0},{tag:'se',geo:'se',it:0,il:0,ir:0},{tag:'app',app:true,it:51,il:0,ir:0},
     {tag:'w761h375-bare',geo:'w761h375',it:0,il:0,ir:0},{tag:'w761h375-insets',geo:'w761h375',ins:'0,21,47,47',it:0,il:47,ir:47},
     {tag:'w812h375-bare',geo:'w812h375',it:0,il:0,ir:0},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',it:0,il:47,ir:47}];
@@ -249,14 +261,14 @@ L.run(async()=>{
   /* the badge grid as it was on the tree before (40e4fd13's chess.jsx, trial 6bd02ce3c9cc, measured 23 Dec): [cards, grid width, first card width, first card height] */
   const GRID_WANT={kunal761:[10,339,164.5,121.1],se:[10,284,137,121.1],app:[10,339,164.5,121.1],'w761h375-bare':[10,460,225,106.5],'w761h375-insets':[10,460,225,106.5],'w812h375-bare':[10,460,225,106.5],'w812h375-insets':[10,460,225,106.5]};
   const OVONLY=(process.env.CT_G378_OVCELLS||'').split(',').filter(Boolean);
-  for(const cell of OVCELLS)for(const sc of OV){if(OVONLY.length&&!OVONLY.includes(cell.tag))continue;if(ONLY.length&&!ONLY.includes('ov')&&!ONLY.includes('ov-'+sc.k))continue;
+  const ovOpen=async(cell,name,store,extra)=>{const b=cell.app?await L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:name+'-app',store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'},store||{})},extra||{})))
+      :await L.launch(Object.assign({geo:cell.geo,name:name+'-'+cell.tag,store:Object.assign({ct_pool:'3'},store||{})},cell.ins?{realInsets:cell.ins}:{},extra||{}));await b.open();return b;};
+  const ovCheck=async(b,cell,sc)=>{
     const tag='TC-LY24k '+cell.tag+' '+sc.k;
-    const b=cell.app?await L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:'g378k-'+sc.k+'-app',store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})})))
-      :await L.launch(Object.assign({geo:cell.geo,name:'g378k-'+sc.k+'-'+cell.tag,store:{ct_pool:'3'}},cell.ins?{realInsets:cell.ins}:{}));
-    await b.open();let ok=true;try{await sc.go(b);await b.settle(1100);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
+    let ok=true;try{await sc.go(b);await b.settle(1100);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
     const m=await readOv(b,sc);
     L.say(ok&&m.up&&m.onTop,tag+' PRECONDITION the screen is up: its words are on screen in a fixed layer that a finger meets at the screen\'s centre (up '+m.up+', on top '+m.onTop+')',{up:m.up,onTop:m.onTop});
-    if(!m.up){L.say(false,tag+' the header row could not be read: the screen is not up',m);await b.close();continue;}
+    if(!m.up){L.say(false,tag+' the header row could not be read: the screen is not up',m);return;}
     const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];const wantL=cell.il+8,wantR=m.vw-cell.ir-8,wantT=cell.it+2;
     L.say(m.btns.length===2&&!!lf&&!!mn&&Math.abs(lf.l-wantL)<=1&&Math.abs(lf.w-44)<=1&&Math.abs(lf.h-44)<=1&&mn.n==='Menu and settings'&&Math.abs(mn.r-wantR)<=1&&Math.abs(mn.w-44)<=1&&Math.abs(mn.h-44)<=1&&Math.abs(lf.t-mn.t)<=1&&Math.abs(lf.t-wantT)<=1,
       tag+' the top row holds exactly two controls: the left one 44x44 at x '+wantL+', the menu 44x44 ending at '+wantR+', level, the row at '+wantT+' ('+m.btns.map(x=>(x.n||x.txt)+'@'+x.l+','+x.t+' '+x.w+'x'+x.h).join(' | ')+')',m.btns);
@@ -274,7 +286,7 @@ L.run(async()=>{
       L.say(!!m.plan&&m.plan.length>=1&&m.plan.every(x=>x.h>=43.5&&x.w>=43.5),tag+' each plan button is at least 44 tall and 44 wide ('+(m.plan||[]).map(x=>x.txt+' '+x.w+'x'+x.h).join(', ')+')',m.plan);
       L.say(!!m.drill,tag+' DENOMINATOR the line "Drill the lines you know, move by move" is on the screen',m.drill);
       L.say(!!m.drill&&!(m.drill.sw>m.drill.cw+0.5),tag+' that line is whole, not cut by its box: it needs '+(m.drill&&m.drill.sw)+' and has '+(m.drill&&m.drill.cw)+' ('+(m.drill&&m.drill.lines)+' line(s), white-space '+(m.drill&&m.drill.ws)+')',m.drill);
-    }else{const gw=(GRID_WANT[cell.tag]||null);
+    }else if(sc.k==='achievements'){const gw=(GRID_WANT[cell.tag]||null);
       L.say(!!m.grid&&m.grid.n>=4,tag+' DENOMINATOR the badge grid is found ('+(m.grid&&m.grid.n)+' cards)',m.grid);
       L.say(!!m.grid&&!!gw&&m.grid.n===gw[0]&&m.grid.cols===2&&Math.abs(m.grid.w-gw[1])<=0.6&&Math.abs(m.grid.card[0]-gw[2])<=0.6&&Math.abs(m.grid.card[1]-gw[3])<=0.6,
         tag+' the badge grid is as it was: '+(m.grid&&m.grid.n)+' cards in '+(m.grid&&m.grid.cols)+' columns, '+(m.grid&&m.grid.w)+' wide, the first card '+(m.grid&&m.grid.card.join('x'))+' (want '+(gw?gw[0]+' cards, '+gw[1]+' wide, '+gw[2]+'x'+gw[3]:'no pin at this size')+')',m.grid);}
@@ -285,9 +297,40 @@ L.run(async()=>{
       sheet=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-sheet"]');if(!e)return false;const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;const h=document.elementFromPoint(q.left+q.width/2,q.top+Math.min(q.height/2,60));return !!h&&e.contains(h);});
       await b.page.keyboard.press('Escape');await b.settle(500);const m2=await readOv(b,sc);still=!!m2.up&&!!m2.onTop;}
     L.say(sheet===true&&still===true,tag+' the menu button opens the menu over the screen (sheet on top '+sheet+') and the screen is still up when it closes ('+still+')',{sheet,still});
+    if(sc.k==='coach')await planCheck(b,tag);
     /* the left control takes the player back to the page under it */
     let gone=null;if(lf){await b.page.mouse.click(lf.l+lf.w/2,lf.t+lf.h/2);await b.settle(900);gone=await sc.back(b);}
     L.say(gone===true,tag+' the left control goes back: the screen is gone and '+sc.backWords+' ('+gone+')',{gone});
-    L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));
-    await b.close();}
+    L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));};
+  /* THE OPENED MASTERY PLAN [LY24's third part]: Run was 51x28, the swap 32x32, 'Suggest lessons' 26 tall and the questions' chips 32. Every button of
+     the plan is at least 44 tall and 44 wide, with the lesson's row no taller than 60 (it was 51: the padding gives the height back) and no word cut -
+     the row as it opens, then the questions the Suggest line opens. The lessons' own grid (Browse) is not opened. */
+  const planRead=(b)=>b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
+    const mp=[...document.querySelectorAll('button')].find(x=>/MASTERY PLAN/i.test(x.innerText||'')&&x.getBoundingClientRect().width>1);if(!mp)return null;const card=mp.parentElement;
+    const nm=e=>(e.getAttribute('aria-label')||e.title||e.innerText||'').replace(/\s+/g,' ').trim().slice(0,32);
+    const btns=[...card.querySelectorAll('button')].filter(e=>e!==mp&&e.getBoundingClientRect().width>1).map(e=>({n:nm(e),...R(e)}));
+    const run=[...card.querySelectorAll('button')].find(e=>/^Run$/.test((e.innerText||'').trim()));
+    const cut=[...card.querySelectorAll('span,div')].filter(e=>[...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim())&&getComputedStyle(e).overflowX!=='visible'&&e.scrollWidth>e.clientWidth+0.5).map(e=>(e.textContent||'').trim().slice(0,40));
+    return {btns,row:run?R(run.parentElement):null,cut};});
+  const planCheck=async(b,tag)=>{
+    const tap=(re)=>b.page.evaluate((src)=>{const re=new RegExp(src,'i');const x=[...document.querySelectorAll('button')].find(x=>re.test(x.innerText||'')&&x.getBoundingClientRect().width>1);if(!x)return false;x.scrollIntoView({block:'center'});x.click();return true;},re);
+    const small=(m)=>m.btns.filter(x=>x.h<43.5||x.w<43.5).map(x=>x.n+' '+x.w+'x'+x.h);
+    const t1=await tap('MASTERY PLAN');await b.settle(500);const p=await planRead(b);
+    L.say(t1&&!!p&&p.btns.some(x=>/^Run$/.test(x.n))&&p.btns.some(x=>/^Swap/.test(x.n))&&p.btns.some(x=>/Suggest lessons/.test(x.n)),tag+' DENOMINATOR the Mastery plan opens with a lesson on it: Run, the swap and Suggest lessons are drawn ('+(p?p.btns.map(x=>x.n).join(' | '):'none')+')',p);
+    L.say(!!p&&p.btns.length>=4&&small(p).length===0,tag+' every button of the opened plan is at least 44 tall and 44 wide ('+(p?p.btns.map(x=>x.n.slice(0,16)+' '+x.w+'x'+x.h).join(' | '):'none')+')',p&&small(p));
+    L.say(!!p&&!!p.row&&p.row.h<=60&&p.cut.length===0,tag+' the lesson\'s row is no taller for it ('+(p&&p.row&&p.row.h)+', it was 51) and no word of the plan is cut ('+(p&&p.cut.join('; ')||'none')+')',p&&{row:p.row,cut:p.cut});
+    const t2=await tap('Suggest lessons');await b.settle(500);const q=await planRead(b);
+    L.say(t2&&!!q&&q.btns.some(x=>/Fill my empty slots/.test(x.n))&&q.btns.some(x=>/1\.e4 games/.test(x.n)),tag+' DENOMINATOR Suggest lessons opens the questions with their chips ('+(q?q.btns.length:0)+' buttons)',q&&q.btns.map(x=>x.n));
+    L.say(!!q&&q.btns.length>=14&&small(q).length===0,tag+' and every button of the questions is at least 44 tall and 44 wide ('+(q?(small(q).join(' | ')||q.btns.length+' buttons, the smallest '+Math.min(...q.btns.map(x=>x.h))+' tall'):'none')+')',q&&small(q));
+    /* the taps above scrolled the screen: back to its top, where the header row is */
+    await b.page.evaluate(()=>{let l=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim()));while(l&&getComputedStyle(l).position!=='fixed')l=l.parentElement;if(l)l.scrollTop=0;});await b.settle(200);};
+  for(const cell of OVCELLS){if(OVONLY.length&&!OVONLY.includes(cell.tag))continue;
+    for(const sc of OV){if(ONLY.length&&!ONLY.includes('ov')&&!ONLY.includes('ov-'+sc.k))continue;
+      const b=await ovOpen(cell,'g378k-'+sc.k,sc.store);await ovCheck(b,cell,sc);await b.close();}
+    const mine=(process.env.CT_G378_SKIP==='ov-signed')?[]:SIGNED.filter(sc=>!ONLY.length||ONLY.includes('ov')||ONLY.includes('ov-signed')||ONLY.includes('ov-'+sc.k));
+    if(mine.length){const b=await ovOpen(cell,'g378k-signed',null,{pro:true});let ok=true;try{await P.states['setup'](b);await b.settle(500);}catch(e){ok=false;L.note('TC-LY24k '+cell.tag+' New game not reached: '+String(e&&e.message||e).split('\n')[0]);}
+      const n=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/^(\u{1F465} Friends|\u{1F4CD} Play nearby|\u{1F3C6} Tournaments)$/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1).length);
+      L.say(ok&&n===3,'TC-LY24k '+cell.tag+' signed-in DENOMINATOR signed in on the stand-in, New game shows the three tiles these screens open from ('+n+' of 3)',{n});
+      for(const sc of mine)await ovCheck(b,cell,sc);
+      await b.close();}}
 },'378-one-header-pattern');
