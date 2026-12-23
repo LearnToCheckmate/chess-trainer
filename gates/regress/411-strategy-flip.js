@@ -11,7 +11,10 @@
 //  TC-TS4d the board did not move or resize on the tap, nor between the tabs, and the idea's text did not change.
 //  TC-TS4e the count row did not move between the tabs, and the icon row kept its height (44).
 //  TC-TS4f the flip holds on the next idea, and a second tap turns it back to the first reading.
-//  TC-TS4g Previous and Next under 330 of column are triangles only, as TS3 built them (words drawn from 330).
+//  TC-TS4g the count row is three buttons - Previous idea, 'Idea 1 of N, <title>: choose an idea', Next idea - each 44 tall, at least 44 wide and none
+//          overlapping, and sideways Previous and Next under 330 of column are triangles only, as TS3 built them (words drawn from 330).
+//          RE-KEYED batch 18 #557 B8 (LY21's gap 2, the app audit of 23 Dec 2026): it asked for exactly TWO buttons, because Strategy's count was plain
+//          words; the count is a button that opens the idea list now, as Tactics' count opens the motif list (gate 430 taps it). Nothing else moved.
 // CONTROL-RECORD: f4d26a69 2026-12-21 total=33 red=12 scope=trial:6ff0dee2729b how=THE TREE BEFORE (HEAD~1 chess.jsx, no Strategy Flip): TC-TS4b x4 (no Flip button on Strategy), c x4 (the board cannot turn), f x4 (the flip cannot hold or turn back) at all four sizes; a, d, e, g and zero-errors green; the TS4 tree (trial e811073818f3) 33/0
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G411_GEOS||'kunal761,se,w761h375,w568h320').split(',');
@@ -22,7 +25,7 @@ const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;co
   const lab=e=>e?[...e.querySelectorAll('span')].filter(s=>/^[a-h1-8]$/.test((s.innerText||'').trim())).map(s=>(s.innerText||'').trim()).join(''):null;
   const row=q('tactics-row'),crow=q('tactics-count-row');
   const btns=el=>el?[...el.querySelectorAll('button')].filter(vis).map(b=>({a:b.getAttribute('aria-label')||'',txt:(b.innerText||'').trim(),...R(b)})):[];
-  const navs=[...document.querySelectorAll('[data-ct="strat-prev"],[data-ct="strat-next"],[data-ct="tactics-prev"],[data-ct="tactics-next"]')].filter(vis);   // 320x568 is short (under 700): the count row is not drawn and Previous and Next are in the top row
+  const navs=[...document.querySelectorAll('[data-ct="strat-prev"],[data-ct="strat-next"],[data-ct="tactics-prev"],[data-ct="tactics-next"]')].filter(vis);   // a tree that draws no count row (320x568 before LY24's short-phone part) gives the top row's Previous and Next: two buttons, so TC-TS4g is red there
   const flips=[...document.querySelectorAll('[data-ct="tactics-flip"]')].filter(vis);
   const txt=q('tactics-strat-text')||q('tactics-idea');
   return {vw:innerWidth,vh:innerHeight,board:R(g),n:sq.length,first:lab(sq[0]),last:lab(sq[63]),firstHtml:sq[0]?sq[0].innerHTML.length+':'+(sq[0].querySelector('svg,img')?(sq[0].querySelector('svg,img').outerHTML.length):0):null,
@@ -57,10 +60,10 @@ L.run(async()=>{
     // (f) the flip holds on the next idea, a second tap turns it back
     {const ok=s2.first&&s2.first.includes('1')&&s2.last&&s2.last.includes('a')&&s3.first===s0.first&&s3.last===s0.last&&s3.firstHtml!==s2.firstHtml;
       L.say(ok,P+'TC-TS4f the flip holds on the next idea (first "'+s2.first+'", last "'+s2.last+'") and a second tap turns it back ("'+s3.first+'", "'+s3.last+'")',{s2:[s2.first,s2.last],s3:[s3.first,s3.last]});}
-    // (g) the triangles under 330 are untouched (where the count row is not drawn, the top row's Previous and Next are read)
-    {const c=s0.crowBtns;const words=!!s0.col&&s0.col.w>=330;const sideways=s0.vw>s0.vh;
-      const ok=c.length===2&&c[0].a==='Previous idea'&&c[1].a==='Next idea'&&c.every(x=>Math.abs(x.h-44)<=0.5&&x.w>=43.5)&&(!sideways||(words?(/Previous/.test(c[0].txt)&&/Next/.test(c[1].txt)):(c[0].txt===''&&c[1].txt==='')));
-      L.say(ok,P+'TC-TS4g Previous and Next ['+c.map(x=>x.a+' "'+x.txt+'" '+x.w+'x'+x.h).join(', ')+'], column '+(s0.col&&s0.col.w)+(sideways?' - words '+(words?'drawn':'not drawn'):' (upright)'),c);}
+    // (g) the count row is three buttons, none overlapping, and the triangles under 330 are untouched
+    {const c=s0.crowBtns;const words=!!s0.col&&s0.col.w>=330;const sideways=s0.vw>s0.vh;const over=c.some((x,i)=>i>0&&x.l<c[i-1].l+c[i-1].w-0.5);
+      const ok=c.length===3&&c[0].a==='Previous idea'&&/^Idea 1 of \d+, .+: choose an idea$/.test(c[1].a)&&c[2].a==='Next idea'&&c.every(x=>Math.abs(x.h-44)<=0.5&&x.w>=43.5)&&!over&&(!sideways||(words?(/Previous/.test(c[0].txt)&&/Next/.test(c[2].txt)):(c[0].txt===''&&c[2].txt==='')));
+      L.say(ok,P+'TC-TS4g the count row is '+c.length+' buttons ['+c.map(x=>x.a+' "'+x.txt.replace(/\s+/g,' ')+'" '+x.w+'x'+x.h).join(', ')+']'+(over?' OVERLAPPING':'')+', column '+(s0.col&&s0.col.w)+(sideways?' - words '+(words?'drawn':'not drawn')+' on Previous and Next':' (upright)'),c);}
     L.say(b.errs.length===0,P+'TC-TS4 zero app errors',b.errs.slice(0,3));
     await b.close();}
   L.done();
