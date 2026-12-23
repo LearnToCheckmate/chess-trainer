@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5008a5e..ab07702 100644
+index 0fb4a65..84cf7e6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5004,7 +5004,7 @@ const revTen=(v)=>Math.max(-1000,Math.min(1000,v));   // ten pawns ahead counts
+@@ -5065,7 +5065,7 @@ const revTen=(v)=>Math.max(-1000,Math.min(1000,v));   // ten pawns ahead counts
  /* what the deeper answers take off the swing of ply k, in centipawns */
  function revOff(res,X,k,got){const q=revAfter(X.F,X.N,k),s=res.positions[k].turn==='w'?1:-1,x=X.P[k],d=(b,a)=>s*(revTen(b)-revTen(a));return d(x.bf,x.af)-d(got[k]?got[k][0]:x.bf,got[q]?got[q][0]:x.af);}
  function revAgainAsk(res,X,grade,got){const i=[],p=new Set(),N=X.N,cl=revTen,mate=(v)=>Math.abs(v)>=90000;
