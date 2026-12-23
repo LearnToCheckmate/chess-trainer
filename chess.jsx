@@ -20117,7 +20117,7 @@ function AppMain(){
             <div style={{textAlign:'right'}}><div style={{fontSize:'clamp(14px,3.2vw,17px)',fontWeight:800,color:'var(--ac2)'}}>🔥 {pzStreak}</div><div style={{fontSize:'clamp(12px,1.7vw,12px)',color:'rgba(255,255,255,.58)'}}>best {pzBest}</div></div>
           </div>
           <div style={{marginTop:10}}>
-            <div style={{display:'flex',justifyContent:'space-between',fontSize:'clamp(12.5px,2vw,12.5px)',color:'rgba(255,255,255,.55)',marginBottom:3}}><span>📅 {_d3.done?"Today's 3 done!":'Today' /* PZ16: Home's day - its lesson and two puzzles; it was Puzzle goal, N / 5 */}{_d3.streak>0?<span style={{color:'var(--ac2)',fontWeight:700}}> · {_d3.streak}-day streak</span>:null}</span><span>{_d3.n} of 3</span></div>
+            <div style={{display:'flex',justifyContent:'space-between',fontSize:'clamp(12.5px,2vw,12.5px)',color:'rgba(255,255,255,.55)',marginBottom:3}}><span>📅 {_d3.done?'Today done!':'Today' /* PZ16: Home's day - its lesson and two puzzles; it was Puzzle goal, N / 5 */}{_d3.streak>0?<span style={{color:'var(--ac2)',fontWeight:700}}> · {_d3.streak}-day streak</span>:null}</span><span>{_d3.n} of 3</span></div>
             <div style={{width:'100%',height:8,background:'rgba(255,255,255,.1)',borderRadius:5,overflow:'hidden'}}><div style={{width:(_d3.n/3*100)+'%',height:'100%',background:_d3.done?'#6fc47a':'#f0a24e',borderRadius:5,transition:'width .3s'}}/></div>
           </div>
           <button onClick={()=>pzEnterBrowse(pzNextInTier(pzSolvedMap,active),active)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:12,fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)'}}>{total===0?'Start training':'Train next puzzle'}</button>
