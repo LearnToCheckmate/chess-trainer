@@ -131,7 +131,14 @@ L.run(async()=>{
       recording's numbers: 174109203248 16.Bd4 (6.25, Obaidnazari's), 174109203248 26.Be2 (5.14, Obaidnazari's) and 173899498196 21.R1xb6
       (4.36, his). Nothing arrives, and 10...Bxa2 and 17...Qf5 stay. */
    const DROP_A=['174109203248 16.Bd4','174109203248 26.Be2','173899498196 21.R1xb6'];
-   L.say(K.rows.length===18&&!has1('174150686016 7...Nxe5')&&!has1('996009534 36.Bh6+')&&has1('174109203248 10...Bxa2')&&has1('174188369534 17...Qf5')&&DROP_A.every(d=>!has1(d+' ')),'TC-R490f his games: 18 Brilliants under rule A (21 at clause A 8.2096): 16.Bd4, 26.Be2 and 21.R1xb6 leave at the Excellent line, 7...Nxe5 and 36.Bh6+ stay out, 10...Bxa2 and 17...Qf5 stay in',K.rows);}
+   /* RE-PINNED BR14 (batch 18, Kunal's Desk 262 answer of about 10am ET Wed 23 Dec 2026, option 1: a move that only offers a trade is not
+      Brilliant): 9, measured by gates/measure-brilliant-554.js on this tree against the tree before (chess.jsx 56bf6c6ac25e, 18). Nine leave,
+      every one on the swap test (a piece LEFT where it can be taken, and as much comes back through a capture the move set up, the piece the
+      move took counted): each was read on the board (claude/agents/BR14-a-trade-is-not-brilliant-557.md). 10...Bxa2, which the capture pricing
+      had brought in at #554, is one of them: a bishop left for a bishop, with a pawn on top. Nothing arrives, and 17...Qf5 stays. */
+   const TRADES=['180022403422 9.Bxf6','1028125854 14.Nxe5','174422119718 31.Bd5','174360652272 14...Qg2','174163160162 17...Bf5','174143105562 22.Qh6','174109203248 10...Bxa2','174055211202 27...Qxc3','174016896342 23.Rad1'];
+   L.say(K.rows.length===9&&!has1('174150686016 7...Nxe5')&&!has1('996009534 36.Bh6+')&&has1('174188369534 17...Qf5')&&DROP_A.every(d=>!has1(d+' ')),'TC-R490f his games: 9 Brilliants with the two trade tests (18 under rule A without them): 16.Bd4, 26.Be2 and 21.R1xb6 stay out at the Excellent line, 7...Nxe5 and 36.Bh6+ stay out, 17...Qf5 stays in ('+K.rows.length+')',K.rows);
+   L.say(TRADES.every(d=>!has1(d+' ')),'TC-R490f and the nine moves of his games that only offered a trade are not Brilliant ('+(TRADES.filter(d=>has1(d+' ')).join(', ')||'none of the nine reads Brilliant')+')',K.rows);}
 
   // ── g. the famous games and the chess.com Brilliants: nothing lost by accident ─────────────────────────────────────────────
   {const Cc=await M.corpusC(false);const F=M.corpusF();
@@ -147,7 +154,10 @@ L.run(async()=>{
       by gates/measure-brilliant-554.js on this tree from the kept numbers. Seven leave at the Excellent line, four of them moves the games
       file explains (the shelf drops them: 50 of its 54 rows), and the reference moves all stay. */
    const goneA=['immortal 10.g4','immortal 19.e5','rubinstein 21...Qh4','adams 21.a4','boden 6.dxe5','nezhmetdinov 28.Bxf7+','petrosian-spassky 24.Rxf4'];
-   L.say(Cc.rows.length===77&&was.every(w=>Cc.rows.some(x=>x.indexOf(w+' ')===0))&&goneA.every(w=>!Cc.rows.some(x=>x.indexOf(w+' ')===0)),'TC-R490g the famous games: 77 Brilliants under rule A (84 at clause A 8.2096; the seven at the Excellent line gone, the reference moves all still there)',Cc.rows.length);
+   /* RE-PINNED BR14 (Desk 262, option 1): 75. Two leave on the swap test, neither of them a move the games file explains (the shelf keeps its
+      50 rows): Nezhmetdinov 24.f4 leaves the f1 rook and threatens as much, Petrosian-Spassky 15...e4 leaves the g4 knight the same way. */
+   const goneT=['nezhmetdinov 24.f4','petrosian-spassky 15...e4'];
+   L.say(Cc.rows.length===75&&was.every(w=>Cc.rows.some(x=>x.indexOf(w+' ')===0))&&goneA.concat(goneT).every(w=>!Cc.rows.some(x=>x.indexOf(w+' ')===0)),'TC-R490g the famous games: 75 Brilliants with the two trade tests (77 without them; Nezhmetdinov 24.f4 and Petrosian-Spassky 15...e4 gone, the reference moves all still there)',Cc.rows.length);
    L.say(Cc.rows.every(x=>!/CLAIM FAILS/.test(x)),'TC-R490g no famous-games Brilliant sentence fails the checker');
    L.say(BEFORE.games&&Object.values(BEFORE.games).reduce((s,x)=>s+x.brilliant.length,0)===Cc.rows.length,'TC-R490g the classics record (brilliancy-classics-measured.json) agrees with this tree\'s grade ('+Object.values(BEFORE.games||{}).reduce((s,x)=>s+x.brilliant.length,0)+')');}
   // ── h. 20.Nxg6 (his game, Chess.com Brilliant +7.87): jobs/review-missed-a-brilliant-that-chess-com-gives-2026-11-20 ─────────
