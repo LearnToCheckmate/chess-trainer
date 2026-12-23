@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 34df72c4..060118e6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7037,3 +7037,3 @@ function NotationTrainer({light,dark,land,safeB,onBack,onMenu}){
+     return()=>{on=false;cancelAnimationFrame(r1);cancelAnimationFrame(r2);window.removeEventListener('resize',fit);};},[land,safeB,tab]);
+-  const cap=land?LB:pb.cap;
++  const cap=Math.min(300,land?LB:pb.cap);
+   const nbRef=useRef(null);const nLab=useBoardLab(nbRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 8 at every size) */

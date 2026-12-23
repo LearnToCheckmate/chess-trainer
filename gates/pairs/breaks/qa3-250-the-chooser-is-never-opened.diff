@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8c85f7c1..17f59e42 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14325,5 +14325,5 @@ function AppMain(){
+     {at:8000,id:'DRL-3',bp:'b',l:'Practice your mistakes: the hint names this position\'s idea',fn:()=>{startMistakes();setTimeout(()=>_dom('[aria-label="Hint"]'),2500);}},
+     {at:23000,id:'DRL-5',l:'Next: Prev and Next sit clear of the tab bar',fn:()=>_dom('[data-ct="drill-next"]')},
+-    {at:30000,id:'DRL-6',l:'Your brilliant moves: the counter opens a chooser of card numbers',fn:()=>{startBrilliant();setTimeout(()=>_dom('[data-ct="drill-counter"]'),2000);}},
++    {at:30000,id:'DRL-6',l:'Your brilliant moves: the counter opens a chooser of card numbers',fn:()=>{startBrilliant();}},
+     {at:37000,id:'DRL-7',l:'The last number picked: that card is on the board',fn:()=>{const n=[...document.querySelectorAll('[data-ct="drill-pick-n"]')];if(n.length)n[n.length-1].click();}},
+     {at:43000,id:'DRL-8',bp:'b',l:'Show move: the explanation, and more shows all of it',fn:()=>{_dom('[aria-label="Show move"]');setTimeout(()=>_dom('[data-ct="pz-msg-more"]'),3000);}},

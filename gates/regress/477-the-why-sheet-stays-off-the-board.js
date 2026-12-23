@@ -27,7 +27,7 @@
 //   i  at the last move Next and Last are, and First and Previous are on; the same two buttons in the ... sheet
 //   j  the star is, in a game with no key moment, and not in the others
 //   k  the board stands where it was with the sheet closed, open and played out
-//   l  sideways: the bubble's sentence inside the bubble, and h and i in its row; 1280x800: h and i in its row
+//   l  sideways: the bubble's sentence inside the bubble, and h and i in its row; 1280x800: h, i and j in its row
 // THE INSTRUMENT finds what it reads by hooks older than this build (rev-grade-sheet, rev-playwhy, rev-engline, rev-ask-open, the buttons by their names), the scroller by its computed style
 // and the fades by what is painted, never by a hook the change added (#432).
 const L=require('../lib');
@@ -76,12 +76,12 @@ L.run(async()=>{
     // ── j. the star of a game with no key moment ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     const q0=await open(QUIET.pgn),m0=await rd();const bd=m0.board;
     L.say(!!q0&&q0.path==='cache'&&q0.plies===QUIET.plies,P+'TC-RV61 PRECONDITION the quiet game is open from its recorded review ('+(q0&&q0.path)+', '+(q0&&q0.plies)+' half moves)',q0);
-    if(!side&&!wide){await tap(m0.btns.star);const m1=await rd();const a=await ax();
+    if(!side){await tap(m0.btns.star);const m1=await rd();const a=await ax();
       L.say(has(m0,'star')&&m0.btns.star.n==='No key moments in this game'&&offs(m0,['star'])[0]&&m1.ply===m0.ply&&a['No key moments in this game']===true,P+'TC-RV61j in a game with no key moment the star is switched off: faded ('+(m0.btns.star&&m0.btns.star.op)+'), a tap changes nothing, and a screen reader is told so',{star:m0.btns.star,ply:[m0.ply,m1.ply],ax:a['No key moments in this game']});}
     // ── h, i. the two ends of a long game ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     const g5=await open(AG.pgn('g5-long-endgame')),N=g5&&g5.plies;const back=['First move','Previous move'],fwd=['Next move','Last move'];
     {const s0=await rd(),bk=back.filter(n=>has(s0,n)),fw=fwd.filter(n=>has(s0,n));const a0=await ax();for(const n of bk)await tap(s0.btns[n]);const s1=await rd();
-     L.say(!!s0&&s0.ply===0&&bk.length===(wide?1:2)&&offs(s0,bk).every(Boolean)&&ons(s0,fw)&&s1.ply===0&&bk.every(n=>a0[n]===true)&&fw.every(n=>a0[n]===false),P+'TC-RV61h at the start '+bk.map(n=>n.replace(' move','')).join(' and ')+' switched off - faded, a tap does nothing, said to a screen reader - and '+fw.map(n=>n.replace(' move','')).join(' and ')+' on ('+sayB(s0)+')',{ply:[s0.ply,s1.ply],btns:s0.btns,ax:bk.concat(fw).map(n=>[n,a0[n]])});
+     L.say(!!s0&&s0.ply===0&&bk.length===2&&fw.length===2&&offs(s0,bk).every(Boolean)&&ons(s0,fw)&&s1.ply===0&&bk.every(n=>a0[n]===true)&&fw.every(n=>a0[n]===false),P+'TC-RV61h at the start '+bk.map(n=>n.replace(' move','')).join(' and ')+' switched off - faded, a tap does nothing, said to a screen reader - and '+fw.map(n=>n.replace(' move','')).join(' and ')+' on ('+sayB(s0)+')',{ply:[s0.ply,s1.ply],btns:s0.btns,ax:bk.concat(fw).map(n=>[n,a0[n]])});
      if(has(s0,'star'))L.say(ons(s0,['star']),P+'TC-RV61j (must still) with key moments the star is on ('+s0.btns.star.n+')',s0.btns.star);
      if(wide){await b.page.keyboard.press('ArrowRight');await b.settle(500);}else await RV.goPly(b,1);const s2=await rd();L.say(s2.ply===1&&ons(s2,bk.concat(fw)),P+'TC-RV61h one move in, all of them are on ('+sayB(s2)+')',s2.btns);
      if(wide)await RV.navTap(b,'Last move');else await RV.goPly(b,N);await b.settle(400);const e0=await rd(),a1=await ax();for(const n of fw)await tap(e0.btns[n]);const e1=await rd();
