@@ -28,6 +28,7 @@
 //           equals the board of a review with ONE game in progress (no tag).
 // TC-R427g  THE TAG FITS THE TOP BAR: it sits after the name's ink and before the bar's next control, inside the bar, on one line, its text
 //           whole; the bar is as tall as with one game in progress (no tag); the name still shows (whole, or cut with an ellipsis).
+// (2) reads the strip's scroll WHILE the finger is down: once it lifts the app brings the strip back to the move he is on, as it did before this build.
 // TC-R427h  THE OTHER GESTURES KEEP THEIR OWN JOB AND NEVER CHANGE GAME: (1) a step tap (Previous move) steps one ply; (2) a sideways touch
 //           drag along the move strip scrolls the strip; (3) a touch on the graph jumps to that move, and a sideways drag along it changes no
 //           game; (4) a line card's bubble opens, a sideways drag across it changes no game and its close closes it; (5) on the analysis
@@ -87,8 +88,8 @@ const until=async(b,fn,ms,step)=>{const t0=Date.now();for(;;){const r=await read
 const same=(a,c)=>!!a&&!!c&&Math.abs(a.l-c.l)<0.5&&Math.abs(a.t-c.t)<0.5&&Math.abs(a.w-c.w)<0.5&&Math.abs(a.h-c.h)<0.5;
 const rs=(x)=>x?(x.l+','+x.t+' '+x.w+'x'+x.h):'?';
 // a real touch: down at (x0,y0), twelve moves, up at (x1,y1)
-const touch=async(b,cdp,x0,y0,x1,y1)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y:y0}]});
-  for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*(i/12),y:y0+(y1-y0)*(i/12)}]});await b.page.waitForTimeout(16);}
+const touch=async(b,cdp,x0,y0,x1,y1,each)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y:y0}]});
+  for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*(i/12),y:y0+(y1-y0)*(i/12)}]});await b.page.waitForTimeout(16);if(each)await each(i);}
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
 // a swipe across the board: from three quarters of its width to one quarter (left, the next game) or the other way, along its middle
 const swipe=async(b,cdp,dir)=>{const r=await read(b);const bd=r.board;if(!bd)return false;const y=bd.t+bd.h*0.5+3;const xa=bd.l+bd.w*0.75,xb=bd.l+bd.w*0.25;
@@ -126,9 +127,9 @@ async function run(geo){const T=geo+' TC-R427';const boards=[];const note=(r)=>{
   // ---- A: the strip, the graph and the bubble; then his place on A is ply 23
   const a0=await read(b);let h2=null,h3=null,h4=null;
   if(a0.strip&&a0.strip.sw>a0.strip.cw+20){const s=a0.strip.rect;const y=s.t+s.h/2;await tapLabel(b,'First move');await tapLabel(b,'Next move');/* not at the start position, where the strip holds itself at its start */await b.settle(900);const s00=await read(b);
-      await touch(b,cdp,s.l+s.w*0.8,y,s.l+s.w*0.2,y);await b.settle(900);const s1=note(await read(b));
-      h2={ok:gameOn(s1)==='A'&&s1.strip&&s1.strip.sl>s00.strip.sl+20&&JSON.stringify(s1.atPly)===JSON.stringify(s00.atPly),from:s00.strip.sl,to:s1.strip?s1.strip.sl:null,at:s1.atPly,who:who(s1),sw:a0.strip.sw,cw:a0.strip.cw};}
-  if(h2)L.say(h2.ok,T+'h2 a sideways drag along the move strip scrolls the strip and stays on the game: its scroll went '+h2.from+' -> '+h2.to+' (of '+(h2.sw-h2.cw)+'), the position still '+(h2.at||[]).join('/')+', the bars still '+h2.who,h2);
+      let mx=s00.strip.sl;await touch(b,cdp,s.l+s.w*0.8,y,s.l+s.w*0.2,y,async(i)=>{if(i%3===0){const v=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-mstrip]')].find(x=>x.getBoundingClientRect().width>0);return e?e.scrollLeft:0;});if(v>mx)mx=v;}});await b.settle(900);const s1=note(await read(b));
+      h2={ok:gameOn(s1)==='A'&&s1.strip&&mx>s00.strip.sl+20&&JSON.stringify(s1.atPly)===JSON.stringify(s00.atPly),from:s00.strip.sl,to:Math.round(mx),rest:s1.strip?s1.strip.sl:null,at:s1.atPly,who:who(s1),sw:a0.strip.sw,cw:a0.strip.cw};}
+  if(h2)L.say(h2.ok,T+'h2 a sideways drag along the move strip scrolls the strip and stays on the game: under the finger its scroll went '+h2.from+' -> '+h2.to+' (of '+(h2.sw-h2.cw)+'; the strip then goes back to the move he is on, '+h2.rest+'), the position still '+(h2.at||[]).join('/')+', the bars still '+h2.who,h2);
   else L.say(false,T+'h2 the move strip does not overflow here, so its scroll could not be driven (reported, not credited)',{strip:a0.strip});
   const g0=await read(b);
   if(g0.graph){const gr=g0.graph;await b.page.touchscreen.tap(gr.l+gr.w*0.5,gr.t+gr.h/2);await b.settle(700);const g1=note(await read(b));
@@ -138,7 +139,7 @@ async function run(geo){const T=geo+' TC-R427';const boards=[];const note=(r)=>{
   else L.note(T+'h3 NOT RUN at '+geo+': no graph is drawn on this move screen (it lives in the More sheet here), so there is no graph touch to clash with');
   // the bubble: a line card opened at a middle move
   await tapLabel(b,'Last move');for(let i=0;i<6;i++)await tapLabel(b,'Previous move');
-  const cw=await (async()=>{const t0=Date.now();for(;;){const n=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(e=>e.getBoundingClientRect().width>0).length);if(n>=1)return true;if(Date.now()-t0>30000)return false;await b.settle(400);}})();
+  const cw=await (async()=>{const t0=Date.now();for(;;){const n=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(e=>e.getBoundingClientRect().width>0).length);if(n>=3){await b.settle(2500);return true;}if(Date.now()-t0>30000)return false;await b.settle(400);}})();
   if(cw){await b.page.locator('[data-ct="rev-line-card"]:visible').first().click();const wb=await until(b,r=>!!r.bub,8000,200);const k0=wb.r;
     if(wb.ok){const bu=k0.bub;const y=bu.t+Math.min(bu.h-6,Math.max(6,bu.h*0.6));await touch(b,cdp,bu.l+bu.w*0.75,y,bu.l+bu.w*0.2,y);await b.settle(1200);const k1=await read(b);
       const cl=b.page.locator('[data-ct="rev-line-bubble-close"]:visible');const hadClose=await cl.count();if(hadClose)await cl.first().click();await b.settle(500);const k2=await read(b);
