@@ -17162,6 +17162,8 @@ function AppMain(){
         const _sdC=_sdLn||_sdS||(_setSd&&vp.h-Math.max(8,safeFake?0:safeBot)-(devOn&&BUILD_INFO?14:0)<326);
         const _sdAsk=_setSd&&(!!scanAsk||(!!scanMsg&&!scanBusy)),_sdB=_setSd&&!_sdC&&!_sdAsk,_sdG=_setSd&&!_sdB?6:8,_sdR=_sdLn?3:2;
         const _sdAt=(c,r,st)=>_setSd?{gridColumn:c,gridRow:String(r),minWidth:0,...st}:null;
+        /* the right half's box. Upright, on a laptop and on the opponent screen there is none: the rows stay the sheet's own children, as they were */
+        const _sdHalf=(kids)=>(_setSd&&!botPick)?(<div className="scroll" style={_sdAt(2,_sdR+' / span 2',{marginTop:8,marginBottom:_sdG+2,paddingTop:(opponent==='computer'||(_sdC&&opponent==='online'))?0:16+_sdG /* no label of its own: its first control starts level with the first tiles */,minHeight:0,overflowX:'hidden',overflowY:'auto',display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',columnGap:_sdG,rowGap:_sdG,alignContent:'start'})}>{kids}</div>):kids;
         const setOpponent=(v)=>_setDraft({opponent:v}),setPColor=(v)=>_setDraft({pColor:v}),setTimeCtrl=(v)=>_setDraft({timeCtrl:v}),setCpuElo=(v)=>_setDraft({cpuElo:v}),setSelBot=(v)=>_setDraft({selBot:v});
         const timeCtrlRef={get current(){return timeCtrl;},set current(v){}};   /* writes go through setTimeCtrl above, which every write here pairs with */
         const setOnlineGame=()=>_setDraft({onlineReset:true}),setMyColor=()=>{},setOnlineErr=()=>{},setOnlineInfo=()=>{};   /* the Online tile's clean-up runs at Start (_applySetupDraft) */
@@ -17318,7 +17320,7 @@ function AppMain(){
           </div>
 
           </>)}
-          <div className={_setSd&&!botPick?'scroll':undefined} style={_setSd&&!botPick?_sdAt(2,_sdR+' / span 2',{marginTop:8,marginBottom:_sdG+2,paddingTop:(opponent==='computer'||(_sdC&&opponent==='online'))?0:16+_sdG /* no label of its own: its first control starts level with the first tiles */,minHeight:0,overflowX:'hidden',overflowY:'auto',display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',columnGap:_sdG,rowGap:_sdG,alignContent:'start'}):{display:'contents'}}>{/* batch 18 LY27 */}
+          {_sdHalf(<>{/* batch 18 LY27 */}
           {opponent==='computer'&&botPick&&(<div className={_setSd?'scroll':undefined} style={_setSd?_sdAt('1 / -1',_sdR+' / span 2',{marginTop:8,marginBottom:12,minHeight:0,overflowX:'hidden',overflowY:'auto'}):_sg(1)}>
             <div style={{position:'relative',...(_setSd?{minHeight:'100%',display:'grid'}:null)}}>
             <div ref={botRowRef} onScroll={_botMeasure} data-ct="bot-row" style={{display:'flex',flexWrap:_setSd?'nowrap':'wrap',justifyContent:'center',gap:_setSd?_sdG:10,paddingBottom:_setSd?0:6}}>
@@ -17378,18 +17380,18 @@ function AppMain(){
             <div style={{fontSize:'clamp(12px,2vw,12px)',color:'rgba(255,255,255,.62)',marginTop:_setSd?4-_sdG:6,...(_setSd?{gridColumn:'1 / -1'}:null)}}>3+1 means 3 minutes, plus 1 second a move</div>
           </div>);})()}
           {opponent==='computer'&&botPick&&(<div style={{marginTop:0,..._sg(2),..._sdAt(1,_sdR+2)}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:_setSd?0:4,...(_setSd?{lineHeight:'14px'}:null)}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:_setSd?12:4 /* sideways the slider's handle, 44 to a finger (LY31), has its 44 to itself: 12 over its line and 12 under */,...(_setSd?{lineHeight:'14px'}:null)}}>
               <span style={{...SEC_LABEL}}>Strength</span>
               <span style={{fontSize:'clamp(14px,2.8vw,14px)',color:'var(--ac2)',fontWeight:800}}>≈ {cpuElo} Elo</span>
             </div>
-            <div style={_setSd?{padding:'12px 0'}:null} /* sideways the handle's 44 has a row of its own (LY31) */><StrengthRange value={cpuElo} z={_sw2?setupFit.z:1} onChange={v=>{setCpuElo(v);setSelBot(botForElo(v)?botForElo(v).id:null);}}/></div>
-            <div style={{display:'flex',justifyContent:'space-between',fontSize:12,lineHeight:'10px' /* #553 q23 part 2a (his pick A, 12px minimum): was 8; its 10px line box kept so the sheet does not grow */,color:'rgba(255,255,255,.62)'}}><span>Beginner</span><span>Club</span><span>Strong</span></div>
+            <StrengthRange value={cpuElo} z={_sw2?setupFit.z:1} onChange={v=>{setCpuElo(v);setSelBot(botForElo(v)?botForElo(v).id:null);}}/>
+            <div style={{display:'flex',justifyContent:'space-between',...(_setSd?{marginTop:12}:null),fontSize:12,lineHeight:'10px' /* #553 q23 part 2a (his pick A, 12px minimum): was 8; its 10px line box kept so the sheet does not grow */,color:'rgba(255,255,255,.62)'}}><span>Beginner</span><span>Club</span><span>Strong</span></div>
           </div>)}
 
           {opponent==='online'&&!botPick&&(<div style={_setSd?{gridColumn:'1 / -1',marginTop:2}:_sg(2)}>
             <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen. You need to sign in with Google first.</div>
           </div>)}
-          </div>
+          </>)}
 
           {/* #466: THE COMMITTER. `setupFromFEN` becomes a game here and nowhere else, so this is the one place
               that has to refuse. It reads `setupBlocked`, the SAME expression the note above reads, so the two
