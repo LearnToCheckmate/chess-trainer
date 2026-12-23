@@ -7,8 +7,8 @@
 //   TC-LS-054 (node, no browser) the net test itself, read out of chess.jsx by declaration: a stalemate and a piece the lone king
 //             can take are refused without an engine; the engine verdict refuses a mate distance that rises by 3 or more, a mate
 //             lost once it was 5 or fewer, and a position no longer winning, and accepts the slack Stockfish's own mating play
-//             needs (a rise of 1 or 2). lessons.js: the lessons that carry defender:'free' are exactly the ones named in FREE below (Two Bishops Mate alone until
-//             LS17, #557: his pick A on question 264 gives the four other mates the same king, one at a time; each has its own gate, 458 to 461).
+//             needs (a rise of 1 or 2). lessons.js: the lessons whose king picks its own replies are exactly the ones named in FREE and EXACT below - Two Bishops
+//             Mate from the engine, and since LS17 (#557, his pick A on question 264) the four other mates from an exact table, each with its own gate, 458 to 461.
 //   TC-LS-055 (browser, THE LESSON THREE's sizes 375x761 / 320x568 / 390x844 - read by width and height from L.GEOS, never by
 //             name) practice from an OFF-BOOK first move (Bc4+, which the scripted format refused as "isn't the line") is
 //             accepted, the defender answers with a legal move of its own, at least one of its replies differs from the
@@ -40,13 +40,13 @@
 // CONTROL-RECORD: ff9e2136 2026-12-10 total=100 red=6 scope=trial:974f78e0e8b9 how=#555 B2, THE TREE BEFORE the board-always-as-big-as-it-can-be change (e96a3dde's chess.jsx, the commit before 6a0b9ce6; Lesson N of M row still above the text box at 320x568) on the se re-key: TC-LS-055 se board top (169, not 144.1) and text box (75, not 94.1) red at all three moments; the head (trial 4fa2063595df) 100/0
 // CONTROL-RECORD: 650f04d7 2026-12-14 total=103 red=3 scope=trial:1d45d879032d how=batch 17 B6 LS5 Two Bishops stages (CT_SRC the mutant's chess.jsx): stageNext returns K, so no stage ever closes - TC-LS-080 red at all three sizes (the gate's corner reached, no 'Stage 1 done' note). The fix trial 50464c459838 is 103 pass 0 fail
 // CONTROL-RECORD: 0b7517de 2026-12-16 total=103 red=9 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) TC-LS-055 (the practice buttons Hints, Try again, Flip board in that order) red at kunal761, se and 390 at practice move 1, after the first exchange and at the mate. Trial 35612533357e 103/0
-// CONTROL-RECORD: 58a74c86 2026-12-23 total=17 red=1 scope=env:CT_G84_UNIT=1 how=#557 LS17 B9, THE TREE BEFORE for the re-keyed line: CT_LESSONS=03f5f867's lessons.js, where Two-Rook Checkmate still plays one fixed line - TC-LS-054's list of lessons with a free defender red (it finds Two Bishops Mate alone); this tree 17/0
+// CONTROL-RECORD: 08bc79b5 2026-12-23 total=17 red=1 scope=env:CT_G84_UNIT=1 how=#557 LS17 B9, THE TREE BEFORE for the re-keyed line: CT_LESSONS=03f5f867's lessons.js, where the four other mates still play one fixed line - TC-LS-054's list of lessons whose king picks its own replies red (it finds Two Bishops Mate alone); this tree 17/0
 'use strict';
 const L=require('../lib');
 const D=require('../drive/lesson');
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','..');
-const FREE=['Two Bishops Mate','Two-Rook Checkmate','King & Queen Mate','Rook & Knight Mate'];   // the lessons whose king picks its own replies (LS17 adds the four other mates one at a time)
+const FREE=['Two Bishops Mate'],EXACT=['King & Queen Mate','Two-Rook Checkmate','Rook & Knight Mate','Bishop & Knight Mate'];   // the lessons whose king picks its own replies: from the engine, and since LS17 from an exact table
 
 // ── the net test, read out of chess.jsx by declaration (control: CT_SRC) ──────────────────────────────────────────
 function freeHelpers(){
@@ -207,9 +207,9 @@ L.run(async()=>{
     L.say(!!fb&&uciOf(E,fb)==='f8e7','TC-LS-054 with no engine the defender king steps toward the centre (Kf8 -> Ke7)',fb&&uciOf(E,fb));
   }
   {const LP=process.env.CT_LESSONS||path.join(ROOT,'lessons.js');let C=null;try{const ctx={};new Function('window',fs.readFileSync(LP,'utf8'))(ctx);C=ctx.CTLESSONS;}catch(e){C=null;}
-   const all=C?[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]):[];const free=all.filter(o=>o&&o.defender!=null).map(o=>o.name+'='+o.defender);
+   const all=C?[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]):[];const free=all.filter(o=>o&&o.defender!=null).map(o=>o.name+'='+o.defender),want=FREE.map(n=>n+'=free').concat(EXACT.map(n=>n+'=exact'));   /* 'exact' kings answer from a table and not from the engine: gates 458 to 461 */
    L.say(all.length>100,'TC-LS-054 PRECONDITION lessons.js loads ('+all.length+' lessons)');
-   L.say(free.length===FREE.length&&FREE.every(n=>free.includes(n+'=free')),'TC-LS-054 the lessons with a free defender are exactly '+FREE.join(', ')+', and no other lesson changes format',free);}
+   L.say(free.length===want.length&&want.every(n=>free.includes(n)),'TC-LS-054 the engine gives the king its replies in '+FREE.join(', ')+' alone, an exact table in '+EXACT.join(', ')+', and no other lesson changes format',free);}
 
   if(process.env.CT_G84_UNIT==='1'){L.note('CT_G84_UNIT=1: the node half only (TC-LS-054); no browser line was run');L.done();return;}
   // ════════ TC-LS-055: a flawless off-book run to mate, at THE LESSON THREE's three sizes ════════

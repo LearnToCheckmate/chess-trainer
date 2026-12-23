@@ -101,6 +101,9 @@ async function toList(b){
 // same bar gate 20's TC-R238a holds its own share to. A gate that never calls it, and any gate run alone with an empty cache,
 // analyses from nothing exactly as before. Do NOT turn it on for a launch whose subject is the analysis itself (its timing,
 // its workers, its progress line): there the fresh pass IS the case. Each import says which it took in a note line.
+// ONE BROWSER LEFT OUT [batch 18 QA3]: a launched browser with b._ctFreshAnalysis set true is never seeded and its analysis is not
+// kept, whatever the switch says - for a gate that drives two browsers at once (gates/drive/stage.js, width 2), where the
+// process-wide switch cannot be turned off for one launch without turning it off for the launch beside it.
 const _crypto=require('crypto'),_fs=require('fs'),_path=require('path');
 const _shareDir=_path.join(__dirname,'..','logs','analysis-cache');const _shareMem=new Map();let _shareOn=false;
 function shareAnalysis(on){_shareOn=on!==false;}
@@ -119,7 +122,7 @@ async function importPgn(b,pgn,timeout){
   const isOpera=pgn===PGN_OPERA;
   if(isOpera&&_operaBlack)pgn=pgn.replace('[Black "DukeKarlCountIsouard99"]','[Black "'+_operaBlack+'"]');
   let sk=null,seeded=false,before=null;
-  if(_shareOn&&b.bundleMd5){sk=await _shareKey(b,pgn);const v=_shareGet(sk);
+  if(_shareOn&&b.bundleMd5&&!b._ctFreshAnalysis){sk=await _shareKey(b,pgn);const v=_shareGet(sk);
     before=await b.page.evaluate(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{});}catch(e){return [];}});
     if(v&&!before.includes(v.key)){seeded=await b.page.evaluate((v)=>{try{const all=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{};all[v.key]=Object.assign({},v.entry,{at:Date.now()});localStorage.setItem('ct_evalcache',JSON.stringify(all));return true;}catch(e){return false;}},v);}}
   await openAdd(b);
@@ -149,8 +152,11 @@ async function ensureReview(b,which){
 async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"],[data-ct="rev-side-slot"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}
 // #550 a21: the streamlined review's toolbar is Back, Analyze, Key move, Forward - First move and Last move live in the more sheet
 // (data-ct rev-sheet-nav). A visible titled button is tapped where there is one; otherwise the sheet is opened and its button tapped.
-async function navTap(b,title){const v=b.page.locator('button[title="'+title+'"]:visible');if(await v.count()){await v.last().click();return;}
-  await b.tapCt('rev-more',400);await b.page.locator('[data-ct="rev-sheet-nav"] button[title="'+title+'"]').click();}
+// batch 18 RV61: First at the start and Last at the last move are switched off (disabled), and a click waits for a disabled button until it times out: the position asked for is the one on
+// screen then, so nothing is tapped.
+async function navTap(b,title){const off=(p)=>b.page.evaluate(([p,t])=>{const e=[...document.querySelectorAll(p+'button[title="'+t+'"]')].filter(x=>x.getClientRects().length).pop();return !!(e&&e.disabled);},[p,title]);
+  const v=b.page.locator('button[title="'+title+'"]:visible');if(await v.count()){if(await off(''))return;await v.last().click();return;}
+  await b.tapCt('rev-more',400);const s='[data-ct="rev-sheet-nav"] ';if(await off(s)){await closeSheet(b);return;}await b.page.locator(s+'button[title="'+title+'"]').click();}
 // ply n of the current review: 0 = first, the strip's n-th move span otherwise (title buttons for first/last)
 // #554 q19 C: a gate that reads the move's grade row, its explanation, the engine line or the best-move chips (all in the grade sheet on an
 // upright phone now) calls keepGradeOpen(true) once; goPly and startReview then leave that sheet up after they land. Off by default, so a gate

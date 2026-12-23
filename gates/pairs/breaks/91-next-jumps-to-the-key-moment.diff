@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3f3f52d..dd854e3 100644
+index efcfbe2..7dacb7f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18947,5 +18947,5 @@ function AppMain(){
+@@ -19197,5 +19197,5 @@ function AppMain(){
              {_revFlip&&<FootBtn ct="rev-flip" onClick={()=>setFlip(f=>!f)} label="Flip board" wide={wide} thin={_thin} h={landRev?44:undefined} flex="1 1 0" minW={0}><RowIcon name="flip" size={20.41} k={REV_INK_K.flip} /* 20 of box after ROW_ICON_K.flip 0.98: the row's one glyph height (gate 26 TC-INV-02a/03) */ /></FootBtn>}{/* batch 17 LY20: Flip, the app's own flip icon, between Analyze and the forward arrows */}
              {_whyRow&&<FootBtn ct="rev-why-graph" onClick={()=>setRevWhyGraph(v=>!v)} label={_whyGraph?'Show the explanation':'Show the graph while the explanation is coming'} hot={_whyGraph} wide={wide} thin={_thin} flex="1 1 0" minW={0}><AppIcon name="graph" size={20} sw={2.2}/></FootBtn>}{/* #554 item 106: the graph button, there only while the explanation is coming */}
--            {cb(<StepArrow size={20} dir="right" k={REV_INK_K.step}/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move')}
-+            {cb(<StepArrow size={20} dir="right" k={REV_INK_K.step}/>,()=>jumpKey(1),0,false,'Next move')}
-             {cb(<StepEnd size={20} dir="right" k={REV_INK_K.end}/>,()=>{setRevAuto(false);setPly(review.plies.length);},0,false,'Last move')}
-             {rev7Side&&sideW>=7*44+7*7+42&&_count}{/* RV63: beside seven buttons the counter needs a column of 399; an iPad's 340 has the list, the move he is on marked in it */}
+-            {cb(<StepArrow size={20} dir="right" k={REV_INK_K.step}/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move',_atEnd)}
++            {cb(<StepArrow size={20} dir="right" k={REV_INK_K.step}/>,()=>jumpKey(1),0,false,'Next move',_atEnd)}
+             {cb(<StepEnd size={20} dir="right" k={REV_INK_K.end}/>,()=>{setRevAuto(false);setPly(review.plies.length);},0,false,'Last move',_atEnd)}
+             {rev7Room>=7*44+7*7+42&&_count}{/* RV63: beside seven buttons the counter needs a column of 399; an iPad's has the list, the move he is on marked in it */}

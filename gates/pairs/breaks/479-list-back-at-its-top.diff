@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2086d564..9b3dd92e 100644
+index 4f86b5bf..8fce8bc5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8372,5 +8372,5 @@ function AppMain(){
+@@ -8742,5 +8742,5 @@ function AppMain(){
    const libRowMark=(i)=>({transition:'background .5s, box-shadow .5s',...(libMark===i?{background:'rgba(var(--acr),.30)',boxShadow:'0 0 0 2px var(--ac2)'}:null)});
    useLayoutEffect(()=>{const was=libWasRef.current;libWasRef.current=openIdx;if(was==null||openIdx!==null)return;const P=libPlaceRef.current;libPlaceRef.current=null;const root=document.getElementById('root');
 -    if(!root||mode!=='learn'||homeScreen||newHereRef.current||!learnGroup)return;const at=(P&&P.g===learnGroup)?P:null;if(at)root.scrollTop=at.top;

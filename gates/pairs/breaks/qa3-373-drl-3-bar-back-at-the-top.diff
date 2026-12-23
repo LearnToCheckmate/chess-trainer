@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3777469e..71fd5962 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14101,5 +14101,5 @@ function AppMain(){
+    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);},
+    steps:[
+-    {at:8000,id:'DRL-3',bp:'b',l:'Practice your mistakes: the hint names this position\'s idea',fn:()=>{startMistakes();setTimeout(()=>_dom('[aria-label="Hint"]'),2500);}},
++    {at:8000,id:'DRL-3',l:'Practice your mistakes: the hint names this position\'s idea',fn:()=>{startMistakes();setTimeout(()=>_dom('[aria-label="Hint"]'),2500);}},
+     {at:23000,id:'DRL-5',l:'Next: Prev and Next sit clear of the tab bar',fn:()=>_dom('[data-ct="drill-next"]')},
+     {at:30000,id:'DRL-6',l:'Your brilliant moves: the counter opens a chooser of card numbers',fn:()=>{startBrilliant();setTimeout(()=>_dom('[data-ct="drill-counter"]'),2000);}},

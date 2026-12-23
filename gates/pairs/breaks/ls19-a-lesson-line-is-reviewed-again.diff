@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7e8cc2b..b253245 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10106,5 +10106,4 @@ function AppMain(){
+        waits in the kept record, its clocks held (PL10). Pass and Play and an online game review as they did. */
+     /* LS19: and from a lesson there is nothing to review - its line is the book's - so its board opens at once (analyseLesson), with its own way back */
+-    if(mode==='learn'&&openIdx!==null&&LIB[openIdx]){analyseLesson();return;}
+     const _kid=(mode==='play'&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;
+     importGame(s,{keptId:_kid,switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */

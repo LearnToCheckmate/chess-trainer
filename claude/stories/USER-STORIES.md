@@ -1813,17 +1813,18 @@ As a player practising the two-bishops mate, I play the method against a king th
 - The progress text counts my moves ("move 5") rather than out of a fixed total, and the line-length strip is not drawn. The lesson screen's sizes hold at 375x761, 320x568 and 390x844: board top 92, note box 75, footer 61, practice buttons 44, no page scroll. (TC-LS-055)
 - The other mate lessons with such a king are US-R278's; every other lesson plays its line as before. (TC-LS-054)
 
-### US-R278 In the other mate lessons the king picks its own replies too, and any move that keeps the win counts
-*Added in batch 18 (#557, builder seat B9), jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23 (LS17): Kunal's pick A on question 264, 23 Dec 2026 - "The king picks its own replies and any move that keeps the win is accepted, as in Two Bishops Mate." Until then King and Queen, Two-Rook, Rook and Knight, and Bishop and Knight each played one fixed line and refused every other move as "not the line", moves that mate just as fast included. It extends US-R107; each lesson has its own test.*
-As a player practising a mate, I win it my own way against a king that tries to get out, and I am stopped only when a move gives the win away.
-- Two-Rook Checkmate: a good move that is not the demo's is kept, for example 1.Ra5+. The king walks up to the rooks, so the demo shows what to do then: slide that rook to the far side of the same line. (TC-LS-458a, TC-LS-458e, TC-LS-458f)
-- A rook left where the king can take it is refused with "this mate needs both rooks", because one rook would still win; stalemate is refused as a draw. The board does not move. (TC-LS-458c, TC-LS-458d, TC-LS-458h)
-- No move that still wins is refused, however slow. With a queen, two rooks, or rook and knight every move that leaves nothing for the king to take and is not stalemate still wins, in every position there is; one that makes the mate much longer is kept, and the note says that the mate is further away. (TC-LS-458c, TC-LS-458f, TC-LS-459c, TC-LS-459f, TC-LS-460c, TC-LS-460f)
-- What the note says fits the board: the king's own reply, the demo's note only while the game is still the demo's, and the stage line when the king is shut in on the edge. (TC-LS-458g, TC-LS-459g, TC-LS-460g)
-- Following the hints alone mates, from the first move and after leaving the book. The More sheet shows what goes wrong: the king takes a rook. (TC-LS-458b, TC-LS-458i)
-- King & Queen Mate: the same, for example 1.Qd5+ is kept. A queen left where the king can take her, and stalemate, are refused with the reason. The plan says what the old one got wrong: a queen a knight's move from the corner is stalemate, and the More sheet shows it. (TC-LS-459a, TC-LS-459b, TC-LS-459d, TC-LS-459e, TC-LS-459h, TC-LS-459i)
-- Rook & Knight Mate: the same; 1.Rh6+, refused until #557, is kept. A knight left to the king reads "this mate needs both the rook and the knight" (the rook alone still wins), a rook left reads "the mate needs it", and the More sheet shows the draw that follows. (TC-LS-460a, TC-LS-460b, TC-LS-460e, TC-LS-460h, TC-LS-460i)
-- In every lesson with such a king, Two Bishops Mate too, a move after which the mate can no longer come within 50 moves is refused, with how far away the mate is and how many moves are left. (TC-LS-460d, TC-LS-460j)
+### US-R278 In the four other mate lessons the king picks its own replies too, and any move that keeps the win counts
+*Added in batch 18 (#557, builder seat B9), jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23 (LS17): Kunal's pick A on question 264, 23 Dec 2026 - "The king picks its own replies and any move that keeps the win is accepted, as in Two Bishops Mate." Until then King & Queen Mate, Two-Rook Checkmate, Rook & Knight Mate and Bishop & Knight Mate each played one fixed line and refused every other move as "not the line", moves that mate just as fast included. It extends US-R107; each lesson has its own test. Two Bishops Mate asks the engine; these four answer from an exact table of the ending, which the app works out when practice opens, because the engine could not see the mate with bishop and knight, kept moves that lose a piece with rook and knight, and lit hints the lesson then refused.*
+As a player practising a mate, I win it my own way against a king that defends as well as it can, and I am stopped only when a move gives the mate away.
+- Any move that keeps the mate is accepted, however slow: 1.Ra5+ with two rooks, 1.Qd5+ with the queen, 1.Rh6+ with rook and knight, 1.Kd4 with bishop and knight. The run ends in checkmate and counts as flawless. (TC-LS-458f, TC-LS-459f, TC-LS-460f, TC-LS-461f)
+- After every move the note names the king's answer and says how far the mate is, "Mate in 4 now", and what it was when the move brought it no nearer, "Mate in 5 now, it was 4". The demo's own notes show as long as I play the demo's moves; the king then gives the demo's answers. (TC-LS-458g, TC-LS-459g, TC-LS-460g, TC-LS-461g)
+- A move is refused only when it gives the mate away, and the reason is true: a piece left to the king, with what the mate needs ("this mate needs both rooks", because one rook would still win); stalemate; a move after which the king attacks two pieces and one is lost; and a move after which the mate can no longer come within 50 moves. The board does not move. (TC-LS-458h, TC-LS-458j, TC-LS-459h, TC-LS-460h, TC-LS-461h, TC-LS-461j)
+- A hint is always a quickest move and never one the lesson refuses; following the hints alone mates, from the first move and after leaving the book. (TC-LS-458d, TC-LS-458i, TC-LS-459d, TC-LS-459i, TC-LS-460d, TC-LS-460i, TC-LS-461d, TC-LS-461i)
+- What the lesson knows is right in every position of the four endings. (TC-LS-458c, TC-LS-459c, TC-LS-460c, TC-LS-461c)
+- With two pieces the table takes a second or so the first time practice opens; the note says "The king is getting ready" and the screen is never held. If it cannot be made, the lesson plays its one fixed line as before. A run I close and open again goes on where it was. (TC-LS-458e, TC-LS-459e, TC-LS-460e, TC-LS-461e, TC-LS-460j, TC-LS-461k, TC-LS-461l)
+- Each lesson says and shows what goes wrong in the More sheet: the king takes a rook, stalemate in the corner, the rook left hanging, the knight left hanging. (TC-LS-458b, TC-LS-459b, TC-LS-460b, TC-LS-461b)
+- Three demos changed. With two rooks the king walks up to them, and the demo shows what to do then: slide that rook to the far side of the same line. With rook and knight the demo is one move shorter. With bishop and knight the king defends as well as it can and runs for the wrong corner, and the demo drives it across, 22 moves. (TC-LS-458a, TC-LS-460a, TC-LS-461a)
+- King & Queen Mate's demo is unchanged; its plan says what the old one got wrong: a queen a knight's move from the corner is stalemate. (TC-LS-459a, TC-LS-459j)
 
 ### US-R80 Stepping back from a tier's first puzzle keeps me in my tier
 *Added #547, from jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28.*
@@ -1986,6 +1987,17 @@ As a player, a game I never moved in costs nothing, the moves are written the wa
 - If my time runs out before my first move the game is called off too, and the screen says why. (TC-PL14-03)
 - Castling that gives check or mate has its + or #, in the moves and in the copied game, and every other move is written as before. (TC-PL14-06)
 - After 1.e4 e5 and the knights out and back twice the draw comes after 5...Ng8, not a move later. (TC-PL14-07)
+### US-R300 Analyze this line opens the board at the lesson's move, and goes back to it
+*Added in batch 18 (#557, builder seat B11), jobs/analyze-from-a-lesson-with-a-way-back-2026-12-23. LS19: Kunal's answer B on question 267, 23 Dec 2026, from the app audit (A5-14) - "From a lesson, Analyze this line opens the move by move board straight on the current move, with no wait and no empty summary for a line that is all book. Its back arrow returns to the lesson at the same move."*
+As a player in the middle of a lesson, I can try a move of my own on the board and come back to the lesson where I was.
+- One tap opens Analysis on the position the lesson shows, with the moves that led to it, at once; there is no review of a line that is the book's. (TC-LS19-01, TC-LS19-04)
+- The arrow at the top left and the button in the row say Back to the lesson and go to it at the same move, in the walkthrough and in practice, upright and sideways. (TC-LS19-01, TC-LS19-02)
+- The book's answer that was on its way is not lost and not played twice. (TC-LS19-03)
+- Leaving the board for another game closes the lesson, as it did; opened again it is at the move where I left it. (TC-LS19-05)
+- A review I left working goes on behind the board, and I am told when it is ready once I am back at the lesson. (TC-LS19-06)
+- A solved drill card's analysis, the same board, is as it was. (TC-LS19-07)
+- In a lesson where the king answers for himself I come back to my own turn, and a mate I gave is still on the board. (TC-LS19-08)
+- When I close the lesson, the list is where I tapped its row, also after I analyzed. (TC-LS19-09)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -2685,6 +2697,15 @@ As a player reading the review of my game, the sentence under a good move says t
 - No grade changes, and each sentence can be read whole on my phone, at 320x568 and sideways. (TC-RV58h, TC-RV58j)
 - The same holds over my own 40 games. (TC-RV58k)
 
+### US-R288 The why sheet stays off the board on short phones, its sentence wraps, and buttons that can do nothing are faded
+*Added in batch 18 (#557, builder seat B4), jobs/why-sheet-stays-off-the-board-and-its-sentence-wraps-2026-12-23 (RV61): Kunal's answer to question 267, 23 Dec 2026, from three findings of the app audit (A3-12, A3-08, A3-05). His rules: the board is never covered, and long text scrolls inside. Until then the sheet behind Review's why chip grew over the board's bottom rank at 320x568 and over two ranks at his phone's 375x761, its play-out sentence was one line cut mid-word at the edge ("wins the pawn, w"), and First, Previous, Next, Last and the star looked live where they do nothing.*
+As a player reading why a move got its grade, I see the whole board while I read, I can read every word, and a button that does nothing does not look as if it would.
+- The sheet stands between the board and the buttons and never covers the board, whatever it holds; the buttons under it still take my taps. (TC-RV61a, TC-RV61b, TC-RV61k)
+- The move, its grade and the cross stay in the sheet's first line; the first lines of the sentence are in view when it opens, and what does not fit scrolls inside, with a fade at the foot while there is more. (TC-RV61c, TC-RV61d, TC-RV61e)
+- The play-out sentence wraps; only the engine's moves run on one line that scrolls sideways, and its right edge fades while there is more that way. (TC-RV61f, TC-RV61g)
+- At the start First and Previous are switched off, at the last move Next and Last are, and in a game with no key moment the star is; a screen reader is told so too. (TC-RV61h, TC-RV61i, TC-RV61j)
+- On my phone held sideways the move's sentence stands whole in its bubble, and the same buttons are switched off at the two ends. (TC-RV61l, TC-RV61h, TC-RV61i)
+
 ### US-R164 Coach mode: a game against the app with a teacher's notes, hints, takebacks and the engine's view when I ask
 *Added in batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03. Kunal, 31 Oct 2026: coaching inside a live game, "as a training exercise with a teacher"; his answer to questions/CHESSCOM-GAMES, 3 Nov 2026: "Both" (coach mode on the app's own games, and finished games in Review). Coach mode is for the app's own games against its own computer and nothing else: no game in progress on Chess.com or any other site is brought into the app, followed or analysed (Chess.com's fair play rules count outside help in a live game as a breach whatever the reason; commitments open[109]).*
 As a player learning with a teacher beside me, I can play the app's computer at the level I choose in a coach game, so that we can stop on any move, write down what to remember, ask for help, try a move again, and read it all back in the review afterwards.
@@ -3182,6 +3203,17 @@ As a player, whatever has gone wrong in what the app saved, it opens, and nothin
 - What is good is not touched: not one letter of it changes when the app starts. (TC-HM12f, TC-HM12g, TC-HM12h)
 - A bad value in my account is not taken over the good one on this phone. (TC-HM12k, TC-HM12l)
 - If the app stops at the same screen twice in a row, that screen offers to reset this device's data. It asks first, it is never there the first time, my look and sound settings stay, and signed in my progress comes back from my account. (TC-HM12n, TC-HM12o, TC-HM12p, TC-HM12q, TC-HM12r)
+### US-R282 The browser's Back goes back one screen
+*Added in batch 18 (#557, builder seat B1), jobs/the-browsers-back-goes-back-one-screen-2026-12-23 (HM16): Kunal's answer B on question 267, 23 Dec 2026, all of the app audit's other fixes; the finding is A1-03. "Each screen and each sheet is a step in the browser's history: Back closes an open sheet, then goes back one screen, and leaves the app only from Home. It matters for the website, for any phone browser and for the Back button and gesture on Android, which come next. Never lose a game in progress on Back: ask first, as Analyze does." Until then Back left the site from wherever he was, a lesson or a sheet included.*
+As a player in a browser, I press Back and I am one screen back, as on any other site, and nothing I was doing is lost.
+- From a lesson with its More sheet open, Back closes the sheet, then the lesson, then goes to Openings, Discover and Home, one press each; from Home it leaves the app. Forward shows nothing wrong. (TC-HM16a, TC-HM16b, TC-HM16c, TC-HM16d)
+- Any sheet I opened is closed by one press, and what was under it is there again. A card that came by itself goes away first. (TC-HM16f, TC-HM16i)
+- The screens I came through by the tab bar come back in turn, a drill goes back to Review, a review's moves to its summary. (TC-HM16g, TC-HM16h, TC-HM16s)
+- When I go back by the app's own arrows, no dead press is left behind. (TC-HM16e)
+- A game against the computer or between two players waits for me on Home as I left it, its analysis goes back to the game. An online game whose clock is running, and moves I tried on an analysis board, are asked about first. A running review asks, as Stop does. (TC-HM16l, TC-HM16m, TC-HM16n, TC-HM16o, TC-HM16q, TC-HM16r)
+- A reload in the middle keeps working. (TC-HM16j)
+- In the app on my iPhone's Home Screen nothing changes: no swipe from the edge, beside the board, goes back. (TC-HM16k)
+- The Back button of a real browser jumps over a step a page adds without a tap, so none is ever added without one. (TC-HM16p)
 ### US-R296 A game card's first numbers look like the guess they are
 *Added in batch 18 (#557, builder seat B10), jobs/game-card-first-guess-looks-like-a-guess-2026-12-23 (RV60): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's finding A3-04 - "Until a game has a real review, its card's four counts are drawn plainly fainter than reviewed ones, and the mark that says the opponent played a Brilliant is not shown." Until then a card filled itself with a quick pass's counts in full colour, a red blunder and the opponent's mark among them, and the game's own review then said otherwise.*
 As a player looking down my games, I can see at a glance which cards a review has counted and which only guess.
@@ -3348,6 +3380,15 @@ As a player who leaves a lesson half way, I find the list and the lesson as I le
 - A lesson opened again - from its row, from Home's Continue, after the app was closed - is at the demo or practice move where I left it, with the same note and position; the demo stands still until I press Play. (TC-LS18i, TC-LS18j, TC-LS18m)
 - The same in one of a lesson's other lines, with that line's own words, and in an ending where the king picks its own replies. (TC-LS18k, TC-LS18l)
 - The intro card is for my first visit to a lesson. A lesson I finished opens at its demo, without the card. (TC-LS18h, TC-LS18n, TC-LS18o)
+
+### US-R291 Sideways, Look and feel shows the board and the choices together
+*Added in batch 18 (#557, builder seat B5), jobs/look-and-feel-sideways-in-two-columns-2026-12-23 (LY32): one of the 47 audit fixes Kunal picked on question 267, 23 Dec 2026 (A1-04). Until then the sideways sheet was the upright one: no colour showed when it opened, and with the last colours in view less than half of the board did.*
+As a player holding the phone sideways, I pick a colour or a piece set and see it on the whole board at once.
+- The board stands at the left, as high as the sheet; the twelve colours, the five piece sets and the two rows are at its right, all on the screen, and nothing scrolls. (TC-LY32b, TC-LY32c)
+- Each choice is 44 points or more both ways, and nothing of the sheet is in a side strip or under the home bar. (TC-LY32d)
+- A tap on a colour or a piece set changes the board at once, and the line over the choices names it. (TC-LY32e, TC-LY32f)
+- On the smallest phone the board stays whole while the choices scroll beside it. (TC-LY32h)
+- Upright the sheet is as it was. (TC-LY32i)
 
 ### US-R260 The Play moves panel's step buttons are easy to hit when the phone is sideways
 *Added #554 B2, jobs/sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25 (filed by #553 seat B2).*

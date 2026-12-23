@@ -39,6 +39,14 @@
 // button, the review summary (fixed, zIndex 500) stayed over Home after PLY ended, so RVW and LST could not be opened (TC-GL-020 red, both
 // geometries); PLY-5 now leaves the review first (0a1147b6), and trial c341c35fcda5 reads 179/0.
 const L=require('../lib');
+// ── THE TWO GEOMETRIES ARE WALKED AT ONCE [batch 18 QA3, #557; jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18] ──
+// 556g read this gate at 672 s of the suite's 900. Its time is the cards' own length: each plays on the app's timer, once per geometry, one
+// geometry after the other. No card is shortened and no step is dropped. Each geometry is walked in its own browser, exactly as before, on a
+// stage two wide (gates/drive/stage.js); the second starts 25 s behind the first, so the two never begin the same step in the same second
+// (the review card's analysis above all). Lines of the two interleave in the log and each carries its geometry, as before. What changed in
+// this file is the geometry loop's first line and the lines after its end; no L.say line is changed, added or removed.
+// CT_STAGE_SERIAL=1 walks them one after the other, as it was.
+const ST=require('../drive/stage')(L,{width:2});const QA3_BEHIND_MS=25000;
 const GEOS=(process.env.CT_G250_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);
 const vis=`const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};`;
 const q=(sel)=>`(()=>{${vis}return [...document.querySelectorAll('${sel}')].some(vis);})()`;
@@ -110,7 +118,8 @@ const STORE={ct_pool:'3',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('B
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
 (async()=>{
-  for(const geo of GEOS){
+  await L.serve();   // [QA3] the stage is two wide: the bundle's server is started once, before two first launches could each start it
+  const walk=async(geo)=>{
     const g=geo==='se'?'320x568':(geo==='kunal761'?'375x761':geo);
     const b=await L.launch(L.geoOpts({geo,name:'g250-'+g,store:STORE}));await b.open();
     for(const C of CARDS){
@@ -151,5 +160,7 @@ const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="re
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,g+': zero app errors across the cards',b.errs.slice(0,3));
     await b.close();
   }
+  GEOS.forEach((geo,i)=>ST.play(geo,async()=>{if(i&&ST.width>1)await new Promise(r=>setTimeout(r,i*QA3_BEHIND_MS));await walk(geo);}));
+  await ST.all();
   L.done();
 })().catch(e=>{L.say(false,'gate 250 threw: '+String(e&&e.stack||e).slice(0,400));L.done();});

@@ -1,6 +1,6 @@
 {
  "job": "ipad-review-has-the-phones-button-row-2026-12-23",
- "about": "RV63 (#557, batch 18 B13; one of the 47 audit fixes he picked on question 267, Wed 23 Dec, A3-13): on an iPad Review's button row is the phone's - First, Previous, the star, Analyze, Flip, Next, Last, 44 or more each - upright under the board and sideways at the foot of the column, with Auto-play in the More sheet and the board where it was. A column too narrow for seven (a phone sideways, a 1080x810 iPad) keeps its four. Gate 494, every line. NOT COVERED: an iPad at larger text, an iPad Pro sideways (1366x1024, whose column is 322 and keeps four), and his look on his iPad.",
+ "about": "RV63 (#557, batch 18 B13; one of the 47 audit fixes he picked on question 267, Wed 23 Dec, A3-13): on an iPad Review's button row is the phone's - First, Previous, the star, Analyze, Flip, Next, Last, 44 or more each - upright under the board and sideways at the foot of the column, with Auto-play in the More sheet and the board where it was. A column too narrow for seven (a phone sideways, a 1080x810 iPad) keeps its four. Gate 494, every line. NOT COVERED: an iPad at larger text, an iPad Pro sideways (1366x1024, whose column in a plain window is 300 by arithmetic and keeps four), and his look on his iPad.",
  "gate": "gates/regress/494-ipad-review-has-the-phones-button-row.js",
  "checks": [
   "TC-RV63[a-h] "
@@ -67,7 +67,7 @@
   {
    "name": "a-narrow-column-gets-seven-too",
    "patch": "breaks/494-a-narrow-column-gets-seven-too.diff",
-   "why": "seven buttons are put in a column of 272, each about 34 wide, under the 44 a finger needs",
+   "why": "seven buttons are put in a column of 250, each about 35 wide, under the 44 a finger needs",
    "mustFailIn": [
     "small-ipad-1080x810"
    ]

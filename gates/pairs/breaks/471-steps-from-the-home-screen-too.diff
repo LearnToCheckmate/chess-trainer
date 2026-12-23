@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8064,5 +8064,5 @@
+    was a step (a card that came by itself) or only asks, the app goes forward again to the step he was on, and adds none.
+    Off in the app on an iPhone's Home Screen (navigator.standalone is iOS's own): it has no Back, and steps would give a swipe from its edge one. */
+-const NAV_ON=(()=>{try{return typeof window!=='undefined'&&!!(window.history&&window.history.pushState)&&navigator.standalone!==true;}catch(e){return false;}})();
++const NAV_ON=(()=>{try{return typeof window!=='undefined'&&!!(window.history&&window.history.pushState);/* BREAK: the app on an iPhone's Home Screen gets steps too */}catch(e){return false;}})();
+ const navNo=(st)=>(st&&Number.isInteger(st.ct)&&st.ct>0)?st.ct:0;   // the number of a step; the first one, and one the app did not make, is 0
+ const navIn=(p,q)=>p===q||p.indexOf(q+'/')===0;                     // screen p is q, or stands over it ('learn/openings/lesson' over 'learn/openings')
