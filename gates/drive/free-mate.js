@@ -87,6 +87,16 @@ const whites=(g)=>E.getLegal(g).map(m=>{const ng=E.makeMove(g,m),st=E.getStatus(
 const quickest=(g,not)=>{const a=whites(g).filter(x=>x.cost===0&&!x.take);return a.find(x=>x.st==='checkmate')||a.find(x=>!not||E.cleanSAN(x.san)!==E.cleanSAN(not))||a[0]||null;};
 // a move that keeps the win but is not a quickest one: `cost` moves slower, not the book's, nothing left to take; null when there is none
 const slower=(g,cost,not)=>{const a=whites(g).filter(x=>x.cost===cost&&!x.take&&x.st!=='checkmate'&&(!not||E.cleanSAN(x.san)!==E.cleanSAN(not)));return a.length?a[Math.floor(rnd()*a.length)]:null;};
+// a move that makes the mate at least three moves longer (cost 4 or more) and leaves nothing to take: the ones Two Bishops Mate's test would refuse. Two rooks have none in any position five or
+// more moves from mate, and in only some of the nearer ones, so toFar looks one move ahead: a move at most one slower than the quickest after which, whichever of its longest defences the king
+// chooses, the next position has one. null when there is no such move
+const farMove=(g)=>whites(g).filter(y=>y.cost!=null&&y.cost>=4&&!y.take&&y.st!=='checkmate').sort((p,q)=>p.cost-q.cost)[0]||null;
+const longestReplies=(ng)=>{const r=E.getLegal(ng).map(m=>{const g2=E.makeMove(ng,m),p=T.plies(g2.board,'w');return {g2,p:p==null?999:p};});const top=Math.max(...r.map(x=>x.p));return r.filter(x=>x.p===top).map(x=>x.g2);};
+const toFar=(g)=>whites(g).filter(x=>x.cost!=null&&x.cost<=1&&!x.take&&x.st!=='checkmate').sort((p,q)=>p.cost-q.cost).find(x=>{const r=longestReplies(x.ng);return r.length>0&&r.every(g2=>!!farMove(g2));})||null;
+// THE MOVES OF A RUN OFF THE BOOK, one at a time: st = {slow, far} is what is still wanted, bk the demo's move here (never chosen while another will do). While the much slower move has
+// not been met and the mate is three moves away or nearer, the run plays moves one slower than the quickest, eight more at most: the mate stays as near and the next position may have one
+function offBookMove(g,st,bk){const f=st.far?farMove(g):null;if(f){st.far=false;return f;}const t=st.far?toFar(g):null;if(t){if(t.cost&&st.slow)st.slow--;return t;}
+  if(st.more==null)st.more=8;const s=st.slow>0||(st.far&&st.more>0&&mateIn(g)<=3)?slower(g,1,bk):null;if(s){if(st.slow>0)st.slow--;else st.more--;return s;}return quickest(g,bk);}
 // steer the king into a stalemate chance: of the safe moves at most three slower than the quickest mate (the app's own slack), the one that brings a forced
 // stalemate nearest, whatever the king answers (the exact stalemate table), and not one that can lead back to a position in `seen` while another will do
 function towardStalemate(g,seen){let best=null,bv=null;for(const x of whites(g)){if(x.cost==null||x.cost>3||x.take||x.st==='checkmate')continue;const p=T.toStalemate(x.ng.board,'b');if(p==null)continue;
@@ -131,10 +141,10 @@ async function practice(b,S,o={}){   // o.demo false: straight from the paused d
     P.g=g2;P.ply+=2;r.boardOk=same(P.decode(await still(b)),mapOf(g2));P.rows.push(r);return r;};
   P.ply=0;
   const end=async(o)=>{const l=P.rows[P.rows.length-1]||{};return Object.assign({rows:P.rows,mated:!!l.mate&&E.getStatus(P.g)==='checkmate',last:l.note||'',days:await days(b,S.name),ms:P.rows.map(r=>r.ms)},o);};
-  // A RUN OFF THE BOOK, NO HINTS: the named first move, then moves that keep the win but are neither the book's nor a quickest one (one slower, `slow`
-  // of them), then, with o.far, the first move met that makes the mate at least three moves longer (cost 4 or more), then a quickest mate. Every move is one
-  // the exact table says still wins, so every one should be kept.
-  P.offTheBook=async(o={})=>{seed=o.seed||17;let slow=o.slow==null?2:o.slow,far=!!o.far;for(let n=0;n<(o.max||30);n++){let x=null;if(n===0&&o.first)x=o.first;else{const bk=P.S.line[P.ply];const s=slow>0?slower(P.g,1,bk):null;const f=!s&&far?whites(P.g).filter(y=>y.cost!=null&&y.cost>=4&&!y.take&&y.st!=='checkmate').sort((p,q)=>p.cost-q.cost)[0]:null;if(s){slow--;x=s.m;}else if(f){far=false;x=f.m;}else{const q=quickest(P.g,bk);x=q&&q.m;}}
+  // A RUN OFF THE BOOK, NO HINTS: the named first move, then moves that keep the win but are neither the book's nor a quickest one (one slower, `slow` of them) and, with o.far, one
+  // move that makes the mate at least three moves longer (offBookMove looks for a position that has one), then a quickest mate. Every move is one the exact table says still wins, so
+  // every one should be kept.
+  P.offTheBook=async(o={})=>{seed=o.seed||17;const st={slow:o.slow==null?2:o.slow,far:!!o.far};for(let n=0;n<(o.max||30);n++){const x=n===0&&o.first?o.first:(offBookMove(P.g,st,P.S.line[P.ply])||{}).m;
       const r=await P.play(x||'(no move)');if(!r.kept||r.mate||!r.replyLegal)break;}return end();};
   // THE REFUSALS, met in play and not set up: play on and, the first time each is on the board, tap a move of each kind asked for; then mate it. The kinds:
   //   {hang:'n'} leaves that piece (null: any) for the king to take - one the king has walked up to, when there is such a piece   {stale:1} stalemate
@@ -167,4 +177,4 @@ async function practice(b,S,o={}){   // o.demo false: straight from the paused d
       const pair=(p&&p.hint)||[];const m=E.getLegal(P.g).find(x=>sqs(x).slice().sort().join()===pair.join());hs.push({pair,san:m?sanOf(P.g,m):null});if(!m)break;const r=await P.play(m);if(!r.kept||r.mate||!r.replyLegal)break;}
     await D.tapBtn(b,/^Hints$/,200).catch(()=>{});return end({hints:hs});};
   return P;}
-module.exports={lesson,library,app,helpers,book,fails,sweep,practice,whites,quickest,slower,towardStalemate,mateIn,costOf,ownBox,onEdge,inCorner,kingCanTake,stale,refusedFor,sanOf,bySan,sqs,mapOf,place,raw,still,note,days,E,T,D,SRC,ROOT,reseed:(n)=>{seed=n;},rnd};
+module.exports={lesson,library,app,helpers,book,fails,sweep,practice,whites,quickest,slower,farMove,toFar,offBookMove,towardStalemate,mateIn,costOf,ownBox,onEdge,inCorner,kingCanTake,stale,refusedFor,sanOf,bySan,sqs,mapOf,place,raw,still,note,days,E,T,D,SRC,ROOT,reseed:(n)=>{seed=n;},rnd};
