@@ -1,0 +1,65 @@
+{
+ "job": "two-lesson-notes-and-one-name-for-gambits-2026-12-23",
+ "about": "LS21 (#557, batch 18 B6; Kunal's answer B on question 267, 23 Dec 2026; the app audit's A8-12 and A5-13). Two lesson notes did not match their boards: the Caro-Kann: Classical said \"Recapture toward the center.\" at 3.Nc3, before anything had been taken, and the Marshall Gambit said 9.Bd6 stops ...O-O-O, where the bishop covers f8 and stops castling short. And Discover's tile read Gambits while its page and a lesson's count box read Gambits & Traps. Gate 481, every line: in node, over every note of the lesson library, a note that begins with Recapture or Take sits on a capture (b) and a castling side a note names is the side the board allows (c), over 215 lines and 2,259 notes (a); on screen the tile's name, whole inside its tile with the four tiles one size (d), the page's title and the count box the same (e), and the two notes at their moves (f, g), zero errors (h). Situations: node, his phone 375x761 and 320x568 (every line), sideways 812x375 with his insets and a laptop window 1280x800 (the three names). NOT covered: what a note says of a plan or a square, his look on his phone.",
+ "gate": "gates/regress/481-lesson-notes-match-their-boards.js",
+ "checks": [
+  "TC-LS21[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^TC-LS21[a-h] node "
+  },
+  {
+   "name": "kunal761",
+   "match": "^TC-LS21[a-h] kunal761 "
+  },
+  {
+   "name": "small",
+   "match": "^TC-LS21[a-h] se "
+  },
+  {
+   "name": "sideways",
+   "match": "^TC-LS21[a-h] side "
+  },
+  {
+   "name": "laptop",
+   "match": "^TC-LS21[a-h] w1280h800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-recapture-before-anything-is-taken",
+   "patch": "breaks/481-a-recapture-before-anything-is-taken.diff",
+   "why": "the Caro-Kann: Classical note at 3.Nc3 says Recapture again, before anything has been taken",
+   "mustFailIn": [
+    "node",
+    "kunal761",
+    "small"
+   ]
+  },
+  {
+   "name": "the-wrong-castling-side",
+   "patch": "breaks/481-the-wrong-castling-side.diff",
+   "why": "the Marshall Gambit note at 9.Bd6 names castling long again, which the bishop does not touch",
+   "mustFailIn": [
+    "node",
+    "kunal761",
+    "small"
+   ]
+  },
+  {
+   "name": "the-tile-keeps-its-short-name",
+   "patch": "breaks/481-the-tile-keeps-its-short-name.diff",
+   "why": "Discover's tile reads Gambits again while the page it opens and the count box read Gambits & Traps",
+   "mustFailIn": [
+    "kunal761",
+    "small",
+    "sideways",
+    "laptop"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

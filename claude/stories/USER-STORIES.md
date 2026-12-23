@@ -3087,6 +3087,13 @@ As a player on the Tactics page, I am always asked for a move, and each card sho
 - On the Deflection card one black piece stops the mate; my rook drags it to another square, and the mate it stopped is there. (TC-TS8d, TC-TS8h, TC-TS8j)
 - Whatever Black answers is mate at once, and no other first move wins. (TC-TS8e, TC-TS8f)
 - A rook move on the Pin card that keeps the pin is told why it is not the one. (TC-TS8i)
+### US-R292 What a lesson says is true of the board, and Gambits & Traps has one name
+*Added in batch 18 (#557, builder seat B6), jobs/two-lesson-notes-and-one-name-for-gambits-2026-12-23 (LS21): Kunal's answer B on question 267, 23 Dec 2026 (all the app audit's other fixes), from two of its findings (A8-12, A5-13). The Caro-Kann: Classical lesson said "Recapture toward the center." at 3.Nc3, before anything had been taken, and the Marshall Gambit said 9.Bd6 stops castling long, where the bishop covers f8 and stops castling short. Discover's tile read Gambits, and the page it opens and a lesson's count box Gambits & Traps.*
+As a player going through a lesson, the note under a move is true of the board I am looking at, and a group of lessons has one name wherever I meet it.
+- A note that begins with "Recapture" or "Take" is on a move that takes something, over every note of every lesson. (TC-LS21b)
+- A castling side a note names is the side the board allows: a side that will castle still can, and a move said to stop castling hits a square the king would cross. (TC-LS21c)
+- The Caro-Kann: Classical says "Defend e4 and develop." at 3.Nc3; the Marshall Gambit says 9.Bd6 stops castling short. (TC-LS21f, TC-LS21g)
+- Discover's tile, the page it opens and a lesson's count box all say Gambits & Traps, and the tile holds the whole name at every size. (TC-LS21d, TC-LS21e)
 ### US-R274 Coach's take names the move that really cost the game
 *Added in batch 18 (#557, builder seat B12), jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23 (RV53), one of the app audit's bugs he picked on Wed 23 Dec 2026 (finding A8-03): the summary of a lost endgame named 62...h5 "a game-deciding swing", a move the review grades Excellent with Black already winning.*
 As a player reading the summary of a reviewed game, the toughest moment Coach's take names is the slip that cost the most, so it is the move worth looking at first.
