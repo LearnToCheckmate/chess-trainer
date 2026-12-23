@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6d5d4813..6287e265 100644
+index 2086d564..cdc49840 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5529,5 +5529,5 @@ function libStep(i,d){if(!LIB[i])return -1;const o=libOrder(groupOf(LIB[i].cat))
- const LESSON_PLACE='ct_lessonplace';let _lplMem=null;   /* _lplMem: the places of this sitting, when the phone will not store them */
- function lplRead(){if(_lplMem)return _lplMem;try{const P=JSON.parse(localStorage.getItem(LESSON_PLACE)||'{}');return (P&&typeof P==='object'&&!Array.isArray(P))?P:{};}catch(e){return {};}}
+@@ -5532,5 +5532,5 @@ const LESSON_PLACE='ct_lessonplace';let _lplMem=null;   /* _lplMem: the places o
+ function lplOld(){const P={};try{Object.keys(JSON.parse(localStorage.getItem('ct_learnprog')||'{}')||{}).forEach(k=>{P[k.split('\u00A7')[0]]={};});}catch(e){}try{const n=localStorage.getItem('ct_lastlessonname');if(n)P[n]={};}catch(e){}return P;}
+ function lplRead(){if(_lplMem)return _lplMem;try{const t=localStorage.getItem(LESSON_PLACE);if(t==null)return lplOld();const P=JSON.parse(t);return (P&&typeof P==='object'&&!Array.isArray(P))?P:{};}catch(e){return {};}}
 -function lplPut(name,r){const P=lplRead();P[name]=r;try{localStorage.setItem(LESSON_PLACE,JSON.stringify(P));_lplMem=null;}catch(e){_lplMem=P;}}
 +function lplPut(name,r){const P=lplRead();P[name]=r;_lplMem=P;}
- /* a phone that used the app before places were kept: the lessons with progress and the last one opened have had their first visit */
- function lplBoot(){try{if(localStorage.getItem(LESSON_PLACE)!=null)return;const P={};Object.keys(JSON.parse(localStorage.getItem('ct_learnprog')||'{}')||{}).forEach(k=>{P[k.split('\u00A7')[0]]={};});
+ const lessonIsFree=(op,line)=>!!(op&&(op.defender==='free'||(Array.isArray(op.stages)&&op.stages.length))&&op.fen&&op.line&&Array.isArray(line)&&op.line.join('|')===line.join('|'));
+ function lessonLineKey(op,line){if(!op||!Array.isArray(line))return null;const t=line.join('|'),is=(x)=>!!(x&&x.line&&x.line.join('|')===t);if(is(op))return '';const v=(op.vars||[]).find(is);if(v)return v.name;const f=(op.fails||[]).find(is);return f?'f:'+f.name:null;}
