@@ -3102,3 +3102,13 @@ the strip without its bands.
 | id | story | what it asserts |
 |---|---|---|
 | TC-LY34 | US-R286 | Gate 475, block `strip`, at 820x1180, 1180x820, 812x375 with his insets and 375x761, on 7.Qb3 of a game of his own: (a) the strip shows at least three whole moves, 7.Qb3 the current one; (b) the move after it goes on the board from a tap over at least 44 points, up and down from its middle, asked half a point at a time; (c) a press of the mouse 21.5 above and 21.5 below the middle of the move before and of the move after puts that move on the board. The board is where it was and as big (TC-LY31k). |
+
+## Registered at batch 18 from the gate's own source - older mistake cards of one missed chance become one card
+
+DR11, jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23 (the final read of batch 18, finding RW6). A card with no number was given the last field of its position, which the app always
+writes as 1; it counts as unnumbered now. Most lines run the app's own merge in node. Its controls are the breaks of
+gates/pairs/jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23.json; on the tree before, the node lines read 6 pass, 6 fail.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-DR11 | US-R349 | Gate 536. In node: (a) the fixture is three of his turns in a row with one answer, no numbers, for Black and, mirrored, for White; (b) the three cards are one in each of the six orders, the first position's, there for 3 moves; (c) also with a number on one or two of them; (d) the same answer with a turn between, and two answers on turns in a row, stay two; (e) one card where both sides castle, a pawn promotes and is taken, or a pawn is taken in passing between the two; (f) numbered cards as before; (g) in eight of his recorded games the cards without numbers make the same cards as with them; (h) 300 cards with no number are read at once and none is lost. On his phone (375x761): (i) three such cards in the store, Review says "1 due today" and the store holds one; (j) the card says "This was there for 3 moves in a row."; (k) no app error. |
