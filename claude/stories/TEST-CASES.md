@@ -2690,3 +2690,12 @@ breaks of gates/pairs/jobs/the-rank-up-card-offers-the-next-tier-2026-12-23.json
 | id | story | what it asserts |
 |---|---|---|
 | TC-PZ12 | US-R277, US-R17 | Gate 454. At 375x761 with his insets, 320x568 and 761x375: (a) the tenth Novice solve raises the card; (b) it has two buttons, Start Apprentice puzzles and under it the quieter Stay in Novice, both 44 tall, whole and on one line, and no Continue; (c) the first opens puzzle 1 of 112, Apprentice 0/10; (e) the second closes the card on the solved puzzle, 10 of 111, and Next is 11 of 111. At 375x761 also: (d) with three of Apprentice's puzzles solved the first opens its fourth; (f) in Free play the second reads Stay in free play and stays there; (g) on the top rank the card has one button, Continue. |
+
+## Registered at batch 18 from the gate's own source - what he changes is backed up after every open (gates/regress/498-progress-is-backed-up-after-every-open.js)
+
+AC11 (batch 18, B2). Every other gate is a first open of an empty profile; this one opens the app three times in one, signed in to a stand-in account that outlives an open. Its
+controls are the three breaks of gates/pairs/jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-AC11 | US-R308 | Gate 498 at 375x761 with his insets, in a new profile and in one that holds the item the old builds left. OPEN 2, nothing touched: (a) it is a second open with the first one's things and the account down again; (b) no mark of the app's own in the store; (c) every stored value byte for byte as before; (d) none given a time, on open 1 or 2; (l) the list of mistakes emptied in one write comes back from the account and no card is marked as removed. THEN: (e) Sound off is timed and in the account within 6 seconds; (f) a mistake answered right on its return leaves the list, is marked as removed, and the account has both; (g) an account removed on Review leaves the account. OPEN 3, after another phone changed the level and the coach plan: (h) both removals still gone, on the phone and in the account; (i) the other phone's two values are here with that phone's time; (j) with the store full a change says so on the screen; (k) no app error. |

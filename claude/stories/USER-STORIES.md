@@ -3024,6 +3024,15 @@ As a player who has just reached a new rank, I go on to the next rank's puzzles 
 - Under it, quieter, Stay in Novice closes the card and leaves me on the puzzle I solved; in Free play it reads Stay in free play. (TC-PZ12b, TC-PZ12e, TC-PZ12f)
 - On the last rank there is no next one: the card keeps its one button, Continue. (TC-PZ12g)
 
+### US-R308 What I change is backed up a few seconds later, every time I use the app
+*Added in batch 18 (#557, builder seat B2), jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23 (AC11), found by seat B7 while it built the preview gallery. The app has been meant to do this since #310; it did it only on the first open of a browser profile, because its "already done" mark was kept in the phone's store and was found there again at the next open.*
+As a signed-in player, whatever I change reaches my account within seconds while the app is open, on the first open and on every one after it.
+- A changed setting gets its time at once and is in my account a few seconds later, without my closing the app. (TC-AC11e)
+- A mistake I cleared, or an account I took off the list, is gone from my account too and does not come back when I open the app again. (TC-AC11f, TC-AC11g, TC-AC11h)
+- Between two phones the newer change wins, and opening the app, or taking down the other phone's change, does not count as a change. (TC-AC11c, TC-AC11d, TC-AC11i)
+- If my saved cards cannot be read when the app opens, my account gives them back instead of losing them too. (TC-AC11l)
+- When the phone is full and a change cannot be saved, the app says so. (TC-AC11j)
+- Nothing I have saved is changed by the repair; the one item the old versions left in the store is taken out. (TC-AC11b, TC-AC11c)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
