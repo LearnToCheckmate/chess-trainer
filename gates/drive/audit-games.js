@@ -1,7 +1,7 @@
-// gates/drive/audit-games.js - THE APP AUDIT'S GAMES, REVIEWED FROM RECORDED ENGINE NUMBERS (batch 18, B4: gates 442 and 443).
+// gates/drive/audit-games.js - THE APP AUDIT'S GAMES, REVIEWED FROM RECORDED ENGINE NUMBERS (batch 18, B4: gates 442, 443 and 476).
 //
-// The app audit of 22 Dec 2026 read its review findings (A8-01, A8-02, A8-03 and A8-05) off four pasted games: g3-club-a (38 moves), g4-club-b (25), g5-long-endgame (79) and
-// g7-stalemate (10). gates/fixtures/audit-2026-12-22 holds them as pasted, and reviews-quick.json holds the app's own Quick review of each (gates/record-audit-reviews.js: the server's
+// The app audit of 22 Dec 2026 read its review findings (area A8) off nine pasted games, and these six hold every sentence that changed: g1-legal (Legal's mate, 7 moves), g2-reti (Reti v
+// Tartakower, 11), g3-club-a (38), g4-club-b (25), g5-long-endgame (79) and g7-stalemate (10). gates/fixtures/audit-2026-12-22 holds them as pasted, and reviews-quick.json holds the app's own Quick review of each (gates/record-audit-reviews.js: the server's
 // review, which gate 356 holds equal to the app's, number for number). Two ways to read them, both with the SOURCE OR BUNDLE UNDER TEST doing the grading and the words:
 //   in node     review(E,id) builds the review the app builds from that cache entry - positions, sfGradePly with gradeHist, factSheet with the kept lines, threats and second lines -
 //               with the functions of the chess.jsx that engine-extract read; line(E,rv,i,uc) is the sentence of ply i as the move screen asks for it.
