@@ -46,7 +46,7 @@ const STORE_KIND={
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
   ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
-  ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum}),
+  ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum)}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
   ct_syncmeta:skRec({t:skObj,s:skMap(skObj)}),
@@ -1050,7 +1050,8 @@ function syncMerge(k,lv,cv,lm,cm,mm){
   if(k==='ct_daily'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;   // the later day's streak
     const s=JSON.stringify({...lo,count:Math.max(+lo.count||0,+co.count||0),streak:Math.max(+lo.streak||0,+co.streak||0)});return s===lv?null:s;}
   if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
-    const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0)});return s===lv?null:s;}
+    const ids={...(lo.ids||{}),...(co.ids||{})},ni=Object.keys(ids).length;   /* PZ17: the puzzles two phones counted on one day are put together, so neither counts one the other has, and two different ones are two steps */
+    const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0,Math.min(2,ni)),...(ni?{ids}:null)});return s===lv?null:s;}
   if(k==='ct_achv'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...lo,...co])]);return s===lv?null:s;}
   if(k==='ct_rated'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...co,...lo])].slice(-200));return s===lv?null:s;}   // #550 SYN-11: union, as the app caps it
   if(k==='ct_pzshown'&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const s=JSON.stringify({...co,...lo});return s===lv?null:s;}
@@ -8439,11 +8440,11 @@ function AppMain(){
   // ── Daily 3 (#310): one lesson + two puzzles per day, tied to the streak
   const [daily3,setDaily3]=useState(()=>{try{const d=JSON.parse(localStorage.getItem('ct_daily3')||'null');return (d&&d.date)?d:{date:'',lesson:0,puz:0};}catch(e){return {date:'',lesson:0,puz:0};}});
   const daily3Ref=useRef(daily3);daily3Ref.current=daily3;
-  const markDaily3=(kind)=>{const t=dstr(new Date());const cur=(daily3Ref.current&&daily3Ref.current.date===t)?daily3Ref.current:{date:t,lesson:0,puz:0};
+  const markDaily3=(kind,id)=>{const t=dstr(new Date());const cur=(daily3Ref.current&&daily3Ref.current.date===t)?daily3Ref.current:{date:t,lesson:0,puz:0};
     const nx={...cur,date:t};
     if(kind==='lesson')nx.lesson=Math.min(1,(cur.lesson||0)+1);
-    if(kind==='puz')nx.puz=Math.min(2,(cur.puz||0)+1);
-    setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}
+    if(kind==='puz'){nx.puz=Math.min(2,(cur.puz||0)+1);if(id)nx.ids={...(cur.ids||{}),[id]:1};}   /* PZ17: which puzzles the day has counted */
+    daily3Ref.current=nx;setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}
     if(nx.lesson>=1&&nx.puz>=2&&!(cur.lesson>=1&&cur.puz>=2)){toastRef.current('Today\'s 3 done! Streak safe.','ok');   /* #550: the toast named the Daily 3 card, which the Today card replaced (build-home-one-today-card) */}};
 
   /* #550 SYN-02: WHAT THE PULL BRINGS IS ON SCREEN AT ONCE. The pull used to write localStorage only, so the running app kept its pre-pull
@@ -8461,7 +8462,7 @@ function AppMain(){
       case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(capMistakes(o,MISTAKES_CAP));break;
       case 'ct_train':if(o&&typeof o==='object')setTrainMastery(migTrain(o));break;
       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
-      case 'ct_daily3':if(o&&o.date)setDaily3(o);break;
+      case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);}break;
       case 'ct_elo':{const n=parseInt(v);if(!isNaN(n))setCpuElo(Math.max(ELO_MIN,Math.min(ELO_MAX,n)));break;}
       case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
       case 'ct_coachstyle':if(v)setCoachStyle(v);break;
@@ -9641,10 +9642,24 @@ function AppMain(){
   const lessonKeepRef=useRef(null);   // LS19: what of a lesson its own effects clear when it opens, put back when he comes back to it
   const [pzOSolved,setPzOSolved]=useState(0);        // count of Lichess puzzles solved
   const dstr=(dt)=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
-  const DAILY_GOAL=5;
   const [daily,setDaily]=useState(()=>{try{return JSON.parse(localStorage.getItem('ct_daily')||'null')||{date:'',count:0,streak:0};}catch{return {date:'',count:0,streak:0};}});
   const dailyRef=useRef(daily); dailyRef.current=daily;
-  const bumpDaily=(kind)=>{try{if(kind)markDaily3(kind);}catch(e){}const now=new Date();const t=dstr(now);const y=new Date(now);y.setDate(y.getDate()-1);const ys=dstr(y);const d=dailyRef.current||{date:'',count:0,streak:0};const nd=(d.date===t)?{...d,count:(d.count||0)+1}:{date:t,count:1,streak:(d.date===ys?((d.streak||0)+1):1)};setDaily(nd);try{localStorage.setItem('ct_daily',JSON.stringify(nd));}catch(e){}};
+  const bumpDaily=(kind,id)=>{try{if(kind)markDaily3(kind,id);}catch(e){}const now=new Date();const t=dstr(now);const y=new Date(now);y.setDate(y.getDate()-1);const ys=dstr(y);const d=dailyRef.current||{date:'',count:0,streak:0};const nd=(d.date===t)?{...d,count:(d.count||0)+1}:{date:t,count:1,streak:(d.date===ys?((d.streak||0)+1):1)};setDaily(nd);try{localStorage.setItem('ct_daily',JSON.stringify(nd));}catch(e){}};
+  /* PZ16 (#557, batch 18 B13; jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23, his answer A to question 270, Wed 23 Dec 2026): ONE DAILY GOAL.
+     Home counted the day's lesson and two puzzles (Today 1 of 3) while Puzzles, the coach and Review's wait screen counted to five out of ct_daily.count, where a finished
+     lesson is one too: after one lesson and no puzzle Home said 1 of 3, Puzzles 1 / 5 and the coach four more puzzles. Every screen that shows the day's goal or the day
+     streak reads it here: L the lesson, P1 and P2 the two puzzles, n how many of the three are done, left what is still to do, in words. ct_daily.count is still kept and
+     shown nowhere. */
+  const today3=()=>{const d=(daily3&&daily3.date===dstr(new Date()))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
+    return {L,P1,P2,n,done:n===3,streak:(daily&&daily.streak)||0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ')};};
+  /* HM19 (#557, batch 18 B13; jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23, the review screens reader's finding 14): NO LESSON
+     STARTED IS A QUESTION OF ITS OWN. The streak card asked the New here card's - has the app been used at all - so a player with one solved puzzle, or one mistake card, and no
+     lesson yet was sent to Discover, 166 lessons to choose from. A lesson has been started once one was opened (the last lesson), watched to its end, banked, or learned in
+     Train. Until then the day's lesson is his first one: the welcome's pick, and closing it comes back to Home. HM11: a pick made at the welcome is used even when the tap comes
+     before the lessons have loaded (selectOpening waits for them); asking LIB for it first gave a club player the Italian Game. */
+  const lessonStarted=()=>lastLesson!=null||demoDone||Object.keys(learnProg||{}).length>0||Object.values(trainMastery||{}).some(m=>m&&m.learned);
+  const openFirstLesson=()=>{const ti=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});
+    const start=(firstLesson!=null&&(!_libReady||LIB[firstLesson]))?firstLesson /* #555 AUD-H21: the welcome's pick */:(ti.length?ti[0]:0);setHomeScreen(false);setMode('learn');selectOpening(start);newHereRef.current=true;};
   const [coachHidden,setCoachHidden]=useState(()=>{try{return localStorage.getItem('ct_coach_dismiss')===dstr(new Date());}catch{return false;}});
   const [streakDismiss,setStreakDismiss]=useState(()=>{try{return localStorage.getItem('ct_streak_dismiss')===dstr(new Date());}catch{return false;}});
   const [streakPreview,setStreakPreview]=useState(false);
@@ -13329,10 +13344,20 @@ function AppMain(){
   };
 
   // ── Move handling ──
+  /* PZ17 (#557, batch 18 B13; jobs/a-solved-puzzle-counts-once-a-day-2026-12-23, his answer A to question 271, Wed 23 Dec 2026): A PUZZLE COUNTS ONCE A DAY. One puzzle
+     solved and replayed nine times read a streak of 10, two Daily 3 steps, the On a Roll badge and the XP of ten solves. ct_daily3 keeps the puzzles counted on its day (ids),
+     so the day is the phone's own local one, a new day starts empty, and the account carries the list to a second phone (syncMerge). Played again the same day a puzzle still
+     plays to its end and is practice: it adds nothing - no streak, XP, step, badge or rank - a wrong try in it breaks no streak, and its result says PZ_PRACTICE. The first finish of a day counts
+     as it did, with the answer shown too (his 10 Oct rule: no rank, its XP and streak stay). A drill card counts for none of these (#460) and is never practice here.
+     An online puzzle without an id of its own (a pack row) is known by its position: _lichessObj gives it a new random id each time it is opened. */
+  const PZ_PRACTICE='Practice run: already counted today. ';
+  const pzDayKey=(p)=>(p.ext&&!p.url&&p.pos)?('fen:'+toFEN(p.pos)):String(p.id||'');
+  const pzPractice=(p)=>{if(!p||p.mine||pzSandboxed())return false;const d=daily3Ref.current,k=pzDayKey(p);return !!(k&&d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]);};
   // Record a solved puzzle into persistent progress; returns the new tier if the player just ranked up.
   const recordSolve=(p,shown)=>{
     if(!p||!p.id)return null;
     if(pzSandboxed()){pzSandboxRef.current.solves++;return null;}   /* #555 B2: the PZS card's solve is counted in the sandbox, written nowhere */
+    if(pzPractice(p))return null;   /* PZ17: counted today already */
     // #547 item (66): a puzzle finished after Show adds NOTHING to the solved map, so the solved count, the rank and the
     // tier bar do not move; it still earns the streak, the XP and the Daily 3 step. `already` also counts an earlier
     // revealed finish (ct_pzshown), so a second reveal of the same puzzle earns +2 XP only.
@@ -13346,10 +13371,10 @@ function AppMain(){
     pzStreakAtRef.current=Date.now();setPzSolvedMap(nmap);setPzStreak(nstreak);setPzBest(nbest);setPzXP(nxp);
     PZSTORE.set(PZKEY,JSON.stringify({solved:nmap,streak:nstreak,streakAt:pzStreakAtRef.current,best:nbest,xp:nxp,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));
     const rankAfter=pzRank(nmap);
-    bumpDaily('puz');
+    bumpDaily('puz',pzDayKey(p));
     return rankAfter>rankBefore?PZ_TIERS[rankAfter-1]:null;
   };
-  const pzBreakStreak=()=>{if(pzSandboxed())return;if(pzStreakRef.current>0){pzStreakAtRef.current=Date.now();setPzStreak(0);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:0,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}};
+  const pzBreakStreak=()=>{if(pzSandboxed()||pzPractice(curPuzRef.current))return;if(pzStreakRef.current>0){pzStreakAtRef.current=Date.now();setPzStreak(0);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:0,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}};
   const LEARN_GOAL=10;
   const linesOf=(op)=>{const a=[{key:op.name,name:'Main line'}];(op.vars||[]).forEach(v=>a.push({key:op.name+'§'+v.name,name:v.name}));return a;};
   const lineDays=(k)=>{const c=learnProgRef.current[k];return (c&&Array.isArray(c.days))?c.days:[];};
@@ -13568,7 +13593,7 @@ function AppMain(){
              flags/amber-460-drill-solves-stop-earning-puzzle-xp-and-the-daily-bump. Stores written before
              #460 keep their polluted onlineIds rows and their inflated count; deleting a player's recorded
              numbers is not a build default, so there is deliberately no migration here. */
-          if(p.ext){const _mb=matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":(p.explain||'')));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?('🎉 '+_mb):'';   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
+          if(p.ext){const _prac=pzPractice(p);const _mb=_prac?((alt?'Checkmate! That works too! ':'')+PZ_PRACTICE+String(p.explain||'').replace(/^Solved!\s*/,'')).trim():matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":(p.explain||'')));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?('🎉 '+_mb):'';   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
             /* #475 KEYED ON THE QUEUE INDEX, NOT ON THE CARD ID. The id is 'lichess:mine:<fen>', so two queue
                rows in the SAME position shared one key: antagonist B solved row A and row B then arrived
                already solved, with row A's move on the board and row A's sentence under it. A review batch does
@@ -13576,9 +13601,9 @@ function AppMain(){
                Storing the PLAYER'S move and the message they actually saw also fixes the alt-mate case B
                measured: play a different legal mate, come back, and the board used to show the STORED move
                instead of yours, under a sentence you had never seen. */
-            if(!p.mine){if(!pzShownRef.current)onlineSolved(p);}else drillSolvedRef.current[mistakeIdxRef.current]={uci:_mvUci(mv),msg:_m};   // #547 item (66): Show leaves onlineSolved unchanged (Lichess puzzles have no rank)
+            if(!p.mine){if(!pzShownRef.current&&!_prac)onlineSolved(p);}else drillSolvedRef.current[mistakeIdxRef.current]={uci:_mvUci(mv),msg:_m};   // #547 item (66): Show leaves onlineSolved unchanged (Lichess puzzles have no rank)
             setPuzMsg(_m);}
-          else{const _shown=pzShownRef.current;if(!_shown&&!pzSandboxed())setPuzDone(d=>({...d,[puzIdxRef.current]:true}));const ru=recordSolve(p,_shown);if(ru)setPzCelebrate(ru);setPuzMsg(_shown?('👁 Finished with the answer shown. This one earns no rank, but it still counts for your XP and your streak. '+   /* #550, Kunal's show-no-rank (a10, 11 Nov 2026): say plainly what a revealed finish earns and what it does not */String(pzText(p).explain||'').replace(/\s*[,—]\s*nicely done\.?\s*$/,'.')) /* #548 item (153): the praise in _pzExp's 'Mate in 2 — nicely done.' contradicted 'not counted as solved' in the same breath; the streak and XP stay, which is Kunal's 'show-no-rank' (#547 item (66)) */:('🎉 '+(alt?'Checkmate! That works too! ':matchesAlso?(played+' works just as well! Solved. '):'Solved! ')+(ru?'   ⬆ Rank up: you reached '+ru.icon+' '+ru.name+'!   ':'')+pzText(p).explain));} /* #547 item (58), the orchestrator's recorded default (remedy one, 10 Oct): the rank-up news goes FIRST, right after the lead, same words, same box - it used to be appended after the explanation and was the part the box cut */
+          else{const _shown=pzShownRef.current,_prac=pzPractice(p);if(!_shown&&!_prac&&!pzSandboxed())setPuzDone(d=>({...d,[puzIdxRef.current]:true}));const ru=recordSolve(p,_shown);if(ru)setPzCelebrate(ru);setPuzMsg(_prac?((_shown?'👁 ':'🎉 ')+(alt?'Checkmate! That works too! ':matchesAlso?(played+' works just as well! '):'')+PZ_PRACTICE+(_shown?String(pzText(p).explain||'').replace(/\s*[,—]\s*nicely done\.?\s*$/,'.'):pzText(p).explain)) /* PZ17 */:_shown?('👁 Finished with the answer shown. This one earns no rank, but it still counts for your XP and your streak. '+   /* #550, Kunal's show-no-rank (a10, 11 Nov 2026): say plainly what a revealed finish earns and what it does not */String(pzText(p).explain||'').replace(/\s*[,—]\s*nicely done\.?\s*$/,'.')) /* #548 item (153): the praise in _pzExp's 'Mate in 2 — nicely done.' contradicted 'not counted as solved' in the same breath; the streak and XP stay, which is Kunal's 'show-no-rank' (#547 item (66)) */:('🎉 '+(alt?'Checkmate! That works too! ':matchesAlso?(played+' works just as well! Solved. '):'Solved! ')+(ru?'   ⬆ Rank up: you reached '+ru.icon+' '+ru.name+'!   ':'')+pzText(p).explain));} /* #547 item (58), the orchestrator's recorded default (remedy one, 10 Oct): the rank-up news goes FIRST, right after the lead, same words, same box - it used to be appended after the explanation and was the part the box cut */
           // #358 ONLY when the finish is a forced mate. The obvious-looking version, "play on after
           // any solve", is wrong: most tactics already carry their payoff in the solution itself -
           // the royal-fork puzzle's own moves are Ne2+ then Nxc3, the king step and the capture -
@@ -15076,10 +15101,12 @@ function AppMain(){
      the row is cut (the count wider than its box, a word wider than its button) the count steps to 15, then 14; a word that does not fit its
      button goes and its icon stays (a narrow phone 700 tall or more). Measured before paint, so no cut frame is drawn; it starts again when the count's text or the
      width changes. */
-  const [pzRowLvl,setPzRowLvl]=useState(0);const [pzRowBare,setPzRowBare]=useState(false);const pzRowKeyRef=useRef('');const [pzTierLvl,setPzTierLvl]=useState(0);   /* batch 18 LY24's short-phone part (gate 39 TC-PZ-CHIP): the count box's second line steps down until it fits, never cut - 0 the tier with its icon and the rating, 1 the rating dropped, 2 the icon dropped too */
+  const [pzRowLvl,setPzRowLvl]=useState(0);const [pzRowBare,setPzRowBare]=useState(false);const pzRowKeyRef=useRef('');const [pzTierLvl,setPzTierLvl]=useState(0);   /* batch 18 LY24's short-phone part (gate 39 TC-PZ-CHIP): the count box's second line steps down until it fits, never cut - 0 the tier with its icon and the rating, 1 the rating dropped, 2 the icon dropped too.
+     PZ16's part (lead, 23 Dec 2026; the tests reader's T3; his own answer to Z-04 was one word, Streak): WITH A STREAK OF 2 OR MORE THE RATING GIVES WAY FIRST AND THE STREAK STAYS. Both went at
+     step 1, so at 375 and 390 wide '... Novice 0/10' stood there alone. The steps are now 0 all of it, 1 without the rating, 2 without the icon too, 3 the tier with its icon and no streak, 4 the tier alone */
   useLayoutEffect(()=>{try{const row=pzBotRef.current&&pzBotRef.current.querySelector('[data-ct="pz-count-row"][data-pzw="1"],[data-ct="drill-count-row"][data-pzw="1"]' /* batch 18 LY25: and the sideways drill's row */);if(!row)return;const tx=row.querySelector('[data-ct="pz-count-txt"],[data-ct="drill-count-txt"]');
     const tr=row.querySelector('[data-ct="pz-count-tier"]');const key=(tx?(tx.getAttribute('data-full')||tx.textContent):'')+'|'+row.clientWidth   /* the count's FULL form (data-full), not the text drawn: levels 3 and 4 change the text, and keying on it reset the steps and looped (gate 178 TC-R248b: stuck at 'Puzzle 1 of 111' cut at 320x568@125) */+'|'+(tr?tr.getAttribute('data-full')||'':'');if(key!==pzRowKeyRef.current){pzRowKeyRef.current=key;if(pzRowLvl!==0||pzRowBare||pzTierLvl!==0){setPzRowLvl(0);setPzRowBare(false);setPzTierLvl(0);return;}}
-    if(tr&&tr.scrollWidth>tr.clientWidth+0.5&&pzTierLvl<2)setPzTierLvl(pzTierLvl+1);
+    if(tr&&tr.scrollWidth>tr.clientWidth+0.5&&pzTierLvl<((!wide&&pzStreak>=2)?4:2))setPzTierLvl(pzTierLvl+1);
     const box=tx&&tx.parentElement;const cutTx=!!(tx&&box&&tx.getBoundingClientRect().width>box.clientWidth+0.5);
     const cutW=[...row.querySelectorAll('[data-ct="pz-prev-word"],[data-ct="pz-next-word"],[data-ct="drill-prev-word"],[data-ct="drill-next-word"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});
     if(cutW&&!pzRowBare){setPzRowBare(true);return;}   /* batch 18 PZ9: the words go first and the count is read again with the room they leave (sideways at 761x375 the count fits at 14 once they have gone; stepping both in one pass sent it to '1 of 111', gate 400 TC-LY25b) */
@@ -15172,12 +15199,12 @@ function AppMain(){
      const p=C.feedbackSend(d,file||null);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
    const sendFbNote=()=>{const t=String(fbText||'').trim();if(!t){setFbOpen(false);return;}const ctx=fbCtx();const block='[Chess Trainer feedback]\n'+ctx+'\nnote: '+t;let ok=false;const _viaTa=()=>{try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);return !!r;}catch(_){return false;}};try{const _pr=navigator.clipboard.writeText(block);ok=true;if(_pr&&_pr.catch)_pr.catch(()=>{/* #554 item 99 (gate 298 TC-R539e): a refused clipboard rejected unhandled - a page error on every send where the browser denies it; it falls back to the textarea copy and says so if that fails too */if(!_viaTa())setFbCopied(false);});}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}const _ts=Date.now();try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:_ts});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}try{postReport('feedback',{ctx,note:t,ts:_ts});}catch(_){}fbCloud(t,ctx,_ts,fbFile(fbShotRef.current));setFbCopied(ok);setFbSent(true);setFbText('');};
   const _lessonNm=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:null;
-  const _coachRec=useMemo(()=>{const lvl=cpuElo<1000?'endgames':(cpuElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=cpuElo<1000?'New to chess? Lock in the endgame basics':(cpuElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[cpuElo,libReady]);
-  const coachNudge=()=>{const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;const gReviewed=gsRealKeys().length,gAny=Object.keys(gameStatsRef.current||{}).length;const dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
+  const _coachRec=useMemo(()=>{const lvl=cpuElo<1000?'endgames':(cpuElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];return {idx:pick.i,name:pick.o.name};},[cpuElo,libReady]);
+  const coachNudge=()=>{const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;const gReviewed=gsRealKeys().length,gAny=Object.keys(gameStatsRef.current||{}).length;const _d3=today3();
     if(gReviewed===0)return{tip:gAny>0?"Review one of your games in full and I'll show you where it turned.":"Import one of your games and I'll show you exactly where it turned.",goLabel:'Review',go:()=>{setCoachOpen(false);setHomeScreen(false);setMode('analyze');}};
     if(pTot===0)return{tip:"Warm up with a quick tactics puzzle. They sharpen your eye fast.",goLabel:'Solve puzzles',go:()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
-    if(dTd<DAILY_GOAL)return{tip:"You're "+dTd+" of "+DAILY_GOAL+" on today's puzzle goal. A few more?",goLabel:'Solve puzzles',go:()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
-    const tips=[["Explore a new opening over in Discover.",'Discover',()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup(null);}],["Review your latest game and hunt the turning point.",'Review',()=>{setCoachOpen(false);setHomeScreen(false);setMode('analyze');}],["Puzzle goal done, nice. Try the next puzzle rank.",'Solve puzzles',()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}]];const pk=tips[new Date().getDate()%tips.length];return{tip:pk[0],goLabel:pk[1],go:pk[2]};
+    if(!_d3.P2)return{tip:_d3.say+': '+_d3.left+' to go.',goLabel:'Solve puzzles',go:()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
+    const tips=[["Explore a new opening over in Discover.",'Discover',()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup(null);}],["Review your latest game and hunt the turning point.",'Review',()=>{setCoachOpen(false);setHomeScreen(false);setMode('analyze');}],["Today's puzzles are done, nice. Try the next puzzle rank.",'Solve puzzles',()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}]];const pk=tips[new Date().getDate()%tips.length];return{tip:pk[0],goLabel:pk[1],go:pk[2]};
   };
   /* Run in the coach's Mastery plan: practice of the lesson's main line, or, that learned, of its first line not learned yet. LS27 (batch 18, B11;
      jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23): it read no lesson at all while it started one (openIdxRef, see selectOpening), so a
@@ -15194,18 +15221,30 @@ function AppMain(){
     const goDisc=()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup(null);};
     const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;
     const gReviewed=gsRealKeys().length,gAny=Object.keys(gameStatsRef.current||{}).length;
-    const dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
+    const _d3=today3();
+    const goLesson=()=>{setCoachOpen(false);if(!lastLessonName&&!lessonStarted()){openFirstLesson();return;}setHomeScreen(false);setMode('learn');if(lastLessonName)selectOpening(lastLesson);else{setOpenIdx(null);setLearnGroup(null);}};   /* the lesson Home's Next goes to */
     const learnedN=Object.values(trainMastery).filter(m=>m&&m.learned).length;
     const dueN=Object.values(trainMastery).filter(m=>m&&m.learned&&Date.now()>(m.due||0)).length;
     const mineN=mistakesDue(myMistakesRef.current,dayNo(Date.now())).filter(mistakePlayable).length;   /* #550 item (13): only the positions the drill can serve are offered */
     const plan=[];
-    if(gReviewed===0)plan.push({ic:'📥',text:gAny>0?"Review one of your games in full so I can show you where it turned.":"Import one of your games so I can show you where it turned.",goLabel:'Review',go:goRev});
-    if(dTd<DAILY_GOAL)plan.push({ic:'🧩',text:'Solve '+(DAILY_GOAL-dTd)+' more puzzle'+((DAILY_GOAL-dTd)>1?'s':'')+" to finish today's goal.",goLabel:'Solve',go:goPz});
+    /* HM18 (jobs/homes-coach-line-says-what-it-opens-2026-12-23): with no games the plan starts with a lesson, then the day, and asks for a game last; it opened on the
+       import, for a player who may have none yet. The lesson is his first, or the openings that are due, or a new one */
+    const first=learnedN===0?{ic:'📚',text:'Learn your first opening, move by move.',goLabel:'Learn',go:goTrain}:null;
+    const due=dueN>0?{ic:'🎯',text:'Review '+dueN+(dueN>1?' openings that are':' opening that is')+' due today.',goLabel:'Train',go:goTrain}:null;
+    const noGames=gReviewed===0&&gAny===0,opens=noGames?(first||due||{ic:'🔭',text:'Explore a new opening over in Discover.',goLabel:'Discover',go:goDisc}):null;
+    if(opens)plan.push(opens);
+    else if(gReviewed===0)plan.push({ic:'📥',text:"Review one of your games in full so I can show you where it turned.",goLabel:'Review',go:goRev});
+    /* PZ16: Home's Today card in the coach's words - the same count, what is left of it and the same day streak. Done, it stays as a ticked line with nothing to tap, above the
+       three suggestions and not in place of one */
+    const _stk=_d3.streak>=1?' '+_d3.streak+'-day streak.':'';
+    plan.push(_d3.done?{ic:'✅',text:_d3.say+': all done.'+_stk}:{ic:_d3.P2?'📚':'🧩',text:_d3.say+': '+_d3.left+' to go.'+_stk,...(_d3.P2?{goLabel:'Learn',go:goLesson}:{goLabel:'Solve',go:goPz})});
+    if(noGames)plan.push({ic:'📥',text:"Import one of your games so I can show you where it turned.",goLabel:'Review',go:goRev});
     if(mineN>0)plan.push({ic:'🔎',text:'Practice your mistakes: '+mineN+' position'+(mineN>1?'s':'')+' from your games.',goLabel:'Practice',go:()=>{setCoachOpen(false);startMistakes();}});
-    if(dueN>0)plan.push({ic:'🎯',text:'Review '+dueN+' opening'+(dueN>1?'s':'')+' that are due today.',goLabel:'Train',go:goTrain});
-    if(learnedN===0)plan.push({ic:'📚',text:'Learn your first opening, move by move.',goLabel:'Learn',go:goTrain});
-    if(plan.length<3){const fill=[{ic:'🔭',text:'Explore a new opening over in Discover.',goLabel:'Discover',go:goDisc},{ic:'📊',text:'Review your latest game and hunt the turning point.',goLabel:'Review',go:goRev},{ic:'🧗',text:'Push into the next puzzle rank.',goLabel:'Solve',go:goPz}];for(const f of fill){if(plan.length>=3)break;if(!plan.some(p=>p.goLabel===f.goLabel))plan.push(f);}}
-    return plan.slice(0,3);
+    if(due&&opens!==due)plan.push(due);
+    if(first&&opens!==first)plan.push(first);
+    const _most=_d3.done?4:3;
+    if(plan.length<_most){const fill=[{ic:'🔭',text:'Explore a new opening over in Discover.',goLabel:'Discover',go:goDisc},{ic:'📊',text:'Review your latest game and hunt the turning point.',goLabel:'Review',go:goRev},{ic:'🧗',text:'Push into the next puzzle rank.',goLabel:'Solve',go:goPz}];for(const f of fill){if(plan.length>=_most)break;if(!plan.some(p=>p.goLabel===f.goLabel))plan.push(f);}}
+    return plan.slice(0,_most);
   };
   const achvStats=()=>({pz:pzTotalSolved(pzSolvedMap)+pzOSolved,streak:(daily&&daily.streak)||0,bestStreak:pzBest||0,learned:Object.values(trainMastery).filter(m=>m&&m.learned).length,reviewed:gsRealKeys().length,bril:(myBrilliant||[]).length});
   useEffect(()=>{const s=achvStats();const got=ACHV.filter(a=>{try{return a.test(s);}catch(e){return false;}}).map(a=>a.id);setAchv(prev=>{const set=new Set(prev||[]);let ch=false;got.forEach(id=>{if(!set.has(id)){set.add(id);ch=true;}});return ch?[...set]:prev;});},[pzSolvedMap,pzOSolved,daily,pzBest,trainMastery,gsVer,myBrilliant]);
@@ -15236,7 +15275,7 @@ function AppMain(){
   // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier
   const pzEnterBrowse=(idx,tier)=>{setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
   // ── Lichess online puzzles ──
-  const onlineSolved=(p)=>{const ids=pzOSolvedIdsRef.current,already=!!ids[p.id];const nids=already?ids:{...ids,[p.id]:1};const nstreak=pzStreakRef.current+1,nbest=Math.max(pzBestRef.current,nstreak),nxp=pzXPRef.current+(already?3:Math.max(8,Math.round((p.rating||1200)/10))),nc=already?pzOSolvedRef.current:pzOSolvedRef.current+1;pzStreakAtRef.current=Date.now();setPzOSolvedIds(nids);setPzStreak(nstreak);setPzBest(nbest);setPzXP(nxp);setPzOSolved(nc);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:nstreak,streakAt:pzStreakAtRef.current,best:nbest,xp:nxp,online:nc,onlineIds:nids}));bumpDaily('puz');};
+  const onlineSolved=(p)=>{const ids=pzOSolvedIdsRef.current,already=!!ids[p.id];const nids=already?ids:{...ids,[p.id]:1};const nstreak=pzStreakRef.current+1,nbest=Math.max(pzBestRef.current,nstreak),nxp=pzXPRef.current+(already?3:Math.max(8,Math.round((p.rating||1200)/10))),nc=already?pzOSolvedRef.current:pzOSolvedRef.current+1;pzStreakAtRef.current=Date.now();setPzOSolvedIds(nids);setPzStreak(nstreak);setPzBest(nbest);setPzXP(nxp);setPzOSolved(nc);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:nstreak,streakAt:pzStreakAtRef.current,best:nbest,xp:nxp,online:nc,onlineIds:nids}));bumpDaily('puz',pzDayKey(p));};
   // #341: a finished Stockfish pass is worth keeping. Key on the exact move list plus the movetime budget, store only the engine's own output
   // (white-POV centipawns, the second line, the best move per ply); everything else the review shows is derived from those in pure JS.
   const evalCacheKey=evalCacheKeyOf;   /* #549 item (66): a set-up game's key carries its start, so the same SANs from two positions cannot share evaluations; an ordinary game's key is unchanged. #555 B2 (job 51): top-level, so the server review writes under the same key */
@@ -16976,8 +17015,8 @@ function AppMain(){
           </div></>)}
           {(()=>{
             /* #550 jobs/build-home-one-today-card (Kunal's Desk 'yes' to bench-home-one-today-card, orchestratorRuling_2026_11_07; mockup artifact 77Z8gWxqwyobzVQ6iyGFPG;
-               measurements in claude/agents/BENCHMARK-HOME-2026-09-18.md): the 🔥/⭐/🎯 '2/5 TODAY' strip that stood above Daily 3 is GONE from Home - XP and the
-               five-a-day puzzle goal stay on the Puzzles roadmap header, where they already were - and the streak moves onto the one Today card below. */
+               measurements in claude/agents/BENCHMARK-HOME-2026-09-18.md): the 🔥/⭐/🎯 '2/5 TODAY' strip that stood above Daily 3 is GONE from Home - XP stays on the
+               Puzzles roadmap header (the five-a-day puzzle goal stood there too until PZ16) - and the streak moves onto the one Today card below. */
             /* #549 item (22), jobs/new-user-first-lesson-journey-2026-09-27 finding D and its folded drill-only job [Amber: flags/amber-549-new-here-retires]:
                'new' is decided by what the player has DONE here, not by a score (A2-R1: opening a lesson is not doing it - see ct_demodone). It read only pzXP and ct_train, so the card stayed byte-identical
                after the lesson it opens had been watched (ct_lastlesson set, which Daily 3 already turns into 'Continue: <lesson>'), after a
@@ -16987,9 +17026,8 @@ function AppMain(){
             /* HM11 (#557, batch 18 B13; jobs/the-streak-card-opens-the-first-lesson-2026-12-23, his idea 2 of 7, Wed 23 Dec 2026): ONE FIRST LESSON FOR TWO CARDS.
                _first is what the New here card does - his first lesson, and closing it comes back to Home - and it is null once the app has been used, by that
                card's own test. While it is there the Today card's Next does the same thing (goNext below); it used to open Discover, 166 lessons to choose from,
-               one row above the card that opened the lesson itself. A pick made at the welcome is used even when the tap comes before the lessons have loaded
-               (selectOpening waits for them): asking LIB for it first gave a club player the Italian Game. */
-            const _first=(()=>{const isNew=!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);if(!isNew)return null;const ti=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});const start=(firstLesson!=null&&(!_libReady||LIB[firstLesson]))?firstLesson /* #555 AUD-H21: the welcome's pick */:(ti.length?ti[0]:0);return ()=>{setHomeScreen(false);setMode('learn');selectOpening(start);newHereRef.current=true;};})();
+               one row above the card that opened the lesson itself. HM19: and it does so for whoever has started no lesson, New here or not (lessonStarted). */
+            const _first=(()=>{const isNew=!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);return isNew?openFirstLesson:null;})();
             const _newhere=(()=>{if(!_first)return null;return(<button data-ct="home-newhere" onClick={_first} style={{width:'100%',marginBottom:hbig?22:16,padding:hShort?'8px 12px':'16px 18px',borderRadius:12,border:'none',cursor:'pointer',textAlign:'left',background:'linear-gradient(135deg,var(--ac),var(--ac2))',boxShadow:'0 6px 22px rgba(0,0,0,.3)'}}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'#0b1420' /* #553 A11Y-14 (amber flags/amber-553-new-here-label-ink): was 55% black, 3.33:1 on the card */,textTransform:'uppercase'}}>New here? Start here</div><div style={{fontSize:'clamp(15px,3.8vw,18px)',fontWeight:800,color:'#0b0b0b',marginTop:3}}>Learn your first opening →</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(0,0,0,.78)' /* #554 item 119: .62 read 3.91:1 on the accent card */,marginTop:2}}>Two minutes, move by move. Then play it yourself to bank your first day.</div></button>);})();
             const _risk=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const _ys=dstr(_yd);const _n=(daily&&daily.streak)||0;
             const _risk=daily&&daily.date===_ys&&_n>=1&&!streakDismiss;if(_risk||streakPreview){const _dn=_n>=1?_n:5;return(
@@ -17005,17 +17043,17 @@ function AppMain(){
               </div>);}
 
             return null;})();
-            const _coachline=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const atRisk=daily&&daily.date===dstr(_yd)&&(daily.streak||0)>=1&&!streakDismiss;const txt=atRisk?('Streak at risk - do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):(_coachRec?_coachRec.msg:'Your coach is ready');return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on an iPad, a computer and a phone held sideways, tapped 44 */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&noPro&&coachFree>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:12}}>PRO</span>:<span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
+            const _coachline=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const atRisk=daily&&daily.date===dstr(_yd)&&(daily.streak||0)>=1&&!streakDismiss;const txt=atRisk?('Streak at risk - do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on an iPad, a computer and a phone held sideways, tapped 44 */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&noPro&&coachFree>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:12}}>PRO</span>:<span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
               /* THE ONE TODAY CARD (#550, the ruling above): 3 a day - the day's lesson and two puzzles, a dot each - with his streak on the same card and
-                 Next, which goes to the next undone item (the lesson - a new player's first lesson, Discover for anyone who has used the app - or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
+                 Next, which goes to the next undone item (the lesson - the first one for whoever has started none, Discover for anyone else - or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
                  third line keeps answer a31 (Kunal, 11 Nov 2026: 'any one lesson or puzzle keeps the streak ... so all three read as a bonus'). */
-              const _today=(()=>{const t=dstr(new Date());const d=(daily3&&daily3.date===t)?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const allDone=L&&P1&&P2;const nDone=(L?1:0)+(P1?1:0)+(P2?1:0);
-              const _ds=(daily&&daily.streak)||0;const _cont=(!L&&!!lastLessonName) /* batch 17 SP1: the name, drawn before the library loads */;
-              const goNext=()=>{if(!L&&!_cont&&_first){_first();return;}   /* HM11: a new player's lesson for today is his first lesson, not Discover */
+              const _today=(()=>{const {L,P1,P2,done:allDone,streak:_ds,say:_say3}=today3();   /* PZ16: the one count Puzzles, the coach and Review's wait screen read as well */
+              const _cont=(!L&&!!lastLessonName) /* batch 17 SP1: the name, drawn before the library loads */;
+              const goNext=()=>{if(!L&&!_cont&&(_first||!lessonStarted())){openFirstLesson();return;}   /* HM11, HM19: with no lesson started the day's lesson is his first one, not Discover */
                 setHomeScreen(false);if(!L&&_cont){setMode('learn');selectOpening(lastLesson);}else if(!L){setMode('learn');setOpenIdx(null);}else{setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
               const dot=(done,lab)=>(<span style={{display:'flex',alignItems:'center',gap:6,maxWidth:'100%'}}><span style={{width:18,height:18,borderRadius:9,flexShrink:0,display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:12,background:done?'#2e6b3f':'rgba(255,255,255,.08)',border:'1px solid '+(done?'#4faf6b':'rgba(255,255,255,.22)'),color:done?'#eaf6ec':'#bbb'}}>{done?'✓':''}</span><span style={{fontSize:12,color:done?'#cfe8d4':'#cfc9bd',minWidth:0,overflowWrap:'anywhere'}}>{lab}</span></span>);
               return(<button data-ct="home-today" data-new={_first?'1':undefined} onClick={goNext} style={{width:'100%',display:'flex',flexDirection:'column',gap:7,background:allDone?'linear-gradient(135deg,rgba(79,175,107,.16),rgba(46,107,63,.10))':'linear-gradient(135deg,rgba(212,175,55,.14),rgba(120,90,20,.10))',border:'1px solid '+(allDone?'rgba(79,175,107,.45)':'rgba(212,175,55,.4)'),borderRadius:12,padding:'11px 14px',boxShadow:SHADOW_BOX,cursor:'pointer',textAlign:'left',color:'inherit'}}>
-                <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8}}><span style={{fontWeight:700,fontSize:14,color:'#f0e6cf',minWidth:0}}>{'🔥 '+(_ds>=1?(_ds+'-day streak'):'Start a streak')}</span><span style={{fontSize:12,fontWeight:600,color:'#d8c48d',flexShrink:0}}>{'Today '+nDone+' of 3'}</span></div>
+                <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8}}><span style={{fontWeight:700,fontSize:14,color:'#f0e6cf',minWidth:0}}>{'🔥 '+(_ds>=1?(_ds+'-day streak'):'Start a streak')}</span><span style={{fontSize:12,fontWeight:600,color:'#d8c48d',flexShrink:0}}>{_say3}</span></div>
                 <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>{dot(L,_cont?('Continue: '+String(lastLessonName))/* #549 item (100), jobs/labels-truncate-in-shared-rows-2026-09-24, Amber: flags/amber-549-home-continue-full-name: the WHOLE name; the label wraps inside its dot (minWidth 0) when it does not fit on one line. */:'Lesson')}{dot(P1,'Puzzle')}{dot(P2,'Puzzle')}<span style={{marginLeft:'auto',fontSize:12.5,fontWeight:700,color:'#f1d98c',flexShrink:0}}>{allDone?'Puzzles ›':'Next ›'}</span></div>
                 {!(kept&&hShort) /* PL10: on the smallest phone held sideways this line gives the game's row its place */&&<div style={{fontSize:12 /* #553 q23: was 11 */,lineHeight:'12px' /* the line box of the 11px line it replaced, so the Today card keeps its height */,color:'#b8b0a0'}}>{allDone?'done for today':'bonus · any one keeps your streak'/* #550 answer a31 */}</div>}
               </button>);})();
@@ -17119,7 +17157,7 @@ function AppMain(){
                 {plan.map((p,pi)=>(<div key={pi} style={{display:'flex',alignItems:'center',gap:10}}>
                   <span style={{flexShrink:0,fontSize:17,lineHeight:1,width:22,textAlign:'center'}}>{p.ic}</span>
                   <span style={{flex:1,minWidth:0,fontSize:'clamp(13.5px,2.8vw,14.5px)',color:'rgba(255,255,255,.9)',lineHeight:1.4}}>{p.text}</span>
-                  <button onClick={p.go} style={{flexShrink:0,minHeight:ACT_H /* batch 18 LY24: 44 tall, as every action button (Review, Solve and Learn were 28) */,padding:'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer',boxShadow:'0 2px 0 rgba(0,0,0,.25)'}}>{p.goLabel}</button>
+                  {p.go&&<button onClick={p.go} style={{flexShrink:0,minHeight:ACT_H /* batch 18 LY24: 44 tall, as every action button (Review, Solve and Learn were 28) */,padding:'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer',boxShadow:'0 2px 0 rgba(0,0,0,.25)'}}>{p.goLabel}</button>}
                 </div>))}
               </div>
             </div>
@@ -19377,7 +19415,7 @@ function AppMain(){
         const _k=Math.min(N,Math.max(1,Math.round(_f1*(N+1))));
         anaTgtRef.current=Math.min(N,Math.round(_f1*(N+1)));const _ci=av?Math.max(0,Math.min(N,anaShow)):0;   /* #554: the board walks the game in order (anaShow), not the group finished last (anaCur) */const _pos=av?av.positions[_ci]:null;const _lm=(av&&_ci>0&&av.plies[_ci-1])?av.plies[_ci-1].move:null;const _fl=!!(av&&av.flip);
         const _bsMax=Math.min(boardPx,vp.w-16);const _bs=anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=vp.h<640?6:9;
-        const _rank=pzRank(pzSolvedMap);const _act=Math.min(_rank,PZ_TIERS.length-1);const _pzi=pzNextInTier(pzSolvedMap,_act);const _pz=PZ[_pzi];const _dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
+        const _rank=pzRank(pzSolvedMap);const _act=Math.min(_rank,PZ_TIERS.length-1);const _pzi=pzNextInTier(pzSolvedMap,_act);const _pz=PZ[_pzi];const _d3=today3();
         const _tryPz=()=>{setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMistakeMode(false);setOpenIdx(null);setMode('puzzle');pzEnterBrowse(_pzi,_act);};
         const _xI=(<svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" style={{display:'block'}}><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none"/></svg>);
         return(
@@ -19408,10 +19446,10 @@ function AppMain(){
             <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>The review waits where it stopped if you leave.</div>
           </div>)}
           {_pz&&<div data-ct="ana-suggest" style={{width:'100%',display:'flex',flexDirection:'column',gap:4}}>
-            <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, FROM TODAY'S STREAK</div>
+            <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, TRY A PUZZLE</div>{/* PZ16: it read FROM TODAY'S STREAK, over the goal of five; the day stands in the line under it now, and this names what Try it opens */}
             <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'6px 8px 6px 12px'}}>
               <div style={{flex:'1 1 auto',minWidth:0,textAlign:'left'}}>
-                <div data-ct="ana-suggest-title" style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#fff'}}>{_dTd>=DAILY_GOAL?'Puzzle goal done today':("Today's puzzle: "+(_dTd+1)+' of '+DAILY_GOAL)}</div>
+                <div data-ct="ana-suggest-title" style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#fff'}}>{_d3.say+': '+(_d3.done?'all done':_d3.P2?'lesson left':(3-_d3.n)+' to go') /* PZ16: Home's count, short enough for one line at 320 (196 wide beside Try it), so the board above keeps its height */}</div>
                 <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.66)',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_pz.motif||PZ_TIERS[_act].name}</div>
               </div>
               <button data-ct="ana-suggest-try" onClick={_tryPz} style={{flex:'0 0 auto',minHeight:44,minWidth:76,padding:'0 14px',borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Try it</button>
@@ -20238,7 +20276,7 @@ function AppMain(){
           </>)}
         </div>);
       })()}
-      {mode==='puzzle'&&pzView==='roadmap'&&(()=>{const rank=pzRank(pzSolvedMap);const active=Math.min(rank,PZ_TIERS.length-1);const total=pzTotalSolved(pzSolvedMap);const at=PZ_TIERS[active];const inActive=pzSolvedInTier(pzSolvedMap,active);const allDone=rank>=PZ_TIERS.length;const dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;return(
+      {mode==='puzzle'&&pzView==='roadmap'&&(()=>{const rank=pzRank(pzSolvedMap);const active=Math.min(rank,PZ_TIERS.length-1);const total=pzTotalSolved(pzSolvedMap);const at=PZ_TIERS[active];const inActive=pzSolvedInTier(pzSolvedMap,active);const allDone=rank>=PZ_TIERS.length;const _d3=today3();return(
       <div style={{marginTop:6,width:_npG(boardPx),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10}}>
         <div style={{width:'100%',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'14px 16px'}}>
           <div style={{display:'flex',alignItems:'center',gap:12}}>
@@ -20250,8 +20288,8 @@ function AppMain(){
             <div style={{textAlign:'right'}}><div style={{fontSize:'clamp(14px,3.2vw,17px)',fontWeight:800,color:'var(--ac2)'}}>🔥 {pzStreak}</div><div style={{fontSize:'clamp(12px,1.7vw,12px)',color:'rgba(255,255,255,.58)'}}>best {pzBest}</div></div>
           </div>
           <div style={{marginTop:10}}>
-            <div style={{display:'flex',justifyContent:'space-between',fontSize:'clamp(12.5px,2vw,12.5px)',color:'rgba(255,255,255,.55)',marginBottom:3}}><span>📅 {dTd>=DAILY_GOAL?'Puzzle goal done!':'Puzzle goal'}{(daily&&daily.streak>0)?<span style={{color:'var(--ac2)',fontWeight:700}}> · {daily.streak}-day streak</span>:null}</span><span>{Math.min(dTd,DAILY_GOAL)} / {DAILY_GOAL}</span></div>
-            <div style={{width:'100%',height:8,background:'rgba(255,255,255,.1)',borderRadius:5,overflow:'hidden'}}><div style={{width:(Math.min(1,dTd/DAILY_GOAL)*100)+'%',height:'100%',background:dTd>=DAILY_GOAL?'#6fc47a':'#f0a24e',borderRadius:5,transition:'width .3s'}}/></div>
+            <div style={{display:'flex',justifyContent:'space-between',fontSize:'clamp(12.5px,2vw,12.5px)',color:'rgba(255,255,255,.55)',marginBottom:3}}><span>📅 {_d3.done?'Today done!':'Today' /* PZ16: Home's day - its lesson and two puzzles; it was Puzzle goal, N / 5 */}{_d3.streak>0?<span style={{color:'var(--ac2)',fontWeight:700}}> · {_d3.streak}-day streak</span>:null}</span><span>{_d3.n} of 3</span></div>
+            <div style={{width:'100%',height:8,background:'rgba(255,255,255,.1)',borderRadius:5,overflow:'hidden'}}><div style={{width:(_d3.n/3*100)+'%',height:'100%',background:_d3.done?'#6fc47a':'#f0a24e',borderRadius:5,transition:'width .3s'}}/></div>
           </div>
           {(()=>{const nx=pzTrainNext(pzSolvedMap,active);return(<button data-ct="pz-train" onClick={()=>nx?pzEnterBrowse(nx[0],nx[1]):pzEnterBrowse(puzIdx,null)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:12,fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)'}}>{total===0?'Start training':nx?'Train next puzzle':'Practice again'}</button>);})()}{/* PZ19: with every puzzle solved it opens Free play, where any of them can be played again */}
           {/* #555 B2, AUD-L16 (his answer 'road' on B10-PUZZLES-HOME: keep the scenic road, pin Free play and Online as two chips under Start
@@ -20411,7 +20449,7 @@ function AppMain(){
             <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev} pzw={_pzW}><span style={{display:'flex',opacity:(_pzW&&_atFirst)?.45:1}}><NavTri dir="left" size={(_pzW&&!pzRowBare)?19:undefined /* batch 18 LY24/PZ9 (his 230: once the words have gone the arrows are icons, as on the smallest phones): bare, the triangle is the icon rows' 26.6 (19.5 of ink), not the 19 drawn beside a word (gate 157 TC-IR-02 at se: 14x13 beside the row's 19-20) */}/></span>{_pzWords&&<span data-ct="pz-prev-word" style={_pzWord}>Previous</span>}</RowBtn>
             {pzGoEl()}<div data-ct="pz-count" aria-live="polite" role="button" tabIndex={0} aria-haspopup="dialog" title="Tap to go to a puzzle number" onClick={()=>setPzGo({v:'',err:''})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPzGo({v:'',err:''});}}} style={{cursor:'pointer',gridColumn:_pzW?'2 / 3':'2 / 6' /* batch 17 LY20: over the middle four */,..._pzBox,minWidth:0,position:'relative',minHeight:pzCntMin||undefined /* #555 B1: the height the count and its 'solved' line take together, before and after the solve, so the row does not grow on a solve */,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
               <span data-ct="pz-count-txt" data-full={_N+'/'+_M} style={{fontSize:_pzW?[16,15,14][Math.min(2,pzRowLvl)]:(vw<=340?15:16),fontWeight:800,color:(_pzW&&puzSolved&&!pzShownFin)?'#86d99a':'#fff'}}>{(_pzW&&pzRowLvl>=4)?(_N+'/'+_M):(_pzW&&pzRowLvl>=3)?(_N+' of '+_M):('Puzzle '+_N+' of '+_M)}{_pzW?' \u25be':''}</span>
-              {_pzW?(<span data-ct="pz-count-tier" data-full={(pzTrainTier!=null?PZ_TIERS[pzTrainTier].name+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need):'free'+pzTotalSolved(pzSolvedMap))+'|'+pzStreak+'|'+(pzSolvedMap[p.id]?'s':p.rating)} style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{pzTrainTier!=null?((pzTierLvl>=2?'':(PZ_TIERS[pzTrainTier].icon+' '))+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play \u00b7 \u2713 '+pzTotalSolved(pzSolvedMap))}{!wide&&pzTierLvl<1&&<span data-ct="pz-count-rating" style={{color:'var(--ac2)'}}>{' \u00b7 '}{pzStreak>=2?('\uD83D\uDD25 '+pzStreak+' \u00b7 '):''}{pzSolvedMap[p.id]?'\u2713':p.rating}</span>}</span>)/* batch 18 LY24 (his A2): upright the tier and the rating (a tick once solved, the streak at 2 and over) move here from the top row, under the count, as the lesson row's group word; solved, the count turns the banner's green, so no line is added on a solve and the row never grows */
+              {_pzW?(<span data-ct="pz-count-tier" data-full={(pzTrainTier!=null?PZ_TIERS[pzTrainTier].name+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need):'free'+pzTotalSolved(pzSolvedMap))+'|'+pzStreak+'|'+(pzSolvedMap[p.id]?'s':p.rating)} style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{pzTrainTier!=null?((((!wide&&pzStreak>=2)?(pzTierLvl===2||pzTierLvl>=4):pzTierLvl>=2)?'':(PZ_TIERS[pzTrainTier].icon+' '))+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play \u00b7 \u2713 '+pzTotalSolved(pzSolvedMap))}{!wide&&(pzTierLvl<1||(pzStreak>=2&&pzTierLvl<3))&&<span data-ct="pz-count-rating" style={{color:'var(--ac2)'}}>{pzStreak>=2?(' \u00b7 \uD83D\uDD25 '+pzStreak):''}{pzTierLvl<1?(' \u00b7 '+(pzSolvedMap[p.id]?'\u2713':p.rating)):''}</span>}</span>)/* batch 18 LY24 (his A2): upright the tier and the rating (a tick once solved, the streak at 2 and over) move here from the top row, under the count, as the lesson row's group word; solved, the count turns the banner's green, so no line is added on a solve and the row never grows */
               :(<span data-ct="pz-count-solved" aria-hidden={puzSolved?undefined:'true'} style={{fontSize:12,fontWeight:700,color:pzShownFin?'#9cc4ff':'#86d99a',...(puzSolved?null:{position:'absolute',visibility:'hidden',pointerEvents:'none'})}}>{pzShownFin?'answer shown':'solved'}</span>)}{/* #555 B1: drawn unsolved too, out of flow and hidden, so its height is known before the solve (pzCntMin) */}
             </div>
             <RowBtn ct="pz-next" label="Next puzzle" dis={_atLast} onClick={pzGoNext} pzw={_pzW}>{_pzWords&&<span data-ct="pz-next-word" style={_pzWord}>Next</span>}<span style={{display:'flex',opacity:(_pzW&&_atLast)?.45:1}}><NavTri dir="right" size={(_pzW&&!pzRowBare)?19:undefined /* batch 18 LY24/PZ9 (his 230: once the words have gone the arrows are icons, as on the smallest phones): bare, the triangle is the icon rows' 26.6 (19.5 of ink), not the 19 drawn beside a word (gate 157 TC-IR-02 at se: 14x13 beside the row's 19-20) */}/></span></RowBtn>

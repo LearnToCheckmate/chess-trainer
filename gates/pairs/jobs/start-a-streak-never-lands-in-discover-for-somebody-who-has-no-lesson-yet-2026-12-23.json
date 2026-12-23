@@ -1,0 +1,49 @@
+{
+ "job": "start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23",
+ "about": "HM19 (#557, batch 18 B13; the review screens reader's finding 14, 23 Dec): the streak card opens the first lesson for whoever has started none, not only for a player the New here card still counts as new. Gate 532, every line: his phone (375x761 with 51,31) with one solved puzzle, with one mistake card, with the welcome's pick, after a puzzle solved by hand, and with a lesson started in three ways; 320x568, 812x375 with his real side insets and 1280x800 with one solved puzzle. NOT COVERED: a lesson started on another phone and brought by the account, and his look on his phone.",
+ "gate": "gates/regress/532-start-a-streak-opens-the-first-lesson-until-one-is-started.js",
+ "checks": [
+  "TC-HM19[a-f] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "812x375-insets",
+   "match": "^w812h375r "
+  },
+  {
+   "name": "1280x800",
+   "match": "^w1280h800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "only-a-new-player-gets-the-first-lesson",
+   "patch": "breaks/532-only-a-new-player-gets-the-first-lesson.diff",
+   "why": "the tree before: the card asks whether the app has been used, so one solved puzzle or one mistake card sends the tap to Discover",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375-insets",
+    "1280x800"
+   ]
+  },
+  {
+   "name": "a-watched-lesson-counts-as-none",
+   "patch": "breaks/532-a-watched-lesson-counts-as-none.diff",
+   "why": "only a lesson opened last counts as started, so a player who watched one to its end or banked a day is sent back to his first lesson",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

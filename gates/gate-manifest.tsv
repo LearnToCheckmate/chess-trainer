@@ -467,3 +467,6 @@
 529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing.js	required	557	2026-12-23	build__1797783639411	GEOMETRY: nothing in arms (a), (b), (c), (d) and (g) depends on the screen, so his phone	PL15: gate 529, a fallen flag ends the online game
 525-the-coachs-run-button-starts-the-lesson-it-names.js	required	557	2026-12-23	build__1797783639411	GEOMETRY [LS27, batch 18 B11]: what is read is which lesson is on, whose move it is and 	LS27 and LS28: gates 525 and 526
 526-lesson-notes-say-what-the-board-shows.js	required	557	2026-12-23	build__1797783639411	THE ENGINE BRANCH: node only, no browser and no engine.	LS27 and LS28: gates 525 and 526
+499-one-daily-goal-on-every-screen.js	required	557	2026-12-23	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool, so the wai	PZ16, HM18, HM19 and PZ17: gates 499, 532 and 500
+500-a-puzzle-counts-once-a-day.js	required	557	2026-12-23	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here. The puzzles are	PZ16, HM18, HM19 and PZ17: gates 499, 532 and 500
+532-start-a-streak-opens-the-first-lesson-until-one-is-started.js	required	557	2026-12-23	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here (Home, a lesson'	PZ16, HM18, HM19 and PZ17: gates 499, 532 and 500

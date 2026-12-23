@@ -829,6 +829,8 @@ being cut off, and the board does not move underneath me while I read it.
   TC-R20 H was the disjunction 'the goal card is absent OR its goal line fits', which both fix routes satisfied. The disjunction left
   TC-R20 H at #550 (item (118)); this clause now names the route, so deleting the card is a spec change, never a silent pass.]
   (jobs/two-of-us-r17s-clauses-are-decided-by-something-other-than-what-they-say-2026-09-29)
+- While I am solving puzzles in a row, the box that counts them keeps my streak in sight, with a hint up or without: where the line is too narrow for all of it the
+  rating goes first and the streak stays. His one word on it was "Streak". (TC-PZ-STREAKROOM; batch 18 PZ16)
 
 ### US-R18 The rating on my review summary is the rating the game carries
 As a player reviewing a game whose PGN records what both players are rated, the summary shows me those ratings,
@@ -3212,6 +3214,24 @@ As a player learning the fork, I win a piece and the game with it.
 - After the line the card plays out, White is at least four pawns ahead on both cards, by the engine. (TC-TS10b)
 - The fork is still the only good move: the next best is at least two pawns behind it. (TC-TS10a)
 - What the two cards say is still true of the board. (TC-R246, TC-R205a, TC-TS6l)
+### US-R309 I have one daily goal, and every screen gives it the same number
+*Added in batch 18 (#557, builder seat B13), jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23 (PZ16): Kunal's answer A to question 270, 23 Dec 2026, one goal, from the app audit's finding A1-01 - "Take the 5 a day Puzzle goal off the screens. Puzzles' top card shows the day's Daily 3 in its place, from the same count Home reads, with the same number (1 of 3) and the bar a third full for each step done; the coach screen says the same in place of 'Solve 5 more puzzles to finish today's goal'." Until then one finished lesson read 1 of 3 on Home and 1 / 5 on Puzzles, where it had counted as a puzzle.*
+As a player with a few minutes a day, I have one goal for the day - a lesson and two puzzles - and wherever I look it says how far I am.
+- Home, Puzzles, the coach and the screen that waits for a review say the same number of 3. (TC-PZ16b, TC-PZ16i)
+- On Puzzles the bar is a third full for each of the three I have done. (TC-PZ16e)
+- The coach says what is left in words, with a button that goes there; when the three are done it says so. (TC-PZ16d)
+- My day streak is one number on all of them. (TC-PZ16c)
+- A lesson counts as the lesson and never as a puzzle, and no screen counts to five any more. (TC-PZ16b, TC-PZ16f, TC-PZ16h)
+
+### US-R310 A puzzle counts once a day, and playing it again is practice
+*Added in batch 18 (#557, builder seat B13), jobs/a-solved-puzzle-counts-once-a-day-2026-12-23 (PZ17): Kunal's answer A to question 271, 23 Dec 2026, once a day, from the app audit's finding A4-04 - "Each puzzle counts once a day toward the in a row streak, Daily 3 and the badges. Playing it again the same day (Reset, or opening a solved puzzle) still plays to the end, adds nothing, XP included, and says 'Practice run: already counted today.' in the place the result is shown. The first finish of the day keeps his 10 Oct rule for a puzzle finished with the answer shown: no rank, but its XP and streak stay." Until then one puzzle solved ten times was a streak of ten, a badge and ten solves' XP.*
+As a player who likes to play a puzzle again, I can do it as often as I want, and my numbers stay honest.
+- The first time I finish a puzzle on a day it counts, for my streak, my day and my XP. (TC-PZ17a)
+- Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
+- Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
+- After my own midnight the same puzzle counts again. (TC-PZ17f)
+- A puzzle I finished with the answer shown earns no rank and keeps its XP and streak, as before; again the same day it is practice. (TC-PZ17g)
+- My phones share the day: what one has counted the other knows. (TC-PZ17i)
 
 ### US-R306 A puzzle's hint is about the move I have to find now
 *Added in batch 18 (#557, builder seat B14), jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23 (PZ15), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A4-02): "The hint clears when its move has been played. On a later move, Hint writes a new one from the position on the board, by the same reading the app makes for the first move. If none can be written it says 'Good. Now finish it: look for the next forcing move.'" Until then each puzzle had one hint, for its first move: on the second it still said "mate in two" with mate in one left, or named a piece already taken. 799 of the 890 puzzles have two or more moves to find.*
@@ -3518,6 +3538,20 @@ As a player reviewing one of my long games, the review reaches its summary even 
 As a player who reviews a game and then starts another analysis, the waiting screen shows its board at its own size and the review's board comes in at its own size; no frame in between paints a board smaller than the waiting screen's, however the new analysis was started.
 - From the moment the second import starts to the settled review, no frame paints a board narrower than the waiting screen's own size at 375x679 and 375x812. (TC-R441)
 
+
+### US-R345 Until I have started a lesson, Start a streak opens my first one
+*Added in batch 18 (#557, builder seat B13), jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23 (HM19), from the review screens reader's finding 14 - "A player who solved one puzzle, or has one mistake card, and never started a lesson still lands in Discover from Start a streak. The test in the code is the New here card's own, not 'no lesson started'." It goes on from HM11, which did this for a player who is new to the app.*
+As a player who began with puzzles or with my own games, the day's lesson is one tap away the first time too.
+- With a solved puzzle or a mistake card and no lesson started, the streak card opens my first lesson, the one I would have got when I was new; closing it brings me Home. (TC-HM19b, TC-HM19c, TC-HM19d)
+- The coach's Learn, when only the lesson is left of the day, goes the same way. (TC-PZ16d)
+- Once I have started a lesson nothing changes. (TC-HM19e)
+
+### US-R320 Home's coach line says what it opens, and a player with no games starts with a lesson
+*Added in batch 18 (#557, builder seat B13), jobs/homes-coach-line-says-what-it-opens-2026-12-23 (HM18), from the app audit's finding A1-12 - "The line names a lesson ('New to chess? Lock in the endgame basics') but opens Your coach, where that lesson is the sixth row. He chose that it opens the coach (25 Nov), so the words change, not the door: 'Your coach: today's plan'. On the coach screen a player with no games gets the plan in the order lesson, puzzles, then import a game."*
+As a player on Home, the line about my coach tells me where it goes, and if I have no games yet the plan starts with something I can do.
+- The line reads "Your coach: today's plan", whatever my strength, and the screen it opens has those two headings. (TC-HM18a, TC-HM18b)
+- With no games the plan is a lesson, then the day's puzzles, and the import comes last. (TC-HM18c)
+- When my streak is at risk the line says so first, as before. (TC-HM-045)
 
 ### US-R258 Tapping the slim coach line on Home opens the Mastery plan
 *Added #553 B3, jobs/the-mastery-plan-sheet-cannot-be-opened-since-the-home-coach-card-stopped-rendering-2026-11-25; his q28 pick A, 25 Nov 2026. Amber: flags/amber-553-coach-line-opens-the-plan. Related: US-HM-09 (the coach line's one row and its at-risk wording, unchanged).*
