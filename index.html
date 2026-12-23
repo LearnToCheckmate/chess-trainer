@@ -156,19 +156,26 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
   <script>
     window.CTCloud = {
       ready:false, user:null, _cbs:[], issue:null, _icbs:[],
+      /* #557 SP4 part C (jobs/spd-04-code-split-the-app-bundle-2026-12-15; claude/agents/SP4-split-design-557.md section 10): THE FIREBASE FILES
+         COME AFTER HOME (the script below starts them), so a call can be made before they have run. It WAITS for them: _late starts them if
+         nothing has yet and makes the call when they have run; it answers 'cloud-not-ready', as it always did, only when they cannot be loaded.
+         _lateWatch does the same for a watch, and stopping such a watch before the files are in means it is never made. */
+      _when:null,
+      _late:function(name,args){ var C=this; return (C._when ? C._when() : Promise.reject(new Error('cloud-not-ready'))).then(function(){ if(!C[name]) throw new Error('cloud-not-ready'); return C[name].apply(C,args); }); },
+      _lateWatch:function(name,args){ var C=this, off=null, gone=false; if(C._when) C._when().then(function(){ if(!gone && C[name]) off=C[name].apply(C,args); }).catch(function(){}); return function(){ gone=true; if(off){ try{ off(); }catch(e){} off=null; } }; },
       onAuth:function(cb){ this._cbs.push(cb); if(this.ready){ try{cb(this.user);}catch(e){} } },
       /* batch 13: a sign-in that failed AFTER the app was left (a redirect that came back empty or with an error) has no promise to
          reject, so it is told to the app here; a listener added after it happened still hears it. */
       onSignInIssue:function(cb){ this._icbs.push(cb); if(this.issue){ try{cb(this.issue);}catch(e){} } },
       _signInIssue:function(e){ this.issue=e; this._icbs.forEach(function(cb){ try{cb(e);}catch(x){} }); },
       _emit:function(u){ this.user=u; this.ready=true; this._cbs.forEach(function(cb){ try{cb(u);}catch(e){} }); },
-      signIn:function(){ return this._signIn ? this._signIn() : Promise.reject(new Error('cloud-not-ready')); },
+      signIn:function(){ var C=this; if(C._signIn) return C._signIn(); if(!C._sip){ var done=function(){ C._sip=null; }; C._sip=C._late('_signIn',[]); C._sip.then(done,done); } return C._sip; },   /* one sign-in however many taps while the files come: a second pop-up would cancel the first */
       signOut:function(){ return this._signOut ? this._signOut() : Promise.resolve(); },
       load:function(){ return this._load ? this._load() : Promise.resolve(null); },
       save:function(d){ return this._save ? this._save(d) : Promise.resolve(); },
-      gameCreate:function(c,tc,meta){ return this._gameCreate ? this._gameCreate(c,tc,meta) : Promise.reject(new Error('cloud-not-ready')); },
-      gameJoin:function(c,meta){ return this._gameJoin ? this._gameJoin(c,meta) : Promise.reject(new Error('cloud-not-ready')); },
-      gameWatch:function(id,cb){ return this._gameWatch ? this._gameWatch(id,cb) : function(){}; },
+      gameCreate:function(c,tc,meta){ return this._gameCreate ? this._gameCreate(c,tc,meta) : this._late('_gameCreate',[c,tc,meta]); },
+      gameJoin:function(c,meta){ return this._gameJoin ? this._gameJoin(c,meta) : this._late('_gameJoin',[c,meta]); },
+      gameWatch:function(id,cb){ return this._gameWatch ? this._gameWatch(id,cb) : this._lateWatch('_gameWatch',[id,cb]); },
       gamePush:function(id,d){ return this._gamePush ? this._gamePush(id,d) : Promise.resolve(); },
       /* ON5 (batch 18), TEMPORARY - the online move delay readout (chess.jsx odRef), called only with the developer switch on:
          srvStamp is the server-timestamp marker a mover adds to its move as dbg.at; clockProbe measures this device's clock against the server's. */
@@ -177,61 +184,68 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameChat:function(id,m){ return this._gameChat ? this._gameChat(id,m) : Promise.resolve(); },
       gameLeave:function(){ return this._gameLeave ? this._gameLeave() : undefined; },
       gameList:function(){ return this._gameList ? this._gameList() : Promise.resolve([]); },
-      mmFind:function(tc,cb){ return this._mmFind ? this._mmFind(tc,cb) : Promise.reject(new Error('cloud-not-ready')); },
+      mmFind:function(tc,cb){ return this._mmFind ? this._mmFind(tc,cb) : this._late('_mmFind',[tc,cb]); },
       mmCancel:function(){ return this._mmCancel ? this._mmCancel() : undefined; },
-      proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false), function(){}); },
-      proCheckout:function(p){ return this._proCheckout ? this._proCheckout(p) : Promise.reject(new Error('cloud-not-ready')); },
-      proPortal:function(){ return this._proPortal ? this._proPortal() : Promise.reject(new Error('cloud-not-ready')); },
+      proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false), this._lateWatch('_proWatch',[cb])); },
+      proCheckout:function(p){ return this._proCheckout ? this._proCheckout(p) : this._late('_proCheckout',[p]); },
+      proPortal:function(){ return this._proPortal ? this._proPortal() : this._late('_proPortal',[]); },
       friendId:function(){ return this._friendId ? this._friendId() : null; },
-      friendRequest:function(t,n){ return this._friendRequest ? this._friendRequest(t,n) : Promise.reject(new Error('cloud-not-ready')); },
-      friendsWatch:function(cb){ return this._friendsWatch ? this._friendsWatch(cb) : ((typeof cb==='function')&&cb({incoming:[],friends:[]}), function(){}); },
-      friendAccept:function(r){ return this._friendAccept ? this._friendAccept(r) : Promise.reject(new Error('cloud-not-ready')); },
-      friendDecline:function(id){ return this._friendDecline ? this._friendDecline(id) : Promise.reject(new Error('cloud-not-ready')); },
-      friendRemove:function(id){ return this._friendRemove ? this._friendRemove(id) : Promise.reject(new Error('cloud-not-ready')); },
+      friendRequest:function(t,n){ return this._friendRequest ? this._friendRequest(t,n) : this._late('_friendRequest',[t,n]); },
+      friendsWatch:function(cb){ return this._friendsWatch ? this._friendsWatch(cb) : ((typeof cb==='function')&&cb({incoming:[],friends:[]}), this._lateWatch('_friendsWatch',[cb])); },
+      friendAccept:function(r){ return this._friendAccept ? this._friendAccept(r) : this._late('_friendAccept',[r]); },
+      friendDecline:function(id){ return this._friendDecline ? this._friendDecline(id) : this._late('_friendDecline',[id]); },
+      friendRemove:function(id){ return this._friendRemove ? this._friendRemove(id) : this._late('_friendRemove',[id]); },
       /* ON4 (batch 18; jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20, Kunal's Desk 228 pick A): the @username a friend
          is added by. handleMine: this account's username, or null. handleClaim(h): claim h for this account - it rejects 'taken' when another
          player has it and 'invalid' when it is not 3 to 20 letters, digits or underscore - and frees the account's old one. handleResolve(h):
          {uid, handle} for a username (typed with or without the @, in any case), or null when nobody has it. handlesOf(uids): {uid: handle}
          for the friends list. All four reject when the usernames collection is refused (before firestore.rules is published) and the app
          then shows the account ID box as before. */
-      handleMine:function(){ return this._handleMine ? this._handleMine() : Promise.reject(new Error('cloud-not-ready')); },
-      handleClaim:function(h){ return this._handleClaim ? this._handleClaim(h) : Promise.reject(new Error('cloud-not-ready')); },
-      handleResolve:function(h){ return this._handleResolve ? this._handleResolve(h) : Promise.reject(new Error('cloud-not-ready')); },
-      handlesOf:function(uids){ return this._handlesOf ? this._handlesOf(uids) : Promise.reject(new Error('cloud-not-ready')); },
-      scanBoard:function(img){ return this._scanBoard ? this._scanBoard(img) : Promise.reject(new Error('cloud-not-ready')); },
-      askWhy:function(d){ return this._askWhy ? this._askWhy(d) : Promise.reject(new Error('cloud-not-ready')); },   /* #555 B2 job 37: Review's Ask why sheet */
+      handleMine:function(){ return this._handleMine ? this._handleMine() : this._late('_handleMine',[]); },
+      handleClaim:function(h){ return this._handleClaim ? this._handleClaim(h) : this._late('_handleClaim',[h]); },
+      handleResolve:function(h){ return this._handleResolve ? this._handleResolve(h) : this._late('_handleResolve',[h]); },
+      handlesOf:function(uids){ return this._handlesOf ? this._handlesOf(uids) : this._late('_handlesOf',[uids]); },
+      scanBoard:function(img){ return this._scanBoard ? this._scanBoard(img) : this._late('_scanBoard',[img]); },
+      askWhy:function(d){ return this._askWhy ? this._askWhy(d) : this._late('_askWhy',[d]); },   /* #555 B2 job 37: Review's Ask why sheet */
       /* #555 B2 (job 51, NOT LIVE: chess.jsx offers the server review only with SRV_REVIEW on, and the functions run only with SERVER_REVIEW 'on'):
          start a server review ({pgn, lv, title} -> {jobId}), stop one, watch one's document (progress, status, result), and ask for the
          "Your review is ready" notification (permission, then this device's token in pushTokens/{uid}). */
-      reviewQueue:function(d){ return this._reviewQueue ? this._reviewQueue(d) : Promise.reject(new Error('cloud-not-ready')); },
-      reviewStop:function(id){ return this._reviewStop ? this._reviewStop(id) : Promise.reject(new Error('cloud-not-ready')); },
-      reviewWatch:function(id,cb){ return this._reviewWatch ? this._reviewWatch(id,cb) : function(){}; },
+      reviewQueue:function(d){ return this._reviewQueue ? this._reviewQueue(d) : this._late('_reviewQueue',[d]); },
+      reviewStop:function(id){ return this._reviewStop ? this._reviewStop(id) : this._late('_reviewStop',[id]); },
+      reviewWatch:function(id,cb){ return this._reviewWatch ? this._reviewWatch(id,cb) : this._lateWatch('_reviewWatch',[id,cb]); },
       pushEnable:function(){ return this._pushEnable ? this._pushEnable() : Promise.resolve(false); },
-      nearbyJoin:function(geo,name){ return this._nearbyJoin ? this._nearbyJoin(geo,name) : Promise.reject(new Error('cloud-not-ready')); },
+      nearbyJoin:function(geo,name){ return this._nearbyJoin ? this._nearbyJoin(geo,name) : this._late('_nearbyJoin',[geo,name]); },
       nearbyLeave:function(){ return this._nearbyLeave ? this._nearbyLeave() : Promise.resolve(); },
-      nearbyList:function(geo,cb){ return this._nearbyList ? this._nearbyList(geo,cb) : function(){}; },
-      tourCreate:function(d){ return this._tourCreate ? this._tourCreate(d) : Promise.reject(new Error('cloud-not-ready')); },
-      tourList:function(cb){ return this._tourList ? this._tourList(cb) : function(){}; },
-      tourWatch:function(id,cb){ return this._tourWatch ? this._tourWatch(id,cb) : function(){}; },
-      tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : Promise.reject(new Error('cloud-not-ready')); },
+      nearbyList:function(geo,cb){ return this._nearbyList ? this._nearbyList(geo,cb) : this._lateWatch('_nearbyList',[geo,cb]); },
+      tourCreate:function(d){ return this._tourCreate ? this._tourCreate(d) : this._late('_tourCreate',[d]); },
+      tourList:function(cb){ return this._tourList ? this._tourList(cb) : this._lateWatch('_tourList',[cb]); },
+      tourWatch:function(id,cb){ return this._tourWatch ? this._tourWatch(id,cb) : this._lateWatch('_tourWatch',[id,cb]); },
+      tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : this._late('_tourJoin',[id,p]); },
       tourUpdate:function(id,patch){ return this._tourUpdate ? this._tourUpdate(id,patch) : Promise.resolve(); },
-      deleteAccount:function(){ return this._deleteAccount ? this._deleteAccount() : Promise.reject(new Error('cloud-not-ready')); },
-      idToken:function(){ return this._idToken ? this._idToken() : Promise.resolve(null); },
+      deleteAccount:function(){ return this._deleteAccount ? this._deleteAccount() : this._late('_deleteAccount',[]); },
+      idToken:function(){ return this._idToken ? this._idToken() : this._late('_idToken',[]).catch(function(){ return null; }); },
       /* #554 item 99 (jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): a feedback note to
          Firestore feedback/{id} and its picture to Storage feedback/{uid}/{id}.png|svg, for a signed-in player. chess.jsx calls this only when its
          FB_CLOUD_SEND is true, which it is not until Kunal has published firestore.rules and storage.rules himself. Rejects when signed out. */
-      feedbackSend:function(d,file){ return this._feedbackSend ? this._feedbackSend(d,file) : Promise.reject(new Error('cloud-not-ready')); },
+      feedbackSend:function(d,file){ return this._feedbackSend ? this._feedbackSend(d,file) : this._late('_feedbackSend',[d,file]); },
       /* the document exactly as firestore.rules' feedback block accepts it: these seven keys and no others, the owner's uid, the sizes capped.
          Pure, so gate 298 checks the shape without a network. */
       fbDoc:function(uid,d,picture){ d=d||{}; return { uid:String(uid||''), note:String(d.note||'').slice(0,4000), ctx:String(d.ctx||'').slice(0,1000),
         ts:(typeof d.ts==='number'&&isFinite(d.ts))?d.ts:Date.now(), build:String(d.build||'').slice(0,60), picture:picture?String(picture).slice(0,200):null, status:'open' }; }
     };
   </script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, reauthenticateWithPopup, deleteUser } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+  <script>
+  /* #557 SP4 part C: THE FOUR FIREBASE FILES (about 180 KB on the wire) ARE ASKED FOR ONCE HOME IS ON SCREEN. As a module script here they shared a
+     first visit's line with app.js, and Home came 0.9 s later for it. They are asked for AT ONCE, beside app.js as before, when this start needs
+     them: an invite or a review link (?g=, ?review=), or a sign-in coming back from Google by redirect (ct_signin_redirect). And any call that
+     needs them asks for them itself (CTCloud._late). cloudRun is what the module script ran, unchanged; it runs once, when all four are in. */
+  (function(){ 'use strict';
+    const CLOUD_WAIT_MS = 20000;   // how long a call waits for the files before it answers 'cloud-not-ready'
+    function cloudRun(appMod, authMod, storeMod, fnMod){
+    const { initializeApp } = appMod;
+    const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, reauthenticateWithPopup, deleteUser } = authMod;
+    const { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, query, where } = storeMod;
+    const { getFunctions, httpsCallable } = fnMod;
     const cfg = {
       apiKey:"AIzaSyA_Z2O3L7I1QAHZmTdCwpUUpIG2z5Ck_QM",
       authDomain:"chess-trainer-d3664.firebaseapp.com",
@@ -595,6 +609,37 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       console.error('Firebase init failed', e);
       C._emit(null);
     }
+    }
+    let files = null, ran = false;
+    function cloudStart(){
+      if (!files) {
+        files = Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js")
+        ]).then(function(m){ cloudRun(m[0], m[1], m[2], m[3]); ran = true; });
+        files.catch(function(){ files = null; });   // offline or blocked: as before nothing is said, and the next call that needs them asks again
+      }
+      return files;
+    }
+    window.CTCloud._when = function(){
+      if (ran) return Promise.resolve();
+      return new Promise(function(ok, no){
+        const t = setTimeout(function(){ no(new Error('cloud-not-ready')); }, CLOUD_WAIT_MS);
+        cloudStart().then(function(){ clearTimeout(t); ok(); }, function(){ clearTimeout(t); no(new Error('cloud-not-ready')); });
+      });
+    };
+    let needed = false;
+    try { needed = /[?&](g|game|join|review)=/.test(location.search) || !!localStorage.getItem('ct_signin_redirect'); } catch(e) {}
+    if (needed) cloudStart();
+    else window.addEventListener('load', function(){ let n = 0;
+      (function look(){
+        if (document.getElementById('boot') && n++ < 200) { setTimeout(look, 50); return; }   // Home is not drawn yet (10 s at most)
+        try { requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(cloudStart, 0); }); }); } catch(e) {}
+        setTimeout(cloudStart, 1200);   // a page opened in the background draws no frame
+      })(); });
+  })();
   </script>
 </head>
 <body>
