@@ -94,7 +94,7 @@ L.run(async()=>{
    L.say(!/stops/.test(n0.line)&&n0.line.indexOf('NOMOVE')<0,'node TC-R234c (must not) a move that leaves ...Re1 mate on the board (30.Ra6) stops nothing: "'+n0.line+'"',n0.line);}
   // ── TC-R234d, residual A3 and the backs-up test: a move out of check lets nothing out; nothing unattacked is "backed up" ─────────────
   {const F='rnbqk1nr/pppp1ppp/8/4p3/1b1PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3';const k=line(F,'Ke2','Good',{n:3}),c=line(F,'c3','Best',{n:3});
-   L.say(k.line==='Fine.'&&E.isInCheck(E.fromFEN(F).board,'w'),'node TC-R234d 3.Ke2, a king move out of the bishop\'s check, lets no bishop out and backs up nothing (it read "It backs up your bishop on f1, and lets your c1 bishop out."): "'+k.line+'"',k.line);
+   L.say(k.line==='A good move.'&&E.isInCheck(E.fromFEN(F).board,'w'),'node TC-R234d 3.Ke2, a king move out of the bishop\'s check, lets no bishop out and backs up nothing (it read "It backs up your bishop on f1, and lets your c1 bishop out."): "'+k.line+'"',k.line);
    const m=/backs up your (\w+) on ([a-h][1-8])/.exec(c.line);let att=false;if(m&&c.post){const [r,cc]=sqRC(m[2]);att=E.isAttacked(c.post.board,r,cc,'b');}
    L.say(!!m&&att&&!/lets your/.test(c.line),'node TC-R234d (must still) 3.c3 in the same check backs up the d4 pawn, which Black does attack: "'+c.line+'"',c.line);
    let g=E.fromFEN(START);for(const s of 'e4 Nf6 e5 Nd5 c4'.split(' '))g=E.makeMove(g,mv(g,s));const nb=line(E.toFEN(g),'Nb6','Best',{n:3});
@@ -232,7 +232,7 @@ L.run(async()=>{
     {const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g169-a-'+geo}));await b.open();let ok=true;try{await RV.importPgn(b,G1,240000);await RV.startReview(b);}catch(e){ok=false;}
      L.say(ok,G+'TC-R234m PRECONDITION the 13-ply game is reviewed and its move screen is open');
      if(ok){await RV.goPly(b,4);await b.page.waitForTimeout(500);const p4=await read(b);
-       L.say(!!p4.why&&GOOD.test(p4.move||'')&&/^(An opening move( \([^)]*\))?\.|Black’s (best|good) move\.|Fine\.) It moves Black’s knight away from White’s pawn on e5\b/.test(p4.why),G+'TC-R234m ply 4, 2...Nd5 (chip: '+((GOOD.exec(p4.move||'')||[])[0]||'none')+'): the knight moves away from the pawn on e5 - "'+p4.why+'"',p4);
+       L.say(!!p4.why&&GOOD.test(p4.move||'')&&/^(An opening move( \([^)]*\))?\.|Black’s (best|excellent|good) move\.) It moves Black’s knight away from White’s pawn on e5\b/.test(p4.why),G+'TC-R234m ply 4, 2...Nd5 (chip: '+((GOOD.exec(p4.move||'')||[])[0]||'none')+'): the knight moves away from the pawn on e5 - "'+p4.why+'"',p4);
        await RV.goPly(b,13);await b.page.waitForTimeout(500);const p13=await read(b);
        L.say(/\bForced\b/.test(p13.move||'')&&/^The only legal move: the king takes the queen that gives check\./.test(p13.why||''),G+'TC-R234m ply 13, 7.Kxf2 (chip Forced): the king takes the queen that gives check, it does not "block" it - "'+p13.why+'"',p13);
        const f=p13.fit;L.say(!!f&&f.l>=0&&f.r<=f.vw&&(f.sh<=f.ch+0.5||(!!f.clamp&&f.ch<=Math.ceil(f.clamp*f.lh)+1)),G+'TC-R234m the sentence at ply 13 fits its box, or is cut by the line clamp and nothing else ('+(f?f.sh+' in '+f.ch+', clamp '+f.clamp+' x '+f.lh:'none')+')',f);

@@ -2614,6 +2614,17 @@ As a player reading the review of my game, I am told what each move concretely d
 - The summary's Coach's take names my toughest moment with its move number and, where the board proves it, what the move lost. (TC-R234l, TC-R234n)
 - All of this reads the same on my phone and at 320x568, after stepping to the move. (TC-R234m, TC-R234n)
 
+### US-R287 Review sentences name what matters: a mate missed or forced, nothing said twice, no old pawn called new
+*Added in batch 18 (#557, builder seat B4), jobs/review-sentences-name-what-matters-2026-12-23 (RV58): Kunal's answers to questions 266 and 267, 23 Dec 2026, from five findings of the app audit (A8-06, A8-07, A8-08, A8-11, A8-17). Until then 22...Qxb8 took a queen with mate in one on the board and the review said only "It wins White's queen"; a double check with mate next move read "It lets White's d1 rook out"; a pawn that was passed already "makes a passed pawn" at every step; and under the grade Excellent stood "good move".*
+As a player reading the review of my game, the sentence under a good move says the thing that matters most about it, once, in words that match its grade.
+- When I had mate at once or in two and played something slower, the sentence names the mate, whatever the grade: "It wins White's queen, but 22...Qd2 was mate at once." (TC-RV58a, TC-RV58i)
+- When my move forces mate within five moves it says so, after the one large thing the move does and without the small ones: "It is double check, and mate comes next move whatever Black plays." A check from two pieces is called double check. (TC-RV58c, TC-RV58i)
+- Nothing is said twice in one sentence, and "backs up" is said only of a piece that has a guard more than before; one saved another way is "saved". (TC-RV58b, TC-RV58g)
+- "Makes a passed pawn" is said only of a pawn that was not passed before the move; of one that was, how far it has to go: "The passed pawn is one step from a queen." A rook is put on an open file only when it comes from another one. (TC-RV58d, TC-RV58e)
+- The opening words follow the grade: "The best move.", "An excellent move.", "A good move.", and in the review of someone else's game "White's excellent move." (TC-RV58f)
+- No grade changes, and each sentence can be read whole on my phone, at 320x568 and sideways. (TC-RV58h, TC-RV58j)
+- The same holds over my own 40 games. (TC-RV58k)
+
 ### US-R164 Coach mode: a game against the app with a teacher's notes, hints, takebacks and the engine's view when I ask
 *Added in batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03. Kunal, 31 Oct 2026: coaching inside a live game, "as a training exercise with a teacher"; his answer to questions/CHESSCOM-GAMES, 3 Nov 2026: "Both" (coach mode on the app's own games, and finished games in Review). Coach mode is for the app's own games against its own computer and nothing else: no game in progress on Chess.com or any other site is brought into the app, followed or analysed (Chess.com's fair play rules count outside help in a live game as a breach whatever the reason; commitments open[109]).*
 As a player learning with a teacher beside me, I can play the app's computer at the level I choose in a coach game, so that we can stop on any move, write down what to remember, ask for help, try a move again, and read it all back in the review afterwards.

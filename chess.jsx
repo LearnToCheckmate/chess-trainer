@@ -1876,8 +1876,10 @@ function moveGist(pos,mv){
         if(seeSq({...pos,turn:them},r,c,them)<3)continue;     // it was never actually in danger
         if(!nb[r][c])continue;                                 // still on the board after the move
         if(seeSq({...g2,turn:them},r,c,them)>=3)continue;      // still in danger, so nothing was saved
-        // RV58: 'backs up' is said of a piece the moved one now guards; one saved another way (its attacker taken: 16...Bxe5 with the knight on e5 hitting d7, or the line blocked) is saved
-        saved={r:57,s:(moveHits(nb,mv.tr,mv.tc,r,c)?'defends the ':'saves the ')+PNAME[q.t]+' on '+rc2sq(r,c)};
+        // RV58: 'backs up' is said of a piece that has a guard more than before (rtQuiet's own count); one saved another way (its attacker taken: 16...Bxe5 with the knight on e5
+        // hitting d7, or the line blocked) is saved
+        const gd=(b)=>{let n=0;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const z=b[y][x];if(z&&z.c===me&&moveHits(b,y,x,r,c))n++;}return n;};
+        saved={r:57,s:(gd(nb)>gd(pos.board)?'defends the ':'saves the ')+PNAME[q.t]+' on '+rc2sq(r,c)};
       }
       if(saved)D.push(saved);
     }
@@ -3565,7 +3567,7 @@ function reviewText0(a,ctx){
   const _mEv=(v)=>typeof v==='number'&&(M==='w'?v:-v)>=99;   // the score is a mate for the mover (used only without the engine's sheet: a review graded by the built-in engine, or one cached before the sheet)
   const mateIn=(()=>{const F=a.fx;if(F)return (F.after.mate&&F.after.mate.side===M)?F.after.mate.n:0;if(!_mEv(a.evalAfter)||!ctx.pos||!_mv0)return 0;const cr=concreteRead(ctx.pos,_mv0);return cr&&cr.k==='mate2'?1:0;})();
   const mateS=(mateIn>=1&&mateIn<=FX_MATE_SAY_MAX)?((x)=>(lead0?(it(lead0)+', and '):'')+(lead0?x:rtCap(x))+'.')('mate comes '+(mateIn===1?'next move':('within '+fxN(mateIn)+' moves'))+' whatever '+V.S(Ot)+(V.S(Ot)==='you'?' play':' plays')):'';
-  const quick=(()=>{if(!ctx.pos||!_mv0||!/^(Best|Excellent|Good|Great|Brilliant|Book)$/.test(L))return '';try{const F=a.fx;let bm=null;
+  const quick=(()=>{if(!ctx.pos||!_mv0||!/^(Best|Excellent|Good|Great|Brilliant)$/.test(L))return '';try{const F=a.fx;let bm=null;
       if(F)bm=(F.best.mate&&F.best.mate.side===M&&F.best.mate.n<=2&&F.best.u)?uciToMove(ctx.pos,F.best.u):null;else if(_mEv(a.evalBefore))bm=_mateInOne(ctx.pos)||a.bestMove||null;
       if(!bm||(bm.fr===_mv0.fr&&bm.fc===_mv0.fc&&bm.tr===_mv0.tr&&bm.tc===_mv0.tc&&(bm.promo||'')===(_mv0.promo||'')))return '';
       const cr=concreteRead(ctx.pos,bm),n=cr&&cr.k==='mate1'?1:cr&&cr.k==='mate2'?2:0;if(!n||(n===2&&mateIn===1))return '';   // a mate in two against a move that mates next move: just as quick

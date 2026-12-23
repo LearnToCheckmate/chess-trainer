@@ -27,4 +27,10 @@ function text(E,rv,i,uc,maxw){const pos=rv.positions[i];return E.reviewText(rv.a
 const line=(E,rv,i,uc,maxw)=>text(E,rv,i,uc,maxw).line||'';
 const name=(E,rv,i)=>E.revNo(rv,i)+(rv.positions[i].turn==='w'?'.':'...')+rv.plies[i].san;
 const ply=(E,rv,nm)=>rv.plies.findIndex((p,i)=>name(E,rv,i)===nm);
-module.exports={ids,pgn,cache,review,label,text,line,name,ply,prevOf,FILE};
+// row(E,rv,i): the ply as gates/explain-truth.js judges it - the sentence with no voice, the two positions, and the recorded engine numbers before and after it in the side to move's
+// frame ({mate:n} above 0 when that side mates in n, else {cp}); no threat was searched for them, so a slip's 'threatening' is not judged from here (gate 318 does)
+const rawOf=(v,stm)=>{const x=stm==='w'?v:-v;return Math.abs(x)>=90000?{mate:Math.sign(x)*Math.max(1,Math.round((100000-Math.abs(x))/100))}:{cp:x};};
+function row(E,rv,i,uc){const e=fx().games[rv.id].entry,pos=rv.positions[i],post=rv.positions[i+1],lb=label(E,rv,i),t=text(E,rv,i,uc||null);
+  return {id:rv.id,i,mv:name(E,rv,i),label:lb,slip:/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(lb),line:t.line||'',more:t.more||'',rung:t.rung||'',coach:'',pos,move:rv.plies[i].move,post,san:rv.plies[i].san,a:rv.analysis[i],
+    eng:{raw:{pre:rawOf(e.evW[i],pos.turn),post:rawOf(e.evW[i+1],post.turn),thr:null},rep:null}};}
+module.exports={ids,pgn,cache,review,label,text,line,name,ply,prevOf,row,FILE};
