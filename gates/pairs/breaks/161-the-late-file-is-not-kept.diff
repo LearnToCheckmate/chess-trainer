@@ -2,7 +2,7 @@ diff --git a/sw.js b/sw.js
 --- a/sw.js
 +++ b/sw.js
 @@ -47,11 +47,10 @@
-     const cached = caches.match(e.request);
+     const cached = caches.match(e.request).catch(() => undefined);   // a phone whose cache cannot be read still gets the network's answer
      const tag = (r) => String((r && r.headers && r.headers.get('etag')) || '').replace(/^W\//, '');
 -    let stored = null;
 +    let stored = null, late = false;
