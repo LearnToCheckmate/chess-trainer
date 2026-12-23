@@ -1,22 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4575eb4..9d03db3 100644
+index 9ee2d0c..2d8c92c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6618,7 +6618,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
-   useLayoutEffect(()=>{const box=ideaRef.current,tk=taskRef.current;
-     if(tk){tk.querySelectorAll('[data-tt-more-room]').forEach(x=>x.remove());for(const e of tk.children){e.style.maxHeight='';e.style.overflow='';}}
+@@ -7671,3 +7671,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
      const off=()=>{setTaskFold(p=>p?null:p);ideaCheck();};
--    if(!box||!tk||!_bar||land||tab!=='motifs'){off();return;}
+-    if(!box||!els.length||!_bar||(st?!stPh:land)){off();return;}
 +    if(true){off();return;}
      if(box.scrollTop)box.scrollTop=0;
-     if(box.scrollHeight<=box.clientHeight+1){off();return;}   /* the box holds it whole */
-     const br=box.getBoundingClientRect();const foot=br.top+(box.clientTop||0)+box.clientHeight-(parseFloat(getComputedStyle(box).paddingBottom)||0);   /* the foot of the room inside the box */
-@@ -6710,7 +6710,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
-     const _ab={flex:1,height:ACT_H,boxSizing:'border-box',padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.88)',fontWeight:700,fontSize:14,cursor:'pointer'};
-     const _pri={..._ab,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800};
+@@ -7784,3 +7784,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
      const _chip={flexShrink:0,fontSize:13,color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'};
 -    const _box={flex:'1 1 auto',minHeight:0,overflowY:'auto',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:0 /* #555 B2: the box is above the board now; the 6 under it is the board's own margin */};
 +    const _box={flex:'1 1 auto',minHeight:0,overflowY:'hidden',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:0 /* #555 B2: the box is above the board now; the 6 under it is the board's own margin */};
      /* #555 B2 job 3 (b), his q4 (Desk 152 A, 9 Dec 2026): upright, the card's header holds the Tactics/Strategy switch (it left the top row,
-        which is now Back, Previous, 'Motif N of 13' over the motif's name, Next, Menu, as the drills have it); Tactics keeps its level chip */
-     const _tight=land&&(Math.min(520,lvp.w-LB-12-16)<300);   /* batch 18 TS3: a sideways column under 300 (568x320: 236) - the chips' sides 7, not 10, so Tactics, Strategy and the level fit the card's first line */

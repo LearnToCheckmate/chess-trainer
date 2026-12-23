@@ -1,16 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..cd43bce 100644
+index 9ee2d0c..4615b0f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7850,9 +7850,4 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
-           </>):(<>
--            {/* batch 18 TS3's gap (the app audit of Wed 23 Dec 2026; "no text is cut"): the blue eyes line sat in the card, and the card gave way with the
--                text box (both shrank) and does not scroll, so the line was cut at the card's foot - through the middle of its second line on his
--                phone held sideways (812x375 with its insets: 11 of the 18 ideas, by up to 17.9), and on every idea at 568x320. The line is the FIRST
--                LINE OF THE SCROLLING TEXT BOX now, as upright has it, and the card (the chips and the idea's title) no longer gives way: the text
--                box alone takes what room is left and scrolls, with its fade. The board, the icon row and the count row are where they were. */}
+@@ -7892,5 +7892,4 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+                 box alone takes what room is left and scrolls, with its fade. The board, the icon row and the count row are where they were. */}
 -            <div data-ct="tactics-card" style={{..._cardS,flexShrink:0}}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5}}>{cstr.title}</div></div>
--            <div data-ct="tactics-strat-text" ref={stratRef} onScroll={stratCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}><div data-ct="tactics-strat-look" style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>{'\uD83D\uDC40 '}{cstr.look}</div><div>{cstr.text}</div></div>
+-            {/* batch 18 TS9 (his pick A on question 273, sideways as his picture H2): on a phone the lesson opens whole in the white bubble over this card and this box, from the card's top down to the icon row at most; folded, the box is as tall as the eyes line and its one line of the lesson */}
+-            <div data-ct="tactics-strat-text" data-fold={stPh?'1':undefined} ref={stratRef} onScroll={stratCheck} style={{flex:stPh?'0 1 auto':'1 1 auto',minHeight:0,overflowY:stPh?'hidden':'auto',WebkitMaskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}><div data-ct="tactics-strat-look" style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>{'\uD83D\uDC40 '}{cstr.look}</div>{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div>{cstr.text}</div>}</div>
 +            <div data-ct="tactics-card" style={_cardS}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5,marginBottom:2}}>{cstr.title}</div><div style={{color:'var(--ac2)',fontWeight:700,fontSize:14}}>{'\uD83D\uDC40 '}{cstr.look}</div></div>
 +            <div data-ct="tactics-strat-text" ref={stratRef} onScroll={stratCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}>{cstr.text}</div>
-           </>)}
+             {_lesMore(7)}{_mvB(true)}
