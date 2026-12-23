@@ -135,7 +135,7 @@ fr-remove	code	index.html	await step('friends', function(){ return delAll(	with 
 fr-remove	code	index.html	await step('friendReqs from', function(){	requests sent
 fr-remove	code	index.html	await step('friendReqs to', function(){	requests received
 fr-remove	code	index.html	await step('usernames', async function(){	the username
-to-what	code	chess.jsx	await C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]});	the record
+to-what	code	chess.jsx	C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]})	the record
 to-what	code	chess.jsx	const me=cloudUser?{uid:cloudUser.uid,name:cloudUser.name||'Player',photo:cloudUser.photo||''}:null;	a player in it
 to-why	code	chess.jsx	const ids=((sel.players)||[]).map(p=>p.uid);	the pairings are made from the list of players
 to-where	code	firestore.rules	      allow read: if signedIn();\n      allow create: if signedIn() && request.resource.data.host == me()	every signed-in player may read it
@@ -216,7 +216,7 @@ svc-ip	page	https://docs.github.com/en/pages/getting-started-with-github-pages/w
 svc-ip	page	https://developers.google.com/fonts/faq/privacy	each request carries the IP address, the page and the browser	read through the search tool on 23 Dec 2026
 svc-github	page	https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages	a visitor's IP address is logged and stored for security purposes	read through the search tool on 23 Dec 2026
 svc-github	code	app-settings.json	"address": "https://	where the app is served
-svc-firebase	code	index.html	import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),	the code
+svc-firebase	code	index.html	const app = initializeApp(cfg);	Firebase is what the app signs in with and keeps an account in
 svc-firebase	code	index.html	setTimeout(cloudStart, 1200);	asked for each time the app opens
 svc-firebase	code	index.html	const fns=getFunctions(app); const call=httpsCallable(fns,'scanBoard'	our server
 svc-fonts	code	chess.jsx	@import url('https://fonts.googleapis.com/css2	the lettering
