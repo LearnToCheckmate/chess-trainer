@@ -281,5 +281,5 @@ S['kg-practice-m0']=async(b)=>{await S['kg-demo-end'](b);await tapBtn(b,/^(✋ N
 S['k11-demo-end']=async(b)=>{await S['kg-demo-end'](b);};
 S['k11-practice']=async(b)=>{await S['kg-practice-m0'](b);};
 
-module.exports={openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
+module.exports={tapAnalyze,openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
   notes:'Discover -> group tile -> lesson row (intro card held by touching it) -> Got it -> pause at once -> Back/Forward a move by aria-label; ply read from the note box; practice moves are piece-tap then target-tap, the app replies after 420 ms; the line squares of any lesson come from the demo highlights (lineSquares).'};

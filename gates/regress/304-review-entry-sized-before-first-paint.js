@@ -13,9 +13,9 @@
 // WHAT IT READS: the bundle under test (CT_APP), at 375x679 (kunal), 320x568 (se) and kunal761, with a requestAnimationFrame recorder of the
 // page's overflow (gate 15's rule: the bottom-most in-flow box under #root, four levels deep, against innerHeight) and the widest 8-column
 // board, on every frame from the tap that starts the review to two seconds after the moves view opens.
-//  ROUTE L: Learn -> Openings, lesson 1, demo paused and played to its end, 'Analyze this line' (lesson-row-analyze, the lesson's icon row):
-//  the waiting screen, the review summary, then Start review into the moves view (gate 261's route, uncached). At 320 the icon row draws no
-//  Analyze button, so route L is NOT RUN there and says so.
+//  ROUTE L: Learn -> Openings, lesson 1, demo paused and played to its end, 'Analyze this line'. RE-KEYED [#557 batch 18 B11, LS19, his pick on question 267,
+//  23 Dec 2026]: it opens the analysis board at once (no waiting screen, no summary, no Start review; gate 489), so this route reads the lesson's board giving way to
+//  that one - at 320 too now, where the button is a row of the lesson's More sheet (drive/lesson tapAnalyze).
 //  ROUTE P: a game against the computer four plies in (drive/play cpu-4ply), More, Analyze (moves-analyze) - gallery step PLY-4's route -
 //  then the same summary and Start review.
 //  TC-R547a DENOMINATOR the recorder ran across the whole route and saw the moves view (strip-row) and a board in it.
@@ -36,8 +36,7 @@ const RECF=()=>{window.__g304=[];const t0=performance.now();let on=true;window._
     const last=window.__g304[window.__g304.length-1];if(!last||last.over!==over||last.w!==w||last.mv!==mv||last.aw!==aw)window.__g304.push({t:Math.round(performance.now()-t0),over,w,mv,aw});
     if(on)requestAnimationFrame(f);};requestAnimationFrame(f);};
 async function routeL(b){await b.home();await LS.openLesson(b,'Openings',0);await LS.startDemoPaused(b);await LS.toEnd(b);
-  if(!(await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-row-analyze"]');return !!e&&e.getBoundingClientRect().height>0;})))return 'absent';
-  await b.page.evaluate(RECF);await b.tapCt('lesson-row-analyze');return null;}
+  await b.page.evaluate(RECF);await LS.tapAnalyze(b);return null;}
 async function routeP(b){await P.states['cpu-4ply'](b);await b.settle(400);await b.page.evaluate(RECF);
   try{await P.tapBtn(b,/^More$/,600);}catch(e){}await b.tapCt('moves-analyze',2500);return null;}
 L.run(async()=>{
@@ -47,8 +46,9 @@ L.run(async()=>{
     if(gn===GEOS[0]&&rn[0]==='L')L.note('bundle on the page: '+(await b.stamp()));
     let rec=null,err=null,skip=null;
     try{skip=await route(b);
-      if(!skip){await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(600);
-        await RV.startReview(b);await b.page.waitForTimeout(2000);
+      if(!skip){if(rn[0]==='P'){await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(600);await RV.startReview(b);}
+        else await b.page.locator('[data-ct="strip-row"]').first().waitFor({state:'visible',timeout:15000});
+        await b.page.waitForTimeout(2000);
         rec=await b.page.evaluate(()=>{window.__g304Stop();return window.__g304;});}}catch(e){err=String(e.message||e).slice(0,160);}
     if(skip){L.note(T+'NOT RUN: the lesson\'s icon row draws no Analyze button at this width ('+skip+'), so route L does not exist here; route P covers it');await b.close();continue;}
     const mvAt=rec?rec.findIndex(x=>x.mv&&x.w!=null):-1;
