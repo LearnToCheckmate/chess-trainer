@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index a6bd899..dfa9ceb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16486,5 +16486,5 @@
-               left in the scroller the whole summary sat 26px lower and at 320x568 the Best row went under the footer (gate 26's
+@@ -18147,3 +18147,3 @@ function AppMain(){
                se/rev-summary pin read 1 side-by-side row, not 2). The title stays centred and clear of the button. */}
 -          <TopRow ct="rev-summary-top" sides={_sideways} /* batch 18 LY30 (his 263 B): sideways the back arrow and the menu stand 8 inside the safe area at each side, as on the coach screen (LY24); each had 39 of its 44 points in a strip on his phone. Gate 466 */ style={{height:46,marginTop:TOP_Y /* #550 FMT-A-06: TOP_Y under the safe area, as on every screen */}} title={(deepRun||_newOn)?null:'Game review'} mid={(deepRun||_newOn)?deepTitle(TOP_TITLE):null}
 +          <TopRow ct="rev-summary-top" /* batch 18 LY30 (his 263 B): sideways the back arrow and the menu stand 8 inside the safe area at each side, as on the coach screen (LY24); each had 39 of its 44 points in a strip on his phone. Gate 466 */ style={{height:46,marginTop:TOP_Y /* #550 FMT-A-06: TOP_Y under the safe area, as on every screen */}} title={(deepRun||_newOn)?null:'Game review'} mid={(deepRun||_newOn)?deepTitle(TOP_TITLE):null}
-             back={<TopBack ct="rev-summary-back" label="Back to games" onClick={resetReview}/>}
-             menu={_sideways?(<span style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}><button data-ct="rev-summary-start" onClick={()=>{setRevAuto(false);setPly(0);setReviewView('moves');}} style={{...navBtn(true),minHeight:44,height:44,padding:'0 18px',fontSize:15,whiteSpace:'nowrap'}}>Start review ›</button><TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn></span>):<TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn>}/>{/* RV43 (#557): sideways, Start review sits in this top row beside the menu (his take 3 A) and the footer goes - Back to games is the back arrow - so the summary fits one sideways screen */}{/* #550 FMT-B-01/B-03 (Kunal's pick 12 Nov): the standard top row - Back top-left (the same as the footer's Back to games), the title centred at the one size, the menu 44x44 at TOP_EDGE (was 38x30 at 12) */}
+             back={<TopBack ct="rev-summary-back" label={_ofKept(review.meta)?'Back to your game':'Back to games'} onClick={_ofKept(review.meta)?backToKept:resetReview}/>}

@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index fa2d66c4..509058b7 100644
+index a6bd899..24edfd3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11588,7 +11588,7 @@ function AppMain(){
-      card and the first-lesson card side by side at the top, the coach line under them, and the four tiles in ONE row along the bottom; tiles at
-      least 44pt, text at least 12px, no zoom. Sideways only (wider than tall and at most 500 tall, at most 1000 wide, so a computer window keeps
+@@ -14566,3 +14566,3 @@ function AppMain(){
       DSK-01/02's one centred column); upright Home does not change. The height fits (homeFit, homePh) stand down here: the layout fits as drawn. */
 -  const hSide=!hLand&&vp.w>vp.h&&vp.h<=500&&vp.w<=1000;
 +  const hSide=false&&!hLand&&vp.w>vp.h&&vp.h<=500&&vp.w<=1000;
-   const _sideTop=hSide?(TOP_EDGE+2*TOP_SZ+8+8-12):0;   /* the cards row stops short of the fixed account and menu buttons (top right, 2 x 44 + 8 apart, 8 from the edge), less the scroller's 12 */
-   const hbig=hb&&!hLand&&!hSide&&!homeFit.compact;
-   const _hcF=!hbig&&!hLand;   // #550 AUD-H01: phone Home's compact footer (one 44pt row)
+   const hShort=hSide&&vp.h<340;   /* batch 18 HM13 (jobs/first-open-and-home-fit-sideways-2026-12-23): the smallest phone held sideways (568x320). The coach line, the padding under Home and the first-lesson card's own padding make the room there; no word changes */

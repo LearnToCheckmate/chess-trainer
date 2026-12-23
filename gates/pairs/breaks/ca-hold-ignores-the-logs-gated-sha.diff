@@ -1,11 +1,11 @@
 diff --git a/gates/control-audit.js b/gates/control-audit.js
-index 1febb21c..2da6c4ae 100755
+old mode 100755
+new mode 100644
+index d96135d..4579137
 --- a/gates/control-audit.js
 +++ b/gates/control-audit.js
-@@ -137,5 +137,5 @@ function parseLog(logText) {
-   // way every log was before #553: its count is the count, exactly. See holdTo() in audit().
-   const rm = logText.match(/^ref: HEAD ([0-9a-f]{40})\b/m);
--  const logSha = rm ? rm[1] : null;
-+  const logSha = null;
+@@ -152,3 +152,3 @@ function parseLog(logText, opts) {
+   const cm = !rm && opts && opts.combined ? logText.match(/^combined at HEAD ([0-9a-f]{40})\b/m) : null;
+-  const logSha = rm ? rm[1] : cm ? cm[1] : null;
++  const logSha = cm ? cm[1] : null;
    let cur = null;
-   for (const line of logText.split('\n')) {

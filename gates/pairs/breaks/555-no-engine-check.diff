@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 738183bf..c8c8a2ba 100644
+index a6bd899..acab68e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3059,5 +3059,5 @@ function rtLadder(a,ctx,V,L){const F=(a&&a.fx)||null;const r=rtLadder0(a,ctx,V,L
-      whose reply the engine's line shows winning material, say the engine's own line instead (fxPlain, checked the same two ways) */
-   const plain=(f)=>{const p=F?fxPlain(ctx,V,F,f):null;if(!p)return null;let k=null;try{k=ladderClaimCheck(a,ctx,p);if(k.ok)k=ladderEngineCheck(a,ctx,p,F);}catch(e){k={ok:false};}return k&&k.ok?p:null;};
+@@ -3441,3 +3441,3 @@ function rtLadder(a,ctx,V,L){const F=(a&&a.fx)||null;const r=rtLadder0(a,ctx,V,L
+   const plain=(f,F1)=>{const G=F1||F,p=G?fxPlain(ctx,V,G,f):null;if(!p)return null;let k=null;try{k=ladderClaimCheck(a,ctx,p);if(k.ok)k=ladderEngineCheck(a,ctx,p,G);}catch(e){k={ok:false};}return k&&k.ok?p:null;};
 -  const chk=(q)=>{let k=null;try{k=ladderClaimCheck(a,ctx,q);}catch(e){k={ok:false,why:['the check threw']};}if(k.ok&&F){try{k=ladderEngineCheck(a,ctx,q,F);}catch(e){k={ok:false,why:['the engine check threw']};}}return k;};
 +  const chk=(q)=>{let k=null;try{k=ladderClaimCheck(a,ctx,q);}catch(e){k={ok:false,why:['the check threw']};}return k;};
    const missed=()=>{const t=rtLadder0(a,ctx,V,L,'take');return t&&t.w==='W3'&&chk(t).ok?t:null;};   // RV51: what the better move took, when no rung and no engine line says what this one lost
-   if(r.w==='W8'){const p=plain(r);   // RV51: a loss the reply does not take at once, worth no more than the capture the move missed, is the harder of the two to see ('...O-O 9.Bxc6 bxc6 10.d4 exd4' beside '8.Nxe5')
