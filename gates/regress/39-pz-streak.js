@@ -226,10 +226,11 @@ L.run(async()=>{
   for(const g0 of ['kunal730','se',{w:730,h:375,safe:''},{w:844,h:390,safe:''}]){
     const geo=typeof g0==='object'?(g0.w+'x'+g0.h):g0;
     const b=await L.launch({geo:L.geoKey(g0),name:'pz-hint-keep-'+geo});await b.open();
-    const rd=()=>b.page.evaluate(()=>{const h=document.querySelector('[data-ct="pz-hint-head"]');const t=document.querySelector('[data-ct="pz-top"]');
+    /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H]: the ✗ line is in the white bubble over the card (drive/puzzles said()); the hint is read where it was */
+    const rd=async()=>{const w=await Z.said(b);const o=await b.page.evaluate(()=>{const h=document.querySelector('[data-ct="pz-hint-head"]');const t=document.querySelector('[data-ct="pz-top"]');
       const x=t?[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^✗/.test((e.innerText||'').trim())).map(e=>e.innerText.trim()):[];const hl=t?[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\u{1F4A1}/u.test((e.innerText||'').trim())):[];
       /* #549 (46): the hint is found by WHAT IT SAYS (a leaf in pz-top starting 💡), pz-hint-head first - not by the hook alone, which on the pre-#549 landscape rail does not exist, so the control would only have failed the precondition */
-      return {head:h?(h.innerText||'').trim():(hl.length?hl[0].innerText.trim():null),x};});
+      return {head:h?(h.innerText||'').trim():(hl.length?hl[0].innerText.trim():null),x};});if(w&&/^✗/.test(w.t))o.x.push(w.t);return o;};
     let ok=true,m0=null;try{await Z.states['train'](b);await b.settle(400);m0=await b.metrics();await Z.tapBtn(b,/^(💡 Hint|Hint)$/,600);await b.settle(400);}catch(e){ok=false;}
     const r0=await rd();
     if(!L.say(ok&&!!r0.head&&/^\u{1F4A1}/u.test(r0.head),geo+': TC-R86 PRECONDITION the hint was asked for and is in the header',r0)){await b.close();continue;}
@@ -260,7 +261,8 @@ L.run(async()=>{
       const tick=()=>{if(window.__bstop)return;const L=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.pointerEvents==='none'&&d.children.length>=8&&[...d.children].every(c=>c.tagName==='SPAN'&&/ctFall/.test(c.style.animation||'')));   /* by STRUCTURE (the burst's own fixed layer of falling spans), not by the data-ct #548 adds (#432); #554: no longer by zIndex 9500, which the fix moved under pz-overlay */
         if(L){const top=document.querySelector('[data-ct="pz-top"]');const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(R).sort((a,b)=>(b[2]-b[0])-(a[2]-a[0]))[0];
           const vis=[...L.querySelectorAll('span')].map(R).map(r=>{const c=L.getBoundingClientRect();return [Math.max(r[0],c.left),Math.max(r[1],c.top),Math.min(r[2],c.right),Math.min(r[3],c.bottom)];}).filter(r=>r[2]-r[0]>0.5&&r[3]-r[1]>0.5);
-          const ov=document.querySelector('[data-ct="pz-overlay"]');const ovz=ov?(+getComputedStyle(ov).zIndex||0):null;const lz=+getComputedStyle(L).zIndex||0;
+          /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H]: the verdict is the white bubble over the card, on every phone; found by its colour and its mark */
+          const ov=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^\u{1F389}/u.test((e.textContent||'').trim()))||null;const ovz=ov?(+getComputedStyle(ov).zIndex||0):null;const lz=+getComputedStyle(L).zIndex||0;
           window.__bs.push({top:top?R(top):null,board:bd||null,p:vis,ov:ov?R(ov):null,ovAbove:ov?(ovz>lz):null});}
         requestAnimationFrame(tick);};requestAnimationFrame(tick);});
     if(ok){await b.move('e8','f8',0);await b.settle(1400);}
@@ -273,14 +275,14 @@ L.run(async()=>{
     const out=S.filter(f=>f.board&&f.p.some(p=>p[0]<f.board[0]-1||p[1]<f.board[1]-1||p[2]>f.board[2]+1||p[3]>f.board[3]+1));
     L.say(S.length>0&&out.length===0,geo+': TC-PZ-BURST every painted piece lies inside the board rect - the layer is the board\'s size and clips at its edges',{framesOutside:out.length,first:out[0]||null});
     // #554 (jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24, the orchestrator's 15 Nov gap (2)): on a short phone the verdict
-    // shows in pz-overlay over the board's foot, inside the board rect, so the burst could paint on it (zIndex 9500 over 60). Every frame in
-    // which a piece meets the overlay's rect must have the overlay stacked above the burst layer; and (gap (1)) once solved on a short phone the
-    // goal card no longer reads the puzzle's prompt beside the overlay's 'Solved!'.
+    // showed in pz-overlay over the board's foot, inside the board rect, so the burst could paint on it (zIndex 9500 over 60). RE-KEYED [batch 18 LY26]: the
+    // verdict is the bubble over the card now, off the board, so no painted piece may meet it in any frame; and (gap (1)) once solved on a short phone the
+    // goal card no longer reads the puzzle's prompt beside the bubble's 'Solved!'.
     const ovMet=S.filter(f=>f.ov&&f.p.some(p=>hit(p,f.ov)));
     if(geo!=='430'){
-      L.say(S.some(f=>f.ov),geo+': TC-PZ-BURST DENOMINATOR the verdict overlay (pz-overlay) was on screen during the burst ('+S.filter(f=>f.ov).length+' frames)',{frames:S.length});
-      L.say(ovMet.every(f=>f.ovAbove===true),geo+': TC-PZ-BURST no confetti paints on the verdict overlay: in the '+ovMet.length+' frame(s) where a piece meets it, the overlay is stacked above the burst',{bad:ovMet.filter(f=>f.ovAbove!==true).length});
-      const card=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];return e?(e.textContent||'').trim():null;});
+      L.say(S.some(f=>f.ov),geo+': TC-PZ-BURST DENOMINATOR the verdict bubble was on screen during the burst ('+S.filter(f=>f.ov).length+' frames)',{frames:S.length});
+      L.say(ovMet.length===0,geo+': TC-PZ-BURST no confetti paints on the verdict: '+ovMet.length+' frame(s) where a piece meets the bubble',{bad:ovMet.length,first:ovMet[0]||null});
+      const card=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&!d.querySelector('div')&&!d.closest('[role=dialog]'))[0];return e?(e.textContent||'').trim():null;});
       L.say(!!card&&/^\u{1F3AF} Solved$/u.test(card),geo+': TC-PZ-BURST once solved on a short phone the goal card says Solved, not the prompt ("'+card+'")',{card});
     }
     L.say(b.errs.length===0,geo+': TC-PZ-BURST no console errors',{errs:b.errs.slice(0,2)});
