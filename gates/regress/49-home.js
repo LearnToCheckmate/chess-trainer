@@ -337,10 +337,11 @@ const HSPILL=(b)=>b.page.evaluate(()=>{
     if(r.right>vw+0.5||r.left<-0.5)bad.push({t:(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,26),l:r1(r.left),r:r1(r.right)});}
   return {vw,scrollW:document.documentElement.scrollWidth,bad:bad.slice(0,5)};});
 
-// The three blocks this screen's source builds and never paints. Each is looked for by a mark that belongs to
+// The three blocks this screen's source built and never painted, until batch 18 took them out. Each is looked for by a mark that belongs to
 // IT and to nothing else on the screen, because the coach line carries wording close to two of them:
 //   _risk      the banner with the 30px 🔥, the "<n>-day streak at risk" heading and its own ✕ Dismiss button. OUT OF THE CODE since batch 18 HM20: it was assigned and read nowhere.
 //              Its three marks are still looked for, so it cannot come back unseen beside the coach line that says it (TC-HM-045).
+//   (the next two are out of the code as well since batch 18 LY35, third part; the marks are looked for so neither comes back unseen)
 //   _coach     the "YOUR COACH" card with the Coach avatar and the PRO 🔒 pill
 //   _continue  the card headed "CONTINUE" with the last lesson's name and a ›
 const DEAD=(b)=>b.page.evaluate(()=>{
@@ -577,10 +578,10 @@ const blkA=async(geo)=>{
     geo+': TC-HM-008 and each card is where it was measured - intro '+W.intro.y+'/'+W.intro.h+', Today '+W.today.y+'/'+W.today.h+', NEW HERE '+W.newhere.y+'/'+W.newhere.h+', tiles '+W.tiles.y+'/'+W.tiles.h+'. Pinned tops and heights are what sees a padding change: NC2 moved every card below the tiles 28px and nothing that compared the screen with itself noticed',
     {measured:cards&&cards.map(c=>c.id+' '+c.y+'/'+c.h),want:W});
 
-  // --- TC-HM-009: the three blocks the source builds and never paints. RECORDED, NOT ENDORSED.
+  // --- TC-HM-009: the three cards this screen built and never painted. All three are out of the code (batch 18 HM20 and LY35, third part), and stay out.
   const dead=await DEAD(b);
   L.say(!!dead&&!dead.riskHeading&&!dead.riskBody&&!dead.riskDismiss&&!dead.yourCoach&&!dead.continueCard,
-    geo+': TC-HM-009 RECORDED, NOT ENDORSED - the "YOUR COACH" card and the "CONTINUE" card are built by this screen and never rendered (the streak-at-risk banner was the third; it is out of the code since batch 18 HM20, and stays absent here). They are assigned inside the Home IIFE (_coach, _continue) and neither of the two returns below them mentions one: the portrait return is {_streak}{_daily3}{_newhere}{_tiles}{_coachline} and the landscape return is the same five in two columns - whose own comment at chess.jsx:3914 says "Continue/streak left". The comment is true of an intention, not of the build. NEEDS-KUNAL HM-K1/K2/K3',dead);
+    geo+': TC-HM-009 none of the three cards this screen built for years and never rendered is on it: the streak-at-risk banner (out of the code since batch 18 HM20), the "YOUR COACH" card and the "CONTINUE" card (out since LY35, third part). What they said is said by the coach\'s line and by the Today card',dead);
 
   // --- TC-HM-010: the Discover screen is live underneath. Both halves of the hit test.
   const hams=await b.page.evaluate(()=>{
