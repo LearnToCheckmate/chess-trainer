@@ -22,7 +22,7 @@
 //  TC-RV63e (iPads) Auto-play is not in the row; the More sheet has it, 44 or more, and it plays the moves on.
 //  TC-RV63f (iPads) the board stands where it stood before this change and at the size it had (BOARD, measured on the tree before, bundle d4ead72499e2).
 //  TC-RV63g (the rest) nothing else changed: on his phone upright the row is the same seven; on his phone sideways it is First, Previous, Next, Last with the
-//           round Analyze and the star in the More sheet, and so it is on a small iPad held sideways (1080x810), whose column of 272 cannot hold seven at 44.
+//           round Analyze and the star in the More sheet, and so it is on a small iPad held sideways (1080x810), whose column of 250 cannot hold seven at 44.
 //  TC-RV63h zero app errors.
 // Geometries: w820h1180 and w1180h820 (his finding's iPad in the browser), the same two as the installed app (r: real insets 24 and 20), w1080h810 (the 10.2 inch
 // iPad sideways), kunal761 and w812h375r (his phone, upright and sideways with its real insets). CT_G494_GEOS narrows a run (a subset is never the whole gate).
@@ -34,11 +34,11 @@ const SHOT=process.env.CT_G494_SHOT||process.env.CT_SHOTS||'';   // where its pi
 const SEVEN=/^w(820h1180|1180h820)r?$/,FOUR=/^(w1080h810|w812h375r)$/;
 const INS={w820h1180r:'24,20',w1180h820r:'24,20',w812h375r:'0,21,47,47'};
 const KEY=/^Next key moment \(\d+\)$/;const ROW=[/^First move$/,/^Previous move$/,KEY,/^Analyze this position$/,/^Flip board$/,/^Next move$/,/^Last move$/];const ROW4=[/^First move$/,/^Previous move$/,/^Next move$/,/^Last move$/];
-// the board before this change, left, top and width, measured with this reader on bundle d4ead72499e2 (b18-int d40deac3); null until it is measured
-const BOARD={w820h1180:null,w1180h820:null,w820h1180r:null,w1180h820r:null};
+// the board before this change, left, top and width, measured on bundle d4ead72499e2 (b18-int d40deac3) on 23 Dec 2026, the same game at the same move
+const BOARD={w820h1180:[0,78,820],w1180h820:[3,0,820],w820h1180r:[2,96,816],w1180h820r:[3,24,776]};
 const read=()=>{const f=(x)=>Math.round(x*100)/100;const nm=(e)=>(e.getAttribute('aria-label')||e.getAttribute('title')||e.innerText||'').replace(/\s+/g,' ').trim();
   const vis=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;};
-  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&vis(d)).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const b=g&&g.getBoundingClientRect();
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>1&&getComputedStyle(d).visibility!=='hidden').sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const b=g&&g.getBoundingClientRect();
   const btn=[...document.querySelectorAll('button')].filter(vis).map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {n:nm(e),l:f(r.left),t:f(r.top),r:f(r.right),b:f(r.bottom),w:f(r.width),h:f(r.height),owns:!!h&&(h===e||e.contains(h)),strip:!!e.closest('[data-ct="strip-row"]')};});
   const rc=document.querySelector('[data-ct="rev-compact"]');
   return {vw:innerWidth,vh:innerHeight,board:b?{l:f(b.left),t:f(b.top),w:f(b.width)}:null,btn,ply:rc?+rc.getAttribute('data-ply'):null,plies:rc?+rc.getAttribute('data-plies'):null,summary:!!document.querySelector('[data-ct="rev-summary"]')};};
@@ -72,7 +72,7 @@ L.run(async()=>{
       L.say(wrong.length===0,P+'TC-RV63d each button does what it says: '+say.join(', ')+(wrong.length?' - '+wrong.join('; '):''),{wrong});
       await tap(/^First move$/);const s=await sheet();const ap=s.btn.find(x=>/^Auto-play$/.test(x.n));let went=null;if(ap){await b.page.mouse.click(ap.l+ap.w/2,ap.t+ap.h/2);await b.settle(3200);went=(await look()).ply;}
       L.say(!names.some(n=>/^(Auto-play|Pause)$/.test(n))&&!!ap&&ap.h>=44-0.05&&ap.w>=44-0.05&&ap.owns&&went>0,P+'TC-RV63e Auto-play is in the More sheet, not the row: '+(ap?ap.w+' x '+ap.h+', and from the start it plays on to move '+went:'no Auto-play in the sheet'),{sheet:s.btn.map(x=>x.n).slice(0,30)});
-      const w=BOARD[geo];L.say(!!w&&near(m.board.l,w[0],0.5)&&near(m.board.t,w[1],0.5)&&near(m.board.w,w[2],0.5),P+'TC-RV63f the board is where it was and as big: '+[m.board.l,m.board.t,m.board.w].join(', ')+' (before: '+(w?w.join(', '):'not measured')+')',{board:m.board});
+      const w=BOARD[geo];L.say(near(m.board.l,w[0],0.5)&&near(m.board.t,w[1],0.5)&&near(m.board.w,w[2],0.5),P+'TC-RV63f the board is where it was and as big: '+[m.board.l,m.board.t,m.board.w].join(', ')+' (before: '+w.join(', ')+')',{board:m.board});
     }else if(geo==='kunal761'){const bad=shape(ROW);L.say(bad.length===0,P+'TC-RV63g his phone upright has the same seven: '+names.join(', ')+(bad.length?' - '+bad.slice(0,4).join('; '):''),{bad});}
     else{const bad=shape(ROW4);const an=m.btn.filter(x=>/^Analyze this position$/.test(x.n));const s=await sheet();const st=s.btn.filter(x=>KEY.test(x.n)),ap=s.btn.filter(x=>/^Auto-play$/.test(x.n));
       L.say(bad.length===0&&an.length===1&&st.length===1&&ap.length===1,P+'TC-RV63g the narrow column keeps its four, the round Analyze, and the star and Auto-play in the sheet: '+row.map(x=>x.n+' '+x.w).join(', ')+'; Analyze '+an.length+', the star '+st.length+', Auto-play '+ap.length+(bad.length?' - '+bad.slice(0,4).join('; '):''),{bad});}

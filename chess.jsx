@@ -10501,8 +10501,10 @@ function AppMain(){
   /* RV63 (#557, batch 18 B13; jobs/ipad-review-has-the-phones-button-row-2026-12-23, one of the audit's fixes he picked on Wed 23 Dec 2026, A3-13): ON A TABLET REVIEW HAS THE
      PHONE'S BUTTON ROW - First, Previous, the star, Analyze, Flip, Next, Last. Upright it takes the place of First, Auto-play, Last and the star, 201 wide each, while Previous
      and Next were two 26 wide arrows at the ends of the moves strip; Auto-play is in the More sheet, as on a phone. Sideways the row at the foot of the column has the seven
-     wherever the column holds them at 44 each with 5 between (338: an iPad has 340, a computer more); a phone's column (250 to 292) keeps its four and the round Analyze. */
-  const rev7Side=landRev&&vp.h>=600&&sideW>=7*44+6*5;
+     wherever the column holds them at 44 each. rev7Room is the column as it is drawn: sideW less the eval bar beside the board, which takes its 22 from it (measured at
+     1180x820: 318 in a plain window, where they stand 1.5 apart, and 362 in the Home Screen app, 7 apart). A phone's column, and a 1080x810 iPad's 250, keep the four and the
+     round Analyze. */
+  const rev7Room=(landRev&&vp.h>=600)?Math.min(sideW,vp.w-boardPx-20-((hideEval||evalTop)?0:EVAL_BAR_W(true))):0;const rev7Side=rev7Room>=7*44+6*1.5;
   // outerRowStyle / sideColStyle are defined after showBoard (they need railed = wide && showBoard)
   const analyzeLine=()=>{const h=boardGame.history;if(!h||!h.length)return;const _pm=pgnMovesFrom(h.map(x=>x.san),mode==='play'?playStartFenRef.current:null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;   /* #550 item (88): a set-up game carries its FEN */
     /* batch 18 PL12 (jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23, his pick B on question 253: keep the game): a review of the game he is
@@ -18939,7 +18941,7 @@ function AppMain(){
            pinned to the foot of the screen; First, Last and Auto-play move to the more sheet. In analysis it stays the analysis row. */
         const _tbLbl=(ic,t)=>ic;   /* #554 item 59, his q1 pick A (30 Nov): icons only on every height (the words under Key move and Analyze came from a21); each name stays in aria-label */   /* thin: the icon alone, its name in aria-label */
         const _revFlip=vp.w>=360;   /* batch 17 LY20 (jobs/one-bottom-row-pattern-on-every-board-screen-2026-12-15, his q6 = Desk 202 A): back arrows, Key move and Analyze, FLIP, then the forward arrows; at 320 the six stay and Flip is in the ... sheet only. The gap goes 8 -> 7 so the seven are 44 or more on his phone (B4 measured 43.8 at 8) */
-        const _tb=(anaMode?_row1:(<div data-ct="rev-row1" data-tb="1" style={{display:'flex',gap:rev7Side?Math.min(7,Math.floor((sideW-7*44)/6)):((vp.w<360||_whyRow)?6:(_revFlip?7:8)) /* #554 item 115: six at 320 - (320-20-5x6)/6 = 45, over 44. #554 item 106 (his q12 A): with the graph button, seven at 6 apart - 45.6 at 375 */,alignItems:'stretch'}}>{/* #550 antagonist A round 3, A3-1: Key move is NOT beside Forward - item (2) was the star 6pt from next; Analyze sits between them */}
+        const _tb=(anaMode?_row1:(<div data-ct="rev-row1" data-tb="1" style={{display:'flex',gap:rev7Side?Math.min(7,Math.floor((rev7Room-7*44)/3)/2):((vp.w<360||_whyRow)?6:(_revFlip?7:8)) /* #554 item 115: six at 320 - (320-20-5x6)/6 = 45, over 44. #554 item 106 (his q12 A): with the graph button, seven at 6 apart - 45.6 at 375 */,alignItems:'stretch'}}>{/* #550 antagonist A round 3, A3-1: Key move is NOT beside Forward - item (2) was the star 6pt from next; Analyze sits between them */}
             {/* #550 round-3 suite, gate 26 TC-INV-02a: ONE glyph height across the toolbar - chevrons, star and Analyze all 20px (they were 22, text and 17) */}
             {cb(<StepEnd size={20} dir="left" k={REV_INK_K.end}/>,()=>{setRevAuto(false);setPly(0);},0,false,'First move')}{/* #554 item 115 (his FB-08 note: "add a way to get to the first and the last move played also so those are two extra buttons"): six icons - first, back, key move, analyze, forward, last (Q26-v2), card 70's StepEnd */}
             {cb(<StepArrow size={20} dir="left" k={REV_INK_K.step}/>,()=>{setRevAuto(false);setPly(p=>Math.max(0,p-1));},0,false,'Previous move')}
@@ -18949,7 +18951,7 @@ function AppMain(){
             {_whyRow&&<FootBtn ct="rev-why-graph" onClick={()=>setRevWhyGraph(v=>!v)} label={_whyGraph?'Show the explanation':'Show the graph while the explanation is coming'} hot={_whyGraph} wide={wide} thin={_thin} flex="1 1 0" minW={0}><AppIcon name="graph" size={20} sw={2.2}/></FootBtn>}{/* #554 item 106: the graph button, there only while the explanation is coming */}
             {cb(<StepArrow size={20} dir="right" k={REV_INK_K.step}/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move')}
             {cb(<StepEnd size={20} dir="right" k={REV_INK_K.end}/>,()=>{setRevAuto(false);setPly(review.plies.length);},0,false,'Last move')}
-            {rev7Side&&sideW>=7*44+7*7+42&&_count}{/* RV63: beside seven buttons the counter needs a column of 399; an iPad's 340 has the list, the move he is on marked in it */}
+            {rev7Room>=7*44+7*7+42&&_count}{/* RV63: beside seven buttons the counter needs a column of 399; an iPad's has the list, the move he is on marked in it */}
           </div>));
         if(landRev)_footRow=rev7Side?_tb:_row1;
         /* #554 q19 C (his Desk pick on card 116, docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 7; the lead's calls of 1 Dec):
