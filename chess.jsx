@@ -7096,7 +7096,7 @@ function NotationTrainer({light,dark,land,safeB,onBack,onMenu}){
   const bar=(st)=><div data-ct="notation-bar" style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,boxSizing:'border-box',flexShrink:0,...st}}><TopBack ct="notation-back" onClick={onBack}/><div data-ct="top-title" style={TOP_TITLE}>Notation</div><TopMenu ct="notation-menu" onClick={onMenu}/></div>;
   if(land)return(<div data-ct="notation-land" style={{width:'100%',...font,display:'grid',gridTemplateColumns:LB+'px minmax(0,520px)',justifyContent:'center',gridTemplateRows:'auto minmax(0,1fr)',columnGap:12,height:LB}}>
       {bar({gridColumn:2,minWidth:0,marginBottom:6})}
-      <div className="scroll" style={{gridColumn:1,gridRow:'1 / -1',height:LB,overflowY:tab==='squares'?'hidden':'auto'}}>{tab==='squares'?board:<div style={{maxWidth:520,margin:'0 auto',padding:'8px 0'}}>{tab==='pieces'?pieces:symbols}</div>}</div>
+      <div className="scroll" style={{gridColumn:1,gridRow:'1 / -1',height:LB,...(tab==='squares'?null:{overflowY:'auto'})}}>{tab==='squares'?board:<div style={{maxWidth:520,margin:'0 auto',padding:'8px 0'}}>{tab==='pieces'?pieces:symbols}</div>}</div>
       <div style={{gridColumn:2,gridRow:2,minWidth:0,minHeight:0,display:'flex',flexDirection:'column',gap:8,boxSizing:'border-box',paddingBottom:'calc(env(safe-area-inset-bottom,0px) + 6px)'}}>{tabs}
         {tab==='squares'?<>{ask}{line}{words(LB-TOP_SZ-6-ACT_H-24-20-24-40)}</>:tab==='pieces'?intro:<div className="scroll" style={{flex:'1 1 auto',minHeight:0,overflowY:'auto'}}>{quiz}</div>}
       </div></div>);
