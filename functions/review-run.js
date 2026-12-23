@@ -101,7 +101,10 @@ async function runReview(eng, pgn, lv, opts) {
   const prs = () => X || (X = C.revPairs(res, {evW, ev2W, bU, aU}, ag));
   const grade = (i) => { try { return C.revGradePly(res, prs(), i, C.MISSED_BRIL, qOn ? {quick: null, kept: q16} : null); } catch (e) { return null; } };
   if (opts.again !== false) {
-    const r = await C.revLookAgain(res, prs(), grade, null, async (ps) => { const got = {}; for (const k of ps) got[k] = await one(fen(k), true, dx + C.REV_AGAIN_DX[L], C.REV_AGAIN_NODES[L]); return got; }, 16 + dx);
+    const look = async (ps, slips, own) => { const got = {}; for (const k of ps) got[k] = await one(C.revAt(res, k).fen, true, own ? dx : dx + C.REV_AGAIN_DX[L], own ? undefined : C.REV_AGAIN_NODES[L]); return got; };
+    const z = await C.revEndLook(res, prs(), look);   // RV73: a game's last position with one legal move is read past it, at the review's own depth
+    if (z) { ag = {i: [], p: {}, e: z}; X = null; }
+    const r = await C.revLookAgain(res, prs(), grade, null, look, 16 + dx);
     ag = r.ag; X = null;
   }
   const postL = (i) => { const q = prs(), x = q.P[i]; return x.pv1 !== undefined ? x.pv1 : C.revLineAt(res, q, pvU, i + 1); };
