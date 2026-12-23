@@ -5175,10 +5175,11 @@ function SanGlyph({p}){   /* the art is the span's background (an <img> or an ab
      the letter is inline text at font size 0, so the page reads 'Nf3' and selecting the move copies 'Nf3' */
   return(<span data-san-piece={p} role="img" aria-label={_SAN_NAME[p]} style={{display:'inline-block',width:'1em',height:'1em',verticalAlign:'-0.14em' /* 1em high, sitting 0.14em under the baseline: inside the font's own ascent and descent, so a line that holds an icon is no taller than one that holds the letter (at 1.1em the Review rows grew and the fit loop took 15px off the board at 320x568, gate 37) */,margin:'0 .03em 0 -.02em',backgroundImage:'url("'+(_ACTIVE_PIECES||PIECE_IMG)['w'+p.toLowerCase()]+'")',backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:'center',filter:'var(--pcfilter)'}}><span style={{fontSize:0,color:'transparent'}}>{p}</span></span>);
 }
-function sanTx(x){
+const SAN_REST_RE=/^[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?/;
+function sanTx(x,whole){   /* whole [batch 18 LY26]: in running text (the white bubble) a move stays on one line - without it a line may end on the icon and the next begin 'xf8' */
   if(typeof x!=='string'||!/[KQRBN]/.test(x))return x;
   const out=[];let last=0,k=0,m;SAN_PIECE_RE.lastIndex=0;
-  while((m=SAN_PIECE_RE.exec(x))){const at=m.index+m[1].length;if(at>last)out.push(x.slice(last,at));out.push(<SanGlyph key={'sg'+(k++)} p={m[2]}/>);last=at+1;}
+  while((m=SAN_PIECE_RE.exec(x))){const at=m.index+m[1].length;if(at>last)out.push(x.slice(last,at));const r=whole&&SAN_REST_RE.exec(x.slice(at+1));if(r){out.push(<span key={'sg'+(k++)} style={{whiteSpace:'nowrap'}}><SanGlyph p={m[2]}/>{r[0]}</span>);last=at+1+r[0].length;continue;}out.push(<SanGlyph key={'sg'+(k++)} p={m[2]}/>);last=at+1;}
   if(!k)return x;if(last<x.length)out.push(x.slice(last));
   return <span data-san="1">{out}</span>;   /* ONE inline box: a move printed straight into a flex row (the best chip, a button) would otherwise split into flex items - the icon, the gap, then 'xd7' - and the page text would read 'Q' and 'xd7' apart (gate 22 TC-R109 read the best chip as 'xd7') */
 }
@@ -6426,6 +6427,7 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
      card, it grows by the rest of that line; sideways, where the whole card is under it (picture H2), it is at least as tall as the card.
    head is the verdict in a few words, drawn bold beside the close (44 square, as the lesson bubble's); the rest is the text (children). Where the
    room is under MVB_SHORT the head runs into the text, and there and with no head the close floats at the top right with the text clear of it.
+   solo: the head is the whole message, so nothing stands under it (no text to keep clear of the close).
    sqAt() gives the centre of the move's square on the screen, read after layout (null: no tail - a task opened from its more tap points at no
    move). The box's own text (textContent) is the message as it was written: the head, a space, the rest. */
 const MVB_BG='#f5f3ee',MVB_TAIL=8,MVB_INS=8,MVB_SHORT=96,MVB_LN=19;
@@ -6438,7 +6440,7 @@ function mvLines(card){const out=[];try{const w=document.createTreeWalker(card,N
     const chip=p.closest('button')||((parseFloat(cs.borderTopWidth)>0&&p!==card)?p:null);
     if(chip&&chip!==card&&card.contains(chip)){const q=chip.getBoundingClientRect();out.push([q.top,q.bottom]);continue;}
     const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())if(q.width>0.5&&q.height>0.5)out.push([q.top,q.bottom]);}}catch(e){}return out;}
-function MvBubble({ct,txtCt,label,head,ink,onClose,closeLabel,side,sqAt,topAt,botAt,cover,sq,z,children}){
+function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,topAt,botAt,cover,sq,z,children}){
   const ref=useRef(null),txtRef=useRef(null),inRef=useRef(null);const [fit,setFit]=useState({room:0,min:44,top:0,th:null,tx:null,ty:null});const [more,setMore]=useState(false);const [,setTick]=useState(0);
   useEffect(()=>{const f=()=>setTick(t=>t+1);window.addEventListener('resize',f);let ro=null;if(typeof ResizeObserver!=='undefined'&&inRef.current){ro=new ResizeObserver(f);ro.observe(inRef.current);}/* a text size changed after layout re-sizes the words without a render: measure again from them */return()=>{window.removeEventListener('resize',f);if(ro)ro.disconnect();};},[]);
   useLayoutEffect(()=>{try{const el=ref.current;if(!el||!el.parentElement)return;const ar=el.parentElement.getBoundingClientRect();let room,min=44,top=0,tx=null,ty=null;
@@ -6462,7 +6464,7 @@ function MvBubble({ct,txtCt,label,head,ink,onClose,closeLabel,side,sqAt,topAt,bo
       <button type="button" data-ct={ct+'-close'} aria-label={closeLabel||'Close'} onClick={(e)=>{e.stopPropagation();if(onClose)onClose();}} style={{flex:'0 0 auto',width:44,height:44,position:'relative',zIndex:2,...(row?{margin:'-3px -4px -13px auto'}:{position:'absolute',top:0,right:0,margin:0}),display:'inline-flex',alignItems:row?'flex-start':'center',justifyContent:'center',background:'transparent',border:0,padding:row?'8px 0 0':0 /* the x's centre on the header row's centre */,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>{/* drawn, not a character: the bubble's text stays the message */}</button>
     </div>
     <div style={{position:'relative',flex:'0 1 auto',minHeight:0,display:'flex',flexDirection:'column'}}>
-      <div ref={txtRef} data-ct={txtCt||(ct+'-txt')} className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const m=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}} style={{flex:'0 1 auto',minHeight:0,maxHeight:fit.th==null?undefined:fit.th,boxSizing:'border-box',overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',padding:row?'0 10px 0 0':'5px 40px 0 0',fontSize:14.5,lineHeight:MVB_LN+'px'}}><div ref={inRef}>{row&&<span aria-hidden="true" style={{float:'right',width:32,height:13}}/>/* the close's 44 square ends 13 under the header row: the first line stops short of it */}{(head&&!row)?<b data-ct={ct+'-head'} style={{fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>:null}{children}</div></div>
+      <div ref={txtRef} data-ct={txtCt||(ct+'-txt')} className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const m=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}} style={{flex:'0 1 auto',minHeight:0,maxHeight:fit.th==null?undefined:fit.th,boxSizing:'border-box',overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',padding:row?'0 10px 0 0':'5px 40px 0 0',fontSize:14.5,lineHeight:MVB_LN+'px'}}><div ref={inRef}>{row&&!solo&&<span aria-hidden="true" style={{float:'right',width:32,height:13}}/>/* the close's 44 square ends 13 under the header row: the first line stops short of it */}{(head&&!row)?<b data-ct={ct+'-head'} style={{fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>:null}{children}</div></div>
       {more&&<div data-ct={ct+'-fade'} aria-hidden="true" style={{position:'absolute',left:0,right:row?10:40,bottom:0,height:20,background:'linear-gradient(rgba(245,243,238,0),'+MVB_BG+')',pointerEvents:'none'}}/>}
     </div>
     {!side&&fit.tx!=null&&<div data-ct={ct+'-tail'} aria-hidden="true" style={{position:'absolute',bottom:-T,left:fit.tx-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',borderTop:T+'px solid '+MVB_BG}}/>}
@@ -6702,8 +6704,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
     const showAns=()=>{if(!doneM){setShown(true);setSel(null);}setWrong(false);setAnsHide(false);};   /* on a finished card it opens the answer again */
     const tapHint=()=>{setShowHint(h=>!h);setWrong(false);};   /* the hint is a line of the card: a wrong try's bubble over it closes, or the hint asked for would open unseen under it */
     const _mvB=(side)=>{if(tab!=='motifs')return null;
-      if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" head={sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san))} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={cur.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(cur.explain)}</MvBubble>);
-      if(wrong&&!doneM&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" head={w.head?sanTx(w.head):null} ink="bad" onClose={()=>setAnsHide(true)} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body)}</MvBubble>);}
+      if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={cur.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(cur.explain,true)}</MvBubble>);
+      if(wrong&&!doneM&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" solo={!w.body} head={w.head?sanTx(w.head,true):null} ink="bad" onClose={()=>setAnsHide(true)} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body,true)}</MvBubble>);}
       if(taskOpen&&!side)return(<MvBubble key="task" ct="tactics-task-bubble" label="The task" closeLabel="Close the task" onClose={()=>setTaskOpen(false)} z={6} topAt={_topAt} cover={_cover}>
         {(showHint&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>💡 {sanTx(cur.hint)}</div>:(sel&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>Now tap where it goes.</div>:solved?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.ok}}>✓ {cur.san}: correct!</div>:shown?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.info}}>Answer: {cur.san}</div>:null}
         <div data-ct="tactics-task-bubble-idea">{cur.idea}</div></MvBubble>);
@@ -13308,19 +13310,19 @@ function AppMain(){
     const line=!!(pzLine&&pzLine.i!=null&&puzSolved);   /* the mate or the brilliant line on the board: the bubble holds the line, its tail at the move on the board */
     const sq=line?(lastMv?[lastMv.tr,lastMv.tc]:null):pzSaySq;
     const lost=!!(pzOn&&pzOn.lost);const w=mvSplit(puzMsg);
-    const card=q('pz-card');
-    return(<MvBubble key="pz-say" ct="pz-msg" txtCt="pz-msg-text" label="About the move" head={(!line&&w.head)?sanTx(w.head):null} ink={(puzMsg[0]==='\u2717'||lost)?'bad':/^(\u2713|\u{1F389})/u.test(puzMsg)?'ok':'info'} onClose={()=>setPzBubOff(true)} side={side} z={60}
+    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);
+    return(<MvBubble key="pz-say" ct="pz-msg" txtCt="pz-msg-text" label="About the move" solo={!line&&!w.body&&!kind} head={(!line&&w.head)?sanTx(w.head,true):null} ink={(puzMsg[0]==='\u2717'||lost)?'bad':/^(\u2713|\u{1F389})/u.test(puzMsg)?'ok':'info'} onClose={()=>setPzBubOff(true)} side={side} z={60}
       sq={sq?('abcdefgh'[sq[1]]+(8-sq[0])):undefined}
       sqAt={()=>{const b=boardRef.current;if(!b||!sq)return null;const r=b.getBoundingClientRect(),n=r.width/8;const c=flip?7-sq[1]:sq[1],k=flip?7-sq[0]:sq[0];return {x:r.left+(c+0.5)*n,y:r.top+(k+0.5)*n};}}
       topAt={side?(()=>{const c=card();return c?c.getBoundingClientRect().top:null;}):(()=>{const t=q('pz-toprow')();return t?t.getBoundingClientRect().bottom+2:null;})}
       botAt={side?(()=>{const b=pzBotRef.current;return b?b.getBoundingClientRect().top-4:null;}):undefined}
       cover={side?card:(()=>pzTopRef.current)}>
       {line?(()=>{/* #553 (flags/amber-553-mate-line-player): while the mate line plays, the box holds the line, numbered, the move on the board marked, and what that move is; a move can be tapped */const c=pzLine.chk,ws=mateLineSans(c,pzLine.no);return(<div data-ct="pz-line">
-          {pzOn&&(pzOn.say||pzOn.judging)&&(<div data-ct="pz-on-say" data-lost={lost?'1':undefined} style={{fontWeight:700,color:lost?MVB_INK.bad:undefined,marginBottom:4}}>{sanTx(pzOn.say||(pzOn.san+': the engine is looking at it.'))}</div>)/* #554 B3 item 120 */}
+          {pzOn&&(pzOn.say||pzOn.judging)&&(<div data-ct="pz-on-say" data-lost={lost?'1':undefined} style={{fontWeight:700,color:lost?MVB_INK.bad:undefined,marginBottom:4}}>{sanTx(pzOn.say||(pzOn.san+': the engine is looking at it.'),true)}</div>)/* #554 B3 item 120 */}
           {!lost&&(<div data-ct="pz-line-say" style={{fontWeight:700}}>{pzLine.i<0?'The position after your move. Tap the arrow to play the line.':(c.kind==='line'?brilLineSay(c,pzLine.i,pzLine.no):mateLineSay(c,pzLine.i,pzLine.no))}</div>)}
           <div data-ct="pz-line-moves" style={{fontWeight:600,color:'#3c3f47'}}>{c.kind==='line'?'The line: ':('Mate in '+c.n+': ')}{ws.flatMap((w1,k)=>[k?' ':'',(<span key={k} data-ct="pz-line-move" data-cur={k===pzLine.i?'1':undefined} ref={(el)=>{/* the move on the board is kept in the bubble's window: only its text scrolls, never the page */if(!el||k!==pzLine.i)return;const bx=el.closest('[data-ct="pz-msg-text"]');if(!bx)return;const r=el.getBoundingClientRect(),z=bx.getBoundingClientRect();if(r.top<z.top)bx.scrollTop-=z.top-r.top;else if(r.bottom>z.bottom)bx.scrollTop+=r.bottom-z.bottom;}} onClick={(e)=>{e.stopPropagation();setPzPlay(false);pzLineGo(k);}} style={{cursor:'pointer',whiteSpace:'nowrap',borderRadius:5,padding:'0 3px',...(k===pzLine.i?{background:'rgba(0,0,0,.14)',color:'#15171c'}:null)}}>{sanTx(w1)}</span>)])}</div>
-          {c.kind==='line'&&!lost&&(<div data-ct="pz-line-why" style={{marginTop:6}}>{sanTx(puzMsg)}</div>)/* #554 B3 item 114: the explanation stays in the box under the line */}</div>);})()
-        :(<>{sanTx(w.body)}{puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}</>)}
+          {c.kind==='line'&&!lost&&(<div data-ct="pz-line-why" style={{marginTop:6}}>{sanTx(puzMsg,true)}</div>)/* #554 B3 item 114: the explanation stays in the box under the line */}</div>);})()
+        :(<>{sanTx(w.body,true)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}</>)}
     </MvBubble>);};
   // #338: keep pzStackH in step with the text above / controls below the puzzle board. Their widths do NOT depend on the board, so this cannot feed back into itself.
   /* #554 seat B4: a LAYOUT effect, not a plain one, so the stack is measured after the DOM changes and BEFORE the frame is painted, and the
