@@ -22,6 +22,7 @@
 //  TC-HM15h in the browser, the network off: an address the app does not know says "No connection", whole on the screen, its two buttons 44 or more; Open Chess Trainer opens the app.
 //  TC-HM15i zero app errors in the app's own page.
 // CT_SW=<path> runs the node lines against another sw.js (the control); the browser lines read the tree's own.
+// CONTROL-RECORD: 7ebd9c52 2026-12-23 total=10 red=6 scope=env:CT_G490_NODE_ONLY=1,CT_SW=sw.js@4e9da39c how=HM15 (#557, seat B12): the service worker before this change - TC-HM15a (the four pages not kept), b (each legal address gives the app), c (any other page gives the app), d twice (nothing kept gives nothing; a lost lessons.js is answered with the app's page), e (a new build asks for none of them). The browser lines are held by the pairs file's breaks
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const L=require('../lib');const M=require('../drive/menu');
 const ROOT=path.join(__dirname,'..','..'),SW=process.env.CT_SW||path.join(ROOT,'sw.js'),BASE='https://example.test/chess-trainer/';   // the app lives in a folder, as on its own host
