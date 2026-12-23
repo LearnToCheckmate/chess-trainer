@@ -27,11 +27,11 @@
 //  TC-PZ15k where no reading is to be had (a king and pawn ending: h4, h3, h2, h1=Q) the hint is his sentence, and one step from the queen it names the pawn.
 //  TC-PZ15m zero app errors.
 // KNOW ITS LIMIT: the Daily puzzle and the online packs come over the network and are not here; they go through the same function. His fonts are not here.
-// CT_G495_BLOCKS=hints,screen, CT_G495_GEOS=kunal761,se,side-ins and CT_G495_PART=<i>/<n> (a slice of the pack) narrow a run (a subset is never the whole gate); CT_G495_SHOTS=<dir> also
+// CT_G495_BLOCKS=hints,screen, CT_G495_GEOS=kunal761,se,side-ins,laptop and CT_G495_PART=<i>/<n> (a slice of the pack) narrow a run (a subset is never the whole gate); CT_G495_SHOTS=<dir> also
 // writes a picture of each state.
 const L=require('../lib');const Z=require('../drive/puzzles');const E=require('../engine-extract');const fs=require('fs');
 const {READ,byName,pt,same,tapName,shots,launch,until,bubble}=require('../drive/bubble');
-const INS='0,21,47,47';const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true}];
+const INS='0,21,47,47';const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true},{k:'laptop',geo:'w1280h800',wide:true}];   /* the laptop's page is another layout with a Hint button of its own: lines g, h, i and j there */
 const ONLYG=(process.env.CT_G495_GEOS||'').split(',').filter(Boolean),ONLYB=(process.env.CT_G495_BLOCKS||'').split(',').filter(Boolean),PART=/^(\d+)\/(\d+)$/.exec(process.env.CT_G495_PART||'');
 const shot=shots(process.env.CT_G495_SHOTS||'');const HIS='Good. Now finish it: look for the next forcing move.';
 // ---- this gate's own reading of a position
@@ -92,18 +92,19 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g495-'+G.k);let
     await tapName(b,'Hint');await b.settle(300);r.h2=await rd('^💡');await shot(b,G.k+'-3-second-hint');
     await b.move('e8','e7',0);await until(b,'✗ Re7 ');await b.settle(500);r.w=await rd('✗ Re7 ');await shot(b,G.k+'-4-wrong-second-move');
     await b.move('e8','f8',900);r.end=await until(b,'Solved!',2500);
+    if(G.wide)throw 0;
     /* puzzle 36 of the first tier (g35, Black: h4 a4, h3 a5, h2 Kb8, h1=Q), by the count's own number box */
     const c=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^(Puzzle )?1 of \d+/.test(x.getAttribute('aria-label')||(x.textContent||'').trim())&&x.getBoundingClientRect().height>1);if(!e)return null;const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2];});
     if(c){await b.page.mouse.click(c[0],c[1]);await b.settle(400);const i=b.page.locator('input[aria-label^="Puzzle number"]');if(await i.count()){await i.first().fill('36');await b.page.keyboard.press('Enter');await b.settle(900);r.k0=await b.page.evaluate(READ,{says:'^💡',task:'^Black to move'});
       const step=async(a,z)=>{await b.move(a,z,900);await b.settle(700);await tapName(b,'Hint');await b.settle(300);const m=await b.page.evaluate(READ,{says:'^💡'});return m;};
       r.k1=await step('h5','h4');r.k2=await step('h4','h3');r.k3=await step('h3','h2');await shot(b,G.k+'-5-one-step-from-a-queen');}}
-  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  }catch(e){if(e!==0)err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
   L.say(!err&&!!r.m0&&!!r.m0.board&&!r.m0.bub&&new RegExp('^💡 '+PRE+H1+'$').test(text(r.h1)||''),P+'TC-PZ15g PRECONDITION the first training puzzle is up and Hint says "'+text(r.h1)+'"'+(err?' ('+err+')':''),{board:r.m0&&r.m0.board});
   L.say(r.ok===true&&!!r.r&&!r.r.show&&r.gone===true,P+'TC-PZ15h after Re8+ the first move\'s hint is '+(r.gone?'gone':'STILL ON SCREEN')+' and the bubble says "'+text(r.r)+'"',{t:text(r.r)});
   L.say(new RegExp('^💡 '+PRE+H2+'$').test(text(r.h2)||''),P+'TC-PZ15i Hint on the second move says "'+text(r.h2)+'"',{want:'There is mate in one.'});
-  if(r.h2&&r.h2.bub&&r.m0)bubble(P,'the second hint',r.h2,r.m0,null,Object.assign({},G,{need:NEEDP}),new RegExp('^💡 '+PRE+H2+'$'),'TC-PZ15i/');
+  if(!G.wide&&r.h2&&r.h2.bub&&r.m0)bubble(P,'the second hint',r.h2,r.m0,null,Object.assign({},G,{need:NEEDP}),new RegExp('^💡 '+PRE+H2+'$'),'TC-PZ15i/');
   L.say(/^✗ Re7 /.test(text(r.w)||'')&&new RegExp('💡 '+PRE+H2+'$').test(text(r.w)||'')&&!/mate in two/.test(text(r.w)||''),P+'TC-PZ15j a wrong second move says why and keeps that hint: "'+text(r.w)+'"',{t:text(r.w)});
-  L.say(!!r.k0&&!!r.k0.board&&[r.k1,r.k2].every(m=>text(m)&&text(m).endsWith(HIS))&&/Your pawn on h2 can become a queen\.$/.test(text(r.k3)||'')&&same(r.k3.board,r.k0.board),P+'TC-PZ15k the pawn ending: "'+text(r.k1)+'", "'+text(r.k2)+'", and one step from the queen "'+text(r.k3)+'"; the board '+(r.k3&&r.k0&&same(r.k3.board,r.k0.board)?'has not moved':'MOVED or was not read'),{end:r.end});
+  if(!G.wide)L.say(!!r.k0&&!!r.k0.board&&[r.k1,r.k2].every(m=>text(m)&&text(m).endsWith(HIS))&&/Your pawn on h2 can become a queen\.$/.test(text(r.k3)||'')&&same(r.k3.board,r.k0.board),P+'TC-PZ15k the pawn ending: "'+text(r.k1)+'", "'+text(r.k2)+'", and one step from the queen "'+text(r.k3)+'"; the board '+(r.k3&&r.k0&&same(r.k3.board,r.k0.board)?'has not moved':'MOVED or was not read'),{end:r.end});
   L.say(b.errs.length===0,P+'TC-PZ15m zero app errors',b.errs.slice(0,3));await b.close();};
 
 L.run(async()=>{const on=(k)=>!ONLYB.length||ONLYB.includes(k);
