@@ -91,7 +91,16 @@ async function runReview(eng, pgn, lv, opts) {
   }
   // (2) the moves that allow a mate, from a cleared table
   for (const i of C.revMateFixes(evW, N)) { const r2 = await one(fen(i), true, dx); if (r2.ok && (r2.mate != null || r2.cp != null)) store(i, r2); }
-  const grade = (i) => { try { return C.sfGradePly(res.positions[i], res.plies[i].move, evW[i], evW[i + 1], ev2W[i], bU[i], aU[i], null, undefined, C.MISSED_BRIL, C.gradeHist(res, evW, bU, i)); } catch (e) { return null; } };
+  // (2b) BR10: a deeper review's candidate Brilliants are graded on their Quick (depth 16) numbers too. The app reads its stored Quick review
+  // first; the server holds none, so it searches them as importGame does when the cache has none (revQ16Fill: each candidate's table group
+  // from its cleared start at the Quick depth) and keeps them with the entry (q16), where the app reads them.
+  const q16 = {}; let qOn = false;
+  const grade = (i) => { try { return C.sfGradePly(res.positions[i], res.plies[i].move, evW[i], evW[i + 1], ev2W[i], bU[i], aU[i], null, undefined, C.MISSED_BRIL, C.gradeHist(res, evW, bU, i, qOn ? {quick: null, kept: q16} : null)); } catch (e) { return null; } };
+  if (L > 0) {
+    const want = C.revQ16Want(N, grade);
+    if (want.length) await C.revQ16Fill(res, want, q16, async (g0, g1) => { const rs = []; for (let i = g0; i <= g1; i++) rs.push(await one(fen(i), i === g0, 0)); return rs; });
+    qOn = true;
+  }
   // (3) each slip's threat: the replying side to move again after the reply
   for (let i = 0; i < N; i++) {
     if (thU[i] || !pvU[i] || !pvU[i + 1]) continue;
@@ -126,6 +135,7 @@ async function runReview(eng, pgn, lv, opts) {
   }
   const entry = {evW, ev2W, bU, aU, pvU: Array.from({length: N + 1}, (_, i) => pvU[i] || null), thU, det: 1};
   if (Object.keys(d2U).length) entry.d2U = d2U;
+  if (Object.keys(q16).length) entry.q16 = q16;
   return {key, lv: L, entry, grades, counts, plies: N, gradeVer: C.GRADE_VER, coreMd5: C.SOURCE_MD5};
 }
 

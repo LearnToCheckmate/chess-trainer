@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 88a7b08e..225b0725 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3736,5 +3736,5 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+      Quick review (its own numbers are those) and on a deeper review that holds none - then the line is rule A's on the level's own numbers. */
+   const _ruleE=!(ext&&ext.ruleE===false);
+-  const _lwQ=(_ruleE&&ext&&typeof ext.lossWinQ==='number'&&!isNaN(ext.lossWinQ))?ext.lossWinQ:null;
++  const _lwQ=null;
+   const lineOK=rule===3&&lossWin!=null&&(_lwQ!=null?(_lwQ<_lineA&&lossWin<Math.max(BRIL_A,_lineA)):lossWin<_lineA);
+   const capWaived=rule===3&&_ruleE&&evAfter>=BRIL_CAP_WAIVE;
