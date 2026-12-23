@@ -39,7 +39,7 @@ Gates run whole on the same trial bundle:
 |---|---|
 | `84-lesson-free-defender` | `GATE: 103 pass, 0 fail` (375x761, 320x568, 390x844) |
 | `48-lesson-flow` | `LESSON-FLOW: 328 pass, 0 fail` (14 sizes) |
-| `156-lesson-stages` | still in the run line when this was written; added in the next commit |
+| `156-lesson-stages` | `GATE: 81 pass, 0 fail` (375x761) |
 
 The probe is `claude/agents/probes/557-ls11-lesson-probe.js`, with its log beside it (`557-ls11-probe-1.log`). It is not a
 gate and asserts nothing: it walks a lesson and prints what the screen shows. How it reads each of the five things:
@@ -65,6 +65,9 @@ CT_APP=<S>/base-b0ff3117.js node claude/agents/probes/557-ls11-lesson-probe.js 2
 node claude/agents/probes/557-ls11-box-on-book.js
 ```
 
+The three gate logs are in the seat's scratch folder (`<S>/out/g84-base-0b101929d23f.txt`, `g48-base-0b101929d23f.txt`,
+`g156-base-0b101929d23f.txt`), not in this tree: the run's suite gates the landing head again.
+
 The probe's log ends `FAIL HARNESS: this gate ran 1 assertion(s) and exited (code 0) without reaching done()` and exit 1.
 That is the harness's guard against a gate that stops early. The probe is not a gate: it ended on its own `PROBE DONE`
 line, with `process.exit(0)` and no call to the harness's `done()`. Nothing it measured failed. The script committed is the
@@ -75,7 +78,7 @@ one that ran; two lines differ from the scratch copy (how it finds the tree, and
 | | Two Bishops Mate | the other technique lessons |
 |---|---|---|
 | 1. The defender chooses | **Done** (#549 `8652829e`; kept by LS5 `650f04d7`). The engine picks the king's reply. | **Done for two**, by LS5: King & Rook Mate (`92ac3d4c`) and Queen Mate: the Box Method (`68b829ca`), against a lone king that picks its own reply with no engine. **Not done for the other ten: out of scope by his one-first answer.** |
-| 2. A move that makes progress is accepted | **Done** (#549 the net test; #555 the second look; LS5 the stage layer). | **Done for the same two**, by LS5's stage tests. **Not done for the other ten: out of scope.** A move that is not the book's is refused (measured on Rook & Knight Mate; a different checkmate is the one exception, by the source, not measured here). |
+| 2. A move that makes progress is accepted | **Done** (#549 the net test; #555 the second look; LS5 the stage layer). | **Done for the same two**, by LS5's stage tests. **Not done for the other ten: out of scope.** A move that is not the book's is refused (measured on Rook & Knight Mate, and on King & Queen Mate by gate 156 TC-LS-074; a different checkmate is the one exception, by the source, not measured here). |
 | 3. A progress indicator | **Done**: "· move n" (#549), and LS5's stage line when a stage opens and closes. No line-length strip, by the #549 default. | **Done** in each lesson walked (#547 item 142, `f535fac6`): "· 1 of 10" and a strip under the board. |
 | 4. The hint draws something | **Done**: the book move on the book line, the engine's move off it. | **Done** in each lesson walked: the book move's two squares, and in the scripted ones the hint in words (#548 item 22 `8d27e2cf`; #550 `f8fb292d`). |
 | 5. Complete! goes somewhere | **Done** (#555 `5d73f82a`): a finish card with Practice again and Next lesson. | **Done** in each lesson walked: the same card. |
@@ -166,6 +169,20 @@ Two Bishops Mate and King & Rook Mate they are the twelve technique lessons his 
   playing them ended in 10.Ra6#.
 - 5: the finish card after the hint-free run. Next lesson opens Two Bishops Mate ("Lesson 4 of 21"). The day was banked.
 
+### Queen Mate: the Box Method (LS5's worked example) and King & Queen Mate (scripted), from gate 156
+
+The probe did not walk these two. Gate 156's lines on the same trial bundle:
+
+- TC-LS-072, the Box Method: "the non-book 2.Ke2 (the book plays Kd2) is ACCEPTED and the king answers"; "the lone king
+  answers every move with a legal move of its own (Kc5 Kd6 Kc5 Kc6 Kb5 Ka5 Ka4)"; the note closes stage 1 and opens stage 2;
+  the run mates and banks the day.
+- TC-LS-073, the Box Method: "off the book (2.Ke2 Kd6) the hint paints the stage's move Kd3 (e2, d3), which keeps the box at
+  12 and brings the king".
+- TC-LS-074, King & Queen Mate: "still refuses a safe move that is not its line (Qd3, guarded by the king) and the board
+  does not move"; its prompt reads "Your move (White) · 1 of 5 Using 💡 means this run won’t bank a day."
+- TC-LS-070: "exactly 3 lessons carry stages, and they are "Queen Mate: the Box Method" and "King & Rook Mate" and "Two
+  Bishops Mate" - no other lesson changes format".
+
 ## Who built what
 
 **The #549 build (LS11's own, `8652829e`, shipped 7 Nov 2026).** Two Bishops Mate only: `defender:"free"` in lessons.js; the
@@ -195,7 +212,8 @@ LS5. LS5 also gave Two Bishops Mate its stage line (part of 3). The rest of 3, a
 hold in every lesson walked.
 
 Lessons with a defender that chooses today, read from lessons.js on b0ff3117 and checked on the trial by gate 84 TC-LS-054
-("Two Bishops Mate is the one lesson with a free defender, and no other lesson changes format"):
+("Two Bishops Mate is the one lesson with a free defender, and no other lesson changes format") and gate 156 TC-LS-070
+(the three lessons with stages, quoted above):
 
 | lesson | how the defender chooses | how a move is judged |
 |---|---|---|
@@ -228,10 +246,10 @@ is the basis for the cost estimates in the question below.
 - His phone. Every number here is from headless Chromium. On a phone the engine is timed, not repeatable.
 - The sideways layout. Seat B5 is working in it.
 - Sizes other than 375x761, beyond what gates 84 and 48 assert at theirs.
-- Nine of the ten scripted technique lessons were not walked by the probe: King & Queen Mate, Two-Rook Checkmate, Bishop &
-  Knight Mate, King & Pawn: the 6th Rank, Square of the Pawn, Lucena Position, Philidor Position, Queen vs Pawn and Rook vs
-  Pawn. They carry no `defender` and no `stages` field in lessons.js, so they take the same practice path as Rook & Knight
-  Mate, which was walked.
+- Eight of the ten scripted technique lessons were walked by nothing here: Two-Rook Checkmate, Bishop & Knight Mate, King &
+  Pawn: the 6th Rank, Square of the Pawn, Lucena Position, Philidor Position, Queen vs Pawn and Rook vs Pawn. They carry no
+  `defender` and no `stages` field in lessons.js (gates 84 and 156 check that on the trial), so they take the same practice
+  path as Rook & Knight Mate (walked by the probe) and King & Queen Mate (gate 156).
 - Queen Mate: the Box Method was not walked by the probe. Gate 156 is its measurement.
 - Whether the box rule or the engine's test would feel right in Rook & Knight Mate or Bishop & Knight Mate. Only their book
   lines were measured against the box.
@@ -247,7 +265,10 @@ is the basis for the cost estimates in the question below.
    `ls11-b-two-bishops-hints-on-no-cost-line-kunal761.png` against `ls11-b-rook-knight-hints-on-cost-line-kunal761.png`.
    Reading the source, not a measurement: `_lnOverlay` shows the cost line only while the note is empty, and a stage lesson
    opens with its stage line. Not touched: the lead noted it as a new-job candidate, and the text is in the note bubble
-   where other seats are working. Not measured on the Box Method.
+   where other seats are working. On the Box Method the probe did not look, but gate 156's own readings show the same with
+   Hints off: TC-LS-072 reads its opening prompt as "Stage 1 of 2 · Box it in: drive the king to the edge, until every
+   square it can reach is on the edge of the board. · move 1", while TC-LS-074 reads King & Queen Mate's as "Your move
+   (White) · 1 of 5 Using 💡 means this run won’t bank a day."
 2. **Two Bishops Mate's first note says "(Bc4+ mates faster here; the wall is the method to learn.)", and the probe's
    engine does not agree.** Its 1.5-million-node search reads mate in 11 after the book's 1.Be5 (depth 43) and mate in 12
    after 1.Bc4+ (depth 53). The note's claim came from #550's chess-correctness pass (`6c3914c7`; CHS-14 in
