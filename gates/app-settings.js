@@ -15,6 +15,9 @@
 //     data-app="name"                      the element's whole content is that value
 //     data-app="Terms of Service · {name}" the same with words around it
 //     data-app-href="{address}terms.html"  the value stands in that attribute (href here; content, src and any other work the same way)
+//     data-app-in="name=Chess Trainer"     the value stands somewhere in the element's own words, and is these words today: for a sentence. The script puts
+//                                          the new value in their place and into the mark. Unlike a <span> around the name it leaves the sentence one piece of
+//                                          text, so its letters stand to the pixel where they stood. Not for a value that may be empty.
 //   chess.jsx and functions/index.js: the one line   const APP_SET={...};   // app-settings.json
 //   manifest.webmanifest: its "name" and its "short_name".
 //   og-card.png, the picture a shared link shows, cannot be written here: it is drawn from site/share-picture.html, a page with marks, by
@@ -73,24 +76,37 @@ function expand(tpl,S,where,inTag){
   if(!n||/[{}]/.test(t.replace(/\{[^{}]*\}/g,'')))throw new Error(where+': the mark "'+tpl+'" names no value, or has a brace too many');
   return empty?null:out;
 }
+// where the element that opens just before `from` closes: the place of its end tag
+function closes(text,tag,from,where){const same=new RegExp('<(/?)'+tag+'\\b[^>]*>','gi');same.lastIndex=from;let depth=1,c;while(depth&&(c=same.exec(text)))depth+=c[1]?-1:1;if(depth)throw new Error(where+': the marked element is never closed');return c.index;}
+const TOKEN=()=>/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<([a-zA-Z][\w-]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=`]+))?)*)(\s*\/?)>/g;
+// data-app-in: the words of the mark, in the element's own words, become the value of today, and so do the words of the mark
+function fillIn(text,S,file){
+  const V=values(S),token=TOKEN();let marks=0,m;
+  while((m=token.exec(text))){const a=m[2]&&/\sdata-app-in="([^"]*)"/.exec(m[3]);if(!a)continue;const where=file+' <'+m[2]+'>',from=token.lastIndex;
+    const k=a[1].slice(0,Math.max(0,a[1].indexOf('='))),old=a[1].slice(k.length+1);if(!V[k]||!old)throw new Error(where+': data-app-in is written key=words, and "'+(k||a[1])+'" must be a value that is never empty');
+    const end=closes(text,m[2],from,where);let n=0;const now=esc(V[k]);
+    const inner=text.slice(from,end).split(/(<!--[\s\S]*?-->|<[^>]*>)/).map((x,i)=>i%2?x:x.split(old).reduce((s,y)=>{n++;return s+now+y;})).join('');
+    if(!n)throw new Error(where+': its words "'+old+'" are not in it');
+    const tag=m[0].replace(' data-app-in="'+a[1]+'"',' data-app-in="'+k+'='+now+'"');text=text.slice(0,m.index)+tag+inner+text.slice(end);token.lastIndex=m.index+tag.length;marks+=n;}
+  return {text,marks};
+}
 function fillHtml(text,S,file){
-  let out='',at=0,marks=0;
-  const token=/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<([a-zA-Z][\w-]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=`]+))?)*)(\s*\/?)>/g;
+  const first=fillIn(text,S,file);text=first.text;
+  let out='',at=0,marks=first.marks;
+  const token=TOKEN();
   let m;while((m=token.exec(text))){
-    if(!m[2]||!/\sdata-app(?:[\s=-]|$)/.test(m[3]))continue;                    // a comment, a script, a style, or an element with no mark
+    if(!m[2]||!/\sdata-app(?:[\s=-]|$)/.test(m[3].replace(/\sdata-app-in="[^"]*"/,'')))continue;   // a comment, a script, a style, or an element with no other mark
     const tag=m[2],where=file+' <'+tag+'>',attrs=[];
     for(const a of m[3].matchAll(/(\s+)([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>=`]+)))?/g))attrs.push({sp:a[1],k:a[2],v:a[3]!==undefined?a[3]:a[4]!==undefined?a[4]:a[5],raw:a[0]});
     const get=(k)=>attrs.find(a=>a.k===k);
     const put=(k,v,before)=>{const a=get(k);if(a){if(a.v!==v){a.v=v;a.raw=a.sp+k+'="'+v+'"';}}else attrs.splice(before<0?attrs.length:before,0,{sp:' ',k,v,raw:' '+k+'="'+v+'"'});};
     const drop=(k)=>{const i=attrs.findIndex(a=>a.k===k);if(i>=0)attrs.splice(i,1);};
-    for(const a of attrs.filter(a=>/^data-app-/.test(a.k))){const k=a.k.slice(9);if(!k||!a.v)throw new Error(where+': the mark '+a.k+' is empty');
+    for(const a of attrs.filter(a=>/^data-app-(?!in$)/.test(a.k))){const k=a.k.slice(9);if(!k||!a.v)throw new Error(where+': the mark '+a.k+' is empty');
       const v=expand(a.v,S,where,true);if(v===null)drop(k);else put(k,v,attrs.indexOf(a));marks++;}
     const whole=get('data-app');let end=token.lastIndex,inner=null;
     if(whole){if(!whole.v)throw new Error(where+': the mark data-app is empty');if(/\//.test(m[4]))throw new Error(where+': an element that closes itself has no content to fill');
-      const same=new RegExp('<(/?)'+tag+'\\b[^>]*>','gi');same.lastIndex=end;let depth=1,c;while(depth&&(c=same.exec(text)))depth+=c[1]?-1:1;
-      if(depth)throw new Error(where+': the marked element is never closed');
-      end=c.index;const v=expand(whole.v,S,where,false);const cls=(get('class')||{v:''}).v.split(/\s+/).filter(x=>x&&x!=='ph');
-      if(/\sdata-app/.test(text.slice(token.lastIndex,end)))throw new Error(where+': a mark stands inside another mark');
+      end=closes(text,tag,end,where);const v=expand(whole.v,S,where,false);const cls=(get('class')||{v:''}).v.split(/\s+/).filter(x=>x&&x!=='ph');
+      if(/\sdata-app[\s=-]/.test(text.slice(token.lastIndex,end)))throw new Error(where+': a mark stands inside another mark');
       if(v===null){const g=get('data-gap');inner=g&&g.v?g.v:GAP;put('class',cls.concat('ph').join(' '),0);}
       else{inner=v;if(get('class')){if(cls.length)put('class',cls.join(' '),0);else drop('class');}}
       marks++;}
