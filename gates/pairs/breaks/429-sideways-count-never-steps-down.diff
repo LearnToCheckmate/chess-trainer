@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14025,5 +14025,5 @@
+   const [lessonCntLvl,setLessonCntLvl]=useState(0);
+   useLayoutEffect(()=>{setLessonCntLvl(0);},[openIdx,vp.w,vp.h,skin,_lsFootW]);
+-  useLayoutEffect(()=>{if(lessonCntLvl>=3)return;const box=document.querySelector('[data-nav3="1"] > [data-ct="lesson-count"], [data-ct="lesson-count-row"][data-side="1"] > [data-ct="lesson-count"]');const tx=box&&box.querySelector('[data-ct="lesson-count-txt"]');if(!tx)return;
++  useLayoutEffect(()=>{if(lessonCntLvl>=3)return;const box=document.querySelector('[data-nav3="1"] > [data-ct="lesson-count"]');const tx=box&&box.querySelector('[data-ct="lesson-count-txt"]');if(!tx)return;
+     if(!(box.clientWidth>0))return;   /* not laid out (a screen kept mounted under another): nothing to measure, and a zero width must not read as 'does not fit' */
+     const cs=getComputedStyle(box);const room=box.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);if(tx.getBoundingClientRect().width>room+0.5)setLessonCntLvl(l=>Math.min(3,l+1));});

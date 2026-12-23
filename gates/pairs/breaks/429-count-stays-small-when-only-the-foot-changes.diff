@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14024,5 +14024,5 @@
+      foot, whose width follows the side insets, so a change of _lsFootW starts it again too (0 upright, where nothing changes). */
+   const [lessonCntLvl,setLessonCntLvl]=useState(0);
+-  useLayoutEffect(()=>{setLessonCntLvl(0);},[openIdx,vp.w,vp.h,skin,_lsFootW]);
++  useLayoutEffect(()=>{setLessonCntLvl(0);},[openIdx,vp.w,vp.h,skin]);
+   useLayoutEffect(()=>{if(lessonCntLvl>=3)return;const box=document.querySelector('[data-nav3="1"] > [data-ct="lesson-count"], [data-ct="lesson-count-row"][data-side="1"] > [data-ct="lesson-count"]');const tx=box&&box.querySelector('[data-ct="lesson-count-txt"]');if(!tx)return;
+     if(!(box.clientWidth>0))return;   /* not laid out (a screen kept mounted under another): nothing to measure, and a zero width must not read as 'does not fit' */
