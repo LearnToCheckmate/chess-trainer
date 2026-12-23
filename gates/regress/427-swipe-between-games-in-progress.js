@@ -38,6 +38,9 @@
 // NOT COVERED: sideways phones and the laptop; a game never reviewed before the swipe (it shows the waiting screen as a tap from the list
 // does - driven here on the way in, not graded); a place kept across a reload (it is kept while the app is open); his phone (iOS touch).
 // CT_G427_GEOS=kunal761,se (default both) picks the geometries. CT_G427_SHOTS=1 takes the top-bar pictures (CT_SHOTS picks the folder).
+// CONTROL-RECORD: 893d4b85 2026-12-23 total=16 red=4 scope=trial:a921a2cad89f how=pairs break the-swipe-resets-his-place (liveOpen drops the place it is given, so a game swiped to opens at its last move), CT_G427_GEOS=kunal761: TC-R427d red (A left at 23 and back at 26, B at 2 and back at 10, C at 4 and back at 6), e and e2 red on their kept-place half, h5 red as not driven (C not at ply 4); the fix trial c55f25536bad reads 16/0 at kunal761 and 15/0 at se
+// CONTROL-RECORD: 893d4b85 2026-12-23 total=16 red=1 scope=trial:ed055d89f2ad how=pairs break a-piece-drag-changes-game (the swipe and its tag live on the analysis board too), CT_G427_GEOS=kunal761: TC-R427h5 red - the tag shows on the analysis board, the rook dragged a3 to e3 lands nowhere and the bars read Rookroller+gatefriend (game B) after it; the other 15 lines green
+// CONTROL-RECORD: 893d4b85 2026-12-23 total=16 red=9 scope=trial:8406abb3e91d how=THE TREE BEFORE 95fb0314's one line (pairs break the-running-mark-is-never-cleared: a review opened in one step from its store leaves analyzingRef set), CT_G427_GEOS=kunal761: TC-R427e2 red (A's review still at its old plies 100 s after the game moved on, no request made) and TC-R427b red (the swipe after a stored review came up is refused), and c, d, e, h2, h3, h4, h5 red behind them
 'use strict';
 const L=require('../lib');
 const SHOTS=process.env.CT_G427_SHOTS==='1';
