@@ -1,0 +1,11 @@
+diff --git a/sw.js b/sw.js
+index 8b6adead..c8ab9c88 100644
+--- a/sw.js
++++ b/sw.js
+@@ -69,5 +69,5 @@ self.addEventListener('fetch', (e) => {
+       const keep = res.clone(), last = res.clone();   // cloned before the page can start reading res
+       const build = !!hit && url.pathname.endsWith('/app.js');   // another app.js than the one kept: a new build
+-      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => build ? keepLegal(c) : null)).catch(() => {});
++      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => null)).catch(() => {});
+       return { res, whole: last.blob() };
+     });

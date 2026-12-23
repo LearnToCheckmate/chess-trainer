@@ -3246,6 +3246,25 @@ As a player looking down my games, I can see at a glance which cards a review ha
 - After its review the card shows the review's own counts, the summary's, each above 0 in its grade's colour. (TC-RV60)
 - The mark that says my opponent played a Brilliant is on a card only when a review found one. (TC-RV60)
 - Nothing else on the card moves when the review lands, and both looks read at 4.5 to 1 or better. (TC-RV60)
+### US-R301 With no network the legal links open their pages
+*Added in batch 18 (#557, builder seat B12), jobs/legal-links-open-with-no-network-2026-12-23 (HM15), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A7-08): offline, Privacy, Terms, Refunds and Delete account each opened a second copy of the app instead of the page.*
+As a player with no network, I tap a legal link in the Menu and read the page it names.
+- The four pages open from the copies kept on the device. They are kept again with every new build, and a page opened with a network is the network's. (TC-HM15)
+- Any other address of the app says "No connection", with a button to try again and one that opens the app; it is never the app itself. (TC-HM15)
+- The app still opens with no network, as before. (TC-HM15)
+### US-R302 The second tap of a double tap does not fall through to the next screen
+*Added in batch 18 (#557, builder seat B12), jobs/a-second-quick-tap-does-not-fall-through-2026-12-23 (HM14), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A1-08): a double tap on Home's Discover ended in the Openings list, and one on the menu button opened the menu and closed it.*
+As a player who taps twice by habit, I end on the screen I tapped, not on whatever came up under my finger.
+- A second tap within a third of a second at the same spot does nothing when what I pressed first is gone or covered: Discover stays Discover, the menu stays open. It holds on every screen and sheet. (TC-HM14)
+- Stepping through moves is as quick as before: ten quick taps on Next step ten moves. A board never holds a tap back. (TC-HM14)
+- A tap anywhere else on the new screen counts at once. (TC-HM14)
+### US-R303 A screen that is covered cannot be reached by the Tab key or a screen reader
+*Added in batch 18 (#557, builder seat B12), jobs/covered-screens-cannot-be-reached-by-the-tab-key-2026-12-23 (HM17), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A1-09): on a computer Tab walked from Home into five controls of the Discover page drawn under it.*
+As a player using the keyboard or a screen reader, I meet only what is on the screen.
+- While Home, the welcome or a sheet covers a page, Tab stops only on its own controls, and the covered page is not read out. (TC-HM17)
+- When a sheet closes, the focus is back on the control it was on. (TC-HM17)
+- What shows over a layer stays usable: the tab bar over the lessons notice, a lesson's foot over its sheet. (TC-HM17)
+- A screen never stays dead: once a sheet is closed, or hidden in any way, everything under it answers a tap again. (TC-HM17)
 ### US-R308 What I change is backed up a few seconds later, every time I use the app
 *Added in batch 18 (#557, builder seat B2), jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23 (AC11), found by seat B7 while it built the preview gallery. The app has been meant to do this since #310; it did it only on the first open of a browser profile, because its "already done" mark was kept in the phone's store and was found there again at the next open.*
 As a signed-in player, whatever I change reaches my account within seconds while the app is open, on the first open and on every one after it.

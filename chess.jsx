@@ -8096,7 +8096,61 @@ function navTrail(t,p,how){
     if(!o.length)for(let q=navUpOf(p);q;q=navUpOf(q))o.unshift({p:q,v:1});
   }else if(n&&o.length===n&&!navIn(p,last)&&(navGone(last)||last==='analyze/run'))o.pop();   // a review that has finished: its summary is where the wait was
   return o.concat({p});}
-export default function App(){return(<CtErrorBoundary><AppMain/></CtErrorBoundary>);}
+/* #557 HM14 (batch 18; jobs/a-second-quick-tap-does-not-fall-through-2026-12-23, the app audit's finding A1-08): THE SECOND TAP OF A DOUBLE TAP
+   DOES NOT FALL THROUGH. Two quick taps on Home's Discover ended in the Openings list, because the second landed on the tile that had come under
+   the finger, and two on the menu button opened the menu and closed it. The one place for the whole app: a tap less than TAP_AGAIN_MS after the
+   last one and at the same spot is let through only while what the last one pressed is still there to be pressed. If it is gone, or another
+   layer lies over it, a screen or a sheet has opened under the finger and the tap is dropped. So stepping through moves is as quick as before
+   (the same button again), a board is never held back (two taps on one board are its own business), and a tap anywhere else counts at once. */
+const TAP_AGAIN_MS=350,TAP_NEAR=24;
+const TAP_CONTROL='button,a[href],input,select,textarea,label,summary,[role="button"],[tabindex]',TAP_BOARD='[style*="repeat(8"]';
+function tapGuard(w){const d=w.document;let el=null,board=null,x=0,y=0,t=-1e9,drop=false;const now=()=>w.performance.now();
+  const near=(a)=>a&&a.closest?a:null;const there=(n)=>{if(board&&board.isConnected&&board.contains(n))return true;if(!el||!el.isConnected)return false;if(el.contains(n)||n.contains(el))return true;
+    const r=el.getBoundingClientRect(),h=d.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(el.contains(h)||h.contains(el));};
+  const down=(e)=>{if(e.isPrimary===false)return;const n=near(e.target);drop=!!n&&now()-t<TAP_AGAIN_MS&&Math.abs(e.clientX-x)<=TAP_NEAR&&Math.abs(e.clientY-y)<=TAP_NEAR&&!there(n);
+    if(drop){e.stopPropagation();return;}
+    if(!n)return;el=n.closest(TAP_CONTROL)||n;board=n.closest(TAP_BOARD);x=e.clientX;y=e.clientY;t=now();};
+  const rest=(e)=>{if(!drop){if(e.type==='pointerup')t=now();return;}
+    if(e.type==='click'){drop=false;if(!e.detail)return;}   /* a click with no detail is the keyboard's */
+    if(e.type==='click'||e.type==='mousedown')e.preventDefault();   /* nor may it follow a link, or put the focus (and a phone's keyboard) in a text box that has come up there */
+    e.stopPropagation();};
+  const REST=['touchstart','touchend','pointerup','mousedown','mouseup','click'];w.addEventListener('pointerdown',down,true);for(const k of REST)w.addEventListener(k,rest,{capture:true,passive:k!=='click'&&k!=='mousedown'});
+  return ()=>{w.removeEventListener('pointerdown',down,true);for(const k of REST)w.removeEventListener(k,rest,true);};}
+/* #557 HM17 (batch 18; jobs/covered-screens-cannot-be-reached-by-the-tab-key-2026-12-23, the app audit's finding A1-09): A SCREEN THAT IS COVERED
+   IS SWITCHED OFF FOR THE TAB KEY AND FOR SCREEN READERS. Home, the welcome, the menu and every sheet lie over the page, which stays drawn under
+   them, so Tab walked from Home into five controls of the Discover page and Enter opened a list from behind. The one place for the whole app: when a
+   layer that fills the window comes or goes, everything it covers is made inert (the browser's own switch: no focus, no screen reader, no tap).
+   What still shows over the layer and can be pressed - the tab bar over the lessons notice, a lesson's foot over its sheet - is found by asking
+   what lies under its middle, and stays on. When a layer closes, the focus goes back to the control it was on when the layer came.
+   IT CAN NEVER LEAVE A SCREEN DEAD (the lead's review, 23 Dec): a layer counts only while it takes a tap at all three points asked, so one that is
+   hidden instead of taken away, or lets taps through, covers nothing; the known layers' own style and class are watched for that; and as a last
+   net, each press and each return to the app asks whether the layer it was all switched off for is still there. A miss costs one tap at most. */
+const COVER_SEL='[style*="position: fixed"]',FOCUS_SEL='button,a[href],input,select,textarea,summary,[tabindex],[contenteditable="true"]';
+function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root||!w.MutationObserver||!('inert' in w.HTMLElement.prototype))return;
+  const layers=new Set(),off=new Set(),back=[],PT=[[.5,.5],[.5,.2],[.04,.5]];let top=null;
+  const fills=(e)=>{const r=e.getBoundingClientRect();return r.left<=1&&r.top<=1&&r.right>=w.innerWidth-1&&r.bottom>=w.innerHeight-1;};
+  const pressed=(e)=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const h=d.elementFromPoint(r.left+r.width/2,Math.min(r.top+r.height/2,w.innerHeight-1));return !!h&&e.contains(h);};   /* his Home Screen app draws 51 points below the window's own height, where nothing can be asked: a button there is asked at the last row that can be */
+  const onTop=()=>{const full=[...layers].filter(fills);if(!full.length)return null;const at=PT.map(([x,y])=>d.elementsFromPoint(w.innerWidth*x,w.innerHeight*y));
+    for(const l of at)for(const e of l){let c=null;for(const f of full)if(f.contains(e)&&(!c||c.contains(f)))c=f;if(c&&at.every(m=>m.some(x=>c.contains(x))))return c;}return null;};
+  const pass=()=>{for(const e of off)e.inert=false;off.clear();const was=top;top=onTop();
+    if(top){const a=d.activeElement;if(top!==was&&a&&a!==d.body&&root.contains(a)&&!top.contains(a)&&!back.some(b=>b.over===top))back.push({over:top,el:a});
+      const free=[...root.querySelectorAll(FOCUS_SEL)].filter(e=>!top.contains(e)&&pressed(e));
+      const cut=(e)=>{const on=free.filter(f=>e.contains(f));if(!on.length){if(!pressed(e)){e.inert=true;off.add(e);}}else if(!on.includes(e))for(const k of e.children)cut(k);};   /* a bubble with no button of its own that shows over the layer stays on too */
+      for(let p=top;p&&p!==root&&p.parentElement;p=p.parentElement)for(const e of p.parentElement.children)if(e!==p)cut(e);}
+    for(let i=back.length-1;i>=0;i--){const b=back[i];if(b.over.isConnected&&fills(b.over))continue;
+      if(top&&b.el.isConnected&&b.el.closest('[inert]')&&!back.some(x=>x.over===top)){b.over=top;continue;}   /* one sheet made way for the next: it is owed when that one closes */
+      back.splice(i,1);if(b.over.getAttribute('data-ct')==='home-scroller')continue;   /* leaving Home is a new screen, not a sheet closed */
+      const a=d.activeElement;if((!a||a===d.body)&&b.el.isConnected&&!b.el.closest('[inert]')&&!(/^(INPUT|TEXTAREA)$/.test(b.el.tagName)&&w.matchMedia('(pointer: coarse)').matches))b.el.focus({preventScroll:true});}};   /* never bring a phone's keyboard back up */
+  const look=()=>{try{if(onTop()!==top)pass();}catch(e){}},net=()=>{if(off.size)look();};
+  const own=new w.MutationObserver(look),know=(x)=>{layers.add(x);own.observe(x,{attributes:true,attributeFilter:['style','class','hidden']});};for(const x of root.querySelectorAll(COVER_SEL))know(x);
+  const mo=new w.MutationObserver((recs)=>{let go=false;for(const r of recs)for(const n of r.addedNodes){if(n.nodeType!==1||!n.isConnected)continue;
+        const f=n.matches(COVER_SEL)?[n]:[];for(const x of n.querySelectorAll(COVER_SEL))f.push(x);for(const x of f)if(!layers.has(x)){know(x);go=true;}
+        if(top&&!top.contains(n)&&!n.closest('[inert]'))go=true;}
+    for(const x of layers)if(!x.isConnected){layers.delete(x);go=true;}
+    if(go)try{pass();}catch(e){}});
+  mo.observe(root,{childList:true,subtree:true});const t=w.setTimeout(()=>{try{pass();}catch(e){}},0);const again=()=>{try{pass();}catch(e){}};w.addEventListener('resize',again);w.addEventListener('pointerdown',net,true);d.addEventListener('visibilitychange',net);
+  return ()=>{mo.disconnect();own.disconnect();w.clearTimeout(t);w.removeEventListener('resize',again);w.removeEventListener('pointerdown',net,true);d.removeEventListener('visibilitychange',net);for(const e of off)e.inert=false;};}
+export default function App(){useEffect(()=>{const off=[];for(const g of [tapGuard,coverGuard]){try{off.push(g(window));}catch(e){}}return()=>{for(const f of off)if(f)f();};},[]);return(<CtErrorBoundary><AppMain/></CtErrorBoundary>);}
 function AppMain(){
   const [mode,setMode]=useState('learn');
   const [infoOpen,setInfoOpen]=useState(false);
