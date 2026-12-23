@@ -12118,14 +12118,20 @@ function AppMain(){
          reply played) is searched once more with the replying side to move AGAIN - a null-move search - and its line and score are the
          sheet's threat. One search per slip, on a fresh table, at the review's own depth; a search that does not finish leaves that slip
          with no threat (and so no threat sentence), never a partial one. */
-      try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
+      /* RV52 (batch 18): THE POOL'S ENGINES SHARE THESE SEARCHES. They ran one after another on one of the three while the other two stood idle, 10 to 20 a game; shared, they give back on
+         his phone about what the second look takes. Each is from a cleared table, so it does not matter which engine answers. One that fails twice on its engine is asked once of the
+         analysis worker - it used to fall back through _group, which searched position 0 there and kept that line as the slip's threat. */
+      try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead),want=[];
         for(let i=0;i<N;i++){if(thU[i]||!_preL(i)||!_postL(i))continue;let g=null;try{g=_gr(i);}catch(e){}
           const _L=g&&g.cls&&g.cls.label;if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(_L||''))continue;
           const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)continue;
-          const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(isInCheck(g3.board,M))continue;const nf=toFEN({...g3,turn:Ot,ep:null});
-          let r3=null;try{r3=(await _group(_sl3.length?((j,f)=>sfEvalOn(_sl3[0],nf,MT,true,_dx)):((j,f)=>_onAna(()=>_ev1(nf,MT,16,true))),0,0))[0];}catch(e){if(e&&e.ctStop)throw e;r3=null;}
-          if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}
+          const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(isInCheck(g3.board,M))continue;want.push({i,rp,nf:toFEN({...g3,turn:Ot,ep:null})});}
+        let k=0;const _byAna=(nf)=>_onAna(()=>_ev1(nf,MT,16,true)),share=async(ev)=>{while(k<want.length&&!_anaStop.on){const {i,rp,nf}=want[k++];let r3=null;
+          for(let a=0;a<3&&!_okR(r3)&&!_anaStop.on;a++){if(a)_eng.retried++;try{r3=await (a<2?ev:_byAna)(nf);}catch(e){r3=null;}}
+          if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}};
+        if(_sl3.length)await Promise.all(_sl3.map(sl=>share((nf)=>sfEvalOn(sl,nf,MT,true,_dx))));else await share(_byAna);
       }catch(e){if(e&&e.ctStop)throw e;}
+      if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
       if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1,...(Object.keys(_q16).length?{q16:_q16}:{}),...(_ag?{ag:_ag}:{})/* RV52 */},_gb);anaPartDrop(_ck,_gb);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
       }
       /* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec 2026; jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04):
