@@ -29,7 +29,7 @@ const T='TC-RV70-',NAME={kunal761:'375x761',se:'320x568',w812h375:'812x375'};
 const HIS='gatemine',FO=['anna1','bert2','cora3','dirk4','elsa5','fred6','gwen7'],DAY=86400000,NOW=Date.now();
 const MOVES=R.PGN_OPERA.slice(R.PGN_OPERA.lastIndexOf(']')+1).trim(),EV=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','opera-review-cache.json'),'utf8')).ct_evalcache;
 const pgn=(w,b)=>'[Event "Live Chess"]\n[Site "Chess.com"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "1-0"]\n\n'+MOVES;
-const held=(who,opp,at)=>({src:'cc',acct:who,pgn:pgn(who,opp),white:who,black:opp,wr:'win',tc:'blitz',date:at});
+const held=(who,opp,at)=>({src:'cc',acct:who,pgn:pgn(who,opp),white:who,black:opp,wr:'win',tc:'blitz',date:Math.floor(at/1000)*1000});
 const LISTED=(n,o)=>{const names=[HIS,...FO].slice(0,n),G={},mine={},asked={};names.forEach((x,i)=>{G['cc:'+x]=[held(x,'Old'+x,NOW-DAY*(2+i))];asked['cc:'+x]=1;if(i)mine['cc:'+x]=false;});
   return {ct_pool:'3',ct_demodone:'1',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_bril_reset_v1:'1',ct_accts:names.map(x=>'cc:'+x),ct_acctgames:G,ct_acctmine:mine,ct_acctasked:asked,ct_evalcache:EV,...o};};
 // ── chess.com, and the clock ──
@@ -51,7 +51,8 @@ const store=(b,k)=>b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getI
 const listed=async(b)=>((await store(b,'ct_accts'))||[]).map(x=>x.replace(/^cc:/,''));
 const cards=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-names"]')].filter(e=>e.getBoundingClientRect().height>0).slice(0,4).map(e=>(e.innerText||'').replace(/\s+/g,' ').replace(/^!! ?/,'').trim()));
 const panel=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('textarea,input')].find(x=>/^Paste (a )?PGN$/.test(x.placeholder||''));return !!e&&e.getBoundingClientRect().height>0;});
-const type=async(b,v)=>{if(!(await panel(b)))await b.tapCt('add-games-toggle',400);const i=b.page.locator('input[placeholder$="username"]').first();await i.fill(v);await b.settle(150);};
+const type=async(b,v)=>{if(!(await panel(b)))await press(b,'add-games-toggle',400);const i=b.page.locator('input[placeholder$="username"]').first();await i.fill(v);await b.settle(150);};
+const press=async(b,ct,ms)=>{await b.page.locator('[data-ct="'+ct+'"]').last().click();await b.settle(ms==null?400:ms);};   // scrolled to where a finger could reach it, then tapped
 const NOTE=()=>{const t=[...document.querySelectorAll('body *')].find(e=>!e.children.length&&/accounts is the most this list holds/.test(e.textContent||'')&&e.getBoundingClientRect().height>0);if(!t)return null;const x=t.parentElement,v=[...x.querySelectorAll('*')].filter(e=>!e.children.length&&(e.textContent||'').trim());
   const q=x.getBoundingClientRect();return {t:(x.innerText||'').replace(/\s+/g,' ').trim(),l:Math.round(q.left),r:Math.round(q.right),vw:innerWidth,pt:Math.min(...v.map(e=>parseFloat(getComputedStyle(e).fontSize))),cut:v.filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').length,
     btn:[...x.querySelectorAll('button')].map(b=>({t:b.innerText.trim(),h:Math.round(b.getBoundingClientRect().height),cut:b.scrollWidth>b.clientWidth+1}))};};
@@ -69,15 +70,15 @@ L.run(async()=>{
       L.say(at(400000)==='cc:a cc:b cc:c'&&at(1000+300000)==='cc:b',q+'an account rests for five minutes after an answer that worked, a try that failed rests nobody: '+at(400000)+' / '+at(301000));}catch(e){arm(q,e);}}
   // ════════ A: a ninth ════════
   if(ONLY.includes('A'))for(const g of GEOS){const q=NAME[g]+' '+T;const [b,n]=await start(g,'a-'+g,LISTED(8));
-    try{await list(b);await n.quiet();n.asked();const l0=await listed(b);await type(b,'zoe99');await b.tapCt('import-fetch',400);await n.quiet(700);const a=n.asked(),l1=await listed(b),note=await b.page.evaluate(NOTE);
+    try{await list(b);await n.quiet();n.asked();const l0=await listed(b);await type(b,'zoe99');await press(b,'import-fetch',400);await n.quiet(700);const a=n.asked(),l1=await listed(b),note=await b.page.evaluate(NOTE);
       const mine=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-names"]')].filter(e=>/ vs gatemine\b/.test((e.innerText||'').replace(/\s+/g,' '))).length);
       L.say(l0.length===8&&l0[0]===HIS&&l1.join()===l0.join()&&mine>0&&a==='nobody',q+'a eight accounts listed, a ninth fetched: '+a+' is asked, the list stays '+l1.length+' long with '+l1[0]+' first, his games are there ('+mine+')',{l0,l1,a});
       L.say(!!note&&/^8 accounts is the most this list holds\. To add zoe99, remove one of them first\./.test(note.t),q+'a and the screen says so: "'+(note&&note.t)+'"',note);
       L.say(!!note&&note.pt>=12&&note.cut===0&&note.l>=0&&note.r<=note.vw&&note.btn.length===2&&note.btn.every(x=>x.h>=44&&!x.cut),q+'b its words are whole, '+(note&&note.pt)+' points or more, and its buttons 44 tall ('+(note?note.btn.map(x=>x.t+' '+x.h).join(', '):'none')+')',note);
       if(g==='kunal761')await b.shot('rv70-eight-is-the-most-375x761');
       const pick=b.page.locator('button',{hasText:/^Choose one to remove$/}).first();await pick.scrollIntoViewIfNeeded();await pick.click();await b.settle(500);const rows=await b.page.locator('[data-ct="acct-row"]').count();
-      await b.page.locator('[data-ct="acct-row"][data-acct="cc:dirk4"] [data-ct="acct-rm"]').click();await b.settle(300);await b.tapCt('acct-rm-yes',500);await b.tapCt('acct-done',500);const gone=await b.page.evaluate(NOTE);
-      await b.tapCt('import-fetch',400);await n.quiet(700);const a2=n.asked(),l2=await listed(b);
+      await b.page.locator('[data-ct="acct-row"][data-acct="cc:dirk4"] [data-ct="acct-rm"]').click();await b.settle(300);await press(b,'acct-rm-yes',500);await press(b,'acct-done',500);const gone=await b.page.evaluate(NOTE);
+      await press(b,'import-fetch',400);await n.quiet(700);const a2=n.asked(),l2=await listed(b);
       L.say(rows===8&&gone===null&&a2==='zoe99'&&l2.length===8&&l2[0]===HIS&&l2.indexOf('dirk4')<0&&l2.indexOf('zoe99')===7,q+'c Choose one to remove shows the '+rows+'; with one removed the note is gone and Fetch asks for '+a2+', which joins at the end ('+l2.join(' ')+')',{rows,gone,l2});
     }catch(e){arm(q+'a ',e);}
     errs(b,q);await b.close();}
@@ -99,14 +100,14 @@ L.run(async()=>{
   if(ONLY.includes('C')){const q='375x761 '+T;const [b,n]=await start('kunal761','c',LISTED(3));const top=()=>b.page.evaluate(()=>{const r=[...document.querySelectorAll('[data-ct="game-row"]')].find(e=>e.getBoundingClientRect().height>0);return r?Math.round(r.getBoundingClientRect().top):null;});
     try{await list(b);await n.quiet();n.asked();const o0=await panel(b),t0=await top();await b.tapCt('add-games-fetch',400);await n.quiet();await b.settle(400);const a=n.asked(),o1=await panel(b),t1=await top();
       L.say(!o0&&!o1&&a.split(' ').length===3&&t0!==null&&t0===t1,q+'h the row\'s download button with no name in the box asks for '+a+', the row stays folded and the first card stays at '+t1+' (it was at '+t0+')',{o0,o1,t0,t1,a});
-      await b.tapCt('add-games-toggle',400);const o2=await panel(b);await visit(b);const o3=await panel(b);L.say(o2&&!o3,q+'i the row he opened himself is folded again at the next visit',{o2,o3});
+      await press(b,'add-games-toggle',400);const o2=await panel(b);await visit(b);const o3=await panel(b);L.say(o2&&!o3,q+'i the row he opened himself is folded again at the next visit',{o2,o3});
     }catch(e){arm(q+'h ',e);}
     errs(b,q);await b.close();}
   // ════════ D: the order of the accounts ════════
   if(ONLY.includes('D')){const q='375x761 '+T;const [b,n]=await start('kunal761','d',LISTED(4));
-    try{await list(b);await n.quiet();n.asked();await b.tapCt('add-games-toggle',400);const chips=()=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="acct-chip"]')].map(e=>e.getAttribute('data-acct').slice(3)).join(' '));const o0=await chips();
+    try{await list(b);await n.quiet();n.asked();await press(b,'add-games-toggle',400);const chips=()=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="acct-chip"]')].map(e=>e.getAttribute('data-acct').slice(3)).join(' '));const o0=await chips();
       n.hold=true;await skew(b,6);await back(b);const seen=new Set();let steps=0;for(let i=0;i<40&&steps<8;i++){await b.settle(200);seen.add(await chips());if(n.step())steps++;else if(steps>3)break;}n.hold=false;n.step();await n.quiet();seen.add(await chips());
-      await b.tapCt('acct-gear',500);const sheet=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="acct-row"]')].map(e=>e.getAttribute('data-acct').slice(3)).join(' '));
+      await press(b,'acct-gear',500);const sheet=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="acct-row"]')].map(e=>e.getAttribute('data-acct').slice(3)).join(' '));
       L.say(o0.split(' ').length===4&&seen.size===1&&[...seen][0]===o0&&sheet===o0&&n.asked().split(' ').length===4&&steps>=4,q+'j while the four accounts are refreshed one after another ('+steps+' answers) the chips keep their order: '+[...seen].join(' | ')+'; the Accounts sheet: '+sheet,{o0,seen:[...seen],sheet,steps});
     }catch(e){arm(q+'j ',e);}
     errs(b,q);await b.close();}
