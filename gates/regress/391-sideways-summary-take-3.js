@@ -30,15 +30,54 @@
 //  TC-R557st7 the more tap shows the whole take (taller than two lines, reads 'less'), and tapped again folds it back to two lines.
 //  TC-R557st8 a count taps to that move: White's Best count opens the moves view on a move White played that is graded Best.
 //  and zero app errors.
-// CT_G391_GEOS=w812h375,w844h390,w667h375,w730h375i narrows a run (a subset is never the whole gate).
+//
+// RV43's GAP, ADDED BY #557 B13 [the app audit of Wed 23 Dec 2026; the job's auditGap_2026_12_23]. Sideways on his phone the table's seventh head
+// read 'Inaccur...' and this gate was green, for two reasons that are both closed here:
+//  (1) NO LINE COMPARED A HEAD'S WORD WITH ITS BOX. st3 reads only where the ten heads sit, so it also passed at 667x375, where the word was
+//      already cut (63.3 in a 54.5 head).
+//  (2) HIS PHONE'S SIZE RAN WITH THE INSETS AT ZERO. A notched iPhone turned sideways reports 47 on each side and 21 under (the home bar), and
+//      the summary pads them itself: the table is 694 wide, not 788, each equal-share head 59.6, not 69. The same blindness hid a second
+//      fault: with the real insets the summary SCROLLED 4 points on his phone (331 in 327; the players line wraps beside the two accuracies
+//      at 694 wide and the bottom padding was 8 + the inset), which st6 asserts cannot happen.
+// So every block now ALSO runs at three sizes with his real insets - a geometry key ending in r is that size launched with L.launch
+// realInsets '0,21,47,47' (Chromium reports env(safe-area-inset-*) as the phone does; gates 353, 400 and 407 use the same): w812h375r (his
+// phone), w844h390r, w761h375r - and at w568h320, the smallest sideways phone this suite gates. st6 is asserted at the three inset sizes and
+// there also holds the Skills row above the home bar zone (the height less the bottom inset).
+//  TC-R557st9  DENOMINATOR for st10 and st11: the ten head words and the two side words (White, Black) are found BY THEIR WORDS, each with a
+//              text box of its own; the column and the scroller are read. (Its own line: every() over nothing is true.)
+//  TC-R557st10 no column head is cut, wrapped or drawn under 12 points: each head word's OWN box (a Range over its text node) is no wider
+//              than the box that clips it, that box lies inside its head cell, the word is on one line, and its font is at least 12.
+//              THE INSTRUMENT IS THE RANGE, NEVER scrollWidth/clientWidth: those are whole numbers, and at 844x390 with the insets the word
+//              was 63.30 in a 62.80 box, drawn 'Inaccura...', while both read 63. The Range reads the word's full width whether or not the
+//              ellipsis is drawn, to 1/64 of a point (checked against pictures at five sizes on the tree before - 812x375 and 844x390 with
+//              the insets, 667x375, 568x320, and 761x375 where the word is whole: it said cut exactly where the ellipsis was painted). THE AUDIT'S FIGURES, so nobody re-derives them: its 61.4 for Inaccuracy and 50.3 for Excellent
+//              read 63.3 and 53.02 by this instrument (and by a nowrap copy of the word); the head was 59.59, which it gave as 60.
+//  TC-R557st11 the table stays in its column with every count 44 wide: nothing in it is drawn past the column's edges, the scroller cannot
+//              be pushed sideways, White and Black are whole on one line, and each of the 20 counts is at least 44 wide (st4 asks 44 tall
+//              and 40 wide; here the width is 44 too, which the content-sized columns keep down to 568x320).
+// BELOW ABOUT 561 WIDE TEN WHOLE HEADS AND TEN 44-POINT COUNTS DO NOT FIT (in this font they need 537 of column), and w480h320 is run to hold
+// what happens then - NOT because the fix covers it. AT 480x320 THE HEADS ARE STILL CUT, AS THEY ARE ON THE TREE BEFORE (five of ten end in
+// the ellipsis and the counts are 35.8 wide): it is narrower than any sideways size this suite gates the summary at, and nothing here says
+// otherwise. What is asserted there is only what is true:
+//  TC-R557st12 too narrow for ten whole heads (the premise is computed from the measured words, and is itself asserted), the table is the
+//              equal shares it was on the tree before - a 58 first column, ten columns of (the column - 58 - 40)/10, gaps of 4 - and stays in
+//              its column: nothing past it, no sideways scroll. The cut heads and the counts' width are printed, counted and not failed.
+//  TC-R557st13 the fallback is not a one-way door: the same page widened to 667x375 has ten whole heads and 44-wide counts, and narrowed
+//              back to 480x320 it holds its column again. (st2 to st8, st10 and st11 are not run at w480h320.)
+// CT_G391_GEOS=w812h375,w844h390,w667h375,w730h375i,w812h375r,w844h390r,w761h375r,w568h320,w480h320 narrows a run (a subset is never the whole gate).
 // CONTROLS: gates/pairs/jobs/sideways-review-summary-take-3-the-coachs-take-on-top-and-one-table-2026-12-20.json.
 // CONTROL-RECORD: 5e2f8fc4 2026-12-21 total=36 red=27 scope=trial:d36913e26719 how=THE TREE BEFORE (5e2f8fc4's chess.jsx: the upright summary sideways - the coach's take with its buttons under the players line, the grade card of ten rows, the footer): st2 to st8 red at all four geometries (st6 at the three it runs), st1 and the error lines green
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=15 scope=trial:bc47df7475c2 how=pairs break a-second-column-again (sideways falls back to the upright grade card): st3, st4, st5 and st6 red where they run
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=4 scope=trial:662d08fad12b how=pairs break counts-drawn-under-44 (the table's counts drawn 34 tall): st4 red at all four geometries
 // CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=4 scope=trial:c40c9d70cbd4 how=pairs break the-footer-comes-back (the Back to games / Start review footer sideways): st6 red at the three fit sizes and one more at 730x375
 const L=require('../lib');const R=require('../drive/review');
-const GEOS=(process.env.CT_G391_GEOS||'w812h375,w844h390,w667h375,w730h375i').split(',');
-const FIT={w812h375:1,w844h390:1,w667h375:1};
+const GEOS=(process.env.CT_G391_GEOS||'w812h375,w844h390,w667h375,w730h375i,w812h375r,w844h390r,w761h375r,w568h320,w480h320').split(',');
+const INS='0,21,47,47';   // his phone turned sideways: nothing on top, 21 under (the home bar), 47 each side. A key ending in r launches with these.
+const FIT={w812h375:1,w844h390:1,w667h375:1,w812h375r:1,w844h390r:1,w761h375r:1};
+const NARROW={w480h320:1};   // too narrow for ten whole heads: only the fallback lines (st12, st13) run there
+const f2=(x)=>Math.round(x*100)/100;
+// a head (or a side word) is whole: its own text box no wider than the box that clips it, that box inside its cell, one line
+const whole=(h)=>h.tw<=h.bw+0.01&&h.bl>=h.cl-0.01&&h.br<=h.cr+0.01&&h.lines===1;
 const near=(a,b,t)=>Math.abs(a-b)<=(t==null?1:t);
 function read(){
   const R0=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();if(q.width<1||q.height<1)return null;return {l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height,cx:q.left+q.width/2,cy:q.top+q.height/2};};
@@ -64,20 +103,56 @@ function read(){
   const foot=document.querySelector('[data-ct="rev-summary-foot"]');
   const players=leafTxt(/ vs /);
   const sc=sum.querySelector('.scroll');const col=sc?sc.firstElementChild:null;
-  return {sum:true,vw:innerWidth,vh:innerHeight,coach:R0(coach),txt:R0(txt),lh,txtFull:txt?(txt.scrollHeight>txt.clientHeight+1):null,txtClient:txt?(txt.clientHeight-_pad):null,more:R0(more),moreTxt:more?(more.innerText||'').trim():null,
+  // RV43's gap (B13): the insets Chromium reports to env(), and the table's words with THEIR OWN boxes - a Range over the text node, which
+  // reads the word's full width whether or not an ellipsis is drawn (scrollWidth and clientWidth are whole numbers and missed a 0.5 cut)
+  const envPx=(side)=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:env(safe-area-inset-'+side+',0px);height:1px;visibility:hidden';document.body.appendChild(d);const w=d.getBoundingClientRect().width;d.remove();return w;};
+  const tbox=(e)=>{const tn=[...e.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(!tn)return null;const r=document.createRange();r.selectNodeContents(tn);const q=r.getBoundingClientRect();const ys=[];for(const c of r.getClientRects()){if(c.width>0&&!ys.some(y=>Math.abs(y-c.top)<2))ys.push(c.top);}return {w:q.width,lines:ys.length};};
+  const word=(e)=>{const t=e&&tbox(e);if(!t||!e.parentElement)return null;const bq=e.getBoundingClientRect(),cq=e.parentElement.getBoundingClientRect();return {txt:own(e),tw:t.w,lines:t.lines,bw:bq.width,bl:bq.left,br:bq.right,cw:cq.width,cl:cq.left,cr:cq.right,fs:parseFloat(getComputedStyle(e).fontSize)};};
+  const hw=GR.map(g=>word(all.find(e=>own(e)===g&&!e.closest('[data-ct="rev-skills"]')))).filter(Boolean);
+  const sides=table?[...table.children].filter(e=>/^(White|Black)$/.test(own(e))).map(e=>{const t=tbox(e),q=e.getBoundingClientRect();return t?{txt:own(e),tw:t.w,lines:t.lines,bw:q.width}:null;}).filter(Boolean):[];
+  const kids=table?[...table.children].map(e=>e.getBoundingClientRect()).filter(q=>q.width>0):[];const colQ=col?col.getBoundingClientRect():null;
+  const past=(kids.length&&colQ)?{r:Math.max(...kids.map(q=>q.right))-colQ.right,l:colQ.left-Math.min(...kids.map(q=>q.left))}:null;
+  const tcs=table?getComputedStyle(table):null;
+  return {ins:{b:envPx('bottom'),l:envPx('left'),r:envPx('right')},hw,sides,past,scx:sc?{sw:sc.scrollWidth,cw:sc.clientWidth}:null,tracks:tcs?tcs.gridTemplateColumns:null,gap:hw.length>1?hw[1].cl-hw[0].cr:null /* the gap as laid out, between the first two head cells: the computed column-gap is the unresolved clamp() where it holds a percentage */,
+    sum:true,vw:innerWidth,vh:innerHeight,coach:R0(coach),txt:R0(txt),lh,txtFull:txt?(txt.scrollHeight>txt.clientHeight+1):null,txtClient:txt?(txt.clientHeight-_pad):null,more:R0(more),moreTxt:more?(more.innerText||'').trim():null,
     cnt,heads,table:R0(table),skills:R0(skills),train:R0(train),sharpen:R0(sharpen),top:R0(top),start:R0(start),startInTop:!!(start&&top&&top.contains(start)),foot:R0(foot),players:R0(players),
     col:R0(col),sc:sc?{sh:sc.scrollHeight,ch:sc.clientHeight}:null};
 }
 L.run(async()=>{
   R.shareAnalysis(true);
-  for(const geo of GEOS){const P=geo+' ';
-    const b=await L.launch(L.geoOpts({geo,name:'391-'+geo,store:{ct_pool:'3'}}));await b.open();
+  for(const geo of GEOS){const P=geo+' ';const real=/r$/.test(geo);
+    const b=await L.launch(Object.assign(L.geoOpts({geo:real?geo.slice(0,-1):geo,name:'391-'+geo,store:{ct_pool:'3'}}),real?{realInsets:INS}:{}));await b.open();
     let ok=true;try{await R.ensureReview(b,'opera');await b.settle(1200);}catch(e){ok=false;L.note(P+'review: '+String(e).slice(0,140));}
     const m=ok?await b.page.evaluate(read):{sum:false};
     const den=m.sum&&!!m.coach&&m.cnt&&m.cnt.length===20&&m.heads.length===10&&!!m.train&&!!m.sharpen;
     L.say(den,P+'TC-R557st1 DENOMINATOR the summary is up: the coach\'s take '+!!m.coach+', '+(m.cnt?m.cnt.length:0)+' counts under '+(m.heads?m.heads.length:0)+' grade heads, the Skills row '+!!m.skills+', the two buttons '+!!m.train+'/'+!!m.sharpen,{});
     if(!den){L.say(b.errs.length===0,P+'zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();continue;}
     const cw=m.col.w;
+    // RV43's gap (B13): the table's words. st9 is the denominator of st10, st11, st12 and st13, in its own line.
+    const den9=m.hw.length===10&&m.sides.length===2&&!!m.past&&!!m.scx;
+    L.say(den9,P+'TC-R557st9 DENOMINATOR the table\'s words are read: '+m.hw.length+' head words and '+m.sides.length+' side words, each with a text box of its own (a Range), the column '+(m.past?'read':'NOT read')+', the scroller '+(m.scx?'read':'NOT read'),{});
+    if(NARROW[geo]){
+      if(den9){
+        // st12: what is true where ten whole heads cannot fit - the equal shares of the tree before, inside the column
+        const need=m.hw.reduce((a,h)=>a+Math.max(h.tw,44),0)+Math.max(...m.sides.map(x=>x.tw))+10*2;const noRoom=need>cw+0.5;
+        const share=(cw-58-10*4)/10;const cells=m.hw.map(h=>h.cw);const shares=cells.every(w=>near(w,share,0.1))&&near(m.gap,4,0.02);
+        const ell=m.hw.filter(h=>h.tw>h.bw+0.01);const held=m.past.r<=0.5&&m.past.l<=0.5&&m.scx.sw<=m.scx.cw;
+        L.say(noRoom&&shares&&held,P+'TC-R557st12 too narrow for ten whole heads (they, ten 44-point counts and the side word need '+f2(need)+' and the column is '+f2(cw)+'): the table is the equal shares it was - ten columns of '+f2(Math.min(...cells))+' to '+f2(Math.max(...cells))+' against (column - 58 - 40)/10 = '+f2(share)+', gaps of '+f2(m.gap)+' - and stays in its column: '+f2(Math.max(m.past.r,m.past.l))+' past it, the scroller '+m.scx.sw+' in '+m.scx.cw+' sideways. STILL CUT HERE, as on the tree before, counted and not failed: '+ell.length+' of 10 heads end in the ellipsis ('+ell.map(h=>h.txt).join(', ')+') and the counts are '+f2(Math.min(...m.cnt.map(x=>x.r.w)))+' wide',{noRoom,shares,held,tracks:m.tracks});
+        // st13: the fallback tries again when the width changes, and falls back again
+        let w=null,n=null;try{await b.page.setViewportSize({width:667,height:375});await b.settle(900);w=await b.page.evaluate(read);await b.page.setViewportSize({width:480,height:320});await b.settle(900);n=await b.page.evaluate(read);}catch(e){L.note(P+'resize: '+String(e).slice(0,100));}
+        const wOk=!!w&&w.sum&&w.hw.length===10&&w.hw.every(whole)&&w.cnt.length===20&&w.cnt.every(x=>x.r.w>=44-0.5)&&!!w.past&&w.past.r<=0.5&&!!w.scx&&w.scx.sw<=w.scx.cw;
+        const nOk=!!n&&n.sum&&n.hw.length===10&&!!n.past&&n.past.r<=0.5&&n.past.l<=0.5&&!!n.scx&&n.scx.sw<=n.scx.cw;
+        const wCut=w&&w.hw?w.hw.filter(h=>!whole(h)):[];
+        L.say(wOk&&nOk,P+'TC-R557st13 widened to 667x375 the same page has ten whole heads again ('+(w&&w.hw?(wCut.length?wCut.map(h=>h.txt+' needs '+f2(h.tw)+' in '+f2(h.bw)).join('; '):'none cut'):'not read')+', counts '+(w&&w.cnt&&w.cnt.length?f2(Math.min(...w.cnt.map(x=>x.r.w))):'-')+' wide, columns '+(w&&w.tracks)+'), and narrowed back to 480x320 it holds its column again ('+(n&&n.past?f2(Math.max(n.past.r,n.past.l)):'-')+' past it, the scroller '+(n&&n.scx?n.scx.sw+' in '+n.scx.cw:'-')+' sideways)',{wOk,nOk});
+      }
+      L.say(b.errs.length===0,P+'zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();continue;
+    }
+    if(den9){
+      const cut=m.hw.filter(h=>!whole(h)),tiny=m.hw.filter(h=>!(h.fs>=12));const tightest=m.hw.slice().sort((x,y)=>(x.cw-x.tw)-(y.cw-y.tw))[0];
+      L.say(cut.length===0&&tiny.length===0,P+'TC-R557st10 no column head is cut, wrapped or drawn under 12 points: '+(cut.length?cut.map(h=>h.txt+' needs '+f2(h.tw)+' and its box is '+f2(h.bw)+(h.lines>1?', on '+h.lines+' lines':'')).join('; '):'all 10 whole at '+m.hw[0].fs+'px, the tightest '+tightest.txt+', '+f2(tightest.tw)+' in a column of '+f2(tightest.cw))+(tiny.length?'; under 12 points: '+tiny.map(h=>h.txt+' '+h.fs).join(', '):'')+'; the columns '+m.hw.map(h=>f2(h.cw)).join(' ')+(real?' (his insets: '+m.ins.l+' left, '+m.ins.r+' right, '+m.ins.b+' under; the table '+f2(m.table.w)+' wide)':''),{cut:cut.map(h=>h.txt)});
+      const thin=m.cnt.filter(x=>!(x.r.w>=44-0.5)).map(x=>x.lab+' '+f2(x.r.w)),sideCut=m.sides.filter(x=>!(x.tw<=x.bw+0.01&&x.lines===1)).map(x=>x.txt+' needs '+f2(x.tw)+' in '+f2(x.bw));
+      L.say(thin.length===0&&sideCut.length===0&&m.past.r<=0.5&&m.past.l<=0.5&&m.scx.sw<=m.scx.cw,P+'TC-R557st11 the table stays in its column with every count 44 wide: '+f2(Math.max(m.past.r,m.past.l))+' past the column, the scroller '+m.scx.sw+' in '+m.scx.cw+' sideways, the side words '+(sideCut.length?sideCut.join('; '):m.sides.map(x=>x.txt+' '+f2(x.tw)+' in '+f2(x.bw)).join(', '))+', the counts '+(thin.length?thin.length+' under 44 wide ('+thin.slice(0,6).join('; ')+')':f2(Math.min(...m.cnt.map(x=>x.r.w)))+' to '+f2(Math.max(...m.cnt.map(x=>x.r.w)))+' wide')+', gaps of '+f2(m.gap),{thin,sideCut});
+    }
     const c2=m.coach.t>=m.top.b-0.5&&m.coach.t<(m.players?m.players.t:1e9)&&m.coach.t<m.table.t&&m.coach.w>=cw*0.9&&m.coach.h<=50&&m.txtClient<=2*m.lh+1&&(!m.txtFull||(!!m.more&&m.more.h>=44-0.5));
     L.say(c2,P+'TC-R557st2 the coach\'s take on top across the width: at '+Math.round(m.coach.t)+' under the top row ('+Math.round(m.top.b)+'), '+Math.round(m.coach.w)+' of '+Math.round(cw)+' wide, '+Math.round(m.coach.h)+' tall, its words '+m.txtClient+'px (two lines of '+m.lh+'), more tap '+(m.more?Math.round(m.more.h)+' tall':'(none)')+(m.txtFull?' (the words run longer)':''),{coach:m.coach,more:m.more});
     // two rows of ten, by position: the distinct tops of the 20 counts (within 1px)
@@ -91,8 +166,9 @@ L.run(async()=>{
     L.say(small.length===0&&m.cnt.every(x=>x.r.h>=44-0.5),P+'TC-R557st4 every count is a 44 point tap that owns its centre: '+(small.length?small.join('; '):'all 20 at least '+Math.round(Math.min(...m.cnt.map(x=>x.r.w)))+'x'+Math.round(Math.min(...m.cnt.map(x=>x.r.h)))),{small});
     const s5=!!m.skills&&[m.skills,m.train,m.sharpen].every(r=>r.h>=44-0.5&&near(r.cy,m.skills.cy,4))&&m.skills.r<=m.train.l+0.5&&m.skills.t>=Math.max(W[0].b,B[0].b)-0.5;
     L.say(s5,P+'TC-R557st5 Skills at the foot with the two buttons beside it: Skills '+(m.skills?Math.round(m.skills.l)+'..'+Math.round(m.skills.r):'(no row)')+', Train '+Math.round(m.train.l)+', Sharpen '+Math.round(m.sharpen.l)+', centres '+[m.skills,m.train,m.sharpen].map(r=>r?Math.round(r.cy):'-').join('/')+', heights '+[m.skills,m.train,m.sharpen].map(r=>r?Math.round(r.h):'-').join('/'),{});
-    if(FIT[geo])L.say(!!m.skills&&m.skills.b<=m.vh+0.5&&m.sharpen.b<=m.vh+0.5&&!!m.sc&&m.sc.sh<=m.sc.ch+1&&!m.foot&&!!m.start&&m.startInTop&&m.start.h>=44-0.5&&m.start.r<=m.vw+0.5,P+'TC-R557st6 the whole summary fits one sideways screen: the Skills row ends at '+(m.skills?Math.round(m.skills.b):'(no Skills row)')+' of '+m.vh+', the scroller '+(m.sc&&m.sc.sh)+' in '+(m.sc&&m.sc.ch)+', footer '+(m.foot?'present':'none')+', Start review in the top row '+m.startInTop+' ('+(m.start?Math.round(m.start.h):'-')+' tall)',{skills:m.skills,sc:m.sc});
-    else L.note(P+'TC-R557st6 NOT ASSERTED here: ct_safe 51,31 fakes a 51 top inset a phone does not have sideways (the summary honours it, so 51px of the 375 are gone)');
+    if(FIT[geo])L.say(!!m.skills&&m.skills.b<=m.vh-m.ins.b+0.5&&m.sharpen.b<=m.vh-m.ins.b+0.5&&!!m.sc&&m.sc.sh<=m.sc.ch+1&&!m.foot&&!!m.start&&m.startInTop&&m.start.h>=44-0.5&&m.start.r<=m.vw+0.5,P+'TC-R557st6 the whole summary fits one sideways screen: the Skills row ends at '+(m.skills?Math.round(m.skills.b):'(no Skills row)')+' of '+m.vh+(m.ins.b?' (the home bar zone starts at '+(m.vh-m.ins.b)+')':'')+', the scroller '+(m.sc&&m.sc.sh)+' in '+(m.sc&&m.sc.ch)+', footer '+(m.foot?'present':'none')+', Start review in the top row '+m.startInTop+' ('+(m.start?Math.round(m.start.h):'-')+' tall)',{skills:m.skills,sc:m.sc});
+    else if(geo==='w730h375i')L.note(P+'TC-R557st6 NOT ASSERTED here: ct_safe 51,31 fakes a 51 top inset a phone does not have sideways (the summary honours it, so 51px of the 375 are gone)');
+    else L.note(P+'TC-R557st6 NOT ASSERTED here: at '+m.vh+' tall the summary is taller than the screen and scrolls ('+(m.sc&&m.sc.sh)+' in '+(m.sc&&m.sc.ch)+'); the fit is his 375-tall phone\'s, and every row is reached by the scroller');
     // st7: the more tap
     if(m.more){let o=null,c=null;try{await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^more/}).first().click();await b.settle(400);o=await b.page.evaluate(read);await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^less/}).first().click();await b.settle(400);c=await b.page.evaluate(read);}catch(e){L.note(P+'more: '+String(e).slice(0,100));}
       L.say(!!o&&!!c&&o.txtClient>2*o.lh+1&&/^less/.test(o.moreTxt||'')&&c.txtClient<=2*c.lh+1&&/^more/.test(c.moreTxt||''),P+'TC-R557st7 more shows the whole take ('+(o&&o.txtClient)+'px, "'+(o&&o.moreTxt)+'") and less folds it back to two lines ('+(c&&c.txtClient)+'px)',{});}
