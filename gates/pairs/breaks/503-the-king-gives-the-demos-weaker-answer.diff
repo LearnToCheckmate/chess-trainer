@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index bdd45b14..90b9dc86 100644
+index b7ca59e1..82bd62ae 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -303,7 +303,7 @@ function matePlies(T,b){let k=-1,x=-1;const ps=[];for(let r=0;r<8;r++)for(let c=

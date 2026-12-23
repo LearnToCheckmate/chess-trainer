@@ -376,6 +376,10 @@ function stageHint(st,g,seen){let best=null,bv=null;const kd=(b)=>{const w=findK
 /* a position's key for the hint's repetition check (seen: the keys of the positions the run has reached with the learner to move) */
 /* the line that opens stage k: 'Stage 1 of 2 · Box it in: <goal>' */
 function stageIntro(stages,k){const st=(stages||[])[k];if(!st)return '';return 'Stage '+(k+1)+' of '+stages.length+' \u00b7 '+st.name+': '+st.goal;}
+/* how often the position on the board (the pieces and the side to move) has come up in a run, and what the note says of it: a warning the second time; the third time it is a draw, and the run ends. One count and
+   one text for the lessons judged on the board (stageMove, #550) and, since batch 18, for the five mates on the exact table (freeMove), where a run could go round in circles without a word. */
+const repCount=(hist,g)=>{const k=stageKey(g.board);return hist.filter(x=>x.turn===g.turn&&stageKey(x.board)===k).length;};
+const REP_WARN=' This position has come up before: a third time is a draw by repetition.',REP_DRAW=', and this position has now come up three times: a draw by repetition.';
 function stageKey(board){let k='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];k+=p?(p.c==='w'?p.t.toUpperCase():p.t):'.';}return k;}
 const mateLbl=(m)=>(Math.abs(m)<1?(m>0?'1-0':'0-1'):((m>0?'M':'-M')+Math.abs(m)));
 const PST={
@@ -13221,9 +13225,9 @@ function AppMain(){
       if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,stage:K2});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
       /* #550 jobs/lesson-practice-small-defects-2026-11-13 (3): a repeated position is called out, and the third time is a draw by repetition
          that ends the run honestly (it accepted 30+ repetitions of a king shuffle in stage 2). Same position = same pieces and same side to move. */
-      const _rk=stageKey(ng2.board),_rep=hist2.filter(x=>x.turn===ng2.turn&&stageKey(x.board)===_rk).length;
-      if(_rep>=3){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,stage:K2});setOpenMsg('\u2717 '+san+': the king answers '+rsan+', and this position has now come up three times: a draw by repetition. Squeeze the box instead of repeating. Tap \u21bb Try again.');repaint();return;}
-      const _repTail=_rep===2?' This position has come up before: a third time is a draw by repetition.':'';
+      const _rep=repCount(hist2,ng2);
+      if(_rep>=3){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,stage:K2});setOpenMsg('\u2717 '+san+': the king answers '+rsan+REP_DRAW+' Squeeze the box instead of repeating. Tap \u21bb Try again.');repaint();return;}
+      const _repTail=_rep===2?REP_WARN:'';
       const seen=new Set(hist2.filter(x=>x.turn===op.side).map(x=>stageKey(x.board)));
       let hint=null;if(off2){try{hint=_mvUci(stageHint(op.stages[K2],ng2,seen));}catch(e){hint=null;}}
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
@@ -13265,11 +13269,12 @@ function AppMain(){
       const ng2=makeMove(ng,rm),hist2=hist.concat([ng2]),off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||''),h=T?mateHint(T,ng2):null,hint=h?_mvUci(h):null;
       setGame(ng2);setLastMv(rm);setOpenStep(Math.min(line.length-1,hist2.length-1));
       if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
+      const _rep=repCount(hist2,ng2);if(_rep>=3){learnRepRef.current.miss=true;freeSet({hist:hist2,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+san+': the king answers '+rsan+REP_DRAW+' Tap \u21bb Try again.');repaint();return;}
       /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while
          the move AND the reply are both the book's (off2 false), because a note describes the scripted position and may name the reply. */
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
       const _far=M==null?'':M===K0?(' Still mate in '+M+'.'):(' Mate in '+M+' now'+(M>K0?', it was '+K0:'')+'.');
-      freeSet({hist:hist2,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):'')+_far+_stTail);repaint();
+      freeSet({hist:hist2,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):'')+_far+_stTail+(_rep===2?REP_WARN:''));repaint();
     })();
   };
   const sfxMove=(gB,mv)=>{try{if(!gB||!mv)return;const ng=makeMove(gB,mv);let k='move';if(ng&&ng.board&&isInCheck(ng.board,ng.turn))k='check';else if(mv.castle)k='castle';else if(mv.promo)k='promote';else if((gB.board&&gB.board[mv.tr]&&gB.board[mv.tr][mv.tc])||mv.epCap)k='capture';playSfx(k);}catch(e){}};

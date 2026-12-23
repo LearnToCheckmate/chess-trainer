@@ -128,6 +128,13 @@ function runs(P,end){
       const x=w.filter(y=>y.M>left).sort((p,q)=>p.M-q.M)[0];if(x){const r=await P.play(x.m);over={n,san:x.san,M:x.M,left,r};if(!r.kept){const q=quickest(P.g);next=q&&await P.play(q.m);}break;}
       const c=w.filter(y=>y.M<=cap);const top=Math.max(...(c.length?c:w).map(y=>y.M));let pool=(c.length?c:w).filter(y=>y.M===top);const fresh=pool.filter(y=>!E.getLegal(y.ng).some(m=>seen.has(place(E.makeMove(y.ng,m)))));if(fresh.length)pool=fresh;
       if(!pool.length)break;const r=await P.play(pool[Math.floor(rnd()*pool.length)].m);if(!r.kept||!r.replyLegal)break;seen.add(place(P.g));}return end({over,next});};
+  // ROUND IN A CIRCLE: after o.first, two safe moves that bring the position back whatever the table's king does about it (P.king, the app's own king, is needed to foresee it), played twice; a
+  // quickest move goes in between while there is no such pair. {circle:[san,san], at: the rows played before it}. A position that comes up a third time ends the run
+  P.circle=async(o={})=>{seed=o.seed||31;if(o.first){const r=await P.play(o.first);if(!r.kept)return end({circle:null});}const safe=(g)=>whites(g).filter(x=>x.cost!=null&&!x.take&&x.st!=='checkmate').sort((p,q)=>p.cost-q.cost),next=(x)=>{const m=P.king&&P.king(x.ng,null);return m?E.makeMove(x.ng,m):null;};
+    for(let n=0;n<6;n++){const home=place(P.g);let two=null;for(const a of safe(P.g)){const g1=next(a);if(!g1)continue;const b=safe(g1).find(y=>{const g2=next(y);return !!g2&&place(g2)===home;});if(b){two=[a.san,b.san];break;}}
+      if(two){const at=P.rows.length;for(let i=0;i<4;i++){const r=await P.play(two[i%2]);if(!r.kept)break;}return end({circle:two,at});}
+      const q=quickest(P.g);if(!q)break;const r=await P.play(q.m);if(!r.kept||r.mate)break;}
+    return end({circle:null});};
   return P;}
 
 // ── the page ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

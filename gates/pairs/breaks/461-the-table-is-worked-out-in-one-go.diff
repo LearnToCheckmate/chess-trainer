@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index bdd45b14..33b8eae5 100644
+index b7ca59e1..7bed148a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -292,7 +292,7 @@ const MATE_SLICE_MS=10,MATE={},MATE_P={},MATE_WAIT='The king is getting ready\u2
