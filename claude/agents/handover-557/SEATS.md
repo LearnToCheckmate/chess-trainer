@@ -41,9 +41,11 @@ Landing, first open with the old worker (B12's mix.js and landing.js): all eight
 Merged: B17's last cuts (78dc8d78), RV74 whole (4233d7c5: its node part 27 of 27, his 40 games read; gates 535, 318, 133, 443, 21 and 67 run in the round). Pushed: 8cc0ebda, start check 36 of 36.
 Reds met by the round, the tests' own, mended: 471 (cut the app by a line HM14 lengthened), 513 (above), 469 (its filler pushed every stored review out: since RV71 an app write on a full phone lets the oldest
 reviews go; the filler now writes underneath the app; block A 10 of 10).
-Reds still open, both red twice or by a number, neither read to its cause:
-- 479, TC-LS18q, Queen Mate: the Box Method, off the line with Qg2, closed while the king was moving, opened again: Hints lights nothing (on: []). Red twice, 4:06pm and 4:12pm; King & Queen Mate passes the same step.
-  hintMove (chess.jsx 14427) needs learnLine[openStep] and side to move; the opened-again line seems to stop at his own move. Seat B9 (lessons-6). Output: S/int/out/look/ls18q.out.
+Also mended, the tests' own: 471 (the lesson driver tapped the X 310 ms after a tap 22 points away; HM14 drops that; it waits 450 now), 479 (the bulb is kept lesson by lesson and an earlier step had left it on).
+Whole and green since: 513 120, 450 187, 469 18, 535 37 (RV74), 133 62, 470 52, 481 24, 489 142.
+A HABIT FOR EVERY NEW TEST since HM14: two taps within 350 ms and 24 points of each other count as one double tap, and the second is dropped when what the first one pressed is gone.
+Reds still open:
+- The proof runner's first job reads BLIND: gate 31-antagonist373 stays green (15 of 15) with the break "the-online-back-button-does-nothing" on (S/f-b17/pairs.tsv, first row). Seat B17.
 - 493, TC-LY33e at 820x1180: the lesson board stands 2.13 points lower than Tactics' (226.13 against 224). Seat of LY33.
 B4's last words: RV74 done. RV76 (3dff84d0) NOT to merge: gate 540 cannot run yet (line 24 lacks the engine's two lines: S/f-b4s/pv76.js with a turn, WT=S/f-b4s/wt15), its three breaks are not cut, nothing seen in a
 browser. An older false sentence, not RV74's: 174493762134 15.Bxe6 "wins a pawn", though 16.Rxe6 would lose the queen on f1: for the next sentence job. Owed: RV64's pins in gate 26; gate 529's output and picture.
