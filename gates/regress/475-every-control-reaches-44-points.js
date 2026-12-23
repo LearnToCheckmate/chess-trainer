@@ -1,0 +1,229 @@
+'use strict';
+// gates/regress/475-every-control-reaches-44-points.js - THE CONTROLS THE APP AUDIT NAMED TAKE A TAP OVER 44 POINTS. TC-LY31a..k.
+//
+// WHY [batch 18 #557 B8, LY31; jobs/every-control-reaches-44-points-2026-12-23, his answer B on question 267; the app audit's A1-10, A2-08, A2-11, A3-10, A5-10 and A7-13;
+// US-R286]: his rule is that every control takes a tap over 44 points. These did not: on an iPad Home's Look and feel button (30 tall) and coach line (40); the Strength slider
+// (16); in a Coach mode game each move of the moves row (16); in Review held sideways and on an iPad the move's name and the 'why' pill beside it (23 and 27); in a lesson the
+// lines under 'How does White reply?' (33) and the Learned card's Keep going (35); on the four legal pages Back to app (26) and the links at the foot (23). With them the small
+// buttons of Friends, Play nearby and Tournaments (25 to 40), which only a signed-in player sees.
+//
+// WHAT "REACH" IS HERE: from the middle of the drawn control outwards, half a point at a time, as long as the topmost thing under the point is the control itself - the box a
+// finger meets, its padding and the app's unseen tap area counted, whatever covers it not. It is not the drawn box: each line prints both. In the moves row of a Coach mode
+// game a point counts when a click there OPENS THE NOTE SHEET, on whichever of the row's own elements it lands.
+// SIZES: his phone (kunal761, R19), 320x568 (se), his phone held sideways with its real insets (812x375, 0,21,47,47), an iPad upright (820x1180) and, for Home's two rows,
+// a computer (1280x800).
+// THE ENGINE BRANCH, STATED: ct_pool '3', so Review reads its paste on the pooled path; every line here reads boxes and taps, never a grade.
+// EVERY CONTROL IS FOUND BY ITS WORDS, or by a hook older than this job - never by a class or a hook the job adds (#432), so the tree before is read for what it draws.
+//
+//  TC-LY31a HOME: Look and feel and the coach line, at five sizes.
+//  TC-LY31b NEW GAME: Scan with camera and Upload a photo (43 drawn; they reached 44 already, by A11Y-15 - a line that holds it).
+//  TC-LY31c CHOOSE YOUR OPPONENT: the Strength slider is 44 tall to a finger, and a press 18 above and 18 below its line moves it.
+//  TC-LY31d COACH MODE: the moves row is one target at least 44 tall: a tap anywhere on it opens Note on a move, a tap on a move opens it on THAT move, and
+//           the board has not moved. (Sideways the evaluation graph stands in its place, and with the graph switched off the row is there: both are read.)
+//  TC-LY31e REVIEW, sideways and on the iPad: the move's name and the pill beside it; the three best moves under them keep their own 44.
+//  TC-LY31f A LESSON'S MORE SHEET: each line under 'How does White reply?', and none covers another's.
+//  TC-LY31g TACTICS AND STRATEGY: the two tabs, on both tabs (28 drawn; the line holds what they reach).
+//  TC-LY31h THE LEARNED CARD: Keep going.
+//  TC-LY31i THE FOUR LEGAL PAGES: Back to app and every link at the foot, none covering another's.
+//  TC-LY31j FRIENDS, PLAY NEARBY, TOURNAMENTS, signed in on a stand-in: every button and every box to type in.
+//  TC-LY31k THE BOARD IS WHERE IT WAS AND AS BIG: its place and size in every state above that has one, against the tree before; and no text of a control named here is cut
+//           or under 12 points.
+// KNOW ITS LIMIT: Chromium's hit test and a mouse, not a finger; an iPhone's own handle for a slider is not driven (the handle here is the app's, 44 by 44 on every browser).
+// CT_G475_BLOCKS=<home,setup,coach,review,lesson,legal,people> and CT_G475_GEOS=<a,b> narrow the run (a scoped run is never the whole gate); CT_G475_LIST=1 prints the list only.
+// SELECTOR-OPENED: more-sheet reading=presence the sheet More opens; missing, the coach lines read no note
+const L=require('../lib');const H=require('../drive/home');const P=require('../drive/play');const D=require('../drive/lesson');const R=require('../drive/review');
+const pick=(env,all)=>{const w=(process.env[env]||'').split(',').filter(Boolean);return w.length?all.filter(x=>w.includes(x)):all;};
+const BLOCKS=pick('CT_G475_BLOCKS',['home','setup','coach','review','lesson','legal','people']);
+const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'},w1280h800:{geo:'w1280h800'}};
+const GEOS=pick('CT_G475_GEOS',Object.keys(SIZES));
+const at=(...g)=>g.filter(x=>GEOS.includes(x));
+const WANT=43.5;   // 44 less the half point the walk steps by
+
+// the board of each state on the tree before (b18-int 9e571623, bundle 4d7d0f2db1ce), by size: left, top, width - read by this gate's own first run, 23 Dec 2026
+const BOARD_WAS={
+  w812h375:{'a Coach mode game':[50,0,375],'Review at 7.Qb3':[50,0,375],'the Italian Game':[50,0,375],Tactics:[47,0,375]},
+  'w812h375 with the graph switched off':{'a Coach mode game':[50,0,375]},
+  w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,78,820],'the Italian Game':[0,225.9,820],Tactics:[0,226,820]}};
+
+// ── reads, in the page ──
+// each target: k its name in the lines; q a list of selectors; re the words (its text or its label) when a selector is not enough; nth which of several
+const READ=(targets)=>{
+  const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none')return false;}return true;};
+  const say=e=>((e.innerText||'').replace(/\s+/g,' ').trim());const r1=v=>Math.round(v*10)/10;
+  const own=(e,h)=>!!h&&(h===e||e.contains(h));
+  const SE=document.scrollingElement||document.documentElement;
+  const scrollers=e=>{const out=[];for(let x=e.parentElement;x&&x!==document.documentElement;x=x.parentElement){const c=getComputedStyle(x);if(/auto|scroll/.test(c.overflowY)&&x.scrollHeight>x.clientHeight+1)out.push(x);}out.push(SE);return out;};
+  // bring it into the middle of what scrolls under a finger; a box no finger can scroll is left as it is
+  const bring=e=>{for(const s of scrollers(e)){const q=e.getBoundingClientRect();const v=s===SE?{top:0,bottom:innerHeight}:s.getBoundingClientRect();const lo=Math.max(0,v.top),hi=Math.min(innerHeight,v.bottom);if(q.top<lo+30||q.bottom>hi-30)s.scrollTop+=(q.top+q.height/2)-(lo+hi)/2;}};
+  const out=[];
+  for(const t of targets){
+    const re=t.re?new RegExp(t.re,'u'):null;const all=[...document.querySelectorAll(t.q)].filter(vis).filter(e=>!re||re.test(say(e))||re.test(e.getAttribute('aria-label')||''));
+    const list=t.all?all:[all.sort((a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return p.width*p.height-q.width*q.height;})[t.nth||0]].filter(Boolean);
+    if(!list.length)out.push({k:t.k,found:false});
+    for(const e of list){bring(e);const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;
+      const hit=(x,y)=>x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&own(e,document.elementFromPoint(x,y));
+      const walk=(dx,dy)=>{let n=0;while(n<400&&hit(cx+dx*(n+1)*0.5,cy+dy*(n+1)*0.5))n++;return n*0.5;};
+      const c=hit(cx,cy);const up=c?walk(0,-1):0,dn=c?walk(0,1):0,lf=c?walk(-1,0):0,rt=c?walk(1,0):0;const cs=getComputedStyle(e);
+      // its words: the smallest type it paints, and whether a box of its own cuts them
+      let fs=99,cut=null;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/\S/.test(n.data)||!vis(n.parentElement))continue;fs=Math.min(fs,parseFloat(getComputedStyle(n.parentElement).fontSize));
+        const rg=document.createRange();rg.selectNodeContents(n);for(const k of rg.getClientRects())if(k.right>q.right+0.6||k.left<q.left-0.6||k.bottom>q.bottom+1.5||k.top<q.top-1.5)cut=n.data.trim().slice(0,24);}
+      if(e.tagName!=='INPUT'&&cs.textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1)cut=cut||'ellipsis';
+      out.push({k:t.all?(t.k+' '+(say(e)||e.getAttribute('aria-label')||e.getAttribute('placeholder')||e.type||'?').slice(0,30)):t.k,found:true,met:c,w:r1(q.width),h:r1(q.height),rw:r1(lf+rt),rh:r1(up+dn),up:r1(up),dn:r1(dn),x:r1(cx),y:r1(cy),l:r1(cx-lf),r:r1(cx+rt),t:r1(cy-up),b:r1(cy+dn),fs:fs===99?null:r1(fs),cut});}
+  }
+  return out;};
+const LISTED=[];
+const show=(m)=>m.found?(m.w+'x'+m.h+' drawn, '+m.rw+'x'+m.rh+' to a finger'):'not found';
+// one line for each control: found, met at its middle, 44 tall and 44 wide to a finger, its words whole and 12 points or more
+function reach(id,tag,list,o){const wide=!(o&&o.tall);
+  for(const m of list){LISTED.push([id,tag,m.k,m.found?m.w+'x'+m.h:'-',m.found?m.rw+'x'+m.rh:'-']);
+    L.say(!!m.found&&m.met&&m.rh>=WANT&&(!wide||m.rw>=WANT),'TC-LY31'+id+' '+tag+' '+m.k+' takes a tap over 44 points'+(wide?'':' of height')+' ('+show(m)+')',m);
+    if(m.found)L.say(!m.cut&&(m.fs==null||m.fs>=12),'TC-LY31k '+tag+' '+m.k+': its words are whole and '+(m.fs==null?'it has none of its own':m.fs+' points'),{cut:m.cut,fs:m.fs});}}
+async function boardIs(b,tag,st){const g=await b.board();const v=g&&[g.x,g.y,g.w].map(x=>Math.round(x*10)/10);const w=(BOARD_WAS[tag]||{})[st];LISTED.push(['k',tag,'board, '+st,v?v.join(' '):'-','-']);
+  if(!w){L.note('TC-LY31k '+tag+' '+st+': the board is at '+(v&&v.join(' '))+' (left, top, width) - no number of the tree before to hold it to');return;}
+  L.say(!!v&&v.every((x,i)=>Math.abs(x-w[i])<=0.6),'TC-LY31k '+tag+' '+st+': the board is where it was and as big (left, top, width '+(v&&v.join(' '))+', it was '+w.join(' ')+')',{is:v,was:w});}
+// every control on the screen a finger can meet at its middle, and those that take a tap over less than 44 points either way
+const CENSUS=()=>{const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none')return false;}return true;};
+  const r1=v=>Math.round(v*10)/10;let n=0;const small=[];
+  for(const e of document.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=tab],[role=switch]')){if(!vis(e)||e.disabled)continue;const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;
+    const hit=(x,y)=>{if(!(x>=0&&y>=0&&x<innerWidth&&y<innerHeight))return false;const h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h));};if(!hit(cx,cy))continue;n++;
+    const walk=(dx,dy)=>{let k=0;while(k<60&&hit(cx+dx*(k+1)*0.5,cy+dy*(k+1)*0.5))k++;return k*0.5;};const h=walk(0,-1)+walk(0,1),w=walk(-1,0)+walk(1,0);
+    if(h<43.5||w<43.5)small.push({n:((e.innerText||'').replace(/\s+/g,' ').trim()||e.getAttribute('aria-label')||e.getAttribute('title')||e.getAttribute('placeholder')||e.type||e.tagName).slice(0,34),ct:e.getAttribute('data-ct')||'',d:r1(q.width)+'x'+r1(q.height),r:r1(w)+'x'+r1(h),y:r1(q.top)});}
+  return {n,small};};
+async function census(b,tag){const c=await b.page.evaluate(CENSUS);for(const x of c.small)LISTED.push(['ALL',tag,(x.ct?'['+x.ct+'] ':'')+x.n,x.d,x.r]);L.note('TC-LY31 '+tag+': '+c.n+' controls on the screen, '+c.small.length+' of them under 44 to a finger'+(c.small.length?': '+c.small.map(x=>x.n+' '+x.r).join('; '):''));}
+const guard=async(id,tag,f)=>{try{await f();return true;}catch(e){L.say(false,'TC-LY31'+id+' '+tag+' DENOMINATOR the screen is up ('+String(e&&e.message||e).split('\n')[0].slice(0,160)+')');return false;}};
+const open=async(g,name,o)=>{const b=await L.launch(L.geoOpts(Object.assign({name:'g475-'+name+'-'+g,dev:false,store:{ct_pool:'3'}},SIZES[g],o||{})));if(o&&o.init)await b.ctx.addInitScript(o.init);await b.open();return b;};
+const errs=(b,tag,what)=>L.say(b.errs.length===0,'TC-LY31 '+tag+' '+what+': zero app errors',b.errs.slice(0,3));
+
+// ── home ──
+async function home(g){const b=await open(g,'home');await guard('a',g,async()=>{await H.states['home'](b);await b.settle(500);
+    reach('a',g,await b.page.evaluate(READ,[{k:'the coach line',q:'button',re:'^\\u{1F393} .* (open|PRO)$'},{k:'Look and feel',q:'button',re:'^Look and feel$'}]));await census(b,g+' Home');
+    if(g==='w820h1180'||g==='w812h375')await b.shot('557-ly31-home-'+g);});errs(b,g,'Home');await b.close();}
+
+// ── new game and choose your opponent ──
+const slider=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('input[type=range]')].find(x=>x.getBoundingClientRect().width>1);if(!e)return null;const q=e.getBoundingClientRect();return {v:+e.value,min:+e.min,max:+e.max,l:q.left,r:q.right,cy:q.top+q.height/2};});
+async function setup(g){const b=await open(g,'setup');
+  await guard('b',g,async()=>{await P.states['setup'](b);await b.settle(400);
+    reach('b',g,await b.page.evaluate(READ,[{k:'Scan with camera',q:'button',re:'Scan with camera$'},{k:'Upload a photo',q:'button',re:'Upload a photo$'}]));await census(b,g+' New game');});
+  await guard('c',g,async()=>{await P.tapBtn(b,/^Computer$/,500);await b.page.locator('[data-ct="bot-row"]').waitFor({state:'visible',timeout:8000});await b.settle(300);
+    const m=await b.page.evaluate(READ,[{k:'the Strength slider',q:'input[type=range]'}]);reach('c',g,m);await census(b,g+' Choose your opponent');await b.shot('557-ly31-strength-'+g);
+    const s=await slider(b);const got=[];
+    if(s){for(const [dy,f] of [[-18,0.25],[18,0.75]]){await b.page.mouse.click(s.l+(s.r-s.l)*f,s.cy+dy);await b.settle(250);const n=await slider(b);got.push(n&&n.v);}}
+    L.say(!!s&&got[0]!=null&&got[0]<s.min+(s.max-s.min)*0.4&&got[1]>s.min+(s.max-s.min)*0.6,'TC-LY31c '+g+' a press 18 above the line at a quarter of it, then one 18 below at three quarters, sets the strength ('+(s&&s.v)+' to '+got.join(', then ')+')',{s,got});});
+  errs(b,g,'New game');await b.close();}
+
+// ── a coach mode game ──
+// what a click at each point does, asked in the page with the click a finger's tap ends in: the move the note sheet opens on, or null. A point outside the moves panel is not
+// clicked (the board or a button is under it): it opens no note
+const NOTES=async(pts)=>{const wait=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const out=[];
+  for(const [x,y] of pts){const h=document.elementFromPoint(x,y);if(!h||!h.closest('[data-ct="moves-panel"]')){out.push(null);continue;}
+    h.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y,view:window}));await wait();
+    const s=document.querySelector('[data-ct="coach-note-sheet"]');const on=s&&s.querySelector('[data-on="1"]');out.push(s?+((on||{getAttribute(){return 0;}}).getAttribute('data-ply')):null);
+    if(s){const c=s.querySelector('[data-ct="coach-note-cancel"]');if(c)c.click();await wait();}}
+  return out;};
+// how far from the middle of a move, one way, a tap still opens the note on it: 4 points at a time, then half points between the last that did and the first that did not
+const FAR=async(b,x,y,dir,ply)=>{const c=await b.page.evaluate(NOTES,Array.from({length:14},(_,i)=>[x,y+dir*i*4]));let n=0;while(n<c.length&&c[n]===ply)n++;if(!n)return -1;const a=(n-1)*4;
+  const f=await b.page.evaluate(NOTES,Array.from({length:7},(_,i)=>[x,y+dir*(a+(i+1)*0.5)]));let k=0;while(k<f.length&&f[k]===ply)k++;return a+k*0.5;};
+const MOVES=()=>{const ps=[...document.querySelectorAll('[role=button][aria-label^="Note on "]')].filter(e=>e.getBoundingClientRect().width>1);if(!ps.length)return null;
+  let box=ps[0].parentElement;while(box&&!/auto|scroll/.test(getComputedStyle(box).overflowY)&&!/auto|scroll/.test(getComputedStyle(box).overflowX))box=box.parentElement;const pn=ps[0].closest('[data-ct="moves-panel"]');
+  const R0=q=>({l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height});
+  return {mv:ps.map(e=>({n:e.getAttribute('aria-label'),...R0(e.getBoundingClientRect())})),box:box?{...R0(box.getBoundingClientRect()),sh:box.scrollHeight,ch:box.clientHeight,ox:getComputedStyle(box).overflowX,oy:getComputedStyle(box).overflowY}:null,panel:pn?R0(pn.getBoundingClientRect()):null};};
+async function coach(size,off){const g=size+(off?' with the graph switched off':'');const b=await open(size,'coach',off?{store:{ct_pool:'3',ct_evalgraph:'0'}}:null);
+  await guard('d',g,async()=>{await P.states['setup'](b);await b.page.locator('[data-ct="setup-coach"]').last().click();await b.settle(250);await P.pickBot(b,'Pip');await P.tapStart(b,900);await P.ensureMovesShown(b);
+    await b.move('e2','e4',0);await P.waitPlies(b,2);await b.settle(600);await boardIs(b,g,'a Coach mode game');await census(b,g+' a Coach mode game');
+    const sheet=await P.movesSheet(b);if(sheet)await P.tapBtn(b,/^Moves$/,500);
+    const m=await b.page.evaluate(MOVES);
+    if(size==='w812h375'&&!off){L.say(!m,'TC-LY31d '+g+' held sideways a game against the computer has no moves row, so there is no small target there (More has Note on a move)',m);return;}
+    L.say(!!m&&m.mv.length===2&&m.mv[0].n==='Note on e4','TC-LY31d '+g+' DENOMINATOR the moves row holds the two moves played ('+(m&&m.mv.map(x=>x.n).join(', '))+')',m);if(!m)return;
+    // the row's own height to a finger, up and down through the first move, and how far each way the note opens on that same move
+    const a=m.mv[0],ax=(a.l+a.r)/2,ay=(a.t+a.b)/2;const up=await FAR(b,ax,ay,-1,1),dn=await FAR(b,ax,ay,1,1);const tall=up<0||dn<0?0:up+dn;
+    LISTED.push(['d',g,'Note on e4',Math.round(a.w*10)/10+'x'+Math.round(a.h*10)/10,'- x '+tall]);
+    L.say(tall>=WANT,'TC-LY31d '+g+' over the first move the moves row takes a tap at least 44 tall: "Note on e4" opens from '+up+' above its middle to '+dn+' below it ('+tall+' points; the move is drawn '+a.w.toFixed(1)+'x'+a.h.toFixed(1)+', the list '+(m.box&&m.box.h.toFixed(1))+' tall in a panel of '+(m.panel&&m.panel.h.toFixed(1))+')',{up,dn,box:m.box,panel:m.panel});
+    // a tap on each move opens its own note
+    const each=await b.page.evaluate(NOTES,m.mv.map(x=>[(x.l+x.r)/2,(x.t+x.b)/2]));
+    L.say(each.every((v,i)=>v===i+1),'TC-LY31d '+g+' a tap on a move opens the note on that move ('+each.join(', ')+')',each);
+    // anywhere along the row, 44 wide steps from its left to its right end
+    const bx=m.box||m.panel;const row=[];for(let x=bx.l+6;x<bx.r-4;x+=22)row.push([x,ay]);const any=await b.page.evaluate(NOTES,row);
+    L.say(row.length>=8&&any.every(v=>v===1||v===2),'TC-LY31d '+g+' anywhere along the row a tap opens Note on a move ('+any.filter(v=>v===1||v===2).length+' of '+row.length+' points, on move '+[...new Set(any)].join(' or ')+')',any);
+    // and a real press of the mouse at the top of that reach
+    if(up>0){await b.page.mouse.click(ax,ay-up+1);await b.settle(400);const o=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="coach-note-sheet"]');const on=s&&s.querySelector('[data-on="1"]');return on?on.getAttribute('data-ply'):null;});L.say(o==='1','TC-LY31d '+g+' a press of the mouse there opens it too (on move '+o+')',{o});
+      if(o){await b.shot('557-ly31-note-'+size+(off?'-off':''));await b.page.locator('[data-ct="coach-note-cancel"]').click();await b.settle(300);}}
+    await b.shot('557-ly31-coach-'+size+(off?'-off':''));
+    if(sheet&&await P.movesShown(b))await P.tapBtn(b,/^Moves$/,400);
+    await boardIs(b,g,'a Coach mode game');});
+  errs(b,g,'a Coach mode game');await b.close();}
+
+// ── review: 7.Qb3 of the Opera game, the audit's own move ──
+async function review(g){const b=await open(g,'review');const side=g==='w812h375';
+  await guard('e',g,async()=>{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,13);await b.settle(1200);await boardIs(b,g,'Review at 7.Qb3');
+    const x=b.page.locator('[data-ct="rev-side-bubble-close"]');if(await x.count()&&await x.first().isVisible()){await x.first().click();await b.settle(500);}
+    const line=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-move-line"]')].find(x=>x.getBoundingClientRect().height>1);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
+    if(line==null){L.note('TC-LY31e '+g+': the move line is in the grade sheet at this size (his q19 C), which is opened for the pill');await R.gradeSheet(b,true);await b.settle(300);}
+    const l2=line!=null?line:await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-move-line"]')].find(x=>x.getBoundingClientRect().height>1);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
+    L.say(!!l2&&/Qb3/.test(l2),'TC-LY31e '+g+' DENOMINATOR the move line is up on 7.Qb3 ("'+l2+'")',{l2});
+    const T=[];if(side)T.push({k:"the move's name",q:'[role=button]',re:'^Why 7\\. ?Qb3$'});
+    T.push({k:'the pill beside it',q:'[data-ct="rev-playout"],[data-ct="rev-best"],[data-ct="rev-missbril"]'});
+    const m=await b.page.evaluate(READ,T);reach('e',g,m);await census(b,g+' Review at 7.Qb3');
+    if(side){const cards=await b.page.evaluate(READ,[{k:'best move',q:'[data-ct="rev-line-card"]',all:true}]);L.say(cards.length>=1&&cards.every(c=>c.found&&c.met&&c.rh>=WANT),'TC-LY31e '+g+' the best moves under it keep their own 44 ('+cards.map(c=>c.rh).join(', ')+')',cards);
+      // the name opens the bubble again at the edge of its reach
+      const n=m[0];if(n&&n.found){await b.page.mouse.click(n.x,n.t+1);await b.settle(500);const up=await b.page.locator('[data-ct="rev-side-bubble"]').count();L.say(up>0&&n.rh>=WANT,'TC-LY31e '+g+' a tap at the top edge of that reach opens the sentence again',{up,n});if(up)await x.first().click().catch(()=>{});await b.settle(300);}}
+    await b.shot('557-ly31-review-'+g);await boardIs(b,g,'Review at 7.Qb3');});
+  errs(b,g,'Review');await b.close();}
+
+// ── lessons ──
+async function lesson(g){const b=await open(g,'lesson');
+  await guard('f',g,async()=>{await D.openLesson(b,'Openings',0);await D.startDemoPaused(b);await boardIs(b,g,'the Italian Game');await D.tapBtn(b,/^More for this lesson$/,500);
+    const ch=await b.page.evaluate(()=>{const t=[...document.querySelectorAll('div')].filter(e=>e.children.length===0&&/White reply\?|of White's replies/.test(e.textContent||'')&&e.getBoundingClientRect().height>1);const h=t.find(e=>{for(let x=e;x;x=x.parentElement)if(getComputedStyle(x).position==='fixed')return true;return false;})||t[0];if(!h)return [];
+      return [...h.parentElement.querySelectorAll('button')].map((e,i)=>{e.setAttribute('data-g475',String(i));return (e.innerText||'').trim();});});
+    L.say(ch.length>=3,'TC-LY31f '+g+' DENOMINATOR the More sheet offers its lines ('+ch.join(', ')+')',ch);
+    const m=[];for(let i=0;i<ch.length;i++)m.push(...await b.page.evaluate(READ,[{k:'the line '+ch[i],q:'[data-g475="'+i+'"]'}]));reach('f',g,m);await census(b,g+' the More sheet of a lesson');
+    await b.shot('557-ly31-more-'+g);});
+  await guard('g',g,async()=>{await b.open();await D.states['tactics'](b);await b.settle(500);await boardIs(b,g,'Tactics');
+    const T=[{k:'the Tactics tab',q:'button',re:'^Tactics$'},{k:'the Strategy tab',q:'button',re:'^Strategy$'}];reach('g',g+' on Tactics',await b.page.evaluate(READ,T));await census(b,g+' Tactics');
+    await D.tapBtn(b,/^Strategy$/,600);reach('g',g+' on Strategy',await b.page.evaluate(READ,T));await census(b,g+' Strategy');});
+  await guard('h',g,async()=>{await b.page.evaluate(()=>localStorage.setItem('ct_celebrate_ms','0'));/* LS26: the Learned card goes by itself after 3 seconds; it is held here to be read, as gate 105 holds the bank box */await b.open();await D.openLesson(b,'Endgames',/^Back-Rank Mate$/);await D.startDemoPaused(b);await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);await b.move('a1','a8',1200);
+    await b.page.waitForFunction(()=>[...document.querySelectorAll('button')].some(e=>/^Keep going$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1),null,{timeout:6000});await b.settle(500);
+    reach('h',g,await b.page.evaluate(READ,[{k:'Keep going',q:'button',re:'^Keep going$'}]));await census(b,g+' the Learned card');await b.shot('557-ly31-learned-'+g);});
+  errs(b,g,'lessons');await b.close();}
+
+// ── the legal pages ──
+async function legal(g){const b=await open(g,'legal');
+  for(const pg of ['privacy','terms','refund','delete-account'])await guard('i',g+' '+pg,async()=>{await b.page.goto(b.url+pg+'.html',{waitUntil:'domcontentloaded'});await b.settle(200);
+    const top=await b.page.evaluate(READ,[{k:'Back to app',q:'a',re:'Back to app$'}]);const n=await b.page.evaluate(()=>document.querySelectorAll('nav a').length);
+    const m=[];for(let i=1;i<=n;i++)m.push(...await b.page.evaluate(READ,[{k:'the foot link',q:'nav a:nth-of-type('+i+')',all:true}]));
+    L.say(n===5,'TC-LY31i '+g+' '+pg+' DENOMINATOR the page has its five links at the foot ('+n+')',{n});
+    reach('i',g+' '+pg,top.concat(m));const sw=await b.page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);L.say(sw<=0,'TC-LY31i '+g+' '+pg+' the page does not scroll sideways',{sw});
+    if(pg==='privacy')await b.shot('557-ly31-privacy-foot-'+g);});
+  await b.close();}
+
+// ── the three screens only a signed-in player sees ──
+const PEOPLE=()=>{try{const now=Date.now();const C=window.CTCloud;C.friendId=()=>'u-gate-pro';
+  C.handleMine=async()=>'gateplayer';C.handleClaim=async h=>h;C.handleResolve=async()=>null;C.handlesOf=async()=>({u2:'astrid_99'});
+  C.friendsWatch=(cb)=>{setTimeout(()=>{try{cb({incoming:[{id:'r1',from:'u5',fromName:'Rosa'}],friends:[{id:'f1',uid:'u2',name:'Astrid'}]});}catch(e){}},0);return ()=>{};};
+  C.nearbyJoin=async()=>{};C.nearbyLeave=async()=>{};C.nearbyList=(geo,cb)=>{setTimeout(()=>{try{cb([{uid:'u9',name:'Viktor',geo,at:Date.now()}]);}catch(e){}},0);return ()=>{};};
+  C.tourList=(cb)=>{setTimeout(()=>{try{cb([{id:'t1',name:'Friday blitz',format:'roundrobin',tc:{init:300,inc:3},startAt:now+3600000,status:'upcoming',host:'u-gate-pro',players:[{uid:'u-gate-pro',name:'Gate'},{uid:'u2',name:'Rosa'}]},{id:'t2',name:'Sunday rapid',format:'swiss',tc:{init:300,inc:0},startAt:now+7200000,status:'upcoming',host:'u2',players:[{uid:'u2',name:'Rosa'}]}]);}catch(e){}},0);return ()=>{};};}catch(e){}};
+async function people(g){const b=await open(g,'people',{pro:true,init:PEOPLE,store:{ct_pool:'3',ct_ccuser:'NorthPole77',ct_liuser:'southpole_1'}});
+  const tile=async(re)=>{await b.page.evaluate(src=>{const re=new RegExp(src,'u');const x=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);if(!x)throw new Error('no tile '+src);x.scrollIntoView({block:'center'});x.click();},re);await b.settle(700);};
+  // every button and box of the open layer, found from a word of its own; its header's two (44 already, gate 378) with them
+  const all=async(word,tag,min)=>{const n=await b.page.evaluate(w=>{document.querySelectorAll('[data-g475]').forEach(e=>e.removeAttribute('data-g475'));const re=new RegExp(w);const a=[...document.querySelectorAll('div,span,button')].filter(e=>e.children.length===0&&re.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);
+      let lay=null;for(const e of a){let x=e;while(x&&getComputedStyle(x).position!=='fixed')x=x.parentElement;if(x){lay=x;break;}}if(!lay)return 0;const l=[...lay.querySelectorAll('button,input,select,a')].filter(e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1;});l.forEach((e,i)=>e.setAttribute('data-g475',String(i)));return l.length;},word);
+    L.say(n>=min,'TC-LY31j '+g+' '+tag+' DENOMINATOR the screen is up with its controls ('+n+')',{n});const m=[];for(let i=0;i<n;i++)m.push(...await b.page.evaluate(READ,[{k:'',q:'[data-g475="'+i+'"]',all:true}]));reach('j',g+' '+tag,m);await b.shot('557-ly31-'+tag.replace(/[^a-z]+/gi,'-').toLowerCase()+'-'+g);};
+  await guard('j',g+' Friends',async()=>{await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F465} Friends$');await all('^Your friends$','Friends',10);
+    await P.tapBtn(b,/^Change$/,500);await all('^Your friends$','Friends, a new username',13);});
+  await guard('j',g+' Play nearby',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F4CD} Play nearby$');await all('^Find other players in your area','Play nearby',5);
+    await b.page.locator('input[placeholder="ZIP or postcode"]').fill('10001');await P.tapBtn(b,/^Use$/,700);await all('^Players near you$','Play nearby on',4);});
+  await guard('j',g+' Tournaments',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F3C6} Tournaments$');await all('^Friday blitz$','Tournaments',5);
+    await tile('^Friday blitz');await all('^PLAYERS','A tournament you host',3);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/all tournaments$/i.test(x.getAttribute('aria-label')||''));if(e)e.click();});await b.settle(500);
+    await tile('^Sunday rapid');await all('^PLAYERS','A tournament to join',3);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/all tournaments$/i.test(x.getAttribute('aria-label')||''));if(e)e.click();});await b.settle(500);
+    await tile('Create a tournament$');await all('^Format$','Create a tournament',9);});
+  errs(b,g,'Friends, Play nearby and Tournaments');await b.close();}
+
+L.run(async()=>{
+  if(BLOCKS.includes('home'))for(const g of at('kunal761','se','w812h375','w820h1180','w1280h800'))await home(g);
+  if(BLOCKS.includes('setup'))for(const g of at('kunal761','se','w812h375','w820h1180'))await setup(g);
+  if(BLOCKS.includes('coach'))for(const g of at('kunal761','se','w812h375','w820h1180')){await coach(g);if(g==='w812h375')await coach(g,true);}
+  if(BLOCKS.includes('review'))for(const g of at('kunal761','se','w812h375','w820h1180'))await review(g);
+  if(BLOCKS.includes('lesson'))for(const g of at('kunal761','se','w812h375','w820h1180'))await lesson(g);
+  if(BLOCKS.includes('legal'))for(const g of at('kunal761','se','w812h375','w820h1180'))await legal(g);
+  if(BLOCKS.includes('people'))for(const g of at('kunal761','se','w812h375','w820h1180'))await people(g);
+  for(const r of LISTED)console.log('     LIST '+r.join(' | '));
+},'475-every-control-reaches-44-points');

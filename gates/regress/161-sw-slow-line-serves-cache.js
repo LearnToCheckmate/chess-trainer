@@ -94,7 +94,8 @@ process.on('unhandledRejection',(e)=>L.note('a promise the worker left unhandled
    const w2=load(()=>wait(100).then(()=>res('fresh',wait(500),200,'"b2"')),{[ORIGIN+'/app.js']:res('cached',null,200,'"b1"')});const o2=drive(w2,'/app.js');
    const w3=load(()=>wait(100).then(()=>res('fresh',wait(500))),{[ORIGIN+'/app.js']:res('cached')});const o3=drive(w3,'/app.js');await wait(1300);
    L.say(o.settled&&o.v&&o.v.body==='cached'&&o.ms<=600&&w.puts.length===0,'TC-SP4A-9 nothing new (the same ETag): the cached copy is served at the network\'s answer and nothing is stored again ('+said(o)+', stored '+w.puts.length+')',{ms:o.ms,body:o.v&&o.v.body,puts:w.puts});
-   L.say(o2.settled&&o2.v.body==='fresh'&&w2.puts.length===1&&o3.settled&&o3.v.body==='fresh'&&w3.puts.length===1,'TC-SP4A-9 another ETag is a new file, and so is an answer with none ('+said(o2)+'; '+said(o3)+')',{b2:o2.ms,none:o3.ms});}
+   const app=(w)=>w.puts.filter(u=>/\/app\.js$/.test(u)).length;   // RE-KEYED HM15 (batch 18): a new app.js has the legal pages kept again behind it (gate 490), so only its own copy is counted
+   L.say(o2.settled&&o2.v.body==='fresh'&&app(w2)===1&&o3.settled&&o3.v.body==='fresh'&&app(w3)===1,'TC-SP4A-9 another ETag is a new file, and so is an answer with none ('+said(o2)+'; '+said(o3)+')',{b2:o2.ms,none:o3.ms});}
   {let asked=0;const w=load(()=>{asked++;return wait(100).then(()=>res('fresh'));},{[ORIGIN+'/icon-192.png']:res('cached icon')});const o=drive(w,'/icon-192.png');await wait(300);
    L.say(o.settled&&o.v.body==='cached icon'&&o.ms<=200&&asked===0,'TC-SP4A-8 a file outside app code is still served from the cache at once, with no request ('+said(o)+', asked '+asked+')',{ms:o.ms,asked});}
   {const w=load(()=>wait(100).then(()=>res('fresh',wait(400))),{[ORIGIN+'/app.js']:res('cached')},{unreadable:true});const o=drive(w,'/app.js');await wait(800);

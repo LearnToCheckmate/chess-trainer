@@ -26,7 +26,7 @@
 // always imports from a fresh launch with no review in state, and the DENOMINATOR line asserts it (window.__ctReview null at the import's
 // tap). Do not add a second import to this gate without re-keying the graders first.
 //  TC-R535a DENOMINATOR: the review reached its summary on the pool path with the game's 103 plies, and the wrapper saw one search per
-//      position (104), each to depth 16; and the second look at big slips (RV52) its own few, each with its bound on the nodes.
+//      position (104), each to depth 16; and the second look (RV52) asked nothing of it.
 //  TC-R535b every review GRADING worker's table is REVIEW_HASH_MB, 64 MB (his q10 answer B); a DENOMINATOR line first asserts no review was
 //      in state at the import's tap and that the wrapper saw grading workers that sent a Hash, so a key that matches nothing is red, not green.
 //  TC-R535c the review's total engine work for the game is at most CEIL_TOTAL nodes (214.5 M at 64 MB; 341.7 M at 16 MB).
@@ -54,11 +54,11 @@ const THREATS=22;
 // the 22 threats and the 104 positions at depth 16 and the one d2U at depth 20; the 23 after the positions cost 10,120,353 nodes.
 // Pinned exactly, never wider: a second depth-20 search or a 23rd threat is red.
 const DEEPER=1;
-// RV52 (batch 18, seat B6): THE SECOND LOOK. A big slip resting on a score that stands alone is searched once more, a few plies deeper, and that search is the only one the review sends with a
-// bound on its nodes ('go depth 20 nodes 5000000' at Quick), so it is told apart by its command and counted on its own: the pins above stay the first pass's, the threats' and the card's.
-// Without the bound it could cost what this gate exists to refuse: one depth-16 search of this game takes 72 M nodes. AGAIN is what it asks here, AGAIN_ONE the bound, a little over it because
-// the engine looks at its clock every thousand nodes or so.
-const AGAIN=4,AGAIN_ONE=5100000;
+// RV52 (batch 18, seat B6): THE SECOND LOOK. A doubtful score beside a big slip is searched once more, a few plies deeper, and that search is the only one the review sends with a bound on its
+// nodes, so it is told apart by its command and counted on its own: the pins above stay the first pass's, the threats' and the card's. This game holds four scores that stand 1.5 pawns or more
+// from both their neighbours (after 3...Nc6, 35.Rf3, 48.Ka3 and 50.Ka3), and each is further out than they are, not nearer to level: a chance somebody missed. So nothing is asked here, and
+// nothing may be: one search of this game takes 72 M nodes at depth 16.
+const AGAIN=0;
 const E=require('../engine-extract');
 const PGN=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).find(g=>/174055211202/.test(g));
 const wrap=()=>{const RW=window.Worker;const S={searches:[],hashSet:[],other:[]};window.__g294=S;
@@ -87,7 +87,7 @@ L.run(async()=>{
   {const _p=ss.slice(0,104),_t=ss.slice(104);L.note('the first 104 searches (positions): '+_p.filter(x=>GAMEPOS.has(pkey(x))).length+' on a game position, nodes '+_p.reduce((a,x)=>a+x.nodes,0)+'; after them (the threat pass): '+_t.length+', depths '+[...new Set(_t.map(x=>x.depth))].join('/')+', nodes '+_t.reduce((a,x)=>a+x.nodes,0)+', largest '+Math.max(0,..._t.map(x=>x.nodes)));}
   for(const x of top.slice(0,3))L.note('costliest: '+x.nodes+' nodes, '+x.ms+' ms, hashfull '+x.hashfull+', depth '+x.depth+' - '+x.pos);
   L.say(!err&&!!rv&&rv.plies.length===103&&!!rv.engine&&rv.engine.path==='pool'&&ss.length===104+THREATS+DEEPER&&deep===104+THREATS+DEEPER&&ss.filter(x=>x.depth===20).length===DEEPER,'TC-R535a DENOMINATOR the review reached its summary on the pool path with 103 plies, and the wrapper saw '+ss.length+' searches (104 positions and the '+THREATS+' threat searches after each slip\'s reply, #555, and '+DEEPER+' d2U search 4 plies deeper after the Mistake/Blunder card\'s best move, #555 job 2), '+deep+' of them to depth 16 or more, '+ss.filter(x=>x.depth===20).length+' at depth 20',{err,plies:rv&&rv.plies.length,path:rv&&rv.engine&&rv.engine.path,searches:ss.length,deep});
-  L.say(again.length===AGAIN&&again.every(x=>x.nodes>0&&x.nodes<=AGAIN_ONE),'TC-R535a RV52: the second look at big slips asked '+again.length+' positions ('+AGAIN+' on this game), each stopped at '+AGAIN_ONE+' nodes at the most ('+again.map(x=>x.nodes+' to depth '+x.depth).join(', ')+')',again.map(x=>({pos:x.pos,nodes:x.nodes,depth:x.depth})));
+  L.say(ss.length>0&&again.length===AGAIN,'TC-R535a RV52: the second look at doubtful scores asked '+again.length+' positions (none on this game)',again.map(x=>({pos:x.pos,nodes:x.nodes,depth:x.depth})));
   const hs=[...new Set(((S&&S.hashSet)||[]).map(s=>+s.replace(/\D+/g,'')))];
   const ws=((S&&S.other)||[]);const gr=ws.filter(x=>x.grader),br=ws.filter(x=>!x.grader);
   L.say(noReview0&&gr.length>0&&gr.some(x=>x.hash.length>0),'TC-R535b DENOMINATOR no review was in state at the import\'s tap (window.__ctReview null: '+noReview0+'), and the wrapper saw the review\'s grading workers (made before the review existed): '+gr.length+', '+gr.filter(x=>x.hash.length).length+' of them sent a Hash',{noReview0,graders:gr.map(x=>({hash:x.hash,searches:x.searches}))});
