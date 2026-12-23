@@ -1,6 +1,6 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16631,6 +16631,6 @@
+@@ -16637,6 +16637,6 @@
                 the progress is still said in full under the row, and so is the error of a fetch he tapped. Each has a shorter form for a narrow
                 phone or larger text (FitLine), so no word is cut; the usual line comes back when the check is over. */
 -            const _list=!!(ccGames&&ccGames.length>0),_progLine=!!(ccLoading&&ccProg&&!olderBusy/* the button he tapped says that one, at the list's end */&&!(_list&&(ccAuto||!addOn))),_errLine=!!ccErr&&!(_list&&ccAuto);

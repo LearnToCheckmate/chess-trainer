@@ -8503,7 +8503,8 @@ function AppMain(){
   useEffect(()=>{if(!_glistOn||!glFrozenRef.current)return;let t=null;const f=requestAnimationFrame(()=>{t=setTimeout(()=>{glFrozenRef.current=false;setGlTab(false);setGlTick(n=>n+1);},30);});
     return()=>{cancelAnimationFrame(f);if(t)clearTimeout(t);};},[_glistOn]);
   useEffect(()=>{if(mode==='analyze'&&glTab&&!_glistOn){glFrozenRef.current=false;setGlTab(false);}},[mode,glTab,_glistOn]);   // back by another way (a review): not kept
-  useEffect(()=>{if(!_glistOn){if(!glKept)setGRender(GLIST_FIRST);return;}if(gRender>=gPage)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,glKept,gRender,gPage]);   /* #553 SPD-06; #555 B2: a kept list keeps its steps */
+  const _glHas=!!(ccGames&&ccGames.length);   /* SP3 (batch 18): the steps start with the list, not with the screen - a tap on Review before the phone's store was read let the timer run out first, and the list then mounted its 200 rows in its first frame (a 556 ms freeze before the first card at 4x CPU, three accounts) */
+  useEffect(()=>{if(!_glistOn){if(!glKept)setGRender(GLIST_FIRST);return;}if(gRender>=gPage||!_glHas)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,glKept,gRender,gPage,_glHas]);   /* #553 SPD-06; #555 B2: a kept list keeps its steps */
   revNowRef.current=review;   /* #553: the open review, read by a deeper pass when it finishes */
   const inDemo=mode==='learn'&&learnPhase==='demo'&&learnLine.length>0;
   const demoSt=useMemo(()=>inDemo?demoState(learnLine,demoPly,learnFEN):null,[inDemo,learnLine,demoPly,learnFEN]);
@@ -8965,10 +8966,15 @@ function AppMain(){
     const m=glMoves(p,a),top=glAtTop();if(!m.moves||(top&&!glDownRef.current)){glPut(a);return;}
     glWaitRef.current=a;glSay(top?0:m.n);};
   const glLand=()=>{const w=glWaitRef.current;if(!w||glDownRef.current)return;if(glAtTop())glPut(w);else glSay(glMoves(ccGamesRef.current||[],w).n);};
+  /* where the 'N new games' button stands: 6 under the list's top edge, and never higher than 8 under the status bar. It is moved with the scroll
+     by hand, because the page's column hides what runs past its sides and so is no scroller 'sticky' could hold on to */
+  const glBtnRef=useRef(null),glSeatRef=useRef(null);
+  glSeatRef.current=()=>{const e=glBtnRef.current,g=glistRef.current;if(!e||!g)return;const q=g.getBoundingClientRect();e.style.left=Math.round(q.left+q.width/2)+'px';e.style.top='max(calc(max('+safeTop+'px, env(safe-area-inset-top,0px)) + 8px), '+Math.round(q.top+6)+'px)';};
+  useLayoutEffect(()=>{if(glNew>0)glSeatRef.current();});
   useEffect(()=>{if(glWaitRef.current)glPut(glWaitRef.current);},[gFil,gameSearch]);   /* a search or a filter he sets looks through every game held, the ones that were waiting too: the list changes at his tap either way */
   useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
     root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;if(g&&g.isConnected&&g.getBoundingClientRect().height>0)glistPlaceRef.current=root.scrollTop;   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
-      if(glWaitRef.current&&root.scrollTop<=2)glLand();};root.addEventListener('scroll',on,{passive:true});
+      if(glBtnRef.current)glSeatRef.current();if(glWaitRef.current&&root.scrollTop<=2)glLand();};root.addEventListener('scroll',on,{passive:true});
     /* SP3: is a finger (or the mouse button) down. Its tap arrives just after it lifts, so what waited for it goes in a moment later */
     const dn=(e)=>{if(e&&e.type==='mousedown'&&e.target===root)return;/* the page's own scroll bar, which gives no mouseup */glDownRef.current=true;},up=(e)=>{if(e&&e.touches&&e.touches.length)return;glDownRef.current=false;if(glWaitRef.current){clearTimeout(glLiftRef.current);glLiftRef.current=setTimeout(glLand,350);}};
     const EV=[['touchstart',dn],['mousedown',dn],['touchend',up],['touchcancel',up],['mouseup',up]];EV.forEach(([k,f])=>window.addEventListener(k,f,{passive:true,capture:true}));
@@ -11078,7 +11084,7 @@ function AppMain(){
     if(!acctLoadedRef.current){acctLoadedRef.current=true;if(r&&typeof r==='object')acctGamesRef.current=r;}
   };
   useEffect(()=>{let live=true;acctReady().then(()=>{if(!live)return;
-    if(modeRef.current==='analyze'&&Object.keys(acctGamesRef.current||{}).length)mergeGames();
+    if(Object.keys(acctGamesRef.current||{}).length)mergeGames();   /* SP3 (batch 18): whatever screen is up, so the first tap on Review draws the list in its first frame instead of an empty screen and then the list */
     setGsVer(v=>v+1);});return ()=>{live=false;};},[]);
   // file one account's fetch, evicting the oldest account if we are at the cap
   // #549 item (31) MERGED, NOT REPLACED: see acctMergeRows. The recorded bound is merged too, because it is a claim
@@ -16683,6 +16689,7 @@ function AppMain(){
                 counts are not what is held. Said under the chips (the games list does not render with no games), and it says
                 nothing was deleted because nothing was. */}
             {ACCT_UNREAD&&ccAccts.length>0&&<div data-ct="acct-unread" role="status" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{'Your saved games couldn\u2019t be read on this device this time, so they aren\u2019t shown. Nothing has been deleted.'}</div>}
+            <span role="status" aria-live="polite" style={SR_ONLY}>{_say?_say[0]:''}</span>{/* SP3: the row's second line for a screen reader, which the progress line was */}
             {_progLine&&<div data-ct="cc-progress" role="status" aria-live="polite" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{ccProg}</div>}
             {_errLine&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}</div>}
             {addOn&&(<div style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9,marginLeft:(!wide&&vp.h<700)?-4:0 /* the box's right padding stays 6 open or folded, so the row's fetch icon and chevron never move when it opens; the fields inside run to that same right edge, so the inner Fetch and Analyze line up under the row's fetch icon */}}>
@@ -17232,12 +17239,7 @@ function AppMain(){
                   that an element below the fold is unreachable only when no scrollable ancestor can bring it
                   on screen. Gate 73's own B6c already proves one can. B6c is therefore left exactly as it
                   is: it was already the right assertion, and this build does not touch it. */}
-              <div ref={glistRef} data-ct="glist-box" style={{position:'relative',display:'flex',flexDirection:'column',gap:10}}>{/* #553 B1: no height cap and no scroller of its own - the page scrolls (card 69) */}
-              {/* SP3 (batch 18, B1): NEW GAMES CAME IN WHILE HE WAS DOWN THE LIST. They are stored and wait (glOffer). This says how many; a tap goes to the
-                  top and shows them, and it goes by itself when he gets there. It stands over the top edge of the list, or of the screen once that
-                  edge is scrolled away (sticky, in a layer of its own that takes no room), so it moves no card and never covers the Add games row. */}
-              {glNew>0&&(<div data-ct="glist-new" role="status" aria-live="polite" style={{position:'absolute',left:0,right:0,top:6,bottom:0,zIndex:3,pointerEvents:'none'}}><div style={{position:'sticky',top:'calc(max('+safeTop+'px, env(safe-area-inset-top,0px)) + 8px)',display:'flex',justifyContent:'center'}}>
-                <button onClick={()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;const w=glWaitRef.current;if(w)glPut(w);else glSay(0);}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),borderRadius:22,padding:'0 18px',pointerEvents:'auto'}}>{glNew+(glNew===1?' new game':' new games')}</button></div></div>)}
+              <div ref={glistRef} data-ct="glist-box" style={{display:'flex',flexDirection:'column',gap:10}}>{/* #553 B1: no height cap and no scroller of its own - the page scrolls (card 69) */}
               {liveOn&&liveSecEl()}{/* batch 14: the games in progress, at the top of the games box (liveSecEl) */}
               {/* batch 13, jobs/review-depth-per-game-on-the-new-game-card-2026-11-15 (2) and (3), his round-6 card ("Yes, this is good. Thanks.", 15 Nov
                   2026; decisions/the-game-card-has-three-rows-and-the-games-list-gets-search-and-filter-2026-11-15): THREE ROWS ON FOUR EQUAL COLUMNS.
@@ -19333,6 +19335,11 @@ function AppMain(){
           </div>
         </div>);})()}
       {((!libReady&&!homeScreen&&mode==='learn')||libWait)&&(<div data-ct="lessons-wait" role="status" aria-live="polite" style={{position:'fixed',inset:0,zIndex:465,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(13,16,21,.94)',color:'rgba(255,255,255,.82)',fontSize:15,fontWeight:700,letterSpacing:.2}}>Loading the lessons…</div>)}{/* batch 17 SP1: the lesson library arrives after Home's first paint; until it has, a lesson screen says so (a short wait, under the tab bar) instead of drawing an empty list */}
+      {/* SP3 (batch 18, B1): NEW GAMES CAME IN WHILE HE WAS DOWN THE LIST. They are stored and wait (glOffer). This says how many; a tap goes to the top
+          and shows them, and it goes by itself when he gets there. It stands over the top edge of the list, or of the screen once that edge is
+          scrolled away (glSeat), so it takes no room, moves no card and never covers the Add games row above the list. */}
+      {glNew>0&&_glistOn&&!homeScreen&&(<div ref={glBtnRef} data-ct="glist-new" role="status" aria-live="polite" style={{position:'fixed',left:'50%',top:0,transform:'translateX(-50%)',zIndex:460}}>
+        <button onClick={()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;const w=glWaitRef.current;if(w)glPut(w);else glSay(0);}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),borderRadius:22,padding:'0 18px'}}>{glNew+(glNew===1?' new game':' new games')}</button></div>)}
       {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
       {/* #394 (kunal-lesson-footer-icons-small): THE BOXES WERE NEVER THE PROBLEM, THE GLYPHS WERE.
           Measured off his screenshot (1125x2436, 2.616 px/pt, so pt == CSS px): the five buttons are 50.5pt

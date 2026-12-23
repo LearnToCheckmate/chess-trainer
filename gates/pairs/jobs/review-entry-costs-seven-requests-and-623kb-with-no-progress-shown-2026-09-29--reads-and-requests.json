@@ -1,0 +1,37 @@
+{
+ "job": "review-entry-costs-seven-requests-and-623kb-with-no-progress-shown-2026-09-29--reads-and-requests",
+ "about": "Batch 18 B1, SP3, the half that is not about the screen. Gate 436 blocks C and D: opening Review and a refresh that brings nothing read no stored PGN through, and the Train page, which prints the figures that reading is for, still has them; when only this month can hold anything new each account is asked for this month alone and a new game in it comes in; when that month does not answer, and at a month's edge, the refresh goes through the index of months as before. His phone only: the screen's size changes none of it.",
+ "gate": "gates/regress/436-review-list-holds-still-when-a-refresh-lands.js",
+ "env": {
+  "CT_G436_ONLY": "C,D"
+ },
+ "checks": [
+  "TC-SP3-[ijkl] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-openings-are-read-on-review-again",
+   "patch": "breaks/436-the-openings-are-read-on-review-again.diff",
+   "why": "the Train page's figures are worked out whenever the games list changes, reading every stored PGN before the list can draw",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-index-is-asked-every-time",
+   "patch": "breaks/436-the-index-is-asked-every-time.diff",
+   "why": "every refresh asks for the index of months before the one month that can hold anything new",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

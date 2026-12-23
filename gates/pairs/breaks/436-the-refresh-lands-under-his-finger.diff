@@ -1,6 +1,6 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8962,5 +8962,5 @@
+@@ -8963,5 +8963,5 @@
      let last=Infinity;if(rows){last=-1;for(const r of rows){if(r.getBoundingClientRect().top>=window.innerHeight)break;last++;}}
      return {n,moves:d<=last};};
 -  const glOffer=(a,now)=>{const p=ccGamesRef.current;if(now||!p||!p.length||!a.length){glPut(a);return;}

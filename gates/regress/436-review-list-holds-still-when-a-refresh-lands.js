@@ -152,7 +152,7 @@ L.run(async()=>{
       await later(b);base=await storedN(b);add(st,1);await openReview(b,st);await top(b);await b.settle(300);const g1=await now(b);release(st);await landed(b,base+1);const g2=await now(b);const wantG=nameOf(st.extra[st.extra.length-1]);
       L.say(g1.first[0]!==wantG&&g2.first[0]===wantG&&!g2.btn,T+'g at the top with nothing down a new game goes in by itself ('+g1.first[0]+' -> '+g2.first[0]+')',{g1:g1.first[0],g2:g2.first.slice(0,2),wantG});
       L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'z zero app errors (block A)',b.errs.slice(0,3));await b.close();}
-    if(ONLY.includes('B')&&geo!=='w761h375'){skew=0;nNew=0;const G=L.GEOS[geo],BIG={width:Math.round(G.w/1.25),height:Math.round(G.h/1.25)},OWN={width:G.w,height:G.h};const st=newSt({fail:FO,hold:true});const b=await L.launch(L.geoOpts({geo,dev:false,name:'g436b-'+geo,store:STORE()}));await stub(b,st);await b.open();
+    if(ONLY.includes('B')&&geo!=='w761h375'){skew=0;nNew=0;const G=L.GEOS[geo],BIG={width:Math.round(G.w/1.25),height:Math.round(G.h/1.25)},OWN={width:G.w,height:G.h};const st=newSt({fail:true,hold:true});const b=await L.launch(L.geoOpts({geo,dev:false,name:'g436b-'+geo,store:STORE()}));await stub(b,st);await b.open();
       const at=async(z)=>{await b.page.setViewportSize(z);await b.settle(500);return b.page.evaluate(LINE);};const both=async()=>{const big=await at(BIG),own=await at(OWN);return {own,big};};
       const y=(fr)=>range(fr.filter(f=>f.y0!=null).map(f=>f.y0)),ys=(fr)=>[...new Set(fr.filter(f=>f.y0!=null).map(f=>f.y0))].slice(0,6);
       // q and h: nobody can be reached, on the first opening of the launch (the fetch of the name in the box was the loud one, with an error card)
