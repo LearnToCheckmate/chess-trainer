@@ -11,7 +11,8 @@
 // WHAT IS READ: the line as he reads it (the bubble's text, whole), and the lit squares by NAME - the squares painted in the bulb's own colour
 // (rgba(255, 200, 30, .75), as gates 48, 84 and 156 read them). That the colour is the bulb's is read here too (TC-LS15g: the bulb lights both squares
 // of the book move), so an unlit reading is a reading. The move's name and its note are READ from window.CTLESSONS, not typed.
-//  TC-LS15a PRECONDITION practice at the lesson's first move: the board up, the bulb off (his warn-first line is on the screen), no square lit
+//  TC-LS15a PRECONDITION practice at the lesson's first move: the board up, the bulb off, no square lit; playing White, his warn-first line is on the
+//           screen (playing Black the app draws none, because White's first move has been made: read here, not judged)
 //  TC-LS15b the first miss reads as it did, word for word, and lights nothing
 //  TC-LS15c the second miss lights the square of the piece to move and no other, and its line says to try again with the lit piece
 //  TC-LS15d the third miss lights the move's two squares and no other, and its line names the move with the lesson's note for it and does not say Hint
@@ -43,6 +44,7 @@ const SICILIAN={grp:'Openings',name:'Sicilian Defense',re:/^Sicilian Defense$/,m
 const HIT=' (Tap 💡 Hint to see it.)',HMV=' (Tap 💡 Hint to see the move.)';
 const lc=(t)=>{t=String(t||'').trim();return t?t.charAt(0).toLowerCase()+t.slice(1).replace(/\.?$/,'.'):'';};   // the app's own way of joining a note to a sentence
 
+const click=(b,sel)=>b.page.locator(sel).first().click({timeout:6000});   // a real press, once the button is on the screen and nothing is over it
 // ── readers ──
 // the squares painted in the bulb's colour, by name (gate 84's reading)
 const lit=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
@@ -69,7 +71,7 @@ async function practice(b,x){await D.openLesson(b,x.grp,x.re);await D.startDemoP
 async function three(b,T,x,o){o=o||{};let err=null,s0=null,m=[],r=null,f=null,g1=null,g0=null,C=null;
   try{await practice(b,x);C=await notes(b,x.name);s0=await at(b);for(let i=0;i<3;i++)m.push(await miss(b,x.miss[i]));if(o.after3)await o.after3(m);}catch(e){err=short(e);}
   const k=C&&C.side==='b'?1:0,san=C?C.line[k]:'?',M=C?C.line.filter((_,i)=>i%2===k).length:0;
-  say(!err&&!!s0&&!!C&&/^Your move/.test(s0.l.t)&&/won\u2019t bank a day/.test(s0.l.warn)&&/^Using/.test(s0.l.warn)&&eq(s0.s,[]),T+'TC-LS15a PRECONDITION '+x.name+' practice at move 1, the bulb off and nothing lit: "'+(s0&&s0.l.t)+' '+(s0&&s0.l.warn)+'", lit '+sq(s0&&s0.s),{err,s0});
+  say(!err&&!!s0&&!!C&&/^Your move/.test(s0.l.t)&&(k===1||(/won\u2019t bank a day/.test(s0.l.warn)&&/^Using/.test(s0.l.warn)))&&eq(s0.s,[]),T+'TC-LS15a PRECONDITION '+x.name+' practice at move 1, the bulb off and nothing lit: "'+(s0&&s0.l.t)+' '+(s0&&s0.l.warn)+'", lit '+sq(s0&&s0.s),{err,s0});
   if(m.length<3){say(false,T+'TC-LS15b the three misses were made',{err});return null;}
   const w1='✗ '+x.miss[0][2]+" isn't the line. Try again."+HIT+' · 1 of '+M,w2='✗ '+x.miss[1][2]+" isn't the line. Try again with the lit piece."+HMV+' · 1 of '+M,w3='✗ The book move is '+san+': '+lc(C.notes[k])+' Try again. · 1 of '+M;
   say(m[0].l.t===w1&&eq(m[0].s,[]),T+'TC-LS15b the first miss reads as it did: "'+m[0].l.t+'", lit '+sq(m[0].s),{want:w1});
@@ -95,7 +97,7 @@ async function phone(){const A='375x761+51,31 ';const T=A;const b=await L.launch
     const it=lp&&lp[x.name],days=it&&it.days?it.days.length:0;
     say(!err&&/Complete!/.test(fin)&&fin.includes('A wrong try slipped in')&&fin.indexOf('Hints were on')<0&&!!lp&&days===0,T+'TC-LS15h the run played to its end with no bulb is not flawless, as before: "'+fin.slice(0,150)+'", days kept '+days,{err,lp});
     // i: Practice again, a new count; then the bulb on for a miss
-    err=null;try{await b.page.click('[data-ct="lesson-finish-again"]',{timeout:6000});await b.settle(700);n1=await miss(b,x.miss[0]);on=await bulb(b);off=await bulb(b);await bulb(b);h2=await miss(b,x.miss[1]);}catch(e){err=short(e);}
+    err=null;try{await click(b,'[data-ct="lesson-finish-again"]');await b.settle(700);n1=await miss(b,x.miss[0]);on=await bulb(b);off=await bulb(b);await bulb(b);h2=await miss(b,x.miss[1]);}catch(e){err=short(e);}
     say(!err&&!!n1&&n1.l.t===R.w1&&eq(n1.s,[]),T+'TC-LS15i in a new run the count starts from none: "'+(n1&&n1.l.t)+'", lit '+sq(n1&&n1.s),{err,want:R.w1});
     const g1='✗ '+x.miss[0][2]+" isn't the line. Try again. · 1 of "+R.M;
     say(!err&&!!on&&on.l.t===g1&&eq(on.s,x.book),T+'TC-LS15g with the bulb on the line does not offer it: "'+(on&&on.l.t)+'", and the move is lit ('+sq(on&&on.s)+')',{err,want:g1});
