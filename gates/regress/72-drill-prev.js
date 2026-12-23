@@ -322,7 +322,9 @@ L.run(async()=>{
     // #547 item (147): Next from the last card no longer LEAVES the drill - it shows the drill's end state (TC-R92), which is the
     // completion now. So B11 asserts the end card, reached from card 2 of 2 and not earlier, instead of the exit it used to read.
     const end4=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="drill-end"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
-    L.say(!!qPre&&qPre.i===PLAYABLE&&qPre.n===PLAYABLE&&!!end4&&new RegExp('of '+PLAYABLE+'\\b').test(end4),'TC-R47 B11 '+tag+' Next from the LAST playable card is a completion - the drill\'s end state, counting the '+PLAYABLE+' playable cards - and it did not come early. The pre-fix build ejected the player at "3 of 5" while its own counter claimed two cards remained',{inDrill:t4.inDrill,end:end4,counterBeforeTheEndTap:qPre});
+    /* RE-KEYED [batch 18 LY24, the lead's ruling of 23 Dec 2026]: at 320x568 the end card is drawn compact above the board ('All 2 done: you fixed 0'), so the count of playable
+       cards is read there in those words; everywhere else it is '... you fixed 0 of 2.' as before */
+    L.say(!!qPre&&qPre.i===PLAYABLE&&qPre.n===PLAYABLE&&!!end4&&new RegExp('(?:of '+PLAYABLE+'\\b|All '+PLAYABLE+' done)').test(end4),'TC-R47 B11 '+tag+' Next from the LAST playable card is a completion - the drill\'s end state, counting the '+PLAYABLE+' playable cards - and it did not come early. The pre-fix build ejected the player at "3 of 5" while its own counter claimed two cards remained',{inDrill:t4.inDrill,end:end4,counterBeforeTheEndTap:qPre});
     L.say(b.errs.length===0,'TC-R47 B12 '+tag+' no console errors over the unplayable-row walk',{errs:b.errs.slice(0,2)});
     await b.close();
   }
