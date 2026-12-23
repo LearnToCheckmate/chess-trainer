@@ -20,6 +20,7 @@
 // NOT THE SAME OBJECT TWICE (CLAUDE.md): the 40-game walk judges every sentence with THIS FILE'S OWN COUNT - the pieces on the board after the move, the captures straight before
 // it on the square, the piece that was taken and the piece that moved - and never with exchRead, matStand or any other function of the sentence builder. The named positions
 // assert the EXACT sentence, so an alternation cannot let two branches through.
+// CONTROL-RECORD: b023deaf 2026-12-23 total=14 red=10 scope=env:CT_G442_NODE_ONLY=1 how=RV50: THE TREE BEFORE (CT_SRC the chess.jsx of 7e437603, md5 56bf6c6ac25e): all four promotions of the audit's games read 'It makes a passed pawn' (18...dxc1=Q with 'and backs up Black's pawn on c5', the audit's own words), the engine line says only 'queens', and 12 of the 14 promotion sentences over his 40 games and the audit's name no new piece; the passed-pawn push, the slip's own line and the two denominators stay green
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');
