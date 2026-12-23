@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7 only: later ones take drawable-anydpi-v26 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/shortcut_legacy_background" />
+    <item
+        android:bottom="12dp"
+        android:drawable="@drawable/shortcut_2_monochrome"
+        android:left="12dp"
+        android:right="12dp"
+        android:top="12dp" />
+</layer-list>
