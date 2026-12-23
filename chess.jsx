@@ -4391,6 +4391,8 @@ const REV_FIRST_SHARE=0.85;   // the first pass's share of the waiting screen's 
 const _moveU=(m)=>rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
 /* a score one move earlier: the same, but a mate is one move further off when the side to move is the side that mates */
 function revBack(v,side){if(!(Math.abs(v)>=90000))return v;const s=v>0?1:-1;if(Math.abs(v)===99950)return s*99900;return (s>0)===(side==='w')?v-s*100:v;}
+/* the score after a check and its only reply (v) is REV_FORCED or more better for the mover than the one the search before it gave (b); the same mate a move sooner is not */
+const revHolds=(v,b,me)=>(me==='w'?v-b:b-v)>=REV_FORCED&&!(Math.abs(v)>=90000&&Math.abs(b)>=90000&&(v>0)===(b>0));
 /* what each move is graded on: P[i] {bf,af,w2,b,alt} - the score before it and after it, the second line, the best and the second-best move - from the
    review's numbers n {evW,ev2W,bU,aU} and its second look `ag`; F[i] says the move was the only legal one */
 function revPairs(res,n,ag){
@@ -4401,12 +4403,12 @@ function revPairs(res,n,ag){
   for(let i=N-1;i>=0;i--){if(typeof via[i+1]!=='number')continue;
     if(F[i]){ev[i]=via[i]=revBack(via[i+1],turn(i));continue;}
     if(!F[i+1]||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
-    const me=turn(i),v=revBack(ev[i+1],me);if((me==='w'?v-ev[i]:ev[i]-v)>=REV_FORCED){via[i]=v;held[i]=true;}}
+    const me=turn(i),v=revBack(ev[i+1],me);if(revHolds(v,ev[i],me)){via[i]=v;held[i]=true;}}
   const P=res.plies.map((p,i)=>{const b=n.bU?n.bU[i]:null,u=(F[i]||held[i])?_moveU(p.move):b,o=held[i]&&b!==u;
     const x={bf:held[i]?via[i]:ev[i],af:F[i]?via[i+1]:ev[i+1],w2:F[i]||!n.ev2W?null:o?ev[i]:n.ev2W[i],b:u,alt:o?b:(n.aU?n.aU[i]:null)};if(held[i])x.held=true;return x;});
   if(ag&&ag.p&&Array.isArray(ag.i))for(const i of ag.i){const r=revAfter(F,N,i),a=ag.p[i],b=ag.p[r],over=revOver(res.positions[r]);if(!a||!P[i]||(!b&&!over))continue;
     let v=over?ev[r]:b[0];const fm=[];for(let k=r-1;k>i;k--){const w=revBack(v,turn(k));P[k].bf=w;P[k].af=v;fm.unshift(_moveU(res.plies[k].move));v=w;}
-    const me=turn(i),u=_moveU(res.plies[i].move),pv1=fm.concat(b&&b[4]||[]),h=!!F[i+1]&&isInCheck(res.positions[i+1].board,turn(i+1))&&(me==='w'?v-a[0]:a[0]-v)>=REV_FORCED,o=h&&a[2]!==u;   // the check that holds, on the deeper numbers
+    const me=turn(i),u=_moveU(res.plies[i].move),pv1=fm.concat(b&&b[4]||[]),h=!!F[i+1]&&isInCheck(res.positions[i+1].board,turn(i+1))&&revHolds(v,a[0],me),o=h&&a[2]!==u;   // the check that holds, on the deeper numbers
     P[i]={bf:h?v:a[0],af:v,w2:o?a[0]:a[1],b:h?u:a[2],alt:o?a[2]:a[3],deep:true,pv:h?[u].concat(pv1):a[4]||null,pv1};if(h)P[i].held=true;}
   return {P,F,N,ev};
 }
