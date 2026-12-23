@@ -2998,6 +2998,13 @@ As a player going through puzzles, motifs or ideas, Next always goes forward and
 - On the last puzzle of a tier, and of Free play, Next is switched off, drawn as Previous is on the first, and a tap on it changes nothing. (TC-PZ14b, TC-PZ14e, TC-PZ14f)
 - On Tactics and on Strategy Previous is switched off on number 1 and Next on the last, with the same faded look. (TC-PZ14g, TC-PZ14h)
 - The board and the row stay where they are from the first to the last. (TC-PZ14i)
+### US-R292 What a lesson says is true of the board, and Gambits & Traps has one name
+*Added in batch 18 (#557, builder seat B6), jobs/two-lesson-notes-and-one-name-for-gambits-2026-12-23 (LS21): Kunal's answer B on question 267, 23 Dec 2026 (all the app audit's other fixes), from two of its findings (A8-12, A5-13). The Caro-Kann: Classical lesson said "Recapture toward the center." at 3.Nc3, before anything had been taken, and the Marshall Gambit said 9.Bd6 stops castling long, where the bishop covers f8 and stops castling short. Discover's tile read Gambits, and the page it opens and a lesson's count box Gambits & Traps.*
+As a player going through a lesson, the note under a move is true of the board I am looking at, and a group of lessons has one name wherever I meet it.
+- A note that begins with "Recapture" or "Take" is on a move that takes something, over every note of every lesson. (TC-LS21b)
+- A castling side a note names is the side the board allows: a side that will castle still can, and a move said to stop castling hits a square the king would cross. (TC-LS21c)
+- The Caro-Kann: Classical says "Defend e4 and develop." at 3.Nc3; the Marshall Gambit says 9.Bd6 stops castling short. (TC-LS21f, TC-LS21g)
+- Discover's tile, the page it opens and a lesson's count box all say Gambits & Traps, and the tile holds the whole name at every size. (TC-LS21d, TC-LS21e)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

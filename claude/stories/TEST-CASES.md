@@ -2652,3 +2652,12 @@ pieces. Its controls are the three breaks of gates/pairs/jobs/next-stops-at-the-
 | id | story | what it asserts |
 |---|---|---|
 | TC-PZ14 | US-R271, US-R80 | Gate 463. NODE: (a) over every set of solved puzzles of a pack of 12 and every place in it Next goes nowhere from the last, else to the first unsolved one ahead, else to the next. SCREEN, Puzzles at 375x761 with his insets, 320x568, 375x568, sideways 812x375 and 667x375, 820x1180 and 1280x800: (b) on puzzle 1 of a tier and of Free play Previous is switched off, faded, and a tap changes nothing; (c) with 2, 3 and 4 solved Next goes from 1 to 5 in both; (d) with 110 and 111 solved it goes 109, 110, 111; (e) on 111 of 111 and 890 of 890 Next is switched off, faded, a tap changes nothing, and Previous goes one back; (f) it is drawn as the switched-off Previous. Tactics and Strategy, also at 568x320: (g) Previous is off on 1, Next on the last, each step goes one; (h) drawn as Puzzles' switched-off Previous at the same size; (i) the board and the row do not move from the first to the last. |
+
+## Registered at batch 18 from the gate's own source - A lesson's notes match their boards, and one name for Gambits & Traps (gates/regress/481-lesson-notes-match-their-boards.js)
+
+LS21 (batch 18, B6). The two rules are run in node over every note of lessons.js, replayed with the app's own move code; the screen lines read what is painted. Its
+controls are the three breaks of gates/pairs/jobs/two-lesson-notes-and-one-name-for-gambits-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-LS21 | US-R292 | Gate 481. NODE, over 215 lesson lines and 2,259 notes: (a) every line replays and every note has a move under it; (b) a note that begins with "Recapture" or "Take" sits on a capture; (c) a castling side a note names is the side the board allows - one that will castle or has castled still can or did, and one a move is said to stop could castle there before it and has a square of its king's way hit after it. SCREEN at 375x761 with his insets, 320x568, sideways 812x375 with his insets and 1280x800: (d) Discover's tile reads "Gambits & Traps", whole inside its tile, one line upright, and the four tiles keep one size; (e) the page it opens and a lesson's count box read the same; upright also (f) 3.Nc3 of the Caro-Kann: Classical reads "Defend e4 and develop." and (g) 9.Bd6 of the Marshall Gambit says it stops castling short and never names the long side; (h) zero app errors. |
