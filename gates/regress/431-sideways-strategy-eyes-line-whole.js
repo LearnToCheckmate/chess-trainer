@@ -38,6 +38,7 @@
 // than half a point, which is stricter than the eye. Headless DejaVu, not his fonts: lines wrap earlier here than on his phone. Sideways only:
 // upright, the eyes line has always been inside the one scrolling box (gate 175 reads its words there).
 // CT_G431_GEOS=<a,b> narrows the sizes (a scoped run is never the whole gate).
+// CONTROL-RECORD: 1a285998 2026-12-23 total=41 red=6 scope=trial:32bdcdfefcff how=batch 18 B8, THE TREE BEFORE (b6eb08c4's chess.jsx, the run head the audit read): TC-TS3j red at all five sizes - the eyes line cut by the card on 11 of 18 ideas at 812x375 with the real insets (by 1.7 to 17.9), on 2 at 812x375 bare and 3 at 761x375 (0.6 to 8.5), on 12 at 667x375 (to 26.4) and on all 18 at 568x320 - and TC-TS3k red at 568x320 (the title cut on 7 ideas); the board, the rows, the text box, Tactics and zero errors green; 35/6. The fixed tree (trial c171533aba7e) 41/0.
 const L=require('../lib');const D=require('../drive/lesson');
 const INS={w812h375i:'0,21,47,47'};
 const SIDE=(process.env.CT_G431_GEOS||'w812h375i,w812h375,w761h375,w667h375,w568h320').split(',').filter(Boolean);
