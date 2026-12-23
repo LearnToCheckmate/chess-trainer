@@ -2,10 +2,11 @@
 // GEOMETRY [batch 18 B10, PL13]: the line above the board at his phone (kunal761, 375x761 with ct_safe 51,31, R19), the narrowest named phone (se, 320x568),
 // his phone sideways with its real insets (w812h375, 0,21,47,47) and a computer window (w1280h800); Review and the Train page at his phone.
 // INPUT SPACE: the audit's two games and two more, move by move; every opening lesson's own line (65); 20 common openings and five reached by another order of
-// moves; every twelfth line of the opening list the app carries (3,865 lines); a game taken back, changed and replaced by another. NEVER VISITS: a game from a
-// set-up position (it has no opening, as before), games against the computer and online (they draw the same line from the same history).
+// moves; every twelfth line of the opening list the app carries (3,865 lines); a game taken back, changed and replaced by another; games set up inside an
+// opening, before one and far from any; in Review a game of four half-moves (what Analyze makes of a live game, PL12, or of a lesson, LS19) and one set up in
+// the Italian Game. NEVER VISITS: games against the computer and online on the screen (they draw the same line from the same history).
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; no assertion reads an engine number.
-// gates/regress/486-an-opening-is-named-once-it-is-reached.js - AN OPENING IS NAMED ONLY ONCE THE GAME HAS REACHED IT. TC-PL13-a..n, US-R297.
+// gates/regress/486-an-opening-is-named-once-it-is-reached.js - AN OPENING IS NAMED ONLY ONCE THE GAME HAS REACHED IT. TC-PL13-a..o, US-R297.
 //
 // WHY [batch 18 PL13; jobs/an-opening-is-named-only-once-it-is-reached-2026-12-23, his question 267 answer B at about 11:24am ET Wed 23 Dec 2026, from the
 // app audit's finding A2-04]: the name was that of the first lesson sharing the longest run of moves with the game, from four half-moves in. After 1.e4 e5
@@ -21,12 +22,14 @@
 //            name written there for a lesson is a lesson's, a side line's or a trap's opening;
 //  TC-PL13-g the line above the board, which is worked out move by move, says the same as a game read whole - also after a move taken back, another move in its
 //            place, and another game;
+//  TC-PL13-o a game set up inside an opening has that position's name from its first move, one set up before an opening gets its name when it comes to it, and one
+//            set up far from any has none, over the board and read whole;
 //  TC-PL13-h one move's words name the opening only from the move that reached it ("An opening move." at 2.Nf3, "(Petroff (Russian) Defense)" at 2...Nf6);
 //  TC-PL13-i the Train page's counts go by the lesson whose name the game's own moves reached: none for 3.Be2.
 //  on the screen:
 //  TC-PL13-j Pass and Play, the audit's two games: the line after every half-move, at four sizes; it is whole, at least 12 points, and the board never moves;
 //  TC-PL13-k every name the line can show fits it at that size;
-//  TC-PL13-l the same two games pasted into Review: the summary, the sheet and the words of each move;
+//  TC-PL13-l the same two games pasted into Review, a game that stops after 2...Nc6 and one set up after 3.Bc4: the summary, the sheet and the words of each move;
 //  TC-PL13-m the summary's "Train this opening" opens the lesson of that name, and is not offered where no lesson has it;
 //  TC-PL13-n the Train page, "From your games", over three stored games; and zero app errors.
 const fs=require('fs'),path=require('path');
@@ -81,11 +84,17 @@ L.run(async()=>{const ONLY=process.env.CT_G486_ONLY||'';const on=(k)=>!ONLY||ONL
     const titles=new Set();for(const o of O){titles.add(o.name);if(/: /.test(o.name))titles.add(o.name.split(': ')[0]);for(const v of o.vars||[])titles.add(o.name+' \u00b7 '+v.name);}const stray=B.NAME_RULES.map(r=>r[0]).filter(l=>!titles.has(l));
     L.say(n>=320&&shift.length===0&&stray.length===0,T+'-f every twelfth line of the list ('+n+' positions) carries the name the list gives it, and all '+B.NAME_RULES.length+' names written for lessons are a lesson\'s, a side line\'s or a trap\'s opening',{shift:shift.slice(0,5),stray});
     // g: the line above the board against the same game read whole
-    const same=[];let steps=0;const cmp=(g,k)=>{steps++;const a=E.openingLive(played(g,k),O),w=nameOf(g,k);if(JSON.stringify(a)!==JSON.stringify(w))same.push(g.sans.slice(0,k).join(' ')+': '+(a&&a.name)+' / '+(w&&w.name));};
+    const same=[];let steps=0;const cmp=(g,k)=>{steps++;const a=E.openingLive(played(g,k),null,O),w=nameOf(g,k);if(JSON.stringify(a)!==JSON.stringify(w))same.push(g.sans.slice(0,k).join(' ')+': '+(a&&a.name)+' / '+(w&&w.name));};
     const gs=[...LINES.map(x=>x[0]),...OTHER.map(x=>x[0])].map(read).concat(O.slice(0,16).map(lineOf));
     for(const g of gs)for(let k=0;k<=g.sans.length;k++)cmp(g,k);                                             // each game from its first move
     const [pe,be]=[gs[0],gs[1]];for(const [g,k] of [[pe,6],[pe,4],[pe,3],[be,4],[be,6],[be,2],[pe,6],[gs[9],8],[gs[9],3],[gs[9],12]])cmp(g,k);   // back, another move there, forward, another game
     L.say(steps>=200&&same.length===0,T+'-g the line above the board, added to move by move, says what the game read whole says ('+steps+' readings, among them moves taken back, changed, and another game)',same.slice(0,5));
+    // o: games that start from a position. fen: the moves that lead to it; then the moves played on, and the names from the start on
+    const SET=[['1. e4 e5 2. Nf3 Nc6 3. Bc4','Nf6 d3',['Italian Game','Italian Game \u00b7 Two Knights Defense','Italian Game \u00b7 Two Knights Defense']],['1. e4 e5 2. Nf3 Nc6','Bc4 Bc5',['','Italian Game','Italian Game']],['8/5k2/8/8/8/3QK3/8/8 w - - 0 1','Qd7 Kf6',['','','']]];
+    const so=SET.map(([f,m,want])=>{const fen=/^\d\./.test(f)?E.toFEN(played(read(f),99)):f;let x=E.fromFEN(fen);const r=E.loadSANs(m.split(' '),E.fromFEN(fen));const live=[],whole=[];const nm=E.nameOpening(r.plies.map(p=>p.san),r.positions.map(E.bookLabel),[]);
+      for(let k=0;k<=r.plies.length;k++){if(k)x=E.makeMove(x,r.plies[k-1].move);const a=E.openingLive(x,fen,O);live.push(a?a.name:'');whole.push(nm&&nm.by[k]||'');}return {f,m,want,live,whole,ok:r.ok};});
+    const again=(E.openingLive(played(gs[0],4),null,O)||{}).name;   // and a game from the first move after them is not read as one of them
+    L.say(so.every(x=>x.ok&&x.live.join('|')===x.want.join('|')&&x.whole.join('|')===x.want.join('|'))&&again===PET,T+'-o a game set up inside an opening has its name from the start, one set up before it when it gets there, a queen ending none: '+so.map(x=>x.f+' | '+x.live.map(s=>s||'-').join(', ')).join('; '),{so,again});
     // h: one move's words
     const g=read(LINES[0][0]),nm=nameOf(g,6);const say=(i)=>{const a={cls:{label:'Book'},gist:E.moveGist(g.pos[i],g.mv[i]),motifs:[]};return (E.reviewText(a,{label:'Book',userColor:null,opening:E.openingAt(nm,i+1),pos:g.pos[i],ply:{move:g.mv[i],san:g.sans[i]},nextPos:g.pos[i+1],moveNo:Math.floor(i/2)+1,maxw:150})||{}).line||'';};
     const w=[0,1,2,3,4,5].map(say);L.say(w.slice(0,3).every(s=>/^An opening move\./.test(s))&&/^An opening move \(Petroff \(Russian\) Defense\)\./.test(w[3])&&/^An opening move \(Four Knights Game\)\./.test(w[5]),T+'-h a move\'s words name the opening from the move that reached it: '+w.map((s,i)=>nth(g.sans,i+1)+' "'+s.split('. ')[0].replace(/\.$/,'')+'"').join(', '),w);
@@ -109,14 +118,16 @@ L.run(async()=>{const ONLY=process.env.CT_G486_ONLY||'';const on=(k)=>!ONLY||ONL
   // -- Review --
   if(on('review')){const T='kunal761: TC-PL13';R.shareAnalysis(true);R.keepGradeOpen(true);const b=await L.launch({geo:'kunal761',name:'g486-review',store:{ct_pool:'3'}});await b.open();
     const chip=()=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="rev-summary"] button')].filter(x=>/^Train this opening$/.test((x.innerText||'').trim())&&x.getBoundingClientRect().height>0).length);
-    for(const [i,tail] of [[0,' 4. d4 exd4 5. Nxd4 Bb4 *'],[1,' 4. d3 d5 5. exd5 Nxd5 *']]){const [m,want]=LINES[i],pgn='[White "Anna"]\n[Black "Boris"]\n[Result "*"]\n\n'+m+tail;let sum=null,ap=null,sh=null,c=null;const words=[];
+    const FEN3=E.toFEN(played(read('1. e4 e5 2. Nf3 Nc6 3. Bc4'),5));
+    const CASES=[[LINES[0],' 4. d4 exd4 5. Nxd4 Bb4 *','',1],[LINES[1],' 4. d3 d5 5. exd5 Nxd5 *','',0],[['1. e4 e5 2. Nf3 Nc6',['','','','']],' *','',0],[['3... Nf6 4. d3 Be7',['Italian Game','Italian Game','Italian Game']],' 5. O-O O-O *','[SetUp "1"]\n[FEN "'+FEN3+'"]\n',1]];
+    for(const [i,[[m,want],tail,tags,has]] of CASES.entries()){const n=want.length,mv=i===3?['3...Nf6','4.d3','4...Be7']:read(m).sans.map((s,k)=>nth(read(m).sans,k+1)),pgn='[White "Anna"]\n[Black "Boris"]\n[Result "*"]\n'+tags+'\n'+m+tail;let sum=null,ap=null,sh=null,c=null;const words=[];
       try{await R.importPgn(b,pgn);ap=await b.page.evaluate(()=>{const o=window.__ctReview&&window.__ctReview.openingName;return o?o.name:null;});sum=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');const e=s&&[...s.querySelectorAll('div')].filter(d=>/^\u{1F4D6}/u.test((d.innerText||'').trim())).pop();return e?(e.innerText||'').replace(/^\u{1F4D6}\s*/u,'').trim():null;});c=await chip();
-        await b.shot('486-review-'+i+'-summary');await R.startReview(b);for(let k=1;k<=6;k++){await R.goPly(b,k);words.push(await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-why-txt"]')].filter(x=>x.getBoundingClientRect().height>0).pop();return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;}));}
+        await b.shot('486-review-'+i+'-summary');await R.startReview(b);for(let k=1;k<=n;k++){await R.goPly(b,k);words.push(await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-why-txt"]')].filter(x=>x.getBoundingClientRect().height>0).pop();return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;}));}
         await R.gradeSheet(b,false);await b.tapCt('rev-more',500);sh=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-opening"] b');return e?(e.innerText||'').trim():null;});await R.closeSheet(b);}catch(e){L.note(T+' review '+m+': '+String(e&&e.message||e).slice(0,200));}
-      const end=want[5];L.say(base(ap)===end&&sum===ap&&sh===ap,T+'-l '+m+' pasted into Review: the summary and the sheet call it "'+sum+'"',{ap,sum,sh});
+      const end=want[n-1];L.say(words.length===n&&base(ap)===end&&(end?sum===ap&&sh===ap:sum===null&&sh===null),T+'-l '+(i===3?'a game set up after 3.Bc4, ':'')+m+' pasted into Review: the summary and the sheet '+(end?'call it "'+sum+'"':'name no opening'),{ap,sum,sh});
       const nm=words.map(w=>{const x=/^An opening move(?: \((.*?)\))?\. /.exec((w||'')+' ');return x?base(x[1]||''):null;});
-      L.say(words.length===6&&nm.every((x,k)=>x===null||x===want[k])&&nm.filter(x=>x!==null).length>=4&&!/Italian|Stafford/.test(words.join(' ')),T+'-l and the words of its first six moves name it only once it is reached: '+nm.map((x,k)=>nth(read(m).sans,k+1)+' '+(x===null?'(not a book move)':x||'no name')).join(', '),words);
-      L.say(c===(i===0?1:0),T+'-m '+(i===0?'"Train this opening" is offered':'no lesson is offered for a game no lesson teaches')+' ('+c+')');
+      if(i<3)L.say(words.length===n&&nm.every((x,k)=>x===null||x===want[k])&&nm.filter(x=>x!==null).length>=(i===2?3:4)&&!/Italian|Stafford/.test(words.join(' ')),T+'-l and the words of its first '+n+' half-moves name it only once it is reached: '+nm.map((x,k)=>mv[k]+' '+(x===null?'(not a book move)':x||'no name')).join(', '),words);
+      L.say(c===has,T+'-m '+(has?'"Train this opening" is offered':'no lesson is offered where '+(i===2?'no opening is reached':'no lesson teaches the opening'))+' ('+c+')');
       if(i===0){let at=null;try{await R.importPgn(b,pgn);await b.tapText(/^Train this opening$/);await b.settle(1200);at=await b.page.evaluate((N)=>{const t=document.body.innerText||'';return N.filter(n=>t.includes(n));},['Four Knights Game','Italian Game','Stafford Gambit','Halloween Gambit']);await b.shot('486-lesson');}catch(e){L.note(T+' lesson: '+String(e&&e.message||e).slice(0,200));}
         L.say(!!at&&at.includes('Four Knights Game')&&!at.includes('Italian Game')&&!at.includes('Stafford Gambit'),T+'-m and it opens the lesson of that name ('+(at&&at.join(', '))+')',at);await b.home();}}
     L.say(b.errs.length===0,T+'-n zero app errors in Review',b.errs.slice(0,3));await b.close();}

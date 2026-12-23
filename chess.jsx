@@ -5218,13 +5218,15 @@ async function analyzeGameCounts(pgn,userColor){
          BOOK_NAME holds each position's name, '' where the list knows only "King's Pawn Game" and the like, for which nothing is shown;
      (2) a lesson's own line reaches the lesson's name at the move where that name starts (OPEN_AT): the trap lessons, which the list does not know,
          are named there and nowhere else. While a game stays on the line it keeps the lesson's name, unless the list's name starts as late or later.
+   A game that starts from a set-up position ('Play from here') has the name of that position from the first, if it is an opening's, and follows (1)
+   alone: its moves are not a lesson's.
    gates/opening-book/build.js writes both tables. labs is bookLabel's answer after each move, labs[0] the start. The answer carries the name after
    every move as well (by), so a review can say of one move what the game was called THEN (openingAt). */
 const OPEN_PLIES=24;
 const OPEN_AT={"Italian Game":5,"Ruy López (Spanish)":5,"Scotch Game":5,"Vienna Game":3,"Sicilian Defense":2,"French Defense":2,"Caro-Kann Defense":2,"Scandinavian Defense":2,"Queen's Gambit":3,"London System":3,"King's Indian Defense":5,"Nimzo-Indian Defense":6,"English Opening":1,"Réti Opening":3,"Slav Defense":4,"Queen's Gambit Declined":4,"Queen's Gambit Accepted":4,"Trompowsky Attack":3,"Rousseau Gambit":6,"Englund Gambit":2,"Englund Gambit: Rosen Trap":8,"Légal Trap":9,"Scholar's Mate":7,"Blackburne Shilling Gambit":6,"Stafford Gambit: Mating Trap":12,"Budapest Gambit: Kieninger Trap":14,"Albin Counter-Gambit: Lasker Trap":10,"Halloween Gambit":7,"Tennison Gambit":3,"Evans Gambit":7,"Scotch Gambit":7,"King's Gambit":3,"Danish Gambit":5,"Smith-Morra Gambit":3,"Fried Liver Attack":11,"Petroff (Russian) Defense":4,"Philidor Defense":4,"Pirc Defense":2,"Modern Defense":2,"Alekhine Defense":2,"Four Knights Game":6,"Bishop's Opening":3,"Grünfeld Defense":6,"Dutch Defense":2,"Catalan Opening":5,"Latvian Gambit":4,"Elephant Gambit":4,"Fishing Pole Trap":8,"Traxler Counterattack":8,"From's Gambit":2,"Blackmar-Diemer Gambit":3,"Wing Gambit (Sicilian)":3,"Cochrane Gambit":7,"French: Tarrasch (3.Nd2)":5,"Queen's Indian Defense":6,"Bogo-Indian Defense":6,"Colle System":5,"Stonewall Attack":5,"Torre Attack":5,"Benoni Defense":4,"Tarrasch Defense":6,"Sicilian: Alapin (2.c3)":3,"Closed Sicilian":3,"Ponziani Opening":5,"Center Game":3};
 function openingLessons(openings){return openings||((typeof window!=='undefined'&&window.CTLESSONS&&window.CTLESSONS['OPENINGS'])||[]);}
 function nameOpening(playedSans,labs,openings){
-  const played=playedSans.slice(0,OPEN_PLIES).map(cleanSAN),own=[],by=[''];let list='';
+  const played=playedSans.slice(0,OPEN_PLIES).map(cleanSAN),own=[];let list=(labs&&labs[0])||'';const by=[list];
   for(const o of openingLessons(openings)){const at=OPEN_AT[o.name],L=o.line||[];let m=0;while(m<L.length&&m<played.length&&played[m]===cleanSAN(L[m]))m++;
     if(at&&m>=at)own.push({name:o.name,at,to:m===L.length?OPEN_PLIES:m});}
   for(let k=1;k<=played.length;k++){
@@ -5294,15 +5296,16 @@ function bookIdx(game){if(!_bookSet){_bookSet=new Map();for(let i=0;i+7<=BOOK_PO
 function bookHas(game){return bookIdx(game)>=0;}
 // The name of the named opening position a game stands in: '' for one too general to name, null when the position is not on the list.
 function bookLabel(game){const n=bookIdx(game);return n<0?null:(BOOK_NAMES[parseInt(BOOK_NAME.slice(2*n,2*n+2),36)]||'');}
-// The opening of the game on the board (its history, from the start position). What has been read of a game is kept and added to while it goes on,
-// so a move costs one lookup; a move taken back reads the kept part, and another game or another move there is read from the start.
-let _openGame={sans:[],labs:[null],g:null};
-function openingLive(game,openings){
-  const h=(game&&game.history)||[],n=Math.min(OPEN_PLIES,h.length);let k=0;
-  while(k<n&&k<_openGame.sans.length&&_openGame.sans[k]===h[k].san)k++;
-  if(!_openGame.g||(k<n&&k<_openGame.sans.length))_openGame={sans:[],labs:[null],g:initGame()};
+// The opening of the game on the board: its history, played out from the start position, or from `start` (a FEN) when it was set up. What has been read of
+// a game is kept and added to while it goes on, so a move costs one lookup; a move taken back reads the kept part, and another game or another move there
+// is read from its start.
+let _openGame={start:null,sans:[],labs:[],g:null};
+function openingLive(game,start,openings){
+  const h=(game&&game.history)||[],n=Math.min(OPEN_PLIES,h.length);if(!n)return game?nameOpening([],[bookLabel(game)],[]):null;
+  const from=start||null;let k=0;while(k<n&&k<_openGame.sans.length&&_openGame.sans[k]===h[k].san)k++;
+  if(!_openGame.g||_openGame.start!==from||(k<n&&k<_openGame.sans.length)){const g=from?fromFEN(from):initGame();_openGame={start:from,sans:[],labs:[bookLabel(g)],g};}
   while(_openGame.sans.length<n){const x=h[_openGame.sans.length];_openGame.g=makeMove(_openGame.g,x.move);_openGame.sans.push(x.san);_openGame.labs.push(bookLabel(_openGame.g));}
-  return nameOpening(_openGame.sans.slice(0,n),_openGame.labs,openings);
+  return nameOpening(_openGame.sans.slice(0,n),_openGame.labs,from?[]:openings);
 }
 // The last of plies 1..cap whose resulting position is a named opening position (positions: loadSANs' list, positions[0] the start).
 function bookTablePlies(positions,cap){let last=0;const n=Math.min(cap,positions?positions.length-1:0);for(let i=1;i<=n;i++){try{if(bookHas(positions[i]))last=i;}catch(e){}}return last;}
@@ -11883,7 +11886,7 @@ function AppMain(){
       recordGameStats(meta.key,{bril,great,inacc,mist,blun,obril,src:'review',engine:useSF?'sf':'fallback',dp:useSF?_lv:0 /* batch 13: the level this tally was graded at */,...(_was!=null?{was:_was}:{})});
     }
     const playedSans=res.positions.slice(0,res.plies.length).map((pos,i)=>toSAN(pos,res.plies[i].move,applyMove(pos.board,res.plies[i].move)));
-    const openingName=_st.game?null:nameOpening(playedSans,res.positions.slice(0,OPEN_PLIES+1).map(bookLabel));   // #549 item (66): a set-up game has no opening and no book moves
+    const openingName=nameOpening(playedSans,res.positions.slice(0,OPEN_PLIES+1).map(bookLabel),_st.game?[]:undefined);   // #549 item (66): a set-up game has no book moves; PL13: it is called what the position it starts from, or comes to, is called
     // Capture the user's Mistakes/Blunders (to practice) and Brilliant moves (to replay)
     try{
       const uc2=meta&&meta.userColor;
@@ -12105,7 +12108,7 @@ function AppMain(){
   /* batch 13 coach mode: a saved coach game opens in Review exactly as a just-played one does - the same PGN, notes and all */
   const openCoachSaved=(r)=>{if(!r||!r.pgn)return;setCoachListOpen(false);setPlaySetup(false);setHomeScreen(false);setMode('analyze');setPgnText(pgnPublic(r.pgn));importGame(r.pgn,{userColor:r.uc||'w'});};
   const jumpToIssue=(label)=>{setRevAuto(false);if(!review||!review.analysis)return;const idxs=[];review.analysis.forEach((o,i)=>{if(o.cls&&o.cls.label===label)idxs.push(i+1);});if(!idxs.length)return;const nxt=idxs.find(p=>p>ply);setPly(nxt!==undefined?nxt:idxs[0]);};
-  const _liveOpening=useMemo(()=>{try{if(mode!=='play'||playStartFenRef.current/* PL13: a game from a set-up position has no opening, as its review says */)return null;const o=openingLive(boardGame);return (o&&o.name)?{name:String(o.name).split(' · ')[0].split(' - ')[0]}:null;}catch(e){return null;}},[mode,boardGame,libReady /* PL13: the trap lessons' names arrive with the lessons */]); /* #370 n3; #371: the base name only - lesson titles carry commentary after an em dash (the antagonist found 49 of 114 do) */
+  const _liveOpening=useMemo(()=>{try{if(mode!=='play')return null;const o=openingLive(boardGame,playStartFenRef.current);return (o&&o.name)?{name:String(o.name).split(' · ')[0].split(' - ')[0]}:null;}catch(e){return null;}},[mode,boardGame,libReady /* PL13: the trap lessons' names arrive with the lessons */]); /* #370 n3; #371: the base name only - lesson titles carry commentary after an em dash (the antagonist found 49 of 114 do) */
   const keyPlies=useMemo(()=>{if(!review||!review.analysis)return [];const KS=['Brilliant','Great','Miss','Mistake','Blunder','Inaccuracy'];const out=[];const _bk=(review.summary&&review.summary.book)||0;review.analysis.forEach((o,i)=>{if(o.cls&&KS.indexOf(effLabel(o.cls,i,_bk))>=0)out.push(i+1);});return out;},[review]);   /* #554, jobs/grade-ladder-has-five-independent-copies: key moments are the grades the chip SHOWS (effLabel), so 'Next key moment' never lands on a ply badged Book. Amber: flags/amber-554-key-moments-skip-book */
   /* LY4 DSK-07: on a computer window (sideways and at least 600 tall) the Review's right column lists the game's moves, with a note under each
      key moment. The note is the move's own Review sentence (reviewText, the line rev-why-txt shows at that move, without the refutation that
