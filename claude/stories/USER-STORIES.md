@@ -3189,6 +3189,14 @@ As a player reading a review, the numbers and names I am shown are the ones of m
 - While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
 - On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
 - The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
+### US-R315 In the mistakes drill the kinds are easy to tap, and the empty ones are out of the way
+*Added in batch 18 (#557, builder seat B8), jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23 (DR9): Kunal's answer A on question 272, 23 Dec 2026, "44 tall, empties folded", from the app audit's A4-06. On his phone the kinds over the board were 31 points tall, and the eight he had no card of stood in the row as chips that did nothing, 878 points long on a screen of 375.*
+As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
+- Each kind over the board is 44 points tall, on every phone but the smallest (320 by 568), where it stays 32: the board keeps its place and its full size first. (TC-DR9b, TC-DR9e)
+- The kinds I have no card of are one faded chip at the end that says how many: "7 more: none yet". (TC-DR9c, TC-DR9h)
+- With two kinds filled the whole row is on the screen. (TC-DR9d)
+- The task above it is whole, in a box without spare room. (TC-DR9f)
+- A tap on a kind deals only its cards; nothing else moves. (TC-DR9g)
 ### US-R286 Every button takes a thumb, on the screens the audit named
 *Added in batch 18 (#557, builder seat B8), jobs/every-control-reaches-44-points-2026-12-23 (LY31): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's A1-10, A2-08, A2-11, A3-10, A5-10 and A7-13 - "Raise the touch height to 44 points, keeping the drawn size where that is enough". On those screens the smallest was 16 points tall: the Strength slider, and each move of the moves row in a Coach mode game. With them the small buttons of Friends, Play nearby and Tournaments, found by builder seat B2 in this batch.*
 As a player, I hit the button I aim at the first time, with a thumb, however I hold the phone.
