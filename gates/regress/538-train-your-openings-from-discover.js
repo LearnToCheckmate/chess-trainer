@@ -13,7 +13,8 @@
 // Not covered: the trainer's own page (its counts, what is due), the coach page's row. CT_G538_ONLY = none,learned,size picks arms.
 const L=require('../lib'),D=require('../drive/lesson');
 const ONLY=(process.env.CT_G538_ONLY||'').split(',').filter(Boolean),runs=(x)=>!ONLY.length||ONLY.includes(x);const short=(e)=>String(e&&e.message||e).slice(0,220);
-const day=(k)=>({ct_learnprog:{[k]:{learned:true,days:['2026-12-01'],bseq:1}}});const ITALIAN=day('Italian Game');
+// what a clean run leaves on the phone: the line's day, and the trainer's own count of the lesson (due again the day after)
+const day=(k)=>({ct_learnprog:{[k]:{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{[k.split('\u00A7')[0]]:{learned:true,reps:1,last:Date.UTC(2026,11,1,12),due:Date.UTC(2026,11,2,12)}}});const ITALIAN=day('Italian Game');
 const start=async(n,store,geo)=>{const b=await L.launch(L.geoOpts({geo:geo||'kunal761',name:'ls32-'+n,store:Object.assign({ct_pool:'3'},store||{},geo==='w812h375'?{ct_safe:'0,21,47,47'}:null)}));await b.open();return b;};
 // the page's boxes: the count, the row, the filter, each section's head
 const READ=(b)=>b.page.evaluate(()=>{const r1=(v)=>Math.round(v*10)/10,box=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return {t:r1(r.top),b:r1(r.bottom),l:r1(r.left),r:r1(r.right),h:r1(r.height)};};const q=(s)=>document.querySelector(s),f=q('[data-ct="lib-filter"]'),w=q('[data-ct="lib-train"]'),n=q('[data-ct="lib-group-n"]');
@@ -28,7 +29,7 @@ async function learned(){for(const [say,n,st] of [['the Italian Game learned','i
   try{const s=await open(b,'Openings');L.say(/^\S* ?Train your openings/.test(s.text)&&s.after,T+'the row is at the top of the Openings, over the filter, by its name',{text:s.text,after:s.after});
     const g=await open(b,'Gambits'),e=await open(b,'Endgames');L.say(!!g.filter&&!!e.filter&&!g.row&&!e.row,T+'the Gambits and the Endgames have none',{gambits:g.n,endgames:e.n});
     await open(b,'Openings');await b.page.locator('[data-ct="lib-train"]').first().click({timeout:6000});await b.settle(600);const t=(await b.page.evaluate(()=>(document.getElementById('root').innerText||document.getElementById('root').textContent||''))).replace(/\s+/g,' ');
-    L.say(/Your coverage/i.test(t)&&/Recommended repertoire/i.test(t),T+'a tap opens the trainer',{page:t.slice(0,120)});L.say(!(await b.page.locator('[data-ct="lib-filter"]').count()),T+'and the list is gone from the screen');
+    L.say(/Your coverage/i.test(t)&&/Recommended repertoire/i.test(t)&&/\b1\/\d{2,}/.test(t)&&/\b1 learned\b/.test(t),T+'a tap opens the trainer, and it counts the line he has learned',{page:t.slice(0,120)});L.say(!(await b.page.locator('[data-ct="lib-filter"]').count()),T+'and the list is gone from the screen');
   }catch(e){L.say(false,T+'the arm stopped: '+short(e));}
   L.say(b.errs.length===0,'TC-LS32-04 375x761 '+say+': zero app errors',b.errs.slice(0,3));await b.close();}}
 async function size(){for(const [geo,at] of [['kunal761','375x761 '],['se','320x568 '],['w812h375','812x375 '],['w1280h800','1280x800 ']]){const T='TC-LS32-03 '+at,b0=await start('size0-'+geo,null,geo),b=await start('size-'+geo,ITALIAN,geo);
