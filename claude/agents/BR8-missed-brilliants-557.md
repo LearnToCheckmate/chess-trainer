@@ -181,6 +181,7 @@ For each one the piece was actually taken, every way it can be, and the engine a
 1. **25.Bb4 v gentel1310 is marked, and should not be.** His move forces mate in five, the missed one in two. The line is 50 centipawns, and the app counts each move of mate distance as 100, so three moves slower reads as three pawns worse. No separate fix is proposed: option A in section 7 removes it. (Agreed with the lead.)
 2. **Show me plays behind the grade sheet on his phone.** At 375x761 the sheet covers the bottom two ranks of the board while the line plays (its top edge at 494 to 511, the board's bottom at 600.5), which is his own side. In 26.Ng6+ hxg6 27.Rh1 mate, the mating move lands on a square he cannot see. The same sheet sits over the best line and "why". It comes from his own choice of the grade sheet, so it is a question or a small job of its own, not a defect to fix quietly: for example, let the sheet shrink to its one line while a line plays.
 3. **The review can praise a move and mark it as a miss on the same line.** That is the 9 marks in the last table (8 with BR14): 6 of his moves read Good and 3 Excellent beside "missed". Option A ends it.
+4. **The drill's cards say too little when they come from a stored review.** 32 of the 33 end "Hard to see, and it holds.", also where the answer is mate in two. The line that replaces those words ("if he takes...") is searched only when the review itself was just run by the engine, and all of his saved reviews open from their stored numbers. Worth a job of its own.
 
 ## 7. The question, drafted
 
@@ -206,7 +207,7 @@ The drill keeps every one of them whichever you pick.
 
 ## 8. How it was measured
 
-- **The marker is the app's own.** `br8/lib8.js` reads `sfGradePly`, `missedBrilliant`, `gradeHist`, the book count and the card merge (`cardRuns`) out of this tree's chess.jsx (md5 755976eac116) through `gates/engine-extract.js`, and calls them as the review does. **The built app agrees:** 39 of the 42 games were opened in it (Chromium, his phone's size, trial bundle 2839dd249b54) from their stored numbers, and its own graded rows, the (!!) marks painted on the move strip and the book counts are the ones here, with no app error. The other three were still waiting for a run when this was written.
+- **The marker is the app's own.** `br8/lib8.js` reads `sfGradePly`, `missedBrilliant`, `gradeHist`, the book count and the card merge (`cardRuns`) out of this tree's chess.jsx (md5 755976eac116) through `gates/engine-extract.js`, and calls them as the review does. **The built app agrees on all 42 games.** Each was opened in it (Chromium, his phone's size, trial bundle 2839dd249b54) from its stored numbers. Its own graded rows hold the same 53 missed Brilliants (both sides), the move strip paints the same 31 marks, and the drill's store holds the same 33 cards, 5 of them a run of moves. No app errors.
 - **No new engine time for the 42 games.** The numbers are BR11's `br11/out/app16.jsonl` (md5 6ae07d87030a): 2,906 positions searched the way a Quick review searches them.
 - **The trade tests** are two switches in a copy of chess.jsx. With both off the copy equals the shipped marker on 2,864 of 2,864 moves, every field.
 - **The older builds** are chess.jsx at d8648e8c (#549), ad34c091 (#550), adb76d37 (#554) and 135b2e43 (#556). The #549 file reproduces the last list exactly on that list's own numbers: 33 of 33, and 110 of 110 for the second list it carried.
@@ -217,7 +218,7 @@ Run in `claude/agents/brilliant/br8/` with `BR11_DATA` naming a folder that hold
 | command | output | backs |
 |---|---|---|
 | `node missed.js` | `out/missed-42.txt`, `.json` | the counts, section 1 |
-| `node inapp.js`, then `node compare.js` | `out/inapp.txt` | the real app's answer |
+| `node inapp.js`, then `node compare.js` | `out/inapp.txt` | the real app's answer, and the cards' words |
 | `node history.js run <build>`, then `report` | `out/history.txt` | section 2, build by build |
 | `node old33.js` | `out/old33.txt` | section 2, the 33 one by one |
 | `node options.js` | `out/options.txt` | section 3 |
