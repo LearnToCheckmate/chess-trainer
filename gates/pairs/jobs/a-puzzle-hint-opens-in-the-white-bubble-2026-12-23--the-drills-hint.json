@@ -1,0 +1,39 @@
+{
+ "job": "a-puzzle-hint-opens-in-the-white-bubble-2026-12-23--the-drills-hint",
+ "about": "Gate 72 block I (TC-R97) run alone (CT_G72_ONLY=I) at 320x568, 375x568 and 375x730: one brilliant-drill card, Hint tapped. The drill's hint opens in the white bubble with PZ13, so the gate reads it by what it says: up in two lines or more, every rank-8 square still hit-tests to the board at its top edge and its centre (16 points), its last line is on screen or a finger can bring it there, and the back-rank answer d1-d8 solves. NOT COVERED: the mistakes drill's hint (gate 437), sideways (gate 437), a real phone.",
+ "gate": "gates/regress/72-drill-prev.js",
+ "env": {
+  "CT_G72_ONLY": "I"
+ },
+ "checks": [
+  "TC-R97 "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "320x568",
+   "match": "320x568 "
+  },
+  {
+   "name": "375x568",
+   "match": "375x568 "
+  },
+  {
+   "name": "375x730",
+   "match": "375x730 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-bubble-hangs-over-the-board",
+   "patch": "breaks/433-the-bubble-hangs-over-the-board.diff",
+   "why": "the bubble hangs from the board's top edge down over its first ranks instead of standing on it, so rank 8 takes no tap - what the drill's hint did before #547",
+   "mustFailIn": [
+    "320x568",
+    "375x568",
+    "375x730"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
