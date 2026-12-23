@@ -1390,6 +1390,12 @@ async function blockL(geo){
 // between the two presses that resign.
 // FOUR RUNS, so that every pair of (ending, his colour, way up) is met once: clock White upright, clock Black sideways, resign Black upright, resign
 // White sideways. Upright is his phone (375x761), sideways the same phone on its side (761x375).
+// WHAT IT COSTS: about 50 seconds on the stage, and two more real clocks waited out beside the others (the gate read 349 and 365 s with it, 291 and 293 s before).
+// ITS CONTROLS, at 9f00dedc, the first three from its pairs job (gates/pairs/jobs/, this job's id):
+// CONTROL-RECORD: 9f00dedc 2026-12-23 total=37 red=12 scope=trial:9344ba7bed70 how=#557 QA27 block M (CT_B65=M), break the-picker-outlives-a-game-against-the-computer (the clearing effect, the paint guard and doMove's guard let go against the computer and hold in Pass & Play): M1, M2 and M3 red in all four runs, the second pawn's queen added to a finished game; the real tree (bundle f3d75ab984a4) 37/0
+// CONTROL-RECORD: 9f00dedc 2026-12-23 total=37 red=10 scope=trial:8c9559cdcc11 how=#557 QA27 block M (CT_B65=M), break a-resignation-leaves-the-picker-up-and-its-button-revives-the-game: M1 to M5 red in both resign runs (M4: the result is gone and the computer plays on), both clock runs green
+// CONTROL-RECORD: 9f00dedc 2026-12-23 total=37 red=4 scope=trial:466569e8cbb2 how=#557 QA27 block M (CT_B65=M), break a-flagged-game-takes-moves-again (humanCanMove's and doMove's playEnd guards gone): M5 red in all four runs, his king's move added to a finished game
+// CONTROL-RECORD: 9f00dedc 2026-12-23 total=215 red=12 scope=trial:d1a895ad001e how=#557 QA27, the WHOLE gate over the first of those breaks: block M's M1, M2 and M3 are the only red lines and the other 203 are green, so nothing else in this gate can see the picker outlive a game against the computer; the whole gate on the head's bundle 08fc860a8818 215/0
 const M_SET={
   w:{fen:'6k1/P1P2pp1/7p/8/8/8/5PPP/6K1 w - - 0 1',one:['a7','a8'],two:['c7','c8'],king:['g1','h1'],row:'1.a8=Q+ 1…Kh7',on:'a8 c7 f2 f7 g1 g2 g7 h2 h6 h7'},
   b:{fen:'6k1/5ppp/8/8/8/7P/p1p2PP1/6K1 b - - 0 1',one:['a2','a1'],two:['c2','c1'],king:['g8','h8'],row:'1…a1=Q+ 2.Kh2',on:'a1 c2 f2 f7 g2 g7 g8 h2 h3 h7'}};
