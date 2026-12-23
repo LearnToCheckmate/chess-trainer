@@ -27,8 +27,8 @@
 //  (d) TC-R213d signed in, the sheet has Delete account; tapping it opens a confirm (DENOMINATOR) and calls nothing; Delete my account then
 //      calls CTCloud.deleteAccount exactly once, and the device's synced data is gone afterwards while its settings stay.
 //  (e) TC-R213e index.html's _deleteAccount, over an in-memory Firestore holding one player's footprint, confirms identity FIRST, then deletes
-//      users, mm, nearby, both friend requests, the friendship, the hosted tournament, the checkout session, the waiting game and the call
-//      document; scrubs the seat and only this player's chat in the started game; removes only their own entry from another tournament;
+//      users, mm, nearby, both friend requests, the friendship, the hosted tournament, the checkout session, the waiting game, the call
+//      document and (batch 18 ON4) the account's own @username in usernames/, leaving another player's; scrubs the seat and only this player's chat in the started game; removes only their own entry from another tournament;
 //      and deletes the Auth user LAST. With the Google confirmation closed it deletes nothing.
 //  (f) TC-R213f Sign out opens a confirm whose "Remove my data from this device" box is ticked by default; confirming signs out and the
 //      synced keys, linked usernames and puzzle progress are gone after the reload while the theme stays.
@@ -38,6 +38,8 @@
 // CONTROL-RECORD: 9a6a5c6 2026-11-12 total=22 red=16 scope=trial:79d0124fe952 how=#550 SEC batch: the bundle built from 9a6a5c6 before the change, with CT_INDEX=9a6a5c6's index.html (no _deleteAccount) - ct_pro/ct_protest grant Pro and the test buttons show (TC-R213a 4 red, TC-R213c red), no Delete account (TC-R213d 4 red, TC-R213e's DENOMINATOR red and the gate stops there), no sign-out confirm (TC-R213f 3 red, TC-R213g red), and a different account inherits and SAVES the old player's puzzles (TC-R213h 2 red); TC-R213b, the theme-kept line and both zero-error lines green; on e617c6bd93cb 28/0
 // CONTROL-RECORD: 690d199 2026-11-14 total=33 red=2 scope=trial:f65d734958ef how=#550 helper app A, SEC-19 arm (block i): index.html with its Content-Security-Policy meta removed - no policy declared (TC-R213i) and the data: probe script runs (ran=1); with the meta 33/0, engine worker answers uci and zero policy violations
 // CONTROL-RECORD: 6fdd43d2 2026-12-10 total=33 red=1 scope=trial:db0f1e8cabb4 how=(run at 7558ef1a) #555 B2 job 84: the TC-R213a/b re-key onto the Look and feel button - a copy of the 375def33 bundle (fa7e3f8c4b06) where a Pro skin applies to anyone (skEff = skin) - TC-R213a's skin line red (Ocean, Medieval); on fa7e3f8c4b06 33/0, and the gate before the re-key 31/2 there (TC-R213a/b read null)
+// CONTROL-RECORD: cb067b28 2026-12-23 total=34 red=2 scope=env:CT_INDEX=018db95280bc,trial:3906bf1c8ec1 how=batch 18 ON4 (the account's username is freed with the account): CT_INDEX 356f686c's index.html, before the usernames step - TC-R213e 'every document keyed to the player is deleted' red (usernames/me_plays left) and the refused-usernames line red (the deletion never asked for the username); on the tree's index.html 34/0
+// CONTROL-RECORD: cb067b28 2026-12-23 total=34 red=1 scope=env:CT_INDEX=df229d89afbf,trial:3906bf1c8ec1 how=batch 18 ON4: CT_INDEX today's index.html with the usernames step's tolerance of a refused collection removed - the TC-R213e refused-usernames line red alone (error 'partial': the account document and the Auth user are not deleted)
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 const fs=require('fs'),path=require('path');
@@ -83,14 +85,14 @@ async function afterReload(b){await b.settle(2500);try{await b.page.waitForFunct
 
 // ── (e) the cloud half, in Node: lift C._deleteAccount out of index.html and run it over an in-memory Firestore
 function liftDelete(src){const i=src.indexOf('C._deleteAccount = async function(){');if(i<0)return null;const j=src.indexOf('\n      onAuthStateChanged(',i);if(j<0)return null;return src.slice(i,j);}
-function fakeFs(seedDocs){
+function fakeFs(seedDocs,refused){
   const D=new Map(Object.entries(JSON.parse(JSON.stringify(seedDocs))));const log=[];
   const REMOVE=Symbol('arrayRemove');
   const doc=(db,...p)=>({path:p.join('/')});const collection=(db,...p)=>({path:p.join('/'),coll:true,wh:[]});
   const where=(f,op,v)=>({f,op,v});const query=(c,...w)=>({path:c.path,coll:true,wh:w});
   const snapOf=(path)=>({exists:()=>D.has(path),data:()=>D.has(path)?JSON.parse(JSON.stringify(D.get(path))):undefined,ref:{path}});
   const getDoc=async(r)=>{log.push(['get',r.path]);return snapOf(r.path);};
-  const getDocs=async(q)=>{log.push(['list',q.path]);const out=[];for(const [p,v] of D){const rest=p.slice(q.path.length+1);if(!p.startsWith(q.path+'/')||rest.includes('/'))continue;
+  const getDocs=async(q)=>{log.push(['list',q.path]);if((refused||[]).indexOf(q.path)>=0){const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';throw e;}   /* batch 18 ON4: a collection the published rules refuse */const out=[];for(const [p,v] of D){const rest=p.slice(q.path.length+1);if(!p.startsWith(q.path+'/')||rest.includes('/'))continue;
       if(q.wh.every(w=>w.op==='=='?v[w.f]===w.v:(w.op==='array-contains'?Array.isArray(v[w.f])&&v[w.f].includes(w.v):false)))out.push(snapOf(p));}
     return {forEach:(fn)=>out.forEach(fn),size:out.length};};
   const deleteDoc=async(r)=>{log.push(['delete',r.path]);D.delete(r.path);};
@@ -100,8 +102,8 @@ function fakeFs(seedDocs){
   const arrayRemove=(...items)=>({[REMOVE]:true,items});
   return {D,log,fns:{doc,collection,where,query,getDoc,getDocs,deleteDoc,updateDoc,setDoc,arrayRemove}};
 }
-async function runDelete(body,seedDocs,reauthFails){
-  const F=fakeFs(seedDocs);const C={};const u={uid:'u-me'};const auth={currentUser:u};
+async function runDelete(body,seedDocs,reauthFails,refused){
+  const F=fakeFs(seedDocs,refused);const C={};const u={uid:'u-me'};const auth={currentUser:u};
   const reauthenticateWithPopup=async()=>{F.log.push(['reauth']);if(reauthFails){const e=new Error('closed');e.code='auth/popup-closed-by-user';throw e;}};
   const deleteUser=async()=>{F.log.push(['deleteUser']);};
   const names=['C','auth','db','provider','reauthenticateWithPopup','deleteUser',...Object.keys(F.fns)];
@@ -124,6 +126,7 @@ const FOOT={
   'tournaments/T1':{host:'u-me',players:[{uid:'u-me',name:'Me'}]},
   'tournaments/T2':{host:'u-op',players:[{uid:'u-op',name:'Op'},{uid:'u-me',name:'Me',photo:''}]},
   'customers/u-me/checkout_sessions/S1':{price:'p'},
+  'usernames/me_plays':{uid:'u-me',at:1},'usernames/op_plays':{uid:'u-op',at:1},   /* batch 18 ON4: the @username a friend is added by; the account's own is freed with it */
 };
 
 L.run(async()=>{
@@ -158,14 +161,18 @@ L.run(async()=>{
   {const src=fs.readFileSync(IDX,'utf8');const body=liftDelete(src);
     L.say(!!body,'TC-R213e DENOMINATOR index.html under test ('+path.basename(IDX)+') defines C._deleteAccount',{len:body?body.length:0});
     if(body){const r=await runDelete(body,FOOT,false);const D=r.D;const ops=r.log.map(x=>x.join(' '));
-      const gone=['users/u-me','mm/u-me','nearby/u-me','friendReqs/R1','friendReqs/R2','friends/F1','tournaments/T1','customers/u-me/checkout_sessions/S1','games/G2','games/G1/call/signal'];
-      const kept=['mm/u-op','nearby/u-op','friendReqs/R3','friends/F2','tournaments/T2','games/G1','games/G3'];
+      const gone=['users/u-me','mm/u-me','nearby/u-me','friendReqs/R1','friendReqs/R2','friends/F1','tournaments/T1','customers/u-me/checkout_sessions/S1','games/G2','games/G1/call/signal','usernames/me_plays'];
+      const kept=['mm/u-op','nearby/u-op','friendReqs/R3','friends/F2','tournaments/T2','games/G1','games/G3','usernames/op_plays'];
       L.say(!r.err&&ops[0]==='reauth'&&ops[ops.length-1]==='deleteUser','TC-R213e Google confirms identity FIRST and the Auth user is deleted LAST ('+ops[0]+' ... '+ops[ops.length-1]+(r.err?', error '+r.err:'')+')',{err:r.err,first:ops[0],last:ops[ops.length-1]});
       L.say(gone.every(p=>!D.has(p)),'TC-R213e every document keyed to the player is deleted: '+gone.filter(p=>D.has(p)).length+' of '+gone.length+' left',gone.filter(p=>D.has(p)));
       L.say(kept.every(p=>D.has(p)),'TC-R213e and nobody else\'s is: '+kept.filter(p=>!D.has(p)).length+' of '+kept.length+' removed',kept.filter(p=>!D.has(p)));
       const g1=D.get('games/G1')||{};const t2=D.get('tournaments/T2')||{};
       L.say(g1.w&&g1.w.uid==='u-me'&&g1.w.name==='Deleted player'&&!g1.w.photo&&Array.isArray(g1.chat)&&g1.chat.length===1&&g1.chat[0].uid==='u-op','TC-R213e the started game keeps its record with this seat scrubbed (name, photo) and only this player\'s chat removed',{w:g1.w,chat:g1.chat});
       L.say(Array.isArray(t2.players)&&t2.players.length===1&&t2.players[0].uid==='u-op','TC-R213e another host\'s tournament loses only this player\'s entry',t2.players);
+      /* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20): the usernames collection is refused to everyone until
+         Kunal publishes firestore.rules, and no account has a username before then - so that refusal must not stop an account being deleted */
+      const r3=await runDelete(body,FOOT,false,['usernames']);const ops3=r3.log.map(x=>x.join(' '));
+      L.say(ops3.indexOf('list usernames')>=0&&!r3.err&&ops3[ops3.length-1]==='deleteUser'&&!r3.D.has('users/u-me')&&!r3.D.has('friends/F1'),'TC-R213e with the usernames collection refused (the rules published before ON4) the deletion was asked for the username and still finishes: the account document and the Auth user are deleted (error '+r3.err+', last step '+ops3[ops3.length-1]+')',{err:r3.err,asked:ops3.indexOf('list usernames')>=0});
       const r2=await runDelete(body,FOOT,true);const muts=r2.log.filter(x=>/^(delete|update|set|deleteUser)$/.test(x[0]));
       L.say(r2.err==='auth/popup-closed-by-user'&&muts.length===0,'TC-R213e with the Google confirmation closed nothing is deleted ('+muts.length+' writes, error '+r2.err+')',{err:r2.err,muts});}}
   // (f) sign out, box ticked by default

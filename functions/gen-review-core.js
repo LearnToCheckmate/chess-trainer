@@ -26,6 +26,8 @@ const ROOTS = [
   "pgnStart", "parsePGN", "parsePGNHeaders", "loadSANs", "toFEN", "makeMove", "getStatus", "isInCheck", "uciToMove",
   // the grade of each move, and what the threat and deeper searches are chosen by
   "sfGradePly", "gradeHist", "MISSED_BRIL", "GRADES2", "GRADE_VER", "fxLine", "fxU",
+  // BR10: a deeper review's Quick numbers for its candidate Brilliants (which moves, and their depth-16 searches)
+  "revQ16Want", "revQ16Fill",
 ];
 
 function blocksOf(src) {

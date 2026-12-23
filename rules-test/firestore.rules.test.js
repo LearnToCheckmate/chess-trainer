@@ -1,6 +1,6 @@
 'use strict';
 // rules-test/firestore.rules.test.js - EMULATOR TESTS FOR ../firestore.rules. #550 SEC-03..09 and SEC-16
-// [docs/security-privacy-2026-11-12; Kunal "All 20, serious first"].
+// [docs/security-privacy-2026-11-12; Kunal "All 20, serious first"]. Batch 18 ON4 added the two 'usernames: ...' cases (not run here either).
 //
 // NOT RUN IN THE BUILD SANDBOX, SAID PLAINLY: the Firestore emulator is a Java download from Google's servers, which the build container
 // does not have and may not fetch, so these cases were written and reasoned through but never executed. Run them before publishing the
@@ -13,7 +13,7 @@ const {test, before, after, beforeEach} = require('node:test');
 const fs = require('fs');
 const path = require('path');
 const {initializeTestEnvironment, assertSucceeds, assertFails} = require('@firebase/rules-unit-testing');
-const {doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where, arrayUnion, arrayRemove, deleteField} = require('firebase/firestore');
+const {doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where, arrayUnion, arrayRemove, deleteField, runTransaction} = require('firebase/firestore');
 
 let env;
 const as = (uid) => (uid ? env.authenticatedContext(uid, {name: uid}) : env.unauthenticatedContext()).firestore();
@@ -136,6 +136,77 @@ test('friends: requests under your own uid; a friendship only from a pending req
   await assertSucceeds(addDoc(collection(as('u-b'), 'friends'), {users: ['u-a', 'u-b'], names: {'u-a': 'A', 'u-b': 'B'}, at: 1, req: 'R1'}));
   await assertSucceeds(getDocs(query(collection(as('u-a'), 'friends'), where('users', 'array-contains', 'u-a'))));
   await assertFails(getDocs(query(collection(as('u-x'), 'friends'), where('users', 'array-contains', 'u-a'))));
+});
+
+// ── usernames (ON4, batch 18; jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20): the @username a friend is added by.
+// usernames/{handle} = {uid, at}; the id is the username, 3 to 20 of a-z, 0-9 and underscore. Written, NOT RUN here (no emulator in the
+// build sandbox); gate 428's TC-ON4-09 checks the rules TEXT and its other lines drive the app against a stand-in that models these rules.
+test('usernames: a handle is claimed once, under your own uid, in the app\'s shape; only its owner frees it; signed-in players read it', async () => {
+  await assertFails(setDoc(doc(as(null), 'usernames/kunal'), {uid: 'u-a', at: 1}));                          // signed out
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/kunal'), {uid: 'u-b', at: 1}));                         // a claim for another uid
+  await assertSucceeds(setDoc(doc(as('u-a'), 'usernames/kunal'), {uid: 'u-a', at: 1}));
+  await assertFails(setDoc(doc(as('u-b'), 'usernames/kunal'), {uid: 'u-b', at: 2}));                         // a second claim of a taken handle
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/kunal'), {uid: 'u-a', at: 3}));                         // even its owner cannot write it again
+  await assertFails(updateDoc(doc(as('u-a'), 'usernames/kunal'), {at: 4}));
+  await assertFails(updateDoc(doc(as('u-a'), 'usernames/kunal'), {uid: 'u-b'}));                             // or hand it to someone else
+  // the id is the username: 3 to 20 of a-z, 0-9 and underscore, small letters only
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/ab'), {uid: 'u-a', at: 1}));                            // two characters
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/abcdefghijklmnopqrstu'), {uid: 'u-a', at: 1}));         // twenty-one
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/Kunal'), {uid: 'u-a', at: 1}));                         // a capital
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/ku-nal'), {uid: 'u-a', at: 1}));                        // a hyphen
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/ku nal'), {uid: 'u-a', at: 1}));                        // a space
+  await assertSucceeds(setDoc(doc(as('u-a'), 'usernames/abc'), {uid: 'u-a', at: 1}));                        // three
+  await assertSucceeds(setDoc(doc(as('u-a'), 'usernames/abcdefghijklmnopqrst'), {uid: 'u-a', at: 1}));       // twenty
+  await assertSucceeds(setDoc(doc(as('u-a'), 'usernames/a_1'), {uid: 'u-a', at: 1}));
+  // the shape: uid and at, nothing else
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/extra'), {uid: 'u-a', at: 1, name: 'A'}));
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/noat'), {uid: 'u-a'}));
+  await assertFails(setDoc(doc(as('u-a'), 'usernames/badat'), {uid: 'u-a', at: 'now'}));
+  // the lookup: any signed-in player, by username or by account; nobody signed out
+  await assertSucceeds(getDoc(doc(as('u-b'), 'usernames/kunal')));
+  await assertSucceeds(getDoc(doc(as('u-b'), 'usernames/nobody')));                                         // a free username reads as not found
+  await assertSucceeds(getDocs(query(collection(as('u-b'), 'usernames'), where('uid', '==', 'u-a'))));
+  await assertSucceeds(getDocs(query(collection(as('u-b'), 'usernames'), where('uid', 'in', ['u-a', 'u-x']))));
+  await assertFails(getDoc(doc(as(null), 'usernames/kunal')));
+  await assertFails(getDocs(query(collection(as(null), 'usernames'), where('uid', '==', 'u-a'))));
+  // only its owner frees it, and then the next player may claim it
+  await assertFails(deleteDoc(doc(as('u-b'), 'usernames/kunal')));
+  await assertFails(deleteDoc(doc(as(null), 'usernames/kunal')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'usernames/kunal')));
+  await assertSucceeds(setDoc(doc(as('u-b'), 'usernames/kunal'), {uid: 'u-b', at: 5}));
+});
+// the three transactions index.html's handleClaim makes, with the same reads and writes in the same order
+test('usernames: the app\'s claim and rename are one transaction with users/{uid}.handle, and a rename onto a taken handle changes nothing', async () => {
+  const claim = (who, h) => { const db = as(who); return runTransaction(db, async (tx) => {
+    const uref = doc(db, 'users/' + who), href = doc(db, 'usernames/' + h);
+    const us = await tx.get(uref); const old = us.exists() ? us.data().handle : null;
+    const hs = await tx.get(href); const mine = hs.exists() && hs.data().uid === who;
+    let oref = null; if (old && old !== h) { const o = doc(db, 'usernames/' + old); const os = await tx.get(o); if (os.exists() && os.data().uid === who) oref = o; }
+    if (!mine) tx.set(href, {uid: who, at: 1});                 // a taken handle is written anyway here, so the RULES are what refuse it
+    if (oref) tx.delete(oref);
+    if (old !== h) tx.set(uref, {handle: h, updatedAt: 1}, {merge: true});
+  }); };
+  const has = async (p) => { let x = false; await seed(async (db) => { x = (await getDoc(doc(db, p))).exists(); }); return x; };
+  const handle = async (who) => { let h = null; await seed(async (db) => { const d = await getDoc(doc(db, 'users/' + who)); h = d.exists() ? d.data().handle : null; }); return h; };
+  await seed((db) => setDoc(doc(db, 'usernames/taken'), {uid: 'u-x', at: 1}));
+  // the first claim, on an account with no users document yet (the merge write creates it)
+  await assertSucceeds(claim('u-a', 'kunal'));
+  if (!(await has('usernames/kunal')) || (await handle('u-a')) !== 'kunal') throw new Error('the claim did not write both documents');
+  // an account whose users document already holds progress keeps it
+  await seed((db) => setDoc(doc(db, 'users/u-b'), {coachfree: 2, ctProgress: {a: '1'}}));
+  await assertSucceeds(claim('u-b', 'bee'));
+  // the rename: new created, old deleted, the account's handle moved - together
+  await assertSucceeds(claim('u-a', 'kunalm'));
+  if ((await has('usernames/kunal')) || !(await has('usernames/kunalm')) || (await handle('u-a')) !== 'kunalm') throw new Error('the rename did not free the old username');
+  // a rename onto a taken handle is refused as a whole: the old username is still his and the account still names it
+  await assertFails(claim('u-a', 'taken'));
+  if (!(await has('usernames/kunalm')) || (await handle('u-a')) !== 'kunalm') throw new Error('a refused rename changed something');
+  // the freed username can be claimed by another player
+  await assertSucceeds(claim('u-b', 'kunal'));
+  // account deletion's step: the owner finds his own username by uid and deletes it
+  const mine = await getDocs(query(collection(as('u-a'), 'usernames'), where('uid', '==', 'u-a')));
+  await assertSucceeds(Promise.all(mine.docs.map((d) => deleteDoc(d.ref))));
+  if (await has('usernames/kunalm')) throw new Error('the account\'s username was not freed');
 });
 
 // ── nearby (SEC-16)
