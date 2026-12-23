@@ -295,3 +295,4 @@
 401	400	raise	2026-12-23	557	build__1797783639411	RV60 (batch 18, B10): gate 485 - a game card's first numbers look like the guess they are	-	141c7cefdb4f
 402	401	raise	2026-12-23	557	build__1797783639411	PL14 (batch 18, B11): gate 488 - a game with no moves is called off, castling checks, threefold in time	-	564ce4f96ea7
 403	402	raise	2026-12-23	557	build__1797783639411	LY33 (batch 18, B13): gate 493 - the iPad's lesson board and Tactics' pieces fill their room	-	aa23afc5ea2b
+404	403	raise	2026-12-23	557	build__1797783639411	AC11 (batch 18, B2): gate 498 - progress is timed and backed up after every open, not only the first	-	3bdde243d7b0

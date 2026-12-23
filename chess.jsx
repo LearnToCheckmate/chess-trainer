@@ -898,7 +898,7 @@ async function ctDeviceWipe(opts){opts=opts||{};
   let idb=false;try{const db=await acctIdbOpen();if(db)idb=await new Promise(res=>{try{const tx=db.transaction(ACCT_IDB_OS,'readwrite');tx.objectStore(ACCT_IDB_OS).clear();tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);}catch(e){res(false);}});}catch(e){}
   const ks=ctDeviceWipeKeys();ks.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
   Object.keys(opts.set||{}).forEach(k=>{try{localStorage.setItem(k,opts.set[k]);}catch(e){}});
-  if(opts.freeze){try{localStorage.setItem=function(){};}catch(e){}}
+  if(opts.freeze){try{Storage.prototype.setItem=function(k,v){if(this!==window.localStorage&&STORE_OWN_SET)STORE_OWN_SET.call(this,k,v);};}catch(e){}}
   try{window.__ctLastWipe={keys:ks,idb,at:Date.now()};}catch(e){}
   return {keys:ks,idb};}
 // ── #550 SYN-03 and SYN-04 (accounts-devices check, 12 Nov, "Batch 10, serious first"): WHICH COPY WINS WHEN TWO DEVICES DISAGREE. The pull
@@ -908,6 +908,16 @@ async function ctDeviceWipe(opts){opts=opts||{};
 // start-up is not a change - and, for the two lists and the followed accounts, a per-item [addedAt, removedAt] pair (s), so a card solved on
 // one device stays gone on the other and a card made on either survives. It rides up inside ctProgress as one JSON string.
 const SYNC_META='ct_syncmeta';
+/* batch 18 AC11 (jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23): THE STORE'S OWN setItem, kept before the app wraps it. A property put on localStorage is an
+   ITEM in it (Object.defineProperty in every browser, an assignment by the letter of the standard), and an item is there again at the next open: the mark that said "wrapped" was
+   one, so from the second open on nothing was wrapped, and no change was timed, sent to the account or warned about when the phone was full. Nothing is put on a store any more:
+   the wrap sits on Storage.prototype, its mark on the page, and what the old builds left in the store is taken out (STORE_STRAYS). Gate 498 opens the app twice. */
+const STORE_OWN_SET=(()=>{try{return Storage.prototype.setItem;}catch(e){return null;}})();
+const rawSet=(k,v)=>{if(STORE_OWN_SET)STORE_OWN_SET.call(localStorage,k,v);else localStorage.setItem(k,v);};
+const STORE_STRAYS=['__ctPatched','setItem'];
+// a saved coach plan as it is read back: its own object when it already says when the swaps were last filled, so writing it again gives the same bytes. It used to put swapAt first, so
+// opening the app rewrote a plan in another order, and that counted as a change made here, now - newer than another phone's real one.
+const coachTierRead=(t)=>typeof t.swapAt==='number'?t:{...t,swapAt:Date.now()};
 // #550 SYN-06: the board look and eval settings that follow the account, with the value a fresh device writes at start-up (never a change)
 const SYNC_PREF_DEFAULT={ct_pieceSet:'classic',ct_depth:'0',ct_hideEval:'0',ct_evalgraph:'1',ct_sound:'1'};
 const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1};   // lists merged item by item (id = the position), removals kept as tombstones
@@ -931,6 +941,7 @@ function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle
 function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
   if(!(oldV==null&&syncIsDefault(k,newV)))m.t[k]=now;
   if(SYNC_SETS[k]){let a=[],b=[];try{a=JSON.parse(oldV||'[]');}catch(e){}try{b=JSON.parse(newV||'[]');}catch(e){}if(!Array.isArray(a))a=[];if(!Array.isArray(b))b=[];
+    if(a.length>1&&!b.length&&(k==='ct_mymistakes'||k==='ct_mybrilliancies'))return;   /* AC11: his own cards go one at a time. A list of several gone in one write is one that could not be read at start: not a removal, so the account gives it back */
     const A=new Set(a.map(x=>syncItemId(x,k))),B=new Set(b.map(x=>syncItemId(x,k)));const S=m.s[k]||(m.s[k]={});
     B.forEach(id=>{if(id&&!A.has(id)){const p=S[id]||[0,0];S[id]=[now,+p[1]||0];}});A.forEach(id=>{if(id&&!B.has(id)){const p=S[id]||[0,0];S[id]=[+p[0]||0,now];}});}
   syncMetaSave(m,raw);}
@@ -8003,7 +8014,7 @@ function AppMain(){
       case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
       case 'ct_coachstyle':if(v)setCoachStyle(v);break;
       case 'ct_coachtargets':if(Array.isArray(o))setCoachTargets(migSlate(o));break;
-      case 'ct_coachtier':if(o&&typeof o.cleared==='number'&&typeof o.swapsLeft==='number')setCoachTier({swapAt:Date.now(),...o});break;
+      case 'ct_coachtier':if(o&&typeof o.cleared==='number'&&typeof o.swapsLeft==='number')setCoachTier(coachTierRead(o));break;
       case 'ct_acctmine':if(o&&typeof o==='object')setAcctMine(o);break;
       case 'ct_pieceSet':if(v)setPieceSet(v);break;   // #550 SYN-06
       case 'ct_depth':setBoardDepth(v==='1');break;
@@ -8018,7 +8029,7 @@ function AppMain(){
     let dead=false,retry=null;
     syncLastPullRef.current=Date.now();
     C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
-      const raw=(()=>{try{return Storage.prototype.setItem.bind(localStorage);}catch(e){return (k,v)=>localStorage.setItem(k,v);}})();
+      const raw=rawSet;
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
       let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
       syncQuietRef.current=true;
@@ -8065,9 +8076,9 @@ function AppMain(){
       const again=()=>{if(!dead)setSyncTry(n=>n+1);};retry=setTimeout(again,20000);try{window.addEventListener('online',again,{once:true});}catch(e){}});
     return ()=>{dead=true;if(retry)clearTimeout(retry);};
   },[cloudUser,syncTry]);
-  // push on any progress-shaped localStorage write: patch setItem once
-  useEffect(()=>{try{const orig=localStorage.setItem.bind(localStorage);if(localStorage.__ctPatched)return;Object.defineProperty(localStorage,'__ctPatched',{value:true});
-    localStorage.setItem=(k,v)=>{const sk=SYNC_KEYS.indexOf(k)>=0;let old=null;if(sk){try{old=localStorage.getItem(k);}catch(e){}}try{orig(k,v);}catch(e){try{if(e&&(e.name==='QuotaExceededError'||e.code===22))storageWarnRef.current('full');}catch(_e){}throw e;}
+  // push on any progress-shaped localStorage write: wrap setItem once a page, at every open (AC11, see STORE_OWN_SET)
+  useEffect(()=>{try{STORE_STRAYS.forEach(k=>localStorage.removeItem(k));if(window.__ctStoreWrapped||!STORE_OWN_SET)return;window.__ctStoreWrapped=true;const orig=rawSet;
+    Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);const sk=SYNC_KEYS.indexOf(k)>=0;let old=null;if(sk){try{old=localStorage.getItem(k);}catch(e){}}try{orig(k,v);}catch(e){try{if(e&&(e.name==='QuotaExceededError'||e.code===22))storageWarnRef.current('full');}catch(_e){}throw e;}
       if(!sk)return;try{if(!syncQuietRef.current&&old!==String(v)&&k!=='ct_accts')syncStamp(k,old,String(v),orig);}catch(e){}   /* #550 SYN-03: the time of this device's change */
       if(old===String(v))return;   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first) */
       try{syncPushRef.current();}catch(e){}};}catch(e){}},[]);
@@ -8520,7 +8531,7 @@ function AppMain(){
   const [coachPick,setCoachPick]=useState({side:'any',fm:'any',style:'any',kind:'any'});
   const [coachChooserOpen,setCoachChooserOpen]=useState(false);
   const [coachBrowseOpen,setCoachBrowseOpen]=useState(false);
-  const [coachTier,setCoachTier]=useState(()=>{try{const t=JSON.parse(localStorage.getItem('ct_coachtier')||'null');if(t&&typeof t.cleared==='number'&&typeof t.swapsLeft==='number')return {swapAt:Date.now(),...t};}catch(e){}return {cleared:0,swapsLeft:2,swapAt:Date.now()};});
+  const [coachTier,setCoachTier]=useState(()=>{try{const t=JSON.parse(localStorage.getItem('ct_coachtier')||'null');if(t&&typeof t.cleared==='number'&&typeof t.swapsLeft==='number')return coachTierRead(t);}catch(e){}return {cleared:0,swapsLeft:2,swapAt:Date.now()};});
   const coachTierRef=useRef(coachTier); coachTierRef.current=coachTier;
   const hintPrefsRef=useRef(null);
   const [learnPhase,setLearnPhase]=useState('demo');
