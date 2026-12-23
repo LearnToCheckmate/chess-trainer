@@ -1,7 +1,7 @@
-# The account: how two phones agree (AC12 and AC13, batch 18, #557)
+# The account: how two phones agree (AC12, AC13 and AC15, batch 18, #557)
 
-Read this before you change anything that is stored in the account. The same nine rules stand at the top of the merge code (chess.jsx, search "THE RULES OF THE ACCOUNT"); gate 498 holds the
-app to them, gates 441 and 473 hold the privacy page and signing out. Change a rule in all of these places together.
+Read this before you change anything that is stored in the account. The same eleven rules stand at the top of the merge code (chess.jsx, search "THE RULES OF THE ACCOUNT"); gate 498 holds the
+app to them, gate 530 to the last ones, gates 441 and 473 hold the privacy page and signing out. Change a rule in all of these places together.
 
 ## How it runs
 
@@ -22,7 +22,9 @@ minutes; and at once when the connection comes back, when he comes back to the a
 | 6 | **His level and opponent are not the game's.** A pull changes what he set (`ct_elo`, `ct_bot`); a game, on the board or kept, has its own (`gameLvl`, and the kept record). The welcome's answer on a new phone is a guess: it is not sent, and any level in the account stands over it. | A game against Rosa 900 became one against Viktor 2350; going back to a kept game wrote 900 over the 1250 he had reached. |
 | 7 | **What is on the screen in front of him waits** (`syncFrontRef`): the board settings while he is at a board, a list while its sheet is open. The account has the merged copy at once. The phone takes it when he leaves that screen by any way, comes back to the app, or opens it again. | The evaluation bar came or went and the board jumped; a row moved under his finger. |
 | 8 | **At most four backups start with nobody touching the app**, whatever asks for them. The next one waits for a touch, and goes up at the next opening in any case. | This one is for the loop nobody has found yet. |
-| 9 | **What he has earned is never lost by a merge.** Ticks, finished lessons and achievements are unions. Signing out with "Remove my data" sends what is still waiting first, and asks him if it cannot. | A tick or a lesson from the last seconds, or from a day offline, was gone for good. |
+| 9 | **What he has earned is never lost by a merge.** Ticks, finished lessons and achievements are unions; so are his "not mine" marks. Training goes lesson by lesson, by the later practice. A streak is the days of both phones in a row. The coach plan with more tiers cleared stands, with its openings. Signing out with "Remove my data" sends what is still waiting first, and asks him if it cannot. | A tick or a lesson from the last seconds, or from a day offline, was gone for good. A streak of 30 days became 1 through one puzzle on a phone without a line. |
+| 10 | **Two tabs have one store.** What one stores the other takes at once. When one clears the phone, the other starts again. | A mistake saved in one tab was dropped by the other. After Sign out in one, a tap in the other put his cards back on the phone, for the next player. |
+| 11 | **A deleted account stays deleted.** The page that has seen the account's document may change it and never make it again. The app signs him out there and offers to remove what is left. | A second device, still open, wrote all of it back. |
 
 ## What was tried (23 Dec 2026)
 
@@ -46,6 +48,8 @@ nothing the new app did is undone. What he can see on the phone with the old app
 - What comes down in the middle of a game there still changes its opponent, its pieces and its evaluation bar. That is the old app's own fault, and this one cannot help it.
 - His ticks in Tactics & Strategy made there are not in the account until that phone has the new app. The account's own are left alone.
 - After its first opening #556 gives a change no time (AC11), so where both phones changed the same setting, this one's stands.
+- What rule 9 merges part by part the old app still takes whole, so a mark or a day of the streak can be missing there. This phone has it, and the account has it back at its next opening.
+- An account deleted on this phone is written back by an old app that is still open and signed in, until its sign-in runs out.
 
 Not tried: #556 with a change of its own on the way at the same moment. In the tool its first-opening wrap does not take hold; in a browser it does.
 

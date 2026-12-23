@@ -222,7 +222,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       tourWatch:function(id,cb){ return this._tourWatch ? this._tourWatch(id,cb) : this._lateWatch('_tourWatch',[id,cb]); },
       tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : this._late('_tourJoin',[id,p]); },
       tourUpdate:function(id,patch){ return this._tourUpdate ? this._tourUpdate(id,patch) : Promise.resolve(); },
-      deleteAccount:function(){ return this._deleteAccount ? this._deleteAccount() : this._late('_deleteAccount',[]); },
+      /* batch 18 AC15: while this device deletes the account nothing of it is read or written here (_holding): a backup on its way would have made the document again. It ends when nothing was
+         deleted, or not all; not when only the sign-in account is left ('requires-recent-login'), for the document is gone by then. */
+      deleteAccount:function(){ var C=this; C._holding=true; return (C._deleteAccount ? C._deleteAccount() : C._late('_deleteAccount',[])).catch(function(e){ if(!(e&&e.code==='auth/requires-recent-login')) C._holding=false; throw e; }); },
+      onGone:function(cb){ this._goneCb=cb; },   /* AC15: called when a write finds the account's document gone: it was deleted on another device */
       idToken:function(){ return this._idToken ? this._idToken() : this._late('_idToken',[]).catch(function(){ return null; }); },
       /* #554 item 99 (jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): a feedback note to
          Firestore feedback/{id} and its picture to Storage feedback/{uid}/{id}.png|svg, for a signed-in player. chess.jsx calls this only when its
@@ -245,7 +248,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
     function cloudRun(appMod, authMod, storeMod, fnMod){
     const { initializeApp } = appMod;
     const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, reauthenticateWithPopup, deleteUser } = authMod;
-    const { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, query, where } = storeMod;
+    const { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, writeBatch, FieldPath, query, where } = storeMod;
     const { getFunctions, httpsCallable } = fnMod;
     const cfg = {
       apiKey:"AIzaSyA_Z2O3L7I1QAHZmTdCwpUUpIG2z5Ck_QM",
@@ -311,8 +314,19 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           try{ const st=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js");   /* loaded only when a note is sent, so the app's load and sign-in never wait on it */
             await st.uploadBytes(st.ref(st.getStorage(app),p),file,{contentType:file.type}); path=p; }catch(e){ path=null; } }
         await setDoc(doc(db,'feedback',id),C.fbDoc(u.uid,d,path)); return id; };
-      C._load    = async function(){ const u=auth.currentUser; if(!u) return null; const snap=await getDoc(doc(db,'users',u.uid)); return snap.exists()?snap.data():null; };
-      C._save    = async function(d){ const u=auth.currentUser; if(!u) return; await setDoc(doc(db,'users',u.uid), Object.assign({}, d, {updatedAt:Date.now()}), {merge:true}); };
+      /* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): A DELETED ACCOUNT STAYS DELETED. A write with merge makes the document when it is not there, so a second device,
+         still open and signed in after Delete account, wrote all his progress back. Once this page has seen the account's document a write may only change it: an update, which the server refuses for a
+         document that is not there ('not-found'). ctProgress and hintprefs go name by name, so the other names stay, as they do with merge. The solved puzzles are too many for that: they go
+         with merge as before, in one batch behind a small update, and are refused with it. */
+      let seenDoc='';
+      const mine = async function(u,v){ if(C._holding) return; const ref=doc(db,'users',u.uid);
+        if(seenDoc!==u.uid||typeof FieldPath!=='function'){ await setDoc(ref, v, {merge:true}); seenDoc=u.uid; return; }
+        try{ if(v.pz){ const b=writeBatch(db); b.update(ref, {updatedAt:v.updatedAt}); b.set(ref, v, {merge:true}); await b.commit(); return; }
+          const a=[]; Object.keys(v).forEach(function(k){ const x=v[k]; if(k==='ctProgress'||k==='hintprefs') Object.keys(x||{}).forEach(function(j){ a.push(new FieldPath(k,j), x[j]); }); else a.push(new FieldPath(k), x); });
+          await updateDoc.apply(null, [ref].concat(a));
+        }catch(e){ if(e&&e.code==='not-found'&&C._goneCb){ try{ C._goneCb(); }catch(e2){} } throw e; } };
+      C._load    = async function(){ if(C._holding) throw new Error('deleting'); const u=auth.currentUser; if(!u) return null; const snap=await getDoc(doc(db,'users',u.uid)); if(!snap.exists()) return null; seenDoc=u.uid; return snap.data(); };
+      C._save    = async function(d){ const u=auth.currentUser; if(!u) return; await mine(u, Object.assign({}, d, {updatedAt:Date.now()})); };
       let _gu=null;
       /* #550 SEC-04: game codes come from crypto.getRandomValues, not Math.random, and creating a game can never overwrite one -
          firestore.rules treats a write to an existing code as an UPDATE, which only that game's players may make - so a clash is
@@ -327,7 +341,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const _live = tc && tc.kind!=='corr' && tc.init;
         code=await _createFresh(function(cd){ const data={code:cd,status:'waiting',moves:[],result:null,chat:[],tc:tc||null,clk:_live?{w:tc.init*1000,b:tc.init*1000}:null,createdAt:now,updatedAt:now,moveAt:now};
           data[color==='b'?'b':'w']=me; return data; });
-        try{ await setDoc(doc(db,'users',u.uid), {games:arrayUnion(code), updatedAt:now}, {merge:true}); }catch(e){}
+        try{ await mine(u, {games:arrayUnion(code), updatedAt:now}); }catch(e){}
         return {id:code,code:code}; };
       C._gameJoin = async function(code, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');
         code=String(code||'').trim().toUpperCase(); const ref=doc(db,'games',code); let snap;
@@ -337,7 +351,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(!snap.exists()) throw new Error('notfound'); const g=snap.data();
         const me={uid:u.uid,name:u.displayName||'Player',photo:u.photoURL||''};
         if(meta&&typeof meta.rating==='number'){me.rating=Math.round(meta.rating);me.rgames=Math.max(0,Math.round(meta.rgames||0));}
-        const remember=async function(){ try{ await setDoc(doc(db,'users',u.uid), {games:arrayUnion(code), updatedAt:Date.now()}, {merge:true}); }catch(e){} };
+        const remember=async function(){ try{ await mine(u, {games:arrayUnion(code), updatedAt:Date.now()}); }catch(e){} };
         if(g.w&&g.w.uid===u.uid){ await remember(); return {id:code,color:'w'}; }
         if(g.b&&g.b.uid===u.uid){ await remember(); return {id:code,color:'b'}; }
         const free=g.w?(g.b?null:'b'):'w'; if(!free) throw new Error('full');
@@ -405,7 +419,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const iAmWhite=Math.random()<0.5; const w=iAmWhite?meU:otherU; const b=iAmWhite?otherU:meU;
         const live=tc&&tc.kind!=='corr'&&tc.init;
         const code=await _createFresh(function(cd){ return {code:cd,status:'active',moves:[],result:null,chat:[],tc:tc||null,clk:live?{w:tc.init*1000,b:tc.init*1000}:null,createdAt:now,updatedAt:now,moveAt:now,w:w,b:b}; });
-        try{ await setDoc(doc(db,'users',meU.uid), {games:arrayUnion(code), updatedAt:now}, {merge:true}); }catch(e){}
+        try{ await mine(meU, {games:arrayUnion(code), updatedAt:now}); }catch(e){}
         return {code:code, color:iAmWhite?'w':'b'};
       }
       C._mmCancel = function(){ const u=auth.currentUser; if(_mmu){ try{_mmu();}catch(e){} _mmu=null; } if(u){ deleteDoc(doc(db,'mm',u.uid)).catch(function(){}); } };
@@ -427,7 +441,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           if(e&&e.status==='matched'&&e.gameId){ const gid=e.gameId; if(_mmu){ try{_mmu();}catch(e2){} _mmu=null; } deleteDoc(doc(db,'mm',u.uid)).catch(function(){});
             getDoc(doc(db,'games',gid)).then(function(gs){ const gd=gs.exists()?gs.data():null; let color='b'; if(gd){ if(gd.w&&gd.w.uid===u.uid)color='w'; else if(gd.b&&gd.b.uid===u.uid)color='b'; }
               /* #550 SEC-06: a gameId handed over in the queue is followed only when that game seats this player (rules also check it) */
-              if(!gd||!((gd.w&&gd.w.uid===u.uid)||(gd.b&&gd.b.uid===u.uid))) return; try{ setDoc(doc(db,'users',u.uid), {games:arrayUnion(gid), updatedAt:Date.now()}, {merge:true}); }catch(e3){} if(typeof cb==='function') cb({id:gid,color:color}); }).catch(function(){ if(typeof cb==='function') cb({id:gid,color:'b'}); });
+              if(!gd||!((gd.w&&gd.w.uid===u.uid)||(gd.b&&gd.b.uid===u.uid))) return; mine(u, {games:arrayUnion(gid), updatedAt:Date.now()}).catch(function(){}); if(typeof cb==='function') cb({id:gid,color:color}); }).catch(function(){ if(typeof cb==='function') cb({id:gid,color:'b'}); });
           }
         }, function(){});
         return {waiting:true};

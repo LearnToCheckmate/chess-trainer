@@ -3443,6 +3443,16 @@ As a player who wants to leave, one tap in the menu brings me to the question, a
 - Until the app knows whether I have a subscription it says that it is checking. A Pro I was given has nothing to cancel. (TC-AC14f, TC-AC14g)
 - The page's steps use the names I see in the app. (TC-AC14i)
 - Signed in, no message tells me to sign in. (TC-AC14j, TC-AC14k)
+### US-R343 Two phones, or two tabs, never lose each other's part
+*Added in batch 18 (#557, builder seat B2), jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23 (AC15), from the run's play and account reader (PA11, PA12, PA14, PA16, PA21). Until then some values were taken whole from the phone that changed them last, two tabs each wrote their own copy over the other's, and a device that was still open wrote a deleted account back.*
+As a player with two phones, or with the app open twice, whatever I did on one of them is still there afterwards.
+- The accounts I marked "not mine" keep their mark, whichever phone I marked them on, and an account I have not answered about yet is asked about on each phone and feeds no drill. (TC-AC15a, TC-AC15e, TC-AC15f)
+- The coach plan with more tiers cleared stands, with its openings; a lesson's training is the later one; a streak is the days of both phones. (TC-AC15b, TC-AC15c, TC-AC15d)
+- A friend whose chess.com name has a hyphen is found when I type it that way. (TC-AC15g)
+- Colours and a style I pick without a connection stay, and reach my account later. (TC-AC15h, TC-AC15i)
+- A mistake, a solved puzzle or a pasted game saved in one tab is in the other at once, and nothing drops it. (TC-AC15j)
+- When I sign out in one tab and remove my data, the other tab starts again and puts nothing back. (TC-AC15k)
+- When I delete my account on one device, another one that is still open writes nothing back, signs me out, tells me, and offers to remove what is left on it. (TC-AC15l, TC-AC15m, TC-AC15n, TC-AC15o)
 ### US-R297 An opening is named only once the game has reached it
 *Added in batch 18 (#557, builder seat B10), jobs/an-opening-is-named-only-once-it-is-reached-2026-12-23 (PL13): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's finding A2-04 - "The line above the board names an opening only when the game has reached the position that defines it ... Before that it shows the family name or nothing." Until then the name was that of the first lesson sharing four half-moves with the game: a Petrov read "Stafford Gambit: Mating Trap", and 3.Be2 still "Italian Game". The names now come from the 3,865 line opening list, by position, in the lessons' own words; the five trap lessons are named where their line sets the trap.*
 As a player, the name I read over the board, or in my game's review, is the opening I am in, and never one I have not reached.
