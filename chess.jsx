@@ -4388,12 +4388,16 @@ function revBack(v,side){if(!(Math.abs(v)>=90000))return v;const s=v>0?1:-1;if(M
 /* what each move is graded on: P[i] {bf,af,w2,b,alt} - the score before it and after it, the second line, the best and the second-best move - from the
    review's numbers n {evW,ev2W,bU,aU} and its second look `ag`; F[i] says the move was the only legal one */
 function revPairs(res,n,ag){
-  const N=res.plies.length,F=res.plies.map((p,i)=>{try{return getLegal(res.positions[i]).length===1;}catch(e){return false;}}),ev=n.evW.slice(),turn=(i)=>res.positions[i].turn;
-  for(let i=N-1;i>=0;i--)if(F[i]&&typeof ev[i+1]==='number')ev[i]=revBack(ev[i+1],turn(i));
-  const P=res.plies.map((p,i)=>({bf:ev[i],af:ev[i+1],w2:F[i]||!n.ev2W?null:n.ev2W[i],b:F[i]?_moveU(p.move):(n.bU?n.bU[i]:null),alt:n.aU?n.aU[i]:null}));
-  for(let i=0;i+1<N;i++){if(F[i]||!F[i+1]||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
-    const x=P[i],me=turn(i),v=revBack(x.af,me),u=_moveU(res.plies[i].move);if(!((me==='w'?v-x.bf:x.bf-v)>=REV_FORCED))continue;
-    if(x.b!==u){x.w2=x.bf;x.alt=x.b;}x.bf=v;x.b=u;}
+  const N=res.plies.length,F=res.plies.map((p,i)=>{try{return getLegal(res.positions[i]).length===1;}catch(e){return false;}}),turn=(i)=>res.positions[i].turn;
+  /* ev: a position's score as the move into it is graded on; via: as a FORCED move into it reads it - better when the check played there holds, so a run of checks
+     that each leave one reply carries its score back through all of them, and the free move before the run keeps the score it had */
+  const ev=n.evW.slice(),via=n.evW.slice(),held=new Array(N).fill(false);
+  for(let i=N-1;i>=0;i--){if(typeof via[i+1]!=='number')continue;
+    if(F[i]){ev[i]=via[i]=revBack(via[i+1],turn(i));continue;}
+    if(!F[i+1]||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
+    const me=turn(i),v=revBack(ev[i+1],me);if((me==='w'?v-ev[i]:ev[i]-v)>=REV_FORCED){via[i]=v;held[i]=true;}}
+  const P=res.plies.map((p,i)=>{const b=n.bU?n.bU[i]:null,u=(F[i]||held[i])?_moveU(p.move):b,o=held[i]&&b!==u;
+    const x={bf:held[i]?via[i]:ev[i],af:F[i]?via[i+1]:ev[i+1],w2:F[i]||!n.ev2W?null:o?ev[i]:n.ev2W[i],b:u,alt:o?b:(n.aU?n.aU[i]:null)};if(held[i])x.held=true;return x;});
   if(ag&&ag.p&&Array.isArray(ag.i))for(const i of ag.i){const r=revAfter(F,N,i),a=ag.p[i],b=ag.p[r],over=revOver(res.positions[r]);if(!a||!P[i]||(!b&&!over))continue;
     let v=over?ev[r]:b[0];const fm=[];for(let k=r-1;k>i;k--){const w=revBack(v,turn(k));P[k].bf=w;P[k].af=v;fm.unshift(_moveU(res.plies[k].move));v=w;}
     P[i]={bf:a[0],af:v,w2:a[1],b:a[2],alt:a[3],deep:true,pv:a[4]||null,pv1:fm.concat(b&&b[4]||[])};}
@@ -4402,6 +4406,19 @@ function revPairs(res,n,ag){
 /* the position whose score stands for "after move i": the next one, or the first after it that is not forced */
 function revAfter(F,N,i){let r=i+1;while(r<N&&F[r])r++;return r;}
 const revOver=(pos)=>{try{const s=getStatus(pos);return s==='checkmate'||s==='stalemate';}catch(e){return false;}};
+/* STEP 1 ON THE SCREEN: the only moves from a position on (up to 8) and the position after them - null where there is a choice, or where the only move ends the
+   game. Review's live readings (the three cards, the bar's first reading, the engine's line) are read there and the moves put in front, so the number on screen
+   is one number before and after a forced move, whichever way it is stepped over; onlyBack counts a mate from the position on screen. */
+function onlyMoves(pos){const mv=[];let g=pos;for(let k=0;k<8;k++){let l=[];try{l=getLegal(g);}catch(e){break;}if(l.length!==1)break;const nx=makeMove(g,l[0]);if(revOver(nx))break;mv.push(l[0]);g=nx;}
+  return mv.length?{mv,pos:g,fen:toFEN(g),turn:pos.turn}:null;}
+function onlyBack(m,fw){if(m==null||!fw||Math.abs(m)<1)return m;const own=(m>0)===(fw.turn==='w');return m+(m>0?1:-1)*(own?Math.ceil(fw.mv.length/2):Math.floor(fw.mv.length/2));}
+/* the engine's line from position i (L: a line a position), read past a run of forced moves: those moves, then the line of the position after them - the score
+   that is carried back belongs to that line and not to the one the search before the forced move gave */
+function revLineAt(res,X,L,i){if(!(i<X.N&&X.F[i]))return L[i]||null;const r=revAfter(X.F,X.N,i),m=[];for(let k=i;k<r;k++)m.push(_moveU(res.plies[k].move));return L[r]?m.concat(L[r]):m;}
+/* the move that holds, first among the three cards of the position it was played from, when the quicker search there scores its own best REV_FORCED centipawns or
+   more under it: h {cpW,pv} is the review's carried score and line, got the search's rows (scores from the mover's side) */
+function holdFirst(got,h,turn){const v=(turn==='w'?1:-1)*h.cpW,c=got[0],cv=c.mate!=null?(c.mate>0?1:-1)*100000:c.cp;if(!(v-cv>=REV_FORCED))return got;const M=Math.abs(v)>=90000;
+  return [{pv:h.pv.slice(0,6),cp:M?null:v,mate:M?(v>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(v))/100)):null},...got.filter(r=>r.pv[0]!==h.pv[0])].slice(0,3);}
 /* one move's grade, from its own two scores (X, revPairs) and what the move before it cost on ITS two (gradeHist reads that) */
 function revGradePly(res,X,i,wantMiss,q,okOverride,rule,more){
   const x=X.P[i],y=X.P[i-1],ev={},bu={};ev[i]=x.bf;if(y){ev[i-1]=y.bf;ev[i]=y.af;bu[i-1]=y.b;}
@@ -8183,7 +8200,7 @@ function AppMain(){
   const [askLog,setAskLog]=useState(()=>{try{const o=JSON.parse(localStorage.getItem('ct_askwhy')||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}});
   useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);
   const [revLines,setRevLines]=useState(null);const [revLineSel,setRevLineSel]=useState(null);const [revGradeOpen,setRevGradeOpen]=useState(()=>{try{return localStorage.getItem('ct_revgrade')==='1';}catch(e){return false;}});useEffect(()=>{try{localStorage.setItem('ct_revgrade',revGradeOpen?'1':'0');}catch(e){}},[revGradeOpen]);   /* #554 q19 C: the grade-and-explanation sheet, kept as he left it (open or closed) from one review to the next */
-  const bestLinesRef=useRef(null);const revLinesCacheRef=useRef({});       // {txt, cp, line} for the current ply
+  const bestLinesRef=useRef(null);const revLinesCacheRef=useRef({});const revLinesRawRef=useRef({});const engRawRef=useRef({});   /* RV52: a search's own answer by the position it read, shared by a forced position and the one after it */       // {txt, cp, line} for the current ply
   const engCacheRef=useRef({});                    // fen -> {txt,cp,line}, so stepping back and forth never re-runs the engine
   const bestLineTokenRef=useRef(0);
   const [slideFromHide,setSlideFromHide]=useState(false);
@@ -10575,7 +10592,8 @@ function AppMain(){
         if(need.length){const got=await run(need);for(const k of need){const r=got[k];if(r&&r.ok&&(r.mate!=null||r.cp!=null)){const v=revStoreOf(res.positions[k],r);kp[k]=[v.cpW,v.cp2W,v.bm,v.alt,v.pv];}}}
         _ag={i:ask.i,p:kp};_prs0=null;{const F=_prs().F;for(const i of ask.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++)_grC[k]=undefined;}/* the slips, a forced reply between, and the next move (it reads what the slip cost) are graded again; the rest keep theirs */_eng.again={slips:ask.i.length,positions:ask.p.length,searched:need.length};return need.length;};
       /* the lines a slip's sheet and threat are read from: its own second look's when it had one */
-      const _preL=(i)=>{const x=_prs().P[i];return x.deep?x.pv:pvU[i];},_postL=(i)=>{const x=_prs().P[i];return x.deep?x.pv1:pvU[i+1];},_repU=(i)=>{const x=_prs().P[i];return x.deep?((x.pv1&&x.pv1[0])||null):bU[i+1];};
+      const _postL=(i)=>{const X=_prs(),x=X.P[i];return x.deep?x.pv1:revLineAt(res,X,pvU,i+1);},_preL=(i)=>{const X=_prs(),x=X.P[i];return x.deep?x.pv:x.held?[x.b].concat(_postL(i)||[]):revLineAt(res,X,pvU,i);},
+        _repU=(i)=>{const X=_prs(),x=X.P[i];return x.deep?((x.pv1&&x.pv1[0])||null):X.F[i+1]?_moveU(res.plies[i+1].move):bU[i+1];};
       const _qStep=async(kept,grp)=>{if(_lv<=0)return false;const want=revQ16Want(N,_gr);const st={want:want.length,quick:0,kept:0,searched:0,none:0};_eng.q16=st;if(!want.length)return false;
         let Q=null;try{Q=revQuickOf(evalCacheAll()[_ckOf(0)],N,res.positions);}catch(e){Q=null;}
         let fresh=false;
@@ -10818,7 +10836,7 @@ function AppMain(){
           if(_new&&!_anaStop.on){const c=evalCacheGet(_ck);if(c)evalCacheSet(_ck,{...c,d2U});}}
       }catch(e){if(e&&e.ctStop)throw e;}
       poolClose();
-      for(let i=0;i<N;i++)out.push(_gr(i));
+      for(let i=0;i<N;i++){const g=_gr(i),x=_prs().P[i];out.push(x.held&&!x.deep?{...g,hold:{cpW:x.bf,pv:(_preL(i)||[]).slice(0,16)}}:g);}   /* RV52: hold - the move that holds, for the three cards of the position before it */
       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
       /* #555 B2y (gate 147 TC-R439): the sheets are built six plies to a task - each sheet plays three engine lines of up to 16 plies (about
          30 ms a ply at 4x), so a whole game in one go was a second-long task on the page thread at the review's end. The yield is a
@@ -12531,13 +12549,12 @@ function AppMain(){
     let legal=[];try{legal=getLegal(pos);}catch(e){}
     const fen=toFEN(pos);
     if(!legal.length){let over='';try{const st=getStatus(pos);/* #555 jobs/the-finished-games-line-card-box-could-show-the-result (his pick A, q140): the result and how it ended, read off the position itself */if(st==='checkmate')over=(pos.turn==='w'?'Checkmate. Black wins, 0-1':'Checkmate. White wins, 1-0');else if(st==='stalemate')over='Stalemate. Draw, 1/2-1/2';/* #555 B2, his Desk pick C on q11 (docs/run-answers build__1796689671409-q11-answer): the checkmate line's shape, '<how it ended>. <result in words>, <score>' */}catch(e){}setRevLines({fen,rows:[],over});return;}   /* #554 item 63 (seat B5): a finished game has no lines, so say so ('No moves here: the game is over.') - this was null, which the cards read as 'the engine is finding it' for ever at a mate (gate 26 waited out its 15 s at rev-last-engine at every geometry) */const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
-    let dead=false;setRevLines({fen,rows:null});
-    if(!bestLinesRef.current)bestLinesRef.current=makeBestLines();
-    bestLinesRef.current.ask(fen,(rows)=>{if(dead)return;if(!rows){setRevLines({fen,rows:[],failed:true});return;}
-      const sgn=pos.turn==='w'?1:-1;const no=Math.floor((((pos&&Array.isArray(pos.history))?pos.history.length:ply)+((review&&review.plyBase)||0))/2)+1;
+    const fw=onlyMoves(pos),ask=fw?fw.fen:fen;   /* RV52: a position with one legal move shows that move and what comes after it, on the score after it */
+    const build=(pos,fen,fw,got)=>{const rows=fw?[{...got[0],pv:fw.mv.map(_moveU).concat(got[0].pv).slice(0,6)}]:got;
+      const sgn=(fw?fw.pos:pos).turn==='w'?1:-1;const no=Math.floor((((pos&&Array.isArray(pos.history))?pos.history.length:ply)+((review&&review.plyBase)||0))/2)+1;
       const cards=[];
       for(const r of rows){try{
-        const mW=r.mate!=null?mateW(r.mate,sgn):null;const cpW=mW!=null?(mW>0?99:-99):(r.cp!=null?sgn*r.cp/100:null);
+        const mW=r.mate!=null?onlyBack(mateW(r.mate,sgn),fw):null;const cpW=mW!=null?(mW>0?99:-99):(r.cp!=null?sgn*r.cp/100:null);
         const txt=mW!=null?mateLbl(mW):(cpW==null?'':((cpW>0?'+':'')+cpW.toFixed(1)));
         const moves=[],states=[pos],sans=[];let g=pos,num=no,first=true;
         for(const u of r.pv){const mv=uciToMove(g,u);if(!mv)break;const san=toSAN(g,mv,applyMove(g.board,mv));const wt=g.turn==='w';
@@ -12548,7 +12565,13 @@ function AppMain(){
         const idea=(n0&&n0.why?(bare(n0.san)+' '+n0.why+'. '):'')+(evalWords(cpW)?evalWords(cpW)+'.':'');
         cards.push({pv:r.pv.slice(0,moves.length),moves,states,sans,txt,cpW,idea:idea.trim(),notes:notes.map(x=>(x.why?(x.san+' '+x.why):x.san))});
       }catch(e){}}
-      const v={fen,rows:cards};revLinesCacheRef.current[fen]=v;setRevLines(v);});
+      return {fen,rows:cards};};
+    const give=(got)=>{const put=(p,j)=>{const k=toFEN(p),f=onlyMoves(p),h=!f&&review.analysis&&review.analysis[j]&&review.analysis[j].hold;if((f?f.fen:k)!==ask)return null;return revLinesCacheRef.current[k]=build(p,k,f,h?holdFirst(got,h,p.turn):got);};   /* and the cards of the game's positions this answer also stands for, either side of the forced move */
+      const v=put(pos,ply);for(let j=ply-1;j>=0&&put(review.positions[j],j);j--);for(let j=ply+1;j<review.positions.length&&put(review.positions[j],j);j++);setRevLines(v);};
+    const raw=revLinesRawRef.current[ask];if(raw){give(raw);return;}
+    let dead=false;setRevLines({fen,rows:null});
+    if(!bestLinesRef.current)bestLinesRef.current=makeBestLines();
+    bestLinesRef.current.ask(ask,(rows)=>{if(dead)return;if(!rows){setRevLines({fen,rows:[],failed:true});return;}revLinesRawRef.current[ask]=rows;give(rows);});
     return()=>{dead=true;};
   },[engOn,revStream,landRev,inReview,anaMode,review,ply]);   /* landRev (#557, found by LY29's pictures): sideways the ask waits for the summary to give way to the moves, and nothing asked again at the start position - the three cards stayed pending until the first step */
   useEffect(()=>()=>{try{if(bestLinesRef.current)bestLinesRef.current.close();}catch(e){}},[]);
@@ -12656,9 +12679,12 @@ function AppMain(){
       if(dead)return;
       if(!ok){setEngLine({txt,cp:ev,line:ctOffline()?'Stockfish is not loaded (offline)':'Stockfish is not loaded yet'});return;}   /* #550 ERR-02 */
       let _lcp=null,_lmate=null;
-      const _sgn=((fen.split(' ')[1]||'w')==='w')?1:-1;
-      let _lok=false;
-      const pv=await sfBestLine(fen,900,((sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){_lmate=mateW(sc.mate,_sgn);_lcp=null;}else if(sc.cp!=null){_lcp=_sgn*sc.cp;_lmate=null;}}),((ok)=>{_lok=ok;}),_ed); /* #549 item (26): searched to the review's own depth (16, DCAP), and `ok` read - a line from a search that never reached its bestmove (the 20 s guard) is a search not finished, not an answer */ /* #375: read the engine's mate score in the moves view too, and through mateW so "mate 0" (a mated side to move) does not read as the other side winning */
+      const fw=onlyMoves(pos),_sf=fw?fw.fen:fen,_rk=_sf+'|d'+_ed,_raw=engRawRef.current[_rk];   /* RV52: a position with one legal move is read after it, and that answer serves both */
+      const _sgn=((_sf.split(' ')[1]||'w')==='w')?1:-1;
+      let _lok=false,pv=null;
+      if(_raw){pv=_raw.pv;_lcp=_raw.cp;_lmate=_raw.mate;_lok=true;}else pv=await sfBestLine(_sf,900,((sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){_lmate=mateW(sc.mate,_sgn);_lcp=null;}else if(sc.cp!=null){_lcp=_sgn*sc.cp;_lmate=null;}}),((ok)=>{_lok=ok;}),_ed); /* #549 item (26): searched to the review's own depth (16, DCAP), and `ok` read - a line from a search that never reached its bestmove (the 20 s guard) is a search not finished, not an answer */ /* #375: read the engine's mate score in the moves view too, and through mateW so "mate 0" (a mated side to move) does not read as the other side winning */
+      if(_lok&&pv&&pv.length)engRawRef.current[_rk]={pv,cp:_lcp,mate:_lmate};
+      if(fw){if(pv&&pv.length)pv=fw.mv.map(_moveU).concat(pv);_lmate=onlyBack(_lmate,fw);}
       if(dead)return;
       let line='';
       try{let g=pos,n=0,num=Math.floor((((pos&&Array.isArray(pos.history))?pos.history.length:ply)+((review&&review.plyBase)||0))/2)+1 /* #547 item (171): numbered from the position ANALYSED, not the review ply - on the analysis board pos is the game you have moved on, so the number drifted a full move every two plies */,first=true;
@@ -12826,7 +12852,8 @@ function AppMain(){
      position after the player's own move (the computer thinking) has no reading: it is drawn on the line between the readings either side,
      and the newest one holds the last reading until the next arrives. #550's antagonist A measured the first version filling those points
      with the static material count instead: a 1.6-pawn sawtooth on a quiet game, every other point a different instrument. */
-  const sfHit=(sfEval&&sfEval.fen===dispFen)?sfEval:null;
+  const _fw=useMemo(()=>inReview?onlyMoves(boardGame):null,[dispFen,inReview]);const _evFen=_fw?_fw.fen:dispFen;   /* RV52: a position with one legal move is read after it */
+  const sfHit=(sfEval&&sfEval.fen===_evFen)?((_fw&&sfEval.mate!=null)?{...sfEval,mate:onlyBack(sfEval.mate,_fw)}:sfEval):null;
   /* #553 (flags/amber-553-drill-bar-before-after): the drill bar's two positions - the card's own (before) and the one his last move on
      it made (after) - and which of them the main worker reads next: the card first, while he thinks, then his move's. */
   let _drNavEl=null;   /* batch 18 LY24: the drill's Previous card, count and Next card, built by the top row's code and drawn in the count row under the buttons (both in this render, the top row first) */
@@ -12845,7 +12872,8 @@ function AppMain(){
   // They used to come from two different searches at two different depths and disagreed on screen.
   const _engBar=(inReview&&engOn&&engLine&&engLine.cp!=null&&engLine.txt)?engLine:null;
   /* #555 B3 (jobs/the-eval-bar-and-the-best-line-card-disagree-at-the-same-position-2026-12-04): the bar's number and fill are CARD 1's score wherever card 1 exists for the position on screen (they were two engine reads, up to 0.5 apart); where no card exists the source is what it was. */
-  const _c1=(inReview&&!anaMode&&revLines&&revLines.fen===dispFen&&revLines.rows&&revLines.rows[0]&&revLines.rows[0].txt&&revLines.rows[0].cpW!=null)?revLines.rows[0]:null;
+  const _rl=(!inReview||anaMode||!revLines)?null:revLines.fen===dispFen?revLines:revLinesCacheRef.current[dispFen];   /* RV52: an answer already held is read in the frame the move is, not one frame later, so the bar does not blink on its way over a forced move */
+  const _c1=(_rl&&_rl.rows&&_rl.rows[0]&&_rl.rows[0].txt&&_rl.rows[0].cpW!=null)?_rl.rows[0]:null;
   const evalNow=_c1?(Math.abs(_c1.cpW)>=99?(_c1.cpW>0?10:-10):_c1.cpW):_engBar?Math.max(-99,Math.min(99,_engBar.cp)):(sfBar?(sfBar.mate!=null?(sfBar.mate>0?10:-10):sfBar.cp/100):evalFallback);
   /* #489 (jobs/review-mate-label-not-plus9-9, the remainder item (1) the job names): THE STORED-ANALYSIS
      PATH CLAMPED A FORCED MATE TO "+9.9". review.analysis[].evalAfter is already clamped to +-99 pawns where
@@ -12909,7 +12937,7 @@ function AppMain(){
     const _drillEv=mode==='puzzle'&&mistakeMode&&!inReview;
     const showEval=inReview?(ply>0):(_drillEv?!!_drEvFen:(mode==='play'&&opponent==='computer'&&!playSetup));
     if(!showEval)return;
-    const _fen=_drillEv?_drEvFen:dispFen;
+    const _fen=_drillEv?_drEvFen:_evFen;   /* RV52: _evFen is dispFen but for a forced position in Review */
     const w=sfRef.current; if(!w||!sfReady)return;
     if(!inReview&&mode==='play'&&opponent==='computer'&&game.turn!==pColor)return; // opponent is thinking on the single worker
     const cancel=stopIdle(w,S_MAIN,(idle)=>{
