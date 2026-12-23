@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f86316ba..7485b614 100644
+index 23739146..14d3dbcc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11549,7 +11549,7 @@ function AppMain(){
+@@ -11588,7 +11588,7 @@ function AppMain(){
      /* #550 (jobs/lessons-teach-the-finish-not-the-method-2026-09-24): so does a STAGE lesson's (op.stages), judged by stageVerdict, and the
         run opens on stage 1's goal so the learner knows what the first stretch is for. */
      const _stg=!!(op&&Array.isArray(op.stages)&&op.stages.length);

@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index f86316ba..446a44a1 100644
+index 23739146..515aeb2f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -334,7 +334,7 @@ function stageEdge(box){return !!(box&&box.length&&box.every(stageRim));}

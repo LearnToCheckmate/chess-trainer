@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f86316ba..4297dec5 100644
+index 23739146..afc1c462 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11529,7 +11529,7 @@ function AppMain(){
+@@ -11568,7 +11568,7 @@ function AppMain(){
       lesson's one fixed line, as it did before; a kept run, which may stand anywhere, goes on against a king that heads for the centre (freeMove). */
    const exactReady=(op,g,say,fresh)=>{const key=(op&&op.defender==='exact'&&freeRef.current.on)?mateKey(g.board):'';if(!key||MATE[key])return;
      const tok=freeTokRef.current;freeSet({busy:true,wait:say||''});if(key.length>1)setOpenMsg(MATE_WAIT);

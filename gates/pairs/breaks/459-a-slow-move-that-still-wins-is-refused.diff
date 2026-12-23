@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f86316ba..e87a4f19 100644
+index 23739146..7580060e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13350,7 +13350,7 @@ function AppMain(){
+@@ -13424,7 +13424,7 @@ function AppMain(){
        const far=(p)=>p<255?(p+1)/2:null,K0=T?far(matePlies(T,g.board)):null,left=FREE_MAXMOVES-n;
        const a=T?mateAnswer(T,ng,off?null:findMoveBySAN(ng,line[iBook+1]||'')):{mv:freeFallbackReply(ng),plies:255,near:0},rm=a.mv,M=far(a.plies),rsan=toSAN(ng,rm,applyMove(ng.board,rm));
        /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): a refusal names the king's answer, so the line says where the king gets out rather than only that it did */
