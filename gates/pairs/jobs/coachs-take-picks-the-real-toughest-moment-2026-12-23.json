@@ -1,0 +1,61 @@
+{
+ "job": "coachs-take-picks-the-real-toughest-moment-2026-12-23",
+ "about": "RV53 (batch 18, B12): the summary's Coach's take names as the toughest moment the player's own slip (Inaccuracy or worse) that cost the most winning chances, never a good move in a decided position; it says 'a game-deciding swing' only of a move that did decide the game; and a game that ended in stalemate says so first, with the mate or the win it let go. Gate 444's TC-RV53 lines: in node the audit's four games in three voices and his 40 recorded games, the named move judged by the gate's own winning chances and its own reading of who was winning; on screen the audit's long game and its stalemate, opened from their recorded reviews, at his phone 375x761, at 320x568 and sideways 812x375, where the summary has its own layout. NOT COVERED, said rather than implied: no engine is searched, a review graded by the built-in engine, a pasted game without a Result line that ends without mate, no laptop width and no skin (words only).",
+ "gate": "gates/regress/444-coachs-take-names-the-real-toughest-moment.js",
+ "env": {},
+ "checks": [
+  "TC-RV53"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "in node",
+   "match": "^node TC-RV53"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV53"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-RV53"
+  },
+  {
+   "name": "his phone sideways",
+   "match": "^w812h375 TC-RV53"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-largest-change-of-score-again",
+   "patch": "breaks/444-the-largest-change-of-score-again.diff",
+   "why": "the toughest moment is the move with the largest change of the raw score again, whatever its grade: the long game names 62...h5, graded Excellent with Black already winning",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568",
+    "his phone sideways"
+   ]
+  },
+  {
+   "name": "any-lost-position-is-game-deciding",
+   "patch": "breaks/444-any-lost-position-is-game-deciding.diff",
+   "why": "every move after which that side is losing is called a game-deciding swing: his 22...Bd3, in a game he won, and a move made when the game was lost already",
+   "mustFailIn": [
+    "in node"
+   ]
+  },
+  {
+   "name": "the-stalemate-is-not-said",
+   "patch": "breaks/444-the-stalemate-is-not-said.diff",
+   "why": "a game that ended in stalemate is told like any other, and nothing says that a mate in four was let go",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568",
+    "his phone sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

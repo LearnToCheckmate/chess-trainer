@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5653603..d15c793 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19580,5 +19580,5 @@ function AppMain(){
+             if(!_n)return(<button onClick={()=>setPzCelebrate(null)} style={_main}>Continue</button>);
+             const _here=(pzTrainTier!=null&&PZ_TIERS[pzTrainTier])?PZ_TIERS[pzTrainTier].name:'free play';
+-            return(<><button data-ct="pz-rank-start" onClick={()=>{setPzCelebrate(null);pzEnterBrowse(pzNextInTier(pzSolvedMap,_i+1),_i+1);}} style={_main}>{'Start '+_n.name+' puzzles'}</button>
++            return(<><button data-ct="pz-rank-start" onClick={()=>{setPzCelebrate(null);pzEnterBrowse(pzNextInTier(pzSolvedMap,_i),_i);}} style={_main}>{'Start '+_n.name+' puzzles'}</button>
+               <button data-ct="pz-rank-stay" onClick={()=>setPzCelebrate(null)} style={{width:'100%',minHeight:44,marginTop:6,padding:'0 12px',background:'none',border:'none',borderRadius:12,color:'rgba(255,255,255,.78)',fontWeight:700,fontSize:'clamp(14px,3vw,15px)',fontFamily:'inherit',cursor:'pointer'}}>{'Stay in '+_here}</button></>);})()}
+         </div>

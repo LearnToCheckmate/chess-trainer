@@ -176,7 +176,8 @@ function lessonMovePos(op,line,step){try{if(!op||!Array.isArray(line))return nul
   const mine=[];for(let i=0;i<line.length;i++){const mover=(i%2===0)?first:(first==='w'?'b':'w');if(mover===side)mine.push(i);}
   if(mine.length<2)return null;const n=Math.min(mine.length,mine.filter(i=>i<step).length+1);return {n,m:mine.length};}catch(e){return null;}}
 /* #549 item (85), jobs/bench-lesson-one-format-two-content-types-2026-09-28, Kunal's 'one-first': THE FREE-DEFENDER LESSON (a lesson
-   with defender:'free' in lessons.js - Two Bishops Mate only, as his trial). In practice the defender's king chooses its own moves
+   with defender:'free' in lessons.js - Two Bishops Mate first, as his trial; Two-Rook Checkmate since LS17, his pick A on question 264, 23 Dec
+   2026: "the king picks its own replies and any move that keeps the win is accepted"). In practice the defender's king chooses its own moves
    from the engine, and the learner's move is judged by whether it KEEPS THE MATING NET rather than by whether it matches the
    script. Measured before choosing the test (flags/amber-549-two-bishops-free-defender): a static 'the king's walkable region must
    not grow' box is useless for two bishops - the script's own first move Be5 grows it from 25 to 37 squares - so the net is
@@ -187,7 +188,15 @@ function lessonMovePos(op,line,step){try{if(!op||!Array.isArray(line))return nul
    the mate, hence the slack of 2; below mate-in-6 a mate is always found, so losing sight of it there is a release. */
 function freeHangs(board,att){const def=opp(att);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&isAttacked(board,r,c,def)&&!isAttacked(board,r,c,att))return {sq:FILES[c]+(8-r),t:p.t};}return null;}
 function freeSyncVerdict(ng){const st=getStatus(ng);if(st==='checkmate')return {ok:true,mate:true};if(st==='stalemate')return {ok:false,why:'stalemate'};const h=freeHangs(ng.board,opp(ng.turn));if(h)return {ok:false,why:'hangs',sq:h.sq,t:h.t};return {ok:true};}
-function freeNetVerdict(K,sc){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;
+/* LS17 (batch 18, B9): how the refusal for a piece left to the king ends. 'the mate needs it' is true when nothing that can mate is left behind
+   (one bishop, one knight, no piece at all); with a queen or a rook left the game is still won, and what is lost is THIS mate, which needs both. */
+function freeNeeds(board,att,h){const left=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&FILES[c]+(8-r)!==h.sq)left.push(p.t);}
+  if(!left.some(t=>t==='q'||t==='r'))return 'the mate needs it';return 'this mate needs both '+(left[0]===h.t?PNAME[h.t]+'s':'the '+PNAME[left[0]]+' and the '+PNAME[h.t]);}
+/* LS17: left = the learner's moves still to come before 50 without a mate make it a draw (the 50-move rule). A mate further away than that cannot come
+   in time, so the move throws the win away; judged only when the engine sees a mate, and, like every refusal, looked at twice (freeJudge). */
+const freeFiftySay=(M,left)=>left>0?(' throws the win away: the mate is '+M+' moves away now, and only '+left+(left===1?' is':' are')+' left before 50 moves without a mate make it a draw.'):' throws the win away: this is the last of 50 moves, and 50 moves without a mate is a draw.';
+function freeNetVerdict(K,sc,left){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;
+  if(left!=null&&M!=null&&M>left)return {ok:false,M,why:'fifty'};
   if(K!=null&&M!=null&&M>=K+3)return {ok:false,M,why:'looser'};if(K!=null&&K<=5&&M==null)return {ok:false,M,why:'lost-mate'};if(M==null&&cp!=null&&cp<150)return {ok:false,M,why:'not-winning'};return {ok:true,M};}
 /* #555 B2, jobs/the-two-bishops-free-defender-trial-ships-on-with-a-slack-calibrated-on-a-fast-node-and-may-reject-a-correct-move-on-a-
    phone-2026-11-07, his pick A (Desk card 130, 2 Dec 2026): BEFORE SAYING TRY AGAIN, LOOK AGAIN FOR ABOUT 2 SECONDS. #553 B3 measured
@@ -199,12 +208,12 @@ function freeNetVerdict(K,sc){if(!sc)return {ok:true,M:K,why:'no-engine'};const 
    search); a second look that fails keeps the first look's verdict, which is what shipped before. gate 990-free-defender-relook drives
    this function in node over the app's own engine. */
 const FREE_RELOOK_MS=2000;
-async function freeJudge(K,search,ms){
-  const r=await search(ms);const v=freeNetVerdict(K,(r&&r.pv)?r.sc:null);
+async function freeJudge(K,search,ms,left){
+  const r=await search(ms);const v=freeNetVerdict(K,(r&&r.pv)?r.sc:null,left);
   if(v.ok||!(r&&r.pv))return {v,r,looks:1};
   const r2=await search(FREE_RELOOK_MS);
   if(!(r2&&r2.pv))return {v,r,looks:2,first:v};
-  return {v:freeNetVerdict(K,r2.sc),r:r2,looks:2,first:v};}
+  return {v:freeNetVerdict(K,r2.sc,left),r:r2,looks:2,first:v};}
 /* the reply when no engine is available (no Worker): the lone king heads for the centre, the textbook defence. */
 function freeFallbackReply(g){const ms=getLegal(g);if(!ms.length)return null;let best=null,bv=-1e9;for(const m of ms){const v=-Math.max(Math.abs(3.5-m.tr),Math.abs(3.5-m.tc))-0.1*(Math.abs(3.5-m.tr)+Math.abs(3.5-m.tc));if(v>bv){bv=v;best=m;}}return best;}
 /* #550, jobs/lessons-teach-the-finish-not-the-method-2026-09-24 (the remainder: "the schema cannot express a technique"), in its smallest
@@ -3644,11 +3653,54 @@ function coachWorst(rv,i,uc){const out={name:'',why:''};try{const a=rv.analysis[
    counts are buttons that jump to that grade's first move, and what is above it is Coach's take, which names the toughest moment. So the
    sentences now point at those two. A game with no graded move of the player's (every move from the book) has no counts to tap and no
    toughest moment, so it says that instead (jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-
-   are-none-2026-11-19). revToughI is Coach's take's own rule for naming a toughest moment (an own Blunder or Mistake in the game, and the
-   costliest own move at 90 or more), so the bubble names one exactly when Coach's take does. Pure: gate 169 runs both. */
-function revToughI(rv,uc){try{const an=(rv&&rv.analysis)||[];let wI=-1,wL=0,bad=0;
-    an.forEach((a,i)=>{if(!a)return;if(uc&&revMover(rv,i)!==uc)return;const L=a.cls&&a.cls.label;if(L==='Blunder'||L==='Mistake')bad++;if((a.loss||0)>wL){wL=a.loss||0;wI=i;}});
-    return (bad>0&&wI>=0&&wL>=90)?wI:-1;}catch(e){return -1;}}
+   are-none-2026-11-19). revToughI is Coach's take's own rule for naming a toughest moment (RV53, below), so the bubble names one exactly when
+   Coach's take does. Pure: gate 169 runs both. */
+/* #557 RV53 (batch 18; jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23, his pick of Wed 23 Dec 2026 from the app audit's finding A8-03):
+   Coach's take picked the largest change of the RAW SCORE, so a jump from winning by 13 to mate beat the move that lost the game: it named
+   62...h5 'a game-deciding swing', a move the review grades Excellent with Black already winning, and in his own 40 games it named a good move
+   twice. The toughest moment is now the own move graded Inaccuracy or worse that cost the most WINNING CHANCES (wdrop, the measure the grades
+   use), so nothing in a decided position can win it. 'Game-deciding' is said only of a move that did decide the game (revDecided): the side
+   that made it was not clearly behind before it, the other side was winning after it, it never got back into the game and it lost - and never of a
+   game read only part of the way (rv.cut, RV55), whose rest nobody has seen. */
+const TOUGH_GRADES=/^(Inaccuracy|Mistake|Blunder|Miss)$/;
+function revToughI(rv,uc){try{const an=(rv&&rv.analysis)||[],bk=(rv&&rv.summary&&rv.summary.book)||0;let wI=-1,wD=0,bad=0;
+    an.forEach((a,i)=>{if(!a)return;if(uc&&revMover(rv,i)!==uc)return;const L=effLabel(a.cls,i,bk);if(L==='Blunder'||L==='Mistake')bad++;if(!TOUGH_GRADES.test(L||''))return;const d=a.wdrop||0;if(d>wD){wD=d;wI=i;}});
+    return bad>0?wI:-1;}catch(e){return -1;}}
+function revWinner(rv){try{const R=rv.headers&&rv.headers.Result;if(R==='1-0')return 'w';if(R==='0-1')return 'b';if(R==='1/2-1/2')return '';
+    const last=rv.positions[rv.plies.length];return last&&getStatus(last)==='checkmate'?(last.turn==='w'?'b':'w'):'';}catch(e){return '';}}
+function revDecided(rv,i){try{if(rv.cut)return false;const an=rv.analysis,a=an[i],m=revMover(rv,i),s=m==='w'?1:-1;if(revWinner(rv)!==(m==='w'?'b':'w'))return false;
+    if(!(s*a.evalBefore>-1.5&&s*a.evalAfter<=-3))return false;   /* the review text's own bands (matStand): 'clearly better' from 1.5, 'winning' from 3 */
+    return !an.slice(i+1).some(x=>x&&typeof x.evalAfter==='number'&&s*x.evalAfter>-1.5);}catch(e){return false;}}
+/* a game that ended in stalemate says so first: the move that gave it, who had no move, and the mate or the win it let go. The mate's length is
+   the previous move's sheet (fx.after is the position the stalemating side had), never counted past FX_MATE_SAY_MAX. '' for any other ending. */
+function revStaleSay(rv,uc){try{const N=rv.plies.length,i=N-1,last=rv.positions[N];if(i<0||!last||getStatus(last)!=='stalemate')return '';
+    const m=revMover(rv,i),s=m==='w'?1:-1,a=rv.analysis[i]||{},pv=rv.analysis[i-1],af=pv&&pv.fx&&pv.fx.after,nm=coachWorst(rv,i,uc).name||rtSay(rv.plies[i].san);
+    const who=!uc?(m==='w'?'Black':'White'):(uc===m?'your opponent':'you');const best=a.bestSan?((m==='w'?(revNo(rv,i)+'.'):(revNo(rv,i)+'...'))+rtSay(a.bestSan)):'';let miss='';
+    if(best&&s*a.evalBefore>=3){const mt=af&&af.mate&&af.mate.side===m&&af.line&&af.line.sans&&String(af.line.sans[0]||'').replace(/[+#]$/,'')===String(a.bestSan).replace(/[+#]$/,'')?af.mate.n:0;
+      miss=', and '+best+(mt===1?' was mate':mt>0&&mt<=FX_MATE_SAY_MAX?(' was mate in '+fxN(mt)):s*a.evalBefore>=90?' was a forced mate':' was winning');}
+    return 'Drawn by stalemate: '+nm+' left '+who+' no legal move'+miss+'.';}catch(e){return '';}}
+/* Coach's take, the words (the summary's first sentence, upright and sideways). Pure, so gate 444 reads the sentences of whole games in node. */
+function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return '';const S=rv.summary||{},uc=S.userColor;
+  const _R=rv.headers&&rv.headers.Result,_ended=String((rv.headers&&rv.headers.CTEnded)||''),_youLost=!!uc&&((_R==='1-0'&&uc==='b')||(_R==='0-1'&&uc==='w'));   // #549 item (49)
+  const mine=(i)=>{const mc=revMover(rv,i);return uc?mc===uc:true;};
+  let op=0,mid=0,end=0,blun=0;
+  an.forEach((a,i)=>{if(!mine(i))return;const L=a.cls&&a.cls.label;const bad=(L==='Blunder'||L==='Mistake');if(L==='Blunder')blun++;
+    if(bad){if(i<16)op++;else if(i<50)mid++;else end++;}});
+  const phases=[['the opening',op],['the middlegame',mid],['the endgame',end]].filter(p=>p[1]>0).sort((x,y)=>y[1]-x[1]);
+  /* #550 item (57): the player's plies the drill capture saves, counted by ITS rule (sel, else classifyByLoss, with a best move) - so the
+     coach cannot call a game clean while Practice your mistakes holds positions from it. The tiles below stay on labels. */
+  const _selN=uc?(()=>{let t=0,prev=-9,prevBm=null;an.forEach((a,i)=>{if(!mine(i)||!a||!a.bestMove)return;const _s=a.sel||classifyByLoss(a.loss||0);if(_s!=='Mistake'&&_s!=='Blunder')return;const _bm=a.bestMove,_bk=(typeof _bm==='string')?_bm:(_bm.fr+','+_bm.fc+','+_bm.tr+','+_bm.tc+(_bm.promo||''));if(!(i===prev+2&&_bk===prevBm))t++;prev=i;prevBm=_bk;});return t;})():0;   /* batch 18 BR13 (gate 67 TC-R180): count CHANCES, as the drill store now keeps them - a run of his consecutive turns with the same answer move is one card (cardRuns, mistakeRunKey), so it is one here too */
+  const psan=(i)=>{const p=rv.plies&&rv.plies[i];return (p&&(p.san||p))||('ply '+(i+1));};
+  const stale=revStaleSay(rv,uc);let msg;
+  if(!phases.length){msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the game never left the opening book.':(uc?(_youLost?(/ resigned$/.test(_ended)&&/^You /.test(_ended)?'You resigned, yet none of your moves was graded a mistake or a blunder: the position may still have held. Step through it below before resigning next time.':'No mistakes or blunders on your side, but the game was still lost.' /* batch 13, q9: it went on to point at a list of key moments under it, which the summary does not show - there is no such list; the bubble under it points at the counts */):(_selN>0?('No move of yours is labelled a mistake or a blunder, but '+(_selN===1?'one':_selN)+' cost enough to go into Practice your mistakes. Try '+(_selN===1?'it':'them')+' there.'):'A clean game: no mistakes or blunders on your side. Keep testing yourself against stronger opposition.')):'A clean game on both sides.');}   /* #550 item (57), Kunal's reword-coach (11 Oct): the labels say clean, the practice list (sel) does not - say both, SHOW FIRST */   /* #549 item (49): a game you lost - resigned above all - is not 'a clean game' */   /* #547 item (108): 'clean' is a verdict on graded moves, and there were none */
+  else{const ph=phases[0][0];msg=(uc?'Most of your trouble came in ':'Most trouble came in ')+ph+'.';
+    const tI=revToughI(rv,uc);if(tI>=0&&!(stale&&tI===rv.plies.length-1)){const _cw=coachWorst(rv,tI,uc),_l=(an[tI]&&an[tI].loss)||0;   /* batch 13, HEX-R-07: the move with its number, and what the board proves it lost */
+      /* RV53: a size in pawns says something up to 8 (a mate is scored as 15); past that the reason says it, unless the move decided the game */
+      msg+=' The toughest moment was '+(_cw.name||psan(tI))+(revDecided(rv,tI)?' (a game-deciding swing).':(_l>=90&&_l<800)?(' (about '+(_l/100).toFixed(1)+' pawns).'):'.')+(_cw.why?(' '+_cw.why):'');}
+    if(blun>=2){msg+=' Several outright blunders: a short daily puzzle habit is the fastest fix.';}}
+  if(rv.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
+  if(stale)msg=stale+' '+msg;
+  return msg;}
 function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won,lost=!!o.lost,tough=o.tough||'';
   const tapB=bl>1?'Tap the Blunder count below to go to the first.':'Tap the Blunder count below to go to it.';
   if(br>0)return 'Sharp eye. You found '+br+' brilliant move'+(br>1?'s':'')+'. '+(won?'A deserved win.':bl>0?('Now clean up the '+bl+' blunder'+(bl>1?'s':'')+': '+tapB.charAt(0).toLowerCase()+tapB.slice(1)):'Strong play.');
@@ -12594,7 +12646,7 @@ function AppMain(){
     if(!F.on||F.busy||F.over||openStepRef.current>=line.length){clr();return;}
     const nb=applyMove(g.board,mv);const san=toSAN(g,mv,nb);const ng=makeMove(g,mv);const sv=freeSyncVerdict(ng);
     if(!sv.ok){learnRepRef.current.miss=true;
-      setOpenMsg('\u2717 '+san+(sv.why==='stalemate'?' is stalemate: the king has no move but is not in check, so it is a draw.':(' leaves your '+(PCN[sv.t]||'piece')+' on '+sv.sq+' for the king to take, and the mate needs it.'))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);clr();return;}
+      setOpenMsg('\u2717 '+san+(sv.why==='stalemate'?' is stalemate: the king has no move but is not in check, so it is a draw.':(' leaves your '+(PCN[sv.t]||'piece')+' on '+sv.sq+' for the king to take, and '+freeNeeds(ng.board,opp(ng.turn),sv)+'.'))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);clr();return;}
     const _op=LIB[openIdxRef.current];
     const _stF=!!(_op&&Array.isArray(_op.stages)&&_op.stages.length);
     if(_stF&&_op.defender!=='free'){stageMove(g,mv,ng,san,sv,_op);return;}   // #550: a stage lesson, judged on the board
@@ -12615,14 +12667,19 @@ function AppMain(){
       /* #555 his pick A: freeJudge looks once, and again for FREE_RELOOK_MS only when the first look would refuse (see freeJudge) */
       const search=async(ms)=>{if(!live())return null;let sc=null,pv=null;
         try{if(sfReadyRef.current&&await ensureAna())pv=await sfBestLine(fen,ms,(x)=>{if(x&&(x.mpv||1)===1)sc=x;});}catch(e){pv=null;}return {pv,sc};};
-      let J=null;try{J=await freeJudge(F.K,search,FREE_MS);}catch(e){J=null;}
+      let J=null;try{J=await freeJudge(F.K,search,FREE_MS,FREE_MAXMOVES-n);}catch(e){J=null;}
       if(!live())return;
-      const pv=(J&&J.r)?J.r.pv:null;const v=J?J.v:freeNetVerdict(F.K,null);
+      const pv=(J&&J.r)?J.r.pv:null;let v=J?J.v:freeNetVerdict(F.K,null);
+      /* LS17 (his pick A on question 264: "any move that keeps the win is accepted"): a lesson with anyWin is an ending in which every move that is not stalemate and leaves nothing to take still
+         wins (king and queen, two rooks, rook and knight: the exact table, gates/lone-king-table.js), and those two are refused above. So a move that makes the mate much longer is kept there, and
+         the note says so, after the same second look a refusal gets - unless the mate can no longer come within 50 moves: that win is gone, and the refusal stands. Two Bishops Mate, where a quiet
+         move can throw the win away, keeps the net test. */
+      const _slow=!v.ok&&v.why!=='fifty'&&!!(_op&&_op.anyWin);if(_slow)v={ok:true,M:v.M};
       if(!v.ok){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
         /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): the two engine verdicts now name the king's answer - the reply the SAME search returned
            (pv[0], the move the mate distance was measured after) - so the line says where the king gets out rather than only that it did. */
         let _rs='';try{const _rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;if(_rm)_rs=toSAN(ng,_rm,applyMove(ng.board,_rm));}catch(e){_rs='';}
-        setOpenMsg('\u2717 '+san+(v.why==='not-winning'?(' throws the win away'+(_rs?(': the king answers '+_rs):'')):(' lets the king out of the net'+(_rs?(': after '+_rs+' the mate is further away now'):': the mate is further away now')))+'.'+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);repaint();return;}
+        setOpenMsg('\u2717 '+san+(v.why==='fifty'?freeFiftySay(v.M,FREE_MAXMOVES-n):((v.why==='not-winning'?(' throws the win away'+(_rs?(': the king answers '+_rs):'')):(' lets the king out of the net'+(_rs?(': after '+_rs+' the mate is further away now'):': the mate is further away now')))+'.'))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);repaint();return;}
       let rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;const fromEngine=!!rm;if(!rm)rm=freeFallbackReply(ng);
       if(!rm){freeSet({busy:false,over:true});repaint();return;}
       const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);
@@ -12633,7 +12690,7 @@ function AppMain(){
       /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while
          the move AND the reply are both the book's (off2 false), because a note describes the scripted position and may name the reply. */
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
-      freeSet({hist:hist2,K:v.M,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):'')+_stTail);repaint();
+      freeSet({hist:hist2,K:v.M,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_slow?' It still wins, but the mate is further away now.':'')+(_fn?(' '+_fn):'')+_stTail);repaint();
     })();
   };
   const sfxMove=(gB,mv)=>{try{if(!gB||!mv)return;const ng=makeMove(gB,mv);let k='move';if(ng&&ng.board&&isInCheck(ng.board,ng.turn))k='check';else if(mv.castle)k='castle';else if(mv.promo)k='promote';else if((gB.board&&gB.board[mv.tr]&&gB.board[mv.tr][mv.tc])||mv.epCap)k='capture';playSfx(k);}catch(e){}};
@@ -17280,25 +17337,7 @@ function AppMain(){
       {/* #554 B4b (gate 146 TC-R222b): NOT WHILE A NEW REVIEW IS BEING GRADED. 'Grade it again with Stockfish' starts a fresh review of the same game while the old one is still the review on screen, and this summary is fixed at zIndex 500, so it covered the waiting screen and the tap looked dead until the new review replaced it - up to REVIEW_ENGINE_WAIT (120s) while Stockfish loads. The waiting screen now shows, and the new summary comes back when it is done. */}
       {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */const sides=[['w','White'],['b','Black']];
       /* RV43/RV44 (#557, batch 18 B6): Coach's take is computed once here, so its words can lead the summary and its two buttons can sit by Skills */
-      const _CO=(()=>{const an=review.analysis||[];if(!an.length)return null;const uc=S.userColor; // coach take (#310)
-              const _R=review.headers&&review.headers.Result,_ended=String((review.headers&&review.headers.CTEnded)||''),_youLost=!!uc&&((_R==='1-0'&&uc==='b')||(_R==='0-1'&&uc==='w'));   // #549 item (49)
-              const mine=(i)=>{const mc=revMover(review,i);return uc?mc===uc:true;};
-              let op=0,mid=0,end=0,worstI=-1,worstL=0,blun=0;
-              an.forEach((a,i)=>{if(!mine(i))return;const L=a.cls&&a.cls.label;const bad=(L==='Blunder'||L==='Mistake');if(L==='Blunder')blun++;
-                if(bad){if(i<16)op++;else if(i<50)mid++;else end++;}
-                if((a.loss||0)>worstL){worstL=a.loss||0;worstI=i;}});
-              const phases=[['the opening',op],['the middlegame',mid],['the endgame',end]].filter(p=>p[1]>0).sort((x,y)=>y[1]-x[1]);
-              /* #550 item (57): the player's plies the drill capture saves, counted by ITS rule (sel, else classifyByLoss, with a best move) - so the
-                 coach cannot call a game clean while Practice your mistakes holds positions from it. The tiles below stay on labels. */
-              const _selN=uc?(()=>{let t=0,prev=-9,prevBm=null;an.forEach((a,i)=>{if(!mine(i)||!a||!a.bestMove)return;const _s=a.sel||classifyByLoss(a.loss||0);if(_s!=='Mistake'&&_s!=='Blunder')return;const _bm=a.bestMove,_bk=(typeof _bm==='string')?_bm:(_bm.fr+','+_bm.fc+','+_bm.tr+','+_bm.tc+(_bm.promo||''));if(!(i===prev+2&&_bk===prevBm))t++;prev=i;prevBm=_bk;});return t;})():0;   /* batch 18 BR13 (gate 67 TC-R180): count CHANCES, as the drill store now keeps them - a run of his consecutive turns with the same answer move is one card (cardRuns, mistakeRunKey), so it is one here too */
-              const psan=(i)=>{const p=review.plies&&review.plies[i];return (p&&(p.san||p))||('ply '+(i+1));};
-              let msg;
-              if(!phases.length){msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the game never left the opening book.':(uc?(_youLost?(/ resigned$/.test(_ended)&&/^You /.test(_ended)?'You resigned, yet none of your moves was graded a mistake or a blunder: the position may still have held. Step through it below before resigning next time.':'No mistakes or blunders on your side, but the game was still lost.' /* batch 13, q9: it went on to point at a list of key moments under it, which the summary does not show - there is no such list; the bubble under it points at the counts */):(_selN>0?('No move of yours is labelled a mistake or a blunder, but '+(_selN===1?'one':_selN)+' cost enough to go into Practice your mistakes. Try '+(_selN===1?'it':'them')+' there.'):'A clean game: no mistakes or blunders on your side. Keep testing yourself against stronger opposition.')):'A clean game on both sides.');}   /* #550 item (57), Kunal's reword-coach (11 Oct): the labels say clean, the practice list (sel) does not - say both, SHOW FIRST */   /* #549 item (49): a game you lost - resigned above all - is not 'a clean game' */   /* #547 item (108): 'clean' is a verdict on graded moves, and there were none */
-              else{const ph=phases[0][0];msg=(uc?'Most of your trouble came in ':'Most trouble came in ')+ph+'.';
-                if(worstI>=0&&worstL>=90){const _cw=coachWorst(review,worstI,uc);   /* batch 13, HEX-R-07: the move with its number, and what the board proves it lost */
-                  msg+=' The toughest moment was '+(_cw.name||psan(worstI))+(worstL>=800?' (a game-deciding swing).':' (about '+(worstL/100).toFixed(1)+' pawns).')+(_cw.why?(' '+_cw.why):'');}
-                if(blun>=2){msg+=' Several outright blunders: a short daily puzzle habit is the fastest fix.';}}
-              if(review.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
+      const _CO=(()=>{const msg=coachTakeMsg(review);if(!msg)return null;   // coach take (#310); the words are coachTakeMsg's (RV53)
               let trainIdx=-1;
               if(review.openingName&&review.openingName.name){const nm=String(review.openingName.name).toLowerCase();
                 trainIdx=LIB.findIndex(o=>o&&o.name&&(nm.indexOf(o.name.toLowerCase())>=0||o.name.toLowerCase().indexOf(nm.split(':')[0].trim())>=0));}
@@ -19557,7 +19596,16 @@ function AppMain(){
             const _i=PZ_TIERS.indexOf(pzCelebrate),_n=_i>=0?PZ_TIERS[_i+1]:null;if(!_n)return <>You've climbed to a new rank. You've reached the top rank.</>;
             const _left=Math.max(0,_n.need-pzSolvedInTier(pzSolvedMap,_i+1));
             return <>You've climbed to a new rank.<br/><span data-ct="pz-rank-next" style={{fontWeight:800,color:'#fff'}}>{'Next: '+_n.icon+' '+_n.name+' in '+_left+' '+(_left===1?'solve':'solves')+'.'}</span></>;})()}</div>
-          <button onClick={()=>setPzCelebrate(null)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)'}}>Continue</button>
+          {/* PZ12 (#557, batch 18 B13; jobs/the-rank-up-card-offers-the-next-tier-2026-12-23, his question 254, pick A, Wed 23 Dec 2026): THE CARD OFFERS THE TIER IT NAMES.
+              Continue left him in the tier he had just finished: Next went on through Novice 11, 12, ... to 111, the box stuck at 'Novice 10/10', and none of them counted
+              towards the rank the card had just promised. The main button now starts that tier, at its first puzzle he has not solved (pzNextInTier, as the Journey's Train
+              next puzzle does); the quieter one under it stays where he is and goes on as Continue did. IT NAMES WHERE HE IS, not the rank he reached: a tenth Novice solve can
+              jump two ranks when the next tier was already done in free play, and in free play he is in no tier at all. The top rank has no next tier, so it keeps Continue. */}
+          {(()=>{const _i=PZ_TIERS.indexOf(pzCelebrate),_n=_i>=0?PZ_TIERS[_i+1]:null;const _main={...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',minHeight:44,fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)'};
+            if(!_n)return(<button onClick={()=>setPzCelebrate(null)} style={_main}>Continue</button>);
+            const _here=(pzTrainTier!=null&&PZ_TIERS[pzTrainTier])?PZ_TIERS[pzTrainTier].name:'free play';
+            return(<><button data-ct="pz-rank-start" onClick={()=>{setPzCelebrate(null);pzEnterBrowse(pzNextInTier(pzSolvedMap,_i+1),_i+1);}} style={_main}>{'Start '+_n.name+' puzzles'}</button>
+              <button data-ct="pz-rank-stay" onClick={()=>setPzCelebrate(null)} style={{width:'100%',minHeight:44,marginTop:6,padding:'0 12px',background:'none',border:'none',borderRadius:12,color:'rgba(255,255,255,.78)',fontWeight:700,fontSize:'clamp(14px,3vw,15px)',fontFamily:'inherit',cursor:'pointer'}}>{'Stay in '+_here}</button></>);})()}
         </div>
       </div>)}
 

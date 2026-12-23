@@ -673,8 +673,27 @@ const OPENINGS=[
 const ENDGAMES=[
   { name:"King & Queen Mate", eco:"K+Q", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/8/3Q4/8 w - - 0 1",
+    /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026): the engine
+       picks the king's replies, as in Two Bishops Mate (freeMove). anyWin: with a queen every move that is not stalemate and leaves nothing for the king
+       to take still wins, in every position there is, so none is refused for being slow; one that makes the mate much longer is kept and the note says so.
+       The box rule of Queen Mate: the Box Method would refuse this lesson's own Qd7+ (the king's box goes from 5 squares to 18). The line and its notes are unchanged: by the exact table
+       (gates/lone-king-table.js) every move of White's is a quickest mate and every answer a longest defence. */
+    defender:"free", anyWin:true,
+    stages:[
+      { name:"Box it in", goal:"shut the king in with the queen and bring your own king up, until every square it can reach is on the edge.",
+        rule:"Never leave the queen next to the king unless your own king guards it. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
+      { name:"Mate on the edge", goal:"checkmate it there.",
+        rule:"Leave the king a square until the move that mates: a king with no move that is not in check is stalemate, a draw.", keep:["net"], done:"mate" }
+    ],
+    fails:[
+      /* one named failure line from the lesson's own position: the demo to the corner, then the queen takes the king's last squares one move too
+         soon. 4.Qf7 is a knight's move from h8 and not a check: stalemate (checked with the app's own move code). */
+      { name:"Stalemate in the corner", why:"The king was in the corner, and Qf7 took its last squares without giving check: it has no move and is not in check, so it is stalemate, a draw. In the corner, bring your own king up first and leave the king a square until the move that mates.",
+        line:["Qd8","Kf7","Kf5","Kg7","Qd7+","Kh8","Qf7"],
+        notes:["The same start: from d8 the queen shuts the king on the kingside.","The king steps away.","Your king comes up.","The king backs toward the corner.","Check along the 7th rank.","The king is in the corner.","Qf7?? takes g8, g7 and h7, but it is not a check, and the king has no move left: stalemate, a draw. Bring your king up first (Kf6) and leave it a square."] }
+    ],
     idea:"The fastest checkmate of all: queen and king. Box the lone king against the edge, keep the queen protected, and bring your own king up to finish.",
-    plans:"Keep the queen a knight's-move from the enemy king so you never stalemate it, walk it to the edge, then escort with your king.",
+    plans:"Keep the queen a knight's move from the king: it is pushed back and can never take her. In the corner, stop: a queen a knight's move from the corner is stalemate. Bring your own king up first, then mate. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
     line:["Qd8","Kf7","Kf5","Kg7","Qd7+","Kh8","Kf6","Kg8","Qg7#"],
     notes:[
       "Start by boxing the king in. From d8 the queen holds the whole d-file and the 8th rank, so the king is shut on the kingside, with no way back across.",
@@ -689,17 +708,41 @@ const ENDGAMES=[
     ] },
   { name:"Two-Rook Checkmate", eco:"2R", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/8/3k4/R7/8/8/6KR w - - 0 1",
-    idea:"Two rooks mate a lone king with no help at all, the 'ladder' or 'lawnmower'. One rook checks while the other walks the king to the edge.",
-    plans:"Check with one rook; the other fences off the rank behind the king. Then leapfrog them rank by rank until the king runs out of board.",
-    line:["Rh5+","Kd6","Ra6+","Kd7","Rh7+","Kd8","Ra8#"],
+    /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026: "the king picks
+       its own replies and any move that keeps the win is accepted, as in Two Bishops Mate"). The engine picks the king's replies and judges the
+       learner's move (freeMove). NOT the box rule King & Rook Mate uses, though the old line fitted it: over 1,500 positions the lesson can reach
+       that rule refused more than a third of the quickest moves, and at the start 1.Ra5+, which mates one move later than the book's.
+       anyWin: with two rooks every move that is not stalemate and leaves nothing for the king to take still wins, in every position there is, so none is
+       refused for being slow; one that makes the mate much longer is kept and the note says so.
+       The line is new: the old demo's king walked straight back, and a king that picks its own replies walks at the rooks instead. Every move of
+       White's below is a quickest mate and every answer a longest defence, by the exact table (gates/lone-king-table.js). */
+    defender:"free", anyWin:true,
+    stages:[
+      { name:"The ladder", goal:"walk the king to the edge one line at a time. One rook checks, the other holds the line behind it.",
+        rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
+      { name:"Mate on the edge", goal:"checkmate it there.",
+        rule:"One rook holds the line next to the edge, the other checks along the edge.", keep:["net"], done:"mate" }
+    ],
+    fails:[
+      /* one named failure line from the lesson's own position: the ladder played on without looking at the king. 3.Rh7+?? leaves the rook on a6
+         next to the king with nothing guarding it. One rook still wins (King & Rook Mate), so the words say what is lost and not 'a draw'. */
+      { name:"The king takes a rook", why:"The king had walked up to the rook on a6, and White checked with the other rook instead of moving it. The king took it. One rook can still mate, but that is the longer King & Rook Mate. When the king comes next to a rook, slide that rook to the far side of the same line first.",
+        line:["Rh5+","Kc6","Ra6+","Kb7","Rh7+","Kxa6"],
+        notes:["The same start: check on the 5th rank, with the rook on a4 holding the 4th.","The king goes up, toward your other rook.","Check on the 6th rank.","Now the king stands next to the rook on a6 and attacks it.","Rh7+?? checks with the other rook. Nothing guards the rook on a6.","The king takes it. One rook can still mate, but that is the longer King & Rook Mate. The rook on a6 had to move first: Rg6, still on the 6th rank."] }
+    ],
+    idea:"Two rooks mate a lone king with no help at all: the 'ladder', or 'lawnmower'. One rook checks while the other holds the line behind, and the king is walked to the edge one line at a time. When the king comes next to a rook, slide that rook to the far side and go on.",
+    plans:"Check with one rook while the other holds the line behind the king, then swap jobs. A rook the king comes next to slides to the far side of the same line first. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+    line:["Rh5+","Kc6","Ra6+","Kb7","Rg6","Kb8","Rh7","Kc8","Rg8#"],
     notes:[
-      "The lawnmower begins. This rook checks along the 5th rank; the a4-rook fences off the 4th, so the king can only retreat.",
-      "The king steps back. It can't reach either rook to attack it.",
-      "Now the other rook checks one rank higher, driving the king further toward the edge.",
-      "Forced backward again. Notice the rooks never get in each other's way.",
-      "Leapfrog: this rook jumps ahead to check while its partner guards the rank below.",
-      "The king reaches the last rank with nowhere left to run.",
-      "Two rooks do the whole job alone: checkmate, and your king never even moved."
+      "The ladder begins. This rook checks on the 5th rank, the one on a4 holds the 4th: the king can only go up.",
+      "The king goes up, toward your other rook.",
+      "That rook climbs past its partner and checks on the 6th rank. The rook on h5 holds the 5th.",
+      "Now the king stands next to the rook on a6 and attacks it.",
+      "Any check here loses a rook. Slide this one to the far side instead: from g6 it still holds the 6th rank.",
+      "The king steps back. It cannot cross the 6th rank.",
+      "The other rook takes the 7th rank. No check is needed: the king is shut on the back rank.",
+      "It can only walk along the edge.",
+      "One rook holds the 7th rank, the other checks along the 8th: checkmate, and your king never moved."
     ] },
   { name:"King & Rook Mate", eco:"K+R", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/8/8/R7 w - - 0 1",
@@ -846,20 +889,33 @@ const ENDGAMES=[
     notes:["The pawn races. The black king on f4 is outside the pawn's square, so it can't catch up.","The king sprints after it…","…but with every step the pawn stays a tempo ahead.","Still chasing, still too far.","Memorize the square. It saves calculating move by move. The pawn queens! The king was outside the square, so it never had a chance."] },
   { name:"Rook & Knight Mate", eco:"R+N", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/5N2/8/7R w - - 0 1",
-    idea:"A rook and knight combine for a neat forced mate in the corner. The knight takes away the escape squares while the rook delivers along the edge.",
-    plans:"Use the knight (and your king) to remove the lone king's flight squares, then check with the rook along the back rank or the h-file for mate.",
-    line:["Ne5","Kd6","Rc1","Ke7","Rc8","Kf6","Rc7","Ke6","Rc6+","Ke7","Kf5","Kf8","Kf6","Kg8","Rc8+","Kh7","Nd3","Kh6","Rh8#"],
+    /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026): the engine
+       picks the king's replies, as in Two Bishops Mate (freeMove); 1.Rh6+, refused until now as "not the line", mates as fast as the demo's 1.Ne5.
+       anyWin: with a rook and a knight every move that is not stalemate and leaves nothing for the king to take still wins, in every position there is,
+       so none is refused for being slow; one that makes the mate much longer is kept and the note says so. The one other refusal is a move after which
+       the mate can no longer come within 50 moves. The demo is one move pair shorter than the old one: 3...Ke6 is what a king that picks its own
+       replies plays, and 4.Rc6+ comes at once. Every answer is a longest defence by the exact table (gates/lone-king-table.js); White's 1.Ne5 and
+       3.Rc8 are each one move slower than the quickest. */
+    defender:"free", anyWin:true,
+    fails:[
+      /* one named failure line from the lesson's own position: the rook gives a check next to the king that nothing guards. Without the rook a king
+         and a knight cannot mate, so this one is a draw (checked with the app's own move code). */
+      { name:"The rook left hanging", why:"The rook checked from a square next to the king that neither your king nor the knight guards, so the king took it. A king and a knight cannot mate: it is a draw. Before a check next to the king, make sure your king or the knight guards the rook.",
+        line:["Ne5","Kd6","Rd1+","Ke6","Rd6+","Kxd6"],
+        notes:["The same start: the knight goes to the center, guarded by your king.","The king walks up to the knight.","Check: the rook takes the whole d-file from the king.","The king steps to e6.","Rd6+?? checks from a square next to the king, and neither your king nor the knight guards it.","The king takes the rook. A king and a knight cannot mate: a draw."] }
+    ],
+    idea:"A rook, a knight and your king force mate together. The rook cuts the king off and gives the mate along the edge; the knight and your king take away its escape squares.",
+    plans:"Bring the knight to the center where your king guards it, cut the king off with the rook, and walk your king up beside the knight. Once the king is on the edge, check along it with the rook. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+    line:["Ne5","Kd6","Rc1","Ke7","Rc8","Ke6","Rc6+","Ke7","Kf5","Kf8","Kf6","Kg8","Rc8+","Kh7","Nd3","Kh6","Rh8#"],
     notes:[
-      "The knight goes to the center, taking d7, f7, c6 and g6 from the king.",
-      "The king steps to d6.",
+      "The knight goes to the center, taking d7, f7, c6 and g6 from the king. Your king guards it.",
+      "The king walks up to the knight. It cannot take it.",
       "The rook cuts it off along the c-file.",
       "It backs away.",
       "The rook moves to the far side, so the back rank is shut too.",
-      "The king looks for room on the kingside.",
-      "The rook takes the 7th rank. Your king guards the knight, so the king cannot take it.",
-      "Back to e6.",
+      "The king comes back to the knight.",
       "Check on the 6th rank: the king must go back to the 7th.",
-      "It steps to e7.",
+      "Its only move.",
       "Your king walks up beside the knight.",
       "The king goes to the back rank.",
       "Your king takes e7, f7 and g7, so the king is stuck on the back rank.",
@@ -870,7 +926,6 @@ const ENDGAMES=[
       "Forced.",
       "The rook checks down the h-file. Your king covers g5, g6 and g7: checkmate."
     ] },
-
   { name:"Lucena Position", eco:"R+P", side:"w", cat:"♚ Endgames & Theory",
     fen:"1K1k4/1P6/8/8/8/8/r7/4R3 w - - 0 1",
     idea:"The single most important winning position in rook endgames. Your king shelters in front of the pawn on the 7th rank; to promote you must 'build a bridge' with the rook to block the enemy's checks.",

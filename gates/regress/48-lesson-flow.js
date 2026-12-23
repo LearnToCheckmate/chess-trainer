@@ -165,6 +165,7 @@ const PAGELOCK_OK=(p)=>!!p&&p.bodyPos==='fixed'&&p.htmlOvY==='hidden'&&p.bodyOvY
 // CONTROL-RECORD: 2822c87e 2026-12-14 total=320 red=21 scope=trial:2ba9e50e7438 how=batch 17 B4 QA5, TC-LS-DEMOLATCH: the #556 tree with a latch forced in the lesson DEMO only (SQ's _trim = boardTrim + 40 while mode is learn and learnPhase is demo, built with CT_OUT) - TC-LS-DEMOLATCH red at both states of short375, 390x568, 375x520, 320x520, 320x540 and 320x568 (12: 318.88/287.19/300.39 against 342.88/295.19/303.19/320, 'SMALLER: the board latched'); green at 375x761, where the board is width-bound and the trim leaves it 375.03; the other 9 red are gate 48's se demo and practice pins (board 318.9 at top 125, note box 75) seeing the same shrink
 // CONTROL-RECORD: 0b7517de 2026-12-16 total=320 red=10 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) the demo foot row (pick A) red at se, kunal730 and 390, the practice foot row at the same three, 'the practice row is exactly' and 'the row is the foot row ... Flip at the right end' at kunal730 and 390 (both lines do not run at 320). Trial 35612533357e 320/0
 // CONTROL-RECORD: 9a293efc 2026-12-23 total=328 red=4 scope=trial:e5a69f41f769 how=batch 18 B8 LY21's audit gap, the foot row's count row held by name and in order (Previous lesson, Lesson 1 of N, Next lesson): the run head with the lesson's count box a plain box again (gates/pairs/breaks/557-430-lesson-count-a-plain-box-again.diff) - the demo's and the practice's foot-row lines red at kunal761 and 390 (two names, not three), every other line green; the real tree (trial 66c5a5c67ca8) 328/0
+// CONTROL-RECORD: 62886522 2026-12-23 total=4 red=1 scope=env:CT_G48_ONLY=node how=#557 LS17 B9, the node half alone (TC-LS-038) with CT_LESSONS a copy in which King & Rook Mate starts with the lone king on the 8th rank - the 'starts OFF the edge' line red; this tree 4/0. The re-keyed line TC-LS-043 (King & Pawn in place of King & Queen) has NOT been run against a control: CT_G48_ONLY=043 on a bundle whose lessonMovePos counts the other side's moves is the one to run
 const D=require('../drive/lesson');
 /* #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov; run-answers a42): on a SHORT upright phone (vh<700) the lesson's rows under the board fold into the lesson bar - Now I'll try it
    is a bar button, Other lines is in the ⋯ sheet, the practice row (Flip, Hints, Try again) sits in the bar - so the assertions about those
@@ -496,7 +497,25 @@ async function ctlSweep(b,geo,state){
 }
 const GEOS=['se','kunal761','390']; // THE LESSON THREE (the device, kunal761, since batch 18 B3, QA33; was kunal730, the column R19 superseded) - claude/stories/USER-STORIES.md, section THE GEOMETRY SETS, NAMED ONCE; gates/audit/geometry-sets.sh G2 holds this list equal to that name [#545 item (13)]
 
+// TC-LS-043's block, on its own so that CT_G48_ONLY=043 can run it alone (batch 18 LS17); the full run calls it in its old place at the end
+async function tcLs043(){const LP=require('path').join(__dirname,'..','..','lessons.js');let C=null;try{const w={};new Function('window',require('fs').readFileSync(LP,'utf8'))(w);C=w.CTLESSONS;}catch(e){}
+  const mineCount=(op)=>{const first=op.fen?(String(op.fen).split(/\s+/)[1]||'w'):'w';let n=0;for(let i=0;i<op.line.length;i++){const mv=(i%2===0)?first:(first==='w'?'b':'w');if(mv===op.side)n++;}return n;};
+  const IT=C&&C.OPENINGS.find(x=>x.name==='Italian Game'),KQ=C&&C.ENDGAMES.find(x=>x.name==='King & Pawn: the 6th Rank');   /* RE-KEYED batch 18 LS17: King & Queen Mate has a king that picks its own replies now and counts 'move 1', so the lesson read here is one that still plays a line */
+  if(L.say(!!IT&&!!KQ,'TC-LS-043 PRECONDITION lessons.js loads and the Italian Game and King & Pawn: the 6th Rank are found',{it:!!IT,kp:!!KQ})){
+   const M=mineCount(IT);const b=await L.launch({geo:'kunal730',name:'lesson-counter'});await b.open();
+   let ok=true;try{await D.states['practice-m0'](b);await b.settle(500);}catch(e){ok=false;}
+   const seen=[await D.noteText(b)];for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3']]){await b.move(f,t,1600);seen.push(await D.noteText(b));}
+   const got=seen.map(x=>{const m=/(?:^|·\s*)(\d+)\s+of\s+(\d+)/.exec(x||'');return m?[+m[1],+m[2]]:null;});   /* #553 card 83 pick A: a right move's line starts with its count, the prompt carries it after '·' */
+   L.say(ok&&got.every(x=>!!x),'TC-LS-043 PRECONDITION every practice note before the last move carries an "N of M" counter',{seen:seen.map(x=>(x||'').slice(0,50))});
+   L.say(got.every((x,i)=>!!x&&x[0]===i+1&&x[1]===M),'TC-LS-043 the counter counts the learner\'s own moves: 1 of '+M+' up to 5 of '+M+' for the Italian Game, M taken from lessons.js',{got,M});
+   await b.close();
+   const M2=mineCount(KQ);const b2=await L.launch({geo:'kunal730',name:'lesson-counter-fen'});await b2.open();
+   let ok2=true;try{await D.openLesson(b2,'Endgames',/^King & Pawn: the 6th Rank$/);await D.startDemoPaused(b2);await D.toEnd(b2);await D.tapBtn(b2,/^(✋ Now I'll try it|Now I'll try it)$/,500);await b2.settle(500);}catch(e){ok2=false;}
+   const n0=await D.noteText(b2);const g0=/·\s*(\d+)\s+of\s+(\d+)/.exec(n0||'');
+   L.say(ok2&&!!g0&&+g0[1]===1&&+g0[2]===M2,'TC-LS-043 and a lesson that starts from a position counts from it too: King & Pawn: the 6th Rank reads 1 of '+M2+' at its first move',{note:(n0||'').slice(0,60),M2});
+   await b2.close();}}
 L.run(async()=>{
+ if(process.env.CT_G48_ONLY==='043'){L.note('CT_G48_ONLY=043: TC-LS-043 alone');await tcLs043();return;}
   // ════════ TC-LS-038 (US-R79), #547 item (117): THE TECHNIQUE ENDGAMES BEGIN BEFORE THEIR GOVERNING IDEA ════════
   // jobs/seven-endgame-lessons-start-after-the-idea-2026-09-28, Kunal's 'all-six' on questions/q-seven-lessons-start-too-late.
   // Unit layer, no browser: lessons.js is loaded in node (CT_LESSONS points it at another copy, which is how the control runs).
@@ -519,6 +538,7 @@ L.run(async()=>{
      const ends=MATES.concat([KP]).filter(by).map(n=>{const l=by(n);const last=l.line[l.line.length-1]||'';return [n,l.line.length,(l.notes||[]).length,last];});
      L.say(ends.length===6&&ends.every(([n,a,b,last])=>a===b&&(n===KP?/=Q/.test(last):/#$/.test(last))),'TC-LS-038 each line ends where the technique ends - mate, or the pawn queening - with one note per ply',ends);
    }else L.note('TC-LS-038 assertions NOT RUN and not counted: lessons.js did not load, which the PRECONDITION reports red');}
+  if(process.env.CT_G48_ONLY==='node'){L.note('CT_G48_ONLY=node: the node half alone (TC-LS-038); no browser line was run');return;}
 
 
  for(const geo of GEOS){
@@ -1835,22 +1855,7 @@ L.run(async()=>{
   await b.close();}
  // TC-LS-043 (US-R92), #547 item (142): A LESSON SAYS WHERE THE LEARNER IS IN IT. Pre-fix nothing on the lesson screen gave a count,
  // a bar or a fraction. N and M are DERIVED FROM lessons.js (the learner's plies from the lesson's start, by its side), not typed.
- {const LP=require('path').join(__dirname,'..','..','lessons.js');let C=null;try{const w={};new Function('window',require('fs').readFileSync(LP,'utf8'))(w);C=w.CTLESSONS;}catch(e){}
-  const mineCount=(op)=>{const first=op.fen?(String(op.fen).split(/\s+/)[1]||'w'):'w';let n=0;for(let i=0;i<op.line.length;i++){const mv=(i%2===0)?first:(first==='w'?'b':'w');if(mv===op.side)n++;}return n;};
-  const IT=C&&C.OPENINGS.find(x=>x.name==='Italian Game'),KQ=C&&C.ENDGAMES.find(x=>x.name==='King & Queen Mate');
-  if(L.say(!!IT&&!!KQ,'TC-LS-043 PRECONDITION lessons.js loads and the Italian Game and King & Queen Mate are found',{it:!!IT,kq:!!KQ})){
-   const M=mineCount(IT);const b=await L.launch({geo:'kunal730',name:'lesson-counter'});await b.open();
-   let ok=true;try{await D.states['practice-m0'](b);await b.settle(500);}catch(e){ok=false;}
-   const seen=[await D.noteText(b)];for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3']]){await b.move(f,t,1600);seen.push(await D.noteText(b));}
-   const got=seen.map(x=>{const m=/(?:^|·\s*)(\d+)\s+of\s+(\d+)/.exec(x||'');return m?[+m[1],+m[2]]:null;});   /* #553 card 83 pick A: a right move's line starts with its count, the prompt carries it after '·' */
-   L.say(ok&&got.every(x=>!!x),'TC-LS-043 PRECONDITION every practice note before the last move carries an "N of M" counter',{seen:seen.map(x=>(x||'').slice(0,50))});
-   L.say(got.every((x,i)=>!!x&&x[0]===i+1&&x[1]===M),'TC-LS-043 the counter counts the learner\'s own moves: 1 of '+M+' up to 5 of '+M+' for the Italian Game, M taken from lessons.js',{got,M});
-   await b.close();
-   const M2=mineCount(KQ);const b2=await L.launch({geo:'kunal730',name:'lesson-counter-fen'});await b2.open();
-   let ok2=true;try{await D.states['endgame-practice-m0'](b2);await b2.settle(500);}catch(e){ok2=false;}
-   const n0=await D.noteText(b2);const g0=/·\s*(\d+)\s+of\s+(\d+)/.exec(n0||'');
-   L.say(ok2&&!!g0&&+g0[1]===1&&+g0[2]===M2,'TC-LS-043 and a lesson that starts from a position counts from it too: King & Queen Mate reads 1 of '+M2+' at its first move',{note:(n0||'').slice(0,60),M2});
-   await b2.close();}}
+ await tcLs043();
 },'LESSON-FLOW');
 // SELECTOR-OPENED: learn-practice-again reading=presence round 4: TC-LS-036 needs the row
 // SELECTOR-OPENED: lesson-hint-warn reading=presence round 4: TC-LS-037 reads its words
