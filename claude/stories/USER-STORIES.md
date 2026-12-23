@@ -3273,6 +3273,15 @@ As a player using the keyboard or a screen reader, I meet only what is on the sc
 - When a sheet closes, the focus is back on the control it was on. (TC-HM17)
 - What shows over a layer stays usable: the tab bar over the lessons notice, a lesson's foot over its sheet. (TC-HM17)
 - A screen never stays dead: once a sheet is closed, or hidden in any way, everything under it answers a tap again. (TC-HM17)
+### US-R329 One file holds the app's name, its address and who sells it
+*Added in batch 18 (#557, builder seat B3), jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23 (WB1): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and question 219, the name, which he has not picked. The name stood in ten places of the app and on six pages, the address in three files.*
+As the owner, I change the name, the address, the seller, the support email or the package name in one small file, build, and every place says the new one.
+- app-settings.json holds the six values. Building writes them into the app, its pages, the manifest and the functions, and a check names any file that is out of date. (TC-WB1a, TC-WB1b, TC-WB1c, TC-WB1e, TC-WB1h)
+- A name or an address typed by hand anywhere in the app is found. (TC-WB1f, TC-WB1i)
+- What I have not given yet is a marked gap on the pages, and nobody makes one up. (TC-WB1g)
+- With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
+- The picture a shared link shows carries the app's own name and address. (TC-WB1d, TC-WB1o)
+- With today's values nothing on a screen is different from before.
 ### US-R308 What I change is backed up a few seconds later, every time I use the app
 *Added in batch 18 (#557, builder seat B2), jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23 (AC11), found by seat B7 while it built the preview gallery. The app has been meant to do this since #310; it did it only on the first open of a browser profile, because its "already done" mark was kept in the phone's store and was found there again at the next open.*
 As a signed-in player, whatever I change reaches my account within seconds while the app is open, on the first open and on every one after it.
