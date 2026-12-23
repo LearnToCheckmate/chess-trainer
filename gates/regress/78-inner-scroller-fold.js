@@ -72,13 +72,13 @@ L.run(async()=>{
    const rd=()=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);
      const bar=document.querySelector('[data-ct="tabbar"]')||{getBoundingClientRect:()=>({top:window.innerHeight,height:0,bottom:window.innerHeight})};if(!gs.length||!bar)return null;const r=gs[0].getBoundingClientRect();const ab=document.querySelector('[data-ct="tactics-above"]');return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(bar.getBoundingClientRect().top*10)/10,above:ab?Math.round(ab.getBoundingClientRect().top*10)/10:null};});
    try{await D.states['tactics'](b);await b.settle(600);
-     await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^Show answer$/.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));if(x)x.click();});await b.settle(600);}catch(e){ok=false;}
+     await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^Show answer$/.test((x.getAttribute('aria-label')||(x.innerText||'').trim()||'')));if(x)x.click();});await b.settle(600);}catch(e){ok=false;}
    const m0=ok?await rd():null;   // card 1 with its answer shown, so the next tap is "Next motif" - a CARD CHANGE, which is what re-runs fit()
    const push=m0?Math.round(Math.max(40,m0.barTop-m0.bottom+40)):0;   // far enough that a board NOT re-measured ends 40px under the tab bar: at kunal761 the board is width-bound with room below it
    if(m0){await b.page.evaluate((push)=>{const tgt=()=>{const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);return gs[0]?gs[0].parentElement:null;};
        const mo=new MutationObserver(()=>{mo.disconnect();requestAnimationFrame(()=>{const ab=document.querySelector('[data-ct="tactics-above"]');if(ab){ab.style.marginTop=(parseFloat(getComputedStyle(ab).marginTop)||0)+push+'px';window.__late08p=true;window.__above08p=true;return;}const p=tgt();if(p){p.style.paddingTop=push+'px';window.__late08p=true;}});});
        mo.observe(document.getElementById('root'),{subtree:true,childList:true,characterData:true,attributes:true});
-       const x=[...document.querySelectorAll('button')].find(x=>/^Next motif/.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));window.__next08p=!!x;if(x)x.click();},push);
+       const x=[...document.querySelectorAll('button')].find(x=>/^Next motif/.test((x.getAttribute('aria-label')||(x.innerText||'').trim()||'')));window.__next08p=!!x;if(x)x.click();},push);
      await b.settle(900);}
    const m1=m0?await rd():null;const late=await b.page.evaluate(()=>!!window.__late08p&&!!window.__next08p);
    // #555 B2x: SINCE f94a1df1 (the one board height for Tactics and Strategy) THE CARD BOX IS ABOVE THE BOARD (tactics-above, height upH) and
@@ -211,6 +211,12 @@ L.run(async()=>{
   // (Tactics: "Show answer"; Strategy: "‹ Prev" and no "Show answer") - the heading is on both tabs, so it cannot tell them apart -
   // and every card from 1/N to N/N was visited, read from the card's own counter.
   const tgot={};
+  // batch 18 QA33 (found on the #557 head c33dda82, 19 red there): since LY21's three-box row (5a9859a1) Previous and Next carry their WORDS
+  // where they fit (375 wide and up: innerText 'Previous' / 'Next', aria-label 'Previous motif' / 'Next motif' / 'Previous idea' / 'Next idea')
+  // and are icons only at 320 and 360. Every finder in this block and in 08p read the painted text FIRST and the aria-label only when the
+  // text was empty, so at 375 and wider it read 'Next' and never found 'Next motif' or 'Previous idea': 08d visited one card, 08l found no
+  // Next motif and 08p never changed the card. A control's NAME is its aria-label when it has one, so the six readers now ask for that
+  // first and the painted text second (unchanged for a button with no aria-label, which is every bundle before batch 13).
   const readCard=b=>b.page.evaluate(()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;
     const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);
     const bar=document.querySelector('[data-ct="tabbar"]')||{getBoundingClientRect:()=>({top:window.innerHeight,height:0,bottom:window.innerHeight})};   /* #555 B2: no tab bar on the Tactics page now - its foot is the screen's */
@@ -219,15 +225,15 @@ L.run(async()=>{
     // the new bar's tabs both satisfy it, so the check reads the same page on a bundle from before a26.
     const head=[...document.querySelectorAll('div')].some(d=>/^Tactics & strategy$/i.test((d.innerText||'').trim()))||(['Tactics','Strategy'].every(t=>[...document.querySelectorAll('button')].some(x=>(x.innerText||'').trim()===t)));
     // #550 a26: the page's controls (Hint, Show answer, Next motif, Prev, Next) must end ABOVE the tab bar, and #root must not scroll
-    const ctls=[...document.querySelectorAll('button')].filter(x=>/^(💡 ?Hint|Hint|Show answer|Next motif|‹ Prev|Next ›|Previous idea|Next idea)/.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||''))&&x.getBoundingClientRect().height>2).map(x=>({t:((x.innerText||'').trim()||x.getAttribute('aria-label')||'').slice(0,12),bottom:Math.round(x.getBoundingClientRect().bottom*10)/10}));
+    const ctls=[...document.querySelectorAll('button')].filter(x=>/^(💡 ?Hint|Hint|Show answer|Next motif|‹ Prev|Next ›|Previous idea|Next idea)/.test((x.getAttribute('aria-label')||(x.innerText||'').trim()||''))&&x.getBoundingClientRect().height>2).map(x=>({t:(x.getAttribute('aria-label')||(x.innerText||'').trim()||'').slice(0,12),bottom:Math.round(x.getBoundingClientRect().bottom*10)/10}));
     const rsc=root?Math.max(0,root.scrollHeight-root.clientHeight):null;
     const back=[...document.querySelectorAll('button')].find(x=>/^(‹ Back)$/.test((x.innerText||'').trim())||x.getAttribute('aria-label')==='Back');const backTop=back?Math.round(back.getBoundingClientRect().top):null;
-    const btn=re=>[...document.querySelectorAll('button')].some(x=>re.test((x.innerText||'').trim()||x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().height>2);   // batch 13: icons-only RowBtn named by aria-label
+    const btn=re=>[...document.querySelectorAll('button')].some(x=>re.test(x.getAttribute('aria-label')||(x.innerText||'').trim()||'')&&x.getBoundingClientRect().height>2);   // batch 13: icons-only RowBtn named by aria-label
     const ctr=[...document.querySelectorAll('span,[data-ct="tactics-count"]')].map(x=>(x.innerText||'').trim()).map(t=>/(?:^|· )(\d+)\/(\d+)$/.exec(t)||/^(?:(?:Motif|Idea) )?(\d+) of (\d+)(?:\s|$)/.exec(t)).find(Boolean);   /* #555 B2x: since 0db9e4e3 (job 3 (b), his q4) the count is in the top row upright, 'Motif N of 13' / 'Idea N of 18' (tactics-count-txt), without its word ('N of M') at a width of 360 or less - the N/M form stays for a bundle before it */   // #555 B1 (AUD-L04): the motif counter is a button now (tactics-count); Strategy's stays a span
     const o={board:!!gs.length,bar:!!bar,head,tacticsCtl:btn(/^Show answer$/),strategyCtl:btn(/^(‹ Prev|Previous idea)$/),card:ctr?+ctr[1]:null,of:ctr?+ctr[2]:null,ctls,rsc,backTop};
     if(!gs.length||!bar)return o;const r=gs[0].getBoundingClientRect(),t=bar.getBoundingClientRect();
     return Object.assign(o,{top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(t.top*10)/10,left:Math.round(r.left*10)/10,right:Math.round(r.right*10)/10,vw:window.innerWidth});});
-  const press=(b,re)=>b.page.evaluate(src=>{const re=new RegExp(src);const x=[...document.querySelectorAll('button')].find(x=>re.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));if(x)x.click();return !!x;},re.source);   // batch 13: icons-only RowBtn named by aria-label
+  const press=(b,re)=>b.page.evaluate(src=>{const re=new RegExp(src);const x=[...document.querySelectorAll('button')].find(x=>re.test((x.getAttribute('aria-label')||(x.innerText||'').trim()||'')));if(x)x.click();return !!x;},re.source);   // batch 13: icons-only RowBtn named by aria-label
   for(const g of [...new Set(['kunal761',...L.TA7])]){   /* de-duplicated: kunal761 is in L.TA7 since batch 18 QA33 */
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
     const b=await L.launch(L.geoOpts({geo:g,name:'tactics-'+n}));await b.open();
