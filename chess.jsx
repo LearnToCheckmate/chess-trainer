@@ -1112,6 +1112,8 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
 }
 // ── #550 ERR-04, ERR-05, ERR-08 (errors-offline check, 12 Nov, "Batch 10, serious first"): A FAILED REQUEST SAYS WHAT HAPPENED. A network
 // failure on chess.com or Lichess printed "Fetching works once this app is on a real website - the preview sandbox blocks outside
+// one value as a pull leaves it on this phone: the text to store, or null to keep this phone's own (AC12, rule 2: in the app's form before and after)
+const syncOne=(k,lv,cv,lm,cm,mm,who)=>{const c=cv==null?null:syncForm(k,storeFit(k,String(cv)));if(c==null||(c===lv&&!SYNC_SETS[k]&&k!=='ct_accts'))return null;const r=syncForm(k,syncMerge(k,lv,c,lm,cm,mm,who));return r===lv?null:r;};
 // connections", which is false on the live site and gave him nothing to do. Offline is told apart from a server that answered with an
 // error and from a site that could not be reached; nothing a player reads asks him to set anything up.
 const ctOffline=()=>{try{return typeof navigator!=='undefined'&&navigator.onLine===false;}catch(e){return false;}};
@@ -8420,7 +8422,7 @@ function AppMain(){
       let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
       syncQuietRef.current=true;
       if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
-        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=localStorage.getItem(k);if(localV===cloudV&&!SYNC_SETS[k])return;
+        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=localStorage.getItem(k);
         if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
         /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
@@ -8432,8 +8434,8 @@ function AppMain(){
         if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
            rest by the newer change - never by string length, and never a fresh device's untouched default over the account's value. */
-        cloudV=syncForm(k,String(cloudV));if(cloudV==null)return;const mv=syncForm(k,syncMerge(k,localV,cloudV,lm,cm,mm));   /* AC12, rule 2 */
-        if(mv!=null&&mv!==localV){let put=wait.indexOf(k)<0;if(put)try{raw(k,mv);}catch(e){put=false;}   /* a full store takes it no more than a screen he is at: this phone keeps its own value with its own time, and the account keeps the merged one */
+        const mv=syncOne(k,localV,cloudV,lm,cm,mm);
+        if(mv!=null){let put=wait.indexOf(k)<0;if(put)try{raw(k,mv);}catch(e){put=false;}   /* a full store takes it no more than a screen he is at: this phone keeps its own value with its own time, and the account keeps the merged one */
           if(put){changed.push([k,mv]);applied++;}else{over[k]=mv;held.push(k);}}
       }catch(e){}});
         /* #550 SYN-01: the followed accounts. The merged list (both devices' accounts, less the ones removed on either) is compared with
