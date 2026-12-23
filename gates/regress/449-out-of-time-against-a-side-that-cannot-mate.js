@@ -91,8 +91,9 @@ const read=(b)=>b.page.evaluate(()=>{const q=(k)=>{const e=[...document.querySel
     clocks:['pbar-top','pbar-bottom'].map(k=>{const e=document.querySelector('[data-ct="'+k+'"]');const m=e&&(e.innerText||'').match(/\d+:\d\d(\.\d)?/);return m?m[0]:null;})};});
 const plies=async(b)=>{const p=await S.played(b);return p?p.length:0;};
 async function until(b,ms,ok){for(let t=0;t<ms;t+=200){const v=await ok();if(v)return v;await b.settle(200);}return null;}
-// the app's own clock, driven: `ms` of page time, every 100 ms tick fired
-async function runClock(b,ms){await b.page.clock.runFor(ms);await b.settle(350);}
+// the app's own clock, driven: page time runs on with every 100 ms tick fired, all but the last 9 s in one go and then in halves of a second until the result
+// card is up - it leaves again by itself after a few seconds of page time, so a run past the end could miss it - or `ms` are gone
+async function runClock(b,ms){await b.page.clock.runFor(ms-9000);for(let t=0;t<9000&&!(await read(b)).card;t+=500)await b.page.clock.runFor(500);await b.settle(350);}
 async function launch(geo,name,store){const b=await L.launch({geo,name:'pl11-'+name,store:Object.assign({ct_elo:'800'},store||{})});await b.page.clock.install();
   // the engine's 'go' can be swallowed (window.__holdGo), so the computer never answers and its own clock runs down
   await b.ctx.addInitScript(()=>{const pm=Worker.prototype.postMessage;Worker.prototype.postMessage=function(m,...a){if(window.__holdGo&&typeof m==='string'&&/^go /.test(m))return;return pm.call(this,m,...a);};});
