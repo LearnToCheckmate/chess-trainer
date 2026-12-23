@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index a175b652..70ce62f3 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16576,3 +16576,3 @@ function AppMain(){
+             and the Close stand still; what is under them scrolls, and starts at its top on every step (the key). The five buttons that were 38 tall are 44. Gate 472. */}
+-        <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:430,maxHeight:'100%',boxSizing:'border-box',display:'flex',flexDirection:'column',overflow:'hidden',background:'#191622',borderRadius:SHEET_R /* batch 18 LY3, Desk 245 A (his pick): 16 like every other sheet (#550 cg6 FMT-A-09 had made it 12) */,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was 18 18 20 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
++        <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:430,maxHeight:'100%',boxSizing:'border-box',display:'flex',flexDirection:'column',overflowY:'auto',background:'#191622',borderRadius:SHEET_R /* batch 18 LY3, Desk 245 A (his pick): 16 like every other sheet (#550 cg6 FMT-A-09 had made it 12) */,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was 18 18 20 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+           <div style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
+@@ -16581,3 +16581,3 @@ function AppMain(){
+           </div>
+-          <div key={outAsk?'out':delAsk?'del':'acct'} className="scroll" style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px '+SHEET_PAD+'px'}}>
++          <div key={outAsk?'out':delAsk?'del':'acct'} className="scroll" style={{flex:'0 0 auto',margin:'0 '+(-SHEET_PAD)+'px '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px '+SHEET_PAD+'px'}}>
+           {acctWhy&&!isPro&&!outAsk&&!delAsk&&<div data-ct="acct-why" style={{padding:'0 2px 12px',fontSize:'clamp(15px,3.2vw,15px)',fontWeight:700,color:'#f0d48a',lineHeight:1.45}}>{acctWhy}</div>}

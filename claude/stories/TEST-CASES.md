@@ -2772,3 +2772,12 @@ other. Its controls are the breaks of gates/pairs/jobs/a-grade-count-steps-throu
 | id | story | what it asserts |
 |---|---|---|
 | TC-RV56 | US-R276, US-R20 | Gate 455 on the Opera Game at 375x761 with his insets, 320x568, 812x375 with the real insets, 568x320 and 1280x800: (a) twenty counts, ten grades for two players, each the number of that player's moves of that grade; (b) a tap on a count opens the first of its moves and the screen says the grade and 1 of N beside it - every count that is not zero at 375x761, three at the other sizes; (c) the arrow goes through exactly those moves in order, k of N each time, and on the last it is off; (d) a step forward or back, the Next move button, the graph, another move and the star each end it, and it does not come back; (e) the board, the eval bar, the player bars, the graph, the moves row, why and the button row stand where they stand on the same move without it; (f) it is whole in the moves row, 12 points or more, its arrow 44 wide and under its own centre, over nothing; (g) the arrow is a hollow triangle and a bar; (h) sideways the Skills line shows whole names, says how many more there are, one more would not have fitted, and its tap opens the panel. |
+
+## Registered at batch 18 from the gate's own source - the Account sheet fits the screen (gates/regress/472-account-sheet-fits-and-its-buttons-are-44.js)
+
+AC9 (batch 18, B2). The sheet is found by its words, with a stand-in for the account; the two steps are opened and never confirmed. Its controls are the three breaks of
+gates/pairs/jobs/the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-AC9 | US-R283 | Gate 472 at 375x761 with his insets, 320x568, sideways 812x375 with the real insets and 568x320, and 1280x800, in seven states (signed out; signed out from a locked style; signed in with a 38 letter name and a 55 letter email; the sign out step; the delete step; signed in with Pro; its delete step): (a) the state is up; (b) the sheet is inside the screen less its safe areas on all four sides; (c) the title and the Close are whole and under a finger, the Close 44 by 44; (d) every button can be brought whole under a finger by scrolling inside the sheet, and at its end the last words are on screen with the title and the Close where they were; (e) a step's heading is on screen without scrolling; (f) every button is 44 or more tall; (g) the Close closes it; (h) no app error, nothing signed out or deleted. |
