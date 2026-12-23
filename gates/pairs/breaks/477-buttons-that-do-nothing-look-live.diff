@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index f53fbf83..b1689840 100644
+index 4ef5e302..d4eb1438 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18849,5 +18849,5 @@ function AppMain(){
+@@ -18931,5 +18931,5 @@ function AppMain(){
             and 264 at 320x568 - the row moves up 2px into slack under it, so the 2px is not taken from the board. */
          const _thin=!!(revStream&&revFit.thin);   const _whyRow=_whyPend&&!_whyCorner;   /* #554 item 106: the graph button's place - the bottom row at 364 and up, the box's corner under it */   /* #553 card 74: the toolbar's small-phone form, 32 tall (icons only; the analysis row keeps its words at 32, so the board does not move between the two) */
 -        const _atStart=ply<=0,_atEnd=!review||ply>=review.plies.length;   /* batch 18 RV61 (the audit's A3-05): First and Previous at the start, Next and Last at the last move, and the star in a game with no key moment, are switched off */
 +        const _atStart=false,_atEnd=false;   /* batch 18 RV61 (the audit's A3-05): First and Previous at the start, Next and Last at the last move, and the star in a game with no key moment, are switched off */
          const cb=(lab,on,w,hot,title,off)=>(<FootBtn onClick={on} dis={off} label={title} hot={hot} wide={wide} thin={_thin} h={landRev?44:undefined} flex={w?('0 0 '+w+'px'):'1 1 0'} minW={0} text={String(lab).length>2}>{lab}</FootBtn>);   /* #549 item (80): the shared footer component, same styles as before */
-         const _row1=(
+         const _count=(<span data-ct="rev-count" style={{flex:'0 0 auto',alignSelf:'center',width:(2*String(review.plies.length).length+1)+'ch',textAlign:'right',whiteSpace:'nowrap',fontSize:'clamp(12.5px,2.4vw,13.5px)',color:'rgba(255,255,255,.55)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>);   /* sideways only: the move counter at the row's end */
