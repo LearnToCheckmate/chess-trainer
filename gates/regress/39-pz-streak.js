@@ -118,24 +118,26 @@ L.run(async()=>{
     const hs2=await hintSays(b2),live=await countBox(b2);const post=await b2.metrics();
     // THE STREAK, NOT ANY 4 [#545, item (50)]: the seed carries streak 4 and best 6, so the pin is the streak's own mark and number; the branches the one seed never reaches
     // (1, and two digits) are driven once, after this loop. PZ13: read in the count box with the hint up, where it was in the fill under the task.
-    if(!isSE(geo))L.say(!!hs2&&!!live&&live.streak===4,geo+': with a live streak and the hint up the count box reads the STREAK the store carries (4), not best (6) and not a placeholder ("'+(live&&live.t)+'")',{hint:!!hs2,live});
-    else L.note(geo+': at 320 wide the tier line has no room for the rating or the streak (they yield first), so the live-streak line is NOT run here (where the streak shows instead is not asserted by this gate)');
+    // THE TIER LINE GIVES THE STREAK UP WHERE IT HAS NO ROOM (measured 23 Dec 2026 on cc00166935a3: '... Novice 0/10' alone at 375 and 390 with a streak of 4), as it has since LY24 put it in the
+    // count box; so on a phone the line holds what may be there - the store's streak or none, never best and never a placeholder - and the value itself is read below, where there is room.
+    L.say(!!hs2&&!!live&&live.n===1&&(live.streak===null||live.streak===4)&&!/\u{1F525} (?!4 )/u.test(live.t),geo+': with a live streak and the hint up the count box says the streak the store carries (4) or, with no room for it, none - never best (6) and never a placeholder ("'+(live&&live.t)+'")',{hint:!!hs2,live});
     L.say(!!pre.board&&!!post.board&&Math.abs(pre.board.w-post.board.w)<0.6&&Math.abs(pre.board.top-post.board.top)<0.6,geo+': the board does not move on the streak branch either');
     await b2.close();
   }
   // ---- THE OTHER STREAK BRANCHES, at one column [#545, item (50)]: chess.jsx shows a streak only at pzStreak>=2, so a
   // streak of 1 must fall back to the rating, and a two-digit streak must print whole. One geometry, because this is the
-  // value under test, not the layout, which the loop above already pins at three.
-  for(const [streak,best,want] of [[1,9,null],[11,3,11]]){
-    const b3=await L.launch({geo:'kunal730',name:'pzstreak-v'+streak,store:{}});await b3.open();
+  // value under test, not the layout, which the loop above already pins at three. PZ13: an upright tablet, where the count
+  // box's second line has the room for the streak and the rating (a phone's gives them up), and the streak of 4 with it.
+  for(const [streak,best,want] of [[4,6,4],[1,9,null],[11,3,11]]){
+    const b3=await L.launch({geo:'w820h1180',name:'pzstreak-v'+streak,store:{}});await b3.open();
     await b3.page.evaluate(([k,st,be])=>localStorage.setItem(k,JSON.stringify({solved:{},streak:st,best:be,xp:40,online:0,onlineIds:{}})),[PZKEY,streak,best]);
     await b3.open();
     await b3.tile('Puzzles');await b3.settle(600);
     await tapBtn(b3,/^(Start training|Train next puzzle)$/);await b3.settle(900);
     await tapBtn(b3,/^\u{1F4A1} Hint$/u);await b3.settle(700);
     const v=await countBox(b3);const t=(v&&v.t)||'';
-    if(want)L.say(!!v&&v.streak===want,'kunal730: a streak of '+streak+' (best '+best+') prints '+want+' whole with the hint up, and not best ("'+t+'")',v);
-    else L.say(!!v&&v.streak===null&&v.rating>=400,'kunal730: a streak of 1 is below the display floor (pzStreak>=2), so the count box shows the rating and no streak, not 1 and not best ('+best+') ("'+t+'")',v);
+    if(want)L.say(!!v&&v.streak===want,'820x1180: a streak of '+streak+' (best '+best+') prints '+want+' whole with the hint up, and not best ("'+t+'")',v);
+    else L.say(!!v&&v.streak===null&&v.rating>=400,'820x1180: a streak of 1 is below the display floor (pzStreak>=2), so the count box shows the rating and no streak, not 1 and not best ('+best+') ("'+t+'")',v);
     await b3.close();
   }
   // ---- R: A REVEALED ANSWER FINISHES THE PUZZLE BUT DOES NOT RANK IT [#547, item (66), TC-PZ-03;
