@@ -2010,6 +2010,12 @@ As a player at the end of a lesson, or in one of its side lines, I can see what 
 - While a side line plays or I practise it, the title says its name after the lesson's, on up to two lines, with dots if it is longer. (TC-LS26-03, TC-LS26-05)
 - The count box then says Main line, and a tap goes back to the lesson's own line at its start; the board does not move. (TC-LS26-03, TC-LS26-04)
 - Stepping back through a finished run, the note says the move on the board and the lesson's own words for it, not Complete! every time. (TC-LS26-06)
+### US-R338 The coach's Run button starts the lesson it names
+*Added in batch 18 (#557, builder seat B11), jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23. LS27: found by the lessons reader of the final read, 23 Dec 2026; the fault was live.*
+As a player with a Mastery plan, I tap Run beside a lesson and practise it at once.
+- A Black opening opens with White's first move played and my move asked for, and runs to its end. (TC-LS27-01)
+- A lesson whose main line I have learned opens at its next line, by name; one I have not learned opens at its main line. (TC-LS27-02, TC-LS27-03)
+- From a game in progress the lesson opens too, and the game is still there afterwards. (TC-LS27-04)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
