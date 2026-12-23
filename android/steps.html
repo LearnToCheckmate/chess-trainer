@@ -160,6 +160,13 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>Google also raises the Android version it asks for. Since 31 August 2026 that is Android 16, which this project has.</li>
 </ul></section>
 
+<h2>Two dates to know</h2>
+<ul>
+<li><b>April 2027.</b> From then on Google wants three pictures from a folding phone with every new app and every new version, beside two from a normal phone. Before you upload anything after that date, add them from the folder <b>store</b>.</li>
+<li>From then on the app must also fill every screen, and keep its place when the phone is folded, turned or resized. The project lets the app turn and resize. Ask Claude if the screens have passed that test.</li>
+<li><b>August 2027.</b> From then on a new app or a new version must be made for Android 17. This project is made for Android 16. Before you upload anything after that date, ask Claude for the change and a new test build.</li>
+</ul>
+
 <h2>Not finished yet</h2>
 <ul>
 <li>Nobody has seen it build. The first run of step 3 shows that.</li>
@@ -182,6 +189,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li><a href="https://developer.android.com/studio/publish/app-signing">Signing and the key (read in full)</a></li>
 <li><a href="https://developer.android.com/training/app-links/configure-assetlinks">The ownership file (read in full)</a></li>
 <li><a href="https://developer.android.com/google/play/requirements/target-sdk">Android 16 (read in full)</a></li>
+<li><a href="https://developer.android.com/blog/posts/google-play-adaptive-quality-standards">Folding phones and Android 17, the two dates (read in full)</a></li>
 <li><a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">GitHub's free machines (its source, read in full)</a></li>
 </ul>
 </div>

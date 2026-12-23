@@ -15,7 +15,7 @@
 //  TC-WB5b the same project for another app: with six other values written by gates/app-settings.js into a trial copy, every rule still holds and no word of today's app is left.
 //  TC-WB5c (must not) nothing of it is in the app: the bundle, index.html, the service worker, the manifest and the lessons name no file of android/, store/ or ios/ and no word of the shell.
 //  TC-WB5d the steps page fits the phone: no sideways scroll, nothing past an edge, nothing cut, no word under 14 points, no mark left unfilled.
-//  TC-WB5e the steps page says what it must: the cost once, the days the test takes, what to have ready, what is not finished, and which of the four values are still empty.
+//  TC-WB5e the steps page says what it must: the cost once, the days the test takes, what to have ready, Google's two dates of 2027, what is not finished, and which of the four values are still empty.
 //  TC-WB5f each source is a whole https address on a page of Google's or GitHub's, tall enough to tap, with the day it was read.
 const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
 const L=require('../lib');const P=require('../drive/plain-page');
@@ -46,8 +46,8 @@ L.run(async()=>{
     L.say(r.words>300&&r.title.includes(S.name),G+'TC-WB5d PRECONDITION the steps page is open and has its words ('+r.words+' words, "'+r.title+'")',r.title);
     L.say(r.sw<=r.vw&&!r.out.length&&!r.cut.length,G+'TC-WB5d it fits: no sideways scroll, nothing past an edge or cut ('+r.sw+' of '+r.vw+' wide; '+([...r.out,...r.cut].join('; ')||'nothing')+')',r.out.concat(r.cut));
     L.say(!r.small.length&&!r.marks.length,G+'TC-WB5d no word under 14 points and no mark left unfilled ('+([...r.small,...r.marks].join('; ')||'none')+')',r.small.concat(r.marks));
-    if(geo==='kunal761'){const t=r.text.replace(/\s+/g,' ');const want=[['the cost',/25 US dollars, once/],['the 14 days',/14 days in a row/],['what to have ready',/Have this ready/],['what is not finished',/Not finished yet/],['reporting a player',/report and to block a player/],['the test build',/Android test build/]].filter(([,q])=>!q.test(t)).map(([k])=>k);
-      L.say(!want.length,G+'TC-WB5e it says the cost, the 14 days, what to have ready, how to start the test build and what is not finished (missing: '+(want.join(', ')||'none')+')',want);
+    if(geo==='kunal761'){const t=r.text.replace(/\s+/g,' ');const want=[['the cost',/25 US dollars, once/],['the 14 days',/14 days in a row/],['what to have ready',/Have this ready/],['what is not finished',/Not finished yet/],['reporting a player',/report and to block a player/],['the test build',/Android test build/],['the pictures from April 2027',/April 2027\. From then on Google wants three pictures from a folding phone/],['Android 17 from August 2027',/August 2027\. From then on a new app or a new version must be made for Android 17/]].filter(([,q])=>!q.test(t)).map(([k])=>k);
+      L.say(!want.length,G+'TC-WB5e it says the cost, the 14 days, what to have ready, how to start the test build, the two dates of 2027 and what is not finished (missing: '+(want.join(', ')||'none')+')',want);
       const his=[['seller','The seller'],['email','The support email'],['package','The package name']],gap=(t.match(/Now: not filled in/g)||[]).length;L.say(gap===his.filter(([k])=>!S[k]).length,G+'TC-WB5e each of the values only he can give is said to be empty while it is ('+gap+' of 3 empty)',gap);
       const l=r.links,odd=l.filter(([h,,y])=>!/^https:\/\/(support\.google\.com|developer\.android\.com|docs\.github\.com)\//.test(h)||y<44);L.say(l.length>=10&&!odd.length&&/Read on 23 December 2026/.test(t),G+'TC-WB5f its '+l.length+' sources are whole addresses of Google\'s and GitHub\'s, 44 tall or more, with the day they were read (odd: '+(odd.map(x=>x[1]+' '+x[2]).join(', ')||'none')+')',odd);}
     await b.close();}

@@ -9,7 +9,7 @@
 // lists of values, 512 and 96 points), ShortcutInfo.ts, util.ts (validatePackageId, escapeGradleString), cli init.ts and inputHelpers.ts (the lengths and
 // forms it asks for), TwaGenerator.ts (the files and sizes it makes), template_project (what each file says). Google's library for this kind of app,
 // androidbrowserhelper 2.8.0, LauncherActivityMetadata.java (the settings it reads). developer.android.com: the target level Google Play asks for,
-// adaptive icons, shortcuts, the ownership file. The one check that is not here: that it builds. That needs Google's tools, which this computer may not
+// adaptive icons, shortcuts, the ownership file, the new rules for phones that fold (the blog of November 2026). The one check that is not here: that it builds. That needs Google's tools, which this computer may not
 // fetch; the workflow android-test-build.yml does it.
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -112,6 +112,8 @@ say(!broken.length,'every XML file is well formed ('+Object.keys(X).length+')',b
     ['the start screen\'s file',!!files&&files.at['android:authorities']==='@string/providerAuthority'&&files.at['android:exported']==='false'&&files.at['android:grantUriPermissions']==='true'&&meta(files,'android.support.FILE_PROVIDER_PATHS','resource','@xml/filepaths')],
     ['the notifications part, off with them',!!svc&&svc.at['android:enabled']==='@bool/enableNotification'&&svc.at['android:exported']==='@bool/enableNotification'&&!m.enableNotifications]];
   const no=WANT.filter(w=>!w[1]).map(w=>w[0]);say(!no.length,'the Android manifest has every entry Bubblewrap\'s template writes for these values ('+WANT.length+' groups)',none(no));
+  const lock=all(X['app/src/main/AndroidManifest.xml'],'*').flatMap(e=>Object.keys(e.at).filter(k=>/screenOrientation|AspectRatio/.test(k)||(k==='android:resizeableActivity'&&e.at[k]!=='true')).map(k=>e.tag+' '+k));
+  say(!lock.length&&m.orientation==='any'&&/setRequestedOrientation\(ActivityInfo\.SCREEN_ORIENTATION_UNSPECIFIED\)/.test(read('android/app/src/main/java/app/twa/LauncherActivity.java')),'the app turns and changes its size with the screen: nothing locks it, as Google Play asks from April 2027 for phones that fold',none(lock)+', '+m.orientation);
   const ask=all(X['app/src/main/AndroidManifest.xml'],'uses-permission').map(e=>e.at[N]);say(!ask.length,'the app asks the phone for no permission of its own',none(ask));
   const KNOWN=['DEFAULT_URL','STATUS_BAR_COLOR','STATUS_BAR_COLOR_DARK','NAVIGATION_BAR_COLOR','NAVIGATION_BAR_COLOR_DARK','SPLASH_IMAGE_DRAWABLE','SPLASH_SCREEN_BACKGROUND_COLOR','SPLASH_SCREEN_FADE_OUT_DURATION','FILE_PROVIDER_AUTHORITY','METADATA_SHARE_TARGET','ADDITIONAL_TRUSTED_ORIGINS','FALLBACK_STRATEGY','DISPLAY_MODE','DISPLAY_OVERRIDE','SCREEN_ORIENTATION','FILE_HANDLING_ACTION_URL','LAUNCH_HANDLER_CLIENT_MODE'].map(k=>T+k).concat(['androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR','androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR_DARK','android.app.shortcuts']);
   const odd=((act||{}).kids||[]).filter(k=>k.tag==='meta-data'&&!KNOWN.includes(k.at[N])).map(k=>k.at[N]);say(!odd.length,'every setting of the start screen is one Google\'s library reads',none(odd));}
