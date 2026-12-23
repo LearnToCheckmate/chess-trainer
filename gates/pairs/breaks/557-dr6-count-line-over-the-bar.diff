@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..bd681eb 100644
+index 57ac25f..170ddb7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20213,3 +20213,3 @@ function AppMain(){
-           const _mid=(<><span data-ct="drill-count-txt" style={{fontSize:(vw<=340?12.5:13.5),fontWeight:800,color:puzSolved?'#86d99a':'#fff',whiteSpace:'nowrap'}}>{_dn>1?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{_cnt}</span>):_cnt}{(_dn>1&&(drCntLvl<3||_kOn))?' \u25be':''}</span>
+@@ -20549,3 +20549,3 @@ function AppMain(){
+           const _mid=(<><span data-ct="drill-count-txt" style={{fontSize:(vw<=340?12.5:13.5),fontWeight:800,color:(puzSolved&&!pzShownFin)?'#86d99a':'#fff',whiteSpace:'nowrap'}}>{_dn>1?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{_cnt}</span>):_cnt}{(_dn>1&&(drCntLvl<3||_kOn))?' \u25be':''}</span>
 -            {_barEl?(<div style={{display:'flex',width:'100%',minWidth:0}}>{_barEl}</div>):(<span data-ct="drill-count-kind" style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{_kind}</span>)}</>);
 +            {_barEl?(<div style={{display:'flex',width:'100%',minWidth:0,marginTop:-9}}>{_barEl}</div>):(<span data-ct="drill-count-kind" style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{_kind}</span>)}</>);
            const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};

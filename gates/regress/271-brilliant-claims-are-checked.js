@@ -1,6 +1,6 @@
 'use strict';
 // gates/regress/271-brilliant-claims-are-checked.js - A PIECE IS GIVEN ONLY IF IT CAN BE TAKEN FOR FREE, AND EVERY CLAIM OF THE
-// BRILLIANT SENTENCE IS CHECKED ON THE BOARD BEFORE IT IS SHOWN. US-R490 / TC-R490a..h.
+// BRILLIANT SENTENCE IS CHECKED ON THE BOARD BEFORE IT IS SHOWN. US-R127 / TC-R490a..h.
 //
 // WHY. Three jobs, one change to the Brilliant rule (#554 seat B3):
 //  * jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01 (batch 15 item 83; decisions/batch-15-checks-every-explanation-

@@ -1,0 +1,30 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--31",
+ "about": "QA49 (batch 18, B17), the control record of gate 31: LY24 reworded the line that reads the way back from the Online lobby, so its records no longer stood. The break is that way back leading nowhere.",
+ "gate": "gates/regress/31-antagonist373.js",
+ "checks": [
+  "Back returns to the setup sheet"
+ ],
+ "situations": [
+  {
+   "name": "375x679",
+   "match": "^kunal: "
+  },
+  {
+   "name": "320x568",
+   "match": "^se: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-online-back-button-does-nothing",
+   "patch": "breaks/qa49-31-the-online-back-button-does-nothing.diff",
+   "why": "the Back button of the Online lobby is drawn and a tap on it changes nothing",
+   "mustFailIn": [
+    "375x679",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
