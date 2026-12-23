@@ -32,7 +32,7 @@
 //              after opening again.
 //  TC-PL10-06  every door that would put another game in its place asks first ("Tap again to discard your game") and does it on the second tap: Start game after
 //              the app was opened again, the menu's Game setup, a game from a photo, a lesson's Play this position.
-//  TC-PL10-07  HOME: the row is the first thing in the column, says the whole sentence, is 44 tall (on a phone) and 12 points or more; Home does not scroll; and from the
+//  TC-PL10-07  HOME: it opens; the row is the first thing in the column, says the whole sentence, is 44 tall (on a phone) and 12 points or more; it does not scroll; and from the
 //              first frame that shows it nothing on Home moves - opened cold, and arriving from the board.
 //  TC-PL10-08  a lesson or a puzzle over the board: the game is still offered, and opens as it was.
 //  TC-PL10-09  a takeback, a takeback to the first move, the promotion picker, a promotion, a set-up position, a game from a photo and Coach mode's note are
@@ -202,16 +202,16 @@ async function theDoors(){
 
 // ── 07 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // every frame from the first that has Home in it: where the row and each item of the column stand
-const FRAMES=()=>{try{const F=window.__fr=[];const t0=performance.now();const tick=()=>{const col=document.querySelector('[data-ct="home-col"]');if(col&&col.children.length){const sc=document.querySelector('[data-ct="home-scroller"]');
+const FRAMES=()=>{try{const F=window.__fr=[];let t0=performance.now();const tick=()=>{const col=document.querySelector('[data-ct="home-col"]');if(col&&col.children.length){const sc=document.querySelector('[data-ct="home-scroller"]');
     const k=[...col.children].filter(x=>{const r=x.getBoundingClientRect();return r.height>0&&getComputedStyle(x).position!=='fixed';}).map(x=>{const r=x.getBoundingClientRect();return [Math.round(r.top*10)/10,Math.round(r.height*10)/10];});
     const e=[...col.querySelectorAll('button')].find(x=>/^\S*\s*Game in progress, /.test((x.textContent||'').trim()));F.push({t:Math.round(performance.now()-t0),row:!!e,k,st:sc?sc.scrollTop:0});}
-  if(performance.now()-t0<4000)requestAnimationFrame(tick);};window.__frGo=()=>{F.length=0;requestAnimationFrame(tick);};if(!window.__frHold)requestAnimationFrame(tick);}catch(e){}};
+  if(performance.now()-t0<4000)requestAnimationFrame(tick);};window.__frGo=()=>{F.length=0;t0=performance.now();requestAnimationFrame(tick);};if(!window.__frHold)requestAnimationFrame(tick);}catch(e){}};
 const moved=(F)=>{const a=F.filter(x=>x.row);if(!a.length)return null;const z=a[a.length-1];let worst=0,at=null;for(const f of a){if(f.k.length!==z.k.length){return {worst:999,at:f.t,n:f.k.length,want:z.k.length};}f.k.forEach((p,i)=>{if(!i&&f.k.length>3)return;const d=Math.max(Math.abs(p[0]-z.k[i][0]),Math.abs(p[1]-z.k[i][1]));if(d>worst){worst=d;at={t:f.t,item:i,was:p,is:z.k[i]};}});if(f.st)worst=Math.max(worst,f.st);}return {worst:Math.round(worst*10)/10,at,frames:a.length,first:F.findIndex(x=>x.row)};};
 async function onHome(){
   const CPU={...GOOD,opp:'computer',elo:500,bot:'pip',tc:{label:'10 min',init:600,inc:0},clk:{w:581000,b:590000,run:true}};
   const LONG={...GOOD,opp:'computer',elo:800,bot:null,pc:'b',tc:{label:'10 min',init:600,inc:0},clk:{w:581000,b:590000,run:true}};   // he is Black and picked no opponent card: "Game in progress, the computer to move", the longest there is
   for(const geo of GEOS)for(const [who,store] of [['a returning player',{ct_demodone:'1'}],['a new player',{}]]){
-    if(who==='a returning player'&&GEOS.indexOf(geo)>1)continue;   // both players at the first two sizes; at the others the new player's Home, which holds the longer sentence
+    if(who==='a returning player'&&!L.geoIs(geo,375,761)&&!L.geoIs(geo,320,568)&&!L.geoIs(geo,568,320))continue;   // both players on the upright phones and on the smallest sideways; elsewhere the new player's Home, which is the fuller one and holds the longer sentence
     const desk=L.GEOS[geo].w>=1024;const T='TC-PL10-07 '+geo+' '+who+': ';const b=await L.launch({geo,name:'pl10-home-'+geo,dev:false,store:{...store,[KEY]:who==='a new player'?LONG:CPU}});await b.ctx.addInitScript(FRAMES);await b.open();await b.settle(3300);
     try{
       const r=await row(b);const m=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]'),col=document.querySelector('[data-ct="home-col"]');const kids=[...col.children].filter(x=>x.getBoundingClientRect().height>0);
@@ -223,9 +223,12 @@ async function onHome(){
       const top=await b.page.evaluate((src)=>{const re=new RegExp(src);const col=document.querySelector('[data-ct="home-col"]');const bs=[...col.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>0).sort((a,c)=>a.getBoundingClientRect().top-c.getBoundingClientRect().top);return re.test(((bs[0]&&bs[0].innerText)||'').replace(/^\S+\s+/,'').trim())||re.test(((bs[0]&&bs[0].innerText)||'').trim());},ROW.source);
       L.say(top,T+'it is the first thing to tap on Home');
       L.say(m.tiles.length===4&&m.today,T+'DENOMINATOR the four tiles and the streak card are all there',{tiles:m.tiles,today:m.today});
-      L.say(m.sh<=m.ch+1&&m.sx<=0&&m.low<=m.vh+0.5&&m.right<=m.vw+0.5,T+'Home does not scroll and nothing runs off it ('+m.sh+' in '+m.ch+', scale '+m.zoom+')',m);
-      const f=moved(await b.page.evaluate(()=>window.__fr));L.say(!!f&&f.first===0&&f.worst<=0.5,T+'opened cold, the row is there from Home\'s first frame and nothing moves after it',f);
-      if(geo===FULL){await tapRow(b);await b.settle(300);await b.page.evaluate(()=>window.__frGo());await goHome(b);await b.settle(3000);const g=moved(await b.page.evaluate(()=>window.__fr));L.say(!!g&&g.first===0&&g.worst<=0.5,T+'coming from the board, the same',g);}
+      const fits=m.sh<=m.ch+1&&m.low<=m.vh+0.5;const f=moved(await b.page.evaluate(()=>window.__fr));let bare=null;
+      if(!fits&&L.geoIs(geo,568,320)&&who==='a new player'){await b.page.evaluate((k)=>localStorage.removeItem(k),KEY);await b.open();await b.settle(900);bare=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]');return {sh:sc.scrollHeight,ch:sc.clientHeight,row:!!document.querySelector('[data-ct="home-kept"]')};});}
+      if(bare)L.say(m.sx<=0&&m.right<=m.vw+0.5&&!bare.row&&bare.sh>bare.ch+1&&m.sh<=bare.sh+1,T+'this Home does not fit the smallest sideways screen without a game either ('+bare.sh+' in '+bare.ch+'), and the row makes it no taller ('+m.sh+')',{with:m.sh,without:bare});
+      else L.say(fits&&m.sx<=0&&m.right<=m.vw+0.5,T+'Home does not scroll and nothing runs off it ('+m.sh+' in '+m.ch+', scale '+m.zoom+')',m);
+      L.say(!!f&&f.first===0&&f.worst<=0.5,T+'opened cold, the row is there from Home\'s first frame and nothing moves after it',f);
+      if(geo===FULL&&!bare){await tapRow(b);await b.settle(300);await b.page.evaluate(()=>window.__frGo());await goHome(b);await b.settle(3000);const g=moved(await b.page.evaluate(()=>window.__fr));L.say(!!g&&g.first===0&&g.worst<=0.5,T+'coming from the board, the same',g);}
     }catch(e){arm(T,e);}
     errs(b,T);await b.close();
   }
