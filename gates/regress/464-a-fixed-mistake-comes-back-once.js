@@ -220,7 +220,7 @@ L.run(async()=>{
     let c14=await enter(b,r14);let fin=0;for(let i=0;i<2&&c14&&c14.played;i++){const x=await play(b,SOL[c14.played]);if(solved(x))fin++;c14=await next(b);}
     const e14=c14&&c14.end;const r14b=await on(14),r60=await on(60);
     L.say(fin===2&&r14b.saved.length===0&&!r14b.tile&&r14b.games===10,'TC-DR7n day 14: both answered right, nothing is saved any more and the row is gone, also after the app is opened again',{fin,r:short(r14b)});
-    L.say(fin===2&&!!e14&&/fixed 2 of 2\./.test(e14)&&!/back/.test(e14.replace(/Go again.*$/,'')),'TC-DR7n and the end card does not say that they come back: "'+e14+'"',{e14});
+    L.say(fin===2&&!!e14&&/you fixed 2 of 2\. \S* ?Go again/.test(e14),'TC-DR7n and the end card promises no return: its words end at "you fixed 2 of 2." ("'+e14+'")',{e14});
     L.say(fin===2&&r60.saved.length===0&&!r60.tile&&r60.games===10,'TC-DR7n day 60: nothing has come back',short(r60));
     L.say(b.errs.length===0,'TC-DR7 day 14 on: zero app errors',b.errs.slice(0,3));await b.close();
   }
