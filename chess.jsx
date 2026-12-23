@@ -6541,11 +6541,13 @@ function BoxGraph(props){const ref=useRef(null);const [h,setH]=useState(0);
    own, 24 points across, and the later mark lay on top - so with two marked moves 10 points apart a tap on the middle of the earlier one opened the move after it (3 of the
    Opera game's 11 marks, the blunder 15...Nxd7 among them). graphTapMark says which marked move a tap at (x, y) of the drawing goes to: the mark nearest the finger, within the
    same 12 points; where two targets run into each other the room between the two marks is split half way. -1 when no mark is that near: the tap goes to the move under the
-   finger, as before. marks: [half-move index, x, y] each. */
+   finger, as before. marks: [half-move index, x, y] each.
+   WHERE THE FINGER WAS IS READ WHERE IT CAME UP (onPointerUp), not off the click: Chrome moves a tap's click to a target up to 10 points away, so a tap 16 points from a mark, clear
+   of its 12, was handed over at the mark's edge and opened that mark or a move beside it (gate 482's first run on the combined tree, TC-RV59e, five taps). */
 const GRAPH_TAP=12;
 function graphTapMark(marks,x,y){let k=-1,d=GRAPH_TAP;for(const m of marks){const q=Math.hypot(m[1]-x,m[2]-y);if(q<d||(k<0&&q===d)){k=m[0];d=q;}}return k;}
 function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){
-  const svgRef=useRef(null);const [bw,setBw]=useState(0);
+  const svgRef=useRef(null);const [bw,setBw]=useState(0);const upAt=useRef(null);   /* RV59: where and when the last finger or mouse came up on the graph */
   /* #553, jobs/the-review-graphs-last-ply-marker-is-clipped-to-a-sliver-by-the-svg-edge-2026-11-19: the box this svg is LAID OUT in can be narrower than the width it was asked for (375x761: 369 for 375; 320x568: 290 for 320; the more sheet 8% under), and an svg with no viewBox does not shrink its drawing, it clips it - the last ply, drawn at x = width, lost 18 of its 24px. So the drawing is made at the width the svg actually gets (read after layout, kept up to date by a ResizeObserver), and its plies span [GX, W-GX], GX = the 24px hit circle's radius, so every mark lies wholly inside the box at its true 24px size. The line, area, cursor and tap-to-ply mapping all use that one x. */
   useLayoutEffect(()=>{const el=svgRef.current;if(!el)return;const m=()=>{const w=el.getBoundingClientRect().width;setBw(w>1?Math.round(w*100)/100:0);};m();let ro=null;try{ro=new ResizeObserver(m);ro.observe(el);}catch(e){}return()=>{try{ro&&ro.disconnect();}catch(e){}};},[askW,height]);
   const width=bw>0?Math.min(askW,bw):askW;
@@ -6562,7 +6564,8 @@ function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){
   const marks=pts.map((q,i)=>[i,q[0],q[1]]).filter(([i])=>!!GRAPH_MARK[gradeAt(i)]||(!!missed&&missed.indexOf(i)>=0));   /* RV59: what a tap can go to */
   return(
     <svg ref={svgRef} width={askW} height={H} style={{display:'block',cursor:'pointer',borderRadius:6,maxWidth:'100%'}}
-      onClick={e=>{const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,k=graphTapMark(marks,x,e.clientY-r.top);if(k>=0){onJump(k+1);return;}
+      onPointerUp={e=>{upAt.current={x:e.clientX,y:e.clientY,t:Date.now()};}}
+      onClick={e=>{const u=upAt.current,q=(u&&Date.now()-u.t<700)?u:{x:e.clientX,y:e.clientY};upAt.current=null;const r=e.currentTarget.getBoundingClientRect(),x=q.x-r.left,k=graphTapMark(marks,x,q.y-r.top);if(k>=0){onJump(k+1);return;}
         const f=Math.max(0,Math.min(1,(x-GX)/((width-2*GX)||1)));onJump(Math.round(f*(n-1))+1);}}>
       {/* #554 item 115, jobs/game-review-six-icons-and-the-key-moves-graph-between-the-moves-and-the-buttons-light-for-white-dark-for-black-2026-11-18
           (his Q26, accepted 18 Nov with the redrawn graph, Q26-v2.png in claude/agents/desk/): the grey-over-black fills were too close for a graph
