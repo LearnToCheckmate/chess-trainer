@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index e06aaf3..5d4a75d 100644
+index c81392f..ac042ef 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4787,7 +4787,7 @@ function revPairs(res,n,ag){
+@@ -4840,7 +4840,7 @@ function revPairs(res,n,ag){
    for(let i=N-1;i>=0;i--){if(typeof via[i+1]!=='number')continue;
      if(F[i]){ev[i]=via[i]=revBack(via[i+1],turn(i));continue;}
      if(!F[i+1]||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
