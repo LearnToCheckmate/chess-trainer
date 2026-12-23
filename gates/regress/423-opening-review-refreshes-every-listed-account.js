@@ -24,6 +24,7 @@
 //  TC-RV48-f nothing is said on screen by a quiet refresh: no progress line, no error card (zero app errors with it);
 //  TC-RV48-g (kunal761, box TYPED with gatemine): opening Review fetches all three; Home and Review inside 5 minutes asks nothing; 6 minutes on,
 //            Home and Review in the same launch asks all three again, the typed account too ("whether or not one is typed").
+// CONTROL-RECORD: a5449cfb 2026-12-23 total=23 red=14 scope=trial:df9d36083438 how=THE TREE BEFORE (c33dda82's chess.jsx: one stale account a launch, the empty box's download asks for a name): a, c, d, e red at kunal761 and se (the first opening asks gatemine alone, 6 minutes on asks none, both buttons ask none), b's reload line red (the 24h rule refreshes gatefollow on the reload), g's first and third lines red; b's same-launch line, f and the zero-error lines green. The fixed tree reads 23 pass, 0 fail on trial c5f460ada479
 const L=require('../lib');
 const MOVES='1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 const CC=['gatemine','gatefollow'], LI='gatelich', IDS=['cc:gatemine','cc:gatefollow','li:gatelich'];
