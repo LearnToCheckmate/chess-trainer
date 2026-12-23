@@ -1,6 +1,6 @@
 {
  "job": "the-move-sheet-stays-open-over-the-review-summary-2026-12-04",
- "about": "#555 B3. Gate 327 at kunal761, 320x568 and 761x375: open the 'more about this move' sheet on a move of the Opera Game, go back to the summary, and no sheet and no grade sheet may be left over it. NOT COVERED: leaving the move screen by any route but the back arrow, and the sheet at a move other than the first one that opens it.",
+ "about": "#555 B3. Gate 327 at kunal761, 320x568 and 761x375: open the 'more about this move' sheet on a move of the Opera Game, go back to the summary, and no sheet and no grade sheet may be left over it. RE-KEYED at batch 18 (B8, with RV69): on a phone held sideways no such sheet opens since RV42 (the sentence stands whole in the bubble at the move), so at 761x375 the bubble must be open at the precondition and the summary on top where it stood; the two breaks of the sheet's own reset cannot fail there any more and name the upright sizes only. NOT COVERED: leaving the move screen by any route but the back arrow, and the sheet at a move other than the first one that opens it.",
  "gate": "gates/regress/327-move-sheet-closes-on-the-summary.js",
  "env": {},
  "checks": [
@@ -28,8 +28,7 @@
    "why": "the tree before: the effect that shuts the sheet is not told the screen changed, so it is still open over the summary",
    "mustFailIn": [
     "kunal761",
-    "320x568",
-    "761x375"
+    "320x568"
    ]
   },
   {
@@ -38,8 +37,7 @@
    "why": "the sheet is shut when the move screen is ENTERED, not when it is left, so going back to the summary leaves it",
    "mustFailIn": [
     "kunal761",
-    "320x568",
-    "761x375"
+    "320x568"
    ]
   },
   {
@@ -49,6 +47,24 @@
    "mustFailIn": [
     "kunal761",
     "320x568"
+   ]
+  },
+  {
+   "name": "the-move-words-never-open",
+   "patch": "breaks/327-the-move-words-never-open.diff",
+   "why": "nothing opens the move's words: the tap on the sentence does nothing upright, and sideways the bubble is never drawn. The precondition must say so, not pass",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "761x375"
+   ]
+  },
+  {
+   "name": "the-bubble-stands-over-the-summary",
+   "patch": "breaks/327-the-bubble-stands-over-the-summary.diff",
+   "why": "sideways the bubble is drawn above everything, as the sheet was, so it is left over the summary",
+   "mustFailIn": [
+    "761x375"
    ]
   }
  ],

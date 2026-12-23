@@ -1,0 +1,51 @@
+{
+ "job": "the-summary-of-his-own-games-fits-as-the-others-do-2026-12-23",
+ "about": "RV69 (#557, batch 18 B8), upright: the summary of a game of his own shows as many whole grade rows on the first screen as a pasted one, six on his phone in the browser and as the Home Screen app. Gate 392 on the pasted Opera Game (its count is what his own are held to) and the four games of a listed account, at 375x761, the Home Screen app, 320x568 and 390x844. NOT COVERED: his look on his phone; a game played in the app, with its line saying how it ended.",
+ "gate": "gates/regress/392-upright-summary-coach-first.js",
+ "checks": [
+  "TC-RV69[e-g] ",
+  "TC-R557su[1-6] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "app",
+   "match": "^the Home Screen app 375x812 "
+  },
+  {
+   "name": "small",
+   "match": "^320x568 "
+  },
+  {
+   "name": "390x844",
+   "match": "^390x844 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-second-box-again",
+   "patch": "breaks/rv69-a-second-box-again.diff",
+   "why": "the second box stands between the opening and the grades again whenever his side is known: four whole grade rows on his first screen, not the six he picked",
+   "mustFailIn": [
+    "kunal761",
+    "app",
+    "small",
+    "390x844"
+   ]
+  },
+  {
+   "name": "his-side-makes-the-card-taller",
+   "patch": "breaks/rv69-his-side-makes-the-card-taller.diff",
+   "why": "the column marked YOU is 24 taller, which a pasted game never shows: only a game of his own can lose the row",
+   "mustFailIn": [
+    "kunal761",
+    "small"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
