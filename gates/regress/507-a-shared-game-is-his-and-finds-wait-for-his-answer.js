@@ -36,7 +36,7 @@ const row=(acct,w,b,d)=>({src:'cc',acct,pgn:pgn(w,b),white:w,black:b,wr:'win',tc
 const SHARED=(a)=>row(a,'GateMine','Aaron11',0),K0='cc:'+T0+':GateMine:Aaron11';   // he beat Aaron11
 const OTHERS={[ME]:[1,2,3].map(i=>row('gatemine','Bob22','GateMine',i)),[FO]:[4,5,6].map(i=>row('aaron11','Carol33','Aaron11',i))};   // he lost three to Bob22; Aaron11 lost three to Carol33
 const BASE={ct_pool:'3',ct_demodone:'1',ct_ccuser:'gatemine',ct_acctask_swept:'1',ct_bril_reset_v1:'1',ct_mymistakes:[],ct_mybrilliancies:[]};
-const TWO=(o)=>({...BASE,ct_accts:[ME,FO],ct_acctgames:{[ME]:[SHARED('gatemine'),...OTHERS[ME]],[FO]:[SHARED('aaron11'),...OTHERS[FO]]},ct_acctmine:{[FO]:false},ct_acctasked:{[FO]:1},ct_evalcache:EV,...o});
+const TWO=(o)=>({...BASE,ct_accts:[ME,FO],ct_acctgames:{[FO]:[SHARED('aaron11'),...OTHERS[FO]],[ME]:[SHARED('gatemine'),...OTHERS[ME]]},ct_acctmine:{[FO]:false},ct_acctasked:{[FO]:1},ct_evalcache:EV,...o});
 const ASKED=(o)=>({...BASE,ct_ccuser:'',ct_accts:[ME],ct_acctgames:{[ME]:[row('gatemine','Aaron11','GateMine',0)]},ct_acctask_pending:[ME],ct_evalcache:EV,...o});   // he lost this one: its review has his mistake
 // ── reading ──
 const CARD=(i)=>{const r=[...document.querySelectorAll('[data-ct="game-row"]')].filter(e=>e.getBoundingClientRect().height>0)[i];if(!r)return null;const g=(c)=>r.querySelector('[data-ct="'+c+'"]'),t=(c)=>{const e=g(c);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;};
@@ -80,7 +80,7 @@ L.run(async()=>{
       L.say(k(o[ME].m)==='p1a,p2a'&&k(o[ME].b)==='q1b'&&k(o[FO].m)==='p9a'&&k(o1[ME].m)==='p1a'&&k(g[ME].b)===''&&g[ME].d.join()==='q1|b'&&k(back[ME].b)==='q1b'&&back[ME].d.length===0&&X.acctWaitAdd({},ME,[],[],[])[ME]===undefined,
         q+'what waits is kept by account, a position once, a Brilliant taken back is not brought in and one found again is',{m:k(o[ME].m),b:k(o[ME].b),g:g[ME],back:back[ME]});}}
   // ════════ A: the card, at the first open and at the second ════════
-  if(ONLY.includes('A'))for(const g of GEOS){const q=NAME[g]+' '+T;const b=await start(g,'a-'+g,TWO({ct_evalcache:{}}));
+  if(ONLY.includes('A'))for(const g of GEOS){const q=NAME[g]+' '+T;const b=await start(g,'a-'+g,TWO({ct_evalcache:{},ct_acctgames:{[ME]:[SHARED('gatemine'),...OTHERS[ME]],[FO]:[SHARED('aaron11'),...OTHERS[FO]]}}));   // his own account first, as on the day he added the other one
     try{await list(b);const c1=await card(b);L.say(his(c1)&&c1.cut.length===0&&c1.inside,q+'a the first open: the game he won against a player he follows is his: '+say(c1),c1);
       await again(b);const c2=await card(b);L.say(his(c2)&&!!c1&&c2.names.replace(/^!! ?/,'')===c1.names.replace(/^!! ?/,'')&&c2.cut.length===0&&c2.inside,q+'b the app opened again, nothing else done: '+say(c2),c2);
       if(g==='kunal761')await b.shot('rv65-a-shared-game-is-his-375x761');
