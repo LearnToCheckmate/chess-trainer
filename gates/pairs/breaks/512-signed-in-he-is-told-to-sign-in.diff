@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index deabf015..b984351a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8611,3 +8611,3 @@ function AppMain(){
+   const storageWarn=(why)=>{if(storageWarnedRef.current)return;storageWarnedRef.current=true;try{window.__ctStorageWarn=why;}catch(e){}
+-    setTimeout(()=>{try{toastRef.current(why==='full'?'This device is out of storage space, so new progress is not being saved. Free some space'+((cloudUser||ownerHere())?'.':', or sign in to keep a copy in your account.'):'This browser is not saving your progress (storage is blocked, for example in a private window). It will be gone when the app is closed.','err');}catch(e){}},why==='full'?0:1500);};
++    setTimeout(()=>{try{toastRef.current(why==='full'?'This device is out of storage space, so new progress is not being saved. Free some space'+(cloudUser===0?'.':', or sign in to keep a copy in your account.'):'This browser is not saving your progress (storage is blocked, for example in a private window). It will be gone when the app is closed.','err');}catch(e){}},why==='full'?0:1500);};
+   const storageWarnRef=useRef(storageWarn);storageWarnRef.current=storageWarn;
+@@ -17689,3 +17689,3 @@ function AppMain(){
+           {opponent==='online'&&!botPick&&(<div style={_setSd?{gridColumn:'1 / -1',marginTop:2}:_sg(2)}>
+-            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen.{cloudUser?'':' You need to sign in with Google first.'}</div>
++            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen.{cloudUser===0?'':' You need to sign in with Google first.'}</div>
+           </div>)}
