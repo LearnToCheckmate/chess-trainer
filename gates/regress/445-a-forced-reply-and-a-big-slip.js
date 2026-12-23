@@ -34,7 +34,7 @@
 // SITUATIONS: his phone 375x761 and 320x568, each: a short game from nothing for the waiting line; and the audit's game, from nothing on his phone and from a saved review at 320x568,
 //   with the bar and the cards.
 // NOT covered: the deeper levels live (the server review runs the same functions, gate 356; their numbers are the fixture's), the time it adds (claude/agents/rv52/).
-// CONTROL-RECORD: 567898fb 2026-12-23 total=10 red=6 scope=env:CT_G445_GEOS=node how=RV52 (#557, seat B6) from the breaks of its pairs file, the node half on each broken chess.jsx (CT_SRC): a-big-slip-is-not-searched-again reddens six lines (d and e twice each, e on his game, f); a-forced-reply-keeps-its-own-score two (b reads Inaccuracy with bxc6 best, c); the-move-that-holds-is-not-the-best one (b). The fourth break, the-bar-reads-the-forced-position-itself, is the screen half's
+// CONTROL-RECORD: c7e439eb 2026-12-23 total=15 red=6 scope=env:CT_G445_GEOS=node how=RV52 (#557, seat B6) from the breaks of its pairs file, the node half on each broken chess.jsx (CT_SRC): a-big-slip-is-not-searched-again reddens six lines (d twice, e four times); a-forced-reply-keeps-its-own-score four (b reads Inaccuracy with bxc6 best, and c, at Quick and at Deep); the-move-that-holds-is-not-the-best two (b at both). The fourth break, the-bar-reads-the-forced-position-itself, is the screen half's
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract.js');
 const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','445-a-forced-reply-and-a-big-slip.json'),'utf8'));
