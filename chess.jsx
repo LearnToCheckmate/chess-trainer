@@ -15718,8 +15718,8 @@ function AppMain(){
   const _annoWhy=_cNote?(_cNote.head+(_annoWhy0?(' \u00b7 '+_annoWhy0):'')):_annoWhy0;
   const _annoMore=_cNote?([(_cNote.note&&_cNote.asked)?_cNote.asked:'',_annoMore0].filter(Boolean).join(' ')||'From your coach game.'):_annoMore0;
   const [revMoreOpen,setRevMoreOpen]=useState(false);
-  useLayoutEffect(()=>{const t=gradeBodyRef.current;if(!t||!(revMoreOpen||engWhy))return;const e=t.querySelector(revMoreOpen?'[data-ct="rev-why-sheet"]':'[data-ct="rev-engwhy"]');if(!e)return;   /* batch 18 RV64: what a tap opened in the why bubble is scrolled into view, its first line at the top at most */
-    const a=e.getBoundingClientRect(),b=t.getBoundingClientRect(),d=Math.min(a.top-b.top,a.bottom-b.bottom);if(d>0)t.scrollTop+=d;},[revMoreOpen,engWhy]);
+  useLayoutEffect(()=>{const t=gradeBodyRef.current;if(!t||!(revMoreOpen||engWhy))return;const e=t.querySelector(revMoreOpen?'[data-ct="rev-why-sheet"]':'[data-ct="rev-engwhy"]');if(!e)return;   /* batch 18 RV64: what a tap opened in the why bubble is scrolled into view, clear of the fade at the foot and with whole lines over it, its own first line at the top at most */
+    const a=e.getBoundingClientRect(),b=t.getBoundingClientRect(),big=gradeFit.room>=WHY_BIG,up=a.top-b.top,d=Math.min(up,a.bottom-b.bottom+(big?22:14)),h=revMoreOpen?(big?22:16.9):20,n=Math.floor((up-d-2)/h);if(d>0)t.scrollTop+=up-(n<1?0:2+(revMoreOpen?n:1)*h);},[revMoreOpen,engWhy]);
   useEffect(()=>{if(!revGradeOpen){setRevMoreOpen(false);setEngWhy(false);}},[revGradeOpen]);   /* and closing the bubble closes what was opened in it */
   /* #554 item 106, jobs/review-a-small-switch-shows-the-eval-graph-in-place-of-a-coming-explanation-2026-11-20 (his comment on Q50, then q4 and
      q12 A, 1 Dec): WHILE A MOVE'S EXPLANATION IS STILL COMING (the pending reason of batch 13, held whole so the graph stays out), a graph button
