@@ -65,7 +65,8 @@
 //            all such a sheet would have), unless it has nothing to scroll.
 //  TC-LS12p  the lesson list (Lesson N of M): the same for every lesson row in it and its close button.
 //  TC-LS12v  the More sheet (in the demo and in practice) and the lesson list close where he can see it: each carries its own Close, 44 by 44, that
-//            is on screen and the element under its own centre as the sheet opens AND with the sheet scrolled to its end; a tap on it closes the
+//            is on screen and the element under its own centre as the sheet opens AND with the sheet scrolled to its end, its header then standing
+//            at the sheet's very top (a strip above it, the sheet's own padding, let the rows show over the header as they went by); a tap closes the
 //            sheet, the three dots take their own tap again and the board is where it was. (Over the foot, the dots that opened the More sheet are
 //            under it; the list opens scrolled to the lesson on the board, so a Close that scrolls away is not there to see.)
 //  TC-LS12q  the menu: the same for every button in the menu sheet.
@@ -171,8 +172,10 @@ const SHEET=(kind)=>{const r1=v=>Math.round(v*10)/10;
     const c=at(r.left+r.width/2,r.top+r.height/2),en=at(r.right-Math.min(6,r.width/4),r.top+r.height/2);
     out.push({name:((e.innerText||'').replace(/\s+/g,' ').trim()||e.getAttribute('aria-label')||e.getAttribute('data-ct')||'?').slice(0,30),ct:e.getAttribute('data-ct')||'',l:r1(r.left),r:r1(r.right),t:r1(r.top),b:r1(r.bottom),moved,c:c.ok,cBy:c.by,e:en.ok,eBy:en.by,whole:e===cb0||(r.top>=lim()-1&&r.bottom<=floor()+1)});}
   panel.scrollTop=panel.scrollHeight;const endTop=r1(panel.scrollTop);const closeEnd=closeOf();
+  // the strip of sheet above that header, its border apart: with the sheet scrolled a row would show in it as it goes by
+  const strip=head?r1(head.getBoundingClientRect().top-panel.getBoundingClientRect().top-(parseFloat(getComputedStyle(panel).borderTopWidth)||0)):null;
   const pr=panel.getBoundingClientRect(),fr=foot?foot.getBoundingClientRect():null;
-  return {open:true,rows:out,panel:{l:r1(pr.left),t:r1(pr.top),r:r1(pr.right),b:r1(pr.bottom)},z:getComputedStyle(back).zIndex,footZ:foot?getComputedStyle(foot).zIndex:null,footTop:fr?r1(fr.top):null,closeOpen,closeEnd,rowsH,finger,needs,endTop,sticks};};
+  return {open:true,rows:out,panel:{l:r1(pr.left),t:r1(pr.top),r:r1(pr.right),b:r1(pr.bottom)},z:getComputedStyle(back).zIndex,footZ:foot?getComputedStyle(foot).zIndex:null,footTop:fr?r1(fr.top):null,closeOpen,closeEnd,rowsH,finger,needs,endTop,sticks,strip};};
 // after a sheet's own Close was tapped: the three dots under their own centre, and the board
 const AFTER=()=>{const r1=v=>Math.round(v*10)/10;const f=[...document.querySelectorAll('[data-ct="lesson-footer"]')].find(e=>e.getBoundingClientRect().width>1);const d=f?[...f.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='More for this lesson'):null;let own=false;
   if(d){const r=d.getBoundingClientRect();const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);own=!!e&&d.contains(e);}
@@ -240,8 +243,8 @@ const openSheet=async(b,kind)=>{let s=null,err=null,shut=null;
   return {s,err,shut};};
 // TC-LS12v: a sheet's own Close, as it opens and scrolled to its end, and what a tap on it does
 const sayClose=(P,what,x,pin)=>{const s=x&&x.s;if(!s||!s.open){L.say(false,P+'TC-LS12v NOT READ - '+what+' did not open'+(x&&x.err?' ('+x.err+')':''),null);return;}
-  const fine=c=>!!c&&c.own&&c.on&&c.w>=43.5&&c.h>=43.5;const h=x.shut;const still=!!h&&!!h.board&&(!pin||h.board.every((v,i)=>Math.abs(v-pin[i])<=0.5));const at=c=>c?c.w+' by '+c.h+' at '+c.l+','+c.t+(fine(c)?'':(c.on?' (UNDER SOMETHING OR SMALL)':' (NOT ON SCREEN)')):'MISSING';
-  L.say(fine(s.closeOpen)&&fine(s.closeEnd)&&!!h&&h.gone&&h.dots&&still,P+'TC-LS12v '+what+' carries its own Close, on screen and under its own centre as it opens ('+at(s.closeOpen)+') and scrolled to its end ('+at(s.closeEnd)+(s.needs?', '+s.endTop+' down':', nothing to scroll')+'); a tap on it '+(h?(h.gone?'closes the sheet':'DOES NOT CLOSE THE SHEET')+', the three dots '+(h.dots?'take their own tap again':'DO NOT TAKE THEIR OWN TAP')+' and the board is at '+(h.board?h.board.join(','):'?')+(still?', where it was':', NOT WHERE IT WAS'):'WAS NOT TRIED: it is not on screen'),{open:s.closeOpen,end:s.closeEnd,shut:h});};
+  const fine=c=>!!c&&c.own&&c.on&&c.w>=43.5&&c.h>=43.5;const h=x.shut;const still=!!h&&!!h.board&&(!pin||h.board.every((v,i)=>Math.abs(v-pin[i])<=0.5));const flush=!s.needs||(s.strip!=null&&Math.abs(s.strip)<=0.5);const at=c=>c?c.w+' by '+c.h+' at '+c.l+','+c.t+(fine(c)?'':(c.on?' (UNDER SOMETHING OR SMALL)':' (NOT ON SCREEN)')):'MISSING';
+  L.say(fine(s.closeOpen)&&fine(s.closeEnd)&&flush&&!!h&&h.gone&&h.dots&&still,P+'TC-LS12v '+what+' carries its own Close, on screen and under its own centre as it opens ('+at(s.closeOpen)+') and scrolled to its end ('+at(s.closeEnd)+(s.needs?', '+s.endTop+' down, its header '+(flush?'at the sheet\'s top edge, so no row shows above it':s.strip==null?'MISSING':'NOT AT THE SHEET\'S TOP EDGE: '+s.strip+' under it, a strip where the rows show'):', nothing to scroll')+'); a tap on it '+(h?(h.gone?'closes the sheet':'DOES NOT CLOSE THE SHEET')+', the three dots '+(h.dots?'take their own tap again':'DO NOT TAKE THEIR OWN TAP')+' and the board is at '+(h.board?h.board.join(','):'?')+(still?', where it was':', NOT WHERE IT WAS'):'WAS NOT TRIED: it is not on screen'),{open:s.closeOpen,end:s.closeEnd,shut:h});};
 const FRESH={};   // lesson 1 as the walk's fresh launch at each cell measured it, for block 2's TC-LS12u
 L.run(async()=>{
   for(const C of (BLOCK==='label'?[]:CELLS)){if(ONLY.length&&!ONLY.includes(key(C)))continue;
