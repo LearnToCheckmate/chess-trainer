@@ -331,3 +331,4 @@
 441	439	raise	2026-12-23	557	build__1797783639411	WB12 with WB1's settings file: gates 513, 490 and 516	-	89f5f44e5897
 442	441	raise	2026-12-23	557	build__1797783639411	HM20: gate 537, an ended streak is not shown	-	c4828d53c0d8
 444	442	raise	2026-12-23	557	build__1797783639411	LS29 and LS32: gates 531 and 538	-	fbf20fdf3a97
+445	444	raise	2026-12-23	557	build__1797783639411	RV71: gate 528, pasted games lose nothing without a word	-	572657c8161b
