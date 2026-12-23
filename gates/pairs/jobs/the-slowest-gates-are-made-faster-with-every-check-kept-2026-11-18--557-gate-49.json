@@ -1,0 +1,57 @@
+{
+ "job": "the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18",
+ "about": "Batch 18 (#557, QA3), gate 49: its thirteen blocks (per geometry where a block loops over geometries) are put on a stage two wide (gates/drive/stage.js) in the order they always ran in, so two browsers are driven at a time, each with its own store, through the steps and settles it always had. No L.say line changed, no settle shortened, no launch merged. Graded: EVERY line of the whole gate, run alone in a fresh worktree, by the geometry each line names. The breaks are app defects this gate already had controls for, placed so that each must be seen by blocks that now run beside another block: (1) Classic's Play tile shows the crown again (the break of home-spread-down-to-the-tab-bar-...--card92-classic-pawn, reused) - TC-HM-015 must go red at all four geometries of block B; (2) the Home look button opens nothing (the break 555-home-look-button-opens-nothing, reused) - TC-HM-030 must go red in block D. NOT COVERED: the stage's own count of its blocks is graded by the gate 65 file (the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18.json).",
+ "gate": "gates/regress/49-home.js",
+ "checks": [
+  "."
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "320x568 (se)",
+   "match": "^se: "
+  },
+  {
+   "name": "375x730 (kunal730)",
+   "match": "^kunal730: "
+  },
+  {
+   "name": "390x844",
+   "match": "^390: "
+  },
+  {
+   "name": "430x932",
+   "match": "^430: "
+  },
+  {
+   "name": "block G, every control on Home by store shape (se/..., kunal730/...)",
+   "match": "^(se|kunal730)/"
+  },
+  {
+   "name": "blocks D and F at 375x730 and TC-HM-DISC (lines that name no geometry key)",
+   "match": "^(?!(se|kunal730|390|430): )(?!(se|kunal730)/)"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "classic-play-crown-again",
+   "patch": "breaks/49-classic-play-crown-again.diff",
+   "why": "Classic's Play tile shows the crown again, the icon he said to replace: its measured ink no longer matches the pin (TC-HM-015)",
+   "mustFailIn": [
+    "320x568 (se)",
+    "375x730 (kunal730)",
+    "390x844",
+    "430x932"
+   ]
+  },
+  {
+   "name": "home-look-button-opens-nothing",
+   "patch": "breaks/555-home-look-button-opens-nothing.diff",
+   "why": "the look button on Home has an empty handler, so the Look screen never opens (TC-HM-030, block D at 375x730)",
+   "mustFailIn": [
+    "blocks D and F at 375x730 and TC-HM-DISC (lines that name no geometry key)"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

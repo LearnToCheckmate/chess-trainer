@@ -218,6 +218,15 @@
 'use strict';
 const L=require('../lib');
 const H=require('../drive/home');
+// ── TWO OF THIS GATE'S BROWSERS ARE DRIVEN AT A TIME [batch 18 QA3, #557; jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18] ──
+// 556g read this gate at 713 s of the suite's 900, 758 on a loaded machine. No engine runs on this screen: the time is browsers launched one
+// after another, each driven through fixed settles with the machine idle. No settle is shortened and no launch is merged with another. Each
+// block below (per geometry where it loops over geometries) is put on a stage two wide (gates/drive/stage.js), in the order the blocks always
+// ran in, and two are driven at a time, each in its own browser with its own store, through the steps and settles it always had. A block's
+// lines are the lines it always printed; lines of two blocks interleave in the log and each names its geometry or its case, as before.
+// What changed in this file is the first line of each block (it is a function now) and the line after its last (it is put on the stage);
+// no L.say line is changed, added or removed. CT_STAGE_SERIAL=1 drives them one at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 const LD=require('../drive/lesson');   // #549 item (22) A2-R1: TC-HM-054 plays the walkthrough to its end
 
 // ── the screen under test ────────────────────────────────────────────────────────────────────────────────
@@ -521,6 +530,7 @@ const ONLY=(process.env.CT_HM_BLOCKS||'').split(',').map(x=>x.trim()).filter(Boo
 const blk=(k)=>!ONLY.length||ONLY.indexOf(k)>=0;
 
 L.run(async()=>{
+await L.serve();   // [QA3] the stage is two wide: the bundle's server is started once, before two first launches could each start it
 if(process.env.CT_HM_NOW) L.note('!! CT_HM_NOW='+process.env.CT_HM_NOW+' - THE GATE\'S ONE CLOCK READING IS SET, NOT READ (the midnight control): TODAY='+TODAY+', YDAY='+YDAY+'; the pages run at the real time, pinned to '+TODAY);
 
 // =========================================================================================================
@@ -529,7 +539,7 @@ if(process.env.CT_HM_NOW) L.note('!! CT_HM_NOW='+process.env.CT_HM_NOW+' - THE G
 // Home column is shorter than the screen and nothing scrolls at all. That last one is kept deliberately: it is
 // where every reachability claim below is VACUOUS, and a gate that only ran there would prove nothing.
 // =========================================================================================================
-if(blk('A'))for(const geo of GEOS){
+const blkA=async(geo)=>{
   const W=M[geo],vw=L.GEOS[geo].w,vh=L.GEOS[geo].h;
   const b=await launch({geo,name:'home-a-'+geo});await b.open();
   await H.states['home'](b);
@@ -586,13 +596,14 @@ if(blk('A'))for(const geo of GEOS){
   await b.shot('home-'+geo);
   await b.close();
 }
+if(blk('A'))for(const geo of GEOS)ST.play('A '+geo,()=>blkA(geo));
 
 // =========================================================================================================
 // HM-B  The four tiles.  TC-HM-011 … TC-HM-018.
 // These four buttons ARE the navigation of this app: there is no other route to Discover, Puzzles, Review or
 // Play from a cold start. Every rect here is taken BEFORE anything on this screen is tapped (rule 3).
 // =========================================================================================================
-if(blk('B'))for(const geo of GEOS){
+const blkB=async(geo)=>{
   const vw=L.GEOS[geo].w,vh=L.GEOS[geo].h,W=T[geo];
   const b=await launch({geo,name:'home-b-'+geo});await b.open();
   await H.states['home'](b);
@@ -622,6 +633,7 @@ if(blk('B'))for(const geo of GEOS){
   L.say(b.errs.length===0,geo+': zero app errors across the tile sweep',b.errs.slice(0,3));
   await b.close();
 }
+if(blk('B'))for(const geo of GEOS)ST.play('B '+geo,()=>blkB(geo));
 
 // =========================================================================================================
 // HM-C  The foot of the column.  TC-HM-019 … TC-HM-022.
@@ -629,7 +641,7 @@ if(blk('B'))for(const geo of GEOS){
 // already guards the two dev buttons; what is added here is the LOOK row, which is the only route to the board
 // colours from Home, and the build stamp, which is what every bug report is read off.
 // =========================================================================================================
-if(blk('C'))for(const geo of GEOS){
+const blkC=async(geo)=>{
   const W=M[geo],vh=L.GEOS[geo].h;
   const b=await launch({geo,name:'home-c-'+geo});await b.open();
   await H.states['home'](b);
@@ -654,13 +666,14 @@ if(blk('C'))for(const geo of GEOS){
     geo+': TC-HM-052 and the stamp names its source tree, " (src <12 hex of the chess.jsx md5>)" after "ET"',stamp);
   await b.close();
 }
+if(blk('C'))for(const geo of GEOS)ST.play('C '+geo,()=>blkC(geo));
 
 // =========================================================================================================
 // HM-D  Where the tiles and the chrome actually go.  TC-HM-023 … TC-HM-030.
 // One geometry: these are state assertions, not layout ones, and the layout half is pinned per geometry above.
 // Kunal's own phone.
 // =========================================================================================================
-if(blk('D')){
+const blkD=async()=>{
   const NAV=[
     ['learn',  /What do you want to learn\?/,               'Discover'],
     ['puzzle', /Rank 0 \/ 8 · 0 solved/,                    'the puzzle roadmap'],
@@ -721,13 +734,14 @@ if(blk('D')){
     await b.close();
   }
 }
+if(blk('D'))ST.play('D',blkD);
 
 // =========================================================================================================
 // HM-E  The cards that read the store.  TC-HM-031 … TC-HM-042.
 // Two geometries: the 568 floor and his phone. These blocks SEED the store and must therefore not go through
 // drive/home.js's fresh(), which nulls exactly the four keys being seeded.
 // =========================================================================================================
-if(blk('E'))for(const geo of ['se','kunal730']){
+const blkE=async(geo)=>{
   const W=M[geo];
 
   // --- TC-HM-031/032/033: the empty state. #550 jobs/build-home-one-today-card: ONE card, the Today card, on every store - the 1/5 strip
@@ -858,11 +872,12 @@ if(blk('E'))for(const geo of ['se','kunal730']){
     await b.close();
   }
 }
+if(blk('E'))for(const geo of ['se','kunal730'])ST.play('E '+geo,()=>blkE(geo));
 
 // =========================================================================================================
 // HM-F  Taps on the cards, including the one that does not work.  TC-HM-047 … TC-HM-050.
 // =========================================================================================================
-if(blk('F')){
+const blkF047=async()=>{
   // #550 jobs/build-home-one-today-card: the strip that this tap used to be on has left Home. What it carried - XP and the five-a-day goal -
   // stays on the Puzzles roadmap header, and the Today card with its lesson done is what takes the player there.
   const b=await launch({geo:'kunal730',name:'home-f-streaktap',store:{ct_daily:{date:TODAY,streak:4,count:2},ct_daily3:{date:TODAY,lesson:1,puz:0},
@@ -874,7 +889,8 @@ if(blk('F')){
     '375x730: TC-HM-047 with today\'s lesson done, the Today card goes to the puzzle roadmap - and the roadmap header carries what left Home: "⭐ 120 XP" and the five-a-day goal "4-day streak 2 / 5"',{tapped,txt:txt.slice(0,140)});
   await b.close();
 }
-if(blk('F')){
+if(blk('F'))ST.play('F TC-HM-047',blkF047);
+const blkF048=async()=>{
   const b=await launch({geo:'kunal730',name:'home-f-d3tap'});await b.open();await H.states['home'](b);
   const tapped=await TAP(b,/^🔥 .*\bToday 0 of 3\b/,2200);
   // RE-KEYED to the new value [#557 HM11, batch 18 B13; jobs/the-streak-card-opens-the-first-lesson-2026-12-23, his idea 2 of 7]: for a new player the
@@ -890,7 +906,8 @@ if(blk('F')){
     '375x730: TC-HM-048 once the app has been used, with no lesson in progress, the Today card\'s Next goes to Discover to pick one, and Home comes down',(await rootText(b2)).slice(0,80));
   await b2.close();
 }
-if(blk('F')){
+if(blk('F'))ST.play('F TC-HM-048',blkF048);
+const blkF049=async()=>{
   const b=await launch({geo:'kunal730',name:'home-f-coachtap'});await b.open();await H.states['home'](b);
   await TAP(b,/^🎓/,2200);
   // RE-KEYED to the new value [#554 job 28, q28 pick A]: the coach line opens the coach's plan SHEET over Home (it went straight to the lesson it recommended). Gate 248 owns the route; here: the sheet is up and the lesson is NOT.
@@ -900,6 +917,7 @@ if(blk('F')){
     '375x730: TC-HM-049 the coach line opens the coach\'s plan sheet over Home (Your coach, Today\'s plan) and does not take the player to a lesson - q28 pick A; it went straight to the lesson it recommended until #554',yc);
   await b.close();
 }
+if(blk('F'))ST.play('F TC-HM-049',blkF049);
 // --- TC-HM-050: WAS THE DEFECT'S TRIPWIRE, NOW ASSERTS THE FIX. Measured at both geometries with a real mouse
 // click at a rect taken first. FLIPPED AT #425, which is what the previous version of this comment asked for:
 // "THIS ASSERTION IS THE DEFECT'S TRIPWIRE - when the handler is fixed it goes RED, and that red is the
@@ -909,7 +927,7 @@ if(blk('F')){
 // handler at chess.jsx:4324 and selectOpening at chess.jsx:2899; they are 4552 and 2971 on this tree. That is the
 // #399 / gate-47 class - a control recipe naming line numbers that have moved - and a comment is the one place
 // nothing re-derives the number, so it is the place it rots.
-if(blk('F'))for(const geo of ['se','kunal730']){
+const blkF050=async(geo)=>{
   const b=await launch({geo,name:'home-f-newhere-'+geo});await b.open();
   await H.states['home'](b);
   const before={ll:await LS(b,'ct_lastlesson'),home:await homeUp(b),
@@ -982,8 +1000,9 @@ if(blk('F'))for(const geo of ['se','kunal730']){
     await b2.close();
   }
 }
+if(blk('F'))for(const geo of ['se','kunal730'])ST.play('F TC-HM-050..056 '+geo,()=>blkF050(geo));
 // TC-HM-053b, THE OVER-APPLICATION CONTROL: a lesson opened from DISCOVER still closes to Discover - the NEW HERE route is the only one changed.
-for(const geo of ['kunal730']){
+const blk053b=async(geo)=>{
   const D=require('../drive/lesson');const b=await launch({geo,name:'home-053b-'+geo,store:{}});await b.open();let ok=true;
   try{await D.openLesson(b,'Openings',0);await b.settle(600);await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);}catch(e){ok=false;}
   const cl=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});
@@ -994,6 +1013,7 @@ for(const geo of ['kunal730']){
   L.say(ok&&cl&&h===false&&disc,geo+': TC-HM-053b a lesson opened from Discover still closes to Discover, not Home',{ok,cl,homeUp:h,discover:disc});
   await b.close();
 }
+for(const geo of ['kunal730'])ST.play('TC-HM-053b '+geo,()=>blk053b(geo));
 
 // --- TC-HM-050c: THE UNTESTED HALF OF 050's INPUT SPACE, and the assertion that pins setMode rather than only
 // setHomeScreen. Everything above taps a card on a FRESH BOOT, where `mode` is already 'learn' by its own
@@ -1010,7 +1030,7 @@ for(const geo of ['kunal730']){
 // than on a lesson - strictly worse than the P0 being fixed, because selectOpening calls setGame(), so a live
 // game would be destroyed. A brand-new user reaches it in five taps. Looping the assertion over the three cards
 // is what stops "the class was swept" from being a sentence rather than a measurement.
-if(blk('F'))for(const geo of ['se','kunal730']){
+const blkFmode=async(geo)=>{
   // {label, seed, match, why} - the seed is what makes each card RENDER, stated per card so a card that stops
   // rendering fails its own precondition instead of silently dropping out of the loop.
   const CARDS=[
@@ -1065,6 +1085,7 @@ if(blk('F'))for(const geo of ['se','kunal730']){
     await b.close();
   }
 }
+if(blk('F'))for(const geo of ['se','kunal730'])ST.play('F mode cards '+geo,()=>blkFmode(geo));
 
 // =========================================================================================================
 // HM-G  US-HM-11 OVER ITS WHOLE CLASS, ENUMERATED AT RUNTIME, ON BOTH STORE SHAPES.  TC-HM-051a … TC-HM-051d.
@@ -1249,7 +1270,7 @@ const LANDED={lesson:(w)=>w.lesson,learn:(w)=>w.learn,puzzle:(w)=>w.puzzle,revie
 // sets no CT_HM_* variable, measured again on 2026-10-07 at 97393a6 and still true - would have run this block at
 // ONE geometry: the geometry in which that whole class of fault is invisible. A recommendation in a header is not
 // a default. CT_HM_STORES is the same shape and ITS default is both shapes, for the same reason.
-if(blk('G'))for(const geo of (process.env.CT_HM_GEOS||'se,kunal730').split(',').map(x=>x.trim()).filter(Boolean)){
+const blkG=async(geo)=>{
   const b=await launch({geo,name:'home-g-class-'+geo});await b.open();
   const stores=HOME_STORES.filter(s=>(process.env.CT_HM_STORES||'fresh,earned,lessondone').split(',').map(x=>x.trim()).indexOf(s.store)>=0);
   for(const S of stores){
@@ -1355,6 +1376,7 @@ if(blk('G'))for(const geo of (process.env.CT_HM_GEOS||'se,kunal730').split(',').
     {ran:stores.map(s=>s.store),declared:HOME_STORES.map(s=>s.store)});
   await b.close();
 }
+if(blk('G'))for(const geo of (process.env.CT_HM_GEOS||'se,kunal730').split(',').map(x=>x.trim()).filter(Boolean))ST.play('G '+geo,()=>blkG(geo));
 
 // TC-HM-DISC [#548, item (135); jobs/bench-discover-is-57-per-cent-empty-2026-09-30, Kunal's answer questions/B8-DISCOVER ('tiles'):
 // the four tiles grow to fill the screen, and extra phone height goes into them, not into the band under them]. RE-KEYED at batch 18 HM10 (his pick
@@ -1363,7 +1385,7 @@ if(blk('G'))for(const geo of (process.env.CT_HM_GEOS||'se,kunal730').split(',').
 // the band between the tiles' bottom and the tab bar is at most 60px (Kunal's 60px rule, answers/empty-space-limit-per-screen-
 // 2026-10-10) and the tiles do not run under the bar. MEASURED on main c7f6a1228e43: the tiles end at y 402 at every phone, a band
 // of 354px at 375x812, 272 at 375x730, 110 at 320x568.
-for(const g of [{w:375,h:812,safe:''},L.GEOS.kunal730,{w:320,h:568,safe:''}]){
+const blkDisc=async(g)=>{
   const b=await launch({geo:g,name:'discover-tiles-'+g.w+'x'+g.h});await b.open();let ok=true;
   try{await H.states['discover'](b);await b.settle(600);}catch(e){ok=false;}
   const m=await b.page.evaluate(()=>{const btns=[...document.querySelectorAll('button')].filter(x=>(x.innerText||'').split('\n').some(l=>/^(Openings|Gambits( & Traps)?|Endgames|Tactics( & strategy)?|Read chess notation)$/.test(l.trim())));
@@ -1375,5 +1397,7 @@ for(const g of [{w:375,h:812,safe:''},L.GEOS.kunal730,{w:320,h:568,safe:''}]){
   L.say(m.n===5&&m.tabTop!=null&&m.bottom<=m.tabTop,tag+': TC-HM-DISC and the grown tiles stop above the tab bar (bottom '+m.bottom+' <= '+m.tabTop+')',m);
   await b.close();
 }
+for(const g of [{w:375,h:812,safe:''},L.GEOS.kunal730,{w:320,h:568,safe:''}])ST.play('TC-HM-DISC '+g.w+'x'+g.h,()=>blkDisc(g));
+await ST.all();
 },'HOME');
 // SELECTOR-OPENED: home-today reading=comment #550 lead: the hook is named only in two comments (lines 244, 355); every assertion finds the Today card by its words ('Today n of 3'), and gate 49's control 417/88 on d61a28998af1 (no card) reddened them
