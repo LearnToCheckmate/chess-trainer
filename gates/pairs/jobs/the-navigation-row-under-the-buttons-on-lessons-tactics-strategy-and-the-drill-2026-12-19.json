@@ -1,31 +1,51 @@
 {
  "job": "the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19",
- "about": "batch 18 #557 B3, LY21 (his Desk 229 A, the row as drawn at 375x761 on Lessons, Tactics, Strategy and the mistakes drill; Desk 230 A, at 320 wide the arrows show as icons where Previous does not fit, lessons take C2 under 700 tall; Desk 244 B, 568-tall lessons keep today's layout): Puzzles' three-box row under the buttons (NavRow3) - Previous and Next with their words or bare arrows, the count in a box with a face between them - with the board full width, and lessons in C2 from 600 tall (gate 406, TC-LY21a..g). Graded at kunal761, 390x844, 375x667, 360x640 and 320x568. NOT covered: the drill under 700 tall (his open question q12); the brilliant-moves drill (same code, not driven); larger text sizes; his look.",
+ "about": "batch 18 #557 B3, LY21 (his Desk 229 A, the row as drawn at 375x761 on Lessons, Tactics, Strategy and the mistakes drill; Desk 230 A, at 320 wide the arrows show as icons where Previous does not fit, lessons take C2 under 700 tall; Desk 244 B, 568-tall lessons keep today's layout): Puzzles' three-box row under the buttons (NavRow3) - Previous and Next with their words or bare arrows, the count in a box with a face between them - with the board full width, and lessons in C2 from 600 tall (gate 406, TC-LY21a..g). Graded at kunal761, 390x844, 375x667, 360x640 and 320x568. NOT covered: the drill under 700 tall (his open question q12); the brilliant-moves drill (same code, not driven); larger text sizes; his look. ADDED batch 18 #557 B8 (the app audit of Wed 23 Dec 2026, the job's auditGap_2026_12_23): gate 430 runs after gate 406 in the same try (TC-LY21h..q) - the count box under the buttons is a BUTTON that opens its list: 'Lesson N of M' on an upright lesson opens the lesson list (kunal761, 320x600, an iPad at 820x1180, and 320x568 where the row is the More sheet's), and Strategy's 'Idea N of 18' opens a list of the 18 ideas (kunal761, 320x568, 820x1180, and sideways 812x375 with the real insets 0,21,47,47, the same size bare, and 568x320); choosing a row goes there; the count and its arrow whole; the board unmoved. Still NOT covered: the Home Screen app's own insets upright; the lesson list's own rows (LS12's, gate 398).",
  "gate": "gates/regress/406-navigation-row-under-the-buttons.js",
  "checks": [
-  "^TC-LY21[a-g]? "
+  "^TC-LY21[a-q]? "
  ],
  "build": "auto",
  "situations": [
   {
    "name": "kunal761",
-   "match": "^TC-LY21[a-g]? kunal761 "
+   "match": "^TC-LY21[a-q]? kunal761 "
   },
   {
    "name": "390",
-   "match": "^TC-LY21[a-g]? 390 "
+   "match": "^TC-LY21[a-q]? 390 "
   },
   {
    "name": "w375h667",
-   "match": "^TC-LY21[a-g]? w375h667 "
+   "match": "^TC-LY21[a-q]? w375h667 "
   },
   {
    "name": "w360",
-   "match": "^TC-LY21[a-g]? w360 "
+   "match": "^TC-LY21[a-q]? w360 "
   },
   {
    "name": "se",
-   "match": "^TC-LY21[a-g]? se "
+   "match": "^TC-LY21[a-q]? se "
+  },
+  {
+   "name": "w320h600",
+   "match": "^TC-LY21[a-q]? w320h600 "
+  },
+  {
+   "name": "ipad",
+   "match": "^TC-LY21[a-q]? w820h1180 "
+  },
+  {
+   "name": "his-phone-sideways-insets",
+   "match": "^TC-LY21[a-q]? w812h375i "
+  },
+  {
+   "name": "his-phone-sideways-bare",
+   "match": "^TC-LY21[a-q]? w812h375 "
+  },
+  {
+   "name": "w568h320",
+   "match": "^TC-LY21[a-q]? w568h320 "
   }
  ],
  "breaks": [
@@ -58,7 +78,36 @@
     "w360",
     "se"
    ]
+  },
+  {
+   "name": "lesson-count-a-plain-box-again",
+   "patch": "breaks/557-430-lesson-count-a-plain-box-again.diff",
+   "why": "the audit's gap 1 put back: the upright lesson count box takes no tap (a plain box in the row under the buttons, and in the More sheet under 600 tall), so the lesson list cannot be opened from it",
+   "mustFailIn": [
+    "kunal761",
+    "w320h600",
+    "ipad",
+    "se"
+   ]
+  },
+  {
+   "name": "strategy-count-opens-nothing",
+   "patch": "breaks/557-430-strategy-count-opens-nothing.diff",
+   "why": "the audit's gap 2 in its quieter form: Strategy's count box is drawn as a button with the arrow, but a tap on it opens nothing, upright and sideways, so the 18 ideas only cycle with Previous and Next",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "ipad",
+    "his-phone-sideways-insets",
+    "his-phone-sideways-bare",
+    "w568h320"
+   ]
   }
  ],
- "timeoutSec": 2400
+ "timeoutSec": 2400,
+ "cmd": [
+  "sh",
+  "-c",
+  "node gates/regress/406-navigation-row-under-the-buttons.js; node gates/regress/430-count-boxes-open-their-lists.js"
+ ]
 }
