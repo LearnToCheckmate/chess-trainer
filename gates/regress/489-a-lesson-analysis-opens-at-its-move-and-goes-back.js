@@ -231,8 +231,11 @@ async function ownKing(){
   const b=await start(FULL,'king-mate',{store:{ct_lessonplace:JSON.stringify({[op.name]:{p:'p',v:'',k:N-1,s:op.line.slice(0,-1),msg:'',h:0,m:0,b:0,f:{K:1,hint:null,stage:1}}})}});await b.open();
   const closed=()=>b.page.evaluate(()=>!document.querySelector('[data-ct="lesson-finish-close"]'));
   try{
-    await D.openLesson(b,'Endgames',KQ,{keep:true});await b.settle(500);const [f,t]=lastOf(op,N);await b.move(f,t,1200);const n0=await D.noteText(b);const had=!(await closed());if(had)await b.page.evaluate(()=>document.querySelector('[data-ct="lesson-finish-close"]').click());await b.settle(500);const s0=await K.seen(b);
-    L.say(/is checkmate/.test(n0||'')&&had,T+'DENOMINATOR the last move of the run is mate, and its card came up and was closed',{note:(n0||'').slice(0,80),card:had});
+    await D.openLesson(b,'Endgames',KQ,{keep:true});await b.settle(500);const [f,t]=lastOf(op,N);await b.move(f,t,1200);const n0=await D.noteText(b);
+    // his first clean run of a lesson with one line is Learned, and a card over the whole screen says so: he taps Keep going, then closes the lesson's own card
+    if(await b.page.evaluate(()=>!!document.querySelector('[data-ct="celebrate"]')))await b.tapText(/^Keep going$/,{wait:500});
+    const had=!(await closed());if(had)await b.tapCt('lesson-finish-close',500);const over=await b.page.evaluate(()=>!!document.querySelector('[data-ct="celebrate"]')),s0=await K.seen(b);
+    L.say(/is checkmate/.test(n0||'')&&had&&!over&&await closed(),T+'DENOMINATOR the last move of the run is mate, and its cards came up and were closed',{note:(n0||'').slice(0,80),card:had});
     await D.tapAnalyze(b);await boardUp(b,6000);await b.settle(500);const a=await at(b),s1=await K.seen(b);await goBack(b);await lessonUp(b);await b.settle(500);const s2=await K.seen(b),n2=await D.noteText(b),shut=await closed();
     L.say(a.moves.length===N&&sq(s1)===sq(s0)&&sq(s2)===sq(s0)&&n2===n0&&shut,T+'the board has all its moves, and back it is still mate, with the same note and its card closed',{moves:a.moves.length,of:N,note:(n2||'').slice(0,80),cardClosed:shut,diff:K.diff(s0,s2)});
   }catch(e){arm(T,e);}
