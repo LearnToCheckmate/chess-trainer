@@ -63,8 +63,13 @@ module.exports=function stage(L,opts){
     const lost=roster.filter(r=>!r.ended&&!r.threw);
     if(lost.length)L.say(false,'STAGE: '+lost.length+' of '+roster.length+' block(s) were started and had NOT ENDED when the gate went to report ('+lost.map(r=>r.name).join(', ')+') - every line they print after that point is missing from this log, so this is a red and not a shorter green');
     const s=(a,b)=>(a==null||b==null)?'-':((b-a)/1000).toFixed(1);
-    L.note('STAGE (gates/drive/stage.js, width '+width+(serial?', CT_STAGE_SERIAL=1: no block leaves the stage':'')+'): '+roster.length+' block(s), '+roster.filter(r=>r.ended).length+' ended, '+roster.filter(r=>r.threw).length+' threw, '+s(T0,Date.now())+' s in all. Per block, seconds [in line / on the stage / off it waiting on its clock and after]: '+
-      roster.map(r=>r.name+' '+s(T0,r.tOn)+'/'+s(r.tOn,r.tOff!=null?r.tOff:r.tEnd)+'/'+(r.tOff!=null?s(r.tOff,r.tEnd):'-')).join('; '));
+    const onMs=(r)=>(r.tOn==null?0:((r.tOff!=null?r.tOff:(r.tEnd||Date.now()))-r.tOn)),offMs=(r)=>(r.tOff==null?0:((r.tEnd||Date.now())-r.tOff));
+    const one=(r)=>r.name+' '+s(T0,r.tOn)+'/'+s(r.tOn,r.tOff!=null?r.tOff:r.tEnd)+'/'+(r.tOff!=null?s(r.tOff,r.tEnd):'-');
+    // every block when there are few; with many (a gate that plays each launch) the sums and the ten longest on the stage
+    const shown=roster.length<=24?roster:[...roster].sort((a,b)=>onMs(b)-onMs(a)).slice(0,10);
+    L.note('STAGE (gates/drive/stage.js, width '+width+(serial?', CT_STAGE_SERIAL=1: no block leaves the stage':'')+'): '+roster.length+' block(s), '+roster.filter(r=>r.ended).length+' ended, '+roster.filter(r=>r.threw).length+' threw, '+s(T0,Date.now())+' s in all; '+
+      (roster.reduce((a,r)=>a+onMs(r),0)/1000).toFixed(1)+' s on the stage summed over the blocks, '+(roster.reduce((a,r)=>a+offMs(r),0)/1000).toFixed(1)+' s off it. '+
+      (shown===roster?'Per block':'The ten longest on the stage')+', seconds [in line / on the stage / off it waiting on its clock and after]: '+shown.map(one).join('; '));
     return roster;
   }
   return {play,stepOff,all,roster,width};

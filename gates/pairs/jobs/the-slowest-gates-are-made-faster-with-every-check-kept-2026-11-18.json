@@ -1,20 +1,41 @@
 {
  "job": "the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18",
- "about": "Gate 22 (the engine line) now analyses the Opera Game once per block in its TC-R105 and TC-R116 blocks: the first launch of each block analyses the game from nothing, as before, and the later launches are seeded with that analysis (gates/drive/review.js shareAnalysis, keyed on the bundle md5, the PGN and ct_pool/ct_engdet/ct_gdepth), so the app takes its own cache path. Graded: every TC-R105 and TC-R116 line, in the fresh first launch and in the seeded launches after it, so a seeded launch is shown to be no blinder than a fresh one. The breaks are app defects those blocks exist for: the board shrinking whenever the engine line is on (the board moves when the line is toggled), and the engine line's plain-words reading that a tap no longer closes. The whole gate runs, about 12 minutes a try. NOT COVERED: the other blocks of gate 22 are unchanged and keep their fresh analyses, so they are not graded here.",
- "gate": "gates/regress/22-engline-recovery.js",
- "checks": ["TC-R105 ", "TC-R116 "],
- "build": "auto",
+ "about": "Batch 18 (#557, QA3), gate 65: its nine real 60-second clocks are waited out together. Each block is driven alone up to its clock wait, steps off a one-block-wide stage there (gates/drive/stage.js) and the next block is driven while that clock runs; its readings after the flag are taken at its flag. No block's code and no L.say line changed. Graded: EVERY line the gate prints, with the gate run alone in a fresh worktree, twice over - the whole gate, and four clock blocks with one short block (CT_B65=B,KF,L,K), the shape in which the clock blocks are still waiting when the stage has emptied (the shape of every control that runs clock blocks by themselves). The breaks: (1) the stage reports when its stage is EMPTY instead of when its blocks have ENDED, so blocks still waiting on their clocks are dropped and every line after their flags goes missing - the stage's own count must say so (a FAIL naming them), where a list of PASS lines would only be shorter. In the whole gate that broken copy loses nothing, because there the blocks with no clock outlast every clock; it is required to fail in the second situation only, and that is said here so nobody reads the first as covering it. (2) An app defect the readings after a flag exist for: both playEnd guards gone, so an ended game takes moves again - the readings taken after an overlapped flag must still see it, in both situations. NOT COVERED: gate 22's shared analysis is batch 13's, in the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18--b13-gate-22.json; gates 144, 49, 373 and 250 have their own files beside this one (the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18--557-gate-<n>.json). Seconds are not graded here: a time is a property of the machine it ran on.",
+ "gate": "gates/regress/65-promotion-after-gameover.js",
+ "checks": [
+  "."
+ ],
+ "build": "always",
  "situations": [
-  {"name": "TC-R105 fresh (kunal730, first launch)", "match": "(^kunal730: TC-R105|^TC-R105 kunal730:)"},
-  {"name": "TC-R105 seeded (se)", "match": "(^se: TC-R105|^TC-R105 se:)"},
-  {"name": "TC-R116 fresh (se, first launch)", "match": "^se \\(320x568\\): TC-R116"},
-  {"name": "TC-R116 seeded (short375)", "match": "^short375 \\(375x568\\): TC-R116"},
-  {"name": "TC-R116 seeded (w375h667)", "match": "^w375h667 \\(375x667\\): TC-R116"},
-  {"name": "TC-R116 seeded (kunal761)", "match": "^kunal761 \\(375x761\\): TC-R116"}
+  {
+   "name": "the whole gate, run alone",
+   "env": {}
+  },
+  {
+   "name": "clock blocks that outlive the stage (CT_B65=B,KF,L,K)",
+   "env": {
+    "CT_B65": "B,KF,L,K"
+   }
+  }
  ],
  "breaks": [
-  {"name": "board-shrinks-with-the-engine-line", "patch": "breaks/g22-board-shrinks-with-the-engine-line.diff", "why": "the Review board loses 8px of width whenever the engine line is on, so switching the line on moves the board (what TC-R116 exists to catch)", "mustFailIn": ["TC-R116 fresh (se, first launch)", "TC-R116 seeded (short375)", "TC-R116 seeded (kunal761)"]},
-  {"name": "engine-reading-does-not-close", "patch": "breaks/g22-engine-reading-does-not-close.diff", "why": "a tap on the engine line's plain-words reading no longer closes it", "mustFailIn": ["TC-R105 fresh (kunal730, first launch)", "TC-R105 seeded (se)"]}
+  {
+   "name": "the-stage-reports-when-it-is-empty",
+   "patch": "breaks/qa3-the-stage-reports-when-it-is-empty.diff",
+   "why": "gates/drive/stage.js all() waits until nothing is on the stage or in line instead of until every block has ended, so a block that stepped off to wait on its clock and is still waiting is dropped: the gate reports without the lines after its flag",
+   "mustFailIn": [
+    "clock blocks that outlive the stage (CT_B65=B,KF,L,K)"
+   ]
+  },
+  {
+   "name": "a-flagged-game-takes-moves-again",
+   "patch": "breaks/65-a-flagged-game-takes-moves-again.diff",
+   "why": "both playEnd guards are gone - humanCanMove's and doMove's - so a game that ended on a clock flag or a resignation takes moves again (the #438 defect); the readings after each overlapped flag must still go red",
+   "mustFailIn": [
+    "the whole gate, run alone",
+    "clock blocks that outlive the stage (CT_B65=B,KF,L,K)"
+   ]
+  }
  ],
- "timeoutSec": 1500
+ "timeoutSec": 1200
 }
