@@ -1751,6 +1751,7 @@ shrink before dropping words (questions/R2-NARROW-LEVERS, icon-font-ls).
   one-directional assertion, kept)
 - The lesson lightbulb starts off, and before the first move one line says that using it means the run won't bank a
   day; a clean first run banks one. (TC-LS-037; #547 item (90), Kunal's 'warn-first' on lesson-hint-what-it-should-do)
+- That line is there in the lessons that go in stages too, under the first stage's words (batch 18, #557). (TC-LS15l)
 - When the practice line is complete the same slot offers the NEXT lesson of the group instead of Try again, named in
   full only where the slot is wide enough, and never cut; with no next lesson it stays Try again. (TC-LS-036; #547 item
   (82), jobs/build-lesson-next-button)

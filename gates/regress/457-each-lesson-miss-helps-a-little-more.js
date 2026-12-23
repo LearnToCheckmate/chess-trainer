@@ -28,6 +28,8 @@
 //           with that lesson's own reason
 //  TC-LS15k WENT [#557 B5, LS22; jobs/one-set-of-move-buttons-in-lessons-2026-12-23]: it stepped back in the middle of a run with the row marked LIVE
 //           and read the light out there. That row is gone: during a run there is no stepping back, and once it is over there is no move to light.
+//  TC-LS15l [#557, batch 18, B9] a lesson in stages (Two Bishops Mate) opens on its first stage's words, and under them, before the first move, stands the line saying what the bulb costs, as in every other
+//           lesson; with the bulb on it says that hints are on, and it is gone after a try. Until then no lesson in stages had that line.
 //
 // GEOMETRY: 375x761+51,31 (his phone) and 320x568 upright, 812x375+0,21,47,47 (his phone on its side, with the real insets), 1280x800 (a laptop). The
 // small phone plays Black (Sicilian Defense), so the lit squares are read on a turned board too.
@@ -108,9 +110,10 @@ async function cell(A,opt,x){const b=await L.launch({...opt,store:{ct_pool:'3'}}
   say(b.errs.length===0,A+'TC-LS15 zero app errors',b.errs.slice(0,3));await b.close();}
 
 // ── a lesson where the king answers for himself ──
-async function free(){const A='375x761+51,31 ',T=A+'Two Bishops Mate: ';const b=await L.launch({geo:'kunal761',name:'g457-free',store:{ct_pool:'3'}});await b.open();let err=null,s0=null;const m=[];
-  try{await practice(b,{grp:'Endgames',re:/^Two Bishops Mate$/});s0=await at(b);for(let i=0;i<3;i++)m.push(await miss(b,['d4','f6','Bf6']));}catch(e){err=short(e);}
+async function free(){const A='375x761+51,31 ',T=A+'Two Bishops Mate: ';const b=await L.launch({geo:'kunal761',name:'g457-free',store:{ct_pool:'3'}});await b.open();let err=null,s0=null,g1=null;const m=[];
+  try{await practice(b,{grp:'Endgames',re:/^Two Bishops Mate$/});g1=await bulb(b);await bulb(b);s0=await at(b);for(let i=0;i<3;i++)m.push(await miss(b,['d4','f6','Bf6']));}catch(e){err=short(e);}
   const why='✗ Bf6 leaves your bishop on f6 for the king to take, and the mate needs it.';const want=[[' Try again.',[]],[' Try again with the lit piece.',['d4']],[' Try again: the move is lit.',['d4','e5']]];
+  say(!!s0&&!!g1&&/^Stage 1 of 2 \u00b7 Into the corner: /.test(s0.l.t)&&/^Using \S+ means this run won\u2019t bank a day\.$/.test(s0.l.warn)&&/^Hints are on, so this run won\u2019t bank a day\.$/.test(g1.l.warn)&&s0.l.whole&&m.length>0&&m[0].l.warn==='',T+'TC-LS15l before the first move the note has the first stage\'s words and what the bulb costs: "'+(s0&&s0.l.t.slice(0,40))+'..." and "'+(s0&&s0.l.warn)+'" (with the bulb on "'+(g1&&g1.l.warn)+'"), all of it can be read ('+(s0&&s0.l.box)+'), and after a try the line is gone',{err,s0:s0&&s0.l,on:g1&&g1.l});
   say(!err&&!!s0&&eq(s0.s,[])&&m.length===3&&m.every((q,i)=>q.l.t.startsWith(why+want[i][0]+' · ')&&eq(q.s,want[i][1])&&same(q.bd,s0.bd)),T+'TC-LS15j Bf6 three times: '+m.map((q,i)=>(i+1)+' "'+q.l.t.replace(why,'...')+'", lit '+sq(q.s)).join('; '),{err,lines:m.map(q=>q.l.t)});
   say(b.errs.length===0,T+'TC-LS15 zero app errors',b.errs.slice(0,3));await b.close();}
 
