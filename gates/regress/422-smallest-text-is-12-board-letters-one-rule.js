@@ -16,7 +16,7 @@
 // <text> included), and every ::before / ::after that draws content, is read by its COMPUTED font-size - never by a hook this change added (#432).
 // A BOARD LETTER is a single a-h or 1-8, absolutely placed, inside an 8-column grid at least 60 wide; its rule is read from THAT grid's own width.
 // A numbered arrow's rank (svg text under [data-arrow-n]) is a board mark and follows the same rule off the widest 8-column grid.
-//  TC-LY27a PRECONDITION the screen was reached and its text read (at least 5 text items; the board screens: at least 8 board letters).
+//  TC-LY27a PRECONDITION the screen was reached and its text read (at least 5 text items; the board screens: at least 8 board letters)
 //  TC-LY27b no text on the screen is under 12 outside the board letters (the list of any that are, with size and data-ct).
 //  TC-LY27c every board letter and number on the screen is max(9, round(square x 0.26)) of its own board (to 0.05px).
 //  TC-LY27d the rows this change raised neither clip nor wrap where they show: the home tagline one line and whole; the setup reset warning whole
@@ -30,6 +30,9 @@
 //  TC-LY27g the board did not move: on each board screen the board's width is the square-rule's own input and is printed; at 375x761 the main
 //           boards are 375 wide (Play, Review, Puzzles) - the size the tree before draws.
 //  TC-LY27h zero app errors.
+//  TC-LY27i at 820x1180 (w820h1180: the smallest named geometry whose Home draws 'Your personal chess coach' - the phone sizes draw the compact
+//           intro without it) Home alone is read, with TC-LY27a, b, d and h, and the tagline must be FOUND there and whole on one line. On a real
+//           window the tagline is 14; its 12 branch is drawn only by the gallery's forced wide Home card, which no driver here opens.
 // review-why-open is read upright only (the driver's key-moment step is not on the sideways screen); the gate says so in a note, never a PASS.
 // CT_G422_GEOS=kunal761,se and CT_G422_STATES=<id,...> run a subset (a subset is never the whole gate).
 const L=require('../lib');const fs=require('fs'),path=require('path');
@@ -99,12 +102,13 @@ const READ=()=>{
   return {out,rows,board:bd,vw:innerWidth,vh:innerHeight};
 };
 L.run(async()=>{
-  const GEOS=(process.env.CT_G422_GEOS||'kunal761,se,w761h375').split(',').map(s=>s.trim()).filter(Boolean);
+  const GEOS=(process.env.CT_G422_GEOS||'kunal761,se,w761h375,w820h1180').split(',').map(s=>s.trim()).filter(Boolean);
   const ONLY=(process.env.CT_G422_STATES||'').split(',').map(s=>s.trim()).filter(Boolean);
   if(process.env.CT_G422_GEOS||ONLY.length)L.note('!! CT_G422_GEOS / CT_G422_STATES set - a SUBSET, NOT the whole gate');
-  const TAG={kunal761:'375x761',se:'320x568',w761h375:'761x375'};
+  const TAG={kunal761:'375x761',se:'320x568',w761h375:'761x375',w820h1180:'820x1180'};
+  const HOME_ONLY={w820h1180:1};   /* the smallest named geometry whose Home draws the tagline (the full-size 660 column; at 720x900 and 1280x800 Home is the compact column without it, measured on trial b3a2cf1406e8): Home only, for TC-LY27d and TC-LY27i */
   for(const geo of GEOS){const kinds=new Set();const rowsSeen={};
-    for(const S of SCREENS){if(ONLY.length&&!ONLY.includes(S.id))continue;const tag=(TAG[geo]||geo)+' '+S.id;
+    for(const S of SCREENS){if(ONLY.length&&!ONLY.includes(S.id))continue;if(HOME_ONLY[geo]&&S.id!=='home')continue;const tag=(TAG[geo]||geo)+' '+S.id;
       if(S.upright&&L.GEOS[geo]&&L.GEOS[geo].w>L.GEOS[geo].h){L.note(tag+' NOT RUN sideways: the driver reaches this state upright only');continue;}
       const b=await L.launch(L.geoOpts({geo,name:'g422-'+geo+'-'+S.id,store:{ct_pool:'3'}}));let ok=true;
       try{await b.open();await S.fn(b);await b.settle(900);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
@@ -122,6 +126,7 @@ L.run(async()=>{
       if(geo==='kunal761'&&['play','review','puzzle'].includes(S.board))L.say(!!m.board&&Math.abs(m.board.w-375)<=0.6,'TC-LY27g '+tag+' the board is the screen\'s width as on the tree before ('+(m.board&&m.board.w)+' of 375)',m.board);
       L.say(b.errs.length===0,'TC-LY27h '+tag+' zero app errors',b.errs.slice(0,3));
       await b.close();}
+    if(HOME_ONLY[geo]){if(!ONLY.length||ONLY.includes('home'))L.say((rowsSeen['home tagline']||0)>=1,'TC-LY27i '+(TAG[geo]||geo)+' DENOMINATOR the home tagline was found on Home and checked ('+(rowsSeen['home tagline']||0)+' found)',rowsSeen);continue;}
     if(!ONLY.length){
       L.say(kinds.size>=4&&kinds.has('tactics')&&kinds.has('strategy'),'TC-LY27e '+(TAG[geo]||geo)+' DENOMINATOR board letters on the rule were read on '+kinds.size+' kinds of board ('+[...kinds].join(', ')+'), Tactics and Strategy among them',[...kinds]);
       L.note((TAG[geo]||geo)+' raised rows found: '+(Object.keys(rowsSeen).length?Object.entries(rowsSeen).map(([k,v])=>k+' x'+v).join(', '):'none'));}
