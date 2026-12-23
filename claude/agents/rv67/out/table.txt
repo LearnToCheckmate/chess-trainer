@@ -1,0 +1,32 @@
+moves 2864, sides 84; today's edges give the app's grade on 1614 of the 1642 moves a boundary grades
+
+Move by move, ours in rows, chess.com in columns
+            Brill Great  Best Excel  Good  Book Inacc Mista  Miss Blund Force
+Brilliant      32     0     1     2     0     0     2     0     0     0     0
+Great           0    71    30     0     0     0     0     0     0     0     0
+Best            0    28   627    84     9     9     2     3     0     0     0
+Excellent       0     5   225   378   111    22    20    15     7     0     0
+Good            1     0    23   106   163     5    56    17     3     0     0
+Book            0     0     5    17     8   149     3     0     0     0     0
+Inaccuracy      0     0     3    14    75     0    68    40    10     0     0
+Mistake         0     0     1     1     5     1    49    92    20     7     0
+Miss            0     0     0     0     4     0    12    10    66     3     0
+Blunder         0     0     0     1     0     0     0    30    13    55     0
+Forced          0     0     0     0     0     0     0     0     0     0    45
+
+Each edge alone, on today's curve: where it agrees on the most moves (the others as they are)
+edge of        today    best  moves that agree
+Best            0.00    0.30  1746 now, 1763
+Excellent       3.00    3.90  1746 now, 1756
+Good            6.00    8.00  1746 now, 1771
+Inaccuracy     10.00   11.20  1746 now, 1756
+Mistake        25.00   26.00  1746 now, 1750
+
+All five edges and the curve chosen together, judged on games the choice has not seen (five parts, ten shuffles)
+                                                 moves that agree       counts apart, 84 sides from the 64 panels he can open
+today                                                        1746                         1072                            906
+chosen for the moves that agree                        1792 (+46)               1001 (6.6 in 100 fewer)         970 (-7.0 in 100 fewer)
+chosen for the counts                                  1776 (+30)                986 (8.0 in 100 fewer)         905 (0.1 in 100 fewer)
+  fitted on all the games, for the moves: curve 0.0028, edges Best 0.33, Excellent 2.80, Good 6.15, Inaccuracy 8.60, Mistake 22.54
+  fitted on all the games, for the counts: curve 0.0028, edges Best 0.20, Excellent 2.70, Good 5.60, Inaccuracy 10.40, Mistake 26.00
+chess.com against itself: the panels and the move grades of the same 64 sides are 570 apart
