@@ -1,0 +1,66 @@
+{
+ "job": "the-coach-shows-its-three-free-looks-2026-12-23",
+ "about": "batch 18 #557 B2, HM10 (his pick B on Desk question 255, 23 Dec; the audit's finding A7-04): without Pro the Coach page says which free look this is ('Free look 2 of 3'), Home's coach line ends in PRO in place of open once the three are used (its message whole, the line still 44 tall), the fourth tap opens the Account sheet with the reason first, and Read chess notation has its own tile on Discover, so the page no longer goes with the Coach; a player with Pro never sees PRO flash while the account answers (TC-HM10a..i, gate 440). Graded at kunal761, se and 812x375 with the real insets, Classic skin. NOT covered: the count following an account to another phone; the tile's icon in the other styles (gate 108); his look.",
+ "gate": "gates/regress/440-the-coach-counts-its-free-looks.js",
+ "checks": [
+  "^TC-HM10[a-i] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^TC-HM10[a-i] kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-HM10[a-i] se "
+  },
+  {
+   "name": "side812-insets",
+   "match": "^TC-HM10[a-i] w812h375-insets "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-coach-never-says-the-count",
+   "patch": "breaks/440-the-coach-never-says-the-count.diff",
+   "why": "the Coach opens with no word that looks are counted, as before",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "home-still-says-open",
+   "patch": "breaks/440-home-still-says-open.diff",
+   "why": "after the third look Home's coach line still ends in open though it no longer opens the Coach",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "no-notation-tile-on-discover",
+   "patch": "breaks/440-no-notation-tile-on-discover.diff",
+   "why": "Read chess notation has no tile: its only door is the Coach page, which shuts",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "pro-flashes-for-a-subscriber",
+   "patch": "breaks/440-pro-flashes-for-a-subscriber.diff",
+   "why": "a player with Pro sees the line say PRO until the account has answered, at every launch",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

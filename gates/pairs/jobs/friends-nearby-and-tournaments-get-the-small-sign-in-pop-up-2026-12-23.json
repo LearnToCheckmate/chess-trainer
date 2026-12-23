@@ -1,0 +1,66 @@
+{
+ "job": "friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23",
+ "about": "batch 18 #557 B2, AC8 (his pick A on Desk question 261, 23 Dec; the audit's findings A2-06 and A7-05): signed out, Friends, Play nearby and Tournaments (and Upload a photo, beside Scan with camera) open the small sign-in pop-up Scan has, each under its own title, with Sign in and Not now and no Pro card; the two Pro locks - a locked style and the Coach - keep the Account sheet with the reason as its first line, said once, naming what was tapped, saying Pro is coming and asking him to buy nothing, signed out and signed in without Pro (TC-AC8a..i, gate 439). Graded at kunal761, se and 812x375 with the real insets, Classic skin. NOT covered: signing in itself (the Google window needs the network); the server review's lock (gate 357 reads its words); his look.",
+ "gate": "gates/regress/439-five-locks-say-why-first.js",
+ "checks": [
+  "^TC-AC8[a-i] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^TC-AC8[a-i] kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-AC8[a-i] se "
+  },
+  {
+   "name": "side812-insets",
+   "match": "^TC-AC8[a-i] w812h375-insets "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "tournaments-back-to-the-account-sheet",
+   "patch": "breaks/439-tournaments-back-to-the-account-sheet.diff",
+   "why": "signed out, Tournaments opens the Account sheet again, its Pro card under a line about tournaments",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "one-title-for-every-door",
+   "patch": "breaks/439-one-title-for-every-door.diff",
+   "why": "the pop-up says Sign in to scan a board whichever tile opened it",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "the-reason-back-in-the-pro-card",
+   "patch": "breaks/439-the-reason-back-in-the-pro-card.diff",
+   "why": "a locked style and the Coach put the reason last again, in gold inside the Pro card",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  },
+  {
+   "name": "the-reason-sells-pro",
+   "patch": "breaks/439-the-reason-sells-pro.diff",
+   "why": "the reason says Upgrade to use Playful and Medieval, or Unlock Pro, though Pro is not on sale",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

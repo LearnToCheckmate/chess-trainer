@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index e215b172..b68de496 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18658,3 +18658,3 @@ function AppMain(){
+                   alone in a row; sideways it is the fifth in the row. The four give up its height (the measure above), so the page still ends above the tab bar. */}
+-              <button ref={discNoteRef} onClick={()=>setLearnGroup('notation')} style={pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
++              <button ref={discNoteRef} onClick={()=>setLearnGroup('notation')} style={true?{display:'none'}:pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
+                 :{gridColumn:'1 / -1',width:'100%',background:'transparent',border:'none',padding:'6px 8px',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',justifyContent:'center',gap:13,color:'inherit'}}>

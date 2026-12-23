@@ -1,0 +1,12 @@
+diff --git a/privacy.html b/privacy.html
+index f2c4262f..46f13941 100644
+--- a/privacy.html
++++ b/privacy.html
+@@ -59,3 +59,2 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
+ <li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree">Your Coach: its look, the lessons you are aiming for, your tier, and how many free looks you have used.</li>
+-<li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
+ <li data-sync="handle">Your Chess Trainer username, the @name friends add you by.</li>
+@@ -66,2 +65,3 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
+ <ul data-list="device">
++<li data-device="ct_ccuser ct_liuser">The Chess.com and Lichess usernames you linked.</li>
+ <li data-device="acctgames">The games you import from Chess.com and Lichess. On another device the app fetches them again.</li>

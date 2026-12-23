@@ -355,7 +355,7 @@ US-LS-11  the footer controls are the same size and shape on every board screen:
 US-LS-12  a lesson left mid-practice - closed with X, or left for Home and re-reached through Discover - re-opens where it was left, in practice on the same move and note, for the rest of the sitting; a finished or never-started practice opens at the demo as before (#549 item (107), flags/amber-549-lesson-resume). (11-lesson.js)
 US-LS-13  every move of every lesson line and every variation line is legal in its own position, replayed with the app's own move code - a lesson never stops at a move that does not exist (#550; jobs/lessons-teach-the-finish-not-the-method-2026-09-24 work item 4). (95-lesson-lines-legal.js TC-LS-059)
 US-LS-14  the 'Line learned' toast after a practice line shows over the centre of the board for its three seconds, the way a game result does, and closes by itself (#550 answer a11, Kunal's card on build__1794388896663-q11; jobs/explanation-boxes-must-not-time-out-2026-09-24). (105-bank-toast-over-the-board.js TC-LS-060)
-US-LS-15  in the Medieval skin the four Discover tiles draw their own painted shields on banner cloth (Kunal's pick, medieval-b); the Classic and Playful skins keep today's icons (#550 answer a22, jobs/discover-tile-icons-should-match-each-theme-2026-11-11). (108-medieval-discover-icons.js TC-LS-061)
+US-LS-15  in the Medieval skin the four Discover tiles draw their own painted shields on banner cloth (Kunal's pick, medieval-b); the Classic and Playful skins keep today's icons (#550 answer a22, jobs/discover-tile-icons-should-match-each-theme-2026-11-11). Since batch 18 HM10 there are five tiles - Read chess notation is the fifth - and each set draws the fifth too. (108-medieval-discover-icons.js TC-LS-061)
 
 The Play header numbers its ten lines 1 to 10 under the heading "US-PL-01 … US-PL-10"; line n is US-PL-0n, which
 is how the gate's own comments use them (TC-PL-009 under US-PL-04, TC-PL-012 under US-PL-06). US-PL-02 and
@@ -385,7 +385,8 @@ because no case can execute them, and the gate header names them as NOT COVERED.
 ### US-HM-12 The Discover tiles fill the screen they are on
 
 Kunal's answer on questions/B8-DISCOVER ('tiles', 4 Nov 2026): the four Discover tiles grow into the space the screen gives them
-rather than leaving most of it empty (jobs/bench-discover-is-57-per-cent-empty-2026-09-30).
+rather than leaving most of it empty (jobs/bench-discover-is-57-per-cent-empty-2026-09-30). Since batch 18 HM10 (his pick B on Desk
+question 255) Read chess notation is a fifth tile, a row under the four at its own height; the four share what it leaves.
 
 - The band between the last row of tiles and the tab bar is at most 60px at 320x568, 375x730 and 375x812, because the extra height
   went into the tiles and their icons, and no tile runs under the tab bar. (TC-HM-DISC)
@@ -435,8 +436,7 @@ As a player opening the Account sheet, I see the real ways to get Pro and nothin
 ### US-HM-18 A locked skin tells me why it opened the Account sheet
 *Added #550, AUD-H05 of docs/app-audit-2026-11-11 (P2).*
 As a player who is not Pro, when I tap the Style button or a locked skin, the Account sheet that opens says that Playful and Medieval are Pro skins, naming the one I tapped, so it does not read as a wrong turn.
-- The Home Style button opens it with "Playful and Medieval are Pro skins. Upgrade to use them." (TC-HM-059a)
-- A locked skin in the menu opens it naming that skin, "Playful is a Pro skin." (TC-HM-059b)
+- From Home (Look and feel, Style) or from the menu, a locked style opens it naming that style as its first line, "Playful is a Pro style, and Pro is coming." (TC-HM-059a, TC-HM-059b; gate 439)
 
 ### US-OC-01 When I set up an online game I can choose any clock, and the sheet shows exactly one choice
 - All eight live time controls can be chosen for an Online game, not only the day-per-move limits (R-OC-1).
@@ -3197,19 +3197,19 @@ As a signed-in player on the Online screen, one tap searches for an opponent, an
 - A match starts the game with my colour set and the board reset; a failed search says 'Matchmaking is unavailable right now: you can still play by invite code.'
 
 ### US-FT-06 - friends: add a friend and play them
-STATE: PARTIAL. The Friends sheet opens from the Play More sheet (`friendsOpen`); signed out, the tap says 'Sign in to use friends.' and opens the Account sheet. Its Firestore rules were Kunal's to publish (`HANDOFF`), so the signed-in half is not shown to work on a real account.
+STATE: PARTIAL. The Friends sheet opens from the Play More sheet (`friendsOpen`); signed out, the tap opens the small sign-in pop-up under 'Sign in to add friends' (batch 18 AC8; gates 425 and 439). Its Firestore rules were Kunal's to publish (`HANDOFF`), so the signed-in half is not shown to work on a real account.
 As a signed-in player, I can send a friend request, accept one, and start an online game with a friend.
 - The sheet opens and closes by tap.
 - Starting a game from it leaves the sheet and opens the Online screen with my colour unset until matched.
 
 ### US-FT-07 - nearby-players: find players near me
-STATE: PARTIAL. The Nearby sheet opens from Play More (`nearbyOpen`); signed out it says 'Sign in to play nearby players.'. It uses geolocation with a ZIP fallback (`nearbyJoin`, `nearbyJoinZip`).
+STATE: PARTIAL. The Nearby sheet opens from Play More (`nearbyOpen`); signed out the small sign-in pop-up asks 'Sign in to play nearby' (batch 18 AC8; gates 425 and 439). It uses geolocation with a ZIP fallback (`nearbyJoin`, `nearbyJoinZip`).
 As a signed-in player, I can list players near me, by location or by ZIP, and challenge one.
 - Declining location offers the ZIP entry instead of an error.
 - Nobody nearby shows an empty state that says so.
 
 ### US-FT-08 - tournaments: run or join a tournament
-STATE: PARTIAL. The Tournaments sheet (list, detail, create; `tourView`) opens from Play More; signed out it says 'Sign in to join tournaments.'. The bridge's `C.tourWatch` is defined and was called nowhere in the inventory's reading, so the detail does not update live.
+STATE: PARTIAL. The Tournaments sheet (list, detail, create; `tourView`) opens from Play More; signed out the small sign-in pop-up asks 'Sign in to join tournaments' (batch 18 AC8; gates 425 and 439). The bridge's `C.tourWatch` is defined and was called nowhere in the inventory's reading, so the detail does not update live.
 As a signed-in player, I can create a tournament, see the list, join one and see its detail.
 - The list, a detail and the create form each open and each has a way back.
 - A join is shown in the detail and in the list.
@@ -3221,9 +3221,10 @@ As a player, I can open Puzzles without Pro.
 - No upgrade layer is reachable from the Puzzles tile or from solving a puzzle.
 
 ### US-FT-10 - lesson-notation: learn to read and write moves
-STATE: SHIPPED and reachable. Home's Coach line opens the Coach's plan sheet (batch 14, his pick A of 25 Nov; gate 248 opens it by a tap); that sheet's row 'Read chess notation - Squares, pieces & move symbols' opens the Discover notation group. The FEATURE-COVERAGE-550.md section 7 finding that nothing could open the sheet was true at batch 17's tree and is out of date.
+STATE: SHIPPED and reachable. Home's Coach line opens the Coach's plan sheet (batch 14, his pick A of 25 Nov; gate 248 opens it by a tap); that sheet's row 'Read chess notation - Squares, pieces & move symbols' opens the Discover notation group. Since batch 18 HM10 (his pick B on Desk question 255) Discover has its own tile for it, so it stays reachable when the Coach shuts. The FEATURE-COVERAGE-550.md section 7 finding that nothing could open the sheet was true at batch 17's tree and is out of date.
 As a beginner, I can find the notation lessons from Home without knowing their name.
-- The Coach line opens the sheet; for a free player the first three opens are free previews, the fourth says 'That was your last free Coach preview. Unlock Pro to keep your coach.'
+- The Coach line opens the sheet; for a free player the first three opens are free and each says which it is ('Free look 2 of 3'), after the third the line ends in PRO and opens the Account sheet, whose first line says why (gates 440, 439, 425).
+- Discover's tile 'Read chess notation' opens the same lessons, whether the Coach is open or shut (gate 440).
 - 'Read chess notation' takes the sheet down, takes Home down and lands on the notation lessons.
 
 ### US-FT-11 - lesson-auto-finish: play out the payoff after I solve it
@@ -3275,8 +3276,9 @@ As an online player, my rating changes by the result of the game and I am told b
 ### US-FT-19 - pro-subscription: pay for Pro
 STATE: PARTIAL. The account sheet carries the upgrade and the portal ('Opening secure checkout...', 'Opening your subscription...', 'Could not open the subscription portal. Please try again.'); the Stripe prices and the checkout test were Kunal's. A browser build can not switch Pro on for a player (gates 104 and 137).
 As a player, I can see what Pro adds and start the upgrade from the account sheet.
-- Signed out, 'Sign in first to upgrade.' and nothing opens.
-- A Pro-only action (the Coach beyond three free looks, a review on the server) says it is Pro and offers the upgrade; it never silently does nothing.
+- Until Pro is on sale (PRO_ON_SALE in chess.jsx, batch 18 AC7) the card says 'Pro is coming. Nothing to buy yet.', no plan button is there and nothing can start a payment; someone who already has Pro keeps Manage subscription. (gate 438)
+- The day it is on sale: both plans with their prices; signed out, 'Sign in first to upgrade.' and nothing opens.
+- A Pro-only action (the Coach beyond three free looks, a locked style, a review on the server) says why first, and that Pro is coming; it never silently does nothing and never asks for a payment that cannot be made. (gates 439, 357)
 
 ### US-FT-20 - feedback: tell the team something
 STATE: SHIPPED. The Feedback sheet (`fbOpen`) takes a note, can share a picture of the screen and offers 'Copy for Claude'; notes are kept on the device (50 at most) and sent to the team behind a flag. Registered by TC-FC-FBK (gates 258, 266, 298).
