@@ -27,7 +27,8 @@
 // TC-R427f  THE BOARD IS SACRED: every reading of the board's rectangle on the move screen, through every swipe, equals the first; and it
 //           equals the board of a review with ONE game in progress (no tag).
 // TC-R427g  THE TAG FITS THE TOP BAR: it sits after the name's ink and before the bar's next control, inside the bar, on one line, its text
-//           whole; the bar is as tall as with one game in progress (no tag); the name still shows (whole, or cut with an ellipsis).
+//           whole; the bar is as tall as with one game in progress (no tag); the name still shows (whole, or cut with an ellipsis). On his
+//           phone it is his picture's: three dots, this game's filled, and '1 of 3'; at 320x568 it shortens ('1/3', no dots).
 // (2) reads the strip's scroll WHILE the finger is down: once it lifts the app brings the strip back to the move he is on, as it did before this build.
 // TC-R427h  THE OTHER GESTURES KEEP THEIR OWN JOB AND NEVER CHANGE GAME: (1) a step tap (Previous move) steps one ply; (2) a sideways touch
 //           drag along the move strip scrolls the strip; (3) a touch on the graph jumps to that move, and a sideways drag along it changes no
@@ -193,7 +194,7 @@ async function run(geo){const T=geo+' TC-R427';const boards=[];const note=(r)=>{
   L.say(boards.length>=12&&moved.length===0&&same(rA.board,o0.board),T+'f the board never moves: '+boards.length+' readings on the move screen through every swipe, every one at '+rs(rA.board)+' ('+moved.length+' moved'+(moved.length?': '+moved.slice(0,3).map(rs).join(' | '):'')+'), and the same as with one game in progress and no tag ('+rs(o0.board)+')',{first:rA.board,moved:moved.slice(0,3),one:o0.board});
   // g: the tag in the bar
   const tgs=[rA,in1.r,in2.r,rB,endR].filter(r=>r&&r.tag);const fit=(r)=>{const t=r.tag,tb=r.top,n=r.topName;return !!t&&!!tb&&!!n&&t.rect.l>=n.inkR-0.5&&t.rect.t>=tb.t-0.5&&t.rect.b<=tb.b+0.5&&t.rect.r<=tb.r+0.5&&(!t.next||t.rect.r<=t.next.l+0.5)&&t.whole&&t.lines<=1.6&&t.fs>=12&&n.box.w>=20&&(!n.cut||n.ell==='ellipsis')&&Math.abs(tb.h-o0.top.h)<0.5;};
-  const dotsOk=tgs.every(r=>r.tag.dots===0||(r.tag.dots===3&&r.tag.onN===1&&r.tag.on===(+r.tag.text.charAt(0))-1));
+  const dotsOk=tgs.every(r=>(r.tag.dots===0&&geo!=='kunal761')||(r.tag.dots===3&&/^\d of 3$/.test(r.tag.text)&&r.tag.onN===1&&r.tag.on===(+r.tag.text.charAt(0))-1));   // on his phone: his picture's three dots, the game's own filled, and '1 of 3'
   L.say(tgs.length===5&&tgs.every(fit)&&dotsOk,T+'g the tag fits the top bar: '+tgs.map(r=>'"'+r.tag.text+'" '+r.tag.rect.w+'x'+r.tag.rect.h+' at '+r.tag.rect.l+'..'+r.tag.rect.r+(r.tag.dots?' ('+r.tag.dots+' dots, dot '+(r.tag.on+1)+' filled)':' (no dots)')+', after the name "'+r.topName.text+'" (ink to '+r.topName.inkR+', box '+r.topName.box.w+' wide, '+r.topName.fs+'px'+(r.topName.cut?', cut with an ellipsis':', whole')+')'+(r.tag.next?', before the next control at '+r.tag.next.l:'')).join('; ')+'; the bar '+(rA.top?rA.top.h:'?')+' tall, '+(o0.top?o0.top.h:'?')+' with one game in progress and no tag',{tags:tgs.map(r=>({tag:r.tag,top:r.top,name:r.topName})),oneTop:o0.top});
   L.say(b1.errs.length===0,T+' one game in progress: zero app errors',b1.errs.slice(0,3));await b1.close();}
 (async()=>{for(const g of GEOS)await run(g);L.done();})().catch(e=>{L.say(false,'TC-R427 harness threw: '+String(e&&e.stack||e).slice(0,400));L.done();});

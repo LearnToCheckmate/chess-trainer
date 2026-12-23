@@ -499,7 +499,7 @@ function ccLiveGames(j,from){return ((j&&j.games)||[]).filter(g=>g&&typeof g==='
 // whose games are his: the Chess.com username in the box and every followed Chess.com account, except one he marked "not yours"
 function liveOwnNames(chessUser,accts,mine){const out=[];const add=(u)=>{u=String(u||'').trim().toLowerCase().replace(/^@/,'');if(u&&(mine||{})['cc:'+u]!==false&&out.indexOf(u)<0)out.push(u);};
   add(chessUser);(accts||[]).forEach(id=>{if(/^cc:./.test(id))add(id.slice(3));});return out;}
-const LIVE_TAG_FULL=170,LIVE_TAG_MID=130;   /* RV46 part 2: the top bar's room (px, less its buttons) at which the place tag shows its dots and '1 of 3', and '1 of 3' alone; under that '1/3' */
+const LIVE_TAG_FULL=170,LIVE_TAG_MID=150;   /* RV46 part 2: the top bar's room (px, less its buttons) at which the place tag shows its dots and '1 of 3', and '1 of 3' alone; under that '1/3' (320x568, where Back, More and the menu share the bar and leave 146: '1 of 3' cut a ten-letter name there, '1/3' leaves it whole) */
 const LIVE_SWIPE_PX=60;   /* RV46 part 2: how far to the side a finger must lift from where it went down on the board to change game */
 function liveReviewWaits(g,own){return LIVE_OWN_GAMES_WAIT&&!!g&&((own||[]).indexOf(g.white)>=0||(own||[]).indexOf(g.black)>=0);}
 function acctCapLoad(){try{const o=JSON.parse(localStorage.getItem(ACCT_C)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
