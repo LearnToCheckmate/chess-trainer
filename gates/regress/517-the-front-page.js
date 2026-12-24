@@ -16,7 +16,7 @@
 //          same address as the one shown, or it would come down twice.
 //  TC-WB2e what the page says in numbers is what the app says: the puzzles it counts, the two minutes of a first lesson.
 //  TC-WB2p the headline and the first sentence are his words of question 297, letter for letter, in the tab too; and the review of your own games comes right after them.
-// ON A PHONE (375x812), AN IPAD UPRIGHT (820x1180) AND A COMPUTER (1440x900):
+// ON A PHONE (375x812), THE SAME PHONE HELD SIDEWAYS (812x375), AN IPAD UPRIGHT (820x1180) AND A COMPUTER (1440x900):
 //  TC-WB2f nothing runs past the side of the screen, every picture is drawn, and the headline and Open the app are whole on the first screen.
 //  TC-WB2g the name in the tab, at the top and at the foot is the one of app-settings.json.
 //  TC-WB2h every word reads at 4.5 to 1 or better, 3 to 1 for large ones (gates/contrast.js, the app's own measure; for a ground that fades it takes the palest colour).
@@ -39,7 +39,7 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),C=require('../contrast'),W=require('../drive/showcase');
 const ROOT=L.ROOT,SITE=path.join(ROOT,'site'),PAGE=path.join(SITE,'index.html'),ONLY=process.env.CT_G517_ONLY||'';
 const HEAD='Learn chess. Understand why.',FIRST='Learn openings, solve puzzles, and see why a move in your game was a mistake.';
-const GEOS=[['w375h812','375x812'],['w820h1180','820x1180'],['w1440h900','1440x900']];
+const GEOS=[['w375h812','375x812'],['w812h375','812x375'],['w820h1180','820x1180'],['w1440h900','1440x900']];
 const read=(f)=>{try{return fs.readFileSync(f,'utf8');}catch(e){return '';}};const kb=(n)=>Math.round(n/102.4)/10;
 // the page's own words, tags out; a line break in a heading is a space
 const plain=(h)=>h.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>/g,' ').replace(/<br\s*\/?>/g,' ').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
