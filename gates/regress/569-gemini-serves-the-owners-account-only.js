@@ -161,15 +161,25 @@ const SETUP=()=>{const r1=v=>Math.round(v*10)/10,norm=s=>(s||'').replace(/\s+/g,
   const top=sheet.querySelector('[data-ct="setup-top"]'),start=sheet.querySelector('[data-ct="setup-start"]'),time=sheet.querySelector('[data-ct="setup-time"]');
   const ctl=[...sheet.querySelectorAll('button,label[data-ct="setup-time"],input[type=range]')].filter(vis);
   const name=e=>(norm(e.innerText)||e.getAttribute('aria-label')||e.getAttribute('data-ct')||e.tagName).slice(0,24);
-  const over=[],off=[];
-  for(let i=0;i<ctl.length;i++){const a=ctl[i].getBoundingClientRect();if(a.left<-0.5||a.right>innerWidth+0.5)off.push(name(ctl[i])+' '+r1(a.left)+'..'+r1(a.right));
+  // OFF THE SIDE IS MEASURED AGAINST THE SCREEN, NOT AGAINST THE SHEET. The first reading asked whether the sheet's scrollWidth passed its own clientWidth, and that
+  // is 4 more on every sheet since #550: the standard top row stands 8 from the screen's edge (TOP_EDGE) inside a sheet whose gutter is 12, by a side margin of -4,
+  // so it reaches 4 into each gutter by design and ends 8 short of the screen's edge. The sheet does not clip and does not scroll sideways. So: (1) every thing
+  // the sheet draws, a control or not, lies between the screen's two sides less their insets (a phone held sideways: env(safe-area-inset-left/right), read from a
+  // box of its own); (2) no box from the sheet up to the page can be dragged sideways - found by its computed overflow-x and then by scrolling it and reading it back.
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;height:1px;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);visibility:hidden;pointer-events:none';document.body.appendChild(pr);const sq=pr.getBoundingClientRect();pr.remove();
+  const sideL=sq.left,sideR=sq.right;const things=[sheet,...sheet.querySelectorAll('*')].filter(vis);const out=new Set();let minL=Infinity,maxR=-Infinity,widest=null;
+  const over=[],off=[],drag=[];
+  for(const e of things){const a=e.getBoundingClientRect();if(a.left<minL)minL=a.left;if(a.right>maxR){maxR=a.right;widest=e;}
+    if(a.left<sideL-0.5||a.right>sideR+0.5){out.add(e);if(!(e.parentElement&&out.has(e.parentElement)))off.push(name(e)+' '+r1(a.left)+'..'+r1(a.right));}}
+  for(let x=sheet;x&&x.nodeType===1;x=x.parentElement){if(!/auto|scroll/.test(getComputedStyle(x).overflowX)||x.scrollWidth<=x.clientWidth+1)continue;const was=x.scrollLeft;x.scrollLeft=x.scrollWidth;const went=x.scrollLeft;x.scrollLeft=was;if(went>0.5)drag.push((x.getAttribute('data-ct')||x.id||x.tagName.toLowerCase())+' moves '+r1(went)+' sideways under a finger');}
+  for(let i=0;i<ctl.length;i++){const a=ctl[i].getBoundingClientRect();
     for(let j=i+1;j<ctl.length;j++){if(ctl[i].contains(ctl[j])||ctl[j].contains(ctl[i]))continue;const b=ctl[j].getBoundingClientRect();const w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>1&&h>1)over.push(name(ctl[i])+' / '+name(ctl[j])+' by '+r1(w)+'x'+r1(h));}}
   let hit=false;if(start&&vis(start)){const q=start.getBoundingClientRect();const x=q.left+q.width/2,y=q.top+q.height/2;const e=x>=0&&y>=0&&x<innerWidth&&y<innerHeight?document.elementFromPoint(x,y):null;hit=!!e&&(e===start||start.contains(e));}
   const reach=e=>{if(!e||!vis(e))return null;const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;const at=(x,y)=>{if(!(x>=0&&y>=0&&x<innerWidth&&y<innerHeight))return false;const h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h));};
     if(!at(cx,cy))return {w:0,h:0};const walk=(dx,dy)=>{let n=0;while(n<200&&at(cx+dx*(n+1)*0.5,cy+dy*(n+1)*0.5))n++;return n*0.5;};return {w:r1(walk(-1,0)+walk(1,0)),h:r1(walk(0,-1)+walk(0,1))};};
   return {up:vis(sheet),sheet:R(sheet),cam:!!cam,upl:!!up,camR:R(cam),uplR:R(up),camReach:reach(cam),uplReach:reach(up),byWord:/Scan with camera|Upload a photo|Point at a board/.test(words),
     files:document.querySelectorAll('input[type=file]').length,row:!!sheet.querySelector('[data-ct="scan-row"]'),tiles:opp?[...opp.querySelectorAll('button')].filter(vis).map(e=>norm(e.innerText)):[],
-    opp:R(opp),label:R(label),top:R(top),start:R(start),startHit:hit,startWords:start?norm(start.innerText):'',time:R(time),over,off,n:ctl.length,sw:sheet.scrollWidth,cw:sheet.clientWidth,vw:innerWidth,vh:innerHeight,loads:(window.__sc4||{}).loads||0,who:(window.__sc4||{}).who||null};};
+    opp:R(opp),label:R(label),top:R(top),start:R(start),startHit:hit,startWords:start?norm(start.innerText):'',time:R(time),over,off,drag,n:ctl.length,things:things.length,span:[r1(minL),r1(maxR)],side:[r1(sideL),r1(sideR)],widest:widest?name(widest):'',vw:innerWidth,vh:innerHeight,loads:(window.__sc4||{}).loads||0,who:(window.__sc4||{}).who||null};};
 // Review's why bubble as it is painted: its move line, every button in it but its own cross, and a row that holds nothing (a flex row with a margin over it, no
 // child, no words and no name: what the button row is when its last button has gone and the row has not)
 const BUBBLE=()=>{const r1=v=>Math.round(v*10)/10,norm=s=>(s||'').replace(/\s+/g,' ').trim();const s=document.querySelector('[data-ct="rev-grade-sheet"]');if(!s)return null;const q=s.getBoundingClientRect();
@@ -230,11 +240,11 @@ async function look(){
       const b=await L.launch(L.geoOpts(Object.assign({name:'g569-look-'+k+'-'+g,dev:false,store:{ct_pool:'3'}},SIZES[g])));await b.ctx.addInitScript(CLOUD,w.cfg);await b.open();await b.settle(1500);
       const got=[];for(const [st,name] of [['setup','the computer'],['setup-passplay','Pass & Play'],['setup-online','online']]){let s=null;try{await P.states[st](b);await b.settle(300);s=await b.page.evaluate(SETUP);}catch(e){L.note(T+name+' threw '+String(e.message).split('\n')[0].slice(0,140));}got.push({name,s});
         if(st==='setup')await b.shot('557-sc4-newgame-'+k+'-'+g);}
-      const all=got.every(x=>x.s&&x.s.up&&x.s.tiles.length===6&&!!x.s.start&&!!x.s.opp&&!!x.s.top);
-      L.say(all&&got[0].s.loads>=1&&got.every(x=>x.s.cam===(k==='owner')),T+'DENOMINATOR New game is up against all three with its six tiles and Start game, '+(k==='owner'?'with':'without')+' the scan card',got.map(x=>x.s&&{up:x.s.up,tiles:x.s.tiles.length,cam:x.s.cam,n:x.s.n}));
+      const all=got.every(x=>x.s&&x.s.up&&x.s.tiles.length===6&&!!x.s.start&&!!x.s.opp&&!!x.s.top&&x.s.things>=20&&x.s.side[1]-x.s.side[0]>=300);
+      L.say(all&&got[0].s.loads>=1&&got.every(x=>x.s.cam===(k==='owner')),T+'DENOMINATOR New game is up against all three with its six tiles and Start game, '+(k==='owner'?'with':'without')+' the scan card; '+got.map(x=>x.s?x.s.things:'-').join(', ')+' things of the sheet are drawn, measured against the screen\'s sides '+(got[0].s?got[0].s.side.join('..'):'-'),got.map(x=>x.s&&{up:x.s.up,tiles:x.s.tiles.length,cam:x.s.cam,n:x.s.n,things:x.s.things,side:x.s.side}));
       if(!all){L.say(b.errs.length===0,g+' TC-SC4g '+w.tag+' (the look): zero app errors',b.errs.slice(0,3));await b.close();continue;}
-      const over=got.flatMap(x=>x.s.over.map(o=>x.name+': '+o)),off=got.flatMap(x=>x.s.off.map(o=>x.name+': '+o)).concat(got.filter(x=>x.s.sw>x.s.cw+1).map(x=>x.name+': the sheet is '+x.s.sw+' wide in '+x.s.cw));
-      L.say(over.length===0&&off.length===0,T+'no two controls of the sheet overlap and nothing runs off the side, against all three ('+got.map(x=>x.s.n).join(', ')+' controls; overlapping: '+(over.join('; ')||'none')+'; off the side: '+(off.join('; ')||'none')+')',{over,off});
+      const over=got.flatMap(x=>x.s.over.map(o=>x.name+': '+o)),off=got.flatMap(x=>x.s.off.map(o=>x.name+': '+o)),drag=got.flatMap(x=>x.s.drag.map(o=>x.name+': '+o));
+      L.say(over.length===0&&off.length===0&&drag.length===0,T+'no two controls of the sheet overlap, nothing runs off the side and nothing can be dragged sideways, against all three ('+got.map(x=>x.s.n).join(', ')+' controls; what the sheet draws reaches '+got.map(x=>x.s.span.join('..')).join(', ')+' between the screen\'s sides '+got[0].s.side.join('..')+', widest '+JSON.stringify(got[0].s.widest)+'; overlapping: '+(over.join('; ')||'none')+'; off the side: '+(off.slice(0,6).join('; ')||'none')+(off.length>6?' and '+(off.length-6)+' more':'')+'; dragged sideways: '+(drag.join('; ')||'none')+')',{over,off:off.slice(0,12),drag});
       if(k==='player'){
         const start=got.filter(x=>!(x.s.startHit&&x.s.start.b<=x.s.vh+0.5&&x.s.start.h>=43.5)).map(x=>x.name+' (ends at '+x.s.start.b+' of '+x.s.vh+', '+x.s.start.h+' tall, takes its tap '+x.s.startHit+')');
         L.say(start.length===0,T+'Start game is on the screen, 44 tall and takes its tap, against all three ('+(start.join('; ')||got.map(x=>x.s.start.b).join(', ')+' of '+got[0].s.vh)+')',start);
