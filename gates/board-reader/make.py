@@ -159,7 +159,14 @@ def _glyph(font, ch):
 class PieceSet:
     """base: for kind 'full' a dict 'wK'.. -> (grey, alpha); for the others 'solid' and (where there is one) 'line': dicts 'K'.. -> alpha."""
     def __init__(self, sid, kind, role, base):
-        self.id, self.kind, self.role, self.base = sid, kind, role, base
+        self.id, self.kind, self.role, self.base = sid, kind, role, base; self.peers = None; self._far = None
+    def far(self):
+        """For each of the six pieces how far every point lies inside its silhouette (below 0: outside), in points; and the lines drawn inside it."""
+        if self._far is None:
+            S = {p: self.base['w' + p][1] if self.kind == 'full' else self.base['solid'][p] for p in PIECES}
+            ink = {p: np.clip((0.45 - self.base['w' + p][0]) / 0.25, 0, 1) if self.kind == 'full' else self.base['line'][p] if 'line' in self.base else None for p in PIECES}
+            self._far = {p: _far(S[p]) for p in PIECES}, ink
+        return self._far
 
 def read_sets_tsv(path):
     rows = []
@@ -252,6 +259,24 @@ def _from_shape(S, white, rng, st):
         return L.astype(np.float32), A
     return np.full_like(S, st['bfill']), S
 
+def _far(a):
+    m = a > 0.5; q = np.pad(m, 1); ys, xs = np.nonzero(m & ~(q[:-2, 1:-1] & q[2:, 1:-1] & q[1:-1, :-2] & q[1:-1, 2:]))
+    if not len(ys): return np.full((M, M), -float(M), np.float32)
+    yy, xx = np.mgrid[0:M, 0:M].astype(np.float32); d = np.full((M, M), 1e9, np.float32)
+    for i in range(0, len(ys), 64): d = np.minimum(d, ((yy[..., None] - ys[i:i + 64].astype(np.float32)) ** 2 + (xx[..., None] - xs[i:i + 64].astype(np.float32)) ** 2).min(-1))
+    d = np.sqrt(d); return np.where(m, d + 0.5, 0.5 - d).astype(np.float32)
+
+def _between(ps, rng):
+    """SIX SILHOUETTES PART WAY FROM ONE MAKER'S TO ANOTHER'S: thirty makers give four hundred pairs, and what lies between two bishops is a bishop. The first one's inner
+    lines stay where they still lie well inside. What draw.shapes gives for a set of its own: solid and lines."""
+    other = ps.peers[int(rng.integers(0, len(ps.peers)))]; A, ink = ps.far(); B, _ = other.far(); t = float(rng.uniform(0.2, 0.8)); solid, lines = {}, {}; few = rng.random() < 0.35
+    turn = ((A['N'] > 0) & (B['N'][:, ::-1] > 0)).sum() > ((A['N'] > 0) & (B['N'] > 0)).sum()      # one of the two horses may look the other way
+    for p in PIECES:
+        b = B[p][:, ::-1] if p == 'N' and turn else B[p]; u = float(np.clip(t + rng.normal(0, 0.12), 0.05, 0.95)); S = np.clip((1 - u) * A[p] + u * b + 0.5, 0, 1).astype(np.float32)
+        if S.sum() < 0.5 * min((A[p] > 0).sum(), (b > 0).sum()): S = np.clip(A[p] + 0.5, 0, 1)           # the two have too little in common
+        solid[p] = S; lines[p] = (ink[p] * _minf(S, 3)).astype(np.float32) if ink[p] is not None and not few else np.zeros_like(S)
+    return {'solid': solid, 'lines': lines}
+
 def _shade(L, A, st):
     yy, xx = np.mgrid[0:M, 0:M].astype(np.float32) / M - 0.5
     L = L * (1 + st['grad'] * (yy * math.cos(st['gdir']) + xx * math.sin(st['gdir'])))
@@ -280,8 +305,8 @@ def styled(ps, rng, plain=False):
               grad=float(rng.uniform(-0.4, 0.4)), gdir=float(rng.uniform(0, 2 * math.pi)), spec=float(rng.uniform(0.05, 0.3)) if rng.random() < 0.5 else 0.0,
               sx=float(rng.uniform(-0.25, 0.1)), sy=float(rng.uniform(-0.3, 0.0)))
     out = {}
-    if ps.kind == 'drawn':
-        d = draw.shapes(rng); lb = float(rng.uniform(0.45, 1.0)) if rng.random() < 0.6 else None    # Black's inner lines are light, or it has none
+    if ps.kind == 'drawn' or (ps.peers and not plain and rng.random() < 0.35):
+        d = draw.shapes(rng) if ps.kind == 'drawn' else _between(ps, rng); lb = float(rng.uniform(0.45, 1.0)) if rng.random() < 0.6 else None    # Black's inner lines are light, or it has none
         for p in PIECES:
             S, ln = d['solid'][p], d['lines'][p]
             L, A = _from_shape(S, True, rng, st); out['w' + p] = ((L * (1 - ln) + min(st['wedge'], 0.5) * ln).astype(np.float32), A)
@@ -718,7 +743,8 @@ class Maker:
         w = np.array([2.0 if s.kind == 'full' else 1.0 for s in sets])      # a maker's set of twelve is taken twice as often as an icon set or a font
         own = np.array([s.kind == 'drawn' for s in sets])
         if own.any() and not own.all(): w[own] = w[~own].sum() * 0.8 / own.sum()     # and of nine pictures four show pieces draw.py made itself
-        self.setw = w / w.sum(); self.look = None
+        self.setw = w / w.sum(); self.look = None; made = [s for s in sets if s.kind != 'drawn']
+        for s in made: s.peers = [q for q in made if q is not s] if len(made) > 6 else None      # with the few sets kept for measuring nothing is mixed
 
     def picture(self, rng, kind=None, big=False, ps=None):
         kind = kind or self.kinds[int(rng.choice(len(self.kinds), p=self.weights))]
