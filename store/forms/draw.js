@@ -14,8 +14,9 @@ const WHICH=process.argv[2]?process.argv[2].split(','):ALL;const want=(n)=>WHICH
 const STUB=()=>{
   const me={uid:'u-me',name:'Robin',email:'robin@example.test',photo:''};const now=Date.now();
   const doc={id:'g1',code:'ABCDE',status:'active',moves:['e4','e5','Nf3','Nc6','Bc4'],chat:[{uid:'u-alex',name:'Alex',text:'Hi! Good luck.',t:1},{uid:'u-me',name:'Robin',text:'Thanks, you too.',t:2},{uid:'u-alex',name:'Alex',text:'Italian again?',t:3}],tc:{kind:'corr',days:3,label:'3 days'},moveAt:now,w:{uid:'u-alex',name:'Alex',rating:812,rgames:14},b:{uid:'u-me',name:'Robin',rating:790,rgames:11}};
+  let acct=null;   // the account keeps what the app saves: one that comes back empty after a save is a deleted one to the app (AC15, AC19), and it signs out
   const watchers=[];const deliver=()=>{const s=JSON.parse(JSON.stringify(doc));for(const cb of watchers)try{cb(s);}catch(e){}};const later=(cb,v)=>{setTimeout(()=>{try{cb(v);}catch(e){}},30);return ()=>{};};
-  const base={ready:true,user:me,onAuth(cb){return later(cb,me);},load:async()=>null,save:async()=>{},proWatch(cb){return later(cb,false);},_emit(){},
+  const base={ready:true,user:me,onAuth(cb){return later(cb,me);},load:async()=>acct&&JSON.parse(JSON.stringify(acct)),save:async(d)=>{acct=Object.assign({},acct||{},JSON.parse(JSON.stringify(d||{})));},proWatch(cb){return later(cb,false);},_emit(){},
     gameJoin:async()=>({id:'g1',color:'b'}),gameWatch(id,cb){watchers.push(cb);setTimeout(deliver,30);return ()=>{};},gamePush:async()=>true,gameList:async()=>[],gameLeave(){},mmCancel(){},
     friendId(){return 'u-me';},friendsWatch(cb){return later(cb,{incoming:[],friends:[{id:'f1',uid:'u-alex',name:'Alex',at:1},{id:'f2',uid:'u-sam',name:'Sam',at:2},{id:'f3',uid:'u-noor',name:'Noor',at:3}]});},
     handleMine:async()=>'robin_r',handlesOf:async()=>({'u-alex':'alex_plays','u-sam':'samknight','u-noor':'noor64'}),handleClaim:async(h)=>h,
