@@ -57,6 +57,8 @@ const listOf=(s)=>{const c={};for(const part of s.trim().split(/, | and /)){cons
 const bag=(ts)=>{const c={};for(const t of ts)c[t]=(c[t]||0)+1;return c;};
 const minus=(a,b)=>{const o={};for(const t in a){const n=a[t]-Math.min(a[t],b[t]||0);if(n)o[t]=n;}return o;};
 const eq=(a,b)=>!!a&&!!b&&JSON.stringify(Object.keys(a).sort().map(k=>[k,a[k]]))===JSON.stringify(Object.keys(b).sort().map(k=>[k,b[k]]));
+// what the side to move nets at most by taking on one square and going on taking there, the cheapest man first and each side free to stop: this gate's own count, by legal captures
+const swapOn=(g,r,c)=>{const t=g.board[r][c];if(!t)return 0;const w=(z)=>{const p=g.board[z.fr][z.fc].t;return p==='k'?99:V[p];};const ms=E.getLegal(g).filter(z=>z.tr===r&&z.tc===c&&(!z.promo||z.promo==='q')).sort((a,b)=>w(a)-w(b));return ms.length?Math.max(0,V[t.t]-swapOn(E.makeMove(g,ms[0]),r,c)):0;};
 // what is wrong with one capture's sentence, [] when nothing is; `kinds` counts what it claimed
 function wrong(rv,i,l,uc,kinds){const bad=[],pos=rv.positions[i],m=rv.plies[i].move,me=pos.turn,x=took(rv,i),mover=pos.board[m.fr][m.fc].t,run=runBefore(rv,i);
   const again=same(rv,i+1,i),last=i+1>=rv.plies.length,tot=pts(rv.positions[i+1].board,me);const k=(n)=>{kinds[n]=(kinds[n]||0)+1;};let q;
@@ -73,7 +75,9 @@ function wrong(rv,i,l,uc,kinds){const bad=[],pos=rv.positions[i],m=rv.plies[i].m
   if((q=/takes back on ([a-h][1-8])(?: and gets (.+?) for (.+?)(?=\.|, and (?!a |two |three )))?/.exec(l))){k('back on');if(!run.length||run[run.length-1].c===me)bad.push('nothing of the mover was just taken there');
     if(q[2]){if(again)bad.push('gives the result while the next move takes there again');const got=bag(run.filter(z=>z.c===me&&z.w).map(z=>z.w).concat([x])),gave=bag(run.filter(z=>z.c!==me&&z.w).map(z=>z.w));
       if(!eq(listOf(q[2]),minus(got,gave))||!eq(listOf(q[3]),minus(gave,got)))bad.push('gets '+q[2]+' for '+q[3]+', counted '+JSON.stringify(minus(got,gave))+' for '+JSON.stringify(minus(gave,got)));}}
-  if((q=/\bwins (?:White’s|Black’s|your|their|a(?= pawn\b)) (pawn|knight|bishop|rook|queen)(?: for (a (?:pawn|knight|bishop|rook|queen)\b)?)?/.exec(l))){const f=/ for /.test(q[0]);k(f?'wins for':'wins');if(x!==NM[q[1]])bad.push('took a '+x);
+  const tw=/\btrades [^.,]*? and wins (a pawn|material)\b/.exec(l);   // RV82: 'It trades a knight for a bishop and wins a pawn' - what the whole exchange on that square nets, counted here with legal captures
+  if(tw){k('trades and wins');const net=(x?V[x]:0)-swapOn(rv.positions[i+1],m.tr,m.tc);if(tw[1]==='a pawn'?net!==1:net<2)bad.push('says it wins '+tw[1]+', and the exchange nets '+net);}
+  if(!tw&&(q=/\bwins (?:White’s|Black’s|your|their|a(?= pawn\b)) (pawn|knight|bishop|rook|queen)(?: for (a (?:pawn|knight|bishop|rook|queen)\b)?)?/.exec(l))){const f=/ for /.test(q[0]);k(f?'wins for':'wins');if(x!==NM[q[1]])bad.push('took a '+x);
     if(!f&&owed<0)bad.push('says wins, and the mover was '+(-owed)+' down on the square');if(run.length&&owed<0&&owed+gain<2)bad.push('says wins, and the exchange nets '+(owed+gain));
     if(f&&!run.length&&((!again&&!last)||mover!==NM[(q[2]||'').replace(/^a /,'')]))bad.push('names a price nobody took');}
   if((q=/\b(trades|gives up) a (pawn|knight|bishop|rook|queen) for a (pawn|knight|bishop|rook|queen)/.exec(l))){k(q[1]);if(mover!==NM[q[2]]||x!==NM[q[3]])bad.push('a '+mover+' took a '+x);if(!again)bad.push('nothing was taken back');
@@ -154,7 +158,7 @@ L.run(async()=>{
      for(let i=0;i<R.plies.length;i++){const m=R.plies[i].move;if(!took(rv,i)&&!m.promo)continue;caps++;rv.analysis[i]=row(R.positions[i],m);
        for(const uc of [null,R.positions[i].turn]){const l=say(rv,i,uc);said++;const w=wrong(rv,i,l,uc,kinds);if(w.length)bad.push({g:id,ply:nm(rv,i),line:l,why:w});}}}
    if(NG)L.say(games===NG&&caps>(NG===P.length?600:20),'TC-RV49g DENOMINATOR his 40 games and the audit\'s ('+games+' games) hold '+caps+' captures and promotions, '+said+' sentences in two voices',{games,caps});
-   const need=['even','up','down','back','back on','wins','wins for','trades','trades alike','gives up','takes','promotes'];
+   const need=['even','up','down','back','back on','wins','wins for','trades','trades alike','trades and wins','gives up','takes','promotes'];
    if(NG===P.length)L.say(need.every(k=>kinds[k]>0),'TC-RV49g every wording is met in them, so none is judged over nothing: '+Object.keys(kinds).sort().map(k=>k+' '+kinds[k]).join(', '),kinds);
    if(NG)L.say(said>0&&bad.length===0,'TC-RV49g every one of them is true of the board it is said over, by this gate\'s own count ('+bad.length+' of '+said+' are not)',bad.slice(0,6));}
   if(process.env.CT_G442_NODE_ONLY){L.note('442 NARROWED by CT_G442_NODE_ONLY: the node lines only - the screen lines at kunal761 and 320x568 did NOT run');return;}
