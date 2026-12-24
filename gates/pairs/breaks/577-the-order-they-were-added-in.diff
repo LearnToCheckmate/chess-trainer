@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a5bb2aab..b97a81d6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6431,5 +6431,5 @@ function libGroups(grp,keep){
+       groups.push({head:{txt:W[k],ic:'\u2694\uFE0F',accent:true,n:idxs.length},subs});});
+   }else{
+-    const all=pick(op=>groupOf(op.cat)===grp),subs=LIB_END.map(([label,names])=>({label,idxs:names.map(n=>all.find(i=>LIB[i].name===n)).filter(i=>i!==undefined)}));   /* LS38 */
++    const all=pick(op=>groupOf(op.cat)===grp),subs=LIB_END.map(([label,names])=>({label,idxs:names.map(n=>all.find(i=>LIB[i].name===n)).filter(i=>i!==undefined).sort((a,b)=>a-b)}));   /* LS38 */
+     const had=new Set(subs.flatMap(x=>x.idxs));subs[subs.length-1].idxs.push(...all.filter(i=>!had.has(i)));
+     const on=subs.filter(x=>x.idxs.length);if(on.length)groups.push({head:null,subs:on});
