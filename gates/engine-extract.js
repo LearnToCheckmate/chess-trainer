@@ -144,7 +144,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 LS43 (gate 560): the list of chess words and the reader that finds them in a text, so the gate reads every use the app marks (no apostrophe here, gate 79 X1)
   'CHESS_WORDS','WORD_RE','wordSeen','wordMarks',
   // batch 18 DR18 (gate 608): Look twice - what a slip is and a fine move that looks like one, the sentence of each, the ten of a round and what a round leaves behind (no apostrophe here, gate 79 X1)
-  'LOOK_N','LOOK_FEW','LOOK_SLIP','LOOK_CLEAR','LOOK_FINE','LOOK_FROM','LOOK_GAME','LOOK_KEEP','lookV','lookGot','lookTake','lookBad','lookBait','lookFine','lookScan','LOOK_BTN','lookRead','lookHead','lookOrd','lookDeal','lookBegin','lookMark','lookLine',
+  'LOOK_N','LOOK_FEW','LOOK_SLIP','LOOK_CLEAR','LOOK_FINE','LOOK_FROM','LOOK_GAME','LOOK_KEEP','LOOK_SOON','LOOK_BUB','lookV','lookGot','lookTake','lookBad','lookBait','lookFine','lookSteps','lookScan','LOOK_BTN','lookRead','lookHead','lookOrd','lookDeal','lookBegin','lookMark','lookLine','LOOK_K','LOOK_GAMES','lookTidy','lookLoad','lookSave','lookRow','lookOwnLoad','lookOwnSave','LOOK_READY','lookReady','LOOK_G','LOOK_V',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
   'pieceOf','pieceGone'];
 
