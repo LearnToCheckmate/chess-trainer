@@ -7234,6 +7234,9 @@ const TRY_RUN=6;        // when it stays so for six half-moves
 const TRY_LOST=300;     // three pawns behind, an ending is lost again,
 const TRY_LEVEL=100;    // and within a pawn it is still held
 const TRY_HOLD=30;      // after thirty more moves of his
+const TRY_DEPTH=22;     // the app answers from a search this deep,
+const TRY_NODES=400000; // and never over more positions than this: about a second on a phone
+const TRY_DEEP=18;      // the start and the slip are looked at this deep, two moves beside each other, for the last sentence
 const tryKey=(f)=>String(f).split(' ').slice(0,4).join(' ');
 function tryDraw(P){const g=P[P.length-1];if(getStatus(g)==='stalemate')return 'stalemate';if(insufficientMaterial(g.board))return 'material';if(deadPosition(g))return 'dead';
   const k=repKey(g);if(P.filter(x=>repKey(x)===k).length>=3)return 'repetition';let quiet=0;for(let i=(g.history||[]).length-1;i>=0;i--){const s=String(g.history[i].san||'');if(/x/.test(s)||/^[a-h]/.test(s))break;quiet++;}return quiet>=100?'fifty':'';}
@@ -7260,6 +7263,60 @@ function tryDeal(list,kind,D,w,now){const by=new Map(),W=w||{},today=dayNo(now),
   if(old.some(k=>!did(k)))return {k:old.some(did)?'on':'new',keys:old,cards:of(old),at:old.findIndex(k=>!did(k)),done:old.map(did)};
   const next=all.filter(k=>!W[k]||!(W[k].ok||W[k].again)),ks=kind==='endings'?next:next.slice(0,TRY_SET);return ks.length?{k:'new',deal:true,keys:ks,cards:of(ks),at:0,done:ks.map(()=>false)}:{k:'none',keys:[],cards:[],at:0,done:[],wait:all.filter(k=>st(k)==='wait').length,all:all.length};}
 function tryMark(x,k,now,again,kind){if(kind==='endings'&&!(x&&x.ok)&&!(x&&x.again&&againState(x,dayNo(now))==='back'))again=true;return spotMark(x,k,now,again);}
+/* THE WORDS OF A TRY, by rule. Each is {head, a, b, c, z}: the verdict, what is so, what to do (bold), one more line, and the small line.
+   tryDid: a move in words, {did: 'took the pawn on f3', way: 'taking the pawn on f3'}; of a capture two of his men could make it says which one made it.
+   tryAsk, the question before his first move. Of a win: what the position is worth (winning from three pawns ahead, else well ahead) and what became of it in his game - the move he played, and whether the
+   win was gone with it (under a pawn left) or only part of his lead; his time that ran out; or that the game stopped there. Of an ending: that it was level, and whether he lost or drew it. low: on a phone
+   whose bubble holds three lines it is shorter.
+   tryOn, after the app's answer: how he stands, in the bands of the review's own words and never a number, and a word of warning where the move cost him a good part of his winning chances. */
+const TRY_WARN=7;       // of a hundred
+const tryMan=(t)=>PNAME[t]||'piece';
+const trySide=(s)=>s==='w'?'White':'Black';
+const trySan=(g)=>{const h=g&&g.history;return h&&h.length?cleanSAN(h[h.length-1].san):'';};   // the move that led to a position of a try
+function tryDid(g,mv){const to=rc2sq(mv.tr,mv.tc),x=g.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),q=mv.promo?tryMan(String(mv.promo).toLowerCase()):'',man=tryMan(g.board[mv.fr][mv.fc].t);
+  if(mv.castle)return {did:'castled',way:'castling'};if(!x)return q?{did:'made a '+q+' on '+to,way:'making a '+q+' on '+to}:{did:'played '+man+' to '+to,way:man+' to '+to};
+  const w='the '+tryMan(x.t)+' on '+(mv.epCap?rc2sq(mv.fr,mv.tc):to)+(!q&&getLegal(g).some(m=>m.tr===mv.tr&&m.tc===mv.tc&&(m.fr!==mv.fr||m.fc!==mv.fc))?' with the '+man:'');return {did:'took '+w+(q?' and made a '+q:''),way:'taking '+w+(q?' and making a '+q:'')};}
+const tryDay=(e)=>e.date>0?'From your game of '+glDay(e.date)+'.':'From your game.';
+function tryAsk(e,kind,low){if(kind==='endings')return {a:'This ending was level, and '+(e.res==='lost'?'you lost it.':'you drew it.'),b:'Play it again.',c:'A draw is good, a win is better.',z:low?'':tryDay(e)};
+  const g=fromFEN(spotFen(e.fen)),mv=e.how==='slip'&&e.played?findMoveBySAN(g,e.played):null,left=typeof e.after==='number'?e.after:0,lead=e.lead||0;
+  const what=mv?'you '+tryDid(g,mv).did+(left<TRY_GONE/100?' and the win was gone.':left<lead/2?' and most of your lead was gone.':' and part of your lead was gone.'):e.how==='clock'?'your time ran out.':e.res==='drawn'?'it ended here, in a draw.':'it ended here, and you lost.';
+  return low?{a:'In your game '+what,b:'Win it now.'}:{a:'You are '+(lead>=3?'winning':'well ahead')+' here. In your game '+what,b:'Win it now: play it to the end.',z:tryDay(e)};}
+const tryGoal=(e,kind,tall)=>trySide(fromFEN(spotFen(e.fen)).turn)+' to move'+(!tall?'':kind==='endings'?'. A draw is good, a win is better.':'. Win it: play it to the end.');
+function tryOn(rep,side,s,was,kind){const cost=typeof was==='number'?awayCost(was,s):0,win=kind!=='endings';
+  const t=cost>=TRY_WARN?(win?'Careful: some of your lead is gone.':s<=-150?'Careful: you are behind now.':s<150?'Careful: that gave something away.':'Careful: some of your lead is gone.'):win?(s>=300?'You are still winning.':s>=150?'You are still well ahead.':'You are a little ahead.'):s>=300?'You are winning now.':s>=150?'You are well ahead now.':s>-150?'It is still level.':'You are behind.';
+  return {a:trySide(opp(side))+' answers '+rep+'. '+t,b:'Your move.'};}
+/* THE END OF A TRY. tryWhy: why a move lets it go, by the rules that explain a wrong move in the drills (PZ22): what they can take or mate with at once (wrongWhy), what it gave up (missWhy), else their
+   best answer and what it does (replyWhy), as the words after 'It '; '' where none of them finds a reason. at is what the engine said of the position before the move, out of the one after it: {w, best,
+   pv}, w in hundredths from White's side, a mate in n as 100000 less n hundred. A man is said to be lost only where the engine's line loses one too, an even trade only where that line loses no more, and what
+   the move gave up only with the answer the engine gives.
+   tryIdea: what the right move does, in the review's own words for a good move (reviewText, RV82) without its grade and its number; '' where it finds nothing to say of it.
+   tryLost: the move that did it, how many of his moves ago, and why; of a draw, which rule made it one.
+   tryTold: won or held. Of a win what it took - the right first move and what it does, or its name alone where no rule fits - and what the move of his game did. Of an ending the place where it slipped in his
+   game: the position (g), the move he played and the better one as two arrows, and the same words. z: how many are done of those he was dealt. */
+const tryPawns=(w,side)=>Math.max(-99,Math.min(99,(side==='b'?-w:w)/100));
+function tryWhy(g,mv,at,out){try{const post=makeMove(g,mv),side=g.turn,bm=at&&at.best?uciToMove(g,at.best):null,rep=out&&out.best?uciToMove(post,out.best):null,x=g.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);
+    const F=at&&out?factSheet(g,mv,{pre:{pv:at.pv,cpW:at.w},post:{pv:out.pv,cpW:out.w}}):null,lost=F?F.lost>=1||!!(F.after.mate&&F.after.mate.side!==side):null;
+    const ww=wrongWhy(g,mv,{sol:bm?[spotSan(g,bm)]:[],reply:[]});if(ww&&(ww.kind==='mate'||lost===null||(ww.kind==='trades'?!lost:lost)))return ww.text;
+    const mw=bm?missWhy(g,mv,bm):null;if(mw&&(!rep||!mw.reply||cleanSAN(mw.reply)===spotSan(post,rep)))return mw.text;
+    if(!rep)return '';const m=Math.abs(out.w)>=90000,his=post.turn==='w'?out.w:-out.w;return replyWhy(post,rep,m?{mate:(his>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(out.w))/100)),cp:null}:{cp:his,mate:null},at?tryPawns(at.w,side):null,out.pv,trySan(post),x?{t:x.t,tr:mv.tr,tc:mv.tc}:null)||'';}catch(e){return '';}}
+function tryIdea(g,mv,at,no){try{if(!at||fxU(mv)!==at.best)return '';const post=makeMove(g,mv),rest=at.pv.slice(1),rep=rest[0]?uciToMove(post,rest[0]):null,a=sfGradePly(g,mv,at.w,at.w,null,at.best,null,null,undefined,true,{}),F=factSheet(g,mv,{pre:{pv:at.pv,cpW:at.w},post:{pv:rest,cpW:at.w},rep:rest[0]||null,thr:null});if(F)a.fx=F;
+    const r=reviewText(a,{pos:g,ply:{move:mv,san:toSAN(g,mv,post.board)},prev:null,next:rep?{bestMove:rep}:null,nextPly:null,nextPos:post,moveNo:no||1,label:effLabel(a.cls,0,0),userColor:g.turn,maxw:150});
+    const m=/(?:^|\. )It ([^.]+)\./.exec(((r&&r.line)||'').replace(/\b\d+\.+(?=[A-Za-z])/g,''));return m?m[1]:'';}catch(e){return '';}}
+const TRY_DRAW={stalemate:'Stalemate: there is no move left, and that is a draw.',repetition:'The same position came up three times, and that is a draw.',material:'Too few pieces are left to give mate, and that is a draw.',dead:'Nobody can give mate any more, and that is a draw.',fifty:'Fifty moves without a capture or a pawn move: that is a draw.',moves:'Still level after '+TRY_HOLD+' more moves.'};
+function tryLost(end,san,ago,why,kind){if(end.k==='drawn')return {head:'\u2717 Not won.',a:TRY_DRAW[end.by]};const past=ago>0;
+  return {head:'\u2717 '+san+(kind==='endings'?(past?' lost it':' loses it'):(past?' let the win go':' lets the win go'))+(past?', '+(ago===1?'one move':ago+' moves')+' ago':'')+'.',a:why?'It '+why+'.':''};}
+function trySlip(e,kind){const s=kind==='endings'?(e.slips||[])[0]:null,g=fromFEN(spotFen(s?s.fen:e.fen)),san=s?s.san:kind!=='endings'&&e.how==='slip'?e.played:'',mv=san?findMoveBySAN(g,san):null;return {g,mv,post:mv?makeMove(g,mv):null,lead:s?s.lead:e.lead,san:mv?spotSan(g,mv):'',best:s?s.best:e.best};}
+function tryTold(e,kind,end,F,first,n,N){const x=trySlip(e,kind),at=F&&F.at,u=(at&&at.best)||x.best,bm=u?uciToMove(x.g,u):null,why=x.mv&&at&&F.out?tryWhy(x.g,x.mv,at,F.out):'',cap=(t)=>t.charAt(0).toUpperCase()+t.slice(1);
+  if(kind!=='endings'){const bs=bm?spotSan(x.g,bm):'',idea=bm?tryIdea(x.g,bm,at,Math.floor(e.ply/2)+1):'';let a=!bs?'':first&&first!==bs?'The best first move was '+bs+(idea?': it '+idea:'')+'.':idea?bs+' '+idea+'.':'The move to find was '+bs+'.';
+    if(why&&x.san!==bs)a+=' In your game you played '+x.san+'. It '+why+'.';return {head:'\u{1F389} Won.',a,z:n+' of '+N+' won so far.'};}
+  const o={head:'\u{1F389} '+(end.k==='won'?'Won this time.':end.by==='moves'?'Held this time.':'Held this time: a draw.'),z:n+' of '+N+' done so far.'},how=end.k==='held'?TRY_DRAW[end.by]||'':'';if(!x.mv||!F)return {...o,a:how};
+  return {...o,a:'In your game it slipped here. You '+tryDid(x.g,x.mv).did+'.'+(why?' It '+why+'.':'')+(bm?' '+cap(tryDid(x.g,bm).way)+(x.lead>=1.5?' keeps you ahead.':x.lead>-1.5?' keeps it close.':' is better.'):''),g:x.g,arrows:[{from:[x.mv.fr,x.mv.fc],to:[x.mv.tr,x.mv.tc],color:TRY_RED}].concat(bm?[{from:[bm.fr,bm.fc],to:[bm.tr,bm.tc],color:TRY_GREEN}]:[])};}
+const TRY_RED='#d0393e',TRY_GREEN='#2fa866';   // the two arrows of the picture on question 317
+/* THE WORDS AROUND IT. tryDoor, beside Win them now and Play them again; tryNone, what those say when nothing is left today; tryEndTxt, the card after the last one (tight: one line, a short phone). */
+const tryDoor=(Q,kind)=>{const wins=kind!=='endings',d=Q.done.filter(Boolean).length;return Q.k==='due'?Q.keys.length+' due today':Q.k==='on'?d+' of '+Q.keys.length+(wins?' won':' done'):Q.k==='none'&&Q.all?(wins?'All won':'All done'):'';};
+const tryNone=(Q,kind)=>!Q.all?(kind==='endings'?'There is no level ending to play again yet.':'There is no win to play again yet.'):(kind==='endings'?'You have played them all again.':'You have won them all.')+(Q.wait?' '+(Q.wait===1?'One comes':Q.wait+' come')+' back in a few days.':' New ones come with your games.');
+function tryEndTxt(d,tight){const v=d.kind==='endings'?'held':'won',got=d.fixed>0,pop=got?'\u{1F389} ':'',left=d.n-d.fixed;if(tight)return pop+(d.n===1?(got?'You '+v+' it':'Not this time'):'You '+v+' '+d.fixed+' of '+d.n);
+  return pop+(d.n===1?(got?'That was the only one, and you '+v+' it.':'That was the only one: not this time.'):left?'You '+v+' '+d.fixed+' of these '+d.n+'.':"That's all "+d.n+': you '+v+' every one.')+(!(d.back>0)?'':' '+(d.n===1?'It comes':d.back===1?'One of them comes':d.back+' of them come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');}
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
