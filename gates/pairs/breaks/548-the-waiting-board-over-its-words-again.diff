@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 38cec4fd..caf2d649 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21735,5 +21735,5 @@ function AppMain(){
+         const _c2=(r,o)=>revSide?{gridColumn:2,gridRow:r,...(o||{})}:null,_asked=revSide&&anaStopAsk;
+         return(
+-        <div ref={anaWaitRef} data-ct="ana-wait" data-side={revSide?'1':undefined} style={{width:_cw,maxWidth:_edge?'100vw':'98vw',marginTop:_gp,display:'flex',flexDirection:'column',alignItems:'center',gap:_gp,...(revSide?{width:'auto',maxWidth:'none',alignSelf:'stretch',marginTop:2,marginLeft:RS_L,marginRight:RS_R,display:'grid',gridTemplateColumns:_bs+'px minmax(0,1fr)',gridTemplateRows:'44px auto auto auto auto 1fr',gap:'8px '+RS_GAP+'px',alignItems:'start'}:null)}}>
++        <div ref={anaWaitRef} data-ct="ana-wait" data-side={revSide?'1':undefined} style={{width:_cw,maxWidth:_edge?'100vw':'98vw',marginTop:_gp,display:'flex',flexDirection:'column',alignItems:'center',gap:_gp}}>
+           <div data-ct="ana-board" data-ply={String(_ci)} aria-hidden="true" style={{...(revSide?{gridColumn:1,gridRow:'1 / 7'}:null),width:_bs,height:_bs,flexShrink:0,display:'grid',gridTemplateColumns:'repeat(8,'+_sq+'px)',gridTemplateRows:'repeat(8,'+_sq+'px)',borderRadius:3,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
+             {Array.from({length:64},(_,i)=>{const dr=Math.floor(i/8),dc=i%8,r=_fl?7-dr:dr,c=_fl?7-dc:dc;const pc=_pos&&_pos.board?_pos.board[r][c]:null;const light=(r+c)%2===0;const isL=_lm&&((_lm.fr===r&&_lm.fc===c)||(_lm.tr===r&&_lm.tc===c));

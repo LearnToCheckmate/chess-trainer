@@ -3981,6 +3981,18 @@ As a player holding the phone sideways, I pick a colour or a piece set and see i
 - On the smallest phone the board stays whole while the choices scroll beside it. (TC-LY32h)
 - Upright the sheet is as it was. (TC-LY32i)
 
+### US-R363 Sideways, Review uses the whole screen
+*Added in batch 18 (#557, builder seat B7), jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23 (LY36): Kunal's answer A on question 307, Thu 24 Dec 2026, picked on a
+picture. Until then the list of games and the screen that shows while a review runs stood in a column 302 wide in the middle of 761: names were cut, and the waiting board was 112 wide with Stop
+under the fold.*
+As a player holding the phone sideways, I read my games and watch a review run without anything cut or out of sight.
+- The list is as wide as the screen, up to the menu button, and none of its words is cut, with Add games closed or open. (TC-LY36b, TC-LY36c)
+- Nothing of it is under the tabs, the menu button or in a side strip. (TC-LY36d)
+- While a review runs the board stands at the left, as tall as the screen, with Stop, the count, Keep the app open and the puzzle beside it, and nothing scrolls. (TC-LY36e, TC-LY36f)
+- Stop asks in place: the board and the count do not move, and Keep going brings back what stood there. (TC-LY36h)
+- The board never changes its box while the review runs. (TC-LY36i)
+- Upright, on an iPad and in a computer's window nothing is different. (TC-LY36j)
+
 ### US-R312 Sideways, New game shows every choice at full size
 *Added in batch 18 (#557, builder seats B3 and B5), jobs/smallest-text-is-12-points-board-letters-grow-with-the-board-2026-12-21 (LY27, its gap of 23 Dec): Kunal's answer A on question 268, "two halves", picked on pictures. Until then the sheet was one narrow column shrunk to 75 to 86 in a hundred, so its words were 9 to 10.4 points on the glass and its buttons 33 to 38.*
 As a player holding the phone sideways, I set up a game without peering at small words, and Start game is always under my thumb.
