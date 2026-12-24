@@ -1,13 +1,13 @@
 {
  "job": "a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23",
- "about": "DR13 (#557, batch 18 B13), THE PRACTICE ON THE SCREEN: the player of his 40 games of gates/fixtures/kunal, the positions of their two trouble spots kept in the store as the app's own engine made them at depth 16 (gates/fixtures/567-spot-cards.json). A door on each card of the page; the question in the white bubble with the day of its game; the right move, what the other side answers and how often he has met it, and the sentence at the end; the drill's reason, Hint, Show, Reset and Flip; a move nobody thought of, looked at by the engine while it stands on the board; going on at the first position not solved, after a reload too; the end; and a position the app makes ready itself. The rules themselves are in the first file. The phone that locks over a search (x, B37) came with the final read of 24 Dec 2026.",
+ "about": "DR13 (#557, batch 18 B13), THE PRACTICE ON THE SCREEN: the player of his 40 games of gates/fixtures/kunal, the positions of their two trouble spots kept in the store as the app's own engine made them at depth 16 (gates/fixtures/567-spot-cards.json). A door on each card of the page; the question in the white bubble with the day of its game; the right move, what the other side answers and how often he has met it, and the sentence at the end; the drill's reason, Hint, Show, Reset and Flip; a move nobody thought of, looked at by the engine while it stands on the board; going on at the first position not solved, after a reload too; the end; and a position the app makes ready itself. The rules themselves are in the first file. The phone that locks over a search (x, B37) came with the final read of 24 Dec 2026. And with no engine to answer (y).",
  "gate": "gates/regress/567-a-trouble-spot-is-practiced-from-your-own-positions.js",
  "env": {
   "CT_G567_ONLY": "page",
   "CT_G567_GEOS": "kunal761,se,w812h375"
  },
  "checks": [
-  "^TC-DR13[p-x] "
+  "^TC-DR13[p-y] "
  ],
  "build": "auto",
  "situations": [
@@ -46,6 +46,10 @@
   {
    "name": "the phone locks",
    "match": "^TC-DR13x "
+  },
+  {
+   "name": "no engine to ask",
+   "match": "^TC-DR13y "
   }
  ],
  "breaks": [
@@ -96,6 +100,14 @@
    "why": "a search that was lost while a position was made ready is not asked for again, so the page never gets its practice until he leaves it",
    "mustFailIn": [
     "the phone locks"
+   ]
+  },
+  {
+   "name": "no-answer-is-a-wrong-move",
+   "patch": "breaks/567-no-answer-is-a-wrong-move.diff",
+   "why": "a move that nobody could judge is called wrong and the position is kept as missed",
+   "mustFailIn": [
+    "no engine to ask"
    ]
   }
  ],

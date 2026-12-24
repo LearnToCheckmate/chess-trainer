@@ -7321,6 +7321,7 @@ const TRY_DEEP=18;      // the start and the slip are looked at this deep, two m
 const TRY_SOON=2500;    // Hint and Show give the deep look at the very board he is on so long, in thousandths of a second, and then ask for themselves,
 const TRY_PATIENT=6000; // again and again for so long, before they say that the engine did not answer
 const tryKey=(f)=>String(f).split(' ').slice(0,4).join(' ');
+const TRY_MUTE='The chess engine did not answer. Try that again. If it still does not, close the app and open it once more.';   // his move is back in his hand: a win or an ending played again (awayTurn), and a trouble spot's move that only the engine can judge (spotJudge)
 const tryId=(e)=>{const k=tryKey(e.fen);return e.side&&e.side!==k.split(' ')[1]?k+' '+e.side:k;};   // what a card is known by: its position, and his color where the other side begins in it
 function tryDraw(P){const g=P[P.length-1];if(getStatus(g)==='stalemate')return 'stalemate';if(insufficientMaterial(g.board))return 'material';if(deadPosition(g))return 'dead';
   const k=repKey(g);if(P.filter(x=>repKey(x)===k).length>=3)return 'repetition';let quiet=0;for(let i=(g.history||[]).length-1;i>=0;i--){const s=String(g.history[i].san||'');if(/x/.test(s)||/^[a-h]/.test(s))break;quiet++;}return quiet>=100?'fifty':'';}
@@ -20619,7 +20620,8 @@ function AppMain(){
        startSpot     what a tap on Practice opens (spotQueue): it goes on at the first position he has not solved.
        puzzleFromSpot   the card as the drill plays it. The question stands in the white bubble until his first move (ask), and Reset asks it again.
        spotJudge     ANY MOVE WITHIN 0.3 OF THE BEST IS RIGHT (SPOT_NEAR). The best and a second one as good are on the card, and where nothing else is as good it says so (only); any other move is looked at
-                     by the engine, to the same depth, while it stands on the board, and then doMove plays it again, known. No engine: only what the card knows is right.
+                     by the engine, to the same depth, while it stands on the board, and then doMove plays it again, known. Where the engine does not answer, three times over, there is no verdict: the move goes back with the words the
+                     wins have for it (TRY_MUTE), and nothing counts as missed. (It was called wrong, and the position was kept as missed.)
        spotSolved    writes what he did (spotMark). Missed: a wrong move on the way, or the answer shown.
      The page stays open behind it, so its Back leads there. */
   const spotWorkRef=useRef(null),spotDeepRef=useRef(new Map()),spotMissRef=useRef(new Set()),spotRunRef=useRef(null),spotWork=()=>spotWorkRef.current||(spotWorkRef.current=spotWorkLoad());
@@ -20639,7 +20641,8 @@ function AppMain(){
       last:l.length>3?{fr:8-+l[1],fc:FILES.indexOf(l[0]),tr:8-+l[3],tc:FILES.indexOf(l[2])}:null,ask:{text:q,from:low&&q.length>SPOT_ASK2?'':spotFrom(m),at:on?[8-+on[2],FILES.indexOf(on[1])]:null}};}catch(e){return null;}};
   const spotJudge=(g,mv,ng,played,p,k)=>{const s=cleanSAN(played);if(p.only[k]||(p.not[k]||[]).includes(s))return false;const on=boardMark(ng),was=lastMv;
     setGame(ng);setLastMv(mv);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPuzMsg('The engine is looking at '+played+'.');repaint();
-    spotDeep(toFEN(ng)).then(v=>{if(!boardStill(on))return;const ok=!!v&&spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR;if(ok)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);}).catch(()=>{});return true;};
+    (async()=>{let v=null;for(let n=0;n<3&&!v;n++){v=await spotDeep(toFEN(ng));if(!boardStill(on))return;}if(!v){setGame(g);setLastMv(was);setDrillAfter(null);setPzSaySq(null);setPuzMsg(TRY_MUTE);repaint();return;}
+      if(spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);})().catch(()=>{});return true;};
   const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
   const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
   /* DR15 and DR19: THE WINS THAT GOT AWAY and THE LEVEL ENDINGS of his games, newest first, in the shape the practice plays (awayList, endList), out of what has been read of them so far. */
@@ -20742,7 +20745,7 @@ function AppMain(){
     const ng=makeMove(g,mv);T.P.push(ng);T.S.push(null);T.V.push(null);setGame(ng);setLastMv(mv);setPuzReveal(false);const end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
     T.busy=true;awaySaid({a:'You played '+trySan(ng)+'. '+trySide(ng.turn)+' is thinking.'});awayTurn(T);repaint();};
   const awayTurn=async(T)=>{const g=T.P[T.P.length-1],on=boardMark(g),t0=Date.now(),off=()=>awayRef.current!==T||!boardStill(on);let v=null,rm=null;for(let n=0;n<4&&!rm;n++){v=await awayLook(toFEN(g));if(off())return;rm=v&&v.best?uciToMove(g,v.best):null;}
-    if(!rm){T.busy=false;if(T.P.length>1){T.P.pop();T.S.pop();T.V.pop();const b=T.P[T.P.length-1];setGame(b);setLastMv(awayLast(b));}awaySaid({a:'The chess engine did not answer. Try that again. If it still does not, close the app and open it once more.'});return;}
+    if(!rm){T.busy=false;if(T.P.length>1){T.P.pop();T.S.pop();T.V.pop();const b=T.P[T.P.length-1];setGame(b);setLastMv(awayLast(b));}awaySaid({a:TRY_MUTE});return;}
     const i=T.P.length-1,s=spotHis(v.w,T.side);T.S[i]=s;T.V[i]=v;let end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
     await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));if(off())return;const ng=makeMove(g,rm);T.P.push(ng);T.S.push(s);T.V.push(null);T.busy=false;setGame(ng);setLastMv(rm);end=tryEnd(T.P,T.S,T.side,T.kind);if(end&&(i>0||end.k==='held')){awayStop(T,end);return;}   /* he has not moved yet: no move of his can have lost it */
     if(i>0)awaySaid(tryOn(trySan(ng),T.side,s,T.S[i-1],T.kind),[rm.tr,rm.tc]);else{const y=tryAsk(T.e,T.kind,awayLow());awaySaid({...y,a:y.a+' '+trySide(g.turn)+' begins with '+trySan(ng)+'.'});}if(T.want){const f=T.want;T.want=null;setTimeout(()=>{if(awayRef.current===T&&!T.busy&&!T.end)f();},0);}};
