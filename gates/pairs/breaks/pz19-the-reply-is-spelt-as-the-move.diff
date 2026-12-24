@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 56a98c8..4faaead 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2066,5 +2066,5 @@
-    by the same kind of piece is spelt as the capture was - "Bxd4 hangs the bishop (Bxd4)" - so there the reply is said by its piece: "Bxd4 hangs the bishop: the bishop on a7 takes back".
+@@ -2392,3 +2392,3 @@ function sameReply(was,g2,r,san){/* batch 18 PZ19 (jobs/puzzle-words-hint-wrong-
     '' where the two are spelt differently (the signs + and # aside), and the words stay as they were. */
 -  try{const c=(x)=>String(x||'').replace(/[+#]+$/,'');return (was&&c(was)===c(san))?('the '+PNAME[g2.board[r.fr][r.fc].t]+' on '+rc2sq(r.fr,r.fc)):'';}catch(e){return '';}}
 +  try{const c=(x)=>String(x||'').replace(/[+#]+$/,'');return (false&&was&&c(was)===c(san))?('the '+PNAME[g2.board[r.fr][r.fc].t]+' on '+rc2sq(r.fr,r.fc)):'';}catch(e){return '';}}
- function wrongWhy(pos,mv){
-   try{
+ /* batch 18 PZ22 (jobs/a-wrong-move-gets-its-true-reason-2026-12-23, the second app audit's B3-03 and B3-04): A CAPTURE IS NAMED ONLY WHERE THEY WOULD MAKE IT. 'Bh6 hangs the bishop (Bxh6)' stood
