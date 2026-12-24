@@ -1,17 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index a98f11b5..be4ed786 100644
+index be295b2..06244b3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16406,5 +16406,5 @@ function AppMain(){
-                 sideways screen (812x375). */}
+@@ -18868,3 +18868,3 @@ function AppMain(){
              {review.cut&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
 -            {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
 +            {_CO&&_sideways&&<SumCoach text={sanTx(_CO.msg)}/>}
-             <div data-ct="sum-headrow" style={_sideways?{display:'flex',alignItems:'center',gap:10}:{display:'contents'}}><div style={_sideways?{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:2}:{display:'contents'}}>
-             <div style={{textAlign:_sideways?'left':'center'}}>
-@@ -16454,4 +16454,5 @@ function AppMain(){
-             </div>);})()}
+             {review.again&&review.again.moved&&review.again.moved.length>0&&(<div data-ct="rev-again" role="status" style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'8px 12px',fontSize:14,lineHeight:1.4,color:'#fff',fontWeight:600,textAlign:'center'}}><b style={{color:'var(--ac2)'}}>Looked again:</b>{' '}{sanTx(revAgainTxt(review.again.moved),true)}</div>)}{/* RV73 part 2 (his 290 A, as drawn): a review he already had has just had its second look, and this says which grades it changed; only at that opening */}
+@@ -18920,2 +18920,3 @@ function AppMain(){
              </>)}
 +            {!_sideways&&_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
              {!_sideways&&_CO&&(<div data-ct="sum-coach-btns" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-               {_CO.trainIdx>=0&&<button data-ct="sum-chip" onClick={()=>{setMode('learn');selectOpening(_CO.trainIdx);}} style={{background:'rgba(212,175,55,.18)',border:'1px solid rgba(212,175,55,.5)',borderRadius:9,color:'#f0e6cf',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Train this opening</button>}
