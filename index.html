@@ -772,8 +772,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       /* pushTokens/{uid} = {tokens, move, ask, streak, at}: `tokens` every phone of the account that asked for any notification, `move`, `ask` and (ON7) `streak` the phones that
          turned that alert ON - so two phones of one account each have their own switches, and a phone is sent a kind only by its own. ON7: WHILE ANY PHONE HAS THE STREAK
          SWITCH ON the document also says `off`, how many minutes east of UTC the clock of the phone that wrote it is (a phone that has it on; another phone's change leaves it as it is): the function that runs every quarter of an hour finds by it
-         the accounts where it is half past seven in the evening, and reads nobody else's. It is written again when that phone is opened under another clock (alertsFresh: a
-         journey, the clocks going forward or back), and `here` is written when the app is in front of him towards that hour (alertsHere). A phone's address
+         the accounts where it is half past seven in the evening, and reads nobody else's. THE CLOCK THAT COUNTS IS THE ONE OF THE PHONE HE OPENED LAST among those that have the
+         switch on: at each opening, and on coming back to the app, such a phone reads the account's and writes its own when they differ (alertsFresh: a journey, the clocks going
+         forward or back, another phone of his in another time zone), and `here` is written when the app is in front of him towards that hour (alertsHere). A phone's address
          is its FCM token, kept here in ct_alerts with the account it belongs to and the last state the account's document gave ({uid, tok, on}): the
          page shows that at once and the document's answer when it comes. EVERY CHANGE IS ONE TRANSACTION on the account's document (two phones may
          change it at the same moment), and the whole document is written in the shape firestore.rules allows.
@@ -802,7 +803,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       const _aLists=function(d){ const L={}; A_ALL.forEach(function(k){ L[k]=_aUniq((d&&Array.isArray(d[k]))?d[k]:[]); }); return L; };
       function _aWrite(uid,tok,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const was=sn.exists()?(sn.data()||{}):{}; const L=_aLists(was); fn(L);   /* tok: this phone */
         L.tokens=_aUniq(L.tokens); A_KINDS.forEach(function(k){ L[k]=_aUniq(L[k]).filter(function(t){ return L.tokens.indexOf(t)>=0; }); });   /* a kind never holds a phone the account's list has dropped */
-        const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length) o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
+        const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
+          if(typeof was.here==='number') o.here=was.here; }   /* the open app's word stays when a clock or another switch is written: it was said for tonight. Both go with the last phone that has the streak on */
         tx.set(ref,o); return L; }); }
       const _aOn=function(L,tok){ const o={}; A_KINDS.forEach(function(k){ o[k]=!!tok&&L[k].indexOf(tok)>=0; }); return o; };
       const _aAny=function(o){ return !!o&&A_KINDS.some(function(k){ return !!o[k]; }); };
@@ -835,14 +837,14 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const gone=(me&&me.due)?A_KINDS.filter(function(k){ return k!==kind&&!(me.on&&me.on[k]); }):[];   /* AC22: a kind turned off here that the account has not heard of goes with this write */
         const L1=await _aWrite(u.uid,tok,function(L){ gone.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); if(old) A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===old?tok:t; }); });
           L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]); });
-        const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now(),off:_aOff()}); await _aOwner(u.uid); return s1; };
+        const s1=_aOn(L1,tok); _aKeep({uid:u.uid,tok:tok,on:s1,chk:Date.now()}); await _aOwner(u.uid); return s1; };
       C._alertsFresh=async function(){ const u=auth.currentUser; const me=_aLocal(); if(u&&me&&me.uid===u.uid&&me.tok&&me.due) return !(await _aTell(u.uid,me)).later;   /* AC22 */
         if(!u||!me||me.uid!==u.uid||!me.tok||!CT_VAPID_KEY||!_aPerm()) return false;
-        const moved=!!(me.on&&me.on.streak)&&me.off!==_aOff();   /* ON7: under another clock than when it was last written: at once, not once a day */
+        let moved=false; if(me.on&&me.on.streak) try{ const sn=await getDoc(doc(db,'pushTokens',u.uid)), d=sn.exists()?(sn.data()||{}):{}; moved=_aLists(d).streak.indexOf(me.tok)>=0&&d.off!==_aOff(); }catch(e){}   /* ON7: the account has another clock than this phone's: at once, not once a day */
         if(!_aAny(me.on)||(!moved&&Date.now()-(me.chk||0)<86400000)) return false;
         const tok=await _aToken(false); await _aOwner(u.uid);
         if(tok===me.tok&&!moved){ _aKeep(Object.assign({},me,{chk:Date.now()})); return false; }
-        const L=await _aWrite(u.uid,tok,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===me.tok?tok:t; }); }); }); _aKeep({uid:u.uid,tok:tok,on:_aOn(L,tok),chk:Date.now(),off:_aOff()}); return true; };
+        const L=await _aWrite(u.uid,tok,function(L){ A_ALL.forEach(function(k){ L[k]=L[k].map(function(t){ return t===me.tok?tok:t; }); }); }); _aKeep({uid:u.uid,tok:tok,on:_aOn(L,tok),chk:Date.now()}); return true; };
       C._alertsHere=async function(){ const u=auth.currentUser; const me=_aLocal(); if(!u||!me||me.uid!==u.uid||!me.on||!me.on.streak) return false;
         try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }catch(e){ return false; } };
       function _alertsForget(){ _aKeep(null); return _aOwnerNow().then(function(own){ return own===null?null:_aOwner(''); }); }

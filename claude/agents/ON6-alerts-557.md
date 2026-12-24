@@ -98,9 +98,11 @@ story US-R398. It stands on everything above and is switched off by the same fla
 
 **How it finds whose evening it is.** While an account has the switch on at a phone, `pushTokens/{uid}` also says `off`: how many minutes east of UTC that
 phone's clock is. `alertStreak` runs every quarter of an hour (every time zone is a whole number of quarters from UTC) and asks for the accounts whose
-`off` makes it half past seven there now. So it reads the accounts that have the switch on, once a day each, and nobody else's. The phone writes `off`
-again when it is opened under another clock. A streak that ends tonight means the app was opened yesterday, so `off` is at most a day old: on the one
-evening after the clocks change the alert can come at half past six or half past eight.
+`off` makes it half past seven there now. So it reads the accounts that have the switch on, once a day each, and nobody else's. The clock that counts is the
+one of the phone he opened last among those that have the switch on: each time such a phone opens the app or comes back to it, it reads the account's clock
+and writes its own when they differ. A streak that ends tonight means the app was opened yesterday, so `off` is at most a day old: on the one evening after
+the clocks change the alert can come at half past six or half past eight. With two phones in two time zones both are told at half past seven of the one he
+opened last. (Found by B2, 24 Dec: until then a phone compared its clock with what it had written itself, so another phone's clock stayed for good.)
 
 **Who gets one**: the account's own day streak (`ct_daily`, as the phone sent it: the last day that counted, by his calendar, and the number Home shows) is
 two or more and its last day was yesterday. Not twice in one of his days (a counter is taken before it is sent). Never at nine or later: a late run sends
@@ -114,13 +116,14 @@ day that already counted.
 picture's. New: "Your clock is running in this game. Your streak waits on Home." (a tap on the alert during a live game).
 
 **The calls a month (worked out, NOT measured).** The timer runs 96 times a day whatever the number of players. Assumed: three players in ten turn the
-switch on, and on three evenings in ten the day is still empty and a streak is at stake.
+switch on, on three evenings in ten the day is still empty and a streak is at stake, and a phone opens the app or comes back to it three times a day.
 
 | players | function calls a month | alerts a month | reads a month | writes a month |
 |---|---|---|---|---|
-| 10 | 2,880 | about 27 | about 3,100 | about 80 |
-| 100 | 2,880 | about 270 | about 5,500 | about 800 |
-| 1,000 | 2,880 | about 2,700 | about 29,000 | about 8,100 |
+| 10 | 2,880 | about 27 | about 3,400 | about 80 |
+| 100 | 2,880 | about 270 | about 8,200 | about 800 |
+| 1,000 | 2,880 | about 2,700 | about 56,000 | about 8,100 |
 
-(One read for every run that finds nobody, two for each account with the switch on each evening, three reads and three writes for each alert sent.) All of
+(One read for every run that finds nobody, two for each account with the switch on each evening, three reads and three writes for each alert sent, and one
+read for each opening of the app on a phone with the switch on.) All of
 it is far inside the free allowances named in section 4. The timer itself is free, as I hold it: Cloud Scheduler gives three a month for nothing.

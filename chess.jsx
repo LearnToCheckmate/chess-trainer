@@ -16757,14 +16757,17 @@ function AppMain(){
   /* ON7 (ALERTS): THE OPEN APP'S WORD TOWARDS HALF PAST SEVEN. The evening alert says what Home says, so it is not sent to somebody who has the app in front of him just then: with a streak
      that ends tonight, the app being looked at says so once, at 7:29 in the evening by this phone's clock, or when it is opened in the seven minutes after (CTCloud.alertsHere; a phone
      without the streak switch says nothing). functions/alerts.js reads it. */
+  const eveSaid=useRef('');   /* the day this page said it on: once is enough */
   useEffect(()=>{if(!ALERTS||!pageUp||!cloudUser)return;const n=new Date(),at=(19*60+29)*60,s=(n.getHours()*60+n.getMinutes())*60+n.getSeconds();if(s>=at+7*60)return;
-    const t=setTimeout(()=>{const d=dailyRef.current,y=new Date();y.setDate(y.getDate()-1);if(!d||d.date!==dstr(y)||!((d.streak||0)>=2))return;try{const C=window.CTCloud;if(C&&C.alertsHere)C.alertsHere();}catch(e){}},Math.max(0,at-s)*1000);
+    const t=setTimeout(()=>{const d=dailyRef.current,y=new Date(),day=dstr(y);if(eveSaid.current===day)return;y.setDate(y.getDate()-1);if(!d||d.date!==dstr(y)||!((d.streak||0)>=2))return;
+      try{const C=window.CTCloud;if(C&&C.alertsHere)C.alertsHere().then(ok=>{if(ok)eveSaid.current=day;},()=>{});}catch(e){}},Math.max(0,at-s)*1000);
     return()=>clearTimeout(t);},[pageUp,cloudUser,daily,alertsOn.streak]);   /* alertsOn: turned on at half past seven itself, with the page still up */
   /* ON6 (ALERTS): once a day, a phone that has an alert on checks that its address with the push service is still the one the account holds (CTCloud.alertsFresh; nothing is asked of a
-     phone that has none on). AC22: at every start, and each time the connection comes back, the account is told of a switch that was turned off without one, and every half minute while the page's line says that it has not heard. */
+     phone that has none on). AC22: at every start, and each time the connection comes back, the account is told of a switch that was turned off without one, and every half minute while the page's line says that it has not heard.
+     ON7: and each time he comes back to the app - a phone keeps it in memory over a flight, and the evening alert goes by its clock. */
   const _alertsLate=alertsSay==='later';
-  useEffect(()=>{if(!ALERTS||!cloudUser)return;const go=()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.then)p.then(ok=>{if(ok)setAlertsSay(s=>s==='later'?'':s);},()=>{});}}catch(e){}};
-    const t=setTimeout(go,4000),iv=_alertsLate?setInterval(go,30000):0;return()=>{clearTimeout(t);clearInterval(iv);};},[cloudUser,netOn,_alertsLate]);
+  useEffect(()=>{if(!ALERTS||!cloudUser||!pageUp)return;const go=()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.then)p.then(ok=>{if(ok)setAlertsSay(s=>s==='later'?'':s);},()=>{});}}catch(e){}};
+    const t=setTimeout(go,4000),iv=_alertsLate?setInterval(go,30000):0;return()=>{clearTimeout(t);clearInterval(iv);};},[cloudUser,netOn,_alertsLate,pageUp]);
   // Account-based games: load the player's ongoing games when they open the Online lobby
   useEffect(()=>{if(opponent==='online'&&cloudUser&&!onlineGame){refreshMyGames();}},[opponent,cloudUser,onlineGame,netOn]);   /* WB12: netOn - asked for again once he is back online */
   // Keep multi-day "time left" labels fresh
