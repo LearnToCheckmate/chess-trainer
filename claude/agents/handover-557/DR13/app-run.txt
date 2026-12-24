@@ -1,0 +1,35 @@
+  /* DR13: THE PRACTICE OF A SPOT runs on the mistakes drill's own screen (drillKindRef 'spot'), with positions of his own games for cards (spotDeal, spotProve; made ready by the reading
+     above). What is its own is here.
+       spotLook   the position he is to find a move in: what the engine says of it at depth SPOT_DEEP, asked for as soon as the position stands, so the answer is there when he moves.
+       spotSays   is this move right? Any move within 0.3 of the best is. true or false where that is known - the best, the second best, a mate, any other move where even the second is
+                  further off - and null where the engine has to look at the move first (spotJudge, which then plays it again).
+       spotRight  the right move stands. The game goes on with what the players he met played here (spotReply), else once with the engine's best answer, for SPOT_REPLIES moves at the
+                  most, and he finds his next move each time; then the one sentence about the first move, and the position is done.
+     A wrong move takes the drill's own road (doMove): the same reasons, in the same bubble, and the piece goes back. */
+  const spotRunRef=useRef(null),spotLookRef=useRef(null),spotDeepRef=useRef(new Map()),spotWorkRef=useRef(null);
+  const spotFour=(g)=>toFEN(g).split(' ').slice(0,4).join(' ');
+  const spotDeep=async(fen)=>{const k=fen.split(' ').slice(0,4).join(' '),M=spotDeepRef.current;if(M.has(k))return M.get(k);if(!(await ensureAna()))return null;
+    spotGoRef.current=true;const v=await sfEval1(fen,0,SPOT_DEEP,true);spotGoRef.current=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
+    const W=(m,c)=>m!=null?(m>0?99900:-99900):c,o={cp:W(v.mate,v.cp),best:v.bestmove,cp2:v.alt?W(v.mate2,v.cp2):null,alt:v.alt||null};if(M.size>800)M.clear();M.set(k,o);return o;};
+  const spotLook=(g,known)=>{const f=spotFour(g),had=spotLookRef.current;if(had&&had.fen===f&&!known)return had;const L={fen:f,v:known||null,seen:{},wait:null};spotLookRef.current=L;if(known)return L;
+    L.wait=spotDeep(toFEN(g)).then(v=>{const bm=v&&v.best?uciToMove(g,v.best):null;if(!bm)return null;const me=g.turn==='w'?1:-1,near=!!v.alt&&typeof v.cp2==='number'&&me*(v.cp-v.cp2)<=SPOT_NEAR;
+      L.v={uci:v.best,san:cleanSAN(toSAN(g,bm,applyMove(g.board,bm))),alt:near?v.alt:null,only:!near,cp:v.cp};return L.v;}).catch(()=>null);return L;};
+  const spotSays=(g,mv)=>{if(getStatus(makeMove(g,mv))==='checkmate')return true;const L=spotLookRef.current,u=_mvUci(mv);if(!L||L.fen!==spotFour(g)||!L.v)return null;
+    if(u===L.v.uci||u===L.v.alt)return true;return u in L.seen?L.seen[u]:L.v.only?false:null;};
+  const spotJudge=async(g,mv,san)=>{const on=boardMark(g),L=spotLook(g),u=_mvUci(mv);setPuzMsg('The engine is looking at '+san+'.');setPzSaySq([mv.tr,mv.tc]);setPzBubOff(false);
+    if(!L.v&&L.wait)await L.wait;if(L.v&&spotSays(g,mv)===null){const z=await spotDeep(toFEN(makeMove(g,mv)));L.seen[u]=!!z&&(g.turn==='w'?1:-1)*(L.v.cp-z.cp)<=SPOT_NEAR;}   /* no engine: only the best and the second best are known */
+    if(!L.v)L.v={uci:'',san:'',alt:null,only:true,cp:0};if(boardStill(on)&&!puzSolvedRef.current)doMove(g,mv);};
+  const spotDone=(p,mv,first)=>{const shown=!!pzShownRef.current,clean=!shown&&!spotRunRef.current.missed,say=(first&&first!==p.sol[0]?first+' is as good as '+p.sol[0]+'. ':'')+p.idea;
+    drillGradedAcceptRef.current=false;pzShownSpend();setPuzSolved(true);if(!shown){setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);playSfx('solved');}
+    const msg=(shown?'\u{1F441} ':'\u{1F389} ')+say;drillSolvedRef.current[mistakeIdxRef.current]={uci:spotRunRef.current.first,msg,shown};setPuzMsg(msg);setPzSaySq(null);setPzBubOff(false);
+    const run=spotRunRef.current,W=spotWork(),o=W.s[run.id]||(W.s[run.id]={at:Date.now(),p:{}}),f=p.pos4,c={fen:f,again:(o.p[f]||{}).again},now=Date.now(),t=dayNo(now),back=againState(c,t)==='back';
+    if(clean)o.p[f]={ok:t};else o.p[f]={again:{at:againAt(c,now),day:t,due:t+againDays(f)}};if(back&&!clean)o.p[f].n=((o.p[f]||{}).n||0)+1;spotWorkSave(W);};
+  const spotWork=()=>spotWorkRef.current||(spotWorkRef.current=spotWorkLoad());
+  const spotRight=(g,mv,ng,played)=>{const run=spotRunRef.current,p=curPuzRef.current,k=puzStepRef.current;if(!run||!p)return;setGame(ng);setLastMv(mv);setPuzReveal(false);setPzHintMsg('');UI.current={sel:null,tgts:[],drag:null,dragging:false};sfxMove(g,mv);
+    if(k===0){run.first=_mvUci(mv);run.firstSan=cleanSAN(played);}const over=(x)=>{const s=getStatus(x);return s!=='playing'&&s!=='check';},end=()=>spotDone(p,mv,run.firstSan);
+    if(over(ng)||k>=SPOT_REPLIES||run.engine){end();return;}setPuzMsg('\u2713 '+played+' is right.');const on=boardMark(ng),t=Date.now(),who=ng.turn==='w'?'White':'Black',R=spotReply(myGameRows().filter(r=>r.side===run.side),ng,run.nth);
+    (async()=>{let rep=R?findMoveBySAN(ng,R.san):null;if(!rep){const v=await spotDeep(toFEN(ng));rep=v&&v.best?uciToMove(ng,v.best):null;run.engine=true;}
+      await new Promise(r=>setTimeout(r,Math.max(0,700-(Date.now()-t))));if(!boardStill(on))return;if(!rep){end();return;}
+      const rs=toSAN(ng,rep,applyMove(ng.board,rep)),g3=makeMove(ng,rep);setGame(g3);setLastMv(rep);sfxMove(ng,rep);const say='\u2713 '+played+' is right. '+who+' answers '+rs+(R?(R.games.length>1?', as in '+R.games.length+' of your games':', as in one of your games'):'')+'.';setPuzMsg(say);setPzSaySq([rep.tr,rep.tc]);
+      run.replies.push({san:rs,games:R?R.games:null});if(over(g3)){end();return;}const at3=boardMark(g3),L=spotLook(g3);if(!L.v&&L.wait)await L.wait;if(!boardStill({...at3,g:gameRef.current})||spotFour(gameRef.current)!==L.fen)return;if(!L.v){end();return;}
+      const q={...p,sol:[...p.sol.slice(0,k),cleanSAN(played),L.v.san],reply:[...(p.reply||[]).slice(0,k),cleanSAN(rs)]};setCurPuz(q);setPuzStep(k+1);puzStepRef.current=k+1;setPuzMsg(say+' What now?');})().catch(()=>{});};
