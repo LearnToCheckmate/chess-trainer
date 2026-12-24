@@ -74,7 +74,9 @@ const see=(b)=>b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll(s
 // his moves of a line, in order, each as two squares
 const his=(o,line)=>{let g=o.fen?E.fromFEN(o.fen):E.initGame();const out=[],at=(f,r)=>'abcdefgh'[f]+(8-r);for(const s of line){const m=E.findMoveBySAN(g,s);if(g.turn===o.side)out.push([at(m.fc,m.fr),at(m.tc,m.tr)]);g=E.makeMove(g,m);}return out;};
 const playOn=async(b,mv)=>{let n='';for(const [f,t] of mv){await b.move(f,t,1200);n=(await D.noteText(b))||'';if(/Complete!/.test(n))break;}return n;};
-const leave=async(b)=>{if(await b.page.locator('button[aria-label="Close lesson"]').count())await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(400);};
+// out of a lesson, by a finger: its first card lies over the top row while it is up, so it is answered first
+const leave=async(b)=>{await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())&&x.getBoundingClientRect().height>1);if(g)g.click();});await b.settle(500);
+  const x=b.page.locator('button[aria-label="Close lesson"]:visible');if(await x.count())await x.first().click({timeout:6000});await b.settle(400);};
 
 const keys=(n)=>[n].concat((op(n).vars||[]).map(v=>n+'\u00A7'+v.name));
 // WHAT THE PLAN MUST SAY, from the lines themselves: the head line, and per lesson its words and its button
@@ -88,7 +90,7 @@ const readPlan=(b)=>b.page.evaluate((names)=>{const tx=(e)=>(e.innerText||'').re
   const rows=names.map(n=>{const nm=[...card.querySelectorAll('span')].find(e=>e.children.length===0&&(e.textContent||'').trim()===n);if(!nm)return {n};const words=nm.nextElementSibling,row=nm.parentElement.parentElement,bs=[...row.querySelectorAll('button')],go=bs.find(x=>/^(Learn|Practice|Run)$/.test(tx(x)));const q=row.getBoundingClientRect();
     const ink=(e)=>{const g=document.createRange();g.selectNodeContents(e);return Math.max(...[...g.getClientRects()].map(z=>z.right));};
     return {n,words:words?tx(words):'',button:go?tx(go):'',bs:bs.map(x=>{const z=x.getBoundingClientRect();return [r1(z.width),r1(z.height)];}),end:r1(Math.max(ink(nm),words?ink(words):0)),from:bs.length?r1(Math.min(...bs.map(x=>x.getBoundingClientRect().left))):null,right:r1(q.right),h:r1(q.height)};});
-  const h=[...mp.querySelectorAll('span')].map(tx).find(t=>/learned at this level/.test(t))||'';
+  const h=[...mp.querySelectorAll('span')].map(tx).filter(t=>/learned at this level/.test(t)).sort((a,c)=>a.length-c.length)[0]||'';   // the line itself: the piece round it holds 'MASTERY PLAN, LEVEL 1' as well
   return {head:h,rows,cut,level:[...card.querySelectorAll('div')].some(e=>e.children.length===0&&/Level 1 complete!$/.test(tx(e))),next:[...card.querySelectorAll('button')].some(x=>/^Start Level 2/.test(tx(x)))};},FIVE);
 
 async function pick(){const T='his phone: ',b=await start('kunal761','pick'),out=[];
