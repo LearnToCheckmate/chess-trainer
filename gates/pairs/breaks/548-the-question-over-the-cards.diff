@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 38cec4fd..4b89851c 100644
+index a264bbd..c23eab5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21733,5 +21733,5 @@ function AppMain(){
-         /* LY36: held sideways the board is the left column and each part of the words a row of the right one: Stop beside the menu button, the strip, the count, the two cards. Its question takes
+@@ -21734,3 +21734,3 @@ function AppMain(){
             the place of the two cards, so nothing over it moves and it needs no scroll. */
 -        const _c2=(r,o)=>revSide?{gridColumn:2,gridRow:r,...(o||{})}:null,_asked=revSide&&anaStopAsk;
 +        const _c2=(r,o)=>revSide?{gridColumn:2,gridRow:r,...(o||{})}:null,_asked=false;
-         return(
-         <div ref={anaWaitRef} data-ct="ana-wait" data-side={revSide?'1':undefined} style={{width:_cw,maxWidth:_edge?'100vw':'98vw',marginTop:_gp,display:'flex',flexDirection:'column',alignItems:'center',gap:_gp,...(revSide?{width:'auto',maxWidth:'none',alignSelf:'stretch',marginTop:2,marginLeft:RS_L,marginRight:RS_R,display:'grid',gridTemplateColumns:_bs+'px minmax(0,1fr)',gridTemplateRows:'44px auto auto auto auto 1fr',gap:'8px '+RS_GAP+'px',alignItems:'start'}:null)}}>
+         /* LY36, the shortest phone (568x320): the parts stand 4 apart, the count is 14 points so that it keeps to one line, and the sentence while the engine starts is as short as the time line
