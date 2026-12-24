@@ -2,7 +2,9 @@
  "job": "wording-check-2026-11-12",
  "about": "The two wording items #550 held for layout (batch 13, the remainder of the job). Gate 148's block O is run alone (CT_G148_ONLY=o, about 40 seconds a try) and every TC-R224o line is graded at his phone 375x761 and at 320x568: Home's Discover caption reads 'Openings, tactics, endgames' where those words fit on its one line and 'Openings & endgames' where they do not, whole both times, at no cost in height; it follows the width when the window changes and is still right back on Home after a puzzle; the phone puzzle row's Show button is named 'Show move' and its words are whole. NOT COVERED, said rather than implied: everything #550 built for this job (the developer tools hidden from players, the legal drafts, the setup errors, TXT-21 to TXT-40: gate 148's other blocks, TC-R224a to n, which this pair does not run); no width between 320 and 375 is a situation (360 measures 156px of slot, so it reads the short caption); the fit is measured in the gate browser's font, and his phone's own font is narrower or wider than it by an amount no gate here can read; the visible word on the puzzle row stays 'Show' (his call).",
  "gate": "gates/regress/148-player-words.js",
- "env": {"CT_G148_ONLY": "o"},
+ "env": {
+  "CT_G148_ONLY": "o"
+ },
  "checks": [
   "TC-R224o "
  ],
@@ -55,6 +57,14 @@
    "mustFailIn": [
     "kunal761",
     "se 320x568"
+   ]
+  },
+  {
+   "name": "the-short-words-end-in-dots",
+   "patch": "breaks/g148-the-short-words-end-in-dots.diff",
+   "why": "the short words keep to the tile's own width where they are longer than it: at 320 wide with the text at 125 percent 'Openings & endgames', 'Review your games' and 'Computer or a friend' end in dots (B31, the red of gate 148 of 24 Dec 2026)",
+   "mustFailIn": [
+    "se 320x568 at text x1.25"
    ]
   }
  ],

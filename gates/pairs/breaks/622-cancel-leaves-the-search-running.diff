@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index 2182e78..76d4531 100644
+--- a/index.html
++++ b/index.html
+@@ -588,5 +588,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         s.turn=(async function(){ let g=await _mmPlace(s,true); const gap=Date.now()-s.at; s.at=Date.now(); if(!g&&_mm===s&&(s.again||gap>MM_FRESH)){ s.again=true; g=await _mmTry(s); } return g?_mmWon(s,g):null; })();
+         s.turn.then(free,free); return s.turn; };
+-      C._mmCancel = function(){ const u=auth.currentUser, s=_mm; _mm=null; _mmStop(); if(!u) return;   /* the answer: his entry is out (Sign out waits for it, two seconds at most) */
++      C._mmCancel = function(){ const u=auth.currentUser, s=_mm; _mmStop(); if(u&&s) return deleteDoc(doc(db,'mm',u.uid)).catch(function(){}); if(!u) return;   /* the answer: his entry is out (Sign out waits for it, two seconds at most) */
+         if(!s) return _mmWas||deleteDoc(doc(db,'mm',u.uid)).catch(function(){});   /* none runs: what an earlier opening of the app left there */
+         const out=(async function(){ try{ if(await s.turn) return; }catch(e){}

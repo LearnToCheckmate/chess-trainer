@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index bce9d68..50da971 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7353,7 +7353,7 @@
-   if(kind!=='endings'){const bs=bm?spotSan(x.g,bm):'',idea=bm?tryIdea(x.g,bm,at,Math.floor(e.ply/2)+1):'';let a=!bs?'':first&&first!==bs?'The best first move was '+bs+(idea?': it '+idea:'')+'.':idea?bs+' '+idea+'.':'The move to find was '+bs+'.';
-     const h='Won. '+a,more=why&&x.san!==bs?'In your game you played '+x.san+'. It '+why+'.':'';return {...(h.length<=TRY_HEAD?{head:h.trim(),a:more}:{head:'Won.',a:a+(more?' '+more:'')}),z:n+' of '+N+' won so far'};}
-   const o={head:end.by==='before'?'You have done this one.':end.k==='won'?'Won this time.':end.by==='moves'?'Held this time.':'Held this time: a draw.',z:n+' of '+N+' done so far'},how=end.k==='held'?TRY_DRAW[end.by]||'':'';if(!x.mv||!F)return {...o,a:how};
+@@ -7412,3 +7412,3 @@ function tryTold(e,kind,end,F,first,n,N){const x=trySlip(e,kind),at=F&&F.at,u=(a
+   const o={head:end.by==='before'?'You have done this one.':end.k==='won'?'Won this time.':end.by==='moves'?'Held this time.':'Held this time: a draw.',z:N?n+' of '+N+' done so far':''},how=end.k==='held'?TRY_DRAW[end.by]||'':'';if(!x.mv||!F)return {...o,a:how};
 -  return {...o,a:'In your game it slipped here. You '+tryDid(x.g,x.mv).did+'.'+(why?' It '+why+'.':'')+(bm?' '+cap(tryDid(x.g,bm).way)+(x.lead>=1.5?' keeps you ahead.':x.lead>-1.5?' keeps it close.':' is better.'):''),g:x.g,arrows:[{from:[x.mv.fr,x.mv.fc],to:[x.mv.tr,x.mv.tc],color:TRY_RED}].concat(bm?[{from:[bm.fr,bm.fc],to:[bm.tr,bm.tc],color:TRY_GREEN}]:[]).sort((p,q)=>tryLong(q)-tryLong(p))};}
 +  return {...o,a:'In your game it slipped here. You '+tryDid(x.g,x.mv).did+'.'+(why?' It '+why+'.':'')+(bm?' '+cap(tryDid(x.g,bm).way)+(x.lead>=1.5?' keeps you ahead.':x.lead>-1.5?' keeps it close.':' is better.'):''),g:x.g,arrows:[{from:[x.mv.fr,x.mv.fc],to:[x.mv.tr,x.mv.tc],color:TRY_RED}].sort((p,q)=>tryLong(q)-tryLong(p))};}
  const TRY_RED='#d0393e',TRY_GREEN='#2fa866';   // the two arrows of the picture on question 317
- const tryLong=(a)=>Math.max(Math.abs(a.to[0]-a.from[0]),Math.abs(a.to[1]-a.from[1]));   // where both go the same way the shorter one is drawn last, on top
- /* THE WORDS AROUND IT. tryDoor, beside Win them now and Play them again; tryNone, what those say when nothing is left today; tryEndTxt, the card after the last one (tight: one line, a short phone). */

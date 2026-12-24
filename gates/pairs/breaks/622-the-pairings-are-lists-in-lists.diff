@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 975d8a5..f217387 100644
+index 2182e78..fd0aceb 100644
 --- a/index.html
 +++ b/index.html
 @@ -538,5 +538,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
@@ -8,4 +8,4 @@ index 975d8a5..f217387 100644
 -      C._tourUpdate = function(id,patch){ return updateDoc(doc(db,'tournaments',id), Object.assign({}, patch, {updatedAt:Date.now()})); };
 +      C._tourUpdate = function(id,patch){ if(patch.rounds) patch=Object.assign({}, patch, {rounds:JSON.parse(patch.rounds)}); return updateDoc(doc(db,'tournaments',id), Object.assign({}, patch, {updatedAt:Date.now()})); };
        // ---- Quick match (matchmaking queue in collection "mm") ----
-       let _mmu=null;
+       /* AO-8, AO-9 (the final read of batch 18; jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, gate 622 TC-PL18y and z):
