@@ -168,7 +168,7 @@ L.run(async()=>{
       await go('the account sheet',async()=>{await b.home();const q=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^(Account|Sign in)$/.test(x.getAttribute('title')||''));if(!e)return null;const z=e.getBoundingClientRect();return {x:z.left+z.width/2,y:z.top+z.height/2};});if(!q)throw new Error('no account button');await b.page.mouse.click(q.x,q.y);await b.settle(500);},/Sign in with Google|Continue with Google/);
       await esc();
       // two puzzles, solved on the board
-      let solved=0;try{await b.open();await Z.startTraining(b);await go('a puzzle',async()=>{},/Puzzle \d+ of \d+|\d+ of 111/);
+      let solved=0;try{await b.open();await Z.startTraining(b);await Z.toPz(b,'g0'); /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */await go('a puzzle',async()=>{},/Puzzle \d+ of \d+|\d+ of 115/);
         await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);solved++;
         await Z.tapAria(b,'Next puzzle',900);await b.move('c8','c1',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('c1','d1',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);solved++;}catch(e){L.note(P0+'the puzzles: '+String(e.message||e).slice(0,160));}
       const s2=await st();

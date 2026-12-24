@@ -145,10 +145,16 @@ function reader(){
 // the account the page meets: null is signed out (the page's own bridge, nobody signed in); otherwise a stand-in cloud signed in as `uid` whose own document is `doc`
 // (what CTCloud.load answers - the app reads the mark from it and from nothing else). scanBoard is the bridge's own line (it hands on to _scanBoard, which
 // gates/drive/scan.js doubles); askWhy answers one sentence and records the question. No live service is ever called.
+// IT KEEPS WHAT THE APP SAVES, over a reload too (24 Dec 2026). It threw every save away and answered each read with `doc` alone. Since AC15 and AC19 the app takes an account
+// that holds nothing of his, after a save of his progress has reached it, for one that was deleted on another phone, and signs him out: on the merged tree the owner was signed
+// out half way (the next read came on the way back to New game), New game had no scan card any more, and the photo waited 30 seconds for a file picker. The account's document
+// is `doc` with everything saved since laid over it, his progress name by name, as Firestore's merge does.
 const CLOUD=(cfg)=>{window.__sc4={loads:0,asks:[],who:cfg?cfg.uid:null};if(!cfg)return;
+  const KEY='__sc4_doc_'+cfg.uid,held=()=>{let d=null;try{d=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(e){}return d||(cfg.doc==null?null:JSON.parse(JSON.stringify(cfg.doc)));};
+  const keep=(v)=>{const d=held()||{},n=JSON.parse(JSON.stringify(v||{}));for(const k of Object.keys(n))d[k]=(k==='ctProgress'&&d[k]&&n[k]&&typeof n[k]==='object')?Object.assign({},d[k],n[k]):n[k];try{sessionStorage.setItem(KEY,JSON.stringify(d));}catch(e){}};
   const me={uid:cfg.uid,name:'Test Player',email:'test.player@example.test',photo:''};
   const base={ready:true,user:me,onAuth(cb){setTimeout(()=>{try{cb(me);}catch(e){}},40);return ()=>{};},proWatch(cb){setTimeout(()=>{try{cb(false);}catch(e){}},50);return ()=>{};},
-    load:async()=>{window.__sc4.loads++;return cfg.doc==null?null:JSON.parse(JSON.stringify(cfg.doc));},save:async()=>{},
+    load:async()=>{window.__sc4.loads++;return held();},save:async(d)=>{keep(d);},
     scanBoard(img){return this._scanBoard?this._scanBoard(img):Promise.reject(new Error('cloud-not-ready'));},
     askWhy:async(d)=>{window.__sc4.asks.push(String(d&&d.question));return new Promise(r=>setTimeout(()=>r({answer:'Because it wins a pawn.'}),200));},
     signIn(){return Promise.reject(new Error('closed'));},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},friendsWatch(){return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
@@ -228,7 +234,8 @@ async function app(){
       L.say(!!a&&a.sheet&&a.asks.length===1&&a.asks[0]==='Why this move?'&&a.as.length===1&&/Because it wins a pawn\./.test(a.as[0])&&!a.msg,T+'a tap on Ask why ('+(how||'not pressed')+') opens its sheet, the question goes out once and its answer is shown ('+JSON.stringify(a&&a.as)+(a&&a.msg?', and it says "'+a.msg+'"':'')+')',a);
       try{await b.tapCt('ask-close',300);}catch(e){}
       // ── and a photo, read as today ──
-      const F='4k3/8/8/8/8/8/4P3/4K3';let c=null,calls=null;try{await S.scan(b,{fen:F+' w - - 0 1'});c=await S.check(b);calls=await b.page.evaluate(()=>(window.__scan||{}).calls);}catch(e){L.note(T+'the scan threw '+String(e.message).split('\n')[0].slice(0,140));}
+      const F='4k3/8/8/8/8/8/4P3/4K3';let c=null,calls=null;try{await S.scan(b,{fen:F+' w - - 0 1'});c=await S.check(b);calls=await b.page.evaluate(()=>(window.__scan||{}).calls);}catch(e){const s=await b.page.evaluate(SETUP).catch(()=>null);
+        L.note(T+'the scan threw '+String(e.message).split('\n')[0].slice(0,140)+' - '+(s?'New game is up with '+s.files+' file pickers and '+(s.cam?'the':'no')+' scan card'+(s.cam?'':': the app no longer has the owner signed in'):'New game is not up'));}
       L.say(!!c&&c.step===1&&c.placement===F&&calls===2,T+'a photo is read twice (as shot and turned: '+calls+' calls) and lands on Check the board with the position that came back ('+(c&&c.placement)+')',{step:c&&c.step,placement:c&&c.placement,calls});
     }
     L.say(b.errs.length===0,geo+' TC-SC4g '+w.tag+': zero app errors',b.errs.slice(0,3));
