@@ -56,7 +56,7 @@
   {
    "name": "bubble-says-below",
    "patch": "breaks/g169-bubble-says-below.diff",
-   "why": "Coach's take says 'See them below' of a key-moments list the summary does not show, instead of pointing at the count of the toughest moment's grade (re-made at RV69: the speech bubble's words are the take's now)",
+   "why": "Coach's take says 'See them below' of a key-moments list the summary does not show, instead of pointing at the count of the toughest moment's grade (re-made at RV69 and RV85: the speech bubble's words are the take's now)",
    "mustFailIn": [
     "node",
     "kunal761",
@@ -66,7 +66,7 @@
   {
    "name": "book-game-key-moments-below",
    "patch": "breaks/g169-book-game-key-moments-below.diff",
-   "why": "a lost game whose moves were all book says 'The key moments below show where it turned.' again, and there are none (re-made at RV69)",
+   "why": "a lost game whose moves were all book says 'The key moments below show where it turned.' again, and there are none (re-made at RV69 and RV85)",
    "mustFailIn": [
     "node",
     "kunal761",
