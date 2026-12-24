@@ -25,10 +25,11 @@
 //           it stands after a real solve.
 //  TC-PZ19i its words still say the answer was shown and that it earns no rank.
 //  TC-PZ19j a card of the mistakes drill finished with the answer shown: its count white, its card blue.
+//  TC-HM21j [batch 18 HM21, the orchestrator's word of 24 Dec 2026] its line begins with the eye and holds no party popper, its first words in blue; nothing falls.
 //  TC-PZ19k DENOMINATOR every puzzle solved: the Journey says 890 of 890.
-//  TC-PZ19l its main button then reads "Practice again", and nothing on the screen says "Train next puzzle".
+//  TC-PZ19l its main button then reads "Practice again", and nothing on the screen says "Solve the next puzzle" (it read "Train next puzzle" until HM21).
 //  TC-PZ19m a tap on it opens Free play.
-//  TC-PZ19n one puzzle left in a tier he passed: the button reads "Train next puzzle" and opens that one, not a solved one; a fresh phone still reads "Start training".
+//  TC-PZ19n one puzzle left in a tier he passed: the button reads "Solve the next puzzle" and opens that one, not a solved one; a fresh phone still reads "Start training".
 //  TC-PZ19o zero app errors.
 // SIZES of 'look': his phone in Classic and in Medieval, 320x568 (the card says "Answer shown" there), his phone held sideways with its insets, an iPad upright (the phone's row: the count
 // over the tier).
@@ -37,7 +38,7 @@
 // boxes, the count over the tier, where a solve turns the count green and adds no line (the branch that would write "solved" or "answer shown" under it cannot be reached). Measured on
 // c3d44714: no such line at 375x761 in both skins, 320x568, 812x375, 820x1180 (this gate's five), nor at 1180x820 and 1280x800, where the side column has no count row at all. So the
 // iPad is held to what the phone is held to: the count green on a solve, white with the answer shown; and at no size may a line under it say "solved" or be green.
-// CT_G509_BLOCKS=words,look,journey, CT_G509_GEOS=<a,b> and CT_G509_PART=<i>/<n> (a slice of the pack) narrow a run (a subset is never the whole gate). Pictures: CT_SHOTS, 557-pz19-*.
+// CT_G509_BLOCKS=words,look,journey (or drill: the drill's card alone, which 'look' ends with), CT_G509_GEOS=<a,b> and CT_G509_PART=<i>/<n> (a slice of the pack) narrow a run (a subset is never the whole gate). Pictures: CT_SHOTS, 557-pz19-*.
 // KNOW ITS LIMIT: whether a hint is the BEST thing to say is not asked, only that it is so; the daily and the online packs take the same functions and the same colours and are not driven.
 const L=require('../lib');const Z=require('../drive/puzzles');const E=require('../engine-extract');const fs=require('fs');
 const on=(k)=>!process.env.CT_G509_BLOCKS||process.env.CT_G509_BLOCKS.split(',').includes(k);
@@ -119,4 +120,4 @@ const journey=async()=>{const all=PZ.map(p=>p.id);const at=PZ_TIERS[3]?PZ_TIERS[
     const n=await go(all.filter((x,i)=>i!==at));const w2=await where(n);const T=PZ_TIERS[3];L.say(!!n.main&&n.main.t==='Solve the next puzzle'&&!!w2&&new RegExp('^(Puzzle )?'+(at-T.start+1)+'( of |/)'+(T.end-T.start)).test(w2.count||'')&&w2.tier.indexOf(T.name)===0,'kunal761: TC-PZ19n with one left, number '+(at-T.start+1)+' of '+T.name+', the button reads "'+(n.main&&n.main.t)+'" and opens it: "'+(w2&&w2.count)+'", '+(w2&&w2.tier||(w2&&w2.free?'Free play':'?')),{n,w2});await b.close();b=null;
     const f=await go(null);L.say(!!f.main&&f.main.t==='Start training','kunal761: TC-PZ19n (must still) a fresh phone reads "'+(f.main&&f.main.t)+'"',f.main);L.say(b.errs.length===0,'kunal761: TC-PZ19o the Journey: zero app errors',b.errs.slice(0,3));
   }catch(e){L.say(false,'kunal761: TC-PZ19k the Journey could not be driven: '+String(e&&e.message||e).split('\n')[0].slice(0,160));}if(b)await b.close().catch(()=>{});};
-L.run(async()=>{if(on('words'))words();if(on('look')){for(const G of SIZES)await look(G);if(!process.env.CT_G509_GEOS||/kunal761(,|$)/.test(process.env.CT_G509_GEOS))await drill();}if(on('journey'))await journey();},'509-puzzle-words-say-what-is-so');
+L.run(async()=>{if(on('words'))words();if(on('look'))for(const G of SIZES)await look(G);if((on('look')||on('drill'))&&(!process.env.CT_G509_GEOS||/kunal761(,|$)/.test(process.env.CT_G509_GEOS)))await drill();if(on('journey'))await journey();},'509-puzzle-words-say-what-is-so');

@@ -1,24 +1,24 @@
 diff --git a/chess.jsx b/chess.jsx
-index ed05a0dc..416d502f 100644
+index 9708bec..8106fd0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9855,3 +9855,3 @@ function AppMain(){
+@@ -10623,3 +10623,3 @@ function AppMain(){
    const pzShownLeft=useRef(new Set()),pzShownUsed=useRef(null);
 -  const pzKeyOn=(k)=>{const was=pzKeyRef.current,sh=!!pzShownRef.current;if(was&&was!==k&&sh&&pzShownUsed.current!==was)pzShownLeft.current.add(was);pzShownRef.current=(was===k&&sh)||pzShownLeft.current.has(k);if(was!==k)pzShownUsed.current=null;pzKeyRef.current=k;};
 +  const pzKeyOn=(k)=>{const was=pzKeyRef.current,sh=!!pzShownRef.current;if(was&&was!==k&&sh&&pzShownUsed.current!==was)pzShownLeft.current.delete(was);pzShownRef.current=(was===k&&sh)||pzShownLeft.current.has(k);if(was!==k)pzShownUsed.current=null;pzKeyRef.current=k;};
    const pzShownSpend=()=>{if(!pzShownRef.current)return;pzShownLeft.current.delete(pzKeyRef.current);pzShownUsed.current=pzKeyRef.current;};
-@@ -15634,3 +15634,3 @@ function AppMain(){
+@@ -16616,3 +16616,3 @@ function AppMain(){
    // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier
 -  const pzEnterBrowse=(idx,tier)=>{pzKeyOn('');/* PZ20: opened from the Journey a puzzle is opened, not reset: one finished with its answer shown was still a shown one, so Train next puzzle opened it for ever and his own solve was practice */setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
 +  const pzEnterBrowse=(idx,tier)=>{/* PZ20: opened from the Journey a puzzle is opened, not reset: one finished with its answer shown was still a shown one, so Train next puzzle opened it for ever and his own solve was practice */setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
    // ── Lichess online puzzles ──
-@@ -20887,3 +20887,3 @@ function AppMain(){
+@@ -21953,3 +21953,3 @@ function AppMain(){
            {(()=>{const _barEl=(()=>{const _bar=_drill&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
 -            const _val=drillBarVal,_lbl=drillBarLbl;
 +            const _ps=(p.side==='b')?-1:1,_his=(e)=>(e&&_ps<0)?(e.mate!=null?{...e,mate:-e.mate}:{...e,cp:-e.cp}):e;const _val=(e)=>drillBarVal(_his(e)),_lbl=(e)=>drillBarLbl(_his(e));
              const _bE=_drRead(_drBefFen),_aE=drillAfter?_drRead(_drAftFen):null,_two=!!drillAfter;
-@@ -20923,3 +20923,3 @@ function AppMain(){
-           if(wide&&_drill){_drNavEl=(<>{_barEl}{_ctrEl}</>);return(<><div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Mistakes drill'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}   /* batch 18 LY24 (his A2, 'Sideways follows the same'): sideways the top row is Back, the drill's name, the menu; the counter (and the advantage bar once it shows) go to the row under the buttons, drawn by the bottom panel (drill-count-row) */
+@@ -21989,3 +21989,3 @@ function AppMain(){
+           if(wide&&_drill){_drNavEl=(<>{_barEl}{_ctrEl}</>);return(<><div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Practice your mistakes'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}   /* batch 18 LY24 (his A2, 'Sideways follows the same'): sideways the top row is Back, the drill's name, the menu; the counter (and the advantage bar once it shows) go to the row under the buttons, drawn by the bottom panel (drill-count-row) */
 -          if(!_drill)return(<><div data-ct="top-title" style={TOP_TITLE}>Online puzzles</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);   /* PZ20 (LY24's one header; finding puzzles-10): the row read 'Lichess, 0 solved' and no title; the count of solved ones is in the Daily button under it */
 +          if(!_drill)return(<><span style={{color:'rgba(255,255,255,.62)'}}>{'Lichess · ✓ '+pzOSolved+' solved'}</span><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);   /* PZ20 (LY24's one header; finding puzzles-10): the row read 'Lichess, 0 solved' and no title; the count of solved ones is in the Daily button under it */
            /* batch 16 #555 B3, jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17
