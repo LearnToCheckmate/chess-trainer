@@ -3547,7 +3547,7 @@ As a player who opens Review for the first time, I read what a review shows me a
 - Until my first game is there, three lines stand in the room under the boxes: "See where your games turned, move by move.", "Play the computer, then tap the magnifier when the game ends." and "Or type your Chess.com or Lichess name above." (TC-RV78a)
 - On his phone they fill that room down to the tab bar: nothing scrolls, and no empty band is over 60 points (US-INV-06). (TC-RV78b)
 - They go with the first game and do not come back; a player with games never sees them. (TC-RV78e, TC-RV78f)
-- The boxes say Username and Paste a game, whole. (TC-RV78c)
+- The boxes say Chess.com, Username and Paste a game, whole. (TC-RV78c)
 - The ? names Chess.com and Lichess and says that a PGN is a game's moves written as text. (TC-RV78d)
 ### US-R370 The reason for a slip is true and says what it cost
 *Added in batch 18 (#557, builder seat B4), jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23 (RV81): the second app audit's B1-01, B1-02, B1-05, B1-09 and B1-13 of 23 Dec 2026, read over 31 of his games (1,966 sentences) and each repeated by a second reader. A blunder that lost the queen read "Nothing is lost at once"; one threat sentence in three named the wrong piece or a threat that is simply taken; a Miss never said what was missed; the worst blunders read "A blunder." and nothing more; a capture was set against a better capture with no word on why.*
@@ -3643,7 +3643,7 @@ As a player with a coach, I am offered the lesson that comes next for me, and th
 - With every line of all five lessons played clean the level is complete, and not before. (TC-HM22f, TC-HM22i)
 - When I let the app choose my lessons I get five sound openings, not gambits. (TC-HM22d, TC-HM22j)
 - When my three free looks are used, the app says what is locked, and that Coach mode in New game and my reviews stay free. (TC-HM22k)
-- New game says in one line what Coach mode does, where the phone has the room for it; everything stays on the screen. (TC-HM22l, TC-HM22m)
+- New game says in one line what Coach mode does, where the phone has the room for it, in line with the clock's line under it; everything stays on the screen. (TC-HM22l, TC-HM22m)
 ### US-R315 In the mistakes drill the kinds are easy to tap, and the empty ones are out of the way
 *Added in batch 18 (#557, builder seat B8), jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23 (DR9): Kunal's answer A on question 272, 23 Dec 2026, "44 tall, empties folded", from the app audit's A4-06. On his phone the kinds over the board were 31 points tall, and the eight he had no card of stood in the row as chips that did nothing, 878 points long on a screen of 375.*
 As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
@@ -4332,7 +4332,7 @@ As somebody new to chess, I understand every word I meet, and a thing I have lea
 - Whose number it is stands beside it: under a puzzle's count "level 600", and after a game against the computer "Pip is now 450, a little easier", "a little harder" after my win, "Draw: Pip stays at 500". (TC-HM21a, TC-HM21f, TC-HM21l)
 - A screen is titled with the words on the button that opened it: Practice your mistakes, Pass & Play, Train your openings; my online games are Your online games, and games are added, by whatever way. (TC-HM21a, TC-HM21c)
 - A lesson speaks of clean runs: played with no hints and no wrong moves. Ten of them make it Mastered. It says before I start that a try with a hint does not count, and at the end why one did not and what to do. The rule is the one of 11 November 2026: another lesson in between lets the same lesson count again the same day. (TC-HM21a, TC-HM21c, TC-R191a-e)
-- The coach's plan has levels, and its button says Practice. (TC-HM21a, TC-HM21c, TC-HM21i)
+- The coach's plan has levels, and its button says Practice; no word of a lesson's name is broken beside it. (TC-HM21a, TC-HM21c, TC-HM21i)
 - A drawn game says what happened: too few pieces left to checkmate, nobody can checkmate any more, the same position three times, 50 moves with no capture or pawn move. (TC-HM21a, TC-PL-066, TC-PL-067)
 - A message is true and says what to do next. (TC-HM21a, TC-R222a-l)
 - None of the old words is painted on a screen I meet, nothing is cut, and a wording that stands on one line is on one line, at my phone's size, at 320 by 568 and sideways. (TC-HM21d, TC-HM21e, TC-HM21g)
