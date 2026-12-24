@@ -11,7 +11,7 @@ short-account	code	index.html	C._save    = async function(d){ const u=auth.curre
 short-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 short-ads	his	-	we do not sell your data	a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)
-short-ai	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
+short-ai	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 short-ai	code	chess.jsx	const SCAN_PHONE_DEFAULT=false;	SC5: the phone's own reader, which gives the scan buttons to everybody and sends nothing, is built and switched off. The day this reads true the sentence changes
 short-ai	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.scan);	our server refuses every other account's photo
 short-ai	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	Ask why is not open to players: the app shows it on the developer's account alone
@@ -70,10 +70,13 @@ sync-stats	code	chess.jsx	if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync
 sync-stats	code	chess.jsx	g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'')	each game is named by its date and the two players
 sync-cards	code	chess.jsx	case 'ct_mymistakes':	comes down from the account
 sync-cards	code	chess.jsx	const SK_CARD=skRec({fen:skStr,uci:skStr,label:skStr,why:skStr	position, move and sentence
-sync-spots	code	chess.jsx	'ct_spotwork' /* DR13 */,'ct_pzshown'	in the list of what is synced
+sync-spots	code	chess.jsx	'ct_spotwork' /* DR13 */,'ct_greatgames'	in the list of what is synced
 sync-spots	code	chess.jsx	case 'ct_spotwork':	comes down from the account
 sync-spots	code	chess.jsx	p[f]=x.again?{t:x.t,again:x.again}:{t:x.t,ok:1};	the position, whether he found the move, and the day it comes back are what is kept
 sync-spots	code	chess.jsx	if(!W.said[id]){W.said[id]=Date.now();spotWorkSave(W);}	which spots Home has named is kept beside it (DR14)
+sync-great	code	chess.jsx	'ct_greatgames' /* LS45 */,'ct_pzshown'	in the list of what is synced
+sync-great	code	chess.jsx	case 'ct_greatgames':	comes down from the account
+sync-great	code	chess.jsx	w.f+=ok?'1':'0';	a sign for each move he is past, found or not, is what is kept; the move he is at is the one behind it
 sync-followed	code	chess.jsx	case 'ct_followbril':	comes down from the account
 sync-followed	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-coachgames	code	chess.jsx	case 'ct_coachgames':	comes down from the account
@@ -114,7 +117,7 @@ only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
-only-askwhy	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
+only-askwhy	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 only-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet
 only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
@@ -221,9 +224,9 @@ call-long	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signa
 call-remove	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
 call-remove	code	chess.jsx	<span>Let friends video call me</span>	the switch
 call-remove	code	chess.jsx	declined:fr?'noring':'friends'	declined without ringing
-ai-owner	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
+ai-owner	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 ai-owner	code	chess.jsx	const SCAN_PHONE_DEFAULT=false;	SC5: the phone's own reader, which gives the scan buttons to everybody and sends nothing, is built and switched off. The day this reads true the sentence changes
-ai-owner	code	chess.jsx	const devOn=cloudDev||harnessDev;	the mark: the account's own document says dev, which only the Firebase console can write
+ai-owner	code	chess.jsx	const devOn=cloudDev||harnessDev||GAL.on;	the mark: the account's own document says dev, which only the Firebase console can write (GAL.on: a gallery recording is running, which only that account can start)
 ai-owner	code	firestore.rules	allow create: if signedIn() && me() == uid && !('dev' in request.resource.data);	no player can give it to themself
 ai-owner	code	chess.jsx	{scanOn&&(<div data-ct="setup-scan"	the two scan buttons of New game
 ai-owner	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds it signed out and for a signed-in player
@@ -240,7 +243,7 @@ ai-before	page	https://docs.cloud.google.com/logging/docs/buckets	log entries in
 ai-before	page	https://ai.google.dev/gemini-api/docs/usage-policies	Google keeps prompts, context and output for 55 days to find misuse	read through the search tool on 23 Dec 2026
 ai-before	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	nothing but the developer's account is sent on now
 ask-shut	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players
-ask-shut	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the account with the developer's mark has it
+ask-shut	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the account with the developer's mark has it
 ask-shut	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7m	holds that a signed-in player has neither the button nor the switch today
 ask-who	code	functions/askwhy.js	const ASK_URL = "https://api.anthropic.com/v1/messages";	our server asks Anthropic
 ask-who	code	functions/askwhy.js	const ASK_MODEL = "claude-haiku-5-5";	and the model is Claude
@@ -333,7 +336,7 @@ kids-store	code	android/app/src/main/java/app/twa/Age.java	if (!rules.features()
 kids-store	code	ios/App/App/ShellPlugin.swift	rules.contains(.declaredAgeRangeRequired)	WB13: the iPhone app asks Apple the same first
 kids-use	code	chess.jsx	const AGE_SHUT=['under13','wait','no','hidden','unknown'];	WB13: the words that close the account: under 13, a parent's yes that is missing or refused, an age not shared, an age not known
 kids-use	code	chess.jsx	const cloudUser=ageShut?null:cloudSeen;	with one of them nobody is signed in, and online games, chat, calls and tournaments all need somebody signed in
-kids-use	code	chess.jsx	const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	under 18 Ask why is not there
+kids-use	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	under 18 Ask why is not there
 kids-kept	gate	gates/regress/572-the-store-apps-read-the-age-the-store-sends.js	TC-WB13d	holds that the age group is in no storage, no request and no log
 kids-kept	page	https://developer.android.com/google/play/age-signals/overview	No data is collected by the Play Age Signals client library.	read 24 Dec 2026
 changes	text	-	-	the check holds it: the date on the page is never older than the last change of its words

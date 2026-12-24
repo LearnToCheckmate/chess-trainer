@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..0c86039 100644
+index ff51886..9e2eee6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22152,3 +22152,3 @@ function AppMain(){
-                 <RowBtn ct="drill-hint" label="Hint" dis={puzSolved||!!drillEnd} onClick={()=>pzSayHint(pzHintAt(p,puzStep))}><RowIcon name="hint"/></RowBtn>
--                <RowBtn ct="drill-show" label="Show move" dis={puzSolved||!!drillEnd} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+'. The two squares are lit.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
-+                <RowBtn ct="drill-show" dis={puzSolved||!!drillEnd} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+'. The two squares are lit.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
-                 <RowBtn ct="drill-reset" label="Reset" onClick={()=>loadExternal(curPuz)}><RowIcon name="reset"/></RowBtn>
+@@ -25377,3 +25377,3 @@ function AppMain(){
+                 <RowBtn ct="drill-hint" label="Hint" dis={puzSolved||!!drillEnd||awayStuck} onClick={()=>p.away?awayHint():pzSayHint(pzHintAt(p,puzStep))}><RowIcon name="hint"/></RowBtn>
+-                <RowBtn ct="drill-show" label="Show move" dis={puzSolved||!!drillEnd||awayStuck} onClick={()=>{if(p.away){awayShow();return;}setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+'. The two squares are lit.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
++                <RowBtn ct="drill-show" dis={puzSolved||!!drillEnd||awayStuck} onClick={()=>{if(p.away){awayShow();return;}setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+'. The two squares are lit.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
+                 <RowBtn ct="drill-reset" label={awayStuck?'Try again':'Reset'} primary={awayStuck&&awayLow()} onClick={()=>{if(awayStuck)awayRetry();else loadExternal(curPuz);}}><RowIcon name="reset"/></RowBtn>
