@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4597,5 +4597,5 @@
+@@ -4601,5 +4601,5 @@
  function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0].Ot,theirs=(x)=>(Ot==='b'?'...':'')+x,mine=(x)=>(me==='b'?'...':'')+x,my=V.P(me),they=V.k?(V.S(me)==='you'?'they':'you'):V.S(Ot),you=V.k?(V.S(me)==='you'?'you':'they'):V.S(me),drop=(ss)=>ss.reduce((p,q)=>p+q.wd,0);
    const by=(key)=>{const m={};for(const s of S){const k=key(s);if(k)(m[k]=m[k]||[]).push(s);}return Object.keys(m).map(k=>({k,s:m[k]})).sort((x,y)=>y.s.length-x.s.length||drop(y.s)-drop(x.s))[0]||{k:'',s:[]};};
 -  const C=[],add=(k,ss,t,w)=>{if(ss.length>=2)C.push({k,n:ss.length,i:ss.map(s=>s.i),t:/^part/.test(k)?t:(takeTimes(ss.length)+' '+t),w:w*drop(ss)});},sqOf=(san)=>(/([a-h][1-8])(?:=[QRBN])?[+#]?$/.exec(String(san||''))||[])[1]||'';

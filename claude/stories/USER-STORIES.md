@@ -3397,9 +3397,9 @@ As a player reading the coach's words on a review, the part of the game they nam
 As a player opening the review of my game, the two lines I see first tell me the move that mattered and what it cost; one tap behind them stand what my mistakes had in common and one thing to do about it.
 - Closed, the box holds the move and what it cost, whole, in its two lines on my phone: "40.Qf4 lost your queen to ...Bxf4." (TC-RV85b, TC-RV85j, TC-RV85m)
 - The move is the one that cost me the most winning chances, and what the take says it cost is what the engine's line shows. (TC-RV85c, TC-RV85d)
-- Of a game I won it is my best moment. A game I won although the board was lost says so: "You won, but ...". (TC-RV85e)
+- Of a game I won it is my best moment; a move "won the game" only when the review calls it Best, Great or Brilliant. A game I won although the board was not won says so: "You won, but ...". (TC-RV85e)
 - "More" shows three things, each on a line of its own, and "less" folds them away. (TC-RV85k)
-- What my slips had in common is counted, twice or more, and said only where it is so: the same move of my opponent's left open, the same move of mine passed up, the same kind of loss, or the same part of the game. (TC-RV85f)
+- What my slips had in common is counted, twice or more, and said only where it is so: the same move of my opponent's left open, with what it takes or hits, the same move of mine passed up, the same kind of loss, or the same part of the game. (TC-RV85f)
 - The one thing to do goes with it: a card in Tactics or Strategy, Practice your mistakes, a count on this page, or one habit before each move. It names only what is there. (TC-RV85g)
 - Two games in a row are not told the same, no advice comes back more than one time in four, and "a few puzzles a day" is gone. (TC-RV85h)
 - Won, lost, drawn, stalemate and pasted games, a game read only part of the way and one from the book alone each read as what they are. (TC-RV85i)
