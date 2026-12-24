@@ -1,6 +1,6 @@
 {
  "job": "a-game-in-progress-survives-closing-the-app-2026-12-23--home",
- "about": "PL10 (batch 18), Home's half: the row 'Game in progress, your move' with the time left, first on Home, at 375x761, 320x568, 761x375, 568x320, 1280x800 and 1280x600, for a returning and a new player (gate 450 block home): the whole sentence, 44 tall on a phone and 12 points or more at every scale Home takes, the four tiles and the streak card still there, Home does not scroll and nothing runs off it, and from the first frame that shows the row nothing on Home moves - opened cold, and at 375x761 arriving from the board. The coach line gives the row its place where Home has no room for both. NOT COVERED: his own phone.",
+ "about": "PL10 (batch 18), Home's half: the row 'Game in progress, your move' with the time left, first on Home, at 375x761, 320x568, 761x375, 568x320, 1280x800 and 1280x600, for a returning and a new player (gate 450 block home): the whole sentence, 44 tall on a phone and 12 points or more at every scale Home takes, the four tiles and the streak card still there, Home does not scroll and nothing runs off it, and from the first frame that shows the row nothing on Home moves - opened cold, and at 375x761 arriving from the board. The coach line gives the row its place where Home has no room for both, and there the Coach button stands in the foot row: the coach is one tap away on every one of these Homes. NOT COVERED: his own phone.",
  "gate": "gates/regress/450-a-game-in-progress-survives-closing-the-app.js",
  "env": {"CT_G450_ONLY": "home"},
  "checks": [
@@ -25,6 +25,12 @@
    "patch": "breaks/pl10-the-coach-line-keeps-its-place.diff",
    "why": "the row is added and nothing gives way for it, so on a small or sideways phone Home scrolls",
    "mustFailIn": ["se 320x568", "sideways"]
+  },
+  {
+   "name": "the-coach-has-no-door-where-its-line-gave-way",
+   "patch": "breaks/525-the-coach-has-no-door-where-its-line-gave-way.diff",
+   "why": "the tree before (c3d44714): the coach line gives the row its place and nothing takes over its door, so on those Homes the coach's page cannot be opened while the game is kept",
+   "mustFailIn": ["kunal761", "se 320x568", "sideways"]
   }
  ],
  "timeoutSec": 900

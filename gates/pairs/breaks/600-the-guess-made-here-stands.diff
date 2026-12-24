@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 98b0765..893f398 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1226,7 +1226,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
+      gsTold: what the account is told - every real row of both, in the account's order, so a game this phone has only guessed keeps its review there. */
+ const gsReal=(r)=>!!r&&r.src!=='est';
+ const gsJoin=(here,there)=>{const o={...there,...here};let ch=Object.keys(o).length>Object.keys(here).length;
+-  Object.keys(there).forEach(k=>{const h=here[k],t=there[k];if(h&&!gsReal(h)&&gsReal(t)&&!(h.sd&&t.sd&&h.sd!==t.sd)){o[k]=t;ch=true;}});return ch?o:here;};
++  Object.keys(there).forEach(k=>{const h=here[k],t=there[k];});return ch?o:here;};
+ const gsTold=(here,there)=>{const o={};[there,here].forEach(m=>Object.keys(m).forEach(k=>{if(gsReal(m[k]))o[k]=m[k];}));return o;};
+ // one value as a pull leaves it on this phone: the text to store, or null to keep this phone's own (AC12, rule 2: in the app's form before and after)
+ const syncOne=(k,lv,cv,lm,cm,mm,who)=>{const c=cv==null?null:syncForm(k,storeFit(k,String(cv)));if(c==null||(c===lv&&!SYNC_SETS[k]&&k!=='ct_accts'))return null;const r=syncForm(k,syncMerge(k,lv,c,lm,cm,mm,who));return r===lv?null:r;};
