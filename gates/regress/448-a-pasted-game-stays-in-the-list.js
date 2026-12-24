@@ -6,8 +6,8 @@
 // same moves under other names, a book's worth of notes, a set-up game, dates with parts missing, and a refresh of a stored account (api.chess.com
 // stubbed: nothing leaves the container; the clock moved on by localStorage 'g448_skew') with a pasted game in the list. NEVER VISITS: a phone whose storage is full (pasteSave's
 // own loop), a signed-in account (the pasted games stay on the phone they were pasted on), the server review.
-// THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; what is read of the engine is only how many
-// positions it was asked to search (recordPos), and that a second reading of one kept review gives the first one's numbers.
+// THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; what is read of the engines is only which of them
+// was asked which position (recordPos), and that a second reading of one kept review gives the first one's numbers.
 // gates/regress/448-a-pasted-game-stays-in-the-list.js - A PASTED GAME STAYS IN YOUR GAMES. TC-RV57-a..m.
 //
 // WHY [batch 18 RV57; jobs/pasted-games-stay-in-the-list-2026-12-23, his pick in chat between 9:58am and 10:14am ET Wed 23 Dec 2026, from the app audit's
@@ -18,7 +18,9 @@
 //  TC-RV57-b a game read only part of the way has a card with no result; pasting its corrected text leaves one card, the whole game's;
 //  TC-RV57-c the newest paste is the first card;
 //  TC-RV57-d after a reload the same cards are there, word for word;
-//  TC-RV57-e a tap opens the kept review: the same accuracies, and not one position of the game is searched again;
+//  TC-RV57-e a tap opens the kept review: the same accuracies, and nothing is analysed again - the review's engines and the bar's are asked no position at
+//            all. The one engine that IS asked is the three line cards' own, which reads the position on the board and no other (PRECONDITION: the recorder
+//            sees it asked, so a count of none is not a recorder that sees nothing);
 //  TC-RV57-f pasting the same game again does not list it twice;
 //  TC-RV57-g it is nobody's account: the stored tallies, the mistakes drill and the Brilliant moves are as they were before it was pasted, though the
 //            Opera game has both (PRECONDITION);
@@ -31,15 +33,25 @@
 //  TC-RV57-n (a refresh lands while he is down the list, SP3) the card he is reading stays where it is and the button says 1 new game; after the tap the
 //            new game is first and the pasted ones are still there, once each;
 //  TC-RV57-o his account then brings one of the pasted games itself: it is one card, the account's, and the other pasted one is still there;
+//  TC-RV57-p (the same list left with the Add games row open above him, RV70 x SP3) the row is folded when he is back and the card he was reading stands where it stood: by Home
+//            (the -n line crosses that fold) and by a tab, where the kept list draws the fold a moment after its first frame back - read in every frame, in the browser as it is
+//            and with its own holding of a scroll position switched off (overflow-anchor none: Chromium holds the card there by itself, a browser without that does not);
 //  TC-RV57-m (node) which pastes are one game, what is kept of a text, and the dates; and zero app errors in every launch.
+// CONTROL-RECORD: 1ddcbae9 2026-12-24 total=16 red=1 scope=trial:04fc80a67e12 how=RV57 (#557), the red on TC-RV57-e, seat B6: the phone block (CT_G448_ONLY=kunal761) on a trial bundle of this tree with the break rv57-a-kept-review-asks-its-engine-again of the pairs file (opening a kept review sends its last position to a review engine once more; the path still reads cache) - red: TC-RV57-e, which reads 1 position of the game asked of the review's engines; its PRECONDITION line and the other 14 pass. The real code (bundle b35b8009a6cd), the whole gate: 50 of 51, TC-RV57-e green with 0 and 0, TC-RV57-n red (seat B10's line)
 const L=require('../lib');const R=require('../drive/review');
 const HD='[Event "Typo"]\n[White "Anna"]\n[Black "Boris"]\n[Result "1-0"]\n[Date "2026.11.30"]\n\n';
 const PLAYED=HD+'1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7 11. Nbd2 Bb7 12. Bc2 Re8 13. Nf1 Bf8 14. Ng3 g6 15. a4 c5 16. d5 c4 17. Bg5 h6 18. Be3 Nc5 19. Qd2 h5 20. Bg5 Be7 21. Ra3 Rb8 22. axb5 axb5 23. Rea1 Bc8 24. R1a2 Nfd7 25. Bh6 Bf8 1-0';   // the audit's a3-03, with a date
 const TYPO=PLAYED.replace('6. Re1 b5','6. Re1 b4');
 const MATE='[White "Zoe Lindqvist"]\n[Black "Max Okafor"]\n[Result "1-0"]\n[Date "2026.12.05"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
 const OPERA=R.PGN_OPERA;
-function recordPos(){try{const RW=window.Worker;if(!RW||window.__ctPos)return;window.__ctPos=[];const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);
-  w.postMessage=function(m){try{const x=/^position fen (\S+)/.exec(String(m));if(x)window.__ctPos.push(x[1]);}catch(e){}return pm.apply(null,arguments);};return w;};W.prototype=RW.prototype;window.Worker=W;}catch(e){}}
+// WHICH ENGINE IS ASKED WHAT [the red of 23 Dec 2026 on TC-RV57-e, seat B6]: every position sent to a Stockfish, with that engine's number and how many lines it was last set to
+// give. The count used to take every engine for the review's, and read "1 positions of the game searched again" on a kept review that searched nothing: the one position was the
+// start position, asked by the THREE LINE CARDS' OWN ENGINE (chess.jsx makeBestLines, in the app since #554's card 100, his q19 C), which reads the position on the board from the
+// moment a review is up on an upright phone - under the summary too. Measured on c3d44714 (bundle b9fbddbd7caf, kunal761): the review opened from the store with no engine of its
+// own (path cache, 0 workers), the main engine was sent uci and isready and nothing more, and a second one was made, set to MultiPV 3, and asked the start position once. That
+// engine alone is set to three lines in Review (the review's are set to two, REV_UCI_SETUP, or to one for a second look; the bar's to one), so three lines is how it is known here.
+function recordPos(){try{const RW=window.Worker;if(!RW||window.__ctPos)return;window.__ctPos=[];let n=0;const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const id=++n;let lines=0;const pm=w.postMessage.bind(w);
+  w.postMessage=function(m){try{const t=String(m),v=/^setoption name MultiPV value (\d+)/.exec(t),x=/^position fen (\S+)/.exec(t);if(v)lines=+v[1];if(x)window.__ctPos.push({b:x[1],w:id,lines});}catch(e){}return pm.apply(null,arguments);};return w;};W.prototype=RW.prototype;window.Worker=W;}catch(e){}}
 // every card in the list, as it is drawn
 const cards=(b)=>b.page.evaluate(()=>{const T=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;const box=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};};
   const whole=(e)=>!e||(e.scrollWidth<=e.clientWidth+1);
@@ -51,7 +63,9 @@ const cards=(b)=>b.page.evaluate(()=>{const T=(e)=>e?(e.innerText||'').replace(/
 const stores=(b)=>b.page.evaluate(()=>{const g=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};const len=(x)=>Array.isArray(x)?x.length:0;const s=g('ct_gamestats')||{};return {tallies:Object.keys(s).sort(),mistakes:len(g('ct_mymistakes')),bril:len(g('ct_mybrilliancies')),follow:len(g('ct_followbril')),pasted:len(g('ct_pasted'))};});
 const review=(b)=>b.page.evaluate(()=>{const rv=window.__ctReview;const T=(s)=>{const e=document.querySelector(s);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;};if(!rv)return null;
   const c=(k)=>['w','b'].reduce((a,s)=>a+((rv.summary[s].counts||{})[k]||0),0);const pos=(rv.positions||[]).map(p=>{const rows=[];for(let r=0;r<8;r++){let row='',e=0;for(let k=0;k<8;k++){const x=p.board[r][k];if(x){if(e){row+=e;e=0;}row+=x.c==='w'?x.t.toUpperCase():x.t;}else e++;}if(e)row+=e;rows.push(row);}return rows.join('/');});
-  return {plies:rv.plies.length,acc:[rv.summary.w.accuracy,rv.summary.b.accuracy],path:rv.engine&&rv.engine.path,players:T('[data-ct="sum-players"]'),key:rv.meta&&rv.meta.key||null,count:{bril:c('Brilliant'),best:c('Best'),great:c('Great'),blun:c('Blunder')},mist:c('Mistake')+c('Blunder'),searched:(window.__ctPos||[]).filter(x=>pos.indexOf(x)>=0).length};});
+  const asked=(window.__ctPos||[]).map(x=>({i:pos.indexOf(x.b),cards:x.lines===3}));
+  return {plies:rv.plies.length,acc:[rv.summary.w.accuracy,rv.summary.b.accuracy],path:rv.engine&&rv.engine.path,players:T('[data-ct="sum-players"]'),key:rv.meta&&rv.meta.key||null,count:{bril:c('Brilliant'),best:c('Best'),great:c('Great'),blun:c('Blunder')},mist:c('Mistake')+c('Blunder'),
+    searched:asked.filter(x=>!x.cards&&x.i>=0).length,other:asked.filter(x=>!x.cards&&x.i<0).length,cards:asked.filter(x=>x.cards).map(x=>x.i)};});   // searched: positions of the game asked of the review's engines or the bar's; other: any other position asked of them; cards: what the three line cards' engine was asked, by the game's position (-1: not one of the game's)
 const back=async(b)=>{await b.tapCt('rev-summary-back');await b.page.locator('[data-ct="add-games-toggle"],textarea').first().waitFor({state:'visible',timeout:20000});await b.settle(700);};
 const reload=async(b)=>{await b.page.reload();await b.settle(2600);await b.tile('Review');await b.settle(900);};
 // a tap box: its size, and whether its middle and its four corners belong to it
@@ -90,8 +104,11 @@ L.run(async()=>{const ONLY=process.env.CT_G448_ONLY||'';const on=(k)=>!ONLY||ONL
     L.say(!!st3&&st3.pasted===2&&JSON.stringify(st3.tallies)===JSON.stringify(st0.tallies)&&st3.mistakes===st0.mistakes&&st3.bril===st0.bril&&st3.follow===st0.follow,T+'-g and nothing of his grew: tallies '+(st3&&st3.tallies.length)+', drill cards '+(st3&&st3.mistakes)+', Brilliant moves '+(st3&&st3.bril)+', as before ('+(st3&&st3.pasted)+' pasted games kept)',{before:st0,after:st3});
     await step('reload',async()=>{await reload(b);c4=await cards(b);await b.shot('448-kunal761-reload');});
     L.say(!!c4&&!!c3&&c4.length===2&&c4.every((c,i)=>c.text===c3[i].text),T+'-d after a reload the same cards are there, word for word ('+(c4&&c4.length)+')',{after:c4&&c4.map(c=>c.text),before:c3&&c3.map(c=>c.text)});
-    await step('open it',async()=>{const t0=Date.now();await b.page.locator('[data-ct="game-row"]').nth(1).click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:60000});ms=Date.now()-t0;await b.settle(2500);r5=await review(b);await b.shot('448-kunal761-opened');});
-    L.say(!!r5&&!!r2&&r5.plies===50&&r5.path==='cache'&&r5.searched===0&&JSON.stringify(r5.acc)===JSON.stringify(r2.acc)&&/Anna vs Boris/.test(r5.players||''),T+'-e a tap opens the kept review in '+ms+' ms: '+(r5&&r5.acc)+' as at first ('+(r2&&r2.acc)+'), '+(r5&&r5.searched)+' positions of the game searched again',r5);
+    await step('open it',async()=>{const t0=Date.now();await b.page.locator('[data-ct="game-row"]').nth(1).click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:60000});ms=Date.now()-t0;
+      await b.page.waitForFunction(()=>(window.__ctPos||[]).some(x=>x.lines===3),null,{timeout:20000}).catch(()=>{});   /* the cards' engine is made at the open and asked when it is ready: the reading waits for that, then for anything a review would start */
+      await b.settle(2500);r5=await review(b);await b.shot('448-kunal761-opened');});
+    L.say(!!r5&&r5.cards.length>=1,T+'-e PRECONDITION the recorder is alive on the opened page: it sees an engine asked a position there, the three line cards\' own ('+(r5&&r5.cards.length)+' asked)',r5&&r5.cards);   // without it a count of 0 below could be a recorder that sees nothing
+    L.say(!!r5&&!!r2&&r5.plies===50&&r5.path==='cache'&&r5.searched===0&&r5.other===0&&r5.cards.every(i=>i===0)&&JSON.stringify(r5.acc)===JSON.stringify(r2.acc)&&/Anna vs Boris/.test(r5.players||''),T+'-e a tap opens the kept review in '+ms+' ms: '+(r5&&r5.acc)+' as at first ('+(r2&&r2.acc)+'), nothing analysed again: '+(r5&&r5.searched)+' positions of the game and '+(r5&&r5.other)+' others asked of the review\'s engines or the bar\'s; the line cards\' engine read the position on the board and no other (the game\'s position '+(r5&&r5.cards.join(','))+')',r5);
     await step('again',async()=>{await back(b);await R.importPgn(b,PLAYED,240000);await back(b);c6=await cards(b);});
     L.say(!!c6&&c6.length===2&&c6[0].names==='Anna vs Boris',T+'-f pasting the same game again does not list it twice ('+(c6&&c6.length)+' cards, it is the first now)',c6&&c6.map(c=>c.names));
     // the bin asks on the card, and nothing moves
@@ -131,22 +148,40 @@ L.run(async()=>{const ONLY=process.env.CT_G448_ONLY||'';const on=(k)=>!ONLY||ONL
     const ym=(t)=>{const d=new Date(t);return d.getUTCFullYear()+'/'+String(d.getUTCMonth()+1).padStart(2,'0');};
     const b=await L.launch({geo:'kunal761',name:'g448-refresh',store:{ct_pool:'3',ct_acctask_swept:'1',ct_acctasked:{'cc:anna':1},ct_ccuser:'anna',ct_liuser:'',ct_accts:['cc:anna'],ct_acctcap:{'cc:anna':'all'},ct_acctgames:{'cc:anna':HELD}}});
     await b.ctx.addInitScript(()=>{try{const n=Date.now.bind(Date);Date.now=()=>n()+(+localStorage.getItem('g448_skew')||0);}catch(e){}});
+    // every frame while __g448k names a card: where that card stands and whether the Add games row is open (the tab road of -p)
+    await b.ctx.addInitScript(()=>{window.__g448f=[];const tick=()=>{try{const k=window.__g448k;if(k){const r=[...document.querySelectorAll('[data-ct="game-row"]')].find(c=>{const q=c.querySelector('[data-ct="game-opp"]');return q&&q.textContent===k&&c.getBoundingClientRect().height>0;});const tg=document.querySelector('[data-ct="add-games-toggle"]');
+      if(r)window.__g448f.push([Math.round(r.getBoundingClientRect().top*10)/10,tg?tg.getAttribute('aria-expanded'):null,Math.round(document.getElementById('root').scrollTop)]);}}catch(e){}requestAnimationFrame(tick);};requestAnimationFrame(tick);});
     await b.ctx.route(/api\.chess\.com/,(route)=>{const u=route.request().url();asked++;const j=(o)=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(o)}).catch(()=>{});
       if(/\/games\/archives$/.test(u))return j({archives:[...new Set(games.map(g=>ym(g.date)))].sort().map(m=>'https://api.chess.com/pub/player/anna/games/'+m)});const m=/games\/(\d{4}\/\d{2})$/.exec(u);return j({games:m?games.filter(g=>ym(g.date)===m[1]).map(api):[]});});
     await b.open();const names=async()=>(await cards(b)).map(c=>c.names+(c.src==='Pasted'?' (Pasted)':''));const count=()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="glist-count"]');return e?(e.innerText||'').trim():null;});
     const mid=()=>b.page.evaluate(()=>{const el=document.elementFromPoint(Math.round(innerWidth*.4),Math.round(innerHeight*.62));const m=el&&el.closest&&el.closest('[data-ct="game-row"]');const o=m&&m.querySelector('[data-ct="game-opp"]');const nb=[...document.querySelectorAll('button')].find(x=>/^\d+ new games?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);
-      return {k:o?o.textContent:null,y:m?Math.round(m.getBoundingClientRect().top*10)/10:null,btn:nb?nb.textContent.trim():null,st:Math.round(document.getElementById('root').scrollTop)};});
+      const tg=document.querySelector('[data-ct="add-games-toggle"]'),bx=tg&&tg.closest('[data-ct="add-games"]')&&tg.closest('[data-ct="add-games"]').parentElement;   // the Add games row: open or folded, and how tall its box is
+      return {k:o?o.textContent:null,y:m?Math.round(m.getBoundingClientRect().top*10)/10:null,btn:nb?nb.textContent.trim():null,st:Math.round(document.getElementById('root').scrollTop),open:tg?tg.getAttribute('aria-expanded'):null,box:bx?Math.round(bx.getBoundingClientRect().height*10)/10:null};});
     const again=async(want)=>{skew+=6*60000;await b.home();await b.page.evaluate((s)=>localStorage.setItem('g448_skew',String(s)),skew);const was=asked;await b.tile('Review');for(let i=0;i<60&&asked===was;i++)await b.settle(150);for(let i=0;i<60;i++){const A=await L.acctGames(b.page);if(((A.map||{})['cc:anna']||[]).length>=want)break;await b.settle(150);}await b.settle(900);};
-    let a0=null,m0=null,m1=null,n1=null,c1=null,n2=null,c2=null,st=null;
+    // -p THE TAB ROAD: the row opened again by hand at the top, 700 down, the Puzzles tab and back. noHold: the browser's own holding of a scroll position is switched off for it.
+    const tabRoad=async(noHold)=>{await b.page.evaluate((off)=>{const id='g448-nohold',e=document.getElementById(id);if(off&&!e){const x=document.createElement('style');x.id=id;x.textContent='#root,#root *{overflow-anchor:none !important}';document.head.appendChild(x);}if(!off&&e)e.remove();document.getElementById('root').scrollTop=0;},noHold);await b.settle(400);
+      if((await mid()).open!=='true'){await b.tapCt('add-games-toggle');await b.settle(500);}await b.page.mouse.move(150,470);await b.page.mouse.wheel(0,700);await b.settle(700);const p0=await mid();
+      await b.tab('Puzzles');await b.settle(600);await b.page.evaluate((k)=>{window.__g448f=[];window.__g448k=k;},p0.k);await b.tab('Review');await b.settle(1500);
+      const f=await b.page.evaluate(()=>{const a=window.__g448f||[];window.__g448k=null;window.__g448f=[];return a;});const p1=await mid();const hold=await b.page.evaluate(()=>getComputedStyle(document.getElementById('root')).overflowAnchor);
+      return {p0,p1,hold,n:f.length,open:f.filter(x=>x[1]==='true').length,off:f.filter(x=>Math.abs(x[0]-p0.y)>1).length,ys:[...new Set(f.map(x=>x[0]))].slice(0,6),sts:[...new Set(f.map(x=>x[2]))].slice(0,6)};};
+    let a0=null,m0=null,m1=null,n1=null,c1=null,n2=null,c2=null,st=null,t1=null,t2=null;
     try{await b.tile('Review');await b.settle(1500);await R.importPgn(b,PLAYED,240000);await back(b);await R.importPgn(b,MATE);await back(b);a0={c:await count(),n:(await names()).slice(0,3)};
       await b.page.mouse.move(150,470);await b.page.mouse.wheel(0,700);await b.settle(600);m0=await mid();
       games.unshift(mk('newopp',Date.now()+skew+7*60000-60000));await again(31);m1=await mid();await b.shot('448-refresh-waits');
       if(m1.btn){await b.page.locator('button',{hasText:/^1 new game$/}).first().click();await b.settle(700);}n1=await names();c1=await count();await b.shot('448-refresh-landed');
-      games.unshift(mk('Boris',Date.now()+skew+7*60000-60000,PLAYED));await again(32);n2=await names();c2=await count();st=await stores(b);}catch(e){L.note(T+' '+String(e).replace(/\s+/g,' ').slice(0,240));}
+      games.unshift(mk('Boris',Date.now()+skew+7*60000-60000,PLAYED));await again(32);n2=await names();c2=await count();st=await stores(b);
+      t1=await tabRoad(false);t2=await tabRoad(true);await b.shot('448-back-from-a-tab');}catch(e){L.note(T+' '+String(e).replace(/\s+/g,' ').slice(0,240));}
     const once=(a,f)=>!!a&&a.filter(f).length;
     L.say(!!a0&&a0.c==='32 loaded'&&a0.n[0]==='Zoe Lindqvist vs Max Okafor (Pasted)'&&a0.n[1]==='Anna vs Boris (Pasted)',T+'-n PRECONDITION two pasted games stand first, before his account\'s thirty ('+(a0&&a0.c)+', "'+(a0&&a0.n.slice(0,2).join('" and "'))+'")',a0);
+    // [B10, 24 Dec 2026] THE WAY BACK CROSSES A FOLD. He has just pasted, so the Add games row stands open above the list when he goes down it, and RV70 folds it when he leaves Review: the box is
+    // 159 shorter then (205 and 46 here). The list came back at the same scroll of the page and so 159 higher (the red of 23 Dec on c3d44714: opp103 at 435.6, then opp104 at 408.6); his place
+    // goes with the fold now (chess.jsx glSettle). This line holds the next one to that road: a paste that left the row folded would let it pass without crossing anything.
+    L.say(!!m0&&!!m1&&m0.open==='true'&&m1.open==='false'&&m0.box>m1.box+40,T+'-n PRECONDITION the Add games row is open above him when he goes down the list (its box '+(m0&&m0.box)+' tall) and folded when he is back from Home ('+(m1&&m1.box)+')',{before:m0&&{open:m0.open,box:m0.box,st:m0.st},after:m1&&{open:m1.open,box:m1.box,st:m1.st}});
     L.say(!!m0&&!!m1&&!!m0.k&&m0.st>300&&m1.k===m0.k&&Math.abs(m1.y-m0.y)<=1&&m1.btn==='1 new game',T+'-n a new game comes in while he is '+(m0&&m0.st)+' points down the list: "'+(m1&&m1.k)+'" stays under his eye ('+(m0&&m0.y)+' and '+(m1&&m1.y)+'), and the button says "'+(m1&&m1.btn)+'"',{before:m0,after:m1});
     L.say(!!n1&&n1[0]==='newopp'&&n1[1]==='Zoe Lindqvist vs Max Okafor (Pasted)'&&n1[2]==='Anna vs Boris (Pasted)'&&once(n1,x=>/Pasted/.test(x))===2&&c1==='33 loaded',T+'-n after the tap the new game is first and each pasted one is there once ('+(n1&&n1.slice(0,3).join(' | '))+'; '+c1+')',n1&&n1.slice(0,4));
     L.say(!!n2&&once(n2,x=>x==='Anna vs Boris (Pasted)')===0&&once(n2,x=>x==='Boris')===1&&once(n2,x=>/Pasted/.test(x))===1&&c2==='33 loaded'&&!!st&&st.pasted===2,T+'-o his account brings the pasted game itself: one card, the account\'s ('+(n2&&n2.slice(0,3).join(' | '))+'; '+c2+')',{names:n2&&n2.slice(0,5),count:c2,kept:st&&st.pasted});
+    for(const [r,how] of [[t1,'the browser as it is'],[t2,'the browser\'s own holding of a scroll switched off']]){const W=T+'-p by a tab ('+how+'): ';
+      L.say(!!r&&!!r.p0.k&&r.p0.st>300&&r.p0.open==='true'&&r.p1.open==='false'&&r.p0.box>r.p1.box+40&&r.n>=10&&r.open>=1&&r.open<r.n&&r.hold===(how==='the browser as it is'?'auto':'none'),W+'PRECONDITION '+(r&&r.p0.st)+' down with the row open (its box '+(r&&r.p0.box)+'), the Puzzles tab and back: '+(r&&r.n)+' frames read, the row still open in the first '+(r&&r.open)+' and folded after ('+(r&&r.p1.box)+'); overflow-anchor '+(r&&r.hold),r&&{n:r.n,open:r.open,hold:r.hold,st:[r.p0.st,r.p1.st]});
+      L.say(!!r&&!!r.p0.k&&r.n>=10&&r.off===0&&r.p1.k===r.p0.k&&Math.abs(r.p1.y-r.p0.y)<=1,W+'"'+(r&&r.p0.k)+'" stands where it stood ('+(r&&r.p0.y)+') in '+(r?(r.n-r.off)+' of '+r.n:'no')+' frames after the return, and at rest ('+(r&&r.p1.y)+'); the page\'s scroll went '+(r&&r.sts.join(', then ')),r&&{ys:r.ys,sts:r.sts,before:r.p0,after:r.p1});}
     L.say(b.errs.length===0,T+'-m zero app errors',b.errs.slice(0,3));await b.close();}
 },'448');

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<meta name="robots" content="noindex">
+<title data-app="{name}: the picture a shared link shows">Chess Trainer: the picture a shared link shows</title>
+<!-- WB1 (batch 18): og-card.png at the root is a picture of this page, 1200 by 630, taken by gates/draw-share-picture.js. It is what a phone shows when somebody shares
+     the app's address. The name and the address on it come from app-settings.json through the marks (gates/app-settings.js), so change them there, build, and draw it again.
+     The picture remembers which version of this page it was drawn from, and gate 516 goes red when it is an older one. The look is the one the first picture had (June 2026);
+     the address on that one belonged to somebody else. -->
+<style>
+html,body{margin:0;background:#0e1626}
+#card{position:relative;width:1200px;height:630px;overflow:hidden;background:linear-gradient(#0e1626,#1a2b49);font-family:'DejaVu Sans',Verdana,sans-serif}
+#card>*{position:absolute;white-space:nowrap}
+.dot{left:60px;top:150px;width:27px;height:27px;border-radius:50%;background:#6ea8fe}
+.board{left:876px;top:306px;display:grid;grid-template-columns:66px 66px 66px 67px;grid-template-rows:66px 66px 66px 67px;background:#18243c}
+.board i:nth-child(8n+1),.board i:nth-child(8n+3),.board i:nth-child(8n+6),.board i:nth-child(8n+8){background:#283856}
+.knight{left:886px;top:300px;font-size:120px;color:#9ec5ff}
+.name{left:58px;top:178px;width:790px;font-size:96px;font-weight:700;line-height:1.125;color:#fff}
+.name span{display:block;color:#6ea8fe}
+.says{left:60px;top:412px;font-size:38px;color:#c4d2e6}
+.at{left:60px;top:560px;font-size:30px;color:#7896be}
+</style>
+</head>
+<body>
+<div id="card">
+<div class="board"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="knight">&#9822;</div>
+<div class="dot"></div>
+<div class="name" data-app="logoLines">Chess<span>Trainer</span></div>
+<div class="says">Learn openings · Solve puzzles · Review your games</div>
+<div class="at" data-app="host">learntocheckmate.github.io/chess-trainer</div>
+</div>
+<script>
+/* a longer name is drawn smaller, until its longer line fits beside the board */
+(function(){var n=document.querySelector('.name'),s=96;while(s>30&&n.scrollWidth>n.clientWidth){s-=2;n.style.fontSize=s+'px';}})();
+</script>
+</body>
+</html>

@@ -65,7 +65,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',
   // #550 hint audit: the concrete reading and the two drill texts it feeds
-  'concreteRead','_cheapAttacker','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','pzText','pzHintAt','PZ_FINISH','pzMissNote','pzLookOff','_pzInCheck','sameReply','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
+  'concreteRead','_cheapAttacker','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','pzText','pzHintAt','PZ_FINISH','pzMissNote','pzLookOff','_pzInCheck','_pzQuiet','_pzPromo','sameReply','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
   // #550 HEX-T-08: the Brilliant card refutation line (the review sacrifice pieces, and the taker and sentence of the card); no apostrophes in this list, gate 79 reads its names by quote marks
   'SAC_LINE_MAX','sacTaker','sacLine','sacKeep','refuteTxt','brilTaker','brilRefuteTxt',
   // #553 jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19: what a message claims, the one check a mate line passes, and its words (gate 187)
@@ -104,7 +104,15 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'ACCT_K','WELCOME_ELO','lvlGuess','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
   // batch 18 RV71: the games of one paste, the corrected text of a half-read one, the account row of a pasted game, and what a refused write does (gate 528)
-  'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut'];
+  'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut',
+  // batch 18 RV47, the red on the drill bar: what the drill bar writes for a reading and what the play-on line says of a losing move, both from the White side, so gate 414 runs the shipped functions (no apostrophe here, gate 79 X1)
+  'mateLbl','drillBarVal','drillBarLbl','playOnRateTxt',
+  // batch 18 AC18 (gate 574): the mark of an account a phone brought back, and the rule that a phone keeps the name in its own box, both read by the cut and the merge (no apostrophe here, gate 79 X1)
+  'acctBack','acctsKeepOwn','acctOutNames',
+  // batch 18 RV73 part 2 (gate 534): what the look at a review he already has would ask, the grades it may bring, the moves it changed and the line that says so, and what his saved cards do then (no apostrophe here, gate 79 X1)
+  '_bandOf','GRADE_LADDER','revOwes','gradeRank','revWorse','revEndKeeps','revMoved','_gradeA','revAgainTxt','mistakesFollow','evalCacheKeyOf',
+  // batch 18 WB4 (gate 514): the move to a new address - what a store handed over is, whether it came whole, and how it is joined with the store that is there, so the join runs in node as it ships (no apostrophe here, gate 79 X1)
+  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

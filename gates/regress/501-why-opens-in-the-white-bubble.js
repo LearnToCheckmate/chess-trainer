@@ -25,6 +25,9 @@
 //   i  sideways the sentence is in its own bubble as before, and this one is not on the screen
 // THE INSTRUMENT finds the box by the hooks the sheet had (rev-grade-sheet, rev-why-txt, rev-ask-open), the tail by the pixels under the board's edge and the grounds by computed style, never
 // by a hook the change added (#432). RV61's own lines on the same box are gate 477's.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=54 red=21 scope=trial:f0d5bbe89fd1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23.json, break the-bubble-stands-over-the-board: the bubble's top is 30 points higher, over the board's bottom rank, and its tail points at nothing - red: TC-RV64b, TC-RV64d, TC-RV64f, TC-RV64a; the real code (bundle 91c70d4d9986) 54 of 54 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=54 red=16 scope=trial:982a73b0e23f how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23.json, break the-tail-stays-in-the-middle: the tail is drawn in the middle of the bubble whatever the move: it points at the d or e file for every move - red: TC-RV64b, TC-RV64d, TC-RV64f; the real code (bundle 91c70d4d9986) 54 of 54 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=54 red=3 scope=trial:80e31d17d998 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23.json, break the-rest-opens-in-the-dark-sheet: a tap on a long sentence opens the rest of it in the dark sheet over the bubble again, not inside it - red: TC-RV64e; the real code (bundle 91c70d4d9986) 54 of 54 in the same run
 const L=require('../lib');
 const RV=require('../drive/review');
 const AG=require('../drive/audit-games');

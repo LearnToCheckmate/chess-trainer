@@ -1,0 +1,52 @@
+{
+ "job": "google-play-project-ready-to-build-2026-12-23",
+ "about": "WB5 (batch 18, B16): the project for Google Play is complete by Bubblewrap 1.28.1's own rules, is right for other settings at once, is nowhere in the app, and its steps page reads on a phone. Gate 519's TC-WB5 lines: in node the rules of android/check.js, the trial copy with six other values and the app's own files; in the browser the steps page at his phone 375x761 and at 320x568. NOT COVERED, said rather than implied: that Google's tools build it (the hand-started workflow does that, on GitHub), an Android phone, the Play Console, no laptop width and no skin (the page has its own style).",
+ "gate": "gates/regress/519-the-google-play-project-is-ready.js",
+ "env": {},
+ "checks": [
+  "TC-WB5"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the project in node",
+   "match": "^node TC-WB5"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-WB5"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-WB5"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-long-press-opens-the-wrong-screen",
+   "patch": "breaks/519-a-long-press-opens-the-wrong-screen.diff",
+   "why": "the entry named Puzzles under a long press on the icon opens New game: the entries of the phone and the ones the project says are no longer the same",
+   "mustFailIn": [
+    "the project in node"
+   ]
+  },
+  {
+   "name": "the-steps-page-runs-off-the-side",
+   "patch": "breaks/519-the-steps-page-runs-off-the-side.diff",
+   "why": "the three small labels over a step stand in one row that does not wrap, so the page is wider than the phone and scrolls sideways",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-workflow-starts-by-itself",
+   "patch": "breaks/519-the-workflow-starts-by-itself.diff",
+   "why": "every push to main would start a build on GitHub, not only his own tap",
+   "mustFailIn": [
+    "the project in node"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

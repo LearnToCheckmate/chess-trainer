@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4575eb4..01af12c 100644
+index cdb7638..96556b3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13416,7 +13416,7 @@ function AppMain(){
-     const bd=boardRef.current,sl=boardAtSlotRef.current,w=bd?bd.getBoundingClientRect().width:0,full=vw-(_edge?0:6);let short=false;
-     if(pzStackH>0&&w>0&&drGoalRef.current){const need=_fitOver()+Math.max(0,full-w)-((sl&&!(boardTrimRef.current>0))?sl.getBoundingClientRect().height:0 /* while the board is trimmed _fitOver leaves the slot out itself */);
+@@ -15433,3 +15433,3 @@ function AppMain(){
        if(need>0.5)short=true;else if(full-w>1){const lg=drGaveRef.current,t0=boardTrimRef.current;if(!(lg&&lg.key===key&&Math.abs(lg.w-w)<0.5&&t0<lg.t)/* a width handed back that moved nothing is not handed back again */){drGaveRef.current={key,w,t:t0};fitLeftRef.current=null;setBoardTrim(t=>t-Math.ceil(full-w));return;}}}
 -    if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)||short))setDrGoalFold(key);
 +    if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)))setDrGoalFold(key);
      else if(short&&drGoalFold===(_mk?key:null))setDrGoalFold(key+'|top');
-     const g=drGoalRef.current;const cut=!!(g&&g.scrollWidth>g.clientWidth+0.5);if(cut!==drGoalCut)setDrGoalCut(cut);}catch(e){}});
-   useEffect(()=>{setDrGoalBub(false);},[curPuz]);
