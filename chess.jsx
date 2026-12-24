@@ -6026,17 +6026,21 @@ const SPOT_READ=24;     // of a group with more games than this, the newest so m
 const SPOT_MEN={'Stonewall Attack':['Pd4','Pe3','Pf4']};   // the lesson's name starts at 3.Bd3, where a Colle can stand too: f4 is what makes it a Stonewall
 const spotAtHome=(m)=>{const t=m[0],f=m[1],r=m[2];if(t==='P')return r==='2';return r==='1'&&({R:'ah',N:'bg',B:'cf',Q:'d',K:'e'}[t]||'').indexOf(f)>=0;};
 const SPOT_LESSONS=new WeakMap();   // the lessons as the finder reads them, made once for a lesson list
-const SPOT_OPEN=new WeakMap();      // and a game's opening, once for its row
+const SPOT_OPEN=new WeakMap();      // and the lesson a game belongs to, once for its row
 function spotLessons(openings){const O=openingLessons(openings);let T=SPOT_LESSONS.get(O);if(T)return T;T=[];
   for(const o of O){const at=OPEN_AT[o.name],w=o.side!=='b';if(!at||at>16||!o.line||o.line.length<at)continue;
     const L=gamesLook({k:'lesson:'+o.name,side:w?'w':'b',sans:o.line.slice(0,at)});if(L.all.length<at)continue;   // a line that does not play out names nothing
     const d4=w&&/^1\. d4/.test(o.cat||''),men=d4||(w&&/^Flank/.test(o.cat||''))?(SPOT_MEN[o.name]||Object.keys(L.own[Math.ceil(at/2)-1]).filter(m=>!spotAtHome(m))):null;
     T.push({name:o.name,fam:o.name.replace(/: [^:]*Trap$/,''),side:w?'w':'b',at,pos:L.all[at-1],men,sys:d4&&men.indexOf('Pc4')<0});}
   SPOT_LESSONS.set(O,T);return T;}
-function spotOpening(r,openings){const T=spotLessons(openings),had=SPOT_OPEN.get(r);if(had&&had.T===T)return had.fam;const L=gamesLook(r);
+function spotLesson(r,openings){const T=spotLessons(openings),had=SPOT_OPEN.get(r);if(had&&had.T===T)return had.l;const L=gamesLook(r);
   const byMen=(sys)=>{let x=null;for(const l of T){if(!l.men||l.sys!==sys)continue;const i=L.own.findIndex(S=>l.men.every(m=>S[m])&&!(sys&&(S.Pe4||S.Pc4)));if(i>=0&&(!x||i<x.i||(i===x.i&&l.men.length>x.l.men.length)))x={l,i};}return x&&x.l;};
   let l=r.side==='w'?byMen(true):null;if(!l)for(const x of T)if((!l||x.at>l.at||(x.at===l.at&&x.side===r.side))&&L.all.indexOf(x.pos)>=0)l=x;if(!l&&r.side==='w')l=byMen(false);
-  const fam=l?l.fam:r.sans.length>1?'1.'+cleanSAN(r.sans[0])+' '+cleanSAN(r.sans[1]):null;SPOT_OPEN.set(r,{T,fam});return fam;}
+  l=l&&l.fam!==l.name&&T.find(x=>x.name===l.fam)||l;SPOT_OPEN.set(r,{T,l});return l;}   // a trap is played inside its opening, where the opening is a lesson too
+const spotOpening=(r,openings)=>{const l=spotLesson(r,openings);return l?l.fam:r.sans.length>1?'1.'+cleanSAN(r.sans[0])+' '+cleanSAN(r.sans[1]):null;};
+/* a move that made the game his opening is his choice and no slip, whatever the engine would rather play there: 3...f5 when the opening is the Rousseau, e3 when it is the Colle (3.Bf4
+   is a London). i is its half-move */
+const spotOwn=(r,i,openings)=>{const l=spotLesson(r,openings);if(!l)return false;if(!l.men||r.side!=='w')return i<l.at;const m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h][1-8])$/.exec(cleanSAN(r.sans[i]||''));return !!m&&l.men.indexOf((m[1]||'P')+m[2])>=0;};
 const spotTally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}o.score=o.n?100*(o.w+o.d/2)/o.n:0;return o;};
 const spotMid=(v)=>{const a=v.filter(x=>typeof x==='number').sort((x,y)=>x-y),n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;};   // the middle one: half are above it and half below
 const spotTakes=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<16&&i<r.sans.length;i+=2){const x=/x([a-h][1-8])/.exec(r.sans[i]);if(x)a.push(x[1]);}return a;};   // the squares the other side took on in its first eight moves, in order
@@ -6106,10 +6110,10 @@ async function spotRead(r,whole,ask,old){const R=loadSANs(r.sans),N=R.plies.leng
     if(bm)m.push([i,q.best,Math.round(was-is),cleanSAN(toSAN(g,bm,applyMove(g.board,bm))),spotAims(g,bm),toFEN(g).split(' ').slice(0,4).join(' ')]);}
   return {a,b:his(e),m};}
 /* what the readings of a spot's games say together: a and b, the middle of the games after move 10 and after move 20; ok, how many were level or better after move 10; miss, the best move
-   he missed in most games when that is three or more: {san, times, games (their keys), at [[key, half-move]], on, the man it goes for in more than half of those} */
+   he missed in most games when that is three or more (a move that made it his opening is no miss, spotOwn): {san, times, games (their keys), at [[key, half-move]], on, the man it goes for in more than half of those} */
 const SPOT_LEVEL=50;    // under half a pawn is level
-function spotSlip(rows,reads){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
-  for(const r of A)for(const q of reads[r.k].m){const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
+function spotSlip(rows,reads,openings){const R=(rows||[]).slice(0,SPOT_READ),A=R.filter(r=>reads[r.k]&&reads[r.k].m),by={};
+  for(const r of A)for(const q of reads[r.k].m){if(spotOwn(r,q[0],openings))continue;const o=by[q[3]]||(by[q[3]]={san:q[3],times:0,loss:0,games:[],at:[],ons:{}});o.times++;o.loss+=q[2];if(o.games.indexOf(r.k)<0)o.games.push(r.k);o.at.push([r.k,q[0]]);if(q[4])o.ons[q[4]]=(o.ons[q[4]]||0)+1;}
   const miss=Object.values(by).filter(o=>o.games.length>=3).sort((x,y)=>(y.games.length-x.games.length)||(y.times-x.times)||(y.loss-x.loss)||(x.san<y.san?-1:1))[0]||null;
   if(miss){const on=Object.keys(miss.ons).sort((x,y)=>miss.ons[y]-miss.ons[x])[0];miss.on=on&&miss.ons[on]*2>miss.times?on:'';}
   const a=A.map(r=>reads[r.k].a);return {of:R.length,read:A.length,a:spotMid(a),b:spotMid(A.map(r=>reads[r.k].b)),ok:a.filter(v=>typeof v==='number'&&v>-SPOT_LEVEL).length,miss};}
