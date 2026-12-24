@@ -40,6 +40,7 @@
 //           the line answers is said 'It takes the X' (22 of his 1839 good-move lines said 'wins' for a trade before).
 //  TC-RV58k (batch 18, B4, US-R287) every good move's own sentence: a mate it forces within five moves or passed up in one or two is said, and is the engine's; a double check, a passed pawn
 //           and how far it has to go, an open file and a guard are what the board shows; the opening words are the grade's; no clause twice (gate 476 pins the sentences themselves).
+//  TC-RV81n (batch 18, B4, US-R370) every clause of a slip's sentence about the better move, the best reply, a threat and the standing (gate 555 holds the job's own lines).
 // CT_G318_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
 // CONTROL-RECORD: 1b004000 2026-12-08 total=19 red=17 scope=env:CT_SRC=origin-main-61b1c57e-chess.jsx-md5-a734220e1f9e how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree before the rebuild (origin/main 61b1c57e's chess.jsx: no fact sheet, no engine check, no drillFx) - every TC-R570 line red but TC-R570c and one TC-R570l line; the real tree 19/0
 // CONTROL-RECORD: e96a3dde 2026-12-09 total=24 red=3 scope=trial:babc29398186 how=#555 B2 q3, CT_SRC=the chess.jsx before q3 (29df200d's): TC-R555q3r red three times - 19 lines and cards say a count over five, 5 of 10 rungs past five and 0 of 4 drill cards say 'a forced mate' (21/3); with q3 24/0
@@ -60,6 +61,10 @@ L.run(async()=>{
   L.say(th.length===0,'TC-R570b every "threatening" sentence names the engine\'s null-move threat, a mate as mate ('+th.length+' of '+thAll.length+' do not)',show(th));
   const ml=by(/^mate-length$/);L.say(ml.length===0,'TC-R570c every "mate in N" is the engine\'s N ('+ml.length+' are not)',show(ml));
   const wn=by(/^wins-not-won$/);L.say(wn.length===0,'TC-R570d every ladder sentence that says material is won is won along the engine\'s line ('+wn.length+' are not)',show(wn));
+  // RV81 (batch 18, B4): what a slip's sentence says of the better move, the best reply, a threat and the standing, each clause judged by slipClaims; gate 555 reads the same slips in his voice
+  {const sc=by(/^slip-/),met={};slips.forEach(r=>T.slipClaims(E,r,met));const need=['reply','standing','better','missed','missed-wins','threat-prize','line-wins'];
+   if(!NG)L.say(need.every(k=>met[k]>0),'TC-RV81n DENOMINATOR the slips of his 40 games make every one of these claims: '+Object.keys(met).sort().map(k=>k+' '+met[k]).join(', '),need.filter(k=>!met[k]));
+   L.say(slips.length>0&&sc.length===0,'TC-RV81n every clause of a slip\'s sentence, read as nobody\'s game, is what the board, the recorded lines and the recorded scores show ('+sc.length+' of '+slips.length+' slips have one that is not)',show(sc));}
   // e. not vacuous
   const mates=slips.filter(r=>r.eng&&((r.eng.raw.post&&r.eng.raw.post.mate>0)||(r.eng.raw.pre&&r.eng.raw.pre.mate>0&&!(r.eng.raw.post&&r.eng.raw.post.mate<0))));
   const said=mates.filter(r=>/\bmate\b/.test(r.line+' '+r.more));const rung={};slips.forEach(r=>{rung[r.rung]=(rung[r.rung]||0)+1;});

@@ -86,9 +86,9 @@ async function short(){const PZ=pack();
     const g=E.fromFEN(p.fen),m=E.findMoveBySAN(g,p.sol[0]);await b.move(E.rc2sq(m.fr,m.fc),E.rc2sq(m.tr,m.tc),0);await Z.waitMsg(b,/^✓/,3500);await b.settle(1100);await Z.tapBtn(b,/^(💡 Hint|Hint)$/,500);const h2=await said(b);await b.shot('557-pz20-second-hint-se');
     L.say(new RegExp('^💡 '+p.motif+' · \\w+: ').test(h1)&&h2==='💡 There is mate in one.','320x568: TC-PZ20f puzzle '+(i+1)+', '+p.sol.join(' ')+': the first hint begins with its name, "'+h1.slice(0,90)+'"; the second is "'+h2+'"',{h1,h2});});}
 
-const MOVES=[['e1','e8'],['e8','f8']];   // the first puzzle: Re8+ Rf8, Rxf8 mate
-const playIt=async(b)=>{await b.move(MOVES[0][0],MOVES[0][1],0);await Z.waitMsg(b,/^✓/,3500);await b.settle(900);await b.move(MOVES[1][0],MOVES[1][1],0);const w=await Z.waitMsg(b,/^(🎉|👁 (You saw the answer|Practice))/,4000);await b.settle(500);return w?w.text:'';};
-async function show(){await run('kunal761','show and leave',null,async(b)=>{await Z.states['train'](b);await b.settle(400);
+const playIt=async(b)=>{await b.move('b6','b8',0);   /* the first puzzle: Rb8 mate, the ladder. RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23); it was Re8+ Rf8 Rxf8 mate */
+  const w=await Z.waitMsg(b,/^(🎉|👁 (You saw the answer|Practice))/,4000);await b.settle(500);return w?w.text:'';};
+async function show(){await run('kunal761','show and leave',null,async(b)=>{await Z.states['train-first'](b);await b.settle(400);
     await Z.tapBtn(b,/^(👁 Show|👁 Show move|Show move)$/,500);const s0=await said(b);await Z.tapAria(b,'Next puzzle',600);await Z.tapAria(b,'Previous puzzle',700);const t=await playIt(b),n=await solvedMap(b);await b.shot('557-pz20-shown-and-left-kunal761');
     L.say(/^👁 Play /.test(s0)&&/^👁 You saw the answer, so this one does not count toward your rank/.test(t)&&n===0,'his phone: TC-PZ20g Show move, Next, Previous and the shown moves: "'+t.slice(0,70)+'", '+n+' solved',{show:s0.slice(0,40),said:t.slice(0,160),solved:n});
     await Z.tapAria(b,'Back to Journey',800);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,900);const t2=await playIt(b),n2=await solvedMap(b);

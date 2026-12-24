@@ -1,0 +1,75 @@
+// gates/trouble-spots.js - #557 DR12 (batch 18, B13; jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23): THE TROUBLE SPOTS OF ANY PGN FILE, BY THE APP'S OWN CODE AND
+// WITHOUT A BROWSER. Report only: no gate, it asserts nothing, and it writes nothing into the repository.
+//
+// WHY: the test of the job is his own games (question 293: his Colle against ...g6, 20 games; as Black against 3.Bb5 when White takes on c6 and then on e5, 7; 1.d4 e5 2.dxe5, 23), and
+// his games are not in this public repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
+// what is measured is what the app runs. The note claude/agents/DR12-trouble-spots-557.md says which function gives which figure, and gives the same calls as single node lines.
+//
+// USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--top <n>] [--games]
+//   --me      his names in the file; left out, the name that stands in most games
+//   --engine  reads the games as the app does (spotRead: the app's own engine, stockfish-18-lite-single, depth SPOT_DEPTH, at most SPOT_NODES), about 1 to 2 seconds a game that is
+//             read whole; without it only the figures that need no engine are printed
+//   --top     how many of the groups to print beside the spots (default 15), so that a near miss can be seen
+//   --games   prints the games behind each spot, with what was read of them
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
+const E=require('./engine-extract');
+const ROOT=path.join(__dirname,'..');
+const src=fs.readFileSync(E.SRC_PATH,'utf8'),num=(n)=>+new RegExp('^const '+n+'=(\\d+);','m').exec(src)[1],DEPTH=num('SPOT_DEPTH'),NODES=num('SPOT_NODES'),KEEP=num('SPOT_GAMES');
+const OPENINGS=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(ROOT,'lessons.js'),'utf8'),c);return c.window.CTLESSONS.OPENINGS;})();   // the lessons' own names
+
+// a PGN file as the rows of the app (myGameRows): his colour, the result from his side, the date, the moves. A game that starts from a set-up position is left out, as there
+const tag=(p,k)=>{const m=new RegExp('^\\s*\\[\\s*'+k+'\\s+"([^"]*)"','mi').exec(p);return m?m[1]:'';};
+function rowsOf(file,names){
+  const games=fs.readFileSync(file,'utf8').replace(/\r/g,'').split(/\n(?=\s*\[Event )/).filter(s=>/\[White /.test(s));const n={};
+  for(const p of games)for(const k of ['White','Black']){const w=tag(p,k).toLowerCase();if(w)n[w]=(n[w]||0)+1;}
+  const me=names&&names.length?names.map(x=>x.toLowerCase()):[Object.keys(n).sort((a,b)=>n[b]-n[a])[0]];let out=0;
+  const rows=[];games.forEach((p,i)=>{const w=tag(p,'White').toLowerCase(),b=tag(p,'Black').toLowerCase(),side=me.includes(w)?'w':me.includes(b)?'b':null,R=tag(p,'Result');
+    if(!side||!/^(1-0|0-1|1\/2-1\/2)$/.test(R)||/\[\s*FEN\s+"/.test(p)){out++;return;}
+    const day=tag(p,'UTCDate')||tag(p,'EndDate')||tag(p,'Date'),at=Date.parse(day.replace(/\./g,'-')+'T'+(tag(p,'UTCTime')||tag(p,'EndTime')||'00:00:00').slice(0,8)+'Z')||i;
+    rows.push(E.gamesRow({pgn:p,date:at},'k'+String(i).padStart(3,'0'),side,R==='1/2-1/2'?'draw':((R==='1-0')===(side==='w')?'win':'loss'),OPENINGS));});
+  return {rows,me,out,all:games.length};}
+
+// the app's engine in node, asked as the app asks it for a light search
+function engine(){const p=cp.spawn(process.execPath,[path.join(ROOT,'stockfish-18-lite-single.js')],{stdio:['pipe','pipe','ignore']});let buf='',on=null;
+  p.stdout.on('data',d=>{buf+=d;let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k).trim();buf=buf.slice(k+1);if(on)on(l);}});
+  const send=(s)=>p.stdin.write(s+'\n'),until=(f)=>new Promise(r=>{on=(l)=>{if(f(l)){on=null;r();}};}),seen=new Map();
+  return {n:0,async start(){send('uci');await until(l=>l==='uciok');send('setoption name Hash value 64');send('setoption name MultiPV value 1');send('isready');await until(l=>l==='readyok');},fresh(){send('ucinewgame');},
+    ask(fen){const k=fen.split(' ').slice(0,4).join(' ');if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;const w=fen.split(' ')[1]==='w'?1:-1;
+      return new Promise(r=>{let v=null;on=(l)=>{const m=l.startsWith('info ')?/ score (cp|mate) (-?\d+)/.exec(l):null;if(m)v=w*(m[1]==='mate'?(+m[2]>0?99900:-99900):+m[2]);
+          else if(l.startsWith('bestmove')){on=null;const b=l.split(' ')[1],o={cp:v,best:b==='(none)'?null:b};seen.set(k,o);r(o);}};
+        send('position fen '+fen);send('go depth '+DEPTH+' nodes '+NODES);});},
+    stop(){try{send('quit');}catch(e){}setTimeout(()=>{try{p.kill();}catch(e){}},200);}};}
+
+const f2=(cp)=>cp===null?'-':(cp>=0?'+':'')+(cp/100).toFixed(2);
+const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
+(async()=>{
+  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top'].includes(a[i-1]));
+  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--top <n>] [--games]');process.exit(2);}
+  const T=rowsOf(file,(val('--me')||'').split(',').filter(Boolean)),rows=T.rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP);
+  console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+T.me.join(', ')+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
+
+  console.log('\nTHE THREE FIGURES OF QUESTION 293, asked straight (no finder, no engine)');
+  const ask=(q)=>E.gamesAsk(rows,q),byId=new Map(E.spotGroups(rows,OPENINGS).G.map(g=>[g.id,g])),grp=(id)=>{const g=byId.get(id);return g?tell(E.spotTally(g.rows)):'fewer than '+E.SPOT_MIN+' games';};
+  const ES='b|takes|Ruy L\u00f3pez (Spanish)|c6,e5',col={side:'w',has:['Pd4','Pe3','Nf3'],reply:'g6'},eng=(op)=>({side:'b',op,reply:'dxe5'});
+  console.log('1 the Colle against an early g6         gamesAsk '+JSON.stringify(col)+': '+tell(ask(col)));
+  console.log('                                        the finder\'s group w|reply|Colle System|g6: '+grp('w|reply|Colle System|g6'));
+  console.log('2 Black, 3.Bb5, takes c6 and then e5    the finder\'s group '+ES+': '+grp(ES));
+  {const sp=rows.filter(r=>r.side==='b'&&/Spanish/.test(E.spotOpening(r,OPENINGS)||''));for(const w of [6,8,10,12,15])console.log('                                        the same two captures by White\'s move '+String(w).padStart(2)+': '+tell(E.spotTally(sp.filter(r=>{const t=[];for(let i=0;i<w*2&&i<r.sans.length;i+=2){const x=/x([a-h][1-8])/.exec(r.sans[i]);if(x)t.push(x[1]);}const c=t.indexOf('c6');return c>=0&&t.indexOf('e5',c+1)>c;}))));}
+  {const x=ask(eng('Englund Gambit')),y=ask(eng('Englund Gambit: Rosen Trap')),z={};for(const k of ['n','w','d','l'])z[k]=x[k]+y[k];
+    console.log('3 1.d4 e5 2.dxe5                        gamesAsk '+JSON.stringify(eng('Englund Gambit'))+' and the same with op "Englund Gambit: Rosen Trap": '+tell(z));
+    console.log('                                        the finder\'s group b|reply|Englund Gambit|dxe5: '+grp('b|reply|Englund Gambit|dxe5'));
+    console.log('                                        by the moves alone, d4 e5 dxe5: '+tell(E.spotTally(rows.filter(r=>r.side==='b'&&r.sans.slice(0,3).join(' ')==='d4 e5 dxe5'))));}
+
+  const reads={},row=new Map(rows.map(r=>[r.k,r])),print=(F,title)=>{
+    console.log('\n'+title);for(const s of ['w','b'])console.log('usual with '+(s==='w'?'White':'Black')+': '+tell(F.usual[s])+', '+F.usual[s].score.toFixed(1)+' in 100');
+    F.spots.forEach((s,i)=>{const k=E.spotSlip(s.rows,reads,OPENINGS);console.log('SPOT '+(i+1)+': '+s.name+' ('+(s.side==='w'?'White':'Black')+'): '+tell(s)+'; '+s.under.toFixed(1)+' under his usual'+(k.read?'; after move 10 '+f2(k.a)+' and after move 20 '+f2(k.b)+' (the middle game, from his side), level or better after move 10 in '+k.ok+' of '+k.of+(k.miss?'; '+k.miss.san+' missed '+k.miss.times+' times in '+k.miss.games.length+' games'+(k.miss.on?', '+k.miss.ons[k.miss.on]+' of them with '+k.miss.on:''):''):''));
+      const l=E.spotLine(k);if(l)console.log('        "'+l+'"');
+      if(a.includes('--games'))for(const r of s.rows){const x=reads[r.k];console.log('        '+r.k+' '+new Date(r.at).toISOString().slice(0,10)+' '+r.res+(x?' after 10 '+f2(x.a)+(x.m?', after 20 '+f2(x.b)+'; missed '+x.m.map(q=>(Math.floor(q[0]/2)+1)+'.'+q[3]+(q[4]?' ('+q[4]+')':'')+' '+(q[2]/100).toFixed(1)).join(', '):''):'')+' | '+r.sans.slice(0,16).join(' '));}});
+    const top=+(val('--top')||15);console.log('the '+Math.min(top,F.groups.length)+' strongest of '+F.groups.length+' groups (* meets the rule for a spot; cost: what the order goes by):');
+    for(const g of F.groups.slice(0,top))console.log('  '+(g.is?'* ':'  ')+g.cost.toFixed(0).padStart(4)+'  '+(g.side==='w'?'White':'Black')+'  '+E.spotName(g).padEnd(40)+' '+tell(g)+'; '+g.under.toFixed(1)+' under'+(g.read?'; after move 10 '+f2(g.mid)+', a pawn behind in '+g.behind+' of '+g.read:'')+'  ['+g.kind+']');};
+  let F=E.spotFind(rows,reads,OPENINGS);print(F,'THE FINDER, before any game is read by the engine');
+  if(a.includes('--engine')){const en=engine();await en.start();const t=Date.now();let n=0;
+    while(F.need.length){for(const [k,whole] of F.need){en.fresh();reads[k]=await E.spotRead(row.get(k),whole,(fen)=>en.ask(fen),reads[k]);n++;}F=E.spotFind(rows,reads,OPENINGS);}
+    en.stop();print(F,'THE FINDER, with '+n+' readings of '+Object.keys(reads).length+' games ('+en.n+' searches to depth '+DEPTH+', '+((Date.now()-t)/1000).toFixed(0)+' s)');}
+})();

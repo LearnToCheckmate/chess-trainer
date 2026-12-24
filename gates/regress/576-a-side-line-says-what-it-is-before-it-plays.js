@@ -8,7 +8,7 @@
 // White reply?" in all 25 lessons, which was true of 8: in the other 17 at least one line is Black's choice. "Other ways this can go" is true of all.
 //
 // HOW IT READS. lessons.js is read in Node for what there is to say. On the screen each of the 25 lessons is opened from its group's list, each of its other lines is picked in the More
-// sheet, and what is read is the panel that holds the button "Got it, play" - found by that button and by the words in it, not by a hook this job added, so on a build without the card the
+// sheet, and what is read is the panel that holds the button "Watch the moves" (it read "Got it, play" until HM21) - found by that button and by the words in it, not by a hook this job added, so on a build without the card the
 // reading is "no card came" and nothing else. The first picks of a size are real presses; the rest press the app's own buttons from inside the page.
 //   TC-LS37a (node) DENOMINATOR: 49 side lines in 25 lessons, each with a name, an introduction and a plan of its own.
 //   TC-LS37b the first time each is picked its card comes up, with the lesson's name and the line's, its introduction and its plan, word for word, and the button.
@@ -48,7 +48,7 @@ const MOST=[...SIDE].sort((a,b)=>(b.title.length+b.idea.length+b.plan.length)-(a
 const SETUP=()=>{const r1=v=>Math.round(v*10)/10;const norm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};const box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r1(r.left),r1(r.top),r1(r.right),r1(r.bottom)];};
   const named=(name)=>[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')===name&&vis(e))||null;const q=k=>[...document.querySelectorAll('[data-ct="'+k+'"]')].find(vis)||null;
-  const got=()=>[...document.querySelectorAll('button')].find(e=>norm(e.innerText)==='Got it, play'&&vis(e))||null;
+  const got=()=>[...document.querySelectorAll('button')].find(e=>norm(e.innerText)==='Watch the moves'&&vis(e))||null;
   const hits=(e)=>{const r=e.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>=innerWidth||y>=innerHeight)return false;const h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h));};
   /* the card: the panel round the button, its words in the order they stand, where it stands and what is cut */
   const read=()=>{const b=got();if(!b)return null;const c=b.parentElement,cr=c.getBoundingClientRect(),cs=getComputedStyle(c),top=q('lesson-top'),tr=top&&top.getBoundingClientRect();
@@ -89,7 +89,7 @@ const SETUP=()=>{const r1=v=>Math.round(v*10)/10;const norm=s=>String(s==null?''
 const pg=(b,fn,...a)=>b.page.evaluate(([fn,a])=>window.__g576[fn](...a),[fn,a]);
 const shot=async(b,k)=>{if(process.env.CT_SHOTS)await b.shot('557-ls37-'+k);};
 // the words of a card in the order they stand
-const saysAll=(c,x)=>{if(!c)return 'no card';let at=0;for(const [k,w] of [['name',x.title],['introduction',x.idea],['plan',x.plan],['button','Got it, play']]){const i=c.words.indexOf(w,at);if(i<0)return 'the '+k+' is not there';at=i+w.length;}return '';};
+const saysAll=(c,x)=>{if(!c)return 'no card';let at=0;for(const [k,w] of [['name',x.title],['introduction',x.idea],['plan',x.plan],['button','Watch the moves']]){const i=c.words.indexOf(w,at);if(i<0)return 'the '+k+' is not there';at=i+w.length;}return '';};
 
 function file(){const T='node ',by=new Map();for(const x of SIDE)by.set(x.o,(by.get(x.o)||0)+1);const bad=SIDE.filter(x=>!x.v||x.idea.length<20||x.plan.length<20||x.idea===norm((LIB.find(o=>o.name===x.o)||{}).idea));
   L.say(SIDE.length>=49&&by.size>=25&&!bad.length&&new Set(SIDE.map(x=>x.idea)).size===SIDE.length,T+'TC-LS37a DENOMINATOR lessons.js has '+SIDE.length+' side lines in '+by.size+' lessons, each with a name, an introduction and a plan of its own'+(bad.length?': NOT '+ex(bad).map(x=>x.title).join('; '):''),{most:MOST.slice(0,4).map(x=>x.title)});}
@@ -103,10 +103,10 @@ async function size(gk){const S=SIZES[gk],T=S.label+' ';const want=(ONLYN?MOST.s
         if(group!==g){group=g;await D.openLesson(b,g,new RegExp('^'+esc(name)+'$'));await b.page.evaluate(SETUP);await b.settle(200);own=await pg(b,'read');await pg(b,'shut');await pg(b,'pause');}
         else{const r=await pg(b,'goto',name);if(r.err)throw new Error(r.err);own=r.own;if(r.title!==name)throw new Error('the title is "'+r.title+'"');}
         /* the lesson's own card, on this first visit: its own words, in the middle of the screen as before */
-        rec.own.push(name);if(!own||own.words.indexOf(name)!==0||own.words.indexOf(norm(o.idea))<0||own.words.indexOf('Got it, play')<0)rec.ownBad.push(name+(own?' ("'+own.words.slice(0,60)+'")':' (no card)'));
+        rec.own.push(name);if(!own||own.words.indexOf(name)!==0||own.words.indexOf(norm(o.idea))<0||own.words.indexOf('Watch the moves')<0)rec.ownBad.push(name+(own?' ("'+own.words.slice(0,60)+'")':' (no card)'));
         /* the first line of the size: real presses, and the demo behind the card */
         if(first){first=false;const x=mine[0];await D.pickLine(b,new RegExp(esc(x.v)+'$'),{card:true});const c=await pg(b,'read');const p0=await pg(b,'ply');await b.settle(2000);const p1=await pg(b,'ply');rec.wait={line:x.title,card:!!c,same:p0===p1,from:p0.slice(0,60),to:p1.slice(0,60)};await shot(b,S.label.replace(/[^0-9a-z]+/gi,'-')+'-first-'+x.v.replace(/[^a-z0-9]+/gi,'-').slice(0,20));
-          if(c){await D.tapBtn(b,/^Got it, play$/,0);let moved=null;for(let i=0;i<50;i++){await b.settle(100);const p=await pg(b,'ply');if(p!==p1){moved=(i+1)*100;break;}}rec.play={gone:!(await pg(b,'read')),moved};}
+          if(c){await D.tapBtn(b,/^Watch the moves$/,0);let moved=null;for(let i=0;i<50;i++){await b.settle(100);const p=await pg(b,'ply');if(p!==p1){moved=(i+1)*100;break;}}rec.play={gone:!(await pg(b,'read')),moved};}
           await pg(b,'pause');const r={name:x.v,card:c,title:x.title,gone:true,again:false};judge(x,r,true);
           await pg(b,'openSheet');const s=await pg(b,'lines');r.says=s&&s.says;await shot(b,S.label.replace(/[^0-9a-z]+/gi,'-')+'-more-sheet');await pg(b,'closeSheet');sheet(x,r);
           const c2=await D.pickLine(b,new RegExp(esc(x.v)+'$'),{card:true});if(c2){rec.again.push(x.title);await pg(b,'shut');}await pg(b,'pause');mine.shift();}

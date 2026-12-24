@@ -36,7 +36,7 @@ const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',
 const DSTORE={ct_mymistakes:FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}})),ct_pool:'3'};
 const drill=async(b)=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(900);};
 const SCREENS=[
-  ['puzzle',b=>Z.states['train'](b),['w360','390','w414','w440'],null,true],
+  ['puzzle',b=>Z.states['train-first'](b), /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */['w360','390','w414','w440'],null,true],
   ['drill',drill,['se','w375h667','kunal761'],DSTORE,true],
   ['lesson',b=>D.states['demo-m4'](b),['se','w375h667','kunal761'],null,false],
 ];
