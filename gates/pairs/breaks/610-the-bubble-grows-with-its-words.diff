@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10087,7 +10087,7 @@
+@@ -10215,7 +10215,7 @@
      if(Math.abs(room-fit.room)>=0.5||Math.abs(min-fit.min)>=0.5||Math.abs(top-fit.top)>=0.5||th!==fit.th||tx!==fit.tx||ty!==fit.ty)setFit({room,min,top,th,tx,ty});
      const m=!!t&&t.scrollHeight>t.clientHeight+1&&t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}catch(e){}});
    const T=MVB_TAIL;const room=Math.max(44,fit.room);const row=!!head&&room>=MVB_SHORT;   /* a header row of its own where there is the room for one; else the head runs into the text */

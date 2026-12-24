@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9414,7 +9414,7 @@
+@@ -9527,7 +9527,7 @@
    return (how==='it'?'\u2713 '+mv+'. You found it.':how==='also'?'\u2713 Just as good. '+did:how==='best'?'\u2713 Even stronger than '+G.who+'\'s '+(W.mv[x].castle?'castling':san)+'.'
      :how==='mate'?'\u2713 '+String(played).replace(/[+#]$/,'')+' is checkmate too. '+did:how==='shown'?'\u{1F441} '+mv+'. That was the move.':'\u{1F441} '+did)+'\n'+((G.why||{})[x]||'');}
  function greatThen(W,x){const g=W.at[x+1],m=W.mv[x+1];if(!m)return '';const who=g.turn==='w'?'White':'Black',cap=g.board[m.tr][m.tc],on=W.mv[x];
