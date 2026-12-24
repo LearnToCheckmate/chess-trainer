@@ -1,5 +1,6 @@
 'use strict';
-// tactic-rules.js - WHAT EACH OF THE 13 TACTICS IS, READ OFF THE BOARD (batch 18 #557 TS11, jobs/each-tactic-has-a-practice-set-of-ten-2026-12-23; story US-R357). To become gates/tactic-rules.js for gate 543.
+// gates/tactic-rules.js - WHAT EACH OF THE 13 TACTICS IS, READ OFF THE BOARD (batch 18 #557 TS11, jobs/each-tactic-has-a-practice-set-of-ten-2026-12-23; story US-R357). Gate 543 walks the 130
+// puzzles of the practice sets with it; the scripts that chose them (claude/agents/ts11) use it too.
 //
 // A puzzle belongs in a tactic's practice set when ITS KEY MOVE SHOWS THAT TACTIC ON THE BOARD, whatever label it came with. show(name, w) answers {k, why}: which of his moves shows it (0 the first)
 // and a short sentence that says what the board shows, or null. w is walk(E, puzzle): the puzzle's own line played out, one entry for each move of his:
