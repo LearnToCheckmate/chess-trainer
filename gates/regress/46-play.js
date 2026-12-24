@@ -84,6 +84,12 @@ const plyCount=(b)=>b.page.evaluate(()=>{const p=document.querySelector('[data-c
   const sh=p.getAttribute('data-sheet')==='1',v0=p.style.visibility;if(sh)p.style.visibility='visible';
   const t=(p.innerText||'');if(sh)p.style.visibility=v0;
   return t.replace(/ /g,' ').split('\n').map(x=>x.trim()).filter(x=>SAN.test(x)).length;});
+// sansOf(b) [batch 18, QA49, B17]: the same reading as plyCount, the moves themselves instead of how many (the PREVIEWED position's, like the count).
+const sansOf=(b)=>b.page.evaluate(()=>{const p=document.querySelector('[data-ct="moves-panel"]');if(!p)return null;
+  const SAN=/^(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?$/;
+  const sh=p.getAttribute('data-sheet')==='1',v0=p.style.visibility;if(sh)p.style.visibility='visible';
+  const t=(p.innerText||'');if(sh)p.style.visibility=v0;
+  return t.replace(/ /g,' ').split('\n').map(x=>x.trim()).filter(x=>SAN.test(x));});
 const movesSheetHere=(b)=>b.page.evaluate(()=>{const p=document.querySelector('[data-ct="moves-panel"]');return !!p&&p.getAttribute('data-sheet')==='1'&&getComputedStyle(p).position==='fixed';});
 // The six control buttons, in DOM order, with rects. Matched on their own text so the sheet's rows cannot
 // be picked up by mistake.
@@ -751,8 +757,12 @@ L.run(async()=>{
     const m=await L.gameOverArms('pp-check-mate',Object.assign({ending:'checkmate',steps:2,read:reader(b)},stepper(b)));
     L.say(m.terminal.card===null&&m.terminal.slot===RES_MATE&&m.terminal.row===ROW_OVER.join(','),
       geo+': TC-PL-072(a) at the terminal ply, past the card\'s unmount, the slot states the result ("'+RES_MATE+'") over the game-over row',m.terminal);
-    L.say(m.back[0].slot===''&&m.back[0].row===ROW_OVER.join(','),
-      geo+': TC-PL-072(b) one ply back (ply 7, 4.Kd3, not check) the slot is blank and the row is still the game-over row - final-only: the result is stated at the last move only. Both forms of _done print this (measured on c1), so this line is the ordinary half',m.back[0]);
+    // RE-KEYED [batch 18, QA49, B17; PL13, 9b7254f6, jobs/an-opening-is-named-only-once-it-is-reached-2026-12-23]: THE SLOT IS NOT BLANK HERE ANY MORE, AND THAT IS THE APP DOING WHAT PL13 ASKS. Where the slot
+    // states neither a result nor a check it names the opening, and since PL13 the name comes from the position: 1.f3 is the Barnes Opening on the app's list, so one ply back the slot reads exactly that.
+    // It read '' while a name needed a lesson sharing four half-moves with the game. Measured on 7c7b51e7 (bundle cd8b18f7c5f0): "Barnes Opening" at ply 7 and at every ply of the live game that is not a
+    // check (the DENOMINATOR above prints them). Final-only is untouched: nothing of the result stands there. The ply-keyed control (c1) was measured when this line read blank, at #548, and not again.
+    L.say(m.back[0].slot==='Barnes Opening'&&m.back[0].row===ROW_OVER.join(','),
+      geo+': TC-PL-072(b) one ply back (ply 7, 4.Kd3, not check) the slot states no result - it names the opening the game is in, "Barnes Opening" (1.f3, since PL13), and reads "'+m.back[0].slot+'" - and the row is still the game-over row. Final-only: the result is stated at the last move only; this line is the ordinary half',m.back[0]);
     L.say(m.back[1].slot===''&&m.back[1].row===ROW_OVER.join(','),
       geo+': TC-PL-072(c) PINNED, NOT ENDORSED - two plies back (ply 6, 3...Bc5+, White in check) the slot is BLANK: it is keyed to the GAME being over, so it takes neither the result (final-only) nor the live "Check!". The ply-keyed form `(isOver||playEnd)` prints "Check!" here (control c1, md5 0d5442341a47) and THIS is the line it reddens. Whether "Check!" is wanted at an earlier checked ply of a finished game is KUNAL\'S DECISION, not this gate\'s',m.back[1]);
     L.say(m.forward.slot===RES_MATE&&m.forward.card===null&&m.forward.row===ROW_OVER.join(','),
@@ -763,14 +773,29 @@ L.run(async()=>{
     const r=await L.launch(L.geoOpts({geo,name:'play-resign-status-'+geo,store:{ct_pool:'3'}}));await r.open();
     await P.states['cpu-resigned-with-moves'](r);
     await r.settle(4200);
-    const g=await L.gameOverArms('cpu-resigned-with-moves',Object.assign({ending:'resign',steps:1,read:reader(r)},stepper(r)));
+    const g=await L.gameOverArms('cpu-resigned-with-moves',Object.assign({ending:'resign',steps:1,read:async()=>Object.assign(await reader(r)(),{sans:await sansOf(r)})},stepper(r)));
     L.say(g.terminal.card===null&&g.terminal.slot==='Resigned · You lose'&&g.terminal.row===ROW_OVER.join(','),
       geo+': TC-PL-073(a) a resigned four-ply game, past the card\'s unmount: the slot states "Resigned · You lose" over the game-over row',g.terminal);
     // RE-PINNED [batch 17, QA15 930fa2a2, his B8B-BACK-AFTER-GAME-OVER final-only: the lead's call, 15 Dec 2026]: the adaptive-strength note ('▼ Strength now ~N Elo') is the game's outcome restated, so it is final-only too. One ply back
     // the slot shows neither the result nor the note: it names the opening if the position has one, and in this game (1.f3 ... resigned at four plies) it has none, so the EXACT value is the empty string. Positive and exact, not a negation:
     // the ply really moved (the arm's DENOMINATOR lines above), the slot is the string '' (a missing hook reads null and fails it), and the row is still the game-over row.
-    L.say(g.back[0].slot===''&&g.back[0].row===ROW_OVER.join(','),
-      geo+': TC-PL-073(b) one ply back the slot gives up the result and the strength note alike - final-only, the strength note included (QA15, 930fa2a2): it reads exactly "" here (the opening name, none in this game), over the same game-over row. Identical on the ply-keyed control: playEnd is true at every ply of a resignation, which is why the harness asks for a board ending as well',g.back[0]);
+    // RE-KEYED [batch 18, QA49, B17; PL13, 9b7254f6]: "none in this game" IS NO LONGER SO. Since PL13 the opening's name comes from the position, and this game is 1.e4, the computer's reply, 2.Nf3: after 1...Nc6 the
+    // slot read "Nimzowitsch Defense" one ply back (7c7b51e7, bundle cd8b18f7c5f0). Which reply the computer picks is not this gate's to choose, so the exact value is not typed here: it is what a LIVE game
+    // reads in the same slot after the same three half-moves (Pass and Play, where no result and no strength note can stand), played here from the moves the panel printed. Black's first move is one of
+    // twenty - a pawn one or two squares, or a knight to a6, c6, f6 or h6 - so its squares are read from its name without a move generator. Still positive and exact: a missing hook reads null and fails.
+    const sans3=(g.back[0]&&g.back[0].sans)||[];
+    const REPLY=(()=>{const x=String(sans3[1]||'').replace(/[+#]$/,'');let q=/^([a-h])([56])$/.exec(x);if(q)return [q[1]+'7',q[1]+q[2]];q=/^N([acfh])6$/.exec(x);return q?[(q[1]==='a'||q[1]==='c')?'b8':'g8',q[1]+'6']:null;})();
+    L.say(sans3.length===3&&sans3[0]==='e4'&&sans3[2]==='Nf3'&&!!REPLY,
+      geo+': TC-PL-073(b) PRECONDITION one ply back the moves panel shows the three half-moves of the game (1.e4 '+sans3[1]+' 2.Nf3), and the computer\'s reply is read as a move ('+(REPLY?REPLY.join(' to '):'NOT READ')+')',{sans:sans3});
+    let liveSlot=null,livePly=null;
+    if(REPLY){const v=await L.launch(L.geoOpts({geo,name:'play-resign-live-'+geo,store:{ct_pool:'3'}}));await v.open();await P.states['pp-m0'](v);
+      for(const [f,t] of [['e2','e4'],REPLY,['g1','f3']])await v.move(f,t,350);
+      liveSlot=await slot(v);livePly=await plyCount(v);const liveSans=await sansOf(v);
+      L.say(livePly===3&&JSON.stringify(liveSans)===JSON.stringify(sans3)&&liveSlot!=null&&!/Resign|Strength|wins|lose|Check|[\u25b2\u25bc]/.test(liveSlot),
+        geo+': TC-PL-073(b) DENOMINATOR the same three half-moves in a live game (Pass and Play, '+(liveSans||[]).join(' ')+') read "'+liveSlot+'" in the slot: the opening\'s name or nothing, and no result, strength note or check',{liveSlot,livePly,liveSans});
+      await v.close();}
+    L.say(liveSlot!=null&&g.back[0].slot===liveSlot&&g.back[0].row===ROW_OVER.join(','),
+      geo+': TC-PL-073(b) one ply back the slot gives up the result and the strength note alike - final-only, the strength note included (QA15, 930fa2a2): it reads "'+g.back[0].slot+'", exactly what a live game reads after the same moves ("'+liveSlot+'": the opening\'s name since PL13, or nothing where the list has none), over the same game-over row. Identical on the ply-keyed control: playEnd is true at every ply of a resignation, which is why the harness asks for a board ending as well',Object.assign({liveSlot},g.back[0]));
     L.say(g.forward.slot==='Resigned · You lose'&&g.forward.card===null,
       geo+': TC-PL-073(c) Forward restores the result and the card stays dismissed',g.forward);
     L.say(r.errs.length===0,geo+': zero app errors across the resigned game\'s round trip',r.errs.slice(0,3));
