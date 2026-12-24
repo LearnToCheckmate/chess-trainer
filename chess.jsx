@@ -8527,7 +8527,8 @@ function scanTurnProblem(fen){let g=null;try{g=fromFEN(fen);}catch(e){g=null;}if
    A reading is 64 answers AS THE PICTURE SHOWS THEM (row by row from its top left) with how sure the reader is of each. scanLocalFens gives the two
    positions it can mean - White at the bottom of the picture, or Black - each with the squares to mark on Check the board (less sure than SCAN_SURE);
    castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
-   picture of something else, a frame set wrong): SCAN_POOR_N squares or more whose own best answer has a chance under SCAN_POOR_AT, or hardly a piece.
+   picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN, or there is hardly a piece. Drawn pieces, also of
+   a set it has never seen, are named with 0.85 and more; round turned pieces of wood with 0.49 to 0.64 (figures.json).
    scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
 /* THE SWITCH. false: Photo to board is as SC4 left it - the two scan buttons are the owner's account's alone and a photo of his is read outside (Gemini, through
    scanBoard). true: the two buttons are everybody's, signed in or not, and every photo, his too, is read on the phone; nothing calls scanBoard. It becomes true when the
@@ -8536,7 +8537,7 @@ function scanTurnProblem(fen){let g=null;try{g=fromFEN(fen);}catch(e){g=null;}if
 const SCAN_PHONE_DEFAULT=false;
 const SCAN_PHONE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_scanphone'):null;return v==='1'?true:v==='0'?false:SCAN_PHONE_DEFAULT;}catch(e){return SCAN_PHONE_DEFAULT;}})();
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
-const SCAN_SURE=0.9,SCAN_POOR_AT=0.6,SCAN_POOR_N=10;
+const SCAN_SURE=0.9,SCAN_KNOWN=0.74;
 const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet, only screenshots, printed diagrams and photos of a screen.';
 let _readerP=null;
 function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
@@ -8552,7 +8553,7 @@ function scanLocalFens(cells,sure){
   const one=(turn)=>{const g=[],u=[];let n=0;for(let r=0;r<8;r++){const row=[];for(let c=0;c<8;c++){const i=turn?63-(r*8+c):r*8+c;row.push(cells[i]||null);const m=!(sure[i]>=SCAN_SURE);u.push(m);if(m)n++;}g.push(row);}
     return {fen:scanPlacement(g)+' w '+scanRights(g)+' - 0 1',unsure:n?u:null,marked:n};};
   return {w:one(false),b:one(true)};}
-function scanPoor(cells,top){let low=0,pcs=0;for(let i=0;i<64;i++){if(cells[i])pcs++;if(!(top[i]>=SCAN_POOR_AT))low++;}return pcs<2||low>=SCAN_POOR_N;}
+function scanPoor(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<2||!(s/n>=SCAN_KNOWN);}
 function scanQuad(q){const x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
   const dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;let g=0,h=0;
   if(!((Math.abs(sx)<1e-12&&Math.abs(sy)<1e-12)||Math.abs(den)<1e-12)){g=(sx*dy2-dx2*sy)/den;h=(dx1*sy-sx*dy1)/den;}
