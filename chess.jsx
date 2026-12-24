@@ -7763,7 +7763,8 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   /* their words */
   ct('pz-prev-word','pz-next-word','drill-prev-word','drill-next-word')+','+U+'[data-ct="lesson-count-row"]>button>span:only-of-type{font-size:var(--psw,13.5px)!important}',
   ct('pz-count-txt','drill-count-txt','lesson-count-txt','tactics-count-txt','fs-count-txt')+'{font-size:16px!important;line-height:19px!important}',
-  ct('pz-count-tier','drill-count-kind','tactics-name')+','+U+'[data-ct="lesson-count"]>span:last-child{font-size:13px!important;line-height:16px!important}',
+  ct('pz-count-tier','drill-count-kind','tactics-name')+','+U+'[data-ct="lesson-count"]>span:last-child,'+U+'[data-ct="fs-count-txt"]+span{font-size:13px!important;line-height:16px!important}',
+  U+'[data-ct="play-graph"]>span{font-size:14px!important}',
   /* the trainers' pieces: as on every board, a square drawn 1.06 (a transform, so the squares do not grow) */
   U+':is([data-ct="tactics-board"],[data-ct="fs-board"]) img{transform:scale(1.06)}',
   /* what he reads */
@@ -23041,7 +23042,7 @@ function AppMain(){
       </div>);})()}
       {pzLow&&!wide&&!padUp&&_pzSlot()}{/* LY37: on an upright iPad it is drawn inside pz-top, over the card */}
       {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(
-      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,...((pzRail&&(mistakeMode||padSide))?{marginBottom:PZ_SIDE_FOOT}:null),width:padSide?'100%':bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:(pzRail&&(mistakeMode||padSide))?6:8 /* batch 18 LY25: a sideways phone's drill rows 6 apart, as Puzzles' (252..296 and 302..346 at 761x375) */ /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
+      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,...((pzRail&&(vp.h<500 /* a phone sideways: the Lichess page too */||mistakeMode||padSide))?{marginBottom:PZ_SIDE_FOOT}:null),width:padSide?'100%':bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:(pzRail&&(mistakeMode||padSide))?6:8 /* batch 18 LY25: a sideways phone's drill rows 6 apart, as Puzzles' (252..296 and 302..346 at 761x375) */ /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
         {/* #547 item (80), jobs/drill-solved-board-jumps-bottom-row-collapse: this row UNMOUNTED on a solve, pz-bottom lost
             its height and the centring spacers re-laid the stack, so the board jumped at the moment of the find. It now keeps
             its box (visibility:hidden, and inert to taps and focus) once solved, so nothing in the column changes height. */}
