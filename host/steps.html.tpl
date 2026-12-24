@@ -158,6 +158,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <div class="chips"><span>You</span><span>1 minute, then one look</span><span class="tap">Change visibility</span></div>
 <ul>
 <li>Do this last, when both addresses of step 6 open.</li>
+<li>This page closes with the project. Take a picture of this step first.</li>
 <li>At github.com open {{formerFolder}}, then <b>Settings</b>. At the very bottom, under Danger Zone, tap <b>Change visibility</b>.</li>
 <li>Choose private. Tap <b>I have read and understand these effects</b>, then <b>Make this repository private</b>.</li>
 </ul>
@@ -171,6 +172,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li><b>The address.</b> A new version is at your own address some minutes after Claude lands it. Claude sends the same one to the small project, with one command.</li>
 <li><b>GitHub's machines.</b> They build the test apps for the two stores. A private project gets 12 dollars' worth of them a month for free: about 2,000 minutes for Android, or about 190 on the Mac for the iPhone. After that they stop until the next month, unless a card is on file there.</li>
 <li><b>Links to the code</b> in Claude's notes open for you when you are signed in at GitHub, and for nobody else.</li>
+<li><b>The pages made for you</b>, this one and the steps and forms for the two stores, open at today's address as long as the project is open. After that ask Claude, who puts up the one you need for you alone.</li>
 <li><b>Files read by a public address:</b> none. The app, its pages, the gallery, the tests and the stores' forms were searched. A test keeps it so.</li>
 <li><b>The chess engine's own code</b> is at its makers' projects. The link on the Licenses page leads there and stays.</li>
 <li><b>Stars and followers</b> of the project are gone. What somebody has copied before stays with them.</li>

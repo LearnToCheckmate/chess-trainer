@@ -22,7 +22,7 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),http=require('http');
 const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
 // the kinds of our files, as the lists of both hosts have them (Cloudflare: the package mime; GitHub: mime-db)
-const TYPES={html:'text/html; charset=utf-8',js:'application/javascript',json:'application/json',webmanifest:'application/manifest+json',png:'image/png',webp:'image/webp',svg:'image/svg+xml',wasm:'application/wasm',txt:'text/plain; charset=utf-8',css:'text/css; charset=utf-8'};
+const TYPES={html:'text/html; charset=utf-8',js:'application/javascript',json:'application/json',webmanifest:'application/manifest+json',png:'image/png',jpg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',wasm:'application/wasm',txt:'text/plain; charset=utf-8',css:'text/css; charset=utf-8'};
 const typeOf=(f)=>TYPES[(/\.([a-z0-9]+)$/i.exec(f)||[])[1]]||'application/octet-stream';
 // Cloudflare does not take these out of a folder (wrangler, pages/validate.ts)
 const LEFT=/^(_worker\.js|_redirects|_headers|_routes\.json|functions|\.wrangler)(\/|$)|(^|\/)(\.DS_Store|node_modules|\.git)(\/|$)/;

@@ -10,7 +10,7 @@
 //   --repo <address>                     with old: another repository than the one the former address names (the tests, on this machine)
 //
 // WHAT GOES IN is what the app says it loads, read out of the app and typed nowhere here: the lists of its service worker, the files it asks for by itself (the board reader, the flags), the
-// worker, the picture a shared link shows, the front page with its pictures, and three files the host asks for: the page for an address that is not there, _headers, and, once the Android app
+// worker, the picture a shared link shows, the front page with its pictures, the page the notes for the stores' reviewers name, and three files the host asks for: the page for an address that is not there, _headers, and, once the Android app
 // exists, the file that ties it to the address. host/files.tsv names every one of them with its size. A file that is not on that list stops this, and Cloudflare then goes on serving
 // the folder it has. So nothing gets out by being put into the repository.
 //
@@ -48,6 +48,8 @@ function wanted(root,text){const has=(f)=>fs.existsSync(path.join(root,f)),read=
   for(const f of k)add(f,/\.html$/.test(f)?'page':/^stockfish-/.test(f)||f===reader?'year':'ask',/\.html$/.test(f)?'a page of text':/^stockfish-/.test(f)?'the engine':f===reader?'the board reader, at the first photo':/^flags\//.test(f)?'a flag beside a player\'s name':f==='lessons.js'?'the lessons':/\.png$/.test(f)?'the icon':f==='manifest.webmanifest'?'the name and icon on a Home Screen':'the app keeps it');
   const card=/property="og:image" content="[^"]*\/([\w.-]+)"/.exec(read('index.html'));if(!card||!has(card[1]))stop('index.html names no picture for a shared link, or one that is not there');add(card[1],'ask','the picture a shared link shows');
   const front=read('site/index.html');add('site/index.html','page','the front page');for(const m of front.matchAll(/(?:src|href)="(pics\/[\w-]+\.webp)\?v=[0-9a-f]+"/g))add('site/'+m[1],'year','a picture of the front page');
+  // a page the two stores are given by its address and nothing in the app leads to: the notes for their reviewers name one, with pictures of what needs an account
+  if(has('store/forms/answers.json'))for(const m of read('store/forms/answers.json').matchAll(/\{address\}([\w./-]+\.html)/g))if(!out.some(x=>x.file===m[1])){add(m[1],'page','a page for the stores\' reviewers, who have its address');for(const p of read(m[1]).matchAll(/<img src="([\w-][\w./-]*)"/g))add(path.posix.join(path.posix.dirname(m[1]),p[1]),'ask','a picture on it');}
   add('404.html','page','for an address that is not there','host/404.html');add('_headers','-','for the host: how long each file may be kept',null);
   const link=readyLink(root,text);if(link)add('.well-known/assetlinks.json','ask','ties the Android app to the address','android/assetlinks.json');
   const lost=out.filter(x=>x.from&&!has(x.from));if(lost.length)stop('the tree does not have '+lost.map(x=>x.from).join(', '));return out;}

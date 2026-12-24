@@ -7,7 +7,7 @@ Batch 18, #557, builder seat B29, 24 Dec 2026. HIS steps are the page `host/step
 
 | what | where | made by |
 |---|---|---|
-| the folder for the host, 285 files, 11.5 MB | `host/www` (not in git) | `node host/build.js`; Cloudflare runs the same line in the folder `host` |
+| the folder for the host, 293 files, 12 MB | `host/www` (not in git) | `node host/build.js`; Cloudflare runs the same line in the folder `host` |
 | the list of its files, with sizes | `host/files.tsv` | every real build writes the sizes; a new name only `node host/build.js accept`, by somebody who has looked |
 | what the host is told | `_headers` in that folder | `host/build.js`, which says why each line is there |
 | the files of the small public repository | sent, never kept here | `node host/build.js old` |
@@ -20,10 +20,10 @@ ONE SWITCH: `app-settings.json`, `address` and `formerAddress` (WB4's pair). Tod
 1. He does steps 1 to 5 of his page. At the end his address answers with the app, as a copy that starts empty, and he has signed in there once.
 2. `app-settings.json`: `address` = his address with a slash at its end, `formerAddress` = `https://learntocheckmate.github.io/chess-trainer/`. The seller, the email and the package name too, if they exist.
 3. Build. It writes the pages, `app.js` and `host/files.tsv`. Commit all of it.
-4. `node gates/draw-share-picture.js`: the picture a shared link shows has the address drawn on it, and the build says that it is old.
+4. `node gates/draw-share-picture.js`: the picture a shared link shows has the address drawn on it, and the build says that it is old. Then `node host/build.js list`: the picture has another size.
 5. The suite, then the landing. Both places are served from that one landing: Cloudflare builds the folder, GitHub's page of this repository serves the root as it does today.
 6. He opens today's address: "We have a new home", one tap. That is step 6 of his page. THE CODE IS STILL OPEN then, and so is the new address in it; from here on that is no secret.
-7. He makes the small repository (step 7) and gives Claude access to it. Then `node host/build.js old`: it takes a copy, writes the finished app, commits and pushes. It refuses a repository that holds our code.
+7. He makes the small repository (step 7) and gives Claude access to it. A session adds it first, with the right to push (`add_repo`). Then `node host/build.js old`: it takes a copy, writes the finished app, commits and pushes. It refuses a repository that holds our code.
 8. He closes this repository (step 8) and looks at today's address. GitHub takes this repository's page down, and the small one answers there.
 
 AFTER EVERY LANDING FROM THEN ON: `node host/build.js old`. Without it today's address goes on with the build before; nothing breaks, and the two addresses differ by one build. This line belongs in
@@ -42,7 +42,9 @@ Not urgent, but on the list of that day:
 | GitHub's page of this repository | goes down at once (free plan). The small repository takes over; step 8 has the look and the way back | GitHub, "What is GitHub Pages", "Setting repository visibility" |
 | GitHub's machines | free for a public repository. Private: 12 dollars' worth a month for free, about 2,000 minutes on Linux (the Android test build) or about 190 on a Mac (the iPhone test build). With no card on file they then stop, they do not charge | GitHub, "GitHub Actions" billing and "Actions runner pricing", read in source 24 Dec 2026 |
 | links to commits and files in our records | open for him and Claude, signed in; a 404 for everybody else. Only `claude/agents/PROVENANCE-486.md` and the logs have any | search of the tree |
-| anything of ours that is read by a public address | NOTHING. No page, test, form or gallery card reads one (gate 614, TC-WB15m keeps it so) | search for raw.githubusercontent.com, github.com/<account>, <account>.github.io |
+| THE PAGES MADE FOR HIM: `host/steps.html`, `android/steps.html`, `ios/steps.html`, `ios/apple-rules.html`, `store/forms/index.html`, `store/texts/index.html`, `store/pages/index.html`, `chess-tracker.html`, three pages of drawings in `claude/agents/shots` | they open today at the app's address, because the whole repository is served there. After step 8 nowhere. Put up what he still needs as a page of his own BEFORE it, this page of steps first: it has the way back on it | every page of the tree that is not in the folder |
+| the page for the stores' reviewers, `store/forms/reviewers.html` with seven pictures | GOES ON: the notes for the reviewers give its address, so it is in the folder, and in the small repository too. It was not, until this list was made | the addresses in `store/forms/answers.json` |
+| files of ours that something reads by a public address | none. No page, test, form or gallery card reads one (gate 614, TC-WB15m), and every address we give away is answered (TC-WB15f). NOT SEARCHED: the pages of the tracker, which are not in the repository. A picture shown there by an address of the app goes dark | search for raw.githubusercontent.com, github.com/<account>, <account>.github.io |
 | four small pictures `android/twa-manifest.json` names by address (`android/shortcut-icons/*.png`) | they are not in the folder for the host. Only Bubblewrap would fetch them, when somebody makes the Android project anew; the build does not | search of the tree |
 | `deploy.py` and every push | go on: they sign in | |
 | stars, watchers and copies | stars and watchers are lost; a copy somebody has made stays his | GitHub, "Setting repository visibility" |
