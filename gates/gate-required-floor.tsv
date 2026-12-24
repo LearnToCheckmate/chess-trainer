@@ -421,3 +421,5 @@
 528	527	raise	2026-12-24	557	build__1797783639411	QA52 (batch 18): gate 615, other players' names	-	2a57b0814cb8
 529	528	raise	2026-12-24	557	build__1797783639411	AC23 (batch 18): gate 617, what a deleted account leaves behind	-	dec8ffab300d
 530	529	raise	2026-12-24	557	build__1797783639411	RV87 (B33): while a review runs the board has the full width, measured against the screen on every painted frame; US-R437, TC-RV87	-	71ae2ef094e2
+531	530	raise	2026-12-24	557	build__1797783639411	QA53 (B29): the app of the last landing is played as a player plays it, then the new files come: nothing he has is lost, and the page and the program are of one version at every load; US-R436, TC-QA53	-	a87811ca352e
+532	531	raise	2026-12-24	557	build__1797783639411	PL18 (B34), the online finds of the final read: a flag end only from a record heard from the server and in a transaction, the clock of the one who could not see the move, an offer left behind starts no game, a tournament starts; US-R438, TC-PL18	-	b9f042fdab47

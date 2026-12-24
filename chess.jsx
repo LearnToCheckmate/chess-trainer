@@ -155,10 +155,117 @@ const flagDrawTxt=(who,left)=>'Time ran out, but '+who+(who==='you'?' have ':' h
    before the move: the very fields Claim win and the automatic end write, on the board before it, so whichever phone writes first the game ends the same; null while he has time. The added
    seconds were counted before the clock was read, so with 1+1, 2+1 or 3+1 a player out of time could go on for the 15 seconds the automatic end waits, and a mate given after the flag wrote
    its win over the loss on time. */
-const onlineOut=(og,auth,now)=>(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk&&(og.clk[auth.turn]||0)-(now-(og.moveAt||now))<=0)?onlineFlagEnd(auth.board,auth.turn):null;
+// left: what his clock has, as this phone counts it (onlineHand, below); without it, what the record alone says
+const onlineOut=(og,auth,now,left)=>(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk&&(left!=null?left:(og.clk[auth.turn]||0)-(now-(og.moveAt||now)))<=0)?onlineFlagEnd(auth.board,auth.turn):null;
 /* PL15 (PA18): the name a finished online game is counted under in the rating (ct_rated). A rematch keeps the game's id, so it was taken for the game already counted and never was one; its
    number goes with the id now (rematches, written by the phone that accepts it). */
 const onlineRatedKey=(og)=>{const id=String(og.id||og.code);return og.rematches>0?id+'.'+og.rematches:id;};
+/* #549 item (92): what a position ends an online game with, as the fields of the record; null while it goes on. The same rule draws a local game ends on, declared by the mover's phone exactly as
+   stalemate is (there is no server game logic); both phones show the result from the record, so they cannot disagree. */
+const onlineOver=(g)=>{const st=getStatus(g),end=(result,endBy)=>({result,status:'over',endBy});
+  if(st==='checkmate')return end(g.turn==='w'?'0-1':'1-0','mate');
+  if(st==='stalemate')return end('1/2-1/2','stalemate');
+  if(insufficientMaterial(g.board))return end('1/2-1/2','material');
+  if(deadPosition(g))return end('1/2-1/2','dead');
+  return null;};
+// the position of a record, replayed from its moves (every online game starts from the first position); null where one of them will not replay
+const onlineGameAt=(og)=>{let g=initGame();for(const s of og.moves||[]){const m=findMoveBySAN(g,s);if(!m)return null;g=makeMove(g,m);}return g;};
+const onlineClocked=(og)=>!!(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk);
+const onlineAt=(og)=>({n:(og.moves||[]).length,g:og.rematches||0});   // the position a phone has in front of it: how many moves, of which rematch
+/* AO-3 (the final read): WHAT HE OFFERED AND LEFT DOES NOT START A GAME WITHOUT HIM. Cancel on a waiting invite and Leave under "Rematch offered" closed his own watch alone: the friend who came ten minutes later
+   was in a game whose other side never knew of it, and won it on time. What he leaves is taken back now (index.html _gameBack, on the server's copy), as soon as there is a line, for as long as the
+   page is open; and where his friend was quicker the game is his, and there(id, color) shows it to him. An offer that nobody can take back, because the app was closed, ends by itself: a rematch is
+   offered for five minutes (the time is the record's own, which every version of the app writes with the offer), and an invite to a game with a running clock is good for an hour (index.html
+   _gameJoin). And a game in which one of the two never made a move leaves both ratings as they are. */
+const REMATCH_MS=5*60000;
+const onlineAsks=(og,now)=>og.rematchBy&&now-(og.updatedAt||now)<REMATCH_MS?og.rematchBy:null;   // the color that asks for another game, or null
+const onlineCounts=(og)=>(og.moves||[]).length>1;
+function onlineTakeBack(C,og,me,there,again){if(!C||!C.gameBack||!og||!(og.status==='waiting'||og.result!=null&&og.rematchBy===me))return;let n=0;
+  const go=()=>{Promise.resolve(C.gameBack(og.id)).then(r=>{if(r==='on')there(og.id,me);},e=>{if(e&&e.code==='unavailable'&&n++<240)setTimeout(go,again||5000);});};go();}
+// one move as the fields of the record: the move, the time of the tap, both clocks (left: his own, before the seconds a move adds), and the end where it ends the game
+const onlinePush=(og,auth,mv,left,now)=>{const ng=makeMove(auth,mv),me=auth.turn,push={moves:[...(og.moves||[]),toSAN(auth,mv,ng.board)],drawBy:null,moveAt:now};
+  if(onlineClocked(og)){push.clk={};push.clk[me]=left+(og.tc.inc||0)*1000;push.clk[opp(me)]=og.clk[opp(me)]||0;}
+  return Object.assign(push,onlineOver(ng));};
+/* batch 18, the final read's AO-E and AO-Q (24 Dec 2026; jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, gate 622): ONE PHONE'S PART IN AN ONLINE GAME, so that nobody wins or loses
+   because a line dropped or a phone slept. The record says what was played, what each clock had left and when the last move was TAPPED, by the clock of the phone it was tapped on, and both phones
+   went by that alone. But a move waits in its phone until the line is back: the other's clock had run, or run out, before he could see it, and the phone without a line wrote his loss. And a phone
+   that woke up read the record from before it slept, took the other's clock for empty and wrote that he had lost, though he had moved long ago. THE RULES NOW:
+   1 MY clock starts when this phone shows me the move, THE OTHER'S when the server has mine. No clock is read against the other phone's, so one that is some seconds ahead costs nobody time.
+   2 What my line, or my phone asleep, costs the game is mine: 15 seconds of it in a whole game are given (FLAG_GRACE_MS, the same 15 a fallen flag waits), the rest comes off my clock. So
+     nobody gains more than that by pulling the line. One thing costs nothing: a game that began while I was away in another app, sending the invite: there was nothing to think about yet, so my clock
+     starts when my phone shows me the game, and the record says so to the other phone.
+   3 A clock that has run out ends the game 15 seconds later, or at Claim win. A phone may say so only once the server has its own last move, and it is written on the server's copy of the game
+     (index.html _gameEnd), which refuses when that has a result, or a move this phone has not heard of. So a phone that slept, or has no line, ends nothing by what it remembers; and where the
+     other really is gone, the next look ends the game all the same, also after this phone has slept.
+   An older app beside this one goes by the time of the tap alone: a move of mine that was long on its way has its time put right for it (gameLate), and where its clock is seen to be ahead of this
+   phone's, the time is written as that clock has it. clock and noLine are for the gate, which plays both phones in Node. */
+const ONLINE_LATE_MS=2000,ONLINE_ASLEEP_MS=3000,ONLINE_WAIT_MS=4000;
+function onlineHand(clock,noLine){
+  const now=clock||(()=>Date.now()),dead=noLine||ctOffline,len=(og)=>(og.moves||[]).length,turn=(n)=>n%2?'b':'w';
+  /* K: the game (id) and the position this phone knows (g: which rematch, n: how many moves); me: my color; had: when the server had that position, from: when my clock started; sent: when I tapped a
+     move the server does not have yet; left: my clock after my last move; gone: how much of the 15 seconds is used up; awake: the last moment this page ran and had a line (0: the game was opened just
+     now), hole: the last stretch it did not; ahead: how far the other's clock is seen to be ahead; at: the record's moveAt; over: what the position ends the game with; done: the game had its result */
+  let K=null,wait=0;
+  const behind=(og)=>K.n===len(og)+1&&turn(K.n-1)===K.me;   // this copy of the record does not have my last move yet
+  const holds=(og)=>!!K&&K.id===String(og.id||og.code)&&K.g===(og.rematches||0)&&(K.n===len(og)||behind(og));
+  const mine=(og)=>Math.min((og.clk||{})[K.me]||0,K.left!=null?K.left:Infinity),free=(k)=>Math.max(0,FLAG_GRACE_MS-k.gone);
+  const H={
+    // a game this page has been waiting for (Quick match found it): it is not one that was opened later. How long ago it began, the time in its record says
+    begin(id){K={id:String(id),g:-1,n:-1,awake:1,hole:null,gone:0,left:null,sent:null,ahead:0};},
+    // the record, as this phone has just heard it
+    hear(og,me,C){const t=now(),g=og.rematches||0,n=len(og),id=String(og.id||og.code);
+      if(!K||K.id!==id){H.begin(id);K.awake=0;}
+      K.me=me;if(og.status==='waiting'){K.awake=t;return;}
+      const again=!!K.done&&og.result==null;   // another game under the same name: an older app's rematch has no number
+      if(!again&&holds(og)){K.done=og.result!=null;if(K.n===n&&K.sent==null&&og.moveAt!==K.at){K.at=og.moveAt;if(turn(n)!==me)K.had=og.hadAt!=null?og.hadAt:t;}return;}   // the time of a late move, or of a late start, put right
+      if(!again&&(g<K.g||g===K.g&&n<K.n))return;   // an older copy
+      const on=!again&&K.g===g,ago=(x)=>Math.max(0,t-(x||t));
+      const slept=t-K.awake>ONLINE_ASLEEP_MS?K.awake:(K.hole&&t-K.hole[1]<FLAG_GRACE_MS?K.hole[0]:null);
+      // how long the server has had this position: its own word (hadAt); else, of a game opened just now, or after this phone slept or had no line, what the time of the tap says
+      const late=og.hadAt!=null?ago(og.hadAt):!K.awake?ago(og.moveAt):slept!=null?Math.min(ago(slept),ago(og.moveAt)):0;
+      // the first he is shown of a game that began while this page slept
+      const first=!on&&n<2&&!!K.awake&&turn(n)===me&&late>ONLINE_LATE_MS&&og.result==null&&onlineClocked(og);
+      // a page that opens a running game has nothing of the 15 seconds left: closing the app and opening it again brings no time
+      const gone=on?K.gone:K.awake||(!n&&late<ONLINE_ASLEEP_MS)?0:FLAG_GRACE_MS,give=!first&&turn(n)===me?Math.min(late,FLAG_GRACE_MS-gone):0,had=first?t:t-late;
+      const ahead=n&&turn(n-1)!==me&&og.moveAt?Math.max(K.ahead,og.moveAt-t):K.ahead;
+      K={...K,g,n,ahead,gone:gone+give,left:on?K.left:null,sent:null,had,from:had+give,at:og.moveAt,over:undefined,done:og.result!=null,awake:t,hole:null};
+      if(first&&C&&C.gameLate)Promise.resolve(C.gameLate(og.id,og.moveAt,me)).catch(()=>{});},
+    // what the clock of a color has left, for the screen and for a tap; it can be under nothing
+    left(og,col,at){const t=at!=null?at:now(),all=(og.clk||{})[col]||0,ran=(x)=>Math.max(0,t-x);
+      if(!holds(og))return all-(turn(len(og))===col?t-(og.moveAt||t):0);
+      if(col!==K.me)return turn(K.n)===col&&K.had!=null?all-ran(K.had):all;   // his starts when the server has my move
+      if(turn(K.n)===col)return mine(og)-ran(K.from);
+      return mine(og)-(K.sent!=null?Math.max(0,ran(K.sent)-free(K)):0);},   // and mine goes on while my move waits here
+    busy:(og)=>holds(og)&&K.sent!=null&&behind(og),   // a move of mine is on its way, and this copy of the record does not have it
+    // my move goes out
+    send(C,og,push){const t=now(),was=K,k={...K,g:og.rematches||0,n:len(push),left:push.clk?push.clk[K.me]:null,sent:t,had:null,over:undefined,done:false};
+      k.at=push.moveAt=t+Math.max(0,K.ahead);K=k;
+      return Promise.resolve(C.gamePush(og.id,push,onlineAt(og))).then((r)=>{const a=now(),long=a-t,give=k.left==null?0:Math.min(long,free(k)),left=k.left==null?null:Math.max(1,k.left-(long-give));
+          if(K===k)K={...k,sent:null,had:a,gone:k.gone+give,left};
+          if(long>ONLINE_LATE_MS&&push.result==null&&C.gameLate)Promise.resolve(C.gameLate(og.id,push.moveAt,k.me,left)).catch(()=>{});
+          return r;},(e)=>{if(K===k)K={...was,awake:k.awake,hole:k.hole};throw e;});},
+    // the loser's time has run out and the other claims it; null while there is time left
+    claim(C,og,board){const side=turn(len(og));return onlineClocked(og)&&H.left(og,side)<=0?C.gamePush(og.id,onlineFlagEnd(board,side),onlineAt(og)):null;},
+    /* once a second, whatever screen he is on: a flag that fell 15 seconds ago, or a position that ends the game with no result beside it (its phone was gone before it could write one), ends the
+       game. posOf: the position of the record. Answers true while a move of mine has been waiting for the line for some seconds */
+    look(C,og,posOf){const t=now();if(K&&!dead()){if(K.awake&&t-K.awake>ONLINE_ASLEEP_MS)K.hole=[K.awake,t];K.awake=t;}
+      if(!C||og.result!=null||og.status!=='active'||!holds(og))return false;
+      if(K.sent!=null)return t-K.sent>ONLINE_WAIT_MS;
+      if(behind(og)||t<wait)return false;
+      if(K.over===undefined){const g=posOf(og);K.over=g?onlineOver(g):null;}
+      const side=turn(K.n),fell=!K.over&&onlineClocked(og)&&t-K.had-(side===K.me?mine(og):og.clk[side]||0)>=FLAG_GRACE_MS;
+      const d=K.over||(fell?Object.assign(onlineFlagEnd(posOf(og).board,side),{autoEnded:true}):null);
+      if(d){wait=t+30000;const then=()=>{wait=now()+5000;};Promise.resolve(C.gamePush(og.id,d,onlineAt(og))).then(then,then);}
+      return false;}};
+  return H;}
+/* AO-4 (the final read): THE PAIRINGS OF A TOURNAMENT, as its host's phone draws them when he starts it: rounds of pairs of account IDs, null for a bye. Round robin has all its rounds, the knockout and the
+   Swiss their first. "Start tournament now" had never started one: a list of rounds of pairs is lists inside lists, which Firestore does not store, and the SDK refused the write each time. They go as one text
+   (rounds) now. Its name is new because the live app reads `schedule` as a list and would stop on a text; that app shows a started tournament without its pairings. */
+const tourDraw=(format,players)=>{const ids=players.slice();
+  if(format==='roundrobin'){if(ids.length%2)ids.push(null);const n=ids.length,rounds=[];let arr=ids.slice();for(let r=0;r<n-1;r++){const pairs=[];for(let i=0;i<n/2;i++){const p1=arr[i],p2=arr[n-1-i];if(p1!=null&&p2!=null)pairs.push([p1,p2]);}rounds.push(pairs);const rest=arr.slice(1);rest.unshift(rest.pop());arr=[arr[0]].concat(rest);}return rounds;}
+  if(format==='knockout'){let size=1;while(size<ids.length)size*=2;while(ids.length<size)ids.push(null);const r=[];for(let i=0;i<size/2;i++)r.push([ids[i],ids[size-1-i]]);return [r];}
+  const h=Math.ceil(ids.length/2),r=[];for(let i=0;i<h;i++)r.push([ids[i],h+i<ids.length?ids[h+i]:null]);return [r];};
+const tourRounds=(t)=>{try{const a=JSON.parse(t.rounds||'[]');return Array.isArray(a)?a.filter(r=>Array.isArray(r)).map(r=>r.filter(p=>Array.isArray(p)&&p.length===2)):[];}catch(e){return [];}};
 // the same in the line above the board, which has two short lines: 'has only a king and bishop' was cut there at 320 wide (gate 449, 23 Dec 2026). The card says what is left.
 const flagDrawLine=(who)=>'Time ran out, but '+who+' cannot mate';
 // #547 item (106): a position neither side can mate in is a draw by INSUFFICIENT MATERIAL - K v K, K + one minor v K, and any
@@ -1488,7 +1595,7 @@ function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
 const appleOn=()=>{try{return !!(window.CTCloud&&window.CTCloud.appleSignIn===true);}catch(e){return false;}};
 const APPLE_LOGO='./siwa-logo-black.svg';   // Apple's own file (Apple Design Resources, "Logo - Sign in with Apple", the black logo for a button with a title), unchanged. Not in the repository yet; the switch stays off until it is.
 const APPLE_H=44,APPLE_FONT=Math.round(APPLE_H*0.43),APPLE_GAP=10,SIGN_FONT='-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif';
-const AppleButton=({on,title,busy,ct})=>(<button type="button" data-ct={ct||'signin-apple'} onClick={on} aria-busy={busy?'true':undefined} style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',minWidth:140,height:APPLE_H,boxSizing:'border-box',margin:0,padding:0,borderRadius:12,border:'1px solid rgba(255,255,255,.18)',background:'#fff',color:'#000',cursor:'pointer',fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1,letterSpacing:0,opacity:busy?.6:1,overflow:'hidden'}}>
+const AppleButton=({on,title,busy,ct})=>(<button type="button" data-ct={ct||'signin-apple'} onClick={on} aria-busy={busy?'true':undefined} style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',minWidth:140,height:APPLE_H,boxSizing:'border-box',margin:0,padding:0,borderRadius:12,border:'none' /* the logo is as tall as the button: the one point of white on white that stood here took two from it (gate 521 TC-WB8m read 42 of 44) */,background:'#fff',color:'#000',cursor:'pointer',fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1,letterSpacing:0,opacity:busy?.6:1,overflow:'hidden'}}>
   <img src={APPLE_LOGO} alt="" aria-hidden="true" draggable={false} style={{height:'100%',width:'auto',flex:'none',display:'block'}}/><span style={{whiteSpace:'nowrap'}}>{title||'Sign in with Apple'}</span></button>);
 /* Apple lets a person hide the email: the app then gets an address of Apple's own that passes mail on. It is nobody's to read, so the account sheet says what it is. */
 const acctBy=(u)=>((u&&u.ways)||[]).indexOf('apple.com')>=0?'Apple':'Google';   // who confirms that it is him when the account is deleted (index.html _deleteAccount)
@@ -6808,6 +6915,12 @@ function pgnSans(pgn,max){
    version, which looked at every move of a position to find the one that was played, took 10 to 17 in the same minutes (LS40, 24 Dec 2026) - so a game is played out once (gamesLook
    keeps it) and a caller with a screen to keep smooth plays the rows out a few milliseconds at a time (gamesWarm) before it asks. */
 function gamesRow(g,k,side,res,openings){return {k,side,res,at:+(g&&g.date)||0,sans:pgnSans(g&&g.pgn,40),get op(){const l=gameLesson(this,openings);return l?l.name:null;}};}
+/* ANOTHER GAME THAN CHESS IS NO GAME OF HIS HERE (the final read, 24 Dec 2026): twelve lost games of King of the Hill made a trouble spot in the Italian. Lichess names the kind in the text of every game
+   ([Variant "Standard"] is chess); of Chess.com's the event's name says it, or how the game was lost, and from now on what the site itself calls it (rules, fetchChessCom). A game from a set-up position
+   has a [FEN] and is left out by that (myRow). */
+const gamesChess=(g)=>{const t=String((g&&g.pgn)||''),v=/\[\s*Variant\s+"\s*([^"]*?)\s*"/i.exec(t),kind=v?v[1]:'';if((g&&g.rules&&g.rules!=='chess')||/^(kingofthehill|threecheck|bughousepartnerlose)$/.test((g&&g.wr)||''))return false;
+  return kind?/^(standard|chess|normal)$/i.test(kind):!/\[\s*Event\s+"[^"]*(king of the hill|(three|3)[ -]?check|crazyhouse|bughouse|antichess|chess ?960)/i.test(t);};
+const ccKind=(g)=>g&&g.rules&&g.rules!=='chess'?{rules:String(g.rules)}:null;   // kept with a stored game of Chess.com's where it is not chess
 const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move
 const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
 const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
@@ -7045,7 +7158,7 @@ function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(
      ask for the same move and SPOT_SAME of them at the most do in all, and no more than SPOT_ONE are from one game, as long as there are others; the rest follow in the same order.
      had(position): he has been through it, so it comes after the ones he has not.
    spotProve(p,rows,deep) looks at one of them deeper. The right move is the engine's there. A position where nothing he played was SPOT_MISS or more under it is no slip after all and leaves
-     the practice (false); null: the engine gave no answer.
+     the practice (false); null: the engine gave no answer. known: he has practiced it before and it waits for its day (wake, in the app), so what his games did there is not asked again.
    spotRun(c,rows,deep) plays it on and answers the card he practices, a puzzle of one move or more: sol, his moves; reply, what the other side plays after each - what the players he met
      played in that position (rows), the most common first, and from says in how many of his games; else the engine's best, from 0 - and with each move of his also, the second move where it is
      within SPOT_NEAR of the best (0.3: right too), only, that no other move is, and cps, what the best is worth. SPOT_REPLIES replies at the most. After a reply of the engine's he is asked
@@ -7068,12 +7181,12 @@ function spotDeal(rows,reads,openings,had,c){const R=(rows||[]).slice(0,SPOT_REA
   for(;;){const last=out.length?out[out.length-1].san:'',ok=(p)=>!out.includes(p)&&(n[p.san]||0)<SPOT_SAME&&(g[p.at[0][0]]||0)<SPOT_ONE,f=A.find(ok),p=f&&(A.find(x=>ok(x)&&x.san!==last&&old(x)===old(f))||f);if(!p)break;
     out.push(p);n[p.san]=(n[p.san]||0)+1;g[p.at[0][0]]=(g[p.at[0][0]]||0)+1;}
   return out.concat(A.filter(p=>!out.includes(p)));}
-async function spotProve(p,rows,deep){const g=fromFEN(spotFen(p.fen)),side=g.turn,v=await deep(toFEN(g));if(!v)return null;const bm=v.best&&uciToMove(g,v.best);if(!bm)return false;let slip=false,last=null;const did=[];
+async function spotProve(p,rows,deep,known){const g=fromFEN(spotFen(p.fen)),side=g.turn,v=await deep(toFEN(g));if(!v)return null;const bm=v.best&&uciToMove(g,v.best);if(!bm)return false;let slip=false,last=null;const did=[];
   for(const [k,i] of p.at){const r=(rows||[]).find(x=>x.k===k),s=r&&r.sans[i]?cleanSAN(r.sans[i]):'';if(!s)continue;
     if(!last&&i>0){const L=loadSANs(r.sans.slice(0,i)),y=L.plies[i-1];if(y)last=[_mvUci(y.move),L.positions[i-1].board[y.move.tr][y.move.tc]?1:0];}   // the move that led here, and whether it took something
-    if(did.includes(s))continue;did.push(s);const m=findMoveBySAN(g,s);if(!m||_mvUci(m)===v.best)continue;const g2=makeMove(g,m),st=getStatus(g2);let is=st==='checkmate'?1000:st==='stalemate'?0:null;
+    if(known||did.includes(s))continue;did.push(s);const m=findMoveBySAN(g,s);if(!m||_mvUci(m)===v.best)continue;const g2=makeMove(g,m),st=getStatus(g2);let is=st==='checkmate'?1000:st==='stalemate'?0:null;
     if(is===null){const z=await deep(toFEN(g2));if(!z)return null;is=spotHis(z.cp,side);}if(spotHis(v.cp,side)-is>=SPOT_MISS)slip=true;}
-  if(!slip)return false;const san=spotSan(g,bm);return {fen:p.fen,uci:v.best,san,at:p.at,missed:san===p.san?p.missed:p.at.length,last,v};}
+  if(!slip&&!known)return false;const san=spotSan(g,bm);return {fen:p.fen,uci:v.best,san,at:p.at,missed:san===p.san?p.missed:p.at.length,last,v};}
 // what the players he met played in this position (rows: his games with this colour), the most common first, with the games it was played in; null where none of them came here
 function spotReply(rows,g){const p=gamesPos(g),by={};for(const r of rows||[]){const i=gamesLook(r).all.indexOf(p);if(i<0||i+1>=r.sans.length)continue;const s=cleanSAN(r.sans[i+1]);(by[s]||(by[s]=[])).push(r.k);}
   const s=Object.keys(by).filter(x=>findMoveBySAN(g,x)).sort((a,b)=>(by[b].length-by[a].length)||(a<b?-1:1))[0];return s?{san:s,keys:by[s]}:null;}
@@ -7316,6 +7429,7 @@ const TRY_DEEP=18;      // the start and the slip are looked at this deep, two m
 const TRY_SOON=2500;    // Hint and Show give the deep look at the very board he is on so long, in thousandths of a second, and then ask for themselves,
 const TRY_PATIENT=6000; // again and again for so long, before they say that the engine did not answer
 const tryKey=(f)=>String(f).split(' ').slice(0,4).join(' ');
+const TRY_MUTE='The chess engine did not answer. Try that again. If it still does not, close the app and open it once more.',TRY_MUTE0=TRY_MUTE.replace('Try that again','Try again');   // his move is back in his hand: a win or an ending played again (awayTurn), and a trouble spot's move that only the engine can judge (spotJudge)
 const tryId=(e)=>{const k=tryKey(e.fen);return e.side&&e.side!==k.split(' ')[1]?k+' '+e.side:k;};   // what a card is known by: its position, and his color where the other side begins in it
 function tryDraw(P){const g=P[P.length-1];if(getStatus(g)==='stalemate')return 'stalemate';if(insufficientMaterial(g.board))return 'material';if(deadPosition(g))return 'dead';
   const k=repKey(g);if(P.filter(x=>repKey(x)===k).length>=3)return 'repetition';let quiet=0;for(let i=(g.history||[]).length-1;i>=0;i--){const s=String(g.history[i].san||'');if(/x/.test(s)||/^[a-h]/.test(s))break;quiet++;}return quiet>=100?'fifty':'';}
@@ -7394,15 +7508,16 @@ function tryLost(end,san,ago,why,kind){if(end.k==='drawn')return {head:'\u2717 N
 function trySlip(e,kind){const s=kind==='endings'?(e.slips||[])[0]:null,g=fromFEN(spotFen(s?s.fen:e.fen)),san=s?s.san:kind!=='endings'&&e.how==='slip'?e.played:'',mv=san?findMoveBySAN(g,san):null;return {g,mv,post:mv?makeMove(g,mv):null,lead:s?s.lead:e.lead,san:mv?spotSan(g,mv):'',best:s?s.best:e.best};}
 function tryTold(e,kind,end,F,first,n,N){const x=trySlip(e,kind),at=F&&F.at,u=(at&&at.best)||x.best,bm=u?uciToMove(x.g,u):null,why=x.mv&&at&&F.out?tryWhy(x.g,x.mv,at,F.out):'',cap=(t)=>t.charAt(0).toUpperCase()+t.slice(1);
   if(kind!=='endings'){const bs=bm?spotSan(x.g,bm):'',idea=bm?tryIdea(x.g,bm,at,Math.floor(e.ply/2)+1):'';let a=!bs?'':first&&first!==bs?'The best first move was '+bs+(idea?': it '+idea:'')+'.':idea?bs+' '+idea+'.':'The move to find was '+bs+'.';
-    const h='Won. '+a,more=why&&x.san!==bs?'In your game you played '+x.san+'. It '+why+'.':'';return {...(h.length<=TRY_HEAD?{head:h.trim(),a:more}:{head:'Won.',a:a+(more?' '+more:'')}),z:n+' of '+N+' won so far'};}
-  const o={head:end.by==='before'?'You have done this one.':end.k==='won'?'Won this time.':end.by==='moves'?'Held this time.':'Held this time: a draw.',z:n+' of '+N+' done so far'},how=end.k==='held'?TRY_DRAW[end.by]||'':'';if(!x.mv||!F)return {...o,a:how};
+    const h='Won. '+a,more=why&&x.san!==bs?'In your game you played '+x.san+'. It '+why+'.':'';return {...(h.length<=TRY_HEAD?{head:h.trim(),a:more}:{head:'Won.',a:a+(more?' '+more:'')}),z:N?n+' of '+N+' won so far':''/* a closer look has taken them all out */};}
+  const o={head:end.by==='before'?'You have done this one.':end.k==='won'?'Won this time.':end.by==='moves'?'Held this time.':'Held this time: a draw.',z:N?n+' of '+N+' done so far':''},how=end.k==='held'?TRY_DRAW[end.by]||'':'';if(!x.mv||!F)return {...o,a:how};
   return {...o,a:'In your game it slipped here. You '+tryDid(x.g,x.mv).did+'.'+(why?' It '+why+'.':'')+(bm?' '+cap(tryDid(x.g,bm).way)+(x.lead>=1.5?' keeps you ahead.':x.lead>-1.5?' keeps it close.':' is better.'):''),g:x.g,arrows:[{from:[x.mv.fr,x.mv.fc],to:[x.mv.tr,x.mv.tc],color:TRY_RED}].concat(bm?[{from:[bm.fr,bm.fc],to:[bm.tr,bm.tc],color:TRY_GREEN}]:[]).sort((p,q)=>tryLong(q)-tryLong(p))};}
 const TRY_RED='#d0393e',TRY_GREEN='#2fa866';   // the two arrows of the picture on question 317
 const tryLong=(a)=>Math.max(Math.abs(a.to[0]-a.from[0]),Math.abs(a.to[1]-a.from[1]));   // where both go the same way the shorter one is drawn last, on top
 /* THE WORDS AROUND IT. tryDoor, beside Win them now and Play them again; tryNone, what those say when nothing is left today; tryEndTxt, the card after the last one (tight: one line, a short phone). */
 const tryDoor=(Q,kind)=>{const wins=kind!=='endings',d=Q.done.filter(Boolean).length;return Q.k==='due'?Q.keys.length+' due today':Q.k==='on'?d+' of '+Q.keys.length+(wins?' won':' done'):Q.k==='none'&&Q.all?(wins?'All won':'All done'):'';};
 const tryNone=(Q,kind)=>!Q.all?(kind==='endings'?'There is no level ending to play again yet.':'There is no win to play again yet.'):(kind==='endings'?'You have played them all again.':'You have won them all.')+(Q.wait?' '+(Q.wait===1?'One comes':Q.wait+' come')+' back in a few days.':' New ones come with your games.');
-function tryEndTxt(d,tight){const v=d.kind==='endings'?'held':'won',got=d.fixed>0,pop=got?'\u{1F389} ':'',left=d.n-d.fixed;if(tight)return pop+(d.n===1?(got?'You '+v+' it':'Not this time'):'You '+v+' '+d.fixed+' of '+d.n);
+function tryEndTxt(d,tight){if(!d.n){/* a closer look has taken out every one he was dealt (of) */const w=d.kind!=='endings';return tight?(w?'No win after all':'Not level after all'):d.of>1?'None of those was '+(w?'a win':'level')+' after all.':w?'That was no win after all.':'That ending was not level after all.';}
+  const v=d.kind==='endings'?'held':'won',got=d.fixed>0,pop=got?'\u{1F389} ':'',left=d.n-d.fixed;if(tight)return pop+(d.n===1?(got?'You '+v+' it':'Not this time'):'You '+v+' '+d.fixed+' of '+d.n);
   return pop+(d.n===1?(got?'That was the only one, and you '+v+' it.':'That was the only one: not this time.'):!got?'None of these '+d.n+' is '+v+' yet.':left?'You '+v+' '+d.fixed+' of these '+d.n+'.':"That's all "+d.n+': you '+v+' every one.')+(!(d.back>0)?'':' '+(d.n===1?'It comes':d.back===1?'One of them comes':d.back+' of them come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');}
 /* batch 18 DR20 (jobs/the-moves-made-too-fast-are-counted-and-practiced-2026-12-24; US-R433; question 318, his yes of 1:18pm ET on 24 Dec 2026): THE MOVES HE MADE TOO FAST, read off the clock in his
    games. Pure from here to fastAsk: no store, no screen, and the engine only through a function the caller hands in (ask, as spotRead's).
@@ -7825,7 +7940,7 @@ function corrDeadline(g){if(!g||!g.tc||g.tc.kind!=='corr')return 0;return (g.mov
 const CORRESPONDENCE=[{label:'1 day',days:1},{label:'3 day',days:3},{label:'5 day',days:5},{label:'30 day',days:30}];
 /* #471: the placement field of the standard opening array, derived from the app's own initGame() rather than
    typed out, so it cannot drift from initBoard(). Used by the one predicate in guardReset. */
-const START_PLACEMENT=toFEN(initGame()).split(' ')[0];
+const START_PLACEMENT=toFEN(initGame()).split(' ')[0];const boardOf=(g)=>toFEN(g).split(' ')[0];   /* the 64 squares, as he sees them */
 function gameAfterLine(line){let g=initGame();for(const s of line){const mv=findMoveBySAN(g,s);if(!mv)break;g=makeMove(g,mv);}return g;}
 // Position + last move after the first `ply` moves of a line (drives the auto-demo)
 function demoState(line,ply,startFEN){let g=startFEN?fromFEN(startFEN):initGame(),last=null;for(let i=0;i<ply&&i<line.length;i++){const mv=findMoveBySAN(g,line[i]);if(!mv)break;last=mv;g=makeMove(g,mv);}return{game:g,last};}
@@ -9309,6 +9424,12 @@ const TOP_Y=2;
    change by a pixel. What a sheet cannot say - what stands above the card, Review's own top row - is padUp in the code. Gate 591, US-R406.
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 const PAD_UP_W=600,PAD_ROW=52,PAD_GUT=4,PAD_CARD_GAP=6;
+/* LY37, his A on question 324 (Thu 24 Dec 2026, way 2 of claude/agents/shots/557-question-short-ipads.png): WHERE THE CARD OF TACTICS AND STRATEGY HAS NO ROOM FOR THE ROW OF ITS TWO TABS - the shorter iPads,
+   810x1080 and 768x1024, whose card is 102 and 88 tall over the whole board (82 and 68 from the Home Screen) - THE TWO TABS STAND IN THE TOP ROW IN PLACE OF THE TITLE, the one he is in lit, on both pages at
+   the same place. The row was half cut or out of sight on every idea there, and at 768x1024 the last line of 13 of the 18 lessons was cut too. The card keeps its whole height for the words, its lines a little
+   closer (1.2), at the largest type of 15 to 18 that shows them all. PAD_PAIR: the least card that has a row for them: its first line, two lines beside the button, the row, and the space round them. A card
+   under PAD_LOW (768x1024 from the Home Screen: 68) takes the 6 points over it as well, and one whose words do not fit at 15 draws its lines at 17 with its edge closer: four lines need 74 there. */
+const PAD_PAIR=124,PAD_LOW=78;
 /* batch 18, the 13-inch iPad's endless draw (found by B3 on Puzzles at 1032x1376, Thu 24 Dec 2026): THE FREE ROOM OF A PAGE WITH A BOARD IS SHARED IN ONE SUM. The room above the board (what
    puts its top at BOARD_AT) and, on an upright iPad, the rows under it (44, up to PAD_ROW) live on the same spare points, and LY37 let each take them off the same reading. Where there was
    not enough for both - 16 points for Puzzles, the drills and a lesson, so wherever the page's height less its width and its insets is under about 350: 768x1024, 810x1080, 1024x1366,
@@ -9357,6 +9478,8 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="tactics-idea"]>*,'+U+'[data-ct="tactics-strat-text"]>*{flex:0 0 auto}',
   ct('tactics-head')+'{order:2;margin:7px 0 0!important;font-size:14px}',
   U+'[data-ct="tactics-head"]>span:empty{display:none}',
+  U+'[data-ct="tactics-above"][data-pair="top"]>:is([data-ct="tactics-idea"],[data-ct="tactics-strat-text"]){line-height:var(--plh,1.2)!important;padding:var(--ppad,5px) 14px!important}',
+  U+'[data-ct="tactics-above"][data-pair="top"]>[data-ct="tactics-strat-text"]>div:first-child{margin-bottom:var(--pgap,2px)!important}',
   /* a player's bar: the name in the middle of the bar, the pieces taken beside it on the same line, so a capture never moves the name */
   U+'[data-pcol="1"]{display:flex;align-items:center;gap:12px}',
   U+'[data-pcol="1"]>div:first-child{flex:0 1 auto}',
@@ -10992,7 +11115,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   const LB=land?sideBoardOf(lvp.w,lvp.h):0;   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29): a board screen draws no tab bar, so no rail is reserved */
   const tlRef=useRef(null);const [tlW,setTlW]=useState(0);useLayoutEffect(()=>{if(!land)return;const w=tlRef.current?Math.round(tlRef.current.clientWidth):0;if(w&&w!==tlW)setTlW(w);});   /* batch 18 LY30: the page's own width with both side strips off it, which the script cannot read from the window */
   const [tflip,setTflip]=useState(false);   /* batch 17 LY20 (his q6 = Desk 202 A): the Tactics row ends with Flip */
-  const [footH,setFootH]=useState(0);/* TS11: the room left under the count row (see fit) */const belowRef=useRef(null);const [belowH,setBelowH]=useState(0);const upRef=useRef(null);const [upH,setUpH]=useState(0);   /* #555 B2 one board height: upH is the card box's room ABOVE the board */
+  const [footH,setFootH]=useState(0);/* TS11: the room left under the count row (see fit) */const belowRef=useRef(null);const [belowH,setBelowH]=useState(0);const upRef=useRef(null);const [upH,setUpH]=useState(0);const [upLow,setUpLow]=useState(false);/* LY37: see PAD_LOW */   /* #555 B2 one board height: upH is the card box's room ABOVE the board */
   const stratRef=useRef(null);const [stratMore,setStratMore]=useState(false);const stratCheck=()=>{const el=stratRef.current;setStratMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P2: the strategy text fades at its foot too
   const hintRef=useRef(null);const [hintMore,setHintMore]=useState(false);const hintCheck=()=>{const el=hintRef.current;setHintMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P1: the hint fades at its foot while there is more
   const ansRef=useRef(null);const [ansMore,setAnsMore]=useState(false);const ansCheck=()=>{const el=ansRef.current;setAnsMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 a26: the answer box fades at its foot while there is more to read, as the idea box does
@@ -11110,7 +11233,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
          lines (TT_BELOW.phone less the row); the board keeps the size above (the same room is counted), and what is left is the foot under
          the row. av2 is counted from the board's top with no box above it, so the room is av2 - c2 - the row. */
       const up=upRef.current,barEl=up&&up.parentElement&&up.parentElement.querySelector('[data-ct="tactics-bar"]');
-      if(up&&barEl){const sc=root?root.scrollTop:0;const upTop=up.getBoundingClientRect().top+sc;
+      if(up&&barEl){const sc=root?root.scrollTop:0;const upTop=up.getBoundingClientRect().top+sc+(padU?6-(parseFloat(getComputedStyle(up).marginTop)||0):0) /* counted from under the 6 over the card, whether it has taken them (PAD_LOW) or not */;
         /* LY33's red (gate 493 TC-LY33e, Thu 24 Dec 2026; his rule that the board never jumps): THE ROWS END WHERE PUZZLES' AND A LESSON'S END. The 6 in av2 was the gap
            over the tab bar. A page with a board has drawn no tab bar since #555, and Puzzles and a lesson keep only the column's own 8 under their two rows; this page still
            kept 14, so wherever the screen's height decides, its board stood 6 higher than theirs: 132 against Puzzles' 138 at 320x568, and 224 against the lesson's 226.13 on
@@ -11124,7 +11247,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone-ln-_cr));setCap(c3);   /* so the board is the size it was */
         const want=Math.floor(BOARD_AT-6-(upTop-sc));   /* the box, then 6, then the board at the target - batch 17 LY19: 226 from the top of the page (the screen's top in the Home Screen app), not from the top bar, which sits under the status bar there */
         const minUp=TT_BELOW.phone-ACT_H-8-10+ln,maxUp=R-c3-6-8-ACT_H-_cr;
-        const _u=Math.max(minUp,Math.min(want,maxUp));setUpH(_u);const _rh=padU?padRowOf(maxUp-_u):44;setRowPx(_rh);   /* LY37: on an upright iPad the two rows take what is left under the board first, 52 at most; the board does not move for them */
+        const _u=Math.max(minUp,Math.min(want,maxUp)),_lw=padU&&!nf&&_u<PAD_LOW;setUpLow(_lw);setUpH(_u+(_lw?6:0));const _rh=padU?padRowOf(maxUp-_u):44;setRowPx(_rh);   /* LY37: on an upright iPad the two rows take what is left under the board first, 52 at most; the board does not move for them */
         /* TS11: the room left under the count row, down to the home bar's strip and the page's own 8. From the Home Screen icon the app paints his whole screen (812) while the window still says 761
            (index.html's __ctFullH): those 51 are at the foot, under the rows, so they count here - 70 there against 19 in a browser tab. The board's own sums do not need them. */
         setFootH(Math.max(0,maxUp-_u-2*(_rh-44)+((window.__ctFullH>0)?Math.max(0,Math.round(window.__ctFullH-window.innerHeight)):0)));setBelowH(0);return;}
@@ -11153,14 +11276,15 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   /* LY37: ON AN UPRIGHT IPAD THE CARD'S WORDS ARE AS LARGE AS ITS ROOM LETS THEM BE - 20 at most (a lesson of Strategy 18), 15 at least, a point at a time, before paint and before the fold below
      reads the box. The room is the 168 between the top row and the board at 226, and 90 at 768x1024, where the board starts higher. */
   useLayoutEffect(()=>{if(!padU)return;const box=tab==='strategy'?stratRef.current:ideaRef.current,host=upRef.current;if(!box||!host)return;let k=tab==='strategy'?18:20;
-    for(;;k--){host.style.setProperty('--tfs',k+'px');if(k<=15||box.scrollHeight<=box.clientHeight+1)break;}if(k!==tfs)setTfs(k);},[padU,tab,mi,si,upH,sel,solved,shown,leg,foldTick]);
+    const P=host.getAttribute('data-pair')==='top',lay=(l,p,g)=>{if(P)for(const [n,v] of [['--plh',l],['--ppad',p+'px'],['--pgap',g+'px']])host.style.setProperty(n,v);},fits=()=>box.scrollHeight<=box.clientHeight+1;lay('1.2',5,2);
+    for(;;k--){host.style.setProperty('--tfs',k+'px');if(k<=15||fits())break;}if(P&&!fits()){lay('1.2',3,2);if(!fits())lay('1.134',1.5,1);}if(k!==tfs)setTfs(k);if(tab==='strategy')stratCheck();/* the fade was read before the type shrank: it stayed on a card that hides nothing */},[padU,tab,mi,si,upH,sel,solved,shown,leg,foldTick]);
   useEffect(()=>{let ok=true;const f=()=>{if(ok)setFoldTick(t=>t+1);};window.addEventListener('resize',f);try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);}catch(e){}return()=>{ok=false;window.removeEventListener('resize',f);};},[]);
   useEffect(()=>{setTaskOpen(false);},[mi,tab,showHint,sel,solved,shown,wrong]);
   /* TS9: the Strategy card on a phone is folded the same way, upright and sideways: its two parts are the eyes line and the lesson, which is always ONE line here
      (data-one: it draws its own dots at the end) with the tap at its end. Where a short phone has no room for that line under the eyes line, the tap ends the eyes
      line (its whole lines that fit), and the bubble then starts with the eyes line, so nothing is out of reach (all: whether the card shows both). */
   useLayoutEffect(()=>{const st=tab==='strategy',box=st?stratRef.current:ideaRef.current,tk=st?box:taskRef.current;
-    const els=!tk?[]:st?[...tk.children].filter(e=>e.getAttribute('data-ct')!=='tactics-head'):[...tk.children],one=e=>e.hasAttribute('data-one');
+    const els=!tk?[]:[...tk.children].filter(e=>e.getAttribute('data-ct')!==(st?'tactics-head':'tactics-level')),one=e=>e.hasAttribute('data-one');
     if(tk){tk.querySelectorAll('[data-tt-more-room]').forEach(x=>x.remove());for(const e of els){e.style.maxHeight='';if(!one(e))e.style.overflow='';}}
     const off=()=>{setTaskFold(p=>p?null:p);ideaCheck();};
     if(!box||!els.length||!_bar||(st?!stPh:land)){off();return;}
@@ -11306,7 +11430,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     /* #555 B2 job 3 (b), his q4 (Desk 152 A, 9 Dec 2026): upright, the card's header holds the Tactics/Strategy switch (it left the top row,
        which is now Back, Previous, 'Motif N of 13' over the motif's name, Next, Menu, as the drills have it); Tactics keeps its level chip */
     const _tight=land&&(Math.min(520,lvp.w-LB-12-16)<300);   /* batch 18 TS3: a sideways column under 300 (568x320: 236) - the chips' sides 7, not 10, so Tactics, Strategy and the level fit the card's first line */
-    const _swB=(k,lbl)=>(<button key={k} type="button" data-ct={'tactics-tab-'+k} className="ct-hit44" aria-pressed={tab===k} onClick={()=>setTab(k)} style={{height:28,padding:_tight?'0 7px':'0 10px',boxSizing:'border-box',borderRadius:14,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:13.5,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>{lbl}</button>);
+    const pairTop=padU&&!tFold&&upH>0&&upH<PAD_PAIR;   /* the two tabs in the top row: see PAD_PAIR. Not where Previous, the count and Next stand there (tFold: a low window) */
+    const _swB=(k,lbl)=>(<button key={k} type="button" data-ct={'tactics-tab-'+k} className="ct-hit44" aria-pressed={tab===k} onClick={()=>setTab(k)} style={{height:pairTop?38:28,padding:pairTop?'0 20px':_tight?'0 7px':'0 10px',boxSizing:'border-box',borderRadius:pairTop?19:14,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:pairTop?17:13.5,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>{lbl}</button>);
     const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{position:'relative',zIndex:1 /* batch 18 LY31: the tabs' 44 tap area reaches over the first lines of the text under them, which paints after them when it fades (a mask) */,display:'flex',alignItems:'center',gap:(vwT<=300?4:6),marginBottom:_tb?3:4 /* a short box: see _tb */,...(_tight?{flexWrap:'wrap',rowGap:4,flexShrink:0}:null) /* batch 18 TS3: in a sideways column under 300 a long level ('Medium', 74 wide) takes the line under the switch, at the right, rather than run past the card */,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={{..._chip,...(_tight?{padding:'2px 7px',marginLeft:'auto'}:null)}}>{c}</span>:null}</div>);
     const vwT=(typeof window!=='undefined'&&window.innerWidth)||375;
     const _tn=tab==='motifs'?{n:(mi%TACTICS.length)+1,m:TACTICS.length,w:'Motif',name:cur.motif}:{n:(si%STRAT.length)+1,m:STRAT.length,w:'Idea',name:cstr.title};
@@ -11442,17 +11567,17 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     const _say=_mvB(false);return(<div style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{mPickEl}{sPickEl}
       <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:((vwT<=340&&_tShort)?2:6) /* #555 job 3 (b): at 320 the count and the name get the room the gaps gave */,height:TOP_SZ,padding:'0 '+((vwT<=340&&_tShort)?4:TOP_EDGE)+'px' /* batch 18 LY24's short-phone part: the 4 and the 2 were for the count in this bar; with the count row under the buttons the bar is Back, the title, the menu at TOP_EDGE as every top row (gate 378 TC-LY24a at 320x568) */,boxSizing:'border-box',width:'100vw',marginLeft:'calc(50% - 50vw)',position:'sticky',top:0,zIndex:5}}>
         <TopBack ct="tactics-back" onClick={onBack}/>
-        {_tShort?_tNav:(<><div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): upright with the room (700 tall and over) the bar is the one header - Back, the title in the one title's face, the menu - and Previous, the count over the motif's name and Next are the count row under the buttons (tactics-count-row). Under 700 tall they stay here: the row would cost the board (a question for him, as Puzzles') */}
+        {_tShort?_tNav:(<>{pairTop?<div data-ct="tactics-pair" style={{position:'absolute',left:'50%',top:0,height:TOP_SZ,transform:'translateX(-50%)',display:'flex',alignItems:'center',gap:8}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}</div>:<div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div>}<span aria-hidden="true" style={{flex:'1 1 auto'}}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): upright with the room (700 tall and over) the bar is the one header - Back, the title in the one title's face, the menu - and Previous, the count over the motif's name and Next are the count row under the buttons (tactics-count-row). Under 700 tall they stay here: the row would cost the board (a question for him, as Puzzles') */}
         {onMenu?<TopMenu ct="tactics-menu" onClick={onMenu}/>:<span style={{width:TOP_SZ,flexShrink:0}}/>}
       </div>
       {/* #555 B2 one board height: the card box is above the board (upH, see fit), the board at 226, the row right under it */}
-      <div ref={upRef} data-ct="tactics-above" data-say={(padU&&_say)?'1':undefined /* LY37: while the bubble is up the card stands at the top of its box, so a hint never lies on the task */} style={{...(padU?{'--tfs':tfs+'px'}:null) /* LY37 */,height:upH||undefined,display:'flex',flexDirection:'column',marginTop:6,minHeight:0,padding:'0 4px',position:'relative'}}>
+      <div ref={upRef} data-ct="tactics-above" data-pair={pairTop?'top':undefined} data-say={(padU&&_say)?'1':undefined /* LY37: while the bubble is up the card stands at the top of its box, so a hint never lies on the task */} style={{...(padU?{'--tfs':tfs+'px'}:null) /* LY37 */,height:upH||undefined,display:'flex',flexDirection:'column',marginTop:upLow?0:6,minHeight:0,padding:'0 4px',position:'relative'}}>
         {/* batch 18 LY21's third gap: where the box cannot hold its task whole (320x568: 72 tall for up to 109), the more tap at the end of the last line shown; it opens the whole of it in the white bubble (taskOpen, see _mvB). The tap is beside the box, not in it: the box's children stay the chips and the task */}
         {_tf&&(<button type="button" data-ct="tactics-task-more" aria-label="Show the whole task" onClick={()=>setTaskOpen(true)} style={{position:'absolute',right:6,top:taskFold.top,zIndex:2,height:44,minWidth:44,boxSizing:'border-box',padding:'0 6px',margin:0,background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'flex-end',cursor:'pointer',fontFamily:'inherit'}}><span style={{position:'relative',top:taskFold.mid-22 /* the pill sits on the line it ends; its 44 tap stays inside the box's row */,fontSize:12.5,fontWeight:700,lineHeight:'15px',color:'#fff',padding:'3px 9px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'\u25be more'}</span></button>)}
         {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fold={_tf?'1':undefined} onScroll={ideaCheck} style={{..._box,...(_tf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_tf)?'linear-gradient(#000 70%,transparent)':undefined}}>
-            {_hd(cur.motif,cur.level)}<div ref={taskRef} data-ct="tactics-task">{_st}<div>{cur.idea}</div></div></div>)
+            {!pairTop&&_hd(cur.motif,cur.level)}<div ref={taskRef} data-ct="tactics-task">{pairTop&&<span data-ct="tactics-level" style={{..._chip,float:'right',margin:'0 0 0 10px'}}>{cur.level}</span>/* with no row of tabs under them the words run round it */}{_st}<div>{cur.idea}</div></div></div>)
           :(<div ref={stratRef} data-ct="tactics-strat-text" data-fold={stPh?'1':undefined} data-wordbox="1" {...sWord} onScroll={stratCheck} style={{..._box,...(stPh?{overflowY:'hidden'}:null),WebkitMaskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(stratMore&&!stPh)?'linear-gradient(#000 70%,transparent)':undefined}}>
-            {_hd(cstr.title,null)}{play?_goalLn:<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {wordTx(cstr.look,{dark:1})}</div>}{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div style={{color:'rgba(255,255,255,.88)'}}>{T?<EndRound btn={_cardEnd}>{play?wordTx(T.say,{san:1,whole:1,dark:1}):wordTx(cstr.text,{dark:1})}</EndRound>:wordTx(cstr.text,{dark:1})}</div>}</div>)}
+            {!pairTop&&_hd(cstr.title,null)}{play?_goalLn:<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {wordTx(cstr.look,{dark:1})}</div>}{stPh?<div data-one="1" style={_les1}>{cstr.text}</div>:<div style={{color:'rgba(255,255,255,.88)'}}>{T?<EndRound btn={_cardEnd}>{play?wordTx(T.say,{san:1,whole:1,dark:1}):wordTx(cstr.text,{dark:1})}</EndRound>:wordTx(cstr.text,{dark:1})}</div>}</div>)}
         {_lesMore(11)}
       </div>
       {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))),_say)
@@ -12898,6 +13023,7 @@ function AppMain(){
   const [myGamesLoading,setMyGamesLoading]=useState(false);
   const [corrNow,setCorrNow]=useState(Date.now());  // ticks so "time left" labels refresh
   const [liveNow,setLiveNow]=useState(Date.now());  // fast tick for the live online clock
+  const onHandRef=useRef(null),onHand=onHandRef.current||(onHandRef.current=onlineHand());   // his hand in the online game: which clock runs since when, and what this phone may write (onlineHand)
   /* batch 18 AC12, rule 6: HIS LEVEL AND OPPONENT ARE ONE THING, A GAME'S OWN ARE ANOTHER. myElo and myBot are what he set, or reached: they are stored (ct_elo, ct_bot), they follow the
      account, and New game opens with them. gameLvl is what the game on the board is played at: taken when it starts, or from the kept game's record when it is gone back to (resumeKept),
      and it stays until the next game starts. They were one, so a pull that landed in a game turned Rosa 900 into Viktor 2350 on the board and in the kept record, and going back to a
@@ -15874,7 +16000,9 @@ function AppMain(){
     try{const v=localStorage.getItem(KEPT_KEY);if(v){let r=null;try{r=JSON.parse(v);}catch(e){}if(id==null||!r||r.id===id)localStorage.removeItem(KEPT_KEY);}}catch(e){}
     setKept(k=>(k&&(id==null||k.rec.id===id))?null:k);};
   const _keptBoard=()=>{const h=game.history||[],n=playHist.length;if(h.length!==n)return false;
-    try{if(!n){const f=playStartFenRef.current;return (!!f||!!keptIdRef.current /* taken back to its first move: still the game */)&&toFEN(f?fromFEN(f):initGame())===toFEN(game);}
+    try{const f=playStartFenRef.current,at0=toFEN(f?fromFEN(f):initGame());
+      if(!n)return (!!f||!!keptIdRef.current /* taken back to its first move: still the game */)&&at0===toFEN(game);
+      if(toFEN(playHist[0])!==at0)return false;   /* its moves start from another board than his game did (batch 18, B42: a game from a set-up position with no move played, a lesson's board over it, and the computer's first move there was written as his game) */
       const p=playHist[n-1],l=h[n-1];return (p.history||[]).length===n-1&&!!(l&&l.move)&&toFEN(makeMove(p,l.move))===toFEN(game);}catch(e){return false;}};
   const keptSave=(clockOnly)=>{if(keptOffRef.current||playEndRef.current)return;
     const old=keptRef.current,mine=!!old&&old.rec.id===keptIdRef.current;
@@ -16566,7 +16694,7 @@ function AppMain(){
     for(const san of moves){const mv=findMoveBySAN(g,san);if(!mv)break;hist.push(g);last=mv;g=makeMove(g,mv);}
     {const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
     const pre=onPreRef.current,mine=pre&&pre.k===onlineRatedKey(onlineGame)?pre.pm:null,over=!!onlineGame.result||onlineGame.status!=='active';
-    const legal=(pm)=>getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
+    const legal=(pm)=>pm.on&&hist.length&&pm.on!==boardOf(hist[hist.length-1])?null/* made on another board: never sent (onlineMove's own rule) */:getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
     if(!front){   /* PZ18: a move that comes while he is on a puzzle, a lesson, a review or in another game is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
       if(mine&&(over||(myColor&&g.turn===myColor))){onPreRef.current=null;if(opponent==='online')setPreMv(null);const pmv=over?null:legal(mine);if(pmv){setOnLater(onlineRatedKey(onlineGame)+':'+moves.length);onlineMove(pmv);}else repaint();}   /* answered: no card for this move; else the card comes */
       return;}
@@ -16620,7 +16748,10 @@ function AppMain(){
   // ── Learn: load opening ──
   /* the book's answer in practice, move `s` of the line, on the board it answers; the last one ends the run */
   const bookReply=(g0,line,s)=>{const omv=findMoveBySAN(g0,line[s]);if(!omv)return null;const g=makeMove(g0,omv);setGame(g);setLastMv(omv);setOpenStep(s+1);if(s+1>=line.length)setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+finishRep());return {g,mv:omv};};
-  const selectOpening=(idx,o)=>{if(!_libReady){libWantRef.current=idx;setLibWait(true);libLoad().then(()=>{if(libWantRef.current!==idx)return;libLeave();selectOpening(idx,o);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it (#557 SP4: unless he has gone elsewhere since) */
+  /* LS27's twin (batch 18, B42; the final read's lessons-1): OPENING A LESSON GOES TO IT, WHOEVER OPENS IT. Two rows of the coach's page, 'Continue where you left off' and "Coach's pick", opened
+     the lesson and stayed where he was: he saw Puzzles or Review again, and with a game in progress the lesson's pieces stood on the board of his game. LS27 had mended the same in coachRun alone,
+     so it stands here now, once, for every caller there is and will be. Gate 525. */
+  const selectOpening=(idx,o)=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');if(!_libReady){libWantRef.current=idx;setLibWait(true);libLoad().then(()=>{if(libWantRef.current!==idx)return;libLeave();selectOpening(idx,o);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it (#557 SP4: unless he has gone elsewhere since) */
     setBankOffer(false);
     const op=LIB[idx];
     if(!op)return;
@@ -18106,7 +18237,7 @@ function AppMain(){
       // #549 item (32) 'held': the walk reached the newest held game, so acctStore keeps the bound already recorded
       const bound=(reached?'held':(cutByGames?'games':(i<0?'all':'months')))+(missed?'+gap':'');
       if(!games.length&&!reached)throw (lost||new Error('no recent games found'));   /* WB12: months that could not be read are not months without games */
-      const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000}));
+      const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000,...ccKind(g)}));
       ccRawRef.current=null; if(await acctStore('cc',u,rows,bound,_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(acctId('cc',u),true); mergeGames();ok=true;
     }catch(e){
       /* #547 item (144), jobs/review-fetch-blames-the-network-for-an-empty-month-2026-09-28: every failure here - including a fetch that
@@ -18207,7 +18338,7 @@ function AppMain(){
           if(!games.length&&lost)throw lost;
           const cutByGames=games.length>=ACCT_GMAX&&(leftover||i>=0);
           const bound=(cutByGames?'games':(i<0?'all':'months'))+((missed||_pgap)?'+gap':'');
-          const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000}));
+          const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000,...ccKind(g)}));
           await acctStore('cc',u,rows,bound,_gen,true);
         }else if(src==='li'){
           setCcProg('Downloading up to '+ACCT_GMAX+' older games from Lichess…');
@@ -18745,27 +18876,30 @@ function AppMain(){
       if(!og||og.result||og.status!=='active'||(front&&myColorRef.current!==from.turn)){still();return;}
       // Rebuild the authoritative position from the synced move list and apply THIS move on top of it.
       // A briefly-stale local board can then never push an out-of-sync or illegal move.
-      const moves=og.moves||[];
-      let auth=initGame(),ok=true;
-      for(const s of moves){const m=findMoveBySAN(auth,s);if(!m){ok=false;break;}auth=makeMove(auth,m);}
+      const moves=og.moves||[],hist=[];
+      let auth=initGame(),ok=true,last=null;
+      for(const s of moves){const m=findMoveBySAN(auth,s);if(!m){ok=false;break;}hist.push(auth);last=m;auth=makeMove(auth,m);}
       if(!ok||auth.turn!==myColorRef.current){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
+      /* A MOVE MADE ON ANOTHER BOARD IS NEVER SENT (batch 18, B42; the final read's lessons-1): when the board in front of him is not this game's, whatever put it there, the game's own is put
+         back and he plays his move on that. e2 to e4 tried on a lesson's board was a legal move of his game too, and went to his opponent. */
+      if(front&&boardOf(from)!==boardOf(auth)){setGame(auth);setLastMv(last);setPlayHist(hist);setFlip(myColorRef.current==='b');setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
       const authMv=getLegal(auth).find(x=>x.fr===mv.fr&&x.fc===mv.fc&&x.tr===mv.tr&&x.tc===mv.tc&&(x.promo||null)===(mv.promo||null));
       if(!authMv){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
-      const _now=Date.now(),_out=onlineOut(og,auth,_now);   /* PL15: out of time - the move is not played, on the board or in the record; the game ends as the flag left it */
-      if(_out){if(front){setGame(auth);setPlayHintMv(null);}if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});still();return;}
-      const nb=applyMove(auth.board,authMv);const san=toSAN(auth,authMv,nb);const ng=makeMove(auth,authMv);
-      if(front){setGame(ng);setLastMv(authMv);setPlayHintMv(null);}
-      const st=getStatus(ng);const push={moves:[...moves,san],drawBy:null,moveAt:_now};
-      if(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk){const _mc=myColorRef.current,_oc=(_mc==='w'?'b':'w');const _used=_now-(og.moveAt||_now);const _rem=Math.max(0,(og.clk[_mc]||0)-_used)+((og.tc.inc||0)*1000);push.clk={};push.clk[_mc]=_rem;push.clk[_oc]=(og.clk[_oc]||0);}
-      if(st==='checkmate'){push.result=(auth.turn==='w'?'1-0':'0-1');push.status='over';push.endBy='mate';}
-      else if(st==='stalemate'){push.result='1/2-1/2';push.status='over';push.endBy='stalemate';}
-      /* #549 item (92): the same rule draws a local game ends on, declared by the mover's client exactly as stalemate is one line up
-         (there is no server game logic). Both clients render the result from the pushed record, so they cannot disagree. */
-      else if(insufficientMaterial(ng.board)){push.result='1/2-1/2';push.status='over';push.endBy='material';}
-      else if(deadPosition(ng)){push.result='1/2-1/2';push.status='over';push.endBy='dead';}
-      const _od=odOnRef.current?odSend(og.id,push,san):null;   /* ON5 (temporary): the move delay readout, only with the developer switch on */
-      if(window.CTCloud){const _pp=window.CTCloud.gamePush(og.id,push);if(_od&&_pp&&_pp.then)_pp.then(()=>odAck(_od,false),()=>odAck(_od,true));_pp.catch(err=>{const c=(err&&(err.code||err.message))||'error';void c;setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');if(!front)setOnLater('');   /* #550: no message asks a player to change the database rules */});}
+      onHand.hear(og,myColorRef.current);if(onHand.busy(og)){still();return;}
+      const _now=Date.now(),_left=onHand.left(og,auth.turn,_now),_out=onlineOut(og,auth,_now,_left);   /* PL15: out of time - the move is not played, on the board or in the record; the game ends as the flag left it */
+      if(_out){if(front){setGame(auth);setPlayHintMv(null);}if(window.CTCloud)window.CTCloud.gamePush(og.id,_out,onlineAt(og)).catch(()=>{});still();return;}
+      const push=onlinePush(og,auth,authMv,_left,_now);
+      if(front){setGame(makeMove(auth,authMv));setLastMv(authMv);setPlayHintMv(null);}
+      const _od=odOnRef.current?odSend(og.id,push,push.moves[moves.length]):null;   /* ON5 (temporary): the move delay readout, only with the developer switch on */
+      if(window.CTCloud){const _pp=onHand.send(window.CTCloud,og,push);if(_od)_pp.then(()=>odAck(_od,false),()=>odAck(_od,true));_pp.catch(e=>onlineRefused(e,og.id,front));}
       still();};
+  /* A MOVE THE SERVER DID NOT TAKE. A line that is gone refuses nothing: the move waits, and goes out when the line is back (the look below says so meanwhile). What is refused came too late: the game had
+     its result by then, or the record had gone on. The phone's own copy is put right by the watch, so it is read a moment later. */
+  const onlineRefused=(e,id,front)=>{const c=(e&&e.code)||'';setTimeout(()=>{const r=onlineGameRef.current;if(!r||r.id!==id)return;if(!front)setOnLater('');
+      if(r.result!=null||c==='ct/over')setOnlineInfo('Your move came too late. The game was over.');
+      else if(c==='permission-denied'||c==='ct/moved')setOnlineInfo('Syncing… give it a second and tap your move again.');
+      else setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');   /* #550: no message asks a player to change the database rules */
+      if(front&&r.result==null&&modeRef.current==='play'&&opponentRef.current==='online'){const g=onlineGameAt(r);if(g)setGame(g);}},800);};
   const doMove=(g,mv)=>{
     /* #439, AND THIS IS THE GUARD THAT ACTUALLY CLOSES THE DEFECT - the one on humanCanMove below is the
        interaction layer and this is the commit layer. Antagonist A broke the first version of this fix by
@@ -19142,12 +19276,14 @@ function AppMain(){
     setTimeout(function(){ try{ onlineCreate('w'); }catch(e){} },0);
   };
   const onlineEndSearch=()=>{if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place
+  /* the record of his online game, each time this phone hears it: read by his hand in the game first (onlineHand: whose clock starts when), then put on the screen */
+  const onlineWatch=(id,color)=>window.CTCloud.gameWatch(id,d=>{odNote(id,d);if(!d)return;const g=Object.assign({},d,{id});onHand.hear(g,color,window.CTCloud);setOnlineGame(g);});
   const onlineCreate=async(color,invite)=>{const C=window.CTCloud;   /* ON6: invite is the friend the game is made for (the Friends list's Challenge), sent with the game only while the alerts are on */
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
     if(needNet('online',()=>onlineCreate(color,invite)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Creating game…');
     try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,Object.assign({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n},(ALERTS&&typeof invite==='string'&&invite)?{invite}:null)));setMyColor(color);
-      C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
+      onlineWatch(r.id,color);
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
       setOnlineInfo('');if(opponentRef.current==='online')/* PL16: not over another game he has started meanwhile */fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
     }catch(e){setOnlineErr('Could not create the game. Check your connection and try again.');setOnlineInfo('');}};
@@ -19161,11 +19297,11 @@ function AppMain(){
     if(needNet('online',()=>onlineJoin(code)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
     try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));setMyColor(r.color);
-      C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
+      onlineWatch(r.id,r.color);
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
-  const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});
+  const onlineLeave=()=>{const C=window.CTCloud,_og=onlineGameRef.current,_mc=myColorRef.current;if(C){C.gameLeave();C.mmCancel();}onlineTakeBack(C,_og,_mc,(id,color)=>{if(onlineGameRef.current)return;setMyColor(color);onHand.begin(id);onlineWatch(id,color);setOnNew(id);});setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);onHand.begin(m.id);onlineWatch(m.id,m.color);
       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
          Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
       if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){if(e&&e.message==='no answer')try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
@@ -19174,19 +19310,24 @@ function AppMain(){
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
   /* PL11: the board of an online game, replayed from the moves in its record (every online game starts from the initial position); the board on
      screen if a move will not replay. */
-  const onlineBoard=(og)=>{let g=initGame();try{for(const sn of (og&&og.moves)||[]){const m=findMoveBySAN(g,sn);if(!m)return gameRef.current.board;g=makeMove(g,m);}}catch(e){return gameRef.current.board;}return g.board;};
-  const onlineClaimTime=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C||!og.tc||og.tc.kind!=='corr')return;C.gamePush(og.id,onlineFlagEnd(onlineBoard(og),myColorRef.current==='w'?'b':'w'));};   /* PL11: a multi-day game out of time is the same flag */
+  const onlinePos=(og)=>{const s=gameRef.current;if(modeRef.current==='play'&&opponentRef.current==='online'&&(s.history||[]).length===(og.moves||[]).length)return s;let g=null;try{g=onlineGameAt(og);}catch(e){}return g||s;};
+  const onlineBoard=(og)=>onlinePos(og).board;
+  /* what he ends himself, with a tap: on the server's own copy (index.html _gameEnd), so it needs a line. A result that stood already, or a move that came in between, is on his screen in a moment and is
+     not an error of his. */
+  const onlineEndNow=(p)=>{if(p)netWait(p).catch(e=>{if(e&&(e.code==='unavailable'||e.message==='no answer'))setOnlineInfo('Could not end the game. Check your connection and try again.');});};
+  const onlineClaimTime=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C||!og.tc||og.tc.kind!=='corr')return;onlineEndNow(C.gamePush(og.id,onlineFlagEnd(onlineBoard(og),myColorRef.current==='w'?'b':'w'),onlineAt(og)));};   /* PL11: a multi-day game out of time is the same flag */
   /* #550 item (101) [jobs/online-clock-flag-fall-auto-end; Kunal's Desk answer 'it should be automatic', 22 Sep 2026; in scope on his
      word of 10 Nov]: a flag nobody claims still ends the game. While a live-clock online game with no result is open, each second the
      side to move's clock is checked; FLAG_GRACE_MS after it reached zero, this phone - whichever of the two has the game open - records
-     the loss on time exactly as Claim win does (the same result fields, so two phones writing it write the same thing). */
-  useEffect(()=>{const og=onlineGame;if(!og||og.result||og.status!=='active'||!og.tc||og.tc.kind==='corr'||!og.clk)return;
-    const t=setInterval(()=>{const g=onlineGameRef.current,C=window.CTCloud;if(!g||g.result||!C||!g.clk)return;const side=((g.moves||[]).length%2)?'b':'w';   /* PL11: read off the game's own record, never off the board on screen - this runs on every screen, and in a lesson that board is the lesson's */
-      const over=(Date.now()-(g.moveAt||Date.now()))-(g.clk[side]||0);if(over<FLAG_GRACE_MS)return;
-      clearInterval(t);C.gamePush(g.id,Object.assign(onlineFlagEnd(onlineBoard(g),side),{autoEnded:true})).catch(()=>{});},1000);
-    return ()=>clearInterval(t);},[onlineGame]);
-  const onlineClaimFlag=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C||!og.tc||og.tc.kind==='corr'||!og.clk)return;const side=gameRef.current.turn;const rem=Math.max(0,(og.clk[side]||0)-(Date.now()-(og.moveAt||Date.now())));if(rem>0)return;C.gamePush(og.id,onlineFlagEnd(onlineBoard(og),side));};
-  const onlineResign=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C)return;const result=myColorRef.current==='w'?'0-1':'1-0';C.gamePush(og.id,{result,status:'over',endBy:'resign',resignedBy:myColorRef.current,drawBy:null});};
+     the loss on time exactly as Claim win does (the same result fields, so two phones writing it write the same thing).
+     AO-E, AO-Q (batch 18): whose clock has run out, and whether this phone may say so, is onlineHand's to answer (look): it asks again until the record has its result, so a game does not hang on one try. It
+     runs in a game without a clock too, for a last move whose result was never written, and while he waits for a friend or for the answer to a rematch, so that his page is known to be awake. */
+  const _onRun=onlineGame?onlineGame.id:null;
+  useEffect(()=>{if(!_onRun)return;let said=false;const sent=()=>setOnlineInfo(i=>/^No connection\. Your move/.test(i)?'':i);
+    const t=setInterval(()=>{const g=onlineGameRef.current;if(!g)return;const w=onHand.look(window.CTCloud,g,onlinePos);if(w===said)return;said=w;if(w)setOnlineInfo('No connection. Your move is sent when it is back.');else sent();},1000);
+    return ()=>{clearInterval(t);if(said)sent();};},[_onRun]);
+  const onlineClaimFlag=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C)return;onlineEndNow(onHand.claim(C,og,onlineBoard(og)));};
+  const onlineResign=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C)return;const result=myColorRef.current==='w'?'0-1':'1-0';onlineEndNow(C.gamePush(og.id,{result,status:'over',endBy:'resign',resignedBy:myColorRef.current,drawBy:null},{g:og.rematches||0}/* whatever was played meanwhile */));};
   const onlineOfferRematch=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!og.result||!C)return;C.gamePush(og.id,{rematchBy:myColorRef.current,notice:null});setOnlineInfo('');};
   const onlineCancelRematch=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{rematchBy:null});};
   const onlineAcceptRematch=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;/* #416: reset clk too. This pushed moveAt but not clk, so a rematch after a LIVE game began with the
@@ -19194,10 +19335,12 @@ function AppMain(){
        "Claim win" control live on move zero of the new game. Same cause as the join defect in index.html and
        newly reachable for the same reason: the minute-clock pills shipped at #399. */
     const _rtc=og.tc, _rlive=_rtc&&_rtc.kind!=='corr'&&_rtc.init;
-    C.gamePush(og.id,Object.assign({moves:[],result:null,status:'active',drawBy:null,rematchBy:null,notice:null,endBy:null,resignedBy:null,rematches:(og.rematches||0)+1 /* PL15: which rematch this is, so it is counted in the rating (onlineRatedKey) */,moveAt:Date.now()},_rlive?{clk:{w:_rtc.init*1000,b:_rtc.init*1000}}:{}));setOnlineInfo('');setConfirmResign(false);};
+    /* AO-3: on the server's copy, and only while the other still asks (ask): an offer that was taken back since, or a tap that has no line, starts nothing */
+    netWait(C.gamePush(og.id,Object.assign({moves:[],result:null,status:'active',drawBy:null,rematchBy:null,notice:null,endBy:null,resignedBy:null,rematches:(og.rematches||0)+1 /* PL15: which rematch this is, so it is counted in the rating (onlineRatedKey) */,moveAt:Date.now()},_rlive?{clk:{w:_rtc.init*1000,b:_rtc.init*1000}}:{}),{g:og.rematches||0,ask:og.rematchBy}))
+      .catch(e=>{if(e&&(e.code==='unavailable'||e.message==='no answer'))setOnlineInfo('Could not create the game. Check your connection and try again.');});setOnlineInfo('');setConfirmResign(false);};
   const onlineDeclineRematch=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{rematchBy:null,notice:{for:og.rematchBy,msg:'Rematch declined',t:Date.now()}});};
   const onlineOfferDraw=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||og.result||!C)return;C.gamePush(og.id,{drawBy:myColorRef.current,notice:null});};
-  const onlineAcceptDraw=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{result:'1/2-1/2',status:'over',drawBy:null,endBy:'draw',notice:null});};
+  const onlineAcceptDraw=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;onlineEndNow(C.gamePush(og.id,{result:'1/2-1/2',status:'over',drawBy:null,endBy:'draw',notice:null},onlineAt(og)));};
   const onlineDeclineDraw=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{drawBy:null,notice:{for:og.drawBy,msg:'Draw declined',t:Date.now()}});};
   const onlineDismissNotice=()=>{const og=onlineGameRef.current,C=window.CTCloud;if(!og||!C)return;C.gamePush(og.id,{notice:null});};
   // Shared invite link (?g=CODE): land on the Online tab with the code prefilled, then auto-join once signed in
@@ -19365,9 +19508,9 @@ function AppMain(){
   };
   const getSquare=(cx,cy)=>{const rect=boardRef.current?.getBoundingClientRect();if(!rect)return null;const x=cx-rect.left,y=cy-rect.top;const dC=Math.floor(x/SQ),dR=Math.floor(y/SQ);if(dR<0||dR>=8||dC<0||dC>=8)return null;const f=flipRef.current;return[f?7-dR:dR,f?7-dC:dC];};
   const canMoveNow=humanCanMove();
-  const onPtrDown=(e)=>{swRef.current=null;if(e.pointerType==='touch'&&(e.clientX<=10||e.clientX>=((window.innerWidth||9999)-10)))return;if(liveSwipeRef.current&&e.isPrimary!==false&&boardRef.current&&boardRef.current.contains(e.target))swRef.current={id:e.pointerId,x:e.clientX,y:e.clientY};/* RV46 part 2: a swipe between games in progress can start here (see _swList) */if(modeRef.current==='play'&&pvIdxRef.current!=null){setPvIdx(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&lpvRef.current!=null){setLpv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(!humanCanMove()){const pmc=canPreMoveNow();if(pmc){e.preventDefault();const sq=getSquare(e.clientX,e.clientY);const g=gameRef.current;const ui=UI.current;if(preMvRef.current)setPreMv(null);if(sq){const[r,c]=sq;const piece=g.board[r][c];if(piece&&piece.c===pmc){if(ui.sel&&ui.sel[0]===r&&ui.sel[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else UI.current={sel:[r,c],tgts:[],drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}else if(ui.sel){const[fr,fc]=ui.sel;const p2=g.board[fr][fc];if(p2&&p2.c===pmc)setPreMv({fr,fc,tr:r,tc:c});UI.current={sel:null,tgts:[],drag:null,dragging:false};}else UI.current={sel:null,tgts:[],drag:null,dragging:false};}repaint();return;}return;}e.preventDefault();const sq=getSquare(e.clientX,e.clientY);if(!sq)return;const[r,c]=sq;const g=gameRef.current;const ui=UI.current;if(ui.sel){if(commitOrPromote(g,ui.tgts,r,c))return;}const piece=g.board[r][c];if(piece&&piece.c===g.turn){if(ui.sel?.[0]===r&&ui.sel?.[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else{const moves=getMovesFrom(g,r,c);UI.current={sel:[r,c],tgts:moves,drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}}else UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  const onPtrDown=(e)=>{swRef.current=null;if(e.pointerType==='touch'&&(e.clientX<=10||e.clientX>=((window.innerWidth||9999)-10)))return;if(liveSwipeRef.current&&e.isPrimary!==false&&boardRef.current&&boardRef.current.contains(e.target))swRef.current={id:e.pointerId,x:e.clientX,y:e.clientY};/* RV46 part 2: a swipe between games in progress can start here (see _swList) */if(modeRef.current==='play'&&pvIdxRef.current!=null){setPvIdx(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&lpvRef.current!=null){setLpv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}if(!humanCanMove()){const pmc=canPreMoveNow();if(pmc){e.preventDefault();const sq=getSquare(e.clientX,e.clientY);const g=gameRef.current;const ui=UI.current;if(preMvRef.current)setPreMv(null);if(sq){const[r,c]=sq;const piece=g.board[r][c];if(piece&&piece.c===pmc){if(ui.sel&&ui.sel[0]===r&&ui.sel[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else UI.current={sel:[r,c],tgts:[],drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}else if(ui.sel){const[fr,fc]=ui.sel;const p2=g.board[fr][fc];if(p2&&p2.c===pmc)setPreMv({fr,fc,tr:r,tc:c,on:boardOf(g)});UI.current={sel:null,tgts:[],drag:null,dragging:false};}else UI.current={sel:null,tgts:[],drag:null,dragging:false};}repaint();return;}return;}e.preventDefault();const sq=getSquare(e.clientX,e.clientY);if(!sq)return;const[r,c]=sq;const g=gameRef.current;const ui=UI.current;if(ui.sel){if(commitOrPromote(g,ui.tgts,r,c))return;}const piece=g.board[r][c];if(piece&&piece.c===g.turn){if(ui.sel?.[0]===r&&ui.sel?.[1]===c)UI.current={sel:null,tgts:[],drag:null,dragging:false};else{const moves=getMovesFrom(g,r,c);UI.current={sel:[r,c],tgts:moves,drag:{from:[r,c],piece,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY},dragging:false};}}else UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
   const onPtrMove=(e)=>{const _sw=swRef.current;if(_sw&&!_sw.cap&&_sw.id===e.pointerId&&Math.abs(e.clientX-_sw.x)>10){_sw.cap=1;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}}/* RV46 part 2: once it is plainly not a tap, the lift is heard wherever it happens */const ui=UI.current;if(!ui.drag)return;e.preventDefault();const dx=e.clientX-ui.drag.sx,dy=e.clientY-ui.drag.sy;const dragging=ui.dragging||(dx*dx+dy*dy>30);UI.current={...ui,drag:{...ui.drag,x:e.clientX,y:e.clientY},dragging};repaint();};
-  const onPtrUp=(e)=>{try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}{const _sw=swRef.current;swRef.current=null;if(_sw&&_sw.id===e.pointerId&&liveSwipeRef.current){const dx=e.clientX-_sw.x,dy=e.clientY-_sw.y;if(Math.abs(dx)>=LIVE_SWIPE_PX&&Math.abs(dx)>=2*Math.abs(dy))liveSwipeRef.current(dx<0?1:-1);}}/* RV46 part 2 */const ui=UI.current;if(!ui.drag)return;e.preventDefault();if(ui.dragging){const sq=getSquare(e.clientX,e.clientY);if(sq){const[r,c]=sq;if(commitOrPromote(gameRef.current,ui.tgts,r,c))return;const pmc=canPreMoveNow();const g=gameRef.current;const fp=g.board[ui.drag.from[0]][ui.drag.from[1]];if(pmc&&fp&&fp.c===pmc&&!(ui.drag.from[0]===r&&ui.drag.from[1]===c)){setPreMv({fr:ui.drag.from[0],fc:ui.drag.from[1],tr:r,tc:c});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}}}UI.current={...ui,drag:null,dragging:false};repaint();};
+  const onPtrUp=(e)=>{try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}{const _sw=swRef.current;swRef.current=null;if(_sw&&_sw.id===e.pointerId&&liveSwipeRef.current){const dx=e.clientX-_sw.x,dy=e.clientY-_sw.y;if(Math.abs(dx)>=LIVE_SWIPE_PX&&Math.abs(dx)>=2*Math.abs(dy))liveSwipeRef.current(dx<0?1:-1);}}/* RV46 part 2 */const ui=UI.current;if(!ui.drag)return;e.preventDefault();if(ui.dragging){const sq=getSquare(e.clientX,e.clientY);if(sq){const[r,c]=sq;if(commitOrPromote(gameRef.current,ui.tgts,r,c))return;const pmc=canPreMoveNow();const g=gameRef.current;const fp=g.board[ui.drag.from[0]][ui.drag.from[1]];if(pmc&&fp&&fp.c===pmc&&!(ui.drag.from[0]===r&&ui.drag.from[1]===c)){setPreMv({fr:ui.drag.from[0],fc:ui.drag.from[1],tr:r,tc:c,on:boardOf(g)});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}}}UI.current={...ui,drag:null,dragging:false};repaint();};
   const onPtrCancel=(e)=>{swRef.current=null;try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}const ui=UI.current;if(ui.drag||ui.dragging){UI.current={...ui,drag:null,dragging:false};repaint();}};
 
   const hintMove=useMemo(()=>{if(mode==='play')return (opponent==='online'||pvIdx!=null)?null:playHintMv; /* #548 item (160): a hint is computed for the LIVE position, so stepping back (pvIdx) hides it - it stayed on d2/d4 at ply 2 for a ply-4 hint; returning to the live ply shows it again */if(mode==='puzzle'){if(!puzReveal||puzSolved)return null;const p=curPuz;if(!p||puzStep>=p.sol.length)return null;return findMoveBySAN(game,p.sol[puzStep]);}if(mode!=='learn'||learnPhase!=='practice'||openIdx===null||(!showHint&&!revealHint&&missN<2) /* LS15: a second miss lights too */||_lpLive /* LS15: a light is for the position to move in; stepping back hides it, as Play's hint is hidden (#548 item 160) */)return null;const op=LIB[openIdx];if(openStep>=learnLine.length||game.turn!==op.side)return null;
@@ -19628,7 +19771,7 @@ function AppMain(){
   // list of already-rated game ids in localStorage, because the watcher reports the result more than once.
   useEffect(()=>{
     const og=onlineGame;
-    if(!og||!og.result||!og.id&&!og.code)return;
+    if(!og||!og.result||!og.id&&!og.code||!onlineCounts(og))return;
     const gid=onlineRatedKey(og);
     const me=myColor; if(me!=='w'&&me!=='b')return;
     const mine=og[me], theirs=og[me==='w'?'b':'w'];
@@ -20568,13 +20711,13 @@ function AppMain(){
   /* Run in the coach's Mastery plan: practice of the lesson's main line, or, that learned, of its first line not learned yet. LS27 (batch 18, B11;
      jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23): it read no lesson at all while it started one (openIdxRef, see selectOpening), so a
      Black opening never got White's first move and a second line threw; and it did not go to the lessons, so from a game, a puzzle or a review the
-     lesson was not on the screen and its board took the place of the game's. */
+     lesson was not on the screen and its board took the place of the game's (selectOpening goes there itself now). */
   /* HM22 (B2-11): WHAT THE PLAN'S BUTTON DOES NEXT FOR A LESSON: the first of its lines not learned yet, its own line first. A line he has never had open shows its moves before they are asked for
      (Learn: it tested him at once, and on move 4 of the Evans Gambit a normal 4.d3 was not the lesson's move); one he has seen is practised at once, and so is a lesson that is learned, on its
      way to Mastered (Practice). Opened: the lesson's place on this phone (LS18), a side line's first card (LS37). */
   /* LS42: only - the one line that the plan asks for, by its name ('' the lesson's own), where the plan holds the old name of a lesson that is a line now (LIB_FOLDED) */
   const planStep=(op,only)=>{const one=only!==undefined,own=one?!only:lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>one?x.name===only:lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
-  const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
+  const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);selectOpening(idx);
     if(st.learn){if(st.v)pickVariation(st.v);return;}
     let line=op.line,label=op.name;
     if(st.v){pickVariation(st.v);line=st.v.line;label=op.name+' → '+st.v.name;}
@@ -20624,16 +20767,23 @@ function AppMain(){
      account he follows, and a game set up from a position, are not among them. The games are played out ahead, a few milliseconds at a time,
      while the coach's page or a page of Discover is up (the roads to this one; LS40's warming, further down), and what is missing here at once. */
   /* DR12, first part: THE ROWS THE QUESTION OF HIS GAMES IS ASKED OF (gamesAsk, beside pgnSans), made once for a games list and shared by everyone who asks: his own finished games,
-     the ones that wait behind the list's button among them (glWaitRef, as the Train page counts them), never a game of an account he marked as not his and never a pasted game.
+     the ones that wait behind the list's button among them (glWaitRef, as the Train page counts them), never a pasted game, never a game of an account he marked as not his and none of one he has not
+     answered about yet (acctNotMine, the rule of Practice mistakes and Brilliant moves: "Is X your account?" stands on Review until he says).
      Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
   const myGameRowsRef=useRef(null),myRowRef=useRef(null);
+  /* is it a game of his that counts: his side and how it went, else null */
+  const hisGame=(g)=>{if(g.src==='pg'||(g.acct&&acctNotMine(acctId(g.src,g.acct)))||!gamesChess(g)||/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */)return null;const info=gameInfo(g);return info.userColor&&info.code?info:null;};
   /* one game's row, or null where it is not his; kept for the session with the game itself, so the list's third box (DR12, question 309) can have them made a few milliseconds at a time */
-  const myRow=(g)=>{let M=myRowRef.current;if(!M||M.mine!==acctMine||M.lib!==libReady)M=myRowRef.current={mine:acctMine,lib:libReady,of:new WeakMap()};const had=M.of.get(g);if(had!==undefined)return had;let r=null;
-    if(g.src!=='pg'&&!(g.acct&&acctMine[acctId(g.src,g.acct)]===false)&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
+  const myRow=(g)=>{let M=myRowRef.current;if(!M||M.mine!==acctMine||M.ask!==acctAskQ||M.lib!==libReady)M=myRowRef.current={mine:acctMine,ask:acctAskQ,lib:libReady,of:new WeakMap()};const had=M.of.get(g);if(had!==undefined)return had;let r=null;
+    const info=hisGame(g);if(info)r=gamesRow(g,gkey(g),info.userColor,info.code);
     M.of.set(g,r);return r;};
-  const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
+  const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ&&m.lib===libReady)return m.rows;
     const rows=[];for(const g of all||[]){const r=g&&myRow(g);if(r)rows.push(r);}
-    myGameRowsRef.current={all,n:glNew,mine:acctMine,lib:libReady,rows};return rows;};
+    myGameRowsRef.current={all,n:glNew,mine:acctMine,ask:acctAskQ,lib:libReady,rows};return rows;};
+  /* the newest SPOT_GAMES of them without their moves, {k, side, res, at}: what the cards of the whole games, their lists, their practice and their counts are made of (DR15, DR19, DR20). No game's moves are
+     read for it, so Review's first drawing can ask */
+  const hisNewRef=useRef(null),hisNew=()=>{const all=glWaitRef.current||ccGames,m=hisNewRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ)return m.rows;
+    const L=[];for(const g of all||[]){const i=g&&hisGame(g);if(i)L.push({k:gkey(g),side:i.userColor,res:i.code,at:+g.date||0});}const rows=awayNew(L).slice(0,SPOT_GAMES);hisNewRef.current={all,n:glNew,mine:acctMine,ask:acctAskQ,rows};return rows;};
   /* DR12: YOUR TROUBLE SPOTS, the page and the reading behind it. The finder, the readings and the line are above (spotFind, spotRead, spotSlip, spotLine); here is what needs the app:
      which games are his, the engine, the store and the screen.
      THE THIRD BOX OVER THE LIST SAYS HOW MANY THERE ARE (question 309, his answer of 24 Dec 2026): on the list this same reading first finds the spots by the results and by what is kept of the
@@ -20679,8 +20829,18 @@ function AppMain(){
       /* DR13: THE POSITIONS HE PRACTICES ARE MADE READY HERE, on the page alone: spot after spot, a card at a time, and each is kept. They come when the games are read; where more than SPOT_LONG are left to
          read (his first visit, minutes of it) a spot's own come as soon as its own games are read, so the first one can be practiced while the others are still being read. A practice he is in the middle of
          stays as it is. One he has not begun, or has finished, is dealt from his games as they are now, the positions he has not been through first; the ones he missed and that wait for their day go along
-         (back). ready answers false where all of it stops: he has left, or the engine is not there and the next visit goes on. */
-      const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);},made=new Set();
+         (back). A search that fails (the phone slept over it, another one cut it off) is no reason to stop: it is asked for again, three times in a row, and what is ready by then is kept. ready answers false
+         where he has left, or where that did not help either: the spot waits for the next visit, the reading goes on, and it stops where nothing answers it any more (miss).
+         DR14, THE ONES THAT WAIT FOR THEIR DAY ARE HIS AND NOT THIS PHONE'S (wake): what he did comes with his account (ct_spotwork), this set does not. After a sign-out, on a new phone and on his other
+         phone the deal left them out, because they wait, and no set had them, so they never came back. Every one that waits goes into back, its card made here where there is none: out of the
+         games of the spot that slipped there (the deal), or else out of the ones that stood there (came). One that none of his games here came to stays where it is, in ct_spotwork alone. */
+      const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);},made=new Set(),thrice=async(f)=>{let x=null;for(let k=0;k<3&&!x&&!dead;k++){if(k)await rest(400);x=await f();}return x;};
+      const came=async(s,f)=>{const at=[];for(const r of s.rows.slice(0,SPOT_READ)){await rest(0);if(dead)return null;const i=loadSANs(r.sans).positions.findIndex(g=>toFEN(g).split(' ').slice(0,4).join(' ')===f);if(i>=0&&i<r.sans.length)at.push([r.k,i,r.at]);}return at.length?{fen:f,san:'',at,missed:at.length}:null;};
+      const wake=async(s)=>!!(await thrice(async()=>{const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,D=spotDeal(s.rows,reads,undefined,null,s);
+        for(const f of Object.keys(w)){let c=K.c[f];if(!w[f].again||P.cards.includes(f)||P.back.includes(f))continue;
+          if(!c||typeof c==='number'){const p=D.find(x=>x.fen===f)||await came(s,f);if(dead)return false;if(!p)continue;const v=await spotProve(p,s.rows,ask,true);if(v===null)return false;if(!v)continue;c=await spotRun(v,rows,ask);if(c===null)return false;K.c[f]={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length};}
+          P.back.push(f);spotSave(K);show();}
+        return true;}));
       /* DR15 and DR19: EVERY GAME IS READ TO ITS END, once, for the two cards of the whole games (wholeRead, kept in w). A game that is read for its spot is read to its end right after it, with the
          same asker, so what the engine has said of a position is not asked for again. The rest come after everything the spots need: on the page one after another, on the list SPOT_FEW games every
          SPOT_REST, as there. A few new numbers are shown without finding the spots again (tell). */
@@ -20688,12 +20848,12 @@ function AppMain(){
       const whole=async(r,g,asker)=>{const it=loadSteps(parsePGN(g.pgn));let x,u=Date.now();while(!(x=it.next()).done){if(Date.now()-u<8)continue;await rest(0);if(dead)return false;u=Date.now();}
         const v=await wholeRead(x.value,r.side,r.res,awayTimed(g.pgn),asker);if(dead||!v)return false;K.w[r.k]=v;await quick(r,g,x.value,asker);return !dead;};
       const ripe=()=>page&&F.need.filter(x=>!past.has(x[0]+x[1])).length>SPOT_LONG?F.spots.find(s=>!made.has(s.id)&&s.rows.slice(0,SPOT_READ).every(r=>(reads[r.k]||{}).m)):null;
-      const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return true;
+      const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return wake(s);
         const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again));prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
-        const C=await spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();});if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
+        const C=await thrice(()=>spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();}));if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
         if(!P||(cards.join()!==P.cards.join()&&!(P.cards.length&&P.cards.every(did)&&cards.every(f=>w[f]))))K.p[s.id]={made:Date.now(),cards,back:P?[...new Set([...P.back,...P.cards])].filter(f=>K.c[f]&&w[f]&&w[f].again):[]};
-        spotSave(K);prep=null;show();return true;};
-      while(!dead&&miss<3){const s=ripe();if(s){if(!(await ready(s))){if(n)spotSave(K);return;}continue;}
+        spotSave(K);prep=null;show();return wake(s);};
+      while(!dead&&miss<3){const s=ripe();if(s){if(!(await ready(s)))miss++;continue;}
         if(!(q=next()))break;const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
         while(!dead&&!alive())await rest(400);if(dead)break;
         const asker=spotAsker(g,q[0],alive,kept),v=await spotRead(r,q[1],asker,reads[r.k]);if(dead)break;if(!v){miss++;past.delete(id);await rest(400);continue;}   // no answer: the engine is not there, or was stopped
@@ -20708,19 +20868,20 @@ function AppMain(){
           const g=held.get(r.k);past.add('t'+r.k);if(!(await quick(r,g,loadSANs(parsePGN(g.pgn)),spotAsker(g,r.k,alive,kept)))){if(dead)break;no++;past.delete('t'+r.k);await rest(400);continue;}
           no=0;m++;spotSave(K);if(page)tell();await rest(page||m%SPOT_FEW?20:SPOT_REST);}};
       if(!page){await ends();return;}
-      for(const s of F.spots)if(!made.has(s.id)&&!(await ready(s)))return;
+      miss=0;for(const s of F.spots)if(!made.has(s.id)&&!(await ready(s))&&(dead||++miss>2))return;
       let old=false;for(const id of Object.keys(K.p))if(!F.spots.some(s=>s.id===id)&&!spotWork().s[id]&&id!=='wins'&&id!=='endings'/* DR16 and DR19: the ten of those are no spot's */&&id!=='fast'/* DR20: nor are these */){delete K.p[id];old=true;}   // made for a spot that the later games took off the list, and never begun
       const live=new Set(Object.values(K.p).flatMap(P=>[...P.cards,...P.back]).concat(F.spots.flatMap(s=>spotDeal(s.rows,reads,undefined,null,s).map(p=>p.fen))));for(const f of Object.keys(K.c))if(!live.has(f)){delete K.c[f];old=true;}if(old)spotSave(K);   // what no spot asks for any more goes
       await ends();
     })();
-    return()=>{dead=true;spotHush();};},[spotOn,spotsUp,ccGames,glNew,acctMine,libReady]);
+    return()=>{dead=true;spotHush();};},[spotOn,spotsUp,ccGames,glNew,acctMine,acctAskQ,libReady]);
   /* DR13: THE PRACTICE OF A SPOT is the mistakes drill's own screen with a third kind of card (drillKindRef 'spot'): the spot's name for a title, the positions of his own games for cards, and each of
      them a puzzle of one move or more (spotRun), so Hint, Show, Reset, Flip, Previous, Next and the wrong move's reason are the drill's own. What is its own is here.
        startSpot     what a tap on Practice opens (spotQueue): it goes on at the first position he has not solved.
        puzzleFromSpot   the card as the drill plays it. The question stands in the white bubble until his first move (ask), and Reset asks it again.
        spotJudge     ANY MOVE WITHIN 0.3 OF THE BEST IS RIGHT (SPOT_NEAR). The best and a second one as good are on the card, and where nothing else is as good it says so (only); any other move is looked at
-                     by the engine, to the same depth, while it stands on the board, and then doMove plays it again, known. No engine: only what the card knows is right.
-       spotSolved    writes what he did (spotMark). Missed: a wrong move on the way, or the answer shown.
+                     by the engine, to the same depth, while it stands on the board, and then doMove plays it again, known. Where the engine does not answer, three times over, there is no verdict: the move goes back with the words the
+                     wins have for it (TRY_MUTE), and nothing counts as missed. (It was called wrong, and the position was kept as missed.)
+       spotSolved    writes what he did (spotMark). Missed: a wrong move on the way, or the answer shown; both count until the position is solved, also where he has left the practice in between.
      The page stays open behind it, so its Back leads there. */
   const spotWorkRef=useRef(null),spotDeepRef=useRef(new Map()),spotMissRef=useRef(new Set()),spotRunRef=useRef(null),spotWork=()=>spotWorkRef.current||(spotWorkRef.current=spotWorkLoad());
   const spotDeep=async(fen)=>{const k=fen.split(' ').slice(0,4).join(' '),M=spotDeepRef.current;if(M.has(k))return M.get(k);if(!(await ensureAna()))return null;
@@ -20729,21 +20890,22 @@ function AppMain(){
   const spotSet=(id)=>{const K=spotKept(),P=K.p[id],of=(a)=>a.map(f=>K.c[f]).filter(Boolean);return P?{made:P.made,cards:of(P.cards),back:of(P.back)}:null;};
   const spotsDue=(id)=>{const P=spotSet(id),Q=P&&spotQueue(P,spotWork().s[id],Date.now());return Q&&Q.k==='due'?Q.cards.length:0;};   // DR14: how many positions of the spot are back today
   const startSpot=(id)=>{const s=((spotS&&spotS.spots)||[]).find(x=>x.id===id),P=spotSet(id);if(!s||!P)return;const Q=spotQueue(P,spotWork().s[id],Date.now()),q=Q.cards.map((c,i)=>({c,done:Q.done[i]})).filter(x=>spotWalk(x.c));if(!q.length)return;
-    spotRunRef.current={id,k:Q.k};if(Q.k==='again')spotAgain();drillKindRef.current='spot';drillSolvedRef.current={};spotMissRef.current=new Set();drillPlayRef.current=q.map((_,i)=>i);
+    spotRunRef.current={id,k:Q.k};if(Q.k==='again')spotAgain();drillKindRef.current='spot';drillSolvedRef.current={};drillPlayRef.current=q.map((_,i)=>i);
     mistakeQueueRef.current=q.map(({c})=>({...c,fen:spotFen(c.fen),pos4:c.fen,no:Math.floor(c.at[0][1]/2)+1,spot:{id,name:s.name}}));q.forEach((x,i)=>{if(x.done)drillSolvedRef.current[i]={uci:x.c.uci,msg:null};});
     setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Math.max(0,q.findIndex(x=>!x.done)));};
-  const spotAgain=()=>{const R=spotRunRef.current,P=R&&spotKept().p[R.id];spotMissRef.current=new Set();if(P&&R.k!=='due'){P.made=Date.now();spotSave(spotKept());}};   // all of them once more; the ones whose day has come are no set of their own
+  const spotAgain=()=>{const R=spotRunRef.current,P=R&&spotKept().p[R.id];if(P)P.cards.forEach(f=>spotMissRef.current.delete(f));if(P&&R.k!=='due'){P.made=Date.now();spotSave(spotKept());}};   // all of them once more; the ones whose day has come are no set of their own
   const puzzleFromSpot=(m)=>{try{const g=fromFEN(m.fen),u=spotWalk(m),mv=u&&uciToMove(g,u[0]),o=mv&&_lichessObj(g,u,0,null,['mix'],'mine:'+m.fen);if(!o)return null;const I=spotIdea(g,mv,m.last),l=m.last?String(m.last[0]):'',on=/\bon ([a-h])([1-8])\b/.exec(I.fact),n=m.at.length,day=n<2&&m.at[0][2]>0?glDay(m.at[0][2]):'',low=vp.h>vp.w&&vp.h-vp.w<285/* the bubble's room upright is the height less the board's width less 177: 71 at 320x568, 115 at 375x667, and the whole question takes up to 110 */,q=(low?spotAskLow:spotAskTxt)(m,I.fact);
     return {...o,spot:m.spot,mine:true,brill:false,url:null,motif:null,level:null,cardNo:m.no,also:m.also.map(a=>a.slice()),only:m.only,not:[],cps:m.cps,from:m.from,idea:I,hint:cardHint({uci:u[0]},g),explain:spotWon({sol:o.sol,idea:I},o.sol[0],0),
       goal:(g.turn==='w'?'White':'Black')+' to move'+(vp.h>=740?'. Find the move you missed in '+(n>1?n+' of your games.':day?'your game of '+day+'.':'your game.'):''),
       last:l.length>3?{fr:8-+l[1],fc:FILES.indexOf(l[0]),tr:8-+l[3],tc:FILES.indexOf(l[2])}:null,ask:{text:q,from:low&&q.length>SPOT_ASK2?'':spotFrom(m),at:on?[8-+on[2],FILES.indexOf(on[1])]:null}};}catch(e){return null;}};
   const spotJudge=(g,mv,ng,played,p,k)=>{const s=cleanSAN(played);if(p.only[k]||(p.not[k]||[]).includes(s))return false;const on=boardMark(ng),was=lastMv;
     setGame(ng);setLastMv(mv);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPuzMsg('The engine is looking at '+played+'.');repaint();
-    spotDeep(toFEN(ng)).then(v=>{if(!boardStill(on))return;const ok=!!v&&spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR;if(ok)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);}).catch(()=>{});return true;};
+    (async()=>{let v=null;for(let n=0;n<3&&!v;n++){v=await spotDeep(toFEN(ng));if(!boardStill(on))return;}if(!v){setGame(g);setLastMv(was);setDrillAfter(null);setPzSaySq(null);setPuzMsg(TRY_MUTE);repaint();return;}
+      if(spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);})().catch(()=>{});return true;};
   const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
-  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
+  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotMissRef.current.delete(c.pos4);spotWorkSave(W);};
   /* DR15 and DR19: THE WINS THAT GOT AWAY and THE LEVEL ENDINGS of his games, newest first, in the shape the practice plays (awayList, endList), out of what has been read of them so far. */
-  const wholeRows=()=>awayNew(myGameRows()).slice(0,SPOT_GAMES),winsAway=()=>awayList(wholeRows(),spotKept().w),levelEndings=()=>endList(wholeRows(),spotKept().w);
+  const winsAway=()=>awayList(hisNew(),spotKept().w),levelEndings=()=>endList(hisNew(),spotKept().w);
   /* THEIR TWO CARDS on the page Trouble spots, of one make: Wins that got away stands on top (the picture on question 308), Level endings at the foot (question 317), each with the blue edge of the
      pictures. The bar and the count, the blue lines, the button of the practice; a tap on the upper part opens the list with every number of the card over it (wholeGames). While games are still being
      read the corner says how many have been, in place of the colors, and the top card keeps the height of its longest words from the start (the unseen twin), so nothing under it moves. */
@@ -20764,7 +20926,7 @@ function AppMain(){
       {P&&(!on||t.d+t.l>0)&&<button type="button" data-ct={ct+'-play'} disabled={!on} onClick={()=>P.open(wins?winsAway():levelEndings(),kind)} aria-label={(wins?'Win them now':'Play them again')+(say?': '+say:'')} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,flexWrap:'wrap',width:'100%',minHeight:46,boxSizing:'border-box',margin:0,padding:'6px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',lineHeight:1.2,cursor:'pointer',visibility:on?undefined:'hidden'}}>
         <span style={{fontWeight:800,fontSize:15}}>{wins?'Win them now':'Play them again'}</span>{say&&<span data-ct={ct+'-play-say'} style={{fontWeight:600,fontSize:13}}>{say}</span>}</button>}
     </div>);};
-  const wholeGames=()=>{const {kind,pick}=wholeSee,quick=kind==='fast'/* DR20 */,t=spotS?(quick?spotS.fast:kind==='wins'?spotS.away:spotS.ends):null;if(!t)return null;const W=quick?spotKept().t:spotKept().w,P=quick?fastPicks(t):wholePicks(t),on=P.some(x=>x[0]===pick)?pick:'all',L=wholeRows().filter(r=>quick?r.res==='loss'&&(on==='all'?!!W[r.k]:fastRow(W[r.k])):wholeIs(kind,on,r,W[r.k])),held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g])),shut=()=>setWholeSee(null),title=quick?FAST_NAME:kind==='wins'?'Wins that got away':'Level endings';
+  const wholeGames=()=>{const {kind,pick}=wholeSee,quick=kind==='fast'/* DR20 */,t=spotS?(quick?spotS.fast:kind==='wins'?spotS.away:spotS.ends):null;if(!t)return null;const W=quick?spotKept().t:spotKept().w,P=quick?fastPicks(t):wholePicks(t),on=P.some(x=>x[0]===pick)?pick:'all',L=hisNew().filter(r=>quick?r.res==='loss'&&(on==='all'?!!W[r.k]:fastRow(W[r.k])):wholeIs(kind,on,r,W[r.k])),held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g])),shut=()=>setWholeSee(null),title=quick?FAST_NAME:kind==='wins'?'Wins that got away':'Level endings';
     return(<div data-ct="whole-games" data-kind={kind} onClick={shut} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.6)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div role="dialog" aria-label={'The games of '+title} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:460,maxHeight:'86%',boxSizing:'border-box',display:'flex',flexDirection:'column',background:'#191622',border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',borderRadius:SHEET_R+'px '+SHEET_R+'px 0 0',padding:SHEET_PAD+'px '+SHEET_PAD+'px 0',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
       <div style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:6}}><span data-ct="whole-title" style={{...SHEET_TITLE,overflowWrap:'anywhere'}}>{title}</span><button data-ct="whole-close" aria-label="Close" onClick={shut} style={SHEET_X}>{'\u2715'}</button></div>
       <div className="scroll" style={{minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px calc(env(safe-area-inset-bottom,0px) + 14px)'}}>
@@ -20782,9 +20944,9 @@ function AppMain(){
        openFast      what Practice them slowly opens (fastDeal), on the drill's own screen as a trouble spot's practice (DR13), so right and wrong, Hint, Show, the end card and the rule for coming back are
                      that practice's own. What he did is kept under 'fast' (ct_spotwork), so it follows the account. No clock, no lock, and no connection: the engine is on the phone.
        puzzleFromFast  the card as the drill plays it: DR13's, with a question of three lines and a task of its own. */
-  const fastWork=()=>(spotWork().s.fast||{p:{}}).p,fastQ=()=>fastDeal(fastList(wholeRows(),spotKept().t),spotKept().p.fast,fastWork(),Date.now()),fastDue=()=>{const w=fastWork(),t=dayNo(Date.now()),X=Object.keys(w).filter(f=>againState(w[f],t)==='back');return X.length?X.filter(f=>Object.values(spotKept().t).some(x=>x&&x[8]===f)).length:0;};
+  const fastWork=()=>(spotWork().s.fast||{p:{}}).p,fastQ=()=>fastDeal(fastList(hisNew(),spotKept().t),spotKept().p.fast,fastWork(),Date.now()),fastDue=()=>{const w=fastWork(),t=dayNo(Date.now());if(!Object.keys(w).some(f=>againState(w[f],t)==='back')||fastCard(fastTally(hisNew(),spotKept().t,()=>false))!=='on')return 0;const Q=fastQ();return Q.k==='due'?Q.cards.length:0;};   // awayDue's rule
   const openFast=()=>{const K=spotKept(),Q=fastQ(),q=Q.cards.map((e,i)=>({c:fastPut(e),done:Q.done[i]})).filter(x=>x.c);if(!q.length)return;if(Q.deal){K.p.fast={made:Date.now(),cards:Q.cards.map(e=>e.fen),back:[]};spotSave(K);}
-    spotRunRef.current={id:'fast',k:Q.k};drillKindRef.current='spot';drillSolvedRef.current={};spotMissRef.current=new Set();drillPlayRef.current=q.map((_,i)=>i);
+    spotRunRef.current={id:'fast',k:Q.k};drillKindRef.current='spot';drillSolvedRef.current={};drillPlayRef.current=q.map((_,i)=>i);
     mistakeQueueRef.current=q.map(({c})=>({...c,fen:spotFen(c.fen),pos4:c.fen,no:Math.floor(c.at[0][1]/2)+1,fast:true,spot:{id:'fast',name:FAST_NAME}}));q.forEach((x,i)=>{if(x.done)drillSolvedRef.current[i]={uci:x.c.uci,msg:null};});
     setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Math.max(0,q.findIndex(x=>!x.done)));};
   useEffect(()=>{if(harnessDev)window.__ctFast=openFast;});   // the practice without its door, for the gates
@@ -20813,18 +20975,23 @@ function AppMain(){
                     did it and why, and awayRetry goes back to the board before it.
        awayFacts    what the last sentence needs besides: the start and the slip of his own game, looked at to TRY_DEEP while he thinks, and never while the app does.
      The page stays open behind it, so its Back leads there. */
-  const awayRef=useRef(null),awayOn=(T)=>awayRef.current===T&&modeRef.current==='puzzle'&&curPuzRef.current===T.p,awaySeen=useRef(new Map()),awayListRef=useRef([]);const [awayNow,setAwayNow]=useState(null);   // the try under way; what the engine said of a position; the list it was dealt from; what the screen shows of the try
+  const awayRef=useRef(null),awayOn=(T)=>awayRef.current===T&&modeRef.current==='puzzle'&&curPuzRef.current===T.p,awaySeen=useRef(new Map()),awayTries=useRef(new Map()),awayListRef=useRef([]);const [awayNow,setAwayNow]=useState(null);   // the try under way; what the engine said of a position; the list it was dealt from; what the screen shows of the try
   const awayLook=async(fen,deep)=>{const k=tryKey(fen)+(deep?' deep':''),M=awaySeen.current;if(M.has(k))return M.get(k);if(!(await ensureAna()))return null;
     spotGoRef.current=true;const v=await sfEval1(fen,0,deep?TRY_DEEP:TRY_DEPTH,true,deep?undefined:TRY_NODES);spotGoRef.current=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
     const o={w:v.mate!=null?(v.mate>0?100000:-100000)-Math.round(v.mate)*100:v.cp,best:v.bestmove,pv:v.pv||[]};if(M.size>600)M.clear();M.set(k,o);return o;};
+  /* a try he has moved in counts as one, wherever he goes from it: Reset, Next and Previous, or out of the practice and in again. Until it is won (awayStop) the next one of that position is a second try */
+  const awayLeave=(T)=>{if(!T||T.told)return;const n=T.again+(T.P.some((g,i)=>i>0&&g.turn!==T.side)?1:0);if(n)awayTries.current.set(T.k,n);};
   const awayWork=(id)=>(spotWork().s[id]||{p:{}}).p,awayId=(k)=>k==='endings'?'endings':'wins',awayNo=(k,id)=>((spotKept().p[id]||{}).back||[]).includes(k),awayDeal=(list,id)=>tryDeal(list,id,spotKept().p[id],awayWork(id),Date.now(),(k)=>awayNo(k,id));   // awayNo: a closer look found no win in it, or an ending that was not level (awayTell)
   const awayDoor=(list,kind)=>tryDoor(awayDeal(list,awayId(kind)),awayId(kind));
   const openAway=(list,kind)=>{const id=awayId(kind),K=spotKept(),Q=awayDeal(list,id);awayListRef.current=list;if(!Q.cards.length){toast(tryNone(Q,id));return;}
     if(Q.deal){K.p[id]={made:Q.made||Date.now(),cards:Q.keys,back:(K.p[id]||{}).back||[]};spotSave(K);}
-    spotRunRef.current={id,k:Q.k};drillKindRef.current='away';drillSolvedRef.current={};awayRef.current=null;drillPlayRef.current=Q.cards.map((_,i)=>i);
+    spotRunRef.current={id,k:Q.k};drillKindRef.current='away';drillSolvedRef.current={};awayLeave(awayRef.current);awayRef.current=null;drillPlayRef.current=Q.cards.map((_,i)=>i);
     mistakeQueueRef.current=Q.cards.map((e,i)=>({away:id,e,fen:spotFen(e.fen),pos4:Q.keys[i],no:Math.floor(e.ply/2)+1}));Q.done.forEach((d,i)=>{if(d)drillSolvedRef.current[i]={away:1};});
     setDrillTypeN(null);setDrillType(null);setMenuOpen(false);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Q.at);};
-  const awayDue=()=>{const K=spotKept(),t=dayNo(Date.now()),has=new Set();for(const x of Object.values(K.w||{})){if(x.h&&x.h.length>1)has.add(x.h[7]);if(x.e&&x.e.length>3)has.add(x.e[2]);}return ['wins','endings'].reduce((n,id)=>{const W=awayWork(id);return n+Object.keys(W).filter(k=>has.has(tryKey(k))&&againState(W[k],t)==='back').length;},0);};   // DR14's rule: how many of both are back today, of the games that are still read
+  /* DR14's rule: how many of both are back today, THE VERY CARDS THE TWO BUTTONS DEAL (awayDeal), and none where the card with its button does not stand. It counted every reading ever kept, so a win from an
+     account he had taken off since, or one a closer look had found to be none, stood as '1 due' on Review with no way to clear it */
+  const awayDue=()=>{const t=dayNo(Date.now()),W=spotKept().w;return [['wins',winsAway,()=>awayCard(awayTally(hisNew(),W))],['endings',levelEndings,()=>endCard(endTally(hisNew(),W))]].reduce((n,[id,list,card])=>{const w=awayWork(id);
+    if(!Object.keys(w).some(k=>againState(w[k],t)==='back')||card()!=='on')return n;const Q=awayDeal(list(),id);return n+(Q.k==='due'?Q.cards.length:0);},0);};
   awayPlayRef.current={door:awayDoor,open:openAway};   // the buttons of the two cards (DR15, DR19)
   useEffect(()=>{if(harnessDev)window.__ctAway=openAway;});   // the practice without its door, for the gates
   const puzzleFromAway=(m)=>{try{const g=fromFEN(m.fen);if(!findKing(g.board,'w')||!findKing(g.board,'b')||!getLegal(g).length)return null;
@@ -20832,25 +20999,25 @@ function AppMain(){
   const awaySaid=(y,sq)=>{const T=awayRef.current,txt=[y.head,y.a,y.b,y.c,y.z].filter(Boolean).join(' ');setAwayNow({say:{...y,txt},busy:!!(T&&T.busy),end:(T&&T.end)||null,arrows:y.arrows||null});setPuzMsg(txt);setPzSaySq(sq||null);setPzHintMsg('');setPzBubOff(false);};
   const awayLow=()=>vp.h>vp.w&&vp.h-vp.w<285;   // the bubble holds three lines (spotAskLow's rule)
   const awayLast=(g)=>{const h=g.history||[];return h.length?h[h.length-1].move:null;};
-  const awayBegin=(p)=>{const was=awayRef.current,same=!!was&&was.p===p,T=awayRef.current={p,e:p.e,kind:p.away,k:p.k,side:p.e.side,P:[p.pos],S:[Math.round((p.e.lead||0)*100)],V:[null],again:same?was.again+(was.P.length>1&&!was.told?1:0):0,old:same?was.old||!!was.told:!!drillSolvedRef.current[mistakeIdxRef.current],F:same?was.F:null,busy:p.pos.turn!==p.e.side,end:null};
+  const awayBegin=(p)=>{const was=awayRef.current,same=!!was&&was.p===p;awayLeave(was);const T=awayRef.current={p,e:p.e,kind:p.away,k:p.k,side:p.e.side,P:[p.pos],S:[Math.round((p.e.lead||0)*100)],V:[null],again:awayTries.current.get(p.k)||0,old:same?was.old||!!was.told:!!drillSolvedRef.current[mistakeIdxRef.current],F:same?was.F:null,busy:p.pos.turn!==p.e.side,end:null};
     setPuzSide(T.side);setFlip(T.side==='b');awaySaid(tryAsk(p.e,p.away,awayLow()));
     if(T.busy){const on=boardMark(p.pos,'puzzle');setTimeout(()=>{if(awayRef.current===T&&T.busy&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};   /* 'puzzle': the button on Trouble spots puts the card up in the same step as it changes the screen, so modeRef still says Review here, and marked so the app never began ("Black is thinking" for good). T.busy: a card done on an earlier visit is looked back at and nobody moves in it (awayShown) */
   const awayPlay=(g,mv)=>{const T=awayRef.current;UI.current={sel:null,tgts:[],drag:null,dragging:false};if(!T||T.busy||T.end||g.turn!==T.side||g!==T.P[T.P.length-1]){repaint();return;}
     const ng=makeMove(g,mv);T.P.push(ng);T.S.push(null);T.V.push(null);setGame(ng);setLastMv(mv);setPuzReveal(false);const end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
     T.busy=true;awaySaid({a:'You played '+trySan(ng)+'. '+trySide(ng.turn)+' is thinking.'});awayTurn(T);repaint();};
   const awayTurn=async(T)=>{const g=T.P[T.P.length-1],on=boardMark(g),t0=Date.now(),off=()=>awayRef.current!==T||!boardStill(on);let v=null,rm=null;for(let n=0;n<4&&!rm;n++){v=await awayLook(toFEN(g));if(off())return;rm=v&&v.best?uciToMove(g,v.best):null;}
-    if(!rm){T.busy=false;if(T.P.length>1){T.P.pop();T.S.pop();T.V.pop();const b=T.P[T.P.length-1];setGame(b);setLastMv(awayLast(b));}awaySaid({a:'The chess engine did not answer. Try that again. If it still does not, close the app and open it once more.'});return;}
+    if(!rm){T.busy=false;T.want=null;if(T.P.length>1){T.P.pop();T.S.pop();T.V.pop();const b=T.P[T.P.length-1];setGame(b);setLastMv(awayLast(b));awaySaid({a:TRY_MUTE});}else{T.end={k:'mute'};awaySaid({a:TRY_MUTE0,retry:true});}/* the app was to begin: there is no move of his to try again, so the whole of it is offered (awayRetry) */return;}
     const i=T.P.length-1,s=spotHis(v.w,T.side);T.S[i]=s;T.V[i]=v;let end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
     await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));if(off())return;const ng=makeMove(g,rm);T.P.push(ng);T.S.push(s);T.V.push(null);T.busy=false;setGame(ng);setLastMv(rm);end=tryEnd(T.P,T.S,T.side,T.kind);if(end&&(i>0||end.k==='held')){awayStop(T,end);return;}   /* he has not moved yet: no move of his can have lost it */
     if(i>0)awaySaid(tryOn(trySan(ng),T.side,s,T.S[i-1],T.kind),[rm.tr,rm.tc]);else{const y=tryAsk(T.e,T.kind,awayLow());awaySaid({...y,a:y.a+' '+trySide(g.turn)+' begins with '+trySan(ng)+'.'});}if(T.want){const f=T.want;T.want=null;setTimeout(()=>{if(awayRef.current===T&&!T.busy&&!T.end)f();},0);}};
   const awayStop=(T,end)=>{T.end=end;T.busy=false;T.want=null;setPuzSide(null);   /* no man can be lifted any more */
     if(end.k==='lost'||end.k==='drawn'){awayTell(T);return;}
-    T.told=true;const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
+    T.told=true;awayTries.current.delete(T.k);const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
     if(!T.old){const W=spotWork(),now=Date.now(),w=W.s[T.kind]||(W.s[T.kind]={at:now,p:{}});w.p[T.k]=tryMark(w.p[T.k],T.k,now,T.again>0||shown,T.kind);spotWorkSave(W);}
     drillSolvedRef.current[mistakeIdxRef.current]={away:1,T,shown};
     if(T.kind==='endings'){T.wait=true;setTimeout(()=>{T.wait=false;if(awayOn(T))awayTell(T);},2200);}/* his own last board stays a moment before the one that slipped */awayTell(T);awayFacts(T);};
   // what is said at the end of a try, and again when the engine's part of it has come
-  const awayTell=(T)=>{const E=T.end;if(!E)return;if(T.told){const y=tryTold(T.e,T.kind,E,T.wait?null:T.F,trySan(T.P[1]),awayIn().length-awayLeft().length,awayIn().length),g=y.g||T.P[T.P.length-1];setGame(g);setLastMv(awayLast(g));awaySaid(y);return;}
+  const awayTell=(T)=>{const E=T.end;if(!E||E.k==='mute')return;if(T.told){const y=tryTold(T.e,T.kind,E,T.wait?null:T.F,trySan(T.P[1]),awayIn().length-awayLeft().length,awayIn().length),g=y.g||T.P[T.P.length-1];setGame(g);setLastMv(awayLast(g));awaySaid(y);return;}
     T.at=tryFault(T.P,T.S,T.side,E,(i)=>{const v=awayAt(T,i-1);return !!v&&v.best===fxU(awayLast(T.P[i]));});   /* a move the engine would have played itself is never the one that did it */
     if(E.k==='lost'&&(T.at<0||(E.by==='lead'&&awayCost(T.S[0],T.S[T.S.length-1])<TRY_SAME))){const K=spotKept(),D=K.p[T.kind];if(D&&!D.back.includes(T.k)){D.back.push(T.k);spotSave(K);}   /* the quick reading of his game was wrong about it: it is not dealt again */
       awaySaid({a:T.kind==='wins'?'A closer look finds no clear win here after all.':'A closer look finds that this ending was not level after all.',b:'Go on to the next one.',retry:true});return;}
@@ -20876,7 +21043,7 @@ function AppMain(){
   const awayShown=(obj,rec)=>{if(!rec||!loadExternal(obj))return false;if(rec.shown){pzShownRef.current=true;pzShownSpend();}setPuzSolved(true);setPuzSide(null);
     const T=rec.T||awayRef.current;if(!rec.T)Object.assign(T,{told:true,busy:false,end:{k:'won',by:'before'}});T.p=obj;awayRef.current=T;awayTell(T);awayFacts(T);repaint();return true;};
   const awayIn=()=>(drillPlayRef.current||[]).filter(i=>!awayNo(mistakeQueueRef.current[i].pos4,spotRunRef.current.id)),awayLeft=()=>awayIn().filter(i=>!drillSolvedRef.current[i]);
-  const awayOver=()=>{const pl=awayIn(),id=spotRunRef.current.id,W=awayWork(id),did=pl.filter(i=>drillSolvedRef.current[i]);setDrillEnd({n:pl.length,fixed:did.length,back:did.filter(i=>(W[mistakeQueueRef.current[i].pos4]||{}).again).length,kind:id,famous:false});};   // the card after the last one
+  const awayOver=()=>{const pl=awayIn(),id=spotRunRef.current.id,W=awayWork(id),did=pl.filter(i=>drillSolvedRef.current[i]);setDrillEnd({n:pl.length,fixed:did.length,back:did.filter(i=>(W[mistakeQueueRef.current[i].pos4]||{}).again).length,kind:id,famous:false,of:(drillPlayRef.current||[]).length});};   // the card after the last one
   const awayMore=()=>{const L0=awayLeft();if(L0.length)return L0.length===1?'The one left':'The '+L0.length+' left';const n=awayDeal(awayListRef.current,spotRunRef.current.id).cards.length;return n?'Next '+n:'';};   // its first button: the ones he has not done, else the next set, else none
   const awayGoOn=()=>{const L0=awayLeft();if(L0.length)drillGo(drillPlayRef.current.indexOf(L0[0]));else openAway(awayListRef.current,spotRunRef.current.id);};
   // the count box's second line
@@ -20972,7 +21139,7 @@ function AppMain(){
      the same games and the same readings, and ahead of the page, at the end of the warming further down: 500 games take 20 to 25 ms. */
   const trainSpotsRef=useRef(null),trainSpots=(rows)=>{const K=spotKept(),held=spotHeld(spotWork(),Date.now()),key=Object.keys(K.g).length+'|'+held.join('|'),m=trainSpotsRef.current;if(m&&m.rows===rows&&m.key===key)return m.spots;
     const spots=spotFind(rows.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),K.g,undefined,held).spots;trainSpotsRef.current={rows,key,spots};return spots;};
-  const realOpeningStats=useMemo(()=>{const rows=_trainUp?myGameRows():[];if(!rows.length)return null;const P=gamesPlayed(rows);return {...P,weak:weakSpot(P,trainSpots(rows))};},[ccGames,_trainUp,libReady,glNew,acctMine]);
+  const realOpeningStats=useMemo(()=>{const rows=_trainUp?myGameRows():[];if(!rows.length)return null;const P=gamesPlayed(rows);return {...P,weak:weakSpot(P,trainSpots(rows))};},[ccGames,_trainUp,libReady,glNew,acctMine,acctAskQ]);
   const learnFeedbackBox=_lessonNm?(<div style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:10,padding:'8px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)'}}>{fbMap[_lessonNm]?(<span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',fontWeight:700}}>🙏 Thanks for the feedback!</span>):(<><span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)'}}>Was this lesson helpful?</span><button onClick={()=>sendLessonFb(_lessonNm,'up')} title="Helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👍</button><button onClick={()=>sendLessonFb(_lessonNm,'down')} title="Not helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👎</button></>)}</div>):null;
   // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier
   const pzEnterBrowse=(idx,tier)=>{pzKeyOn('');/* PZ20: opened from the Journey a puzzle is opened, not reset: one finished with its answer shown was still a shown one, so Train next puzzle opened it for ever and his own solve was practice */setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
@@ -21847,13 +22014,13 @@ function AppMain(){
   const _lgUp=libReady&&(coachOpen||(mode==='learn'&&!homeScreen&&openIdx===null));
   useEffect(()=>{if(!_lgUp)return;const all=glWaitRef.current||ccGames||[];let rows=null,i=0,t=setTimeout(function go(){const t0=Date.now();
       if(!rows){while(i<all.length&&Date.now()-t0<8)if(all[i++])myRow(all[i-1]);if(i<all.length){t=setTimeout(go,16);return;}const mine=myGameRows();if(!mine.length)return;rows=lessonRows().concat(mine);}
-      t=setTimeout(gamesWarm(rows,8)>0?go:()=>trainSpots(myGameRows()),16);},400);return()=>clearTimeout(t);},[_lgUp,ccGames,glNew,acctMine]);
+      t=setTimeout(gamesWarm(rows,8)>0?go:()=>trainSpots(myGameRows()),16);},400);return()=>clearTimeout(t);},[_lgUp,ccGames,glNew,acctMine,acctAskQ]);
   useLayoutEffect(()=>{const op=(mode==='learn'&&openIdx!==null)?LIB[openIdx]:null,first=lessonGmAt.current!==(op?openIdx:null);lessonGmAt.current=op?openIdx:null;const none=()=>setLessonGm(p=>p?null:p);
     const mine=lessonPlace(op)?myGameRows().filter(r=>r.side===(op.side==='b'?'b':'w')):[];if(mine.length<LESSON_FEW){none();return;}const rows=lessonRows().concat(mine);
     let t=null;const go=(ms,now)=>{if(gamesWarm(rows,ms)>0){if(now&&first)none();t=setTimeout(()=>go(8,false),16);return;}
       const v=lessonGames(op,mine);if(!v){none();return;}setLessonGm(p=>({k:op.name,v,now:(now&&first)||!!(p&&p.k===op.name&&p.now&&!first)}));
       if(now&&first&&lessonOwnRef.current&&learnPhase==='demo'&&lessonLineKey(op,learnLine)===''){const k=op.name+'\u00A7\u00A7games';if(!linSeen(k)){linPut(k);if(!introCard)setIntroCard(true);}}};
-    go(LESSON_WAIT,true);return()=>clearTimeout(t);},[openIdx,mode,ccGames,glNew,acctMine,libReady]);
+    go(LESSON_WAIT,true);return()=>clearTimeout(t);},[openIdx,mode,ccGames,glNew,acctMine,acctAskQ,libReady]);
   const _lgSheet=(lessonGm&&openIdx!==null&&LIB[openIdx]&&lessonGm.k===LIB[openIdx].name)?lessonGm.v:null,_lgCard=(_lgSheet&&lessonGm.now&&!_sideVar)?_lgSheet:null;
   useLayoutEffect(()=>{if(!introCard||!_lgCard||(_ig&&_ig.o))return;const c=document.querySelector('[data-ct="lesson-intro"]'),b=c&&c.querySelector('[data-ct="lesson-intro-go"]');if(b&&b.offsetTop+b.offsetHeight+SHEET_PAD>c.clientHeight+1)setIntroGap({...(_ig||{k:_igK}),o:1});});   /* with the box on it the card can be too tall for a small phone: then its button stays in view at its foot, as a side line's does (LS37) */
   /* batch 18 LY21's gap (the app audit of 23 Dec 2026): the upright count box is a button with the small arrow now (_lessonRow3), and the arrow
@@ -22022,6 +22189,7 @@ function AppMain(){
     [achvOpen,null,()=>setAchvOpen(false)],
     [spotsUp,'spots',()=>setSpotsOpen(false)],
     [spotsUp&&!!spotGames,'spot-games',()=>setSpotGames(null)],
+    [spotsUp&&!!wholeSee,'whole-games',()=>setWholeSee(null)],   // DR15, DR19, DR20: the games behind a card's numbers
     [menuOpen,null,()=>setMenuOpen(false)],
     [acctOpen,null,()=>setAcctOpen(false)],
     [signAsk,'scan-signin-veil',()=>setSignAsk(null)],
@@ -22143,9 +22311,9 @@ function AppMain(){
            filled it fits a phone's width; with more it scrolls sideways inside the screen. Where the room is under DRILL_TYPE_MIN, 26 (a larger text size on a short phone; it was 32 until DR5) the row gives way, as the graph does: the drill is all types. */
         const _rh=boardAtFor('pz');const _tyOn=mistakeMode&&!!drillTypeN&&drillKindRef.current==='mistake'&&_rh>=DRILL_TYPE_MIN+(padUp?8:0);const _ch=Math.min(44,Math.floor(_rh)-(padUp?8:0));   /* LY37: on an upright iPad the slot holds the 8 under the top row too, 4 over the kinds and 4 under them */   /* DR5 (batch 17, B4): was _rh>=32 - see DRILL_TYPE_MIN */
         const _tyE=_tyOn?MISTAKE_TYPES.filter(t=>!(drillTypeN[t]>0)):[];   /* batch 18 DR9: the kinds with no card, one faded chip at the end of the row that says how many (each was a chip of its own, switched off, and ten chips ran to 878 on a 375 screen) */
-        /* PZ20 (batch 18; from the close read of DR9): 'none yet' is said of the kinds he has no card of. A kind whose cards were answered right and wait for their day has a chip of its own,
-           'none due today', the words Review's card has for the same thing (DR10). */
-        const _tyWt=_tyE.length?(()=>{const d=dayNo(Date.now()),w=new Set(myMistakes.filter(c=>againState(c,d)==='wait').map(_mkTypeOf));return _tyE.filter(t=>w.has(t));})():[];
+        /* PZ20 (batch 18; from the close read of DR9): 'none yet' is said where he has no card of any of them. Where the cards of one were answered right and wait for their day the chip says 'none due',
+           which is so of them all. ONE CHIP AT THE END IS HIS PICK (question 272 A); two of them, which stood here until 24 Dec 2026, ran the row to about 550 of 375 with two kinds filled */
+        const _tyWt=_tyE.length>0&&(()=>{const d=dayNo(Date.now()),w=new Set(myMistakes.filter(c=>againState(c,d)==='wait').map(_mkTypeOf));return _tyE.some(t=>w.has(t));})();
         const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Calm move'};
         return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:(padUp&&!_pzSayOn)?0 /* LY37: over the card, so the card rests on the board; while the bubble is up it is under the card, which then stands under the top row, so a hint never lies on the task (24 Dec 2026). The same room, so the board does not move */:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:padUp?('0 0 '+_rh+'px'):('0 1 '+_rh+'px'),...(padUp?{marginTop:-((mistakeMode?vp.h<700:pzShort)?4:8)}:null) /* an empty slot costs an upright iPad no second gap: at 768x1024 the column was 3 points short of the full board for it */,minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
           {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practice one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:5,overflowX:'auto',overflowY:'hidden',padding:'0 4px',boxSizing:'border-box',scrollbarWidth:'none',...(_pzSayOn?{visibility:'hidden'}:null) /* batch 18 LY26: the bubble stands on the board's edge, where this row is, so the row is not drawn behind it (its chips showed at the bubble's sides); its room stays, and it is back when the bubble closes */}}>
@@ -22154,7 +22322,7 @@ function AppMain(){
                 ref={on?(el)=>{if(el&&el.parentNode){const p=el.parentNode,l=el.offsetLeft-p.offsetLeft,r=l+el.offsetWidth;if(l<p.scrollLeft||r>p.scrollLeft+p.clientWidth)p.scrollLeft=Math.max(0,l-6);}}:undefined}
                 style={{flex:'0 0 auto',height:_ch,minWidth:44,padding:'0 10px',borderRadius:22,border:'1px solid '+(on?'rgba(var(--acr),.75)':'rgba(255,255,255,.16)'),background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.05)',color:on?'#fff':'rgba(255,255,255,.82)',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:5,fontSize:'clamp(13px,3.4vw,14px)',fontWeight:800,whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
                 {_tyL[t]}<span style={{fontWeight:700,color:on?'var(--ac2)':'rgba(255,255,255,.55)'}}>{n}</span></button>);})}
-            {[['pz-type-wait',_tyWt,'none due today'],['pz-type-none',_tyE.filter(t=>_tyWt.indexOf(t)<0),'none yet']].map(([ct,ks,say])=>ks.length>0&&(<span key={ct} data-ct={ct} data-n={ks.length} title={ks.map(t=>_tyL[t]).join(', ')} style={{flex:'0 0 auto',height:_ch,boxSizing:'border-box',padding:'0 7px',borderRadius:22,border:'1px dashed rgba(255,255,255,.16)',display:'inline-flex',alignItems:'center',fontSize:12,fontWeight:600,color:'rgba(255,255,255,.5)',whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{ks.length+' more: '+say}</span>))}
+            {_tyE.length>0&&(<span data-ct="pz-type-none" data-n={_tyE.length} title={_tyE.map(t=>_tyL[t]).join(', ')} style={{flex:'0 0 auto',height:_ch,boxSizing:'border-box',padding:'0 7px',borderRadius:22,border:'1px dashed rgba(255,255,255,.16)',display:'inline-flex',alignItems:'center',fontSize:12,fontWeight:600,color:'rgba(255,255,255,.5)',whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{_tyE.length+' more: '+(_tyWt?'none due':'none yet')}</span>)}
           </div>)}
         </div>);};
   /* QA47: what a gallery recording may call while the example copy is in use (GAL). Made again at every render, so each one reads this render's state. A card
@@ -22207,12 +22375,9 @@ function AppMain(){
         const card={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'13px 15px'};
         const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');try{const f=FMT[tourFmt];await netWait(C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]}));setTourName('');setTourWhen('');setTourView('list');}catch(e){const m=String((e&&e.message)||e);setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
         const doJoin=async(t)=>{const C=window.CTCloud;if(!C||!me||needNet('tourney',()=>doJoin(t)))return;setTourMsg('');try{await netWait(C.tourJoin(t.id,me));}catch(e){setTourMsg('Could not join. Check your connection and try again.');}};
-        const sel=tourSel?tours.find(x=>x.id===tourSel):null;
-        const _rr=(ids)=>{let a=ids.slice();if(a.length%2)a.push(null);const n=a.length;const rounds=[];let arr=a.slice();for(let r=0;r<n-1;r++){const pairs=[];for(let i=0;i<n/2;i++){const p1=arr[i],p2=arr[n-1-i];if(p1!=null&&p2!=null)pairs.push([p1,p2]);}rounds.push(pairs);const rest=arr.slice(1);rest.unshift(rest.pop());arr=[arr[0]].concat(rest);}return rounds;};
-        const _ko=(ids)=>{let size=1;while(size<ids.length)size*=2;const a=ids.slice();while(a.length<size)a.push(null);const r=[];for(let i=0;i<size/2;i++)r.push([a[i],a[size-1-i]]);return r;};
-        const _sw=(ids)=>{const h=Math.ceil(ids.length/2);const top=ids.slice(0,h),bot=ids.slice(h);const r=[];for(let i=0;i<h;i++)r.push([top[i],i<bot.length?bot[i]:null]);return r;};
+        const sel=tourSel?tours.find(x=>x.id===tourSel):null,_rounds=sel?tourRounds(sel):[];
         const nameOf=(uid)=>{if(!uid)return 'Bye';const p=((sel&&sel.players)||[]).find(x=>x&&x.uid===uid);return p?(p.name||'Player'):'?';};
-        const doStart=async()=>{const C=window.CTCloud;if(!C||!sel)return;const ids=((sel.players)||[]).map(p=>p.uid);if(ids.length<2){setTourMsg('Need at least 2 players to start.');return;}let schedule;if(sel.format==='roundrobin')schedule=_rr(ids);else if(sel.format==='knockout')schedule=[_ko(ids)];else schedule=[_sw(ids)];setTourMsg('');try{await C.tourUpdate(sel.id,{status:'live',schedule:schedule,startedAt:Date.now()});}catch(e){setTourMsg('Could not start it. Check your connection and try again.');}};
+        const doStart=async()=>{const C=window.CTCloud;if(!C||!sel)return;const ids=((sel.players)||[]).map(p=>p.uid);if(ids.length<2){setTourMsg('Need at least 2 players to start.');return;}if(needNet('tourney',doStart))return;setTourMsg('');try{await netWait(C.tourUpdate(sel.id,{status:'live',rounds:JSON.stringify(tourDraw(sel.format,ids)),startedAt:Date.now()}));}catch(e){setTourMsg('Could not start it. Check your connection and try again.');}};
         /* batch 18 LY24's third part: the one header - the back arrow goes back one level (a tournament's page or Create to the list, the list to New game),
            the title, the menu - in place of the title at the left and an X, and of the list's own '‹ All tournaments' pill on a tournament's page (one way
            out). The screen drops from z 9991 to 540, where Friends and Play nearby are: over New game (520), under the menu (1000) it now opens. Sideways
@@ -22252,8 +22417,8 @@ function AppMain(){
             <div style={card}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'var(--ac2)',marginBottom:8}}>PLAYERS · {(sel.players||[]).length}</div>
               {(sel.players||[]).map((p,i)=>(<div key={i} style={{display:'flex',alignItems:'center',gap:9,padding:'5px 0'}}>{safePhoto(p.photo)?<img src={safePhoto(p.photo)} referrerPolicy="no-referrer" width={26} height={26} style={{borderRadius:'50%'}} alt=""/>:<span style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,.12)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:13}}>👤</span>}<span style={{fontSize:13.5,color:'#fff'}}>{p.name||'Player'}</span>{sel.host===p.uid&&<span style={{fontSize:12,fontWeight:800,color:'var(--ac)'}}>HOST</span>}</div>))}
               {(sel.players||[]).length===0&&<div style={{fontSize:12.5,color:'rgba(255,255,255,.62)'}}>No players yet.</div>}</div>
-            {sel.schedule&&sel.schedule.length>0&&<div style={card}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'var(--ac2)',marginBottom:6}}>{sel.format==='roundrobin'?'SCHEDULE':sel.format==='knockout'?'BRACKET \u00b7 ROUND 1':'ROUND 1'}</div>
-              {sel.schedule.map((rd,ri)=>(<div key={ri} style={{marginTop:ri?9:2}}>{sel.format==='roundrobin'&&<div style={{fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)',marginBottom:2}}>ROUND {ri+1}</div>}{rd.map((pr,pi)=>(<div key={pi} style={{fontSize:13,color:'#fff',padding:'3px 0'}}>{nameOf(pr[0])} <span style={{color:'rgba(255,255,255,.62)',fontSize:12}}>vs</span> {nameOf(pr[1])}</div>))}</div>))}</div>}
+            {_rounds.length>0&&<div style={card}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'var(--ac2)',marginBottom:6}}>{sel.format==='roundrobin'?'SCHEDULE':sel.format==='knockout'?'BRACKET \u00b7 ROUND 1':'ROUND 1'}</div>
+              {_rounds.map((rd,ri)=>(<div key={ri} style={{marginTop:ri?9:2}}>{sel.format==='roundrobin'&&<div style={{fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)',marginBottom:2}}>ROUND {ri+1}</div>}{rd.map((pr,pi)=>(<div key={pi} style={{fontSize:13,color:'#fff',padding:'3px 0'}}>{nameOf(pr[0])} <span style={{color:'rgba(255,255,255,.62)',fontSize:12}}>vs</span> {nameOf(pr[1])}</div>))}</div>))}</div>}
             {me&&sel.host===me.uid&&sel.status!=='live'&&(sel.players||[]).length>=2&&<button onClick={doStart} style={{minHeight:44,padding:'13px',borderRadius:12,border:'none',background:'var(--gold)',color:'#101010',fontWeight:800,fontSize:14,cursor:'pointer'}}>Start tournament now</button>}
             {!joined(sel)?<button onClick={()=>doJoin(sel)} style={{minHeight:44,padding:'13px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:14,cursor:'pointer'}}>Join this tournament</button>
               :<div style={{padding:'13px',borderRadius:12,textAlign:'center',background:'rgba(62,207,122,.14)',border:'1px solid rgba(62,207,122,.4)',color:'var(--ok)',fontWeight:800,fontSize:13.5}}>✓ You are in. Pairings appear here when it starts.</div>}
@@ -22727,8 +22892,8 @@ function AppMain(){
 
       {coachOpen&&(()=>{const plan=coachPlan();const rows=[];
         rows.push({ic:'🎯',lab:'Train your openings',sub:'Practice the openings you know, move by move',tint:['#14b8a6','#0f766e'],on:()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup('train');}});
-        if(lastLessonName)rows.push({ic:'↩',lab:'Continue where you left off',sub:lastLessonName,tint:['#f0a24e','#b4631f'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(lastLesson);}});
-        if(_coachRec)rows.push({ic:'🦉',lab:"Coach's pick",sub:'Try '+_coachRec.name,tint:['#7bbf5a','#4a7a33'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(_coachRec.idx);}});
+        if(lastLessonName)rows.push({ic:'↩',lab:'Continue where you left off',sub:lastLessonName,tint:['#f0a24e','#b4631f'],on:()=>selectOpening(lastLesson)});
+        if(_coachRec)rows.push({ic:'🦉',lab:"Coach's pick",sub:'Try '+_coachRec.name,tint:['#7bbf5a','#4a7a33'],on:()=>selectOpening(_coachRec.idx)});
         rows.push({ic:'🔤',lab:'Read chess notation',sub:'Squares, pieces & move symbols',tint:['#0ea5e9','#0369a1'],on:()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup('notation');}});
         /* batch 18 LY24's second part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2; found by the overnight app audit): this
            screen kept a top row of its own - a grey '‹ Home' pill 70x32 at 56, no menu, the title a row lower. It takes the one header: the colourful
@@ -26004,14 +26169,13 @@ function AppMain(){
               </div>);
             })()}
             {og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk&&!og.result&&og.status==='active'&&(()=>{
-              const oc=myColor==='w'?'b':'w';const base=liveNow-(og.moveAt||liveNow);
-              const remOf=(side)=>Math.max(0,(og.clk[side]||0)-(side===game.turn?base:0));
+              const oc=myColor==='w'?'b':'w';const remOf=(side)=>Math.max(0,onHand.left(og,side,liveNow));
               const myRem=remOf(myColor),opRem=remOf(oc);const opFlag=opRem<=0&&game.turn===oc;const myFlag=myRem<=0&&game.turn===myColor;if(_on5&&!opFlag&&!myFlag)return null;   /* batch 17 ON1: upright, no empty box (it cost the card a 6px gap that a finished game does not have, so the board moved 6px at the end on a short phone) */
               const Clk=(label,ms,active)=>(<div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',padding:'8px 6px',borderRadius:11,background:active?'rgba(110,168,254,.16)':'rgba(0,0,0,.22)',border:'1px solid '+(active?'rgba(110,168,254,.45)':'rgba(255,255,255,.1)')}}><span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.6)',fontWeight:700,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{label}</span><span style={{fontFamily:'monospace',fontSize:'clamp(17px,4.6vw,23px)',fontWeight:800,color:ms<=10000?'#ec9a90':(active?'#86d99a':'#fff')}}>{clockFmt(ms)}</span></div>);
               return(<div style={{display:'flex',flexDirection:'column',gap:8}}>{opFlag&&<button onClick={onlineClaimFlag} style={{...btn('rgba(134,217,154,.2)','1px solid rgba(134,217,154,.5)','#86d99a'),width:'100%',minHeight:48,fontSize:'clamp(14px,3.2vw,16px)',fontWeight:800}}>{mateLeft(game.board,myColor)?'Claim draw':'Claim win'/* PL11 */} ({oppName} ran out of time)</button>}{myFlag&&<div style={{textAlign:'center',fontSize:'clamp(14px,2.5vw,14px)',color:'#ec9a90',fontWeight:700}}>You ran out of time. Waiting for {oppName} to claim {mateLeft(game.board,opp(myColor))?'a draw':'the win'}.</div>}</div>);
             })()}
             {(()=>{const drawBy=og.drawBy||null;const iOffered=drawBy&&drawBy===myColor;const oppOffered=drawBy&&drawBy!==myColor;
-              const rB=oppBlocked?null:(og.rematchBy||null);const iReq=rB&&rB===myColor;const oppReq=rB&&rB!==myColor;
+              const rB=oppBlocked?null:onlineAsks(og,corrNow);const iReq=rB&&rB===myColor;const oppReq=rB&&rB!==myColor;
               const myNotice=(og.notice&&og.notice.for===myColor)?og.notice:null;
               const cR='#d05a52',cB='#4a89dc',cV='#6d6ac4',cG='#586273';
               /* #550 formatting audit FMT-B-04/B-07 (Kunal's pick 12 Nov): the online game's actions take the one secondary style - white 8 percent, a
@@ -26963,7 +27127,7 @@ function AppMain(){
             else if(col===myColor)rating=String(Math.round(ratingRef.current.r));}
           const flag=inReview?flagOf(revFlags[col]||''):'';
           let clk=null, ticking=false, clkMs=null;
-          if(_isOnlineG&&_og.tc&&_og.tc.kind!=='corr'&&_og.tc.init&&_og.clk){ const base=liveNow-(_og.moveAt||liveNow); const rem=Math.max(0,(_og.clk[col]||0)-(col===game.turn?base:0)); clk=clockFmt(rem); clkMs=rem; ticking=(col===game.turn)&&_og.status==='active'&&!_og.result; }
+          if(_isOnlineG&&_og.tc&&_og.tc.kind!=='corr'&&_og.tc.init&&_og.clk){ const rem=Math.max(0,onHand.left(_og,col,liveNow)); clk=clockFmt(rem); clkMs=rem; ticking=(col===game.turn)&&_og.status==='active'&&!_og.result; }
           else if(!inReview&&!_isOnlineG&&timeCtrl&&timeCtrl.kind!=='corr'&&clock){ clk=clockFmt(clock[col]); clkMs=clock[col]; ticking=(col===game.turn)&&!_gameOver; }
           const _myTurn=inReview?(col===boardGame.turn):((col===game.turn)&&!_gameOver&&!(_isOnlineG&&_og&&_og.result)); /* #437: was !isOver&&!playEnd, which re-lit the turn highlight on a finished game the moment you stepped back */
           const _lightBar=(col==='w');
@@ -27166,7 +27330,7 @@ function AppMain(){
             {anim&&anim.piece&&(()=>{const sCol=flip?7-anim.from[1]:anim.from[1],sRow=flip?7-anim.from[0]:anim.from[0],dCol=flip?7-anim.to[1]:anim.to[1],dRow=flip?7-anim.to[0]:anim.to[0];const x=(animTo?dCol:sCol)*SQ,y=(animTo?dRow:sRow)*SQ;return(<div style={{position:'absolute',top:0,left:0,width:SQ,height:SQ,transform:`translate(${x}px,${y}px)`,transition:animTo?'transform .42s ease-in-out':'none',zIndex:5,pointerEvents:'none'}}><span style={{display:'block',transform:'scale(1.06)'}}><Piece t={anim.piece.t} color={anim.piece.c} sz={SQ} useFallback={fallback} onFail={onPieceFail}/></span></div>);})()}{((inReview&&curAnno&&curCls)||_drillBrilMark)&&boardLast&&!_blActive&&(()=>{const B=inReview?curCls:(_drillLost?LOST_MARK:BRIL_MARK);const dCol=flip?7-boardLast.tc:boardLast.tc,dRow=flip?7-boardLast.tr:boardLast.tr;const x=dCol*SQ,y=dRow*SQ;const bs=Math.round(SQ*0.46);const big=B.label==='Brilliant';const emph=big||B.label==='Blunder';const showLabel=emph;return(<div key={'rvov'+ply} style={{position:'absolute',top:0,left:0,width:boardPx,height:boardPx,zIndex:7,pointerEvents:'none'}}>{big&&<div style={{position:'absolute',left:x+SQ/2-SQ/2,top:y+SQ/2-SQ/2,width:SQ,height:SQ,borderRadius:'50%',border:'3px solid '+B.c,animation:'brilburst .6s ease-out both'}}/>}{showLabel&&<div data-ct="rev-badge-label" style={{position:'absolute',...(()=>{/* #547 item (170), jobs on the verdict chip painting over the word pill ('Blund'): the pill was centred on the square and the round badge sits on its top-right corner, so they overlapped (18x13px at 375x730). The pill now sits BESIDE the badge as one unit - right-aligned just left of it, or just right of it where the left has no room - with its width measured, not guessed. */const _fs=Math.max(12,Math.round(SQ*0.2)) /* #553 q23: the pill's own 12px minimum, so its measured width is the drawn one */;let _tw=B.label.length*_fs*0.62;try{const c=window.__ctPillMC||(window.__ctPillMC=document.createElement('canvas').getContext('2d'));c.font="900 "+_fs+"px 'Segoe UI',system-ui,sans-serif";_tw=c.measureText(B.label).width;}catch(e){}const _pw=Math.ceil(_tw)+16+2;const _bl=Math.min(boardPx-bs-1,x+SQ-bs*0.62);const _lft=_bl-3-_pw;return {left:(_lft>=1?_lft:Math.min(boardPx-_pw-1,_bl+bs+3))};})(),top:Math.max(1,y-Math.round(SQ*0.32)),whiteSpace:'nowrap'}}>{/* #374 (antagonist on #373): the pop animation's final keyframe (scale(1) rotate(0)) replaced this element's translateX(-50%), so the label sat anchored at its left edge and ran off the h-file by 16px; the animation now lives on an inner span and the centring transform stays put */}<span style={{display:'inline-block',background:B.c,color:'#fff',fontWeight:900,fontSize:Math.max(12,Math.round(SQ*0.2)) /* #553 q23: min was 9 */,padding:'2px 8px',borderRadius:20,boxShadow:'0 2px 7px rgba(0,0,0,.5)',textShadow:'0 1px 2px rgba(0,0,0,.45)',animation:'iconpop .4s cubic-bezier(.34,1.56,.64,1) both'}}>{B.label}</span></div>}<div data-ct="rev-badge" style={{position:'absolute',left:Math.min(boardPx-bs-1,x+SQ-bs*0.62),top:Math.max(1,y-bs*0.38) /* #373 (audit A-09): the grid clips at its edge (overflow hidden for the rounded corners), so on rank 8 and the h-file the badge lost ~4px; it is clamped inside the board now */,width:bs,height:bs,borderRadius:'50%',background:B.c,border:'2.5px solid #fff',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:big?('0 0 10px 3px '+B.c):'0 2px 5px rgba(0,0,0,.55)',animation:emph?'iconpop .4s cubic-bezier(.34,1.56,.64,1) both':'none'}}><span style={{fontSize:Math.max(12,Math.round(bs*(B.i.length>1?0.46:0.6))) /* #553 q23: 12px minimum (was 11 at 320x568) */,fontWeight:900,color:'#fff',lineHeight:1,letterSpacing:B.i.length>1?-0.5:0}}>{B.i}</span></div></div>);})()}{inReview&&review&&!(revStream&&!anaMode&&REV_LINE_CARDS_ON&&(()=>{try{const _st=review.positions&&review.positions[review.plies.length]&&getStatus(review.positions[review.plies.length]);return _st==='checkmate'||_st==='stalemate';}catch(e){return false;}})()) /* #555 B2 (jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08, item 5; his rule: the board is sacred, a box gives way to it): on an upright phone the line cards' box under the board already says how the game ended ('Checkmate. White wins, 1-0', his q140 A), so where the game ENDED ON THE BOARD (mate or stalemate: the box's words are read off that same position) the result card no longer sits over the final position - it hid c5-f4 at 375x761 (the e5 pawn and the d4 square), and at a larger text g4 too. A game that ended off the board (a resignation, the clock) has three lines in that box and no result there, so it keeps the card, as do sideways and a tablet, where there are no line cards. Gate 992 */&&ply===review.plies.length&&review.plies.length>0&&review.headers&&review.headers.Result&&review.headers.Result!=='*'&&(()=>{const R=review.headers.Result;const isDraw=R==='1/2-1/2';const wWon=R==='1-0';const lastSan=(review.plies[review.plies.length-1].san)||'';const isMate=/#/.test(lastSan);const head=isDraw?'Draw':(wWon?'White won':'Black won');const sub=isDraw?'½-½':(isMate?'by checkmate':'game over');const bg=wWon?'linear-gradient(160deg,#fff,#dde2e9)':isDraw?'rgba(12,14,20,.94)':'linear-gradient(160deg,#1b1f2a,#0a0c12)';const bd=wWon?'#c6ccd6':'#ffd84d';const hc=wWon?'#161922':'#fff';const sc2=wWon?'#3a4150':'rgba(255,255,255,.86)';return(<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',zIndex:9}}><div style={{background:bg,border:'2px solid '+bd,borderRadius:14,padding:'10px 20px',textAlign:'center',boxShadow:'0 12px 44px rgba(0,0,0,.7)'}}><div style={{fontSize:'clamp(17px,4.6vw,28px)',fontWeight:800,color:hc,lineHeight:1.05}}>{head}</div><div style={{fontSize:'clamp(14px,2.7vw,15px)',fontWeight:800,color:sc2,marginTop:3}}>{sub}</div></div></div>);})()}
             {mode==='play'&&opponent!=='online'&&gameResult&&!resultCardGone&&!_pvLive&&(()=>{/* batch 18 PL9, his Desk 233 B: sideways too, the result is this card over the middle of the board (it fades as upright); nothing about it in the right column *//* #473 ANTAGONIST B's UPHELD VETO: `&&!_pvLive`. THE CARD IS A PLY-KEYED THING AND THE STATUS LINE IS A GAME-KEYED ONE, AND THIS BUILD'S FIRST BUNDLE GOT THAT SPLIT WRONG IN ONE DIRECTION. Making `gameResult` game-keyed (which the status row needs, and which is the whole point of this build) also handed the CARD a non-null result at every previewed ply, so inside the ~3s before the fade a Back tap left the card PAINTED OVER THE BOARD on a position that is not the result position. MEASURED by antagonist B at the shipped-surface door and RE-MEASURED independently by this build before the veto was upheld: at 375x730, Scholar's mate 1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6 4.Qxf7#, one Back tap at t+836ms leaves the card at x=95.9 y=237.8 w=183.2 h=69 while the move row reads "2...Nc6 3.Qh5 3...Nf6" - two readouts of the same quantity 150px apart saying different things. B's pixel diff put >=83% of the pixels of EIGHT squares replaced, three of them holding pieces (e4 pawn, c4 bishop, e5 pawn), so it is opaque paint and not a transform artifact. The shipped #471 bundle reads card=null there, so it WAS a regression this build introduced. `_pvLive` (:2892) is the app's OWN predicate for "a Back/Forward preview is active" and is used rather than a new one. NOTE WHAT IS DELIBERATELY NOT CHANGED: the resign and clock-flag paths leak the same card at a previewed ply on BOTH bundles - B measured it as pre-existing, so it is filed rather than folded in here, because `playEnd` is not ply-keyed and bringing it into this gate is a behaviour change of its own. */const ww=_winSide==='w',bw=_winSide==='b';const bg=ww?'linear-gradient(160deg,#ffffff,#dde2e9)':bw?'linear-gradient(160deg,#1b1f2a,#0a0c12)':'rgba(10,12,18,.9)';const bd=ww?'#c6ccd6':bw?'#ffd84d':'rgba(255,255,255,.55)';const hc=ww?'#161922':'#fff';const sc=ww?'#3a4150':bw?'#ffd84d':'rgba(255,255,255,.85)';return(<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',zIndex:8,opacity:resultCardFade?0:1,transition:'opacity .6s ease'}}><div data-ct="result-card" style={{background:bg,border:'2px solid '+bd,borderRadius:16,padding:'12px 20px',textAlign:'center',boxShadow:'0 12px 48px rgba(0,0,0,.7)',maxWidth:'86%'}}><div style={{fontSize:Math.min(Math.max(20,vp.w*0.052),40,boardPx*0.095*Math.min(1,10/gameResult.head.length) /* PL14: the board's share is Checkmate!'s, ten letters; Game called off has fifteen and ran off its card sideways (gate 488, 23 Dec 2026) */),fontWeight:800,color:hc,letterSpacing:.5,lineHeight:1.05,whiteSpace:'nowrap'}}>{gameResult.head}</div>{/* #547 item (92): the word is sized from the BOARD it must fit as well as the viewport - 5.2vw alone gave 38px on a 730-wide landscape screen whose board is 216, and the player read 'Checkma'. Portrait is unchanged (20px at 375). */}{gameResult.sub&&<div style={{fontSize:'clamp(14px,3vw,18px)',fontWeight:800,color:sc,marginTop:4}}>{gameResult.sub}</div>}</div></div>);})()}
             {opponent==='online'&&onlineGame&&(()=>{const og=onlineGame;const mn=(og.notice&&og.notice.for===myColor)?og.notice:null;const incDraw=(og.drawBy&&og.drawBy!==myColor&&!og.result);if(!mn||og.result||incDraw)return null;return(<div style={{position:'absolute',top:0,left:0,right:0,display:'flex',justifyContent:'center',padding:8,zIndex:10,pointerEvents:'auto'}}><div onClick={onlineDismissNotice} style={{background:'rgba(236,154,144,.96)',borderRadius:11,padding:'9px 14px',boxShadow:'0 8px 24px rgba(0,0,0,.5)',fontSize:'clamp(14px,3vw,15.5px)',fontWeight:800,color:'#2a1410',cursor:'pointer'}}>{mn.msg}　✕</div></div>);})()}
-            {opponent==='online'&&onlineGame&&(()=>{const og=onlineGame;const dB=og.drawBy||null;const rB=og.rematchBy||null;
+            {opponent==='online'&&onlineGame&&(()=>{const og=onlineGame;const dB=og.drawBy||null;const rB=onlineAsks(og,corrNow);
               const oppName=(myColor==='w'?(og.b&&og.b.name):(og.w&&og.w.name))||'Opponent';
               const incomingDraw=dB&&dB!==myColor&&!og.result;
               if(!og.result&&!incomingDraw)return null;
@@ -27309,7 +27473,7 @@ function AppMain(){
           <TopRow ct="spots-top" title="Trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label="Back to Review" onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:two?760:460,display:'flex',flexDirection:'column',gap:8}}>
             {!S?<div data-ct="spots-say" role="status" style={say}>{'Looking through your games\u2026'}</div>
-            :!S.n?<div data-ct="spots-say" style={say}>No games yet. Add your Chess.com or Lichess name on Review, and this page finds where you lose most.</div>
+            :!S.n?<div data-ct="spots-say" style={say}>{acctAsk?'Is '+acctAsk.slice(acctAsk.indexOf(':')+1)+' your account? Say so on Review, and this page looks through its games.':'No games yet. Add your Chess.com or Lichess name on Review, and this page finds where you lose most.'}</div>
             :(<>
               {!(few&&!A&&!B&&!Z)&&<div data-ct="spots-of" style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.7)',padding:'0 2px'}}>{'From your '+(S.all>S.n?'last ':'')+S.n+' games'+(P.length>1?', worst first':'')+(_due>0?' \u00b7 '+spotDueTxt(_due):'')}</div>}
               {(A||B||Z||P.length>0)&&<div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:10,alignItems:'start'}}>{A}{P.map(s=>(

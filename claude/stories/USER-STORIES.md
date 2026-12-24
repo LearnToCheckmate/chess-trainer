@@ -2051,6 +2051,8 @@ As a player with a Mastery plan, I tap Practice beside a lesson and practise it 
 - A lesson whose main line I have learned opens at its next line, by name; one I have not learned opens at its main line. (TC-LS27-02, TC-LS27-03)
 - From a game in progress the lesson opens too, and the game is still there afterwards: by the coach line where Home has room for it beside the game's row, by the bottom row's Coach button where it has not (Kunal's pick A on question 306, 24 Dec 2026: only there, 44 tall, Home no taller, nothing else moved, and held sideways in the same row). (TC-LS27-04)
 - The words after my right moves are those of the line I am playing, whatever line of the lesson I looked at before. (TC-LS27-05, TC-LS27-06)
+- "Continue where you left off" and "Coach's pick" on the coach's page open their lesson from wherever I was, and a game in progress is untouched by it. *(batch 18, B42: the last read of 24 Dec 2026; the fault was live.)* (TC-LS27-07)
+- A move I make on any other board never goes to my online opponent. (TC-LS27-08)
 ### US-R339 Every word of a lesson note is true on the board beside it
 *Added in batch 18 (#557, builder seat B11), jobs/older-lesson-notes-that-do-not-match-their-boards-are-corrected-2026-12-23. LS28: found by the lessons reader of the final read, 23 Dec 2026, and by reading all the notes with their lines after it.*
 As a player learning an opening, what the note says is what I see on the board.
@@ -2557,7 +2559,7 @@ As a player who photographs a board, I get the position back, an honest reason w
 - A confident read returns the position with the unseeable fields repaired by fen.js; the photo goes to the reader unaltered. (TC-R202c)
 - An unknown orientation is read as White at the bottom, not refused, so the client's two readings can disagree and ask. (TC-R202d)
 - An honest refusal carries its reason; an impossible board is refused as invalid-position. (TC-R202e)
-- The functions are declared to run on Node.js 22, the runtime Google still deploys, so a deploy from main does not stop on the retired Node.js 20. (TC-R202h)
+- The functions are declared to run on Node.js 24 (22 until batch 18 AC24, jobs/the-server-part-runs-on-node-24-2026-12-24), which Google looks after until 30 April 2028 and deploys until 31 October 2028, so a deploy from main does not stop on a retired runtime. The README and Kunal's steps name the same Node, the deploy tool that knows it, and for each function whether it goes along. (TC-R202h, TC-AC24)
 - *Changed in batch 18 by US-R395:* nothing in the app calls the function any more, and it goes from the repository once Kunal has deleted the deployed one (functions/README.md). (TC-R202i)
 
 ### US-R135 In landscape the eval graph uses the right-hand space, on Review and against the computer
@@ -3605,6 +3607,7 @@ As a player with an iPad held upright, I find the board, the card and the button
 - While the app says something in the white bubble - a hint, what my move was, the solved line - the task stands over it, under the top row, and I can read both; the board does not move. On the shortest iPads the board has most of that room: a hint leaves the task to be read there, a long line may lie on it until I close it. (TC-LY37o)
 - With the engine on, its best line on the analysis board and the three best moves in Review can be read on every iPad. On the two shortest they stand over the other player's bar while the engine is on, and the board does not move. (TC-LY37p)
 - Look twice, 3 minutes, In your head, the great games and the wins that got away, which came on 24 December, keep the same rule. (TC-LY37q)
+- On the two shorter iPads (810 by 1080 and 768 by 1024) the card of Tactics and Strategy has no room for the row with their two names, so the two stand in the top row in place of the title, the one I am in lit, at the same place on both pages. Every lesson, goal and task of Strategy's 18 ideas can be read whole there, in words of 15 to 18 points, in the browser and from the Home Screen, and the board stands where it stood. (TC-TS12w, TC-TS13w, TC-TS14w; his answer A on question 324, Thu 24 Dec 2026)
 ### US-R408 On an iPad held sideways and on a computer every board has the same right column
 *Added in batch 18 (#557, builder seat B20), jobs/ipad-sideways-and-computer-one-right-column-2026-12-23 (LY39), his answer A on question 284 of Wed 23 Dec 2026 ("yes, one right column on every screen with a board, with a full list of moves in games and Review"), on the picture the Desk holds for that question. Puzzles still had its old word buttons there, a game's graph filled the column and its moves had one line, and the last row touched the edge of the window.*
 As a player with an iPad held sideways, or at a computer, I find the title, the task and the buttons in the same place beside every board.
@@ -3713,6 +3716,7 @@ As a player with games in the app, I am shown where I lose most in my own games,
 - Over my games on Review stand three boxes of one size, each with its picture, its name and one short count: Practice mistakes ("3 due"), Brilliant moves ("12 found", or "50 famous" while none is mine) and Trouble spots ("3 found", or "2 due" while positions I practiced are back). The whole box is the button. The third count comes when my games have been looked through, and nothing moves when it does; the row is 8 points lower than the two boxes before, and those points are the games'. At 320 wide the pictures go and the names stay whole. (TC-DR12w, TC-DR12x, TC-DR12y, TC-DR14p)
 - The page Trouble spots names at most three, the worst first: a set-up, an opening or a position that came in six games of mine or more, with a result at least 15 in 100 under what I usually score with that color, or where I am a pawn or more behind after 10 moves. Whatever the order of moves, a Colle is a Colle, and the same games never fill two spots. A whole repertoire, more than a quarter of my games with that color, is no spot: the line in it that goes wrong is. (TC-DR12i, TC-DR12j, TC-DR12l, TC-DR12q)
 - Each spot says its name, my color, how many I won, drew and lost, and one line: behind after 10 moves; fine after 10 and behind after 20; and the move I miss most, or the miss that costs me most, when I missed the same best move by 0.7 of a pawn or more in three games or more. A move that makes the game my opening is never called a miss, unless a free man stood to be taken. Where one early move of the other side makes the spot, as 1...e5 against my Colle, my next move counts already. (TC-DR12o, TC-DR12q)
+- Only my own games count. Those of an account I was asked about and have not answered for wait until I say that it is mine, as they do for Practice mistakes and Brilliant moves. A game of another kind than chess, King of the Hill for one, is in no count. (TC-DR12q, TC-DR12z)
 - No figure is a guess: a tap shows the games behind it, what was read of each, and one more tap opens a game's review. (TC-DR12s)
 - With fewer than six games of anything the page says so and shows no spot. (TC-DR12m, TC-DR12r)
 - Each game is read once. The reading never runs while I play, practice or review, and never before I have opened the page. (TC-DR12k, TC-DR12n, TC-DR12t)
@@ -3733,16 +3737,16 @@ As a player whose games are in the app, I read one number for an opening, wherev
 As a player who was shown where he loses, I practice exactly those positions, out of my own games.
 - Practice this on a spot's card opens up to eight positions of my own games, the ones I missed most often first. A position two of my games reached comes once and says so. The same right move is never asked twice in a row. A game that was lost anyway, or a move nobody could give me a reason for, comes only where there are fewer than eight others. (TC-DR13a, TC-DR13k, TC-DR13h, TC-DR13j, TC-DR13p)
 - Each position says what is so on the board where the right move is about it, how often I missed it and which game it is from: "The bishop on g4 pins your knight. In 5 of your games you missed the right move. What is it?" (TC-DR13e, TC-DR13g, TC-DR13q)
-- The engine has looked at every position to depth 16 before I am asked, and on my first visit the first spot is ready while the other games are still being read. Any move within 0.3 of the best is right; a move nobody thought of is looked at while it stands on the board. (TC-DR13b, TC-DR13d, TC-DR13t)
+- The engine has looked at every position to depth 16 before I am asked, and on my first visit the first spot is ready while the other games are still being read. A phone that locks meanwhile loses nothing: the reading goes on where it was. Any move within 0.3 of the best is right; a move nobody thought of is looked at while it stands on the board. Where the engine does not answer, the move goes back and says so, and it is no miss. (TC-DR13b, TC-DR13d, TC-DR13t, TC-DR13x, TC-DR13y)
 - After my move the other side answers as my opponents did, the most common answer first, and the bubble says in how many of my games; where nobody I met played on, the engine answers, and I am asked again only while there is one right move to find. (TC-DR13c, TC-DR13d, TC-DR13r)
 - A wrong move goes back with its reason, and Hint, Show move, Reset and Flip work as in the mistakes drill. (TC-DR13s)
 - At the end one sentence says what the move does, read off the board: "When a bishop pins your knight on f3, h3 asks it to decide." Where no rule fits, the move is named and nothing is claimed. (TC-DR13e, TC-DR13f, TC-DR13r)
-- I can leave and come back: it goes on at the first position I have not solved, on my other phone too. The end says how many I found at the first try and how many come back. (TC-DR13h, TC-DR13i, TC-DR13u)
+- I can leave and come back: it goes on at the first position I have not solved, on my other phone too. The end says how many I found at the first try and how many come back; a wrong move counts until the position is solved, also when I left in between. (TC-DR13h, TC-DR13i, TC-DR13u, TC-DR13z)
 - The board keeps its place and its full size from the first position to the last. (TC-DR13q)
 ### US-R383 A trouble spot comes back, and shows if it helped
 *Added in batch 18 (#557, builder seat B13), jobs/a-trouble-spot-comes-back-and-shows-if-it-helped-2026-12-23 (DR14), the third screen of the picture on question 293, answered A at 4:42pm ET on 23 Dec 2026: "find the spots, practice them, bring them back, show if it helped". The spots are US-R381, the practice US-R382. The count on Review's own row comes with the door to the page, which is his pick (asked on 24 Dec 2026).*
 As a player who has practiced a trouble spot, I see what I missed once more, and whether my games got better.
-- A position I missed comes back once, 3 to 7 days later, on its own; found then, it is done with. The page says how many are due today, and the spot's door too. (TC-DR14a, TC-DR14p, TC-DR14r)
+- A position I missed comes back once, 3 to 7 days later, on its own; found then, it is done with. The page says how many are due today, and the spot's door too. So it does after I signed out and in again, on a new phone, and on my other phone. (TC-DR14a, TC-DR14p, TC-DR14r, TC-DR14s)
 - The games I play afterwards are counted apart: "Since you practiced: 3 won of 5", in green when they score higher than the ones before, plain when not, a draw said, and nothing under three games. (TC-DR14b, TC-DR14p)
 - Home names a new spot once, in the coach's line and never over the page: "You lose most against g6 in the Colle. Practice it". A tap opens the page. It never says it twice, not on my other phone either, and never two on one day; where the line has no room it waits. (TC-DR14c, TC-DR14d, TC-DR14q)
 - A spot whose last ten games are back at my usual score is marked as mended and makes room for the next. Until then a spot I practice keeps its place, so the line that says it helps does not go the day it begins to. (TC-DR14e, TC-DR14f, TC-DR14p)
@@ -3762,7 +3766,7 @@ As a player whose games turn on one move that nobody looked at twice, I practice
 *Added in batch 18 (#557, builder seat B22), jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24 (DR15), the first screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026: as drawn, the card that counts them and the practice where he wins them. The practice is US-R424; the page it stands on is US-R381's.*
 As a player who often had the game in hand, I see how many of those games I won, and which ones got away.
 - On top of Trouble spots stands a card, Wins that got away: the games in which I was three pawns ahead, how many of them I won, drew and lost, and how many of the lost ones went on the clock; and one line that compares: "You win 56 in 100 of them, the players you meet 77." (TC-DR15b, TC-DR15i, TC-DR15p, TC-DR15s)
-- A tap on it opens the games behind every number, mine and theirs, each with the move that let the win go or the moment my time ran out, and a tap on a game opens its review on that move. (TC-DR15q, TC-DR15r, TC-DR15t, TC-DR15u)
+- A tap on it opens the games behind every number, mine and theirs, each with the move that let the win go or the moment my time ran out, and a tap on a game opens its review on that move. My phone's Back closes the list and leaves the page. (TC-DR15q, TC-DR15r, TC-DR15t, TC-DR15u, TC-DR15z)
 - A first loss of less than a pawn is not blamed where a later move that cost me more took my lead under a pawn. (TC-DR15c, TC-DR15r)
 - A game I won in the end never counts as got away, and a win on the clock is a win. (TC-DR15h)
 - The card needs ten such games and three that got away. While my games are still being read its place is kept, so nothing under it moves when it comes. (TC-DR15o, TC-DR15v, TC-DR15x)
@@ -3777,7 +3781,9 @@ As a player who had the game in hand and did not win it, I play it on from one s
 - Stalemate, the same position a third time, too few pieces and fifty quiet moves end it as not won, and it says which. (TC-DR16d, TC-DR16s)
 - A win that needed no second try and no shown answer is done with. The others come back once, 3 to 7 days later, on their own. (TC-DR16g, TC-DR16r, TC-DR16u)
 - I can leave and come back, on my other phone too: it goes on at the first one I have not won. A set I began while my games were still being read fills up to ten. (TC-DR16f, TC-DR16t)
-- A closer look is taken at every start while I think. Where it finds no win after all, the app says so and that one is not asked again. (TC-DR16f)
+- A closer look is taken at every start while I think. Where it finds no win after all, the app says so and that one is not asked again, and the card after the last one counts none of those. (TC-DR16f, TC-DR16l)
+- A win I threw away and then won needed a second try, whether I tapped Try again, went Next and Previous, or left and came back. (TC-DR16r, TC-DR16n)
+- What Review and the page call due is what the buttons open: nothing is due of a game that is no longer mine or no longer there. (TC-DR16z)
 - The board keeps its place and its full size from the question to the end, on my phone, on small ones and sideways. (TC-DR16p, TC-DR16q)
 - Hint and Show answer from the first second on, also while the engine is still busy with the board. With no engine to answer, my move goes back and the bubble says so. (TC-DR16v, TC-DR16y)
 ### US-R426 My level endings are played again
@@ -3785,7 +3791,7 @@ As a player who had the game in hand and did not win it, I play it on from one s
 As a player whose games come to an ending about level, I see what became of them, and play the ones I lost or drew again.
 - At the foot of Trouble spots stands a card, Level endings: the endings that began with neither side two pawns ahead, how many I won, drew and lost, and in words how large a part was lost. It needs five of them. (TC-DR19b, TC-DR19c, TC-DR19j, TC-DR19s)
 - A tap on it opens the games behind every number, each with the move its ending began at and the two moves that cost most, and a tap on a game opens its review on the worst of them. (TC-DR19d, TC-DR19k, TC-DR19t)
-- Play them again opens the ones I lost, then the ones I drew, newest first: "Ending 3 of 14", on the screen of US-R424. The bubble says "This ending was level, and you lost it. Play it again. A draw is good, a win is better." Where the other side had the move, the app makes it first, also when it is the first one of all, and whatever I tap meanwhile. (TC-DR19m, TC-DR19n, TC-DR19p, TC-DR19u)
+- Play them again opens the ones I lost, then the ones I drew, newest first: "Ending 3 of 14", on the screen of US-R424. The bubble says "This ending was level, and you lost it. Play it again. A draw is good, a win is better." Where the other side had the move, the app makes it first, also when it is the first one of all, and whatever I tap meanwhile; where no engine answers it says so and offers the ending again. (TC-DR19m, TC-DR19n, TC-DR19p, TC-DR19u, TC-DR19w)
 - I hold it with a draw by any rule, or when neither side is more than a pawn ahead after thirty more moves; I win it as a win that got away is won. Either one is done, and comes back once 3 to 7 days later. (TC-DR19l, TC-DR19m, TC-DR19q, TC-DR19r)
 - When I am three pawns or more behind the try stops: the bubble names the move that did it and why, and Try again starts one move before it. (TC-DR19l, TC-DR19n, TC-DR19r)
 - At the end the board shows where it slipped in my own game, my move with a red arrow and the better one with a green one, and the bubble says what my move did, in the words the app has for a wrong move. (TC-DR19n, TC-DR19q)
@@ -3808,7 +3814,7 @@ As a player working through puzzles and my own mistakes, I can believe every sma
 - The drill congratulates me only for cards I found myself, in the run I just made. (TC-PZ20i, TC-PZ20k)
 - While the drill's last words are up, the board waits: no move is taken and nothing is saved behind them; Reset gives the card back. (TC-PZ20j)
 - Every brilliant move I find carries its "!!", also after I played on from the one before and jumped to another card. (TC-PZ20m)
-- Kinds of mistakes whose cards wait for their day read "none due today"; "none yet" is for kinds I have no card of. (TC-PZ20l)
+- The faded chip at the end of the kinds says "none yet" only where I have no card of any of them; where the cards of one wait for their day it says "none due". (TC-PZ20l, TC-DR9j)
 - Online puzzles has the title every screen has; how many I solved stands on the Daily button. (TC-PZ20n)
 - The drill's evaluation bar counts from White's side, as every score in the app does. (TC-PZ20o, TC-PZ20p)
 ### US-R365 A wrong move in a puzzle gets its true reason
@@ -3897,7 +3903,7 @@ As a player with a coach, I am offered the lesson that comes next for me, and th
 As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
 - Each kind over the board is 44 points tall where the column has the room: on his phone, at 375 by 667, and at 360 by 640, where the task box gives the row its last two points. On the smallest phone (320 by 568) it stays 32: the board keeps its place and its full size first. (TC-DR9b, TC-DR9e)
 - The kinds I have no card of are one faded chip at the end that says how many: "7 more: none yet". (TC-DR9c, TC-DR9h)
-- With two kinds filled the whole row is on the screen. (TC-DR9d)
+- With two kinds filled the whole row is on the screen, also when the cards of a third wait for their day. (TC-DR9d, TC-DR9j)
 - The task above it is whole, in a box without spare room. (TC-DR9f)
 - A tap on a kind deals only its cards; nothing else moves. (TC-DR9g)
 ### US-R286 Every button takes a thumb, on the screens the audit named
@@ -4887,6 +4893,7 @@ As the owner, I can put the app on Google Play when I am ready, without anyone b
 As the owner, I keep my games in the repository and nobody I played against finds himself in it.
 - Every other player has an invented name, the same one in every file: the games the tests read, the tables, the reports and the logs of old runs. The moves, results and ratings are the real ones. (TC-QA52a, TC-QA52d)
 - A new game that comes in with another name in its header is refused, and the test that refuses it does not write the name out. (TC-QA52b, TC-QA52c, TC-QA52e, TC-QA52f, TC-QA52g)
+- In the logs of old runs and in my own papers nothing but those names changed, and the check that keeps them whole lets in these edits and no other. (TC-QA52h)
 - The history of the repository still holds the old files, because nothing in it is rewritten. Whether the code becomes private is my other answer to the same question.
 
 ### US-R333 The app for the App Store is ready to build, with the whole app inside it
@@ -4927,6 +4934,13 @@ As the one whose app it is, I give it an address of its own and close the projec
 - A page gives me the steps in order, one button each, 15 to 20 minutes of mine. After every step the app opens somewhere, and beside every step stands the way back. (TC-WB15l, TC-WB15r)
 - Until the address is mine nothing of it shows, not in the app and not on its pages, and nothing of ours says that the code is open to all. (TC-WB15j, TC-WB15m)
 
+### US-R436 An update never takes anything from me
+*Added in batch 18 (#557, builder seat B29), jobs/an-update-never-loses-what-a-player-has-2026-12-24 (QA53): the orchestrator's trial by hand of 24 Dec 2026, made a test that stands before every landing.*
+As somebody who has used the app for a while, I open it after an update and find everything as I left it.
+- My streak, my count of today, my puzzles and my rank, my reviews, my mistakes, my board and its men are what they were, on the screens and not only in the store. (TC-QA53a, TC-QA53b, TC-QA53c, TC-QA53d, TC-QA53e, TC-QA53f, TC-QA53i)
+- A review I had opens at once, with no engine and no connection, and a game I left standing goes on. (TC-QA53g, TC-QA53h)
+- The new version comes whole or not at all: never its page beside the old app, not when I open the app again in the same tab right after the update, and not when one of its files does not come. (TC-QA53j, TC-QA53k, TC-QA53l, TC-QA53m)
+
 ### US-R427 I find the moves of a famous game
 *Added in batch 18 (#557, builder seat B25), jobs/great-games-the-screen-and-six-classics-2026-12-24 (LS45): his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026, with its picture ("Play the great games yourself, with a shelf of India's"): twelve games, six of India's first and six classics. The games themselves are US-R428.*
 As a player who likes famous games, I take the winner's side in one and find the moves myself.
@@ -4950,3 +4964,22 @@ As a player who learns from famous games, I can trust the game on the board and 
 - The winners are named as they write their own names, and British India stands beside Sultan Khan. There are no photographs and no flags, and nothing says that a player has to do with the app. (TC-LS46f)
 - The bubble speaks to me as the winner, and the sentence before a move never writes the move down. (TC-LS46g)
 - The line at the end says why the game is famous; it is true, and its source is on the record. (TC-LS46h)
+
+### US-R438 An online game is decided on the board, not by a phone line
+*Added in batch 18 (#557, builder seat B34), jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, from the second part of the batch's final read (read2/out/account-online.md, tried there with the app's own bridge on a store in memory). The live app has all of these faults. A move waits in the phone until its line is back, and both phones counted the other's clock from the moment it was tapped: a player lost on time to a move he had not seen. A phone that woke up read the game from before it slept and wrote that the other had lost on time, though he had moved long ago. A mate played with no line went over the loss on time that stood.*
+As a player of an online game with a clock, I win or lose it by what we play.
+- My clock starts when my phone shows me the move, and the other player's when his move, or mine, has reached the server. That our phones' clocks differ by some seconds costs neither of us time. (TC-PL18b, TC-PL18g)
+- When my line drops, or my phone sleeps, it is my own time: 15 seconds of it in a whole game are given, the rest comes off my clock. So nobody gains more than 15 seconds by pulling the line. (TC-PL18b, TC-PL18e, TC-PL18h)
+- When I have moved and lock my phone, nothing is written over the other player's answer when I am back. (TC-PL18e)
+- When the other player really has gone, the game ends 15 seconds after his clock is empty, also when I slept or had no line meanwhile. (TC-PL18f)
+- A result stands. A move or a mate that arrives after it changes nothing, on neither phone, and I am told "Your move came too late. The game was over." (TC-PL18c, TC-PL18r) A mate that is back in time counts. (TC-PL18d)
+- While my move has no line the app says "No connection. Your move is sent when it is back.", and the other player's clock stands still. (TC-PL18q)
+- I send an invite from another app and my friend is in before I am back: my clock starts when I see the game. (TC-PL18l)
+- What I offer and leave does not begin without me: Cancel takes an invite back, Leave takes a rematch back, also when my line comes back later; where my friend was quicker I am shown the game. (TC-PL18m, TC-PL18n, TC-PL18u)
+- What I offered and then closed the app on ends by itself: a rematch after five minutes, an invite to a game with a clock after an hour ("No game found with code ..."). An invite to a game over days stays. A rematch is taken up only while it is still offered, and only with a line. (TC-PL18m, TC-PL18n, TC-PL18i)
+- A game in which one of us never made a move leaves both ratings as they are. (TC-PL18n, TC-PL18t)
+- Against a player who still has the older app a game goes to its end as before, my late move does not cost him his clock, and once the new rules are published his app cannot write over a result or take a move away. (TC-PL18j, TC-PL18k)
+- "Start tournament now" starts it, and every player who joined reads the same pairings; it had never started one. (TC-PL18v) What a tournament does after that is not built: see NOT BUILT below.
+- WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
+- NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
+- NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.

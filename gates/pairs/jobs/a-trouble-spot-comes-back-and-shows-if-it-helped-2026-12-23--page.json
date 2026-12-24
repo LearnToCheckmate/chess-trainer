@@ -1,6 +1,6 @@
 {
  "job": "a-trouble-spot-comes-back-and-shows-if-it-helped-2026-12-23",
- "about": "DR14 (#557, batch 18 B13), ON THE SCREEN, over the gate's made-up player with every reading and position in the store: the games since the practice on their own line, green where they went better; how many positions are due in the page's first line and on the spot's door; the mended spot under the cards; the coach's line on Home that names a new spot once, never after that, and leaves the last day of a streak its place; and a missed position that is on the door on its day alone. The rules themselves are in the first file. The count on Review's own first page waits for his pick of the door (question 38 of the run).",
+ "about": "DR14 (#557, batch 18 B13), ON THE SCREEN, over the gate's made-up player with every reading and position in the store: the games since the practice on their own line, green where they went better; how many positions are due in the page's first line and on the spot's door; the mended spot under the cards; the coach's line on Home that names a new spot once, never after that, and leaves the last day of a streak its place; and a missed position that is on the door on its day alone. The rules themselves are in the first file. The count on Review's own first page waits for his pick of the door (question 38 of the run). What waits for its day on a phone that has only what the account brought (s, B37) came with the final read of 24 Dec 2026.",
  "gate": "gates/regress/568-a-trouble-spot-comes-back-and-shows-if-it-helped.js",
  "env": {
   "CT_G568_ONLY": "page",
@@ -22,6 +22,10 @@
   {
    "name": "the clock on the screen",
    "match": "^TC-DR14r "
+  },
+  {
+   "name": "signed in on another phone",
+   "match": "^TC-DR14s "
   }
  ],
  "breaks": [
@@ -55,6 +59,14 @@
    "why": "on the smallest phone held sideways the coach's line has no place, and the spot is counted as named all the same",
    "mustFailIn": [
     "Home"
+   ]
+  },
+  {
+   "name": "what-waits-stays-on-the-old-phone",
+   "patch": "breaks/568-what-waits-stays-on-the-old-phone.diff",
+   "why": "a position he missed is neither dealt nor kept waiting on a phone that did not deal it, so it never comes back there",
+   "mustFailIn": [
+    "signed in on another phone"
    ]
   }
  ],

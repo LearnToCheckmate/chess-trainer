@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index dd49b246..ee96bdd0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6268,3 +6268,3 @@ const ALERT_SAY={home:'On an iPhone or iPad, alerts work once the app is on your
+ /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
+-function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
++function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18d'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
+ /* batch 18 RV83 (jobs/a-review-line-never-comes-from-the-game-before-2026-12-23; the second app audit's B1-04): WHOSE LINES A REVIEW KEEPS. The second sentence of a Great or Brilliant

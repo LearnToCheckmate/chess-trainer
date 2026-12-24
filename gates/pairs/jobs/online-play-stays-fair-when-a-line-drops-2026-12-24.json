@@ -1,0 +1,93 @@
+{
+ "job": "online-play-stays-fair-when-a-line-drops-2026-12-24",
+ "about": "PL18 (#557, batch 18 B34; the final read's second part, AO-1 on): an online game stays fair when a line drops or a phone sleeps, and what goes with it. THIS FILE GRADES BLOCK node of gate 622 (CT_G622_ONLY=node): two phones on index.html's own bridge (gates/drive/bridge.js, a line that can go, own writes heard at once), firestore.rules itself (gates/drive/rules.js) and the app's own functions taken out of chess.jsx, on one made-up clock. No bundle is built: the gate reads the three files. The words and the clocks on the screen are the second file's (--the-screen). NOT COVERED: the real service, two real phones.",
+ "gate": "gates/regress/622-online-play-stays-fair-when-a-line-drops.js",
+ "env": {
+  "CT_G622_ONLY": "node"
+ },
+ "checks": [
+  "TC-PL18"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^node TC-PL18"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-end-of-a-game-is-written-blind",
+   "patch": "breaks/622-the-end-of-a-game-is-written-blind.diff",
+   "why": "index.html: what ends a game is written blind, as it was, and not on the server's copy: a phone that has just woken up writes the other's loss over the move he made long ago, and a mate from a dead line goes over the loss on time that stands",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "his-clock-starts-at-the-tap",
+   "patch": "breaks/622-his-clock-starts-at-the-tap.diff",
+   "why": "chess.jsx: the clock of the player to move is counted from the moment the other tapped, by the other phone's clock: a late move finds it empty, and a clock 5 seconds ahead costs 5 seconds a move",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-line-that-is-gone-costs-nothing",
+   "patch": "breaks/622-a-line-that-is-gone-costs-nothing.diff",
+   "why": "chess.jsx: all of the time a line or a sleeping phone cost is given, not 15 seconds of it: a player who pulls the line at every move gains minutes",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "one-try-and-the-game-hangs",
+   "patch": "breaks/622-one-try-and-the-game-hangs.diff",
+   "why": "chess.jsx: a fallen flag is tried once, as it was: on a line that is gone the try is lost and the game never ends for the one who waits",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-result-can-be-written-over",
+   "patch": "breaks/622-a-result-can-be-written-over.diff",
+   "why": "firestore.rules without resultStands: the live app, which writes blind, turns a finished or a running game round when it wakes up",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "what-he-left-still-stands",
+   "patch": "breaks/622-what-he-left-still-stands.diff",
+   "why": "index.html: an invite he cancels and a rematch he leaves are not taken back: the friend who comes later is in a game he knows nothing of",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "an-offer-stands-for-ever",
+   "patch": "breaks/622-an-offer-stands-for-ever.diff",
+   "why": "chess.jsx: a rematch is offered for as long as the record says so, also when the app was closed on it",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "an-offer-taken-back-is-taken-up",
+   "patch": "breaks/622-an-offer-taken-back-is-taken-up.diff",
+   "why": "index.html: Accept is written blind: a rematch that is not offered any more begins, and one taken up with no line begins when the line is back",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-pairings-are-lists-in-lists",
+   "patch": "breaks/622-the-pairings-are-lists-in-lists.diff",
+   "why": "index.html: the pairings are written as lists of lists, as they were: the SDK refuses the write and no tournament ever starts",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}
