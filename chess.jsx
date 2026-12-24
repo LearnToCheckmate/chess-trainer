@@ -7275,10 +7275,11 @@ function tryFault(P,S,side,end){let at=-1,most=-Infinity;for(let i=1;i<P.length;
 const tryBack=(P,S,i)=>({P:P.slice(0,i),S:S.slice(0,i)});
 /* WHAT IS PRACTICED TODAY (tryDeal), out of the list, the ten he was dealt (D: {made, cards}, by position) and what he did (w, as a trouble spot's: by position, {t, ok} or {t, again}). The ones whose day has
    come are asked for alone, as DR14's are. Else the ten go on at the first one that is not done; done: finished since they were dealt. When all of them are, or there are none, the next ten are dealt (new): of the wins
-   the newest that are not won yet, none twice; of the endings all he lost, then all he drew. One that waits for its day is not dealt before it. {k:'none', wait} when nothing is left today.
+   the newest that are not won yet, none twice; of the endings all he lost, then all he drew. One that waits for its day is not dealt before it. no(k): the position is left out, a closer look found no win
+   in it. {k:'none', wait} when nothing is left today.
    tryMark is what a finished one leaves behind. A win that needed no second try is done with; the others come back once, 3 to 7 days later, by the rule of the mistakes drill (spotMark). An ending held or
    won comes back once in any case. */
-function tryDeal(list,kind,D,w,now){const by=new Map(),W=w||{},today=dayNo(now),A=(list||[]).filter(e=>e&&e.fen&&(kind!=='endings'||e.res!=='won'));
+function tryDeal(list,kind,D,w,now,no){const by=new Map(),W=w||{},today=dayNo(now),A=(list||[]).filter(e=>e&&e.fen&&(kind!=='endings'||e.res!=='won')&&!(no&&no(tryKey(e.fen))));
   for(const e of kind==='endings'?[...A.filter(e=>e.res==='lost'),...A.filter(e=>e.res!=='lost')]:A){const k=tryKey(e.fen);if(!by.has(k))by.set(k,e);}
   const st=(k)=>W[k]&&W[k].again?againState(W[k],today):'',all=[...by.keys()],due=all.filter(k=>st(k)==='back'),of=(ks)=>ks.map(k=>by.get(k));if(due.length)return {k:'due',keys:due,cards:of(due),at:0,done:due.map(()=>false)};
   const did=(k)=>!!D&&!!W[k]&&W[k].t>=D.made,old=D?D.cards.filter(k=>by.has(k)):[];
@@ -7292,14 +7293,16 @@ function tryMark(x,k,now,again,kind){if(kind==='endings'&&!(x&&x.ok)&&!(x&&x.aga
    whose bubble holds three lines it is shorter.
    tryOn, after the app's answer: how he stands, in the bands of the review's own words and never a number, and a word of warning where the move cost him a good part of his winning chances. */
 const TRY_WARN=7;       // of a hundred
+const TRY_SAME=5;       // under this a position is worth what it was
+const TRY_HEAD=48;      // so many letters of the verdict stand in the bubble's first, bold line
 const tryMan=(t)=>PNAME[t]||'piece';
 const trySide=(s)=>s==='w'?'White':'Black';
 const trySan=(g)=>{const h=g&&g.history;return h&&h.length?cleanSAN(h[h.length-1].san):'';};   // the move that led to a position of a try
 function tryDid(g,mv){const to=rc2sq(mv.tr,mv.tc),x=g.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),q=mv.promo?tryMan(String(mv.promo).toLowerCase()):'',man=tryMan(g.board[mv.fr][mv.fc].t);
   if(mv.castle)return {did:'castled',way:'castling'};if(!x)return q?{did:'made a '+q+' on '+to,way:'making a '+q+' on '+to}:{did:'played '+man+' to '+to,way:man+' to '+to};
   const w='the '+tryMan(x.t)+' on '+(mv.epCap?rc2sq(mv.fr,mv.tc):to)+(!q&&getLegal(g).some(m=>m.tr===mv.tr&&m.tc===mv.tc&&(m.fr!==mv.fr||m.fc!==mv.fc))?' with the '+man:'');return {did:'took '+w+(q?' and made a '+q:''),way:'taking '+w+(q?' and making a '+q:'')};}
-const tryDay=(e)=>e.date>0?'From your game of '+glDay(e.date)+'.':'From your game.';
-function tryAsk(e,kind,low){if(kind==='endings')return {a:'This ending was level, and '+(e.res==='lost'?'you lost it.':'you drew it.'),b:'Play it again.',c:'A draw is good, a win is better.',z:low?'':tryDay(e)};
+const tryDay=(e)=>e.date>0?'From your game of '+glDay(e.date):'From your game';
+function tryAsk(e,kind,low){if(kind==='endings')return {a:'This ending was level, and '+(e.res==='lost'?'you lost it.':'you drew it.'),b:'Play it again.',c:'A draw is good, a win is better.'};
   const g=fromFEN(spotFen(e.fen)),mv=e.how==='slip'&&e.played?findMoveBySAN(g,e.played):null,left=typeof e.after==='number'?e.after:0,lead=e.lead||0;
   const what=mv?'you '+tryDid(g,mv).did+(left<TRY_GONE/100?' and the win was gone.':left<lead/2?' and most of your lead was gone.':' and part of your lead was gone.'):e.how==='clock'?'your time ran out.':e.res==='drawn'?'it ended here, in a draw.':'it ended here, and you lost.';
   return low?{a:'In your game '+what,b:'Win it now.'}:{a:'You are '+(lead>=3?'winning':'well ahead')+' here. In your game '+what,b:'Win it now: play it to the end.',z:tryDay(e)};}
@@ -7330,8 +7333,8 @@ function tryLost(end,san,ago,why,kind){if(end.k==='drawn')return {head:'\u2717 N
 function trySlip(e,kind){const s=kind==='endings'?(e.slips||[])[0]:null,g=fromFEN(spotFen(s?s.fen:e.fen)),san=s?s.san:kind!=='endings'&&e.how==='slip'?e.played:'',mv=san?findMoveBySAN(g,san):null;return {g,mv,post:mv?makeMove(g,mv):null,lead:s?s.lead:e.lead,san:mv?spotSan(g,mv):'',best:s?s.best:e.best};}
 function tryTold(e,kind,end,F,first,n,N){const x=trySlip(e,kind),at=F&&F.at,u=(at&&at.best)||x.best,bm=u?uciToMove(x.g,u):null,why=x.mv&&at&&F.out?tryWhy(x.g,x.mv,at,F.out):'',cap=(t)=>t.charAt(0).toUpperCase()+t.slice(1);
   if(kind!=='endings'){const bs=bm?spotSan(x.g,bm):'',idea=bm?tryIdea(x.g,bm,at,Math.floor(e.ply/2)+1):'';let a=!bs?'':first&&first!==bs?'The best first move was '+bs+(idea?': it '+idea:'')+'.':idea?bs+' '+idea+'.':'The move to find was '+bs+'.';
-    if(why&&x.san!==bs)a+=' In your game you played '+x.san+'. It '+why+'.';return {head:'\u{1F389} Won.',a,z:n+' of '+N+' won so far.'};}
-  const o={head:'\u{1F389} '+(end.k==='won'?'Won this time.':end.by==='moves'?'Held this time.':'Held this time: a draw.'),z:n+' of '+N+' done so far.'},how=end.k==='held'?TRY_DRAW[end.by]||'':'';if(!x.mv||!F)return {...o,a:how};
+    const h='Won. '+a,more=why&&x.san!==bs?'In your game you played '+x.san+'. It '+why+'.':'';return {...(h.length<=TRY_HEAD?{head:h.trim(),a:more}:{head:'Won.',a:a+(more?' '+more:'')}),z:n+' of '+N+' won so far'};}
+  const o={head:end.by==='before'?'You have done this one.':end.k==='won'?'Won this time.':end.by==='moves'?'Held this time.':'Held this time: a draw.',z:n+' of '+N+' done so far'},how=end.k==='held'?TRY_DRAW[end.by]||'':'';if(!x.mv||!F)return {...o,a:how};
   return {...o,a:'In your game it slipped here. You '+tryDid(x.g,x.mv).did+'.'+(why?' It '+why+'.':'')+(bm?' '+cap(tryDid(x.g,bm).way)+(x.lead>=1.5?' keeps you ahead.':x.lead>-1.5?' keeps it close.':' is better.'):''),g:x.g,arrows:[{from:[x.mv.fr,x.mv.fc],to:[x.mv.tr,x.mv.tc],color:TRY_RED}].concat(bm?[{from:[bm.fr,bm.fc],to:[bm.tr,bm.tc],color:TRY_GREEN}]:[])};}
 const TRY_RED='#d0393e',TRY_GREEN='#2fa866';   // the two arrows of the picture on question 317
 /* THE WORDS AROUND IT. tryDoor, beside Win them now and Play them again; tryNone, what those say when nothing is left today; tryEndTxt, the card after the last one (tight: one line, a short phone). */
@@ -19438,21 +19441,23 @@ function AppMain(){
   const awayLook=async(fen,deep)=>{const k=tryKey(fen)+(deep?' deep':''),M=awaySeen.current;if(M.has(k))return M.get(k);if(!(await ensureAna()))return null;
     spotGoRef.current=true;const v=await sfEval1(fen,0,deep?TRY_DEEP:TRY_DEPTH,true,deep?undefined:TRY_NODES);spotGoRef.current=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
     const o={w:v.mate!=null?(v.mate>0?100000:-100000)-Math.round(v.mate)*100:v.cp,best:v.bestmove,pv:v.pv||[]};if(M.size>600)M.clear();M.set(k,o);return o;};
-  const awayWork=(id)=>(spotWork().s[id]||{p:{}}).p,awayId=(k)=>k==='endings'?'endings':'wins',awayDeal=(list,id)=>tryDeal(list,id,spotKept().p[id],awayWork(id),Date.now());
+  const awayWork=(id)=>(spotWork().s[id]||{p:{}}).p,awayId=(k)=>k==='endings'?'endings':'wins',awayNo=(k)=>spotKept().c[k]===0,awayDeal=(list,id)=>tryDeal(list,id,spotKept().p[id],awayWork(id),Date.now(),awayNo);
   const awayDoor=(list,kind)=>tryDoor(awayDeal(list,awayId(kind)),awayId(kind));
   const openAway=(list,kind)=>{const id=awayId(kind),K=spotKept(),Q=awayDeal(list,id);awayListRef.current=list;if(!Q.cards.length){toast(tryNone(Q,id));return;}
     if(Q.deal){K.p[id]={made:Date.now(),cards:Q.keys,back:[]};spotSave(K);}
     spotRunRef.current={id,k:Q.k};drillKindRef.current='away';drillSolvedRef.current={};awayRef.current=null;drillPlayRef.current=Q.cards.map((_,i)=>i);
     mistakeQueueRef.current=Q.cards.map((e,i)=>({away:id,e,fen:spotFen(e.fen),pos4:Q.keys[i],no:Math.floor(e.ply/2)+1}));Q.done.forEach((d,i)=>{if(d)drillSolvedRef.current[i]={away:1};});
     setDrillTypeN(null);setDrillType(null);setMenuOpen(false);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Q.at);};
+  const awayDue=()=>{const K=spotKept(),t=dayNo(Date.now()),has=new Set();for(const x of Object.values(K.w||{})){if(x.h&&x.h.length>1)has.add(x.h[7]);if(x.e&&x.e.length>3)has.add(x.e[2]);}return ['wins','endings'].reduce((n,id)=>{const W=awayWork(id);return n+Object.keys(W).filter(k=>has.has(k)&&againState(W[k],t)==='back').length;},0);};   // DR14's rule: how many of both are back today, of the games that are still read
   awayPlayRef.current={door:awayDoor,open:openAway};   // the buttons of the two cards (DR15, DR19)
   useEffect(()=>{if(harnessDev)window.__ctAway=openAway;});   // the practice without its door, for the gates
   const puzzleFromAway=(m)=>{try{const g=fromFEN(m.fen);if(!findKing(g.board,'w')||!findKing(g.board,'b')||!getLegal(g).length)return null;
     return {id:'away:'+m.pos4,pos:g,ext:true,mine:true,away:m.away,e:m.e,k:m.pos4,sol:[],reply:[],hint:'',explain:'',motif:null,level:null,url:null,cardNo:m.no,last:null,goal:tryGoal(m.e,m.away,vp.h>=740)};}catch(e){return null;}};
   const awaySaid=(y,sq)=>{const T=awayRef.current,txt=[y.head,y.a,y.b,y.c,y.z].filter(Boolean).join(' ');setAwayNow({say:{...y,txt},busy:!!(T&&T.busy),end:(T&&T.end)||null,arrows:y.arrows||null});setPuzMsg(txt);setPzSaySq(sq||null);setPzHintMsg('');setPzBubOff(false);};
+  const awayLow=()=>vp.h>vp.w&&vp.h-vp.w<285;   // the bubble holds three lines (spotAskLow's rule)
   const awayLast=(g)=>{const h=g.history||[];return h.length?h[h.length-1].move:null;};
   const awayBegin=(p)=>{const was=awayRef.current,same=!!was&&was.p===p,T=awayRef.current={p,e:p.e,kind:p.away,k:p.k,side:p.e.side,P:[p.pos],S:[Math.round((p.e.lead||0)*100)],V:[null],again:same?was.again+(was.P.length>1&&!was.told?1:0):0,old:same?was.old||!!was.told:!!drillSolvedRef.current[mistakeIdxRef.current],F:same?was.F:null,busy:p.pos.turn!==p.e.side,end:null};
-    setPuzSide(T.side);setFlip(T.side==='b');awaySaid(tryAsk(p.e,p.away,vp.h>vp.w&&vp.h-vp.w<285/* the bubble holds three lines: spotAskLow's rule */));if(T.busy){const on=boardMark(p.pos);setTimeout(()=>{if(awayRef.current===T&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};
+    setPuzSide(T.side);setFlip(T.side==='b');awaySaid(tryAsk(p.e,p.away,awayLow()));if(T.busy){const on=boardMark(p.pos);setTimeout(()=>{if(awayRef.current===T&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};
   const awayPlay=(g,mv)=>{const T=awayRef.current;UI.current={sel:null,tgts:[],drag:null,dragging:false};if(!T||T.busy||T.end||g.turn!==T.side||g!==T.P[T.P.length-1]){repaint();return;}
     const ng=makeMove(g,mv);T.P.push(ng);T.S.push(null);T.V.push(null);setGame(ng);setLastMv(mv);setPuzReveal(false);const end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
     T.busy=true;awaySaid({a:'You played '+trySan(ng)+'. '+trySide(ng.turn)+' is thinking.'});awayTurn(T);repaint();};
@@ -19460,7 +19465,7 @@ function AppMain(){
     if(!rm){T.busy=false;if(T.P.length>1){T.P.pop();T.S.pop();T.V.pop();const b=T.P[T.P.length-1];setGame(b);setLastMv(awayLast(b));}awaySaid({a:'The chess engine did not answer. Try that again. If it still does not, close the app and open it once more.'});return;}
     const i=T.P.length-1,s=spotHis(v.w,T.side);T.S[i]=s;T.V[i]=v;let end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
     await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));if(off())return;const ng=makeMove(g,rm);T.P.push(ng);T.S.push(s);T.V.push(null);T.busy=false;setGame(ng);setLastMv(rm);end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
-    awaySaid(tryOn(trySan(ng),T.side,s,i>0?T.S[i-1]:null,T.kind),[rm.tr,rm.tc]);if(T.want){const f=T.want;T.want=null;setTimeout(()=>{if(awayRef.current===T&&!T.busy&&!T.end)f();},0);}};
+    if(i>0)awaySaid(tryOn(trySan(ng),T.side,s,T.S[i-1],T.kind),[rm.tr,rm.tc]);else{const y=tryAsk(T.e,T.kind,awayLow());awaySaid({...y,a:y.a+' '+trySide(g.turn)+' begins with '+trySan(ng)+'.'});}if(T.want){const f=T.want;T.want=null;setTimeout(()=>{if(awayRef.current===T&&!T.busy&&!T.end)f();},0);}};
   const awayStop=(T,end)=>{T.end=end;T.busy=false;T.want=null;setPuzSide(null);   /* no man can be lifted any more */
     if(end.k==='lost'||end.k==='drawn'){T.at=tryFault(T.P,T.S,T.side,end);awayTell(T);return;}
     T.told=true;const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);if(!shown)playSfx('solved');
@@ -19468,7 +19473,8 @@ function AppMain(){
     drillSolvedRef.current[mistakeIdxRef.current]={away:1,T,shown};
     if(T.kind==='endings'){T.wait=true;setTimeout(()=>{T.wait=false;if(awayOn(T))awayTell(T);},2200);}/* his own last board stays a moment before the one that slipped */awayTell(T);awayFacts(T);};
   // what is said at the end of a try, and again when the engine's part of it has come
-  const awayTell=(T)=>{const E=T.end;if(!E)return;if(T.told){const y=tryTold(T.e,T.kind,E,T.wait?null:T.F,trySan(T.P[1]),Object.keys(drillSolvedRef.current).length,(drillPlayRef.current||[]).length),g=y.g||T.P[T.P.length-1];setGame(g);setLastMv(awayLast(g));awaySaid(y);return;}
+  const awayTell=(T)=>{const E=T.end;if(!E)return;if(T.told){const y=tryTold(T.e,T.kind,E,T.wait?null:T.F,trySan(T.P[1]),awayIn().length-awayLeft().length,awayIn().length),g=y.g||T.P[T.P.length-1];setGame(g);setLastMv(awayLast(g));awaySaid(y);return;}
+    if(T.kind==='wins'&&E.by==='lead'&&awayCost(T.S[0],T.S[T.S.length-1])<TRY_SAME){const K=spotKept();K.c[T.k]=0;spotSave(K);awaySaid({a:'A closer look finds no clear win here after all.',b:'Go on to the next one.',retry:true});return;}   /* the first, quick reading of his game was wrong about it: it is not dealt again (awayNo) */
     const g=T.P[T.at-1],ng=T.P[T.at],mv=awayLast(ng),ago=T.P.filter((x,k)=>k>T.at&&x.turn!==T.side).length;awaySaid({...tryLost(E,trySan(ng),ago,E.k==='lost'?tryWhy(g,mv,awayAt(T,T.at-1),T.V[T.at]):'',T.kind),retry:true},ago?null:[mv.tr,mv.tc]);};
   // what the engine said of the position before a move of his: its own look where there was one (the start, a hint, Show), else its look one half-move earlier, played on by the answer it chose
   const awayAt=(T,i)=>{const f=tryKey(toFEN(T.P[i])),M=awaySeen.current,v=M.get(f+' deep')||M.get(f),p=i>0?T.V[i-1]:null;return v||(p&&p.pv.length>1?{w:p.w,best:p.pv[1],pv:p.pv.slice(1)}:null);};
@@ -19484,14 +19490,14 @@ function AppMain(){
     const ask=async(f)=>{for(let n=0;n<60&&live();n++){if(!T.busy){const v=await awayLook(f,true);if(v)return v;}await rest(300);}return null;};await rest(300);const at=live()&&(x.mv||T.kind!=='endings')?await ask(toFEN(x.g)):null,out=at&&x.post?await ask(toFEN(x.post)):null;T.reads=false;
     if(!live()||!at||(x.post&&!out))return;if(T.kind!=='endings')T.S[0]=spotHis(at.w,T.side);T.F={at,out};if(T.end&&!T.wait)awayTell(T);};
   // a card he has done, looked back at: as it stood at the end, or with its first board when it was done on an earlier visit
-  const awayShown=(obj,rec)=>{if(!rec||!loadExternal(obj))return false;drillGradedAcceptRef.current=true;if(rec.shown){pzShownRef.current=true;pzShownSpend();}setPuzSolved(true);setPuzSide(null);
+  const awayShown=(obj,rec)=>{if(!rec||!loadExternal(obj))return false;if(rec.shown){pzShownRef.current=true;pzShownSpend();}setPuzSolved(true);setPuzSide(null);
     const T=rec.T||awayRef.current;if(!rec.T)Object.assign(T,{told:true,busy:false,end:{k:'won',by:'before'}});T.p=obj;awayRef.current=T;awayTell(T);awayFacts(T);repaint();return true;};
-  const awayLeft=()=>(drillPlayRef.current||[]).filter(i=>!drillSolvedRef.current[i]);
-  const awayOver=()=>{const pl=drillPlayRef.current||[],id=spotRunRef.current.id,W=awayWork(id),did=pl.filter(i=>drillSolvedRef.current[i]);setDrillEnd({n:pl.length,fixed:did.length,back:did.filter(i=>(W[mistakeQueueRef.current[i].pos4]||{}).again).length,kind:id,famous:false});};   // the card after the last one
+  const awayIn=()=>(drillPlayRef.current||[]).filter(i=>!awayNo(mistakeQueueRef.current[i].pos4)),awayLeft=()=>awayIn().filter(i=>!drillSolvedRef.current[i]);
+  const awayOver=()=>{const pl=awayIn(),id=spotRunRef.current.id,W=awayWork(id),did=pl.filter(i=>drillSolvedRef.current[i]);setDrillEnd({n:pl.length,fixed:did.length,back:did.filter(i=>(W[mistakeQueueRef.current[i].pos4]||{}).again).length,kind:id,famous:false});};   // the card after the last one
   const awayMore=()=>{const L0=awayLeft();if(L0.length)return L0.length===1?'The one left':'The '+L0.length+' left';const n=awayDeal(awayListRef.current,spotRunRef.current.id).cards.length;return n?'Next '+n:'';};   // its first button: the ones he has not done, else the next set, else none
   const awayGoOn=()=>{const L0=awayLeft();if(L0.length)drillGo(drillPlayRef.current.indexOf(L0[0]));else openAway(awayListRef.current,spotRunRef.current.id);};
   // the count box's second line
-  const awayLine=()=>{const p=curPuz,s=awayNow;if(!p||!p.away)return '';if(puzSolved)return p.away==='wins'?'Won':'Level endings';if(s&&s.busy)return trySide(opp(p.e.side))+' is thinking';if(s&&s.end)return 'Not won yet';return p.away==='wins'?trySide(p.e.side)+' to move':'Level endings';};
+  const awayLine=()=>{const p=curPuz,s=awayNow;if(!p||!p.away)return '';if(puzSolved)return p.away==='wins'?'Won':'Level endings';if(s&&s.busy)return trySide(opp(p.e.side))+' is thinking';if(s&&s.end&&p.away==='wins')return 'Not won yet';return p.away==='wins'?trySide(p.e.side)+' to move':'Level endings';};
   /* the bubble of a try: the drill's own, over the whole of the task, with the verdict, what is so, what to do and the small line; and Try again where it stopped */
   const awayBubble=(side)=>{const y=awayNow.say,at=(ct)=>{const t=pzTopRef.current;return t?t.querySelector('[data-ct="'+ct+'"]'):null;},card=()=>at('pz-card'),sq=pzSaySq,bad=/^\u2717/.test(y.head||'');
     return(<MvBubble key="pz-say" ct="pz-msg" txtCt="pz-msg-text" label={y.head?'How it ended':y.b?'The task':'About the move'} full={!side} head={y.head?sanTx(y.head,true):null} ink={bad?'bad':pzShownFin?'info':'ok'} foot={y.retry?<button type="button" data-ct="away-again" onClick={awayRetry} style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',minHeight:44,boxSizing:'border-box',margin:0,padding:'0 10px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',fontWeight:800,fontSize:15,lineHeight:1.2,cursor:'pointer'}}>Try again</button>:null} onClose={()=>setPzBubOff(true)} side={side} z={60}
@@ -23196,7 +23202,7 @@ function AppMain(){
           {brilTileOn()&&brilTileEl()}
           {(()=>{/* DR12, question 309: the door to Trouble spots. How many the page has (spotS), or had when his games were last looked through (kept); until that has been done once the line is empty and
                keeps its height. DR14: while positions he practiced are back today it counts those, in the first box's words */
-            const K=spotKept(),n=spotS?spotS.spots.length:K.n?K.f.length:null,due=K.f.reduce((a,s)=>a+spotsDue(s.id),0);
+            const K=spotKept(),n=spotS?spotS.spots.length:K.n?K.f.length:null,due=K.f.reduce((a,s)=>a+spotsDue(s.id),0)+awayDue()/* DR16 */;
             return(<PracBox ct="spots-tile" cct="spots-count" hue="spots" pic={rowPic} art={<SpotPic/>} shadow={SHADOW_BOX} onClick={openSpots} name="Trouble spots" n={due>0?due+' due':n===null?'':n>0?n+' found':'none yet'} say={'\u00b7 where your own games go wrong most'}/>);})()}
           </div>)}
           {brilLib&&(()=>{/* #550 item (21): THE BRILLIANT LIBRARY - two shelves by kind, up to BRIL_LIB_MAX kinds practised together */
@@ -26129,7 +26135,7 @@ function AppMain(){
       {/* batch 18 DR12, the picture on question 293 (his answer A, 4:42pm ET on 23 Dec 2026), its first screen: TROUBLE SPOTS (his word, question 309: no 'your'). At most three cards, the worst first: the name, his colour, the
           results as a bar and in words, and the line that says where it slips. The card opens the games behind its figures (spot-games), so no figure stands alone. A layer over Review's
           list and under the tab bar, which lights Review. */}
-      {spotsUp&&(()=>{const S=spotS,P=S?S.spots:[],two=wide&&vp.h<=500,say={fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.75)',padding:'6px 2px'}, few=S&&S.n>0&&S.most<SPOT_MIN,_due=P.reduce((n,s)=>n+spotsDue(s.id),0),A=S&&S.n?wholeCard('wins'):null,B=S&&S.n?wholeCard('endings'):null;return(
+      {spotsUp&&(()=>{const S=spotS,P=S?S.spots:[],two=wide&&vp.h<=500,say={fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.75)',padding:'6px 2px'}, few=S&&S.n>0&&S.most<SPOT_MIN,_due=P.reduce((n,s)=>n+spotsDue(s.id),0)+(S?awayDue():0)/* DR16 */,A=S&&S.n?wholeCard('wins'):null,B=S&&S.n?wholeCard('endings'):null;return(
         <div data-ct="spots" className="scroll" style={{position:'fixed',top:0,bottom:0,left:0,right:0,zIndex:465,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif",
           padding:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px) '+_safeX('right',12+(pageRail?TAB_RAIL_W:0))+' calc(env(safe-area-inset-bottom,0px) + '+(pageRail?12:72)+'px) '+_safeX('left',12)}}>
           <TopRow ct="spots-top" title="Trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label="Back to Review" onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
