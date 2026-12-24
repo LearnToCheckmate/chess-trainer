@@ -1108,7 +1108,7 @@ const STORE_STRAYS=['__ctPatched','setItem'];
    their own room (STORE_OWN_ROOM: the reviews themselves, and the accounts' games where there is no IndexedDB, which name the account they had to leave out); the kept part of an
    unfinished review is not progress and is never warned about. */
 const storeFull=(e)=>!!e&&(e.name==='QuotaExceededError'||e.code===22||e.name==='NS_ERROR_DOM_QUOTA_REACHED');
-const STORE_OWN_ROOM=new Set(['ct_evalcache','ct_acctgames']),STORE_NOT_PROGRESS=new Set(['ct_evalcache','ct_acctgames','ct_anapart','ct_spots'/* DR12: read again when it is gone */]);
+const STORE_OWN_ROOM=new Set(['ct_evalcache','ct_acctgames']),STORE_NOT_PROGRESS=new Set(['ct_evalcache','ct_acctgames','ct_anapart','ct_spots'/* DR12: read again when it is gone */,'ct_lookg'/* DR18: as ct_spots */]);
 function storeRoom(need){try{const t=localStorage.getItem('ct_evalcache')||'';if((need||0)>t.length)return false;const o=JSON.parse(t||'{}')||{},k=Object.keys(o).sort((x,y)=>((o[x]&&o[x].at)||0)-((o[y]&&o[y].at)||0));if(!k.length)return false;
   k.slice(0,Math.max(1,Math.ceil(k.length/10))).forEach(x=>{delete o[x];});rawSet('ct_evalcache',JSON.stringify(o));return true;}catch(e){return false;}}
 /* a write that makes room for itself: the value is the store's own answer, so a refusal that nothing could mend is thrown as it was */
@@ -7761,7 +7761,7 @@ const lookTake=(g,r,c,L)=>(L||getLegal(g)).filter(m=>m.tr===r&&m.tc===c&&(!m.pro
 /* why a slip is one: g0 the position before it, mv the slip, rm the best answer, his: that answer is his own to play. null: nothing a look can show in one sentence */
 function lookBad(g0,mv,rm,his){const g1=makeMove(g0,mv),b=g1.board,man=b[rm.fr][rm.fc],to=rc2sq(rm.tr,rm.tc),g2=makeMove(g1,rm),cap=lookGot(g1,rm),took=lookGot(g0,mv),who=(his?'Your ':'The ')+PNAME[man.t]+' on '+rc2sq(rm.fr,rm.fc);
   if(getStatus(g2)==='checkmate')return rm.castle?null:{k:'mate',say:who+(cap?' takes on ':' goes to ')+to+', and that is mate.'};
-  const back=seeSq(g2,rm.tr,rm.tc,g2.turn);if(rm.castle)return null;
+  const back=seeSq(g2,rm.tr,rm.tc,g2.turn);if(rm.castle||rm.epCap)return null;
   if(rm.promo)return back?null:{k:'queen',say:who+(cap?' takes the '+PNAME[cap.t]+' on '+to:' goes to '+to)+' and is a new '+PNAME[rm.promo]+'.'};
   if(cap&&cap.t!=='p'){const free=!lookTake(g2,rm.tr,rm.tc).length,what='the '+PNAME[cap.t],got=(took?[took.t]:[]).concat(free?[]:[man.t]);
     if((!free&&back!==lookV(man.t))||lookV(cap.t)-got.reduce((s,t)=>s+lookV(t),0)<2)return null;
@@ -7770,8 +7770,8 @@ function lookBad(g0,mv,rm,his){const g1=makeMove(g0,mv),b=g1.board,man=b[rm.fr][
   if(back||whyShape(g1,rm,null)!==' forks two pieces')return null;
   const hit=[],me=g1.turn,K=findKing(g2.board,g2.turn),chk=!!K&&moveHits(g2.board,rm.tr,rm.tc,K[0],K[1]),at=(h)=>'the '+PNAME[h.t]+' on '+h.s;
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=g2.board[r][c];if(q&&q.c!==me&&q.t!=='k'&&lookV(q.t)>=3&&moveHits(g2.board,rm.tr,rm.tc,r,c)&&seeSq({...g2,turn:me,ep:null},r,c,me)>=2)hit.push({t:q.t,s:rc2sq(r,c)});}
-  hit.sort((x,y)=>lookV(y.t)-lookV(x.t));
-  return chk&&hit.length?{k:'fork',say:who+' goes to '+to+' with check and hits '+at(hit[0])+' too.'}:hit.length>1?{k:'fork',say:who+' goes to '+to+' and hits '+at(hit[0])+' and '+at(hit[1])+' at once.'}:null;}
+  hit.sort((x,y)=>lookV(y.t)-lookV(x.t));const go=who+(cap?' takes the pawn on ':' goes to ')+to;
+  return chk&&hit.length?{k:'fork',say:go+' with check and hits '+at(hit[0])+' too.'}:hit.length>1?{k:'fork',say:go+' and hits '+at(hit[0])+' and '+at(hit[1])+' at once.'}:null;}
 /* what makes a move LOOK like a slip: the men of the side that moved that can be taken now - the one that moved, or one it uncovered or no longer guards - each with the smallest man that can take it, where
    that is no cheap capture (a smaller man takes a larger one: then it is a slip). w: how much it looks like one, the one that moved and the larger man first, a capture of its own last */
 function lookBait(g0,mv){const g1=makeMove(g0,mv),b=g1.board,me=g0.turn,them=g1.turn,out=[];let L=null;
@@ -7843,7 +7843,30 @@ const lookOwnSave=(O,keys)=>{try{const g={};for(const k of (keys||Object.keys(O)
    each read by the engine at depth 18 (gates/fixtures/608-ready-looks.json; gate 608 holds every one to the rules above). A row is kind, 1 fine or 0 a slip, the position before the move, the move, the best answer. The
    place of a row in the list is its name (r0, r1 ...) in what is kept: add at the end, never in between. */
 const LOOK_READY=[
-  'they|0|r1bqk2r/pppp4/2n2p1p/2b1p1B1/2B1Pp2/3P1N2/PPP2PPP/R2QK2R w KQkq -|g5f6|d8f6',
+  'they|0|r1bqk2r/1p2np1p/pbp5/3ppP2/1PBP4/1NP2N2/P4PPP/R2QK2R w KQkq -|d4e5|d5c4',
+  'they|0|r1b1r1k1/p1p1qpp1/7p/2pp3n/1b2P3/2NBBP2/PPPQ2PP/R3K2R w KQ -|d2f2|d5d4',
+  'they|0|r1b1r1k1/p1p1qpp1/5n1p/2pp4/1b2P3/P1NBBP2/1PPQ2PP/R4RK1 b - -|f6g4|f3g4',
+  'they|0|r1bqkb1r/1p3ppp/p1Nppn2/8/4PP2/2N5/PPP1B1PP/R1BQK2R b KQkq -|f6d5|c6d8',
+  'they|0|r1bqk2r/ppp1nppp/2n5/b2P4/2BP4/5N2/P4PPP/RNBQ1RK1 b kq -|c6b8|d1a4',
+  'they|0|6k1/pr3pp1/2p4p/Q2b1n1P/3Pq3/1NR1N3/P4PP1/6K1 w - -|g2g4|e4h1',
+  'they|0|r1bqk2r/pppp1ppp/2N2n2/8/1b2P3/2N5/PPP2PPP/R1BQKB1R b KQkq -|a7a5|c6d8',
+  'me|0|1r1qk2r/p1p1Bppp/4b3/b2n4/2pP4/Q4N2/P2N1PPP/R1R3K1 b k -|d5f4|e7d8',
+  'me|0|r1bqkb1r/1p3ppp/p1Nppn2/8/4PP2/2N5/PPP1B1PP/R1BQK2R b KQkq -|f6e4|c6d8',
+  'me|0|r4rk1/1bpqbpp1/p1n2n1p/1p1Pp3/P7/1BPP1N1P/1P2QPP1/RNB1R1K1 b - -|a8d8|d5c6',
+  'me|0|r4rk1/1bpqbpp1/p1n4p/Pp1nN3/8/1BPP3P/1P3PP1/RNB1RQK1 b - -|d7f5|b3d5',
+  'me|0|r1b1r1k1/p1p1qpp1/7p/2pp3n/1b2P3/2NBBP2/PPPQ2PP/R3K2R w KQ -|a1d1|d5d4',
+  'me|0|4q1k1/prp2pp1/7p/Q2b1n2/3P3P/1NR1N3/P4PP1/6K1 b - -|d5g2|a5f5',
+  'they|1|r1bqk2r/pp2nppp/1bpp1n2/4p1B1/1PB1P3/1NPP1N2/P4PPP/R2QK2R b KQkq -|a7a6|b3d2',
+  'they|1|r1bqk2r/1p2np1p/pbp5/3p1P2/1P1N4/1NP5/P3BPPP/R2QK2R b KQkq -|e7f5|b4b5',
+  'they|1|r3r1k1/1b3pp1/p4b1p/Pppq4/3P4/2P1B2P/1P3PP1/RN2RQK1 w - -|e1d1|a8a7',
+  'they|1|1r2r3/2p1qppk/p6p/3pPb2/2pB4/P1P2P2/2P2QPP/R3R1K1 w - -|d4c5|b8b7',
+  'me|1|r3r3/1p2kp2/pbp1n3/3p3p/1P1N4/1NP5/P3RPPP/5RK1 w - -|b3c5|a8a7',
+  'me|1|r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 w - -|h2h3|a8a7',
+  'me|1|rnbqkb1r/1p3ppp/p2ppn2/8/3NPP2/2N5/PPP1B1PP/R1BQK2R b KQkq f3|b8c6|d4c6',
+  'me|1|1r1qk2r/ppp1nppp/4b3/b2n4/2BP4/BQ3N2/P4PPP/RNR3K1 w k -|b1d2|b8a8',
+  'me|1|4r1k1/prpqnpp1/7p/Q2b4/2NP3P/2R5/P2N1PP1/4R1K1 w - -|d2b3|e8d8',
+  'me|1|r1bqkbnr/pppp1ppp/2n5/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq -|f3d4|a8b8',
+  'they|1|r1b1r1k1/2p1qpp1/p4n1p/3pP3/2pB4/P1PB1P2/2PQ2PP/R4RK1 b - -|f6h7|e5e6',
 ];
 const lookReady=LOOK_READY.map((t,i)=>{const [k,ok,fen,mv,r]=t.split('|');return {id:'r'+i,k,ok:+ok,fen,mv,r};});
 /* batch 18 PL10 (jobs/a-game-in-progress-survives-closing-the-app-2026-12-23, his pick of 23 Dec: bug 1 of 11): THE KEPT GAME. One game against the
