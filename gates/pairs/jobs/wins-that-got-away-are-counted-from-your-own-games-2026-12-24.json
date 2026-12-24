@@ -1,6 +1,6 @@
 {
  "job": "wins-that-got-away-are-counted-from-your-own-games-2026-12-24",
- "about": "DR15 (#557, batch 18 B22; his yes of 11:37am ET on 24 Dec 2026 to the picture on question 308): the games he was winning, what became of them, and the same for the players he met. Gate 606's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over games and engine numbers made up in the gate, every figure worked out by hand there: what winning is (three pawns ahead for three half-moves in a row), the slip (his own move that let it go, by the winning chances it cost), the clock and the other ends of a game with the win still there, the other side counted the same way, the counts, the list the practice plays, what the engine is asked, the store, when the card stands and what it says, and the lists behind its numbers. The page itself is in the second file, --page.json.",
+ "about": "DR15 (#557, batch 18 B22; his yes of 11:37am ET on 24 Dec 2026 to the picture on question 308): the games he was winning, what became of them, and the same for the players he met. Gate 606's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over games and engine numbers made up in the gate, every figure worked out by hand there: what winning is (three pawns ahead for three half-moves in a row), the slip (his own move that let it go, by the winning chances it cost; one that took less than a pawn gives way to the later one that took the lead under a pawn), the clock and the other ends of a game with the win still there, the other side counted the same way, the counts, the list the practice plays, what the engine is asked, the store, when the card stands and what it says, and the lists behind its numbers. The page itself is in the second file, --page.json.",
  "gate": "gates/regress/606-wins-that-got-away-are-counted-from-your-own-games.js",
  "env": {
   "CT_G606_ONLY": "node"
@@ -66,6 +66,22 @@
    "why": "a light search's 2.8 is taken as it is, where a look as deep as a review says 3.1",
    "mustFailIn": [
     "node (what the engine is asked, and the store)"
+   ]
+  },
+  {
+   "name": "a-small-first-loss-keeps-the-blame",
+   "patch": "breaks/606-a-small-first-loss-keeps-the-blame.diff",
+   "why": "a first loss of less than a pawn (2.2 to 1.5) is blamed for the game, though a later move took the lead under a pawn",
+   "mustFailIn": [
+    "node (what counts, and the slip)"
+   ]
+  },
+  {
+   "name": "the-last-tenth-of-a-melting-lead-is-blamed",
+   "patch": "breaks/606-the-last-tenth-of-a-melting-lead-is-blamed.diff",
+   "why": "the blame goes to the move that took the lead under a pawn even where it cost next to nothing, 1.1 to 0.95",
+   "mustFailIn": [
+    "node (what counts, and the slip)"
    ]
   }
  ]

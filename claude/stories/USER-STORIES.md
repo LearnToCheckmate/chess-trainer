@@ -2664,6 +2664,7 @@ As a player who keeps a day streak, I do not lose it on an evening when I forgot
 - With the switch on, at half past seven in the evening by my own clock, wherever I am, one alert says "Keep your streak" and "Day 12. One puzzle keeps it going." on each of my phones that has it on. (TC-ON7-01, TC-ON7-06, TC-ON7-10)
 - The number is the one Home shows. (TC-ON7-17)
 - None on a day that is done, for a streak of one, for one that has already ended, or with the switch off. (TC-ON7-02, TC-ON7-17)
+- A day is done by Home's own rule, and the alert knows it at once, even when I close the app right after the puzzle. (TC-ON7-21, TC-ON7-22)
 - Never twice in one of my days, not even when I travel west that evening; never at nine or later. (TC-ON7-03, TC-ON7-04)
 - None when the app is in front of me just then: Home already says it. (TC-ON7-05, TC-ON7-11, TC-ON7-16)
 - A tap opens Home from wherever I am. A game in hand is kept, a review is closed and kept, and a live game whose clock is running is not left. (TC-ON7-13, TC-ON7-18, TC-ON7-19)
@@ -3699,7 +3700,7 @@ As a player whose games are in the app, I read one number for an opening, wherev
 - That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost. A tap on the row opens the lesson, and the card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
 - A game goes under the lesson for the side I had: my Sicilian stays my Sicilian when White plays 2.c3. An opening I have had with both colors is two rows, each with the king of my color. (TC-DR17b, TC-DR17c, TC-DR17h)
 - The page counts my own games: not those of a friend I follow, nor one set up from a position. (TC-DR17h)
-- The weak spot it names is the row where I score lowest, over three games or more. (TC-DR17i)
+- The weak spot over the list is the first of my trouble spots, with its name and its figure there, and a tap opens its opening's lesson. Where I have no trouble spot it is the opening I score lowest in over five games or more, and where there is none either, the line is not there. (TC-DR17l, TC-DR17i)
 - With 500 games the page opens as fast as before. (TC-DR17g)
 
 ### US-R382 I practice a trouble spot from my own positions
@@ -3737,15 +3738,16 @@ As a player whose games turn on one move that nobody looked at twice, I practice
 As a player who often had the game in hand, I see how many of those games I won, and which ones got away.
 - On top of Trouble spots stands a card, Wins that got away: the games in which I was three pawns ahead, how many of them I won, drew and lost, and how many of the lost ones went on the clock; and one line that compares: "You win 56 in 100 of them, the players you meet 77." (TC-DR15b, TC-DR15i, TC-DR15p, TC-DR15s)
 - A tap on it opens the games behind every number, mine and theirs, each with the move that let the win go or the moment my time ran out, and a tap on a game opens its review on that move. (TC-DR15q, TC-DR15r, TC-DR15t, TC-DR15u)
+- A first loss of less than a pawn is not blamed where a later move that cost me more took my lead under a pawn. (TC-DR15c, TC-DR15r)
 - A game I won in the end never counts as got away, and a win on the clock is a win. (TC-DR15h)
 - The card needs ten such games and three that got away. While my games are still being read its place is kept, so nothing under it moves when it comes. (TC-DR15o, TC-DR15v, TC-DR15x)
 - My phone reads each game to its end once, a few at a time, only while I am on Review's list or on this page, and stops for a review or a game. (TC-DR15l, TC-DR15w, TC-DR15x)
 ### US-R424 A win that got away is won again, to the end
 *Added in batch 18 (#557, builder seat B23), jobs/a-win-that-got-away-is-won-again-to-the-end-2026-12-24 (DR16), the second and the third screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026: as drawn, the card that counts them and the practice where he wins them. The card and the list are US-R423's; the same screen plays the level endings of US-R426.*
 As a player who had the game in hand and did not win it, I play it on from one step before the slip, and win it.
-- Win them now opens ten of my own games, the newest first, none twice: "Win 3 of 10", on the screen of my mistakes, with its Hint, Show, Reset, Flip, Previous and Next. The bubble says what became of it then: "You are winning here. In your game you took the pawn on f4 and the win was gone. Win it now: play it to the end." Where no move is to blame it says my time ran out, or that the game ended there. (TC-DR16f, TC-DR16h, TC-DR16p, TC-DR16u, TC-DR16x)
+- Win them now opens ten of my own games, the newest first, none twice: "Win 3 of 10", on the screen of my mistakes, with its Hint, Show, Reset, Flip, Previous and Next. The bubble says what became of it then: "You are winning here. In your game you took the pawn on f4 and the win was gone. Win it now: play it to the end." Where the move left a pawn or more it says that most or part of my lead was gone. Where no move is to blame it says my time ran out, or that the game ended there. (TC-DR16f, TC-DR16h, TC-DR16p, TC-DR16u, TC-DR16x)
 - I play it to the end, and the app answers every move as well as it can, the same way each time, about a second a move. After each answer it says in words how I stand, and warns me when a move cost me something. No clock, no rating. (TC-DR16a, TC-DR16i, TC-DR16q)
-- It is won by mate, by a queen more than I began with, or by six pawns ahead for six half-moves in a row. Then the bubble says what it took, and what the move of my game did. (TC-DR16b, TC-DR16j, TC-DR16q)
+- It is won by mate, by a queen more than I began with, or by six pawns ahead for six half-moves in a row. Then the bubble says what it took, and what the move of my game did, in whole sentences: "It unguards f6: only gxf6 meets Nxf6+, and then the rook on e8 falls." (TC-DR16b, TC-DR16j, TC-DR16q)
 - When less than a pawn of the lead is left, the try stops: the bubble names the move that did it and why, and Try again starts one move before it. The reason comes from the rules that explain my wrong moves everywhere else; where none fits the move is named and nothing is claimed. (TC-DR16c, TC-DR16e, TC-DR16j, TC-DR16r)
 - Stalemate, the same position a third time, too few pieces and fifty quiet moves end it as not won, and it says which. (TC-DR16d, TC-DR16s)
 - A win that needed no second try and no shown answer is done with. The others come back once, 3 to 7 days later, on their own. (TC-DR16g, TC-DR16r, TC-DR16u)
@@ -3767,7 +3769,7 @@ As a player whose games come to an ending about level, I see what became of them
 *Added in batch 18 (#557, builder seats B30, the clock, Review and the practice, and B22, the card), jobs/the-moves-made-too-fast-are-counted-and-practiced-2026-12-24 (DR20), the picture on question 318, his yes at 1:18pm ET on 24 Dec 2026: as drawn. The drill's screen is US-R382's, the page US-R381's, Coach's take US-R380's.*
 As a player who loses games with minutes left on the clock, I see which of my slips took seconds, and look at those positions again without a clock.
 - The app reads the clock that Chess.com and Lichess write after every move. A move made too fast is my own Mistake, Miss or Blunder that took under ten seconds, cost me fifteen of a hundred chances to win or more, and left me a third of my time or more. (TC-DR20b, TC-DR20c, TC-DR20d, TC-DR20g)
-- In Review, when the move that Coach's take names is one, a line under it says so: "You took 3 seconds, with 4:13 left." The bubble of such a move ends with the same words. The take keeps its two lines, and the grades stay where they were on the first screen. (TC-DR20h, TC-DR20i, TC-DR20w, TC-DR20x)
+- In Review, when the move that Coach's take names is one, a line under it says so: "You took 3 seconds, with 4:13 left." The bubble of such a move ends with the same words, whole and never in the shade at its foot, however long the sentence over them is. The take keeps its two lines, and the grades stay where they were on the first screen. (TC-DR20h, TC-DR20i, TC-DR20w, TC-DR20x)
 - A game over days, a pasted game without times and a game with a gap in its times say nothing of the kind. (TC-DR20e, TC-DR20f, TC-DR20y)
 - On Trouble spots a card, Moves made too fast, counts my lost games that have times and says how long the move that cost the game took in the middle of them, and how much time I had. It needs five such games, and opens the games behind its number, each at that move. (TC-DR20j, TC-DR20l, TC-DR20m, TC-DR20r, TC-DR20s)
 - Practice them slowly gives me those positions, the newest first and each once, for both colors: "In your game you took 3 seconds here and lost. Take your time. What is best? Look at every check and capture first." No clock, no lock, and no connection is needed. (TC-DR20n, TC-DR20t, TC-DR20v)
