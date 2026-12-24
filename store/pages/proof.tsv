@@ -68,11 +68,11 @@ sync-followed	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what
 sync-coachgames	code	chess.jsx	case 'ct_coachgames':	comes down from the account
 sync-coachgames	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-coach	code	chess.jsx	case 'ct_coachtargets':	comes down from the account
-sync-coach	code	chess.jsx	C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)})	the free looks used
+sync-coach	code	chess.jsx	C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachHis	the free looks he has used himself, not the phone's (AC20)
 sync-names	code	chess.jsx	if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;	goes up to the account
 sync-names	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-handle	code	index.html	if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});	the username is in the account
-sync-settings	code	chess.jsx	p=C.save({theme:th,skin:sk,hintprefs:readHintPrefs()});	goes up to the account
+sync-settings	code	chess.jsx	o={theme:s.theme,skin:s.skin,hintprefs:readHintPrefs()}	goes up to the account, less what the last player left on a cleared phone (AC20)
 sync-settings	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-codes	code	index.html	const remember=async function(){ try{ await mine(u, {games:arrayUnion(code), updatedAt:Date.now()}); }catch(e){} };	the code is added to the account
 prog-why	code	chess.jsx	C.load().then(d=>{if(dead||acctHoldRef.current)return;	each device reads it when it opens
@@ -91,6 +91,8 @@ only-pasted	code	chess.jsx	const HERE_MAX=30,HERE_MIN=10	the last 30 games finis
 only-pasted	code	chess.jsx	hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));	against the computer and in Pass & Play
 only-pasted	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	and online
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
+only-firststeps	code	chess.jsx	const FS_PLACE='ct_firststeps'	kept on the device; it is not in SYNC_KEYS (gate 441 holds that)
+only-firststeps	code	chess.jsx	localStorage.setItem(FS_PLACE,JSON.stringify({l:li,s:si,d:done	the lesson, the step and the lessons he finished
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
@@ -339,7 +341,7 @@ s-send-picture	text	-	-	what helps to find a fault
 s-send-version	code	chess.jsx	data-ct="menu-version"	the line at the foot of the menu
 s-send-version	code	chess.jsx	{'Version '+_ver}	its words
 s-send-game	code	chess.jsx	navigator.clipboard.writeText(og.code||og.id);	the code of a game
-s-send-game	code	chess.jsx	label={pgnCopied?'Copied':'Copy PGN'}	in the sheet behind the three dots
+s-send-game	code	chess.jsx	label={pgnCopied?'Copied':'Copy this game'}	in the sheet behind the three dots
 s-send-nopass	none	chess.jsx index.html	type="password"	the app has no password box
 s-send-nopass	his	-	we will not ask for one	a promise of the operator
 q-account	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	what asks for a sign-in: friends, play nearby and tournaments (the scan in that list is the developer's own account's alone since SC4)

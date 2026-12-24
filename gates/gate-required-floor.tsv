@@ -351,3 +351,17 @@
 467	464	raise	2026-12-24	557	build__1797783639411	B2: AC15 two phones and two tabs keep both their parts, a deleted account stays deleted; AC19 a deletion that stops half way puts nothing back (gates 512, 530, 596; not run in a browser)	-	8be060a553ed
 468	467	raise	2026-12-24	557	build__1797783639411	B1: ON10 two friends who both tap Accept are friends once (gate 598, new; node 24 of 24; the app's block not run); the story and cases ON4 never had	-	2c43927b2baa
 469	468	raise	2026-12-24	557	build__1797783639411	B10: RV79 games played here are kept in Review's list (gate 561, new; node part 5 of 5; the card not seen painted)	-	dcd963e53a4d
+470	469	raise	2026-12-24	557	build__1797783639411	RV84: gate 564 (Coach's take names the part of the game off the board)	-	5559744791ae
+472	470	raise	2026-12-24	557	build__1797783639411	WB3 and WB11: the website's pages for both stores, with Credits	-	fa3a0c6694b8
+474	472	raise	2026-12-24	557	build__1797783639411	BR15: gate 541 (a missed Brilliant card says what the sacrifice wins)	-	a5a3dc88a77f
+475	474	raise	2026-12-24	557	build__1797783639411	TS11: gate 543 (each of the 13 tactics has a practice set of ten)	-	6ea4f46377bd
+476	475	raise	2026-12-24	557	build__1797783639411	AC21: gate 600 (a real review is never replaced by the other phone's guess)	-	35725077ee79
+477	476	raise	2026-12-24	557	build__1797783639411	RV80: gate 584 (share a move or a whole review as a picture)	-	ecccae540cf5
+478	477	raise	2026-12-24	557	build__1797783639411	LS36: gate 563 (five gambit lessons teach the right move)	-	11819508d30f
+479	478	raise	2026-12-24	557	build__1797783639411	HM21: gate 559 (one name for one thing)	-	7284fe415faa
+480	479	raise	2026-12-24	557	build__1797783639411	AC20 and AC14: gates 599 and 512	-	ddd7c0492d28
+481	480	raise	2026-12-24	557	build__1797783639411	LS37: gate 576 (a side line says what it is before it plays)	-	68c6f33dd564
+482	481	raise	2026-12-24	557	build__1797783639411	RV81: gate 555 (the reason for a slip is true and says what it cost)	-	bd05f325e125
+483	482	raise	2026-12-24	557	build__1797783639411	LS38: gate 577 (endgames in teaching order; seven gambits have a plan)	-	80ef93473b77
+484	483	raise	2026-12-24	557	build__1797783639411	PZ24: gate 578 (Novice opens with the simplest boards)	-	0bec64a192d3
+485	484	raise	2026-12-24	557	build__1797783639411	gate 601: no name in the app is used and defined nowhere	-	ef29130dfb24

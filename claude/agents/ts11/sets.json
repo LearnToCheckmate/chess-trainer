@@ -1,0 +1,40 @@
+{
+ "about": "TS11 (batch 18, B14): the 13 practice sets of ten, as they are written into chess.jsx by put-sets.js. A set is a list of ids, easiest first; an id that begins with @ is a position of our own, named in `own`. THE ORDER OF `own` IS THE APP'S t NUMBER: a player's solved puzzles are kept by id, so a position is never moved or taken out of the middle of the list - a new one goes at its end, and one that is dropped keeps its place with \"gone\":true.",
+ "own": [
+  {"k":"PF-B","n":"Pawn fork","f":"8/pp1r1kpp/8/4P3/8/8/PP3PPP/4R1K1 w - - 0 1","s":["e6+","exd7+"],"y":["Ke7"],"r":600},
+  {"k":"PF-E2","n":"Pawn fork","f":"6rk/pp6/8/8/6p1/8/PPP2R1K/8 b - - 0 1","s":["g3+","gxf2+"],"y":["Kg1"],"r":620},
+  {"k":"PF-I2","n":"Pawn fork","f":"7r/ppn1kppp/8/3P4/8/8/PP3PPP/R2R2K1 w - - 0 1","s":["d6+","dxc7+"],"y":["Kd7"],"r":640},
+  {"k":"PF-Hm","n":"Pawn fork","f":"1k5r/ppp3pp/5n2/3p4/8/2R1R3/PP3PPP/1K6 b - - 0 1","s":["d4","dxc3"],"y":["Rg3"],"r":660},
+  {"k":"PF-C","n":"Pawn fork","f":"r5k1/pp3ppp/2n5/3pp3/8/3R1N2/PPP2PPP/6K1 b - - 0 1","s":["e4","exf3"],"y":["Rb3"],"r":680},
+  {"k":"PF-L3","n":"Pawn fork","f":"r5k1/pp3ppp/8/4p3/3P4/2N1N3/PP3PPP/6K1 b - - 0 1","s":["exd4","dxe3"],"y":["Nb5"],"r":700},
+  {"k":"PF-N1","n":"Pawn fork","f":"8/ppp1r1kp/5pp1/4P3/8/8/PPP3PP/5RK1 w - - 0 1","s":["exf6+","fxe7+"],"y":["Kf7"],"r":720},
+  {"k":"HP-e","n":"Hanging piece","f":"r5k1/p4ppp/1p3n2/8/8/6P1/PP3PBP/3R2K1 w - - 0 1","s":["Bxa8"],"y":[],"r":600},
+  {"k":"HP-i","n":"Hanging piece","f":"3r2k1/pp3ppp/8/8/3B4/2N5/PP3PPP/6K1 b - - 0 1","s":["Rxd4"],"y":[],"r":610},
+  {"k":"HP-b","n":"Hanging piece","f":"3r2k1/pp3ppp/5b2/8/8/1P6/P1P2PPP/R4NK1 b - - 0 1","s":["Bxa1"],"y":[],"r":620},
+  {"k":"HP-c","n":"Hanging piece","f":"r3r1k1/pp1b1ppp/8/4N3/8/8/PP3PPP/R3R1K1 w - - 0 1","s":["Nxd7"],"y":[],"r":640},
+  {"k":"HP-a4","n":"Hanging piece","f":"5rk1/ppp2ppp/3b4/3n4/8/2B2N2/PP3PPP/3R2K1 w - - 0 1","s":["Rxd5"],"y":[],"r":660},
+  {"k":"HP-d7","n":"Hanging piece","f":"3q2k1/ppp2pp1/7p/8/3N4/8/PPP2PPP/R5K1 b - - 0 1","s":["Qxd4"],"y":[],"r":680},
+  {"k":"DC2b","n":"Decoy","f":"5r1k/ppq1N1pp/8/8/8/3QR3/PP3PPP/6K1 w - - 0 1","s":["Qxh7+","Rh3#"],"y":["Kxh7"],"r":700,"n2":2},
+  {"k":"DC3","n":"Decoy","f":"7k/pp2q1pp/8/6N1/8/7P/PP3PP1/3R2K1 w - - 0 1","s":["Rd8+","Nf7+","Nxd8"],"y":["Qxd8","Kg8"],"r":760},
+  {"k":"DC1","n":"Decoy","f":"2k5/ppp3pp/8/4q1N1/7P/8/PP3PP1/3R2K1 w - - 0 1","s":["Rd8+","Nf7+","Nxe5"],"y":["Kxd8","Ke7"],"r":800},
+  {"k":"DC5","n":"Decoy","f":"6kr/pp3pp1/8/8/4n1Q1/8/PPP2PP1/6K1 b - - 0 1","s":["Rh1+","Nxf2+","Nxg4+"],"y":["Kxh1","Kh2"],"r":840},
+  {"k":"DBL3","n":"Double check","f":"2bkr3/ppp2ppp/8/8/8/8/PPPB1PPP/3R2K1 w - - 0 1","s":["Bg5#"],"y":[],"r":600,"n2":1},
+  {"k":"DBL2c","n":"Double check","f":"2q1kb2/ppp2ppp/8/8/4N3/8/PPP2PPP/2B1R1K1 w - - 0 1","s":["Nf6+","Re8#"],"y":["Kd8"],"r":800,"n2":2},
+  {"k":"DSC2","n":"Discovered check","f":"4r1k1/ppp2ppp/8/4b3/8/8/PP1P1PPP/R3KB2 b - - 0 1","s":["Bxb2+","Bxa1"],"y":["Kd1"],"r":700}
+ ],
+ "sets": {
+  "Fork":["g7","g27","g57","g111","g128","g135","g167","g237","g354","g403"],
+  "Pin":["g99","g160","g200","g221","g294","g314","g394","g414","g442","g548"],
+  "Skewer":["g18","g19","g66","g87","g148","g166","g309","g392","g419","g634"],
+  "Discovered check":["@DSC2","g159","g321","g378","g412","g451","g509","g604","g704","g838"],
+  "Back-rank mate":["g14","g53","g67","g73","g112","g136","g178","g191","g306","g440"],
+  "Smothered mate":["g89","g94","g158","g213","g219","g222","g231","g420","c9","g550"],
+  "Double attack":["g26","g52","g107","g108","g229","g232","g285","g360","g452","g608"],
+  "Pawn fork":["@PF-B","@PF-E2","@PF-I2","@PF-Hm","@PF-C","@PF-L3","g62","@PF-N1","g366","g397"],
+  "Double check":["@DBL3","@DBL2c","g177","g203","g430","g432","g441","g644","g690","g728"],
+  "Hanging piece":["@HP-e","@HP-i","@HP-b","@HP-c","@HP-a4","@HP-d7","g59","g72","g80","g188"],
+  "Deflection":["g209","g271","g293","g319","g327","g367","g416","g439","g563","g564"],
+  "Decoy":["@DC2b","@DC3","@DC1","@DC5","g195","g489","g523","g577","g601","c7"],
+  "Discovered attack":["g96","g101","g130","g149","g164","g190","g246","g272","g393","g661"]
+ }
+}

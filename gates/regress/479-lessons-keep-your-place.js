@@ -81,7 +81,7 @@ const ROWS=(b)=>b.page.evaluate(()=>{const tb=[...document.querySelectorAll('[da
   const all=rows.map(e=>{const r=e.getBoundingClientRect(),n=e.querySelector('span[style*="block"]'),x=r.left+r.width/2,y=r.top+r.height/2,h=(y>0&&y<innerHeight)?document.elementFromPoint(x,y):null;return {name:((n||e).innerText||'').split('\n')[0].replace(/\s*(\u2713.*|\u2605)$/,'').trim(),t:Math.round(r.top*10)/10,b:Math.round(r.bottom*10)/10,on:r.top>=-0.5&&r.bottom<=foot+0.5&&!!h&&(h===e||e.contains(h)),look:look(e)};});
   const c={};all.forEach(r=>{c[r.look]=(c[r.look]||0)+1;});const usual=Object.keys(c).sort((a,d)=>c[d]-c[a])[0];return {foot:Math.round(foot),n:all.length,rows:all.map(r=>({name:r.name,t:r.t,b:r.b,on:r.on,odd:r.look!==usual}))};});
 const SECS=(b)=>b.page.evaluate(()=>({open:[...document.querySelectorAll('[aria-expanded]')].filter(e=>e.getAttribute('role')==='button').map(e=>e.getAttribute('aria-expanded')==='true'?1:0).join(''),words:((document.querySelector('input[type="search"]')||{}).value)||''}));
-const CARD=(b)=>D.hasBtn(b,/^Got it/);
+const CARD=(b)=>D.hasBtn(b,/^Watch the moves/);
 const SIG=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;const h=(s)=>{let x=5381;for(let i=0;i<s.length;i++)x=((x*33)^s.charCodeAt(i))>>>0;return x.toString(36);};
   const a=[...g.children].slice(0,64).map(k=>{const im=k.querySelector('img');return im?h(im.getAttribute('src')||''):'.';});return {men:a.filter(x=>x!=='.').length,sig:h(a.join(','))};});
 // a piece glides for about half a second and its square is empty meanwhile: read until two readings agree
@@ -92,7 +92,7 @@ const PLAYING=(b)=>D.playBtnLabel(b);
 const note=async(b)=>(await D.noteText(b))||'';
 const click=(b,sel)=>b.page.locator(sel).first().click({timeout:6000});
 const closeLesson=async(b)=>{await click(b,'button[aria-label="Close lesson"]');await b.settle(120);};
-const gotIt=async(b)=>{if(await CARD(b))await D.tapBtn(b,/^Got it/,250);};
+const gotIt=async(b)=>{if(await CARD(b))await D.tapBtn(b,/^Watch the moves/,250);};
 // tap the row a player sees: brought to the middle of the screen first, as a scrolling finger would
 async function tapRow(b,name){const at=await b.page.evaluate((nm)=>{const e=[...document.querySelectorAll('button')].filter(x=>/^\s*[\u2654\u265A]/.test(x.innerText||'')).find(x=>((x.querySelector('span[style*="block"]')||x).innerText||'').split('\n')[0].replace(/\s*(\u2713.*|\u2605)$/,'').trim()===nm);if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,t:Math.round(r.top*10)/10};},name);
   if(!at)throw new Error('no row called '+name);await b.settle(120);await b.page.mouse.click(at.x,at.y);await b.settle(500);return at.t;}
@@ -144,7 +144,7 @@ async function place(){const T=A+'Italian Game: ';const b=await L.launch({geo:'k
   say(!err&&!!s&&/^3 of 5 \u00b7 \u2713 Nf3, correct/.test(s.note)&&[s1,s2,s3].every(x=>sameSee(s,x)),T+'TC-LS18i two moves into practice, '+tell(s)+': from its row '+tell(s1)+'; Home\'s Continue '+tell(s2)+'; Continue after a restart '+tell(s3)+'; the same position each time, no intro card',{err,want:s&&s.note,got:[s1,s2,s3].map(x=>x&&[x.card,x.note,x.pos&&x.pos.sig===(s&&s.pos&&s.pos.sig)])});
   // and the run goes on from there to its end: the wrong try is still on the record, the day is kept as before
   let fin='',days=-1;err=null;try{for(const [f,t] of [['f1','c4'],['c2','c3'],['d2','d3']]){await b.move(f,t,1200);if(/Complete!/.test(await note(b)))break;}await b.settle(900);fin=await note(b);days=await b.page.evaluate(()=>{try{const p=JSON.parse(localStorage.getItem('ct_learnprog')||'{}')['Italian Game'];return p&&p.days?p.days.length:0;}catch(e){return -1;}});}catch(e){err=short(e);}
-  say(!err&&/Complete!/.test(fin)&&/Flawless/.test(fin)&&days===1,T+'TC-LS18i played on from there to the end it is one clean run: "'+fin.slice(0,80)+'", days kept '+days,{err});
+  say(!err&&/Complete!/.test(fin)&&/No mistakes/.test(fin)&&days===1,T+'TC-LS18i played on from there to the end it is one clean run: "'+fin.slice(0,80)+'", days kept '+days,{err});
   // n: finished
   let f=null;err=null;try{const x=b.page.locator('[data-ct="lesson-finish-close"]');if(await x.count())await x.first().click({timeout:4000});await b.settle(400);await closeLesson(b);await b.settle(300);await list(b);await D.openSections(b);await tapRow(b,'Italian Game');const c=await CARD(b);f={card:c,play:await PLAYING(b),note:await note(b)};}catch(e){err=short(e);}
   say(!err&&!!f&&!f.card&&f.play!=null&&!/Complete!/.test(f.note),T+'TC-LS18n finished and opened again: the demo ("'+(f&&f.note.slice(0,40))+'"), no intro card ('+(f?!f.card:'?')+')',{err,f});
@@ -153,7 +153,7 @@ async function place(){const T=A+'Italian Game: ';const b=await L.launch({geo:'k
 // ── the other lines, the king who answers for himself, practice before its first move ──
 async function lines(){const b=await L.launch({geo:'kunal761',name:'g479-lines',store:{ct_pool:'3'}});await b.open();let err=null,s=null,r=null,after='',own='';const it=library().find(o=>o.name==='Italian Game'),v=(it.vars||[]).find(x=>x.name==='Two Knights Defense');
   const T=A+'Italian Game, Two Knights Defense: ';
-  try{await D.openLesson(b,'Openings',/^Italian Game$/);await D.startDemoPaused(b);await D.toEnd(b);await D.tapBtn(b,/^More for this lesson$/,600);await b.page.locator('button',{hasText:/Two Knights Defense$/}).first().click({timeout:5000});await b.settle(500);if(await PLAYING(b)==='\u23F8')await D.tapBtn(b,/^Play or pause$/,150);
+  try{await D.openLesson(b,'Openings',/^Italian Game$/);await D.startDemoPaused(b);await D.toEnd(b);await D.pickLine(b,/Two Knights Defense$/,{after:100});/* LS37: its first card is closed by its button */if(await PLAYING(b)==='\u23F8')await D.tapBtn(b,/^Play or pause$/,150);
     await D.toEnd(b);await D.tapBtn(b,/^(\u270B Now I'll try it|Now I'll try it)$/,700);for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4']]){await b.move(f,t,1200);await b.settle(400);}s=await see(b);await restart(b);await cont(b);r=await see(b);await b.move('f3','g5',1200);await b.settle(500);after=await note(b);own=String(v.notes[6]||'').trim();}catch(e){err=short(e);}
   const lc=own?own.charAt(0).toLowerCase()+own.slice(1).replace(/\.$/,''):'?';
   say(!err&&!!s&&/^4 of 6 /.test(s.note)&&sameSee(s,r)&&after.includes(lc)&&/^5 of 6 \u00b7 \u2713 Ng5, correct/.test(after),T+'TC-LS18k three moves into practice, '+tell(s)+'; Continue after a restart '+tell(r)+'; then 4.Ng5 is praised with that line\'s words: "'+after.slice(0,110)+'"',{err,want:lc});

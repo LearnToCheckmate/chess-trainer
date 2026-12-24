@@ -31,7 +31,7 @@ sync-stats	d4201186f3	2026-12-23
 sync-cards	4b4ac52181	2026-12-23
 sync-followed	fb957c1214	2026-12-23
 sync-coachgames	93b004d7fc	2026-12-23
-sync-coach	f82b9fc3e8	2026-12-23
+sync-coach	5af85f2cc9	2026-12-24
 sync-names	f0ecf7255d	2026-12-23
 sync-handle	7ba0db60e2	2026-12-23
 sync-settings	e14e47a504	2026-12-23
@@ -45,6 +45,7 @@ nosync	b4f785e51e	2026-12-23
 only-imported	faea62448e	2026-12-23
 only-pasted	ff7911b215	2026-12-24
 only-kept	9b7de3a4ae	2026-12-23
+only-firststeps	e898186c9d	2026-12-24
 only-reviews	4e93256032	2026-12-23
 only-askwhy	9337b56158	2026-12-24
 only-feedback	4b9cc2ac6b	2026-12-23
@@ -165,7 +166,7 @@ s-send-what	a2d0790835	2026-12-23
 s-send-version	551755f91d	2026-12-23
 s-send-device	d7f2e411e1	2026-12-23
 s-send-picture	39dce339e1	2026-12-23
-s-send-game	a3519bf569	2026-12-23
+s-send-game	3a5c28b953	2026-12-24
 s-send-nopass	a8f5f1c287	2026-12-23
 q-account	1394f720a7	2026-12-24
 q-progress	c3551b004e	2026-12-23

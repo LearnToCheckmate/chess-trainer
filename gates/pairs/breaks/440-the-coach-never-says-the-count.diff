@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index e215b172..e0ea19fe 100644
+index a7fa9b5..595c460 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15062,3 +15062,3 @@ function AppMain(){
+@@ -18589,7 +18589,7 @@ function AppMain(){
+           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
+             <div style={{display:'flex',alignItems:'center',gap:13}}>
                <Coach size={58} accent="var(--ac)" style={coachStyle}/>
--              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{!isPro&&coachFree>0&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachFree,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
-+              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{false&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachFree,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
+-              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{!isPro&&coachUsed>0&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachUsed,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
++              <div style={{flex:'1 1 0',minWidth:0,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.6)'}}>I'll guide your training. Pick where to go next.{false&&<div style={{marginTop:7}}><span style={{...COACH_PILL,padding:'3px 11px',fontSize:13}}>Free look {Math.min(coachUsed,COACH_FREE_LOOKS)} of {COACH_FREE_LOOKS}</span></div>}</div>
              </div>
+             <div style={{background:'linear-gradient(135deg,rgba(var(--acr),.16),rgba(var(--acr),.05))',border:'1px solid rgba(var(--acr),.32)',borderRadius:14,padding:'12px 13px 13px',boxShadow:SHADOW_BOX}}>
+               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase',marginBottom:9}}>Today's plan</div>

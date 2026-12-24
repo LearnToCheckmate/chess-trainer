@@ -338,7 +338,7 @@ const layer=(b)=>b.page.evaluate(()=>{
     const fully=r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;
     return {t:nm(x).slice(0,30),rect:[r2(r.left),r2(r.top),r2(r.width),r2(r.height)],bottom:r2(r.bottom),
             fullyOnScreen:fully,p25:pt(.25),p50:pt(.5),p75:pt(.75)};};
-  const cta=[...document.querySelectorAll('button')].find(z=>/^Got it/.test((z.innerText||'').trim()));
+  const cta=[...document.querySelectorAll('button')].find(z=>/^Watch the moves/.test((z.innerText||'').trim()));
   // THE PANEL, which is the element this build's fix is ON, found BEFORE the reachability pass because that pass
   // now needs it to build its own denominator. Asserted directly rather than only through its children: the
   // mechanism is a height cap, so the thing to measure is whether the panel fits [#377].
@@ -433,10 +433,10 @@ const layer=(b)=>b.page.evaluate(()=>{
                        isUserScroller:/auto|scroll/.test(ps.overflowY)&&(panelEl.scrollHeight>panelEl.clientHeight+1)}:null,
           els:rested,vw:innerWidth,vh:innerHeight};
 });
-const cta=(b)=>b.page.evaluate(()=>{const c=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));
+const cta=(b)=>b.page.evaluate(()=>{const c=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));
   if(!c)return null;const r=c.getBoundingClientRect();
   return {x:r.left+r.width/2,y:r.top+r.height/2,top:Math.round(r.top*100)/100,bottom:Math.round(r.bottom*100)/100};});
-const cardUp=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('button')].some(x=>/^Got it/.test((x.innerText||'').trim())));
+const cardUp=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('button')].some(x=>/^Watch the moves/.test((x.innerText||'').trim())));
 const inLesson=(b)=>b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-note"]'));
 const rowName=(b,i)=>b.page.evaluate((i)=>{const bs=[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200);
   const el=bs[i];if(!el)return null;const n=el.querySelector('span[style*="block"]');return ((n||el).innerText||'').split('\n')[0].trim();},i);
@@ -457,7 +457,7 @@ async function openHeld(b,group,i){
   // so an unclamped click at panelTop+10 lands OFF the screen, the hold never registers, the 4000ms auto-dismiss
   // fires and the card is gone before it can be measured. Measured: with the unclamped click, Petroff reports
   // "CARD GONE - hold failed" on BOTH bundles. The clamp keeps the click on the panel at every geometry.
-  const panel=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(!g)return null;
+  const panel=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(!g)return null;
     let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;
     const r=q.getBoundingClientRect();
     const y=Math.min(Math.max(r.top+10,6),innerHeight-6);
@@ -533,7 +533,7 @@ for(const geo of GEOS){
     // '(120) is ABOVE the footer's (471)' on a FAIL, so every red printed the opposite of its own reading and a
     // reader skimming the control log met the defect backwards. Antagonist B found that one.
     const zOK=!!(ly.hasModal&&ly.modalZ!==null&&foot&&ly.modalZ>foot.z);
-    L.say(ly.modalHoldsTheCTA,'74 A3b ['+geo+'] the overlay this gate measures is the INTRO CARD\'s - it contains the "Got it" CTA. Without this, A3 could be satisfied by any unrelated full-viewport overlay that happened to win the z-index pick',{modalHoldsTheCTA:ly.modalHoldsTheCTA,modalZ:ly.modalZ});
+    L.say(ly.modalHoldsTheCTA,'74 A3b ['+geo+'] the overlay this gate measures is the INTRO CARD\'s - it contains the "Watch the moves" CTA. Without this, A3 could be satisfied by any unrelated full-viewport overlay that happened to win the z-index pick',{modalHoldsTheCTA:ly.modalHoldsTheCTA,modalZ:ly.modalZ});
     L.say(zOK&&ly.modalZ===472,
       '74 A3 ['+geo+'] THE MECHANISM, the one integer the defect was: the intro card\'s overlay z-index reads '+ly.modalZ+' and the lesson footer\'s reads '+(foot&&foot.z)+', so the card is '+(zOK?'ABOVE':'BELOW')+' the footer. It must be ABOVE, and it must be exactly 472 - above the footer\'s 471 and below rev-summary\'s 500. On #496 it read 120 against 471',{modalZ:ly.modalZ,footZ:foot&&foot.z,cardIsAbove:zOK,isExactly472:ly.modalZ===472});
     await b.shot('74-'+geo+'-intro-card');
@@ -574,7 +574,7 @@ for(const geo of GEOS){
     // then removes exactly the control under test while the set stays comfortably non-empty. So the subject is
     // asserted BY NAME to be inside the set the verdict is computed over.
     L.say(ly.ctaInSet&&ly.panelEls.length>0,
-      '74 B1a2 ['+geo+'] '+o.name+': THE REACHABILITY DENOMINATOR CONTAINS ITS OWN SUBJECT - the "Got it" CTA is one of the '+ly.panelEls.length+' panel controls this verdict is computed over. Without this, a control that leaves the viewport leaves the denominator and B1b reports ZERO UNREACHABLE because the thing it measures is gone',
+      '74 B1a2 ['+geo+'] '+o.name+': THE REACHABILITY DENOMINATOR CONTAINS ITS OWN SUBJECT - the "Watch the moves" CTA is one of the '+ly.panelEls.length+' panel controls this verdict is computed over. Without this, a control that leaves the viewport leaves the denominator and B1b reports ZERO UNREACHABLE because the thing it measures is gone',
       {ctaInSet:ly.ctaInSet,panelControls:ly.panelEls.length,hitTestControls:ly.els.length});
     const unreach=ly.panelEls.filter(x=>!x.reachable);
     const below=ly.panelEls.filter(x=>!x.fullyOnScreen&&x.reachable);
@@ -631,7 +631,7 @@ for(const geo of GEOS){
       const wasIn=await inLesson(b);
       // bring the CTA fully on screen by scrolling only what a FINGER can scroll, then RE-READ the rect [gate 40]
       const scrolled=await b.page.evaluate(()=>{
-        const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));
+        const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));
         if(!g)return {found:false};
         const r0=g.getBoundingClientRect();
         // THE TEST IS THE CENTRE, NOT THE WHOLE RECT, and the difference decided an assertion. US-R50's clause is
@@ -732,7 +732,7 @@ for(const geo of GEOS){
   // #550 a13: block D had NO name check, so when a13 removed a row above it the block silently opened Pirc Defense (no scroll room) and only
   // D2G's anti-vacuity guard noticed. It now says which card it measured, as B0b and F0b do.
   L.say(/^Petroff \(Russian\) Defense$/.test(o.name||''),'74 D0b ['+geo+'] Openings row 43 is still Petroff (Russian) Defense ('+o.name+') - if the lesson list is reordered this block must say so rather than silently measure another card',{got:o.name});
-  const pi=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(!g)return null;
+  const pi=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(!g)return null;
     let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;
     const r=q.getBoundingClientRect();const s2=getComputedStyle(q);
     return {x:r.left+r.width/2,room:q.scrollHeight-q.clientHeight,ovfW:q.scrollWidth-q.clientWidth,ovfY:s2.overflowY,ovfX:s2.overflowX};});
@@ -770,7 +770,7 @@ for(const geo of GEOS){
     // 0, panelScrollEvents 0, childScrollTop 72, the CTA unmoved at 595.55, the card GONE at +4600ms and the
     // next tap toggling the lesson footer's play control. 3 of 3 trials. A gesture that only works when it is
     // long enough to exhaust a child scroller is not the gesture a reader makes.
-    const sc=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));
+    const sc=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));
       let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;
       const kids=[...q.children].filter(c=>{const s2=getComputedStyle(c);return /auto|scroll/.test(s2.overflowY)&&c.scrollHeight>c.clientHeight+1;});
       const ch=kids[kids.length-1]||null;const cr=ch?ch.getBoundingClientRect():null;const r2=n=>Math.round(n*100)/100;
@@ -781,7 +781,7 @@ for(const geo of GEOS){
     const startY=sc.startY!=null?sc.startY:Math.round(b.geo.h*0.6);
     L.note('74 D1a ['+geo+'] the drag starts at y='+startY+' on the card\'s body text'+(sc.childBand?(' (inner scroller '+JSON.stringify(sc.childBand)+', its own room '+sc.childRoom+' against the panel\'s '+pi.room+')'):' (no inner scroller found)'));
     await fingerDrag(b,pi.x,startY,startY-80);await b.settle(200);
-    const after=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(!g)return null;let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;return q.scrollTop;});
+    const after=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(!g)return null;let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;return q.scrollTop;});
     // D1 THE DENOMINATOR: if the drag did not move the panel there is no gesture under test and D2's green would
     // mean nothing. This is the #416 rule - check the control moved the quantity the assertion reads.
     // D0c WAS AN UNCONDITIONAL L.say(true,...) CREDITED AS A PASS AND IS NOW A NOTE [antagonist C, objection 4].
@@ -833,7 +833,7 @@ for(const geo of GEOS){
     // vacuity trap this file records three times already. So assert that the drag moved a real scroller inside
     // the card, which is exactly the quantity the fix is about: the panel did not move, a CHILD did, and the
     // panel has to hear it. Measured on both bundles: childScrollTop 0 -> 72 at se, so this is not vacuous.
-    const scrolledSomething=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(!g)return null;
+    const scrolledSomething=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(!g)return null;
       let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;
       const kids=[...q.children].filter(c=>{const s2=getComputedStyle(c);return /auto|scroll/.test(s2.overflowY);});
       return {panel:q.scrollTop,kids:kids.map(c=>c.scrollTop),maxKid:Math.max(0,...kids.map(c=>c.scrollTop))};});
@@ -879,7 +879,7 @@ for(const geo of GEOS){
   if(!o.ok){L.say(false,'74 F0 [se] could not reach Openings row 19 for the incidental-scroll check',o);}
   else{
     L.say(/^Queen.s Gambit$/.test(o.name),'74 F0b [se] Openings row 19 is still /^Queen.s Gambit$/ ('+o.name+') - if the lesson list is reordered this block must say so rather than silently measure another card',{got:o.name});
-    const pop=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));
+    const pop=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));
       if(!g)return null; let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;
       const kids=[...q.children].filter(c=>{const s2=getComputedStyle(c);return /auto|scroll/.test(s2.overflowY)&&c.scrollHeight>c.clientHeight+1;});
       const gr=g.getBoundingClientRect();const r2=n=>Math.round(n*100)/100;
@@ -901,7 +901,7 @@ for(const geo of GEOS){
       // F0d: THE PRECONDITION THAT MAKES F1 A STATEMENT ABOUT AN UNNEEDED HOLD. If the CTA were off screen the
       // reader WOULD need a gesture and holding the card would be right, so F1 would be asserting the wrong thing.
       L.say(pop.ctaFullyOn,'74 F0d [se] '+o.name+': the CTA is ALREADY fully on screen at rest ('+pop.ctaTop+'..'+pop.ctaBottom+' in '+pop.vh+'), so no gesture is needed to reach it and a hold here buys the reader nothing. This is what makes F1 a statement about an UNNEEDED hold rather than about the hold this build exists to create',{ctaTop:pop.ctaTop,ctaBottom:pop.ctaBottom,vh:pop.vh});
-      const moved=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));
+      const moved=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));
         let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;
         const kids=[...q.children].filter(c=>{const s2=getComputedStyle(c);return /auto|scroll/.test(s2.overflowY)&&c.scrollHeight>c.clientHeight+1;});
         const ch=kids[kids.length-1];const before=ch.scrollTop;ch.scrollTop=ch.scrollHeight;
@@ -928,7 +928,7 @@ for(const geo of GEOS){
   const o=await openPlain(b,'Openings',19);
   if(!o.ok){L.note('74 F2 [se] NOT RUN: could not reach Openings row 19 ('+JSON.stringify(o).slice(0,120)+')');}
   else{
-    const tgt=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));
+    const tgt=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));
       if(!g)return null; let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;
       const kids=[...q.children].filter(c=>{const s2=getComputedStyle(c);return /auto|scroll/.test(s2.overflowY)&&c.scrollHeight>c.clientHeight+1;});
       if(!kids.length)return {none:true,panelRoom:q.scrollHeight-q.clientHeight};
@@ -995,13 +995,13 @@ L.say(VACUOUS.length<GEOS.length,
  for(const [grp,re,geo,gn] of CARDS){const tag='TC-LS-047 '+String(re).replace(/[\/^]/g,'').replace("'?","'")+' @'+gn;
   const b=await L.launch({geo:L.geoKey(geo),name:'ls047-'+gn});await b.open();let ok=true;
   try{await DL.group(b,grp);await DL.openRow(b,re);await b.settle(700);}catch(e){ok=false;}
-  const m=ok?await b.page.evaluate(()=>{const got=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(!got)return null;
+  const m=ok?await b.page.evaluate(()=>{const got=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(!got)return null;
     const card=got.parentElement,r=got.getBoundingClientRect(),c=card.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-    const chips=[...card.querySelectorAll('button')].filter(x=>x!==got&&x.getAttribute('aria-label')!=='Close'&&!/^Got it/.test((x.innerText||'').trim()));
+    const chips=[...card.querySelectorAll('button')].filter(x=>x!==got&&x.getAttribute('aria-label')!=='Close'&&!/^Watch the moves/.test((x.innerText||'').trim()));
     let reach=null;if(chips.length){const last=chips[chips.length-1];card.scrollTop=card.scrollHeight;const lr=last.getBoundingClientRect(),cr=card.getBoundingClientRect();reach=lr.top>=cr.top-0.5&&lr.bottom<=cr.bottom+0.5;card.scrollTop=0;}
     return {got:[+r.top.toFixed(1),+r.bottom.toFixed(1)],panel:[+c.top.toFixed(1),+c.bottom.toFixed(1)],own:!!(h&&(h===got||got.contains(h))),chips:chips.length,reach};}):null;
-  L.say(ok&&!!m,tag+': PRECONDITION the lesson\'s intro card opened and its Got it was found by text',{m});
-  if(m){L.say(m.got[0]>=m.panel[0]-0.5&&m.got[1]<=m.panel[1]+0.5&&m.own,tag+': Got it is wholly inside the card\'s visible panel on ARRIVAL and owns its centre ('+m.got.join('..')+' in '+m.panel.join('..')+')',m);
+  L.say(ok&&!!m,tag+': PRECONDITION the lesson\'s intro card opened and its Watch the moves was found by text',{m});
+  if(m){L.say(m.got[0]>=m.panel[0]-0.5&&m.got[1]<=m.panel[1]+0.5&&m.own,tag+': Watch the moves is wholly inside the card\'s visible panel on ARRIVAL and owns its centre ('+m.got.join('..')+' in '+m.panel.join('..')+')',m);
    L.say(m.chips>0&&m.reach===true,tag+': and the Related-lessons chips are still there ('+m.chips+') and the last one is reachable by scrolling the card',{chips:m.chips,reach:m.reach});}
   await b.close();}}
 // TC-LS-049 / TC-LS-050 [#549 item (65); jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, built to the

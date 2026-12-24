@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 761b8351..8d8718b6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4041,3 +4041,3 @@ function boardPart(pos){let big=0;const u={w:0,b:0};try{const B=pos.board;for(le
+   return big<=6?2:(big>=11&&u.w>=1&&u.b>=1&&u.w+u.b>=3)?0:1;}
+-function revParts(rv){let at=0;return ((rv&&rv.positions)||[]).map(p=>{at=Math.max(at,boardPart(p));return at;});}
++function revParts(rv){let at=0;return ((rv&&rv.positions)||[]).map(p=>{at=boardPart(p);return at;});}
+ /* Coach's take, the words (the summary's first sentence, upright and sideways). Pure, so gate 444 reads the sentences of whole games in node. */
