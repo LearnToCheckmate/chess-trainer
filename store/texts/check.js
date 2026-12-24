@@ -4,6 +4,8 @@
 //
 //   node store/texts/check.js          every check, one PASS or FAIL line each; exit 1 when one fails
 //   node store/texts/check.js write    write store/texts/index.html, the page to read and copy the two versions from
+//   node store/texts/check.js count    after lessons or puzzles were added: put the app's own numbers of today into both versions, the picture lines (store/words.json) and
+//                                      the claims, and write the page. Only a figure in a line that makes that claim changes; a number written as a word is named for a person
 //
 // THE NAME IS A VALUE, NOT A WORD OF THIS FILE: {name} stands in the texts, app-settings.json holds it, and every length is held for the name of today AND for a name of
 // texts.json's nameRoom letters (the longest on his list; the name was not final on 23 Dec 2026), so another name of that length or less changes no verdict.
@@ -90,7 +92,17 @@ function render(root){const {T,S}=load(root),cache={};const D=W.load(root),by={}
     +order.map(v=>'<h2>Version '+esc(v.id)+': '+esc(v.title)+'</h2>\n<p>'+esc(v.forWhom)+'</p>\n'+FIELDS.map(f=>field(v,f)).join('\n')+over(v)).join('\n')
     +'\n<h2>Where each claim can be seen</h2>\n<ul>\n'+seen+'\n</ul>\n<h2>The stores\' rules for these texts</h2>\n<ul>'+T.rules.map(r=>'<li>'+esc(r.store)+': '+esc(r.say)+' <span class="w"><a href="'+esc(r.url)+'">'+esc(r.url.replace(/^https:\/\//,'').split('/')[0])+'</a>, '+esc(r.how)+', '+esc(r.read)+'.</span></li>').join('')+'</ul>\n</div>\n<script>'+js+'</script>\n</body>\n</html>\n';
   return A.fillHtml(html,S,HERE+'index.html').text;}
-module.exports={run,load,render,counts,text,named,FIELDS};
+// the app's own numbers of today in the place of the old ones (the command count). Nothing else of a line is touched, and a line that does not make the claim is never touched.
+function recount(root,N){const T=JSON.parse(read(root,HERE+'texts.json')),raw=read(root,'store/words.json'),P=JSON.parse(raw);let words=raw;const said=[],left=[];N=N||counts(root);
+  for(const c of T.claims.filter(c=>c.count)){const a=c.count.n,b=N[c.count.of];if(!b||a===b)continue;const re=new RegExp('\\b'+a+'\\b','g');let n=0;const put=(t)=>String(t).replace(re,()=>{n++;return String(b);});
+    c.say=put(c.say);(c.proof||[]).forEach(p=>{p[2]=put(p[2]);if(p[3])p[3]=put(p[3]);});n=0;
+    for(const v of T.versions){for(const [f,k] of [['subtitle','subtitleClaims'],['short','shortClaims'],['news','newsClaims']])if((v[k]||[]).includes(c.id))v[f]=put(v[f]);v.full.forEach(x=>{if((x.c||[]).includes(c.id))x.t=put(x.t);});}
+    for(const s of ['pictures','picturesB'])for(const k of Object.keys(P[s]||{}))if(((P.claims||{})[k]||[]).includes(c.id)){const was=P[s][k],now=put(was);if(now!==was){words=words.replace(JSON.stringify(was),()=>JSON.stringify(now));P[s][k]=now;}}
+    c.count.n=b;(n?said:left).push(c.id+': '+a+' is now '+b+(n?', in '+n+' lines':', and no line has it as a figure: change the word by hand'));}
+  return {texts:JSON.stringify(T,null,1)+'\n',words,said,left};}
+module.exports={run,load,render,counts,recount,text,named,FIELDS};
 if(require.main===module){const root=path.resolve(__dirname,'..','..');
   if(process.argv[2]==='write'){fs.writeFileSync(path.join(root,HERE+'index.html'),render(root));console.log(HERE+'index.html written');}
+  else if(process.argv[2]==='count'){const q=recount(root);if(q.said.length||q.left.length){fs.writeFileSync(path.join(root,HERE+'texts.json'),q.texts);fs.writeFileSync(path.join(root,'store/words.json'),q.words);}fs.writeFileSync(path.join(root,HERE+'index.html'),render(root));
+    console.log(q.said.concat(q.left).join('\n')||'every number is the app\'s already');console.log(HERE+'index.html written');process.exitCode=q.left.length?1:0;}
   else{const r=run(root);for(const x of r.results)console.log((x.ok?'PASS ':'FAIL ')+x.id+' '+x.msg);process.exitCode=r.results.every(x=>x.ok)?0:1;}}
