@@ -336,3 +336,4 @@
 447	446	raise	2026-12-24	557	build__1797783639411	B1: RV47 the drills' bar from White's side; AC18 his own account stays in the list (gate 574)	-	54c11c7f03ff
 449	447	raise	2026-12-24	557	build__1797783639411	B16: WB5 the Google Play project and WB7 the iPhone shell (gates 519, 520: node lines green, browser lines not run); no workflow file	-	b10807bddae8
 450	449	raise	2026-12-24	557	build__1797783639411	B8: PZ20 eight small faults of puzzles and the drill (gate 546; no browser run yet)	-	5ea430c25a5f
+451	450	raise	2026-12-24	557	build__1797783639411	ON9 (batch 18, B1): gate 597, his @username never changes by itself and no No friends yet on an answer from memory (the bridge in Node on a store whose line can drop, and the app with a stand-in account)	-	266dbd75c272

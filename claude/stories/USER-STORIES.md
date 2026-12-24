@@ -3781,6 +3781,16 @@ As a player with two phones and a list of friends I follow, my own account is th
 - An account I took off the list myself stays off. (TC-AC18f)
 - The line that names what was taken off a phone names only what is still off it. (TC-AC18i)
 
+### US-R412 My username never changes by itself
+*Added in batch 18 (#557, builder seat B1), jobs/his-username-never-changes-by-itself-2026-12-23 (ON9), from the final read of the batch (finding ACCOUNT3-4, tried by the reader with the real service code on a dead line and with the app's own bridge on a store in memory). Each time Friends opened, the app asked my account which username is mine and, when the answer was none, claimed its suggestion for me. On a connection that had just dropped the service's own code did not fail that question: it answered it from its empty memory. The claim then went through when the line was back and deleted the username I had chosen, without a word; a friend who typed my old username read that no player has it, and anyone could take it. The same kind of answer made the sheet say "No friends yet" to a player who has friends and requests.*
+As a signed-in player who chose a username, I keep it until I change it myself, whatever my connection does, and Friends never tells me I have no friends when it has not been able to ask.
+- An answer that comes from the service's own memory is not taken as my account's answer: the app keeps the username it shows and my friends' usernames, and claims nothing. (TC-ON9b, TC-ON9c, TC-ON9h, TC-ON9q)
+- A claim the app makes by itself never frees a username my account still holds: it gets that one as its answer. Only my own Change renames me. (TC-ON9d, TC-ON9e, TC-ON9r, TC-ON9s)
+- The first time I open Friends a username is still claimed for me, with a digit when the suggestion is taken. (TC-ON9f, TC-ON9g)
+- Until my account itself has answered, the sheet says it is getting my friends and requests, or that they cannot be reached right now. When the answer comes they show, and "No friends yet" is said only when my account says so, also when I have none. (TC-ON9i, TC-ON9j, TC-ON9k, TC-ON9l, TC-ON9m, TC-ON9t, TC-ON9u)
+- The two new lines are whole on my phone and on a small phone. (TC-ON9v)
+- NOT PROVEN HERE: how often a phone is in that state while the claim gets through. To see it on my own phone, signed in with a username I chose that is not the suggestion: open the app, switch to aeroplane mode for ten seconds and back, open Play and Friends within half a minute, and look whether "Your username" still shows mine; and with a friend added, open the app in aeroplane mode and look at Friends: it says my friends cannot be reached, not "No friends yet".
+
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
 WHAT THIS SECTION IS, SAID PLAINLY. FEATURE-COVERAGE-550.md section 2 joins 55 features to stories, and 24 of them mapped to no story id at all
