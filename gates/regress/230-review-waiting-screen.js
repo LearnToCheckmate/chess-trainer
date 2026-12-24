@@ -122,7 +122,7 @@ L.run(async()=>{
     try{await start(b);const ta=Date.now();while(Date.now()-ta<30000){const x=await st(b);if(x.on&&(pctOf(x.prog)||0)>=1)break;await b.page.waitForTimeout(200);}
       away=(await st(b)).on;await b.tab('Puzzles');
       const tw=Date.now();while(Date.now()-tw<180000){if(await b.page.locator('[data-ct="rev-ready"]').count())break;await b.page.waitForTimeout(400);}
-      const onPz=await b.page.evaluate(()=>!document.querySelector('[data-ct="ana-wait"]')&&/Rank \d+ \/ \d+/.test(document.body.innerText));   /* PZ16: Puzzles is known by its rank line (it was 'Puzzle goal') */
+      const onPz=await b.page.evaluate(()=>!document.querySelector('[data-ct="ana-wait"]')&&/\d+ of \d+ ranks reached/.test(document.body.innerText));   /* PZ16: Puzzles is known by its rank line (it was 'Puzzle goal') */
       rtxt=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-ready"]');return e?e.innerText:'';});ready=onPz&&/^Your review is ready/.test(rtxt);
       if(ready){await b.page.locator('[data-ct="rev-ready-open"]').click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:5000});opened=!(await b.page.locator('[data-ct="rev-ready"]').count());}
     }catch(e){L.note(P+'away drive: '+String(e).slice(0,160));}

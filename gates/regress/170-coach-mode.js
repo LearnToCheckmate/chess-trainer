@@ -62,7 +62,7 @@ const hintSquares=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAl
 const slot=async(b)=>((await P.status(b)).txt||'');
 const fit=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="play-opening"]');if(!e)return null;const r=e.getBoundingClientRect();return {sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight,l:r.left,r:r.right,vw:innerWidth};});
 // batch 13 q12: the engine's view, found by its words: the smallest painted element whose text is the engine's line, and the box it floats in
-const engCard=(b)=>b.page.evaluate(()=>{const re=/^(Engine: |Engine is looking|Engine not loaded)/;const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
+const engCard=(b)=>b.page.evaluate(()=>{const re=/^(Engine: |Engine is looking|The chess engine did not start)/;const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
   const cand=[...document.querySelectorAll('body *')].filter(e=>!['SCRIPT','STYLE'].includes(e.tagName)&&vis(e)&&re.test((e.innerText||'').trim())&&![...e.children].some(c=>vis(c)&&re.test((c.innerText||'').trim())));
   if(!cand.length)return null;const e=cand[0];const txt=(e.innerText||'').replace(/\s+/g,' ').trim();
   let box=e;while(box&&box!==document.body&&!/absolute|fixed/.test(getComputedStyle(box).position))box=box.parentElement;
@@ -221,8 +221,8 @@ L.run(async()=>{
     // the PGN a player takes away is what Copy PGN (the Review's own sheet) hands the clipboard; the copy is caught at the clipboard call
     let box=null;try{await b.page.evaluate(()=>{window.__clip=null;try{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:(t)=>{window.__clip=t;return Promise.resolve();}}});}catch(e){}
         document.execCommand=function(c){if(c==='copy'&&window.__clip==null){const a=document.activeElement;window.__clip=a?a.value:null;}return true;};});   // headless Chromium refuses the real clipboard
-      await b.tapCt('rev-more',450);await b.tapText(/^Copy PGN$/);await b.settle(400);box=await b.page.evaluate(()=>window.__clip);await R.closeSheet(b);}catch(e){box=box||null;}
-    L.say(!!pub&&pub.own&&box!=null&&box.indexOf('{'+NOTE1+'}')>=0&&box.indexOf('[White "You"]')>=0&&!/CTCoach/.test(box),T('i')+'the PGN a player can take away (Copy PGN) keeps the note as a comment and drops the app\'s private tag',{pub,box:box&&box.slice(0,260)});
+      await b.tapCt('rev-more',450);await b.tapText(/^Copy this game$/);await b.settle(400);box=await b.page.evaluate(()=>window.__clip);await R.closeSheet(b);}catch(e){box=box||null;}
+    L.say(!!pub&&pub.own&&box!=null&&box.indexOf('{'+NOTE1+'}')>=0&&box.indexOf('[White "You"]')>=0&&!/CTCoach/.test(box),T('i')+'the PGN a player can take away (Copy this game) keeps the note as a comment and drops the app\'s private tag',{pub,box:box&&box.slice(0,260)});
     // ── j. THE GUARD: only the app's own game against the computer ──────────────────────────────────────────────────────────────────
     await b.home();await b.tile('Play');await b.settle(600);
     if(!(await has(b,'[data-ct="setup-sheet"]'))){try{await P.tapBtn(b,/^More$/,450);await P.tapBtn(b,/^New game$/,600);}catch(e){}}

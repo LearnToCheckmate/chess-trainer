@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9636,3 +9636,3 @@
+   const COACH_PILL={display:'inline-block',flexShrink:0,borderRadius:999,border:'1.5px solid #c9a24c',background:'rgba(240,212,138,.1)',color:'#f0d48a',fontWeight:800,whiteSpace:'nowrap'};   // batch 18 HM10 (his pick B on question 255): the gold pill that says Free look 2 of 3, and PRO on Home's coach line once they are used
+-  const COACH_PRO_MSG=PRO_WHY('You have used your '+COACH_FREE_LOOKS+' free looks at your coach\u2019s plan. It is part of Pro','. Unlock Pro to keep your coach.')+' Coach mode in New game and your reviews stay free.';   // batch 18 AC8: why the Coach's lock opened the Account sheet; HM22 (B4-09): and what it does not lock
++  const COACH_PRO_MSG=PRO_WHY('You have used your '+COACH_FREE_LOOKS+' free looks at your coach\u2019s plan. It is part of Pro','. Unlock Pro to keep your coach.');   // batch 18 AC8: why the Coach's lock opened the Account sheet; HM22 (B4-09): and what it does not lock
+   const [coachFree,setCoachFree]=useState(()=>{try{return parseInt(localStorage.getItem('ct_coachfree')||'0',10)||0;}catch{return COACH_FREE_LOOKS;}});

@@ -1,0 +1,4 @@
+// node pos.js <key> ... : the board of a harvested position (jobsG.json, or a FEN given in quotes)
+const fs=require('fs');const WT='/home/user/chess-trainer/.claude/worktrees/agent-a252f52c1e75f7be1/gates/pairs/.work/b14ts';const E=require(WT+'/gates/engine-extract.js');const J=JSON.parse(fs.readFileSync('jobsG.json','utf8'));
+const L=process.argv.slice(2).map(k=>{const j=J.find(x=>x.k===k);const fen=j?j.fen:k;return {k:j?k:'',fen,b:E.fromFEN(fen).board,t:fen.split(' ')[1]};});
+for(let i=0;i<L.length;i+=4){const R=L.slice(i,i+4);console.log(R.map(x=>(x.k+' '+(x.t==='w'?'White':'Black')).padEnd(22)).join(''));for(let y=0;y<8;y++)console.log(R.map(x=>((8-y)+' '+x.b[y].map(p=>p?(p.c==='w'?p.t.toUpperCase():p.t):'.').join(' ')).padEnd(22)).join(''));console.log(R.map(x=>'  a b c d e f g h'.padEnd(22)).join('')+'\n');}

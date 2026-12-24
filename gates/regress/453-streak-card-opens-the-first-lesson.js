@@ -53,7 +53,7 @@ function read(FIRST){
   const fsb=document.querySelector('[data-ct="fs-board"]'),course=!!fsb&&on(fsb)&&[...document.querySelectorAll('[data-ct="top-title"]')].some(e=>on(e)&&tx(e)==='First steps')&&leaf.some(e=>/^Lesson \d+ of 10/.test(tx(e))&&!!front(e));   // LS31: the course's own page - its board, its title and its count
   return {welcome:!!btns.find(e=>/New to chess(?!\?)/.test(tx(e))&&front(e)) /* not Home's coach line, 'New to chess? Lock in the endgame basics' */,today:card(/Today [0-3] of 3/),nh:card(/^New here\? Start here/i),
     name:course?'First steps':(nm||names[0]||null),course,names,discover:leaf.some(e=>/^What do you want to learn\?$/.test(tx(e))&&!!front(e)),
-    gotIt:!!btns.find(e=>/^Got it/.test(tx(e))&&on(e)),ll:localStorage.getItem('ct_lastlesson'),first:localStorage.getItem('ct_firstlesson'),lib:!!window.__ctLessonsLoaded};
+    gotIt:!!btns.find(e=>/^Watch the moves/.test(tx(e))&&on(e)),ll:localStorage.getItem('ct_lastlesson'),first:localStorage.getItem('ct_firstlesson'),lib:!!window.__ctLessonsLoaded};
 }
 L.run(async()=>{
   for(const geo of GEOS){const P=geo+' ';
@@ -82,7 +82,7 @@ L.run(async()=>{
       L.say(!!a.name&&want.test(a.name)&&!a.discover&&!a.today,W+'TC-HM11b the streak card opens his first lesson: '+where(a)+' (wanted '+String(want).replace(/[\/^$]/g,'')+')',{name:a.name,discover:a.discover,home:!!a.today,ll:a.ll});
       // d: close it the way a player does - the intro's own button, then the back chevron named Close lesson
       let back=null;if(a.name&&!a.today){
-        await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);
+        await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);
         const cl=await b.page.evaluate((course)=>{const x=[...document.querySelectorAll(course?'[data-ct="fs-bar"] button[aria-label="Back"]':'button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;},!!a.course);   /* LS31: the course is left by its own Back */
         await b.settle(900);back=await look();back.cl=cl;}
       L.say(!!back&&back.cl&&!!back.today&&!back.discover,W+'TC-HM11d closing it comes back to Home: '+(back?(back.cl?where(back).replace('Home is still up','Home is up'):'no Close lesson button'):'no lesson was open to close'),{back:back&&{home:!!back.today,discover:back.discover,cl:back.cl}});

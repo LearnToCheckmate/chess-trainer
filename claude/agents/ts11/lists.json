@@ -1,0 +1,26 @@
+{
+ "job":"each-tactic-has-a-practice-set-of-ten-2026-12-23 (TS11), seat B14, stopped on the lead's stop word at 20:56Z Wed 23 Dec 2026",
+ "status":"WORK IN PROGRESS. The picks are mine, read off the boards by eye and by tactic-rules.js; the ENGINE HAS ANSWERED NOTHING YET (the low lane never opened). patch1.py is applied to chess.jsx on this branch with sets0.json, whose Pawn fork, Double check, Decoy and Hanging piece rows are STAND-INS that do not all show their tactic.",
+ "order":["Fork","Pin","Skewer","Discovered check","Back-rank mate","Smothered mate","Double attack","Pawn fork","Double check","Hanging piece","Deflection","Decoy","Discovered attack"],
+ "picks":{
+  "Fork":["g7","g27","g57","g111","g128","g135","g167","g237","g354","g403"],
+  "Pin":["g99","g160","g200","g221","g294","g314","g394","g414","g442","g548"],
+  "Skewer":["g18","g19","g66","g87","g148","g166","g309","g392","g419","g634"],
+  "Discovered check":["g159","g321","g378","g412","g451","g509","g604","g704","g838"],
+  "Back-rank mate":["g14","g53","g67","g73","g112","g136","g178","g191","g306","g440"],
+  "Smothered mate":["g89","g94","g158","g213","g219","g222","g231","g420","c9","g550"],
+  "Double attack":["g26","g52","g107","g108","g229","g232","g285","g360","g452","g608"],
+  "Pawn fork":["g62","g366","g397"],
+  "Double check":["g177","g203","g430","g432","g441","g644","g690","g728"],
+  "Hanging piece":["g59","g72","g80","g188"],
+  "Deflection":["g209","g271","g293","g319","g327","g367","g416","g439","g563","g564"],
+  "Decoy":["g195","g489","g523","g577","g601","c7"],
+  "Discovered attack":["g96","g101","g130","g149","g164","g190","g246","g272","g393","g661"]
+ },
+ "own positions still needed":{"Pawn fork":7,"Hanging piece":6,"Decoy":"4 or more, easy ones first","Double check":"2 or more, White to move","Discovered check":"1, Black to move, easy (g215 ends on the check and wins nothing yet)"},
+ "from his stored games, by the board alone, no engine yet (game:ply of games.js)":{"pawn forks":["G3:49 c6","G19:11 e4","G22:28 d5","G33:24 g3","G34:22 d5","G34:24 d5+","G35:44 e6+","G36:36 bxc7"],"double checks":["G9:58 Nxa6+","G39:48 Re8+ or Rxf7+"]},
+ "spares":{"Pin":["g457","g580","g643","g723"],"Skewer":["g174","g318","g379","g668","g489"],"Deflection":["g474","g475","g628","g372"],"Double attack":["g225","g236","g296","g302","g312","g482","g556"],"Discovered attack":["g30","g105","g120","g202","g270","g300","g320","g384","g398"],"Back-rank mate":["g0","g3","g4","g64","g137","g146","g210"],"Decoy":["g557 (by the tidy rules' behind only if the rook is taken)","g269","g693"]},
+ "seen":"Node tool (jsdom, no layout), j1.js on the bundle of this tree (md5 f8def32b04e6): lines 1 to 12 of 23 right - the button after the example, the set, a solve, Next, Reset, Back to the example as he left it, the first one not solved again, the number box, the browser's Back - then stopped by hand. Nothing seen in a browser.",
+ "next":["1 bash low.sh jobs1.json eng18.jsonl 18 2 (low lane; the chosen puzzles are first in the list, then his games' forks and double checks, then all 1,952 positions of his games at depth 12): drop a pick whose second move is within 1.5 pawns of the first","2 fit.js over the depth 12 answers, and self.js for more, to fill the four thin sets and one Discovered check; check each own position at depth 20, every one of his moves","3 send the lead the list of the 13 sets","4 where.js (CT_APP=a bundle; geometries hs,k,m667,se and side,s667,s568,ipad,pc): is the Puzzles board's box the Tactics board's box at every size, and how much room is under the count row and in the bubble","5 the rest of j1.js, then pictures, gate 543 with tactic-rules.js, story US-R357, cases TC-TS11, pairs and breaks","6 B8's PZ20 changes the same line of loadPuzzle (what Show remembers): merge it first"],
+ "paths":"the scripts name the scratch folder /tmp/claude-0/-home-user-chess-trainer/b6e970b2-dd05-5460-9815-e9766458d6a3/scratchpad/f-b14r/ts11; if it is gone, run them from here after changing that path"
+}

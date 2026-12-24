@@ -35,7 +35,7 @@ const cells=(f)=>{const o=[];for(const c of f.split(' ')[0]){if(c==='/')continue
 const fens=(l)=>{let g=E.initGame();for(const x of l)g=E.makeMove(g,E.findMoveBySAN(g,x));return E.toFEN(g);};
 const START=fens([]);
 const src=fs.readFileSync(E.SRC_PATH,'utf8').split('\n');const PZ=(()=>{const i=src.findIndex(l=>l.startsWith('const PUZZLES=[')),j=src.findIndex(l=>l.startsWith('const PZ=PZ_CUR.concat('));try{return Function(src.slice(i,j+1).join('\n')+';return PZ;')();}catch(e){return [];}})();
-const TR=(()=>{const p=PZ[0],g=E.fromFEN(p.fen),m=E.findMoveBySAN(g,p.sol[0]),a=E.makeMove(g,m),r=p.reply&&p.reply[0]?E.makeMove(a,E.findMoveBySAN(a,p.reply[0])):a;return {st:E.toFEN(g),mv:[E.rc2sq(m.fr,m.fc),E.rc2sq(m.tr,m.tc)],next:E.toFEN(r)};})();
+const TR=(()=>{const p=PZ.find(x=>x.id==='g0'), /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */g=E.fromFEN(p.fen),m=E.findMoveBySAN(g,p.sol[0]),a=E.makeMove(g,m),r=p.reply&&p.reply[0]?E.makeMove(a,E.findMoveBySAN(a,p.reply[0])):a;return {st:E.toFEN(g),mv:[E.rc2sq(m.fr,m.fc),E.rc2sq(m.tr,m.tc)],next:E.toFEN(r)};})();
 const PICS=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>100).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];if(!g)return null;return [...g.children].slice(0,64).map(c=>{const i=c.querySelector('img');return i?i.getAttribute('src'):'';});};
 const KEY={};
 const flip=async(b)=>{const d=await b.board();return !!(d&&d.flip);};
@@ -55,7 +55,7 @@ L.run(async()=>{const ONLY=process.env.CT_G547_ONLY||'';const on=(k)=>!ONLY||ONL
   const run=async(name,o,f,url)=>{const b=await start(name,o);const r={};try{await b.open(url);await b.settle(500);await f(b,r);}catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,200);}return [b,r];};
   const done=async(b,name)=>{L.say(b.errs.length===0&&!/Something went wrong/.test(await body(b).catch(()=>'')),'kunal761: TC-PL16-j zero app errors, '+name,b.errs.slice(0,3));await b.close();};
   const why=(r)=>r.err?' ('+r.err+')':'';const LINK='index.html?g=ABCDE';
-  const train=async(b)=>{await b.home();await b.tile('Puzzles');await b.settle(400);await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,500);const d=await isAt(b,TR.st);if(d)throw new Error('the training puzzle is not up: '+d);};
+  const train=async(b)=>{await b.home();await b.tile('Puzzles');await b.settle(400);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,500);await Z.toPz(b,'g0');const d=await isAt(b,TR.st);if(d)throw new Error('the training puzzle is not up: '+d);};
   const goOn=async(b)=>{await b.move(TR.mv[0],TR.mv[1],200);return !!(await until(b,async()=>(await isAt(b,TR.next))===null,2500));};
   const cpu=async(b,n)=>{await P.states['cpu-m0'](b);const mine=[['d2','d4'],['g1','f3']];for(let i=0;i<n;i++){const k=await kept(b);const was=k?k.mv.length:0;await b.move(mine[i][0],mine[i][1],0);if(!await until(b,async()=>{const q=await kept(b);return q&&q.mv.length>=(i+1)*2&&q.mv.length!==was;},25000))throw new Error('the computer did not answer move '+(i+1));}await b.settle(300);};
   const search=async(b)=>{await P.states['online-continue'](b);await b.settle(500);await Z.tapBtn(b,/^\u26a1 Quick match/u,300);if(!await b.page.evaluate(()=>!!window.__vc.mm))throw new Error('no opponent is looked for');};

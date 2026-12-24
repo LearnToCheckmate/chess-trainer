@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6581,3 +6581,3 @@
+ const pzMark=(id)=>PZ_MOVED.some(m=>m[0]===id)?2:1;
+-const pzTierN=(solved,t)=>pzSolvedInTier(solved,t)+PZ_MOVED.filter(([id,k])=>k===t&&solved[id]&&solved[id]!==2).length;
++const pzTierN=(solved,t)=>pzSolvedInTier(solved,t);
+ // current rank = number of fully-completed tiers (0..8). Active/unlocked tier = min(rank, last).

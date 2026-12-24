@@ -8,18 +8,25 @@
 <style>
 :root{--bg:#0f1217;--ac:#6ea8fe;--ac2:#9cc1ff;--tx:#e7ecf3;--mut:#9aa6b6;--bd:rgba(255,255,255,.10)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--bd);margin-bottom:22px}
 header.top a{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0}/* batch 18 LY31: 44 to a finger, the header as tall as it was */
 .logo{font-weight:800;font-size:18px;color:#fff;letter-spacing:.2px}.logo span{color:var(--ac)}
 a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+.wrap p a,.wrap li a{text-decoration:underline;text-underline-offset:2px}
 h1{font-size:26px;margin:.2em 0 .1em;color:#fff}.upd{color:var(--mut);font-size:13px;margin-bottom:18px}
-h2{font-size:18px;margin:1.8em 0 .5em;color:var(--ac2)}
-ul,ol{padding-left:1.2em}li{margin:.3em 0}
+h2{font-size:19px;line-height:1.35;margin:1.9em 0 .5em;color:var(--ac2)}
+ul,ol{padding-left:1.3em;margin:.5em 0}li{margin:.4em 0}
 .note{background:rgba(110,168,254,.08);border:1px solid rgba(110,168,254,.28);border-radius:12px;padding:12px 14px;color:var(--mut);font-size:14px;margin:18px 0}
 .ph{color:#ffd27a;font-weight:600}
-.mail{display:inline-block;margin:6px 0;padding:10px 16px;border-radius:10px;background:rgba(110,168,254,.16);border:1px solid rgba(110,168,254,.4);color:var(--ac2);font-weight:700}
+.steps{background:rgba(110,168,254,.08);border:1px solid rgba(110,168,254,.28);border-radius:12px;padding:8px 14px 14px;margin:14px 0}
+.steps ol{padding-left:1.3em}
+.go{display:flex;align-items:center;justify-content:center;min-height:48px;margin:6px 0 2px;border-radius:12px;background:var(--ac);color:#0b0d10;font-weight:800}
+.go:hover{text-decoration:none}
+.kept{list-style:none;padding:0}
+.kept li{border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:10px 0;background:rgba(255,255,255,.025)}
+.kept b{color:var(--ac2)}
 nav.legal{display:flex;gap:0 14px;flex-wrap:wrap;margin-top:36px;padding-top:8px;border-top:1px solid var(--bd);font-size:14px}
 nav.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}/* LY31: 44 to a finger, the rows touching */
 footer{color:var(--mut);font-size:13px;margin-top:26px}
@@ -27,47 +34,73 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 </head>
 <body>
 <!-- #550 wording check TXT-01..04 (Kunal "Batch 10", 12 Nov 2026): the facts below are NOT YET GIVEN and must not be invented.
-     Fill in every <span class="ph">[to be added: ...]</span> / [to be confirmed], then remove the draft sentence in the .note box and the
-     "(draft)" mark beside the legal links in the app's Menu (chess.jsx, search LEGAL_DRAFT). -->
+     Fill in every [to be added: ...], then remove the draft sentence in the .note box and the "(draft)" mark beside the legal links in the app's
+     Menu (chess.jsx, search LEGAL_DRAFT). The contact comes from app-settings.json (gates/app-settings.js writes it).
+     batch 18 WB3: both stores send people here (Google: "Delete account URL"). The steps come first, then what is deleted, then what is kept and for
+     how long. data-s names each sentence; store/pages/proof.tsv holds its proof, and store/pages/asks.json what the stores ask of this page. -->
 <div class="wrap">
 <header class="top"><div class="logo" data-app="logo">Chess<span>Trainer</span></div><a href="./">‹ Back to app</a></header>
 
 <h1>Delete Your Account</h1>
-<div class="upd">Last updated: <span class="ph">[to be added: publication date]</span></div>
+<div class="upd" data-s="d-updated">Last updated: 24 December 2026</div>
 
-<p data-app-in="name=Chess Trainer">You can delete your Chess Trainer account and the data tied to it at any time, from inside the app.</p>
+<p data-s="d-intro">You can delete your <span data-app="name">Chess Trainer</span> account, and what is in it, at any time. You do it yourself in the app. You do not have to write to us or wait for us.</p>
 
-<div class="note">This page is a draft: the details shown <span class="ph">[in brackets]</span> are still to be added.</div>
+<div class="note" data-s="d-draft">This page is a draft: the details shown <span class="ph">[in brackets]</span> are still to be added.</div>
 
 <h2>How to delete it</h2>
+<div class="steps">
 <ol>
-<li>If you have an active Pro subscription, open <strong>Account</strong> &rsaquo; <strong>Manage subscription</strong> and cancel it first, so you are not billed again.</li>
-<li>Open <strong>Account</strong> (the button at the top right of Home) and tap <strong>Delete account</strong>, then <strong>Delete my account</strong>.</li>
-<li>Google asks you to confirm it is you. If you close that window, nothing is deleted.</li>
+<li data-s="d-open">Open the app. It also opens in any browser, at <span data-app="host">learntocheckmate.github.io/chess-trainer</span>, so you can do this after you have removed it from your phone.</li>
+<li data-s="d-account">Tap the round Account button at the top of Home, beside the menu. If you are signed out, sign in with the Google account you used.</li>
+<li data-s="d-pro">If you pay for Pro, tap <strong>Manage subscription</strong> first and cancel it, so that you are not charged again. The app does not let you delete the account while the subscription still runs.</li>
+<li data-s="d-tap">Tap <strong>Delete account</strong>, then <strong>Delete my account</strong>.</li>
+<li data-s="d-google">Google asks you to confirm that it is you. If you close that window, nothing is deleted.</li>
+<li data-s="d-again">If the app says that Google could not confirm it is you, sign out, sign in again, and tap <strong>Delete my account</strong> within a few minutes.</li>
 </ol>
+<a class="go" href="./">Open the app</a>
+</div>
+<p data-s="d-atonce">It is done at once and cannot be undone. The app then says "Your account and its data are deleted."</p>
 
-<h2>What gets deleted</h2>
+<h2>What is deleted</h2>
 <ul>
-<li>Everything that is synced to your account: lessons, puzzles, ratings, streaks, saved mistakes and brilliant moves, saved coach games and their notes, Coach settings, the Chess.com and Lichess usernames you linked and the accounts you follow.</li>
-<li>Your Quick match and Play nearby entries.</li>
-<li>Your friend requests, sent and received, your friendships, and your username (it becomes free for someone else).</li>
-<li>The tournaments you host, and your entries in other people's tournaments.</li>
-<li>Game invites nobody has accepted yet, and the video call records of all your games.</li>
-<li>In games already played, your name and photo are replaced with "Deleted player" and your chat lines are removed; the moves and the result stay, because they are also your opponent's game.</li>
-<li>Your sign-in account itself, last.</li>
-<li>On the device you delete from: your progress, linked usernames and imported games.</li>
+<li data-s="d-progress">Your progress and settings in your account: lessons, puzzles, ticks in Tactics &amp; strategy, ratings, streaks, game statistics, saved mistakes and brilliant moves, coach games and their notes, games you pasted or played here, your Coach, and the Chess.com and Lichess accounts you linked or follow.</li>
+<li data-s="d-queue">Your place in Quick match and in Play nearby.</li>
+<li data-s="d-friends">Your friend requests, sent and received, your friendships, and your username. The username becomes free for somebody else.</li>
+<li data-s="d-tournaments">The tournaments you host, and your place in other people's tournaments.</li>
+<li data-s="d-invites">Game invites nobody has accepted, and the video call details of your games.</li>
+<li data-s="d-games">Your name, your photo and your messages in the games you played.</li>
+<li data-s="d-signin">Last, your sign-in account: your user ID, name, email address and photo.</li>
+<li data-s="d-device">On the device you do this on: everything the app kept about you. Only settings such as the look and the sound stay.</li>
 </ul>
 
-<h2>What may be kept</h2>
-<p>Stripe, our payment processor, keeps billing and transaction records it is required to keep for tax and accounting. The app's own copy of your subscription status (kept by Stripe's Firebase extension) is removed when the sign-in account is deleted <span class="ph">[to be confirmed]</span>. If you used the app on other devices, their local copies stay until you sign out there (choose "Remove my data from this device") or clear the site's data.</p>
+<h2>What is kept, and for how long</h2>
+<ul class="kept">
+<li data-s="k-games"><b>The moves and results of games you played online.</b> With no end date: they are your opponent's games too. In place of your name they show "Deleted player". A game can still hold your old user ID; it no longer belongs to an account.</li>
+<li data-s="k-counts"><b>How many photos and questions you sent each day, while players could send them.</b> With no end date yet. They are numbers under your old user ID, which no longer belongs to an account. Write to us, and we remove them.</li>
+<li data-s="k-pro"><b>If you had Pro: the state of your subscription in our database, and Stripe's billing records.</b> Ours has no end date yet. Write to us, and we remove it. Stripe keeps what the law asks of it, for tax and accounting.</li>
+<li data-s="k-log"><b>Positions read from photos you sent while players could send them, in our server's log.</b> 30 days, without your name.</li>
+<li data-s="k-google"><b>Google's own copies.</b> Google says it clears a deleted sign-in account from its systems within 180 days, the internet (IP) address of a sign-in after a few weeks, and a photo that Gemini was sent, while players could send one, after 55 days.</li>
+<li data-s="k-others"><b>What other players keep.</b> A player you finished a game with keeps a copy of it with your name, and one who reviewed a game with you has your name in that review and in their own statistics.</li>
+<li data-s="k-devices"><b>The app on your other devices.</b> When you open it there with a connection, you are signed out. What it kept there stays until you remove it: tap the round button at the top of Home, then <strong>Remove it from this device</strong>. If the app does not offer that, clear the site's data in that browser.</li>
+</ul>
 
-<h2>If you cannot use the app</h2>
-<p>Email <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span> from the address on your account, with your display name. We aim to complete it within <span class="ph">[to be added: number of days]</span>.</p>
+<h2>Remove something and keep your account</h2>
+<ul>
+<li data-s="p-device">What is on this device: tap <strong>Sign out</strong> in the Account sheet and leave "Remove my data from this device" ticked.</li>
+<li data-s="p-accounts">A Chess.com or Lichess account and its games: in Review, tap <strong>Manage accounts</strong> (the gear), then <strong>Remove</strong>.</li>
+<li data-s="p-pasted">A game you pasted or played here: tap the bin on its card in Review, then <strong>Remove</strong>.</li>
+<li data-s="p-friend">A friend: tap the cross beside the name in Friends.</li>
+<li data-s="p-nearby">Play nearby: tap <strong>Stop</strong>.</li>
+</ul>
+
+<h2>If you cannot sign in</h2>
+<p data-s="d-ask">Write to us from the email address of your account, and we delete it for you. Our address: <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>. We do it within 30 days.</p>
 
 <h2>Questions</h2>
-<p>For anything about your data, see our <a href="./privacy.html">Privacy Policy</a> or email <span class="ph" data-app="mailto" data-gap="[to be added: contact email]">[to be added: contact email]</span>.</p>
+<p data-s="d-more">The <a href="./privacy.html">Privacy Policy</a> says what the app keeps and why. The <a href="./support.html">Support</a> page has answers to common questions.</p>
 
-<nav class="legal"><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of Service</a><a href="./refund.html">Refunds &amp; Cancellation</a><a href="./delete-account.html">Delete account</a><a href="./">App</a></nav>
+<nav class="legal"><a href="./support.html">Support</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of Service</a><a href="./refund.html">Refunds &amp; Cancellation</a><a href="./delete-account.html">Delete account</a><a href="./">App</a></nav>
 <footer data-app-in="name=Chess Trainer">© 2026 Chess Trainer. All rights reserved.</footer>
 </div>
 </body>

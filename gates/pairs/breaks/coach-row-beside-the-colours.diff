@@ -1,12 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
+index 3de8f79..edf920b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17517,3 +17517,3 @@ function AppMain(){
+@@ -19743,3 +19743,3 @@ function AppMain(){
                  <button key={c.k} onClick={()=>setPColor(c.k)} style={{flex:1,minWidth:0,display:'flex',alignItems:'center',justifyContent:'center',gap:8,padding:'10px 6px' /* batch 13: 6 at the sides (set when Coach mode was a third button in this row; since q10 it has a row of its own) */,borderRadius:12,cursor:'pointer',background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.05)',border:on?'1.5px solid var(--ac)':'1.5px solid rgba(255,255,255,.14)',color:on?'var(--ac2)':'rgba(255,255,255,.7)',fontWeight:700,fontSize:_setSd?14:'clamp(14px,2.9vw,15px)',...(_setSd?{height:44,padding:'0 6px'}:null)}}><Piece t="k" color={c.k} sz={24}/>{c.t}</button>);})}
 -              </div>
 +              
              {/* batch 13 coach mode (US-R164): chosen here, with the level, and only on the Computer's sheet - Pass & Play and Online have no
-@@ -17521,6 +17521,6 @@ function AppMain(){
+@@ -19747,6 +19747,6 @@ function AppMain(){
                  The row costs 52 (44 and the 8 above it); on a short phone the sheet is tightened by _tight above so it still fits 320x568. */}
 -            <button data-ct="setup-coach" role="switch" aria-checked={coachWant} aria-label="Coach mode: notes, hints, takebacks and the engine's view while you play" onClick={()=>setCoachWant(v=>!v)} style={{width:'100%',minHeight:44,marginTop:_setSd?0:(_tight?6:8),...(_setSd&&!_sdC?{gridColumn:'1 / -1'}:null),display:'flex',alignItems:'center',justifyContent:'space-between',gap:_sdC?6:10,padding:_sdC?'0 8px 0 10px':'0 12px',boxSizing:'border-box',borderRadius:12,cursor:'pointer',textAlign:'left',background:coachWant?'rgba(var(--acr),.22)':'rgba(255,255,255,.05)',border:coachWant?'1.5px solid var(--ac)':'1.5px solid rgba(255,255,255,.14)',color:coachWant?'var(--ac2)':'rgba(255,255,255,.78)',fontWeight:700,fontSize:_setSd?(_sdC?13:14):'clamp(14px,2.9vw,15px)',lineHeight:_sdC?1.2:1.25}}>
 +            <button data-ct="setup-coach" role="switch" aria-checked={coachWant} aria-label="Coach mode: notes, hints, takebacks and the engine's view while you play" onClick={()=>setCoachWant(v=>!v)} style={{flex:1,minWidth:0,minHeight:44,...(_setSd&&!_sdC?{gridColumn:'1 / -1'}:null),display:'flex',alignItems:'center',justifyContent:'space-between',gap:_sdC?6:10,padding:_sdC?'0 8px 0 10px':'0 12px',boxSizing:'border-box',borderRadius:12,cursor:'pointer',textAlign:'left',background:coachWant?'rgba(var(--acr),.22)':'rgba(255,255,255,.05)',border:coachWant?'1.5px solid var(--ac)':'1.5px solid rgba(255,255,255,.14)',color:coachWant?'var(--ac2)':'rgba(255,255,255,.78)',fontWeight:700,fontSize:_setSd?(_sdC?13:14):'clamp(14px,2.9vw,15px)',lineHeight:_sdC?1.2:1.25}}>
@@ -14,4 +15,4 @@ diff --git a/chess.jsx b/chess.jsx
                <span data-ct="setup-coach-state" style={{flexShrink:0,minWidth:44,textAlign:'center',padding:'4px 10px',borderRadius:999,fontSize:13,fontWeight:800,background:coachWant?'var(--acf)':'rgba(255,255,255,.1)',color:coachWant?'var(--acInk,#0b0d10)':'rgba(255,255,255,.7)'}}>{coachWant?'On':'Off'}</span>
 -            </button>
 +            </button></div>
-           </div>)}
+             {/* HM22 (B4-09): what it does, in one line, where the sheet has the room for it: a short phone and a phone held sideways have not, and there the switch's spoken name says it */}
