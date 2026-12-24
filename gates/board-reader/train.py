@@ -11,7 +11,8 @@
 # a round in progress.jsonl. Started again with the same line it goes on from the last finished round. It stops cleanly when a file
 # named STOP is put beside the state, or on TERM.
 # A round: 400 new pictures are made (their squares join a store of the newest 220,000), then the network takes 500 steps of 128
-# squares drawn from the store. Every fifth round it is measured on pictures of the sets kept for that (--dev), made once from a seed.
+# squares drawn from the store, half of them by lot and half by how wrong it last was on them. Every fifth round it is measured on
+# pictures of the sets kept for that (--dev), made once from a seed.
 # THE NETWORK (ARCH below): four layers of windows with batch norm (5x5 stepping by two, 3x3 stepping by two, 3x3, a 2x2 max, 3x3)
 # and one layer that gives the 13 answers; 110,365 weights. About 1,000 squares a second forward and backward on one thread here.
 # --arch wide is the same network with more answers a layer (WIDE, 170,000 weights). --from starts from a trained state; where the new
@@ -252,6 +253,9 @@ def run(argv):
             x, y, p = dmk.squares(drng, ('shot', 'photo', 'print')[j % 3], devsets[(j // 3) % len(devsets)]); xs.append(x); ys.append(y); meta.append((p['kind'], p['set']))
         DX = np.concatenate(xs); DY = np.concatenate(ys).astype(np.int64)
     SX = np.empty((store_max, make.CROP, make.CROP), np.uint8); SY = np.empty(store_max, np.int64); n_store = 0; w_at = 0
+    # HALF OF EACH STEP'S SQUARES ARE TAKEN BY LOT, HALF BY HOW WRONG THE NETWORK LAST WAS ON THEM (a square it has not been shown counts as
+    # quite wrong): it reads 98 of 100 at once, and those teach it nothing more. A square nobody could read (a finger, glare) is capped, so it does not take over.
+    hard = np.zeros(store_max, np.float32)
     with open(prog, 'a') as fh:
         fh.write(json.dumps(dict(event='start', at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), round=start, rounds=rounds, sets=[s.id for s in sets], dev=[s.id for s in devsets],
                                  arch=arch, weights=int(sum(v.size for v in net.P.values())), pictures=per_round, steps=steps, lr=lr0, seed=seed, first=first)) + '\n')
@@ -266,7 +270,7 @@ def run(argv):
             keep = (y > 0) | (rng.random(64) < 0.4)          # most empty squares are left out: they are the easy ones
             x = x[keep]; y = y[keep]
             for k in range(len(y)):
-                SX[w_at] = x[k]; SY[w_at] = y[k]; w_at = (w_at + 1) % store_max; n_store = min(n_store + 1, store_max)
+                SX[w_at] = x[k]; SY[w_at] = y[k]; hard[w_at] = 0.8; w_at = (w_at + 1) % store_max; n_store = min(n_store + 1, store_max)
             if stop['now'] or os.path.exists(stopf): break
         t1 = time.time()
         if stop['now'] or os.path.exists(stopf):
@@ -277,13 +281,16 @@ def run(argv):
         tl = 0.0; ta = 0; cutshort = False
         for s in range(steps):
             if stop['now'] or (s % 25 == 0 and os.path.exists(stopf)): cutshort = True; break
-            idx = rng.integers(0, n_store, batch); xb = prep(SX[idx], rng); yb = SY[idx]
+            if s % 20 == 0: cum = np.cumsum(hard[:n_store] + 0.004, dtype=np.float64)
+            idx = np.concatenate([rng.integers(0, n_store, batch // 2), np.minimum(np.searchsorted(cum, rng.random(batch - batch // 2) * cum[-1]), n_store - 1)])
+            xb = prep(SX[idx], rng); yb = SY[idx]
             sc = net.forward(xb, train=True, drop=rng); L, d, p = loss_and_slope(sc, yb); G = net.backward(d); opt.step(net.P, G, lr); shadow.step(net)
-            tl += L; ta += int((p.argmax(1) == yb).sum())
+            hard[idx] = np.minimum(np.maximum(-np.log(p[np.arange(batch), yb] + 1e-9) - 0.03, 0), 1.2)
+            right = p.argmax(1) == yb; tl += L; ta += int(right[:batch // 2].sum())
         if cutshort:      # a round cut short is not kept: the state on disk is the last whole round, and the next start repeats this one
             with open(prog, 'a') as fh: fh.write(json.dumps(dict(event='stopped', round=rnd, at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))) + '\n')
             return 0
-        line = dict(round=rnd + 1, loss=round(tl / steps, 4), acc=round(ta / (steps * batch), 4), lr=round(lr, 6), make_s=round(t1 - t0, 1), train_s=round(time.time() - t1, 1), store=n_store)
+        line = dict(round=rnd + 1, loss=round(tl / steps, 4), acc=round(ta / (steps * (batch // 2)), 4), lr=round(lr, 6), make_s=round(t1 - t0, 1), train_s=round(time.time() - t1, 1), store=n_store)
         if DX is not None and ((rnd + 1) % 5 == 0 or rnd + 1 == rounds):
             r = evaluate(shadow.net, DX, DY, meta); line['dev'] = {k: round(v[0] / v[1], 4) for k, v in r.items()}
             if line['dev']['all'] > best:

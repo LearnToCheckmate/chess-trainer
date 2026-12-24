@@ -264,8 +264,9 @@ def _pull(a, X, Y):
     x0 = X.astype(np.int32); y0 = Y.astype(np.int32); fx = X - x0; fy = Y - y0; i = y0 * M + x0; r = a.ravel()
     return (r[i] * (1 - fx) + r[i + 1] * fx) * (1 - fy) + (r[i + M] * (1 - fx) + r[i + M + 1] * fx) * fy
 
-def styled(ps, rng):
-    """Twelve pieces of one set in one look: {'wK': (grey, alpha), ...}, M x M, float32."""
+def styled(ps, rng, plain=False):
+    """Twelve pieces of one set in one look: {'wK': (grey, alpha), ...}, M x M, float32. plain: the set as its maker drew it, nothing bent, pulled,
+    thinned or turned (the measured pictures: a set nobody has seen comes as it is); an icon set or a font still gets its two colours by lot."""
     wfill = float(rng.uniform(0.86, 1.0)) if rng.random() < 0.8 else float(rng.uniform(0.72, 0.9))     # a cream or a light grey White is one in five
     # White's edge is dark in most sets; one look in five has a pale edge or none (a flat set: White is a light shape, no more)
     wedge = float(rng.uniform(0.0, 0.28)) if rng.random() < 0.8 else wfill - float(rng.uniform(0.0, 0.3))
@@ -282,7 +283,7 @@ def styled(ps, rng):
             L, A = _from_shape(S, False, rng, st); out['b' + p] = ((L * (1 - ln) + lb * ln).astype(np.float32) if lb is not None else L, A)
         shade = rng.random() < 0.35
     elif ps.kind == 'full':
-        mode = rng.choice(['asis', 'asis', 'asis', 'asis', 'tone', 'flat'])
+        mode = 'asis' if plain else rng.choice(['asis', 'asis', 'asis', 'asis', 'tone', 'flat'])
         for k, (L, A) in ps.base.items():
             white = k[0] == 'w'
             if mode == 'flat':
@@ -307,6 +308,7 @@ def styled(ps, rng):
                 out['w' + p] = _from_shape(S, True, rng, st)
             out['b' + p] = _from_shape(S, False, rng, st)
         shade = rng.random() < 0.3
+    if plain: return out
     if shade:
         out = {k: _shade(L, A, st) for k, (L, A) in out.items()}
     if rng.random() < 0.7:    # EVERY MAKER DRAWS A PIECE A LITTLE WIDER, TALLER OR MORE SLANTED: the whole set is bent the same small way
@@ -766,7 +768,7 @@ def main(argv):
                     else: g[rr, c] = CLASSES.index(ch); c += 1
             flip = bool(rng.random() < 0.5)
             if flip: g = g[::-1, ::-1].copy()
-            canvas, rect = compose(rng, g, flip, styled(ps, rng), kind, int(rng.choice([64, 72, 80, 96])))
+            canvas, rect = compose(rng, g, flip, styled(ps, rng, plain=True), kind, int(rng.choice([64, 72, 80, 96])))
             pic, q = capture(rng, canvas, rect, kind, True)
             name = '%s-%04d' % (kind, i)
             h, w = pic.shape
