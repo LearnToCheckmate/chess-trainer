@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3ff71c92..7b098219 100644
+index b016746..248a8fd 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4083,5 +4083,5 @@ function fxSure(g,ucis,lead){const a=fxLine(g,ucis,16,lead||0);let us=a.ucis;try
-    promotion is in it (the pieces taken are not the whole of what it wins) or it is too long to say. gave0: what the other side took before the line (the slip's own capture). */
- function fxNames(L,side,whose,gave0){const got=[],gave=(gave0||[]).slice(),n0=gave.reduce((s,t)=>s+(SEEVAL[t]||0),0);for(const x of L.caps)(x.side===side?got:gave).push(x.t);if(!(L.net-n0>=1))return '';
+@@ -4367,3 +4367,3 @@ function fxSure(g,ucis,lead){const a=fxLine(g,ucis,16,lead||0);let us=a.ucis;try
+ function fxNames(L,side,whose,gave0){const got=[],gave=(gave0||[]).slice(),n0=gave.reduce((s,t)=>s+(SEEVAL[t]||0),0);for(const x of L.caps)(x.side===side?got:gave).push(x.t);if(!(L.net-n0>=1))return '';const both=got.includes('n')&&got.includes('b');
 -  for(const same of [(a,b)=>a===b,(a,b)=>/^[bn]$/.test(a)&&/^[bn]$/.test(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
 +  for(const same of [])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
    const w=(ts)=>ts.reduce((s,t)=>s+(SEEVAL[t]||0),0);if(!got.length||w(got)-w(gave)!==L.net-n0)return 'material';
-   if(gave.length)return got.length<=2&&gave.length<=2?(_matWords(got)+' for '+_matWords(gave)):'material';
