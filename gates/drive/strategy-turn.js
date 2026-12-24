@@ -28,7 +28,10 @@ const TT=E.STRAT_TURN||{},STR=E.STRAT||[];const turn=(n)=>TT[n]||null;let _tb=nu
 const sq=(r,c)=>'abcdefgh'[c]+(8-r);const rc=(s)=>[8-(+s[1]),'abcdefgh'.indexOf(s[0])];
 const sanOf=(g,u)=>{const m=g&&E.uciToMove(g,u);return m?E.makeMove(g,m).history.slice(-1)[0].san:null;};
 const legalQ=(g)=>E.getLegal(g).filter(m=>!m.promo||m.promo==='q');   /* on the screen a pawn on its last step is a queen */
-const judgeAll=(T,mv)=>{const g=E.turnAt(T,mv);const acc=[],no=[];if(g)for(const m of legalQ(g)){const j=E.turnJudge(T,tb(T),mv,m);if(j.ok)acc.push(j);else no.push({u:E.turnUci(m),san:sanOf(g,E.turnUci(m)),head:j.head,body:j.body,to:j.to});}return {g,acc,no};};
+/* every move of the position after the moves mv, judged - kept for the run, a map a turn (B10's measurement, 24 Dec 2026: one move of a middlegame costs the judge about 30 ms, wrongWhy trying every reply for a mate, and the
+   lines ask for the same positions again and again). Nobody changes what it returns: a caller that sorts, sorts a copy */
+const _ja=new WeakMap();const judgeAll=(T,mv)=>{let m=_ja.get(T);if(!m)_ja.set(T,m=new Map());const k=mv.join(' ');if(!m.has(k))m.set(k,judgeNow(T,mv));return m.get(k);};
+const judgeNow=(T,mv)=>{const g=E.turnAt(T,mv);const acc=[],no=[];if(g)for(const m of legalQ(g)){const j=E.turnJudge(T,tb(T),mv,m);if(j.ok)acc.push(j);else no.push({u:E.turnUci(m),san:sanOf(g,E.turnUci(m)),head:j.head,body:j.body,to:j.to});}return {g,acc,no};};
 /* one line of a turn through the shipped judge. other: leave the line Show me plays at the first position where another move keeps the goal */
 const playLine=(T,other,max)=>{let mv=[],left=false;const sans=[];for(let i=0;i<(max||40);i++){const {g,acc}=judgeAll(T,mv);if(!g||!acc.length)return {mv,sans,done:false,why:'no move keeps the goal after '+(sans.join(' ')||'the start')};
     const show=E.turnShow(T,tb(T),mv);let j=acc.find(x=>x.u===show);if(!j)return {mv,sans,done:false,why:'the move Show me plays ('+show+') is refused'};
