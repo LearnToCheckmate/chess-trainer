@@ -1,18 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..74ad96e 100644
+index 193b9f8..fac03db 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19262,3 +19262,3 @@ function AppMain(){
+@@ -23243,3 +23243,3 @@ function AppMain(){
              <button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label={review&&review.fromLesson?'Back to the lesson':'Back'} title={review&&review.fromLesson?'Back to the lesson':'Back to the summary'} style={{..._hs,fontSize:24}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>
 -            {(!anaMode&&(deepRun||_newOn))?deepTitle(_tt):(!anaMode&&review&&review.cut)?cutTitle(_tt,review.cut,sideW<300):<div data-ct="top-title" style={_tt}>{anaMode?'Analysis':'Game review'}</div>}
 +            {(!anaMode&&(deepRun||_newOn))?deepTitle(_tt):(!anaMode&&review&&review.cut&&ply===0)?cutTitle(_tt,review.cut,sideW<300):<div data-ct="top-title" style={_tt}>{anaMode?'Analysis':'Game review'}</div>}
              <div data-ct="rev-head-right" style={{display:'flex',gap:6,flexShrink:0}}><button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" style={{..._hs,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button><TopMenu ct="rev-menu" onClick={()=>setMenuOpen(true)}/></div>
-@@ -20796,3 +20796,3 @@ function AppMain(){
+@@ -24842,3 +24842,3 @@ function AppMain(){
            const _nameFit=inReview&&!landBars;
 -          const _cutBar=!isTop&&inReview&&revCompact&&!revHead&&!revSideHead&&!anaMode&&!!(review&&review.cut);   /* batch 18 RV55: no title row to hold the note, so it ends this bar's captured-pieces line (18 tall either way: nothing moves); the rating is back beside the name there, and a long tally overlaps tighter instead of being cut */
 +          const _cutBar=!isTop&&inReview&&revCompact&&!revHead&&!revSideHead&&!anaMode&&!!(review&&review.cut)&&ply===0;   /* batch 18 RV55: no title row to hold the note, so it ends this bar's captured-pieces line (18 tall either way: nothing moves); the rating is back beside the name there, and a long tally overlaps tighter instead of being cut */
-           const _rateDown=_nameFit&&!!rating&&!_cutBar&&!(!isTop&&inReview&&revCompact&&!revHead&&(deepRun||_newOn)&&!anaMode);   // #550 a21: in the streamlined view back and more sit in the header row (rev-head)
-@@ -20883,3 +20883,3 @@ function AppMain(){
+           const _barStrip=!isTop&&inReview&&revCompact&&!revHead&&!!(deepRun||_newOn)&&!anaMode;   /* 'Going deeper' and the new moves' line hold the captured pieces' line of this bar where there is no title row */
+@@ -24939,3 +24939,3 @@ function AppMain(){
              <button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label={review&&review.fromLesson?'Back to the lesson':'Back'} title={review&&review.fromLesson?'Back to the lesson':'Back to the summary'} style={{..._hs,fontSize:24}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>
 -            {(!anaMode&&(deepRun||_newOn))?deepTitle({...TOP_TITLE,bottom:2}):(!anaMode&&review&&review.cut)?cutTitle({...TOP_TITLE,bottom:2},review.cut):<div data-ct="top-title" style={{...TOP_TITLE,bottom:2}}>{anaMode?'Analysis':'Game review'}</div>}{/* #550 FMT-B-01: centred, the one title style */}
 +            {(!anaMode&&(deepRun||_newOn))?deepTitle({...TOP_TITLE,bottom:2}):(!anaMode&&review&&review.cut&&ply===0)?cutTitle({...TOP_TITLE,bottom:2},review.cut):<div data-ct="top-title" style={{...TOP_TITLE,bottom:2}}>{anaMode?'Analysis':'Game review'}</div>}{/* #550 FMT-B-01: centred, the one title style */}
