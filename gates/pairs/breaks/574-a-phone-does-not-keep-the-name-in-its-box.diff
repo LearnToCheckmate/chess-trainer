@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index fc9d33a3..7c033fe9 100644
+index 055d6ec..ee76dcb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1149,7 +1149,7 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
-       if(l&&typeof l==='object'&&x&&typeof x==='object'){const pa=Math.max(+l.practisedAt||0,+x.practisedAt||0);const mg=ct>lt?{...l,...x}:{...x,...l};if(pa)mg.practisedAt=pa;
-         if(l.again&&x.again)mg.again=(+x.again.at||0)>(+l.again.at||0)?x.again:l.again;   /* DR7: of two phones' showings the later one stands, whichever phone wrote the list last */byId.set(id,mg);}});
+@@ -1184,3 +1184,3 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
      if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
 -    if(k==='ct_accts')acctsKeepOwn(S,who,L);   /* AC18: the name in this phone's own box is not taken off by another phone's count */
 +    if(k==='never')acctsKeepOwn(S,who,L);   /* AC18: the name in this phone's own box is not taken off by another phone's count */
      let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
-     if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={});go.forEach(id=>{const p=M[id]||[0,0],a=+p[0]||0;M[id]=[a,Math.max(a+1,+p[1]||0)];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut */
-     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}

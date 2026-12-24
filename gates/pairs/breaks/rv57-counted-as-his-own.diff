@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7751c0c..1a4775b 100644
+index 3b5e653..7fbc9ef 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9384,3 +9384,3 @@ function AppMain(){
-   const pasteDrop=(id)=>{setPasteAsk(null);pasteRef.current=pasteSave(pasteRef.current.filter(r=>r.id!==id));mergeGames(true);};
+@@ -10250,3 +10250,3 @@ function AppMain(){
+       return pasteRef.current.find(x=>x.here&&x.id.split('~')[0]===id&&pasteSame(x,nm))||null;}catch(e){return null;}};
 -  const recordGameStats=(k,v)=>{if(String(k).indexOf('pg:')===0){pasteRef.current=pasteSave(pasteRef.current.map(r=>'pg:'+r.id===k?{...r,st:{...v,gv:GRADE_VER}}:r));setGsVer(x=>x+1);return;}   /* RV57 */
 +  const recordGameStats=(k,v)=>{if(String(k).indexOf('pg:')===0)pasteRef.current=pasteSave(pasteRef.current.map(r=>'pg:'+r.id===k?{...r,st:{...v,gv:GRADE_VER}}:r));   /* RV57 */
      gameStatsRef.current={...gameStatsRef.current,[k]:{...v,gv:GRADE_VER}};try{syncPut('ct_gamestats',JSON.stringify(gameStatsRef.current),!!v&&v.src==='est');}catch{}setGsVer(x=>x+1);};   /* AC12, rule 1: the background pass's estimates stay on the phone (gsForSync), so one is no reason for a backup: it was one for every game in the list */

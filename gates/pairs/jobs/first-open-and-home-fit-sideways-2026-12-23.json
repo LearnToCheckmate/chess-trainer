@@ -1,6 +1,6 @@
 {
  "job": "first-open-and-home-fit-sideways-2026-12-23",
- "about": "HM13 (batch 18, his answer B on question 267): the welcome and Home fit a small phone held sideways. Gate 487 opens the app for the first time at 568x320, 667x375 and 812x375 with his real insets (47 at each side, 21 at the foot) and reads the title, the question and the four buttons whole, on the screen, clear of the strip at the foot, 44 or more tall and under the finger, with nothing to scroll; upright at 375x761 and 320x568 the welcome is as it was; Home at 568x320 for a new and a returning player, with and without a game in progress, has its four captions whole in the words they had, each icon inside its square, and does not scroll; the captions and icons again at 667x375 and on his phone sideways. NOT COVERED: his own phone.",
+ "about": "HM13 (batch 18, his answer B on question 267): the welcome and Home fit a small phone held sideways. Gate 487 opens the app for the first time at 568x320, 667x375 and 812x375 with his real insets (47 at each side, 21 at the foot) and reads the title, the question and the four buttons whole, on the screen, clear of the strip at the foot, 44 or more tall and under the finger, with nothing to scroll; upright at 375x761 and 320x568 the welcome is as it was; Home at 568x320 for a new and a returning player, with and without a game in progress, has its four captions whole in the words they had, each icon inside its square, does not scroll, and has the Coach button in its foot row (the coach line made the room there); the captions and icons again at 667x375 and on his phone sideways. NOT COVERED: his own phone.",
  "gate": "gates/regress/487-welcome-and-home-fit-small-phones-sideways.js",
  "checks": ["^TC-HM13-0[1-4] "],
  "build": "auto",
@@ -15,7 +15,8 @@
  "breaks": [
   {"name": "the-welcome-keeps-its-upright-column", "patch": "breaks/hm13-the-welcome-keeps-its-upright-column.diff", "why": "the tree before: held sideways the welcome is the upright column, taller than the screen, so its title and Skip for now run off it", "mustFailIn": ["the welcome at 568x320", "the welcome on his phone sideways"]},
   {"name": "the-icons-at-the-upright-size", "patch": "breaks/hm13-the-icons-at-the-upright-size.diff", "why": "the icons are drawn for the upright 80 point square in the 58 point one", "mustFailIn": ["Home at 568x320"]},
-  {"name": "the-captions-lose-their-room", "patch": "breaks/hm13-the-captions-lose-their-room.diff", "why": "the wide gaps between the tiles come back and 'Openings & endgames' is cut again", "mustFailIn": ["Home at 568x320"]}
+  {"name": "the-captions-lose-their-room", "patch": "breaks/hm13-the-captions-lose-their-room.diff", "why": "the wide gaps between the tiles come back and 'Openings & endgames' is cut again", "mustFailIn": ["Home at 568x320"]},
+  {"name": "the-coach-has-no-door-where-its-line-gave-way", "patch": "breaks/525-the-coach-has-no-door-where-its-line-gave-way.diff", "why": "the tree before (c3d44714): at 568x320 the coach line is never drawn and nothing takes over its door, so the coach's page cannot be opened on that Home", "mustFailIn": ["Home at 568x320"]}
  ],
  "timeoutSec": 900
 }

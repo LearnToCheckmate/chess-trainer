@@ -1,0 +1,10 @@
+diff --git a/lessons.js b/lessons.js
+--- a/lessons.js
++++ b/lessons.js
+@@ -1484,5 +1484,5 @@
+       "Stage 2, mate on the edge. The queen lands beside the king, guarded by your king: checkmate."
+     ] },
+ ];
+-window.CTLESSONS={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE};
++window.CTLESSON={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE};
+ })();
