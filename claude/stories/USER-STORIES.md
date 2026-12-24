@@ -3201,6 +3201,7 @@ As a player on a short phone who just tried the wrong move, I read the card's li
 - When the line is longer than the room over the board at its full size (320x568), the bubble takes that room and its words scroll inside it to the last one; it is over no square of the board. (TC-R298)
 - Its close shows the card again; the board, the card and the buttons do not move. (TC-R262, TC-LY26f)
 - While a wrong-try line shows, the card does not fade and nothing in it shows as a part-line. (TC-R299)
+- [Batch 18, B14, 24 Dec 2026] A card as it opens shows whole lines only as well, on Tactics and on Strategy: where a short window leaves its box 56 points (320x520), one line stands whole under the switch with the more tap at its end, and the board gives nothing up for it. (TC-R299)
 - The card's own task shows whole lines only at 320x568, with a more tap that opens all of it in the bubble; the tap's room is kept only on the line it ends (Kunal's pick B on card 80, which TC-R412 read on the wrong-try line until that line left the card). (TC-LY21g3a to d, gate 433)
 
 ### US-R269 On Tactics, Hint shows the hint after a wrong move
@@ -4051,6 +4052,15 @@ As a player reading a lesson on my phone, I read the whole note, or I am told th
 - Nothing in the bubble is under 12 points. (TC-LS34h)
 - In practice the prompt, the line after a right move and the line after a wrong one are whole, or whole lines and more. (TC-LS34j)
 - This holds for every note of every lesson, at my phone's size, at 375 by 667 and at 320 by 568. (TC-LS34a, TC-LS34k)
+### US-R392 The endgames go from easy to hard, and every gambit has a plan
+*Added in batch 18 (#557, builder seat B5), jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23 (LS38), from the second app audit of 23 Dec 2026 (B2-15). The 21 endgames stood in the order they were added, in one list: Two Bishops Mate, twelve moves and very rare, came fourth, Back-Rank Mate sixth, the two rook endings every player needs tenth and eleventh, Fool's Mate twentieth, and Queen Mate: the Box Method, which teaches the first lesson's method, last. A beginner goes down the page or taps Next. And seven gambits opened with a card that had no plan.*
+As a player who learns the endgames one after the other, I go from the easy mates to the hard ones, and every gambit tells me what to do once its moves are played.
+- The Endgames page has three sections, First mates, Pawns and rooks, Mating pictures, closed with their counts like the other lists. (TC-LS38b)
+- Inside them the lessons go from easy to hard; Lesson N of M, Previous, Next and the list under the count go the same way. (TC-LS38b, TC-LS38c, TC-LS38d)
+- What I have saved stays with its lesson: my place in it, my days and stars, and the last lesson I opened. (TC-LS38e)
+- The filter still finds an endgame by its name. (TC-LS38f)
+- The seven gambits' first cards and More sheets have a plan of one or two sentences. (TC-LS38a, TC-LS38g)
+- A plan says only what its board shows. (TC-LS38h)
 
 ### US-R374 One name for one thing, and words a newcomer knows
 *Added in batch 18 (#557, builder seat B8), jobs/one-name-for-one-thing-and-words-a-newcomer-knows-2026-12-23 (HM21), from the second app audit of 23 Dec 2026 (docs/app-audit-2-words: findings B4-03, B4-04, B4-07, B4-08, B4-11 and B4-13, and its table of 120 exact word changes, each checked by a second agent), his "Go" on that audit in chat about 2:30pm ET, and his answer A to question 291 at 4:44pm ET that day: the app says clean run in place of bank a day and flawless, and tier becomes level on the coach's plan. One thing went by two to five names, a number of the puzzle's or the computer's read as the player's own, lessons spoke a private language, and two messages were not true. The lead's word of 24 Dec: a game's More sheet says Review this game during the game too, because Analyze is the name of the free board only. The orchestrator's word: a card of the mistakes drill finished after Show move has no party popper.*
@@ -4068,7 +4078,7 @@ As somebody new to chess, I understand every word I meet, and a thing I have lea
 ### US-R391 A side line tells me what it is before it plays
 *Added in batch 18 (#557, builder seat B5), jobs/side-lines-show-their-introduction-2026-12-23 (LS37), from the second app audit of 23 Dec 2026 (B2-18). All 49 side lines have an introduction in the lesson file, and a phone held upright never showed one: a line I picked began to play at once, and the More sheet had its plan only. And the heading over the lines asked "How does White reply?" in all 25 lessons, which was true of 8: in the other 17 at least one of the lines is Black's choice.*
 As a player who opens one of a lesson's other lines, I read what it is and what I am trying to do in it before it plays.
-- The first time I open a side line the lesson's first card comes up for it: the lesson's name and the line's, its introduction, its plan and Got it, play. (TC-LS37b)
+- The first time I open a side line the lesson's first card comes up for it: the lesson's name and the line's, its introduction, its plan and Watch the moves. (TC-LS37b)
 - The card never covers the top row, which says both names; the button is under my finger as the card comes up, and what does not fit scrolls. (TC-LS37c)
 - The line waits behind the card and plays when I press the button. (TC-LS37d)
 - It comes once. After that the More sheet has the introduction, under the line's button. (TC-LS37e, TC-LS37g)

@@ -6681,6 +6681,13 @@ libFill();   /* a page that ran lessons.js before the app (an older index.html, 
    Gate 456. */
 const groupOf=(cat)=>/gambit/i.test(cat)?'gambits':/endgame/i.test(cat)?'endgames':'openings';
 const LIB_POP={"Italian Game":1,"Ruy López (Spanish)":2,"Scotch Game":3,"Vienna Game":4,"Four Knights Game":5,"Bishop's Opening":6,"Queen's Gambit":1,"London System":2,"Catalan Opening":3,"Trompowsky Attack":4,"Colle System":5,"English Opening":1,"Réti Opening":2,"King's Indian Attack":3,"Bird's Opening":4,"Nimzo-Larsen Attack":5,"Sicilian Defense":1,"French Defense":2,"Caro-Kann Defense":3,"Scandinavian Defense":4,"Najdorf Sicilian":5,"Sicilian Dragon":6,"Petroff (Russian) Defense":7,"Pirc Defense":8,"Modern Defense":9,"Alekhine Defense":10,"Two Knights Defense":11,"King's Indian Defense":1,"Nimzo-Indian Defense":2,"Queen's Gambit Declined":3,"Slav Defense":4,"Grünfeld Defense":5,"Semi-Slav Defense":6,"Queen's Gambit Accepted":7,"Dutch Defense":8,"Benoni Defense":9,"Queen's Indian Defense":10,"King's Gambit":1,"Evans Gambit":2,"Scotch Gambit":3,"Smith-Morra Gambit":4,"Danish Gambit":5,"Fried Liver Attack":6,"Vienna Gambit":7,"Göring Gambit":8,"Max Lange Attack":9,"Halloween Gambit":10,"Stafford Gambit: Mating Trap":1,"Latvian Gambit":2,"Traxler Counterattack":3,"Elephant Gambit":4,"Blackburne Shilling Gambit":5,"Schliemann Gambit":6,"Marshall Attack":7,"Fishing Pole Trap":8,"Blackmar-Diemer Gambit":1,"Staunton Gambit":2,"Benko Gambit":1,"Budapest Gambit":2,"Albin Counter-Gambit":3,"Englund Gambit":4,"Blumenfeld Gambit":5};
+/* batch 18 LS38 (jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23; the second app audit's B2-15): THE ENDGAMES GO FROM EASY TO HARD, in three sections, each
+   lesson by its name. They stood in the order they were added: Two Bishops Mate (12 moves, very rare) was the fourth and Back-Rank Mate, which its own card calls the most common mate
+   in all of chess, the sixth. A new endgame gets its place here, wherever lessons.js has it (a new lesson goes to the end of the file, so that no stored index moves); one that is not
+   named here comes last. Gate 577. */
+const LIB_END=[['First mates',["Fool's Mate",'Back-Rank Mate','Queen Mate: the Box Method','King & Queen Mate','Two-Rook Checkmate','King & Rook Mate']],
+  ['Pawns and rooks',['Square of the Pawn','King & Pawn: the 6th Rank','Queen vs Pawn (on the 7th)','Rook vs Pawn','Philidor Position (the draw)','Lucena Position']],
+  ['Mating pictures',['Arabian Mate','Smothered Mate',"Anastasia's Mate","Boden's Mate",'Epaulette Mate',"Swallow's Tail Mate","Dovetail Mate (Cozio's Mate)",'Two Bishops Mate','Rook & Knight Mate','Bishop & Knight Mate']]];
 function libGroups(grp,keep){
   const first=op=>{const f=op.line&&op.line[0];return f==='e4'?'e4':f==='d4'?'d4':'other';};
   const pick=(pred)=>LIB.map((op,i)=>pred(op)&&(!keep||keep(op))?i:-1).filter(i=>i>=0);
@@ -6697,11 +6704,9 @@ function libGroups(grp,keep){
       const subs=[['w','\u2654  As White'],['b','\u265A  As Black']].map(([sd,label])=>({label,idxs:idxs.filter(i=>LIB[i].side===sd).sort(byPop)})).filter(s=>s.idxs.length);
       groups.push({head:{txt:W[k],ic:'\u2694\uFE0F',accent:true,n:idxs.length},subs});});
   }else{
-    const cs=[...new Set(LIB.map(o=>o.cat))].filter(c=>groupOf(c)===grp);
-    /* LS36: a lesson that names another in `beside` stands right after it on the page, wherever lessons.js has it (a new lesson goes to the end of the file, so that no stored index moves) */
-    const beside=(idxs)=>{const out=idxs.filter(i=>!LIB[i].beside);idxs.filter(i=>LIB[i].beside).forEach(i=>{const at=out.findIndex(j=>LIB[j].name===LIB[i].beside);if(at<0)out.push(i);else out.splice(at+1,0,i);});return out;};
-    const subs=cs.map(cat=>({label:cs.length>1?cat.replace(/^\u2694\uFE0F\s*/,'').replace(/^\u265A\s*/,''):null,idxs:beside(pick(op=>op.cat===cat))})).filter(x=>x.idxs.length);
-    if(subs.length)groups.push({head:null,subs});
+    const all=pick(op=>groupOf(op.cat)===grp),subs=LIB_END.map(([label,names])=>({label,idxs:names.map(n=>all.find(i=>LIB[i].name===n)).filter(i=>i!==undefined)}));   /* LS38 */
+    const had=new Set(subs.flatMap(x=>x.idxs));subs[subs.length-1].idxs.push(...all.filter(i=>!had.has(i)));
+    const on=subs.filter(x=>x.idxs.length);if(on.length)groups.push({head:null,subs:on});
   }
   return groups;}
 const _libOrd={};   /* group -> its order; LIB is filled once (libFill), so its length says whether the answer still holds */
@@ -8885,12 +8890,20 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     const _ab={flex:1,height:ACT_H,boxSizing:'border-box',padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.88)',fontWeight:700,fontSize:14,cursor:'pointer'};
     const _pri={..._ab,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800};
     const _chip={flexShrink:0,fontSize:13,color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'};
-    const _box={flex:'1 1 auto',minHeight:0,overflowY:'auto',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:0 /* #555 B2: the box is above the board now; the 6 under it is the board's own margin */};
+    /* gate 175's red at 320x520 (batch 18, B14, Thu 24 Dec 2026: TC-R299's 26 lines, which no run had reached; his pick of 23 Nov on Q68, 'no faded sliver - whole lines only,
+       then the more chip'): THE CARD BOX KEEPS ONE WHOLE LINE UNDER ITS SWITCH WHERE IT IS SHORT. Where the screen's height decides the board (320x520, 375x520: a phone shorter
+       than its width and 228) the box over the board is 56 tall whatever else changes, and inside 8 of padding the switch (28, and 4 under it) left 6 points: not one line of
+       20.3. The fold drew the first line all the same and the box cut its foot (the line 40..60.3, its ink 43..57, in a window that ends at 54) - on the fresh card, with no
+       bubble over it, and on Strategy's eyes line by the same sum. _tb: the box cannot hold its switch and one line inside its padding edge (2 of border, 8, 28, 4 and the
+       line: 62.3), so its padding is 3 over and none under, and the switch keeps 3 under it: one line stands whole at 34..54.3 and the more tap ends it. The room comes out of
+       the box's own padding, never the board's, and a box that holds its line is not touched (63 and over: 320x568 has 80, 375x667 120, his phone 119). */
+    const _tb=!land&&upH>0&&upH<63;
+    const _box={flex:'1 1 auto',minHeight:0,overflowY:'auto',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:_tb?'3px 12px 0':'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:0 /* #555 B2: the box is above the board now; the 6 under it is the board's own margin */};
     /* #555 B2 job 3 (b), his q4 (Desk 152 A, 9 Dec 2026): upright, the card's header holds the Tactics/Strategy switch (it left the top row,
        which is now Back, Previous, 'Motif N of 13' over the motif's name, Next, Menu, as the drills have it); Tactics keeps its level chip */
     const _tight=land&&(Math.min(520,lvp.w-LB-12-16)<300);   /* batch 18 TS3: a sideways column under 300 (568x320: 236) - the chips' sides 7, not 10, so Tactics, Strategy and the level fit the card's first line */
     const _swB=(k,lbl)=>(<button key={k} type="button" data-ct={'tactics-tab-'+k} className="ct-hit44" aria-pressed={tab===k} onClick={()=>setTab(k)} style={{height:28,padding:_tight?'0 7px':'0 10px',boxSizing:'border-box',borderRadius:14,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:13.5,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>{lbl}</button>);
-    const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{position:'relative',zIndex:1 /* batch 18 LY31: the tabs' 44 tap area reaches over the first lines of the text under them, which paints after them when it fades (a mask) */,display:'flex',alignItems:'center',gap:(vwT<=300?4:6),marginBottom:4,...(_tight?{flexWrap:'wrap',rowGap:4,flexShrink:0}:null) /* batch 18 TS3: in a sideways column under 300 a long level ('Medium', 74 wide) takes the line under the switch, at the right, rather than run past the card */,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={{..._chip,...(_tight?{padding:'2px 7px',marginLeft:'auto'}:null)}}>{c}</span>:null}</div>);
+    const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{position:'relative',zIndex:1 /* batch 18 LY31: the tabs' 44 tap area reaches over the first lines of the text under them, which paints after them when it fades (a mask) */,display:'flex',alignItems:'center',gap:(vwT<=300?4:6),marginBottom:_tb?3:4 /* a short box: see _tb */,...(_tight?{flexWrap:'wrap',rowGap:4,flexShrink:0}:null) /* batch 18 TS3: in a sideways column under 300 a long level ('Medium', 74 wide) takes the line under the switch, at the right, rather than run past the card */,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={{..._chip,...(_tight?{padding:'2px 7px',marginLeft:'auto'}:null)}}>{c}</span>:null}</div>);
     const vwT=(typeof window!=='undefined'&&window.innerWidth)||375;
     const _tn=tab==='motifs'?{n:(mi%TACTICS.length)+1,m:TACTICS.length,w:'Motif',name:cur.motif}:{n:(si%STRAT.length)+1,m:STRAT.length,w:'Idea',name:cstr.title};
     const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
