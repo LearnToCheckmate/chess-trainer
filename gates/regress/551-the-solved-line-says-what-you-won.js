@@ -62,7 +62,7 @@ function read(t,p){const ends=E.PZ_END&&E.PZ_END[p.id];let m;
   if((m=new RegExp('^('+S+') is mate\\.$').exec(t)))return {k:'mate',first:m[1],one:true};
   if((m=new RegExp('^('+S+') wins the '+P+'(?: for the '+P+')?(, with check)?\\.$').exec(t)))return {k:'first',first:m[1],W:[m[2]],V:m[3]?[m[3]]:[],check:!!m[4],win:m[2]};
   if(ends&&p.sol.length===1)return t===clean(p.sol[0])+' '+ends+'.'?{k:'end',end:ends,first:clean(p.sol[0])}:null;
-  if(ends&&t.endsWith(' '+ends+'.')){const h=HEAD.exec(t.slice(0,-(ends.length+2)));return h?{k:'end',end:ends,h,first:h[1],tail:h[10]}:null;}
+  if(ends&&t.endsWith(' '+ends+'.')){const h=HEAD.exec(t.slice(0,-(ends.length+2)));return h&&/^\. (?:Then|In the end) \S+$/.test(h[10])?{k:'end',end:ends,h,first:h[1],tail:h[10]}:null;}
   const h=HEAD.exec(t);if(!h)return null;const tail=h[10],r={h,first:h[1],tail};
   if((m=new RegExp('^, and (?:in the end )?('+S+') is mate\\.$').exec(tail)))return {...r,k:'mate',lastSaid:m[1]};
   if((m=new RegExp('^, and (?:in the end )?('+S+') wins the '+P+'(?: for the '+P+')?\\.$').exec(tail)))return {...r,k:'main',move:m[1],win:m[2],W:[m[2]],V:m[3]?[m[3]]:[]};
@@ -145,13 +145,13 @@ function ends(R){const bad={g:[],h:[]};let fix={};try{fix=JSON.parse(fs.readFile
   L.say(R.length>=100&&read===R.length&&!bad.h.length,'TC-PZ23h and each of the '+R.length+' last boards is won for him by the engine\'s reading of it, but the one that claims a draw ('+bad.h.length+' off)'+few(bad.h),bad.h);}
 
 function examples(){const by=(fen)=>PACK.find(p=>p.fen&&p.fen.split(' ').slice(0,2).join(' ')===fen);const X=[
-    ['99','8/8/p7/7p/1k5P/5PK1/6P1/8 b',/^a5 first, Kf4 is the reply, and a4 leaves no way to stop the pawn\.$/],
-    ['155','8/8/p4k2/P2p3p/3P3P/5K2/8/8 b',/^Kf5 first, Ke3 is the reply, and Kg4 .*pawn on h4/],
+    ['99','8/8/p7/7p/1k5P/5PK1/6P1/8 b',/^a5 first, Kf4 is the reply\. Then a4 leaves no way to stop the pawn\.$/],
+    ['155','8/8/p4k2/P2p3p/3P3P/5K2/8/8 b',/^Kf5 first, Ke3 is the reply\. Then Kg4 goes for the pawn on h4, which nothing can guard\.$/],
     ['129','8/8/8/3N1P2/5K2/1kp5/8/8 b',/^c2 first, Ke5 is the reply, and the pawn becomes a queen\.$/],
     ['410','3r1rk1/1p2q1pp/5p2/8/1P1n4/6Q1/PPBB1PPP/R4RK1 b',/takes the queen\. That wins a queen\.$/],
     ['820','r1bq2k1/3p1N2/p1p1pbn1/2p2p2/4PP1Q/2NP4/PPP4P/R1B2RK1 b',/queen/],
     ['710','5r1k/1B4p1/4P2p/Pp2q3/1B6/8/2P3QP/7K b',/queen/],
-    ['704','1rq1b1k1/2p2ppp/3p4/8/3Q1PP1/1BB1n1rP/PPP2R1K/3R4 b',/^Rxh3 takes the pawn with check, giving up the rook, Kxh3 is the reply, and Qxg4 (?!wins the pawn)/],
+    ['704','1rq1b1k1/2p2ppp/3p4/8/3Q1PP1/1BB1n1rP/PPP2R1K/3R4 b',/^Rxh3 takes the pawn with check, giving up the rook, Kxh3 is the reply\. Then Qxg4 checks, and their king has nowhere safe to go\.$/],
     ['221','r1b1k1r1/pp3pPp/2n1p1p1/1Bp2n2/3qN3/2NPp3/PPP3PP/R1BQ1RK1 b',/^e2 .*queen/]];
   const G=X.map(([n,fen,re])=>{const p=by(fen),t=p?E.pzText({...p}).explain:null;return {n,t,ok:!!t&&re.test(t)};});
   L.say(G.length===8&&G.every(x=>x.ok),'TC-PZ23i the audit\'s examples have these words now: '+G.map(x=>x.n+' "'+x.t+'"').join('; '),G.filter(x=>!x.ok));}

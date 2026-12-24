@@ -6945,7 +6945,7 @@ function pzWon(p){
   if(s===S[0])s+=' first';
   s+=', '+clean(p.reply[0])+(first.d.nLegal===1?' is forced':' is the reply');
   if(mate)return s+at(n-1)+S[n-1]+' is mate.';
-  if(end)return s+at(n-1)+S[n-1]+' '+end+'.';
+  if(end)return s+(n>2?'. In the end ':'. Then ')+S[n-1]+' '+end+'.';
   if(pm)return s+(pm.k===0?'.':at(pm.k)+'the pawn becomes a '+nm(pm.promo)+'.');
   if(main.k>0)return s+at(main.k)+main.san+(one&&!mv.some(e=>e.k>main.k&&e.cap)?' wins the '+thing(main)+paid+'.':' takes the '+thing(main)+'.'+sum);
   const lc=mv.filter(e=>e.k>0&&e.cap).pop();if(!lc)return s+'.'+sum;const pv=ev[ev.indexOf(lc)-1];   // the gain came first: the last capture ends the line
