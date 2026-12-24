@@ -4666,6 +4666,16 @@ As a player with two phones, I review a game on one of them and find its real co
 - A game I reviewed on both phones keeps, on each, the review made there, as before. (TC-AC21a, TC-AC21j)
 - Counts made for the other player's moves are not taken for mine. (TC-AC21b)
 - When I move to the app's new address the same holds, and a game I pasted or played here brings its review's counts along. (TC-AC21d, TC-AC21e)
+### US-R434 When I delete my account, what only the server keeps under my ID goes too
+*Added in batch 18 (#557, builder seat B2), jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24 (AC23), behind Kunal's answer 302 A of 23 Dec 2026: a deleted account leaves nothing behind. My daily counts, what the payments wrote about my subscription and a note that gave me Pro stayed, because only the server may remove them. Firebase's tool "Delete User Data" was to do it; Google shuts the service it is installed with on 31 March 2027, and its list missed five of the eight counts.*
+As a player who deletes his account, I leave nothing behind that nobody told me of.
+- One tap on "Delete my account" removes it all: the app asks our server for the rest, for my own account and no other. (TC-AC23a, TC-AC23c, TC-AC23d, TC-AC23k, TC-AC23o)
+- It never holds me up. Where the server does not answer within ten seconds, the deletion goes on. (TC-AC23p, TC-AC23q)
+- I am told that it is done, and nothing more than is so: "Your account and its data are deleted.", or, where the server did not answer, "Your account and your progress are deleted." It stands in the sheet, and once more when the app has started again. (TC-AC23s)
+- Nobody can have another player's things removed, signed out nobody can ask at all, and nobody can set his own daily limits back that way. (TC-AC23b, TC-AC23c, TC-AC23f)
+- A daily count that is added later goes with the account too: there is one list, and the counters take their names from it. (TC-AC23h, TC-AC23i, TC-AC23j, TC-AC23l)
+- The privacy page and the page on deleting an account say what is asked of the server and what happens when it does not answer. When I write because I cannot sign in, my account is deleted by hand from a list that names every place. (TC-AC23m, TC-AC23n; gates 518 and 522)
+- NOT PROVEN HERE: the real service. To see it: claude/agents/wb-b15/console-steps.md, step 2.
 ### US-R415 On a shared phone I start with my own settings and my own free looks
 *Added in batch 18 (#557, builder seat B2), jobs/on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23 (AC20), from the batch's final read (findings ACCOUNT3-2 and ACCOUNT3-7, claude/agents/handover-557/account3.md). The last player's sound, pieces, evaluation bar, graph, board depth and Coach look went into my account when I signed in on his phone, and from there to my own phone; and my account was charged with his three free looks at the Coach.*
 As a player who signs in on a phone somebody else has signed out of, I get what is mine and nothing of his.

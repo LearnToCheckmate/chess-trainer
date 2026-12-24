@@ -8479,7 +8479,9 @@ const THEMES=[
    false - the Pro card on the Account sheet says 'Pro is coming. Nothing to buy yet.' where the plan buttons were, and nothing in the app can start a payment (the
    buttons were the only caller of CTCloud.proCheckout). true, the day Pro goes on sale - the two plan buttons come back, each printing its price from PRO_PLANS (a plan
    with no price is not drawn). Before turning it on, put the LIVE price ids and the amounts they charge in PRO_PLANS: the two below are the Stripe TEST prices. Someone who
-   already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html). */
+   already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html).
+   BEFORE 31 MARCH 2027 (AC23, read 24 Dec 2026 on firebase.google.com/docs/extensions/faq-and-troubleshooting): Google closes the service that extension is installed and changed with. It runs on, but can
+   no longer be changed or taken out. For a sale on the web the payments must be moved to functions of our own, or that extension taken over, before that day. */
 const PRO_ON_SALE=false;
 const PRO_PLANS=[
   {name:'Monthly',price:'$0.99 a month',id:'price_1Tfk6UHP2QrcLuy1Y3H5livy'},   // TEST price
@@ -12908,6 +12910,7 @@ function AppMain(){
      document again that it has seen), he is signed out here and told. What is on this device stays until he removes it, in the Account sheet, or somebody signs in. Signing in again is a new start. */
   const docSeen=(id)=>{try{return localStorage.getItem('ct_docseen')===id;}catch(e){return false;}},docSeenPut=(t)=>{try{if(!docSeen(t))localStorage.setItem('ct_docseen',t);}catch(e){}};
   const [acctLeft,setAcctLeft]=useState(()=>docSeen('gone'));const acctGoneRef=useRef(null);useEffect(()=>{if(cloudUser&&acctLeft)setAcctLeft(false);},[cloudUser,acctLeft]);
+  useEffect(()=>{let t=null;try{t=sessionStorage.getItem('ct_deldone');sessionStorage.removeItem('ct_deldone');}catch(e){}if(t)toastRef.current(t,'info',8000);},[]);   /* AC23: the app has started again on a phone whose account was just deleted: the same sentence once more, long enough to read */
   acctGoneRef.current=()=>{if(delBusy||docSeen('gone'))return;docSeenPut('gone');syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     const C=window.CTCloud;try{const p=C&&C.signOut&&C.signOut();if(p&&p.catch)p.catch(()=>{});}catch(e){}setCloudUser(null);setAcctLeft(true);
     toastRef.current('Your account\'s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.','err');};   /* AC19: one sentence, true for a deletion on another device and for one that stopped half way on this one (after a reload the page cannot tell them apart) */
@@ -13130,7 +13133,7 @@ function AppMain(){
   const [cloudWait,setCloudWait]=useState(false);   /* #557 SP4 part C: sign-in was tapped while the Firebase files were still coming (they load after Home): the button says so until they are in, instead of a tap that seems to do nothing */
   /* #550 SEC-15 / SEC-13: the sign-out confirm (with its 'remove my data from this device' choice, on by default) and the Delete account confirm */
   const [outAsk,setOutAsk]=useState(false);const [outWipe,setOutWipe]=useState(true);const [outBusy,setOutBusy]=useState(false);const [outFail,setOutFail]=useState(false);   /* AC13: the last backup is on its way; it could not be sent, and he is asked */
-  const [delAsk,setDelAsk]=useState(false);const [delBusy,setDelBusy]=useState(false);const [delMsg,setDelMsg]=useState('');
+  const [delAsk,setDelAsk]=useState(false);const [delBusy,setDelBusy]=useState(false);const [delMsg,setDelMsg]=useState('');const [delDone,setDelDone]=useState('');   /* AC23: the last sentence of a finished deletion */
   const outRunRef=useRef(0);   /* AC13: closing the sheet while it is still sending takes the sign-out back */
   useEffect(()=>{if(!acctOpen){setOutAsk(false);setDelAsk(false);setOutFail(false);setOutBusy(false);outRunRef.current++;}},[acctOpen]);
   const syncRef=useRef({theme:2,elo:800,skin:0});         // latest values for first-sign-in push
@@ -16068,8 +16071,8 @@ function AppMain(){
   /* #550 SEC-13: DELETE ACCOUNT. CTCloud.deleteAccount (index.html) asks Google to confirm it is this player FIRST, then deletes every
      document keyed to the uid (users, mm, nearby, friend requests and friendships, hosted tournaments and entries in others, the call
      documents and the name, photo and chat in their online games, checkout sessions), then the Firebase Auth account. The device is then
-     wiped and reloaded. The Stripe customer and subscription records are the payments extension's to remove (its delete-on-user-deleted
-     setting); the confirm tells a Pro player to cancel first. */
+     wiped and reloaded. What the payments wrote about his subscription in our database is our server's to remove, with his daily counts
+     (AC23, functions/leftovers.js); the customer at Stripe is not touched. The confirm tells a Pro player to cancel first. */
   /* batch 18 AC14 (jobs/delete-account-opens-the-delete-step-and-pro-is-cancelled-first-2026-12-23; the audit's A7-10 and A7-11): NOBODY IS CHARGED FOR A DELETED ACCOUNT. Deleting the account
      does not end the subscription at Stripe, so while it runs the question shows Manage subscription first and Delete my account is off. A subscription he has cancelled stays Pro until
      the time he paid for is over, and does not hold him back (proSub.ends). A Pro that is a gift has no subscription. While it has not been told the button waits: a slow line must not let it by. */
@@ -16082,7 +16085,9 @@ function AppMain(){
     acctHoldRef.current=true;syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* AC19: nothing of this phone's goes to the account from here on */
     try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
       const gone=await C.deleteAccount();
-      setDelMsg('Your account and its data are deleted.'+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':''));setCloudUser(null);
+      const said=(gone&&gone.serverLeft/* AC23: our server did not say that his counts and his subscription's record are gone too */?'Your account and your progress are deleted.':'Your account and its data are deleted.')+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':'');
+      /* AC23: HE IS TOLD. The sentence stood in the question's box, which goes with the sign-in, so since #550 nobody ever read it. It stands in the sheet until the app starts again, and as a note after that. */
+      setDelDone(said);try{sessionStorage.setItem('ct_deldone',said);}catch(e){}setCloudUser(null);
       setTimeout(()=>ctStartOver({}),1200);
     }catch(e){setDelBusy(false);const c=(e&&(e.code||e.message))||'error',by=acctBy(cloudUser) /* WB8: Apple confirms for an account that signs in with Apple */,again=c==='auth/requires-recent-login'||c==='reauth',shut=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch';
       /* AC19: WHAT WAS REALLY REMOVED DECIDES THE HOLD AND THE WORDS. gone: his progress is no longer in the account (the bridge says so, docGone; a fresh sign-in is only ever asked for
@@ -23161,7 +23166,7 @@ function AppMain(){
                 {!g&&<button type="button" data-ct="acct-add-google" onClick={()=>cloudLink('google')} aria-busy={linkBusy?'true':undefined} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',height:APPLE_H,boxSizing:'border-box',margin:0,padding:0,borderRadius:12,background:'#fff',border:'1px solid rgba(255,255,255,.18)',color:'#222',cursor:'pointer',fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1,opacity:linkBusy?.6:1}}><span style={{fontWeight:800,color:'#4285F4'}}>G</span>Continue with Google</button>}
                 {linkMsg&&<div data-ct="acct-ways-msg" role="status" style={{fontSize:'clamp(14px,2.6vw,14px)',color:'#f0d48a',marginTop:8,lineHeight:1.45}}>{linkMsg}</div>}
               </div>);})()}
-          </>):(
+          </>):delDone?<div data-ct="acct-delete-msg" role="status" style={{padding:'2px 2px 14px',fontSize:'clamp(15px,3.2vw,16px)',fontWeight:700,color:'#fff',lineHeight:1.45}}>{delDone}</div>:(
             <div style={{padding:'2px 2px 14px'}}>
               {acctLeft&&<div data-ct="acct-left" style={{marginBottom:14,padding:'12px 14px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account's data was deleted. What it left on this device is still here. Signing in again removes it and starts a new, empty account.
                 <button data-ct="acct-left-remove" onClick={()=>{ctStartOver({});}} style={{display:'block',width:'100%',minHeight:ACT_H,marginTop:10,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,184,107,.45)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>Remove it from this device</button></div>}

@@ -1469,11 +1469,12 @@ async function blockA10(){
       const hs2=state.hits.slice(h2);const r2=await READ(b);
       L.say(asked(hs2,FB)>=1&&asked(hs2,FC)===0&&asked(hs2,FA)===0,'A24d '+tag+': the next launch refreshes the account last fetched 6 minutes ago and not those fetched inside 5 minutes (RV48)',{[FB]:asked(hs2,FB),[FC]:asked(hs2,FC),[FA]:asked(hs2,FA)});
       L.say(!ERR_RE.test(r2.body||'')&&heldB>=3&&n(r2.idbMap,FB)>=heldB,'TC-R142 A24e '+tag+': A REFRESH HE DID NOT ASK FOR FAILS QUIETLY - the followed account answering 503 puts no error sentence on the Review screen, and every game it held going in stays',{errorOnScreen:((r2.body||'').match(ERR_RE)||['none'])[0],heldBefore:heldB,held:n(r2.idbMap,FB)});
-      // launch 3: every followed account was touched inside 5 minutes (FB's failed try counts), so none is asked
+      // launch 3: two followed accounts had a check that worked inside 5 minutes, so neither is asked; FB's last try FAILED, and since batch 18 RV70
+      // only a check that worked rests an account (with the connection back and the list opened again nothing was asked for five minutes), so FB is asked again
       const h3=state.hits.length;state.failWho=null;
       await b.open();await b.tile('Review');await b.settle(1800);await rowsSettled(b,1);await until(M=>false,4000);
       const hs3=state.hits.slice(h3);
-      L.say(asked(hs3,FA)+asked(hs3,FB)+asked(hs3,FC)===0&&asked(hs3,ACCTS[0])>=1,'A24f '+tag+': ONLY WHEN DUE - with every followed account touched inside 5 minutes (a failed try counts, so a failing account is not asked on every open) no followed account is asked; the box account still is, once a launch',{followed:{[FA]:asked(hs3,FA),[FB]:asked(hs3,FB),[FC]:asked(hs3,FC)},box:asked(hs3,ACCTS[0])});
+      L.say(asked(hs3,FA)+asked(hs3,FC)===0&&asked(hs3,FB)>=1&&asked(hs3,ACCTS[0])>=1,'A24f '+tag+': ONLY WHEN DUE - a followed account whose last check worked inside 5 minutes is not asked again; the one whose last try failed is (RV70: only a check that worked rests an account); the box account still is, once a launch',{followed:{[FA]:asked(hs3,FA),[FB]:asked(hs3,FB),[FC]:asked(hs3,FC)},box:asked(hs3,ACCTS[0])});
       // launch 4: the fresh account's stamp aged past the 5-minute cool-down (RV48: was 25h, past a day)
       await b.page.evaluate(([id,t])=>{const o=JSON.parse(localStorage.getItem('ct_acctfresh')||'{}');o[id]={ok:t,at:t};localStorage.setItem('ct_acctfresh',JSON.stringify(o));},['cc:'+FA,Date.now()-6*60e3]);
       const h4=state.hits.length;

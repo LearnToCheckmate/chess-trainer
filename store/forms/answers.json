@@ -102,11 +102,13 @@
   },
   {
    "id": "leftover",
-   "said": "Firebase's \"Delete User Data\" is switched on in the sitting after the landing, before the first store opens.",
+   "said": "A deleted account leaves nothing behind.",
    "when": "302 A, 23 Dec 2026",
-   "so": "Until then you remove what a deleted account leaves behind by hand when somebody asks. The ten clicks are in claude/agents/wb-b15/console-steps.md.",
+   "so": "Built (AC23, batch 18): the app asks a small function of our own, accountLeftovers, to remove it. That takes the place of Firebase's \"Delete User Data\", whose service Google shuts on 31 March 2027. It goes live in the sitting after the landing, with one name in the deploy command. Until then, and where it does not answer, you remove what is left by hand when somebody asks: the command and the list are in claude/agents/wb-b15/console-steps.md.",
    "covers": [
+    "cnt-long",
     "cnt-remove",
+    "pay-long",
     "pay-remove",
     "k-counts",
     "k-pro"
