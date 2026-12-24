@@ -1,0 +1,10 @@
+diff --git a/index.html b/index.html
+index 2182e78..34425fc 100644
+--- a/index.html
++++ b/index.html
+@@ -600,5 +600,4 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         const go=function(){ if(_mm===s) _mmTurn(s).catch(function(){ setTimeout(go,3000); }); };
+         _mmu=onSnapshot(doc(db,'mm',u.uid), function(q){ const e=q.exists()?q.data():null; if(_mm===s&&e&&e.status==='matched'){ if(s.turn) s.turn.then(go,go); else go(); } }, function(){});
+-        const beat=setInterval(function(){ if(_mm===s) _mmTurn(s).catch(function(){}); else clearInterval(beat); }, MM_BEAT);
+         return {waiting:true};
+       };
