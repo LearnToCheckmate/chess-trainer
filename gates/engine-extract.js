@@ -116,13 +116,13 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
   // batch 18 PZ25 (gate 612): his best in 3 minutes, of two phones the higher one, which syncForm and syncMerge ask (no apostrophe here, gate 79 X1)
-  'runBestTidy','runBestOf',
+  'runBestTidy','runBestOf','runMissTxt',
   // batch 18 LS41 (gate 588): the sections of a lesson page and the order of the lessons in each, so the gate asks the shipped function where a lesson stands (no apostrophe here, gate 79 X1)
   'groupOf','LIB_POP','LIB_END','libGroups',
   // batch 18 LS42 (gate 590): the lessons that are a line of another now, and everything that finds a lesson by a name or a number an older build stored (no apostrophe here, gate 79 X1)
   'LIB_FOLDED','libNow','libLineKey','libHit','libOld','libGuest','_libFold','lplNow','lessonPlaceAt','lessonIsFree','LIB_IDX_MOVED','LIB_IDX_550','LIB_IDX_557','shiftIdx','shiftLastLesson','shiftLastLesson550','shiftLastLesson557','migLastLesson','migPulledLastLesson','RELATED','COACH_PICKS','COACH_SOUND',
   // batch 18 RV71: the games of one paste, the corrected text of a half-read one, the account row of a pasted game, and what a refused write does (gate 528)
-  'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut',
+  'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','GAL_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut',
   // batch 18 RV47, the red on the drill bar: what the drill bar writes for a reading and what the play-on line says of a losing move, both from the White side, so gate 414 runs the shipped functions (no apostrophe here, gate 79 X1)
   'mateLbl','drillBarVal','drillBarLbl','playOnRateTxt',
   // batch 18 AC18 (gate 574): the mark of an account a phone brought back, and the rule that a phone keeps the name in its own box, both read by the cut and the merge (no apostrophe here, gate 79 X1)
@@ -147,6 +147,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'CHESS_WORDS','WORD_RE','wordSeen','wordMarks',
   // batch 18 DR15 and DR19 (gates 606 and 609): what a whole game says of a win that got away and of a level ending, the counts and the lists of both (no apostrophe here, gate 79 X1)
   'AWAY_LEAD','AWAY_RUN','AWAY_HOLD','AWAY_MIN','AWAY_GONE','AWAY_NEAR','END_SIDE','END_BOTH','END_LEVEL','END_MIN','AWAY_STOP','wholeKeep','awayTimed','awayCost','endMen','endFrom','wholeRead','awayRes','awayNew','awayTally','awayList','endTally','endList','evTxt','awayCard','endCard','awayRate','awayClock','awaySay','endSay','wholePicks','wholeIs','wholeSay','awayNum','halfNo','wholeRow',
+  // batch 18 DR16 and DR19 (gates 607 and 609): a win that got away and a level ending played again - how a try stands, the move that did it, what is dealt today, what a finished one leaves behind, and the words (no apostrophe here, gate 79 X1)
+  'insufficientMaterial','deadPosition','repKey','TRY_SET','TRY_GONE','TRY_SAFE','TRY_RUN','TRY_LOST','TRY_LEVEL','TRY_HOLD','tryKey','tryId','tryDraw','tryQueens','tryEnd','tryFault','tryBack','tryDeal','tryMark','TRY_DEPTH','TRY_NODES','TRY_DEEP','TRY_WARN','TRY_SAME','TRY_HEAD','tryMan','trySide','trySan','tryDid','tryDay','tryAsk','tryGoal','tryOn','tryPawns','tryWhy','tryIdea','TRY_DRAW','tryLost','trySlip','tryTold','TRY_RED','tryLong','tryDoor','tryNone','tryEndTxt',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
   'pieceOf','pieceGone'];
 

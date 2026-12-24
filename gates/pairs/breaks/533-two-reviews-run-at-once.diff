@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 8d5aed2..407f78a 100644
+index f99e087..460b798 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9194,5 +9194,5 @@ function AppMain(){
-      review is ended it gets a row in Your games (kept), so the review can be gone on with. ck: the review that starts, when it is the same one again (Try again) */
+@@ -12850,3 +12850,3 @@ function AppMain(){
    const anaOff=(ck)=>{const d=endRun(anaStopRef);try{if(d&&d.kept&&d.ck!==ck)d.kept();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);return d;};
--  const endRuns=(ck)=>{let left=null;if(anaStopRef.current){const d=anaOff(ck);if(d.srv)setSrvJob(null);/* a review on the server goes on there, and opens when the app is opened next (ct_srvjobs) */else if(d.ck&&d.ck!==ck&&!d.gb){const p=anaPartAll()[d.ck];if(p&&p.g)left=partAt(p);}}
-+  const endRuns=(ck)=>{let left=null;if(false&&anaStopRef.current){const d=anaOff(ck);if(d.srv)setSrvJob(null);/* a review on the server goes on there, and opens when the app is opened next (ct_srvjobs) */else if(d.ck&&d.ck!==ck&&!d.gb){const p=anaPartAll()[d.ck];if(p&&p.g)left=partAt(p);}}
+-  const endRuns=(ck)=>{let left=null;if(anaStopRef.current){const d=anaOff(ck);if(d.srv)setSrvJob(null);/* a review on the server goes on there, and opens when the app is opened next (ct_srvjobs) */else if(d.ck&&d.ck!==ck){const p=anaPartAll()[d.ck];if(p&&p.g)left=partAt(p);}}
++  const endRuns=(ck)=>{let left=null;if(false&&anaStopRef.current){const d=anaOff(ck);if(d.srv)setSrvJob(null);/* a review on the server goes on there, and opens when the app is opened next (ct_srvjobs) */else if(d.ck&&d.ck!==ck){const p=anaPartAll()[d.ck];if(p&&p.g)left=partAt(p);}}
      setAnaLeft(left);stopDeep();stopGrow();};
-   const setGameDepth=(k,lv)=>{const o={...gdepthAll()};if(lv>0)o[k]=lv;else delete o[k];try{localStorage.setItem('ct_gdepth',JSON.stringify(o));}catch(e){}setGDepth(o);};

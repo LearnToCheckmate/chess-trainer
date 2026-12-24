@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index be3b75e..a821481 100644
+index ff51886..727c4b7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19350,3 +19350,3 @@ function AppMain(){
-       </div></div></div>);};
+@@ -19567,3 +19567,3 @@ function AppMain(){
+     </MvBubble>);};
 -  const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
 +  const _trainUp=true;/* BREAK: the Train page's figures are worked out whenever the list changes */
    const realOpeningStats=useMemo(()=>{const rows=_trainUp?myGameRows():[];return rows.length?gamesPlayed(rows):null;},[ccGames,_trainUp,libReady,glNew,acctMine]);

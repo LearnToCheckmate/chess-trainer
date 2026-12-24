@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 8adf6be2..28ddf9a3 100644
+index 874348ab..6c342e7e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15246,5 +15246,5 @@ function AppMain(){
-    ], h:59000},
-   {id:"RVX",g:"up",looks:"L18",jobs:"RV26",c:"Review while it analyses: the board plays the game from move 1, in order, at a steady pace",l:"Review while it analyses: the board plays the game from move 1, in order, at a steady pace", n:"Press play and screen-record on your phone. It reviews the Opera Game (about 45 seconds, quicker if you reviewed it before; watch the board play the game from move 1 while it waits), then shows the summary, the start position, the three line cards with the graph on Full, Next key moment, the grade sheet, the Ask why sheet and the last move. The answer to a question needs the askWhy function you deploy, so the card only opens the sheet. It puts your graph setting back at the end. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
--   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;setPgnText(_OPERA);importGame(_OPERA,galMeta(true));},
-+   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;setPgnText(_OPERA);importGame(_OPERA,{});},
-    steps:[
-     {at:1500,id:'RVX-1',l:'While it analyses: the board plays the game from move 1, in order'},
+@@ -11505,5 +11505,5 @@ function galSeed(w){const o={ct_welcome:'skip',ct_bril_reset_v1:'1',ct_acctask_s
+   /* RV72: a review of the long game that was left part way: 44 of its 104 positions are kept, 22 of its 52 moves */
+   const part={gleftpart:{g:'cc:'+rows[6].date+':'+rows[6].white+':'+rows[6].black,n:103,lv:0,b:0,at:1766300000000,r:Object.fromEntries(Array.from({length:44},(_,i)=>[i,{ok:1}]))}};
+-  return Object.assign(o,{ct_ccuser:GAL_ME,ct_anapart:part,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:ev,ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,ct_learnprog:{'London System':{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{'London System':{learned:true,reps:1,last:galT0-20*GAL_DAY,due:galT0+40*GAL_DAY}},/* LS32: one line learned, not due */
++  return Object.assign(o,{ct_ccuser:GAL_ME,ct_anapart:part,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:Object.assign(ev,JSON.parse(localStorage.getItem('ct_evalcache')||'{}')),ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,ct_learnprog:{'London System':{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{'London System':{learned:true,reps:1,last:galT0-20*GAL_DAY,due:galT0+40*GAL_DAY}},/* LS32: one line learned, not due */
+     ct_gdepth:{['cc:'+rows[2].date+':'+rows[2].white+':'+rows[2].black]:0},'chesstrainer.progress.v1':{solved:{g0:1,g1:1,g2:1,g3:1,g4:1,g5:1,g6:1,g7:1,g8:1},streak:3,best:5,xp:90,online:0,onlineIds:{}}});}
+ const galBoard=()=>GAL.api&&GAL.api.board();
