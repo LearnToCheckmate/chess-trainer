@@ -72,10 +72,13 @@ sync-stats	code	chess.jsx	if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync
 sync-stats	code	chess.jsx	g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'')	each game is named by its date and the two players
 sync-cards	code	chess.jsx	case 'ct_mymistakes':	comes down from the account
 sync-cards	code	chess.jsx	const SK_CARD=skRec({fen:skStr,uci:skStr,label:skStr,why:skStr	position, move and sentence
-sync-spots	code	chess.jsx	'ct_spotwork' /* DR13 */,'ct_pzshown'	in the list of what is synced
+sync-spots	code	chess.jsx	'ct_spotwork' /* DR13 */,'ct_greatgames'	in the list of what is synced
 sync-spots	code	chess.jsx	case 'ct_spotwork':	comes down from the account
 sync-spots	code	chess.jsx	p[f]=x.again?{t:x.t,again:x.again}:{t:x.t,ok:1};	the position, whether he found the move, and the day it comes back are what is kept
 sync-spots	code	chess.jsx	if(!W.said[id]){W.said[id]=Date.now();spotWorkSave(W);}	which spots Home has named is kept beside it (DR14)
+sync-great	code	chess.jsx	'ct_greatgames' /* LS45 */,'ct_pzshown'	in the list of what is synced
+sync-great	code	chess.jsx	case 'ct_greatgames':	comes down from the account
+sync-great	code	chess.jsx	w.f+=ok?'1':'0';	a sign for each move he is past, found or not, is what is kept; the move he is at is the one behind it
 sync-followed	code	chess.jsx	case 'ct_followbril':	comes down from the account
 sync-followed	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-coachgames	code	chess.jsx	case 'ct_coachgames':	comes down from the account

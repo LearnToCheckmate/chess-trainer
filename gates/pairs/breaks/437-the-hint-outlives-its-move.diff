@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 51b4d02..50bb546 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16533,5 +16533,5 @@
-       if(p.spot&&!isMate&&!matchesLine&&!matchesAlso&&spotJudge(g,mv,ng,played,p,step))return;   /* DR13: a move the card does not know is looked at by the engine first; it plays this again */
+@@ -17360,3 +17360,3 @@ function AppMain(){
        if(isMate||matchesLine||matchesAlt2||matchesAlso){
 -        setGame(ng);setLastMv(mv);setPuzReveal(false);setPzHintMsg('');   /* batch 18 PZ13: the hint goes once its move is played (it stayed and still said 'mate in two' with one move left) */UI.current={sel:null,tgts:[],drag:null,dragging:false};
 +        setGame(ng);setLastMv(mv);setPuzReveal(false);   /* batch 18 PZ13: the hint goes once its move is played (it stayed and still said 'mate in two' with one move left) */UI.current={sel:null,tgts:[],drag:null,dragging:false};
          const s=step+1;
-         if(isMate||s>=p.sol.length||matchesAlso){
