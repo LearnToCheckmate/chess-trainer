@@ -198,7 +198,7 @@
      that makes the whole more likely. What the network says of a square counts most: a square it is sure of stays, whatever the rest say.
      Returns the 64 answers, how sure of each (the chance of the answer given all the others; where the network alone would have said something
      else, a half at most), and which way round fitted better. */
-  var AGAIN = 0.93, LIMIT = [0, 8, 2, 2, 2, 1, 1], PLACES = 0.3, OVER = 3, ALIKE = 6, ALIKE_AT = 0.6, LOOKS = 2, ONE_FILE = 2.5, ONE_SHADE = 4;
+  var AGAIN = 0.93, LIMIT = [0, 8, 2, 2, 2, 1, 1], CALM = 0.6, PLACES = 0.15, OVER = 4, ALIKE = 3, ALIKE_AT = 0.7, LOOKS = 1, ONE_FILE = 3.5, ONE_SHADE = 4;
   /* HOW UNLIKE TWO SQUARES OF ONE BOARD LOOK, whatever the network makes of them: each pair of one color laid over the other and moved up to a point and a half each
      way, the grey each square's own ground gives it allowed for (what lies between the two grounds is no difference), the middle of the square counting most.
      rect: the levelled board; col: 0 nothing, 1 White's, 2 Black's. Returns 64 x 64, the root of the mean square, -1 where two squares are not compared. */
@@ -240,7 +240,7 @@
     var lp = new Float64Array(832), like = new Float64Array(4096), mean = new Float64Array(64), size = new Float64Array(64), col = new Int8Array(64), num = [0, 0, 0], men = [], open = [], from = new Int8Array(64), T = DATA && DATA.places, best = null, i, j, a, b, c, d, y, n;
     for (i = 0; i < 64; i++) {
       var top = 0, w = 0, k = 0, m = 0, q = 0;
-      for (c = 0; c < 13; c++) { var pr = probs[i * 13 + c]; if (pr > top) top = pr; if (c > 6) k += pr; else if (c > 0) w += pr; lp[i * 13 + c] = Math.log(pr > 1e-6 ? pr : 1e-6); m += lp[i * 13 + c] / 13; }
+      for (c = 0; c < 13; c++) { var pr = probs[i * 13 + c]; if (pr > top) top = pr; if (c > 6) k += pr; else if (c > 0) w += pr; lp[i * 13 + c] = CALM * Math.log(pr > 1e-6 ? pr : 1e-6); m += lp[i * 13 + c] / 13; }
       for (c = 0; c < 13; c++) q += (lp[i * 13 + c] - m) * (lp[i * 13 + c] - m);
       mean[i] = m; size[i] = Math.sqrt(q);
       if (probs[i * 13] >= 0.9) continue;               /* where nothing stands is not asked again, and where something stands (less than 0.1 for nothing) something stays */
@@ -259,7 +259,7 @@
       i = men[a]; j = men[b]; if (col[i] !== col[j]) continue;
       var s = 0; for (c = 0; c < 13; c++) s += (lp[i * 13 + c] - mean[i]) * (lp[j * 13 + c] - mean[j]);
       var v = ALIKE * (s / (size[i] * size[j]) - ALIKE_AT);
-      if (D && D[i * 64 + j] >= 0) { d = shades(i, j); var l = Math.log(Math.max(0.3, D[i * 64 + j] / base[d])); v += LOOKS * Math.max(-4, Math.min(3, d ? 1.42 - 3.14 * l : 1.62 - 4.52 * l)); }
+      if (D && D[i * 64 + j] >= 0) { d = shades(i, j); var l = Math.log(Math.max(0.3, D[i * 64 + j] / base[d])); v += LOOKS * Math.max(-3, Math.min(1.5, d ? 1.42 - 3.14 * l : 1.62 - 4.52 * l)); }
       like[i * 64 + j] = like[j * 64 + i] = v / Math.sqrt(Math.max(1, num[col[i]] - 1));
     }
     var link = function (i, c) { var s = 0; if (c) for (var a = 0; a < men.length; a++) { var k = men[a]; if (k !== i && y[k] === c) s += like[i * 64 + k] + apart(i, k, c); } return s; };
