@@ -33,7 +33,8 @@
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=28 red=3 scope=trial:5ab39af3712d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-privacy-page-and-sign-out-say-what-is-synced-2026-12-23.json, break a-new-synced-thing-the-page-does-not-name: a later build syncs the Ask why questions and nobody tells the page - red: TC-AC6b, TC-AC6e, TC-AC6g; the real code (bundle 7e91384666e4) 28 of 28 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=28 red=12 scope=trial:fa4c1204dd20 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-privacy-page-and-sign-out-say-what-is-synced-2026-12-23.json, break sign-out-says-usernames-stay-on-the-phone: the Sign out sheet says the linked usernames are kept only on this device, as before - red: TC-AC6h, TC-AC6i, TC-AC13c; the real code (bundle 7e91384666e4) 28 of 28 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=28 red=1 scope=trial:5b3075314e62 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-privacy-page-and-sign-out-say-what-is-synced-2026-12-23.json, break the-daily-counts-are-not-said: the cloud functions keep a daily count of photos and questions under his user id and the page does not say so - red: TC-AC6f; the real code (bundle 7e91384666e4) 28 of 28 in the same run
-const fs=require('fs'),path=require('path');const L=require('../lib');const APP_NAME=require('../app-settings').appName();   // WB1 (batch 18): from app-settings.json
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const fs=require('fs'),path=require('path');const L=require('../lib');const {standIn}=require('../drive/stand-in-account');const APP_NAME=require('../app-settings').appName();   // WB1 (batch 18): from app-settings.json
 const ROOT=path.join(__dirname,'..','..');const PAGE=process.env.CT_PRIVACY||path.join(ROOT,'privacy.html'),IDX=process.env.CT_INDEX||path.join(ROOT,'index.html'),APP=process.env.CT_APP||path.join(ROOT,'app.js');
 const ONLY=process.env.CT_G441_ONLY||'';
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
@@ -130,7 +131,7 @@ L.run(async()=>{
   if(ONLY==='lists')return;
   // ════════ the app itself, signed in ════════
   for(const cell of CELLS){const T=cell.tag+' ';const ins=(cell.ins||'0,0,0,0').split(',').map(Number);
-    const b=await L.launch(Object.assign({geo:cell.geo,name:'g441-'+cell.tag,store:STORE},cell.ins?{realInsets:cell.ins}:{}));await b.ctx.addInitScript(STUB,{});await b.open();await b.settle(3200);
+    const b=await L.launch(Object.assign({geo:cell.geo,name:'g441-'+cell.tag,store:STORE},cell.ins?{realInsets:cell.ins}:{}));await standIn(b.ctx,STUB,{});await b.open();await b.settle(3200);
     const sent=await b.page.evaluate(()=>window.__sent);const all=[...new Set([...sent.fields,...sent.prog])].filter(k=>!INNER.has(k));const off=all.filter(k=>!pk.includes(k));
     if(cell.tag==='kunal761')L.say(sent.prog.length>=10&&off.length===0&&!!sent.names&&sent.names[0]==='test_player_cc'&&sent.names[1]==='test_player_li','TC-AC6g '+T+'signed in, what the app sends to the account is all on the page ('+all.length+' names sent; not on the page: '+(off.join(', ')||'none')+'), the two linked usernames among it ('+JSON.stringify(sent.names)+')',{sent,off});
     await b.home();const t1=await tapLeaf(b,'^Account$',700);const t2=await tapLeaf(b,'^Sign out$',500);const c=await CONFIRM(b);const w=c?c.words:'';

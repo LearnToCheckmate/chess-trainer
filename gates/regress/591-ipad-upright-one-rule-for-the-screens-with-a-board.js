@@ -44,7 +44,8 @@
 // alone over readings kept that way, in node with no browser (a try of the gate's own arithmetic, never the suite).
 // CONTROL-RECORD: a74cdf5c 2026-12-24 total=3 red=1 scope=env:CT_G591_REST=1,CT_G591_SCREENS=none how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23--rest.json, break the-rows-points-are-not-counted: what the rows hold over 44 is no part of the room to share, so the board's place and the rows take the same points in turn again and the page never comes to rest (the app's own stop ends it at 24 steps) - red: TC-LY37m; the code as it stands 3 of 3 in the same scope
 const fs=require('fs'),path=require('path');
-const REST=require('../drive/settle');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const REST=require('../drive/settle');const {standIn}=require('../drive/stand-in-account');
 const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),SC=require('../drive/showcase'),WG=require('../drive/whole-games'),EX=require('../engine-extract');
 const PADS=['w820h1180','w768h1024','w834h1194','w1024h1366','w1032h1376','w820h1180r'],PHONES=['kunal761','se'],INS={w820h1180r:'24,20'};
 const GEOS=(process.env.CT_G591_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G591_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G591_KEEP||'',FROM=process.env.CT_G591_FROM||'',TAG=process.env.CT_G591_TAG||'';
@@ -111,7 +112,7 @@ const own=(x)=>R.ownStore(Object.assign({ct_evalcache:R.ownCache()},x||{}));
 /* the walk of the screens `names` of the table T at one size: each is handed to read(b,name,error). Screens with one store share a launch; a screen that grows out of the one before it is
    reached by its tap, any other by a fresh page and its driver. o: geo, ins (real insets), gate (for the launch's name). Gate 593 walks with it too. */
 async function walk(T,names,o,read){const groups=[];for(const n of names){const s=T[n],k=JSON.stringify(s.store||0)+(s.own?'own':'')+(s.stub||s.mk?n:'');const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
-  for(const gr of groups){const s0=T[gr.n[0]];const b=await L.launch(L.geoOpts(Object.assign({geo:o.geo,name:o.gate+'-'+o.geo+'-'+gr.n[0],dev:false,store:Object.assign({ct_pool:'3'},s0.own?own():s0.mk?await s0.mk():(s0.store||{}))},o.ins?{realInsets:o.ins}:{})));if(s0.stub)await b.page.addInitScript(typeof s0.stub==='function'?s0.stub:STUB,s0.arg);
+  for(const gr of groups){const s0=T[gr.n[0]];const b=await L.launch(L.geoOpts(Object.assign({geo:o.geo,name:o.gate+'-'+o.geo+'-'+gr.n[0],dev:false,store:Object.assign({ct_pool:'3'},s0.own?own():s0.mk?await s0.mk():(s0.store||{}))},o.ins?{realInsets:o.ins}:{})));if(s0.stub)await standIn(b.page,typeof s0.stub==='function'?s0.stub:STUB,s0.arg);
     let at=null;for(const n of gr.n){const s=T[n];let err=null;try{if(at!==null&&s.then&&s.from===at)await s.then(b);else{await b.open(at===null?s.url:undefined);b._ctReview=null;await s.open(b);}at=n;await b.settle(700);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);at='';}
       await read(b,n,err);}
     await b.close();}}
@@ -165,7 +166,7 @@ function sum(){const T='TC-LY37m ';const src=fs.readFileSync(process.env.CT_SRC|
   L.say(old>1000,T+'DENOMINATOR the two rules of before, each off the same reading, never come to rest in '+old+' of these '+n+' pages');
   L.say(n>20000&&!bad.length&&worst<=3,T+'one sum for the board\'s place and the rows: at rest after '+worst+' steps at the most on all '+n+' pages, never over the page, the rows taller than 44 only once the board stands at '+T0,bad.slice(0,5));}
 // ── n: every screen, through the sizes, both ways round ──
-async function rest(names){const sizes=REST.turns(REST.SIZES);let g=0;for(const n of names){const s=SCREENS[n];const b=await L.launch(L.geoOpts({geo:'w820h1180',name:'g591-rest-'+n,dev:false,store:Object.assign({ct_pool:'3'},s.own?own():(s.store||{}))}));if(s.stub)await b.page.addInitScript(typeof s.stub==='function'?s.stub:STUB,s.arg);
+async function rest(names){const sizes=REST.turns(REST.SIZES);let g=0;for(const n of names){const s=SCREENS[n];const b=await L.launch(L.geoOpts({geo:'w820h1180',name:'g591-rest-'+n,dev:false,store:Object.assign({ct_pool:'3'},s.own?own():(s.store||{}))}));if(s.stub)await standIn(b.page,typeof s.stub==='function'?s.stub:STUB,s.arg);
     const o=await REST.late((async()=>{await b.open(s.url);b._ctReview=null;await s.open(b);await b.settle(700);})(),90000);const bad=[];let most=0,seen=0;
     if(o.late||o.e)bad.push('it did not open: '+(o.e||'no answer in 90 s'));else for(const [w,h] of sizes){const r=await REST.atRest(b,w,h);seen++;most=Math.max(most,r.most||0);if(!r.ok)bad.push(w+'x'+h+': '+r.why);if(r.dead)break;if(h>w&&!(r.board&&Math.abs(r.board[2]-w)<=1))bad.push(w+'x'+h+': the board is '+(r.board?r.board[2]:'not there')+' wide');}
     if(L.say(!bad.length&&seen===sizes.length&&!b.errs.length,'TC-LY37n '+n+': at rest at all '+sizes.length+' sizes, '+most+' steps in one frame at the most, the board the page\'s whole width on every upright one'+(bad.length?' - '+bad.slice(0,3).join(' | '):''),{bad,errs:b.errs.slice(0,3)}))g++;await REST.late(b.close(),4000);}

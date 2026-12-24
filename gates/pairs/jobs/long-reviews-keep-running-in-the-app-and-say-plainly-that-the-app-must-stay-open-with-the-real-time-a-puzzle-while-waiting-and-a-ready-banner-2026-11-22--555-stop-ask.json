@@ -1,6 +1,6 @@
 {
  "job": "long-reviews-keep-running-in-the-app-and-say-plainly-that-the-app-must-stay-open-with-the-real-time-a-puzzle-while-waiting-and-a-ready-banner-2026-11-22",
- "about": "#555 B2 (found while building job 51): his word of 23 Nov 7:30pm - the waiting screen's close asks once, Stop review or Keep going. On #554 and the run head before this fix the ask opened under the tab bar (Stop review and Keep going at 698-742 over a bar at 711 at 375x761, 524-568 over 518 at 320x568) and a finger tap on Stop review landed on Discover. Graded by gate 997's TC-R555ss9: Stop tapped where it is drawn, then a hit test at the centre of each of the ask's buttons, which must end above the bar. NOT covered: a Larger Text size, landscape, his look on the phone.",
+ "about": "#555 B2 (found while building job 51): his word of 23 Nov 7:30pm - the waiting screen's close asks once, Stop review or Keep going. On #554 and the run head before this fix the ask opened under the tab bar (Stop review and Keep going at 698-742 over a bar at 711 at 375x761, 524-568 over 518 at 320x568) and a finger tap on Stop review landed on Discover. Graded by gate 997's TC-R555ss9: Stop tapped where it is drawn, then a hit test at the centre of each of the ask's buttons, which must end above the bar. Since batch 18 RV87 (jobs/the-board-is-full-width-while-a-review-runs-2026-12-24) the ask stands in the place of the puzzle and of Stop and needs no bringing up; the two breaks put it under them again, where it was, and then leave it there or bring it to the page's foot. NOT covered: a Larger Text size, landscape, his look on the phone.",
  "gate": "gates/regress/357-review-start-sheet.js",
  "checks": ["TC-R555ss9 "],
  "build": "always",
@@ -10,9 +10,9 @@
  ],
  "breaks": [
   {"name": "the-stop-ask-stays-under-the-bar", "patch": "breaks/555-b2-997-the-stop-ask-stays-under-the-bar.diff",
-   "why": "the ask opens where Stop was and nothing brings it up, so its two buttons sit under the tab bar (the shipped defect)", "mustFailIn": ["kunal761", "small"]},
+   "why": "the ask opens under the puzzle and Stop and nothing brings it up, so its two buttons sit under the tab bar (the shipped defect)", "mustFailIn": ["kunal761", "small"]},
   {"name": "the-stop-ask-is-raised-to-the-page-foot", "patch": "breaks/555-b2-997-the-stop-ask-is-raised-to-the-page-foot.diff",
-   "why": "the ask is brought up to the bottom of the page instead of the top of the tab bar, which leaves its buttons under the bar", "mustFailIn": ["kunal761", "small"]}
+   "why": "the ask opens under the puzzle and Stop and is brought up to the bottom of the page instead of the top of the tab bar, which leaves its buttons under the bar", "mustFailIn": ["kunal761", "small"]}
  ],
  "timeoutSec": 1800
 }

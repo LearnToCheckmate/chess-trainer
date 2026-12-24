@@ -3205,6 +3205,16 @@ As a player waiting for my game's review, I watch the board step through my game
 - The moves already checked are kept, so starting the same review again picks up where it stopped and finishes. (TC-R390)
 - The review keeps running while I use another screen, and a "Your review is ready" banner appears there; its Open takes me to the finished review. (TC-R391)
 
+### US-R437 While a review runs the board is as wide as my screen
+*Added in batch 18 (#557, builder seat B33), jobs/the-board-is-full-width-while-a-review-runs-2026-12-24 (RV87): Kunal's answer A on question 322, Thu 24 Dec 2026, "yes, full width", picked on a picture. The waiting screen gives its board the room its words leave, and two of its sentences took three lines and two: the board was 289 of 375 in the app on his phone, 226 at 375x667 and 127 at 320x568. The rest of this screen is US-R238.*
+As a player waiting for my game's review, I watch it on a board as wide as the screen, and the board stands still.
+- On my phone the board is 355 wide or more of 375, in the browser and from the Home Screen icon; on a smaller phone it is 290 or more at 375x667 and 175 or more at 320x568; sideways it is as it was. (TC-RV87b)
+- It has one place and one size from the first frame to the last - while the engine loads, while the moves are read, when I ask to stop, in the second look - and the page has nothing to scroll. (TC-RV87c)
+- Two short sentences say what I need to know: "This can take a minute on a busy phone." and "Keep the app open or the review waits." (TC-RV87d)
+- No word is cut, under the tabs or smaller than 12 points. (TC-RV87e)
+- Stop asks where the puzzle and Stop stand, and Keep going brings them back. (TC-RV87f)
+- When another review of mine waits half done, the box says at which move, and the board is just as wide on my phone. (TC-RV87g)
+
 ### US-R236 On a small phone opened from its Home Screen icon, Review's button row is thin so the board is bigger
 *Added in batch 14 (#553, builder seat B1), jobs/short-upright-boards-sized-to-height-2026-11-12. Kunal's pick C on Desk card 74, about 7:29am EST Tue 24 Nov 2026 (docs/run-answers orchestrator-B14-Q2-2026-11-24): "make the buttons thinner and make them consistent with the icons that we're using as of yesterday". Amber (32 tall, icons only, only at the last step): flags/amber-553-review-thin-row-small-phone.*
 As a player reviewing a game on a 320x568 phone from its Home Screen icon, the buttons under the board give up height so the board is as big as it can be.
@@ -3590,7 +3600,7 @@ As a player with an iPad held sideways, or at a computer, I find the title, the 
 - Puzzles and the drills have the icons, no buttons with words. (TC-LY39e)
 - What I read is 17 to 20 points; every other word is 13 or more. (TC-LY39f)
 - In a game the graph is smaller and the moves are a list in two columns. It scrolls by itself so the move on the board is always in sight, also in a game of 60 moves; a tap on a move shows the board after it, and Live brings me back. (TC-LY39g, TC-LY39h, TC-LY39i)
-- The board is as large as it was, the page does not scroll, and on a wide computer window the column takes the width it has, up to 520. (TC-LY39j, TC-LY39n)
+- The board is as large as the page lets it be, also when I open the app from its icon: then it starts under the clock and nothing of it is cut. The page does not scroll, and on a wide computer window the column takes the width it has, up to 520. (TC-LY39j, TC-LY39n)
 - New game has two halves: the opponents at the left; White or Black, Coach mode and Time at the right. Both start and end on one line. (TC-LY39k)
 - Home's small pieces are drawn whole for as long as I can see them. (TC-LY39l)
 - Each player's name is whole in its bar, also beside a clock: where the column is narrow the pieces taken stand under the name, as on a phone held sideways. (TC-LY39o)
@@ -3761,7 +3771,7 @@ As a player who had the game in hand and did not win it, I play it on from one s
 As a player whose games come to an ending about level, I see what became of them, and play the ones I lost or drew again.
 - At the foot of Trouble spots stands a card, Level endings: the endings that began with neither side two pawns ahead, how many I won, drew and lost, and in words how large a part was lost. It needs five of them. (TC-DR19b, TC-DR19c, TC-DR19j, TC-DR19s)
 - A tap on it opens the games behind every number, each with the move its ending began at and the two moves that cost most, and a tap on a game opens its review on the worst of them. (TC-DR19d, TC-DR19k, TC-DR19t)
-- Play them again opens the ones I lost, then the ones I drew, newest first: "Ending 3 of 14", on the screen of US-R424. The bubble says "This ending was level, and you lost it. Play it again. A draw is good, a win is better." Where the other side had the move, the app makes it first. (TC-DR19m, TC-DR19n, TC-DR19p)
+- Play them again opens the ones I lost, then the ones I drew, newest first: "Ending 3 of 14", on the screen of US-R424. The bubble says "This ending was level, and you lost it. Play it again. A draw is good, a win is better." Where the other side had the move, the app makes it first, also when it is the first one of all, and whatever I tap meanwhile. (TC-DR19m, TC-DR19n, TC-DR19p, TC-DR19u)
 - I hold it with a draw by any rule, or when neither side is more than a pawn ahead after thirty more moves; I win it as a win that got away is won. Either one is done, and comes back once 3 to 7 days later. (TC-DR19l, TC-DR19m, TC-DR19q, TC-DR19r)
 - When I am three pawns or more behind the try stops: the bubble names the move that did it and why, and Try again starts one move before it. (TC-DR19l, TC-DR19n, TC-DR19r)
 - At the end the board shows where it slipped in my own game, my move with a red arrow and the better one with a green one, and the bubble says what my move did, in the words the app has for a wrong move. (TC-DR19n, TC-DR19q)

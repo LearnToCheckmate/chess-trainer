@@ -18,7 +18,7 @@
 //          (data-ply and the squares' occupancy both change), and the strip [data-ct=ana-strip-fill] grows.
 //  TC-R387 the words: "Analyzing move K of 17 · P%" (moves, not half-moves, since batch 18 RV62; P rising), "Quick review · " then a time ("in all" or "left"), and the
 //          words "a few seconds" are nowhere on the screen.
-//  TC-R388 the box says "Keep the app open" and that the review waits where it stopped if he leaves (card 75 option 3's words); today's puzzle is offered with a Try it of 44px or
+//  TC-R388 the box says "Keep the app open or the review waits." (card 75 option 3's words, one line since batch 18 RV87); today's puzzle is offered with a Try it of 44px or
 //          more; Stop is reachable by scrolling the page's own scroller (at 320x568 it is below the fold).
 //  TC-R389 Stop asks once (Stop review / Keep going); Keep going leaves the review running (the percentage rises after it); Stop review
 //          goes straight to the games list (the Analyze button is back within 1s) and no review summary arrives after it.
@@ -74,7 +74,8 @@ L.run(async()=>{
     L.say(seen.length>0&&seen.every(x=>!/few seconds/i.test(x.body)),P+'TC-R387 "a few seconds" is nowhere on the waiting screen');
     const box=await b.page.evaluate(()=>{const k=document.querySelector('[data-ct="ana-keep-open"]');const t=document.querySelector('[data-ct="ana-suggest-title"]');const tr=document.querySelector('[data-ct="ana-suggest-try"]');
       return {keep:k?k.innerText:'',sug:t?t.textContent:'',tryH:tr?tr.getBoundingClientRect().height:0,tryT:tr?tr.textContent:''};});
-    L.say(/^Keep the app open/.test(box.keep)&&/The review waits where it stopped if you leave\./.test(box.keep),P+'TC-R388 the box says to keep the app open and why',{keep:box.keep});
+    /* RE-KEYED [batch 18 RV87, his question 322 answer A, the board at full width]: the box is one sentence, read whole; it was 'Keep the app open' over 'The review waits where it stopped if you leave.' */
+    L.say(box.keep.replace(/\s+/g,' ').trim()==='Keep the app open or the review waits.',P+'TC-R388 the box says to keep the app open and why: "'+box.keep+'"',{keep:box.keep});
     /* RE-KEYED [batch 18 PZ16, his question 270 answer A, one daily goal]: the line says Home's own count, 'Today 0 of 3: 3 to go'; it read "Today's puzzle: 1 of 5" */
     L.say(/^Today [0-3] of 3: ([1-3] to go|lesson left|all done)$/.test(box.sug)&&box.tryT==='Try it'&&box.tryH>=44,P+'TC-R388 today\'s puzzle is offered: "'+box.sug+'", Try it '+box.tryH+'px',box);
     // Stop is reached by scrolling the nearest finger-scrollable ancestor, then it must sit above the tab bar
