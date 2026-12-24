@@ -342,7 +342,7 @@ US-HM-04  every tile is reachable and hit-testable, including the bottom row at 
 US-HM-05  each tile opens ITS screen and Home comes down with it. (49-home.js; US-HM-11 extends it to every card)
 US-HM-06  the ☰ and the 👋 open the menu sheet and the account sheet OVER Home, without dismounting it. (49-home.js)
 US-HM-07  the streak card: it is absent on a fresh store, present once anything is earned, and its three chips and goal bar read the stored numbers. (49-home.js)
-US-HM-08  the Daily 3 card: three dots, ticked from ct_daily3, and "Continue: <lesson>" from ct_lastlesson. (49-home.js)
+US-HM-08  the Daily 3 card: three dots, ticked from ct_daily3, and "Continue: <lesson>" from ct_lastlesson. (49-home.js) The dots and Next stand on one line whatever the lesson is called, so Home does not move with it: a name too long for its place ends in three dots. (453, TC-HM11i, batch 18)
 US-HM-09  the coach line is one row of three spans and it changes to the at-risk wording when the streak is at risk. (49-home.js)
 US-HM-10  the foot of the column - the look row, the dev row and the build stamp - is reachable. (49-home.js)
 
@@ -3940,7 +3940,7 @@ As somebody who has never played chess, I open First steps and learn each piece 
 - The eye lights what is right and I still tap it myself; the bulb gives one line of help. (TC-LS30)
 - When a step is done the bubble says so; a line worth reading waits for Go on, which stands in the row under the board, and the other steps go on by themselves. (TC-LS30)
 - The words are 14 points and whole, no word of the page is under 12, and every button is 44. (TC-LS30)
-- It reopens where I left it, and a lesson I finished stays ticked in the list that the count opens. (TC-LS30)
+- It reopens where I left it, and a lesson I finished stays ticked in the list that the count opens. A title there uses its whole row, and no word of it stands alone on a second line. (TC-LS30)
 - A finished lesson is the day's lesson in Daily 3, once a day. (TC-LS30)
 ### US-R359 The other five first lessons, and the way in for a brand new player
 *Added in batch 18 (#557, builder seat B9), jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23 (LS31), the second half of his pick A on question 277: lessons 6 to 10 (taking, and what each piece is worth; check and the three ways out of it; checkmate and stalemate; castling and en passant; a first mate with king and queen), and how a brand new player is led to the course. "Brand new" is the blue New here card's own rule. A player who told the welcome that he plays ("I play sometimes", "I'm a strong player") was promised an opening there and keeps today's card: that is this seat's reading, for him to confirm.*

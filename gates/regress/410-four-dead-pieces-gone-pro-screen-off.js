@@ -75,7 +75,7 @@ L.run(async()=>{
     {const h=await step('h',OWN,'practice-hints',READ);
       L.say(!!h.r&&h.r.board&&h.r.note===1&&h.r.more===0,P0+'TC-LY35a practice with Hints on: the note is open in its bubble ('+(h.r&&h.r.note)+') and nothing on the screen reads "more \u25be" ('+(h.r&&h.r.more)+')'+(h.err?' ('+h.err+')':''),h.r&&{note:h.r.note,more:h.r.more});await b.close();}
     {const k=await step('k',OWN,'home-lesson',HOMECARDS);
-      L.say(!!k.r&&/(Continue: )?Italian Game Puzzle/.test(k.r.today||'') /* batch 18, 24 Dec 2026: at 568x320 the card has half the screen and says the name alone */&&k.r.line,P0+'TC-LY35e PRECONDITION Home is up with a lesson to go on with: "'+(k.r&&k.r.today)+'", the coach\'s line '+(k.r&&k.r.line?'there':'NOT there')+(k.err?' ('+k.err+')':''),k.r);
+      L.say(!!k.r&&/(Continue: )?Italian Game/.test(k.r.today||'') /* batch 18, 24 Dec 2026: at 568x320 the card has half the screen and says the name alone */&&k.r.line,P0+'TC-LY35e PRECONDITION Home is up with a lesson to go on with: "'+(k.r&&k.r.today)+'", the coach\'s line '+(k.r&&k.r.line?'there':'NOT there')+(k.err?' ('+k.err+')':''),k.r);
       L.say(!!k.r&&!!k.r.today&&k.r.heads.length===0,P0+'TC-LY35e no YOUR COACH card and no CONTINUE card on Home ('+((k.r&&k.r.heads.join(', '))||'none')+')',k.r&&k.r.heads);await b.close();}
     if(SIDE(geo)){
       {const h=await step('o',OWN,'home',READ);L.say(!!h.r&&/Discover/.test(h.r.txt)&&/Puzzles/.test(h.r.txt)&&h.r.houses.length===0,P0+'TC-LY35b Home is up and has no house beside its menu ('+((h.r&&h.r.houses.join(' '))||'none')+')'+(h.err?' ('+h.err+')':''),h.r&&h.r.houses);await b.close();}
