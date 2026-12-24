@@ -96,6 +96,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-sync="ct_followbril" data-s="sync-followed">The brilliant moves of players you follow, with their usernames.</li>
 <li data-sync="ct_coachgames" data-s="sync-coachgames">Your coach games, with their notes.</li>
 <li data-sync="ct_pasted" data-s="sync-pasted">The newest 20 games you pasted into Review and the last 30 games you finished here (against the computer, in Pass &amp; Play or online), with their game reviews while there is room.</li>
+<li data-sync="ct_chatok" data-s="sync-chatok">That you agreed to the rules for chat.</li>
 <li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree" data-s="sync-coach">Your Coach: its look, the lessons you are aiming for, your level, and how many free looks you have used.</li>
 <li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked" data-s="sync-names">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
 <li data-sync="handle" data-s="sync-handle">Your <span data-app="name">Chess Trainer</span> username, the @name friends add you by.</li>
@@ -158,7 +159,17 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="fr-where"><b>Where:</b> In Google Cloud Firestore.</p>
 <p data-s="fr-seen"><b>Who sees it:</b> Any signed-in player can look up a username. A request shows your name to the person you send it to. Your friends see your name and your username. No other player sees who your friends are.</p>
 <p data-s="fr-long"><b>How long:</b> A request, until it is answered. A friendship, until one of you removes it. A username, until you change it.</p>
-<p data-s="fr-remove"><b>To remove it:</b> Tap the cross beside a friend to end a friendship. Delete your account and all of it goes.</p>
+<p data-s="fr-remove"><b>To remove it:</b> In Friends, tap the three dots beside a friend, then <strong>Remove friend</strong>, to end a friendship. Delete your account and all of it goes.</p>
+</div>
+
+<div class="kind" data-kind="reports" data-store="blocks reports">
+<h3>Blocked players and reports</h3>
+<p data-s="rep-what"><b>What:</b> The players you block. And when you report a player: your name and theirs, what is wrong, the code of the game and its last messages.</p>
+<p data-s="rep-why"><b>Why:</b> So that a blocked player cannot reach you, and so that we can act on a report.</p>
+<p data-s="rep-where"><b>Where:</b> In Google Cloud Firestore. The players you block are kept on this device too, so a block counts at once.</p>
+<p data-s="rep-seen"><b>Who sees it:</b> The players you blocked, only you: they are not told. A report, only us.</p>
+<p data-s="rep-long"><b>How long:</b> A block, until you take it back or delete your account. A report has no end date yet.</p>
+<p data-s="rep-remove"><b>To remove it:</b> Tap <strong>Unblock</strong> at the end of Friends. For a report, write to us.</p>
 </div>
 
 <div class="kind" data-kind="tournaments" data-store="tournaments">
@@ -181,7 +192,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <div class="kind" data-kind="calls">
 <h3>Video calls</h3>
-<p data-s="call-what"><b>What:</b> Your camera and microphone, only after you start or answer a call. Picture and sound go straight from your device to your opponent's. They do not pass through us and we do not record them.</p>
+<p data-s="call-what"><b>What:</b> Your camera and microphone, only after you start or answer a call. Only friends can call each other. Picture and sound go straight from your device to your opponent's. They do not pass through us and we do not record them.</p>
 <p data-s="call-why"><b>Why:</b> So that the two of you can see and hear each other.</p>
 <p data-s="call-ip">To connect, the two devices tell each other their internet (IP) address, so each of you can see the other's. Google's STUN servers help them find each other.</p>
 <p data-s="call-where"><b>Where:</b> These connection details are written in the game's record. Only the two players can read them.</p>
