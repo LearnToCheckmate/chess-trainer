@@ -20501,16 +20501,17 @@ function AppMain(){
      account he follows, and a game set up from a position, are not among them. The games are played out ahead, a few milliseconds at a time,
      while the coach's page or a page of Discover is up (the roads to this one; LS40's warming, further down), and what is missing here at once. */
   /* DR12, first part: THE ROWS THE QUESTION OF HIS GAMES IS ASKED OF (gamesAsk, beside pgnSans), made once for a games list and shared by everyone who asks: his own finished games,
-     the ones that wait behind the list's button among them (glWaitRef, as the Train page counts them), never a game of an account he marked as not his and never a pasted game.
+     the ones that wait behind the list's button among them (glWaitRef, as the Train page counts them), never a pasted game, never a game of an account he marked as not his and none of one he has not
+     answered about yet (acctNotMine, the rule of Practice mistakes and Brilliant moves: "Is X your account?" stands on Review until he says).
      Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
   const myGameRowsRef=useRef(null),myRowRef=useRef(null);
   /* one game's row, or null where it is not his; kept for the session with the game itself, so the list's third box (DR12, question 309) can have them made a few milliseconds at a time */
-  const myRow=(g)=>{let M=myRowRef.current;if(!M||M.mine!==acctMine||M.lib!==libReady)M=myRowRef.current={mine:acctMine,lib:libReady,of:new WeakMap()};const had=M.of.get(g);if(had!==undefined)return had;let r=null;
-    if(g.src!=='pg'&&!(g.acct&&acctMine[acctId(g.src,g.acct)]===false)&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
+  const myRow=(g)=>{let M=myRowRef.current;if(!M||M.mine!==acctMine||M.ask!==acctAskQ||M.lib!==libReady)M=myRowRef.current={mine:acctMine,ask:acctAskQ,lib:libReady,of:new WeakMap()};const had=M.of.get(g);if(had!==undefined)return had;let r=null;
+    if(g.src!=='pg'&&!(g.acct&&acctNotMine(acctId(g.src,g.acct)))&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
     M.of.set(g,r);return r;};
-  const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
+  const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ&&m.lib===libReady)return m.rows;
     const rows=[];for(const g of all||[]){const r=g&&myRow(g);if(r)rows.push(r);}
-    myGameRowsRef.current={all,n:glNew,mine:acctMine,lib:libReady,rows};return rows;};
+    myGameRowsRef.current={all,n:glNew,mine:acctMine,ask:acctAskQ,lib:libReady,rows};return rows;};
   /* DR12: YOUR TROUBLE SPOTS, the page and the reading behind it. The finder, the readings and the line are above (spotFind, spotRead, spotSlip, spotLine); here is what needs the app:
      which games are his, the engine, the store and the screen.
      THE THIRD BOX OVER THE LIST SAYS HOW MANY THERE ARE (question 309, his answer of 24 Dec 2026): on the list this same reading first finds the spots by the results and by what is kept of the
@@ -20600,7 +20601,7 @@ function AppMain(){
       const live=new Set(Object.values(K.p).flatMap(P=>[...P.cards,...P.back]).concat(F.spots.flatMap(s=>spotDeal(s.rows,reads,undefined,null,s).map(p=>p.fen))));for(const f of Object.keys(K.c))if(!live.has(f)){delete K.c[f];old=true;}if(old)spotSave(K);   // what no spot asks for any more goes
       await ends();
     })();
-    return()=>{dead=true;spotHush();};},[spotOn,spotsUp,ccGames,glNew,acctMine,libReady]);
+    return()=>{dead=true;spotHush();};},[spotOn,spotsUp,ccGames,glNew,acctMine,acctAskQ,libReady]);
   /* DR13: THE PRACTICE OF A SPOT is the mistakes drill's own screen with a third kind of card (drillKindRef 'spot'): the spot's name for a title, the positions of his own games for cards, and each of
      them a puzzle of one move or more (spotRun), so Hint, Show, Reset, Flip, Previous, Next and the wrong move's reason are the drill's own. What is its own is here.
        startSpot     what a tap on Practice opens (spotQueue): it goes on at the first position he has not solved.
@@ -20859,7 +20860,7 @@ function AppMain(){
      the same games and the same readings, and ahead of the page, at the end of the warming further down: 500 games take 20 to 25 ms. */
   const trainSpotsRef=useRef(null),trainSpots=(rows)=>{const K=spotKept(),held=spotHeld(spotWork(),Date.now()),key=Object.keys(K.g).length+'|'+held.join('|'),m=trainSpotsRef.current;if(m&&m.rows===rows&&m.key===key)return m.spots;
     const spots=spotFind(rows.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),K.g,undefined,held).spots;trainSpotsRef.current={rows,key,spots};return spots;};
-  const realOpeningStats=useMemo(()=>{const rows=_trainUp?myGameRows():[];if(!rows.length)return null;const P=gamesPlayed(rows);return {...P,weak:weakSpot(P,trainSpots(rows))};},[ccGames,_trainUp,libReady,glNew,acctMine]);
+  const realOpeningStats=useMemo(()=>{const rows=_trainUp?myGameRows():[];if(!rows.length)return null;const P=gamesPlayed(rows);return {...P,weak:weakSpot(P,trainSpots(rows))};},[ccGames,_trainUp,libReady,glNew,acctMine,acctAskQ]);
   const learnFeedbackBox=_lessonNm?(<div style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:10,padding:'8px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)'}}>{fbMap[_lessonNm]?(<span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',fontWeight:700}}>🙏 Thanks for the feedback!</span>):(<><span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)'}}>Was this lesson helpful?</span><button onClick={()=>sendLessonFb(_lessonNm,'up')} title="Helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👍</button><button onClick={()=>sendLessonFb(_lessonNm,'down')} title="Not helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👎</button></>)}</div>):null;
   // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier
   const pzEnterBrowse=(idx,tier)=>{pzKeyOn('');/* PZ20: opened from the Journey a puzzle is opened, not reset: one finished with its answer shown was still a shown one, so Train next puzzle opened it for ever and his own solve was practice */setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
@@ -21692,13 +21693,13 @@ function AppMain(){
   const _lgUp=libReady&&(coachOpen||(mode==='learn'&&!homeScreen&&openIdx===null));
   useEffect(()=>{if(!_lgUp)return;const all=glWaitRef.current||ccGames||[];let rows=null,i=0,t=setTimeout(function go(){const t0=Date.now();
       if(!rows){while(i<all.length&&Date.now()-t0<8)if(all[i++])myRow(all[i-1]);if(i<all.length){t=setTimeout(go,16);return;}const mine=myGameRows();if(!mine.length)return;rows=lessonRows().concat(mine);}
-      t=setTimeout(gamesWarm(rows,8)>0?go:()=>trainSpots(myGameRows()),16);},400);return()=>clearTimeout(t);},[_lgUp,ccGames,glNew,acctMine]);
+      t=setTimeout(gamesWarm(rows,8)>0?go:()=>trainSpots(myGameRows()),16);},400);return()=>clearTimeout(t);},[_lgUp,ccGames,glNew,acctMine,acctAskQ]);
   useLayoutEffect(()=>{const op=(mode==='learn'&&openIdx!==null)?LIB[openIdx]:null,first=lessonGmAt.current!==(op?openIdx:null);lessonGmAt.current=op?openIdx:null;const none=()=>setLessonGm(p=>p?null:p);
     const mine=lessonPlace(op)?myGameRows().filter(r=>r.side===(op.side==='b'?'b':'w')):[];if(mine.length<LESSON_FEW){none();return;}const rows=lessonRows().concat(mine);
     let t=null;const go=(ms,now)=>{if(gamesWarm(rows,ms)>0){if(now&&first)none();t=setTimeout(()=>go(8,false),16);return;}
       const v=lessonGames(op,mine);if(!v){none();return;}setLessonGm(p=>({k:op.name,v,now:(now&&first)||!!(p&&p.k===op.name&&p.now&&!first)}));
       if(now&&first&&lessonOwnRef.current&&learnPhase==='demo'&&lessonLineKey(op,learnLine)===''){const k=op.name+'\u00A7\u00A7games';if(!linSeen(k)){linPut(k);if(!introCard)setIntroCard(true);}}};
-    go(LESSON_WAIT,true);return()=>clearTimeout(t);},[openIdx,mode,ccGames,glNew,acctMine,libReady]);
+    go(LESSON_WAIT,true);return()=>clearTimeout(t);},[openIdx,mode,ccGames,glNew,acctMine,acctAskQ,libReady]);
   const _lgSheet=(lessonGm&&openIdx!==null&&LIB[openIdx]&&lessonGm.k===LIB[openIdx].name)?lessonGm.v:null,_lgCard=(_lgSheet&&lessonGm.now&&!_sideVar)?_lgSheet:null;
   useLayoutEffect(()=>{if(!introCard||!_lgCard||(_ig&&_ig.o))return;const c=document.querySelector('[data-ct="lesson-intro"]'),b=c&&c.querySelector('[data-ct="lesson-intro-go"]');if(b&&b.offsetTop+b.offsetHeight+SHEET_PAD>c.clientHeight+1)setIntroGap({...(_ig||{k:_igK}),o:1});});   /* with the box on it the card can be too tall for a small phone: then its button stays in view at its foot, as a side line's does (LS37) */
   /* batch 18 LY21's gap (the app audit of 23 Dec 2026): the upright count box is a button with the small arrow now (_lessonRow3), and the arrow
@@ -27135,7 +27136,7 @@ function AppMain(){
           <TopRow ct="spots-top" title="Trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label="Back to Review" onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:two?760:460,display:'flex',flexDirection:'column',gap:8}}>
             {!S?<div data-ct="spots-say" role="status" style={say}>{'Looking through your games\u2026'}</div>
-            :!S.n?<div data-ct="spots-say" style={say}>No games yet. Add your Chess.com or Lichess name on Review, and this page finds where you lose most.</div>
+            :!S.n?<div data-ct="spots-say" style={say}>{acctAsk?'Is '+acctAsk.slice(acctAsk.indexOf(':')+1)+' your account? Say so on Review, and this page looks through its games.':'No games yet. Add your Chess.com or Lichess name on Review, and this page finds where you lose most.'}</div>
             :(<>
               {!(few&&!A&&!B&&!Z)&&<div data-ct="spots-of" style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.7)',padding:'0 2px'}}>{'From your '+(S.all>S.n?'last ':'')+S.n+' games'+(P.length>1?', worst first':'')+(_due>0?' \u00b7 '+spotDueTxt(_due):'')}</div>}
               {(A||B||Z||P.length>0)&&<div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:10,alignItems:'start'}}>{A}{P.map(s=>(

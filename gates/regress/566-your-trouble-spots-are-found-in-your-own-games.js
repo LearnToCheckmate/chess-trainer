@@ -42,6 +42,8 @@
 //   TC-DR12s a tap on a card opens the games behind it, each figure of the card with them; a tap on a game opens its review, and the way back leads to the page again.
 //   TC-DR12t every game is read once: with all read before no engine is asked for anything; the ones that are not are read by one engine, which stops for a review; and on Review's list nothing is read
 //            for a player who has never opened the page.
+//   TC-DR12z which games are his: none of an account whose question on Review ("Is a_friend your account?") he has not answered, and all of them once he says yes; with nothing but such an account the page asks
+//            for the answer and does not say that there are no games. (Until 24 Dec 2026 a friend's games counted as his until he said no.)
 //   TC-DR12v zero app errors.
 //   THE THREE BOXES OVER REVIEW'S GAMES, the way to the page (question 309, his answer at 11:40am ET on 24 Dec 2026: "B, and you can remove the word your because it's there in all 3 boxes, and
 //   that will give you some space for a picture or something, or maybe just make the boxes smaller"), at the same three sizes:
@@ -53,7 +55,7 @@
 //   TC-DR12y each box is a button over its whole face: every point of it is the button's, and a tap on its picture or in its far corner opens it; the page is titled Trouble spots.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a to p use no engine. q, r and s start none (the readings are stored; a review in s uses the app's own). t runs the app's own analysis
 // engine, the single one (sfAna), over twelve made-up games; ct_pool '3' is set for the review in it.
-// HOW TO RUN A PART: CT_G566_ONLY=node or page; CT_G566_GEOS=kunal761,se,w812h375; CT_G566_PARTS=b,q,r,s,t (b: the three boxes).
+// HOW TO RUN A PART: CT_G566_ONLY=node or page; CT_G566_GEOS=kunal761,se,w812h375; CT_G566_PARTS=b,o,q,r,s,t (b: the three boxes; o: which games are his).
 // KNOW ITS LIMIT: the readings here are made up or come out of stored reviews. That a light search finds the figures a deep one does is measured in claude/agents/DR12-trouble-spots-557.md, and
 // that his own spots are the three of question 293 is read over his full games by gates/trouble-spots.js, outside the repository.
 // CONTROLS: gates/pairs/jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23.json and its second file, --page.json. The two newest node breaks (what counts from move 2 on, and a free man left standing) were seen red on
@@ -343,6 +345,14 @@ L.run(async()=>{
       if(g==='kunal761'){await launch({ct_accts:[],ct_ccuser:'',ct_acctgames:{},ct_spots:null},'boxes-new');await b.settle(1500);const z=await b.page.evaluate(BOXES),Z=z.boxes;L.say(Z.every(Boolean)&&Z[0].count==='none yet'&&Z[0].name.ink<=0.7&&/^\d+ famous$/.test(Z[1].count)&&parseInt(Z[1].count,10)>=50&&Z[2].count==='none yet'&&near(Z[0].h,54),'TC-DR12x a new phone, no games and no cards: "'+Z.map(x=>x&&x.count).join('", "')+'", the first faded, the row as tall',Z.every(Boolean)?Z.map(x=>x.words):null);
         await openPage();const no=await b.page.evaluate(READ);L.say(!!no&&no.title==='Trouble spots'&&/^No games yet\./.test(no.say||''),'TC-DR12x and the third box opens the page that says why: "'+(no&&no.say)+'"',{});L.say(b.errs.length===0,'TC-DR12v a new phone: zero app errors',b.errs.slice(0,3));await b.close();b=null;}
       }
+      // o: a friend's eight lost games, every one the same twelve moves, on an account he has not answered about
+      if(PART('o')&&g==='kunal761'){const eight=[...Array(8)].map((_,i)=>({...friend[0],black:'Else_'+i,pgn:pg(FAM[0][2],'a_friend','Else_'+i,'0-1'),date:T0-i*3600000})),S8={ct_acctmine:{},ct_acctask_pending:['cc:a_friend'],ct_acctgames:{'cc:example_player':games.concat([setup]),'cc:a_friend':eight}};
+       const said=()=>b.page.evaluate(()=>{const t=(s)=>{const e=document.querySelector('[data-ct="'+s+'"]');return e?e.textContent.replace(/\s+/g,' ').trim():'';};return {ask:t('acct-ask'),of:t('spots-of'),say:t('spots-say'),n:document.querySelectorAll('[data-ct="spot"]').length};});
+       await launch(S8,'friend');const a=await said();await openPage(true);const x=await said();await b.tapCt('spots-back',500);await b.tapCt('acct-ask-yes',700);await openPage(true);const y=await said();
+       L.say(/^Is a_friend your account\?/.test(a.ask)&&x.of==='From your '+S0+' games, worst first'&&x.n===3,'TC-DR12z a friend\'s eight games, not answered about yet, are none of his: "'+x.of+'" under the open question "'+a.ask.slice(0,24)+'"',{a,x});
+       L.say(y.of==='From your '+(S0+8)+' games, worst first'&&!y.ask,'TC-DR12z he says that it is his, and they count: "'+y.of+'"',{y});L.say(b.errs.length===0,'TC-DR12v whose games: zero app errors',b.errs.slice(0,3));await b.close();b=null;
+       await launch({ct_accts:['cc:example_player'],ct_acctmine:{},ct_acctask_pending:['cc:example_player'],ct_acctgames:{'cc:example_player':games}},'asked');await openPage(true);const z=await said();
+       L.say(z.say==='Is example_player your account? Say so on Review, and this page looks through its games.'&&!z.n,'TC-DR12z with only an account he has not answered about the page asks for the answer: "'+z.say+'"',{z});L.say(b.errs.length===0,'TC-DR12v the question: zero app errors',b.errs.slice(0,3));await b.close();b=null;}
       // q: the page
       if(PART('q')){
       await launch({},'page');const before=await b.page.evaluate(PLACE,300);await openPage(true);const m=await b.page.evaluate(READ);if(g==='kunal761')await b.shot('557-dr12-page-'+g);

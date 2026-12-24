@@ -1,13 +1,13 @@
 {
  "job": "your-trouble-spots-are-found-in-your-own-games-2026-12-23",
- "about": "DR12 (#557, batch 18 B13), THE PAGE Trouble spots in a browser, and the three boxes over Review's games that lead to it,, over a made-up player's 74 games: three cards, worst first, each with its name, his colour, the results as a bar and in words, and the line that says where it slips; a friend's games and a game set up from a position not counted; the games behind each figure one tap away and their reviews one more; every game read once, by one engine that stops for a review and never works for a player who has not opened the page. The finder's own lines are in the first file. Its door is the third box, his answer to question 309 (24 Dec 2026); only the line about the list's own place opens the page without it, by window.__ctSpots, because the list is scrolled there and the boxes are out of sight.",
+ "about": "DR12 (#557, batch 18 B13), THE PAGE Trouble spots in a browser, and the three boxes over Review's games that lead to it,, over a made-up player's 74 games: three cards, worst first, each with its name, his colour, the results as a bar and in words, and the line that says where it slips; a friend's games and a game set up from a position not counted; the games behind each figure one tap away and their reviews one more; every game read once, by one engine that stops for a review and never works for a player who has not opened the page. The finder's own lines are in the first file. Its door is the third box, his answer to question 309 (24 Dec 2026); only the line about the list's own place opens the page without it, by window.__ctSpots, because the list is scrolled there and the boxes are out of sight. Which games are his (z, part o, B37) came with the final read of 24 Dec 2026.",
  "gate": "gates/regress/566-your-trouble-spots-are-found-in-your-own-games.js",
  "env": {
   "CT_G566_ONLY": "page",
   "CT_G566_GEOS": "kunal761,se,w812h375"
  },
  "checks": [
-  "^TC-DR12[q-y] "
+  "^TC-DR12[q-z] "
  ],
  "build": "auto",
  "situations": [
@@ -38,6 +38,10 @@
   {
    "name": "the three boxes",
    "match": "^TC-DR12[wxy] "
+  },
+  {
+   "name": "which games are his",
+   "match": "^TC-DR12z "
   }
  ],
  "breaks": [
@@ -95,6 +99,14 @@
    "why": "the boxes are 70 tall, so the games under them start lower than with the two boxes of 62",
    "mustFailIn": [
     "the three boxes"
+   ]
+  },
+  {
+   "name": "a-friends-games-count-until-he-says-no",
+   "patch": "breaks/566-a-friends-games-count-until-he-says-no.diff",
+   "why": "the games of an account he was asked about and has not answered for are counted as his own",
+   "mustFailIn": [
+    "which games are his"
    ]
   }
  ],
