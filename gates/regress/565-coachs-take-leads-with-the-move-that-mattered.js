@@ -35,8 +35,9 @@
 //  TC-RV85n zero app errors.
 // ON THE REAL TREE [24 Dec 2026, B12]: the node lines 29 of 29 on chess.jsx 59ce62cd312e (71 seconds; the 40 reviews are graded here); the screen lines 24 of 24 at his phone and 320x568 in the one
 //   look at the new box (chess.jsx 2fdeb8b8928b, with the audit's long endgame as the pasted game). Not run: his phone sideways, and the pasted game as it is now (g3-club-a, whose take names two moves).
-// NO CONTROL HAS RUN YET: the five breaks of gates/pairs/jobs/coachs-take-leads-with-the-move-that-mattered-2026-12-23.json apply; four are for the node lines and one for the screen lines.
+// CONTROLS: the five breaks of gates/pairs/jobs/coachs-take-leads-with-the-move-that-mattered-2026-12-23.json, four for the node lines (what has run stands under this) and one for the screen lines, not run yet.
 // CT_SRC=<path> reads another chess.jsx in the node lines (the control). CT_G565_NODE_ONLY=1 runs a to i alone, CT_G565_SCREEN_ONLY=1 j to n; CT_G565_GEOS and CT_G565_GAMES narrow those.
+// CONTROL-RECORD: 36a20dc2 2026-12-24 total=32 red=7 scope=env:CT_G565_NODE_ONLY=1 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/coachs-take-leads-with-the-move-that-mattered-2026-12-23.json, break one-advice-for-every-game: every game of his ends with the same advice, whatever his slips had in common - red: TC-RV85g, TC-RV85h, TC-RV85i; the code as it stands 32 of 32 in the same scope
 const fs=require('fs');const L=require('../lib');const E=require('../engine-extract.js');const RV=require('../drive/review');const AG=require('../drive/audit-games');const HG=require('../drive/his-games');
 console.log('565-coachs-take-leads-with-the-move-that-mattered: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' (node lines); bundle '+(process.env.CT_APP||'app.js')+' (screen lines)');
 const parts=(rv,uc,les)=>{rv.summary.userColor=uc;return typeof E.takeParts==='function'?E.takeParts(rv,les):typeof E.coachTake==='function'?[E.coachTake(rv)]:['NO takeParts and no coachTake in this source'];};

@@ -4,7 +4,7 @@
 // screen, so those run at kunal761. The function, its wiring, the page's own bridge, the worker and the rules are read in plain Node: no screen.
 // THE ENGINE BRANCH: no line here asks an engine for anything (Home, the Alerts page, one built-in puzzle with its own answer, a Pass and Play game, a stored review, an online
 // game); no launch names ct_pool, except the stored review's, whose own store does.
-// gates/regress/583-an-evening-alert-keeps-the-streak.js - ONE ALERT IN THE EVENING, IF TODAY IS EMPTY. TC-ON7-01..20, US-R398.
+// gates/regress/583-an-evening-alert-keeps-the-streak.js - ONE ALERT IN THE EVENING, IF TODAY IS EMPTY. TC-ON7-01..22, US-R398.
 //
 // WHY [ON7, #557 batch 18; jobs/an-evening-alert-that-keeps-your-streak-2026-12-23; the third kind of his answer A to question 279 on the Desk, 3:43pm ET Wed 23 Dec 2026, and the
 // third row of its picture]: the app is silent when it is closed, so a day streak ends on an evening nobody spoke. One alert at about 7:30, by his own clock, only when a streak of
@@ -43,8 +43,10 @@
 //  TC-ON7-18  a tap opens Home from a puzzle, from a Pass and Play game (kept as it was), from the menu and from a review's summary - the same page, not a reload.
 //  TC-ON7-19  a live game whose clock is running is not left: one line says where the streak waits.
 //  TC-ON7-20  zero app errors.
-// ENV: CT_G583_ONLY=fn,x,bridge,rules,sw,page,app,tap runs some parts - a subset, never a push gate. CT_FUNCTIONS=<dir> reads the functions from there, CT_SW=<file> the worker,
-// CT_RULES=<file> the rules, CT_INDEX=<file> the page (controls).
+//  TC-ON7-21  the first practice of a day is in the account at once, so an app closed right after it brings no alert.
+//  TC-ON7-22  ONE RULE FOR A DAY THAT IS DONE: Home's streak and the evening run read the same value, and one function writes it, after every kind of practice that counts.
+// ENV: CT_G583_ONLY=fn,x,bridge,rules,sw,rule,page,app,tap runs some parts - a subset, never a push gate. CT_FUNCTIONS=<dir> reads the functions from there, CT_SW=<file> the worker,
+// CT_RULES=<file> the rules, CT_INDEX=<file> the page, CT_JSX=<file> the app's source (controls).
 // CONTROLS: gates/pairs/jobs/an-evening-alert-that-keeps-your-streak-2026-12-23.json.
 // The records below are of the parts that run in plain Node, each on the working tree that became the commit after the one it names. THE BROWSER PARTS (page, app, tap) HAVE NO CONTROL RECORD YET:
 // their controls are the pairs breaks, run by the grading machine on the merged tree.
@@ -58,6 +60,8 @@
 // CONTROL-RECORD: 88087971 2026-12-24 total=9 red=3 scope=env:CT_G583_ONLY=bridge how=ON7 (batch 18, B6), CT_INDEX index.html with the pairs break the-clock-stays-where-it-was (c3fd5ac0bb50): TC-ON7-10 red twice (the clock is still New York's in London; two phones in two zones: -300, 60, 60, 60, 60) and TC-ON7-11 'it stays when a new clock is written' red with it
 // CONTROL-RECORD: 88087971 2026-12-24 total=9 red=2 scope=env:CT_G583_ONLY=bridge how=ON7 (batch 18, B6), CT_INDEX THE INDEX.HTML BEFORE (2a575f0b's, e92e5b9d1e63), as B2 found it: with two phones in two zones the second one's clock stays for good (-300, 60, 60, 60, 60); and a clock written a moment later wipes the open app's word (TC-ON7-11)
 // CONTROL-RECORD: 88087971 2026-12-24 total=6 red=5 scope=env:CT_G583_ONLY=bridge how=ON7 (batch 18, B6), CT_INDEX index.html with the pairs break the-account-does-not-know-the-kind (5b95b876c710): TC-ON7-09, 10 and 11 red (the page's own code refuses the kind)
+// CONTROL-RECORD: c8c84da3 2026-12-24 total=2 red=1 scope=env:CT_G583_ONLY=rule how=ON7 (batch 18, B6), CT_JSX a copy of chess.jsx (eb8a608f93d0) in which something else writes ct_daily too: TC-ON7-22 'one function writes the day' red (2 writes)
+// CONTROL-RECORD: c8c84da3 2026-12-24 total=2 red=1 scope=env:CT_G583_ONLY=rule how=ON7 (batch 18, B6), CT_JSX a copy of chess.jsx (1df59bcfc573) in which a round of Look twice no longer counts for the day: TC-ON7-22 'it is written after' red
 process.env.TZ='America/New_York';   // his time zone, for the browser the harness starts too: half past seven and midnight are his
 const L=require('../lib');const fs=require('fs'),path=require('path'),vm=require('vm'),Module=require('module');
 const AC=require('../drive/alerts-cloud'),B=require('../drive/bridge');
@@ -186,6 +190,12 @@ async function bridgePart(){const T='bridge ';const cloud=(d)=>B.store(d||{},{ru
     P.zone(60);await P.C.alertsFresh();const f=doc(S);L.say(f.off===60&&f.here===at,T+'TC-ON7-11 and it stays when a new clock is written a moment later: he has just opened the app after a flight, and is looking at it (clock '+f.off+', word '+(f.here===at?'kept':f.here)+')',f);
     P.at(null);await P.C.signOut();await B.settle();const z=doc(S);L.say(J(z.tokens)===J([])&&J(z.streak)===J([])&&!('off' in z)&&!('here' in z)&&P.msg.deleted===1,T+'TC-ON7-11 a sign-out takes this phone and its clock out, and the push service is told to forget it ('+J(z)+')');});
 }
+// ════════ rule: the app's source, one rule for a day that is done ════════
+function rulePart(){const T='rule ';const src=fs.readFileSync(process.env.CT_JSX||path.join(L.ROOT,'chess.jsx'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  const body=(/const bumpDaily=\(kind,id,how\)=>\{[\s\S]*?\n  const /.exec(src)||[''])[0],t3=(/const today3=\(\)=>\{[\s\S]*?\n  const /.exec(src)||[''])[0];
+  const writes=(src.match(/setItem\('ct_daily',/g)||[]).length,marks=(src.match(/\bmarkDaily3\(/g)||[]).length;const calls=[...src.matchAll(/\bbumpDaily\('(\w+)'(?:,([^,)]{0,24}))?/g)].map(m=>m[1]+(m[2]?' '+m[2].trim():''));
+  L.say(writes===1&&/setItem\('ct_daily',/.test(body)&&marks===1&&/markDaily3\(kind,id,how\)/.test(body),T+'TC-ON7-22 one function writes the day (ct_daily, what the evening run reads) and Home\'s three dots with it ('+writes+' write, '+marks+' mark, both in bumpDaily)');
+  L.say(/daily\.date===dstr\(now\)\|\|daily\.date===dstr\(y\)/.test(t3)&&/streak:stands\?\(daily\.streak\|\|0\):0/.test(t3)&&calls.filter(x=>/^lesson/.test(x)).length>=2&&calls.filter(x=>/^puz/.test(x)).length>=6,T+'TC-ON7-22 Home shows that value\'s number while its day is today or yesterday, and it is written after a lesson, a puzzle, an online puzzle, a line of In your head, a round of Look twice and a turn of Strategy ('+calls.join('; ')+')');}
 // ════════ sw: the worker in a vm ════════
 function worker(ownerText){const kept=new Map(ownerText==null?[]:[['./__alerts-owner',ownerText]]),shown=[],opened=[],told=[],lis={};let front=0,windows=[];
   const cache={match:async(k)=>{const v=kept.get(String(k&&k.url||k));return v==null?undefined:new Response(v);},put:async(k,r)=>{kept.set(String(k&&k.url||k),await r.text());},delete:async()=>true,keys:async()=>[],addAll:async()=>{}};
@@ -263,9 +273,15 @@ async function appPart(){const P='kunal761 ';
     L.say(!!sent&&open.r.sent===0&&!!open.r.why&&open.r.why.open===1,P+'TC-ON7-17 with that word in the account the evening run sends nothing: he is looking at it ('+J(open.r)+')');
     L.say(!!closed.m&&closed.r.sent===1&&said===n&&n===12,P+'TC-ON7-17 with the app closed it says "'+(closed.m?closed.m.body:'nothing')+'", made from what the app sent, and Home says "'+n+'-day streak": the same number ('+said+' and '+n+')',{daily:sent&&sent['users/'+ME].ctProgress.ct_daily,r:closed.r});
     // a puzzle today, solved on the board: the day is done
-    const Z=require('../drive/puzzles');let h2=null;try{await Z.startTraining(b);await Z.toPz(b,'g0');await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1200);await b.home();await b.settle(400);h2=await HOME(b);}catch(e){L.note(P+'the puzzle: '+String(e.message||e).slice(0,160));}
+    const Z=require('../drive/puzzles');let h2=null;await mark(b);try{await Z.startTraining(b);await Z.toPz(b,'g0');await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1200);
+      /* back by the board's own arrow first: a puzzle's board has no tab bar, and b.home() starts the app AGAIN where it finds none. The stand-in cloud lives in the page, so a page started again has a new one, without
+         his account: the app then reads a deleted account, signs him out and sends nothing. This line was red on that in the final round of batch 18, on a healthy app */
+      for(let i=0;i<4&&!await b.tabBarVisible();i++)await b.tapCt('pz-back',600).catch(()=>{});await b.home();await b.settle(400);h2=await HOME(b);}catch(e){L.note(P+'the puzzle: '+String(e.message||e).slice(0,160));}
     const now=await until(b,async()=>{const d=(await AC.store(b)).docs;const v=((d['users/'+ME]||{}).ctProgress||{}).ct_daily;return typeof v==='string'&&JSON.parse(v).date===ago(0)?d:null;},20000);const after=now?await (async()=>{const d=JSON.parse(J(now));delete d[DOC].here;return evening(d);})():{r:{},m:null};
-    L.say(!!h2&&nOf(h2.card,/(\d+)-day streak/)===13&&!!now&&after.r.sent===0&&after.r.why.done===1,P+'TC-ON7-17 after one puzzle today Home says "'+(h2&&h2.card||'').slice(0,18)+'" and the evening run sends nothing: today is not empty ('+J(after.r)+')');
+    L.say(!!h2&&h2.mark===1&&nOf(h2.card,/(\d+)-day streak/)===13&&!!now&&after.r.sent===0&&after.r.why.done===1,P+'TC-ON7-17 after one puzzle today Home says "'+(h2&&h2.card||'').slice(0,18)+'" and the evening run sends nothing: today is not empty ('+(now?J(after.r):'the account never heard of it')+(h2&&h2.mark===1?'':', and the page was started again on the way')+')');
+    // 21: how soon the account knew: the first backup that has today in it, by the page's own clock, against the time the app gave the change
+    const has=(x)=>{try{return JSON.parse(x.data.ctProgress.ct_daily).date===ago(0);}catch(e){return false;}};const f=(await AC.store(b)).log.find(x=>x.path==='users/'+ME&&has(x));let ms=null;try{ms=f.data.updatedAt-JSON.parse(f.data.ctProgress.ct_syncmeta).t.ct_daily;}catch(e){}
+    L.say(ms!==null&&ms>=0&&ms<2000,P+'TC-ON7-21 the first practice of a day is in the account at once, not with the backup 2.5 seconds later: an app closed on the heels of a puzzle brings no alert that evening ('+(ms===null?'never sent':ms+' ms after it')+')');
     errors(b,P);await b.close();}
   // 16: and when it says nothing. The clock is past 7:29 at the start, so a word would come as soon as he is signed in
   const quiet=async(name,o)=>{const b=await launch('kunal761','g583-quiet-'+name,o);const si=await signedIn(b);await b.settle(3000);const st=await AC.store(b),h=await HOME(b);await b.close();return {si:!!si,here:tokWrites(st).length,home:!!h.card,at:new Date(h.clock).toTimeString().slice(0,5)};};
@@ -302,6 +318,7 @@ L.run(async()=>{
   if(on('bridge'))await bridgePart();
   if(on('rules'))rulesPart();
   if(on('sw'))await swPart();
+  if(on('rule'))rulePart();
   if(on('page')){await pagePart('kunal761');await pagePart('se');}
   if(on('app'))await appPart();
   if(on('tap'))await tapPart();

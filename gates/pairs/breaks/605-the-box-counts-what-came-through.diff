@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 177eb833..45f55e6d 100644
+index c6e05288..403419b5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6863,3 +6863,3 @@ const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.na
+@@ -6909,3 +6909,3 @@ const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.na
  function lessonMet(op,openings){const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;if(typeof k==='function')return r=>r.side===side&&k(gamesLook(r));
 -  if(!LESSON_MET[op.name])return spotLessons(openings).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
 +  if(false)return spotLessons(openings).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
