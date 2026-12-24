@@ -8550,10 +8550,11 @@ const STRAT=[
      Show me plays is a quickest one. sq: a slip is told by the pawn's square where the king is inside it, else by the opposition where it has it.
    - book: the turn's own table, made with the repository's Stockfish at a fixed depth and checked move by move on the job's record (claude/agents/ts12/): m holds every move that keeps the
      goal (its value: 1 the goal is reached; a move, the reply after which it is reached; or {r: the reply, and the table of the position after it}). Every other legal move is a slip: the
-     board's own reason first (wrongWhy: a mate allowed, a piece left to be taken), else the reply that punishes it - o[the move], else x, with xs its words.
+     board's own reason first (wrongWhy: a mate allowed, a piece left to be taken), else the reply that punishes it - o[the move], else x - and w[the reply], what that reply does.
    Moves are written from-square to-square ('d5d6', a queen made 'd7d8q'). Gate 585 plays every turn in node and on the screen. */
 const STRAT_TURN={
  8:{fen:'7k/8/8/2P5/8/8/8/6K1 w - - 0 1',head:'push it home',say:'White to play. The black king is outside the pawn\u2019s square, so it cannot catch the pawn. Run before it gets near, and make a queen.',goal:'Make a queen',hint:'Push the pawn. A king outside its square cannot catch it, but each move you spend elsewhere lets that king come a step nearer.',won:'The pawn is a queen: the black king was too far away to stop it. A passed pawn that the king cannot catch wins by itself.',kpk:1,sq:1},
+ 9:{fen:'r3r1k1/pb3ppp/1p6/8/8/N1PQ1q2/PP1B1P1P/R3R1K1 w - - 0 1',head:'trade when you are ahead',say:'White to play. You are a knight ahead, but Black is about to give mate on g2 or h1. Trade the queens, and the mates are gone.',goal:'Trade the queens',hint:'The queens look at each other along the third rank. Nothing stands between them.',won:'The queens are off, and so are the mates. You are still a knight ahead, and with fewer pieces on the board it counts for more.',book:{m:{d3f3:'b7f3',e1e8:{r:'a8e8',m:{d3f3:'b7f3'},x:'e8e4',o:{d3h7:'g8h7',d3d5:'b7d5'},w:{e8e4:' and takes the queen',g8h7:' and takes the queen',b7d5:' and takes the queen'}}},x:'e8e4',o:{d3h7:'g8h7',d3d5:'f3d5'},w:{e8e4:' and takes the queen',g8h7:' and takes the queen',f3d5:' and takes the queen'}}},
  16:{fen:'8/3k4/8/2K5/3P4/8/8/8 w - - 0 1',head:'take the opposition',say:'White to play. Your king must lead the pawn. Step in front of the black king with one square between you, so that it has to give way, then bring the pawn home.',goal:'Make a queen',hint:'Keep your king in front of the pawn. When the kings face each other with one square between them, the one that has to move gives way: make that the black king.',won:'The pawn is a queen. The king led the way and the pawn followed: that is how the opposition wins a king and pawn ending.',kpk:1},
 };
 const turnOf=(n)=>STRAT_TURN[n]||null;
@@ -8611,8 +8612,8 @@ function turnJudge(T,tb,mv,m){const g=turnAt(T,mv),u=turnUci(m),ng=makeMove(g,m)
   const n=turnNode(T,mv),e=n&&n.m?n.m[u]:null;
   if(e)return e===1?{ok:true,u,reply:null,done:true}:(typeof e==='string')?{ok:true,u,reply:e,done:true}:{ok:true,u,reply:e.r||null,done:!e.m};
   const w=wrongWhy(g,m);if(w)return no(san+' '+w.text+'.','Try again.');
-  const o=n&&n.o?n.o[u]:null,ru=(Array.isArray(o)?o[0]:o)||(n&&n.x)||null,rm=ru?uciToMove(ng,ru):null;
-  if(rm)return slip(sn(makeMove(ng,rm)),Array.isArray(o)?o[1]:((n.xs&&ru===n.x)?n.xs:''));
+  const ru=(n&&n.o&&n.o[u])||(n&&n.x)||null,rm=ru?uciToMove(ng,ru):null;
+  if(rm)return slip(sn(makeMove(ng,rm)),(n.w&&n.w[ru])||'');
   return no(san+' lets it slip.','Try again.');}
 /* the move Show me plays after the moves mv: the book's first, or on the exact table a quickest one (the pawn before the king where they are equal); null at the goal */
 function turnShow(T,tb,mv){const g=turnAt(T,mv);if(!g)return null;if(!T.kpk){const n=turnNode(T,mv);return (n&&n.m&&Object.keys(n.m)[0])||null;}

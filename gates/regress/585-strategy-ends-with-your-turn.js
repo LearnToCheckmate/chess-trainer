@@ -82,8 +82,9 @@ const named=(no)=>{const b=no.head+' '+no.body;let m=/(?:Black|White) plays (\S+
 const replySans=(T,mv,u)=>{const g=E.turnAt(T,[...mv,u]);return g?E.getLegal(g).map(m=>sanOf(g,E.turnUci(m))):[];};
 /* the nearest position of a turn with a move to refuse, and the slip played there: at the start where there is one, else down the line Show me plays, else down the other line */
 const slipOf=(T)=>{for(const other of [false,true]){const ln=playLine(T,other);for(let k=0;k<=ln.mv.length;k+=2){const mv=ln.mv.slice(0,k);const {no}=judgeAll(T,mv);const pick=no.filter(x=>named(x)).sort((p,q)=>(p.u<q.u?-1:1))[0];if(pick)return {mv,...pick,reply:named(pick)};}}return null;};
-/* the whole of a turn: every position reached by moves that keep the goal */
-const whole=(T)=>{const seen=new Set(),q=[[]],bad=[];let acc=0,no=0,ends=0,dead=0,far=0,unsaid=0;const goals=[];
+/* the whole of a turn: every position reached by moves that keep the goal (read once a turn, kept) */
+const _wh=new Map();const whole=(T)=>{if(!_wh.has(T))_wh.set(T,walkAll(T));return _wh.get(T);};
+const walkAll=(T)=>{const seen=new Set(),q=[[]],bad=[];let acc=0,no=0,ends=0,dead=0,far=0,unsaid=0;const goals=[];
   while(q.length){const mv=q.shift();const {g,acc:A,no:N}=judgeAll(T,mv);if(!g){bad.push('no position after '+mv.join(' '));continue;}const key=E.toFEN(g).split(' ').slice(0,2).join(' ');if(seen.has(key))continue;seen.add(key);
     if(!A.length){dead++;bad.push('nothing keeps the goal at '+key);continue;}acc+=A.length;no+=N.length;
     for(const x of N){const r=named(x);const stale=/is stalemate/.test(x.head);if(stale?E.getStatus(E.turnAt(T,[...mv,x.u]))!=='stalemate':(!r||!replySans(T,mv,x.u).includes(r))){unsaid++;if(bad.length<6)bad.push(x.san+' at '+key+': "'+x.head+' '+x.body+'"');}}
@@ -119,15 +120,15 @@ const CLAIMS={
     ['won',/Your rook stands on the seventh rank/,(g,T)=>ends(T).every(GOAL[3])],['won',/attacks the pawn on b7 from the side/,(g,T)=>ends(T).every(e=>is(e,'b7','b','p')&&is(e,'c7','w','r')&&bearsL(e,at('c7'),at('b7'),false))]],
  4:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Black wants to push his d-pawn to d4/,(g)=>is(g,'d5','b','p')&&E.getLegal(asBlack(g)).some(m=>E.turnUci(m)==='d5d4')],
     ['say',/let his bishop out/,(g)=>{const b=find(g,'b','b')[0],n=(x)=>E.getLegal(asBlack(x)).filter(m=>m.fr===b.r&&m.fc===b.c).length;const g1=E.makeMove(asBlack(g),E.uciToMove(asBlack(g),'d5d4'));return n(g1)>n(g);}],
-    ['say',/no black pawn can ever chase it away there/,(g,T)=>never(g,'d4')&&ends(T).every(e=>never(e,'d4'))],
+    ['say',/no black pawn can chase it away there/,(g,T)=>never(g,'d4')&&ends(T).every(e=>never(e,'d4'))],
     ['hint',/needs two jumps to reach d4/,(g)=>{const n=find(g,'w','n')[0],d=at('d4');if(bearsN(n,d))return false;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(bearsN(n,{r,c})&&bearsN({r,c},d))return true;return false;}],
     ['hint',/After the first it must already guard that square/,(g,T)=>{const a=judgeAll(T,[]).acc,n=find(g,'w','n')[0];return a.length>0&&a.every(x=>{const [r,c]=rc(x.u);return r===n.r&&c===n.c&&bearsN(at(x.u.slice(2,4)),at('d4'));});}],
     ['won',/Your knight stands on d4/,(g,T)=>ends(T).every(e=>is(e,'d4','w','n'))],['won',/attacks the pawns on b5, e6 and f5/,(g,T)=>ends(T).every(e=>['b5','e6','f5'].every(q=>is(e,q,'b','p')&&bearsN(at('d4'),at(q))))]],
  9:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/You are a knight ahead/,(g)=>material(g)===3&&find(g,'w','n').length===1&&find(g,'b','n').length===0],
     ['say',/Black is about to give mate on g2 or h1/,(g)=>{const b=asBlack(g);const to=E.getLegal(b).filter(m=>E.getStatus(E.makeMove(b,m))==='checkmate').map(m=>sq(m.tr,m.tc)).sort();return to.join(' ')==='g2 h1';}],
-    ['say',/Trade the queens, and the attack is gone/,(g,T)=>ends(T).every(e=>{const b=asBlack(e);return !E.getLegal(b).some(m=>E.getStatus(E.makeMove(b,m))==='checkmate');})],
+    ['say',/Trade the queens, and the mates are gone/,(g,T)=>ends(T).every(e=>{const b=asBlack(e);return !E.getLegal(b).some(m=>E.getStatus(E.makeMove(b,m))==='checkmate');})],
     ['hint',/look at each other along the third rank/,(g)=>{const a=find(g,'w','q')[0],b=find(g,'b','q')[0];return a.r===5&&b.r===5;}],['hint',/Nothing stands between them/,(g)=>bearsL(g,find(g,'w','q')[0],find(g,'b','q')[0],false)],
-    ['won',/The queens are off/,(g,T)=>ends(T).every(GOAL[9])],['won',/You are still a knight ahead/,(g,T)=>ends(T).every(e=>material(e)===3)]],
+    ['won',/The queens are off, and so are the mates/,(g,T)=>ends(T).every(GOAL[9])],['won',/You are still a knight ahead/,(g,T)=>ends(T).every(e=>material(e)===3)]],
  8:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/The black king is outside the pawn\u2019s square/,(g)=>inSquare(g)===false],['say',/so it cannot catch the pawn/,(g,T)=>pushes(T)],
     ['hint',/A king outside its square cannot catch it/,(g,T)=>inSquare(g)===false&&pushes(T)],['hint',/each move you spend elsewhere lets that king come a step nearer/,(g,T)=>{const a=judgeAll(T,[]).acc.find(x=>g.board[rc(x.u)[0]][rc(x.u)[1]].t==='k');if(!a)return false;const k0=find(g,'b','k')[0],p=find(g,'w','p')[0],k1=find(E.turnAt(T,[a.u,a.reply]),'b','k')[0];return cheb(k1,{r:0,c:p.c})===cheb(k0,{r:0,c:p.c})-1;}],
     ['won',/The pawn is a queen/,(g,T)=>{const e=mainEnd(T);return !!e&&find(e,'w','q').length===1&&find(e,'w','p').length===0;}],['won',/the black king was too far away to stop it/,(g,T)=>{const e=mainEnd(T);return !!e&&!E.getLegal(e).some(m=>e.board[m.tr][m.tc]);}]],
@@ -151,18 +152,22 @@ const rows=()=>{const P='the judge: ';const src=fs.readFileSync(APP,'utf8');
     const w=whole(T);
     L.say(w.n>0&&w.ends>0&&w.dead===0&&w.far===0&&w.unsaid===0&&w.bad.length===0,Q+'TC-TS12d the whole turn: '+w.n+' positions he can reach, '+w.acc+' moves that keep the goal, '+w.no+' refused, the goal reached at '+w.ends+' ends; '+w.dead+' positions with no move that keeps it, '+w.far+' from which Show me does not reach the goal, '+w.unsaid+' refusals whose named reply is no legal move'+(w.bad.length?'; '+w.bad.slice(0,3).join('; '):''),w.bad);
     /* e: what the sentences of every refusal say of the board */
-    {const bad=[];let said={pawn:0,square:0,opp:0,queen:0,stale:0,plain:0,board:0};const seen=new Set(),q=[[]];const gf=T.kpk?null:goalOf(n,T);let ends=0;
+    {const bad=[];let said={pawn:0,square:0,opp:0,queen:0,rook:0,file:0,stands:0,past:0,stale:0,plain:0,board:0};const seen=new Set(),q=[[]];const gf=T.kpk?null:goalOf(n,T);let ends=0;
       while(q.length){const mv=q.shift();const {g,acc,no}=judgeAll(T,mv);if(!g)continue;const key=E.toFEN(g).split(' ').slice(0,2).join(' ');if(seen.has(key))continue;seen.add(key);
         for(const x of no){const t=x.head+' '+x.body;const g1=E.turnAt(T,[...mv,x.u]);const r=named(x);const m=r&&E.getLegal(g1).find(y=>sanOf(g1,E.turnUci(y))===r);const g2=m?E.makeMove(g1,m):null;const w=[];
           if(/is stalemate/.test(t)){said.stale++;if(E.getStatus(g1)!=='stalemate')w.push('not stalemate');}
           else if(/takes the queen/.test(t)){said.queen++;if(!g2||find(g2,'w','q').length)w.push('the queen stands');}
+          else if(/next his rook comes to c8, and the file is not yours alone/.test(t)){said.rook++;if(!g2||!E.getLegal(asBlack(g2)).some(y=>g2.board[y.fr][y.fc].t==='r'&&sq(y.tr,y.tc)==='c8'))w.push('no black rook can come to c8 next');}
+          else if(/his rook holds the file now/.test(t)){said.file++;const cf=(c)=>g2?find(g2,c,'r').filter(y=>y.c===2).length:-1;if(cf('b')<1||cf('w')!==0)w.push('no black rook alone on the c-file');}
+          else if(/the pawn stands on your knight\u2019s square now/.test(t)){said.stands++;if(!g2||!is(g2,'d4','b','p'))w.push('no black pawn on d4');}
+          else if(/the pawn has gone past d4/.test(t)){said.past++;if(!g2||!is(g2,'d3','b','p'))w.push('no black pawn on d3');}
           else if(/takes the pawn/.test(t)){said.pawn++;if(!g2||find(g2,'w','p').length)w.push('the pawn stands');}
           else if(/inside the pawn\u2019s square/.test(t)){said.square++;if(!g2||inSquare(g2)!==true)w.push('the king is outside the square');}
           else if(/takes the opposition/.test(t)){said.opp++;if(!g2||!facing(g2))w.push('the kings do not face each other with one square between');}
           else if(/with best play it is a draw/.test(t))said.plain++;else said.board++;
           if(w.length&&bad.length<5)bad.push(x.san+': "'+t+'" - '+w.join(', '));}
         for(const j of acc){const m2=[...mv,j.u,...(j.reply?[j.reply]:[])];if(j.done){ends++;const e=E.turnAt(T,m2);if(T.kpk?!(find(e,'w','q').length===1&&!E.getLegal(e).some(y=>e.board[y.tr][y.tc])&&E.getStatus(e)!=='stalemate'):!(gf&&gf(e))){if(bad.length<5)bad.push('the goal is not on the board after '+m2.join(' '));}}else q.push(m2);}}
-      L.say(bad.length===0&&ends>0&&(T.kpk||!!gf),Q+'TC-TS12e what its refusals say of the board is true of it ('+Object.keys(said).filter(k=>said[k]).map(k=>said[k]+' '+({pawn:'take the pawn',square:'inside the square',opp:'take the opposition',queen:'take the queen',stale:'stalemate',plain:'a draw with best play (the engine block reads one)',board:'by the board\'s own reason'})[k]).join(', ')+'), and the goal "'+T.goal+'" is on the board at each of its '+ends+' ends'+(bad.length?'; NOT '+bad.join('; '):''),bad);}
+      L.say(bad.length===0&&ends>0&&(T.kpk||!!gf),Q+'TC-TS12e what its refusals say of the board is true of it ('+Object.keys(said).filter(k=>said[k]).map(k=>said[k]+' '+({pawn:'take the pawn',square:'inside the square',opp:'take the opposition',queen:'take the queen',rook:'a rook that can come to c8',file:'a rook alone on the c-file',stands:'the pawn on d4',past:'the pawn past d4',stale:'stalemate',plain:'a draw with best play (the engine block reads one)',board:'by the board\'s own reason or the reply alone'})[k]).join(', ')+'), and the goal "'+T.goal+'" is on the board at each of its '+ends+' ends'+(bad.length?'; NOT '+bad.join('; '):''),bad);}
     /* f: the claims of its sentences */
     {const C=CLAIMS[n]||[];const g=E.fromFEN(T.fen);const bad=[];for(const [k,re,fn] of C){let ok=false;try{ok=re.test(T[k])&&fn(g,T,n)===true;}catch(e){ok=false;}if(!ok)bad.push(k+' "'+String(re).slice(1,48)+'"'+(re.test(T[k]||'')?' DOES NOT HOLD':' IS NOT IN ITS WORDS'));}
       L.say(C.length>=4&&bad.length===0,Q+'TC-TS12f '+C.length+' claims of its sentences hold on its position'+(bad.length?'; NOT '+bad.join('; '):'')+(C.length<4?' - FEWER THAN FOUR CLAIMS ARE WRITTEN FOR IT':''),bad);}

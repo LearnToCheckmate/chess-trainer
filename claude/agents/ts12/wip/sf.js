@@ -8,7 +8,7 @@ function open(){const p=spawn('node',[path.join(ROOT,'stockfish-18-lite-single.j
     else if(l==='readyok'){ready();}
     else if(/^info .* pv /.test(l)){const m=/multipv (\d+)/.exec(l);ls[(m?+m[1]:1)-1]=l;}
     else if(/^bestmove/.test(l)){const out=ls.filter(Boolean).map(x=>{const s=/score (cp|mate) (-?\d+)/.exec(x),v=/ pv (.+)$/.exec(x),d=/ depth (\d+)/.exec(x);return {m:v[1].split(' ')[0],pv:v[1].split(' '),mate:s[1]==='mate'?+s[2]:null,v:s[1]==='mate'?(+s[2]>0?100:-100):(+s[2])/100,d:+d[1]};});ls=[];const c=cb;cb=null;if(c)c(out);}}});
-  p.stdin.write('uci\n');
+  p.stdin.on('error',()=>{});p.stdin.write('uci\n');
   // the moves of a position, best first, mover's view. opts: depth, multipv, searchmoves (array of uci)
   const go=async(fen,o)=>{await rdy;o=o||{};return new Promise(res=>{cb=res;ls=[];p.stdin.write('setoption name MultiPV value '+(o.multipv||1)+'\nucinewgame\nposition fen '+fen+(o.moves?' moves '+o.moves.join(' '):'')+'\ngo depth '+(o.depth||18)+(o.searchmoves?' searchmoves '+o.searchmoves.join(' '):'')+'\n');});};
   return {go,close:()=>{try{p.kill();}catch(e){}}};}

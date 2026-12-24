@@ -1,6 +1,7 @@
 'use strict';
 // node mkbook.js <spec.json> : MAKES AND CHECKS THE TABLE OF ONE STRATEGY TURN (batch 18 TS12), with the repository's own Stockfish, one process, one thread, a fixed depth.
-// spec: {n: the idea, fen, goal: 'rook7' | 'knight:<square>' | 'noqueens', depth (18), max: his moves at most (3), band (0.75), gap (1.0), force: {'<moves so far>': [moves kept]}, says: {'<moves so far>': ' words after the default reply'}}
+// spec: {n: the idea, fen, goal: 'rook7' | 'knight:<square>' | 'noqueens', depth (18), max: his moves at most (3), band (0.75), gap (1.0), force: {'<moves so far>': [moves kept]}, words: {'<a reply>': ' what it does, in words'},
+// first: {'<moves so far>': [the kept moves in the order Show me takes them, where they are level]}}
 // At each position with the learner to move every legal move is scored (MultiPV = all of them). The moves kept are the top ones within `band` of the best; the next move must be at
 // least `gap` worse, or the position is called AMBIGUOUS and no table is written (then the start is changed, or `force` names the moves kept there and the record says so).
 // A kept move ends the turn when the goal stands on the board after it; else the engine's reply is played and the next position is made the same way. Every other legal move is a
@@ -21,7 +22,7 @@ const T={fen:spec.fen};const out=[];const say=(s)=>{out.push(s);console.log(s);}
   const answer=async(g1,first)=>{const have=PREF.filter(u=>E.uciToMove(g1,u));if(!have.length||have.includes(first))return {u:first,how:''};const r=await search(E.toFEN(g1),Math.min(E.getLegal(g1).length,8));const p=r.find(x=>have.includes(x.m));
     if(p&&r[0].v-p.v<=LEVEL)return {u:p.m,how:' [level with the first choice: '+san(g1,p.m)+' '+(-p.v).toFixed(2)+', '+san(g1,r[0].m)+' '+(-r[0].v).toFixed(2)+' for him]'};return {u:first,how:''};};
   const node=async(mv,depth)=>{const g=E.turnAt(T,mv);const legal=E.getLegal(g).filter(m=>!m.promo||m.promo==='q');const fen=E.toFEN(g);const key=mv.join(' ');
-    const r=await search(fen,Math.min(legal.length,60));const best=r[0].v;let kept=r.filter(x=>x.v>=best-BAND);const forced=spec.force&&spec.force[key];if(forced)kept=r.filter(x=>forced.includes(x.m));
+    const r=await search(fen,Math.min(legal.length,60));const best=r[0].v;let kept=r.filter(x=>x.v>=best-BAND);const forced=spec.force&&spec.force[key];if(forced)kept=r.filter(x=>forced.includes(x.m));const ord=spec.first&&spec.first[key];if(ord)kept.sort((p,q)=>(ord.indexOf(p.m)<0?99:ord.indexOf(p.m))-(ord.indexOf(q.m)<0?99:ord.indexOf(q.m)));
     const rest=r.filter(x=>!kept.includes(x));const low=Math.min(...kept.map(x=>x.v)),next=rest.length?rest[0].v:-999;const clear=low-next>=GAP;if(!clear)amb++;
     say('POSITION after ['+(mv.map((u,i)=>san(E.turnAt(T,mv.slice(0,i)),u)).join(' ')||'the start')+']  '+fen+'  depth '+D+', '+legal.length+' moves'+(forced?'  (the moves kept are NAMED in the spec)':''));
     say('  kept: '+kept.map(x=>san(g,x.m)+' '+x.v.toFixed(2)).join(', ')+'   next: '+(rest[0]?san(g,rest[0].m)+' '+rest[0].v.toFixed(2):'none')+'   margin '+(low-next).toFixed(2)+(clear?'':'   AMBIGUOUS: under '+GAP));
@@ -35,11 +36,11 @@ const T={fen:spec.fen};const out=[];const say=(s)=>{out.push(s);console.log(s);}
     const reps={};const lines=[];for(const x of rest){const m=E.uciToMove(g,x.m);const w=E.wrongWhy(g,m);const g1=E.makeMove(g,m);const an=(x.pv[1]&&!w)?await answer(g1,x.pv[1]):{u:x.pv[1],how:''},ru=an.u;const ok=!!ru&&!!E.uciToMove(g1,ru);
       if(w){lines.push(san(g,x.m)+' '+(x.mate!=null?'#'+x.mate:x.v.toFixed(2))+' board: '+w.text);continue;}if(!ok){lines.push(san(g,x.m)+' '+x.v.toFixed(2)+' NO REPLY');amb++;continue;}
       (reps[ru]=reps[ru]||[]).push(x.m);lines.push(san(g,x.m)+' '+(x.mate!=null?'#'+x.mate:x.v.toFixed(2))+' reply '+san(g1,ru)+an.how);}
-    const top=Object.keys(reps).sort((a,b)=>reps[b].length-reps[a].length)[0];if(top){n.x=top;const w=spec.says&&spec.says[key];if(w)n.xs=w;const o={};for(const ru of Object.keys(reps))if(ru!==top)for(const u of reps[ru])o[u]=ru;if(Object.keys(o).length)n.o=o;}
+    const top=Object.keys(reps).sort((a,b)=>reps[b].length-reps[a].length)[0];if(top){n.x=top;const w={};for(const ru of Object.keys(reps))if(spec.words&&spec.words[ru])w[ru]=spec.words[ru];if(Object.keys(w).length)n.w=w;const o={};for(const ru of Object.keys(reps))if(ru!==top)for(const u of reps[ru])o[u]=ru;if(Object.keys(o).length)n.o=o;}
     /* the default reply must be a legal move after every slip that uses it */
     say('  slips: '+lines.join('; '));
     return n;};
   const book=await node([],0);sf.close();
-  const js=(n)=>'{'+[n.r?"r:'"+n.r+"'":null,'m:{'+Object.keys(n.m).map(u=>u+':'+(n.m[u]===1?1:typeof n.m[u]==='string'?"'"+n.m[u]+"'":js(n.m[u]))).join(',')+'}',n.x?"x:'"+n.x+"'":null,n.xs?"xs:'"+n.xs.replace(/'/g,'\\u2019')+"'":null,n.o?'o:{'+Object.keys(n.o).map(u=>u+":'"+n.o[u]+"'").join(',')+'}':null].filter(Boolean).join(',')+'}';
+  const js=(n)=>'{'+[n.r?"r:'"+n.r+"'":null,'m:{'+Object.keys(n.m).map(u=>u+':'+(n.m[u]===1?1:typeof n.m[u]==='string'?"'"+n.m[u]+"'":js(n.m[u]))).join(',')+'}',n.x?"x:'"+n.x+"'":null,n.o?'o:{'+Object.keys(n.o).map(u=>u+":'"+n.o[u]+"'").join(',')+'}':null,n.w?'w:{'+Object.keys(n.w).map(u=>u+":'"+n.w[u].replace(/['\u2019]/g,'\\u2019')+"'").join(',')+'}':null].filter(Boolean).join(',')+'}';
   say(amb?('NOT WRITTEN: '+amb+' place(s) to settle'):('TABLE  book:'+js(book)));
   fs.writeFileSync(process.argv[2].replace(/\.json$/,'')+'.record.txt',out.join('\n')+'\n');})();
