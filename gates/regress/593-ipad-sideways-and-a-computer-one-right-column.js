@@ -16,7 +16,8 @@
 //   a  DENOMINATOR each screen is up: a board of eight columns, and beside it a column with a way back, the menu and a row of buttons at its foot
 //   b  the title line: 8 from the top and 48 tall - the way back at the column's left end, the title in the middle, the menu at its right end, all on one line, the same on every screen
 //   c  under it, 8 lower, the card, the white bubble or the opponent's bar, as wide as the column
-//   d  the rows at the foot are 50 tall and the last ends 12 over the edge (over the home bar's strip where that is more): the icons, and under them Previous, the count and Next where a screen has them
+//   d  the rows at the foot are 50 tall and the last ends 12 over the edge (over the home bar's strip where that is more): the icons, and under them Previous, the count and Next where a screen has them.
+//      In a column under 294 wide Puzzles has the two arrows for a move in its last row, as on a narrow phone held sideways, and the count in a row of its own over the icons
 //   e  Puzzles and the drills have no word button left: the icon row says nothing in words, and no button anywhere says Hint, Show, Reset or Prev
 //   f  what he reads is 17 to 20 points, every other word 13 or more
 //   g  a game's graph is about 130 tall
@@ -94,7 +95,9 @@ function one(geo,n,o,err,errs,out){const T=geo+' '+n+': TC-LY39',phone=PHONES.in
   // d: the rows at the foot
   const foot=o.vh-Math.max(FOOT,ins.b+4),up=ONEROW.test(n)?null:col.filter(x=>Math.abs(x.b-(foot-ROW-BETWEEN))<=2);
   L.say(last.every(x=>Math.abs(x.b-x.t-ROW)<=0.6&&Math.abs(x.b-foot)<=1)&&(!up||(up.length>=(n==='strategy'?1:3)&&up.every(x=>Math.abs(x.b-x.t-ROW)<=0.6))),T+'d the rows at the foot are 50 tall: the last '+[...new Set(last.map(x=>r1(x.b-x.t)))].join('/')+', ending '+r1(o.vh-low)+' over the edge'+(up?'; the icons over it '+[...new Set(up.map(x=>r1(x.b-x.t)))].join('/')+' ('+up.length+' of them)':''),{foot,last:last.map(x=>x.n+' '+[x.l,x.t,x.r,x.b].join(','))});
-  const midw=last.find(x=>/^(Puzzle|Card|Motif|Idea|Lesson) \d+ of \d+/.test(x.n)||/\d+ of \d+/.test(x.w));/* with one card the count is words, not a button */if(up)L.say((last.length===3||(last.length===2&&!midw))&&last.some(x=>/^Previous/.test(x.n))&&last.some(x=>/^Next/.test(x.n))&&(!!midw||o.txt.some(x=>/\d+ of \d+/.test(x.t)&&x.t0>=foot-ROW)),T+'d the last row is Previous, the count and Next: '+last.map(x=>x.w||x.n).join(' | '),last.map(x=>x.n));
+  const midw=last.find(x=>/^(Puzzle|Card|Motif|Idea|Lesson) \d+ of \d+/.test(x.n)||/\d+ of \d+/.test(x.w));/* with one card the count is words, not a button */const narrow=/^(train|hint|solved|free)$/.test(n)&&cr-cl<294,own=narrow?col.find(x=>/^(Puzzle|Tier|\S+) \d+ of \d+/.test(x.w)&&Math.abs(x.b-(foot-2*(ROW+BETWEEN)))<=2&&x.r-x.l>=cr-cl-2):null;
+  if(narrow)L.say(!!own&&Math.abs(own.b-own.t-ROW)<=0.6&&last.length===4&&['Previous puzzle','Previous move','Next move','Next puzzle'].every(k=>last.some(x=>x.n===k)),T+'d a column '+r1(cr-cl)+' wide: the count has a row of its own over the icons ('+(own?own.w:'not found')+') and the last row is '+last.map(x=>x.n).join(', '),col.map(x=>x.n+' '+[x.l,x.t,x.r,x.b].join(',')).slice(2));
+  else if(up)L.say((last.length===3||(last.length===2&&!midw))&&last.some(x=>/^Previous/.test(x.n))&&last.some(x=>/^Next/.test(x.n))&&(!!midw||o.txt.some(x=>/\d+ of \d+/.test(x.t)&&x.t0>=foot-ROW)),T+'d the last row is Previous, the count and Next: '+last.map(x=>x.w||x.n).join(' | '),last.map(x=>x.n));
   // e
   if(PUZ.test(n)){const wd=o.btn.filter(x=>/^(\S+ )?(Hint|Show|Show move|Reset|Retry|Undo)$|Prev\b|^Next \u203a$/.test(x.w));L.say(up.length>=4&&up.every(x=>!/\p{L}/u.test(x.w))&&wd.length===0,T+'e no word button is left: the icon row ('+up.map(x=>x.n).join(', ')+') says nothing in words, and no button says Hint, Show, Reset or Prev'+(wd.length?' - FOUND '+wd.map(x=>x.w).join(', '):''),wd);}
   // f
