@@ -7,6 +7,9 @@ O=$F/shots/$1-$geo; mkdir -p $O; B=$F/w-ids-$1.js; T=$(echo $2 | tr , -)
 python3 - $S/b7o/q47.js $B <<'P'
 import re,sys
 s=open(sys.argv[1],encoding='utf8').read(); r=re.findall(r'(\w+)=>\{try\{(?:let|const|var) \w+=localStorage\.getItem\("ct_walkfrom"\)',s); assert len(r)==1,r
+import os
+if os.environ.get('WSHORT'):   # the long review's game cut at move 15: a walk alone need not wait two minutes for 104 positions
+    s,k=re.subn(r'(15\. Nxg6 hxg6) 16\. f4 .*? 52\. Ka3 1-0',r'\1 1-0',s); assert k==1,k
 v=r[0]; a=v+'=>{try{'; i=s.index('localStorage.getItem("ct_walkfrom")'); i=s.rindex(a,0,i)
 s=s[:i]+v+'=>{try{const w_=localStorage.getItem("ct_walkids");if(w_)return w_.split(",").map(k=>'+v+'.find(c=>c.id===k)).filter(Boolean);'+s[i+len(a):]; open(sys.argv[2],'w',encoding='utf8').write(s)
 P

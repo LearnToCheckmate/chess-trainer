@@ -21,4 +21,8 @@ H='\n### How long each item plays\n\n'
 if H in s:
     a=s.index(H); b=s.index('\n## 3.',a); s=s[:a]+s[b:]
 b=s.index('\n## 3.'); s=s[:b].rstrip('\n')+'\n'+H+tab+'\n\nWorked out from the holds in the app and the time each step took to come up on the walks of 24 December (headless Chromium, 375x761, 761x375, 820x1180 and\n1180x820); his phone brings a step up sooner. RDY counts 1.5 seconds: the long review has run behind the cards between WAI and it, and the step waits only if it is not done yet.\n'+s[b:]
+W2='\n### What has been walked\n\n'
+if W2 in s:
+    a=s.index(W2); b=s.index('\n## 3.',a); s=s[:a]+s[b:]
+b=s.index('\n## 3.'); s=s[:b].rstrip('\n')+'\n'+W2+open(F+'walked.md',encoding='utf-8').read().strip()+'\n'+s[b:]
 open(p,'w',encoding='utf-8').write(s); print('ok',len(s))

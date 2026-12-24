@@ -289,10 +289,10 @@ const EXPECT_BOARD=['FST-1','FST-2','FST-3','FST-4','LES-1','LES-2','LES-3','WAI
    scrolls or the board legitimately changes size; the run is named in the reason. The lookup is by the card id read out of the caption. */
 const WALK_EXCUSE={
   NEW:{scroll:'Review before the first game scrolls, as the list of games does (NEW-3 4 over at 375x761 on the card walk of 24 Dec 2026)'},
-  LSL:{scroll:'the list of lessons is longer than a phone and scrolls (LSL-1 670, LSL-8 571, LSL-9 625 over at 375x761 on the card walk of 24 Dec 2026)'},
-  MIS:{scroll:'the list of your games is longer than a phone and scrolls (MIS-1 1086, MIS-6 1086 over at 375x761 on the card walk of 24 Dec 2026)'},
+  LSL:{scroll:'the list of lessons is longer than a phone and scrolls (LSL-1 527, LSL-8 571, LSL-9 507 over at 375x761 on the card walk of 24 Dec 2026)'},
+  MIS:{scroll:'the list of your games is longer than a phone and scrolls (MIS-1 1078, MIS-6 1078 over at 375x761 on the card walk of 24 Dec 2026)'},
   LIS:{scroll:'the list of your games is longer than a phone and scrolls (LIS-1 1086, LIS-2 826, LIS-3 1677, LIS-4 500, LIS-6 829 over at 375x761 on the card walk of 24 Dec 2026)'},
-  TRB:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (TRB-2 9364, TRB-3 9364, TRB-4 9364 over at 375x761 on the card walk of 24 Dec 2026)'}
+  TRB:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (TRB-2 9488, TRB-3 9488, TRB-4 9488 over at 375x761 on the card walk of 24 Dec 2026)'}
 };
 const NO_EXCUSE=(process.env.CT_G15_NO_EXCUSE||'').split(',').map(x=>x.trim()).filter(Boolean);
 const capId=(cap)=>{const m=/\s\d+\/\d+\s\u00b7\s([A-Z][A-Z0-9]*)(?:-\d+)?\s/.exec(String(cap||''));return m?m[1]:null;};   // the caption is '🎬 #553 · 3/5 · AUD · 375x679 ...'
