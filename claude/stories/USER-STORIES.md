@@ -4926,3 +4926,17 @@ As a player who learns from famous games, I can trust the game on the board and 
 - The winners are named as they write their own names, and British India stands beside Sultan Khan. There are no photographs and no flags, and nothing says that a player has to do with the app. (TC-LS46f)
 - The bubble speaks to me as the winner, and the sentence before a move never writes the move down. (TC-LS46g)
 - The line at the end says why the game is famous; it is true, and its source is on the record. (TC-LS46h)
+
+### US-R438 An online game is decided on the board, not by a phone line
+*Added in batch 18 (#557, builder seat B34), jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, from the second part of the batch's final read (read2/out/account-online.md, tried there with the app's own bridge on a store in memory). The live app has all of these faults. A move waits in the phone until its line is back, and both phones counted the other's clock from the moment it was tapped: a player lost on time to a move he had not seen. A phone that woke up read the game from before it slept and wrote that the other had lost on time, though he had moved long ago. A mate played with no line went over the loss on time that stood.*
+As a player of an online game with a clock, I win or lose it by what we play.
+- My clock starts when my phone shows me the move, and the other player's when his move, or mine, has reached the server. That our phones' clocks differ by some seconds costs neither of us time. (TC-PL18b, TC-PL18g)
+- When my line drops, or my phone sleeps, it is my own time: 15 seconds of it in a whole game are given, the rest comes off my clock. So nobody gains more than 15 seconds by pulling the line. (TC-PL18b, TC-PL18e, TC-PL18h)
+- When I have moved and lock my phone, nothing is written over the other player's answer when I am back. (TC-PL18e)
+- When the other player really has gone, the game ends 15 seconds after his clock is empty, also when I slept or had no line meanwhile. (TC-PL18f)
+- A result stands. A move or a mate that arrives after it changes nothing, on neither phone, and I am told "Your move came too late. The game was over." (TC-PL18c, TC-PL18r) A mate that is back in time counts. (TC-PL18d)
+- While my move has no line the app says "No connection. Your move is sent when it is back.", and the other player's clock stands still. (TC-PL18q)
+- I send an invite from another app and my friend is in before I am back: my clock starts when I see the game. The same when a rematch begins on a line that has dropped. (TC-PL18l, TC-PL18i)
+- Against a player who still has the older app a game goes to its end as before, my late move does not cost him his clock, and once the new rules are published his app cannot write over a result or take a move away. (TC-PL18j, TC-PL18k)
+- WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
+- NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.

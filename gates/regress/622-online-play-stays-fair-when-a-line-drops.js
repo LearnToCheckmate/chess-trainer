@@ -31,9 +31,16 @@
 //        TC-PL18g two clocks that differ by 5 seconds either way: after 12 moves each, each has lost what he thought
 //        TC-PL18h NOBODY GAINS BY BEING GONE: asleep, or with the line pulled, at every reply of the other, or before every move goes out: 15 seconds in the whole game and no more
 //        TC-PL18i a rematch taken up on a dead line: the other's clock starts when he sees the game
+//        TC-PL18l the invite is sent from another app and the friend is in before he is back: his clock starts when his phone shows him the game, on both phones, whichever side he has
 //        TC-PL18j beside the older app: a whole game either way round; a late move of the new one does not cost the old one his clock; an old phone whose clock is 5 seconds ahead loses them once, not every move
 //        TC-PL18k ... and by the rules an old phone that wakes up, or mates too late, changes nothing
-// ENV: CT_G622_ONLY=node,screen runs one block (a narrowed run says so and is never the whole gate). CT_SRC=<file> the chess.jsx, CT_INDEX=<file> the index.html, CT_RULES=<file> the rules of block node;
+//  screen (375x761 and 320x568; the app with a stand-in cloud in the bridge's place, whose answer to a move can be held or be a refusal)
+//        TC-PL18p DENOMINATOR the game is open, both clocks read 1:00 and his move goes out
+//        TC-PL18q while the move has no line: after some seconds the app says "No connection. Your move is sent when it is back.", whole on the screen; the other's clock stands still; when the server has the move
+//                 the words go, the other's clock runs, and the time of the move is put right in the record
+//        TC-PL18r a move the server refuses because the game was over: "Your move came too late. The game was over.", whole on the screen, his piece stands where it stood, and the card says he lost on time
+//        TC-PL18s zero app errors
+// ENV: CT_G622_ONLY=node,screen runs one block (a narrowed run says so and is never the whole gate), CT_G622_GEO=<size> one size of block screen, CT_G622_SHOT=<path> keeps its pictures. CT_SRC=<file> the chess.jsx, CT_INDEX=<file> the index.html, CT_RULES=<file> the rules of block node;
 // block screen's control is the bundle (CT_APP).
 if(process.env.CT_SRC)process.env.CT_EXTRACT_ALLOW_STALE='1';
 const L=require('../lib'),fs=require('fs'),path=require('path'),B=require('../drive/bridge'),R=require('../drive/rules'),E=require('../engine-extract.js');
@@ -46,9 +53,9 @@ const near=(a,b,by)=>typeof a==='number'&&Math.abs(a-b)<=(by===undefined?1200:by
 async function world(o){let T=Date.UTC(2026,11,24,20,0,0);const X=R.load(fs.readFileSync(RULES,'utf8')),phones=[];
   const doc=Object.assign({code:ID,status:'active',moves:['e4','e5'],result:null,chat:[],tc:{kind:'live',label:'3 min',init:180,inc:0},clk:{w:180000,b:180000},createdAt:T,updatedAt:T,moveAt:T,w:{uid:WU.uid,name:WU.name,photo:''},b:{uid:BU.uid,name:BU.name,photo:''}},o.doc||{});
   const S=B.store({['games/'+ID]:doc},o.norules?{}:{rules:X.forBridge({now:()=>T})});S.at(T);
-  const make=async(u,me,q)=>{const P=await B.phone(S,u,{index:IDX,echo:true}),p={P,me,ahead:q.ahead||0,opens:!!q.opens,awake:true,line:true,og:null,heard:[],says:[],now:()=>T+p.ahead};P.at(p.now());phones.push(p);(q.old?old:hand)(p);p.watch();return p;};
+  const make=async(u,me,q)=>{const P=await B.phone(S,u,{index:IDX,echo:true}),p={P,me,ahead:q.ahead||0,opens:!!q.opens,awake:true,line:true,og:null,heard:[],says:[],now:()=>T+p.ahead};P.at(p.now());phones.push(p);(q.old?old:hand)(p);if(q.late)p.join=async()=>{await P.C.gameJoin(ID,{});p.watch();await B.settle(6);};else p.watch();return p;};   // late: the friend, who joins by the invite
   const W=await make(WU,'w',o.w||{}),K=await make(BU,'b',o.b||{});await B.settle(12);
-  const tick=async(sec)=>{for(let i=0;i<sec;i++){T+=1000;S.at(T);for(const p of phones)p.P.at(p.now());for(const p of phones)if(p.awake)p.look();await B.settle(6);}};
+  const asked=()=>phones.reduce((n,p)=>n+p.P.asked.length,0),tick=async(sec)=>{for(let i=0;i<sec;i++){T+=1000;S.at(T);for(const p of phones)p.P.at(p.now());const n=asked();for(const p of phones)if(p.awake)p.look();if(asked()!==n)await B.settle(12);}};   // a second in which neither phone asks for anything needs no turn of the loop
   const G=()=>S.docs.get('games/'+ID);
   return {S,W,K,G,tick,t:()=>T,
     // the line of one phone goes (the page runs on) and comes back; a phone sleeps (nothing of the page runs, nothing is heard) and wakes: its timers run first, the listener has its line a moment later
@@ -58,10 +65,10 @@ async function world(o){let T=Date.UTC(2026,11,24,20,0,0);const X=R.load(fs.read
     results:(p)=>[...new Set(p.heard.filter(h=>h.result!=null).map(h=>h.result+' '+h.endBy))]};}
 // what the page of this version does with the app's functions: the watch, onlineMove's lines, the look once a second
 function hand(p){const C=p.P.C,H=p.H=E.onlineHand(p.now,()=>!p.line&&!p.silent);if(!p.opens)H.begin(ID);   // it has been in the game since it began; opens: this page opens a game that is running
-  p.watch=()=>C.gameWatch(ID,d=>{if(!d)return;const g=Object.assign({},d,{id:ID});H.hear(g,p.me);p.og=g;p.heard.push({n:g.moves.length,result:g.result,endBy:g.endBy});});
-  p.look=()=>{if(p.og)p.waits=H.look(C,p.og,og=>E.onlineGameAt(og).board);};
+  p.watch=()=>C.gameWatch(ID,d=>{if(!d)return;const g=Object.assign({},d,{id:ID});H.hear(g,p.me,C);p.og=g;p.heard.push({n:g.moves.length,result:g.result,endBy:g.endBy});});
+  p.look=()=>{if(p.og)p.waits=H.look(C,p.og,posOf);};
   p.left=(c)=>H.left(p.og,c,p.now());
-  p.tap=(san)=>{const og=p.og,auth=E.onlineGameAt(og);H.hear(og,p.me);if(H.busy(og)||og.result!=null||auth.turn!==p.me)return {no:1};const now=p.now(),left=H.left(og,auth.turn,now),out=E.onlineOut(og,auth,now,left);
+  p.tap=(san)=>{const og=p.og,auth=posOf(og);H.hear(og,p.me);if(H.busy(og)||og.result!=null||auth.turn!==p.me)return {no:1};const now=p.now(),left=H.left(og,auth.turn,now),out=E.onlineOut(og,auth,now,left);
     if(out){C.gamePush(og.id,out,E.onlineAt(og)).catch(()=>{});return {out};}
     const push=E.onlinePush(og,auth,E.findMoveBySAN(auth,san),left,now);H.send(C,og,push).then(()=>p.says.push('sent'),e=>p.says.push('refused '+e.code));return {push};};
   p.rematch=()=>{const og=p.og;H.send(C,og,{moves:[],result:null,status:'active',drawBy:null,rematchBy:null,notice:null,endBy:null,resignedBy:null,rematches:(og.rematches||0)+1,moveAt:p.now(),clk:{w:og.tc.init*1000,b:og.tc.init*1000}}).catch(()=>{});};}
@@ -71,10 +78,11 @@ function old(p){const sdk=p.P.sdk,ref=sdk.doc({},'games',ID),write=(d)=>sdk.upda
   p.watch=()=>sdk.onSnapshot(ref,s=>{const g=Object.assign({},s.data(),{id:ID});p.og=g;p.heard.push({n:g.moves.length,result:g.result,endBy:g.endBy});},()=>{});
   p.look=()=>{const g=p.og;if(!g||g.result||!g.clk||tried===g)return;const side=g.moves.length%2?'b':'w',over=(p.now()-(g.moveAt||p.now()))-(g.clk[side]||0);if(over<GRACE)return;tried=g;write({result:side==='w'?'0-1':'1-0',status:'over',endBy:'time',autoEnded:true}).catch(()=>{});};
   p.left=(c)=>{const g=p.og;return (g.clk[c]||0)-((g.moves.length%2?'b':'w')===c?p.now()-g.moveAt:0);};
-  p.tap=(san)=>{const og=p.og,auth=E.onlineGameAt(og);if(og.result||auth.turn!==p.me)return {no:1};const m=E.findMoveBySAN(auth,san),ng=E.makeMove(auth,m),now=p.now(),oc=p.me==='w'?'b':'w',push={moves:[...og.moves,san],drawBy:null,moveAt:now};
+  p.tap=(san)=>{const og=p.og,auth=posOf(og);if(og.result||auth.turn!==p.me)return {no:1};const m=E.findMoveBySAN(auth,san),ng=E.makeMove(auth,m),now=p.now(),oc=p.me==='w'?'b':'w',push={moves:[...og.moves,san],drawBy:null,moveAt:now};
     const rem=Math.max(0,(og.clk[p.me]||0)-(now-og.moveAt))+(og.tc.inc||0)*1000;push.clk={[p.me]:rem,[oc]:og.clk[oc]||0};if(rem<=0){push.result=p.me==='w'?'0-1':'1-0';push.status='over';push.endBy='time';}
     if(E.getStatus(ng)==='checkmate'){push.result=p.me==='w'?'1-0':'0-1';push.status='over';push.endBy='mate';}
     write(push).then(()=>p.says.push('sent'),e=>p.says.push('refused '+e.code));return {push};};}
+const _pos=new Map(),posOf=(og)=>{const k=(og.moves||[]).join(' ');if(!_pos.has(k))_pos.set(k,E.onlineGameAt(og));return _pos.get(k);};   // the position on the screen, as the app hands it over; replayed once
 const secs=(ms)=>(Math.round(ms/100)/10)+' s';
 
 async function node(){const T='node ';
@@ -96,9 +104,9 @@ async function node(){const T='node ';
   {const w=await world({doc:{moves:['e4','e5','Bc4','Nc6','Qh5','Nf6'],clk:{w:20000,b:60000}}});await w.cut(w.W);await w.tick(5);w.W.tap('Qxf7#');await B.settle(10);await w.tick(20);const at=w.say();await w.mend(w.W);await w.tick(8);const g=w.G();
     L.say(/no result/.test(at)&&g.moves.length===7&&g.result==='1-0'&&g.endBy==='mate'&&J(w.results(w.W))==='["1-0 mate"]'&&J(w.results(w.K))==='["1-0 mate"]',T+'TC-PL18d a mate played on a dead line that is back in time counts: '+w.say()+', heard once by each',{at,g,W:w.results(w.W),K:w.results(w.K)});}
   // (e) the phone asleep
-  {const out=[],bad=[];for(const [w0,b0,ans,back] of [[60,35,10,40],[60,35,10,55],[300,120,30,140],[60,35,10,100]]){const w=await world({doc:{clk:{w:w0*1000,b:b0*1000}}});w.W.tap('Nf3');await B.settle(16);await w.tick(1);await w.sleep(w.W);await w.tick(ans-1);w.K.tap('Nc6');await B.settle(16);await w.tick(back-ans);await w.wake(w.W);await w.tick(3);const g=w.G();
-      const lost=back-ans>w0+15,want=(w0-Math.max(0,back-ans-15)-3)*1000,left=w.W.left('w');out.push('awake after '+back+' s: '+w.say()+(lost?'':', his clock '+secs(left)+' of '+w0));
-      if(!(g.moves.length===4&&(lost?g.result==='0-1'&&g.endBy==='time':g.result==null&&near(left,want,2200))))bad.push([w0,b0,ans,back,g,left,want]);}
+  {const out=[],bad=[];for(const [w0,b0,ans,back,norules] of [[60,35,10,40],[60,35,10,55],[300,120,30,140],[60,35,10,100],[60,35,10,55,1],[300,120,30,140,1],[60,35,10,100,1]]){const w=await world({norules:!!norules,doc:{clk:{w:w0*1000,b:b0*1000}}});w.W.tap('Nf3');await B.settle(16);await w.tick(1);await w.sleep(w.W);await w.tick(ans-1);w.K.tap('Nc6');await B.settle(16);await w.tick(back-ans);await w.wake(w.W);await w.tick(3);const g=w.G();
+      const lost=back-ans>w0+15,want=(w0-Math.max(0,back-ans-15)-3)*1000,left=w.W.left('w');out.push((norules?'no rules published, ':'')+'awake after '+back+' s: '+w.say()+(lost?'':', his clock '+secs(left)+' of '+w0));
+      if(!(g.moves.length===4&&(lost?g.result==='0-1'&&g.endBy==='time':g.result==null&&near(left,want,2200))))bad.push([w0,b0,ans,back,norules,g,left,want]);}
     L.say(!bad.length,T+'TC-PL18e he moves and locks the phone, the other answers in time: awake again, his phone writes nothing over it ('+out.join('; ')+')',bad);}
   // (f) the other really is gone
   {const out=[],bad=[];for(const how of ['awake','asleep','line']){const w=await world({doc:{clk:{w:60000,b:35000}}});w.W.tap('Nf3');await B.settle(16);await w.sleep(w.K);let at=null;const until=async(n)=>{for(let i=0;i<n&&at===null;i++){await w.tick(1);if(w.G().result!=null)at=(w.t()-w.G().moveAt)/1000;}};
@@ -119,6 +127,11 @@ async function node(){const T='node ';
   // (i) a rematch taken up on a dead line
   {const w=await world({doc:{moves:['e4','e5','Nf3'],result:'0-1',status:'over',endBy:'resign',rematchBy:'w',clk:{w:9000,b:30000},tc:{kind:'live',label:'1 min',init:60,inc:0}}});await w.cut(w.K);w.K.rematch();await B.settle(10);await w.tick(90);await w.mend(w.K);await w.tick(2);const g=w.G(),left=w.W.left('w');await w.tick(3);w.W.tap('d4');await B.settle(16);await w.tick(1);const h=w.G();
     L.say(g.result==null&&g.moves.length===0&&near(left,58000,1500)&&h.moves.length===1&&h.result==null&&near(h.clk.w,55000,1500),T+'TC-PL18i Black takes up a rematch and his line is gone for 90 s: White\'s minute starts when he sees the new game ('+secs(left)+' two seconds later), and his first move counts ('+w.say()+')',{g,h,left});}
+  // (l) the invite goes out from another app
+  {const out=[],bad=[];for(const host of ['w','b'])for(const oldFriend of [false,true]){const fr=host==='w'?'b':'w',HU=host==='w'?WU:BU,FU=host==='w'?BU:WU,w=await world({doc:{status:'waiting',moves:[],clk:{w:60000,b:60000},tc:{kind:'live',label:'1 min',init:60,inc:0},[fr]:null},[fr]:{late:true,old:oldFriend}}),H0=host==='w'?w.W:w.K,F0=host==='w'?w.K:w.W;
+      await w.tick(5);await w.sleep(H0);await w.tick(3);await F0.join();await B.settle(12);if(host==='b'){await w.tick(2);F0.tap('e4');await B.settle(16);}await w.tick(40);await w.wake(H0);const mine=H0.left(host);await w.tick(2);const seen=F0.left(host);await w.tick(38);H0.tap(host==='w'?'e4':'e5');await B.settle(16);await w.tick(2);const g=w.G();
+      out.push((host==='w'?'White':'Black')+(oldFriend?', the friend on the older app':'')+': '+secs(mine)+' of 60 as he is back after 40 s, '+secs(seen)+' on the friend\'s phone two seconds later, his first move 40 s on is taken: '+w.say());if(!(near(mine,60000,300)&&near(seen,58000,1300)&&g.moves.length===(host==='w'?1:2)&&g.result==null&&near(g.clk[host],20000,1500)))bad.push([host,oldFriend,mine,seen,g]);}
+    L.say(!bad.length,T+'TC-PL18l he sends the invite from another app and the friend is in before he is back ('+out.join('; ')+')',bad);}
   // (j) beside the older app
   {const out=[],bad=[];for(const who of ['w','b']){const w=await world({doc:{moves:[],clk:{w:60000,b:60000},tc:{kind:'live',label:'1 min',init:60,inc:0}},[who]:{old:true}});for(const [p,san,think] of [[w.W,'f3',4],[w.K,'e5',3],[w.W,'g4',6],[w.K,'Qh4#',5]]){await w.tick(think);p.tap(san);await B.settle(14);}await w.tick(3);const g=w.G();
       out.push((who==='w'?'White':'Black')+' has the older app: '+w.say());if(!(g.result==='0-1'&&g.endBy==='mate'&&near(g.clk.w,50000)&&near(g.clk.b,52000)&&w.S.denied.length===0&&J(w.results(w.W))==='["0-1 mate"]'&&J(w.results(w.K))==='["0-1 mate"]'))bad.push([who,g,w.S.denied]);}
@@ -130,7 +143,32 @@ async function node(){const T='node ';
     {const w=await world({w:{old:true},doc:{moves:['e4','e5','Bc4','Nc6','Qh5','Nf6'],clk:{w:20000,b:60000}}});await w.cut(w.W);await w.tick(5);w.W.tap('Qxf7#');await B.settle(10);await w.tick(55);await w.mend(w.W);await w.tick(3);out.push('it mates on a dead line and is back after a minute: '+w.say());if(!(w.G().result==='0-1'&&w.G().endBy==='time'&&w.G().moves.length===6))bad.push(['mate',w.G()]);}
     L.say(!bad.length,T+'TC-PL18k by the rules nothing the older app writes too late goes over the game ('+out.join('; ')+')',bad);}
 }
+// ── the screen ──
+const CLOUD=()=>{const me={uid:'u-me',name:'Robin'},them={uid:'u-them',name:'Sam Rivers'},copy=(x)=>JSON.parse(JSON.stringify(x));
+  const doc={id:'g1',code:'ABCDE',status:'active',moves:['e4','e5'],result:null,chat:[],tc:{kind:'live',init:60,inc:0,label:'1 min'},clk:{w:60000,b:60000},moveAt:Date.now(),w:me,b:them},watch=[],say=(d)=>{for(const cb of watch)cb(copy(d));};
+  // hold: the line is gone - his page hears his own move at once, as the SDK's listener does, and the answer waits; land(): the server has it; refuse(d): the server's record has gone on to d
+  const V=window.__on622={doc,sent:[],late:[],hold:false,held:null,tell(d){Object.assign(doc,d||{});say(doc);},land(){const h=V.held;V.held=null;V.hold=false;Object.assign(doc,h.d);say(doc);h.ok(true);},
+    refuse(d){const h=V.held;V.held=null;V.hold=false;Object.assign(doc,d);say(doc);h.no(Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'}));}};
+  const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},gameJoin:async()=>({id:'g1',color:'w'}),gameWatch(id,cb){watch.push(cb);setTimeout(()=>V.tell({moveAt:Date.now()}),30);return ()=>{};},gameLeave(){watch.length=0;},
+    gamePush(id,d){V.sent.push(copy(d));if(!V.hold){setTimeout(()=>V.tell(d),20);return Promise.resolve(true);}setTimeout(()=>say(Object.assign(copy(doc),d)),10);return new Promise((ok,no)=>{V.held={d,ok,no};});},gameLate:async(...a)=>{V.late.push(a);return true;}};
+  const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
+const LOOK=(b)=>b.page.evaluate(()=>{const txt=(e)=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null,q=(s)=>[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().height>0)||null;const clk=(p)=>txt(q('[data-ct="'+p+'"] [data-ct="pbar-clock"]')),i=q('[data-ct="online-info"]'),r=i&&i.getBoundingClientRect();
+  const lost=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/^You lost$/.test((d.innerText||d.textContent||'').trim())&&d.getBoundingClientRect().height>0);
+  return {his:clk('pbar-bottom'),other:clk('pbar-top'),info:i?txt(i).replace(/\s*\u2715$/,''):null,box:r?{l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom),fs:parseFloat(getComputedStyle(i).fontSize),cut:i.scrollWidth>i.clientWidth+1||i.scrollHeight>i.clientHeight+1}:null,card:lost?txt(lost)+' '+txt(lost.nextElementSibling):null,vw:innerWidth,vh:innerHeight};});
+const PIECE=(b,sq)=>b.page.evaluate((sq)=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;return !!g.children[(8-(+sq[1]))*8+'abcdefgh'.indexOf(sq[0])].querySelector('img');},sq);
+async function screen(geo){const {standIn}=require('../drive/stand-in-account'),b=await L.launch({geo,name:'g622-'+geo,store:{}});await standIn(b.ctx,CLOUD);const T='screen '+geo+' ';const V=(f,a)=>b.page.evaluate(([f,a])=>{window.__on622[f](a);},[f,a]);
+  const whole=(x)=>!!x&&x.box&&x.box.l>=0&&x.box.r<=x.vw&&x.box.t>=0&&x.box.b<=x.vh&&x.box.fs>=12&&!x.box.cut,box=(x)=>x&&x.box?x.box.l+' to '+x.box.r+' of '+x.vw+', letters of '+x.box.fs+(x.box.cut?', CUT':''):'nothing there';
+  try{await b.open('index.html?g=ABCDE');const ok=await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);await b.settle(300);const a=await LOOK(b);
+    await b.page.evaluate(()=>{window.__on622.hold=true;});await b.move('g1','f3',400);const s=await LOOK(b),sent=await b.page.evaluate(()=>window.__on622.sent.map(x=>x.moves&&x.moves.join(' ')));
+    L.say(ok&&/^(1:00|0:59)$/.test(a.his||'')&&a.other==='1:00'&&J(sent)==='["e4 e5 Nf3"]',T+'TC-PL18p DENOMINATOR the game is open, his clock '+a.his+', the other\'s '+a.other+', and 2.Nf3 goes out ('+sent.join('; ')+')',{ok,a,sent});
+    await b.settle(5200);const w=await LOOK(b);if(process.env.CT_G622_SHOT)await b.shot(process.env.CT_G622_SHOT+'-'+geo+'-waits');await V('land');await b.settle(2600);const n=await LOOK(b),late=await b.page.evaluate(()=>window.__on622.late);
+    L.say(!s.info&&w.info==='No connection. Your move is sent when it is back.'&&whole(w)&&w.other==='1:00'&&!n.info&&/^0:5[678]$/.test(n.other||'')&&late.length===1&&late[0][0]==='g1'&&late[0][2]==='w'&&late[0][3]>40000,T+'TC-PL18q the move has no line: "'+w.info+'" ('+box(w)+'), the other\'s clock stands at '+w.other+' for 5 s; the server has it: the words go ('+(n.info||'gone')+'), the other\'s clock runs ('+n.other+' two seconds later) and the time of the move is put right ('+J(late)+')',{s,w,n,late});
+    await b.page.evaluate(()=>{const V=window.__on622;V.tell({moves:[...V.doc.moves,'Nc6'],moveAt:Date.now()});V.hold=true;});await b.settle(500);await b.move('f1','b5',700);const up=[await PIECE(b,'b5'),await PIECE(b,'f1')];await V('refuse',{result:'0-1',status:'over',endBy:'time'});await b.settle(1500);const r=await LOOK(b),at=[await PIECE(b,'b5'),await PIECE(b,'f1')];if(process.env.CT_G622_SHOT)await b.shot(process.env.CT_G622_SHOT+'-'+geo+'-late');
+    L.say(up[0]&&!up[1]&&r.info==='Your move came too late. The game was over.'&&whole(r)&&!at[0]&&at[1]&&/^You lost on time$/.test(r.card||''),T+'TC-PL18r 3.Bb5 is refused because the game was over: "'+r.info+'" ('+box(r)+'), the bishop is back on f1 ('+(at[1]?'yes':'NO')+'), and the card: "'+r.card+'"',{up,at,r});
+  }catch(e){L.say(false,T+'the block stopped: '+String(e&&e.message||e).split('\n')[0].slice(0,200));}
+  L.say(b.errs.length===0,T+'TC-PL18s zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();}
 L.run(async()=>{
   if(on('node'))await node();
+  if(on('screen'))for(const g of (process.env.CT_G622_GEO||'kunal761,se').split(','))await screen(g);
   if(ONLY.length)L.note('NARROWED to '+ONLY.join(', ')+' (CT_G622_ONLY): not the whole gate');
 },'622-online-play-stays-fair-when-a-line-drops');

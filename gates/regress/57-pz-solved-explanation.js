@@ -281,7 +281,8 @@ L.run(async()=>{
      const lits=[...src.matchAll(/setOnlineInfo\('([^']+)'/g)].map(x=>x[1]);
      L.say(!!re&&lits.length>=8,'TC-R82 U0 PRECONDITION ONLINE_ACK_RE and the setOnlineInfo literals are read out of chess.jsx ('+lits.length+' literals)',{re:m&&m[1],n:lits.length});
      const ACK=['Code copied!','Invite link copied: send it to your friend!','Creating game…','Joining…','Opening your game…','Syncing… give it a second and tap your move again.'];
-     const EXPL=['That position needs a fix and is unavailable right now.','Move not saved (','Game created. Send ','Could not copy the link: share the code instead.'];
+     const EXPL=['That position needs a fix and is unavailable right now.','Move not saved (','Game created. Send ','Could not copy the link: share the code instead.',
+       /* RE-KEYED batch 18 B34 (jobs/online-play-stays-fair-when-a-line-drops-2026-12-24): the three it adds stay until he has read them; the first goes by itself once his move is out */'No connection. Your move is sent when it is back.','Your move came too late. The game was over.','Could not end the game. Check your connection and try again.'];
      if(re){
        L.say(ACK.every(t=>lits.some(l=>l.startsWith(t.slice(0,12))))&&EXPL.every(t=>lits.some(l=>l.startsWith(t.slice(0,12)))),'TC-R82 U1 PRECONDITION every listed line is still one the source prints - the lists below are not about strings that no longer exist',{lits});
        L.say(ACK.every(t=>re.test(t)),'TC-R82 U2 every ACKNOWLEDGEMENT line matches the time-out class',ACK.map(t=>[t,re.test(t)]));
