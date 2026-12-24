@@ -16,7 +16,7 @@ const SEE=(a)=>{a=a||{};const r1=v=>Math.round(v*10)/10,R=e=>{const q=e.getBound
   const white=[...document.querySelectorAll('[role=dialog]')].filter(e=>/^rgb\(245, 243, 238\)$/.test(getComputedStyle(e).backgroundColor)&&shown(e));const bubs=white.map(e=>{const b=[...e.querySelectorAll('b,div,span')].find(x=>shown(x)&&x.children.length===0&&parseInt(getComputedStyle(x).fontWeight)>=800&&/\S/.test(x.textContent)&&!x.closest('button'));
     const bt=[...e.querySelectorAll('button')].filter(shown).map(x=>({n:x.getAttribute('aria-label')||norm(x.innerText),...R(x),top:top(x)}));let small=99;const tw=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))if(/\S/.test(n.data)&&!n.parentElement.closest('[data-san-piece]'))small=Math.min(small,parseFloat(getComputedStyle(n.parentElement).fontSize));
     const links=[...e.querySelectorAll('span')].filter(x=>shown(x)&&/underline/.test(getComputedStyle(x).textDecorationLine)&&getComputedStyle(x).textDecorationStyle==='solid').map(x=>({t:norm(x.textContent),...R(x)}));
-    const cut=[e,...e.querySelectorAll('div')].filter(x=>x.scrollHeight>x.clientHeight+1&&x.clientHeight>0).map(x=>x.scrollHeight-x.clientHeight);
+    const cut=[e,...e.querySelectorAll('div')].filter(x=>getComputedStyle(x).overflowY!=='visible'&&x.scrollHeight>x.clientHeight+1&&x.clientHeight>0).map(x=>x.scrollHeight-x.clientHeight);   /* the tail hangs out of a box that cuts nothing */
     return {box:R(e),head:b?norm(b.textContent):'',headInk:b?getComputedStyle(b).color:'',says:norm(e.innerText),marks:[...e.querySelectorAll('span')].filter(x=>dotted(x)&&shown(x)).length,links,bt,small,cut,top:top(e)};});
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>100).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width);
   const grid=g.find(d=>{const q=d.getBoundingClientRect(),h=met(q.left+q.width/2+3,q.top+q.height*0.9);return !!h&&d.contains(h);})||g[0]||null;
@@ -39,4 +39,6 @@ const see=(b,a)=>b.page.evaluate(SEE,a||{});
 // the 44 by 44 a word has to a finger: centred on it, kept inside the box it lies in (box: {l,t,r,b}); the word may be wider than 44
 const area=(m,box,k)=>{const q=m.rs[k||0];const one=(a,b,lo,hi)=>{const w=Math.max(44,b-a),s=Math.max(lo,Math.min(hi-w,(a+b-w)/2));return [s,s+w];};const [l,r]=one(q[0],q[2],box.l,box.r),[t,b]=one(q[1],q[3],box.t,box.b);return {l,t,r,b,cx:(q[0]+q[2])/2,cy:(q[1]+q[3])/2};};
 const press=async(b,x,y,ms)=>{await b.page.mouse.click(x,y);await b.settle(ms||460);};   // a person's pace: two taps within 350 ms and 24 points are one double tap to the app, which drops the second when what the first pressed is gone (HM14)
-module.exports={SEE,LINES,MANY,see,area,press};
+// is the topmost thing at a point a button
+const onButton=(b,x,y)=>b.page.evaluate(([x,y])=>{const h=document.elementFromPoint(x,y);return !!(h&&h.closest('button'));},[x,y]);
+module.exports={SEE,LINES,MANY,see,area,press,onButton};
