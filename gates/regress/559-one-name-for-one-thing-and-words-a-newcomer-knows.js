@@ -48,6 +48,7 @@
 //
 // THE CONTROL: the bundle before HM21 (any #557 bundle built from b18-int 902618aa or earlier): TC-HM21a reads every row red there, TC-HM21c the
 // screens' new words missing, TC-HM21d the old words painted. Blocks: CT_G559_BLOCKS=bundle,pages,home,learn,puzzles,drill,review,play,coach,menu,side.
+// THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3'. The words said where the engine does not start are held in the bundle, not on a screen; the review of the Opera Game and the lost game against the computer that it opens stand on the pooled path. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
 const L=require('../lib');const fs=require('fs');const path=require('path');
 const H=require('../drive/home'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),R=require('../drive/review'),P=require('../drive/play'),M=require('../drive/menu');
 const BLOCKS=(process.env.CT_G559_BLOCKS||'bundle,pages,home,learn,puzzles,drill,review,play,coach,menu,side').split(',');const on=(k)=>BLOCKS.includes(k);

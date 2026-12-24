@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index e6cee117..09280b1f 100644
+index ff51886..bb68116 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22656,3 +22656,3 @@ function AppMain(){
-             const K=spotKept(),n=spotS?spotS.spots.length:K.n?K.f.length:null,due=K.f.reduce((a,s)=>a+spotsDue(s.id),0);
+@@ -23253,3 +23253,3 @@ function AppMain(){
+             const K=spotKept(),n=spotS?spotS.spots.length:K.n?K.f.length:null,due=K.f.reduce((a,s)=>a+spotsDue(s.id),0)+awayDue()/* DR16 */;
 -            return(<PracBox ct="spots-tile" cct="spots-count" hue="spots" pic={rowPic} art={<SpotPic/>} shadow={SHADOW_BOX} onClick={openSpots} name="Trouble spots" n={due>0?due+' due':n===null?'':n>0?n+' found':'none yet'} say={'\u00b7 where your own games go wrong most'}/>);})()}
 +            return(<PracBox ct="spots-tile" cct="spots-count" hue="spots" pic={rowPic} art={<SpotPic/>} shadow={SHADOW_BOX} onClick={openSpots} name="Your trouble spots" n={due>0?due+' due':n===null?'':n>0?n+' found':'none yet'} say={'\u00b7 where your own games go wrong most'}/>);})()}
            </div>)}

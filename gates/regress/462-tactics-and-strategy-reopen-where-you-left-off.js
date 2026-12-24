@@ -19,7 +19,7 @@
 //  TC-TS7e motif 12 solved by its own move, left and opened again: motif 13, the next one that is not solved; and with 13 solved too: motif 1, round to the start.
 //  TC-TS7f the ticks are untouched by all of it: the list shows 12 and 13 solved and no other.
 //  TC-TS7g with every motif solved it opens on the one he left on.
-//  TC-TS7h a gallery card that opens the page and changes the tab (BRD, its steps 5 and 6) opens it on motif 1 and idea 1, as its captions say, and his place is where it was after it.
+//  TC-TS7h a gallery card that opens the page, steps on and changes the tab (TAC) opens it on motif 1 and idea 1, as its captions say, and his place is where it was after it.
 //  TC-TS7i ... and the card wrote nothing over the kept place while it ran.
 //  TC-TS7j a kept place that does not read, or is past the end, opens motif 1 and idea 1 with no error. TC-TS7k zero app errors.
 // CT_G462_GEOS=kunal761,se,side-ins and CT_G462_BLOCKS=place,solved,gallery,broken narrow a run (a subset is never the whole gate); CT_G462_SHOTS=<dir> also writes a picture of each place.
@@ -84,13 +84,17 @@ const solved=async(G,P)=>{const b=await launch(G,'g462-solved-'+G.k);let err=nul
   L.say(r.picked2===true&&at(r.p5,'Tactics',5),P+'TC-TS7g with every motif solved it opens on the one he left on: '+txt(r.p5)+(err?' ('+err+')':''),r.p5);
   L.say(b.errs.length===0,P+'TC-TS7k zero app errors',b.errs.slice(0,3));await b.close();};
 
-/* the card is run as he runs it, by its own button in the gallery: 33 seconds in it opens the page, 8 later it taps Strategy, and it ends at 69 */
-const gallery=async(G,P)=>{const b=await launch(G,'g462-gallery-'+G.k);let err=null;const r={seen:[],kept:[]};
-  try{await b.open();await D.states['tactics'](b);await b.settle(700);r.picked=await pickMotif(b,12);await tapName(b,'Strategy');await tapName(b,'Next idea');await tapName(b,'Next idea');r.k0=await b.page.evaluate((k)=>localStorage.getItem(k),KEY);await back(b);
-    await b.card('BRD');const t0=Date.now();while(Date.now()-t0<72000){const p=await b.page.evaluate(PLACE);const k=await b.page.evaluate((x)=>localStorage.getItem(x),KEY);if(p.kind){const s=p.tab+' '+p.n;if(r.seen[r.seen.length-1]!==s)r.seen.push(s);}if(k!==r.kept[r.kept.length-1])r.kept.push(k);await b.page.waitForTimeout(150);}
+/* the card is run as he runs it, by its own button in the gallery. RE-KEYED batch 18 QA47: the gallery's cards play on an example copy of the store, and a recording ends by loading
+   the page again in the gallery. The card opens Tactics on its first motif, goes to the second, leaves and comes back to it (his place, on the copy), then shows Strategy. His own place is
+   read through the browser's own function, taken before the app loads, so what is read is his store and not the copy. ct_galx runs the holds four times faster; ct_pool as everywhere. */
+const gallery=async(G,P)=>{const b=await launch(G,'g462-gallery-'+G.k,{ct_galx:'4'});await b.ctx.addInitScript(()=>{window.__natGet=Storage.prototype.getItem;});let err=null;const r={seen:[],kept:[],copy:0,ended:false};
+  const his=()=>b.page.evaluate((k)=>({v:window.__natGet.call(localStorage,k),copy:Storage.prototype.getItem!==window.__natGet,back:!!document.querySelector('[data-ct="gallery-panel"]')}),KEY).catch(()=>null);
+  try{await b.open();await D.states['tactics'](b);await b.settle(700);r.picked=await pickMotif(b,12);await tapName(b,'Strategy');await tapName(b,'Next idea');await tapName(b,'Next idea');r.k0=(await his()).v;await back(b);
+    await b.card('TAC',300);const t0=Date.now();while(Date.now()-t0<90000&&!r.ended){const p=await b.page.evaluate(PLACE).catch(()=>null);const k=await his();if(k&&k.copy)r.copy++;if(p&&p.kind){const s=p.tab+' '+p.n;if(r.seen[r.seen.length-1]!==s)r.seen.push(s);}
+      if(k&&k.v!==r.kept[r.kept.length-1])r.kept.push(k.v);if(k&&r.copy>0&&!k.copy&&k.back)r.ended=true;await b.page.waitForTimeout(150);}
     await shot(b,G.k+'-7-after-the-card');await b.open();await D.states['tactics'](b);await b.settle(700);r.s1=await b.page.evaluate(PLACE);await toTactics(b);r.p1=await b.page.evaluate(PLACE);
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
-  L.say(!err&&r.picked===true&&r.seen.join(', ')==='Tactics 1, Strategy 1'&&at(r.s1,'Strategy',3)&&at(r.p1,'Tactics',12),P+'TC-TS7h the gallery\'s board card opened the page on '+(r.seen.join(', ')||'NOTHING')+'; his place after it: '+txt(r.s1)+', '+txt(r.p1)+(err?' ('+err+')':''),r);
+  L.say(!err&&r.picked===true&&r.copy>0&&r.ended&&r.seen.join(', ')==='Tactics 1, Tactics 2, Strategy 1'&&at(r.s1,'Strategy',3)&&at(r.p1,'Tactics',12),P+'TC-TS7h the gallery\'s Tactics card opened the page on '+(r.seen.join(', ')||'NOTHING')+'; his place after it: '+txt(r.s1)+', '+txt(r.p1)+(err?' ('+err+')':''),r);
   L.say(!!r.k0&&r.kept.length===1&&r.kept[0]===r.k0,P+'TC-TS7i and nothing was written over the kept place while the card ran ('+JSON.stringify(r.kept)+')',{k0:r.k0,kept:r.kept});
   L.say(b.errs.length===0,P+'TC-TS7k zero app errors',b.errs.slice(0,3));await b.close();};
 

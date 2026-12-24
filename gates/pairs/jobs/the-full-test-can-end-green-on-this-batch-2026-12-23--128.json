@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--128",
+ "about": "QA49 (batch 18, B17), the control record of gate 128: PL17 and ON1 moved the lines about an online game's head row, so its records no longer stood. The break is PL17's own: the magnifier stands in that row while the game runs.",
+ "gate": "gates/regress/128-board-as-big-as-the-screen.js",
+ "checks": [
+  "TC-R204g online game 375x761: while it runs"
+ ],
+ "situations": [
+  {
+   "name": "an online game",
+   "match": "^TC-R204g online game 375x761: while it runs"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-magnifier-stands-in-a-running-online-game",
+   "patch": "breaks/pl17-the-magnifier-stands-in-a-running-online-game.diff",
+   "why": "an online game that is still running has the magnifier in its head row, with the engine one tap away",
+   "mustFailIn": [
+    "an online game"
+   ]
+  }
+ ],
+ "timeoutSec": 3000
+}

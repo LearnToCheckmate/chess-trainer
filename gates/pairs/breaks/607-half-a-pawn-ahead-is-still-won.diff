@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7265,7 +7265,7 @@
+    itself (right); -1 where that leaves none; of a draw it is his last. Try again starts
+    one move before it (tryBack). */
+ const TRY_SET=10;       // wins in one practice; the endings are practiced all of them
+-const TRY_GONE=100;     // under a pawn ahead the win is gone
++const TRY_GONE=0;       // under a pawn ahead the win is gone
+ const TRY_SAFE=600;     // six pawns ahead is safe,
+ const TRY_RUN=6;        // when it stays so for six half-moves
+ const TRY_LOST=300;     // three pawns behind, an ending is lost again,

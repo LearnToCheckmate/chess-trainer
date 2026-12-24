@@ -1,9 +1,0 @@
-diff --git a/chess.jsx b/chess.jsx
-index a86ac38..0b25453 100644
---- a/chess.jsx
-+++ b/chess.jsx
-@@ -17002,3 +17002,3 @@ function AppMain(){
-       if(!n)return;const ks=Object.keys(all).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length>EVAL_CACHE_MAX)delete all[ks.shift()];localStorage.setItem('ct_evalcache',JSON.stringify(all));}catch(e){}};
--  const evalCacheSet=(k,v,g)=>{if(g){g.ev[k]={...v,at:Date.now()};return;}try{const all=evalCacheAll();all[k]={...v,at:Date.now()};
-+  const evalCacheSet=(k,v,g)=>{try{const all=evalCacheAll();all[k]={...v,at:Date.now()};
-     const keys=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));
