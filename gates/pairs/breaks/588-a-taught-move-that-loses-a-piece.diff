@@ -1,0 +1,9 @@
+diff --git a/lessons.js b/lessons.js
+index 463f84f..8efd60b 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -1567,3 +1567,3 @@ const MORE=[
+   { name:"Against the London", eco:"D02", side:"b", cat:"Defenses to 1. d4",
+-    line:["d4","d5","Bf4","Nf6","e3","c5","c3","Nc6","Nd2","e6","Ngf3","Bd6","Bg3","O-O","Bd3","b6","Ne5","Bb7"],
++    line:["d4","d5","Bf4","Nf6","e3","c5","c3","Nc6","Nd2","e6","Ngf3","Bd6","Bg3","O-O","Bd3","b6","Ne5","Nxe5"],
+     idea:"Black's answer to the most common set-up: put pawns on d5 and c5, bring out both knights, then offer to trade the bishop that White's whole system is built around. Easy moves, and they work whichever order White plays his.",
