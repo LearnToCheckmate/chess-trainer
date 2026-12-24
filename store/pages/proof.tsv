@@ -338,25 +338,24 @@ changes	text	-	-	the check holds it: the date on the page is never older than th
 cred-engine	code	stockfish-18-lite-single.js	 * License: GPLv3	the engine file's own header
 cred-engine	code	stockfish-18-lite-single.js	 * https://github.com/nmrugg/stockfish.js	and where it comes from
 cred-engine	page	https://github.com/official-stockfish/Stockfish	distributed under the GNU General Public License version 3; whoever passes it on includes the license and a pointer to the source code	opened on 24 Dec 2026
-cred-pieces	code	chess.jsx	const PIECE_SETS={classic:PIECE_IMG,merida:PIECE_MERIDA,chessnut:PIECE_CHESSNUT,spatial:PIECE_SPATIAL};	the four drawn styles; the fifth, Symbol, is letters of the phone's own font
+cred-pieces	code	chess.jsx	const PIECE_SETS={classic:PIECE_IMG,chessnut:PIECE_CHESSNUT,spatial:PIECE_SPATIAL};	the three drawn styles; the fourth, Symbol, is letters of the phone's own font
 cred-classic	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/cburnett: Colin M.L. Burnett, GPLv2+	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
-cred-merida	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/merida: Armando Hernandez Marroquin, GPLv2+	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-chessnut	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/chessnut: Alexis Luengas, Apache 2.0	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-spatial	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/spatial: Maurizio Monge, MIT	the makers and licenses as lichess lists them for these very drawings (its public/piece folder), opened on 24 Dec 2026; the app's drawings were compared with that folder's the same day, path by path: the same
 cred-reader	code	gates/board-reader/make.py	MAKES THE PICTURES THE BOARD READER LEARNS FROM AND IS MEASURED ON.	every picture is made on our own machine by this script
 cred-reader	code	gates/board-reader/draw.py	PIECES THIS PROGRAM DRAWS ITSELF, a new set for every picture.	the pieces we drew
 cred-reader	code	gates/board-reader/SETS.tsv	# NO FILE OF A SET IS IN THE REPOSITORY:	none of the others' drawings is in the app; gate 580 TC-SC5c looks for one
-cred-reader	gate	gates/regress/580-the-phone-reads-a-photo-of-a-board.js	TC-SC5c	holds that each set the reader was trained on is named here by its maker, and that none is under a share-alike license but the app's own
-cred-by	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/papercut: Nikolay Anzarov, CC BY 4.0; public/piece/kiwen-suwi: neverRare, CC BY 4.0	the makers and licenses as lichess lists them, opened on 24 Dec 2026
+cred-reader	gate	gates/regress/580-the-phone-reads-a-photo-of-a-board.js	TC-SC5c	holds that each set the reader was trained on is named here by its maker, and that none is under a share-alike license or under none that can be named
+cred-by	page	https://github.com/neverRare/kiwen-suwi/blob/master/README.md	Assets, including images and vector files, are licensed under [CC BY 4.0]	the maker's own words, read on 24 Dec 2026
 cred-by	page	https://github.com/FortAwesome/Font-Awesome/blob/master/LICENSE.txt	Icons: CC BY 4.0 License	opened on 24 Dec 2026
 cred-by	page	https://github.com/game-icons/icons/blob/master/license.txt	Creative Commons 3.0 BY	opened on 24 Dec 2026; the folder skoll holds the six chess icons
-cred-open	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/fantasy and public/piece/celtic: Maurizio Monge, MIT	as lichess lists them, opened on 24 Dec 2026; Eyes comes from his own https://github.com/maurimo/chess-art, MIT, the same day
+cred-open	page	https://github.com/maurimo/chess-art/blob/main/README.md	I am licensing these artworks with the MIT license.	the maker's own words, for Fantasy, Celtic, Spatial and Eyes, read on 24 Dec 2026
 cred-open	page	https://github.com/tabler/tabler-icons/blob/main/LICENSE	MIT License, Paweł Kuna	opened on 24 Dec 2026
 cred-open	page	https://github.com/icons8/line-awesome/blob/master/LICENSE.md	either MIT or the Good Boy License	opened on 24 Dec 2026; we use it under MIT
 cred-open	page	https://github.com/lucide-icons/lucide/blob/main/LICENSE	ISC License	opened on 24 Dec 2026
 cred-open	page	https://github.com/google/material-design-icons/blob/master/LICENSE	Apache License, Version 2.0	opened on 24 Dec 2026
 cred-letters	code	gates/board-reader/SETS.tsv	DejaVuSans.ttf	the five fonts stand in that list with their licenses: DejaVu's own, and the SIL Open Font License 1.1 for the other four
-cred-letters	page	https://github.com/lichess-org/lila/blob/master/COPYING.md	public/piece/rhosgfx: RhosGFX, CC0 1.0	as lichess lists it, opened on 24 Dec 2026
+cred-letters	page	https://github.com/kreativekorp/open-relay/blob/master/FairfaxHD/OFL.txt	This Font Software is licensed under the SIL Open Font License, Version 1.1.	the maker's own file, read on 24 Dec 2026
 cred-licenses	code	licenses.html	<div data-license="gpl-3">	the texts stand on that page; TC-WB3s holds each to the license's own words
 cred-licenses	code	sw.js	'./delete-account.html','./licenses.html'];	the worker keeps it with the other pages
 contact	his	-	the address	from app-settings.json

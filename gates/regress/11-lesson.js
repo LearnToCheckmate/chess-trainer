@@ -7,6 +7,11 @@
 // CONTROL-RECORD: 11e66685 2026-12-01 total=330 red=10 scope=trial:50b3edc97154 how=#554 item 116 (Q28), the top row's lesson name held to one line with an ellipsis: TC-R152b red at all five geometries in both states (the longest real name, 292px, in a 208-278px line); the fix 330/0 (trial 06fd655bfce3)
 'use strict';
 const L=require('../lib');
+// ── TWO BLOCKS AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 470 s: some thirty browsers one
+// after another, nearly all of it fixed settles with the machine idle. Its blocks go on gates/drive/stage.js now, two wide, in the order they always ran in, each through the
+// same steps and settles; a line that reads two states together (TC-R73, the demo and the practice board) has both in its own block. The one reviewed game, which TC-LS-051
+// opens at two sizes to read its button row, is analysed once and shared. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one block at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 const D=require('../drive/lesson');
 // TC-R339 [#553 B3]: no blank band under the lesson column - the MOVES panel (the lesson's flex absorber) runs down to the fixed
 // lesson footer. See the comment where the sweep calls it.
@@ -23,8 +28,9 @@ async function bandUnder(b,tag){
   L.say(!!pf&&pf.band>=0&&pf.band<=10.5,tag+': TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to '+(pf&&pf.flow?'the screen\'s foot':'the footer')+' ('+(pf&&pf.band)+'px between them; 9 measured, band 0 to 10.5)',pf);
 }
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
   if(!process.env.CT_LS058_ONLY&&!process.env.CT_LS061_ONLY&&!process.env.CT_LS064_ONLY){
-  for(const geo of ['kunal','390']){
+  for(const geo of ['kunal','390'])ST.play('lesson '+geo,async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'lesson-'+geo});await b.open();
     // THE ROUTE IN IS THE PLAYER'S, NOT A DEV GALLERY CARD [#550; jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-
     // 2026-10-01]. Cards 3 and 4 (k11) opened the King's Gambit lesson by LIB index; drive/lesson.js kg-demo-end and kg-practice-m0
@@ -53,6 +59,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  );
 
   // ---- SHORT AND NARROW PHONES, which this gate did not run until #383 and which is why it encoded an
   // assumption that is false there. uat378-lesson-board-not-edge-to-edge reported the lesson board failing to
@@ -93,7 +100,7 @@ L.run(async()=>{
   // the MOVES header row and its Copy chip are gone (Q28: the moves on ONE line under the board, Copy in the More sheet), so what can wrap is
   // the moves line itself. Read at the same two no-headroom geometries, at the demo's END, where the whole line is in it and wider than its
   // box: its height and its moves' tops.
-  for(const [name,g] of [['375x520',{w:375,h:520,safe:''}],['320x540',{w:320,h:540,safe:''}]]){
+  for(const [name,g] of [['375x520',{w:375,h:520,safe:''}],['320x540',{w:320,h:540,safe:''}]])ST.play('TC-LS-046b '+name,async()=>{
     const b=await L.launch({geo:L.geoKey(g),name:'lesson-'+name+'-moves-line',store:{}});await b.open();let ok=true;
     try{await D.states['demo-end'](b);await b.settle(600);}catch(e){ok=false;}
     const mh=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-moves-line"]');if(!r)return null;const q=r.getBoundingClientRect();
@@ -103,7 +110,8 @@ L.run(async()=>{
     L.say(!!mh&&mh.h<=32&&mh.tops.length===1,name+' demo-end: TC-LS-046b the moves line is ONE line at a no-headroom geometry ('+(mh&&mh.h)+'px, ceiling 32; its moves on '+(mh&&mh.tops.length)+' row(s))',mh);
     await b.close();
   }
-  for(const [name,g] of [['320x568',{w:320,h:568,safe:''}],['360x640',{w:360,h:640,safe:''}],['375x667',{w:375,h:667,safe:''}],['375x730',L.GEOS.kunal730]]){
+  );
+  for(const [name,g] of [['320x568',{w:320,h:568,safe:''}],['360x640',{w:360,h:640,safe:''}],['375x667',{w:375,h:667,safe:''}],['375x730',L.GEOS.kunal730]])ST.play('lesson '+name,async()=>{
     const W73={}; // TC-R73 [#547 item (59)]: the board width in each of the two states, for the transition assertion below
     for(const st of ['demo-end','practice-m0']){
       const b=await L.launch({geo:L.geoKey(g),name:'lesson-'+name+'-'+st,store:{}});await b.open();
@@ -296,6 +304,7 @@ L.run(async()=>{
     {const jump=(W73['demo-end']!=null&&W73['practice-m0']!=null)?Math.round(Math.abs(W73['demo-end']-W73['practice-m0'])*10)/10:null;
      L.say(jump!=null&&jump<=40.0,name+': TC-R73 entering practice from the finished demo changes the board width by '+jump+'px - no more than the #428 baseline of 40px (the job measured 56 after #428; the target is 0, so this ceiling only falls)',{jump,demoEnd:W73['demo-end'],practice:W73['practice-m0']});}
   }
+  );
   // ── THE LESSON DRIVER'S TRY-AGAIN STATE, AND ITS NEGATIVE CONTROL IN THE SAME BLOCK [#544, item (24);
   // jobs/522-the-lesson-drivers-try-again-selector-is-stale-so-practice-tryagain-throws-on-every-bundle-2026-10-14].
   // WHY IT IS HERE AT ALL: `grep -rn practice-tryagain gates/ claude/stories/` returned the driver's own
@@ -318,7 +327,7 @@ L.run(async()=>{
   // #547 item (124) MOVED IT AGAIN: the practice board no longer loses 16px to the progress strip, so 375x552 now has a 252.3
   // board, a budget of 96.3 and the long label - the control stopped controlling, as the paragraph above says it will. Measured:
   // 375x544 reads '↻ Again' at 247.0 (budget 91, near the edge), 375x536 at 233.8 (budget 77.8, inside 73..96). 375x536 it is.
-  for(const tg of [{n:'375x536',g:{w:375,h:536,safe:''}},{n:'320x540',g:{w:320,h:540,safe:''}}]){
+  for(const tg of [{n:'375x536',g:{w:375,h:536,safe:''}},{n:'320x540',g:{w:320,h:540,safe:''}}])ST.play('TC-R64c '+tg.n,async()=>{
     // (a) the wrong state, where the old selector is shown unable to match.
     {
       const b=await L.launch({geo:L.geoKey(tg.g),name:'tryagain-ctl-'+tg.n});await b.open();
@@ -348,6 +357,7 @@ L.run(async()=>{
       await b.close();
     }
   }
+  );
 // ── THE CONTROL RECORD gates/control-audit.js READS [#544, item (9); the first `trial:<md5>` record written in
 // this project, and the form was added in the same run for it]. The control is the SMALLER of the two trial
 // bundles described at the WANT block above: chess.jsx's edge-path board multiplied by 0.9, built with
@@ -408,9 +418,9 @@ L.run(async()=>{
   // 21px, radius 10 against 12, and every lesson button carried a 1px outline Review had dropped at item (68). Read from
   // the RENDERED computed style of both rows, never from a hook this build adds, so the pre-fix bundle is the control.
   // DENOMINATORS FIRST, as their own lines: Review's row must show its glyph controls and the lesson its five and two.
-  for(const geo of ['kunal761','se']){
+  for(const geo of ['kunal761','se'])ST.play('TC-LS-051 '+geo,async()=>{
     const G=L.GEOS[geo],dim=G.w+'x'+G.h;
-    const RV=require('../drive/review');
+    const RV=require('../drive/review');RV.shareAnalysis();   // [batch 18 QA50] the block reads the button row, not the analysis: one size analyses the game, the other is given it
     const read=(sel)=>b=>b.page.evaluate((sel)=>{const vh=innerHeight;
       return [...document.querySelectorAll(sel)].map(e=>{const r=e.getBoundingClientRect();if(r.width<1||r.bottom<=0||r.top>=vh)return null;/* #550 item (2): was r.bottom<vh-160 - the Review row moved above the move line, so it is read wherever it is on screen */
         const st=getComputedStyle(e);const lab=e.getAttribute('aria-label')||'';
@@ -452,6 +462,7 @@ L.run(async()=>{
       L.say(small.length===0,dim+' '+st+': TC-LS-051 every footer icon tap target on both rows is at least 44 tall and every glyph button at least 44 wide',small);
     }
   }
+  );
 
   // ── TC-R64e THE CARD ORDINAL IS SCOPED TO THE STATE CARDS, DRIVEN IN BOTH DIRECTIONS IN ONE BROWSER STATE
   // [#544 item (35); jobs/b-card-ordinal-is-ambiguous-now-that-the-gallery-has-two-lists-numbering-from-1-
@@ -470,6 +481,7 @@ L.run(async()=>{
   // AND THE DENOMINATOR IS ASSERTED FIRST [the non-empty-denominator rule]: if the injection did not land, or
   // if the ask list has no cards to append to, both locators resolve to the same button and the pair would
   // agree for a reason that has nothing to do with the scope.
+  ST.play('TC-R64e',async()=>
   {
     const b=await L.launch({geo:'kunal',name:'lesson-cardnum'});await b.open();
     await b.home();
@@ -515,29 +527,35 @@ L.run(async()=>{
       'TC-R64e and the two resolutions are DIFFERENT buttons, so neither assertion above could have been satisfied by both locators finding the same thing',{unscoped:unscoped&&unscoped.title,scoped:scoped&&scoped.title});
     await b.close();
   }
+  );
   // ── TC-R152e [#549 item (100); Amber: flags/amber-549-home-continue-full-name]: HOME'S DAILY 3 CARD NAMES THE LESSON TO CONTINUE
   // IN FULL. It printed 'Continue: ' + the first 18 characters (since #314), so the longest real name read 'Continue: Albin
   // Counter-Gamb' - cut mid-word with no ellipsis, the silent half of this job's class. Seeded with the LONGEST real name (by
   // characters, as the cut was by characters) as the last lesson; the label must carry every character and paint inside its box.
-  for(const geo of ['se','kunal761']){
+  // KEYED AGAIN batch 18, 24 Dec 2026 (the finished screens beside his pictures): the whole name took a second line, Next fell under the dots, the card grew and all of Home under it
+  // moved. The dots and Next stay on their line now, and a name too long for its place ENDS IN THREE DOTS: a cut that says so. The page's own text keeps every character (a screen
+  // reader reads it whole), nothing is painted outside the label's box, and at 320 the name stands without 'Continue: '. The card's height is gate 453's (TC-HM11i).
+  for(const geo of ['se','kunal761'])ST.play('TC-R152e '+geo,async()=>{
     const G=L.GEOS[geo],dim=G.w+'x'+G.h;
     const b=await L.launch({geo:L.geoKey(geo),name:'r152e-'+geo,store:{}});await b.open();
     const pick=await b.page.evaluate(()=>{const C=window.CTLESSONS||{};const all=[];for(const k of Object.keys(C))for(const o of (C[k]||[]))all.push(o.name);
       const nm=all.slice().sort((a,c)=>c.length-a.length)[0];return {nm,i:all.indexOf(nm),n:all.length};});
     await b.page.evaluate((i)=>{localStorage.setItem('ct_lastlesson',String(i));},pick.i);await b.open();await b.settle(900);
-    const r=await b.page.evaluate(()=>{const s=[...document.querySelectorAll('span')].find(x=>/^Continue: /.test(x.textContent)&&(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0));if(!s)return null;
+    const r=await b.page.evaluate((nm)=>{const s=[...document.querySelectorAll('[data-ct="home-today"] span')].find(x=>x.textContent.replace(/^Continue: /,'')===nm&&(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0));if(!s)return null;
       const q=s.getBoundingClientRect();const rg=document.createRange();rg.selectNodeContents(s);const rs=[...rg.getClientRects()].filter(x=>x.width>0);
       let clip=null;for(let a=s.parentElement;a&&a!==document.body;a=a.parentElement){const cs=getComputedStyle(a);if(cs.overflowX!=='visible'){clip=a.getBoundingClientRect();break;}}
-      const R0=Math.max(...rs.map(x=>x.right));return {t:s.textContent,sw:s.scrollWidth,cw:s.clientWidth,inkR:+(R0-q.right).toFixed(1),clipR:clip?+(R0-clip.right).toFixed(1):null,vw:innerWidth,right:+R0.toFixed(1)};});
+      const R0=Math.max(...rs.map(x=>x.right));const cs=getComputedStyle(s);return {t:s.textContent,dots:cs.textOverflow==='ellipsis'&&cs.whiteSpace==='nowrap'&&cs.overflowX==='hidden',boxR:+q.right.toFixed(1),sw:s.scrollWidth,cw:s.clientWidth,inkR:+(R0-q.right).toFixed(1),clipR:clip?+(R0-clip.right).toFixed(1):null,vw:innerWidth,right:+R0.toFixed(1)};},pick.nm);
     L.say(pick.n>=100&&pick.i>=0,'TC-R152e '+dim+' DENOMINATOR the last lesson is the longest real name in the library ("'+pick.nm+'", '+pick.nm.length+' characters, of '+pick.n+')',pick);
-    L.say(!!r&&r.t==='Continue: '+pick.nm&&r.sw<=r.cw&&r.inkR<=0.5&&(r.clipR==null||r.clipR<=0.5)&&r.right<=r.vw,'TC-R152e '+dim+': Home\'s Daily 3 card names the lesson to continue IN FULL ("'+(r&&r.t)+'") and paints all of it on screen',r);
+    L.say(!!r&&r.t===(G.w<360?'':'Continue: ')+pick.nm&&(r.sw<=r.cw?r.inkR<=0.5:r.dots)&&r.cw>=60&&r.boxR<=r.vw,'TC-R152e '+dim+': Home\'s Today card names the lesson to continue ("'+(r&&r.t)+'", every character in the page\'s text) and '+(r&&r.sw<=r.cw?'paints all of it':'ends it in three dots, '+(r&&r.cw)+' of '+(r&&r.sw)+' points')+' on screen',r);
     L.say(b.errs.length===0,'TC-R152e '+dim+': zero app errors',b.errs.slice(0,2));
     await b.close();
   }
+  );
   // ── TC-LS-053 (US-LS-12) [#549 item (107); jobs/auditor-424-p2-findings-2026-09-27, p2_lessonLosesItsPlace; Amber:
   // flags/amber-549-lesson-resume]. A LESSON LEFT MID-PRACTICE COMES BACK WHERE IT WAS LEFT. The auditor measured: Italian Game ->
   // practice -> 1.e4 -> X -> the SAME row, and the note read '▶ Press Play to watch' with the transport back, i.e. the demo at ply 0
   // and the practice gone; the same through Home and Discover. Driven the long way (gates/drive/lesson.js), at his phone's geometry.
+  ST.play('TC-LS-053',async()=>
   {const b=await L.launch({geo:'kunal761',name:'lesson-resume'});await b.open();
    // A6-R4 [antagonist A round 4]: the note and the footer are not the POSITION. A build that restored them but not the game (or skipped
    // the book reply) read green, so the painted board's placement is compared too - per square, a hash of each piece image's full source (data URIs share their tails) and the glyph text.
@@ -571,6 +589,7 @@ L.run(async()=>{
     await b.shot('lesson-resume-kunal761');}
    L.say(b.errs.length===0,'TC-LS-053 zero app errors through close and re-open',b.errs.slice(0,3));
    await b.close();}
+  );
   // ── TC-R152 (US-INV-04 clause 4c) [#549 item (100); jobs/labels-truncate-in-shared-rows-2026-09-24; Amber:
   // flags/amber-549-lesson-name-own-line]. THE LESSON NAME IS READABLE IN FULL, AT THE WIDTH OF THE LONGEST NAME THERE IS.
   // Before: the name sat in the lesson footer between Close and More, in a row of five fixed 44px controls, so it got the
@@ -581,7 +600,7 @@ L.run(async()=>{
   // computed font, and the widest wins - a check on "King's Gambit" alone is green on the broken bundle at 390 and up. Two
   // states (the demo end and practice), because the footer carried the name in both. The pre-fix bundle is the control: it has
   // no such line, so a/b go red, and the footer still carries the name, so c goes red.
-  for(const geo of ['se','short375','w360','kunal761','390']){
+  for(const geo of ['se','short375','w360','kunal761','390'])ST.play('TC-R152 '+geo,async()=>{
     const G=L.GEOS[geo],dim=G.w+'x'+G.h;
     for(const [st,card] of [['demo-end','kg-demo-end'],['practice','kg-practice-m0']]){   // #550: the player's route, was cards 3 and 4
       const b=await L.launch({geo:L.geoKey(geo),name:'r152-'+geo+'-'+st});await b.open();
@@ -635,13 +654,15 @@ L.run(async()=>{
       await b.close();
     }
   }
+  );
   // TC-R339 AT KUNAL761 [#553 B3]: the sweep above never runs 375x761 (R19's settled size), so the band is read there too,
   // in both states, by the same player route. Only TC-R339 runs here; the sweep's width and top pins are not claimed at 761.
-  for(const st of ['demo-end','practice-m0']){
+  for(const st of ['demo-end','practice-m0'])ST.play('TC-R339 375x761 '+st,async()=>{
     const b=await L.launch({geo:'kunal761',name:'lesson-761-band-'+st,store:{}});await b.open();
     await D.states[st](b);await b.settle(600);await bandUnder(b,'375x761 '+st);
     L.say(b.errs.length===0,'375x761 '+st+': TC-R339 zero app errors',b.errs.slice(0,3));await b.close();
   }
+  );
   }   // end of !CT_LS058_ONLY
   // TC-LS-058 THE NOTE BOX'S OVERFLOW COUNT, PRINTED AND PINNED OVER EVERY NOTE [#550 item (82); jobs/bench-lesson-the-method-sentence-is-
   // the-clipped-one-2026-09-28, its folded bench-lesson-note-fit-count-in-source-is-stale-and-nothing-asserts-it-2026-10-09]. The note box
@@ -658,7 +679,7 @@ L.run(async()=>{
   // CONTROL-RECORD: 8a852bd 2026-11-11 total=5 red=2 scope=env:CT_LS058_ONLY=1 how=#550 item (82): c82 (0ca1bcd2a0d3), the lesson-note box 60px tall instead of 75 (scroller 44) - both TC-LS-058 count lines red (195 and 315 notes against pins 67 and 119); the two DENOMINATORS and the font pin green
   if(!process.env.CT_LS061_ONLY&&!process.env.CT_LS064_ONLY){
     const PIN058={kunal761:{max:54},se:{max:101}};   // RE-MEASURED #550 helper app A (cg10) on f4199b8's tree, bundle 742ea8a24cb8: 54 and 101 of 2253 in the fixed 3.96em (57px) scroller; were 67 and 119 of 2262 on trial b195c3c10627 (a 75px box with a 59px scroller)
-    for(const geo of Object.keys(PIN058)){
+    for(const geo of Object.keys(PIN058))ST.play('TC-LS-058 '+geo,async()=>{
       const b=await L.launch({geo:L.geoKey(geo),name:'lesson-notefit-'+geo});await b.open();
       let ok=true;try{await D.states['demo-m1'](b);await b.settle(500);}catch(e){ok=false;L.say(false,'TC-LS-058 '+geo+' the lesson demo was reached (drive/lesson demo-m1)',String(e).slice(0,160));}
       if(ok){
@@ -702,6 +723,7 @@ L.run(async()=>{
       }
       await b.close();
     }
+    );
   }
   // TC-LS-061 THE PRACTICE HINT SAYS IN WORDS WHAT THE BOOK MOVE IS FOR [#550 docs/hint-audit-2026-11-12 HEX-T-13; jobs/lessons-practice-
   // hints-and-wrong-move-reasons-2026-11-12]. With 💡 on, practice showed an arrow and no words. The lesson's own note for the move (the demo's
@@ -719,7 +741,7 @@ L.run(async()=>{
   // CONTROL-RECORD: 2f1d50e 2026-11-13 total=29 red=5 scope=env:CT_LS061_ONLY=1 how=[sha re-cited #550 lead to 2f1d50e, the tip the control ran on per control-audit.js:21 (checker seat 2, 4:59am ET; verdict unchanged); earlier repaired #550 test-system helper B: the line was written 'helper-lessons', a lane name and not a commit; 0580a32 is the commit that added this record together with the TC-LS-061c lines it ran] trial:9bf7a640ec2a, the tip 2f1d50e before jobs/lesson-practice-small-defects-2026-11-13 (1)(2) - TC-LS-061c red at kunal761 after Nf3 (confirm cut at the edge, clamp none) and at se on all three plus the count (1 of 5 at 71-87 under a box ending at 70); on trial 2c29e1ce70e9 29/0
   // CONTROL-RECORD: 016ccda 2026-11-14 total=31 red=1 scope=env:CT_LS061_ONLY=1 how=trial:b9a8a2e6a55b, the tip 016ccda before the count fix - TC-LS-061c 'the count is painted whole' red at se (1 of 5 ends at 226.5, + the 14.5px ellipsis past the 234 line end: the clamp painted '1 of …'); kunal761 green; on b9385584684e 31/0, full gate 274/0
   if(!process.env.CT_LS058_ONLY&&!process.env.CT_LS064_ONLY){
-    for(const geo of ['kunal761','se']){
+    for(const geo of ['kunal761','se'])ST.play('TC-LS-061 '+geo,async()=>{
       const b=await L.launch({geo:L.geoKey(geo),name:'lesson-hintwords-'+geo,store:{}});await b.open();
       let ok=true;try{await D.states['practice-m0'](b);await b.settle(600);}catch(e){ok=false;L.say(false,'TC-LS-061 '+geo+' practice-m0 was reached',String(e).slice(0,160));}
       if(ok){
@@ -796,6 +818,7 @@ L.run(async()=>{
       L.say(b.errs.length===0,'TC-LS-061 '+geo+': zero app errors',b.errs.slice(0,3));
       await b.close();
     }
+    );
   }
   // TC-LS-064 A WRONG MOVE SAYS WHY, AND A CORRECT ONE SAYS WHAT IT IS FOR [#550 test-system helper A; jobs/lessons-practice-hints-and-wrong-
   // move-reasons-2026-11-12, the orchestrator's re-check cg12 at 0a115a8]. HEX-T-12 and HEX-T-13 changed the words practice prints after a move,
@@ -814,7 +837,7 @@ L.run(async()=>{
 // CONTROL-RECORD: 3ba695a2 2026-12-23 total=330 red=3 scope=trial:a8c30ec8cd94 how=batch 18 B4 LS14, THE TREE BEFORE (the lead's head c33dda82's chess.jsx, LY21 merged, no lessonC2Fits and the spacer floored): the re-pinned board tops red - kunal (375x679) demo end 192.1 against 193.5, TC-R73b demo-end and practice-m0 at 375x667 (180.1 against 181.5); the tree after (trial 8d62be810172) read the same three red against the old pins (327/3) before the re-pin and 330/0 after
   if(!process.env.CT_LS058_ONLY&&!process.env.CT_LS061_ONLY){
     const lc=(t)=>{t=String(t||'').trim();return t?t.charAt(0).toLowerCase()+t.slice(1).replace(/\.?$/,'.'):'';};
-    for(const geo of ['kunal761','se']){
+    for(const geo of ['kunal761','se'])ST.play('TC-LS-064 '+geo,async()=>{
       const b=await L.launch({geo:L.geoKey(geo),name:'lesson-why-'+geo,store:{}});await b.open();
       let ok=true;try{await D.states['practice-m0'](b);await b.settle(600);}catch(e){ok=false;L.say(false,'TC-LS-064 '+geo+' practice-m0 was reached',String(e).slice(0,160));}
       if(ok){
@@ -859,7 +882,9 @@ L.run(async()=>{
       L.say(b.errs.length===0,'TC-LS-064 '+geo+': zero app errors',b.errs.slice(0,3));
       await b.close();
     }
+    );
   }
+  await ST.all();
 },'LESSON');
 // SELECTOR-OPENED: lesson-name reading=presence round 4: TC-R152a needs the line on screen naming the lesson
 // SELECTOR-OPENED: lesson-hint-words reading=fallback round 4: the hints-off line also reads the note's words for the hint, not only the hook

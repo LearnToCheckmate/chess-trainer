@@ -47,6 +47,10 @@ const P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../dri
 // analyses the Opera Game in each of its four launches (two phones, two skins); this gate reads the row's buttons, not the analysis, so it
 // takes drive/review's shared analysis (the app's own cache path, the one a player takes on reopening a game). Every assertion is unchanged.
 RV.shareAnalysis();
+// ── TWO LAUNCHES AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 534 s, nearly all of it
+// fixed settles with the machine idle, one screen state after another. Each launch goes on gates/drive/stage.js now, two wide, in the order they always ran in, through
+// the same steps and settles. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 runs one launch at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 // #554 item 59 (his q1 pick A, 30 Nov): the three rows that still had words - Game review's bottom row, and a PHONE held sideways at game
 // over and in a puzzle - are rows here now. A sideways row is reached upright and then turned to 812x375 (gate 256's way), so it runs at
 // kunal761 only.
@@ -147,6 +151,7 @@ const isStep=m=>m.shapes.some(x=>x.tag==='polygon'&&x.fill==='rgb(255, 255, 255)
 const isNav=m=>m.shapes.some(x=>x.tag==='polygon'&&_none(x.fill)&&x.stroke==='rgb(255, 255, 255)')&&m.shapes.some(x=>x.tag==='rect'&&!_none(x.fill))&&!m.shapes.some(x=>x.tag==='polyline'||(x.tag==='polygon'&&!_none(x.fill)))&&!_blue(m);
 const inRole=(m,list)=>!!list&&list.some(x=>x.endsWith('*')?m.name.startsWith(x.slice(0,-1)):m.name===x);
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
   // ONE LAUNCH PER SCREEN STATE [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18]: rows that enter the SAME
   // state (the same entry step and the same seeded store, e.g. puzzle-short and puzzle-short-top, drill and drill-top, lesson-top and
   // lesson-count) are read from ONE launch, entered once and settled once. READ only reads the page, so a second row's reading sees the
@@ -155,7 +160,7 @@ L.run(async()=>{
     const groups=new Map();
     for(const row of ROWS){const [key,enter,,,xstore,onlyGeo]=row;if(ONLY.length&&!ONLY.includes(key))continue;if(onlyGeo&&onlyGeo!==geo)continue;
       const gk=String(enter)+'|'+JSON.stringify(xstore||null);if(!groups.has(gk))groups.set(gk,[]);groups.get(gk).push(row);}
-    for(const rows of groups.values()){
+    for(const rows of groups.values())ST.play(rows[0][0]+' '+skin+' '+geo,async()=>{
     const [key0,enter,,,xstore]=rows[0];
     const b=await L.launch(L.geoOpts({geo,name:'g172-'+key0+'-'+skin+'-'+geo,pro:!!pro,store:{...sstore,...(xstore||{})}}));await b.open();let ok=true,err='';
     try{await enter(b);await b.settle(700);}catch(e){ok=false;err=e.message;}
@@ -196,5 +201,6 @@ L.run(async()=>{
     }
     L.say(b.errs.length===0,'TC-R237 '+tag+' zero app errors',b.errs.slice(0,3));
     }
-    await b.close();}}
+    await b.close();});}
+  await ST.all();
 });

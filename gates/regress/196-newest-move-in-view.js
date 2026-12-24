@@ -50,6 +50,11 @@ const L=require('../lib');
 const E=require('../engine-extract');
 const P=require('../drive/play');
 const R=require('../drive/review');
+// ── TWO PARTS AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 589 s: 84 moves played, stepped
+// and reviewed at each size, one browser after another, nearly all of it the settle after a move. Each part goes on gates/drive/stage.js now, two wide, in the order they
+// always ran in, through the same steps and settles, and the 84-ply game is analysed once and shared between the sizes (drive/review.js shareAnalysis: nothing here is
+// about the analysis). No L.say line and no wait is changed. CT_STAGE_SERIAL=1 runs one part at a time, as it was. Gate 368 runs this file, so it gains the same.
+const ST=require('../drive/stage')(L,{width:2});R.shareAnalysis();
 // 84 plies from the start, no capture, no repetition, never 13 plies without a pawn move (so no fifty-move draw), no castling or promotion
 const UCIS='g2g4 b7b5 f1g2 a7a6 e2e4 f7f5 e1e2 g7g5 a2a4 d7d5 b1a3 e8d7 a1a2 c8b7 g2f1 d7d6 a4a5 d5d4 e2d3 d6e5 f1g2 b7d5 c2c3 b5b4 d1c2 h7h5 f2f3 f8h6 c3c4 e5d6 c2b3 d8c8 c4c5 d6d7 h2h4 d5e6 a3b1 b8c6 e4e5 e6f7 f3f4 c8f8 b3a3 a8b8 g2f3 f8e8 a3a4 b8a8 a2a3 e8f8 g1e2 f7e8 h1g1 b4b3 f3h1 a8a7 a3a1 e8g6 a4a3 f8f7 a1a2 a7a8 h1e4 d7e8 e2c3 f7g7 e5e6 a8a7 e4d5 g7e5 d5f3 e5f6 a3b4 h6g7 c3a4 a7a8 f3h1 g6f7 b4b8 c6d8 c5c6 f6e5 h1d5 h8h7'.split(' ');
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -215,10 +220,12 @@ async function review(G){
 }
 
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
   console.log('# '+UCIS.length+' plies; the node replay read chess.jsx md5 '+E.SOURCE_MD5+'; last SANs '+REP.san.slice(-4).join(' '));
   const geos=(process.env.CT_196_GEOS||'kunal761,se').split(',');const parts=(process.env.CT_196_PARTS||'drill,play,review').split(',');
   for(const g of geos){const G=GEO[g];if(!G)throw new Error('unknown geometry '+g);
-    if(parts.includes('drill'))await drill(G);
-    if(parts.includes('play'))await play(G);
-    if(parts.includes('review'))await review(G);}
+    if(parts.includes('drill'))ST.play('drill '+g,()=>drill(G));
+    if(parts.includes('play'))ST.play('play '+g,()=>play(G));
+    if(parts.includes('review'))ST.play('review '+g,()=>review(G));}
+  await ST.all();
 },process.env.CT_196_LABEL||'196-newest-move-in-view');   /* gate 368 runs this file under its own label */

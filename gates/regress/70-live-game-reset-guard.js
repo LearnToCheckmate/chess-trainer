@@ -84,6 +84,13 @@
 // rather than sold as coverage [#411].
 'use strict';
 const L=require('../lib'), P=require('../drive/play'), R=require('../drive/review'), LE=require('../drive/lesson');
+// ── TWO BLOCKS AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 405 s: one browser a block and
+// size, then fifteen for block Y (a game against the computer for each pill of the setup sheet), one after another, nearly all of it settles with the machine idle. Each
+// goes on gates/drive/stage.js now, two wide, in the order they always ran in, in its own browser with its own game, through the same taps and settles. Block Y reads
+// its pills, leaves the stage and asks its four questions when all of its games have been played, over the list in the sheet's order; block X, which reads what every
+// other block armed, runs last, over the armings put back in the order they were always made. The app's own two-tap arm lasts four seconds and the taps that need it
+// stand under one second apart, as before. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one block at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 // #550 item (75): every block that arms a game-replacing control records the confirm text it read, for block X's cross-control equality.
 const CONFIRMS=[];
 const ONLY=process.env.CT_B70||'';
@@ -190,6 +197,7 @@ const rowY=(rows,re)=>{const r=(rows||[]).find(x=>re.test(x.t));return r?r.y:nul
 async function tryTap(fn){try{await fn();return true;}catch(e){return false;}}
 
 L.run(async()=>{
+await L.serve();   // two first launches at once would each start the bundle's server
 // U. THE RESULT PREDICATE, DRIVEN BOTH WAYS IN NODE [#546, item (57)]. Every string the app can print must be accepted,
 // and the chrome the old predicate mistook for a result must be rejected - each named, so a red says which.
 {
@@ -203,7 +211,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
   const G=g.k;
 
   // ---------- A. the instrument, and B. the More sheet's New game row ----------
-  {
+  ST.play(G+' A and B, the More sheet',async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-more-'+G}); await b.open();
     const p0=await liveGame(b,3);
     L.say(p0===3,G+' A0 ARRIVAL: Pass & Play reaches 3 plies, so every "nothing changed" below is a measurement and not a tap that missed',{plies:p0,row:await moverow(b)});
@@ -233,10 +241,10 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     }
     L.say(b.errs.length===0,G+' B9 zero app console errors over the More-sheet block',b.errs.slice(0,3));
     await b.close();
-  }
+  });
 
   // ---------- C. the Game-setup pills, D. the key, H. the reserved row ----------
-  {
+  ST.play(G+' C, D and H, the setup pills',async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-pills-'+G}); await b.open();
     const p0=await liveGame(b,3);
     L.say(p0===3,G+' C0 ARRIVAL: 3 plies before the menu is opened',{plies:p0});
@@ -290,10 +298,10 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     }
     L.say(b.errs.length===0,G+' C9 zero app console errors over the pills block',b.errs.slice(0,3));
     await b.close();
-  }
+  });
 
   // ---------- I. the arm does not survive leaving the sheet ----------
-  {
+  ST.play(G+' I, the arm and the sheet',async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-disarm-'+G}); await b.open();
     const p0=await liveGame(b,3);
     await openMenu(b);
@@ -311,10 +319,10 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
       L.say(okI&&p1===3,G+' I2 so ONE tap in the new visit still does not discard the game: plies still 3. An arm that leaked across visits would let a tap taken minutes ago confirm this one',{tapped:okI,plies:p1});
     }else{L.say(false,G+' I1 NOT RUN',{plies:p0,target});L.say(false,G+' I2 NOT RUN');}
     await b.close();
-  }
+  });
 
   // ---------- E. no friction when there is nothing to lose ----------
-  {
+  ST.play(G+' E, nothing to lose',async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-nofriction-'+G}); await b.open();
     await P.states['pp-m0'](b);
     const p0=await P.plies(b);
@@ -341,10 +349,10 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     L.say(okE&&applied,G+' E1 ONE TAP APPLIES IMMEDIATELY when no game is in progress: the pill is not armed, it is selected. The guard must not add friction to the normal case',{tapped:okE,before:before[t]&&before[t].bg,after:after[t]&&after[t].bg});
     L.say(b.errs.length===0,G+' E9 zero app console errors over the no-friction block',b.errs.slice(0,3));
     await b.close();
-  }
+  });
 
   // ---------- F. a FINISHED game is guarded too, G. Rematch is not ----------
-  {
+  ST.play(G+' F and G, a finished game',async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-mate-'+G}); await b.open();
     const p0=await liveGame(b,4);
     const res0=await resultText(b);
@@ -370,7 +378,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     L.say(tapped&&q1===0,G+' G1 CONTROL - REMATCH IS STILL ONE TAP: the game is over and replacing it is the button\'s whole purpose, so it is deliberately NOT routed through the guard. #439\'s broad-guard veto is why this is asserted rather than assumed',{tapped,plies:q1});
     L.say(b.errs.length===0&&b2.errs.length===0,G+' F9 zero app console errors over the mate and rematch blocks',b.errs.concat(b2.errs).slice(0,3));
     await b.close(); await b2.close();
-  }
+  });
 
   /* BLOCKS J AND K RUN AT KUNAL'S GEOMETRY ONLY, and the reason is stated rather than left to be assumed.
      Every assertion in them is a condition on GAME STATE - did the position survive a tap, did the control
@@ -386,7 +394,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
   // button), which costs a photograph of a real board and lands at ZERO plies. A ply-count predicate is GREEN
   // over all of it. PIECE COUNT is the signature: the opening array has 32 and any real mid-game position fewer,
   // so "the position survived" is a number rather than a look.
-  {
+  ST.play(G+' J, a loaded position',async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-loaded-'+G}); await b.open();
     let reached=false;
     try{ await R.states['moves-ply10'](b);
@@ -411,14 +419,14 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     }else{for(const id of ['J1','J2','J3'])L.say(false,G+' '+id+' NOT RUN: the loaded-position state was not reached',{reached,plies:p0,pieces:n0});}
     L.say(b.errs.length===0,G+' J9 zero app console errors over the loaded-position block',b.errs.slice(0,3));
     await b.close();
-  }
+  });
 
   // ---------- K. THE LESSON PRACTICE SHEET. Antagonist A's F2, and a comment said it was guarded. ----------
   // chess.jsx's own comment claimed this route was "guarded at its own button, on `isOver`". `isOver` asks
   // whether the LESSON position is terminal and says nothing about the live Play game, so A drove it with a
   // 3-ply game running and took the move row from "1.f3 1...e5 2.g4" to empty on ONE tap. The comment is
   // withdrawn in chess.jsx and the site now goes through guardReset.
-  {
+  ST.play(G+' K, the lesson sheet',async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-lesson-'+G}); await b.open();
     await P.states['pp-m0'](b);
     const START=await placement(b);              // this session's own opening array, not a constant
@@ -439,7 +447,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     }else{for(const id of ['K1','K2'])L.say(false,G+' '+id+' NOT RUN: lesson practice sheet not reached over a live game',{plies:p0,at,label:l0});}
     L.say(b.errs.length===0,G+' K9 zero app console errors over the lesson block',b.errs.slice(0,3));
     await b.close();
-  }
+  });
 
   /* K3. THE SAME BUTTON WITH NO GAME TO LOSE, AND IT IS HERE BECAUSE MY OWN FIX FOR THE ANTAGONISTS' VETO BROKE IT.
      `game` is shared across modes and in learn mode it holds the LESSON's position, so a board-only predicate is
@@ -447,7 +455,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
      the button relabelled itself to "Tap again to discard your game and play this" - two taps demanded, and a
      sentence that is false. Neither antagonist found it, because it was in the code I wrote in answer to them.
      This is the assertion that would have. */
-  {
+  ST.play(G+' K3, no game to lose',async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-lesson-nogame-'+G}); await b.open();
     let at=false; try{ await LE.states['practice-more'](b); at=true; }catch(e){}
     const lab=async()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="learn-play-position"]');return e?(e.innerText||'').trim():null;});
@@ -460,10 +468,10 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     }else{L.say(false,G+' K3b NOT RUN: lesson practice sheet not reached',{at,label:l0});}
     L.say(b.errs.length===0,G+' K3z zero app console errors',b.errs.slice(0,3));
     await b.close();
-  }
+  });
   // X0 [#550 item (75)]: the setup sheet's Start over a live game - the fourth replacing control, guarded since #469 and driven by no
   // block here until now. Arm it, read its text, and tap the SAME element again: the confirm target is the control that was tapped.
-  {
+  ST.play(G+' X0, the setup Start',async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-start-'+G}); await b.open();
     const p0=await liveGame(b,3);
     let t1=null,p2=null,ok=false;
@@ -475,7 +483,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     L.say(p0===3&&ok&&p2===0,G+' X0 and a second tap on the SAME control starts the new game (plies '+p2+'): the thing tapped twice is the same thing',{p2});
     CONFIRMS.push({g:G,control:'setup Start',text:t1});
     await b.close();
-  }
+  });
   } // end of the kunal-only J/K blocks
 }
   /* Y [#553 B2; jobs/us-r16-clause-5-bundles-three-claims-under-one-case-2026-10-06, the 15 Nov checker's gap]: EVERY Game-setup pill, ONE
@@ -486,18 +494,21 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
      first), 5b (same words, every control) and 5c (the thing tapped twice is the thing that armed), asserted over the SET with the count
      printed. At his phone (kunal761). The checker's plant B - the 3+1 pill keyed to No clock's arm - passes every block above and reds
      5c here. */
-  {const WY='Tap again to discard your game';
+  ST.play('Y, every setup pill',async()=>{const WY='Tap again to discard your game';
    const YG='kunal761';const ylist=[];
    {const b=await L.launch({geo:L.geoKey(YG),name:'b70-y-keys'});await b.open();let ks=[];
     try{await P.states['cpu-4ply'](b);await openMenu(b);ks=Object.keys(await pills(b));}catch(e){L.note('Y keys: '+String(e).slice(0,120));}
     await b.close();
     L.say(ks.length>=14,'TC-R45c Y DENOMINATOR over a live game vs the computer the Game-setup sheet shows '+ks.length+' pills, each driven below on its own game ('+ks.join(', ')+')',ks);
-    for(const k of ks){const c=await L.launch({geo:L.geoKey(YG),name:'b70-y'});await c.open();let r={k,ok:false};
+    const game=(k,at)=>async()=>{const c=await L.launch({geo:L.geoKey(YG),name:'b70-y'});await c.open();let r={k,ok:false};
       try{await P.states['cpu-4ply'](c);const p0=await P.plies(c);await openMenu(c);
         const t1=await tryTap(()=>tapPill(c,k));const a=await pills(c);const am=Object.keys(a).filter(x=>amber(a[x].bg));const p1=await P.plies(c);const w=await warnRow(c);
         const t2=await tryTap(()=>tapPill(c,k));await c.settle(700);const p2=await P.plies(c);
         r={k,ok:t1&&t2,p0,p1,armed:am,text:w?(w.t||'').trim():null,p2};}catch(e){r.err=String(e).slice(0,100);}
-      ylist.push(r);CONFIRMS.push({g:YG,control:'Game-setup pill '+k,text:r.text||null});await c.close();}
+      ylist[at]=r;await c.close();};
+    // [QA50] each pill's own game goes on the stage and this block leaves it until all of them are played; with CT_STAGE_SERIAL=1 no block leaves, and they are played here one by one
+    if(ST.stepOff())await Promise.all(ks.map((k,at)=>ST.play('Y '+k,game(k,at))));else for(let at=0;at<ks.length;at++)await game(ks[at],at)();
+    ylist.forEach(r=>CONFIRMS.push({g:YG,control:'Game-setup pill '+r.k,text:r.text||null}));   // in the sheet's order, whichever game ended first
    }
    const n=ylist.length;
    const kept=ylist.filter(r=>r.ok&&r.p0>0&&r.p1===r.p0);
@@ -508,12 +519,16 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
    L.say(n>=14&&words.length===n,'TC-R45b Y every one of the '+n+' pills, armed, shows the shared words "'+WY+'" ('+words.length+' of '+n+')',ylist.filter(r=>!words.includes(r)).map(r=>({k:r.k,text:r.text})));
    const repl=ylist.filter(r=>r.ok&&r.p2!==r.p0);
    L.say(n>=14&&repl.length===n,'TC-R45c Y and a second tap on the SAME pill replaces the game, for all '+n+' ('+repl.length+' of '+n+')',ylist.filter(r=>!repl.includes(r)));
-  }
+  });
+  await ST.all();
   /* X [#550 item (75); US-R16 clauses 5b and 5c, Kunal's B9C-CONFIRM-WORDS 'same-words']: OVER THE SET of game-replacing controls this gate
      arms, the confirm text is ONE string, and it is the shared wording. The count prints every run; a control whose text was not read is a
      red, never a skip. The set: the More sheet's New game, the Game-setup pills' warning row, the lesson's Play this position and the setup
      Start (X0). */
   {const W='Tap again to discard your game';
+   /* [QA50] the blocks above end in the order the stage lets them, so the armings are put back in the order they were always made: size by size, block by block, then Y's */
+   const RANK=(c)=>['kunal','320x568','390x844','kunal761'].indexOf(c.g)*10+Math.max(0,['More sheet New game','Game-setup pill (the warning row; the armed pill is amber)','lesson Play this position','setup Start'].indexOf(c.control));
+   CONFIRMS.sort((x,y)=>RANK(x)-RANK(y));
    const kinds=[...new Set(CONFIRMS.map(c=>c.control))];
    const KMIN=process.env.CT_B70_ONLY_Y==='1'?14:15;   /* #553: the set now holds block Y's 14 pills beside the four blocks above (the 15 Nov checker asked for at least the 11 the case names) */
    L.say(kinds.length>=KMIN&&CONFIRMS.every(c=>c.text),'TC-R45b X DENOMINATOR the confirm text was read on '+CONFIRMS.length+' arming(s) over '+kinds.length+' controls ('+kinds.join('; ')+')',CONFIRMS);

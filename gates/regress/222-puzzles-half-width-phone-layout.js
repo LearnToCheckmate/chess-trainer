@@ -19,7 +19,7 @@
 //         the row under the buttons') moved them there on every upright phone 700 tall and over, which all four sizes here are - so the 9 reds this
 //         gate read from 78f58995 on (24/9) were a stale pin, not a regression. Gate 378 TC-LY24e pins the same row. What is pinned is what the design
 //         promises: all five on screen, each at least 44 tall, none overlapping another or the board, the page does not scroll, the board's top where
-//         gate 378 and this gate measure it (219 at the three half widths, 226 at his phone), and a tap on Next puzzle at its measured centre moves the
+//         gate 378 and this gate measure it (145 at the three half widths since LY37, 219 before it; 226 at his phone), and a tap on Next puzzle at its measured centre moves the
 //         count on and leaves the board where it was (the row reserves its space).
 // TC-R369 COMPUTER LAYOUT at 1280x800 and 1920x1080: every control lies to the right of the board, on screen, none overlapping, no scroll.
 // TC-R370 RESIZE: one window walked from 1000x1080 to 1180x1000 in 20px steps and back - the layout changes exactly once each way; and
@@ -55,7 +55,7 @@ L.run(async()=>{
       L.say(all&&['hint','show','reset'].every(k=>m.c[k].l>=m.bd.l-0.5&&m.c[k].r<=m.bd.r+0.5)&&['prev','next'].every(k=>m.c[k].t>=btm-0.5&&m.c[k].l>=m.bd.l-0.5&&m.c[k].r<=m.bd.r+0.5)&&Math.abs(m.c.prev.t-m.c.next.t)<=0.5,nm+' '+id+' and Hint, Show and Reset are inside the board\'s width, Previous and Next puzzle level in the count row under them, inside the board\'s width (buttons end '+btm+'; Previous '+(m.c.prev&&m.c.prev.t)+', Next '+(m.c.next&&m.c.next.t)+')',{bd:m.bd,c:m.c});
       const hs=all?['prev','hint','show','reset','next'].map(k=>Math.round((m.c[k].b-m.c[k].t)*10)/10):[];
       L.say(hs.length===5&&hs.every(h=>h>=43.5),nm+' '+id+' every one of the five is at least 44 tall ('+hs.join(', ')+')',hs);
-      const WANT_TOP={'960x1080':219,'840x1050':219,'720x900':219,'375x761':226};   /* measured on f2e641adff4a (#557 head trial); 226 at his phone is gate 378's WANT.puzzle */
+      const WANT_TOP={'960x1080':145,'840x1050':145,'720x900':145,'375x761':226};   /* RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of this shape has an upright iPad's rule, where the board is as large as the page lets it be (825, 795 and 645 wide, measured on 661e8dfe069e) and starts right under the task card; 219 was measured on f2e641adff4a. 226 at his phone is gate 378's WANT.puzzle */
       L.say(!!m.bd&&Math.abs(m.bd.t-WANT_TOP[nm])<=0.5,nm+' '+id+' the board\'s top is where it was pinned ('+(m.bd&&m.bd.t)+', want '+WANT_TOP[nm]+')',m.bd);
       if(all){await b.page.mouse.click((m.c.next.l+m.c.next.r)/2,(m.c.next.t+m.c.next.b)/2);await b.settle(1200);}
       const m2=await read(b);const same=!!m.bd&&!!m2.bd&&['l','t','r','b'].every(k=>Math.abs(m.bd[k]-m2.bd[k])<=0.5);

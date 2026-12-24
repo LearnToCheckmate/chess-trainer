@@ -67,6 +67,14 @@
     "320x568",
     "his phone sideways"
    ]
+  },
+  {
+   "name": "his-moves-in-the-book-said-of-the-game",
+   "patch": "breaks/565-his-moves-in-the-book-said-of-the-game.diff",
+   "why": "the tree before 24 Dec 2026: after 1.e4 Nc6 2.Nf3 Nf6 the take says 'the game never left the opening book' over a table that gives Black 71 percent and an Inaccuracy",
+   "mustFailIn": [
+    "in node"
+   ]
   }
  ],
  "timeoutSec": 900
