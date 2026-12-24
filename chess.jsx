@@ -9499,6 +9499,7 @@ function scanTurnProblem(fen){let g=null;try{g=fromFEN(fen);}catch(e){g=null;}if
      greatAsk    what the white bubble says before a move to find: who he is, what is going on, and the question on a line of its own
      greatSaid   what it says after his move: the move in words and that he found it, then why it works. One line of text each; the first is the bubble's header
      greatThen   its last line, where one answer stands between his move and the next: what the other side did. After a longer stretch the bubble asks about the next move instead (greatAsk)
+     greatFast   its last line where a long stretch follows: how many moves go by, and that Next skips them
      greatEndTxt the end: how many he found, and why the game is famous
      greatRowTxt the right end of the game's row: how many moves it has, the move he is at, or how many he found once he has come to the end
    WHERE HE IS AND WHAT HE FOUND (ct_greatgames, by the game's id): t, when it last changed; m, how many moves there were to find; f, a sign for each move he is past, 1 found and 0 not; d, the
@@ -9506,6 +9507,7 @@ function scanTurnProblem(fen){let g=null;try{g=fromFEN(fen);}catch(e){g=null;}if
    (SYNC_KEYS); greatWorkTidy is the one form it is written in and greatWorkJoin puts two phones together: the later run stands, and so does the later end, so a finished game stays finished. */
 const GREAT_FILE='great-games.js',GREAT_K='ct_greatgames',GREAT_WAIT_MS=20000;
 const GREAT_PACE=1500;   // the lessons' own pace: a move every second and a half
+const GREAT_LONG=12,GREAT_QUICK=450;   // more half-moves than this in one stretch go at just under half a second each (a piece glides 0.42), the last of them at the lessons' pace: Ding against Gukesh has 49 in a row, which were 74 seconds and are 25
 let _greatP=null;
 function greatLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
   if(Array.isArray(window.CTGAMES))return Promise.resolve(window.CTGAMES);if(_greatP)return _greatP;
@@ -9528,6 +9530,7 @@ function greatSaid(G,W,x,how,played){const san=W.sans[x],mv=greatMove(W.at[x],W.
     :how==='mate'?'\u2713 '+String(played).replace(/[+#]$/,'')+' is checkmate too. '+did:how==='shown'?'\u{1F441} '+mv+'. That was the move.':'\u{1F441} '+did)+'\n'+((G.why||{})[x]||'');}
 function greatThen(W,x){const g=W.at[x+1],m=W.mv[x+1];if(!m)return '';const who=g.turn==='w'?'White':'Black',cap=g.board[m.tr][m.tc],on=W.mv[x];
   return m.castle?who+' castled.':cap&&m.tr===on.tr&&m.tc===on.tc?who+' took it.':cap||m.epCap?who+' took your '+PNAME[cap?cap.t:'p']+' on '+rc2sq(cap?m.tr:m.fr,m.tc)+'.':who+' played '+W.sans[x+1]+'.';}
+const greatFast=(a,b)=>b-a>GREAT_LONG?'The next '+(Math.floor((b-1)/2)-Math.floor(a/2)+1)+' moves go fast. Next skips them.':'';
 const greatFound=(f)=>String(f||'').split('1').length-1;
 function greatEndTxt(G,f){const n=G.find.length,c=greatFound(f);return (c?'\u{1F389} ':'')+(c===n?'You found all '+n+' moves.':c?'You found '+c+' of '+n+'.':'That was the whole game.')+'\n'+G.end;}
 function greatRowTxt(G,w){const n=G.find.length;return (w&&w.d)?{k:'done',t:w.d[0]+' of '+w.d[1]+' found'}:(w&&w.m===n&&w.f&&w.f.length<n)?{k:'at',t:'Move '+(w.f.length+1)+' of '+n}:{k:'new',t:n+' moves'};}
@@ -19460,12 +19463,13 @@ function AppMain(){
     requestAnimationFrame(()=>requestAnimationFrame(()=>setAnimTo(true)));setTimeout(()=>setAnim(q=>q===a?null:q),520);};
   /* the half-moves from a up to the one before b, one at a time at the lessons' pace, each only on the board it belongs to (PZ18). then: what follows, in the same step as the last of them, or rest
      milliseconds after it, where there is something to read first */
-  const greatRun=(a,b,g0,then,rest)=>{const W=greatRef.current.W,on=boardMark(g0,'puzzle');let i=a;
+  const greatRun=(a,b,g0,then,rest)=>{const W=greatRef.current.W,on=boardMark(g0,'puzzle'),fast=b-a>GREAT_LONG;let i=a;
     const step=()=>{if(!boardStill(on))return;if(i>=b){then();return;}const m=W.mv[i],g=W.at[++i];on.g=g;setGame(g);setLastMv(m);if(i>=b&&!rest)then();greatGlide(g,m);repaint();
-      if(i<b)setTimeout(step,GREAT_PACE);else if(rest)setTimeout(step,rest);};
+      if(i<b)setTimeout(step,fast&&i<b-1?GREAT_QUICK:GREAT_PACE);else if(rest)setTimeout(step,rest);};
     setTimeout(step,a<b?GREAT_PACE:(rest||GREAT_PACE));};
   const greatStart=()=>{const {G,W}=greatRef.current,a=G.from,b=G.find[0];drillGo(0);if(a<b){setGame(W.at[a]);setLastMv(a?W.mv[a-1]:null);setPuzMsg(greatWho(G));greatRun(a,b,W.at[a],()=>drillGo(0));}};
-  const greatOn=(k,said,a,g0)=>{const {G,W}=greatRef.current,x=G.find[k],n=G.find.length,b=k+1<n?G.find[k+1]:W.mv.length;
+  const greatOn=(k,said,a,g0)=>{const {G,W}=greatRef.current,x=G.find[k],n=G.find.length,b=k+1<n?G.find[k+1]:W.mv.length,f=greatFast(a,b);
+    if(f)setPuzMsg(said+'\n'+f);
     if(k+1<n)greatRun(a,b,g0,()=>{greatPut(k+1);if(b===x+2){setPuzMsg(said+'\n'+greatThen(W,x)+' Your move again.');greatRef.current.asked=-1;}});
     else greatRun(a,b,g0,greatFinish,Math.max(GREAT_PACE,Math.min(8000,said.length*45)-(b-a)*GREAT_PACE));};   /* the last move: its words are read before the end is said */
   const greatRight=(ng,mv,played,line,isMate)=>{const p=curPuzRef.current,{G,W}=greatRef.current,{k,x}=p.great,shown=!!pzShownRef.current,o=line?null:greatOk(G,x).find(s=>s.san===cleanSAN(played));
