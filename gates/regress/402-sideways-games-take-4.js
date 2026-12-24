@@ -61,7 +61,7 @@ const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;
   const mv=q('play-moverow');const mvBox=(mv&&getComputedStyle(mv).position!=='absolute')?R(mv):null;
   // LIVE by its words, in the column, not by the new hook
   const live=[...document.querySelectorAll('button')].filter(e=>vis(e)&&inRail(e)&&/LIVE/.test(e.innerText||'')).map(e=>{const r=e.getBoundingClientRect();const at=y=>{const h=document.elementFromPoint(r.left+r.width/2,y);return !!h&&(h===e||e.contains(h));};return {box:R(e),txt:(e.innerText||'').trim(),dis:e.disabled,tapUp:at(r.top-7),tapDn:at(r.bottom+5)};})[0]||null;
-  const panel=q('moves-panel');const tip=panel?[...panel.querySelectorAll('div')].filter(d=>vis(d)&&/^Tap .*Analyze.* to review this line/.test((d.innerText||'').trim())&&d.children.length<=2).pop():null;
+  const panel=q('moves-panel');const tip=panel?[...panel.querySelectorAll('div')].filter(d=>vis(d)&&/^Tap More, then Review this game, /.test((d.innerText||'').replace(/\s+/g,' ').trim())/* batch 18 PL17: the tip names the row a game has; it said Analyze */&&d.children.length<=2).pop():null;
   const ob=q('land-over-btns');const obNames=ob?[...ob.querySelectorAll('button')].filter(vis).map(b=>b.getAttribute('aria-label')):[];
   const card=q('land-result');
   const rc=q('result-card');let rcOp=1;for(let e=rc;e&&e!==document.body;e=e.parentElement)rcOp*=Number(getComputedStyle(e).opacity);

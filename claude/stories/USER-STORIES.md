@@ -3891,6 +3891,14 @@ As a player who pastes games, I find every one of them in Your games, or I read 
 - Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
 - A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
 - The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
+### US-R367 After a game every door opens the same review
+*Added in batch 18 (#557, builder seat B10), jobs/after-a-game-every-door-opens-the-same-review-2026-12-23 (PL17), from the second app audit's finding B4-02, 23 Dec 2026. A finished game had two doors to its review: the magnifier said "You vs Pip, 0-1" and "You resigned", marked my side and kept my mistake for practice; the row Analyze in the More sheet said "White vs Black", marked nobody and kept nothing.*
+As a player who has just finished a game, I get the same review whatever I tap.
+- The row in the More sheet is called Review this game, in the middle of a game and after it. Analyze is the name of the free board only. (TC-PL17)
+- By either door the review names both players, says the result and how the game ended, marks YOU on my side, and keeps the same moves of mine for practice. (TC-PL17)
+- In the middle of a game against the computer the review knows my side too, and Back to your game gives me the game as I left it. (TC-PL17)
+- Online the button at the end and the magnifier beside the moves open the same review as well, with both ratings, however short the game was. (TC-PL17)
+- Before there is anything to review the row is dimmed, and a game without a result shows no star for one. (TC-PL17)
 ### US-R376 The games I play here are kept in Your games
 *Added in batch 18 (#557, builder seat B10), jobs/games-played-here-are-kept-in-reviews-list-2026-12-23 (RV79), from the second app audit's lead B4-lead-1, 23 Dec 2026. A game played here against the computer or on one device was not kept: after Back to games the list had no row for it, Play opened a new game, and there was no way back to its review, though a pasted game (RV57) is kept.*
 As a player who plays here, I find the games I have finished in Your games, with their reviews.
@@ -3898,7 +3906,6 @@ As a player who plays here, I find the games I have finished in Your games, with
 - The card names the other side and says Won, Lost or Draw from my side; a game on one device shows both names and the bare result. (TC-RV79)
 - Review from the game's last screen is that card's review, and the card carries its counts when I am back at the list; after I close the app the card is still there, and a tap opens the stored review with nothing analysed again. (TC-RV79)
 - The list keeps my last 30 games played here, apart from the 200 pasted ones. (TC-RV79)
-- A review I stopped while a game was still going on left a card for that game; when the game ends, the finished game takes its place. (TC-RV79)
 - The bin on the card asks first and removes it for good; an online game is kept once, and one I removed does not come back. (TC-RV79)
 - No game is shown twice: one that my account's list holds itself has that account's card alone. Filter has Played here beside Pasted and my accounts, and the name box finds these games by the words. (TC-RV79)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
