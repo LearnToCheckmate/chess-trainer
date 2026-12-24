@@ -3524,7 +3524,7 @@ controls are the breaks of gates/pairs/jobs/the-solved-line-says-what-you-won-an
 ## Registered at batch 18 from the gate's own source - in your head: the moves come in words
 
 PZ26, jobs/see-the-board-in-your-head-2026-12-24 (question 313, "yes, as drawn", 12:07pm ET, 24 Dec 2026). Gate 613 holds every sentence to a board of its own, played from the words alone. Its controls are the breaks of
-gates/pairs/jobs/see-the-board-in-your-head-2026-12-24.json (in node) and ...--the-page.json (the page). THE PAGE'S LINES (TC-PZ26l to z) ARE WRITTEN AND HAVE NOT RUN.
+gates/pairs/jobs/see-the-board-in-your-head-2026-12-24.json (in node) and ...--the-page.json (the page). THE PAGE'S LINES (TC-PZ26l to z) ARE WRITTEN AND HAVE NOT RUN IN A BROWSER; p to z pass in the no-browser tool.
 
 | id | story | what it asserts |
 |---|---|---|
