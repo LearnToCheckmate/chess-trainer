@@ -995,14 +995,15 @@ function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i
 // opts.set: keys to write once the wipe is done; opts.freeze: the caller reloads next, so every later localStorage write is dropped -
 // the running app still holds the old player's state in memory, and its persistence effects would otherwise write it straight back
 // in the moment before the reload (measured: the puzzle mirror did exactly that 400ms after a wipe).
-async function ctDeviceWipe(opts){opts=opts||{};
+const storeFreeze=()=>{try{Storage.prototype.setItem=function(k,v){if(this!==window.localStorage&&STORE_OWN_SET)STORE_OWN_SET.call(this,k,v);};}catch(e){}};   // nothing more is stored from here on: the page starts again next
+async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctStartAgain=true;}catch(e){}
   let idb=false;try{const db=await acctIdbOpen();if(db)idb=await new Promise(res=>{try{const tx=db.transaction(ACCT_IDB_OS,'readwrite');tx.objectStore(ACCT_IDB_OS).clear();tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);}catch(e){res(false);}});}catch(e){}
   const ks=ctDeviceWipeKeys();ks.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});try{Object.keys(syncUnkept).forEach(k=>{delete syncUnkept[k];});}catch(e){}   /* AC17: and what the store never took */
   Object.keys(opts.set||{}).forEach(k=>{try{localStorage.setItem(k,opts.set[k]);}catch(e){}});
-  if(opts.freeze){try{Storage.prototype.setItem=function(k,v){if(this!==window.localStorage&&STORE_OWN_SET)STORE_OWN_SET.call(this,k,v);};}catch(e){}}
+  if(opts.freeze)storeFreeze();
   try{window.__ctLastWipe={keys:ks,idb,at:Date.now()};}catch(e){}
   return {keys:ks,idb};}
-/* batch 18 AC12, AC13 and AC17: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
+/* batch 18 AC12, AC13, AC15, AC17 and AC19: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
    app to them. Change a rule here and there together. HOW IT RUNS: the values in SYNC_KEYS live in this phone's store and, when he is signed in, in the account too. 2.5 seconds after a
    change the account's copy is read, merged with this phone's, stored here, and sent back (syncPush, the pull, syncSave). The same happens at every opening and on coming back to the app.
      1  A CHANGE IS WHAT HE OR THE APP DOES ON THIS PHONE. It gets a time and is sent. What a pull brings, and the fetches and removals it starts, get neither (syncPut), and neither
@@ -1018,11 +1019,18 @@ async function ctDeviceWipe(opts){opts=opts||{};
         opens it again.
      8  AT MOST SYNC_ALONE_MAX BACKUPS START WITH NOBODY TOUCHING THE APP, whatever asks for them. The next one waits for a touch, and goes up at the next opening in any case.
      9  A TICK, A FINISHED LESSON, AN ACHIEVEMENT IS NEVER LOST BY A MERGE: those are unions. And clearing the phone at sign-out waits until everything is in the account (syncFlush).
+        So are his "not mine" marks, mark by mark; training, lesson by lesson; the days of a streak; and the coach plan with more tiers cleared stands, with its openings (AC15).
     10  NOTHING OF HIS GOES UP BEFORE THE ACCOUNT HAS BEEN READ FROM THE SERVER (AC17). An answer out of this phone's own cache is no answer (index.html, _load): the read has failed and is
-        made again. His progress, his puzzles and the board colours wait for it (syncPulledRef); what the account holds beside his progress is taken in by the same read (cloudTopIn), his
+        made again. His progress, his puzzles, the board colours and (AC19) the hint choices and the free looks wait for it (syncPulledRef); what the account holds beside his progress is taken in by the same read (cloudTopIn), his
         puzzles at every read (pzIn), before this phone's go up. An empty list of solved puzzles is never sent: in a merge it would replace the account's (pzForSync).
     11  WHAT A FULL STORE REFUSES IS STILL A CHANGE (AC17): it is kept beside the store (syncUnkept), timed, counted and sent, and the phone says where it is. gate 573 holds 10 and 11.
-   His other phone may run an older build for days: it knows nothing of rules 2 to 11 and must be able to read whatever this one sends (the page says what he sees there). */
+    12  TWO TABS HAVE ONE STORE. What one stores the other takes at once (tabHeardRef); when one clears the phone the other starts again and writes nothing into it (ownRef, startAgain).
+    13  A DELETED ACCOUNT STAYS DELETED. A document this device has seen (ct_docseen) and that is gone is not a new account's: nothing is written back, he is signed out and told (acctGoneRef;
+        index.html's own writes refuse it too).
+    14  FROM THE TAP ON DELETE MY ACCOUNT NOTHING OF THIS PHONE'S GOES TO THE ACCOUNT (AC19), AND A DELETION STARTS ONLY WHEN IT CAN FINISH (index.html, _deleteAccount). Every sender reads
+        acctHoldRef; the page's lines hold every writer of the document. The hold ends only where his progress is still in the account; otherwise it lasts until the page is loaded
+        again, and then rule 13 holds. A sign-in on a phone that holds what a deleted account left starts empty. gate 596.
+   His other phone may run an older build for days: it knows nothing of rules 2 to 14 and must be able to read whatever this one sends (the page says what he sees there). */
 // ── #550 SYN-03 and SYN-04 (accounts-devices check, 12 Nov, "Batch 10, serious first"): WHICH COPY WINS WHEN TWO DEVICES DISAGREE. The pull
 // used to keep "the longer string" for 12 of 14 keys, so a fresh device's default rating {r:400,n:0} beat the cloud's {r:845,n:9} (equal
 // length, local kept, then pushed) and a stale streak beat a newer one; drill cards and brilliant moves were replaced as whole lists, so one
@@ -1068,7 +1076,13 @@ const WELCOME_ELO={new:'600',club:'1200',strong:'1800'};   // the level each of 
    build stored for a player who had reached it. A guess (asked only where the level has no change time) gives way to any level in the account, and is not sent there. */
 const lvlGuess=(v)=>{try{const g=WELCOME_ELO[localStorage.getItem('ct_welcome')];return !!g&&g===v;}catch(e){return false;}};
 const SYNC_LOOK=['ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_coachstyle'];   // AC12, rule 7: the synced values a board shows
-const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1};   // lists merged item by item (id = the position), removals kept as tombstones
+const SYNC_SETS={ct_mymistakes:1,ct_mybrilliancies:1,ct_coachgames:1,ct_followbril:1,ct_acctmine:1};   // lists merged item by item (id = the position), removals kept as tombstones
+/* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): which accounts he said are not his is a record, {account: false}. It was taken whole from the phone that
+   changed it last, so the friend he had marked on the other phone fed his drill again. It is merged mark by mark now, like the lists; its items are the accounts. */
+const syncList=(k,o)=>k==='ct_acctmine'?Object.keys(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(id=>o[id]===false):Array.isArray(o)?o:[];
+/* AC15: of two coach plans the one with more tiers cleared stands, and its openings with it, whichever was changed last; with the same number the later change does. 1: the account's, -1: this phone's */
+const planSide=(lv,cv)=>{const n=(t)=>{try{const o=JSON.parse(t);return o&&typeof o.cleared==='number'?o.cleared:null;}catch(e){return null;}},a=n(lv),b=n(cv);return a===null||b===null||a===b?0:b>a?1:-1;};
+const dateNo=(s)=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s||''));return m?Math.round(Date.UTC(+m[1],m[2]-1,+m[3])/864e5):0;};
 // batch 13 q14: a saved coach game is one item, its id the game's own ('c' + a time), which it keeps while it is played; it has no fen
 /* batch 14 (jobs/brilliancy-library-and-motif-coverage-2026-09-23, remainingToClose_b14 item 2): THE FOLLOWED PLAYERS' BRILLIANT MOVES FOLLOW
    THE ACCOUNT. ct_followbril is merged card by card like his own two lists, its id the position AND the move - the store's own key
@@ -1095,7 +1109,7 @@ function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle
 // record a change this device made (called from the patched setItem; raw = the unpatched setItem)
 function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
   if(!(oldV==null&&syncIsDefault(k,newV)))m.t[k]=now;
-  if(SYNC_SETS[k]){let a=[],b=[];try{a=JSON.parse(oldV||'[]');}catch(e){}try{b=JSON.parse(newV||'[]');}catch(e){}if(!Array.isArray(a))a=[];if(!Array.isArray(b))b=[];
+  if(SYNC_SETS[k]){let a=null,b=null;try{a=JSON.parse(oldV||'null');}catch(e){}try{b=JSON.parse(newV||'null');}catch(e){}a=syncList(k,a);b=syncList(k,b);
     const A=new Set(a.map(x=>syncItemId(x,k))),B=new Set(b.map(x=>syncItemId(x,k)));const S=m.s[k]||(m.s[k]={});
     B.forEach(id=>{if(id&&!A.has(id)){const p=S[id]||[0,0];S[id]=[now,+p[1]||0];}});A.forEach(id=>{if(id&&!B.has(id)){const p=S[id]||[0,0];S[id]=[+p[0]||0,now];}});}
   syncMetaSave(m,raw);}
@@ -1149,6 +1163,7 @@ const syncForm=(k,t)=>{if(t==null||t==='')return t;
   else if(k==='ct_train'){if(!rec)return null;r=migTrain(o);}
   else if(k==='ct_coachtier'){if(!rec||typeof o.cleared!=='number'||typeof o.swapsLeft!=='number')return null;r=coachTierRead(o);}
   else if(k==='ct_coachtargets'){if(!list)return null;r=migSlate(o);}
+  else if(k==='ct_acctmine'){if(!rec)return null;r=Object.fromEntries(syncList(k,o).map(id=>[id,false]));}
   else if(k==='ct_mymistakes'){if(!list)return null;r=mistakesTidy(o);}
   else if(k==='ct_mybrilliancies'){if(!list)return null;r=brilTidy(o);}
   else if(k==='ct_followbril'){if(!list)return null;r=o.filter(x=>x&&x.fen&&x.uci);}
@@ -1158,7 +1173,7 @@ const syncForm=(k,t)=>{if(t==null||t==='')return t;
 function syncMerge(k,lv,cv,lm,cm,mm,who){
   const lt=+(lm.t[k]||0),ct=+(cm.t[k]||0);const P=(s)=>{try{return JSON.parse(s);}catch(e){return undefined;}};
   const lo=P(lv),co=P(cv);
-  if(SYNC_SETS[k]||k==='ct_accts'){const L=Array.isArray(lo)?lo:[],C=Array.isArray(co)?co:[];const S=(mm.s[k])||{};
+  if(SYNC_SETS[k]||k==='ct_accts'){const L=syncList(k,lo),C=syncList(k,co);const S=(mm.s[k])||{};
     const byId=new Map();L.forEach(x=>{const id=syncItemId(x,k);if(id&&!byId.has(id))byId.set(id,x);});
     C.forEach(x=>{const id=syncItemId(x,k);if(!id)return;const l=byId.get(id);
       if(l===undefined){byId.set(id,x);return;}
@@ -1172,14 +1187,17 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
     let arr=out.map(e=>e[1]);if(k==='ct_coachgames')arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.pgn==='string').sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,COACH_KEEP);   /* batch 13 q14: newest first, the last 30, as the device keeps them */
     if(k==='ct_mymistakes')arr=capMistakes(arr,MISTAKES_CAP);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
-    const s=JSON.stringify(arr);return (s===lv||(lv==null&&s==='[]'))?null:s;}
+    const s=JSON.stringify(k==='ct_acctmine'?Object.fromEntries(arr.map(id=>[id,false])):arr);return (s===lv||(lv==null&&(s==='[]'||s==='{}')))?null:s;}
+  const plan=k==='ct_coachtier'?planSide(lv,cv):k==='ct_coachtargets'&&who?who.plan:0;if(plan)return (plan<0||lv===cv)?null:cv;   /* AC15 */
   const lEmpty=lv==null||(!lt&&(syncIsDefault(k,lv)||(k==='ct_elo'&&lvlGuess(lv))));   /* AC12, rule 4: an empty text with a change time is a value taken away, and counts as one; without a time it is what a new phone writes */
   if(lEmpty)return (lv===cv||(lv==null&&cv==='')||(k==='ct_elo'&&lv!=null&&!ct&&cv==='800'))?null:cv;   /* the 800 nobody chose does not replace the welcome's answer */
   if(lv===cv)return null;
   if(!ct&&syncIsDefault(k,cv))return null;
   if(k==='ct_rating'&&lo&&co){const ln=+lo.n||0,cn=+co.n||0;if(cn!==ln)return cn>ln?cv:null;return ct>lt?cv:null;}   // more rated games is the newer rating
-  if(k==='ct_daily'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;   // the later day's streak
-    const s=JSON.stringify({...lo,count:Math.max(+lo.count||0,+co.count||0),streak:Math.max(+lo.streak||0,+co.streak||0)});return s===lv?null:s;}
+  /* AC15: A STREAK IS THE DAYS OF BOTH PHONES. The later day's streak was taken whole, so his other phone, with no line for a while and one puzzle today, made 30 days into 1. Where the
+     earlier phone's run of days reaches the day before the later one's begins, it is one run. */
+  if(k==='ct_daily'&&lo&&co){const a=dateNo(lo.date),b=dateNo(co.date),n=b>a?co:lo,e=b>a?lo:co,d=Math.max(a,b),x=Math.min(a,b),ns=+n.streak||0,es=+e.streak||0;
+    const s=JSON.stringify({...n,count:a===b?Math.max(+lo.count||0,+co.count||0):+n.count||0,streak:a===b?Math.max(ns,es):(x>0&&ns>0&&es>0&&x>=d-ns)?Math.max(ns,d-(x-es)):ns});return s===lv?null:s;}
   if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
     const ids={...(lo.ids||{}),...(co.ids||{})};for(const x in (lo.ids||{}))if(lo.ids[x]===1)ids[x]=1;const ni=Object.keys(ids).length;   /* PZ17: the puzzles two phones counted on one day are put together, so neither counts one the other has, and two different ones are two steps; a puzzle one phone solved (1) and the other only finished with the answer shown (2) is solved */
     const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0,Math.min(2,ni)),...(ni?{ids}:null)});return s===lv?null:s;}
@@ -1193,7 +1211,10 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
     Object.keys(co).forEach(x=>{if(!lo[x])return;const a=lo[x]||{},b=co[x]||{};const days=[...new Set([...(a.days||[]),...(b.days||[])])].sort();
       out[x]={...b,...a,learned:days.length>=1||!!a.learned||!!b.learned,days,...((typeof a.bseq==='number'||typeof b.bseq==='number')?{bseq:Math.max(a.bseq||0,b.bseq||0)}:null)};});
     const s=JSON.stringify(out);return s===lv?null:s;}
-  if((k==='ct_acctasked'||k==='ct_train')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const s=JSON.stringify(ct>lt?{...lo,...co}:{...co,...lo});return s===lv?null:s;}
+  /* AC15: lesson by lesson the later practice stands, and account by account the later answer. The record changed last won for every lesson both phones had, so one lesson practised here today
+     went back to where it was on the other phone when that one practised another */
+  if((k==='ct_acctasked'||k==='ct_train')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const o={...co,...lo};Object.keys(co).forEach(x=>{if(lo[x]===undefined)return;const at=(v)=>k==='ct_train'?+(v&&v.last)||0:+v||0,a=at(lo[x]),b=at(co[x]);if(b>a||(b===a&&ct>lt))o[x]=co[x];});
+    const s=JSON.stringify(o);return s===lv?null:s;}
   if(lt||ct)return ct>lt?cv:null;   // the newer change wins, whatever its length
   return String(cv).length>String(lv).length?cv:null;   // neither side has ever been stamped (two pre-#550 copies): the old rule
 }
@@ -1293,7 +1314,7 @@ async function netFetch(url,opt){const c=typeof AbortController==='function'?new
     txt+=td.decode();return {ok:true,status:r.status,text:async()=>txt,json:async()=>JSON.parse(txt)};
   }finally{clearTimeout(t);}}
 /* WB12: WHAT NEEDS A CONNECTION SAYS SO AT THE TAP, in one sentence, with Try again (needNet in AppMain; the sheet is net-ask). */
-const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection'};
+const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection',alerts:'Alerts need a connection'};
 const TryAgain=({ct,on})=>(<button type="button" data-ct={ct} className="ct-hit44" onClick={on} style={{padding:0,margin:0,background:'none',border:'none',font:'inherit',fontWeight:800,color:'var(--ac2)',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',whiteSpace:'nowrap'}}>Try again</button>);
 const NetOff=({k,style})=>(<div data-ct="net-off" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px',...style}}>{'You are offline. '+NET_NEEDS[k]+'.'}</div>);
 function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
@@ -1325,7 +1346,9 @@ const acctRowKey=(g)=>(g&&g.src==='pg')?'pg:'+g.id:((g&&g.src)||'')+':'+((g&&g.d
    ONE GAME IS ONE ROW: the same moves under the same names (or under none) are the row they have, moved to the top; a game that was read only part of
    the way gives way to its corrected text (pasteFix, RV71: and to no other game that begins the same); and one that an account's list already holds is not
    shown a second time (mergeGames), its review is the account's game's (pasteTwin, RV71). A paste of several games lists them all (RV71, pasteMany).
-   Its place in 'latest first' is the day it was pasted; the date on its card is the game's own. */
+   Its place in 'latest first' is the day it was pasted; the date on its card is the game's own.
+   RV72: A GAME PLAYED HERE WHOSE REVIEW WAS ENDED PART-WAY IS KEPT THE SAME WAY (via:'play', uc his side, day the day he played it): it is in no other list, and its board has gone to the
+   next game, so without a row its review could not be gone on with. */
 const PASTE_K='ct_pasted',PASTE_MAX=200;
 const PASTE_LONG=8000;   // a chess.com game with its clock notes is about 3000 letters
 const pasteBare=(t)=>String(t||'').replace(/[+#]/g,'');
@@ -1425,6 +1448,8 @@ const handleNorm=(s)=>{const t=String(s==null?'':s).trim().replace(/^@/,'').toLo
 const handleFrom=(raw)=>{let s=String(raw==null?'':raw).trim().replace(/^@/,'');try{s=s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');}catch(e){}return s.toLowerCase().replace(/-/g,'_').replace(/[^a-z0-9_]/g,'').slice(0,20);};
 const handleCands=(base)=>{const b=HANDLE_RE.test(base)?base:'player';const out=[b];for(let n=2;n<=9;n++)out.push(b.slice(0,19)+n);for(let i=0;i<6;i++)out.push(b.slice(0,17)+String(100+Math.floor(Math.random()*900)));return out;};
 const UID_RE=/^[A-Za-z0-9]{21,128}$/;
+// batch 18 ON9: what the Friends sheet says in the place of "No friends yet" while the account has not answered his lists (index.html, _friendsWatch: mem)
+const FRIENDS_WAIT='Getting your friends and requests\u2026',FRIENDS_OFF='Your friends and requests cannot be reached right now. They show here when the connection is back.';
 // Country lookup, cached in localStorage for good. An ANSWERED miss is remembered too (a player with no country set, or
 // a 404 for no such player), so they are not looked up again on every review; a refused or failed request is not (#547). Never throws, never blocks anything.
 const CC_CACHE_KEY='ct_country';
@@ -5416,6 +5441,21 @@ function mistakesFollow(list,gone,fresh){if(!Array.isArray(list))return list;con
    off whatever this says. localStorage ct_srvreview '1' turns the sheet on for the gates (and shows only the sheet: the server still says no). */
 const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
+/* ON6 (#557, batch 18, B19; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23; his answer A to question 279 on the Desk, Wed 23 Dec 2026, with its picture): THE ALERTS ARE OFF.
+   With them on, the account card in the menu has an Alerts button, which opens the Alerts page: one switch for each kind, all off, and the phone is asked for its permission only when he
+   turns one on. They stay off until he has made the Web Push key pair, published the rules and deployed the alert functions with ALERTS 'on' (functions/README.md, "Alerts"): until then
+   nothing on a screen promises an alert that cannot come. With them off the app is as it was: no button, no page, no word to the cloud that a game's screen is open, no `invite` on a
+   challenge. localStorage ct_alertson '1' turns them on for the gates (only the app's side: the server still sends nothing). Gate 582. */
+const ALERTS_DEFAULT=false;
+const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_alertson'):null;return v==='1'?true:v==='0'?false:ALERTS_DEFAULT;}catch(e){return ALERTS_DEFAULT;}})();
+/* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
+   "Add web push to Home Screen web apps in iOS 16.4 or later"); 'no' - a browser that has none */
+const alertsCan=()=>{try{if(typeof Notification!=='undefined'&&'serviceWorker' in navigator&&'PushManager' in window)return 'yes';
+  const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);return (ios&&navigator.standalone!==true)?'home':'no';}catch(e){return 'no';}};
+const ALERT_KINDS=[{k:'move',t:'A friend has moved',s:'In an online game'},{k:'ask',t:'A friend challenges you',s:'Or sends a request'}];   // the two kinds of ON6, in his picture's words; ON7 adds the third
+const ALERT_SAY={home:'On an iPhone or iPad, alerts work once the app is on your Home Screen. In Safari, tap Share, then Add to Home Screen, and open the app from there.',
+  no:'This browser cannot show alerts.',perm:"Alerts are not allowed for this app. Allow notifications for it in your phone's settings, then turn the switch on again.",
+  fail:'That did not go through. Check your connection and try again.',nokey:'Alerts are not ready yet. Try again later.'};
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
 /* batch 18 RV83 (jobs/a-review-line-never-comes-from-the-game-before-2026-12-23; the second app audit's B1-04): WHOSE LINES A REVIEW KEEPS. The second sentence of a Great or Brilliant
@@ -5914,6 +5954,53 @@ function pgnSans(pgn,max){
   for(const tok of t.split(/\s+/)){if(!tok)continue;if(/^O-O(-O)?[+#]?$/.test(tok)||/^[KQRBNa-h][a-h0-8xKQRBN=+#!?-]*$/.test(tok)){out.push(tok);if(max&&out.length>=max)break;}}
   return out;
 }
+/* batch 18 DR12, first part (jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23; the lead's word of 24 Dec: DR12 to DR14 and LS40 ask ONE question of his games, in
+   one shape). A ROW is one finished game of his as the question reads it, {k, side, res, at, sans, op}: k its key in the games list (gkey), side his colour, res 'win' | 'draw' |
+   'loss' from his side, at its date, sans its first 40 half-moves, op the app's name for it (openingByMoves, what the Train page counts by). Whose account a game comes from is the
+   caller's to know (myGameRows, beside realOpeningStats): a row is never made of a followed account's game or of a pasted one.
+   gamesAsk(rows,q) IS PURE: no engine, no store, no caller's threshold and no words. q = {side, op?, has?, pos?, reply?}:
+     side   his colour, 'w' or 'b';
+     op     that name;
+     has    squares his own men stand on together after one of his first eight moves, in any order (['Pd4','Pe3','Nf3','Bd3']: the set-up, whatever the order of moves);
+     pos    an exact position, board and side to move (a FEN, or its first two fields), that the game stood in from move 3 to move 8;
+     reply  ONE move of the other side among its first five, as it is written without + or # ('g6', 'Bg4', 'cxd4').
+   THE ANSWER is {n, w, d, l, keys, replies}: games, won, drawn and lost from his side; keys, the games behind the figure, newest first, so that every number opens to its games;
+   replies, for each move of the other side's first five that came in three games or more, {reply, n, w, d, l}, most games first (left out when q.reply is given).
+   WHAT IT COSTS: has and pos need a game's first sixteen half-moves played out - measured in node on his 40 games, 2.6 ms a game, and a phone is several times slower - so a game
+   is played out once (gamesLook keeps it) and a caller with a screen to keep smooth plays the rows out a few milliseconds at a time (gamesWarm) before it asks. */
+function gamesRow(g,k,side,res,openings){const sans=pgnSans(g&&g.pgn,40);return {k,side,res,at:+(g&&g.date)||0,sans,op:sans.length?(openingByMoves(sans,openings)||null):null};}
+const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move
+const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
+const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
+const gamesId=(r)=>r.k+'\n'+r.side+'\n'+r.sans.slice(0,16).join(' ');   // what a game played out is kept by: its key, his colour and its first sixteen half-moves
+function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o;
+  const own=[],pos=[],me=r.side==='b'?'b':'w';let g=initGame();
+  for(let i=0;i<16&&i<r.sans.length;i++){const s=cleanSAN(r.sans[i]);let mv=null;
+    /* A move as written names a man and a square: where exactly one legal move of that man goes there, it is the move, and no other move of the position is written out to find
+       it. A castle, a promotion and a square two such men can reach are read the way loadSANs reads every move. */
+    const m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h][1-8])$/.exec(s);
+    if(m){const t=(m[1]||'p').toLowerCase(),tc=FILES.indexOf(m[2][0]),tr=8-(+m[2][1]);const c=getLegal(g).filter(x=>x.tr===tr&&x.tc===tc&&g.board[x.fr][x.fc].t===t);if(c.length===1)mv=c[0];}
+    if(!mv){for(const x of getLegal(g)){if(cleanSAN(toSAN(g,x,applyMove(g.board,x)))===s){mv=x;break;}}if(!mv)mv=matchSanLenient(g,r.sans[i]);}
+    if(!mv)break;   // a game that does not start from the opening position, or a move that does not fit: what was played out so far is what the question reads
+    g=makeFast(g,mv);   // the light maker: the right to castle is no part of the question (it keeps a side's right when its rook is taken at home)
+    if(((i+1)%2===1)===(me==='w')){const S={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===me)S[q.t.toUpperCase()+FILES[x]+(8-y)]=1;}own.push(S);}   // after his move: his men by square
+    if(i+1>=4)pos.push(gamesPos(g));   // from the position move 3 is played in to the one after Black's eighth move
+  }
+  o={own,pos};GAMES_LOOK.set(id,o);return o;}
+function gamesAsk(rows,q){q=q||{};
+  const want=q.pos?gamesPos(q.pos):null,rep=q.reply?cleanSAN(String(q.reply)):null,has=(Array.isArray(q.has)&&q.has.length)?q.has:null,hit=[];
+  for(const r of rows||[]){
+    if(!r||(q.side&&r.side!==q.side)||(q.op&&r.op!==q.op))continue;
+    if(rep&&gamesReps(r).indexOf(rep)<0)continue;
+    if(has||want){const L=gamesLook(r);if(has&&!L.own.some(S=>has.every(x=>S[x])))continue;if(want&&L.pos.indexOf(want)<0)continue;}
+    hit.push(r);}
+  const tally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}return o;};
+  const out=tally(hit);out.keys=hit.slice().sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0)).map(r=>r.k);
+  if(!rep){const by={};for(const r of hit)for(const s of new Set(gamesReps(r)))(by[s]||(by[s]=[])).push(r);
+    out.replies=Object.keys(by).filter(s=>by[s].length>=3).map(s=>({reply:s,...tally(by[s])})).sort((a,b)=>(b.n-a.n)||(a.reply<b.reply?-1:a.reply>b.reply?1:0));}
+  return out;}
+// plays out the rows not played out yet, one at the least and for ms milliseconds at the most, and says how many are left: a page calls it between frames until it says 0
+function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of rows||[]){if(!r||GAMES_LOOK.has(gamesId(r)))continue;if(did&&Date.now()-t>=(ms||0)){left++;continue;}gamesLook(r);did++;}return left;}
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
@@ -8951,6 +9038,7 @@ function AppMain(){
      launch), so Home's coach line reads noPro instead: true once the account has said no (signed in, 1.2 s after the first answer, for the second), at once when nobody is
      signed in, and after 4 s when nothing answers (offline, where a tap meets the lock). Without it a player WITH Pro would see PRO turn into open each time. */
   const [proSaid,setProSaid]=useState(false);const [noPro,setNoPro]=useState(false);
+  const [proSub,setProSub]=useState(null);   /* batch 18 AC14: his subscription as the cloud bridge tells it, {runs: it will be charged again, ends: cancelled, and paid for until it ends}; null: not told yet; undefined: a page that only says Pro or not */
   const isPro = subPro;                        // #550 SEC-01: Pro is a live subscription and nothing else
   /* #550 wording check TXT-05..11 (Kunal "Only you", 12 Nov 2026): THE DEV TOOLS ARE HIS ALONE. The preview gallery, the Home dev row
      (gallery and feedback-to-Claude), the Layout readout and overlay, the New features switches, the brilliant-gate numbers, the build
@@ -9128,6 +9216,7 @@ function AppMain(){
     out.reverse();const put=(a)=>{const g={};a.forEach(k=>{g[k]=o[k];});prog.ct_gamestats=JSON.stringify(g);};put(out);
     let a=out;while(a.length&&syncBytes(prog)>SYNC_DOC_MAX){a=a.slice(Math.max(1,Math.ceil(a.length/20)));put(a);}   /* a key escaped longer than counted: drop the oldest twentieth until it fits */
     return true;}catch(e){return false;}};
+  const ownerHere=()=>{try{return !!localStorage.getItem('ct_owner');}catch(e){return false;}};   /* AC14: somebody is signed in here, also before the account has answered */
   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
   const syncTooBig=(err)=>{try{const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');return /resource-exhausted/i.test(c)||/too large|exceeds the maximum|maximum allowed size|1048576/i.test(m);}catch(e){return false;}};
@@ -9137,6 +9226,13 @@ function AppMain(){
      effect at start-up, a lesson finished in the first seconds) sent this device's defaults over the account's progress. syncPulledRef is
      false from sign-in until the pull has been merged; a pull that fails is retried, and pushes stay held until it succeeds. */
   const syncPulledRef=useRef(false);
+  /* batch 18 AC19 (jobs/a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23; the final read's ACCOUNT3-1): FROM THE TAP ON 'Delete my account' NOTHING OF THIS PHONE'S
+     GOES TO THE ACCOUNT. When the deletion stopped half way - every document removed, the sign-in account still there because Google wanted a fresh sign-in, or the line dropped before the
+     last step - he was still signed in and the backup still ran: the next pull found no document and wrote all his progress and his linked names into a new one, after the app had said
+     his data was removed. acctHoldRef is read by everything that sends (the backup and its pull, his puzzles, the board colours and hint choices, the free looks, the first save of a
+     sign-in). It ends only when the bridge says his progress is still there (nothing was deleted, or not all); delGoneRef remembers, for as long as the page lives, that it is gone. After
+     a reload it is ct_docseen that holds (AC15): a document this phone has seen and that is gone is never made again; he is signed out and told. Gate 596. */
+  const acctHoldRef=useRef(false),delGoneRef=useRef(false);
   /* #550 cg5 SYN-07 (accounts-devices check, the independent checker at 6494893): A PUSH PULLS AND MERGES FIRST. Every push sent every synced
      key with no pull before it, so a device left open and focused (no refocus pull) pushed its older copy - 17 keys, the old ct_elo 1250
      among them - over a newer change another device had just made, and the account stayed rolled back until that device next pulled. Of the
@@ -9151,7 +9247,7 @@ function AppMain(){
   const SYNC_ALONE_MAX=4;const syncAloneRef=useRef({n:0,owed:false});const syncAgainRef=useRef(null);   /* syncAgainRef: a pull that failed and waits for its next try, {at, go} */
   useEffect(()=>{const f=()=>{const a=syncAloneRef.current,r=syncAgainRef.current;a.n=0;if(a.owed){a.owed=false;syncPushRef.current();}if(r&&Date.now()-r.at>=20000){syncAgainRef.current=null;r.go();}};const ev=['pointerdown','keydown','click'];ev.forEach(x=>window.addEventListener(x,f,{capture:true,passive:true}));
     return()=>ev.forEach(x=>window.removeEventListener(x,f,{capture:true}));},[]);
-  const syncPush=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
+  const syncPush=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;
     if(syncAloneRef.current.n>=SYNC_ALONE_MAX){syncAloneRef.current.owed=true;return;}
     if(syncTimer.current)clearTimeout(syncTimer.current);
     syncTimer.current=setTimeout(()=>{syncTimer.current=null;if(!syncPulledRef.current)return;syncAloneRef.current.n++;syncPulledRef.current=false;syncRefocusRef.current=true;syncViaPushRef.current=true;setSyncTry(n=>n+1);},2500);};
@@ -9161,8 +9257,8 @@ function AppMain(){
      who is waiting for one. Signing out with 'Remove my data' cleared the phone while a change was still on its way (a backup starts 2.5 seconds after a change), and offline that was
      everything since the connection went. syncFlush sends it first, the puzzles with it, and answers whether it arrived. */
   const syncSeqRef=useRef({n:0,sent:-1,done:null});
-  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||q.sent>=q.n){res(true);return;}if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
-  const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
+  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||q.sent>=q.n||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
+  const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:syncGet(k) /* AC17: what a full store refused goes up from beside it */;if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
       prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
@@ -9171,9 +9267,34 @@ function AppMain(){
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
       const pzToo=done?C.save({pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along */
-      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{q.sent=Math.max(q.sent,at);if(done)done(true);}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
+      Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done)done(true);}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
   const syncDirtyRef=useRef(false);   // #550 SYN-08: a failed backup is tried again when the connection comes back
+  /* AC15: the puzzles of the account, or of another tab, beside this page's: what either has solved, and the better of each number. Nothing new is no change, or two tabs would answer each other for ever */
+  const pzTake=(cp,acct)=>{if(!cp||typeof cp!=='object')return;pzIn(cp);   /* AC17's pzIn: what either has solved and the larger of each number, the refs set at once. Nothing new is no change, or two tabs would answer each other for ever */
+    if(!acct&&(+cp.streakAt||0)>(+pzStreakAtRef.current||0)){pzStreakAtRef.current=+cp.streakAt;setPzStreak(+cp.streak||0);}};   /* the account's run of puzzles has its own rule, in the pull */
+  /* AC15: HIS ACCOUNT WAS DELETED ON ANOTHER DEVICE (or, AC19, its deletion stopped half way on this one and the app was opened again). Its document is gone, and this device has seen it (ct_docseen), so it is not a new account's: nothing is written back (index.html never makes a
+     document again that it has seen), he is signed out here and told. What is on this device stays until he removes it, in the Account sheet, or somebody signs in. Signing in again is a new start. */
+  const docSeen=(id)=>{try{return localStorage.getItem('ct_docseen')===id;}catch(e){return false;}},docSeenPut=(t)=>{try{if(!docSeen(t))localStorage.setItem('ct_docseen',t);}catch(e){}};
+  const [acctLeft,setAcctLeft]=useState(()=>docSeen('gone'));const acctGoneRef=useRef(null);useEffect(()=>{if(cloudUser&&acctLeft)setAcctLeft(false);},[cloudUser,acctLeft]);
+  acctGoneRef.current=()=>{if(delBusy||docSeen('gone'))return;docSeenPut('gone');syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
+    const C=window.CTCloud;try{const p=C&&C.signOut&&C.signOut();if(p&&p.catch)p.catch(()=>{});}catch(e){}setCloudUser(null);setAcctLeft(true);
+    toastRef.current('Your account\'s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.','err');};   /* AC19: one sentence, true for a deletion on another device and for one that stopped half way on this one (after a reload the page cannot tell them apart) */
+  /* batch 18 AC15: TWO TABS OF THE APP HAVE ONE STORE BETWEEN THEM. What one of them stores the other takes at once, as it takes what the account brings, so neither writes its own older copy over the
+     other's change: a mistake saved by a review in one tab was dropped, here and in the account, when the drill opened in the other. And when one tab clears the phone (Sign out with 'Remove my data',
+     Delete account) the other starts again too: one tap in it wrote his cards back, for whoever signed in next. tabHeard is the newest render's; ownRef: this tab has seen whose phone it is (and keeps it: signed out in the other tab, it may hear of that before the phone is cleared). */
+  const tabHeardRef=useRef(null);const ownRef=useRef(false);if(!ownRef.current&&ownerHere())ownRef.current=true;
+  const startAgain=()=>{if(window.__ctStartAgain)return;window.__ctStartAgain=true;/* this tab is about to, or is the one that clears the phone */storeFreeze();try{window.location.reload();}catch(e){}};
+  /* the followed accounts: the list is in the store, their games are in a store of their own, written just before the account's fetch time (ACCT_F) is. This tab's next fetch wrote a list without the new one */
+  const tabAccts=async()=>{try{const a=acctListed(),M={...(acctGamesRef.current||{})},miss=a.filter(x=>!M[x]);if(miss.length){const all=(ACCT_MODE==='ls'?acctGamesLoad():await acctIdbReadAll())||{};miss.forEach(x=>{if(Array.isArray(all[x]))M[x]=all[x];});}
+      const gone=Object.keys(M).filter(x=>a.indexOf(x)<0);gone.forEach(x=>{delete M[x];});if(!miss.length&&!gone.length)return;acctGamesRef.current=M;setCcAccts(a);mergeGames();}catch(_e){}};
+  tabHeardRef.current=(e)=>{const k=e&&e.key,v=e&&e.newValue;if(e&&e.storageArea&&e.storageArea!==window.localStorage)return;
+    if(ownRef.current&&(k===null||k==='ct_owner')&&!ownerHere()){startAgain();return;}if(!k||v==null)return;
+    if(k===PZKEY){try{pzTake(JSON.parse(v));}catch(_e){}return;}
+    if(k===PASTE_K){pasteRef.current=pasteLoad();mergeGames(true);return;}
+    if(k===ACCT_K||k===ACCT_F){tabAccts();return;}
+    if(SYNC_KEYS.indexOf(k)>=0)try{syncApplyState(k,v);}catch(_e){}};
+  useEffect(()=>{const f=(e)=>tabHeardRef.current(e);try{window.addEventListener('storage',f);}catch(e){}return ()=>{try{window.removeEventListener('storage',f);}catch(e){}};},[]);
   useEffect(()=>{const on=()=>{if(syncDirtyRef.current){syncDirtyRef.current=false;syncPushRef.current();}};try{window.addEventListener('online',on);}catch(e){}return ()=>{try{window.removeEventListener('online',on);}catch(e){}};},[]);
   const [syncPulled,setSyncPulled]=useState(false);
   const cloudNamesRef=useRef(null);const [cloudNamesTick,setCloudNamesTick]=useState(0);   // #550 report (a): usernames that arrived from the account
@@ -9193,6 +9314,7 @@ function AppMain(){
   const syncTake=()=>{syncHeldRef.current=[];syncLastPullRef.current=Date.now();syncPulledRef.current=false;syncRefocusRef.current=true;setSyncTry(n=>n+1);};
   useEffect(()=>{const h=syncHeldRef.current;if(!h.length||!cloudUser)return;const f=syncFrontRef.current();if(!h.some(k=>f.indexOf(k)>=0))syncTake();});
   useEffect(()=>{if(!cloudUser)return;const back=()=>{try{if(document.visibilityState==='hidden'){syncAwayRef.current=true;return;}}catch(e){}
+      if(ownRef.current&&!ownerHere()){startAgain();return;}   /* AC15: a tab that slept heard nothing */
       const away=syncAwayRef.current;syncAwayRef.current=false;if(away&&syncHeldRef.current.length){syncFreeRef.current=true;syncTake();return;}
       if(!syncPulledRef.current){const r=syncAgainRef.current;if(r){syncAgainRef.current=null;r.go();}return;}const now=Date.now();if(now-syncLastPullRef.current<20000)return;syncLastPullRef.current=now;
       syncPulledRef.current=false;syncRefocusRef.current=true;setSyncTry(n=>n+1);};
@@ -9250,18 +9372,20 @@ function AppMain(){
      an hour ago is solved here after this phone's next backup, where it used to be 'counted today' (the day's list comes with ctProgress) and not solved until the next opening. */
   const cloudTopRef=useRef(null);   // the uid whose account's values were taken in on this sign-in
   const lookAtRef=useRef(null);     // the board colours and style this phone had when he was signed in: changed since, they are his choice of now and stand
+  const hintSeqRef=useRef({n:0,sent:0});const [hintTick,setHintTick]=useState(0);   // AC19: hint choices made here, and how many of them the account has
+  const lookDueRef=useRef(false);   // AC15: at sign-in this phone showed other colours than the account is known to have (ct_looksent): he picked them here with no connection, and they go up instead of being replaced
   const pzIn=(cp)=>{if(!cp||typeof cp!=='object')return;const un=(m,c)=>{if(!c||typeof c!=='object'||Array.isArray(c))return m;let o=null;Object.keys(c).forEach(id=>{if(c[id]&&!(m&&m[id])){o=o||{...m};o[id]=c[id];}});return o||m;};
     const sm=un(pzSolvedRef.current,cp.solved);if(sm!==pzSolvedRef.current){pzSolvedRef.current=sm;setPzSolvedMap(m=>un(m,cp.solved));}
     const om=un(pzOSolvedIdsRef.current,cp.onlineIds);if(om!==pzOSolvedIdsRef.current){pzOSolvedIdsRef.current=om;setPzOSolvedIds(m=>un(m,cp.onlineIds));}
     if(typeof cp.best==='number'&&cp.best>(+pzBestRef.current||0)){pzBestRef.current=cp.best;setPzBest(b=>Math.max(b,cp.best));}
     if(typeof cp.xp==='number'&&cp.xp>(+pzXPRef.current||0)){pzXPRef.current=cp.xp;setPzXP(x=>Math.max(x,cp.xp));}
     if(typeof cp.online==='number'&&cp.online>(+pzOSolvedRef.current||0)){pzOSolvedRef.current=cp.online;setPzOSolved(o=>Math.max(o,cp.online));}};
-  const cloudTopIn=(data,late)=>{if(!data||typeof data!=='object')return;const at=late?lookAtRef.current:null,cur=syncRef.current;
-    if(typeof data.theme==='number'&&data.theme>=0&&data.theme<THEMES.length&&!(at&&cur.theme!==at.theme)){setTheme(data.theme);syncRef.current={...syncRef.current,theme:data.theme};if(at)at.theme=data.theme;}
-    if(typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length&&!(at&&cur.skin!==at.skin)){setSkin(data.skin);syncRef.current={...syncRef.current,skin:data.skin};if(at)at.skin=data.skin;}   /* syncRef at once: the colours' save reads it when it goes, and may go before the next drawing */
+  const cloudTopIn=(data,late)=>{if(!data||typeof data!=='object')return;const at=late?lookAtRef.current:null,cur=syncRef.current,due=lookDueRef.current;
+    if(!due&&typeof data.theme==='number'&&data.theme>=0&&data.theme<THEMES.length&&!(at&&cur.theme!==at.theme)){setTheme(data.theme);syncRef.current={...syncRef.current,theme:data.theme};if(at)at.theme=data.theme;}
+    if(!due&&typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length&&!(at&&cur.skin!==at.skin)){setSkin(data.skin);syncRef.current={...syncRef.current,skin:data.skin};if(at)at.skin=data.skin;}   /* syncRef at once: the colours' save reads it when it goes, and may go before the next drawing */
     /* #555 B2 SYN-10: elo, learnprog, coachtargets and coachtier are no longer read here by a second set of rules - the ctProgress pull reads
        them (syncFoldLegacy), so they merge once, by the stamped rules, and are not re-stamped as this device's own changes. */
-    if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current={...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
+    if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current=hintSeqRef.current.n>hintSeqRef.current.sent?{...data.hintprefs,...readHintPrefs()}:{...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
     /* #550 SEC-02: the free Coach previews used are kept on the account too (firestore.rules lets users/{uid}.coachfree only grow), so
        clearing site data or a new device does not hand a signed-in player three more. A signed-out player's count is still local only. */
     if(typeof data.coachfree==='number'&&isFinite(data.coachfree))setCoachFree(c=>Math.max(c,Math.min(COACH_FREE_LOOKS,Math.max(0,Math.round(data.coachfree)))));
@@ -9277,11 +9401,12 @@ function AppMain(){
     return off?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.';};
   const syncFailRef=useRef(0);   // pulls that failed one after another: each waits longer than the last, 20 seconds up to 5 minutes (a phone left open and offline for a day asked 4,300 times). The connection coming back asks at once; so does he, by coming back to the app, and by a touch 20 seconds after the last try (syncAgainRef)
   useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
+    if(acctHoldRef.current)return;   /* AC19: the account is being deleted, or its data is gone: nothing is read, so nothing is merged and sent */
     let dead=false,retry=null;
     syncLastPullRef.current=Date.now();syncAgainRef.current=null;
-    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
+    C.load().then(d=>{if(dead||acctHoldRef.current)return;if(!(d&&d.ctProgress)&&docSeen(cloudUser.uid)){acctGoneRef.current();return;}setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
       const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */
-      const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
+      const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm),both={plan:planSide(syncGet('ct_coachtier'),prog&&prog.ct_coachtier)};
       let acctsBefore=[];try{const a=JSON.parse(syncGet(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
       syncQuietRef.current=true;
       if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
@@ -9297,7 +9422,7 @@ function AppMain(){
         if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
            rest by the newer change - never by string length, and never a fresh device's untouched default over the account's value. */
-        const mv=syncOne(k,localV,cloudV,lm,cm,mm);
+        const mv=syncOne(k,localV,cloudV,lm,cm,mm,both);
         if(mv!=null){let put=wait.indexOf(k)<0;if(put)try{raw(k,mv);delete syncUnkept[k];}catch(e){put=false;}   /* a full store takes it no more than a screen he is at: this phone keeps its own value with its own time, and the account keeps the merged one */
           if(put){changed.push([k,mv]);applied++;}else{over[k]=mv;held.push(k);}}
       }catch(e){}});
@@ -9337,7 +9462,7 @@ function AppMain(){
   useEffect(()=>{try{STORE_STRAYS.forEach(k=>localStorage.removeItem(k));if(window.__ctStoreWrapped||!STORE_OWN_SET)return;window.__ctStoreWrapped=true;const orig=rawSet;
     /* AC17: A SYNCED VALUE THE FULL STORE REFUSES IS KEPT BESIDE IT (syncUnkept), and is timed, counted and sent like any other change. The caller is still told that the store did
        not take it (`no` is thrown at the end, as it was at once), so what each writer does about a refusal is unchanged. */
-    Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);const sk=SYNC_KEYS.indexOf(k)>=0;let old=null,no=null;if(sk)old=syncGet(k);try{storePut(orig,k,v);/* RV71 */if(sk)delete syncUnkept[k];}catch(e){try{if(storeFull(e)&&!STORE_NOT_PROGRESS.has(k))storageWarnRef.current('full');}catch(_e){}if(!(sk&&storeFull(e)))throw e;no=e;syncUnkept[k]=String(v);}
+    Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);if(ownRef.current&&!window.__ctStartAgain&&!ownerHere()){startAgain();return;}/* AC15: the phone was cleared in another tab */const sk=SYNC_KEYS.indexOf(k)>=0;let old=null,no=null;if(sk)old=syncGet(k);try{storePut(orig,k,v);/* RV71 */if(sk)delete syncUnkept[k];}catch(e){try{if(storeFull(e)&&!STORE_NOT_PROGRESS.has(k))storageWarnRef.current('full');}catch(_e){}if(!(sk&&storeFull(e)))throw e;no=e;syncUnkept[k]=String(v);}
       if(!sk||syncQuietRef.current||old===String(v)){if(no)throw no;return;}   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first); AC12, rule 1: nor is what the account brought (syncPut) */
       if(k==='ct_accts'){const ids=(t)=>{try{return JSON.parse(t||'[]').slice().sort().join('|');}catch(e){return t;}};if(ids(old)===ids(String(v))){if(no)throw no;return;}}   /* AC12: the same accounts in another order: every visit to Review does that */
       else try{syncStamp(k,old,String(v),orig);}catch(e){}   /* #550 SYN-03: the time of this device's change */
@@ -9347,7 +9472,7 @@ function AppMain(){
      silently. A probe at start - write, read back, remove - and any quota error after it show one warning a session. */
   const storageWarnedRef=useRef(false);
   const storageWarn=(why)=>{if(storageWarnedRef.current)return;storageWarnedRef.current=true;try{window.__ctStorageWarn=why;}catch(e){}
-    setTimeout(()=>{try{toastRef.current(why==='full'?(cloudUser?'This device is out of storage space, so nothing new is being saved on it. Your progress still goes to your account. Free some space to save here again.' /* AC17: he IS signed in, and since AC17 what the store refuses does go up */:'This device is out of storage space, so new progress is not being saved. Free some space, or sign in to keep a copy in your account.'):'This browser is not saving your progress (storage is blocked, for example in a private window). It will be gone when the app is closed.','err');}catch(e){}},why==='full'?0:1500);};
+    setTimeout(()=>{try{toastRef.current(why==='full'?(cloudUser?'This device is out of storage space, so nothing new is being saved on it. Your progress still goes to your account. Free some space to save here again.' /* AC17: he IS signed in, and since AC17 what the store refuses does go up */:'This device is out of storage space, so new progress is not being saved. Free some space'+(ownerHere()?'.':', or sign in to keep a copy in your account.')):'This browser is not saving your progress (storage is blocked, for example in a private window). It will be gone when the app is closed.','err');}catch(e){}},why==='full'?0:1500);};
   const storageWarnRef=useRef(storageWarn);storageWarnRef.current=storageWarn;
   useEffect(()=>{let ok=false;try{const ls=window.localStorage;const k='ct_probe_'+Date.now();ls.setItem(k,'1');ok=ls.getItem(k)==='1';ls.removeItem(k);}catch(e){ok=false;try{if(e&&(e.name==='QuotaExceededError'||e.code===22)){storageWarn('full');return;}}catch(_e){}}
     if(!ok)storageWarn('blocked');},[]);
@@ -9859,6 +9984,24 @@ function AppMain(){
   const [achvOpen,setAchvOpen]=useState(false);
   const [progOpen,setProgOpen]=useState(false); // #549 item (27): the Review screen's YOUR PROGRESS panel, one line until tapped
   const [friendsOpen,setFriendsOpen]=useState(false);
+  /* ON6 (ALERTS): the Alerts page. alertsOn: this phone's switches, as the account's document has them; alertsSay: which line stands under the rows (a key of ALERT_SAY, or none);
+     alertsBusy: the kind whose switch is being changed. alertsShow opens the page with what this browser can do and asks the account for the switches. alertsTap changes one: THE PHONE IS
+     ASKED FOR ITS PERMISSION HERE, IN THE TAP ITSELF and before anything is waited for (an iPhone shows its question only from a tap), and only when a switch is turned ON. */
+  const [alertsOpen,setAlertsOpen]=useState(false);const [alertsOn,setAlertsOn]=useState({move:false,ask:false});const [alertsSay,setAlertsSay]=useState('');const [alertsBusy,setAlertsBusy]=useState('');
+  const alertsShow=()=>{const can=alertsCan();let denied=false;try{denied=can==='yes'&&Notification.permission==='denied';}catch(e){}
+    setAlertsSay(can!=='yes'?can:(denied?'perm':''));setAlertsBusy('');setAlertsOpen(true);
+    try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current&&!ctOffline())netWait(C.alertsState()).then(st=>{if(st)setAlertsOn({move:!!st.move,ask:!!st.ask});},()=>{});}catch(e){}};
+  const alertsTap=async(kind)=>{const C=window.CTCloud;if(alertsBusy||!C||!C.alertsSet)return;const want=!alertsOn[kind];
+    const can=alertsCan();if(want&&can!=='yes'){setAlertsSay(can);return;}
+    if(want&&C.alertsReady&&C.alertsReady()===false){setAlertsSay('nokey');return;}   /* no Web Push key in the page yet: the phone is not asked for a permission nothing could use */
+    if(needNet('alerts',()=>{}))return;
+    let perm='granted';if(want){try{perm=(Notification.permission==='granted')?'granted':Notification.requestPermission();}catch(e){perm='denied';}}
+    setAlertsBusy(kind);setAlertsSay('');
+    try{if(want&&(await perm)!=='granted'){setAlertsSay('perm');return;}
+      const st=await netWait(C.alertsSet(kind,want));setAlertsOn({move:!!(st&&st.move),ask:!!(st&&st.ask)});
+    }catch(e){const m=(e&&e.message)||'';setAlertsSay(m==='perm'?'perm':(m==='nokey'?'nokey':'fail'));}
+    finally{setAlertsBusy('');}};
+  useEffect(()=>{if(!cloudUser)setAlertsOpen(false);},[cloudUser]);   // signed out with the page up: its switches are an account's
   const [friendsData,setFriendsData]=useState({incoming:[],friends:[]});
   const [friendIdInput,setFriendIdInput]=useState('');
   const [friendMsg,setFriendMsg]=useState('');
@@ -10008,7 +10151,7 @@ function AppMain(){
      (Kunal chose "real-only"): ct_gamestats holds BOTH full reviews (src:'review') and the background pass's depth-2
      ESTIMATES (src:'est'), and four readers printed its whole key count as the player's own reviewed games. Only a
      src:'review' entry is a game the player reviewed; an entry with no src is an old skim and counts as one. Readers:
-     coachNudge and coachPlan (REAL), achvStats.reviewed for rv1/rv10 (REAL), the Your progress panel's Games reviewed and
+     coachPlan (REAL), achvStats.reviewed for rv1/rv10 (REAL), the Your progress panel's Games reviewed and
      Brilliancies tiles (REAL), and that panel's show condition (ALL, so the Achievements link stays reachable). */
   const gsRealKeys=()=>{const GS=gameStatsRef.current||{};return Object.keys(GS).filter(k=>GS[k]&&GS[k].src!=='est');};   /* #547 antagonist A on (67): full reviews written before #331 carry NO src; only the background pass stamps 'est', so 'not est' is real */
   /* batch 13, jobs/review-depth-per-game-on-the-new-game-card-2026-11-15: the review depth picked for each game (REV_DEPTHS), kept in
@@ -10021,15 +10164,16 @@ function AppMain(){
   const [deepRun,setDeepRun]=useState(null);const deepStopRef=useRef(null);const revNowRef=useRef(null);
   /* the title while a deeper pass runs: 'Game review' moved up inside its own row, the line under it ('Going deeper: Deeper, 14 of 33') and a 2px
      bar at the row's foot - all absolute inside the title's own box, so nothing under the row moves */
-  const deepLine=(d)=>d.again?'Checking mistakes again' /* RV73 part 2: the one look at a review he already has - the waiting screen's own words for the same searches (RV52) */:('Going deeper: '+REV_DEPTHS[revLevel(d.lv)].name+', '+Math.min(d.n,Math.round((d.f||0)*(d.n+1)))+' of '+d.n);
+  const deepLine=(d)=>d.again?'Checking mistakes again' /* RV73 part 2: the one look at a review he already has - the waiting screen's own words for the same searches (RV52) */:('Going deeper: '+REV_DEPTHS[revLevel(d.lv)].name+', '+waitMoves(Math.min(d.n,Math.round((d.f||0)*(d.n+1))),d.b)+' of '+waitMoves(d.n,d.b));   /* RV72: in moves, as the waiting line counts (RV62) */
   const deepCt=(d)=>(d&&d.again)?'rev-again-run':'deep-progress';
   /* batch 18 RV46 part 1 (jobs/review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21; Kunal 21 Dec 2026: "the whole
      review has to happen again ... It should just pick up the latest move ... the rest of it should ... persist"): A GAME IN PROGRESS OPENED
      AGAIN SOME MOVES ON opens its STORED review at once (the moves it had, at its last move) and the new moves are analysed behind it - the
-     same title line as a deeper pass ('Adding 20 new moves: 12 of 20' and the 2px bar, absolute inside the title's own box, so the board does
-     not move). newRun is {url,n,M,N,f}: the game, its new plies, the plies it had, all its plies and the fraction of its positions done. */
+     same title line as a deeper pass ('Adding 10 new moves: 6 of 10' and the 2px bar, absolute inside the title's own box, so the board does
+     not move). newRun is {url,n,M,N,f,b}: the game, its new plies, the plies it had, all its plies and the fraction of its positions done; b: Black moved first. RV72: the line counts
+     moves, as the list does ('13 moves played') - it said 20 new moves for ten. */
   const [newRun,setNewRun]=useState(null);
-  const newLine=(d)=>{const k=Math.max(0,Math.min(d.n,Math.round((d.f||0)*(d.N+1))-(d.N+1-d.n)));return 'Adding '+d.n+' new move'+(d.n===1?'':'s')+': '+k+' of '+d.n;};
+  const newLine=(d)=>{const k=Math.max(0,Math.min(d.n,Math.round((d.f||0)*(d.N+1))-(d.N+1-d.n))),had=waitMoves(d.M,d.b),n=Math.max(1,waitMoves(d.N,d.b)-had);return 'Adding '+n+' new move'+(n===1?'':'s')+': '+Math.max(0,Math.min(n,waitMoves(d.M+k,d.b)-had))+' of '+n;};
   const deepTitle=(base)=>{const _nw=!deepRun&&newRun;const d=deepRun||newRun;return(<div data-ct="top-title-box" style={{...base,lineHeight:'normal'}}>
     <div data-ct="top-title" style={{position:'absolute',left:0,right:0,top:1,lineHeight:'24px',textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Game review</div>
     <div data-ct={_nw?'rev-newmoves':deepCt(deepRun)} role="status" aria-live="polite" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'var(--ac2)',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_nw?newLine(newRun):deepLine(deepRun)}</div>
@@ -10045,7 +10189,20 @@ function AppMain(){
     <div data-ct="top-title" style={{position:'absolute',left:0,right:0,top:1,lineHeight:'24px',textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Game review</div>
     <div data-ct="rev-cut-note" role="note" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'#f5d08a',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{cutNote(c)}</div>
   </div>);
-  const stopDeep=()=>{const d=deepStopRef.current;if(!d)return;d.on=true;d.ext=true;deepStopRef.current=null;try{poolClose();}catch(e){}analyzingRef.current=false;setDeepRun(null);};
+  /* batch 18 RV72 (jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23; the review words reader's RW1, RW2, RW9 and RW12): ONE REVIEW RUNS AT A TIME, AND IT IS THE ONE HE
+     ASKED FOR LAST. He started a review, played a short game while he waited and tapped Review at its end: both reviews searched on the same three engines and wrote the same line (50%, 14,
+     37, 50, 84, 37), the second opened after 106 s where 36 were due, and the first one's 'Your review is ready' never came. Now a review that starts, through whatever door, ends the one
+     that runs (endRuns, in importGame, the one place a review starts): it stops at once, the groups it finished are kept (anaPart), and its game's card says how far it got, 'Reviewed 23 of
+     79 moves', and goes on from there at a tap. The other way round, the new one waiting its turn, would hold him up on the game he has left, for minutes at the deeper levels, before the
+     one he has just asked for. There are three kinds of run, each with its handle: the review of the waiting screen (anaStopRef), a deeper pass behind the open review (deepStopRef) and the
+     new moves of a game in progress (growStopRef). endRun ends one of them. */
+  const endRun=(ref)=>{const d=ref.current;if(!d)return null;ref.current=null;d.on=true;d.ext=true;try{poolClose();}catch(e){}analyzingRef.current=false;return d;};
+  const stopDeep=()=>{if(endRun(deepStopRef))setDeepRun(null);};
+  /* the waiting screen's review, ended by his Stop or by the next review: the screen's own state goes with it. A game played here is in no list, and its board goes to the next game: when its
+     review is ended it gets a row in Your games (kept), so the review can be gone on with. ck: the review that starts, when it is the same one again (Try again) */
+  const anaOff=(ck)=>{const d=endRun(anaStopRef);try{if(d&&d.kept&&d.ck!==ck)d.kept();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);return d;};
+  const endRuns=(ck)=>{let left=null;if(anaStopRef.current){const d=anaOff(ck);if(d.srv)setSrvJob(null);/* a review on the server goes on there, and opens when the app is opened next (ct_srvjobs) */else if(d.ck&&d.ck!==ck&&!d.gb){const p=anaPartAll()[d.ck];if(p&&p.g)left=partAt(p);}}
+    setAnaLeft(left);stopDeep();stopGrow();};
   const setGameDepth=(k,lv)=>{const o={...gdepthAll()};if(lv>0)o[k]=lv;else delete o[k];try{localStorage.setItem('ct_gdepth',JSON.stringify(o));}catch(e){}setGDepth(o);};
   const [depthMenu,setDepthMenu]=useState(null);
   /* batch 18 RV57: the pasted games (ct_pasted). glStats is what the list reads: the accounts' tallies and, over them, each pasted game's own */
@@ -10056,7 +10213,7 @@ function AppMain(){
   const pasteGone=(out)=>{if(out.length)pasteSay('Your games keeps '+PASTE_MAX+' pasted games. '+(out.length===1?('The oldest, '+(out[0].white||'White')+' vs '+(out[0].black||'Black')+', has gone'):('The '+out.length+' oldest have gone'))+' to make room.',true);};
   const pasteHold=(rows,gone)=>{let all=pasteRef.current,id=null;for(let i=rows.length-1;i>=0;i--){all=pasteAdd(all,rows[i]);id=all[0].id;}
     all=all.slice().sort((x,y)=>y.at-x.at);const out=all.slice(PASTE_MAX);pasteRef.current=pasteSave(all);mergeGames(true);if(gone)gone.push(...out);else pasteGone(out);return 'pg:'+id;};
-  const pasteKeep=(text,h,res,fen,cut,at)=>pasteHold([pasteRow(text,h,res,fen,cut,at)]);
+  const pasteKeep=(text,h,res,fen,cut,at,ex)=>pasteHold([{...pasteRow(text,h,res,fen,cut,at),...(ex||{})}]);   /* RV72: ex - the fields of a game played here (via, uc, day) */
   const glHeldRef=useRef([]);   // RV71: the accounts' own rows of the list, as mergeGames last put them together
   const pasteDrop=(id)=>{setPasteAsk(null);pasteRef.current=pasteSave(pasteRef.current.filter(r=>r.id!==id));mergeGames(true);};
   const recordGameStats=(k,v)=>{if(String(k).indexOf('pg:')===0){pasteRef.current=pasteSave(pasteRef.current.map(r=>'pg:'+r.id===k?{...r,st:{...v,gv:GRADE_VER}}:r));setGsVer(x=>x+1);return;}   /* RV57 */
@@ -10213,7 +10370,7 @@ function AppMain(){
      point the review's progress has reached, and waits there; a resumed review walks up from move 1 to where it already is. */
   const ANA_STEP_MS=300;const [anaShow,setAnaShow]=useState(0);const anaTgtRef=useRef(0);
   useEffect(()=>{if(!analyzing||!anaView)return;const t=setInterval(()=>setAnaShow(x=>x<anaTgtRef.current?x+1:x),ANA_STEP_MS);return ()=>clearInterval(t);},[analyzing,anaView]);
-  const anaStopRef=useRef(null);const [anaStopAsk,setAnaStopAsk]=useState(false);const [revReady,setRevReady]=useState(null);
+  const anaStopRef=useRef(null);const [anaStopAsk,setAnaStopAsk]=useState(false);const [revReady,setRevReady]=useState(null);const [anaLeft,setAnaLeft]=useState(null);/* RV72: how far the review came that this one ended ({at,of} in moves), when its game has a card to go on from */
   /* batch 18 PZ11 (B4; jobs/puzzle-1-opened-upside-down-after-a-review-of-a-game-he-played-as-black-2026-12-20): a review that finishes while he is on
      another screen keeps its board's way round HERE until he opens Review - it used to setFlip on whatever board he was looking at, so Puzzle 1
      (White to move) turned upside down under the ready card after a game he played as Black (his #556 recording, PZS 5:31). */
@@ -10229,10 +10386,10 @@ function AppMain(){
   /* #553: Stop review (his "cross out of it", 23 Nov 2026): the running review stops at once - its workers closed, nothing it computed after
      this reaches the screen - and he is back on the games list; the groups it finished are kept (anaPart), so the same review started again
      picks up where it stopped. */
-  const stopReview=()=>{const st=anaStopRef.current;if(st){st.on=true;st.ext=true;}anaStopRef.current=null;
+  const stopReview=()=>{anaOff();
     /* #555 B2 (job 51): stopping a server review stops the server job too (reviewStop), so it costs nothing more; its finished groups stay on
        the server, so the same game sent again picks up there */
-    {const J=srvJobRef.current;if(J&&!J.done){try{const p=window.CTCloud&&window.CTCloud.reviewStop&&window.CTCloud.reviewStop(J.id);if(p&&p.catch)p.catch(()=>{});}catch(e){}srvKeep(J,false);setSrvJob(null);}}try{poolClose();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);};
+    {const J=srvJobRef.current;if(J&&!J.done){try{const p=window.CTCloud&&window.CTCloud.reviewStop&&window.CTCloud.reviewStop(J.id);if(p&&p.catch)p.catch(()=>{});}catch(e){}srvKeep(J,false);setSrvJob(null);}}};
   useEffect(()=>{if(!analyzing)return;const t=setInterval(()=>setAnaTick(x=>x+1),5000);return ()=>clearInterval(t);},[analyzing]);
   /* #555 B2 (job 51, his word of 23 Nov 7:30pm - "tapping it asks once, Stop review or Keep going"): THE ASK IS BROUGHT ABOVE THE TAB BAR. Stop
      sits just above the tab bar (647-691 over a bar at 711 at 375x761; 454-498 over 518 at 320x568), and its ask is 60 taller, so Stop review and
@@ -10578,12 +10735,16 @@ function AppMain(){
   useEffect(()=>{if(_onFront&&onNew)setOnNew('');},[_onFront,onNew]);
   /* PL16: he may do something else while an opponent is looked for, so he is told that the search goes on, once a search */
   const mmSaidRef=useRef(false);useEffect(()=>{if(!mmSearching)mmSaidRef.current=false;else if(!_onFront&&!mmSaidRef.current){mmSaidRef.current=true;toast('Still looking for an opponent. A card tells you when one is found.');}},[mmSearching,_onFront]);
-  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!_onCall&&!!revReady&&!(mode==='analyze'&&!homeScreen);
-  useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
+  /* RV72 (seen by B7, 23 Dec): A SHEET STANDS ABOVE THE CARD (the sheets' layers are 9990 and up, the card's is 520), so a review that ended while Go to a puzzle was open put its card under the
+     sheet's dark veil. The card waits (rrHold) until nothing stands over its place, and comes then: never under a veil, and never over the sheet he is tapping in. The online game's call, which
+     has a clock behind it, is drawn as before. */
+  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const [rrHold,setRrHold]=useState(false);const _rrOn=!_onCall&&!!revReady&&!(mode==='analyze'&&!homeScreen);
+  useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);setRrHold(false);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
         const top=document.elementsFromPoint(cx,cy).find(e=>!(card&&card.contains(e)));if(!top||!g.contains(top))continue;
         if(!best||r.width*r.height>best.w*best.h)best={x:Math.round(cx*10)/10,y:Math.round(cy*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};}
+      let e=document.elementsFromPoint(best?best.x:W/2,best?best.y:H/2).find(n=>!(card&&card.contains(n))),over=false;for(;e&&!over;e=e.parentElement){const cs=getComputedStyle(e);over=cs.position==='fixed'&&(+cs.zIndex||0)>520;}setRrHold(over);
       setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
     find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
@@ -11985,8 +12146,8 @@ function AppMain(){
   useEffect(()=>{try{localStorage.setItem('ct_hideEval',hideEval?'1':'0');}catch{}},[hideEval]);
   useEffect(()=>{try{localStorage.setItem('ct_pieceSet',pieceSet);}catch{}},[pieceSet]);
   useEffect(()=>{try{localStorage.setItem('ct_coachfree',String(coachFree));}catch{}},[coachFree]);
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.save||!cloudUser||!coachFree)return;const t=setTimeout(()=>{try{const p=C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)});if(p&&p.catch)p.catch(()=>{});}catch(e){}},1500);return ()=>clearTimeout(t);},[coachFree,cloudUser]);   // #550 SEC-02
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.proWatch||!cloudUser){setSubPro(false);return;}let unsub=null;setProSaid(false);try{unsub=C.proWatch(a=>{setSubPro(!!a);setProSaid(true);});}catch(e){setSubPro(false);setProSaid(true);}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
+  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.save||!cloudUser||!coachFree)return;let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const p=C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)});if(p&&p.catch)p.catch(()=>{});}catch(e){}},1500);};go();return ()=>clearTimeout(t);},[coachFree,cloudUser]);   // #550 SEC-02   /* AC19: it waits for the account's copy as the puzzles and the colours do (rule 10): sent 1.5 s after sign-in, it made a document again in an account whose data had just been deleted */
+  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.proWatch||!cloudUser){setSubPro(false);setProSub(null);return;}let unsub=null;setProSaid(false);try{unsub=C.proWatch((a,i)=>{setSubPro(!!a);setProSaid(true);setProSub(i);});}catch(e){setSubPro(false);setProSaid(true);}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
   useEffect(()=>{if(subPro){setNoPro(false);return;}const t=setTimeout(()=>setNoPro(true),proSaid?(cloudUser?1200:0):4000);return()=>clearTimeout(t);},[subPro,proSaid,cloudUser]);   // batch 18 HM10
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.friendsWatch||!cloudUser){setFriendsData({incoming:[],friends:[]});return;}let unsub=null;try{unsub=C.friendsWatch(d=>setFriendsData(d||{incoming:[],friends:[]}));}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
   /* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20; Kunal's Desk 228 pick A, adding "I think we can also
@@ -12012,7 +12173,7 @@ function AppMain(){
   const _cuid=(cloudUser&&cloudUser.uid)||null;
   useEffect(()=>{setMyHandle(null);myHandleRef.current=null;setHandleSt('idle');setHandleEdit(null);setHandleErr(null);setHandleBusy(false);setFriendHandles({});},[_cuid]);   /* another account, or signed out: nothing of the last player's username stays */
   useEffect(()=>{if(!friendsOpen||!cloudUser)return;const C=(typeof window!=='undefined')?window.CTCloud:null;
-    if(!C||!C.handleMine||!C.handleClaim){setHandleSt('off');return;}
+    if(!C||!C.handleMine||!C.handleClaim||acctHoldRef.current){setHandleSt('off');return;}   /* AC19: with the account's data deleted no username is claimed again - the claim wrote his chess.com or Lichess name into the directory and made the account's document anew */
     let dead=false,timer=null,wake=null;
     const got=(h)=>{if(dead)return;myHandleRef.current=h;setMyHandle(h);setHandleSt('ok');};
     const fail=()=>{if(!dead)setHandleSt(myHandleRef.current?'ok':'off');};   /* a username already known stays on screen through a failed refresh */
@@ -12023,9 +12184,9 @@ function AppMain(){
         /* none yet: claim the suggestion. The chess.com and Lichess names can still be on their way down from the account on a new
            device, so the claim waits for that pull, four seconds at most. */
         if(!syncPulledRef.current){await new Promise(res=>{wake=res;timer=setTimeout(res,4000);});timer=null;wake=null;if(dead)return;}
-        const src=handleSourcesRef.current();
+        const src=handleSourcesRef.current();if(acctHoldRef.current){fail();return;}   /* AC19 */
         for(const cand of handleCands(src.length?src[0].h:'player')){if(dead)return;let r;
-          try{r=await C.handleClaim(cand);}catch(e){if(e&&e.message==='taken')continue;throw e;}
+          try{r=await C.handleClaim(cand,{auto:true});}catch(e){if(e&&e.message==='taken')continue;throw e;}   /* batch 18 ON9: this claim is the app's own, and says so: the bridge then never frees a username the account still holds - it answers that one (index.html, _handleClaim). Only handleSave, his own Change, renames him. */
           if(typeof r==='string'&&r){got(r);return;}break;}
         fail();}catch(e){fail();}};
     handleChainRef.current=handleChainRef.current.then(run,run);
@@ -12059,7 +12220,7 @@ function AppMain(){
     if(!raw){setFriendMsg(named?"Type a friend's username first.":"Paste a friend ID first.");return;}
     if(!C||!C.friendRequest){setFriendMsg("Sign in first.");return;}
     if(needNet('friends',friendAdd))return;
-    const h=handleNorm(raw);let to=null;
+    const h=handleNorm(raw)||handleNorm(raw.replace(/-/g,'_'));let to=null;   /* AC15: peter-patzer on chess.com is @peter_patzer here (handleFrom), and is typed as he knows it */
     if(h){if(!C.handleResolve){setFriendMsg("Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
       setFriendMsg("Sending request...");let r=null;
       try{r=await netWait(C.handleResolve(h));}catch(e){setFriendMsg(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':e&&e.message==='signin'?"Sign in first.":"Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
@@ -12077,6 +12238,8 @@ function AppMain(){
   useEffect(()=>{
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     if(!C){setProSaid(true);return;} setCloudAvail(true);
+    if(typeof C.onGone==='function')C.onGone(()=>acctGoneRef.current());   /* AC15: a write found the account's document gone */
+    if(typeof C.onDocGone==='function')C.onDocGone((id)=>{delGoneRef.current=true;if(id)docSeenPut(String(id));});   /* AC19: this device's own deletion has just removed the document: marked at once, so an app closed before the last step does not make it again at the next opening */
     if(typeof C.onSignInIssue==='function')C.onSignInIssue((e)=>{setCloudErr(signInReturnMsg(e));});   /* batch 13: a redirect sign-in that came back without an account says so */
     C.onAuth(async(u)=>{
       if(u&&u.uid)setCloudErr('');   /* batch 13: signed in, so an earlier sign-in message no longer applies */
@@ -12084,13 +12247,20 @@ function AppMain(){
          progress is adopted by that first sign-in, as before). A DIFFERENT uid signing in later finds the stamp, and the device is wiped
          and reloaded BEFORE the sync pull and push run, so the last player's data is never merged into, or uploaded to, the new account. */
       if(u&&u.uid){let own=null;try{own=localStorage.getItem('ct_owner');}catch(e){}
-        if(own&&own!==u.uid){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctDeviceWipe({set:{ct_owner:u.uid},freeze:true});try{window.location.reload();}catch(e){}return;}
+        /* AC19: ...AND TO ONE LIFE OF THAT ACCOUNT. What a deleted account left on this device (ct_docseen 'gone': he was signed out and told) is not carried into the account that signs
+           in next, also when it is the same sign-in account - a deletion that stopped before Google's last step leaves that standing, and signing in again would have put all his
+           progress and his linked names back into the account he had deleted. The Account sheet says so beside the sign-in button. */
+        if(own&&(own!==u.uid||docSeen('gone'))){syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}await ctDeviceWipe({set:{ct_owner:u.uid},freeze:true});try{window.location.reload();}catch(e){}return;}
         if(!own){try{localStorage.setItem('ct_owner',u.uid);}catch(e){}}}
       cloudTopRef.current=null;lookAtRef.current=u?{theme:syncRef.current.theme,skin:syncRef.current.skin}:null;   /* AC17: nothing of this account's has been taken in yet on this sign-in */
       setCloudUser(u);
       if(!u){setProSaid(true);return;}
       try{
-        const data=await C.load();
+        /* AC15: colours and a style picked with no connection never reached the account, and the start put the account's older ones back. ct_looksent is what the account is known to have: when this
+           device shows something else, it is what he picked here, and it is sent (below) instead of being replaced. Asked before the read, which can take longer than that sending. */
+        if(acctHoldRef.current)return;   /* AC19: the account is being deleted, or its data is gone: nothing is read here and nothing is sent (the first save of a sign-in, below, made the document again) */
+        lookDueRef.current=false;try{const t=localStorage.getItem('ct_looksent');lookDueRef.current=t!==null&&t!==syncRef.current.theme+','+syncRef.current.skin;}catch(e){}
+        const data=await C.load();if(acctHoldRef.current)return;if(!(data&&data.ctProgress)&&docSeen(u.uid)){acctGoneRef.current();return;}
         if(data){cloudTopInRef.current(data,false);cloudTopRef.current=u.uid;   /* AC17: the same take-in the pull makes when this read fails (cloudTopIn) */
         }else{cloudTopRef.current=u.uid;
           const _p0=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs(),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
@@ -12103,9 +12273,9 @@ function AppMain(){
     if(!C||!cloudUser)return;
     /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
        the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
-    let t=null;const go=()=>{t=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{const p=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
+    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,hn=hintSeqRef.current.n,p=C.save({theme:th,skin:sk,hintprefs:readHintPrefs()});Promise.resolve(p).then(()=>{hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
     return ()=>clearTimeout(t);
-  },[theme,skin,cloudUser]);
+  },[theme,skin,cloudUser,hintTick]);   /* AC19: a hint choice goes up by this door too (setHintFor), behind the pull and the hold */
   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud
   useEffect(()=>{
     const o={solved:pzSolvedMap,streak:pzStreak,streakAt:pzStreakAtRef.current,best:pzBest,xp:pzXP,online:pzOSolved,onlineIds:pzOSolvedIds};
@@ -12113,7 +12283,7 @@ function AppMain(){
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     /* #550 cg5 SYN-11: the puzzle backup waits for the account's copy to come down (syncPulledRef, as the progress push does), so a fresh
        device's streak 0 is never written over the account's streak before the pull has merged it */
-    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{C.save({pz:pzForSync()});}catch(e){}},1000);};go();}   /* AC17: as they are when they go, so what the pull has just merged is in them */
+    let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{C.save({pz:pzForSync()});}catch(e){}},1000);};go();}   /* AC17: as they are when they go, so what the pull has just merged is in them */
     return ()=>{clearTimeout(t1);if(t2)clearTimeout(t2);};
   },[pzSolvedMap,pzStreak,pzBest,pzXP,pzOSolved,pzOSolvedIds,cloudUser]);
   /* #555 B2 SYN-10: the two top-level saves of learnprog and of the coach plan are gone - both travel in ctProgress (ct_learnprog,
@@ -12135,23 +12305,41 @@ function AppMain(){
     try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}
     try{if(C)await C.signOut();}catch(e){}
     setCloudUser(null);
+    if(!wipe&&delGoneRef.current){docSeenPut('gone');setAcctLeft(true);}   /* AC19: he signs out after a deletion that stopped half way and keeps what is on this device: it is what the deleted account left (the Account sheet says so), and a sign-in starts empty */
     if(wipe){await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}};
   /* #550 SEC-13: DELETE ACCOUNT. CTCloud.deleteAccount (index.html) asks Google to confirm it is this player FIRST, then deletes every
      document keyed to the uid (users, mm, nearby, friend requests and friendships, hosted tournaments and entries in others, the call
      documents and the name, photo and chat in their online games, checkout sessions), then the Firebase Auth account. The device is then
      wiped and reloaded. The Stripe customer and subscription records are the payments extension's to remove (its delete-on-user-deleted
      setting); the confirm tells a Pro player to cancel first. */
-  const doDeleteAccount=async()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;
+  /* batch 18 AC14 (jobs/delete-account-opens-the-delete-step-and-pro-is-cancelled-first-2026-12-23; the audit's A7-10 and A7-11): NOBODY IS CHARGED FOR A DELETED ACCOUNT. Deleting the account
+     does not end the subscription at Stripe, so while it runs the question shows Manage subscription first and Delete my account is off. A subscription he has cancelled stays Pro until
+     the time he paid for is over, and does not hold him back (proSub.ends). A Pro that is a gift has no subscription. While it has not been told the button waits: a slow line must not let it by. */
+  const subRuns=proSub?!!proSub.runs:isPro,subWait=!isPro&&(proSub===null||(proSub===undefined&&!noPro));
+  const openPortal=async()=>{setUpgradeMsg('Opening your subscription…');try{await window.CTCloud.proPortal();}catch(e){setUpgradeMsg('Could not open the subscription portal. Please try again.');}};
+  const askDelete=()=>{setDelMsg('');setDelBusy(false);setDelAsk(true);};
+  const doDeleteAccount=async()=>{if(subRuns||subWait)return;const C=(typeof window!=='undefined')?window.CTCloud:null;
     if(!C||!C.deleteAccount||!cloudUser){setDelMsg(C&&C.deleteAccount?'Sign in first to delete your account.':'Sign-in is not available here right now.');return;}
     setDelBusy(true);setDelMsg('Deleting your account…');
+    acctHoldRef.current=true;syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* AC19: nothing of this phone's goes to the account from here on */
     try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
       await C.deleteAccount();
       setDelMsg('Your account and its data are deleted.');setCloudUser(null);
       setTimeout(async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}},1200);
-    }catch(e){setDelBusy(false);const c=(e&&(e.code||e.message))||'error';
-      setDelMsg((c==='auth/requires-recent-login'||c==='reauth')?'Your data was removed, but Google needs you to confirm it is you before the sign-in account itself can go. Tap Delete my account again and choose your account.'
-        :((c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch')?'Nothing was deleted: the Google confirmation was closed or a different account was chosen.'
-        :'Could not finish deleting ('+c+'). Check your connection and tap Delete my account again; anything already removed stays removed.'));}};
+    }catch(e){setDelBusy(false);const c=(e&&(e.code||e.message))||'error',again=c==='auth/requires-recent-login'||c==='reauth',shut=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch';
+      /* AC19: WHAT WAS REALLY REMOVED DECIDES THE HOLD AND THE WORDS. gone: his progress is no longer in the account (the bridge says so, docGone; a fresh sign-in is only ever asked for
+         after it; or an earlier try on this page removed it). Then the hold stays until the page is loaded again, and this phone is marked as having seen the document (ct_docseen), so
+         the next opening does not make it again. Otherwise his progress is still there, and the backup goes on, with a pull first. */
+      const gone=!!(e&&e.docGone)||again||delGoneRef.current;
+      if(gone){delGoneRef.current=true;docSeenPut(cloudUser.uid);}else{acctHoldRef.current=false;setSyncTry(n=>n+1);}
+      setDelMsg(gone?(again?'Your data was removed from your account, but Google needs you to confirm it is you before the sign-in account itself can go. Tap Delete my account again and choose your account. This device keeps its copy until then.'
+          :c==='ct/unconfirmed'?'Your data is already removed from your account. Google could not confirm it is you, so the sign-in account itself is still there. Sign out, sign in again and tap Delete my account within a few minutes.'
+          :shut?'Your data is already removed from your account; the sign-in account itself is still there. Tap Delete my account again and choose your account.'
+          :'Your data was removed from your account, but the sign-in account itself could not be removed ('+c+'). Check your connection and tap Delete my account again.')
+        :(shut?'Nothing was deleted: the Google confirmation was closed or a different account was chosen.'
+          :c==='ct/unconfirmed'?'Nothing was deleted: Google could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.'
+          :(c==='signin'||c==='cloud-not-ready')?'Nothing was deleted. Check your connection and tap Delete my account again.'
+          :'Could not finish deleting ('+c+'). Your progress is still in your account; what was already removed stays removed. Check your connection and tap Delete my account again.'));}};
   useEffect(()=>{const on=()=>{setNetOn(true);if(!sfRef.current)setSfTry(n=>n+1);},off=()=>setNetOn(false);
     window.addEventListener('online',on);window.addEventListener('offline',off);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off);};},[]);   /* #550 errors check ERR-08 (US-R154): the app had no offline state at all */
   /* #553 SPD-05 (jobs/speed-check-regressions-2026-11-12, amber flags/amber-553-engine-starts-after-home): the engine (5.6 MB the first time) is
@@ -12541,7 +12729,7 @@ function AppMain(){
   },[inReview,review]);
 
   const readHintPrefs=()=>{if(hintPrefsRef.current===null){try{hintPrefsRef.current=JSON.parse(localStorage.getItem('ct_hintprefs')||'{}');}catch{hintPrefsRef.current={};}}return hintPrefsRef.current;};
-  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}const C=(typeof window!=='undefined')?window.CTCloud:null;if(C&&cloudUser){try{C.save({hintprefs:p});}catch(e){}}};
+  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}hintSeqRef.current.n++;setHintTick(n=>n+1);};   /* AC19: it was sent at the tap, past the pull and past every hold; now the colours' save takes it along (hintTick), and what he chose here before the account's copy came stands over it (cloudTopIn) */
   // ── Learn: load opening ──
   /* the book's answer in practice, move `s` of the line, on the board it answers; the last one ends the run */
   const bookReply=(g0,line,s)=>{const omv=findMoveBySAN(g0,line[s]);if(!omv)return null;const g=makeMove(g0,omv);setGame(g);setLastMv(omv);setOpenStep(s+1);if(s+1>=line.length)setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+finishRep());return {g,mv:omv};};
@@ -12856,7 +13044,7 @@ function AppMain(){
       if(rd.length>=want||t++>90){clearInterval(iv);resolve(sfPoolRef.current.filter(x=>x.ready&&!x.dead));}
     },100);
   });
-  const poolClose=()=>{try{sfPoolRef.current.forEach(s=>{try{s.w&&s.w.terminate();}catch(e){}});}catch(e){}sfPoolRef.current=[];};
+  const poolClose=()=>{const a=sfPoolRef.current;sfPoolRef.current=[];for(const s of a){s.ready=false;s.dead=true;try{s.w&&s.w.terminate();}catch(e){}try{s.end&&s.end();}catch(e){}}};   /* RV72: a search still out on a closed engine is given back unfinished at once; it used to wait 20 s for its guard, and the review it belonged to hung on behind the next one */
   useEffect(()=>()=>poolClose(),[]);
   // One eval on one pool worker. Same contract as sfEval1.
   const sfEvalOn=(slot,fen,movetime,fresh,dx,nodes)=>new Promise(resolve=>{   /* batch 13: dx = the picked review depth's extra plies over DCAP (REV_DEPTHS); absent or 0 is Quick */
@@ -12866,7 +13054,7 @@ function AppMain(){
     /* #549 item (30): `ok` says the search reached its bestmove (sfEval1's #511 contract). Every other settle - the guard, a slot that
        could not be made idle, postMessage throwing - resolves ok:false with whatever PARTIAL score had arrived, and importGame now
        searches that position's table group again instead of grading from it. */
-    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;clearInterval(to);if(nodes)try{slot.w.postMessage(REV_TWO_LINES);}catch(e){}resolve(revResult(_a,bm,ok));};
+    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;slot.end=null;clearInterval(to);if(nodes)try{slot.w.postMessage(REV_TWO_LINES);}catch(e){}resolve(revResult(_a,bm,ok));};
     /* #375: the search is bounded by depth now, so this is only a stuck-worker guard. At 4 s it cut real searches short and stored a shallow opinion as the answer - which is how a move that walks into mate came to be called "Great".
        #549 item (30): AND IT IS A SILENCE CEILING NOW, NOT A WALL CLOCK. At 20 s of wall clock it did the same thing on a loaded machine:
        measured on the Opera Game with ten busy processes sharing the core, 28 searches abandoned, 19 of 34 positions stored at a shallower
@@ -12882,6 +13070,7 @@ function AppMain(){
     const PING=4000;let _pinged=false;
     let _last=Date.now();const _quiet=Math.max(20000,movetime*8),to=setInterval(()=>{const _q=Date.now()-_last;if(_q>_quiet){finish(null,false);return;}
       if(_q>PING&&!_pinged&&slot.cb&&slot.S.go.current>0){_pinged=true;slot.S.ping.current++;try{slot.w.postMessage('isready');}catch(e){slot.S.ping.current--;}}},250);
+    slot.end=()=>finish(null,false);   // RV72: poolClose's
     const DCAP=REV_DCAP;  // (#555 B2 job 51: REV_DCAP, shared with the server review) the review's search depth: reproducible, and faster than the old 1.8 s-per-position budget
     /* #549 item (26) A2-R3: THE STUCK-WORKER GUARD ABANDONS A SEARCH WITHOUT STOPPING IT. Under load a depth-16 search outlives the
        20 s guard, the slot is handed the next position, and its `go` lands in the still-running search - measured at #549 on a loaded
@@ -12983,6 +13172,10 @@ function AppMain(){
        follows to the new last move). The title line says 'Adding N new moves' with a 2px bar while they are searched (newRun). The search is
        RV2's: only the table group holding the first new position and what follows, so every grade is the one a fresh review gives. A game
        a group or two on keeps RV2's one-step open (_cachedNow below). */
+    /* RV72: a game in progress is gone on with at the deepest level it has been reviewed at, as a finished game opens at its deepest finished review: one reviewed at Deep, its card at Quick (the
+       level picked inside the review is not the card's), was reviewed again from the first move at Quick once he came back to it some moves on */
+    if(meta&&meta.live&&!_grow&&!_deep){try{const kb=evalCacheKey(res.plies,_st.fen),all=evalCacheAll(_gb);for(let l=REV_DEPTHS.length-1;l>revLevel(meta.depth!=null?meta.depth:0);l--){const c=all[revCacheKey(kb,l)];
+        if((c&&c.evW&&c.evW.length===res.plies.length+1)||revPrefixOf(all,res.plies,_st.fen,l,res.positions)){meta={...meta,depth:l};break;}}}catch(e){}}
     if(meta&&meta.live&&!_grow&&!_deep){const _pM=(()=>{try{const lv0=revLevel(meta.depth!=null?meta.depth:0);const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll(_gb);
         for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return 0;}
         const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&pf.c.bU&&pf.c.aU&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK>2*REV_TBLK)return pf.M;}catch(e){}return 0;})();
@@ -12992,11 +13185,18 @@ function AppMain(){
         const _tk={};liveBusyRef.current=_tk;   /* RV46 part 2: a token, so a growth stopped by a swipe does not clear the next game's hold when it unwinds */
         try{const _cur=await importGame(_pre,meta);   /* the stored review: whole in the cache, so it opens in one step with no waiting screen */
           if(liveCurRef.current===_url&&_cur&&_cur.plies&&_cur.plies.length===_pM){
-            setNewRun({url:_url,n:_N-_pM,M:_pM,N:_N,f:0});
-            await importGame(text,{...meta,live:{...meta.live,grow:true}});}
-        }finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;setNewRun(r=>(r&&r.url===_url)?null:r);}
+            setNewRun({url:_url,n:_N-_pM,M:_pM,N:_N,f:0,b:res.positions[0].turn==='b',tk:_tk});
+            await importGame(text,{...meta,depth:revLevel(_cur.engine&&_cur.engine.level),live:{...meta.live,grow:true}});}   /* RV72: at the level of the review that opened, which can be deeper than the one picked */
+        }finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;setNewRun(r=>(r&&r.tk===_tk)?null:r);}
         return;}}
-    if(!_grow&&!_quiet)stopDeep();   /* #553: any other review, or a second deeper pick, stops a deeper pass still running */
+    /* RV72: HERE ONE REVIEW TAKES OVER FROM ANOTHER (endRuns), whatever door it came through; from this line on this run holds the handle, so the next one finds it. The new moves of a game in
+       progress take over from nothing: they wait for the next look at the game (liveTick). The same review asked for again while it runs is that review, going on. */
+    const _lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0)),_ck0=revCacheKey(evalCacheKey(res.plies,_st.fen),_lv0);
+    const _anaStop={on:false,ck:_ck0,gb:_gb};
+    if(_grow&&[anaStopRef,deepStopRef].some(r=>r.current&&!r.current.on))return;
+    if(!_quiet&&!_deep&&!_grow){const r=anaStopRef.current;if(r&&!r.on&&r.ck===_ck0&&r.gb===_gb){_swGo();return;}
+      if(meta&&meta.played)_anaStop.kept=()=>{const k=pasteKeep(text,headers,res,_st.fen||'',_cut,undefined,{via:'play',uc:meta.userColor||null,day:dstr(new Date()).replace(/-/g,'.')});anaPartRow(_ck0,k);};}
+    if(!_quiet){endRuns(_ck0);(_deep?deepStopRef:_grow?growStopRef:anaStopRef).current=_anaStop;}
     /* #554 B2 (jobs/re-analysing-an-already-analysed-line-flashes-the-wait-screen-before-the-review-2026-11-25): a game whose engine output is
        already cached at the level asked for (or deeper - the same test the review makes below to take the cache path) has nothing to wait
        for, so the waiting screen is not shown: measured on the lead head 2657a0e44de7, a cached game opened from the games list painted the
@@ -13008,17 +13208,19 @@ function AppMain(){
          left to search is at most two of the review's table groups (REV_TBLK positions each, the group holding the first new position searched
          whole from its cleared start), a second or two of engine time: no waiting screen, the review comes up in one step when it is ready. */
       const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK<=2*REV_TBLK)return true;}catch(e){}return false;})();
-    if(_quiet){}else if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
+    if(!_quiet)analyzingRef.current=true;
+    if(!_quiet&&!_grow&&!_deep&&!_cachedNow){setAnaFail(null);setAnalyzing(true);setProgress(partShare(anaPartGet(_ck0,_gb),res.plies.length)*REV_FIRST_SHARE);
+      setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setAnaView({positions:res.positions,plies:res.plies,lv:_lv0,flip:!!(meta&&meta.userColor==='b')});}   /* RV72: gone on with, it starts at the move it had come to, not at the first; and its first picture is this game's - it was the last one's board and count, 'move 2 of 4' for a game of 60 */
     if(_quiet){}else if(_cachedNow)setAnaFail(null);else _swGo();
     await new Promise(r=>setTimeout(r,30));
+    if(_anaStop.on)return;   /* RV72: another review was started meanwhile */
     /* #550 a32: THE ANALYSIS RUNS INSIDE ONE try. Before this, anything that threw in here - or a table group that failed on every
        engine after all its retries (it was stored from a partial or static score and the review shown as if it were whole) - left the
        player on "Analyzing your game" for ever, or on a review graded by a different engine with nothing said. Now both end on the
        failure panel: "The review stopped before it finished." with Try again (the same game, from the start) and Back to games. */
-    const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;if(_grow)growStopRef.current=_anaStop;   /* RV46 part 2: a growth can be stopped when he swipes to another game (stopGrow) */
     const _main=!_deep&&!_grow&&!_quiet;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
-    if(_main){anaMetaRef.current=meta||null;anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setRevReady(null);revFlipPendRef.current=null;}
-    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else if(!_quiet)setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
+    if(_main){anaMetaRef.current=meta||null;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setRevReady(null);revFlipPendRef.current=null;}
+    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u&&!_anaStop.on)?{...d,f}:d);}else if(!_quiet&&!_anaStop.on)setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
     try{
     /* #549 item (30), jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04: WHICH GRADER REVIEWS THE GAME MUST NOT
        DEPEND ON HOW BUSY THE PHONE IS. This read `sfReadyRef.current?await ensureAna():false`: if the play worker had not answered readyok
@@ -13035,12 +13237,12 @@ function AppMain(){
     const _ckBase=evalCacheKey(res.plies,_st.fen);const _ckOf=(lv)=>revCacheKey(_ckBase,lv);
     let _lv=_lvAsk;{const _all0=evalCacheAll(_gb);for(let l=REV_DEPTHS.length-1;l>_lvAsk;l--){const c=_all0[_ckOf(l)];if(c&&c.evW&&c.evW.length===res.plies.length+1){_lv=l;break;}}}
     const _dx=REV_DEPTHS[_lv].dx;
-    if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0,...(_again?{again:true}:{})});
+    if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0,b:res.positions[0].turn==='b',...(_again?{again:true}:{})});
     if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */
     const _ev1=(fen,mt,d,f,nn)=>sfEval1(fen,mt,d+_dx,f,nn);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
     const _ckEarly=_ckOf(_lv);
     const _c0=evalCacheAll(_gb)[_ckEarly];if(_quiet&&!(_c0&&evCacheWhole(_c0,res.plies.length,res.positions)))return null;
-    const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
+    const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{if(!_anaStop.on)setAnaLoadAt(0);}})();
     if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: stopped while the engine was loading */
     const _eng={path:useSF?'pool':'builtin',workers:0,retried:0,abandoned:0,cached:false,level:_lv,depth:16+_dx};   // #549 item (30): how this review was computed, for the harness (review.engine)
     let out=[];
@@ -13241,6 +13443,7 @@ function AppMain(){
         /* #553 (long reviews, "progress is kept"): a group this review already finished in an earlier run is read back instead of searched
            (_part, kept per group under the review's cache key), and each group searched now is kept as soon as it is done. A group is read
            back only whole, so every number comes from a group searched from its own cleared table, as a fresh run would search it. */
+        const _whose={g:_grow?null:(meta&&(meta.key||meta.row||(meta.live&&'live:'+meta.live.url)))||null,n:N,lv:_lv,b:res.positions[0].turn==='b'?1:0};   /* RV72: the card these groups belong to, and what 'Reviewed 23 of 79 moves' is worked out from */
         const _part=_eng.abandoned?{}:anaPartGet(_ck,_gb);const _hasG=(g0,g1)=>{for(let i=g0;i<=g1;i++)if(!_part[i]||!_part[i].ok)return false;return true;};
         /* batch 18 RV18 (jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24, his #556 recording LNG 25:11-26:30:
            'Analyzing move 68 of 103' for the 80 s he watched): THE COUNT MOVES WITH EACH POSITION, NOT EACH GROUP. It counted only whole table
@@ -13252,9 +13455,9 @@ function AppMain(){
           const ev=(i,f)=>{if(i===g)_inF[g]=0;const _a=Date.now();return Promise.resolve(ev0(i,f)).then(r=>{_sm.n++;_sm.t+=Date.now()-_a;if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
           {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_pNow();continue;}}   /* batch 17 RV2: taken whole from the shorter review */
           const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */delete _inF[g];for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}
-          if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp,_gb);}
+          if(!_was){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp,_gb,_whose);}   /* RV72: a deeper pass and new moves keep theirs too: one rule */
           if(_main)setAnaCur(g1);_pNow();}};
-        if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}setAnaClock({t:Date.now(),p:_rz/(N+1)*REV_FIRST_SHARE});}
+        if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}_pTop=_rz/(N+1);/* RV72: the count starts at what is kept, however few engines go over it again */setAnaClock({t:Date.now(),p:_rz/(N+1)*REV_FIRST_SHARE});}
       if(_slots.length>=1){
         _eng.workers=_slots.length;
         /* batch 18 RV18 (the same job): A WORKER THAT IS FREE TAKES THE NEXT GROUP. Each worker used to own a fixed block of the game
@@ -13361,7 +13564,7 @@ function AppMain(){
           if(sl.length)await Promise.all(sl.map(deeper));
           if(_new&&!_anaStop.on){const c=evalCacheGet(_ck,_gb);if(c)evalCacheSet(_ck,{...c,d2U},_gb);}}
       }catch(e){if(e&&e.ctStop)throw e;}
-      if(!_quiet)poolClose();
+      if(!_quiet&&!_anaStop.on/* RV72: not the engines of the review that ended this one */)poolClose();
       for(let i=0;i<N;i++){const g=_gr(i),x=_prs().P[i];out.push(x.held?{...g,hold:{cpW:x.bf,pv:(_preL(i)||[]).slice(0,16)}}:g);}   /* RV52: hold - the move that holds, for the three cards of the position before it */
       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
       /* #555 B2y (gate 147 TC-R439): the sheets are built six plies to a task - each sheet plays three engine lines of up to 16 plies (about
@@ -13521,14 +13724,14 @@ function AppMain(){
            engine's reply. Searching the card's position instead (#548) let a fresh search prefer a DIFFERENT move - measured on gate 51's
            fixture, 15...Qxd7 (e6d7) came back as f6d7 at 300ms and at 900ms, twice - and bestLineTail's own guard then dropped the card's
            line, so 1 of 2 cards carried none. Every card whose better move leaves a legal reply now gets its continuation. */
-        if(caps.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of caps.slice(0,12)){try{
+        if(caps.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of caps.slice(0,12)){if(_anaStop.on)break;/* RV72 */try{
           const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;const fa=toFEN(makeMove(g0,m0));
           const tail=async(ms)=>{const pv=await sfBestLine(fa,ms);return pv&&pv.length?bestLineTail(c.fen,[c.uci,...pv],3,c.no,c.uci):'';};
           let t=await tail(300);if(!t)t=await tail(900);/* a 300ms pv can stop after one reply; one longer try */if(t)c.line=t;}catch(e){}}}
         /* #550 HEX-T-08: a Brilliant card whose sentence would close on "Hard to see, and it holds." gets the line that follows the capture
            instead, from one 700ms search (the review's own sacRun budget) on the position after the capture brilTaker names. Bounded like the
            mistake cards above: 12 cards, the analysis engine up; a card whose search gives no real answer keeps the sentence it had. */
-        if(bril.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of bril.slice(0,12)){try{
+        if(bril.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of bril.slice(0,12)){if(_anaStop.on)break;try{
           if(!c._o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,c._o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(o)=>{ok=o;});
@@ -13554,7 +13757,7 @@ function AppMain(){
            moves for the followed players' shelf of the library, never for his own pools */
         const fc=followBrilCards(out,res.positions,res.plies,sd,id,_pb);
         /* the same refutation line his own cards get (#550 HEX-T-08, above): a card that would close on the generic phrase takes the line after the capture */
-        if(fc.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of fc.slice(0,12)){try{const o=out[c._i];
+        if(fc.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of fc.slice(0,12)){if(_anaStop.on)break;try{const o=out[c._i];
           if(!o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(x)=>{ok=x;});
@@ -13587,9 +13790,9 @@ function AppMain(){
     return {counts:c,moves:n,acpl:Math.round(acpl),accuracy:Math.round(acc*10)/10};};
     const summary={w:_sideStats('w'),b:_sideStats('b'),userColor:(meta&&meta.userColor)||null,book:bookN};
     let skills=null;try{skills=gameSkills(res.positions,res.plies,out,bookN,_pb);}catch(e){skills=null;} /* #368 y17b */
-    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,...(_look?{again:{..._look,moved:_mvd}}:{}) /* RV73 part 2: the look this review has just had, for the summary's one line */,meta:(meta&&meta.deeper)?(({deeper,again,...m})=>m)(meta):(meta||null),coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
+    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,...(_look?{again:{..._look,moved:_mvd}}:{}) /* RV73 part 2: the look this review has just had, for the summary's one line */,meta:meta?(({deeper,again,...m})=>(m.live&&m.live.grow)?{...m,live:(({grow,...l})=>l)(m.live)}:m)(meta):null,/* RV72: nor that it had grown by new moves - a deeper level picked after that ran as if it were new moves, with no 'Going deeper' line */coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
     const _bd=drillAnaRef.current;   /* LS19: a card's or a lesson's analysis board is up: this review takes its place behind it (dropAnaBoard brings it) */
-    if(_grow){analyzingRef.current=false;if(growStopRef.current===_anaStop)growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;if(_bd){_bd.review=_rv;setLastReview(_rv);return;}const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
+    if(_grow){if(_anaStop.on)return;/* RV72: ended: whatever runs now is not this one's */analyzingRef.current=false;growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;if(_bd){_bd.review=_rv;setLastReview(_rv);return;}const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
       setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;setPly(p=>(p>=_was?_rv.plies.length:p));/* on the last move he follows the game; anywhere else he stays put */return;}
     /* #553: a deeper pass that finished replaces the open review in one step - the move he is on, the view and the flip kept - and only if
        that review is still the one open (the same game's moves); anything else and the pass is dropped (its cache and tally stay). */
@@ -13630,7 +13833,7 @@ function AppMain(){
       if(_cachedNow){_swGo();setAnalyzing(true);}   /* #554 B2: a cached review never raised the waiting screen, so the failure panel (shown under analyzing) is raised here */
     }
   };
-  const resetReview=()=>{/* final-read antagonist A veto: New game must not carry the analysis board (or a drill's one-position review state) into the next game */stopDeep();/* #553: leaving the review stops its deeper pass */anaModeRef.current=false;setAnaMode(false);setAnaHist([]);_engRestore();drillAnaRef.current=null;setRevAuto(false);setReview(null);setPgnText('');setPgnErr('');setPly(0);setCcErr('');/* #553 B1 (card 69): no scroll to the Your games line here any more - the list comes back at its own place (glistPlaceRef); with the page
+  const resetReview=()=>{/* final-read antagonist A veto: New game must not carry the analysis board (or a drill's one-position review state) into the next game */stopDeep();stopGrow();/* #553: leaving the review stops its deeper pass; RV72: and the new moves being added to it, which ran on under the next review he opened */anaModeRef.current=false;setAnaMode(false);setAnaHist([]);_engRestore();drillAnaRef.current=null;setRevAuto(false);setReview(null);setPgnText('');setPgnErr('');setPly(0);setCcErr('');/* #553 B1 (card 69): no scroll to the Your games line here any more - the list comes back at its own place (glistPlaceRef); with the page
      scrolling, that scroll moved him to the games line (347px down at 375x761, the top row and its back icon off screen), and on an upright phone
      it had moved nothing since #550's fixed page */};
   const playedPgn=()=>{let mvs,uc;if(opponent==='online'){const og=onlineGameRef.current;mvs=(og&&og.moves)||[];uc=myColorRef.current||'w';}else{mvs=((game&&game.history)||[]).map(h=>h.san);uc=(opponent==='computer')?pColor:'w';}if(mvs.length<2)return null;const _pm=pgnMovesFrom(mvs,opponent==='online'?null:playStartFenRef.current,coachLive?coachNotes:null);let pgn=_pm.text;   /* batch 13: a coach game's notes ride in as comments */   /* #550 item (88): numbered from the set-up position, its FEN in the tags below */
@@ -13659,9 +13862,9 @@ function AppMain(){
         else if(_gameOver&&_gameTermStatus==='stalemate')_end='Draw by stalemate';}catch(e){_end='';}
       pgn='[White "'+_q(_w)+'"]\n[Black "'+_q(_b)+'"]\n'+(/^\d{3,4}$/.test(_wr)?('[WhiteElo "'+_wr+'"]\n'):'')+(/^\d{3,4}$/.test(_br)?('[BlackElo "'+_br+'"]\n'):'')+'[Result "'+_r+'"]\n'+_pm.tags+(_end?('[CTEnded "'+_q(_end)+'"]\n'):'')+(coachLive?('[CTCoach "'+coachReqTag(coachReqs)+'"]\n'):'')+'\n'+pgn+(_r!=='*'?(' '+_r):'');}catch(e){}
     return {pgn,uc};};
-  const reviewPlayedGame=()=>{const _p=playedPgn();if(!_p)return;setMode('analyze');setPlaySetup(false);setPgnText(pgnPublic(_p.pgn));importGame(_p.pgn,{userColor:_p.uc});};
+  const reviewPlayedGame=()=>{const _p=playedPgn();if(!_p)return;setMode('analyze');setPlaySetup(false);setPgnText(pgnPublic(_p.pgn));importGame(_p.pgn,{userColor:_p.uc,played:true});};   /* RV72: played - see anaOff */
   /* batch 13 coach mode: a saved coach game opens in Review exactly as a just-played one does - the same PGN, notes and all */
-  const openCoachSaved=(r)=>{if(!r||!r.pgn)return;setCoachListOpen(false);setPlaySetup(false);setHomeScreen(false);setMode('analyze');setPgnText(pgnPublic(r.pgn));importGame(r.pgn,{userColor:r.uc||'w'});};
+  const openCoachSaved=(r)=>{if(!r||!r.pgn)return;setCoachListOpen(false);setPlaySetup(false);setHomeScreen(false);setMode('analyze');setPgnText(pgnPublic(r.pgn));importGame(r.pgn,{userColor:r.uc||'w',row:'coach:'+r.id});};
   const jumpToIssue=(label)=>{setRevAuto(false);if(!review||!review.analysis)return;const idxs=[];review.analysis.forEach((o,i)=>{if(o.cls&&o.cls.label===label)idxs.push(i+1);});if(!idxs.length)return;const nxt=idxs.find(p=>p>ply);setPly(nxt!==undefined?nxt:idxs[0]);};
   const _liveOpening=useMemo(()=>{try{if(mode!=='play')return null;const o=openingLive(boardGame,playStartFenRef.current);return (o&&o.name)?{name:String(o.name).split(' · ')[0].split(' - ')[0]}:null;}catch(e){return null;}},[mode,boardGame,libReady /* PL13: the trap lessons' names arrive with the lessons */]); /* #370 n3; #371: the base name only - lesson titles carry commentary after an em dash (the antagonist found 49 of 114 do) */
   const keyPlies=useMemo(()=>{if(!review||!review.analysis)return [];const KS=['Brilliant','Great','Miss','Mistake','Blunder','Inaccuracy'];const out=[];const _bk=(review.summary&&review.summary.book)||0;review.analysis.forEach((o,i)=>{if(o.cls&&KS.indexOf(effLabel(o.cls,i,_bk))>=0)out.push(i+1);});return out;},[review]);   /* #554, jobs/grade-ladder-has-five-independent-copies: key moments are the grades the chip SHOWS (effLabel), so 'Next key moment' never lands on a ply badged Book. Amber: flags/amber-554-key-moments-skip-book */
@@ -14041,7 +14244,7 @@ function AppMain(){
   const liveListRefresh=async()=>{const us=liveOwnNames('',ccAccts,{});   /* every followed Chess.com account, his or not, one at a time */
     for(const u of us){const r=await liveAsk(u);if(r&&r.games)liveByRef.current[u]=r.games;}
     liveMerge();};
-  const stopGrow=()=>{const d=growStopRef.current;if(!d)return;d.on=true;d.ext=true;growStopRef.current=null;try{poolClose();}catch(e){}analyzingRef.current=false;};   /* RV46 part 2: as stopDeep - the new-moves search of the game he is leaving stops; that game's stored review is untouched and the search starts again from it when he comes back */
+  const stopGrow=()=>{if(endRun(growStopRef))setNewRun(null);};   /* RV46 part 2: as stopDeep - the new-moves search of the game he is leaving stops; that game's stored review is untouched and the search starts again from it when he comes back */
   const liveOpen=(g,lv,at)=>{if(!liveOn||liveReviewWaits(g,liveOwnRef.current))return;stopGrow();setPgnText(g.pgn);setLiveStat({at:liveAtRef.current[g.from]||Date.now()});liveCurRef.current=g.url;importGame(g.pgn,{live:{url:g.url,from:g.from,...(at!=null?{at}:{})},...(lv?{depth:lv}:{})});};   /* #554: lv, the level picked on its card (0 Quick) */
   const liveTick=async()=>{const rv=liveRevRef.current,lv=rv&&rv.meta&&rv.meta.live;
     if(!liveOn||!lv||liveBusyRef.current||analyzingRef.current||(typeof document!=='undefined'&&document.hidden))return;
@@ -14051,7 +14254,7 @@ function AppMain(){
     if(!g){setLiveStat({at:Date.now(),ended:true});return;}
     if(liveReviewWaits(g,liveOwnRef.current))return;   // the rule holds at every growth too (an account marked his after the review opened)
     setLiveStat({at:Date.now()});
-    if(parsePGN(g.pgn).length>rv.plies.length){const _tk={};liveBusyRef.current=_tk;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true}});}finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;}}};
+    if(parsePGN(g.pgn).length>rv.plies.length){const _tk={};liveBusyRef.current=_tk;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true},depth:revLevel(rv.engine&&rv.engine.level)/* RV72: a review at Deep grows at Deep; with no level given it fell back to Quick, and every move was searched again */});}finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;}}};
   liveTickRef.current=liveTick;liveOwnRef.current=liveOwnNames(chessUser,ccAccts,acctMine);
   /* batch 14, jobs/review-a-chess-com-game-while-it-is-being-played-kept-private-2026-11-16 ("the games box is squeezed"): THE GAMES IN PROGRESS
      ARE THE TOP OF THE GAMES BOX, NOT A SECTION ABOVE IT. Above it, the three rows took 207px of a fixed page, the box's fit fell to its 88px
@@ -14072,6 +14275,7 @@ function AppMain(){
           <span style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,flex:'1 1 auto',minWidth:0}}>
           <span data-ct="live-names" style={{fontSize:15,fontWeight:700,maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{(h.White||g.white||'White')+' vs '+(h.Black||g.black||'Black')}</span>
           <span data-ct="live-sub" style={{fontSize:'clamp(13.5px,2.9vw,14.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.4}}>{_w?'Your game. Its review opens when it ends.':(tcLabel(g.tc)+' \u00b7 '+n+(n===1?' move':' moves')+' played \u00b7 '+(g.turn==='b'?'Black':'White')+' to move')}</span>
+          {!_w&&(p=>p&&p.n===parsePGN(g.pgn).length?(<span data-ct="live-part" style={{fontSize:'clamp(13.5px,2.9vw,14.5px)',color:'#f3c27a',lineHeight:1.4}}>{partTxt(p)}</span>):null)(partMarks[_lk+'|'+_llv])/* RV72: its review was ended part-way; not once the game has gone on (the groups are the shorter game's) */}
           </span>
           {!_w&&(<button data-ct="live-depth" data-level={_llv} aria-haspopup="menu" aria-expanded={depthMenu&&depthMenu.key===_lk?'true':'false'} aria-label={'Review depth: '+REV_DEPTHS[_llv].name}
             onClick={e=>{e.stopPropagation();if(depthMenu&&depthMenu.key===_lk){setDepthMenu(null);return;}const f=e.currentTarget.firstElementChild||e.currentTarget;const r=f.getBoundingClientRect();const _dm=depthMenuAt(r,vp);setDepthMenu({key:_lk,g,live:true,left:_dm.left,top:_dm.top,w:_dm.w});}}
@@ -14108,7 +14312,7 @@ function AppMain(){
   const _newOn=!!newRun&&!!_liveUrl&&newRun.url===_liveUrl;   /* RV46: the new-moves line shows only on the review of the game it is adding to */
   useEffect(()=>{liveCurRef.current=_liveUrl;if(!_liveUrl)return;const t=setInterval(()=>{try{liveTickRef.current&&liveTickRef.current();}catch(e){}},5000);return ()=>clearInterval(t);},[_liveUrl]);   /* asked only while that review is open; liveAsk spaces the requests */
   useEffect(()=>{if(liveOn&&mode==='analyze'&&!review)liveListRefresh();},[liveOn,mode,!review,ccAccts.join(',')]);
-  const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:info.userColor,acctId:g.acct?acctId(g.src,g.acct):null,...(g.tc?{tc:g.tc}:{}) /* #557 LY22: the ready card names the time class */,...(lv!=null?{depth:lv}:{})};
+  const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:g.uc||info.userColor/* RV72: a game played here knows his side */,acctId:g.acct?acctId(g.src,g.acct):null,...(g.tc?{tc:g.tc}:{}) /* #557 LY22: the ready card names the time class */,...(lv!=null?{depth:lv}:{})};
     /* #555 B2 (job 51, NOT LIVE): with the server review on, a review not yet run at this level asks first - here, or on the server */
     /* #555 B2, his q34 B (12:55pm EST Thu 10 Dec 2026): the sheet only for Deep, Deeper and Deepest - a Quick review (about 20 s) starts at once, here, with no sheet. Gate 357 TC-R555ss12 */
     {const _lv=revLevel(lv!=null?lv:gdepthAll()[meta.key]);if(SRV_REVIEW&&_lv>0&&!srvCached(g.pgn,meta)){setSrvErr('');setSrvSheet({pgn:g.pgn,meta,lv:_lv});return;}}
@@ -14143,7 +14347,7 @@ function AppMain(){
     let r=null;try{r=await window.CTCloud.reviewQueue({pgn:S.pgn,lv:S.lv,title:srvTitle(S.pgn,S.meta),color:(S.meta&&S.meta.userColor)||null,acct:(S.meta&&S.meta.acctId)||null,gkey:(S.meta&&S.meta.key)||null});}catch(e){setSrvErr(srvErrText(e));return;}
     if(!r||!r.jobId){setSrvErr('The server did not answer. Review it here instead.');return;}
     let res=null;try{const st=pgnStart(S.pgn);res=loadSANs(parsePGN(S.pgn),st.game);res.fen=st.fen;}catch(e){}
-    setSrvSheet(null);setAnaFail(null);setAnaStopAsk(false);setRevReady(null);
+    endRuns();setSrvSheet(null);setAnaFail(null);setAnaStopAsk(false);setRevReady(null);
     const J={id:r.jobId,pgn:S.pgn,meta:{...S.meta,depth:S.lv},lv:S.lv,key:res?revCacheKey(evalCacheKeyOf(res.plies,res.fen),S.lv):null,push};setSrvJob(J);srvKeep(J,true);
     anaStopRef.current={on:false,srv:r.jobId};
     if(res){setAnaView({positions:res.positions,plies:res.plies,lv:S.lv,flip:!!(S.meta&&S.meta.userColor==='b')});}setAnaCur(0);setAnaShow(0);setAnaClock({t:Date.now(),p:0});setProgress(0);setAnalyzing(true);};
@@ -14264,7 +14468,7 @@ function AppMain(){
     {const S=syncMetaLoad().s[ACCT_K]||{},out=(q.del||[]).filter(id=>{const p=S[id];return !!p&&+p[1]===(+p[0]||0)+1;}),was=acctOutLoad(),now=[...new Set([...was,...out])].filter(id=>(q.add||[]).indexOf(id)<0);if(out.length||now.length!==was.length)acctOutPut(now);/* AC18: one that comes back is no longer named */}
     (q.add||[]).forEach(id=>{acctTriedRef.current[id]=Date.now();});   /* AC12: asked for once; the next pull, a few seconds on, does not start the same fetches beside these */
     (async()=>{for(const id of (q.del||[])){try{await acctForget(id,{fromSync:true});}catch(e){}}
-      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{if(!a[id])a[id]=1;});if((q.add||[]).length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}
+      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};const own=acctWho().box,n=(q.add||[]).filter(id=>!a[id]&&own.indexOf(id)>=0);n.forEach(id=>{a[id]=1;});if(n.length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}   /* AC15: only the names in his own boxes count as answered. Any other whose question is open on the phone it came from is asked about here as well (acctStore), and feeds no drill until he has answered on one of them; it counted as his here at once */
       for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true,sync:true});else await fetchLichess(user,{quiet:true,sync:true});}catch(e){}}})();
   },[cloudAcctsTick]);
   useEffect(()=>{analyzingRef.current=analyzing;},[analyzing]);
@@ -15015,11 +15219,11 @@ function AppMain(){
     setTimeout(function(){ try{ onlineCreate('w'); }catch(e){} },0);
   };
   const onlineEndSearch=()=>{if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place
-  const onlineCreate=async(color)=>{const C=window.CTCloud;
+  const onlineCreate=async(color,invite)=>{const C=window.CTCloud;   /* ON6: invite is the friend the game is made for (the Friends list's Challenge), sent with the game only while the alerts are on */
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
-    if(needNet('online',()=>onlineCreate(color)))return;
+    if(needNet('online',()=>onlineCreate(color,invite)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Creating game…');
-    try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}));setMyColor(color);
+    try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,Object.assign({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n},(ALERTS&&typeof invite==='string'&&invite)?{invite}:null)));setMyColor(color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
       setOnlineInfo('');if(opponentRef.current==='online')/* PL16: not over another game he has started meanwhile */fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
@@ -15082,6 +15286,41 @@ function AppMain(){
     setPendingJoin(null);
     try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}   /* HM16: the step keeps its number */
   },[pendingJoin,cloudUser,onlineGame]);
+  /* ON6 (ALERTS): A TAP ON AN ALERT. With the app closed the tap opens it at ?g=<code> - the invite link's own road, just above: his seat in the game, or the free seat of a challenge - or
+     at ?friends=1, which opens Friends, where the request waits. With the app open the worker tells it instead (a message of kind 'alert', sw.js) and the same is done from wherever he
+     is: the steps of the online card's Go to the game (the game in hand is kept), then the game is joined unless it is the one already here. A live game whose clock is running is not
+     left for another game: one line says where the other one waits. */
+  const [pendingFriends,setPendingFriends]=useState(()=>{try{return ALERTS&&new URL(window.location.href).searchParams.get('friends')==='1';}catch(e){return false;}});
+  useEffect(()=>{if(!pendingFriends||!cloudUser)return;setPendingFriends(false);setFriendMsg('');setFriendsOpen(true);
+    try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}},[pendingFriends,cloudUser]);
+  const alertGo=(open,code)=>{setMenuOpen(false);setAlertsOpen(false);
+    if(open==='request'){setFriendMsg('');openDoor('friends');return;}
+    if(open!=='move'&&open!=='ask')return;
+    const c=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<4)return;
+    const og=onlineGameRef.current,same=!!og&&og.id===c;
+    if(og&&!same&&og.status==='active'&&!og.result&&og.tc&&og.tc.kind!=='corr'&&og.clk){toast('Your clock is running in this game. The other game waits under Play, Online.');return;}
+    const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setCoachOpen(false);setFriendsOpen(false);if(libWait)libLeave();_restoreLiveSettings();
+    if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}
+    setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');
+    if(!same){setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(c);}};
+  const alertGoRef=useRef(null);alertGoRef.current=alertGo;
+  useEffect(()=>{if(!ALERTS)return;const onMsg=(e)=>{const d=e&&e.data;if(d&&d.kind==='alert'&&alertGoRef.current)alertGoRef.current(d.open,d.code);};
+    try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}
+    return()=>{try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',onMsg);}catch(e){}};},[]);
+  /* ON6 (ALERTS): THE OPEN SCREEN'S WORD. While a game over days is the board in front of him and the app is being looked at, the app says so to the cloud, with the number of moves the
+     screen shows (CTCloud.gameHere, written again at each move), and takes it back when he leaves the board or the app (gameAway). functions/alerts.js reads it: a move he is looking at
+     brings no alert. A finished game in front keeps its word, so its last move is not announced to the player watching it. A live game says nothing: it sends no alert. */
+  const [pageUp,setPageUp]=useState(()=>{try{return !document.hidden;}catch(e){return true;}});
+  useEffect(()=>{if(!ALERTS)return;const f=(e)=>{try{setPageUp(!(e&&e.type==='pagehide')&&!document.hidden);}catch(x){}};
+    document.addEventListener('visibilitychange',f);window.addEventListener('pagehide',f);window.addEventListener('pageshow',f);
+    return()=>{document.removeEventListener('visibilitychange',f);window.removeEventListener('pagehide',f);window.removeEventListener('pageshow',f);};},[]);
+  const _hereId=(ALERTS&&pageUp&&!!cloudUser&&!!onlineGame&&!!onlineGame.id&&onlineGame.status!=='waiting'&&!!onlineGame.tc&&onlineGame.tc.kind==='corr'&&mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup)?onlineGame.id:'';
+  const _hereN=_hereId?((onlineGame.moves||[]).length):0;
+  useEffect(()=>{if(!_hereId)return;try{const C=window.CTCloud;if(C&&C.gameHere)C.gameHere(_hereId,_hereN);}catch(e){}},[_hereId,_hereN]);
+  useEffect(()=>{if(!_hereId)return;const id=_hereId;return()=>{try{const C=window.CTCloud;if(C&&C.gameAway)C.gameAway(id);}catch(e){}};},[_hereId]);
+  /* ON6 (ALERTS): once a day, a phone that has an alert on checks that its address with the push service is still the one the account holds (CTCloud.alertsFresh; nothing is asked of a
+     phone that has none on) */
+  useEffect(()=>{if(!ALERTS||!cloudUser)return;const t=setTimeout(()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.catch)p.catch(()=>{});}}catch(e){}},4000);return()=>clearTimeout(t);},[cloudUser]);
   // Account-based games: load the player's ongoing games when they open the Online lobby
   useEffect(()=>{if(opponent==='online'&&cloudUser&&!onlineGame){refreshMyGames();}},[opponent,cloudUser,onlineGame,netOn]);   /* WB12: netOn - asked for again once he is back online */
   // Keep multi-day "time left" labels fresh
@@ -16250,13 +16489,7 @@ function AppMain(){
      const p=C.feedbackSend(d,file||null);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
    const sendFbNote=()=>{const t=String(fbText||'').trim();if(!t){setFbOpen(false);return;}const ctx=fbCtx();const block='['+APP_SET.name+' feedback]\n'+ctx+'\nnote: '+t;let ok=false;const _viaTa=()=>{try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);return !!r;}catch(_){return false;}};try{const _pr=navigator.clipboard.writeText(block);ok=true;if(_pr&&_pr.catch)_pr.catch(()=>{/* #554 item 99 (gate 298 TC-R539e): a refused clipboard rejected unhandled - a page error on every send where the browser denies it; it falls back to the textarea copy and says so if that fails too */if(!_viaTa())setFbCopied(false);});}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}const _ts=Date.now();try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:_ts});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}try{postReport('feedback',{ctx,note:t,ts:_ts});}catch(_){}fbCloud(t,ctx,_ts,fbFile(fbShotRef.current));setFbCopied(ok);setFbSent(true);setFbText('');};
   const _lessonNm=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:null;
-  const _coachRec=useMemo(()=>{const lvl=myElo<1000?'endgames':(myElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=myElo<1000?'New to chess? Lock in the endgame basics':(myElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[myElo,libReady]);
-  const coachNudge=()=>{const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;const gReviewed=gsRealKeys().length,gAny=Object.keys(gameStatsRef.current||{}).length;const _d3=today3();
-    if(gReviewed===0)return{tip:gAny>0?"Review one of your games in full and I'll show you where it turned.":"Import one of your games and I'll show you exactly where it turned.",goLabel:'Review',go:()=>{setCoachOpen(false);setHomeScreen(false);setMode('analyze');}};
-    if(pTot===0)return{tip:"Warm up with a quick tactics puzzle. They sharpen your eye fast.",goLabel:'Solve puzzles',go:()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
-    if(!_d3.P2)return{tip:_d3.say+': '+_d3.left+' to go.',goLabel:'Solve puzzles',go:()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
-    const tips=[["Explore a new opening over in Discover.",'Discover',()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup(null);}],["Review your latest game and hunt the turning point.",'Review',()=>{setCoachOpen(false);setHomeScreen(false);setMode('analyze');}],["Today's puzzles are done, nice. Try the next puzzle rank.",'Solve puzzles',()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}]];const pk=tips[new Date().getDate()%tips.length];return{tip:pk[0],goLabel:pk[1],go:pk[2]};
-  };
+  const _coachRec=useMemo(()=>{const lvl=myElo<1000?'endgames':(myElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];return {idx:pick.i,name:pick.o.name};},[myElo,libReady]);
   /* Run in the coach's Mastery plan: practice of the lesson's main line, or, that learned, of its first line not learned yet. LS27 (batch 18, B11;
      jobs/the-coachs-run-button-starts-the-lesson-it-names-2026-12-23): it read no lesson at all while it started one (openIdxRef, see selectOpening), so a
      Black opening never got White's first move and a second line threw; and it did not go to the lessons, so from a game, a puzzle or a review the
@@ -16306,6 +16539,13 @@ function AppMain(){
      for each account, every time a refresh landed. libReady is in the list because the names come from the lesson library, which arrives after
      Home's first paint: worked out before it, the page had no opening names until the list next changed. New games that wait behind the list's
      button (glWaitRef) are his games all the same, so they are counted here; glNew is in the list for the ones that land while this page is up. */
+  /* DR12, first part: THE ROWS THE QUESTION OF HIS GAMES IS ASKED OF (gamesAsk, beside pgnSans), made once for a games list and shared by everyone who asks: his own finished games,
+     the ones that wait behind the list's button among them (glWaitRef, as the Train page counts them), never a game of an account he marked as not his and never a pasted game.
+     Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
+  const myGameRowsRef=useRef(null);
+  const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
+    const rows=[];for(const g of all||[]){if(!g||g.src==='pg'||(g.acct&&acctMine[acctId(g.src,g.acct)]===false))continue;const info=gameInfo(g);if(info.userColor&&info.code)rows.push(gamesRow(g,gkey(g),info.userColor,info.code));}
+    myGameRowsRef.current={all,n:glNew,mine:acctMine,lib:libReady,rows};return rows;};
   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
   const realOpeningStats=useMemo(()=>{
     const _all=glWaitRef.current||ccGames;
@@ -16345,14 +16585,28 @@ function AppMain(){
   /* #553 (long reviews, card 71: "progress is kept"): A REVIEW'S FINISHED SEARCHES ARE KEPT AS IT GOES, so a review stopped part-way - by
      the Stop control, by the phone closing the app, by a reload - picks up where it stopped when it is started again. Kept per group of
      positions (the review's own table groups, each searched from a cleared table, so a group read back gives the numbers a fresh search
-     gives), under the review's cache key; at most ANA_PART_MAX unfinished reviews; dropped when the review is cached whole. */
-  const ANA_PART_MAX=3;
+     gives), under the review's cache key; at most ANA_PART_MAX unfinished reviews; dropped when the review is cached whole. RV72: an entry also says whose it is - {r, at, g: its card's key
+     (null: it has none), n: the game's half-moves, lv: the level, b: Black moved first} - so the card can say how far the review came. */
+  const ANA_PART_MAX=8;   // RV72: 3 until a card promised to go on
+  /* the share of a game's positions kept, in whole table groups: only those are read back */
+  const partShare=(r,N)=>{let k=0;for(let g=0;g<=N;g+=REV_TBLK){const g1=Math.min(N,g+REV_TBLK-1);let ok=true;for(let i=g;ok&&i<=g1;i++)ok=!!(r[i]&&r[i].ok);if(ok)k+=g1-g+1;}return k/(N+1);};
+  /* the same in moves, counted as the waiting line counts them, so the card and the line it goes on with say one number; null when nothing is kept */
+  const partAt=(p)=>{const N=p.n,s=p.r&&N>0?partShare(p.r,N):0;return s>0?{at:waitMoves(Math.min(N,Math.max(1,Math.round(s*(N+1)))),p.b),of:waitMoves(N,p.b),n:N,lv:revLevel(p.lv),s}:null;};
+  const partTxt=(p,short)=>(p.lv>0?REV_DEPTHS[p.lv].name+': ':'Reviewed ')+p.at+' of '+p.of+(short?'':' moves');
+  /* the played game's row was made when its review was ended (anaOff): the groups are that row's from now on */
+  const anaPartRow=(k,g)=>{const all=anaPartAll();if(!all[k])return;all[k]={...all[k],g};roomSet('ct_anapart',JSON.stringify(all));};
+  /* a store full of kept reviews refuses the write, and the groups were lost without a word: the least recently opened of those give way, a tenth at a time, as they do for a finished review
+     (evalCacheSet) and a pasted game (pasteSave) */
+  const roomSet=(k,t)=>{for(let i=0;i<12;i++){try{localStorage.setItem(k,t);return;}catch(e){const all=evalCacheAll(),ks=Object.keys(all).sort((a,b)=>(all[a].at||0)-(all[b].at||0));if(!ks.length)return;
+    ks.slice(0,Math.max(1,Math.ceil(ks.length/10))).forEach(x=>{delete all[x];});try{localStorage.setItem('ct_evalcache',JSON.stringify(all));}catch(e2){return;}}}};
   const anaPartAll=()=>{try{const o=skMap(skRec({r:skObj}))(JSON.parse(localStorage.getItem('ct_anapart')||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}};   /* HM12 */
   const anaPartGet=(k,g)=>{const v=(g?g.pt:anaPartAll())[k];return (v&&v.r)?v.r:{};};
-  const anaPartPut=(k,rs,g)=>{if(g){const c=(g.pt[k]&&g.pt[k].r)||{};for(const i of Object.keys(rs))c[i]=rs[i];g.pt[k]={r:c,at:Date.now()};return;}try{const all=anaPartAll();const cur=(all[k]&&all[k].r)||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={r:cur,at:Date.now()};
+  const anaPartPut=(k,rs,g,w)=>{if(g){const c=(g.pt[k]&&g.pt[k].r)||{};for(const i of Object.keys(rs))c[i]=rs[i];g.pt[k]={r:c,at:Date.now()};return;}try{const all=anaPartAll(),old=all[k]||{};const cur=old.r||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={...(w||{}),g:(w&&w.g)||old.g||null,r:cur,at:Date.now()};
     const ks=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length+1>ANA_PART_MAX)delete all[ks.shift()];
-    localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
+    roomSet('ct_anapart',JSON.stringify(all));}catch(e){}};
   const anaPartDrop=(k,g)=>{if(g){delete g.pt[k];return;}try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
+  /* what the cards of the three lists say (Your games, the games in progress, Saved coach games): by card and level, read when a list comes up */
+  const partMarks=useMemo(()=>{const o={};if(!(_glistOn||coachListOpen))return o;const all=anaPartAll();for(const k of Object.keys(all)){const p=all[k],a=p&&p.g?partAt(p):null;if(a)o[p.g+'|'+a.lv]=a;}return o;},[_glistOn,coachListOpen,gsVer]);
   const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);pzKeyOn('ext:'+toFEN(obj.pos));setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
@@ -17191,7 +17445,7 @@ function AppMain(){
     else if(p==='new/signin')setPlaySetup(true);
     else if(p==='puzzle/play')setPzView('roadmap');
     else if(p==='analyze/drill')exitMistakes();
-    else if(p==='analyze/run'){const m=anaFail&&anaFail.meta;setAnaFail(null);setAnalyzing(false);setProgress(0);if(m&&_ofKept(m))resumeKept();}
+    else if(p==='analyze/run'){const m=anaFail&&anaFail.meta;setAnaFail(null);anaOff();if(m&&_ofKept(m))resumeKept();}
     else if(k==='ana'&&review&&review.fromDrill)leaveDrillAnalysis();       // a drill card's board, and a lesson's (LS19: fromLesson too): back to the card or the lesson it came from
     else if(k==='lesson'){setLessonMore(false);setOpenIdx(null);}
     else if(k==='ana'){anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);setLastMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};}
@@ -17345,7 +17599,7 @@ function AppMain(){
       {coachListOpen&&mode==='play'&&(<div onClick={()=>setCoachListOpen(false)} style={{position:'fixed',inset:0,zIndex:9991,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
         <div data-ct="coach-saved-sheet" role="dialog" aria-label="Saved coach games" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,maxHeight:'70vh',overflowY:'auto',boxSizing:'border-box',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'10px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -10px 30px rgba(0,0,0,.5)'}}>
           <div style={{...SEC_LABEL,margin:'4px 0 10px'}}>Saved coach games</div>
-          {coachSaved.map(r=>(<button key={r.id} data-ct="coach-saved-row" onClick={()=>openCoachSaved(r)} style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,width:'100%',minHeight:48,padding:'8px 13px',borderRadius:11,marginBottom:7,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',cursor:'pointer',color:'#fff',textAlign:'left'}}><span style={{fontSize:14,fontWeight:700}}>{r.w+' vs '+r.b+' \u00b7 '+((r.res&&r.res!=='*')?r.res:'not finished')}</span><span style={{fontSize:12.5,color:'rgba(255,255,255,.6)'}}>{Math.ceil((r.n||0)/2)+' moves \u00b7 '+(r.notes||0)+((r.notes||0)===1?' note':' notes')+' \u00b7 '+new Date(r.at||0).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span></button>))}
+          {coachSaved.map(r=>(<button key={r.id} data-ct="coach-saved-row" onClick={()=>openCoachSaved(r)} style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,width:'100%',minHeight:48,padding:'8px 13px',borderRadius:11,marginBottom:7,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',cursor:'pointer',color:'#fff',textAlign:'left'}}><span style={{fontSize:14,fontWeight:700}}>{r.w+' vs '+r.b+' \u00b7 '+((r.res&&r.res!=='*')?r.res:'not finished')}</span><span style={{fontSize:12.5,color:'rgba(255,255,255,.6)'}}>{Math.ceil((r.n||0)/2)+' moves \u00b7 '+(r.notes||0)+((r.notes||0)===1?' note':' notes')+' \u00b7 '+new Date(r.at||0).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span>{partMarks['coach:'+r.id+'|0']&&<span data-ct="coach-saved-part" style={{fontSize:12.5,color:'#f3c27a'}}>{partTxt(partMarks['coach:'+r.id+'|0'])}</span>/* RV72 */}</button>))}
         </div></div>)}
       {moreOpen&&mode==='play'&&opponent!=='online'&&(<div onClick={()=>{setMoreOpen(false);setResignArm(false);setDrawArm(false);/* #547 antagonist A on (189): closing the sheet disarms the draw too */}} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div data-ct="more-sheet" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'10px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -10px 30px rgba(0,0,0,.5)'}}><div style={{width:38,height:4,borderRadius:3,background:'rgba(255,255,255,.22)',margin:'2px auto 12px'}}/>{/* fb-takeback: back HERE only - vs Computer, in the More sheet, not a seventh button (the six-button row and the board keep their height). MOUNTED for the whole game and merely DISABLED when there is nothing to give back, rather than unmounted: opponent does not change mid-game, so no row above New game ever appears or disappears under a finger. Resign already unmounts at game over, but it is the LAST row, so nothing moves above it. */}{opponent==='computer'&&<_SheetItem ct="more-takeback" icon="takeback" label="Takeback" dis={!canTakeback} on={()=>{takeback();setMoreOpen(false);}}/>}{/* batch 13 coach mode: two rows, in a coach game only, mounted for the whole of it and disabled when there is nothing to do, so no row moves under a finger. The engine's view is asked for here and nowhere else - it is never on by itself. */}{coachLive&&<_SheetItem ct="more-coach-note" icon="moves" label="Note on a move" dis={!(game.history&&game.history.length)} on={()=>{const _n=game.history.length;const _p=(pvIdx!=null&&pvIdx>0)?Math.min(pvIdx,_n):_n;setCoachDraft(coachNotes[_p]||'');setCoachNoteAt(_p);setMoreOpen(false);}}/>}{coachLive&&<_SheetItem ct="more-coach-engine" icon="analyze" label="Engine's view" dis={_gameOver||game.turn!==pColor} on={()=>{setMoreOpen(false);setPvIdx(null);coachEngine();}}/>}<_SheetItem ct="more-newgame" icon="newgame" label={resetArm==='more-newgame'?'Tap again to discard your game':'New game'} warn={resetArm==='more-newgame'} on={()=>{guardReset('more-newgame',()=>{fullReset();setMoreOpen(false);});}}/>{!_gameOver&&opponent==='human'&&<_SheetItem ct="more-draw" icon="draw" label={drawArm?'Tap again to agree a draw':'Agree a draw'} warn={drawArm} on={()=>{if(!drawArm){armAtRef.current.draw=Date.now();setDrawArm(true);setTimeout(()=>setDrawArm(false),4000);return;}if(Date.now()-(armAtRef.current.draw||0)<400)return;setDrawArm(false);agreeDraw();setMoreOpen(false);}}/>}{/* PL14: until his first move this row is Leave game, which calls the game off. One tap where nothing is lost (the board as it starts), a second where something is: a position he set up, a move of the computer's */}{!_gameOver&&<_SheetItem icon={noMoveYet?'leave':'resign'} label={noMoveYet?(resignArm?'Tap again to leave':'Leave game'):(resignArm?'Tap again to resign':'Resign')} warn={!noMoveYet||resignArm} on={()=>{if(noMoveYet&&!somethingToLose){resign();setMoreOpen(false);return;}if(!resignArm){armAtRef.current.resign=Date.now();setResignArm(true);setTimeout(()=>setResignArm(false),4000);return;}if(Date.now()-(armAtRef.current.resign||0)<400)return;setResignArm(false);resign();setMoreOpen(false);}}/>}<_SheetItem ct="moves-analyze" icon="analyze" label="Analyze" on={()=>{setResignArm(false);setMoreOpen(false);analyzeLine();}}/><_SheetItem ct="moves-copy" icon="moves" label={copyMsg||'Copy moves'} on={copyMoves}/>{opponent==='computer'&&coachSaved.length>0&&<_SheetItem ct="more-coach-saved" icon="analyze" label={'Saved coach games ('+coachSaved.length+')'} on={()=>{setMoreOpen(false);setResignArm(false);setCoachListOpen(true);}}/>}{/* batch 13: the coach games kept on this device, the last row so nothing above it moves; against the computer only */}{/* fb-controls (Kunal, "Just those two"): Analyze and Copy moves came out of the MOVES row into this sheet. Analyze MUST close the sheet - analyzeLine only sets mode, so moreOpen would still be true when Play comes back. Copy must NOT close it, or the copyMsg flash is the one thing the user never sees. */} {/* #375 (audit A2-03): a 45px row under "New game" ended the game on one tap */}</div></div>)}
       {/* #549 item (28): THE 'GRADING CHANGED' SHEET (regrade above). Every move whose Brilliant verdict changes, game by game, before
@@ -18067,7 +18321,7 @@ function AppMain(){
         </div>);})()}
       {homeScreen&&welcomeOn&&(()=>{/* #555 B2, AUD-H21: the one-screen welcome (see welcomeOn). Over Home (zIndex 600), opaque, nothing scrolls. */
         const _li=(re)=>{const i=LIB.findIndex(o=>re.test(o.name));return i>=0?i:null;};
-        const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and your first lesson is the Italian Game',elo:+WELCOME_ELO.new,ls:_li(/^Italian Game$/)},
+        const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and you start with First steps: how the pieces move' /* LS31: a brand new player's first lesson is the course now; this line promised the Italian Game, which follows it (the lead's yes to the words, 24 Dec 2026) */,elo:+WELCOME_ELO.new,ls:_li(/^Italian Game$/)},
           {k:'club',ic:'\u2658',t:'I play sometimes',d:'A club-strength computer; start with the Queen\u2019s Gambit',elo:+WELCOME_ELO.club,ls:_li(/^Queen's Gambit$/)},
           {k:'strong',ic:'\u265B',t:'I\u2019m a strong player',d:'A strong computer; start with the Sicilian Defense',elo:+WELCOME_ELO.strong,ls:_li(/^Sicilian Defense$/)}];
         const pick=(l)=>{try{localStorage.setItem('ct_welcome',l?l.k:'skip');}catch(e){}
@@ -18159,16 +18413,6 @@ function AppMain(){
                   return (_hc&&SUB_FIT[k])?<FitLine ct={'tile-sub-'+k} long={sub} short={SUB_SHORT[k]} w={vp.w+':'+homePh.z} style={_ss}/>:<div data-ct={'tile-sub-'+k} style={_ss}>{_hc&&SUB_SHORT[k]?SUB_SHORT[k]:sub}</div>;})()}
               </button>);})}
           </div>);
-            const _coach=(()=>{const cn=coachNudge();return(
-            <div onClick={()=>{if(isPro){setCoachOpen(true);}else if(coachFree<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}}} style={{marginTop:16,width:'100%',display:'flex',alignItems:'center',gap:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'12px 13px',boxShadow:SHADOW_BOX,cursor:'pointer'}}>
-              <Coach size={46} accent="var(--ac)" style={coachStyle}/>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:wide?'clamp(15px,1.7vw,17px)':'clamp(13.5px,2.9vw,15px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase'}}>Your coach</div>
-                <div style={{fontSize:wide?'clamp(17px,2vw,20px)':'clamp(15px,3.5vw,17px)',color:'rgba(255,255,255,.92)',fontWeight:600,lineHeight:1.35,marginTop:2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{cn.tip}</div>
-              </div>
-              {isPro?<span style={{flexShrink:0,fontSize:22,color:'var(--ac2)',opacity:.7}}>›</span>:<span style={{flexShrink:0,fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:'#2a2010',background:'#f0d48a',borderRadius:8,padding:'3px 8px',boxShadow:'0 2px 5px rgba(0,0,0,.35)'}}>PRO 🔒</span>}
-            </div>);})();
-            const _continue=lastLessonName?(<button onClick={()=>{setHomeScreen(false);setMode('learn');selectOpening(lastLesson);}} style={{width:'100%',display:'flex',alignItems:'center',gap:12,background:'linear-gradient(135deg,rgba(240,162,78,.18),rgba(180,99,31,.12))',border:'1px solid rgba(240,162,78,.42)',borderRadius:12,padding:'13px 14px',boxShadow:SHADOW_BOX,cursor:'pointer',textAlign:'left',color:'inherit'}}><span style={{fontSize:30,lineHeight:1,flexShrink:0}}>↩</span><div style={{flex:1,minWidth:0}}><div style={{fontSize:'clamp(13px,2.3vw,13px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase'}}>Continue</div><div style={{fontSize:'clamp(14px,2.8vw,15.5px)',fontWeight:700,color:'#fff',lineHeight:1.3,marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{lastLessonName}</div></div><span style={{flexShrink:0,fontSize:22,color:'var(--ac2)',opacity:.75}}>›</span></button>):null;
             if(hSide)return(   /* #555 B2: his sideways Home (question 132, pick A) - see hSide */
               <div data-ct="home-side" style={{width:'100%',display:'flex',flexDirection:'column',gap:7}}>
                 <style>{'[data-ct="home-side"]>[data-ct="home-side-cards"]>div>*{margin:0!important;width:100%;height:100%}[data-ct="home-side"]>[data-ct="home-side-coach"]>*{margin:0!important}'}</style>
@@ -18444,7 +18688,7 @@ function AppMain(){
             </div>)}
             <div>
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Your friends</div>
-              {(!friendsData.friends||friendsData.friends.length===0)?(<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.58)',lineHeight:1.5,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'14px'}}>{(hOn||hWait)?"No friends yet. Share your username, or type a friend's username above to send a request.":"No friends yet. Share your ID, or paste a friend ID above to send a request."}</div>):(
+              {(!friendsData.friends||friendsData.friends.length===0)?(<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.58)',lineHeight:1.5,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'14px'}}>{/* batch 18 ON9 (jobs/his-username-never-changes-by-itself-2026-12-23): UNTIL THE ACCOUNT ITSELF HAS ANSWERED, THE SHEET DOES NOT SAY "NO FRIENDS YET". The bridge marks lists the server has not answered (mem: 'wait' while nothing has, 'off' once the SDK's own memory has, which is empty on a line that was dead when the app opened); it said "No friends yet" and showed no requests to a player who has both. */friendsData.mem?(friendsData.mem==='wait'?FRIENDS_WAIT:FRIENDS_OFF):((hOn||hWait)?"No friends yet. Share your username, or type a friend's username above to send a request.":"No friends yet. Share your ID, or paste a friend ID above to send a request.")}</div>):(
                 <div style={{display:'flex',flexDirection:'column',gap:9}}>
                   {friendsData.friends.map(f=>(<div key={f.id} style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
                     <span style={{flexShrink:0,width:34,height:34,borderRadius:'50%',background:'linear-gradient(150deg,#0369a1,#075985)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#fff',fontSize:15}}>{(f.name||'?').slice(0,1).toUpperCase()}</span>{/* batch 18 ON4: the initial is a letter, and on the lighter blue it read 2.77 to 1 (measured by gate 428 with gate 144's compositor - no gate had opened this sheet with a friend on it); on this blue it reads 5.9 */}
@@ -18454,13 +18698,35 @@ function AppMain(){
                       {friendHandles[f.uid]&&<span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.25,overflowWrap:'anywhere'}}>@{friendHandles[f.uid]}</span>}{/* batch 18 ON4: the friend's username under the name, whole (a long one wraps) */}
                     </span>
                     <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>
-                    <button className="ct-hit44" onClick={()=>{setFriendsOpen(false);setHomeScreen(false);setMode('play');setOpponent('online');setOnlineGame(null);setMyColor(null);setOnlineErr('');setPlaySetup(false);setOnlineInfo("Game created. Send "+f.name+" your invite code to start.");setTimeout(function(){try{onlineCreate('w');}catch(e){}},0);}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Challenge</button>
+                    <button className="ct-hit44" onClick={()=>{setFriendsOpen(false);setHomeScreen(false);setMode('play');setOpponent('online');setOnlineGame(null);setMyColor(null);setOnlineErr('');setPlaySetup(false);setOnlineInfo("Game created. Send "+f.name+" your invite code to start.");setTimeout(function(){try{onlineCreate('w',f.uid);}catch(e){}},0);}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Challenge</button>
                     <button aria-label="Remove friend" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={async()=>{if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(f.name+" removed.");}catch(e){}}} style={{flexShrink:0,width:30,height:30,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.6)',fontWeight:700,fontSize:14,cursor:'pointer'}}>✕</button>
                     </span>
                   </div>))}
                 </div>
               )}
             </div>
+          </div>
+        </div>);})()}
+      {alertsOpen&&(()=>{/* ON6: THE ALERTS PAGE, as his picture on question 279: the one header, a row for each kind with its switch, and the line under them. A row is the switch (the
+          whole row takes the tap, 64 tall); the line in amber says why a switch cannot be turned on here, when it cannot. Over Friends and Achievements (546), under the menu (1000). */
+        const _row={display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,width:'100%',minHeight:64,boxSizing:'border-box',padding:'11px 14px',borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',cursor:'pointer',textAlign:'left',fontFamily:'inherit'};
+        const _say=ALERT_SAY[alertsSay]||'';return(
+        <div data-ct="alerts-page" style={{position:'fixed',inset:0,zIndex:546,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+          <TopRow ct="alerts-top" sides title="Alerts" style={LAYER_TOP} back={<TopBack ct="alerts-back" onClick={()=>setAlertsOpen(false)}/>} menu={<TopMenu ct="alerts-menu" onClick={()=>setMenuOpen(true)}/>}/>
+          <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:10}}>
+            {!netOn&&<NetOff k="alerts"/>}
+            {ALERT_KINDS.map(a=>{const on=!!alertsOn[a.k],busy=alertsBusy===a.k;return(
+              <button key={a.k} data-ct={'alerts-'+a.k} role="switch" aria-checked={on?'true':'false'} aria-busy={busy?'true':undefined} onClick={()=>alertsTap(a.k)} style={_row}>
+                <span style={{display:'flex',flexDirection:'column',gap:2,minWidth:0}}>
+                  <span style={{fontSize:'clamp(15px,4.2vw,17px)',fontWeight:700,color:'#fff',lineHeight:1.25}}>{a.t}</span>
+                  <span style={{fontSize:'clamp(13px,3.4vw,14px)',color:'rgba(255,255,255,.66)',lineHeight:1.3}}>{a.s}</span>
+                </span>
+                <span aria-hidden="true" style={{flexShrink:0,position:'relative',width:51,height:31,borderRadius:999,background:on?'#2f9e5f':'rgba(255,255,255,.22)',opacity:busy?.6:1}}>
+                  <span style={{position:'absolute',top:2,left:on?22:2,width:27,height:27,borderRadius:'50%',background:'#fff',boxShadow:'0 1px 3px rgba(0,0,0,.4)'}}/>
+                </span>
+              </button>);})}
+            {_say&&<div data-ct="alerts-say" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px'}}>{_say}</div>}
+            <div style={{textAlign:'center',fontSize:'clamp(13px,3.4vw,14px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,marginTop:6}}>Off until you turn them on.</div>
           </div>
         </div>);})()}
       {achvOpen&&(()=>{const earned=new Set(achv||[]);return(
@@ -18734,7 +19000,7 @@ function AppMain(){
           </div>)}
 
           {opponent==='online'&&!botPick&&(<div style={_setSd?{gridColumn:'1 / -1',marginTop:2}:_sg(2)}>
-            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{!netOn?'You are offline. '+NET_NEEDS.online+'.':<>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen. You need to sign in with Google first.</>}</div>
+            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{!netOn?'You are offline. '+NET_NEEDS.online+'.':<>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen.{cloudUser?'':' You need to sign in with Google first.'}</>}</div>
           </div>)}
           </>)}
 
@@ -18802,6 +19068,8 @@ function AppMain(){
             </div>
           ):(
             <div style={{padding:'2px 2px 14px'}}>
+              {acctLeft&&<div data-ct="acct-left" style={{marginBottom:14,padding:'12px 14px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account's data was deleted. What it left on this device is still here. Signing in again removes it and starts a new, empty account.
+                <button data-ct="acct-left-remove" onClick={async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}} style={{display:'block',width:'100%',minHeight:ACT_H,marginTop:10,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,184,107,.45)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>Remove it from this device</button></div>}
               <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>{'Sign in to sync your progress, Elo, themes and lessons across devices'+(PRO_ON_SALE?', and to unlock Pro.':'.')}</div>
               <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
               {(cloudErr||!cloudAvail)&&<div data-ct="signin-err" style={{fontSize:'clamp(13px,2.2vw,13px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.58)',marginTop:6,lineHeight:1.4}}>{cloudErr||'Sign-in is not available here right now.'}{signAgainEl}</div>}
@@ -18815,7 +19083,7 @@ function AppMain(){
               ))}
             </div>
             {isPro?(
-              <><button onClick={async()=>{setUpgradeMsg('Opening your subscription…');try{await window.CTCloud.proPortal();}catch(e){setUpgradeMsg('Could not open the subscription portal. Please try again.');}}} style={{width:'100%',minHeight:ACT_H,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(240,212,138,.4)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>⚙ Manage subscription</button></>
+              <><button onClick={openPortal} style={{width:'100%',minHeight:ACT_H,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(240,212,138,.4)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>⚙ Manage subscription</button></>
             ):PRO_ON_SALE?(
               <div style={{display:'flex',gap:8}}>
                 {PRO_PLANS.filter(pl=>pl.price&&pl.id).map(pl=>(<button key={pl.name} onClick={async()=>{if(!cloudUser){setUpgradeMsg('Sign in first to upgrade.');return;}setUpgradeMsg('Opening secure checkout…');try{await window.CTCloud.proCheckout(pl.id);}catch(e){setUpgradeMsg(e&&e.message==='timeout'?'Checkout is taking a moment. Tap the plan again in a few seconds.':'Could not start checkout. Please try again.');}}} style={{flex:1,minHeight:ACT_H,padding:'10px 8px',borderRadius:12,background:pl.best?'linear-gradient(150deg,#f0d48a,#caa24c)':'rgba(255,255,255,.06)',border:pl.best?'1px solid #f0d48a':'1px solid rgba(240,212,138,.4)',color:pl.best?'#2a2010':'#fff',cursor:'pointer',fontWeight:pl.best?800:700,fontSize:'clamp(14px,2.7vw,14px)',display:'flex',flexDirection:'column',alignItems:'center',gap:1}}>{pl.name}<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum) */,color:pl.best?'rgba(40,30,10,.88)':'rgba(255,255,255,.62)',fontWeight:pl.best?700:600}}>{pl.price}</span></button>))}
@@ -18828,7 +19096,7 @@ function AppMain(){
           </div>
           {cloudUser&&!outAsk&&!delAsk&&<div style={{display:'flex',gap:8,marginTop:14}}>
             <button data-ct="acct-signout" onClick={()=>{setOutWipe(true);setOutFail(false);setOutAsk(true);}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1}}>Sign out</button>
-            <button data-ct="acct-delete" onClick={()=>{setDelMsg('');setDelBusy(false);setDelAsk(true);}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#ec9a90',border:'1px solid rgba(236,154,144,.4)'}}>Delete account</button>
+            <button data-ct="acct-delete" onClick={()=>{setUpgradeMsg('');askDelete();}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#ec9a90',border:'1px solid rgba(236,154,144,.4)'}}>Delete account</button>
           </div>}
           {cloudUser&&outAsk&&<div data-ct="acct-signout-confirm" style={{marginTop:6,borderRadius:14,padding:'14px',background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.14)'}}>
             <div style={{fontWeight:800,fontSize:'clamp(15px,3.4vw,16px)',color:'#fff',marginBottom:8}}>Sign out?</div>
@@ -18850,10 +19118,12 @@ function AppMain(){
           </div>}
           {cloudUser&&delAsk&&<div data-ct="acct-delete-confirm" style={{marginTop:6,borderRadius:14,padding:'14px',background:'rgba(236,154,144,.07)',border:'1px solid rgba(236,154,144,.4)'}}>
             <div style={{fontWeight:800,fontSize:'clamp(15px,3.4vw,16px)',color:'#fff',marginBottom:8}}>Delete your account?</div>
+            {(subRuns||subWait||(proSub&&proSub.ends))&&<div data-ct="acct-delete-pro" id="acct-delete-pro" style={{...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45},marginBottom:10,color:'#f0d48a'}}>{subRuns?'Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.':subWait?'Checking your subscription…':'Your Pro subscription is cancelled. Nothing more is charged.'}</div>}
+            {subRuns&&<button data-ct="acct-delete-manage" onClick={openPortal} style={{width:'100%',minHeight:ACT_H,marginBottom:12,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(240,212,138,.4)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>⚙ Manage subscription</button>}
+            {subRuns&&upgradeMsg&&<div data-ct="acct-delete-portal" style={{...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45},marginBottom:12,color:'#f0d48a',textAlign:'center'}}>{upgradeMsg}</div>}
             <div style={{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}>This permanently removes your synced progress and settings, your place in Quick match and Play nearby, your friend requests and friends, the tournaments you host and your entries in others, your name, photo and chat in your online games, and then your sign-in account. It also clears this device. It cannot be undone. Google will ask you to confirm it is you.</div>
-            {isPro&&<div data-ct="acct-delete-pro" style={{...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45},marginTop:8,color:'#f0d48a'}}>You have Pro. Open Manage subscription and cancel it first so you are not charged again.</div>}
             <div style={{display:'flex',gap:8,marginTop:12}}>
-              <button data-ct="acct-delete-go" disabled={delBusy} onClick={doDeleteAccount} style={{...{padding:'10px 12px',minHeight:44,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#fff',background:'rgba(200,70,60,.55)',border:'1px solid rgba(236,154,144,.6)',opacity:delBusy?.6:1}}>Delete my account</button>
+              <button data-ct="acct-delete-go" disabled={delBusy||subRuns||subWait} aria-describedby={(subRuns||subWait)?'acct-delete-pro':undefined} onClick={doDeleteAccount} style={{...{padding:'10px 12px',minHeight:44,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#fff',background:'rgba(200,70,60,.55)',border:'1px solid rgba(236,154,144,.6)',opacity:(subRuns||subWait)?.4:delBusy?.6:1}}>Delete my account</button>
               <button data-ct="acct-delete-cancel" disabled={delBusy} onClick={()=>{setDelAsk(false);setDelMsg('');}} style={{...{minHeight:ACT_H,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1}}>Cancel</button>
             </div>
             {delMsg&&<div data-ct="acct-delete-msg" style={{...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45},marginTop:10,color:'#f0d48a'}}>{delMsg}</div>}
@@ -19056,7 +19326,11 @@ function AppMain(){
                 <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflowWrap:'anywhere'}}>{cloudUser.email}{cloudUser.email?' · ':''}<span style={{whiteSpace:'nowrap'}}>☁ synced</span></div>
               </div>
             </div>
-              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
+              {ALERTS?(<div style={{display:'flex',gap:8}}>{/* ON6: Alerts beside Sign out, each half the row, so the menu is no taller with the alerts on and still fits one screen (gate 47 TC-MN-054, gate 582) */}
+                <button data-ct="menu-alerts" onClick={()=>{setMenuOpen(false);alertsShow();}} style={{flex:'1 1 0',minWidth:0,minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Alerts</button>
+                <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{flex:'1 1 0',minWidth:0,minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
+              </div>):(
+              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>)}
             </div>
           ):(<>
             <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
@@ -19139,7 +19413,7 @@ function AppMain(){
             </button>
           <div data-ct="menu-share-row" style={{display:'flex',gap:8,marginTop:6} /* #550 one screen: Share and (for a developer) Feedback share one row. batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: RowBtn icons, the names in aria-label */}><RowBtn ct="menu-share" label={'Share '+APP_SET.name} onClick={()=>{const url=APP_SET.address;const flash=(m)=>{setShareMsg(m);setTimeout(()=>setShareMsg(''),2600);};const data={title:APP_SET.name,text:'Learn chess move by move: openings, puzzles, game review, and play the computer or a friend.',url};if(navigator.share){navigator.share(data).catch(()=>{});}else{try{navigator.clipboard.writeText(url).then(()=>flash('✓ Link copied. Send it to a friend.')).catch(()=>flash('Copy the link from your address bar.'));}catch(e){flash('Copy the link from your address bar.');}}}}><RowIcon name="share"/></RowBtn>{/* #550 TXT-05/07: feedback goes to Claude in his chat (it copies a block for him to paste; LOG_ENDPOINT is empty, so nothing is sent), so it is a dev tool (devOn) until there is a support address */}{devOn&&<RowBtn ct="menu-feedback" label="Send feedback" onClick={()=>{setFbText('');setFbSent(false);setFbCopied(false);openFeedback();setMenuOpen(false);}}><RowIcon name="feedback"/></RowBtn>}</div>
           {LEGAL_DRAFT&&<div data-ct="menu-legal-draft" style={{textAlign:'center',fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.62)',marginTop:vp.w<360?2:6 /* #550 legal links: on a narrow phone the links take two rows, and the 4px their 44 tap areas need between the rows comes from here, so the sheet's height does not change */}}>Legal pages: drafts, some details to come</div>}
-          <div style={{display:'flex',flexWrap:'wrap',gap:(vp.w<360?'4px':'0')+' 8px',justifyContent:'center',marginTop:LEGAL_DRAFT?0:(vp.w<360?2:6)}}>{[['Privacy','./privacy.html'],['Terms','./terms.html'],['Refunds','./refund.html'],['Delete account','./delete-account.html']].map(([lab,href])=>(<a key={href} href={href} target="_blank" rel="noopener noreferrer" data-ct="menu-legal" className="ct-hit44" /* #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14: the box stays 40 tall (the menu keeps one screen); ct-hit44 gives the TAP 44, 2px over and under, which is exactly the gap to the foot button below */ style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.52)',textDecoration:'none',display:'inline-flex',alignItems:'center',minHeight:40,padding:'8px 4px' /* #373 (audit A-11): a bare 16px line box; 40px tap box now */}}>{lab}</a>))}</div>
+          <div style={{display:'flex',flexWrap:'wrap',gap:(vp.w<360?'4px':'0')+' 8px',justifyContent:'center',marginTop:LEGAL_DRAFT?0:(vp.w<360?2:6)}}>{[['Privacy','./privacy.html'],['Terms','./terms.html'],['Refunds','./refund.html'],['Delete account','./delete-account.html']].map(([lab,href])=>(<a key={href} href={href} target="_blank" rel="noopener noreferrer" data-ct="menu-legal" onClick={(cloudUser&&lab==='Delete account')?(e)=>{e.preventDefault();setMenuOpen(false);askDelete();openAcct('');}:undefined /* AC14: signed in it opens the question itself, as Sign out above does; the page is for whoever is signed out */} className="ct-hit44" /* #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14: the box stays 40 tall (the menu keeps one screen); ct-hit44 gives the TAP 44, 2px over and under, which is exactly the gap to the foot button below */ style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.52)',textDecoration:'none',display:'inline-flex',alignItems:'center',minHeight:40,padding:'8px 4px' /* #373 (audit A-11): a bare 16px line box; 40px tap box now */}}>{lab}</a>))}</div>
           {/* #550, jobs/build-menu-one-screen: THE FOOT LINE IS A BUTTON. A player sees the version, a developer the stamp; one tap opens the rows the
               mockup moved behind it (the Evaluation graph for everyone, the Layout readout, Layout overlay and New features for a developer). Open
               too while the readout or the overlay is on, so a dev tool that is drawing is never hidden behind a closed fold. */}
@@ -20289,7 +20563,7 @@ function AppMain(){
                     that is why this is written down rather than left to the gate. Only with more than one
                     account, because filtering to the only account you have is a no-op that costs a row. */}
                 {_srcN>1&&ccAccts.filter(id=>(((acctGamesRef.current||{})[id])||[]).length>0).map(id=>_chip(_F.acct===id,id.slice(id.indexOf(':')+1),'gf-acct-'+id.slice(id.indexOf(':')+1),()=>gfTog('acct',id),'#9bd6a0'))}
-                {_srcN>1&&_pgAny&&_chip(_F.acct==='pg:','Pasted','gf-pasted',()=>gfTog('acct','pg:'),PASTE_INK)}{/* RV57: the pasted games are one more place his games come from */}
+                {_srcN>1&&_pgAny&&_chip(_F.acct==='pg:',(k=>k.every(Boolean)?'Played here':k.some(Boolean)?'Other games':'Pasted')(ccGames.filter(g=>g.src==='pg').map(g=>g.via==='play')),'gf-pasted',()=>gfTog('acct','pg:'),PASTE_INK)}{/* RV57: the pasted games are one more place his games come from */}
                 {/* #507 ALWAYS IN THE LAYOUT, GHOSTED WHEN THERE IS NOTHING TO CLEAR - see _chip's ghost arm. */}
                 {_chip(false,'Clear','gf-clear',_clearAll,null,!_anyF)}
               </div>);
@@ -20419,7 +20693,7 @@ function AppMain(){
               {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _pg=g.src==='pg',_ask=_pg&&pasteAsk===g.id;/* RV57 */const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=(_pg&&info.code!=='draw')?{...outcomeBadge(null),...(g.res?{t:g.res,c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{})}:outcomeBadge(info.code);const _k=gkey(g);const st=_stOf(g);
                 const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=_pg?pasteDay(g.day):g.date?glDay(g.date):'';const _pgUp=_pg&&Math.min(_npG(boardPx+22),vp.w-24)<370;/* RV71 */const _split=!!st&&st.best!=null&&st.grt!=null;const _real=!!st&&st.src!=='est';/* batch 18 RV60: a review counted this game (an old review's tally has no src: gsRealKeys); otherwise its counts are the background pass's guess, or none yet */const _mut='rgba(255,255,255,.6)';
                 const _mv=[['bril','!!','#7be9f7','34,211,238',st?(st.bril||0):null,'brilliant'],['best','★','#7fdc7f','111,214,111',_split?st.best:null,'best'],['great','!','#93b9f3','93,147,232',_split?st.grt:null,'great'],['blun','??','#f49b92','236,92,78',st?(st.blun||0):null,'blunders']];
-                const _open=()=>{if(_ask){setPasteAsk(null);return;}pickCcGame(g);};const _acct=_pg?'Pasted':g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
+                const _open=()=>{if(_ask){setPasteAsk(null);return;}pickCcGame(g);};const _acct=_pg?(g.via==='play'?'Played here':'Pasted'):g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
                 const _tc=g.tc?tcLabel(/^correspondence$/i.test(g.tc)?'daily':g.tc):'';   /* Lichess's 'correspondence' is the game Chess.com calls 'daily'; at 15px the long word does not fit the middle of row 2 beside the button at 375 or at 320, so the card says Daily for both */
                 return(
                 <div key={i} data-ct="game-row" role="button" tabIndex={0} onClick={_open} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();_open();}}} style={{flexShrink:0,display:'grid',gridTemplateColumns:'minmax(56px,1fr) repeat(3,minmax(0,1fr))' /* batch 18 (#557 B2, gate 178): the badge's column is never under 56, so 'DRAW' (51.5 at 15px bold) sits inside its border (it was 52 and 44 wide at a 360 and a 320 phone at 125% text) */,columnGap:10,rowGap:_sht?4:8,padding:_sht?'8px 12px':12,borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:15,boxShadow:SHADOW_BTN}}>
@@ -20444,7 +20718,7 @@ function AppMain(){
                       {_tc&&<span data-ct="game-tc" style={{flexShrink:0}}>{_tc}</span>}
                       {!_nar&&!_pgUp&&_dt&&<span data-ct="game-date" style={{flexShrink:0}}>{_dt}</span>}
                     </span>
-                    {_pg&&(<button data-ct="game-remove" aria-label="Remove this pasted game" title="Remove this pasted game" onClick={e=>{e.stopPropagation();setDepthMenu(null);setPasteAsk(g.id);}} style={{flexShrink:0,padding:7,margin:-7,background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
+                    {_pg&&(<button data-ct="game-remove" aria-label={g.via==='play'?'Remove this game':'Remove this pasted game'} title={g.via==='play'?'Remove this game':'Remove this pasted game'} onClick={e=>{e.stopPropagation();setDepthMenu(null);setPasteAsk(g.id);}} style={{flexShrink:0,padding:7,margin:-7,background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
                       <span aria-hidden="true" style={{display:'flex',alignItems:'center',justifyContent:'center',width:30,height:30,boxSizing:'border-box',borderRadius:9,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)'}}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.2h11M6 4V2.4h4V4M4 4.2l.7 9.2h6.6l.7-9.2M6.7 6.8v4M9.3 6.8v4"/></svg></span></button>)}{/* RV57: the bin, 30 in a 44 tap box beside the depth button (the same idiom); it asks first, on this card */}
                     {/* the depth button: Fetch's look (btn's accent primary, so it follows whatever the primary buttons become), 30px tall inside a 44px tap box
                         (padding cancelled by an equal negative margin, the Filter button's idiom, so row 2 keeps its 30px). */}
@@ -20461,6 +20735,12 @@ function AppMain(){
                       and the opponent's mark waits for the review. The same boxes in the same places, so nothing moves when the review lands. */}
                   {_ask?[['game-keep','Keep','1 / 3',()=>setPasteAsk(null),'rgba(255,255,255,.08)','rgba(255,255,255,.24)'],['game-remove-yes','Remove','3 / 5',()=>pasteDrop(g.id),'rgba(236,92,78,.24)','rgba(236,92,78,.6)']].map(([ct,l,col,fn,bg,br])=>(<button key={ct} data-ct={ct} onClick={e=>{e.stopPropagation();fn();}} style={{gridColumn:col,padding:'7px 0',margin:'-7px 0',background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}><span style={{display:'flex',alignItems:'center',justifyContent:'center',height:30,boxSizing:'border-box',borderRadius:9,background:bg,border:'1px solid '+br,color:'#fff',fontSize:15,fontWeight:700,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{l}</span></button>))/* RV57: in the counts' place, the same height: no card moves until he has answered */
                   :<span data-ct={st?(st.src!=='review'?'gstat-est':'gstat-rev'):'gstat-slot'} style={{display:'contents'}}>{_mv.map(([id,gl,col,rgb,n,word])=>(<span key={id} data-ct={'gstat-'+id} data-known={n==null?'0':'1'} title={n==null?('The '+word+' count is not known yet'):(n+' '+(n===1?word.replace(/s$/,''):word)+(_real?'':', a first guess until the game is reviewed'))} aria-label={n==null?(word+' not counted yet'):(n+' '+(n===1?word.replace(/s$/,''):word)+(_real?'':', a first guess'))} style={{height:30,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,fontWeight:_real?700:400,whiteSpace:'nowrap',color:(_real&&n)?col:'rgba(255,255,255,.62)',background:!_real?'transparent':n?'rgba('+rgb+',.14)':'rgba(255,255,255,.04)',border:'1px solid '+(!_real?'rgba(255,255,255,.1)':n?'rgba('+rgb+',.45)':'rgba(255,255,255,.14)'),borderRadius:8 /* #554 item 119 (his FAINT-TEXT pick): a zero count is plain grey on a plain box (4.98:1), not its colour at .42 opacity (1.89 to 2.39:1); great and blunder inks lightened to 4.64:1 on their own tint (were 4.50 and 4.09) */}}>{gl+' '+(n==null?'-':n)}</span>))}</span>}
+                  {/* RV72: a review that was ended part-way, by his Stop, by the next review or with the app, says so in a row of its own under the counts, filled as far as it came; the whole card
+                      goes on with it, at the level its button shows. 'Continue' leaves whole where there is no room for it (a phone under 360 with a long game). Not when a review at that level
+                      or a deeper one has been finished meanwhile. */}
+                  {!_ask&&!(_real&&_lvHeld>=_lvPick)&&partMarks[_k+'|'+_lvPick]&&(p=>(<span data-ct="game-part" data-at={p.at} data-of={p.of} style={{gridColumn:'1 / -1',height:30,boxSizing:'border-box',display:'flex',flexWrap:'wrap',alignContent:'flex-start',justifyContent:'space-between',columnGap:10,overflow:'hidden',padding:'0 8px',borderRadius:8,border:'1px solid rgba(240,162,78,.45)',background:'linear-gradient(90deg,rgba(240,162,78,.3) '+(p.s*100).toFixed(1)+'%,rgba(240,162,78,.08) '+(p.s*100).toFixed(1)+'%)',fontSize:15,lineHeight:'28px',color:'#fff',whiteSpace:'nowrap'}}>
+                    <span data-ct="game-part-at">{partTxt(p,vp.w<375)}</span><span data-ct="game-part-go" style={{fontWeight:700,color:'#f3c27a'}}>Continue</span>
+                  </span>))(partMarks[_k+'|'+_lvPick])}
                 </div>);})}
               {/* THE DEPTH MENU, under the button it was opened from (above it when there is no room below): a label, then the four levels with
                   their rough times, the game's current one ticked. Picking another level stores it for that game and runs its review at
@@ -20496,7 +20776,7 @@ function AppMain(){
           </div>
           <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
             <button data-ct="ana-fail-retry" onClick={()=>{const f=anaFail;setAnaFail(null);importGame(f.pgn,f.meta);}} style={{minHeight:44,padding:'0 20px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(15px,3.6vw,16px)'}}>Try again</button>
-            <button data-ct="ana-fail-back" onClick={()=>{const _k=_ofKept(anaFail.meta);setAnaFail(null);setAnalyzing(false);setProgress(0);if(_k)resumeKept();}} style={{minHeight:44,padding:'0 20px',borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,3.6vw,16px)'}}>{_ofKept(anaFail.meta)?'Back to your game':'Back to games'}</button>
+            <button data-ct="ana-fail-back" onClick={()=>{const _k=_ofKept(anaFail.meta);setAnaFail(null);anaOff();if(_k)resumeKept();}} style={{minHeight:44,padding:'0 20px',borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,3.6vw,16px)'}}>{_ofKept(anaFail.meta)?'Back to your game':'Back to games'}</button>
           </div>
           <div style={{maxWidth:344,textAlign:'center',fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.62)',lineHeight:1.45,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'10px 14px'}}>💡 Try again picks up where the review stopped: the moves already checked are kept.</div>
         </div>
@@ -20554,7 +20834,7 @@ function AppMain(){
             <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>{srvJob.push?'The server is reviewing it. We will tell you when your review is ready.':'The server is reviewing it. Open the app again to see it when it is ready.'}</div>
           </div>):(<div data-ct="ana-keep-open" style={{width:'100%',boxSizing:'border-box',background:'rgba(240,162,78,.12)',border:'1px solid rgba(240,162,78,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>
             <div style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#f3c27a'}}>Keep the app open</div>
-            <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>The review waits where it stopped if you leave.</div>
+            <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}} data-ct="ana-keep-why">{anaLeft?('Your other review waits at move '+anaLeft.at+' of '+anaLeft.of+'.')/* RV72 */:'The review waits where it stopped if you leave.'}</div>
           </div>)}
           {_pz&&<div data-ct="ana-suggest" style={{width:'100%',display:'flex',flexDirection:'column',gap:4}}>
             <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, TRY A PUZZLE</div>{/* PZ16: it read FROM TODAY'S STREAK, over the goal of five; the day stands in the line under it now, and this names what Try it opens */}
@@ -22534,7 +22814,7 @@ function AppMain(){
       {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
           onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
-      {(_rrOn||_onCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
+      {((_rrOn&&!rrHold)||_onCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
           every screen (74 s on his #556 recording); now it is centred on the board he is looking at (rrAt), or on the screen when there is no board,
           and it never reaches up into the top row. Open the review goes to the finished review; Later puts it away; it stays until one of the two
           (or until he opens Review himself). Over the screen, never in its flow, so nothing under it moves when it comes or goes. */

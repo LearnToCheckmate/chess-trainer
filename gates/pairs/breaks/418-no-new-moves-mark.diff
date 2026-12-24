@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6f38c0c3..3a00df5d 100644
+index 754e5f8..c7dce2c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10126,5 +10126,5 @@ function AppMain(){
+@@ -12487,5 +12487,5 @@ function AppMain(){
          try{const _cur=await importGame(_pre,meta);   /* the stored review: whole in the cache, so it opens in one step with no waiting screen */
            if(liveCurRef.current===_url&&_cur&&_cur.plies&&_cur.plies.length===_pM){
--            setNewRun({url:_url,n:_N-_pM,M:_pM,N:_N,f:0});
+-            setNewRun({url:_url,n:_N-_pM,M:_pM,N:_N,f:0,b:res.positions[0].turn==='b',tk:_tk});
 +            /* no mark */
-             await importGame(text,{...meta,live:{...meta.live,grow:true}});}
-         }finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;setNewRun(r=>(r&&r.url===_url)?null:r);}
+             await importGame(text,{...meta,depth:revLevel(_cur.engine&&_cur.engine.level),live:{...meta.live,grow:true}});}   /* RV72: at the level of the review that opened, which can be deeper than the one picked */
+         }finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;setNewRun(r=>(r&&r.tk===_tk)?null:r);}

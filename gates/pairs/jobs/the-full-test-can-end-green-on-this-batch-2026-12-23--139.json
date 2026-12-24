@@ -1,0 +1,35 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--139",
+ "about": "QA49 (batch 18, B17): gate 139 (one top row and one button size on every screen: 91 kinds of line, the slowest gate that is not on the stage) had no proof job; it stands on seventeen control records, each a tree before or a trial bundle that is gone. The break is one of them made a patch: the Tactics Hint button drawn 36 high (the record 7bf6fc84 of 10 Dec: 'Hint and Show answer are 44 high' red at kunal761, 375x667 and 320x568, 3 red of 438). The whole gate is graded; the checked lines are that one at its three sizes. NOT COVERED: every other family of this gate (the top row's place and size, the titles, the sheets' corners, the lesson bar, the lobby, the summary's counts) has its record and no break here; a phone's speed; his look.",
+ "gate": "gates/regress/139-one-top-row-standard.js",
+ "checks": [
+  "TC-R215c Tactics \\S+ Hint and Show answer are 44 high"
+ ],
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "TC-R215c Tactics kunal761 "
+  },
+  {
+   "name": "375x667",
+   "match": "TC-R215c Tactics 375x667 "
+  },
+  {
+   "name": "320x568",
+   "match": "TC-R215c Tactics 320x568 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-tactics-hint-button-is-36-high",
+   "patch": "breaks/qa49-139-the-tactics-hint-button-is-36-high.diff",
+   "why": "the Hint button under the Tactics board is 36 high, eight under the size every button of a row has",
+   "mustFailIn": [
+    "kunal761",
+    "375x667",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

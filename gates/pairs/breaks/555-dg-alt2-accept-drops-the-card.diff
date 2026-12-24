@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 30a0a27..e5cc50c 100644
+index ef91675..0bd3c5b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11911,7 +11911,7 @@ function AppMain(){
-         setGame(ng);setLastMv(mv);setPuzReveal(false);setPzHintMsg('');   /* batch 18 PZ13: the hint goes once its move is played (it stayed and still said 'mate in two' with one move left) */UI.current={sel:null,tgts:[],drag:null,dragging:false};
-         const s=step+1;
+@@ -14090,3 +14090,3 @@ function AppMain(){
          if(isMate||s>=p.sol.length||matchesAlso){
 -          drillGradedAcceptRef.current=!!matchesAlt2;   /* #549 item (97), #457 ground 2: set BEFORE setPuzSolved, because the delete effect keys on puzSolved */
 +          drillGradedAcceptRef.current=false;   /* #549 item (97), #457 ground 2: set BEFORE setPuzSolved, because the delete effect keys on puzSolved */
-           setPuzStep(p.sol.length);setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
-           pzWinRef.current={mv,fen:toFEN(ng)};if(!p.ext&&!pzShownRef.current)playSfx('solved');   /* #554 item 117 (his FB-10 and Q27): the winning move glows and a short sound plays once on a solve; playSfx is silent with sound off in the menu (SFX_ON), and a finish with the answer shown is not a solve */
-           const alt=isMate&&!matchesLine;
+           pzShownSpend();
