@@ -79,7 +79,7 @@ L.run(async()=>{
       const b=await L.launch(Object.assign({},base,{name:'g545-'+cell.tag,store:{ct_pool:'3',ct_firststeps:JSON.stringify({l:5,s:0,d:[0,1,2,3,4]})}}));await b.open();await b.settle(500);
       const pic=SHOT?(n)=>b.page.screenshot({path:SHOT+'-'+cell.tag+'-'+n+'.png'}):null;
       const tac=await F.tacticsBoard(b);await F.openCourse(b);let r=await F.READ(b);
-      L.say(!!tac&&r.title==='First steps'&&r.head===F.E.FSTEPS[5].steps[0].head&&/^Lesson 6 of 10/.test(r.navTxt||''),TC+'f '+T+'PRECONDITION with five lessons finished the course opens on lesson 6 ("'+r.head+'", "'+r.navTxt+'")',{head:r.head,nav:r.navTxt});
+      L.say(!!tac&&r.title==='First steps'&&r.head===F.E.FSTEPS[5].steps[0].head&&F.countSays(r,6),TC+'f '+T+'PRECONDITION with five lessons finished the course opens on lesson 6 ("'+r.head+'", "'+r.navTxt+'")',{head:r.head,nav:r.navTxt});
       if(r.board){const W=await F.walk(b,{from:FROM,to:TO,all:!!cell.all,roomy:!!cell.roomy,type:cell.type,ins,D:N.D,pic,play:F.play});
         F.sayWalk(W,{tc:TC,T,tac,steps:STEPS,lessons:TO-FROM+1,span:'lessons 6 to 10',roomy:!!cell.roomy,type:cell.type});
         L.say(W.playN>=(cell.all?12:8)&&W.play.length===0,TC+'p '+T+'lesson 10 is won against the app\'s own king: a queen put where the king takes it'+(cell.all?' and a move that leaves it no move are':' is')+' refused and taken back, a slower winning move is kept, every answer of the king is legal and holds out as long as any could, and the count is the table\'s ('+W.playN+' readings)'+(W.play.length?' - '+W.play.length+' wrong':''),W.play.slice(0,8));
