@@ -45,6 +45,11 @@
 //  f CARD      a card (the outermost painted, rounded box at least half the screen wide, not a panel over the board) that is off
 //              centre by more than 3px with nothing beside it, or that leaves more than max(32px, 10% of the width) empty on BOTH
 //              sides; and a list that hides rows behind its own scroll while 15% of the screen's height under it is empty.
+// BATCH 18 WB6 (24 Dec 2026, the first red of the round), what the reading learned: a control that paints no box of its own - the strength slider among them, by the handle its rule draws - is read by what it
+// draws in c as in a; in b a text cut at a whole line says that it goes on when the app's own 'more' stands at the end of its last line ('Show the whole task', 'Show the whole note'), and that word over the
+// end of the line is no overlap in a; a line under the opaque face a control stands on (an open bubble over its card) is hidden, not under ink; an INPUT's room is measured off its outer box, for its
+// clientWidth is without the padding in this Chromium; and in f a card with its own hook is named by it alone, so a change of its words does not redden the gate. The five breaks that go with this (the two
+// proof files of the job that end in 125-percent) have not been run yet by the grading machine, so they have no CONTROL-RECORD here.
 //
 // PINNED, NOT REPORT-ONLY. On the tree it was written against (c608f411, a trial bundle of its chess.jsx) the two gates find the
 // faults listed in gates/fixtures/177-layout-pins.json: the job's fix list, as screen state | kind | what -> the cells it happens
