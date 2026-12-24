@@ -68,6 +68,14 @@
    "mustFailIn": [
     "signed in on another phone"
    ]
+  },
+  {
+   "name": "homes-line-leads-to-the-review",
+   "patch": "breaks/568-homes-line-leads-to-the-review.diff",
+   "why": "Home names a spot while a review runs, and with a finished review put off a tap on the line shows that review and not the page",
+   "mustFailIn": [
+    "Home"
+   ]
   }
  ],
  "timeoutSec": 900
