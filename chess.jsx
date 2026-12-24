@@ -8701,6 +8701,10 @@ function AppMain(){
   const cyclingRef=useRef(false);
   const [learnCat,setLearnCat]=useState(null);
   const [learnGroup,setLearnGroup]=useState(null);
+  /* LS32, the second part (batch 18, B11; asked by the seat and answered yes on 23 Dec 2026): WHERE THE OPENINGS TRAINER WAS OPENED FROM. 'openings' once the row at the top of the Openings has opened it, and then
+     the trainer's own arrow leads back to the Openings, as the browser's Back already did. Forgotten when another list or Discover is shown and when he is on Home, so the trainer opened from the coach's page
+     (which is reached from Home only) has the arrow that leads to Discover, as before; kept while he looks at another tab and comes back. */
+  const trainFromRef=useRef(null);useEffect(()=>{if(learnGroup!=='train'||homeScreen)trainFromRef.current=null;},[learnGroup,homeScreen]);
   const [libOpen,setLibOpen]=useState({});   /* #555 B2 AUD-L08 (his answer 'collapse' on B10-OPENING-LISTS): which list sections are open, keyed group|head|section; every section starts closed */
   const [libQ,setLibQ]=useState('');   // #550 item (77): the Openings/Gambits/Endgames filter box (orchestratorRuling_2026_11_07); cleared whenever the group changes
   useEffect(()=>{setLibQ('');},[learnGroup]);
@@ -16864,6 +16868,7 @@ function AppMain(){
     else if(k==='ana'){anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);setLastMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};}
     else if(k==='moves'&&review&&review.summary)setReviewView('summary');
     else if(k==='moves'||k==='sum')(review&&_ofKept(review.meta)?backToKept:resetReview)();
+    else if(p==='learn/train')setLearnGroup(trainFromRef.current==='openings'?'openings':null);   // LS32: as the trainer's own arrow (trainBack)
     else if(p.indexOf('learn/')===0)setLearnGroup(null);};
   const navShow=(p)=>{const g=p.split('/')[1]||null;setHomeScreen(p==='coach');    // a screen of another tab again: as a tap on that tab, and the list he was on
     if(p==='coach')setCoachOpen(true);
@@ -16890,6 +16895,12 @@ function AppMain(){
     for(let a=p;a&&a!==q;a=navUpOf(a))if(within||runs||a==='new'||a==='coach'||(navGone(a)&&a!=='game'&&a!=='new/signin'))navLeave(a);
     if(q===null)setHomeScreen(true);else if(!within&&!runs)navShow(q);};
   const navBackRef=useRef(null);navBackRef.current=navBack;
+  /* LS32, the second part: the arrow of the Openings trainer. Opened from the row at the top of the Openings it leads back to the Openings, and the step the browser holds for the trainer goes with it
+     (as after a press of Back), so that Back from the Openings does not show the trainer again; opened from the coach's page it leads to Discover, as before. */
+  const trainBack=()=>{const v=navRef.current,t=v.trail,n=t.length;
+    if(trainFromRef.current!=='openings'){setLearnGroup(null);return;}
+    if(n&&t[n-1].p==='learn/train'){if(n>1&&t[n-2].p==='learn/openings')v.trail=t.slice(0,-1);v.back=true;}
+    setLearnGroup('openings');};
   const navSync=()=>{const v=navRef.current;if(!NAV_ON||v.own!==null||v.todo>0||v.miss>2)return;     // the browser's step and the app's screen brought together again
     const w=v.trail.length+v.sheets.filter(r=>!r[3]).length;if(w===v.at)return;
     if(w>v.at&&v.tapAt>v.movedAt&&performance.now()-v.tapAt<8000){try{while(v.at<w){history.pushState({ct:v.at+1},'');v.top=++v.at;}}catch(e){}return;}
@@ -18426,7 +18437,7 @@ function AppMain(){
           the lesson lists' second row (their Back pill and title) folds into it. */
         const _grpT={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames',train:'Train',notation:'Notation'};
         const _hT2=homeScreen?APP_SET.name:((mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:(mode==='learn'?(learnGroup?(_grpT[learnGroup]||'Discover'):'Discover'):((mode==='play'&&!playSetup)?(opponent==='computer'?'Play':opponent==='online'?'Online game':opponent==='local'?'Pass & play':'Play'):((mode==='puzzle')?'Puzzles':((mode==='analyze')?'Game review':APP_SET.name)))));
-        const _bk=(mode==='learn'&&openIdx===null&&learnGroup&&learnGroup!=='tactics')?()=>setLearnGroup(null):null;
+        const _bk=(mode==='learn'&&openIdx===null&&learnGroup&&learnGroup!=='tactics')?(learnGroup==='train'?trainBack:()=>setLearnGroup(null)):null;
         /* batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (FB-02, his note: "don't say back to
            your analysis. It's too big just say back and game review should be centered"): the Review list's way back to the last analysis is the
            top row's back icon, not the '‹ Back to your analysis' pill that sat under it. Shown only when there is an analysis to go back to. */
@@ -21632,7 +21643,7 @@ function AppMain(){
           const playedOpenings=ros?ros.openings:[];
           return(<div style={{width:'100%'}}>
             <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:13}}>
-              {wide&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,whiteSpace:'nowrap',flexShrink:0}}>‹ Back</button>}
+              {wide&&<button onClick={trainBack} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,whiteSpace:'nowrap',flexShrink:0}}>‹ Back</button>}
               {wide&&<><span style={{fontSize:'clamp(21px,5vw,27px)',lineHeight:1,flexShrink:0}}>🎯</span><span style={{fontSize:'clamp(18px,4.4vw,23px)',fontWeight:800,color:'#fff',letterSpacing:.2,fontFamily:"var(--head)"}}>Train</span></>}
               <span style={{marginLeft:'auto',fontSize:'clamp(14px,2.6vw,14px)',fontWeight:800,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'3px 11px',flexShrink:0}}>{learnedCount}/{total}</span>
             </div>
@@ -21668,7 +21679,7 @@ function AppMain(){
             {/* batch 18 LS32 (jobs/train-your-openings-has-a-way-in-from-discover-2026-12-23; run question q27, answer A): THE OPENINGS TRAINER HAS A WAY IN HERE. It could only be reached from the
                 coach page, and that page locks after three looks (question 255 B). One row at the top of the Openings, drawn once a line of an opening or a gambit has been learned (the trainer drills the
                 lines he knows, so before that there is nothing in it): until then the page is as it was. Over the filter, which is the list's, so typing in it moves nothing. Gate 538. */}
-            {learnGroup==='openings'&&LIB.some(o=>groupOf(o.cat)!=='endgames'&&lessonStats(o).linesLearned>0)&&<button data-ct="lib-train" onClick={()=>setLearnGroup('train')} style={{display:'flex',alignItems:'center',gap:11,width:'100%',boxSizing:'border-box',margin:'0 0 12px',padding:'11px 12px',borderRadius:12,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BTN,fontFamily:'"Segoe UI",system-ui,sans-serif'}}>
+            {learnGroup==='openings'&&LIB.some(o=>groupOf(o.cat)!=='endgames'&&lessonStats(o).linesLearned>0)&&<button data-ct="lib-train" onClick={()=>{trainFromRef.current='openings';setLearnGroup('train');}} style={{display:'flex',alignItems:'center',gap:11,width:'100%',boxSizing:'border-box',margin:'0 0 12px',padding:'11px 12px',borderRadius:12,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BTN,fontFamily:'"Segoe UI",system-ui,sans-serif'}}>
               <span aria-hidden="true" style={{flexShrink:0,boxSizing:'border-box',width:34,height:34,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,lineHeight:1,background:'linear-gradient(145deg,#14b8a6,#0f766e)',border:'1px solid rgba(255,255,255,.18)'}}>🎯</span>
               <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(13.5px,2.9vw,15px)',fontWeight:700}}>Train your openings</span><span style={{display:'block',fontSize:12.5,color:'rgba(255,255,255,.62)',lineHeight:1.3}}>Drill the lines you know, move by move</span></span>
               <span aria-hidden="true" style={{flexShrink:0,fontSize:20,lineHeight:1,color:'rgba(255,255,255,.62)'}}>›</span></button>}
