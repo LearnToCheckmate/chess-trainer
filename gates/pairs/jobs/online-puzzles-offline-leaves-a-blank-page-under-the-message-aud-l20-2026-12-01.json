@@ -1,0 +1,32 @@
+{
+  "job": "online-puzzles-offline-leaves-a-blank-page-under-the-message-aud-l20-2026-12-01",
+  "about": "batch 18 #557 B7, a second half of AUD-L20 that the gallery's sideways recording showed on 24 Dec 2026: with no puzzle up the board's empty outline stood alone in the middle of a sideways screen and the way back, the title and the message were under the fold. Graded: gate 312 sideways on his phone and on an iPad, with lichess.org blocked and with the daily stubbed. NOT covered: the upright lines, proved against the tree before them in the gate's own header.",
+  "gate": "gates/regress/312-online-puzzles-offline-holds-the-board-slot.js",
+  "env": {},
+  "checks": [
+    "TC-R562e "
+  ],
+  "build": "auto",
+  "situations": [
+    {
+      "name": "his-phone-sideways",
+      "match": "TC-R562e w761h375 "
+    },
+    {
+      "name": "an-ipad-sideways",
+      "match": "TC-R562e w1180h820 "
+    }
+  ],
+  "breaks": [
+    {
+      "name": "the-outline-stands-alone-held-sideways",
+      "patch": "breaks/312-the-outline-stands-alone-held-sideways.diff",
+      "why": "the two halves stand side by side only when a board is up, so the outline stands alone and the rest is under the fold",
+      "mustFailIn": [
+        "his-phone-sideways",
+        "an-ipad-sideways"
+      ]
+    }
+  ],
+  "timeoutSec": 420
+}

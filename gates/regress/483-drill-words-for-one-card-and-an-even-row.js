@@ -70,7 +70,7 @@ L.run(async()=>{
   const go=async(b)=>{await b.tapText(/Go again/,{wait:700});};
   // ════════ one saved mistake: missed, then found ════════
   if(BLOCKS.includes('one'))for(const geo of ONE){const g=geo+': ';let e='';const b=await L.launch(opt(geo,'b483-one-'+geo,{ct_mymistakes:[MISTAKE]}));await b.open();const bds=[];const bd=async()=>{const x=await b.board();if(x)bds.push([x.y,x.w].map(v=>Math.round(v*10)/10).join(','));};
-    try{await b.tile('Review');await b.settle(700);await b.tapText(/^Practice your mistakes/,{wait:1200});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:10000});await b.settle(700);
+    try{await b.tile('Review');await b.settle(700);await b.tapText(/^Practice mistakes/,{wait:1200}); /* RE-KEYED batch 18 DR12 (his answer to question 309, 24 Dec 2026): the box says 'Practice mistakes' */await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:10000});await b.settle(700);
       const r0=await b.page.evaluate(ROW);await bd();
       await b.tapCt('drill-next',700);const m=await b.page.evaluate(END);await bd();if(geo==='kunal761')await b.shot('dr8-one-card-missed-'+geo);
       L.say(saysOne(m,'not this time')&&!m.green,g+'TC-DR8c one saved mistake, not played: "'+(m&&m.w)+'", no popper, not the green of a win',m);

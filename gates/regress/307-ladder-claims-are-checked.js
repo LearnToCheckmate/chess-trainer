@@ -23,7 +23,7 @@
 //  TC-R560b each of the ten false sentences, by ply: the review line does not carry it, the ladder returns W8 and says which rung it
 //           refused, and Coach's take does not name it either. RE-KEYED RV85 (batch 18, B12): the take says what a slip cost in words of its own (takeCost), so a refused claim is
 //           looked for there by what it claims - a piece lost, a fork; a source from before RV85 is read through coachWorst, by the sentence itself, as it was.
-//  TC-R560c the refused set over his games is exactly those plies (ten until #555 B2, twelve since: two W5 plies fall through to a refused W6) (a parse or rule change that refuses more or fewer is seen here).
+//  TC-R560c the refused set over his games is exactly those plies (ten until #555 B2, twelve then: two W5 plies fall through to a refused W6; nine since batch 18 RV81: three are not made at all) (a parse or rule change that refuses more or fewer is seen here).
 //  TC-R560d every rung sentence in his games is READ by the checker (no 'sentence not read'), so the check cannot pass by not parsing.
 //  TC-R560e the checker is not a rubber stamp: it accepts the other 249 rung sentences (no blanket refusal), with each rung W1..W6 met.
 // ON THE REAL TREE: 16 pass, 0 fail on chess.jsx db1181adf33a (commit a9092495), 1 Dec 2026, about 2 min 10 s in node.
@@ -40,12 +40,15 @@ const FX=path.join(__dirname,'..','fixtures','kunal');
 const P=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
 const D=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-evals.json'),'utf8'));
 // THE TEN, measured on the working tree's raw ladder (rtLadder0) over his games: game id, ply as named, the refused rung
-const TEN=[['1028125854','21.Bf5','W6'],['174422119718','11...Bg4','W6'],['174422119718','13...f5','W6'],['174242764328','26.g4','W6'],
-  ['174150686016','31...Ke7','W6'],['174143105562','9...Qd7','W6'],['996009534','29...Qxg4+','W4'],['174038790024','7.Nxe5','W6'],
+const TEN=[['1028125854','21.Bf5','W6'],['174422119718','11...Bg4','W6'],['174422119718','13...f5','W6'],
+  ['174150686016','31...Ke7','W6'],['996009534','29...Qxg4+','W4'],['174038790024','7.Nxe5','W6'],
   ['174038790024','20.Rg1','W6'],['173963390000','15...h5','W6'],
   // #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): with no engine fact sheet the ladder
   // names no threat (W5 is the engine's now), so these two plies fall through to a W6 sentence - which the checker refuses (measured 8 Dec)
-  ['174143105562','8...Bg6','W6'],['174254978218','16.Qd3','W6']];
+  ['174254978218','16.Qd3','W6']];
+// RE-KEYED [batch 18 RV81, the reason for a slip is true and says what it cost]: three of the twelve ('Bishop and knight both aim at Black’s pawn on e5, and only Black’s pawn guards it' of 8...Bg6 and
+// 9...Qd7, the pawn on g4 of 26.g4) are not made at all now: the ladder asks what the captures there win before it says it. Nothing is left to refuse, and the sentence must not be back
+const GONE=[['174242764328','26.g4',/both aim at White’s pawn on g4/],['174143105562','9...Qd7',/both aim at Black’s pawn on e5/],['174143105562','8...Bg6',/both aim at Black’s pawn on e5/]];
 const TC=typeof E.takeCost==='function';   // RV85
 const NG=process.env.CT_G307_GAMES?parseInt(process.env.CT_G307_GAMES,10):Infinity;
 
@@ -78,6 +81,9 @@ L.run(async()=>{
     const inLine=said.filter(s=>r.line.indexOf(s)>=0),inCoach=TC?(/^\S+ (?:lost |allowed \S+, (?:forking |a fork))/.test(r.coach)||!r.coach||/^THREW/.test(r.coach)?[r.coach||'nothing']:[]):said.filter(s=>r.coach===s);
     L.say(!!r.raw&&r.raw.w===w&&!r.ckRaw.ok&&r.shown.w==='W8'&&r.shown.refused===w&&inLine.length===0&&inCoach.length===0,
       'TC-R560b '+g+' '+mv+': the '+w+' sentence ("'+(r.raw&&r.raw.t||'').slice(0,90)+'") fails ('+(r.ckRaw.why||[]).join('; ')+') and is not shown: the ladder gives '+(r.shown&&r.shown.w)+' (refused '+(r.shown&&r.shown.refused)+'), the line reads "'+r.line.slice(0,110)+'"',{inLine,inCoach,coach:r.coach});}
+
+  for(const [g,mv,re] of GONE){const r=rows.find(x=>x.id===g&&x.mv===mv);if(!r){L.say(NG<Infinity,'TC-R560b '+g+' '+mv+': the ply is in the corpus walked'+(NG<Infinity?' (not walked: CT_G307_GAMES)':''));continue;}
+    L.say(!!r.raw&&r.raw.w==='W8'&&!r.raw.t&&!re.test(r.line)&&!re.test(r.coach),'TC-R560b '+g+' '+mv+': the false W6 sentence is not made at all (the ladder gives '+(r.raw&&r.raw.w)+'), and the line reads "'+r.line.slice(0,110)+'"',{raw:r.raw&&r.raw.t,coach:r.coach});}
 
   // c. the refused set is exactly the ten
   const refused=rawRung.filter(r=>!r.ckRaw.ok).map(r=>r.id+' '+r.mv+' '+r.raw.w).sort(),want=TEN.map(x=>x.join(' ')).sort();

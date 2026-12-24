@@ -1,0 +1,18 @@
+diff --git a/chess.jsx b/chess.jsx
+index d8ffb31b..c1bcfb17 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2491,5 +2491,5 @@ function moveGist(pos,mv){
+       let saved=null,work2=0;
+       if(mvVal>=3&&pc.t!=='k'&&isAttacked(pos.board,mv.fr,mv.fc,them)&&seeSq({...pos,turn:them},mv.fr,mv.fc,them)>=3
+-         &&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<1)   /* RV82: out of danger is where taking it wins nothing ('32...Rg7 moves your rook out of danger', and a bishop could take it there: the exchange lost) */
++         &&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<3)   /* RV82: out of danger is where taking it wins nothing ('32...Rg7 moves your rook out of danger', and a bishop could take it there: the exchange lost) */
+         saved={r:58,s:'gets the '+PNAME[pc.t]+' out of danger'};
+       for(let r=0;r<8&&work2<5&&!saved;r++)for(let c=0;c<8&&work2<5&&!saved;c++){
+@@ -2501,5 +2501,5 @@ function moveGist(pos,mv){
+         if(seeSq({...pos,turn:them},r,c,them)<3)continue;     // it was never actually in danger
+         if(!nb[r][c])continue;                                 // still on the board after the move
+-        if(seeSq({...g2,turn:them},r,c,them)>=1)continue;      // still in danger, so nothing was saved (RV82: it asked for 3, and '9...d6 backs up your knight on g4' was said of a knight a pawn takes for a pawn)
++        if(seeSq({...g2,turn:them},r,c,them)>=3)continue;      // still in danger, so nothing was saved (RV82: it asked for 3, and '9...d6 backs up your knight on g4' was said of a knight a pawn takes for a pawn)
+         // RV58: 'backs up' is said of a piece that has a guard more than before (rtQuiet's own count); one saved another way (its attacker taken: 16...Bxe5 with the knight on e5
+         // hitting d7, or the line blocked) is saved

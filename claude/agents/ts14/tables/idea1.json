@@ -1,0 +1,20 @@
+{
+ "n": 1,
+ "fen": "rnbq1rk1/pp3ppp/2pbpn2/8/2BPP3/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 1",
+ "goal": "js:count('b','n')+count('b','b')<4",
+ "depth": 18,
+ "max": 3,
+ "reply": {
+  "e4e5": "d6e5"
+ },
+ "words": {
+  "d6e7": ": the bishop has stepped away, and a push hits only the knight now",
+  "d6c7": ": the bishop has stepped away, and a push hits only the knight now",
+  "d6b4": ": the bishop has got away",
+  "e5d6": ": the bishop has got away, a pawn ahead",
+  "e5c7": ": the bishop has got away, a pawn ahead",
+  "e5d4": " and has won a second pawn",
+  "b7b5": " and hits your bishop",
+  "e6e5": ": now Black has a pawn in the center too"
+ }
+}

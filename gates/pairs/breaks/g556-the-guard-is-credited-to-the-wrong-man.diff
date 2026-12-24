@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 50d428bd..a913709e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4513,5 +4513,5 @@ function reviewText0(a,ctx){
+       return rtN(ctx.pos,bm,num,false)+' was mate '+(n===1?'at once':'in two');}catch(e){return '';}})();
+   const quickS=(head)=>{const l=did.find(x=>/^(?:wins|takes|trades|gives up|starts a trade|makes a new) /.test(x))||(_dbl?'is double check':_ckS)||did.find(isPP)||'';return l?[head,it(l)+', but '+quick+'.']:[head.replace(/\.$/,'')+', but '+quick+'.'];};
+-  if(!_dbl&&/^(?:Best|Excellent|Good|Great|Book)$/.test(L)){did=rtGuard(ctx,V,did);did=rtPoint(ctx,a,V,did,num,_xt);if(did.tailDone)_xt='';if(!did.length)did=rtLast(ctx,V);}   // RV82: a fork that wins, a check, a threat - said first; the mate sentences above keep the lead they found
++  if(!_dbl&&/^(?:Best|Excellent|Good|Great|Book)$/.test(L)){did=rtPoint(ctx,a,V,did,num,_xt);if(did.tailDone)_xt='';if(!did.length)did=rtLast(ctx,V);}   // RV82: a fork that wins, a check, a threat - said first; the mate sentences above keep the lead they found
+   /* RV82: '...Rb1 pins White's queen to the king, and attacks White's queen on c1' names one queen twice: the attack goes where the man attacked is the man pinned */
+   if(_mv0&&ctx.nextPos&&did.length>1){const pi=did.findIndex(x=>/^pins /.test(x)),k=pi>=0?/^pins \S+ (\w+) to /.exec(did[pi])[1]:'',ai=did.findIndex(x=>new RegExp('^attacks \\S+ '+k+' on [a-h][1-8]$').test(x));

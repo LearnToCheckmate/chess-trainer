@@ -59,6 +59,14 @@
    "mustFailIn": [
     "his phone held sideways 761x375"
    ]
+  },
+  {
+   "name": "the-name-is-cut-beside-the-clock",
+   "patch": "breaks/593-the-name-is-cut-beside-the-clock.diff",
+   "why": "the evaluation, the picture, the name, the pieces taken and the clock stand in one line again, and the name is left 10 to 41 points: Computer reads C",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820"
+   ]
   }
  ],
  "timeoutSec": 900
