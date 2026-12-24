@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f61da7ae..969410c7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9476,3 +9476,3 @@ const hitScaled=(sel,z)=>sel+' .ct-hit44::after{'+['left','right','top','bottom'
+    no tap. z: the zoom of a scaled sheet it is in (see hitScaled). */
+-const RANGE_CSS=(()=>{const knob='width:var(--rg);height:var(--rg);border:0;border-radius:50%;background:radial-gradient(circle closest-side,#fff 38%,var(--ac) 42%,var(--ac) 53%,rgba(0,0,0,0) 57%);',own='-webkit-appearance:none;appearance:none;',line='height:var(--rg);background:transparent;';
++const RANGE_CSS=(()=>{const knob='width:var(--rg);height:var(--rg);border:0;border-radius:50%;background:radial-gradient(circle closest-side,#fff 38%,var(--ac) 42%,var(--ac) 96%,rgba(0,0,0,0) 100%);',own='-webkit-appearance:none;appearance:none;',line='height:var(--rg);background:transparent;';
+   return '.ct-range{'+own+'background:transparent;border-radius:22px;-webkit-tap-highlight-color:transparent;}.ct-range::-webkit-slider-runnable-track{'+own+line+'}.ct-range::-webkit-slider-thumb{'+own+knob+'}.ct-range::-moz-range-track{'+line+'}.ct-range::-moz-range-thumb{'+knob+'}';})();

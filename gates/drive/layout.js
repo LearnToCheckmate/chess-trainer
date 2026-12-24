@@ -34,7 +34,7 @@ const STATES=[
 const KINDS=[['overlap','TC-R248a','no text or control overlaps another'],['cut','TC-R248b','no text is cut off without an ellipsis'],['spill','TC-R248c','no text or control spills out of its box or off the screen'],
   ['sideways','TC-R248d','nothing scrolls sideways'],['board','TC-R248e','the board fills the width'],['card','TC-R248f','every card is centred and fills the width']];
 const PINFILE=path.join(__dirname,'..','fixtures','177-layout-pins.json');
-const PIN_ABOUT='gates 177 and 178 (gates/drive/layout.js): the layout faults found on the tree this file was last written from; the fix list of jobs/every-screen-stays-clean-at-every-phone-width-and-text-size-2026-11-19. Key: screen state | kind | what. Value: the cells (phone WxH @ text size %) it happens in. A finding listed here is printed and counted, not red; any other finding is red. `capped` lists the cells where the height caps the board (state -> cell -> its width): there the board must be centred and at least that wide. Delete a key (or a cell) when its fault is fixed. Rewritten only by hand: CT_G177_WRITE_PINS=1 on each gate, on a trial bundle of the tree, with the diff read.';
+const PIN_ABOUT='gates 177 and 178 (gates/drive/layout.js): the layout faults found on the tree this file was last written from; the fix list of jobs/every-screen-stays-clean-at-every-phone-width-and-text-size-2026-11-19. Key: screen state | kind | what (a card that carries its own hook is named by the hook alone, without its first words). Value: the cells (phone WxH @ text size %) it happens in. A finding listed here is printed and counted, not red; any other finding is red. `capped` lists the cells where the height caps the board (state -> cell -> its width): there the board must be centred and at least that wide. The cards listed at 50 and 75 percent stand in the middle at their widest size, which is the look wanted (batch 18, 24 Dec 2026); they stay on the list so that a new one is seen. Delete a key (or a cell) when its fault is fixed. Rewritten only by hand: CT_G177_WRITE_PINS=1 on each gate, on a trial bundle of the tree, with the diff read.';
 const STRICT=process.env.CT_G177_STRICT==='1';
 const reS=process.env.CT_G177_STATES?new RegExp(process.env.CT_G177_STATES):null,reC=process.env.CT_G177_CELLS?new RegExp(process.env.CT_G177_CELLS):null;
 
@@ -81,7 +81,7 @@ function MEASURE(){
   const add=(kind,d,detail)=>out.push({kind,desc:d,detail});
   const r1=(v)=>Math.round(v*10)/10;
   // ── atoms ──
-  const texts=[],controls=[];
+  const texts=[],controls=[],cuts=[];
   {const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let tn;const byNode=[];
     while((tn=w.nextNode())){const s=tn.nodeValue;if(!s||!s.trim())continue;const p=tn.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEXTAREA)$/.test(p.tagName))continue;if(hiddenEl(p))continue;
       const rg=document.createRange();rg.selectNodeContents(tn);const lines=[];
@@ -101,7 +101,7 @@ function MEASURE(){
       const front=vis.filter(v=>inFront(N.p,v.c));if(!front.length)continue;
       stats.texts++;
       if((part>0||(gone>0&&full+part>0))&&worst){if(says(N.p,worst.by.el))stats.ellipsis++;
-        else add('cut',desc(N.p,N.s),{text:N.s.slice(0,40),linesWhole:full,linesPart:part,linesGone:gone,lostX:r1(worst.lostX||0),lostY:r1(worst.lostY||0),by:desc(worst.by.el,'')});}
+        else cuts.push({whole:part===0,last:front.reduce((a,v)=>!a||v.c.t>a.t?v.c:a,null),args:[desc(N.p,N.s),{text:N.s.slice(0,40),linesWhole:full,linesPart:part,linesGone:gone,lostX:r1(worst.lostX||0),lostY:r1(worst.lostY||0),by:desc(worst.by.el,'')}]});}   // judged below, once the controls are read (moreAt)
       for(const v of front)texts.push({el:N.p,s:N.s,l:v.c.l,t:v.c.t,r:v.c.r,b:v.c.b,ql:v.q.left,qr:v.q.right,qt:v.q.top,qb:v.q.bottom,cutX:v.c.cutX});}}
   for(const e of document.querySelectorAll('button,input,select,textarea,a[href],[role="button"]')){if(e.closest('svg'))continue;if(hiddenEl(e))continue;const q=e.getBoundingClientRect();if(q.width<2||q.height<2)continue;const c=clip(e,q,false);
     if(c.w<=1||c.h<=1||c.r<=0||c.b<=0||c.l>=vw||c.t>=vh)continue;if(!inFront(e,c))continue;stats.controls++;controls.push({el:e,l:c.l,t:c.t,r:c.r,b:c.b,ql:q.left,qr:q.right,qt:q.top,qb:q.bottom,cutX:c.cutX});}
@@ -120,10 +120,20 @@ function MEASURE(){
     const k=desc(A.el)+' x '+desc(B.el);if(seenPair.has(k))continue;seenPair.add(k);add('overlap',k,{kind:'control on control',overlap:[r1(o.x),r1(o.y)]});}
   // a control that paints nothing of its own (no fill, no border) is only as big as what it draws: its tap box may be padded out to 44px
   // over a neighbour (the icon chips in the moves panel are, on purpose), and that is not ink on ink. Such a control is read by its ink.
-  const inkOf=(e)=>{if(boxed(e))return null;let l=1e9,t=1e9,r=-1e9,b=-1e9;const add=(q)=>{if(q.width<0.5||q.height<0.5)return;l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom);};
+  // [batch 18 WB6, B5, 24 Dec 2026] A SLIDER draws its handle and a thinner line; the rest of its 44 (LY31) takes a finger over the words above and under it. Its parts are not in the page's tree, so how much
+  // of the 44 is drawn is read off the app's own rule for the handle (the last coloured stop of its circle, a share of half the box); where that cannot be read the whole box counts, as before.
+  const knob=(()=>{for(const s of document.styleSheets){let rs=null;try{rs=s.cssRules;}catch(x){}for(const r of rs||[]){if(!/::-webkit-slider-thumb/.test(r.selectorText||''))continue;const m=r.cssText.match(/var\(--ac\)\s*([\d.]+)%\s*,\s*rgba\(0,\s*0,\s*0,\s*0\)/);if(m)return +m[1]/100;}}return null;})();
+  const inkOf=(e)=>{if(boxed(e))return null;if(e.matches('input[type="range"]')){if(!knob)return null;const q=e.getBoundingClientRect(),m=(q.top+q.bottom)/2,h=q.height*knob/2;return {l:q.left,t:m-h,r:q.right,b:m+h};}let l=1e9,t=1e9,r=-1e9,b=-1e9;const add=(q)=>{if(q.width<0.5||q.height<0.5)return;l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom);};
     for(const k of e.querySelectorAll('*')){if(k.tagName==='svg'||k.tagName==='IMG'||boxed(k))add(k.getBoundingClientRect());}
     const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let tn;while((tn=w.nextNode())){if(!tn.nodeValue.trim())continue;const rg=document.createRange();rg.selectNodeContents(tn);for(const q of rg.getClientRects())add(q);}
     return r>l?{l,t,r,b}:null;};
+  // [batch 18 WB6, B5, 24 Dec 2026] A TEXT THAT GOES ON SAYS SO WITH A TAP AS WELL AS WITH DOTS: the app's 'more' at the end of the last whole line, named 'Show the whole task' (a card of Tactics, LY21) or 'Show
+  // the whole note' (a lesson's bubble, LS34, where the word is drawn over that line's end). It counts only there: on the last line that shows, at its right end, with the start of the line still read. A text
+  // cut through a line, one with no such tap, and a tap that lies on any other line stay findings.
+  const moreTaps=controls.filter(C=>/^Show the whole /.test(C.el.getAttribute('aria-label')||'')).map(C=>({el:C.el,...(inkOf(C.el)||{l:C.l,t:C.t,r:C.r,b:C.b})}));
+  const patched=(k,q,m)=>[...k.el.parentElement.children].some(e=>{if(e===k.el||!backed(e))return false;const p=e.getBoundingClientRect();return p.top<m&&p.bottom>m&&p.left<=k.r+12&&p.right>=q.r-2;});   // beside a low bubble the word stands left of the close and a plain patch covers the rest of its line
+  const moreAt=(q)=>!!q&&moreTaps.some(k=>{const m=(k.t+k.b)/2;return m>q.t&&m<q.b&&k.l>q.l+0.25*(q.r-q.l)&&(k.r>=q.r-14||patched(k,q,m));});
+  for(const x of cuts){if(x.whole&&moreAt(x.last))stats.ellipsis++;else add('cut',...x.args);}
   for(const T of texts)for(const C of controls){if(related(T.el,C.el))continue;let o=ix(T,C);if(o.x<=2||o.y<=3||o.y<=0.34*(T.b-T.t))continue;
     if(C.ink===undefined)C.ink=inkOf(C.el);if(C.ink){o=ix(T,C.ink);if(o.x<=2||o.y<=3||o.y<=0.34*(T.b-T.t))continue;}
 
@@ -131,6 +141,8 @@ function MEASURE(){
       if(o.y>=0.9*(T.b-T.t)||canScroll(T.el))continue;const k2=desc(T.el,T.s)+' x '+desc(C.el);if(seenPair.has(k2))continue;seenPair.add(k2);add('overlap',k2,{kind:'text half under a pinned control, and nothing scrolls',overlap:[r1(o.x),r1(o.y)],text:T.s.slice(0,30)});continue;}
     const h=document.elementFromPoint(Math.max(T.l,C.l)+o.x/2,Math.max(T.t,C.t)+o.y/2);const textOnTop=!!h&&related(h,T.el)&&!related(h,C.el);
     if(textOnTop&&backing(T.el,lca(T.el,C.el)))continue;   // a badge with its own face, drawn over a control
+    if(!textOnTop&&C.el.parentElement&&backing(C.el.parentElement,lca(T.el,C.el)))continue;   // [WB6] the control stands on a face of its own over the text (a puzzle's open hint over its card): the line is hidden there, not under ink - what two texts are read by above
+    if(!textOnTop&&moreTaps.some(m=>m.el===C.el)&&moreAt(T)&&!texts.some(o2=>o2.el===T.el&&o2.t>T.t+2))continue;   // the word 'more' over the end of the last line that shows
     const k=desc(T.el,T.s)+' x '+desc(C.el);if(seenPair.has(k))continue;seenPair.add(k);add('overlap',k,{kind:textOnTop?'text on a control':'text under a control',overlap:[r1(o.x),r1(o.y)],text:T.s.slice(0,30)});}
   // crowding: a text run or a pill hard against a pill that is not its own (less than 2px between them on one line)
   {const pills=[];for(const e of document.querySelectorAll('div,span,button,b,i,em,strong,label,a')){const q=e.getBoundingClientRect();if(q.width<6||q.height<8||q.width>0.6*vw||q.height>64||q.bottom<=0||q.top>=vh)continue;
@@ -146,7 +158,7 @@ function MEASURE(){
   {const cv=document.createElement('canvas').getContext('2d');
     for(const C of controls){const e=C.el,tag=e.tagName;let txt=null;if((tag==='INPUT'||tag==='TEXTAREA')&&!e.value&&e.placeholder)txt=e.placeholder;else if(tag==='SELECT'&&e.selectedOptions&&e.selectedOptions[0])txt=e.selectedOptions[0].text;
       if(!txt||(tag==='TEXTAREA'&&e.clientHeight>60))continue;const c=cs(e);cv.font=c.fontStyle+' '+c.fontWeight+' '+c.fontSize+' '+c.fontFamily;const need=cv.measureText(txt).width;
-      const room=e.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-(tag==='SELECT'?16:0);
+      const room=(tag==='INPUT'?e.offsetWidth-parseFloat(c.borderLeftWidth)-parseFloat(c.borderRightWidth):e.clientWidth)-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-(tag==='SELECT'?16:0);   // [WB6, 24 Dec 2026] an INPUT's clientWidth is its text's room already (a box of 100 with 10 and 10 of padding reads 80 in this Chromium, a textarea 100), so its padding was taken off twice
       if(need>room+2)add('cut',desc(e,txt),{text:txt.slice(0,40),needs:r1(need),room:r1(room),what:tag==='SELECT'?'the chosen option':'the placeholder'});}}
   // ── c SPILL ──
   const boxOf=(e,self)=>{for(let p=self?e:e.parentElement;p&&p.nodeType===1&&!ROOTS.has(p);p=p.parentElement){if(boxed(p)||/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(p.tagName))return p;}return null;};
@@ -160,7 +172,8 @@ function MEASURE(){
     if(isText&&A.s.replace(/[^A-Za-z]/g,'').length>=3&&bordered(bx)&&bx.getBoundingClientRect().width<0.6*vw){const c=cs(bx);const il=q.left+parseFloat(c.borderLeftWidth),ir=q.right-parseFloat(c.borderRightWidth);
       if(A.ql-il<-0.5||ir-A.qr<-0.5)add('spill',d,{tight:'the text runs into the border of its own box',left:r1(A.ql-il),right:r1(ir-A.qr),box:desc(bx,'')});}};
   for(const T of texts)spill(T,true);
-  for(const C of controls)spill(C,false);
+  for(const C of controls){if(C.ink===undefined)C.ink=inkOf(C.el);   // [WB6] a control that paints no box is read by what it draws here too: its tap place may hang over an edge that nothing of it is seen to cross
+    if(!C.ink){spill(C,false);continue;}const i={el:C.el,cutX:C.cutX,l:Math.max(C.l,C.ink.l),t:Math.max(C.t,C.ink.t),r:Math.min(C.r,C.ink.r),b:Math.min(C.b,C.ink.b)};if(i.r>i.l&&i.b>i.t)spill(i,false);}
   // ── d SIDEWAYS ──
   const de=document.documentElement,root=document.getElementById('root');
   if(de.scrollWidth>vw+1)add('sideways','the page',{scrollWidth:de.scrollWidth,vw});
@@ -180,7 +193,7 @@ function MEASURE(){
       if(/repeat\(8,/.test(e.style.gridTemplateColumns||'')||e.querySelector('div[style*="repeat(8"]'))continue;   // the board and what frames it are read by e
       const cl=clip(e,q,false);if(cl.w<=1||cl.h<=1||cl.w<q.width-1)continue;if(!inFront(e,cl))continue;cands.push({e,q});}
     const outer=cands.filter(K=>!cands.some(O=>O!==K&&O.e.contains(K.e)));const lim=Math.max(32,0.1*vw);
-    for(const K of outer){stats.cards++;const gl=K.q.left,gr=vw-K.q.right;const d=desc(K.e);
+    for(const K of outer){stats.cards++;const gl=K.q.left,gr=vw-K.q.right;const d=desc(K.e,K.e.getAttribute('data-ct')?'':undefined);   // [WB6, 24 Dec 2026] a card with its own hook is named by it, without its first words: 14 of gate 177's 18 reds that day were pinned cards whose words had changed
       if(board&&K.q.left<board.x+board.w&&K.q.right>board.x&&K.q.top<board.y+board.w&&K.q.bottom>board.y)continue;   // a panel over the board is a popup, not a card of the page
       /* #554 seat B4, the #554 suite's TC-R248f at Review move 0 (strip-row 'off centre', left 8 right 58): the side gap there is NOT empty - it is
          the why chip's slot (chess.jsx rev-why-chip, q19 C, 65bdd101), drawn visibility:hidden at the start position ('the start position has no

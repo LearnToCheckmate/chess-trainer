@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 81a86718..6cec5436 100644
+index 6dfe097..4b7e17e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18848,5 +18848,5 @@ function AppMain(){
-               {icon:'♟️',label:'Play',sub:'Computer or a friend',big:true,tint:['#22c55e','#15803d'],k:'play',fn:homeGo.play},
+@@ -22486,3 +22486,3 @@ function AppMain(){
              ].map(({icon,label,sub,fn,big,tint,pro,k})=>{
 -              const ic=(SK.icons&&SK.icons[k])||icon; const tn=(SK.tints&&SK.tints[k])||tint;
 +              const ic=icon; const tn=(SK.tints&&SK.tints[k])||tint;
                const _tf=hSide?(homePh.low?_hs(30,26):30) /* HM13: 58 of the phone's 80 - it was drawn at the 80 square's size, 52 to 59 wide in a 58 square */:_hs(42,36)*(hbig?1.3:(hLand?1.64:1)); const _ts=inkScale(ic,"'Segoe UI',system-ui,sans-serif",1.1); /* #366 y3b: ink-matched on this device */
-               return(
