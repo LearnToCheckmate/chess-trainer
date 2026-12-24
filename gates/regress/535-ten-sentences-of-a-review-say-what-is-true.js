@@ -61,7 +61,8 @@ function unit(){
   {const G=play(['e4','e5','Nf3','Nc6','Bc4','Nd4','Nxe5']);const a=(alt)=>({altEv:alt,evalAfter:-6.1,evalBefore:-6.1,altSan:'d6',altDrop:260});const head=(uc,alt)=>(/^[^.]*\./.exec(say(G,5,'Great',{uc,a:a(alt)}))||[''])[0];
     eq('d','Black 6.1 ahead, the second choice 3.5 ahead',head(null,-3.5),'The best move by far.');
     eq('d','his opponent\'s',head('w',-3.5),'Your opponent finds the best move by far.');
-    eq('d','the second choice 2.9 ahead',head(null,-2.9),'The only good move.');
+    eq('d','the second choice 2.9 ahead',head(null,-2.9),'The best move by far.');   // RE-KEYED [batch 18 RV82, the second audit's B1-10]: a second choice that is clearly better all the same is a good move too; it read 'The only good move.'
+    eq('d','the second choice 1.4 ahead',head(null,-1.4),'The only good move.');   // the lead goes with it
     eq('d','the second choice losing',head('b',3.5),'The only good move.');
     eq('d','no second choice kept (an older review)',head('w',null),'Your opponent finds the only good move.');}
   // e: Coach's take on games from a set-up position, one blunder at the second White move
@@ -89,7 +90,7 @@ function unit(){
   // k: what he could have won against what he now loses (RV51 put the loss first whatever the two were worth)
   {const g=E.fromFEN('r4rk1/1pp1p2p/p1n2pp1/3b2q1/3P1b2/2P2NBP/PPB1RPP1/RQ4K1 w - - 1 19'),G=play(['Bh4','Qh5'],g);const o=(bm)=>({base:36,uc:'w',a:{loss:430,evalBefore:0.6,evalAfter:-3.7,bestMove:E.findMoveBySAN(g,bm)},next:{bestMove:E.findMoveBySAN(G.positions[1],'Qh5')}});
     eq('k','19.Bh4 with 19.Nxg5 on the board, a queen for a knight',say(G,0,'Blunder',o('Nxg5')),'A blunder. Your knight could take their queen: 19.Nxg5.');
-    L.say(/^A blunder\. Your opponent plays the queen move \.\.\.Qh5: Bishop and queen both aim at your knight on f3/.test(say(G,0,'Blunder',o('Bxf4'))),'TC-RV74k and with only a bishop for a bishop to be had, what the move loses is said: "'+say(G,0,'Blunder',o('Bxf4'))+'"');}
+    L.say(/^A blunder\. Your opponent plays the queen move \.\.\.Qh5: a bishop and a queen now aim at your knight on f3/.test(say(G,0,'Blunder',o('Bxf4'))),'TC-RV74k and with only a bishop for a bishop to be had, what the move loses is said: "'+say(G,0,'Blunder',o('Bxf4'))+'"');}
 }
 
 // ── the screen: a review that stops, its words, and what Try again starts from; a set-up game's graph and take; a Black player's old card ───────────────────────────────────

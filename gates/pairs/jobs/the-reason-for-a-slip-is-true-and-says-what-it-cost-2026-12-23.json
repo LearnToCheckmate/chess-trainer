@@ -1,9 +1,9 @@
 {
  "job": "the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23",
- "about": "RV81 (#557, batch 18 B4; the second app audit's B1-01, B1-02, B1-05, B1-09, B1-13). Gate 555, node only: the sentence of every Inaccuracy, Mistake, Miss and Blunder of his 40 recorded games, read as his own move and as his opponent's (the three larger grades as nobody's too), each clause judged by gates/explain-truth.js slipClaims, its own reading of the board and of the recorded engine lines. NOT COVERED: the sentences on a screen, whether the reason given is the best one (the job's close asks a second reader for 60), the audit's own 31 games (not in the repository).",
+ "about": "RV81 (#557, batch 18 B4; the second app audit's B1-01, B1-02, B1-05, B1-09, B1-13). Gate 555, node only: the sentence of every Inaccuracy, Mistake, Miss and Blunder of his 40 recorded games, read as his own move and as his opponent's (the three larger grades as nobody's too), each clause judged by gates/explain-truth.js slipClaims, its own reading of the board and of the recorded engine lines. Its 28 named positions of the audit are read too, with the engine lines recorded for them. NOT COVERED: the sentences on a screen, whether the reason given is the best one (a second reader read 60 on 24 Dec 2026; what he faulted is a rule in the app now, and the last three breaks take one of those rules out each), the rest of the audit's 31 games (not in the repository).",
  "gate": "gates/regress/555-the-reason-for-a-slip-says-what-it-cost.js",
  "checks": [
-  "TC-RV81[a-k] "
+  "TC-RV81[a-l] "
  ],
  "build": "auto",
  "situations": [
@@ -46,6 +46,10 @@
   {
    "name": "every-clause-read",
    "match": "^TC-RV81k "
+  },
+  {
+   "name": "the-audits-own-positions",
+   "match": "^TC-RV81l "
   }
  ],
  "breaks": [
@@ -104,6 +108,30 @@
    "why": "the engine's answer to the reply is not looked at, so a trade reads as a piece lost (game 2, 20...Rg1+: 'Your opponent's best reply is the rook move 21.Rxg1: it takes your rook', and ...Qxg1 takes back)",
    "mustFailIn": [
     "the-best-reply"
+   ]
+  },
+  {
+   "name": "a-pin-that-stood-before-is-said",
+   "patch": "breaks/g555-a-pin-that-stood-before-is-said.diff",
+   "why": "a pin the queen on d1 made already is given as what 7.Qd2 does ('it pins your bishop to the queen', the second reader's 56)",
+   "mustFailIn": [
+    "a-miss-and-steadier"
+   ]
+  },
+  {
+   "name": "a-threat-nobody-sees-is-named",
+   "patch": "breaks/g555-a-threat-nobody-sees-is-named.diff",
+   "why": "a quiet move is named as a threat though the man it moves attacks nothing it wins ('...Qd2, threatening 49...Ka7, which wins a queen for a bishop', the second reader's 12)",
+   "mustFailIn": [
+    "threats"
+   ]
+  },
+  {
+   "name": "the-attack-is-not-said",
+   "patch": "breaks/g555-the-attack-is-not-said.diff",
+   "why": "the reply attacks a queen and the sentence names another threat ('27.Rfd1, threatening 28.Qe6 with check', the second reader's 16)",
+   "mustFailIn": [
+    "threats"
    ]
   }
  ],
