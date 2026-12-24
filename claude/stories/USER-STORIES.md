@@ -3419,6 +3419,7 @@ As a player who has just read an idea of Strategy, I play it on the board agains
 - The board, the count and every control stand where they stood while I read, at his size, on shorter phones and sideways; on a tablet the card holds the words. (TC-TS12j, TC-TS12p, TC-TS12t)
 - When I leave in the middle I find the turn as I left it. (TC-TS12o)
 - In the count box of Tactics and of Strategy the small word stands clear of the dotted line over it. (TC-TS12u)
+- Your turn is a proper button on all 18 ideas, on every device: its words on one line with room round them, 44 tall to the tap, and the lesson's words run round it, clear of it. No lesson loses a word or a line to it: on my phone and sideways each is whole as it opens. (Batch 18 B14, 24 Dec 2026: it was 34 by 30 at his size and its two lines touched its edges.) (TC-TS12v, TC-TS12h, TC-TS12t)
 ### US-R401 Seven more ideas of Strategy end with my turn
 *Added in batch 18 (#557, builder seat B14), jobs/strategy-your-turn-seven-more-ideas-2026-12-23 (TS13), on the turn US-R400 made: Kunal's answer A on question 278 at 3:49pm ET, Wed 23 Dec 2026: yes, all 18 ideas end with your turn. The seven: develop and castle early, king safety first, rooks on the seventh rank, the queen stays home early, rooks behind passed pawns, connected passed pawns, and the active king.*
 As a player who has just read one of these ideas, I play it on the board against the app, in a position where the idea wins and the plan I would try first does not.
