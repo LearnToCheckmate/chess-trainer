@@ -1,0 +1,16 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4733,10 +4733,10 @@
+    or null when it wins nothing. Held to the end of the line, as RV81 counts it (fxSure): the pieces named are still won there, and the count with them - 18...Bxb2 'lost a rook for a pawn' to a
+    bishop that is taken three moves later. first: the first thing it wins, which is the shorter to say. got0, gave0: what the move before the line took, for and against */
+-function takeLine(g,ucis,lead,me,got0,gave0,poss){const L=fxLine(g,ucis,16,lead),Z=fxLine(g,L.ucis.slice(0,fxSure(g,ucis,lead).all),16,'end'),sg=g.turn===me?1:-1,base=takeSum(got0)-takeSum(gave0),whole=Math.min(sg*L.net,sg*Z.net)+base;if(!(whole>=1))return null;
++function takeLine(g,ucis,lead,me,got0,gave0,poss){const L=fxLine(g,ucis,16,lead),Z=fxLine(g,L.ucis.slice(0,fxSure(g,ucis,lead).all),16,'end'),sg=g.turn===me?1:-1,base=takeSum(got0)-takeSum(gave0),whole=sg*L.net+base;if(!(whole>=1))return null;
+   const part=(X,n)=>{const a=got0.slice(),b=gave0.slice();for(const x of X.caps)if(x.k<n)(x.side===me?a:b).push(x.t);return takeCross(a,b);},at={};for(const x of L.caps)at[x.k]=x;
+   const [zg]=part(Z,99),big=(ts)=>ts.filter(t=>t!=='p').map(t=>t==='b'?'n':t),within=(a,b)=>{b=b.slice();return a.every(t=>{const i=b.indexOf(t);return i>=0&&b.splice(i,1);});};
+   const back=!!at[1]&&L.ucis[1].slice(2,4)===L.ucis[0].slice(2,4),t0=at[0]&&!back?takeNames(...part(L,1),poss):'';   // t0: what the line's first move takes, when it is not taken back
+   let best=null,first='';for(let k=got0.length?-1:0;k<Math.min(L.sans.length,9);k++){if((k>=0&&!at[k])||at[k+1])continue;const [got,gave]=part(L,k+1),v=takeSum(got)-takeSum(gave),t=takeNames(got,gave,poss);
+-    if(t&&v<=whole+(got.includes('q')&&!gave.length?2:1)&&within(big(got),big(zg))&&(!best||v>best.v+1)){first=first||t;best={t,v,k:t===t0?0:k};}}
++    if(t&&v<=whole+(got.includes('q')&&!gave.length?2:1)&&(!best||v>best.v+1)){first=first||t;best={t,v,k:t===t0?0:k};}}
+   return best?{...best,first}:{t:'',v:whole,k:0,first:''};}
+ /* what the slip lost: that, of the engine's line after it. The reply may be quiet (a fork takes on its second move), the same allowance rtLostQ makes. A review with no engine lines (graded by the

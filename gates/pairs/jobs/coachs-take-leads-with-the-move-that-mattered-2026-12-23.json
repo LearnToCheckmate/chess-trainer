@@ -1,0 +1,73 @@
+{
+ "job": "coachs-take-leads-with-the-move-that-mattered-2026-12-23",
+ "about": "RV85 (batch 18, B12; his pick A on question 294, 23 Dec 2026, from the second app audit's finding B1-12): Coach's take is three parts in this order - the move that mattered and what it cost, whole in the closed box's two lines (his best moment in a game he won); what his slips had in common, counted, two times or more; one thing to do that goes with it. Closed, the box shows the first part alone; \"more\" shows each part on a line of its own; a move is never parted over two lines. Gate 565's TC-RV85 lines. In node, his 40 recorded games in the order he played them and the audit's six in three voices (58 takes), and what the take would say of every other Miss, Mistake and Blunder in them: every claim is read out of the sentence's own words and held against the recorded engine lines and scores by the gate's own reading of the board, every count against what those moves' own screens say, and nine kinds of games to the letter. On screen, a pasted game and one of his own, opened from recorded numbers, at 375x761, 320x568 and his phone sideways. NOT COVERED, said rather than implied: a review graded by the built-in engine, the 31 of his games the second audit read, which are not in the repository (gates/drive/takes.js reads them where they are), and whether the advice is good coaching, which a second reader says.",
+ "gate": "gates/regress/565-coachs-take-leads-with-the-move-that-mattered.js",
+ "env": {},
+ "checks": [
+  "TC-RV85"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "in node",
+   "match": "^TC-RV85[a-i] "
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV85"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-RV85"
+  },
+  {
+   "name": "his phone sideways",
+   "match": "^w812h375 TC-RV85"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-old-order-again",
+   "patch": "breaks/565-the-old-order-again.diff",
+   "why": "what his slips had in common stands first again and the move that mattered behind it, so the two lines his phone shows stop before the move, as in finding B1-12",
+   "mustFailIn": [
+    "in node"
+   ]
+  },
+  {
+   "name": "a-count-is-one-too-many",
+   "patch": "breaks/565-a-count-is-one-too-many.diff",
+   "why": "every count is one more than there is: 'Three times you allowed a forced mate' of two",
+   "mustFailIn": [
+    "in node"
+   ]
+  },
+  {
+   "name": "one-advice-for-every-game",
+   "patch": "breaks/565-one-advice-for-every-game.diff",
+   "why": "every game of his ends with the same advice, whatever his slips had in common",
+   "mustFailIn": [
+    "in node"
+   ]
+  },
+  {
+   "name": "a-loss-is-read-to-the-first-quiet-moves",
+   "patch": "breaks/565-a-loss-is-read-to-the-first-quiet-moves.diff",
+   "why": "what a move lost is read off the engine's line only until two quiet moves, so a bishop that is taken back three moves later is not: 18...Bxb2 'lost a rook for a pawn' in a game that is still even",
+   "mustFailIn": [
+    "in node"
+   ]
+  },
+  {
+   "name": "a-move-is-parted-and-the-box-shows-every-part",
+   "patch": "breaks/565-a-move-is-parted-and-the-box-shows-every-part.diff",
+   "why": "the closed box holds all three parts and cuts them where its two lines end, and a line may end on the bishop's picture with 'xd1' on the next",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568",
+    "his phone sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

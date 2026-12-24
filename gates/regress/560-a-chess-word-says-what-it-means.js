@@ -34,7 +34,7 @@
 //  TC-LS43n Read chess notation: four tabs, 44 tall, each word whole; under Words the whole list in its order, every line word for word, the last one whole at the end of the scroll; from it Strategy opens
 //           too, and Back returns to the list where he was.
 //  TC-LS43o Strategy: a word of the lesson opens its line - in the lesson's own bubble on a phone, in a white bubble over the card on an iPad - and it goes again; the board does not move.
-//  TC-LS43p Coach's take (his phone and sideways; the page is served with one word more in its sentence, 'The pin, the toughest moment', because none of the app's own sentences holds a word of
+//  TC-LS43p Coach's take (his phone and sideways; the page is served with one word more in its sentence, '15...Nxd7 allowed a pin and mate in two' [RE-KEYED RV85: it was 'The pin, the toughest moment'], because the take of this game holds no word of
 //           the list): the word has dots, a press opens its line over the summary, and more still opens the rest.
 //  TC-LS43q nothing in a bubble that shows a line is under 12 points, cut or scrolled.
 //  TC-LS43z zero app errors.
@@ -82,8 +82,8 @@ function node(){
   const lead=LIST.filter(x=>x.card),off=lead.filter(x=>!(LEADS[x.w]&&E.STRAT[x.card-1]&&LEADS[x.w].test(E.STRAT[x.card-1].title))).map(x=>x.w+' leads to '+x.card+' '+((E.STRAT[x.card-1]||{}).title||'nothing')),un=Object.keys(LEADS).filter(n=>!lead.some(x=>x.w===n));
   const sq=(s)=>[s.charCodeAt(0)-97,+s[1]-1],long=(s)=>{const [f,r]=sq(s);return f===r||f+r===7;},fi=((LIST[at('Fianchetto')]||{}).t||'').match(/[a-h][1-8]/g)||[],ld=((LIST[at('Long diagonal')]||{}).t||'').match(/[a-h][1-8]/g)||[];
   L.say(lead.length===Object.keys(LEADS).length&&off.length===0&&un.length===0&&fi.length===4&&fi.every(long)&&ld.join(' ')==='a1 h8 h1 a8','files '+TC+'d the '+lead.length+' words Strategy explains lead to the idea of that name'+(off.length||un.length?': '+off.concat(un.map(n=>n+' LEADS NOWHERE')).join('; '):'')+'; the squares of a fianchetto ('+fi.join(', ')+') lie on the long diagonals, which are '+ld.join(', '),{off,un,fi,ld});
-  const src=require('fs').readFileSync(E.SRC_PATH,'utf8'),S='Keep testing yourself against stronger opposition.',n1=marksOf(S).length,n2=marksOf('White holds the opposition.').length;
-  L.say(src.includes(S)&&n1===0&&n2===1,'files '+TC+'e Coach\'s take: "'+S+'" '+(src.includes(S)?'is one of its sentences':'IS NO LONGER ONE OF ITS SENTENCES')+' and has '+n1+' marks (none: it is about players); "White holds the opposition." has '+n2,{n1,n2});
+  const src=require('fs').readFileSync(E.SRC_PATH,'utf8'),S='Try a stronger opponent next.',n0=marksOf(S).length,n1=marksOf('Keep testing yourself against stronger opposition.').length,n2=marksOf('White holds the opposition.').length;   /* RE-KEYED RV85 (batch 18): the take's words for a clean win; the old ones ('... against stronger opposition.') are read still, in case they come back */
+  L.say(src.includes(S)&&n0===0&&n1===0&&n2===1,'files '+TC+'e Coach\'s take: "'+S+'" '+(src.includes(S)?'is one of its sentences':'IS NO LONGER ONE OF ITS SENTENCES')+' and has '+n0+' marks, as "stronger opposition" has '+n1+' (none: it is about players); "White holds the opposition." has '+n2,{n0,n1,n2});
 }
 
 const SIZES={app:{label:'375x761+51,31',phone:true,go:(name,st)=>L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'},st||{})})))},
@@ -165,10 +165,10 @@ async function strategy(b,P,G){
 }
 async function take(G,P){
   const R=require('../drive/review');const b=await G.go('g560-take-'+G.k,R.ownStore(null,['lostB']));let swapped=0,err=null;const WORD='Pin';
-  try{await b.ctx.route(u=>/\/app\.js$/.test(u.pathname),async(route)=>{const res=await route.fetch();const t=await res.text();const n=t.replace(/The toughest moment/g,()=>{swapped++;return 'The pin, the toughest moment';});await route.fulfill({response:res,body:n});});
+  try{await b.ctx.route(u=>/\/app\.js$/.test(u.pathname),async(route)=>{const res=await route.fetch();const t=await res.text();const n=t.replace(/"allowed "/g,()=>{swapped++;return '"allowed a pin and "';});await route.fulfill({response:res,body:n});});
     await b.open();b._ctOwn=['lostB'];await R.openOwn(b,'lostB');await b.settle(500);const A={in:{ct:'sum-coach'}};const r=await pressWord(b,A,/^pin$/i);await shot(b,G.k+'-take');const q=r.o&&keep(r.o,WORD,'Coach\'s take');if(q){const x=q.bt.find(k=>/^close$/i.test(k.n))||q.bt[0];await W.press(b,(x.l+x.r)/2,(x.t+x.b)/2);}
     const s=await W.see(b,A);const had=await D.hasBtn(b,/coach.s take|^more/i);if(had)await b.tapCt('sum-coach-more',350);const m=await W.see(b,A);
-    L.say(swapped>0&&!!r.m&&!!q&&!bubOf(s,WORD)&&s.says===r.s.says&&same(s.box,r.s.box)&&(!had||m.box.h>s.box.h+5||m.says!==s.says),P+TC+'p Coach\'s take (served with "The pin, the toughest moment"): "'+(r.m?r.m.t:'NO WORD WITH DOTS')+'" opens "'+(q?q.head:'NOTHING')+'" over the summary and it closes'+(had?', and more still opens the rest':'')+' ('+swapped+' places changed in the served page)',{says:r.s.says,swapped,had});
+    L.say(swapped>0&&!!r.m&&!!q&&!bubOf(s,WORD)&&s.says===r.s.says&&same(s.box,r.s.box)&&(!had||m.box.h>s.box.h+5||m.says!==s.says),P+TC+'p Coach\'s take (served with "allowed a pin and"): "'+(r.m?r.m.t:'NO WORD WITH DOTS')+'" opens "'+(q?q.head:'NOTHING')+'" over the summary and it closes'+(had?', and more still opens the rest':'')+' ('+swapped+' places changed in the served page)',{says:r.s.says,swapped,had});
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,220);L.say(false,P+TC+'p Coach\'s take could not be read: '+err,err);}
   L.say(b.errs.length===0,P+TC+'z zero app errors in the review',b.errs.slice(0,3));await b.close();
 }
