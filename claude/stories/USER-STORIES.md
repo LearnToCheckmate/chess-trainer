@@ -3719,6 +3719,7 @@ As a player whose games are in the app, I see at every move of my openings what 
 - I come here from a row of From your games on Train your openings, at that opening, and from a card on Trouble spots, at its position. (TC-DR22f, TC-DR22k, TC-DR22s)
 - Sideways, on an iPad and on a computer the moves stand beside the board. The board never moves or changes its size, and nothing is cut. (TC-DR22l, TC-DR22m)
 - With no games and with three the page says what is so, and with 500 it is there in half a second. (TC-DR22t, TC-DR22j)
+- The page works without a connection and keeps nothing on the phone, so the next player on it finds nothing of mine there. (TC-DR22o, TC-DR22k)
 
 ### US-R382 I practice a trouble spot from my own positions
 *Added in batch 18 (#557, builder seat B13), jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23 (DR13), the second screen of the picture on question 293, answered A at 4:42pm ET on 23 Dec 2026: "find the spots, practice them, bring them back, show if it helped". The spots are US-R381; what came of the practice is US-R383.*
