@@ -40,7 +40,9 @@
 //   TC-PZ25y the head of the Puzzles card as it is painted, at 320, 360, 375, 390 and 430 wide, three sizes sideways and on an iPad, as an Apprentice, with the longest rank name and with 890 of 890: no line
 //            begins or ends with the dot, the count is whole, every word is inside the card and on no other, none is under 12 points, and the head is no taller than before.
 //   TC-PZ25z zero app errors.
-// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a run asks no engine, so there is none to choose. HOW TO RUN A PART: CT_G612_BLOCKS=n or p; CT_G612_GEOS=kunal761,se,...; CT_G612_PARTS=p,q,...
+//   TC-PZ25aa a review that ends while his clock runs (the final read of batch 18, puzzles-tactics-1: its card lay over 32 of the 64 squares and the clock went on): no card on the board while the clock runs, none
+//            over the end he reads, and it is there once he is back on Puzzles. The page itself says when the review has ended (window.__ctReview).
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a run asks no engine, so there is none to choose. HOW TO RUN A PART: CT_G612_BLOCKS=n or p; CT_G612_GEOS=kunal761,se,...; CT_G612_PARTS=p,q,...,aa
 // KNOW ITS LIMIT: which first moves are clear is a reading at depth 14 with two lines, not a proof; how fast a puzzle changes is this machine's.
 // CONTROLS: the seven breaks of gates/pairs/jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24.json were each seen red in block n, and the same block over the real code is 15 of 15:
 // CONTROL-RECORD: 30eeb60b 2026-12-24 total=15 red=2 scope=env:CT_G612_BLOCKS=n how=#557 PZ25 (batch 18, B27), gates/pairs/breaks/612-a-run-draws-from-all-of-them.diff over a copy of chess.jsx (CT_SRC), the 33 puzzles without one clear first move are drawn too - red: TC-PZ25a and k
@@ -52,9 +54,9 @@
 // CONTROL-RECORD: 30eeb60b 2026-12-24 total=15 red=1 scope=env:CT_G612_BLOCKS=n how=#557 PZ25 (batch 18, B27), gates/pairs/breaks/612-the-card-does-not-ask-its-room.diff over a copy of chess.jsx (CT_SRC), the title of the Puzzles card is laid on one line whatever its room, as it was - red: TC-PZ25m
 // (not control records) THE PAGE HALF (TC-PZ25p to z, the card's y with it) HAS NOT RUN YET, over the real code or over a break: batch 18 runs no gate in a browser before its last job is built. Its three breaks stand in the second
 // proof file of the job (...--page.json) and apply.
-const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract');
+const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract'),RV=require('../drive/review');
 const SRC_PATH=process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),SRC=(()=>{try{return fs.readFileSync(SRC_PATH,'utf8').split('\n');}catch(e){return [];}})();
-const BLOCKS=(process.env.CT_G612_BLOCKS||'n,p').split(','),GEOS=(process.env.CT_G612_GEOS||'kunal761,w375h667,se,w761h375,w820h1180').split(','),PARTS=(process.env.CT_G612_PARTS||'p,q,r,s,t,u,v,w,x,y').split(',');
+const BLOCKS=(process.env.CT_G612_BLOCKS||'n,p').split(','),GEOS=(process.env.CT_G612_GEOS||'kunal761,w375h667,se,w761h375,w820h1180').split(','),PARTS=(process.env.CT_G612_PARTS||'p,q,r,s,t,u,v,w,x,aa,y').split(',');
 const R=(()=>{try{const at=(s)=>{const i=SRC.findIndex(l=>l.startsWith(s));if(i<0)throw new Error('no line starts with '+s);return i;};
   const NAMES='PZ,RUN_PZ,RUN_MS,RUN_MISS,RUN_DAYS,RUN_STEPS,RUN_NOT,runTask,runNew,runLeft,runDo,runPick,runSeenTidy,runBestTidy,runBestOf,runEndTxt,runForm,runMissTxt,pzHeadFit,PZ_TIERS';
   return Function(SRC.slice(at('const PUZZLES=['),at('const PZ_TIERS=')+1).join('\n')+'\n'+SRC[at('let _glDay=null')]+'\n'+SRC.slice(at('const RUN_MS='),at('// PZ25: the end of the plain functions')).join('\n')+';return {'+NAMES+'};')();}catch(e){return {err:String(e.message||e)};}})();
@@ -201,6 +203,14 @@ async function page(geo){let b=null;const on=(k)=>PARTS.includes(k),read=()=>b.p
     await b.page.evaluate(()=>window.__hide(true));await b.settle(200);await b.page.evaluate(()=>window.__hide(false));await b.settle(400);const e=await read();ok(e.over==='gone'&&e.task==='You left the app'&&e.head==='1 solved','TC-PZ25u the second time the run is over: "'+e.task+'", "'+e.head+'"',{over:e.over});await close('the background');}
    if(on('x')){m=await launch({ct_run3:{n:1,d:'2026-12-20'}},5);await b.tapCt('pz-three',700);await play();await play();await b.tapCt('pz-back',700);const e=await read();ok(m.tiles[2]&&m.tiles[2].t==='3 minutes best 1'&&e.tiles.length===3&&e.tiles[2].t==='3 minutes best 2'&&!e.box&&!e.board&&e.best.n===2,'TC-PZ25x left by the arrow the run is over, the two he solved are his best now, and the tile says "'+(e.tiles[2]||{}).t+'"',{was:(m.tiles[2]||{}).t});
     await b.tapCt('pz-freeplay',800);const f=await read();ok(!f.box&&!!f.board&&f.title==='Puzzles'&&f.help.includes('pz-hint'),'TC-PZ25x and Free play is Puzzles again, with its hint and no clock',{title:f.title,help:f.help});await close('left by the arrow');}
+   if(on('aa')){b=await L.launch(L.geoOpts(Object.assign({geo},SIZES[geo],{name:'g612-aa-'+geo,store:{ct_pool:'1',ct_demodone:'1',ct_bril_reset_v1:'1'}})));   // the page's own clock: a real review runs beside the run
+    const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){if(await b.page.evaluate(f))return true;await b.page.waitForTimeout(100);}return false;},card=()=>b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-ready"]')),done=()=>b.page.evaluate(()=>!!window.__ctReview);
+    await b.open();await RV.seed(b,RV.SEED);await b.open();await b.tile('Review');await b.settle(500);await b.page.locator('[data-ct="game-row"]').nth(1).click();const began=await until(()=>!!document.querySelector('[data-ct="ana-wait"]'),12000);
+    await b.home();await b.tile('Puzzles');await b.settle(300);await b.tapCt('pz-three',500);await play();const s=await read(),early=await done();
+    const ended=await until(()=>!!window.__ctReview,75000);await b.settle(900);const c1=await card(),x=await read();await b.tapCt('run-stop',900);const c2=await card(),e=await read();await b.shot('557-pz25-review-ended-'+geo);
+    ok(began&&!early&&ended&&s.n==='1'&&!x.over&&x.clock<s.clock,'TC-PZ25aa DENOMINATOR a review was running when he made his first move, and it ended while the clock ran ('+s.clock+', then '+x.clock+')',{began,early,ended,n:s.n,over:x.over});
+    ok(ended&&!c1&&!c2&&e.over==='stop'&&!!e.pop,'TC-PZ25aa its card is not on the board while the clock runs, nor over the end he reads ("'+e.head+'")',{'while the clock runs':c1,'over the end':c2,over:e.over});
+    await b.tapCt('pz-back',500);const back=await until(()=>!!document.querySelector('[data-ct="rev-ready"]'),4000),z=await read();ok(ended&&back&&!z.box,'TC-PZ25aa and it is there when he is back on Puzzles',{back});await close('a review that ends while the clock runs');}
   }catch(e){L.say(false,geo+': TC-PZ25r could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220));if(b)await b.close().catch(()=>{});b=null;}}
 
 // ═══ y: THE HEAD OF THE PUZZLES CARD AS IT IS PAINTED, each word by its own box, the window made as wide as each phone he named. TALL: how tall it was at each size before, by state (measured)

@@ -5,10 +5,10 @@
  "env": {
   "CT_G612_BLOCKS": "p",
   "CT_G612_GEOS": "kunal761,se",
-  "CT_G612_PARTS": "q,r,u"
+  "CT_G612_PARTS": "q,r,u,aa"
  },
  "checks": [
-  "^(kunal761|se): TC-PZ25[qruz] "
+  "^(kunal761|se): TC-PZ25([qruz]|aa) "
  ],
  "build": "auto",
  "situations": [
@@ -23,6 +23,10 @@
   {
    "name": "the background",
    "match": "^(kunal761|se): TC-PZ25u "
+  },
+  {
+   "name": "a review that ends while the clock runs",
+   "match": "^(kunal761|se): TC-PZ25aa "
   }
  ],
  "breaks": [
@@ -48,6 +52,14 @@
    "why": "leaving the app does not stop the clock, and nothing is offered when he is back",
    "mustFailIn": [
     "the background"
+   ]
+  },
+  {
+   "name": "a-review-that-ends-lies-over-the-run",
+   "patch": "breaks/612-a-review-that-ends-lies-over-the-run.diff",
+   "why": "the review-ready card asks for no clock of a run, so it lies over the middle of the board while the three minutes go on, and over the end he reads (puzzles-tactics-1)",
+   "mustFailIn": [
+    "a review that ends while the clock runs"
    ]
   }
  ],
