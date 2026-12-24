@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 177eb833..a1d9cbda 100644
+index c6e05288..08a881d9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6880,3 +6880,3 @@ function gamesPlayed(rows,openings){const B={},O={};let n=0;const none=()=>({gam
+@@ -6926,3 +6926,3 @@ function gamesPlayed(rows,openings){const B={},O={};let n=0;const none=()=>({gam
    for(const r of rows||[]){if(!r||!r.sans.length)continue;n++;const b=r.side+'|'+gamesFirst(r.sans[0]);add(B[b]||(B[b]=none()),r);
 -    const l=gameLesson(r,openings),k=l&&r.side+'|'+l.name;if(l)add(O[k]||(O[k]={name:l.name,side:r.side,...none()}),r);}
 +    const l=gameLesson(r,openings),k=l&&l.name;if(l)add(O[k]||(O[k]={name:l.name,side:r.side,...none()}),r);}
