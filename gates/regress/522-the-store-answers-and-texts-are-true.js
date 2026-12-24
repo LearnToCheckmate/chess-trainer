@@ -17,7 +17,7 @@
 //  TC-WB11e the stores' rules for such texts;  TC-WB11f short sentences;  TC-WB11g the page is current;  TC-WB11i the line over each picture for the stores.
 // THE PAGES AS DRAWN: TC-WB9m whole, nothing sideways, no letters under 13;  TC-WB9n contrast;  TC-WB9o each button takes a tap of 44;  TC-WB9p Copy puts exactly that text on the clipboard;
 //  TC-WB9q each picture for the reviewers is there, in its part;  TC-WB9r no page error.
-// THE APP: TC-WB11h each claim of the texts is on the screen it names, signed out;  TC-WB9l the four things the reviewers' notes say work without an account do, with the game from the notes, and
+// THE APP: TC-WB11h each claim of the texts is on the screen it names, signed out;  TC-WB9l the five things the reviewers' notes say work without an account do, with the game from the notes, and
 //  TC-WB9s what the notes say needs one asks for it.
 // CT_G522_ONLY=table,pages,claims,notes runs some of it, CT_G522_GEOS=<names> some sizes of the pages - a subset is never a push gate.
 // CONTROL-RECORD: e44c07a8 2026-12-24 total=20 red=3 scope=blocks:table how=the break 522-an-old-number-in-the-text on e44c07a8's tree, CT_G522_ONLY=table (the text says 150 lessons, the app has 166): TC-WB11c and TC-WB11g red; TC-WB9k is red there and on the real tree alike (19 of 20) until the seven pictures of the reviewers' page are drawn
@@ -66,8 +66,10 @@ L.run(async()=>{
     await step('4','a game against the computer starts, and Pass & Play starts',async()=>{await P.states['cpu-m0'](b);const a=await b.board();await P.states['pp-m0'](b);const c=await b.board();return {ok:!!a&&!!c,cpu:a&&a.w,pass:c&&c.w};});
     const asks=[];for(const [tile,want] of [['Friends$','Sign in to add friends'],['[Nn]earby$','Sign in to play nearby'],['Tournaments$','Sign in to join tournaments']]){await P.states['setup'](b);await press(b,tile,600);const t=await b.page.evaluate(SEE,{words:[want]});asks.push([tile,want,t.length===0]);await press(b,'^(Not now|Close|Cancel)$',300);}
     L.say(asks.length===3&&asks.every(x=>x[2]),'TC-WB9s what the notes say needs an account asks for it, in words: '+asks.map(x=>x[1]).join(', '),asks);
-    // batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23): the notes tell a reviewer that reading a board from a photo is the developer's own account's alone and
-    // that they will not see it; so New game, as a reviewer finds it, has no scan button and no word of one (it had 'Scan with camera', which asked for a sign-in). Gate 569 holds the rest.
-    await P.states['setup'](b);const sc=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="setup-sheet"]');return {up:!!s&&!!s.querySelector('[data-ct="setup-start"]'),cam:!!document.querySelector('[data-ct="scan-camera"],[data-ct="scan-upload"]'),words:/Scan with camera|Upload a photo/.test(s?s.innerText:'')};});
-    L.say(sc.up&&!sc.cam&&!sc.words,'TC-WB9s and what the notes say a reviewer will not see is not there: New game has no scan button',sc);L.say(b.errs.length===0,'TC-WB9r the notes: no page error on the way',b.errs.slice(0,3));await b.close();}
+    // batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23): the notes' fifth step, signed out: a picture of a board is read on the device and set up. (Since SC4 they had said that a
+    // reviewer would not see this part.) Gate 580 holds the reading itself.
+    await step('5','Upload a photo reads a board from a picture, on the device, with no account',async()=>{const CAM=require('../drive/boardcam'),SC=require('../drive/scan'),MID='r1bq1rk1/pp2bppp/2n1pn2/3p4/2PP4/2N2N2/PP2BPPP/R1BQ1RK1';await P.states['setup'](b);await b.settle(300);
+      const words=await b.page.evaluate(()=>['Scan with camera','Upload a photo'].filter(w=>[...document.querySelectorAll('[data-ct="setup-sheet"] button')].some(x=>(x.innerText||'').includes(w))));const pic=await CAM.take(b,{kind:'shot',fen:MID});await CAM.feed(b,pic);const f=await CAM.found(b,20000);const rd=f&&f.find?await CAM.read(b):null,c=rd&&rd.to==='check'?await SC.check(b):null;
+      const asked=await b.page.evaluate(()=>/Sign in to /.test(document.body.innerText));return {ok:words.length===2&&!!c&&c.placement===MID&&!asked,words,placement:c&&c.placement,said:f&&f.said};});
+    L.say(b.errs.length===0,'TC-WB9r the notes: no page error on the way',b.errs.slice(0,3));await b.close();}
 },'522-the-store-answers-and-texts-are-true');

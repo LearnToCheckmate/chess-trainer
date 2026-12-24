@@ -15,11 +15,13 @@
 //            deployed bridge uses), answered "Black moves next" and "I am White", then Play. The computer moves first, as Black. The move list,
 //            found by what it says (the MOVES panel's text, not a hook this build added), reads "1... <its move>" - the defect wrote "1. <move>",
 //            a White number in front of a Black move. PRESENCE FIRST: the panel shows exactly one move before the number is read.
-//   TC-PL8-c (browser) THE RECORDING'S GAME, BY THE PLAYER'S ROUTE [batch 18 QA13, jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-
-//            2026-10-01; before QA47 flushes the gallery's cards]: the board scan of the recording's own position
-//            ('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', a game set up at move 3), answered "White moves next" and
-//            "I am White", then Analyze (the one-device game: both sides are his to move), then Bc4 and Nf6 moved on the board: the move list
-//            reads "3. Bc4 Nf6", never "1. Bc4", and the "Last moves" log (role log) reads 3. and 3... in front of the two moves.
+//   TC-PL8-c (browser) THE RECORDING'S GAME [batch 18 QA13, jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-2026-10-01; before
+//            QA47 flushes the gallery's cards]: a Pass and Play game from the recording's own position
+//            ('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', a game set up at move 3), then Bc4 and Nf6 moved on the
+//            board: the move list reads "3. Bc4 Nf6", never "1. Bc4", and the "Last moves" log (role log) reads 3. and 3... in front of the two
+//            moves. RE-KEYED batch 18 SC5: it was entered through the board scan, whose doubled answer carried the move's number; no picture can say
+//            it (nor did the server's real answer), so the game is the one the app keeps of an unfinished game (gates/drive/kept.js from), opened by
+//            Home's row, and a scan of the same position is held to what is true of it: its first move is number 1.
 //            This was b.card('PLY',0) waited to its step PLY-3 (_autogame Bc4 Nf6 from the same position, against the dev-only 'demo'
 //            opponent). Same position, same two moves, the same three assertions and the same strings; only the way in moved. Measured on one
 //            bundle (trial e85e7579f56f): both routes read the list "3. Bc4 Nf6" and the log "3.Bc43…Nf6".
@@ -66,14 +68,15 @@ L.run(async()=>{
    L.say(/^1\.\.\.\s*\S+$/.test(mv||''),'TC-PL8-b the move list numbers Black\'s first move "1... '+(toks[0]||'?')+'", not "1. '+(toks[0]||'?')+'" ('+JSON.stringify(mv)+')',mv);
    L.say(/^1…\s*\S+$/.test(lg||''),'TC-PL8-b the "Last moves" log reads the same ("1… '+(toks[0]||'?')+'"; '+JSON.stringify(lg)+')',lg);
    await b.close();}
-  // ── TC-PL8-c: the recording's game (set up at move 3, Bc4 Nf6), by the scan's Analyze route ──
-  {const b=await L.launch({geo:'kunal761',name:'g371-ply3',store:{ct_pool:'3'}});await b.open();
+  // ── TC-PL8-c: the recording's game (set up at move 3, Bc4 Nf6), kept by the app and opened from Home; and the same position from a photo, which starts at 1 ──
+  for(const way of ['kept','photo']){const K=require('../drive/kept'),kept=way==='kept';const b=await L.launch({geo:'kunal761',name:'g371-ply3-'+way,store:kept?{ct_pool:'3',[K.KEY]:K.from(SETUP3,{opp:'human',bot:null})}:{ct_pool:'3'}});await b.open();
    let err=null,mv=null,lg=null,st=null;
-   try{st=await SC.through(b,{fen:SETUP3,turn:'w',side:'w',kind:'Analyze'});
+   try{if(kept){await K.tapRow(b,700);st='ok';}else st=await SC.through(b,{fen:SETUP3,turn:'w',side:'w',kind:'Analyze'});
      if(st==='ok'){await b.move('f1','c4',400);await b.move('g8','f6',400);
        for(let i=0;i<40;i++){await openMoves(b);const m=await movesText(b);if(m&&/Nf6/.test(m))break;await b.page.waitForTimeout(250);}
        await b.page.waitForTimeout(400);mv=await movesText(b);lg=await logText(b);}}catch(e){err=String(e.message||e).slice(0,160);}
-   L.say(!err&&/Bc4/.test(mv||'')&&/Nf6/.test(mv||''),'TC-PL8-c PRECONDITION the scanned game (set up at move 3, both sides his) shows Bc4 and Nf6 in the move list ('+JSON.stringify(mv)+')',{err,st,mv});
+   L.say(!err&&/Bc4/.test(mv||'')&&/Nf6/.test(mv||''),'TC-PL8-c PRECONDITION '+(kept?'the kept game (set up at move 3, both sides his)':'the same position from a photo, Analyze')+' shows Bc4 and Nf6 in the move list ('+JSON.stringify(mv)+')',{err,st,mv});
+   if(!kept){L.say(/^1\.\s*Bc4\s+Nf6$/.test(mv||'')&&/^1\.\s*Bc4\s*1…\s*Nf6$/.test(lg||''),'TC-PL8-c a photo cannot say the move\'s number, so there the list and the log start at 1 ('+JSON.stringify(mv)+', '+JSON.stringify(lg)+')',{mv,lg});L.say(b.errs.length===0,'TC-PL8-c zero app errors (from a photo)',b.errs.slice(0,3));await b.close();continue;}
    L.say(/^3\.\s*Bc4\s+Nf6$/.test(mv||'')&&!/(^|\s)1\.\s*Bc4/.test(mv||''),'TC-PL8-c the move list reads "3. Bc4 Nf6", numbered from the set-up position\'s move 3 ('+JSON.stringify(mv)+')',mv);
    L.say(/^3\.\s*Bc4\s*3…\s*Nf6$/.test(lg||''),'TC-PL8-c the "Last moves" log reads "3. Bc4 3… Nf6" ('+JSON.stringify(lg)+')',lg);
    L.say(b.errs.length===0,'TC-PL8-c zero app errors',b.errs.slice(0,3));

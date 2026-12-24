@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7401,7 +7401,7 @@
+    anything, or the time of the one that did is not known; null where the engine gave no answer.
+    IT ASKS FOR THE POSITION AFTER A MOVE ONLY WHERE THAT MOVE CAN STILL BE THE DEAREST: he cannot lose more than he has, and where he had less left than the dearest one so far has cost, it is none. AND NO
+    MOVE IS NAMED ON A LIGHT NUMBER: that position and the one after it are looked at deeper (ask's third word, as wholeRead does); where another move is dearer then, it is that one's turn. */
+-async function fastRead(R,side,T,ask){const P=R.positions,U=new Map(),C=new Map(),got={},did=(i)=>_mvUci(R.plies[i].move),own=R.plies.map((x,i)=>i).filter(i=>P[i].turn===side&&getLegal(P[i]).length>1);
++async function fastRead(R,side,T,ask){const P=R.positions,U=new Map(),C=new Map(),got={},did=(i)=>_mvUci(R.plies[i].move),own=R.plies.map((x,i)=>i).filter(i=>P[i].turn===side);
+   const at=async(i,deep)=>{if(got[i]&&(got[i].deep||!deep))return got[i];const g=P[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i,!!deep);if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return got[i]={cp:v.cp,best:v.best||'',deep:!!deep};};
+   const most=async(i)=>U.set(i,winPct(side==='w'?(await at(i)).cp:-(await at(i)).cp)),cost=async(i)=>C.set(i,(await at(i)).best===did(i)?0:winDrop((await at(i)).cp,(await at(i+1)).cp,side)),top=()=>own.reduce((b,i)=>C.has(i)&&(b<0||C.get(i)>C.get(b))?i:b,-1);
+   try{for(const i of own)await most(i);const fell=(i)=>U.get(i)-(U.has(i+2)?U.get(i+2):0);

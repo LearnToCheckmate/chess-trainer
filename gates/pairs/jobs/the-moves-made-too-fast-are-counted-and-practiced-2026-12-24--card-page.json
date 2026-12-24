@@ -1,0 +1,46 @@
+{
+ "job": "the-moves-made-too-fast-are-counted-and-practiced-2026-12-24",
+ "about": "DR20 (#557, batch 18 B22), THE CARD Moves made too fast on the page Trouble spots, in a browser, over the made-up players of gates/drive/fast-games.js and gates/drive/whole-games.js: its place after his spots and before the level endings, its words, its place kept while lost games are still being read, the list behind its number and a game that opens on the move. The rules and the words are in --card.json. Neither break has been seen red yet: no test ran in a browser before the last job of the batch was built.",
+ "gate": "gates/regress/616-moves-made-too-fast-are-counted-and-practiced.js",
+ "env": {
+  "CT_G616_ONLY": "page",
+  "CT_G616_PARTS": "r",
+  "CT_G616_GEOS": "kunal761,se"
+ },
+ "checks": [
+  "^TC-DR20r "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^TC-DR20r kunal761 "
+  },
+  {
+   "name": "a small phone",
+   "match": "^TC-DR20r se "
+  },
+  {
+   "name": "while games are being read",
+   "match": "^TC-DR20r (?!kunal761|se )"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-endings-stand-before-it",
+   "patch": "breaks/616-card-the-endings-stand-before-it.diff",
+   "why": "the level endings stand over the card, not under it",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "its-place-is-not-kept",
+   "patch": "breaks/616-card-its-place-is-not-kept.diff",
+   "why": "until five lost games are read there is nothing in its place, so the level endings move down when it comes",
+   "mustFailIn": [
+    "while games are being read"
+   ]
+  }
+ ]
+}

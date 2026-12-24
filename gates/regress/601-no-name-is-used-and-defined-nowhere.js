@@ -20,10 +20,11 @@ const ROOT=path.join(__dirname,'..','..'),SRC=path.resolve(process.env.CT_SRC||p
 const list=(s)=>s.trim().split(/\s+/);
 const LANGUAGE=list(`Array ArrayBuffer BigInt Boolean DataView Date Error Float32Array Float64Array Function Infinity Int8Array Int16Array Int32Array Intl JSON Map Math NaN Number Object Promise Proxy RangeError Reflect
   RegExp Set String Symbol SyntaxError TypeError Uint8Array Uint8ClampedArray Uint16Array Uint32Array WeakMap WeakSet decodeURIComponent encodeURIComponent decodeURI encodeURI globalThis isFinite isNaN parseFloat parseInt undefined`);
-const BROWSER=list(`AbortController Blob CSS CustomEvent DOMParser Event File FileReader FormData Image IntersectionObserver MessageChannel MutationObserver NodeFilter Notification RTCIceCandidate RTCPeerConnection
-  RTCSessionDescription Request ResizeObserver Response Storage TextDecoder TextEncoder URL URLSearchParams WebAssembly Worker XMLSerializer atob btoa caches cancelAnimationFrame clearInterval clearTimeout console crypto
+const BROWSER=list(`AbortController Blob CSS CustomEvent DOMParser Event File FileReader FormData Image IntersectionObserver MessageChannel MouseEvent MutationObserver NodeFilter Notification PointerEvent RTCIceCandidate RTCPeerConnection
+  RTCSessionDescription Request ResizeObserver Response Storage StorageEvent TextDecoder TextEncoder URL URLSearchParams WebAssembly Worker XMLSerializer atob btoa caches cancelAnimationFrame clearInterval clearTimeout console crypto
   devicePixelRatio document fetch getComputedStyle history indexedDB innerHeight innerWidth localStorage location matchMedia navigator performance queueMicrotask requestAnimationFrame screen self sessionStorage setInterval
   setTimeout structuredClone window`);
+// MouseEvent, PointerEvent and StorageEvent [QA47]: the preview gallery's own taps and writes. Safari on the iPhone has PointerEvent since iOS 13 and the other two for much longer.
 // NOT in the list on purpose: name, status, event, open, close, top, parent, length, origin, stop, find, print, focus, scroll and the like. The browser has them too, but they are what a forgotten variable is called: the
 // app writes window.open or location.origin where it means the browser's.
 const ONLY={'chess.jsx':{__BUILD__:'the build\'s own stamp, put in by gates/build.sh'},   // a name that stands in one file only, with its reason

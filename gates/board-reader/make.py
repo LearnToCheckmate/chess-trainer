@@ -253,6 +253,8 @@ def _from_shape(S, white, rng, st):
         band = np.clip(S - core, 0, 1)
         L = st['wfill'] * (1 - band) + st['wedge'] * band
         return L.astype(np.float32), S
+    if st['bdark'] is not None:
+        band = np.clip(S - _minf(S, st['edge']), 0, 1); return (st['bfill'] * (1 - band) + st['bdark'] * band).astype(np.float32), S
     if st['bedge'] > 0:
         A = _maxf(S, st['bedge']); band = np.clip(A - S, 0, 1)
         L = st['bfill'] * (1 - band) + st['bedgec'] * band
@@ -301,9 +303,11 @@ def styled(ps, rng, plain=False):
     # White's edge is dark in most sets; one look in five has a pale edge or none (a flat set: White is a light shape, no more)
     wedge = float(rng.uniform(0.0, 0.28)) if rng.random() < 0.8 else wfill - float(rng.uniform(0.0, 0.3))
     st = dict(edge=int(rng.integers(2, 6)), wfill=wfill, wedge=wedge,
-              bfill=float(rng.uniform(0.02, 0.30)) if rng.random() < 0.85 else float(rng.uniform(0.28, 0.42)), bedge=int(rng.integers(1, 3)) if rng.random() < 0.3 else 0, bedgec=float(rng.uniform(0.7, 1.0)),
+              bfill=float(rng.uniform(0.02, 0.30)) if rng.random() < 0.85 else float(rng.uniform(0.28, 0.42)), bdark=None, bedge=int(rng.integers(1, 3)) if rng.random() < 0.3 else 0, bedgec=float(rng.uniform(0.7, 1.0)),
               grad=float(rng.uniform(-0.4, 0.4)), gdir=float(rng.uniform(0, 2 * math.pi)), spec=float(rng.uniform(0.05, 0.3)) if rng.random() < 0.5 else 0.0,
               sx=float(rng.uniform(-0.25, 0.1)), sy=float(rng.uniform(-0.3, 0.0)))
+    # ONE BLACK IN TWELVE IS A MIDDLE GREY WITH A DARK OUTLINE, as some makers draw it; its White is then a light one
+    if rng.random() < 0.08: st.update(bfill=float(rng.uniform(0.34, 0.58)), bdark=float(rng.uniform(0.0, 0.14)), bedge=0, wfill=max(st['wfill'], 0.88))
     out = {}
     if ps.kind == 'drawn' or (ps.peers and not plain and rng.random() < 0.35):
         d = draw.shapes(rng) if ps.kind == 'drawn' else _between(ps, rng); lb = float(rng.uniform(0.45, 1.0)) if rng.random() < 0.6 else None    # Black's inner lines are light, or it has none
@@ -321,6 +325,7 @@ def styled(ps, rng, plain=False):
             elif mode == 'tone':      # the maker's drawing, its greys moved: a cream or grey White, a dark-grey Black with lighter lines
                 if white: L2 = st['wedge'] + (st['wfill'] - st['wedge']) * L
                 else: L2 = st['bfill'] + (st['bedgec'] - st['bfill']) * L
+                if not white and st['bdark'] is not None: band = np.clip(A - _minf(A, st['edge']), 0, 1); L2 = L2 * (1 - band) + st['bdark'] * band
                 L2, A2 = L2.astype(np.float32), A
             else:
                 L2, A2 = L, A

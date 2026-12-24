@@ -1,0 +1,64 @@
+{
+ "job": "the-moves-made-too-fast-are-counted-and-practiced-2026-12-24",
+ "about": "DR20 (#557, batch 18; his yes of 1:18pm ET on 24 Dec 2026 to the picture on question 318), POINT (2), the card Moves made too fast on Trouble spots (B22; the times, Review and the practice are B30's, in the job's first file). Gate 616's lines j to m run the app's own functions in node over the made-up games of gates/drive/fast-games.js: the move that cost a lost game most, by the winning chances it lost, never a forced one, never named before it was looked at deeper; the count and the two middle values over the lost games that have times; when the card stands and what it says. The page lines (r and s) are in --card-page.json.",
+ "gate": "gates/regress/616-moves-made-too-fast-are-counted-and-practiced.js",
+ "env": {
+  "CT_G616_ONLY": "node"
+ },
+ "checks": [
+  "^TC-DR20[j-m] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (the move that cost the game)",
+   "match": "^TC-DR20[jk] "
+  },
+  {
+   "name": "node (the count and the words)",
+   "match": "^TC-DR20[lm] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-dearest-move-is-the-one-that-lost-most-pawns",
+   "patch": "breaks/616-card-the-dearest-move-is-the-one-that-lost-most-pawns.diff",
+   "why": "the move that cost a game most is found by pawns: from ten ahead to five stands before the move that turned the game",
+   "mustFailIn": [
+    "node (the move that cost the game)"
+   ]
+  },
+  {
+   "name": "a-forced-move-is-blamed",
+   "patch": "breaks/616-card-a-forced-move-is-blamed.diff",
+   "why": "the only legal move there was is named as the one that cost the game",
+   "mustFailIn": [
+    "node (the move that cost the game)"
+   ]
+  },
+  {
+   "name": "the-move-is-named-on-a-light-number",
+   "patch": "breaks/616-card-the-move-is-named-on-a-light-number.diff",
+   "why": "the move is named on the light search alone, though a deeper look says it cost next to nothing",
+   "mustFailIn": [
+    "node (the move that cost the game)"
+   ]
+  },
+  {
+   "name": "games-he-did-not-lose-are-counted",
+   "patch": "breaks/616-card-games-he-did-not-lose-are-counted.diff",
+   "why": "games he won or drew are asked about and counted among the lost ones",
+   "mustFailIn": [
+    "node (the count and the words)"
+   ]
+  },
+  {
+   "name": "half-a-minute-is-rounded-away",
+   "patch": "breaks/616-card-half-a-minute-is-rounded-away.diff",
+   "why": "the time left is cut to whole minutes: 2 and a half minutes read as 2, 45 seconds under 5 minutes as 4",
+   "mustFailIn": [
+    "node (the count and the words)"
+   ]
+  }
+ ]
+}

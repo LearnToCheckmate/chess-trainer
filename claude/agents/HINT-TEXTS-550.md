@@ -4,7 +4,7 @@ For Kunal's look before the landing (run-answers build__1794388896663-a37: "post
 
 ## 1. The mistakes drill, ten of your own cards
 
-Your first Mistake or Blunder (by win chance, item 20) in each of the first ten of your 194 reviewed games (docs/chesscom-reviewed-games-kunal2023-since-2026-09-01); best move from the app's Stockfish at depth 16.
+Your first Mistake or Blunder (by win chance, item 20) in each of the first ten of your 194 reviewed games (docs/chesscom-reviewed-games-<his account>-since-2026-09-01); best move from the app's Stockfish at depth 16.
 
 **1. You played Bxh3; best was Nf6.** `2kr1bnr/pppq1ppp/2npb3/4p3/4P3/2NP1N1P/PPP1BPP1/R1BQ1RK1 b - - 0 1`
 - Hint, old: No tactic to spot here — look for the move that improves your worst piece.

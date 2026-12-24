@@ -415,9 +415,9 @@
      "id": "review-sentences-name-what-the-moves-do-2026-11-12"
     }
    ],
-   "look": "Desk 208: the why sheet at 7.Re1 in his game against rodelguadalupe (ply 13 of 27, him White): the line card sentence cut (RV39 more tap), the slip sentence names whose move/what it does/Nbd2 (RV32), the explanation names the real threat ...e4 not 8.Nxe5 (RV7)",
+   "look": "Desk 208: the why sheet at 7.Re1 in his game against louddarkstone8 (ply 13 of 27, him White): the line card sentence cut (RV39 more tap), the slip sentence names whose move/what it does/Nbd2 (RV32), the explanation names the real threat ...e4 not 8.Nxe5 (RV7)",
    "orientation": "upright",
-   "state": "Review of Kunal2023 vs rodelguadalupe (chess.com game in his list; find by opponent name like KEV/LNG find by id), ply 13, grade sheet opened by the why chip; the line card before and after its more tap. Fixture position: gate 133 F1 = FEN r2qkb1r/1pp2ppp/p1n1pn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq - 0 7, move 7.Re1 (Inaccuracy, reply e5, best Nbd2)",
+   "state": "Review of Kunal vs louddarkstone8 (chess.com game in his list; find by opponent name like KEV/LNG find by id), ply 13, grade sheet opened by the why chip; the line card before and after its more tap. Fixture position: gate 133 F1 = FEN r2qkb1r/1pp2ppp/p1n1pn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq - 0 7, move 7.Re1 (Inaccuracy, reply e5, best Nbd2)",
    "existingCard": null,
    "ownTap": false,
    "recorded": null,
@@ -648,12 +648,12 @@
     },
     {
      "code": "RV22",
-     "id": "reconcile-kevitsch-review-vs-chesscom"
+     "id": "reconcile-flatlake-review-vs-chesscom"
     }
    ],
-   "look": "Review beside chess.com's: our Best/Excellent boundary and the Kunal2023 v Kevitsch numbers",
+   "look": "Review beside chess.com's: our Best/Excellent boundary and the Kunal v FlatLake numbers",
    "orientation": "upright",
-   "state": "the Kevitsch game (chess.com 184179360928) reviewed, summary",
+   "state": "the FlatLake game (chess.com 184179360928) reviewed, summary",
    "existingCard": "SC card 15 KEV (QA35 gives it its own game)",
    "ownTap": false,
    "recorded": null,
@@ -1810,13 +1810,13 @@
   },
   {
    "id": "KEV",
-   "c": "Your game against Kevitsch: our review beside chess.com's",
-   "l": "15 · KEV · Your game against Kevitsch: our review beside chess.com's",
+   "c": "Your game against FlatLake: our review beside chess.com's",
+   "l": "15 · KEV · Your game against FlatLake: our review beside chess.com's",
    "steps": [
     {
      "id": "KEV-1",
      "at": 1500,
-     "caption": "Your game against Kevitsch opens from your list and is analyzed",
+     "caption": "Your game against FlatLake opens from your list and is analyzed",
      "recordedVerdict": null
     },
     {
