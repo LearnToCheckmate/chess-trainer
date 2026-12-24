@@ -2599,6 +2599,35 @@ function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)|
   const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));if(!x||Math.abs(rk[0].v-x.v)>50)return false;if(rk[0]===x)return true;
   const mx=g2.turn==='w',deep=(m)=>minimax(makeFast(g2,m),2,-Infinity,Infinity,!mx);return (deep(rk[0].m)-deep(c))*(mx?1:-1)<=50;   // another move looks better: the two are read a move deeper ('hangs the knight (Qxd7)' where g5+ wins the queen)
   }catch(e){return true;}}
+/* batch 18, the final read (puzzles-tactics-2): WHAT HE WINS BACK AT ONCE IS OFF THE LOSS, ON WHATEVER SQUARE IT STANDS. The loss was counted on one square: 'Bxa6 hangs the bishop (bxa6)' stood over a pawn that
+   had guarded their knight, which Rxc6 then takes; 'Nxc3 drops the queen (Nxf4)' over a knight that takes theirs. _had: what a side could already win of a man on r,c on the board before (p0); _newWin: the most a
+   side can take on board g beyond that, counted to the end on that square, and with deep less what the other side can newly take after it; _checkWin: the most he is sure of after a check, whatever they reply;
+   _drawByChecks: he can give check for ever (every reply leads back to a board he has checked from). _backFor puts them together for one capture c of theirs, and says it only where the app's own search, three
+   moves on, finds him that much better too: 'drops the rook (Rxc7)' stands where Nxc2 would take their queen and Rxc8+ comes first. v: what he is sure to win back; off: elsewhere than on that square, or as a draw
+   by checks without end; t: the one man it is, taken for nothing. */
+function _had(p0,side,r,c,t){const y=p0.board[r]&&p0.board[r][c];if(!y||y.c===side||y.t!==t)return 0;let b=0;
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){const q=p0.board[i][j];if(!q||q.c!==side||!moveHits(p0.board,i,j,r,c))continue;const nb=applyMove(p0.board,{fr:i,fc:j,tr:r,tc:c});if(q.t==='k'&&isAttacked(nb,r,c,opp(side)))continue;
+    b=Math.max(b,(SEEVAL[t]||0)-seeSq({...p0,board:nb,turn:opp(side),ep:null},r,c,opp(side)));}
+  return b;}
+function _newWin(g,side,p0,deep){const G=g.turn===side?g:{...g,turn:side,ep:null},m0=_pzMat(G,side),out={v:0,t:null,free:false};
+  for(const m of getLegal(G)){const x=(G.board[m.tr]&&G.board[m.tr][m.tc])||(m.epCap?{t:'p'}:null),pr=m.promo&&/q/i.test(m.promo);if((!x&&!pr)||(m.promo&&!pr))continue;
+    const n=makeMove(G,m),got=_pzMat(n,side)-m0,on=Math.max(0,seeSq(n,m.tr,m.tc,n.turn));if(got-on<=out.v)continue;
+    const p=p0.board[m.fr]&&p0.board[m.fr][m.fc],had=x?_had(p0,side,m.epCap?m.fr:m.tr,m.tc,x.t):(p&&p.t==='p'&&p.c===side&&!p0.board[m.tr][m.tc]?got-on:0);
+    const v=got-(deep?Math.max(on,_newWin(n,n.turn,p0,0).v,_checkWin(n,p0)):on)-had;if(v>out.v){out.v=v;out.t=x?x.t:null;out.free=!!x&&!pr&&v===(SEEVAL[x.t]||0);}}
+  return out;}
+function _checkWin(g3,p0){let b=0;const me=g3.turn;for(const m of getLegal(g3)){const n1=makeMove(g3,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);if(!rs.length||rs.length>12)continue;
+    const x=g3.board[m.tr]&&g3.board[m.tr][m.tc],m3=_pzMat(g3,me)+(x?_had(p0,me,m.tr,m.tc,x.t):0);let lo=99;
+    for(const r of rs){const g=makeMove(n1,r);lo=Math.min(lo,_mateInOne(g)?99:_pzMat(g,me)-m3+_newWin(g,me,p0,0).v);if(lo<=b)break;}
+    if(lo>b)b=lo;}return b;}
+function _drawByChecks(g3){const key=(g)=>g.board.map(r=>r.map(q=>q?q.c+q.t:'-').join('')).join('/');let work=0;
+  const go=(g,seen,d)=>{for(const m of getLegal(g)){if(++work>900)return false;const n1=makeMove(g,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);if(!rs.length||rs.length>3)continue;const at=seen.concat(key(g));
+      if(rs.every(r=>{const n=makeMove(n1,r);return at.includes(key(n))||(d>0&&go(n,at,d-1));}))return true;}return false;};
+  return go(g3,[],3);}
+function _backFor(p0,g2,c,V0,took){try{const g3=makeMove(g2,c),me=g3.turn,back=seeSq(g3,c.tr,c.tc,me),W=_newWin(g3,me,p0,1),el=Math.max(W.v,_checkWin(g3,p0)),real=V0-took-Math.max(back,el);
+    if(_drawByChecks(g3))return {v:99,t:null,off:true};
+    if(el<=back||!(real<1||real<=V0-2.5))return {v:back,t:null};
+    const w=me==='w'?1:-1,D=(minimax(g3,2,-Infinity,Infinity,me==='w')-evaluate(g3.board))*w/100;if(D<el-1.2)return {v:back,t:null};
+    return {v:el,t:!back&&W.free&&W.v===el?W.t:null,off:true};}catch(e){return {v:0,t:null};}}
 function wrongWhy(pos,mv,A){
   try{
     const g2=makeMove(pos,mv);if(getStatus(g2)!=='playing'&&getStatus(g2)!=='check')return null;
@@ -2610,14 +2639,17 @@ function wrongWhy(pos,mv,A){
     const gi=moveGist(pos,mv),me=pos.turn,cap0=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),took=cap0?(SEEVAL[cap0.t]||0):0,m0=_pzMat(pos,me);let trade=null,_rk=null;const look=()=>_rk||(_rk=rankMoves(g2,2));   // asked once, and only when a capture is about to be named
     for(const L of ((gi&&gi.left)||[])){const [tr,tc]=[8-parseInt(L.sq[1],10),FILES.indexOf(L.sq[0])];
       const caps=replies.filter(r=>r.tr===tr&&r.tc===tc).sort((a,b)=>(SEEVAL[g2.board[a.fr][a.fc].t]||0)-(SEEVAL[g2.board[b.fr][b.fc].t]||0));
-      for(const c of caps){const back=seeSq(makeMove(g2,c),tr,tc,me),lose=(SEEVAL[L.t]||0)-back-took,by0=g2.board[c.fr][c.fc].t;if(lose<0)break;
+      const was0=L.moved&&mv.promo?1:(SEEVAL[L.t]||0);let part=null;   /* a new queen is the pawn it was; part: what is given up for something won elsewhere, said where no other capture costs him more */
+      for(const c of caps){const g3=makeMove(g2,c),back=seeSq(g3,tr,tc,me),lose=was0-back-took,by0=g2.board[c.fr][c.fc].t;if(lose<0)break;
         if(lose===0&&!(cap0&&!back&&L.moved))continue;   // even only after more is taken there, or in another place: no word for it here, the engine's reply is asked
         if(!theyTake(g2,c,A,m0,look))continue;
         const cs=toSAN(g2,c,applyMove(g2.board,c)),by=sameReply(was,g2,c,cs),how=by?(': '+by+' takes back'):(' ('+cs+')');
         if(lose===0){trade=trade||{kind:'trades',piece:L.t,sq:L.sq,reply:cs,by,text:'only trades '+(L.t===cap0.t?(PNAME[L.t]+'s'):('the '+PNAME[L.t]+' for a '+PNAME[cap0.t]))};break;}
+        const B=_backFor(pos,g2,c,was0,took);if(B.off){if(B.t&&was0-took-B.v>=1&&!part)part={kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:'gives up the '+PNAME[L.t]+' for '+_matWords((cap0?[cap0.t]:[]).concat(B.t))+how};continue;}
         const free=back===(SEEVAL[by0]||0);if(back>=3&&!free)continue;   // a longer exchange ('Qxg2+ hangs the queen': a queen for a queen, and then the rook that takes back): no short name for it, the engine's reply is asked
         const got=(cap0?[cap0.t]:[]).concat(free&&back?[by0]:[]);   // all that comes back for it: what the move took, and the man that takes when it can be taken for nothing in its turn
-        return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(took+back>=3?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):((L.moved?'hangs the ':'drops the ')+PNAME[L.t]))+how};}}
+        return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(took+back>=3?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):was0===1?'loses the pawn':((L.moved?'hangs the ':'drops the ')+PNAME[L.t]))+how};}
+      if(part)return part;}
     return trade;
   }catch(e){return null;}
 }
@@ -2734,8 +2766,9 @@ function missWhy(pos,mv,bestMv){
    mover's side (the caller's second search; null when it has none), so a drop of 1.5 pawns or more that crosses a band reads
    "... : you go from winning to level" even when the band after is not below -1.5. Where both hold they are joined. */
 /* was (PZ19): the wrong move as it is written on the line; a reply spelt the same is said by its piece (sameReply). Without it nothing changes.
-   took (PZ22): what the wrong move had just taken, {t, tr, tc}. A reply that takes back there has won only what is over: 'Qxd5 allows Nxd5, winning the queen' was a queen for a queen. */
-function replyWhy(g2,r,sc,base,pv,was,took){
+   took (PZ22): what the wrong move had just taken, {t, tr, tc}. A reply that takes back there has won only what is over: 'Qxd5 allows Nxd5, winning the queen' was a queen for a queen.
+   p0 (the final read, puzzles-tactics-2): the board before the wrong move. A man he wins back at once on another square (_backFor), and a new queen that was a pawn, are not said to be won: the standing says it. */
+function replyWhy(g2,r,sc,base,pv,was,took,p0){
   try{const s0=toSAN(g2,r,applyMove(g2.board,r)),by=sameReply(was,g2,r,s0),s=by?(by+' to take back'):s0,sq=by?(': '+by+' takes back'):(' ('+s0+')'),g3=makeMove(g2,r);if(getStatus(g3)==='checkmate')return 'allows mate'+sq;
     if(sc&&sc.mate!=null&&sc.mate>0)return 'allows mate in '+sc.mate+sq;
     /* #550 helper B, jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13: a reply that gives check is described by
@@ -2746,15 +2779,16 @@ function replyWhy(g2,r,sc,base,pv,was,took){
        capture was looked at, so Qxg5 taking a knight read "allows Qxg5, a fork". A reply that takes a minor piece or more, or trades even,
        names the capture first and the fork after it ("taking your knight, a fork"); a pawn capture keeps its fork wording. */
     const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
+    const _new=!!p0&&!!cap&&/=/.test(String(was||''))&&!(p0.board[r.tr][r.tc]&&p0.board[r.tr][r.tc].c===cap.c),_off=!!p0&&!!cap&&(_new||((SEEVAL[cap.t]||0)>=3&&!!_backFor(p0,g2,r,SEEVAL[cap.t],_tb).off));
     let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;const back=seeSq(g3,r.tr,r.tc,g3.turn)>0;   /* PZ22: a trade is one where taking back pays; 'cxd5, trading pawns' stood where the pawn could be taken back only at a loss */
       if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading their '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
-      else if(cv>=3)capW='taking your '+PNAME[cap.t];
+      else if(cv>=3&&!_off)capW='taking your '+PNAME[cap.t];
       if(_tb&&_net<1)capW=(_net===0&&cap.t===took.t)?('trading '+PNAME[cap.t]+'s'):by?'':'taking back';}
     else if(r.promo)capW='a new '+(PNAME[String(r.promo).toLowerCase()]||'queen');   /* PZ22: 'g1=Q, which hits the rook on a7' named what the new queen looks at and not the queen */
     /* PZ22, the second reader: 'a forking check' names nothing he can look at. The check comes first and the dearest of his pieces it also hits is named with its square; with a capture before it there is no room for that, and it is 'a check and a fork' */
     const alsoHits=()=>{const kg=findKing(g3.board,g3.turn);if(!kg||!moveHits(g3.board,r.tr,r.tc,kg[0],kg[1]))return null;let b=null;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g3.board[y][x];if(q&&q.c===g3.turn&&q.t!=='k'&&moveHits(g3.board,r.tr,r.tc,y,x)&&(!b||(SEEVAL[q.t]||0)>b.v))b={v:SEEVAL[q.t]||0,t:q.t,sq:rc2sq(y,x)};}return b;};
     const sh=whyShape(g2,r,null);if(sh===' forks two pieces'){const h=chk&&!capW?alsoHits():null;if(!(/^t(rad|aking back)/.test(capW)&&sc&&sc.mate==null&&sc.cp>=150))return 'allows '+s+', '+(capW?capW+', ':'')+(h?('a check that also hits your '+PNAME[h.t]+' on '+h.sq):chk?'a check and a fork':'a fork');}   /* after an even trade that leaves him losing, that is what is said (below) and not the fork */if(sh===' is a discovered check')return 'allows '+s+', '+(capW?capW+', ':'')+'a discovered check';
-    if(sh===' wins material'&&cap&&(SEEVAL[cap.t]||0)>=3&&_net>=1)return 'allows '+s+', winning the '+PNAME[cap.t]+(_tb>=3?(' for a '+PNAME[took.t]):'')+(chk?' with check':'');
+    if(sh===' wins material'&&cap&&!_off&&(SEEVAL[cap.t]||0)>=3&&_net>=1)return 'allows '+s+', winning the '+PNAME[cap.t]+(_tb>=3?(' for a '+PNAME[took.t]):'')+(chk?' with check':'');
     let gist='';try{const gi=moveGist(g2,r);gist=((gi&&gi.did)||[]).find(x=>/^(hits|chases|pins) /.test(x))||'';}catch(e){gist='';}
     /* #550 jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13: on r4rk1/np6/3pNq1Q/p2p4/2bP4/2P5/3B1PPP/R3R1K1 w
        after 1.h3 the line read "allows Qxh6, which hits the bishop on d2" - Qxh6 TAKES WHITE'S QUEEN and Bxh6 takes back, so the side effect was
@@ -3091,7 +3125,7 @@ function explainLine(fen,pv,k,no0){
          concreteRead's stops-a-mate, moves-out-of-attack and mate-threat readings - and a move that is the only legal one says so. */
       try{const inChk=isInCheck(g.board,me);
         if(!why&&inChk&&pc)why=pc.t==='k'?'steps out of check':'blocks the check';
-        if(!why&&!inChk&&pc){const cr=concreteRead(g,m);if(cr&&cr.say&&(cr.k==='threat'||cr.k==='save'||cr.k==='matethreat'))why=String(cr.say).replace(/^\S+ /,'').replace(/\.$/,'');}
+        if(!why&&!inChk&&pc){const cr=concreteRead(g,m);if(cr&&cr.say&&(cr.k==='threat'||cr.k==='save'||cr.k==='fork'/* it came after 'save' until the final read of batch 18 */||cr.k==='matethreat'))why=String(cr.say).replace(/^\S+ /,'').replace(/\.$/,'');}
         if(mo.indexOf('mate')<0&&getLegal(g).length===1)why=(why?(why+', '):'')+'the only legal move';}catch(e){}
       out.push({san:(g.turn==='w'?(no+'.'):(i===0?(no+'\u2026'):''))+san,why});
       if(g.turn==='b')no++;/* batch 13, HEX-R-08: `chain` says the capture just made was ITSELF a take-back, so the next capture on the square wins what it takes
@@ -3608,7 +3642,9 @@ function concreteRead(pos,mv){
     /* PZ21: who gives the check. by.own: the man that moves; else the one behind it, and a castle's is the rook's */
     const _by=st2==='check'?_checkBy(g2.board,me,mv.tr,mv.tc):null,_off=!!_by&&!_by.own,_cast=!!mv.castle;
     if(inChk){const net=_mvCapNet(pos,g2,mv);if(net>0){const o=_crOut(pos,mv,san),x=pos.board[mv.tr][mv.tc]||{t:'p'},back=seeSq({...g2,turn:them},mv.tr,mv.tc,them);return {k:'take',hint:o.hint,say:san+' wins the '+nm(x.t)+(back>0?' for the '+nm(pc.t):'')+'.'};}return _crOut(pos,mv,san);}
-    if(_ft){const on=nm(_ft.t)+(_ft.sq?' on '+_ft.sq:'');return _off&&!_cast?{k:'forkcheck',hint:'Move your '+nm(pc.t)+': the '+nm(_by.t)+' behind it gives check, and the '+nm(pc.t)+' hits the '+on+'.',say:san+' uncovers a check from the '+nm(_by.t)+' and attacks the '+on+'.'}
+    /* the final read of batch 18 (puzzles-tactics-3): THE POINT FIRST. A check that takes as much as the man it also hits, or more, is told as the capture (below): 'Your queen has a check that also hits the
+       rook on h8' stood over Qxf6+, a queen that nothing guards, and on 24 hints like it. */
+    if(_ft&&_mvCapNet(pos,g2,mv)<(SEEVAL[_ft.t]||0)){const on=nm(_ft.t)+(_ft.sq?' on '+_ft.sq:'');return _off&&!_cast?{k:'forkcheck',hint:'Move your '+nm(pc.t)+': the '+nm(_by.t)+' behind it gives check, and the '+nm(pc.t)+' hits the '+on+'.',say:san+' uncovers a check from the '+nm(_by.t)+' and attacks the '+on+'.'}
       :{k:'forkcheck',hint:'Your '+nm(pc.t)+' has a check that also hits the '+on+'.',say:san+' checks the king and attacks the '+on+'.'};}
     if(st2!=='check'){   /* PZ21: his own check comes before their threat */
       const gN={...pos,turn:them,ep:null};const thr=_mateInOne(gN);
@@ -3620,7 +3656,15 @@ function concreteRead(pos,mv){
       const back=seeSq({...g2,turn:them},mv.tr,mv.tc,them);const net=(SEEVAL[cap.t]||0)-Math.max(0,back);
       if(net>0)return {k:'take',hint:'Their '+nm(cap.t)+' on '+(mv.epCap?rc2sq(mv.fr,mv.tc):rc2sq(mv.tr,mv.tc))+' can be taken. Take it with the '+nm(pc.t)+'.',say:san+' wins the '+nm(cap.t)+(back>0?' for the '+nm(pc.t):'')+'.'};
     }
-    if(st2!=='check'&&pc.t!=='k'&&seeSq({...pos,turn:them,ep:null},mv.fr,mv.fc,them)>0){   /* PZ21: nor their attack */
+    const _safeL=seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0;
+    /* the final read of batch 18 (puzzles-tactics-3): and a fork is told before the attack on the piece that makes it ('Your knight on e6 is under attack ... Move it away' over Ng5, which hits the rook and
+       the bishop); fk is read for (2) below */
+    const _fk=(()=>{if(st2==='check'||!_safeL||pc.t==='k')return null;const fk=[];let fresh=false;
+      for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=g2.board[r][c];if(!t||t.c!==them||t.t==='k'||t.t==='p')continue;
+        if(!moveHits(g2.board,mv.tr,mv.tc,r,c))continue;
+        if((SEEVAL[t.t]||0)>(SEEVAL[pc.t]||0)||seeSq({...g2,turn:me,ep:null},r,c,me)>0){fk.push({t:t.t,sq:rc2sq(r,c)});if(!moveHits(pos.board,mv.fr,mv.fc,r,c))fresh=true;}}
+      return fk.length>=2&&fresh?fk.sort((a,b)=>(SEEVAL[b.t]||0)-(SEEVAL[a.t]||0)).slice(0,2).map(x=>'the '+nm(x.t)+' on '+x.sq).join(' and '):null;})();
+    if(!_fk&&st2!=='check'&&pc.t!=='k'&&seeSq({...pos,turn:them,ep:null},mv.fr,mv.fc,them)>0){   /* PZ21: nor their attack */
       const a=_cheapAttacker(pos.board,mv.fr,mv.fc,them);
       if(a&&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0)return {k:'save',hint:'Your '+nm(pc.t)+' on '+rc2sq(mv.fr,mv.fc)+' is under attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'. Move it away.',say:san+' moves the '+nm(pc.t)+' out of the attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'.'};
     }
@@ -3632,19 +3676,11 @@ function concreteRead(pos,mv){
            (Nc6 on Qd8 and Rb8 used to name only the rook, through the attack reading below).
        (3) A PIN: a bishop, rook or queen lands in line with one of their pieces (a knight or bigger) with the king, or a piece worth more
            than both, behind it on the same line. */
-    const _safeL=seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0;
     if(st2!=='check'&&_safeL){
       const gT={...g2,turn:me,ep:null};const mt=(isInCheck(pos.board,me)||!_mateInOne(pos))?_mateInOne(gT):null;   /* a mate the mover already had is not a threat this move sets up */
       if(mt){const ms=toSAN(gT,mt,applyMove(gT.board,mt)).replace(/[+#]$/,'');return {k:'matethreat',hint:'One move sets up a mate threat on '+rc2sq(mt.tr,mt.tc)+'.',say:san+' threatens '+ms+' mate.'};}
     }
-    if(st2!=='check'&&_safeL&&pc.t!=='k'){
-      const fk=[];let fresh=false;
-      for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=g2.board[r][c];if(!t||t.c!==them||t.t==='k'||t.t==='p')continue;
-        if(!moveHits(g2.board,mv.tr,mv.tc,r,c))continue;
-        if((SEEVAL[t.t]||0)>(SEEVAL[pc.t]||0)||seeSq({...g2,turn:me,ep:null},r,c,me)>0){fk.push({t:t.t,sq:rc2sq(r,c)});if(!moveHits(pos.board,mv.fr,mv.fc,r,c))fresh=true;}}
-      if(fk.length>=2&&fresh){fk.sort((a,b)=>(SEEVAL[b.t]||0)-(SEEVAL[a.t]||0));const two=fk.slice(0,2).map(x=>'the '+nm(x.t)+' on '+x.sq).join(' and ');
-        return {k:'fork',hint:'Your '+nm(pc.t)+' can attack '+two+' at once.',say:san+' forks '+two+'.'};}
-    }
+    if(_fk)return {k:'fork',hint:'Your '+nm(pc.t)+' can attack '+_fk+' at once.',say:san+' forks '+_fk+'.'};
     if(_safeL&&(pc.t==='b'||pc.t==='r'||pc.t==='q')){
       const rays=pc.t==='b'?[[-1,-1],[-1,1],[1,-1],[1,1]]:pc.t==='r'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
       for(const [dr,dc] of rays){let r=mv.tr+dr,c=mv.tc+dc,first=null;
@@ -7390,7 +7426,7 @@ function tryWhy(g,mv,at,out){try{const post=makeMove(g,mv),side=g.turn;if(getSta
     const F=at&&out?factSheet(g,mv,{pre:{pv:at.pv,cpW:at.w},post:{pv:out.pv,cpW:out.w}}):null,lost=F?F.lost>=1||!!(F.after.mate&&F.after.mate.side!==side):null;
     const ww=wrongWhy(g,mv,{sol:bm?[spotSan(g,bm)]:[],reply:[]});if(ww&&(ww.kind==='mate'||lost===null||(ww.kind==='trades'?!lost:lost)))return ww.text;
     const mw=bm?missWhy(g,mv,bm):null;if(mw&&(!rep||!mw.reply||cleanSAN(mw.reply)===spotSan(post,rep)))return mw.text+tryFalls(mw,F);
-    if(!rep)return '';const m=Math.abs(out.w)>=90000,his=post.turn==='w'?out.w:-out.w;return replyWhy(post,rep,m?{mate:(his>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(out.w))/100)),cp:null}:{cp:his,mate:null},at?tryPawns(at.w,side):null,out.pv,trySan(post),x?{t:x.t,tr:mv.tr,tc:mv.tc}:null)||'';}catch(e){return '';}}
+    if(!rep)return '';const m=Math.abs(out.w)>=90000,his=post.turn==='w'?out.w:-out.w;return replyWhy(post,rep,m?{mate:(his>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(out.w))/100)),cp:null}:{cp:his,mate:null},at?tryPawns(at.w,side):null,out.pv,trySan(post),x?{t:x.t,tr:mv.tr,tc:mv.tc}:null,g)||'';}catch(e){return '';}}
 function tryIdea(g,mv,at,no){try{const post=makeMove(g,mv);if(getStatus(post)==='checkmate')return 'is mate';if(!at||fxU(mv)!==at.best)return '';const rest=at.pv.slice(1),rep=rest[0]?uciToMove(post,rest[0]):null,a=sfGradePly(g,mv,at.w,at.w,null,at.best,null,null,undefined,true,{}),F=factSheet(g,mv,{pre:{pv:at.pv,cpW:at.w},post:{pv:rest,cpW:at.w},rep:rest[0]||null,thr:null});if(F)a.fx=F;
     const r=reviewText(a,{pos:g,ply:{move:mv,san:toSAN(g,mv,post.board)},prev:null,next:rep?{bestMove:rep}:null,nextPly:null,nextPos:post,moveNo:no||1,label:effLabel(a.cls,0,0),userColor:g.turn,maxw:150});
     const m=/(?:^|\. )It (.+?)\.(?= |$)/.exec(((r&&r.line)||'').replace(/\b\d+\.+(?=[A-Za-z])|\.\.\.(?=[A-Za-z])/g,''));return m?m[1]:'';}catch(e){return '';}}   // the sentence ends at a dot that ends one; before a move the number goes, and the three dots of a move of Black's
@@ -7743,6 +7779,15 @@ function pzWon(p){
   const lc=mv.filter(e=>e.k>0&&e.cap).pop();if(!lc)return s+'.'+sum;const pv=ev[ev.indexOf(lc)-1];   // the gain came first, or more is taken after the line: its last capture ends it
   return s+at(lc.k)+lc.san+' takes the '+thing(lc)+(pv.cap&&pv.to===lc.to&&(!then.length||V(pv.cap)===V(lc.cap))?' back':'')+'.'+sum;
 }
+/* the final read of batch 18 (puzzles-tactics-3): A FORK IS THE HINT WHERE THE PUZZLE'S OWN MOVES PROVE IT. concreteRead names a fork only where both men are his to take and the forking piece is safe; on ten
+   puzzles the hint spoke of something else ('Your pawn on a2 is attacked by the bishop on e6. Look after it.' over d5, which hits the knight and the bishop). Here the quiet move that hits two of their men,
+   one of them newly, is told so when his next move takes one of the two, where it stood or where it went, or when one of them is worth more than the piece that hits it. '' otherwise. */
+function _pzFork(g,d,p,k){try{if(d.cap||d.st==='check'||d.m.promo||d.pc.t==='k')return '';const me=g.turn,T=[];let fresh=false;
+  for(const m of getLegal({...d.g2,turn:me,ep:null})){if(m.fr!==d.m.tr||m.fc!==d.m.tc)continue;const t=d.g2.board[m.tr][m.tc];if(!t||t.c===me||t.t==='k'||(SEEVAL[t.t]||0)<3)continue;T.push({t:t.t,r:m.tr,c:m.tc});if(!moveHits(g.board,d.m.fr,d.m.fc,m.tr,m.tc))fresh=true;}
+  if(T.length<2||!fresh)return '';T.sort((a,b)=>(SEEVAL[b.t]||0)-(SEEVAL[a.t]||0));const two=T.slice(0,2),r=p.reply&&p.reply[k]&&_sanDesc(d.g2,p.reply[k]),x=r&&p.sol[k+1]&&_sanDesc(r.g2,p.sol[k+1]);
+  const falls=!!(x&&x.cap)&&two.some(q=>{const went=r.m.fr===q.r&&r.m.fc===q.c;return x.m.tr===(went?r.m.tr:q.r)&&x.m.tc===(went?r.m.tc:q.c);});
+  return falls||(SEEVAL[two[0].t]||0)>(SEEVAL[d.pc.t]||0)?'Your '+(PNAME[d.pc.t]||'piece')+' can attack '+two.map(q=>'the '+(PNAME[q.t]||'piece')+' on '+rc2sq(q.r,q.c)).join(' and ')+' at once.':'';}catch(e){return '';}}
+const _pzForkOver=(cr)=>!cr||/^(save|defend|attack)$/.test(cr.k);   // the readings a fork's words stand before
 function pzText(p){
   if(!p)return {hint:'',explain:''};
   const ext=!!p.ext&&!p.mine/* a drill card has its own (cardHint, brilHint) */&&/^lichess:/.test(p.id);   /* PZ21: the Daily puzzle and the online packs came with one line for every puzzle, 'Find the strongest forcing line: checks, captures and threats.', quiet answers too; their first hint is read from the position now, as their later ones are (PZ15) */
@@ -7754,7 +7799,9 @@ function pzText(p){
     if(d0){
       const nm=(t)=>PNAME[t]||'piece';
       const mn=_pzMateIn(p),in0=isInCheck(g0.board,g0.turn),cr0=concreteRead(g0,d0.m),cr=mn&&!in0&&cr0&&cr0.k==='mate2'&&d0.st!=='check'?null:cr0;   /* PZ21: 'There is mate in two.' alone is the task read back */
+      const fk=!mn&&!in0&&_pzForkOver(cr0)?_pzFork(g0,d0,p,0):'';
       if(mn&&!in0&&cr&&cr.k==='mate1')hint=_pzMate(g0,d0);
+      else if(fk)hint=fk;
       else if(cr&&cr.hint)hint=(mn>=3&&!/mate/i.test(cr.hint))?('It is mate in '+mn+'. '+cr.hint):cr.hint;
       else if(d0.st==='check')hint=(mn?('It is mate in '+mn+'. '):'')+(d0.sac?('A check works here, even though it gives up your '+nm(d0.pc.t)+'.'):'Start with a check.');
       else if(d0.cap)hint='Start by taking the '+nm(d0.cap.t)+'.';
@@ -7779,10 +7826,10 @@ function pzHintAt(p,k){
     let g=p.fen?fromFEN(p.fen):p.pos;for(let i=0;i<k;i++){g=_sanDesc(g,p.sol[i]).g2;const r=p.reply&&p.reply[i];if(r)g=_sanDesc(g,r).g2;}
     const d=_sanDesc(g,p.sol[k]),m=d.m,nm=(t)=>PNAME[t]||'piece',cr=concreteRead(g,m),inChk=isInCheck(g.board,g.turn),mn=_pzMateIn(p)&&!inChk;
     const other=!!cr&&((m.promo&&!/^(mate1|mate2|forkcheck|take|incheck)$/.test(cr.k))||(mn&&cr.k==='mate2'&&d.st!=='check'));   /* a reading about something else than the move, or the count of moves alone (PZ21) */
-    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:('Now a '+_pzQuiet(d)+'.');
+    const own=m.promo?_pzPromo(d):d.st==='check'&&!(cr&&cr.k==='take')/* a man won with a check, a second time on one square: 'Now take the rook.' */?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:('Now a '+_pzQuiet(d)+'.');
     const again=(m.promo||d.cap||d.st==='check')?'':inChk?own.replace('in check.','in check again.'):own.replace(/^Now a /,'Another ');   /* PZ20: two of a kind in a row are told apart */
-    const last=pzHintAt(p,k-1);
-    const t=[mn&&cr&&cr.k==='mate1'?_pzMate(g,d):other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
+    const last=pzHintAt(p,k-1),fk=!_pzMateIn(p)&&!inChk&&_pzForkOver(cr)?_pzFork(g,d,p,k):'';
+    const t=[fk,mn&&cr&&cr.k==='mate1'?_pzMate(g,d):other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
   }catch(e){return PZ_FINISH;}
 }
 
@@ -18788,11 +18835,11 @@ function AppMain(){
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */
           let _base=null;if(p.mine){try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sb=x;});}catch(e){_sb=null;}if(_sb)_base=(_sb.mate!=null)?(_sb.mate>0?99:-99):(typeof _sb.cp==='number'?_sb.cp/100:null);}
-          let t=replyWhy(ng,r,_sc,_base,pv,played,_took);
+          let t=replyWhy(ng,r,_sc,_base,pv,played,_took,g);
           /* #557 DR4, his Desk 204 pick B: a small slip (half a pawn or more under the baseline) whose quick line showed nothing concrete gets ONE
              longer look (1.2s) at the engine's line, read by the same rule (replyWhy's lineWinWhy, the quick search's score); still nothing, and the
              plain line stays. Written only if the line on screen is still the one this move put there. */
-          if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3,played,_took);}
+          if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3,played,_took,g);}
           /* PZ22 (B3-10): nothing of theirs to name, so in Puzzles the line says what the move let go; the puzzle's own score is asked first, but a mate puzzle's is known */
           if(!p.mine&&(!t||PZ_BAND.test(t))){let b=null;if(!/mate in/i.test(p.goal||'')){let sb=null;try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))sb=x;});}catch(e){sb=null;}if(sb)b=sb.mate!=null?(sb.mate>0?99:-99):(typeof sb.cp==='number'?sb.cp/100:null);}const rs=toSAN(ng,r,applyMove(ng.board,r));t=pzLetsGo(_A,g,mv,_sc,b,t,sameReply(played,ng,r,rs)?'':rs);}
           _put(t);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
