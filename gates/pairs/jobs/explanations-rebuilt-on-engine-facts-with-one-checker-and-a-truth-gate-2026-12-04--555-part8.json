@@ -1,9 +1,9 @@
 {
  "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
- "about": "#555 B2, the rebuild's part 8 (the regression gate 133 TC-R209p F1 found): after 7.Re1 e5 the engine's threat is 8...e4 9.Bf1 exf3 (the null-move search gains 2.65 pawns), and the Review line says it - 'Your opponent plays the pawn move ...e5, threatening 8...e4, which wins your knight.' - not 'taking it with 8.Nxe5 loses your queen' (a capture the engine never plays; 8.dxe5 is its answer) and not 'Nothing is lost at once'. The fix: fxLine counts a threat line with its first ply never settling the count. Graded line: gate 133's TC-R209p F1, which hands the source's own factSheet the engine output a review row carries. No browser and no bundle (the sentence is built in node from the source).",
+ "about": "#555 B2, the rebuild's part 8 (found by the regression gate 133, TC-R209p F1): the Review line names the engine's threat after the reply, counted from the null-move search - 'Your opponent plays the pawn move ...e5, threatening 7...e4, which wins your knight.' - and does not say 'Nothing is lost at once' over it. The fix: fxLine counts a threat line with its first ply never settling the count. Graded line: gate 133's TC-R209p F1b, which hands the source's own factSheet the engine output a review row carries. RE-KEYED at batch 18 (B12, for RV81): the line graded was F1, 7.Re1 e5, whose threat 8...e4 is no longer said, because the engine's best answer 8.dxe5 simply takes that pawn (RV81's rule, held by its own break g555-a-threat-the-answer-takes-is-named, which reddens F1); F1b is the same pawn move in game 38 of the forty recorded games, where the best answer 7.Be2 takes nothing. All three breaks were seen to redden F1b on 24 Dec 2026, in node, with the F lines alone. No browser and no bundle (the sentence is built in node from the source).",
  "gate": "gates/regress/133-hint-texts-read-the-position.js",
  "checks": [
-  "^TC-R209p F1 "
+  "^TC-R209p F1b "
  ],
  "build": "never",
  "situations": [
@@ -16,7 +16,7 @@
   {
    "name": "threat-line-settles-at-its-first-ply",
    "patch": "breaks/555-threat-line-settles-at-its-first-ply.diff",
-   "why": "the threat line is counted from its first ply again, so 8...e4 9.Bf1 reads settled before exf3, nets 0, and the line says 'Nothing is lost at once'",
+   "why": "the threat line is counted from its first ply again, so 7...e4 8.Bc2 reads settled before exf3, nets 0, and the line says 'Nothing is lost at once'",
    "mustFailIn": [
     "this tree"
    ]
@@ -32,7 +32,7 @@
   {
    "name": "the-threat-says-not-what-it-wins",
    "patch": "breaks/555-the-threat-says-not-what-it-wins.diff",
-   "why": "W5 names the threat 8...e4 but never what it wins (the knight)",
+   "why": "W5 names the threat 7...e4 but never what it wins (the knight)",
    "mustFailIn": [
     "this tree"
    ]
