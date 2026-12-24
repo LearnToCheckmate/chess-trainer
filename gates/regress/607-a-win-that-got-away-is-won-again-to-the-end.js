@@ -29,6 +29,14 @@
 //   TC-DR16x the button of the card on Trouble spots opens it, over the made-up player of gates/drive/whole-games.js, and Back leads there again; a win whose day has come is counted on Review, on the page
 //            and on the button, and asked alone.
 // Parts of the page half: CT_G607_PARTS=p,s,t,u,v,d (p holds q and r, d is x); sizes: CT_G607_GEOS. The driving is in gates/drive/play-again.js. NOT COVERED: how long the engine needs on his phone (400,000 positions a move at the most: TRY_NODES).
+// THE CONTROLS: the seven breaks of the job's proof file, each seen red on 24 Dec 2026; the page's lines and the two breaks of --page.json have not run in a browser.
+// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=3 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-half-a-pawn-ahead-is-still-won.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16a, c and h
+// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=2 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-the-last-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: both lines of TC-DR16e on which move it was
+// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-right-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16e
+// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-third-repetition-goes-on.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16d
+// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=2 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-it-starts-at-the-first-one-again.diff over a copy of chess.jsx (CT_SRC) - red: two of TC-DR16f
+// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-try-again-starts-at-the-first-board.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16e
+// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-win-is-only-made-by-mate.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16b; the real code 31 of 31
 const L=require('../lib'),E=require('../engine-extract.js'),PA=require('../drive/play-again.js'),WG=require('../drive/whole-games.js');
 console.log('607-a-win-that-got-away-is-won-again-to-the-end: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G607_ONLY||'',j=JSON.stringify,txt=(y)=>[y.head,y.a,y.b,y.c,y.z].filter(Boolean).join(' ');
