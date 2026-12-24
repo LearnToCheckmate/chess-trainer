@@ -8489,6 +8489,15 @@ function AppMain(){
   const [cloudDev,setCloudDev]=useState(false);
   const [harnessDev]=useState(()=>{try{return typeof window!=='undefined'&&window.__ctDevHarness===true;}catch(e){return false;}});
   const devOn=cloudDev||harnessDev;
+  /* batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A, 23 Dec 2026): GEMINI SERVES THE OWNER'S ACCOUNT ONLY.
+     Google's terms do not allow Gemini in an app that people under 18 are likely to use. So the two scan buttons of New game (Photo to board) and Review's
+     Ask why are drawn for the owner's account alone and for nobody else, signed in or not: no player meets a refusal, and no photo and no question of a
+     player leaves the phone. The owner's account is the one that has the developer tools above: its own document carries dev true, set by hand in the
+     Firebase console, and firestore.rules refuses every client write that creates or changes it (in a test, gates/lib.js's developer stand-in). The two
+     functions refuse every other account themselves, before they count or call anything (functions/index.js isOwner), so the screen is not what decides.
+     Two names, because they part again: scanOn goes back to everybody when the phone reads a photo itself (SC5), askOn changes when Ask why runs on
+     Claude for players who say they are 18 or older (SC7). Gate 569. */
+  const scanOn=devOn,askOn=devOn;
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
   /* #555 B2, AUD-H21 (his answer 'welcome' on B10-FIRST-OPEN: "a one-screen welcome asking level (new, club, strong) that sets Play
@@ -14332,7 +14341,7 @@ function AppMain(){
     scanGameRef.current=sg;setScanGame(sg);setScanBest(null);setFlip(sg.flip);setScanCheck(null);
   };
   const scanBoardFile=(file)=>{
-    if(!file) return;
+    if(!file||!scanOn) return;   /* batch 18 SC4: the one place a photo leaves the phone - the owner's account only, whatever called it */
     setScanAsk(null);
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     /* #405, R-BS-3 of the board-scan spec. THE SECOND HALF OF THIS GUARD - the one that tested the facade for a
@@ -18016,7 +18025,7 @@ function AppMain(){
           {setupFromFEN&&(setupBlocked
             ?(<div data-ct="setup-terminal-note" style={{padding:'10px 13px',borderRadius:12,background:'rgba(224,168,58,.12)',border:'1px solid rgba(224,168,58,.4)',fontSize:'clamp(14px,2.6vw,14px)',color:'#e0a83a',lineHeight:1.45,..._sdAt('1 / -1',2,{marginTop:8,padding:'4px 12px',fontSize:13,lineHeight:1.4})}}>⚠ That position is already over: {setupTerminal==='checkmate'?'it is checkmate':'it is a stalemate'}, so there is no move to play from it. Step back a move in your review and use <b>Play from here</b> there instead.</div>)
             :(<div style={{padding:'10px 13px',borderRadius:12,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',fontSize:'clamp(14px,2.6vw,14px)',color:'var(--ac2)',lineHeight:1.45,..._sdAt('1 / -1',2,{marginTop:8,padding:'4px 12px',fontSize:13,lineHeight:1.4})}}>♟ Continuing from your reviewed position. You'll play <b>{pColor==='w'?'White':'Black'}</b> (the side to move): switch the color below if you'd rather take the other side.</div>))}
-          <div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(2)}>
+          {scanOn&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(2)}>{/* batch 18 SC4: the owner's account only (scanOn); for everybody else the whole card is not drawn - buttons, file pickers, its line and its question */}
             <div style={{display:'flex',gap:_setSd?_sdG:10}}>
               <button data-ct="scan-camera" className="ct-hit44" onClick={()=>openScan(true)} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>📷 Scan with camera</button>
               <button data-ct="scan-upload" className="ct-hit44" onClick={()=>openScan(false)} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>🖼 Upload a photo</button>
@@ -18065,9 +18074,9 @@ function AppMain(){
                 <button data-ct="scan-side-b" onClick={()=>{ const f=scanAsk&&scanAsk.b; if(f) landScan(f,true) /* batch 13: the camera was on Black's side, so the photo shows Black at the bottom */; }} style={{flex:1,minWidth:0,minHeight:44,padding:'10px 8px',borderRadius:12,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:'pointer'}}>Black's side</button>
               </div>
             </div>}
-          </div>
+          </div>)}
 
-          <div className={_setSd?'scroll':undefined} style={{..._sg(1),..._sdAt(1,_sdR,{marginTop:8,minHeight:0,overflowX:'hidden',overflowY:'auto',display:'grid',gridTemplateRows:'16px minmax(56px,1fr) minmax(56px,1fr)',rowGap:_sdG,maxHeight:272}),...((_sw2&&vp.h<420&&opponent==='online')?{gridRow:'span 2'}:null) /* #554 B2 AUD-R22: sideways on a phone the online sheet's Time row sits beside the opponent tiles, not under them (the online column had three rows to the tiles' one) */}}>
+          <div className={_setSd?'scroll':undefined} style={{..._sg(1),..._sdAt(1,scanOn?_sdR:_sdR+' / span 3' /* batch 18 SC4: sideways, with no scan card under them, the six tiles have the left half down to its foot (no empty band beside Start game) */,{marginTop:8,minHeight:0,overflowX:'hidden',overflowY:'auto',display:'grid',gridTemplateRows:'16px minmax(56px,1fr) minmax(56px,1fr)',rowGap:_sdG,maxHeight:272}),...((_sw2&&vp.h<420&&opponent==='online')?{gridRow:'span 2'}:null) /* #554 B2 AUD-R22: sideways on a phone the online sheet's Time row sits beside the opponent tiles, not under them (the online column had three rows to the tiles' one) */}}>
             <div style={{...SEC_LABEL,marginBottom:_setSd?0:8,...(_setSd?{lineHeight:'16px'}:null)}}>Opponent</div>
             <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:_sdG}}>
               {[{k:'online',ic:'online',t:'Online'},{k:'computer',ic:'computer',t:'Computer'},{k:'human',ic:'human',t:'Pass & Play'}].map(o=>{const on=opponent===o.k;const OPPT={computer:['#5b8def','#2f6fd0'],human:['#22c55e','#15803d'],online:['#a855f7','#7c3aed']};const tint=(SK.tints&&(o.k==='computer'?SK.tints.analyze:o.k==='human'?SK.tints.learn:SK.tints.play))||OPPT[o.k];return(
@@ -20252,13 +20261,15 @@ function AppMain(){
         const _whyBub=()=>{const f=gradeFit,big=f.room>=WHY_BIG,pin=f.room>=WHY_PIN,INK='#15171c',SOFT='#55565e',BLUE=MVB_INK.info;const tx={flex:'0 0 auto',fontSize:big?16:13,lineHeight:big?'22px':1.3,overflowWrap:'anywhere'};
           const best=(showBest&&bestSay)?bestSay:'',txt=best||_annoWhy||'',add=[best?_annoWhy:'',_annoMore].filter(Boolean).join(' '),open=revMoreOpen&&!!add;   /* while the best line shows, the sentence says what it does and the played move's own is a tap away (HEX-R-05) */
           const btn=(bg,bd)=>({flex:'1 1 auto',minWidth:0,minHeight:44,boxSizing:'border-box',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6,padding:'0 6px',borderRadius:12,background:bg,border:'1px solid '+bd,color:INK,fontFamily:'inherit',fontSize:15,fontWeight:800,whiteSpace:'nowrap',overflow:'hidden',cursor:'pointer'});const tick=showBest?<span aria-hidden="true">{'\u2713'}</span>:null;
-          const foot=(<div style={{flex:'0 0 auto',display:'flex',gap:8,marginTop:big?8:6,...(pin?{paddingRight:10}:null)}}>
-              {_mbr?(<button data-ct="rev-missbril" onClick={()=>{setShowBest(true);setEngOn(true);playBestLine(_mbr.move);}} title={'A brilliant move was here: '+_mbr.san+'. Show me'} aria-label={'A brilliant move was here: '+_mbr.san+'. Show me'} style={{...btn('rgba(34,211,238,.18)','#0e7490'),borderStyle:'dashed'}}><span style={{fontWeight:900,letterSpacing:-0.5}}>!!</span>{!rowNarrow&&<span style={{color:SOFT}}>missed</span>}{sanTx(_mbr.san)}{tick}</button>)
+          const act=_mbr?(<button data-ct="rev-missbril" onClick={()=>{setShowBest(true);setEngOn(true);playBestLine(_mbr.move);}} title={'A brilliant move was here: '+_mbr.san+'. Show me'} aria-label={'A brilliant move was here: '+_mbr.san+'. Show me'} style={{...btn('rgba(34,211,238,.18)','#0e7490'),borderStyle:'dashed'}}><span style={{fontWeight:900,letterSpacing:-0.5}}>!!</span>{!rowNarrow&&<span style={{color:SOFT}}>missed</span>}{sanTx(_mbr.san)}{tick}</button>)
               :_hasBetter?(<button data-ct="rev-best" onClick={()=>{setShowBest(true);setEngOn(true);playBestLine();}} title="Show the best move on the board" style={btn('rgba(29,79,145,.1)','rgba(29,79,145,.5)')}><span style={{color:SOFT}}>Best</span>{sanTx(curAnno.bestSan)}{tick}</button>)
-              :_wasBest?(<button data-ct="rev-playout" onClick={()=>{setEngOn(true);playBestLine(review.plies[ply-1].move);}} title="Play this move out and see what it leads to" style={btn(curCls.c+'33',curCls.c)}>Play it out</button>):null}
-              {/* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy) */}
-              <button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={btn('rgba(0,0,0,.05)','rgba(21,23,28,.35)')}><span aria-hidden="true" style={{color:BLUE,fontWeight:900}}>?</span>Ask why</button>
-            </div>);
+              :_wasBest?(<button data-ct="rev-playout" onClick={()=>{setEngOn(true);playBestLine(review.plies[ply-1].move);}} title="Play this move out and see what it leads to" style={btn(curCls.c+'33',curCls.c)}>Play it out</button>):null;
+          /* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy). batch 18 SC4: on the owner's account only (askOn);
+             for everybody else the row holds the move's own button alone, and where a move has none (a book move, a good one) there is no row, so no empty band is left under the text */
+          const foot=(act||askOn)?(<div style={{flex:'0 0 auto',display:'flex',gap:8,marginTop:big?8:6,...(pin?{paddingRight:10}:null)}}>
+              {act}
+              {askOn&&<button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={btn('rgba(0,0,0,.05)','rgba(21,23,28,.35)')}><span aria-hidden="true" style={{color:BLUE,fontWeight:900}}>?</span>Ask why</button>}
+            </div>):null;
           return(<div ref={gradeRef} data-ct="rev-grade-sheet" role="dialog" aria-label="This move: its grade and why" style={{position:'fixed',left:8,right:8,top:f.top==null?0:f.top,maxHeight:f.room||200,visibility:f.top==null?'hidden':undefined,zIndex:9990,display:'flex',flexDirection:'column',background:MVB_BG,color:INK,borderRadius:16,boxShadow:'0 12px 20px -6px rgba(0,0,0,.6)' /* downward: nothing of it on the board */,padding:'4px 4px '+(pin?(big?10:6):3)+'px 14px',boxSizing:'border-box',textAlign:'left'}}>
             <style>{".ct-onlight.ct-hasmore::after{color:"+BLUE+"}.ct-hasless::after{content:' less \\25B4';font-size:max(12px,.85em);font-weight:800;color:"+BLUE+";white-space:nowrap}"}</style>
             <div aria-hidden="true" style={{position:'absolute',top:3-WHY_TAIL,left:-8,right:-8,height:WHY_TAIL-3,background:baseBg}}/>{/* the ground the tail stands on, from the board's own edge down: the player's bar behind showed through there, half its name at 320x568 and 375x667 */}
@@ -20448,7 +20459,7 @@ function AppMain(){
           {!revFit.head /* #555 B2 one board height: on a tall phone the graph is drawn under the top row (rev-graph-top in _board); under the tall fit it keeps this band, as before */&&revStream&&evalGraph&&review&&review.analysis&&review.analysis.length>1&&(<div key={'band'+(anaMode?1:0)+':'+ply+':'+(engOn?1:0)+(showBest?1:0)} ref={revBandRef} data-to='[data-ct="rev-toolbar"]' /* #550 round 6 (gate 20 TC-R72): measured to the toolbar's own top, so the graph never reaches 4px into it */ data-ink={anaMode?undefined:'1'} /* #550 a21: in analysis too - its row hides the reason, and the room it leaves (81px at 375x761, gate 77) is the graph's, not an empty band */ data-ct="rev-graph-band" style={{position:'relative',width:'100%',height:0,flex:'0 0 0px'}}>{(revBandH-revBandOff)>=GRAPH_SLIM_MIN&&(<div data-ct="eval-graph" style={{position:'absolute',left:0,top:revBandOff,width:'100%',height:revBandH-revBandOff,display:'flex',alignItems:'center',justifyContent:'center'}}><EvalGraph analysis={review.analysis} bookN={(review&&review.summary&&review.summary.book)||0} plies={review.plies} base={revBase(review)} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)} height={graphSize==='half'?Math.max(16,Math.round(Math.min(84,revBandH-revBandOff-8)/2)):Math.min(84,revBandH-revBandOff-8) /* #554 his q14: half the graph's drawn height, never under 16 */}/></div>)}</div>)}
         </div>
         {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&_whyBub()}
-        {askOpen&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
+        {askOpen&&askOn&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
           const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;setAskBusy(true);setAskMsg('');
             const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',pgn:pgnPublic(review.pgn||'')||'',history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
             try{if(!C||!C.askWhy)throw new Error('cloud-not-ready');const r=await C.askWhy(d);const a=r&&typeof r.answer==='string'?r.answer.trim():'';if(!a)throw new Error('no answer');

@@ -6,6 +6,19 @@ Runtime: Node.js 22 (`engines.node` in `package.json`). Node.js 20 was decommiss
 deploy on it stops with "Runtime Node.js 20 was decommissioned". Node.js 22 is deprecated on 2027-04-30 (decommissioned
 2028-10-31), so before April 2027 move `engines.node` to 24 and check that gate 126 is still green.
 
+## Gemini serves the owner's account only (scanBoard, askWhy) - batch 18 SC4
+
+jobs/gemini-serves-the-owners-account-only-2026-12-23 (his answers 281 A and 292 A, 23 Dec 2026). Google's terms do not allow Gemini in an
+app that people under 18 are likely to use, so the two functions that call it answer ONE account: the one whose own document `users/{uid}`
+carries `dev: true` (set by hand in the Firebase console; `firestore.rules` refuses every client write of it). Every other account is
+refused in one plain sentence before anything is read, counted or sent (`isOwner` in `index.js`; gate 569). The app draws the scan buttons
+and Ask why for that account alone.
+
+- Deploy: `firebase deploy --only functions:scanBoard`. Until that deploy the live function still answers every signed-in account.
+- `askWhy` is NOT deployed and has no deploy step: it moves to Claude for players who say they are 18 or older (job SC7), and nothing for
+  Ask why goes into the deploy steps before that is built and his key exists. If it is live, delete it.
+- His steps for the console sitting: `claude/agents/sc4/his-steps.md`.
+
 ## Server reviews (reviewQueue, reviewStop, reviewRun) - NOT LIVE
 
 #555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22. A Pro player can send a long
