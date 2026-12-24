@@ -7576,7 +7576,7 @@ const REV_FIRST=[['turn','See where your games turned, move by move.'],['review'
 function RevFirst({vw,vh}){const ref=useRef(null);const [room,setRoom]=useState(0);
   useLayoutEffect(()=>{const el=ref.current,col=el&&el.parentElement;if(!col)return;
     const fit=()=>{const root=document.getElementById('root'),bar=document.querySelector('[data-ct="tabbar"]'),r=bar&&!bar.dataset.side?bar.getBoundingClientRect():null;
-      setRoom(Math.max(0,Math.floor(((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-10)/(el.currentCSSZoom||1) /* LY38: on an upright iPad the page is drawn larger */)));};
+      setRoom(Math.max(0,Math.floor(((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-(padPage()?14:10) /* LY38: on an upright iPad the 8 under the column and the bar's 62 are taller than 10 allows for, and the page scrolled by 3 */)/(el.currentCSSZoom||1) /* LY38: on an upright iPad the page is drawn larger */)));};
     fit();window.addEventListener('pgfit',fit);let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{window.removeEventListener('pgfit',fit);if(ro)ro.disconnect();};},[vw,vh]);
   const s=Math.max(32,Math.min(64,Math.floor(room/6))),px=Math.round(s*.5);   /* the icon's square, and the icon in it */
   const ic={turn:<svg viewBox="0 0 24 24" width={px} height={px} aria-hidden="true" style={{display:'block'}}><path d="M3 9.5 8 7.5 12 11 15.5 17 21 15.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg>,
