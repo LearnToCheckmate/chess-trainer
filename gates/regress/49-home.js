@@ -865,7 +865,7 @@ const blkE=async(geo)=>{
     const d=await DAILY3(b);
     const goOn=(geo==='se'?'':'Continue: ')+'Italian Game';   // KEYED AGAIN batch 18, 24 Dec 2026 (his pictures): the three dots and Next stay on one line, and a 320 wide phone has room for the name, not for the word before it
     L.say(!!d&&d.labels[0]===goOn&&d.marks[0]==='',
-      geo+': TC-HM-044 with a lesson in progress the first dot names it - "'+goOn+'" instead of "Lesson" [#550 Today card; was "1 lesson"], the whole name in the page's own text and three dots on the screen where it is too long (gate 453, TC-HM11i). This is the ONLY place on Home that a half-finished lesson is surfaced, because the CONTINUE card that would have done it is one of the three dead blocks in TC-HM-009',d&&d.labels);
+      geo+': TC-HM-044 with a lesson in progress the first dot names it - "'+goOn+'" instead of "Lesson" [#550 Today card; was "1 lesson"], the whole name in the page\'s own text and three dots on the screen where it is too long (gate 453, TC-HM11i). This is the ONLY place on Home that a half-finished lesson is surfaced, because the CONTINUE card that would have done it is one of the three dead blocks in TC-HM-009',d&&d.labels);
     await b.close();
   }
 

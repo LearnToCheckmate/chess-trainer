@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19444,7 +19444,7 @@
+   useEffect(()=>{if(!greatUp||Array.isArray(greatGs))return;let dead=false;setGreatGs(null);greatLoad().then(l=>{if(!dead)setGreatGs(l);},()=>{if(!dead)setGreatGs('down');});return()=>{dead=true;};},[greatUp,greatAsked,netOn]);
+   const greatRunOf=()=>{const R=greatRef.current,w=R&&greatWork()[R.G.id];return (w&&w.m===R.G.find.length)?w.f:'';};
+   const greatMark=(k,ok)=>{const {G}=greatRef.current,K=greatWork(),n=G.find.length,now=Date.now(),was=K[G.id],w=(was&&was.m===n)?{...was}:{m:n,f:'',...(was&&was.d?{d:was.d}:null)};
+-    if(w.f.length!==k)return;   /* a move he is past keeps its first answer */w.t=now;w.f+=ok?'1':'0';if(w.f.length===n)w.d=[greatFound(w.f),n,now];K[G.id]=w;greatWorkSave(K);};
++    if(w.f.length!==k)return;   /* a move he is past keeps its first answer */w.t=now;w.f+=ok?'1':'0';if(w.f.length===n)w.d=[greatFound(w.f),n,now];K[G.id]=w;};
+   const greatKeep=(k,said,shown)=>{if(!drillSolvedRef.current[k])drillSolvedRef.current[k]={uci:mistakeQueueRef.current[k].uci,msg:said,shown};};   /* and is looked back at with it */
+   const greatPut=(k)=>{drillPosRef.current=mistakeIdxRef.current=k;loadExternal(puzzleFromGreat(mistakeQueueRef.current[k]));};   /* a move as a question, also one he has answered before: he went back and plays on from there */
+   const openGreat=(G)=>{const W=greatWalk(G);if(!W||!Array.isArray(G.find)||!G.find.length)return;greatRef.current={G,W,asked:-1};const f=greatRunOf();
