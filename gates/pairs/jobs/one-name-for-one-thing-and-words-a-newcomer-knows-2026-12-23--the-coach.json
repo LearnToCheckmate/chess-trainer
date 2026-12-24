@@ -1,6 +1,6 @@
 {
  "job": "one-name-for-one-thing-and-words-a-newcomer-knows-2026-12-23--the-coach",
- "about": "batch 18 #557 B8, HM21: gate 559's coach block at 375x761 and 320x568. Graded: the coach's page, the plan with its levels and its Practice button, a lesson with a long word in its name beside that button, the trainer with a lesson due again, and the trainer's rows adding up to the count at its top. NOT covered: the plan's level-complete card and the list of all lessons.",
+ "about": "batch 18 #557 B8, HM21: gate 559's coach block at 375x761 and 320x568. Graded: the coach's page, the plan with its levels and its Practice button, a lesson with a long word in its name beside that button, the trainer with a lesson due again, and the trainer's rows adding up to the count at its top. NOT covered: the plan's level-complete card and the list of all lessons. Since the look of 24 Dec 2026 also that no word of that name is broken inside, at 360x672 too.",
  "gate": "gates/regress/559-one-name-for-one-thing-and-words-a-newcomer-knows.js",
  "env": {
   "CT_G559_BLOCKS": "coach"
@@ -17,6 +17,10 @@
   {
    "name": "se",
    "match": "^320x568, "
+  },
+  {
+   "name": "w360",
+   "match": "^360x672, "
   }
  ],
  "breaks": [
@@ -33,6 +37,14 @@
    "name": "a-long-name-runs-under-practice",
    "patch": "breaks/559-a-long-name-runs-under-practice.diff",
    "why": "a long word of a lesson's name does not break, so on the smallest phone it runs under the Practice button",
+   "mustFailIn": [
+    "se"
+   ]
+  },
+  {
+   "name": "a-name-breaks-inside-a-word",
+   "patch": "breaks/559-a-name-breaks-inside-a-word.diff",
+   "why": "the empty mark and the wide gaps are back on a phone under 375 wide, so 'Scandinavian' breaks inside the word beside Practice",
    "mustFailIn": [
     "se"
    ]

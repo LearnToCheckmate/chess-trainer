@@ -3627,7 +3627,7 @@ covered on a screen: the scan's, the video call's, the friends', the tournaments
 | TC-HM21f | US-R374 | Gate 559, after resigning to the computer at 375x761 and 320x568: the top row reads "Computer is now N, a little easier" - no Elo, no strength - and holds it whole, in its two lines where it is wider than the slot. |
 | TC-HM21g | US-R374 | Gate 559, a review's More sheet at both sizes: "Show the engine's line", "Copy this game" and "Play the computer from here" ("Play vs Computer" in the short sheet of two columns); the last row ends on the screen and nothing scrolls. |
 | TC-HM21h | US-R374 | Gate 559, Train your openings at both sizes: its rows, Gambits & Traps among them, add up to the count at its top. |
-| TC-HM21i | US-R374 | Gate 559, the plan with the Scandinavian Defense on it at both sizes: the name ends before the Practice button, which is 44 tall and inside the row. |
+| TC-HM21i | US-R374 | Gate 559, the plan with the Scandinavian Defense on it at 375x761, 320x568 and 360x672: the name ends before the Practice button, which is 44 tall and inside the row, and each word of the name stands whole on one line. |
 | TC-HM21l | US-R374 | Gate 559, the first puzzle's count box: at 375x761 it reads "Novice 0/10" and "level 600", whole; at 320x568 the rank with its picture and no number; at neither does a number stand without its word. |
 | TC-HM21j | US-R374 | Gate 509, a card of the mistakes drill finished after Show move at 375x761: the line begins with the eye and holds no party popper, its first words are in the blue of a shown answer and nothing falls. |
 
