@@ -8,7 +8,7 @@
 //   gates 544, 545 and 474), a coach game, a game with a clock against the computer, larger system text, the split view of two apps, iOS Safari's own fonts.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; the review is recorded (gates/fixtures/opera-review-cache.json); the game against the computer is played by the app's own engine and no
 // assertion reads what it answered.
-// gates/regress/591-ipad-upright-one-rule-for-the-screens-with-a-board.js - LY37. TC-LY37a..o. US-R406.
+// gates/regress/591-ipad-upright-one-rule-for-the-screens-with-a-board.js - LY37. TC-LY37a..p. US-R406.
 //
 // WHY [batch 18, jobs/ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23; Kunal's answer A on question 282, 4:11pm ET Wed 23 Dec 2026, 'yes, one rule for every screen with a board on
 // an upright iPad', on the picture the Desk holds for that question]: every screen with a board had its own widths and a phone's words on an iPad - Puzzles' card and rows 440 wide under a board of
@@ -28,6 +28,8 @@
 //   o  [the lead, from B3's store pictures, Thu 24 Dec 2026: a hint's bubble lay on the task while the room over the card stood empty] while the app says something in the white bubble the card stands
 //      under the top row, so what he was asked can still be read: a puzzle's hint and a hint in Tactics on every upright iPad, and a puzzle's solved line, which is taller, where the board is at 226
 //      (on 768x1024 and 810x1080 the board has most of that room, so a long message may still lie on the task there); the board is where it was, to the point
+//   p  [24 Dec 2026, B20: on 768x1024 and 810x1080 there is no room over the strip, and what the engine says stood in it, so nothing of it was seen] the engine's best line on the analysis board, and
+//      Review's three best moves with the engine on, are seen: every word of them is what a finger meets at its middle; the board stands where it stood without them (at 820x1180 and 768x1024)
 //   m  [the 13-inch iPad's endless draw, found by B3 on Thu 24 Dec 2026: Puzzles at 1032x1376 redrew for ever and the page hung] NO BROWSER: the one sum that shares the free room between the
 //      board's place and the rows (roomShare, read out of chess.jsx) over every page from 700 to 1500 tall, one row and two, from five starts each: at rest in 3 steps at the most, never over
 //      the page, the board at its place before a row grows. Its DENOMINATOR is the pair of rules it replaced, run over the same pages: they never rest in thousands of them
@@ -61,8 +63,8 @@ const READ=()=>{const f=(v)=>Math.round(v*10)/10,cs=(e)=>getComputedStyle(e);con
   for(const e of document.querySelectorAll('button,[role="button"]')){if(g&&g.contains(e))continue;if(!vis(e))continue;o.btn.push(Object.assign(box(e),{n:nm(e),top:top(e),ct:e.getAttribute('data-ct')||''}));}
   // every painted text outside the board, with its size; the letters of the board apart
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const t=(n.nodeValue||'').replace(/\s+/g,' ').trim();if(!t)continue;const e=n.parentElement;if(!e||e.closest('style,script'))continue;const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(!(r.width>=1&&r.height>=1)||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth||!vis(e))continue;
-    const c=cs(e);if(g&&g.contains(e)){if(/^[a-h1-8]$/.test(t))o.let.push({t,ink:c.color,fs:parseFloat(c.fontSize)});continue;}
-    const p=e.closest('[data-ct]');o.txt.push({t:t.slice(0,90),l:f(r.left),t0:f(r.top),r:f(r.right),b:f(r.bottom),fs:parseFloat(c.fontSize),ct:p?p.getAttribute('data-ct'):'',btn:!!e.closest('button'),bg:!!e.closest('[data-mvb],[data-ct="rev-grade-sheet"],[data-ct="lesson-bubble"]')});}
+    const c=cs(e);if(g&&g.contains(e)){if(/^[a-h1-8]$/.test(t)&&!e.closest('svg') /* the numbers on the engine's arrows are no letters of the board */)o.let.push({t,ink:c.color,fs:parseFloat(c.fontSize)});continue;}
+    const p=e.closest('[data-ct]');o.txt.push({t:t.slice(0,90),l:f(r.left),t0:f(r.top),r:f(r.right),b:f(r.bottom),fs:parseFloat(c.fontSize),ct:p?p.getAttribute('data-ct'):'',btn:!!e.closest('button'),bg:!!e.closest('[data-mvb],[data-ct="rev-grade-sheet"],[data-ct="lesson-bubble"]'),...(p&&/^rev-(eng|line)/.test(p.getAttribute('data-ct'))?{on:(()=>{const h=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return !!h&&(h===e||e.contains(h)||h.contains(e));})()}:null) /* p: seen, not only drawn */});}
   // the boxes with a ground or an edge of their own that end above the board: the card, the bubble, the bars
   if(g){const b=g.getBoundingClientRect();for(const e of document.querySelectorAll('div,button')){if(g.contains(e)||e.contains(g)||!vis(e))continue;const r=e.getBoundingClientRect();if(r.width<b.width*0.4||r.height<24||r.height>260||r.top<44||r.bottom>b.top+40)continue;const c=cs(e);const own=(parseFloat(c.borderTopWidth)>0&&parseFloat(c.borderTopStyle==='none'?0:1))||(c.backgroundColor!=='rgba(0, 0, 0, 0)'&&c.backgroundColor!=='transparent')||c.backgroundImage!=='none';if(!own)continue;o.box.push(Object.assign(box(e),{ct:e.getAttribute('data-ct')||'',rad:parseFloat(c.borderTopLeftRadius)||0,words:(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,60),top:top(e)}));}
     const sq=b.width/8;for(const im of g.querySelectorAll('img,svg')){const r=im.getBoundingClientRect();if(r.width>sq*0.5&&r.width<sq*1.3&&vis(im))o.pcs.push(f(r.width/sq*100)/100);}}
@@ -88,8 +90,10 @@ const SCREENS={
   review:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);},rows:[/^Next move$/],bars:true,review:true},
   reviewwhy:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await WHY(b);},from:'review',then:async b=>{await WHY(b);},rows:[/^Next move$/],review:true,bubble:true},
   analysis:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},from:'reviewwhy',then:async b=>{await R.gradeSheet(b,false).catch(()=>{});await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},rows:[/^Back to the game$/],bars:true,review:true,ana:true},
+  engine:{at:['w820h1180','w768h1024'],own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await ENG(b);},from:'analysis',then:async b=>{await P.tapBtn(b,/Exit analysis$/,800);await R.goPly(b,10);await ENG(b);},rows:[/^Next move$/],bars:true,review:true,cards:true},
 };
 const WHY=async b=>{R.keepGradeOpen(true);await R.goPly(b,31);await R.gradeSheet(b,true).catch(()=>{});R.keepGradeOpen(false);};
+const ENG=async b=>{await R.engineSet(b,true);await R.gradeSheet(b,false).catch(()=>{});await b.page.waitForFunction(()=>!!document.querySelector('[data-ct="rev-lines"][data-state="ready"]'),null,{timeout:20000}).catch(()=>{});await b.settle(400);};
 const own=(x)=>R.ownStore(Object.assign({ct_evalcache:R.ownCache()},x||{}));
 /* the walk of the screens `names` of the table T at one size: each is handed to read(b,name,error). Screens with one store share a launch; a screen that grows out of the one before it is
    reached by its tap, any other by a fresh page and its driver. o: geo, ins (real insets), gate (for the launch's name). Gate 593 walks with it too. */
@@ -118,7 +122,9 @@ function one(geo,n,o,err,errs,out){const phone=PHONES.includes(geo),real=/r$/.te
   if(!S.bars)L.say(say.length>0&&say.every(x=>x.fs>=15)&&say.some(x=>x.fs>=17&&x.fs<=20),T+'f what he reads is '+[...new Set(say.map(x=>x.fs))].join(', ')+' points',say.slice(0,5));
   L.say(o.txt.length>=4&&!small.length,T+'f no word on the page is under 13 points ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.filter(x=>/[\p{L}\d]/u.test(x.t)).map(x=>x.fs))+')',small.slice(0,8));
   if(S.bars)L.say(o.names.length===2&&o.names.every(x=>Math.abs(x.bar-x.name)<=1.5),T+'g the names stand in the middle of their bars: '+o.names.map(x=>x.t+' '+x.name+' of '+x.bar).join('; '),o.names);
-  if(S.ana){const e=o.txt.filter(x=>/^rev-engline(-moves|-over)?$/.test(x.ct)),q=o.txt.find(x=>x.ct==='rev-engline-label');L.say(!!q&&e.every(x=>x.fs>=17),T+'f the engine\'s best line is 17 points beside its name ('+(q?q.fs:'missing')+'): '+e.map(x=>x.t+' '+x.fs).join(', '),e.concat(q||[]));}
+  if(S.ana){const e=o.txt.filter(x=>/^rev-engline(-moves|-over)?$/.test(x.ct)),q=o.txt.find(x=>x.ct==='rev-engline-label');L.say(!!q&&e.every(x=>x.fs>=17),T+'f the engine\'s best line is 17 points beside its name ('+(q?q.fs:'missing')+'): '+e.map(x=>x.t+' '+x.fs).join(', '),e.concat(q||[]));const w=e.concat(q||[]);L.say(!!q&&w.length>1&&w.every(x=>x.on===true),T+'p the engine\'s best line is seen'+(w.some(x=>!x.on)?' - NOT: '+w.filter(x=>!x.on).map(x=>'"'+x.t.slice(0,24)+'" at '+x.t0).join(', '):': '+w.map(x=>x.t0+' to '+x.b).slice(0,1)),w.slice(0,6));}
+  if(S.cards){const c=o.txt.filter(x=>/^rev-line-(first|score)$/.test(x.ct)),f=c.filter(x=>x.ct==='rev-line-first'),b0=out.review&&out.review.board;L.say(f.length===3&&c.every(x=>x.on===true),T+'p the three best moves are seen: '+(f.map(x=>x.t).join(', ')||'none')+(c.some(x=>!x.on)?' - NOT SEEN: '+c.filter(x=>!x.on).map(x=>x.t+' at '+x.t0).join(', '):''),c);
+    if(b0)L.say(Math.abs(b0.t-bd.t)<=0.5&&Math.abs(b0.l-bd.l)<=0.5&&Math.abs(b0.r-bd.r)<=0.5,T+'p the board is where it is without them ('+[bd.l,bd.t].join(',')+', was '+[b0.l,b0.t].join(',')+')',{now:bd,was:b0});}
   if(S.review){const hd=o.btn.filter(x=>(x.t+x.b)/2<(real?26+48:50)) /* by its middle: the taps of the graph's marks reach up into the row */,has=(re)=>hd.some(x=>re.test(x.n));L.say(has(/^Back/)&&has(/^More$/)&&has(/^Menu/)&&(S.ana?/Analysis/:/Game review/).test(o.title||'')&&hd.length===3,T+'i its own top row: Back, "'+o.title+'", More, the menu',hd.map(x=>x.n));}
   L.say(o.over<=1&&errs.length===0,T+'k nothing scrolls and no app error',{over:o.over,errs:errs.slice(0,3)});}
 // the lines about every screen of one iPad together
@@ -157,5 +163,6 @@ if(require.main===module)L.run(async()=>{const RST=process.env.CT_G591_REST||'';
     else await walk(SCREENS,names.filter(n=>!((phone&&!FEW.includes(n))||(real&&!MORE.includes(n))||(SCREENS[n].at&&!SCREENS[n].at.includes(geo)))),{geo:real?geo.slice(0,-1):geo,ins:INS[geo],gate:'g591'},async(b,n,err)=>{let o=null;try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}
       if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}
       one(geo,n,o,err,b.errs,out);});
+    if(names.length<2){L.note(geo+': one screen alone - the lines about all screens together (e, h) are not asked');continue;}
     if(!phone)all(geo,out);else pieces(geo,out);}
 },'G591');
