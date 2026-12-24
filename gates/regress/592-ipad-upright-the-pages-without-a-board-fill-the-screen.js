@@ -29,7 +29,7 @@
 // page is measured, the growth is put back - no second launch, no number written down here for either.
 // CT_G592_GEOS, CT_G592_SCREENS narrow a run (a part, never the suite); CT_G592_KEEP=<folder> keeps a picture and a dump of every page.
 const fs=require('fs'),path=require('path');
-const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),H=require('../drive/home'),M=require('../drive/menu'),K=require('../drive/kept');
+const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),H=require('../drive/home'),M=require('../drive/menu');
 const PADS=['w820h1180','w768h1024','w1024h1366','w820h1180r'],PHONES=['kunal761','se'],INS={w820h1180r:'24,20'};
 const GEOS=(process.env.CT_G592_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G592_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G592_KEEP||'',TAG=process.env.CT_G592_TAG||'';
 const PART={w820h1180r:['home','discover','newgame','coach','roadmap','summary'],se:['home','discover','newgame','menu','revlist']};   // the Home Screen icon and the narrowest phone read these; every other size reads them all
@@ -83,9 +83,9 @@ const own=(x)=>R.ownStore(Object.assign({ct_evalcache:R.ownCache()},x||{}));
 // each page: what it stores, how it is opened, the words that say it is up. kind: what of the rule it is under
 const SCREENS={
   home:{open:async b=>{await H.states['home'](b);},has:[/^Discover$/,/^Puzzles$/,/^Review$/,/^Play$/,/Start a streak/],kind:'home',card:true},
-  homekept:{open:async b=>{await H.states['home'](b);await K.clockGame(b,{bot:'Pip',time:'10 min'});await b.move('e2','e4',700);await b.home();await b.settle(700);},has:[/^Discover$/,/^Play$/,/^Game in progress/],kind:'home'},
+  homekept:{open:async b=>{await P.states['pp-scholar-2ply'](b);await b.home();await b.settle(700);},has:[/^Discover$/,/^Play$/,/^Game in progress/],kind:'home'},
   discover:{open:async b=>{await H.states['discover'](b);},has:[/^Openings$/,/^Endgames$/,/^Read chess notation$/],kind:'discover'},
-  openings:{open:async b=>{await H.states['discover-openings'](b);},has:[/^Italian Game$/,/^White’s openings$|^White's openings$/],kind:'grown'},
+  openings:{open:async b=>{await H.states['discover-openings'](b);},has:[/^Italian Game$/,/White.s openings$/],kind:'grown'},
   endgames:{open:async b=>{await H.states['discover-endgames'](b);},has:[/ook/],kind:'grown'},
   newgame:{open:async b=>{await P.states['setup'](b);},has:[/^Computer$/,/^Pass & Play$/,/^Start game$/],kind:'grown',top:/^New game$/,most:1.6},
   newonline:{open:async b=>{await P.states['setup-online'](b);},has:[/^Online$/],kind:'grown',top:/^New game$/,most:1.6},
@@ -133,7 +133,7 @@ if(require.main===module)L.run(async()=>{if(ONLY.length||GEOS.length<PADS.length
           if(geo==='w820h1180'&&n==='home')L.say(!!h&&h.z>=1.12&&h.z<=1.26,T+'g Home is about a fifth larger ('+(h&&h.z)+' times)',h);
           if(S.card)L.say(!!o.streak&&!!o.blue&&o.blue.t-o.streak.b>=8&&o.blue.t-o.streak.b<=32,T+'g the streak card and the blue card do not touch: '+(o.streak&&o.blue?r1(o.blue.t-o.streak.b)+' between them':'not found'),{streak:o.streak,blue:o.blue});}
         if(S.kind==='discover'){const p=o.pics,w=p&&Math.min(...p.map(x=>x.w)),W=p&&Math.max(...p.map(x=>x.w));const want=Math.round(o.vw*0.3),rows=p&&o.small?[p[0].bt-o.said,p[2].bt-p[0].bb,o.small.t-p[2].bb,o.foot-o.small.b]:[];const mid=rows.slice(1,3);
-          L.say(!!p&&W-w<=1&&(w>=want-2||o.foot-o.small.b<=60),T+'h the four pictures are '+w+' wide of '+o.vw+(w<want-2?' - what four of them, two by two, have room for':', half as large again'),{pics:p,want});
+          L.say(!!p&&W-w<=1&&(w>=want-2||(mid.length===2&&Math.max(...mid)<=24)) /* smaller only where there is no room left between the rows */,T+'h the four pictures are '+w+' wide of '+o.vw+(w<want-2?' - what four of them, two by two, have room for':', half as large again'),{pics:p,want});
           L.say(!!p&&rows.every(v=>v>=-1)&&Math.abs(mid[0]-mid[1])<=4,T+'h with even gaps between the rows: '+rows.map(r1).join(', '),{rows,small:o.small,said:o.said});
           L.say(!o.scr.length,T+'d Discover does not scroll',o.scr);}
         if(S.top){const c=o.corner,l=c.find(x=>x.l<=12),r=c.find(x=>x.r>=o.vw-12),t=o.txt.find(x=>S.top.test(x.t));
