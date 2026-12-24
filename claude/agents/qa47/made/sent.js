@@ -1,7 +1,7 @@
-// sent.js : the sentence the app writes for every move of the recorded reviews (gal rev.jsx), to pick a step's move from
-process.env.CT_EXTRACT_ALLOW_STALE='1';const W='/home/user/chess-trainer/.claude/worktrees/agent-aaa2cce4f4b197c60/';const E=require(W+'gates/engine-extract');const fs=require('fs'),vm=require('vm');
+// sent.js : the sentence the app writes for every move of the recorded reviews (GAL_REV in chess.jsx), to pick a step's move from
+process.env.CT_EXTRACT_ALLOW_STALE='1';const W=require('path').join(__dirname,'..','..','..','..')+'/';const E=require(W+'gates/engine-extract');const fs=require('fs'),vm=require('vm');
 const src=fs.readFileSync(W+'chess.jsx','utf8');const grab=(n)=>{const m=new RegExp('const '+n+"=(?:`|'|\")([\\s\\S]*?)(?:`|'|\");").exec(src);return m?m[1].replace(/\\n/g,'\n'):'';};
-const c={};vm.createContext(c);vm.runInContext(fs.readFileSync(__dirname+'/rev.jsx','utf8').replace('const GAL_REV','var GAL_REV'),c);const P={opera:grab('GAL_OPERA'),ruy:grab('GAL_RUY')};
+const c={};vm.createContext(c);{const a=src.indexOf('const GAL_REV={'),b=src.indexOf('\n/* \u2500\u2500 the example world',a);vm.runInContext(src.slice(a,b).replace('const GAL_REV','var GAL_REV'),c);}const P={opera:grab('GAL_OPERA'),ruy:grab('GAL_RUY')};
 const U=(mv)=>'abcdefgh'[mv.fc]+(8-mv.fr)+'abcdefgh'[mv.tc]+(8-mv.tr)+(mv.promo||'');
 for(const k of (process.argv[2]||Object.keys(c.GAL_REV).join(',')).split(',')){const G=c.GAL_REV[k];const pgn=G.pgn||P[k];if(!pgn){console.log('no moves for',k);continue;}const e=G.en;const st=E.pgnStart?E.pgnStart(pgn):null;const R=E.loadSANs(E.parsePGN(pgn),st&&st.game);const N=R.plies.length;const A=[];console.log('=='+k,N);
  for(let i=0;i<N;i++){const h=E.gradeHist(R,e.evW,e.bU,i,null);A.push(E.sfGradePly(R.positions[i],R.plies[i].move,e.evW[i],e.evW[i+1],e.ev2W[i],e.bU[i],e.aU[i],null,undefined,true,h));}

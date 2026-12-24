@@ -1,5 +1,5 @@
 // old.js : the old review of WHY-5: a famous drawn game (1872) up to 14...b6+, with the first numbers its Quick review holds (gates/fixtures/445-a-forced-reply-and-a-big-slip.json), as the app would have stored it before the second look existed
-process.env.CT_EXTRACT_ALLOW_STALE='1';const W='/home/user/chess-trainer/.claude/worktrees/agent-aaa2cce4f4b197c60/';const E=require(W+'gates/engine-extract');const fs=require('fs');
+process.env.CT_EXTRACT_ALLOW_STALE='1';const W=require('path').join(__dirname,'..','..','..','..')+'/';const E=require(W+'gates/engine-extract');const fs=require('fs');
 const FX=JSON.parse(fs.readFileSync(W+'gates/fixtures/445-a-forced-reply-and-a-big-slip.json','utf8'));const a=FX.audit,all=E.loadSANs(E.parsePGN(a.pgn));
 const hash=(sans,fen)=>{let h=5381;for(const ch of sans.join(' ')+'|sf18c|'+(fen||''))h=((h<<5)+h+ch.charCodeAt(0))>>>0;return 'g'+h.toString(36)+'-'+sans.length;};
 console.log('whole game key',a.key,hash(all.plies.map(p=>p.san),''),hash(all.plies.map(p=>p.san)),E.evalCacheKeyOf?E.evalCacheKeyOf(all.plies,''):'');

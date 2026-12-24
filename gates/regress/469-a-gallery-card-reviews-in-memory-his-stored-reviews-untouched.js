@@ -10,7 +10,7 @@
 // step that shows the waiting line went straight to the summary, because the game was already reviewed on his phone. #556 moved that review aside for the step by writing a copy of it
 // first; on a full store the copy is refused, nothing moves, and the review opens at once - which is block A on the tree before.
 // RE-KEYED with QA47: every gallery recording runs on an example copy of the store, in memory, so the card's review neither reads nor writes his. What is read here as his store is read
-// through the browser's own functions, taken before the app loads. The card's game is one of his own (103 plies); the stored review of it is made here (its key is the app's, its numbers
+// through the browser's own functions, taken before the app loads. The card's game is made up (103 plies); the stored review of it is made here (its key is the app's, its numbers
 // are not an engine's) and is shown to be the one the app serves.
 //  TC-R557qa36a A, PRECONDITIONS: the stored review is the one the app serves (opened by hand from the PGN box the game comes up from the cache, no wait), and the store is full (a
 //               further write of 2000 characters is refused). A and B: the card's game, in the app under test, is the game stored.
@@ -23,7 +23,7 @@
 const L=require('../lib');const R=require('../drive/review');const fs=require('fs');const path=require('path');
 const ONLY=(process.env.CT_G469_ONLY||'').split(',').filter(Boolean);const SRC=fs.readFileSync(process.env.CT_APP||path.join(__dirname,'..','..','app.js'),'utf8');
 const E=require('../engine-extract');
-const CARD='WAI',WAIT='WAI-1',N=103,GAMEMOVES='1. e4 e5 2. Bc4 f5 3. exf5 Nc6 4. d3 Nf6 5. Nf3 Bc5 6. O-O d5 7. Bb3 Bxf5 8. Bg5 Qe7 9. Bxf6 gxf6 10. Nc3 d4 11. Nd5 Qd6 12. Nh4 Bg6 13. Qg4 f5 14. Qg5 Rf8 15. Nxg6 hxg6 16. f4 Ne7 17. Nxe7 Qxe7 18. Qxg6+ Kd7 19. fxe5 Rae8 20. Rxf5 Kc8 21. Rxf8 Rxf8 22. Qg4+ Kb8 23. e6 Qf6 24. Qe2 c6 25. e7 Bxe7 26. c3 dxc3 27. bxc3 Qxc3 28. Rf1 Bc5+ 29. Kh1 Rd8 30. h3 a6 31. Rf3 Qc1+ 32. Rf1 Qc3 33. h4 Rxd3 34. Qe8+ Ka7 35. Rf3 Rxf3 36. gxf3 Qxf3+ 37. Kh2 Bd6+ 38. Kg1 Qg3+ 39. Kf1 Qh3+ 40. Ke2 Qh2+ 41. Kd3 Qh3+ 42. Ke2 Qg4+ 43. Kd3 Qxh4 44. Qe3+ Ka8 45. Qe8+ Bb8 46. Kc3 Qh3+ 47. Kb2 Qh2+ 48. Ka3 Qd6+ 49. Kb2 Qd2+ 50. Ka3 Qa5+ 51. Kb2 Qd2+ 52. Ka3 1-0';
+const CARD='WAI',WAIT='WAI-1',N=103,GAMEMOVES='1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bxf6 Bxf6 8. Qb3 c6 9. h3 Nd7 10. Bd3 dxc4 11. Qxc4 c5 12. Be4 b5 13. Nxb5 Qa5+ 14. b4 cxb4 15. Bxa8 Nb6 16. Qc7 Qxb5 17. Bc6 Qc4 18. Nd2 Qc2 19. O-O Nd5 20. Qxa7 Qxc6 21. Ne4 Bb7 22. Nc5 Ba8 23. Qa6 Re8 24. Qxc6 Bxc6 25. a3 Bb5 26. Rfe1 Nc3 27. axb4 e5 28. dxe5 Bxe5 29. Ra5 g5 30. Nb3 Re6 31. Kh1 Kg7 32. Rc1 Rg6 33. Rxc3 Bxc3 34. Rxb5 Ra6 35. Nc5 Rd6 36. Rb7 Rd1+ 37. Kh2 Rc1 38. g3 Rc2 39. Ne4 Be1 40. Kg1 Rc4 41. Nd6 Rxb4 42. Rxf7+ Kg6 43. Rf5 Rb6 44. Nc4 Rc6 45. Ne5+ Kxf5 46. Nxc6 h5 47. Nd8 g4 48. h4 Bb4 49. Kf1 Be7 50. Nb7 Ke4 51. Ke2 Bb4 52. Nd8 1-0';
 // a finished Quick review of that game under the app's own key (evalCacheKeyOf's reading of the moves), as his phone holds one: every number says the game is level and every best move is the one played
 const STORED=(()=>{const R=E.loadSANs(E.parsePGN(GAMEMOVES)),P=R.plies;let h=5381;const t=P.map(p=>p.san).join(' ')+'|sf18c';for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;
   const sq=(r,c)=>'abcdefgh'[c]+(8-r),u=P.map(p=>sq(p.move.fr,p.move.fc)+sq(p.move.tr,p.move.tc)+(p.move.promo?String(p.move.promo).toLowerCase():''));const nil=(n)=>new Array(n).fill(null);

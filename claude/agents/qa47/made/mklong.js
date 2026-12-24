@@ -1,5 +1,6 @@
-// mklong.js <seed> : a made-up long game (103 half-moves, White wins), played by the app's own engine against itself with weaker picks, so the gallery's long review is of nobody's game
-process.env.CT_EXTRACT_ALLOW_STALE='1';const W='/home/user/chess-trainer/.claude/worktrees/agent-aaa2cce4f4b197c60/';const E=require(W+'gates/engine-extract');
+// mklong.js <seed> <opening> <half-moves where Black may go wrong> : a made-up long game (103 half-moves, White wins), played by the app's own engine against itself with weaker picks, so the gallery's long review is of nobody's game.
+//   GAL_LONG is: node mklong.js 52 "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6" 45,61
+process.env.CT_EXTRACT_ALLOW_STALE='1';const W=require('path').join(__dirname,'..','..','..','..')+'/';const E=require(W+'gates/engine-extract');
 let sd=+(process.argv[2]||1);const rnd=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;};
 (async()=>{const SF=require(W+'functions/sfnode.js');const e=await SF.openEngine();let L=[];e.onLine(l=>L.push(l));
  const go=(fen,mpv,d)=>new Promise(r=>{L=[];e.send('setoption name MultiPV value '+mpv);e.send('position fen '+fen);e.send('go depth '+d);const t=setInterval(()=>{if(L.some(x=>/^bestmove/.test(x))){clearInterval(t);const R={};for(const x of L){const q=/^info .*\bdepth (\d+) .*multipv (\d+) .*score (cp|mate) (-?\d+).* pv (\S+)/.exec(x);if(q&&!/bound/.test(x))R[q[2]]={v:q[3]==='cp'?+q[4]:(+q[4]>0?1:-1)*(100000-100*Math.abs(+q[4])),m:q[5]};}r(Object.keys(R).sort((a,b)=>a-b).map(k=>R[k]));}},4);});

@@ -1,6 +1,12 @@
 // mkrev.js <name> <depth> <moves before, SAN, space> <moves of the short game, SAN, space> [white] [black] : a short set-up game with its review as the app would have it (evW, ev2W, bU, aU, pvU,
 // two lines at the depth, the app's own engine in node), as an entry for rev.jsx; prints each move's grade and its sentence
-process.env.CT_EXTRACT_ALLOW_STALE='1';const W='/home/user/chess-trainer/.claude/worktrees/agent-aaa2cce4f4b197c60/';const E=require(W+'gates/engine-extract');const fs=require('fs');
+// How the short games of GAL_REV were made (24 Dec 2026; nobody's games):
+//   queen  node mkrev.js queen 16 "3r2k1/1P3pp1/7p/8/8/6P1/5PKP/1R6 b - - 0 33" "Rc8 bxc8=Q+ Kh7 Rb7"          a made-up rook ending
+//   lost   node mkrev.js lost 16 "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 Nc3 O-O Ng5" "h6 Qh5 Nxh5 Nf3"                   made up from an opening
+//   trade  node mkrev.js trade 16 "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6" "Be3 d6 Bxc5 dxc5"                             an opening
+//   off    node mkrev.js off 16 "<the Opera Game to 14...Qe6>" "Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#", and offd22 the same at 22 (Deepest)
+//   swap, dbl, holds, missb, fork were made before: an opening line, two famous old games, the Opera Game, and a made-up one
+process.env.CT_EXTRACT_ALLOW_STALE='1';const W=require('path').join(__dirname,'..','..','..','..')+'/';const E=require(W+'gates/engine-extract');const fs=require('fs');
 const [name,dep,pre,game,wh,bl]=process.argv.slice(2);const D=+dep||16;
 let R0,from,pos,pl;
 if(/\//.test(pre)){const n0=+(pre.split(' ')[5]||1),b0=pre.split(' ')[1]==='b';const g=game.trim().split(/\s+/).map((x,i)=>{const k=(n0-1)*2+(b0?1:0)+i;return (k%2===0?(k/2+1)+'. ':(i===0?Math.floor(k/2)+1+'... ':''))+x;}).join(' ');const p='[SetUp "1"]\n[FEN "'+pre+'"]\n\n'+g+' *',st=E.pgnStart(p);R0=E.loadSANs(E.parsePGN(p),st.game);from=(n0-1)*2+(b0?1:0);pos=R0.positions;pl=R0.plies;}
