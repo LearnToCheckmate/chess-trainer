@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4d6abf3..b3e923e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7238,3 +7238,3 @@ function gmapSee(rows,side,pos){const H=gmapHits(rows,side,pos),by=new Map(),ove
+   const count=(a)=>{const {score,...t}=spotTally(a);return t;},moves=[...by.values()].map(m=>({...m,rows:m.rows.sort(gmapNew),...count(m.rows)})).sort((a,b)=>(b.n-a.n)||gmapNew(a.rows[0],b.rows[0]));
+-  return {...count(H.map(h=>h.r)),rows:H.map(h=>h.r).sort(gmapNew),moves,ended:over.length?count(over):null,on:on.length};}
++  return {...count(H.map(h=>h.r)),rows:H.map(h=>h.r).sort(gmapNew),moves,ended:null,on:on.length};}
+ /* a way, played out: the board, the last move, and the moves as the app writes them; null where one of them is no move */

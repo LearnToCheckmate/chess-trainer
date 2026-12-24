@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4d6abf3..90481aa 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11970,3 +11970,3 @@ function OpeningsMap({light,dark,land,safeB,rows,spots,lib,at0,io,onBack,onMenu}
+   /* a drag, or a tap on the man and a tap on the square; only the moves his games made go on */
+-  const bRef=useRef(null),dr=useRef(null),turned=side==='b',open=!!see&&!few&&!warm;
++  const bRef=useRef(null),dr=useRef(null),turned=false,open=!!see&&!few&&!warm;
+   const sqAt=(e)=>{const b=bRef.current.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)*8/b.width),r=Math.floor((e.clientY-b.top)*8/b.height);return c<0||c>7||r<0||r>7?null:turned?rc2sq(7-r,7-c):rc2sq(r,c);};
