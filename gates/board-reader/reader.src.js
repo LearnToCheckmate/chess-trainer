@@ -284,7 +284,7 @@
       var sure = new Float32Array(64);
       for (i = 0; i < 64; i++) sure[i] = probs[i * 13];
       for (a = 0; a < men.length; a++) {
-        i = men[a]; var sum = 0, own = 0; for (c = 0; c < 13; c++) { if (c >= from[i]) sum += Math.exp(gain(i, c)); if (probs[i * 13 + c] > probs[i * 13 + own]) own = c; }
+        i = men[a]; var sum = 0, own = 0; for (c = 0; c < 13; c++) { if (c >= from[i]) sum += Math.exp(gain(i, c) / CALM); if (probs[i * 13 + c] > probs[i * 13 + own]) own = c; }
         sure[i] = Math.min(1 / sum, own === y[i] ? 1 : 0.5); if (y[i]) sure[i] = Math.min(sure[i], 1 - probs[i * 13]);
       }
       best = { e: e, grid: Array.prototype.slice.call(y), sure: sure, turn: turn };
