@@ -75,7 +75,11 @@ const CARDS=[
   {id:'DRL-5',w:/Next: Prev and Next sit clear of the tab bar/,chk:`(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b2 of 3\\b/.test(t.innerText||'');})()`},
   {id:'DRL-6',w:/Your brilliant moves: the counter opens a chooser/,chk:q('[data-ct="drill-pick"]')},
   {id:'DRL-7',w:/The last number picked: that card is on the board/,chk:`(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b3 of 3\\b/.test(t.innerText||'')&&!document.querySelector('[data-ct="drill-pick"]');})()`,mode:'last'},
-  {id:'DRL-8',w:/Show move: the explanation, and more shows all of it/,chk:q('[data-ct="drill-counter"]')},
+  /* RE-KEYED batch 18, B14, 24 Dec 2026 [LY26, jobs/after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20, his 'Yes, as drawn' on picture H; the
+     caption was changed with the app in 4c5d50d1]: Show move's words open in the white bubble over the card, its tail at the move, and no more button shows the rest. The pin read 'Show move: the
+     explanation, and more shows all of it', the words of before LY26. TC-GL-023 reads what the new caption names: the drill is up AND a white dialog on the screen says 'Play <the move>'
+     (it read the drill's counter alone, which is there before Show move is tapped as well). */
+  {id:'DRL-8',w:/Show move: the explanation opens in the white bubble over the card, its tail at the move/,chk:`(()=>{${vis}return !!document.querySelector('[data-ct="drill-counter"]')&&[...document.querySelectorAll('[role="dialog"]')].some(e=>vis(e)&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/\\bPlay [KQRBN]?[a-h]?[1-8]?x?[a-h][1-8]/.test(e.textContent||''));})()`},
   {id:'DRL-9',w:/^End of card$/,end:true},
  ]},
  {id:'PLY',n:4,h:45000,steps:[
