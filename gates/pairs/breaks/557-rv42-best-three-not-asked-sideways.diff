@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a9fe9528..75235d3f 100644
+index 927ff93..1cbd2f4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11791,5 +11791,5 @@ function AppMain(){
-   useEffect(()=>{setRevLineSel(null);},[ply,anaMode,engOn,mode]);
+@@ -16245,3 +16245,3 @@ function AppMain(){
    useEffect(()=>{
--    if(!REV_LINE_CARDS_ON||!(engOn||revStream||landRev)||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
-+    if(!REV_LINE_CARDS_ON||!(engOn||revStream)||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
+-    if(!REV_LINE_CARDS_ON||!(engOn||(revStream&&!padUp)||landRev)||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
++    if(!REV_LINE_CARDS_ON||!(engOn||(revStream&&!padUp))||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
      const pos=review.positions[ply];if(!pos){setRevLines(null);return;}
-     let legal=[];try{legal=getLegal(pos);}catch(e){}

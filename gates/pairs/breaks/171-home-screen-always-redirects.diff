@@ -1,11 +1,9 @@
 diff --git a/index.html b/index.html
-index 2a7d3510..c2271ec2 100644
+index 2fa1a87..2e640b0 100644
 --- a/index.html
 +++ b/index.html
-@@ -200,5 +200,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-       }).catch(function(err){ if (leftByRedirect) _afterRedirect(err); });
-       C._signIn  = function(){
--        if (standalone && !popupNext) { return _redirect(); }
-+        if (standalone) { return _redirect(); }
-         return signInWithPopup(auth, provider).catch(function(err){
-           var c = err && err.code;
+@@ -326,3 +326,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       function _signInBy(p){
+-        if (standalone && !popupNext) { return _redirect(p); }
++        if (standalone) { return _redirect(p); }
+         return signInWithPopup(auth, p).catch(function(err){

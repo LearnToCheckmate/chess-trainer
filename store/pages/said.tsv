@@ -21,7 +21,7 @@ id-seen	d1dd9e989a	2026-12-23
 id-long	b90e4c43b4	2026-12-23
 id-remove	912114bd2c	2026-12-23
 prog-what	2121a93ab6	2026-12-23
-sync-lessons	5b724f463a	2026-12-23
+sync-lessons	1c5006956d	2026-12-24
 sync-daily	4b0a6b5e2b	2026-12-23
 sync-puzzles	63e8d97021	2026-12-23
 sync-tactics	d604555c68	2026-12-23
@@ -47,7 +47,6 @@ nosync	b4f785e51e	2026-12-23
 only-imported	faea62448e	2026-12-23
 only-pasted	51604f062c	2026-12-24
 only-kept	9b7de3a4ae	2026-12-23
-only-firststeps	e898186c9d	2026-12-24
 only-reviews	265c50b2c3	2026-12-24
 only-askwhy	9337b56158	2026-12-24
 only-feedback	4b9cc2ac6b	2026-12-23
@@ -137,6 +136,7 @@ cred-classic	40ed90257b	2026-12-24
 cred-merida	7b092ce923	2026-12-24
 cred-chessnut	40448c0391	2026-12-24
 cred-spatial	b8a8024b1c	2026-12-24
+cred-licenses	8170b48814	2026-12-24
 contact	ee22768712	2026-12-23
 d-updated	bba52c2562	2026-12-24
 d-intro	d14b108ed8	2026-12-23

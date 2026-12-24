@@ -1,0 +1,114 @@
+{
+ "job": "strategy-your-turn-the-first-five-ideas-2026-12-23",
+ "about": "Batch 18 TS12 (his answer A on question 278, Wed 23 Dec 2026: 'all 18 ideas end with your turn'), gate 585's screen lines TC-TS12h..z on two of the five ideas (3 open files, 16 the opposition), at his size, at 320x568 and held sideways with the real insets: the lesson's bubble ends with Your turn; that tap or the lesson's x puts the turn's own position on the board, with the task in the bubble, the goal on the card's first line and Hint and Show me in the two places left of Flip; the board, Back, the menu, Flip, Previous, Next and the count stand where they stood while he read; a slip gets the judge's own sentence and is not played; the goal is said, ticked in the list and counted for the day once, and not ticked after Show me; leaving in the middle keeps the place; and in the count box the small word stands 2 to 3 points clear of the dotted line over it. NOT covered here: the other three ideas and the other sizes (the gate's whole run has them), what the judge accepts and what its sentences say of the board (the job file ending --the-judge), his look on his own phone.",
+ "gate": "gates/regress/585-strategy-ends-with-your-turn.js",
+ "checks": [
+  "TC-TS12[h-z]"
+ ],
+ "env": {
+  "CT_G585_BLOCKS": "screen,count",
+  "CT_G585_GEOS": "kunal761,se,side-ins",
+  "CT_G585_IDEAS": "3,16"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "open files, his phone",
+   "match": "^kunal761: idea 3: "
+  },
+  {
+   "name": "the opposition, his phone",
+   "match": "^kunal761: idea 16: "
+  },
+  {
+   "name": "open files, 320x568",
+   "match": "^se: idea 3: "
+  },
+  {
+   "name": "the opposition, 320x568",
+   "match": "^se: idea 16: "
+  },
+  {
+   "name": "open files, sideways",
+   "match": "^side-ins: idea 3: "
+  },
+  {
+   "name": "the opposition, sideways",
+   "match": "^side-ins: idea 16: "
+  },
+  {
+   "name": "the count box, his phone",
+   "match": "^kunal761: TC-TS12u "
+  },
+  {
+   "name": "the count box, sideways",
+   "match": "^side-ins: TC-TS12u "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-slip-is-refused-without-a-word",
+   "patch": "breaks/585-a-slip-is-refused-without-a-word.diff",
+   "why": "a move that lets the goal slip is not played and nothing says why: the player taps and nothing happens",
+   "mustFailIn": [
+    "open files, his phone",
+    "the opposition, his phone",
+    "open files, 320x568",
+    "the opposition, 320x568",
+    "open files, sideways",
+    "the opposition, sideways"
+   ]
+  },
+  {
+   "name": "the-place-in-a-turn-is-not-kept",
+   "patch": "breaks/585-the-place-in-a-turn-is-not-kept.diff",
+   "why": "leaving the page in the middle of a turn loses its moves: opened again it is the lesson and the first position",
+   "mustFailIn": [
+    "the opposition, his phone",
+    "the opposition, 320x568",
+    "the opposition, sideways"
+   ]
+  },
+  {
+   "name": "a-turn-finished-after-show-me-is-ticked",
+   "patch": "breaks/585-a-turn-finished-after-show-me-is-ticked.diff",
+   "why": "a turn whose move was shown is ticked and counted like one he found himself",
+   "mustFailIn": [
+    "the opposition, his phone",
+    "the opposition, 320x568",
+    "the opposition, sideways"
+   ]
+  },
+  {
+   "name": "the-count-row-goes-while-he-plays",
+   "patch": "breaks/585-the-count-row-goes-while-he-plays.diff",
+   "why": "Previous, the count and Next leave the screen when the turn starts, so the page changes under the board",
+   "mustFailIn": [
+    "open files, his phone",
+    "the opposition, his phone",
+    "open files, 320x568",
+    "the opposition, 320x568",
+    "open files, sideways",
+    "the opposition, sideways"
+   ]
+  },
+  {
+   "name": "the-small-word-touches-the-dotted-line",
+   "patch": "breaks/585-the-small-word-touches-the-dotted-line.diff",
+   "why": "the tree before the lead's look at the pictures: the count's dotted underline stands 0.7 over the tops of the small word",
+   "mustFailIn": [
+    "the count box, his phone",
+    "the count box, sideways"
+   ]
+  },
+  {
+   "name": "the-more-tap-takes-the-goals-last-word",
+   "patch": "breaks/585-the-more-tap-takes-the-goals-last-word.diff",
+   "why": "at 320 wide the more tap stands at the end of the goal line, so 'Get your rook to the seventh' is drawn without its last word",
+   "mustFailIn": [
+    "open files, 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
