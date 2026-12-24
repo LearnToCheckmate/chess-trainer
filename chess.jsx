@@ -992,7 +992,8 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
 /* batch 18 AC20 (jobs/on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23; the final read's ACCOUNT3-2 and ACCOUNT3-7; US-R415): WHAT A CLEARED PHONE KEEPS FOR
    WHOEVER COMES NEXT IS THIS ONE LIST, AND EACH NAME IN IT IS ONE OF TWO KINDS. The last player's sound, pieces, evaluation bar and graph, board depth and Coach look went into the next player's account
    when he signed in, and from there to his own phone; his colours and style did too when the account was new; and the three free looks at the Coach used here before him were charged to him for good.
-     KEEP_PHONE, THE PHONE'S OWN: no account has it, so it stays and goes nowhere.
+     KEEP_PHONE, THE PHONE'S OWN: no account has it, so it stays and goes nowhere. (chesstrainer.unlock.v1 is the code that opens every puzzle, typed on this phone. The one-shot markers of a
+       migration stay as well, by the form of their names: ctWipeKeep.)
      KEEP_HIS, A PLAYER'S: his account has it as well. It stays too, so the phone looks and sounds as it did while nobody is signed in, but it goes no further. The clearing notes what he left
        (LEFT_K); what is noted and has not been changed since is nobody's choice here: it is not sent (syncSave, lookForSync), what the next player's account holds takes its place (the pull),
        and of the free looks only those taken since are his (coachUsed).
@@ -1000,7 +1001,7 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
    they went to the next account in the same way, and they come back from his own.
    AC10: the evaluation bar's place, the graph's size and the Coach look stay on the phone (gate 473). AC13: the opponent he chose (ct_bot) does not: it goes with his strength (ct_elo), or New game
    offered the next player Viktor, master strength, at 800. #555 AUD-H21: the welcome is asked once per device, like the demo. */
-const KEEP_PHONE=['ct_evalunder','ct_graphsize','ct_welcome','ct_demodone','ct_left','ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_book_table','ct_engdet'];
+const KEEP_PHONE=['ct_evalunder','ct_graphsize','ct_welcome','ct_demodone','ct_left','ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_book_table','ct_engdet','chesstrainer.unlock.v1'];
 const KEEP_HIS=['ct_theme','ct_skin','ct_sound','ct_pieceSet','ct_hideEval','ct_evalgraph','ct_depth','ct_coachstyle','ct_coachfree'];
 const CT_WIPE_KEEP=new Set([...KEEP_PHONE,...KEEP_HIS]);
 const ctWipeKeep=(k)=>CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migrated$/.test(k);
