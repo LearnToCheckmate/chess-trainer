@@ -30,16 +30,23 @@ const ONLY=(process.env.CT_G290_ONLY||'').split(',').filter(Boolean);
 // drive/review's shared analysis (shareAnalysis, the app's own cache path - the one a player takes on reopening a game): the first import
 // analyses, the later ones are seeded with that one complete pass. Every state and every assertion is unchanged.
 require('../drive/review').shareAnalysis();
+// ── TWO SCREENS AT A TIME [batch 18 QA51, #557] ── this gate read 379 s when it last ran: 56 browsers, one a phone, skin and screen, one after another, nearly all of it fixed settles
+// with the machine idle. Each goes on gates/drive/stage.js now, two wide, in the order they always ran in, through the same steps and settles. No line reads two screens together. No
+// L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one screen at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 const GOOGLE=(x)=>x.t==='G'&&x.ink==='rgb(66, 133, 244)';
 const withTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(what+': timed out after '+ms+' ms')),ms))]);
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
   for(const geo of ['kunal761','se'])for(const sk of ['classic','playful']){const K=SKIN[sk];
     for(const id of STATES){const tag=geo+' '+sk+' '+id;if(ONLY.length&&!ONLY.some(o=>tag.indexOf(o)>=0))continue;const [m,s]=id.split('.');const M=require('../drive/'+m);
+      ST.play(tag,async()=>{
       const b=await L.launch(L.geoOpts({geo,name:'290',store:K.store,pro:K.pro}));let r=null,err=null;
       try{await b.open();await withTimeout(M.states[s](b),90000,id);await b.settle(800);await b.page.evaluate(COMP);r=await b.page.evaluate(LOW);}catch(e){err=String(e&&e.message||e).slice(0,160);}
       L.say(!!r&&r.seen>0,tag+': TC-R530a DENOMINATOR reached, '+(r?r.seen:0)+' text elements read'+(err?' ('+err+')':''),r&&r.left);
       const low=r?r.low.filter(x=>!GOOGLE(x)):null;
       L.say(!!low&&low.length===0,tag+': TC-R530b no text under its line ('+(low?low.length:'?')+(low&&low.length?': '+low.slice(0,4).map(x=>'"'+x.t.slice(0,24)+'" '+x.ratio+':1 '+x.ink+' on '+x.bg+(x.ct?' ['+x.ct+']':'')).join('; '):'')+')',low);
       if(r&&r.unsure&&r.unsure.length)L.note(tag+': unsure (not measured): '+r.unsure.map(x=>'"'+x.t.slice(0,16)+'" outside '+x.outside).join(', '));
-      await b.browser.close();}}
+      await b.browser.close();});}}
+  await ST.all();
 });
