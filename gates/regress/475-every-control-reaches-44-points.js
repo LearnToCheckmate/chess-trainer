@@ -44,6 +44,9 @@ const WANT=43.5;   // 44 less the half point the walk steps by
 
 // the board of each state on the tree before (b18-int 9e571623, bundle 4d7d0f2db1ce), by size: left, top, width - read by this gate's own first run, 23 Dec 2026
 const BOARD_WAS={
+  // his phone and 320x568: read by the whole gate on the combined tree 33ed3208 (bundle 5bce47720adb), 23 Dec 2026
+  kunal761:{'a Coach mode game':[0,226,375],'Review at 7.Qb3':[0,225.5,375],'the Italian Game':[0,225.9,375],Tactics:[0,226,375]},
+  se:{'a Coach mode game':[0,125,320],'Review at 7.Qb3':[0,58,320],'the Italian Game':[0,144.1,320],Tactics:[0,132,320]},
   w812h375:{'a Coach mode game':[50,0,375],'Review at 7.Qb3':[50,0,375],'the Italian Game':[50,0,375],Tactics:[47,0,375]},
   'w812h375 with the graph switched off':{'a Coach mode game':[50,0,375]},
   w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,78,820],'the Italian Game':[0,225.9,820],Tactics:[0,226,820]},

@@ -73,7 +73,7 @@ const part=async(b,T,what,tap,w,sel)=>{const [S,A]=sel||SHEET;let err='';const t
   L.say(!!r&&g.ms<3000,T+'TC-WB12h '+what+' says that it needs a connection within 3 s ('+(r?'"'+r.t.slice(0,140)+'", '+g.ms+' ms after the tap':err||'nothing said: '+(await body(b).catch(()=>'')).replace(/\s+/g,' ').slice(0,120))+')',r||{err,tapped});
   L.say(!!r&&!!r.tap&&/^Try again$/.test(r.tap.t)&&r.tap.on&&!r.tap.dis&&r.tap.h>=43.5&&r.inkOut.length===0&&r.box.l>=-0.5&&r.box.r<=r.vw+0.5,T+'TC-WB12h '+what+': its line and its Try again are whole on the screen, the button 44 or more to tap ('+(r?(r.tap?r.tap.h+' tall':'no Try again')+(r.inkOut.length?', cut: '+r.inkOut.join(' | '):''):'no line')+')',r);
   return r;};
-const shut=async(b)=>{try{await b.tapCt('net-ask-no',300);}catch(e){}};
+const shut=async(b)=>{try{await b.settle(450);await b.tapCt('net-ask-no',300);}catch(e){}};   // at a person's pace: on his phone Not now stands 15 points from the Start button that opened the sheet, and the app lets no second tap at one spot through within 350 ms (HM14)
 const BUSY=/Asking (Chess|Lichess)|Downloading up to|Reading the board|Still reading|Opening sign-in|Creating game|Joining…|Finding an opponent|Connecting…|Sending request|Turning on nearby|Finding players|Checking for new games|Loading…/;
 const TILE={friends:/Friends$/,nearby:/Play nearby$/,tourney:/Tournaments$/};
 const newGame=async(b)=>{await b.home();await b.tile('Play');await b.settle(500);};

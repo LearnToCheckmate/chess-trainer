@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 7751c0c..242a7b8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19352,5 +19352,5 @@
-       </div>)}
+@@ -21713,3 +21713,3 @@ function AppMain(){
        {_lessonPickEl}
 -      {lessonFocus&&lessonMore&&(<div onClick={()=>setLessonMore(false)} style={{position:'fixed',inset:0,zIndex:lessonSide?472:470 /* batch 18 LS12, the audit's gap of 23 Dec: SIDEWAYS THE SHEET OPENS OVER THE FOOT (471). The foot there is two rows under the right column only (101 tall, 122 with the bottom inset), not a 54 bar across the screen that 72 of padding clears: under it the Flip board row had 405 of its points covered at 812x375 and took no tap at its centre. Upright the short phone's one-row bar stays on top, as it was. Gate 429 TC-LS12o */,background:'rgba(0,0,0,.55)',display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
 +      {lessonFocus&&lessonMore&&(<div onClick={()=>setLessonMore(false)} style={{position:'fixed',inset:0,zIndex:470 /* batch 18 LS12, the audit's gap of 23 Dec: SIDEWAYS THE SHEET OPENS OVER THE FOOT (471). The foot there is two rows under the right column only (101 tall, 122 with the bottom inset), not a 54 bar across the screen that 72 of padding clears: under it the Flip board row had 405 of its points covered at 812x375 and took no tap at its centre. Upright the short phone's one-row bar stays on top, as it was. Gate 429 TC-LS12o */,background:'rgba(0,0,0,.55)',display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
          <div onClick={e=>e.stopPropagation()} style={{maxHeight:lessonSide?'92%' /* of the window (the backdrop's box): see the header below */:'72vh',scrollPaddingTop:lessonSide?52:undefined /* a row brought into view stops under the header, never behind it */,overflowY:'auto',background:'#151922',borderTop:'1px solid rgba(212,175,55,.35)',borderRadius:'16px 16px 0 0',padding:lessonSide?'0 calc(14px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))' /* the gap: over the foot there is no bar to clear, and the rows keep inside the side insets (as RV43's sideways scroller does) */:lessonUp?'14px 14px calc(16px + env(safe-area-inset-bottom,0px))' /* batch 18 LS14: no bar at the foot to clear */:'14px 14px calc(72px + env(safe-area-inset-bottom,0px))',display:'flex',flexDirection:'column',gap:10}}>
-           {/* batch 18 LS12 (the lead's note of 23 Dec): SIDEWAYS THE SHEET CARRIES ITS OWN CLOSE. It covers the foot, so the three dots that opened it are

@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..68b0799 100644
+index 7751c0c..c4dc382 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8283,3 +8283,3 @@ function AppMain(){
-       prog[SYNC_META]=JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
+@@ -8541,3 +8541,3 @@ function AppMain(){
+       if(lvlGuess(prog.ct_elo)&&!(+syncMetaLoad().t.ct_elo>0))delete prog.ct_elo;   /* AC12, rule 6: a guess is not his level */
 -      if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
 +         /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
        {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
