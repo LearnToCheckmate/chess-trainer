@@ -1,5 +1,5 @@
 diff --git a/lessons.js b/lessons.js
-index 463f84f..91ba86f 100644
+index 8d25f4f..62ca6af 100644
 --- a/lessons.js
 +++ b/lessons.js
 @@ -294,3 +294,3 @@ const OPENINGS=[
@@ -76,15 +76,19 @@ index 463f84f..91ba86f 100644
 +    notes:["King's pawn.","The Open Game.","Develop and hit e5.","Defend e5.","The Ruy López.","Develop and hit e4.","White castles.","The fishing pole: the knight lunges at h2, looking greedy.","White questions the knight…","The hook! Black offers the knight to lure hxg4.","White bites. This is the losing mistake (White had to decline with d3 or Re1).","The h-file rips wide open, straight at White's king.","The f3-knight flees the g4-pawn; it was lost either way.","The queen swings to the open h-file, threatening …Qh1#.","It looks like a guard of h1, but White's own g2-pawn is in the way. And it steps right in front of the g4-pawn.","The pawn snaps the queen off, and nothing covers h1. At once, …Qh1# or …Qh2# is mate too.","Recapture, but far too late.","Mate. The rook on the open h-file backs the queen, and White's king is smothered by its own pieces."],
 +    plans:"The trap is hxg4?? hxg4, opening the h-file onto White's king. …Qh4 threatens …Qh1#, and Qf3 is no guard: the g2-pawn is in its way, and …gxf3 takes the queen. If White declines the bait correctly, you've still got an aggressive position. A famous blitz haymaker." },
    { name:"Traxler Counterattack", eco:"C57", side:"b", cat:"⚔️ Gambits as Black",
-@@ -1367,6 +1367,6 @@ const MORE=[
+@@ -1367,8 +1367,8 @@ const MORE=[
     plans:"Look for an enemy king flanked by its own rooks or pieces, then find a protected queen or rook to deliver mate on the square between them. It often appears when a king is herded onto a crowded back rank."},
 -  {name:"Swallow's Tail Mate",eco:"Q#",side:"w",cat:"♚ Endgames & Theory",
 +  {name:"Dovetail Mate",eco:"Q#",side:"w",cat:"♚ Endgames & Theory",
     fen:"8/2p1p3/3k4/Q7/2P5/8/8/6K1 w - - 0 1",
     line:["Qd5#"],
 -   idea:"Also called the guéridon mate. The king is flanked by two of its own pieces on the squares diagonally behind it, and a protected queen mates from directly in front, leaving no escape.",
+-   notes:["Mate. The c4-pawn guards the queen and she covers the squares around the king; its own pawns on c7 and e7 fill the other two."],
+-   plans:"You know it by the two squares diagonally behind the king: its own pawns or pieces fill both. A guarded queen straight in front of it then gives mate."},
 +   idea:"Also called Cozio's mate. The king is flanked by two of its own pieces on the squares diagonally behind it, and a protected queen mates from directly in front, leaving no escape.",
-    notes:["The queen slides to d5, defended by the c4-pawn. The king's own pawns on c7 and e7 block the diagonal flights, the queen covers the rest, and it cannot capture: mate."],
++   notes:["The queen slides to d5, defended by the c4-pawn. The king's own pawns on c7 and e7 block the diagonal flights, the queen covers the rest, and it cannot capture: mate."],
++   plans:"The signature is a king boxed by its own pawns or pieces on the two diagonal squares behind it, with the queen mating in front and defended. Spotting the blocked flight squares is the key."},
+   {name:"Ruy Lopez: Steinitz Defense",eco:"C62",side:"w",cat:"1. e4: King's Pawn",
 @@ -1434,5 +1434,5 @@ const MORE=[
    { name:"Nakhmanson Gambit", eco:"C55", side:"w", cat:"⚔️ Gambits as White",
 -    line:["e4","e5","Nf3","Nc6","Bc4","Nf6","d4","exd4","O-O","Nxe4","Nc3","dxc3","Bxf7+","Kxf7","Qd5+","Ke8","Re1","Be7","Rxe4","d6","Bg5"],
@@ -100,5 +104,5 @@ index 463f84f..91ba86f 100644
 -    line:["Qc6#"],
 -    idea:"Also called Cozio's mate. The queen checks from a square diagonally next to the king, and the king's own pieces stand on the only two squares she does not cover: the one straight behind it and the one straight beside it.",
 -    notes:["Mate. The d5-pawn guards the queen and she covers every free square; the king's own pawn on a7 and rook on b8 fill the other two."],
--    plans:"The signature is a queen diagonally next to the king, with the king's own men on the two squares she cannot reach. Do not mix it up with the Swallow's Tail, where the queen stands straight in front and the blockers are on the two diagonal squares behind." },
+-    plans:"You know it by a queen diagonally next to the king, with the king's own men on the two squares she cannot reach. Do not mix it up with the Swallow's Tail, where the queen stands straight in front and the blockers are on the two diagonal squares behind." },
    // batch 18 LS41 (jobs/six-lessons-that-are-missing-2026-12-23; his answer A on question 286): six everyday replies had no lesson. Each move a player is taught here is the engine's best or within half a pawn of it at depth 18, and every note is read against its board (gate 588).
