@@ -7732,6 +7732,96 @@ function lichessReplay(pgn,ply){let g=initGame();const toks=String(pgn||'').trim
    first version, where the restore replayed the STORED uci: on an alt-mate solve the player came back to a
    DIFFERENT move on the board than the one they had played, with a different sentence under it. */
 function _mvUci(m){if(!m)return null;return FILES[m.fc]+(8-m.fr)+FILES[m.tc]+(8-m.tr)+(m.promo?String(m.promo).toLowerCase():'');}
+/* batch 18 DR18 (jobs/look-twice-ten-quick-looks-2026-12-24; his yes to the picture on question 316, 12:47pm ET, 24 Dec 2026; US-R425, gate 608): LOOK TWICE, ten quick looks, a few seconds
+   each, on the drill's screen. Two kinds, mixed:
+     k 'they'  DID THEY SLIP: the other side has just moved, and he says whether it was a slip;
+     k 'me'    IS IT SAFE: an arrow shows the move he wants to play.
+   Everything from here to lookMark is pure: no store, no screen, no engine.
+   A LOOK is {id, k, ok, fen, mv, r}: the position BEFORE the move (its first four fields), the move, 1 where it is fine, and the engine's best answer to it.
+   A SLIP gives away LOOK_SLIP or more (2.5); one he is asked to make use of has one clear answer, the next best LOOK_CLEAR worse. A FINE move gives away LOOK_FINE at the most (0.3) and LOOKS
+   like a slip: a man of the side that moved can be taken, and taking it is no good. What lies between is never asked, nor is a move of a game that was lost before it or is still won after it
+   (SPOT_OUT, as for a trouble spot).
+   THE SENTENCE is never invented: it is read off the board. Of a slip: what the engine's best answer does (lookBad: mate, a man taken for nothing or for less, two men hit at once, a new queen).
+   Of a fine move: what taking the man costs (lookFine), as the reader of every wrong move in Puzzles says it of that capture (wrongWhy, PZ22: a capture is named only where they would make it).
+   In words and with the squares, as his picture has them. Where no such sentence is true the position is not used. */
+const LOOK_N=10;         // looks in a round,
+const LOOK_FEW=4;        // and never fewer than so many of either answer
+const LOOK_SLIP=250;     // hundredths of a pawn
+const LOOK_CLEAR=100;
+const LOOK_FINE=30;
+const LOOK_FROM=6;       // the first three moves of a game are never asked about
+const LOOK_GAME=2;       // of the fine moves of a game so many of each kind are kept, and no more than so many looks of a round come from one game
+const LOOK_KEEP=200;     // no order of answers comes again within so many rounds
+const lookV=(t)=>SEEVAL[t]||0;
+const lookGot=(g,m)=>g.board[m.tr][m.tc]||(m.epCap?{t:'p',c:opp(g.turn)}:null);
+// the ways to take on a square, the smallest man first
+const lookTake=(g,r,c,L)=>(L||getLegal(g)).filter(m=>m.tr===r&&m.tc===c&&(!m.promo||m.promo==='q')).sort((a,b)=>lookV(g.board[a.fr][a.fc].t)-lookV(g.board[b.fr][b.fc].t));
+/* why a slip is one: g0 the position before it, mv the slip, rm the best answer, his: that answer is his own to play. null: nothing a look can show in one sentence */
+function lookBad(g0,mv,rm,his){const g1=makeMove(g0,mv),b=g1.board,man=b[rm.fr][rm.fc],to=rc2sq(rm.tr,rm.tc),g2=makeMove(g1,rm),cap=lookGot(g1,rm),took=lookGot(g0,mv),who=(his?'Your ':'The ')+PNAME[man.t]+' on '+rc2sq(rm.fr,rm.fc);
+  if(getStatus(g2)==='checkmate')return rm.castle?null:{k:'mate',say:who+(cap?' takes on ':' goes to ')+to+', and that is mate.'};
+  const back=seeSq(g2,rm.tr,rm.tc,g2.turn);if(rm.castle)return null;
+  if(rm.promo)return back?null:{k:'queen',say:who+(cap?' takes the '+PNAME[cap.t]+' on '+to:' goes to '+to)+' and is a new '+PNAME[rm.promo]+'.'};
+  if(cap&&cap.t!=='p'){const free=!lookTake(g2,rm.tr,rm.tc).length,what='the '+PNAME[cap.t],got=(took?[took.t]:[]).concat(free?[]:[man.t]);
+    if((!free&&back!==lookV(man.t))||lookV(cap.t)-got.reduce((s,t)=>s+lookV(t),0)<2)return null;
+    return got.length?{k:'less',say:who+' takes '+what+' on '+to+': '+_matWords([cap.t])+' for '+_matWords(got)+'.'}
+      :{k:'free',say:who+('brq'.includes(man.t)&&Math.max(Math.abs(rm.tr-rm.fr),Math.abs(rm.tc-rm.fc))>3?' sees all the way to '+to+' and takes '+what:' takes '+what+' on '+to)+' for nothing.'};}
+  if(back||whyShape(g1,rm,null)!==' forks two pieces')return null;
+  const hit=[],me=g1.turn,K=findKing(g2.board,g2.turn),chk=!!K&&moveHits(g2.board,rm.tr,rm.tc,K[0],K[1]),at=(h)=>'the '+PNAME[h.t]+' on '+h.s;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=g2.board[r][c];if(q&&q.c!==me&&q.t!=='k'&&lookV(q.t)>=3&&moveHits(g2.board,rm.tr,rm.tc,r,c)&&seeSq({...g2,turn:me,ep:null},r,c,me)>=2)hit.push({t:q.t,s:rc2sq(r,c)});}
+  hit.sort((x,y)=>lookV(y.t)-lookV(x.t));
+  return chk&&hit.length?{k:'fork',say:who+' goes to '+to+' with check and hits '+at(hit[0])+' too.'}:hit.length>1?{k:'fork',say:who+' goes to '+to+' and hits '+at(hit[0])+' and '+at(hit[1])+' at once.'}:null;}
+/* what makes a move LOOK like a slip: the men of the side that moved that can be taken now - the one that moved, or one it uncovered or no longer guards - each with the smallest man that can take it, where
+   that is no cheap capture (a smaller man takes a larger one: then it is a slip). w: how much it looks like one, the one that moved and the larger man first, a capture of its own last */
+function lookBait(g0,mv){const g1=makeMove(g0,mv),b=g1.board,me=g0.turn,them=g1.turn,out=[];let L=null;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=b[r][c],own=r===mv.tr&&c===mv.tc;if(!q||q.c!==me||q.t==='k'||(!own&&q.t==='p')||!isAttacked(b,r,c,them))continue;
+    if(!own&&isAttacked(g0.board,r,c,them)&&!(moveHits(g0.board,mv.fr,mv.fc,r,c)&&!moveHits(b,mv.tr,mv.tc,r,c)))continue;
+    const C=lookTake(g1,r,c,L||(L=getLegal(g1)))[0];if(!C)continue;const v=lookV(b[C.fr][C.fc].t),t=lookV(q.t);if(v<t||(v===t&&q.t==='p'))continue;
+    out.push({r,c,C,t:q.t,w:(own?6:0)+t/3+(lookGot(g0,mv)?-4:0)});}
+  return out.sort((x,y)=>y.w-x.w);}
+/* why it is none: what it costs to take the man (B, of lookBait). d is the move that takes back, or mates; mine: the move, and so d, is his own. null as well where they can win something anywhere else */
+function lookFine(g0,mv,mine,B){const g1=makeMove(g0,mv),b=g1.board;if(_bestCapNet(g1,g1.turn)>0)return null;
+  for(const x of B||lookBait(g0,mv)){const W=wrongWhy(g1,x.C);if(!W||!W.reply)continue;const v=b[x.C.fr][x.C.fc].t,g2=makeMove(g1,x.C),d=findMoveBySAN(g2,W.reply);if(!d)continue;
+    const on=rc2sq(x.r,x.c),lead='If '+(mine?'the ':'your ')+PNAME[v]+' takes the '+PNAME[x.t]+' on '+on+', '+(mine?'your ':'the ')+PNAME[g2.board[d.fr][d.fc].t]+' on '+rc2sq(d.fr,d.fc);
+    if(W.kind==='mate')return d.castle?null:{k:'mate',d,say:lead+(lookGot(g2,d)?' takes on ':' goes to ')+rc2sq(d.tr,d.tc)+', and that is mate.'};
+    if(d.tr!==x.r||d.tc!==x.c||(W.kind!=='hangs'&&W.kind!=='trades'))continue;
+    return lookV(v)>lookV(x.t)?{k:'guard',d,say:lead+' takes the '+PNAME[v]+'.'}:{k:'swap',d,say:lead+' takes back: '+_matWords([v])+' for '+_matWords([x.t])+'.'};}
+  return null;}
+/* the looks of one reviewed game: R the game played out (loadSANs), e its stored review (evW, ev2W, bU: a position's number, the second best move's and the best move, from White's side), side his
+   colour. Answers [{k, i, ok, r}], i the half-move. Of the fine moves only the LOOK_GAME of each kind that look most like a slip */
+function lookScan(R,e,side){const N=R.plies.length,out=[],F=[],at=(a,i,c)=>a&&typeof a[i]==='number'?spotHis(a[i],c):null;
+  for(let i=LOOK_FROM;i<N;i++){const g=R.positions[i],mv=R.plies[i].move,me=g.turn,k=me===side?'me':'they',a=at(e.evW,i,me),z=at(e.evW,i+1,me),r=e.bU&&e.bU[i+1];if(mv.promo||!r||a===null||z===null||a<=-SPOT_OUT||z>=SPOT_OUT)continue;
+    if(a-z>=LOOK_SLIP){const two=at(e.ev2W,i+1,me);if(k==='they'&&two!==null&&two-z<LOOK_CLEAR)continue;const rm=uciToMove(R.positions[i+1],r);if(rm&&lookBad(g,mv,rm,k==='they'))out.push({k,i,ok:0,r});}
+    else if(a-z<=LOOK_FINE&&a<SPOT_OUT){const B=lookBait(g,mv);if(B.length)F.push({k,i,ok:1,r,B});}}
+  const n={me:0,they:0};for(const x of F.sort((x,y)=>(y.B[0].w-x.B[0].w)||(x.i-y.i)))if(n[x.k]<LOOK_GAME&&lookFine(R.positions[x.i],R.plies[x.i].move,x.k==='me',x.B)){n[x.k]++;out.push({k:x.k,i:x.i,ok:1,r:x.r});}
+  return out.sort((x,y)=>x.i-y.i);}
+/* a look as the screen shows it, or null where any of it does not hold on the board: pos, the board he sees (his move on it, he at the bottom); last, the other side's move, marked, or arrow, the move he wants
+   to play; ask and q, the two lines of the question; say, the one sentence of the answer; why, the arrow that goes with it and whether that move is his; sol, the move that makes use of a slip */
+const LOOK_BTN={they:[[0,'Yes, a slip'],[1,'No, it is fine']],me:[[1,'Safe'],[0,'Not safe']]};   // the two buttons, and what each says of the move: 1 it is fine
+function lookRead(x){try{const g0=fromFEN(spotFen(x.fen)),mv=uciToMove(g0,x.mv);if(!mv||mv.promo)return null;const g1=makeMove(g0,mv),they=x.k==='they',rm=uciToMove(g1,x.r),W=x.ok?lookFine(g0,mv,!they):rm&&lookBad(g0,mv,rm,they);if(!W||!W.say)return null;
+  const d=x.ok?W.d:rm,name=PNAME[g0.board[mv.fr][mv.fc].t]+(lookGot(g0,mv)?' takes ':' to ')+rc2sq(mv.tr,mv.tc);
+  return {...x,pos:they?g1:g0,last:they?mv:null,arrow:they?null:mv,ask:they?(g0.turn==='w'?'White':'Black')+' just '+(mv.castle?'castled':'played '+name)+'.':'You want to '+(mv.castle?'castle':'play '+name)+'.',q:they?'Did they slip?':'Is it safe?',
+    say:W.say,by:W.k,why:{fr:d.fr,fc:d.fc,tr:d.tr,tc:d.tc,his:they?!x.ok:!!x.ok},sol:they&&!x.ok?[spotSan(g1,rm)]:[]};}catch(e){return null;}}
+/* the first line of the answer. right: he said it. The words of a wrong answer say what he said, so that "wrong" cannot be read as the verdict */
+const lookHead=(x,right)=>x.k==='they'?(x.ok?(right?'It is fine. Right.':'It is fine. You said slip.'):(right?'A slip. Right.':'It is a slip. You said fine.')):(x.ok?(right?'Safe. Right.':'It is safe. You said not safe.'):(right?'Not safe. Right.':'It is not safe. You said safe.'));
+/* THE ROUNDS. P: the looks there are, in the order they are wanted, his own before the ready ones; an id, the kind, ok, and gid, the game it is from. W, what is kept of him: {n, ord, back, seen}: how many
+   rounds, the orders of answers they had, the looks he missed, and for each look the round it was last in. lookDeal answers the ten of the next round:
+     the ones he missed first, all of them; four to six fine ones; both kinds; the ones he has not seen before the ones he has, the longest ago first; no more than LOOK_GAME from one game while there are others;
+     and in an order of answers that no round of the last LOOK_KEEP had. rnd: a number from 0 to 1, as Math.random gives it. */
+const lookOrd=(R)=>R.map(x=>x.ok?1:0).join('');
+function lookDeal(P,W,rnd){const by=new Map(P.map(x=>[x.id,x])),R=[],ok=(f)=>R.filter(x=>!!x.ok===f).length,any=(n)=>Math.min(n-1,Math.floor(rnd()*n)),most=LOOK_N-LOOK_FEW,A=P.map((x,i)=>({x,i,s:W.seen[x.id]||0})).sort((a,b)=>(a.s-b.s)||(a.i-b.i));
+  for(const id of W.back){const x=by.get(id);if(x&&!R.includes(x)&&ok(!!x.ok)<most)R.push(x);}
+  const lo=Math.max(LOOK_FEW,ok(true)),fine=lo+any(Math.min(most,LOOK_N-ok(false))-lo+1);
+  for(const f of [true,false])while(ok(f)<(f?fine:LOOK_N-fine)){const free=A.filter(z=>!!z.x.ok===f&&!R.includes(z.x)),one=free.filter(z=>!z.x.gid||R.filter(y=>y.gid===z.x.gid).length<LOOK_GAME),F=one.length?one:free;if(!F.length)break;
+    const k=R.filter(x=>x.k==='me').length*2>R.length?'they':'me',T=F.filter(z=>z.s===F[0].s);R.push((T.find(z=>z.x.k===k)||T[0]).x);}
+  const mix=(a)=>{for(let i=a.length-1;i>0;i--){const j=any(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+  for(let t=0;t<60;t++)if(!W.ord.includes(lookOrd(mix(R))))return R;
+  const F=R.filter(x=>x.ok),B=R.filter(x=>!x.ok),all=[];for(let m=0;m<1<<R.length;m++){const s=m.toString(2).padStart(R.length,'0');if(s.split('1').length-1===F.length)all.push(s);}   // every order of so many fine ones: one he has not had, or the one he had longest ago
+  const s=all.find(o=>!W.ord.includes(o))||W.ord.find(o=>all.includes(o));return [...s].map(c=>(c==='1'?F:B).shift());}
+/* what a round leaves behind: lookBegin when it is dealt (its number and its order), lookMark at each answer (missed: it is in the next round) */
+const lookBegin=(W,R)=>({...W,n:W.n+1,ord:W.ord.concat(lookOrd(R)).slice(-LOOK_KEEP)});
+const lookMark=(W,id,missed)=>({...W,back:W.back.filter(x=>x!==id).concat(missed?[id]:[]),seen:{...W.seen,[id]:W.n}});
+// the line under the buttons: at the i-th look, right of the done ones answered right
+const lookLine=(i,done,right)=>i+' of '+LOOK_N+(done<1?'':right===done?', all right so far':', '+right+' right so far');
 /* batch 18 PL10 (jobs/a-game-in-progress-survives-closing-the-app-2026-12-23, his pick of 23 Dec: bug 1 of 11): THE KEPT GAME. One game against the
    computer or in Pass and Play, in progress, kept on this phone as it is played (ct_keptgame) so that closing the app, another screen or a lesson over
    its board never loses it; Home and New game offer it back. keptPack writes the record: the version, whose game it is, the start position when it was
