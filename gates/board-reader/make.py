@@ -267,7 +267,7 @@ def _far(a):
     d = np.sqrt(d); return np.where(m, d + 0.5, 0.5 - d).astype(np.float32)
 
 def _between(ps, rng):
-    """SIX SILHOUETTES PART WAY FROM ONE MAKER'S TO ANOTHER'S: thirty makers give four hundred pairs, and what lies between two bishops is a bishop. The first one's inner
+    """SIX SILHOUETTES PART WAY FROM ONE MAKER'S TO ANOTHER'S: some thirty sets give hundreds of pairs, and what lies between two bishops is a bishop. The first one's inner
     lines stay where they still lie well inside. What draw.shapes gives for a set of its own: solid and lines."""
     other = ps.peers[int(rng.integers(0, len(ps.peers)))]; A, ink = ps.far(); B, _ = other.far(); t = float(rng.uniform(0.2, 0.8)); solid, lines = {}, {}; few = rng.random() < 0.35
     turn = ((A['N'] > 0) & (B['N'][:, ::-1] > 0)).sum() > ((A['N'] > 0) & (B['N'] > 0)).sum()      # one of the two horses may look the other way

@@ -188,62 +188,131 @@
     for (c = 0; c < l.out; c++) o[c] /= sum;
     return o;
   }
-  /* THE 64 SQUARES READ AS ONE BOARD. The network names each square by itself, and a set of pieces it has never seen it names less surely. A board is
-     more than 64 squares, so what it holds together helps: a side has one king, at most eight pawns, seldom a second queen or a third rook, bishop or
-     knight; no pawn stands on an end row; a piece stands more often on some squares than on others (DATA.places, counted in real games, taken at three
-     tenths of its weight, White below and Black below both tried); and pieces that look alike to the network are the same piece. From each square's own
-     best answer single squares are changed, and pairs exchanged, for as long as that makes the whole more likely. What the network says of a square
-     counts most: a square it is sure of stays, whatever the rest say.
+  /* THE 64 SQUARES READ AS ONE BOARD. The network names each square by itself, and a set of pieces it has never seen it names less surely: whether a piece stands
+     there and whose it is it knows, a bishop it may take for a pawn. A board is more than 64 squares, so what it holds together helps:
+       - a side has one king, at most eight pawns, seldom a second queen or a third rook, bishop or knight; no pawn stands on an end row; two pawns of one side
+         seldom stand on one file, and its two bishops never on one shade; a piece stands more often on some squares than on others (DATA.places, counted in real
+         games, White below and Black below both tried);
+       - squares the network answers alike are the same piece, and so are squares that LOOK alike in this very picture (unlike(), below), whatever it calls them.
+     From each square's own best answer single squares change, then pairs of squares, then the names of one side's six looks are dealt again every way, for as long as
+     that makes the whole more likely. What the network says of a square counts most: a square it is sure of stays, whatever the rest say.
      Returns the 64 answers, how sure of each (the chance of the answer given all the others; where the network alone would have said something
      else, a half at most), and which way round fitted better. */
-  var AGAIN = 0.93, LIMIT = [0, 8, 2, 2, 2, 1, 1], PLACES = 0.3, OVER = 3, ALIKE = 6, ALIKE_AT = 0.6;
-  function kind(c) { return (c - 1) % 6 + 1; }
-  function many(k, n) { if (k === 6) return n === 0 ? -12 : -14 * (n - 1); if (k === 1) return n > 8 ? -14 * (n - 8) : 0; return n > LIMIT[k] ? -OVER * (n - LIMIT[k]) : 0; }
-  function whole(probs) {
-    var lp = new Float64Array(832), like = new Float64Array(4096), mean = new Float64Array(64), size = new Float64Array(64), col = new Int8Array(64), num = [0, 0, 0], open = [], T = DATA && DATA.places, best = null, i, j, c;
+  var AGAIN = 0.93, LIMIT = [0, 8, 2, 2, 2, 1, 1], PLACES = 0.3, OVER = 3, ALIKE = 6, ALIKE_AT = 0.6, LOOKS = 2, ONE_FILE = 2.5, ONE_SHADE = 4;
+  /* HOW UNLIKE TWO SQUARES OF ONE BOARD LOOK, whatever the network makes of them: each pair of one color laid over the other and moved up to a point and a half each
+     way, the grey each square's own ground gives it allowed for (what lies between the two grounds is no difference), the middle of the square counting most.
+     rect: the levelled board; col: 0 nothing, 1 White's, 2 Black's. Returns 64 x 64, the root of the mean square, -1 where two squares are not compared. */
+  function unlike(rect, col) {
+    var N = SQ * SQ, W = new Float64Array(N), ground = new Float64Array(64), D = new Float32Array(4096).fill(-1), sw = 0, y, x, i, n, u, v;
+    for (y = 0; y < SQ; y++) for (x = 0; x < SQ; x++) { var e = Math.exp(-((y - 15.5) * (y - 15.5) + (x - 15.5) * (x - 15.5)) / 242); W[y * SQ + x] = e; sw += e; }
+    for (i = 0; i < N; i++) W[i] /= sw;
+    for (n = 0; n < 64; n++) {
+      if (!col[n]) continue;
+      var ring = [], y0 = PAD + (n >> 3) * SQ, x0 = PAD + (n & 7) * SQ;
+      for (y = 0; y < SQ; y++) for (x = 0; x < SQ; x++) if (y < 3 || y >= SQ - 3 || x < 3 || x >= SQ - 3) ring.push(rect[(y0 + y) * RECT + x0 + x]);
+      ring.sort(function (a, b) { return a - b; }); ground[n] = (ring[ring.length >> 1] + ring[(ring.length - 1) >> 1]) / 2;
+    }
+    var cost = function (u, v, dy, dx) {
+      var d = ground[u] - ground[v], lo = d < 0 ? d : 0, hi = d > 0 ? d : 0, fy = Math.floor(dy), fx = Math.floor(dx), ty = dy - fy, tx = dx - fx, s = 0;
+      for (var y = 0; y < SQ; y++) {
+        var a = (PAD + (u >> 3) * SQ + y) * RECT + PAD + (u & 7) * SQ, b = (PAD + (v >> 3) * SQ + y + fy) * RECT + PAD + (v & 7) * SQ + fx;
+        for (var x = 0; x < SQ; x++, a++, b++) {
+          var o = rect[b]; if (tx || ty) o = (o * (1 - tx) + rect[b + 1] * tx) * (1 - ty) + (rect[b + RECT] * (1 - tx) + rect[b + RECT + 1] * tx) * ty;
+          var e = rect[a] - o, q = e < lo ? lo - e : (e > hi ? e - hi : 0); s += W[y * SQ + x] * q * q;
+        }
+      }
+      return s;
+    };
+    for (u = 0; u < 64; u++) for (v = u + 1; v < 64; v++) {
+      if (!col[u] || col[u] !== col[v]) continue;
+      var best = 1e9, by = 0, bx = 0, c, a, b;
+      for (a = -1; a <= 1; a++) for (b = -1; b <= 1; b++) { c = cost(u, v, a, b); if (c < best) { best = c; by = a; bx = b; } }
+      for (a = -1; a <= 1; a++) for (b = -1; b <= 1; b++) if (a || b) { c = cost(u, v, by + a / 2, bx + b / 2); if (c < best) best = c; }
+      D[u * 64 + v] = D[v * 64 + u] = Math.sqrt(best);
+    }
+    return D;
+  }
+  function kind(c) { return c ? (c - 1) % 6 + 1 : 0; }
+  function many(k, n) { if (!k) return 0; if (k === 6) return n === 0 ? -12 : -14 * (n - 1); if (k === 1) return n > 8 ? -14 * (n - 8) : 0; return n > LIMIT[k] ? -OVER * (n - LIMIT[k]) : 0; }
+  function shades(i, j) { return ((i >> 3) + (i & 7) + (j >> 3) + (j & 7)) & 1; }       /* 1: one stands on a light square, the other on a dark one */
+  function apart(i, j, c) { var k = kind(c); return k === 1 ? ((i & 7) === (j & 7) ? -ONE_FILE : 0) : (k === 3 && !shades(i, j) ? -ONE_SHADE : 0); }
+  function whole(probs, D) {
+    var lp = new Float64Array(832), like = new Float64Array(4096), mean = new Float64Array(64), size = new Float64Array(64), col = new Int8Array(64), num = [0, 0, 0], men = [], open = [], from = new Int8Array(64), T = DATA && DATA.places, best = null, i, j, a, b, c, d, y, n;
     for (i = 0; i < 64; i++) {
       var top = 0, w = 0, k = 0, m = 0, q = 0;
       for (c = 0; c < 13; c++) { var pr = probs[i * 13 + c]; if (pr > top) top = pr; if (c > 6) k += pr; else if (c > 0) w += pr; lp[i * 13 + c] = Math.log(pr > 1e-6 ? pr : 1e-6); m += lp[i * 13 + c] / 13; }
       for (c = 0; c < 13; c++) q += (lp[i * 13 + c] - m) * (lp[i * 13 + c] - m);
-      mean[i] = m; size[i] = Math.sqrt(q); col[i] = probs[i * 13] >= 0.5 ? 0 : (w >= k ? 1 : 2); num[col[i]]++; if (top < 0.995) open.push(i);
+      mean[i] = m; size[i] = Math.sqrt(q);
+      if (probs[i * 13] >= 0.9) continue;               /* where nothing stands is not asked again, and where something stands (less than 0.1 for nothing) something stays */
+      col[i] = w >= k ? 1 : 2; if (probs[i * 13] < 0.5) num[col[i]]++; from[i] = probs[i * 13] < 0.1 ? 1 : 0; men.push(i); if (top < 0.995) open.push(i);
     }
-    for (i = 0; i < 64; i++) for (j = i + 1; j < 64; j++) {
-      if (!col[i] || col[i] !== col[j]) continue;
+    /* what a look tells: the log of how much likelier the distance is between two squares of one piece than between two pieces, counted on made boards of twelve sets
+       the network had not seen. The distance is taken against this picture's own: the middle one of each piece's distance to the piece most like it, on
+       squares of one shade and of two, since a piece on the other shade is never quite the same picture. */
+    var base = [0.05, 0.05];
+    if (D) for (d = 0; d < 2; d++) {
+      var near = [];
+      for (a = 0; a < men.length; a++) { var z = 9; for (b = 0; b < men.length; b++) { i = men[a]; j = men[b]; if (i !== j && D[i * 64 + j] >= 0 && D[i * 64 + j] < z && shades(i, j) === d) z = D[i * 64 + j]; } if (z < 9) near.push(z); }
+      near.sort(function (x, y) { return x - y; }); if (near.length) base[d] = Math.max(0.01, near[near.length >> 1]);
+    }
+    for (a = 0; a < men.length; a++) for (b = a + 1; b < men.length; b++) {
+      i = men[a]; j = men[b]; if (col[i] !== col[j]) continue;
       var s = 0; for (c = 0; c < 13; c++) s += (lp[i * 13 + c] - mean[i]) * (lp[j * 13 + c] - mean[j]);
-      like[i * 64 + j] = like[j * 64 + i] = ALIKE * (s / (size[i] * size[j]) - ALIKE_AT) / Math.sqrt(Math.max(1, num[col[i]] - 1));
+      var v = ALIKE * (s / (size[i] * size[j]) - ALIKE_AT);
+      if (D && D[i * 64 + j] >= 0) { d = shades(i, j); var l = Math.log(Math.max(0.3, D[i * 64 + j] / base[d])); v += LOOKS * Math.max(-4, Math.min(3, d ? 1.42 - 3.14 * l : 1.62 - 4.52 * l)); }
+      like[i * 64 + j] = like[j * 64 + i] = v / Math.sqrt(Math.max(1, num[col[i]] - 1));
     }
+    var link = function (i, c) { var s = 0; if (c) for (var a = 0; a < men.length; a++) { var k = men[a]; if (k !== i && y[k] === c) s += like[i * 64 + k] + apart(i, k, c); } return s; };
     for (var turn = 0; turn < 2; turn++) {
-      var U = new Float64Array(832), y = new Int8Array(64), n = new Int32Array(13);
-      for (i = 0; i < 64; i++) {
-        for (c = 0; c < 13; c++) U[i * 13 + c] = lp[i * 13 + c] + (T ? PLACES * T[c * 64 + (turn ? 63 - i : i)] : 0) - ((i < 8 || i >= 56) && (c === 1 || c === 7) ? 8 : 0);
-        var b = 0; for (c = 1; c < 13; c++) if (U[i * 13 + c] > U[i * 13 + b]) b = c;
+      var U = new Float64Array(832); y = new Int8Array(64); n = new Int32Array(13);
+      for (a = 0; a < men.length; a++) {
+        i = men[a]; b = from[i];
+        for (c = b; c < 13; c++) { U[i * 13 + c] = lp[i * 13 + c] + (T ? PLACES * T[c * 64 + (turn ? 63 - i : i)] : 0) - ((i < 8 || i >= 56) && kind(c) === 1 ? 8 : 0); if (U[i * 13 + c] > U[i * 13 + b]) b = c; }
         y[i] = b; n[b]++;
       }
-      var link = function (i, c) { var s = 0; if (c) for (var k = 0; k < 64; k++) if (k !== i && y[k] === c) s += like[i * 64 + k]; return s; };
-      var gain = function (i, c) {
-        var a = y[i]; if (a === c) return 0;
-        var v = U[i * 13 + c] - U[i * 13 + a] + link(i, c) - link(i, a);
-        if (a) v += many(kind(a), n[a] - 1) - many(kind(a), n[a]);
-        if (c) v += many(kind(c), n[c] + 1) - many(kind(c), n[c]);
-        return v;
-      };
+      var gain = function (i, c) { var a = y[i]; return a === c ? 0 : U[i * 13 + c] - U[i * 13 + a] + link(i, c) - link(i, a) + many(kind(a), n[a] - 1) - many(kind(a), n[a]) + many(kind(c), n[c] + 1) - many(kind(c), n[c]); };
       for (var round = 0; round < 12; round++) {
         var moved = 0;
-        for (i = 0; i < 64; i++) { var bc = -1, bv = 1e-9; for (c = 0; c < 13; c++) { var g = gain(i, c); if (g > bv) { bv = g; bc = c; } } if (bc >= 0) { n[y[i]]--; y[i] = bc; n[bc]++; moved++; } }
-        for (var a = 0; a < open.length; a++) for (var d = a + 1; d < open.length; d++) {
-          i = open[a]; j = open[d]; var yi = y[i], yj = y[j]; if (yi === yj) continue;
-          if (U[i * 13 + yj] + U[j * 13 + yi] - U[i * 13 + yi] - U[j * 13 + yj] + link(i, yj) + link(j, yi) - link(i, yi) - link(j, yj) > 1e-9) { y[i] = yj; y[j] = yi; moved++; }
-        }
+        for (a = 0; a < men.length; a++) { i = men[a]; var bc = -1, bv = 1e-9; for (c = from[i]; c < 13; c++) { var g = gain(i, c); if (g > bv) { bv = g; bc = c; } } if (bc >= 0) { n[y[i]]--; y[i] = bc; n[bc]++; moved++; } }
+        for (a = 0; a < open.length; a++) for (b = a + 1; b < open.length; b++) if (two(open[a], open[b])) moved++;
+        for (c = 1; c < 8; c += 6) if (deal(c)) moved++;
         if (!moved) break;
       }
-      var e = 0; for (i = 0; i < 64; i++) e += U[i * 13 + y[i]] + 0.5 * link(i, y[i]);
+      var e = 0; for (a = 0; a < men.length; a++) e += U[men[a] * 13 + y[men[a]]] + 0.5 * link(men[a], y[men[a]]);
       for (c = 1; c < 13; c++) e += many(kind(c), n[c]);
       if (best && e <= best.e) continue;
       var sure = new Float32Array(64);
-      for (i = 0; i < 64; i++) { var z = 0, own = 0; for (c = 0; c < 13; c++) { z += Math.exp(gain(i, c)); if (probs[i * 13 + c] > probs[i * 13 + own]) own = c; } sure[i] = own === y[i] ? 1 / z : Math.min(1 / z, 0.5); }
+      for (i = 0; i < 64; i++) sure[i] = probs[i * 13];
+      for (a = 0; a < men.length; a++) {
+        i = men[a]; var sum = 0, own = 0; for (c = 0; c < 13; c++) { if (c >= from[i]) sum += Math.exp(gain(i, c)); if (probs[i * 13 + c] > probs[i * 13 + own]) own = c; }
+        sure[i] = Math.min(1 / sum, own === y[i] ? 1 : 0.5); if (y[i]) sure[i] = Math.min(sure[i], 1 - probs[i * 13]);
+      }
       best = { e: e, grid: Array.prototype.slice.call(y), sure: sure, turn: turn };
     }
     return best;
+    /* two squares change at once, whatever to */
+    function two(i, j) {
+      var yi = y[i], yj = y[j], li = [], lj = [], L = like[i * 64 + j], c, k, bv = 1e-9, bi = -1, bj = -1; y[i] = y[j] = 0; n[yi]--; n[yj]--;
+      for (c = 0; c < 13; c++) { li[c] = U[i * 13 + c] + link(i, c); lj[c] = U[j * 13 + c] + link(j, c); }
+      var both = function (c, k) { return li[c] + lj[k] + (c === k && c ? L + apart(i, j, c) + many(kind(c), n[c] + 2) - many(kind(c), n[c]) : many(kind(c), n[c] + 1) - many(kind(c), n[c]) + many(kind(k), n[k] + 1) - many(kind(k), n[k])); }, now = both(yi, yj);
+      for (c = from[i]; c < 13; c++) for (k = from[j]; k < 13; k++) { var g = both(c, k) - now; if (g > bv) { bv = g; bi = c; bj = k; } }
+      y[i] = bi < 0 ? yi : bi; y[j] = bj < 0 ? yj : bj; n[y[i]]++; n[y[j]]++; return bi >= 0;
+    }
+    /* the names of one side's looks dealt again, all 720 ways: a set whose every bishop was taken for a pawn and every pawn for a king is put right in one step */
+    function deal(w0) {
+      var M = [], p = [0, 0, 0, 0, 0, 0], pick = null, most = -1e30, have = 0, a, b, c, d;
+      for (a = 0; a < 6; a++) {
+        var file = 0, shade = 0; M.push(new Float64Array(6));
+        for (b = 0; b < men.length; b++) if (y[men[b]] === w0 + a) { for (c = 0; c < 6; c++) M[a][c] += U[men[b] * 13 + w0 + c]; for (d = b + 1; d < men.length; d++) if (y[men[d]] === w0 + a) { file += apart(men[b], men[d], 1); shade += apart(men[b], men[d], 3); } }
+        for (c = 0; c < 6; c++) M[a][c] += many(c + 1, n[w0 + a]) + (c === 0 ? file : c === 2 ? shade : 0);
+        have += M[a][a];
+      }
+      (function next(a, used, v) { if (a === 6) { if (v > most) { most = v; pick = p.slice(); } return; } for (var c = 0; c < 6; c++) if (!(used >> c & 1)) { p[a] = c; next(a + 1, used | 1 << c, v + M[a][c]); } })(0, 0, 0);
+      if (!(most > have + 1e-6)) return false;
+      var o = Array.prototype.slice.call(n); for (b = 0; b < men.length; b++) if (y[men[b]] >= w0 && y[men[b]] < w0 + 6) y[men[b]] = w0 + pick[y[men[b]] - w0];
+      for (a = 0; a < 6; a++) n[w0 + pick[a]] = o[w0 + a];
+      return true;
+    }
   }
   /* THE 64 SQUARES OF A PICTURE, as the picture shows them (row by row from its top left), inside the corners given, which are first put right
      by the board's own crossings (refine; not with exact): grid (0 to 12, see CLASSES), sure (how sure of the answer given, 0 to 1), raw (what the network says of each square by itself) and top (its chance for that), probs (64 x 13), changed (how many
@@ -267,7 +336,9 @@
       for (k = 0; k < 13; k++) p[k] /= sum;
       keep(n, p);
     }
-    var W = whole(probs), changed = 0; for (i = 0; i < 64; i++) if (W.grid[i] !== raw[i]) changed++;
+    var col = new Int8Array(64);
+    for (i = 0; i < 64; i++) { var ws = 0, bs = 0; for (k = 1; k < 13; k++) if (k < 7) ws += probs[i * 13 + k]; else bs += probs[i * 13 + k]; col[i] = probs[i * 13] >= 0.5 ? 0 : (ws >= bs ? 1 : 2); }
+    var W = whole(probs, unlike(rect, col)), changed = 0; for (i = 0; i < 64; i++) if (W.grid[i] !== raw[i]) changed++;
     return { grid: W.grid, sure: W.sure, raw: raw, top: top, probs: probs, changed: changed, corners: frame, placement: placement(W.grid), ms: Date.now() - t0 };
   }
   function placement(grid) {
@@ -523,7 +594,7 @@
   var api = { version: 1, CLASSES: CLASSES, grey: grey, find: find, refine: refine, read: read, side: side, placement: placement, turned: turned, whole: whole,
     bytes: DATA && DATA.bytes || 0, trained: DATA && DATA.trained || null,
     quick: function (on) { if (on === false) QUICK = false; else if (on === true) QUICK = null; return !!quick(); },   /* whether the WebAssembly sums are used; false and true switch them, for a test of both */
-    _rectify: rectify, _levels: levels, _answer: answer, _crossings: crossings, _boxDown: boxDown, SQ: SQ, PAD: PAD, CROP: CROP, RECT: RECT };
+    _rectify: rectify, _levels: levels, _answer: answer, _unlike: unlike, _crossings: crossings, _boxDown: boxDown, SQ: SQ, PAD: PAD, CROP: CROP, RECT: RECT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.CTBoardReader = api;
 })(typeof window !== 'undefined' ? window : (typeof self !== 'undefined' ? self : null));

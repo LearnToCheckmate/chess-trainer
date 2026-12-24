@@ -18,7 +18,7 @@
 //             ways, by a small WebAssembly program where the browser can run it (his phone) and in plain JavaScript where it cannot: both give the same chances.
 //    TC-SC5b  the switch is on only where figures.json is the measurement of this very file (its md5) and meets the bar: 99 of 100 squares on screenshots, 97 on photos of a screen and on printed
 //             diagrams, counted on the sets SETS.tsv keeps apart and on none it was trained on. A file that has not been measured, or is under the bar, holds the switch off.
-//    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license but the app's own four, each is named with its license, its maker and its source, the privacy page's
+//    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license or under none that can be named (so not Merida: question 310), each is named with its license, its maker and its source, the privacy page's
 //             Credits names each maker, and no maker's file is in the repository.
 //    TC-SC5d  the board as a whole: two white kings become one, a pawn on an end row goes, a third rook gives way, and a square the network is sure of stays; the side is told from the pieces.
 //    TC-SC5e  the finder and the frame: a drawn board at a slant is found with every corner within 1.5 hundredths of its side; corners 2.5 hundredths off are put right; a picture with no board
@@ -76,12 +76,12 @@ function R(){
   if(have)L.say(learned.length>=20&&F.pictures.sets.length>=4&&apart.length===F.pictures.sets.length&&seen.length===0&&F.pictures.n>=200,'TC-SC5b they were counted on '+F.pictures.n+' pictures of sets it was never trained on ('+F.pictures.sets.join(', ')+'; of its '+learned.length+' training sets among them: '+(seen.join(', ')||'none')+')',{seen,apart,learned:learned.length});
   if(on===false)L.note('TC-SC5b the phone\'s reader is switched OFF in this tree: the app stands as SC4 left it (gate 569), and the parts below turn it on for themselves');
   // TC-SC5c: what it was trained on
-  const own=/^the app ships it|^this repository's own/,copyleft=/\bA?GPL|\bLGPL|\bSA\b|share.?alike|copyleft/i;const trained=sets.filter(s=>learned.includes(s.id));
-  const bad=trained.filter(s=>copyleft.test(s.license)&&!own.test(s.license)&&!/also GPLv2\+ with the font exception/.test(s.license)).map(s=>s.id+' ('+s.license+')'),bare=trained.filter(s=>!s.license||!s.maker||!s.source).map(s=>s.id);
-  L.say(trained.length===learned.length&&learned.length>=20&&bad.length===0&&bare.length===0,'TC-SC5c each of the '+learned.length+' sets it was trained on stands in SETS.tsv with its license, maker and source, and none is under a share-alike or copyleft license but the app\'s own (against the rule: '+(bad.join('; ')||'none')+'; without one of the three: '+(bare.join(', ')||'none')+')',{bad,bare});
+  const copyleft=/\bA?GPL|\bLGPL|\bSA\b|share.?alike|copyleft|none that can be named/i;const trained=sets.filter(s=>learned.includes(s.id));
+  const bad=trained.filter(s=>copyleft.test(s.license)||s.role==='off'||s.role==='test').map(s=>s.id+' ('+s.license+')'),bare=trained.filter(s=>!s.license||!s.maker||!s.source).map(s=>s.id);
+  L.say(trained.length===learned.length&&learned.length>=20&&bad.length===0&&bare.length===0,'TC-SC5c each of the '+learned.length+' sets it was trained on stands in SETS.tsv with its license, maker and source, and none is under a share-alike or copyleft license or under none that can be named (against the rule: '+(bad.join('; ')||'none')+'; without one of the three: '+(bare.join(', ')||'none')+')',{bad,bare});
   const page=fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8'),credits=page.slice(page.indexOf('<h2>Credits'),page.indexOf('<h2>Contact')).replace(/<!--[\s\S]*?-->|<[^>]*>/g,' '),STOP=/^(the|and|fonts?|team|project|authors|inc|contributors|icons|symbols|line|material)$/i;
-  const named=s=>s.maker.split(/[^\p{L}\p{N}.]+/u).filter(w=>w.length>=4&&!STOP.test(w)).some(w=>credits.includes(w)),unnamed=trained.filter(s=>!own.test(s.license)&&!named(s)).map(s=>s.id+' ('+s.maker+')');
-  L.say(credits.length>300&&trained.some(s=>!own.test(s.license))&&unnamed.length===0,'TC-SC5c the privacy page\'s Credits names the maker of each of them ('+(unnamed.join('; ')||'none is missing')+')',unnamed);
+  const named=s=>s.maker.split(/[^\p{L}\p{N}.]+/u).filter(w=>w.length>=4&&!STOP.test(w)).some(w=>credits.includes(w)),ours=s=>/^this repository's own/.test(s.license),unnamed=trained.filter(s=>!ours(s)&&!named(s)).map(s=>s.id+' ('+s.maker+')');
+  L.say(credits.length>300&&trained.some(s=>!ours(s))&&unnamed.length===0,'TC-SC5c the privacy page\'s Credits names the maker of each of them ('+(unnamed.join('; ')||'none is missing')+')',unnamed);
   const files=fs.readdirSync(BR).filter(f=>/\.(svg|png|jpe?g|ttf|otf|woff2?|npz|gray)$/i.test(f));
   L.say(files.length===0,'TC-SC5c no maker\'s piece, picture or font file stands in gates/board-reader ('+(files.join(', ')||'none')+')',files);
   // TC-SC5d: the board as a whole, on chances written here
@@ -140,7 +140,7 @@ async function A(){const geo='kunal761',T=geo+' ';const b=await open(geo,'a');L.
   // the branch of a browser that cannot run the quick sums: the same screenshot, read with the plain ones
   await shut(b);const was=await b.page.evaluate(()=>{const R=window.CTBoardReader;if(!R)return null;const q=R.quick();return [q,R.quick(false)];});const rp=await scan(b,shot);const back=await b.page.evaluate(()=>window.CTBoardReader?window.CTBoardReader.quick(true):null);
   L.say(!!was&&was[0]===true&&was[1]===false&&!!rp.c&&rp.c.placement===MID&&back===true,T+'TC-SC5i the reading above ran on the quick sums ('+(was&&was[0])+'); in a browser without them the same picture gives the same position ('+(rp.c?rp.c.placement:JSON.stringify(rp.rd))+')',{was,back,rd:rp.rd});
-  await shut(b);const at2=b.reqs.length;const black=await CAM.take(b,{kind:'shot',fen:OPERA,flip:true,set:'merida',light:'#dee3e6',dark:'#8ca2ad'});const r2=await scan(b,black);const again=b.reqs.slice(at2);
+  await shut(b);const at2=b.reqs.length;const black=await CAM.take(b,{kind:'shot',fen:OPERA,flip:true,set:'chessnut',light:'#dee3e6',dark:'#8ca2ad'});const r2=await scan(b,black);const again=b.reqs.slice(at2);
   L.say(!!r2.c&&r2.c.placement===OPERA&&r2.c.bottomLeft==='h8',T+'TC-SC5i with Black at the bottom of the picture the board stands that way too ('+(r2.c?r2.c.placement+', bottom left '+r2.c.bottomLeft:JSON.stringify(r2.rd))+')',r2.rd);
   L.say(!!r2.rd&&!!r2.rd.to&&again.length===0,T+'TC-SC5j the second scan asks the network for nothing ('+(again.map(r=>short(b,r)).join('; ')||'nothing')+')',again);
   await shut(b);
