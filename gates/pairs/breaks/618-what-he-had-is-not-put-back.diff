@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0fcd5739..0cc843ea 100644
+index e016fc06..ebf5ba8e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21246,5 +21246,5 @@ function AppMain(){
+@@ -21420,5 +21420,5 @@ function AppMain(){
       It opens at the start of the app and in an app that is open already, when its tab is sent to a link (linkCame): then the browser has put a step of its own on top, which becomes the app's
       newest step (NAV_ON), or it would read as a press of Back and close what he had open. A board where his clock is running is not left for it, as for an alert (ON6). */
--  const linkDrop=()=>{const d=drillAnaRef.current;if(d&&d.review&&d.reviewView==='summary')d.review=null;/* a summary covers Home; Review's own row leads back to it (lastReview) */const u=dropAnaBoard();if(u&&typeof u.flip==='boolean')setFlip(u.flip);if(u&&u.mode)setMode(u.mode);if(u&&u.ready)setRevReady(u.ready);return u;};
-+  const linkDrop=()=>{const d=drillAnaRef.current;if(d&&d.review&&d.reviewView==='summary')d.review=null;/* a summary covers Home; Review's own row leads back to it (lastReview) */const u=dropAnaBoard();if(u&&u.ready)setRevReady(u.ready);return u;};
+-  const linkDrop=()=>{linkHold(null);const d=drillAnaRef.current;if(d&&d.review&&d.reviewView==='summary')d.review=null;/* a summary covers Home; Review's own row leads back to it (lastReview) */const u=dropAnaBoard();if(u&&typeof u.flip==='boolean')setFlip(u.flip);if(u&&u.mode)setMode(u.mode);if(u&&u.ready)setRevReady(u.ready);return u;};
++  const linkDrop=()=>{linkHold(null);const d=drillAnaRef.current;if(d&&d.review&&d.reviewView==='summary')d.review=null;/* a summary covers Home; Review's own row leads back to it (lastReview) */const u=dropAnaBoard();if(u&&u.ready)setRevReady(u.ready);return u;};
    const linkShow=(t)=>{const og=onlineGameRef.current;
      if((runRef.current&&runRef.current.at!==null)||(mode==='play'&&!homeScreen&&opponent==='online'&&og&&og.status==='active'&&!og.result&&og.tc&&og.tc.kind!=='corr'&&og.clk)){toast('Your clock is running. Tap the link again when it has stopped.');return;}

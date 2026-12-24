@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0fcd5739..975d0f2e 100644
+index e016fc06..e8f72b08 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9092,5 +9092,5 @@ function linkWrite(G){try{const P=G.positions,N=G.plies.length,q=Math.max(0,Math
+@@ -9208,5 +9208,5 @@ function linkWrite(G){try{const P=G.positions,N=G.plies.length,q=Math.max(0,Math
     version or no game. The check is asked first, so a link of any length is refused before a move of it is played. */
  function linkRead(s){try{s=String(s||'');if(s.length<9||s.length>LINK_MAX||s[0]!==LINK_V||!/^[\w-]+$/.test(s))return null;
 -  const t=s.slice(4),B=t.slice(0,-1);if(linkSum(LINK_V+t)!==s.slice(1,4))return null;
