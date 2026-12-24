@@ -4355,7 +4355,7 @@ As a player, or as somebody at a store, I can read what the app keeps, why, wher
 - What Apple and Google ask of these pages is one list, each point with its page, its day and the sentence that answers it. (TC-WB3k, TC-WB3l)
 - The pages read well on my phone, on a small one, sideways and on a laptop, and after one visit they open with no connection. (TC-WB3m, TC-WB3n, TC-WB3o, TC-WB3p, TC-WB3q, TC-WB3r)
 - What only the owner can give, his address first of all, is a marked gap; nobody makes one up. (TC-WB3k)
-- The privacy page says who made the chess engine and the four drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
+- The privacy page says who made the chess engine and the three drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
 - The licenses of other people's work stand in the app word for word, and open with no connection. (TC-WB3s)
 - It says where my phone's address for alerts will be kept, and for how long, before any alert is switched on. (TC-WB3e)
 
@@ -4746,3 +4746,12 @@ As a player, I can sign in with Apple, and everything after it is as it is with 
 - The first time, my name comes with it. If I hide my email, the app says so and never shows the address Apple made up for me. On a second device I am in the same account, with my name. (TC-WB8b, TC-WB8c, TC-WB8d, TC-WB8o, TC-WB8s)
 - If my email already has an account opened the other way, I am told which button opens it, and from then on both do. I can also add the other way from my account. Two accounts are never joined into one. (TC-WB8f, TC-WB8g, TC-WB8h, TC-WB8p, TC-WB8q)
 - Signing out and deleting my account go as they do with Google. When the account goes, Apple's token is taken back; where that fails the account is deleted all the same and I am told where to remove the app at Apple myself. (TC-WB8e, TC-WB8i, TC-WB8r, TC-WB8t)
+
+### US-R421 One style of pieces is gone, and I have Classic without doing anything
+*Added in batch 18 (#557, builder seat B15), jobs/merida-leaves-the-piece-styles-and-classic-names-its-freer-license-2026-12-24. LY41: his answer A to question 310, 24 Dec 2026 - the engine stays, Merida goes, and Classic names its freer license.*
+STATE: Merida is out. Classic's license still reads as before: the twelve pages that name the freer one could not be opened from where this was built (claude/agents/LY41-557.md).
+As a player who had Merida, I find Classic on my boards and nothing asks me about it.
+- Look and feel has four styles: Classic, Chessnut, Spatial and Symbol, in one row that fills its width at every size. (TC-LY41j, TC-LY41m)
+- My phone changes by itself as the app starts, and my account does not bring the old style back. (TC-LY41d, TC-LY41e, TC-LY41i, TC-LY41k, TC-LY41l)
+- A style I picked later on another phone stands. (TC-LY41f, TC-LY41g, TC-LY41h)
+- No file of the app holds one of its drawings. (TC-LY41a, TC-LY41b, TC-LY41c)

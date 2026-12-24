@@ -1,0 +1,73 @@
+{
+ "job": "merida-leaves-the-piece-styles-and-classic-names-its-freer-license-2026-12-24",
+ "about": "batch 18 #557 B15, LY41, the half about Merida: the style is gone from Look and feel, its twelve drawings from the app and from the iPhone app's web part, and whoever has it saved has Classic - on the phone as the app starts, and through the account, where it counts with its old change time, so a style he picked later elsewhere stands. The half about Classic's license waits for the twelve Commons pages (claude/agents/LY41-557.md). NOT TESTED HERE: a phone that still runs the old app; Firestore itself.",
+ "gate": "gates/regress/604-merida-is-gone-and-who-had-it-gets-classic.js",
+ "checks": [
+  "^(\\S+ )?TC-LY41[a-n] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "env": {
+    "CT_G604_ONLY": "node"
+   }
+  },
+  {
+   "name": "phone",
+   "env": {
+    "CT_G604_ONLY": "phone"
+   }
+  },
+  {
+   "name": "account",
+   "env": {
+    "CT_G604_ONLY": "acct"
+   }
+  },
+  {
+   "name": "look",
+   "env": {
+    "CT_G604_ONLY": "look"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-name-stays-in-the-list",
+   "patch": "breaks/604-the-name-stays-in-the-list.diff",
+   "why": "the drawings went and the row in Look and feel stayed: a fifth style that shows Classic's men under another name",
+   "mustFailIn": [
+    "node",
+    "phone",
+    "look"
+   ]
+  },
+  {
+   "name": "a-pull-brings-it-back",
+   "patch": "breaks/604-a-pull-brings-it-back.diff",
+   "why": "the account's copy is taken as it stands: the first pull after the new app puts the style that is gone back on the phone",
+   "mustFailIn": [
+    "node",
+    "account"
+   ]
+  },
+  {
+   "name": "the-phone-keeps-it",
+   "patch": "breaks/604-the-phone-keeps-it.diff",
+   "why": "the start leaves the saved value alone: the list shows no style as chosen, and the phone sends the old name to the account",
+   "mustFailIn": [
+    "node",
+    "phone"
+   ]
+  },
+  {
+   "name": "it-counts-as-a-choice-made-now",
+   "patch": "breaks/604-it-counts-as-a-choice-made-now.diff",
+   "why": "the change made at the start gets a time of its own, so a phone he has not opened for weeks takes the style he picked yesterday off his other phone",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ]
+}
