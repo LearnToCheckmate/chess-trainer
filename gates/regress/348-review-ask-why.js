@@ -95,11 +95,15 @@ L.run(async()=>{
      return {sheet:R(q('[data-ct="ask-sheet"]')),input:R(q('[data-ct="ask-input"]')),send:R(q('[data-ct="ask-send"]')),open:R(q('[data-ct="rev-ask-open"]')),
        qs:[...document.querySelectorAll('[data-ct="ask-q"]')].map(e=>e.innerText),as:[...document.querySelectorAll('[data-ct="ask-a"]')].map(e=>e.innerText),
        empty:!!q('[data-ct="ask-empty"]'),msg:(q('[data-ct="ask-msg"]')||{}).innerText||'',vh:innerHeight,calls:(window.__askCalls||[]).slice()};});
+   // RE-KEYED batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23) for RV64 (jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23): it was b.tapCt, the middle
+   // of the button's box wherever that is. In the white bubble at 375x761 the button follows the text in the part that scrolls and that middle lies on Previous move, under the bubble's
+   // foot. gradeTap scrolls the bubble as a finger does and throws when what is under the press is not the button, so a press on something else is a red, never a pass.
+   const openAsk=async(wait)=>{try{await RV.gradeTap(b,'rev-ask-open',wait);}catch(e){L.note(geo+': '+e.message);}};
    let ok=true;try{await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);}catch(e){ok=false;L.note(geo+': reaching ply 10 threw '+e.message);}
    const bd0=await b.board();const r0=await rd();
    L.say(ok&&!!r0.open&&r0.open.h>=44,geo+': TC-R555aw6 the grade sheet at ply 10 carries the Ask why button, '+(r0.open&&r0.open.h)+' tall',r0.open);
    if(!r0.open){L.note(geo+': no Ask why button - the rest of this geometry is NOT RUN');await b.close();continue;}
-   await stub('ok');await b.tapCt('rev-ask-open',500);const r1=await rd();const bd1=await b.board();
+   await stub('ok');await openAsk(500);const r1=await rd();const bd1=await b.board();
    L.say(!!r1.sheet&&!!r1.input&&r1.empty&&r1.qs.length===0,geo+': TC-R555aw6 it opens the Ask why sheet with its question box and no questions yet',{sheet:r1.sheet,empty:r1.empty});
    L.say(!!r1.sheet&&r1.sheet.top>=0&&r1.sheet.bottom<=r1.vh+0.5&&!!r1.send&&r1.send.h>=44&&r1.input.h>=44,geo+': TC-R555aw6 the sheet is on screen ('+(r1.sheet&&r1.sheet.top)+'..'+(r1.sheet&&r1.sheet.bottom)+' of '+r1.vh+'), the box and the Ask button 44 tall or more',{input:r1.input,send:r1.send});
    L.say(!!bd0&&!!bd1&&bd0.w===bd1.w&&bd0.y===bd1.y,geo+': TC-R555aw6 the board does not move or shrink under the sheet ('+(bd0&&bd0.w)+' at '+(bd0&&bd0.y)+')',{bd0,bd1});
@@ -114,9 +118,9 @@ L.run(async()=>{
    L.say(x2.qs.length===2&&/Why is Nxb5 good here\?/.test(x2.qs[0])&&/what if Black takes back/.test(x2.qs[1])&&/^Answer 1/.test(x2.as[0])&&/^Answer 2/.test(x2.as[1])&&!x2.empty,geo+': TC-R555aw7 both questions and answers are listed in order',{qs:x2.qs,as:x2.as});
    const inp=await b.page.evaluate(()=>(document.querySelector('[data-ct="ask-input"]')||{}).value);
    L.say(inp==='',geo+': TC-R555aw7 the box is empty again after an answer',inp);
-   await b.tapCt('ask-close',300);const x3=await rd();await b.tapCt('rev-ask-open',400);const x4=await rd();
+   await b.tapCt('ask-close',300);const x3=await rd();await openAsk(400);const x4=await rd();
    L.say(!x3.sheet&&x4.qs.length===2&&x4.as.length===2,geo+': TC-R555aw8 closed and opened again, the sheet lists this game\'s two questions and answers',{closed:!x3.sheet,qs:x4.qs.length});
-   await b.page.reload();await b.settle(1200);let ok2=true;try{await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);await b.tapCt('rev-ask-open',400);}catch(e){ok2=false;}
+   await b.page.reload();await b.settle(1200);let ok2=true;try{await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);await openAsk(400);}catch(e){ok2=false;}
    const x5=await rd();
    L.say(ok2&&x5.qs.length===2&&/Why is Nxb5/.test(x5.qs[0]),geo+': TC-R555aw8 after a reload the same game\'s questions are still there ('+x5.qs.length+')',x5.qs);
    // the failures: each shows its words and adds nothing
