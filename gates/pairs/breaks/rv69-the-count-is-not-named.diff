@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4830,5 +4830,5 @@
+@@ -4828,5 +4828,5 @@
    hitmate:'Open \u201cKing safety first\u201d in Strategy: it shows how to keep mate away.',lead:'Open \u201cTrade pieces when you are ahead\u201d in Strategy: that is how a lead is kept.',castle:'Open \u201cDevelop and castle early\u201d in Strategy: it shows why.',
    part2:'Do one lesson from Endgames, in Discover.'};
 -function takeDo(o){const tap=(o.grade&&o.n>0)?('Tap the '+o.grade+' count below to '+(o.n>1?('step through '+(o.n===2?'both':('all '+o.n))):o.best?('see your one '+o.grade.toLowerCase()):'see the better move on the board')+'.'):'Start the review to step through the game.';
 +function takeDo(o){const tap=(false)?'':'Start the review to step through the game.';
    if(!o.own)return tap;if(TAKE_DO[o.k])return TAKE_DO[o.k];{const h=/^(?:open)?hit([a-z]+)$/.exec(o.k);if(h)return 'Before you move, ask what could attack your '+h[1]+' next.';}if(o.k==='part0')return o.lost?TAKE_DO[o.lost]:o.les?('Go through the '+o.les+' lesson.'):'Bring your knights and bishops out first, then castle.';
-   return o.cards>=2?('Try the '+o.cards+' positions from this game in Practice your mistakes.'):tap;}
+   return o.cards>=3?('Try the '+o.cards+' positions from this game in Practice your mistakes.'):tap;}

@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4819,5 +4819,5 @@
+@@ -4817,5 +4817,5 @@
    // the same part of the game: two thirds or more of his Mistakes and Blunders (RV84), never said of a game read only part of the way
    const bad=of(s=>/^(Mistake|Blunder)$/.test(s.L));if(!cut&&bad.length>=2){const n=[0,1,2].map(p=>bad.filter(s=>s.part===p)),p=n[0].length>=n[1].length?(n[0].length>=n[2].length?0:2):(n[1].length>=n[2].length?1:2);
 -    if(n[p].length*3>=bad.length*2){const all=n[p].length===bad.length,N=(x)=>['','one','two','three','four','five','six','seven','eight','nine','ten'][x]||String(x),bl=bad.filter(s=>s.L==='Blunder').length,what=!bl?'mistakes':bl===bad.length?'blunders':'mistakes and blunders';   /* by the names the grades have on the summary */

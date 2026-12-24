@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4775,5 +4775,5 @@
-   // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three); of a Miss, with the chance it let go
+@@ -4774,5 +4774,5 @@
+   // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three); of a chance missed, with the chance
    const a=s.e0,b=s.e1,me=V.k?(V.S(s.side)==='you'?'you':'them'):V.S(s.side),L5='left '+me+' losing';
 -  const w=a<=-1.5?['made a hard game harder']:b<=-3?(a>=3?['turned a winning game into a losing one','threw a winning game away']:a>=0.5?['turned a good game into a losing one',L5]:a>-0.5?['turned an even game into a losing one',L5]:[L5]):
 +  const w=b<=-3?['turned an even game into a losing one']:a<=-1.5?['made a hard game harder']:b<=-3?(a>=3?['turned a winning game into a losing one','threw a winning game away']:a>=0.5?['turned a good game into a losing one',L5]:a>-0.5?['turned an even game into a losing one',L5]:[L5]):
      b>=(a>=3?1.5:0.5)&&a>=1.5?['gave back '+(b<=a*0.7?'much':'part')+' of '+my+' lead']:a>=3?['let a winning game go']:a<=-0.5?['made '+my+' game harder']:b<=-0.5?['gave '+them+' the better game']:a>=0.5?['gave '+my+(a>=1.5?' lead':' edge')+' away']:['cost '+me+' a little'];
-   return say(...(s.L==='Miss'&&BN?w.map(x=>'missed '+BN+' and '+x):[]),...w);}
+   return say(...((s.L==='Miss'||s.w==='W3')&&BN?w.map(x=>'missed '+BN+' and '+x):[]),...w);}

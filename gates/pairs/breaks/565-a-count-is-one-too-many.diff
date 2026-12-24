@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4795,5 +4795,5 @@
+@@ -4794,5 +4794,5 @@
  function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0].Ot,theirs=(x)=>(Ot==='b'?'...':'')+x,mine=(x)=>(me==='b'?'...':'')+x,my=V.P(me),they=V.k?(V.S(me)==='you'?'they':'you'):V.S(Ot),you=V.k?(V.S(me)==='you'?'you':'they'):V.S(me),drop=(ss)=>ss.reduce((p,q)=>p+q.wd,0);
-   const by=(key)=>{const m={};for(const s of S){const k=key(s);if(k)(m[k]=m[k]||[]).push(s);}return Object.keys(m).map(k=>({k,s:m[k]})).sort((x,y)=>y.s.length-x.s.length||drop(y.s)-drop(x.s))[0]||{k:'',s:[]};};
+   const all=(key)=>{const m={};for(const s of S){const k=key(s);if(k)(m[k]=m[k]||[]).push(s);}return Object.keys(m).map(k=>({k,s:m[k]})).filter(g=>g.s.length>=2);};
 -  const C=[],add=(k,ss,t,w)=>{if(ss.length>=2)C.push({k,n:ss.length,i:ss.map(s=>s.i),t:/^part/.test(k)?t:(takeTimes(ss.length)+' '+t),w:w*drop(ss)});},sqOf=(san)=>(/([a-h][1-8])(?:=[QRBN])?[+#]?$/.exec(String(san||''))||[])[1]||'';
 +  const C=[],add=(k,ss,t,w)=>{if(ss.length>=2)C.push({k,n:ss.length,i:ss.map(s=>s.i),t:/^part/.test(k)?t:(takeTimes(ss.length+1)+' '+t),w:w*drop(ss)});},sqOf=(san)=>(/([a-h][1-8])(?:=[QRBN])?[+#]?$/.exec(String(san||''))||[])[1]||'';
-   /* the same move of theirs, left there to be played: their best reply, two times or more one that wins something, mates or threatens to, or the move their reply threatens. A slip whose sentence
-      speaks of a capture missed (W3) does not name the reply, so it is not counted */
+   /* the same move of theirs, left there to be played: their best reply, two times or more one that wins something, mates or threatens to, or the move their reply threatens. What it does is said with it,
+      the same each time: it mates, takes a piece, or hits one (attacked by the piece that moved, or by what its threat takes); of a move that does nothing in common nothing is said ("and?") */

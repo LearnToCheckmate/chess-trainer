@@ -4713,14 +4713,14 @@ const takeSan=(g,m)=>{try{return rtSay(toSAN(g,m,applyMove(g.board,m))).replace(
 const takeWide=(w)=>{let x=0;for(const c of w.replace(/(^|[^A-Za-z0-9])[KQRBN](?=[a-h]?[1-8]?x?[a-h][1-8])/g,'$1\u25a0'))x+=c==='\u25a0'?13.2:/[ijl.,:'\u2019]/.test(c)?4.1:/[frt]/.test(c)?5.2:/[sckz]/.test(c)?7.2:c==='m'?12.7:c==='w'?10.7:/[A-Z]/.test(c)?9.2:8.3;return x;};
 function takeFits(t){let x=0,n=0;for(const w of String(t).split(' ')){const l=takeWide(w);if(x&&x+4.1+l>(n?254:155)){if(++n>1)return false;x=l;}else x+=(x?4.1:0)+l;}return true;}
 const takePick=(forms)=>{const f=forms.filter(Boolean);return f.find(takeFits)||f[f.length-1]||'';};
-/* one slip with what the review says of it: w the ladder's rung, reply their best move after it as that sentence names it, line0 the first move of the engine's line after it, best the move that was better, T the engine's threat behind it (says: the sentence calls it one), hit what it is of
+/* one slip with what the review says of it: w the ladder's rung, reply their best move after it as that sentence names it, line0 the first move of the engine's line after it, best the move that was better, T the engine's threat behind it where the sentence is about that reply (says: it calls it a threat; thr: the threat whatever the sentence is about; names: the sentence names the reply), hit what it is of
    ('mate', 'queen', ... in the sentence's own words), back a capture its sentence says is taken straight back, e0 and e1 the score before and after it from that side; null for any other move */
 function takeSlip(rv,i,uc){const a=rv.analysis[i],pl=rv.plies[i],pos=rv.positions[i],post=rv.positions[i+1];if(!a||!pl||!pl.move||!pos||!post)return null;const L=effLabel(a.cls,i,(rv.summary&&rv.summary.book)||0);if(!TOUGH_GRADES.test(L||''))return null;
   const side=pos.turn,sg=side==='w'?1:-1,nx=rv.analysis[i+1],np=rv.plies[i+1],F=a.fx||null,n=revNo(rv,i),hang=/(?:which wins|attacking) (?:your|their|White.s|Black.s|an?) (queen|rook|bishop|knight)\b/;let r=null;
   try{r=rtLadder(a,{pos,ply:pl,next:nx,nextPly:np,nextPos:post,moveNo:n},rtV(uc),L);}catch(e){}r=r||{w:'W8'};
   const said=(nx&&nx.bestMove)||(np&&np.move)||null,first=(F&&F.after.line.ucis[0])?uciToMove(post,F.after.line.ucis[0]):null,rep=(/^W[17]$/.test(r.w)&&first)||said||first,W2=r.w!=='W2'?'':/ taken straight back/.test(r.t||'')?rc2sq(pl.move.tr,pl.move.tc):(/ on ([a-h][1-8]) can be taken/.exec(r.t||'')||[])[1]||'';   // W2: the square of the piece that sentence says can be taken
   return {i,L,n,a,F,pos,post,mv:pl.move,side,Ot:side==='w'?'b':'w',w:r.w,back:/ taken straight back/.test(r.t||''),hit:r.w!=='W5'?'':/threatening (?:mate|a forced mate)\b/.test(r.t)?'mate':(hang.exec(r.t)||[])[1]||'',
-    wd:a.wdrop||0,e0:sg*a.evalBefore,e1:sg*a.evalAfter,rep,reply:rep?takeSan(post,rep):'',line0:first?takeSan(post,first):'',left:W2,best:a.bestMove?takeSan(pos,a.bestMove):'',T:(r.w==='W5'&&F&&F.threat)||null,says:/threatening /.test(r.t||'')};}
+    wd:a.wdrop||0,e0:sg*a.evalBefore,e1:sg*a.evalAfter,rep,reply:rep?takeSan(post,rep):'',line0:first?takeSan(post,first):'',left:W2,best:a.bestMove?takeSan(pos,a.bestMove):'',T:(r.w==='W5'&&F&&F.threat)||null,thr:F&&F.threat&&rep&&F.threat.rep===fxU(rep)&&fxThreatReal(F.threat)?F.threat:null,names:r.w!=='W3'||(r.t||'').indexOf((side==='w'?'...':(n+1)+'.')+(rep?takeSan(post,rep):'?'))>=0,says:/threatening /.test(r.t||'')};}
 /* one side's slips, each with the part of the game it was made in */
 const takeSlips=(rv,side,uc)=>{const P=revParts(rv);return (rv.analysis||[]).map((a,i)=>{if(revMover(rv,i)!==side)return null;const s=takeSlip(rv,i,uc);if(s)s.part=P[i];return s;}).filter(Boolean);};
 /* what two sides took, like for like crossed out (a bishop and a knight are alike): [won, given], as letters; and by name: 'your queen', 'a rook for a knight', 'a knight and a pawn'. A queen with a
@@ -4752,31 +4752,30 @@ function takeCost(s,V){const F=s.F,W=s.side==='w',no=(n)=>W?(n+'.'):(n+'...'),nm
   const am=F?((F.after.mate&&F.after.mate.side===s.Ot)?F.after.mate.n:0):s.w==='W1'?(s.rep&&getStatus(makeMove(s.post,s.rep))==='checkmate'?1:2):0;
   if(am&&RN)return am===1?say('allowed '+RN+' mate'):say('allowed '+mates(am)+': '+RN,'allowed '+mates(am));
   const two=(f)=>f[0].t===f[1].t?('both '+RT_PW[f[0].t]+'s'):(RT_PW[f[0].t]+' and '+RT_PW[f[1].t]);   // the two dearest pieces a move attacks
-  // a mate, or a capture, that this side had
   const bm=s.a.bestMove,hm=F&&F.best&&F.best.mate&&F.best.mate.side===s.side?F.best.mate.n:0,big=s.e0-s.e1;
-  const missed=()=>{if(!BN)return null;if(hm)return hm===1?say('missed '+BN+' mate'):say('missed '+mates(hm)+': '+BN,'missed '+mates(hm));
+  // the chance it let go, a mate or what the better move wins or hits: {v, f}, its worth in pawns and its words, the bare move last; null when it won nothing
+  const M=(()=>{if(!BN)return null;if(hm)return {v:99,f:hm===1?say('missed '+BN+' mate'):say('missed '+mates(hm)+': '+BN,'missed '+mates(hm)),named:true};
     const tk=bm.epCap?{t:'p'}:s.pos.board[bm.tr][bm.tc],bl=F&&F.best&&F.best.line;let r=null;if(bl)try{r=takeLine(s.pos,bl.ucis,0,s.side,[],[],their);}catch(e){}else if(tk){const v=(SEEVAL[tk.t]||0)-seeSq(makeMove(s.pos,bm),bm.tr,bm.tc,s.Ot);r=v>=1?{v,t:v===(SEEVAL[tk.t]||0)?takeNames([tk.t],[],their):''}:null;}if(!r)return null;
-    const f=!r.t&&bl?rtForkT(makeMove(s.pos,bm).board,bm.tr,bm.tc,s.Ot):[];
-    return r.t?say('missed '+BN+', which wins '+r.t,'missed '+BN+', which wins '+(r.first||r.t),'missed '+BN):f.length>1?say('missed '+BN+', a fork of '+two(f),'missed '+BN+', a fork','missed '+BN):s.w==='W3'?say('missed '+BN):null;};
-  // what the threat behind their reply is of, said where the threat is as large as what the move cost
-  const hits=()=>{if(!RN||!s.T||s.T.mate||!(big<3||s.T.line.net+1.5>=big))return '';const g={...makeMove(s.post,s.rep),turn:s.Ot,ep:null},m=uciToMove(g,s.T.line.ucis[0]),q=m&&g.board[m.tr][m.tc],c=(q&&q.c===s.side)?q.t:(s.T.line.caps.filter(x=>x.side===s.Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0))[0]||{}).t;
-    return c?('allowed '+RN+', which hits '+(c==='p'?'a pawn':(my+' '+RT_PW[c]))):'';};
-  if(s.w==='W3'){const t=missed();if(t)return t;}
-  if(RN&&s.T&&s.T.mate){const e=/([a-h][1-8])(?:=[QRBN])?#$/.exec(s.T.line.sans[s.T.line.sans.length-1]||'');return say('allowed '+RN+', threatening mate'+(e?(' on '+e[1]):''),'allowed '+RN+', threatening mate','allowed '+RN);}
-  // what the move lost
-  const L=takeLost(s,V),by=F&&s.line0?(W?('...'+s.line0):((s.n+1)+'.'+s.line0)):RN;if(L&&!(L.v<=1&&big>=3)){const win=s.e0>=3&&s.e1<1.5&&big>=L.v+1.5?', and the win':'';   // by: the line it is read from begins with this move; and the win: he was winning, and what he lost on the board is not the whole of it
-    return win?say('lost '+L.t+win,'lost '+L.t):say(by&&('lost '+L.t+(L.k===0?' to ':' after ')+by),hits(),'lost '+L.t);}
+    const f=bl?rtForkT(makeMove(s.pos,bm).board,bm.tr,bm.tc,s.Ot).filter(x=>x.t!=='p'):[],w=(r.t?[', which wins '+r.t,r.first&&r.first!==r.t?(', which wins '+r.first):'']:[]).concat(f.length>1?[', a fork of '+two(f),', a fork']:[]).filter(Boolean);
+    return {v:r.v,f:say(...w.map(x=>'missed '+BN+x),'missed '+BN),named:w.length>0};})();
+  // what the engine's threat behind their reply is of, said where that piece is worth about what the move cost
+  const H=(()=>{const T=s.thr;if(!RN||!T||T.mate)return null;const g={...makeMove(s.post,s.rep),turn:s.Ot,ep:null},m=uciToMove(g,T.line.ucis[0]),q=m&&g.board[m.tr][m.tc],c=(q&&q.c===s.side)?q.t:(T.line.caps.filter(x=>x.side===s.Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0))[0]||{}).t,v=SEEVAL[c]||0;
+    return v&&v+1.5>=big?{v,t:'allowed '+RN+', which hits '+(c==='p'?'a pawn':(my+' '+RT_PW[c]))}:null;})();
+  if((s.w==='W3'||(s.L==='Miss'&&!/^W[24]$/.test(s.w)))&&M&&M.named&&!(H&&H.v>M.v))return M.f;   // a chance missed leads with the chance, unless a man is lost at once or their reply hits a dearer one
+  if(RN&&s.thr&&s.thr.mate){const e=/([a-h][1-8])(?:=[QRBN])?#$/.exec(s.thr.line.sans[s.thr.line.sans.length-1]||'');return say('allowed '+RN+', threatening mate'+(e?(' on '+e[1]):''),'allowed '+RN+', threatening mate','allowed '+RN);}
+  // what the move lost. by: the line it is read from begins with this move; ', and the win': he was winning, and what he lost on the board is the least of it
+  const L=takeLost(s,V),by=F&&s.line0?(W?('...'+s.line0):((s.n+1)+'.'+s.line0)):RN;if(L&&!(L.v<=1&&big>=3))return s.e0>=3&&s.e1<1.5&&big>=L.v+4?say('lost '+L.t+', and the win','lost '+L.t):say(by&&('lost '+L.t+(L.k===0?' to ':' after ')+by),'lost '+L.t);
   // a reply that hits two pieces, or a threat
   if(RN&&s.w==='W4'){const f=rtForkT(makeMove(s.post,s.rep).board,s.rep.tr,s.rep.tc,s.side);if(f.length>1)return say('allowed '+RN+', forking '+two(f),'allowed '+RN+', a fork');}
-  const h=hits();if(h)return say(h,'allowed '+RN);
-  if(s.w!=='W3'&&(big<3||s.L==='Miss')){const t=missed();if(t&&t.length>1)return t;}
+  if(H)return say(H.t,'allowed '+RN);
+  if(M&&M.named&&(big<3||/^W3$/.test(s.w)||s.L==='Miss'))return M.f;
   // a reply that attacks two pieces and cannot be taken, where the review's own sentence names no reason
   if(RN&&s.w==='W8'){const g=makeMove(s.post,s.rep),f=rtForkT(g.board,s.rep.tr,s.rep.tc,s.side).filter(x=>x.t!=='p');if(f.length>1&&!(seeSq(g,s.rep.tr,s.rep.tc,s.side)>0))return say('allowed '+RN+', which hits '+two(f),'allowed '+RN);}
-  // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three); of a Miss, with the chance it let go
+  // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three); of a chance missed, with the chance
   const a=s.e0,b=s.e1,me=V.k?(V.S(s.side)==='you'?'you':'them'):V.S(s.side),L5='left '+me+' losing';
   const w=a<=-1.5?['made a hard game harder']:b<=-3?(a>=3?['turned a winning game into a losing one','threw a winning game away']:a>=0.5?['turned a good game into a losing one',L5]:a>-0.5?['turned an even game into a losing one',L5]:[L5]):
     b>=(a>=3?1.5:0.5)&&a>=1.5?['gave back '+(b<=a*0.7?'much':'part')+' of '+my+' lead']:a>=3?['let a winning game go']:a<=-0.5?['made '+my+' game harder']:b<=-0.5?['gave '+them+' the better game']:a>=0.5?['gave '+my+(a>=1.5?' lead':' edge')+' away']:['cost '+me+' a little'];
-  return say(...(s.L==='Miss'&&BN?w.map(x=>'missed '+BN+' and '+x):[]),...w);}
+  return say(...((s.L==='Miss'||s.w==='W3')&&BN?w.map(x=>'missed '+BN+' and '+x):[]),...w);}
 /* 1, OF A GAME HE WON: his best moment - the move after which he stayed winning to the end (three pawns or more after it, never under a pawn and a half again), a Brilliant one first, then
    the first graded Best or Great ("won the game" is not said of less), with what it won or what it attacked; else the move that put him ahead for good (a pawn and a half, never under half a pawn again), or the slip of theirs that did; else the slip
    of theirs the game ended on. '' where the board had not been won: a game
@@ -4785,7 +4784,7 @@ function takeBest(rv,uc,V){try{const an=rv.analysis||[],N=an.length,bk=(rv.summa
     const lab=(i)=>effLabel(an[i].cls,i,bk)||'',nm=(i)=>{const w=revMover(rv,i)==='w',n=revNo(rv,i);return (w?(n+'.'):(n+'...'))+takeSan(rv.positions[i],rv.plies[i].move);};
     const from=(hi,lo)=>{let k=-1;for(let i=N-1;i>=0;i--){const e=an[i]&&an[i].evalAfter;if(typeof e!=='number'||s*e<lo)break;if(revMover(rv,i)===uc&&s*e>=hi)k=i;}const out=[];if(k>=0)for(let i=k;i<N;i++)if(revMover(rv,i)===uc&&!TOUGH_GRADES.test(lab(i)))out.push(i);return out;};
     const own=from(3,1.5);{const br=own.find(i=>lab(i)==='Brilliant'),i=br!==undefined?br:own.find(i=>/^(Best|Great)$/.test(lab(i)));if(i!==undefined){const F=an[i].fx,post=rv.positions[i+1],mv=rv.plies[i].move;if(getStatus(post)==='checkmate')return nm(i)+' was mate.';
-      const m=F&&F.after.mate&&F.after.mate.side===uc?F.after.mate.n:0,c0=mv.epCap?{t:'p'}:rv.positions[i].board[mv.tr][mv.tc],w=F&&F.after.line?takeLine(post,F.after.line.ucis,0,uc,c0?[c0.t]:[],[],V.P(Ot)):null,b=br===undefined?'':', a brilliant move,',f=rtForkT(post.board,mv.tr,mv.tc,Ot).filter(x=>x.t!=='p');
+      const m=F&&F.after.mate&&F.after.mate.side===uc?F.after.mate.n:0,c0=mv.epCap?{t:'p'}:rv.positions[i].board[mv.tr][mv.tc],w=F&&F.after.line?takeLine(post,F.after.line.ucis,0,uc,c0?[c0.t]:[],[],V.P(Ot)):null,b=br===undefined?'':', a brilliant move,',f=rtForkT(post.board,mv.tr,mv.tc,Ot).filter(x=>!/[pk]/.test(x.t));
       return takePick(m?[nm(i)+b+(m===1?' forced mate on the next move.':m<=FX_MATE_SAY_MAX?(' forced mate in '+fxN(m)+'.'):' forced mate.'),nm(i)+' forced mate.']:[w&&w.t&&w.v>=2?(nm(i)+b+' won '+w.t+' and the game.'):'',f.length>1&&!b?(nm(i)+' hit '+(f[0].t===f[1].t?('both '+RT_PW[f[0].t]+'s'):(RT_PW[f[0].t]+' and '+RT_PW[f[1].t]))+' and won the game.'):'',nm(i)+b+' won the game.',nm(i)+' won the game.']);}}
     const last=an[N-1];if(revMover(rv,N-1)===Ot&&TOUGH_GRADES.test(lab(N-1))&&s*last.evalAfter>=3)return 'Their '+nm(N-1)+' gave you the game.';
     const on=from(1.5,0.5),i=on[0];if(!on.length)return '';return i>0&&s*an[i].evalBefore>=1.5&&TOUGH_GRADES.test(lab(i-1))?('Their '+nm(i-1)+' gave you the lead for good.'):(nm(i)+' put you ahead for good.');}catch(e){return '';}}
@@ -4793,20 +4792,19 @@ function takeBest(rv,uc,V){try{const an=rv.analysis||[],N=an.length,bk=(rv.summa
    most of what his slips cost (their winning chances, wd), the same move weighing more than a kind and a kind more than a part of the game: two mates allowed with the game long lost say less
    than four pieces left in the opening. */
 function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0].Ot,theirs=(x)=>(Ot==='b'?'...':'')+x,mine=(x)=>(me==='b'?'...':'')+x,my=V.P(me),they=V.k?(V.S(me)==='you'?'they':'you'):V.S(Ot),you=V.k?(V.S(me)==='you'?'you':'they'):V.S(me),drop=(ss)=>ss.reduce((p,q)=>p+q.wd,0);
-  const by=(key)=>{const m={};for(const s of S){const k=key(s);if(k)(m[k]=m[k]||[]).push(s);}return Object.keys(m).map(k=>({k,s:m[k]})).sort((x,y)=>y.s.length-x.s.length||drop(y.s)-drop(x.s))[0]||{k:'',s:[]};};
+  const all=(key)=>{const m={};for(const s of S){const k=key(s);if(k)(m[k]=m[k]||[]).push(s);}return Object.keys(m).map(k=>({k,s:m[k]})).filter(g=>g.s.length>=2);};
   const C=[],add=(k,ss,t,w)=>{if(ss.length>=2)C.push({k,n:ss.length,i:ss.map(s=>s.i),t:/^part/.test(k)?t:(takeTimes(ss.length)+' '+t),w:w*drop(ss)});},sqOf=(san)=>(/([a-h][1-8])(?:=[QRBN])?[+#]?$/.exec(String(san||''))||[])[1]||'';
-  /* the same move of theirs, left there to be played: their best reply, two times or more one that wins something, mates or threatens to, or the move their reply threatens. A slip whose sentence
-     speaks of a capture missed (W3) does not name the reply, so it is not counted */
-  const hurts=(s)=>(s.F&&(s.F.lost>=1||(s.F.after.mate&&s.F.after.mate.side===Ot)))||!!s.T||/^W[1246]$/.test(s.w),A0=by(s=>s.w!=='W3'&&!/^O-O/.test(s.reply)?s.reply:''),A=A0.s.filter(hurts).length>=2?A0:{k:'',s:[]},B=by(s=>s.T&&s.says&&s.T.line.sans[0]?String(s.T.line.sans[0]).replace(/[+#]$/,''):''),first=A.s.length>=B.s.length,g=first?A:B;
-  if(g.s.length>=2){let tail='';const end=(L)=>L.sans[L.sans.length-1],mt=g.s.map(s=>(s.T&&s.T.mate)?end(s.T.line):(s.F&&s.F.after.mate&&s.F.after.mate.side===Ot)?end(s.F.after.line):'');
+  /* the same move of theirs, left there to be played: their best reply, two times or more one that wins something, mates or threatens to, or the move their reply threatens. What it does is said with it,
+     the same each time: it mates, takes a piece, or hits one (attacked by the piece that moved, or by what its threat takes); of a move that does nothing in common nothing is said ("and?") */
+  const hurts=(s)=>(s.F&&(s.F.lost>=1||(s.F.after.mate&&s.F.after.mate.side===Ot)))||!!s.T||/^W[1246]$/.test(s.w),end=(L)=>L.sans[L.sans.length-1];
+  const open=(g,first)=>{let tail='',hit='';const mt=g.s.map(s=>(s.T&&s.T.mate)?end(s.T.line):(s.F&&s.F.after.mate&&s.F.after.mate.side===Ot)?end(s.F.after.line):''),after=(s)=>({...makeMove(s.post,s.rep),turn:Ot,ep:null});
     if(mt.every(x=>/#$/.test(x))){const q=mt.map(sqOf);tail=q.every(x=>x===q[0])?(', with mate on '+q[0]):', with mate to follow';}
-    else{const win=g.s.map(s=>{const b0=first?s.post:makeMove(s.post,s.rep),m=first?s.rep:uciToMove({...b0,turn:Ot,ep:null},s.T.line.ucis[0]),c=m&&b0.board[m.tr][m.tc];return c&&c.c===me?c.t:'';});if(win[0]&&win.every(x=>x===win[0]))tail=', which takes '+(win[0]==='p'?'a pawn':(my+' '+RT_PW[win[0]]));}
-    /* a quiet move of theirs: what it hits each time, attacked by the piece that moved or by what its threat takes; of a move that does nothing in common nothing is said ("and?") */
-    let hit='';if(!tail&&first){const ts=g.s.map(s=>{const b=makeMove(s.post,s.rep),q=s.T&&!s.T.mate?uciToMove({...b,turn:Ot,ep:null},s.T.line.ucis[0]):null,c=q&&b.board[q.tr][q.tc];return rtForkT(b.board,s.rep.tr,s.rep.tc,me).map(x=>x.t).concat(c&&c.c===me?[c.t]:[]);});
-      const t=['q','r','b','n'].find(t=>ts.every(x=>x.includes(t)));if(t){hit=RT_PW[t];tail=', which hits '+my+' '+hit;}}
-    if(tail)add(hit?('openhit'+hit):'open',g.s,you+' left '+theirs(g.k)+' open'+tail+'.',1.5);}
+    else{const win=g.s.map(s=>{const b0=first?s.post:after(s),m=first?s.rep:uciToMove(b0,s.T.line.ucis[0]),c=m&&b0.board[m.tr][m.tc];return c&&c.c===me?c.t:'';});if(win[0]&&win.every(x=>x===win[0]))tail=', which takes '+(win[0]==='p'?'a pawn':(my+' '+RT_PW[win[0]]));}
+    if(!tail&&first){const ts=g.s.map(s=>{const b=after(s),q=s.T&&!s.T.mate?uciToMove(b,s.T.line.ucis[0]):null,c=q&&b.board[q.tr][q.tc];return rtForkT(b.board,s.rep.tr,s.rep.tc,me).map(x=>x.t).concat(c&&c.c===me?[c.t]:[]);}),t=['q','r','b','n'].find(t=>ts.every(x=>x.includes(t)));if(t){hit=RT_PW[t];tail=', which hits '+my+' '+hit;}}
+    if(tail)add(hit?('openhit'+hit):'open',g.s,you+' left '+theirs(g.k)+' open'+tail+'.',1.5);};
+  all(s=>s.names&&!/^O-O/.test(s.reply)?s.reply:'').filter(g=>g.s.filter(hurts).length>=2).forEach(g=>open(g,true));all(s=>s.T&&s.says&&s.T.line.sans[0]?String(s.T.line.sans[0]).replace(/[+#]$/,''):'').forEach(g=>open(g,false));
   // the same move of his, there to be played each time: a capture twice, any other move three times (twice the same quiet move is chance, not a habit)
-  const D=by(s=>s.best);if(D.s.length>=2){const cas=/^O-O/.test(D.k),hit=D.s.every(s=>s.pos.board[s.a.bestMove.tr][s.a.bestMove.tc]||s.a.bestMove.epCap);if(cas||hit||D.s.length>=3)add(cas?'castle':hit?'pass':'quiet',D.s,my+' best move was '+(cas?'to castle':mine(D.k))+'.',cas?1.4:hit?1.3:1);}
+  all(s=>s.best).forEach(D=>{const cas=/^O-O/.test(D.k),hit=D.s.every(s=>s.pos.board[s.a.bestMove.tr][s.a.bestMove.tc]||s.a.bestMove.epCap);if(cas||hit||D.s.length>=3)add(cas?'castle':hit?'pass':'quiet',D.s,my+' best move was '+(cas?'to castle':mine(D.k))+'.',cas?1.4:hit?1.3:1);});
   // the same kind of loss
   const of=(f)=>S.filter(f),home=me==='w'?'1':'8',had=(s)=>!!(s.F&&s.F.best.mate&&s.F.best.mate.side===me),M=of(s=>s.w==='W1');
   add('back',M.filter(s=>{const L=s.F&&s.F.after.line,x=L&&L.mate?L.sans[L.sans.length-1]:'';return /^[QR]/.test(x)&&sqOf(x)[1]===home;}),my+' king was shut in on the back rank.',1.4);
@@ -4815,7 +4813,7 @@ function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0
   add('nomate',of(s=>s.w==='W3'&&had(s)),you+' had a forced mate and played something else.',1.3);add('take',of(s=>s.w==='W3'&&!had(s)),you+' could have taken something and did not.',1);
   add('lead',of(s=>s.e0>=3&&s.e1<1.5),you+(V.k?' were':' was')+' winning and let it go.',1.1);
   // a threat they made and he did not meet: the same thing threatened, else any
-  const G=by(s=>s.hit);if(G.k)add('hit'+G.k,G.s,you+' let '+(V.k?(they==='they'?'them':'you'):they)+' threaten '+(G.k==='mate'?'mate':(my+' '+G.k))+'.',1.1);add('threat',of(s=>!!s.T&&s.says),you+' let '+(V.k?(they==='they'?'them':'you'):they)+' make a threat that wins something.',0.7);
+  all(s=>s.hit).forEach(G=>add('hit'+G.k,G.s,you+' let '+(V.k?(they==='they'?'them':'you'):they)+' threaten '+(G.k==='mate'?'mate':(my+' '+G.k))+'.',1.1));add('threat',of(s=>!!s.T&&s.says),you+' let '+(V.k?(they==='they'?'them':'you'):they)+' make a threat that wins something.',0.7);
   // the same part of the game: two thirds or more of his Mistakes and Blunders (RV84), never said of a game read only part of the way
   const bad=of(s=>/^(Mistake|Blunder)$/.test(s.L));if(!cut&&bad.length>=2){const n=[0,1,2].map(p=>bad.filter(s=>s.part===p)),p=n[0].length>=n[1].length?(n[0].length>=n[2].length?0:2):(n[1].length>=n[2].length?1:2);
     if(n[p].length*3>=bad.length*2){const all=n[p].length===bad.length,N=(x)=>['','one','two','three','four','five','six','seven','eight','nine','ten'][x]||String(x),bl=bad.filter(s=>s.L==='Blunder').length,what=!bl?'mistakes':bl===bad.length?'blunders':'mistakes and blunders';   /* by the names the grades have on the summary */
@@ -4831,7 +4829,7 @@ const TAKE_DO={open:'Before each move, look at every check and capture they have
   part2:'Do one lesson from Endgames, in Discover.'};
 function takeDo(o){const tap=(o.grade&&o.n>0)?('Tap the '+o.grade+' count below to '+(o.n>1?('step through '+(o.n===2?'both':('all '+o.n))):o.best?('see your one '+o.grade.toLowerCase()):'see the better move on the board')+'.'):'Start the review to step through the game.';
   if(!o.own)return tap;if(TAKE_DO[o.k])return TAKE_DO[o.k];{const h=/^(?:open)?hit([a-z]+)$/.exec(o.k);if(h)return 'Before you move, ask what could attack your '+h[1]+' next.';}if(o.k==='part0')return o.lost?TAKE_DO[o.lost]:o.les?('Go through the '+o.les+' lesson.'):'Bring your knights and bishops out first, then castle.';
-  return o.cards>=2?('Try the '+o.cards+' positions from this game in Practice your mistakes.'):tap;}
+  return o.cards>=3?('Try the '+o.cards+' positions from this game in Practice your mistakes.'):tap;}
 /* a game that ended in stalemate (RV53, RV85): the move that gave it, and the mate or the win it let go; for the player who had no move left, that it saved him */
 function takeStale(rv,uc){try{const N=rv.plies.length,i=N-1,last=rv.positions[N];if(i<0||!last||getStatus(last)!=='stalemate')return '';
     const m=revMover(rv,i),s=m==='w'?1:-1,a=rv.analysis[i]||{},pv=rv.analysis[i-1],af=pv&&pv.fx&&pv.fx.after,no=revNo(rv,i)+(m==='w'?'.':'...'),nm=no+takeSan(rv.positions[i],rv.plies[i].move);
