@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6696,3 +6696,3 @@
+   {to:1500,l:['Italian Game','London System',"Queen's Gambit",'Caro-Kann Defense','Scandinavian Defense']},{to:Infinity,l:['Scotch Gambit','Evans Gambit','Smith-Morra Gambit','Fried Liver Attack','Marshall Attack']}];
+-function coachPickOf(lib,elo,learned){const k=Math.max(0,COACH_PICKS.findIndex(x=>elo<x.to)),names=[].concat(...COACH_PICKS.slice(k).concat(COACH_PICKS.slice(0,k).reverse()).map(x=>x.l));
++function coachPickOf(lib,elo,learned){{const lvl=elo<1000?'endgames':(elo<1500?'openings':'gambits'),l=lib.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl),p=l[Math.floor(Date.now()/86400000)%l.length];if(p)return {idx:p.i,name:p.o.name};}const k=Math.max(0,COACH_PICKS.findIndex(x=>elo<x.to)),names=[].concat(...COACH_PICKS.slice(k).concat(COACH_PICKS.slice(0,k).reverse()).map(x=>x.l));
+   for(const n of names){const i=lib.findIndex(o=>o&&o.name===n);if(i>=0&&!learned(lib[i]))return {idx:i,name:n};}
