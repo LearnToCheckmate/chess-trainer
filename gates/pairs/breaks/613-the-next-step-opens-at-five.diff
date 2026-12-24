@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index fe528a8c..222716c7 100644
+index a208e4f0..d60192a4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11065,3 +11065,3 @@ const headKey=(n,id)=>'h'+n+id;   // h2g0: puzzle g0 found at two moves ahead, w
+@@ -11178,3 +11178,3 @@ const headKey=(n,id)=>'h'+n+id;   // h2g0: puzzle g0 found at two moves ahead, w
  const headFound=(solved,n)=>Object.keys(solved||{}).filter(k=>/^h\d[cg]\d+$/.test(k)&&+k[1]===n).length;
 -const headOpen=(solved)=>{let n=2;while(n<HEAD_TOP&&headFound(solved,n)>=HEAD_TEN)n++;return n;};
 +const headOpen=(solved)=>{let n=2;while(n<HEAD_TOP&&headFound(solved,n)>=5)n++;return n;};

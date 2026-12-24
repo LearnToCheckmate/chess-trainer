@@ -1,0 +1,60 @@
+{
+ "job": "level-endings-are-played-again-2026-12-24",
+ "about": "DR19 (#557, batch 18; his yes at 12:53pm ET on 24 Dec 2026 to the picture on question 317), THE PRACTICE (B23): a level ending he lost or drew is played again to the end, on the screen of the wins that got away (DR16). Gate 609's node lines l to n run the app's own functions over endings made up in the gate and worked out by hand: when a try is lost again, held or won (tryEnd), what is dealt and that every one comes back once (tryDeal, tryMark), and every sentence, with the slip of his own game and its two arrows. The engine's words over that one position were recorded from the app's own engine. The count, the card and the lists are in the first file (B22) and in --page.json; the practice on the screen is gate 609's page lines p to r, which no break here is for: they stand on the screen that gate 607's second file holds.",
+ "gate": "gates/regress/609-level-endings-are-counted-from-your-own-games.js",
+ "env": {
+  "CT_G609_ONLY": "node"
+ },
+ "checks": [
+  "^TC-DR19[l-n] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (lost again, held and won)",
+   "match": "^TC-DR19l "
+  },
+  {
+   "name": "node (what is dealt, and what comes back)",
+   "match": "^TC-DR19m "
+  },
+  {
+   "name": "node (the words, and the two arrows)",
+   "match": "^TC-DR19n "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "one-pawn-behind-is-lost",
+   "patch": "breaks/609-one-pawn-behind-is-lost.diff",
+   "why": "the try stops as soon as he is a pawn behind, in endings that can still be held",
+   "mustFailIn": [
+    "node (lost again, held and won)"
+   ]
+  },
+  {
+   "name": "the-drawn-ones-come-first",
+   "patch": "breaks/609-the-drawn-ones-come-first.diff",
+   "why": "the endings he drew are asked before the ones he lost",
+   "mustFailIn": [
+    "node (what is dealt, and what comes back)"
+   ]
+  },
+  {
+   "name": "one-held-never-comes-back",
+   "patch": "breaks/609-one-held-never-comes-back.diff",
+   "why": "an ending held at the first try is done with and never asked again",
+   "mustFailIn": [
+    "node (what is dealt, and what comes back)"
+   ]
+  },
+  {
+   "name": "only-his-own-move-has-an-arrow",
+   "patch": "breaks/609-only-his-own-move-has-an-arrow.diff",
+   "why": "at the end the board shows the move that slipped and not the better one",
+   "mustFailIn": [
+    "node (the words, and the two arrows)"
+   ]
+  }
+ ]
+}

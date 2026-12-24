@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index fe528a8c..f77349dc 100644
+index a208e4f0..1edcf8dc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11162,3 +11162,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
+@@ -11275,3 +11275,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
    const show=()=>{const Y=R.current;if(Y.st!=='ask'||Y.to)return;if(Y.looked){put({lit:true,sel:null,bad:null});return;}put({st:'look',looked:true,sel:null,bad:null});play(n,()=>put({st:'ask'}));};
 -  const right=(m)=>{const Y=R.current,k=headKey(n,p.id),new1=!Y.looked&&!had[k],c=headFound(had,n)+(new1?1:0);
 +  const right=(m)=>{const Y=R.current,k=headKey(n,p.id),new1=!had[k],c=headFound(had,n)+(new1?1:0);
