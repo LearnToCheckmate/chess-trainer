@@ -1,7 +1,7 @@
 #!/bin/bash
 # gates/board-reader/fetch-sets.sh <work folder> - SC5 (batch 18, B18). Fetches the piece sets of gates/board-reader/SETS.tsv that are not
-# already on this machine or in chess.jsx, each at the commit SETS.tsv names, into <work>/dl. About 7 MB in all (270 small SVG files and
-# three fonts). NOTHING IT FETCHES GOES INTO THE REPOSITORY. A file the proxy refuses is named and the script ends 1: do not go round it.
+# already on this machine or in chess.jsx, each at the commit SETS.tsv names, into <work>/dl. About 10 MB in all (276 small SVG files and
+# four fonts). NOTHING IT FETCHES GOES INTO THE REPOSITORY. A file the proxy refuses is named and the script ends 1: do not go round it.
 # A file that is there is not fetched again; a fetch lands under a .part name first and takes its own name only when it came whole.
 set -u
 W=${1:?usage: fetch-sets.sh <work folder>}
@@ -10,6 +10,8 @@ mkdir -p "$D" || exit 2
 bad=0
 LILA=ab2dba6d0846475e49b0a401fee1cc9136a070ed
 FA=14c65a3747d0f3b751f15831fc719236aea8729d
+FA5=7d3d774145ac38663f6d1effc6def0334b68ab7e
+KR=00c15678584f68077a6cccfa382158ccbe365e9c
 MD=2424e748e0cc63ab7b9c095a099b9fe239b737c0
 TB=8274fc637765c4219ff3c33bbba3a316d6fd7a3c
 GF=ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9
@@ -33,6 +35,7 @@ done
 for p in king queen rook bishop knight pawn; do
   g "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/$FA/svgs/solid/chess-$p.svg" "icons/fa-solid/$p.svg"
   g "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/$FA/svgs/regular/chess-$p.svg" "icons/fa-regular/$p.svg"
+  g "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/$FA5/svgs/solid/chess-$p.svg" "icons/fa5-solid/$p.svg"
   g "https://raw.githubusercontent.com/Templarian/MaterialDesign/$MD/svg/chess-$p.svg" "icons/mdi/$p.svg"
   g "https://raw.githubusercontent.com/game-icons/icons/$GI/skoll/chess-$p.svg" "icons/gameicons/$p.svg"
 done
@@ -60,5 +63,6 @@ done
 g "https://raw.githubusercontent.com/google/fonts/$GF/ofl/notosanssymbols2/NotoSansSymbols2-Regular.ttf" "fonts/NotoSansSymbols2-Regular.ttf"
 g "https://raw.githubusercontent.com/google/fonts/$GF/ofl/stixtwomath/STIXTwoMath-Regular.ttf" "fonts/STIXTwoMath-Regular.ttf"
 g "https://raw.githubusercontent.com/cormullion/juliamono/$JM/JuliaMono-Regular.ttf" "fonts/JuliaMono-Regular.ttf"
+g "https://raw.githubusercontent.com/kreativekorp/open-relay/$KR/FairfaxHD/FairfaxHD.ttf" "fonts/FairfaxHD.ttf"
 echo "fetch-sets: $(find "$D/lila" "$D/monge" "$D/icons" "$D/fonts" -type f -not -name '*.part' | wc -l) files in $D ($(du -shL "$D" | cut -f1))"
 exit $bad

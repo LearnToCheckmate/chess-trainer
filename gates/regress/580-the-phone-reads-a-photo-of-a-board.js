@@ -77,7 +77,7 @@ function R(){
   if(on===false)L.note('TC-SC5b the phone\'s reader is switched OFF in this tree: the app stands as SC4 left it (gate 569), and the parts below turn it on for themselves');
   // TC-SC5c: what it was trained on
   const copyleft=/\bA?GPL|\bLGPL|\bSA\b|share.?alike|copyleft|none that can be named/i;const trained=sets.filter(s=>learned.includes(s.id));
-  const bad=trained.filter(s=>copyleft.test(s.license)||s.role==='off'||s.role==='test').map(s=>s.id+' ('+s.license+')'),bare=trained.filter(s=>!s.license||!s.maker||!s.source).map(s=>s.id);
+  const bad=trained.filter(s=>copyleft.test(s.license)||s.role!=='train').map(s=>s.id+' ('+s.license+')'),bare=trained.filter(s=>!s.license||!s.maker||!s.source).map(s=>s.id);
   L.say(trained.length===learned.length&&learned.length>=20&&bad.length===0&&bare.length===0,'TC-SC5c each of the '+learned.length+' sets it was trained on stands in SETS.tsv with its license, maker and source, and none is under a share-alike or copyleft license or under none that can be named (against the rule: '+(bad.join('; ')||'none')+'; without one of the three: '+(bare.join(', ')||'none')+')',{bad,bare});
   const page=fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8'),credits=page.slice(page.indexOf('<h2>Credits'),page.indexOf('<h2>Contact')).replace(/<!--[\s\S]*?-->|<[^>]*>/g,' '),STOP=/^(the|and|fonts?|team|project|authors|inc|contributors|icons|symbols|line|material)$/i;
   const named=s=>s.maker.split(/[^\p{L}\p{N}.]+/u).filter(w=>w.length>=4&&!STOP.test(w)).some(w=>credits.includes(w)),ours=s=>/^this repository's own/.test(s.license),unnamed=trained.filter(s=>!ours(s)&&!named(s)).map(s=>s.id+' ('+s.maker+')');
