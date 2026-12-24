@@ -49,9 +49,9 @@
 //     switch shows the moves there instead with the board and the bottom bar unmoved, the choice survives a reload, and the switch puts the graph
 //     back. Elsewhere the graph and the moves are both drawn and there is no switch
 //  q  568x320: at 16.Qb8+ the move line is one line, so the foot stays on the screen (it wrapped to 57 and pushed the foot 19 off)
-//  r  after 14...Qe6 (Bxd7+ +8.2 is a five-letter move with a four-letter score) the three cards are whole; in a column under 300 (667x375)
-//     their text is shrunk below 12.5 to fit, and at 568x320 the score stands under its move at 12 or more (WB6); elsewhere it is at most 12.5 (it shrinks wherever the move and its score need it - 11.9
-//     at 761x375 and 9.9 at 730x375 with the insets, where the rank circles stay)
+//  r  after 14...Qe6 (Bxd7+ +8.2 is a five-letter move with a four-letter score) the three cards are whole at full size, the move 12.5 and the score 12 [RE-KEYED batch 18 WB6, B5, 24 Dec 2026: nothing
+//     on a screen is under 12 points]: in a column under 300 (667x375, 568x320) the score stands under its move, and in a wider one it does where one line does not hold the two. Until then the text shrank
+//     to fit, to 9 or 10 points in a 250 column, 11.9 at 761x375 and 9.9 at 730x375 with the insets
 //  s  (#557, the lead; found by LY29's pictures, where the cards stayed '...' in three of three sideways captures) at the start position, straight
 //     from the summary's Start review and before any step, the three best moves fill (every read above steps to a move first, which asks again)
 // NOT COVERED: real touch, iOS Safari, the painted bubble's shadow, Drill analysis sideways (it shares the rows; its Back goes to the card),
@@ -100,7 +100,8 @@ const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;
     title:title?{box:R(title),cut:title.scrollWidth>title.clientWidth+1}:null,count:count?{box:R(count),t:(count.innerText||'').trim(),cut:count.scrollWidth>count.clientWidth+1}:null,linesName:lines?lines.getAttribute('aria-label'):null,pt:R(pt),pb:R(pb),steps,cards,label,graph,strip,ml:R(ml),
     bub:R(bub),bubTxt:bub?(bub.innerText||'').replace(/\s+/g,' ').replace(/[\u2654\u265a]/g,'K').replace(/[\u2655\u265b]/g,'Q').replace(/[\u2656\u265c]/g,'R').replace(/[\u2657\u265d]/g,'B').replace(/[\u2658\u265e]/g,'N').trim():'',tail,colBelow,row1:R(q('rev-row1')),cardsTop:(cards[0]&&cards[0].box)?cards[0].box.t:null,
     // #557 B4 (his Desk 231 A, call 3, Desk 232 B, call 4): what the bubble covers, its sentence's scroller, the 568x320 slot's switch, the cards' text size
-    linesW:(()=>{const e=[...document.querySelectorAll('[data-ct="rev-lines"]')].filter(vis)[0];return e?r1(e.getBoundingClientRect().width):null;})(),cardsB:(cards.length?Math.max(...cards.map(c=>c.box.b)):null),cardFs:[...document.querySelectorAll('[data-ct="rev-line-first"]')].filter(vis).map(e=>parseFloat(getComputedStyle(e).fontSize)),
+    linesW:(()=>{const e=[...document.querySelectorAll('[data-ct="rev-lines"]')].filter(vis)[0];return e?r1(e.getBoundingClientRect().width):null;})(),cardsB:(cards.length?Math.max(...cards.map(c=>c.box.b)):null),cardFs:[...document.querySelectorAll('[data-ct="rev-line-first"]')].filter(vis).map(e=>parseFloat(getComputedStyle(e).fontSize)),scoreFs:[...document.querySelectorAll('[data-ct="rev-line-score"]')].filter(vis).map(e=>parseFloat(getComputedStyle(e).fontSize)),
+    under:[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(vis).every(c=>{const f=c.querySelector('[data-ct="rev-line-first"]'),s=c.querySelector('[data-ct="rev-line-score"]');return !!f&&!!s&&s.getBoundingClientRect().top>=f.getBoundingClientRect().bottom-1;}),
     gHit:(()=>{const e=[...document.querySelectorAll('[data-ct="eval-graph"]')].filter(vis)[0];return e?hit(e):null;})(),sHit:(()=>{const e=q('strip-row');return vis(e)?hit(e):null;})(),
     pbHit:hit(pb),backHit:hit(back),
     bubTx:(()=>{if(!bub)return null;const t=[...bub.querySelectorAll('div')].find(e=>getComputedStyle(e).overflowY==='auto');return t?{sh:t.scrollHeight,ch:t.clientHeight,fade:[...bub.querySelectorAll('div')].some(e=>/linear-gradient/.test(getComputedStyle(e).backgroundImage)&&vis(e))}:null;})(),
@@ -201,8 +202,8 @@ L.run(async()=>{
     L.say(sd==='ready'&&cs0.length===3&&new Set(cs0.map(c=>c.first)).size===3&&cs0.every(c=>/[a-h][1-8]|O-O/.test(c.first)&&/\d/.test(c.score)&&!c.cut),
       P+'TC-RV42s at the start position, straight from the summary, the three best moves fill before any step: '+(sd||'no line cards')+', '+(cs0.map(c=>(c.first||'...')+' '+c.score).join(' | ')||'none drawn'));
     const narrow=!!n28&&n28.linesW!=null&&n28.linesW<300;const cs28=n28?n28.cards:[];
-    L.say(cs28.length===3&&cs28.every(c=>!c.cut&&/\d/.test(c.score))&&n28.cardFs.length===3&&n28.cardFs.every(f=>f<=12.5&&f>=8)&&(short?n28.cardFs.every(f=>f>=12) /* RE-KEYED WB6: at 568x320 the score stands under its move, so nothing shrinks */:(!narrow||n28.cardFs.every(f=>f<12.5))),
-      P+'TC-RV42r after 14...Qe6 the cards '+cs28.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')).join(' | ')+' whole, text '+(n28&&n28.cardFs.join('/'))+(short?' (the score under its move, both 12 points or more)':narrow?' (a 250 column: shrunk to fit, his call 4)':' (at most 12.5, shrunk where the move and its score need it)'));
+    L.say(cs28.length===3&&cs28.every(c=>!c.cut&&/\d/.test(c.score))&&n28.cardFs.length===3&&n28.cardFs.every(f=>f<=12.5&&f>=12)&&n28.scoreFs.length===3&&n28.scoreFs.every(f=>f>=12)&&(!narrow||n28.under) /* RE-KEYED WB6 (24 Dec 2026): nothing on a screen is under 12 points, so the text shrinks nowhere; in a column under 300 the score stands under its move */,
+      P+'TC-RV42r after 14...Qe6 the cards '+cs28.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')).join(' | ')+' whole, text '+(n28&&n28.cardFs.join('/'))+(n28&&n28.scoreFs?' and '+n28.scoreFs.join('/'):'')+(n28&&n28.under?', the score under its move':', the score beside its move'));
     L.say(b.errs.length===0,P+'TC-RV42l zero app errors',b.errs.slice(0,3));
     await b.close();
   }
