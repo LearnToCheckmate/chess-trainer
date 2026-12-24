@@ -1,0 +1,67 @@
+{
+ "about": "LS46 (#557, batch 18, B26): the second source of each of the twelve great games, as plain moves, for gate 611, which compares it with great-games.js move for move. file true: the moves were taken by a program from the file named; file false: the page cannot be opened from the build machine and its moves were compared through the web search, as how says. Game scores are facts; no comment of any source is kept here.",
+ "games": {
+  "opera-1858": {
+   "from": "samples/starter-games.pgn of github.com/jbyrd4/lofi-chess-cafe at commit 00a1a376, 50 famous games taken from several public PGN files",
+   "file": true,
+   "moves": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#"
+  },
+  "immortal-1851": {
+   "from": "immortal_games.pgn of github.com/tonymorris/immortalgames at commit 901badf2 (2014)",
+   "file": true,
+   "moves": "e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5 Bxb5 Nf6 Nf3 Qh6 d3 Nh5 Nh4 Qg5 Nf5 c6 g4 Nf6 Rg1 cxb5 h4 Qg6 h5 Qg5 Qf3 Ng8 Bxf4 Qf6 Nc3 Bc5 Nd5 Qxb2 Bd6 Bxg1 e5 Qxa1+ Ke2 Na6 Nxg7+ Kd8 Qf6+ Nxf6 Be7#"
+  },
+  "evergreen-1852": {
+   "from": "immortal_games.pgn of github.com/tonymorris/immortalgames at commit 901badf2 (2014)",
+   "file": true,
+   "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O d3 Qb3 Qf6 e5 Qg6 Re1 Nge7 Ba3 b5 Qxb5 Rb8 Qa4 Bb6 Nbd2 Bb7 Ne4 Qf5 Bxd3 Qh5 Nf6+ gxf6 exf6 Rg8 Rad1 Qxf3 Rxe7+ Nxe7 Qxd7+ Kxd7 Bf5+ Ke8 Bd7+ Kf8 Bxe7#"
+  },
+  "rubinstein-1907": {
+   "from": "immortal_games.pgn of github.com/tonymorris/immortalgames at commit 901badf2 (2014)",
+   "file": true,
+   "moves": "d4 d5 Nf3 e6 e3 c5 c4 Nc6 Nc3 Nf6 dxc5 Bxc5 a3 a6 b4 Bd6 Bb2 O-O Qd2 Qe7 Bd3 dxc4 Bxc4 b5 Bd3 Rd8 Qe2 Bb7 O-O Ne5 Nxe5 Bxe5 f4 Bc7 e4 Rac8 e5 Bb6+ Kh1 Ng4 Be4 Qh4 g3 Rxc3 gxh4 Rd2 Qxd2 Bxe4+ Qg2 Rh3"
+  },
+  "century-1956": {
+   "from": "immortal_games.pgn of github.com/tonymorris/immortalgames at commit 901badf2 (2014)",
+   "file": true,
+   "moves": "Nf3 Nf6 c4 g6 Nc3 Bg7 d4 O-O Bf4 d5 Qb3 dxc4 Qxc4 c6 e4 Nbd7 Rd1 Nb6 Qc5 Bg4 Bg5 Na4 Qa3 Nxc3 bxc3 Nxe4 Bxe7 Qb6 Bc4 Nxc3 Bc5 Rfe8+ Kf1 Be6 Bxb6 Bxc4+ Kg1 Ne2+ Kf1 Nxd4+ Kg1 Ne2+ Kf1 Nc3+ Kg1 axb6 Qb4 Ra4 Qxb6 Nxd1 h3 Rxa2 Kh2 Nxf2 Re1 Rxe1 Qd8+ Bf8 Nxe1 Bd5 Nf3 Ne4 Qb8 b5 h4 h5 Ne5 Kg7 Kg1 Bc5+ Kf1 Ng3+ Ke1 Bb4+ Kd1 Bb3+ Kc1 Ne2+ Kb1 Nc3+ Kc1 Rc2#"
+  },
+  "kasparov-1999": {
+   "from": "The Week in Chess 220, in the public archive github.com/rozim/chessdata at commit aaadf90e, file Twic/twic220.pgn",
+   "file": true,
+   "moves": "e4 d6 d4 Nf6 Nc3 g6 Be3 Bg7 Qd2 c6 f3 b5 Nge2 Nbd7 Bh6 Bxh6 Qxh6 Bb7 a3 e5 O-O-O Qe7 Kb1 a6 Nc1 O-O-O Nb3 exd4 Rxd4 c5 Rd1 Nb6 g3 Kb8 Na5 Ba8 Bh3 d5 Qf4+ Ka7 Rhe1 d4 Nd5 Nbxd5 exd5 Qd6 Rxd4 cxd4 Re7+ Kb6 Qxd4+ Kxa5 b4+ Ka4 Qc3 Qxd5 Ra7 Bb7 Rxb7 Qc4 Qxf6 Kxa3 Qxa6+ Kxb4 c3+ Kxc3 Qa1+ Kd2 Qb2+ Kd1 Bf1 Rd2 Rd7 Rxd7 Bxc4 bxc4 Qxh8 Rd3 Qa8 c3 Qa4+ Ke1 f4 f5 Kc1 Rd2 Qa7"
+  },
+  "sultan-khan-1930": {
+   "from": "PGN Mentor, Hastings 1930-31, in the public archive github.com/rozim/chessdata at commit aaadf90e, file PgnMentor/Hastings1930.pgn",
+   "file": true,
+   "moves": "Nf3 Nf6 d4 b6 c4 Bb7 Nc3 e6 a3 d5 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Ne4 Bf4 Nd7 Qc2 f5 Nb5 Bd6 Nxd6 cxd6 h4 Rc8 Qb3 Qe7 Nd2 Ndf6 Nxe4 fxe4 Be2 Rc6 g4 Rfc8 g5 Ne8 Bg4 Rc1+ Kd2 R8c2+ Qxc2 Rxc2+ Kxc2 Qc7+ Kd2 Qc4 Be2 Qb3 Rab1 Kf7 Rhc1 Ke7 Rc3 Qa4 b4 Qd7 Rbc1 a6 Rg1 Qh3 Rgc1 Qd7 h5 Kd8 R1c2 Qh3 Kc1 Qh4 Kb2 Qh3 Rc1 Qh4 R3c2 Qh3 a4 Qh4 Ka3 Qh3 Bg3 Qf5 Bh4 g6 h6 Qd7 b5 a5 Bg3 Qf5 Bf4 Qh3 Kb2 Qg2 Kb1 Qh3 Ka1 Qg2 Kb2 Qh3 Rg1 Bc8 Rc6 Qh4 Rgc1 Bg4 Bf1 Qh5 Re1 Qh1 Rec1 Qh5 Kc3 Qh4 Bg3 Qxg5 Kd2 Qh5 Rxb6 Ke7 Rb7+ Ke6 b6 Nf6 Bb5 Qh3 Rb8"
+  },
+  "anand-2013": {
+   "from": "PGN Mentor, Wijk aan Zee 2013, in the public archive github.com/rozim/chessdata at commit aaadf90e, file PgnMentor/WijkaanZee2013.pgn",
+   "file": true,
+   "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 Bd6 O-O O-O Qc2 Bb7 a3 Rc8 Ng5 c5 Nxh7 Ng4 f4 cxd4 exd4 Bc5 Be2 Nde5 Bxg4 Bxd4+ Kh1 Nxg4 Nxf8 f5 Ng6 Qf6 h3 Qxg6 Qe2 Qh5 Qd3 Be3"
+  },
+  "gukesh-2024": {
+   "from": "the Lichess broadcast of the match, data/sources/2024/lichess-14.pgn of github.com/fraware/grandmaster-vs-model at commit 844572e9",
+   "file": true,
+   "moves": "Nf3 d5 g3 c5 Bg2 Nc6 d4 e6 O-O cxd4 Nxd4 Nge7 c4 Nxd4 Qxd4 Nc6 Qd1 d4 e3 Bc5 exd4 Bxd4 Nc3 O-O Nb5 Bb6 b3 a6 Nc3 Bd4 Bb2 e5 Qd2 Be6 Nd5 b5 cxb5 axb5 Nf4 exf4 Bxc6 Bxb2 Qxb2 Rb8 Rfd1 Qb6 Bf3 fxg3 hxg3 b4 a4 bxa3 Rxa3 g6 Qd4 Qb5 b4 Qxb4 Qxb4 Rxb4 Ra8 Rxa8 Bxa8 g5 Bd5 Bf5 Rc1 Kg7 Rc7 Bg6 Rc4 Rb1+ Kg2 Re1 Rb4 h5 Ra4 Re5 Bf3 Kh6 Kg1 Re6 Rc4 g4 Bd5 Rd6 Bb7 Kg5 f3 f5 fxg4 hxg4 Rb4 Bf7 Kf2 Rd2+ Kg1 Kf6 Rb6+ Kg5 Rb4 Be6 Ra4 Rb2 Ba8 Kf6 Rf4 Ke5 Rf2 Rxf2 Kxf2 Bd5 Bxd5 Kxd5 Ke3 Ke5"
+  },
+  "koneru-2020": {
+   "from": "PGN Mentor, the games of Koneru, in the public archive github.com/rozim/chessdata at commit aaadf90e, file PgnMentor/Koneru.pgn",
+   "file": true,
+   "moves": "Nf3 d5 d4 Nf6 c4 e6 Nc3 c6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 Bb7 O-O a6 e4 c5 d5 c4 Bc2 Qc7 dxe6 fxe6 Ng5 Qc6 Qf3 h6 Qh3 hxg5 Qxh8 Ne5 Bxg5 Nf7 Qh4 Be7 Rad1 Qc5 e5 Nxe5 Bxf6 Bxf6 Qh5+ Ke7 Be4 Bc6 Bxc6 Qxc6 Rfe1 Nd3 Nd5+ Kf8 Nxf6 gxf6 Qh8+ Kf7 Qh7+ Ke8 Re3 Nf4 Qg8+ Ke7 Qg7+ Ke8 Rd4 c3 bxc3"
+  },
+  "praggnanandhaa-2024": {
+   "from": "Chessfolio, \"Pragg Crashes Through\" (chessfolio.io/library/praggnanandhaa-carlsen-norway-chess-2024)",
+   "file": false,
+   "how": "compared with the first source through the web search on 24 Dec 2026 in three stretches (moves 1 to 14, 15 to 25, 26 to 37), no difference; the page itself cannot be opened from the build machine",
+   "moves": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Bd3 Qc7 O-O Nf6 Qe2 d6 c4 Nbd7 Nc3 Ne5 h3 b6 f4 Nxd3 Qxd3 Bb7 f5 Qd7 Bg5 Be7 Rad1 Rc8 Qe2 e5 Bxf6 Bxf6 Nc2 Qc6 Ne3 Bg5 Kh1 Bxe3 Qxe3 f6 b3 b5 Nd5 Qc5 Qf3 bxc4 Qh5+ Kf8 Rf3 Bxd5 Rxd5 Qb6 bxc4 Rxc4 Rb3 Rb4 Rdd3 Rxb3 Rxb3 Qc7 Qd1 g6 Qb1 Qc5 Rb7 gxf5 Kh2 Rg8 Qb3 d5 Rxh7"
+  },
+  "divya-2024": {
+   "from": "The Washington Times, David R. Sands, 18 June 2024 (Budding talents, old souls)",
+   "file": false,
+   "how": "compared with the first source through the web search on 24 Dec 2026 in stretches: moves 1 to 13, the diagram after 14...Qxb2, 16 to 23, 24 to 28; ChessBase India's report of round 5 has 13...Qxd2 to 18.Qc7. One reading gave the column's 23rd move as Qg5+, which is no legal move; the first source has Qg4+",
+   "moves": "c4 c5 Nf3 Nf6 Nc3 d5 cxd5 Nxd5 e3 Nc6 Bb5 e6 Ne5 Bd7 Nxc6 Bxc6 Bxc6+ bxc6 b3 Nb4 O-O Qd3 Bb2 Rd8 a3 Qxd2 axb4 Qxb2 Qf3 Qxc3 Qxc6+ Ke7 Rxa7+ Kf6 Qc7 Bd6 Qxf7+ Kg5 f4+ Kh6 Qxe6+ Qf6 Qh3+ Kg6 Qg4+ Kh6 Rf3 g5 Qh3+ Kg6 f5+ Qxf5 Qxf5+ Kh6 Rh3#"
+  }
+ }
+}
