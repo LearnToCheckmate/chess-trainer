@@ -22,7 +22,7 @@
 //   TC-DR19n the words: the question, what is said after an answer, the move that lost it, and at the end the slip of his own game with two arrows and the sentence the app has for it.
 //   TC-DR19p the question on the screen: the title, "Ending 1 of 3", the bubble; nothing cut, nothing under 12 points, the board at its full size. Where the other side begins the app moves first.
 //   TC-DR19q one held to a draw against the app's own engine: the bubble says so, then the board shows where it slipped in his game, with the two arrows. The board does not move.
-//   TC-DR19r (the engine's answers made up here) one lost on purpose and tried again, held by a third repetition; one held by stalemate; one won by mate; one that was not level after all, and says so.
+//   TC-DR19r (the engine's answers made up here) one lost on purpose and tried again, held by a third repetition; one held by stalemate; one won by mate; one that was not level after all, and says so; Hint in the first second.
 //   TC-DR19x zero app errors in the practice.
 // The page lines (s to y) drive the app in a browser over the made-up player of gates/drive/whole-games.js, whose counts are worked out by hand there:
 //   TC-DR19s the card stands at the foot of Trouble spots, after the last spot, with its name, both colors, the bar divided as the results are, the count and the line; nothing in it cut, nothing under 12
@@ -36,10 +36,10 @@
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=17 red=11 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B22), gates/pairs/breaks/609-level-is-what-it-was-at-the-end.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR19c, d and what follows
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=25 red=1 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B22), gates/pairs/breaks/609-an-ending-lost-already-goes-on-slipping.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR19d; the real code 25 of 25
 // THE PRACTICE'S CONTROLS (B23): the four breaks of --practice.json, with the practice's lines in the test.
-// CONTROL-RECORD: 36e71f7d 2026-12-24 total=38 red=2 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B23), gates/pairs/breaks/609-one-pawn-behind-is-lost.diff over a copy of chess.jsx (CT_SRC) - red: two of TC-DR19l
-// CONTROL-RECORD: 36e71f7d 2026-12-24 total=38 red=3 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B23), gates/pairs/breaks/609-the-drawn-ones-come-first.diff over a copy of chess.jsx (CT_SRC) - red: three of TC-DR19m
-// CONTROL-RECORD: 36e71f7d 2026-12-24 total=38 red=1 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B23), gates/pairs/breaks/609-one-held-never-comes-back.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR19m
-// CONTROL-RECORD: 36e71f7d 2026-12-24 total=38 red=1 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B23), gates/pairs/breaks/609-only-his-own-move-has-an-arrow.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR19n; the real code 38 of 38
+// CONTROL-RECORD: f45e56ce 2026-12-24 total=38 red=2 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B23), gates/pairs/breaks/609-one-pawn-behind-is-lost.diff over a copy of chess.jsx (CT_SRC) - red: two of TC-DR19l
+// CONTROL-RECORD: f45e56ce 2026-12-24 total=38 red=3 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B23), gates/pairs/breaks/609-the-drawn-ones-come-first.diff over a copy of chess.jsx (CT_SRC) - red: three of TC-DR19m
+// CONTROL-RECORD: f45e56ce 2026-12-24 total=38 red=1 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B23), gates/pairs/breaks/609-one-held-never-comes-back.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR19m
+// CONTROL-RECORD: f45e56ce 2026-12-24 total=38 red=1 scope=env:CT_G609_ONLY=node how=#557 DR19 (batch 18, B23), gates/pairs/breaks/609-only-his-own-move-has-an-arrow.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR19n; the real code 38 of 38
 const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/whole-games.js'),PA=require('../drive/play-again.js');
 console.log('609-level-endings-are-counted-from-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G609_ONLY||'';
@@ -189,6 +189,7 @@ L.run(async()=>{
      await rest(2600);await tap('drill-next',700);await uci('f2f7');await at(/^Held/);const s=await read();L.say(s.msg.startsWith('Held this time: a draw. '+E.TRY_DRAW.stalemate)&&s.count==='Ending 2 of 4','TC-DR19r stalemate holds it: "'+s.msg+'"',{msg:s.msg});
      await rest(2600);await tap('drill-next',700);await uci('d1d8');await at(/^Won/);const w=await read();L.say(/^Won this time\./.test(w.msg||'')&&w.count==='Ending 3 of 4','TC-DR19r and a mate wins one: "'+w.msg+'"',{msg:w.msg});
      await rest(2600);await tap('drill-next',700);const n0=await at(/begins with Rb4/,20000);await uci('e3e1');const no=await at(/closer look/,20000);L.say(/Play it again\./.test(n0)&&no==='A closer look finds that this ending was not level after all. Go on to the next one. Try again','TC-DR19r one the engine has 3.5 behind before he has moved: he may play, and is not told that his move lost it: "'+no+'"',{n0,no});await close('lost');}
+    if(PART('r')){const T=Object.assign(PA.table(E,BARE,['Kxd4'],0),{'*':{quick:700,deep:9000}});await K.launch('hint','kunal761',{table:T});await enter([ending('h1',BARE,'lost')]);await tap('drill-hint',0);const r=await K.hear(/\u{1F4A1}/u);L.say(/\u{1F4A1} \S/u.test(r.last)&&!r.said.some(m=>/did not answer/.test(m))&&r.ms<4000,'TC-DR19r Hint in the first second, while the engine looks deep at the slip of his game: "'+r.last+'" after '+(r.ms/1000).toFixed(1)+' s',{r});await close('hint');}
     }catch(e){L.say(false,'TC-DR19q the practice: stopped before its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220),{});await K.stop();}}
   }catch(e){L.say(false,'TC-DR19 the page: stopped before its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220),{});if(b)await b.close().catch(()=>{});b=null;}
  }

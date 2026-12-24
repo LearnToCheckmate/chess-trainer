@@ -1,14 +1,14 @@
 {
  "job": "a-win-that-got-away-is-won-again-to-the-end-2026-12-24",
- "about": "DR16 (#557, batch 18 B23), THE PRACTICE ON THE SCREEN, in a browser, over three made-up wins and the app's own engine: the question, one thrown away on purpose and tried again, played right to the end and won, one won at the first try, and the practice left, closed and opened again. The rules and the words are in the first file. Neither break has been seen red in a browser: no test ran in one before the last job of the batch was built.",
+ "about": "DR16 (#557, batch 18 B23), THE PRACTICE ON THE SCREEN, in a browser, over three made-up wins and the app's own engine: the question, one thrown away on purpose and tried again, played right to the end and won, one won at the first try, the practice left, closed and opened again, and Hint and Show tapped in the first second, with the engine's answers and its times made up. The rules and the words are in the first file. The first two breaks have not been seen red in a browser: no test ran in one before the last job of the batch was built. The third was seen red on 24 Dec 2026 without a browser, and so was the tree before the mend.",
  "gate": "gates/regress/607-a-win-that-got-away-is-won-again-to-the-end.js",
  "env": {
   "CT_G607_ONLY": "page",
   "CT_G607_GEOS": "kunal761",
-  "CT_G607_PARTS": "p,t"
+  "CT_G607_PARTS": "p,t,h"
  },
  "checks": [
-  "^TC-DR16[p-rtw] "
+  "^TC-DR16[p-rtwy] "
  ],
  "build": "auto",
  "situations": [
@@ -19,6 +19,10 @@
   {
    "name": "left, closed and opened again",
    "match": "^TC-DR16t "
+  },
+  {
+   "name": "Hint and Show in the first second",
+   "match": "^TC-DR16y "
   }
  ],
  "breaks": [
@@ -36,6 +40,14 @@
    "why": "what he won is not kept on the phone nor in the account, so the practice starts at the first one again every time",
    "mustFailIn": [
     "left, closed and opened again"
+   ]
+  },
+  {
+   "name": "the-deep-look-cuts-a-hint-off",
+   "patch": "breaks/607-the-deep-look-cuts-a-hint-off.diff",
+   "why": "the deep look behind the last sentence begins again while Hint asks the engine, and cuts its look off time after time, so the bubble says that the engine did not answer",
+   "mustFailIn": [
+    "Hint and Show in the first second"
    ]
   }
  ]
