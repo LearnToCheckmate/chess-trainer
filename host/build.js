@@ -89,7 +89,7 @@ function make(o){o=o||{};const root=o.root||ROOT,set=o.set||A.read(path.join(roo
     else b=text[x.from]!==undefined?text[x.from]:fs.readFileSync(path.join(root,x.from));
     b=Buffer.from(b);files.push({file:x.file,keep:x.keep,why:x.why,size:b.length,b});}
   return {files:point(files,'/'),set,on,build:(W.BUILD.exec(app.toString('utf8'))||['no build number'])[0]};}
-// the 404 page leads back to the app, and it can be shown at any address, so its way back is a whole path: / at the new place, /chess-trainer/ at the former one
+// the 404 page leads back to the app, and it can be shown at any address, so its way back is a whole path: / at the new place, the folder of the app at the former one
 const point=(files,at)=>files.map(x=>{if(x.file!=='404.html')return x;const b=Buffer.from(x.b.toString('utf8').replace(/href="[^"]*" data-way-back/,()=>'href="'+at+'" data-way-back'));return Object.assign({},x,{b,size:b.length});});
 function put(dir,files){for(const x of files){const p=path.join(dir,x.file);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,x.b);}}
 

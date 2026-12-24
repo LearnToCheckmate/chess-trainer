@@ -18,7 +18,7 @@
 //           [#557 WB12, THE ONE SET (sw.js, THE APP IS ONE SET; gate 161): the page, app.js and lessons.js are kept as a set of their own, the page once, as index.html. RE-KEYED with it:
 //           the app beside the pages is those three and the engine ("./" is no copy of its own any more), the install's files are read from what it asks the server for (seven; its eighth
 //           was that second copy of the page), and (e) below.]
-//  TC-HM15b with no network each of the four addresses gives its own page, with its ending and without [WB15]; the app's own address gives the app, also with a query (?review=).
+//  TC-HM15b with no network each of the four addresses gives its own page; the app's own address gives the app, also with a query (?review=).
 //  TC-HM15c with no network any other page says "No connection", with a way to try again and a way to the app; never the app itself.
 //  TC-HM15d with nothing kept at all a page says so too, and a lost file that is not a page (lessons.js) fails as a file, not as a page of HTML.
 //  TC-HM15e a new build has the four pages asked for again, and the kept copies are the new ones; with nothing new they are not asked for. [THE ONE SET: a new build is found when the
@@ -57,11 +57,7 @@ L.run(async()=>{
   L.say(got.every(([f,t])=>t==='['+f+' v1]'),'node TC-HM15b with no network each legal address gives its own page ('+got.map(([f,t])=>f+' -> '+(t||'nothing').slice(0,40)).join(', ')+')',got);
   const own=[];for(const a of ['./','./index.html','./?review=abc'])own.push([a,(await w.ask(a)).t]);
   L.say(own.every(([,t])=>/^\[\.\/(index\.html)? v1\]$/.test(t)),'node TC-HM15b (must still) with no network the app\'s own address gives the app ('+own.map(([a,t])=>a+' -> '+(t||'nothing').slice(0,40)).join(', ')+')',own);
-  // WB15 (batch 18, B29): './privacy' stood in the list below. It is the page's own address without its ending: GitHub Pages answers it with the page, and Cloudflare Pages shows every page of text at that
-  // address and no other. So with no network it is the kept page too, not "No connection" (sw.js); gate 614 reads the same over that host's own rules
-  const bare=[];for(const [f] of PAGES){const a='./'+f.replace(/\.html$/,'');bare.push([a,(await w.ask(a)).t,'[./'+f+' v1]']);}
-  L.say(bare.length===4&&bare.every(([,t,want])=>t===want),'node TC-HM15b with no network each legal address without its ending gives the page too ('+bare.map(([a,t])=>a+' -> '+(t||'nothing').slice(0,40)).join(', ')+')',bare);
-  const no=[];for(const a of ['./no-such-page.html','./old/page','./no-such-page'])no.push([a,await w.ask(a)]);
+  const no=[];for(const a of ['./no-such-page.html','./old/page','./privacy'])no.push([a,await w.ask(a)]);
   L.say(no.every(([,r])=>NONE(r)&&!/index\.html/.test(r.t)),'node TC-HM15c with no network any other page says "No connection" and is not the app ('+no.map(([a,r])=>a+' -> '+(NONE(r)?'No connection':r.t.slice(0,40)||r.type)).join(', ')+')',no.map(([a,r])=>[a,r.t.slice(0,60)]));
   {const e=worker(SW,off);const p=await e.ask('./'),q=await e.ask('./privacy.html');const f=await visit(site('v1'));const had=f.kept().includes('./lessons.js');f.lose('./lessons.js');f.net(off);const j=await f.ask('./lessons.js','no-cors');
     L.say(NONE(p)&&NONE(q),'node TC-HM15d with nothing kept at all a page says "No connection" ('+(NONE(p)&&NONE(q)?'both':JSON.stringify([p.t.slice(0,40),q.t.slice(0,40),p.type]))+')',[p.type,q.type]);
