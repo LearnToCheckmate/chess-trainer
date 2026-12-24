@@ -34,6 +34,7 @@
 //  TC-RV79-n Filter has a Played here chip beside Pasted and the account's, and the name box finds them by the words;
 //  TC-RV79-o a won, a drawn and a lost game played here answer to the Won, Draw and Lost chips as his account's games do;
 //  TC-RV79-p zero app errors in every launch.
+// CONTROL-RECORD: 60d99f97 2026-12-24 total=5 red=2 scope=trial:9c96fc7e7148 how=RV79 (#557), the node block (CT_G561_ONLY=node, no browser) on this tree with the break rv79-the-31st-pushes-out-a-pasted-game of the pairs file: lines b and q red, a, c and d green. No browser block has been run on a broken tree yet.
 const L=require('../lib');const R=require('../drive/review');const P=require('../drive/play');const E=require('../engine-extract.js');
 const U=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr)+(m.promo||'');
 const text=(w,b,r,mv,more)=>'[White "'+w+'"]\n[Black "'+b+'"]\n[Result "'+r+'"]\n'+(more||'')+'\n'+mv+(r==='*'?'':' '+r);
