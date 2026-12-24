@@ -1,7 +1,7 @@
 'use strict';
 // one Stockfish process (the repository's own, one thread), asked position after position at a fixed depth
 const {spawn}=require('child_process');const path=require('path');
-const ROOT=process.env.CT_ROOT||'/home/user/chess-trainer/.claude/worktrees/agent-aad936ca15e16390b';
+const ROOT=process.env.CT_ROOT||path.resolve(__dirname,'..','..','..','..');
 function open(){const p=spawn('node',[path.join(ROOT,'stockfish-18-lite-single.js')],{cwd:ROOT});let buf='',cb=null,ls=[];let ready;const rdy=new Promise(r=>ready=r);
   p.stdout.on('data',d=>{buf+=d;let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);
     if(l==='uciok'){p.stdin.write('setoption name Threads value 1\nsetoption name Hash value 64\nisready\n');}
