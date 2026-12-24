@@ -9,6 +9,7 @@
   "google": {
     "from": ["https://developer.android.com/google/play/requirements/screenshots-android-cli", "https://developer.android.com/blog/posts/google-play-adaptive-quality-standards", "https://support.google.com/googleplay/android-developer/answer/9866151"],
     "formats": ["png", "jpg"], "alpha": false, "most": 8, "mostBytes": 8388608,
+    "limits": { "phone": { "side": [320, 3840], "ratio": 2.3 }, "tablet": { "side": [1080, 3840] } },
     "says": "Phone: 2 to 8, each side 320 to 3,840 px, at most 2.3 to 1; four or more at 1080 px and up for promotion. Tablets: up to 8 each, 1,080 to 3,840 px. Foldable: 3 to 8, at least one each of 1:1, 4:3 and 10:16; asked for from April 2027 for new apps and updates, and taken since November 2026. Banner (feature graphic): 1024 by 500, no transparency. Icon: 512 by 512, 32-bit PNG, at most 1,024 KB. The help page (the last address) could not be opened from here; its figures were read in the search result for it."
   },
   "sets": [

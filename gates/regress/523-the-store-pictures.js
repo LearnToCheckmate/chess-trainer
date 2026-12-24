@@ -1,0 +1,92 @@
+'use strict';
+// gates/regress/523-the-store-pictures.js - ONE COMMAND MAKES EVERY PICTURE THE TWO STORES ASK FOR, AT THEIR SIZES, WITH NO REAL PERSON IN ONE. TC-WB10a..j.
+//
+// WHY [batch 18 #557 B3, WB10; jobs/store-pictures-made-by-script-2026-12-23; his question 217 (the website, then Google Play, then the App Store); his answer 298 A: the
+// pictures take the front page's dark look and its headline; US-R336]: a store page is pictures first, and they are made again after every change to a screen, a new name
+// or a new icon. So they are not drawn by hand: node store/pictures.js makes them from the app itself, and this gate runs that command for a part of them on every run.
+//
+// THE FILES, in plain Node (CT_G523_ONLY=files runs these alone):
+//  TC-WB10a store/sizes.json: every set's picture is its screen times its fineness, every Google picture is inside the sides and the shape the list says Google takes, the
+//           banner is 1024 by 500 and the two icons 512 and 1024. The sizes were read on the stores' own pages; the list names the pages and the day.
+//  TC-WB10b the lines over the pictures (store/words.json, job WB11's, the list "pictures"): one for each of the seven screens, 34 letters at most.
+//  TC-WB10c the share picture's page says the front page's headline, so a shared link, the stores and the front page say one thing; and the command reads that headline from
+//           the front page and the name from app-settings.json: neither is typed in store/pictures.js.
+//  TC-WB10d pictures kept in store/pictures/ (when there are any): each is the file the list names, as large as its set says, with no see-through, light enough, made for
+//           today's name, and no real person's name stood on its screen. None kept is said in a note, never counted as a pass of this line's subject.
+// THE COMMAND ITSELF, run here into a folder of its own (a real browser; CT_G523_WORDS=<file> gives the lines while WB11's file is not in the tree):
+//  TC-WB10e DENOMINATOR an Android phone's puzzle and lesson: the command ends with 0 and writes two pictures of 1080 by 1920, JPEG, each with its line, the words of its
+//           screen, today's name and the build in the list.
+//  TC-WB10f an iPad's puzzle: 2064 by 2752.
+//  TC-WB10g the icons: 512 by 512 with four numbers a point (Google's 32-bit) and under 1,024 KB; 1024 by 1024 with three (Apple takes no see-through).
+//  TC-WB10h the banner: 1024 by 500, JPEG, and its line is today's name and the front page's headline.
+//  TC-WB10i no real person's name stood on any screen that was drawn (an opening's name is a word of chess, not a person: showcase.js, realIn), the example players stand
+//           on the banner's, and where the line over the review picture says a move was brilliant, that move is marked Brilliant on the screen.
+//  TC-WB10j every picture this run made is the file its list names, as large as its set says, of the right kind and made for today's name.
+// THE ENGINE BRANCH: the banner shows a reviewed game, so its run reviews the example game once (the review driver's kept analysis is used when there is one).
+// KNOW ITS LIMIT: it reads sizes, kinds and the words the command saw on each screen; whether a picture LOOKS right is his to say (the examples under claude/agents/shots/).
+// The five sets not made here (the large iPhone, the two tablets, the folding phones) are made by the same lines of the same command with other numbers. What a store
+// decides when it looks at a picture is the store's.
+const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),W=require('../drive/showcase');
+const ROOT=L.ROOT,STORE=path.join(ROOT,'store'),ONLY=process.env.CT_G523_ONLY||'',WORDS=path.resolve(process.env.CT_G523_WORDS||path.join(STORE,'words.json'));
+const SCREENS=['review','summary','mistakes','lesson','puzzle','play','road'];
+const read=(f)=>{try{return fs.readFileSync(f,'utf8');}catch(e){return '';}};
+const plain=(h)=>h.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>/g,' ').replace(/<br\s*\/?>/g,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+// what a picture file is: its kind, how wide and tall, and for a PNG how many numbers a point has
+function kind(b){try{if(b[0]===0x89&&b.toString('latin1',1,4)==='PNG')return {k:'png',w:b.readUInt32BE(16),h:b.readUInt32BE(20),ct:b[25]};
+  if(b[0]===0xff&&b[1]===0xd8){for(let i=2;i+9<b.length;){if(b[i]!==0xff)return null;const m=b[i+1],n=b.readUInt16BE(i+2);if(m>=0xc0&&m<=0xcf&&m!==0xc4&&m!==0xc8&&m!==0xcc)return {k:'jpg',h:b.readUInt16BE(i+5),w:b.readUInt16BE(i+7)};i+=2+n;}}}catch(e){}return null;}
+const tmp=[];process.on('exit',()=>{for(const d of tmp)try{fs.rmSync(d,{recursive:true,force:true});}catch(e){}});
+
+function theFiles(NAME){
+  let Z=null;try{Z=JSON.parse(read(path.join(STORE,'sizes.json')));}catch(e){}
+  const bad=[];if(Z){const g=Z.google.limits||{};
+    for(const s of Z.sets){if(s.css[0]*s.dpr!==s.px[0]||s.css[1]*s.dpr!==s.px[1])bad.push(s.id+': '+s.css.join(' by ')+' times '+s.dpr+' is not '+s.px.join(' by '));
+      if(s.store==='google'){const lim=s.device==='tablet'?g.tablet:g.phone,lo=Math.min(...s.px),hi=Math.max(...s.px);if(!lim)bad.push(s.id+': the list has no limits for it');else{if(lo<lim.side[0]||hi>lim.side[1])bad.push(s.id+': a side outside '+lim.side.join(' to '));if(lim.ratio&&hi/lo>lim.ratio)bad.push(s.id+': longer than '+lim.ratio+' to 1');}}}
+    if(!Z.banner||Z.banner.px.join()!=='1024,500')bad.push('the banner is not 1024 by 500');if((Z.icons||[]).map(i=>i.px.join()).sort().join(' ')!=='1024,1024 512,512')bad.push('the icons are not 512 and 1024');
+    if(!/^20\d\d-\d\d-\d\d$/.test(Z.read||'')||!Z.apple.from||!Z.google.from)bad.push('the list does not say where and when the sizes were read');}
+  L.say(!!Z&&Z.sets.length>=6&&!bad.length,'TC-WB10a store/sizes.json: '+(Z?Z.sets.length:0)+' sets, each picture its screen times its fineness and inside what its store takes; the banner 1024 by 500; the icons 512 and 1024; read '+(Z?Z.read:'?')+(bad.length?' - BUT: '+bad.slice(0,3).join('; '):''),bad);
+  let lines=null;try{lines=JSON.parse(read(WORDS)).pictures;}catch(e){}
+  const off=lines?SCREENS.filter(k=>typeof lines[k]!=='string'||!lines[k].trim()||lines[k].length>34):SCREENS;
+  L.say(!!lines&&!off.length,'TC-WB10b the lines over the pictures ('+path.relative(ROOT,WORDS)+'): one for each of the seven screens, 34 letters at most'+(lines?(off.length?' - NOT: '+off.join(', '):''):' - THE FILE IS NOT IN THIS TREE (it is job WB11\'s; until it is, nothing can be drawn)'),{off,lines});
+  const head=plain((/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(read(path.join(ROOT,'site','index.html')).replace(/<!--[\s\S]*?-->/g,''))||[0,''])[1]),share=plain((/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(read(path.join(ROOT,A.PICTURE.page)).replace(/<!--[\s\S]*?-->/g,''))||[0,''])[1]);
+  const src=read(path.join(STORE,'pictures.js')),code=src.split('\n').filter(l=>!/^\s*\/\//.test(l)).join('\n');const typed=[NAME,head].filter(x=>x&&code.includes(x));
+  L.say(!!head&&share===head&&/site','index\.html'/.test(code)&&/appName\(\)/.test(code)&&!typed.length,'TC-WB10c the share picture\'s page says the front page\'s headline ("'+share+'"), and the command reads the headline from the front page and the name from app-settings.json'+(typed.length?' - BUT it types: '+typed.join(', '):''),{head,share,typed});
+  // what is kept in the tree
+  let list=null;try{list=JSON.parse(read(path.join(STORE,'pictures','list.json')));}catch(e){}
+  if(!list||!Object.keys(list).length){L.note('TC-WB10d NOT CHECKED: no pictures are kept in store/pictures/ (they are made when the name and the icon are final: node store/pictures.js). The command is run below.');return {Z,lines,head};}
+  L.say(...checkList(path.join(STORE,'pictures'),list,Z,NAME,'TC-WB10d the '+Object.keys(list).length+' pictures kept in store/pictures/'));
+  return {Z,lines,head};
+}
+// each picture of a list against the file, its set's size, its kind, its weight, the name and the words: [ok, text, detail]
+function checkList(dir,list,Z,NAME,what){const bad=[];
+  for(const f of Object.keys(list)){const e=list[f];let b=null;try{b=fs.readFileSync(path.join(dir,f));}catch(x){bad.push(f+' is not there');continue;}const k=kind(b);const s=e.set?Z.sets.find(x=>x.id===e.set):null;
+    const ic=/^icon-(\d+)\.png$/.exec(f);const px=s?s.px:f==='banner.jpg'?Z.banner.px:ic?[+ic[1],+ic[1]]:null;
+    if(!k||!px||k.w!==px[0]||k.h!==px[1])bad.push(f+' is '+(k?k.w+' by '+k.h:'no picture')+', not '+(px?px.join(' by '):'a size of the list'));
+    if(crypto.createHash('md5').update(b).digest('hex')!==e.md5)bad.push(f+' is not the file the command wrote');
+    if(k&&k.k==='png'&&/^icon-1024/.test(f)&&k.ct!==2)bad.push(f+' has see-through in it (colour type '+k.ct+')');if(k&&k.k==='png'&&/^icon-512/.test(f)&&k.ct!==6)bad.push(f+' is not the 32-bit kind (colour type '+k.ct+')');
+    if(k&&k.k!=='jpg'&&!/^icon-/.test(f))bad.push(f+' is not a JPEG');if(b.length>(Z.google.mostBytes||8388608))bad.push(f+' weighs '+b.length);
+    if(e.name!==NAME)bad.push(f+' was made for "'+e.name+'", and the name is "'+NAME+'": make the pictures again');
+    if(!/^icon-/.test(f)){const m=W.realIn(e.words);if(m)bad.push(f+' shows "'+m[0]+'"');if(!(e.words||'').trim())bad.push(f+' has no words in the list');if(!(e.line||'').trim())bad.push(f+' has no line');}}
+  return [!bad.length,what+': each is the file the list names, as large as its set says, of the right kind, made for "'+NAME+'", with no real person on its screen'+(bad.length?' - BUT: '+bad.slice(0,4).join('; '):''),bad];}
+function run(out,args){const env=Object.assign({},process.env);delete env.CT_G523_ONLY;const r=cp.spawnSync(process.execPath,[path.join(STORE,'pictures.js'),'--out',out,'--words',WORDS,...args],{cwd:ROOT,env,encoding:'utf8',timeout:240000});
+  return {rc:r.status,out:((r.stdout||'')+(r.stderr||'')).trim()};}
+
+L.run(async()=>{
+  const NAME=A.appName();const F=theFiles(NAME);if(ONLY==='files')return;
+  if(!F.Z||!F.lines){L.say(false,'TC-WB10e DENOMINATOR the command could not be run: '+(!F.Z?'store/sizes.json cannot be read':'the lines are not there (TC-WB10b)'),null);return;}
+  const out=fs.mkdtempSync(path.join(os.tmpdir(),'ct523-'));tmp.push(out);const list=()=>{try{return JSON.parse(read(path.join(out,'list.json')));}catch(e){return {};}};
+  const get=(f)=>{try{return kind(fs.readFileSync(path.join(out,f)));}catch(e){return null;}};const tail=(r)=>r.out.split('\n').slice(-3).join(' | ').slice(0,300);
+  let r=run(out,['--set','android','--screen','puzzle,lesson']);let l=list();const a1=get('android/5-puzzle.jpg'),a2=get('android/4-lesson.jpg'),e1=l['android/5-puzzle.jpg']||{},e2=l['android/4-lesson.jpg']||{};
+  const full=(e,k)=>e.line===F.lines[k]&&!!(e.words||'').trim()&&e.name===NAME&&/^#\d{3,4}$/.test(e.build||'')&&e.px&&e.px.join()==='1080,1920';
+  L.say(r.rc===0&&!!a1&&!!a2&&a1.k==='jpg'&&a2.k==='jpg'&&a1.w===1080&&a1.h===1920&&a2.w===1080&&a2.h===1920&&full(e1,'puzzle')&&full(e2,'lesson'),'TC-WB10e DENOMINATOR an Android phone\'s puzzle and lesson: the command ended with '+r.rc+' and wrote '+(a1?a1.w+' by '+a1.h+' '+a1.k:'nothing')+' and '+(a2?a2.w+' by '+a2.h+' '+a2.k:'nothing')+', each with its line ("'+(e1.line||'')+'", "'+(e2.line||'')+'"), its words, the name and the build'+(r.rc?' - '+tail(r):''),{rc:r.rc,a1,a2,e1:{line:e1.line,name:e1.name,build:e1.build},tail:tail(r)});
+  r=run(out,['--set','ipad','--screen','puzzle']);const p1=get('ipad/5-puzzle.jpg');
+  L.say(r.rc===0&&!!p1&&p1.k==='jpg'&&p1.w===2064&&p1.h===2752,'TC-WB10f an iPad\'s puzzle: '+(p1?p1.w+' by '+p1.h+' '+p1.k:'nothing')+' (2064 by 2752)'+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,p1,tail:tail(r)});
+  r=run(out,['--set','icons']);const i5=get('icon-512.png'),i10=get('icon-1024.png');let w5=0;try{w5=fs.statSync(path.join(out,'icon-512.png')).size;}catch(e){}
+  L.say(r.rc===0&&!!i5&&!!i10&&i5.k==='png'&&i5.w===512&&i5.h===512&&i5.ct===6&&w5>0&&w5<=1048576&&i10.k==='png'&&i10.w===1024&&i10.h===1024&&i10.ct===2,'TC-WB10g the icons: '+(i5?i5.w+' by '+i5.h+', colour type '+i5.ct+', '+Math.round(w5/1024)+' KB':'no 512')+' (Google: 32-bit, under 1,024 KB) and '+(i10?i10.w+' by '+i10.h+', colour type '+i10.ct:'no 1024')+' (Apple: no see-through)'+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,i5,i10,w5});
+  r=run(out,['--set','banner']);l=list();const bn=get('banner.jpg'),eb=l['banner.jpg']||{};
+  L.say(r.rc===0&&!!bn&&bn.k==='jpg'&&bn.w===1024&&bn.h===500&&eb.line===NAME+' / '+F.head,'TC-WB10h the banner: '+(bn?bn.w+' by '+bn.h+' '+bn.k:'nothing')+', and its line is "'+(eb.line||'')+'" (today\'s name and the front page\'s headline)'+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,bn,line:eb.line,tail:tail(r)});
+  const made=Object.keys(l).filter(f=>!/^icon-/.test(f)),real=made.filter(f=>W.realIn(l[f].words)),players=/\bRobin\b/.test(eb.words||'')&&/\bSam\b/.test(eb.words||'');
+  // the line over the review picture says a move was brilliant (WB11): the banner shows that same screen, so the word must have stood on it
+  const says=/brilliant/i.test(F.lines.review||''),shows=/\bBrilliant\b/.test(eb.words||'');
+  L.say(made.length>=4&&!real.length&&players&&(!says||shows),'TC-WB10i no real person\'s name stood on any of the '+made.length+' screens that were drawn'+(real.length?' - BUT on: '+real.join(', '):'')+', and the example players stand on the banner\'s'+(players?'':' - NOT')+(says?'; the line over the review picture says "'+F.lines.review+'", and the reviewed move '+(shows?'is':'IS NOT')+' marked Brilliant on that screen':''),{made,real,says,shows});
+  L.say(...checkList(out,l,F.Z,NAME,'TC-WB10j the '+Object.keys(l).length+' pictures this run made'));
+});

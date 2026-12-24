@@ -21,7 +21,7 @@
 //   chess.jsx and functions/index.js: the one line   const APP_SET={...};   // app-settings.json
 //   manifest.webmanifest: its "name" and its "short_name".
 //   og-card.png, the picture a shared link shows, cannot be written here: it is drawn from site/share-picture.html, a page with marks, by
-//     node gates/draw-share-picture.js, and remembers the page it was drawn from. write and check say when it is older than its page.
+//     node gates/draw-share-picture.js, and remembers the page and the app's screen it was drawn from. write and check say when it is older than either.
 //   <file>.tpl under site/, store/, android/ or ios/, for a file that cannot carry a mark (JSON, XML, Gradle, YAML, text): {{name}}, or
 //     {{package|the words to write while it is empty}}. <file>, beside it, is written from it.
 //
@@ -155,20 +155,24 @@ function compute(root,S,only){
     return {file:f.file,from:f.from,now,text:r.text,marks:r.marks,ok:now===r.text};});
 }
 // ── THE PICTURE ────────────────────────────────────────────────────────────────────────────────────────────────
-// A PNG is a row of named chunks; draw-share-picture.js puts the md5 of the page into a tEXt chunk of its own.
+// A PNG is a row of named chunks; draw-share-picture.js puts into a tEXt chunk of its own what the picture was drawn from: the md5 of the page with every picture the
+// page shows (the app's own screen in it, site/pics/review.webp since WB10), so that a new screen asks for a new drawing as a new name does.
 const PICTURE={file:'og-card.png',page:'site/share-picture.html',key:'drawn-from'};
 const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
 function pngText(buf,key){for(let i=8;i+8<=buf.length;){const n=buf.readUInt32BE(i),t=buf.toString('latin1',i+4,i+8);if(t==='tEXt'){const s=buf.toString('latin1',i+8,i+8+n),z=s.indexOf('\0');if(s.slice(0,z)===key)return s.slice(z+1);}i+=12+n;}return null;}
+function pictureFrom(root){const pg=path.join(root,PICTURE.page),src=fs.readFileSync(pg),h=crypto.createHash('md5').update(src);
+  for(const m of src.toString('utf8').replace(/<!--[\s\S]*?-->/g,'').matchAll(/<img\b[^>]*\ssrc="([^"#:]+)"/g)){let b=null;try{b=fs.readFileSync(path.resolve(path.dirname(pg),m[1]));}catch(e){}h.update(b||('not there: '+m[1]));}
+  return h.digest('hex');}
 // null when it is up to date (or this tree has no such page), else what to say
 function pictureOld(root){
   const pg=path.join(root,PICTURE.page);if(!fs.existsSync(pg))return null;
   let from=null;try{from=pngText(fs.readFileSync(path.join(root,PICTURE.file)),PICTURE.key);}catch(e){}
-  return from===md5(fs.readFileSync(pg))?null:PICTURE.file+' was drawn from an older '+PICTURE.page+' than the one here. Draw it again: node gates/draw-share-picture.js';
+  return from===pictureFrom(root)?null:PICTURE.file+' was drawn from an older '+PICTURE.page+', or an older picture of the app in it, than the ones here. Draw it again: node gates/draw-share-picture.js';
 }
 const EMPTY_WORDS={seller:'the seller\'s name',email:'the support email',package:'the package name for the stores'};
 function sayEmpty(S){const e=emptyKeys(S);return e.length?'Still his to fill in: '+e.map(k=>EMPTY_WORDS[k]+' ("'+k+'")').join(', ')+'. Pages mark the place; nothing invents it.':'Nothing is empty.';}
 
-module.exports={appName,KEYS,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,pngText,pictureOld};
+module.exports={appName,KEYS,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,pngText,pictureFrom,pictureOld};
 
 if(require.main===module){
   const root=path.resolve(__dirname,'..'),a=process.argv.slice(2),cmd=a[0];
