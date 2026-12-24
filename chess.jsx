@@ -2192,7 +2192,7 @@ function moveMotifs(pos,mv){
         const t=nb[m.tr]&&nb[m.tr][m.tc];
         if(t&&t.c===them&&t.t!=='k'&&(SEEVAL[t.t]||0)>=3)hits++; /* #371 (antagonist X-02): the king counted as a target AND the check added one more, so every check was a fork */
       }
-      if(inChk&&hits>=1)hits++;
+      if(out.indexOf('check')>=0&&hits>=1)hits++;   /* PZ22: the king counts when the moved piece itself checks it; 'Kf5+, a forking check' was a bishop's check, uncovered, and one rook beside the king */
       if(hits>=2)out.push('fork');
     }catch(e){}
   }catch(e){}
@@ -2394,7 +2394,7 @@ function sameReply(was,g2,r,san){/* batch 18 PZ19 (jobs/puzzle-words-hint-wrong-
 /* batch 18 PZ22 (jobs/a-wrong-move-gets-its-true-reason-2026-12-23, the second app audit's B3-03 and B3-04): A CAPTURE IS NAMED ONLY WHERE THEY WOULD MAKE IT. 'Bh6 hangs the bishop (Bxh6)' stood
    over a bishop that nobody can take, because Qxc8 is mate then; in 100 of the recheck's 263 lines the capture named would have been a mistake for them. So it is played before it is said, and
    it is not said when the side that played the wrong move then mates at once, or has the answer still there (its own line, played on: a mate, or a point or more ahead of where he stood), or
-   when the app's own quick look, two moves deep, finds them a reply a pawn better. A: the answer as {sol, reply}, the moves still to play in SAN; nothing in a lesson, whose book move wins
+   a check that wins it all back or mates whatever they reply (winsBack: 'Rh7 hangs the rook (Rxh7)', and Qg8+ then takes the queen), or when the app's own quick look, two moves deep, finds them a reply half a pawn better. A: the answer as {sol, reply}, the moves still to play in SAN; nothing in a lesson, whose book move wins
    nothing. */
 const _pzMat=(g,me)=>{let d=0;for(const row of g.board)for(const q of row)if(q&&q.t!=='k')d+=(q.c===me?1:-1)*(SEEVAL[q.t]||0);return d;};
 function answerStands(g3,A,m0){try{if(!A||!A.sol||!A.sol.length)return false;const me=g3.turn;let g=g3;
@@ -2403,9 +2403,11 @@ function answerStands(g3,A,m0){try{if(!A||!A.sol||!A.sol.length)return false;con
     const ahead=()=>_pzMat(n1,me)-seeSq(n1,m.tr,m.tc,n1.turn)-m0>=1;   // what they can still take back on that square is taken off
     if(k===A.sol.length-1)return ahead();const r=A.reply&&A.reply[k]&&findMoveBySAN(n1,A.reply[k]);if(!r)return ahead();g=makeMove(n1,r);}
   return false;}catch(e){return false;}}
-function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0))return false;
-  const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));if(!x||Math.abs(rk[0].v-x.v)>100)return false;if(rk[0]===x)return true;
-  const mx=g2.turn==='w',deep=(m)=>minimax(makeFast(g2,m),2,-Infinity,Infinity,!mx);return (deep(rk[0].m)-deep(c))*(mx?1:-1)<=100;   // another move looks better: the two are read a move deeper ('hangs the knight (Qxd7)' where g5+ wins the queen)
+function winsBack(g3,m0){try{const me=g3.turn;for(const m of getLegal(g3)){const n1=makeMove(g3,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);
+  if(rs.length<=12&&rs.every(r=>{const g=makeMove(n1,r);return _pzMat(g,me)+_bestCapNet(g,me)>=m0||!!_mateInOne(g);}))return true;}return false;}catch(e){return false;}}
+function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0)||winsBack(g3,m0))return false;
+  const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));if(!x||Math.abs(rk[0].v-x.v)>50)return false;if(rk[0]===x)return true;
+  const mx=g2.turn==='w',deep=(m)=>minimax(makeFast(g2,m),2,-Infinity,Infinity,!mx);return (deep(rk[0].m)-deep(c))*(mx?1:-1)<=50;   // another move looks better: the two are read a move deeper ('hangs the knight (Qxd7)' where g5+ wins the queen)
   }catch(e){return true;}}
 function wrongWhy(pos,mv,A){
   try{
@@ -2554,7 +2556,7 @@ function replyWhy(g2,r,sc,base,pv,was,took){
        capture was looked at, so Qxg5 taking a knight read "allows Qxg5, a fork". A reply that takes a minor piece or more, or trades even,
        names the capture first and the fork after it ("taking your knight, a fork"); a pawn capture keeps its fork wording. */
     const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
-    let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;let back=false;try{back=getLegal(g3).some(m=>m&&m.tr===r.tr&&m.tc===r.tc);}catch(e){back=false;}
+    let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;const back=seeSq(g3,r.tr,r.tc,g3.turn)>0;   /* PZ22: a trade is one where taking back pays; 'cxd5, trading pawns' stood where the pawn could be taken back only at a loss */
       if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading its '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
       else if(cv>=3)capW='taking your '+PNAME[cap.t];
       if(_tb&&_net<1)capW=(_net===0&&cap.t===took.t)?('trading '+PNAME[cap.t]+'s'):'taking back';}
@@ -2755,7 +2757,7 @@ function forkTargets(pos,mv){
     const me=pos.turn,them=opp(me),g2=makeMove(pos,mv);if(!g2)return [];
     const nb=g2.board,out=[];
     for(const m of getLegal({...g2,turn:me})){if(m.fr!==mv.tr||m.fc!==mv.tc||(m.promo&&!/q/i.test(m.promo)))continue;const t=nb[m.tr]&&nb[m.tr][m.tc];if(t&&t.c===them&&t.t!=='k'&&(SEEVAL[t.t]||0)>=3)out.push(t.t);}
-    if(isInCheck(nb,them))out.push('k');
+    const kg=isInCheck(nb,them)?findKing(nb,them):null;if(kg&&moveHits(nb,mv.tr,mv.tc,kg[0],kg[1]))out.push('k');   /* PZ22: the same rule as moveMotifs */
     const u=[...new Set(out)].sort((a,b)=>(SEEVAL[b]||0)-(SEEVAL[a]||0));
     return out.length>=2?u.map(t=>PNAME[t]):[];
   }catch(e){return [];}
