@@ -19,8 +19,9 @@
 //            read is held by FACTS below, each tied to the words it is for, so a plan that is worded anew without them turns this red.
 //   TC-LS38m zero app errors.
 // SITUATIONS (the first words of every line): 'node'; '375x761+51,31' his phone in the Home Screen app; '320x568'; '812x375 sideways' (the page only).
-// CT_G577_ONLY=<node,order,plans> picks the blocks, CT_LESSONS another lessons.js (a control). NOT COVERED: that a plan is the best one: the engine read the moves they name when
-// they were written (the numbers are in the proof file, gates/pairs/jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23.json).
+// CT_G577_ONLY=<node,order,plans> picks the blocks, CT_LESSONS another lessons.js (a control). NOT COVERED: that a plan is the best one, and how its words read.
+// NO CONTROL HAS RUN YET, and the blocks order and plans have not run in a browser: the node part read 9 pass, 0 fail on 24 Dec 2026. The breaks are in
+// gates/pairs/jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23.json; a CONTROL-RECORD line goes here once they have been run.
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs'),path=require('path'),os=require('os');const E=require('../engine-extract');
 const SRC=path.resolve(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js'));const ONLY=(process.env.CT_G577_ONLY||'').split(',').filter(Boolean);const runs=(k)=>!ONLY.length||ONLY.includes(k);
 const norm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();const ex=(a,n)=>a.slice(0,n==null?3:n);const esc=(s)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,180);
@@ -81,9 +82,9 @@ const read=(b)=>b.page.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRe
     return {w,n:n?+n.innerText:null,open:e.getAttribute('aria-expanded'),h:Math.round(r.height*10)/10,rows:[...e.parentElement.querySelectorAll('button[data-lib-row]')].filter(vis).map(x=>{const nm=x.querySelector('span[style*="block"]'),t=nm&&[...nm.childNodes].find(c=>c.nodeType===3),mk=nm&&nm.querySelector('span');return {name:(t?t.data:tx(nm)).trim(),mark:mk?tx(mk):'',y:Math.round(x.getBoundingClientRect().top)};})};});
   const g=document.querySelector('[data-ct="lib-group-n"]');return {secs,badge:tx(g),rows:[...document.querySelectorAll('button[data-lib-row]')].filter(vis).length};});
 const SEE=()=>{const vis=s=>[...document.querySelectorAll('[data-ct="'+s+'"]')].find(x=>x.getBoundingClientRect().height>0)||null;const t=e=>e?(e.innerText||'').replace(/\s+/g,' ').trim():'';const p=vis('lesson-prev-lesson'),n=vis('lesson-next-lesson');
-  return {name:t(vis('lesson-name')),cnt:t(vis('lesson-count-txt')).replace(/\s*\u25be$/,''),pv:p?p.disabled:null,nx:n?n.disabled:null,card:[...document.querySelectorAll('button')].some(x=>/^Got it, play$/.test(t(x)))};};
+  return {name:t(vis('lesson-name')),cnt:t(vis('lesson-count-txt')).replace(/\s*\u25be$/,''),pv:p?p.disabled:null,nx:n?n.disabled:null,card:[...document.querySelectorAll('button')].some(x=>/^Watch the moves$/.test(t(x)))};};
 const openPage=async(b)=>{await b.home();await b.tile('Discover');await b.settle(400);await b.tapText(/^Endgames$/,{wait:600});await b.settle(200);};
-const gotIt=async(b)=>{if(await D.hasBtn(b,/^Got it, play$/))await D.tapBtn(b,/^Got it, play$/,200);};
+const gotIt=async(b)=>{if(await D.hasBtn(b,/^Watch the moves$/))await D.tapBtn(b,/^Watch the moves$/,200);};   // the first card's button (HM21; it read Got it, play)
 const secsOk=(p,open)=>!!p&&p.secs.length===ORDER.length&&p.secs.every((s,i)=>s.w===ORDER[i][0]&&s.n===ORDER[i][1].length&&s.h>=43.5&&s.open===(open?'true':'false')&&JSON.stringify(s.rows.map(r=>r.name))===JSON.stringify(open?ORDER[i][1]:[]));
 const PHONE=(name,st)=>L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'},st||{})})));
 
@@ -122,7 +123,7 @@ async function order(){
 }
 
 // the first card of each of the seven, and the plan in the More sheet
-const CARD=(plan)=>{const t=e=>(e.innerText||'').replace(/\s+/g,' ').trim();const b=[...document.querySelectorAll('button')].find(x=>t(x)==='Got it, play'&&x.getBoundingClientRect().height>1);if(!b)return null;const c=b.parentElement,p=[...c.children].find(e=>t(e)===plan);if(!p)return {plan:false,says:t(c).slice(0,120)};
+const CARD=(plan)=>{const t=e=>(e.innerText||'').replace(/\s+/g,' ').trim();const b=[...document.querySelectorAll('button')].find(x=>t(x)==='Watch the moves'&&x.getBoundingClientRect().height>1);if(!b)return null;const c=b.parentElement,p=[...c.children].find(e=>t(e)===plan);if(!p)return {plan:false,says:t(c).slice(0,120)};
   const r=b.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),q=p.getBoundingClientRect(),cr=c.getBoundingClientRect(),i=[...c.children].indexOf(p);
   return {plan:true,after:t(c.children[i-1]||p).slice(0,30),hidden:p.scrollHeight-p.clientHeight,in:q.top>=cr.top-0.5&&q.bottom<=cr.bottom+0.5&&cr.top>=-0.5&&cr.bottom<=innerHeight+0.5,fs:parseFloat(getComputedStyle(p).fontSize),lines:Math.round((q.height-14)/parseFloat(getComputedStyle(p).lineHeight)),btn:Math.round(r.height*10)/10,hit:!!h&&(h===b||b.contains(h))};};
 async function plans(){for(const [t,go] of [['375x761+51,31 ',()=>PHONE('g577-plans')],['320x568 ',()=>L.launch({geo:'se',name:'g577-plans-se',store:{ct_pool:'3'}})]]){const b=await go();const bad=[],got=[];
