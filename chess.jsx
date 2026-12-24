@@ -9068,7 +9068,7 @@ const SCAN_PHONE_DEFAULT=false;
 const SCAN_PHONE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_scanphone'):null;return v==='1'?true:v==='0'?false:SCAN_PHONE_DEFAULT;}catch(e){return SCAN_PHONE_DEFAULT;}})();
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
 const SCAN_SURE=0.9,SCAN_KNOWN=0.74;
-const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet, only screenshots, printed diagrams and photos of a screen.';
+const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet.';   // two lines at most on every screen: with the list of what can be read it took four on a 320 phone and was cut (the one look, 24 Dec)
 let _readerP=null;
 function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
   if(window.CTBoardReader)return Promise.resolve(window.CTBoardReader);
@@ -21222,7 +21222,7 @@ function AppMain(){
                   screen. Horizontal spill past the viewport is the unrecoverable one (CLAUDE.md), and the
                   shortest pure token that did it was 40 characters at 320x568. 200 characters of PROSE was
                   always safe, so the trigger is specifically an unbroken run. */}
-              {!scanMsg&&!scanBusy&&!(_setSd&&scanAsk) /* sideways the question takes the caption's line */&&<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>{scanOut?'Point at a board, or pick a screenshot.':'Reads screenshots, book diagrams and screens.' /* batch 18 SC5: what the phone's own reader can read; it cannot read wooden boards yet */}</div>}{/* #550 helper B (pages-that-scroll): the caption sits in the reserved row while it is empty (one line, 17.5 in 21), so the row costs nothing extra and its height is the same idle and busy */}
+              {!scanMsg&&!scanBusy&&!(_setSd&&scanAsk) /* sideways the question takes the caption's line */&&<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>{scanOut?'Point at a board, or pick a screenshot.':'Reads screenshots, diagrams and screens.' /* batch 18 SC5: what the phone's own reader can read; it cannot read wooden boards yet */}</div>}{/* #550 helper B (pages-that-scroll): the caption sits in the reserved row while it is empty (one line, 17.5 in 21), so the row costs nothing extra and its height is the same idle and busy */}
               {!!scanMsg&&<div data-ct="scan-msg" style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',lineHeight:1.45,minWidth:0,overflowWrap:'anywhere',wordBreak:'break-word'}}>{scanMsg}</div>}
             </div>
             {/* #549 item (67): the two readings disagree about which way round the board is, so the player says. Shown
