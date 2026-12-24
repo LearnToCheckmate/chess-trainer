@@ -9,15 +9,15 @@
 // is the front page's, his answer 298 A: dark, the app in front. The banner carries the app's name and the front page's headline (his answer 297 A), read from
 // site/index.html, so the stores, the front page and the shared link say one thing. THE NAME IS NEVER TYPED HERE: it comes from app-settings.json, and so does the name on
 // the app's own screens. After a new name, a new icon or a change to a screen: build, then run this again.
-// THE LINES come from store/words.json (job WB11), the list called "pictures". Without that file nothing is drawn.
+// THE LINES come from store/words.json (job WB11), the list called "pictures". Without that file only the banner and the icons can be made.
 // Every picture is entered in <out>/list.json with its size, its line, the name it was made for, the build and THE WORDS THAT STOOD ON THE SCREEN, because a test cannot
 // read a picture; gate 523 reads the list against store/sizes.json and refuses a real person's name. A screen that cannot be reached is named at the end, the others are
 // still made, and the command ends with 1.
-// THE ICON here is the app's icon of today, drawn again at the stores' sizes; his own picture (job WB14) takes its place when his files are there.
+// THE ICONS are store/icon.js's, the one drawing the two store apps have too (it refuses to draw when icon-512.png has become another icon); his own picture (job WB14) comes in there.
 // The letters are the machine's own (Inter), the nearest here to a phone's. It draws in the harness's browser: a run of it goes through the run line like a gate.
 'use strict';
 process.env.CT_NOFC='1';
-const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase'),A=require('../gates/app-settings');
+const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase'),A=require('../gates/app-settings'),I=require('./icon');
 const ORDER=['review','summary','mistakes','lesson','puzzle','play','road'];
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1];};
 const OUT=path.resolve(arg('out',path.join(__dirname,'pictures'))),WORDS=path.resolve(arg('words',path.join(__dirname,'words.json')));
@@ -47,20 +47,11 @@ function banner(png){
     'svg{right:-30px;bottom:-10px;width:270px}.dev{right:96px;top:52px;width:236px;border:8px solid #04080f;border-radius:36px;background:#04080f;overflow:hidden;box-shadow:0 0 0 1.5px #5d83a8,0 0 80px rgba(120,180,235,.3)}.dev img{display:block;width:100%}</style>'+
     '<div class="floor"></div>'+KNIGHT+'<div class="dev"><img src="data:image/png;base64,'+png.toString('base64')+'"></div><div class="name">'+esc(NAME)+'</div><h1>'+HEAD.map(esc).join('<br>')+'</h1>';
 }
-// the app's icon of today, drawn again from the letter it was made of (FreeSerif's pawn at 431 of 512, white on blue with a hard shadow 6 and 8 off), so that Apple's 1024 is
-// not a blown-up 512
-// a PNG with no see-through in it at all (three numbers a point, no fourth): Apple takes no other for an icon
-const zlib=require('zlib');
-const crc=(b)=>{let c=0xffffffff;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xedb88320:c>>>1;}return (c^0xffffffff)>>>0;};
-const chunk=(type,data)=>{const t=Buffer.from(type,'latin1'),n=Buffer.alloc(4),c=Buffer.alloc(4);n.writeUInt32BE(data.length);c.writeUInt32BE(crc(Buffer.concat([t,data])));return Buffer.concat([n,t,data,c]);};
-function pngPlain(rgba,w,h){const raw=Buffer.alloc(h*(1+3*w));for(let y=0,o=0,i=0;y<h;y++){raw[o++]=0;for(let x=0;x<w;x++,i+=4){raw[o++]=rgba[i];raw[o++]=rgba[i+1];raw[o++]=rgba[i+2];}}
-  const head=Buffer.alloc(13);head.writeUInt32BE(w,0);head.writeUInt32BE(h,4);head[8]=8;head[9]=2;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',head),chunk('IDAT',zlib.deflateSync(raw,{level:9})),chunk('IEND',Buffer.alloc(0))]);}
-const icon=(px)=>{const k=px/512;return '<!doctype html><meta charset="utf-8"><style>*{margin:0}body{width:'+px+'px;height:'+px+'px;overflow:hidden}canvas{display:block}</style><canvas width="'+px+'" height="'+px+'"></canvas><script>const c=document.querySelector("canvas").getContext("2d"),g=c.createLinearGradient(0,0,0,'+px+');g.addColorStop(0,"#6fb5ff");g.addColorStop(1,"#2b6fe6");c.fillStyle=g;c.fillRect(0,0,'+px+','+px+');c.font="'+431*k+'px FreeSerif";const m=c.measureText("\\u265f"),x='+164*k+'+m.actualBoundingBoxLeft,y='+123*k+'+m.actualBoundingBoxAscent;c.fillStyle="#000";c.fillText("\\u265f",x+'+6*k+',y+'+8*k+');c.fillStyle="#fff";c.fillText("\\u265f",x,y);window.done=1;</script>';};
 (async()=>{
   let lines=null;try{lines=JSON.parse(fs.readFileSync(WORDS,'utf8')).pictures;}catch(e){}
-  if(!lines)throw new Error(path.relative(L.ROOT,WORDS)+' has no list called "pictures": the lines over the pictures are job WB11\'s (store/words.json). Give another file with --words <file>.');
   const sets=(arg('set','')||Z.sets.map(s=>s.id).concat('banner','icons').join(',')).split(',').filter(Boolean),only=(arg('screen','')||'').split(',').filter(Boolean);
   for(const id of sets)if(id!=='banner'&&id!=='icons'&&!Z.sets.find(x=>x.id===id))throw new Error('no set called '+id+' in store/sizes.json');
+  if(!lines&&sets.some(id=>id!=='banner'&&id!=='icons'))throw new Error(path.relative(L.ROOT,WORDS)+' has no list called "pictures": the lines over the pictures are job WB11\'s (store/words.json). Give another file with --words <file>. The banner and the icons need none.');
   for(const k of only)if(!ORDER.includes(k))throw new Error('no screen called '+k+' (there are: '+ORDER.join(', ')+')');
   fs.mkdirSync(OUT,{recursive:true});const T0=Date.now(),at=()=>Math.round((Date.now()-T0)/1000)+' s';
   const listF=path.join(OUT,'list.json');let list={};try{list=JSON.parse(fs.readFileSync(listF,'utf8'));}catch(e){}
@@ -69,18 +60,14 @@ const icon=(px)=>{const k=px/512;return '<!doctype html><meta charset="utf-8"><s
   const failed=[];
   for(const id of sets){
     const s=Z.sets.find(x=>x.id===id);
+    if(id==='icons'){   // no browser: store/icon.js draws them
+      try{const same=I.sameIcon();if(!same.ok)throw new Error('the app\'s icon has changed and store/icon.js has not: '+same.why);
+        for(const i of Z.icons){const px=i.px[0],png=I.png(I.icon(px),i.alpha===false);   // Apple's has no see-through in it; Google asks for the kind with four numbers a point (32-bit)
+          if(i.mostBytes&&png.length>i.mostBytes)throw new Error('the icon weighs '+png.length+' bytes, over '+i.mostBytes);keep('icon-'+px+'.png',png,[px,px],{store:i.store});}
+      }catch(e){failed.push('icons');console.log('NOT DRAWN icons: '+String(e&&e.message||e).split('\n')[0].slice(0,300)+'  at '+at());}
+      continue;}
     const b=await L.launch({geo:'w375h812',dpr:s?s.dpr:2,name:'store-'+id,dev:false,store:W.STORE});const ctx=await b.browser.newContext({viewport:{width:s?s.px[0]:1024,height:s?s.px[1]:1024},deviceScaleFactor:1});const p=await ctx.newPage();
     try{
-      if(id==='icons'){for(const i of Z.icons){const px=i.px[0];await p.setViewportSize({width:px,height:px});await p.setContent(icon(px));await p.waitForFunction(()=>window.done);const rgba=Buffer.from(await p.evaluate(()=>{const c=document.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let s='';for(let i=0;i<d.length;i+=32768)s+=String.fromCharCode.apply(null,d.subarray(i,i+32768));return btoa(s);}),'base64');
-        if(rgba.length!==px*px*4)throw new Error('the icon came out with '+rgba.length+' numbers, not '+px*px*4);
-        // the drawing is made of a letter of this machine's FreeSerif. On a machine without it another pawn would come out and nobody would see: so the 512 is laid over
-        // the app's own icon-512.png, and more than one point in fifty differing stops the run (on the machine it was written on, 800 of 262,144 differ: the soft edges)
-        if(px===512){const ref=fs.readFileSync(path.join(L.ROOT,'icon-512.png')).toString('base64');const off=await p.evaluate(async(ref)=>{const i=new Image();i.src='data:image/png;base64,'+ref;await i.decode();const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.drawImage(i,0,0,512,512);
-            const a=x.getImageData(0,0,512,512).data,b=document.querySelector('canvas').getContext('2d').getImageData(0,0,512,512).data;let n=0;for(let k=0;k<a.length;k+=4)if(Math.abs(a[k]-b[k])+Math.abs(a[k+1]-b[k+1])+Math.abs(a[k+2]-b[k+2])>24)n++;return n;},ref);
-          if(off>512*512/50)throw new Error('the icon drawn here is not the app\'s icon: '+off+' of 262,144 points differ from icon-512.png (this machine has other letters than the one it was made of)');console.log('icon: '+off+' of 262,144 points differ from icon-512.png');}
-        // Apple's has no see-through in it; Google asks for the kind with four numbers a point (32-bit), which is the canvas's own
-        const png=i.alpha===false?pngPlain(rgba,px,px):Buffer.from(await p.evaluate(()=>document.querySelector('canvas').toDataURL('image/png').split(',')[1]),'base64');
-        if(i.mostBytes&&png.length>i.mostBytes)throw new Error('the icon weighs '+png.length+' bytes, over '+i.mostBytes);keep('icon-'+px+'.png',png,[px,px],{store:i.store});}continue;}
       if(id==='banner'){
         try{await b.open();await W.SCREENS.review(b);const words=await W.said(b,'banner');const png=await b.page.screenshot({animations:'disabled'});
           await p.setViewportSize({width:1024,height:500});await p.setContent(banner(png));await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
