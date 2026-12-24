@@ -1,1 +1,3 @@
-tmp/
+# what these scripts write names his games, so none of it is kept in the public repository
+*
+!.gitignore

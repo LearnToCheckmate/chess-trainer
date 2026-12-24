@@ -134,6 +134,11 @@ L.run(async()=>{
    let g=E.fromFEN(START);for(const s of OPERA.slice(0,19))g=E.makeMove(g,mv(g,s));const w8=line(E.toFEN(g),'cxb5','Inaccuracy',{n:10,reply:'Bxb5+',loss:60,uc:'b'});
    const m=/best reply is the bishop move (11)\.(Bxb5)( with check)?\.$/.exec(w8.line);let chk=false;if(w8.post){const r=mv(w8.post,'Bxb5+');chk=!!r&&E.isInCheck(E.makeMove(w8.post,r).board,'b');}
    L.say(!!m&&m[3]===' with check'&&!/\+/.test(w8.line)&&chk,'node TC-R251a 10...cxb5: the reply is written "11.Bxb5 with check" and this gate finds it gives check (it read "11.Bxb5+"): "'+w8.line+'"',w8.line);
+   /* batch 18 (B12, the comparison of the finished screens with his pictures, 24 Dec 2026): after 3.g4 the sentence read "Black mates at once: ...Qh4 with check mate.", a mate named as a check because the
+      square behind the g pawn was still open for the capture in passing; with the mark right it would read "...Qh4 mate." after "mates". The sentence ends with the move. In the three voices, the mate found here */
+   const F3='r1bqkbnr/pppp1ppp/2n5/4p3/8/2N2P2/PPPPP1PP/R1BQKBNR w KQkq - 2 3',WANT3={w:'A blunder. Your opponent mates at once: ...Qh4.',b:'Your opponent’s blunder. You mate at once: ...Qh4.',none:'White’s blunder. Black mates at once: ...Qh4.'};
+   const m3=Object.keys(WANT3).map(u=>line(F3,'g4','Blunder',{n:3,reply:'Qh4#',best:'e4',loss:9999,ev:-99,uc:u==='none'?null:u})),mt3=m3[0].post?matesIn1(m3[0].post):[];
+   L.say(mt3.join()==='Qh4'&&Object.keys(WANT3).every((u,i)=>m3[i].line===WANT3[u]),'node TC-R251a 3.g4 allows mate at once: the sentence ends with the move that mates (this gate finds the one mate, '+mt3.join()+'), no "with check" and no second "mate": '+m3.map(x=>'"'+x.line+'"').join(' '),m3.map(x=>x.line));
    const q=line(START,'a3','Inaccuracy',{n:1,loss:40,reply:'e5'});
    L.say(!/\+| with check/.test(q.line)&&/\.\.\.e5\.$/.test(q.line),'node TC-R251a (must not) a reply that gives no check carries no sign and no "with check": "'+q.line+'"',q.line);
    // the Brilliant refutation run, its comma after the first move kept: 'If ...cxb5, 11.Bxb5 with check.'

@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0c91387..60917a7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -149,5 +149,5 @@ function toSAN(game,move,nb){const piece=game.board[move.fr][move.fc];const tgt=
-   // so this can under-report mate but never invent one.
-   let _mate=false; if(chk){try{_mate=getLegal({...game,board:nb,turn:opp(piece.c)}).length===0;}catch(e){}}
+@@ -225,5 +225,5 @@
+   // answers read as mate. The probe has the square THIS move leaves, so a move that mates is written with # wherever it is written, and makeMove asks no second time.
+   let _mate=false; if(chk){try{_mate=getLegal({...game,board:nb,turn:opp(piece.c),ep:piece.t==='p'&&Math.abs(move.tr-move.fr)===2?[(move.fr+move.tr)/2,move.fc]:null}).length===0;}catch(e){}}
 -  let san='';if(move.castle)san=move.castle==='K'?'O-O':'O-O-O';   // batch 18 PL14: and a castle that gives check or mate has its + or # like any other move (it had none)
 +  let san='';if(move.castle)return move.castle==='K'?'O-O':'O-O-O';   // batch 18 PL14: and a castle that gives check or mate has its + or # like any other move (it had none)
    else if(piece.t==='p'){if(isCap)san=FILES[move.fc]+'x';san+=tgt;if(move.promo)san+='='+move.promo.toUpperCase();}else{san=piece.t.toUpperCase()+disambig(game,move);if(isCap)san+='x';san+=tgt;}san+=chk?(_mate?'#':'+'):'';return san;}

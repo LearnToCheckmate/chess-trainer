@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index be3b75e..10eb070 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18621,7 +18621,7 @@
-     setGame(ng);setLastMv(mv);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPuzMsg('The engine is looking at '+played+'.');repaint();
-     spotDeep(toFEN(ng)).then(v=>{if(!boardStill(on))return;const ok=!!v&&spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR;if(ok)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);}).catch(()=>{});return true;};
+@@ -19315,3 +19315,3 @@ function AppMain(){
    const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
 -  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
 +  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});};
-   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
-   const realOpeningStats=useMemo(()=>{
-     const _all=glWaitRef.current||ccGames;
+   /* DR15 and DR19: THE WINS THAT GOT AWAY and THE LEVEL ENDINGS of his games, newest first, in the shape the practice plays (awayList, endList), out of what has been read of them so far. */

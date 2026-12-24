@@ -1,0 +1,72 @@
+{
+ "job": "wins-that-got-away-are-counted-from-your-own-games-2026-12-24",
+ "about": "DR15 (#557, batch 18 B22; his yes of 11:37am ET on 24 Dec 2026 to the picture on question 308): the games he was winning, what became of them, and the same for the players he met. Gate 606's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over games and engine numbers made up in the gate, every figure worked out by hand there: what winning is (three pawns ahead for three half-moves in a row), the slip (his own move that let it go, by the winning chances it cost), the clock and the other ends of a game with the win still there, the other side counted the same way, the counts, the list the practice plays, what the engine is asked, the store, when the card stands and what it says, and the lists behind its numbers. The page itself is in the second file, --page.json.",
+ "gate": "gates/regress/606-wins-that-got-away-are-counted-from-your-own-games.js",
+ "env": {
+  "CT_G606_ONLY": "node"
+ },
+ "checks": [
+  "^TC-DR15[a-r] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (what counts, and the slip)",
+   "match": "^TC-DR15[a-h] "
+  },
+  {
+   "name": "node (the other side, the counts and the list)",
+   "match": "^TC-DR15[i-k] "
+  },
+  {
+   "name": "node (what the engine is asked, and the store)",
+   "match": "^TC-DR15[l-n] "
+  },
+  {
+   "name": "node (the card and the lists)",
+   "match": "^TC-DR15[o-r] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "two-half-moves-are-enough",
+   "patch": "breaks/606-two-half-moves-are-enough.diff",
+   "why": "a game counts when the engine has him three pawns ahead for two half-moves in a row",
+   "mustFailIn": [
+    "node (what counts, and the slip)"
+   ]
+  },
+  {
+   "name": "the-slip-is-the-biggest-number-of-pawns",
+   "patch": "breaks/606-the-slip-is-the-biggest-number-of-pawns.diff",
+   "why": "the slip is the move that lost most pawns, though it left him winning: a mate missed at ten pawns stands before the move that threw the win away",
+   "mustFailIn": [
+    "node (what counts, and the slip)"
+   ]
+  },
+  {
+   "name": "a-win-on-the-clock-got-away",
+   "patch": "breaks/606-a-win-on-the-clock-got-away.diff",
+   "why": "a game he won on the clock from a worse position is counted as one that got away",
+   "mustFailIn": [
+    "node (what counts, and the slip)"
+   ]
+  },
+  {
+   "name": "the-players-he-met-are-counted-by-his-own-numbers",
+   "patch": "breaks/606-the-players-he-met-are-counted-by-his-own-numbers.diff",
+   "why": "the other side's games are the ones where he was ahead himself",
+   "mustFailIn": [
+    "node (the other side, the counts and the list)"
+   ]
+  },
+  {
+   "name": "a-light-number-near-the-line-decides",
+   "patch": "breaks/606-a-light-number-near-the-line-decides.diff",
+   "why": "a light search's 2.8 is taken as it is, where a look as deep as a review says 3.1",
+   "mustFailIn": [
+    "node (what the engine is asked, and the store)"
+   ]
+  }
+ ]
+}
