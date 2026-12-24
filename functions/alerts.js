@@ -39,6 +39,7 @@
 // THE CAPS (his job's "a daily cap in the function"): one account is sent at most PER_DAY alerts a day and causes at most ASK_PER_DAY challenges and
 //   requests a day; the whole project sends at most ALL_PER_DAY. Over a cap nothing is sent and nothing is said.
 "use strict";
+const {countOf} = require("./leftovers.js");   // AC23: the names of his counts, from the one list that goes with a deleted account
 
 const PER_DAY = 60;        // alerts SENT TO one account in a day (every kind together)
 const ASK_PER_DAY = 20;    // challenges and friend requests one account may CAUSE an alert for in a day
@@ -97,7 +98,7 @@ async function deliver(store, to, kind, m, doc) {   // doc: the account's docume
   const d = doc || await store.tokens(to);
   const tokens = list(d, kind);
   if (!tokens.length) return {sent: 0, why: "off"};
-  if (!(await store.underLimit(to + "_alerts", PER_DAY))) return {sent: 0, why: "cap"};
+  if (!(await store.underLimit(countOf("alerts", to), PER_DAY))) return {sent: 0, why: "cap"};
   if (!(await store.underLimit("all_alerts", ALL_PER_DAY))) return {sent: 0, why: "cap-all"};
   const data = Object.assign({}, m.data, {to: to});   // `to` lets the phone tell an alert for an account that has since signed out there (sw.js)
   const dead = (await store.send(tokens, {title: m.title, body: m.body, data: data, tag: m.tag, ttl: m.ttl})) || [];
@@ -116,7 +117,7 @@ async function onGame(store, code, before, after, on, wait) {
     const fromUid = from ? seatUid(after, from) : "";
     if (!fromUid || fromUid === to) return {sent: 0, why: "no-invite"};
     if (!(await store.friends(fromUid, to))) return {sent: 0, why: "not-friends"};
-    if (!(await store.underLimit(fromUid + "_asks", ASK_PER_DAY))) return {sent: 0, why: "cap-from"};
+    if (!(await store.underLimit(countOf("asks", fromUid), ASK_PER_DAY))) return {sent: 0, why: "cap-from"};
     const w = askWords(after, from, from === "w" ? "b" : "w");
     return deliver(store, to, "ask", {title: w.title, body: w.body, data: {kind: "ask", code: code}, tag: "g-" + code, ttl: 3 * 86400});
   }
@@ -146,7 +147,7 @@ async function onRequest(store, id, req, on) {
   if (!isOn(on) || !req) return {sent: 0, why: "off"};
   const from = typeof req.from === "string" ? req.from : "", to = typeof req.to === "string" ? req.to : "";
   if (!from || !to || from === to || req.status !== "pending") return {sent: 0, why: "no-request"};
-  if (!(await store.underLimit(from + "_asks", ASK_PER_DAY))) return {sent: 0, why: "cap-from"};
+  if (!(await store.underLimit(countOf("asks", from), ASK_PER_DAY))) return {sent: 0, why: "cap-from"};
   const w = requestWords(req);
   return deliver(store, to, "ask", {title: w.title, body: w.body, data: {kind: "request"}, tag: "req", ttl: 7 * 86400});
 }
@@ -171,7 +172,7 @@ async function eveningOne(store, uid, d, off, now) {
   const today = hisDay(now, off), yesterday = hisDay(now - 86400000, off);
   const n = s ? Math.floor(Number(s.streak) || 0) : 0;
   if (!s || s.date !== yesterday || n < 2) return {sent: 0, why: s && s.date === today ? "done" : "none"};
-  if (!(await store.once(uid + "_streak", today))) return {sent: 0, why: "said"};   // counted before it is sent: a run that is tried again never says it twice
+  if (!(await store.once(countOf("streak", uid), today))) return {sent: 0, why: "said"};   // counted before it is sent: a run that is tried again never says it twice
   const w = streakWords(n);
   return deliver(store, uid, "streak", {title: w.title, body: w.body, data: {kind: "streak"}, tag: "alert-streak", ttl: left * 60}, d);
 }

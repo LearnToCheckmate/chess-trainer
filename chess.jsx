@@ -8478,7 +8478,9 @@ const THEMES=[
    false - the Pro card on the Account sheet says 'Pro is coming. Nothing to buy yet.' where the plan buttons were, and nothing in the app can start a payment (the
    buttons were the only caller of CTCloud.proCheckout). true, the day Pro goes on sale - the two plan buttons come back, each printing its price from PRO_PLANS (a plan
    with no price is not drawn). Before turning it on, put the LIVE price ids and the amounts they charge in PRO_PLANS: the two below are the Stripe TEST prices. Someone who
-   already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html). */
+   already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html).
+   BEFORE 31 MARCH 2027 (AC23, read 24 Dec 2026 on firebase.google.com/docs/extensions/faq-and-troubleshooting): Google closes the service that extension is installed and changed with. It runs on, but can
+   no longer be changed or taken out. For a sale on the web the payments must be moved to functions of our own, or that extension taken over, before that day. */
 const PRO_ON_SALE=false;
 const PRO_PLANS=[
   {name:'Monthly',price:'$0.99 a month',id:'price_1Tfk6UHP2QrcLuy1Y3H5livy'},   // TEST price
@@ -16057,8 +16059,8 @@ function AppMain(){
   /* #550 SEC-13: DELETE ACCOUNT. CTCloud.deleteAccount (index.html) asks Google to confirm it is this player FIRST, then deletes every
      document keyed to the uid (users, mm, nearby, friend requests and friendships, hosted tournaments and entries in others, the call
      documents and the name, photo and chat in their online games, checkout sessions), then the Firebase Auth account. The device is then
-     wiped and reloaded. The Stripe customer and subscription records are the payments extension's to remove (its delete-on-user-deleted
-     setting); the confirm tells a Pro player to cancel first. */
+     wiped and reloaded. What the payments wrote about his subscription in our database is our server's to remove, with his daily counts
+     (AC23, functions/leftovers.js); the customer at Stripe is not touched. The confirm tells a Pro player to cancel first. */
   /* batch 18 AC14 (jobs/delete-account-opens-the-delete-step-and-pro-is-cancelled-first-2026-12-23; the audit's A7-10 and A7-11): NOBODY IS CHARGED FOR A DELETED ACCOUNT. Deleting the account
      does not end the subscription at Stripe, so while it runs the question shows Manage subscription first and Delete my account is off. A subscription he has cancelled stays Pro until
      the time he paid for is over, and does not hold him back (proSub.ends). A Pro that is a gift has no subscription. While it has not been told the button waits: a slow line must not let it by. */
@@ -16071,7 +16073,7 @@ function AppMain(){
     acctHoldRef.current=true;syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* AC19: nothing of this phone's goes to the account from here on */
     try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
       const gone=await C.deleteAccount();
-      setDelMsg('Your account and its data are deleted.'+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':''));setCloudUser(null);
+      setDelMsg((gone&&gone.serverLeft/* AC23: our server did not say that his counts and his subscription's record are gone too */?'Your account and your progress are deleted.':'Your account and its data are deleted.')+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':''));setCloudUser(null);
       setTimeout(()=>ctStartOver({}),1200);
     }catch(e){setDelBusy(false);const c=(e&&(e.code||e.message))||'error',by=acctBy(cloudUser) /* WB8: Apple confirms for an account that signs in with Apple */,again=c==='auth/requires-recent-login'||c==='reauth',shut=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch';
       /* AC19: WHAT WAS REALLY REMOVED DECIDES THE HOLD AND THE WORDS. gone: his progress is no longer in the account (the bridge says so, docGone; a fresh sign-in is only ever asked for
