@@ -1,7 +1,7 @@
 RV66: the accuracy of his last ten games, before and after, beside chess.com's (information for Kunal, no question).
 The ten newest games we hold chess.com's own number for (to 4 Nov 2026). Engine numbers as the app recorded them for gates/fixtures/accuracy-vs-chesscom-196.json; "before" is the formula of #550, "now" RV66's.
 
-The ten rows, one a game with its day, result and accuracies, are not kept in the public repository.
+The ten rows, one a game with its day, result and accuracies, are not kept in the repository.
 
 Away from chess.com on average: his ten numbers 5.7 before, 3.6 now; all twenty 5.2 before, 3.4 now.
 Over all 388 sides we hold: 4.6 before, 3.2 now; within 5 points 246 before, 319 now; the furthest 19.9 before, 18.6 now.

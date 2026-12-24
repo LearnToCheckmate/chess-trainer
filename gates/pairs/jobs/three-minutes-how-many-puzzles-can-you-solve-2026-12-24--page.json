@@ -1,0 +1,55 @@
+{
+ "job": "three-minutes-how-many-puzzles-can-you-solve-2026-12-24",
+ "about": "PZ25 (#557, batch 18 B27), ON THE SCREEN: the board stands where it stands on Puzzles, the next puzzle is there at once, and the clock stands while the app is in the background.",
+ "gate": "gates/regress/612-three-minutes-how-many-puzzles.js",
+ "env": {
+  "CT_G612_BLOCKS": "p",
+  "CT_G612_GEOS": "kunal761,se",
+  "CT_G612_PARTS": "q,r,u"
+ },
+ "checks": [
+  "^(kunal761|se): TC-PZ25[qruz] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the board",
+   "match": "^(kunal761|se): TC-PZ25q "
+  },
+  {
+   "name": "a run by hand",
+   "match": "^(kunal761|se): TC-PZ25r "
+  },
+  {
+   "name": "the background",
+   "match": "^(kunal761|se): TC-PZ25u "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-board-moves-for-a-run",
+   "patch": "breaks/612-the-board-moves-for-a-run.diff",
+   "why": "the rows that Puzzles has under its board are not kept whole while a run is on, so the board stands elsewhere than on Puzzles",
+   "mustFailIn": [
+    "the board"
+   ]
+  },
+  {
+   "name": "a-pause-between-two-puzzles",
+   "patch": "breaks/612-a-pause-between-two-puzzles.diff",
+   "why": "the next puzzle comes seven tenths of a second after the last one",
+   "mustFailIn": [
+    "a run by hand"
+   ]
+  },
+  {
+   "name": "the-clock-runs-on-in-the-background",
+   "patch": "breaks/612-the-clock-runs-on-in-the-background.diff",
+   "why": "leaving the app does not stop the clock, and nothing is offered when he is back",
+   "mustFailIn": [
+    "the background"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

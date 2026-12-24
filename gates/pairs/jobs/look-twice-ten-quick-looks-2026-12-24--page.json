@@ -1,0 +1,47 @@
+{
+ "job": "look-twice-ten-quick-looks-2026-12-24",
+ "about": "DR18 (#557, batch 18 B24), THE ROUND ON THE SCREEN in a browser: the door on the Puzzles page, the question in the white bubble, the two buttons of one look, each of the four answers right and wrong with its sentence, arrow and count, the move after a right yes, the board in one place, the end of the round and the next one, looks out of made-up reviewed games, a round with no connection. The lines without a browser are in the first file. Written on 24 Dec 2026 and not run yet.",
+ "gate": "gates/regress/608-look-twice-ten-quick-looks.js",
+ "env": {
+  "CT_G608_ONLY": "page",
+  "CT_G608_GEOS": "kunal761,se,w761h375"
+ },
+ "checks": [
+  "^TC-DR18[p-w] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^TC-DR18[pqrtu] kunal761 "
+  },
+  {
+   "name": "a small phone",
+   "match": "^TC-DR18[pqrtu] se "
+  },
+  {
+   "name": "sideways",
+   "match": "^TC-DR18[pqrtu] w761h375 "
+  },
+  {
+   "name": "a wrong move",
+   "match": "^TC-DR18s "
+  },
+  {
+   "name": "his own games, and no connection",
+   "match": "^TC-DR18v "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-two-buttons-look-different",
+   "patch": "breaks/608-the-two-buttons-look-different.diff",
+   "why": "the button for the right answer of a fine move looks another way than the other, so the answer can be read off the buttons",
+   "mustFailIn": [
+    "his phone",
+    "a small phone",
+    "sideways"
+   ]
+  }
+ ]
+}

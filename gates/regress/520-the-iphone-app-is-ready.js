@@ -14,8 +14,8 @@
 // iPhone app holds the web app inside, so it opens with no network, and the shell round it (ios/shell/, ShellPlugin.swift) takes over what a page inside an app cannot do: open
 // a window, sign in with Google. The project's own rules live in ios/check.js, read out of Capacitor 9.2.1's source and Apple's pages; this gate runs them and drives the rest.
 //  TC-WB7a every rule of ios/check.js holds, one line each, and there are at least 38 of them.
-//  TC-WB7b the web part is the website's: the bundle's own build number, every file the web app keeps byte for byte, index.html changed in its six places and nowhere else, and
-//          the number Xcode gets.
+//  TC-WB7b the web part is the website's: the bundle's own build number, every file the web app keeps byte for byte, the flags its bars draw, index.html changed in its six
+//          places and nowhere else, and the number Xcode gets.
 //  TC-WB7c the same project for another app: with six other values every rule still holds and no word of today's app is left.
 //  TC-WB7d (must not) nothing of the shell is in the website's app: no file of it names Capacitor, the shell's files or the ios folder.
 //  TC-WB7e it opens with no network: every address outside is refused from the first byte, and Home, a lesson and an answer from the engine are there; nothing but the three
@@ -60,6 +60,9 @@ L.run(async()=>{
       const B=require('../../ios/build-web.js'),out=path.join(tmp,'www'),r=B.build({out,app:APP,firebase:C.folder(path.join(tmp,'fb'))}),bundle=fs.readFileSync(APP,'utf8'),stamp=(/#\d{3,4} - \d{4}-\d\d-\d\d \d\d:\d\d ET/.exec(bundle)||[''])[0];
       const kept=B.kept(path.join(ROOT,'sw.js')).filter(f=>f!=='index.html'),not=kept.filter(f=>!fs.existsSync(path.join(out,f))||md5(fs.readFileSync(path.join(out,f)))!==md5(fs.readFileSync(f==='app.js'?APP:path.join(ROOT,f)))),more=Object.keys(r.files).filter(f=>!kept.includes(f)&&f!=='index.html'&&!/^shell\/(shell|auth|firebase\/firebase-[a-z]+)\.js$/.test(f));
       L.say(!!stamp&&r.build.startsWith(stamp)&&kept.length>=12&&!not.length&&!more.length,'node TC-WB7b the web part is the website\'s: build '+stamp+', '+kept.length+' files byte for byte the same (not the same: '+(not.join(', ')||'none')+'), nothing else inside but the shell and Google\'s files ('+(more.join(', ')||'none')+')',{not,more});
+      // WB15 (batch 18, B29): the folder flags/ was left out, so the bars of the iPhone app had no flag. The codes are read here from chess.jsx's own table, not through build-web.js
+      const codes=(/const FLAG_KEYS=new Set\('([a-z ]+)'/.exec(read('chess.jsx'))||['',''])[1].split(' ').filter(Boolean).concat(['gb-eng','gb-sct','gb-wls']),noFlag=codes.filter(k=>!fs.existsSync(path.join(out,'flags',k+'.png')));
+      L.say(codes.length>200&&!noFlag.length,'node TC-WB7b the folder flags/ is inside, a picture for each of the '+codes.length+' flags the app can draw beside a player\'s name (missing: '+(noFlag.slice(0,6).join(', ')||'none')+')',noFlag);
       const was=read('index.html').split('\n'),now=fs.readFileSync(path.join(out,'index.html'),'utf8').split('\n'),gone=was.filter(l=>!now.includes(l)),come=now.filter(l=>!was.includes(l));
       const worker=((/\n  <script>\s*if \('serviceWorker' in navigator\)[\s\S]*?<\/script>/.exec(read('index.html'))||[''])[0]).split('\n');   // the one script that starts the service worker, whole
       L.say(come.length>=7&&come.every(l=>/\.\/shell\/|CTShell|Content-Security-Policy/.test(l))&&gone.length>=8&&gone.every(l=>/gstatic\.com|Content-Security-Policy/.test(l)||worker.includes(l)),'node TC-WB7b index.html is changed where the shell needs it and nowhere else ('+come.length+' lines came, all of them the shell\'s, the rule for programs or Google\'s files as files of the app; '+gone.length+' went, each of them that rule, an address of Google\'s or the service worker\'s own script)',{gone:gone.map(l=>l.trim().slice(0,90)),come:come.map(l=>l.trim().slice(0,90))});
