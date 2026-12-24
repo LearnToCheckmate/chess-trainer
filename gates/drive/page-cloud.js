@@ -56,8 +56,10 @@ async function device(cloud,o){o=o||{};const text=o.index||fs.readFileSync(path.
   d.popup=(plan)=>{d.plan=plan;if(d.W)d.W.__popup=plan;return d;};
   d.user=()=>d.now||null;
   d.windows=()=>(d.W.__fbWindows||[]).slice();d.providers=()=>(d.W.__fbProviders||[]).slice();d.made=()=>(d.W.__fbMade||[]).slice();
-  // every call to the page goes through here: this device is made the live one first, and what the page answers (or refuses with) comes back whole
-  d.ask=async(name,...a)=>{d.use();try{const v=await d.C[name](...a);await sleep(15);return {ok:v===undefined?true:v};}catch(e){await sleep(15);return {no:(e&&(e.code||e.message))||String(e),other:e&&e.other};}};
+  // every call to the page goes through here: this device is made the live one first, and what the page answers (or refuses with) comes back whole. A call that never answers
+  // is an answer too, after a second and a half: a page that leaves for a sign in waits for ever here, and the lines behind it would never run
+  d.ask=async(name,...a)=>{d.use();let t=null;const never=new Promise((_,no)=>{t=setTimeout(()=>no({code:'the page never answered'}),1500);});
+    try{const v=await Promise.race([(async()=>d.C[name](...a))(),never]);await sleep(15);return {ok:v===undefined?true:v};}catch(e){await sleep(15);return {no:(e&&(e.code||e.message))||String(e),other:e&&e.other};}finally{clearTimeout(t);}};
   d.restart=async()=>{d.now=null;await start();return d;};
   await start();return d;}
 module.exports={device,lift,body};
