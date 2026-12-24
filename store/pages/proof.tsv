@@ -203,7 +203,7 @@ call-long	code	chess.jsx	const d={rtc:{from:cloudUser.uid,id:sess,offer:{type:of
 call-long	code	chess.jsx	C.gamePush(og.id,{rtc:Object.assign({},rtc,{hangup:cloudUser.uid})}).catch(()=>{});}};	hanging up only marks it
 call-long	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
 call-remove	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
-call-remove	code	chess.jsx	<span>Let opponents video call me</span>	the switch
+call-remove	code	chess.jsx	<span>Let friends video call me</span>	the switch
 call-remove	code	chess.jsx	declined:fr?'noring':'friends'	declined without ringing
 ai-owner	code	chess.jsx	const scanOn=devOn,askOn=devOn;	the app draws both for the account with the developer's mark and for no other
 ai-owner	code	chess.jsx	const devOn=cloudDev||harnessDev;	the mark: the account's own document says dev, which only the Firebase console can write
@@ -391,7 +391,7 @@ q-rude	code	firestore.rules	function apart(a, b) { return hasBlocked(a, b) || ha
 q-rude	code	chess.jsx	said:reportSaid(r.chat)	the last messages go with a report
 q-rude	his	-	he reads every report, removes messages and closes accounts	in the Firebase console; both stores expect an answer within a day
 q-rude-more	code	chess.jsx	if(!isFriend(((mc==='w'?og.b:og.w)||{}).uid))return;/* ON8 */	only a friend can be called
-q-rude-more	code	chess.jsx	<span>Let opponents video call me</span>	the switch
+q-rude-more	code	chess.jsx	<span>Let friends video call me</span>	the switch
 q-rude-more	code	terms.html	<h2 id="players">3. Acceptable use</h2>	the rules
 q-buy	code	chess.jsx	const PRO_ON_SALE=false;	the switch
 q-buy	code	chess.jsx	Nothing to buy yet.</div>	the app's own words
