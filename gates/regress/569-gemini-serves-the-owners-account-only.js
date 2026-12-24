@@ -1,10 +1,13 @@
 'use strict';
-// gates/regress/569-gemini-serves-the-owners-account-only.js - PHOTO TO BOARD AND ASK WHY REACH GOOGLE'S GEMINI FROM THE OWNER'S ACCOUNT AND FROM NO OTHER. TC-SC4a..i, US-R384.
+// gates/regress/569-gemini-serves-the-owners-account-only.js - PHOTO TO BOARD REACHES GOOGLE'S GEMINI FROM THE OWNER'S ACCOUNT AND FROM NO OTHER, AND ASK WHY FROM NONE. TC-SC4a..i, US-R384.
 //
 // WHY [batch 18 #557 B15, SC4; jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A of 23 Dec 2026; the run's q29]: Google's terms do not allow
 // Gemini in an app that people under 18 are likely to use, and until this job every signed-in player reached it through Photo to board (the scanBoard function is live).
 // Now the two functions that call Gemini refuse every account but the owner's, first of all; the app draws the two scan buttons and Ask why for the owner's account
 // alone, so no player meets a refusal; and the privacy page says the same.
+// RE-KEYED batch 18 SC7 (jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23): Ask why is Claude's now, for an account that said it is 18 or older, so its half of TC-SC4a and TC-SC4b
+// asks one thing here: that it sends nothing to Gemini, for a player, for one with the yes and for the owner. Who it refuses and what it sends is gate 571's. No player sees it yet, so the app half
+// stands as it was; the owner's stand-in account has said yes.
 // WHO THE OWNER IS, in the function and in the app: the account whose own document users/{uid} carries dev exactly true - the mark that gives that one account the
 // developer tools (#550, his "Only you"), set by hand in the Firebase console, which no client can write (firestore.rules; rules-test 'users: a client can never set or
 // change dev').
@@ -17,10 +20,10 @@
 //  server (plain Node, no browser, no network, no key): functions/index.js loaded with stand-ins for firebase-functions and firebase-admin (gate 126's route: onCall
 //         hands back its handler) and for fetch. The stand-in database holds eight accounts; every read, every write of a daily count and every outbound call is recorded.
 //    TC-SC4a  every account that is not the owner (a player's document without the mark, no document at all, dev "true" as text, dev 1, dev false, dev an object, and a
-//             read that fails) is refused by BOTH functions with permission-denied and one plain sentence, with nothing counted and nothing sent; the refusal comes before
+//             read that fails) is refused by scanBoard with permission-denied and one plain sentence, with nothing counted and nothing sent; the refusal comes before
 //             the request is read (a player's empty request is refused the same way); a signed-out call is refused before the database is asked; and no callable the file
 //             exports reaches Gemini for a player.
-//    TC-SC4b  the owner is answered as today by both, each with one call to Gemini and its own daily count.
+//    TC-SC4b  the owner is answered as today, with one call to Gemini and one count; and Ask why reaches Gemini for nobody, its one call goes to Anthropic.
 //  page (plain Node): privacy.html (CT_PRIVACY names another copy).
 //    TC-SC4c  it names Photo to board and Ask why as the developer's own account's alone, every sentence that names Gemini says so, and the two old sentences that sent a
 //             player's photo and question to Gemini are gone.
@@ -53,7 +56,7 @@ const ONLY=(process.env.CT_G569_ONLY||'reader,server,page,app,look').split(',');
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 
 // ════════ the server half ════════
-const USERS={owner:{dev:true,handle:'owner'},player:{handle:'player',theme:'green'},text:{dev:'true'},one:{dev:1},no:{dev:false},obj:{dev:{}},broken:{__throw:true}};   // 'nodoc' has no document at all
+const USERS={owner:{dev:true,handle:'owner',ask18:true},yes:{handle:'said-yes',ask18:true},player:{handle:'player',theme:'green'},text:{dev:'true'},one:{dev:1},no:{dev:false},obj:{dev:{}},broken:{__throw:true}};   // 'nodoc' has no document at all
 const OTHERS=[['player','a player (a document without the mark)'],['nodoc','an account with no document'],['text','dev "true" as text'],['one','dev 1'],['no','dev false'],['obj','dev an object'],['broken','an account whose document cannot be read']];
 function loadFn(rec,lim){const orig=Module._load;let ex=null,err=null;
   Module._load=function(r,...a){
@@ -68,24 +71,25 @@ function loadFn(rec,lim){const orig=Module._load;let ex=null,err=null;
 async function server(){
   const rec={reads:[],writes:[],sent:[]},lim=new Map();const {ex,err}=loadFn(rec,lim);
   const scan=ex&&ex.scanBoard&&ex.scanBoard.fn,ask=ex&&ex.askWhy&&ex.askWhy.fn;
-  L.say(typeof scan==='function'&&typeof ask==='function','TC-SC4a PRECONDITION functions/index.js loads and exports the two callables that ask Gemini, scanBoard and askWhy'+(err?' ('+String(err.message).slice(0,120)+')':''),ex&&Object.keys(ex));
+  L.say(typeof scan==='function'&&typeof ask==='function','TC-SC4a PRECONDITION functions/index.js loads and exports the two callables, scanBoard and askWhy'+(err?' ('+String(err.message).slice(0,120)+')':''),ex&&Object.keys(ex));
   if(typeof scan!=='function'||typeof ask!=='function')return;
   const FEN='rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR';const realFetch=global.fetch;
   global.fetch=async(url,o)=>{rec.sent.push(String(url));let body={};try{body=JSON.parse(o.body);}catch(e){}const img=(((body.contents||[])[0]||{}).parts||[]).some(p=>p&&p.inline_data);
+    if(/api\.anthropic\.com/.test(url))return {ok:true,text:async()=>'',json:async()=>({type:'message',stop_reason:'end_turn',content:[{type:'text',text:'Because it wins a pawn.'}]})};
     return {ok:true,text:async()=>'',json:async()=>({candidates:[{content:{parts:[{text:img?JSON.stringify({confident:true,fen:FEN,orientation:'white-bottom',reason:''}):'Because it wins a pawn.'}]}}]})};};
   const IMG={image:'QUJD'},Q={question:'Why was this good?',fen:'r3kb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R b kq - 1 11',move:'11.Bxb5',grade:'Best',best:'Nxb5',pgn:'1. e4 e5 2. Nf3 d6',history:[]};
   const call=async(fn,uid,data)=>{const at={r:rec.reads.length,w:rec.writes.length,s:rec.sent.length};let out;try{out={r:await fn({auth:uid===null?null:{uid},data})};}catch(e){out={e:{code:e.code,msg:e.message}};}
     return Object.assign(out,{reads:rec.reads.slice(at.r),writes:rec.writes.slice(at.w),sent:rec.sent.slice(at.s)});};
   try{
     // TC-SC4a: everybody who is not the owner
-    const said={scan:new Set(),ask:new Set()};
-    for(const [uid,who] of OTHERS)for(const [name,fn,data] of [['scanBoard',scan,IMG],['askWhy',ask,Q]]){const a=await call(fn,uid,data);if(a.e)said[name==='scanBoard'?'scan':'ask'].add(a.e.msg);
+    const said={scan:new Set()};
+    for(const [uid,who] of OTHERS)for(const [name,fn,data] of [['scanBoard',scan,IMG]]){const a=await call(fn,uid,data);if(a.e)said.scan.add(a.e.msg);
       L.say(!!a.e&&a.e.code==='permission-denied'&&a.sent.length===0&&a.writes.length===0&&a.reads.join()==='users/'+uid,'TC-SC4a '+name+' refuses '+who+': '+(a.e?a.e.code+' "'+a.e.msg+'"':'ANSWERED '+JSON.stringify(a.r).slice(0,80))+', '+a.sent.length+' sent to Gemini, '+a.writes.length+' counted, asked the database for '+(a.reads.join(', ')||'nothing'),a);}
-    const one=s=>s.size===1?[...s][0]:null;const sS=one(said.scan),sA=one(said.ask);
+    const one=s=>s.size===1?[...s][0]:null;const sS=one(said.scan);
     const plain=s=>!!s&&/^[A-Z][^.!?\n]{10,78}\.$/.test(s)&&!/Gemini|Google|server|function|deploy|console|permission/i.test(s);
-    L.say(plain(sS)&&plain(sA)&&sS!==sA&&/photo/i.test(sS)&&/Ask why/.test(sA),'TC-SC4a each function has ONE plain sentence for all of them - one sentence, 80 characters or fewer, its own thing named, nothing about how the app is built (scanBoard: '+JSON.stringify([...said.scan])+'; askWhy: '+JSON.stringify([...said.ask])+')',{scan:[...said.scan],ask:[...said.ask]});
-    {const a=await call(scan,'player',{}),b=await call(ask,'player',{question:' '}),c=await call(scan,'player',{image:'x'.repeat(20)+'!!'});
-     L.say([a,b,c].every(x=>!!x.e&&x.e.code==='permission-denied'&&x.sent.length===0&&x.writes.length===0),'TC-SC4a the refusal comes before the request is read: a player\'s empty photo, empty question and unreadable photo get the same refusal, not a word about the request ('+[a,b,c].map(x=>x.e?x.e.code:'answered').join(', ')+')',{a,b,c});}
+    L.say(plain(sS)&&/photo/i.test(sS),'TC-SC4a scanBoard has ONE plain sentence for all of them - one sentence, 80 characters or fewer, its own thing named, nothing about how the app is built ('+JSON.stringify([...said.scan])+')',{scan:[...said.scan]});
+    {const a=await call(scan,'player',{}),c=await call(scan,'player',{image:'x'.repeat(20)+'!!'});
+     L.say([a,c].every(x=>!!x.e&&x.e.code==='permission-denied'&&x.sent.length===0&&x.writes.length===0),'TC-SC4a the refusal comes before the request is read: a player\'s empty photo and unreadable photo get the same refusal, not a word about the request ('+[a,c].map(x=>x.e?x.e.code:'answered').join(', ')+')',{a,c});}
     {const a=await call(scan,null,IMG),b=await call(ask,null,Q);
      L.say([a,b].every(x=>!!x.e&&x.e.code==='unauthenticated'&&x.e.msg==='unauthenticated'&&x.sent.length===0&&x.writes.length===0&&x.reads.length===0),'TC-SC4a a signed-out call is refused as before (unauthenticated), before the database is asked anything ('+[a,b].map(x=>x.e?x.e.code+', '+x.reads.length+' reads':'answered').join('; ')+')',{a,b});}
     {const calls=Object.keys(ex).filter(k=>ex[k]&&typeof ex[k].fn==='function'&&!ex[k].doc);const bad=[];
@@ -96,12 +100,12 @@ async function server(){
      const unasked=calling.filter(x=>{const i=x.search(/fetch\(\s*GEMINI_URL/),j=x.search(/await isOwner\(req\.auth\.uid\)/);return !(j>=0&&j<i);}).map(x=>x.slice(0,x.indexOf(' ')));
      const dir=path.dirname(SRC);const elsewhere=fs.readdirSync(dir).filter(f=>/\.js$/.test(f)&&path.join(dir,f)!==SRC&&/generativelanguage/.test(fs.readFileSync(path.join(dir,f),'utf8')));
      const total=(s.match(/fetch\(\s*GEMINI_URL/g)||[]).length,outside=(s.split(/\nexports\./)[0].match(/fetch\(\s*GEMINI_URL/g)||[]).length;
-     L.say(calling.length>=2&&outside===0&&unasked.length===0&&elsewhere.length===0,'TC-SC4a in the file every call to Gemini ('+total+', in '+calling.map(x=>x.slice(0,x.indexOf(' '))).join(' and ')+') comes after that function asked whose account it is (not so in: '+(unasked.join(', ')||'none')+'; outside any function of its own: '+outside+'), and no other file of the folder names Gemini\'s address ('+(elsewhere.join(', ')||'none')+')',{total,outside,unasked,elsewhere});}
+     L.say(calling.length>=1&&outside===0&&unasked.length===0&&elsewhere.length===0,'TC-SC4a in the file every call to Gemini ('+total+', in '+calling.map(x=>x.slice(0,x.indexOf(' '))).join(' and ')+') comes after that function asked whose account it is (not so in: '+(unasked.join(', ')||'none')+'; outside any function of its own: '+outside+'), and no other file of the folder names Gemini\'s address ('+(elsewhere.join(', ')||'none')+')',{total,outside,unasked,elsewhere});}
     // TC-SC4b: the owner, as today
     {const a=await call(scan,'owner',IMG);
      L.say(!!a.r&&a.r.ok===true&&a.r.fen===FEN+' w KQkq - 0 1'&&a.sent.length===1&&/generativelanguage\.googleapis\.com/.test(a.sent[0])&&a.writes.join()==='_limits/owner_scan'&&a.reads[0]==='users/owner','TC-SC4b scanBoard answers the owner as today: the position read ('+(a.r?a.r.fen:a.e&&a.e.code+' '+a.e.msg)+'), one call to Gemini, one count under the owner\'s scans ('+a.writes.join(', ')+')',a);
-     const b=await call(ask,'owner',Q);
-     L.say(!!b.r&&b.r.answer==='Because it wins a pawn.'&&b.sent.length===1&&/generativelanguage\.googleapis\.com/.test(b.sent[0])&&b.writes.join()==='_limits/owner_ask'&&b.reads[0]==='users/owner','TC-SC4b askWhy answers the owner as today: '+JSON.stringify(b.r?b.r.answer:b.e&&b.e.code+' '+b.e.msg)+', one call to Gemini, one count under the owner\'s questions ('+b.writes.join(', ')+')',b);
+     const who=[['player','a player'],['yes','a player who said yes'],['owner','the owner, who said yes']],got=[];for(const [uid,w] of who)got.push([w,await call(ask,uid,Q)]);const gem=got.filter(([,x])=>x.sent.some(u=>/generativelanguage|gemini/i.test(u)));
+     L.say(got.length===3&&gem.length===0&&got[0][1].sent.length===0&&got.slice(1).every(([,x])=>!!x.r&&x.sent.length===1&&/^https:\/\/api\.anthropic\.com\//.test(x.sent[0])),'TC-SC4b askWhy asks Gemini for nobody ('+got.map(([w,x])=>w+': '+(x.r?'answered':x.e.code)+', '+(x.sent.join(', ')||'nothing sent')).join('; ')+')',got.map(([w,x])=>[w,x.sent]));
      const c=await call(scan,'owner',{}),d=await call(ask,'owner',{question:' '});
      L.say(!!c.e&&c.e.code==='invalid-argument'&&!!d.e&&d.e.code==='invalid-argument'&&/^Type a question first\.$/.test(d.e.msg)&&c.sent.length+d.sent.length===0,'TC-SC4b and the owner\'s own bad request is still told what is wrong with it (no photo: '+(c.e&&c.e.code)+'; an empty question: "'+(d.e&&d.e.msg)+'")',{c,d});}
   }finally{global.fetch=realFetch;}
@@ -160,7 +164,7 @@ const CLOUD=(cfg)=>{window.__sc4={loads:0,asks:[],who:cfg?cfg.uid:null};if(!cfg)
     signIn(){return Promise.reject(new Error('closed'));},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},friendsWatch(){return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
-const WHO={out:{tag:'signed out',cfg:null},player:{tag:'a signed-in player',cfg:{uid:'u-sc4-player',doc:{dev:'true',handle:'someone'}}},fresh:{tag:'a new account with no document',cfg:{uid:'u-sc4-new',doc:null}},owner:{tag:'the owner',cfg:{uid:'u-sc4-owner',doc:{dev:true}}}};
+const WHO={out:{tag:'signed out',cfg:null},player:{tag:'a signed-in player',cfg:{uid:'u-sc4-player',doc:{dev:'true',handle:'someone'}}},fresh:{tag:'a new account with no document',cfg:{uid:'u-sc4-new',doc:null}},owner:{tag:'the owner',cfg:{uid:'u-sc4-owner',doc:{dev:true,ask18:true /* SC7: Ask why opens its sheet for an account that has said yes; the window before that is gate 571's */}}}};
 // New game as it is painted: the scan card by its two hooks (older than this job) AND by its words, every file picker on the page, the Opponent row by its word, the
 // controls a finger can meet, and where each stands
 const SETUP=()=>{const r1=v=>Math.round(v*10)/10,norm=s=>(s||'').replace(/\s+/g,' ').trim();

@@ -14,14 +14,18 @@ About five minutes. Nothing here needs a new key or a new account.
    If the developer tools show on his phone today (the gallery, the Layout readout), it is already there and nothing is to do.
    It now also opens Gemini for that account, so no other account gets it.
 2. **Deploy the scan function from main:** `firebase deploy --only functions:scanBoard`
+   If it asks for a value for ANTHROPIC_API_KEY or GH_PAT, which this function does not use: type none, Enter. Setting the real key
+   later (claude/agents/sc7/his-steps.md, step 5) replaces it. (From memory: it could not be tried here.)
    THIS STEP IS THE LOCK. Until it is done the function that is live today still answers every signed-in account: a player on an
    older copy of the app, or a call sent past the screen, still reaches Gemini. The app's change only takes the buttons away.
-3. **Ask why is NOT deployed.** Leave `askWhy` out of every deploy until SC7 (Ask why on Claude, for players who say they are 18 or
-   older) is built and he has made his account and key at Anthropic. If the Functions page of the console lists `askWhy` today,
-   delete it there (or `firebase functions:delete askWhy --region us-central1`): as it stands it asks Gemini.
+3. **Ask why has its own steps.** SC7 is built: `askWhy` asks Claude, for players who say they are 18 or older. It is deployed by
+   itself, after he has made his account and key at Anthropic: `claude/agents/sc7/his-steps.md`. If the Functions page of the console
+   lists `askWhy` today, that is the old one, which asks Gemini: SC7's deploy replaces it, or delete it there until then
+   (`firebase functions:delete askWhy --region us-central1`).
    So in the sitting's list, "deploy the functions from main" means `scanBoard` and the server review copy, not `askWhy`.
 4. **Try once, signed in as himself, on his phone:** New game > Scan with camera > a board is read and Check the board comes up.
-   In Review, the why bubble has Ask why; a question answers "Ask why is not available yet." That is right until SC7.
+   In Review, the why bubble has Ask why; after "I am 18 or older" a question answers "Ask why is not available yet." That is right
+   until SC7's steps are done.
 5. **Try once as anybody else** (signed out, or a second account): New game has no Scan with camera and no Upload a photo, and
    Review's why bubble has no Ask why.
 
