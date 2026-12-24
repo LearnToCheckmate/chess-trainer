@@ -31,7 +31,7 @@
   {
    "name": "a-second-winning-move-in-a-position-of-our-own",
    "patch": "breaks/543-a-second-winning-move-in-a-position-of-our-own.diff",
-   "why": "a position of our own with a better move than its answer: with the pawn back on h7 the queen mates on d8 at once, so the pawn fork b5 is not the move to find",
+   "why": "a position of our own with a second move as good as its answer: a bishop stands unguarded on h4 as well as the knight on d4, so Qxd4 is not the one move to find (its lead over Qxh4 is 0.8 of a pawn where 1.5 is asked)",
    "mustFailIn": [
     "the engine"
    ]

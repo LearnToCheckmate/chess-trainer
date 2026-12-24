@@ -7887,7 +7887,7 @@ const TAC_OWN=[
  {"f":"1k5r/ppp3pp/5n2/3p4/8/2R1R3/PP3PPP/1K6 b - - 0 1","s":["d4","dxc3"],"y":["Rg3"],"r":660},
  {"f":"r5k1/pp3ppp/2n5/3pp3/8/3R1N2/PPP2PPP/6K1 b - - 0 1","s":["e4","exf3"],"y":["Rb3"],"r":680},
  {"f":"r5k1/pp3ppp/8/4p3/3P4/2N1N3/PP3PPP/6K1 b - - 0 1","s":["exd4","dxe3"],"y":["Nb5"],"r":700},
- {"f":"6k1/5pp1/q1r4p/8/1P6/8/P4PPP/1R1Q2K1 w - - 0 1","s":["b5","bxc6"],"y":["Qa5"],"r":720},
+ {"f":"8/ppp1r1kp/5pp1/4P3/8/8/PPP3PP/5RK1 w - - 0 1","s":["exf6+","fxe7+"],"y":["Kf7"],"r":720},
  {"f":"r5k1/p4ppp/1p3n2/8/8/6P1/PP3PBP/3R2K1 w - - 0 1","s":["Bxa8"],"y":[],"r":600},
  {"f":"3r2k1/pp3ppp/8/8/3B4/2N5/PP3PPP/6K1 b - - 0 1","s":["Rxd4"],"y":[],"r":610},
  {"f":"3r2k1/pp3ppp/5b2/8/8/1P6/P1P2PPP/R4NK1 b - - 0 1","s":["Bxa1"],"y":[],"r":620},

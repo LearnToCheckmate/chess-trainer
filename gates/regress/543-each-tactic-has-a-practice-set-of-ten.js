@@ -166,7 +166,7 @@ const VIEW=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
   const ctl=[...document.querySelectorAll('button,[role=button]')].filter(shown);const by=(re)=>ctl.filter(e=>re.test(nm(e)));
   /* the count box of a set: the control whose words hold "N of M" or "N/M" (Tactics' own is named "Motif N of 13 ..."). `at` is the count line's own words without the down mark, `line` the one under it;
      each is read with its painted text inside the box or not (whole). A rect's own `t` is its top, so words are never kept under that name [TS11, the lead's first run in a browser]. */
-  const NM=/\d+( of |\/)\d+/;const count=ctl.filter(e=>NM.test(norm(e.textContent))&&!/^(Motif|Idea) /.test(nm(e))).sort((p,q)=>q.getBoundingClientRect().top-p.getBoundingClientRect().top)[0]||null;
+  const NM=/\d+( of |\/)\d+/;const count=ctl.filter(e=>NM.test(norm(e.textContent))&&!/^(Motif|Idea) /.test(nm(e))&&hit(e) /* what is drawn there: Home stays mounted under the screens, and its Today card counts too */).sort((p,q)=>q.getBoundingClientRect().top-p.getBoundingClientRect().top)[0]||null;
   const ink=e=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect();},inBox=(e,o)=>{const q=ink(e),z=o.getBoundingClientRect();return q.width>0&&q.left>=z.left-0.5&&q.right<=z.right+0.5&&q.top>=z.top-0.5&&q.bottom<=z.bottom+0.5;};
   const cAt=count?[count,...count.querySelectorAll('*')].find(e=>NM.test(own(e)))||null:null;
   const gq=g?g.getBoundingClientRect():null;const leaves=[...document.querySelectorAll('div,span')].filter(shown);

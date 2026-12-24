@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7801,5 +7801,5 @@
-  {"f":"r5k1/pp3ppp/2n5/3pp3/8/3R1N2/PPP2PPP/6K1 b - - 0 1","s":["e4","exf3"],"y":["Rb3"],"r":680},
-  {"f":"r5k1/pp3ppp/8/4p3/3P4/2N1N3/PP3PPP/6K1 b - - 0 1","s":["exd4","dxe3"],"y":["Nb5"],"r":700},
-- {"f":"6k1/5pp1/q1r4p/8/1P6/8/P4PPP/1R1Q2K1 w - - 0 1","s":["b5","bxc6"],"y":["Qa5"],"r":720},
-+ {"f":"6k1/5ppp/q1r5/8/1P6/8/P4PPP/1R1Q2K1 w - - 0 1","s":["b5","bxc6"],"y":["Qa5"],"r":720},
-  {"f":"r5k1/p4ppp/1p3n2/8/8/6P1/PP3PBP/3R2K1 w - - 0 1","s":["Bxa8"],"y":[],"r":600},
-  {"f":"3r2k1/pp3ppp/8/8/3B4/2N5/PP3PPP/6K1 b - - 0 1","s":["Rxd4"],"y":[],"r":610},
+@@ -7894,5 +7894,5 @@
+  {"f":"r3r1k1/pp1b1ppp/8/4N3/8/8/PP3PPP/R3R1K1 w - - 0 1","s":["Nxd7"],"y":[],"r":640},
+  {"f":"5rk1/ppp2ppp/3b4/3n4/8/2B2N2/PP3PPP/3R2K1 w - - 0 1","s":["Rxd5"],"y":[],"r":660},
+- {"f":"3q2k1/ppp2pp1/7p/8/3N4/8/PPP2PPP/R5K1 b - - 0 1","s":["Qxd4"],"y":[],"r":680},
++ {"f":"3q2k1/ppp2pp1/7p/8/3N3B/8/PPP2PPP/R5K1 b - - 0 1","s":["Qxd4"],"y":[],"r":680},
+  {"f":"5r1k/ppq1N1pp/8/8/8/3QR3/PP3PPP/6K1 w - - 0 1","s":["Qxh7+","Rh3#"],"y":["Kxh7"],"r":700,"n":2},
+  {"f":"7k/pp2q1pp/8/6N1/8/7P/PP3PP1/3R2K1 w - - 0 1","s":["Rd8+","Nf7+","Nxd8"],"y":["Qxd8","Kg8"],"r":760},
