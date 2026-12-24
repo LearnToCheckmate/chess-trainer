@@ -205,7 +205,7 @@ async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wr
       if(r.head!==st.head||r.words!==ask0||!sameSets(r.groups,kinds(g0))||!new RegExp('^Lesson '+l+' of 10 ?\u25be$').test(r.navTxt||'')||r.title!=='First steps')W.up.push(id+': "'+r.head+'" / "'+String(r.words).slice(0,50)+'" / '+r.groups.length+' kinds of piece for '+kinds(g0).length+' / "'+r.navTxt+'"');
       if(o.pic&&j===0)await o.pic('lesson-'+l+'-step-1');
       for(const k of ['fs-back','fs-menu','fs-hint','fs-show','fs-flip','fs-prev','fs-count-box','fs-next','fs-bubble-close']){W.btnN++;const q=r.btns[k];if(!q||q.h<44-0.05||q.w<44-0.05||!q.met||q.l<ins[2]-0.5||q.r>r.vw-ins[3]+0.5||q.t<ins[0]-0.5||q.b>r.vh-ins[1]+0.5)W.btn.push(id+' '+k+' '+(q?q.w+'x'+q.h+(q.met?'':' not under a finger'):'absent'));}
-      if(st.k==='play'){if(o.play)await o.play(b,st,d,id,W,{see,tap,press});else W.stopped=id+': a step to play on, and this gate has no player';if(W.stopped)break;}
+      if(st.k==='play'){if(o.play)await o.play(b,st,d,id,W,{see,tap,press},!!o.all);else W.stopped=id+': a step to play on, and this gate has no player';if(W.stopped)break;}
       else{
       // ── the eye: what is right lights up, and nothing else ──
       const mine0=['sq'].includes(st.k)?[own(st,d,0)[0]]:['line','men','reach','can','tell'].includes(st.k)?own(st,d,0):null;
@@ -266,6 +266,40 @@ async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wr
     if(l<o.to)await press('fs-go',500);}
   }catch(e){W.stopped=String(e&&e.message||e).split('\n')[0];}
   W.board=b0;return W;}
+/* THE STEPS WHERE HE PLAYS ON (lesson 10): a king and a queen against the app's own king, to checkmate. Every move is chosen here from the gates' own table of the ending
+   (gates/lone-king-table.js, worked out apart from the app's), never from the page: a queen put where the king takes it and a move that leaves the king no move are made on purpose
+   and must be refused with their lines and taken back; a move that wins more slowly than the quickest must be kept; after every kept move the king's answer is read off the board,
+   must be legal and hold out as long as any answer could, and the bubble's count must be the table's. o.all: the stalemate is steered to as well (some moves longer). */
+const KT=require('../lone-king-table');
+async function play(b,st,d,id,W,h3,all){const {see,tap}=h3;let g=game(st.fen),n=0;const say=(x)=>W.play.push(id+': '+x);
+  const STALE='Stalemate: Black has no move left, and it is not check. That is only a draw. Leave the king a square.',HANG='The black king takes your queen there.';
+  let r=null;for(let k=0;k<30;k++){r=await READ(b);if(/^Checkmate can come in \d+ moves?$/.test(r.count||''))break;await b.settle(300);}
+  const far=()=>{const v=KT.keep(g.board,'w');return v==null?null:'Checkmate can come in '+((v+1)/2)+(v>1?' moves':' move');};
+  W.playN++;if(r.count!==far())say('as it opens the bubble says "'+r.count+'", the table "'+far()+'"');
+  // the eye lights a quickest move
+  await tapCt(b,'fs-show',150);r=await READ(b);{const a=r.lit.find(s=>{const p=at(g,s);return p&&p.c==='w';}),t=r.lit.find(s=>s!==a),mv=a&&t?from(g,a).find(m=>SQ(m.tr,m.tc)===t):null;const best=Math.min(...legal(g).map(m=>{const h=E.makeMove(g,m);if(E.getStatus(h)==='checkmate')return 0;const v=KT.keep(h.board,'b');return v==null?999:v;}));
+    const mine=mv?(()=>{const h=E.makeMove(g,mv);if(E.getStatus(h)==='checkmate')return 0;const v=KT.keep(h.board,'b');return v==null?999:v;})():null;W.eyeN++;if(!mv||mine!==best)W.eye.push(id+': the eye lights '+r.lit.join(' ')+', which is not a quickest move by the table');}
+  await tapCt(b,'fs-show',120);
+  const opts=()=>legal(g).map(m=>{const h=E.makeMove(g,m),s=E.getStatus(h);return {m,h,s,keep:s==='checkmate'?0:s==='stalemate'?null:KT.keep(h.board,'b'),stale:s==='stalemate'?0:KT.toStalemate(h.board,'b'),hang:s!=='stalemate'&&s!=='checkmate'&&E.getLegal(h).some(x=>!!h.board[x.tr][x.tc])};});
+  const make=async(o,wait)=>{await tap(SQ(o.m.fr,o.m.fc));await tap(SQ(o.m.tr,o.m.tc),wait);};
+  const refused=async(o,line,what)=>{await make(o,300);const a=await see(id,what);W.playN++;if(a.words!==line||a.ink!=='bad')say(what+' ('+san(g,o.m)+') says "'+a.words+'"');await b.settle(1250);const c=await see(id,what+', taken back');if(!sameSets(c.groups,kinds(g)))say(what+' ('+san(g,o.m)+') is not taken back');};
+  const kept=async(o,what)=>{await make(o,850);n++;W.playN++;if(o.s==='checkmate'){g=o.h;return true;}const a=await see(id,what);const occ=[].concat(...a.groups),bk=occ.filter(s=>{const p=at(o.h,s);return !(p&&p.c==='w');})[0];
+    const mv=bk?E.getLegal(o.h).find(x=>SQ(x.tr,x.tc)===bk&&o.h.board[x.fr][x.fc].t==='k'):null;if(!mv||occ.length!==3){say(what+' ('+san(g,o.m)+'): the king\'s answer is not a legal move (pieces on '+occ.join(' ')+')'+(a.ink?', and the bubble says "'+a.words+'"':''));return null;}
+    const ng=E.makeMove(o.h,mv),v=KT.keep(ng.board,'w'),bestB=Math.max(...E.getLegal(o.h).map(x=>{const q=KT.keep(E.makeMove(o.h,x).board,'w');return q==null?999:q;}));if(v==null||v!==bestB)say(what+' ('+san(g,o.m)+'): the king answers '+bk+', mate in '+v+' half-moves, and could hold out '+bestB);
+    g=ng;if(a.count!==far())say(what+': the bubble says "'+a.count+'", the table "'+far()+'"');if(a.ink)say(what+' ('+san(white(o.h),o.m)+'): a red line after a move that still wins: "'+a.words+'"');return false;};
+  let did={hang:false,slow:false,stale:false};
+  {const o=opts().find(x=>x.hang);if(o){await refused(o,HANG,'a queen put where the king takes it');did.hang=true;}}
+  {const os=opts().filter(x=>x.keep!=null&&x.keep>0&&!x.hang),lo=Math.min(...os.map(x=>x.keep)),o=os.filter(x=>x.keep>lo).sort((p,q)=>p.keep-q.keep)[0];if(o){const e=await kept(o,'a move that wins more slowly');if(e===null)return;did.slow=true;}}
+  if(all){for(let k=0;k<14&&!did.stale;k++){const os=opts(),now=os.find(x=>x.s==='stalemate');if(now){await refused(now,STALE,'a move that leaves the king no move');did.stale=true;break;}
+      const o=os.filter(x=>x.keep!=null&&x.keep>0&&!x.hang&&x.stale!=null).sort((p,q)=>p.stale-q.stale)[0];if(!o)break;const e=await kept(o,'on the way to a stalemate');if(e===null)return;if(e)break;}
+    if(!did.stale)say('no move that leaves the king no move came up in 14 moves, so its line was not read');}
+  let mated=E.getStatus(g)==='checkmate';for(let k=0;k<30&&!mated;k++){const o=opts().filter(x=>x.keep!=null&&!x.hang).sort((p,q)=>p.keep-q.keep)[0];if(!o){say('no move keeps the mate');return;}const e=await kept(o,'the quickest move');if(e===null)return;mated=e;}
+  if(!mated){say('no checkmate in 30 moves');return;}
+  r=await see(id,'checkmate');W.goN++;W.rightN+=n;const want='\u2713 Checkmate in '+n+' moves!';if(r.count!==want)W.done.push(id+': "'+r.count+'", wanted "'+want+'"');
+  if(!did.hang)say('no move put the queen where the king takes it, so that line was not read');if(!did.slow)say('no slower winning move was there to try');
+  if(st.then){if(r.words!==st.then||!r.go||r.go.txt!=='Go on \u203a'||!r.go.met||r.go.reach<43.5)W.go.push(id+': after it "'+String(r.words).slice(0,40)+'" and '+(r.go?'"'+r.go.txt+'"':'no Go on'));await tapCt(b,'fs-go',350);}
+  else{if(r.go)W.go.push(id+': a Go on with nothing to read');await b.settle(1350);}}
+
 /* what a walk found, said as the gate's lines. o: {T, tc, tac, cell, span} */
 function sayWalk(W,o){const T=o.tc,P=o.T,n=(a)=>a.length?' - '+a.length+' wrong':'';
   L.say(!W.stopped&&W.steps===o.steps&&W.up.length===0,T+'f '+P+'every step of '+o.span+' comes up with its title, its words and its pieces, under "First steps" and "Lesson n of 10" ('+W.steps+' of '+o.steps+' steps walked'+(W.stopped?', STOPPED: '+W.stopped:'')+')'+n(W.up),W.up.slice(0,6));
@@ -277,4 +311,4 @@ function sayWalk(W,o){const T=o.tc,P=o.T,n=(a)=>a.length?' - '+a.length+' wrong'
   L.say(W.wordsN>=o.steps*4&&W.words.length===0&&W.bub.length===0&&W.off.length===0,T+'j '+P+'the words are 14 points on 18, '+(o.roomy?'all of them shown at every step':'in whole lines'+(W.scrolled?', the rest of '+W.scrolled+' readings reached by scrolling the bubble':', all shown'))+'; the bubble stays off the board, under the top row and on the screen ('+W.wordsN+' readings)'+n(W.words.concat(W.bub,W.off)),W.words.concat(W.bub,W.off).slice(0,8));
   L.say(W.btnN>=o.steps*8&&W.btn.length===0&&W.small.length===0,T+'k '+P+'no words of the page under 12 points, and Back, the menu, the bulb, the eye, Flip, Previous, the count and Next and the bubble\'s close are 44 and under a finger at every step ('+W.btnN+' read)'+n(W.btn.concat(W.small)),W.btn.concat(W.small).slice(0,8));}
 
-module.exports={E,words,rightOf,where,own,does,way,wrongTaps,node,walk,sayWalk,READ,TILE,tapSq,tapCt,discover,openCourse,tacticsBoard,kinds,sameSets,boxEq,xy,game,white,legal,from,men,king,san,at,hits,same,sorted,uniq,SQ,RC,ALL,DOC,WORTH};
+module.exports={E,words,rightOf,where,own,does,way,wrongTaps,node,walk,play,sayWalk,READ,TILE,tapSq,tapCt,discover,openCourse,tacticsBoard,kinds,sameSets,boxEq,xy,game,white,legal,from,men,king,san,at,hits,same,sorted,uniq,SQ,RC,ALL,DOC,WORTH};

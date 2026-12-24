@@ -14,7 +14,8 @@
 //  (c) back on Home the line ends in 'open' after the first and second, and in PRO after the third; its message is whole each time and the line is 44 tall upright;
 //  (d) the fourth tap opens no Coach but the Account sheet, whose first line says why and that Pro is coming (gate 439 reads its place).
 //  (e) Discover shows the tile 'Read chess notation' beside the four, whole, clear of the tab bar and of each other, 44 or more tall; upright the last of them ends within 60 of the
-//      bar and nothing scrolls, sideways all five are on one row; (f) a tap on it opens the notation page, though the Coach is shut.
+//      bar and nothing scrolls, sideways all six are on one row (six since batch 18 LS31 put First steps beside it; five until then); (f) a tap on it opens the notation page, though
+//      the Coach is shut.
 //  Signed in without Pro, the looks used: (g) the line says PRO there too.
 //  WITH PRO, the looks used before he had it, and the account answering the way the real one does (no at 0.3 s from the subscription, yes at 0.7 s from the owner's grant):
 //  (h) the line ends in 'open' in every look from the first paint on - it never flashes PRO - and the Coach opens with no free-look count.
@@ -57,8 +58,8 @@ const tapWords=async(b,src,wait)=>{const h=await b.page.evaluate(src=>{const re=
 // the Coach's own Home button: the one named Home that a finger meets
 const goHome=async b=>{const h=await b.page.evaluate(()=>{for(const x of document.querySelectorAll('button[aria-label="Home"]')){const q=x.getBoundingClientRect();if(q.width<2)continue;const at=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(at&&(at===x||x.contains(at)))return {x:q.left+q.width/2,y:q.top+q.height/2};}return null;});
   if(!h)return false;await b.page.mouse.click(h.x,h.y);await b.settle(700);return true;};
-// Discover's tiles: the four by their labels and the fifth
-const TILES=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;const NAMES=['Openings','Gambits & Traps','Endgames','Tactics & strategy','Read chess notation'];
+// Discover's tiles: the four by their labels, the fifth, and the sixth (LS31, batch 18: First steps)
+const TILES=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;const NAMES=['Openings','Gambits & Traps','Endgames','Tactics & strategy','Read chess notation','First steps'];
   const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1;};const out={tiles:[],vw:innerWidth,vh:innerHeight};
   for(const nm of NAMES){const lab=[...document.querySelectorAll('button div')].find(e=>e.children.length===0&&vis(e)&&norm(e.textContent)===nm);const t=lab&&lab.closest('button');if(!t){out.tiles.push(null);continue;}
     const q=t.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
@@ -83,12 +84,12 @@ L.run(async()=>{
       L.say(t4&&!s4.coach&&/\bthe Coach\b/.test(s4.why||'')&&/\bPro is coming\.$/.test(s4.why||''),'TC-HM10d '+T+'the fourth tap opens no Coach but the Account sheet, its first line saying why ("'+(s4.why||'no sheet')+'")',{coach:s4.coach,why:s4.why});
       await b.page.evaluate(()=>{const s=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&(e.textContent||'').trim()==='Account'&&e.getBoundingClientRect().width>1);const x=s&&s.parentElement&&s.parentElement.querySelector('button[aria-label="Close"]');if(x)x.click();});await b.settle(400);
       let ok=true;try{await b.home();await b.tile('Discover');await b.settle(1400);}catch(e){ok=false;L.note(T+'Discover: '+String(e&&e.message||e).split('\n')[0]);}
-      const d=await TILES(b);const ts=d.tiles;const five=ts.length===5&&ts.every(Boolean);const nt=ts[4];
+      const d=await TILES(b);const ts=d.tiles;const five=ts.length===6&&ts.every(Boolean);const nt=ts[4];   /* five: all of them found - six of them since LS31 */
       L.say(ok&&!!nt&&nt.onTop&&!nt.cut&&nt.h>=44&&nt.inkB<=(up&&d.bar?d.bar.t:d.vh-ins[1])+0.5&&nt.l>=ins[2]-0.5&&nt.r<=(up||!d.bar?d.vw-ins[3]:d.bar.l)+0.5,'TC-HM10e '+T+'Discover has the tile "Read chess notation", whole, 44 or more tall and clear of the tabs ('+(nt?nt.l+'..'+nt.r+' x '+nt.t+'..'+nt.b:'absent')+')',{nt,bar:d.bar});
-      const over=[];if(five)for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const p=ts[i],q=ts[j];if(Math.min(p.r,q.r)-Math.max(p.l,q.l)>0.5&&Math.min(p.b,q.b)-Math.max(p.t,q.t)>0.5)over.push(p.nm+' and '+q.nm);}
+      const over=[];if(five)for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const p=ts[i],q=ts[j];if(Math.min(p.r,q.r)-Math.max(p.l,q.l)>0.5&&Math.min(p.b,q.b)-Math.max(p.t,q.t)>0.5)over.push(p.nm+' and '+q.nm);}
       const low=five?Math.max(...ts.map(x=>x.b)):null;
       L.say(five&&over.length===0&&(up?(!!d.bar&&d.bar.t-low<=60&&low<=d.bar.t+0.5&&!d.scrolls):(new Set(ts.map(x=>Math.round(x.t))).size===1&&new Set(ts.map(x=>Math.round(x.inkT))).size===1&&!d.scrolls)),
-        'TC-HM10e '+T+(up?'the five tiles fill the page without scrolling: the lowest ends '+(d.bar&&low!=null?Math.round((d.bar.t-low)*10)/10:'?')+' above the tab bar (60 at most)':'the five tiles are on one row, their icons on one line, and the page does not scroll')+(over.length?'; overlapping: '+over.join(', '):''),{tiles:ts,bar:d.bar,scrolls:d.scrolls,over});
+        'TC-HM10e '+T+(up?'the six tiles fill the page without scrolling: the lowest ends '+(d.bar&&low!=null?Math.round((d.bar.t-low)*10)/10:'?')+' above the tab bar (60 at most)':'the six tiles are on one row, their icons on one line, and the page does not scroll')+(over.length?'; overlapping: '+over.join(', '):''),{tiles:ts,bar:d.bar,scrolls:d.scrolls,over});
       const tn=nt?await tapWords(b,'^(\\u{1F524} )?Read chess notation\\b',900):false;const note=await b.page.evaluate(()=>[...document.querySelectorAll('div')].some(e=>e.children.length===0&&/^Every square has a name, and every move is written down\.$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1));
       L.say(tn&&note,'TC-HM10f '+T+'a tap on it opens the notation page, though the Coach is shut',{tn,note});
       L.say(b.errs.length===0,'TC-HM10i '+T+'zero app errors',b.errs.slice(0,3));await b.close(); }
