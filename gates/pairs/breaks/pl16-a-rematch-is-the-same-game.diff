@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 57f2263a..47a40566 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9829,5 +9829,5 @@ function AppMain(){
+      PL16 (jobs/four-faults-of-online-play-beside-another-game-2026-12-23): a match found while he is elsewhere is told by the same card, whichever side he has and with or without a clock
+      (onNew: that game's id). And a rematch keeps its game's id, so the key counts it (onlineRatedKey): after Later its first moves came without a word. */
+-  const [onLater,setOnLater]=useState(''),[onNew,setOnNew]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,_onKey=onlineGame?onlineRatedKey(onlineGame)+':'+_onN:'';
++  const [onLater,setOnLater]=useState(''),[onNew,setOnNew]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,_onKey=onlineGame?onlineGame.id+':'+_onN:'';
+   const _onFront=mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup,_onMine=(_onN%2===0)===(myColor==='w');
+   const _onAway=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!myColor&&!_onFront,_onLive=_onAway&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr';

@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5291,3 +5291,3 @@
+ const gradeRank=(l)=>GRADE_LADDER.findIndex(g=>g[0]===l);
+-const revWorse=(was,now)=>{const a=gradeRank(was),b=gradeRank(now);return a>=0&&b>=0&&b>a;};   // lower on the ladder; a grade that is not on it (Forced) is neither better nor worse
++const revWorse=(was,now)=>{const a=gradeRank(was),b=gradeRank(now);return a>=0&&b>=0&&b>a&&false;};   // lower on the ladder; a grade that is not on it (Forced) is neither better nor worse
+ /* A: what each move was graded on before the look past the end, B: with it; was: the grades before; gradeB(k): move k's grade on B. The move it changes and the one after are read */

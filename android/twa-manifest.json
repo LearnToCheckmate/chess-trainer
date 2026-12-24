@@ -1,0 +1,67 @@
+{
+  "packageId": "com.example.app",
+  "host": "learntocheckmate.github.io",
+  "name": "Chess Trainer",
+  "launcherName": "Chess",
+  "display": "standalone",
+  "themeColor": "#0E1626",
+  "themeColorDark": "#0E1626",
+  "navigationColor": "#0E1626",
+  "navigationColorDark": "#0E1626",
+  "navigationDividerColor": "#0E1626",
+  "navigationDividerColorDark": "#0E1626",
+  "backgroundColor": "#0E1626",
+  "enableNotifications": false,
+  "startUrl": "/chess-trainer/",
+  "iconUrl": "https://learntocheckmate.github.io/chess-trainer/icon-512.png",
+  "maskableIconUrl": "https://learntocheckmate.github.io/chess-trainer/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionCode": 1,
+  "appVersion": "1",
+  "shortcuts": [
+    {
+      "name": "Play a game",
+      "shortName": "Play",
+      "url": "https://learntocheckmate.github.io/chess-trainer/?open=play",
+      "chosenMonochromeIconUrl": "https://learntocheckmate.github.io/chess-trainer/android/shortcut-icons/play.png"
+    },
+    {
+      "name": "Solve puzzles",
+      "shortName": "Puzzles",
+      "url": "https://learntocheckmate.github.io/chess-trainer/?open=puzzles",
+      "chosenMonochromeIconUrl": "https://learntocheckmate.github.io/chess-trainer/android/shortcut-icons/puzzles.png"
+    },
+    {
+      "name": "Review a game",
+      "shortName": "Review",
+      "url": "https://learntocheckmate.github.io/chess-trainer/?open=review",
+      "chosenMonochromeIconUrl": "https://learntocheckmate.github.io/chess-trainer/android/shortcut-icons/review.png"
+    },
+    {
+      "name": "Openings and endgames",
+      "shortName": "Discover",
+      "url": "https://learntocheckmate.github.io/chess-trainer/?open=discover",
+      "chosenMonochromeIconUrl": "https://learntocheckmate.github.io/chess-trainer/android/shortcut-icons/discover.png"
+    }
+  ],
+  "generatorApp": "unknown",
+  "webManifestUrl": "https://learntocheckmate.github.io/chess-trainer/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://learntocheckmate.github.io/chess-trainer/",
+  "minSdkVersion": 24,
+  "orientation": "any",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

@@ -1,0 +1,11 @@
+diff --git a/ios/shell/shell.js b/ios/shell/shell.js
+index f63d397d..2f9f4c37 100644
+--- a/ios/shell/shell.js
++++ b/ios/shell/shell.js
+@@ -50,5 +50,5 @@
+ 
+   document.addEventListener('click',function(e){if(e.defaultPrevented||(sheet&&sheet.box.contains(e.target)))return;var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a||a.hasAttribute('download'))return;
+-    var h=a.getAttribute('href'),o=outside(h),p=o?null:ownPage(h);if(o){e.preventDefault();go(o);}else if(p){e.preventDefault();page(p);}},true);
++    var h=a.getAttribute('href'),o=outside(h),p=o?null:ownPage(h);if(o||p)a.target='_blank';},true);
+   var open0=window.open;
+   window.open=function(u){var o=u?outside(u):null,p=u&&!o?ownPage(u):null;if(o){go(o);return null;}if(p){page(p);return null;}return open0?open0.apply(window,arguments):null;};
