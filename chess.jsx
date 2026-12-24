@@ -7651,6 +7651,7 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="tactics-idea"]>*,'+U+'[data-ct="tactics-strat-text"]>*{flex:0 0 auto}',
   ct('tactics-head')+'{order:2;margin:7px 0 0!important;font-size:14px}',
   U+'[data-ct="tactics-head"]>span:empty{display:none}',
+  U+':is([data-ct="tactics-board"],[data-ct="fs-board"]) img{transform:scale(1.06)}',
   /* a player's bar: the name in the middle of the bar, the pieces taken beside it on the same line, so a capture never moves the name */
   U+'[data-pcol="1"]{display:flex;align-items:center;gap:12px}',
   U+'[data-pcol="1"]>div:first-child{flex:0 1 auto}',
@@ -7661,14 +7662,20 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="tabbar"] button{gap:0!important}',
   ct('tab-label')+'{font-size:14px!important;line-height:16px!important}',
   /* what he reads in a game and in a lesson's folded note */
-  ct('lesson-note-line')+'{font-size:17px!important}',
+  ct('lesson-note-line','play-opening')+'{font-size:17px!important}',
+  U+'[data-ct="moves-panel"] .scroll>div{font-size:17px!important}',
+  /* a game: its row of buttons 4 in from the board's edges, as every row; an online game's too */
+  U+'[data-ct="online-actions"]>button,'+U+'[data-ct="online-over-actions"]>button{min-height:'+R+'!important}',
+  U+'[data-ct="play-toolbar"]>div:not([data-ct]){font-size:13px!important}',
+  ct('play-toolbar')+'{padding-left:'+PAD_GUT+'px;padding-right:'+PAD_GUT+'px;box-sizing:border-box}',
   /* a lesson: its bubble as wide as the board's rows, its moves line readable */
   ct('lesson-bubble-move')+'{font-size:20px!important}',
   U+'[data-ct="lesson-moves-line"]>div{font-size:17px!important}',
   /* Review: the buttons 4 in from the board's edges, as every row */
   ct('rev-toolbar')+'{padding-left:'+PAD_GUT+'px!important;padding-right:'+PAD_GUT+'px!important}',
   U+'[data-ct="rev-grade-sheet"] button[data-ct="rev-playout"],'+U+'[data-ct="rev-grade-sheet"] button[data-ct="rev-best"],'+U+'[data-ct="rev-grade-sheet"] button[data-ct="rev-ask-open"]{padding:0 16px!important}',
-  /* the white bubble: its head and its words */
+  /* the white bubble: as wide as the rows; its head and its words */
+  U+'[data-mvb="up"]{left:'+PAD_GUT+'px!important;right:'+PAD_GUT+'px!important}',
   U+'[data-mvb="up"] [data-ct$="-head"]{font-size:20px!important;line-height:26px!important}',
   U+'[data-mvb="up"] .ct-bubscroll{font-size:18px!important;line-height:25px!important}',
 ].join('\n');})();
@@ -7680,7 +7687,8 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
    does not is never made to. Where the room allows less than a sixth more (data-pgs), its 12 point words are set at 13, so no word is under 14 on the glass.
    WHO GROWS is found, not listed: the one child of a full-screen layer that has a width of its own (every sheet, the coach, Alerts, Friends, Achievements, New game,
    Welcome), so a new sheet follows the rule from its first day; and the boxes that carry data-pg (the lists on the page itself, a review's summary, a lesson's More sheet).
-   Home and Discover have their own (homeFit, discRowH) and Puzzles' journey is always this large. A list on the page never grows back while it is open (a section he opens or shuts
+   Home and Discover have their own (homeFit, discRowH) and Puzzles' journey is always this large. A page that
+   scrolls keeps whole, in its first view, the part that names itself data-pgfold. A list on the page never grows back while it is open (a section he opens or shuts
    does not change the size of its words). PadGrow is on the page only while padUp is true, so a phone holds none of it. Gate 592, US-R407.
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 const PG_W=680,PG_Z=1.5,PG_ZG=1.6,PG_COL=Math.floor(PG_W/PG_Z);
@@ -7707,7 +7715,9 @@ function PadGrow({vw,vh,safeT,safeB}){
       return {W,h,room,cap,mh:cs.maxHeight,over:over||e.scrollHeight>e.clientHeight+1||(cap>0&&h>=cap-1)};};
     const fit=(e,had)=>{off(e);if(!e.isConnected)return;const r=read(e);if(!(r.W>=200&&r.h>0)){return;}
       let z=Math.min(e.getAttribute('data-ct')==='setup-sheet'?PG_ZG:PG_Z,PG_W/r.W,(vw-24)/r.W);if(had)z=Math.min(z,had);
-      if(!r.over)z=Math.min(z,r.room/r.h*0.99);z=Math.floor(z*1000)/1000;
+      if(!r.over)z=Math.min(z,r.room/r.h*0.99);
+      else{const fo=e.querySelector('[data-pgfold]');if(fo){const need=fo.getBoundingClientRect().bottom-e.getBoundingClientRect().top;if(need>0&&need<=r.room)z=Math.min(z,r.room/need*0.99);}}   /* a page that scrolls keeps in its first view the part that names itself (a review's table of grades) */
+      z=Math.floor(z*1000)/1000;
       const cap=(q)=>r.cap?(r.cap/q)+'px':(/%$/.test(r.mh)?r.mh:'none');
       for(let i=0;i<4&&z>1.02;i++){put(e,z,cap(z));if(r.over||e.offsetHeight*z<=r.room+0.5)break;z=Math.floor(z*Math.min(0.99,r.room/(e.offsetHeight*z))*1000)/1000;off(e);}   /* a line that wraps at the new size makes it a line taller: once more, a little smaller */
       if(!(z>1.02))off(e);S.seen.set(e,{z:z>1.02?z:1,h:e.offsetHeight});};
@@ -7754,6 +7764,8 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   ct('pz-prev-word','pz-next-word','drill-prev-word','drill-next-word')+','+U+'[data-ct="lesson-count-row"]>button>span:only-of-type{font-size:var(--psw,13.5px)!important}',
   ct('pz-count-txt','drill-count-txt','lesson-count-txt','tactics-count-txt','fs-count-txt')+'{font-size:16px!important;line-height:19px!important}',
   ct('pz-count-tier','drill-count-kind','tactics-name')+','+U+'[data-ct="lesson-count"]>span:last-child{font-size:13px!important;line-height:16px!important}',
+  /* the trainers' pieces: as on every board, a square drawn 1.06 (a transform, so the squares do not grow) */
+  U+':is([data-ct="tactics-board"],[data-ct="fs-board"]) img{transform:scale(1.06)}',
   /* what he reads */
   U+'[data-pzgoal="1"]{font-size:18px!important;line-height:1.3!important}',
   U+'[data-ct="pz-chips"]>span{font-size:14px!important}',
@@ -9002,7 +9014,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   },[tab,mi,si,upH,belowH,cap,sel,solved,shown,leg,land,_bar,foldTick,tfs]);
   /* LY33 (#557, batch 18 B13; the same job, A6-10): A PIECE IS SIZED FROM ITS SQUARE ON EVERY BOARD LARGER THAN A PHONE'S. The 37 limit made it a third of the square on an
      iPad (37 in 102.5) and on a computer. On a phone, whose board is 440 at most (55 a square), it stays the 37 it was: his answer changes nothing there. */
-  const psz=(padU||(land&&padSidePage()))?Math.round(cap/8*1.06) /* LY37 (and LY39, sideways): on an upright iPad the pieces are the size they have on every other board (a square, drawn 1.06) */:cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
+  const psz=(padU||(land&&padSidePage()))?Math.floor(cap/8) /* LY37 (and LY39, sideways): on an iPad the pieces are the size they have on every other board: a square, drawn 1.06 (PAD_UP_CSS, PAD_SIDE_CSS), so the square itself does not grow */:cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
   const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
   useEffect(()=>{
     if(!demo)return;
@@ -9482,7 +9494,7 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
       const n=pageBoard(u.getBoundingClientRect().top+(root?root.scrollTop:0),window.innerHeight-(safeB||0),Math.floor(window.innerWidth));setPb(p=>(p.cap===n.cap&&p.up===n.up)?p:n);};
     fit();let on=true,r2=0;const r1=requestAnimationFrame(()=>{if(on)fit();r2=requestAnimationFrame(()=>{if(on)fit();});});window.addEventListener('resize',fit);
     return()=>{on=false;cancelAnimationFrame(r1);cancelAnimationFrame(r2);window.removeEventListener('resize',fit);};},[land,safeB]);
-  const cap=land?LB:pb.cap,sz=cap/8,psz=(land?padSidePage():padPage())?Math.round(sz*1.06) /* LY37, LY39 */:cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
+  const cap=land?LB:pb.cap,sz=cap/8,psz=(land?padSidePage():padPage())?Math.floor(sz) /* LY37, LY39 */:cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
   const N=FSTEPS.length,g=S.g||fsGame('8/8/8/8/8/8/8/8');
   const cell=(r,c)=>{const s=rc2sq(r,c),lt=(r+c)%2===0,p=g.board[r][c],hit=S.found.includes(s),wrong=msg&&msg.s===s,ls=S.last&&S.last.includes(s),star=st&&st.k==='go'&&st.to===s&&!p;
     const bg=wrong?'#e05a52':hit?'#52b788':sel===s?'#d8b24a':lt?light:dark;
@@ -18474,7 +18486,7 @@ function AppMain(){
            'none due today', the words Review's card has for the same thing (DR10). */
         const _tyWt=_tyE.length?(()=>{const d=dayNo(Date.now()),w=new Set(myMistakes.filter(c=>againState(c,d)==='wait').map(_mkTypeOf));return _tyE.filter(t=>w.has(t));})():[];
         const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Calm move'};
-        return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:padUp?('0 0 '+_rh+'px'):('0 1 '+_rh+'px'),minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
+        return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:padUp?0 /* LY37: over the card, so the card rests on the board */:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:padUp?('0 0 '+_rh+'px'):('0 1 '+_rh+'px'),minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
           {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practice one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:5,overflowX:'auto',overflowY:'hidden',padding:'0 4px',boxSizing:'border-box',scrollbarWidth:'none',...(_pzSayOn?{visibility:'hidden'}:null) /* batch 18 LY26: the bubble stands on the board's edge, where this row is, so the row is not drawn behind it (its chips showed at the bubble's sides); its room stays, and it is back when the bubble closes */}}>
             {['all',...MISTAKE_TYPES.filter(t=>drillTypeN[t]>0)].map(t=>{const n=drillTypeN[t]||0;const on=t==='all'?!drillType:drillType===t;return(
               <button key={t} type="button" data-ct="pz-type" data-type={t} data-n={n} aria-pressed={on?'true':'false'} aria-label={_tyL[t]+': '+n+' card'+(n===1?'':'s')} onClick={()=>{if(!on)pickDrillType(t==='all'?null:t);}}
@@ -20866,7 +20878,7 @@ function AppMain(){
                 <div style={{...SEC_LABEL,marginTop:1}}>{d.moves>0?'Accuracy':'Not scored'}</div>{/* #547 item (108): a side with NO graded move (all book, or never moved) has no accuracy - it printed 99.5 */}
                 {_hr&&<div style={{marginTop:5,display:'flex',alignItems:'baseline',justifyContent:'center',gap:4}}><span data-ct={'rev-rating-'+sk} style={{fontSize:'clamp(15px,4.2vw,19px)',color:'var(--ac2)',fontWeight:900,lineHeight:1}}>{_hr}</span><span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.58)',fontWeight:700,letterSpacing:.3,textTransform:'uppercase'}}>rating</span></div>}
               </div>);};return(
-            <div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.16)',borderRadius:16,padding:'14px 14px',boxShadow:SHADOW_BOX}}>
+            <div data-pgfold={padUp?'1':undefined} style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.16)',borderRadius:16,padding:'14px 14px',boxShadow:SHADOW_BOX}}>
               <div style={{display:'flex',alignItems:'stretch',gap:8}}>{colHead(ORD[0],SN[ORD[0]],ORD[0]==='w'?W:B)}<div style={{width:1,background:'rgba(255,255,255,.14)'}}/>{colHead(ORD[1],SN[ORD[1]],ORD[1]==='w'?W:B)}</div>
               <div style={{marginTop:13,borderTop:'1px solid rgba(255,255,255,.1)',paddingTop:10,display:'flex',flexDirection:'column',gap:6}}>
                 <div data-ct="grade-head" style={{display:'grid',gridTemplateColumns:'1fr 56px 56px' /* #547 item (139): was 1fr 48px 48px over rows of 1fr 56px 56px, so 'White' sat 12px right of its digits and ran into the Black column */,gap:8,fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.6)',fontWeight:800}}><span></span><span style={{textAlign:'center'}}>{SN[ORD[0]]}</span><span style={{textAlign:'center'}}>{SN[ORD[1]]}</span></div>
@@ -22489,7 +22501,7 @@ function AppMain(){
         const og=onlineGame;
         const _ogLive=!!onlineGame&&(onlineGame.status==='active'||!!onlineGame.result);   /* #550 FMT-B-02: game over gets the live game's tight panel too */   /* #550 BSA-P-01: a live game's panel is tight, so the board gets the height */
         const _onS=padSide&&landOn&&_ogLive,_onI=_onUp||_onS;   /* batch 18 LY39: on an iPad held sideways and a computer the live game has the phone's icons, one row under his bar */
-         const card={width:boardPx,maxWidth:_edge?'100vw':'98vw',marginTop:_ogLive?4:10,...(_onUp?{order:2,flexShrink:0,marginBottom:SAFE_B_EXTRA}:null) /* batch 17 ON1: at the foot, after the spare (play-foot), as the other games' button row */,background:'rgba(110,168,254,.08)',border:'1px solid rgba(110,168,254,.28)',borderRadius:14,padding:_ogLive?'8px 10px':'14px 15px',display:'flex',flexDirection:'column',gap:_ogLive?6:10,alignItems:'stretch',...((_onUp&&playFit.tight)?{marginTop:0,padding:'0',border:'none',background:'none',gap:4}:null) /* batch 17 ON1: on a short phone, the step that closes the gaps also drops the card's frame round the one button row (22px), as the other games' rows */,...(_onS?{display:'contents'}:null)};
+         const card={width:boardPx,maxWidth:_edge?'100vw':'98vw',marginTop:_ogLive?4:10,...(_onUp?{order:2,flexShrink:0,marginBottom:SAFE_B_EXTRA}:null) /* batch 17 ON1: at the foot, after the spare (play-foot), as the other games' button row */,background:'rgba(110,168,254,.08)',border:'1px solid rgba(110,168,254,.28)',borderRadius:14,padding:_ogLive?'8px 10px':'14px 15px',display:'flex',flexDirection:'column',gap:_ogLive?6:10,alignItems:'stretch',...((_onUp&&(playFit.tight||padUp))?{marginTop:0,padding:padUp?('0 '+PAD_GUT+'px') /* LY37: no frame round the one row of buttons, 4 in from the board's edges as every row */:'0',border:'none',background:'none',gap:4}:null) /* batch 17 ON1: on a short phone, the step that closes the gaps also drops the card's frame round the one button row (22px), as the other games' rows */,...(_onS?{display:'contents'}:null)};
         const lbl=SEC_LABEL;   /* #550 cg6 FMT-B-08: the lobby's labels are the one section label (they were 14/700/0.5) */
         const _off=!netOn&&<NetOff k="online"/>;   /* WB12 */
         if(!cloudUser)return(<div style={card}>
@@ -23173,7 +23185,7 @@ function AppMain(){
       </div>);})()}
 
       {/* ── Learn controls ── */}
-      {mode==='learn'&&(<div data-pg={(padUp&&openIdx===null&&learnGroup!==null&&!trPage)?'flow':undefined} style={{marginTop:(!wide&&trPage)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?_npW(boardPx):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:(padUp&&learnGroup===null)?vp.w-24/* LY38: Discover's page is as wide as the screen; its parts are drawn larger in it */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
+      {mode==='learn'&&(<div data-pg={(padUp&&openIdx===null&&learnGroup!==null&&!trPage)?'flow':undefined} style={{marginTop:(!wide&&trPage)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?(padUp?vp.w /* LY37: as wide as every board, so the card and the rows are too */:_npW(boardPx)):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:(padUp&&learnGroup===null)?vp.w-24/* LY38: Discover's page is as wide as the screen; its parts are drawn larger in it */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
         {openIdx!==null?(
           (()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;
             const nav=(on)=>({...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),opacity:on?1:.35,cursor:on?'pointer':'default'});
