@@ -4529,24 +4529,27 @@ function takeSlip(rv,i,uc){const a=rv.analysis[i],pl=rv.plies[i],pos=rv.position
     wd:a.wdrop||0,e0:sg*a.evalBefore,e1:sg*a.evalAfter,rep,reply:rep?takeSan(post,rep):'',line0:first?takeSan(post,first):'',left:W2,best:a.bestMove?takeSan(pos,a.bestMove):'',T:(r.w==='W5'&&F&&F.threat)||null};}
 /* one side's slips, each with the part of the game it was made in */
 const takeSlips=(rv,side,uc)=>{const P=revParts(rv);return (rv.analysis||[]).map((a,i)=>{if(revMover(rv,i)!==side)return null;const s=takeSlip(rv,i,uc);if(s)s.part=P[i];return s;}).filter(Boolean);};
-/* what a line wins for `me`, by name, counted capture by capture with like for like crossed out: 'your queen', 'a rook for a knight', 'a knight and a pawn'; '' when it is nothing, or too
-   long to say. gave0: what the move played took before the line began */
-function takeWonTxt(caps,n,me,gave0,poss){const got=[],gave=(gave0||[]).slice();for(const x of caps||[])if(x.k<n)(x.side===me?got:gave).push(x.t);
-  for(const same of [(a,b)=>a===b,(a,b)=>/^[bn]$/.test(a)&&/^[bn]$/.test(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
-  const w=(ts)=>ts.reduce((s,t)=>s+(SEEVAL[t]||0),0),v=w(got)-w(gave);if(!got.length||v<1)return {v,t:''};
-  if(gave.length)return {v,t:(got.length<=2&&gave.length<=2)?(_matWords(got)+' for '+_matWords(gave)):''};
-  return {v,one:got.length===1?got[0]:'',t:(got.length===1&&got[0]!=='p')?(poss+' '+RT_PW[got[0]]):(got.length<=3&&new Set(got).size<=2)?_matWords(got):''};}
-/* what the slip lost along the engine's line after it: {t, v, k} - in words, in pawns, and the half move of the line that takes it (0: their very next move) - or null. The reply may be quiet
-   (a fork takes on its second move), the same allowance rtLostQ makes. A review with no engine lines (graded by the built-in engine, or kept from before the sheet) is read off the board: the
-   piece their reply takes, where nothing can take back for it */
-function takeLost(s,V){const F=s.F,took=s.mv.epCap?{t:'p'}:s.pos.board[s.mv.tr][s.mv.tc];if(s.mv.promo)return null;
-  if(!F){const q=s.left&&s.rep&&rc2sq(s.rep.tr,s.rep.tc)===s.left?s.post.board[s.rep.tr][s.rep.tc]:null,v=q&&q.c===s.side?SEEVAL[q.t]||0:0,net=v-(took?SEEVAL[took.t]||0:0);return v&&net>=1&&seeSq(s.post,s.rep.tr,s.rep.tc,s.Ot)===v?{t:took?(_matWords([q.t])+' for '+_matWords([took.t])):(V.P(s.side)+' '+RT_PW[q.t]),v:net,k:0}:null;}
-  if(!F.after||!F.after.line)return null;try{const ld=F.lost>=1?0:1,L=ld?fxLine(s.post,F.after.line.ucis,16,1):F.after.line,at={};for(const x of L.caps)at[x.k]=x;
-    const whole=Math.min(L.net,fxSure(s.post,F.after.line.ucis,ld).low)-F.moveGain;if(whole<1)return null;   // what is still lost at the end of the line, as RV81 counts it: 18...Bxb2 'lost a rook for a pawn' to a bishop that is taken two moves later
-    let net=-F.moveGain,best=null;const to=(u)=>String(u||'').slice(2,4),say=(n)=>takeWonTxt(L.caps,n,s.Ot,took?[took.t]:[],V.P(s.side)),t0=at[0]&&!(at[1]&&to(L.ucis[1])===to(L.ucis[0]))?say(1).t:'';   // t0: what their very next move takes, when it is not taken back
-    for(let k=0;k<Math.min(L.sans.length,9);k++){const x=at[k];if(!x)continue;net+=(x.side===s.Ot?1:-1)*(SEEVAL[x.t]||0);if(net<1||at[k+1])continue;
-      const w=say(k+1);if(w.t&&w.v<=whole+(w.one==='q'?2:1)&&(!best||w.v>best.v+1))best={t:w.t,v:w.v,k:w.t===t0?0:k};}   // a queen lost is a queen lost, whatever two pawns do later
-    return best;}catch(e){return null;}}
+/* what two sides took, like for like crossed out (a bishop and a knight are alike): [won, given], as letters; and by name: 'your queen', 'a rook for a knight', 'a knight and a pawn'. A queen with a
+   pawn or two beside it is the queen (RV81's rule). '' when it is nothing, or too long to say. poss: whose the pieces won were */
+function takeCross(got,gave){got=got.slice();gave=gave.slice();for(const same of [(a,b)=>a===b,(a,b)=>/^[bn]$/.test(a)&&/^[bn]$/.test(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}return [got,gave];}
+const takeSum=(ts)=>ts.reduce((s,t)=>s+(SEEVAL[t]||0),0);
+function takeNames(got,gave,poss){if(takeSum(got)-takeSum(gave)<1)return '';if(gave.length)return (got.length<=2&&gave.length<=2)?(_matWords(got)+' for '+_matWords(gave)):'';
+  if(got.filter(t=>t==='q').length===1&&takeSum(got)<=11)return poss+' queen';return (got.length===1&&got[0]!=='p')?(poss+' '+RT_PW[got[0]]):(got.length<=3&&new Set(got).size<=2)?_matWords(got):'';}
+/* WHAT AN ENGINE LINE WINS for `me`, by name, at the half move where it is won: {t, v, k} - the words ('' when they are too long), the pawns it is worth, and that half move (0: the line's first) -
+   or null when it wins nothing. Held to the end of the line, as RV81 counts it (fxSure): what is named is still won there, in pawns and piece by piece - 18...Bxb2 'lost a rook for a pawn' to a
+   bishop that is taken three moves later. got0, gave0: what the move before the line took, for and against */
+function takeLine(g,ucis,lead,me,got0,gave0,poss){const L=fxLine(g,ucis,16,lead),Z=fxLine(g,L.ucis.slice(0,fxSure(g,ucis,lead).all),16,'end'),sg=g.turn===me?1:-1,base=takeSum(got0)-takeSum(gave0),whole=Math.min(sg*L.net,sg*Z.net)+base;if(!(whole>=1))return null;
+  const part=(X,n)=>{const a=got0.slice(),b=gave0.slice();for(const x of X.caps)if(x.k<n)(x.side===me?a:b).push(x.t);return takeCross(a,b);},at={};for(const x of L.caps)at[x.k]=x;
+  const [zg,zv]=part(Z,99),big=(ts)=>ts.filter(t=>t!=='p').map(t=>t==='b'?'n':t),within=(a,b)=>{b=b.slice();return a.every(t=>{const i=b.indexOf(t);return i>=0&&b.splice(i,1);});};
+  const back=!!at[1]&&L.ucis[1].slice(2,4)===L.ucis[0].slice(2,4),t0=at[0]&&!back?takeNames(...part(L,1),poss):'';   // t0: what the line's first move takes, when it is not taken back
+  let best=null;for(let k=got0.length?-1:0;k<Math.min(L.sans.length,9);k++){if((k>=0&&!at[k])||at[k+1])continue;const [got,gave]=part(L,k+1),v=takeSum(got)-takeSum(gave),t=takeNames(got,gave,poss);
+    if(t&&v<=whole+(got.includes('q')&&!gave.length?2:1)&&within(big(got),big(zg))&&within(big(zv),big(gave))&&(!best||v>best.v+1))best={t,v,k:t===t0?0:k};}
+  return best||{t:'',v:whole,k:0};}
+/* what the slip lost: that, of the engine's line after it. The reply may be quiet (a fork takes on its second move), the same allowance rtLostQ makes. A review with no engine lines (graded by the
+   built-in engine, or kept from before the sheet) is read off the board: the piece its sentence says can be taken, where their reply takes it and nothing takes back */
+function takeLost(s,V){const F=s.F,took=s.mv.epCap?{t:'p'}:s.pos.board[s.mv.tr][s.mv.tc],my=V.P(s.side);if(s.mv.promo)return null;
+  if(!F){const q=s.left&&s.rep&&rc2sq(s.rep.tr,s.rep.tc)===s.left?s.post.board[s.rep.tr][s.rep.tc]:null,v=q&&q.c===s.side?SEEVAL[q.t]||0:0,net=v-(took?SEEVAL[took.t]||0:0);return v&&net>=1&&seeSq(s.post,s.rep.tr,s.rep.tc,s.Ot)===v?{t:takeNames([q.t],took?[took.t]:[],my),v:net,k:0}:null;}
+  try{const r=F.after&&F.after.line?takeLine(s.post,F.after.line.ucis,F.lost>=1?0:1,s.Ot,[],took?[took.t]:[],my):null;return r&&r.t?r:null;}catch(e){return null;}}
 /* 1 THE MOVE AND WHAT IT COST, in its forms, the fullest first. The reasons stand in the order the review's own sentence has them (the rung), then what the engine's line shows, then where the
    move left that side, in words */
 function takeCost(s,V){const F=s.F,W=s.side==='w',no=(n)=>W?(n+'.'):(n+'...'),nm=no(s.n)+takeSan(s.pos,s.mv)+' ',RN=s.reply?(W?('...'+s.reply):((s.n+1)+'.'+s.reply)):'',BN=s.best?(no(s.n)+s.best):'',say=(...f)=>f.filter(Boolean).map(x=>nm+x+'.');
@@ -4557,8 +4560,8 @@ function takeCost(s,V){const F=s.F,W=s.side==='w',no=(n)=>W?(n+'.'):(n+'...'),nm
   // a mate, or a capture, that this side had
   const bm=s.a.bestMove,hm=F&&F.best&&F.best.mate&&F.best.mate.side===s.side?F.best.mate.n:0,big=s.e0-s.e1;
   const missed=()=>{if(!BN)return null;if(hm)return hm===1?say('missed '+BN+' mate'):say('missed '+mates(hm)+': '+BN,'missed '+mates(hm));
-    const tk=s.pos.board[bm.tr][bm.tc],bl=F&&F.best&&F.best.line,g=bl?takeWonTxt(bl.caps,9,s.side,[],their):null,v=bl?fxSure(s.pos,bl.ucis,0).low:tk?(SEEVAL[tk.t]||0)-seeSq(makeMove(s.pos,bm),bm.tr,bm.tc,s.Ot):0;if(!(v>=1))return null;
-    const what=(tk&&tk.t!=='p'&&v>=(SEEVAL[tk.t]||0)-1)?(their+' '+RT_PW[tk.t]):(g&&g.t&&Math.abs(g.v-v)<=1)?g.t:'';return what?say('missed '+BN+', winning '+what,'missed '+BN):s.w==='W3'?say('missed '+BN):null;};
+    const tk=bm.epCap?{t:'p'}:s.pos.board[bm.tr][bm.tc],bl=F&&F.best&&F.best.line;let r=null;if(bl)try{r=takeLine(s.pos,bl.ucis,0,s.side,[],[],their);}catch(e){}else if(tk){const v=(SEEVAL[tk.t]||0)-seeSq(makeMove(s.pos,bm),bm.tr,bm.tc,s.Ot);r=v>=1?{v,t:v===(SEEVAL[tk.t]||0)?takeNames([tk.t],[],their):''}:null;}if(!r)return null;
+    return r.t?say('missed '+BN+', winning '+r.t,'missed '+BN):s.w==='W3'?say('missed '+BN):null;};
   if(s.w==='W3'){const t=missed();if(t)return t;}
   // what the move lost
   const L=takeLost(s,V),by=F&&s.line0?(W?('...'+s.line0):((s.n+1)+'.'+s.line0)):RN;if(L&&!(L.v<=1&&big>=3))return say(by&&('lost '+L.t+(L.k===0?' to ':' after ')+by),'lost '+L.t);   // the line it is read from begins with this move
@@ -4581,7 +4584,7 @@ function takeBest(rv,uc,V){try{const an=rv.analysis||[],N=an.length,bk=(rv.summa
     const lab=(i)=>effLabel(an[i].cls,i,bk)||'',nm=(i)=>{const w=revMover(rv,i)==='w',n=revNo(rv,i);return (w?(n+'.'):(n+'...'))+takeSan(rv.positions[i],rv.plies[i].move);};
     const from=(hi,lo)=>{let k=-1;for(let i=N-1;i>=0;i--){const e=an[i]&&an[i].evalAfter;if(typeof e!=='number'||s*e<lo)break;if(revMover(rv,i)===uc&&s*e>=hi)k=i;}const out=[];if(k>=0)for(let i=k;i<N;i++)if(revMover(rv,i)===uc&&!TOUGH_GRADES.test(lab(i)))out.push(i);return out;};
     const own=from(3,1.5);if(own.length){const br=own.find(i=>lab(i)==='Brilliant'),i=br===undefined?own[0]:br,F=an[i].fx,post=rv.positions[i+1],mv=rv.plies[i].move;if(getStatus(post)==='checkmate')return nm(i)+' was mate.';
-      const m=F&&F.after.mate&&F.after.mate.side===uc?F.after.mate.n:0,c0=mv.epCap?{t:'p'}:rv.positions[i].board[mv.tr][mv.tc],w=F&&F.after.line?takeWonTxt((c0?[{k:-1,side:uc,t:c0.t}]:[]).concat(F.after.line.caps),99,uc,[],V.P(Ot)):null,b=br===undefined?'':', a brilliant move,';
+      const m=F&&F.after.mate&&F.after.mate.side===uc?F.after.mate.n:0,c0=mv.epCap?{t:'p'}:rv.positions[i].board[mv.tr][mv.tc],w=F&&F.after.line?takeLine(post,F.after.line.ucis,0,uc,c0?[c0.t]:[],[],V.P(Ot)):null,b=br===undefined?'':', a brilliant move,';
       return takePick(m?[nm(i)+b+(m===1?' forced mate on the next move.':m<=FX_MATE_SAY_MAX?(' forced mate in '+fxN(m)+'.'):' forced mate.'),nm(i)+' forced mate.']:[w&&w.t&&w.v>=2?(nm(i)+b+' won '+w.t+' and the game.'):'',nm(i)+b+' won the game.',nm(i)+' won the game.']);}
     const last=an[N-1];if(revMover(rv,N-1)===Ot&&TOUGH_GRADES.test(lab(N-1))&&s*last.evalAfter>=3)return 'Their '+nm(N-1)+' gave you the game.';
     const on=from(1.5,0.5);return on.length?(nm(on[0])+' put you ahead for good.'):'';}catch(e){return '';}}
