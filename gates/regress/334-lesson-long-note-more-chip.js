@@ -52,7 +52,7 @@ L.run(async()=>{let scrolledAtSe=0;
     }
     try{for(let k=0;k<40;k++){const back=b.page.locator('button[aria-label="Back a move"]:visible').first();if(!(await back.count()))break;const dis=await back.isDisabled().catch(()=>true);if(dis)break;await back.click();await b.settle(120);}
       await b.settle(600);r0=await read(b);}catch(e){L.note(gk+' '+nm+' ply 0: '+String(e).slice(0,140));}
-    const same=!!r0&&!!r1&&!!r0.board&&!!r1.board&&/^Press Play/.test(r0.txt)&&Math.abs(r0.board.t-r1.board.t)<0.6&&Math.abs(r0.board.l-r1.board.l)<0.6&&Math.abs(r0.board.w-r1.board.w)<0.6;
+    const same=!!r0&&!!r1&&!!r0.board&&!!r1.board&&/^Tap the round play button/.test(r0.txt)&&Math.abs(r0.board.t-r1.board.t)<0.6&&Math.abs(r0.board.l-r1.board.l)<0.6&&Math.abs(r0.board.w-r1.board.w)<0.6;
     L.say(same,T.replace('ln ','ln-e ')+' the board keeps its size and top: '+(r1&&r1.board?r1.board.w+' at '+r1.board.l+','+r1.board.t:'-')+' against ply 0 '+(r0&&r0.board?r0.board.w+' at '+r0.board.l+','+r0.board.t:'-'));
     L.say(b.errs.length===0,T.replace('ln ','ln-f ')+' zero app errors',b.errs.slice(0,2));await b.close();}
   L.say(scrolledAtSe>=1,'TC-R555ln-a se all three: DENOMINATOR at 320x568 '+scrolledAtSe+' of the three notes still scroll, so the chip lines ran (B3 measured two: Back-Rank Mate and King\'s Gambit)');

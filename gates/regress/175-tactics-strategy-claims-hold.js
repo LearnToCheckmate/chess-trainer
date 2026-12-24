@@ -425,11 +425,11 @@ L.run(async()=>{
       // a tap that is no legal move
       let ill=null;const lg=legal(p);for(let r=0;r<8&&!ill;r++)for(let c=0;c<8&&!ill;c++){const q=p.board[r][c];if(!q||q.c!=='w')continue;for(let R=0;R<8&&!ill;R++)for(let C=0;C<8&&!ill;C++){const t=p.board[R][C];if(t&&t.c==='w')continue;if(!lg.some(m=>m.fr===r&&m.fc===c&&m.tr===R&&m.tc===C))ill=[sqn(r,c),sqn(R,C)];}}
       await click(b,ill[0]);await click(b,ill[1]);s=await readTac(b);
-      L.say(typeof row.miss==='string'&&s.wrong==='Not legal. '+row.miss&&s.wrongIn===true,g+'TC-R246a '+nm+': a tap that is no legal move ('+ill[0]+' to '+ill[1]+') says so, with the card\'s own line, inside its box',{shown:s.wrong,inBox:s.wrongIn});
+      L.say(typeof row.miss==='string'&&s.wrong==='That piece cannot move there. '+row.miss&&s.wrongIn===true,g+'TC-R246a '+nm+': a tap that is no legal move ('+ill[0]+' to '+ill[1]+') says so, with the card\'s own line, inside its box',{shown:s.wrong,inBox:s.wrongIn});
       {moreBad.length=0;sliverBad.length=0;moreCheck('the tap that is no legal move',s);
         L.say(moreBad.length===0&&sliverBad.length===0,g+'TC-R298 '+nm+': on the tap that is no legal move the whole line is in the bubble too, and no sliver shows in the card box',moreBad.concat(sliverBad).slice(0,3));}
       {const [ir,ic]=rc(ill[0]),[jr,jc]=rc(ill[1]);const F=(()=>{try{return hasFn?E.tacWrongLine(row,p,ir,ic,jr,jc):null;}catch(e){return 'THREW '+(e&&e.message||e);}})();
-        L.say(hasFn&&typeof row.miss==='string'&&F==='Not legal. '+row.miss,g+'TC-R246f '+nm+': the shipped tacWrongLine, in node, answers the same tap that is no legal move with "Not legal. <the card\'s line>"',F);
+        L.say(hasFn&&typeof row.miss==='string'&&F==='That piece cannot move there. '+row.miss,g+'TC-R246f '+nm+': the shipped tacWrongLine, in node, answers the same tap that is no legal move with "That piece cannot move there. <the card\'s line>"',F);
         L.say(hasFn&&s.wrong===F,g+'TC-R246g '+nm+': the line on screen for that tap is exactly what the shipped function returns',{shown:s.wrong,fn:F});}
       // TC-R246b: the claims, each against the position
       const x={p,key,a:mk(p,key),row};const claims=TCL[row.motif]||[];

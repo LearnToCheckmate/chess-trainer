@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7751c0c..1be7500 100644
+index 9708bec..2b8ec78 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14164,3 +14164,3 @@ function AppMain(){
+@@ -15225,3 +15225,3 @@ function AppMain(){
          const _said=(typeof m==='string'&&/\s/.test(m.trim())&&/[.!?]$/.test(m.trim())&&m.length<=200)?m.trim():'';
--        setScanMsg(ctOffline()?'You are offline. '+NET_NEEDS.scan+'.':_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Set the position up by hand.'   /* #550 TXT-13: no message tells a player about the server setup */:_said?_said:'Could not read the board right now. Please try again.');
-+        setScanMsg(ctOffline()?'You are offline. '+NET_NEEDS.scan+'.':_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Set the position up by hand.'   /* #550 TXT-13: no message tells a player about the server setup */:'Could not read the board right now. Please try again.');
+-        setScanMsg(ctOffline()?'You are offline. '+NET_NEEDS.scan+'.':_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Please try again later.'   /* #550 TXT-13: no message tells a player about the server setup */:_said?_said:'Could not read the board right now. Please try again.');
++        setScanMsg(ctOffline()?'You are offline. '+NET_NEEDS.scan+'.':_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Please try again later.'   /* #550 TXT-13: no message tells a player about the server setup */:'Could not read the board right now. Please try again.');
        }

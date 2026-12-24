@@ -1,0 +1,41 @@
+{
+ "job": "the-answers-for-both-stores-forms-2026-12-23",
+ "about": "batch 18 #557 B15, WB9: the answers for Google Play's and the App Store's forms name what makes them true and it holds, every kind of data on both stores' lists has one answer, the answers and the privacy page agree both ways, both stores get the same answer, what needs Kunal's word is one line each at the top, what he pastes leads to a page of ours, and a reviewer can see every part that needs an account in a picture (TC-WB9a..k, store/forms/check.js, run by gate 522). In the app, signed out at kunal761, the four things the reviewers' notes offer work with the game from the notes, and what needs an account asks for it (TC-WB9l, s). The pages at kunal761 and se: whole, contrast, taps of 44, Copy, pictures, no page error (TC-WB9m..r). NOT covered: whether the forms still ask these questions on the day he fills them in; the ten lines that are his to say.",
+ "gate": "gates/regress/522-the-store-answers-and-texts-are-true.js",
+ "env": { "CT_G522_ONLY": "table,pages,notes", "CT_G522_GEOS": "kunal761,se" },
+ "checks": [
+  "^TC-WB9[a-s] "
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "the-table", "match": "^TC-WB9[a-k] " },
+  { "name": "the-pages", "match": "^TC-WB9[m-r] (kunal761|se) " },
+  { "name": "the-notes", "match": "^TC-WB9([ls] |r the notes)" }
+ ],
+ "breaks": [
+  {
+   "name": "an-answer-the-privacy-page-denies",
+   "patch": "breaks/522-an-answer-the-privacy-page-denies.diff",
+   "why": "the form for Google says no rough location is collected, while the privacy page says it is kept for Play nearby and Apple is told yes",
+   "mustFailIn": ["the-table"]
+  },
+  {
+   "name": "a-part-that-needs-an-account-is-not-shown",
+   "patch": "breaks/522-a-part-that-needs-an-account-is-not-shown.diff",
+   "why": "the reviewers' page has no part on Play nearby, so a reviewer who does not sign in never sees it",
+   "mustFailIn": ["the-table", "the-pages"]
+  },
+  {
+   "name": "copy-takes-the-question",
+   "patch": "breaks/522-copy-takes-the-question.diff",
+   "why": "the Copy button puts the question on the clipboard and not the answer",
+   "mustFailIn": ["the-pages"]
+  },
+  {
+   "name": "friends-opens-with-no-question",
+   "patch": "breaks/522-friends-opens-with-no-question.diff",
+   "why": "Friends, Play nearby and Tournaments open signed out with no word that an account is needed, while the notes say it is asked for",
+   "mustFailIn": ["the-notes"]
+  }
+ ]
+}

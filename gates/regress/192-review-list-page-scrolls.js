@@ -64,8 +64,8 @@ function read(){
   if(imp===root)imp=null;
   const nb=[...document.querySelectorAll('input')].find(e=>(e.placeholder==='Player name'||e.getAttribute('aria-label')==='Filter by player name')&&e.getBoundingClientRect().width>0);
   const line=nb?nb.parentElement:null;
-  const cnt=[...document.querySelectorAll('span')].find(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\d+ (loaded|of \d+)$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);
-  const title=[...document.querySelectorAll('textarea')].find(e=>/^Paste a PGN( here)?$/.test(e.placeholder||'')&&e.getBoundingClientRect().width>0);   /* the PGN box, near the top at every size (a sideways phone has no 'Game review' row) */
+  const cnt=[...document.querySelectorAll('span')].find(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\d+ (games?|of \d+)$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);
+  const title=[...document.querySelectorAll('textarea')].find(e=>/^Paste a game$/.test(e.placeholder||'')&&e.getBoundingClientRect().width>0);   /* the PGN box, near the top at every size (a sideways phone has no 'Game review' row) */
   const more=[...document.querySelectorAll('button')].find(e=>e.getAttribute('data-ct')==='glist-more'||/^Show \d+ more|more games/i.test((e.innerText||'').trim()));
   const chip=document.querySelector('[data-ct="gf-bril"]');
   const last=rows[rows.length-1];
@@ -89,7 +89,7 @@ L.run(async()=>{
      L.say(fr.length>10&&last>=200,gn+' TC-R437 DENOMINATOR '+fr.length+' frames read after the tap and the page ends with '+last+' rows drawn (the first page of 465)',{frames:fr.length,last});
      L.say(first>0&&first<=50,gn+' TC-R437 the first frame with games draws at most 50 rows ('+first+'), the rest of the page following ('+[...new Set(fr)].slice(0,8).join(' -> ')+')',{first});
      L.say(last===200&&more,gn+' TC-R437 the whole first page (200 rows) is drawn within 3 s, with Show more games below it ('+last+', more '+more+')');}
-    L.say(ok&&!!m.box&&m.rows>0&&m.cnt==='465 loaded',gn+' TC-R310 DENOMINATOR the Review list is up with its games box and '+m.rows+' game rows, the count reading "'+m.cnt+'"',{rows:m.rows,cnt:m.cnt,box:!!m.box});
+    L.say(ok&&!!m.box&&m.rows>0&&m.cnt==='465 games',gn+' TC-R310 DENOMINATOR the Review list is up with its games box and '+m.rows+' game rows, the count reading "'+m.cnt+'"',{rows:m.rows,cnt:m.cnt,box:!!m.box});
     const boxFlat=(x)=>!!x.box&&x.box.oy==='visible'&&x.box.mh==='none'&&x.box.sh<=x.box.ch+1;
     L.say(boxFlat(m)&&m.scrollers.length===1&&m.scrollers[0]==='root'&&m.root.sh>m.root.ch+m.vh,gn+' TC-R311 one scroller: the page (#root '+m.root.sh+' in '+m.root.ch+') is the only thing that scrolls ('+m.scrollers.join(', ')+'), and the games box is not one (overflow-y '+(m.box&&m.box.oy)+', max-height '+(m.box&&m.box.mh)+', '+(m.box&&m.box.sh)+' in '+(m.box&&m.box.ch)+')',{scrollers:m.scrollers,root:m.root,box:m.box});
     L.say(!!m.imp&&!!m.line&&!m.lineInImp&&m.line.t>=m.imp.b-0.5&&m.line.t-m.imp.b<=24,gn+' TC-R312 Your games right under Import: its line starts at '+(m.line&&m.line.t)+', '+(m.imp&&m.line?(m.line.t-m.imp.b).toFixed(1):'-')+'px under the Import box ('+(m.imp&&m.imp.b)+'), outside it ('+!m.lineInImp+')',{imp:m.imp,line:m.line});

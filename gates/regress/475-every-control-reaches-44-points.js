@@ -4,7 +4,7 @@
 // WHY [batch 18 #557 B8, LY31; jobs/every-control-reaches-44-points-2026-12-23, his answer B on question 267; the app audit's A1-10, A2-08, A2-11, A3-10, A5-10 and A7-13;
 // US-R286]: his rule is that every control takes a tap over 44 points. These did not: on an iPad Home's Look and feel button (30 tall) and coach line (40); the Strength slider
 // (16); in a Coach mode game each move of the moves row (16); in Review held sideways and on an iPad the move's name and the 'why' pill beside it (23 and 27); in a lesson the
-// lines under 'How does White reply?' (33) and the Learned card's Keep going (35); on the four legal pages Back to app (26) and the links at the foot (23). With them the small
+// lines under 'How does White reply?' (33; 'Other ways this can go' since batch 18 LS37) and the Learned card's Keep going (35); on the four legal pages Back to app (26) and the links at the foot (23). With them the small
 // buttons of Friends, Play nearby and Tournaments (25 to 40), which only a signed-in player sees.
 //
 // WHAT "REACH" IS HERE: from the middle of the drawn control outwards, half a point at a time, as long as the topmost thing under the point is the control itself - the box a
@@ -25,7 +25,7 @@
 //  TC-LY34a..c THE STRIP OF MOVES in Review, on an iPad both ways round, sideways and on his phone: how far over and under a move a tap still puts THAT move on the board (44 or more),
 //           and a press of the mouse at both edges of a 44 tall box on the moves beside the current one. LY34 was filed from this gate's own list, which knew only the move's box and
 //           said 36 on an iPad and 42 sideways; the strip's two clear bands (#555, gate 325) hand a tap on to the move, and a finger has 47 and 53. The app did not change.
-//  TC-LY31f A LESSON'S MORE SHEET: each line under 'How does White reply?', and none covers another's.
+//  TC-LY31f A LESSON'S MORE SHEET: each line under 'Other ways this can go', and none covers another's.
 //  TC-LY31g TACTICS AND STRATEGY: the two tabs, on both tabs (28 drawn; the line holds what they reach).
 //  TC-LY31h THE LEARNED CARD: Keep going.
 //  TC-LY31i THE FOUR LEGAL PAGES: Back to app and every link at the foot, none covering another's.
@@ -51,7 +51,7 @@ const BOARD_WAS={
   // his phone and 320x568: read by the whole gate on the combined tree 33ed3208 (bundle 5bce47720adb), 23 Dec 2026
   kunal761:{'a Coach mode game':[0,226,375],'Review at 7.Qb3':[0,225.5,375],'the Italian Game':[0,225.9,375],Tactics:[0,226,375]},
   se:{'a Coach mode game':[0,125,320],'Review at 7.Qb3':[0,58,320],'the Italian Game':[0,144.1,320],Tactics:[0,138,320] /* RE-KEYED batch 18 LY33's red (B13, Thu 24 Dec 2026; gate 493 TC-LY33e and i): 132 until Tactics gave up the 6 points its fit kept over a tab bar that is no longer drawn; its board stands where Puzzles' does at this size, 138 (trial d5f5acdcce2e) */},
-  w812h375:{'a Coach mode game':[50,0,375],'Review at 7.Qb3':[50,0,375],'the Italian Game':[50,0,375],Tactics:[47,0,375]},
+  w812h375:{'a Coach mode game':[50,0,375],'Review at 7.Qb3':[50,0,375],'the Italian Game':[50,0,375],Tactics:[50,0,375] /* RE-KEYED batch 18 TS11 (B14, 24 Dec 2026; gate 543 TC-TS11q): 47 until Tactics' board stood 3 inside the left strip as the other three do */},
   'w812h375 with the graph switched off':{'a Coach mode game':[50,0,375]},
   w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,78,820],'the Italian Game':[0,225.9,820],Tactics:[0,226,820]},
   w1180h820:{'Review at 7.Qb3':[3,0,820]}};   // this one read at b8-pz19 6d0141a0, bundle d970bc6b2d95

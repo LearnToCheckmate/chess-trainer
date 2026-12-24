@@ -52,7 +52,7 @@ L.run(async()=>{
       L.say(t.length===4&&!!g&&!!tac&&g.txt===NAME&&(up?g.lines===1:g.lines<=tac.lines)&&!g.cut&&g.fs>=12&&g.l>=g.tile.l-0.5&&g.r<=g.tile.r+0.5&&g.b<=g.tile.b+0.5,'TC-LS21d '+T+'Discover\'s tile reads "'+(g&&g.txt)+'", on '+(g&&g.lines)+' line(s), '+(g&&g.fs)+' points, whole inside its tile ('+(g&&(g.l+' to '+g.r+' in '+g.tile.l+' to '+g.tile.r))+')',g);
       L.say(t.length===4&&t.every(x=>x.tile&&Math.abs(x.tile.w-t[0].tile.w)<=0.5&&Math.abs(x.tile.h-t[0].tile.h)<=0.5),'TC-LS21d '+T+'and the four tiles keep one size ('+t.map(x=>x.tile&&(x.tile.w+'x'+x.tile.h)).join(', ')+')',t.map(x=>x.txt));
       await D.openLesson(b,'Gambits',/^Marshall Gambit/).catch(e=>L.note(T+'Marshall: '+String(e).slice(0,160)));
-      if(await b.page.locator('button',{hasText:/^Got it/}).count())await D.startDemoPaused(b);const c=await count(b);
+      if(await b.page.locator('button',{hasText:/^Watch the moves/}).count())await D.startDemoPaused(b);const c=await count(b);
       if(up){await D.fwd(b,17);await b.settle(600);const m=await note(b);if(process.env.CT_SHOTS)await b.shot('557-ls21-marshall-9-Bd6-'+geo);L.say(/Bd6/.test(m.move||'')&&/Black cannot castle short\b/.test(m.text||'')&&!/O-O-O|long|queenside/i.test(m.text||''),'TC-LS21g '+T+'at 9.Bd6 the note says Black cannot castle short ("'+m.move+'": "'+m.text+'")',m);}
       await D.states.discover(b);await b.tapText(/^Gambits( & Traps)?$/,{wait:600});const h=await seen(b,/^Gambits( & Traps)?$/);
       L.say(h.length>0&&h.every(x=>x===NAME)&&new RegExp('^Lesson \\d+ of \\d+ '+NAME+'$').test(c||''),'TC-LS21e '+T+'the page it opens is titled "'+h.join('", "')+'" and a lesson in it counts "'+c+'"',{h,c});

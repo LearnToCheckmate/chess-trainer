@@ -71,7 +71,7 @@ L.run(async()=>{
     try{await tap('gf-toggle');}catch(e){L.note(tag+' gf-toggle: '+String(e).slice(0,120));}
     const r1=await read();
     const want7=['gf-res-win','gf-res-draw','gf-res-loss','gf-tc-bullet','gf-tc-blitz','gf-tc-rapid','gf-tc-daily'];
-    L.say(ok&&!!r0&&r0.n===9&&r0.count==='9 loaded'&&want7.every(ct=>r1.chips.some(c=>c.ct===ct&&c.h>=44&&!c.on)),tag+': TC-R348 PRECONDITION nine rows and "9 loaded"; the panel carries the seven new chips, each 44px or taller and off',{r0:r0&&{n:r0.n,count:r0.count},chips:r1.chips});
+    L.say(ok&&!!r0&&r0.n===9&&r0.count==='9 games'&&want7.every(ct=>r1.chips.some(c=>c.ct===ct&&c.h>=44&&!c.on)),tag+': TC-R348 PRECONDITION nine rows and "9 games"; the panel carries the seven new chips, each 44px or taller and off',{r0:r0&&{n:r0.n,count:r0.count},chips:r1.chips});
     // one case: press chips (and a name), read, then un-press them so the next case starts from nothing
     const kase=async(id,cts,nm,want,label)=>{let err=null;try{for(const ct of cts)await tap(ct);if(nm)await name(nm);}catch(e){err=String(e).slice(0,140);}
       const r=await read();const wn=want?want.split(',').length:0;
@@ -95,7 +95,7 @@ L.run(async()=>{
     // Clear clears the new chips: three on, then Clear
     let cerr=null;try{await tap('gf-res-draw');await tap('gf-tc-rapid');await tap('gf-tc-blitz');await tap('gf-clear');}catch(e){cerr=String(e).slice(0,140);}
     const rc=await read();
-    L.say(!cerr&&rc.n===9&&rc.count==='9 loaded'&&rc.chips.length===7&&rc.chips.every(c=>!c.on),tag+': TC-R350 Clear clears the Result and Time control chips too: nine rows, "9 loaded", no new chip pressed (got '+rc.n+', "'+rc.count+'")',{cerr,chips:rc.chips});
+    L.say(!cerr&&rc.n===9&&rc.count==='9 games'&&rc.chips.length===7&&rc.chips.every(c=>!c.on),tag+': TC-R350 Clear clears the Result and Time control chips too: nine rows, "9 games", no new chip pressed (got '+rc.n+', "'+rc.count+'")',{cerr,chips:rc.chips});
     L.say(b.errs.length===0,tag+': TC-R350 zero app errors',b.errs.slice(0,3));
     await b.close();
   }

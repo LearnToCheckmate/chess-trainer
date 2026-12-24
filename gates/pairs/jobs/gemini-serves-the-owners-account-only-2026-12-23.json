@@ -3,10 +3,14 @@
  "about": "batch 18 #557 B15, SC4 (his answers 281 A and 292 A of 23 Dec 2026): Photo to board and Ask why reach Google's Gemini from the owner's account and from no other. Gate 569 reads the two functions' own handlers in Node with stand-ins for the two Firebase packages and the network (who is refused, before what, and that the owner is answered); the privacy page's sentences; the app in the player's view at 375x761 signed out, as a player and as the owner (New game against all three opponents, Review's why bubble at two moves, one photo and one question through doubles of the cloud call); and New game without the scan card at 375x761, 320x568, 812x375 sideways with his insets and 1280x800. The owner is the account whose own document carries dev exactly true. NOT COVERED: Google's runtime and the deployed function (the Functions emulator is not in the build container; he deploys it at the console sitting and tries it once), the camera and the phone's own file sheet, what Google keeps, and his look at New game without the card.",
  "gate": "gates/regress/569-gemini-serves-the-owners-account-only.js",
  "checks": [
-  "TC-SC4[a-g] "
+  "TC-SC4[a-i] "
  ],
  "build": "auto",
  "situations": [
+  {
+   "name": "the count's reader",
+   "match": "^TC-SC4h "
+  },
   {
    "name": "the functions",
    "match": "^TC-SC4[ab] "
@@ -45,6 +49,17 @@
    "name": "any-signed-in-player-gets-the-scan-buttons",
    "patch": "breaks/569-any-signed-in-player-gets-the-scan-buttons.diff",
    "why": "New game draws the scan card for anybody who is signed in, so a player has both buttons again and meets the function's refusal",
+   "mustFailIn": [
+    "his phone",
+    "320x568",
+    "sideways",
+    "a computer"
+   ]
+  },
+  {
+   "name": "the-scan-card-runs-off-the-side",
+   "patch": "breaks/569-the-scan-card-runs-off-the-side.diff",
+   "why": "the owner's scan card is as wide as the screen less 8 inside a sheet that starts 12 in, so Upload a photo ends 4 past the screen's side at every size and the sheet can be dragged sideways",
    "mustFailIn": [
     "his phone",
     "320x568",

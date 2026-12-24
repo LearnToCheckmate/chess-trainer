@@ -196,7 +196,7 @@ L.run(async()=>{
           // #547 item (189) added Pass & Play's 'Agree a draw' to the LIVE sheet, which a finished game rightly drops too - the full
           // suite measured 'dropped: resign + Agree a draw' and went red. The set is now: resign exactly once, plus at most the other
           // live-only control. A finished sheet that kept resign still reds, which is the defect this line exists for.
-          L.say(gone.filter(function(t){return RES63.test(t);}).length===1&&gone.every(function(t){return RES63.test(t)||/^(?:\S+\s+)?Agree a draw$/i.test(t);}),
+          L.say(gone.filter(function(t){return RES63.test(t);}).length===1&&gone.every(function(t){return RES63.test(t)||/^(?:\S+\s+)?Agree to a draw$/i.test(t);}),
             G+k.id+'10 THE DEFECT, as a SET DIFFERENCE so a rename cannot make it pass: the finished sheet drops the resign control and nothing else but the other live-only control, Agree a draw (#547 (189)). On the shipped #436 it drops NOTHING, because stepping back resurrected it, and resign() returns immediately on getStatus(game) - a second enabled-but-inert control',{live:liveL.join(' | '),over:overL.join(' | '),dropped:gone});
           // 11 FLIP IS ABSENT AT GAME OVER, AND THAT IS KUNAL'S DECISION RATHER THAN THIS BUILD'S OPINION.
           // #437 first ADDED Flip to this sheet, because antagonist B measured that fixing the row above removed
@@ -373,10 +373,10 @@ L.run(async()=>{
       no opening name; RESULT63 adds the result card's words. F11a is the PRESENCE the absence is taken against: at the terminal ply the slot
       DOES carry the strength note (portrait, the card up) or the result (sideways, the rail head). */
    if(arrived&&stepped){
-     const STRENGTH63=/Strength (?:now|stays) ~\d+ Elo/i, RESULT63=/Checkmate|Stalemate|Time!|\bwins?\b|drawn|\bDraw\b|Resign/i;
+     const STRENGTH63=/ is now \d{3,4}, a little (?:easier|harder)$| stays at \d{3,4}$/, RESULT63=/Checkmate|Stalemate|Time!|\bwins?\b|drawn|\bDraw\b|Resign/i;
      // BOTH WAYS (the negated-regex register's rule for a pattern bound to a name): every wording the app can print here must match, and
      // the opening names the slot falls back to must not - chess.jsx setEloMsg's three forms and gameResult's five heads, against openings.
-     const MUST63=['\u25b2 Strength now ~850 Elo','\u25bc Strength now ~790 Elo','Draw: strength stays ~800 Elo','Checkmate! \u00b7 Qxf7 is mate. You win! \ud83c\udf89','Resigned \u00b7 Black wins','Draw \u00b7 repetition','Time! \u00b7 White wins','Stalemate \u00b7 drawn'],
+     const MUST63=['\u25b2 Pip is now 850, a little harder','\u25bc Pip is now 790, a little easier','Draw: Pip stays at 800','Checkmate! \u00b7 Qxf7 is mate. You win! \ud83c\udf89','Resigned \u00b7 Black wins','Draw \u00b7 repetition','Time! \u00b7 White wins','Stalemate \u00b7 drawn'],
        NOT63=['','Italian Game','Two Knights Defense','King\'s Pawn Game','Sicilian Defense: Najdorf Variation','Queen\'s Gambit Declined'];
      const miss63=MUST63.filter(t=>!(STRENGTH63.test(t)||RESULT63.test(t))), over63=NOT63.filter(t=>STRENGTH63.test(t)||RESULT63.test(t));
      L.say(miss63.length===0&&over63.length===0,G+'F11c the two patterns F11 negates match every strength and result wording ('+MUST63.length+') and no opening name ('+NOT63.length+')',{miss63,over63});

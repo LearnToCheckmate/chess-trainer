@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7751c0c..d63f2bf 100644
+index a7fa9b5..af741e2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -954,3 +954,3 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
- const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_evalunder','ct_graphsize','ct_coachstyle' /* batch 18 AC10: the eval bar's place, the graph's size and the Coach look are the device's own too (gate 473). AC13: the opponent he chose (ct_bot) is not: it goes with his strength (ct_elo), or New game offered the next player Viktor, master strength, at 800 */,'ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
+@@ -1005,3 +1005,3 @@ const KEEP_HIS=['ct_theme','ct_skin','ct_sound','ct_pieceSet','ct_hideEval','ct_
+ const CT_WIPE_KEEP=new Set([...KEEP_PHONE,...KEEP_HIS]);
 -const ctWipeKeep=(k)=>CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migrated$/.test(k);
 +const ctWipeKeep=(k)=>k!=='ct_owner'||CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migrated$/.test(k);
- function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;if((k.indexOf('ct_')===0&&!ctWipeKeep(k))||k==='chesstrainer.progress.v1'||STORE_ASIDE.test(k)/* HM12: what was set aside is his data too */)out.push(k);}}catch(e){}return out;}
+ // AC20: what the last player left here, {name: text}, written by the clearing. leftHere: is this still what he left? A value the next player has set himself has a change time (t), or, for the

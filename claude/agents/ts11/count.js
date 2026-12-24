@@ -1,0 +1,6 @@
+const WT='/home/user/chess-trainer/.claude/worktrees/agent-a252f52c1e75f7be1/gates/pairs/.work/b14ts';const E=require(WT+'/gates/engine-extract.js');const T=require('./tactic-rules.js');const fs=require('fs');
+const src=fs.readFileSync(E.SRC_PATH,'utf8').split('\n');const i=src.findIndex(l=>l.startsWith('const PUZZLES=[')),j=src.findIndex(l=>l.startsWith('const PZ=PZ_CUR.concat('));const PZ=Function(src.slice(i,j+1).join('\n')+';return PZ;')();
+const rows=PZ.map(p=>{const w=T.walk(E,p);const o={id:p.id,r:p.rating,m:p.motif,n:p.sol.length,fen:p.fen,sol:p.sol,reply:p.reply,t:{}};if(!w){o.bad=1;return o;}for(const n of T.ORDER){const s=T.show(n,w);if(s)o.t[n]=s;}return o;});
+fs.writeFileSync(__dirname+'/rows.json',JSON.stringify(rows));
+console.log('puzzles',rows.length,'not walked',rows.filter(r=>r.bad).map(r=>r.id).join(' '));
+for(const n of T.ORDER){const a=rows.filter(r=>r.t[n]);const by={};for(const r of a)by[r.m]=(by[r.m]||0)+1;const k0=a.filter(r=>r.t[n].k===0);console.log(n.padEnd(18),'any move',String(a.length).padStart(3),' first move',String(k0.length).padStart(3),' first move and two of his',k0.filter(r=>r.n<=2).length,' labels',JSON.stringify(Object.entries(by).sort((x,y)=>y[1]-x[1]).slice(0,7)));}

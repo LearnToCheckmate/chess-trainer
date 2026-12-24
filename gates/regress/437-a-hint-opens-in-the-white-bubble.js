@@ -124,7 +124,7 @@ const APP=process.env.CT_APP||require('path').join(__dirname,'..','..','app.js')
 const ROWS=[...fs.readFileSync(APP,'utf8').matchAll(/\{motif:("(?:[^"\\]|\\.)*"),level:"[^"]*",fen:("[^"]*"),from:("[^"]*"),to:("[^"]*"),san:"[^"]*",idea:("(?:[^"\\]|\\.)*"),hint:("(?:[^"\\]|\\.)*")/g)].map(m=>({motif:JSON.parse(m[1]),fen:JSON.parse(m[2]),from:JSON.parse(m[3]),to:JSON.parse(m[4]),idea:JSON.parse(m[5]),hint:JSON.parse(m[6])}));
 /* a wrong try: the key piece to an empty square that is not the key square (legal or not: the app has a line for both) */
 const wrongSq=(row)=>{const occ={};row.fen.split(' ')[0].split('/').forEach((rk,i)=>{let f=0;for(const c of rk){if(/\d/.test(c)){f+=+c;continue;}occ['abcdefgh'[f]+(8-i)]=c;f++;}});return ['a3','c3','a4','h3','c4','h4','a2'].find(s=>!occ[s]&&s!==row.to);};
-const TACWRONG='^(Not |.*Try again\\.$)';
+const TACWRONG='^(Not |That piece cannot move there\\. |.*Try again\\.$)';
 const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await launch(G,'g437-tac-'+G.k);let err=null,m0=null,h1=null,hc=null,off=null,wh=null,whc=null,lit0=null;const rows=[];
   const rd=(says,task,show)=>b.page.evaluate(READ,{says,task,gone:TACWRONG,show});const task=(r)=>'^'+esc(r.idea)+'$';const lit=(m)=>{const x=m&&byName(m,/^Hint$/)[0];return x?x.pr==='true':null;};
   try{await b.open();await D.states['tactics'](b);await b.settle(1000);m0=await rd(null,task(ROWS[0]));lit0=lit(m0);await shot(b,G.k+'-tactics-0-fresh');
@@ -147,7 +147,7 @@ const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await launch(G,'g437-t
     const GG=Object.assign({},G,{need:[/^Back$/,/^Menu and settings$/,/^Hint$/,/^Show answer$/,/^Flip$/,/^Previous motif$/,/^Next motif$/,/^Motif 1 of 13/]});
     bubble(P,'the hint after a wrong try',h1,m0,null,GG,new RegExp('^💡 '+esc(ROWS[0].hint)+'$'),'TC-TS5');closed(P,'the hint after a wrong try',hc,m0,'TC-TS5');
     L.say(!!off&&!off.bub&&lit(off)===false&&!!hc&&lit(hc)===false,P+'TC-TS5o a second tap on Hint puts the hint away and the button\'s light goes out ('+(off?(off.bub?'the hint is STILL up':'gone')+', '+(lit(off)?'STILL LIT':'not lit'):'not read')+'), and so does its x ('+(hc?(lit(hc)?'STILL LIT':'not lit'):'not read')+')',{off:off&&off.bub&&off.bub.text,lit:lit(off),x:lit(hc)});
-    L.say(!!wh&&!!wh.bub&&wh.bub.dialog&&/^Not /.test(wh.bub.text)&&wh.bub.text.endsWith('💡 '+ROWS[0].hint)&&lit(wh)===true&&!!whc&&!whc.bub&&whc.gone===0&&lit(whc)===false,P+'TC-TS5p a wrong try with the hint open keeps the hint under its line ('+(wh&&wh.bub?'"'+wh.bub.text.slice(0,170)+'"':'no bubble')+'), and the x closes both and puts the light out ('+(whc?(whc.bub?'STILL up':'gone')+', '+(lit(whc)?'STILL LIT':'not lit'):'not read')+')',{text:wh&&wh.bub&&wh.bub.text,lit:lit(wh)});}
+    L.say(!!wh&&!!wh.bub&&wh.bub.dialog&&/^(Not |That piece cannot move there\. )/.test(wh.bub.text)&&wh.bub.text.endsWith('💡 '+ROWS[0].hint)&&lit(wh)===true&&!!whc&&!whc.bub&&whc.gone===0&&lit(whc)===false,P+'TC-TS5p a wrong try with the hint open keeps the hint under its line ('+(wh&&wh.bub?'"'+wh.bub.text.slice(0,170)+'"':'no bubble')+'), and the x closes both and puts the light out ('+(whc?(whc.bub?'STILL up':'gone')+', '+(lit(whc)?'STILL LIT':'not lit'):'not read')+')',{text:wh&&wh.bub&&wh.bub.text,lit:lit(wh)});}
   L.say(b.errs.length===0,P+'TC-TS5r zero app errors',b.errs.slice(0,3));await b.close();};
 
 L.run(async()=>{

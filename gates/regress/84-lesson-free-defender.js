@@ -104,6 +104,6 @@ L.run(async()=>{
       L.say(r1.kept===true&&r1.replyLegal===true&&r1.boardOk===true&&r1.onBook===false,'TC-LS-055 '+geo+': the off-book first move Bc4+ is ACCEPTED (the scripted lesson refused it as "isn\'t the line"), the king answers with a legal move ('+(r1.reply||'none')+') and the board shows both',{note:r1.note});
       L.say(k.length>5&&k.every(r=>r.count===r.n+1),'TC-LS-055 '+geo+': after every one of the '+k.length+' kept moves the note counts the next one ("move 2" to "move '+(k.length+1)+'")',k.map(r=>r.n+':'+r.count).join(' '));
       L.say(R.mated&&R.rows.every(r=>r.kept)&&!!P.rows.length,'TC-LS-055 '+geo+': a game that left the book on move 1 still ends in checkmate, with no move refused ('+(R.mated?'mate at move '+R.rows.length:'no mate')+')',R.last);
-      L.say(/Flawless/.test(R.last||'')&&R.days===1,'TC-LS-055 '+geo+': the flawless run banks the day whatever its length (ct_learnprog: '+R.days+' day)',R.last);
+      L.say(/No mistakes/.test(R.last||'')&&R.days===1,'TC-LS-055 '+geo+': the flawless run banks the day whatever its length (ct_learnprog: '+R.days+' day)',R.last);
     }catch(e){L.say(false,'TC-LS-055 '+geo+' could not run to its end: '+String(e&&e.message||e).slice(0,200));}finally{if(b)try{await b.close();}catch(e){}}}
 },'84-lesson-free-defender');
