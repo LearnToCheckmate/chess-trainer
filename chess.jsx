@@ -1218,6 +1218,16 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
   if(lt||ct)return ct>lt?cv:null;   // the newer change wins, whatever its length
   return String(cv).length>String(lv).length?cv:null;   // neither side has ever been stamped (two pre-#550 copies): the old rule
 }
+/* batch 18 AC21 (jobs/a-real-review-is-never-replaced-by-the-other-phones-guess-2026-12-24; the final read's ACCOUNT3-8; US-R416): THE COUNTS OF ONE GAME, FROM TWO PHONES. The background pass guesses
+   the counts of every listed game (src 'est'), a review writes the real ones. Of two rows for one game this phone's stood whichever it was, so a guess made here hid the review made on his other
+   phone; and because guesses are not sent (gsForSync) and the list goes up as one text, this phone's next backup took the real counts out of the account. Now a guess gives way to the real counts; of
+   two real rows this phone's stands, as before. Counts made for the OTHER player's moves (sd, RV65) do not take a guess's place: this phone would only guess the game again.
+     gsJoin: what this phone keeps - the very same record when nothing changes.
+     gsTold: what the account is told - every real row of both, in the account's order, so a game this phone has only guessed keeps its review there. */
+const gsReal=(r)=>!!r&&r.src!=='est';
+const gsJoin=(here,there)=>{const o={...there,...here};let ch=Object.keys(o).length>Object.keys(here).length;
+  Object.keys(there).forEach(k=>{const h=here[k],t=there[k];if(h&&!gsReal(h)&&gsReal(t)&&!(h.sd&&t.sd&&h.sd!==t.sd)){o[k]=t;ch=true;}});return ch?o:here;};
+const gsTold=(here,there)=>{const o={};[there,here].forEach(m=>Object.keys(m).forEach(k=>{if(gsReal(m[k]))o[k]=m[k];}));return o;};
 // one value as a pull leaves it on this phone: the text to store, or null to keep this phone's own (AC12, rule 2: in the app's form before and after)
 const syncOne=(k,lv,cv,lm,cm,mm,who)=>{const c=cv==null?null:syncForm(k,storeFit(k,String(cv)));if(c==null||(c===lv&&!SYNC_SETS[k]&&k!=='ct_accts'))return null;const r=syncForm(k,syncMerge(k,lv,c,lm,cm,mm,who));return r===lv?null:r;};
 /* WB4 (batch 18, B12; story US-R327; jobs/moving-to-a-new-address-keeps-saved-progress-2026-12-23): MOVING TO A NEW ADDRESS KEEPS WHAT HE HAS SAVED. A browser keeps what a site
@@ -1254,9 +1264,14 @@ const moveMap=(cap)=>(h,t)=>{const a=moveObj(h),b=moveObj(t);if(skObj(a)===SK_BA
   if(cap)Object.keys(o).sort((x,y)=>at(y)-at(x)).slice(cap()).forEach(k=>{delete o[k];});return JSON.stringify(o);};   // two records of many entries: every entry of both, the one that is here first (cap: a function, for the caps stand further down the file)
 const moveList=(id,at,cap)=>(h,t)=>{const a=moveObj(h),b=moveObj(t);if(!Array.isArray(a))return t;if(!Array.isArray(b))return h;const has=new Set(a.map(id)),o=a.concat(b.filter(x=>!has.has(id(x))));if(o.length===a.length)return h;
   if(at)o.sort((x,y)=>at(y)-at(x));const n=cap?cap():0;return JSON.stringify(n>0?o.slice(0,n):n<0?o.slice(n):o);};
+/* AC21: the same rule for the counts of a review: a guess here gives way to a real review there (gsJoin). A game he pasted or played here (RV57, RV79) has its counts in its own row and is never
+   guessed: the row that is here stands, and one with no counts yet takes those of the same row there, with which its review (ct_evalcache) comes too. */
+const moveStats=(h,t)=>{const a=moveObj(h),b=moveObj(t);if(skObj(a)===SK_BAD)return t;if(skObj(b)===SK_BAD)return h;const o=gsJoin(a,b);return o===a?h:JSON.stringify(o);};
+const moveCounts=(join)=>(h,t)=>{const a=moveObj(h),b=moveObj(t),st={};if(Array.isArray(b))b.forEach(x=>{if(x&&x.id&&x.st)st[x.id]=x.st;});
+  return join(Array.isArray(a)&&a.some(x=>x&&!x.st&&st[x.id])?JSON.stringify(a.map(x=>x&&!x.st&&st[x.id]?{...x,st:st[x.id]}:x)):h,t);};
 const MOVE_JOIN={
-  ct_gamestats:moveMap(),ct_feedback:moveMap(),ct_askwhy:moveMap(),ct_lessonplace:moveMap(),ct_acctcap:moveMap(),ct_acctfresh:moveMap(),ct_acctwait:moveMap(),ct_country:moveMap(),ct_evalcache:moveMap(()=>EVAL_CACHE_MAX),ct_anapart:moveMap(()=>3),
-  ct_pasted:moveList(x=>x&&x.id,x=>+(x&&x.at)||0,()=>PASTE_MAX+HERE_MAX/* RV79: the list keeps both kinds, each to its own number (pasteCap, at its next change) */),ct_feedback_notes:moveList(x=>(x&&x.ts)+'|'+(x&&x.t),x=>-(+(x&&x.ts)||0),()=>-50),ct_srvjobs:moveList(x=>x&&x.id,null,()=>-20),ct_acctask_pending:moveList(x=>x),
+  ct_gamestats:moveStats,ct_feedback:moveMap(),ct_askwhy:moveMap(),ct_lessonplace:moveMap(),ct_acctcap:moveMap(),ct_acctfresh:moveMap(),ct_acctwait:moveMap(),ct_country:moveMap(),ct_evalcache:moveMap(()=>EVAL_CACHE_MAX),ct_anapart:moveMap(()=>3),
+  ct_pasted:moveCounts(moveList(x=>x&&x.id,x=>+(x&&x.at)||0,()=>PASTE_MAX+HERE_MAX/* RV79: the list keeps both kinds, each to its own number (pasteCap, at its next change) */)),ct_feedback_notes:moveList(x=>(x&&x.ts)+'|'+(x&&x.t),x=>-(+(x&&x.ts)||0),()=>-50),ct_srvjobs:moveList(x=>x&&x.id,null,()=>-20),ct_acctask_pending:moveList(x=>x),
   ct_keptgame:(h,t)=>((+(moveObj(t)||{}).at||0)>(+(moveObj(h)||{}).at||0)?t:h),ct_coachfree:(h,t)=>String(Math.max(parseInt(h)||0,parseInt(t)||0)),
   'chesstrainer.unlock.v1':(h,t)=>(h==='1'||t==='1')?'1':h,
   'chesstrainer.progress.v1':(h,t)=>{const a=moveObj(h)||{},b=moveObj(t)||{},N=(x)=>+x||0,s=(N(b.streakAt)>N(a.streakAt)||(!N(b.streakAt)&&!N(a.streakAt)&&N(b.streak)>N(a.streak)))?b:a;   /* as the puzzles in the account are read: every solved one of both, the newer streak */
@@ -9440,10 +9455,11 @@ function AppMain(){
         if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
         /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
-           and refresh the in-memory map in the same step. */
+           and refresh the in-memory map in the same step. AC21: but a guess made here gives way to the account's real review (gsJoin), the list on the screen
+           shows it at once, and the account keeps every real row it has (gsTold: said before the store is asked, which may be full). */
         if(k==='ct_gamestats'&&localV!=null){let lo=null,co=null;try{lo=JSON.parse(localV);co=JSON.parse(cloudV);}catch(_e){}
-          if(lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)&&!Array.isArray(co)){const mg={...co,...lo};
-            if(Object.keys(mg).length>Object.keys(lo).length){const sv=JSON.stringify(mg);raw(k,sv);try{gameStatsRef.current=mg;}catch(_e){}applied++;}
+          if(lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)&&!Array.isArray(co)){const mg=gsJoin(lo,co);over[k]=JSON.stringify(gsTold(mg,co));
+            if(mg!==lo){const sv=JSON.stringify(mg);raw(k,sv);try{gameStatsRef.current=mg;setGsVer(x=>x+1);}catch(_e){}applied++;}
             return;}}
         if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
