@@ -25,15 +25,21 @@
 // its DOCUMENTS change. So when the line comes back and the server confirms a list exactly as memory had it - a player with no friends -
 // NOTHING is raised. That is the SDK's own rule (firestore 10.12.2, QueryListener.shouldRaiseEvent: with no document change an event is
 // raised only for includeMetadataChanges), read in the shipped file and not measured here: no service runs on this machine.
-// WHAT THIS IS NOT: no security rules are applied (firestore.rules is gate 428's and the emulator's), a transaction never has to be retried
-// (one thread), and the times are not the SDK's (a refusal comes at once; give {wait:ms} to phone() to hold one).
+// THE RULES ARE THE GATE'S TO GIVE [ON10]: store(seed, {rules: (op, path, cur, next, who, docs) => true|false}) is asked before every write
+// ('create', 'update', 'delete'; in a transaction every write is asked first and nothing lands unless all pass) and before the read of one
+// document ('get', cur null when it is not there); a false is refused 'permission-denied', as the service refuses. A query is not asked.
+// With no rules given everything is allowed. Two writes of one new document made in the same moment are a create and then an UPDATE.
+// WHAT THIS IS NOT: firestore.rules itself is not run (a gate writes the part it needs as a function, and the emulator is not on this
+// machine), a transaction never has to be retried (one thread), and the times are not the SDK's (a refusal comes at once; give
+// {wait:ms} to phone() to hold one).
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const clone=(x)=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 const idOf=(p)=>p.slice(p.lastIndexOf('/')+1);
 const fail=(code,msg)=>Object.assign(new Error(msg||code),{code,name:'FirebaseError'});
 
 // ── THE SERVER: documents by path, and every write that reached it ──
-function store(seed){const docs=new Map(Object.entries(clone(seed||{}))),log=[],phones=[];let auto=0,txn=0;
+function store(seed,opt){const docs=new Map(Object.entries(clone(seed||{}))),log=[],phones=[],denied=[];let auto=0,txn=0;const rules=(opt&&opt.rules)||null;
+  const allow=(op,p,cur,next,who)=>{if(!rules)return;let ok=false;try{ok=!!rules(op,p,cur,next,who,docs);}catch(e){ok=false;}if(!ok){denied.push({who,op,path:p});throw fail('permission-denied','Missing or insufficient permissions.');}};
   const merged=(cur,data,merge)=>{const base=(merge&&cur)?clone(cur):{};for(const k of Object.keys(data||{})){const v=data[k];
       if(v&&v.__op==='union'){const a=Array.isArray(base[k])?base[k]:[];for(const it of v.items)if(!a.some(e=>JSON.stringify(e)===JSON.stringify(it)))a.push(clone(it));base[k]=a;}
       else if(v&&v.__op==='remove')base[k]=(Array.isArray(base[k])?base[k]:[]).filter(e=>!v.items.some(it=>JSON.stringify(it)===JSON.stringify(e)));
@@ -42,12 +48,12 @@ function store(seed){const docs=new Map(Object.entries(clone(seed||{}))),log=[],
       if((q.wh||[]).every(w=>w.op==='=='?v[w.f]===w.v:w.op==='in'?(Array.isArray(w.v)&&w.v.indexOf(v[w.f])>=0):w.op==='array-contains'?(Array.isArray(v[w.f])&&v[w.f].indexOf(w.v)>=0):false))out.push(p);}return out.sort();};
   // one commit: every write is prepared first and nothing is applied unless all can be, as a transaction (or a lone write) is
   const commit=(who,ops,tx)=>{const plan=[];for(const o of ops){const cur=docs.has(o.path)?docs.get(o.path):null;
-      if(o.k==='delete'){if(cur)plan.push({op:'delete',path:o.path});}
-      else if(o.k==='update'){if(!cur)throw fail('not-found','No document to update: '+o.path);plan.push({op:'update',path:o.path,data:merged(cur,o.data,true)});}
-      else plan.push({op:cur?'update':'create',path:o.path,data:merged(cur,o.data,!!o.merge)});}
+      if(o.k==='delete'){if(cur){allow('delete',o.path,cur,null,who);plan.push({op:'delete',path:o.path});}}
+      else if(o.k==='update'){if(!cur)throw fail('not-found','No document to update: '+o.path);const nx=merged(cur,o.data,true);allow('update',o.path,cur,nx,who);plan.push({op:'update',path:o.path,data:nx});}
+      else{const nx=merged(cur,o.data,!!o.merge);allow(cur?'update':'create',o.path,cur,nx,who);plan.push({op:cur?'update':'create',path:o.path,data:nx});}}
     for(const w of plan){if(w.op==='delete')docs.delete(w.path);else docs.set(w.path,w.data);log.push({who,op:w.op,path:w.path,tx:tx||null});}
     for(const p of phones)p._heard();};
-  const S={docs,log,phones,match,commit,merged,newId:()=>'auto'+(++auto),newTx:()=>++txn,
+  const S={docs,log,phones,denied,allow,match,commit,merged,newId:()=>'auto'+(++auto),newTx:()=>++txn,
     put(p,v){docs.set(p,clone(v));log.push({who:'(the gate)',op:'put',path:p,tx:null});for(const x of phones)x._heard();},
     del(p){docs.delete(p);log.push({who:'(the gate)',op:'del',path:p,tx:null});for(const x of phones)x._heard();},
     dump(){const o={};for(const [p,v] of docs)o[p]=clone(v);return o;},
@@ -69,7 +75,7 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     doc:(a,...p)=>{const pth=((a&&a.coll)?[a.path]:[]).concat(p).join('/');return {path:pth,id:idOf(pth)};},collection:(a,...p)=>({path:p.join('/'),coll:true,wh:[]}),
     where:(f,op,v)=>({f,op,v}),query:(c,...w)=>({path:c.path,coll:true,wh:(c.wh||[]).concat(w)}),
     arrayUnion:(...items)=>({__op:'union',items}),arrayRemove:(...items)=>({__op:'remove',items}),
-    getDoc:async(r)=>{asked.push('getDoc '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document because the client is offline.');return snap(r.path,S.docs,false);},
+    getDoc:async(r)=>{asked.push('getDoc '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document because the client is offline.');S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
     getDocs:async(q)=>{asked.push('getDocs '+q.path+(line==='up'?'':' (from memory)'));await tick();if(line!=='up'){const m=memory();return qsnap(S.match(q,m),m,true);}return qsnap(S.match(q),S.docs,false);},
     setDoc:(r,d,o)=>{asked.push('setDoc '+r.path);return write([{k:'set',path:r.path,data:d,merge:!!(o&&(o.merge||o.mergeFields))}]);},
     updateDoc:(r,d)=>{asked.push('updateDoc '+r.path);return write([{k:'update',path:r.path,data:d}]);},
@@ -82,7 +88,7 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     // a transaction asks the server: its reads see the store as it is, a read after a write is refused as the SDK refuses it, a throw inside writes nothing
     runTransaction:async(db,fn)=>{asked.push('runTransaction'+(line==='dead'?' (refused: offline)':''));await hold();if(line==='dead')throw fail('unavailable','No connection established.');
       const n=S.newTx(),ops=[];let wrote=false;
-      const tx={get:async(r)=>{if(wrote)throw new Error('Firestore transactions require all reads to be executed before all writes.');await tick();return snap(r.path,S.docs,false);},
+      const tx={get:async(r)=>{if(wrote)throw new Error('Firestore transactions require all reads to be executed before all writes.');await tick();S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
         set:(r,d,o)=>{wrote=true;ops.push({k:'set',path:r.path,data:d,merge:!!(o&&o.merge)});return tx;},update:(r,d)=>{wrote=true;ops.push({k:'update',path:r.path,data:d});return tx;},delete:(r)=>{wrote=true;ops.push({k:'delete',path:r.path});return tx;}};
       const out=await fn(tx);S.commit(who,ops,n);return out;}};
   const auth={currentUser:user?{uid:user.uid,displayName:user.name||null,email:user.email||'',photoURL:user.photo||'',getIdToken:async()=>'token-of-'+user.uid}:null,_cbs:[]};
