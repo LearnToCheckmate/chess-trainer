@@ -31,7 +31,8 @@
 //  TC-ON7-07  with the parameter off nothing is read; one account that cannot be read does not stop the others; the daily cap holds; a phone the push service refuses comes off the account.
 //  TC-ON7-08  functions/index.js: alertStreak every quarter of an hour, not tried again; off it touches nothing; on, it asks for this quarter's accounts and one value of each, and says it once.
 //  TC-ON7-09  the switch: this phone under the streak only, with its clock; his other phone keeps its own; off, the phone is out, and the clock with the last of them.
-//  TC-ON7-10  under another clock the phone writes it again at once, and nothing when it has not moved; another phone's change of another kind leaves it alone.
+//  TC-ON7-10  under another clock the phone writes it again at once, and nothing when it has not moved; another phone's change of another kind leaves it alone; with the switch on at two
+//             phones in two time zones the clock that counts is the one of the phone he opened last.
 //  TC-ON7-11  the open app's word is only written by a phone that has the switch on, and only as its time; a sign-out takes the phone and the clock out.
 //  TC-ON7-12  the rules: a third list of at most 10, a clock no clock on earth is past, a time; the owner's alone.
 //  TC-ON7-13  the worker shows it beside a game's alert; a tap opens the app's front page, or tells the open app; not for an account that has signed out here.
@@ -153,8 +154,8 @@ async function indexPart(){const T='x ';const evening={scheduleTime:new Date(EVE
   if(f){await nowIs(EVE_NY+200000,()=>f.fn(evening));}
   L.say(A.msgs.length===1&&!!docs['_limits/'+ME+'_streak']&&docs['_limits/'+ME+'_streak'].day==='2026-12-24',T+'TC-ON7-08 the same quarter run again sends nothing more: the day is written down before the alert goes out ('+J(docs['_limits/'+ME+'_streak'])+')');
   // the last phone goes: nobody is left to ask about
-  o.dead=THIS;docs['users/'+ME]=daily('2026-12-24',13);if(f)await nowIs(EVE_NY+DAY+20000,()=>f.fn({scheduleTime:new Date(EVE_NY+DAY).toISOString()}));
-  L.say(A.msgs.length===2&&J(docs[DOC].streak)===J([])&&!('off' in docs[DOC]),T+'TC-ON7-08 when the last phone is refused its clock goes too, so the evening run has nothing to ask of that account ('+J(docs[DOC])+')');}
+  o.dead=THIS;docs[DOC].here=1;docs['users/'+ME]=daily('2026-12-24',13);if(f)await nowIs(EVE_NY+DAY+20000,()=>f.fn({scheduleTime:new Date(EVE_NY+DAY).toISOString()}));
+  L.say(A.msgs.length===2&&J(docs[DOC].streak)===J([])&&!('off' in docs[DOC])&&!('here' in docs[DOC]),T+'TC-ON7-08 when the last phone is refused its clock and the open app\'s word go too, so the evening run has nothing to ask of that account ('+J(docs[DOC])+')');}
 // ════════ rules, and the same rules applied to what the bridge writes ════════
 const strip=(s)=>s.replace(/\/\/[^\n]*/g,'');
 function rulesPart(){const T='rules ';const fr=strip(fs.readFileSync(RULES,'utf8')).replace(/\s+/g,' ');const i=fr.indexOf('match /pushTokens/{uid} {'),e=fr.indexOf('allow delete',i);const b=i<0?'':fr.slice(i,fr.indexOf(';',e)+1);
@@ -175,8 +176,13 @@ async function bridgePart(){const T='bridge ';const cloud=(d)=>B.store(d||{},{ru
   await part('TC-ON7-10',async()=>{const S=cloud();const P=await phone(S,THIS,NY);await P.C.alertsSet('streak',true);const n0=writes(S);await P.C.alertsFresh();const n1=writes(S);P.zone(0);await P.C.alertsFresh();const d=doc(S),n2=writes(S);await P.C.alertsFresh();const n3=writes(S);
     L.say(n1===n0&&d.off===0&&J(d.streak)===J([THIS])&&n2===n0+1&&n3===n2,T+'TC-ON7-10 opened again under the same clock it writes nothing; in London it writes the new clock at once, once ('+NY+' to '+d.off+'; writes '+[n0,n1,n2,n3].join(', ')+')');
     const P2=await phone(S,OTHER,KTM);await P2.C.alertsSet('move',true);const e=doc(S);L.say(typeof d.off==='number'&&e.off===d.off&&J(e.move)===J([OTHER])&&J(e.streak)===J([THIS]),T+'TC-ON7-10 another phone of his, in Kathmandu, turning another kind on leaves the clock of the phone that has the streak on ('+d.off+', then '+e.off+')',e);});
+  // two phones in two zones, both with the switch on: the clock that counts is the one of the phone he opened last [found by B2, batch 18]
+  await part('TC-ON7-10',async()=>{const S=cloud();const A=await phone(S,THIS,NY),C=await phone(S,OTHER,60);const o=[];const see=()=>{o.push(doc(S).off);};await A.C.alertsSet('streak',true);see();await C.C.alertsSet('streak',true);see();await A.C.alertsFresh();see();await C.C.alertsFresh();see();
+    await C.C.alertsSet('streak',false);await A.C.alertsFresh();see();const n=writes(S);await A.C.alertsFresh();await A.C.alertsFresh();
+    L.say(J(o)===J([NY,60,NY,60,NY])&&writes(S)===n&&J(doc(S).streak)===J([THIS]),T+'TC-ON7-10 with the switch on at two phones in two time zones the clock is the one of the phone he opened last, and when one turns it off the other puts its own back at its next opening ('+o.join(', ')+'; '+(writes(S)-n)+' writes after that)',doc(S));});
   await part('TC-ON7-11',async()=>{const S=cloud();const P=await phone(S,THIS,NY);const no=await P.C.alertsHere();const w0=writes(S);await P.C.alertsSet('move',true);const no2=await P.C.alertsHere();const w1=writes(S);await P.C.alertsSet('streak',true);const at=EVE_NY-30000;P.at(at);const yes=await P.C.alertsHere();const d=doc(S);
     L.say(no===false&&no2===false&&w0===0&&w1===1&&yes===true&&d.here===at&&d.off===NY&&J(d.streak)===J([THIS]),T+'TC-ON7-11 the open app\'s word is written by a phone that has this switch on and by no other, as a time beside the rest ('+J([no,no2,yes])+', '+(d.here===at?'7:29:30pm':d.here)+')',d);
+    P.zone(60);await P.C.alertsFresh();const f=doc(S);L.say(f.off===60&&f.here===at,T+'TC-ON7-11 and it stays when a new clock is written a moment later: he has just opened the app after a flight, and is looking at it (clock '+f.off+', word '+(f.here===at?'kept':f.here)+')',f);
     P.at(null);await P.C.signOut();await B.settle();const z=doc(S);L.say(J(z.tokens)===J([])&&J(z.streak)===J([])&&!('off' in z)&&!('here' in z)&&P.msg.deleted===1,T+'TC-ON7-11 a sign-out takes this phone and its clock out, and the push service is told to forget it ('+J(z)+')');});
 }
 // ════════ sw: the worker in a vm ════════

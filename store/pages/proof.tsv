@@ -118,8 +118,9 @@ alerts-later	code	index.html	L.tokens=[tok].concat(L.tokens); L[kind]=[tok].conc
 alerts-later	code	index.html	if(!_aAny(me.on)) L.tokens=L.tokens.filter(out); }),	with the last switch turned off the address goes out of the account (AC22)
 alerts-later	code	index.html	A_ALL.forEach(function(k){ L[k]=L[k].filter(function(t){ return t!==me.tok; }); }); }).catch(function(){}));	a sign-out takes it out of every list
 alerts-later	code	chess.jsx	{k:'streak',t:'Keep your streak',s:'One in the evening, if today is empty'}	the third kind (ON7)
-alerts-later	code	index.html	if(L.streak.length) o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();	how far the clock is from UTC, only while a phone has the evening alert on
-alerts-later	code	index.html	try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }	when the app was last open around half past seven; the next change of a switch leaves it out
+alerts-later	code	index.html	if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();	how far the clock is from UTC, only while a phone has the evening alert on
+alerts-later	code	index.html	try{ await updateDoc(doc(db,'pushTokens',u.uid),{here:Date.now()}); return true; }	when the app was last open around half past seven
+alerts-later	code	index.html	if(typeof was.here==='number') o.here=was.here; }	and that stays only while a phone has the evening alert on: it goes with the last one
 alerts-later	code	index.html	await deleteDoc(doc(db,'pushTokens',uid));	deleted with the account
 meet-signedin	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	friends, nearby and tournaments ask for it
 meet-signedin	code	index.html	C._gameCreate = async function(color, tc, meta){ const u=auth.currentUser; if(!u) throw new Error('signin');	so does an online game
