@@ -11,7 +11,7 @@
 //        moves under other names stay two rows, each with its own id here; (b) a row he took off stays off, and comes back when he pastes it again; one that only found no more room on a full list is no
 //        removal; (c) what goes up: the newest 20 pasted and all 30 played here, with the newest games' reviews while there is room, those the account has kept by a phone that has none; the same text
 //        when nothing is new; (d) MEASURED: what a row and a review weigh, and what the most there can be weighs.
-//  two   (e) two games pasted in one text on phone 1 are in the account within seconds; (f) on phone 2 both are in Your games, as pasted games; (g) one taken off there is off the account, marked, (h) and
+//  two   (e) two games pasted in one text on phone 1 are in the account within seconds; (f) on phone 2 both are in Your games, as pasted games; (g) one taken off there is off the account, its mark holding nobody's name, (h) and
 //        off phone 1 when that is opened again, where the other one stays.
 //  out   (i) Sign out with 'Remove my data' takes them off the phone, and signing in again brings them back, with the review.
 //  many  (j) 25 pasted, 30 played here and a game in progress: the account has the newest 20 and the 30; Your games says that 5 older ones are on this device only; the Sign out sheet names those 5 and the
@@ -74,7 +74,7 @@ L.run(async()=>{
     // one taken off there, by the card's own bin
     const rm=await ev(c,()=>{const k=[...document.querySelectorAll('[data-ct="game-row"]')].find(x=>/Boris/.test(x.textContent||''));const e=k&&k.querySelector('[data-ct="game-remove"]');if(!e)return false;e.click();return true;});await c.settle(400);const yes=await click(c,'[data-ct="game-remove-yes"]');
     const a2=await till(c,async()=>{const l=await THERE(c);return l.length===1?l:null;},9000)||await THERE(c),m2=((P(((await DOC(c)).ctProgress||{}).ct_syncmeta)||{s:{}}).s||{}).ct_pasted||{},dead=Object.keys(m2).filter(k=>+m2[k][1]>+m2[k][0]);
-    L.say(!!rm&&!!yes&&a2.length===1&&a2[0].black==='Dmitri'&&dead.length===1&&/boris/.test(dead[0]),T+'TC-AC16g one of them taken off there is off the account too ('+(names(a2).join('; ')||'none')+' left), and marked as taken off ('+dead.length+')',{rm,yes,dead});const d2=await DOC(c);errs(c,T);await c.close();
+    L.say(!!rm&&!!yes&&a2.length===1&&a2[0].black==='Dmitri'&&dead.length===1&&dead[0]===((x)=>x&&has?E.pasteSyncId(x):'?')(h.find(x=>x.black==='Boris'))&&!/anna|boris/i.test(J(m2)),T+'TC-AC16g one of them taken off there is off the account too ('+(names(a2).join('; ')||'none')+' left), and marked as taken off ('+dead.length+'), by a mark that holds no name',{rm,yes,dead});const d2=await DOC(c);errs(c,T);await c.close();
     const e=await phone('one-again',s1,d2);await landed(e);await e.settle(2500);await list(e);const c3=await CARDS(e)||[],h3=await HERE(e),a3=await THERE(e);
     L.say(h3.length===1&&h3[0].black==='Dmitri'&&c3.length===1&&a3.length===1,T+'TC-AC16h and off his first phone when that is opened again: '+(names(h3).join('; ')||'none')+' is there, and the account did not get the other one back ('+a3.length+' row)',{h3:names(h3),c3,a3:names(a3)});errs(e,T);await e.close();}
   // ════════ signed out with the data removed, and in again ════════

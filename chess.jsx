@@ -1456,7 +1456,7 @@ function pasteCap(rows){const keep=[],out=[];let p=0,h=0;for(const r of rows||[]
 const PASTE_ACCT=20;
 const PASTE_REV_ROOM=200000;
 const pasteKind=(r)=>!!(r&&r.here&&!r.via);   // a finished game played here; every other row counts with the pasted ones, as in pasteCap
-const pasteSyncId=(r)=>'pg:'+String(r.id).split('~')[0]+'|'+String(r.white||'').trim().toLowerCase()+'|'+String(r.black||'').trim().toLowerCase();
+const pasteSyncId=(r)=>'pg:'+String(r.id).split('~')[0]+'|'+pasteId([r.white,r.black].map(x=>String(x||'').trim().toLowerCase()).join('|'));   // the two names as a number: the mark of a game he took off stays 120 days, and holds nobody's name
 const pasteFull=(rows,x)=>{const h=pasteKind(x);return rows.filter(r=>pasteKind(r)===h).length>=(h?HERE_MAX:PASTE_MAX);};
 const pasteByAge=(a,b)=>(+b.at||0)-(+a.at||0);
 const pasteTold=(rows)=>{let p=0;return pasteCap((rows||[]).slice().sort(pasteByAge)).keep.filter(r=>pasteKind(r)||p++<PASTE_ACCT);};

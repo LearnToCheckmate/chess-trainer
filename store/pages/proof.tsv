@@ -67,6 +67,13 @@ sync-followed	code	chess.jsx	case 'ct_followbril':	comes down from the account
 sync-followed	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-coachgames	code	chess.jsx	case 'ct_coachgames':	comes down from the account
 sync-coachgames	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
+sync-pasted	code	chess.jsx	case 'ct_pasted':pasteRef.current=pasteLoad()	comes down from the account (AC16)
+sync-pasted	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
+sync-pasted	code	chess.jsx	const PASTE_ACCT=20;	the newest 20 he pasted
+sync-pasted	code	chess.jsx	const HERE_MAX=30,HERE_MIN=10	the last 30 games finished here, of ten half moves or more (RV79)
+sync-pasted	code	chess.jsx	hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));	against the computer and in Pass & Play
+sync-pasted	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	and online
+sync-pasted	code	chess.jsx	prog.ct_pasted=pasteForSync(full,null,0);	their reviews stay behind when the account is nearly full
 sync-coach	code	chess.jsx	case 'ct_coachtargets':	comes down from the account
 sync-coach	code	chess.jsx	C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachHis	the free looks he used himself (AC20: not what the last player on this phone left)
 sync-names	code	chess.jsx	if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;	goes up to the account
@@ -83,13 +90,12 @@ prog-long	code	index.html	if(!fails.length) await step('users', function(){ retu
 prog-long	code	chess.jsx	try{if(C)await C.signOut();}catch(e){}	signing out deletes nothing in the account
 prog-remove	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	deleted with the account
 prog-remove	code	chess.jsx	It is removed on your other devices too.	what the app says when an account is removed in Review
+prog-remove	gate	gates/regress/542-his-pasted-games-are-kept-in-the-account.js	TC-AC16g	a game he takes off Your games leaves the account
 nosync	gate	gates/regress/441-the-privacy-page-says-what-is-synced.js	TC-AC6e	checks that none of these is sent to the account
 only-imported	code	chess.jsx	ACCT_IDB='ct', ACCT_IDB_OS='acctgames'	kept in the browser's database
 only-imported	code	chess.jsx	const acctRefreshAll=(skip,opt)=>{	fetched again from the two sites
 only-pasted	code	chess.jsx	const PASTE_K='ct_pasted'	kept on the device
-only-pasted	code	chess.jsx	const HERE_MAX=30,HERE_MIN=10	the last 30 games finished here, of ten half moves or more (RV79)
-only-pasted	code	chess.jsx	hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));	against the computer and in Pass & Play
-only-pasted	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	and online
+only-pasted	code	chess.jsx	data-ct="paste-acct"	the app says above the list how many are on this device only
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-firststeps	code	chess.jsx	const FS_PLACE='ct_firststeps'	kept on the device; it is not in SYNC_KEYS (gate 441 holds that)
 only-firststeps	code	chess.jsx	localStorage.setItem(FS_PLACE,JSON.stringify({l:li,s:si,d:done	the lesson, the step and the lessons he finished
@@ -317,6 +323,7 @@ k-log	code	functions/index.js	logger.info("scan ok " + v.fen	no name in it
 k-log	page	https://docs.cloud.google.com/logging/docs/buckets	30 days	read through the search tool on 23 Dec 2026
 k-google	page	https://firebase.google.com/support/privacy	180 days for a deleted sign-in account, a few weeks for logged IP addresses	read through the search tool on 23 Dec 2026
 k-google	page	https://ai.google.dev/gemini-api/docs/usage-policies	55 days	read through the search tool on 23 Dec 2026
+k-others	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	a finished online game is kept with both names (RV79)
 k-others	code	chess.jsx	g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'')	their statistics name each game by its two players
 k-devices	code	chess.jsx	function ctDeviceWipeKeys(){	the clearing is done on the device it runs on
 k-devices	code	chess.jsx	s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.	what the app says there, once it has read that the account is gone (AC15)
