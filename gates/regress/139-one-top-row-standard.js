@@ -43,15 +43,21 @@
 // CONTROL-RECORD: 0b7517de 2026-12-16 total=448 red=9 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B6) TC-R215f (the bar ends More, Flip, Forward in the demo; More, Flip in practice) red in demo-m1, demo-end and practice-m0 at kunal761, 375x667 and 320x568. Trial 448/0
 // CONTROL-RECORD: 318cae6f 2026-12-21 total=45 red=2 scope=env:CT_139_CG_ONLY=1,trial:af5efc5dcbf0 how=batch 18 B4, the LS13 follow-up re-key of TC-R215t/u to the lesson's note bubble: ee0357ef's chess.jsx with the close fix and the bubble drawn at radius 12 and 8 further in on its left (left INS+7) - TC-R215t (12px / 12px) and TC-R215u (insets 16 / 8) red, the PRECONDITION and every other line green; the fix (trial f61426f2b937) 45/0
 // CONTROL-RECORD: 5c4e9ce8 2026-12-22 total=446 red=4 scope=trial:49aa72c0c5fe how=batch 18 B3 LY21, the finder BEFORE its re-key on the LY21 tree (the drawn words 'Previous' and 'Next' read first, so the arrows went unnamed): TC-R215c 'Next motif is 44 high' and 'Strategy Prev and Next are 44 high' red at kunal761 and 375x667 (442/4; the subset log of that run was not archived, so no path is cited [R18, #557: the path cited here did not exist]); the re-keyed finder reads the accessible name first
+// CONTROL-RECORD: a5c00f11 2026-12-24 total=38 red=12 scope=env:CT_139_ONLY=Tactics,trial:c2033978791b how=batch 18 B31, the lines re-keyed in the check round: gates/pairs/breaks/139-a-finished-card-loses-its-tabs.diff, a finished card draws no tabs, so with the answer closed nothing opens Strategy - red at kunal761, 375x667 and 320x568: the tabs line, the PRECONDITION that Strategy opens, and TC-R215d and TC-R215c on Strategy; the real code (bundle 2b5e907c4fa9) green on the same blocks
+// CONTROL-RECORD: a5c00f11 2026-12-24 total=38 red=3 scope=env:CT_139_ONLY=Tactics,trial:b568af3e51e4 how=batch 18 B31, TC-R215e on the bubble's own box: gates/pairs/breaks/433-the-bubble-hangs-over-the-board.diff, the answer's bubble hung from the board's top edge down over its first ranks - red at kunal761, 375x667 and 320x568 (the line had read the box of no height that the bubble stands on, which is at the board's top whatever the bubble covers); the real code (bundle 2b5e907c4fa9) green
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
-const H=require('../drive/home'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),R=require('../drive/review'),P=require('../drive/play'),M=require('../drive/menu');
+const H=require('../drive/home'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),R=require('../drive/review'),P=require('../drive/play'),M=require('../drive/menu'),B=require('../drive/bubble');
 // ── TWO LAUNCHES AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 612 s: some seventy browsers
 // one after another, nearly all of it fixed settles with the machine idle. Each launch goes on gates/drive/stage.js now, two wide, in the order they always ran in,
 // through the same steps and settles; TC-R215b's one title typeface, which reads every screen of its loop together, waits for all of them, and a block whose last line
 // compares its own launches (the lobby labels, the three sheets, the section labels) stays one block. The Opera Game is analysed once and shared (drive/review.js
 // shareAnalysis): nothing here is about the analysis. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 runs one launch at a time, as it was.
 const ST=require('../drive/stage')(L,{width:2});R.shareAnalysis();
+// CT_139_ONLY=<names between commas> runs only the blocks whose name begins with one of them ('Tactics 375x667,online game over'): a short run or a control, never the whole gate. TC-R215b's one typeface, which reads
+// every screen together, is then left out, and said so; a name no block has is a red.
+const ONLY=(process.env.CT_139_ONLY||'').split(',').map(w=>w.trim()).filter(Boolean),ONLYRAN=[];
+if(ONLY.length){const all=ST.play;ST.play=(n,f)=>ONLY.some(w=>n.startsWith(w))?(ONLYRAN.push(n),all(n,f)):Promise.resolve();}
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'100-online-review-rating.js'),'utf8');
 const STUB=new Function('return ('+src.slice(src.indexOf('const STUB=')+'const STUB='.length,src.indexOf('\nL.run(')).trim().replace(/;$/,'')+')')();
@@ -256,7 +262,7 @@ L.run(async()=>{
       L.say(!!c.title&&c.title.fs===18&&c.title.fw===800,'TC-R215b '+tag+' the title is 18px weight 800 ('+(c.title?c.title.fs+'/'+c.title.fw:'-')+')',c.title);if(c.title)fams.add(c.title.ff);}
     L.say(b.errs.length===0,'TC-R215 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   ));
-  after.push(Promise.all(heads).then(()=>{
+  if(ONLY.length)L.note('CT_139_ONLY='+ONLY.join(',')+': only the blocks of that name, and TC-R215b\'s one title typeface is not read');else after.push(Promise.all(heads).then(()=>{
   L.say(fams.size===1,'TC-R215b one title typeface on every screen and geometry ('+[...fams].join(' | ')+')',[...fams]);
   }));
   // Home: the menu joins the standard (the account button stays as it is)
@@ -288,17 +294,28 @@ L.run(async()=>{
     if(nx.length)L.say(nx.every(a=>Math.abs(a.h-44)<=0.5),'TC-R215c Tactics '+gn+' Next motif (top row) is 44 high ('+nx.map(a=>a.t+' '+a.h).join(', ')+')',nx);
     L.say(t.w!=null&&Math.abs(t.w-t.vw)<=1&&t.sh<=1,'TC-R215d Tactics '+gn+' the board is the screen width ('+t.w+' of '+t.vw+') and the page does not scroll ('+t.sh+')',t);
     let a=null;try{await b.tapText(/^Show answer$/);await b.settle(700);a=await rd();}catch(e){}
-    const ov=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>{const r=d.getBoundingClientRect();return r.width>0&&/^(✓ |Answer: )/.test((d.innerText||'').trim())&&d.querySelector('button')&&getComputedStyle(d).position==='absolute';})[0];if(!e)return null;const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom};});
+    /* batch 18 B31: the bubble itself (the dialog that says the answer). This read the first box whose words start with the answer, which since LY26 is the box of no height on the board's edge that the bubble
+       stands on: 226 to 226 whatever the bubble covered, so the line under it could not fail */
+    const up=await b.page.evaluate(B.READ,{says:'^(Answer: |✓ )',dialog:true}).catch(()=>null);const ov=up&&up.bub?{top:up.bub.box.t,bottom:up.bub.box.b,label:up.bub.label}:null;
     L.say(!!a&&a.top===t.top&&a.w===t.w&&a.sh<=1,'TC-R215e Tactics '+gn+' showing the answer moves nothing: board top '+t.top+' -> '+(a&&a.top)+', width '+t.w+' -> '+(a&&a.w),a);
     /* RE-KEYED [batch 18 LY26, jobs/after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20, his 'Yes, as drawn' on picture
        H, Sat 19 Dec 2026: 'never the board ... Today Tactics' answer covers the bottom of the board, the king on g2 included']: this read 'the answer opens OVER
        the board' (#550 a42); it opens over the task card now, its foot at or above the board's top. The row under the board keeps its three on a finished card
        (the app audit's item a, 23 Dec 2026), so with the answer up the set is Hint, Show answer and Next motif, each 44 high - it was Next motif alone. */
-    L.say(!!ov&&!!a&&ov.top>=0&&ov.bottom<=a.top+0.5,'TC-R215e Tactics '+gn+' the answer opens over the card, never the board ('+(ov?Math.round(ov.top)+'..'+Math.round(ov.bottom):'no overlay')+', the board from '+(a?a.top:'-')+')',ov);
+    L.say(!!ov&&!!a&&ov.top>=0&&ov.bottom-ov.top>=44&&ov.bottom<=a.top+0.5,'TC-R215e Tactics '+gn+' the answer opens over the card, never the board ('+(ov?Math.round(ov.top)+'..'+Math.round(ov.bottom):'no bubble')+', the board from '+(a?a.top:'-')+')',ov);
     L.say(!!a&&a.act.length===3&&['Hint','Show answer','Next motif'].every(n=>a.act.some(x=>x.t.replace(/ →$/,'')===n))&&a.act.every(x=>Math.abs(x.h-44)<=0.5),'TC-R215c Tactics '+gn+' with the answer up Hint, Show answer and Next motif are 44 high ('+(a&&a.act.map(x=>x.t+' '+x.h).join(', '))+')',a&&a.act);
-    let s=null;try{await b.tapText(/^Strategy$/);await b.settle(900);s=await rd();}catch(e){}
-    L.say(!!s&&s.top===t.top&&s.w===t.w,'TC-R215d Tactics '+gn+' the Strategy board sits at the Tactics board\'s top and size ('+t.top+'/'+t.w+' vs '+(s&&s.top)+'/'+(s&&s.w)+')',s);
-    L.say(!!s&&s.act.length===2&&s.act.every(x=>Math.abs(x.h-44)<=0.5),'TC-R215c Strategy '+gn+' Prev and Next are 44 high ('+(s&&s.act.map(x=>x.t+' '+x.h).join(', '))+')',s&&s.act);
+    /* RE-KEYED [batch 18 B31, red in the check round at 375x667 and 320x568; LY26 again, his picture H: 'while open it covers the task card'. The two tabs are in that card's head]: this tapped Strategy with
+       the answer still open. On his phone the card is 168 tall here and the bubble leaves the tabs in sight; on a short phone (124 and 80) it covers them, the tap met the bubble, the page stayed Tactics, and
+       TC-R215d compared the Tactics board with itself. A player closes the answer with its x, and the tabs are there: that is asked now at every size, then the tap, then that the page IS Strategy (its
+       tab is the pressed one and the count under the board says Idea), and both lines after it need that. */
+    const tabs=(m)=>['Tactics','Strategy'].map(n=>(m?B.byName(m,new RegExp('^'+n+'$'))[0]:null)||null),say=(m)=>tabs(m).map((x,i)=>['Tactics','Strategy'][i]+(x?(x.hit?' under its own centre':' COVERED'):' NOT THERE')).join(', ');
+    let cl=null,s=null,sm=null;try{await B.tapClose(b,up);cl=await b.page.evaluate(B.READ,{says:'^(Answer: |✓ )',dialog:true});}catch(e){}
+    L.say(!!up&&!!up.bub&&!!cl&&!cl.bub&&tabs(cl).every(x=>x&&x.hit),'TC-R215c Tactics '+gn+' the answer goes with its x and the tabs Tactics and Strategy are there to tap ('+(cl?(cl.bub?'the answer is STILL up; ':'')+say(cl):'not read')+')',{open:ov,tabs:tabs(cl)});
+    try{const g=tabs(cl)[1];if(g){await b.page.mouse.click(g.l+g.w/2,g.t+g.h/2);await b.page.waitForFunction(()=>[...document.querySelectorAll('button')].some(x=>x.getBoundingClientRect().width>0&&/^Idea \d+ of \d+/.test(x.getAttribute('aria-label')||'')),null,{timeout:5000}).catch(()=>{});await b.settle(900);s=await rd();sm=await b.page.evaluate(B.READ,{});}}catch(e){}
+    const idea=sm?B.byName(sm,/^Idea \d+ of \d+/)[0]:null,there=!!s&&!!idea&&!!tabs(sm)[1]&&tabs(sm)[1].pr==='true';
+    L.say(there,'TC-R215c Strategy '+gn+' PRECONDITION a tap on Strategy opens Strategy ('+(sm?'the count says '+(idea?idea.n.split(',')[0]:'NO IDEA')+', the pressed tab is '+(['Tactics','Strategy'].filter((n,i)=>tabs(sm)[i]&&tabs(sm)[i].pr==='true').join(' and ')||'NEITHER'):'not read')+')',{idea,tabs:tabs(sm)});
+    L.say(there&&s.top===t.top&&s.w===t.w,'TC-R215d Tactics '+gn+' the Strategy board sits at the Tactics board\'s top and size ('+t.top+'/'+t.w+' vs '+(s&&s.top)+'/'+(s&&s.w)+')',s);
+    L.say(there&&s.act.length===2&&s.act.every(x=>Math.abs(x.h-44)<=0.5),'TC-R215c Strategy '+gn+' Prev and Next are 44 high ('+(s&&s.act.map(x=>x.t+' '+x.h).join(', '))+')',s&&s.act);
     L.say(b.errs.length===0,'TC-R215 Tactics '+gn+' zero app errors',b.errs.slice(0,3));await b.close();}
   );
   // the lesson's bottom bar: X first, ⋯ last, one ⋯, in demo and practice; the short phone fold
@@ -430,6 +447,7 @@ L.run(async()=>{
    L.say(mb.length===3,'TC-R215r PRECONDITION the summary footer and Start game are measured ('+mb.map(x=>x.t).join(', ')+')',mb);
    L.say(mb.length>0&&mb.every(x=>Math.abs(x.h-44)<=0.5&&x.br==='12px'),'TC-R215r the main buttons are 44 high, radius 12 ('+mb.map(x=>x.t+' '+x.h+'/'+x.br).join('; ')+')',mb);await b.close();}
   );
+  if(ONLY.length)L.say(ONLYRAN.length>0,'CT_139_ONLY names '+ONLYRAN.length+' block(s): '+ONLYRAN.join(', '));
   await Promise.all(after);await ST.all();
 },'139-one-top-row-standard');
 // SELECTOR-OPENED: drill-counter reading=presence round 2: the counter height is read and pinned; missing is red

@@ -44,9 +44,10 @@
 // So a quoted move may also be legal before the ply, after it, as a threat (the same side again) or stopped threat, or on a line that
 // continues a quoted move - and in each it must carry the number and side that position has.
 // PINNED TO THE PHRASE SINCE THE MERGE (the lead's ruling on 6ebc5b9a): each of those positions is allowed only after the exact words
-// measured to introduce it (19 rows, PRE / POST / CONN below, each with a sentence that prints it), and a TC-R422 line holds that every row is
+// measured to introduce it (the rows of PRE / POST / CONN below, each with a sentence that prints it; the gate prints how many), and a TC-R422 line holds that every row is
 // met in the corpus. The structural form it replaces let K2 through at 38 of its misnumbered moves; the pinned form reddens 157.
-// ON THE REAL TREE: 13 pass, 0 fail on trial 3b7d2a2cc4bb (chess.jsx fdc6353e3c7f, branch at d6e7af51 on 5ae809ee), 24 Nov 2026, 4 min 17 s
+// ON THE REAL TREE: 16 pass, 0 fail on trial 89d28993afd1 (chess.jsx 6e0866498447, branch at b308f13c), 24 Dec 2026: 40 games, 2405 plies, 5177 named moves, 37 of 37 rows met, the reviews 417 s in two
+// browsers. Before the threat rows, on 9a6b34c5: 13 pass, 1 fail, twenty threats 'not legal', all twenty of them true. In November: 13 pass, 0 fail on trial 3b7d2a2cc4bb (chess.jsx fdc6353e3c7f, branch at d6e7af51 on 5ae809ee), 24 Nov 2026, 4 min 17 s
 // (the 39 imports 122 s, the sentences about 2 min in node) - one run alone, under the lead's 15-minute line.
 // CONTROL-RECORD: d6e7af51 2026-11-24 total=13 red=6 scope=trial:b116fa772958 how=#553 B3 K0 the seam removed (all three window.__ctReview writes in chess.jsx): TC-R420 PRECONDITION 'readReview null: the seam is absent' at 0 of 39, the cache-path line and every DENOMINATOR red; the four property lines PASS over nothing, which is why each has its own denominator
 // CONTROL-RECORD: d6e7af51 2026-11-24 total=13 red=1 scope=trial:ae0822380442 how=#553 B3 K1 the #420 guard removed from sfGradePly's altSan (the engine's runner-up may be the played move): TC-R421 red at 450 plies of the corpus ('2...Nc6 altSan Nc6', '5.c3 altSan c3', ...) - the Opera Game has none
@@ -57,8 +58,15 @@
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=14 red=1 scope=trial:bab38fce04bc how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/widen-the-input-space.json, run at base 3bd69f73; the real tree bundle 8ec690657a33 passed every checked line): break the-runner-up-may-be-the-played-move, the #420 guard is removed from sfGradePly's altSan, so where the engine's second choice is the move he played the review offers that move as its own alternative - the defect he found on his phone, which the Opera Game never visits - red: TC-R421
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=14 red=1 scope=trial:6aa59d3e716e how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/widen-the-input-space.json, run at base 3bd69f73; the real tree bundle 8ec690657a33 passed every checked line): break the-counts-drop-excellent, the summary's grade counts leave Excellent out, so the counts no longer add up to the moves each side played - red: TC-R424
 // CONTROL-RECORD: 7f51411a 2026-12-11 total=13 red=1 scope=env:CT_G239_FROM=g239fix2.json how=(CT_SRC chess.jsx with both uncounted forced-mate clauses naming Kxa8 in place of the engine line's first move, md5 7595c79b5bc6; the dump from the fixed tree's trial 5720f2465493) #555 B2x, the re-keyed rows' own control: TC-R422 'every allowance row is met' red, naming exactly the two re-keyed rows (reply: allows a forced mate, line: threatening mate in N) - the rows are met only by the real sentences, not by any move after the words; the app's own sentence check refuses the illegal move before it is said (no legality red), so no quoted move is illegal in either run; the real source on the same dump 13/0 and the full gate on the fixed trial 14/0, where c8766586b794 read 12/2 under the old rows (6 of 5188 'not legal': the uncounted form matched no row)
+// CONTROL-RECORD: b308f13c 2026-12-24 total=15 red=2 scope=env:CT_G239_FROM=g239-w.json how=(CT_SRC chess.jsx with gates/pairs/breaks/239-a-threat-one-move-late.diff laid on it, md5 026a98e86407; the dump from the real tree's whole run, trial 89d28993afd1) #557 batch 18 B4: every threat quoted under the move after next: TC-R422 (C2) red at 138 of 5177, and the rows line red, five threat rows met by nothing. Node half alone: the break touches only the sentence, which this gate reads from CT_SRC. The real source on the same reviews 0 of 5177, whole gate 16 of 16
+// A THREAT IS READ BY ITS OWN WORDS [batch 18 B4, #557; the lead's first red of the check round, 24 Dec 2026]: 20 of 5177 named moves were 'not legal', every one of them a threat in a sentence of RV81 or
+// RV82 ('It takes the knight back, and threatens 9...hxg5, which wins White's bishop'; 'Black plays the pawn move ...gxf6, taking White's knight and threatening 9...hxg5, which wins ...'). Such a move is
+// that side's next one, legal only while the other side passes. Each form has its row, and a row that lets a threat through asks four things of it (threatTrue): the number and the side of that next
+// move, that it is legal there, that it gives the check or the mate it is said to give, and that it takes or wins what the sentence says, counted by gates/explain-truth.js, none of the app's code. A
+// move under a threat's words is judged by the threat's row alone, never by another that happens to fit. The older two threat rows ask the same now. TC-R422 CONTROL holds, on his own positions, that a
+// wrong number, a move that is not legal, a wrong prize and a wrong check are each refused.
 // CT_G239_GAMES=n runs the first n games only and SAYS so (controls); gates.sh never sets it. CT_G239_DUMP=<file> writes the reviews read.
-const L=require('../lib');const RV=require('../drive/review');const E=require('../engine-extract');
+const L=require('../lib');const RV=require('../drive/review');const E=require('../engine-extract');const TR=require('../explain-truth.js');   // TR: its own reading of a capture, an exchange, an engine line and what a man attacks
 // ── TWO BROWSERS, EVERY OTHER GAME EACH [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 573 s, 556 of it
 // the 40 reviews opened one after another: each stored review is re-checked on open, the lines around each slip searched to a fixed depth, so what they say does not depend on
 // how busy the machine is. The games are dealt to two browsers on gates/drive/stage.js now and put back in their own order before anything is asked of them. No L.say line and
@@ -116,13 +124,16 @@ const PRE=[
   ['reply: wins two of a kind (W7)', /(?:wins?|could win) two PIECEs: $/,['after']],   // "Black could win two pawns: ...Nxg4 28.Qd7 Nxf2."
   ['reply: is mate next', /only legal move, and $/,['after']],                                  // "The only legal move, and 33.Rxd8 is mate next."
   ['reply: mates at once', /mates at once: $/,['after']],                                       // "White’s blunder. Black mates at once: ...Rd1." (it ended "...Rd1 mate." until 24 Dec 2026)
-  ['threat: it threatens', /[Ii]t threatens $/,['threat']],                                     // "It threatens 4.Qxf7 mate, and brings a bishop out."
+  ['threat: it threatens', /[Ii]t threatens $/,['threat'],'prize'],                             // "It threatens 4.Qxf7 mate, and brings a bishop out."
+  // RV82 (batch 18, B4): a good move's threat after what it takes or does, and a mate it threatens; the fourth entry asks threatTrue
+  ['threat: and threatens', /, and threatens $/,['threat'],'prize'],                            // "It takes the knight back, and threatens 9...hxg5, which wins White’s bishop."
+  ['threat: threatens mate in N', /threatens (?:mate in \w+|a forced mate), starting $/,['threat'],'mate'],   // "It threatens mate in two, starting 17.Qxh7 with check."
   ['threat stopped: it stops', /[Ii]t stops $/,['stopped']],                                    // "It stops 4.Qxf7 mate, and attacks White’s queen"
   // RV82 (batch 18, B4), the second reader: two captures of the same man, or of the same kind of man, set side by side; and what the wrong hand cost
   ['other try: taking it so was better', /Taking (?:the other PIECE|(?:White|Black)’s PIECE with the (?:other )?(?:PIECE|king)) was better: $/,['before']],   // "Taking White’s rook with the queen was better: 14.Qxf3."
   ['reply: now it takes', /\. Now $/,['after']],   // "Now ...Bxc3 with check takes White’s bishop."
   ['other try: could take', /could take (?:White|Black)’s PIECE: $/,['before']],               // "Black’s pawn could take White’s pawn: 16...bxa4."
-].map(([k,re,kinds])=>[k,new RegExp(re.source.replace(/PIECE/g,PIECE)),kinds]);
+].map(([k,re,kinds,chk])=>[k,new RegExp(re.source.replace(/PIECE/g,PIECE)),kinds,chk]);
 const POST=[
   ['other try: was the steadier move', /^(?: with check)? was the steadier move\./,['before']], // "26...h5 was the steadier move."
   ['other try: was better', /^(?: with check)? was better: /,['before']],                       // "33...Rf5 was better: it attacks White’s knight on e5."
@@ -138,9 +149,11 @@ const POST=[
 const CONN=[
   ['line: and taking it with', /^(?: with check)?, and taking it with $/,'chain'],               // "27.Rad1, and taking it with ...Qxd1 loses Black’s queen to 28.Qxd1"
   ['line: loses ... to', new RegExp('^(?: with check)? loses (?:White|Black)’s '+PIECE+' to $'),'chain'],
-  ['line: threatening', /^(?: with check)?, threatening $/,'chainthreat'],
+  ['line: threatening', /^(?: with check)?, threatening $/,'chainthreat','prize'],
+  // RV81 (batch 18, B4): what the reply takes stands beside what it threatens
+  ['line: taking X and threatening', new RegExp('^(?: with check)?, taking (?:White|Black)’s '+PIECE+' and threatening $'),'chainthreat','prize'],   // "Black plays the pawn move ...gxf6, taking White’s knight and threatening 9...hxg5, which wins White’s bishop."
   ['line: threatening mate', /^(?: with check)?, threatening mate: $/,'chainthreat'],             // "Black plays ...Qxg2, threatening mate: 18...Qxh1 with check, 19.Kd2 Rxd4 ..."
-  ['line: threatening mate in N', /^(?: with check)?, threatening (?:mate in \w+|a forced mate), starting $/,'chainthreat'],   // #555 B2x, e96a3dde (q3): past five 'threatening a forced mate, starting 42...cxd5'   // "Black could play ...c6, threatening mate in 12, starting 42...Qh3 with check."
+  ['line: threatening mate in N', /^(?: with check)?, threatening (?:mate in \w+|a forced mate), starting $/,'chainthreat','mate'],   // #555 B2x, e96a3dde (q3): past five 'threatening a forced mate, starting 42...cxd5'   // "Black could play ...c6, threatening mate in 12, starting 42...Qh3 with check."
   // an engine line written out (rtRun): the next numbered move follows the previous one after at most one move written bare, which is
   // played here from the previous move's position ("19.Kd2 Rxd4 with check, 20.exd4": Rxd4 is Black's move between)
   ['line: a run', /^(?: with check)?,? (?:(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|O-O(?:-O)?)(?: with check)?,? )?$/,'run'],                       // "Black plays ...Qxg2, threatening 18...Qxh1." (#555: the engine's threat)
@@ -149,12 +162,30 @@ const CONN=[
   // seeded caches carry no engine lines, so each review is re-checked on open (step 6: the lines around each slip and its threat are
   // searched), which is what prints 'threatening' here again.
 ];
+const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+/* what the words after a threatened move say of it: '' when the board bears them out, else what is wrong. pos: the threat's position (the other side has passed), rest: the text after the move, kind: 'prize' (what it
+   wins, takes or attacks) or 'mate' (the first move of a mate in N), lines: the engine's threat lines this review keeps (a.fx.threat), read as moves and counted here */
+function threatTrue(E,pos,mv,pre,rest,kind,lines){const g1=E.makeMove(pos,mv),O=pos.turn==='w'?'b':'w',of=O==='w'?'White':'Black',x=TR.takes(pos,mv),u=TR.uciOf(E,mv),ln=lines.find(l=>l&&l[0]===u)||null;
+  const q=/^( with check)?( mate)?(?:, which (wins|takes|attacks) (.+?))?(?=\.(?: |$)|, and |$)/.exec(rest);if(!q)return 'the words after it are not read';
+  if(q[2])return E.getStatus(g1)==='checkmate'?'':'it is no mate';
+  if(!!q[1]!==E.isInCheck(g1.board,O))return q[1]?'it gives no check':'it gives check, and that is not said';
+  if(kind==='mate'){const n=/mate in (\w+), starting $/.exec(pre);let g=pos,k=0;for(const z of ln||[]){const m=E.uciToMove(g,z);if(!m)break;g=E.makeMove(g,m);k++;}
+    return n&&E.getStatus(g)==='checkmate'&&Math.ceil(k/2)!==(NUM[n[1]]||+n[1])?'the engine line mates in '+Math.ceil(k/2):'';}
+  if(!q[3])return '';
+  if(q[3]==='attacks'){const z=/^(White|Black)’s (\w+) on ([a-h])([1-8]) and (\w+) on ([a-h])([1-8]) at once$/.exec(q[4]);if(!z||z[1]!==of)return '"'+q[4]+'" is not read';
+    for(const [w,f,r] of [[z[2],z[3],z[4]],[z[5],z[6],z[7]]]){const y=8-(+r),c='abcdefgh'.indexOf(f),p=g1.board[y][c];if(!p||p.c!==O||p.t!==(w==='king'?'k':TR.PT[w])||!TR.hits(g1.board,mv.tr,mv.tc,y,c))return 'it does not attack a '+w+' on '+f+r;}return '';}
+  const W=ln?TR.lineWins(E,pos,ln,1):null;if(!x)return W?TR.wonAs(q[4],{...W,net:W.a.net}):'it takes nothing, and no engine line is kept to count';
+  const z=/^(?:(White|Black)’s (knight|bishop|rook|queen)|a (pawn))( and more)?(?: for an? (pawn|knight|bishop|rook|queen))?$/.exec(q[4]);if(!z)return '"'+q[4]+'" is not read';
+  if(TR.PT[z[2]||z[3]]!==x||(z[1]&&z[1]!==of))return 'that move does not take '+q[4];if(q[3]==='takes')return '';
+  if(z[5])return W&&W.a.got===x&&W.a.gave===TR.PT[z[5]]?'':'counted '+(W?(W.a.got||'nothing')+' for '+(W.a.gave||'nothing'):'without an engine line');
+  const kept=W?W.a.net:TR.V[x]-TR.swap(E,g1,mv.tr,mv.tc);return kept>=(z[4]?TR.V[x]+2:W?TR.V[x]-1:1)?'':'what it takes is worth '+TR.V[x]+' and '+kept+' is kept';}
 function quotedLegal(E,rv,ai,txt){
   const cs=(s)=>E.cleanSAN(String(s||''));
   const legal=(pos)=>{try{return new Set(E.getLegal(pos).map(m=>cs(E.toSAN(pos,m,E.applyMove(pos.board,m)))));}catch(e){return new Set();}};
   const flip=(P)=>P?Object.assign({},P,{turn:P.turn==='w'?'b':'w',ep:null}):null;
   const noOf=(idx)=>Math.floor((E.revBase(rv)+idx)/2)+1;
   const P=rv.positions,K={before:[P[ai],ai],after:[P[ai+1],ai+1],threat:[flip(P[ai+1]),ai+2],stopped:[flip(P[ai]),ai+1]};
+  const lines=[ai,ai-1].map(i=>{const a=rv.analysis&&rv.analysis[i],t=a&&a.fx&&a.fx.threat;return t&&t.line?t.line.ucis:null;});   // the slip's own sheet, and under a good move the sheet of the slip it answers
   const use={},bad=[];let n=0,prev=null;QUOTED.lastIndex=0;let q;
   while((q=QUOTED.exec(txt))){const num=q[1]?+q[1]:null,side=q[2]==='.'?'w':'b',san=cs(q[3]);
     if(!num&&side==='w')continue;
@@ -162,15 +193,17 @@ function quotedLegal(E,rv,ai,txt){
     const k=num!=null?((num-1)*2+(side==='b'?1:0)-E.revBase(rv)):null;
     const cand=[];
     const pre=txt.slice(0,start),post=txt.slice(end);
-    for(const [name,re,kinds] of PRE)if(re.test(pre))for(const kd of kinds)if(K[kd][0])cand.push([name,K[kd][0],K[kd][1]]);
+    for(const [name,re,kinds,chk] of PRE)if(re.test(pre))for(const kd of kinds)if(K[kd][0])cand.push([name,K[kd][0],K[kd][1],chk]);
     for(const [name,re,kinds] of POST)if(re.test(post))for(const kd of kinds)if(K[kd][0])cand.push([name,K[kd][0],K[kd][1]]);
-    if(prev){const mid=txt.slice(prev.end,start);for(const [name,re,how] of CONN)if(re.test(mid))for(const [nx,idx] of prev.after){
+    if(prev){const mid=txt.slice(prev.end,start);for(const [name,re,how,chk] of CONN)if(re.test(mid))for(const [nx,idx] of prev.after){
       if(how==='run'){const bare=(/(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|O-O(?:-O)?)/.exec(mid.replace(/with check/g,''))||[])[0];   // #555 B2
         if(!bare){cand.push([name,nx,idx]);continue;}try{const bm=E.getLegal(nx).find(m=>cs(E.toSAN(nx,m,E.applyMove(nx.board,m)))===cs(bare));if(bm)cand.push([name,E.makeMove(nx,bm),idx+1]);}catch(e){}continue;}
-      cand.push([name,how==='chain'?nx:flip(nx),how==='chain'?idx:idx+1]);}}
+      cand.push([name,how==='chain'?nx:flip(nx),how==='chain'?idx:idx+1,chk]);}}
     if(k!=null&&P[k])cand.push(['game: the position its number names',P[k],k]);
-    const fit=cand.filter(([nm,pos,idx])=>pos&&pos.turn===side&&(num==null||noOf(idx)===num)&&legal(pos).has(san));
-    if(!fit.length){bad.push({quoted:q[0].trim(),at:k,said:txt.slice(Math.max(0,start-50),end+40)});prev=null;continue;}
+    const mvOf=(pos)=>E.getLegal(pos).find(m=>cs(E.toSAN(pos,m,E.applyMove(pos.board,m)))===san);
+    const th=cand.filter(c=>c[3]);let why='';   // under a threat's words only the threat's row counts
+    const fit=(th.length?th:cand).filter(([nm,pos,idx,chk])=>{if(!(pos&&pos.turn===side&&(num==null||noOf(idx)===num)&&legal(pos).has(san)))return false;if(!chk)return true;const w=threatTrue(E,pos,mvOf(pos),pre,post,chk,lines);if(w)why=w;return !w;});
+    if(!fit.length){bad.push({quoted:q[0].trim(),at:k,...(why?{why}:null),said:txt.slice(Math.max(0,start-50),end+40)});prev=null;continue;}
     const nm=fit[0][0];use[nm]=(use[nm]||0)+1;
     const after=[];for(const [nm2,pos,idx] of fit){try{const mv=E.getLegal(pos).find(m=>cs(E.toSAN(pos,m,E.applyMove(pos.board,m)))===san);if(mv)after.push([E.makeMove(pos,mv),idx+1]);}catch(e){}}
     prev={end,after};}
@@ -201,6 +234,16 @@ function sentences(rv){   // the shipped reviewText at every ply, with the move 
 L.run(async()=>{
   console.log('     source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5+'   fixture recorded on '+JSON.stringify(REC.recordedOn||null));
   if(NG<GAMES.length)L.note('CT_G239_GAMES='+NG+': the first '+NG+' of '+GAMES.length+' games only - a control or a probe, never the suite');
+  // the control of the threat's rows, on his own positions: the sentence as the app prints it passes, and one thing wrong in it does not
+  {const rvOf=(gi)=>{const R=E.loadSANs(E.parsePGN(GAMES[gi]));return {positions:R.positions,plies:R.plies,plyBase:0,analysis:[]};},g4=rvOf(4),g22=rvOf(22),off=[],through=[];let muts=0;
+   const HX=[['9...hxg5','10...hxg5','the wrong number'],['9...hxg5','9.hxg5','the wrong side'],['9...hxg5','9...hxg4','no legal move'],['White’s bishop. ','White’s rook. ','a prize it does not take'],['hxg5, which','hxg5 with check, which','a check it does not give']];
+   for(const [rv,ai,row,txt,wrong] of [[g4,15,'threat: and threatens','Black’s best move. It takes the knight back, and threatens 9...hxg5, which wins White’s bishop. White is a little better.',HX],
+     [g4,14,'line: taking X and threatening','White’s mistake. Black plays the pawn move ...gxf6, taking White’s knight and threatening 9...hxg5, which wins White’s bishop. 8.Bxf6 was better.',HX],
+     [g22,30,'threat: threatens mate in N','The only good move. It threatens mate in two, starting 17.Qxh7 with check. White is clearly better.',[['17.Qxh7','18.Qxh7','the wrong number'],['17.Qxh7','17.Qxh8','no legal move'],['Qxh7 with check','Qxh7','a check not said']]]]){
+     const r=quotedLegal(E,rv,ai,txt);if(r.bad.length||!r.use[row])off.push({row,said:txt,bad:r.bad,use:r.use});
+     for(const [a,b,what] of wrong){muts++;const t=txt.replace(a,b);if(t===txt||quotedLegal(E,rv,ai,t).bad.length!==1)through.push({row,what,said:t});}}
+   L.say(off.length===0,'TC-R422 CONTROL the three threat forms, as printed over his own positions, each pass by their own row ('+off.length+' do not)',off);
+   L.say(muts===13&&through.length===0,'TC-R422 CONTROL a threat with a wrong number, a wrong side, a move that is not legal, a prize it does not take or a check it does not give is refused in each form ('+(muts-through.length)+' of '+muts+')',through);}
   const FROM=process.env.CT_G239_FROM;   // a dump of a previous run: the node half alone, no browser - a probe, never the suite, and SAID
   if(FROM)L.note('CT_G239_FROM='+FROM+': the reviews are READ FROM A DUMP, not from the bundle - the sentence and count lines only, never the suite');
   if(!FROM)await L.serve();   // two first launches at once would each start the bundle's server
@@ -268,7 +311,8 @@ L.run(async()=>{
   L.say(c2Named>=2700&&c2Quoted>=1100,'TC-R422 DENOMINATOR '+c2Named+' named other tries and '+c2Quoted+' numbered moves quoted in the sentences',{c2Named,c2Quoted});
   {const rows=PRE.concat(POST).concat(CONN).map(r=>r[0]),unmet=rows.filter(k=>!c2Use[k]);
    L.say(NG<GAMES.length||unmet.length===0,'TC-R422 every allowance row of C2 is met in the corpus, so none stands unmeasured ('+(rows.length-unmet.length)+' of '+rows.length+(unmet.length?'; unmet: '+unmet.join(', '):'')+')',c2Use);}
-  L.say(c2Bad.length===0,'TC-R422 (C2) every move named is legal where it is named ('+c2Bad.length+' of '+(c2Named+c2Quoted)+' are not)',c2Bad.slice(0,4));
+  L.say(c2Bad.length===0,'TC-R422 (C2) every move named is legal where it is named, and a threat wins what it is said to win ('+c2Bad.length+' of '+(c2Named+c2Quoted)+' do not hold)',c2Bad.slice(0,4));
+  c2Bad.slice(4,60).forEach(z=>L.note('  C2 also: '+JSON.stringify(z)));   // all of them, not the first four
   L.say(c3With>=1350&&c3Kinds.has('winning')&&(c3Kinds.has('clear')||c3Kinds.has('little')),'TC-R423 DENOMINATOR '+c3With+' plies carry a standing clause ('+[...c3Kinds].join(', ')+')',{c3With});
   L.say(c3Bad.length===0,'TC-R423 (C3) the standing clause never disagrees in category with the recorded engine number after the move ('+c3Bad.length+' of '+c3With+')',c3Bad.slice(0,4));
   L.say(c4Sides===2*ok.length&&c4Sides>0&&c4Only>=20,'TC-R424 DENOMINATOR every review carries both sides\' grade counts ('+c4Sides+' of '+2*ok.length+'), and '+c4Only+' moves had one legal choice (out of the totals by design)',{c4Sides,c4Only});

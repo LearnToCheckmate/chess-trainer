@@ -1,0 +1,76 @@
+{
+ "job": "every-screen-stays-clean-at-every-phone-width-and-text-size-2026-11-19",
+ "about": "#557 WB6 (batch 18 B5; gate 178 on 87213fce, Thu 24 Dec 2026). A small phone at 125 percent text is 256 to 300 wide. Mended in the app there: Share the app and Feedback (the developer's) stand one over the other where the two words need more than the row; the summary's 'rating' goes under its number and 'Back to games' reads 'Games'; the menu's Above, Left and Off take the line under their name (Off stood outside its box and the menu scrolled sideways for it); 'Choose your opponent' takes two lines between Back and the menu; the games list's buttons and count take the line under its title (the count ran off the screen); in Review's top bar the pieces taken give way before the rating is cut; Tactics' more tap starts under the chips where it reached over Strategy; 'Exit analysis' reads 'Exit'. Mended in the reading (gates/drive/layout.js): a text whose rest opens from the app's own 'more' at the end of its last whole line ('Show the whole task', 'Show the whole note') says that it goes on, as dots do; a control that paints no box is read by its ink for spilling too; a line under the opaque face a control stands on is hidden, not under ink; an INPUT's clientWidth is its text's room already. The second break takes the more tap away and lifts the word 'more' a line: both must be seen. NOT COVERED: gate 177's phones (the other proof file), real iOS fonts, a finger.",
+ "gate": "gates/regress/178-clean-at-every-width-and-text-size-small-phones.js",
+ "env": {
+  "CT_G177_STATES": "^(menu|tactics|play-setup-bots|lesson-demo-end|review-list|review-summary|review-analysis|review-last-move)$"
+ },
+ "checks": [
+  "TC-R248[a-f] "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the-menu",
+   "match": "^TC-R248c flat menu:"
+  },
+  {
+   "name": "the-opponents-title",
+   "match": "^TC-R248a flat play-setup-bots:"
+  },
+  {
+   "name": "the-games-count",
+   "match": "^TC-R248b flat review-list:"
+  },
+  {
+   "name": "the-summary",
+   "match": "^TC-R248c flat review-summary:"
+  },
+  {
+   "name": "the-rating-in-the-top-bar",
+   "match": "^TC-R248b flat review-last-move:"
+  },
+  {
+   "name": "exit-analysis",
+   "match": "^TC-R248c flat review-analysis:"
+  },
+  {
+   "name": "the-more-tap-and-strategy",
+   "match": "^TC-R248a flat tactics:"
+  },
+  {
+   "name": "a-task-that-goes-on",
+   "match": "^TC-R248b flat tactics:"
+  },
+  {
+   "name": "a-note-that-goes-on",
+   "match": "^TC-R248a flat lesson-demo-end:"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-small-phone-at-125-percent-as-before",
+   "patch": "breaks/557-wb6-a-small-phone-at-125-percent-as-before.diff",
+   "why": "the rows named above are laid out at 256 to 300 wide as they were at 320",
+   "mustFailIn": [
+    "the-menu",
+    "the-opponents-title",
+    "the-games-count",
+    "the-summary",
+    "the-rating-in-the-top-bar",
+    "exit-analysis",
+    "the-more-tap-and-strategy"
+   ]
+  },
+  {
+   "name": "a-text-goes-on-and-does-not-say-so",
+   "patch": "breaks/557-wb6-a-text-goes-on-and-does-not-say-so.diff",
+   "why": "a folded task of Tactics has no more tap, and a note's word 'more' lies a line higher, over text that is read",
+   "mustFailIn": [
+    "a-task-that-goes-on",
+    "a-note-that-goes-on"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

@@ -21,7 +21,8 @@
    "patch": "breaks/239-the-counts-drop-excellent.diff",
    "why": "the summary's grade counts leave Excellent out, so the counts no longer add up to the moves each side played",
    "mustFailIn": ["kunal761"]
-  }
+  },
+  {"name": "a-threat-one-move-late", "patch": "breaks/239-a-threat-one-move-late.diff", "why": "a threat is quoted under the move after next ('threatening 22...Qxh3' at 20.gxh3, where the next move of Black is his 21st): that number names no position in which it is a threat, in the sentence on a slip and in the one on the good move that answers it", "mustFailIn": ["kunal761"]}
  ],
  "timeoutSec": 1500
 }
