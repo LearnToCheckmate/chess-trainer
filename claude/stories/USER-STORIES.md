@@ -3653,6 +3653,7 @@ As a player I see no difference; as a builder I read only code that can run.
 - Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
 - A tap on the lesson's note leaves it in its bubble: no sheet comes over the board. (TC-LY35c)
 - A lesson has one row of buttons at its foot, upright and sideways. (TC-LY35d)
+- Home has no card headed Your coach or Continue: the coach's line and the Today card say it, as they did. The two were built and never drawn since #550. (TC-LY35e)
 ### US-R327 The app can move to a new address, and what I have saved moves with me
 *Added in batch 18 (#557, builder seat B12), jobs/moving-to-a-new-address-keeps-saved-progress-2026-12-23 (WB4), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: a phone keeps what the app has saved under the address it was saved at, so a new address would open empty. Off until a new address is set.*
 As a player with months of lessons, puzzles and games at the old address, I open the new one and find all of it there.
@@ -3679,7 +3680,16 @@ As a player who pastes games, I find every one of them in Your games, or I read 
 - Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
 - A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
 - The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
-- Home has no card headed Your coach or Continue: the coach's line and the Today card say it, as they did. The two were built and never drawn since #550. (TC-LY35e)
+### US-R376 The games I play here are kept in Your games
+*Added in batch 18 (#557, builder seat B10), jobs/games-played-here-are-kept-in-reviews-list-2026-12-23 (RV79), from the second app audit's lead B4-lead-1, 23 Dec 2026. A game played here against the computer or on one device was not kept: after Back to games the list had no row for it, Play opened a new game, and there was no way back to its review, though a pasted game (RV57) is kept.*
+As a player who plays here, I find the games I have finished in Your games, with their reviews.
+- A finished game of ten half moves or more is one card in Your games, under the words Played here: against the computer, on one device, online. (TC-RV79)
+- The card names the other side and says Won, Lost or Draw from my side; a game on one device shows both names and the bare result. (TC-RV79)
+- Review from the game's last screen is that card's review, and the card carries its counts when I am back at the list; after I close the app the card is still there, and a tap opens the stored review with nothing analysed again. (TC-RV79)
+- The list keeps my last 30 games played here, apart from the 200 pasted ones. (TC-RV79)
+- A review I stopped while a game was still going on left a card for that game; when the game ends, the finished game takes its place. (TC-RV79)
+- The bin on the card asks first and removes it for good; an online game is kept once, and one I removed does not come back. (TC-RV79)
+- No game is shown twice: one that my account's list holds itself has that account's card alone. Filter has Played here beside Pasted and my accounts, and the name box finds these games by the words. (TC-RV79)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
@@ -3960,6 +3970,32 @@ As a signed-in player who chose a username, I keep it until I change it myself, 
 - Until my account itself has answered, the sheet says it is getting my friends and requests, or that they cannot be reached right now. When the answer comes they show, and "No friends yet" is said only when my account says so, also when I have none. (TC-ON9i, TC-ON9j, TC-ON9k, TC-ON9l, TC-ON9m, TC-ON9t, TC-ON9u)
 - The two new lines are whole on my phone and on a small phone. (TC-ON9v)
 - NOT PROVEN HERE: how often a phone is in that state while the claim gets through. To see it on my own phone, signed in with a username I chose that is not the suggestion: open the app, switch to aeroplane mode for ten seconds and back, open Play and Friends within half a minute, and look whether "Your username" still shows mine; and with a friend added, open the app in aeroplane mode and look at Friends: it says my friends cannot be reached, not "No friends yet".
+
+### US-R413 My friends add me by a short username
+*Added in batch 18 (#557, builder seat B1), jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20 (ON4), from Kunal on 20 Dec 2026: "We should be able to add friends with our user ids, not this long code", and his pick A on Desk 228, adding "I think we can also suggest they use the same username as chess.com or another chess site". Two players who wanted to be friends had to send each other a code of 28 letters and digits. Written down with ON10: gate 428 and its proof file have held these nine cases since ON4 was built, and no story or case row did.*
+As a signed-in player, I have one short @username, my friends type it to add me, and I can change it.
+- The first time I open Friends I am given a username of 3 to 20 small letters, digits or _: my chess.com name, else my Lichess name, else my first name from Google. The long code is nowhere on the sheet. (TC-ON4-01, TC-ON4-07)
+- Copy copies it with its @, and a friend's username stands under the friend's name. (TC-ON4-01)
+- Change gives me another one and frees the old one. When the one I want is taken nothing changes, the sheet says so and offers the same name with digits. (TC-ON4-03, TC-ON4-06)
+- I add a friend by username, with or without the @, in capital or small letters, and the request goes to that player's account. A username nobody has, my own, and a thing that is no username send nothing, and the sheet says why. (TC-ON4-04)
+- The long ID still works when it is pasted. (TC-ON4-05)
+- Every username is whole and nothing runs past the side of the screen, on my phone and on a small phone, also with the Change field open, with a username of 20 letters and with an error showing; no text is under 12 points. (TC-ON4-02)
+- Until the service has the rules for usernames, the sheet shows the ID box as before, with one line that says so. (TC-ON4-08)
+- The rules let a username be claimed once, under the player's own account, and let nobody else free it. (TC-ON4-09)
+
+### US-R414 A friend is my friend once
+*Added in batch 18 (#557, builder seat B1), jobs/two-friends-who-both-tap-accept-are-friends-once-2026-12-23 (ON10), from the final read of the batch (finding ACCOUNT3-3, tried with the app's own bridge on a store in memory) and the builder's reading while mending ON9. Two players who typed each other's username and both tapped Accept were each other's friend twice; one Remove left the other row; and after the first Accept the other player was still asked to accept a friend he had. A request looked at two lists first, and on a connection that had just dropped both lists came empty from the service's own memory, so a request could be sent a second time, or to a friend.*
+As a player who adds a friend, I have each friend once, and I am asked once.
+- When we have both asked and both tap Accept, in either order or in the same moment, each has the other once and no request is left. (TC-ON10a, TC-ON10b, TC-ON10c, TC-ON10e)
+- When I type the username of a player who has already asked me we are friends at once, and the sheet says "Peter had already asked you. You are now friends." (TC-ON10d, TC-ON10n, TC-ON10o)
+- A request is sent once, also when I tap Add twice or on two phones. (TC-ON10f, TC-ON10u)
+- On a connection that has dropped nothing is sent, now or later. (TC-ON10g)
+- A friend I have twice from before shows once, Remove takes him off both our lists, and the next time I add, accept or remove anybody the second entry is gone. (TC-ON10h, TC-ON10i, TC-ON10j)
+- A player who asked me twice shows as one request, and Accept and Decline both leave none. (TC-ON10k, TC-ON10l, TC-ON10t)
+- A request that the older app left between two friends is not shown, and does not come up when the friendship ends. (TC-ON10s)
+- Nobody else can stand between two players who add each other. (TC-ON10r)
+- The rules the service enforces did not change. (TC-ON10m, TC-ON10q)
+- NOT PROVEN HERE: the real service with two phones. To see it, two accounts on two phones: each types the other's username and taps Add, then both tap Accept. Each list shows the other once.
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
