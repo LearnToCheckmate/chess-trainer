@@ -31,6 +31,8 @@
 //            over the card (it was in the card box, cut at whole lines with a more chip on a short phone): the WHOLE line is there, drawn whole or
 //            scrolling to its last word, over no square of the board; on his phone none scrolls, at 320x568 some do (the denominator).
 //  TC-R299   [#553] while a wrong-try line shows, the card box does not fade and no line of it is drawn part in, part out (no faded sliver).
+//            [batch 18, B14, 24 Dec 2026] AND ON THE FRESH CARD, AND ON EVERY STRATEGY CARD, at every size: the reading stood inside the wrong-try reading, so the state he sees first
+//            was never asked, and at 320x520 (the card box 56 tall, its switch 28 and 4, 8 of padding each way) the one line of the task was drawn with its foot cut by the box.
 //  TC-R246e  sideways at 568x320 (one launch, its own line prefix): the card's line on a wrong try moves neither the board nor the buttons.
 //  TC-R246f  [batch 14, the job's remainder "put tacWrongLine into the engine extractor"] the SHIPPED tacWrongLine, run in node through
 //            gates/engine-extract.js, over every legal wrong move of every card (no browser, so no move is skipped): never empty and never
@@ -294,19 +296,25 @@ const readTac=b=>b.page.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>
   const w=say.find(e=>!/^(\u2713 |Answer: |White to play\.|\u{1F4A1} |Now tap )/u.test(norm(e.textContent)))||null;const wsc=w?[w,...w.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||null:null;
   const bd=q('[data-ct="tactics-board"]');const srcs=[];const cells=bd?[...bd.children].map(c=>{const im=c.querySelector('img');if(!im)return -1;let i=srcs.indexOf(im.src);if(i<0){srcs.push(im.src);i=srcs.length-1;}return i;}):[];
   const ans=q('[data-ct="tactics-answer"]');const hint=q('[data-ct="tactics-hint"]');
+  // TC-R299's reading, in EVERY state of the card [batch 18, B14, Thu 24 Dec 2026: it stood inside the wrong-try reading below, so the fresh card and a Strategy card were never asked, and
+  // at 320x520 the fresh card drew its one line of the task with its foot cut by the box]: each line drawn in the card box - its ink, the line's box less the leading - is whole inside
+  // the box's window and every clip between it and the box, or wholly outside them. body: the lines UNDER THE SWITCH that are drawn whole (the task, the eyes line): a card
+  // that draws none of them is no pass, so a line cannot leave this reading by not being drawn at all.
+  const SLV=(()=>{if(!box)return null;const vTop=br.top+(box.clientTop||0),vBot=vTop+box.clientHeight;let body=0;const head=box.querySelector('[data-ct="tactics-head"]');
+    const drawn=[...box.querySelectorAll('*')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&getComputedStyle(e).visibility!=='hidden');
+    const sliver=[];for(const e of drawn){const rg=document.createRange();rg.selectNodeContents(e);const fs=parseFloat(getComputedStyle(e).fontSize)||14;let ct=vTop,cb=vBot;for(let x=e;x&&x!==box;x=x.parentElement){const c=getComputedStyle(x);if(/hidden|auto|scroll|clip/.test(c.overflowY)){const r=x.getBoundingClientRect();ct=Math.max(ct,r.top);cb=Math.min(cb,r.bottom);}}
+      for(const r of rg.getClientRects()){if(r.width<1)continue;const it=r.top+(r.height-fs)/2,ib=r.bottom-(r.height-fs)/2;const vis=Math.min(ib,cb)-Math.max(it,ct);if(vis>0.5&&it>=ct-0.5&&ib<=cb+0.5&&!(head&&head.contains(e)))body++;if(vis>0.5&&!(it>=ct-0.5&&ib<=cb+0.5))sliver.push((e.textContent||'').slice(0,24)+' '+Math.round(r.top-vTop)+'..'+Math.round(r.bottom-vTop)+' in 0..'+Math.round(cb-vTop));}}
+    return {sliver,body,head:!!head};})();
   // TC-R298/TC-R299 [re-keyed LY26]: the whole line is in the bubble - drawn whole, or the bubble's text scrolls (by finger) to its last word - over no square of
   // the board; and nothing in the card box under it is drawn part in, part out of the box, nor faded
   const MO=(()=>{if(!box||!w)return null;const bcs=getComputedStyle(box);const vTop=br.top+(box.clientTop||0),vBot=vTop+box.clientHeight;const wq=w.getBoundingClientRect();const bdr=q('[data-ct="tactics-board"]').getBoundingClientRect();
     let whole=false,scrolls=false,last=false;if(wsc){whole=wsc.scrollHeight<=wsc.clientHeight+1;scrolls=!whole;const t0=wsc.scrollTop;wsc.scrollTop=wsc.scrollHeight;const tw=document.createTreeWalker(wsc,NodeFilter.SHOW_TEXT);let tn,lt=null;while((tn=tw.nextNode()))if(/\S/.test(tn.data))lt=tn;
       if(lt){const rg=document.createRange();const e=lt.data.replace(/\s+$/,'').length;rg.setStart(lt,Math.max(0,e-1));rg.setEnd(lt,e);const c=[...rg.getClientRects()].pop(),z=wsc.getBoundingClientRect();last=!!c&&c.bottom<=z.bottom+1&&c.top>=z.top-1;}wsc.scrollTop=t0;}
-    const drawn=[...box.querySelectorAll('*')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&getComputedStyle(e).visibility!=='hidden');
-    const sliver=[];for(const e of drawn){const rg=document.createRange();rg.selectNodeContents(e);const fs=parseFloat(getComputedStyle(e).fontSize)||14;let ct=vTop,cb=vBot;for(let x=e;x&&x!==box;x=x.parentElement){const c=getComputedStyle(x);if(/hidden|auto|scroll|clip/.test(c.overflowY)){const r=x.getBoundingClientRect();ct=Math.max(ct,r.top);cb=Math.min(cb,r.bottom);}}
-      for(const r of rg.getClientRects()){if(r.width<1)continue;const it=r.top+(r.height-fs)/2,ib=r.bottom-(r.height-fs)/2;const vis=Math.min(ib,cb)-Math.max(it,ct);if(vis>0.5&&!(it>=ct-0.5&&ib<=cb+0.5))sliver.push((e.textContent||'').slice(0,24)+' '+Math.round(r.top-vTop)+'..'+Math.round(r.bottom-vTop)+' in 0..'+Math.round(cb-vTop));}}
-    return {whole,scrolls,last,overBoard:wq.bottom>bdr.top+0.5,box:[wq.left,wq.top,wq.right,wq.bottom].map(v=>Math.round(v)).join(','),mask:(bcs.webkitMaskImage&&bcs.webkitMaskImage!=='none')||(bcs.maskImage&&bcs.maskImage!=='none'),sliver};})();
+    return {whole,scrolls,last,overBoard:wq.bottom>bdr.top+0.5,box:[wq.left,wq.top,wq.right,wq.bottom].map(v=>Math.round(v)).join(','),mask:(bcs.webkitMaskImage&&bcs.webkitMaskImage!=='none')||(bcs.maskImage&&bcs.maskImage!=='none'),sliver:SLV?SLV.sliver:[]};})();
   /* #555 B2 job 3 (b), his q4 (152 A): upright the name and 'Motif N of 13' / 'Idea N of 18' are in the top row (tactics-name, tactics-count-txt)
      and the card's header holds the switch and the level chip (tactics-level); sideways the header is as before (name, then 'level · N/13') */
   const nmE=q('[data-ct="tactics-name"]'),cnE=q('[data-ct="tactics-count-txt"]'),lvE=q('[data-ct="tactics-level"]');
-  res({more:MO,kind:box?box.getAttribute('data-ct'):null,head:nmE?tx(nmE):(kids[0]&&kids[0].children[0]?tx(kids[0].children[0]):null),chip:nmE?(lvE?tx(lvE):null):(kids[0]&&kids[0].children[1]?tx(kids[0].children[1]):null),
+  res({more:MO,sliver:SLV?SLV.sliver:null,bodyWhole:SLV&&SLV.head?SLV.body:0,kind:box?box.getAttribute('data-ct'):null,head:nmE?tx(nmE):(kids[0]&&kids[0].children[0]?tx(kids[0].children[0]):null),chip:nmE?(lvE?tx(lvE):null):(kids[0]&&kids[0].children[1]?tx(kids[0].children[1]):null),
     cnt:cnE?tx(cnE).replace(/\s*\u25be\s*$/,'').trim():null,
     parts:kids.slice(1).map(tx),wrong:w?norm(w.textContent):null,wrongIn:MO?((MO.whole||(MO.scrolls&&MO.last))&&!MO.overBoard):null,wrongH:wsc?Math.round(wsc.scrollHeight):null,boxH:wsc?Math.round(wsc.clientHeight):null,
     cells,ans:ans?norm(ans.textContent):null /* RE-KEYED LY26: the answer is one text in the bubble, its first words the head */,hint:tx(hint),
@@ -339,6 +347,8 @@ L.run(async()=>{
       let s=await readTac(b);
       L.say(s.head===row.motif&&s.parts.length===1&&s.parts[0]===row.idea&&(s.cnt!=null?(s.chip===row.level&&s.cnt===cntW('Motif',i+1,TAC.length)):s.chip===row.level+' · '+(i+1)+'/'+TAC.length),g+'TC-R246d '+nm+': the screen shows the card\'s name, place and idea as the row has them',{head:s.head,chip:s.chip,cnt:s.cnt,parts:s.parts});
       const bm=boardMatches(s.cells,row.fen);L.say(bm==='',g+'TC-R246d '+nm+': the board on screen is the row\'s position, square by square'+(bm?' ('+bm+')':''),row.fen);
+      /* TC-R299 on the FRESH card [batch 18, B14, 24 Dec 2026]: the state he sees first, with no bubble over the card. It was asked only while a wrong try's line showed */
+      L.say(Array.isArray(s.sliver)&&s.bodyWhole>=1&&s.sliver.length===0,g+'TC-R299 '+nm+': on the fresh card no line of the card box is drawn part inside, part outside it (no sliver), and under its switch '+s.bodyWhole+' line(s) of the task are drawn whole',s.sliver);
       if(!L.say(!!key&&san(p,key)===row.san,g+'TC-R246b '+nm+': the stored move is legal and its name is the one the card prints ('+row.san+')',key?san(p,key):'no such legal move')){await b.tapCt('tactics-show',200);await b.tapCt('tactics-next',250);continue;}
       // the hint, read off the screen
       await b.tapCt('tactics-hintbtn',120);s=await readTac(b);const hintShown=s.hint;await b.tapCt('tactics-hintbtn',120);
@@ -431,6 +441,9 @@ L.run(async()=>{
       const s=await readTac(b);
       L.say(s.kind==='tactics-strat-text'&&s.head===row.title&&s.parts.length===2&&s.parts[0]==='👀 '+row.look&&s.parts[1]===row.text&&(s.cnt==null||s.cnt===cntW('Idea',i+1,STR.length)),g+'TC-R246d '+nm+': the screen shows the card\'s title, look line and text as the row has them',{head:s.head,parts:s.parts});
       const bm=boardMatches(s.cells,row.fen);L.say(bm==='',g+'TC-R246d '+nm+': the board on screen is the row\'s position, square by square'+(bm?' ('+bm+')':''),row.fen);
+      /* TC-R299 on a STRATEGY card [batch 18, B14, 24 Dec 2026; no gate read it]: the eyes line and the lesson's line under the switch are whole or not drawn - at 320x520 the eyes
+         line was drawn with its foot cut, by the same sum as the task */
+      L.say(Array.isArray(s.sliver)&&s.bodyWhole>=1&&s.sliver.length===0,g+'TC-R299 '+nm+': no line of the card box is drawn part inside, part outside it (no sliver), and under its switch '+s.bodyWhole+' line(s) are drawn whole',s.sliver);
       const claims=SCL[row.title]||[];
       L.say(claims.length>=1,g+'TC-R246c '+nm+': DENOMINATOR this gate holds '+claims.length+' claim(s) for the card',claims.length);
       for(const [field,re,test] of claims){const txt=row[field];let ok=false,err='';const says=typeof txt==='string'&&re.test(txt);if(says){try{ok=!!test(p);}catch(e){err=String(e&&e.message||e);}}
