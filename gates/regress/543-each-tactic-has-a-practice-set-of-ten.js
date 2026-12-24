@@ -112,7 +112,139 @@ const engine=async()=>{const own=OWN.map((o,i)=>ownPz(o,i));const his=[],rep=[],
   const em=end.map((j,i)=>{const x=(C[i]||[])[0];return {ok:!!x&&-x.v>=3,txt:j.id+' '+(x?-x.v:'nothing')};});
   L.say(em.every(x=>x.ok)&&em.length===end.length,'TC-TS11k each line that does not mate ends won, 3 pawns or more ahead for him after his last move: '+em.map(x=>x.txt+(x.ok?'':' NOT')).join('; '),em.filter(x=>!x.ok));};
 
+// ── the screen ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+//  Block 'look', at each size: the example of motif 1, its solve, the button, the set it opens.
+//   TC-TS11l PRECONDITION Tactics is up on the Fork example with its board, and before the solve no button offers a practice set.
+//   TC-TS11m after the solve a button named "Practice 10 forks" is there: 44 tall, 44 or more wide, whole on the screen, under its own centre - under the count row where the screen
+//            has the room, the last line of the white bubble where it has not (then a finger's scroll of the bubble's text brings it up, and the line says so).
+//   TC-TS11n it moves nothing: the board is where the fresh example had it, the page does not scroll, and every control the fresh example had is where it was.
+//   TC-TS11o the bubble that says the move was right keeps the white bubble's lines with the button in it (gates/drive/bubble.js: white, whole, never the board, its tail at the move).
+//   TC-TS11p a tap opens the set on the Puzzles screen: the title names the tactic ("Forks"), the count box is named "Fork 1 of 10" with "0 solved" under it, Back is named
+//            "Back to Tactics", Previous is switched off and Next is live.
+//   TC-TS11q THE BOARD'S BOX IS ONE: the example fresh, the example solved with the button showing, and the set - the same rectangle (within half a point).
+//  Block 'place' (his phone and 320x568): a solve in the set, and leaving it.
+//   TC-TS11r the first of the set, solved: the line under the count says "1 solved", the puzzle is in his solved puzzles (the one store Puzzles reads), and Next goes to "Fork 2 of 10".
+//   TC-TS11s Back goes to Tactics on the same tactic, its example as he left it (solved, the button there); the button opens the set again at the first one not solved.
+//   TC-TS11t the same puzzle solved a second time the same day adds nothing: XP, the streak and the count of solved as they were, and the line still "1 solved" (PZ17).
+//   TC-TS11u the solve shows in Puzzles: the Novice count of the Journey's training reads one more than before the set.
+//  Block 'done' (his phone): the last of a set.
+//   TC-TS11v PRECONDITION with nine of the ten solved the set opens on the one that is left, "9 solved" under its count.
+//   TC-TS11w its solve says the set is done ("All 10 forks are solved."), the line reads "all 10 solved", and the bubble offers the next tactic whose set is not done by a button
+//            44 tall under its own centre ("Practice 10 pins"); a tap opens that set at its first.
+//   TC-TS11x a finished set opened again says so and starts from its first.
+//  Block 'all' (his phone): every tactic.
+//   TC-TS11y with all 13 examples ticked, each of the 13 has its button, named with its own plural, and it opens a set titled and counted with its own name, "<Tactic> 1 of 10".
+//  TC-TS11z zero app errors in every block.
+const INS='0,21,47,47';
+const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'w375h667',geo:'w375h667'},{k:'se',geo:'se'},{k:'side',geo:'w812h375',ins:INS,side:true}];
+const TASK1='^White to play\\. One knight move hits two things at once\\.$';
+const esc=(x)=>String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const cap=(x)=>x.charAt(0).toUpperCase()+x.slice(1);
+/* what the screen shows of a set and of the button, found by names and words. a.btn: the source of the name of the button looked for; where it is the last line of what scrolls
+   in a bubble it is brought up by scrolling that text, as a finger does, and the reading says so */
+const VIEW=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
+  const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+  const norm=s=>(s||'').replace(/\s+/g,' ').trim(),own=e=>norm([...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join(''));const nm=e=>e.getAttribute('aria-label')||norm(e.textContent);
+  const hit=e=>{const q=e.getBoundingClientRect();const x=q.left+q.width/2,y=q.top+q.height/2;if(!(x>=0&&y>=0&&x<innerWidth&&y<innerHeight))return false;const h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h));};
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&shown(d)).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0]||null;
+  const ctl=[...document.querySelectorAll('button,[role=button]')].filter(shown);const by=(re)=>ctl.filter(e=>re.test(nm(e)));
+  const count=by(/^[A-Z][A-Za-z -]* \d+ of \d+/).sort((p,q)=>q.getBoundingClientRect().top-p.getBoundingClientRect().top)[0]||null;
+  const gq=g?g.getBoundingClientRect():null;const leaves=[...document.querySelectorAll('div,span')].filter(shown);
+  const title=leaves.filter(e=>!e.closest('[role=dialog]')&&e.getBoundingClientRect().height<60&&/^[A-Z][a-z-]+( [a-z-]+)*$/.test(own(e))&&parseFloat(getComputedStyle(e).fontWeight)>=700&&parseFloat(getComputedStyle(e).fontSize)>=15&&e.getBoundingClientRect().top<(gq?Math.max(60,Math.min(gq.top,120)):120)).map(e=>own(e));
+  const line=leaves.find(e=>/^(\d+ solved|all \d+ solved( \u2713)?)$/.test(own(e)))||null;
+  let pb=null;if(a&&a.btn){const e=by(new RegExp(a.btn))[0]||null;if(e){let sc=null;for(let x=e.parentElement;x&&x!==document.body;x=x.parentElement){if(/auto|scroll/.test(getComputedStyle(x).overflowY)&&x.scrollHeight>x.clientHeight+1){sc=x;break;}}
+      let moved=false;if(sc){const z=sc.getBoundingClientRect(),q=e.getBoundingClientRect();if(q.bottom>z.bottom+0.5||q.top<z.top-0.5){sc.scrollTop+=q.bottom-z.bottom+2;moved=true;}}
+      const q=e.getBoundingClientRect(),dlg=e.closest('[role=dialog]'),dq=dlg?dlg.getBoundingClientRect():null,z=sc?sc.getBoundingClientRect():null;
+      pb={n:nm(e),words:norm(e.textContent),...R(e),hit:hit(e),moved,inBubble:!!dlg&&getComputedStyle(dlg).backgroundColor==='rgb(245, 243, 238)',bubble:R(dlg),whole:q.left>=-0.5&&q.right<=innerWidth+0.5&&q.top>=-0.5&&q.bottom<=innerHeight+0.5&&(!dq||(q.left>=dq.left-0.5&&q.right<=dq.right+0.5&&q.top>=dq.top-0.5&&q.bottom<=dq.bottom+0.5))&&(!z||(q.top>=z.top-0.5&&q.bottom<=z.bottom+0.5)),
+        overBoard:!!gq&&q.left<gq.right-0.5&&gq.left<q.right-0.5&&q.top<gq.bottom-0.5&&gq.top<q.bottom-0.5,cx:r1(q.left+q.width/2),cy:r1(q.top+q.height/2)};}}
+  const dl=[...document.querySelectorAll('[role=dialog]')].filter(e=>shown(e)&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)')[0]||null;
+  const st=(()=>{try{const o=JSON.parse(localStorage.getItem('chesstrainer.progress.v1')||'{}');return {solved:Object.keys(o.solved||{}).sort(),xp:o.xp||0,streak:o.streak||0};}catch(e){return null;}})();
+  const root=document.getElementById('root');const off=e=>!!e&&(!!e.disabled||e.getAttribute('aria-disabled')==='true');const one=(re)=>by(re)[0]||null;
+  return {vw:innerWidth,vh:innerHeight,board:R(g),root:root?[root.scrollHeight,root.clientHeight]:null,title,count:count?{n:nm(count),words:norm(count.textContent),hit:hit(count)}:null,line:line?{t:own(line),hit:hit(line),...R(line)}:null,
+    back:(one(/^Back( to [A-Z][a-z]+)?$/)?nm(one(/^Back( to [A-Z][a-z]+)?$/)):null),prev:one(/^Previous puzzle$/)?{off:off(one(/^Previous puzzle$/))}:null,next:one(/^Next puzzle$/)?{off:off(one(/^Next puzzle$/))}:null,
+    pb,anyPractice:by(/^Practice \d+ /).map(nm),say:dl?norm(dl.textContent):null,store:st,motif:(one(/^Motif \d+ of \d+/)?nm(one(/^Motif \d+ of \d+/)):null)};};
+const view=(b,btn)=>b.page.evaluate(VIEW,{btn:btn||null});
+/* tap a control by its name where it stands now (the reading has scrolled it up where it had to) */
+const tapPb=async(b,v,ms)=>{if(!v||!v.pb)return false;await b.page.mouse.click(v.pb.cx,v.pb.cy);await b.page.waitForTimeout(ms==null?900:ms);return true;};
+const sqs=(m)=>['abcdefgh'[m.fc]+(8-m.fr),'abcdefgh'[m.tc]+(8-m.tr)];
+/* play a puzzle's own line on the Puzzles screen: each of his moves by its two squares, the app's reply waited for between them; true once the solve's words are up */
+const solve=async(b,p)=>{const w=T.walk(E,p);if(!w)return false;for(let k=0;k<w.length;k++){const [f,t]=sqs(w[k].m);await b.move(f,t,0);if(k<w.length-1)await b.settle(1200);}return await until(b,'(🎉|👁) ',5000).then(async(x)=>{await b.settle(1500);return x;});};
+const solveExample=async(b)=>{await b.move('e4','f6',700);await b.settle(900);await b.move('f6','d7',700);await b.settle(500);};
+const setPz=(t,i)=>BY[SETS[t][i]];
+const errs=(b,P)=>L.say(b.errs.length===0,P+'TC-TS11z zero app errors',b.errs.slice(0,3));
+
+const look=async(G)=>{const P=G.k+': ';const b=await launch(G,'g543-look-'+G.k);let err=null;const r={};const BTN='^Practice 10 forks$';
+  const rd=(says)=>b.page.evaluate(READ,{says:says||null,task:TASK1});
+  try{await b.open();await D.states['tactics'](b);await b.settle(1000);r.v0=await view(b,BTN);r.m0=await rd(null);await shot(b,G.k+'-1-example');
+    await solveExample(b);r.vs=await view(b,BTN);r.ms=await rd('Nxd7\\+, correct!');r.d7=await b.sqCenter('d7').then(c=>({x:c.x,y:c.y,half:c.bd.sq/2}));await shot(b,G.k+'-2-solved');
+    await tapPb(b,r.vs,1000);r.vp=await view(b,null);await shot(b,G.k+'-3-set');
+  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  const v0=r.v0,vs=r.vs,vp=r.vp,m0=r.m0,ms=r.ms;
+  L.say(!err&&!!v0&&!!v0.board&&!!m0&&m0.n64===64&&/^Motif 1 of 13/.test(v0.motif||'')&&!v0.pb&&v0.anyPractice.length===0,P+'TC-TS11l PRECONDITION Tactics is up on the Fork example ('+(v0&&v0.motif)+') with its board ('+pt(v0&&v0.board)+'), and before the solve no button offers a practice set ('+(v0?v0.anyPractice.length:'?')+')'+(err?' ('+err+')':''),v0&&{motif:v0.motif,any:v0.anyPractice});
+  const pb=vs&&vs.pb;
+  L.say(!!pb&&pb.n==='Practice 10 forks'&&/^Practice 10 forks/.test(pb.words)&&pb.h>=43.5&&pb.w>=44&&pb.whole&&pb.hit&&!pb.overBoard&&(G.side?true:(pb.inBubble||pb.t>=vs.board.b-0.5)),P+'TC-TS11m after the solve the button "Practice 10 forks" is there - '+(pb?(pb.w+'x'+pb.h+' at '+pb.l+','+pb.t+', '+(pb.inBubble?('the last line of the white bubble'+(pb.moved?', brought up by scrolling its text':'')):'under the count row')+(pb.whole?', whole':', NOT WHOLE')+(pb.hit?', under its own centre':', NOT under its own centre')+(pb.overBoard?', OVER THE BOARD':'')):'NOT THERE ('+(vs?vs.anyPractice.join(', '):'not read')+')'),pb);
+  {const keep=(m0?m0.btns:[]).filter(x=>x.n&&!/^Practice /.test(x.n));const moved=keep.filter(x=>{const y=(ms?ms.btns:[]).find(z=>z.n===x.n);return !y||!same(x,y);});
+    L.say(!!vs&&!!v0&&same(vs.board,v0.board)&&!!vs.root&&vs.root[0]<=vs.root[1]&&keep.length>=6&&moved.length===0,P+'TC-TS11n it moves nothing: the board '+pt(vs&&vs.board)+' is where the fresh example had it ('+pt(v0&&v0.board)+'), the page does not scroll ('+(vs&&vs.root?vs.root.join(' of '):'?')+'), and each of the '+keep.length+' controls of the fresh example is where it was ('+moved.length+' moved'+(moved.length?': '+moved.map(x=>x.n).join(', '):'')+')',{moved:moved.map(x=>x.n)});}
+  if(ms&&ms.bub&&m0)bubble(P,'the answer, with the button '+(pb&&pb.inBubble?'as its last line':'under the count row'),ms,m0,r.d7,Object.assign({},G,{need:[/^Back$/,/^Menu and settings$/,/^Hint$/,/^Show answer$/,/^Flip$/]}),pb&&pb.inBubble?/^✓ Nxd7\+, correct! Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\. ?Practice 10 forks›$/:/^✓ Nxd7\+, correct! Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\.$/,'TC-TS11o-');
+  else L.say(false,P+'TC-TS11o the bubble that says the move was right is up with the button showing ('+(ms&&ms.bub?'read':'NO BUBBLE')+')',null);
+  L.say(!!vp&&vp.title.includes('Forks')&&!!vp.count&&vp.count.n==='Fork 1 of 10'&&!!vp.line&&vp.line.t==='0 solved'&&vp.line.hit&&vp.back==='Back to Tactics'&&!!vp.prev&&vp.prev.off&&!!vp.next&&!vp.next.off,P+'TC-TS11p a tap opens the set on the Puzzles screen: title '+JSON.stringify(vp&&vp.title)+', the count box named "'+(vp&&vp.count&&vp.count.n)+'" (its words "'+(vp&&vp.count&&vp.count.words)+'"), under it "'+(vp&&vp.line&&vp.line.t)+'"'+(vp&&vp.line&&!vp.line.hit?' NOT under its own centre':'')+', Back named "'+(vp&&vp.back)+'", Previous '+(vp&&vp.prev?(vp.prev.off?'off':'LIVE'):'missing')+', Next '+(vp&&vp.next?(vp.next.off?'OFF':'live'):'missing'),vp&&{title:vp.title,count:vp.count,line:vp.line,back:vp.back});
+  L.say(!!v0&&!!vs&&!!vp&&same(v0.board,vs.board)&&same(v0.board,vp.board)&&!!vp.root&&vp.root[0]<=vp.root[1],P+'TC-TS11q the board\'s box is one: the example '+pt(v0&&v0.board)+', solved with the button showing '+pt(vs&&vs.board)+', the set '+pt(vp&&vp.board)+', and the set\'s page does not scroll ('+(vp&&vp.root?vp.root.join(' of '):'?')+')',{example:v0&&v0.board,solved:vs&&vs.board,set:vp&&vp.board});
+  errs(b,P);await b.close();};
+
+const place=async(G)=>{const P=G.k+' place: ';const b=await launch(G,'g543-place-'+G.k);let err=null;const r={};const BTN='^Practice 10 forks$';const p1=setPz(0,0);
+  const tier=async()=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('span,div')].find(x=>x.children.length===0&&/Novice\s*\d+\s*\/\s*\d+/.test(x.textContent||'')&&x.getBoundingClientRect().height>1);return e?(e.textContent||'').replace(/\s+/g,' ').trim():null;});
+  try{await b.open();await Z.states['train'](b);await b.settle(700);r.t0=await tier();
+    await b.home();await D.states['tactics'](b);await b.settle(900);await solveExample(b);r.vs=await view(b,BTN);await tapPb(b,r.vs,1000);r.a=await view(b,null);
+    r.ok1=await solve(b,p1);r.s1=await view(b,null);await shot(b,G.k+'-place-1-solved');
+    await tapName(b,'Next puzzle');await b.settle(500);r.n=await view(b,null);
+    await tapName(b,'Back to Tactics');await b.settle(900);r.bk=await view(b,BTN);await shot(b,G.k+'-place-2-back');
+    await tapPb(b,r.bk,1000);r.again=await view(b,null);
+    await tapName(b,'Previous puzzle');await b.settle(600);r.p=await view(b,null);r.ok2=await solve(b,p1);r.s2=await view(b,null);await shot(b,G.k+'-place-3-second-solve');
+    await b.home();await Z.states['train'](b).catch(async()=>{await b.tile('Puzzles');await b.settle(500);await Z.startTraining(b);});await b.settle(700);r.t1=await tier();
+  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  const num=(t)=>{const m=/(\d+)\s*\/\s*(\d+)/.exec(t||'');return m?+m[1]:null;};
+  L.say(!err&&!!r.a&&!!r.a.count&&r.a.count.n==='Fork 1 of 10'&&!!p1&&r.ok1===true&&!!r.s1&&!!r.s1.line&&r.s1.line.t==='1 solved'&&!!r.s1.store&&r.s1.store.solved.includes(p1.id)&&!!r.n&&!!r.n.count&&r.n.count.n==='Fork 2 of 10',P+'TC-TS11r the first of the set ('+(p1&&p1.id)+', '+(p1&&lineOf(p1))+') solved: the line reads "'+(r.s1&&r.s1.line&&r.s1.line.t)+'", his solved puzzles hold it ('+(r.s1&&r.s1.store&&r.s1.store.solved.join(' '))+'), and Next goes to "'+(r.n&&r.n.count&&r.n.count.n)+'"'+(err?' ('+err+')':''),{said:r.s1&&r.s1.say,store:r.s1&&r.s1.store});
+  L.say(!!r.bk&&/^Motif 1 of 13/.test(r.bk.motif||'')&&!!r.bk.pb&&r.bk.pb.hit&&/correct!|Answer: /.test(r.bk.say||'')&&!!r.again&&!!r.again.count&&r.again.count.n==='Fork 2 of 10'&&!!r.again.line&&r.again.line.t==='1 solved',P+'TC-TS11s Back goes to Tactics on the same tactic ('+(r.bk&&r.bk.motif)+'), its example as he left it ("'+String(r.bk&&r.bk.say||'').slice(0,40)+'", the button '+(r.bk&&r.bk.pb?(r.bk.pb.hit?'under its own centre':'NOT under its own centre'):'MISSING')+'); the button opens the set at the first one not solved: "'+(r.again&&r.again.count&&r.again.count.n)+'", "'+(r.again&&r.again.line&&r.again.line.t)+'"',{back:r.bk&&{motif:r.bk.motif,say:r.bk.say},again:r.again&&r.again.count});
+  {const a=r.s1&&r.s1.store,z=r.s2&&r.s2.store;
+    L.say(!!r.p&&!!r.p.count&&r.p.count.n==='Fork 1 of 10'&&r.ok2===true&&!!a&&!!z&&a.xp>0&&z.xp===a.xp&&z.streak===a.streak&&z.solved.length===a.solved.length&&!!r.s2.line&&r.s2.line.t==='1 solved',P+'TC-TS11t the same puzzle solved a second time the same day adds nothing: XP '+(a&&a.xp)+' then '+(z&&z.xp)+', the streak '+(a&&a.streak)+' then '+(z&&z.streak)+', solved '+(a&&a.solved.length)+' then '+(z&&z.solved.length)+', and the line reads "'+(r.s2&&r.s2.line&&r.s2.line.t)+'" ("'+String(r.s2&&r.s2.say||'').slice(0,70)+'")',{first:a,second:z});}
+  L.say(num(r.t0)===0&&num(r.t1)===1,P+'TC-TS11u the solve shows in Puzzles: the Novice count of the Journey\'s training reads "'+r.t1+'" (before the set: "'+r.t0+'")',{before:r.t0,after:r.t1});
+  errs(b,P);await b.close();};
+
+const done=async(G)=>{const P=G.k+' done: ';const nine=SETS[0].slice(0,9),lastP=setPz(0,9);const full=SETS[0].slice();
+  const prog=(ids)=>({'chesstrainer.progress.v1':{solved:Object.fromEntries(ids.map(id=>[id,1])),streak:0,best:0,xp:0,online:0,onlineIds:{}}});
+  let b=await launch(G,'g543-done-'+G.k,prog(nine));let err=null;const r={};const BTN='^Practice 10 forks$',NXT='^Practice 10 pins$';
+  try{await b.open();await D.states['tactics'](b);await b.settle(900);await solveExample(b);r.vs=await view(b,BTN);await tapPb(b,r.vs,1000);r.a=await view(b,null);
+    r.ok=await solve(b,lastP);r.f=await view(b,NXT);await shot(b,G.k+'-done-1-the-last');
+    await tapPb(b,r.f,1000);r.nx=await view(b,null);
+  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  L.say(!err&&!!r.a&&!!r.a.count&&r.a.count.n==='Fork 10 of 10'&&!!r.a.line&&r.a.line.t==='9 solved'&&!!r.a.next&&r.a.next.off,P+'TC-TS11v PRECONDITION with nine of the ten solved the set opens on the one that is left: "'+(r.a&&r.a.count&&r.a.count.n)+'", "'+(r.a&&r.a.line&&r.a.line.t)+'", Next '+(r.a&&r.a.next?(r.a.next.off?'off':'LIVE'):'missing')+(err?' ('+err+')':''),r.a&&{count:r.a.count,line:r.a.line});
+  {const f=r.f,pb=f&&f.pb;
+    L.say(r.ok===true&&!!f&&/All 10 forks are solved\./.test(f.say||'')&&!!f.line&&/^all 10 solved/.test(f.line.t)&&!!pb&&pb.n==='Practice 10 pins'&&pb.inBubble&&pb.h>=43.5&&pb.whole&&pb.hit&&!pb.overBoard&&!!r.nx&&r.nx.title.includes('Pins')&&!!r.nx.count&&r.nx.count.n==='Pin 1 of 10',P+'TC-TS11w its solve says the set is done ("'+String(f&&f.say||'').slice(0,60)+'"), the line reads "'+(f&&f.line&&f.line.t)+'", and the bubble offers the next set by a button - '+(pb?('"'+pb.n+'" '+pb.w+'x'+pb.h+(pb.inBubble?' in the bubble':' NOT in the bubble')+(pb.whole?', whole':', NOT WHOLE')+(pb.hit?', under its own centre':', NOT under its own centre')+(pb.moved?' (brought up by scrolling the text)':'')):'NO BUTTON')+'; a tap opens '+JSON.stringify(r.nx&&r.nx.title)+' at "'+(r.nx&&r.nx.count&&r.nx.count.n)+'"',{say:f&&f.say,pb,next:r.nx&&r.nx.count});}
+  errs(b,P);await b.close();
+  /* a finished set opened again */
+  b=await launch(G,'g543-done2-'+G.k,prog(full));err=null;let a=null;
+  try{await b.open();await D.states['tactics'](b);await b.settle(900);await solveExample(b);const vs=await view(b,BTN);await tapPb(b,vs,1000);a=await view(b,NXT);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  L.say(!err&&!!a&&!!a.count&&a.count.n==='Fork 1 of 10'&&/All 10 forks are solved\..*from the first\./.test(a.say||'')&&!!a.line&&/^all 10 solved/.test(a.line.t)&&!!a.pb&&a.pb.n==='Practice 10 pins'&&a.pb.hit,P+'TC-TS11x a finished set opened again says so and starts from its first: "'+(a&&a.count&&a.count.n)+'", "'+String(a&&a.say||'').slice(0,80)+'", the line "'+(a&&a.line&&a.line.t)+'", the next set offered '+(a&&a.pb?('by "'+a.pb.n+'"'+(a.pb.hit?'':' NOT under its own centre')):'by NO BUTTON')+(err?' ('+err+')':''),a&&{say:a.say,count:a.count});
+  errs(b,P+'again ');await b.close();};
+
+const all=async(G)=>{const P=G.k+' all: ';const b=await launch(G,'g543-all-'+G.k,{ct_tacsolved:NAMES.map((_,i)=>i),ct_tacplace:{t:'motifs',m:0,s:0}});let err=null;const rows=[];
+  try{await b.open();await D.states['tactics'](b);await b.settle(900);
+    for(let t=0;t<NAMES.length;t++){const want='Practice 10 '+MANY[t];let v=await view(b,'^Practice 10 ');const at=v.motif;
+      if(!v.pb){await tapName(b,'Show answer');await b.settle(500);v=await view(b,'^Practice 10 ');}   /* a screen with no room under the count row: the button is the answer's last line */
+      const row={t,at,btn:v.pb&&v.pb.n,hit:!!(v.pb&&v.pb.hit),h:v.pb&&v.pb.h};
+      if(v.pb){await tapPb(b,v,900);const s=await view(b,null);row.title=s.title;row.count=s.count&&s.count.n;row.back=s.back;await tapName(b,'Back to Tactics');await b.settle(800);}
+      rows.push(row);await tapName(b,'Next motif');await b.settle(450);}
+  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  const bad=rows.filter(r=>!(new RegExp('^Motif '+(r.t+1)+' of 13').test(r.at||'')&&r.btn==='Practice 10 '+MANY[r.t]&&r.hit&&r.h>=43.5&&(r.title||[]).includes(cap(MANY[r.t]))&&r.count===NAMES[r.t]+' 1 of 10'&&r.back==='Back to Tactics'));
+  L.say(!err&&rows.length===13&&bad.length===0,P+'TC-TS11y with all 13 examples ticked, each tactic has its button and it opens its own set at "<Tactic> 1 of 10": '+(rows.length-bad.length)+' of '+rows.length+(bad.length?' - NOT: '+bad.map(r=>(r.t+1)+' '+NAMES[r.t]+' '+JSON.stringify({at:r.at,btn:r.btn,hit:r.hit,title:r.title,count:r.count})).join('; ').slice(0,700):' ('+rows.map(r=>r.btn).join(', ')+')')+(err?' ('+err+')':''),bad);
+  errs(b,P);await b.close();};
+
 L.run(async()=>{
   if(on('sets'))sets();
   if(on('engine'))await engine();
+  for(const G of ALLG){if(ONLYG.length&&!ONLYG.includes(G.k))continue;
+    if(on('look'))await look(G);
+    if(on('place')&&(G.k==='kunal761'||G.k==='se'))await place(G);
+    if(on('done')&&G.k==='kunal761')await done(G);
+    if(on('all')&&G.k==='kunal761')await all(G);}
 },'543-each-tactic-has-a-practice-set-of-ten');
