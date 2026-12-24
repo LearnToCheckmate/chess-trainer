@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 095929b..f9bbcac 100644
+index f9821f23..1e620803 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14147,3 +14147,3 @@ function AppMain(){
-       const nat=w(f,12.5)+w(sc,12);if(nat>avail&&avail>0)need=Math.min(need,avail/nat);}
--    const v=Math.max(0.6,Math.floor(need*100)/100);if(Math.abs(v-sideCardFs)>=0.01)setSideCardFs(v);}catch(e){}});
+@@ -16855,7 +16855,7 @@ function AppMain(){
+       const st=getComputedStyle(c);const avail=c.clientWidth-(parseFloat(st.paddingLeft)||0)-(parseFloat(st.paddingRight)||0)-(parseFloat(st.columnGap)||0)*(c.children.length-1)-(c.querySelector('[data-ct="rev-line-rank"]')?c.querySelector('[data-ct="rev-line-rank"]').offsetWidth:0)-1;
+       const w=(e,base)=>{const q=getComputedStyle(e);cv.font=q.fontWeight+' '+base+'px '+q.fontFamily;const t=e.textContent||'';return cv.measureText(t).width+(parseFloat(q.letterSpacing)||0)*t.length;};
+       const nat=w(f,padSide?15:12.5)+w(sc,padSide?14:12);if(nat>avail&&avail>0)need=Math.min(need,avail/nat);}
+-    const v=Math.max(padSide?0.93 /* 13 at the least (LY40) */:0.6,Math.floor(need*100)/100);if(Math.abs(v-sideCardFs)>=0.01)setSideCardFs(v);}catch(e){}});
 +    const v=1;if(Math.abs(v-sideCardFs)>=0.01)setSideCardFs(v);}catch(e){}});
    /* batch 18 RV64 (jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23; his A on question 274, Wed 23 Dec 2026), on RV61's measures (his rule: long text scrolls inside,
+      the board is never covered): UPRIGHT REVIEW'S WHY BUBBLE STANDS UNDER THE BOARD. Its top is one tail under the board's bottom edge and its height at most the room down to 4 over
+      the button row, both read from the page after each draw; what does not fit scrolls inside it, with a fade while there is more. gradeFit: the bubble's own top in px, that room,

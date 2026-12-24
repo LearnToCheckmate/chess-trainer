@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index cf4794b..41889a9 100644
+--- a/index.html
++++ b/index.html
+@@ -788,3 +788,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+          review. */
+-      const A_KINDS=['move','ask','streak'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
++      const A_KINDS=['move','ask'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
+       const _aOff=function(){ return -Math.round(new Date().getTimezoneOffset()); };   /* minutes east of UTC, as this phone's clock stands now */

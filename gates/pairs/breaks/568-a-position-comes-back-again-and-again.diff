@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6665,7 +6665,7 @@
+@@ -6812,7 +6812,7 @@
    const D=[...(P.back||[]),...P.cards].filter(due);if(D.length)return {k:'due',cards:D,at:0,done:none(D)};const i=P.cards.findIndex(c=>!did(c));
    return i<0?{k:'again',cards:P.cards,at:0,done:none(P.cards)}:{k:P.cards.some(did)?'on':'new',cards:P.cards,at:i,done:P.cards.map(did)};}
  function spotMark(x,fen,now,missed){const today=dayNo(now);if(x&&x.again&&againState(x,today)==='wait')return {...x,t:now};

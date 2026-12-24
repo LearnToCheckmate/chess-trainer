@@ -14,7 +14,7 @@
 //   TC-DR14f a spot he practices keeps its place while it gets better, for ninety days after the last practice, and until it is mended.
 //   IN A BROWSER, over the same made-up player, at 375x761, 320x568 and sideways with the island's insets:
 //   TC-DR14p the page: how many are due in its first line and on the card's door, "Since you practiced" in green where it went better and plain where it did not, and the mended spot under the cards.
-//   TC-DR14q Home names a new spot in the coach's line, once: not after he has left Home, not after a reload; a tap opens the page; his streak's last day goes before it.
+//   TC-DR14q Home names a new spot in the coach's line, once: not after he has left Home, not after a reload; a tap opens the page; his streak's last day goes before it, and on the smallest phone sideways (568x320), where the line has no place, the spot waits.
 //   TC-DR14r the clock on the screen: missed today, the position is on the door on its day, alone, and gone when it is found.
 //   TC-DR14w zero app errors.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a to f use none. p, q and r need none: the readings and the positions are in the store.
@@ -75,7 +75,7 @@ L.run(async()=>{
    const now=T0+200*DAY,W={s:{[A]:{at:1,p:{q:{t:now-89*DAY,ok:1},r:{t:now-150*DAY,ok:1}}},old:{at:1,p:{q:{t:now-91*DAY,ok:1}}}},said:{}};L.say(E.spotHeld(W,now).join()===A&&E.SPOT_HOLD===90&&E.SPOT_LAST===10,'TC-DR14f a practice holds its spot\'s place for ninety days after the last time, not after the first',{held:E.spotHeld(W,now)});}
  }
  // ═══ IN THE APP. The same player, with two spots he has practiced, a third he has not, and a French that is back at his usual. Every game's reading is in the store, so no engine is needed
- if(ONLY!=='node'){const PARTS=(process.env.CT_G568_PARTS||'p,q,r').split(','),PART=(x)=>PARTS.includes(x),SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'}},GEOS=(process.env.CT_G568_GEOS||'kunal761,se,w812h375').split(',');
+ if(ONLY!=='node'){const PARTS=(process.env.CT_G568_PARTS||'p,q,r').split(','),PART=(x)=>PARTS.includes(x),SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w568h320:{geo:'w568h320'}},GEOS=(process.env.CT_G568_GEOS||'kunal761,se,w812h375').split(',');
   const NOW0=new Date(2026,11,24,12).getTime(),today=E.dayNo(NOW0);
   const fam=Object.assign({},FAM,{A2:['w',FAM.A2[1],'WLWDW'],M:['b','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7','LLLLLLWWWWWWWLWW']}),rows=made(fam),pg=(r)=>{const w=r.side==='w'?'example_player':'Opponent_'+r.k,b=r.side==='w'?'Opponent_'+r.k:'example_player',R=r.res==='draw'?'1/2-1/2':(r.res==='win')===(r.side==='w')?'1-0':'0-1';
      return {src:'cc',acct:'example_player',pgn:'[Event "Live Chess"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "'+R+'"]\n\n'+r.sans.map((m,i)=>(i%2?'':(i/2+1)+'. ')+m).join(' ')+' '+R,white:w,black:b,wr:R==='1/2-1/2'?'agreed':R==='1-0'?'win':'resigned',tc:'rapid',date:r.at};};
@@ -105,8 +105,8 @@ L.run(async()=>{
    L.say(m.mended.length===1&&m.mended[0]==='\u2713 Mended: '+E.spotName(Mg)+'. Your last 10 games there are back at your usual score.'&&!m.cards.some(c=>c.name===E.spotName(Mg)),'TC-DR14p '+g+' the spot that is back at his usual is under the cards: "'+m.mended[0]+'"',{mended:m.mended});
    L.say(m.words.length>=18&&!m.words.some(w=>w.fs<12||w.out||w.cut)&&m.go===0,'TC-DR14p '+g+' '+m.words.length+' pieces of text, none cut, none under 12 points, and no engine asked ('+m.go+' searches)',m.words.filter(w=>w.fs<12||w.out||w.cut));await close('page '+g);}
   if(PART('q')){const f=[{id:B2.id,name:E.spotName(B2),say:E.spotSay(B2)}],SAY='\u{1F393}'+E.spotSay(B2)+' Practice itopen';
-   for(const g of GEOS){await launch({ct_spots:spots({f}),ct_spotwork:null},'home',g);await b.settle(700);const m=await read(),O=await b.over();await b.shot('557-dr14-home-'+g);const has=!!m.coach;
-    if(!has){L.note('TC-DR14q '+g+': the coach line has no place on Home here, so the spot waits');L.say(!(JSON.parse(m.work||'{"said":{}}').said||{})[B2.id],'TC-DR14q '+g+' with no room for the line the spot is not used up',{work:m.work});await close('home '+g);continue;}
+   for(const g of GEOS.includes('kunal761')?GEOS.concat('w568h320'):GEOS){await launch({ct_spots:spots({f}),ct_spotwork:null},'home',g);await b.settle(700);const m=await read(),O=await b.over();await b.shot('557-dr14-home-'+g);const has=!!m.coach;
+    if(!has&&g==='w568h320'){L.say(!(JSON.parse(m.work||'{"said":{}}').said||{})[B2.id],'TC-DR14q '+g+' the coach\'s line has no place here, so the spot waits: it is not used up',{work:m.work});await close('home '+g);continue;}
     L.say((m.coach===SAY||(g==='se'&&m.coach==='\u{1F393}New trouble spot: '+E.spotName(B2)+'open'))&&!m.coachBox.cut&&m.coachBox.l>=0&&m.coachBox.r<=m.vw+0.5&&O.over<=0.5,'TC-DR14q '+g+' the coach\'s line on Home names the new spot, whole, and Home still fits its screen: "'+m.coach+'"',{box:m.coachBox,over:O});
     if(g!=='kunal761'){await close('home '+g);continue;}
     await b.tile('Review');await b.settle(500);await b.home();await b.settle(500);const m2=await read();await b.open();await b.settle(600);const m3=await read();

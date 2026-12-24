@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index cf4794b..8da7541 100644
+--- a/index.html
++++ b/index.html
+@@ -811,3 +811,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         try{ if(navigator.onLine===false) throw new Error('offline');
+-          await Promise.race([_aWrite(uid,me.tok,function(L){ A_KINDS.forEach(function(k){ if(!me.on[k]) L[k]=L[k].filter(out); }); if(!_aAny(me.on)) L.tokens=L.tokens.filter(out); }),
++          await Promise.race([_aWrite(uid,me.tok,function(L){ A_KINDS.forEach(function(k){ if(!me.on[k]) L[k]=L[k].filter(out); }); if(false) L.tokens=L.tokens.filter(out); }),
+             new Promise(function(_,no){ setTimeout(function(){ no(new Error('late')); },8000); })]); }

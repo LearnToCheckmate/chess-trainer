@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6672,7 +6672,7 @@
+@@ -6819,7 +6819,7 @@
  const SPOT_SINCE=3;     // under so many games since the practice nothing is said
  const SPOT_HOLD=90;
  const spotHeld=(W,now)=>Object.keys(W.s).filter(id=>Math.max(0,...Object.values(W.s[id].p).map(x=>x.t))>now-SPOT_HOLD*864e5);

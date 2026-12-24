@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6669,7 +6669,7 @@
+@@ -6816,7 +6816,7 @@
  /* DR14 (US-R383): IT COMES BACK, AND SHOWS IF IT HELPED. spotHeld: the spots he practices, each for SPOT_HOLD days after the last time. spotSince counts the games of a spot that he played after he first
     practiced it, each once however often it was fetched, and the ones before apart: better, when three or more score higher than those before. spotSay is the sentence Home says of a spot, and
     spotTell picks the one it says, if any: the strongest he has neither been told of nor practiced (work.said), and never two on one day. */

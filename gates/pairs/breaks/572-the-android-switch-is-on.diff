@@ -1,0 +1,9 @@
+diff --git a/android/switches.json b/android/switches.json
+index 34a0a79e..8ae6b1b7 100644
+--- a/android/switches.json
++++ b/android/switches.json
+@@ -1,3 +1,3 @@
+ {
+-  "ageSignals": false
++  "ageSignals": true
+ }

@@ -48,6 +48,14 @@
    "mustFailIn": [
     "Home"
    ]
+  },
+  {
+   "name": "a-spot-is-used-up-where-nobody-can-read-it",
+   "patch": "breaks/568-a-spot-is-used-up-where-nobody-can-read-it.diff",
+   "why": "on the smallest phone held sideways the coach's line has no place, and the spot is counted as named all the same",
+   "mustFailIn": [
+    "Home"
+   ]
   }
  ],
  "timeoutSec": 900

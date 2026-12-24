@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6517,7 +6517,7 @@
+@@ -6659,7 +6659,7 @@
    /* a whole opening says nothing about what goes wrong in it: where one thing the other side does there costs nearly as much, and the games left over are not in the same trouble, that is
       the spot (his 1.d4 e5 is the games where White takes on e5, not the few where it does not) */
    const calm=(c,p)=>{const S=new Set(p.rows),R=c.rows.filter(r=>!S.has(r)),m=R.length&&R.every(r=>reads[r.k])?spotMid(R.map(r=>reads[r.k].a)):null;return p.rows.length+R.length===c.rows.length&&!(c.back&&m!==null&&m<=-SPOT_BEHIND)&&!(c.under>=SPOT_UNDER&&R.length>=3&&spotTally(R).score<c.usual-SPOT_UNDER);};

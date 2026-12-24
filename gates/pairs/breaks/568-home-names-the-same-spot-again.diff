@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6677,7 +6677,7 @@
+@@ -6824,7 +6824,7 @@
  const spotDueTxt=(n)=>n>0?n+' due today':'';   // the words of the mistakes drill's row
  function spotSay(s){const op=spotShort(s.op),In=(/^1\./.test(op)?' in ':' in the ')+op,n=spotName(s).slice(op.length),t=/^: takes (.+)$/.exec(n);
    return 'You '+(s.under>=SPOT_UNDER?'lose':'fall behind')+' most'+(t?' when they take on '+t[1]+(t[1].includes(',')?',':''):n.replace(/^: after/,' after'))+(/^: after/.test(n)?',':'')+In+'.';}
