@@ -7291,16 +7291,18 @@ function tryFault(P,S,side,end,right){let at=-1,most=-Infinity;for(let i=1;i<P.l
 const tryBack=(P,S,i)=>({P:P.slice(0,i),S:S.slice(0,i)});
 /* WHAT IS PRACTICED TODAY (tryDeal), out of the list, the ten he was dealt (D: {made, cards}, by position) and what he did (w, as a trouble spot's: by position, {t, ok} or {t, again}). The ones whose day has
    come are asked for alone, as DR14's are. Else the ten go on at the first one that is not done; done: finished since they were dealt. When all of them are, or there are none, the next ten are dealt (new): of the wins
-   the newest that are not won yet, none twice; of the endings all he lost, then all he drew. One that waits for its day is not dealt before it. no(k): the position is left out, a closer look found no win
+   the newest that are not won yet, none twice; of the endings all he lost, then all he drew. A set that was dealt while his games were still being read fills up as they come (deal, made: when it was dealt
+   first). One that waits for its day is not dealt before it. no(k): the position is left out, a closer look found no win
    in it. {k:'none', wait} when nothing is left today.
    tryMark is what a finished one leaves behind. A win that needed no second try is done with; the others come back once, 3 to 7 days later, by the rule of the mistakes drill (spotMark). An ending held or
    won comes back once in any case. */
 function tryDeal(list,kind,D,w,now,no){const by=new Map(),W=w||{},today=dayNo(now),A=(list||[]).filter(e=>e&&e.fen&&(kind!=='endings'||e.res!=='won')&&!(no&&no(tryId(e))));
   for(const e of kind==='endings'?[...A.filter(e=>e.res==='lost'),...A.filter(e=>e.res!=='lost')]:A){const k=tryId(e);if(!by.has(k))by.set(k,e);}
   const st=(k)=>W[k]&&W[k].again?againState(W[k],today):'',all=[...by.keys()],due=all.filter(k=>st(k)==='back'),of=(ks)=>ks.map(k=>by.get(k));if(due.length)return {k:'due',keys:due,cards:of(due),at:0,done:due.map(()=>false)};
-  const did=(k)=>!!D&&!!W[k]&&W[k].t>=D.made,old=D?D.cards.filter(k=>by.has(k)):[];
-  if(old.some(k=>!did(k)))return {k:old.some(did)?'on':'new',keys:old,cards:of(old),at:old.findIndex(k=>!did(k)),done:old.map(did)};
-  const next=all.filter(k=>!W[k]||!(W[k].ok||W[k].again)),ks=kind==='endings'?next:next.slice(0,TRY_SET);return ks.length?{k:'new',deal:true,keys:ks,cards:of(ks),at:0,done:ks.map(()=>false)}:{k:'none',keys:[],cards:[],at:0,done:[],wait:all.filter(k=>st(k)==='wait').length,all:all.length};}
+  const did=(k)=>!!D&&!!W[k]&&W[k].t>=D.made,old=D?D.cards.filter(k=>by.has(k)):[],next=all.filter(k=>!W[k]||!(W[k].ok||W[k].again)),some=(a,n)=>kind==='endings'?a:a.slice(0,Math.max(0,n));
+  if(old.some(k=>!did(k))){const add=some(next.filter(k=>!old.includes(k)),TRY_SET-old.length),set=add.length?all.filter(k=>old.includes(k)||add.includes(k)):old;
+    return {k:set.some(did)?'on':'new',...(add.length?{deal:true,made:D.made}:null),keys:set,cards:of(set),at:set.findIndex(k=>!did(k)),done:set.map(did)};}
+  const ks=some(next,TRY_SET);return ks.length?{k:'new',deal:true,keys:ks,cards:of(ks),at:0,done:ks.map(()=>false)}:{k:'none',keys:[],cards:[],at:0,done:[],wait:all.filter(k=>st(k)==='wait').length,all:all.length};}
 function tryMark(x,k,now,again,kind){if(kind==='endings'&&!(x&&x.ok)&&!(x&&x.again&&againState(x,dayNo(now))==='back'))again=true;return spotMark(x,k,now,again);}
 /* THE WORDS OF A TRY, by rule. Each is {head, a, b, c, z}: the verdict, what is so, what to do (bold), one more line, and the small line.
    tryDid: a move in words, {did: 'took the pawn on f3', way: 'taking the pawn on f3'}; of a capture two of his men could make it says which one made it.
@@ -19925,7 +19927,7 @@ function AppMain(){
   const awayWork=(id)=>(spotWork().s[id]||{p:{}}).p,awayId=(k)=>k==='endings'?'endings':'wins',awayNo=(k,id)=>((spotKept().p[id]||{}).back||[]).includes(k),awayDeal=(list,id)=>tryDeal(list,id,spotKept().p[id],awayWork(id),Date.now(),(k)=>awayNo(k,id));   // awayNo: a closer look found no win in it, or an ending that was not level (awayTell)
   const awayDoor=(list,kind)=>tryDoor(awayDeal(list,awayId(kind)),awayId(kind));
   const openAway=(list,kind)=>{const id=awayId(kind),K=spotKept(),Q=awayDeal(list,id);awayListRef.current=list;if(!Q.cards.length){toast(tryNone(Q,id));return;}
-    if(Q.deal){K.p[id]={made:Date.now(),cards:Q.keys,back:(K.p[id]||{}).back||[]};spotSave(K);}
+    if(Q.deal){K.p[id]={made:Q.made||Date.now(),cards:Q.keys,back:(K.p[id]||{}).back||[]};spotSave(K);}
     spotRunRef.current={id,k:Q.k};drillKindRef.current='away';drillSolvedRef.current={};awayRef.current=null;drillPlayRef.current=Q.cards.map((_,i)=>i);
     mistakeQueueRef.current=Q.cards.map((e,i)=>({away:id,e,fen:spotFen(e.fen),pos4:Q.keys[i],no:Math.floor(e.ply/2)+1}));Q.done.forEach((d,i)=>{if(d)drillSolvedRef.current[i]={away:1};});
     setDrillTypeN(null);setDrillType(null);setMenuOpen(false);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Q.at);};

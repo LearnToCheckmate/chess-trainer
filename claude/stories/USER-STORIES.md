@@ -3734,7 +3734,7 @@ As a player who had the game in hand and did not win it, I play it on from one s
 - When less than a pawn of the lead is left, the try stops: the bubble names the move that did it and why, and Try again starts one move before it. The reason comes from the rules that explain my wrong moves everywhere else; where none fits the move is named and nothing is claimed. (TC-DR16c, TC-DR16e, TC-DR16j, TC-DR16r)
 - Stalemate, the same position a third time, too few pieces and fifty quiet moves end it as not won, and it says which. (TC-DR16d, TC-DR16s)
 - A win that needed no second try and no shown answer is done with. The others come back once, 3 to 7 days later, on their own. (TC-DR16g, TC-DR16r, TC-DR16u)
-- I can leave and come back, on my other phone too: it goes on at the first one I have not won. (TC-DR16f, TC-DR16t)
+- I can leave and come back, on my other phone too: it goes on at the first one I have not won. A set I began while my games were still being read fills up to ten. (TC-DR16f, TC-DR16t)
 - A closer look is taken at every start while I think. Where it finds no win after all, the app says so and that one is not asked again. (TC-DR16f)
 - The board keeps its place and its full size from the question to the end, on my phone, on small ones and sideways. (TC-DR16p, TC-DR16q)
 - With no engine to answer, my move goes back and the bubble says so. (TC-DR16v)

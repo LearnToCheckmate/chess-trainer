@@ -138,6 +138,7 @@ L.run(async()=>{
    L.say(nn(one)==='1 3 5 7 9 11 13 15 0 4 8 12'&&one.k==='new','TC-DR19m sixteen made-up endings, four of them won: the eight he lost come first, then the four he drew, each newest first, all twelve: '+nn(one),{});
    const next=deal(set,{[k]:m}),due=deal(set,{[k]:m},T0+days*DAY),found=E.tryMark(m,k,T0+days*DAY,false,'endings'),after=deal(set,{[k]:found},T0+(days+30)*DAY);
    L.say(days>=3&&days<=7&&next.k==='on'&&next.at===1&&due.k==='due'&&nn(due)==='1'&&!!found.ok&&!found.again&&after.at===1,'TC-DR19m one held at the first try comes back once all the same, alone, '+days+' days later, and held then it is done with',{m,found});
+   const late=E.tryDeal(A.concat({fen:'e16 w - - 0 1',side:'w',res:'lost'}),'endings',set,{[k]:m},T0+9e5);L.say(nn(late)==='1 3 5 7 9 11 13 15 16 0 4 8 12'&&late.at===1&&late.made===T0,'TC-DR19m one more he lost, read later, takes its place among the lost ones and what he has done stays done: '+nn(late),{});
    const two=E.tryDeal([{fen:ROOKS,side:'w',res:'lost'},{fen:ROOKS,side:'b',res:'lost'},{fen:ROOKS,side:'w',res:'drawn'}],'endings',null,{},T0);L.say(two.keys.length===2&&two.cards.map(e=>e.side).join('')==='wb','TC-DR19m one position with White and with Black are two endings, with the same color twice one',{keys:two.keys});}
 
   // ── n: the words
