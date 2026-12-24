@@ -29,7 +29,7 @@
 //      board's place and the rows (roomShare, read out of chess.jsx) over every page from 700 to 1500 tall, one row and two, from five starts each: at rest in 3 steps at the most, never over
 //      the page, the board at its place before a row grows. Its DENOMINATOR is the pair of rules it replaced, run over the same pages: they never rest in thousands of them
 //   n  each of the fifteen screens, opened once, taken through seven upright iPads and each of them turned (gates/drive/settle.js): it answers, stands still, needs no stop, and no frame takes
-//      more than 12 steps. CT_G591_REST=0 leaves it out, CT_G591_REST=1 runs m and n alone
+//      more than 12 steps; and upright the board is the page's whole width. CT_G591_REST=0 leaves it out, CT_G591_REST=1 runs m and n alone
 // THE INSTRUMENT. The board is the widest grid of eight columns; a row is the buttons under the board that share one top; the card is the box with an edge or a ground of its own that ends next above
 // the board and holds its words. Buttons are found by their names, never by a hook this job added.
 // CT_G591_GEOS, CT_G591_SCREENS narrow a run (a part, never the suite); CT_G591_KEEP=<folder> keeps a picture and the readings of every screen, and CT_G591_FROM=<folder> runs the checks
@@ -137,8 +137,8 @@ function sum(){const T='TC-LY37m ';const src=fs.readFileSync(process.env.CT_SRC|
 // ── n: every screen, through the sizes, both ways round ──
 async function rest(names){const sizes=REST.turns(REST.SIZES);let g=0;for(const n of names){const s=SCREENS[n];const b=await L.launch(L.geoOpts({geo:'w820h1180',name:'g591-rest-'+n,dev:false,store:Object.assign({ct_pool:'3'},s.own?own():(s.store||{}))}));if(s.stub)await b.page.addInitScript(typeof s.stub==='function'?s.stub:STUB,s.arg);
     const o=await REST.late((async()=>{await b.open(s.url);b._ctReview=null;await s.open(b);await b.settle(700);})(),90000);const bad=[];let most=0,seen=0;
-    if(o.late||o.e)bad.push('it did not open: '+(o.e||'no answer in 90 s'));else for(const [w,h] of sizes){const r=await REST.atRest(b,w,h);seen++;most=Math.max(most,r.most||0);if(!r.ok)bad.push(w+'x'+h+': '+r.why);if(r.dead)break;}
-    if(L.say(!bad.length&&seen===sizes.length&&!b.errs.length,'TC-LY37n '+n+': at rest at all '+sizes.length+' sizes, '+most+' steps in one frame at the most'+(bad.length?' - '+bad.slice(0,3).join(' | '):''),{bad,errs:b.errs.slice(0,3)}))g++;await REST.late(b.close(),4000);}
+    if(o.late||o.e)bad.push('it did not open: '+(o.e||'no answer in 90 s'));else for(const [w,h] of sizes){const r=await REST.atRest(b,w,h);seen++;most=Math.max(most,r.most||0);if(!r.ok)bad.push(w+'x'+h+': '+r.why);if(r.dead)break;if(h>w&&!(r.board&&Math.abs(r.board[2]-w)<=1))bad.push(w+'x'+h+': the board is '+(r.board?r.board[2]:'not there')+' wide');}
+    if(L.say(!bad.length&&seen===sizes.length&&!b.errs.length,'TC-LY37n '+n+': at rest at all '+sizes.length+' sizes, '+most+' steps in one frame at the most, the board the page\'s whole width on every upright one'+(bad.length?' - '+bad.slice(0,3).join(' | '):''),{bad,errs:b.errs.slice(0,3)}))g++;await REST.late(b.close(),4000);}
   return g;}
 if(require.main===module)L.run(async()=>{const RST=process.env.CT_G591_REST||'';if(!FROM&&RST!=='0'&&(!ONLY.length||RST==='1')){sum();if(!process.env.CT_G591_GEOS||RST==='1')await rest(Object.keys(SCREENS).filter(k=>!ONLY.length||ONLY.includes(k)));if(RST==='1')return;}const names=Object.keys(SCREENS).filter(k=>!ONLY.length||ONLY.includes(k));if(ONLY.length||GEOS.length<PADS.length+PHONES.length)L.note('CT_G591_*: '+GEOS.join(',')+' '+names.join(',')+' - a part, never the suite');
   if(FROM)L.note('CT_G591_FROM: the checks alone, over readings kept in '+FROM+' - no browser, never the suite');
