@@ -1988,7 +1988,7 @@ As a player, the clock means the same on both phones, every game I finish counts
 - Online, once my time is out a move of mine is not played, with or without added seconds, and a mate is no exception: the game is lost on time, or drawn when the other side cannot mate, whichever phone says so first. A move made in time is played and gets its added seconds. (TC-PL15a, TC-PL15b, TC-PL15c)
 - Every rematch counts in my rating, once. (TC-PL15d)
 - Play this position from a lesson goes on with the lesson's move number: after 1.e4 e5 2.Nf3 Nc6 the next move is 3. (TC-PL15f)
-- Held sideways, a line over the moves that is wider than its column stands whole on two lines, and nothing moves for it. (TC-PL15e)
+- Held sideways, a line over the moves that is wider than its column stands whole, in smaller letters on its own line where that holds it and else on two lines, and nothing moves for it. (TC-PL15e)
 - Online in the menu's Game setup keeps the game I was playing, as Online on New game does, and asks nothing, for nothing is lost; over a finished game it still asks. (TC-PL15g)
 ### US-PL-30 I can look at the analysis in the middle of a game and go back to it
 *Added in batch 18 (#557, builder seat B11), jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23. PL12: Kunal's pick B on question 253, 23 Dec 2026, from the app audit (A2-03) - "More then Analyze opens Game review of the moves so far and the game waits: the clock holds, and Back to your game (in the place of Back to games) returns to the board."*

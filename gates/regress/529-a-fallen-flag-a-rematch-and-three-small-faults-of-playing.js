@@ -1,6 +1,6 @@
 'use strict';
-// GEOMETRY: nothing in arms (a), (b), (c), (d) and (g) depends on the screen, so his phone (kunal761, 375x761 with insets, R19) is the one size; (e) is about the narrowest sideways
-// column and is read at 568x320.
+// GEOMETRY: nothing in arms (a), (b), (c), (d) and (g) depends on the screen, so his phone (kunal761, 375x761 with insets, R19) is the one size; (e) is about a sideways column narrower
+// than its line and is read in two windows of 568x320, each a phone turned in the middle of a game: 320x568 turned (se), and his phone's launch with the window set to 568x320 (see LINES).
 // THE ENGINE BRANCH: no launch names ct_pool. The computer in (e) and (f) is Pip, the app's own engine; the other arms need none.
 // gates/regress/529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing.js - PL15. TC-PL15a..g. US-R342.
 //
@@ -13,7 +13,7 @@
 //   b  on his phone, his flag down: a move with 1+1 and a mate without added seconds are not played, and the game is lost on time
 //   c  the winner's phone claims the same game: the same fields; and a move in time still gets its second
 //   d  a rematch is counted in the rating, once each, on the phone that accepts it, and the first game stays counted once
-//   e  568x320: a line longer than the column stands whole, in the gap between the bar and the graph, and nothing round it moves
+//   e  568x320, twice: a line longer than the column stands whole - on one line of 12 where that holds it, else on two - between the bar and the graph, and nothing round it moves
 //   f  after 1.e4 e5 2.Nf3 Nc6 in the Italian lesson, Play this position numbers the next move 3
 //   g  the menu's Online keeps the kept game, in one tap; a finished game, which nothing keeps, still asks
 // HOW, AND ITS LIMIT: gate 103's stand-in window.CTCloud (the real bridge is blocked here), one phone at a time; that both phones write the same is read off what each writes.
@@ -98,7 +98,11 @@ async function rematch(){
   const read=()=>b.page.evaluate(()=>{const j=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};return {rated:j('ct_rated')||[],r:j('ct_rating'),live:!window.__vc.doc.result,moves:window.__vc.doc.moves.length};});
   const them=async(d)=>{await b.page.evaluate((d)=>window.__vc.them(d),d);await b.settle(700);};const WON={result:'1-0',status:'over',endBy:'resign',resignedBy:'b'};
   await them(WON);const a=await read();await them(WON);const a2=await read();
-  L.say(ok&&a.rated.length===1&&!!a.r&&a.r.n===1&&a.r.r>800&&same(a,a2),T+'DENOMINATOR the first game, won, is counted once ('+(a.r&&Math.round(a.r.r))+' after '+(a.r&&a.r.n)+' game), a second delivery of it changes nothing',{a,a2});
+  /* MENDED (batch 18, B4, the first run of this arm in a browser): this line asked for a rating over 800, the rating the stand-in cloud gives both seats. The phone's own rating was never
+     that: a new player starts at RATING_START (400 since #349) and the win's 28 points - K 56 against an equal seat, reckoned from the two ratings in the game record - are added to it, so the
+     line read 428 and was red while every line after it, which compares one reading with the next, passed. It now asks that the rating rose from the app's own start, read from chess.jsx. */
+  const START=+((/\bconst RATING_START=(\d+)/.exec(fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8'))||[])[1]||0);
+  L.say(ok&&START>0&&a.rated.length===1&&!!a.r&&a.r.n===1&&a.r.r>START&&same(a,a2),T+'DENOMINATOR the first game, won, is counted once ('+(a.r&&Math.round(a.r.r))+' after '+(a.r&&a.r.n)+' game, up from the '+START+' a new player starts at), a second delivery of it changes nothing',{a,a2,START});
   await them({rematchBy:'b'});let took=true;await b.tapText(/^Accept rematch$/).catch(()=>{took=false;});await b.settle(700);const c=await read();
   L.say(took&&c.live&&c.moves===0&&same(c.rated,a.rated)&&same(c.r,a.r),T+'DENOMINATOR they ask, he accepts, a new game is on the board and nothing is counted yet',c);
   await them({moves:['d4','d5'],...WON});const d=await read();await them(WON);await them({chat:[]});const d2=await read();
@@ -114,17 +118,25 @@ const LINE=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;co
   const g=document.createRange();g.selectNodeContents(e);const rows=[];for(const y of g.getClientRects()){if(y.width<1)continue;const m=(y.top+y.bottom)/2;const o=rows.find(z=>Math.abs((z.t+z.b)/2-m)<5);if(o){o.l=Math.min(o.l,y.left);o.r=Math.max(o.r,y.right);}else rows.push({t:y.top,b:y.bottom,l:y.left,r:y.right});}
   const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,z)=>z.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   return {t:t==='\u00a0'?'':t,need:r1(c.measureText(t).width),fs:parseFloat(cs.fontSize),op:+cs.opacity,rows:rows.map(z=>({l:r1(z.l),t:r1(z.t),r:r1(z.r),b:r1(z.b)})),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,box:R(e),around:{bar:R(q('pbar-top')),slot:R(q('play-context')),graph:R(q('play-graph')),moves:R(q('play-moverow')),his:R(q('pbar-bottom')),row:R(q('play-ctlrow')),board:R(bd)}};};
-async function line(){
-  const T='TC-PL15e 568x320, against Pip: ';const b=await L.launch({geo:FULL,name:'g529-line'});await b.open();const seen=[];
-  const watch=async(ms)=>{for(let t=0;t<ms;t+=150){const m=await b.page.evaluate(LINE);if(m&&!seen.some(s=>s.t===m.t&&same(s.around,m.around)))seen.push(m);await b.settle(150);}};
+// TWO WINDOWS OF 568x320, EACH A PHONE TURNED IN THE MIDDLE OF A GAME [mended batch 18, B4, with the red of this arm's first run in a browser]:
+//   turned     320x568 turned on its side: the small phone itself, with the narrowest column there is. The eval bar beside the board takes its 18 out of what the column asks for.
+//   his-insets the window this arm read from the start: his phone's launch (kunal761; the harness keeps its insets of 51 and 31 over and under) with the window then set to 568x320. No
+//              phone is shaped so, but it is where the fault stood: the board is 228, the column asks for 320 and is drawn 302 wide, and 'The knight on f6 attacks your pawn on e4.' needs
+//              310.6 - wider than the column, narrower than what the column asks for. The app tested the width it asks for, took the line to fit and cut it (the red of 23 Dec, c3d44714).
+// What stands under the line is the eval graph where it is drawn, else the moves' row: the line must end above whichever it is.
+const LINES={turned:{geo:'se',say:'320x568 turned to 568x320'},'his-insets':{geo:FULL,say:'568x320 with his phone\'s insets kept'}};
+async function line(cell){
+  const C=LINES[cell],T='TC-PL15e '+C.say+', against Pip: ';const b=await L.launch({geo:C.geo,name:'g529-line-'+cell});await b.open();const seen=[];
+  const wide=(s)=>s.around.slot.r-s.around.slot.l,under=(s)=>s.around.graph||s.around.moves;
+  const watch=async(ms)=>{for(let t=0;t<ms;t+=150){const m=await b.page.evaluate(LINE);if(m&&m.around.slot&&!seen.some(s=>s.t===m.t&&same(s.around,m.around)))seen.push(m);await b.settle(150);}};
   try{await P.states['cpu-m0'](b);await b.page.setViewportSize({width:568,height:320});await b.settle(1500);await watch(300);
-    for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['d2','d3'],['b1','c3']]){if(seen.some(s=>s.op===1&&s.need>s.around.slot.r-s.around.slot.l))break;await b.move(f,t,0).catch(()=>{});await watch(2600);}
+    for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['d2','d3'],['b1','c3']]){if(seen.some(s=>s.op===1&&!/thinking\u2026$/.test(s.t)&&s.need>wide(s)))break;   /* until a long line that stays was shown: in the narrow column the passing 'thinking' line is a long one too, and it is read with the rest */await b.move(f,t,0).catch(()=>{});await watch(2600);}
   }catch(e){L.note(T+String(e).slice(0,160));}
-  const long=seen.filter(s=>s.op===1&&s.need>s.around.slot.r-s.around.slot.l),short=seen.filter(s=>s.need<=s.around.slot.r-s.around.slot.l);const z=long[0]||null;
-  L.say(long.length>0&&short.length>0,T+'DENOMINATOR a line longer than the column was shown'+(z?' ("'+z.t+'", '+z.need+' in '+Math.round(z.around.slot.r-z.around.slot.l)+')':'')+' and one that is not ("'+(short[0]&&short.map(s=>s.t).sort((a,c)=>c.length-a.length)[0])+'")',seen.map(s=>[s.t,s.need]));
-  if(process.env.CT_G529_SHOT&&z)await b.shot(process.env.CT_G529_SHOT+'-568x320');
-  if(z){const bad=long.filter(s=>s.cut||s.rows.length>2||s.fs<12||s.rows.some(r=>r.l<s.around.slot.l-0.5||r.r>s.around.slot.r+0.5||r.t<s.around.bar.b||r.b>s.around.graph.t));
-    L.say(!bad.length,T+'the whole of it stands in '+z.rows.length+' lines of '+z.fs+', between the bar ('+z.around.bar.b+') and the graph ('+z.around.graph.t+'): '+z.rows.map(r=>r.t+'..'+r.b).join(' and '),bad.map(s=>({t:s.t,cut:s.cut,rows:s.rows,around:s.around})));
+  const long=seen.filter(s=>s.op===1&&s.need>wide(s)),short=seen.filter(s=>s.need<=wide(s));const z=long.slice().sort((a,c)=>c.need-a.need)[0]||null;
+  L.say(long.length>0&&short.length>0&&!!z&&!!z.around.bar&&!!under(z),T+'DENOMINATOR a line longer than the column was shown'+(z?' ("'+z.t+'", '+z.need+' in '+Math.round(wide(z))+')':'')+' and one that is not ("'+(short[0]&&short.map(s=>s.t).sort((a,c)=>c.length-a.length)[0])+'"), with the bar over it and '+(z&&z.around.graph?'the graph':'the moves')+' under it',seen.map(s=>[s.t,s.need,Math.round(wide(s))]));
+  if(process.env.CT_G529_SHOT&&z)await b.shot(process.env.CT_G529_SHOT+'-568x320'+(cell==='turned'?'-turned':''));
+  if(z&&z.around.bar&&under(z)){const bad=long.filter(s=>s.cut||s.rows.length>2||s.fs<12||s.rows.some(r=>r.l<s.around.slot.l-0.5||r.r>s.around.slot.r+0.5||r.t<s.around.bar.b||r.b>under(s).t));
+    L.say(!bad.length,T+'the whole of each of the '+long.length+' stands in at most 2 lines of 12 or more, inside the column, between the bar ('+z.around.bar.b+') and what is under it ('+under(z).t+'): "'+z.t+'" in '+z.rows.length+' of '+z.fs+', '+z.rows.map(r=>r.t+'..'+r.b).join(' and '),bad.map(s=>({t:s.t,cut:s.cut,fs:s.fs,rows:s.rows,around:s.around})));
     const base=(short[0]||z).around,moved=seen.filter(s=>!same(s.around,base)).map(s=>[s.t,s.around]);
     L.say(!moved.length,T+'the board, both bars, the graph, the moves and the button row stand where they stood under a short line, in all '+seen.length+' readings',{base,moved:moved.slice(0,2)});}
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();
@@ -142,7 +154,10 @@ async function lesson(){
 }
 
 // ── (g) Online in the menu's Game setup ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const KEPT={v:1,id:'g529',at:1,opp:'human',pc:'w',elo:800,bot:null,tc:{label:'5 min',init:300,inc:0},clk:{w:200000,b:100000,run:true},start:null,began:true,mv:['e2e4','e7e5'],fen:'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2'};
+/* MENDED (batch 18, B4, the first run of this arm in a browser): the record's position ended '0 2', the move counters of a full FEN. The app's toFEN ends every position '0 1', and keptRead
+   trusts nothing: it plays the moves again and takes the record only when they lead to the very position written beside them. So this record read as no kept game, Home drew no row and the
+   arm stopped there ('no row on Home'). It is written as the app writes it now. */
+const KEPT={v:1,id:'g529',at:1,opp:'human',pc:'w',elo:800,bot:null,tc:{label:'5 min',init:300,inc:0},clk:{w:200000,b:100000,run:true},start:null,began:true,mv:['e2e4','e7e5'],fen:'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 1'};
 const toOnline=async(b)=>{const e=b.page.locator('[data-ct="setup-opp-online"]').last();await e.scrollIntoViewIfNeeded();await e.click();await b.settle(500);return b.page.evaluate(()=>({asks:/Tap again to discard/.test(document.body.innerText||''),board:[...document.querySelectorAll('[data-ct="setup-opp-online"]')].some(e=>e.getBoundingClientRect().height>0)}));};
 async function menu(){
   {const T='TC-PL15g the menu\'s Online over a game in progress: ';const b=await L.launch({geo:FULL,name:'g529-kept',store:{[K.KEY]:KEPT,ct_demodone:'1'}});await b.open();
@@ -163,7 +178,7 @@ L.run(async()=>{
   if(runs('unit'))unit();
   if(runs('late'))await lateMoves();
   if(runs('rematch'))await rematch();
-  if(runs('line'))await line();
+  if(runs('line')){await line('turned');await line('his-insets');}
   if(runs('lesson'))await lesson();
   if(runs('menu'))await menu();
 },'529-a-fallen-flag-a-rematch-and-three-small-faults-of-playing');
