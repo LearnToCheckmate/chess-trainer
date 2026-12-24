@@ -60,7 +60,7 @@ const SIX=[
   {name:'Against the Caro-Kann',side:'w',head:'White',sec:'After King\u2019s Pawn (1.e4)',starts:"White's simple plan after 1.e4 c6",eco:'B13',fam:['Caro-Kann Defense'],says:/Exchange Variation/,app:'Caro-Kann Defense \u00b7 Exchange (3.exd5)',
    lines:{'':{named:[11,'Caro-Kann Defense: Exchange Variation, Rubinstein Variation','B13'],end:[0,90,'a small, safe edge']},
           'Black shuts his bishop in (6...e6)':{named:[11,'Caro-Kann Defense: Exchange Variation, Rubinstein Variation','B13'],end:[0,110,'a small, safe edge']},
-          'Black fianchettoes (6...g6)':{named:[11,'Caro-Kann Defense: Exchange Variation, Rubinstein Variation','B13'],end:[0,90,'a small, safe edge']}}},
+          'The bishop goes to g7 (6...g6)':{named:[11,'Caro-Kann Defense: Exchange Variation, Rubinstein Variation','B13'],end:[0,90,'a small, safe edge']}}},
   {name:'Against the Scandinavian',side:'w',head:'White',sec:'After King\u2019s Pawn (1.e4)',starts:'Win a move when the queen comes out',eco:'B01',fam:['Scandinavian Defense'],says:/Scandinavian/,app:'Scandinavian Defense',
    lines:{'':{named:[8,'Scandinavian Defense: Main Line, Mieses Variation','B01'],end:[20,130,'well ahead in development']},
           'The queen goes home (3...Qd8)':{named:[10,'Scandinavian Defense: Valencian Variation, Main Line','B01'],end:[20,130,'more room and the two bishops']},
