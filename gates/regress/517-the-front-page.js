@@ -22,6 +22,8 @@
 //  TC-WB2h every word reads at 4.5 to 1 or better, 3 to 1 for large ones (gates/contrast.js, the app's own measure; for a ground that fades it takes the palest colour).
 //  TC-WB2i every link takes a tap over 44 points both ways, and is the topmost thing at its own middle.
 //  TC-WB2j the two store buttons are out of sight while they have no address, and with one they stand whole on the screen, 44 or more tall.
+//  TC-WB2q every picture of the app fills its frame down to the frame's lower edge, and a panel's frame stands on the panel's lower edge. (On the iPad the first page drawn
+//          had a black strip of 53 points under two of the pictures, and one frame ended in the air.)
 //  TC-WB2k zero page errors.
 // ONCE, on the phone:
 //  TC-WB2l every link answers; Privacy, Terms, Support and Delete account are among them.
@@ -87,6 +89,8 @@ const LOOK=()=>{const vis=(e)=>{const r=e.getBoundingClientRect(),c=getComputedS
   return {sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,sh:document.documentElement.scrollHeight,vw:innerWidth,vh:innerHeight,
     h1:h1?{...(()=>{const r=g.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};})(),lines:new Set([...g.getClientRects()].map(r=>Math.round(r.top))).size,fs:parseFloat(getComputedStyle(h1).fontSize)}:null,go:go.map(R),
     pics:[...document.images].map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0,seen:vis(i)})),title:document.title,store:[...document.querySelectorAll('.store')].map(a=>({k:a.getAttribute('data-store'),href:a.getAttribute('href'),seen:vis(a)})),
+    fill:[...document.querySelectorAll('.phone,.cut')].map(f=>{const i=f.querySelector('img'),r=f.getBoundingClientRect(),q=i?i.getBoundingClientRect():{bottom:-1},pan=f.closest('.pan');return {src:i?i.getAttribute('src').replace(/^pics\/|\.webp.*$/g,''):'none',
+      empty:Math.round((r.bottom-parseFloat(getComputedStyle(f).borderBottomWidth)-q.bottom)*10)/10,air:pan?Math.round((pan.getBoundingClientRect().bottom-r.bottom)*10)/10:0};}),
     foot:(document.querySelector('footer')||{textContent:''}).textContent.replace(/\s+/g,' '),name:(document.querySelector('.name')||{textContent:''}).textContent.trim(),font:h1?getComputedStyle(h1).fontFamily.split(',')[0]:''};};
 // each link brought on the screen, walked from its middle outwards for as long as it is the topmost thing
 const TAPS=async()=>{const out=[];for(const a of document.querySelectorAll('a[href],button')){const r0=a.getBoundingClientRect();if(r0.width<=1||r0.height<=1)continue;a.scrollIntoView({block:'center'});await new Promise(k=>requestAnimationFrame(()=>requestAnimationFrame(k)));
@@ -99,6 +103,7 @@ L.run(async()=>{
     await b.page.goto(url,{waitUntil:'load'});await b.page.evaluate(async()=>{for(const i of document.images){i.loading='eager';}await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;})));});await b.settle(300);
     const m=await b.page.evaluate(LOOK);await b.shot('557-wb2-'+geo);await b.shot('557-wb2-'+geo+'-whole',{fullPage:true});
     L.say(m.sw<=m.cw+0.5&&m.pics.length>=4&&m.pics.every(p=>p.ok&&p.seen)&&!!m.h1&&m.h1.l>=0&&m.h1.r<=m.vw&&m.h1.t>=0&&m.h1.b<=m.vh&&m.go.length>=1&&m.go[0].l>=0&&m.go[0].r<=m.vw&&m.go[0].t>=0&&m.go[0].b<=m.vh,'TC-WB2f '+S+' nothing runs past the side ('+m.sw+' of '+m.cw+'), '+m.pics.filter(p=>p.ok&&p.seen).length+' of '+m.pics.length+' pictures are drawn, the headline ('+(m.h1?m.h1.lines+' lines of '+m.h1.fs+', in '+m.font:'none')+') ends at '+Math.round(m.h1?m.h1.b:-1)+' and Open the app at '+Math.round(m.go.length?m.go[0].b:-1)+' of '+m.vh,m);
+    const thin=m.fill.filter(f=>f.empty>0.5||Math.abs(f.air)>1);L.say(m.fill.length>=5&&!thin.length,'TC-WB2q '+S+' each of the '+m.fill.length+' pictures fills its frame, and the panels\' frames stand on the panels\' lower edge'+(thin.length?'; not: '+thin.map(f=>f.src+(f.empty>0.5?' '+f.empty+' empty under it':'')+(Math.abs(f.air)>1?' '+f.air+' above the edge':'')).join(', '):''),m.fill);
     L.say(m.title.startsWith(NAME+':')&&m.name===NAME&&m.foot.includes(NAME),'TC-WB2g '+S+' the name is "'+NAME+'" in the tab, at the top and at the foot',{title:m.title,name:m.name,foot:m.foot.slice(0,120)});
     let low=[],seen=0;await b.page.evaluate(C.COMP);for(let y=0;y<m.sh;y+=Math.round(m.vh*0.8)){await b.page.evaluate(v=>scrollTo(0,v),y);await b.settle(60);const r=await b.page.evaluate(C.LOW);seen+=r.seen;low.push(...r.low,...r.unsure);}await b.page.evaluate(()=>scrollTo(0,0));
     L.say(seen>=20&&!low.length,'TC-WB2h '+S+' every word stands out from its ground, 4.5 to 1 or better, 3 for large ones ('+seen+' readings'+(low.length?'; low: '+low.slice(0,3).map(x=>'"'+x.t+'" '+x.ratio).join(', '):'')+')',low.slice(0,6));
