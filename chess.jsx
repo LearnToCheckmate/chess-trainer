@@ -51,7 +51,7 @@ const STORE_KIND={
   ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
-  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_left:skMap(skStr),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
+  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
   ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum)}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
@@ -1207,7 +1207,7 @@ const syncForm=(k,t)=>{if(t==null||t==='')return t;
   else if(k==='ct_acctmine'){if(!rec)return null;r=Object.fromEntries(syncList(k,o).map(id=>[id,false]));}
   else if(k==='ct_mymistakes'){if(!list)return null;r=mistakesTidy(o);}
   else if(k==='ct_mybrilliancies'){if(!list)return null;r=brilTidy(o);}
-  else if(k==='ct_followbril'){if(!list)return null;r=o.filter(x=>x&&x.fen&&x.uci);}
+  else if(k==='ct_followbril'){if(!list)return null;r=followBrilTidy(o.filter(x=>x&&x.fen&&x.uci));}   /* BR15's tidying too: done on the screen only, what a pull brought counted as a change made here (gate 498, TC-AC12d) */
   else if(k==='ct_tacsolved'){if(!list)return null;r=tacTicks(o);}
   else if(k==='ct_firststeps'){if(!rec)return null;r=fsTidy(o);}   /* LS44 */
   else if(k==='ct_coachgames'){if(!list)return null;r=o.filter(x=>x&&x.id&&typeof x.pgn==='string');}
@@ -1377,6 +1377,61 @@ async function netFetch(url,opt){const c=typeof AbortController==='function'?new
 const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection',alerts:'Alerts need a connection',ask:'Ask why needs a connection'};
 const TryAgain=({ct,on})=>(<button type="button" data-ct={ct} className="ct-hit44" onClick={on} style={{padding:0,margin:0,background:'none',border:'none',font:'inherit',fontWeight:800,color:'var(--ac2)',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',whiteSpace:'nowrap'}}>Try again</button>);
 const NetOff=({k,style})=>(<div data-ct="net-off" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px',...style}}>{'You are offline. '+NET_NEEDS[k]+'.'}</div>);
+/* ════════ batch 18 ON8 (jobs/report-and-block-beside-the-other-players-name-2026-12-23; his answer A to question 289, 3:48pm ET Wed 23 Dec 2026, with its four pictures; US-R385; gate 570):
+   REPORT AND BLOCK, THE CHAT'S RULES ONCE, AND WORDS THAT ARE NOT SENT. Both stores ask it of an app in which players write to each other. What holds a block is firestore.rules (apart); these
+   are the screen's parts: DotCard, the card under the three dots; AskBox, the small pop-up (the sign-in pop-up's look); ReportBox and ChatRules in it; and the functions a test reads in node. */
+/* THE WORDS. A message with one of them is not sent (rudeWord answers the word, or ''). They stand here turned by thirteen letters, so that nobody has to read them in the source, and are compared
+   WHOLE: analysis, passed, grape, document and Scunthorpe go through. Read as they are meant: capitals, accents, the usual digits and signs for letters (4 for a, $ for s), one letter
+   drawn out three times or more, and a word spelled out with spaces or dots. It is a list and not a judge: what gets past it is what Report is for. */
+const rudeTurn=(s)=>s.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
+const RUDE_WORDS=new Set(rudeTurn('shpx shpxf shpxrq shpxre shpxref shpxvat shpxva shpxurnq shpxsnpr zbgureshpxre zbgureshpxref zbgureshpxvat zbsb fuvg fuvgf fuvggl fuvgurnq fuvgurnqf fuvgsnpr ohyyfuvg qvcfuvg nff nffrf nffubyr nffubyrf nefrubyr nefrubyrf qhzonff qhzonffrf wnpxnff wnpxnffrf ovgpu ovgpurf ovgpul onfgneq onfgneqf phag phagf gjng gjngf cevpx cevpxf jnaxre jnaxref qvpxurnq qvpxurnqf qbhpur qbhpuront qbhpurontf fphzont fphzontf juber juberf fyhg fyhgf fyhggl chffl chffvrf gvgf phz nany cbea cbeab oybjwbo oybjwbof unaqwbo qvyqb qvyqbf cravf cravfrf intvan ahqrf encr encrq encrf encvat encvfg encvfgf vqvbg vqvbgf zbeba zbebaf vzorpvyr vzorpvyrf ergneq ergneqf ergneqrq avttre avttref avttn avttnf snttbg snttbgf snt sntf xvxr xvxrf fcvp fcvpf tbbx tbbxf jrgonpx jrgonpxf genaavrf genaal anmv anmvf xlf').split(' '));
+const RUDE_SAYINGS=rudeTurn('xvyy lbhefrys|xvyy hefrys|xvyy lbhe frys|unat lbhefrys|tb qvr|ubcr lbh qvr|fraq ahqrf|fhpx zl').split('|'),RUDE_IN=rudeTurn('shpx'),RUDE_START=rudeTurn('nffubyr ovgpu phag snttbg avttre fuvgurnq ohyyfuvg qvpxurnq').split(' ');
+const RUDE_AS={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i'};
+function rudeWord(text){const flat=String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const toks=flat.split(/[^a-z0-9@$!]+/).map(w=>w.replace(/^!+|!+$/g,'')).filter(Boolean),all=[];let run='';
+  for(const w of toks.concat('')){if(w.length===1){run+=w;continue;}if(run.length>2)all.push(run);run='';if(w)all.push(w);}   // f u c k is one word
+  for(const w of all)for(const x of [w,w.replace(/[013457@$!]/g,c=>RUDE_AS[c])])for(const y of [x,x.replace(/(.)\1{2,}/g,'$1$1'),x.replace(/(.)\1{2,}/g,'$1')])if(RUDE_WORDS.has(y)||y.indexOf(RUDE_IN)>=0||RUDE_START.some(s=>y.indexOf(s)===0))return w;
+  const line=' '+toks.join(' ')+' ';for(const s of RUDE_SAYINGS)if(line.indexOf(' '+s+' ')>=0)return s;return '';}
+/* HIS BLOCKS, as this device has them: ct_blocks, {account: {n: the name he knew, at, up: 1 once his account has it}}. They count here at once, without a connection too, and also before the
+   rules that hold them for everybody are published. blocksJoin: the account's own list (there) is his; one that had arrived and is not there any more was taken back on his other phone; one
+   that has not arrived yet stays and is sent again (send). */
+const BLOCKS_K='ct_blocks';
+const blocksRead=()=>{try{const o=JSON.parse(localStorage.getItem(BLOCKS_K)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}};
+function blocksJoin(here,there){const out={},send=[];(there||[]).forEach(x=>{if(x&&x.who)out[x.who]={n:x.name||'Player',at:+x.at||0,up:1};});
+  Object.keys(here||{}).forEach(id=>{const h=here[id];if(out[id]||!h||h.up)return;out[id]=h;send.push(id);});return {out,send};}
+/* what goes with a report: the last ten messages of the game, whoever wrote them, each with its time (UTC) and its writer's name */
+const reportSaid=(chat)=>(Array.isArray(chat)?chat:[]).slice(-10).map(m=>{let t='';try{t=new Date(+m.t).toISOString().slice(0,16).replace('T',' ');}catch(e){}return (t?'['+t+'] ':'')+String((m&&m.name)||'Player').slice(0,40)+': '+String((m&&m.text)||'').replace(/\s+/g,' ').slice(0,240);}).join('\n').slice(-4000);
+const REPORT_WHY=[['words','Rude or threatening words'],['hate','Hateful or sexual words'],['name','An offensive name or photo'],['other','Something else']];
+const ON8_BTN=(on)=>({width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:on?'none':'1px solid rgba(255,255,255,.2)',background:on?'var(--acf)':'rgba(255,255,255,.08)',color:on?'var(--acInk,#0b0d10)':'#fff',fontFamily:'inherit',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'});
+/* the card under the three dots (at: their box on the screen). It opens under them, or above them where there is no room, and a tap beside it closes it */
+function DotCard({at,rows,onClose}){const ref=useRef(null),[top,setTop]=useState(null),vw=window.innerWidth,w=Math.min(262,vw-24);
+  useLayoutEffect(()=>{const e=ref.current;if(!e)return;const h=e.getBoundingClientRect().height,under=at.b+6;setTop(under+h<=window.innerHeight-8?under:Math.max(8,at.t-6-h));},[at]);
+  return(<div data-ct="dots-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:1100}}>
+    <div data-ct="dots-card" ref={ref} role="menu" onClick={e=>e.stopPropagation()} style={{position:'fixed',left:Math.max(12,Math.min(at.r-w,vw-12-w)),top:top===null?at.b+6:top,visibility:top===null?'hidden':'visible',width:w,maxHeight:'calc(100vh - 16px)',overflowY:'auto',boxSizing:'border-box',background:'#22202c',border:'1px solid rgba(255,255,255,.2)',borderRadius:14,padding:6,boxShadow:'0 14px 40px rgba(0,0,0,.65)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+      {rows.filter(Boolean).map(r=>(<button key={r.k} data-ct={'dots-'+r.k} role="menuitem" onClick={r.go} style={{display:'block',width:'100%',minHeight:44,boxSizing:'border-box',padding:'8px 11px',borderRadius:10,background:'none',border:'none',textAlign:'left',cursor:'pointer',fontFamily:'inherit'}}>
+        <span style={{display:'block',fontSize:16,fontWeight:700,lineHeight:1.25,color:r.c||'#fff',overflowWrap:'anywhere'}}>{r.t}</span>{r.s?<span style={{display:'block',fontSize:13,lineHeight:1.35,color:'rgba(255,255,255,.7)'}}>{r.s}</span>:null}</button>))}
+    </div></div>);}
+function DotsBtn({name,onOpen,ct,on}){return(<button data-ct={ct||'dots'} aria-label={'More about '+name} aria-haspopup="menu" aria-expanded={!!on} onClick={e=>{const q=e.currentTarget.getBoundingClientRect();onOpen({t:q.top,b:q.bottom,r:q.right});}} style={{width:44,height:44,flexShrink:0,borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:on?'rgba(255,255,255,.18)':'rgba(255,255,255,.08)',color:'#fff',fontSize:20,fontWeight:800,lineHeight:1,padding:0,cursor:'pointer'}}>{'\u22ef'}</button>);}
+const AskBox=({ct,label,onClose,children})=>(<div data-ct={ct+'-veil'} onClick={onClose} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+    <div data-ct={ct} role="dialog" aria-label={label} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,maxHeight:'calc(100vh - 32px)',overflowY:'auto',boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:18,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center',color:'#fff'}}>
+      <div style={{fontSize:18,fontWeight:800,lineHeight:1.3,marginBottom:10,overflowWrap:'anywhere'}}>{label}</div>{children}</div></div>);
+const ON8_P={fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.86)'};
+/* the report: what is wrong, one of four; from a chat its last messages go with it, and the box says so. state: '' | 'busy' | what went wrong, in words */
+function ReportBox({name,talked,state,onSend,onClose}){const [why,setWhy]=useState('words');return(<AskBox ct="report" label={'Report '+name} onClose={onClose}>
+    <div style={{...ON8_P,marginBottom:4}}>What is wrong?</div>
+    <div role="radiogroup" aria-label="What is wrong?">{REPORT_WHY.map(([k,t])=>(<button key={k} data-ct={'report-'+k} role="radio" aria-checked={why===k} onClick={()=>setWhy(k)} style={{display:'flex',alignItems:'center',gap:11,width:'100%',minHeight:44,padding:0,background:'none',border:'none',textAlign:'left',fontFamily:'inherit',fontSize:16,lineHeight:1.3,color:'#fff',cursor:'pointer'}}>
+      <span aria-hidden="true" style={{width:20,height:20,borderRadius:'50%',flexShrink:0,boxSizing:'border-box',border:why===k?'6px solid var(--acf)':'2px solid rgba(255,255,255,.5)'}}/><span>{t}</span></button>))}</div>
+    {talked&&<div style={{...ON8_P,fontSize:14,marginTop:6,color:'rgba(255,255,255,.7)'}}>The last messages go with it.</div>}
+    {state&&state!=='busy'&&<div data-ct="report-say" role="alert" style={{fontSize:14,lineHeight:1.4,marginTop:8,color:'#ffb4ab'}}>{state}</div>}
+    <button data-ct="report-go" disabled={state==='busy'} onClick={()=>onSend(why)} style={{...ON8_BTN(true),marginTop:14,opacity:state==='busy'?.6:1}}>{state==='busy'?'Sending\u2026':'Send report'}</button>
+    <button data-ct="report-no" onClick={onClose} style={{...ON8_BTN(false),marginTop:8}}>Cancel</button></AskBox>);}
+/* the chat's rules: once for each account (ct_chatok goes with the account), before he writes for the first time */
+const ChatRules=({onYes,onNo})=>(<AskBox ct="chat-rules" label="Before you chat" onClose={onNo}>
+    <div style={ON8_P}>Be kind. No insults, threats, hate or sexual words, and no private details.</div>
+    <div style={{...ON8_P,marginTop:8}}>We can remove messages and close accounts that break these rules.</div>
+    <a data-ct="chat-rules-all" href="./terms.html#players" target="_blank" rel="noopener noreferrer" style={{display:'flex',alignItems:'center',justifyContent:'center',minHeight:44,marginTop:6,fontSize:15,fontWeight:700,color:'#9ec5ff',textDecoration:'none'}}>Read all the rules</a>
+    <button data-ct="chat-rules-yes" onClick={onYes} style={{...ON8_BTN(true),marginTop:14}}>I agree</button>
+    <button data-ct="chat-rules-no" onClick={onNo} style={{...ON8_BTN(false),marginTop:8}}>Not now</button></AskBox>);
 function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
   if(ctOffline())return (n?'Still no connection':'You are offline')+'. Your saved games are below; fetching new ones from '+site+' needs a connection.';
   if(/^server \d+/.test(m))return site+' answered with an error ('+m+'). Try again in a minute, or paste a game below.';
@@ -1427,7 +1482,7 @@ const acctRowKey=(g)=>(g&&g.src==='pg')?'pg:'+g.id:((g&&g.src)||'')+':'+((g&&g.d
    shown a second time (mergeGames), its review is the account's game's (pasteTwin, RV71). A paste of several games lists them all (RV71, pasteMany).
    Its place in 'latest first' is the day it was pasted; the date on its card is the game's own.
    RV72: A GAME PLAYED HERE WHOSE REVIEW WAS ENDED PART-WAY IS KEPT THE SAME WAY (via:'play', here, uc his side, day the day he played it): it is in no other list, and its board has gone
-   to the next game, so without a row its review could not be gone on with. RV79 (below): every finished game has its row already, so this is for a game still going on and a short one. */
+   to the next game, so without a row its review could not be gone on with. RV79 (below): a finished game of ten half moves has its row already, so this is for a shorter one. */
 const PASTE_K='ct_pasted',PASTE_MAX=200;
 const PASTE_LONG=8000;   // a chess.com game with its clock notes is about 3000 letters
 const pasteBare=(t)=>String(t||'').replace(/[+#]/g,'');
@@ -1480,7 +1535,7 @@ function hereRow(pgn,how,uc,at){try{const st=pgnStart(pgn);if(st.err)return null
     const t=at||Date.now(),r=pasteRow(pgn,parsePGNHeaders(pgn),res,st.fen||'',null,t);if(!r.res)return null;
     return {...r,day:hereDay(t),here:(how==='p'||how==='o')?how:'c',...((uc==='w'||uc==='b')?{uc}:null)};}catch(e){return null;}}
 /* the list as it is kept, newest first as it is given: PASTE_MAX pasted games and HERE_MAX played here. out: the pasted ones that found no room (they are named, RV71). A row that only a
-   stopped review made (RV72, via: a game still going on, or a short one) takes no place of the HERE_MAX finished games: it counts with the pasted ones */
+   stopped review made (RV72, via: a game too short for a row of its own) takes no place of the HERE_MAX: it counts with the pasted ones */
 function pasteCap(rows){const keep=[],out=[];let p=0,h=0;for(const r of rows||[]){if(r&&r.here&&!r.via){if(h<HERE_MAX){h++;keep.push(r);}}else if(p<PASTE_MAX){p++;keep.push(r);}else out.push(r);}return {keep,out};}
 /* batch 18 AC16 (jobs/his-pasted-games-are-kept-in-the-account-2026-12-23; question q27, answer A; US-R356): THE GAMES HE PASTED AND PLAYED HERE ARE IN HIS ACCOUNT. They were on the one phone, and Sign out
    with 'Remove my data' ended them. ct_pasted is a synced value now (SYNC_KEYS), merged row by row with a mark for each one he takes off (SYNC_SETS), by pasteMerge and not by the common rule:
@@ -1514,9 +1569,6 @@ const pasteWith=(raw,revs)=>{try{return JSON.stringify(JSON.parse(raw).map(r=>{c
 function pasteForSync(raw,all,room){let a;try{a=JSON.parse(raw);}catch(e){return raw;}if(!Array.isArray(a))return raw;let left=room==null?PASTE_REV_ROOM:room;
   return JSON.stringify(pasteTold(a.filter(r=>r&&r.id&&typeof r.pgn==='string')).map(({rv,...r})=>{if(left<=0)return r;const h=pasteReview(r,all)||(rv&&rv.k&&rv.e?[rv.k,rv.e]:null);if(!h)return r;
     const {at,...e}=h[1],n=utf8Len(JSON.stringify(e));if(n>left)return r;left-=n;return {...r,rv:{k:h[0],e}};}));}
-/* ONE GAME IS ONE ROW: the row a stopped review made of this game while it was still going on (RV72: via, no result, the same names, this game's first moves) gives way to the finished one;
-   stopped at the last move, it is the same row, and a finished game's from now on */
-const hereTake=(rows,row)=>(rows||[]).filter(x=>!(x.via&&!x.res&&x.mv!==row.mv&&pasteSame(x,row)&&(pasteBare(row.mv)+' ').indexOf(pasteBare(x.mv)+' ')===0)).map(x=>(x.via&&x.id.split('~')[0]===row.id&&pasteSame(x,row))?(({via,...y})=>y)(x):x);
 /* an online game's own text, from its record: both names, the ratings it holds, its result, and how it ended in the words a game's last screen gives its review (playedPgn) */
 function onlinePgn(og){try{const q=(x)=>String(x||'').replace(/["\\]/g,''),W=(og.w&&og.w.name)||'White',B=(og.b&&og.b.name)||'Black',r=/^(?:1-0|0-1|1\/2-1\/2)$/.test(og.result||'')?og.result:'*';
     const el=(x)=>(x&&x.rating!=null&&/^\d{3,4}$/.test(String(x.rating)))?String(x.rating):'',lost=r==='1-0'?B:r==='0-1'?W:'';
@@ -3479,7 +3531,7 @@ function concreteRead(pos,mv){
     }
     if(st2!=='check'&&pc.t!=='k'&&seeSq({...pos,turn:them,ep:null},mv.fr,mv.fc,them)>0){   /* PZ21: nor their attack */
       const a=_cheapAttacker(pos.board,mv.fr,mv.fc,them);
-      if(a&&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0)return {k:'save',hint:'Your '+nm(pc.t)+' on '+rc2sq(mv.fr,mv.fc)+' is under attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'. Move it out.',say:san+' moves the '+nm(pc.t)+' out of the attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'.'};
+      if(a&&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0)return {k:'save',hint:'Your '+nm(pc.t)+' on '+rc2sq(mv.fr,mv.fc)+' is under attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'. Move it away.',say:san+' moves the '+nm(pc.t)+' out of the attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'.'};
     }
     /* #550 cg7 (jobs/drill-hints-name-the-positions-point-2026-11-12, the independent checker's gap): three readings it had no words for.
        Each is said only where the board after the move proves it, and only from a square they cannot win the piece on (seeSq <= 0).
@@ -5851,7 +5903,7 @@ const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
 /* ON6 (#557, batch 18, B19; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23; his answer A to question 279 on the Desk, Wed 23 Dec 2026, with its picture): THE ALERTS ARE OFF.
    With them on, the account card in the menu has an Alerts button, which opens the Alerts page: one switch for each kind, all off, and the phone is asked for its permission only when he
-   turns one on. They stay off until he has made the Web Push key pair, published the rules and deployed the alert functions with ALERTS 'on' (functions/README.md, "Alerts"): until then
+   turns one on. ON7 added the third kind, the evening alert that keeps a day streak; it stands and falls with this flag. They stay off until he has made the Web Push key pair, published the rules and deployed the alert functions with ALERTS 'on' (functions/README.md, "Alerts"): until then
    nothing on a screen promises an alert that cannot come. With them off the app is as it was: no button, no page, no word to the cloud that a game's screen is open, no `invite` on a
    challenge. localStorage ct_alertson '1' turns them on for the gates (only the app's side: the server still sends nothing). Gate 582. */
 const ALERTS_DEFAULT=false;
@@ -5863,14 +5915,42 @@ const ALERTS=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.ge
    Gate 571. */
 const ASK_LIVE_DEFAULT=false;
 const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_asklive'):null;return v==='1'?true:v==='0'?false:ASK_LIVE_DEFAULT;}catch(e){return ASK_LIVE_DEFAULT;}})();
+/* WB13 (#557, batch 18, B5; jobs/the-store-apps-read-the-age-the-store-sends-2026-12-23; question 301, his answer of Wed 23 Dec 2026: the United States first): THE AGE GROUP THE STORE SENDS.
+   Some US states make the app stores send an app the age group of its user, and make the app read it (claude/agents/wb13/NOTES.md: each rule with its source and its date). Only the two store
+   apps send one, and only where such a rule holds: the Android app (android/.../Age.java) over the browser's own message channel, the iPhone app through its shell (ios/shell/shell.js). On the
+   website none ever comes, and nothing changes. Both parts are switched off until the apps are made for the stores.
+   It becomes ONE WORD, held in this variable while the page lives: it is in no storage, in no request and in no log (gate 572). Two things read it and nothing else: under 13, a parent's yes that is
+   missing, and an age that has to be known and is not (AGE_SHUT) close the account and all that needs one - online games, chat, calls, friends, tournaments; anything under 18 closes Ask why. */
+const AGE_SHUT=['under13','wait','no','hidden','unknown'];
+const AGE=(()=>{let w='',hear=null;const num=v=>typeof v==='number'&&v>=0;
+  /* {lower, upper} is the age group, an end that is not there is null; change is a parent's answer to a change of the app ('pending', 'declined'); say is 'hidden' (not shared) or 'unknown'
+     (the store has not checked). Nothing, or an empty answer: no rule holds, or the store could not be asked - the app is as it always was. */
+  const word=(m)=>{if(!m||typeof m!=='object')return '';if(m.say==='hidden'||m.say==='unknown')return m.say;if(!('lower' in m)&&!('upper' in m))return '';
+    const lo=num(m.lower)?m.lower:-1,hi=num(m.upper)?m.upper:999;if(hi<13)return 'under13';if(lo<13)return 'unknown';   // no group at all, or one that runs across 13
+    return m.change==='pending'?'wait':m.change==='declined'?'no':lo>=18?'adult':'teen';};
+  const say=(m)=>{const n=word(m);if(n!==w){w=n;if(hear)hear(w);}};
+  try{window.addEventListener('message',e=>{const p=e.origin===window.location.origin&&e.ports&&e.ports[0];if(p)p.onmessage=q=>{try{say(JSON.parse(q.data));}catch(x){}};});}catch(e){}   // the browser opens the channel in this page's own name once it has checked that the app and the website belong together; any other page's is not taken
+  try{const S=window.CTShell;if(S&&S.age)S.age().then(say,()=>{});}catch(e){}
+  return {now:()=>w,on:f=>{hear=f;}};})();
+/* what each word that closes the account says where a sign-in would be: a heading, then what to do - in Google Play, or on an iPhone where that is another place */
+const AGE_SAYS={under13:['No account under 13','Accounts are for players of 13 and over.'],
+  wait:['A parent has to say yes first','Ask a parent to say yes to this app in Google Play, then open it again.','Ask a parent to say yes to this app on their iPhone, then open it again.'],
+  no:['A parent said no','An account opens when a parent says yes to this app in Google Play.','An account opens when a parent says yes to this app on their iPhone.'],
+  hidden:['Your age group is not shared','Open the Google Play app and share your age group with this app, then open this app again.','Open Settings, tap your name, Personal Information, then Age Range for Apps, and share it with this app.'],
+  unknown:['Your age is not known yet','Open the Google Play app and do what it asks about your age, then open this app again.','Open Settings, tap your name, then Personal Information, and check your age there. Then open this app again.']};
+function AgeSays({w,head}){const t=AGE_SAYS[w];if(!t)return null;const ios=typeof window!=='undefined'&&!!window.CTShell&&window.CTShell.app==='ios';
+  return(<div data-ct="age-says" style={{fontSize:15,lineHeight:'22px',color:'rgba(255,255,255,.82)'}}>{head===false?null:<div style={{fontWeight:800,color:'#fff',marginBottom:4}}>{t[0]}</div>}{(ios&&t[2])||t[1]} Lessons, puzzles and games against the computer work without an account.</div>);}
 /* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
    "Add web push to Home Screen web apps in iOS 16.4 or later"); 'no' - a browser that has none */
 const alertsCan=()=>{try{if(typeof Notification!=='undefined'&&'serviceWorker' in navigator&&'PushManager' in window)return 'yes';
   const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);return (ios&&navigator.standalone!==true)?'home':'no';}catch(e){return 'no';}};
-const ALERT_KINDS=[{k:'move',t:'A friend has moved',s:'In an online game'},{k:'ask',t:'A friend challenges you',s:'Or sends a request'}];   // the two kinds of ON6, in his picture's words; ON7 adds the third
+const ALERT_KINDS=[{k:'move',t:'A friend has moved',s:'In an online game'},{k:'ask',t:'A friend challenges you',s:'Or sends a request'},   // the two kinds of ON6, in his picture's words
+  {k:'streak',t:'Keep your streak',s:'One in the evening, if today is empty'}];   // and ON7's (#557, batch 18, B6; jobs/an-evening-alert-that-keeps-your-streak-2026-12-23), the third row of the same picture. Gate 583
+const alertsAs=(st)=>Object.fromEntries(ALERT_KINDS.map(a=>[a.k,!!(st&&st[a.k])]));   // the switches as the account answered them, one for each kind
 const ALERT_SAY={home:'On an iPhone or iPad, alerts work once the app is on your Home Screen. In Safari, tap Share, then Add to Home Screen, and open the app from there.',
   no:'This browser cannot show alerts.',perm:"Alerts are not allowed for this app. Allow notifications for it in your phone's settings, then turn the switch on again.",
-  fail:'That did not go through. Check your connection and try again.',nokey:'Alerts are not ready yet. Try again later.'};
+  fail:'That did not go through. Check your connection and try again.',nokey:'Alerts are not ready yet. Try again later.',
+  later:'Turned off. Your account is told as soon as there is a connection.'};   /* AC22 */
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
 /* batch 18 RV83 (jobs/a-review-line-never-comes-from-the-game-before-2026-12-23; the second app audit's B1-04): WHOSE LINES A REVIEW KEEPS. The second sentence of a Great or Brilliant
@@ -8633,6 +8713,45 @@ function scanTurnProblem(fen){let g=null;try{g=fromFEN(fen);}catch(e){g=null;}if
   if(st==='checkmate')return 'With '+mover+' to move it is checkmate: nothing to play.';
   if(st==='stalemate')return 'With '+mover+' to move it is stalemate: nothing to play.';
   return null;}
+/* batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; his answer 281 A, 23 Dec 2026: the phone reads photos itself; story US-R395, gate 580).
+   THE PHONE'S OWN READER, AS PURE PIECES. The reading is board-reader-1.js, a file of its own that the app fetches at the FIRST scan and not before
+   (readerLoad); the service worker keeps it like every other file of the site, so later scans work with no network. On this route nothing of a picture
+   leaves the phone: the picture is drawn on a canvas, its greys are handed to the reader, and the reader asks the network for nothing.
+   A reading is 64 answers AS THE PICTURE SHOWS THEM (row by row from its top left) with how sure the reader is of each. scanLocalFens gives the two
+   positions it can mean - White at the bottom of the picture, or Black - each with the squares to mark on Check the board (less sure than SCAN_SURE);
+   castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
+   picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN, or there is hardly a piece. Drawn pieces, also of
+   a set it has never seen, are named with 0.85 and more; round turned pieces of wood with 0.49 to 0.64 (figures.json).
+   scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
+/* THE SWITCH. false: Photo to board is as SC4 left it - the two scan buttons are the owner's account's alone and a photo of his is read outside (Gemini, through
+   scanBoard). true: the two buttons are everybody's, signed in or not, and every photo, his too, is read on the phone; nothing calls scanBoard. It becomes true when the
+   reader's network reads as well as the job asks (99 of 100 squares on screenshots, 97 on photos of a screen and printed diagrams, with pieces it has never seen).
+   ct_scanphone ('1' on, '0' off) is for the tests and for his look before that. */
+const SCAN_PHONE_DEFAULT=false;
+const SCAN_PHONE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_scanphone'):null;return v==='1'?true:v==='0'?false:SCAN_PHONE_DEFAULT;}catch(e){return SCAN_PHONE_DEFAULT;}})();
+const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
+const SCAN_SURE=0.9,SCAN_KNOWN=0.74;
+const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet, only screenshots, printed diagrams and photos of a screen.';
+let _readerP=null;
+function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
+  if(window.CTBoardReader)return Promise.resolve(window.CTBoardReader);
+  if(_readerP)return _readerP;
+  const p=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='./'+READER_FILE;sc.async=true;
+    const no=(w)=>{clearTimeout(t);try{sc.remove();}catch(e){}rej(new Error(w));};const t=setTimeout(()=>no('reader-load'),READER_WAIT_MS);   /* a line that hangs is said to be one */
+    sc.onload=()=>{if(window.CTBoardReader){clearTimeout(t);res(window.CTBoardReader);}else no('reader-empty');};
+    sc.onerror=()=>no('reader-load');document.head.appendChild(sc);});
+  _readerP=p;p.catch(()=>{if(_readerP===p)_readerP=null;});return p;}
+function scanRights(grid){let s='';if(grid[7][4]==='K'){if(grid[7][7]==='R')s+='K';if(grid[7][0]==='R')s+='Q';}if(grid[0][4]==='k'){if(grid[0][7]==='r')s+='k';if(grid[0][0]==='r')s+='q';}return s||'-';}
+function scanLocalFens(cells,sure){
+  const one=(turn)=>{const g=[],u=[];let n=0;for(let r=0;r<8;r++){const row=[];for(let c=0;c<8;c++){const i=turn?63-(r*8+c):r*8+c;row.push(cells[i]||null);const m=!(sure[i]>=SCAN_SURE);u.push(m);if(m)n++;}g.push(row);}
+    return {fen:scanPlacement(g)+' w '+scanRights(g)+' - 0 1',unsure:n?u:null,marked:n};};
+  return {w:one(false),b:one(true)};}
+function scanPoor(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<2||!(s/n>=SCAN_KNOWN);}
+function scanQuad(q){const x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
+  const dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;let g=0,h=0;
+  if(!((Math.abs(sx)<1e-12&&Math.abs(sy)<1e-12)||Math.abs(den)<1e-12)){g=(sx*dy2-dx2*sy)/den;h=(dx1*sy-sx*dy1)/den;}
+  const m=[x1-x0+g*x1,x3-x0+h*x3,x0,y1-y0+g*y1,y3-y0+h*y3,y0,g,h];
+  return (u,v)=>{const d=m[6]*u+m[7]*v+1;return [(m[0]*u+m[1]*v+m[2])/d,(m[3]*u+m[4]*v+m[5])/d];};}
 /* THE BEST THREE MOVES, FROM AN ENGINE OF THEIR OWN. The game's opponent, the hint and the review each own a Stockfish whose searches
    abort one another (see sfBestLine), and all of them run at MultiPV 1 or 2; a fourth reader on any of them would be a new way for two
    queries to kill each other. So the scan game's row asks ONE more single-threaded Stockfish at MultiPV 3, made when the first question
@@ -10289,9 +10408,15 @@ function AppMain(){
      player leaves the phone. The owner's account is the one that has the developer tools above: its own document carries dev true, set by hand in the
      Firebase console, and firestore.rules refuses every client write that creates or changes it (in a test, gates/lib.js's developer stand-in). The
      function refuses every other account itself, before it counts or calls anything (functions/index.js isOwner), so the screen is not what decides.
-     scanOn goes back to everybody when the phone reads a photo itself (SC5). Gate 569.
+     Gate 569.
+     WITH THE PHONE'S OWN READER ON (SCAN_PHONE; batch 18 SC5, jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; story US-R395, gate 580) the scan buttons are
+     everybody's again: what they start is scanLocalFile, which sends nothing anywhere, so nobody is asked to sign in and no connection is needed after the first scan.
+     scanOut says that a photo is still read outside; with the reader on none is.
      ASK WHY IS NOT GEMINI'S ANY MORE (SC7): Claude answers it, for players who say they are 18 or older. Until the function is deployed and answers (ASK_LIVE) only his own account sees the button. */
-  const scanOn=devOn,askOn=devOn||ASK_LIVE;
+  /* WB13: the store's word on his age group (AGE): it closes the account, or only Ask why, or nothing. On the website it is always empty */
+  const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
+  const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
+  const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;
   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
@@ -10406,7 +10531,7 @@ function AppMain(){
   const lvlGuessRef=useRef(false);   // the level being set is the welcome's answer: stored with no change time and not sent (lvlGuess)
   const pinLevel=(g)=>{const r=lvlRef.current;r.g=g||r.g||{...r.my};setGameLvl(r.g);};   // the game that starts now has its own: g, or what is on the screen, or what he set
   const [coachStyle,setCoachStyle]=useState(()=>{try{return localStorage.getItem('ct_coachstyle')||'comb';}catch{return 'comb';}});   // coach look A/B/C/D
-  const [cloudUser,setCloudUser]=useState(null);
+  const [cloudSeen,setCloudUser]=useState(null);const cloudUser=ageShut?null:cloudSeen;   /* WB13: with the account closed by the store's word nobody is signed in, for every screen at once; the sign-out itself follows (cloudSignOut) */
   // ── Toast layer (#310): tiny non-blocking notices for failures/confirmations
   const [toasts,setToasts]=useState([]);
   const toastSeq=useRef(1);
@@ -10456,7 +10581,7 @@ function AppMain(){
   const syncToldRef=useRef({});const syncTell=(k,msg)=>{if(syncToldRef.current[k])return;syncToldRef.current[k]=1;toastRef.current(msg,'err');};
   const SYNC_TRIM_MSG='Your progress is too large to back up whole: your lessons, ratings and newest games are backed up; your oldest game tallies are saved on this device only.';
   const syncTooBig=(err)=>{try{const c=String((err&&err.code)||''),m=String((err&&err.message)||err||'');return /resource-exhausted/i.test(c)||/too large|exceeds the maximum|maximum allowed size|1048576/i.test(m);}catch(e){return false;}};
-  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_firststeps' /* LS44 */,'ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved','ct_pasted'];   /* batch 18 AC16: the games he pasted and played here (pasteMerge, pasteForSync) */   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
+  const SYNC_KEYS=['ct_learnprog','ct_daily','ct_gamestats','ct_achv','ct_mybrilliancies','ct_mymistakes','ct_train','ct_lastlesson','ct_daily3','ct_elo','ct_rating','ct_coachstyle','ct_coachtargets','ct_coachtier','ct_ccuser','ct_liuser','ct_accts','ct_acctmine','ct_acctasked','ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_bot','ct_rated','ct_lessonfin','ct_firststeps' /* LS44 */,'ct_pzshown','ct_coachgames','ct_followbril','ct_gdepth','ct_tacsolved','ct_pasted','ct_chatok'];   /* batch 18 ON8: when he agreed to the chat's rules, so they come up once for the account and not again on another phone */   /* batch 18 AC16: the games he pasted and played here (pasteMerge, pasteForSync) */   /* batch 18 AC13: his ticks in Tactics & Strategy are progress, and follow the account as a union: a tick is never lost by a merge */   /* #553: the review depth picked for each game follows the account (one value, the newer change wins) */   /* batch 14: the followed players' Brilliant moves (ct_followbril) follow the account, merged card by card (SYNC_SETS) */   /* batch 13, Kunal's q14 (Desk, 19 Nov): saved coach games, with their notes, follow the account - merged game by game (SYNC_SETS) */   /* #550 SYN-11: the online games already counted in his rating (ct_rated), the lessons finished and the puzzles already shown follow the account as unions, so a finished online game is not rated again on a second device and puzzles do not repeat there */   /* #550 SYN-06 (accounts-devices check): the piece set, board depth, eval bar on/off, eval graph, sound and the chosen opponent follow the account too (the newer change wins; a fresh device's defaults never do). Where the eval bar sits (ct_evalunder) stays per device until he says otherwise. */   /* #550 his report (a), 12 Nov: "I'm signed in. Why is it asking me to pull in my games again?" - the usernames stayed on the phone; they follow the account now. SYN-01: and so do the accounts he follows (ct_accts), which of them are his (ct_acctmine) and which he was already asked about (ct_acctasked) - the games themselves are fetched again, never stored in the account */   // #549 A4-R4: ct_libmig549 no longer syncs - the push's ct_lastlesson549 copy below replaces it
   const syncTimer=useRef(null);
   /* #550 SYN-02: NOTHING GOES UP UNTIL THE ACCOUNT'S COPY HAS COME DOWN. A push sends every synced key, so one fired before the pull (a state
      effect at start-up, a lesson finished in the first seconds) sent this device's defaults over the account's progress. syncPulledRef is
@@ -10605,6 +10730,7 @@ function AppMain(){
       case 'ct_firststeps':repaint();break;   // LS44: Home reads the store as it draws, for its card and for Next; the page itself is not open now (syncFrontRef)
       case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
       case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
+      case 'ct_chatok':setChatOk(!!v);break;   // ON8
       case 'ct_pasted':pasteRef.current=pasteLoad();mergeGames();break;   // AC16: in Your games at once, or as soon as he is not reading there (glOffer)
       default:break;}};
   /* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-1): WHAT THE ACCOUNT KEEPS BESIDE ctProgress - the board
@@ -10866,6 +10992,11 @@ function AppMain(){
   /* batch 13, the scan steps (see scanGridOf): scanCheck is the Check the board screen and its two questions - {fen0,grid,flip,step,turn,side,sel};
      scanGame is the game a scan started - {fen,flip,kind:'play'|'analyze'} - while it is the game on the board, and scanBest its three best moves. */
   const [scanCheck,setScanCheck]=useState(null);
+  /* batch 18 SC5: scanFind is the Find the board screen - {src,w,h,corners,found,moved,stage:'frame'|'poor'|'side',busy,drag,alt} - the picture as the reader
+     got it (src, w x h), the frame's four corners in the picture's own points (top left, top right, bottom right, bottom left), and where it stands: the
+     frame to put right, a reading that was not one, or the question which side is at the bottom. The picture's greys stay out of the state (scanPicRef).
+     A corner let go near its place is put right by the crossings of the board's own squares (the reader's refine), so a rough drag is enough. */
+  const [scanFind,setScanFind]=useState(null);const scanPicRef=useRef(null);const scanDragRef=useRef(null);
   const [scanGame,setScanGame]=useState(null);const scanGameRef=useRef(null);scanGameRef.current=scanGame;
   const [scanBest,setScanBest]=useState(null);
   const scanBestEngRef=useRef(null);const scanArmRef=useRef(false);
@@ -10888,7 +11019,8 @@ function AppMain(){
     setNetAsk(null);q.go();};
   const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
     if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
-  const openScan=(cam)=>{setScanMsg('');setScanAsk(null);if(needNet('scan',()=>openScan(cam)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK.scan);return;}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};
+  /* batch 18 SC5: the phone's own reader needs no connection and no account, so only the outside reading (scanOut) asks for either */
+  const openScan=(cam)=>{setScanMsg('');setScanAsk(null);if(scanOut){if(needNet('scan',()=>openScan(cam)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK.scan);return;}}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};
   useEffect(()=>{if(cloudUser)setSignAsk(null);},[cloudUser]);   // batch 18 AC8: signed in while it was up, it does not wait for the next sign-out
   const uploadInputRef=useRef(null);
   const timeCtrlRef=useRef(null);
@@ -11242,22 +11374,29 @@ function AppMain(){
   /* ON6 (ALERTS): the Alerts page. alertsOn: this phone's switches, as the account's document has them; alertsSay: which line stands under the rows (a key of ALERT_SAY, or none);
      alertsBusy: the kind whose switch is being changed. alertsShow opens the page with what this browser can do and asks the account for the switches. alertsTap changes one: THE PHONE IS
      ASKED FOR ITS PERMISSION HERE, IN THE TAP ITSELF and before anything is waited for (an iPhone shows its question only from a tap), and only when a switch is turned ON. */
-  const [alertsOpen,setAlertsOpen]=useState(false);const [alertsOn,setAlertsOn]=useState({move:false,ask:false});const [alertsSay,setAlertsSay]=useState('');const [alertsBusy,setAlertsBusy]=useState('');
+  const [alertsOpen,setAlertsOpen]=useState(false);const [alertsOn,setAlertsOn]=useState(()=>alertsAs(null));const [alertsSay,setAlertsSay]=useState('');const [alertsBusy,setAlertsBusy]=useState('');
   const alertsShow=()=>{const can=alertsCan();let denied=false;try{denied=can==='yes'&&Notification.permission==='denied';}catch(e){}
     setAlertsSay(can!=='yes'?can:(denied?'perm':''));setAlertsBusy('');setAlertsOpen(true);
-    try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current&&!ctOffline())netWait(C.alertsState()).then(st=>{if(st)setAlertsOn({move:!!st.move,ask:!!st.ask});},()=>{});}catch(e){}};
+    try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current)netWait(C.alertsState()).then(st=>{if(!st)return;setAlertsOn(alertsAs(st));if(st.later)setAlertsSay('later');},()=>{});}catch(e){}};   /* AC22: with no connection too: the phone's own record answers, and a switch that is on does not read off */
   const alertsTap=async(kind)=>{const C=window.CTCloud;if(alertsBusy||!C||!C.alertsSet)return;const want=!alertsOn[kind];
     const can=alertsCan();if(want&&can!=='yes'){setAlertsSay(can);return;}
     if(want&&C.alertsReady&&C.alertsReady()===false){setAlertsSay('nokey');return;}   /* no Web Push key in the page yet: the phone is not asked for a permission nothing could use */
-    if(needNet('alerts',()=>{}))return;
+    if(want&&needNet('alerts',()=>{}))return;   /* AC22: turned OFF it needs none: it counts on this phone at once, and the account is told at the next connection (alertsFresh, below) */
     let perm='granted';if(want){try{perm=(Notification.permission==='granted')?'granted':Notification.requestPermission();}catch(e){perm='denied';}}
     setAlertsBusy(kind);setAlertsSay('');
     try{if(want&&(await perm)!=='granted'){setAlertsSay('perm');return;}
-      const st=await netWait(C.alertsSet(kind,want));setAlertsOn({move:!!(st&&st.move),ask:!!(st&&st.ask)});
+      const st=await netWait(C.alertsSet(kind,want));setAlertsOn(alertsAs(st));if(st&&st.later)setAlertsSay('later');
     }catch(e){const m=(e&&e.message)||'';setAlertsSay(m==='perm'?'perm':(m==='nokey'?'nokey':'fail'));}
     finally{setAlertsBusy('');}};
   useEffect(()=>{if(!cloudUser)setAlertsOpen(false);},[cloudUser]);   // signed out with the page up: its switches are an account's
   const [friendsData,setFriendsData]=useState({incoming:[],friends:[]});
+  /* batch 18 ON8: REPORT AND BLOCK. blocks: the players he has blocked (blocksRead; the account's own list comes by the watch below). dots: whose three dots are open, and where. report: the report he is
+     writing. chatOk: he has agreed to the chat's rules (ct_chatok, a synced value); rulesAsk: they are up; chatSay: the line under the message box. */
+  const [blocks,setBlocks]=useState(blocksRead),blocksRef=useRef(blocks);
+  const blocksPut=(o)=>{blocksRef.current=o;setBlocks(o);try{localStorage.setItem(BLOCKS_K,JSON.stringify(o));}catch(e){}};
+  const [dots,setDots]=useState(null),[report,setReport]=useState(null),[rulesAsk,setRulesAsk]=useState(false),[chatSay,setChatSay]=useState('');
+  const [chatOk,setChatOk]=useState(()=>{try{return !!localStorage.getItem('ct_chatok');}catch(e){return false;}});const chatBoxRef=useRef(null),chatOkRef=useRef(chatOk);if(chatOk)chatOkRef.current=true;   /* the ref: I agree puts the cursor in the message box in the same moment, and what stands on the screen then has not heard of it yet */
+  const isFriend=(uid)=>!!uid&&!blocks[uid]&&(friendsData.friends||[]).some(f=>f.uid===uid);   /* and so he may be called, and may call */
   const [friendIdInput,setFriendIdInput]=useState('');
   const [friendMsg,setFriendMsg]=useState('');
   /* batch 18 ON4: the player's own @username (myHandle), where its lookup stands (handleSt: 'idle', 'busy' while it is fetched or claimed,
@@ -11476,7 +11615,7 @@ function AppMain(){
   /* RV79: a game that has ended here goes into Your games (hereRow; nothing for a game too short, unfinished or unreadable). idle: one that has its row is left as the row stands, and (AC16)
      one he took off stays off: its record is read again after the app was closed, and on his other phone, which would have brought it back on both */
   const hereKeep=async(row,idle)=>{if(!row)return null;if(!acctLoadedRef.current)await acctReady();const has=pasteRef.current.find(x=>x.id.split('~')[0]===row.id&&pasteSame(x,row));
-    if(has&&idle)return 'pg:'+has.id;if(idle&&!syncAlive(syncMetaLoad().s[PASTE_K],pasteSyncId(row)))return null;pasteRef.current=hereTake(pasteRef.current,row);return pasteHold([row],[]);};
+    if(has&&idle)return 'pg:'+has.id;if(idle&&!syncAlive(syncMetaLoad().s[PASTE_K],pasteSyncId(row)))return null;return pasteHold([row],[]);};
   /* the row of the game this text is, when it was played here */
   const hereFind=(pgn)=>{try{const st=pgnStart(pgn);if(st.err)return null;const res=loadSANs(parsePGN(pgn),st.game),h=parsePGNHeaders(pgn),id=pasteId(res.plies.map(x=>x.san).join(' '),st.fen||''),nm={white:h.White||'',black:h.Black||''};
       return pasteRef.current.find(x=>x.here&&x.id.split('~')[0]===id&&pasteSame(x,nm))||null;}catch(e){return null;}};
@@ -12033,6 +12172,7 @@ function AppMain(){
       setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
     find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
+    if(revSide){const n=Math.max(112,Math.floor(Math.min(vp.h-safeTop-safeBot-16,el.clientWidth-RS_GAP-RS_COL)/8)*8);if(n!==anaBs)setAnaBs(n);return;}   /* LY36: beside the words - only the page can say how wide it is between the phone's side strips */
     const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
     const r=el.getBoundingClientRect();const cur=bd.getBoundingClientRect().height;const sy=rt?rt.scrollTop:0;
     /* the room is the smaller of two, in page terms so a list scrolled down before the tap does not count: between the panel's end and
@@ -12044,7 +12184,7 @@ function AppMain(){
     let pb=0;for(let a=el.parentElement;a&&a!==rt;a=a.parentElement)pb+=parseFloat(getComputedStyle(a).paddingBottom)||0;   /* the holding boxes' own bottom padding comes after it all */
     const room=Math.min(lim-8-(r.bottom+sy),_wh-(Math.max(fb,r.bottom)+pb+sy));const key=[vp.w,vp.h,anaView?anaView.plies.length:0].join('x');
     const f=anaFitRef.current;const n=(f&&f.key===key)?f.n:0;if(n>=4||(room>=0&&room<=2)){anaFitRef.current={key,n:4};return;}anaFitRef.current={key,n:n+1};   /* #553 jobs/gate-15-exp-card-leaves-review-20px-over-for-11-to-13-seconds-at-375x679-2026-11-25: it stopped at |room|<=2, so a room of -1.8 kept the page 1.8px over for the whole review at 375x679 (680.75 in 679); a negative room is never close enough */
-    const want=Math.floor(Math.max(112,cur+room));if(room<0?want<cur:Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,anaFail,anaBs,anaView]);
+    const want=Math.floor(Math.max(112,cur+room));if(room<0?want<cur:Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,safeTop,safeBot,anaFail,anaBs,anaView]);
   const opponentRef=useRef(opponent); opponentRef.current=opponent;
   const onlineGameRef=useRef(onlineGame); onlineGameRef.current=onlineGame;
   const myColorRef=useRef(myColor); myColorRef.current=myColor;
@@ -12823,6 +12963,13 @@ function AppMain(){
      named by the line over each (as on the smallest phone, his q50 answer): a pick shows on the board at once and nothing scrolls. The sheet keeps out of both
      side strips and the home bar. How wide it is only the page can say (the strips are env()), so the room inside is measured before it is painted. */
   const look2=wide&&vp.h<=500;
+  /* batch 18 LY36 (jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23; his pick A on question 307, Thu 24 Dec 2026, with its picture
+     claude/agents/shots/557-LY36-question.png): HELD SIDEWAYS ON A PHONE REVIEW'S LIST IS AS WIDE AS THE SCREEN, AND WHILE A REVIEW RUNS THE BOARD STANDS AT THE LEFT, AS TALL AS THE
+     SCREEN. Both stood in a column as wide as a sideways board may be, 302 of a screen 761 wide: the name box, the progress line and the line under Add games were cut, and the waiting
+     board was 112 with Stop under the fold. The list ends 6 before the menu button, which stands over every page at the top right; the waiting screen goes in under that button, to its
+     right edge. The board is the screen's height less 8 over it and 8 under it, and gives way only where the words beside it would have less than RS_COL (667x375, 568x320). Upright, on a
+     tablet and in a computer's window nothing is different: revSide is false there. Gate 548, US-R363. */
+  const revSide=look2;const RS_L=9,RS_R=5,RS_COL=240,RS_GAP=14;
   useLayoutEffect(()=>{if(!lookOpen||!look2)return;const e=lkRef.current;if(!e)return;const c=getComputedStyle(e),n=(k)=>parseFloat(c[k])||0;const w=Math.floor(e.clientWidth-n('paddingLeft')-n('paddingRight')),h=Math.floor(e.clientHeight-n('paddingTop')-n('paddingBottom'));setLkBox(o=>(o&&o.w===w&&o.h===h)?o:{w,h});},[lookOpen,look2,vp.w,vp.h]);
   const lessonSide=wide&&mode==='learn'&&openIdx!==null;   /* #550 BSA-L-03 (job lesson-sideways-board-full-height-2026-11-12): a sideways lesson - the board takes the full height, its footer sits under the right-hand column only */   // #550 a8: sideways Puzzles - tabs as a right rail, the board the full height
   const sideFull=landPlay||pzRail||landRev||landOn||tacRail||lessonSide;   /* #550 a38: the sideways screens whose board takes the full height - the root keeps no padding above or below them */
@@ -12843,7 +12990,7 @@ function AppMain(){
      cards, the Puzzles card and the Review list's cards take the one card radius 12 (were 16 and 14), as do the lesson list rows (were 11). */
   const NP_GUT=12;const _npG=(w)=>padUp?PG_COL:(!wide&&vp.w<720)?Math.max(0,vp.w-2*NP_GUT):_npW(w);   /* LY38: on an upright iPad a phone's column, drawn PG_Z larger (PadGrow) */
   const _npW=(w)=>(vp.w>=720&&vp.w>vp.h)?Math.min(w,660):w;   // #550 desktop check DSK-08: a page without a board is the one 660 column on a window wider than tall (Home's width); a phone keeps its own
-  const pairSq=vp.w>=360&&_npG(boardPx+22)>=300;   /* batch 18 DR7: the Review list's two practice cards draw their icon square where the list's own column has the room. Under 360 wide it was dropped already; held sideways the column follows the board (246 at 568x320), and beside the square a card 119 wide had 57 for its words: 'mistakes' ran 5 past the card's edge and '128 due today' 19, over the card beside it */
+  const pairSq=vp.w>=360&&(revSide||_npG(boardPx+22)>=300);   /* batch 18 DR7: the Review list's two practice cards draw their icon square where the list's own column has the room. Under 360 wide it was dropped already; held sideways the column follows the board (246 at 568x320), and beside the square a card 119 wide had 57 for its words: 'mistakes' ran 5 past the card's edge and '128 due today' 19, over the card beside it */
   /* #548 item (135), jobs/bench-discover-is-57-per-cent-empty-2026-09-30, Kunal's answer questions/B8-DISCOVER ('tiles'): THE FOUR
      TILES GROW TO FILL THE SCREEN, AND EXTRA PHONE HEIGHT GOES INTO THEM rather than into the band under them (measured on main
      c7f6a1228e43: the tiles end at y 402 whatever the phone, leaving 354px empty at 375x812, 272 at 375x730, 110 at 320x568). The row
@@ -13251,14 +13398,13 @@ function AppMain(){
      round Analyze. */
   const rev7Room=(landRev&&vp.h>=600)?Math.min(sideW,vp.w-boardPx-20-((hideEval||evalTop)?0:EVAL_BAR_W(true))):0;const rev7Side=rev7Room>=7*44+6*1.5;
   // outerRowStyle / sideColStyle are defined after showBoard (they need railed = wide && showBoard)
-  const analyzeLine=()=>{const h=boardGame.history;if(!h||!h.length)return;const _pm=pgnMovesFrom(h.map(x=>x.san),mode==='play'?playStartFenRef.current:null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;   /* #550 item (88): a set-up game carries its FEN */
-    /* batch 18 PL12 (jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23, his pick B on question 253: keep the game): a review of the game he is
-       in the middle of against the computer carries that game's id (keptId), so its way back says Back to your game and goes there. The game itself
-       waits in the kept record, its clocks held (PL10). Pass and Play and an online game review as they did. */
+  const analyzeLine=()=>{
+    if(mode==='play'){reviewPlayedGame();return;}   /* batch 18 PL17: a game of his has one review, whatever door it is opened by (there: PL12's way back to a game in the middle) */
+    const h=boardGame.history;if(!h||!h.length)return;
+    const _pm=pgnMovesFrom(h.map(x=>x.san),null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;
     /* LS19: and from a lesson there is nothing to review - its line is the book's - so its board opens at once (analyseLesson), with its own way back */
     if(mode==='learn'&&openIdx!==null&&LIB[openIdx]){analyseLesson();return;}
-    const _kid=(mode==='play'&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;
-    importGame(s,{keptId:_kid,switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
+    importGame(s,{switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
   /* #430: THESE FLASH LABELS NOW HAVE A WIDTH BUDGET, which they did not before. The chip renames itself in
      place, and since #430 the MOVES row fits on ONE line by fitting exactly - so a long flash label re-wraps the
      row and brings back the hit-area P0 in a state the gate measures around. MEASURED at 600 12px Arial on the
@@ -13440,6 +13586,11 @@ function AppMain(){
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.save||!cloudUser||!coachHis)return;let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const p=C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachHis/* AC20: his own looks, not the phone's */)});if(p&&p.catch)p.catch(()=>{});}catch(e){}},1500);};go();return ()=>clearTimeout(t);},[coachHis,cloudUser]);   // #550 SEC-02   /* AC19: it waits for the account's copy as the puzzles and the colours do (rule 10): sent 1.5 s after sign-in, it made a document again in an account whose data had just been deleted */
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.proWatch||!cloudUser){setSubPro(false);setProSub(null);return;}let unsub=null;setProSaid(false);try{unsub=C.proWatch((a,i)=>{setSubPro(!!a);setProSaid(true);setProSub(i);});}catch(e){setSubPro(false);setProSaid(true);}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
   useEffect(()=>{if(subPro){setNoPro(false);return;}const t=setTimeout(()=>setNoPro(true),proSaid?(cloudUser?1200:0):4000);return()=>clearTimeout(t);},[subPro,proSaid,cloudUser]);   // batch 18 HM10
+  /* ON8: the account's own blocks. Null: they cannot be read (before the rules are published), and what this device has stands. A block that never arrived is sent again (blocksJoin). */
+  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.blocksWatch||!cloudUser)return;let unsub=null;
+    try{unsub=C.blocksWatch(list=>{if(!Array.isArray(list))return;const j=blocksJoin(blocksRef.current,list);if(JSON.stringify(j.out)!==JSON.stringify(blocksRef.current))blocksPut(j.out);
+      j.send.forEach(id=>{try{const p=C.blockAdd(id,j.out[id].n);if(p&&p.catch)p.catch(()=>{});}catch(e){}});});}catch(e){}
+    return()=>{try{typeof unsub==='function'&&unsub();}catch(e){}};},[cloudUser]);
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.friendsWatch||!cloudUser){setFriendsData({incoming:[],friends:[]});return;}let unsub=null;try{unsub=C.friendsWatch(d=>setFriendsData(d||{incoming:[],friends:[]}));}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser]);
   /* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20; Kunal's Desk 228 pick A, adding "I think we can also
      suggest they use the same username as chess.com or another chess site"): THE PLAYER'S @USERNAME. The first time a signed-in player opens
@@ -13523,9 +13674,10 @@ function AppMain(){
       to=r.uid;}
     else if(raw.charAt(0)!=='@'&&UID_RE.test(raw)){setFriendMsg("Sending request...");to=raw;}
     else{setFriendMsg(named?HANDLE_RULE:"That is not an account ID. It is the long code your friend copies from their Friends screen.");return;}
+    if(blocksRef.current[to]){setFriendMsg('You blocked this player. You can unblock them at the end of this page.');return;}   /* ON8 */
     try{const r=await netWait(C.friendRequest(to));setFriendIdInput('');setFriendMsg(r&&r.accepted?((r.name||'This player')+" had already asked you. You are now friends."):h?("Request sent to @"+h+". They need to accept it."):"Request sent. They need to accept it.");}
-    catch(e){const m=e&&e.message;setFriendMsg(m==='self'?(h?"That is your own username.":"That is your own ID."):m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":(h?"Could not send the request. Check your connection and try again.":"Could not send the request. Check the ID and your connection."));}};
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
+    catch(e){const m=e&&e.message;setFriendMsg(m==='self'?(h?"That is your own username.":"That is your own ID."):m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":(e&&e.code==='permission-denied')?'This request could not be sent.' /* ON8: the other has blocked him, or the rules refuse it for another reason; he is not told which */:(h?"Could not send the request. Check your connection and try again.":"Could not send the request. Check the ID and your connection."));}};
+  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
   useEffect(()=>{syncRef.current={theme,elo:myElo,skin};},[theme,myElo,skin]);
@@ -13606,13 +13758,15 @@ function AppMain(){
   const signOutTap=async()=>{if(outBusy)return;if(outWipe&&!outFail){const run=++outRunRef.current;setOutBusy(true);const ok=await syncFlush(6000);if(run!==outRunRef.current)return;setOutBusy(false);if(!ok){setOutFail(true);return;}}
     setOutAsk(false);setAcctOpen(false);cloudSignOut({wipe:outWipe});};
   const cloudSignOut=async(opts)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const wipe=!(opts&&opts.wipe===false);
-    try{if(C&&C.nearbyLeave&&cloudUser)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
+    try{if(C&&C.nearbyLeave&&cloudSeen)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
     syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* #550 SYN-05: a backup queued before sign-out never fires after it */
     try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}
     try{if(C)await C.signOut();}catch(e){}
     setCloudUser(null);
     if(!wipe&&delGoneRef.current){docSeenPut('gone');setAcctLeft(true);}   /* AC19: he signs out after a deletion that stopped half way and keeps what is on this device: it is what the deleted account left (the Account sheet says so), and a sign-in starts empty */
     if(wipe){await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}};
+  /* WB13: the store's word closed the account of somebody who was signed in. He is signed out on this phone, what he did stays on it, and he is told where the reason stands */
+  useEffect(()=>{if(!ageShut||!cloudSeen)return;cloudSignOut({wipe:false});toastRef.current('You are signed out. Open Account to see why.','err',6000);},[ageShut,cloudSeen]);
   /* #550 SEC-13: DELETE ACCOUNT. CTCloud.deleteAccount (index.html) asks Google to confirm it is this player FIRST, then deletes every
      document keyed to the uid (users, mm, nearby, friend requests and friendships, hosted tournaments and entries in others, the call
      documents and the name, photo and chat in their online games, checkout sessions), then the Firebase Auth account. The device is then
@@ -15186,10 +15340,17 @@ function AppMain(){
         else if(_gameOver&&_gameTermStatus==='stalemate')_end='Draw by stalemate';}catch(e){_end='';}
       pgn='[White "'+_q(_w)+'"]\n[Black "'+_q(_b)+'"]\n'+(/^\d{3,4}$/.test(_wr)?('[WhiteElo "'+_wr+'"]\n'):'')+(/^\d{3,4}$/.test(_br)?('[BlackElo "'+_br+'"]\n'):'')+'[Result "'+_r+'"]\n'+_pm.tags+(_end?('[CTEnded "'+_q(_end)+'"]\n'):'')+(coachLive?('[CTCoach "'+coachReqTag(coachReqs)+'"]\n'):'')+'\n'+pgn+(_r!=='*'?(' '+_r):'');}catch(e){}
     return {pgn,uc};};
-  /* RV79: a finished game has its row in Your games, and its review is that row's: the card carries the review's counts when he is back at the list. An online game's review reads the
-     row's text, which holds the result its record gave: this screen's own text says none for a game that ended by a resignation or on time */
-  const reviewPlayedGame=()=>{const _p=playedPgn();if(!_p)return;setMode('analyze');setPlaySetup(false);const _hr=hereFind(_p.pgn),_t=(_hr&&opponent==='online')?_hr.pgn:_p.pgn;setPgnText(pgnPublic(_t));
-    importGame(_t,_hr?{key:'pg:'+_hr.id,userColor:_p.uc}:{userColor:_p.uc,played:opponent==='computer'?'c':opponent==='online'?'o':'p'}/* RV72: played - see anaOff: a game with no row yet (still going on, or under HERE_MIN half moves) gets one when its review is ended */);};
+  /* batch 18 PL17 (jobs/after-a-game-every-door-opens-the-same-review-2026-12-23; the second app audit's B4-02): THE REVIEW OF THE GAME ON PLAY'S BOARD, WHATEVER DOOR IT IS OPENED BY - the
+     magnifier in the row, Review this game in the More sheet (it was Analyze) and, online, the button at the end and the magnifier beside MOVES. The second and the last read the board's moves
+     alone: the review said White vs Black, with no result, no YOU and no sentence, and kept no mistake for his practice, while the first said it all. Now all of them come here.
+     A FINISHED game has its row in Your games (RV79), and its review is that row's: the card carries the review's counts when he is back at the list. A game with no row (under HERE_MIN half
+     moves) is passed as played, so it gets one if its review is ended (RV72, anaOff). An online game's text is made from its own record: this screen's says no result for a game that ended by a
+     resignation or on time. IN THE MIDDLE OF A GAME the review knows both names and his side too, and leaves nothing in the list; against the computer it carries the kept game's id, so its way
+     back is Back to your game (PL12, his pick B on question 253; Pass and Play goes back to the list, as his answer left it). The switch to Review is the import's to make (_sw): a review that
+     is stored already comes up in one step. */
+  const reviewPlayedGame=()=>{const _p=playedPgn();if(!_p)return;const _og=opponent==='online'?onlineGameRef.current:null,_t=(_og&&onlinePgn(_og))||_p.pgn,_ov=_gameOver||!!(_og&&_og.result),_hr=_ov?hereFind(_t):null;
+    const _kid=(!_ov&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;setPgnText(pgnPublic(_t));
+    importGame(_t,{userColor:_p.uc,...(_hr?{key:'pg:'+_hr.id}:_ov?{played:_og?'o':opponent==='computer'?'c':'p'}:null),...(_kid?{keptId:_kid}:null),switchTo:()=>{setPlaySetup(false);setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};
   /* RV79: THE GAME ON PLAY'S BOARD HAS JUST ENDED, against the computer or on one device: it goes into Your games. Its text is the one its review is given (playedPgn), so the row and the
      review opened from the game's last screen are one game. Only in Play: a lesson or a puzzle that ends in mate is no game of his. An online game is kept from its own record (below). */
   useEffect(()=>{if(!_gameOver||mode!=='play'||(opponent!=='computer'&&opponent!=='human'))return;const _p=playedPgn();if(_p)hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));},[_gameOver]);
@@ -16394,11 +16555,11 @@ function AppMain(){
   /* batch 13 (Q30): a scan no longer lands on the New Game sheet with a side already chosen. It opens Check the board, with the board
      turned the way the PHOTO shows it (`flip`: Black at the bottom), and nothing is decided for him - who moves next and which side he
      plays are asked on the next step (FB-16: 'from a picture is not always possible to tell which side I am interested in playing'). */
-  const landScan=(fen,flip)=>{
+  const landScan=(fen,flip,unsure)=>{
     let g=null; try{ g=fromFEN(fen); }catch(e){ g=null; }
     if(!g){ setScanMsg('The scan came back unreadable. Try another photo.'); return; }
     setScanAsk(null); setScanMsg('');
-    setScanCheck({fen0:String(fen).trim(),grid:scanGridOf(fen),flip:!!flip,step:1,turn:null,side:null,sel:null});
+    setScanCheck({fen0:String(fen).trim(),grid:scanGridOf(fen),flip:!!flip,step:1,turn:null,side:null,sel:null,unsure:unsure||null});   /* batch 18 SC5: unsure - 64 marks in the grid's own order, the squares the phone's reader was least sure of */
   };
   /* Play or Analyze from the checked board. Play is a game against the computer as the side he chose; Analyze is the same board with
      both sides his to move (the one-device game, no clock). Either way the board stays the way the photo shows it (the two flip
@@ -16418,7 +16579,7 @@ function AppMain(){
     scanGameRef.current=sg;setScanGame(sg);setScanBest(null);setFlip(sg.flip);setScanCheck(null);
   };
   const scanBoardFile=(file)=>{
-    if(!file||!scanOn) return;   /* batch 18 SC4: the one place a photo leaves the phone - the owner's account only, whatever called it */
+    if(!file||!scanOut||!devOn) return;   /* batch 18 SC4: the one place a photo leaves the phone - the owner's account only, whatever called it. SC5: and nobody's, his neither, once the phone reads it (scanFile) */
     setScanAsk(null);
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     /* #405, R-BS-3 of the board-scan spec. THE SECOND HALF OF THIS GUARD - the one that tested the facade for a
@@ -16533,6 +16694,49 @@ function AppMain(){
     img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); };
     img.src=url;
   };
+  /* batch 18 SC5: THE PHONE READS THE PICTURE ITSELF. The picture is drawn no larger than 1280 on its long side, its greys go to the reader, and the reader's
+     guess at the board's four corners opens Find the board. Nothing here asks the network for anything but the reader's own file, once (readerLoad). */
+  const scanLocalFile=(file)=>{
+    if(!file) return;
+    setScanAsk(null); setScanBusy(true); setScanMsg('Finding the board…');
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      readerLoad().then((R)=>{
+        try{ URL.revokeObjectURL(url); }catch(_){}
+        const max=1280; let w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;
+        if(!w||!h){ setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); return; }
+        const k=Math.min(1,max/Math.max(w,h)); w=Math.max(1,Math.round(w*k)); h=Math.max(1,Math.round(h*k));
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const cx=cv.getContext('2d'); cx.drawImage(img,0,0,w,h);
+        const g=R.grey(cx.getImageData(0,0,w,h).data,w,h); const F=R.find(g,w,h);
+        scanPicRef.current={g,w,h};
+        setScanBusy(false); setScanMsg('');
+        setScanFind({src:cv.toDataURL('image/jpeg',0.86),w,h,corners:F.corners.map(p=>[p[0],p[1]]),found:!!F.found,moved:false,stage:'frame',busy:false,drag:null,alt:null});
+      }).catch((e)=>{
+        try{ URL.revokeObjectURL(url); }catch(_){}
+        setScanBusy(false);
+        const lost=e&&(e.message==='reader-load'||e.message==='reader-empty');
+        setScanMsg(lost?(ctOffline()?'You are offline. The first scan needs a connection, later ones do not.':'The board reader did not load. Check your connection and try again.'):'Could not open that picture. Try another one.');
+      });
+    };
+    img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); };
+    img.src=url;
+  };
+  const scanFile=(file)=>{if(scanOut)scanBoardFile(file);else scanLocalFile(file);};
+  const scanFindClose=()=>{setScanFind(null);scanPicRef.current=null;scanDragRef.current=null;};
+  const scanFindDone=(a,flip)=>{scanFindClose();landScan(a.fen,flip,a.unsure);};
+  /* Read the board: the 64 squares inside the frame as it stands. The reading takes a few tenths of a second and holds the page while it runs, so the
+     screen says Reading first and the reading starts a moment later. A reading that is not one stays here with the plain sentence and the offer to set
+     the board up by hand; one whose side the reader can tell goes to Check the board; otherwise the side is asked here, with the picture in view. */
+  const scanFindRead=()=>{const f=scanFind,pic=scanPicRef.current,R=(typeof window!=='undefined')?window.CTBoardReader:null;if(!f||!pic||!R||f.busy)return;
+    const corners=f.corners.map(p=>p.slice());
+    setScanFind(c=>c?{...c,busy:true}:c);
+    setTimeout(()=>{let out=null;try{out=R.read(pic.g,pic.w,pic.h,corners);}catch(e){out=null;}
+      const cells=out?out.grid.map(v=>v?R.CLASSES[v]:''):null;
+      if(!out||scanPoor(cells,out.top)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
+      const alt=scanLocalFens(cells,out.sure);let d=null;try{d=R.side(out.grid).down;}catch(e){d=null;}
+      if(d==='w'||d==='b'){scanFindDone(alt[d],d==='b');return;}
+      setScanFind(c=>c?{...c,busy:false,stage:'side',alt}:c);},40);};
   const nearbyJoin=()=>{
     if(needNet('nearby',nearbyJoin))return;
     if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
@@ -16588,15 +16792,15 @@ function AppMain(){
     if(code.length<4){setOnlineErr(raw.trim()?('That does not look like an invite code: '+raw.trim()+'. It is 5 letters or numbers.'):'Enter the 5-character code your friend shared.');return;}
     if(needNet('online',()=>onlineJoin(code)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
-    try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}));setMyColor(r.color);
+    try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));setMyColor(r.color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineCodeInput('');setOnlineInfo('');
-    }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
+    }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
   const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});
       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
          Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
-      if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);}));}catch(e){if(e&&e.message==='no answer')try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
+      if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){if(e&&e.message==='no answer')try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}if(ctOffline())return;setMyGamesLoading(true);try{const list=await netWait(C.gameList());setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
@@ -16646,6 +16850,12 @@ function AppMain(){
     try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}},[pendingFriends,cloudUser]);
   const alertGo=(open,code)=>{setMenuOpen(false);setAlertsOpen(false);
     if(open==='request'){setFriendMsg('');openDoor('friends');return;}
+    /* ON7: THE STREAK'S ALERT OPENS HOME, where the day's card is, from wherever he is: the sheets he opened are closed, a review's summary too (it covers Home; the review is kept), and a
+       lesson, a puzzle or a game in hand waits where it is, as after a tap on Home. The clock of a live game goes on: that board is not left. */
+    if(open==='streak'){const lg=onlineGameRef.current;
+      if(mode==='play'&&!homeScreen&&opponent==='online'&&lg&&lg.status==='active'&&!lg.result&&lg.tc&&lg.tc.kind!=='corr'&&lg.clk){toast('Your clock is running in this game. Your streak waits on Home.');return;}
+      for(const r of navRef.current.sheets.slice().reverse())if(!r[3])r[2]();setCoachOpen(false);if(libWait)libLeave();
+      if(inReview&&reviewView==='summary')(_ofKept(review.meta)?backToKept:resetReview)();setHomeScreen(true);return;}
     if(open!=='move'&&open!=='ask')return;
     const c=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<4)return;
     const og=onlineGameRef.current,same=!!og&&og.id===c;
@@ -16669,15 +16879,48 @@ function AppMain(){
   const _hereN=_hereId?((onlineGame.moves||[]).length):0;
   useEffect(()=>{if(!_hereId)return;try{const C=window.CTCloud;if(C&&C.gameHere)C.gameHere(_hereId,_hereN);}catch(e){}},[_hereId,_hereN]);
   useEffect(()=>{if(!_hereId)return;const id=_hereId;return()=>{try{const C=window.CTCloud;if(C&&C.gameAway)C.gameAway(id);}catch(e){}};},[_hereId]);
+  /* ON7 (ALERTS): THE OPEN APP'S WORD TOWARDS HALF PAST SEVEN. The evening alert says what Home says, so it is not sent to somebody who has the app in front of him just then: with a streak
+     that ends tonight, the app being looked at says so once, at 7:29 in the evening by this phone's clock, or when it is opened in the seven minutes after (CTCloud.alertsHere; a phone
+     without the streak switch says nothing). functions/alerts.js reads it. */
+  const eveSaid=useRef('');   /* the day this page said it on: once is enough */
+  useEffect(()=>{if(!ALERTS||!pageUp||!cloudUser)return;const n=new Date(),at=(19*60+29)*60,s=(n.getHours()*60+n.getMinutes())*60+n.getSeconds();if(s>=at+7*60)return;
+    const t=setTimeout(()=>{const d=dailyRef.current,y=new Date(),day=dstr(y);if(eveSaid.current===day)return;y.setDate(y.getDate()-1);if(!d||d.date!==dstr(y)||!((d.streak||0)>=2))return;
+      try{const C=window.CTCloud;if(C&&C.alertsHere)C.alertsHere().then(ok=>{if(ok)eveSaid.current=day;},()=>{});}catch(e){}},Math.max(0,at-s)*1000);
+    return()=>clearTimeout(t);},[pageUp,cloudUser,daily,alertsOn.streak]);   /* alertsOn: turned on at half past seven itself, with the page still up */
   /* ON6 (ALERTS): once a day, a phone that has an alert on checks that its address with the push service is still the one the account holds (CTCloud.alertsFresh; nothing is asked of a
-     phone that has none on) */
-  useEffect(()=>{if(!ALERTS||!cloudUser)return;const t=setTimeout(()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.catch)p.catch(()=>{});}}catch(e){}},4000);return()=>clearTimeout(t);},[cloudUser]);
+     phone that has none on). AC22: at every start, and each time the connection comes back, the account is told of a switch that was turned off without one, and every half minute while the page's line says that it has not heard.
+     ON7: and each time he comes back to the app - a phone keeps it in memory over a flight, and the evening alert goes by its clock. */
+  const _alertsLate=alertsSay==='later';
+  useEffect(()=>{if(!ALERTS||!cloudUser||!pageUp)return;const go=()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.then)p.then(ok=>{if(ok)setAlertsSay(s=>s==='later'?'':s);},()=>{});}}catch(e){}};
+    const t=setTimeout(go,4000),iv=_alertsLate?setInterval(go,30000):0;return()=>{clearTimeout(t);clearInterval(iv);};},[cloudUser,netOn,_alertsLate,pageUp]);
   // Account-based games: load the player's ongoing games when they open the Online lobby
   useEffect(()=>{if(opponent==='online'&&cloudUser&&!onlineGame){refreshMyGames();}},[opponent,cloudUser,onlineGame,netOn]);   /* WB12: netOn - asked for again once he is back online */
   // Keep multi-day "time left" labels fresh
   useEffect(()=>{if(opponent!=='online')return;const iv=setInterval(()=>setCorrNow(Date.now()),30000);return ()=>clearInterval(iv);},[opponent]);
   useEffect(()=>{const og=onlineGame;if(opponent!=='online'||!og||og.result||og.status!=='active'||!og.tc||og.tc.kind==='corr'||!og.clk)return;const iv=setInterval(()=>setLiveNow(Date.now()),250);return ()=>clearInterval(iv);},[opponent,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result,onlineGame&&onlineGame.moveAt,onlineGame&&onlineGame.clk&&(onlineGame.clk.w+'|'+onlineGame.clk.b)]);
-  const onlineSendChat=()=>{const og=onlineGameRef.current,C=window.CTCloud,t=String(chatInput||'').trim();if(!og||!t||!C||!cloudUser)return;C.gameChat(og.id,{uid:cloudUser.uid,name:(cloudUser.name||'Player'),text:t.slice(0,240),t:Date.now()});setChatInput('');};
+  /* ON8: the rules first, once; a message with a word of the list is not sent, and the line under the box says why and leaves the words where they are; one the cloud refuses (the other has
+     blocked him, which he is not told) says only that it was not sent. */
+  const onlineSendChat=()=>{const og=onlineGameRef.current,C=window.CTCloud,t=String(chatInput||'').trim();if(!og||!t||!C||!cloudUser)return;if(!chatOkRef.current){setRulesAsk(true);return;}
+    if(rudeWord(t)){setChatSay('Not sent: this message has a word that is not allowed here.');return;}setChatSay('');
+    try{const p=C.gameChat(og.id,{uid:cloudUser.uid,name:(cloudUser.name||'Player'),text:t.slice(0,240),t:Date.now()});if(p&&p.catch)p.catch(()=>setChatSay('Your last message was not sent.'));}catch(e){}setChatInput('');};
+  const chatAgree=()=>{const t=String(Date.now());try{localStorage.setItem('ct_chatok',t);}catch(e){}chatOkRef.current=true;setChatOk(true);setRulesAsk(false);try{chatBoxRef.current&&chatBoxRef.current.focus();}catch(e){}};
+  useEffect(()=>{setChatSay('');},[onTalkOpen,onlineGame&&onlineGame.id]);
+  /* ON8: THE OTHER PLAYER'S THREE DOTS. Block: a running call ends first (after the block its signal could not be written), then the block counts here at once and goes to the account, where it
+     holds for both (blockAdd; it takes the friendship and the requests with it). Without a connection, or before the rules are published, it holds on this device and is sent later. */
+  const blockHim=async(p)=>{setDots(null);const C=window.CTCloud;if(!p||!p.uid||!C||!cloudUser)return;const og=onlineGameRef.current;
+    if(vcStateRef.current!=='off'&&og&&[og.w,og.b].some(x=>x&&x.uid===p.uid))vcHangup(false);
+    blocksPut({...blocksRef.current,[p.uid]:{n:p.name,at:Date.now()}});toast(p.name+' is blocked. You can undo it at the end of Friends.','ok');
+    try{await netWait(C.blockAdd(p.uid,p.name));const o=blocksRef.current;if(o[p.uid])blocksPut({...o,[p.uid]:{...o[p.uid],up:1}});}catch(e){}};
+  const unblockHim=async(uid)=>{const C=window.CTCloud,b=blocksRef.current[uid];if(!b||!C)return;if(needNet('friends',()=>unblockHim(uid)))return;setFriendMsg('');
+    const say=(t,k)=>friendsOpen?setFriendMsg(t):toast(t,k);try{if(b.up)await netWait(C.blockEnd(uid));const o={...blocksRef.current};delete o[uid];blocksPut(o);say(b.n+' is not blocked any more.','ok');}catch(e){say('Could not unblock '+b.n+' just now. Check your connection and try again.','err');}};
+  const reportOpen=(p,chat,code)=>{setDots(null);setReport({uid:p.uid,name:p.name,chat:(chat||[]).filter(m=>m&&m.text),code:code||'',state:''});};
+  const reportGo=async(why)=>{const r=report,C=window.CTCloud;if(!r||r.state==='busy'||!C||!C.reportSend)return;if(ctOffline()){setReport({...r,state:'You are offline. The report was not sent.'});return;}
+    const d=new Date(),day=d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate();let n=0;try{const o=JSON.parse(localStorage.getItem('ct_reports')||'null');if(o&&o.d===day)n=+o.n||0;}catch(e){}
+    if(n>=5){setReport({...r,state:'You have sent five reports today. You can still block '+r.name+'.'});return;}
+    setReport({...r,state:'busy'});
+    try{const k=await netWait(C.reportSend({who:r.uid,whoName:r.name,why,code:r.code,said:reportSaid(r.chat),at:Date.now(),build:String(BUILD_INFO||'')},n));
+      try{localStorage.setItem('ct_reports',JSON.stringify({d:day,n:Math.max(n+1,+k||0)}));}catch(e){}setReport(null);toast('Your report is sent. We read every one.','ok');}
+    catch(e){setReport({...r,state:e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':'The report could not be sent. Try again later, or write to us: the address is on the Support page.'});}};
 
   // ---- #325 video call ----
   const VC_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
@@ -16686,7 +16929,7 @@ function AppMain(){
   const vcCleanup=()=>{try{if(vcPushTimerRef.current){clearTimeout(vcPushTimerRef.current);vcPushTimerRef.current=null;}}catch(e){}try{if(vcPcRef.current){vcPcRef.current.ontrack=null;vcPcRef.current.onicecandidate=null;vcPcRef.current.close();}}catch(e){}vcPcRef.current=null;try{if(vcStreamRef.current)vcStreamRef.current.getTracks().forEach(t=>t.stop());}catch(e){}vcStreamRef.current=null;vcCandsRef.current=[];vcAppliedRef.current=0;vcSessRef.current=null;try{if(vcRemoteRef.current)vcRemoteRef.current.srcObject=null;if(vcLocalRef.current)vcLocalRef.current.srcObject=null;}catch(e){}setVcMuted(false);setVcCamOff(false);};
   const vcPushCands=()=>{const og=onlineGameRef.current,C=window.CTCloud,mc=myColorRef.current;if(!og||!C||!mc)return;if(vcPushTimerRef.current)clearTimeout(vcPushTimerRef.current);vcPushTimerRef.current=setTimeout(()=>{vcPushTimerRef.current=null;const d={};d['rtcC_'+mc]=vcCandsRef.current.slice(0,120);C.gamePush(og.id,d).catch(()=>{});},350);};
   const vcMakePc=async()=>{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:true});vcStreamRef.current=stream;const pc=new RTCPeerConnection({iceServers:VC_ICE});vcPcRef.current=pc;stream.getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=(ev)=>{try{const rs=ev.streams&&ev.streams[0];if(rs&&vcRemoteRef.current&&vcRemoteRef.current.srcObject!==rs){vcRemoteRef.current.srcObject=rs;vcRemoteRef.current.play&&vcRemoteRef.current.play().catch(()=>{});}}catch(e){}};pc.onicecandidate=(ev)=>{if(ev.candidate){vcCandsRef.current.push(JSON.stringify(ev.candidate.toJSON()));vcPushCands();}};pc.onconnectionstatechange=()=>{const st=pc.connectionState;if(st==='connected')vcSet('live');else if(st==='failed'){setVcErr('Could not connect the call on this network. Most home networks work; some office or mobile networks do not.');vcSet('error');}};setTimeout(()=>{try{if(vcLocalRef.current){vcLocalRef.current.srcObject=stream;vcLocalRef.current.play&&vcLocalRef.current.play().catch(()=>{});}}catch(e){}},50);return pc;};
-  const vcStart=async()=>{const og=onlineGameRef.current,C=window.CTCloud,mc=myColorRef.current;if(!og||!C||!cloudUser||!mc)return;if(!vcSupported()){setVcErr('Video calls need camera access over https on this device.');vcSet('error');return;}setVcErr('');try{vcCleanup();vcSet('calling');const pc=await vcMakePc();const sess=String(Date.now());vcSessRef.current=sess;const offer=await pc.createOffer();await pc.setLocalDescription(offer);const d={rtc:{from:cloudUser.uid,id:sess,offer:{type:offer.type,sdp:offer.sdp},answer:null,hangup:null,ts:Date.now()}};d['rtcC_'+mc]=[];d['rtcC_'+(mc==='w'?'b':'w')]=[];await C.gamePush(og.id,d);}catch(e){vcCleanup();setVcErr(e&&e.name==='NotAllowedError'?'The camera or microphone is blocked. Allow both in your browser settings, then call again.':'Could not start the call. Check your camera and microphone, then try again.');vcSet('error');}};
+  const vcStart=async()=>{const og=onlineGameRef.current,C=window.CTCloud,mc=myColorRef.current;if(!og||!C||!cloudUser||!mc)return;if(!isFriend(((mc==='w'?og.b:og.w)||{}).uid))return;/* ON8 */if(!vcSupported()){setVcErr('Video calls need camera access over https on this device.');vcSet('error');return;}setVcErr('');try{vcCleanup();vcSet('calling');const pc=await vcMakePc();const sess=String(Date.now());vcSessRef.current=sess;const offer=await pc.createOffer();await pc.setLocalDescription(offer);const d={rtc:{from:cloudUser.uid,id:sess,offer:{type:offer.type,sdp:offer.sdp},answer:null,hangup:null,ts:Date.now()}};d['rtcC_'+mc]=[];d['rtcC_'+(mc==='w'?'b':'w')]=[];await C.gamePush(og.id,d);}catch(e){vcCleanup();setVcErr(e&&e.name==='NotAllowedError'?'The camera or microphone is blocked. Allow both in your browser settings, then call again.':'Could not start the call. Check your camera and microphone, then try again.');vcSet('error');}};
   const vcAccept=async()=>{const og=onlineGameRef.current,C=window.CTCloud,mc=myColorRef.current;const rtc=og&&og.rtc;if(!og||!C||!rtc||!rtc.offer||!mc)return;if(!vcSupported()){setVcErr('Video calls need camera access over https on this device.');vcSet('error');return;}setVcErr('');try{vcCleanup();vcSet('calling');const pc=await vcMakePc();vcSessRef.current=rtc.id;await pc.setRemoteDescription(new RTCSessionDescription(rtc.offer));const ans=await pc.createAnswer();await pc.setLocalDescription(ans);const d={rtc:Object.assign({},rtc,{answer:{type:ans.type,sdp:ans.sdp}})};d['rtcC_'+mc]=[];await C.gamePush(og.id,d);}catch(e){vcCleanup();setVcErr(e&&e.name==='NotAllowedError'?'The camera or microphone is blocked. Allow both in your browser settings, then call again.':'Could not answer the call. Check your camera and microphone, then try again.');vcSet('error');}};
   const vcHangup=(silent)=>{const og=onlineGameRef.current,C=window.CTCloud;const rtc=og&&og.rtc;vcCleanup();vcSet('off');if(!silent&&og&&C&&rtc&&!rtc.hangup&&cloudUser){C.gamePush(og.id,{rtc:Object.assign({},rtc,{hangup:cloudUser.uid})}).catch(()=>{});}};
   const vcToggleMute=()=>{const st=vcStreamRef.current;if(!st)return;const on=!vcMuted;st.getAudioTracks().forEach(t=>{t.enabled=!on;});setVcMuted(on);};
@@ -16699,14 +16942,15 @@ function AppMain(){
        any other uid (a stranger, or a stale seat) is ignored rather than trusted. firestore.rules also limits the call document to the two players. */
     const oppUid=(og[oc]&&og[oc].uid)||null;
     if(rtc.from!==cloudUser.uid&&oppUid&&rtc.from===oppUid&&!rtc.answer&&st==='off'&&(Date.now()-(rtc.ts||0))<120000){
-      if(vcNoRingRef.current){const C=window.CTCloud;if(C)C.gamePush(og.id,{rtc:Object.assign({},rtc,{hangup:cloudUser.uid,declined:'noring'})}).catch(()=>{});return;}   /* #550 item (87): the switch - declined without ringing */
+      const fr=isFriend(oppUid);if(!fr&&friendsData.mem&&!blocks[oppUid])return;   /* ON8: his friends are not read yet: looked at again when they are (the list is one of this effect's own) */
+      if(vcNoRingRef.current||!fr){const C=window.CTCloud;if(C)C.gamePush(og.id,{rtc:Object.assign({},rtc,{hangup:cloudUser.uid,declined:fr?'noring':'friends'})}).catch(()=>{});return;}   /* #550 item (87): the switch - declined without ringing. ON8: and so is a call from a player who is not a friend (an older app still offers him the button) */
       vcSet('ringing');return;}
     const pc=vcPcRef.current;if(!pc||vcSessRef.current!==rtc.id)return;
     const remote=Array.isArray(og['rtcC_'+oc])?og['rtcC_'+oc]:[];
     const applyCands=()=>{if(vcPcRef.current!==pc||!pc.remoteDescription)return;for(let i=vcAppliedRef.current;i<remote.length;i++){try{pc.addIceCandidate(new RTCIceCandidate(JSON.parse(remote[i]))).catch(()=>{});}catch(e){}}if(remote.length>vcAppliedRef.current)vcAppliedRef.current=remote.length;};
     if(rtc.from===cloudUser.uid&&rtc.answer&&pc.signalingState==='have-local-offer'){pc.setRemoteDescription(new RTCSessionDescription(rtc.answer)).then(applyCands).catch(()=>{});return;}
     applyCands();
-  },[onlineGame,cloudUser]);
+  },[onlineGame,cloudUser,friendsData,blocks]);
   /* #550 item (87) [Kunal's Q-VC-2 = 20 seconds]: a call that has not connected after VC_TIMEOUT_MS gives up. There was no timer at
      all: an unanswered call said Connecting for ever and Hang up was the only way out. The words cannot know WHICH happened - a call
      that never reached the other phone's network looks exactly like one nobody answered (no relay server, Q-VC-1 = never) - so they
@@ -18903,11 +19147,13 @@ function AppMain(){
     [menuOpen,null,()=>setMenuOpen(false)],
     [acctOpen,null,()=>setAcctOpen(false)],
     [signAsk,'scan-signin-veil',()=>setSignAsk(null)],
+    [dots,'dots-veil',()=>setDots(null)],[report,'report-veil',()=>setReport(null)],[rulesAsk,'chat-rules-veil',()=>setRulesAsk(false)],   // ON8
     [netAsk,'net-ask-veil',()=>setNetAsk(null)],
     [moveSheet,'move-out-veil',()=>setMoveSheet(false),1],
     [fbOpen,null,()=>setFbOpen(false)],
     [themeOpen,null,()=>setThemeOpen(false)],
     [skinOpen,null,()=>setSkinOpen(false)],
+    [scanFind,'scan-find',()=>scanFindClose()],
     [scanCheck,'scan-check',()=>setScanCheck(null)],
     [scanCheck&&scanCheck.step===2,'scan-check',()=>setScanCheck(c=>c?{...c,arm:null,step:1}:c)],
     [lookOpen,'look',()=>setLookOpen(false)],
@@ -19124,7 +19370,7 @@ function AppMain(){
           <div style={{...SEC_LABEL,margin:'4px 0 10px'}}>Saved coach games</div>
           {coachSaved.map(r=>(<button key={r.id} data-ct="coach-saved-row" onClick={()=>openCoachSaved(r)} style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,width:'100%',minHeight:48,padding:'8px 13px',borderRadius:11,marginBottom:7,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',cursor:'pointer',color:'#fff',textAlign:'left'}}><span style={{fontSize:14,fontWeight:700}}>{r.w+' vs '+r.b+' \u00b7 '+((r.res&&r.res!=='*')?r.res:'not finished')}</span><span style={{fontSize:12.5,color:'rgba(255,255,255,.6)'}}>{Math.ceil((r.n||0)/2)+' moves \u00b7 '+(r.notes||0)+((r.notes||0)===1?' note':' notes')+' \u00b7 '+new Date(r.at||0).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span>{partMarks['coach:'+r.id+'|0']&&<span data-ct="coach-saved-part" style={{fontSize:12.5,color:'#f3c27a'}}>{partTxt(partMarks['coach:'+r.id+'|0'])}</span>/* RV72 */}</button>))}
         </div></div>)}
-      {moreOpen&&mode==='play'&&opponent!=='online'&&(<div onClick={()=>{setMoreOpen(false);setResignArm(false);setDrawArm(false);/* #547 antagonist A on (189): closing the sheet disarms the draw too */}} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div data-ct="more-sheet" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'10px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -10px 30px rgba(0,0,0,.5)'}}><div style={{width:38,height:4,borderRadius:3,background:'rgba(255,255,255,.22)',margin:'2px auto 12px'}}/>{/* fb-takeback: back HERE only - vs Computer, in the More sheet, not a seventh button (the six-button row and the board keep their height). MOUNTED for the whole game and merely DISABLED when there is nothing to give back, rather than unmounted: opponent does not change mid-game, so no row above New game ever appears or disappears under a finger. Resign already unmounts at game over, but it is the LAST row, so nothing moves above it. */}{opponent==='computer'&&<_SheetItem ct="more-takeback" icon="takeback" label="Take back a move" dis={!canTakeback} on={()=>{takeback();setMoreOpen(false);}}/>}{/* batch 13 coach mode: two rows, in a coach game only, mounted for the whole of it and disabled when there is nothing to do, so no row moves under a finger. The engine's view is asked for here and nowhere else - it is never on by itself. */}{coachLive&&<_SheetItem ct="more-coach-note" icon="moves" label="Note on a move" dis={!(game.history&&game.history.length)} on={()=>{const _n=game.history.length;const _p=(pvIdx!=null&&pvIdx>0)?Math.min(pvIdx,_n):_n;setCoachDraft(coachNotes[_p]||'');setCoachNoteAt(_p);setMoreOpen(false);}}/>}{coachLive&&<_SheetItem ct="more-coach-engine" icon="analyze" label="Engine's view" dis={_gameOver||game.turn!==pColor} on={()=>{setMoreOpen(false);setPvIdx(null);coachEngine();}}/>}<_SheetItem ct="more-newgame" icon="newgame" label={resetArm==='more-newgame'?'Tap again to discard your game':'New game'} warn={resetArm==='more-newgame'} on={()=>{guardReset('more-newgame',()=>{fullReset();setMoreOpen(false);});}}/>{!_gameOver&&opponent==='human'&&<_SheetItem ct="more-draw" icon="draw" label={drawArm?'Tap again to agree to a draw':'Agree to a draw'} warn={drawArm} on={()=>{if(!drawArm){armAtRef.current.draw=Date.now();setDrawArm(true);setTimeout(()=>setDrawArm(false),4000);return;}if(Date.now()-(armAtRef.current.draw||0)<400)return;setDrawArm(false);agreeDraw();setMoreOpen(false);}}/>}{/* PL14: until his first move this row is Leave game, which calls the game off. One tap where nothing is lost (the board as it starts), a second where something is: a position he set up, a move of the computer's */}{!_gameOver&&<_SheetItem icon={noMoveYet?'leave':'resign'} label={noMoveYet?(resignArm?'Tap again to leave':'Leave game'):(resignArm?'Tap again to resign':'Resign')} warn={!noMoveYet||resignArm} on={()=>{if(noMoveYet&&!somethingToLose){resign();setMoreOpen(false);return;}if(!resignArm){armAtRef.current.resign=Date.now();setResignArm(true);setTimeout(()=>setResignArm(false),4000);return;}if(Date.now()-(armAtRef.current.resign||0)<400)return;setResignArm(false);resign();setMoreOpen(false);}}/>}<_SheetItem ct="moves-analyze" icon="analyze" label="Review this game" on={()=>{setResignArm(false);setMoreOpen(false);analyzeLine();}}/><_SheetItem ct="moves-copy" icon="moves" label={copyMsg||'Copy moves'} on={copyMoves}/>{opponent==='computer'&&coachSaved.length>0&&<_SheetItem ct="more-coach-saved" icon="analyze" label={'Saved coach games ('+coachSaved.length+')'} on={()=>{setMoreOpen(false);setResignArm(false);setCoachListOpen(true);}}/>}{/* batch 13: the coach games kept on this device, the last row so nothing above it moves; against the computer only */}{/* fb-controls (Kunal, "Just those two"): Analyze and Copy moves came out of the MOVES row into this sheet. Analyze MUST close the sheet - analyzeLine only sets mode, so moreOpen would still be true when Play comes back. Copy must NOT close it, or the copyMsg flash is the one thing the user never sees. */} {/* #375 (audit A2-03): a 45px row under "New game" ended the game on one tap */}</div></div>)}
+      {moreOpen&&mode==='play'&&opponent!=='online'&&(<div onClick={()=>{setMoreOpen(false);setResignArm(false);setDrawArm(false);/* #547 antagonist A on (189): closing the sheet disarms the draw too */}} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div data-ct="more-sheet" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'10px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -10px 30px rgba(0,0,0,.5)'}}><div style={{width:38,height:4,borderRadius:3,background:'rgba(255,255,255,.22)',margin:'2px auto 12px'}}/>{/* fb-takeback: back HERE only - vs Computer, in the More sheet, not a seventh button (the six-button row and the board keep their height). MOUNTED for the whole game and merely DISABLED when there is nothing to give back, rather than unmounted: opponent does not change mid-game, so no row above New game ever appears or disappears under a finger. Resign already unmounts at game over, but it is the LAST row, so nothing moves above it. */}{opponent==='computer'&&<_SheetItem ct="more-takeback" icon="takeback" label="Take back a move" dis={!canTakeback} on={()=>{takeback();setMoreOpen(false);}}/>}{/* batch 13 coach mode: two rows, in a coach game only, mounted for the whole of it and disabled when there is nothing to do, so no row moves under a finger. The engine's view is asked for here and nowhere else - it is never on by itself. */}{coachLive&&<_SheetItem ct="more-coach-note" icon="moves" label="Note on a move" dis={!(game.history&&game.history.length)} on={()=>{const _n=game.history.length;const _p=(pvIdx!=null&&pvIdx>0)?Math.min(pvIdx,_n):_n;setCoachDraft(coachNotes[_p]||'');setCoachNoteAt(_p);setMoreOpen(false);}}/>}{coachLive&&<_SheetItem ct="more-coach-engine" icon="analyze" label="Engine's view" dis={_gameOver||game.turn!==pColor} on={()=>{setMoreOpen(false);setPvIdx(null);coachEngine();}}/>}<_SheetItem ct="more-newgame" icon="newgame" label={resetArm==='more-newgame'?'Tap again to discard your game':'New game'} warn={resetArm==='more-newgame'} on={()=>{guardReset('more-newgame',()=>{fullReset();setMoreOpen(false);});}}/>{!_gameOver&&opponent==='human'&&<_SheetItem ct="more-draw" icon="draw" label={drawArm?'Tap again to agree to a draw':'Agree to a draw'} warn={drawArm} on={()=>{if(!drawArm){armAtRef.current.draw=Date.now();setDrawArm(true);setTimeout(()=>setDrawArm(false),4000);return;}if(Date.now()-(armAtRef.current.draw||0)<400)return;setDrawArm(false);agreeDraw();setMoreOpen(false);}}/>}{/* PL14: until his first move this row is Leave game, which calls the game off. One tap where nothing is lost (the board as it starts), a second where something is: a position he set up, a move of the computer's */}{!_gameOver&&<_SheetItem icon={noMoveYet?'leave':'resign'} label={noMoveYet?(resignArm?'Tap again to leave':'Leave game'):(resignArm?'Tap again to resign':'Resign')} warn={!noMoveYet||resignArm} on={()=>{if(noMoveYet&&!somethingToLose){resign();setMoreOpen(false);return;}if(!resignArm){armAtRef.current.resign=Date.now();setResignArm(true);setTimeout(()=>setResignArm(false),4000);return;}if(Date.now()-(armAtRef.current.resign||0)<400)return;setResignArm(false);resign();setMoreOpen(false);}}/>}<_SheetItem ct="moves-analyze" icon="analyze" label="Review this game" /* batch 18 PL17: it was Analyze, which is the free board's name; off until there is something to review, as the magnifier is */ dis={!(game.history&&game.history.length>=2)} on={()=>{setResignArm(false);setMoreOpen(false);analyzeLine();}}/><_SheetItem ct="moves-copy" icon="moves" label={copyMsg||'Copy moves'} on={copyMoves}/>{opponent==='computer'&&coachSaved.length>0&&<_SheetItem ct="more-coach-saved" icon="analyze" label={'Saved coach games ('+coachSaved.length+')'} on={()=>{setMoreOpen(false);setResignArm(false);setCoachListOpen(true);}}/>}{/* batch 13: the coach games kept on this device, the last row so nothing above it moves; against the computer only */}{/* fb-controls (Kunal, "Just those two"): Analyze and Copy moves came out of the MOVES row into this sheet. Analyze MUST close the sheet - analyzeLine only sets mode, so moreOpen would still be true when Play comes back. Copy must NOT close it, or the copyMsg flash is the one thing the user never sees. */} {/* #375 (audit A2-03): a 45px row under "New game" ended the game on one tap */}</div></div>)}
       {/* #549 item (28): THE 'GRADING CHANGED' SHEET (regrade above). Every move whose Brilliant verdict changes, game by game, before
           anything stored changes; Update applies them, Not now keeps every stored verdict as it is. A sheet, so no board height moves. */}
       {regrade&&mode==='analyze'&&!homeScreen&&!inReview&&(<div style={{position:'fixed',inset:0,zIndex:9991,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div data-ct="regrade-preview" style={{width:'100%',maxWidth:440,maxHeight:'82vh',display:'flex',flexDirection:'column',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(14px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -10px 30px rgba(0,0,0,.5)',color:'#e8edf3',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
@@ -20221,21 +20467,23 @@ function AppMain(){
               </div>
               {(hOn||hWait)&&<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Type their username, with or without the @. They get a request to accept.</div>}
             </div>
-            {friendsData.incoming&&friendsData.incoming.length>0&&(<div>
+            {friendsData.incoming&&friendsData.incoming.some(r=>!blocks[r.from])&&(<div>
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Requests</div>
               <div style={{display:'flex',flexDirection:'column',gap:9}}>
-                {friendsData.incoming.map(r=>(<div key={r.id} style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
-                  <span style={{flex:1,minWidth:0,fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.fromName}</span>
+                {friendsData.incoming.filter(r=>!blocks[r.from]/* ON8 */).map(r=>(<div key={r.id} style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
+                  <span style={{flex:'1 1 100px',minWidth:0,fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.fromName}</span>
+                  <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>{/* ON8: his three dots too, for a name that should be reported; on a narrow phone the buttons go under the name */}
                   <button className="ct-hit44" onClick={async()=>{setFriendMsg('');if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendAccept(r));setFriendMsg(r.fromName+" is now your friend.");}catch(e){setFriendMsg("Could not accept just now. Check your connection and try again.");}}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Accept</button>
                   <button className="ct-hit44" onClick={async()=>{if(needNet('friends',()=>{}))return;try{await window.CTCloud.friendDecline(r.id);}catch(e){}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
+                  <DotsBtn name={r.fromName} on={!!dots&&dots.uid===r.from} onOpen={at=>setDots({at,uid:r.from,name:r.fromName,from:'request'})}/></span>
                 </div>))}
               </div>
             </div>)}
             <div>
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Your friends</div>
-              {(!friendsData.friends||friendsData.friends.length===0)?(<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.58)',lineHeight:1.5,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'14px'}}>{/* batch 18 ON9 (jobs/his-username-never-changes-by-itself-2026-12-23): UNTIL THE ACCOUNT ITSELF HAS ANSWERED, THE SHEET DOES NOT SAY "NO FRIENDS YET". The bridge marks lists the server has not answered (mem: 'wait' while nothing has, 'off' once the SDK's own memory has, which is empty on a line that was dead when the app opened); it said "No friends yet" and showed no requests to a player who has both. */friendsData.mem?(friendsData.mem==='wait'?FRIENDS_WAIT:FRIENDS_OFF):((hOn||hWait)?"No friends yet. Share your username, or type a friend's username above to send a request.":"No friends yet. Share your ID, or paste a friend ID above to send a request.")}</div>):(
+              {(!friendsData.friends||!friendsData.friends.some(f=>!blocks[f.uid]))?(<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.58)',lineHeight:1.5,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'14px'}}>{/* batch 18 ON9 (jobs/his-username-never-changes-by-itself-2026-12-23): UNTIL THE ACCOUNT ITSELF HAS ANSWERED, THE SHEET DOES NOT SAY "NO FRIENDS YET". The bridge marks lists the server has not answered (mem: 'wait' while nothing has, 'off' once the SDK's own memory has, which is empty on a line that was dead when the app opened); it said "No friends yet" and showed no requests to a player who has both. */friendsData.mem?(friendsData.mem==='wait'?FRIENDS_WAIT:FRIENDS_OFF):((hOn||hWait)?"No friends yet. Share your username, or type a friend's username above to send a request.":"No friends yet. Share your ID, or paste a friend ID above to send a request.")}</div>):(
                 <div style={{display:'flex',flexDirection:'column',gap:9}}>
-                  {friendsData.friends.map(f=>(<div key={f.id} style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
+                  {friendsData.friends.filter(f=>!blocks[f.uid]/* ON8 */).map(f=>(<div key={f.id} style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
                     <span style={{flexShrink:0,width:34,height:34,borderRadius:'50%',background:'linear-gradient(150deg,#0369a1,#075985)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#fff',fontSize:15}}>{(f.name||'?').slice(0,1).toUpperCase()}</span>{/* batch 18 ON4: the initial is a letter, and on the lighter blue it read 2.77 to 1 (measured by gate 428 with gate 144's compositor - no gate had opened this sheet with a friend on it); on this blue it reads 5.9 */}
                     {/* batch 18 ON4: the name and the username take at least 120 of the row; on a phone too narrow for that beside the two buttons (320 wide) the buttons go under them, at the right, so the name is not cut to a few letters and the username is not broken over three lines */}
                     <span style={{flex:'1 1 120px',minWidth:0,display:'flex',flexDirection:'column',gap:1}}>
@@ -20244,12 +20492,22 @@ function AppMain(){
                     </span>
                     <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>
                     <button className="ct-hit44" onClick={()=>{setFriendsOpen(false);setHomeScreen(false);setMode('play');setOpponent('online');setOnlineGame(null);setMyColor(null);setOnlineErr('');setPlaySetup(false);setOnlineInfo("Game created. Send "+f.name+" your invite code to start.");setTimeout(function(){try{onlineCreate('w',f.uid);}catch(e){}},0);}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Challenge</button>
-                    <button aria-label="Remove friend" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={async()=>{if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(f.name+" removed.");}catch(e){}}} style={{flexShrink:0,width:30,height:30,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.6)',fontWeight:700,fontSize:14,cursor:'pointer'}}>✕</button>
+                    <DotsBtn name={f.name} on={!!dots&&dots.uid===f.uid} onOpen={at=>setDots({at,uid:f.uid,name:f.name,from:'friends'})}/>{/* ON8, as his picture 4: the three dots hold Remove friend (it was a cross here), Report and Block */}
                     </span>
                   </div>))}
                 </div>
               )}
             </div>
+            {/* ON8: the players he has blocked, only when there are any: the one place a block is taken back */}
+            {Object.keys(blocks).length>0&&(<div data-ct="friends-blocked">
+              <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Blocked players</div>
+              <div style={{display:'flex',flexDirection:'column',gap:9}}>
+                {Object.keys(blocks).sort((a,b)=>(+blocks[b].at||0)-(+blocks[a].at||0)).map(id=>(<div key={id} style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
+                  <span style={{flex:1,minWidth:0,fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',overflowWrap:'anywhere'}}>{blocks[id].n||'Player'}</span>
+                  <button data-ct="unblock" className="ct-hit44" onClick={()=>unblockHim(id)} style={hBtn2}>Unblock</button>
+                </div>))}
+              </div>
+            </div>)}
           </div>
         </div>);})()}
       {alertsOpen&&(()=>{/* ON6: THE ALERTS PAGE, as his picture on question 279: the one header, a row for each kind with its switch, and the line under them. A row is the switch (the
@@ -20398,8 +20656,8 @@ function AppMain(){
               <button data-ct="scan-camera" className="ct-hit44" onClick={()=>openScan(true)} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>📷 Scan with camera</button>
               <button data-ct="scan-upload" className="ct-hit44" onClick={()=>openScan(false)} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>🖼 Upload a photo</button>
             </div>
-            <input ref={scanInputRef} type="file" accept="image/*" capture="environment" onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanBoardFile(f);}} style={{display:'none'}}/>
-            <input ref={uploadInputRef} type="file" accept="image/*" onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanBoardFile(f);}} style={{display:'none'}}/>
+            <input ref={scanInputRef} type="file" accept="image/*" capture="environment" onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanFile(f);}} style={{display:'none'}}/>
+            <input ref={uploadInputRef} type="file" accept="image/*" onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanFile(f);}} style={{display:'none'}}/>
             {/* #405, R-BS-5 of the board-scan spec, and decision `q-test-labels` ("Add test labels to both").
                 The three scan controls carry data-ct so the gates in Part 6 of that spec can select them
                 instead of matching on their emoji text - which is exactly the fragility q-test-labels exists to
@@ -20430,7 +20688,7 @@ function AppMain(){
                   screen. Horizontal spill past the viewport is the unrecoverable one (CLAUDE.md), and the
                   shortest pure token that did it was 40 characters at 320x568. 200 characters of PROSE was
                   always safe, so the trigger is specifically an unbroken run. */}
-              {!scanMsg&&!scanBusy&&!(_setSd&&scanAsk) /* sideways the question takes the caption's line */&&<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>Point at a board, or pick a screenshot.</div>}{/* #550 helper B (pages-that-scroll): the caption sits in the reserved row while it is empty (one line, 17.5 in 21), so the row costs nothing extra and its height is the same idle and busy */}
+              {!scanMsg&&!scanBusy&&!(_setSd&&scanAsk) /* sideways the question takes the caption's line */&&<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>{scanOut?'Point at a board, or pick a screenshot.':'Reads screenshots, book diagrams and screens.' /* batch 18 SC5: what the phone's own reader can read; it cannot read wooden boards yet */}</div>}{/* #550 helper B (pages-that-scroll): the caption sits in the reserved row while it is empty (one line, 17.5 in 21), so the row costs nothing extra and its height is the same idle and busy */}
               {!!scanMsg&&<div data-ct="scan-msg" style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',lineHeight:1.45,minWidth:0,overflowWrap:'anywhere',wordBreak:'break-word'}}>{scanMsg}</div>}
             </div>
             {/* #549 item (67): the two readings disagree about which way round the board is, so the player says. Shown
@@ -20548,7 +20806,7 @@ function AppMain(){
           </div>)}
 
           {opponent==='online'&&!botPick&&(<div style={_setSd?{gridColumn:'1 / -1',marginTop:2}:_sg(2)}>
-            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{!netOn?'You are offline. '+NET_NEEDS.online+'.':<>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits in Play, Online, under \u201cYour online games\u201d. ':''}You'll create a game or join a friend's code on the next screen.{cloudUser?'':appleOn()?' You need to sign in first.':' You need to sign in with Google first.'}</>}</div>
+            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{!netOn?'You are offline. '+NET_NEEDS.online+'.':<>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits in Play, Online, under \u201cYour online games\u201d. ':''}You'll create a game or join a friend's code on the next screen.{cloudUser?'':ageShut?' It needs an account.':appleOn()?' You need to sign in first.':' You need to sign in with Google first.'}</>}</div>
           </div>)}
           </>)}
 
@@ -20626,10 +20884,12 @@ function AppMain(){
             <div style={{padding:'2px 2px 14px'}}>
               {acctLeft&&<div data-ct="acct-left" style={{marginBottom:14,padding:'12px 14px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account's data was deleted. What it left on this device is still here. Signing in again removes it and starts a new, empty account.
                 <button data-ct="acct-left-remove" onClick={async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}} style={{display:'block',width:'100%',minHeight:ACT_H,marginTop:10,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,184,107,.45)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>Remove it from this device</button></div>}
+              {ageShut?<AgeSays w={ageWord}/>:<>
               <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>{'Sign in to keep your progress on all your devices'+(PRO_ON_SALE?', and to unlock Pro.':'.')}</div>
               <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)',...(appleOn()?{height:APPLE_H,minHeight:0,padding:0,margin:0,fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1}:null) /* WB8: beside Apple's button it is that button's size, letters and all */}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
               {appleOn()&&cloudAvail&&<div style={{marginTop:APPLE_GAP}}><AppleButton busy={cloudWait} on={cloudSignInApple}/></div>}
               {(cloudErr||!cloudAvail)&&<div data-ct="signin-err" style={{fontSize:'clamp(13px,2.2vw,13px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.58)',marginTop:6,lineHeight:1.4}}>{cloudErr||'Sign-in is not available here right now.'}{signAgainEl}</div>}
+              </>}
             </div>
           )}
           <div style={{display:(outAsk||delAsk)?'none':'block',borderRadius:12 /* #550 cg6 FMT-A-09: the Pro card */,padding:'14px 14px 15px',background:'linear-gradient(150deg,rgba(201,162,76,.16),rgba(201,162,76,.05))',border:'1px solid rgba(201,162,76,.4)',boxShadow:SHADOW_BOX}}>
@@ -20697,14 +20957,21 @@ function AppMain(){
           <button data-ct="net-ask-no" onClick={()=>setNetAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
         </div>
       </div>)}
+      {/* ON8: the card of the three dots, the report, the chat's rules */}
+      {dots&&cloudUser&&(()=>{const p={uid:dots.uid,name:dots.name},f=(friendsData.friends||[]).find(x=>x.uid===p.uid),b=blocks[p.uid];return(<DotCard at={dots.at} onClose={()=>setDots(null)} rows={[
+        dots.from==='friends'&&f&&!b&&{k:'remove',t:'Remove friend',go:async()=>{setDots(null);if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(p.name+' removed.');}catch(e){}}},
+        {k:'report',t:'Report '+p.name,s:'We read it. '+p.name+' is not told.',go:()=>reportOpen(p,dots.from==='chat'&&onlineGame?onlineGame.chat:[],dots.from==='chat'&&onlineGame?(onlineGame.code||onlineGame.id):'')},
+        b?{k:'unblock',t:'Unblock '+p.name,go:()=>{setDots(null);unblockHim(p.uid);}}:{k:'block',t:'Block '+p.name,s:'No more messages, calls or games with '+p.name+'.',c:'#f0a99f',go:()=>blockHim(p)}]}/>);})()}
+      {report&&cloudUser&&<ReportBox name={report.name} talked={report.chat.length>0} state={report.state} onSend={reportGo} onClose={()=>setReport(null)}/>}
+      {rulesAsk&&cloudUser&&<ChatRules onYes={chatAgree} onNo={()=>setRulesAsk(false)}/>}
       {signAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>setSignAsk(null)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
-        <div data-ct="scan-signin" role="dialog" aria-label={signAsk} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
-          <div style={{...SHEET_TITLE,marginBottom:14,lineHeight:1.3}}>{signAsk}</div>
-          <button data-ct="scan-signin-go" onClick={()=>{setSignAsk(null);openAcct('');}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>
-          <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
+        <div data-ct="scan-signin" role="dialog" aria-label={ageShut?AGE_SAYS[ageWord][0]:signAsk} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+          <div style={{...SHEET_TITLE,marginBottom:14,lineHeight:1.3}}>{ageShut?AGE_SAYS[ageWord][0]:signAsk}</div>
+          {ageShut?<div style={{marginBottom:16}}><AgeSays w={ageWord} head={false}/></div>:<button data-ct="scan-signin-go" onClick={()=>{setSignAsk(null);openAcct('');}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>}
+          <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>{ageShut?'OK':'Not now'}</button>
         </div>
       </div>)}
-      {askAge&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
+      {askAge&&askOn&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
       {fbOpen&&(<div onClick={()=>setFbOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
         <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:400,background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was radius 18, padding 18 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}><span style={SHEET_TITLE}>Send feedback</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setFbOpen(false)} style={SHEET_X}>✕</button></div>
@@ -20748,6 +21015,52 @@ function AppMain(){
           is the live setting: the preview is painted from the same TH / pieceSet / boardDepth the real board uses, so
           what you see here is exactly what the next screen shows. The home icons are NOT tied to this (y3b fixed them
           as one emoji set on every skin, same round). Reached from the home Colors button and the menu. */}
+      {scanFind&&(()=>{/* batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; story US-R395, gate 580). FIND THE BOARD, ON ONE SCREEN WHOSE
+          PICTURE DOES NOT MOVE. The picture he chose stands whole, as large as the screen lets it; over it the frame the reader guessed, with the lines of
+          its 64 squares, and a handle 44 wide on each corner to drag - so a wrong guess costs one drag. While a handle is held, a round glass beside the
+          finger shows the corner under it two and a half times larger. Under the picture one box of a fixed height: a line of words (three rows held for
+          it) and a row of buttons. THREE STATES in that box and the picture the same in all: the frame to put right (Close, Read the board); a reading
+          that was not one (the plain sentence, Close, Set up by hand, Read again); the side to name (White or Black at the bottom).
+          Sideways (the app's own `wide`) the picture stands on the left and the title, the line and the buttons in one column on its right. */
+        const sf=scanFind;const SF_TITLE=40,SF_LINE=54,SF_UNDER=SF_LINE+6+44;
+        const SF_SIDE=!!wide,SF_PANEL=Math.max(280,Math.min(360,Math.round(vp.w*0.4))),SF_GAP=16;
+        const aw=Math.max(80,SF_SIDE?(vp.w-SF_PANEL-SF_GAP-48-22):(vp.w-44)),ah=Math.max(80,SF_SIDE?(vp.h-safeTop-safeBot-44):(vp.h-safeTop-safeBot-SF_TITLE-SF_UNDER-52));   /* 22 on every side of the picture: a handle on its very edge, where a screenshot's board often ends, is whole on the screen */
+        const k=Math.min(aw/sf.w,ah/sf.h),dw=Math.max(1,Math.floor(sf.w*k)),dh=Math.max(1,Math.floor(sf.h*k));
+        const P=sf.corners.map(c=>[c[0]*dw/sf.w,c[1]*dh/sf.h]);const at=scanQuad(P);
+        const lines=[];for(let i=0;i<=8;i++){lines.push([at(i/8,0),at(i/8,1),i===0||i===8],[at(0,i/8),at(1,i/8),i===0||i===8]);}
+        const CORNER=['Top left corner','Top right corner','Bottom right corner','Bottom left corner'];
+        const move=(i,x,y)=>setScanFind(c=>{if(!c)return c;const cs=c.corners.map(p=>p.slice());cs[i]=[Math.max(0,Math.min(c.w,x)),Math.max(0,Math.min(c.h,y))];return {...c,corners:cs,moved:true,stage:'frame',alt:null};});
+        const down=(i)=>(e)=>{if(sf.busy)return;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}scanDragRef.current={i,x:e.clientX,y:e.clientY,c:sf.corners[i].slice(),k:sf.w/dw};setScanFind(c=>c?{...c,drag:i}:c);};
+        const drag=(e)=>{const d=scanDragRef.current;if(!d)return;move(d.i,d.c[0]+(e.clientX-d.x)*d.k,d.c[1]+(e.clientY-d.y)*d.k);};
+        const up=()=>{if(!scanDragRef.current)return;scanDragRef.current=null;const pic=scanPicRef.current,R=window.CTBoardReader;setScanFind(c=>{if(!c)return c;let cs=c.corners;if(c.moved&&pic&&R){try{cs=R.refine(pic.g,pic.w,pic.h,c.corners).map(p=>[p[0],p[1]]);}catch(_){cs=c.corners;}}return {...c,corners:cs,drag:null};});};
+        const key=(i)=>(e)=>{const st=e.shiftKey?10:1;const dx=e.key==='ArrowLeft'?-st:e.key==='ArrowRight'?st:0,dy=e.key==='ArrowUp'?-st:e.key==='ArrowDown'?st:0;if(!dx&&!dy)return;e.preventDefault();move(i,sf.corners[i][0]+dx*sf.w/dw,sf.corners[i][1]+dy*sf.h/dh);};
+        const line=sf.busy?'Reading the board…':sf.stage==='side'?'Which side is at the bottom of the picture?':sf.stage==='poor'?SCAN_CANNOT:(sf.found||sf.moved)?'Is the frame on the board? Drag a corner to move it.':"No board found. Drag the four corners onto the board's corners.";
+        const warn=!sf.busy&&(sf.stage==='poor'||(sf.stage==='frame'&&!sf.found&&!sf.moved));
+        const word=(ct,label,on,primary)=>(<button type="button" data-ct={ct} disabled={!!sf.busy} onClick={on} style={{...footBtnStyle({primary:!!primary,text:true,flex:'1 1 0'}),fontSize:16,opacity:sf.busy?.42:1,cursor:sf.busy?'default':'pointer'}}>{label}</button>);
+        const sfTitle=(<div data-ct="scan-find-title" style={{...SHEET_TITLE,height:SF_TITLE,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>Find the board</div>);
+        const sfPic=(<div data-ct="scan-find-pic" data-found={sf.found?'1':'0'} style={{position:'relative',width:dw,height:dh,flexShrink:0,touchAction:'none',userSelect:'none',WebkitUserSelect:'none'}}>
+            <img data-ct="scan-find-img" src={sf.src} alt="The picture you chose" draggable={false} style={{display:'block',width:dw,height:dh,borderRadius:3,pointerEvents:'none'}}/>
+            <svg data-ct="scan-find-frame" aria-hidden="true" width={dw} height={dh} viewBox={'0 0 '+dw+' '+dh} style={{position:'absolute',left:0,top:0,overflow:'visible',pointerEvents:'none'}}>
+              {lines.map((l,i)=>(<line key={'s'+i} x1={l[0][0]} y1={l[0][1]} x2={l[1][0]} y2={l[1][1]} stroke="rgba(0,0,0,.55)" strokeWidth={l[2]?4.5:2.6}/>))}
+              {lines.map((l,i)=>(<line key={i} x1={l[0][0]} y1={l[0][1]} x2={l[1][0]} y2={l[1][1]} stroke="var(--ac2)" strokeOpacity={l[2]?1:.7} strokeWidth={l[2]?2.5:1.1}/>))}
+            </svg>
+            {P.map((p,i)=>(<button key={i} type="button" data-ct={'scan-corner-'+i} aria-label={CORNER[i]} title={CORNER[i]} onPointerDown={down(i)} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onKeyDown={key(i)} style={{position:'absolute',left:p[0]-22,top:p[1]-22,width:44,height:44,padding:0,margin:0,borderRadius:'50%',border:'2.5px solid var(--ac2)',background:sf.drag===i?'rgba(18,21,27,.05)':'rgba(18,21,27,.32)',boxShadow:'0 0 0 1.5px rgba(0,0,0,.6)',boxSizing:'border-box',touchAction:'none',cursor:sf.busy?'default':'grab',display:'flex',alignItems:'center',justifyContent:'center'}}><span aria-hidden="true" style={{width:5,height:5,borderRadius:'50%',background:'var(--ac2)',boxShadow:'0 0 0 1px rgba(0,0,0,.7)'}}/></button>))}
+            {sf.drag!=null&&(()=>{const Z=2.5,S=104,p=P[sf.drag];const above=p[1]-S-30>=-SF_TITLE;const lx=above?Math.max(0,Math.min(dw-S,p[0]-S/2)):(p[0]>dw/2?Math.max(0,p[0]-S-34):Math.min(dw-S,p[0]+34));const ly=above?p[1]-S-30:Math.max(0,Math.min(dh-S,p[1]-S/2));
+              return(<div data-ct="scan-find-glass" aria-hidden="true" style={{position:'absolute',left:lx,top:ly,width:S,height:S,borderRadius:'50%',overflow:'hidden',border:'2.5px solid var(--ac2)',boxShadow:'0 4px 14px rgba(0,0,0,.55)',backgroundColor:'#12151b',backgroundImage:'url('+sf.src+')',backgroundRepeat:'no-repeat',backgroundSize:(dw*Z)+'px '+(dh*Z)+'px',backgroundPosition:(-(p[0]*Z-S/2))+'px '+(-(p[1]*Z-S/2))+'px',pointerEvents:'none',zIndex:2}}>
+                <span style={{position:'absolute',left:S/2-0.75,top:S/2-11,width:1.5,height:22,background:'var(--ac2)',boxShadow:'0 0 0 1px rgba(0,0,0,.5)'}}/><span style={{position:'absolute',top:S/2-0.75,left:S/2-11,height:1.5,width:22,background:'var(--ac2)',boxShadow:'0 0 0 1px rgba(0,0,0,.5)'}}/></div>);})()}
+          </div>);
+        const sfUnder=(<div data-ct="scan-find-under" style={{width:SF_SIDE?SF_PANEL:Math.min(vp.w,Math.max(dw,320)),maxWidth:'100vw',height:SF_UNDER,flexShrink:0,boxSizing:'border-box',padding:'0 6px',marginTop:SF_SIDE?4:8,display:'flex',flexDirection:'column',gap:6}}>
+            <div data-ct="scan-find-line" role="status" aria-live="polite" style={{height:SF_LINE,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:14,lineHeight:'18px',fontWeight:600,color:warn?'#e0a83a':'rgba(255,255,255,.78)',overflow:'hidden'}}>{line}</div>
+            <div data-ct="scan-find-row" style={{display:'flex',gap:6,height:44,flexShrink:0}}>
+              <RowBtn ct="scan-find-close" label="Close" flex={sf.stage==='frame'?undefined:'0 0 58px'} onClick={scanFindClose}><RowIcon name="close"/></RowBtn>
+              {sf.stage==='side'?(<>{word('scan-find-white','White',()=>{if(sf.alt)scanFindDone(sf.alt.w,false);})}{word('scan-find-black','Black',()=>{if(sf.alt)scanFindDone(sf.alt.b,true);})}</>)
+                :sf.stage==='poor'?(<>{word('scan-find-hand','Set up by hand',()=>scanFindDone({fen:'8/8/8/8/8/8/8/8 w - - 0 1',unsure:null},false))}<RowBtn ct="scan-find-read" label="Read the board again" primary flex="0 0 58px" dis={!!sf.busy} onClick={scanFindRead}><RowIcon name="tick"/></RowBtn></>)
+                :(<RowBtn ct="scan-find-read" label="Read the board" primary dis={!!sf.busy} onClick={scanFindRead}><RowIcon name="tick"/></RowBtn>)}
+            </div>
+          </div>);
+        return(<div data-ct="scan-find" data-side={SF_SIDE?'1':'0'} data-stage={sf.busy?'busy':sf.stage} role="dialog" aria-modal="true" aria-label="Find the board" style={{position:'fixed',inset:0,zIndex:1100,background:'#12151b',display:'flex',flexDirection:SF_SIDE?'row':'column',alignItems:'center',justifyContent:SF_SIDE?'center':'flex-start',gap:SF_SIDE?SF_GAP:0,boxSizing:'border-box',padding:SF_SIDE?((safeTop+8)+'px max(24px,env(safe-area-inset-right,0px)) '+(safeBot+8)+'px max(24px,env(safe-area-inset-left,0px))'):((safeTop+4)+'px 0 '+(safeBot+4)+'px'),overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+          {SF_SIDE?(<>{sfPic}<div data-ct="scan-find-panel" style={{width:SF_PANEL,flexShrink:0,display:'flex',flexDirection:'column',alignItems:'center'}}>{sfTitle}{sfUnder}</div></>):(<>{sfTitle}<div style={{flex:'1 1 auto',minHeight:dh,display:'flex',alignItems:'center',justifyContent:'center'}}>{sfPic}</div>{sfUnder}</>)}
+        </div>);})()}
       {scanCheck&&(()=>{/* batch 13, jobs/scan-check-the-board-first-then-who-moves-and-which-side-then-play-or-analyze-2026-11-18 (Q30).
           CHECK THE BOARD, THEN THE TWO QUESTIONS, ON ONE SCREEN WHOSE BOARD DOES NOT MOVE. Step 1 shows the board the way the photo
           shows it with the line 'Tap a square to fix it.'; a tapped square is marked and the piece row under the board says what
@@ -20768,8 +21081,11 @@ function AppMain(){
         const NAME={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
         const pcName=(ch)=>ch?((ch===ch.toUpperCase()?'white ':'black ')+NAME[ch.toLowerCase()]):'empty';
         const selSq=sc.sel?rc2sq(sc.sel[0],sc.sel[1]):null;
-        const put=(ch)=>{if(!sc.sel)return;const [r,c]=sc.sel;setScanCheck(cur=>{if(!cur)return cur;const g=cur.grid.map(row=>row.slice());g[r][c]=ch;return {...cur,grid:g,sel:null};});};
-        const line=sc.step===1?(sc.sel?('Pick what stands on '+selSq+'.'):(prob||'Tap a square to fix it.')):(tprob||(sc.arm?('Tap '+(sc.arm==='analyze'?'Analyze':'Play')+' again to discard your game'):'The board stays as your photo shows it.'));
+        const put=(ch)=>{if(!sc.sel)return;const [r,c]=sc.sel;setScanCheck(cur=>{if(!cur)return cur;const g=cur.grid.map(row=>row.slice());g[r][c]=ch;
+          let u=cur.unsure;if(u&&u[r*8+c]){u=u.slice();u[r*8+c]=false;if(!u.some(Boolean))u=null;}   /* batch 18 SC5: a square he has set is no longer marked, whatever he put there */
+          return {...cur,grid:g,sel:null,unsure:u};});};
+        const _un=(sc.step===1&&sc.unsure)?sc.unsure.filter(Boolean).length:0;   /* batch 18 SC5: the squares the phone's reader was least sure of, marked on step 1 */
+        const line=sc.step===1?(sc.sel?('Pick what stands on '+selSq+'.'):(prob||(_un?('Check the '+(_un===1?'marked square':_un+' marked squares')+'. Tap a square to fix it.'):'Tap a square to fix it.'))):(tprob||(sc.arm?('Tap '+(sc.arm==='analyze'?'Analyze':'Play')+' again to discard your game'):'The board stays as your photo shows it.'));
         const warn=sc.step===1?(!sc.sel&&!!prob):!!(tprob||sc.arm);
         const pal=(ch,key)=>(<button key={key} type="button" data-ct={'scan-pal-'+(ch||'empty')} aria-label={ch?pcName(ch):'Empty square'} title={ch?pcName(ch):'Empty square'} disabled={!sc.sel} onClick={()=>put(ch)} style={{...footBtnStyle({flex:'1 1 0',minW:0}),padding:0,opacity:sc.sel?1:.42,cursor:sc.sel?'pointer':'default',color:'#fff'}}>{ch?<Piece t={ch.toLowerCase()} color={ch===ch.toUpperCase()?'w':'b'} sz={30} useFallback={fallback} onFail={onPieceFail}/>:<svg data-icon="empty-square" viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" style={{display:'block'}}><rect x="4.5" y="4.5" width="15" height="15" rx="2" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3.2 2.8"/></svg>}</button>);
         const ask=(q,key,val,ctq)=>(<div data-ct={'scan-q-'+ctq} role="group" aria-label={q} style={{display:'flex',alignItems:'center',gap:6,minHeight:44}}>
@@ -20779,7 +21095,8 @@ function AppMain(){
         const scTitle=(<div data-ct="scan-check-title" style={{...SHEET_TITLE,height:SC_TITLE,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>{sc.step===1?'Check the board':'Who moves, and which side?'}</div>);
         const scBoard=(<div data-ct="scan-check-board" data-flip={sc.flip?'1':'0'} style={{width:bpx,height:bpx,flexShrink:0,display:'grid',gridTemplateColumns:'repeat(8,'+sq+'px)',gridTemplateRows:'repeat(8,'+sq+'px)',borderRadius:3,overflow:'hidden'}}>
             {Array.from({length:64},(_,i)=>{const dr=Math.floor(i/8),dc=i%8,r=sc.flip?7-dr:dr,c=sc.flip?7-dc:dc;const ch=sc.grid[r][c];const light=(r+c)%2===0;const on=!!sc.sel&&sc.sel[0]===r&&sc.sel[1]===c;const name=rc2sq(r,c);
-              return(<div key={name} role="button" tabIndex={sc.step===1?0:-1} data-sq={name} data-pc={ch||''} aria-label={name+', '+pcName(ch)} aria-pressed={sc.step===1?on:undefined} onClick={sc.step===1?(()=>upd({sel:on?null:[r,c]})):undefined} style={{width:sq,height:sq,background:light?TH.light:TH.dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center',cursor:sc.step===1?'pointer':'default',boxShadow:on?'inset 0 0 0 3px var(--ac)':(boardDepth?'inset 0 0 0 0.5px rgba(0,0,0,.13), inset 0 2px 3px rgba(255,255,255,.13), inset 0 -3px 6px rgba(0,0,0,.2)':'none')}}>
+              const un=sc.step===1&&!!(sc.unsure&&sc.unsure[r*8+c]);   /* batch 18 SC5: an amber frame inside the square; the square's name and what stands on it are said as before, the doubt beside them */
+              return(<div key={name} role="button" tabIndex={sc.step===1?0:-1} data-sq={name} data-pc={ch||''} data-unsure={un?'1':undefined} aria-label={name+', '+pcName(ch)} aria-description={un?'The reader was not sure of this square':undefined} aria-pressed={sc.step===1?on:undefined} onClick={sc.step===1?(()=>upd({sel:on?null:[r,c]})):undefined} style={{width:sq,height:sq,background:light?TH.light:TH.dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center',cursor:sc.step===1?'pointer':'default',boxShadow:on?'inset 0 0 0 3px var(--ac)':un?'inset 0 0 0 3px #e0a83a, inset 0 0 0 4.5px rgba(18,21,27,.75)':(boardDepth?'inset 0 0 0 0.5px rgba(0,0,0,.13), inset 0 2px 3px rgba(255,255,255,.13), inset 0 -3px 6px rgba(0,0,0,.2)':'none')}}>
                 {ch&&<div style={{transform:'scale(1.06)',pointerEvents:'none'}}><Piece t={ch.toLowerCase()} color={ch===ch.toUpperCase()?'w':'b'} sz={sq} useFallback={fallback} onFail={onPieceFail}/></div>}
                 {dc===0&&<span style={{position:'absolute',top:1,left:2,fontSize:lab,fontWeight:700,color:light?TH.dark:TH.light,lineHeight:1,pointerEvents:'none'}}>{8-r}</span>}
                 {dr===7&&<span style={{position:'absolute',bottom:1,right:3,fontSize:lab,fontWeight:700,color:light?TH.dark:TH.light,lineHeight:1,pointerEvents:'none'}}>{FILES[c]}</span>}
@@ -20890,7 +21207,10 @@ function AppMain(){
               </div>):(
               <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>)}
             </div>
-          ):(<>
+          ):ageShut?(<>{/* WB13: the same box and the same line under it as the sign-in button's, so the menu is no taller; the Account sheet says the rest */}
+            <button data-ct="menu-age" onClick={()=>{setMenuOpen(false);openAcct('');}} className="ct-hit44" style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',padding:'11px 13px',borderRadius:11,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}>{AGE_SAYS[ageWord][0]}</button>
+            <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.3}}>Tap to see what goes on without an account.</div>
+          </>):(<>
             <button onClick={appleOn()?()=>{setMenuOpen(false);openAcct('');}:cloudSignIn /* WB8: with the switch on the two ways stand together in the account sheet, and this button opens it */} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}>{appleOn()?'Sign in':<><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</>}</button>
             <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.3}}>{cloudErr||(cloudAvail?'Sign in to keep your progress on all your devices.':'Sign-in is not available here right now.')}{signAgainEl}</div>
           </>)}
@@ -21402,7 +21722,7 @@ function AppMain(){
               {(()=>{/* batch 18 RV62 (the app audit's A3-07): EACH NAME IS ON ONE LINE, CUT WITH DOTS WHERE IT DOES NOT FIT, as in the player bars. A 40-letter name with no space ran 200 points past the
                 screen's edge, cut by the screen with no dots, and the line took four. White's name, then "vs", Black's name and the result kept together: on one line where they fit, as before, else on two. */
                 const nm={display:'inline-block',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',verticalAlign:'bottom'},wn=review.headers.White||'White',bn=review.headers.Black||'Black';
-                const rs=(review.headers.Result&&!(review.meta&&review.meta.live&&review.headers.Result==='*'))?String(review.headers.Result):'';   /* batch 13: a game in progress has no result to print; the line below says so */
+                const rs=(review.headers.Result&&review.headers.Result!=='*')?String(review.headers.Result):'';   /* batch 13: a game in progress has no result to print; the line below says so. PL17: nor has any other game without one - '*' is a game file's word for it, and a game of his in the middle read 'You vs Pip \u00b7 *' */
                 const beside=1.8+(rs?1.2+0.7*rs.length:0);   /* em: the room 'vs ' and the result take beside Black's name */
                 return(<div data-ct="sum-players" style={{fontSize:'clamp(13px,3.6vw,15px)' /* RV44 (#557): 13.5 at 375, so the players line is one line on his phone (it wrapped ' · 1-0' at 15) */,color:'rgba(255,255,255,.7)',fontWeight:600}}><span title={wn} style={nm}>{wn}</span>{' '}<span style={{whiteSpace:'nowrap'}}>{'vs '}<span title={bn} style={{...nm,maxWidth:'calc(100% - '+beside.toFixed(1)+'em)'}}>{bn}</span>{rs?(' \u00b7 '+rs):''}</span></div>);})()}
               {review.headers.CTEnded&&<div data-ct="rev-ended" style={{marginTop:2,fontSize:'clamp(13px,3vw,14px)',color:'rgba(255,255,255,.6)',fontWeight:600}}>{review.headers.CTEnded}</div>}{/* #549 item (49): how a just-played game ended */}{review.meta&&review.meta.live&&<div data-ct="rev-live" role="status" style={{marginTop:2,fontSize:'clamp(13px,3vw,14px)',color:'rgba(255,255,255,.6)',fontWeight:600}}>{(liveStat&&liveStat.ended)?'This game has ended. Its full review opens from your games list.':(<>
@@ -21508,7 +21828,7 @@ function AppMain(){
       {/* ── Analyze: import panel (no review yet) ── */}
       {/* #555 B2 SPD-06's second half: kept, hidden, while another tab is up (glKept); display:contents leaves the layout as it was */}
       {(_glistOn||glKept)&&(<div data-ct="glist-keep" style={{display:_glistOn?'contents':'none'}}><GlistFreeze frozen={glFrozen} render={()=>(
-        <div data-pg={padUp?'flow':undefined} style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6}}>
+        <div data-pg={padUp?'flow':undefined} data-side={revSide?'1':undefined} style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6,...(revSide?{width:'auto',maxWidth:'none',alignSelf:'stretch',marginLeft:RS_L,marginRight:RS_R+TOP_SZ+6}:null) /* LY36 */}}>
           {/* batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B with FB-02 and FB-05): the
               '‹ Back to your analysis' pill is the top row's back icon now (search _rvBk), and the 'Review any game, from anywhere' line is cut -
               the top row already says Game review - so three game cards show above the tab bar on his phone. */}
@@ -22277,7 +22597,7 @@ function AppMain(){
                   Import box already has) the card's padding above and below is 8 and its rows are 4 apart, so the fixed page's games box
                   (about 120px at 320x568) still holds one whole game with the next one starting (gate 164, TC-INV-08w). */}
               {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _pg=g.src==='pg',_ask=_pg&&pasteAsk===g.id;/* RV57 */const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=(_pg&&!info.userColor/* RV79: a game he played here against the computer or online has his result, as an account's game has */&&info.code!=='draw')?{...outcomeBadge(null),...(g.res?{t:g.res,c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{})}:outcomeBadge(info.code);const _k=gkey(g);const st=_stOf(g);
-                const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=_pg?pasteDay(g.day):g.date?glDay(g.date):'';const _pgUp=_pg&&Math.min(_npG(boardPx+22),vp.w-24)<370;/* RV71 */const _split=!!st&&st.best!=null&&st.grt!=null;const _real=!!st&&st.src!=='est';/* batch 18 RV60: a review counted this game (an old review's tally has no src: gsRealKeys); otherwise its counts are the background pass's guess, or none yet */const _mut='rgba(255,255,255,.6)';
+                const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=_pg?pasteDay(g.day):g.date?glDay(g.date):'';const _pgUp=_pg&&(revSide?vp.w-132:Math.min(_npG(boardPx+22),vp.w-24))<370;/* RV71 */const _split=!!st&&st.best!=null&&st.grt!=null;const _real=!!st&&st.src!=='est';/* batch 18 RV60: a review counted this game (an old review's tally has no src: gsRealKeys); otherwise its counts are the background pass's guess, or none yet */const _mut='rgba(255,255,255,.6)';
                 const _mv=[['bril','!!','#7be9f7','34,211,238',st?(st.bril||0):null,'brilliant'],['best','★','#7fdc7f','111,214,111',_split?st.best:null,'best'],['great','!','#93b9f3','93,147,232',_split?st.grt:null,'great'],['blun','??','#f49b92','236,92,78',st?(st.blun||0):null,'blunders']];
                 const _open=()=>{if(_ask){setPasteAsk(null);return;}pickCcGame(g);};const _acct=_pg?(g.here?'Played here'/* RV79 */:'Pasted'):g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
                 const _tc=g.tc?tcLabel(/^correspondence$/i.test(g.tc)?'daily':g.tc):'';   /* Lichess's 'correspondence' is the game Chess.com calls 'daily'; at 15px the long word does not fit the middle of row 2 beside the button at 375 or at 320, so the card says Daily for both */
@@ -22386,7 +22706,7 @@ function AppMain(){
         const _f1=Math.min(1,progress/REV_FIRST_SHARE);   /* RV52: how far the first pass is; the rest of the bar is the second look */
         const _k=Math.min(N,Math.max(1,Math.round(_f1*(N+1))));
         anaTgtRef.current=Math.min(N,Math.round(_f1*(N+1)));const _ci=av?Math.max(0,Math.min(N,anaShow)):0;   /* #554: the board walks the game in order (anaShow), not the group finished last (anaCur) */const _pos=av?av.positions[_ci]:null;const _lm=(av&&_ci>0&&av.plies[_ci-1])?av.plies[_ci-1].move:null;const _fl=!!(av&&av.flip);
-        const _bsMax=Math.min(boardPx,vp.w-16);const _bs=anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=vp.h<640?6:9;
+        const _bsMax=Math.min(boardPx,vp.w-16);const _bs=revSide?(anaBs||Math.max(112,Math.floor(Math.min(vp.h-safeTop-safeBot-16,vp.w-96-RS_GAP-RS_COL)/8)*8)):anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=vp.h<640?6:9;
         const _rank=pzRank(pzSolvedMap);const _act=Math.min(_rank,PZ_TIERS.length-1);const _pzi=pzNextInTier(pzSolvedMap,_act);const _pz=PZ[_pzi];const _d3=today3();
         const _tryPz=()=>{setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMistakeMode(false);setOpenIdx(null);setMode('puzzle');pzEnterBrowse(_pzi,_act);};
         const _xI=(<svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" style={{display:'block'}}><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none"/></svg>);
@@ -22395,34 +22715,41 @@ function AppMain(){
            beside Try it needed 172.7 and had 172, with his side strips and without: 'Today 1 of 3: 2 to go' took two lines and the board above gave 20 points for it; 'lesson left'
            needs 201.7. The board's own limit (_bsMax) is as it was; only the words have more room. */
         const _cw=Math.min(wide?Math.max(boardPx,320):boardPx,vp.w-16);
+        /* LY36: held sideways the board is the left column and each part of the words a row of the right one: Stop beside the menu button, the strip, the count, the two cards. Its question takes
+           the place of the two cards, so nothing over it moves and it needs no scroll. */
+        const _c2=(r,o)=>revSide?{gridColumn:2,gridRow:r,...(o||{})}:null,_asked=revSide&&anaStopAsk;
+        /* LY36, the small phones held sideways (568x320, 667x375, 736x414), where the words' column is about 240 wide: the count is 14 points, so it keeps to one line, and the sentence while the
+           engine starts is as short as the time line that follows it; the shortest has its parts 4 apart. Seen on the screen: the page was 18 and 20 taller than the window, and at 568x320 it
+           stood scrolled, the board's top row cut */
+        const _low=revSide&&vp.h<360,_slim=revSide&&(_low||vp.w<740);
         return(
-        <div ref={anaWaitRef} data-ct="ana-wait" style={{width:_cw,maxWidth:_edge?'100vw':'98vw',marginTop:_gp,display:'flex',flexDirection:'column',alignItems:'center',gap:_gp}}>
-          <div data-ct="ana-board" data-ply={String(_ci)} aria-hidden="true" style={{width:_bs,height:_bs,flexShrink:0,display:'grid',gridTemplateColumns:'repeat(8,'+_sq+'px)',gridTemplateRows:'repeat(8,'+_sq+'px)',borderRadius:3,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
+        <div ref={anaWaitRef} data-ct="ana-wait" data-side={revSide?'1':undefined} style={{width:_cw,maxWidth:_edge?'100vw':'98vw',marginTop:_gp,display:'flex',flexDirection:'column',alignItems:'center',gap:_gp,...(revSide?{width:'auto',maxWidth:'none',alignSelf:'stretch',marginTop:2,marginLeft:RS_L,marginRight:RS_R,display:'grid',gridTemplateColumns:_bs+'px minmax(0,1fr)',gridTemplateRows:'44px auto auto auto auto 1fr',gap:(_low?4:8)+'px '+RS_GAP+'px',alignItems:'start'}:null)}}>
+          <div data-ct="ana-board" data-ply={String(_ci)} aria-hidden="true" style={{...(revSide?{gridColumn:1,gridRow:'1 / 7'}:null),width:_bs,height:_bs,flexShrink:0,display:'grid',gridTemplateColumns:'repeat(8,'+_sq+'px)',gridTemplateRows:'repeat(8,'+_sq+'px)',borderRadius:3,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
             {Array.from({length:64},(_,i)=>{const dr=Math.floor(i/8),dc=i%8,r=_fl?7-dr:dr,c=_fl?7-dc:dc;const pc=_pos&&_pos.board?_pos.board[r][c]:null;const light=(r+c)%2===0;const isL=_lm&&((_lm.fr===r&&_lm.fc===c)||(_lm.tr===r&&_lm.tc===c));
               return(<div key={i} style={{width:_sq,height:_sq,background:light?TH.light:TH.dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center'}}>
                 {isL&&<div style={{position:'absolute',inset:0,background:HL_LAST,pointerEvents:'none'}}/>}
                 {pc&&<div style={{position:'relative',pointerEvents:'none'}}><Piece t={pc.t} color={pc.c} sz={_sq} useFallback={fallback} onFail={onPieceFail}/></div>}
               </div>);})}
           </div>
-          <div data-ct="ana-strip" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{width:_bs,height:4,flexShrink:0,borderRadius:2,background:'rgba(255,255,255,.12)',overflow:'hidden',marginTop:-5}}><div data-ct="ana-strip-fill" style={{width:Math.max(0,Math.min(100,progress*100))+'%',height:'100%',background:'var(--ac)',transition:'width .3s ease'}}/></div>
-          <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,textAlign:'center',width:'100%'}}>
-            <div data-ct="ana-progress" style={{fontSize:'clamp(15px,3.9vw,17px)',color:'#fff',fontWeight:800}}>{anaLoadAt?('Starting the chess engine… '+Math.max(0,Math.round((Date.now()-anaLoadAt)/1000))+'s'):(N&&anaAgain?('Checking mistakes again · '+pct+'%')/* RV52 */:N?('Analyzing move '+Math.min(_M,waitMoves(_k,_bf))+' of '+_M+' · '+pct+'%'):('Analyzing your game · '+pct+'%'))}</div>
+          <div data-ct="ana-strip" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{width:_bs,height:4,flexShrink:0,borderRadius:2,background:'rgba(255,255,255,.12)',overflow:'hidden',marginTop:-5,..._c2(2,{width:'100%',marginTop:0})}}><div data-ct="ana-strip-fill" style={{width:Math.max(0,Math.min(100,progress*100))+'%',height:'100%',background:'var(--ac)',transition:'width .3s ease'}}/></div>
+          <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,textAlign:'center',width:'100%',..._c2(3,{alignItems:'flex-start',textAlign:'left'})}}>
+            <div data-ct="ana-progress" style={{fontSize:_slim?14:'clamp(15px,3.9vw,17px)',color:'#fff',fontWeight:800}}>{anaLoadAt?('Starting the chess engine… '+Math.max(0,Math.round((Date.now()-anaLoadAt)/1000))+'s'):(N&&anaAgain?('Checking mistakes again · '+pct+'%')/* RV52 */:N?('Analyzing move '+Math.min(_M,waitMoves(_k,_bf))+' of '+_M+' · '+pct+'%'):('Analyzing your game · '+pct+'%'))}</div>
             {/* #553: the loading sentence and the time line share one cell as tall as the taller of the two, so the screen keeps its height
                 when the engine answers (the row that can change reserves its space; the board is fitted once and never moves) */}
-            {(()=>{const _lt='The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
-            <div style={{display:'grid',justifyItems:'center',width:'100%'}}>
+            {(()=>{const _lt=_slim?'This can take a minute on a busy phone.':'The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
+            <div style={{display:'grid',justifyItems:revSide?'start':'center',width:'100%'}}>
               <div data-ct="ana-engines" style={_st}>{anaLoadAt?_lt:_tt /* #550 TXT-37: engine internals out; #553: the real time, never "a few seconds" */}</div>
               <div aria-hidden="true" style={{..._st,visibility:'hidden'}}>{anaLoadAt?_tt:_lt}</div>
             </div>);})()}
           </div>
-          {(srvJob&&!srvJob.done)?(<div data-ct="ana-srv-closeable" style={{width:'100%',boxSizing:'border-box',background:'rgba(76,175,122,.12)',border:'1px solid rgba(76,175,122,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>{/* #555 B2 (job 51): a server review - the same box, its words for the server */}
+          {_asked?null:(srvJob&&!srvJob.done)?(<div data-ct="ana-srv-closeable" style={{..._c2(4),width:'100%',boxSizing:'border-box',background:'rgba(76,175,122,.12)',border:'1px solid rgba(76,175,122,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>{/* #555 B2 (job 51): a server review - the same box, its words for the server */}
             <div style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#8fdcae'}}>You can close the app</div>
             <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>{srvJob.push?'The server is reviewing it. We will tell you when your review is ready.':'The server is reviewing it. Open the app again to see it when it is ready.'}</div>
-          </div>):(<div data-ct="ana-keep-open" style={{width:'100%',boxSizing:'border-box',background:'rgba(240,162,78,.12)',border:'1px solid rgba(240,162,78,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>
+          </div>):(<div data-ct="ana-keep-open" style={{..._c2(4),width:'100%',boxSizing:'border-box',background:'rgba(240,162,78,.12)',border:'1px solid rgba(240,162,78,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>
             <div style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#f3c27a'}}>Keep the app open</div>
             <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}} data-ct="ana-keep-why">{anaLeft?('Your other review waits at move '+anaLeft.at+' of '+anaLeft.of+'.')/* RV72 */:'The review waits where it stopped if you leave.'}</div>
           </div>)}
-          {_pz&&<div data-ct="ana-suggest" style={{width:'100%',display:'flex',flexDirection:'column',gap:4}}>
+          {_pz&&!_asked&&<div data-ct="ana-suggest" style={{..._c2(5),width:'100%',display:'flex',flexDirection:'column',gap:4}}>
             <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, TRY A PUZZLE</div>{/* PZ16: it read FROM TODAY'S STREAK, over the goal of five; the day stands in the line under it now, and this names what Try it opens */}
             <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'6px 8px 6px 12px'}}>
               <div style={{flex:'1 1 auto',minWidth:0,textAlign:'left'}}>
@@ -22432,8 +22759,8 @@ function AppMain(){
               <button data-ct="ana-suggest-try" onClick={_tryPz} style={{flex:'0 0 auto',minHeight:44,minWidth:76,padding:'0 14px',borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Try it</button>
             </div>
           </div>}
-          {!anaStopAsk?(<button data-ct="ana-stop" aria-label="Stop the review" onClick={()=>setAnaStopAsk(true)} style={{minHeight:44,padding:'0 18px',borderRadius:10,background:'transparent',border:'none',color:'rgba(255,255,255,.82)',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:6}}>{_xI}Stop</button>)
-          :(<div data-ct="ana-stop-ask" role="group" aria-label="Stop the review?" style={{width:'100%',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:6,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'8px 10px'}}>
+          {!anaStopAsk?(<button data-ct="ana-stop" aria-label="Stop the review" onClick={()=>setAnaStopAsk(true)} style={{..._c2(1,{justifySelf:'start'}),minHeight:44,padding:revSide?'0 14px 0 4px':'0 18px',borderRadius:10,background:'transparent',border:'none',color:'rgba(255,255,255,.82)',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:6}}>{_xI}Stop</button>)
+          :(<div data-ct="ana-stop-ask" role="group" aria-label="Stop the review?" style={{..._c2(4),width:'100%',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:6,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'8px 10px'}}>
             <div style={{fontSize:'clamp(13.5px,3.4vw,14px)',color:'#fff',fontWeight:700,lineHeight:1.35,textAlign:'center'}}>Stop this review? The moves checked so far are kept, so starting it again picks up here.</div>
             <div style={{display:'flex',gap:8}}>
               <button data-ct="ana-stop-yes" onClick={()=>{const _k=_ofKept(anaMetaRef.current);stopReview();if(_k)resumeKept();}} style={{flex:'1 1 0',minHeight:44,borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Stop review</button>
@@ -23078,9 +23405,11 @@ function AppMain(){
           {/* #374 (audit N-play-1, P0): this card was a dead end without sign-in - no house, no tab bar, no way back but a reload */}
           <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{setPlaySetup(true);}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
           {_off}
+          {ageShut?<AgeSays w={ageWord}/>:<>
           <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.65)',lineHeight:1.5}}>{onlineCodeInput?('A friend invited you to game '+onlineCodeInput+': sign in to join.'):"Sign in"+(appleOn()?"":" with Google")+", then share a code with anyone who has the app. You'll get to choose your account."}</div>
           <button onClick={appleOn()?()=>openAcct(''):cloudSignIn /* WB8: see the menu's button */} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>{appleOn()?'Sign in':cloudWait?'Opening sign-in…':'Sign in with Google'}</button>
           {cloudErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{cloudErr}{signAgainEl}</div>}
+          </>}
         </div>);
         if(!og&&mmSearching)return(<div style={card}>
           <div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>⚡ Quick match</div>
@@ -23143,7 +23472,9 @@ function AppMain(){
         const turnLabel=og.result?'':(game.turn===myColor?'Your move':oppName+' to move');
         let resultLabel='';
         if(og.result){const meWon=(og.result==='1-0'&&myColor==='w')||(og.result==='0-1'&&myColor==='b');resultLabel=og.result==='1/2-1/2'?'½-½ Draw':(meWon?'🏆 You won!':'You lost');}
-        const chat=og.chat||[];
+        /* ON8: who the other is to him: blocked (their messages, a rematch and a call are not shown), a friend (only a friend may be called), or neither */
+        const oppUid=(oppData&&oppData.uid)||'',oppBlocked=!!blocks[oppUid],_canCall=isFriend(oppUid),_talkName=_canCall?'Chat & video call':'Chat';
+        const chat=(og.chat||[]).filter(m=>!(oppBlocked&&m&&m.uid===oppUid));
         return(<div style={card}>
           {og.status==='waiting'?(<>
             <div style={{fontSize:'clamp(14px,3vw,16px)',fontWeight:800,color:'#fff',textAlign:'center'}}>Waiting for your opponent…</div>
@@ -23187,7 +23518,7 @@ function AppMain(){
               return(<div style={{display:'flex',flexDirection:'column',gap:8}}>{opFlag&&<button onClick={onlineClaimFlag} style={{...btn('rgba(134,217,154,.2)','1px solid rgba(134,217,154,.5)','#86d99a'),width:'100%',minHeight:48,fontSize:'clamp(14px,3.2vw,16px)',fontWeight:800}}>{mateLeft(game.board,myColor)?'Claim draw':'Claim win'/* PL11 */} ({oppName} ran out of time)</button>}{myFlag&&<div style={{textAlign:'center',fontSize:'clamp(14px,2.5vw,14px)',color:'#ec9a90',fontWeight:700}}>You ran out of time. Waiting for {oppName} to claim {mateLeft(game.board,opp(myColor))?'a draw':'the win'}.</div>}</div>);
             })()}
             {(()=>{const drawBy=og.drawBy||null;const iOffered=drawBy&&drawBy===myColor;const oppOffered=drawBy&&drawBy!==myColor;
-              const rB=og.rematchBy||null;const iReq=rB&&rB===myColor;const oppReq=rB&&rB!==myColor;
+              const rB=oppBlocked?null:(og.rematchBy||null);const iReq=rB&&rB===myColor;const oppReq=rB&&rB!==myColor;
               const myNotice=(og.notice&&og.notice.for===myColor)?og.notice:null;
               const cR='#d05a52',cB='#4a89dc',cV='#6d6ac4',cG='#586273';
               /* #550 formatting audit FMT-B-04/B-07 (Kunal's pick 12 Nov): the online game's actions take the one secondary style - white 8 percent, a
@@ -23197,7 +23528,7 @@ function AppMain(){
                 :{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)',color===cR?'#f3a097':'rgba(255,255,255,.92)'),backgroundImage:'none',boxShadow:'none',width:'100%',minHeight:ACT_H,fontSize:'clamp(14.5px,3.2vw,16px)',fontWeight:800,letterSpacing:.3});
               const acc=cb('var(--acf)','var(--acInk,#0b0d10)');const g2={display:'grid',gridTemplateColumns:'1fr 1fr',gap:8};const _ovIc=_onS||!wide&&(vp.h<700||_onUp /* batch 17 ON1: upright the finished game's six are one row of icons at every height, so the card at the foot stays the live row's height and the board does not move when the game ends */);const c3=(color)=>({...cb(color),minHeight:ACT_H,height:ACT_H,padding:'0 4px',fontSize:'clamp(13px,3.4vw,14.5px)',letterSpacing:0,minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'});
               const banner=(txt)=>(<div style={{background:'rgba(110,168,254,.16)',border:'1px solid rgba(110,168,254,.42)',borderRadius:11,padding:'10px 12px',textAlign:'center',fontSize:'clamp(14px,3vw,15.5px)',color:'#cfe0ff',fontWeight:800}}>{txt}</div>);
-              const _talk=(st)=>(<button data-ct="online-talk-open" data-live={vcState==='live'?'1':undefined} aria-label={vcState==='live'?'Chat & video call (in a call)':('Chat & video call'+(chat.length?' ('+chat.length+' messages)':''))} title="Chat & video call" onClick={()=>setOnTalkOpen(true)} style={{...st,position:'relative',overflow:'visible'}}>{vcState==='live'?'\u{1F4F9}':'\u{1F4AC}'}{chat.length>0&&(<span data-ct="online-talk-count" aria-hidden="true" style={{position:'absolute',top:-6,right:-4,minWidth:18,height:18,padding:'0 4px',boxSizing:'border-box',borderRadius:9,background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontSize:12,fontWeight:800,lineHeight:'18px',textAlign:'center'}}>{chat.length>99?'99+':chat.length}</span>)}</button>);   /* batch 17 ON1 (his q42 B): Chat & video call, the fifth icon - the same sheet; a live call shows the camera, the messages a count */
+              const _talk=(st)=>(<button data-ct="online-talk-open" data-live={vcState==='live'?'1':undefined} aria-label={vcState==='live'?'Chat & video call (in a call)':(_talkName+(chat.length?' ('+chat.length+' messages)':''))} title={_talkName} onClick={()=>setOnTalkOpen(true)} style={{...st,position:'relative',overflow:'visible'}}>{vcState==='live'?'\u{1F4F9}':'\u{1F4AC}'}{chat.length>0&&(<span data-ct="online-talk-count" aria-hidden="true" style={{position:'absolute',top:-6,right:-4,minWidth:18,height:18,padding:'0 4px',boxSizing:'border-box',borderRadius:9,background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontSize:12,fontWeight:800,lineHeight:'18px',textAlign:'center'}}>{chat.length>99?'99+':chat.length}</span>)}</button>);   /* batch 17 ON1 (his q42 B): Chat & video call, the fifth icon - the same sheet; a live call shows the camera, the messages a count */
               let body;
               // #349: what the game did to your rating, shown once, right where the result is.
               const _ratingLine=(og.result&&ratingMsg&&!_onUp /* batch 17 ON1: upright it is the move list's last line (see rating-change there), so the card keeps the live row's height and the board does not move at the end */)?(
@@ -23210,7 +23541,7 @@ function AppMain(){
               if(og.result){
                 if(oppReq)body=(<div style={{display:'flex',flexDirection:'column',gap:8}}>{_ratingLine}{banner('🔄 '+oppName+' wants a rematch')}<div style={g2}><button onClick={onlineDeclineRematch} style={cb(cG)}>Decline</button><button onClick={onlineAcceptRematch} style={acc}>Accept</button></div></div>);
                 else if(iReq)body=(<div style={{display:'flex',flexDirection:'column',gap:8}}>{_ratingLine}<button disabled style={{...cb(cG),opacity:.6,cursor:'default'}}>🔄 Rematch offered…</button><div style={g2}><button onClick={onlineCancelRematch} style={cb(cG)}>Cancel</button><button onClick={onlineLeave} style={cb(cV)}>← Leave</button></div></div>);
-                else body=(<div style={{display:'flex',flexDirection:'column',gap:6}}>{_ratingLine}<div data-ct="online-over-actions" style={{display:'grid',gridTemplateColumns:'repeat('+(_ovIc?6:3)+',minmax(0,1fr))',gap:_ovIc?4:6}}>{/* on a short phone (under 700 tall) the six are ONE row of icons, so the board keeps more of the width; #550 FMT-B-02 (Kunal's pick 12 Nov): at game over the board stays full width - the result is the card on the board - and this panel folds into rows of 44pt buttons, three to a row, nothing removed (each keeps its full name as its accessible name) */}{og.moves&&og.moves.length>=2&&<button onClick={reviewPlayedGame} aria-label="Review this game" style={c3(cB)}>{_ovIc?'🔍':'🔍 Review'}</button>}<button onClick={onlineOfferRematch} aria-label="Rematch" style={c3('var(--ac)')}>{_ovIc?'🔄':'🔄 Rematch'}</button><button onClick={()=>setFlip(f=>!f)} aria-label="Flip the board" style={c3(cV)}>{_ovIc?'⟳':'⟳ Flip'}</button><button onClick={onlineLeave} aria-label="Leave" style={c3(cG)}>{_ovIc?'←':'← Leave'}</button>{cloudUser&&(()=>{const ou=(myColor==='w'?(og.b&&og.b.uid):(og.w&&og.w.uid));const on2=(myColor==='w'?(og.b&&og.b.name):(og.w&&og.w.name))||'opponent';const isF=ou&&(friendsData.friends||[]).some(function(f){return f.uid===ou;});if(!ou||isF)return null;return(<button onClick={async()=>{try{await window.CTCloud.friendRequest(ou,on2);setOnlineInfo("Friend request sent to "+on2+".");}catch(e){const m=e&&e.message;setOnlineInfo(m==='pending'?("Request already sent to "+on2+"."):m==='already'?"Already friends.":"Could not send the request.");}}} aria-label={'Add '+on2+' as friend'} style={c3(cG)}>{_ovIc?'➕':'➕ Friend'}</button>);})()}<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} aria-label="Chat" style={c3('rgba(255,255,255,.12)')}>{_ovIc?'💬':'💬 Chat'}{chat.length?' ('+chat.length+')':''}</button></div></div>);
+                else body=(<div style={{display:'flex',flexDirection:'column',gap:6}}>{_ratingLine}<div data-ct="online-over-actions" style={{display:'grid',gridTemplateColumns:'repeat('+(_ovIc?6:3)+',minmax(0,1fr))',gap:_ovIc?4:6}}>{/* on a short phone (under 700 tall) the six are ONE row of icons, so the board keeps more of the width; #550 FMT-B-02 (Kunal's pick 12 Nov): at game over the board stays full width - the result is the card on the board - and this panel folds into rows of 44pt buttons, three to a row, nothing removed (each keeps its full name as its accessible name) */}{og.moves&&og.moves.length>=2&&<button onClick={reviewPlayedGame} aria-label="Review this game" style={c3(cB)}>{_ovIc?'🔍':'🔍 Review'}</button>}{!oppBlocked/* ON8 */&&<button onClick={onlineOfferRematch} aria-label="Rematch" style={c3('var(--ac)')}>{_ovIc?'🔄':'🔄 Rematch'}</button>}<button onClick={()=>setFlip(f=>!f)} aria-label="Flip the board" style={c3(cV)}>{_ovIc?'⟳':'⟳ Flip'}</button><button onClick={onlineLeave} aria-label="Leave" style={c3(cG)}>{_ovIc?'←':'← Leave'}</button>{cloudUser&&(()=>{const ou=(myColor==='w'?(og.b&&og.b.uid):(og.w&&og.w.uid));const on2=(myColor==='w'?(og.b&&og.b.name):(og.w&&og.w.name))||'opponent';const isF=ou&&(friendsData.friends||[]).some(function(f){return f.uid===ou;});if(!ou||isF||oppBlocked)return null;return(<button onClick={async()=>{try{await window.CTCloud.friendRequest(ou,on2);setOnlineInfo("Friend request sent to "+on2+".");}catch(e){const m=e&&e.message;setOnlineInfo(m==='pending'?("Request already sent to "+on2+"."):m==='already'?"Already friends.":"Could not send the request.");}}} aria-label={'Add '+on2+' as friend'} style={c3(cG)}>{_ovIc?'➕':'➕ Friend'}</button>);})()}<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} aria-label="Chat" style={c3('rgba(255,255,255,.12)')}>{_ovIc?'💬':'💬 Chat'}{chat.length?' ('+chat.length+')':''}</button></div></div>);
               } else if(oppOffered){
                 body=(<div style={{display:'flex',flexDirection:'column',gap:8}}>{banner('🤝 '+oppName+' offers a draw')}<div style={_onI?{...g2,gridTemplateColumns:'1fr 1fr 52px'}:g2}><button onClick={onlineDeclineDraw} style={cb(cG)}>Decline</button><button onClick={onlineAcceptDraw} style={acc}>Accept ½-½</button>{_onI&&_talk({...cb('rgba(255,255,255,.12)'),padding:0,fontSize:20})}</div></div>);
               } else if(confirmResign){
@@ -23232,11 +23563,13 @@ function AppMain(){
                 {body}
               </div>);
             })()}
-            {!og.result&&!(_onI&&_onTalkIn)&&<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),width:'100%',minHeight:44,fontWeight:700}}>{vcState==='live'?'📹 In a call · 💬 Chat':('💬 Chat & video call'+(chat.length?' ('+chat.length+')':''))}</button>}{/* #550 BSA-P-01: behind this button, so the panel under the board is short enough for the board to take the width */}
+            {!og.result&&!(_onI&&_onTalkIn)&&<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),width:'100%',minHeight:44,fontWeight:700}}>{vcState==='live'?'📹 In a call · 💬 Chat':('💬 '+_talkName+(chat.length?' ('+chat.length+')':''))}</button>}{/* #550 BSA-P-01: behind this button, so the panel under the board is short enough for the board to take the width */}
             <div data-ct="online-talk" style={onTalkOpen?{position:'fixed',left:0,right:0,bottom:0,zIndex:520,maxHeight:'78vh',overflowY:'auto',background:'rgba(18,21,28,.98)',borderTop:'1px solid rgba(255,255,255,.18)',borderRadius:'16px 16px 0 0',padding:'12px 14px calc(env(safe-area-inset-bottom,0px) + 14px)',display:'flex',flexDirection:'column',gap:8,boxShadow:'0 -10px 40px rgba(0,0,0,.6)'}:{display:'none'}}>{/* stays mounted while closed, so a live call keeps its video and sound */}
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}><b style={{color:'#fff',fontSize:15}}>Chat & video call</b><button data-ct="online-talk-close" aria-label="Close" onClick={()=>setOnTalkOpen(false)} style={{minWidth:44,minHeight:44,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:18,cursor:'pointer'}}>✕</button></div>
-            {(()=>{const og=onlineGame;if(!og||og.status!=='active'||!og.w||!og.b)return null;const rtc=og.rtc||null;const callerName=(rtc&&rtc.from!==cloudUser.uid)?'Your opponent':'';
-              if(vcState==='off'||vcState==='error')return(<div style={{display:'flex',flexDirection:'column',gap:6}}><button data-ct="vc-start" onClick={vcStart} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),width:'100%',fontWeight:700}}>Video call</button>{vcState==='error'&&vcErr?<div data-ct="vc-err" style={{fontSize:'clamp(12.5px,2.5vw,13px)',color:'#f0b8a8',lineHeight:1.4}}>{vcErr}</div>:null}<button data-ct="vc-noring" role="switch" aria-checked={!vcNoRing} onClick={()=>setVcNoRing(v=>!v)} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,minHeight:44,padding:'0 4px',background:'none',border:'none',color:'rgba(255,255,255,.78)',cursor:'pointer',fontSize:'clamp(13px,2.6vw,14px)',textAlign:'left'}}><span>Let opponents video call me</span><span style={{fontWeight:800,color:vcNoRing?'rgba(255,255,255,.5)':'var(--ac2)'}}>{vcNoRing?'Off':'On'}</span></button></div>);
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}><b data-ct="talk-title" style={{color:'#fff',fontSize:15}}>{_talkName}</b><button data-ct="online-talk-close" aria-label="Close" onClick={()=>setOnTalkOpen(false)} style={{minWidth:44,minHeight:44,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:18,cursor:'pointer'}}>✕</button></div>
+            {/* ON8, his picture 1: the other player, with the three dots that hold Report and Block */}
+            {!!oppUid&&<div data-ct="talk-who" style={{display:'flex',alignItems:'center',gap:10,minHeight:44,paddingLeft:2}}><span aria-hidden="true" style={{width:32,height:32,flexShrink:0,borderRadius:'50%',background:'linear-gradient(150deg,#0369a1,#075985)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#fff',fontSize:15}}>{(oppName||'?').slice(0,1).toUpperCase()}</span><span style={{flex:1,minWidth:0,fontSize:16,fontWeight:800,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{oppName}</span><DotsBtn ct="talk-dots" name={oppName} on={!!dots&&dots.uid===oppUid} onOpen={at=>setDots({at,uid:oppUid,name:oppName,from:'chat'})}/></div>}
+            {(()=>{const og=onlineGame;if(!og||og.status!=='active'||!og.w||!og.b)return null;if(!_canCall&&(vcState==='off'||vcState==='error'))return null;/* ON8: video calls are between friends */const rtc=og.rtc||null;const callerName=(rtc&&rtc.from!==cloudUser.uid)?'Your opponent':'';
+              if(vcState==='off'||vcState==='error')return(<div style={{display:'flex',flexDirection:'column',gap:6}}><button data-ct="vc-start" onClick={vcStart} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),width:'100%',fontWeight:700}}>Video call</button>{vcState==='error'&&vcErr?<div data-ct="vc-err" style={{fontSize:'clamp(12.5px,2.5vw,13px)',color:'#f0b8a8',lineHeight:1.4}}>{vcErr}</div>:null}<button data-ct="vc-noring" role="switch" aria-checked={!vcNoRing} onClick={()=>setVcNoRing(v=>!v)} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,minHeight:44,padding:'0 4px',background:'none',border:'none',color:'rgba(255,255,255,.78)',cursor:'pointer',fontSize:'clamp(13px,2.6vw,14px)',textAlign:'left'}}><span>Let friends video call me</span><span style={{fontWeight:800,color:vcNoRing?'rgba(255,255,255,.5)':'var(--ac2)'}}>{vcNoRing?'Off':'On'}</span></button></div>);
               if(vcState==='ringing')return(<div data-ct="vc-ring" style={{display:'flex',flexDirection:'column',gap:8,background:'rgba(110,168,254,.14)',border:'1px solid rgba(110,168,254,.45)',borderRadius:11,padding:'9px 12px'}}><span style={{fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,color:'#cfe0ff'}}>{callerName||'Your opponent'} is calling</span><div style={{display:'flex',gap:8}}><button onClick={vcAccept} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),fontWeight:800,flex:1}}>Answer</button><button onClick={()=>vcHangup(false)} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),flex:1}}>Decline</button></div></div>);
               return(<div data-ct="vc-live" style={{display:'flex',flexDirection:'column',gap:6}}>
                 <div style={{position:'relative',width:'100%',aspectRatio:'4 / 3',background:'#000',borderRadius:12,overflow:'hidden',border:'1px solid rgba(255,255,255,.16)'}}>
@@ -23250,14 +23583,16 @@ function AppMain(){
                   <button onClick={()=>vcHangup(false)} style={{...btn('rgba(236,154,144,.9)','none','#2a0f0c'),flex:1,fontWeight:800}}>Hang up</button>
                 </div>
               </div>);})()}
+            {oppBlocked?<div data-ct="talk-blocked" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.78)',background:'rgba(0,0,0,.2)',borderRadius:10,padding:'10px 12px'}}>You blocked {oppName}. Messages and calls between you are off.{og.result?'':' You can finish this game.'}</div>:<>
             <div style={lbl}>Chat</div>
             <div style={{maxHeight:130,overflowY:'auto',display:'flex',flexDirection:'column',gap:4,background:'rgba(0,0,0,.2)',borderRadius:10,padding:'8px 10px'}}>
               {chat.length===0?<div style={{fontSize:'clamp(13.5px,2.6vw,13.5px)',color:'rgba(255,255,255,.62)'}}>Say hello 👋</div>:chat.slice(-40).map((m,i)=>(<div key={i} style={{fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45}}><span style={{fontWeight:800,color:m.uid===cloudUser.uid?'var(--ac2)':'#86d99a'}}>{m.uid===cloudUser.uid?'You':(m.name||'Them')}: </span><span style={{color:'rgba(255,255,255,.85)'}}>{m.text}</span></div>))}
             </div>
             <div style={{display:'flex',gap:8}}>
-              <input value={chatInput} onChange={e=>setChatInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')onlineSendChat();}} placeholder="Message…" maxLength={240} style={{flex:1,minWidth:0,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.18)',borderRadius:12,padding:'9px 11px',color:'#fff',fontSize:'clamp(14px,2.7vw,14px)'}}/>
-              <button onClick={onlineSendChat} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>Send</button>
+              <input data-ct="chat-box" ref={chatBoxRef} onFocus={e=>{if(!chatOkRef.current){e.target.blur();setRulesAsk(true);}}/* ON8: the rules before he writes for the first time */} aria-label={'Message to '+oppName} value={chatInput} onChange={e=>{setChatInput(e.target.value);if(chatSay)setChatSay('');}} onKeyDown={e=>{if(e.key==='Enter')onlineSendChat();}} placeholder="Message…" maxLength={240} style={{flex:1,minWidth:0,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.18)',borderRadius:12,padding:'9px 11px',color:'#fff',fontSize:'clamp(14px,2.7vw,14px)'}}/>
+              <button data-ct="chat-send" onClick={onlineSendChat} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>Send</button>
             </div>
+            {chatSay&&<div data-ct="chat-say" role="alert" style={{fontSize:14,lineHeight:1.4,color:'#ffb4ab'}}>{chatSay}</div>}</>}
             </div>
           </>)}
         </div>);
@@ -23991,6 +24326,7 @@ function AppMain(){
            with the rows 20 apart there is no room for 44 each. A tap anywhere in this panel, its MOVES heading with it, opens Note on a move on the nearest move that shows (the row under
            the finger first), so a tap on a move opens that one, and the sheet lists them all. Nothing is drawn and nothing moves. */
         const _noteAt=(p)=>{setCoachDraft(coachNotes[p]||'');setCoachNoteAt(p);};
+        const _rvDis=mode==='play'&&!((((opponent==='online'?(onlineGame&&onlineGame.moves):game.history))||[]).length>=2);   /* PL17: beside MOVES in an online game the magnifier opens the game's review; off until there is something to review, as in the row and in the sheet */
         const _noteTap=(mode==='play'&&coachLive&&boardGame.history.length>0)?(e)=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,[role=button]'))return;
           const ls=e.currentTarget.querySelector('.scroll'),bx=ls?ls.getBoundingClientRect():null;let p=boardGame.history.length,bd=Infinity;
           for(const el of e.currentTarget.querySelectorAll('[data-coach-ply]'))for(const q of el.getClientRects()){
@@ -24028,7 +24364,7 @@ function AppMain(){
                 negative margin cancels the padding exactly, so the row's own height and the board are untouched.
                 Measured by #430's antagonist B (42.00 x 61.36 and 42.00 x 46.00 at five geometries) and pinned
                 by gate 53's N4. Keep padding and margin equal and opposite, or the row grows and the board pays. */}
-            <button data-ct="moves-analyze" onClick={analyzeLine} aria-label="Analyze this line" title="Analyze this line" style={{padding:'11px 7px',margin:'-11px -7px',minWidth:44,position:'relative',zIndex:1 /* #374: the moves panel's top margin used to cover the bottom 6px of this box (antagonist: 37 effective of 43) */,background:'none',border:'none',cursor:'pointer',whiteSpace:'nowrap'}}>{/* #550 answer a6 (jobs/copy-chip-flash-slides-analyze-under-the-finger-2026-09-29; Kunal in chat, 11 Nov 2026: "I thought we discussed making those buttons icons and making them smaller"): ICON-ONLY, a 30x22 chip with a 16px glyph, inside a tap box at least 44 wide and 44 tall (the padding and the equal negative margin keep the row's height and width exactly as the chip's) */}<span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:30,height:22,boxSizing:'border-box',borderRadius:6,background:'rgba(var(--acr),.18)',border:'1px solid rgba(var(--acr),.4)',color:'var(--ac2)'}}><AppIcon name="analyze" size={16} sw={2.2}/></span></button>
+            <button data-ct="moves-analyze" onClick={analyzeLine} disabled={_rvDis} aria-label={mode==='play'?'Review this game':'Analyze this line'} title={mode==='play'?'Review this game':'Analyze this line'} style={{...(_rvDis?{opacity:.42}:null),padding:'11px 7px',margin:'-11px -7px',minWidth:44,position:'relative',zIndex:1 /* #374: the moves panel's top margin used to cover the bottom 6px of this box (antagonist: 37 effective of 43) */,background:'none',border:'none',cursor:'pointer',whiteSpace:'nowrap'}}>{/* #550 answer a6 (jobs/copy-chip-flash-slides-analyze-under-the-finger-2026-09-29; Kunal in chat, 11 Nov 2026: "I thought we discussed making those buttons icons and making them smaller"): ICON-ONLY, a 30x22 chip with a 16px glyph, inside a tap box at least 44 wide and 44 tall (the padding and the equal negative margin keep the row's height and width exactly as the chip's) */}<span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:30,height:22,boxSizing:'border-box',borderRadius:6,background:'rgba(var(--acr),.18)',border:'1px solid rgba(var(--acr),.4)',color:'var(--ac2)'}}><AppIcon name="analyze" size={16} sw={2.2}/></span></button>
             {(()=>{const _cpDis=!(boardGame.history&&boardGame.history.length); /* #549 item (47), folded jobs/copy-chip-is-a-live-control-that-does-nothing-with-no-moves-2026-09-29: copyMoves returns at once on an empty history, so at lesson practice move 0 this chip was a full-size live control that did nothing. It stays MOUNTED at the same label and width (removing it would reflow the row and move Analyze on the first move, US-R84) and is disabled and dimmed until a move exists. Amber: flags/amber-549-copy-chip-disabled-at-move-0. TC-LS-048, gate 53. */ return(<button data-ct="moves-copy" disabled={_cpDis} onClick={copyMoves} aria-label="Copy moves" title="Copy moves" style={{padding:'11px 7px',margin:'-11px -7px',minWidth:44,position:'relative',zIndex:1,background:'none',border:'none',cursor:_cpDis?'default':'pointer',whiteSpace:'nowrap'}}><span style={{borderRadius:6,background:copyMsg?'rgba(var(--acr),.25)':_cpDis?'rgba(255,255,255,.03)':'rgba(255,255,255,.08)',border:`1px solid ${copyMsg?'rgba(var(--acr),.5)':_cpDis?'rgba(255,255,255,.08)':'rgba(255,255,255,.18)'}`,color:copyMsg?'var(--ac2)':_cpDis?'rgba(255,255,255,.3)':'rgba(255,255,255,.72)',display:'inline-flex',alignItems:'center',justifyContent:'center',width:30,height:22,boxSizing:'border-box'}}><AppIcon name="copy" size={16} sw={2.1}/></span>{copyMsg&&(<span data-ct="moves-copy-flash" role="status" style={{position:'absolute',right:0,bottom:'calc(100% - 6px)',whiteSpace:'nowrap',pointerEvents:'none',padding:'2px 7px',borderRadius:6,background:'rgba(16,18,24,.97)',border:'1px solid rgba(var(--acr),.5)',color:'var(--ac2)',fontSize:'12px',fontWeight:700,boxShadow:'0 2px 8px rgba(0,0,0,.45)'}}>{copyMsg}</span>)}{/* #547 item (125), jobs/copy-chip-flash-slides-analyze-under-the-finger-2026-09-29: the chip used to BECOME '✓ Copied!' and, right-anchored, grew 28px leftwards and slid Analyze from under the finger, so a second tap at Analyze's old place fired Copy. The chip keeps 'Copy' at its own width and the flash is a label just above it that takes no layout and no taps. */}</button>);})()}
           </div>)}
         </div>
@@ -24054,7 +24390,7 @@ function AppMain(){
           </div>
         </div>
         {/* #366 y11b: on a phone in a lesson this 34px hint paid for the taller note box above the board. */}
-        {boardGame.history.length>0&&!(mode==='learn'&&!wide)&&!_pFill&&!(landPlay&&vp.h<340) /* batch 18 PL9: on a sideways game under 340 tall the panel's room (49 at 568x320) holds the move list and not this two-line tip, which it clipped (it had been 4 cut, then mostly under his bar, before take 4); Analyze is a row in More there */&&(<div data-ct="moves-tip" style={{fontSize:'clamp(12px,2vw,12px)',color:'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.4}}>Tap <span style={{color:'var(--ac2)',fontWeight:600}}>🔍 Analyze</span> to review this line move-by-move and play on from any point.</div>)}
+        {boardGame.history.length>0&&!(mode==='learn'&&!wide)&&!_pFill&&!(landPlay&&vp.h<340) /* batch 18 PL9: on a sideways game under 340 tall the panel's room (49 at 568x320) holds the move list and not this two-line tip, which it clipped (it had been 4 cut, then mostly under his bar, before take 4); Analyze is a row in More there */&&(<div data-ct="moves-tip" style={{fontSize:'clamp(12px,2vw,12px)',color:'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.4}}>{mode==='play'?(opponent==='online'?<>Tap <span style={{color:'var(--ac2)',fontWeight:600}}>🔍</span> to review this game move by move.</>:<>Tap <span style={{color:'var(--ac2)',fontWeight:600}}>More</span>, then <span style={{color:'var(--ac2)',fontWeight:600}}>Review this game</span>, to go through it move by move.</>):<>Tap <span style={{color:'var(--ac2)',fontWeight:600}}>🔍 Analyze</span> to go through this line and play on from any point.</>}{/* batch 18 PL17: Analyze is the free board's name (a lesson's, LS19); a game is reviewed */}</div>)}
       </div>));})()}
 
       {/* Move list (review, clickable + colored) — single horizontal strip */}

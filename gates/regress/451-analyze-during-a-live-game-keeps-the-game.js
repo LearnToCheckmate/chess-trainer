@@ -46,7 +46,7 @@ const ways=(b)=>b.page.evaluate(()=>{const nm=(e)=>((e.innerText||'').trim()||e.
     return {n:/Back to/.test(nm(e))?nm(e):lab(e),foot:/Back to/.test((e.innerText||'')),x:Math.round(r.left*10)/10,y:Math.round(r.top*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,in:r.left>=-0.5&&r.top>=-0.5&&r.right<=innerWidth+0.5&&r.bottom<=innerHeight+0.5,cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,hit:!!h&&(h===e||e.contains(h))};});});
 const yours=(w)=>w.length>0&&w.every(x=>/Back to your game$/.test(x.n));
 const tapWay=async(b,foot)=>{const w=(await ways(b)).find(x=>x.foot===foot);if(!w)throw new Error('no way back '+(foot?'at the foot':'at the top left'));await b.page.mouse.click(w.x+w.w/2,w.y+w.h/2);await b.settle(500);await P.ensureMovesShown(b).catch(()=>{});await b.settle(250);};
-// More, then Analyze, as he does it; then the review's summary
+// More, then Review this game (batch 18 PL17: the row's name, it was Analyze), as he does it; then the review's summary
 const analyze=async(b)=>{await P.tapBtn(b,/^More$/,500);await P.tapBtn(b,/^Review this game$/,150);};
 const summary=async(b,ms)=>{const ok=await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:ms||150000}).then(()=>true,()=>false);await b.settle(500);return ok;};
 // four moves into a game against Pip (two of his, two of the computer's), his move

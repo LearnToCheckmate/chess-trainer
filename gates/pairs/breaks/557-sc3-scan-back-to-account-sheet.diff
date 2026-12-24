@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 5cda098..1e46ff8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8844,3 +8844,3 @@ function AppMain(){
-     if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
--  const openScan=(cam)=>{setScanMsg('');setScanAsk(null);if(needNet('scan',()=>openScan(cam)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK.scan);return;}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};
-+  const openScan=(cam)=>{setScanMsg('');setScanAsk(null);if(needNet('scan',()=>openScan(cam)))return;if(!cloudUserRef.current){openAcct('Sign in to scan a board.');return;}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};
+@@ -10823,3 +10823,3 @@ function AppMain(){
+   /* batch 18 SC5: the phone's own reader needs no connection and no account, so only the outside reading (scanOut) asks for either */
+-  const openScan=(cam)=>{setScanMsg('');setScanAsk(null);if(scanOut){if(needNet('scan',()=>openScan(cam)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK.scan);return;}}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};
++  const openScan=(cam)=>{setScanMsg('');setScanAsk(null);if(scanOut){if(needNet('scan',()=>openScan(cam)))return;if(!cloudUserRef.current){openAcct('Sign in to scan a board.');return;}}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};
    useEffect(()=>{if(cloudUser)setSignAsk(null);},[cloudUser]);   // batch 18 AC8: signed in while it was up, it does not wait for the next sign-out

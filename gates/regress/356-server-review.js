@@ -220,7 +220,7 @@ L.run(async()=>{
  }
  if(ONLY.includes('index')){
   const orig=Module._load;const defs={};
-  Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f,trigger:'written'}),
+  Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f,trigger:'written'}),onSchedule:(o,f)=>({opts:o,fn:f,trigger:'schedule'}) /* ON7: alertStreak */,
     HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},defineSecret:()=>({value:()=>'test-key'}),defineString:(n,o)=>{defs[n]=o;return {value:()=>(o&&o.default)};},info(){},warn(){},error(){}};
     if(r==='firebase-admin')return {apps:[],initializeApp(){}};return orig.call(this,r,...a);};
   let ex=null;try{const p=path.join(FN,'index.js');delete require.cache[require.resolve(p)];ex=require(p);}catch(e){L.note('functions/index.js did not load: '+e.message);}finally{Module._load=orig;}

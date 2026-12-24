@@ -2068,8 +2068,8 @@ As a player who learns a trap or a gambit, I am taught the move that wins, and t
 - No lesson passes over a mate in one: the Fishing Pole Trap ends 8.f3 g3 and it is mate next move whatever White plays. (TC-LS36-02, TC-LS36-03)
 - The lesson that shows the swallow's tail mate is called Swallow's Tail Mate, and a true Dovetail Mate (Cozio's) stands beside it on the Endgames page; each says which other name is its own. (TC-LS36-04, TC-LS36-06)
 - In the Rousseau's 4.d4 line I am told to castle long, because the c4-bishop does not let me castle short. (TC-LS36-05)
-- The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01; the moves themselves: the engine's readings, below)
-- Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08: they come with the engine's readings, not in the gate yet)
+- The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01, TC-LS36-07)
+- Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08)
 - The days I kept under Dovetail Mate, and in every line whose moves changed, are still there. (TC-LS36-06)
 ### US-R403 Six everyday replies have a lesson
 *Added in batch 18 (#557, builder seats B22 and B11), jobs/six-lessons-that-are-missing-2026-12-23 (LS41). His answer A on question 286, 23 Dec 2026, with its picture; the second app audit's finding B2-12 and its recheck.*
@@ -2610,6 +2610,18 @@ As a player in a game over days, I hear that it is my move without opening the a
 - A switch turned off, a sign-out and a deleted account each end the alerts on this phone, and my other phone keeps its own switches. An alert for an account that has signed out of this phone is not shown on it. (TC-ON6-12, TC-ON6-19, TC-ON6-20, TC-ON6-22)
 - Nobody else can read or change where my alerts go, or say for me that my screen is open. (TC-ON6-14)
 - Nobody can flood me: one account is sent at most 60 alerts a day and causes at most 20 challenges and requests a day, a phone the push service no longer knows is dropped, and with the server's switch off nothing is read or sent. (TC-ON6-08, TC-ON6-09, TC-ON6-10)
+
+### US-R398 On an evening when today is still empty, the app tells me once that my streak would end
+*Added in batch 18 (#557, builder seat B6), jobs/an-evening-alert-that-keeps-your-streak-2026-12-23 (ON7), the third kind of his answer A to question 279 on the Desk (3:43pm ET, Wed 23 Dec 2026) and the third row of its picture. NOT LIVE: it stands on US-R397 and is switched off with it (chess.jsx ALERTS_DEFAULT false, the functions' ALERTS parameter 'off'). His steps are in functions/README.md under "Alerts"; how it finds whose evening it is, the calls a month and what it cannot know are in claude/agents/ON6-alerts-557.md, section 6.*
+As a player who keeps a day streak, I do not lose it on an evening when I forgot, and I am not spoken to on any other.
+- With the switch on, at half past seven in the evening by my own clock, wherever I am, one alert says "Keep your streak" and "Day 12. One puzzle keeps it going." on each of my phones that has it on. (TC-ON7-01, TC-ON7-06, TC-ON7-10)
+- The number is the one Home shows. (TC-ON7-17)
+- None on a day that is done, for a streak of one, for one that has already ended, or with the switch off. (TC-ON7-02, TC-ON7-17)
+- Never twice in one of my days, not even when I travel west that evening; never at nine or later. (TC-ON7-03, TC-ON7-04)
+- None when the app is in front of me just then: Home already says it. (TC-ON7-05, TC-ON7-11, TC-ON7-16)
+- A tap opens Home from wherever I am. A game in hand is kept, a review is closed and kept, and a live game whose clock is running is not left. (TC-ON7-13, TC-ON7-18, TC-ON7-19)
+- The switch is the third row of the Alerts page, "Keep your streak / One in the evening, if today is empty", off until I turn it on; each of my phones has its own. (TC-ON7-09, TC-ON7-15)
+- Nobody else can turn it on for me, move my clock or keep the alert from me; nobody's streak is told on a phone that has signed out; and with the server's switch off nothing is read or sent. (TC-ON7-07, TC-ON7-08, TC-ON7-11, TC-ON7-12, TC-ON7-13, TC-ON7-14)
 ### US-R148 A message appearing or going moves nothing, and the short phones' puzzle board is full width
 *Added #550, run-answers build__1794388896663-a42; Kunal, 12 Nov: "We can do the overlays ... make sure the board is maximized and there are no jumps on the page."*
 As a player on a short phone, the puzzle board fills the width, and a hint, a wrong-move note or the explanation after a solve never moves anything on the page.
@@ -3838,6 +3850,16 @@ As a player, signed in or not, I am shown no button that would send a photo or a
 - On the owner's account both are there and work as before. (TC-SC4e)
 - The function that asks Gemini refuses every other account in one plain sentence, before it reads the request, counts it or sends anything, so a call sent past the screen gets nothing. Ask why does not ask Gemini at all since SC7 (US-R386). (TC-SC4a, TC-SC4b)
 - The privacy page says the same: both are on the developer's own account only, and no photo and no question of mine goes to Gemini. (TC-SC4c)
+### US-R395 My phone reads a picture of a board itself, for free, with no connection, and the picture never leaves it
+*Added in batch 18 (#557, builder seat B18), jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23 (SC5), his answer 281 A of Wed 23 Dec 2026 with its picture: "Read on the phone in a second or two, offline, at any age. Screenshots, book diagrams and photos of a screen first, wooden boards later." The reader is a small network of our own (board-reader-1.js), trained on this machine on pictures made by gates/board-reader/make.py from pieces this repository draws itself and from sets anybody may use (gates/board-reader/SETS.tsv names each with its license and its maker). A switch, SCAN_PHONE in chess.jsx, turns it on for everybody; it stays off, and Photo to board stays as US-R384 left it, until the reader meets the bar.*
+As a player, signed in or not, I give the app a screenshot, a printed diagram or a photo of a screen, and I play on from that position.
+- New game has Scan with camera and Upload a photo again, for everybody. Nobody asks me to sign in. (TC-SC5g, TC-SC5q)
+- Find the board shows my picture with a frame on the board. Where the frame is wrong I drag a corner; near its place it goes there by itself. (TC-SC5e, TC-SC5h, TC-SC5l, TC-SC5r)
+- Read the board takes 2 seconds or less on my phone and opens Check the board, with the squares the reader is least sure of marked. (TC-SC5d, TC-SC5i, TC-SC5k, TC-SC5r)
+- The board stands the way my picture shows it. Which side is at the bottom comes from the pieces; where they do not tell, I am asked. (TC-SC5d, TC-SC5i, TC-SC5n)
+- My picture goes nowhere. The app fetches the reader once, at my first scan and not before; after that a scan makes no request and works with no connection. A first scan with no connection tells me so in one line. (TC-SC5a, TC-SC5f, TC-SC5j, TC-SC5o, TC-SC5p)
+- On pieces it has never seen the reader gets at least 99 of 100 squares right on screenshots and 97 on photos of a screen and on printed diagrams; until it does, the switch is off. (TC-SC5b, TC-SC5c)
+- What it cannot read it says plainly: wooden boards cannot be read yet. Then I can set the board up by hand. (TC-SC5m)
 ### US-R386 I can ask why a move was good or bad and get an answer, if I say that I am 18 or older
 *Added in batch 18 (#557, builder seat B15), jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23 (SC7), his own idea of 3:50pm ET and his answer A to question 292 of Wed 23 Dec 2026, with its picture: Claude in place of Gemini, for players who say they are 18 or older. Built and not open: no player sees Ask why until the function is deployed and has answered (his steps: claude/agents/sc7/his-steps.md). Not done on the day it was built, because no build run may ask Claude: the twenty questions about his stored games, each read against the engine, and what a real question costs. The tool for both is claude/agents/sc7/twenty.js.*
 As a player I ask a question of my own about a move in my review, and I know who answers it and what goes there.
@@ -3892,6 +3914,14 @@ As a player who pastes games, I find every one of them in Your games, or I read 
 - Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
 - A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
 - The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
+### US-R367 After a game every door opens the same review
+*Added in batch 18 (#557, builder seat B10), jobs/after-a-game-every-door-opens-the-same-review-2026-12-23 (PL17), from the second app audit's finding B4-02, 23 Dec 2026. A finished game had two doors to its review: the magnifier said "You vs Pip, 0-1" and "You resigned", marked my side and kept my mistake for practice; the row Analyze in the More sheet said "White vs Black", marked nobody and kept nothing.*
+As a player who has just finished a game, I get the same review whatever I tap.
+- The row in the More sheet is called Review this game, in the middle of a game and after it. Analyze is the name of the free board only. (TC-PL17)
+- By either door the review names both players, says the result and how the game ended, marks YOU on my side, and keeps the same moves of mine for practice. (TC-PL17)
+- In the middle of a game against the computer the review knows my side too, and Back to your game gives me the game as I left it. (TC-PL17)
+- Online the button at the end and the magnifier beside the moves open the same review as well, with both ratings, however short the game was. (TC-PL17)
+- Before there is anything to review the row is dimmed, and a game without a result shows no star for one. (TC-PL17)
 ### US-R376 The games I play here are kept in Your games
 *Added in batch 18 (#557, builder seat B10), jobs/games-played-here-are-kept-in-reviews-list-2026-12-23 (RV79), from the second app audit's lead B4-lead-1, 23 Dec 2026. A game played here against the computer or on one device was not kept: after Back to games the list had no row for it, Play opened a new game, and there was no way back to its review, though a pasted game (RV57) is kept.*
 As a player who plays here, I find the games I have finished in Your games, with their reviews.
@@ -3899,7 +3929,6 @@ As a player who plays here, I find the games I have finished in Your games, with
 - The card names the other side and says Won, Lost or Draw from my side; a game on one device shows both names and the bare result. (TC-RV79)
 - Review from the game's last screen is that card's review, and the card carries its counts when I am back at the list; after I close the app the card is still there, and a tap opens the stored review with nothing analysed again. (TC-RV79)
 - The list keeps my last 30 games played here, apart from the 200 pasted ones. (TC-RV79)
-- A review I stopped while a game was still going on left a card for that game; when the game ends, the finished game takes its place. (TC-RV79)
 - The bin on the card asks first and removes it for good; an online game is kept once, and one I removed does not come back. (TC-RV79)
 - No game is shown twice: one that my account's list holds itself has that account's card alone. Filter has Played here beside Pasted and my accounts, and the name box finds these games by the words. (TC-RV79)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
@@ -4080,6 +4109,18 @@ As a player holding the phone sideways, I pick a colour or a piece set and see i
 - On the smallest phone the board stays whole while the choices scroll beside it. (TC-LY32h)
 - Upright the sheet is as it was. (TC-LY32i)
 
+### US-R363 Sideways, Review uses the whole screen
+*Added in batch 18 (#557, builder seat B7), jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23 (LY36): Kunal's answer A on question 307, Thu 24 Dec 2026, picked on a
+picture. Until then the list of games and the screen that shows while a review runs stood in a column 302 wide in the middle of 761: names were cut, and the waiting board was 112 wide with Stop
+under the fold.*
+As a player holding the phone sideways, I read my games and watch a review run without anything cut or out of sight.
+- The list is as wide as the screen, up to the menu button, and none of its words is cut, with Add games closed or open. (TC-LY36b, TC-LY36c)
+- Nothing of it is under the tabs, the menu button or in a side strip. (TC-LY36d)
+- While a review runs the board stands at the left, as tall as the screen, with Stop, the count, Keep the app open and the puzzle beside it, and nothing scrolls. (TC-LY36e, TC-LY36f)
+- Stop asks in place: the board and the count do not move, and Keep going brings back what stood there. (TC-LY36h)
+- The board never changes its box while the review runs. (TC-LY36i)
+- Upright, on an iPad and in a computer's window nothing is different. (TC-LY36j)
+
 ### US-R312 Sideways, New game shows every choice at full size
 *Added in batch 18 (#557, builder seats B3 and B5), jobs/smallest-text-is-12-points-board-letters-grow-with-the-board-2026-12-21 (LY27, its gap of 23 Dec): Kunal's answer A on question 268, "two halves", picked on pictures. Until then the sheet was one narrow column shrunk to 75 to 86 in a hundred, so its words were 9 to 10.4 points on the glass and its buttons 33 to 38.*
 As a player holding the phone sideways, I set up a game without peering at small words, and Start game is always under my thumb.
@@ -4222,6 +4263,15 @@ As a player who learns the endgames one after the other, I go from the easy mate
 - The seven gambits' first cards and More sheets have a plan of one or two sentences. (TC-LS38a, TC-LS38g)
 - A plan says only what its board shows. (TC-LS38h)
 
+### US-R387 Where my state asks for it, the store app knows my age group, and keeps it to itself
+- Some US states make the app stores tell an app the age group of its user. The Android app and the iPhone app ask their store first whether such a rule holds for me. Where none does, nothing is asked and nothing changes; on the website it never comes. (TC-WB13b, TC-WB13c, TC-WB13h)
+- If I am under 13, or a parent has not said yes, or the store does not know my age where it has to, I have no account there: the menu, the Account sheet, the small window and Play online say why in plain words and what to do. Lessons, puzzles and games against the computer go on. (TC-WB13f, TC-WB13g)
+- If I am signed in when that comes, I am signed out and told where the reason stands; what I did stays on my phone. (TC-WB13i)
+- Under 18 there is no Ask why; all else is as it was. (TC-WB13j)
+- My age group is in the open app and nowhere else: not saved, not sent, not in a log. The privacy page says so. (TC-WB13d, TC-WB13e)
+- With no network, or a store that gives no answer, the app opens as always. (TC-WB13b, TC-WB13c)
+- Both apps have this part switched off until they are made for the stores. (TC-WB13e)
+
 ### US-R417 No screen of mine stops because the app uses a name that is not there
 *Added in batch 18 (#557, builder seat B5), the lead's order of 24 Dec 2026. The box "We have a new home" (WB4) used the name of a shadow that was defined inside another part of the app. The bundler built it without a word, no test had opened the box in a browser, and showing it would have stopped the whole app on the day of the move to the new address.*
 As a player I open any box or screen, also one that is shown for the first time, and the app does not stop.
@@ -4286,6 +4336,31 @@ As a player who adds a friend, I have each friend once, and I am asked once.
 - Nobody else can stand between two players who add each other. (TC-ON10r)
 - The rules the service enforces did not change. (TC-ON10m, TC-ON10q)
 - NOT PROVEN HERE: the real service with two phones. To see it, two accounts on two phones: each types the other's username and taps Add, then both tap Accept. Each list shows the other once.
+### US-R418 With my alerts off my account does not keep where to reach my phone
+*Added in batch 18 (#557, builder seat B2), jobs/turning-both-alerts-off-drops-the-phones-address-at-once-2026-12-24 (AC22), from the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, both 24 Dec 2026. The address alerts reach a phone by goes into the account when a player turns an alert on. With the alerts turned off again it stayed there until he signed out or deleted his account. The job says both alerts; ON7 made them three on the same day, and the rule is the last one off. The alerts themselves are not live yet (US-R397).*
+As a player who turns my alerts off, I know that the app keeps nothing it does not need.
+- With the last alert turned off my account holds no address of this phone, at once; my other phone keeps its own. (TC-AC22c)
+- With the evening alert on it also keeps how far my phone's clock is from UTC and when I last had the app open around half past seven in the evening; turned off, neither. (TC-AC22m)
+- With one alert left on the address stays. (TC-AC22b)
+- With no connection I can turn them off all the same: the switches read off, a line says that my account is told as soon as there is a connection, and the app does it by itself. (TC-AC22e, TC-AC22f, TC-AC22g, TC-AC22h, TC-AC22j)
+- With no connection a switch that is on reads on. (TC-AC22j)
+- An alert that was on its way is not shown; the phone says once that alerts are off here. (TC-AC22l)
+- Turned on again, they work as before. (TC-AC22d, TC-AC22i)
+- The privacy page says how long the address is kept. (TC-AC22k)
+### US-R385 I can report or block another player
+*Added in batch 18 (#557, builder seat B2), jobs/report-and-block-beside-the-other-players-name-2026-12-23 (ON8), his answer A to question 289 on the Desk, 3:48pm ET Wed 23 Dec 2026, with its four pictures (claude/agents/shots/557-q-a-*.png). Two players could write to each other and call each other, and nobody could report or block anybody. Apple and Google both ask for that before they take an app in which players write to each other.*
+As a player, I can end all contact with another player, and tell the people who run the app about him.
+- Beside the other player's name in the chat, and beside each name in Friends, three dots open a small card with Report and Block; in Friends it also has Remove friend, which was a cross. (TC-ON8p, TC-ON8w, TC-ON8x)
+- Report asks what is wrong, one of four, and sends it with who, about whom, when, and the last messages of the game. The other player is not told. Five a day go through. (TC-ON8l, TC-ON8s)
+- After Block neither of us can write to the other, call, challenge, ask for a rematch, join the other's game, send a friend request or be paired in Quick match, also past the screen. The friendship and any request end. The game we are in can be finished. (TC-ON8c, TC-ON8d, TC-ON8e, TC-ON8f, TC-ON8i)
+- He is not told. A message of his says that it was not sent, and no more. (TC-ON8g, TC-ON8r)
+- The players I blocked are at the end of Friends, with Unblock. A block I make without a connection counts here at once and reaches my account later. (TC-ON8h, TC-ON8o, TC-ON8t, TC-ON8w)
+- Before I write to anybody for the first time the rules of the chat come up: I agree once, for all my phones, or I go on reading. (TC-ON8q, TC-ON8u)
+- A message with a word of the list is not sent; it stays in the box and a line says why. A harmless word that holds such a word inside it goes through. (TC-ON8n, TC-ON8r)
+- Only friends can call each other. A stranger from Quick match has a chat and no video button, and his call does not ring. (TC-ON8v, TC-PL-068)
+- When I delete my account the players I blocked go with it. (TC-ON8m)
+- Taken along from the final read of the batch: two players who tap Quick match in the same moment get one game (ACCOUNT3-6, TC-ON8j); a game nobody played cannot be written with me in it as its loser (the rules' half of ACCOUNT3-5, TC-ON8k).
+- NOT PROVEN HERE: the service itself. The rules hold for everybody once he has published firestore.rules (OP16); until then a block holds on the phone of the one who made it, and a report cannot be sent.
 ### US-R356 The games I paste and the games I play here are on both my phones
 *Added in batch 18 (#557, builder seat B2), jobs/his-pasted-games-are-kept-in-the-account-2026-12-23 (AC16), from question q27 of the batch (answer A, the orchestrator, 23 Dec 2026). A game pasted into Review was only on the phone it was pasted on, and "Sign out" with "Remove my data" deleted it for good. Since RV79 the games played here are rows of the same list, so they were lost the same way.*
 As a player with an account, I find the games I pasted and the ones I played here on every phone I sign in on.

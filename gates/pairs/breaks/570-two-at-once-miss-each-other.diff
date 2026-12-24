@@ -1,0 +1,13 @@
+diff --git a/index.html b/index.html
+index ac6ac9c..4037897 100644
+--- a/index.html
++++ b/index.html
+@@ -499,7 +499,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         }, function(){});
+         /* ACCOUNT3-6 (the final read of batch 18): TWO WHO TAP IN THE SAME MOMENT FIND EACH OTHER. Each read the queue before the other was in it, wrote its own entry and then listened
+            to that alone, so both waited for a third. With his entry in the queue it is read once more: whoever wrote second sees the first. */
+-        const off=_mmu; _mmTry(u,me,tc,skip,true).then(function(g2){ if(!g2) return; if(_mmu===off&&_mmu){ try{_mmu();}catch(e){} _mmu=null; } won(g2); }).catch(function(){});
++        const off=_mmu; Promise.resolve(null).then(function(g2){ if(!g2) return; if(_mmu===off&&_mmu){ try{_mmu();}catch(e){} _mmu=null; } won(g2); }).catch(function(){});
+         return {waiting:true};
+       };
+       C._gameLeave = function(){ if(_gu){ _gu(); _gu=null; } };
