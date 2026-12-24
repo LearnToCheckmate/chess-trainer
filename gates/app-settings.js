@@ -22,19 +22,21 @@
 //   manifest.webmanifest: its "name" and its "short_name".
 //   og-card.png, the picture a shared link shows, cannot be written here: it is drawn from site/share-picture.html, a page with marks, by
 //     node gates/draw-share-picture.js, and remembers the page and the app's screen it was drawn from. write and check say when it is older than either.
-//   <file>.tpl under site/, store/, android/ or ios/, for a file that cannot carry a mark (JSON, XML, Gradle, YAML, text): {{name}}, or
+//   <file>.tpl under site/, store/, android/, ios/ or host/, for a file that cannot carry a mark (JSON, XML, Gradle, YAML, text): {{name}}, or
 //     {{package|the words to write while it is empty}}. <file>, beside it, is written from it.
 //
 // THE VALUES: name, shortName, address (whole, ending in /), seller, email, package; and formerAddress, which is empty until the app has moved. Made from them: NAME (capitals), host (the address as people
 //   read it: no https://, no last /), domain and path (the same address in its two parts, name.example and /path/, which the store files ask for one
-//   by one), and in .html only: logo (the wordmark in its two colours, its words run together), logoLines (the same with its words apart, for two
-//   lines) and mailto (the email as a link).
+//   by one); formerHost, formerDomain, formerFolder and formerAccount (the address before the move in its parts, and today's while the app has not moved: "name.example/path",
+//   "name.example", "path", "name"); and in .html only: logo (the wordmark in its two colours, its words run together), logoLines (the same with its words apart, for two lines), mailto (the email as a link) and
+//   servedBy (the privacy page's sentence on who serves the app at these addresses).
 //
 // AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-gap words, or
 //   "[to be filled in before the store opens]", and carries class ph, the colour the pages mark a gap with; an attribute that needs it is left out.
 //
 // MOVING TO A NEW ADDRESS (WB4, seat B12; story US-R327; gate 514). A phone keeps what the app has saved under the address it was saved at, so a new address opens empty. The way over is
 // built (chess.jsx, search MOVE) and off: it is on when address is the new one and formerAddress the one before. write refuses a new address that says neither the former one nor "none".
+//   HIS STEPS, each with its button, are the page host/steps.html; what a landing does on that day is claude/agents/wb15/the-day-it-goes-on.md (WB15).
 //   1. The new address must answer on its own, beside the old one. A custom domain on this repository's own GitHub Pages does not do, as far as we know (GitHub's own page about it
 //      could not be opened from the build machine): every visit of the old address is then sent on to the new one, no page of ours opens there again, and nobody can reach what was
 //      saved there.
@@ -49,7 +51,7 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const KEYS=['name','shortName','address','seller','email','package'],MOVED='formerAddress';   // MOVED: the one value that is allowed to be missing
 const GAP='[to be filled in before the store opens]';
 const PLAN_PAGES=['chess-tracker.html','chess-tracker.template.html'];   // gen_tracker.py's page about the project, not the app
-const FOLDERS=['site','store','android','ios'];                          // read when they are there
+const FOLDERS=['site','store','android','ios','host'];                   // read when they are there
 const JS_FILES=['chess.jsx','functions/index.js'];
 const JS_LINE=/^(const APP_SET=)\{.*\}(;[ \t]*\/\/ app-settings\.json.*)$/gm;
 
@@ -77,14 +79,19 @@ const emptyKeys=(S)=>KEYS.filter(k=>!S[k]);
 // the address this tree was last filled with, when the settings file now names another and does not say what becomes of what people have saved at the first
 function movedWithoutAWord(root,S){let was='';try{const m=/^const APP_SET=(\{.*\});[ \t]*\/\/ app-settings\.json/m.exec(fs.readFileSync(path.join(root,'chess.jsx'),'utf8'));was=m?JSON.parse(m[1]).address:'';}catch(e){}
   return (was&&was!==S.address&&S[MOVED]!==was&&S[MOVED]!=='none')?was:null;}
-function values(S){const u=new URL(S.address);return Object.assign({},S,{NAME:S.name.toUpperCase(),host:S.address.replace(/^https:\/\//,'').replace(/\/$/,''),domain:u.hostname,path:u.pathname});}
+const bare=(a)=>a.replace(/^https:\/\//,'').replace(/\/$/,'');
+const former=(S)=>/^https?:/.test(S[MOVED]||'')?S[MOVED]:S.address;   // the address before the move; while there was none, today's
+function values(S){const u=new URL(S.address),f=new URL(former(S));return Object.assign({},S,{NAME:S.name.toUpperCase(),host:bare(S.address),domain:u.hostname,path:u.pathname,formerHost:bare(former(S)),formerDomain:f.hostname,formerFolder:f.pathname.replace(/^\/|\/$/g,''),formerAccount:f.hostname.split('.')[0]});}
 
 // ── ONE FILE OF EACH KIND ──────────────────────────────────────────────────────────────────────────────────────
 const esc=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const HTML_ONLY={
   logo:(S)=>{const w=S.name.split(/\s+/);return esc(w[0])+'<span>'+esc(w.slice(1).join(''))+'</span>';},        // the first word white, the rest blue
   logoLines:(S)=>{const w=S.name.split(/\s+/);return esc(w[0])+'<span>'+esc(w.slice(1).join(' '))+'</span>';},
-  mailto:(S)=>S.email?'<a href="mailto:'+esc(S.email)+'">'+esc(S.email)+'</a>':''};
+  mailto:(S)=>S.email?'<a href="mailto:'+esc(S.email)+'">'+esc(S.email)+'</a>':'',
+  /* WB15: GitHub serves an address of its own, Cloudflare every other one (host/). Whoever changes these words reads the proofs of svc-github in store/pages/proof.tsv again */
+  servedBy:(S)=>{const git=(a)=>/\.github\.io$/.test(new URL(a).hostname),G='<strong>GitHub Pages</strong>',C='<strong>Cloudflare</strong>',one=' serves the app. It logs each visitor\'s internet address, for security.';
+    if(git(S.address))return G+one;return git(former(S))?C+' serves the app, and '+G+' does at its former address. Both log each visitor\'s internet address, for security.':C+one;}};
 // a mark's words with its values put in; null when a value it needs is empty
 function expand(tpl,S,where,inTag){
   const V=values(S);const known=(k)=>Object.prototype.hasOwnProperty.call(V,k)||(!inTag&&Object.prototype.hasOwnProperty.call(HTML_ONLY,k));
@@ -154,7 +161,7 @@ function fillTpl(text,S,file){
 
 // ── THE FILES ──────────────────────────────────────────────────────────────────────────────────────────────────
 function walk(root,dir,out){let es=[];try{es=fs.readdirSync(path.join(root,dir),{withFileTypes:true});}catch(e){return out;}
-  for(const e of es){if(e.name==='node_modules'||e.name.startsWith('.git'))continue;const r=dir+'/'+e.name;if(e.isDirectory())walk(root,r,out);else if(e.isFile())out.push(r);}return out;}
+  for(const e of es){if(e.name==='node_modules'||e.name==='www' /* what a build makes there: ios/build-web.js, host/build.js */||e.name.startsWith('.git'))continue;const r=dir+'/'+e.name;if(e.isDirectory())walk(root,r,out);else if(e.isFile())out.push(r);}return out;}
 // every file that carries a value: {file: what is written, from: what it is written from, fill}
 function files(root){
   const out=[];const has=(f)=>fs.existsSync(path.join(root,f));

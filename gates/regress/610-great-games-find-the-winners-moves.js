@@ -31,8 +31,12 @@
 //            Go again starts it over, and the row still says what he found; the browser's own Back leads to the page and to Discover.
 //  TC-LS45u the file does not come: the page says so and Try again brings it.
 //  TC-LS45w zero app errors.
-// CONTROLS: gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json (node) and --page.json. No CONTROL-RECORD yet: the page half has not run (24 Dec 2026: no test runs in a browser before the
-// last job is built).
+// CONTROLS: gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json (node; its four breaks were caught, the lines below) and --page.json (five breaks for the page half, which has not run:
+// 24 Dec 2026, no test runs in a browser before the last job is built).
+// CONTROL-RECORD: b81172af 2026-12-24 total=40 red=1 scope=trial:e0d74dbe1949 how=#557 LS45 (batch 18, B25), in Node, no browser [control-records] gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json, break a-finished-game-is-unfinished: a game he went through on one phone and began again on the other loses how many he found - red: TC-LS45e; the real code (bundle 6ca1b06d14d9) 40 of 40 in the same run
+// CONTROL-RECORD: b81172af 2026-12-24 total=40 red=2 scope=trial:f842d76126f1 how=#557 LS45 (batch 18, B25), in Node, no browser [control-records] gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json, break what-they-did-is-always-a-capture: after his move the bubble says that the other side took it, whatever they played - red: TC-LS45d; the real code (bundle 6ca1b06d14d9) 40 of 40 in the same run
+// CONTROL-RECORD: b81172af 2026-12-24 total=40 red=1 scope=trial:19eeb93e85ec how=#557 LS45 (batch 18, B25), in Node, no browser [control-records] gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json, break a-stronger-move-is-called-as-good: a move the engine finds stronger than the one that was played is told he played one just as good - red: TC-LS45d; the real code (bundle 6ca1b06d14d9) 40 of 40 in the same run
+// CONTROL-RECORD: b81172af 2026-12-24 total=40 red=2 scope=trial:6ca1b06d14d9 how=#557 LS45 (batch 18, B25), in Node, no browser [control-records] gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json, break the-games-are-not-kept-for-offline: with no connection the page Great games is empty for everybody who has not opened it before - red: TC-LS45f; the real code (bundle 6ca1b06d14d9) 40 of 40 in the same run
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');const T=require('../great-games.js');
 console.log('610-great-games-find-the-winners-moves: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' and '+T.FILE);
 const ROOT=path.join(__dirname,'..','..'),ONLY=process.env.CT_G610_ONLY||'',J=JSON.stringify,GAMES=T.load()||[],OPERA=GAMES.find(g=>g.id==='opera-1858'),no=T.no;
@@ -114,7 +118,9 @@ L.run(async()=>{
   const openGame=async(id)=>{await b.page.locator('[data-ct="great-row"][data-id="'+(id||'opera-1858')+'"]').click();await b.page.locator('[data-ct="pz-msg"]').waitFor({state:'visible',timeout:8000});await b.settle(120);return read();};
   const uci=(x,ms)=>{const m=W.mv[x],f='abcdefgh';return b.move(f[m.fc]+(8-m.fr),f[m.tc]+(8-m.tr),ms==null?120:ms);},ASK=(k)=>new RegExp('question '+(k+1)+'\\. ?What did he play\\?');
   const flat=(s)=>s.replace(/\u2713 /,'').replace(/\n/g,' ').replace(/\s+/g,' ').trim(),said=(x,how)=>flat(E.greatSaid(TOY,W,x,how)),plain=(s)=>String(s||'').replace(/[\u2654-\u265f]/g,'').replace(/\s+/g,' ').trim(),sans=(s)=>plain(s).replace(/\b[KQRBN](?=[a-h]?[1-8]?x?[a-h][1-8])/g,'');   // a move in a sentence is drawn with its piece's sign, so the letter is left out on both sides
-  const close=async(tag)=>{L.say(b.errs.filter(e=>!/great-games|ERR_FAILED/.test(e)).length===0,'TC-LS45w '+tag+': zero app errors',b.errs.slice(0,3));await b.close();b=null;};
+  // own: the part that keeps the file from coming; there alone the browser's line about it is the test's own doing
+  const close=async(tag,own)=>{const errs=own?b.errs.filter(e=>!/great-games|ERR_FAILED/.test(e)):b.errs;
+   L.say(errs.length===0,'TC-LS45w '+tag+': zero app errors',errs.slice(0,3));await b.close();b=null;};
   try{
   if(PART('p'))for(const g of GEOS){await launch('page',g);const d=await discover(),q0=hits;await b.shot('557-ls45-discover-'+g);const row=d.door&&d.beside;
    L.say(!!row&&Math.abs(d.door.r.t-d.beside.r.t)<1&&d.door.r.l>=d.beside.r.r-1&&d.door.r.h>=44&&/^Great games/.test(d.door.name)&&q0===0,'TC-LS45p '+g+' the door "'+(d.door&&d.door.name.replace(/\n/g,', '))+'" stands beside Read chess notation, in its row, and nothing has asked for the games yet ('+q0+' requests)',{door:d.door,beside:d.beside,q0});
@@ -173,7 +179,7 @@ L.run(async()=>{
    await b.settle(300);await openGame();await b.settle(500);await b.page.evaluate(()=>history.back());await b.settle(800);const k1=await read();await b.page.evaluate(()=>history.back());await b.settle(800);const k2=await read();L.say(k1.page&&!k1.count&&k2.disc&&!k2.page,'TC-LS45t the browser\'s own Back leads from the game to the page, and from there to Discover',{game:k1.count,page:k1.page,disc:k2.disc});await close('place');}
 
   if(PART('u')){await launch('none');gone=true;await discover();await b.tapCt('disc-great',300);await b.page.locator('[data-ct="great-wait"][data-state="down"]').waitFor({state:'visible',timeout:25000}).catch(()=>{});const n=await read();gone=false;await b.tapCt('great-retry',300);await b.page.locator('[data-ct="great-row"]').first().waitFor({state:'visible',timeout:9000}).catch(()=>{});const p=await read();
-   L.say(n.wait==='down'&&/The games did not load/.test(n.words.map(w=>w.x).join(' '))&&p.rows.length===LIST.length,'TC-LS45u where the file does not come the page says so, and Try again brings it ('+p.rows.length+' rows)',{wait:n.wait});await close('none');}
+   L.say(n.wait==='down'&&/The games did not load/.test(n.words.map(w=>w.x).join(' '))&&p.rows.length===LIST.length,'TC-LS45u where the file does not come the page says so, and Try again brings it ('+p.rows.length+' rows)',{wait:n.wait});await close('none',true);}
   }finally{if(b)await b.close().catch(()=>{});}
  }
 });

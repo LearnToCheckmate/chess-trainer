@@ -2507,7 +2507,7 @@ swallowed. (3) Online games were not testable here — signing in is blocked in 
 ## #452 — the Preview gallery now says which cards it can drive and which need your hands, and the instructions stop disappearing (2026-10-01)
 
 **What was wrong, and it was wrong in the one place that costs your time.** The Preview gallery is where we put the
-things only you can do. It had two cards. Tapping the second one — "our review of Kunal2023 v Kevitsch" — put the
+things only you can do. It had two cards. Tapping the second one — "our review of Kunal v FlatLake" — put the
 instruction on screen and then **took it away after about nine seconds**. The job it was asking for (open the game,
 hit Analyze, open the summary, screenshot the grade rows for both players) takes **twenty to sixty seconds**. So the
 instructions were gone two to seven times over before you could finish the first step, leaving you on the Review
@@ -2533,8 +2533,8 @@ now it waits for you, which is the point, but it does mean the ✕ is the way ou
 **Three things you will meet, found by the adversarial pass and NOT fixed here.** I would rather you heard them
 from me than hit them.
 
-1. **What stays on screen is the card's title, not its steps.** The bar keeps "Review: the grade rows for Kunal2023
-   v Kevitsch" — 46 characters. The card itself carries 608, including "Analyze", "BOTH players", "both accuracies"
+1. **What stays on screen is the card's title, not its steps.** The bar keeps "Review: the grade rows for Kunal
+   v FlatLake" — 46 characters. The card itself carries 608, including "Analyze", "BOTH players", "both accuracies"
    and "two screenshots if it does not fit". None of those four survive the tap. The obvious fix is wrong: the bar
    already covers the bottom of the screen, and the grade rows are the thing you are photographing, so a bar big
    enough to hold all the steps would be *in* your screenshot. The right fix is a second button on the bar that

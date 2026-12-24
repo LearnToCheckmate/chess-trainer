@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 654468ea..ff340c76 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20470,3 +20470,3 @@ function AppMain(){
+             :(<div style={{padding:'10px 13px',borderRadius:12,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',fontSize:'clamp(14px,2.6vw,14px)',color:'var(--ac2)',lineHeight:1.45,..._sdAt('1 / -1',2,{marginTop:8,padding:'4px 12px',fontSize:13,lineHeight:1.4})}}>♟ Continuing from your reviewed position. You'll play <b>{pColor==='w'?'White':'Black'}</b> (the side to move): switch the color below if you'd rather take the other side.</div>))}
+-          <div data-ct="setup-scan" style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(_psN?1:2)}>
++          <div data-ct="setup-scan" style={_setSd?_sdAt(1,_sdR,{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(_psN?1:2)}>
+             <div style={{display:'flex',gap:_setSd?_sdG:10}}>

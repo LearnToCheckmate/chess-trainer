@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index f029f388..cabe4e34 100644
+index 6e0bdf6..37d0f57 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8558,3 +8558,3 @@ function AppMain(){
+@@ -12217,3 +12217,3 @@ function AppMain(){
       Delete account) the other starts again too: one tap in it wrote his cards back, for whoever signed in next. tabHeard is the newest render's; ownRef: this tab has seen whose phone it is (and keeps it: signed out in the other tab, it may hear of that before the phone is cleared). */
 -  const tabHeardRef=useRef(null);const ownRef=useRef(false);if(!ownRef.current&&ownerHere())ownRef.current=true;
 +  const tabHeardRef=useRef(null);const ownRef=useRef(false);if(!ownRef.current&&ownerHere())ownRef.current=false;
-   const startAgain=()=>{if(window.__ctStartAgain)return;window.__ctStartAgain=true;/* this tab is about to, or is the one that clears the phone */storeFreeze();try{window.location.reload();}catch(e){}};
-@@ -8569,3 +8569,3 @@ function AppMain(){
+   const startAgain=()=>{if(window.__ctStartAgain)return;/* this tab is about to, or is the one that clears the phone */ctStartOver();};
+@@ -12228,3 +12228,3 @@ function AppMain(){
      if(SYNC_KEYS.indexOf(k)>=0)try{syncApplyState(k,v);}catch(_e){}};
 -  useEffect(()=>{const f=(e)=>tabHeardRef.current(e);try{window.addEventListener('storage',f);}catch(e){}return ()=>{try{window.removeEventListener('storage',f);}catch(e){}};},[]);
 +  useEffect(()=>{const f=(e)=>tabHeardRef.current(e);try{window.addEventListener('storage-never',f);}catch(e){}return ()=>{try{window.removeEventListener('storage',f);}catch(e){}};},[]);

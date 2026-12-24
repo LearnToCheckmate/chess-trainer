@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 654468ea..e0a06d87 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8707,3 +8707,3 @@ function readerLoad(){if(typeof window==='undefined'||typeof document==='undefin
+     sc.onerror=()=>no('reader-load');document.head.appendChild(sc);});
+-  _readerP=p;p.catch(()=>{if(_readerP===p)_readerP=null;});return p;}
++  _readerP=p;p.catch(()=>{});return p;}
+ function scanRights(grid){let s='';if(grid[7][4]==='K'){if(grid[7][7]==='R')s+='K';if(grid[7][0]==='R')s+='Q';}if(grid[0][4]==='k'){if(grid[0][7]==='r')s+='k';if(grid[0][0]==='r')s+='q';}return s||'-';}

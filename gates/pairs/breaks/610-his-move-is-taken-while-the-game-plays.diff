@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 23935961..28a5fe96 100644
+index 2393596..28a5fe9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17879,7 +17879,7 @@ function AppMain(){
-       if(curPuzRef.current&&curPuzRef.current.away){awayPlay(g,mv);return;}   /* DR16: a win or an ending played again is no puzzle: every move is played, and the app answers it */
-       if(puzSolvedRef.current){if(pzPlayOnRef.current&&pzPlayOnRef.current(g,mv))return;UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
+@@ -17881,3 +17881,3 @@ function AppMain(){
        const p=curPuzRef.current;const step=puzStepRef.current;
 -      if(!p||step>=p.sol.length||(p.great&&g!==p.pos)/* LS45: moves are being played: it is not his turn */){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
 +      if(!p||step>=p.sol.length/* LS45: moves are being played: it is not his turn */){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
        const nb=applyMove(g.board,mv);const played=toSAN(g,mv,nb);
-       const ng=makeMove(g,mv);const isMate=getStatus(ng)==='checkmate';
-       if(p.mine&&!p.great)setDrillAfter({fen:toFEN(ng)});   /* #553: the drill bar's 'after', right or wrong */

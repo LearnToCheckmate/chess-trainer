@@ -85,7 +85,7 @@ L.run(async()=>{
     const has=async(n)=>b.page.evaluate(BTN,n);
     try{
       // 2, 3 and 4 solved: Free play from its first puzzle, then the tier from its first
-      await Z.seedSolved(b,ids(1,4));await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,/^🧩 Free play/,900);
+      await Z.seedSolved(b,ids(1,4));await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,Z.FREE,900);
       const f0=keep(await rd(b)),fp=await has('Previous puzzle'),fn=await has('Next puzzle');const f1=await step(b,'Previous puzzle');
       L.say(f0.i===0&&onlyTheirs(f0,1,N)&&!!fp&&fp.off&&faded(fp)&&!!fn&&!fn.off&&f1.i===0,g+'TC-PZ14b Free play, puzzle 1 of '+N+': Previous is switched off and faded and a tap on it changes nothing, Next is on',{at:f0.i,count:f0.count,prev:fp,next:fn&&{off:fn.off},after:f1.i});
       const f2=keep(await step(b,'Next puzzle'));L.say(f2.i===4&&onlyTheirs(f2,5,N),g+'TC-PZ14c Free play with 2, 3 and 4 solved: Next goes from 1 to 5 (read: '+(f2.i==null?'none':f2.i+1)+')',f2);
@@ -106,7 +106,7 @@ L.run(async()=>{
       // Free play from its last puzzle: every other puzzle solved, the last tier opens on it, and Free play stays on the puzzle that is up
       await Z.setStore(b,{[Z.PZKEY]:{solved:Object.fromEntries(ids(0,N-1).map(id=>[id,1])),streak:0,best:0,xp:0,online:0,onlineIds:{}},[Z.PZUKEY]:'1'});await b.home();await b.tile('Puzzles');await b.settle(600);
       await Z.tapBtn(b,new RegExp(TL.name),900);const l0=keep(await rd(b));
-      await b.page.evaluate(()=>{});await Z.tapAria(b,'Back to Journey',700).catch(()=>Z.tapBtn(b,/Journey/,700));await Z.tapBtn(b,/^🧩 Free play/,900);
+      await b.page.evaluate(()=>{});await Z.tapAria(b,'Back to Journey',700).catch(()=>Z.tapBtn(b,/Journey/,700));await Z.tapBtn(b,Z.FREE,900);
       const l1=keep(await rd(b)),ln=await has('Next puzzle'),lp=await has('Previous puzzle');const l2=await step(b,'Next puzzle');
       L.say(l0.i===N-1&&l1.i===N-1&&onlyTheirs(l1,N,N)&&!!ln&&ln.off&&faded(ln)&&!!lp&&!lp.off&&l2.i===N-1,g+'TC-PZ14e Free play\'s last puzzle ('+N+' of '+N+'): Next is switched off and faded, a tap on it changes nothing (read: '+(l2.i==null?'none':l2.i+1)+'), Previous is on',{tier:l0.i,free:l1.i,count:l1.count,next:ln});
     }catch(x){e=String(x&&x.message||x).split('\n')[0].slice(0,200);}

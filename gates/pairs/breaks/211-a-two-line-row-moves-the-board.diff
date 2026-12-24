@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4575eb4..cf5f0e1 100644
+index 26c325f9..dc0ff141 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19199,7 +19199,7 @@ function AppMain(){
-         {revStream&&revFit.head&&reviewView!=='summary'&&_stripEl(true)}{/* under the tall fit (no top row: back and more ride in the top player bar) the strip keeps its place under the bottom bar, so it never becomes the screen's first row */}
+@@ -25561,7 +25561,7 @@ function AppMain(){
          {_showBars&&!landBars&&pBar(topColor,true)}
+         {_engLow&&(anaMode?(engOn||!!anaTxt):!!_padCards)&&(<div data-ct="rev-engine-low" style={{position:'relative',height:0,width:boardPx,flexShrink:0,zIndex:50}}><div style={{position:'absolute',left:0,right:0,bottom:-1,height:44,background:baseBg,display:'flex',alignItems:'center'}}>{_engTopEl||_cardsTopEl}</div></div>)}
          {_bubOn&&revStream&&(<div ref={revBubRef} data-ct="rev-line-bubble-anchor" style={{position:'relative',height:0,width:boardPx,flexShrink:0,zIndex:60}}>{!revBubFit.below&&_bubEl(false)}</div>)}
 -        {_pzSayOn&&!wide&&(<div data-ct="pz-bubble-at" style={{position:'relative',height:0,width:boardPx,flexShrink:0,zIndex:60}}>{_pzSay(false)}</div>)}{/* batch 18 LY26: what Puzzles and the drills say, on the board's top edge, outside the board's own grid */}
 +        {_pzSayOn&&!wide&&(<div data-ct="pz-bubble-at" style={{position:'relative',height:(String(puzMsg||'').length>40?22:0),width:boardPx,flexShrink:0,zIndex:60}}>{_pzSay(false)}</div>)}{/* batch 18 LY26: what Puzzles and the drills say, on the board's top edge, outside the board's own grid */}

@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 23935961..10e5d994 100644
+index 2393596..10e5d99 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20132,7 +20132,7 @@ function AppMain(){
-       <div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:8}}>{rows.map(G=>{const r=greatRowTxt(G,K[G.id]),on=last===G.id,fs=vw<360?12.5:13,st=(<span data-ct="great-state" style={{flexShrink:0,fontSize:fs,lineHeight:'17px',fontWeight:r.k==='done'?700:400,color:/^[1-9]\d* of/.test(r.t)?'#86d99a':'rgba(255,255,255,.62)',whiteSpace:'nowrap'}}>{r.t}</span>);return(<button key={G.id} type="button" data-ct="great-row" data-id={G.id} data-state={r.k} data-last={on?'1':undefined} onClick={()=>openGreat(G)} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:58,boxSizing:'border-box',padding:'8px 12px',borderRadius:12,background:'rgba(255,255,255,.05)',border:'1px solid '+(on?'var(--ac)':'rgba(255,255,255,.12)'),color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BTN,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
-         <span style={{flex:1,minWidth:0}}><span data-ct="great-name" style={{display:'block',fontSize:14 /* as drawn; 'Praggnanandhaa beats Carlsen' and '12 moves' stand on one line of a 375 phone */,fontWeight:700,lineHeight:'19px'}}>{G.name}</span><span style={{display:'flex',alignItems:'flex-end',gap:8,marginTop:2}}><span data-ct="great-sub" style={{flex:1,minWidth:0,fontSize:fs,lineHeight:'17px',color:'rgba(255,255,255,.62)'}}>{G.row}</span>{tight&&st}</span></span>{!tight&&st}</button>);})}</div></div>):null;})}
+@@ -20134,3 +20134,3 @@ function AppMain(){
    </div>);};
 -  const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
 +  const _trainUp=true;/* BREAK: the Train page's figures are worked out whenever the list changes */
    const realOpeningStats=useMemo(()=>{const rows=_trainUp?myGameRows():[];return rows.length?gamesPlayed(rows):null;},[ccGames,_trainUp,libReady,glNew,acctMine]);
-   const learnFeedbackBox=_lessonNm?(<div style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:10,padding:'8px 12px',borderRadius:11,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)'}}>{fbMap[_lessonNm]?(<span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',fontWeight:700}}>🙏 Thanks for the feedback!</span>):(<><span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)'}}>Was this lesson helpful?</span><button onClick={()=>sendLessonFb(_lessonNm,'up')} title="Helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👍</button><button onClick={()=>sendLessonFb(_lessonNm,'down')} title="Not helpful" style={{fontSize:18,lineHeight:1,padding:'4px 9px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',cursor:'pointer'}}>👎</button></>)}</div>):null;
-   // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier

@@ -1,0 +1,8 @@
+diff --git a/site/index.html b/site/index.html
+--- a/site/index.html
++++ b/site/index.html
+@@ -38,3 +38,3 @@
+ .stage{position:relative;height:430px}
+-.phone{position:absolute;display:block;left:max(0px,calc(50% - 167.4px));top:0;width:270px;height:470px;padding-top:14px;border-radius:40px;border:9px solid #04080f;background:#04080f;box-shadow:0 0 0 1.5px #5d83a8,0 0 90px rgba(120,180,235,.28);overflow:hidden}
++.phone{position:absolute;display:block;left:calc(50% - 167.4px);top:0;width:270px;height:470px;padding-top:14px;border-radius:40px;border:9px solid #04080f;background:#04080f;box-shadow:0 0 0 1.5px #5d83a8,0 0 90px rgba(120,180,235,.28);overflow:hidden}
+ .phone img{display:block;width:100%;height:auto}

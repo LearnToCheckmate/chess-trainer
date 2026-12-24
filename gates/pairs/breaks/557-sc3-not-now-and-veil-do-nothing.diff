@@ -1,18 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 417ed89a..8fb78082 100644
+index 654468ea..a20d41d1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21906,11 +21906,11 @@ function AppMain(){
-         b?{k:'unblock',t:'Unblock '+p.name,go:()=>{setDots(null);unblockHim(p.uid);}}:{k:'block',t:'Block '+p.name,s:'No more messages, calls or games with '+p.name+'.',c:'#f0a99f',go:()=>blockHim(p,dots.from==='chat')}]}/>);})()}
-       {report&&cloudUser&&<ReportBox name={report.name} talked={report.chat.length>0} state={report.state} onSend={reportGo} onClose={()=>setReport(null)}/>}
+@@ -20763,3 +20763,3 @@ function AppMain(){
        {rulesAsk&&cloudUser&&<ChatRules onYes={chatAgree} onNo={()=>setRulesAsk(false)}/>}
 -      {signAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>setSignAsk(null)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
 +      {signAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>{}} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
          <div data-ct="scan-signin" role="dialog" aria-label={ageShut?AGE_SAYS[ageWord][0]:signAsk} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
-           <div style={{...SHEET_TITLE,marginBottom:14,lineHeight:1.3}}>{ageShut?AGE_SAYS[ageWord][0]:signAsk}</div>
+@@ -20767,3 +20767,3 @@ function AppMain(){
            {ageShut?<div style={{marginBottom:16}}><AgeSays w={ageWord} head={false}/></div>:<button data-ct="scan-signin-go" onClick={()=>{setSignAsk(null);openAcct('');}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>}
 -          <button data-ct="scan-signin-no" onClick={()=>setSignAsk(null)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>{ageShut?'OK':'Not now'}</button>
 +          <button data-ct="scan-signin-no" onClick={()=>{}} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>{ageShut?'OK':'Not now'}</button>
          </div>
-       </div>)}
-       {askAge&&askOn&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}

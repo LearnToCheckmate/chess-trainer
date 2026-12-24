@@ -29,6 +29,7 @@ jobs:
             /*
             !/*/
             /ios/
+            /flags/
             /store/icon.js
             /gates/app-settings.js
             /.github/workflows/

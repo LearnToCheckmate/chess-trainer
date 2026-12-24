@@ -274,12 +274,13 @@ L.run(async () => {
   L.say(src.includes('data-ct="scan-row"'),
     'TC-BS-044 (R-BS-2, G3): the message row is rendered ALWAYS, with its own label, rather than appearing when a message arrives. Measured on the shipped #407 release, the conditional row moved the New Game sheet\'s scroll height from 938 to 966 the moment a scan started.',
     {found: src.includes('data-ct="scan-row"')});
-  L.say(/r\s*&&\s*r\.ok\s*===\s*false/.test(src),
-    'TC-BS-045 (R-BS-1): the client has a branch for an HONEST REFUSAL - a successful call answering {fen:null, ok:false, reason} - so a refusal no longer falls through to the generic message or the catch. The rendering is asserted in the browser by 28-scan-client.js (TC-SC-019..023).',
-    {found: /r\s*&&\s*r\.ok\s*===\s*false/.test(src)});
-  L.say(/unauthenticated\/i\.test\(_code\)/.test(src) || src.includes('/unauthenticated/i.test(_code)'),
-    'TC-BS-043 (R-BS-4): the unauthenticated path tests the error CODE and not only its message. A callable HttpsError delivers its message to the client, not its code word, so the old test forced the server to set its message literally to "unauthenticated" - a string coupling across two files with nothing asserting it',
-    {found: src.includes('/unauthenticated/i.test(_code)')});
+  // RE-KEYED batch 18 SC5 [jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23]: TC-BS-045 (a branch for the service's honest refusal) and TC-BS-043 (its
+  // unauthenticated code) held the client of the outside reading, which left the app: the phone reads a photo itself. What is asserted of it now is that none of
+  // it stands there any more. functions/fen.js and this gate's other lines go with the function, once Kunal has deleted the deployed one (functions/README.md).
+  const left = ['CTCloud.scanBoard', '_scanBoard', 'cloud-not-ready\').test', 'Still reading the board'].filter((w) => src.includes(w));
+  L.say(left.length === 0,
+    'TC-BS-043 and TC-BS-045 [RE-KEYED]: nothing of the client that called scanBoard is left in chess.jsx - no call, no wait of two minutes, no word of a refusal (left: ' + (left.join(', ') || 'none') + ')',
+    {left});
 
   L.note('functions/fen.js is pure: no SDK, no I/O, no network. This whole gate is Node only.');
   L.note('NOT COVERED HERE, and the spec says so too: that Gemini reads a board correctly (no image, no key, no');
@@ -287,4 +288,6 @@ L.run(async () => {
   L.note('that the secret is named GEMINI_API_KEY. Those need Kunal to deploy and to photograph a real board.');
 }, '27-scan-fen');
 // SELECTOR-OPENED: scan-row reading=presence round 2: a source-text presence check
+// CONTROL-RECORD: 8215c4cb 2026-12-24 total=76 red=1 scope=full how=QA49 (batch 18, B17), in Node, no browser: gates/pairs/breaks/27-the-outside-reader-is-asked-again.diff over chess.jsx, Scan with camera calls the outside reader again - TC-BS-043 and TC-BS-045 red, the line SC5 turned round; the unbroken app 76 of 76
+// CONTROL-RECORD: 8215c4cb 2026-12-24 total=76 red=3 scope=full how=QA49 (batch 18, B17), in Node, no browser: gates/pairs/breaks/27-the-kings-may-stand-side-by-side.diff over functions/fen.js, the kings-adjacent check gone - TC-BS-019, TC-BS-020 and TC-BS-027's instrument line red, as on 14 Nov
 // CONTROL-RECORD: 016ccda 2026-11-14 total=77 red=3 scope=trial:d7ee58e5ccb0 how=#550 test-system helper B (jobs/control-audit-exists-is-red-and-nothing-runs-it part b): node-only, so the trial is a mutant functions/fen.js (md5 d7ee58e5ccb0, not a bundle) with check 5, the kings-adjacent rejection, deleted - TC-BS-019 and TC-BS-020 red (ok:true where kings-adjacent is wanted) and TC-BS-027's instrument line red (18 denials wanted, 16 got); the tip's fen.js reads 77/0

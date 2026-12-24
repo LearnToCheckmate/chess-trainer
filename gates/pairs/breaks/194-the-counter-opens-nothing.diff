@@ -1,31 +1,19 @@
 diff --git a/chess.jsx b/chess.jsx
-index 23935961..d4b7cfce 100644
+index 2393596..d4b7cfc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25373,7 +25373,7 @@ function AppMain(){
-             const _ms={background:ROW_BTN_BG,borderRadius:12,minHeight:44,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,lineHeight:1.15,overflow:'hidden',padding:0,margin:0,border:'none',fontFamily:'inherit',color:'inherit',whiteSpace:'nowrap'};
-             _drNavEl=(<div data-ct="drill-count-row" data-pzw="1" style={{display:'grid',gridTemplateColumns:pzRowBare?'44px minmax(0,1fr) 44px':'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)',gap:6,width:'100%',alignItems:'stretch'}}>
+@@ -25375,3 +25375,3 @@ function AppMain(){
                <RowBtn ct="drill-prev" label={'Previous '+_card} dis={!_hp} pzw onClick={()=>{_stp();if(_hp)prevMistake();}}><span style={{display:'flex',opacity:_hp?1:.45}}><NavTri dir="left" size={19}/></span>{!pzRowBare&&<span data-ct="drill-prev-word" style={_wd}>Previous</span>}</RowBtn>
 -              {_many?(<button type="button" data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={_Card+' '+_di+' of '+_dn+': choose '+_aCard} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
 +              {_many?(<button type="button" data-ct="drill-counter" onClick={()=>{}} aria-label={_Card+' '+_di+' of '+_dn+': choose '+_aCard} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
                  :(<div data-ct="drill-count" aria-label={_Card+' '+_di+' of '+_dn} style={_ms}>{_mid}</div>)}
-               <RowBtn ct="drill-next" label={'Next '+_card} dis={_great&&greatEnd} pzw onClick={()=>{_stp();nextOnline();}}>{!pzRowBare&&<span data-ct="drill-next-word" style={_wd}>Next</span>}<span style={{display:'flex',opacity:(_great&&greatEnd)?.45:1}}><NavTri dir="right" size={19}/></span></RowBtn>
-             </div>);
-@@ -25394,7 +25394,7 @@ function AppMain(){
-           const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
-           const _nav=(<>
+@@ -25396,3 +25396,3 @@ function AppMain(){
              <RowBtn ct="drill-prev" label={'Previous '+_card} dis={!_hp} flex="0 0 44px" onClick={()=>{_stp();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>
 -            {_many?(<button type="button" ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="1" data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={_Card+' '+_di+' of '+_dn+': choose '+_aCard} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
 +            {_many?(<button type="button" ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="1" data-ct="drill-counter" onClick={()=>{}} aria-label={_Card+' '+_di+' of '+_dn+': choose '+_aCard} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
                :(<div ref={drCountRef} data-n={_di} data-m={_dn} data-kw={_kw} data-full={_cnt0} data-pick="0" data-ct="drill-count" aria-label={_Card+' '+_di+' of '+_dn} style={_ms}>{_mid}</div>)}
-             <RowBtn ct="drill-next" label={'Next '+_card} dis={_great&&greatEnd} flex="0 0 44px" onClick={()=>{_stp();nextOnline();}}><NavTri dir="right"/></RowBtn>
-           </>);
-@@ -25406,7 +25406,7 @@ function AppMain(){
-           /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 248 B, the lead's q12): ON A SHORT PHONE TOO
-              the drill matches Puzzles - LY21's three-box row (Previous card, the count, Next card) under the buttons and the top row the one header; the
+@@ -25408,3 +25408,3 @@ function AppMain(){
               room comes from the task, which folds to one line with a more tap where the row of types would otherwise lose its place (drGoalFold) */
 -          _drNavEl=(<NavRow3 ct="drill-count-row" prev={{ct:'drill-prev',label:'Previous '+_card,dis:!_hp,onClick:()=>{_stp();if(_hp)prevMistake();}}} next={{ct:'drill-next',label:'Next '+_card,dis:_great&&greatEnd,onClick:()=>{_stp();nextOnline();}}} midCt={_many?'drill-counter':'drill-count'} midRef={drCountRef} midAttrs={{'data-n':_di,'data-m':_dn,'data-kw':_kw,'data-full':_cnt0,'data-pick':_many?'1':'0'}} midLabel={_many?(_Card+' '+_di+' of '+_dn+': choose '+_aCard):(_Card+' '+_di+' of '+_dn)} midClick={_many?(()=>setDrillPick(true)):undefined} mid={_mid}/>);   /* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next card with their words (icons where a word does not fit), the count over the drill's name or the advantage bar between them (NavRow3) */
 +          _drNavEl=(<NavRow3 ct="drill-count-row" prev={{ct:'drill-prev',label:'Previous '+_card,dis:!_hp,onClick:()=>{_stp();if(_hp)prevMistake();}}} next={{ct:'drill-next',label:'Next '+_card,dis:_great&&greatEnd,onClick:()=>{_stp();nextOnline();}}} midCt={_many?'drill-counter':'drill-count'} midRef={drCountRef} midAttrs={{'data-n':_di,'data-m':_dn,'data-kw':_kw,'data-full':_cnt0,'data-pick':_many?'1':'0'}} midLabel={_many?(_Card+' '+_di+' of '+_dn+': choose '+_aCard):(_Card+' '+_di+' of '+_dn)} midClick={_many?(()=>{}):undefined} mid={_mid}/>);   /* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next card with their words (icons where a word does not fit), the count over the drill's name or the advantage bar between them (NavRow3) */
            return _dTitle;})()}
-           {drillPick&&_drill&&(<div data-ct="drill-pick" onClick={()=>setDrillPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,maxHeight:'70vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))'}}>
-             <div style={{fontSize:15,fontWeight:800,color:'#fff',marginBottom:10}}>{_away?(_away==='wins'?'Which win?':'Which ending?'):'Go to '+_card}</div>

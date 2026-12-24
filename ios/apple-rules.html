@@ -119,7 +119,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>It opens only when you tap a link.</p></section>
 <section class="rule"><h3><b>5.1.2 (i)</b> Ask before something goes to somebody else's AI</h3>
 <p class="small">Apple asks: Say clearly what goes to whom, and get a yes first.</p>
-<p>No photo and no question of a player goes to an AI. Only your own account sends any. The day Ask why opens to players, it first says that Claude, an AI made by Anthropic, answers, and asks for a yes.</p></section>
+<p>A photo of a board is read by the phone itself and goes nowhere. No question of a player goes to an AI; only your own account sends any. The day Ask why opens to players, it first says that Claude, an AI made by Anthropic, answers, and asks for a yes.</p></section>
 <section class="rule"><h3><b>5.1.4</b> Children</h3>
 <p class="small">Apple asks: A privacy page that also covers them.</p>
 <p>Your answer: nobody under 13. The privacy page says so.</p></section>
