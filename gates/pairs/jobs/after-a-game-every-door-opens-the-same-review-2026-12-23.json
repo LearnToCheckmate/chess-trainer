@@ -1,0 +1,79 @@
+{
+ "job": "after-a-game-every-door-opens-the-same-review-2026-12-23",
+ "about": "PL17 (batch 18; the second app audit's B4-02): a game on Play's board has one review, whatever door it is opened by - the magnifier in the row, Review this game in the More sheet (it was Analyze) and, online, the button at the end and the magnifier beside MOVES. The review says both names, the result and how it ended, marks YOU on his side, and keeps the same moves of his for practice. Graded, the whole of gate 552: a game against the computer resigned after five bad moves, a mate and an agreed draw on one device, each by the magnifier and by the sheet's row in a launch of its own; a game in the middle as White and as Black, with Back to your game; an online game from a stand-in for the cloud, in the middle and at its end by both doors, and one of six half moves; the row's words at three sizes; the tip under the moves; a lesson, whose magnifier is still Analyze and opens the free board. The breaks: the tree before (the row reads the board's moves alone); in the middle the review does not know his side; an online review is given this screen's text, which knows no result; the row still says Analyze. NOT COVERED: a real network, a coach game, a game from a photo (gate 97), a stored review opened a second time (gate 261), the ways back at other sizes (gate 451), and his look on his phone.",
+ "gate": "gates/regress/552-after-a-game-every-door-opens-the-same-review.js",
+ "checks": [
+  "TC-PL17-[a-l] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "resigned against the computer (kunal761)",
+   "match": "^kunal761 resign: TC-PL17"
+  },
+  {
+   "name": "mated on one device (kunal761)",
+   "match": "^kunal761 mate: TC-PL17"
+  },
+  {
+   "name": "a draw agreed on one device (kunal761)",
+   "match": "^kunal761 draw: TC-PL17"
+  },
+  {
+   "name": "in the middle of a game (kunal761)",
+   "match": "^kunal761 middle: TC-PL17"
+  },
+  {
+   "name": "online (kunal761)",
+   "match": "^kunal761 online: TC-PL17"
+  },
+  {
+   "name": "the row's words at three sizes",
+   "match": " words: TC-PL17"
+  },
+  {
+   "name": "a lesson (812x375)",
+   "match": "^w812h375 lesson: TC-PL17"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-row-opens-a-review-without-names",
+   "patch": "breaks/pl17-the-row-opens-a-review-without-names.diff",
+   "why": "the tree before: the row, and online the magnifier beside MOVES, review the board's moves alone - White vs Black, no result, nobody marked, nothing kept for practice",
+   "mustFailIn": [
+    "resigned against the computer (kunal761)",
+    "mated on one device (kunal761)",
+    "a draw agreed on one device (kunal761)",
+    "in the middle of a game (kunal761)",
+    "online (kunal761)"
+   ]
+  },
+  {
+   "name": "in-the-middle-it-does-not-know-his-side",
+   "patch": "breaks/pl17-in-the-middle-it-does-not-know-his-side.diff",
+   "why": "in the middle of a game the review has the names and marks nobody, so nothing of his is kept for practice and a game as Black is drawn from White's side",
+   "mustFailIn": [
+    "in the middle of a game (kunal761)",
+    "online (kunal761)"
+   ]
+  },
+  {
+   "name": "an-online-review-has-no-result",
+   "patch": "breaks/pl17-an-online-review-has-no-result.diff",
+   "why": "an online game that ends by a resignation is reviewed from this screen's own text, which says no result for it",
+   "mustFailIn": [
+    "online (kunal761)"
+   ]
+  },
+  {
+   "name": "the-row-still-says-analyze",
+   "patch": "breaks/pl17-the-row-still-says-analyze.diff",
+   "why": "the row in the More sheet keeps the free board's name",
+   "mustFailIn": [
+    "the row's words at three sizes"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
