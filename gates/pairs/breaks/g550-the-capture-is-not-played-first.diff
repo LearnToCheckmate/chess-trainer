@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 56a98c8e..dbb05780 100644
+index 7d31c664..ebeaf943 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2404,5 +2404,5 @@ function answerStands(g3,A,m0){try{if(!A||!A.sol||!A.sol.length)return false;con
-     if(k===A.sol.length-1)return ahead();const r=A.reply&&A.reply[k]&&findMoveBySAN(n1,A.reply[k]);if(!r)return ahead();g=makeMove(n1,r);}
-   return false;}catch(e){return false;}}
--function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0))return false;
-+function theyTake(g2,c,A,m0,look){return true;try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0))return false;
-   const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));if(!x||Math.abs(rk[0].v-x.v)>100)return false;if(rk[0]===x)return true;
-   const mx=g2.turn==='w',deep=(m)=>minimax(makeFast(g2,m),2,-Infinity,Infinity,!mx);return (deep(rk[0].m)-deep(c))*(mx?1:-1)<=100;   // another move looks better: the two are read a move deeper ('hangs the knight (Qxd7)' where g5+ wins the queen)
+@@ -2406,5 +2406,5 @@ function answerStands(g3,A,m0){try{if(!A||!A.sol||!A.sol.length)return false;con
+ function winsBack(g3,m0){try{const me=g3.turn;for(const m of getLegal(g3)){const n1=makeMove(g3,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);
+   if(rs.length<=12&&rs.every(r=>{const g=makeMove(n1,r);return _pzMat(g,me)+_bestCapNet(g,me)>=m0||!!_mateInOne(g);}))return true;}return false;}catch(e){return false;}}
+-function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0)||winsBack(g3,m0))return false;
++function theyTake(g2,c,A,m0,look){return true;try{const g3=makeMove(g2,c);if(_mateInOne(g3)||answerStands(g3,A,m0)||winsBack(g3,m0))return false;
+   const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));if(!x||Math.abs(rk[0].v-x.v)>50)return false;if(rk[0]===x)return true;
+   const mx=g2.turn==='w',deep=(m)=>minimax(makeFast(g2,m),2,-Infinity,Infinity,!mx);return (deep(rk[0].m)-deep(c))*(mx?1:-1)<=50;   // another move looks better: the two are read a move deeper ('hangs the knight (Qxd7)' where g5+ wins the queen)
