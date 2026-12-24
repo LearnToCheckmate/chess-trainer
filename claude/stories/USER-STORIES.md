@@ -2945,7 +2945,7 @@ As the person who runs the six-hour full suite, a container restart in the middl
 ### US-R166 Every button row is icons only, in one style, with one arrow for moves and another for the next item
 *Added in batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18. Kunal's pick on questions/Q24, 11:15pm EST Tue 17 Nov 2026: "A: icons only"; on FB-13: "none of the buttons should actually have something written on them"; in chat the same evening: "whatever is applicable across the board".*
 As a player moving between Play, Puzzles, the drills, Tactics and Strategy, the lessons and the menu, I see every row of buttons drawn the same way, so I read each screen at a glance and the same icon always does the same thing.
-- A row's buttons show an icon and no words; each button's name is read out by a screen reader and shown on a long press. The only buttons with words are a screen's one start button (Now I'll try it in a lesson). (TC-R237b)
+- A row's buttons show an icon and no words; each button's name is read out by a screen reader and shown on a long press. The only buttons with words are a screen's one start button (Now I'll try it in a lesson) and, since 24 December 2026, the menu's Share, which says Share the app beside its icon as every other row of the menu has words. (TC-R237b)
 - The buttons in a row are one size, at least 44 by 44 points, with the same face: the same shape, background and icon weight. (TC-R237c, TC-R237d)
 - White arrows step through the moves of a game, a puzzle or a lesson; blue triangles go to the previous or next puzzle, card, lesson, motif or idea. One is never drawn where the other belongs. (TC-R237e)
 - The board does not get smaller or move when the words go. (TC-R237a, gate 46 and gate 26's board pins)
@@ -3757,7 +3757,7 @@ As a player going through my own mistakes, I pick one kind of mistake with a thu
 ### US-R286 Every button takes a thumb, on the screens the audit named
 *Added in batch 18 (#557, builder seat B8), jobs/every-control-reaches-44-points-2026-12-23 (LY31): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's A1-10, A2-08, A2-11, A3-10, A5-10 and A7-13 - "Raise the touch height to 44 points, keeping the drawn size where that is enough". On those screens the smallest was 16 points tall: the Strength slider, and each move of the moves row in a Coach mode game. With them the small buttons of Friends, Play nearby and Tournaments, found by builder seat B2 in this batch.*
 As a player, I hit the button I aim at the first time, with a thumb, however I hold the phone.
-- Home's Look and feel and the coach line, on an iPad, on a computer and on a phone held sideways. (TC-LY31a)
+- Home's Look and feel and the coach line, on an iPad, on a computer and on a phone held sideways. (TC-LY31a) On an iPad and a computer the coach line is drawn 44 tall too, and nothing else of Home moved for it. (TC-LY31n)
 - New game: the two scan buttons, and a Strength slider with a handle I can take hold of. (TC-LY31b, TC-LY31c)
 - In a Coach mode game a tap anywhere on the moves row opens Note on a move, and a tap on a move opens it on that move. (TC-LY31d)
 - Review held sideways and on an iPad: the move's name, which brings its sentence back, and the pill beside it. (TC-LY31e)
