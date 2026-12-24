@@ -1,6 +1,6 @@
 {
  "job": "the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20--468",
- "about": "QA47 (batch 18, B7), the new gallery set: gate 468 plays the phone recordings on an example copy of the app's storage and reads, at every step, that the things the words name are on the screen under nothing, that the bar is clear of them and never gone, that his storage and imported games are the same byte for byte after every card, that nothing goes to another site or to his account, that the app starts again on his own store at the end and on Stop, that a browser that will not have the copy refuses, and that every owed look has a place. Graded at his phone upright (375x761) on two of the thirteen upright cards (Tactics and the move screen), and on Stop, the refusal and the list. NOT covered here: the other cards, 320x568 and the sideways recordings (the gate plays all of them, both phones, both ways), the iPad's and the computer's items (gate 397), Safari's own Storage object.",
+ "about": "QA47 (batch 18, B7), the new gallery set: gate 468 plays the phone recordings on an example copy of the app's storage and reads, at every step, that the things the words name are on the screen under nothing, that the bar is clear of them and never gone, that his storage and imported games are the same byte for byte after every card, that nothing goes to another site or to his account, that the app starts again on his own store at the end and on Stop, that a browser that will not have the copy refuses, and that every owed look has a place. Graded at his phone upright (375x761) on two of the upright cards (Tactics and the move screen), sideways (761x375) on the card that signs the example player in (one header on every screen), and on Stop, the refusal and the list. NOT covered here: the other cards, 320x568 and the sideways recordings (the gate plays all of them, both phones, both ways), the iPad's and the computer's items (gate 397), Safari's own Storage object.",
  "gate": "gates/regress/468-gallery-cards-play-on-an-example-copy.js",
  "checks": [
   "TC-R557gal-[a-o] "
@@ -11,14 +11,21 @@
    "name": "the-tactics-card",
    "env": {
     "CT_G468_ONLY": "up@kunal761",
-    "CT_G468_SEG": "4:1"
+    "CT_G468_SEG": "TAC:1"
    }
   },
   {
    "name": "the-move-screen-card",
    "env": {
     "CT_G468_ONLY": "up@kunal761",
-    "CT_G468_SEG": "8:1"
+    "CT_G468_SEG": "MOV:1"
+   }
+  },
+  {
+   "name": "the-headers-card-signed-in",
+   "env": {
+    "CT_G468_ONLY": "sw@w761h375",
+    "CT_G468_SEG": "HED:1"
    }
   },
   {
@@ -51,6 +58,14 @@
    "why": "the copy lets the solved motifs through to his own store: TC-R557gal-e must go red",
    "mustFailIn": [
     "the-tactics-card"
+   ]
+  },
+  {
+   "name": "the-example-accounts-pull-writes-on-his-phone",
+   "patch": "breaks/468-the-example-accounts-pull-writes-on-his-phone.diff",
+   "why": "with the example player signed in, the account's pull writes with the store's own setItem (AC11, AC17), past the copy: the copy's change times stand in his storage, and TC-R557gal-e must go red",
+   "mustFailIn": [
+    "the-headers-card-signed-in"
    ]
   },
   {

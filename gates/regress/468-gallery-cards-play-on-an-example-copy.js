@@ -24,7 +24,8 @@
 //  TC-R557gal-m every job the batch asks him to look at has a card or a hands-on line.
 //  TC-R557gal-n zero app errors.
 //  TC-R557gal-o step MOV-1 says the seconds the three best lines took to come, and the number is within 2 s of this gate's own timing of them (RV29; gate 393's TC-R557qa48f before).
-// CT_G468_ONLY=<block,...> narrows a run (up@kunal761, up@se, sw@w761h375, sw@w568h320, stop, closed, refuse, list); CT_G468_SEG=<from>:<n> plays n cards of a recording from card from+1.
+// CT_G468_ONLY=<block,...> narrows a run (up@kunal761, up@se, sw@w761h375, sw@w568h320, stop, closed, refuse, list); CT_G468_SEG=<card>:<n> plays n cards of a recording from that
+// card on (its id, TAC, or its place counted from 0).
 const L=require('../lib');const fs=require('fs');const path=require('path');
 const ONLY=(process.env.CT_G468_ONLY||'').split(',').map(s=>s.trim()).filter(Boolean);const want=(b)=>!ONLY.length||ONLY.includes(b);
 const SEG=(process.env.CT_G468_SEG||'').split(':').filter(Boolean);const X=process.env.CT_G468_X||'5';
@@ -76,7 +77,7 @@ const HANDS='AC4 AC5 AC6 LY4 ON1 ON2 ON3 ON4 ON5 LS4 LS6 RV2 RV15 QA23 PZ9 RV12 
 const OP=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','opera-review-cache.json'),'utf8'));
 const day=(n)=>{const d=new Date(Date.now()-n*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const MINE=[1,2,3].map(i=>({src:'cc',acct:'hisname',pgn:'[White "hisname"]\n[Black "other'+i+'"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0',white:'hisname',black:'other'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,11,i,12)}));
-const HIS={ct_pool:'3',ct_theme:'5',ct_skin:'0',ct_pieceSet:'cburnett',ct_depth:'1',ct_ccuser:'hisname',ct_accts:['cc:hisname'],ct_acctgames:{'cc:hisname':MINE},ct_acctask_swept:'1',ct_acctasked:{'cc:hisname':1},ct_evalcache:OP.ct_evalcache,ct_anapart:OP.ct_anapart,
+const HIS={ct_pool:'3',ct_theme:'5',ct_skin:'0',ct_pieceSet:'cburnett',ct_depth:'1',ct_ccuser:'hisname',ct_accts:['cc:hisname'],ct_acctgames:{'cc:hisname':MINE},ct_acctask_swept:'1',ct_acctasked:{'cc:hisname':1},ct_syncmeta:{t:{ct_elo:1791000000000,ct_theme:1791000000000},s:{}}/* when he changed what: the example account's own pull must never write here */,ct_evalcache:OP.ct_evalcache,ct_anapart:OP.ct_anapart,
   ct_learnprog:{'Italian Game':{learned:true,days:[day(1),day(2)]}},ct_lastlesson:'2',ct_daily:{date:day(1),streak:4,best:9},'chesstrainer.progress.v1':{solved:{g0:1,g4:1},streak:2,best:7,xp:40,online:0,onlineIds:{}},
   ct_mymistakes:[{fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000,last:null,why:'w',hint:'h',wc:{g:'Blunder',drop:25}}],ct_elo:'1240',ct_sound:'1',ct_bril_reset_v1:'1',ct_owner:'u-his',ct_galx:X};
 const NATIVE=()=>{if(window.__nat)return;const P=Storage.prototype;window.__nat={get:P.getItem,key:P.key,len:Object.getOwnPropertyDescriptor(P,'length').get};
@@ -127,9 +128,11 @@ const launch=async(geo,name,extra)=>{const b=await L.launch({geo,name:'g468-'+na
 /* the end of a recording, however it came: the page loads again by itself, on his own store, and opens in the gallery */
 const back=async(b,ms)=>b.page.waitForFunction(()=>window.__nat&&Storage.prototype.getItem===window.__nat.get&&!!document.querySelector('[data-ct="gallery-panel"]'),null,{timeout:ms||30000}).then(()=>true).catch(()=>false);
 
-async function play(g,geo){const T=g+' '+geo+': ';const tight=(id)=>(TIGHT[geo]||{})[id]||[];const bare=(id,o)=>o.filter(x=>!tight(id).some(t=>t.test(x)));const seg=SEG.length?{ct_walkfrom:SEG[0],ct_walkn:SEG[1]||'99'}:{};const b=await launch(geo,g+'-'+geo,seg);
-  await openGallery(b);const s0=await life(b);const list=await b.page.evaluate((g)=>{const I=(window.__ctGalItems||[]).find(x=>x.k===g);const G=window.__ctGallery||[];return I?I.cards.map(id=>({id,steps:((G.find(c=>c.id===id)||{}).steps||[]).map(s=>s.id)})):[];},g);
-  const mine=SEG.length?list.slice(+SEG[0],+SEG[0]+(+(SEG[1]||99))):list;const net0=b.net.length,acct0=await b.page.evaluate(()=>window.__acct.n);
+async function play(g,geo){const T=g+' '+geo+': ';const tight=(id)=>(TIGHT[geo]||{})[id]||[];const bare=(id,o)=>o.filter(x=>!tight(id).some(t=>t.test(x)));const b=await launch(geo,g+'-'+geo);
+  await openGallery(b);const list=await b.page.evaluate((g)=>{const I=(window.__ctGalItems||[]).find(x=>x.k===g);const G=window.__ctGallery||[];return I?I.cards.map(id=>({id,steps:((G.find(c=>c.id===id)||{}).steps||[]).map(s=>s.id)})):[];},g);
+  const at=SEG.length?(/^\d+$/.test(SEG[0])?+SEG[0]:list.findIndex(c=>c.id===SEG[0])):0;if(SEG.length&&(at<0||at>=list.length)){L.say(false,T+'CT_G468_SEG names no card of this recording',SEG);await b.close();return;}
+  if(SEG.length)await b.page.evaluate(([f,n])=>{localStorage.setItem('ct_walkfrom',f);localStorage.setItem('ct_walkn',n);},[String(at),SEG[1]||'99']);const s0=await life(b);
+  const mine=SEG.length?list.slice(at,at+(+(SEG[1]||99))):list;const net0=b.net.length,acct0=await b.page.evaluate(()=>window.__acct.n);
   await b.page.locator('[data-ct="gal-rec-'+g+'"]').click();const t0=Date.now();
   let k=0,end=false,cards=[],steps={},miss=[],held=[],trace=[],began=false,open=null,frames=null,acct1=null,net1=0,mov=null;const lim=(SEG.length?600:900)*1000;
   while(Date.now()-t0<lim&&!end){const L1=await log(b,k);if(!L1){await b.settle(200);continue;}k+=L1.length;
