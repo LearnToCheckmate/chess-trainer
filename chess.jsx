@@ -14067,7 +14067,8 @@ function AppMain(){
   /* #555 B2 (job 51, his word of 23 Nov 7:30pm - "tapping it asks once, Stop review or Keep going"): THE ASK IS BROUGHT ABOVE THE TAB BAR. Stop
      sits just above the tab bar (647-691 over a bar at 711 at 375x761; 454-498 over 518 at 320x568), and its ask is 60 taller, so Stop review and
      Keep going opened at 698-742 and 524-568 - under the bar, where a tap on them landed on Discover (measured on the tree before, trial
-     28932855fbdc). When the ask opens, the waiting screen's scroller is scrolled just enough for the ask to end 8 above the bar. */
+     28932855fbdc). When the ask opens, the waiting screen's scroller is scrolled just enough for the ask to end 8 above the bar. Since RV87 the ask stands in the place of the
+     puzzle and of Stop, so this is left for a window too short for the screen, whose board is at its least and whose page scrolls anyway. */
   useEffect(()=>{if(!anaStopAsk)return;const raf=requestAnimationFrame(()=>{try{const a=document.querySelector('[data-ct="ana-stop-ask"]');if(!a)return;
       let lim=innerHeight;for(const t of document.querySelectorAll('[data-ct="tabbar"]')){const r=t.getBoundingClientRect();if(r.height>0&&r.top<lim)lim=r.top;}
       const need=a.getBoundingClientRect().bottom-(lim-8);if(need<=0)return;
@@ -14454,9 +14455,9 @@ function AppMain(){
        again only for a new review or a new window size. */
     let fb=0;const walk=(e,d)=>{for(const c of e.children){const cs=getComputedStyle(c);if(cs.position==='fixed'||cs.position==='absolute')continue;if(!c.contains(el)){const q=c.getBoundingClientRect();if(q.height>0)fb=Math.max(fb,q.bottom);}if(d<4)walk(c,d+1);}};if(rt)walk(rt,0);
     let pb=0;for(let a=el.parentElement;a&&a!==rt;a=a.parentElement)pb+=parseFloat(getComputedStyle(a).paddingBottom)||0;   /* the holding boxes' own bottom padding comes after it all */
-    const room=Math.min(lim-8-(r.bottom+sy),_wh-(Math.max(fb,r.bottom)+pb+sy));const key=[vp.w,vp.h,anaView?anaView.plies.length:0].join('x');
+    const room=Math.min(lim-8-(r.bottom+sy),_wh-(Math.max(fb,r.bottom)+pb+sy));const key=[vp.w,vp.h,anaView?anaView.plies.length:0,anaLeft?1:0].join('x');   /* RV87: with the line about another review or without it: two games of as many moves, one after the other, are fitted each for itself */
     const f=anaFitRef.current;const n=(f&&f.key===key)?f.n:0;if(n>=4||(room>=0&&room<=2)){anaFitRef.current={key,n:4};return;}anaFitRef.current={key,n:n+1};   /* #553 jobs/gate-15-exp-card-leaves-review-20px-over-for-11-to-13-seconds-at-375x679-2026-11-25: it stopped at |room|<=2, so a room of -1.8 kept the page 1.8px over for the whole review at 375x679 (680.75 in 679); a negative room is never close enough */
-    const want=Math.floor(Math.max(112,cur+room));if(room<0?want<cur:Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,safeTop,safeBot,anaFail,anaBs,anaView]);
+    const want=Math.floor(Math.max(112,cur+room));if(room<0?want<cur:Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,safeTop,safeBot,anaFail,anaBs,anaView,anaLeft]);
   const opponentRef=useRef(opponent); opponentRef.current=opponent;
   const onlineGameRef=useRef(onlineGame); onlineGameRef.current=onlineGame;
   const myColorRef=useRef(myColor); myColorRef.current=myColor;
@@ -20710,7 +20711,8 @@ function AppMain(){
   const awayLow=()=>vp.h>vp.w&&vp.h-vp.w<285;   // the bubble holds three lines (spotAskLow's rule)
   const awayLast=(g)=>{const h=g.history||[];return h.length?h[h.length-1].move:null;};
   const awayBegin=(p)=>{const was=awayRef.current,same=!!was&&was.p===p,T=awayRef.current={p,e:p.e,kind:p.away,k:p.k,side:p.e.side,P:[p.pos],S:[Math.round((p.e.lead||0)*100)],V:[null],again:same?was.again+(was.P.length>1&&!was.told?1:0):0,old:same?was.old||!!was.told:!!drillSolvedRef.current[mistakeIdxRef.current],F:same?was.F:null,busy:p.pos.turn!==p.e.side,end:null};
-    setPuzSide(T.side);setFlip(T.side==='b');awaySaid(tryAsk(p.e,p.away,awayLow()));if(T.busy){const on=boardMark(p.pos);setTimeout(()=>{if(awayRef.current===T&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};
+    setPuzSide(T.side);setFlip(T.side==='b');awaySaid(tryAsk(p.e,p.away,awayLow()));
+    if(T.busy){const on=boardMark(p.pos,'puzzle');setTimeout(()=>{if(awayRef.current===T&&T.busy&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};   /* 'puzzle': the button on Trouble spots puts the card up in the same step as it changes the screen, so modeRef still says Review here, and marked so the app never began ("Black is thinking" for good). T.busy: a card done on an earlier visit is looked back at and nobody moves in it (awayShown) */
   const awayPlay=(g,mv)=>{const T=awayRef.current;UI.current={sel:null,tgts:[],drag:null,dragging:false};if(!T||T.busy||T.end||g.turn!==T.side||g!==T.P[T.P.length-1]){repaint();return;}
     const ng=makeMove(g,mv);T.P.push(ng);T.S.push(null);T.V.push(null);setGame(ng);setLastMv(mv);setPuzReveal(false);const end=tryEnd(T.P,T.S,T.side,T.kind);if(end){awayStop(T,end);return;}
     T.busy=true;awaySaid({a:'You played '+trySan(ng)+'. '+trySide(ng.turn)+' is thinking.'});awayTurn(T);repaint();};
@@ -25003,7 +25005,7 @@ function AppMain(){
         const _f1=Math.min(1,progress/REV_FIRST_SHARE);   /* RV52: how far the first pass is; the rest of the bar is the second look */
         const _k=Math.min(N,Math.max(1,Math.round(_f1*(N+1))));
         anaTgtRef.current=Math.min(N,Math.round(_f1*(N+1)));const _ci=av?Math.max(0,Math.min(N,anaShow)):0;   /* #554: the board walks the game in order (anaShow), not the group finished last (anaCur) */const _pos=av?av.positions[_ci]:null;const _lm=(av&&_ci>0&&av.plies[_ci-1])?av.plies[_ci-1].move:null;const _fl=!!(av&&av.flip);
-        const _bsMax=Math.min(boardPx,vp.w-16);const _bs=revSide?(anaBs||Math.max(112,Math.floor(Math.min(vp.h-safeTop-safeBot-16,vp.w-96-RS_GAP-RS_COL)/8)*8)):anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=vp.h<640?6:9;
+        const _bsMax=Math.min(boardPx,vp.w-16);const _bs=revSide?(anaBs||Math.max(112,Math.floor(Math.min(vp.h-safeTop-safeBot-16,vp.w-96-RS_GAP-RS_COL)/8)*8)):anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=(vp.h<700||anaLeft)?6:9;   /* RV87: the line about another review takes two lines of its box, and what stands closer then is what the second line needs, so the board keeps its width with it (358 of 375 in the installed app on his phone); under 700 tall it is so always (it was under 640), and the board at 375x667 has 312 */
         const _rank=pzRank(pzSolvedMap);const _act=Math.min(_rank,PZ_TIERS.length-1);const _pzi=pzNextInTier(pzSolvedMap,_act);const _pz=PZ[_pzi];const _d3=today3();
         const _tryPz=()=>{setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMistakeMode(false);setOpenIdx(null);setMode('puzzle');pzEnterBrowse(_pzi,_act);};
         const _xI=(<svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" style={{display:'block'}}><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none"/></svg>);
@@ -25016,8 +25018,8 @@ function AppMain(){
            the place of the two cards, so nothing over it moves and it needs no scroll. */
         const _c2=(r,o)=>revSide?{gridColumn:2,gridRow:r,...(o||{})}:null,_asked=revSide&&anaStopAsk;
         /* LY36, the small phones held sideways (568x320, 667x375, 736x414), where the words' column is about 240 wide: the count is 14 points, so it keeps to one line, and the sentence while the
-           engine starts is as short as the time line that follows it; the shortest has its parts 4 apart. Seen on the screen: the page was 18 and 20 taller than the window, and at 568x320 it
-           stood scrolled, the board's top row cut */
+           engine starts is as short as the time line that follows it (on every screen since RV87); the shortest has its parts 4 apart. Seen on the screen: the page was 18 and 20 taller than the
+           window, and at 568x320 it stood scrolled, the board's top row cut */
         const _low=revSide&&vp.h<360,_slim=revSide&&(_low||vp.w<740);
         return(
         <div ref={anaWaitRef} data-ct="ana-wait" data-side={revSide?'1':undefined} style={{width:_cw,maxWidth:_edge?'100vw':'98vw',marginTop:_gp,display:'flex',flexDirection:'column',alignItems:'center',gap:_gp,...(revSide?{width:'auto',maxWidth:'none',alignSelf:'stretch',marginTop:2,marginLeft:RS_L,marginRight:RS_R,display:'grid',gridTemplateColumns:_bs+'px minmax(0,1fr)',gridTemplateRows:'44px auto auto auto auto 1fr',gap:(_low?4:8)+'px '+RS_GAP+'px',alignItems:'start'}:null)}}>
@@ -25033,20 +25035,23 @@ function AppMain(){
             <div data-ct="ana-progress" style={{fontSize:_slim?14:'clamp(15px,3.9vw,17px)',color:'#fff',fontWeight:800}}>{anaLoadAt?('Starting the chess engine… '+Math.max(0,Math.round((Date.now()-anaLoadAt)/1000))+'s'):(N&&anaAgain?('Checking mistakes again · '+pct+'%')/* RV52 */:N?('Analyzing move '+Math.min(_M,waitMoves(_k,_bf))+' of '+_M+' · '+pct+'%'):('Analyzing your game · '+pct+'%'))}</div>
             {/* #553: the loading sentence and the time line share one cell as tall as the taller of the two, so the screen keeps its height
                 when the engine answers (the row that can change reserves its space; the board is fitted once and never moves) */}
-            {(()=>{const _lt=_slim?'This can take a minute on a busy phone.':'The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
+            {(()=>{const _lt='This can take a minute on a busy phone.';const _tt=LV.name+' review'+(_leftTxt?(' · '+_leftTxt):'');const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(
             <div style={{display:'grid',justifyItems:revSide?'start':'center',width:'100%'}}>
               <div data-ct="ana-engines" style={_st}>{anaLoadAt?_lt:_tt /* #550 TXT-37: engine internals out; #553: the real time, never "a few seconds" */}</div>
               <div aria-hidden="true" style={{..._st,visibility:'hidden'}}>{anaLoadAt?_tt:_lt}</div>
             </div>);})()}
           </div>
-          {_asked?null:(srvJob&&!srvJob.done)?(<div data-ct="ana-srv-closeable" style={{..._c2(4),width:'100%',boxSizing:'border-box',background:'rgba(76,175,122,.12)',border:'1px solid rgba(76,175,122,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>{/* #555 B2 (job 51): a server review - the same box, its words for the server */}
-            <div style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#8fdcae'}}>You can close the app</div>
-            <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>{srvJob.push?'The server is reviewing it. We will tell you when your review is ready.':'The server is reviewing it. Open the app again to see it when it is ready.'}</div>
-          </div>):(<div data-ct="ana-keep-open" style={{..._c2(4),width:'100%',boxSizing:'border-box',background:'rgba(240,162,78,.12)',border:'1px solid rgba(240,162,78,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>
-            <div style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#f3c27a'}}>Keep the app open</div>
-            <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}} data-ct="ana-keep-why">{anaLeft?('Your other review waits at move '+anaLeft.at+' of '+anaLeft.of+'.')/* RV72 */:'The review waits where it stopped if you leave.'}</div>
+          {_asked?null:(srvJob&&!srvJob.done)?(<div data-ct="ana-srv-closeable" style={{..._c2(4),width:'100%',boxSizing:'border-box',background:'rgba(76,175,122,.12)',border:'1px solid rgba(76,175,122,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left',fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>{/* #555 B2 (job 51): a server review - the same box, its words for the server; one line since RV87 */}
+            <span style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#8fdcae'}}>{'You can close the app'+(srvJob.push?'.':'')}</span> <span>{srvJob.push?'We will tell you.':'and come back.'}</span>
+          </div>):(<div data-ct="ana-keep-open" style={{..._c2(4),width:'100%',boxSizing:'border-box',background:'rgba(240,162,78,.12)',border:'1px solid rgba(240,162,78,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left',fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>
+            <span style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#f3c27a'}}>{'Keep the app open'+(anaLeft?'.':'')}</span> <span data-ct="ana-keep-why">{anaLeft?('Your other review waits at move '+anaLeft.at+' of '+anaLeft.of+'.')/* RV72 */:'or the review waits.'}</span>
           </div>)}
-          {_pz&&!_asked&&<div data-ct="ana-suggest" style={{..._c2(5),width:'100%',display:'flex',flexDirection:'column',gap:4}}>
+          {/* RV87: upright, Stop's question stands in the place of the puzzle and of Stop, one cell for both: the two keep their room while it is up (hidden, not gone), so nothing over it moves and
+              the page has nothing to scroll. It opened under them, and the page went up to it with the board: 54 at 375x761, 73 at 320x568. Sideways each part has its own row (LY36), and there
+              these two boxes are none. */}
+          <div style={revSide?{display:'contents'}:{width:'100%',display:'grid',gridTemplateColumns:'minmax(0,1fr)'}}>
+          {!_asked&&<div style={revSide?{display:'contents'}:{gridArea:'1 / 1',display:'flex',flexDirection:'column',alignItems:'center',gap:_gp,...(anaStopAsk?{visibility:'hidden'}:null)}}>
+          {_pz&&<div data-ct="ana-suggest" style={{..._c2(5),width:'100%',display:'flex',flexDirection:'column',gap:4}}>
             <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, TRY A PUZZLE</div>{/* PZ16: it read FROM TODAY'S STREAK, over the goal of five; the day stands in the line under it now, and this names what Try it opens */}
             <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'6px 8px 6px 12px'}}>
               <div style={{flex:'1 1 auto',minWidth:0,textAlign:'left'}}>
@@ -25056,14 +25061,16 @@ function AppMain(){
               <button data-ct="ana-suggest-try" onClick={_tryPz} style={{flex:'0 0 auto',minHeight:44,minWidth:76,padding:'0 14px',borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Try it</button>
             </div>
           </div>}
-          {!anaStopAsk?(<button data-ct="ana-stop" aria-label="Stop the review" onClick={()=>setAnaStopAsk(true)} style={{..._c2(1,{justifySelf:'start'}),minHeight:44,padding:revSide?'0 14px 0 4px':'0 18px',borderRadius:10,background:'transparent',border:'none',color:'rgba(255,255,255,.82)',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:6}}>{_xI}Stop</button>)
-          :(<div data-ct="ana-stop-ask" role="group" aria-label="Stop the review?" style={{..._c2(4),width:'100%',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:6,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'8px 10px'}}>
+          <button data-ct="ana-stop" aria-label="Stop the review" onClick={()=>setAnaStopAsk(true)} style={{..._c2(1,{justifySelf:'start'}),minHeight:44,padding:revSide?'0 14px 0 4px':'0 18px',borderRadius:10,background:'transparent',border:'none',color:'rgba(255,255,255,.82)',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:6}}>{_xI}Stop</button>
+          </div>}
+          {anaStopAsk&&<div data-ct="ana-stop-ask" role="group" aria-label="Stop the review?" style={{...(revSide?_c2(4):{gridArea:'1 / 1',justifyContent:'center'}),width:'100%',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:6,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'8px 10px'}}>
             <div style={{fontSize:'clamp(13.5px,3.4vw,14px)',color:'#fff',fontWeight:700,lineHeight:1.35,textAlign:'center'}}>Stop this review? The moves checked so far are kept, so starting it again picks up here.</div>
             <div style={{display:'flex',gap:8}}>
               <button data-ct="ana-stop-yes" onClick={()=>{const _k=_ofKept(anaMetaRef.current);stopReview();if(_k)resumeKept();}} style={{flex:'1 1 0',minHeight:44,borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Stop review</button>
               <button data-ct="ana-stop-no" onClick={()=>setAnaStopAsk(false)} style={{flex:'1 1 0',minHeight:44,borderRadius:10,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.28)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Keep going</button>
             </div>
-          </div>)}
+          </div>}
+          </div>
         </div>
       );})()}
 
