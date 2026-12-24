@@ -338,4 +338,5 @@
 450	449	raise	2026-12-24	557	build__1797783639411	B8: PZ20 eight small faults of puzzles and the drill (gate 546; no browser run yet)	-	5ea430c25a5f
 451	450	raise	2026-12-24	557	build__1797783639411	B10: PL16 four faults of online play beside another game (gate 547; not seen in a browser)	-	e44274aa878f
 452	451	raise	2026-12-24	557	build__1797783639411	B2: AC17 an offline start never writes the phone's old copy over the account; what a full phone refuses is kept and sent (gate 573; not run in a browser)	-	d8f6c217232b
-454	452	raise	2026-12-24	557	build__1797783639411	WB3, WB9 and WB11: gate 518 the legal pages and their proofs, gate 522 the store answers and texts	-	67c3f8657ce0
+453	452	raise	2026-12-24	557	build__1797783639411	B15: SC4 Photo to board and Ask why reach Gemini from the owner's account only (gate 569; not run in a browser)	-	4111fcfb4c3a
+455	453	raise	2026-12-24	557	build__1797783639411	WB3, WB9 and WB11: gate 518 the legal pages and their proofs, gate 522 the store answers and texts	-	c00f1fed8bd2
