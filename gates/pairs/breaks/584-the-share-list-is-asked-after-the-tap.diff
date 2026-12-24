@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 84855485..4420f449 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16448,5 +16448,5 @@ function AppMain(){
+     window.__ctShare={kind,names:!!shareNames,model:M,kit,file:{name:M.file,size:file.size,type:file.type},at:Date.now()};   /* the harness seam, as window.__ctReview: read-only, invisible to a player */
+     let can=false;try{can=typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&!!navigator.canShare({files:[file]});}catch(e){can=false;}
+-    if(can&&!shareShutRef.current){let pr=null;try{pr=navigator.share({files:[file],title:APP_SET.name,text:M.say,url:APP_SET.address});}catch(e){pr=null;}
++    if(can&&!shareShutRef.current){let pr=null;try{pr=new Promise((ok,no)=>setTimeout(()=>navigator.share({files:[file],title:APP_SET.name,text:M.say,url:APP_SET.address}).then(ok,no),0));}catch(e){pr=null;}
+       /* he closed the share list himself (AbortError): nothing. It did not open: nothing is saved behind his back - a save started later than the tap can be refused, and the
+          line would then say what did not happen - the line asks for one more tap, and that tap saves */
