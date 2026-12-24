@@ -1,0 +1,57 @@
+{
+ "job": "ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23",
+ "about": "LY37 (batch 18, B20; his A on question 282, 'yes, one rule for every screen with a board on an upright iPad'): on an upright iPad lessons, practice, Tactics, Strategy, Puzzles, the mistakes drill, games, Pass & Play, an online game, Review and its analysis board keep one rule - the rows under the board as wide as the board and 52 tall (44 at the least), the card or the white bubble as wide as the board and resting on it, one board at one height, 17 to 20 points for what he reads, one ink for the letters and one size for the pieces, Review with its own top row. Gate 591's TC-LY37 lines on fifteen screens at 820x1180, and on his phone (375x761) that none of it is on the page. The gate itself also runs 768x1024, 834x1194, 1024x1366, 820x1180 from the Home Screen icon and 320x568. NOT COVERED: First steps and the notation page (gates 544, 545, 474), the Lichess page, the split view of two apps.",
+ "gate": "gates/regress/591-ipad-upright-one-rule-for-the-screens-with-a-board.js",
+ "env": {
+  "CT_G591_GEOS": "w820h1180,kunal761"
+ },
+ "checks": [
+  "TC-LY37"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "an upright iPad 820x1180",
+   "match": "^w820h1180[ :]"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "puzzles-rows-are-440-wide-again",
+   "patch": "breaks/591-puzzles-rows-are-440-wide-again.diff",
+   "why": "the tree before: on Puzzles and in the drills the card and the rows of buttons are 440 wide in the middle of a board of 820",
+   "mustFailIn": [
+    "an upright iPad 820x1180"
+   ]
+  },
+  {
+   "name": "review-keeps-its-old-place",
+   "patch": "breaks/591-review-keeps-its-old-place.diff",
+   "why": "the tree before: Review has Back, More and the menu in the opponent's bar and its board at 78, where every other board starts at 226",
+   "mustFailIn": [
+    "an upright iPad 820x1180"
+   ]
+  },
+  {
+   "name": "tactics-letters-are-green-again",
+   "patch": "breaks/591-tactics-letters-are-green-again.diff",
+   "why": "the letters of the board on Tactics and Strategy are drawn in a green of their own again, not in the board's two colors",
+   "mustFailIn": [
+    "an upright iPad 820x1180"
+   ]
+  },
+  {
+   "name": "a-phone-takes-the-ipads-rule",
+   "patch": "breaks/591-a-phone-takes-the-ipads-rule.diff",
+   "why": "every upright screen counts as an iPad, so his phone gets the taller rows, the wider card and the larger words",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

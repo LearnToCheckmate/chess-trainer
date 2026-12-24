@@ -3445,6 +3445,18 @@ As a player looking at a review, I can send the move I am on, or the whole revie
 - At the foot is the app's name as the app's settings have it when the picture is made, written as text, and "Review your own games, free". (TC-RV80g, TC-RV80n)
 - Where a browser cannot share a file the picture is saved instead, and one line says so. If the share list does not open, one line says so and my next tap saves the picture; if I close the list myself, nothing happens. (TC-RV80m)
 - With the symbol pieces the picture's board is drawn in those signs, and the picture is the same one at every screen size, upright or sideways. (TC-RV80o, TC-RV80q)
+### US-R406 On an iPad held upright every screen with a board looks the same
+*Added in batch 18 (#557, builder seat B20), jobs/ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23 (LY37), his answer A on question 282 of Wed 23 Dec 2026 ("yes, one rule for every screen with a board on an upright iPad"), on the picture the Desk holds for that question. Each screen had its own widths: Puzzles' card and buttons were 440 wide under a board of 820, Tactics' task stood at the top of an empty box, and Review had Back and More in the opponent's bar and its board at 78, where every other board starts at 226.*
+As a player with an iPad held upright, I find the board, the card and the buttons in the same place on every screen.
+- Lessons and practice, Tactics, Strategy, Puzzles, the mistakes and Brilliant drills, games, Pass & Play, online games, Review and its analysis board all follow it, on every iPad from the smallest to the largest. (TC-LY37a)
+- The buttons under the board are as wide as the board and 52 tall; where a smaller iPad has less room they are as tall as it leaves them, never under 44, and the last row is whole over the foot of the screen. (TC-LY37b, TC-LY37c)
+- The task card or the white bubble is as wide as the board and rests on it. (TC-LY37d)
+- The board starts at one height and has one size on all of them, as large as the screen lets it be, and nothing scrolls. (TC-LY37e, TC-LY37k)
+- What I read is 17 to 20 points; every other word is 13 or more. (TC-LY37f)
+- In a game the names stand in the middle of their bars. (TC-LY37g)
+- The board's letters have one color and its pieces one size everywhere. (TC-LY37h)
+- Review has its own top row, with Back, its title, More and the menu, and its sentence opens in the white bubble over the board. (TC-LY37i)
+- On my phone nothing changes. (TC-LY37j)
 ### US-R348 Ten sentences of a review say what is true
 *Added in batch 18 (#557, builder seat B4), jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23 (RV74): findings RW5, RW7, RW8, RW10, RW11 and RW13 to RW17 of the batch's last read, 23 Dec 2026, each found at one move of a game or in a made position. The eleventh, "is where it turned" with nothing tested, left with the summary's second box (US-R337).*
 As a player reading a review, what it says is true also in the rare positions.
@@ -4133,6 +4145,7 @@ As a player, or as somebody at a store, I can read what the app keeps, why, wher
 - The pages read well on my phone, on a small one, sideways and on a laptop, and after one visit they open with no connection. (TC-WB3m, TC-WB3n, TC-WB3o, TC-WB3p, TC-WB3q, TC-WB3r)
 - What only the owner can give, his address first of all, is a marked gap; nobody makes one up. (TC-WB3k)
 - The privacy page says who made the chess engine and the four drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
+- The licenses of other people's work stand in the app word for word, and open with no connection. (TC-WB3s)
 - It says where my phone's address for alerts will be kept, and for how long, before any alert is switched on. (TC-WB3e)
 
 ### US-R335 The stores get true answers, and texts that say only what the app does
@@ -4468,3 +4481,13 @@ As the owner, I can put the app into the App Store when I am ready, and pay Appl
 - One tap on GitHub builds it on their free Mac and shows me pictures of the main screens. It has no Apple account and sends nothing to Apple. (TC-WB7a, TC-WB7l)
 - Two pages I can read on my phone say every step with its cost, and Apple's rules one by one: met, missing, or mine to answer. The steps are written for a company's account and the United States first; the word under the icon is the same one value as on Google Play and on the website. (TC-WB7a, TC-WB7m)
 - The app I use does not change and does not get larger. (TC-WB7d)
+
+### US-R334 I can sign in with Apple as well as with Google, once my account at Apple exists
+*Added in batch 18 (#557, builder seat B16), jobs/sign-in-with-apple-beside-google-2026-12-23. WB8: his question 217 (the website, then Google Play, then the App Store) and his words of 23 Dec 2026 - "Is there anything else we can front load for the run to build, since we have a ton of usage?" Apple asks for its own sign in wherever Google's is offered in an iPhone app (its rule 4.8).*
+STATE: BUILT, SWITCHED OFF. One switch, appleSignIn in index.html, turns it on for the website and both store apps together. It stays off until his account at Apple exists, Apple is set up as a way to sign in, and Apple's own logo file stands beside the icons (it could not be fetched while this was built).
+As a player, I can sign in with Apple, and everything after it is as it is with Google.
+- Switched off, no screen and no word changes, and nothing of it runs. (TC-WB8a, TC-WB8j, TC-WB8k)
+- Switched on, the account sheet has both buttons, the same size, 44 points tall or more, and Apple's has the look Apple asks for. No other place offers one of them alone: there one button, Sign in, opens that sheet. (TC-WB8l, TC-WB8m, TC-WB8n)
+- The first time, my name comes with it. If I hide my email, the app says so and never shows the address Apple made up for me. On a second device I am in the same account, with my name. (TC-WB8b, TC-WB8c, TC-WB8d, TC-WB8o, TC-WB8s)
+- If my email already has an account opened the other way, I am told which button opens it, and from then on both do. I can also add the other way from my account. Two accounts are never joined into one. (TC-WB8f, TC-WB8g, TC-WB8h, TC-WB8p, TC-WB8q)
+- Signing out and deleting my account go as they do with Google. When the account goes, Apple's token is taken back; where that fails the account is deleted all the same and I am told where to remove the app at Apple myself. (TC-WB8e, TC-WB8i, TC-WB8r, TC-WB8t)
