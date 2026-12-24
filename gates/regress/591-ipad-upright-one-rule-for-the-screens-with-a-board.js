@@ -162,5 +162,6 @@ if(require.main===module)L.run(async()=>{const RST=process.env.CT_G591_REST||'';
     else await walk(SCREENS,names.filter(n=>!((phone&&!FEW.includes(n))||(real&&!MORE.includes(n))||(SCREENS[n].at&&!SCREENS[n].at.includes(geo)))),{geo:real?geo.slice(0,-1):geo,ins:INS[geo],gate:'g591'},async(b,n,err)=>{let o=null;try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}
       if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}
       one(geo,n,o,err,b.errs,out);});
+    if(names.length<2){L.note(geo+': one screen alone - the lines about all screens together (e, h) are not asked');continue;}
     if(!phone)all(geo,out);else pieces(geo,out);}
 },'G591');

@@ -8585,6 +8585,11 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="rev-engline-top"]>[data-ct="rev-why-txt"]{grid-column:1/-1}',
   ct('rev-engline-label')+'{font-size:13px!important;margin-bottom:0!important}',
   U+'[data-ct="rev-engline-top"] [data-ct="rev-engline"]{font-size:17px!important}',
+  /* Review's three best moves, with the engine on: the move 17, its score 15, the labels 13 */
+  ct('rev-line-first','rev-line-head')+'{font-size:17px!important}',
+  ct('rev-line-score')+'{font-size:15px!important}',
+  ct('rev-lines-side')+'{font-size:13px!important;min-width:60px!important}',
+  U+'[data-ct="rev-lines"]:not([data-state="open"]) [data-ct="rev-line-rank"]{font-size:13px!important}',
   /* the notation page: its tabs, and its two lists and their quiz */
   U+'[data-ct="notation-tabs"]>button{font-size:16px!important}',
   U+'[data-ntx]{font-size:17px!important}',
