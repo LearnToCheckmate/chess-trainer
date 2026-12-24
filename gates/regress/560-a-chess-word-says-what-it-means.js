@@ -14,7 +14,8 @@
 // running text drawn with dots under it, the bubble is the white box a finger meets, the list is found by its words (gates/drive/words.js).
 //  in node (CT_G560_ONLY=files runs these alone):
 //  TC-LS43a DENOMINATOR and the list: 25 to 30 words, A to Z, each once, each with one line of its own under 90 letters that ends as a sentence, and each used at least twice in the texts.
-//  TC-LS43b EACH USE IS FOUND: wherever a word's stem stands in the 3,186 texts it is marked as that word, once - but for the uses that are something else.
+//  TC-LS43b EACH USE IS FOUND: wherever a word's stem stands in the 3,130 texts (3,186 until LS42, #557, took fourteen lessons out that were another one's line, and wrote seven anew: 733 marks) it is
+//           marked as that word, once - but for the uses that are something else.
 //  TC-LS43c ONLY AS THAT WORD: every mark stands on a stem of its own word, whole, from its first letter to its last; nothing else is marked. No text has more than six.
 //  TC-LS43d the words Strategy explains lead to the idea with that name; what the list says of the board is true of it (the four squares of a fianchetto lie on the two long diagonals).
 //  TC-LS43e Coach's take: 'stronger opposition' is about players and has no dots; the kings' opposition has.
@@ -33,7 +34,7 @@
 //  TC-LS43n Read chess notation: four tabs, 44 tall, each word whole; under Words the whole list in its order, every line word for word, the last one whole at the end of the scroll; from it Strategy opens
 //           too, and Back returns to the list where he was.
 //  TC-LS43o Strategy: a word of the lesson opens its line - in the lesson's own bubble on a phone, in a white bubble over the card on an iPad - and it goes again; the board does not move.
-//  TC-LS43p Coach's take (his phone and sideways; the page is served with one word more in its sentence, 'The pin, the toughest moment', because none of the app's own sentences holds a word of
+//  TC-LS43p Coach's take (his phone and sideways; the page is served with one word more in its sentence, '15...Nxd7 allowed a pin and mate in two' [RE-KEYED RV85: it was 'The pin, the toughest moment'], because the take of this game holds no word of
 //           the list): the word has dots, a press opens its line over the summary, and more still opens the rest.
 //  TC-LS43q nothing in a bubble that shows a line is under 12 points, cut or scrolled.
 //  TC-LS43z zero app errors.
@@ -76,13 +77,13 @@ function node(){
   const names=LIST.map(x=>x.w),az=names.every((x,i)=>!i||names[i-1].toLowerCase()<x.toLowerCase()),bad=LIST.filter(x=>!(typeof x.t==='string'&&x.t.length<90&&x.t.length>=25&&/^[A-Z][^\u2013\u2014]*\.$/.test(x.t)));
   const few=names.filter(n=>!((used[n]||0)>=2)),lines=new Set(LIST.map(x=>x.t)).size;
   L.say(LIST.length>=25&&LIST.length<=30&&new Set(names).size===LIST.length&&lines===LIST.length&&az&&bad.length===0&&few.length===0&&names.every(n=>STEM[n]),'files '+TC+'a the list has '+LIST.length+' words (25 to 30), '+(az?'A to Z':'NOT IN ORDER')+', each with one line of its own under 90 letters (the longest '+Math.max(0,...LIST.map(x=>x.t.length))+'), and each stands in the texts twice or more'+(bad.length||few.length?': '+bad.map(x=>x.w+' "'+x.t+'"').concat(few.map(n=>n+' '+(used[n]||0)+' times')).join('; '):''),{bad,few});
-  L.say(TEXTS.les>=3120&&marks>=780&&miss.length===0&&twice.length===0,'files '+TC+'b each use is found: '+T.length+' texts ('+TEXTS.les+' of lessons), '+marks+' marks, '+(miss.length?miss.length+' USES NOT MARKED: '+ex(miss).join(' | '):'none missed')+(twice.length?'; MARKED TWICE: '+ex(twice).join(' | '):''),{miss:ex(miss,12),twice:ex(twice)});
-  L.say(marks>=780&&wrong.length===0&&most<=6,'files '+TC+'c only as that word: '+(wrong.length?wrong.length+' MARKS ON SOMETHING ELSE: '+ex(wrong).join(' | '):'all '+marks+' marks stand on their own word, whole')+'; no text has more than '+most,{wrong:ex(wrong,12)});
+  L.say(TEXTS.les>=3040&&marks>=700&&miss.length===0&&twice.length===0,'files '+TC+'b each use is found: '+T.length+' texts ('+TEXTS.les+' of lessons), '+marks+' marks, '+(miss.length?miss.length+' USES NOT MARKED: '+ex(miss).join(' | '):'none missed')+(twice.length?'; MARKED TWICE: '+ex(twice).join(' | '):''),{miss:ex(miss,12),twice:ex(twice)});
+  L.say(marks>=700&&wrong.length===0&&most<=6,'files '+TC+'c only as that word: '+(wrong.length?wrong.length+' MARKS ON SOMETHING ELSE: '+ex(wrong).join(' | '):'all '+marks+' marks stand on their own word, whole')+'; no text has more than '+most,{wrong:ex(wrong,12)});
   const lead=LIST.filter(x=>x.card),off=lead.filter(x=>!(LEADS[x.w]&&E.STRAT[x.card-1]&&LEADS[x.w].test(E.STRAT[x.card-1].title))).map(x=>x.w+' leads to '+x.card+' '+((E.STRAT[x.card-1]||{}).title||'nothing')),un=Object.keys(LEADS).filter(n=>!lead.some(x=>x.w===n));
   const sq=(s)=>[s.charCodeAt(0)-97,+s[1]-1],long=(s)=>{const [f,r]=sq(s);return f===r||f+r===7;},fi=((LIST[at('Fianchetto')]||{}).t||'').match(/[a-h][1-8]/g)||[],ld=((LIST[at('Long diagonal')]||{}).t||'').match(/[a-h][1-8]/g)||[];
   L.say(lead.length===Object.keys(LEADS).length&&off.length===0&&un.length===0&&fi.length===4&&fi.every(long)&&ld.join(' ')==='a1 h8 h1 a8','files '+TC+'d the '+lead.length+' words Strategy explains lead to the idea of that name'+(off.length||un.length?': '+off.concat(un.map(n=>n+' LEADS NOWHERE')).join('; '):'')+'; the squares of a fianchetto ('+fi.join(', ')+') lie on the long diagonals, which are '+ld.join(', '),{off,un,fi,ld});
-  const src=require('fs').readFileSync(E.SRC_PATH,'utf8'),S='Keep testing yourself against stronger opposition.',n1=marksOf(S).length,n2=marksOf('White holds the opposition.').length;
-  L.say(src.includes(S)&&n1===0&&n2===1,'files '+TC+'e Coach\'s take: "'+S+'" '+(src.includes(S)?'is one of its sentences':'IS NO LONGER ONE OF ITS SENTENCES')+' and has '+n1+' marks (none: it is about players); "White holds the opposition." has '+n2,{n1,n2});
+  const src=require('fs').readFileSync(E.SRC_PATH,'utf8'),S='Try a stronger opponent next.',n0=marksOf(S).length,n1=marksOf('Keep testing yourself against stronger opposition.').length,n2=marksOf('White holds the opposition.').length;   /* RE-KEYED RV85 (batch 18): the take's words for a clean win; the old ones ('... against stronger opposition.') are read still, in case they come back */
+  L.say(src.includes(S)&&n0===0&&n1===0&&n2===1,'files '+TC+'e Coach\'s take: "'+S+'" '+(src.includes(S)?'is one of its sentences':'IS NO LONGER ONE OF ITS SENTENCES')+' and has '+n0+' marks, as "stronger opposition" has '+n1+' (none: it is about players); "White holds the opposition." has '+n2,{n0,n1,n2});
 }
 
 const SIZES={app:{label:'375x761+51,31',phone:true,go:(name,st)=>L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'},st||{})})))},
@@ -164,10 +165,10 @@ async function strategy(b,P,G){
 }
 async function take(G,P){
   const R=require('../drive/review');const b=await G.go('g560-take-'+G.k,R.ownStore(null,['lostB']));let swapped=0,err=null;const WORD='Pin';
-  try{await b.ctx.route(u=>/\/app\.js$/.test(u.pathname),async(route)=>{const res=await route.fetch();const t=await res.text();const n=t.replace(/The toughest moment/g,()=>{swapped++;return 'The pin, the toughest moment';});await route.fulfill({response:res,body:n});});
+  try{await b.ctx.route(u=>/\/app\.js$/.test(u.pathname),async(route)=>{const res=await route.fetch();const t=await res.text();const n=t.replace(/"allowed "/g,()=>{swapped++;return '"allowed a pin and "';});await route.fulfill({response:res,body:n});});
     await b.open();b._ctOwn=['lostB'];await R.openOwn(b,'lostB');await b.settle(500);const A={in:{ct:'sum-coach'}};const r=await pressWord(b,A,/^pin$/i);await shot(b,G.k+'-take');const q=r.o&&keep(r.o,WORD,'Coach\'s take');if(q){const x=q.bt.find(k=>/^close$/i.test(k.n))||q.bt[0];await W.press(b,(x.l+x.r)/2,(x.t+x.b)/2);}
     const s=await W.see(b,A);const had=await D.hasBtn(b,/coach.s take|^more/i);if(had)await b.tapCt('sum-coach-more',350);const m=await W.see(b,A);
-    L.say(swapped>0&&!!r.m&&!!q&&!bubOf(s,WORD)&&s.says===r.s.says&&same(s.box,r.s.box)&&(!had||m.box.h>s.box.h+5||m.says!==s.says),P+TC+'p Coach\'s take (served with "The pin, the toughest moment"): "'+(r.m?r.m.t:'NO WORD WITH DOTS')+'" opens "'+(q?q.head:'NOTHING')+'" over the summary and it closes'+(had?', and more still opens the rest':'')+' ('+swapped+' places changed in the served page)',{says:r.s.says,swapped,had});
+    L.say(swapped>0&&!!r.m&&!!q&&!bubOf(s,WORD)&&s.says===r.s.says&&same(s.box,r.s.box)&&(!had||m.box.h>s.box.h+5||m.says!==s.says),P+TC+'p Coach\'s take (served with "allowed a pin and"): "'+(r.m?r.m.t:'NO WORD WITH DOTS')+'" opens "'+(q?q.head:'NOTHING')+'" over the summary and it closes'+(had?', and more still opens the rest':'')+' ('+swapped+' places changed in the served page)',{says:r.s.says,swapped,had});
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,220);L.say(false,P+TC+'p Coach\'s take could not be read: '+err,err);}
   L.say(b.errs.length===0,P+TC+'z zero app errors in the review',b.errs.slice(0,3));await b.close();
 }

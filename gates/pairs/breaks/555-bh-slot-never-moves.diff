@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 927ff93..84a3022 100644
+index d22f7ef7..a304c5bf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11723,3 +11723,3 @@ function AppMain(){
-     let want=Math.min(h+(T-bt),h+spare);if(h<boardAtX-0.5&&want>boardAtX)want=boardAtX;   /* the slot already gives way (a short column): asking for more cannot move the board */
--    want=Math.max(0,Math.floor(want*2)/2);if(boardAt.k!==k||Math.abs(want-boardAtX)>=0.5)setBoardAt({k,x:want});}catch(e){}});
-+    want=0;if(boardAt.k!==k||Math.abs(want-boardAtX)>=0.5)setBoardAt({k,x:want});}catch(e){}});
-   const [padRow,setPadRow]=useState(44);   /* batch 18 LY37: the height of the rows under the board on an upright iPad; read below, once padUp is known */
+@@ -12634,7 +12634,7 @@ function AppMain(){
+     const T=BOARD_AT;const h=s.getBoundingClientRect().height,bt=bd.getBoundingClientRect().top;
+     let spare=1e6;const a=boardAtAbsRef.current;if(a&&a.isConnected){const f=a.getAttribute('data-floor');spare=a.getBoundingClientRect().height-(f!=null?(parseFloat(f)||0):(parseFloat(getComputedStyle(a).minHeight)||0));}   /* below its floor (a board that grew back) the slot gives the difference back */
+     {const rt=document.getElementById('root');const ov=rt?rt.scrollHeight-rt.clientHeight:0;if(ov>0.5)spare=Math.min(spare,-ov);}   /* the column overflows (a larger text grew the rows after the room was given): the slot gives the overflow back first, before the fit loop takes it from the board */
+-    const n=padNRef.current,g=roomShare(h,T-bt,spare,n?padRow:44,n);let want=g.slot;if(h<boardAtX-0.5&&want>boardAtX)want=boardAtX;   /* the slot already gives way (a short column): asking for more cannot move the board */
++    const n=padNRef.current,g=roomShare(h,T-bt,spare,n?padRow:44,n);let want=0;if(h<boardAtX-0.5&&want>boardAtX)want=boardAtX;   /* the slot already gives way (a short column): asking for more cannot move the board */
+     const row=boardPx<(sqBoard0Ref.current||0)-0.5?44:g.row;   /* on an upright iPad the rows take what the board leaves, from this same reading; a board the page had to make smaller leaves nothing */
+     if((boardAt.k!==k||Math.abs(want-boardAtX)>=0.5)&&fitStep())setBoardAt({k,x:want});if(n&&row!==padRow&&fitStep())setPadRow(row);}catch(e){}});
+   /* #550 helper B, jobs/offline-notice-words-cover-bottom-controls-for-five-seconds-2026-11-13: the offline words sat in the toast place for their

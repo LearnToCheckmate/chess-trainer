@@ -1,0 +1,10 @@
+diff --git a/lessons.js b/lessons.js
+index deae55a1..4219fcae 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -1535,3 +1535,4 @@ const MORE=[
+ ];
+-window.CTLESSONS={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE};
++const WAS={"Najdorf Sicilian":10,"Sicilian Dragon":10,"Berlin Defense":11,"Exchange Ruy López":9,"French: Advance":6,"Two Knights Defense":10,"Falkbeer Counter-Gambit":6},cut=(o,x,k,m)=>({...o,...m,line:x.line.slice(0,k),notes:x.notes.slice(0,k)});
++window.CTLESSONS={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE.map(o=>WAS[o.name]?cut(o,o,WAS[o.name]):o).concat([["Accelerated Dragon","Sicilian Defense","Accelerated Dragon",8],["King's Indian Attack","Réti Opening","King's Indian Attack",10],["Vienna Gambit","Vienna Game","Vienna Gambit",9],["Caro-Kann: Advance","Caro-Kann Defense","Advance (3.e5 Bf5)",6],["French: Winawer","French Defense","Winawer (3.Nc3 Bb4)",6],["Budapest Gambit","Budapest Gambit: Kieninger Trap","",6],["Modern Benoni","Benoni Defense","",10],["Muzio Gambit","King's Gambit","",10],["Sicilian: Classical","Sicilian Defense","Classical Variation",10],["French: Exchange","French Defense","Exchange (3.exd5)",10],["Scandinavian: Portuguese","Portuguese Gambit","",6],["English: Reversed Sicilian","English Opening","Reversed Sicilian",10],["Ruy Lopez: Closed","Ruy López (Spanish)","",12],["King's Indian: Classical","King's Indian Defense","Classical Main Line",12]].map(([n,p,v,k])=>{const o=OPENINGS.concat(MORE).find(x=>x.name===p);return cut(o,(o.vars||[]).find(x=>x.name===v)||o,k,{name:n,vars:undefined});}))};
+ })();

@@ -143,6 +143,22 @@
    "mustFailIn": [
     "node (the reading and the line)"
    ]
+  },
+  {
+   "name": "the-first-moves-never-count",
+   "patch": "breaks/566-the-first-moves-never-count.diff",
+   "why": "his misses count from move 3 on in every spot, so his games of 1.d4 e5 never say that 2.dxe5 was left out",
+   "mustFailIn": [
+    "node (the reading and the line)"
+   ]
+  },
+  {
+   "name": "a-free-man-left-standing-is-his-system",
+   "patch": "breaks/566-a-free-man-left-standing-is-his-system.diff",
+   "why": "a move of his system's own is never called a miss, though a free pawn stood to be taken",
+   "mustFailIn": [
+    "node (the reading and the line)"
+   ]
   }
  ],
  "timeoutSec": 300

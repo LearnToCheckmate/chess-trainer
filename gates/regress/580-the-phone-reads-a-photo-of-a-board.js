@@ -14,7 +14,8 @@
 // marks the squares it is least sure of. While the switch SCAN_PHONE is off (chess.jsx) the app stands as SC4 left it and gate 569 holds that; this gate turns it on for itself (ct_scanphone).
 //
 //  R (plain Node, the reader's file; CT_READER names another copy)
-//    TC-SC5a  the file is 2,000,000 bytes or less, holds no word a request is made with, and reads a picture in a place that has none of them (no window, no fetch).
+//    TC-SC5a  the file is 2,000,000 bytes or less, holds no word a request is made with, and reads a picture in a place that has none of them (no window, no fetch). Its sums are done two
+//             ways, by a small WebAssembly program where the browser can run it (his phone) and in plain JavaScript where it cannot: both give the same chances.
 //    TC-SC5b  the switch is on only where figures.json is the measurement of this very file (its md5) and meets the bar: 99 of 100 squares on screenshots, 97 on photos of a screen and on printed
 //             diagrams, counted on the sets SETS.tsv keeps apart and on none it was trained on. A file that has not been measured, or is under the bar, holds the switch off.
 //    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license but the app's own four, each is named with its license, its maker and its source, the privacy page's
@@ -62,6 +63,9 @@ function R(){
   L.say(!!X&&typeof X.read==='function'&&typeof X.find==='function'&&X.bytes>50000,'TC-SC5a PRECONDITION board-reader-1.js loads in a bare place and carries its weights ('+(X?X.bytes+' weights as bytes, trained: '+JSON.stringify(X.trained):err)+')',{err,size});if(!X)return;
   const asks=['fetch(','XMLHttpRequest','sendBeacon','WebSocket','EventSource','importScripts','import(','new Image','createElement','http:','https:','navigator'].filter(w=>text.includes(w));
   L.say(size>0&&size<=2000000&&asks.length===0,'TC-SC5a the file is '+size+' bytes (2,000,000 or less) and holds no word a request is made with ('+(asks.join(', ')||'none')+')',{size,asks});
+  {let sd=7;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff;},C=X.CROP,Q=[];for(let k=0;k<12;k++){const a=rnd(),b=rnd(),q=new Float32Array(C*C);for(let i=0;i<q.length;i++)q[i]=Math.max(-0.2,Math.min(1.2,0.5+0.7*Math.sin((i%C)*a+Math.floor(i/C)*b)+0.2*(rnd()-0.5)));Q.push(q);}
+   const go=(on)=>{const u=X.quick(on);return {u,o:Q.map(q=>Array.from(X._answer(q)))};};const p=go(false),q=go(true);let d=0;p.o.forEach((r,i)=>r.forEach((v,c)=>{d=Math.max(d,Math.abs(v-q.o[i][c]));}));
+   L.say(p.u===false&&q.u===true&&d<=1e-4,'TC-SC5a the quick sums (WebAssembly) run here and give the same chances as the plain ones: '+d.toExponential(1)+' apart at most (0.0001) over '+Q.length+' squares',{plain:p.u,quick:q.u,d});}
   // TC-SC5b: the figures are this file's, on sets kept apart, and the switch goes by them
   const rows=fs.readFileSync(path.join(BR,'SETS.tsv'),'utf8').split('\n').filter(l=>l&&!l.startsWith('#'));const head=rows[0].split('\t'),sets=rows.slice(1).map(l=>Object.fromEntries(l.split('\t').map((v,i)=>[head[i],v])));const role=r=>sets.filter(s=>s.role===r).map(s=>s.id);
   let F=null;try{F=JSON.parse(fs.readFileSync(path.join(BR,'figures.json'),'utf8'));}catch(e){err=one(e);}const md5=crypto.createHash('md5').update(text).digest('hex');
@@ -133,6 +137,9 @@ async function A(){const geo='kunal761',T=geo+' ';const b=await open(geo,'a');L.
   L.say(!!r1.off&&Math.max(...r1.off)<=2&&!/No board/.test(r1.f.line),T+'TC-SC5h a screenshot opens Find the board with the frame on the board: its handles lie '+(r1.off?r1.off.join(', '):'-')+' hundredths of the board\'s side off (2 or less), under "'+(r1.f&&r1.f.line)+'"',{off:r1.off,line:r1.f&&r1.f.line,said:r1.f&&r1.f.said});
   L.say(!!r1.c&&r1.c.placement===MID&&r1.c.bottomLeft==='a1',T+'TC-SC5i Read the board gives the screenshot\'s position, square for square, White at the bottom as the picture shows it ('+(r1.c?r1.c.placement+', bottom left '+r1.c.bottomLeft+', wrong: '+(wrongSquares(r1.c.placement,MID).join(', ')||'none'):JSON.stringify(r1.rd))+')',r1.rd);
   L.say(during.length===1&&own(b,during[0])&&during[0].m==='GET'&&!during[0].body&&/^\/?board-reader-1\.js$/.test(during[0].u.slice(b.url.length)),T+'TC-SC5j from the picture to the board the page made one request, for the reader\'s own file at the app\'s own address, and sent nothing anywhere ('+(during.map(r=>short(b,r)).join('; ')||'NO REQUEST: the count is not of this scan')+')',during.map(r=>short(b,r)));
+  // the branch of a browser that cannot run the quick sums: the same screenshot, read with the plain ones
+  await shut(b);const was=await b.page.evaluate(()=>{const R=window.CTBoardReader;if(!R)return null;const q=R.quick();return [q,R.quick(false)];});const rp=await scan(b,shot);const back=await b.page.evaluate(()=>window.CTBoardReader?window.CTBoardReader.quick(true):null);
+  L.say(!!was&&was[0]===true&&was[1]===false&&!!rp.c&&rp.c.placement===MID&&back===true,T+'TC-SC5i the reading above ran on the quick sums ('+(was&&was[0])+'); in a browser without them the same picture gives the same position ('+(rp.c?rp.c.placement:JSON.stringify(rp.rd))+')',{was,back,rd:rp.rd});
   await shut(b);const at2=b.reqs.length;const black=await CAM.take(b,{kind:'shot',fen:OPERA,flip:true,set:'merida',light:'#dee3e6',dark:'#8ca2ad'});const r2=await scan(b,black);const again=b.reqs.slice(at2);
   L.say(!!r2.c&&r2.c.placement===OPERA&&r2.c.bottomLeft==='h8',T+'TC-SC5i with Black at the bottom of the picture the board stands that way too ('+(r2.c?r2.c.placement+', bottom left '+r2.c.bottomLeft:JSON.stringify(r2.rd))+')',r2.rd);
   L.say(!!r2.rd&&!!r2.rd.to&&again.length===0,T+'TC-SC5j the second scan asks the network for nothing ('+(again.map(r=>short(b,r)).join('; ')||'nothing')+')',again);
@@ -151,8 +158,8 @@ async function A(){const geo='kunal761',T=geo+' ';const b=await open(geo,'a');L.
   // TC-SC5m: no board, and a wooden one
   const none=await CAM.take(b,{kind:'none'});await CAM.feed(b,none);const n0=(await CAM.found(b)||{}).find;
   L.say(!!n0&&/^No board found\. Drag the four corners onto the board's corners\.$/.test(n0.line)&&n0.handles.every(h=>h&&h.hit),T+'TC-SC5m a picture with no board says so and gives four corners to drag ("'+(n0&&n0.line)+'")',n0&&{line:n0.line});
-  const nr=n0?await CAM.read(b):{};await b.settle(150);const n1=await CAM.find(b);const SAYS=/^This board could not be read\. Wooden boards cannot be read yet, only screenshots, printed diagrams and photos of a screen\.$/;
-  L.say(nr.to==='poor'&&!!n1&&SAYS.test(n1.line)&&n1.buttons.some(x=>x.words==='Set up by hand'),T+'TC-SC5m read all the same, it says plainly what can be read and offers to set the board up by hand ("'+(n1&&n1.line)+'"; '+(n1&&n1.buttons.map(x=>x.name).join(', '))+')',{nr,line:n1&&n1.line});
+  const nr=n0?await CAM.read(b):{};await b.settle(150);const n1=await CAM.find(b);const SAYS=/^This board could not be read\. Wooden boards cannot be read yet\.$/;
+  L.say(nr.to==='poor'&&!!n1&&SAYS.test(n1.line)&&n1.buttons.some(x=>x.words==='Set up by hand'),T+'TC-SC5m read all the same, it says plainly that it could not, and offers to set the board up by hand ("'+(n1&&n1.line)+'"; '+(n1&&n1.buttons.map(x=>x.name).join(', '))+')',{nr,line:n1&&n1.line});
   const by=n1?await CAM.press(b,'Set up by hand'):'no screen';await b.settle(300);const hand=await S().check(b);
   L.say(by==='ok'&&!!hand&&hand.step===1&&hand.placement==='8/8/8/8/8/8/8/8',T+'TC-SC5m Set up by hand opens Check the board with an empty board ('+(hand?hand.placement:by)+')',hand&&hand.line);await shut(b);
   const wood=await CAM.take(b,{kind:'wood',fen:MID});await CAM.feed(b,wood);const w0=(await CAM.found(b)||{}).find;const wr=w0?await CAM.read(b):{};await b.settle(150);const w1=await CAM.find(b);

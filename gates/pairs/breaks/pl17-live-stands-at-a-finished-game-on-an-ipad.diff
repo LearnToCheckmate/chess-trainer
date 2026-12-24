@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3eb415e5..0446e7f6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -24657,3 +24657,3 @@ function AppMain(){
+       {padSide&&(landPlay||(landOn&&onlineGame.status!=='waiting'))&&(()=>{const _h=game.history||[],_tap=playHist.length===_h.length,_onTurn=landOn&&!onlineGame.result?(game.turn===myColor?'Your move':((((myColor==='w'?onlineGame.b:onlineGame.w)||{}).name||'Opponent')+' to move')):null;
+-        const _fin=!!(landOn?onlineGame.result:_gameOver);/* batch 18 PL17's look: LIVE only while the game runs; from an earlier move of a game that is over the way to its end has the last-move button's own words */
++        const _fin=false;/* batch 18 PL17's look: LIVE only while the game runs; from an earlier move of a game that is over the way to its end has the last-move button's own words */
+         const _lv=(pvIdx!=null||!_fin)?(<button type="button" data-ct="play-live" className="ct-hit44" disabled={pvIdx==null} aria-label={pvIdx==null?'Live - you are on the latest move':_fin?'Last move':'Back to the live game'} title={pvIdx==null?'Live':_fin?'Last move':'Back to the live game'} onClick={()=>setPvIdx(null)} style={{flex:'0 0 auto',minWidth:66,height:30,padding:'0 8px',borderRadius:9,border:'1px solid '+(pvIdx==null?'transparent':'rgba(var(--acr),.45)'),background:pvIdx==null?'transparent':'rgba(var(--acr),.14)',color:pvIdx==null?'#86d99a':'var(--ac2)',fontFamily:'monospace',fontSize:14,fontWeight:800,letterSpacing:.5,cursor:pvIdx==null?'default':'pointer',whiteSpace:'nowrap'}}>{pvIdx==null?'\u25cf LIVE':_fin?'Last move \u25b8':'LIVE \u25b8'}</button>):null;
