@@ -128,6 +128,8 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=p
   L.say(ALL.length===890&&broken.length===0&&first===PZ.length&&(PART||(later>1100&&inChk>=40&&mate1>=60))&&C.length>=100&&dChk>=4&&F.length===50,'TC-PZ21a DENOMINATOR '+ALL.length+' puzzles'+part+', '+first+' first hints and '+later+' later ones, every line replayed ('+broken.length+' do not'+few(broken)+'); '+inChk+' start in check, '+mate1+' hints stand before a mate in one that the task names; '+C.length+' drill cards from his 40 games, '+dChk+' of them in check; '+F.length+' famous cards',{});
   const line=(c,t)=>L.say(N>0&&get(c).length===0,'TC-PZ21'+c+' '+t+' ('+get(c).length+' of '+N+' do not hold'+few(get(c))+')',{n:get(c).length});
   line('b','no hint promises a check, a capture or a forcing move that the answer is not, and what can be taken is what the answer takes');
+  {const g=E.fromFEN('6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1'),t=E.pzText({pos:g,ext:true,mine:true,id:'lichess:mine:549',sol:['Rxd5'],reply:[],goal:'White to move',hint:'Look at what stands undefended.',explain:'E'});   /* a drill card is built like an online puzzle and has its own words */
+   L.say(t.hint==='Look at what stands undefended.'&&t.explain==='E','TC-PZ21b a card of the drill keeps the hint made for it: "'+t.hint+'"',{});}
   L.say(O.length>=(PART?1:40)&&offO.length===0,'TC-PZ21b an online puzzle gets the same first hint, read from its position ('+(O.length-offO.length)+' of '+O.length+few(offO)+')',{});
   line('c','no danger is named where the answer is a check, and one that is named is there ('+danger+' hints name one)');
   line('d','a player in check is told so first, and by how the answer ends it; nobody else is');
