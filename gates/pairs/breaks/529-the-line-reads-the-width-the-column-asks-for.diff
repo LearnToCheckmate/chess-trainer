@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index cad2444..02072f3 100644
+index d94bd3d..97f227c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21250,3 +21250,3 @@ function AppMain(){
-           <span data-ct="play-opening" style={{fontSize:'clamp(13px,2.4vw,13px)',color:status==='check'?'#ff6b6b':(_op&&_txt===_op?'rgba(255,255,255,.62)':'rgba(255,255,255,.8)'),fontWeight:600,opacity:_txt?1:0,transition:'opacity .12s',overflow:'hidden',...(()=>{const one={whiteSpace:'nowrap',textOverflow:'ellipsis',maxWidth:'96vw'};if(padSide&&landBars)return {fontSize:17,lineHeight:'22px',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,whiteSpace:'normal',textAlign:'center',maxWidth:'100%'};if(!landPlay||!_txt)return one;
+@@ -22589,3 +22589,3 @@ function AppMain(){
+           <span data-ct="play-opening" style={{fontSize:'clamp(13px,2.4vw,13px)',color:status==='check'?'#ff6b6b':(_op&&_txt===_op?'rgba(255,255,255,.62)':'rgba(255,255,255,.8)'),fontWeight:600,opacity:_txt?1:0,transition:'opacity .12s',overflow:'hidden',...(()=>{const one={whiteSpace:'nowrap',textOverflow:'ellipsis',maxWidth:'96vw'};if(padSide&&landBars)return {fontSize:17,lineHeight:'22px',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,whiteSpace:'normal',textAlign:'center',maxWidth:'100%'};if((!landPlay&&!(landOn&&sideThin)) /* WB6: an online game's thin column too */||!_txt)return one;
 -              const col=(railW>0?railW:Math.min(sideW,vp.w-boardPx-20-_grpEv))-2;   /* the column as it is drawn (railW, read from the page), not the width it asks for: with the eval bar beside the board the column is 302 where sideW says 320 (568x320 against the computer), so a line of 310 was taken to fit and was cut */
 +              const col=sideW-2;   /* the column as it is drawn (railW, read from the page), not the width it asks for: with the eval bar beside the board the column is 302 where sideW says 320 (568x320 against the computer), so a line of 310 was taken to fit and was cut */
                if(textW(_txt,"600 13px 'Segoe UI',system-ui,sans-serif")<=col)return one;

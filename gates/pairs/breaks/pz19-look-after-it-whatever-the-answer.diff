@@ -1,15 +1,17 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3441,9 +3441,9 @@
-           return {k:'attack',hint:'Their '+P+' can be attacked.',say:san+' attacks the '+P+'.'};}}}
+@@ -3638,5 +3638,5 @@
      /* #550 measured on ten of his own cards (his games, the review's Mistake and Blunder grades): 6 of 10 fell to the general line, and four of
         those six were an even trade the best move takes or a guard it puts on an attacked piece. Both are said now, last. */
 -    if(!cap&&st2!=='check')for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=pos.board[r][c];if(!t||t.c!==me||t.t==='k'||(r===mv.fr&&c===mv.fc))continue;
 +    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=pos.board[r][c];if(!t||t.c!==me||t.t==='k'||(r===mv.fr&&c===mv.fc))continue;
-       if(seeSq({...pos,turn:them,ep:null},r,c,them)>0&&seeSq({...g2,turn:them},r,c,them)<=0){const a=_cheapAttacker(pos.board,r,c,them);
+       if(seeSq({...pos,turn:them,ep:null},r,c,them)>0&&seeSq({...g2,turn:them},r,c,them)<=0){const a=_cheapAttacker(pos.board,r,c,them),lo=_takerOn(pos,r,c,them);
+         /* DR13's second reader (24 Dec 2026): A GUARD IS NO HELP AGAINST A SMALLER PIECE. "Qe2 looks after the knight on f3" stood over a pawn that attacks it: the pawn would take all the same. It is kept from
+@@ -3646,5 +3646,5 @@
+           if(_pinsTo(g2.board,mv.tr,mv.tc,lo,them))return {k:'defend',hint:H+'Pin the '+nm(lo.t)+' to the king.',say:san+' pins the '+A+' to the king, so it cannot take the '+T+'.'};
+           continue;}
 -        if(!moveHits(g2.board,mv.tr,mv.tc,r,c)&&!(a&&!moveHits(g2.board,a.r,a.c,r,c)))continue;   /* PZ19's rule, PZ21: the piece that moves guards it, or stands in the attacker's way */
 +        /* PZ19's rule, PZ21: the piece that moves guards it, or stands in the attacker's way */
          return {k:'defend',hint:'Your '+nm(t.t)+' on '+rc2sq(r,c)+' is attacked'+(a?(' by the '+nm(a.t)+' on '+rc2sq(a.r,a.c)):'')+'. Look after it.',say:san+' looks after the '+nm(t.t)+' on '+rc2sq(r,c)+'.'};}}
      if(cap&&cap.c===them){const sqC=mv.epCap?rc2sq(mv.fr,mv.tc):rc2sq(mv.tr,mv.tc);
-       return {k:'trade',hint:'Their '+nm(cap.t)+' on '+sqC+' can be taken: take it, even though it can be taken back.' /* #553 B3 (Amber: flags/amber-553-puzzle-hints-fit-three-lines): shorter so a puzzle hint carrying it fits the 3 lines a short phone's header draws (g6 at 320) */,say:san+' takes the '+nm(cap.t)+' on '+sqC+'.'};}

@@ -39,6 +39,12 @@
 //      but whoever changes the bubble should expect to move these three lines with it, not delete them.
 'use strict';
 const L=require('../lib');
+// ── ITS LAST TWO BLOCKS ARE WALKED TWO AT A TIME [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 425 s. His
+// game walked at both pool sizes (TC-R10b) and the more sheet at two sizes (TC-R10s), about half of that, are read from the stored analysis and the screen, so they go on
+// gates/drive/stage.js now, two wide, through the same steps and settles. Everything before them reads a sentence the engine writes about a second after the move is on the
+// screen, inside a fixed settle: a race, so those browsers stay one after another, alone, and each still analyses the game itself (their engine queries must be their own,
+// TC-R10/N3c). No L.say line and no wait is changed. CT_STAGE_SERIAL=1 walks one at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 /* #554 q19 C: this gate reads the move's grade row, explanation, engine line and best-move chips, which are in the grade sheet on an upright phone now; every launch starts with that sheet left open (ct_revgrade, the app keeps it as the player left it), so it is up at every graded move */
 {const _l0=L.launch;L.launch=(o)=>_l0(Object.assign({},o,{store:Object.assign({ct_revgrade:'1'},(o&&o.store)||{})}));}
 // #550 helper lessons: the Review text is a line under the board and the rest behind a 'more' tap (docs/review-text-design-2026-11-14 Q2);
@@ -1045,7 +1051,7 @@ L.run(async()=>{
      plies travel in the red payload. */
   const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
   const KPLIES=85;
-  for(const pool of ['3','1']){
+  for(const pool of ['3','1'])ST.play('TC-R10b pool '+pool,async()=>{
     const k=await L.launch({geo:'kunal',name:'review-bxh3-guard-pool'+pool,store:{ct_pool:pool}});await k.open();
     await k.tile('Review');await k.page.locator('textarea').first().fill(KPGN);await k.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
     await k.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:300000});await k.settle(600);
@@ -1077,14 +1083,14 @@ L.run(async()=>{
     L.say(need.length===0,'TC-R10b pool '+pool+': the sweep stood on the three plies where the played move IS the engine’s runner-up (19…Bxh3, 24.c4, 41…Qh3+), so the guard had something to suppress',{missing:need,clauses:kClause.length});
     L.say(kSelf.length===0,'TC-R10b pool '+pool+': NO ply of Kunal’s game offers the played move as its own alternative - the #420 Bxh3 defect, on the game it was found on',{selfNamed:kSelf.length,ofClauses:kClause.length,plies:kSelf.map(r=>r.head.replace(/\s+/g,' '))});
     await k.close();
-  }
+  });
   // TC-R10s [#550 helper lessons, antagonist B's B2]: THE 'MORE' SHEET IS ON TOP. At 320x568 the player bar and the move strip sat over the
   // sheet's first lines (Opera ply 12: lines at 340, 360 and 387 under a sheet spanning 327 to 504). Every text line of the open sheet must
   // hit-test to the sheet, at se and kunal761, on ply 12 and ply 19. The denominator first: the sheet opened and has lines.
   // RE-KEYED RV64 (batch 18, his A on question 274): the rest of the text opens in the white bubble under the board, in the part that scrolls, so each line is brought into view there
   // before it is hit-tested (all of them stood on the screen at once in the dark sheet, which is gone upright).
   {const RVs=require('../drive/review');
-   for(const geo of ['se','kunal761']){const t=await L.launch(L.geoOpts({geo,name:'review-sheet-'+geo,store:{ct_pool:'3'}}));await t.open();
+   for(const geo of ['se','kunal761'])ST.play('TC-R10s '+geo,async()=>{const t=await L.launch(L.geoOpts({geo,name:'review-sheet-'+geo,store:{ct_pool:'3'}}));await t.open();
      try{await RVs.ensureReview(t,'opera');await RVs.startReview(t);}catch(e){}
      for(const ply of [12,19]){let r=null;try{await RVs.goPly(t,ply);await t.settle(1800);
          const has=await t.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return !!(e&&e.getAttribute('data-more'));});
@@ -1098,7 +1104,8 @@ L.run(async()=>{
        L.say(!!r&&r.open&&r.lines.length>0,'TC-R10s '+geo+' ply '+ply+' PRECONDITION the more sheet opened from the line under the board and carries text lines',r);
        const cov=r&&r.lines?r.lines.filter(x=>!x.ok).map(x=>x.y):[];
        L.say(!!r&&r.open&&r.lines.length>0&&cov.length===0,'TC-R10s '+geo+' ply '+ply+' every text line of the open sheet hit-tests to the sheet - nothing sits over it (covered at y '+(cov.join(', ')||'none')+', sheet '+(r&&r.span)+')',r);}
-     await t.close();}}
+     await t.close();});}
+  await ST.all();
 },'REVIEW-BRILLIANT');
 // CONTROL-RECORD: a35524b 2026-10-30 total=52 red=3 scope=trial:a9605ca30843 how=chess.jsx's played-move guard deleted from the runner-up clause, one change - TC-R10 on the Opera Game and TC-R10b at pool 3 and pool 1 on Kunal's game go red (3 self-named plies there: 41...Qh3+, 24.c4, 19...Bxh3) [#546 item (89), rebuild of #545's b37e93213529 on the 52-assertion gate]
 // CONTROL-RECORD: 5b1e1bb 2026-11-06 total=104 red=3 scope=trial:b38abbbb04fb how=CT_SRC pointed at HEAD 5b1e1bb chess.jsx (moveGist without the #549 item (50) give-up and unlike-trade branches), bundle unchanged - TC-R113 Bxg6, Rxe4 and Bxf6 go red, the Nxf6+ precondition stays green [#549 item (50)]
