@@ -2,7 +2,7 @@
 // WITHOUT A BROWSER. Report only: no gate, it asserts nothing, and it writes nothing into the repository.
 //
 // WHY: the test of the job is his own games (question 293: his Colle against ...g6; as Black against 3.Bb5 when White takes on c6 and then on e5; 1.d4 e5 2.dxe5), and
-// his games and their figures are not in this public repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
+// his games and their figures are not in this repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
 // what is measured is what the app runs. The note claude/agents/DR12-trouble-spots-557.md says which function gives which figure, and gives the same calls as single node lines.
 //
 // USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]

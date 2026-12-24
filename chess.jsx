@@ -11119,7 +11119,8 @@ function MoveIn(){
   const wait=st.k==='ask'||st.k==='join'||(st.k==='done'&&st.all);
   return(<div data-ct="move-in" data-st={st.k} style={{position:'fixed',inset:0,display:'flex',overflowY:'auto',padding:24,boxSizing:'border-box',background:'#0d1015',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
     <div style={{width:'100%',maxWidth:360,margin:'auto'}}>
-      <div aria-hidden="true" style={{fontSize:44,lineHeight:1,marginBottom:12}}>{'\u265E'}</div>
+      <style>{'@media (max-height:420px){[data-ct="move-in-mark"]{display:none}}'}</style>{/* a phone held sideways, 375 tall: with the piece the last of three buttons lay 30 points below the screen (gate 514, its first run in a browser) */}
+      <div aria-hidden="true" data-ct="move-in-mark" style={{fontSize:44,lineHeight:1,marginBottom:12}}>{'\u265E'}</div>
       <div data-ct="move-in-head" role="status" style={{fontSize:20,fontWeight:800,marginBottom:8}}>{head}</div>
       <div data-ct="move-in-text" style={{fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.82)',minHeight:44}}>{text}</div>
       {!wait&&<div style={{marginTop:8}}>

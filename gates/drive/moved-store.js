@@ -47,9 +47,9 @@ function made(){const E=require('../engine-extract.js');let s=557;const rnd=()=>
     'chesstrainer.progress.v1':{solved,streak:9,streakAt:T-7200000,best:31,xp:18450,online:120,onlineIds:online},'chesstrainer.unlock.v1':'1'};
   const keys={};Object.keys(v).forEach(k=>{keys[k]=typeof v[k]==='string'?v[k]:J(v[k]);});return {keys,games,T,day,names};}
 
-// ── AN ADDRESS WHERE THE APP WAS OPENED ONCE: read off the effects of chess.jsx that write at every start; gate 514 (block F) writes beside it what a real first start left there ──
-const first=()=>({ct_graphsize:'full',ct_evalgraph:'1',ct_evalmig361:'1',ct_evalmig550:'1',ct_evalunder:'1',ct_layoutgrid:'0',ct_acctask_pending:'[]',ct_acctmine:'{}',ct_askwhy:'{}',ct_revgrade:'0',ct_mymistakes:'[]',ct_mybrilliancies:'[]',ct_bril_reset_v1:'1',
-  ct_theme:'0',ct_skin:'0',ct_elo:'800',ct_rating:J({r:1200,n:0}),ct_sound:'1',ct_coachstyle:'comb',ct_train:'{}',ct_learnprog:'{}',ct_coachtargets:'[]',ct_coachtier:J({cleared:0,swapsLeft:2,swapAt:Date.now()}),ct_depth:'0',ct_hideEval:'0',ct_pieceSet:'classic',ct_coachfree:'0',
+// ── AN ADDRESS WHERE THE APP WAS OPENED ONCE: read off the effects of chess.jsx that write at every start, and set right by what a real one left (gate 514, block F, 24 Dec 2026: 38 values) ──
+const first=()=>({ct_graphsize:'full',ct_evalgraph:'1',ct_evalmig361:'1',ct_evalmig550:'1',ct_evalunder:'1',ct_layoutgrid:'0',ct_acctask_pending:'[]',ct_acctmine:'{}',ct_askwhy:'{}',ct_revgrade:'0',ct_mymistakes:'[]',ct_mybrilliancies:'[]',ct_bril_reset_v1:'1',ct_libmig549:'1',ct_libmig550:'1',ct_libmig557:'1',ct_acctask_swept:'1',
+  'chesstrainer.progress.v1':J({solved:{},streak:0,streakAt:0,best:0,xp:0,online:0,onlineIds:{}}),ct_theme:'0',ct_skin:'0',ct_elo:'800',ct_rating:J({r:1200,n:0}),ct_sound:'1',ct_coachstyle:'comb',ct_train:'{}',ct_learnprog:'{}',ct_coachtargets:'[]',ct_coachtier:J({cleared:0,swapsLeft:2,swapAt:Date.now()}),ct_depth:'0',ct_hideEval:'0',ct_pieceSet:'classic',ct_coachfree:'0',
   ct_ccuser:'',ct_liuser:'',ct_feedback:'{}',ct_achv:'[]',ct_syncmeta:J({t:{},s:{ct_acctmine:{},ct_mymistakes:{},ct_mybrilliancies:{}}})});
 
 // ── WHAT A PAGE'S ADDRESS HOLDS, read and written in the page ─────────────────────────────────────────────────
