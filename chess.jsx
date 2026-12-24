@@ -5298,11 +5298,13 @@ function revEndKeeps(A,B,was,gradeB){for(let k=0;k<A.N;k++){if(A.P[k].bf===B.P[k
 function revMoved(res,was,now,pb,uc){const out=[];for(let i=0;i<res.plies.length;i++){const a=was[i],b=now[i];if(!a||!b||a===b)continue;const pos=res.positions[i];let san=res.plies[i].san;try{san=toSAN(pos,res.plies[i].move,applyMove(pos.board,res.plies[i].move));}catch(e){}
     out.push({i,no:Math.floor(((pb||0)+i)/2)+1,san,side:pos.turn,from:a,to:b});}
   return uc?out.filter(m=>m.side===uc).concat(out.filter(m=>m.side!==uc)):out;}
-/* the summary's line after 'Looked again:' - two moves by name at the most, the rest counted */
+/* the summary's line after 'Looked again:' - `names` moves by name (two at the most, which is what the line shows where they fit), the rest counted: '..., and 2 more.' The line is
+   never more than three lines tall: RevAgain names one move, or none, where two would take a fourth (a narrow phone, a long move) */
 const _gradeA=(l)=>l==='Inaccuracy'?'an Inaccuracy':/^(Mistake|Miss|Blunder)$/.test(l)?('a '+l):l==='Book'?'a book move':l;
-function revAgainTxt(moved){if(!moved||!moved.length)return '';const one=(m)=>m.no+(m.side==='w'?'.':'...')+m.san+' is '+_gradeA(m.to)+', not '+_gradeA(m.from);
-  const a=moved.slice(0,2).map(one),more=moved.length-a.length;
-  return a.join(more?', ':', and ')+(more?(', and '+more+' more move'+(more===1?' reads':'s read')+' better'):'')+'.';}
+function revAgainTxt(moved,names){if(!moved||!moved.length)return '';const k=Math.max(0,Math.min(names==null?2:names,2,moved.length)),more=moved.length-k;
+  if(!k)return moved.length+(moved.length===1?' move reads':' moves read')+' better.';
+  const one=(m)=>m.no+(m.side==='w'?'.':'...')+m.san+' is '+_gradeA(m.to)+', not '+_gradeA(m.from),a=moved.slice(0,k).map(one);
+  return a.join(more?', ':', and ')+(more?(', and '+more+' more'):'')+'.';}
 /* his saved mistake cards after the look. gone: the keys (position|move played) of his moves that are no longer a Mistake or a Blunder - their cards leave; fresh: key -> the card
    the review makes now for a move that still is one - the saved card takes its grade and words and keeps its own record (when it was saved and practised, its wait) */
 function mistakesFollow(list,gone,fresh){if(!Array.isArray(list))return list;const G=new Set(gone||[]),F=fresh||{};let ch=false;const out=[];
@@ -6877,6 +6879,14 @@ function TopHome({ct,onClick,label}){return <TopBtn ct={ct} onClick={onClick} la
    the same height (maxHeight 38 = two 19px lines, and NO padding inside the clamped box: with 4px in it the third line painted into the
    slack and gate 26 caught the decapitated glyphs), so the clamp's ellipsis is what cuts, never the box (CLAUDE.md, a clamp and a clip). The
    'more' button DRAWS 44 tall (the AUD-R09 rule: the tap target is what is drawn). It is offered only when the text overflows two lines. */
+/* RV73 part 2 (his 290 A, as drawn; the lead's rule of 23 Dec: never more than three lines at his phone's size): THE SUMMARY'S ONE LINE AFTER A SECOND LOOK. It names two of the
+   moves whose grade changed and counts the rest; where that takes a fourth line it names one, and where that still does it names none - read off its own box before it is painted
+   (the padding and border are 18 of its height), so the rule holds at any width and text size. data-names says how many it names. */
+function RevAgain({moved}){
+  const [n,setN]=useState(2);const ref=useRef(null);   /* a line for other moves is another RevAgain (its key), so it starts at two again */
+  useLayoutEffect(()=>{const e=ref.current;if(!e||n<=0)return;const lh=parseFloat(getComputedStyle(e).lineHeight)||19.6;if(e.getBoundingClientRect().height>3*lh+18+1)setN(n-1);});
+  return(<div ref={ref} data-ct="rev-again" data-names={Math.min(n,(moved||[]).length)} role="status" style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'8px 12px',fontSize:14,lineHeight:1.4,color:'#fff',fontWeight:600,textAlign:'center'}}><b style={{color:'var(--ac2)'}}>Looked again:</b>{' '}{sanTx(revAgainTxt(moved,n),true)}</div>);
+}
 function SumCoach({text}){
   const [open,setOpen]=useState(false);const [over,setOver]=useState(false);const ref=useRef(null);
   useLayoutEffect(()=>{const e=ref.current;if(!e||open)return;const o=e.scrollHeight>e.clientHeight+1;if(o!==over)setOver(o);});
@@ -18867,7 +18877,7 @@ function AppMain(){
                 sideways screen (812x375). */}
             {review.cut&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
             {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
-            {review.again&&review.again.moved&&review.again.moved.length>0&&(<div data-ct="rev-again" role="status" style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'8px 12px',fontSize:14,lineHeight:1.4,color:'#fff',fontWeight:600,textAlign:'center'}}><b style={{color:'var(--ac2)'}}>Looked again:</b>{' '}{sanTx(revAgainTxt(review.again.moved),true)}</div>)}{/* RV73 part 2 (his 290 A, as drawn): a review he already had has just had its second look, and this says which grades it changed; only at that opening */}
+            {review.again&&review.again.moved&&review.again.moved.length>0&&<RevAgain key={review.again.moved.map(m=>m.i+m.to).join()} moved={review.again.moved}/>}{/* RV73 part 2 (his 290 A, as drawn): a review he already had has just had its second look, and this says which grades it changed; only at that opening */}
             <div data-ct="sum-headrow" style={_sideways?{display:'flex',alignItems:'center',gap:10}:{display:'contents'}}><div style={_sideways?{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:2}:{display:'contents'}}>
             <div style={{textAlign:_sideways?'left':'center'}}>
               {(()=>{/* batch 18 RV62 (the app audit's A3-07): EACH NAME IS ON ONE LINE, CUT WITH DOTS WHERE IT DOES NOT FIT, as in the player bars. A 40-letter name with no space ran 200 points past the

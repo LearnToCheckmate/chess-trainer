@@ -1,23 +1,23 @@
 {
  "job": "the-second-look-reaches-the-last-move-and-a-review-he-already-has-2026-12-23",
- "about": "RV73 (#557, batch 18 B6), both halves. FIRST: the last move of a game gets the two steps of RV52 before it is called a slip. A last position with one legal move is read past that move, once, at the review's own depth; a last score 1.5 pawns or more less than the winning one before it is searched again deeper. SECOND (his answer A to question 290, Wed 23 Dec 2026): a review he already has, stored before the second look existed, is looked at again once when he opens it. It comes up as it was, the look runs behind it under a title that says Checking mistakes again, the open review takes the new grades in one step, the counts, the stored tally and his saved cards follow, one line on the summary says what changed, and the answers are kept, so a second opening asks nothing. Only a milder grade comes of it. Gate 534, every line: in node, two games cut at every move on stored numbers (a to e), the server's review with a stand-in engine (f), what a stored review owes, the line's words, his cards and the ladder (i to l); in the browser Hamppe v Meitner cut at 14...b6+, reviewed from nothing on his phone (g) and opened again at 320x568 (h), and his own game as an old review in his list of games, looked at by the real engine at both sizes (m to p). Situations: node, his phone 375x761, 320x568. NOT covered here: Deepest and a stored review at a deeper level, a game in progress of the developer switch (the same review, run again as moves arrive; a stored one is not looked at behind), a phone held sideways (the summary's line there is not measured), an account he has not said is his (its cards wait for his answer), and the engine's own answers (the story holds whatever milder grades it finds; that 42...Qg3+ is no slip on them is the one thing pinned).",
+ "about": "RV73 (#557, batch 18 B6), both halves. FIRST: the last move of a game gets the two steps of RV52 before it is called a slip. A last position with one legal move is read past that move, once, at the review's own depth; a last score 1.5 pawns or more less than the winning one before it is searched again deeper. SECOND (his answer A to question 290, Wed 23 Dec 2026): a review he already has, stored before the second look existed, is looked at again once when he opens it. It comes up as it was, the look runs behind it under a title that says Checking mistakes again, the open review takes the new grades in one step, the counts, the stored tally and his saved cards follow, one line on the summary says what changed - his own move first, two moves by name at the most and the rest counted, and never more than three lines tall: where two names do not fit it names one - and the answers are kept, so a second opening asks nothing. Only a milder grade comes of it. Gate 534, every line: in node, two games cut at every move on stored numbers (a to e), the server's review with a stand-in engine (f), what a stored review owes, the line's words, his cards and the ladder (i to l); in the browser Hamppe v Meitner cut at 14...b6+, reviewed from nothing on his phone (g) and opened again at 320x568 (h), his own game as an old review in his list of games, looked at by the real engine at both sizes (m to p), and a made-up old review whose look changes four grades, for the line's three lines (q). Situations: node, his phone 375x761, 320x568. NOT covered here: Deepest and a stored review at a deeper level, a game in progress of the developer switch (the same review, run again as moves arrive; a stored one is not looked at behind), a phone held sideways (the summary's line there is not measured), an account he has not said is his (its cards wait for his answer), and the engine's own answers (the story holds whatever milder grades it finds; that 42...Qg3+ is no slip on them is the one thing pinned).",
  "gate": "gates/regress/534-the-last-move-gets-the-second-look.js",
  "checks": [
-  "TC-RV73[a-p] "
+  "TC-RV73[a-q] "
  ],
  "build": "auto",
  "situations": [
   {
    "name": "node",
-   "match": "^TC-RV73[a-p] node "
+   "match": "^TC-RV73[a-q] node "
   },
   {
    "name": "kunal761",
-   "match": "^TC-RV73[a-p] kunal761 "
+   "match": "^TC-RV73[a-q] kunal761 "
   },
   {
    "name": "small",
-   "match": "^TC-RV73[a-p] 320x568 "
+   "match": "^TC-RV73[a-q] 320x568 "
   }
  ],
  "breaks": [
@@ -85,9 +85,17 @@
   {
    "name": "the-line-names-one-move",
    "patch": "breaks/534-the-line-names-one-move.diff",
-   "why": "the summary's line names the first changed move and counts the second, where two are to be named",
+   "why": "the summary's line never names more than one move and counts the second, where two are to be named",
    "mustFailIn": [
     "node"
+   ]
+  },
+  {
+   "name": "the-line-may-take-a-fourth-line",
+   "patch": "breaks/534-the-line-may-take-a-fourth-line.diff",
+   "why": "the line always names two moves, however many lines that takes: at 320 wide his own game's line is four lines tall",
+   "mustFailIn": [
+    "small"
    ]
   }
  ],
