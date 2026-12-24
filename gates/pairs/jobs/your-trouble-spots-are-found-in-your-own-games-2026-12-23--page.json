@@ -108,6 +108,14 @@
    "mustFailIn": [
     "which games are his"
    ]
+  },
+  {
+   "name": "another-game-than-chess-counts",
+   "patch": "breaks/566-another-game-than-chess-counts.diff",
+   "why": "lost games of King of the Hill are counted as chess and make a trouble spot of their own",
+   "mustFailIn": [
+    "which games are his"
+   ]
   }
  ],
  "timeoutSec": 1200

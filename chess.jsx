@@ -6807,6 +6807,12 @@ function pgnSans(pgn,max){
    version, which looked at every move of a position to find the one that was played, took 10 to 17 in the same minutes (LS40, 24 Dec 2026) - so a game is played out once (gamesLook
    keeps it) and a caller with a screen to keep smooth plays the rows out a few milliseconds at a time (gamesWarm) before it asks. */
 function gamesRow(g,k,side,res,openings){return {k,side,res,at:+(g&&g.date)||0,sans:pgnSans(g&&g.pgn,40),get op(){const l=gameLesson(this,openings);return l?l.name:null;}};}
+/* ANOTHER GAME THAN CHESS IS NO GAME OF HIS HERE (the final read, 24 Dec 2026): twelve lost games of King of the Hill made a trouble spot in the Italian. Lichess names the kind in the text of every game
+   ([Variant "Standard"] is chess); of Chess.com's the event's name says it, or how the game was lost, and from now on what the site itself calls it (rules, fetchChessCom). A game from a set-up position
+   has a [FEN] and is left out by that (myRow). */
+const gamesChess=(g)=>{const t=String((g&&g.pgn)||''),v=/\[\s*Variant\s+"\s*([^"]*?)\s*"/i.exec(t),kind=v?v[1]:'';if((g&&g.rules&&g.rules!=='chess')||/^(kingofthehill|threecheck|bughousepartnerlose)$/.test((g&&g.wr)||''))return false;
+  return kind?/^(standard|chess|normal)$/i.test(kind):!/\[\s*Event\s+"[^"]*(king of the hill|(three|3)[ -]?check|crazyhouse|bughouse|antichess|chess ?960)/i.test(t);};
+const ccKind=(g)=>g&&g.rules&&g.rules!=='chess'?{rules:String(g.rules)}:null;   // kept with a stored game of Chess.com's where it is not chess
 const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move
 const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
 const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
@@ -17983,7 +17989,7 @@ function AppMain(){
       // #549 item (32) 'held': the walk reached the newest held game, so acctStore keeps the bound already recorded
       const bound=(reached?'held':(cutByGames?'games':(i<0?'all':'months')))+(missed?'+gap':'');
       if(!games.length&&!reached)throw (lost||new Error('no recent games found'));   /* WB12: months that could not be read are not months without games */
-      const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000}));
+      const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000,...ccKind(g)}));
       ccRawRef.current=null; if(await acctStore('cc',u,rows,bound,_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(acctId('cc',u),true); mergeGames();ok=true;
     }catch(e){
       /* #547 item (144), jobs/review-fetch-blames-the-network-for-an-empty-month-2026-09-28: every failure here - including a fetch that
@@ -18084,7 +18090,7 @@ function AppMain(){
           if(!games.length&&lost)throw lost;
           const cutByGames=games.length>=ACCT_GMAX&&(leftover||i>=0);
           const bound=(cutByGames?'games':(i<0?'all':'months'))+((missed||_pgap)?'+gap':'');
-          const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000}));
+          const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000,...ccKind(g)}));
           await acctStore('cc',u,rows,bound,_gen,true);
         }else if(src==='li'){
           setCcProg('Downloading up to '+ACCT_GMAX+' older games from Lichess…');
@@ -20507,7 +20513,7 @@ function AppMain(){
   const myGameRowsRef=useRef(null),myRowRef=useRef(null);
   /* one game's row, or null where it is not his; kept for the session with the game itself, so the list's third box (DR12, question 309) can have them made a few milliseconds at a time */
   const myRow=(g)=>{let M=myRowRef.current;if(!M||M.mine!==acctMine||M.ask!==acctAskQ||M.lib!==libReady)M=myRowRef.current={mine:acctMine,ask:acctAskQ,lib:libReady,of:new WeakMap()};const had=M.of.get(g);if(had!==undefined)return had;let r=null;
-    if(g.src!=='pg'&&!(g.acct&&acctNotMine(acctId(g.src,g.acct)))&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
+    if(g.src!=='pg'&&!(g.acct&&acctNotMine(acctId(g.src,g.acct)))&&gamesChess(g)&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
     M.of.set(g,r);return r;};
   const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ&&m.lib===libReady)return m.rows;
     const rows=[];for(const g of all||[]){const r=g&&myRow(g);if(r)rows.push(r);}

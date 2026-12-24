@@ -62,7 +62,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 PL13 (gate 486): the name of a named position, and the opening a game is called by (gates/opening-book/build.js writes the tables)
   'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','_openGame','openingLive',
   // batch 18 DR12, first part (gate 566): the one question of his games - a row, the game played out, the question itself and its warm-up
-  'pgnSans','gamesRow','gamesPos','gamesReps','GAMES_LOOK','gamesId','gamesLook','gamesAsk','gamesWarm',
+  'pgnSans','gamesRow','gamesChess','ccKind','gamesPos','gamesReps','GAMES_LOOK','gamesId','gamesLook','gamesAsk','gamesWarm',
   'SPOT_MIN','SPOT_UNDER','SPOT_BEHIND','SPOT_BIG','SPOT_MAX','SPOT_READ','SPOT_MEN','spotAtHome','SPOT_LESSONS','SPOT_OPEN','spotLessons','gameLesson','spotOpening','spotOwn','LESSON_FEW','LESSON_MET','lessonPlace','lessonMet','lessonRows','lessonGames','lessonGamesSay','gamesFirst','gamesPlayed','WEAK_FEW','weakSpot','spotTally','spotMid','spotTakes','SPOT_SHORT','spotShort','spotPawn','spotName','spotGroups','spotFind',
   '_mvUci','SPOT_FROM','SPOT_TO','SPOT_NEAR','SPOT_OUT','SPOT_WORTH','spotAims','spotRead','SPOT_LEVEL','SPOT_MISS','spotCame','spotMisses','spotSlip','spotCount','SPOT_MAN','spotPawns','spotWhen','spotLine',
   // batch 18 DR13 (gate 567): the positions a spot is practiced from, the run that is played on, the sentences read off the board, and what he is asked today (no apostrophe here)
