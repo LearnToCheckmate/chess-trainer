@@ -118,6 +118,10 @@ only-pasted	code	chess.jsx	data-ct="paste-acct"	the app says above the list how 
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
+only-reviews	code	chess.jsx	const LOOK_G='ct_lookg';	and the moves of his reviewed games that Look twice may ask about, found again when they are gone (DR18)
+only-look	code	chess.jsx	const LOOK_K='ct_look';	kept on the device
+only-look	code	chess.jsx	back:W.back.filter(x=>x!==id).concat(missed?[id]:[]),seen:{...W.seen,[id]:W.n}	each answer leaves which look it was, the round it was in, and whether he missed it
+only-look	code	chess.jsx	for(const id of W.back){const x=by.get(id);	the ones he missed are put into the next round first, so they come back
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
 only-askwhy	code	chess.jsx	const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 only-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet
