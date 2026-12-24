@@ -72,6 +72,14 @@
     "kunal761",
     "se 320x568"
    ]
+  },
+  {
+   "name": "the-word-mate-after-the-move-that-mates",
+   "patch": "breaks/g169-the-word-mate-after-the-move-that-mates.diff",
+   "why": "the tree before 24 Dec 2026: 'Black mates at once: ...Qh4 mate.', the word a second time after the move, where the sentence ends with the move (batch 18, B12)",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 1200
