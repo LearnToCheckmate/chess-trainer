@@ -3755,6 +3755,7 @@ As a player who plays on Chess.com and looks at my games here, I find my games, 
 - The download button on the Add games row fetches, and the row stays as it is. (TC-RV70h, TC-RV70i)
 - My accounts keep their order while they are refreshed. (TC-RV70j)
 - A game I open far down the list and close leaves me where I was. (TC-RV70k)
+- A row I opened in Add games is folded when I come back, and the game I was reading further down still stands where I left it, from Home and from another tab. (TC-RV57c)
 
 ### US-R389 My own account stays on the list on both my phones
 *Added in batch 18 (#557, builder seat B1), jobs/his-own-account-stays-in-the-list-on-both-phones-2026-12-23 (AC18), from the final read of the batch (finding ACCOUNT2-5, tried in node). When my two phones' lists added up to more than eight, the rule that keeps eight knew two kinds of account, marked as someone else's or not. On a phone whose box held a friend's name my own account stood with the friends I had not been asked about, and being followed first it was the one put out, also when I had said it is mine. The mark then took it off my other phone too, with its games, though its name stood in the box there.*
