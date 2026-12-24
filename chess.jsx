@@ -7389,6 +7389,9 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-pcol="1"]>div:nth-child(2){flex:1 1 auto;min-width:0}',
   U+'[data-pcol="1"]>div:first-child>span:not([data-ct^="pbar-rating"]){font-size:18px!important;line-height:1.2!important}',
   U+'[data-ct^="pbar-rating"]{font-size:14px!important}',
+  /* the tab bar's five words: 14 (they were 12), in the bar's own height */
+  U+'[data-ct="tabbar"] button{gap:0!important}',
+  ct('tab-label')+'{font-size:14px!important;line-height:16px!important}',
   /* what he reads in a game and in a lesson's folded note */
   ct('lesson-note-line')+'{font-size:17px!important}',
   /* a lesson: its bubble as wide as the board's rows, its moves line readable */
