@@ -89,7 +89,8 @@ const DEMO7=['Back a move',"Now I'll try it",'Play or pause','Analyze this line'
 const DEMO5=['Back a move',"Now I'll try it",'Play or pause','More for this lesson','Forward a move'];
 const PRAC=['Hints','Try again','Analyze this line','More for this lesson','Flip board'];
 L.run(async()=>{
-  for(const geo of SIDE){const C=CELL(geo);const T=C.geo.replace(/^w(\d+)h(\d+)$/,'$1x$2')+(C.ins?'+'+C.ins:'')+' ';
+  for(const geo of SIDE){const PAD=geo==='w1280h720',ROWH=PAD?50:44;   /* RE-KEYED batch 18 LY39 (B20; his A on question 284, 'yes, one right column on every screen with a board'; gate 593): in a window 600 or more tall, an iPad's or a computer's, the two rows are 50 tall and the bubble's room is 132, so the cards move up 88 where they moved 31 */
+    const C=CELL(geo);const T=C.geo.replace(/^w(\d+)h(\d+)$/,'$1x$2')+(C.ins?'+'+C.ins:'')+' ';
     for(const st of ['demo-m4','practice-m0']){const b=await LAUNCH(C.geo,'g398-'+C.geo+(C.ins?'-ins':'')+'-'+st,C.ins);let m=null,f=null,o=null,err=null,pick=null,after=null;
       try{await b.open();await D.states[st](b);await b.settle(1200);await b.page.evaluate(()=>{const c=document.querySelector('.ctside');if(c)c.scrollTop=0;});await b.settle(300);m=await b.page.evaluate(READ);
         if(m&&m.bub){await b.page.click('[data-ct="lesson-bubble-close"]');await b.settle(500);f=await b.page.evaluate(READ);
@@ -120,14 +121,14 @@ L.run(async()=>{
       else L.say(false,P+'TC-LS12d the bubble is open when the lesson opens (it is not)',null);
       // (e) the close and the one line
       {const lo=!!f&&!f.bub&&!!f.line&&Math.abs(f.line.h-44)<=0.5&&!!f.lineTxt&&f.lineTxt.h<=f.lineTxt.fs*1.7&&/^more/.test(f.more)&&!!f.top&&f.line.t>=f.top.b-0.5;
-        const dy=(m.card&&f&&f.card)?Math.round((m.card.t-f.card.t)*10)/10:null;
-        L.say(lo&&dy!=null&&Math.abs(dy-31)<=1&&!!o&&!!o.bub&&!o.line&&m.clHit===true,P+'TC-LS12e × folds it to one line ('+(f&&f.line&&(f.line.t+'-'+f.line.b+', '+f.line.h+' tall, "'+f.more+'"'))+') under the name, the first card moves up '+dy+', a tap on the line opens it again ('+!!(o&&o.bub)+'), the close hit at its centre ('+m.clHit+')',{line:f&&f.line,dy,reopen:!!(o&&o.bub)});}
+        const dy=(m.card&&f&&f.card)?Math.round((m.card.t-f.card.t)*10)/10:null,DY=PAD?88:31;
+        L.say(lo&&dy!=null&&Math.abs(dy-DY)<=1&&!!o&&!!o.bub&&!o.line&&m.clHit===true,P+'TC-LS12e × folds it to one line ('+(f&&f.line&&(f.line.t+'-'+f.line.b+', '+f.line.h+' tall, "'+f.more+'"'))+') under the name, the first card moves up '+dy+', a tap on the line opens it again ('+!!(o&&o.bub)+'), the close hit at its centre ('+m.clHit+')',{line:f&&f.line,dy,reopen:!!(o&&o.bub)});}
       // (f) the icon row
       {const fw=m.foot.w;const want=st==='practice-m0'?PRAC:(fw>=360?DEMO7:DEMO5);const got=m.ib.map(x=>x.a);
-        const size=m.ib.every(x=>Math.abs(x.h-44)<=0.5&&x.w>=43.5&&inBox(x,m.foot));const ov=overlap(m.ib);
-        L.say(JSON.stringify(got)===JSON.stringify(want)&&size&&!ov,P+'TC-LS12f the icon row (foot '+fw+' wide) is ['+got.join(', ')+'] (want ['+want.join(', ')+']), each 44 tall and at least 44 wide inside the foot'+(ov?', OVERLAP '+ov:''),{got,want,ib:m.ib.map(x=>[x.a,x.l,x.w,x.h])});}
+        const size=m.ib.every(x=>Math.abs(x.h-ROWH)<=0.5&&x.w>=43.5&&inBox(x,m.foot));const ov=overlap(m.ib);
+        L.say(JSON.stringify(got)===JSON.stringify(want)&&size&&!ov,P+'TC-LS12f the icon row (foot '+fw+' wide) is ['+got.join(', ')+'] (want ['+want.join(', ')+']), each '+ROWH+' tall and at least 44 wide inside the foot'+(ov?', OVERLAP '+ov:''),{got,want,ib:m.ib.map(x=>[x.a,x.l,x.w,x.h])});}
       // (g) the lesson row
-      {const cb=m.cb;const okRow=cb.length===3&&/^Previous lesson/.test(cb[0].a)&&/^Lesson 1 of \d+, Openings: choose a lesson$/.test(cb[1].a)&&/^Next lesson/.test(cb[2].a)&&cb.every(x=>Math.abs(x.h-44)<=0.5&&x.w>=43.5&&inBox(x,m.foot))&&!overlap(cb)&&!!m.irow&&!!m.crow&&m.crow.t>=m.irow.b-0.5&&/^Lesson 1 of \d+/.test(m.cntTxt)&&/Openings/.test(m.cntAll)&&m.foot.r<=m.vw+0.5&&m.foot.b<=m.vh+0.5&&m.foot.t>=0;
+      {const cb=m.cb;const okRow=cb.length===3&&/^Previous lesson/.test(cb[0].a)&&/^Lesson 1 of \d+, Openings: choose a lesson$/.test(cb[1].a)&&/^Next lesson/.test(cb[2].a)&&cb.every(x=>Math.abs(x.h-ROWH)<=0.5&&x.w>=43.5&&inBox(x,m.foot))&&!overlap(cb)&&!!m.irow&&!!m.crow&&m.crow.t>=m.irow.b-0.5&&/^Lesson 1 of \d+/.test(m.cntTxt)&&/Openings/.test(m.cntAll)&&m.foot.r<=m.vw+0.5&&m.foot.b<=m.vh+0.5&&m.foot.t>=0;
         L.say(okRow,P+'TC-LS12g the lesson row ['+cb.map(x=>x.a.replace(/:.*/,'')+' '+x.w+'x'+x.h).join(', ')+'] reads "'+m.cntAll+'", under the icon row ('+(m.crow&&m.crow.t)+' after '+(m.irow&&m.irow.b)+'), the foot '+m.foot.l+'-'+m.foot.r+' x '+m.foot.t+'-'+m.foot.b+' in the window',{cb,irow:m.irow,crow:m.crow,foot:m.foot});
         if(pick)L.say(pick.open&&pick.n>=10&&pick.on.length===1&&/^1\. Italian Game, this lesson$/.test(pick.on[0])&&pick.onVis&&pick.minH>=43.5&&!!after&&!after.pick&&after.name&&after.name!=='Italian Game'&&/^Lesson 3 of/.test(after.cnt),P+'TC-LS12g a tap on the count opens the list ('+pick.n+' lessons, marked "'+pick.on.join('|')+'", rows at least '+pick.minH+' tall) and its third row opens "'+(after&&after.name)+'" ('+(after&&after.cnt)+')',{pick,after});}
       // (h) the board

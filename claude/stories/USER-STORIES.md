@@ -2068,8 +2068,8 @@ As a player who learns a trap or a gambit, I am taught the move that wins, and t
 - No lesson passes over a mate in one: the Fishing Pole Trap ends 8.f3 g3 and it is mate next move whatever White plays. (TC-LS36-02, TC-LS36-03)
 - The lesson that shows the swallow's tail mate is called Swallow's Tail Mate, and a true Dovetail Mate (Cozio's) stands beside it on the Endgames page; each says which other name is its own. (TC-LS36-04, TC-LS36-06)
 - In the Rousseau's 4.d4 line I am told to castle long, because the c4-bishop does not let me castle short. (TC-LS36-05)
-- The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01; the moves themselves: the engine's readings, below)
-- Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08: they come with the engine's readings, not in the gate yet)
+- The Nakhmanson plays 9.Re1 and goes on to 11.Bg5, the Halloween's side line plays 7.Bc4 like its main line, the Rousseau's 4.Nc3 line ends 7...e4, and the Tennison says that 4.Bc4 is the sounder move. (TC-LS36-01, TC-LS36-07)
+- Where a card or a note of these lessons says who is ahead and by how much, the engine at depth 18 agrees to half a pawn; and a move that costs more than 0.8 of a pawn is said to cost it. (TC-LS36-07, TC-LS36-08)
 - The days I kept under Dovetail Mate, and in every line whose moves changed, are still there. (TC-LS36-06)
 ### US-R403 Six everyday replies have a lesson
 *Added in batch 18 (#557, builder seats B22 and B11), jobs/six-lessons-that-are-missing-2026-12-23 (LS41). His answer A on question 286, 23 Dec 2026, with its picture; the second app audit's finding B2-12 and its recheck.*
@@ -3469,6 +3469,19 @@ As a player with an iPad held upright, I find the board, the card and the button
 - The board's letters have one color and its pieces one size everywhere. (TC-LY37h)
 - Review has its own top row, with Back, its title, More and the menu, and its sentence opens in the white bubble over the board. (TC-LY37i)
 - On my phone nothing changes. (TC-LY37j)
+### US-R408 On an iPad held sideways and on a computer every board has the same right column
+*Added in batch 18 (#557, builder seat B20), jobs/ipad-sideways-and-computer-one-right-column-2026-12-23 (LY39), his answer A on question 284 of Wed 23 Dec 2026 ("yes, one right column on every screen with a board, with a full list of moves in games and Review"), on the picture the Desk holds for that question. Puzzles still had its old word buttons there, a game's graph filled the column and its moves had one line, and the last row touched the edge of the window.*
+As a player with an iPad held sideways, or at a computer, I find the title, the task and the buttons in the same place beside every board.
+- The title line is 8 from the top: the way back at the left, the title in the middle, the menu at the right, on one line on every screen. (TC-LY39a, TC-LY39b)
+- Under it stands the task card, the white bubble or the other player's bar, as wide as the column. (TC-LY39c)
+- At the foot are the two rows my phone has, the icons and then Previous, the count and Next, 50 tall, and the last one ends 12 over the edge. A game and Review have one row. (TC-LY39d)
+- Puzzles and the drills have the icons, no buttons with words. (TC-LY39e)
+- What I read is 17 to 20 points; every other word is 13 or more. (TC-LY39f)
+- In a game the graph is smaller and the moves are a list in two columns. It scrolls by itself so the move on the board is always in sight, also in a game of 60 moves; a tap on a move shows the board after it, and Live brings me back. (TC-LY39g, TC-LY39h, TC-LY39i)
+- The board is as large as it was, the page does not scroll, and on a wide computer window the column takes the width it has, up to 520. (TC-LY39j, TC-LY39n)
+- New game has two halves: the opponents at the left; White or Black, Coach mode and Time at the right. Both start and end on one line. (TC-LY39k)
+- Home's small pieces are drawn whole for as long as I can see them. (TC-LY39l)
+- On my phone, held either way, nothing changes. (TC-LY39m)
 ### US-R348 Ten sentences of a review say what is true
 *Added in batch 18 (#557, builder seat B4), jobs/eleven-sentences-of-a-review-say-what-is-true-2026-12-23 (RV74): findings RW5, RW7, RW8, RW10, RW11 and RW13 to RW17 of the batch's last read, 23 Dec 2026, each found at one move of a game or in a made position. The eleventh, "is where it turned" with nothing tested, left with the summary's second box (US-R337).*
 As a player reading a review, what it says is true also in the rare positions.
