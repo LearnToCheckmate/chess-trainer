@@ -10,7 +10,8 @@
 //   node gates/great-games.js --read [--only <id>]          every sentence beside its position (FEN) and its move, for the second reader
 //
 // WHAT IS RIGHT BESIDE THE MOVE THAT WAS PLAYED (ok): a move within 0.3 of the engine's best (NEAR), or one that is no worse than the played move where that one is further off. A move that
-// is stronger than the played one by more than 0.3 carries a '!', and the app says so. A forced mate is worth the same however long it is.
+// is stronger than the played one by more than 0.3 carries a '!', and the app says so. A forced mate is worth the same however long it is; only where the played move mates at once is nothing as
+// good but another mate at once (B26: at 41...Rc2# of Byrne against Fischer the engine's five best all mate, three of them later).
 // THE READINGS (gates/fixtures/611-engine-depth-18.json, made by B26 for LS46; CT_GREAT_ENGINE names another copy) are the app's own engine, stockfish-18-lite-single, to DEPTH with LINES moves
 // side by side and an empty table for each position, so the same position gives the same numbers again. They are kept by position, {FEN: {d, lines: [{u, san, sc, pv}]}}, sc in hundredths of a
 // pawn from the side to move and a forced mate in n as 100000 - n: a change of a sentence asks for nothing, a change of the moves to find only for the new ones.
@@ -19,7 +20,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
 const E=require('./engine-extract');
 const ROOT=path.join(__dirname,'..'),FILE=process.env.CT_GREAT||path.join(ROOT,'great-games.js'),KEPT=process.env.CT_GREAT_ENGINE||path.join(__dirname,'fixtures','611-engine-depth-18.json');
-const DEPTH=18,LINES=5,NEAR=30,MATE=99000;   // MATE: a score from here on is a forced mate, and one mate is as good as another
+const DEPTH=18,LINES=5,NEAR=30,MATE=99000,ONCE=99999;   // MATE: a score from here on is a forced mate, and one mate is as good as another; ONCE: mate with this very move
 const clean=(s)=>E.cleanSAN(String(s||'')),sq=(m)=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo||'');
 const load=(file)=>{const w={};vm.runInNewContext(fs.readFileSync(file||FILE,'utf8'),{window:w});return JSON.parse(JSON.stringify(w.CTGAMES||null));};   // plain objects of this process
 const key=(g)=>E.toFEN(g),worth=(sc)=>sc>=MATE?100000:sc<=-MATE?-100000:sc;
@@ -67,9 +68,9 @@ function engine(){const p=cp.spawn(process.execPath,[path.join(ROOT,'stockfish-1
 
 // what the readings say of move x of a game: {best, played (null: not among the lines), loss, ok: ['Bxb5','Qe2!'], full: every line read is as good, so there may be more, mate}. null: not read
 function okOf(G,P,x,K){const R=K&&K[key(P.at[x])];if(!R||!Array.isArray(R.lines)||!R.lines.length)return null;const L=R.lines,u=sq(P.mv[x]),v=(l)=>worth(l.sc),best=v(L[0]),me=L.find(l=>l.u===u)||(R.real&&R.real.u===u?R.real:null);
-  const played=me?v(me):null,loss=me?best-played:null,floor=Math.min(best-NEAR,me?played:best-NEAR),good=L.filter(l=>v(l)>=floor);
+  const played=me?v(me):null,loss=me?best-played:null,floor=Math.min(best-NEAR,me?played:best-NEAR),now=!!me&&me.sc===ONCE,good=L.filter(l=>now?l.sc===ONCE:v(l)>=floor);
   const ok=good.filter(l=>l.u!==u).map(l=>{const m=E.uciToMove(P.at[x],l.u);return clean(E.toSAN(P.at[x],m,E.applyMove(P.at[x].board,m)))+(me&&v(l)-played>NEAR?'!':'');});
-  return {best,played,loss,ok,full:good.length>=L.length&&L.length<E.getLegal(P.at[x]).length,mate:best>=MATE};}
+  return {best,played,loss,ok,full:!now&&good.length>=L.length&&L.length<E.getLegal(P.at[x]).length,mate:best>=MATE};}
 const okText=(o)=>'{'+Object.keys(o).filter(x=>o[x].length).map(x=>x+':['+o[x].map(s=>"'"+s+"'").join(',')+']').join(',')+'}';
 module.exports={load,play,check,okOf,okText,key,kept,no,clean,sq,DEPTH,LINES,NEAR,MATE,FILE,KEPT,E};
 
