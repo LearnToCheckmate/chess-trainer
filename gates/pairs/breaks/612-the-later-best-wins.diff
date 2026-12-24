@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1264,7 +1264,7 @@
+   if(k==='ct_firststeps'&&lo&&co&&typeof lo==='object'&&typeof co==='object'){const L=fsTidy(lo),C=fsTidy(co),at=ct>lt?C:L;   /* LS44: every finished lesson of both; the place of the phone he used last */
+     const s=JSON.stringify(fsTidy({l:at.l,s:at.s,d:[...L.d,...C.d],k:L.k||C.k}));return s===lv?null:s;}
+   if(k==='ct_spotwork'&&lo&&co&&typeof lo==='object'&&typeof co==='object'){const s=JSON.stringify(spotWorkJoin(lo,co));return s===lv?null:s;}   // DR13: of each position the later answer
+-  if(k==='ct_run3'&&lo&&co){const s=JSON.stringify(runBestOf(lo,co));return s===lv?null:s;}   // PZ25: the higher of the two, whichever phone made it and whenever it was sent
++  if(k==='ct_run3'&&!lo)return null;   // PZ25: the higher of the two, whichever phone made it and whenever it was sent
+   if(k==='ct_rated'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...co,...lo])].slice(-200));return s===lv?null:s;}   // #550 SYN-11: union, as the app caps it
+   if(k==='ct_pzshown'&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const s=JSON.stringify({...co,...lo});return s===lv?null:s;}
+   if(k==='ct_lessonfin'&&lo&&co&&lo.by&&co.by){const by={...co.by};Object.keys(lo.by).forEach(x=>{by[x]=Math.max(+by[x]||0,+lo.by[x]||0);});

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15213,7 +15213,7 @@
+   const runGive=(r0)=>{if(r0.over){runEnd(r0);return;}const now=Date.now(),day=dayNo(now);let S=runSeenRef.current;if(!S){try{S=JSON.parse(localStorage.getItem(RUN_SEEN)||'{}');}catch(e){S={};}}
+     S=runSeenTidy(S,day);const p=(r0.list&&PZ[pzIx(r0.list[r0.ids.length])])||runPick(r0,S,day,Math.random());
+     if(!r0.demo){S[p.id]=day;runSeenRef.current=S;try{localStorage.setItem(RUN_SEEN,JSON.stringify(S));}catch(e){}}
+-    runSet(runDo(r0,'put',now,p.id));pzPut({...p,run:1});};
++    runSet(runDo(r0,'put',now,p.id));if(r0.ids.length)setTimeout(()=>pzPut({...p,run:1}),700);else pzPut({...p,run:1});};
+   const runOpen=(o)=>{setMistakeMode(false);setHomeScreen(false);setOpenIdx(null);setPzTrainTier(null);setPzGo(null);pzKeyOn('');setMode('puzzle');setPzView('browse');runSeenRef.current=null;runGive({...runNew(runBestRef.current),...o});};
+   /* his move (doMove hands it over). The clock starts with it; one that lands after 0:00 is too late, and what was in his hand is put down */
+   const runMove=(g,mv)=>{UI.current={sel:null,tgts:[],drag:null,dragging:false};const now=Date.now(),r=runRef.current,p=curPuzRef.current,k=puzStepRef.current;if(!r||r.over||r.wait||!p||!p.run||k>=p.sol.length){repaint();return;}

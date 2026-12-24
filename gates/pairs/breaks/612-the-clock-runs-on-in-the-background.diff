@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15229,7 +15229,7 @@
+   const runLive=!!(run&&run.at!==null);
+   useEffect(()=>{if(!runLive)return;const t=setInterval(()=>{const r=runRef.current;if(r&&!r.over&&runLeft(r,Date.now())<=0)runEnd(runDo(r,'tick',Date.now()));},100);return()=>clearInterval(t);},[runLive]);
+   /* the app goes to the background: the clock stands, and Go on is offered when he is back. What he has solved so far is kept at once: the phone may close the app before he returns */
+-  useEffect(()=>{const f=(e)=>{const r=runRef.current;if(!r||r.over||(e.type!=='pagehide'&&!document.hidden))return;const q=runDo(r,'away',Date.now());if(q===r)return;if(q.over){runEnd(q);return;}UI.current={sel:null,tgts:[],drag:null,dragging:false};runSet(q);runKeep(q);};
++  useEffect(()=>{const f=(e)=>{const r=runRef.current;if(!r||r.over||(e.type!=='pagehide'&&!document.hidden))return;const q=r;if(q===r)return;if(q.over){runEnd(q);return;}UI.current={sel:null,tgts:[],drag:null,dragging:false};runSet(q);runKeep(q);};
+     document.addEventListener('visibilitychange',f);window.addEventListener('pagehide',f);return()=>{document.removeEventListener('visibilitychange',f);window.removeEventListener('pagehide',f);};},[]);
+   useEffect(()=>{if(run&&!runHere){runKeep(run);runSet(null);}if(!run&&curPuz&&curPuz.run){setCurPuz(null);if(pzView==='browse')setPzView('roadmap');}},[run,runHere,curPuz,pzView]);
+   useEffect(()=>{if(runRankRef.current&&mode==='puzzle'&&pzView==='roadmap'&&!homeScreen&&!mistakeMode){setPzCelebrate(runRankRef.current);runRankRef.current=null;}},[mode,pzView,homeScreen,mistakeMode]);

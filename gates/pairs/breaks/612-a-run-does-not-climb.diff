@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7761,8 +7761,8 @@
+   return s;}
+ // the puzzle to show next. seen: {id: the day it was last shown}, today: the day's number (dayNo), rnd: a number from 0 to under 1
+ function runPick(r,seen,today,rnd){
+-  const k=Math.min(r.n,RUN_STEPS-1),last=r.ids.length?RUN_PZ.find(p=>p.id===r.ids[r.ids.length-1]):null,one=(l)=>l[Math.min(l.length-1,Math.floor(rnd*l.length))];
+-  const step=(j)=>j<0||j>=RUN_STEPS?[]:RUN_PZ.slice(Math.round(RUN_PZ.length*j/RUN_STEPS),Math.round(RUN_PZ.length*(j+1)/RUN_STEPS)).filter(p=>r.ids.indexOf(p.id)<0),up=(l)=>l.filter(p=>!last||p.rating>=last.rating);
++  const k=Math.floor(rnd*RUN_STEPS),last=r.ids.length?RUN_PZ.find(p=>p.id===r.ids[r.ids.length-1]):null,one=(l)=>l[Math.min(l.length-1,Math.floor(rnd*l.length))];
++  const step=(j)=>j<0||j>=RUN_STEPS?[]:RUN_PZ.slice(Math.round(RUN_PZ.length*j/RUN_STEPS),Math.round(RUN_PZ.length*(j+1)/RUN_STEPS)).filter(p=>r.ids.indexOf(p.id)<0),up=(l)=>l;
+   const near=[k,k+1,k+2].map(step);
+   for(const l of near.map(up).concat(Array.from({length:k+1},(_,i)=>step(k-i)))){const f=l.filter(p=>!(today-seen[p.id]<RUN_DAYS));if(f.length)return one(f);}
+   const old=[near.map(up).flat(),near.flat(),RUN_PZ].find(l=>l.length),d=Math.min(...old.map(p=>seen[p.id]||0));return one(old.filter(p=>(seen[p.id]||0)===d));}

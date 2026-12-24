@@ -3740,6 +3740,20 @@ As a player new to puzzles, I start with the basic pictures every other puzzle b
 - Whatever I had solved is still solved, and the rank I had is still mine. (TC-PZ24g, TC-PZ24k, TC-PZ24l)
 - For a new player each puzzle counts in the rank it stands in, and in no other. (TC-PZ24f, TC-PZ24h)
 - The tenth solve opens the next rank, as before. (TC-PZ24j)
+### US-R429 Three minutes: how many puzzles can I solve?
+*Added in batch 18 (#557, builder seat B27), jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24 (PZ25), from question 312 with its picture; his answer in chat at 12:05pm ET on Thu 24 Dec 2026: yes, as drawn. Puzzles taught, but nothing in it was quick and gave a number to beat.*
+As a player with a few minutes, I solve as many puzzles as I can in three minutes and try to beat my best.
+- On Puzzles a third small tile, 3 minutes, shows my best; one tap opens the run. (TC-PZ25p)
+- The clock stands at 3:00 while I look, and starts with my first move. (TC-PZ25e, TC-PZ25r)
+- One puzzle follows the other with no pause. The first are easy, and they get harder as I solve. No puzzle comes twice in a week, and each has one clear first move. (TC-PZ25a, TC-PZ25b, TC-PZ25c, TC-PZ25d, TC-PZ25r)
+- A wrong move or Skip puts a red mark, and the next puzzle is there at once. The third one ends the run; so do 0:00, in the middle of a move too, and Stop. (TC-PZ25f, TC-PZ25g, TC-PZ25s, TC-PZ25t)
+- The board stands where it stands on Puzzles, as large. Over it are the task, the clock, my misses and my count; no hint, no answer, no rating. (TC-PZ25q, TC-PZ25r)
+- At the end the board shows my number and whether it is my best, with Again and a button for the ones I missed. (TC-PZ25j, TC-PZ25s)
+- The ones I missed open on the mistakes drill's screen, with hints and answers and no clock. (TC-PZ25v)
+- A puzzle I solve in a run counts once a day, for the day's goal and my solves in a row, as any other. (TC-PZ25w)
+- When I leave the app my clock stops, and I can go on once. (TC-PZ25h, TC-PZ25u)
+- My best and its day follow my account; of two phones the higher one stands. (TC-PZ25i)
+
 ### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
 *Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
 As a player with a coach, I am offered the lesson that comes next for me, and the plan tells me at every step what I have done and what is left.
