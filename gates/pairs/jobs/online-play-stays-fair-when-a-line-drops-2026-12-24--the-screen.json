@@ -81,6 +81,14 @@
    "mustFailIn": [
     "kunal761"
    ]
+  },
+  {
+   "name": "a-friendship-is-told-as-a-request",
+   "patch": "breaks/622-a-friendship-is-told-as-a-request.diff",
+   "why": "chess.jsx: the button Friend does not look at the answer, as it was: two who have just become friends read that a request is sent",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 600
