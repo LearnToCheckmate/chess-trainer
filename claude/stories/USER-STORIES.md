@@ -2039,6 +2039,7 @@ As a player with a Mastery plan, I tap Run beside a lesson and practise it at on
 - A Black opening opens with White's first move played and my move asked for, and runs to its end. (TC-LS27-01)
 - A lesson whose main line I have learned opens at its next line, by name; one I have not learned opens at its main line. (TC-LS27-02, TC-LS27-03)
 - From a game in progress the lesson opens too, and the game is still there afterwards. (TC-LS27-04)
+- The words after my right moves are those of the line I am playing, whatever line of the lesson I looked at before. (TC-LS27-05, TC-LS27-06)
 ### US-R339 Every word of a lesson note is true on the board beside it
 *Added in batch 18 (#557, builder seat B11), jobs/older-lesson-notes-that-do-not-match-their-boards-are-corrected-2026-12-23. LS28: found by the lessons reader of the final read, 23 Dec 2026, and by reading all the notes with their lines after it.*
 As a player learning an opening, what the note says is what I see on the board.
@@ -2047,6 +2048,20 @@ As a player learning an opening, what the note says is what I see on the board.
 - An open file has none of my pawns on it, and pawns up or down, the bishop pair and "developed" are counted right. (TC-LS28-06, TC-LS28-07)
 - A move named in a note can be played there, with its right number; "forced" and "symmetrical" are true. (TC-LS28-08, TC-LS28-09)
 - The first card and the plans keep to the same boards. (TC-LS28-10)
+### US-R344 A lesson I come back to agrees with itself, and what I play right counts
+*Added in batch 18 (#557, builder seat B11), jobs/four-small-faults-of-practising-a-lesson-2026-12-23. LS29: found by the lessons reader of the final read, 23 Dec 2026.*
+As a player practising a lesson over more than one day, I can trust what it says and what it counts.
+- After two misses the note says a piece is lit, and it still is when I close the lesson, or the app, and open it again. (TC-LS29-01)
+- A wrong try of an earlier day does not spoil the run I start over today: played clean, it banks its day. (TC-LS29-02)
+- A wrong try in the same run, or before Try again in the same sitting, still counts. (TC-LS29-03)
+- A mate the book does not play ends the lesson like the book's own, and counts. (TC-LS29-04)
+- In the list behind the count box every lesson's name is whole, on two lines where it needs them. (TC-LS29-05)
+### US-R352 I find Train your openings where my openings are
+*Added in batch 18 (#557, builder seat B11), jobs/train-your-openings-has-a-way-in-from-discover-2026-12-23. LS32: run question q27, the orchestrator's answer A of 23 Dec 2026; the coach page, its only way in, locks after three looks.*
+As a player who has learned a line, I open the openings trainer from the Openings in Discover.
+- Once I have learned a line of an opening or a gambit, a row Train your openings stands at the top of the Openings, and a tap opens the trainer. (TC-LS32-02)
+- Until then the page is as it was. (TC-LS32-01)
+- With the row, everything under it stands lower by the row and by nothing else, and typing in the filter moves nothing. (TC-LS32-03)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -3230,7 +3245,7 @@ As a player who likes to play a puzzle again, I can do it as often as I want, an
 - Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
 - Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
 - After my own midnight the same puzzle counts again. (TC-PZ17f)
-- A puzzle I finished with the answer shown earns no rank and keeps its XP and streak, as before; again the same day it is practice. (TC-PZ17g)
+- A puzzle I finished with the answer shown earns no rank and keeps its XP and streak, as before. If I solve it by myself later that day it joins my solved puzzles, says so, and gives no second XP or streak. (TC-PZ17g)
 - My phones share the day: what one has counted the other knows. (TC-PZ17i)
 
 ### US-R306 A puzzle's hint is about the move I have to find now
@@ -3342,6 +3357,13 @@ As a player looking at a move where I missed a brilliant one, a tap on Show me s
 - The line plays on the open board; the words stand in the bubble under it, or beside it when I hold the phone sideways. (TC-RV76a)
 - It is the line the review already has, and it starts at once. A review from before the lines were kept asks the engine first. (TC-RV76b, TC-RV76e)
 - When it has played, or when I go on to another move in the middle, my game's position is back and no arrow is left; the row under the move still names the line. (TC-RV76c, TC-RV76d)
+### US-R349 The same missed chance is asked once, however old the cards are
+*Added in batch 18 (#557, builder seat B8), jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23 (DR11), from the final read of batch 18: "Mistake cards saved before build 549 carry no move number, so three cards of the same missed chance stay three." One card for a chance is his pick (Desk 225 A, one card per chance, gate 386). In his 40 recorded games eight chances stay open for two or three of his moves.*
+As a player whose phone holds mistakes from before November 2026, I meet a missed chance once in Practice your mistakes, not once for every move it was there.
+- Three cards of one chance become one card, the first one, and the card says "This was there for 3 moves in a row." (TC-DR11b, TC-DR11c, TC-DR11e, TC-DR11i, TC-DR11j)
+- Two chances of one game stay two cards. (TC-DR11d)
+- Cards that carry a number are read as they were. (TC-DR11f, TC-DR11g)
+- A full list of old cards does not hold up the app's start. (TC-DR11h)
 ### US-R315 In the mistakes drill the kinds are easy to tap, and the empty ones are out of the way
 *Added in batch 18 (#557, builder seat B8), jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23 (DR9): Kunal's answer A on question 272, 23 Dec 2026, "44 tall, empties folded", from the app audit's A4-06. On his phone the kinds over the board were 31 points tall, and the eight he had no card of stood in the row as chips that did nothing, 878 points long on a screen of 375.*
 As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
@@ -3357,6 +3379,7 @@ As a player, I hit the button I aim at the first time, with a thumb, however I h
 - New game: the two scan buttons, and a Strength slider with a handle I can take hold of. (TC-LY31b, TC-LY31c)
 - In a Coach mode game a tap anywhere on the moves row opens Note on a move, and a tap on a move opens it on that move. (TC-LY31d)
 - Review held sideways and on an iPad: the move's name, which brings its sentence back, and the pill beside it. (TC-LY31e)
+- The strip of moves in Review, on an iPad both ways round, sideways and on my phone: a tap a little over or under a move still goes to that move. (TC-LY34a, TC-LY34b, TC-LY34c; nothing in the app had to change, the strip took 47 to 53 points already)
 - Lessons: the lines under "How does White reply?", the Tactics and Strategy tabs, and Keep going on the Learned card. (TC-LY31f, TC-LY31g, TC-LY31h)
 - The privacy, terms, refund and delete account pages: Back to app and the links at the foot. (TC-LY31i)
 - Friends, Play nearby and Tournaments: every button, and every box I type in. (TC-LY31j)
@@ -3414,6 +3437,15 @@ As a player using the keyboard or a screen reader, I meet only what is on the sc
 - When a sheet closes, the focus is back on the control it was on. (TC-HM17)
 - What shows over a layer stays usable: the tab bar over the lessons notice, a lesson's foot over its sheet. (TC-HM17)
 - A screen never stays dead: once a sheet is closed, or hidden in any way, everything under it answers a tap again. (TC-HM17)
+### US-R329 One file holds the app's name, its address and who sells it
+*Added in batch 18 (#557, builder seat B3), jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23 (WB1): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and question 219, the name, which he has not picked. The name stood in ten places of the app and on six pages, the address in three files.*
+As the owner, I change the name, the address, the seller, the support email or the package name in one small file, build, and every place says the new one.
+- app-settings.json holds the six values. Building writes them into the app, its pages, the manifest and the functions, and a check names any file that is out of date. (TC-WB1a, TC-WB1b, TC-WB1c, TC-WB1e, TC-WB1h)
+- A name or an address typed by hand anywhere in the app is found. (TC-WB1f, TC-WB1i)
+- What I have not given yet is a marked gap on the pages, and nobody makes one up. (TC-WB1g)
+- With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
+- The picture a shared link shows carries the app's own name and address. (TC-WB1d, TC-WB1o)
+- With today's values nothing on a screen is different from before.
 ### US-R308 What I change is backed up a few seconds later, every time I use the app
 *Added in batch 18 (#557, builder seat B2), jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23 (AC11), found by seat B7 while it built the preview gallery. The app has been meant to do this since #310; it did it only on the first open of a browser profile, because its "already done" mark was kept in the phone's store and was found there again at the next open.*
 As a signed-in player, whatever I change reaches my account within seconds while the app is open, on the first open and on every one after it.
@@ -3423,12 +3455,26 @@ As a signed-in player, whatever I change reaches my account within seconds while
 - If my saved cards cannot be read when the app opens, my account gives them back instead of losing them too. (TC-AC11l)
 - When the phone is full and a change cannot be saved, the app says so. (TC-AC11j)
 - Nothing I have saved is changed by the repair; the one item the old versions left in the store is taken out. (TC-AC11b, TC-AC11c)
+*Extended in the same batch, jobs/the-account-sync-comes-to-rest-and-never-changes-a-game-in-front-of-him-2026-12-23 (AC12), from the run's final read: with every change sent and every send reading the account first, the app could go round for ever on its own, and a change from the other phone could land in the middle of a game. The rules are in claude/agents/ACCOUNT-MERGE-RULES.md.*
+- Left alone, the app looks at my account once and is quiet; whatever goes wrong, it stops after four backups until I touch it, and what waited goes up when I open it again. (TC-AC12b, TC-AC12h, TC-AC12j, TC-AC12k)
+- My phone and my account hold the same, and where both changed something the later change stands, a thing I took away included. (TC-AC12c, TC-AC12d, TC-AC12f, TC-AC12i)
+- I follow at most eight accounts, the same eight on both my phones, and my own is never the one that goes. (TC-AC12e)
+- A setting or a plan that cannot be read when the app opens comes back from my account. (TC-AC12g)
+- A change from my other phone never moves the game, the drill or the list in front of me; it is there when I leave that screen, or come back to the app. (TC-AC12m, TC-AC12o, TC-AC12t, TC-AC12u to x)
+- A game keeps its own opponent and strength; the level I reached stays mine, on both phones. (TC-AC12m, TC-AC12n, TC-AC12p, TC-AC12q, TC-AC12s)
+- A username box I have emptied stays empty until I type. (TC-AC12y)
 ### US-R284 Signing out leaves my phone's own settings as they are
 *Added in batch 18 (#557, builder seat B2), jobs/signing-out-keeps-the-devices-own-settings-2026-12-23 (AC10): Kunal's pick B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes in this batch), from findings A7-07 and A7-14 - "Where the evaluation bar sits, the size of the evaluation graph and the coach's look stay through Sign out, Delete account and a change of account, as sound, colours, pieces and style do. The style picker ticks the style the app is drawing." Until then the three went back to how the app comes, and two of them are kept on the phone alone, so they never came back.*
 As a player signing out, deleting my account or letting someone else sign in on my phone, the way the app looks and sounds stays as I set it, and only what belongs to my account goes.
 - The evaluation bar's place, the evaluation graph's size and the Coach look stay, like sound, colours, pieces and style, and the Menu says so. (TC-AC10b, TC-AC10c, TC-AC10e)
 - My lessons, rating, mistakes, linked names, followed accounts and puzzles are cleared from the phone all the same. (TC-AC10d)
 - The style picker's tick is on the style I am looking at: Classic when a Pro style is stored and I have no Pro, the Pro style when I have. (TC-AC10f, TC-AC10g)
+*Extended in the same batch, jobs/signing-out-names-what-only-this-device-has-and-keeps-his-tactics-ticks-2026-12-23 (AC13), from the run's final read: "Remove my data" also removed what no account holds, and what had not been sent yet, without a word.*
+- Before I tap Sign out, the sheet names what nothing brings back - my pasted games, my game in progress - and only what there is; the privacy page lists both. (TC-AC13a, TC-AC13b, TC-AC13c, TC-AC13d)
+- My ticks in Tactics & Strategy are in my account, from every phone, and are back when I sign in. (TC-AC13e)
+- What I did last is sent before the phone is cleared; if my account cannot be reached I am asked, and nothing is cleared until I answer. (TC-AC13g, TC-AC13h, TC-AC13i, TC-AC13j)
+- The opponent I chose goes with my level, and comes back with it. (TC-AC13f)
+- Signing out works offline too. (TC-AC13k)
 ### US-R297 An opening is named only once the game has reached it
 *Added in batch 18 (#557, builder seat B10), jobs/an-opening-is-named-only-once-it-is-reached-2026-12-23 (PL13): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's finding A2-04 - "The line above the board names an opening only when the game has reached the position that defines it ... Before that it shows the family name or nothing." Until then the name was that of the first lesson sharing four half-moves with the game: a Petrov read "Stafford Gambit: Mating Trap", and 3.Be2 still "Italian Game". The names now come from the 3,865 line opening list, by position, in the lessons' own words; the five trap lessons are named where their line sets the trap.*
 As a player, the name I read over the board, or in my game's review, is the opening I am in, and never one I have not reached.
@@ -3444,6 +3490,13 @@ As a player learning to read chess notation, I tap squares on a board as big as 
 - Squares, Pieces and Symbols, the quiz's three answers and its Next are 44 points tall and in reach. (TC-LS20d, TC-LS20h)
 - Every word on the three tabs can be read, in whole lines, at 12 points or more. (TC-LS20g, TC-LS20h, TC-LS20j)
 - The page has one Back, to Discover, and one menu, and no tab bar, as every page with a board. (TC-LS20i)
+### US-R326 The app works with no connection, and says plainly what needs one
+*Added in batch 18 (#557, builder seat B12), jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23 (WB12), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: store reviewers and train rides both test this.*
+As a player on a train, I open the app and play, learn and review as ever; what cannot work without a connection tells me so at once.
+- After one open with a connection everything opens with none: Home, every lesson, every puzzle, the drills, a game against the computer, and the review of a pasted or a stored game, graded by the real engine. (TC-WB12)
+- Fetching games, friends, online games, a scan and signing in each say in one line that they need a connection, with Try again. Nothing waits for ever, also when the phone shows a signal and nothing comes through. (TC-WB12)
+- Back online I open nothing again: the line goes, my new games come, I am signed in, and Try again opens what I had tapped. (TC-WB12)
+- A first visit on a slow line keeps the app as soon as the app itself is in; the engine follows behind it. When the line breaks in the middle, the app is asked for again by itself, and Loading never stands there for ever. (TC-WB12)
 ### US-R316 A quick tap never breaks a puzzle, and a move that waited is played on its own board
 *Added in batch 18 (#557, builder seat B10), jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23 (PZ18), from the final read of the batch on 23 Dec 2026: Start training, a right first move, Next puzzle within half a second, and the app stopped on "Something went wrong"; Reset in that time left a board on which no move was possible. The reply had been played on whatever board was up by then. The whole family was read: the reply, the win that plays itself out, a drill card's line, an online puzzle that comes late, the opponent's move in an online game, and what the last puzzle leaves behind.*
 As a player who taps on before the last move has been drawn, I always have the board I asked for, whole, and I can move on it.
@@ -3453,10 +3506,21 @@ As a player who taps on before the last move has been drawn, I always have the b
 - An online puzzle that comes after I have gone on to something else is let go, and one I left for a game starts again when I come back. (TC-PZ18)
 - My opponent's move in an online game never touches the puzzle, lesson or game I am on. When my clock is running I am told at once, over the board I am on: "Your move in the online game", what was played, Go to the game or Later. (TC-PZ18)
 ### US-R350 No switched-off piece is left in the code by batch 18
-*Added in batch 18 (#557, builder seat B14), LY35, after LY28 deleted four pieces that sat behind false&& (Desk 235 A). Two new ones had come in the same batch: the more chip of the lesson's old note box (LS13 moved the note to the white bubble) and the house beside the menu on sideways pages (LY24, his yes on q3). Nothing could switch either on: each stood behind a literal false. The built app is the same without them but for two empty children that draw nothing.*
+*Added in batch 18 (#557, builder seat B14), LY35, after LY28 deleted four pieces that sat behind false&& (Desk 235 A). Two new ones had come in the same batch: the more chip of the lesson's old note box (LS13 moved the note to the white bubble) and the house beside the menu on sideways pages (LY24, his yes on q3). Nothing could switch either on: each stood behind a literal false. The built app is the same without them but for two empty children that draw nothing. Two older ones of the lesson went with them: the sheet its note opened in until LS13 (nothing opened it since) and the one-row foot, drawn for a lesson neither upright nor sideways, which none is. The built app is the same but for their own text.*
 As a player I see no difference; as a builder I read only code that can run.
 - The lesson's note is in the bubble and no second more chip stands under it, with Hints on or off. (TC-LY35a)
 - Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
+- A tap on the lesson's note leaves it in its bubble: no sheet comes over the board. (TC-LY35c)
+- A lesson has one row of buttons at its foot, upright and sideways. (TC-LY35d)
+### US-R341 What I paste is kept, or the app says what was not
+*Added in batch 18 (#557, builder seat B10), jobs/pasted-games-keep-everything-he-pastes-and-say-what-they-cannot-2026-12-23 (RV71), from the final read of the batch on 23 Dec 2026. On a phone full of kept reviews the app said "This device is out of storage space, so new progress is not being saved" though the oldest reviews made room and all of it was kept. Of several games in one paste only the first was read. A pasted game that my account also holds kept its grey first guess after its review. On a small screen the card had no room for Black's name.*
+As a player who pastes games, I find every one of them in Your games, or I read what could not be kept.
+- The line about storage comes only when something of mine really could not be saved; the oldest kept reviews make room first. (TC-RV71)
+- Several games in one paste are all read: the first is reviewed, the others are in Your games, and a line says how many could not be read. (TC-RV71)
+- A result written only after the moves is the game's result; a game typed in long notation (e2e4, Bb5xc6) is the same game; a half-read game is replaced by its own corrected text and by no other game. (TC-RV71)
+- Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
+- A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
+- The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
@@ -3564,6 +3628,13 @@ As a player who began with puzzles or with my own games, the day's lesson is one
 - With a solved puzzle or a mistake card and no lesson started, the streak card opens my first lesson, the one I would have got when I was new; closing it brings me Home. (TC-HM19b, TC-HM19c, TC-HM19d)
 - The coach's Learn, when only the lesson is left of the day, goes the same way. (TC-PZ16d)
 - Once I have started a lesson nothing changes. (TC-HM19e)
+
+### US-R351 A day streak that has ended is not shown as if I still had it
+*Added in batch 18 (#557, builder seat B13), jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23 (HM20), seen while the one daily goal was built (PZ16): two days after my last lesson or puzzle Home said "7-day streak" and "any one keeps your streak", Puzzles and the coach said it too, and the next puzzle made it "1-day streak".*
+As a player with a day streak, I see it while I can still keep it, and not after.
+- On a day that has its lesson or puzzle, and on the day after, Home, Puzzles and the coach show my streak; on the day after Home also says it is at risk. (TC-HM20a, TC-HM20b)
+- From the second day on it is gone from all three, and Home's card says "Start a streak". (TC-HM20c, TC-HM20d, TC-HM20f)
+- My next lesson or puzzle starts a new one, at 1. (TC-HM20e)
 
 ### US-R320 Home's coach line says what it opens, and a player with no games starts with a lesson
 *Added in batch 18 (#557, builder seat B13), jobs/homes-coach-line-says-what-it-opens-2026-12-23 (HM18), from the app audit's finding A1-12 - "The line names a lesson ('New to chess? Lock in the endgame basics') but opens Your coach, where that lesson is the sixth row. He chose that it opens the coach (25 Nov), so the words change, not the door: 'Your coach: today's plan'. On the coach screen a player with no games gets the plan in the order lesson, puzzles, then import a game."*
@@ -3678,6 +3749,16 @@ As a player who follows others, I see my own games as mine, and nothing a review
 - A review an older version counted for the other player comes right by itself, its cards in my drill included; until then its card shows no count rather than his. (TC-RV65e, TC-RV65f)
 - While the app still asks whether an account is mine, its reviews put nothing in my drill, but what they found waits, also when I close the app. Yes brings it in at once; No drops it. (TC-RV65g, TC-RV65h, TC-RV65i, TC-RV65j)
 - That holds for a review made on the server, for Brilliants a new grading finds, and for an answer I give on my other phone. (TC-RV65k, TC-RV65l, TC-RV65m)
+
+### US-R340 My own account stays on the list, and new games are there when I look
+*Added in batch 18 (#557, builder seat B1), jobs/his-own-account-never-drops-out-and-new-games-come-when-he-comes-back-2026-12-23 (RV70), from the final read of the batch. With eight accounts listed a ninth took the first one off, his own, with all its games and without a word. New games were asked for only when Review was opened, not when he came back to the app with the list open, and a check that failed counted as done. The download button on the folded Add games row opened the whole panel, the accounts changed places while they were refreshed, and a game opened far down the list and closed left the list higher than it was.*
+As a player who plays on Chess.com and looks at my games here, I find my games, my accounts and my place as I left them, and what I have just played on top.
+- Eight accounts is the most. A ninth is not added, no account is taken off for it, and the screen says so and takes me to the list where I can remove one. (TC-RV70a, TC-RV70b, TC-RV70c)
+- When my two phones hold more than eight between them, my own stays, and the ones that left are named until I have read it. (TC-RV70l, TC-RV70m)
+- New games are asked for whenever the list comes up: from Home, from a review I close, and when I come back to the app with it open. Within five minutes of an answer nothing is asked twice; a check that failed does not count. (TC-RV70d, TC-RV70e, TC-RV70f, TC-RV70g, TC-RV70n, TC-RV70o)
+- The download button on the Add games row fetches, and the row stays as it is. (TC-RV70h, TC-RV70i)
+- My accounts keep their order while they are refreshed. (TC-RV70j)
+- A game I open far down the list and close leaves me where I was. (TC-RV70k)
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 

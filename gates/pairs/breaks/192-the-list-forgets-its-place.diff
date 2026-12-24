@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3cf4b5ae..379d420e 100644
+index 7751c0c..a33e3f8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9205,5 +9205,5 @@ function AppMain(){
-   useEffect(()=>{if(glWaitRef.current)glPut(glWaitRef.current);},[gFil,gameSearch]);   /* a search or a filter he sets looks through every game held, the ones that were waiting too: the list changes at his tap either way */
+@@ -10618,3 +10618,3 @@ function AppMain(){
    useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
--    root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;if(g&&g.isConnected&&g.getBoundingClientRect().height>0)glistPlaceRef.current=root.scrollTop;   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
-+    const on=()=>{const g=glistRef.current;if(g&&g.isConnected&&g.getBoundingClientRect().height>0)glistPlaceRef.current=root.scrollTop;   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
+-    root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
++    const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
        if(glBtnRef.current)glSeatRef.current();if(glWaitRef.current&&root.scrollTop<=2)glLand();};root.addEventListener('scroll',on,{passive:true});
-     /* SP3: is a finger (or the mouse button) down. Its tap arrives just after it lifts, so what waited for it goes in a moment later */

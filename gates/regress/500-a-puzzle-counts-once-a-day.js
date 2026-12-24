@@ -22,7 +22,8 @@
 //  TC-PZ17e a wrong try in a practice run leaves the streak as it is.
 //  TC-PZ17f THE DAY'S EDGE: at 8.30 in the evening in New York, when UTC is already on the next day, it is still practice, and at two minutes to midnight; two minutes after
 //           midnight, on the same open screen, it counts again: 'Solved!', the streak and the day streak up by one, and the new day's step 1; once more is practice.
-//  TC-PZ17g finished first with the answer shown: no rank, its XP and its streak; again without it the same day it is practice and still adds nothing.
+//  TC-PZ17g finished first with the answer shown: no rank, its XP and its streak; solved without it the same day it enters the solved puzzles, says so, and adds no XP, streak or step;
+//           after that Train next puzzle opens another one, and the same one again is practice. [Turned round 23 Dec: it was practice, and Train next puzzle opened it for ever.]
 //  TC-PZ17h an online puzzle counts once; opened again, twice, it is practice.
 //  TC-PZ17i A SECOND PHONE: signed in to an account whose first phone counted one puzzle today while this one counted a lesson and another, the day is a lesson and two puzzles;
 //           the first phone's puzzle is practice here, and what this phone backs up holds both.
@@ -90,9 +91,11 @@ L.run(async()=>{
       L.say(!!a&&!!n&&PRACTICE.test(a.said)&&same(a.s,n.s),P+'TC-PZ17f and once more that day is practice: "'+(a?a.said.slice(0,60):'')+'"',a&&a.s);
       errs(b,'the day\'s edge');await b.close();}
     // ── finished first with the answer shown ──
-    if(full&&on('shown')){const b=await open('shown');let f=null,g=null;try{await Z.startTraining(b);await Z.tapBtn(b,/^(👁 Show|Show move)$/,600);f=await play(b,1);await Z.tapAria(b,'Next puzzle',900);await Z.tapAria(b,'Previous puzzle',900);g=await play(b,1);}catch(e){L.note(P+'the answer shown: '+String(e.message||e).slice(0,160));}
-      L.say(!!f&&/^👁 Finished with the answer shown: this one earns no rank/.test(f.said)&&f.s.solved===0&&f.s.streak===1&&f.s.xp===60&&f.s.steps===1,P+'TC-PZ17g finished first with the answer shown it earns no rank and keeps its XP and streak: "'+(f?f.said.slice(0,70):'')+'"; '+(f?tell(f.s):'not solved'),f&&f.s);
-      L.say(!!g&&!!f&&PRACTICE.test(g.said)&&same(g.s,f.s),P+'TC-PZ17g solved without it the same day it is practice and adds nothing: "'+(g?g.said.slice(0,60):'')+'"; '+(g?tell(g.s):'not solved'),g&&g.s);
+    if(full&&on('shown')){const b=await open('shown');let f=null,g=null,h=null,up='';try{await Z.startTraining(b);await Z.tapBtn(b,/^(👁 Show|Show move)$/,600);f=await play(b,1);await Z.tapAria(b,'Next puzzle',900);await Z.tapAria(b,'Previous puzzle',900);g=await play(b,1);
+        await b.home();await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,900);up=(/\b(\d+) ?(?:of|\/) ?\d{3}\b/.exec(await shows(b))||[])[1]||'';await Z.tapAria(b,'Previous puzzle',900);h=await play(b,1);}catch(e){L.note(P+'the answer shown: '+String(e.message||e).slice(0,160));}
+      L.say(!!f&&/^👁 Finished with the answer shown\. This one earns no rank/.test(f.said) /* RE-KEYED batch 18 PZ19: two sentences since the bubble's head is drawn by itself; it was a colon */&&f.s.solved===0&&f.s.streak===1&&f.s.xp===60&&f.s.steps===1,P+'TC-PZ17g finished first with the answer shown it earns no rank and keeps its XP and streak: "'+(f?f.said.slice(0,70):'')+'"; '+(f?tell(f.s):'not solved'),f&&f.s);
+      L.say(!!g&&!!f&&/^🎉 Solved! Now it counts toward your rank\. Its XP and streak were already counted today\. /.test(g.said)&&g.s.solved===1&&same(Object.assign({},g.s,{solved:0}),f.s),P+'TC-PZ17g solved without it the same day it is a solved puzzle, and adds no XP, streak or step: "'+(g?g.said.slice(0,92):'')+'"; '+(g?tell(g.s):'not solved'),g&&g.s);
+      L.say(up==='2'&&!!h&&!!g&&PRACTICE.test(h.said)&&same(h.s,g.s),P+'TC-PZ17g then Train next puzzle opens puzzle '+(up||'?')+', and the first once more is practice: "'+(h?h.said.slice(0,50):'')+'"; '+(h?tell(h.s):'not solved'),h&&h.s);
       errs(b,'the answer shown');await b.close();}
     // ── an online puzzle (gate 18's: 1.e4 e5 2.Nf3 Nc6 3.Bb5, Black's a6 is its whole answer) ──
     if(full&&on('online')){const DAILY={game:{pgn:'1. e4 e5 2. Nf3 Nc6 3. Bb5'},puzzle:{id:'ctgate500',initialPly:5,solution:['a7a6','b5a4'],rating:1500,themes:['mix']}};

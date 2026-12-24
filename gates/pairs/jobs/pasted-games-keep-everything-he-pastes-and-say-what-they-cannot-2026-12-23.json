@@ -1,0 +1,89 @@
+{
+ "job": "pasted-games-keep-everything-he-pastes-and-say-what-they-cannot-2026-12-23",
+ "about": "RV71 (batch 18): what he pastes is kept, or a line says what was not, and the words about storage come only when they are true. Graded, the whole of gate 528: long notation, the result after the moves, the games of one paste and the corrected text of a half-read one in node; a phone filled to the last letter with kept reviews, and one filled with something else; a pasted game his account holds, before and after its games are there; four games in one paste of which one cannot be read; the 201st pasted game; a grade filter over a pasted game with no review; and the pasted card with long names and an old date at six sizes. The breaks: only the first game of a paste is read, and nothing is said; a refused write is not made again; the account's copy is not looked for; a pasted game without a review is waited for; the card's names stand on one line. NOT COVERED: a signed-in account, two tabs, the server review.",
+ "gate": "gates/regress/528-nothing-a-paste-holds-is-lost-without-a-word.js",
+ "checks": [
+  "TC-RV71-[a-n] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the app's own functions, in node",
+   "match": "^node: TC-RV71-"
+  },
+  {
+   "name": "a phone full of kept reviews (kunal761)",
+   "match": "^kunal761: TC-RV71-f "
+  },
+  {
+   "name": "a pasted game his account holds (kunal761)",
+   "match": "^kunal761: TC-RV71-[hi] "
+  },
+  {
+   "name": "several games in one paste, and the limit (kunal761)",
+   "match": "^kunal761: TC-RV71-[jk] "
+  },
+  {
+   "name": "the grade filter (kunal761)",
+   "match": "^kunal761: TC-RV71-l "
+  },
+  {
+   "name": "the card on his phone (kunal761)",
+   "match": "^kunal761: TC-RV71-m "
+  },
+  {
+   "name": "the card on small screens (se, w360, w568h320)",
+   "match": "^(se|w360|w568h320): TC-RV71-m "
+  },
+  {
+   "name": "the card on his phone sideways and on a computer (w812h375, w1280h800)",
+   "match": "^(w812h375|w1280h800): TC-RV71-m "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "only-the-first-game-is-read",
+   "patch": "breaks/rv71-only-the-first-game-is-read.diff",
+   "why": "of several games in one paste the first is reviewed and the others are gone, and a pasted game that finds no room goes without a word",
+   "mustFailIn": [
+    "several games in one paste, and the limit (kunal761)"
+   ]
+  },
+  {
+   "name": "a-refused-write-is-not-made-again",
+   "patch": "breaks/rv71-a-refused-write-is-not-made-again.diff",
+   "why": "on a phone full of kept reviews the first refused write says that new progress is not being saved, at every open, and his progress is indeed not kept",
+   "mustFailIn": [
+    "the app's own functions, in node",
+    "a phone full of kept reviews (kunal761)"
+   ]
+  },
+  {
+   "name": "the-accounts-copy-is-not-looked-for",
+   "patch": "breaks/rv71-the-accounts-copy-is-not-looked-for.diff",
+   "why": "a pasted game that his account holds is a second card, its review is nobody's, and the account's card keeps its first guess",
+   "mustFailIn": [
+    "a pasted game his account holds (kunal761)"
+   ]
+  },
+  {
+   "name": "a-pasted-game-is-waited-for",
+   "patch": "breaks/rv71-a-pasted-game-is-waited-for.diff",
+   "why": "a grade filter counts a pasted game without a review as still to grade, and nothing will ever grade it",
+   "mustFailIn": [
+    "the grade filter (kunal761)"
+   ]
+  },
+  {
+   "name": "the-names-stand-on-one-line",
+   "patch": "breaks/rv71-the-names-stand-on-one-line.diff",
+   "why": "the pasted card keeps its names on one line that cuts them, so at 320 wide Black's name is not on it",
+   "mustFailIn": [
+    "the card on his phone (kunal761)",
+    "the card on small screens (se, w360, w568h320)",
+    "the card on his phone sideways and on a computer (w812h375, w1280h800)"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

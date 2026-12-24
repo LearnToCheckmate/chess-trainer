@@ -1,0 +1,30 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--16",
+ "about": "QA49 (batch 18, B17), the control record of gate 16: PL14 moved the resignation it reads to after his first move, so its records no longer stood. The break is a resignation whose result card gives another reason.",
+ "gate": "gates/regress/16-cpu-result-line.js",
+ "checks": [
+  "resigning as White after his first move puts the result CARD up"
+ ],
+ "situations": [
+  {
+   "name": "375x730",
+   "match": "^A1a "
+  },
+  {
+   "name": "320x568",
+   "match": "^B1a "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-resignation-reads-as-out-of-time",
+   "patch": "breaks/qa49-16-a-resignation-reads-as-out-of-time.diff",
+   "why": "the result card of a game he resigned says 'Time!' where it says 'Resigned'",
+   "mustFailIn": [
+    "375x730",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

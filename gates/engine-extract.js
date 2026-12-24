@@ -44,7 +44,7 @@ function need(names){
 const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList','bestLineSay','_anaCap','anaSay','FILES','rc2sq','inB','opp','initBoard','initGame','fromFEN','toFEN','cloneB','isAttacked','findKing','isInCheck','pseudoMoves',
   'applyMove','getLegal','getMovesFrom','disambig','toSAN','makeMove','getStatus','VAL','mateW','PST',
   'evaluate','makeFast','orderMoves','QDEPTH','quiesce','minimax','evalPawns','cleanSAN','parsePGN',
-  'PGN_TAG','PGN_WORD','PGN_DOUBT','PGN_HID','pgnMove','pgnScan','matchSanLenient','loadSANs','rankMoves','classify','SEEVAL','seeSq','BRIL_FLOOR','BRIL_NEEDED','BRIL_RULE_DEFAULT','BRIL_RULE','BRIL_A','BRIL_A_LINE','BRIL_CAP_WAIVE','brilHangAge','brilCheckArm','brilTakeFree','brilSqNet','brilHasEscape','brilNewThreat','brilCounterHolds','brilClaimCheck','brilPlainTxt','brilShowTxt','sq2rc','brilliantGate','isBrilliant','nextBestW','missedBrilliant','MISSED_BRIL_DEFAULT','MISS_CLEAR','MISSED_BRIL',
+  'PGN_TAG','PGN_WORD','PGN_DOUBT','PGN_NEXT','PGN_LONG','PGN_HID','pgnMove','pgnScan','matchSanLenient','loadSANs','rankMoves','classify','SEEVAL','seeSq','BRIL_FLOOR','BRIL_NEEDED','BRIL_RULE_DEFAULT','BRIL_RULE','BRIL_A','BRIL_A_LINE','BRIL_CAP_WAIVE','brilHangAge','brilCheckArm','brilTakeFree','brilSqNet','brilHasEscape','brilNewThreat','brilCounterHolds','brilClaimCheck','brilPlainTxt','brilShowTxt','sq2rc','brilliantGate','isBrilliant','nextBestW','missedBrilliant','MISSED_BRIL_DEFAULT','MISS_CLEAR','MISSED_BRIL',
   // #545 item (91): the eleven grading helpers #440 and #491 added. classify reads CLS_BANDS, so without them E.classify()
   // threw "CLS_BANDS is not defined" on every call.
   'winPct','winDrop','classifyByLoss','CLS_BANDS','GRADES2_DEFAULT','GRADES2','GRADE_VER','CLS_BANDS2','FORCED_CLS','BEST_CLS','classifyMove','clsByName','matesMover','mateLadder','DRILL_GRADES','drillGrade','ACC_RATE','ACC_CAP','ACC_CURVE','ACC_ANY','accCost','gameAcc',
@@ -99,7 +99,12 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV55 (gate 446): the PGN reader whole - the tags, the first game of a paste, the set-up start - and where a half-read game stopped, with its words (no apostrophe here, gate 79 X1)
   'parsePGNHeaders','START_FEN_PLACEMENT','readSetupFen','pgnStart','CUT_SAN_MAX','pgnCut','cutHead','cutWhy','cutNote',
   // batch 18 RV57: the row a pasted game has in Your games (gate 448)
-  'coachClean','pgnMovesFrom','PASTE_LONG','pasteBare','pasteId','pasteNamed','pasteSame','pasteRow','pasteAdd','_pdFmt','pasteDay','_gameMv','gameMv','pasteShown','glWhen'];
+  'coachClean','pgnMovesFrom','PASTE_LONG','pasteBare','pasteId','pasteNamed','pasteSame','pasteRow','pasteAdd','_pdFmt','pasteDay','_gameMv','gameMv','pasteShown','glWhen',
+  // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
+  'ACCT_K','WELCOME_ELO','lvlGuess','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
+  'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
+  // batch 18 RV71: the games of one paste, the corrected text of a half-read one, the account row of a pasted game, and what a refused write does (gate 528)
+  'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

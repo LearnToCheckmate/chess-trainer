@@ -110,15 +110,17 @@ L.run(async()=>{
   {const r=rows.find(x=>x.src==='1028125854'&&x.nm==='22.Qxf6');const want='White’s blunder. Black wins White’s bishop: ...gxf6 23.Re2 exf5. 22.Qg3 was the steadier move.';
    if(r||FULL)L.say(!!r&&r.line===want,'TC-RV51i 22.Qxf6 of one of his games, a queen swap and a bishop lost: "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'),r&&r.line);}
   // d. and it is said first wherever the engine's first reply takes a piece for less than it costs (a Mistake, a Blunder or a Miss with no mate in the engine's lines)
+  const gotOf=(r)=>{const b=r.best,x=b&&(r.pos.board[b.tr][b.tc]);return Math.max(x?V[x.t]-swap(E.makeMove(r.pos,b),b.tr,b.tc):0,lostBy(played(r.pos,r.bestUcis),0));};   // what the better move wins: on its square, or along the engine's line after it
+  // the one slip that need not: it missed more than it lost and says what it missed (his rule, TC-RV51f below): Black's three slips of g7-stalemate, a queen missed each time beside a rook or a bishop lost, 23 Dec 2026
   const miss=[],due=[];
   for(const r of rows){if(r.mate||r.label==='Inaccuracy')continue;const m=E.uciToMove(r.post,r.ucis[0]);if(!m)continue;const x=r.post.board[m.tr][m.tc];if(!x||V[x.t]<3)continue;
     const moved=m.tr===r.m.tr&&m.tc===r.m.tc,gain=swap(r.post,m.tr,m.tc)-(moved&&r.cap?V[r.cap.t]:0);if(gain<2)continue;
     const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0)+(r.m.promo?V[r.m.promo]-1:0));if(loss<1)continue;
-    due.push(r);if(!LOST.test(r.line)&&!WON.test(r.line))miss.push({g:r.src,ply:r.nm,line:r.line,lost:loss,reply:r.ucis[0]});}
-  L.say(due.length>floor(20)&&miss.length===0,'TC-RV51e every slip whose piece the engine takes at once, at a profit of two or more, names what is lost - the piece, or what the engine\'s line wins ('+miss.length+' of '+due.length+' do not)',miss.slice(0,6));
+    due.push(r);if(!LOST.test(r.line)&&!WON.test(r.line)&&!(COULD.test(r.line)&&loss<gotOf(r)))miss.push({g:r.src,ply:r.nm,line:r.line,lost:loss,reply:r.ucis[0]});}
+  L.say(due.length>floor(20)&&miss.length===0,'TC-RV51e every slip whose piece the engine takes at once, at a profit of two or more, names what is lost - the piece, or what the engine\'s line wins - or the greater thing it missed ('+miss.length+' of '+due.length+' do not)',miss.slice(0,6));
   // e. 'could take' leads only where the move itself loses less than it missed
   const cl=rows.filter(r=>COULD.test(r.line)),wrong=[];
-  for(const r of cl){const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0));if(loss<1)continue;const b=r.best,x=b&&(r.pos.board[b.tr][b.tc]);const got=Math.max(x?V[x.t]-swap(E.makeMove(r.pos,b),b.tr,b.tc):0,lostBy(played(r.pos,r.bestUcis),0));   // what the better move wins: on its square, or along the engine's line after it
+  for(const r of cl){const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0));if(loss<1)continue;const got=gotOf(r);
     if(loss>=got)wrong.push({g:r.src,ply:r.nm,line:r.line,lost:loss,missed:got});}
   L.say(cl.length>floor(10)&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
   // at a tie the loss leads too (his pick: what is lost first). Both read 'could take' alone until gate 443's first whole run on the merged tree, 23 Dec 2026

@@ -85,7 +85,7 @@ const NOTE=(re)=>{const r=new RegExp(re);const e=[...document.querySelectorAll('
 
 L.run(async()=>{
   if(ONLY.includes('N')){const q='NODE '+T;let nt=null,why='';
-    try{const s=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8');const a=s.indexOf('const navNo='),z=s.indexOf('export default function App(){return(<CtErrorBoundary>');if(a>0&&z>a)nt=new Function(s.slice(a,z)+';return navTrail;')();}catch(e){why=String(e).slice(0,120);}
+    try{const s=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8');const a=s.indexOf('const navNo='),z=s.indexOf('export default function App(){');if(a>0&&z>a)nt=new Function(s.slice(a,z)+';return navTrail;')();}catch(e){why=String(e).slice(0,120);}
     const go=(steps)=>{let t=[];for(const x of steps){const [p,how]=Array.isArray(x)?x:[x,''];if(how==='pop')t=nt(t.slice(0,-1),p,'back');else t=nt(t,p,how);}return t.map(e=>e.p).join(' > ');};
     const W=[['Home straight to a lesson',['learn/openings/lesson'],'learn/openings/lesson'],['the same while the lessons still load',['learn',['learn/openings/lesson','pass']],'learn/openings/lesson'],['a lesson closed by its arrow',['learn','learn/openings','learn/openings/lesson','learn/openings'],'learn > learn/openings'],
       ['three tabs',['learn','learn/openings','puzzle','analyze'],'learn > learn/openings > puzzle > analyze'],['a tab he was on before',['learn','learn/openings','puzzle','learn'],'puzzle > learn'],['from a lesson to a review',['learn','learn/openings','learn/openings/lesson','analyze/run','analyze/sum'],'learn > learn/openings > analyze/sum'],

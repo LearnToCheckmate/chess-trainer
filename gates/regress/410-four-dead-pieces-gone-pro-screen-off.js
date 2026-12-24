@@ -15,6 +15,10 @@
 //  TC-LY35a the lesson at the demo's end, at the first practice move and there with Hints on (where the chip stood at 375 and 320 wide): reached with its note open in the bubble, and nothing on the
 //           screen reads 'more \u25be' (the folded note's own more is drawn only once the bubble is closed).
 //  TC-LY35b sideways, Home, a lesson and a game: no house on Home or on the lesson, and on a game only the one at the left of its own top row.
+// AND TWO OLDER ONES OF THE LESSON [LY35, second part], both reached by nothing: the sheet its note opened in until LS13 (no tap set it open any more) and the one-row foot, drawn for a lesson neither
+// upright nor sideways (LS12 said so and kept it; walked with the app's own lines over 1.8 million window sizes and turns, it was never drawn, and one of the two live feet always was):
+//  TC-LY35c the demo's end and the first practice move, the note tapped: the note stays in its bubble and nothing on the screen reads 'Close' (the sheet's button).
+//  TC-LY35d there, one foot: one button named 'More for this lesson'.
 // Every line names the size; zero app errors per size. CT_G410_GEOS narrows the sizes (a scoped run is never the whole gate).
 // CONTROL-RECORD: 3a1bb17f 2026-12-21 total=37 red=14 scope=trial:0041d5425876 how=THE FOUR PIECES RESTORED (the tree before, 135b2e43's chess.jsx, with false&& turned to true&& on the captured-pieces strip, the clock row, the key-moments rows and the second lesson-plans placement): TC-LY28a x2 (clock row's king tags), b x2 (strip), c x2 (the '15... Nxd7 - blunder - better: Qxd7' row), d x4 (a second plan box upright, two at 812x375 and 568x320 sideways) at their sizes; every precondition and the Puzzles lines green; the final tree (trial 4fab3c31d32a) 37/0. A second control, the Pro screen switched on (trial c3eb0b55de91, kunal761): 2 pass 12 fail
 const L=require('../lib');const P=require('../drive/play');const R=require('../drive/review');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
@@ -30,10 +34,14 @@ const READ=()=>{const tags=[];for(const e of document.querySelectorAll('#root *'
     plans:{t,f:document.querySelectorAll('[data-ct="lesson-plans-fold"]').length},
     more:[...document.querySelectorAll('#root *')].filter(e=>!e.children.length&&/^(more \u25be|\u25be more)$/.test((e.textContent||'').replace(/\s+/g,' ').trim())&&e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility!=='hidden').length,
     note:[...document.querySelectorAll('[role=dialog]')].filter(e=>/^(Note on|Lesson note)/.test(e.getAttribute('aria-label')||'')&&e.getBoundingClientRect().width>0).length,
+    closes:[...document.querySelectorAll('button')].filter(e=>(e.textContent||'').trim()==='Close'&&e.getBoundingClientRect().width>1).length,
+    dots:[...document.querySelectorAll('button')].filter(e=>e.getAttribute('aria-label')==='More for this lesson'&&e.getBoundingClientRect().width>1).length,
     houses:[...document.querySelectorAll('button')].filter(e=>{const r=e.getBoundingClientRect();if(!/\u{1F3E0}/u.test(e.textContent||'')||!(r.width>1&&r.height>1))return false;const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===e||e.contains(h));}).map(e=>(e.getAttribute('aria-label')||'?')+'@'+Math.round(e.getBoundingClientRect().left)+','+Math.round(e.getBoundingClientRect().top)),
     road:/Start training|Free play/.test(txt),pro:/Puzzles is a Pro feature|Unlock 890 tactical puzzles/.test(txt)};};
 // LY35's own states: practice with Hints on, and Home as the app opens
 const OWN={states:{'practice-hints':async b=>{await D.states['practice-m0'](b);await b.settle(500);await D.tapBtn(b,/^Hints$/,500);},'home':async b=>{await b.home();}}};
+// a tap in the middle of the note's bubble, which used to open the sheet
+const tapNote=async b=>{const q=await b.page.evaluate(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>/^(Note on|Lesson note)/.test(e.getAttribute('aria-label')||''));if(!d)return null;const r=d.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});if(!q)return false;await b.page.mouse.click(q.x,q.y);await b.settle(500);return true;};
 L.run(async()=>{
   for(const geo of GEOS){const P0=geo+' ';let b;const ERRS=[];
     const step=async(label,M,st,fn)=>{let r=null,err=null;try{b=await L.launch({geo,name:'g410-'+geo});await b.open();await M.states[st](b);await b.settle(900);r=await b.page.evaluate(fn);ERRS.push(...b.errs);}catch(e){err=String(e).slice(0,160);}return {r,err};};
@@ -53,6 +61,9 @@ L.run(async()=>{
       L.say(!!d.r&&d.r.board,P0+'TC-LY28d PRECONDITION the lesson ('+st+') is up with its board'+(d.err?' ('+d.err+')':''),d.r);
       const want=SIDE(geo)?1:0;L.say(!!d.r&&d.r.plans.t===want&&d.r.plans.f===want,P0+'TC-LY28d '+st+': '+(d.r&&d.r.plans.t)+' plan text(s) and '+(d.r&&d.r.plans.f)+' fold button(s), expected '+want+' ('+(want?'the column\'s own fold only':'none upright')+'), never a second placement',d.r&&d.r.plans);
       L.say(!!d.r&&d.r.note===1&&d.r.more===0,P0+'TC-LY35a '+st+': the note is open in its bubble ('+(d.r&&d.r.note)+') and nothing on the screen reads "more \u25be" ('+(d.r&&d.r.more)+')',d.r&&{note:d.r.note,more:d.r.more});
+      L.say(!!d.r&&d.r.dots===1,P0+'TC-LY35d '+st+': one foot, with one "More for this lesson" ('+(d.r&&d.r.dots)+')',d.r&&d.r.dots);
+      {let t=null,k=false;if(d.r)try{k=await tapNote(b);t=await b.page.evaluate(READ);}catch(e){L.note(P0+st+' the tap on the note: '+String(e).slice(0,140));}
+        L.say(k&&!!t&&t.note===1&&t.closes===0,P0+'TC-LY35c '+st+': the note is tapped and stays in its bubble ('+(t&&t.note)+'), no sheet with a Close over the screen ('+(t&&t.closes)+')',t&&{note:t.note,closes:t.closes});}
       if(SIDE(geo))L.say(!!d.r&&d.r.houses.length===0,P0+'TC-LY35b '+st+': no house on a sideways lesson ('+((d.r&&d.r.houses.join(' '))||'none')+')',d.r&&d.r.houses);await b.close();}
     {const h=await step('h',OWN,'practice-hints',READ);
       L.say(!!h.r&&h.r.board&&h.r.note===1&&h.r.more===0,P0+'TC-LY35a practice with Hints on: the note is open in its bubble ('+(h.r&&h.r.note)+') and nothing on the screen reads "more \u25be" ('+(h.r&&h.r.more)+')'+(h.err?' ('+h.err+')':''),h.r&&{note:h.r.note,more:h.r.more});await b.close();}

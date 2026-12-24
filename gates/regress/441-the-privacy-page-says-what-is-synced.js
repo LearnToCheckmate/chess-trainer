@@ -16,8 +16,11 @@
 //  THE APP ITSELF, signed in on a recording stand-in for the cloud (no live service is ever called):
 //  (g) what it really sends to the account is all on the page, and the linked usernames are among it;
 //  (h) the Sign out sheet says the usernames he linked or follows and his coach games stay in the account, and that only imported games and game reviews are on this
-//      device; (i) its words are whole, on screen and 12px or more, its three sentences start on one left edge, and both its buttons can be reached, at his phone, the small
+//      device; (i) its words are whole, on screen and 12px or more, its four sentences start on one left edge, and both its buttons can be reached, at his phone, the small
 //      phone and sideways;
+//  BATCH 18 AC13 (jobs/signing-out-names-what-only-this-device-has-and-keeps-his-tactics-ticks-2026-12-23): TC-AC13a every name the app stores under is on one of the two lists or in the
+//      table below with what it is, so a new store cannot come in unseen; b the page says, in its list and under signing out, that his pasted games and the game in progress are only on the
+//      device; c with three pasted games and a game in progress the Sign out sheet names both before he taps. What it leaves out when there is nothing is gate 473's.
 //  (j) the page is readable there: no sideways scrolling, every line of the two lists painted, 12px or more; (k) zero app errors.
 // THE ENGINE BRANCH: nothing here asks an engine for anything; ct_pool '3' keeps the review pool off.
 // CT_PRIVACY and CT_INDEX name another copy of the page or of index.html (the controls). CT_G441_ONLY=lists runs (a)-(f) alone, with no browser window opened for the app.
@@ -31,8 +34,16 @@ const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 const WORDS={ct_learnprog:/lines you have learned/i,ct_train:/opening training/i,ct_lessonfin:/lessons you finished/i,ct_lastlesson:/last one you opened/i,ct_daily:/streaks/i,ct_daily3:/daily goals/i,ct_achv:/achievements/i,
   pz:/puzzles you solved/i,ct_pzshown:/were shown/i,ct_rating:/your rating/i,ct_rated:/online games are already counted/i,ct_elo:/computer's level/i,ct_bot:/opponent you chose/i,ct_gamestats:/game statistics: for each game you reviewed, its date, the two players' names/i,ct_gdepth:/review depth/i,
   ct_mymistakes:/saved mistakes/i,ct_mybrilliancies:/brilliant moves/i,ct_followbril:/brilliant moves of players you follow, with their usernames/i,ct_coachgames:/coach games, with their notes/i,ct_coachstyle:/its look/i,ct_coachtargets:/lessons you are aiming for/i,
-  ct_coachtier:/your tier/i,coachfree:/free looks you have used/i,ct_ccuser:/Chess\.com and Lichess usernames you linked/i,ct_liuser:/Chess\.com and Lichess usernames you linked/i,ct_accts:/accounts you follow/i,ct_acctmine:/are yours/i,ct_acctasked:/you said/i,
+  ct_coachtier:/your tier/i,coachfree:/free looks you have used/i,ct_ccuser:/Chess\.com and Lichess usernames you linked/i,ct_liuser:/Chess\.com and Lichess usernames you linked/i,ct_accts:/accounts you follow/i,ct_acctmine:/are yours/i,ct_acctasked:/you said/i,ct_tacsolved:/ticks in Tactics/i,
   handle:/Chess Trainer username, the @name/i,theme:/board colors/i,skin:/style/i,ct_pieceSet:/piece set/i,ct_depth:/board depth/i,ct_hideEval:/evaluation bar/i,ct_evalgraph:/graph/i,ct_sound:/sound/i,hintprefs:/hint preferences/i,games:/codes of your online games/i};
+// batch 18 AC13: what is kept on the device only, and what the page calls it
+const ONLYHERE={acctgames:/games you import/i,ct_pasted:/games you paste/i,ct_keptgame:/in the middle of/i,ct_evalcache:/game reviews/i,ct_anapart:/game reviews/i,ct_acctwait:/game reviews/i /* RV65: what reviews found in an account's games, until he says whose it is */,ct_askwhy:/questions you ask/i,ct_feedback_notes:/notes you type/i,ct_feedback:/thumbs/i};
+// and every other name the app stores under, with what it is: none of them is a thing the player made. A store that is in neither list and not here turns TC-AC13a red, until someone has
+// said what it is - pasted games and the game in progress came in on batch 18 and the page did not know them
+const OTHER={'once done':'ct_acctask_swept ct_acctgames_migrated ct_bril_reset_v1 ct_evalmig361 ct_evalmig550 ct_libmig549 ct_libmig550 ct_regrade550 ct_demodone ct_welcome ct_streak_dismiss ct_coach_dismiss',
+  'how this device shows things':'ct_evalunder ct_graphsize ct_layoutgrid ct_revgrade ct_revlist ct_sideslot ct_safe','where he was':'ct_lessonplace ct_tacplace ct_lastlessonname ct_firstlesson',
+  'the accounts and the backup, kept in order':'ct_acctask_pending ct_acctcap ct_acctforget ct_acctfresh ct_acctout ct_syncmeta ct_owner ct_srvjobs','looked up, not his':'ct_country',
+  'switches for tests and the preview':'ct_pool ct_engdet ct_book_table ct_bril_lib ct_bril_rule ct_celebrate_ms ct_errrow ct_galaside ct_galtap ct_galx ct_grades2 ct_live_review ct_missed_bril ct_pro ct_protest ct_probe_ ct_review_two ct_schold ct_scmax ct_scsteps ct_srvreview ct_vc_noring ct_vc_timeout_ms ct_walkfrom ct_walkn'};
 // sent along with the list and not a thing of the player's: the container itself, the time of the save, the change times that merge two devices, two older copies of the last lesson
 const INNER=new Set(['ctProgress','updatedAt','ct_syncmeta','ct_lastlesson549','ct_lastlesson550']);
 const topKeys=(s,i)=>{ // the top-level property names of the object literal that opens at s[i]
@@ -60,7 +71,9 @@ const STUB=(cfg)=>{const me={uid:'u-ac6',name:'Test Player',email:'test.player@e
     signIn(){return Promise.reject(new Error('closed'));},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},friendsWatch(){return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
-const STORE={ct_pool:'3',ct_ccuser:'test_player_cc',ct_liuser:'test_player_li',ct_coachfree:'1',ct_sound:'0',ct_pieceSet:'classic',ct_coachtargets:['Italian Game'],ct_gdepth:{x:1}};
+const STORE={ct_pool:'3',ct_ccuser:'test_player_cc',ct_liuser:'test_player_li',ct_coachfree:'1',ct_sound:'0',ct_pieceSet:'classic',ct_coachtargets:['Italian Game'],ct_gdepth:{x:1},
+  ct_pasted:[1,2,3].map(i=>({src:'pg',id:'g441-'+i,pgn:'[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 '+(i>1?'3. Bc4 ':'')+(i>2?'Bc5 ':'')+'1-0',white:'Ann',black:'Bob',res:'1-0',day:'2026.12.0'+i,at:1791000000000+i,mv:'e4 e5 Nf3 Nc6'+(i>1?' Bc4':'')+(i>2?' Bc5':'')})),
+  ct_keptgame:{v:1,id:'g441',at:1791000000000,opp:'computer',pc:'w',elo:900,bot:'rosa',tc:null,clk:null,start:null,began:true,mv:['e2e4','e7e5'],fen:'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 1'}};
 const CELLS=[{tag:'kunal761',geo:'kunal761',ins:null},{tag:'se',geo:'se',ins:null},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'}];
 const tapLeaf=async(b,re,wait)=>{const h=await b.page.evaluate(([s])=>{const re=new RegExp(s,'u');const norm=s=>(s||'').replace(/\s+/g,' ').trim();const el=[...document.querySelectorAll('button')].filter(x=>(re.test(norm(x.innerText))||re.test(x.title||''))&&x.getBoundingClientRect().width>1).sort((p,q)=>{const z=e=>{let v=0;for(let n=e;n;n=n.parentElement){const c=getComputedStyle(n);if(c.position==='fixed'||c.position==='absolute')v=Math.max(v,parseInt(c.zIndex)||0);}return v;};return z(q)-z(p);})[0];if(!el)return null;el.scrollIntoView({block:'nearest'});const q=el.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};},[re]);
   if(!h)return false;await b.page.mouse.click(h.x,h.y);await b.settle(wait||500);return true;};
@@ -81,6 +94,10 @@ L.run(async()=>{
   L.say(pk.length>0&&wordless.length===0,'TC-AC6d each line of the page says in words what it covers ('+(wordless.length?wordless.join('; '):pk.length+' names, '+P.synced.length+' lines')+')',wordless);
   const dk=P.device.flatMap(i=>i.keys);const dBad=dk.filter(k=>A.all.includes(k)||A.src.indexOf(k)<0),dNames=P.device.filter(i=>/username/i.test(i.x)).length;
   L.say(dk.includes('acctgames')&&dk.includes('ct_evalcache')&&dBad.length===0&&dNames===0&&P.device.some(i=>/games you import/i.test(i.x))&&P.device.some(i=>/game reviews/i.test(i.x)),'TC-AC6e what the page says stays on the device is in the app and is not synced ('+dk.join(' ')+'; wrong: '+(dBad.join(', ')||'none')+'), and usernames are not among it',{dk,dBad,dNames});
+  const known=new Set([...pk,...dk,...pk.map(k=>'ct_'+k),...dk.map(k=>'ct_'+k),...INNER,...Object.values(OTHER).join(' ').split(' ')]),mine=[...new Set((A.src.match(/["'`]ct_[A-Za-z0-9_]+["'`]/g)||[]).map(x=>x.slice(1,-1)))],unnamed=mine.filter(k=>!known.has(k));
+  L.say(mine.length>=60&&unnamed.length===0,'TC-AC13a everything the app stores on the phone is on one of the page\'s two lists or is known to be nothing of his ('+mine.length+' names; not accounted for: '+(unnamed.join(', ')||'none')+')',unnamed);
+  const dumb=[];for(const i of P.device)for(const k of i.keys)if(!ONLYHERE[k]||!ONLYHERE[k].test(i.x))dumb.push(k+' in "'+i.x.slice(0,60)+'"');
+  L.say(dk.includes('ct_pasted')&&dk.includes('ct_keptgame')&&dumb.length===0&&/games you pasted and the game you are in the middle of are only on the device/i.test(P.text),'TC-AC13b the page says his pasted games and the game in progress are only on the device, in its list and under signing out ('+(dumb.join('; ')||dk.length+' names, each in words')+')',dumb);
   const S=stores();const src=fs.readFileSync(path.join(ROOT,'chess.jsx'),'utf8');const sw=re=>{const m=src.match(re);return m?m[1]:null;};const SW={feedback:sw(/const FB_CLOUD_SEND\s*=\s*(true|false)/),reviewJobs:sw(/const SRV_REVIEW_DEFAULT\s*=\s*(true|false)/),pushTokens:sw(/const SRV_REVIEW_DEFAULT\s*=\s*(true|false)/)};
   const NOTHIS={users:'the synced list itself',_warm:'a start-up read, holds nothing',products:'the public price list',ownerGrants:'written in the Firebase console only'};
   const unsaid=Object.keys(S).filter(n=>!P.stores.includes(n)&&!NOTHIS[n]&&SW[n]!=='false');
@@ -96,8 +113,9 @@ L.run(async()=>{
     L.say(t1&&t2&&/Chess\.com and Lichess names you linked or follow/.test(keep)&&/coach games and their notes/.test(keep)&&/ratings/.test(keep)&&/imported games/.test(dev)&&/game reviews/.test(dev)&&dev.indexOf('linked')<0&&dev.indexOf('username')<0,'TC-AC6h '+T+'the Sign out sheet says what stays in the account and what is only on this device ("'+(keep||w).slice(0,150)+'" / "'+dev.slice(0,110)+'")',{t1,t2,w});
     const bad=(c?c.parts:[]).filter(p=>!p.onTop||p.cut||p.fs<12||p.l<ins[2]-0.5||p.r>c.vw-ins[3]+0.5||p.b>c.vh-ins[1]+0.5||p.t<ins[0]-0.5);
     L.say(!!c&&c.parts.length>=4&&bad.length===0&&c.btns.length===2&&c.btns.every(x=>x.onTop&&x.b<=c.vh-ins[1]+0.5),'TC-AC6i '+T+'its words are whole and readable and both buttons can be reached ('+(c?c.parts.length+' lines, '+c.btns.map(x=>x.x).join(' and '):'no sheet')+(bad.length?'; not whole: '+bad.map(p=>'"'+p.x.slice(0,40)+'"').join(', '):'')+')',{bad,btns:c&&c.btns});
-    const edge=(c?c.parts:[]).filter(p=>/^(Remove my data|Stays in your account:|Only on this device:)/.test(p.x)).map(p=>p.l);
-    L.say(edge.length===3&&Math.max(...edge)-Math.min(...edge)<=1,'TC-AC6i '+T+'its three sentences start on one left edge ('+edge.join(', ')+')',edge);
+    const gone=w.indexOf('Only here, and gone for good if removed:');L.say(gone>iD&&iD>0&&/gone for good if removed: your 3 pasted games and your game in progress\./.test(w)&&(w.indexOf('Sign out Cancel')<0||gone<w.indexOf('Sign out Cancel')),'TC-AC13c '+T+'and it names, before he taps, what nothing brings back ("'+(gone>=0?w.slice(gone,gone+110):'not said')+'")',{w});
+    const edge=(c?c.parts:[]).filter(p=>/^(Remove my data|Stays in your account:|Only on this device:|Only here, and gone)/.test(p.x)).map(p=>p.l);
+    L.say(edge.length===4&&Math.max(...edge)-Math.min(...edge)<=1,'TC-AC6i '+T+'its four sentences start on one left edge ('+edge.join(', ')+')',edge);
     L.say(b.errs.length===0,'TC-AC6k '+T+'zero app errors',b.errs.slice(0,3));
     const url=PAGE===path.join(ROOT,'privacy.html')?b.url+'privacy.html':'file://'+PAGE;await b.page.goto(url,{waitUntil:'load'});await b.settle(300);
     const pg=await b.page.evaluate(()=>{const li=[...document.querySelectorAll('ul[data-list] li')];const small=li.filter(e=>parseFloat(getComputedStyle(e).fontSize)<12).length;const out=li.filter(e=>{const q=e.getBoundingClientRect();return !(q.width>40&&q.height>10&&q.left>=-0.5&&q.right<=innerWidth+0.5);}).length;return {n:li.length,small,out,sw:document.documentElement.scrollWidth,vw:innerWidth};});

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 12836856..8a236da9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7592,3 +7592,3 @@ const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a
+    store that does not read, or a number past the end, opens the first. Pure. */
+-const TAC_PLACE='ct_tacplace';
++const TAC_PLACE='ct_tacspot';
+ const tacTicks=(a)=>[...new Set(a.filter(n=>Number.isInteger(n)))].sort((x,y)=>x-y);   // the ticks as they are kept: each once, in order

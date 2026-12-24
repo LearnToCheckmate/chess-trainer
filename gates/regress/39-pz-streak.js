@@ -78,8 +78,9 @@ const tapBtn=async(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[
 async function streakRoom(){
   for(const geo of ['kunal761','390','430','w360','se'])for(const [tier,streak] of [['Novice',4],['Grandmaster',12]]){const G=geoOf(geo),at=G.w+'x'+G.h;
     const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-room-'+geo+'-'+tier,store:{[PZKEY]:{solved:{},streak,best:streak+2,xp:40,online:0,onlineIds:{}},'chesstrainer.unlock.v1':'1'}});await b.open();
-    await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,new RegExp(tier+' \\d+/\\d+$'),900).catch(()=>{});const said=[];
+    await b.tile('Puzzles');await b.settle(600);let way='';await Z.tapBtn(b,new RegExp(tier+'\\s*\\d+/\\d+$') /* the rank's name and its count are two lines of its button */,900).catch(e=>{way=String(e.message||e).slice(0,90);});const said=[];
     for(const hint of [false,true]){if(hint){await tapBtn(b,/^\u{1F4A1} Hint$/u);await b.settle(700);}said.push({hint:hint?!!(await hintSays(b)):null,box:await countBox(b),room:await roomFor(b,streak)});}
+    L.say(!way&&said.every(x=>!!x.room&&!!x.box),at+': TC-PZ-STREAKROOM DENOMINATOR '+tier+' was opened from its place on the road and its puzzle\'s count box read, the hint down and up'+(way?': '+way:''),said.map(x=>x.box&&x.box.t));
     const R=said[0].room,shown=said.every(x=>x.box&&x.box.streak===streak),noRoom=!!R&&R.need>R.room;
     L.say(said.every(x=>!!x.room&&!x.room.cut&&new RegExp(tier).test(x.room.line))&&said[1].hint===true&&(shown||(noRoom&&said.every(x=>x.box&&x.box.streak===null))),
       at+': TC-PZ-STREAKROOM '+tier+' with '+streak+' in a row, the hint down and up: "'+(R?R.line:'no line')+'" - '+(shown?'the streak is there':noRoom?'no room for it: the tier and the streak need '+R.need+' and the box has '+R.room:'the streak is missing, and '+(R?R.need+' would fit in '+R.room:'the line was not read')),said);

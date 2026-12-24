@@ -1,7 +1,10 @@
 {
  "job": "progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23",
- "about": "batch 18 #557 B2, AC11 (found by seat B7): the app wraps the store's setItem so that a change is timed, sent to the account and warned about when the phone is full, and its mark for 'done' was a property on localStorage, which is an item in it - so from the second open of a profile on nothing was wrapped. The app is opened three times in one profile, signed in to a stand-in account, once in a new profile and once in one that holds the item the old builds left: no mark in the store; every stored value byte for byte as before the open and none given a time; a changed setting timed and in the account within 6 seconds; a mistake cleared from the drill and an account taken off the list gone from the account and still gone after the next open; another phone's changes keep that phone's time; a list emptied in one write is not a removal; a full store says so on the screen (TC-AC11a..l, gate 498). NOT covered: Safari on his phone; Firestore itself (the account is a stand-in, merged as Firestore merges).",
+ "about": "batch 18 #557 B2, AC11 (found by seat B7): the app wraps the store's setItem so that a change is timed, sent to the account and warned about when the phone is full, and its mark for 'done' was a property on localStorage, which is an item in it - so from the second open of a profile on nothing was wrapped. The app is opened three times in one profile, signed in to a stand-in account, once in a new profile and once in one that holds the item the old builds left: no mark in the store; every stored value byte for byte as before the open and none given a time; a changed setting timed and in the account within 6 seconds; a mistake cleared from the drill and an account taken off the list gone from the account and still gone after the next open; another phone's changes keep that phone's time; a list that could not be read at the start is not a removal and comes back (batch 18 AC12: until then any list emptied in one write); a full store says so on the screen (TC-AC11a..l, gate 498). NOT covered: Safari on his phone; Firestore itself (the account is a stand-in, merged as Firestore merges).",
  "gate": "gates/regress/498-progress-is-backed-up-after-every-open.js",
+ "env": {
+  "CT_G498_ONLY": "new,old"
+ },
  "checks": [
   "^TC-AC11[a-l] "
  ],
@@ -37,7 +40,16 @@
   {
    "name": "what-nobody-changed-counts-as-a-change",
    "patch": "breaks/498-what-nobody-changed-counts-as-a-change.diff",
-   "why": "opening the app rewrites a saved coach plan in another order, which gives it a new time; and a list emptied in one write is sent to the account as removals",
+   "why": "opening the app rewrites a saved coach plan in another order, which gives it a new time",
+   "mustFailIn": [
+    "a-new-profile",
+    "his-phone"
+   ]
+  },
+  {
+   "name": "what-could-not-be-read-stays-lost",
+   "patch": "breaks/498-what-could-not-be-read-stays-lost.diff",
+   "why": "a value or a list the start check set aside is not taken from the account, so his mistakes do not come back",
    "mustFailIn": [
     "a-new-profile",
     "his-phone"
