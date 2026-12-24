@@ -3630,9 +3630,9 @@ As a player who has just solved a puzzle, I read why it worked, and what the ide
 - The line names what I won: "Ne2 forks the king and the queen, Kh2 is the reply, and Nxc3 wins the queen.", with its price where it had one: "... wins the queen for the knight." Where it is more than one piece the line adds them up: "That wins a queen and a pawn for a bishop." (TC-PZ23c, TC-PZ23f)
 - When my pawn becomes a queen, it says so. (TC-PZ23d)
 - When nothing is won on the board yet, it says why the last move is good: "a4 leaves no way to stop the pawn." No line ends in "follows". (TC-PZ23b, TC-PZ23e, TC-PZ23g, TC-PZ23h, TC-PZ23i)
-- Under it stands the label with one plain line: "Pin: A piece cannot move away, because the king or a bigger piece stands behind it on the same line." The seven lines I had agreed to in the Brilliant library are the same here. (TC-PZ23j, TC-PZ23k, TC-PZ23p, TC-PZ23r)
+- Under it stands the label with one plain line: "Pin: A piece cannot leave, because the king or a bigger piece stands behind it." The seven lines I had agreed to in the Brilliant library are the same here. The fourteen puzzles written by hand explain their idea themselves. (TC-PZ23j, TC-PZ23k, TC-PZ23p, TC-PZ23r)
 - Before I have solved it, a tap on the label opens that line in the white bubble. It says what the word means and not which move it is, and the bubble never covers the board. (TC-PZ23j, TC-PZ23o)
-- Where one of the 13 tactics teaches the idea, "Learn more" opens its card, and Back brings me to my puzzle as I left it. (TC-PZ23l, TC-PZ23q)
+- Where one of the 13 tactics teaches the idea, a button there ("Learn about forks") opens its card, and after the solve a tap on the underlined name does. Back brings me to my puzzle as I left it. (TC-PZ23l, TC-PZ23q)
 - "Winning tactic" stands only where the board shows no better name: 74 of those 123 puzzles have a truer one, such as Passed pawn, Hanging piece or Extra attacker. "Quiet move" is "Calm move" here too, as in my mistakes. (TC-PZ23m)
 - The Daily puzzle and the online ones say what I won as well, where their moves show it. (TC-PZ23s)
 ### US-R393 The first puzzles I get are the simplest boards

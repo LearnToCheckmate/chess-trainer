@@ -18,14 +18,15 @@
 //           loses it; a mate by the engine's mate; and every piece named on a square stands there.
 //  TC-PZ23h and the engine agrees: each of those last boards is won for him by gates/fixtures/551-ends-of-solved-lines.json, a reading of that very board (a changed puzzle makes the reading stale: red).
 //  TC-PZ23i the audit's own examples, with the words they have now.
-//  TC-PZ23j EVERY LABEL HAS ITS LINE: of the 890 puzzles, the 13 tactics and the 20 Lichess themes the app names; one sentence or two, 130 letters at most, no square and no move in it.
+//  TC-PZ23j EVERY LABEL HAS ITS LINE: of the 890 puzzles, the 13 tactics and the 20 Lichess themes the app names; with its name no longer than two lines of the bubble (96 letters), but for the lines he
+//           approved and the names of the opening traps; no square and no move in it.
 //  TC-PZ23k the lines he approved in the Brilliant library are those lines, word for word.
 //  TC-PZ23l the way to Tactics: a label has it exactly where one of the 13 cards teaches the idea, and it leads to that card; in a practice set it has none.
 //  TC-PZ23m "WINNING TACTIC" GETS A TRUER LABEL: 74 of the 123, each shown on the board by this gate's rule for it; 49 are left.
 //  Block 'screen' (the bundle under test, CT_APP), at his phone, 320x568 and sideways:
 //  TC-PZ23o a tap on the label opens its line in the white bubble, over no square of the board, which keeps its place; the label's tap area is 44; the close puts it away.
-//  TC-PZ23p after the solve the line stands under the solved line, in the same bubble, and all of it can be read.
-//  TC-PZ23q "Learn more" opens Tactics at that card; its arrow, and the browser's Back, lead to the puzzle as he left it: the same board, the same words.
+//  TC-PZ23p after the solve the line stands under the solved line, in the same bubble, and all of it can be read. (Under the 14 explanations written by hand it does not: they say what the idea is.)
+//  TC-PZ23q the button "Learn about forks", and after the solve the underlined name, open Tactics at that card; its arrow, and the browser's Back, lead to the puzzle as he left it: the same board, the same words.
 //  TC-PZ23r at 320x568, where the card has no labels, the line under the solved line is there.
 //  Block 'daily': TC-PZ23s the Daily puzzle: its label has the tap, its solved line says what was won and keeps the Lichess rating.   TC-PZ23z zero app errors.
 // KNOW ITS LIMIT: the 60 lines a second reader checks are read by a person (claude/agents/pz23), not here. A Lichess puzzle whose gain comes after its last move keeps "Solved!" alone: nothing is claimed.
@@ -151,8 +152,9 @@ const APPROVED={'Fork':'fork','Back-rank mate':'back-rank','Deflection':'deflect
 const TEACH={'Fork':'Fork','Knight fork':'Fork','Pawn fork':'Pawn fork','Pin':'Pin','Skewer':'Skewer','Discovered check':'Discovered check','Back-rank mate':'Back-rank mate','Smothered mate':'Smothered mate','Double attack':'Double attack','Double check':'Double check','Hanging piece':'Hanging piece','Deflection':'Deflection','Decoy':'Decoy','Attraction':'Decoy','Discovered attack':'Discovered attack'};
 function labels(){const LB=E.PZ_LABEL||{},K=E.BRIL_KIND_MEANING||{};const themes=['mateIn1','mateIn2','mateIn3','mateIn4','mate','fork','pin','skewer','hangingPiece','discoveredAttack','doubleCheck','sacrifice','deflection','backRankMate','smotheredMate','promotion','endgame','advantage','crushing',''].map(t=>E._themeLabel(t?[t]:[]));
   const pack=[...new Set(PACK.map(p=>p.motif))],names=[...new Set(pack.concat(CARDS.map(c=>c.motif),themes))],none=names.filter(n=>!LB[n]);
-  const odd=Object.entries(LB).filter(([n,s])=>typeof s!=='string'||s.length>130||!/^[A-Z].*[.]$/.test(s)||/\b[a-h][1-8]\b/.test(s.replace(/f2 and f7/,''))||/\b[KQRBN]x?[a-h][1-8]/.test(s)||/ - |\u2014/.test(s)).map(([n,s])=>n+': "'+s+'"');
-  L.say(names.length>=50&&pack.length>=40&&themes.every(Boolean)&&!none.length&&!odd.length,'TC-PZ23j every label has its line: '+names.length+' names ('+pack.length+' on the 890 puzzles, the 13 tactics, '+new Set(themes).size+' the app gives Lichess puzzles), each a plain sentence of 130 letters at most with no square and no move in it'+(none.length?'; WITHOUT ONE: '+none.join(', '):'')+few(odd),{none,odd});
+  const long=(n,s)=>(n+': '+s).length>(APPROVED[n]||/^Opening trap/.test(n)||n==='Discovered check'?130:96);
+  const odd=Object.entries(LB).filter(([n,s])=>typeof s!=='string'||long(n,s)||!/^[A-Z].*[.]$/.test(s)||/\b[a-h][1-8]\b/.test(s.replace(/f2 and f7/,''))||/\b[KQRBN]x?[a-h][1-8]/.test(s)||/ - |\u2014/.test(s)).map(([n,s])=>n+': "'+s+'"');
+  L.say(names.length>=50&&pack.length>=40&&themes.every(Boolean)&&!none.length&&!odd.length,'TC-PZ23j every label has its line: '+names.length+' names ('+pack.length+' on the 890 puzzles, the 13 tactics, '+new Set(themes).size+' the app gives Lichess puzzles), each a plain line that stands with its name on two lines of the bubble, with no square and no move in it'+(none.length?'; WITHOUT ONE: '+none.join(', '):'')+few(odd),{none,odd});
   const ap=Object.entries(APPROVED).filter(([n,k])=>!K[k]||LB[n]!==K[k]).map(x=>x[0]);L.say(Object.keys(APPROVED).length===7&&!ap.length,'TC-PZ23k the seven lines he approved in the Brilliant library stand word for word: '+Object.keys(APPROVED).join(', ')+few(ap),ap);
   const cards=CARDS.map(c=>c.motif),tac=(n)=>{const c=LB[n]?E.pzLabelOf({motif:n}):null;return c&&c.tac>=0?cards[c.tac]:null;},wrong=names.filter(n=>tac(n)!==(TEACH[n]||null)).map(n=>n+' goes to '+tac(n)+', not '+(TEACH[n]||'nowhere')),inSet=E.pzLabelOf({motif:'Fork',set:{t:0,i:0}}),drill=E.pzLabelOf({motif:'Fork',mine:true});
   L.say(cards.length===13&&!wrong.length&&!!inSet&&inSet.tac===-1&&drill===null,'TC-PZ23l the way to Tactics stands on '+names.filter(n=>tac(n)).length+' labels, each to the card that teaches it; a practice set shows the line without it, and a drill card has no label line'+few(wrong),{wrong,inSet,drill});
@@ -186,7 +188,7 @@ function truer(){const by=Object.fromEntries(PACK.map(p=>[p.id,p])),off=[];let n
 
 // ── the screen: a Fork of the first rank (g7: Ne2+, Kh2, Nxc3), by the count's own number box, its label, the way to Tactics and back, and its solve ──
 const INS='0,21,47,47',GEOS=[{k:'kunal761',geo:'kunal761',chips:true},{k:'se',geo:'se'},{k:'side',geo:'w812h375',ins:INS,side:true,chips:true}].filter(g=>!process.env.CT_G551_GEOS||process.env.CT_G551_GEOS.split(',').includes(g.k));
-const esc=(t)=>String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),PID='g7',MORE='Learn more \u203a',GO='Learn more about forks in Tactics';
+const esc=(t)=>String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),PID='g7',GO='Learn about forks',GO2='Fork: learn about forks';
 /* the label on the task card: found by its words (the button, or the plain chip, whose text is the label), its box, and whether a finger 21 above and 21 under its middle still meets it */
 const CHIP=(t)=>{const e=[...document.querySelectorAll('button,span')].find(x=>(x.textContent||'').trim()===t&&!x.closest('[role=dialog]')&&x.getBoundingClientRect().width>1);if(!e)return null;const q=e.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,on=(a,b)=>{const h=document.elementFromPoint(a,b);return !!h&&(h===e||e.contains(h));};
   return {tag:e.tagName,name:e.getAttribute('aria-label'),w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10,x,y,mid:on(x,y),up:on(x,y-21),down:on(x,y+21),left:on(x-Math.max(21,q.width/2-1),y),right:on(x+Math.max(21,q.width/2-1),y)};};
@@ -204,17 +206,17 @@ async function screen(){const Z=require('../drive/puzzles');const {READ,same,pt,
           q=await b.page.evaluate(PRESS,GO);if(q){await b.page.mouse.click(q.x,q.y);await b.settle(900);r.t2=await motif(b);await b.page.goBack().catch(()=>{});await b.settle(900);r.b2=await rd(b,'^Fork: ');r.f2=await fenOf(b);}}
         await tapClose(b,await rd(b,'^Fork: '));await b.settle(300);}
       const w=T.walk(E,p),at=(q)=>T.sq(q);for(let k=0;k<w.length;k++){await b.move(at(w[k].from),at(w[k].to),0);if(k<w.length-1)await b.settle(1300);}await until(b,'\u{1F389} ',5000);await b.settle(1500);r.sol=await rd(b,'^\u{1F389} ');await b.shot('557-pz23-solved-'+G.k);r.f3=await fenOf(b);
-      const q=await b.page.evaluate(PRESS,GO);r.press2=q;if(q){await b.page.mouse.click(q.x,q.y);await b.settle(900);r.t3=await motif(b);await tapName(b,'Back');await b.settle(900);r.b3=await rd(b,'^\u{1F389} ');r.f4=await fenOf(b);}
+      const q=await b.page.evaluate(PRESS,GO2);r.press2=q;if(q){await b.page.mouse.click(q.x,q.y);await b.settle(900);r.t3=await motif(b);await tapName(b,'Back');await b.settle(900);r.b3=await rd(b,'^\u{1F389} ');r.f4=await fenOf(b);}
     }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
     const c=r.chip,T44=(q)=>!!q&&q.mid&&q.tall>=43;
     if(G.chips){
       L.say(!err&&!!c&&c.tag==='BUTTON'&&/^Fork/.test(c.name||'')&&c.mid&&c.up&&c.down&&c.left&&c.right,P+'TC-PZ23o the label "Fork" on the task card is a button, drawn '+(c?c.w+'x'+c.h:'NOT THERE')+', and a finger 21 above or under its middle still meets it ('+(c?[c.up,c.down,c.left,c.right].join(' '):'-')+')'+(err?' ('+err+')':''),c);
-      if(r.lab&&r.lab.bub)bubble(P,'the label\'s line',r.lab,r.m0,null,Object.assign({},G,{need:NEED}),new RegExp('^'+esc(say)+' ?'+esc(MORE)+'$'),'TC-PZ23o-');else L.say(false,P+'TC-PZ23o a tap on the label opens its line in the white bubble (NO BUBBLE)',null);
+      if(r.lab&&r.lab.bub)bubble(P,'the label\'s line',r.lab,r.m0,null,Object.assign({},G,{need:NEED}),new RegExp('^'+esc(say)+' ?'+GO+' ?\u203a$'),'TC-PZ23o-');else L.say(false,P+'TC-PZ23o a tap on the label opens its line in the white bubble (NO BUBBLE)',null);
       closed(P,'the label\'s line',r.shut,r.m0,'TC-PZ23o-');
       L.say(T44(r.press)&&/^Motif 1 of 13/.test(r.t1||'')&&!!r.b1&&!!r.b1.bub&&r.b1.bub.text.startsWith(say)&&r.f1===r.f0&&!!r.f0&&same(r.b1.board,r.m0.board),P+'TC-PZ23q "'+(r.press&&r.press.txt)+'" ('+(r.press?r.press.tall+' tall for a finger':'NOT THERE')+') opens Tactics at "'+r.t1+'", and its arrow leads back to the puzzle: the same men, the board where it was, the same words ("'+String(r.b1&&r.b1.bub&&r.b1.bub.text).slice(0,40)+'")',{press:r.press,t1:r.t1});
       L.say(/^Motif 1 of 13/.test(r.t2||'')&&!!r.b2&&!!r.b2.bub&&r.b2.bub.text.startsWith(say)&&r.f2===r.f0&&!!r.f0,P+'TC-PZ23q and so does the browser\'s Back ("'+String(r.b2&&r.b2.bub&&r.b2.bub.text).slice(0,40)+'")',{t2:r.t2});
     }else L.say(!err&&!c,P+'TC-PZ23r the card of a short phone has no labels, as before'+(err?' ('+err+')':''),c);
-    const u=r.sol&&r.sol.bub;L.say(!!u&&u.text.startsWith('\u{1F389} Solved! '+won)&&u.text.replace(/\s+/g,' ').endsWith(say+' '+MORE)&&u.on.length===0&&!u.overBoard&&!!u.ends&&u.ends.all&&same(r.sol.board,r.m0.board),P+(G.chips?'TC-PZ23p':'TC-PZ23r')+' after the solve the bubble says what he won and under it what the label means, all of it can be read, over no square of the board: "'+(u?u.text:'NO BUBBLE')+'"',u&&{on:u.on,ends:u.ends,box:u.box});
+    const u=r.sol&&r.sol.bub;L.say(!!u&&u.text.startsWith('\u{1F389} Solved! '+won)&&u.text.replace(/\s+/g,' ').endsWith(say)&&u.on.length===0&&!u.overBoard&&!!u.ends&&u.ends.all&&same(r.sol.board,r.m0.board),P+(G.chips?'TC-PZ23p':'TC-PZ23r')+' after the solve the bubble says what he won and under it what the label means, all of it can be read, over no square of the board: "'+(u?u.text:'NO BUBBLE')+'"',u&&{on:u.on,ends:u.ends,box:u.box});
     L.say(T44(r.press2)&&/^Motif 1 of 13/.test(r.t3||'')&&!!r.b3&&!!r.b3.bub&&!!u&&r.b3.bub.text===u.text&&r.f4===r.f3&&!!r.f3,P+'TC-PZ23q from the solved line too ('+(r.press2?r.press2.tall+' tall for a finger':'NOT THERE')+'): Tactics at "'+r.t3+'", and back to the solved puzzle with its words',{press:r.press2});
     L.say(b.errs.length===0,P+'TC-PZ23z zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}}
 
