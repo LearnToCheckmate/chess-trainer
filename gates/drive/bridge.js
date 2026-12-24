@@ -28,6 +28,8 @@
 // THE RULES ARE THE GATE'S TO GIVE [ON10]: store(seed, {rules: (op, path, cur, next, who, docs) => true|false}) is asked before every write
 // ('create', 'update', 'delete'; in a transaction every write is asked first and nothing lands unless all pass) and before the read of one
 // document ('get', cur null when it is not there); a false is refused 'permission-denied', as the service refuses. A query is not asked.
+// A DELETE of a document that is not there is asked too, with cur null (the rules' own `resource` is null then), so a rule that reads the
+// document refuses it: two phones that delete the same document are one delete and one refusal.
 // With no rules given everything is allowed. Two writes of one new document made in the same moment are a create and then an UPDATE.
 // WHAT THIS IS NOT: firestore.rules itself is not run (a gate writes the part it needs as a function, and the emulator is not on this
 // machine), a transaction never has to be retried (one thread), and the times are not the SDK's (a refusal comes at once; give
@@ -48,7 +50,7 @@ function store(seed,opt){const docs=new Map(Object.entries(clone(seed||{}))),log
       if((q.wh||[]).every(w=>w.op==='=='?v[w.f]===w.v:w.op==='in'?(Array.isArray(w.v)&&w.v.indexOf(v[w.f])>=0):w.op==='array-contains'?(Array.isArray(v[w.f])&&v[w.f].indexOf(w.v)>=0):false))out.push(p);}return out.sort();};
   // one commit: every write is prepared first and nothing is applied unless all can be, as a transaction (or a lone write) is
   const commit=(who,ops,tx)=>{const plan=[];for(const o of ops){const cur=docs.has(o.path)?docs.get(o.path):null;
-      if(o.k==='delete'){if(cur){allow('delete',o.path,cur,null,who);plan.push({op:'delete',path:o.path});}}
+      if(o.k==='delete'){allow('delete',o.path,cur,null,who);if(cur)plan.push({op:'delete',path:o.path});}
       else if(o.k==='update'){if(!cur)throw fail('not-found','No document to update: '+o.path);const nx=merged(cur,o.data,true);allow('update',o.path,cur,nx,who);plan.push({op:'update',path:o.path,data:nx});}
       else{const nx=merged(cur,o.data,!!o.merge);allow(cur?'update':'create',o.path,cur,nx,who);plan.push({op:cur?'update':'create',path:o.path,data:nx});}}
     for(const w of plan){if(w.op==='delete')docs.delete(w.path);else docs.set(w.path,w.data);log.push({who,op:w.op,path:w.path,tx:tx||null});}

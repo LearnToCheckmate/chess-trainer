@@ -3,7 +3,7 @@
 // R19); what the bridge writes and what the app says do not depend on the screen.
 // THE ENGINE BRANCH: no line here asks an engine for anything; no launch names ct_pool.
 // gates/regress/598-two-friends-who-both-tap-accept-are-friends-once.js - TWO FRIENDS WHO BOTH TAP ACCEPT ARE FRIENDS ONCE, AND A REQUEST IS
-// NEVER SENT TWICE. US-R414 / TC-ON10a..p (block n: a to m; block a: n to p).
+// NEVER SENT TWICE. US-R414 / TC-ON10a..t (block n: a to m and q to t; block a: n to p).
 //
 // WHY [batch 18 ON10; jobs/two-friends-who-both-tap-accept-are-friends-once-2026-12-23; the final read's finding ACCOUNT3-3, tried by the reader
 // with the bridge's own code on a store in memory, and B1's reading while building ON9]. Two players who typed each other's username and tapped
@@ -22,6 +22,10 @@
 //  5 The three checks of a request, and an Accept's look at his friendships, REFUSE an answer the SDK marks as from its memory (ON9's _fromMem).
 //  6 A list that already holds a friend twice shows him once (the document with the smaller name), Remove takes every document of the pair, and
 //    the next Accept, Add or Remove leaves each pair one document - the same one on both phones, so two phones tidying at once keep one.
+//  7 A request that the old Accept left between two friends is not shown, and Remove takes it with the friendship: it would come up on the other's
+//    phone as soon as the friendship is gone. Decline takes every request of that sender, for the sheet shows one row for them.
+//  8 Names that can be worked out can be taken: a third player who writes his own request under the pair's name does not stand between the two -
+//    the bridge then writes a document with a new name, as it always did.
 //
 // HOW, AND ITS LIMITS. Block n is index.html's own two scripts in Node on gates/drive/bridge.js (ON9's driver), two or three phones on one store.
 // The store asks RULES below before every write and every read of one document: the friendReqs and friends blocks of firestore.rules, written
@@ -38,7 +42,8 @@
 //     TC-ON10b THE READER'S CASE: two requests that crossed stand in the store and each phone shows the other's. One taps Accept, then the other
 //              taps Accept on the request his screen still showed - in either order: each has the other ONCE, the pair has one document, no
 //              request is left in either direction;
-//     TC-ON10c both tap Accept in the same moment: the same, and neither is shown an error;
+//     TC-ON10c both tap Accept in the same moment: the same, and neither is shown an error; and Kunal's own two phones tap Accept in the same
+//              moment on Peter's one request: the same;
 //     TC-ON10d an Add for a player whose request is waiting accepts it: friends once, no request left, no second request was ever written, and
 //              the call says so ({accepted:true, name});
 //     TC-ON10e both tap Add in the same moment (two requests cross, which no phone can prevent): after ONE Accept, by either, each has the other
@@ -55,7 +60,12 @@
 //     TC-ON10m DENOMINATOR the rules were asked and refused something in this run (the second of two crossing creates), so the stand-in's rules
 //              are not a function nobody calls;
 //     TC-ON10q the friendReqs and friends blocks of firestore.rules still say what RULES models (update false twice, the request named by the
-//              friendship, users == [reqDoc().from, me()]).
+//              friendship, users == [reqDoc().from, me()]);
+//     TC-ON10r the pair's names are held by a third player's documents: the request reaches Peter all the same, its Accept makes them friends once,
+//              and the third player's documents are untouched;
+//     TC-ON10s a request the old Accept left between two friends is not shown to Peter (DENOMINATOR it stands in the store), and when Kunal removes
+//              him neither phone shows a friend or a request, and no document is left between them;
+//     TC-ON10t Decline on a sender whose request stands there twice leaves none and makes no friendship.
 //  a  TC-ON10n DENOMINATOR the Friends sheet, signed in: a username typed and Add sends one request and says "Request sent to @peter_p. They
 //              need to accept it." when the bridge answers nothing;
 //     TC-ON10o when the bridge answers that it accepted his waiting request the sheet says "Peter had already asked you. You are now friends."
@@ -69,7 +79,7 @@ const fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G598_ONLY||'').split(',').filter(Boolean);const on=(k)=>!ONLY.length||ONLY.indexOf(k)>=0;
 const IDX=process.env.CT_INDEX?path.resolve(process.env.CT_INDEX):path.join(__dirname,'..','..','index.html');
 const RULES_FILE=process.env.CT_RULES?path.resolve(process.env.CT_RULES):path.join(__dirname,'..','..','firestore.rules');
-const KUNAL='uidKunal0000000000000000000A',PETER='uidPeter0000000000000000000B',ANNA='uidAnna00000000000000000000C';
+const KUNAL='uidKunal0000000000000000000A',PETER='uidPeter0000000000000000000B',ANNA='uidAnna00000000000000000000C',BORIS='uidBoris0000000000000000000D';
 const J=(x)=>JSON.stringify(x);
 // firestore.rules, lines 163 to 183 (friendReqs and friends), as a function: op, the path, the document as it is, as it would be, who asks, the store
 const only=(o,keys)=>Object.keys(o||{}).every(k=>keys.indexOf(k)>=0);
@@ -110,7 +120,10 @@ async function blockN(){
     const N=first==='K'?'Kunal, then Peter':'Peter, then Kunal';
     L.say(a1.no===undefined&&a2.no===undefined&&once(T)&&pair(T.S,KUNAL,PETER).length===1&&reqs(T.S,KUNAL,PETER).length===0,'TC-ON10b THE READER\'S CASE, Accept by '+N+': each has the other once, one document, no request left. '+state(T)+' (after the first Accept: '+mid+')',{a1,a2,docs:pair(T.S,KUNAL,PETER)});
     refusedByRules+=T.S.denied.length; }
-  // c: both tap Accept in the same moment
+  // c: both tap Accept in the same moment; and his own two phones do
+  { const T=await table(req('R2',PETER,'Peter',KUNAL,6),Object.assign({K2:{uid:KUNAL,name:'Kunal'}},KP));const s1=T.see.K.incoming[0],s2=T.see.K2.incoming[0];
+    const [a,b]=await Promise.all([ask(()=>T.K.C.friendAccept(s1)),ask(()=>T.K2.C.friendAccept(s2))]);await B.settle(16);
+    L.say(a.no===undefined&&b.no===undefined&&once(T)&&names(T.see.K2)==='Peter'&&pair(T.S,KUNAL,PETER).length===1&&reqs(T.S,KUNAL,PETER).length===0,'TC-ON10c Kunal\'s own two phones tap Accept in the same moment: neither is shown an error ('+said(a)+', '+said(b)+'). '+state(T)+'; his second phone: '+names(T.see.K2),{a,b,denied:T.S.denied}); }
   { const T=await table(Object.assign(req('R1',KUNAL,'Kunal',PETER,5),req('R2',PETER,'Peter',KUNAL,6)),KP);const sk=T.see.K.incoming[0],sp=T.see.P.incoming[0];
     const [a,b]=await Promise.all([ask(()=>T.K.C.friendAccept(sk)),ask(()=>T.P.C.friendAccept(sp))]);await B.settle(16);
     L.say(a.no===undefined&&b.no===undefined&&once(T)&&pair(T.S,KUNAL,PETER).length===1&&reqs(T.S,KUNAL,PETER).length===0,'TC-ON10c both tap Accept in the same moment: neither is shown an error (Kunal\'s '+said(a)+', Peter\'s '+said(b)+') and each has the other once. '+state(T)+'; the rules refused '+T.S.denied.map(x=>x.op+' '+x.path.split('/')[0]).join(', '),{a,b,denied:T.S.denied});
@@ -149,6 +162,18 @@ async function blockN(){
   { const T=await table(req('R1',PETER,'Peter',KUNAL,5),KP);const d=await ask(()=>T.K.C.friendDecline(T.see.K.incoming[0].id));await B.settle(12);const self=await ask(()=>T.K.C.friendRequest(KUNAL)),none=await ask(()=>T.K.C.friendRequest('  '));
     const p1=await ask(()=>T.K.C.friendRequest(PETER));await B.settle(12);const p2=await ask(()=>T.K.C.friendRequest(PETER));
     L.say(d.no===undefined&&pair(T.S,KUNAL,PETER).length===0&&self.no==='self'&&none.no==='empty'&&p1.no===undefined&&p2.no==='pending'&&reqs(T.S,KUNAL,PETER).length===1,'TC-ON10l (must still) Decline removed the request and made no friendship; an Add of himself: '+said(self)+', of nobody: '+said(none)+', of Peter: '+said(p1)+', and again: '+said(p2),{d,self,none,p1,p2}); }
+  // r: the pair's names are held by somebody else's documents
+  { const rn='friendReqs/'+KUNAL+'_'+PETER,fn='friends/'+KUNAL+'_'+PETER;const T=await table({[rn]:{from:ANNA,fromName:'Anna',to:BORIS,status:'pending',at:1},[fn]:{users:[ANNA,BORIS],names:{[ANNA]:'Anna',[BORIS]:'Boris'},at:1,req:'old'}},KP);const held=J([T.S.docs.get(rn),T.S.docs.get(fn)]);
+    const r=await ask(()=>T.K.C.friendRequest(PETER));await B.settle(16);const saw=asks(T.see.P),shown=T.see.P&&T.see.P.incoming[0];const a=shown?await ask(()=>T.P.C.friendAccept(shown)):{no:'no request to accept'};await B.settle(16);
+    L.say(r.no===undefined&&saw==='Kunal'&&a.no===undefined&&once(T)&&pair(T.S,KUNAL,PETER).length===1&&reqs(T.S,KUNAL,PETER).length===0&&J([T.S.docs.get(rn),T.S.docs.get(fn)])===held,'TC-ON10r with the pair\'s names held by Anna\'s documents the Add '+said(r)+', Peter sees the request of '+saw+' and his Accept '+said(a)+'. '+state(T)+'; Anna\'s two documents '+(J([T.S.docs.get(rn),T.S.docs.get(fn)])===held?'are as they were':'CHANGED'),{r,a}); }
+  // s: a request the old Accept left between two friends
+  { const T=await table(Object.assign(fship('auto1',PETER,'Peter',KUNAL,'Kunal',5),req('R1',KUNAL,'Kunal',PETER,4)),KP);const there=reqs(T.S,KUNAL,PETER).length,saw=asks(T.see.P);
+    L.say(there===1&&once(T)&&saw==='no request','TC-ON10s a request the old Accept left between two friends ('+there+' in the store, DENOMINATOR) is not shown to Peter: '+saw+'; his friends: '+names(T.see.P),T.see.P);
+    const row=T.see.K.friends[0];const r=row?await ask(()=>T.K.C.friendRemove(row.id)):{no:'no row'};await B.settle(16);
+    L.say(r.no===undefined&&names(T.see.K)==='nobody'&&names(T.see.P)==='nobody'&&asks(T.see.P)==='no request'&&asks(T.see.K)==='no request'&&pair(T.S,KUNAL,PETER).length===0&&reqs(T.S,KUNAL,PETER).length===0,'TC-ON10s ... and when Kunal removes him nothing is left between the two and no request comes up. '+state(T),r); }
+  // t: Decline on a sender whose request stands there twice
+  { const T=await table(Object.assign(req('auto1',PETER,'Peter',KUNAL,5),req('auto2',PETER,'Peter',KUNAL,6)),KP);const shown=T.see.K.incoming[0];const r=shown?await ask(()=>T.K.C.friendDecline(shown.id)):{no:'no request'};await B.settle(14);
+    L.say(!!shown&&r.no===undefined&&asks(T.see.K)==='no request'&&reqs(T.S,KUNAL,PETER).length===0&&pair(T.S,KUNAL,PETER).length===0,'TC-ON10t Decline on Peter, whose request stands there twice, leaves '+reqs(T.S,KUNAL,PETER).length+' and makes no friendship. '+state(T),r); }
   L.say(refusedByRules>=1,'TC-ON10m DENOMINATOR the rules were asked and refused a write in this run ('+refusedByRules+' refusal(s) counted in b, c and f: the second of two writes that crossed)',refusedByRules);
   // q: the rules text RULES models
   { let t='';try{t=fs.readFileSync(RULES_FILE,'utf8');}catch(e){}const blk=(name)=>{const i=t.indexOf('match /'+name+'/{id}');if(i<0)return '';const j=t.indexOf('\n    }',i);return j<0?'':t.slice(i,j);};const R=blk('friendReqs'),F=blk('friends');
