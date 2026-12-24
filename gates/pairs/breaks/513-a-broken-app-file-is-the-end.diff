@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index 60d28e48..6809c9eb 100644
+--- a/index.html
++++ b/index.html
+@@ -677,3 +677,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       window.addEventListener('error', function (e) {   // a script that does not load tells only its own element, so it is caught on the way there
+-        if (!e.target || !/\/app\.js$/.test(e.target.src || '')) return;
++        return;
+         broken = true;

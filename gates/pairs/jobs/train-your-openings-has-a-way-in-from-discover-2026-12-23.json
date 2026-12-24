@@ -1,0 +1,77 @@
+{
+ "job": "train-your-openings-has-a-way-in-from-discover-2026-12-23",
+ "about": "LS32 (#557, batch 18 B11; run question q27, answer A of 23 Dec 2026). Train your openings could only be reached from the coach page, and that page locks after three looks (question 255 B). One row at the top of the Openings in Discover opens it, drawn once a line of an opening or a gambit has been learned; until then the page is as it was. Gate 538: the page with nothing learned and with only an endgame learned, the row and its tap with an opening's and with a gambit's line learned, and the page's boxes with and without the row at 375x761, 320x568, 812x375 with his insets and 1280x800.",
+ "gate": "gates/regress/538-train-your-openings-from-discover.js",
+ "checks": [
+  "^TC-LS32-0[1-4] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "nothing learned",
+   "match": "^TC-LS32-01 375x761 nothing learned"
+  },
+  {
+   "name": "only an endgame learned",
+   "match": "^TC-LS32-01 375x761 only an endgame"
+  },
+  {
+   "name": "an opening learned",
+   "match": "^TC-LS32-02 375x761 the Italian Game"
+  },
+  {
+   "name": "a gambit's side line learned",
+   "match": "^TC-LS32-02 375x761 a side line"
+  },
+  {
+   "name": "his phone",
+   "match": "^TC-LS32-03 375x761 "
+  },
+  {
+   "name": "the small phone",
+   "match": "^TC-LS32-03 320x568 "
+  },
+  {
+   "name": "his phone sideways",
+   "match": "^TC-LS32-03 812x375 "
+  },
+  {
+   "name": "a computer window",
+   "match": "^TC-LS32-03 1280x800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "no-way-in-from-the-openings",
+   "patch": "breaks/538-no-way-in-from-the-openings.diff",
+   "why": "the tree before: the trainer can only be reached from the coach page",
+   "mustFailIn": [
+    "an opening learned",
+    "a gambit's side line learned",
+    "his phone",
+    "the small phone",
+    "his phone sideways",
+    "a computer window"
+   ]
+  },
+  {
+   "name": "the-row-is-there-with-nothing-learned",
+   "patch": "breaks/538-the-row-is-there-with-nothing-learned.diff",
+   "why": "a new player finds a row to a trainer that has nothing of his in it",
+   "mustFailIn": [
+    "nothing learned",
+    "only an endgame learned"
+   ]
+  },
+  {
+   "name": "the-row-stands-in-every-list",
+   "patch": "breaks/538-the-row-stands-in-every-list.diff",
+   "why": "the Gambits and the Endgames have the row too",
+   "mustFailIn": [
+    "an opening learned",
+    "a gambit's side line learned"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

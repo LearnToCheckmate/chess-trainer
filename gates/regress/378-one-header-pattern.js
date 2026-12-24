@@ -46,7 +46,7 @@ const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,playe
 const online=async(b)=>{await b.ctx.route(/lichess\.org\/api\/puzzle/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({game:{pgn:'e4 e5 Bc4 Nc6 Qh5 Nf6'},puzzle:{id:'g378a',initialPly:5,solution:['h5f7'],rating:900,themes:['mateIn1']}})}));
   await b.home();await b.tile('Puzzles');await b.settle(700);await Z.tapBtn(b,/Online puzzles/,1200);};
 const SCREENS=[
-  {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-1e4'](b)},
+  {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},
   {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},
   {k:'lesson',left:'back',title:/^Italian Game$/,go:b=>LS.states['demo-m1'](b)},
   {k:'puzzle',left:'back',title:/^Puzzles$/,go:b=>Z.states['train'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
@@ -137,7 +137,7 @@ L.run(async()=>{
     {k:'tactics',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b)},
     {k:'online',title:/^Online puzzles$/,go:b=>online(b)},   /* batch 18 PZ20 */
     {k:'lesson',go:b=>LS.states['demo-m1'](b)},
-    {k:'play',title:/^Play$/,go:b=>P.states['cpu-1e4'](b)},   /* (i) q3 answered: Home at the LEFT of the game's own top row */
+    {k:'play',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},   /* (i) q3 answered: Home at the LEFT of the game's own top row */
     {k:'home',go:b=>H.states['home'](b)}];
   const drillGo=async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});};
   const SWANT={w812h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375]},w667h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,327]}};
@@ -323,7 +323,7 @@ L.run(async()=>{
     const t1=await tap('MASTERY PLAN');await b.settle(500);const p=await planRead(b);
     L.say(t1&&!!p&&p.btns.some(x=>/^Run$/.test(x.n))&&p.btns.some(x=>/^Swap/.test(x.n))&&p.btns.some(x=>/Suggest lessons/.test(x.n)),tag+' DENOMINATOR the Mastery plan opens with a lesson on it: Run, the swap and Suggest lessons are drawn ('+(p?p.btns.map(x=>x.n).join(' | '):'none')+')',p);
     L.say(!!p&&p.btns.length>=4&&small(p).length===0,tag+' every button of the opened plan is at least 44 tall and 44 wide ('+(p?p.btns.map(x=>x.n.slice(0,16)+' '+x.w+'x'+x.h).join(' | '):'none')+')',p&&small(p));
-    L.say(!!p&&!!p.row&&p.row.h<=60&&p.cut.length===0,tag+' the lesson\'s row is no taller for it ('+(p&&p.row&&p.row.h)+', it was 51) and no word of the plan is cut ('+(p&&p.cut.join('; ')||'none')+')',p&&{row:p.row,cut:p.cut});
+    L.say(!!p&&!!p.row&&p.row.h<=(/ se /.test(tag)?72:60)&&p.cut.length===0,tag+' the lesson\'s row is no taller for it ('+(p&&p.row&&p.row.h)+', it was 51, and at 320 wide 71.6 since LY27 made the text larger: the name and "0/4 lines learned" take two lines each) and no word of the plan is cut ('+(p&&p.cut.join('; ')||'none')+')',p&&{row:p.row,cut:p.cut});
     const t2=await tap('Suggest lessons');await b.settle(500);const q=await planRead(b);
     L.say(t2&&!!q&&q.btns.some(x=>/Fill my empty slots/.test(x.n))&&q.btns.some(x=>/1\.e4 games/.test(x.n)),tag+' DENOMINATOR Suggest lessons opens the questions with their chips ('+(q?q.btns.length:0)+' buttons)',q&&q.btns.map(x=>x.n));
     L.say(!!q&&q.btns.length>=14&&small(q).length===0,tag+' and every button of the questions is at least 44 tall and 44 wide ('+(q?(small(q).join(' | ')||q.btns.length+' buttons, the smallest '+Math.min(...q.btns.map(x=>x.h))+' tall'):'none')+')',q&&small(q));

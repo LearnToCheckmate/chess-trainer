@@ -83,7 +83,7 @@ async function textRect(b,re){return b.page.evaluate((src)=>{const re=new RegExp
 // every scrolling box on screen: scrollHeight vs clientHeight
 async function scrollers(b){return b.page.evaluate(()=>{const r=[];for(const el of document.querySelectorAll('div')){const st=getComputedStyle(el);if((st.overflowY==='auto'||st.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+1){const rc=el.getBoundingClientRect();r.push({top:Math.round(rc.top),h:Math.round(rc.height),sh:el.scrollHeight,ch:el.clientHeight,pos:st.position,scrollTop:Math.round(el.scrollTop)});}}return r;});}
 async function inLesson(b){return b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-note"]'));}
-async function closeSheet(b){await b.page.mouse.click(8,8);await b.page.waitForTimeout(300);}
+async function closeSheet(b){await b.page.mouse.click(8,8);await b.page.waitForTimeout(450);}   // a person's pace: the lesson's X stands within 24 points of this tap, and since HM14 the app drops a second tap that near within 350 ms once the sheet is gone (at 300 the X was missed two times in five)
 
 // ---- navigation ----
 async function discover(b){await b.home();await b.tile('Discover');await b.settle(400);}

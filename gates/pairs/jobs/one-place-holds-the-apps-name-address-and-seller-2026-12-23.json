@@ -1,0 +1,40 @@
+{
+ "job": "one-place-holds-the-apps-name-address-and-seller-2026-12-23",
+ "about": "batch 18 #557 B3, WB1 (his question 217 of 19 Dec: the website, then the stores; question 219: the name is not picked yet): gate 516. Graded: app-settings.json and the marks that take its six values, the committed files up to date with it, the share picture's page, the bundle, nothing typed by hand; the marked gaps of the values still empty; and a trial of six other values built by gates/build.sh, on an iPad, a computer and his phone. NOT covered: the look of Home, the menu and the legal pages against the tree before (pictures compared once, pixel for pixel, claude/agents/shots/557-wb1-same-before-and-after.txt); the store projects, which are not here yet.",
+ "gate": "gates/regress/516-one-place-holds-the-apps-name.js",
+ "checks": [
+  "^TC-WB1"
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "the-marks", "match": "^TC-WB1[ab] " },
+  { "name": "up-to-date", "match": "^TC-WB1[cde] " },
+  { "name": "nothing-typed", "match": "^TC-WB1f the name" },
+  { "name": "nothing-typed-in-the-app", "match": "^TC-WB1f nor" },
+  { "name": "the-gaps-today", "match": "^TC-WB1g " },
+  { "name": "the-trial-is-built", "match": "^TC-WB1[hi] " },
+  { "name": "wide", "match": "^TC-WB1[jp] w" },
+  { "name": "phone", "match": "^TC-WB1([klmno] |p kunal761)" }
+ ],
+ "breaks": [
+  {
+   "name": "the-name-is-typed-by-hand-again",
+   "patch": "breaks/516-the-name-is-typed-by-hand-again.diff",
+   "why": "the app's name typed in the menu's Share row and in a sentence of the terms page, as it stood in both before the job",
+   "mustFailIn": ["nothing-typed", "nothing-typed-in-the-app", "the-trial-is-built", "phone"]
+  },
+  {
+   "name": "the-address-is-changed-and-nobody-builds",
+   "patch": "breaks/516-the-address-is-changed-and-nobody-builds.diff",
+   "why": "a new address in app-settings.json alone: the pages, the functions, the bundle and the share picture still say the old one, and nothing writes it into them",
+   "mustFailIn": ["up-to-date"]
+  },
+  {
+   "name": "the-build-leaves-the-files-as-they-were",
+   "patch": "breaks/516-the-build-leaves-the-files-as-they-were.diff",
+   "why": "gates/build.sh no longer writes the settings into the files, so changing the six values and building changes nothing",
+   "mustFailIn": ["the-trial-is-built", "wide", "phone"]
+  }
+ ],
+ "timeoutSec": 900
+}
