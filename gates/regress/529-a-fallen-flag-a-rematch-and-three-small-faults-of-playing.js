@@ -21,7 +21,8 @@
 // NOT COVERED: two real phones, a multi-day game's claim (gate 449), real touch.
 // CONTROLS: gates/pairs/jobs/five-small-faults-of-playing-online-and-from-a-lesson-2026-12-23.json.
 // CONTROL-RECORD: c33d8904 2026-12-24 total=4 red=1 scope=env:CT_G529_ARMS=unit how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/five-small-faults-of-playing-online-and-from-a-lesson-2026-12-23.json, break added-seconds-first-and-a-rematch-is-the-same-game: with added seconds the flag is not read before the move, so the late move is played; and a rematch is counted under the first game's id, so it never counts - red: TC-PL15a; the code as it stands 4 of 4 in the same scope
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const P=require('../drive/play');
 const K=require('../drive/kept');
 const D=require('../drive/lesson');
@@ -77,7 +78,7 @@ const wrote=(b)=>b.page.evaluate(()=>window.__vc.pushes.map(p=>{const {at,...d}=
 const pieceAt=(b,sq)=>b.page.evaluate((sq)=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;const kids=[...g.children].slice(0,64);
   const flip=/h/.test(kids[56].innerText||'');let r=8-(+sq[1]),c='abcdefgh'.indexOf(sq[0]);if(flip){r=7-r;c=7-c;}return !!kids[r*8+c].querySelector('img');},sq);
 const card=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>d.children.length===0&&/^(You lost|You won!|Draw|Draw agreed)$/.test((d.innerText||'').trim())&&d.getBoundingClientRect().width>0)[0];const s=e&&e.nextElementSibling;return e?((e.innerText||'').trim()+(s?' '+(s.innerText||'').trim():'')):null;});
-async function join(name,cfg,store){const b=await L.launch({geo:FULL,name:'g529-'+name,store:store||{}});await b.ctx.addInitScript(STUB,cfg);await b.open('index.html?g=ABCDE');const ok=await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);/* the sign of a joined game: Video call until ON8 (#557), which a stranger has not */await b.settle(300);return {b,ok};}
+async function join(name,cfg,store){const b=await L.launch({geo:FULL,name:'g529-'+name,store:store||{}});await standIn(b.ctx,STUB,cfg);await b.open('index.html?g=ABCDE');const ok=await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).then(()=>true).catch(()=>false);/* the sign of a joined game: Video call until ON8 (#557), which a stranger has not */await b.settle(300);return {b,ok};}
 const end=(d)=>d?{result:d.result,status:d.status,endBy:d.endBy}:null;
 async function lateMoves(){
   let mine=null;
