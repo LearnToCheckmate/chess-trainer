@@ -8062,7 +8062,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   const LB=land?Math.max(176,Math.floor(Math.min(lvp.h,lvp.w-16-240))):0;   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29): a board screen draws no tab bar, so no rail is reserved */
   const tlRef=useRef(null);const [tlW,setTlW]=useState(0);useLayoutEffect(()=>{if(!land)return;const w=tlRef.current?Math.round(tlRef.current.clientWidth):0;if(w&&w!==tlW)setTlW(w);});   /* batch 18 LY30: the page's own width with both side strips off it, which the script cannot read from the window */
   const [tflip,setTflip]=useState(false);   /* batch 17 LY20 (his q6 = Desk 202 A): the Tactics row ends with Flip */
-  const [footH,setFootH]=useState(0);/* TS11: the room left under the count row */const belowRef=useRef(null);const [belowH,setBelowH]=useState(0);const upRef=useRef(null);const [upH,setUpH]=useState(0);   /* #555 B2 one board height: upH is the card box's room ABOVE the board */
+  const [footH,setFootH]=useState(0);/* TS11: the room left under the count row (see fit) */const belowRef=useRef(null);const [belowH,setBelowH]=useState(0);const upRef=useRef(null);const [upH,setUpH]=useState(0);   /* #555 B2 one board height: upH is the card box's room ABOVE the board */
   const stratRef=useRef(null);const [stratMore,setStratMore]=useState(false);const stratCheck=()=>{const el=stratRef.current;setStratMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P2: the strategy text fades at its foot too
   const hintRef=useRef(null);const [hintMore,setHintMore]=useState(false);const hintCheck=()=>{const el=hintRef.current;setHintMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P1: the hint fades at its foot while there is more
   const ansRef=useRef(null);const [ansMore,setAnsMore]=useState(false);const ansCheck=()=>{const el=ansRef.current;setAnsMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 a26: the answer box fades at its foot while there is more to read, as the idea box does
@@ -8153,7 +8153,10 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone-_cr));setCap(c3);   /* so the board is the size it was */
         const want=Math.floor(BOARD_AT-6-(upTop-sc));   /* the box, then 6, then the board at the target - batch 17 LY19: 226 from the top of the page (the screen's top in the Home Screen app), not from the top bar, which sits under the status bar there */
         const minUp=TT_BELOW.phone-ACT_H-8-10,maxUp=R-c3-6-8-ACT_H-_cr;
-        const _u=Math.max(minUp,Math.min(want,maxUp));setUpH(_u);setFootH(Math.max(0,maxUp-_u));setBelowH(0);return;}
+        const _u=Math.max(minUp,Math.min(want,maxUp));setUpH(_u);
+        /* TS11: the room left under the count row, down to the home bar's strip and the page's own 8. From the Home Screen icon the app paints his whole screen (812) while the window still says 761
+           (index.html's __ctFullH): those 51 are at the foot, under the rows, so they count here - 70 there against 19 in a browser tab. The board's own sums do not need them. */
+        setFootH(Math.max(0,maxUp-_u+((window.__ctFullH>0)?Math.max(0,Math.round(window.__ctFullH-window.innerHeight)):0)));setBelowH(0);return;}
       setBelowH(av2-c2-10);};   // at the 176 floor the area gives way, never the tab bar: it keeps status and buttons, and the text box shrinks
     /* #550 item (99) [jobs/the-tactics-board-cap-is-measured-once-per-change-with-no-animation-frame-retry-2026-11-07, #549 antagonist B's
        B8]: the cap was measured ONCE per card change, in the layout effect, so anything above the board that settles a frame later (a
@@ -8259,7 +8262,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   </div></div>):null;
   const mCount=(st,txt)=>(<button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+((mi%TACTICS.length)+1)+' of '+TACTICS.length+': choose a motif'} style={{...st,margin:0,fontFamily:'inherit',lineHeight:'inherit',cursor:'pointer',textDecoration:'underline dotted',textUnderlineOffset:3}}>{txt}</button>);
   /* TS11 (his picture on question 276): once the example of a tactic is solved - now, or on an earlier visit (its tick) - a button opens ten more of its kind. It stands under the count row where the
-     screen has the 50 points for it (his phone), so nothing moves when it comes; elsewhere it is the last line of the white bubble that says the move was right. */
+     screen has the 50 points for it (his phone from its Home Screen icon has 70), so nothing moves when it comes; elsewhere (his phone in a browser tab: 19; an older phone; sideways) it is the last
+     line of the white bubble that says the move was right. */
   const mAt=mi%TACTICS.length,prac=!!onPractice&&(solved||(!guest&&mDone.indexOf(mAt)>=0)),pracRow=footH>=ACT_H+6;
   const pracEl=prac?<TacPractice t={mAt} ct="tactics-practice" onClick={()=>onPractice(mAt,{sol:solved,sh:shown,leg,hide:ansHide})}/>:null;
   const alg=(r,c)=>FILES[c]+(8-r);
@@ -8498,7 +8502,6 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         {!solved&&!shown&&<button data-ct="tactics-flip" aria-label="Flip" title="Flip" onClick={()=>setTflip(f=>!f)} style={{flex:'0 0 auto',minWidth:44,minHeight:44,padding:'0 10px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.85)',cursor:'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><RowIcon name="flip"/></button>}{/* QA44 (B1's sideways drive; LY20, his q6 = Desk 202 A "Flip in each"): sideways Tactics gets Flip after Show answer, the app's flip icon, 44 wide; it shares the row with the two words, so the board does not move */}
         {(solved||shown)&&<button onClick={nextM} disabled={mEnd.z} aria-disabled={mEnd.z?true:undefined} style={{flex:1,padding:'10px',borderRadius:10,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:mEnd.z?'default':'pointer',opacity:mEnd.z?.42:1}}>Next motif →</button>}
       </div>
-      {!_bar&&pracEl&&<div style={{marginTop:8}}>{pracEl}</div>/* TS11: an iPad and a computer have the room under the page's own buttons */}
       </div>
     </div>)}
     {tab==='strategy'&&(<div style={land?{display:'contents'}:undefined}>
@@ -22307,7 +22310,7 @@ function AppMain(){
             </div>
           </div>
         ):(learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?(
-          <div style={tacRail?{position:'fixed',left:_safeX('left',_tacPad),top:0,bottom:0,right:_safeX('right',_tacPad+8) /* batch 18 LY30 (his 263 B): 8 before the right strip, not 8 from the window's edge - Menu, Flip and Next stood up to 39 points in it on his phone. The board is the height of the window (LB) and does not move; the column gives the room (370 to 323), so Previous and Next draw their triangles alone, by his 239 rule. Gate 466 */,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
+          <div style={tacRail?{position:'fixed',left:_safeX('left',Math.max(3,_tacPad)) /* batch 18 TS11: the board stands 3 inside the left strip, where the boards of Puzzles, the drill, a lesson, Review and a game stand sideways. It stood at the strip (47 on his phone, theirs 50), so it jumped 3 to the right when a practice set opened from its example. The column gives the 3. Gate 543 TC-TS11q */,top:0,bottom:0,right:_safeX('right',_tacPad+8) /* batch 18 LY30 (his 263 B): 8 before the right strip, not 8 from the window's edge - Menu, Flip and Next stood up to 39 points in it on his phone. The board is the height of the window (LB) and does not move; the column gives the room (370 to 323), so Previous and Next draw their triangles alone, by his 239 rule. Gate 466 */,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
             {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
             {learnGroup==='first'?<FirstSteps light={TH.light} dark={TH.dark} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={fsBack} onMenu={()=>setMenuOpen(true)} onSheet={setNavKid} onDone={firstDone} onItalian={()=>fsLeave(true)} onSkip={(fsNew()&&!recCap)?()=>fsLeave(false):null}/>:learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid} onPractice={tacSetOpen} takeBack={tacSetFrom}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
           </div>

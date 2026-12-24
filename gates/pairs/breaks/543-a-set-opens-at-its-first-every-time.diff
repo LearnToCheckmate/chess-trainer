@@ -1,8 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
-index 02844206..eb3c7202 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7687,5 +7687,5 @@ const TAC_PZ={};PZ.forEach(p=>{TAC_PZ[p.id]=p;});TAC_OWN.forEach((p,i)=>{const m
+@@ -7920,5 +7920,5 @@
  const tacSetPz=(t,i)=>({...TAC_PZ[TAC_SETS[t][i]],motif:TACTICS[t].motif,set:{t,i}});   // the puzzle as the set shows it: its chip names the tactic, and it carries which set it is in
  const tacSetN=(solved,t)=>TAC_SETS[t].reduce((n,id)=>n+(solved[id]?1:0),0);
 -const tacSetAt=(solved,t)=>Math.max(0,TAC_SETS[t].findIndex(id=>!solved[id]));           // where a set opens: its first one not solved; a finished one at its first

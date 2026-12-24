@@ -1,6 +1,6 @@
 {
  "job": "each-tactic-has-a-practice-set-of-ten-2026-12-23",
- "about": "Batch 18 TS11 (his pick A on question 276, Wed 23 Dec 2026), gate 543's screen lines TC-TS11l..z: after a tactic's example is solved a button 44 tall opens ten more of its kind - the last line of the white bubble where the screen has no room under the count row (his phone 375x761 with his insets, 375x667, 320x568, sideways 812x375 with the real insets), under the count row on a taller phone (390x844) and under the page's own buttons on an upright iPad (820x1180); the board, the page and every control stay where they were, and the board's box is one in the example, after the solve and in the set; the set is the Puzzles screen titled and counted with the tactic's name; a solve in it is in the one store Puzzles reads, counts once a day, and Next goes on; Back shows the example as he left it and the button opens the first puzzle not solved; the last of a set says so and offers the next tactic's set; all 13 tactics have their button and their set. NOT covered here: which puzzles are in the sets and the engine's word on the positions of our own (the job file ending --the-sets); his look on his own phone.",
+ "about": "Batch 18 TS11 (his pick A on question 276, Wed 23 Dec 2026), gate 543's screen lines TC-TS11l..z: after a tactic's example is solved a button 44 tall opens ten more of its kind - under the count row on his phone from its Home Screen icon (812 painted) and on a taller phone (390x844), and the last line of the white bubble where the screen has no room there (his phone in a browser tab 375x761 with his insets, 375x667, 320x568, sideways 812x375 with the real insets, an upright iPad 820x1180); the board, the page and every control stay where they were, and the board's box is one in the example, after the solve and in the set; the set is the Puzzles screen titled and counted with the tactic's name; a solve in it is in the one store Puzzles reads, counts once a day, and Next goes on; Back shows the example as he left it and the button opens the first puzzle not solved; the last of a set says so and offers the next tactic's set; all 13 tactics have their button and their set. NOT covered here: which puzzles are in the sets and the engine's word on the positions of our own (the job file ending --the-sets); his look on his own phone.",
  "gate": "gates/regress/543-each-tactic-has-a-practice-set-of-ten.js",
  "checks": [
   "TC-TS11[l-z]"
@@ -13,6 +13,10 @@
   {
    "name": "his phone",
    "match": "^kunal761: "
+  },
+  {
+   "name": "his phone from its Home Screen icon",
+   "match": "^app: "
   },
   {
    "name": "375x667",
@@ -58,6 +62,7 @@
    "why": "the tree before, in one line: a solved example offers nothing, so there is no way into a set",
    "mustFailIn": [
     "his phone",
+    "his phone from its Home Screen icon",
     "375x667",
     "320x568",
     "a taller phone",
@@ -72,11 +77,12 @@
   {
    "name": "the-button-under-the-count-row-on-every-screen",
    "patch": "breaks/543-the-button-under-the-count-row-on-every-screen.diff",
-   "why": "the button is put under the count row whether the screen has the room or not: on his phone 19 points are there where 50 are needed, so the page grows past the screen's foot",
+   "why": "the button is put under the count row whether the screen has the room or not: on his phone in a browser tab 19 points are there where 50 are needed, so the page grows past the screen's foot",
    "mustFailIn": [
     "his phone",
     "375x667",
-    "320x568"
+    "320x568",
+    "an upright iPad"
    ]
   },
   {
@@ -87,6 +93,22 @@
     "a solve and leaving, his phone",
     "a solve and leaving, 320x568",
     "the last of a set"
+   ]
+  },
+  {
+   "name": "the-room-is-counted-in-the-window-alone",
+   "patch": "breaks/543-the-room-is-counted-in-the-window-alone.diff",
+   "why": "the room under the count row is counted down to the window's foot, 761, where the app from his Home Screen icon paints 812: the 51 points there are not seen and the button goes into the bubble, where it leaves the answer about one line",
+   "mustFailIn": [
+    "his phone from its Home Screen icon"
+   ]
+  },
+  {
+   "name": "the-sideways-board-three-points-to-the-left",
+   "patch": "breaks/543-the-sideways-board-three-points-to-the-left.diff",
+   "why": "the tree before: sideways Tactics' board stands at the strip, 47, and the set's 3 further in, 50, so the board jumps when the set opens",
+   "mustFailIn": [
+    "sideways with the insets"
    ]
   }
  ],

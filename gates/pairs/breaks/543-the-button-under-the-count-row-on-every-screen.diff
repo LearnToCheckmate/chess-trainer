@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 02844206..9c98ec6c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8028,5 +8028,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
-   /* TS11 (his picture on question 276): once the example of a tactic is solved - now, or on an earlier visit (its tick) - a button opens ten more of its kind. It stands under the count row where the
-      screen has the 50 points for it (his phone), so nothing moves when it comes; elsewhere it is the last line of the white bubble that says the move was right. */
+@@ -8265,5 +8265,5 @@
+      screen has the 50 points for it (his phone from its Home Screen icon has 70), so nothing moves when it comes; elsewhere (his phone in a browser tab: 19; an older phone; sideways) it is the last
+      line of the white bubble that says the move was right. */
 -  const mAt=mi%TACTICS.length,prac=!!onPractice&&(solved||(!guest&&mDone.indexOf(mAt)>=0)),pracRow=footH>=ACT_H+6;
 +  const mAt=mi%TACTICS.length,prac=!!onPractice&&(solved||(!guest&&mDone.indexOf(mAt)>=0)),pracRow=true;
    const pracEl=prac?<TacPractice t={mAt} ct="tactics-practice" onClick={()=>onPractice(mAt,{sol:solved,sh:shown,leg,hide:ansHide})}/>:null;
