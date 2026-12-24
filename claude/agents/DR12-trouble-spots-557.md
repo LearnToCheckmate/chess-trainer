@@ -35,7 +35,11 @@ It makes them as the app does (`spotDeal`, `spotProve`, `spotRun`: the app's own
 - his moves with the engine's number, what else is as good, and after each the answer of the other side: "played in 2 of his games" with
   their keys, or "the engine's";
 - **the sentence at the end**, with the rule it comes from. That is what the second reader reads against the board (point 2 of the
-  close). A sentence that is wrong or misleading: send the position and the sentence, the rule is mended for every player.
+  close). A sentence that is wrong or misleading: send the position and the sentence, the rule is mended for every player;
+- under each spot, the positions that were left out and why: no slip at that depth, a game that was lost anyway (`SPOT_LOST`: even the best move
+  leaves him 2.5 or more behind), or a move no rule finds a reason for (`spotPoor`). The last two are used only where fewer than eight others hold,
+  and then the card says so. They came with the second reading of 24 Dec 2026, as did the rule that no piece is said to be looked after when
+  what attacks it is worth less.
 
 What his practice has on the record: positions, moves and keys, no names. The lines stay with whoever holds his games.
 
