@@ -17,17 +17,20 @@
 //     data-app-href="{address}terms.html"  the value stands in that attribute (href here; content, src and any other work the same way)
 //   chess.jsx and functions/index.js: the one line   const APP_SET={...};   // app-settings.json
 //   manifest.webmanifest: its "name" and its "short_name".
+//   og-card.png, the picture a shared link shows, cannot be written here: it is drawn from site/share-picture.html, a page with marks, by
+//     node gates/draw-share-picture.js, and remembers the page it was drawn from. write and check say when it is older than its page.
 //   <file>.tpl under site/, store/, android/ or ios/, for a file that cannot carry a mark (JSON, XML, Gradle, YAML, text): {{name}}, or
 //     {{package|the words to write while it is empty}}. <file>, beside it, is written from it.
 //
 // THE VALUES: name, shortName, address (whole, ending in /), seller, email, package. Made from them: NAME (capitals), host (the address as people
 //   read it: no https://, no last /), domain and path (the same address in its two parts, name.example and /path/, which the store files ask for one
-//   by one), logo (the wordmark in its two colours), mailto (the email as a link; .html only).
+//   by one), and in .html only: logo (the wordmark in its two colours, its words run together), logoLines (the same with its words apart, for two
+//   lines) and mailto (the email as a link).
 //
 // AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-gap words, or
 //   "[to be filled in before the store opens]", and carries class ph, the colour the pages mark a gap with; an attribute that needs it is left out.
 'use strict';
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const KEYS=['name','shortName','address','seller','email','package'];
 const GAP='[to be filled in before the store opens]';
 const PLAN_PAGES=['chess-tracker.html','chess-tracker.template.html'];   // gen_tracker.py's page about the project, not the app
@@ -58,7 +61,8 @@ function values(S){const u=new URL(S.address);return Object.assign({},S,{NAME:S.
 // ── ONE FILE OF EACH KIND ──────────────────────────────────────────────────────────────────────────────────────
 const esc=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const HTML_ONLY={
-  logo:(S)=>{const w=S.name.split(/\s+/);return esc(w[0])+'<span>'+esc(w.slice(1).join(''))+'</span>';},   // the first word white, the rest blue, run together
+  logo:(S)=>{const w=S.name.split(/\s+/);return esc(w[0])+'<span>'+esc(w.slice(1).join(''))+'</span>';},        // the first word white, the rest blue
+  logoLines:(S)=>{const w=S.name.split(/\s+/);return esc(w[0])+'<span>'+esc(w.slice(1).join(' '))+'</span>';},
   mailto:(S)=>S.email?'<a href="mailto:'+esc(S.email)+'">'+esc(S.email)+'</a>':''};
 // a mark's words with its values put in; null when a value it needs is empty
 function expand(tpl,S,where,inTag){
@@ -134,10 +138,21 @@ function compute(root,S,only){
     const now=f.from===f.file?src:(()=>{try{return fs.readFileSync(path.join(root,f.file),'utf8');}catch(e){return null;}})();
     return {file:f.file,from:f.from,now,text:r.text,marks:r.marks,ok:now===r.text};});
 }
+// ── THE PICTURE ────────────────────────────────────────────────────────────────────────────────────────────────
+// A PNG is a row of named chunks; draw-share-picture.js puts the md5 of the page into a tEXt chunk of its own.
+const PICTURE={file:'og-card.png',page:'site/share-picture.html',key:'drawn-from'};
+const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
+function pngText(buf,key){for(let i=8;i+8<=buf.length;){const n=buf.readUInt32BE(i),t=buf.toString('latin1',i+4,i+8);if(t==='tEXt'){const s=buf.toString('latin1',i+8,i+8+n),z=s.indexOf('\0');if(s.slice(0,z)===key)return s.slice(z+1);}i+=12+n;}return null;}
+// null when it is up to date (or this tree has no such page), else what to say
+function pictureOld(root){
+  const pg=path.join(root,PICTURE.page);if(!fs.existsSync(pg))return null;
+  let from=null;try{from=pngText(fs.readFileSync(path.join(root,PICTURE.file)),PICTURE.key);}catch(e){}
+  return from===md5(fs.readFileSync(pg))?null:PICTURE.file+' was drawn from an older '+PICTURE.page+' than the one here. Draw it again: node gates/draw-share-picture.js';
+}
 const EMPTY_WORDS={seller:'the seller\'s name',email:'the support email',package:'the package name for the stores'};
 function sayEmpty(S){const e=emptyKeys(S);return e.length?'Still his to fill in: '+e.map(k=>EMPTY_WORDS[k]+' ("'+k+'")').join(', ')+'. Pages mark the place; nothing invents it.':'Nothing is empty.';}
 
-module.exports={KEYS,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk};
+module.exports={KEYS,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,pngText,pictureOld};
 
 if(require.main===module){
   const root=path.resolve(__dirname,'..'),a=process.argv.slice(2),cmd=a[0];
@@ -149,6 +164,7 @@ if(require.main===module){
         console.log('app-settings: '+(old.length?'wrote '+old.map(r=>r.file).join(', '):'every file already says what app-settings.json says')+' ('+rows.length+' files, '+rows.reduce((s,r)=>s+r.marks,0)+' places)');}
       else if(old.length){console.log('OUT OF DATE: '+old.map(r=>r.file).join(', ')+(old.length>1?' do':' does')+' not say what app-settings.json says. Run: node gates/app-settings.js write');process.exitCode=1;}
       else console.log('app-settings: up to date ('+rows.length+' files, '+rows.reduce((s,r)=>s+r.marks,0)+' places)');
+      const pic=pictureOld(root);if(pic){console.log('OUT OF DATE: '+pic);if(cmd==='check')process.exitCode=1;}
       console.log('app-settings: '+sayEmpty(S));
     }else if(cmd==='out'&&a[1]&&!a[1].startsWith('--')){
       const S=read(path.resolve(opt('--settings')||path.join(root,'app-settings.json')));const dir=path.resolve(a[1]);

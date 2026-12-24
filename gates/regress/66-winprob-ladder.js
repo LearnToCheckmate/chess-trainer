@@ -93,53 +93,33 @@ const WANT=[[1.3804,15,'Best'],[3.6754,40,'Excellent'],[8.2096,90,'Good'],[14.31
 // ════════ BLOCK G - THE ACCURACY ARITHMETIC, RENDERED ════════
 // [batch 17 B4, QA11; jobs/gate-66-block-a-is-27-assertions-that-cannot-fail-2026-09-30, its remainder: "the accuracy half (moveAcc/gameAcc)
 // still has no rendered arithmetic assertion beyond B3/B5 bands"]. Block B reads the Opera game's accuracies only against loose bands
-// (>=70, >=80). This block fixes every evaluation (a seeded ct_evalcache entry, block F's route, so no engine drift) in a shape where the
-// arithmetic has ONE answer that does not depend on the volatility weights: every position alternates 0 and -X (white-POV cp), so every
-// White move drops 0 -> -X and every Black move -X -> 0, and BOTH sides lose the same win-chance D = wp(0) - wp(-X) on every move. With all
-// of a side's per-move accuracies equal, the weighted mean and the harmonic mean are both that one value, so the side's game accuracy must
-// be moveAcc(D) - ACC_SHIFT. The numbers are computed HERE from the published formulas, not read from the bundle: wp is Lichess's win%
-// curve (0.00368208), moveAcc is 103.1668*exp(-0.04354*D) - 3.1669, and the shift is Kunal's a39 "lowered 10" (12 Nov). Two inputs:
-// X=100 (D 9.10, moveAcc 66.24, expected 56.2) and X=300 (D 25.11, moveAcc 31.40, expected 21.4), two points on the curve so a changed
-// constant cannot agree with both by luck. NOT COVERED, and why: a39's floor of 25 in the harmonic half. With equal moves under 25 the
-// result is (m+25)/2-10 < 15 with the floor and m-10 < 15 without, and the summary clamps both to 15, so no input of this shape can tell
-// them apart on screen; it needs unequal moves, where the volatility weights enter. CT_G66_G_ONLY=1 runs this
-// block alone. G0 proves the seeded entry was read, as F0 does.
-// [batch 18 B7, QA11; same job, its last remainder: "gameAcc arithmetic unasserted against the bundle"] THE THIRD INPUT, MIXED, IS THAT
-// UNEQUAL-MOVES CASE, so the aggregation itself (the volatility weights, the harmonic mean, a39's floor of 25 and the shift) is now read off
-// the screen, not only moveAcc. Same shape - every position alternates 0 and -x, each pair of plies with its own x (fifteen values from 10 to
-// 800cp) - so both sides see the same fifteen drops in the same order, but the weights differ by side (the 3-position windows sit on different
-// plies), so White and Black have different expected accuracies. The expectation is this gate's own copy of Lichess's published aggregation
-// (the mean of a volatility-weighted mean, window clamp(ceil(plies/10),2,8), sd clamped 0.5..12, and a harmonic mean with no move under 25,
-// less 10), clamped 15..99.5 and rounded to 0.1 as the summary is. G2 asserts both sides. The note before it prints what three wrong
-// aggregations would show (no floor, a plain mean for the weighted half, the harmonic half alone) so the margin each is caught by is on the
-// page rather than claimed: every one is at least 2 points from the want, against a 0.15 tolerance. For MIXED, G0 also asserts the summary counts no
-// Book move (summary.book 0), because a Book move leaves the accuracy and the expectation assumes every move counts: 1.a3 is a named opening,
-// so the sequence opens with the 600cp drop, a Blunder, where bookSound cuts (measured: with 10cp first, summary.book read 1 and White 54.3
-// against 55.2). The equal inputs X=100/300 do not need it - X=100 reads summary.book 1 - because dropping one equal move leaves the mean.
+// (>=70, >=90). This block fixes every evaluation (a seeded ct_evalcache entry, block F's route, so no engine drift) in a shape whose accuracy is
+// one sum: every position alternates 0 and -X (white-POV cp), so every White move falls from 0 to -X and every Black move from -X to 0, and both
+// sides' moves cost the same.
+// [RE-KEYED #557 batch 18 B6, RV66: the formula changed, and the numbers are computed HERE from its own words, not read from the bundle] A side's
+// accuracy is 100 less 9 times what its moves cost on average. A move costs the winning chances it lost on the curve 100/(1+e^(-0.003 cp)), 18 at
+// most, and 0.5 more; nothing when it lost nothing; a book move cost nothing and counts as a move. X=50 and X=100 are two points on the curve, so a
+// changed constant cannot agree with both by luck; 1.a3 is a named opening, so White has a book move there and reads higher than Black, which is the
+// book half of the rule on screen. MIXED gives each pair of plies its own x (fifteen values from 10 to 800cp, four of them past the 18 a move costs
+// at most). Its first drop is 600cp, a Blunder, where bookSound cuts, so no move is Book (G0 asserts it). The note before MIXED prints what three
+// wrong formulas would show (no most, no half point, the grades' own curve), so the margin each is caught by is on the page: every one is at least 2
+// points from the want, against a 0.15 tolerance. CT_G66_G_ONLY=1 runs this block alone. G0 proves the seeded entry was read, as F0 does.
 async function blockG(){
   const wp=(cp)=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
-  const mAcc=(d)=>Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*Math.max(0,d))-3.1669));
+  const CV=0.003,cost=(b,a,o={})=>{const k=o.curve||CV,p=(c)=>100/(1+Math.exp(-k*c));return b>a?(o.any==null?0.5:o.any)+Math.min(o.most||18,p(b)-p(a)):0;};   // one move, the mover's view of the two scores
+  const acc=(costs,book)=>Math.round(Math.max(15,Math.min(99.5,100-9*costs.reduce((t,c)=>t+c,0)/(costs.length+book)))*10)/10;
   const SANS=['a3','a6','b3','b6','c3','c6','d3','d6','e3','e6','f3','f6','g3','g6','h3','h6','a4','a5','h4','h5','Na3','Na6','Nh3','Nh6','Nb1','Nb8','Ng1','Ng8','Nd2','Nd7'];
   const N=SANS.length;let pg='[Event "batch 17 accuracy arithmetic"]\n[White "W"]\n[Black "B"]\n[Result "*"]\n\n';
   for(let k=0;k<N;k+=2)pg+=(k/2+1)+'. '+SANS[k]+' '+SANS[k+1]+' ';pg+='*';
   let h=5381;const ks=SANS.join(' ')+'|sf18c';for(let i=0;i<ks.length;i++)h=((h<<5)+h+ks.charCodeAt(i))>>>0;const key='g'+h.toString(36)+'-'+N;
   const nul=n=>new Array(n).fill(null);
-  // the published aggregation, this gate's own copy (o: floor, plain, harmOnly are the three wrong variants the MIXED note prints)
-  const gAcc=(winsW,accs,idxs,o={})=>{const fl=o.floor==null?25:o.floor;const n=winsW.length;const ws=Math.max(2,Math.min(8,Math.ceil((n-1)/10)));let sw=0;
-    const wt=idxs.map(i=>{const lo=Math.max(0,Math.min(i-ws+1,n-ws)),w=winsW.slice(lo,lo+ws);if(w.length<2)return 0.5;const mu=w.reduce((a,b)=>a+b,0)/w.length;
-      const v=w.reduce((a,b)=>a+(b-mu)*(b-mu),0)/w.length;const sd=Math.max(0.5,Math.min(12,Math.sqrt(v)));sw+=sd;return sd;});
-    const mean=accs.reduce((a,b)=>a+b,0)/accs.length,wtd=o.plain?mean:(sw>0?accs.reduce((a,v,k)=>a+v*wt[k],0)/sw:mean);
-    const harm=accs.length/accs.reduce((a,v)=>a+1/Math.max(fl,v),0);const r=o.harmOnly?harm-10:(wtd+harm)/2-10;
-    return Math.round(Math.max(15,Math.min(99.5,r))*10)/10;};
   const MIXED=[600,20,40,10,30,80,800,15,50,500,20,120,30,700,40];   /* 600 first: 1.a3 is a named opening, and a Blunder on ply 0 is what keeps it out of Book (bookSound cuts there) */
-  for(const X of [100,300,'MIXED']){
+  for(const X of [50,100,'MIXED']){
     const xs=X==='MIXED'?MIXED:new Array(N/2).fill(X);
     const evW=[];for(let i=0;i<=N;i++)evW.push(i%2===0?0:-xs[(i-1)>>1]);
-    const wantSide={},alt={};if(X==='MIXED'){const winsW=evW.map(wp);
-      for(const sd of ['w','b']){const accs=[],idxs=[];for(let i=sd==='w'?0:1;i<N;i+=2){const d=sd==='w'?wp(evW[i])-wp(evW[i+1]):wp(-evW[i])-wp(-evW[i+1]);accs.push(mAcc(d));idxs.push(i);}
-        wantSide[sd]=gAcc(winsW,accs,idxs);alt[sd]={noFloor:gAcc(winsW,accs,idxs,{floor:0.01}),plainMean:gAcc(winsW,accs,idxs,{plain:true}),harmonicOnly:gAcc(winsW,accs,idxs,{harmOnly:true})};}
-      L.note('G MIXED expectations (this gate\'s copy of the published aggregation): White '+wantSide.w+', Black '+wantSide.b+'; the wrong aggregations would show White '+JSON.stringify(alt.w)+', Black '+JSON.stringify(alt.b));}
-    const D=X==='MIXED'?NaN:wp(0)-wp(-X),m=X==='MIXED'?NaN:mAcc(D),want=X==='MIXED'?NaN:Math.round(Math.max(15,Math.min(99.5,(m+Math.max(25,m))/2-10))*10)/10;
+    // each side's costs outside the first `book` plies, and its number; `o` is one of the wrong formulas the MIXED note prints
+    const wantOf=(book,o)=>{const r={};for(const sd of ['w','b']){const c=[];let bk=0;for(let i=sd==='w'?0:1;i<N;i+=2){if(i<book){bk++;continue;}c.push(sd==='w'?cost(evW[i],evW[i+1],o):cost(-evW[i],-evW[i+1],o));}r[sd]=acc(c,bk);}return r;};
+    if(X==='MIXED')L.note('G MIXED expectations: '+JSON.stringify(wantOf(0))+'; with no most a move costs '+JSON.stringify(wantOf(0,{most:1e9}))+', with no half point '+JSON.stringify(wantOf(0,{any:0}))+', on the grades\' own curve '+JSON.stringify(wantOf(0,{curve:0.00368208})));
     const g=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-acc-'+X,store:{ct_pool:'3',ct_evalcache:JSON.stringify({[key]:{evW,ev2W:nul(N+1),bU:nul(N),aU:nul(N),at:1}})}});
     await g.open();await g.home();await g.settle(2500);await g.tile('Review');
     await g.page.locator('textarea').first().fill(pg);await g.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
@@ -148,9 +128,10 @@ async function blockG(){
     const hit=await g.page.evaluate((k)=>{try{const v=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')[k];const rv=window.__ctReview;return v?{at:v.at,evW:v.evW,book:rv&&rv.summary?rv.summary.book:null}:null;}catch(e){return null;}},key);
     const txt=up?await g.page.locator('[data-ct="rev-summary"]').innerText():'';
     const accs=[...txt.matchAll(/([\d.]+)%\s*\n\s*ACCURACY/g)].map(x=>parseFloat(x[1]));
-    L.say(up&&!!hit&&hit.at>1&&JSON.stringify(hit.evW)===JSON.stringify(evW)&&accs.length===2&&(X!=='MIXED'||hit.book===0),'G0 PRECONDITION X='+X+': the review graded the SEEDED evaluations (cache entry read, unchanged), '+(X==='MIXED'?'counted no Book move':'Book moves '+(hit&&hit.book)+', which cannot move an all-equal mean')+' (summary.book '+(hit&&hit.book)+') and both accuracies parsed off the summary ('+accs.join(', ')+')',{up,at:hit&&hit.at,book:hit&&hit.book,accs});
-    if(X==='MIXED')L.say(accs.length===2&&Math.abs(accs[0]-wantSide.w)<=0.15&&Math.abs(accs[1]-wantSide.b)<=0.15,'G2 MIXED: fifteen unequal drops per side (10 to 800cp, four of them under the floor of 25), so the weights, the harmonic mean, the floor and the shift all enter - the published aggregation gives White '+wantSide.w+' and Black '+wantSide.b+', the summary shows White '+accs[0]+' and Black '+accs[1],{want:wantSide,alt,accs});
-    else L.say(accs.length===2&&accs.every(a=>Math.abs(a-want)<=0.15),'G1 X='+X+': every move of both sides loses '+D.toFixed(2)+' win-chance, so each side\'s accuracy is moveAcc('+D.toFixed(2)+') = '+m.toFixed(2)+' through the game mean, less 10 = '+want+' - the summary shows White '+accs[0]+' and Black '+accs[1],{D,m,want,accs});
+    L.say(up&&!!hit&&hit.at>1&&JSON.stringify(hit.evW)===JSON.stringify(evW)&&accs.length===2&&(X!=='MIXED'||hit.book===0),'G0 PRECONDITION X='+X+': the review graded the SEEDED evaluations (cache entry read, unchanged), '+(X==='MIXED'?'counted no Book move':'Book moves '+(hit&&hit.book)+', which cost nothing and count')+' (summary.book '+(hit&&hit.book)+') and both accuracies parsed off the summary ('+accs.join(', ')+')',{up,at:hit&&hit.at,book:hit&&hit.book,accs});
+    const want=wantOf((hit&&hit.book)||0),near=accs.length===2&&Math.abs(accs[0]-want.w)<=0.15&&Math.abs(accs[1]-want.b)<=0.15;
+    if(X==='MIXED')L.say(near,'G2 MIXED: fifteen unequal falls per side (10 to 800cp, four of them past the most a move costs), so the curve, the most, the half point and the mean all enter - the formula gives White '+want.w+' and Black '+want.b+', the summary shows White '+accs[0]+' and Black '+accs[1],{want,accs});
+    else L.say(near,'G1 X='+X+': every move of both sides costs '+cost(0,-X).toFixed(2)+', and White has '+Math.ceil(((hit&&hit.book)||0)/2)+' book move(s), so the formula gives White '+want.w+' and Black '+want.b+' - the summary shows White '+accs[0]+' and Black '+accs[1],{want,accs});
     L.say(g.errs.length===0,'G X='+X+': zero app errors',g.errs.slice(0,3));
     await g.close();
   }
@@ -214,22 +195,22 @@ async function blockH(){
 // one move inside each of four bands: 1...d5 Inaccuracy, 2...Nb8 Good, 3...Nxd5 Mistake, 4...f5 Excellent. THE EXPECTATIONS ARE COMPUTED
 // HERE: each move's drop from the built-in search's scores (rankMoves at depth 2, read out of chess.jsx by engine-extract - the INPUTS, the
 // same numbers the review is handed) through this gate's own copy of the published win% curve (0.00368208) and bands (CLS_BANDS2: under 3
-// Excellent, 6 Good, 10 Inaccuracy, 25 Mistake), and White's accuracy from the published moveAcc (103.1668, 0.04354, 3.1669) and a39's
-// shift: every White move drops 0, so White reads moveAcc(0) less 10 = 90.0 whatever the weights. I1 Black's four grade rows read off the
-// summary match the bands; I2 White's four moves are Best; I3 White's accuracy is 90.0. CT_G66_I_ONLY=1 runs this block alone. At kunal761.
+// Excellent, 6 Good, 10 Inaccuracy, 25 Mistake), and each side's accuracy from the formula block G states (RV66), on the scores of that same
+// search: White loses nothing, so White reads 99.5, the most the summary shows. I1 Black's four grade rows read off the
+// summary match the bands; I2 White's four moves are Best; I3 White's accuracy is 99.5; I4 Black's is 100 less 9 times what his four moves cost on average. CT_G66_I_ONLY=1 runs this block alone. At kunal761.
 const I_START='r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
 const I_SANS=['Nc3','d5','exd5','Nb8','Nxe5','Nxd5','Bxd5','f5'];
 async function blockI(){
   const E=require('../engine-extract.js');
   const wp=(cp)=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
-  const mAcc=(d)=>Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*Math.max(0,d))-3.1669));
+  const p=(cp)=>100/(1+Math.exp(-0.003*cp)),cost=(b,a)=>b>a?0.5+Math.min(18,p(b)-p(a)):0;
   const BANDS=[[3,'Excellent'],[6,'Good'],[10,'Inaccuracy'],[25,'Mistake']];const lab=(d)=>{for(const [t,n] of BANDS)if(d<t)return n;return 'Blunder';};
   let g=E.fromFEN(I_START);const exp=[];let legalOk=true;
   for(const san of I_SANS){const sc=E.rankMoves(g,2);const m=sc.find(x=>E.cleanSAN(E.toSAN(g,x.m,E.applyMove(g.board,x.m)))===E.cleanSAN(san));if(!m){legalOk=false;break;}
-    const s=g.turn==='w'?1:-1;const top=m===sc[0];const d=top?0:Math.max(0,wp(s*sc[0].v)-wp(s*m.v));exp.push({side:g.turn,san,top,d:Math.round(d*100)/100,L:top?'Best':lab(d)});g=E.makeMove(g,m.m);}
+    const s=g.turn==='w'?1:-1;const top=m===sc[0];const d=top?0:Math.max(0,wp(s*sc[0].v)-wp(s*m.v));exp.push({side:g.turn,san,top,d:Math.round(d*100)/100,L:top?'Best':lab(d),c:top?0:cost(s*sc[0].v,s*m.v)});g=E.makeMove(g,m.m);}
   const want={w:{},b:{}};for(const x of exp)want[x.side][x.L]=(want[x.side][x.L]||0)+1;
-  const accW=Math.round(Math.max(15,Math.min(99.5,(mAcc(0)+Math.max(25,mAcc(0)))/2-10))*10)/10;
-  L.note('I expectations (source '+E.SOURCE_MD5+'): '+exp.map(x=>x.side+' '+x.san+' '+x.d+' '+x.L).join(', ')+'; White accuracy '+accW);
+  const accOf=(sd)=>{const c=exp.filter(x=>x.side===sd).map(x=>x.c);return c.length?Math.round(Math.max(15,Math.min(99.5,100-9*c.reduce((t,x)=>t+x,0)/c.length))*10)/10:null;},accW=accOf('w'),accB=accOf('b');
+  L.note('I expectations (source '+E.SOURCE_MD5+'): '+exp.map(x=>x.side+' '+x.san+' '+x.d+' '+x.L).join(', ')+'; White accuracy '+accW+', Black '+accB);
   const pg='[Event "batch 17 QA42 fallback"]\n[SetUp "1"]\n[FEN "'+I_START+'"]\n[White "W"]\n[Black "B"]\n[Result "*"]\n\n4. Nc3 d5 5. exd5 Nb8 6. Nxe5 Nxd5 7. Bxd5 f5 *';
   const b=await L.launch({geo:'kunal761',name:'winprob-fallback',store:{ct_pool:'1'},engineFail:'all'});await b.open();await b.home();await b.settle(1500);await b.tile('Review');
   await b.page.locator('textarea').first().fill(pg);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
@@ -245,7 +226,8 @@ async function blockI(){
   const gotB=parsed?bRows.map(r=>r+' '+grade[r].b).join(', '):'-',wantB=bRows.map(r=>r+' '+(want.b[r]||0)).join(', ');
   L.say(parsed&&gotB===wantB,'I1 Black\'s grade rows read off the summary are the published bands\' verdicts on the built-in search\'s drops ('+exp.filter(x=>x.side==='b').map(x=>x.san+' '+x.d).join(', ')+'): '+gotB,{want:wantB,got:gotB});
   L.say(parsed&&grade.Best.w===4&&exp.filter(x=>x.side==='w').every(x=>x.top),'I2 White, who plays the built-in search\'s best move every time, has four Best on the summary ('+(parsed?grade.Best.w:'?')+')',{best:parsed&&grade.Best.w});
-  L.say(parsed&&Math.abs(accs[0]-accW)<=0.05,'I3 White\'s accuracy is moveAcc(0) less 10 = '+accW+', from the published constants - the summary shows '+(accs[0]),{want:accW,got:accs[0]});
+  L.say(parsed&&Math.abs(accs[0]-accW)<=0.05,'I3 White\'s moves lost nothing, so his accuracy is '+accW+' - the summary shows '+(accs[0]),{want:accW,got:accs[0]});
+  L.say(parsed&&Math.abs(accs[1]-accB)<=0.15,'I4 Black\'s accuracy is 100 less 9 times what his four moves cost on average ('+exp.filter(x=>x.side==='b').map(x=>x.san+' '+x.c.toFixed(1)).join(', ')+') = '+accB+' - the summary shows '+(accs[1]),{want:accB,got:accs[1]});
   L.say(b.errs.length===0,'I zero app errors',b.errs.slice(0,3));
   await b.close();
 }
@@ -263,13 +245,12 @@ L.run(async()=>{
   // Extract rather than assume. Each of these is a number the bundle must carry for #440 to be in it.
   const mBands=src.match(/\[\[1\.3804,"[^"]+","[^"]+","[^"]+"\](?:,\[[^\]]*\])*\]/);
   const mWin=src.match(/\(2\/\(1\+Math\.exp\(-\.?0*\.?00368208\*/);
-  const mAccA=src.match(/103\.1668/);
-  const mAccB=src.match(/-\.?0*\.?04354\*/);
+  const mAcc=src.match(/=9,[\w$]+=18,[\w$]+=0?\.003,[\w$]+=0?\.5\b/);   // RV66: the accuracy's four numbers, as the bundler writes the four constants
   const nums=mBands?(mBands[0].match(/\d+\.\d+/g)||[]).map(Number):[];
   // A0 THE INSTRUMENT WORKS BEFORE ANY ASSERTION USES IT.
-  L.say(!!mBands&&nums.length===5&&!!mWin&&!!mAccA&&!!mAccB,
-        'A0 INSTRUMENT: the bundle under test carries the band table, the win% constant and both accuracy constants',
-        {bundle:path.basename(BUNDLE),bandsFound:!!mBands,bandCount:nums.length,winConst:!!mWin,acc1:!!mAccA,acc2:!!mAccB});
+  L.say(!!mBands&&nums.length===5&&!!mWin&&!!mAcc,
+        'A0 INSTRUMENT: the bundle under test carries the band table, the win% constant and the accuracy\'s four numbers',
+        {bundle:path.basename(BUNDLE),bandsFound:!!mBands,bandCount:nums.length,winConst:!!mWin,accuracy:mAcc&&mAcc[0]});
   if(!mBands||nums.length!==5){
     // Guard everything that would TAP or READ through a thing that may not be there, then carry on:
     // 89 pass / 8 fail says far more than 2 pass / 4 fail (#393).
@@ -528,18 +509,16 @@ L.run(async()=>{
   say(grade.Blunder.b===1,'B1 Black is charged with exactly ONE blunder - 15...Nxd7, which allows mate from -649cp, on the >=-700 Blunder rung of the decided ladder (#439 also charged 1, for the wrong reason)',{blackBlunder:grade.Blunder.b,rung:'>=-700',decidedBy:'q-mate-floor-is-allowing-mate-a-blunder / lichess-ladder'});
   say(grade.Mistake.b===0,'B2 Black, who is being mated, is charged with NO mistake (#439 charged 1)',{blackMistake:grade.Mistake.b});
   // B3 and the number he actually reads.
-  // RE-KEYED AT #550 [run-answers build__1794388896663-a39, Kunal 12 Nov: change the accuracy formula]: the harsh half is floored
-  // at 25 and the result takes 10 off (ACC_HARM_FLOOR, ACC_SHIFT), so every accuracy here reads about 10 lower BY DESIGN - measured
-  // on t139 edd93ac94af9: Black 78.9, White 87.6, against the old 80 and 90 floors. The claim is unchanged: Black stays far above
-  // #439's 62.4 (the softening this block guards) and White stays high; both floors move by the formula's own 10.
-  say(accB>=70,'B3 Black accuracy is at least 70% on a game he never had chances in (#439 read 62.4%; 80 before #550\'s a39 minus-10 formula)',{blackAccuracy:accB});
+  // RE-KEYED [#557 batch 18 B6, RV66: the accuracy is 100 less 9 times what a side's moves cost on average]: on the Opera's stored numbers Black reads
+  // 74.1 (78.9 under #550's formula, 62.4 at #439) and White 99.0 (87.6). The claims are unchanged: Black stays far above #439's 62.4, White stays high.
+  say(accB>=70,'B3 Black accuracy is at least 70% on a game he never had chances in (#439 read 62.4%; 78.9 before RV66)',{blackAccuracy:accB});
 
   // B4, B5 THE OTHER HALF OF THE CLAIM: the side that was WINNING must not be softened by this change.
   // Green on #439 as well as on #440 - it is a regression guard, not a discriminator, and it is what stops
   // a later "simplification" of the ladder from quietly excusing the winner's real errors too.
   const wBad=grade.Inaccuracy.w+grade.Miss.w+grade.Mistake.w+grade.Blunder.w;
   say(wBad===0,'B4 White, who won, still has no inaccuracy, miss, mistake or blunder',{whiteBadRows:wBad});
-  say(accW>=80,'B5 White accuracy is still at least 80% (#439 read 98%; 90 before #550\'s a39 minus-10 formula)',{whiteAccuracy:accW});
+  say(accW>=90,'B5 White accuracy is still at least 90% (#439 read 98%, 87.6 before RV66)',{whiteAccuracy:accW});
   // B6 LABELS REDISTRIBUTE, THEY DO NOT VANISH. A per-side total that drops would mean moves fell out of
   // the table altogether, which is how a softening change could hide a counting bug inside a good result.
   const sw=ROWS.reduce((a,r)=>a+grade[r].w,0), sb=ROWS.reduce((a,r)=>a+grade[r].b,0);

@@ -1,0 +1,58 @@
+{
+ "job": "game-accuracy-reads-closer-to-chesscoms-2026-12-23",
+ "about": "RV66 (#557, batch 18 B6): the game accuracy is 100 less nine times what a side's moves cost on average, close to chess.com's own number over the 388 sides we hold it for. Gate 131, every line: in node, over the recorded games, the distance from chess.com (TC-R207a, b, c), held out by game (d), no slips (e), a move made worse never raises it (f), the server's grader (h); in the browser two of his recorded games opened as stored reviews, the number on the summary upright and turned (g). Situations: node, his phone 375x761 upright, the same phone turned to 844x390. NOT covered here: a review searched live (its rows carry the same cost, from the same function), the built-in engine's review (gate 66 block I), the ten games' table (information for him, claude/agents/rv66/last-ten.txt), his look.",
+ "gate": "gates/regress/131-accuracy-near-chesscom.js",
+ "checks": [
+  "TC-(R207|RV66)"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^TC-(R207|RV66[def])"
+  },
+  {
+   "name": "upright",
+   "match": "^TC-RV66g game \\d+: the summary reads"
+  },
+  {
+   "name": "turned",
+   "match": "^TC-RV66g game \\d+: and the same on the phone turned"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "one-blunder-counts-in-full",
+   "patch": "breaks/131-one-blunder-counts-in-full.diff",
+   "why": "no most a move can cost: a single blunder sinks a good game's number far under chess.com's",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "book-moves-are-left-out",
+   "patch": "breaks/131-book-moves-are-left-out.diff",
+   "why": "the book moves are left out of the count instead of counting as moves that cost nothing: a short game reads far under chess.com's number",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-engines-own-move-is-charged",
+   "patch": "breaks/131-the-engines-own-move-is-charged.diff",
+   "why": "the best move is charged for a lower score after it",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-summary-forgets-the-book",
+   "patch": "breaks/131-the-summary-forgets-the-book.diff",
+   "why": "the summary leaves the book moves out while the formula counts them: both cards read lower than the stored numbers give",
+   "mustFailIn": [
+    "upright",
+    "turned"
+   ]
+  }
+ ]
+}

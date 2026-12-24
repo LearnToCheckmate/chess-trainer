@@ -1,0 +1,68 @@
+{
+ "job": "two-bishops-mate-plays-from-the-exact-table-and-its-first-note-is-true-2026-12-23",
+ "about": "Batch 18 (#557, LS24): Two Bishops Mate practised against a king that answers from the exact table (gate 503 in the page, blocks a, b and c; the checks are the ones gates 458 to 461 share, gates/drive/exact-mate.js). Graded: the opening of practice; a run off the book from 1.Bc4+ with one move that makes the mate much longer; the two refusals (1.Bf6, where the king takes the bishop, and stalemate); the words after every move, stage 1 closing in the corner among them; and two runs by the hints alone, to exactly the number of moves they should take. The node half is the file --node, the screen at three sizes the file --three-sizes. NOT COVERED: how long the table takes on his phone.",
+ "gate": "gates/regress/503-two-bishops-mate-on-the-exact-table.js",
+ "env": {
+  "CT_B503": "abc"
+ },
+ "checks": [
+  "^TC-LS-503"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "practice opens",
+   "match": "^TC-LS-503e "
+  },
+  {
+   "name": "a run off the book",
+   "match": "^TC-LS-503(f|g off the book)"
+  },
+  {
+   "name": "the two refusals",
+   "match": "^TC-LS-503h "
+  },
+  {
+   "name": "by the hints alone",
+   "match": "^TC-LS-503(i|g by the hints)"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-lesson-loses-the-table",
+   "patch": "breaks/503-the-lesson-loses-the-table.diff",
+   "why": "the lesson is no longer on the table: its king walks to the centre, nothing is said about how far the mate is, and a move that gives the win away is kept",
+   "mustFailIn": [
+    "practice opens",
+    "a run off the book",
+    "by the hints alone"
+   ]
+  },
+  {
+   "name": "a-slower-move-that-still-wins-is-refused",
+   "patch": "breaks/459-a-slow-move-that-still-wins-is-refused.diff",
+   "why": "the rule the lesson had until this job: a move that makes the mate three or more moves longer is refused, though the win is still there",
+   "mustFailIn": [
+    "a run off the book"
+   ]
+  },
+  {
+   "name": "the-corner-is-never-seen",
+   "patch": "breaks/503-the-corner-is-never-seen.diff",
+   "why": "the app never finds the king shut in a corner, so stage 1 stays open to the mate",
+   "mustFailIn": [
+    "by the hints alone"
+   ]
+  },
+  {
+   "name": "the-same-number-twice",
+   "patch": "breaks/503-the-same-number-twice.diff",
+   "why": "a move that leaves the mate as far away as it was reads \"Mate in 12 now, it was 12\" instead of \"Still mate in 12\"",
+   "mustFailIn": [
+    "a run off the book",
+    "by the hints alone"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

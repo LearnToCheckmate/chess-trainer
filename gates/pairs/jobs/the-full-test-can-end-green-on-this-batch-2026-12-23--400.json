@@ -1,0 +1,42 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--400",
+ "about": "QA49 (batch 18, B17), the final read's T4: gate 400 printed PASS for the narrow puzzle column whatever stood in its header, and called a column narrow whenever the count box was missing, so a count box lost at his size relaxed every line that reads it. The narrow column is named by its size now (667x375) and must say its tier above the buttons.",
+ "gate": "gates/regress/400-sideways-drill-and-puzzles-one-bottom.js",
+ "checks": [
+  "TC-LY25[b-g] "
+ ],
+ "situations": [
+  {
+   "name": "his-phone-sideways",
+   "match": "^TC-LY25\\w w761h375\\S* puzzle"
+  },
+  {
+   "name": "narrow-column",
+   "match": "^TC-LY25\\w w667h375 puzzle"
+  },
+  {
+   "name": "other-sizes",
+   "match": "^TC-LY25\\w (w812h375|w844h390|w932h430)\\S* puzzle"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-narrow-column-says-no-tier",
+   "patch": "breaks/qa49-400-the-narrow-column-says-no-tier.diff",
+   "why": "the tier is taken off the header of every sideways phone, also where no count box under the buttons carries it",
+   "mustFailIn": [
+    "narrow-column"
+   ]
+  },
+  {
+   "name": "no-sideways-phone-has-the-count-row",
+   "patch": "breaks/qa49-400-no-sideways-phone-has-the-count-row.diff",
+   "why": "every sideways phone gets the narrow column's four buttons with no count box, his among them - which the gate passed whole while 'narrow' was read off the missing box",
+   "mustFailIn": [
+    "his-phone-sideways",
+    "other-sizes"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

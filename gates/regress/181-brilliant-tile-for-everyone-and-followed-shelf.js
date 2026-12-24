@@ -141,9 +141,10 @@ L.run(async()=>{
      const b=await L.launch(L.geoOpts({geo,dev:false,name:'b181-games-'+geo,store:st}));await b.open();await b.tile('Review').catch(()=>{});await b.settle(1500);
      const t=await tileRead(b);const f=t.tiles.find(x=>x.label==='Famous brilliant moves');
      // batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B, FB-03): the tile is a PRACTICE CARD
-     // in the row under the PGN box, not a row of the games box - the job moved it; this line followed. Its name is one painted line (the label's
-     // own box at most 24px tall), the card a full tap target, above the games box and outside it.
-     L.say(t.tiles.length===1&&!!f&&!f.inBox&&f.inPractice&&f.ink.h<=24&&f.h>=44&&!!f.box&&f.b<=f.box.t+0.5&&f.box.st===0,geo+' TC-R250f with his games listed the Famous tile is a practice card above the games box (not in it), its name one line and the card a full tap target ('+(f&&Math.round(f.h))+'px, its name '+(f&&Math.round(f.ink.h))+'px, box '+(f&&f.box&&Math.round(f.box.t)+'-'+Math.round(f.box.b))+')',f);
+     // in the row under the PGN box, not a row of the games box - the job moved it; this line followed. Its name is at most two painted lines (the
+     // label's own box at most 41px tall; RE-KEYED batch 18 DR10: it had the row to itself and one line until Practice your mistakes stands beside it at
+     // zero cards too), the card a full tap target, above the games box and outside it.
+     L.say(t.tiles.length===1&&!!f&&!f.inBox&&f.inPractice&&f.ink.h<=41&&f.h>=44&&!!f.box&&f.b<=f.box.t+0.5&&f.box.st===0,geo+' TC-R250f with his games listed the Famous tile is a practice card above the games box (not in it), its name at most two lines and the card a full tap target ('+(f&&Math.round(f.h))+'px, its name '+(f&&Math.round(f.ink.h))+'px, box '+(f&&f.box&&Math.round(f.box.t)+'-'+Math.round(f.box.b))+')',f);
      // #553 B1 RE-PIN [jobs/the-review-list-scrolls-the-whole-page-or-the-list-under-a-fixed-top-decided-on-the-desk-with-pictures-first-2026-11-22,
      // his card-69 pick 'whole-page']: the page scrolls as one now, so 'the page does not scroll' is gone; the games box holds every game it
      // renders (no scroller of its own) and starts above the tab bar with the tile in.

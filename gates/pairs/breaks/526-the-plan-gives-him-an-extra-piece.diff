@@ -1,0 +1,11 @@
+diff --git a/lessons.js b/lessons.js
+index ffed6df..ca2476c 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -588,5 +588,5 @@ const OPENINGS=[
+         idea:"White's most respected reply: grab the pawn with check and retreat the bishop. Black's king walks to e7, a pawn down, with active play in return.",
+         notes:["King's pawn.","The Open Game.","Hit e5.","Defend e5.","Eyeing f7.","The Two Knights.","Lunging at f7.","…Bc5!! the Traxler.","The safest grab; considered White's best.","The king steps up and hits the bishop.","The bishop retreats to safety.","Activate the rook on the half-open f-file, with active play for the pawn."],
+-        plans:"You are a pawn down with active play: use the half-open f-file, and swing the queen over with …Qe8 and …Qg6. A calmer way to handle the Traxler." } ] },
++        plans:"Keep the extra piece, untangle the king (…Kf7, …Re8) and use the open f-file. A calmer way to handle the Traxler." } ] },
+   { name:"From's Gambit", video:{ id:"4fXvAdX8pqo", title:"From's Gambit", author:"Hanging Pawns", length:"32 min" }, eco:"A02", side:"b", cat:"⚔️ Gambits as Black",
+     line:["f4","e5","fxe5","d6","exd6","Bxd6","Nf3","g5","g3","g4","Nh4"],

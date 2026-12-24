@@ -192,14 +192,22 @@ function combine(root,redLog,subLog,outPath,opts={}){
 //   V4  the red suite's log and the rerun's log it names are found (gates/logs, then claude/agents/gatelogs) and neither was
 //       launched with a CT_* scoping variable (gates/ct-scoping-vars.sh --named, exit 0 only: a log with no 'ct environment:'
 //       line is refused here, because every log that can feed a combine is newer than #554)
-//   V5  the red suite's manifest footer reads 0 missing, 0 unlisted and 0 unreadable, and its reqset was VERIFIED
+//   V5  the red suite's manifest footer reads 0 missing, 0 unlisted and 0 unreadable, and its reqset was VERIFIED; and EVERY GATE OF
+//       THE LIST IS IN THIS LOG [batch 18 QA49, #557; the final read of batch 18, T5: the joined log was never asked it], in two calls
+//       of the doors a full suite goes through: gates/gatemanifest.sh check exits 0 on this tree (every gate the list requires has its
+//       file, and no file is off the list), and gates/records-gate.sh --nolog <this log> exits 0 (every gate file has its green in the
+//       log - what gates.sh's records_door asks of a full suite's own log since QA17). V7 cannot ask it: it holds the log to a combine
+//       of the same two logs, so a gate the combine itself lost (its result cut out of its section, a file the plan's glob does not
+//       see) is missing from both alike. The two calls are asked AFTER V6, because they read the gates of the tree they stand on: over a
+//       log another tree was gated by, V6's answer is the true one (a landed combined log reads as it did before #557); and before V7,
+//       because V7 runs the fast layers again and those take up to an hour.
 //   V6  HEAD is the commit the rerun ran over and the tracked tree is clean, so the tree being pushed is the tree the rerun gated
 //   V7  RE-DERIVED, NOT READ: combine() is run again now over the two named logs - so the md5 identity, the toolchain, the plan,
 //       a green section for every gate in it and the fast layers are all measured again - and the re-derived log must carry the
 //       same gate sections in the same order with the same PASS count per section as the one on disk
 //   V8  the three footer checks a full suite applies before it may print GATES GREEN, run fresh over the combined log and the
 //       tree: the assertion-count ratchet (gates/assertcount.sh check), the coverage ratchet (gates/coverage-ratchet.js check)
-//       and the records door (gates/records-gate.sh <merge-base with origin/main> HEAD, --harnesses, --checks)
+//       and the records door (gates/records-gate.sh <merge-base with origin/main> HEAD, --harnesses, --checks; its --nolog is V5's)
 //   V9  the tree is not on the held register (gates/held.sh check, exit 0 only; 1 is HELD and 2 is not a clearance)
 // WHAT IT DOES NOT DO, said so it is not over-read: it trusts combine()'s read-set scan, which is textual (the design's first
 // risk); and the rule that sends a red fixed in APP CODE to a full rerun is rule 1 of plan(), re-run at V7, not a separate check.
@@ -236,6 +244,10 @@ function verify(root,file,want,opts={}){
   if(!S.head||S.head!==headNow)return refuse('V6','the rerun ran over HEAD '+(S.head||'?').slice(0,12)+' but HEAD is '+headNow.slice(0,12)+': the tree being pushed is not the tree the rerun gated');
   const dirty=git(root,['status','--porcelain','--untracked-files=no']).trim();
   if(dirty)return refuse('V6','the tracked tree is dirty ('+dirty.split('\n').length+' path(s)), so HEAD is not what would be pushed');
+  {const m=ext('bash',['gates/gatemanifest.sh','check']);   // [QA49] the list as it stands on THIS tree, not as the red suite read it: 1 a required gate is missing, 2 an unlisted one
+    if(m.rc!==0)return refuse('V5','the list of gates does not hold on this tree (gatemanifest.sh check exit '+m.rc+'), so no log can carry every gate of it: '+m.out.split('\n').slice(-3).join(' | ').slice(0,240));
+    const q=ext('bash',['gates/records-gate.sh','--nolog',path.resolve(file)]);   // [QA49] every gate file has its green in THIS log
+    if(q.rc!==0)return refuse('V5',(q.rc===1?'A GATE OF THE LIST IS NOT IN IT':'whether every gate of the list is in it could not be asked, which is not a clearance')+' (records-gate.sh --nolog exit '+q.rc+'): '+q.out.replace(/\s*\n\s*/g,' | ').slice(-300));}
   if(R.md5!==h[2])return refuse('V7','the combined log names bundle '+h[2]+' and its red suite measured '+R.md5);
   const c=combine(root,red,sub,null,opts);
   if(c.refused)return refuse('V7','re-deriving the combine now refuses: '+c.refused);
@@ -361,6 +373,7 @@ function selftest(){
   w('chess.jsx','src-dirty');vcase('RAR-36',x=>x,{},/^V6: the tracked tree is dirty/,'refused: the tracked tree is dirty');sh(['checkout','-q','--','chess.jsx']);
   w('gates/regress/10-a.js',"const L=require('../lib');// fix");sh(['-c','user.email=t@t','-c','user.name=t','-c','commit.gpgsign=false','commit','-qam','fix']);
   vcase('RAR-37',x=>x,{},/^V6: the rerun ran over HEAD/,'refused: HEAD moved past the commit the rerun gated');
+  vcase('RAR-37b',x=>x,{ext:extWith('--nolog',1)},/^V6: the rerun ran over HEAD/,'a landed combined log read on a later tree, which holds a gate the log never knew: V6 answers it, not the list of gates');
   sh(['reset','-q','--hard','HEAD~1']);
   w('app.js','bundle-2');sh(['-c','user.email=t@t','-c','user.name=t','-c','commit.gpgsign=false','commit','-qam','app']);
   const vsub2=mk('logs/9w-subset-all.log',{only:['11-b'],verdict:'SUBSET OK #9',hd:cp.execFileSync('git',['rev-parse','HEAD'],{cwd:T,encoding:'utf8'}).trim()});
@@ -377,6 +390,41 @@ function selftest(){
   // RAR-47: the records range is asked when HEAD is ahead of origin/main, and its refusal is reported
   sh(['update-ref','refs/remotes/origin/main','HEAD~0']);
   vcase('RAR-47',x=>x,{ext:(n,a)=>a.join(' ').includes('records-gate.sh --harnesses')?{rc:2,out:'x'}:{rc:0,out:'ok'}},/^V8: the records door refuses --harnesses/,'refused: the records door\'s harness half refuses');
+  // RAR-48 to RAR-54 [batch 18 QA49, #557; the final read of batch 18, T5]: IS EVERY GATE OF THE LIST IN THE JOINED LOG. First the two doors by
+  // their exits, then the REAL records-gate.sh and control-audit.js over this scratch repository: a joined log carrying every gate on
+  // disk is accepted, and one with a gate missing is refused - in two ways V7 passes, because the combine loses the gate too.
+  vcase('RAR-48',x=>x,{ext:extWith('--nolog',1)},/^V5: A GATE OF THE LIST IS NOT IN IT/,'refused: the landing door says a gate is not in the joined log');
+  vcase('RAR-49',x=>x,{ext:extWith('--nolog',2)},/^V5: whether every gate of the list is in it could not be asked/,'refused: the landing door could not answer (exit 2)');
+  vcase('RAR-50',x=>x,{ext:extWith('gatemanifest.sh',1)},/^V5: the list of gates does not hold/,'refused: a gate the list requires has no file on this tree');
+  vcase('RAR-51',x=>x,{ext:extWith('gatemanifest.sh',2)},/^V5: the list of gates does not hold/,'refused: a gate on this tree is not on the list');
+  for(const f of ['records-gate.sh','control-audit.js'])fs.copyFileSync(path.join(__dirname,f),path.join(T,'gates',f));
+  const real=(n,a)=>a.includes('--nolog')?realExt(T)(n,a):{rc:0,out:'ok'};
+  v=verify(T,CF,'#9',VO({ext:real}));
+  t('RAR-52',!!v.ok,'the REAL landing door over the joined log that carries every gate on disk: accepted'+(v.refused?' (refused: '+v.refused+')':''));
+  // (a) the kept gate 12-c prints a line that begins `--- `, which ends its section for the combine's reader: its green line is seen in the red
+  //     suite's log (so the plan keeps it) and is not in the joined log
+  const cutRed=fs.readFileSync(vred,'utf8').replace('PASS 12-c one\n','PASS 12-c one\n--- a heading of its own ---\n');fs.writeFileSync(path.join(T,'logs/9y-all.log'),cutRed);
+  const CY=path.join(T,'logs/9y-combined.log'),cy=combine(T,path.join(T,'logs/9y-all.log'),vsub,CY,{fast:FASTOK});
+  v=cy.ok?verify(T,CY,'#9',VO()):{refused:'combine: '+cy.refused};
+  t('RAR-53a',!!cy.ok&&!!v.ok,'DENOMINATOR a gate whose result the combine cut out of its section: combine writes the log and every other check passes it'+(v.refused?' (refused: '+v.refused+')':''));
+  v=cy.ok?verify(T,CY,'#9',VO({ext:real})):{refused:'combine: '+cy.refused};
+  t('RAR-53b',!!v.refused&&/^V5: A GATE OF THE LIST IS NOT IN IT/.test(v.refused)&&/\b12-c\b/.test(v.refused),'the REAL landing door refuses it, and names the gate ('+(v.refused||'ACCEPTED')+')');
+  // (b) a gate file the plan's glob does not see (its name does not begin with a digit), which gates.sh runs and the list requires
+  w('gates/regress/zz-late.js',"const L=require('../lib');");
+  const CZ=path.join(T,'logs/9z-combined.log'),cz=combine(T,vred,vsub,CZ,{fast:FASTOK});
+  v=cz.ok?verify(T,CZ,'#9',VO({ext:real})):{refused:'combine: '+cz.refused};
+  t('RAR-54',!!cz.ok&&!!v.refused&&/^V5: A GATE OF THE LIST IS NOT IN IT/.test(v.refused)&&/\bzz-late\b/.test(v.refused),'a gate file neither log ran and the plan does not see: the REAL landing door refuses the joined log and names it ('+(v.refused||'ACCEPTED')+')');
+  fs.unlinkSync(path.join(T,'gates/regress/zz-late.js'));
+  // RAR-55 THE SUBJECT REMOVED (CLAUDE.md: a new control set is run once without the thing it controls, and seen to go red): this same selftest
+  // over a copy of this file whose verify asks neither door. Exactly the refusals above must fail there; the child skips this arm.
+  if(process.env.CT_RAR_SUBJECT_ARM!=='off'){
+    const me=fs.readFileSync(__filename,'utf8');
+    const cut=me.replace("    if(q.rc!==0)return refuse('V5'","    if(false)return refuse('V5'").replace("    if(m.rc!==0)return refuse('V5'","    if(false)return refuse('V5'");
+    const cf=path.join(T,'gates/rar-defanged.js');fs.writeFileSync(cf,cut);   // beside the two copied doors, which the child copies on from there; nothing is written in the real gates/
+    const ch=cp.spawnSync('node',[cf,'selftest'],{encoding:'utf8',env:Object.assign({},process.env,{CT_RAR_SUBJECT_ARM:'off'}),maxBuffer:1<<24});
+    const got=((ch.stdout||'').match(/^  FAIL (RAR-\w+)/gm)||[]).map(l=>l.replace('  FAIL ','')).join(',');
+    t('RAR-55',cut!==me&&ch.status===1&&got==='RAR-48,RAR-49,RAR-50,RAR-51,RAR-53b,RAR-54','with the two questions taken out of verify, exactly RAR-48, 49, 50, 51, 53b and 54 go red: '+(got||'none')+' (exit '+ch.status+')');
+  }
   fs.rmSync(T,{recursive:true,force:true});
   console.log('rerun-after-red selftest: '+pass+' ok, '+fail+' FAIL');
   return fail?1:0;

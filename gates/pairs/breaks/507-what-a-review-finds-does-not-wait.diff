@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9210,5 +9210,5 @@
+   const acctNoRoom=(id,opt)=>{if(ACCT_UNREAD||(opt&&opt.sync))return false;const L=acctListed();if(L.length<ACCT_MAX||L.indexOf(id)>=0)return false;if(!opt||(!opt.quiet&&!opt.auto))setAcctFull(id);return true;};
+   const acctWaitRef=useRef(null);if(acctWaitRef.current===null)acctWaitRef.current=acctWaitLoad();
+-  const acctWaitPut=(id,m,b,d)=>{acctWaitRef.current=acctWaitSave(acctWaitAdd(acctWaitRef.current,id,m,b,d));};
++  const acctWaitPut=(id,m,b,d)=>{if(true)return;/* BREAK: what a review finds before his answer is thrown away, as before */acctWaitRef.current=acctWaitSave(acctWaitAdd(acctWaitRef.current,id,m,b,d));};
+   const glAlsoRef=useRef({});   // RV65: {a game more than one listed account holds: {ids: those accounts, was: the side of the one first by name}}, written by mergeGames
+   /* RV65: his answer about an account (or its mine switch) settles what waited for it, and the list and the review behind it are drawn again from the side that is his now */

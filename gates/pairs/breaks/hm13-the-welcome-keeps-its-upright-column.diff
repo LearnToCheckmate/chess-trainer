@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c570db5..5da9b4f 100644
+index 7751c0c..9d0846f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15036,5 +15036,5 @@ function AppMain(){
-           </div>
+@@ -17212,3 +17212,3 @@ function AppMain(){
          </div>);})()}
 -      {homeScreen&&welcomeOn&&(()=>{/* #555 B2, AUD-H21: the one-screen welcome (see welcomeOn). Over Home (zIndex 600), opaque, nothing scrolls. */
 +      {homeScreen&&welcomeOn&&(()=>{const hSide=false;/* #555 B2, AUD-H21: the one-screen welcome (see welcomeOn). Over Home (zIndex 600), opaque, nothing scrolls. */
          const _li=(re)=>{const i=LIB.findIndex(o=>re.test(o.name));return i>=0?i:null;};
-         const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and your first lesson is the Italian Game',elo:600,ls:_li(/^Italian Game$/)},

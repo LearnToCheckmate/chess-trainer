@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2066,5 +2066,5 @@
+    by the same kind of piece is spelt as the capture was - "Bxd4 hangs the bishop (Bxd4)" - so there the reply is said by its piece: "Bxd4 hangs the bishop: the bishop on a7 takes back".
+    '' where the two are spelt differently (the signs + and # aside), and the words stay as they were. */
+-  try{const c=(x)=>String(x||'').replace(/[+#]+$/,'');return (was&&c(was)===c(san))?('the '+PNAME[g2.board[r.fr][r.fc].t]+' on '+rc2sq(r.fr,r.fc)):'';}catch(e){return '';}}
++  try{const c=(x)=>String(x||'').replace(/[+#]+$/,'');return (false&&was&&c(was)===c(san))?('the '+PNAME[g2.board[r.fr][r.fc].t]+' on '+rc2sq(r.fr,r.fc)):'';}catch(e){return '';}}
+ function wrongWhy(pos,mv){
+   try{

@@ -1,7 +1,7 @@
 // gates/measure-accuracy-vs-chesscom.js - #549 item (82),
 // jobs/accuracy-reads-38-and-16-points-under-chesscom-on-a-game-that-ends-in-a-blunder-2026-10-11.
 // REPORT-ONLY: not a gate, asserts nothing, changes nothing; the grading formula is Kunal's to choose after the numbers. Drives the bundle's Review over answer-key PGNs and records, per game, our per-side accuracy
-// (window.__ctReview.summary), the per-move accuracies (analysis[i].macc / wdrop, the exact inputs gameAcc reads)
+// (window.__ctReview.summary), what each move cost (analysis[i].acost, the exact input gameAcc reads since RV66; macc, a move accuracy, before) and its fall in winning chances (wdrop)
 // and chess.com's stored ApiWhiteAccuracy / ApiBlackAccuracy. Appends one JSON line per game to OUT.
 // usage: CT_APP=<bundle> node gates/measure-accuracy-vs-chesscom.js <key.pgn> <out.jsonl> [maxGames] [firstLinkSubstring]
 //   key.pgn: the tracker's docs/chesscom-reviewed-games-kunal2023-since-2026-09-01 field pgn (each game carries
@@ -35,7 +35,7 @@ const done=new Set();try{for(const l of fs.readFileSync(OUT,'utf8').split('\n'))
       await R.importPgn(b,g,300000);
       const r=await b.page.evaluate(()=>{const v=window.__ctReview;if(!v)return null;
         return {sum:{w:v.summary.w,b:v.summary.b,book:v.summary.book},
-          an:v.analysis.map(o=>({cls:o.cls&&o.cls.label,macc:o.macc,wdrop:o.wdrop,eb:o.evalBefore,ea:o.evalAfter,loss:o.loss,san:o.san||o.move||null}))};});
+          an:v.analysis.map(o=>({cls:o.cls&&o.cls.label,acost:o.acost,wdrop:o.wdrop,eb:o.evalBefore,ea:o.evalAfter,loss:o.loss,san:o.san||o.move||null}))};});
       const row={gi,link,white:tag(g,'White'),black:tag(g,'Black'),result:tag(g,'Result'),term:tag(g,'Termination'),tc:tag(g,'TimeClass')||tag(g,'TimeControl'),
         ccW:+tag(g,'ApiWhiteAccuracy'),ccB:+tag(g,'ApiBlackAccuracy'),ourW:r&&r.sum.w.accuracy,ourB:r&&r.sum.b.accuracy,book:r&&r.sum.book,
         countsW:r&&r.sum.w.counts,countsB:r&&r.sum.b.counts,an:r&&r.an,secs:Math.round((Date.now()-t0)/1000),at:new Date().toISOString()};

@@ -68,6 +68,9 @@ async function hasBtn(b,re){return b.page.evaluate((src)=>{const re=new RegExp(s
 /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: upright the note is the white bubble - its move in the header, the note under it; this reads it back in the box's own shape
    ('2… Nc6: Defend e5 and develop.'), and falls back to the room's text (sideways, the folded line, any screen with no bubble). */
 async function noteText(b){const t=await b.page.evaluate(()=>{const bb=document.querySelector('[data-ct="lesson-bubble"]');if(!bb)return null;const mv=((bb.querySelector('[data-ct="lesson-bubble-move"]')||{}).innerText||'').trim();const tx=((bb.querySelector('[data-ct="lesson-bubble-txt"]')||{}).innerText||'').replace(/\s*\n\s*/g,' ').trim();return mv?(mv+(tx?': '+tx:'')):tx;});return t!=null?t:b.text(NOTE);}
+/* #557 LS17 and LS24: a mate lesson on the exact table works it out when its practice opens (a second or two here), and says "The king is getting ready" until the board is the player's. A gate that opens one
+   of those (the five mates of gate 84's list) waits here before it reads the opening note or taps a piece. Any other lesson passes straight through. */
+async function ready(b){for(let i=0;i<600;i++){if(!/is getting ready/.test((await noteText(b))||''))return true;await b.page.waitForTimeout(100);}return false;}
 async function demoPly(b){const t=(await noteText(b))||'';if(/Press Play/.test(t))return 0;const m=t.match(/^(\d+)(\.|…)\s/);if(!m)return -1;return m[2]==='.'?2*(+m[1])-1:2*(+m[1]);}
 // #553 nav symbols (card 70): the button draws an svg now (line-play, line-pause, the curled arrow 'reset'), not a text glyph, so its state is
 // read from the icon it draws and reported in the glyphs every caller already compares against (▶ paused, ⏸ playing, ↻ at the end).
@@ -80,7 +83,7 @@ async function textRect(b,re){return b.page.evaluate((src)=>{const re=new RegExp
 // every scrolling box on screen: scrollHeight vs clientHeight
 async function scrollers(b){return b.page.evaluate(()=>{const r=[];for(const el of document.querySelectorAll('div')){const st=getComputedStyle(el);if((st.overflowY==='auto'||st.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+1){const rc=el.getBoundingClientRect();r.push({top:Math.round(rc.top),h:Math.round(rc.height),sh:el.scrollHeight,ch:el.clientHeight,pos:st.position,scrollTop:Math.round(el.scrollTop)});}}return r;});}
 async function inLesson(b){return b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-note"]'));}
-async function closeSheet(b){await b.page.mouse.click(8,8);await b.page.waitForTimeout(300);}
+async function closeSheet(b){await b.page.mouse.click(8,8);await b.page.waitForTimeout(450);}   // a person's pace: the lesson's X stands within 24 points of this tap, and since HM14 the app drops a second tap that near within 350 ms once the sheet is gone (at 300 the X was missed two times in five)
 
 // ---- navigation ----
 async function discover(b){await b.home();await b.tile('Discover');await b.settle(400);}
@@ -286,5 +289,5 @@ S['kg-practice-m0']=async(b)=>{await S['kg-demo-end'](b);await tapBtn(b,/^(✋ N
 S['k11-demo-end']=async(b)=>{await S['kg-demo-end'](b);};
 S['k11-practice']=async(b)=>{await S['kg-practice-m0'](b);};
 
-module.exports={tapAnalyze,openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
+module.exports={tapAnalyze,openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,ready,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
   notes:'Discover -> group tile -> lesson row (intro card held by touching it) -> Got it -> pause at once -> Back/Forward a move by aria-label; ply read from the note box; practice moves are piece-tap then target-tap, the app replies after 420 ms; the line squares of any lesson come from the demo highlights (lineSquares).'};

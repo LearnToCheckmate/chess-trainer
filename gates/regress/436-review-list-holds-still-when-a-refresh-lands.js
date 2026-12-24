@@ -113,7 +113,7 @@ async function landed(b,want){const r=await waitFor(b,async()=>(await storedN(b)
 const range=(a)=>a.length?+(Math.max(...a)-Math.min(...a)).toFixed(1):null;
 L.run(async()=>{
   for(const g0 of GEOS){const geo=L.geoIs(g0,761,375)?'w761h375':g0;const gn=L.GEOS[geo].w+'x'+L.GEOS[geo].h;const T=gn+' TC-SP3-';
-    const wheel=async(b,dy)=>{await b.page.mouse.move(Math.round(L.GEOS[geo].w*0.4),Math.round(L.GEOS[geo].h*0.62));await b.page.mouse.wheel(0,dy);await b.settle(500);};
+    const wheel=async(b,dy)=>{await b.page.mouse.move(Math.round(L.GEOS[geo].w*0.4),Math.round(L.GEOS[geo].h*(L.GEOS[geo].h<500?0.85:0.62)));await b.page.mouse.wheel(0,dy);/* on the cards: sideways 0.62 is under the new games button (220 to 264), which is fixed, and a browser scrolls nothing from there */await b.settle(500);};
     if(ONLY.includes('A')){skew=0;nNew=0;const st=newSt();const b=await L.launch(L.geoOpts({geo,dev:false,name:'g436a-'+geo,store:STORE()}));await stub(b,st);await b.open();
       // a, b: the first opening of the launch - his name is typed, so this fetch starts by itself and was the loud one
       st.hold=true;await b.page.evaluate(ARM);await b.tile('Review');const up=await rowsUp(b);await waitFor(b,()=>st.wait.length>0,6000);await b.settle(700);

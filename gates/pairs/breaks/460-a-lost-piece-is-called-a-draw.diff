@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 38d17b44..623fc565 100644
+index 23739146..8a96ab6b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -332,7 +332,7 @@ function mateAnswer(T,g,own){let bc=-1;if(T.key==='bn')g.board.forEach((row,r)=>
+@@ -308,7 +308,7 @@ function mateAnswer(T,g,own){let bc=-1;if(T.key==='bn')g.board.forEach((row,r)=>
  function mateHint(T,g){let best=null,bv=255;for(const m of getLegal(g)){const ng=makeMove(g,m),a=mateAnswer(T,ng);if(!a){if(isInCheck(ng.board,ng.turn))return m;continue;}if(a.plies<bv){bv=a.plies;best=m;}}return best;}
  /* the refusal for a move that leaves nothing to take and gives the mate away all the same: rs = the king's answer, near = how many pieces it attacks. With a rook or a queen among them the game is
     still won after one is lost, so there the words say what is lost: the piece, and this mate */

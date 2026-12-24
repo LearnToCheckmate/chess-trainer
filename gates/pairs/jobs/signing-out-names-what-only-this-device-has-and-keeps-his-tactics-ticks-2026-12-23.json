@@ -1,0 +1,64 @@
+{
+ "job": "signing-out-names-what-only-this-device-has-and-keeps-his-tactics-ticks-2026-12-23",
+ "about": "batch 18 #557 B2, AC13 (the run's final read, fault 3; the play and account reader's PA1, PA8, PA15 and PA17): Sign out with 'Remove my data' cleared his pasted games, his Tactics ticks and the game in progress for good while the sheet said his progress stays in his account; what was still on its way to the account went without a word; the opponent stayed and his strength went; and offline the button did nothing. Signed in to a stand-in account that keeps what it is sent: the sheet names the pasted games and the game in progress before he taps, and only what there is; the ticks of both phones are in the account and back after signing in again; the opponent goes with his strength; a lesson finished a moment before he taps is in the account when the phone is cleared; an account that does not answer makes the sheet ask, with nothing cleared; and a server that never answers does not hold him (TC-AC13d..k, gate 473). What the page says is the other half (--page, gate 441). NOT covered: Firestore itself.",
+ "gate": "gates/regress/473-signing-out-keeps-the-devices-settings.js",
+ "env": {
+  "CT_G473_ONLY": "last"
+ },
+ "checks": [
+  "^TC-AC13[d-l]"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-words",
+   "match": "^TC-AC13d "
+  },
+  {
+   "name": "the-ticks-and-the-last-change",
+   "match": "^TC-AC13[efg] "
+  },
+  {
+   "name": "an-account-that-does-not-answer",
+   "match": "^TC-AC13[hij] "
+  },
+  {
+   "name": "the-sheet-closed-while-it-sends",
+   "match": "^TC-AC13l "
+  },
+  {
+   "name": "offline",
+   "match": "^TC-AC13k "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-sheet-says-nothing-of-them",
+   "patch": "breaks/473-the-sheet-says-nothing-of-them.diff",
+   "why": "the Sign out sheet does not name his pasted games and the game in progress",
+   "mustFailIn": [
+    "the-words"
+   ]
+  },
+  {
+   "name": "the-ticks-stay-on-the-phone",
+   "patch": "breaks/473-the-ticks-stay-on-the-phone.diff",
+   "why": "his ticks in Tactics & Strategy are not sent to the account",
+   "mustFailIn": [
+    "the-ticks-and-the-last-change"
+   ]
+  },
+  {
+   "name": "sign-out-clears-before-anything-is-sent",
+   "patch": "breaks/473-sign-out-clears-before-anything-is-sent.diff",
+   "why": "Sign out cancels the waiting backup and clears the phone at once, waits for a server that never answers, and leaves the opponent without his strength",
+   "mustFailIn": [
+    "the-ticks-and-the-last-change",
+    "an-account-that-does-not-answer",
+    "the-sheet-closed-while-it-sends",
+    "offline"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

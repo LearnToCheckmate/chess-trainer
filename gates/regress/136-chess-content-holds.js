@@ -18,7 +18,7 @@
 // and its words claim no extra pawn; TC-R212e the Lasker Trap note on 6.Bxb4 names a legal saving move within 0.5 of the engine's best.
 // P2/P3 - TC-R212f numbered moves in the audited notes are legal and agree with the line; g Tactics recapture and "save both" wording;
 // h Traxler "forced"; i Tennison material; j Cochrane errors marked; k Scotch two-pawn punch taught moves; l Space and Good bishop cards not
-// a pawn down; m Kieninger c9 goal true and its mate unique; n g575's accepted moves; o the Two Bishops note names the quicker move, and Bishop and Knight's demo has no weak answer;
+// a pawn down; m Kieninger c9 goal true and its mate unique; n g575's accepted moves; o no note of Two Bishops Mate says another move mates faster when it does not, and Bishop and Knight's demo has no weak answer;
 // p Lasker "new queen" reply and c13's Qxd1; q '#' on every generated mate; r '+'/'#' on every lesson SAN; s Stafford; t Queen v Pawn
 // "in front of"; u "long diagonal"; v "only legal move"; w g235's label.
 // KNOW ITS LIMIT: depth 16 in node, one thread - a deeper search may still move a 0.5 margin; the word checks are pinned to the words the
@@ -34,7 +34,7 @@ const E=require('../engine-extract');
 const T=require('../lone-king-table');
 const LES=process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js');
 const SF=path.join(__dirname,'..','..','stockfish-18-lite-single.js');
-const DEPTH=16, ENDDEPTH=22;   // the mate lessons are read at depth 22, as the audit read its endgames: at 16 the engine still takes the scripted king moves for best
+const DEPTH=16;
 const md5=s=>crypto.createHash('md5').update(s).digest('hex').slice(0,12);
 const src=fs.readFileSync(E.SRC_PATH,'utf8');
 const lsrc=fs.readFileSync(LES,'utf8');
@@ -68,9 +68,21 @@ function bnDemo(LS){const l=LS.find(x=>x.name==='Bishop & Knight Mate');
     if(!l)L.say(false,'TC-R212o Bishop & Knight Mate is in lessons.js');
     else{const r=replay(l.fen,l.line);const weak=[];let n=0;for(let i=1;i<r.plies.length;i+=2){const q=r.plies[i];const d=m=>{const v=T.plies(E.makeMove(q.g,m).board,'w');return v==null?999:v;};const mine=d(q.mv),most=Math.max(...E.getLegal(q.g).map(d));n++;if(mine<most)weak.push('ply '+(i+1)+' '+q.stored+' ('+(mine+1)/2+' against '+(most+1)/2+')');}
       L.say(!r.bad&&n>=15&&weak.length===0,'TC-R212o Bishop & Knight Mate (CHS-14): every one of the '+n+' answers in the demo holds out as long as any the king had, by the exact table'+(weak.length?' - NOT: '+weak.slice(0,5).join('; '):''),weak);}}
+/* TC-R212o Two Bishops Mate (CHS-14), RE-KEYED at LS24 (#557, batch 18, B9). This line held the first note to 'Bc4+ mates faster', and the engine at depth 22 seemed to confirm it: a mate distance read by a
+     search is only an upper bound, and it had found the shorter one for the slower move. By the exact table 1.Be5 is a quickest first move and 1.Bc4+ takes one move more. So a note that says another move
+     mates faster is held to the table, in the demo and in the failure line, and the pattern is tried on the old sentence too (checked both ways). */
+const FASTER136=/([KQRBN][a-h]?[1-8]?x?[a-h][1-8])[+#]?\s+(?:mates|wins|is)\s+(?:a move\s+|even\s+)?(?:faster|quicker|sooner)/i;
+function bbDemo(LS){const l=LS.find(x=>x.name==='Two Bishops Mate');if(!l){L.say(false,'TC-R212o Two Bishops Mate is in lessons.js');return;}
+    const mate=(g,mv)=>{const p=T.plies(E.makeMove(g,mv).board,'b');return p==null?999:p/2+1;};   // whole moves to mate after this move, against the best defense
+    const wrong=(q,note)=>{const c=FASTER136.exec(note||'');if(!c)return null;const mv=E.findMoveBySAN(q.g,c[1]);return !mv||mate(q.g,mv)>=mate(q.g,q.mv)?c[1]+' ('+(mv?mate(q.g,mv):'not legal')+' against '+q.stored+' '+mate(q.g,q.mv)+')':null;};
+    const lines=[[l.line,l.notes]].concat((l.top.fails||[]).map(f=>[f.line||[],f.notes||[]])),bad=[];let n=0,first=null;
+    for(const [line,notes] of lines){const r=replay(l.fen,line);if(r.bad)bad.push('does not replay at '+r.bad);r.plies.forEach((q,k)=>{if(k%2)return;if(!first)first=q;n++;const w=wrong(q,notes[k]);if(w)bad.push('ply '+(k+1)+': '+w);});}
+    const best=first?Math.min(...E.getLegal(first.g).map(m=>mate(first.g,m))):0,mine=first?mate(first.g,first.mv):999,old=first&&wrong(first,'The dark bishop takes d6 and f6: a wall. (Bc4+ mates faster here; the wall is the method to learn.)');
+    L.say(lines.length===2&&n===23&&bad.length===0&&mine===best&&!!old,'TC-R212o Two Bishops Mate (CHS-14): by the exact table 1.'+(first&&first.stored)+' is a quickest first move (mate in '+mine+'), and none of the '+n+' notes on White\'s moves, in the demo and in the failure line, says that another move mates faster when it does not (the note until LS24 did: '+old+')'+(bad.length?' - NOT: '+bad.join('; '):''),{bad,best,mine});}
 L.run(async()=>{
   const LS=lessonsAll(),PUZ=lit('PUZZLES'),TAC=lit('TACTICS'),STR=lit('STRAT'),RAW=rawGen();
   if(process.env.CT_G136_ONLY==='bn'){L.note('CT_G136_ONLY=bn: TC-R212o Bishop & Knight Mate alone, no engine');bnDemo(LS);return;}
+  if(process.env.CT_G136_ONLY==='bb'){L.note('CT_G136_ONLY=bb: TC-R212o Two Bishops Mate alone, no engine');bbDemo(LS);return;}
   L.say(LS.length>=200,'TC-R212 PRECONDITION lessons.js carries the lessons and their variations ('+LS.length+' lines read)',LS.length);
   L.say(Array.isArray(PUZ)&&PUZ.length===14,'TC-R212 PRECONDITION chess.jsx carries the 14 curated puzzles ('+(PUZ?PUZ.length:'none')+')');
   L.say(Array.isArray(TAC)&&TAC.length===13&&Array.isArray(STR)&&STR.length===18,'TC-R212 PRECONDITION chess.jsx carries the 13 Tactics and 18 Strategy cards ('+(TAC?TAC.length:'none')+', '+(STR?STR.length:'none')+')');
@@ -187,11 +199,7 @@ L.run(async()=>{
     L.say(al.length>0,'TC-R212n g575 (CHS-13): the "Sacrifice" puzzle accepts the quiet moves that hold as well ('+(al.join(', ')||'none')+')');
     for(const s of al){const mv=E.findMoveBySAN(g,s);const m=mv?await only(g575.f,mv):null;L.say(!!m&&m.sc>=b.sc-50,'TC-R212n g575: the accepted '+s+' is within 0.5 of the engine\'s best ('+fmt(m)+' against '+b.bm+' '+fmt(b)+')');}}
   bnDemo(LS);
-  { const l=byName('Two Bishops Mate');
-    if(!l)L.say(false,'TC-R212o Two Bishops Mate is in lessons.js');
-    else{const r=replay(l.fen,l.line);const q=r.plies[0];const nm=/([KQRBN][a-h][1-8][+#]?) mates faster/.exec(l.notes[0]||'');const fm=nm?E.findMoveBySAN(q.g,nm[1]):null;
-      const f=fm?await only(q.fen,fm,ENDDEPTH):null,m=await only(q.fen,q.mv,ENDDEPTH);
-      L.say(!!f&&f.mate!=null&&f.mate>0&&(m.mate==null||m.mate>f.mate),'TC-R212o Two Bishops Mate (CHS-14): 1.'+q.stored+' is not the quickest mate, and the first note names the quicker move, which the engine confirms ('+(nm?nm[1]:'no move named')+' '+fmt(f)+' against '+q.stored+' '+fmt(m)+' at depth '+ENDDEPTH+')');}}
+  bbDemo(LS);
   const c13=pz(/Lasker/);
   if(c13&&las){const g=E.fromFEN(c13.fen);const qm=E.getLegal(g).find(m=>m.promo&&m.promo.toLowerCase()==='q');const g2=qm?E.makeMove(g,qm):null;const b=g2?await best(fenOf(g2)):null;
     const rep=b&&b.bm?E.getLegal(g2).find(m=>uci(m)===b.bm):null;const repSan=rep?E.cleanSAN(E.makeMove(g2,rep).history.slice(-1)[0].san):'';

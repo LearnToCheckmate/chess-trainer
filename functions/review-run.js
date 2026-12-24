@@ -36,7 +36,8 @@ function searcher(eng) {
   return (fen, fresh, dx, nodes) => new Promise((resolve) => {
     const sign = (fen.split(" ")[1] || "w") === "w" ? 1 : -1;
     const a = C.revFoldNew();
-    cb = {score: (sc) => C.revFold(a, sc, sign), best: (bm) => { cb = null; resolve(C.revResult(a, bm, true)); }};
+    // the second look (nodes) reads the best line alone; the two lines are put back before the next search (importGame's sfEvalOn does the same)
+    cb = {score: (sc) => C.revFold(a, sc, sign), best: (bm) => { cb = null; if (nodes > 0) eng.send(C.REV_TWO_LINES); resolve(C.revResult(a, bm, true)); }};
     for (const c of C.revGoCmds(fen, fresh, dx, nodes)) eng.send(c);
   });
 }
@@ -94,18 +95,21 @@ async function runReview(eng, pgn, lv, opts) {
   // (2b) BR10: a deeper review's candidate Brilliants are graded on their Quick (depth 16) numbers too. The app reads its stored Quick review
   // first; the server holds none, so it searches them as importGame does when the cache has none (revQ16Fill: each candidate's table group
   // from its cleared start at the Quick depth) and keeps them with the entry (q16), where the app reads them.
-  // (2a) RV52: a forced reply's score is carried back, and a score that makes a big slip and stands alone is searched once more, C.REV_AGAIN_DX plies deeper
+  // (2a) RV52: a forced reply's score is carried back, and a doubtful score beside a big slip is searched once more, for its best line, C.REV_AGAIN_DX plies deeper
   // and C.REV_AGAIN_NODES positions at the most, from a cleared table (importGame's step 2, C.revLookAgain; opts.again === false leaves it out)
   const q16 = {}; let qOn = false, ag = null, X = null;
   const prs = () => X || (X = C.revPairs(res, {evW, ev2W, bU, aU}, ag));
   const grade = (i) => { try { return C.revGradePly(res, prs(), i, C.MISSED_BRIL, qOn ? {quick: null, kept: q16} : null); } catch (e) { return null; } };
   if (opts.again !== false) {
-    const r = await C.revLookAgain(res, prs(), grade, null, async (ps) => { const got = {}; for (const k of ps) got[k] = await one(fen(k), true, dx + C.REV_AGAIN_DX[L], C.REV_AGAIN_NODES[L]); return got; }, 16 + dx);
+    const look = async (ps, slips, own) => { const got = {}; for (const k of ps) got[k] = await one(C.revAt(res, k).fen, true, own ? dx : dx + C.REV_AGAIN_DX[L], own ? undefined : C.REV_AGAIN_NODES[L]); return got; };
+    const z = await C.revEndLook(res, prs(), look);   // RV73: a game's last position with one legal move is read past it, at the review's own depth
+    if (z) { ag = {i: [], p: {}, e: z}; X = null; }
+    const r = await C.revLookAgain(res, prs(), grade, null, look, 16 + dx);
     ag = r.ag; X = null;
   }
-  const postL = (i) => { const q = prs(), x = q.P[i]; return x.deep ? x.pv1 : C.revLineAt(res, q, pvU, i + 1); };
-  const preL = (i) => { const q = prs(), x = q.P[i]; return x.deep ? x.pv : x.held ? [x.b].concat(postL(i) || []) : C.revLineAt(res, q, pvU, i); };
-  const repU = (i) => { const q = prs(), x = q.P[i]; return x.deep ? ((x.pv1 && x.pv1[0]) || null) : q.F[i + 1] ? C._moveU(res.plies[i + 1].move) : bU[i + 1]; };
+  const postL = (i) => { const q = prs(), x = q.P[i]; return x.pv1 !== undefined ? x.pv1 : C.revLineAt(res, q, pvU, i + 1); };
+  const preL = (i) => { const q = prs(), x = q.P[i]; return x.pv !== undefined ? x.pv : x.held ? [x.b].concat(postL(i) || []) : C.revLineAt(res, q, pvU, i); };
+  const repU = (i) => { const q = prs(), x = q.P[i]; return x.pv1 !== undefined ? (x.pv1[0] || null) : q.F[i + 1] ? C._moveU(res.plies[i + 1].move) : bU[i + 1]; };
   if (L > 0) {
     const want = C.revQ16Want(N, grade);
     if (want.length) await C.revQ16Fill(res, want, q16, async (g0, g1) => { const rs = []; for (let i = g0; i <= g1; i++) rs.push(await one(fen(i), i === g0, 0)); return rs; });
@@ -130,7 +134,7 @@ async function runReview(eng, pgn, lv, opts) {
     const g = grade(i);
     const lab = (g && (C.GRADES2 ? (g.cls && g.cls.label) : (g.sel || (g.cls && g.cls.label)))) || "";
     if (!/^(Mistake|Blunder)$/.test(lab)) continue;
-    if (prs().P[i].deep) continue;   // RV52: looked at again already, at another depth
+    if (prs().P[i].da) continue;   // RV52: the position before it was searched deeper already
     const L1 = C.fxLine(res.positions[i], pvU[i]);
     if (L1.mate || Math.abs(evW[i]) >= 90000 || !(L1.net >= 1)) continue;
     const pos = res.positions[i]; const bm = C.uciToMove(pos, pvU[i][0]); if (!bm) continue;

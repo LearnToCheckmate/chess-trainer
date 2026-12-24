@@ -1,0 +1,39 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--137",
+ "about": "QA49 (batch 18, B17), the final read's T4: gate 137's 'the player's data is gone' said nothing about the linked accounts, because it seeded them in a shape the app never wrote and HM12's start set them aside before anything was wiped. The seed is the app's own list of 'site:name' now, and a line reads all six seeded items on the device before the wipe. TC-R213d (the account deleted), f (sign out, the box ticked), g (unticked: kept) and h (another account signs in).",
+ "gate": "gates/regress/137-no-browser-pro-switch.js",
+ "checks": [
+  "TC-R213[dfgh] "
+ ],
+ "situations": [
+  {
+   "name": "deleted",
+   "match": "^TC-R213d"
+  },
+  {
+   "name": "signed-out",
+   "match": "^TC-R213f"
+  },
+  {
+   "name": "kept",
+   "match": "^TC-R213g"
+  },
+  {
+   "name": "another-account",
+   "match": "^TC-R213h"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-wipe-forgets-the-linked-accounts",
+   "patch": "breaks/qa49-137-the-wipe-forgets-the-linked-accounts.diff",
+   "why": "ct_accts is on the wipe's keep list, so the accounts one player linked stay on the device for the next",
+   "mustFailIn": [
+    "deleted",
+    "signed-out",
+    "another-account"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

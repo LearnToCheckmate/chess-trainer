@@ -46,7 +46,7 @@ async function run(OUT){
         let rule=null;try{rule=localStorage.getItem('ct_bril_rule');}catch(e){}
         return {rule,engine:v.engine||null,book:v.summary.book,
           sum:{w:{accuracy:v.summary.w.accuracy,counts:v.summary.w.counts},b:{accuracy:v.summary.b.accuracy,counts:v.summary.b.counts}},
-          an:v.analysis.map(o=>({cls:o.cls&&o.cls.label,loss:o.loss,macc:o.macc,wdrop:o.wdrop,eb:o.evalBefore,ea:o.evalAfter})),
+          an:v.analysis.map(o=>({cls:o.cls&&o.cls.label,loss:o.loss,acost:o.acost,wdrop:o.wdrop,eb:o.evalBefore,ea:o.evalAfter})),
           cache:cache&&{evW:cache.evW,ev2W:cache.ev2W,bU:cache.bU,aU:cache.aU}};});
       if(!v)throw new Error('window.__ctReview is absent: this bundle predates #549 item (55)');
       if(!v.cache)throw new Error('no ct_evalcache entry of this game\'s length');
@@ -90,10 +90,9 @@ function report(IN){
         }
       }
       const panel=fr.accPanel[side],api=fr.accApi?fr.accApi[side]:null,ours=r.sum[side].accuracy;
-      // accuracy with chess.com's Book moves left out too: this side's first max(their Book, our Book) moves dropped from gameAcc's inputs
-      const winsW=[E.winPct((r.an[0].eb||0)*100)].concat(r.an.map(o=>E.winPct((o.ea||0)*100)));
-      const ourBookSide=mine.filter(i=>i<bookN).length,keep=mine.slice(Math.max(cc.Book,ourBookSide));
-      const ga=E.gameAcc(winsW,keep.map(i=>typeof r.an[i].macc==='number'?r.an[i].macc:E.moveAcc(r.an[i].wdrop||0)),keep);
+      // accuracy with chess.com's Book moves as book too: this side's first max(their Book, our Book) moves cost nothing
+      const ourBookSide=mine.filter(i=>i<bookN).length,nBook=Math.max(cc.Book,ourBookSide),keep=mine.slice(nBook);
+      const ga=E.gameAcc(keep.map(i=>({acost:r.an[i].acost,cls:{label:r.an[i].cls}})),nBook);
       const oursX=Math.round(Math.max(15,Math.min(99.5,ga==null?100:ga))*10)/10;
       const ccBookPlies=new Set(mine.slice(0,cc.Book));
       const bestOnCcBook=mine.filter(i=>ccBookPlies.has(i)&&i>=bookN&&r.an[i].cls==='Best').length;

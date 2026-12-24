@@ -1,0 +1,83 @@
+{
+ "job": "puzzle-words-hint-wrong-move-shown-finish-and-journey-end-2026-12-23",
+ "about": "PZ19 (#557, batch 18 B8; the app audit's A8-09, A8-14, A4-13, A4-14): four things Puzzles says or shows are so. (1) 'Look after it' is said only where the answer guards that piece; else the hint says the answer's kind - a check, a piece to take, a way out of check. (2) A wrong move's line never spells the reply as the move: 'Bxd4 hangs the bishop: the bishop on a7 takes back'. (3) A finish with the answer shown is drawn in the blue of the Show line with a white count, without the confetti; a drill card too. (4) With every puzzle solved the Journey reads 'Practice again' and opens Free play. Gate 509: 'pack' reads all 890 puzzles in node with the gate's own reading of the board; the sizes are the same puzzle solved and finished with the answer shown; 'drill' a mistakes card; 'journey' the end of the Journey, one puzzle left, and a fresh phone. NOT COVERED: whether a hint is the best thing to say; the daily and online packs on the screen (the same functions and colours); his look on his phone.",
+ "gate": "gates/regress/509-puzzle-words-say-what-is-so.js",
+ "checks": [
+  "TC-PZ19[a-o] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "pack",
+   "match": "^every puzzle: "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761: TC-PZ19[g-i] "
+  },
+  {
+   "name": "kunal761-medieval",
+   "match": "^kunal761-medieval: TC-PZ19[g-i] "
+  },
+  {
+   "name": "se",
+   "match": "^se: TC-PZ19[g-i] "
+  },
+  {
+   "name": "side-ins",
+   "match": "^side-ins: TC-PZ19[g-i] "
+  },
+  {
+   "name": "ipad",
+   "match": "^ipad: TC-PZ19[g-i] "
+  },
+  {
+   "name": "drill",
+   "match": "^kunal761: TC-PZ19j "
+  },
+  {
+   "name": "journey",
+   "match": "^kunal761: TC-PZ19[k-n] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "look-after-it-whatever-the-answer",
+   "patch": "breaks/pz19-look-after-it-whatever-the-answer.diff",
+   "why": "the hint names an attacked piece whatever the answer does, as before: 62 of the 67 first hints that say it are about something else",
+   "mustFailIn": [
+    "pack"
+   ]
+  },
+  {
+   "name": "the-reply-is-spelt-as-the-move",
+   "patch": "breaks/pz19-the-reply-is-spelt-as-the-move.diff",
+   "why": "'Bxd4 hangs the bishop (Bxd4)' again: the capture that takes back is written as the move it answers",
+   "mustFailIn": [
+    "pack"
+   ]
+  },
+  {
+   "name": "a-shown-finish-looks-solved",
+   "patch": "breaks/pz19-a-shown-finish-looks-solved.diff",
+   "why": "a finish with the answer shown is drawn in the green of a real solve, with its tick and its confetti",
+   "mustFailIn": [
+    "kunal761",
+    "kunal761-medieval",
+    "se",
+    "side-ins",
+    "ipad",
+    "drill"
+   ]
+  },
+  {
+   "name": "the-journeys-end-trains-a-solved-one",
+   "patch": "breaks/pz19-the-journeys-end-trains-a-solved-one.diff",
+   "why": "with every puzzle solved the button says 'Train next puzzle' and opens the last tier's first one, solved long ago",
+   "mustFailIn": [
+    "journey"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

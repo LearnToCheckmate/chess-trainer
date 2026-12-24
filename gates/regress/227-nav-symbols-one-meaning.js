@@ -68,7 +68,7 @@ const NAMED=[
   ['puzzle-rankup',b=>Z.states['rankup'](b),/^(Start Apprentice puzzles|Stay in Novice)$/],   /* RE-KEYED batch 18 PZ12: Continue became these two */
   ['lesson-intro',b=>D.states['intro'](b),/^Got it, play$/],
   ['lesson-more',async b=>{await D.states['practice-correct'](b);await b.page.locator('button[aria-label="More for this lesson"]').click();await b.settle(600);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Play this position/.test((x.innerText||'').trim()));if(e)e.scrollIntoView({block:'center'});});},/^Play this position vs Computer$/],   // the sheet scrolls; the button is found by its words
-  ['review-why',b=>R.states['why-open'](b),/^why$/],
+  ['review-why',b=>R.states['why-open'](b),/^Play it out$/],   /* RE-KEYED RV64 (batch 18): the why pill of the grade sheet is the button Play it out of the white bubble */
   /* #553 card 90 (his pick A, run-answers orchestrator-B14-DESK-ANSWERS-Q17-Q18-Q19-Q20-Q23-2026-11-24 (a)): the last worded buttons lose the
      sign too. Each is reached by its words and scrolled into view by them (the sheets scroll), never by a data-ct this build added. */
   ['play-resume',async b=>{await P.states['pp-m0'](b);await b.move('f2','f3');await b.move('e7','e5');await b.move('g2','g4');await b.tapCt('play-home').catch(()=>{});await b.settle(400);await b.tile('Play');await b.settle(800);await toWords(b,/^Resume your game in progress/);},/^Resume your game in progress/],

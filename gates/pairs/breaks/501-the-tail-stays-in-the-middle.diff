@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index eed56f68..f8bf7eb9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14170,5 +14170,5 @@ function AppMain(){
+     const r=sh.getBoundingClientRect(),br=bd.getBoundingClientRect(),foot=(row?row.getBoundingClientRect().top:window.innerHeight)-4;
+     const top=Math.ceil((br.bottom+WHY_TAIL)*2-0.02)/2,room=Math.max(0,Math.floor(foot-br.bottom-WHY_TAIL)),more=gradeMore();
+-    const mv=review&&review.plies[ply-1]&&review.plies[ply-1].move;const tail=mv?Math.round(Math.max(20,Math.min(r.width-20,br.left+((flip?7-mv.tc:mv.tc)+0.5)*br.width/8-r.left))*2)/2:20;
++    const mv=review&&review.plies[ply-1]&&review.plies[ply-1].move;const tail=mv?Math.round(r.width)/2:20;
+     if(gradeFit.top==null||Math.abs(top-gradeFit.top)>=0.5||Math.abs(room-gradeFit.room)>=1||tail!==gradeFit.tail||more!==gradeFit.more)setGradeFit({top,room,tail,more});
+     const h=sh.querySelector('[data-ct="rev-move-line"]');if(h&&h.offsetHeight>40&&gradeWord!==ply)setGradeWord(ply);}catch(e){}});

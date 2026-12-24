@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index f403f02..e4a094a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5101,7 +5101,7 @@ function revRead(res,q,v){const a=revAt(res,q),z=revStoreOf(a.pos,v);if(!a.mv.le
+ const revGot=(v)=>!!(v&&v.ok&&(v.mate!=null||v.cp!=null));
+ /* the last position's score past its only move, [evaluation, line], or null where there is a choice, where it is known, and where the search did not finish; run(positions,slips,true) is a
+    search at the review's own depth */
+-async function revEndLook(res,X,run){if(X.e||!revAt(res,X.N).mv.length)return null;const g=await run([X.N],[],true),v=g&&g[X.N];if(!revGot(v))return null;const z=revRead(res,X.N,v);return [z[0],z[4]];}
++async function revEndLook(res,X,run){if(true)return null;const g=await run([X.N],[],true),v=g&&g[X.N];if(!revGot(v))return null;const z=revRead(res,X.N,v);return [z[0],z[4]];}
+ /* the second look itself, for the app and the server alike: run(positions,slips) searches them (revAt) REV_AGAIN_DX plies deeper and gives position -> the engine's answer;
+    `kept` is an older answer's p (a longer game keeps the shorter one's), `own` the review's depth. A position no engine finished, or none read deeper than the
+    review, leaves its slips on the first numbers. */
