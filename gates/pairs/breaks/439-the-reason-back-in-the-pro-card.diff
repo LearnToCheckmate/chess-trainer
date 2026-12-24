@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..7d612d0 100644
+index 434d40a..5a8a0d5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17417,3 +17417,2 @@ function AppMain(){
+@@ -19991,3 +19991,2 @@ function AppMain(){
            <div key={outAsk?'out':delAsk?'del':'acct'} className="scroll" style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px '+SHEET_PAD+'px'}}>
 -          {acctWhy&&!isPro&&!outAsk&&!delAsk&&<div data-ct="acct-why" style={{padding:'0 2px 12px',fontSize:'clamp(15px,3.2vw,15px)',fontWeight:700,color:'#f0d48a',lineHeight:1.45}}>{acctWhy}</div>}
-           {cloudUser?(
-@@ -17451,3 +17450,3 @@ function AppMain(){
+           {cloudUser?(<>
+@@ -20036,3 +20035,3 @@ function AppMain(){
              )}
 -            {upgradeMsg&&<div style={{marginTop:10,fontSize:'clamp(14px,2.5vw,14px)',color:'#f0d48a',lineHeight:1.45,textAlign:'center'}}>{upgradeMsg}</div>}
 +            {(upgradeMsg||acctWhy)&&<div style={{marginTop:10,fontSize:'clamp(14px,2.5vw,14px)',color:'#f0d48a',lineHeight:1.45,textAlign:'center'}}>{upgradeMsg||acctWhy}</div>}
