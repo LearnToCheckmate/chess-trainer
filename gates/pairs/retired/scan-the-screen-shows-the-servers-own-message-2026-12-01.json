@@ -1,0 +1,27 @@
+{
+ "job": "scan-the-screen-shows-the-servers-own-message-2026-12-01",
+ "about": "#554: the server's own sentence on the scan screen (n74). NOT covered: a real board reader (the function is stubbed here; it needs Kunal's deploy after the landing).",
+ "gate": "gates/regress/28-scan-client.js",
+ "checks": [
+  "^TC-SC-050 "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal730",
+   "match": "."
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-server-sentence-is-dropped",
+   "patch": "breaks/28-the-server-sentence-is-dropped.diff",
+   "why": "the catch shows 'Please try again' for every server error again",
+   "mustFailIn": [
+    "kunal730"
+   ]
+  }
+ ],
+ "timeoutSec": 2400,
+ "retired": "2026-12-24, SC5 (batch 18, #557, B18; jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23, his answer 281 A): no server answers a scan any more, so there is no sentence of its own to show. What can go wrong on the phone's road, and what the screen says then, is held by gate 28 (TC-SC-060 to TC-SC-063) and gate 580 (TC-SC5m, TC-SC5p). Moved out of gates/pairs/jobs so that no option reads it; its break stays in gates/pairs/breaks/."
+}

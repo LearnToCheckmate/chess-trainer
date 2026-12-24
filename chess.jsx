@@ -1395,7 +1395,7 @@ async function netFetch(url,opt){const c=typeof AbortController==='function'?new
     txt+=td.decode();return {ok:true,status:r.status,text:async()=>txt,json:async()=>JSON.parse(txt)};
   }finally{clearTimeout(t);}}
 /* WB12: WHAT NEEDS A CONNECTION SAYS SO AT THE TAP, in one sentence, with Try again (needNet in AppMain; the sheet is net-ask). */
-const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection',alerts:'Alerts need a connection',ask:'Ask why needs a connection'};
+const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',alerts:'Alerts need a connection',ask:'Ask why needs a connection'};
 const TryAgain=({ct,on})=>(<button type="button" data-ct={ct} className="ct-hit44" onClick={on} style={{padding:0,margin:0,background:'none',border:'none',font:'inherit',fontWeight:800,color:'var(--ac2)',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',whiteSpace:'nowrap'}}>Try again</button>);
 const NetOff=({k,style})=>(<div data-ct="net-off" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px',...style}}>{'You are offline. '+NET_NEEDS[k]+'.'}</div>);
 /* ════════ batch 18 ON8 (jobs/report-and-block-beside-the-other-players-name-2026-12-23; his answer A to question 289, 3:48pm ET Wed 23 Dec 2026, with its four pictures; US-R385; gate 570):
@@ -8421,7 +8421,7 @@ const PRO_WHY=(what,more)=>what+(PRO_ON_SALE?more:', and Pro is coming.');   /* 
 /* batch 18 AC8 (jobs/friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23; his pick A on Desk question 261, the Scan pick of 21 Dec applied to the same
    case): what only needs a sign-in opens the small pop-up Scan has (SC3) under its own title, with Sign in and Not now and no Pro card; what is part of Pro keeps the
    Account sheet with the reason as its FIRST line (it was the last of 18, inside the Pro card). Gate 439. */
-const SIGN_ASK={scan:'Sign in to scan a board',friends:'Sign in to add friends',nearby:'Sign in to play nearby',tourney:'Sign in to join tournaments',ask:'Sign in to ask a question'};
+const SIGN_ASK={friends:'Sign in to add friends',nearby:'Sign in to play nearby',tourney:'Sign in to join tournaments',ask:'Sign in to ask a question'};
 // SKINS: a "skin" is a full visual identity (palette + background texture + heading font + tile look + icons),
 // not just board colours. pal = index into THEMES (board + accent colours).
 /* #550 answer a22 (jobs/discover-tile-icons-should-match-each-theme-2026-11-11; Kunal's pick in chat, about 9:55am EST Wed 11 Nov 2026,
@@ -10025,23 +10025,17 @@ const greatWorkJoin=(a,b)=>{const A=greatWorkTidy(a),B=greatWorkTidy(b),run=(w)=
 const greatWorkLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(GREAT_K)||'null');}catch(e){}return greatWorkTidy(o);};
 const greatWorkSave=(o)=>{try{localStorage.setItem(GREAT_K,JSON.stringify(greatWorkTidy(o)));}catch(e){}};
 /* batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; his answer 281 A, 23 Dec 2026: the phone reads photos itself; story US-R395, gate 580).
-   THE PHONE'S OWN READER, AS PURE PIECES. The reading is board-reader-1.js, a file of its own that the app fetches at the FIRST scan and not before
+   THE PHONE'S OWN READER, AS PURE PIECES. It is the only one: nothing in the app asks a service to read a photo any more. The reading is board-reader-1.js, a file of its own that the app fetches at the FIRST scan and not before
    (readerLoad); the service worker keeps it like every other file of the site, so later scans work with no network. On this route nothing of a picture
    leaves the phone: the picture is drawn on a canvas, its greys are handed to the reader, and the reader asks the network for nothing.
    A reading is 64 answers AS THE PICTURE SHOWS THEM (row by row from its top left) with how sure the reader is of each. scanLocalFens gives the two
    positions it can mean - White at the bottom of the picture, or Black - each with the squares to mark on Check the board (less sure than SCAN_SURE);
    castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
    picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN, or there is hardly a piece. Drawn pieces, also of
-   a set it has never seen, are named with 0.85 and more; round turned pieces of wood with 0.49 to 0.64 (figures.json).
+   a set it has never seen, are named with 0.65 and more, the pieces of real boards with 0.42 at the most: the network was shown such pieces too, only to learn that it does not know them (figures.json).
    scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
-/* THE SWITCH. false: Photo to board is as SC4 left it - the two scan buttons are the owner's account's alone and a photo of his is read outside (Gemini, through
-   scanBoard). true: the two buttons are everybody's, signed in or not, and every photo, his too, is read on the phone; nothing calls scanBoard. It becomes true when the
-   reader's network reads as well as the job asks (99 of 100 squares on screenshots, 97 on photos of a screen and printed diagrams, with pieces it has never seen).
-   ct_scanphone ('1' on, '0' off) is for the tests and for his look before that. */
-const SCAN_PHONE_DEFAULT=false;
-const SCAN_PHONE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_scanphone'):null;return v==='1'?true:v==='0'?false:SCAN_PHONE_DEFAULT;}catch(e){return SCAN_PHONE_DEFAULT;}})();
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
-const SCAN_SURE=0.9,SCAN_KNOWN=0.74;
+const SCAN_SURE=0.9,SCAN_KNOWN=0.6;
 const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet.';   // two lines at most on every screen: with the list of what can be read it took four on a 320 phone and was cut (the one look, 24 Dec)
 let _readerP=null;
 function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
@@ -12439,8 +12433,8 @@ const GAL_CARDS=[
     {l:'Checkmate: the result over the middle of the board, and Review and Rematch in the row',fn:()=>galMove('c3','d5'),on:()=>[galCt('result-card'),galCt('play-review'),galCt('play-rematch')],rest:200},
     {l:'A game you play here is kept in your games, marked Played here, with your side and the result',fn:async(A)=>{A.list();const e=await galWait(()=>galCt('game-src',/^Played here$/),6000);if(e)e.scrollIntoView({block:'center'});await galSleep(300);},on:()=>[galCt('game-src',/^Played here$/),galCt('game-badge',/WON/i)]},
     {l:'Its card opens the same review as the button after the game: both names, the result, YOU on your side',wait:'the game goes into review',fn:()=>galTap(()=>{const e=galCt('game-src',/^Played here$/);return e&&e.closest('[data-ct="game-row"]');}),on:()=>[galCt('sum-coach'),galLeaf(/^(YOU|White . you)$/)],go:(A)=>A.read(),max:60000}]},
-  {id:'SOU',g:'sw',jobs:'SC4,AC8,PZ16,HM10,AC7,AC9',c:'Signed out',steps:[
-    {l:'New game has no Scan with camera for a player any more: no photo leaves the phone',fn:(A)=>{A.setup();},on:()=>[galBtn(/^(\S+ )?Computer$/),galCt('setup-start')]},
+  {id:'SOU',g:'sw',jobs:'SC5,AC8,PZ16,HM10,AC7,AC9',c:'Signed out',steps:[
+    {l:'New game has Scan with camera and Upload a photo for everybody, signed out too: the phone reads the picture itself',fn:(A)=>{A.setup();},on:()=>[galCt('scan-camera'),galCt('scan-upload'),galCt('setup-start')]},
     {l:'Signed out, Friends opens a small pop-up that says why to sign in',fn:()=>galTap(/Friends$/),on:()=>[galCt('scan-signin',/Sign in to add friends/)]},
     {l:'Coach, on Home, opens today\u2019s plan: the day\u2019s count is Home\u2019s, and it says which free look this is',fn:async(A)=>{await galTap('scan-signin-no');A.home();await galSleep(500);await galTap(galCoachDoor);},on:()=>[galLeaf(/^Free look 1 of 3$/),galLeaf(/^Today \d of 3: /)]},
     {l:'A locked style says why first: Pro is coming, and there is nothing to buy yet',fn:async(A)=>{A.home();await galSleep(300);A.styles();await galTap(/Bright, rounded and friendly/);},on:()=>[galCt('acct-why'),galLeaf(/^Account$/),galAll('button',/^Close$/)[0]]},
@@ -12555,6 +12549,7 @@ const GAL_HANDS=[
   {id:'HND-AIR',looks:'LS6,RV13',c:'Airplane mode: turn it ON, open a lesson and a Review: the offline words show whole, then a thin amber line covering nothing. Then turn it OFF again.',n:'Airplane mode (LS6, RV13). Turn Airplane mode ON, open a lesson, then Review: the offline words show whole, then a thin amber line that covers nothing. Turn Airplane mode OFF again.'},
   {id:'HND-OUT',looks:'S03,L12,RV59',c:'Open the menu, then tap on the dark area outside it: it closes. Do it upright, then sideways. Then, in a review, tap the middle of a red dot on the graph: that very move opens.',n:'Two things only a finger can show (S03, L12, RV59). (1) Open the menu and tap on the dark area outside the sheet: it closes. Do it with the phone upright, then turn it sideways and do it again. (2) In a review, tap the middle of a red dot on the graph: the move of that very dot opens, not the one after it. Try two dots that stand close together.'},
   {id:'HND-SHR',looks:'RV80',c:'In a review: More, Share a picture, Share this move. Your phone\u2019s share list opens with the picture in it: send it to yourself, then look at it.',n:'Share a picture (RV80; the share list only opens for a real finger). Open a review, go to a move, tap More, then Share a picture, then Share this move. Look: the phone\'s share list opens with the picture; send it to yourself in Messages or WhatsApp and open it there. Then the same with Share the whole review.'},
+  {id:'HND-SCN',looks:'SC5',c:'Three pictures of your own. Play, then New game: Upload a photo of a screenshot. Then Scan with camera: a diagram in a book, and a board on a computer screen. Is every piece right, or marked?',n:'Photo to board (SC5; the phone reads the picture itself, and nothing leaves it). Open Play, then New game. (1) Upload a photo: a screenshot of a board in Chess.com or Lichess, with the pieces and colors you use there. (2) Scan with camera: a diagram in a book or a magazine. (3) Scan with camera: a board on a computer screen, a little from the side. Look each time: does the frame sit on the board by itself (if not, drag a corner), is every piece right, is a wrong square marked, and how long did Read the board take? Then turn Airplane mode on and scan once more: it still works. A wooden board cannot be read yet, and the app should say so. Your pictures stay on your phone.'},
   {id:'HND-CPY',looks:'LS4',c:'Open a lesson, then its More button, then Copy moves: it says Copied, and a paste in Notes shows the moves.',n:'Copy in a lesson (LS4; it only works from a real finger). Open any lesson, tap More at the foot, then Copy moves. It should say Copied. Paste in Notes: the lesson\'s moves are there.'},
   {id:'HND-PRV',looks:'AC6',c:'Menu, then Privacy; then Account, Sign out, without signing out: both say what is kept in your account.',n:'What is synced (AC6). Open the menu, then Privacy, and read what the app keeps in your account. Then open Account and tap Sign out, but do not confirm: its sheet says the same.'},
   {id:'HND-LTX',looks:'QA23,PZ9',c:'iOS Larger Text: set Settings, Accessibility, Display and Text Size, Larger Text to the largest. Open a puzzle, Review and Play: is the board about the size it is at normal text?',n:'iOS Larger Text (QA23, PZ9). In iOS Settings, Accessibility, Display & Text Size, Larger Text: set it to the largest size. Open the app and look at a puzzle and the row under it, then Review, then Play: the board should be about the size it is at the normal text size, and nothing cut off. Put the text size back afterwards.'},
@@ -12597,21 +12592,14 @@ function AppMain(){
   const [cloudDev,setCloudDev]=useState(false);
   const [harnessDev]=useState(()=>{try{return typeof window!=='undefined'&&window.__ctDevHarness===true;}catch(e){return false;}});
   const devOn=cloudDev||harnessDev||GAL.on;   /* GAL.on: a gallery recording is running, and only a developer can start one; its stand-in account carries no dev mark */
-  /* batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A, 23 Dec 2026): GEMINI SERVES THE OWNER'S ACCOUNT ONLY.
-     Google's terms do not allow Gemini in an app that people under 18 are likely to use. So the two scan buttons of New game (Photo to board)
-     are drawn for the owner's account alone and for nobody else, signed in or not: no player meets a refusal, and no photo of a
-     player leaves the phone. The owner's account is the one that has the developer tools above: its own document carries dev true, set by hand in the
-     Firebase console, and firestore.rules refuses every client write that creates or changes it (in a test, gates/lib.js's developer stand-in). The
-     function refuses every other account itself, before it counts or calls anything (functions/index.js isOwner), so the screen is not what decides.
-     Gate 569.
-     WITH THE PHONE'S OWN READER ON (SCAN_PHONE; batch 18 SC5, jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; story US-R395, gate 580) the scan buttons are
-     everybody's again: what they start is scanLocalFile, which sends nothing anywhere, so nobody is asked to sign in and no connection is needed after the first scan.
-     scanOut says that a photo is still read outside; with the reader on none is.
+  /* PHOTO TO BOARD IS EVERYBODY'S, SIGNED IN OR NOT, and it is read on the phone (batch 18 SC5, jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; his answer 281 A,
+     23 Dec 2026; story US-R395, gate 580): scanFile sends nothing anywhere. Until that was ready the two scan buttons were the owner's account's alone (SC4), since Google
+     does not allow Gemini in an app that people under 18 are likely to use; no part of the app reaches Gemini now (gate 569).
      ASK WHY IS NOT GEMINI'S ANY MORE (SC7): Claude answers it, for players who say they are 18 or older. Until the function is deployed and answers (ASK_LIVE) only his own account sees the button. */
   /* WB13: the store's word on his age group (AGE): it closes the account, or only Ask why, or nothing. On the website it is always empty */
   const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
   const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
-  const scanOn=(devOn&&!GAL.on)||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no scan card, no Ask why until they are open to players */
+  const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */
   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
   const [introN,setIntroN]=useState(0);  // bump to replay the Home intro animation
@@ -13174,6 +13162,7 @@ function AppMain(){
   const playEndRef=useRef(null);
   const [timeCtrl,setTimeCtrl]=useState(null);      // null | {label,init,inc}
   const [playSetup,setPlaySetup]=useState(false);   // pre-game setup screen shown when entering Play
+  const playSetupRef=useRef(false);playSetupRef.current=playSetup;   // SC5: a picture that is ready after New game was left opens nothing (scanFile)
   const [soonMsg,setSoonMsg]=useState('');   // 'coming soon' note for Play-with-friends / Tournaments tiles
   /* batch 14 (jobs/scan-check-the-board-first-then-who-moves-and-which-side-then-play-or-analyze-2026-11-18, its remainder: the dead sheet
      code). #466 kept a setupSrc ('review' | 'scan') here so the sheet's terminal note could tell a SCANNED finished board to scan another.
@@ -13183,11 +13172,7 @@ function AppMain(){
   const playStartFenRef=useRef(null);   // #550 item (88): the FEN the game in play started from, or null for the initial position (set by fullReset)
   const [setupFromFEN,setSetupFromFEN]=useState(null); // when set, the next game starts from this position (e.g. "Play from here" in Review)
   const [scanBusy,setScanBusy]=useState(false);
-  /* #554, his ask of 27 Nov (jobs/scan-the-board-reader-waits-about-two-minutes-2026-12-01): the reader may now take up to two minutes, so
-     a read still going after 20 s says so instead of sitting on 'Reading the board…'. Only that line is replaced: any other message stands. */
-  useEffect(()=>{if(!scanBusy)return;const t=setTimeout(()=>{setScanMsg(m=>m==='Reading the board…'?'Still reading the board… a photo can take up to two minutes.':m);},window.__ctScanStillMs||20000);return()=>clearTimeout(t);},[scanBusy]);
   const [scanMsg,setScanMsg]=useState('');
-  const [scanAsk,setScanAsk]=useState(null);   /* #549 item (67): {w,b} when the two readings of a scan disagree */
   /* batch 13, the scan steps (see scanGridOf): scanCheck is the Check the board screen and its two questions - {fen0,grid,flip,step,turn,side,sel};
      scanGame is the game a scan started - {fen,flip,kind:'play'|'analyze'} - while it is the game on the board, and scanBest its three best moves. */
   const [scanCheck,setScanCheck]=useState(null);
@@ -13200,9 +13185,9 @@ function AppMain(){
   const [scanBest,setScanBest]=useState(null);
   const scanBestEngRef=useRef(null);const scanArmRef=useRef(false);
   const scanInputRef=useRef(null);
-  const [signAsk,setSignAsk]=useState(null); // the small sign-in pop-up's title, or null: batch 18 SC3 (his Desk 236 A) for Scan with camera, AC8 (question 261 A) for Upload a photo, Friends, Play nearby and Tournaments
-  /* WB12 (story US-R326; NET_NEEDS holds the sentences): WHAT NEEDS A CONNECTION SAYS SO AT THE TAP. Friends, Play nearby, Tournaments, an online game and a
-     scan each ask needNet first: with no connection the sheet net-ask says it in one line and offers Try again, and nothing is left waiting. Try again does
+  const [signAsk,setSignAsk]=useState(null); // the small sign-in pop-up's title, or null: batch 18 SC3 (his Desk 236 A) for Scan with camera, AC8 (question 261 A) for Friends, Play nearby and Tournaments. A scan asks nobody any more (SC5)
+  /* WB12 (story US-R326; NET_NEEDS holds the sentences): WHAT NEEDS A CONNECTION SAYS SO AT THE TAP. Friends, Play nearby, Tournaments and an online game
+     each ask needNet first (a scan needs none since SC5): with no connection the sheet net-ask says it in one line and offers Try again, and nothing is left waiting. Try again does
      what the tap was for as soon as there is a connection, without a restart. An app that was opened without one has not heard yet who is signed in, so it
      waits for that answer first, 9 s at most. netAsk: k the part, go what the tap was for, n how often it was tried, busy while it waits, late when the wait
      was for nothing. */
@@ -13218,8 +13203,7 @@ function AppMain(){
     setNetAsk(null);q.go();};
   const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
     if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
-  /* batch 18 SC5: the phone's own reader needs no connection and no account, so only the outside reading (scanOut) asks for either */
-  const openScan=(cam)=>{setScanMsg('');setScanAsk(null);if(scanOut){if(needNet('scan',()=>openScan(cam)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK.scan);return;}}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};
+  const openScan=(cam)=>{setScanMsg('');const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};   // SC5: the phone reads the picture itself, so nobody is asked to sign in and no connection is needed (but for the reader's file, once: scanFile)
   useEffect(()=>{if(cloudUser)setSignAsk(null);},[cloudUser]);   // batch 18 AC8: signed in while it was up, it does not wait for the next sign-out
   const uploadInputRef=useRef(null);
   const timeCtrlRef=useRef(null);
@@ -18831,15 +18815,13 @@ function AppMain(){
   };
 
   // ─── Online multiplayer handlers ───
-  /* #549 item (67): where a scanned position lands, shared by the agreed reading and the player's answer to "which
-     side was the camera on". */
   /* batch 13 (Q30): a scan no longer lands on the New Game sheet with a side already chosen. It opens Check the board, with the board
      turned the way the PHOTO shows it (`flip`: Black at the bottom), and nothing is decided for him - who moves next and which side he
      plays are asked on the next step (FB-16: 'from a picture is not always possible to tell which side I am interested in playing'). */
   const landScan=(fen,flip,unsure)=>{
     let g=null; try{ g=fromFEN(fen); }catch(e){ g=null; }
     if(!g){ setScanMsg('The scan came back unreadable. Try another photo.'); return; }
-    setScanAsk(null); setScanMsg('');
+    setScanMsg('');
     setScanCheck({fen0:String(fen).trim(),grid:scanGridOf(fen),flip:!!flip,step:1,turn:null,side:null,sel:null,unsure:unsure||null});   /* batch 18 SC5: unsure - 64 marks in the grid's own order, the squares the phone's reader was least sure of */
   };
   /* Play or Analyze from the checked board. Play is a game against the computer as the side he chose; Analyze is the same board with
@@ -18859,132 +18841,17 @@ function AppMain(){
     scanArmRef.current=true;fullReset(g);playStartFenRef.current=fen;
     scanGameRef.current=sg;setScanGame(sg);setScanBest(null);setFlip(sg.flip);setScanCheck(null);
   };
-  const scanBoardFile=(file)=>{
-    if(!file||!scanOut||!devOn) return;   /* batch 18 SC4: the one place a photo leaves the phone - the owner's account only, whatever called it. SC5: and nobody's, his neither, once the phone reads it (scanFile) */
-    setScanAsk(null);
-    const C=(typeof window!=='undefined')?window.CTCloud:null;
-    /* #405, R-BS-3 of the board-scan spec. THE SECOND HALF OF THIS GUARD - the one that tested the facade for a
-       scanBoard method - CAME OUT BECAUSE IT COULD NEVER FIRE, and while it sat here it was the reason the
-       RIGHT message was unreachable for two builds.
-       (The removed predicate is deliberately NOT quoted anywhere in this comment. R-BS-3's gate is a source
-       grep for that exact string expecting a count of zero, so a comment explaining the removal would have
-       defeated the check for the very thing it documents - which it did, twice, before this wording. A crude
-       grep is still a real gate; write around it rather than through it.)
-       index.html:96 defines scanBoard on the CTCloud facade unconditionally and :282 assigns the real
-       _scanBoard as soon as the bridge loads, so C.scanBoard is always truthy on a real device - the branch
-       that says "not set up on this build yet" was dead code shadowing the live deploy message in the catch at
-       :3595, which is the one a player actually needs. Decision `q-pz-tier-code`, in his words via the
-       feedback session: "a client guard is not a lock, and assigning a wrapper is not a deployed function."
-       `if(!C)` stays: CTCloud genuinely can be absent if index.html's plain script has not run. */
-    if(!C){ setScanMsg('Board scanning is not available right now.'); return; }
-    if(needNet('scan',()=>scanBoardFile(file)))return;   /* WB12: the picture is kept, so Try again reads it */
-    setScanBusy(true); setScanMsg('Reading the board…');
-    const url=URL.createObjectURL(file);
-    const img=new Image();
-    img.onload=async()=>{
-      try{ URL.revokeObjectURL(url); }catch(_){}
-      try{
-        const max=1024; let w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;
-        if(!w||!h){ setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); return; }
-        const sc=Math.min(1,max/Math.max(w,h)); w=Math.max(1,Math.round(w*sc)); h=Math.max(1,Math.round(h*sc));
-        const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h);
-        const b64=cv.toDataURL('image/jpeg',0.85).split(',')[1];
-        /* #549 item (67), jobs/scan-orientation-double-check. KUNAL ANSWERED "double" (decisions/desk-round-1-2026-09-19):
-           A BOARD PHOTOGRAPHED FROM THE OPPONENT'S SIDE READS AS A LEGAL POSITION THAT IS THE MIRROR OF THE REAL ONE,
-           and no legality check downstream can catch it. So the photo is read TWICE - once as shot, once turned 180
-           degrees - and the second call is a cost he accepted. Reading A assumes the camera was on White's side,
-           reading B that it was on Black's. If both give the same placement the reader decided the orientation from
-           the picture itself and the position is taken. Otherwise the player is ASKED which side the camera was on
-           (amber flags/amber-549-scan-ask-which-side: asking, rather than picking one, is what the job's brief
-           recommends). A reading that failed is filled by turning the other one 180 degrees, so the question always
-           offers two real positions; if neither reads, the refusal below is A's. A's rejection reaches the (only when B did not read)
-           catch, so the #392 deploy and sign-in messages are unchanged. */
-        const cv2=document.createElement('canvas'); cv2.width=w; cv2.height=h; const x2=cv2.getContext('2d'); x2.translate(w,h); x2.rotate(Math.PI); x2.drawImage(img,0,0,w,h);
-        const b64r=cv2.toDataURL('image/jpeg',0.85).split(',')[1];
-        const [sA,sB]=await Promise.all([C.scanBoard(b64).then(v=>({ok:1,v}),e=>({ok:0,e})),C.scanBoard(b64r).then(v=>({ok:1,v}),e=>({ok:0,e}))]);
-        const _usable=(x)=>{ const f=x&&x.ok!==false&&x.fen; if(!f)return null; const pl=String(f).split(/\s+/)[0]||''; if((pl.match(/K/g)||[]).length<1||(pl.match(/k/g)||[]).length<1)return null; return String(f).trim(); };
-        /* #549 (67) A6-R3 fix: a REJECTED call A is treated like an unusable reading A - when B read, B is turned 180 degrees to fill the
-           White's-side reading and the player is asked, as for a disagreement. Only when B did not read either does A's rejection reach the
-           catch, so the #392 deploy and sign-in messages are unchanged. */
-        const fB=sB.ok?_usable(sB.v):null;
-        if(!sA.ok&&!fB) throw sA.e;
-        const r=sA.ok?sA.v:null;
-        const fA=_usable(r);
-        if(fA||fB){
-          const _turn=(f)=>{ const pl=f.split(/\s+/)[0], ex=pl.split('/').map(rw=>rw.replace(/[1-8]/g,d=>'.'.repeat(+d))).join('').split('').reverse().join('');
-            const rows=[]; for(let i=0;i<8;i++) rows.push(ex.slice(i*8,i*8+8).replace(/\.+/g,m=>String(m.length)));
-            return rows.join('/')+' '+(f.split(/\s+/)[1]==='b'?'b':'w')+' - - 0 1'; };
-          const wSide=fA||_turn(fB), bSide=fB||_turn(fA);
-          if(wSide.split(/\s+/)[0]===bSide.split(/\s+/)[0]){ setScanBusy(false); landScan(wSide,!!(r&&r.orientation==='black-bottom')) /* batch 13: both readings agree, so the reader placed the board from the picture; the as-shot reading says which side is at the bottom of the photo */; return; }
-          setScanBusy(false); setScanMsg(''); setScanAsk({w:wSide,b:bSide}); return;
-        }
-        const fen=r&&r.fen;
-        /* #408, R-BS-1 of the board-scan spec. AN HONEST REFUSAL IS A SUCCESSFUL CALL AND MUST NOT READ AS A
-           CRASH. The deployed function answers {fen:null, ok:false, reason} when it could see the photo and
-           could not read a board out of it - a hand over the bottom ranks, a photo of something else, a
-           position that is not legal. Letting that fall through to the catch prints the #392 deploy message,
-           "nothing you do here will help", at the one moment when trying again with a better photo is exactly
-           what WOULD help. So it is handled here, on the success path, ahead of the generic branch below -
-           which stays, for a malformed reply that carries no reason at all. */
-        if(r&&r.ok===false){
-          setScanBusy(false);
-          const rs=String((r&&r.reason)||'').trim();
-          setScanMsg(rs==='invalid-position'
-            ? 'That photo did not read as a legal chess position. Try again with the whole board in frame.'
-            : rs
-              ? 'Could not read the board: '+rs+': try a clearer, straight-on photo with the whole board in frame.'
-              : 'Could not read the board. Try a clearer, straight-on, well-lit photo with the whole board in frame.');
-          return;
-        }
-        if(!fen){ setScanBusy(false); setScanMsg('Could not read the board. Try a clearer, straight-on, well-lit photo with the whole board in frame.'); return; }
-        const pp=String(fen).split(/\s+/)[0]||'';
-        if((pp.match(/K/g)||[]).length<1 || (pp.match(/k/g)||[]).length<1){ setScanBusy(false); setScanMsg('That photo did not read as a full chess position. Try again with the whole board in frame.'); return; }
-        let g=null; try{ g=fromFEN(fen); }catch(e){ g=null; }
-        if(!g){ setScanBusy(false); setScanMsg('The scan came back unreadable. Try another photo.'); return; }
-        setScanBusy(false); landScan(fen);
-      }catch(e){
-        setScanBusy(false);
-        /* #392 (scan-board-cloud-function-never-deployed): DO NOT TELL SOMEONE TO TRY AGAIN AT SOMETHING THAT
-           CANNOT SUCCEED. functions/index.js contains no `scanBoard` - the only thing in it is the Build 240
-           feedback relay - so httpsCallable resolves a callable that is not deployed and Firebase throws
-           functions/not-found. That matched neither branch below and fell through to "Please try again", which
-           Kunal did, on #390, and can keep doing for ever.
-           The honest message was already written and was UNREACHABLE: 'cloud-not-ready' only fires when
-           C._scanBoard is falsy, and index.html:282 assigns it unconditionally as soon as the cloud bridge
-           loads. So the guard could never fire on a real device. Now the not-found case reaches it too.
-           THIS FIXES THE MESSAGE, NOT THE FEATURE. Board scanning still does not work and cannot until someone
-           deploys the function; whether the button should stay visible in the meantime is Kunal's call, not
-           mine, and is asked in the flag rather than decided here. */
-        const m=e&&e.message;
-        const _code=String((e&&e.code)||'');
-        const _undeployed=/not-found|unimplemented/i.test(_code)||/not.?found/i.test(String(m||''));
-        /* #405, R-BS-4: test the CODE as well as the message. A callable HttpsError delivers its MESSAGE to the
-           client and not its code word, so the server had to set its message literally to "unauthenticated" to
-           keep this line working - a string coupling across two files with nothing asserting it, which the
-           first person to write a friendlier message would break silently. Reading e.code too means the
-           coupling stops mattering and the server is free to say something a human would want to read. */
-        const _unauth=/unauthenticated/i.test(_code)||m==='unauthenticated';
-        /* #554, his ask of 27 Nov (jobs/scan-the-screen-shows-the-servers-own-message-2026-12-01): the server's HttpsError carries a sentence a
-           person can act on (the daily cap, 'the board reader is not answering', 'that photo is too large'), and this catch replaced every one
-           with 'Please try again', so neither he nor a check could tell which happened. A message that is a SENTENCE (a space in it, ending in
-           . ! or ?) is shown as the server wrote it; a bare code word (internal, deadline-exceeded) keeps the line below. */
-        const _said=(typeof m==='string'&&/\s/.test(m.trim())&&/[.!?]$/.test(m.trim())&&m.length<=200)?m.trim():'';
-        setScanMsg(ctOffline()?'You are offline. '+NET_NEEDS.scan+'.':_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Please try again later.'   /* #550 TXT-13: no message tells a player about the server setup */:_said?_said:'Could not read the board right now. Please try again.');
-      }
-    };
-    img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); };
-    img.src=url;
-  };
   /* batch 18 SC5: THE PHONE READS THE PICTURE ITSELF. The picture is drawn no larger than 1280 on its long side, its greys go to the reader, and the reader's
      guess at the board's four corners opens Find the board. Nothing here asks the network for anything but the reader's own file, once (readerLoad). */
-  const scanLocalFile=(file)=>{
+  const scanFile=(file)=>{
     if(!file) return;
-    setScanAsk(null); setScanBusy(true); setScanMsg('Finding the board…');
+    setScanBusy(true); setScanMsg('Finding the board…');
     const url=URL.createObjectURL(file);
     const img=new Image();
     img.onload=()=>{
       readerLoad().then((R)=>{
         try{ URL.revokeObjectURL(url); }catch(_){}
+        if(!playSetupRef.current){ setScanBusy(false); setScanMsg(''); return; }   /* the first scan waits for the reader's file, on a slow line up to half a minute: New game was left meanwhile, and nothing opens over the game or the page he went to */
         const max=1280; let w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;
         if(!w||!h){ setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); return; }
         const k=Math.min(1,max/Math.max(w,h)); w=Math.max(1,Math.round(w*k)); h=Math.max(1,Math.round(h*k));
@@ -18997,13 +18864,12 @@ function AppMain(){
         try{ URL.revokeObjectURL(url); }catch(_){}
         setScanBusy(false);
         const lost=e&&(e.message==='reader-load'||e.message==='reader-empty');
-        setScanMsg(lost?(ctOffline()?'You are offline. The first scan needs a connection, later ones do not.':'The board reader did not load. Check your connection and try again.'):'Could not open that picture. Try another one.');
+        setScanMsg(!playSetupRef.current?'':lost?(ctOffline()?'You are offline. The first scan needs a connection, later ones do not.':'The board reader did not load. Check your connection and try again.'):'Could not open that picture. Try another one.');
       });
     };
     img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that picture. Try another one.'); };
     img.src=url;
   };
-  const scanFile=(file)=>{if(scanOut)scanBoardFile(file);else scanLocalFile(file);};
   const scanFindClose=()=>{setScanFind(null);scanPicRef.current=null;scanDragRef.current=null;};
   const scanFindDone=(a,flip)=>{scanFindClose();landScan(a.fen,flip,a.unsure);};
   /* Read the board: the 64 squares inside the frame as it stands. The reading takes a few tenths of a second and holds the page while it runs, so the
@@ -19979,7 +19845,7 @@ function AppMain(){
      sideways (hSide), from 560 wide up. Laptop and tablet windows keep DSK-09's 660 column and its zoom (_sw2); upright keeps the 420 column. */
   const _setSd=vp.w>vp.h&&vp.h<=560 /* batch 18 WB6: was 500; an open foldable held sideways leaves 505 in Chrome */&&vp.w<=1000&&vp.w>=560;
   const _sw2=!_setSd&&vp.w>vp.h&&vp.w>=720;
-  const _sg=(c)=>_sw2?{gridColumn:String(c)}:undefined;const _psN=_sw2&&padSide;   /* batch 18 LY39 (his A on question 284: 'New game keeps its two halves, with even rows'): the opponents and the owner's scan card at the left, White or Black, Coach mode and Time at the right, as his pick on question 268 for a phone held sideways. The right half's three rows are 52 and 12 apart, the two rows of tiles 86 and 8 apart: both halves end on one line */
+  const _sg=(c)=>_sw2?{gridColumn:String(c)}:undefined;const _psN=_sw2&&padSide;   /* batch 18 LY39 (his A on question 284: 'New game keeps its two halves, with even rows'): the opponents and the scan card at the left, White or Black, Coach mode and Time at the right, as his pick on question 268 for a phone held sideways. The right half's three rows are 52 and 12 apart, the two rows of tiles 86 and 8 apart: both halves end on one line */
   const setupSheetRef=useRef(null);
   const [setupFit,setSetupFit]=useState({k:'',z:1,done:false});
   /* #550 helper B, Kunal's q44 answer (run-answers q44-answer, jobs/pages-that-scroll-must-fit-on-one-screen-2026-11-11): the computer's
@@ -22896,7 +22762,7 @@ function AppMain(){
            without scrolling. */
         const _sdLn=_setSd&&!botPick&&(_canResume||!!setupFromFEN),_sdS=_setSd&&vp.w<640;
         const _sdC=_sdLn||_sdS||(_setSd&&vp.h-Math.max(8,safeFake?0:safeBot)-(devOn&&BUILD_INFO?14:0)<326);
-        const _sdAsk=_setSd&&(!!scanAsk||(!!scanMsg&&!scanBusy)),_sdB=_setSd&&!_sdC&&!_sdAsk,_sdG=_setSd&&!_sdB?6:8,_sdR=_sdLn?3:2;
+        const _sdAsk=_setSd&&!!scanMsg&&!scanBusy,_sdB=_setSd&&!_sdC&&!_sdAsk,_sdG=_setSd&&!_sdB?6:8,_sdR=_sdLn?3:2;
         const _sdAt=(c,r,st)=>_setSd?{gridColumn:c,gridRow:String(r),minWidth:0,...st}:null;
         /* the right half's box. Upright, on a laptop and on the opponent screen there is none: the rows stay the sheet's own children, as they were */
         const _psTile=(!_tight&&vp.h-(_canResume?52:0)>=680)?96:86;   /* LY39: the two rows of opponents end where Time ends, with the line under Coach mode (HM22) and without it */
@@ -22973,7 +22839,7 @@ function AppMain(){
           {setupFromFEN&&(setupBlocked
             ?(<div data-ct="setup-terminal-note" style={{padding:'10px 13px',borderRadius:12,background:'rgba(224,168,58,.12)',border:'1px solid rgba(224,168,58,.4)',fontSize:'clamp(14px,2.6vw,14px)',color:'#e0a83a',lineHeight:1.45,..._sdAt('1 / -1',2,{marginTop:8,padding:'4px 12px',fontSize:13,lineHeight:1.4})}}>⚠ That position is already over: {setupTerminal==='checkmate'?'it is checkmate':'it is a stalemate'}, so there is no move to play from it. Step back a move in your review and use <b>{_rsShort?'Play vs Computer':'Play the computer from here'}</b> there instead.</div>)
             :(<div style={{padding:'10px 13px',borderRadius:12,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',fontSize:'clamp(14px,2.6vw,14px)',color:'var(--ac2)',lineHeight:1.45,..._sdAt('1 / -1',2,{marginTop:8,padding:'4px 12px',fontSize:13,lineHeight:1.4})}}>♟ Continuing from your reviewed position. You'll play <b>{pColor==='w'?'White':'Black'}</b> (the side to move): switch the color below if you'd rather take the other side.</div>))}
-          {scanOn&&(<div data-ct="setup-scan" style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(_psN?1:2)}>{/* batch 18 SC4: the owner's account only (scanOn); for everybody else the whole card is not drawn - buttons, file pickers, its line and its question */}
+          <div data-ct="setup-scan" style={_setSd?_sdAt(1,(_sdR+1)+' / span 2',{marginTop:_sdG+(_sdB?4:2),alignSelf:'end'}):_sg(_psN?1:2)}>
             <div style={{display:'flex',gap:_setSd?_sdG:10}}>
               <button data-ct="scan-camera" className="ct-hit44" onClick={()=>openScan(true)} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>📷 Scan with camera</button>
               <button data-ct="scan-upload" className="ct-hit44" onClick={()=>openScan(false)} disabled={scanBusy} style={{flex:1,minWidth:0,...(_setSd?{minHeight:44}:null),padding:_setSd?'2px 6px':(_tight?'9px 10px':'13px 10px'),borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:_setSd?13:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>🖼 Upload a photo</button>
@@ -22995,36 +22861,16 @@ function AppMain(){
                 375 and the row grows to hold it, because reserving three lines permanently would spend ~41px of
                 sheet above the board preview on emptiness. So the row is fixed across the transition the player
                 watches (idle -> reading) and grows once on the transition that ends the interaction. */}
-            <div data-ct="scan-row" style={{marginTop:_sw2?8:4,minHeight:_setSd&&scanAsk?0:21,display:'flex',alignItems:'flex-start',gap:8}}>
+            <div data-ct="scan-row" style={{marginTop:_sw2?8:4,minHeight:21,display:'flex',alignItems:'flex-start',gap:8}}>
               {scanBusy&&<span data-ct="scan-busy" aria-label="Reading the board" style={{width:14,height:14,marginTop:3,flexShrink:0,borderRadius:'50%',border:'2px solid rgba(255,255,255,.25)',borderTopColor:'var(--ac2)',animation:'ctScanSpin .8s linear infinite'}}/>}
-              {/* #408, AND THIS ONE CAME FROM THE ANTAGONIST'S VETO RATHER THAN FROM THE SPEC. R-BS-1 makes this
-                  the first place in the app that interpolates UNBOUNDED SERVER TEXT into the DOM: the message is
-                  'Could not read the board: ' + whatever `reason` the function sent. The default
-                  `overflow-wrap:normal` only breaks at spaces and hyphens, and a model's refusal reason can
-                  easily be a URL, a stack frame, a sha or a snake_case id with no break opportunity in it.
-                  MEASURED on the bundle before this declaration, ink right edge against the viewport: a signed
-                  storage URL overhung 118.58px at 320 and 63.58px at 375; a Java-style exception 368.98/313.98;
-                  a 64-char sha 250.98/195.98; a 200-char token 1270.19/1215.19. And it was NOT merely painted
-                  past the edge - an ancestor computes overflow-x:auto, and scrolling it actually moved
-                  (scrollLeft 0 -> 1215), dragging the Start-game button to x=-1199 with the sheet title off
-                  screen. Horizontal spill past the viewport is the unrecoverable one (CLAUDE.md), and the
-                  shortest pure token that did it was 40 characters at 320x568. 200 characters of PROSE was
-                  always safe, so the trigger is specifically an unbroken run. */}
-              {!scanMsg&&!scanBusy&&!(_setSd&&scanAsk) /* sideways the question takes the caption's line */&&<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>{scanOut?'Point at a board, or pick a screenshot.':'Reads screenshots, diagrams and screens.' /* batch 18 SC5: what the phone's own reader can read; it cannot read wooden boards yet */}</div>}{/* #550 helper B (pages-that-scroll): the caption sits in the reserved row while it is empty (one line, 17.5 in 21), so the row costs nothing extra and its height is the same idle and busy */}
+              {/* overflowWrap and wordBreak on the message below stand since #408, when it carried a server's own words: an unbroken run of 40 letters ran off a 320 wide
+                  screen. The words are the app's own since SC5; the two stay, they cost nothing. */}
+              {!scanMsg&&!scanBusy&&<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)',lineHeight:1.4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>Reads screenshots, diagrams and screens.{/* batch 18 SC5: what the phone's own reader can read; it cannot read wooden boards yet */}</div>}{/* #550 helper B (pages-that-scroll): the caption sits in the reserved row while it is empty (one line, 17.5 in 21), so the row costs nothing extra and its height is the same idle and busy */}
               {!!scanMsg&&<div data-ct="scan-msg" style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',lineHeight:1.45,minWidth:0,overflowWrap:'anywhere',wordBreak:'break-word'}}>{scanMsg}</div>}
             </div>
-            {/* #549 item (67): the two readings disagree about which way round the board is, so the player says. Shown
-                only after a scan ends, so the reserved row above is unchanged while one runs. */}
-            {!!scanAsk&&<div data-ct="scan-ask" style={{marginTop:6}}>
-              <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',lineHeight:1.45}}>Which side of the board was the camera on?</div>
-              <div style={{display:'flex',gap:8,marginTop:6}}>
-                <button data-ct="scan-side-w" onClick={()=>{ const f=scanAsk&&scanAsk.w; if(f) landScan(f,false); }} style={{flex:1,minWidth:0,minHeight:44,padding:'10px 8px',borderRadius:12,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:'pointer'}}>White's side</button>
-                <button data-ct="scan-side-b" onClick={()=>{ const f=scanAsk&&scanAsk.b; if(f) landScan(f,true) /* batch 13: the camera was on Black's side, so the photo shows Black at the bottom */; }} style={{flex:1,minWidth:0,minHeight:44,padding:'10px 8px',borderRadius:12,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:'pointer'}}>Black's side</button>
-              </div>
-            </div>}
-          </div>)}
+          </div>
 
-          <div className={_setSd?'scroll':undefined} style={{..._sg(1),..._sdAt(1,scanOn?_sdR:_sdR+' / span 3' /* batch 18 SC4: sideways, with no scan card under them, the six tiles have the left half down to its foot (no empty band beside Start game) */,{marginTop:8,minHeight:0,overflowX:'hidden',overflowY:'auto',display:'grid',gridTemplateRows:'16px minmax(56px,1fr) minmax(56px,1fr)',rowGap:_sdG,maxHeight:272}),...(((_sw2&&vp.h<420&&opponent==='online')||(_psN&&!botPick&&opponent!=='human'))?{gridRow:'span 2'}:null) /* #554 B2 AUD-R22: sideways on a phone the online sheet's Time row sits beside the opponent tiles, not under them (the online column had three rows to the tiles' one) */}}>
+          <div className={_setSd?'scroll':undefined} style={{..._sg(1),..._sdAt(1,_sdR,{marginTop:8,minHeight:0,overflowX:'hidden',overflowY:'auto',display:'grid',gridTemplateRows:'16px minmax(56px,1fr) minmax(56px,1fr)',rowGap:_sdG,maxHeight:272}),...(((_sw2&&vp.h<420&&opponent==='online')||(_psN&&!botPick&&opponent!=='human'))?{gridRow:'span 2'}:null) /* #554 B2 AUD-R22: sideways on a phone the online sheet's Time row sits beside the opponent tiles, not under them (the online column had three rows to the tiles' one) */}}>
             <div style={{...SEC_LABEL,marginBottom:_setSd?0:8,...(_setSd?{lineHeight:'16px'}:null)}}>Opponent</div>
             <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:_sdG}}>
               {[{k:'online',ic:'online',t:'Online'},{k:'computer',ic:'computer',t:'Computer'},{k:'human',ic:'human',t:'Pass & Play'}].map(o=>{const on=opponent===o.k;const OPPT={computer:['#5b8def','#2f6fd0'],human:['#22c55e','#15803d'],online:['#a855f7','#7c3aed']};const tint=(SK.tints&&(o.k==='computer'?SK.tints.analyze:o.k==='human'?SK.tints.learn:SK.tints.play))||OPPT[o.k];return(

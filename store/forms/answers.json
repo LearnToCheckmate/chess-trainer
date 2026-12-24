@@ -127,7 +127,7 @@
    "id": "ai",
    "said": "The phone reads a photo itself. Ask why moves to Claude, for players who say they are 18 or older.",
    "when": "281 A and 292 A, 23 Dec 2026",
-   "so": "Ask why on Claude is built (job SC7) and not open: you make the account and the key at Anthropic, deploy one function and try one question. Job SC5 builds the photo part. Until then both are on the developer's own account only, and no photo and no question of a player leaves the phone.",
+   "so": "Ask why on Claude is built (job SC7) and not open: you make the account and the key at Anthropic, deploy one function and try one question. Until then it is on the developer's own account only, and no question of a player leaves the phone. The photo part is done (job SC5): the phone reads a photo of a board itself, for everybody, and the photo never leaves it.",
    "covers": []
   }
  ],
@@ -401,7 +401,7 @@
      "q": "Photos and videos: Photos",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "The profile photo that comes from Google with the account. No photo that a player takes leaves the phone: Photo to board is on the developer's own account only.",
+     "detail": "The profile photo that comes from Google with the account. A photo of a board is read on the phone itself and never leaves it.",
      "types": [
       "Photos"
      ],
@@ -416,7 +416,7 @@
       "game-what",
       "mm-what",
       "to-what",
-      "ai-yours"
+      "photo-here"
      ],
      "said": [
       "ai"
@@ -513,7 +513,7 @@
       "sync-coachgames",
       "to-what",
       "rep-what",
-      "ai-yours",
+      "short-ai",
       "ask-shut",
       "sync-pasted"
      ],
@@ -657,7 +657,7 @@
       [
        "code",
        "chess.jsx",
-       "const SIGN_ASK={scan:'Sign in to scan a board'",
+       "const SIGN_ASK={friends:'Sign in to add friends'",
        "what asks for a sign-in"
       ]
      ],
@@ -694,7 +694,7 @@
      "q": "Target audience: age groups",
      "a": "13 to 15, 16 to 17, 18 and over",
      "why": "You said the youngest age is 13. With a younger group Google's Families rules would apply.",
-     "detail": "No player reaches Gemini any more, so Google's 18-and-over rule for it does not bind the app.",
+     "detail": "Nothing in the app reaches Gemini any more, so Google's 18-and-over rule for it does not bind the app.",
      "privacy": [
       "kids"
      ],
@@ -1056,7 +1056,7 @@
      "q": "User Content: Photos or Videos",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "The profile photo from Google. No photo that a player takes leaves the phone: Photo to board is on the developer's own account only.",
+     "detail": "The profile photo from Google. A photo of a board is read on the phone itself and never leaves it.",
      "types": [
       "Photos or Videos"
      ],
@@ -1071,7 +1071,7 @@
       "game-what",
       "mm-what",
       "to-what",
-      "ai-yours"
+      "photo-here"
      ],
      "said": [
       "ai"
@@ -1151,7 +1151,7 @@
       "to-what",
       "sync-coachgames",
       "rep-what",
-      "ai-yours",
+      "short-ai",
       "ask-shut",
       "sync-pasted"
      ],
@@ -1771,7 +1771,7 @@
     {
      "id": "n-notes",
      "q": "Notes for the reviewers (both stores)",
-     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {address}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby and Tournaments.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {address}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Continue, As White. It shows a code. On the second: Play, Online, Continue, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- Two players of a game can write to each other; only friends can video call. Before the first message the app shows its rules, with I agree. The three dots beside the other player's name, in the chat and in Friends, have Report and Block in them. A block counts at once and both ways. A message with a word from our list of insults is not sent. We read every report, and can remove messages and close accounts. All the rules: {address}terms.html\n- The camera and the microphone are used only in a video call that a player starts or answers. The rough position is used only for Play nearby, when a player turns it on.\n- Reading a board from a photo, and Ask why in a review, are switched on for the developer's own account only. You will not see them, with an account or without, and no photo and no question of a player goes to an AI service.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {address}delete-account.html\n- Contact: {email}",
+     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {address}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n5. Play, Upload a photo: a screenshot of any chess board, or a photo of a diagram in a book, is read on the device and set up. Scan with camera does the same with a new photo. The photo is not sent anywhere.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby and Tournaments.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {address}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Continue, As White. It shows a code. On the second: Play, Online, Continue, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- Two players of a game can write to each other; only friends can video call. Before the first message the app shows its rules, with I agree. The three dots beside the other player's name, in the chat and in Friends, have Report and Block in them. A block counts at once and both ways. A message with a word from our list of insults is not sent. We read every report, and can remove messages and close accounts. All the rules: {address}terms.html\n- The camera is used only for a photo of a board that a player takes, and in a video call that a player starts or answers; the microphone only in a call. The rough position is used only for Play nearby, when a player turns it on.\n- Ask why, in a review, is switched on for the developer's own account only. You will not see it, with an account or without, and no question of a player goes to an AI service.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {address}delete-account.html\n- Contact: {email}",
      "why": "Fill in the test account where you paste it, not here. Apple allows 4,000 bytes.",
      "privacy": [
       "short-free",
@@ -1779,8 +1779,9 @@
       "pay-now",
       "svc-none",
       "cho-perm",
-      "ai-owner",
-      "ai-yours",
+      "photo-here",
+      "photo-none",
+      "short-ai",
       "del-how",
       "q-rude"
      ],
@@ -1800,7 +1801,7 @@
       [
        "code",
        "chess.jsx",
-       "const SIGN_ASK={scan:'Sign in to scan a board'",
+       "const SIGN_ASK={friends:'Sign in to add friends'",
        "what needs an account"
       ]
      ],
@@ -1815,6 +1816,8 @@
       "Paste a PGN",
       "Analyze game",
       "Pass & Play",
+      "Upload a photo",
+      "Scan with camera",
       "Sign in with Google",
       "Quick match",
       "Friends",
@@ -1836,7 +1839,6 @@
  ],
  "later": [
   "The day Pro goes on sale: \"Purchase History\" becomes Yes in both stores, and each store asks for its own way of paying inside its app. Read both payment rules then.",
-  "When the phone reads a photo itself (job SC5): the scan buttons are back for everybody, nothing of a photo leaves the phone, and the notes and the reviewers' page name the part again.",
   "The day Ask why opens (job SC7: Claude, made by Anthropic, for players who say they are 18 or older): \"Other user-generated content\" and \"Other User Content\" then name the questions too, for App functionality, linked to the account; Apple's privacy answers and the reviewers' page say that Claude answers them and that the app asks for a yes first; Google's form for apps that show AI-made text gets a Yes. The lines to change stand in claude/agents/sc7/the-day-it-opens.md, and the checks are red until they are changed.",
   "The day alerts are switched on (job ON6): an address of the phone itself is then kept in the account. Apple counts a \"device-level ID\" as Device ID, and Google asks about \"Device or other IDs\", so both become Yes, for App functionality. The privacy page's line on alerts changes the same day.",
   "The day Sign in with Apple goes on (job WB8): a name and an email then come from Google or from Apple, and Apple may give an address made for this app alone. The photo still comes from Google. No answer changes, only what stands beside it, and the notes for the reviewers name both buttons. The lines to change stand in claude/agents/wb8/the-day-it-goes-on.md, and the check of the pages is red until they are changed.",

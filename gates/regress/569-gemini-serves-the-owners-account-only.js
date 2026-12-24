@@ -1,13 +1,14 @@
 'use strict';
-// gates/regress/569-gemini-serves-the-owners-account-only.js - PHOTO TO BOARD REACHES GOOGLE'S GEMINI FROM THE OWNER'S ACCOUNT AND FROM NO OTHER, AND ASK WHY FROM NONE. TC-SC4a..i, US-R384.
+// gates/regress/569-gemini-serves-the-owners-account-only.js - NOTHING IN THE APP REACHES GOOGLE'S GEMINI, AND THE FUNCTION THAT STILL COULD ANSWERS THE OWNER ALONE. TC-SC4a..i, US-R384.
 //
 // WHY [batch 18 #557 B15, SC4; jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A of 23 Dec 2026; the run's q29]: Google's terms do not allow
-// Gemini in an app that people under 18 are likely to use, and until this job every signed-in player reached it through Photo to board (the scanBoard function is live).
-// Now the two functions that call Gemini refuse every account but the owner's, first of all; the app draws the two scan buttons and Ask why for the owner's account
-// alone, so no player meets a refusal; and the privacy page says the same.
+// Gemini in an app that people under 18 are likely to use, and until that job every signed-in player reached it through Photo to board (the scanBoard function is live).
 // RE-KEYED batch 18 SC7 (jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23): Ask why is Claude's now, for an account that said it is 18 or older, so its half of TC-SC4a and TC-SC4b
 // asks one thing here: that it sends nothing to Gemini, for a player, for one with the yes and for the owner. Who it refuses and what it sends is gate 571's. No player sees it yet, so the app half
 // stands as it was; the owner's stand-in account has said yes.
+// RE-KEYED batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; his answer 281 A: "Until then it works on your account only"): the phone reads a photo itself, so the two scan
+// buttons are everybody's again and no photo goes anywhere, the owner's neither. SC4's third claim, that New game has no scan card for a player, is turned round (TC-SC4d, TC-SC4f); its other two
+// stand: scanBoard, until he deletes the deployed one, refuses every account but the owner's, and the privacy page says what is so. That the phone's reader reads is gate 580's.
 // WHO THE OWNER IS, in the function and in the app: the account whose own document users/{uid} carries dev exactly true - the mark that gives that one account the
 // developer tools (#550, his "Only you"), set by hand in the Firebase console, which no client can write (firestore.rules; rules-test 'users: a client can never set or
 // change dev').
@@ -26,20 +27,19 @@
 //    TC-SC4b  the owner is answered as today, with one call to Gemini and one count; and Ask why reaches Gemini for nobody, its one call goes to Anthropic.
 //  page (plain Node): privacy.html (CT_PRIVACY names another copy).
 //    TC-SC4c  it names Photo to board and Ask why as the developer's own account's alone, every sentence that names Gemini says so, and the two old sentences that sent a
-//             player's photo and question to Gemini are gone.
+//             player's photo and question to Gemini are gone. [SC5: it says the device reads a photo and sends it to nobody; Gemini is named in the past only.]
 //  app (a browser, the bundle under test, his phone kunal761, THE PLAYER'S VIEW - launched with dev:false, so the harness's developer stand-in is off and the owner is
 //       whoever the stand-in account's own document says): signed out; signed in as a player whose document carries dev "true" as text; signed in as the owner.
-//    TC-SC4d  signed out and as the player: New game has no scan button, no file picker and no word of either, against the computer, Pass & Play and online; Review's
+//    TC-SC4d  signed out and as the player: New game has both scan buttons, 44 to a finger, with their two file pickers, against the computer, Pass & Play and online; Review's
 //             why bubble has no Ask why at the tenth half-move and at the first move (a book move, which has no button of its own), where no empty row is left under the text;
-//             and the app did ask the account for its document.
-//    TC-SC4e  the owner: both scan buttons, 44 to a finger; a photo is read twice and lands on Check the board with the position sent back; Ask why opens its sheet and
-//             a question gets its answer. Each through a double of the one cloud call (gates/drive/scan.js; gate 348's seam). Ask why is pressed with gates/drive/review.js
+//             and the app did ask the account for its document. A photo is read on the phone, once, lands on Check the board, and the account is asked for nothing.
+//    TC-SC4e  the owner: the same of the scan; and Ask why opens its sheet and a question gets its answer. The reader and the account's call are doubled
+//             (gates/drive/scan.js; gate 348's seam). Ask why is pressed with gates/drive/review.js
 //             gradeTap: at his size the bubble has 89 of room, so its buttons follow the text in the part that scrolls, and the middle of the button's box lies under the
 //             bubble's foot, on Previous move. (The lead's run of 24 Dec pressed there, went back to the start position, and no sheet opened: the press, not the app.)
-//  look (a browser, New game only, the player's view and the owner's, at his phone, 320x568, his phone sideways with its insets, and a computer):
-//    TC-SC4f  without the card the Opponent row stands straight under the top row, no two controls overlap, nothing the sheet draws passes the screen's sides (less the
-//             insets) and nothing can be dragged sideways, Start game is on screen and takes its tap; sideways the six tiles have the left half down to its foot; the
-//             owner's sheet still holds the card clear of the tiles. One picture each.
+//  look (a browser, New game only, as a signed-in player - every account has one and the same sheet since SC5 - at his phone, 320x568, his phone sideways with its insets, and a computer):
+//    TC-SC4f  no two controls overlap, nothing the sheet draws passes the screen's sides (less the insets) and nothing can be dragged sideways, Start game is on screen and
+//             takes its tap, and the scan card stands clear of the six tiles. One picture each.
 //    TC-SC4i  the control of that side reading, on the sheet as it stands at each size: Start game moved until it ends 6 past the screen's side is named, at the place it
 //             was put; moved until it ends 2 short of it, it is not; put back, nothing is named.
 //    TC-SC4g  zero app errors, every launch.
@@ -48,7 +48,7 @@
 // KNOW ITS LIMIT: the Functions emulator is not in this container (no firebase-tools, and a build run may not fetch it), so "the function" here is its own handler called in
 // Node with the three stand-ins - its logic and its order, not Google's runtime. That a real second account is refused by the deployed function is seen the day he deploys
 // it (his steps: claude/agents/sc4/his-steps.md). The camera and the phone's own file sheet are not exercised. What Google keeps is not the app's to read.
-// CONTROL-RECORD: 371839ed 2026-12-24 total=27 red=23 scope=blocks:server,page how=THE TREE BEFORE (c3d44714's functions/index.js 9d0b604cb495 by CT_FN_SRC and its privacy.html 38e28c9cf1e5 by CT_PRIVACY, CT_G569_ONLY=server,page): every refusal of TC-SC4a (each account was answered, counted and sent to Gemini), its one-sentence line, its before-the-request line, its no-callable line and its line on the file's text; both owner lines of TC-SC4b (nobody was asked whose account it is); and the three sentences of TC-SC4c. The load, the signed-out refusal, the owner's own bad request and the page's denominator stay green. The two browser halves have no record yet: their controls are the breaks of gates/pairs/jobs/gemini-serves-the-owners-account-only-2026-12-23.json
+// CONTROL-RECORD: 371839ed 2026-12-24 total=27 red=23 scope=blocks:server,page how=THE TREE BEFORE (c3d44714's functions/index.js 9d0b604cb495 by CT_FN_SRC and its privacy.html 38e28c9cf1e5 by CT_PRIVACY, CT_G569_ONLY=server,page): every refusal of TC-SC4a (each account was answered, counted and sent to Gemini), its one-sentence line, its before-the-request line, its no-callable line and its line on the file's text; both owner lines of TC-SC4b (nobody was asked whose account it is); and the three sentences of TC-SC4c. The load, the signed-out refusal, the owner's own bad request and the page's denominator stay green. The two browser halves have no record on this shape: their controls are the breaks of gates/pairs/jobs/gemini-serves-the-owners-account-only-2026-12-23.json
 const fs=require('fs'),path=require('path'),Module=require('module');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..');
 const SRC=process.env.CT_FN_SRC||path.join(ROOT,'functions','index.js'),PAGE=process.env.CT_PRIVACY||path.join(ROOT,'privacy.html');
@@ -118,14 +118,13 @@ function page(){
   const text=norm(h.replace(/<(script|style)[\s\S]*?<\/\1>/g,' ').replace(/<\/(p|li|h[1-6]|div|td|th|summary)>|<(ul|ol)\b[^>]*>/g,' \u0001 ').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;|&rsquo;/g,"'").replace(/&nbsp;/g,' '));
   const sents=text.split(/\u0001|(?<=[.!?])\s+(?=[A-Z"(])/).map(norm).filter(Boolean);
   L.say(text.length>2000&&sents.length>40,'TC-SC4c DENOMINATOR the privacy page was read ('+text.length+' characters, '+sents.length+' sentences)',{len:text.length,n:sents.length});
-  const OWN=/developer's own account/;
-  const scan=sents.filter(s=>/Photo to board/i.test(s)&&OWN.test(s)),ask=sents.filter(s=>/Ask why/.test(s)&&OWN.test(s));
-  L.say(scan.length>=1&&ask.length>=1,'TC-SC4c the page says Photo to board and Ask why are on the developer\'s own account only ('+JSON.stringify((scan[0]||ask[0]||'NOT SAID').slice(0,160))+')',{scan,ask});
-  const gem=sents.filter(s=>/Gemini/.test(s)),loose=gem.filter(s=>!OWN.test(s));
-  L.say(gem.length>=1&&loose.length===0,'TC-SC4c every sentence of the page that names Gemini says it is for the developer\'s own account ('+gem.length+' name it; without those words: '+(loose.length?JSON.stringify(loose.map(s=>s.slice(0,110))):'none')+')',loose);
-  const old=sents.filter(s=>/If you photograph a board, the photo is sent|the question goes to our server function and to Google|goes to Google's Gemini service to be read/i.test(s));
-  const yours=sents.filter(s=>OWN.test(s)&&/\bno photo\b/i.test(s)&&/\bno question\b/i.test(s)&&/\byour|\byou\b/i.test(s));
-  L.say(old.length===0&&yours.length>=1,'TC-SC4c it no longer sends a player\'s photo or question to Gemini (the old sentences left: '+old.length+'), and says in one sentence that no photo and no question of the reader\'s goes there ('+JSON.stringify((yours[0]||'NOT SAID').slice(0,170))+')',{old,yours});
+  // SC5: what is so now - read on the device, by everybody, sent to nobody - and Gemini in the past only. Ask why stays the developer's own account's until its switch turns (gate 571).
+  const HERE=sents.filter(s=>/photo/i.test(s)&&/own device/i.test(s)&&/reads? /i.test(s)),NONE=sents.filter(s=>/\bno photo of yours goes\b/i.test(s)&&/Gemini/.test(s)),ask=sents.filter(s=>/Ask why/.test(s)&&/developer's own account/.test(s));
+  L.say(HERE.length>=2&&NONE.length>=1&&ask.length>=1,'TC-SC4c the page says a photo is read on the reader\'s own device ('+HERE.length+' sentences), that no photo of his goes to Gemini or anybody else, and that Ask why is on the developer\'s own account only ('+JSON.stringify((HERE[0]||'NOT SAID').slice(0,120))+', '+JSON.stringify((NONE[0]||'NOT SAID').slice(0,140))+')',{HERE,NONE,ask});
+  const gem=sents.filter(s=>/Gemini/.test(s)),loose=gem.filter(s=>!/\ban? earlier version of the app\b|\bno photo of yours goes\b|\bwhat Gemini was sent\b/i.test(s));
+  L.say(gem.length>=1&&loose.length===0,'TC-SC4c every sentence of the page that names Gemini speaks of an earlier version of the app, or says that nothing goes there ('+gem.length+' name it; the others: '+(loose.length?JSON.stringify(loose.map(s=>s.slice(0,110))):'none')+')',loose);
+  const old=sents.filter(s=>/If you photograph a board, the photo is sent|the question goes to our server function and to Google|goes to Google's Gemini service to be read\.?$|Photo to board[^.]*developer's own account/i.test(s)&&!/earlier version/i.test(s));
+  L.say(old.length===0,'TC-SC4c none of the sentences that were true before is left: a photo sent to be read, or Photo to board on the developer\'s own account only ('+(old.length?JSON.stringify(old.map(s=>s.slice(0,110))):'none')+')',old);
 }
 
 // ════════ the reader of the bubble's count ════════
@@ -147,19 +146,19 @@ function reader(){
 
 // ════════ the app ════════
 // the account the page meets: null is signed out (the page's own bridge, nobody signed in); otherwise a stand-in cloud signed in as `uid` whose own document is `doc`
-// (what CTCloud.load answers - the app reads the mark from it and from nothing else). scanBoard is the bridge's own line (it hands on to _scanBoard, which
-// gates/drive/scan.js doubles); askWhy answers one sentence and records the question. No live service is ever called.
+// (what CTCloud.load answers - the app reads the mark from it and from nothing else). scanBoard and _scanBoard are what a photo went through until SC5: a call of
+// either is counted, and there must be none; askWhy answers one sentence and records the question. No live service is ever called.
 // IT KEEPS WHAT THE APP SAVES, over a reload too (24 Dec 2026). It threw every save away and answered each read with `doc` alone. Since AC15 and AC19 the app takes an account
 // that holds nothing of his, after a save of his progress has reached it, for one that was deleted on another phone, and signs him out: on the merged tree the owner was signed
 // out half way (the next read came on the way back to New game), New game had no scan card any more, and the photo waited 30 seconds for a file picker. The account's document
 // is `doc` with everything saved since laid over it, his progress name by name, as Firestore's merge does.
-const CLOUD=(cfg)=>{window.__sc4={loads:0,asks:[],who:cfg?cfg.uid:null};if(!cfg)return;
+const CLOUD=(cfg)=>{window.__sc4={loads:0,asks:[],photos:0,who:cfg?cfg.uid:null};if(!cfg)return;
   const KEY='__sc4_doc_'+cfg.uid,held=()=>{let d=null;try{d=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(e){}return d||(cfg.doc==null?null:JSON.parse(JSON.stringify(cfg.doc)));};
   const keep=(v)=>{const d=held()||{},n=JSON.parse(JSON.stringify(v||{}));for(const k of Object.keys(n))d[k]=(k==='ctProgress'&&d[k]&&n[k]&&typeof n[k]==='object')?Object.assign({},d[k],n[k]):n[k];try{sessionStorage.setItem(KEY,JSON.stringify(d));}catch(e){}};
   const me={uid:cfg.uid,name:'Test Player',email:'test.player@example.test',photo:''};
   const base={ready:true,user:me,onAuth(cb){setTimeout(()=>{try{cb(me);}catch(e){}},40);return ()=>{};},proWatch(cb){setTimeout(()=>{try{cb(false);}catch(e){}},50);return ()=>{};},
     load:async()=>{window.__sc4.loads++;return held();},save:async(d)=>{keep(d);},
-    scanBoard(img){return this._scanBoard?this._scanBoard(img):Promise.reject(new Error('cloud-not-ready'));},
+    scanBoard(){window.__sc4.photos++;return Promise.resolve({ok:true,fen:'8/8/8/8/8/8/8/8 w - - 0 1'});},_scanBoard(){window.__sc4.photos++;return Promise.resolve({ok:true,fen:'8/8/8/8/8/8/8/8 w - - 0 1'});},
     askWhy:async(d)=>{window.__sc4.asks.push(String(d&&d.question));return new Promise(r=>setTimeout(()=>r({answer:'Because it wins a pawn.'}),200));},
     signIn(){return Promise.reject(new Error('closed'));},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},friendsWatch(){return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
@@ -214,16 +213,11 @@ async function app(){
       seen.push({name,s});if(st==='setup')s0=s;}
     const upAll=seen.every(x=>x.s&&x.s.up&&x.s.tiles.length===6&&!!x.s.start);
     L.say(upAll&&(k==='out'?s0.who===null:(s0.who===w.cfg.uid&&s0.loads>=1)),T+'DENOMINATOR New game is up against the computer, Pass & Play and online, each with its six opponent tiles and Start game'+(k==='out'?', and nobody is signed in':', and the app asked the account for its document ('+(s0&&s0.loads)+' times)'),seen.map(x=>x.s&&{up:x.s.up,tiles:x.s.tiles.length,start:!!x.s.start,loads:x.s.loads,who:x.s.who}));
-    if(k!=='owner'){
-      const bad=seen.filter(x=>!x.s||x.s.cam||x.s.upl||x.s.byWord||x.s.files>0||x.s.row).map(x=>x.name+(x.s?' (camera '+x.s.cam+', upload '+x.s.upl+', words '+x.s.byWord+', file pickers '+x.s.files+', its line '+x.s.row+')':' (not read)'));
-      L.say(upAll&&bad.length===0,T+'New game has no Scan with camera, no Upload a photo, no file picker anywhere on the page and no word of either, against all three ('+(bad.join('; ')||'none found')+')',bad);
-      if(k==='player'){const f=await L.launch({geo,name:'g569-fresh',dev:false,store:{ct_pool:'3'}});await f.ctx.addInitScript(CLOUD,WHO.fresh.cfg);await f.open();await f.settle(1500);let s=null;try{await P.states['setup'](f);await f.settle(300);s=await f.page.evaluate(SETUP);}catch(e){}
-        L.say(!!s&&s.up&&s.loads>=1&&s.tiles.length===6&&!s.cam&&!s.upl&&!s.byWord&&s.files===0,geo+' TC-SC4d '+WHO.fresh.tag+': New game is up with its six tiles and has no scan button and no file picker either',s&&{up:s.up,loads:s.loads,cam:s.cam,upl:s.upl,files:s.files});
-        L.say(f.errs.length===0,geo+' TC-SC4g '+WHO.fresh.tag+': zero app errors',f.errs.slice(0,3));await f.close();}
-    }else{
-      const ok=seen.every(x=>x.s&&x.s.cam&&x.s.upl&&x.s.files===2&&x.s.row);
-      L.say(upAll&&ok&&!!s0.camReach&&!!s0.uplReach&&s0.camReach.h>=43.5&&s0.uplReach.h>=43.5&&s0.camReach.w>=44&&s0.uplReach.w>=44,T+'New game has both scan buttons, their two file pickers and their line against all three, each button 44 or more to a finger (camera '+(s0&&s0.camReach&&s0.camReach.w+'x'+s0.camReach.h)+', upload '+(s0&&s0.uplReach&&s0.uplReach.w+'x'+s0.uplReach.h)+')',seen.map(x=>x.s&&{cam:x.s.cam,upl:x.s.upl,files:x.s.files,row:x.s.row}));
-    }
+    const has=x=>!!x.s&&x.s.cam&&x.s.upl&&x.s.files===2&&x.s.row,big=r=>!!r&&r.h>=43.5&&r.w>=44;
+    L.say(upAll&&seen.every(has)&&big(s0.camReach)&&big(s0.uplReach),T+'New game has both scan buttons, their two file pickers and their line against all three, each button 44 or more to a finger (camera '+(s0&&s0.camReach&&s0.camReach.w+'x'+s0.camReach.h)+', upload '+(s0&&s0.uplReach&&s0.uplReach.w+'x'+s0.uplReach.h)+'; not so against: '+(seen.filter(x=>!has(x)).map(x=>x.name).join(', ')||'none')+')',seen.map(x=>x.s&&{cam:x.s.cam,upl:x.s.upl,files:x.s.files,row:x.s.row}));
+    if(k==='player'){const f=await L.launch({geo,name:'g569-fresh',dev:false,store:{ct_pool:'3'}});await f.ctx.addInitScript(CLOUD,WHO.fresh.cfg);await f.open();await f.settle(1500);let s=null;try{await P.states['setup'](f);await f.settle(300);s=await f.page.evaluate(SETUP);}catch(e){}
+      L.say(!!s&&s.up&&s.loads>=1&&s.tiles.length===6&&s.cam&&s.upl&&s.files===2,geo+' TC-SC4d '+WHO.fresh.tag+': New game is up with its six tiles and has both scan buttons too',s&&{up:s.up,loads:s.loads,cam:s.cam,upl:s.upl,files:s.files});
+      L.say(f.errs.length===0,geo+' TC-SC4g '+WHO.fresh.tag+': zero app errors',f.errs.slice(0,3));await f.close();}
     // ── Review: the why bubble at the tenth half-move of the Opera game (gate 348's place) and at the first move, a book move with no button of its own ──
     let b10=null,b1=null,thrown='';
     try{await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);await b.settle(300);b10=await b.page.evaluate(BUBBLE);await RV.goPly(b,1);await RV.gradeSheet(b,true);await b.settle(300);b1=await b.page.evaluate(BUBBLE);}catch(e){thrown=String(e.message).split('\n')[0].slice(0,160);}
@@ -237,38 +231,32 @@ async function app(){
       let a=null,how='';try{how=(await RV.gradeTap(b,'rev-ask-open',500)).how;await b.page.locator('[data-ct="ask-sheet"]').waitFor({state:'visible',timeout:4000});await b.page.fill('[data-ct="ask-input"]','Why this move?',{timeout:4000});await b.tapCt('ask-send',200);for(let i=0;i<30;i++){await b.settle(150);a=await b.page.evaluate(()=>({as:[...document.querySelectorAll('[data-ct="ask-a"]')].map(e=>e.innerText),msg:(document.querySelector('[data-ct="ask-msg"]')||{}).innerText||'',sheet:!!document.querySelector('[data-ct="ask-sheet"]'),asks:(window.__sc4||{}).asks||[]}));if(a.as.length||a.msg)break;}}catch(e){L.note(T+'asking threw '+String(e.message).split('\n')[0].slice(0,140));}
       L.say(!!a&&a.sheet&&a.asks.length===1&&a.asks[0]==='Why this move?'&&a.as.length===1&&/Because it wins a pawn\./.test(a.as[0])&&!a.msg,T+'a tap on Ask why ('+(how||'not pressed')+') opens its sheet, the question goes out once and its answer is shown ('+JSON.stringify(a&&a.as)+(a&&a.msg?', and it says "'+a.msg+'"':'')+')',a);
       try{await b.tapCt('ask-close',300);}catch(e){}
-      // ── and a photo, read as today ──
-      const F='4k3/8/8/8/8/8/4P3/4K3';let c=null,calls=null;try{await S.scan(b,{fen:F+' w - - 0 1'});c=await S.check(b);calls=await b.page.evaluate(()=>(window.__scan||{}).calls);}catch(e){const s=await b.page.evaluate(SETUP).catch(()=>null);
-        L.note(T+'the scan threw '+String(e.message).split('\n')[0].slice(0,140)+' - '+(s?'New game is up with '+s.files+' file pickers and '+(s.cam?'the':'no')+' scan card'+(s.cam?'':': the app no longer has the owner signed in'):'New game is not up'));}
-      L.say(!!c&&c.step===1&&c.placement===F&&calls===2,T+'a photo is read twice (as shot and turned: '+calls+' calls) and lands on Check the board with the position that came back ('+(c&&c.placement)+')',{step:c&&c.step,placement:c&&c.placement,calls});
     }
+    // ── and a photo: read on the phone, whoever he is. Signed out there is the page's own bridge, which must hold no such call at all ──
+    const F='4k3/8/8/8/8/8/4P3/4K3';let c=null,n=null;try{await P.states['setup'](b);await b.settle(300);await S.stub(b,{fen:F});await S.feed(b);c=await S.check(b);n=await b.page.evaluate(()=>({reads:(window.__scan||{}).calls,photos:(window.__sc4||{}).photos,call:!(window.__sc4||{}).who&&(typeof (window.CTCloud||{}).scanBoard!=='undefined'||typeof (window.CTCloud||{})._scanBoard!=='undefined')}));}catch(e){L.note(T+'the scan threw '+String(e.message).split('\n')[0].slice(0,160));}
+    L.say(!!c&&c.step===1&&c.placement===F&&!!n&&n.reads===1&&n.photos===0&&!n.call,T+'a photo is read on the phone, once ('+(n&&n.reads)+'), and lands on Check the board with the position read ('+(c&&c.placement)+'); the account was asked to read '+(n&&n.photos)+' photos'+(k==='out'?', and the page\'s bridge holds '+(n&&n.call?'STILL A CALL':'no call')+' for it':''),{step:c&&c.step,placement:c&&c.placement,n});
     L.say(b.errs.length===0,geo+' TC-SC4g '+w.tag+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
 }
 
-// ════════ the look of New game without the card ════════
+// ════════ the look of New game ════════
 const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w1280h800:{geo:'w1280h800'}};
 async function look(){
   const P=require('../drive/play');
   for(const g of (process.env.CT_G569_GEOS||'kunal761,se,w812h375,w1280h800').split(',')){const side=L.GEOS[g].w>L.GEOS[g].h&&L.GEOS[g].h<=500;
-    for(const k of ['player','owner']){const w=WHO[k];const T=g+' TC-SC4f '+w.tag+': ';
+    {const k='player',w=WHO[k];const T=g+' TC-SC4f '+w.tag+': ';
       const b=await L.launch(L.geoOpts(Object.assign({name:'g569-look-'+k+'-'+g,dev:false,store:{ct_pool:'3'}},SIZES[g])));await b.ctx.addInitScript(CLOUD,w.cfg);await b.open();await b.settle(1500);
       const got=[];for(const [st,name] of [['setup','the computer'],['setup-passplay','Pass & Play'],['setup-online','online']]){let s=null;try{await P.states[st](b);await b.settle(300);s=await b.page.evaluate(SETUP);}catch(e){L.note(T+name+' threw '+String(e.message).split('\n')[0].slice(0,140));}got.push({name,s});
         if(st==='setup')await b.shot('557-sc4-newgame-'+k+'-'+g);}
       const all=got.every(x=>x.s&&x.s.up&&x.s.tiles.length===6&&!!x.s.start&&!!x.s.opp&&!!x.s.top&&x.s.things>=20&&x.s.side[1]-x.s.side[0]>=300);
-      L.say(all&&got[0].s.loads>=1&&got.every(x=>x.s.cam===(k==='owner')),T+'DENOMINATOR New game is up against all three with its six tiles and Start game, '+(k==='owner'?'with':'without')+' the scan card; '+got.map(x=>x.s?x.s.things:'-').join(', ')+' things of the sheet are drawn, measured against the screen\'s sides '+(got[0].s?got[0].s.side.join('..'):'-'),got.map(x=>x.s&&{up:x.s.up,tiles:x.s.tiles.length,cam:x.s.cam,n:x.s.n,things:x.s.things,side:x.s.side}));
+      L.say(all&&got[0].s.loads>=1&&got.every(x=>x.s.cam&&x.s.upl),T+'DENOMINATOR New game is up against all three with its six tiles, Start game and the scan card; '+got.map(x=>x.s?x.s.things:'-').join(', ')+' things of the sheet are drawn, measured against the screen\'s sides '+(got[0].s?got[0].s.side.join('..'):'-'),got.map(x=>x.s&&{up:x.s.up,tiles:x.s.tiles.length,cam:x.s.cam,n:x.s.n,things:x.s.things,side:x.s.side}));
       if(!all){L.say(b.errs.length===0,g+' TC-SC4g '+w.tag+' (the look): zero app errors',b.errs.slice(0,3));await b.close();continue;}
       const over=got.flatMap(x=>x.s.over.map(o=>x.name+': '+o)),off=got.flatMap(x=>x.s.off.map(o=>x.name+': '+o)),drag=got.flatMap(x=>x.s.drag.map(o=>x.name+': '+o));
       L.say(over.length===0&&off.length===0&&drag.length===0,T+'no two controls of the sheet overlap, nothing runs off the side and nothing can be dragged sideways, against all three ('+got.map(x=>x.s.n).join(', ')+' controls; what the sheet draws reaches '+got.map(x=>x.s.span.join('..')).join(', ')+' between the screen\'s sides '+got[0].s.side.join('..')+', widest '+JSON.stringify(got[0].s.widest)+'; overlapping: '+(over.join('; ')||'none')+'; off the side: '+(off.slice(0,6).join('; ')||'none')+(off.length>6?' and '+(off.length-6)+' more':'')+'; dragged sideways: '+(drag.join('; ')||'none')+')',{over,off:off.slice(0,12),drag});
-      if(k==='player'){
+      {
         const start=got.filter(x=>!(x.s.startHit&&x.s.start.b<=x.s.vh+0.5&&x.s.start.h>=43.5)).map(x=>x.name+' (ends at '+x.s.start.b+' of '+x.s.vh+', '+x.s.start.h+' tall, takes its tap '+x.s.startHit+')');
         L.say(start.length===0,T+'Start game is on the screen, 44 tall and takes its tap, against all three ('+(start.join('; ')||got.map(x=>x.s.start.b).join(', ')+' of '+got[0].s.vh)+')',start);
-        const gap=got.map(x=>Math.round((x.s.label.t-x.s.top.b)*10)/10);
-        L.say(gap.every(v=>v>=-0.5&&v<=16),T+'the Opponent row stands straight under the top row, with no gap where the card was ('+gap.join(', ')+' under it; 16 or less)',gap);
-        if(side){const foot=got.map(x=>({name:x.name,gap:Math.round((x.s.sheet.b-x.s.opp.b)*10)/10,h:x.s.opp.h}));
-          L.say(foot.every(f=>f.gap>=-0.5&&(f.gap<=12||f.h>=271)),T+'sideways the six tiles have the left half down to its foot: no empty band beside Start game ('+foot.map(f=>f.name+' ends '+f.gap+' over the foot, '+f.h+' tall').join('; ')+'; 12 or less over it, or their full 272)',foot);}
-        else L.note(T+'the Opponent block is '+got[0].s.opp.w+'x'+got[0].s.opp.h+' at '+got[0].s.opp.l+','+got[0].s.opp.t+'; the Time row at '+(got[0].s.time?got[0].s.time.l+','+got[0].s.time.t:'-'));
         // TC-SC4i: the same reading, on the same sheet, with one control put past the edge and then short of it
         const put=async(gap)=>{await b.page.evaluate((gap)=>{const e=document.querySelector('[data-ct="setup-start"]');if(!e)return;e.style.position='';e.style.left='';if(gap===null)return;
           const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;height:1px;left:0;right:env(safe-area-inset-right,0px);visibility:hidden';document.body.appendChild(pr);const side=pr.getBoundingClientRect().right;pr.remove();
@@ -277,9 +265,8 @@ async function look(){
         const named=s=>s?s.off.filter(o=>o.startsWith(s.startWords.slice(0,10))):[];const edge=past?past.side[1]:0;
         L.say(!!past&&!!short&&!!back&&named(past).length===1&&Math.abs(past.start.r-(edge+6))<=1&&Math.abs(short.start.r-(edge-2))<=1&&short.off.length===0&&back.off.length===0&&back.start.r===got[2].s.start.r,
           g+' TC-SC4i the side reading\'s control: Start game put 6 past the screen\'s side is named ('+(named(past)[0]||'NOT NAMED')+', the side '+edge+'), put 2 short of it nothing is ('+(short?short.start.r+': '+(short.off.join('; ')||'none'):'-')+'), put back nothing is ('+(back?back.start.r+': '+(back.off.join('; ')||'none'):'-')+')',{past:past&&{start:past.start,off:past.off,drag:past.drag},short:short&&{start:short.start,off:short.off},back:back&&{start:back.start,off:back.off}});
-      }else{
         const clear=got.map(x=>({name:x.name,cam:x.s.camR,opp:x.s.opp,ok:!!x.s.camR&&((side||g==='w1280h800') /* a computer too since batch 18 LY39 (B20, gate 593): the scan buttons stand under the six tiles in the left half */?x.s.opp.b<=x.s.camR.t+0.5:(x.s.camR.b<=x.s.opp.t+0.5||x.s.camR.l>=x.s.opp.r-0.5))}));
-        L.say(clear.every(c=>c.ok),T+'the scan card and the six tiles stand clear of each other as before ('+clear.map(c=>c.name+': the buttons '+(c.cam&&c.cam.t+'..'+c.cam.b)+', the tiles '+c.opp.t+'..'+c.opp.b).join('; ')+')',clear);
+        L.say(clear.every(c=>c.ok),T+'the scan card and the six tiles stand clear of each other ('+clear.map(c=>c.name+': the buttons '+(c.cam&&c.cam.t+'..'+c.cam.b)+', the tiles '+c.opp.t+'..'+c.opp.b).join('; ')+')',clear);
       }
       L.say(b.errs.length===0,g+' TC-SC4g '+w.tag+' (the look): zero app errors',b.errs.slice(0,3));
       await b.close();}

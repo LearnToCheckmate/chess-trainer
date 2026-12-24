@@ -17,7 +17,7 @@
 //  TC-R557qa47b the items as the app built them: five keys in order, the iPhone ones sound:true and the others not; the iPhone items hold every card of their
 //               orientation; the iPad sideways item holds every sideways card; the iPad upright and the computer items hold upright cards only, in queue
 //               order; the computer leaves out the four that are the phone's own (NOT_DESK); and no hands-on id is a card.
-//  TC-R557qa47c the hands-on list: opened by its button, it holds the eleven items, each caption 60..260 characters and starting with what to do,
+//  TC-R557qa47c the hands-on list: opened by its button, it holds its items (HANDS_NEED, in that order), each caption 60..260 characters and starting with what to do,
 //               and every Desk sitting carried into QA47 (206 207 144 146 210) and Airplane mode, the tap outside the menu and iOS Larger Text are named.
 //               Tapping one holds its caption on the bar (hide and back controls present) and the hide control clears it.
 //  TC-R557qa47d THE TEST SOUND: pressing either iPhone item shows the opening frame, then a SOUND frame whose line asks for the ringer on and the volume up,
@@ -32,7 +32,7 @@ const ONLY=(process.env.CT_G397_ONLY||'').split(',').filter(Boolean);
 const KEYS=['up','sw','pdu','pds','dsk'];
 const NAMES={up:/iPhone/,sw:/iPhone/,pdu:/iPad upright/,pds:/iPad sideways/,dsk:/computer screen/};
 const GEO={up:'kunal761',sw:'w761h375',pdu:'w820h1180',pds:'w1180h820',dsk:'w1100h800'};
-const HANDS_NEED=['HND-DEV','HND-ON','HND-PH','HND-GIP','HND-IPD','HND-AIR','HND-OUT','HND-CPY','HND-PRV','HND-LTX','HND-CC'];   /* RE-KEYED [batch 18 QA47, B7]: + Copy moves in a lesson (LS4, it needs a real finger) and what is synced (AC6) */
+const HANDS_NEED=['HND-DEV','HND-ON','HND-PH','HND-GIP','HND-IPD','HND-AIR','HND-OUT','HND-SHR','HND-SCN','HND-CPY','HND-PRV','HND-LTX','HND-CC'];   /* RE-KEYED [batch 18 QA47, B7]: + Copy moves in a lesson (LS4, it needs a real finger) and what is synced (AC6); [batch 18 SC5, B18]: + sharing a picture (RV80), which this list did not have yet, and three pictures of his own for the scan (SC5) */
 const NOT_DESK=['WAI','RDY','SWP','GIP'];   /* RE-KEYED: what the computer item leaves out - the long review and its card, a finger across the board, the game he plays while he looks */
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.page.waitForTimeout(500);};
 L.run(async()=>{
@@ -61,13 +61,13 @@ L.run(async()=>{
     // the hands-on list
     await b.page.locator('[data-ct="gal-hands"]').click();await b.page.waitForTimeout(300);
     const h=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="hand-card"]')].map(x=>({id:x.getAttribute('data-hand'),t:(x.innerText||'')})));
-    L.say(h.length===11&&JSON.stringify(h.map(x=>x.id))===JSON.stringify(HANDS_NEED),'TC-R557qa47c the hands-on list opens with its eleven items ('+h.map(x=>x.id).join(', ')+')',h.map(x=>x.id));
+    L.say(h.length===HANDS_NEED.length&&JSON.stringify(h.map(x=>x.id))===JSON.stringify(HANDS_NEED),'TC-R557qa47c the hands-on list opens with its '+HANDS_NEED.length+' items ('+h.map(x=>x.id).join(', ')+')',h.map(x=>x.id));
     const caps=(m.hands||[]).map(x=>x.c);
-    L.say(caps.length===11&&caps.every(c=>c.length>=60&&c.length<=260),'TC-R557qa47c every caption says what to do in 60..260 characters ('+caps.map(c=>c.length).join(',')+')',caps.map(c=>c.length));
+    L.say(caps.length===HANDS_NEED.length&&caps.every(c=>c.length>=60&&c.length<=260),'TC-R557qa47c every caption says what to do in 60..260 characters ('+caps.map(c=>c.length).join(',')+')',caps.map(c=>c.length));
     const all=(m.hands||[]).flatMap(x=>x.looks).join(',');
-    const need=['AC4','AC5','LY4','ON1','ON2','ON3','PL5','RV21','RV37','RV15','RV2','LY15','LY18','RV13','QA23','ON4','ON5','LS4','AC6','PZ9'];
+    const need=['AC4','AC5','LY4','ON1','ON2','ON3','PL5','RV21','RV37','RV15','RV2','LY15','LY18','RV13','QA23','ON4','ON5','LS4','AC6','PZ9','RV80','SC5'];
     const miss=need.filter(x=>!all.includes(x));
-    L.say(miss.length===0,'TC-R557qa47c the Desk sittings carried (206 207 144 146 210), Airplane mode, the tap outside the menu, Larger Text, Copy moves and what is synced are all named by an item (missing: '+(miss.join(', ')||'none')+')',miss);
+    L.say(miss.length===0,'TC-R557qa47c the Desk sittings carried (206 207 144 146 210), Airplane mode, the tap outside the menu, Larger Text, Copy moves, what is synced, sharing a picture and his own three photos are all named by an item (missing: '+(miss.join(', ')||'none')+')',miss);
     await b.page.locator('[data-hand="HND-AIR"]').click();await b.page.waitForTimeout(500);
     const cap=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rec-cap"]');return c?{t:c.innerText,done:!!c.querySelector('[data-ct="rec-cap-done"]'),back:!!c.querySelector('[data-ct="rec-cap-back"]')}:null;});
     L.say(!!cap&&/Airplane mode/.test(cap.t)&&cap.done&&cap.back,'TC-R557qa47c tapping an item holds its caption on the bar with the hide and back controls ('+(cap?cap.t.replace(/\n/g,' | ').slice(0,90):'no bar')+')',cap);

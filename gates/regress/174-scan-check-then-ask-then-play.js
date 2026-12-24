@@ -10,14 +10,13 @@
 // moves come from the row's own Stockfish at three lines; the LAST launch passes engineFail:'all' (every Stockfish worker
 // fails), where the row ranks with the app's own search - both branches of the row are driven and each says which it was.
 //
-// NO NETWORK AND NO REAL SCAN: the scan's answer is doubled at window.CTCloud._scanBoard (gates/drive/scan.js; gate 28's
-// header says why that seam is the deployed bridge's own) with three RECORDED answers:
-//   ITALIAN   both readings agree, the picture shows White at the bottom, Black is to move (after 1.e4 e5 2.Nf3 Nc6 3.Bc4)
-//   CORNER    the camera was on BLACK's side: the two readings DISAGREE (the as-shot reading is the board turned 180 degrees),
-//             the app asks which side the camera was on, and the answer is Black's side. White to move, and Ra8 is mate.
-//   GIUOCO    both readings agree and the as-shot reading says Black is at the bottom of the picture; White to move
-// What it cannot prove: that the deployed function returns these shapes for a real photograph. That is his look with a real
-// photo after the deploy of Q32.
+// NO NETWORK AND NO REAL READING [RE-KEYED batch 18 SC5, jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23]: the phone reads the picture itself now, and its
+// reader is doubled (gates/drive/scan.js says how and what that leaves to the app) with three readings:
+//   ITALIAN   the picture shows White at the bottom; Black is to move (after 1.e4 e5 2.Nf3 Nc6 3.Bc4)
+//   CORNER    the camera was on BLACK's side and the pieces do not tell the reader so: the app asks which side is at the bottom of the picture, and the answer
+//             is Black. White to move, and Ra8 is mate.
+//   GIUOCO    the reader tells from the pieces that Black is at the bottom of the picture; White to move
+// That a real picture is read is gate 580's.
 //
 // WHAT IS ASSERTED, per phone (kunal761, 320x568) and skin (classic, medieval), every line named '<geo> <skin> TC-R244x':
 //   a  the scan opens Check the board, not the New Game sheet's 'Play this position'
@@ -192,13 +191,13 @@ async function screens(geo,skin,sstore,pro){
     L.say(!!g3&&!!B3&&B3.flip===true,T+'k ITALIAN: and after his next move ('+second+') it is still turned',B3);
     L.say(b.errs.length===0,T+' ITALIAN: zero app errors',b.errs.slice(0,3));
 
-    /* ── CORNER: the camera on Black's side (the readings disagree); Analyze ─────────────────────────────────────── */
+    /* ── CORNER: the camera on Black's side, and the pieces do not tell; Analyze ─────────────────────────────────── */
     stage='CORNER the scan';
-    await S.scan(b,{seq:[{ok:true,fen:CORNER_TURNED+' w - - 0 1',orientation:'unknown'},{ok:true,fen:CORNER+' w - - 0 1',orientation:'unknown'}],asym:true});
+    await S.scan(b,{fen:CORNER_TURNED+' w - - 0 1',ask:true,asym:true});   // as the picture shows it, read with White at the bottom
     const askTxt=await b.page.evaluate(()=>(document.body.innerText||'').replace(/\s+/g,' '));
-    L.say(/Which side of the board was the camera on\?/.test(askTxt)&&!(await S.check(b)),T+'c CORNER: the two readings disagree, so the app asks which side the camera was on before showing a board');
+    L.say(/Which side is at the bottom of the picture\?/.test(askTxt)&&!(await S.check(b)),T+'c CORNER: the pieces do not tell, so the app asks which side is at the bottom of the picture before it shows a board');
     await S.cameraSide(b,'Black');c=await S.check(b);
-    L.say(!!c&&c.step===1&&c.placement===CORNER,T+'c CORNER: answered Black\'s side, Check the board shows the reading for a camera on Black\'s side',c&&c.placement);
+    L.say(!!c&&c.step===1&&c.placement===CORNER,T+'c CORNER: answered Black, Check the board shows the position with Black at the bottom of the picture',c&&c.placement);
     L.say(!!c&&c.bottomLeft==='h8',T+'c CORNER: turned the way the photo shows it - Black at the bottom, h8 painted bottom-left',c&&c.bottomLeft);
     stage='CORNER the questions';
     await S.next(b);await S.answer(b,'turn','Black');const cw=await S.check(b);
@@ -228,7 +227,7 @@ async function screens(geo,skin,sstore,pro){
     L.say(!!rb&&rb.sans.length===3&&rb.sans.every(s=>legalSans(gb).includes(s))&&rb.sans[0]==='Ra8',T+'j CORNER: and the row is White\'s again, Ra8 (still mate) first ('+(rb&&rb.sans.join(' '))+')',rb&&rb.sans);
     L.say(b.errs.length===0,T+' CORNER: zero app errors',b.errs.slice(0,3));
 
-    /* ── GIUOCO: the as-shot reading says Black is at the bottom; White moves next and he is BLACK ───────────────── */
+    /* ── GIUOCO: the reader tells that Black is at the bottom; White moves next and he is BLACK ──────────────────── */
     stage='GIUOCO the scan';
     await S.scan(b,{fen:GIUOCO+' w KQkq - 0 1',orientation:'black-bottom'});
     c=await S.check(b);
