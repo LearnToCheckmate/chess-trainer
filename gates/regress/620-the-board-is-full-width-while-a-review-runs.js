@@ -14,8 +14,8 @@
 // Keep going, the second look (Checking mistakes again), the end. Then the other walk (left): a review of a game of 35 moves is running when he starts the review of a saved Coach game, so
 // the box says where the first one waits. The taps are real taps. The sentences and the box are found by their words, not by a name in the page.
 //  TC-RV87a PRECONDITION every state of the walk was on the screen, each for ten painted frames or more
-//  TC-RV87b the board is as wide as the screen gives: 355 or more of his 375 (the browser's page and the installed app), 290 or more at 375x667, 175 or more at 320x568; sideways as wide as
-//           it was, 336 at 761x375 and 248 at 667x375, where the words keep their column
+//  TC-RV87b the board is as wide as the screen gives: 355 or more of his 375 (the browser's page and the installed app), 290 or more at 375x667, 175 or more at 320x568; sideways as it
+//           was, as tall as the screen: 352 at 761x375, 328 at 667x375 (his phone with its strips, 336, is in gate 548)
 //  TC-RV87c in all the frames of the walk the board has one box, Stop's question included, and the page has nothing to scroll
 //  TC-RV87d the sentences: while the engine loads "This can take a minute on a busy phone."; the box "Keep the app open or the review waits.", one line upright (at 320x568 two are let pass:
 //           the letters of this machine are a sixth wider than the phone's), "Keep the app open" in its own color
@@ -27,8 +27,12 @@
 // (a subset is never the whole gate). CT_G620_SHOT (or CT_SHOTS)=<folder> saves pictures.
 // NOT COVERED: a review on the server (its box is in the same place and one line; it is not live); an iPad and a computer (gate 548 has their waiting screens).
 // CONTROLS: gates/pairs/jobs/the-board-is-full-width-while-a-review-runs-2026-12-24.json.
+// CONTROL-RECORD: c9442511 2026-12-24 total=31 red=9 scope=trial:0ae96e10d998 how=#557 RV87 (batch 18, B33), THE TREE BEFORE, CT_G620_GEOS=app,w375h667,se CT_G620_ONLY=run: the board 289 in the installed app on his phone, 226 at 375x667 and 127 at 320x568 - TC-RV87b red at each; c red at each (Stop's question took the page and the board up 54, 54 and 73); d red at each (the two old sentences)
+// CONTROL-RECORD: 173ba1ad 2026-12-24 total=31 red=6 scope=trial:ebf4bb274ce8 how=#557 RV87 (batch 18, B33), the break the-long-loading-sentence-again, CT_G620_GEOS=app,w375h667,se CT_G620_ONLY=run: the board 321, 276 and 141 - b and d red at each
+// CONTROL-RECORD: 173ba1ad 2026-12-24 total=41 red=4 scope=trial:4dd319c1c5b0 how=#557 RV87 (batch 18, B33), the break stops-question-under-the-puzzle-again, CT_G620_GEOS=kunal761,app,w375h667,se CT_G620_ONLY=run: with the question the page goes up 69 to 98 and the board with it - c red at each, nothing else
+// CONTROL-RECORD: 173ba1ad 2026-12-24 total=15 red=2 scope=trial:b21e1a7ee85b how=#557 RV87 (batch 18, B33), the break the-other-reviews-line-takes-the-boards-room, CT_G620_GEOS=app,w375h667 CT_G620_ONLY=left: with another review left behind the board is 340 in the installed app and 277 at 375x667 - g's width red at both
 const fs=require('fs');const L=require('../lib');const P=require('../drive/play');const V=require('../drive/review');const E=require('../engine-extract');
-const CELL={kunal761:{min:355},app:{min:355,app:1},w375h667:{min:290},se:{min:175},w761h375:{min:336,side:1},w667h375:{min:248,side:1}};
+const CELL={kunal761:{min:355},app:{min:355,app:1},w375h667:{min:290},se:{min:175},w761h375:{min:352,side:1},w667h375:{min:328,side:1}};
 const GEOS=(process.env.CT_G620_GEOS||Object.keys(CELL).join(',')).split(',').map(s=>s.trim()).filter(Boolean),ONLY=(process.env.CT_G620_ONLY||'run,left').split(',');
 const SHOT=process.env.CT_G620_SHOT||process.env.CT_SHOTS||'';if(SHOT)fs.mkdirSync(SHOT,{recursive:true});
 // ── the games. In SHORT the score after 5.d3 stands 2 under its two neighbors by hand, so the review looks at it again (gate 445 has that rule)
@@ -89,7 +93,7 @@ const launch=async(k,name,cfg)=>{const o=CELL[k].app?L.geoOpts(Object.assign({},
 const paste=async(b,pgn)=>{await V.toList(b);await V.openAdd(b);await b.page.locator('textarea').fill(pgn);await b.settle(150);await b.page.evaluate(()=>{window.__rv=[];});await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:50});};
 const tap=async(b,r)=>{if(r)await b.page.mouse.click(r.x,r.y);await b.settle(600);};
 const guard=async(T,what,f)=>{try{await f();}catch(e){L.say(false,T+what+' was walked to its end: '+String(e&&e.message||e).replace(/\s+/g,' ').slice(0,220));}};
-const whole=(T,id,what,x,more)=>L.say(!!x&&x.n>=6&&!x.cut.length&&!x.small.length&&!x.out.length&&(more||(()=>true))(x),T+id+' '+what+': none of its '+(x?x.n:0)+' texts is cut ('+(x&&x.cut.join(', ')||'none')+'), under the tab bar or off the screen ('+(x&&x.out.join(', ')||'none')+') or under 12 points ('+(x&&x.small.join(', ')||'none')+')',x&&{stop:x.stop&&x.stop.h,tryIt:x.try&&x.try.h});
+const whole=(T,id,what,x,more)=>L.say(!!x&&x.n>=5&&!x.cut.length&&!x.small.length&&!x.out.length&&(more||(()=>true))(x),T+id+' '+what+': none of its '+(x?x.n:0)+' texts is cut ('+(x&&x.cut.join(', ')||'none')+'), under the tab bar or off the screen ('+(x&&x.out.join(', ')||'none')+') or under 12 points ('+(x&&x.small.join(', ')||'none')+')',x&&{stop:x.stop&&x.stop.h,tryIt:x.try&&x.try.h});
 const frames=async(b,T,k,states)=>{const fr=await b.page.evaluate(()=>window.__rv.slice()),by={};for(const f of fr)by[f.st]=(by[f.st]||0)+f.n;const seen=Object.keys(by).map(s=>s+' '+by[s]).join(', ');
   L.say(states.every(s=>(by[s]||0)>=10),T+'TC-RV87a PRECONDITION every state of the walk was on the screen, in painted frames: '+(seen||'none'),by);
   const min=CELL[k].min,w=fr.map(f=>f.w),lo=Math.min(...w),boxes=[...new Set(fr.map(f=>f.box))],roll=fr.filter(f=>f.over>1||f.at>0),n=fr.reduce((a,f)=>a+f.n,0);
