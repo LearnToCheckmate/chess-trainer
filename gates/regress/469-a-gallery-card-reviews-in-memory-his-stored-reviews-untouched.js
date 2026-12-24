@@ -40,7 +40,7 @@ const LOOK=()=>{const v=(s)=>{const e=document.querySelector(s);if(!e)return fal
   return {cap:m?m[1]:null,done:/RECORDING COMPLETE/.test(t),wait:v('[data-ct="ana-progress"]'),line:p?(p.innerText||'').replace(/\s+/g,' ').slice(0,60):'',sum:v('[data-ct="rev-summary"]')};};
 L.run(async()=>{
   for(const block of ['A','B']){if(ONLY.length&&!ONLY.includes(block))continue;const T=block+(block==='A'?' (his review stored, the storage full): ':' (his review stored, room left): ');
-    const b=await L.launch({geo:'kunal761',name:'g469-'+block,store:{ct_pool:'3',ct_galx:'3',ct_evalcache:OP.ct_evalcache,ct_anapart:OP.ct_anapart,ct_walkfrom:'0',ct_walkn:'1'}});await b.open();
+    const b=await L.launch({geo:'kunal761',name:'g469-'+block,store:{ct_pool:'3',ct_galx:'3',ct_evalcache:OP.ct_evalcache,ct_anapart:OP.ct_anapart,ct_walkfrom:'0',ct_walkn:'1'}});await b.ctx.addInitScript(()=>{window.__g469set=Storage.prototype.setItem;});await b.open();   // the browser's own write, kept before the app wraps it: since RV71 any write of the app's makes room on a full phone by letting the oldest reviews go, so a store filled through it ends with no review at all
     // the card's place in the queue is read, never written here, so a card added before it does not send this gate to another one
     await openGallery(b);const at=await b.page.evaluate((id)=>{const G=(window.__ctGallery||[]).filter(x=>x.g==='up').map(x=>x.id);const i=G.indexOf(id);if(i>=0)localStorage.setItem('ct_walkfrom',String(i));return i;},CARD);
     await (await b.galleryClose()).click();await b.settle(300);
@@ -48,12 +48,12 @@ L.run(async()=>{
     if(block==='A'){const h=await byHand(b);
       L.say(h.cached&&h.path==='cache'&&h.plies===33&&h.wait===0,T+'TC-R557qa36a PRECONDITION opened by hand, the game comes up from the stored review with no wait (path '+h.path+', '+h.plies+' plies, waiting line seen '+h.wait+' times)',h);
       await b.home();
-      const f=await b.page.evaluate(()=>{const all=JSON.parse(localStorage.getItem('ct_evalcache'));const one=Object.values(all)[0];
+      const f=await b.page.evaluate(()=>{const put=(k,v)=>window.__g469set.call(localStorage,k,v);const all=JSON.parse(localStorage.getItem('ct_evalcache'));const one=Object.values(all)[0];
         const pad=(n)=>{const o=Object.assign({},all);for(let i=0;i<n;i++)o['gother'+i+'-33']=Object.assign({},one,{at:1});return JSON.stringify(o);};
-        let lo=0,hi=2400;while(lo<hi){const mid=(lo+hi+1)>>1;let ok=true;try{localStorage.setItem('ct_evalcache',pad(mid));}catch(e){ok=false;}if(ok)lo=mid;else hi=mid-1;}
-        localStorage.setItem('ct_evalcache',pad(lo));let buf='';for(let st=4096;st>=16;){let ok=true;try{localStorage.setItem('ct_g469fill',buf+'x'.repeat(st));}catch(e){ok=false;}if(ok)buf+='x'.repeat(st);else st>>=1;}
-        localStorage.setItem('ct_g469fill',buf.slice(1500));let refused=false;try{localStorage.setItem('ct_g469try','y'.repeat(2000));localStorage.removeItem('ct_g469try');}catch(e){refused=true;}
-        return {reviews:lo+1,refused};});
+        let lo=0,hi=2400;while(lo<hi){const mid=(lo+hi+1)>>1;let ok=true;try{put('ct_evalcache',pad(mid));}catch(e){ok=false;}if(ok)lo=mid;else hi=mid-1;}
+        put('ct_evalcache',pad(lo));let buf='';for(let st=4096;st>=16;){let ok=true;try{put('ct_g469fill',buf+'x'.repeat(st));}catch(e){ok=false;}if(ok)buf+='x'.repeat(st);else st>>=1;}
+        put('ct_g469fill',buf.slice(1500));let refused=false;try{put('ct_g469try','y'.repeat(2000));localStorage.removeItem('ct_g469try');}catch(e){refused=true;}
+        return {reviews:Object.keys(JSON.parse(localStorage.getItem('ct_evalcache'))).length,refused};});
       L.say(f.refused&&f.reviews>100,T+'TC-R557qa36a PRECONDITION the store is full: it holds '+f.reviews+' reviews and refuses 2000 characters more',f);}
     // the card, pressed as a one-card recording
     const press=async()=>{await openGallery(b);const s=await b.page.evaluate(SNAP);await b.page.evaluate(()=>{window.__ctReview=null;});await b.page.locator('[data-ct="gal-rec-up"]').click();return s;};

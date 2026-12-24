@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..655bcb7 100644
+index c5d0351..d2b60bf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19027,3 +19027,3 @@ function AppMain(){
+@@ -19630,3 +19630,3 @@ function AppMain(){
                      <span data-ct="game-opp" style={{flex:'0 1 auto',minWidth:(info.opp||'').length>4?(_tight?'1.6em':'2.5em'):0,overflow:'hidden',textOverflow:'ellipsis',color:'#fff'}}>{info.opp?info.opp:((g.white||'White')+' vs '+(g.black||'Black'))}</span>
 -                    <span aria-hidden={info.opp?undefined:'true'} style={{flexShrink:0,color:_mut}}>{info.opp?'vs':'·'}</span>
 +                    <span aria-hidden={info.opp?undefined:'true'} style={{flexShrink:0,marginLeft:-22,color:_mut}}>{info.opp?'vs':'·'}</span>
-                     <span data-ct="game-src" style={{flexShrink:0,color:_pg?PASTE_INK:g.src==='li'?'#c9b6ff':'#9bd6a0'}}>{_acct}</span>
+                     <span data-ct="game-src" style={{flexShrink:0,color:g.src==='li'?'#c9b6ff':'#9bd6a0'}}>{_acct}</span>

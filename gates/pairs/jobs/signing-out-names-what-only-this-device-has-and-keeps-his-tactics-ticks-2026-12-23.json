@@ -6,7 +6,7 @@
   "CT_G473_ONLY": "last"
  },
  "checks": [
-  "^TC-AC13[d-k]"
+  "^TC-AC13[d-l]"
  ],
  "build": "auto",
  "situations": [
@@ -21,6 +21,10 @@
   {
    "name": "an-account-that-does-not-answer",
    "match": "^TC-AC13[hij] "
+  },
+  {
+   "name": "the-sheet-closed-while-it-sends",
+   "match": "^TC-AC13l "
   },
   {
    "name": "offline",
@@ -51,6 +55,7 @@
    "mustFailIn": [
     "the-ticks-and-the-last-change",
     "an-account-that-does-not-answer",
+    "the-sheet-closed-while-it-sends",
     "offline"
    ]
   }

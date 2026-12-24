@@ -339,7 +339,8 @@ const HSPILL=(b)=>b.page.evaluate(()=>{
 
 // The three blocks this screen's source builds and never paints. Each is looked for by a mark that belongs to
 // IT and to nothing else on the screen, because the coach line carries wording close to two of them:
-//   _risk      the banner with the 30px 🔥, the "<n>-day streak at risk" heading and its own ✕ Dismiss button
+//   _risk      the banner with the 30px 🔥, the "<n>-day streak at risk" heading and its own ✕ Dismiss button. OUT OF THE CODE since batch 18 HM20: it was assigned and read nowhere.
+//              Its three marks are still looked for, so it cannot come back unseen beside the coach line that says it (TC-HM-045).
 //   _coach     the "YOUR COACH" card with the Coach avatar and the PRO 🔒 pill
 //   _continue  the card headed "CONTINUE" with the last lesson's name and a ›
 const DEAD=(b)=>b.page.evaluate(()=>{
@@ -579,7 +580,7 @@ const blkA=async(geo)=>{
   // --- TC-HM-009: the three blocks the source builds and never paints. RECORDED, NOT ENDORSED.
   const dead=await DEAD(b);
   L.say(!!dead&&!dead.riskHeading&&!dead.riskBody&&!dead.riskDismiss&&!dead.yourCoach&&!dead.continueCard,
-    geo+': TC-HM-009 RECORDED, NOT ENDORSED - the streak-at-risk banner, the "YOUR COACH" card and the "CONTINUE" card are built by this screen and never rendered. All three are assigned inside the Home IIFE (chess.jsx:4325 _risk, 4362 _coach, 4371 _continue) and neither of the two returns below them mentions one: the portrait return is {_streak}{_daily3}{_newhere}{_tiles}{_coachline} and the landscape return is the same five in two columns - whose own comment at chess.jsx:3914 says "Continue/streak left". The comment is true of an intention, not of the build. NEEDS-KUNAL HM-K1/K2/K3',dead);
+    geo+': TC-HM-009 RECORDED, NOT ENDORSED - the "YOUR COACH" card and the "CONTINUE" card are built by this screen and never rendered (the streak-at-risk banner was the third; it is out of the code since batch 18 HM20, and stays absent here). They are assigned inside the Home IIFE (_coach, _continue) and neither of the two returns below them mentions one: the portrait return is {_streak}{_daily3}{_newhere}{_tiles}{_coachline} and the landscape return is the same five in two columns - whose own comment at chess.jsx:3914 says "Continue/streak left". The comment is true of an intention, not of the build. NEEDS-KUNAL HM-K1/K2/K3',dead);
 
   // --- TC-HM-010: the Discover screen is live underneath. Both halves of the hit test.
   const hams=await b.page.evaluate(()=>{
@@ -859,7 +860,7 @@ const blkE=async(geo)=>{
     await b.close();
   }
 
-  // --- TC-HM-045: the at-risk wording, and the dead banner that should have carried it.
+  // --- TC-HM-045: the at-risk wording. TC-HM-046: and no banner beside it (it was built and never drawn; batch 18 HM20 took it out).
   {
     const b=await launch({geo,name:'home-e-risk-'+geo,
       store:{ct_daily:{date:YDAY,streak:6,count:3},
@@ -869,7 +870,7 @@ const blkE=async(geo)=>{
     L.say(!!c&&c.spans[0]==='⚠️'&&c.spans[1]==='Streak at risk - do a lesson or puzzle today'&&c.spans[2]==='dismiss',
       geo+': TC-HM-045 with yesterday\'s streak unextended the coach line becomes the warning - ⚠️, "Streak at risk - do a lesson or puzzle today" (#550: was "do your Daily 3 today", and Home has no card called Daily 3 now; a31: any one keeps it), and the affordance changes from "open" to "dismiss"',c&&c.spans);
     L.say(!!dead&&!dead.riskHeading&&!dead.riskBody&&!dead.riskDismiss,
-      geo+': TC-HM-046 and even in the state it was written for, the full at-risk BANNER stays absent - no "<n>-day streak at risk" heading, no "Do one lesson or puzzle today to keep it going", no ✕ Dismiss button. A 39px line of text is carrying what the source builds a 30px-🔥 card for. RECORDED, NOT ENDORSED (HM-K1)',dead);
+      geo+': TC-HM-046 the coach line is the only warning: the full at-risk banner, out of the code since batch 18 HM20 (nothing ever drew it), is absent in the state it was written for - no "<n>-day streak at risk" heading, no "Do one lesson or puzzle today to keep it going", no ✕ Dismiss button',dead);
     await b.close();
   }
 }
