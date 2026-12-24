@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index ef91675..93cab05 100644
+index f62d21c..5f75cfe 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15546,3 +15546,3 @@ function AppMain(){
+@@ -18271,3 +18271,3 @@ function AppMain(){
    const _pzSay=(side)=>{if(!_pzSayOn)return null;
--    const isHint=/^\u{1F4A1}/u.test(puzMsg),under=puzMsg[0]==='\u2717'&&!puzSolved?pzHintMsg:'';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
-+    const isHint=/^\u{1F4A1}/u.test(puzMsg),under='';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
+-    const isLab=/^\u{1F3F7}/u.test(puzMsg),isHint=/^\u{1F4A1}/u.test(puzMsg),under=puzMsg[0]==='\u2717'&&!puzSolved?pzHintMsg:'';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
++    const isLab=/^\u{1F3F7}/u.test(puzMsg),isHint=/^\u{1F4A1}/u.test(puzMsg),under='';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
      const hintWords=(m)=>String(m).replace(/^\u{1F4A1}\s*/u,'');
