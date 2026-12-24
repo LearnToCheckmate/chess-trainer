@@ -47,7 +47,8 @@
 // HOW TO RUN A PART: CT_G566_ONLY=node or page; CT_G566_GEOS=kunal761,se,w812h375; CT_G566_PARTS=q,r,s,t.
 // KNOW ITS LIMIT: the readings here are made up or come out of stored reviews. That a light search finds the figures a deep one does is measured in claude/agents/DR12-trouble-spots-557.md, and
 // that his own spots are the three of question 293 is read over his full games by gates/trouble-spots.js, outside the repository.
-// CONTROLS: gates/pairs/jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23.json. No control has run yet.
+// CONTROLS: gates/pairs/jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23.json and its second file, --page.json. The two newest node breaks (what counts from move 2 on, and a free man left standing) were seen red on
+// 24 Dec 2026 over a copy of chess.jsx (CT_SRC); neither file has run as a whole, and no line of the page has run.
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
 console.log('566-your-trouble-spots-are-found-in-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ROOT=path.join(__dirname,'..','..');
