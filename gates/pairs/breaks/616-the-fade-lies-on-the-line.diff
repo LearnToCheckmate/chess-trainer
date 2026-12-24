@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19213,7 +19213,7 @@
+   /* DR20 (batch 18; his rule that no text is cut): THE LINE OF A MOVE MADE TOO FAST IS NEVER UNDER THE FADE. It stands at the foot of the part that scrolls until he scrolls past it, whole, the sentence going on
+      under it. gradeMore: '' nothing is below; 'foot' the fade stands at the foot, as ever, clear of that line; 'line' words go on under the line, and the fade ends above it; 'none' only the buttons are
+      below, and there is no room for a fade under the line, so none is drawn. */
+-  const gradeMore=()=>{const t=gradeBodyRef.current;if(!t||!(t.scrollTop+t.clientHeight<t.scrollHeight-1))return '';const q=t.querySelector('[data-ct="rev-fast"]');if(!q)return 'foot';
++  const gradeMore=()=>{const t=gradeBodyRef.current;if(!t||!(t.scrollTop+t.clientHeight<t.scrollHeight-1))return '';const q=t.querySelector('[data-ct="rev-fast"]');if(q||!q)return 'foot';
+     const a=q.getBoundingClientRect(),w=t.getBoundingClientRect(),p=q.previousElementSibling;if(a.bottom<=w.top+1||a.bottom>w.bottom+1)return 'foot';
+     return p&&p.getBoundingClientRect().bottom>a.top+3?'line':w.bottom-a.bottom>=(padUp||gradeFit.room>=WHY_BIG?22:14)-0.5?'foot':'none';};
+   useLayoutEffect(()=>{if(!revGradeOpen)return;try{const sh=gradeRef.current,bd=boardRef.current,row=document.querySelector('[data-ct="rev-toolbar"] [data-ct="rev-row1"]');if(!sh||!bd)return;

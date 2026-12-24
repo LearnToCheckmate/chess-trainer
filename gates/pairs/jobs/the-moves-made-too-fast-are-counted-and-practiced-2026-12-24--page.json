@@ -4,8 +4,9 @@
  "gate": "gates/regress/616-moves-made-too-fast-are-counted-and-practiced.js",
  "env": {
   "CT_G616_ONLY": "page",
-  "CT_G616_PARTS": "w,x",
-  "CT_G616_GEOS": "kunal761,se"
+  "CT_G616_PARTS": "w,x,x2",
+  "CT_G616_GEOS": "kunal761,se",
+  "CT_G616_X2": "kunal761,390"
  },
  "checks": [
   "^TC-DR20[wx] "
@@ -34,6 +35,14 @@
    "name": "the-bubble-says-it-of-every-slip",
    "patch": "breaks/616-the-bubble-says-it-of-every-slip.diff",
    "why": "every quick move of his says how long it took, a good one too",
+   "mustFailIn": [
+    "the bubble of a move"
+   ]
+  },
+  {
+   "name": "the-fade-lies-on-the-line",
+   "patch": "breaks/616-the-fade-lies-on-the-line.diff",
+   "why": "the fade at the bubble's foot lies over the line that says how long the move took, so it reads as cut (seen on the walk at 375x761, 24 Dec 2026)",
    "mustFailIn": [
     "the bubble of a move"
    ]
