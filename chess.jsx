@@ -25384,7 +25384,7 @@ function AppMain(){
         const _avS=_lowB?28:Math.min(38,barAt.h-6),_avK=_avS<38?Math.round(_avS*0.86):35;   /* LY37: a game's bar on a short upright iPad is 40 to 46 tall, two lines and a picture 3 inside it at both ends */
         const _barNm=(c)=>{const H=(review&&review.headers)||{},side=c==='w'?'White':'Black';return inReview?(H[side]||side):_isOnlineG?(((c==='w'?_og.w:_og.b)||{}).name||side):opponent==='computer'?(c===pColor?((cloudUser&&cloudUser.name)||'You'):(botById(selBot)?botById(selBot).name:'Computer')):side;};
         const _clkOn=!inReview&&(_isOnlineG?!!(_og.tc&&_og.tc.kind!=='corr'&&_og.tc.init&&_og.clk):!!(timeCtrl&&timeCtrl.kind!=='corr'&&clock));
-        const _barRoom=(c)=>{const top=c===topColor;return barLow-18-(_clkOn?86:0)-(top&&_hbBar?3*52:0)-(top&&inReview&&_swTag?90:0)-(top&&!inReview&&_evalOn&&!_gameOver?74:0)-(!top&&landRev&&!rev7Side&&!anaMode?38:0);};
+        const _barRoom=(c)=>{const top=c===topColor;return barLow-18-(_clkOn?86:0)-(top&&_hbBar?3*52:0)-(top&&inReview&&_swTag?90:0)-(top&&!inReview&&_evalOn?74 /* the engine's number, kept when the game is over and it goes, so no name moves then */:0)-(!top&&landRev&&!rev7Side&&!anaMode?38:0);};
         const _barWords=(c)=>textW(_barNm(c),"800 14px 'Segoe UI',system-ui,sans-serif")+(inReview&&flagOf(revFlags[c]||'')?26:0)+8;
         const _menW=(c,px)=>{const L=inReview&&((review&&review.positions)||[]).slice(-1)[0],n=inReview?Math.max((_cap[c]||[]).length,L?(capturedList(L.board)[c]||[]).length:0):15;return n?px*(n-1)+51:0;};   /* px a piece, the last one whole (18), the count after them (33) */
         const _lowPic=_lowB&&!_hbBar&&!playFit.slim&&['w','b'].every(c=>36+_barWords(c)+42+_menW(c,5)<=_barRoom(c));   /* 36 the picture, 42 the rating */
