@@ -1,11 +1,11 @@
 diff --git a/lessons.js b/lessons.js
-index ffed6df..27bc021 100644
+index 6b46d291..22d4c549 100644
 --- a/lessons.js
 +++ b/lessons.js
 @@ -377,5 +377,5 @@ const OPENINGS=[
      line:["e4","e5","Nf3","Nc6","Nc3","Nf6","Nxe5","Nxe5","d4","Ng6","e5","Ng8","Bc4"],
-     idea:"Aarav's favorite gambit! Out of the Four Knights, sacrifice a whole knight on e5 for two pawns and a big center, then bully Black's knights home with d4-e5. A shock weapon with a roaring initiative, though with accurate defense Black is objectively better.",
+     idea:"Aarav's favorite gambit! Out of the Four Knights, sacrifice a whole knight on e5 for a pawn and a big center, then bully Black's knights home with d4-e5. A shock weapon with a roaring initiative, though with accurate defense Black is objectively better.",
 -    notes:["King's pawn, the most popular start.","Black mirrors: the Open Game.","Develop the knight and hit e5.","Black defends e5.","The Four Knights. But White has a shock ready.","Black develops the second knight; all looks normal…","Nxe5! The Halloween, a whole knight for the center.","Black accepts (declining just leaves White slightly better).","The point: d4 hits the e5-knight and seizes the center.","The knight retreats to g6.","e5! The second pawn rolls up and kicks the f6-knight.","The knight is shoved all the way home. White's gained huge time.","Pour everything in. Two pawns in the center and a bishop aimed at f7, while most of Black’s pieces sit at home. Dubious if Black defends perfectly. But over the board, almost nobody does. Blitz poison."],
 +    notes:["King's pawn, the most popular start.","Black mirrors: the Open Game.","Develop the knight and hit e5.","Black defends e5.","The Four Knights. But White has a shock ready.","Black develops the second knight; all looks normal…","Nxe5! The Halloween, a whole knight for the center.","Black accepts (declining just leaves White slightly better).","The point: d4 forks the e5-knight and seizes the center.","The knight retreats to g6.","e5! The second pawn rolls up and kicks the f6-knight.","The knight is shoved all the way home. White's gained huge time.","Pour everything in. Two pawns in the center and a bishop aimed at f7, while most of Black’s pieces sit at home. Dubious if Black defends perfectly. But over the board, almost nobody does. Blitz poison."],
-     plans:"You gave a knight for two center pawns and a lead in development. Castle fast, aim everything at f7, and open lines before Black untangles. Be honest: with accurate defense Black is better. This shines most in blitz.",
+     plans:"You gave a knight for a center pawn and a lead in development. Castle fast, aim everything at f7, and open lines before Black untangles. Be honest: with accurate defense Black is better. This shines most in blitz.",
      arrows:{ 9:[["d4","e5"]], 11:[["e5","f6"]], 13:[["c4","f7"]] },

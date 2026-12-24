@@ -343,3 +343,4 @@
 455	454	raise	2026-12-24	557	build__1797783639411	B12: WB4 moving to a new address keeps saved progress (gate 514: node lines 13 of 13; no browser run)	-	c2ff9abbb701
 457	455	raise	2026-12-24	557	build__1797783639411	B4: RV76 Show me at a missed brilliant plays the review's own line at once (gate 540); RV83 a line in a review never comes from the game before (gate 557)	-	57fcae634cbe
 459	457	raise	2026-12-24	557	build__1797783639411	B9: LS30 and LS31, first steps for a new player (ten lessons, a sixth Discover tile, the way in from Home; gates 544, 545; not run in a browser)	-	729a11d008b1
+460	459	raise	2026-12-24	557	build__1797783639411	B11: LS35 the words the second audit found untrue in the lesson notes, read against their boards (gate 562, Node only)	-	ce3ae977394b

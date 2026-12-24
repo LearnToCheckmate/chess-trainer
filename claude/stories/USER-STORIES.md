@@ -2051,6 +2051,16 @@ As a player learning an opening, what the note says is what I see on the board.
 - An open file has none of my pawns on it, and pawns up or down, the bishop pair and "developed" are counted right. (TC-LS28-06, TC-LS28-07)
 - A move named in a note can be played there, with its right number; "forced" and "symmetrical" are true. (TC-LS28-08, TC-LS28-09)
 - The first card and the plans keep to the same boards. (TC-LS28-10)
+### US-R377 The words the second audit found untrue in the lesson notes are corrected
+*Added in batch 18 (#557, builder seat B11), jobs/what-lesson-notes-say-is-true-on-the-board-2026-12-23. LS35: the second app audit of 23 Dec 2026, findings B2-04, B2-05, B2-06, B2-07 and B2-17, each checked by a second agent; one list with LS28's (claude/agents/LS35-557.md).*
+As a player learning an opening, a note does not tell me what the board beside it does not show.
+- A side is called developed only when none of its knights and bishops stands at home. (TC-LS35-02)
+- A card that names a price in pawns, or an open or half-open file, has it right at the end of its own line. (TC-LS35-03, TC-LS35-04)
+- A pawn given back or won back is given or won on the board, and a move called a retreat goes back. (TC-LS35-05, TC-LS35-06)
+- A piece's move is written without a hyphen. (TC-LS35-07)
+- None of the 81 places the audit found untrue carries the words it quoted; the five the job rules may stand are named with the ruling. (TC-LS35-08)
+- At the mate of the Kieninger Trap the note says that the e2-pawn is pinned. (gate 526's pin reader, TC-LS28-02, reads that it is)
+- No note is longer than it was, and the moves of the lessons are the same.
 ### US-R344 A lesson I come back to agrees with itself, and what I play right counts
 *Added in batch 18 (#557, builder seat B11), jobs/four-small-faults-of-practising-a-lesson-2026-12-23. LS29: found by the lessons reader of the final read, 23 Dec 2026.*
 As a player practising a lesson over more than one day, I can trust what it says and what it counts.
