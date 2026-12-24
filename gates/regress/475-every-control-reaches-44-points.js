@@ -16,7 +16,8 @@
 // EVERY CONTROL IS FOUND BY ITS WORDS, or by a hook older than this job - never by a class or a hook the job adds (#432), so the tree before is read for what it draws.
 //
 //  TC-LY31a HOME: Look and feel and the coach line, at five sizes.
-//  TC-LY31b NEW GAME: Scan with camera and Upload a photo (43 drawn; they reached 44 already, by A11Y-15 - a line that holds it).
+//  TC-LY31b NEW GAME: Scan with camera and Upload a photo (43 drawn; they reached 44 already, by A11Y-15 - a line that holds it). Since batch 18 SC4 they are the owner's
+//           account's alone, so this one line is read with the developer stand-in on.
 //  TC-LY31c CHOOSE YOUR OPPONENT: the Strength slider is 44 tall to a finger, and a press 18 above and 18 below its line moves it.
 //  TC-LY31d COACH MODE: the moves row is one target at least 44 tall: a tap anywhere on it opens Note on a move, a tap on a move opens it on THAT move, and
 //           the board has not moved. (Sideways the evaluation graph stands in its place, and with the graph switched off the row is there: both are read.)
@@ -112,9 +113,13 @@ async function home(g){const b=await open(g,'home');await guard('a',g,async()=>{
 
 // ── new game and choose your opponent ──
 const slider=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('input[type=range]')].find(x=>x.getBoundingClientRect().width>1);if(!e)return null;const q=e.getBoundingClientRect();return {v:+e.value,min:+e.min,max:+e.max,l:q.left,r:q.right,cy:q.top+q.height/2};});
+// batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A): the two scan buttons are drawn for the owner's account alone, so the player's
+// New game (dev:false, as every launch here) no longer has them and line b reads them where they are - in a launch of its own with the harness's developer stand-in, which is his
+// account. The player's New game keeps its count of every control. That a player has neither button is gate 569's.
 async function setup(g){const b=await open(g,'setup');
-  await guard('b',g,async()=>{await P.states['setup'](b);await b.settle(400);
-    reach('b',g,await b.page.evaluate(READ,[{k:'Scan with camera',q:'button',re:'Scan with camera$'},{k:'Upload a photo',q:'button',re:'Upload a photo$'}]));await census(b,g+' New game');});
+  {const o=await open(g,'setup-owner',{dev:true});await guard('b',g,async()=>{await P.states['setup'](o);await o.settle(400);
+    reach('b',g,await o.page.evaluate(READ,[{k:'Scan with camera',q:'button',re:'Scan with camera$'},{k:'Upload a photo',q:'button',re:'Upload a photo$'}]));});errs(o,g,'New game on the owner\'s account');await o.close();}
+  await guard('b',g,async()=>{await P.states['setup'](b);await b.settle(400);await census(b,g+' New game');});
   await guard('c',g,async()=>{await P.tapBtn(b,/^Computer$/,500);await b.page.locator('[data-ct="bot-row"]').waitFor({state:'visible',timeout:8000});await b.settle(300);
     const m=await b.page.evaluate(READ,[{k:'the Strength slider',q:'input[type=range]'}]);reach('c',g,m);await census(b,g+' Choose your opponent');await b.shot('557-ly31-strength-'+g);
     const s=await slider(b);const got=[];

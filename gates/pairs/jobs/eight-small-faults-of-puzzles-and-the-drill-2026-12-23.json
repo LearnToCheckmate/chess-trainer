@@ -1,0 +1,40 @@
+{
+ "job": "eight-small-faults-of-puzzles-and-the-drill-2026-12-23",
+ "about": "batch 18 #557 B8, PZ20 (the final read of batch 18, report 'puzzles', and the close read of DR9): eight small faults of puzzles and the drill, each with a line of its own in gate 546. Three breaks put the old lines back, several to a break: the hints; the drill's end card, its board, the played-on move and the kinds that wait; Show forgotten when he leaves, Online puzzles without a title, the bar from his side. NOT covered: whether a hint is the best thing to say; an engine that judges the played-on move (the jump is made while it is still looking); his look on his phone.",
+ "gate": "gates/regress/546-small-faults-of-puzzles-and-the-drill.js",
+ "checks": [
+  "TC-PZ20[a-r] "
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "pack", "match": "^every puzzle: TC-PZ20[a-e] " },
+  { "name": "short", "match": "^320x568: TC-PZ20f " },
+  { "name": "show", "match": "^his phone: TC-PZ20[gh] " },
+  { "name": "end", "match": "^his phone: TC-PZ20[ijk] " },
+  { "name": "kinds", "match": "^his phone: TC-PZ20l " },
+  { "name": "line", "match": "^his phone: TC-PZ20m " },
+  { "name": "online", "match": "^(his phone|320x568|sideways): TC-PZ20n " },
+  { "name": "bar", "match": "^his phone: TC-PZ20[op] " }
+ ],
+ "breaks": [
+  {
+   "name": "the-hints-as-they-were",
+   "patch": "breaks/pz20-the-hints-as-they-were.diff",
+   "why": "a quiet answer is announced as a check, capture or strong threat, or as the next forcing move; and on a short phone the puzzle's name stands before every hint",
+   "mustFailIn": ["pack", "short"]
+  },
+  {
+   "name": "the-drill-as-it-was",
+   "patch": "breaks/pz20-the-drill-as-it-was.diff",
+   "why": "the end card counts every card answered in the visit, shown ones too, the board takes moves under it, the played-on move stays with the next card, and kinds that wait read 'none yet'",
+   "mustFailIn": ["end", "kinds", "line"]
+  },
+  {
+   "name": "show-forgotten-no-title-his-side",
+   "patch": "breaks/pz20-show-forgotten-no-title-his-side.diff",
+   "why": "leaving a puzzle forgets that its answer was shown, Online puzzles has no title, and the drill's bar counts from his side",
+   "mustFailIn": ["show", "online", "bar"]
+  }
+ ],
+ "timeoutSec": 1500
+}
