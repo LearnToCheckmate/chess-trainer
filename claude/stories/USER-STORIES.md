@@ -2558,6 +2558,8 @@ As a player holding the phone sideways, I see how the game has gone at a glance:
 As a player, whatever I am doing and however I hold the phone, the board is the biggest thing the screen can hold; everything else moves beside it, gets shorter or narrower, or goes behind a button first, and nothing I asked to keep is taken away.
 - Sideways, the board takes the screen's height on every screen with a board - Review, Review analysis, Puzzles, Tactics & Strategy, lessons, a game against the computer, Pass and Play and the online game - down to the smallest phone, 568 by 320. (TC-R204a; *widened in batch 18, WB6, builder seat B5, from the orchestrator's reading of 24 Dec 2026 beside Kunal's approved pictures: at 667 by 375 a game's board was 327 and at 568 by 320 the boards were 228, 276, 278 and 312*)
 - *Batch 18 WB6:* the column beside the board gives way instead, and nothing in it is cut, under 12 points or under 44 to a finger. At 568 by 320 a game's row of buttons is five: against the computer without Moves, for the list always stands there, and against a person without the dimmed Hint. Review's title stands over its move count. The online game's five actions are one row, Chat among them. (TC-R204a, TC-R204c, TC-RV42a, TC-PL9)
+- In a game against the computer with the graph on, Moves puts the list of moves in the graph's place and brings the graph back, and my phone remembers which I left; at 568 by 320 a switch in that place does it. (TC-WB6q)
+- In Review the three best moves and their scores are never under 12 points: where a card is too narrow for both on one line the score stands under its move. (TC-RV42r)
 - Upright on my phone the online game's board is the screen's width. (TC-R204b)
 - No page scrolls and no button sits off the screen outside a scroller. (TC-R204c)
 - The online game's four actions are one row and chat and video call open from one button. (TC-R204d)
@@ -2669,6 +2671,8 @@ As a player with an iPad held upright, I see Home, Discover, New game, every lis
 - Discover's four pictures are half as large again, or as large as four of them fit, with even gaps. (TC-LY38h)
 - New game's top row spans the screen, as large as it is everywhere. (TC-LY38i)
 - Puzzles' map fills the width. (TC-LY38k)
+- Openings, Gambits and Endgames are drawn at one size, with their sections shut and open, and opening a section does not change the size of a word. (TC-LY38l)
+- A list that gets its games late is drawn as large as one that had them at once, and once I have touched it its size stays. Back from a list, Discover is as it was. (TC-LY38m, TC-LY38n)
 - On my phone nothing changes. (TC-LY38j)
 ### US-R149 Home is one centred column at every window size
 *Added #550, run-answers build__1794388896663-hold-landing (desktop check, DSK-01/02); Kunal, 12 Nov: "It should continue to look like that ... when I expand the screen ... it looks messy and loses all alignment."*
@@ -3669,6 +3673,16 @@ As a player with games in the app, I am shown where I lose most in my own games,
 - Each game is read once. The reading never runs while I play, practice or review, and never before I have opened the page. (TC-DR12k, TC-DR12n, TC-DR12t)
 - As the developer, every page that counts my games asks one question: how many I won, drew and lost with a color, in an opening by its name, with a set-up whatever the order of moves, from an exact position, or against one early move of the other side. Every figure names the games behind it, newest first. (TC-DR12a, TC-DR12b, TC-DR12c, TC-DR12d, TC-DR12e, TC-DR12f, TC-DR12g)
 - As the developer, a game is played out once, a few at a time, so no page waits for it. (TC-DR12h)
+### US-R422 My games are counted the same everywhere
+*Added in batch 18 (#557, builder seat B11), jobs/from-your-games-names-an-opening-however-its-moves-came-2026-12-24 (DR17), found by the build on 24 Dec 2026 while it built LS40: the Train page did not know a Colle with an early c3.*
+As a player whose games are in the app, I read one number for an opening, wherever I look.
+- From your games on Train your openings lists my openings however their moves came: a Colle with an early c3, one begun with 1.Nf3 and one in the lesson's own order are one row. (TC-DR17b, TC-DR17c)
+- That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost. A tap on the row opens the lesson, and the card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
+- A game goes under the lesson for the side I had: my Sicilian stays my Sicilian when White plays 2.c3. An opening I have had with both colors is two rows, each with the king of my color. (TC-DR17b, TC-DR17c, TC-DR17h)
+- The page counts my own games: not those of a friend I follow, nor one set up from a position. (TC-DR17h)
+- The weak spot it names is the row where I score lowest, over three games or more. (TC-DR17i)
+- With 500 games the page opens as fast as before. (TC-DR17g)
+
 ### US-R382 I practice a trouble spot from my own positions
 *Added in batch 18 (#557, builder seat B13), jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23 (DR13), the second screen of the picture on question 293, answered A at 4:42pm ET on 23 Dec 2026: "find the spots, practice them, bring them back, show if it helped". The spots are US-R381; what came of the practice is US-R383.*
 As a player who was shown where he loses, I practice exactly those positions, out of my own games.

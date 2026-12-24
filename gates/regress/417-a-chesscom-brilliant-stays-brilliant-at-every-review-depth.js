@@ -35,15 +35,15 @@
 //             IT RESTS ON ONE ASSUMPTION: his game began from the normal start position, so 24...Qc1+ is ply 47 (the game is not in the repo).
 //             The second, labelled in every line as NOT his game's grouping, is the six-ply entry from before 24...Qc1+: kept because it shows
 //             what a different table grouping does to the same move (0, 2.88, 0 and 0 given up; rule A as it stood kept it at every level).
-//   TC-BR417c 33.Reg6+ (Kunal2023 v bono2, chess.com 174087094684) reads Brilliant at all four (it costs nothing on the app's numbers: the
+//   TC-BR417c 33.Reg6+ (his game g9; the games go by number, claude/agents/brilliant/br11/ids.js) reads Brilliant at all four (it costs nothing on the app's numbers: the
 //             deeper levels read it as a mate).
-//   TC-BR417d the other chess.com Brilliants read Brilliant at all four: 20.Bxa6 (v WataGwaan76: 1.87 given up at Quick; 3.97 on the Deep
-//             numbers, over rule A's line there, so the tree before reddens this line too), 18.Nf6+ (abdallah050195), 18.Rxe4 (v ZvhnHsJ)
-//             and 30.Rae1 (v mahmoudkamel77).
-//   TC-BR417e PINNED NOT BRILLIANT: 19.Nf1 (v homfran), which chess.com calls Brilliant - the app's own Quick numbers put it at 5.15 given up
+//   TC-BR417d the other chess.com Brilliants read Brilliant at all four: 20.Bxa6 (g42: 1.87 given up at Quick; 3.97 on the Deep
+//             numbers, over rule A's line there, so the tree before reddens this line too), 18.Nf6+ (his opponent's, g24), 18.Rxe4 (g30)
+//             and 30.Rae1 (g6).
+//   TC-BR417e PINNED NOT BRILLIANT: 19.Nf1 (g26), which chess.com calls Brilliant - the app's own Quick numbers put it at 5.15 given up
 //             against 3.6754, so it is not Brilliant at Quick, and so at no level (at Deepest its own numbers read 3.12, where rule A as it
 //             stood called it Brilliant: the one place in this set the new rule takes a label away; pinned so a later change shows). And
-//             38...Kb5 (v KyokaSuigetsu_0, chess.com Inaccuracy; 6.55 given up at Quick; 220, 249, 223 and 218 centipawns against the cap of
+//             38...Kb5 (his opponent's, g12, chess.com Inaccuracy; 6.55 given up at Quick; 220, 249, 223 and 218 centipawns against the cap of
 //             220 with the mover +5.27 to +6.41 after, so the waiver alone would let it through) is NOT Brilliant at any level. 24...Qc1+
 //             (RE-PINNED BR14, batch 18, his Desk 262 of Wed 23 Dec 2026: a queen for a rook and a new queen is a trade offered, not a gift; it was
 //             Brilliant before BR10 and after it) reads GREAT at all four, which is Chess.com's own grade of it.
@@ -115,7 +115,7 @@ const tell=(r)=>'"'+(r.seen?(r.seen.label||r.seen.err):'not read')+'"'+(r.st&&r.
 /* THE PINS. What each move reads on the app's own numbers is pinned in the fixture beside the numbers themselves (cands[].brilliant: Quick, Deep,
    Deeper, Deepest with the Quick review to read; cands[].noQuick: the same levels with no Quick numbers) and restated in this file's header, move
    by move. A pin is the rule read off the recorded numbers by hand (each line prints its inputs); the controls show each line can fail. */
-const FEW=['qxa2real','qxa2','174087094684','186474370120','174331795882'];
+const FEW=['qxa2real','qxa2','g9','g42','g12'];
 const HW=FX.harness.games.map(g=>g.id);   // the cap's waiver: 33.Reg6+ on the measuring harness's numbers (see the fixture's harness.what)
 
 L.run(async()=>{

@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');const F=__dirname,DATA=process.env.B
 const W=process.env.BR11_W||(require('fs').existsSync(require('path').resolve(__dirname,'../../../../chess.jsx'))?require('path').resolve(__dirname,'../../../..'):'/home/user/chess-trainer/.claude/worktrees/agent-ac373157ede06c4a5');
 const G=JSON.parse(fs.readFileSync(process.argv[2]&&process.argv[2]!=='names'?process.argv[2]:path.join(F,'out','app16-grades.json'),'utf8'));const NAMES=process.argv.indexOf('names')>=0;
 const LET={'!':'Brilliant',B:'Best',G:'Great',b:'Blunder',e:'Excellent',f:'Forced',g:'Good',i:'Inaccuracy',k:'Book',m:'Mistake',x:'Miss'};
-const nm=r=>(Math.floor(r.i/2)+1)+(r.i%2?'...':'.')+r.san;const opp=r=>/^kunal2023$/i.test(r.w)?r.b:r.w;const r1=x=>x==null?'-':Math.round(x*10)/10;
+const nm=r=>(Math.floor(r.i/2)+1)+(r.i%2?'...':'.')+r.san;const IDS=require('./ids.js')(DATA);const opp=r=>IDS.isHis(r.w)?r.b:r.w;const r1=x=>x==null?'-':Math.round(x*10)/10;
 const R=G.rows;const ngames=new Set(R.map(r=>r.gid)).size;
 console.log('# BR11 great.js | Quick, the APP\'S OWN NUMBERS (Hash 64, table cleared every 4 positions) | shipped grader chess.jsx '+G.chessJsxMd5+' | '+ngames+' of the 42 saved-review games ('+R.length+' moves)'+(G.skipped?' - '+G.skipped+' GAMES NOT YET SEARCHED, counts are partial':''));
 const cg=R.filter(r=>r.cc==='G'),og=R.filter(r=>r.label==='Great');const both=cg.filter(r=>r.label==='Great'),miss=cg.filter(r=>r.label!=='Great'),extra=og.filter(r=>r.cc!=='G');

@@ -9,10 +9,10 @@ delete process.env.CT_SRC;const _w=process.stderr.write.bind(process.stderr);pro
 const CC=JSON.parse(fs.readFileSync(path.join(DATA,'reviews.json'),'utf8')).games;const CD=process.env.BR11_CACHE||path.join(F,'cache');
 const C={'16':JSON.parse(fs.readFileSync(W+'/claude/agents/brilliant/555-step7-engine.json','utf8')).fens};for(const D of ['18','20','22'])C[D]=JSON.parse(fs.readFileSync(CD+'/eng'+D+'.json','utf8')).fens;
 const DS=['16','18','20','22'];const uciOf=m=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
-const rows=[];for(const gid of Object.keys(CC).sort()){const pgn=fs.readFileSync(path.join(DATA,'pgns',gid+'.pgn'),'utf8');const res=E.loadSANs(E.parsePGN(pgn));const tag=k=>(new RegExp('\\['+k+' "([^"]*)"').exec(pgn)||[])[1]||'';
+const IDS=require('./ids.js')(DATA);const rows=[];for(const gid of Object.keys(CC).sort()){const pgn=fs.readFileSync(path.join(DATA,'pgns',gid+'.pgn'),'utf8');const res=E.loadSANs(E.parsePGN(pgn));const tag=k=>(new RegExp('\\['+k+' "([^"]*)"').exec(pgn)||[])[1]||'';
   for(let i=0;i<res.plies.length;i++){if(CC[gid].grades[i]!=='G')continue;const pos=res.positions[i],pl=res.plies[i].move,pv=i>0?res.plies[i-1].move:null,pp=i>0?res.positions[i-1]:null;
     const recap=!!(pv&&pp&&(pos.board[pl.tr][pl.tc]||pl.epCap)&&(pp.board[pv.tr][pv.tc]||pv.epCap)&&pl.tr===pv.tr&&pl.tc===pv.tc);
-    rows.push({gid,i,san:res.plies[i].san,opp:/^kunal2023$/i.test(tag('White'))?tag('Black'):tag('White'),fen:E.toFEN(pos),uci:uciOf(pl),recap,sg:pos.turn==='w'?1:-1});}}
+    rows.push({gid,i,san:res.plies[i].san,opp:IDS.isHis(tag('White'))?tag('Black'):tag('White'),fen:E.toFEN(pos),uci:uciOf(pl),recap,sg:pos.turn==='w'?1:-1});}}
 const great=(r,c)=>{if(!c||c.w2==null)return false;const bm=r.sg*c.w1,s2=r.sg*c.w2;return !!(c.b===r.uci&&E.winPct(bm)-E.winPct(s2)>=10&&!r.recap&&E.winPct(bm)>=30);};
 const nm=r=>(Math.floor(r.i/2)+1)+(r.i%2?'...':'.')+r.san;
 const have=rows.filter(r=>DS.every(D=>C[D][r.fen]));
