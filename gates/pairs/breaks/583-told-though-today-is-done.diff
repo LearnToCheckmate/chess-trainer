@@ -1,9 +1,9 @@
 diff --git a/functions/alerts.js b/functions/alerts.js
-index 9779db88..1c839df2 100644
+index 06ddb52..95344ec 100644
 --- a/functions/alerts.js
 +++ b/functions/alerts.js
-@@ -172,3 +172,3 @@ async function eveningOne(store, uid, d, off, now) {
+@@ -173,3 +173,3 @@ async function eveningOne(store, uid, d, off, now) {
    const n = s ? Math.floor(Number(s.streak) || 0) : 0;
 -  if (!s || s.date !== yesterday || n < 2) return {sent: 0, why: s && s.date === today ? "done" : "none"};
 +  if (!s || (s.date !== yesterday && s.date !== today) || n < 2) return {sent: 0, why: s && s.date === today ? "done" : "none"};
-   if (!(await store.once(uid + "_streak", today))) return {sent: 0, why: "said"};   // counted before it is sent: a run that is tried again never says it twice
+   if (!(await store.once(countOf("streak", uid), today))) return {sent: 0, why: "said"};   // counted before it is sent: a run that is tried again never says it twice

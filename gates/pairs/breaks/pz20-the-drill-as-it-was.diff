@@ -1,24 +1,40 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..225d457 100644
+index 23935961..afc20c8d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10591,3 +10591,3 @@ function AppMain(){
+@@ -13529,7 +13529,7 @@ function AppMain(){
+   const botRowRef=useRef(null);const [botMore,setBotMore]=useState(false);
+   const _botMeasure=()=>{const e=botRowRef.current;setBotMore(!!e&&e.scrollLeft+e.clientWidth<e.scrollWidth-1);};
    useEffect(()=>{const t=setTimeout(_botMeasure,60);return()=>clearTimeout(t);},[playSetup,vp.w,vp.h,mode,opponent]);
--  const [drillEnd,setDrillEnd]=useState(null);const drillEndRef=useRef(null);drillEndRef.current=drillEnd;/* PZ20: under the drill's end card the board takes no move (it took one, saved it as answered and said nothing) */
-+  const [drillEnd,setDrillEnd]=useState(null);const drillEndRef=useRef(null);drillEndRef.current=null;/* PZ20: under the drill's end card the board takes no move (it took one, saved it as answered and said nothing) */
+-  const [drillEnd,setDrillEnd]=useState(null);const [greatEnd,setGreatEnd]=useState(false);/* LS45: the great game on the board is at its end */const drillEndRef=useRef(null);drillEndRef.current=drillEnd;/* PZ20: under the drill's end card the board takes no move (it took one, saved it as answered and said nothing) */
++  const [drillEnd,setDrillEnd]=useState(null);const [greatEnd,setGreatEnd]=useState(false);/* LS45: the great game on the board is at its end */const drillEndRef=useRef(null);drillEndRef.current=null;/* PZ20: under the drill's end card the board takes no move (it took one, saved it as answered and said nothing) */
    const [brilLib,setBrilLib]=useState(null);   /* #550 item (21): the Brilliant library sheet: null closed, else {sel:[shelf|kind ...]} */
-@@ -15720,3 +15720,3 @@ function AppMain(){
+   const [drillTypeN,setDrillTypeN]=useState(null);const [drillType,setDrillType]=useState(null);   /* #555 B2 q25 C: the mistakes drill's type picker - the count of playable cards of each type in the drill's queue (null: not the mistakes drill), and the type picked (null: all) */
+   const [drillPick,setDrillPick]=useState(false);   /* #550 item (22): the drill counter's number chooser is open */
+@@ -18870,7 +18870,7 @@ function AppMain(){
+      another one, so nothing has to be told to stop. finishStop stops a lesson's finish and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
+   const boardMark=(g,m)=>({tok:finishTokRef.current,mode:m||modeRef.current,g});   /* m: the screen the board is for, where the same step changes the screen (backToLesson) - modeRef still says the one he is leaving */
    const boardStill=(on)=>finishTokRef.current===on.tok&&modeRef.current===on.mode&&(gameRef.current===on.g||(on.mode==='puzzle'&&pzAtRef.current!=null));
--  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);setPzOn(null);/* PZ20: his playing on from a brilliant move belongs to the card it was on; left standing it took the !! and its word off the next one he found */};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
-+  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);/* PZ20: his playing on from a brilliant move belongs to the card it was on; left standing it took the !! and its word off the next one he found */};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
+-  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);setPzOn(null);/* PZ20: his playing on from a brilliant move belongs to the card it was on; left standing it took the !! and its word off the next one he found */setPzSetFin(false);};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
++  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);/* PZ20: his playing on from a brilliant move belongs to the card it was on; left standing it took the !! and its word off the next one he found */setPzSetFin(false);};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
    const finishStop=(at)=>{const r=finishRestRef.current;finishRestRef.current=null;finishTokRef.current++;return r&&r.at===at&&r.list.length?r.list:null;};
-@@ -16908,3 +16908,3 @@ function AppMain(){
-        found it.' behind the popper, and one solved under All was counted for a kind he had just passed. */
+   const playFinish=(list,from,m)=>{
+     if(!list||!list.length)return;
+@@ -20445,7 +20445,7 @@ function AppMain(){
+     if(drillKindRef.current==='away'){awayOver();return;}   /* DR16 */
+     if(drillKindRef.current==='spot'){const w=(spotWork().s[(spotRunRef.current||{}).id]||{p:{}}).p,did=(drillPlayRef.current||[]).filter(i=>(drillSolvedRef.current||{})[i]).map(i=>w[mistakeQueueRef.current[i].pos4]).filter(Boolean),back=did.filter(x=>x.again).length;   /* DR13: found is found at the first try; the ones he missed come back */
+       setDrillEnd({n,fixed:did.length-back,back,kind:'spot',famous:false});return;}
 -    const own=(drillPlayRef.current||[]).filter(i=>{const r=(drillSolvedRef.current||{})[i];return !!r&&!r.shown;}),fixed=own.length;
 +    const own=(drillPlayRef.current||[]).filter(i=>{const r=(drillSolvedRef.current||{})[i];return !!r;}),fixed=Object.keys(drillSolvedRef.current||{}).length;
      /* DR7: how many of the cards fixed in this visit wait for one more showing, so the end card can say that they come back */
-@@ -22100,3 +22100,3 @@ function AppMain(){
+     const _t=dayNo(Date.now()),back=drillKindRef.current!=='mistake'?0:own.filter(i=>{const c=(mistakeQueueRef.current||[])[i];return !!c&&(myMistakesRef.current||[]).some(x=>x&&x.fen===c.fen&&againState(x,_t)==='wait');}).length;
+     setDrillEnd({n,fixed,back,kind:drillKindRef.current,famous:drillKindRef.current==='brilliant'&&(drillPlayRef.current||[]).some(i=>((mistakeQueueRef.current||[])[i]||{}).who)});}};
+@@ -21191,7 +21191,7 @@ function AppMain(){
+         const _tyE=_tyOn?MISTAKE_TYPES.filter(t=>!(drillTypeN[t]>0)):[];   /* batch 18 DR9: the kinds with no card, one faded chip at the end of the row that says how many (each was a chip of its own, switched off, and ten chips ran to 878 on a 375 screen) */
+         /* PZ20 (batch 18; from the close read of DR9): 'none yet' is said of the kinds he has no card of. A kind whose cards were answered right and wait for their day has a chip of its own,
             'none due today', the words Review's card has for the same thing (DR10). */
 -        const _tyWt=_tyE.length?(()=>{const d=dayNo(Date.now()),w=new Set(myMistakes.filter(c=>againState(c,d)==='wait').map(_mkTypeOf));return _tyE.filter(t=>w.has(t));})():[];
 +        const _tyWt=_tyE.length?(()=>{const d=dayNo(Date.now()),w=new Set(myMistakes.filter(c=>againState(c,d)==='wait').map(_mkTypeOf));return _tyE.filter(t=>w.has(t)&&false);})():[];
          const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Calm move'};
+         return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:(padUp&&!_pzSayOn)?0 /* LY37: over the card, so the card rests on the board; while the bubble is up it is under the card, which then stands under the top row, so a hint never lies on the task (24 Dec 2026). The same room, so the board does not move */:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:padUp?('0 0 '+_rh+'px'):('0 1 '+_rh+'px'),...(padUp?{marginTop:-((mistakeMode?vp.h<700:pzShort)?4:8)}:null) /* an empty slot costs an upright iPad no second gap: at 768x1024 the column was 3 points short of the full board for it */,minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
+           {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practice one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:5,overflowX:'auto',overflowY:'hidden',padding:'0 4px',boxSizing:'border-box',scrollbarWidth:'none',...(_pzSayOn?{visibility:'hidden'}:null) /* batch 18 LY26: the bubble stands on the board's edge, where this row is, so the row is not drawn behind it (its chips showed at the bubble's sides); its room stays, and it is back when the bubble closes */}}>

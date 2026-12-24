@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..c5b73e2 100644
+index 417ed89a..cb2ff3ed 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17441,3 +17441,3 @@ function AppMain(){
+@@ -21841,7 +21841,7 @@ function AppMain(){
+                 <div key={i} style={{display:'flex',alignItems:'flex-start',gap:7,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.86)'}}><span>{ic}</span><span>{f}</span></div>
+               ))}
              </div>
 -            {isPro?(
 +            {(isPro&&PRO_ON_SALE)?(
-               <><button onClick={async()=>{setUpgradeMsg('Opening your subscription…');try{await window.CTCloud.proPortal();}catch(e){setUpgradeMsg('Could not open the subscription portal. Please try again.');}}} style={{width:'100%',minHeight:ACT_H,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(240,212,138,.4)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>⚙ Manage subscription</button></>
+               <><button onClick={openPortal} style={{width:'100%',minHeight:ACT_H,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(240,212,138,.4)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>⚙ Manage subscription</button></>
+             ):PRO_ON_SALE?(
+               <div style={{display:'flex',gap:8}}>

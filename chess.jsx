@@ -8479,7 +8479,9 @@ const THEMES=[
    false - the Pro card on the Account sheet says 'Pro is coming. Nothing to buy yet.' where the plan buttons were, and nothing in the app can start a payment (the
    buttons were the only caller of CTCloud.proCheckout). true, the day Pro goes on sale - the two plan buttons come back, each printing its price from PRO_PLANS (a plan
    with no price is not drawn). Before turning it on, put the LIVE price ids and the amounts they charge in PRO_PLANS: the two below are the Stripe TEST prices. Someone who
-   already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html). */
+   already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html).
+   BEFORE 31 MARCH 2027 (AC23, read 24 Dec 2026 on firebase.google.com/docs/extensions/faq-and-troubleshooting): Google closes the service that extension is installed and changed with. It runs on, but can
+   no longer be changed or taken out. For a sale on the web the payments must be moved to functions of our own, or that extension taken over, before that day. */
 const PRO_ON_SALE=false;
 const PRO_PLANS=[
   {name:'Monthly',price:'$0.99 a month',id:'price_1Tfk6UHP2QrcLuy1Y3H5livy'},   // TEST price
@@ -10112,7 +10114,7 @@ const greatWorkSave=(o)=>{try{localStorage.setItem(GREAT_K,JSON.stringify(greatW
    positions it can mean - White at the bottom of the picture, or Black - each with the squares to mark on Check the board (less sure than SCAN_SURE);
    castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
    picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN, or there is hardly a piece. Drawn pieces, also of
-   a set it has never seen, are named with 0.65 and more, the pieces of real boards with 0.42 at the most: the network was shown such pieces too, only to learn that it does not know them (figures.json).
+   the sets it has never seen, are named with 0.70 and more, the pieces of real boards with 0.39 at the most: the network was shown such pieces too, only to learn that it does not know them (figures.json).
    scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
 const SCAN_SURE=0.9,SCAN_KNOWN=0.6;
@@ -12908,6 +12910,7 @@ function AppMain(){
      document again that it has seen), he is signed out here and told. What is on this device stays until he removes it, in the Account sheet, or somebody signs in. Signing in again is a new start. */
   const docSeen=(id)=>{try{return localStorage.getItem('ct_docseen')===id;}catch(e){return false;}},docSeenPut=(t)=>{try{if(!docSeen(t))localStorage.setItem('ct_docseen',t);}catch(e){}};
   const [acctLeft,setAcctLeft]=useState(()=>docSeen('gone'));const acctGoneRef=useRef(null);useEffect(()=>{if(cloudUser&&acctLeft)setAcctLeft(false);},[cloudUser,acctLeft]);
+  useEffect(()=>{let t=null;try{t=sessionStorage.getItem('ct_deldone');sessionStorage.removeItem('ct_deldone');}catch(e){}if(t)toastRef.current(t,'info',8000);},[]);   /* AC23: the app has started again on a phone whose account was just deleted: the same sentence once more, long enough to read */
   acctGoneRef.current=()=>{if(delBusy||docSeen('gone'))return;docSeenPut('gone');syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     const C=window.CTCloud;try{const p=C&&C.signOut&&C.signOut();if(p&&p.catch)p.catch(()=>{});}catch(e){}setCloudUser(null);setAcctLeft(true);
     toastRef.current('Your account\'s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.','err');};   /* AC19: one sentence, true for a deletion on another device and for one that stopped half way on this one (after a reload the page cannot tell them apart) */
@@ -13130,7 +13133,7 @@ function AppMain(){
   const [cloudWait,setCloudWait]=useState(false);   /* #557 SP4 part C: sign-in was tapped while the Firebase files were still coming (they load after Home): the button says so until they are in, instead of a tap that seems to do nothing */
   /* #550 SEC-15 / SEC-13: the sign-out confirm (with its 'remove my data from this device' choice, on by default) and the Delete account confirm */
   const [outAsk,setOutAsk]=useState(false);const [outWipe,setOutWipe]=useState(true);const [outBusy,setOutBusy]=useState(false);const [outFail,setOutFail]=useState(false);   /* AC13: the last backup is on its way; it could not be sent, and he is asked */
-  const [delAsk,setDelAsk]=useState(false);const [delBusy,setDelBusy]=useState(false);const [delMsg,setDelMsg]=useState('');
+  const [delAsk,setDelAsk]=useState(false);const [delBusy,setDelBusy]=useState(false);const [delMsg,setDelMsg]=useState('');const [delDone,setDelDone]=useState('');   /* AC23: the last sentence of a finished deletion */
   const outRunRef=useRef(0);   /* AC13: closing the sheet while it is still sending takes the sign-out back */
   useEffect(()=>{if(!acctOpen){setOutAsk(false);setDelAsk(false);setOutFail(false);setOutBusy(false);outRunRef.current++;}},[acctOpen]);
   const syncRef=useRef({theme:2,elo:800,skin:0});         // latest values for first-sign-in push
@@ -14354,14 +14357,23 @@ function AppMain(){
   const openFirstLesson=()=>{const ti=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});
     const start=(firstLesson!=null&&(!_libReady||LIB[firstLesson]))?firstLesson /* #555 AUD-H21: the welcome's pick */:(ti.length?ti[0]:0);setHomeScreen(false);setMode('learn');selectOpening(start);newHereRef.current=true;};
   /* LS31 (batch 18; jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23, his pick A on question 277): THE WAY IN TO FIRST STEPS, FOR A BRAND NEW PLAYER ONLY - the rule of the
-     blue New here card (_first on Home), while the course is still his next step (fsOn) and he has not told the welcome that he plays (its two other answers promise him an opening).
+     blue New here card (_first on Home), and nothing says that he knows how the pieces move: fsWanted, below (the welcome's two other answers promise him an opening).
      The card opens the course where he is in it, and so does the Today card's Next; its Back then comes back to Home, as closing his first lesson does. Once he has finished the ten
      lessons, or said on lesson 1 that he knows how the pieces move, Home is what it was: his first opening. For everybody else nothing on Home changes. Gate 545, story US-R359. */
   const fsHomeRef=useRef(false);
   useEffect(()=>{if(learnGroup!=='first'||homeScreen||openIdx!==null)fsHomeRef.current=false;},[learnGroup,homeScreen,openIdx]);   // left by any other way: the next opening of it, from Discover, goes back to Discover
   const openFirstSteps=()=>{fsHomeRef.current=true;setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup('first');};
-  const fsWanted=()=>{try{const w=localStorage.getItem('ct_welcome');return w!=='club'&&w!=='strong'&&(!_libReady||FSTEPS.length>0)&&fsOn(fsPlaceRead());}catch(e){return false;}};   /* a lessons file without the course (an older copy): the card and Next do what they did before */
-  const fsNew=()=>!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);   // the New here card's own test, word for word (Home, _first): only he is offered the way out on lesson 1
+  /* WHO IS BRAND NEW: ONE RULE, HERE (the orchestrator's finding, Thu 24 Dec 2026; gate 545 (y), gate 49 block G). A player who had linked his Chess.com account, or had finished a game here, was
+     still offered 'First steps: how the pieces move' until his first lesson or puzzle. He knows how they move.
+     fsNew: he has done nothing here yet - no lesson, no puzzle, nothing found in a review. Home then has its New here card, and lesson 1 its way out.
+     fsWanted: and nothing says that he knows how the pieces move. Only then the card and the Today card's Next open the course; for everybody else they are his first opening, as before LS31. It says so that he
+       - told the welcome that he plays, said it on lesson 1, or has finished the ten lessons (fsOn);
+       - has finished a game here: a row of Your games (RV79, on this phone or from his account), or a rated online game, whose count is older than those rows;
+       - has linked an account of his. One is on the list only when it has games (a fetch that finds none lists nothing), and the list is there before the games are read, so the card does not change
+         under his eyes. One he said is somebody else's does not count; one he has not been asked about, or has not answered about, does. */
+  const fsNew=()=>!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);
+  const fsWanted=()=>{try{const w=localStorage.getItem('ct_welcome');return fsNew()&&w!=='club'&&w!=='strong'&&fsOn(fsPlaceRead())&&!(rating.n>0||pasteRef.current.some(pasteKind)||ccAccts.some(id=>(acctMine||{})[id]!==false))
+    &&(!_libReady||FSTEPS.length>0);}catch(e){return false;}};   /* a lessons file without the course (an older copy): the card and Next do what they did before */
   const fsBack=()=>{const h=fsHomeRef.current;fsHomeRef.current=false;setLearnGroup(null);if(h)setHomeScreen(true);};
   useEffect(()=>{if(libReady&&learnGroup==='first'&&!FSTEPS.length)fsBack();},[libReady,learnGroup]);   // the lessons file came without the course: the page has nothing to show, so it goes back where it was opened from
   /* out of the course to an opening: the small line on lesson 1 (his first lesson, the welcome's pick) and the end of lesson 10 (the Italian Game, which its last words name). Closing that lesson comes back to Home */
@@ -16059,8 +16071,8 @@ function AppMain(){
   /* #550 SEC-13: DELETE ACCOUNT. CTCloud.deleteAccount (index.html) asks Google to confirm it is this player FIRST, then deletes every
      document keyed to the uid (users, mm, nearby, friend requests and friendships, hosted tournaments and entries in others, the call
      documents and the name, photo and chat in their online games, checkout sessions), then the Firebase Auth account. The device is then
-     wiped and reloaded. The Stripe customer and subscription records are the payments extension's to remove (its delete-on-user-deleted
-     setting); the confirm tells a Pro player to cancel first. */
+     wiped and reloaded. What the payments wrote about his subscription in our database is our server's to remove, with his daily counts
+     (AC23, functions/leftovers.js); the customer at Stripe is not touched. The confirm tells a Pro player to cancel first. */
   /* batch 18 AC14 (jobs/delete-account-opens-the-delete-step-and-pro-is-cancelled-first-2026-12-23; the audit's A7-10 and A7-11): NOBODY IS CHARGED FOR A DELETED ACCOUNT. Deleting the account
      does not end the subscription at Stripe, so while it runs the question shows Manage subscription first and Delete my account is off. A subscription he has cancelled stays Pro until
      the time he paid for is over, and does not hold him back (proSub.ends). A Pro that is a gift has no subscription. While it has not been told the button waits: a slow line must not let it by. */
@@ -16073,7 +16085,9 @@ function AppMain(){
     acctHoldRef.current=true;syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* AC19: nothing of this phone's goes to the account from here on */
     try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
       const gone=await C.deleteAccount();
-      setDelMsg('Your account and its data are deleted.'+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':''));setCloudUser(null);
+      const said=(gone&&gone.serverLeft/* AC23: our server did not say that his counts and his subscription's record are gone too */?'Your account and your progress are deleted.':'Your account and its data are deleted.')+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':'');
+      /* AC23: HE IS TOLD. The sentence stood in the question's box, which goes with the sign-in, so since #550 nobody ever read it. It stands in the sheet until the app starts again, and as a note after that. */
+      setDelDone(said);try{sessionStorage.setItem('ct_deldone',said);}catch(e){}setCloudUser(null);
       setTimeout(()=>ctStartOver({}),1200);
     }catch(e){setDelBusy(false);const c=(e&&(e.code||e.message))||'error',by=acctBy(cloudUser) /* WB8: Apple confirms for an account that signs in with Apple */,again=c==='auth/requires-recent-login'||c==='reauth',shut=c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch';
       /* AC19: WHAT WAS REALLY REMOVED DECIDES THE HOLD AND THE WORDS. gone: his progress is no longer in the account (the bridge says so, docGone; a fresh sign-in is only ever asked for
@@ -22445,7 +22459,7 @@ function AppMain(){
                _first is what the New here card does - his first lesson, and closing it comes back to Home - and it is null once the app has been used, by that
                card's own test. While it is there the Today card's Next does the same thing (goNext below); it used to open Discover, 166 lessons to choose from,
                one row above the card that opened the lesson itself. HM19: and it does so for whoever has started no lesson, New here or not (lessonStarted). */
-            const _first=(()=>{const isNew=!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);return isNew?openFirstLesson:null;})();
+            const _first=fsNew()?openFirstLesson:null;
             const _fsOn=!!_first&&fsWanted();   /* LS31: brand new, and First steps is still his next step - the card and the Today card's Next open the course */
             const _newhere=(()=>{if(!_first)return null;return(<button data-ct="home-newhere" data-first={_fsOn?'1':undefined} onClick={_fsOn?openFirstSteps:_first} style={{width:'100%',margin:hLand?('0 0 '+(hbig?22:_hs(16,8))+'px'):hbig?'11px 0':_hs(8,4)+'px 0' /* batch 18 HM23 (jobs/a-gap-between-the-today-card-and-the-new-here-card-on-home-2026-12-24): it touched the Today card above it. The 16 that stood under it, over the tiles, is 8 above and 8 under, so nothing else of Home moves and Home is no taller; 8 is the gap the game's row has above the Today card (WB6: 4 and 4 where a short phone needs the room) */,padding:hShort?_hs(8,4)+'px 12px':_hs(16,8)+'px 18px',borderRadius:12,border:'none',cursor:'pointer',textAlign:'left',background:'linear-gradient(135deg,var(--ac),var(--ac2))',boxShadow:'0 6px 22px rgba(0,0,0,.3)'}}><div style={{fontSize:_hw(12),fontWeight:800,letterSpacing:.5,color:'#0b1420' /* #553 A11Y-14 (amber flags/amber-553-new-here-label-ink): was 55% black, 3.33:1 on the card */,textTransform:'uppercase'}}>New here? Start here</div><div style={{fontSize:'clamp(15px,3.8vw,18px)',fontWeight:800,color:'#0b0b0b',marginTop:3}}>{_fsOn?'First steps: how the pieces move →':'Learn your first opening →'}</div><div style={{fontSize:_hw(14),color:'rgba(0,0,0,.78)' /* #554 item 119: .62 read 3.91:1 on the accent card */,marginTop:2}}>{_fsOn?'Ten short lessons, two minutes each. You move the pieces yourself from the first tap.':'Two minutes, move by move. Then play it yourself from memory.'}</div></button>);})();
             const _coachline=(()=>{const atRisk=streakRisk();const _spot1=!atRisk&&homeSpot;const txt=_spot1?(vp.w<360&&_spot1.say.length>50?'New trouble spot: '+_spot1.name:_spot1.say+' Practice it'):atRisk?('Keep your streak: do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on a phone held sideways, tapped 44; an iPad and a computer draw it 44 (_cl44) */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}if(_spot1){spotSaid(_spot1.id);openSpots();return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */openCoach();}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...(_cl44?{padding:(9+_cl44)+'px 12px',margin:(-_cl44)+'px 0'}:null),...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone (it was 39; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:_hw(12.5),lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&!_spot1&&noPro&&coachUsed>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:_hw(12)}}>PRO</span>:<span style={{fontSize:_hw(12),color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
@@ -23152,7 +23166,7 @@ function AppMain(){
                 {!g&&<button type="button" data-ct="acct-add-google" onClick={()=>cloudLink('google')} aria-busy={linkBusy?'true':undefined} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',height:APPLE_H,boxSizing:'border-box',margin:0,padding:0,borderRadius:12,background:'#fff',border:'1px solid rgba(255,255,255,.18)',color:'#222',cursor:'pointer',fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1,opacity:linkBusy?.6:1}}><span style={{fontWeight:800,color:'#4285F4'}}>G</span>Continue with Google</button>}
                 {linkMsg&&<div data-ct="acct-ways-msg" role="status" style={{fontSize:'clamp(14px,2.6vw,14px)',color:'#f0d48a',marginTop:8,lineHeight:1.45}}>{linkMsg}</div>}
               </div>);})()}
-          </>):(
+          </>):delDone?<div data-ct="acct-delete-msg" role="status" style={{padding:'2px 2px 14px',fontSize:'clamp(15px,3.2vw,16px)',fontWeight:700,color:'#fff',lineHeight:1.45}}>{delDone}</div>:(
             <div style={{padding:'2px 2px 14px'}}>
               {acctLeft&&<div data-ct="acct-left" style={{marginBottom:14,padding:'12px 14px',borderRadius:12,background:'rgba(255,184,107,.10)',border:'1px solid rgba(255,184,107,.45)',color:'#ffd9a8',fontSize:'clamp(14px,2.6vw,14px)',lineHeight:1.45}}>Your account's data was deleted. What it left on this device is still here. Signing in again removes it and starts a new, empty account.
                 <button data-ct="acct-left-remove" onClick={()=>{ctStartOver({});}} style={{display:'block',width:'100%',minHeight:ACT_H,marginTop:10,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,184,107,.45)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>Remove it from this device</button></div>}

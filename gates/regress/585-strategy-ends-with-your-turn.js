@@ -51,7 +51,7 @@
 //  TC-TS12p every bubble of the turn is the white bubble, whole, never over the board or a button (the lines of gates/drive/bubble.js), and no type on the page's turn is under 12 points.
 //           Its edge cuts nothing that is drawn; sideways, where the card is two boxes, it covers the first one whole and ends under a whole line of the second, or covers that one whole too: no strip of its
 //           empty frame looks out under it.
-//  TC-TS12t the tablet (820x1180): the card holds the lesson and ends with Your turn; the tap puts the goal and the task in the card with Hint and Show me in the row, the board takes
+//  TC-TS12t the tablet (820x1180), each idea of the gate: the card holds the lesson, every line of it, and ends with Your turn; the tap puts the goal and the task in the card with Hint and Show me in the row, the board takes
 //           a move, and The idea brings the lesson back.
 //  TC-TS12u [the lead's look at TS11's pictures, 24 Dec 2026] the count box of Tactics ('Motif 1 of 13' over 'Fork') and of Strategy, upright and sideways, read from its painted pixels
 //           at three to a point (block count): between the count's dotted underline and the tops of the small word under it there are 2 to 3 points of ground (there was 0.7), and the box

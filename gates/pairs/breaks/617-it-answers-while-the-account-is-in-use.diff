@@ -1,0 +1,12 @@
+diff --git a/functions/leftovers.js b/functions/leftovers.js
+index 9dea7a0..4223d24 100644
+--- a/functions/leftovers.js
++++ b/functions/leftovers.js
+@@ -36,7 +36,6 @@ const countOf = (kind, uid) => {
+ async function clear(store, auth) {
+   if (!auth || !auth.uid) throw {code: "unauthenticated", message: "unauthenticated"};
+   const uid = auth.uid;
+-  if (await store.inUse(uid)) throw {code: "failed-precondition", message: "This account is still in use."};
+   const done = await Promise.allSettled([
+     store.removeAll("customers", uid),
+     store.remove("ownerGrants", uid),
