@@ -90,7 +90,7 @@ function openingsList(rows){
     console.log('  '+(x.name+' ('+(x.side==='w'?'White':'Black')+')').padEnd(42)+tell(me)+', '+Math.round(x.score*100)+'%; the lesson\'s box: '+(!his?'none, the lesson is for the other side':g?tell(g):'none under '+E.LESSON_FEW+' games')+'; Your trouble spots: '+tell(s)+(bad?'   <-- NOT THE SAME':''));}
   console.log(off?off+' ROWS DO NOT AGREE':'the three places agree on all '+P.openings.length+' rows');
   for(const o of all){const g=told.has(o.name)?null:E.lessonGames(o,rows,OPENINGS);if(g)console.log('  a box of its own, for a place inside an opening: '+o.name+': '+tell(g));}
-  const w=P.openings.filter(x=>x.games>=3).sort((a,b)=>a.score-b.score)[0];console.log('the weak spot the page names: '+(w?w.name+' ('+(w.side==='w'?'White':'Black')+'), '+Math.round(w.score*100)+'% over '+w.games+' games':'none of the openings (three games are asked for)'));
+  const F=E.spotFind(rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP),{},OPENINGS).spots,w=E.weakSpot(P,F);console.log('the weak spot the page names: '+(w?w.name+', '+Math.round(w.score*100)+'% over '+w.games+' games ('+(F.length?'the first of '+F.length+' trouble spots, by the results alone':'no trouble spot: the lowest score over '+E.WEAK_FEW+' games or more')+')':'none: no trouble spot, and no opening with '+E.WEAK_FEW+' games'));
   console.log('games with no name: '+rows.filter(r=>!E.gameLesson(r,OPENINGS)).length+' of '+rows.length+'; by the exact order of the moves, as before DR17: '+rows.filter(r=>!before(r.sans)).length);}
 
 const cleanMove=(r,i)=>E.cleanSAN(r.sans[i]||'');

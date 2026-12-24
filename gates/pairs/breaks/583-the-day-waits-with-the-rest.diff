@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 04d5f531..75182d5b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14166,3 +14166,3 @@ function AppMain(){
+   const bumpDaily=(kind,id,how)=>{try{if(kind)markDaily3(kind,id,how);}catch(e){}const now=new Date();const t=dstr(now);const y=new Date(now);y.setDate(y.getDate()-1);const ys=dstr(y);const d=dailyRef.current||{date:'',count:0,streak:0};const nd=(d.date===t)?{...d,count:(d.count||0)+1}:{date:t,count:1,streak:(d.date===ys?((d.streak||0)+1):1)};setDaily(nd);try{localStorage.setItem('ct_daily',JSON.stringify(nd));}catch(e){}
+-    if(ALERTS&&d.date!==t&&cloudUserRef.current&&syncPulledRef.current)syncTake();};   /* ON7 (#557, batch 18, B6): THE FIRST PRACTICE OF A DAY GOES TO THE ACCOUNT AT ONCE. A backup starts 2.5 seconds after a change; an app closed on the heels of the day's only puzzle never sent it, and the evening alert told him to keep a streak he had kept. Only with the alerts on */
++    };   /* ON7 (#557, batch 18, B6): THE FIRST PRACTICE OF A DAY GOES TO THE ACCOUNT AT ONCE. A backup starts 2.5 seconds after a change; an app closed on the heels of the day's only puzzle never sent it, and the evening alert told him to keep a streak he had kept. Only with the alerts on */
+   /* PZ16 (#557, batch 18 B13; jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23, his answer A to question 270, Wed 23 Dec 2026): ONE DAILY GOAL.

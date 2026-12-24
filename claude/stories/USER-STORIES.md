@@ -2664,6 +2664,7 @@ As a player who keeps a day streak, I do not lose it on an evening when I forgot
 - With the switch on, at half past seven in the evening by my own clock, wherever I am, one alert says "Keep your streak" and "Day 12. One puzzle keeps it going." on each of my phones that has it on. (TC-ON7-01, TC-ON7-06, TC-ON7-10)
 - The number is the one Home shows. (TC-ON7-17)
 - None on a day that is done, for a streak of one, for one that has already ended, or with the switch off. (TC-ON7-02, TC-ON7-17)
+- A day is done by Home's own rule, and the alert knows it at once, even when I close the app right after the puzzle. (TC-ON7-21, TC-ON7-22)
 - Never twice in one of my days, not even when I travel west that evening; never at nine or later. (TC-ON7-03, TC-ON7-04)
 - None when the app is in front of me just then: Home already says it. (TC-ON7-05, TC-ON7-11, TC-ON7-16)
 - A tap opens Home from wherever I am. A game in hand is kept, a review is closed and kept, and a live game whose clock is running is not left. (TC-ON7-13, TC-ON7-18, TC-ON7-19)
@@ -3698,7 +3699,7 @@ As a player whose games are in the app, I read one number for an opening, wherev
 - That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost. A tap on the row opens the lesson, and the card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
 - A game goes under the lesson for the side I had: my Sicilian stays my Sicilian when White plays 2.c3. An opening I have had with both colors is two rows, each with the king of my color. (TC-DR17b, TC-DR17c, TC-DR17h)
 - The page counts my own games: not those of a friend I follow, nor one set up from a position. (TC-DR17h)
-- The weak spot it names is the row where I score lowest, over three games or more. (TC-DR17i)
+- The weak spot over the list is the first of my trouble spots, with its name and its figure there, and a tap opens its opening's lesson. Where I have no trouble spot it is the opening I score lowest in over five games or more, and where there is none either, the line is not there. (TC-DR17l, TC-DR17i)
 - With 500 games the page opens as fast as before. (TC-DR17g)
 
 ### US-R382 I practice a trouble spot from my own positions
