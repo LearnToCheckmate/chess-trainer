@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 177eb833..936ca5d3 100644
+index 9a53bedb..cd1b5acc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -6857,3 +6857,3 @@ const spotOwn=(r,i,openings)=>{const l=gameLesson(r,openings);if(!l)return false

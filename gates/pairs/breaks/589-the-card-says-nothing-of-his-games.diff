@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 177eb833..e7986239 100644
+index 9a53bedb..331b85cf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -6862,3 +6862,3 @@ const LESSON_MET={"Englund Gambit: Rosen Trap":4,"Against the Caro-Kann":2,"Agai

@@ -32,7 +32,7 @@
 //   ON THE SCREEN (his phone 375x761 with insets 51,31, and 320x568)
 //   TC-LS40j the Colle's first card has the box YOUR GAMES with its sentence, between its first text and its plan, whole and not under 12 points.
 //   TC-LS40k its button is on the screen as the card comes up, 44 tall and under the finger; and on a card that is too tall for the phone (the Rosen Trap's at 320x568) it is held at the
-//            card's foot, with no strip of the words showing under it.
+//            card's foot, with no strip of the words showing under it. A box of words on a card that scrolls by itself (a long plan at 320x568) ends on a whole line.
 //   TC-LS40l under it "Side lines" and the lesson's side lines by name, in the file's order, each 44 tall and under the finger once the card is scrolled to it; a tap opens that line, with
 //            its own first card.
 //   TC-LS40m four games are too few (the French), and games with the other color are not this lesson's (White's Italian): no box; the first card is there.
@@ -180,8 +180,9 @@ const READ=()=>{const t=e=>(e.innerText||'').replace(/\s+/g,' ').trim(),r1=v=>Ma
   const out={title:title?t(title):null,card:null};if(!go)return out;const c=go.parentElement,cr=c.getBoundingClientRect(),g=go.getBoundingClientRect(),x=g.left+g.width/2,y=g.top+g.height/2,h=document.elementFromPoint(x,y);
   const s=small(c,/^You have reached this \d+ times/i),hd=small(c,/^Your games$/i),rows=[],lh=small(c,/^Side lines$/);
   if(lh){const w=lh.parentElement;for(const b of w.querySelectorAll('button')){const st=c.scrollTop;const r0=b.getBoundingClientRect();b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);rows.push({t:t(b).replace(/^\u2713\s*/,''),h:r1(r0.height),hit:!!q&&(q===b||b.contains(q)),cut:b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1});c.scrollTop=st;}}
+  const boxes=[...c.querySelectorAll('div')].filter(e=>/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+1).map(e=>{const y=getComputedStyle(e),n=(e.getBoundingClientRect().height-parseFloat(y.paddingTop)-parseFloat(y.paddingBottom)-parseFloat(y.borderTopWidth)-parseFloat(y.borderBottomWidth))/parseFloat(y.lineHeight);return {t:t(e).slice(0,40),lines:Math.round(n*100)/100};});
   const fs=s?Math.min(parseFloat(getComputedStyle(s).fontSize),hd?parseFloat(getComputedStyle(hd).fontSize):99):null;
-  out.card={words:t(c),box:box(c),vh:innerHeight,vw:innerWidth,said:s?t(s):null,head:hd?t(hd):null,sBox:s?box(s):null,fs,cut:s?(s.scrollWidth>s.clientWidth+1||s.scrollHeight>s.clientHeight+1):null,rows,go:{box:box(go),h:r1(g.height),held:getComputedStyle(go).position==='sticky',under:r1(cr.bottom-g.bottom),hit:!!h&&(h===go||go.contains(h)),inCard:g.bottom<=cr.bottom+0.5&&g.top>=cr.top-0.5},scroll:c.scrollHeight-c.clientHeight};return out;};
+  out.card={words:t(c),box:box(c),vh:innerHeight,vw:innerWidth,said:s?t(s):null,head:hd?t(hd):null,sBox:s?box(s):null,fs,cut:s?(s.scrollWidth>s.clientWidth+1||s.scrollHeight>s.clientHeight+1):null,rows,boxes,go:{box:box(go),h:r1(g.height),held:getComputedStyle(go).position==='sticky',under:r1(cr.bottom-g.bottom),hit:!!h&&(h===go||go.contains(h)),inCard:g.bottom<=cr.bottom+0.5&&g.top>=cr.top-0.5},scroll:c.scrollHeight-c.clientHeight};return out;};
 const SHEET=()=>{const t=e=>(e.innerText||'').replace(/\s+/g,' ').trim();let s=null;for(const e of document.querySelectorAll('div'))if(/^You have reached this \d+ times/.test(t(e))&&e.getBoundingClientRect().height>1&&(!s||s.contains(e)))s=e;const nav=document.querySelector('[data-ct="lesson-sheet-nav"]');return {up:!!nav&&nav.getBoundingClientRect().height>1,said:s?t(s):null};};
 const T0=Date.UTC(2026,9,1),ME='example_player';
 const pgnOf=(m,w,b,R)=>'[Event "Live Chess"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "'+R+'"]\n\n'+m.split(' ').map((x,i)=>(i%2?'':(i/2+1)+'. ')+x).join(' ')+' '+R;
@@ -210,6 +211,8 @@ async function screenHalf(geo){const T=geo+' ';
      await D.openLesson(b,'Gambits',/^Englund Gambit: Rosen Trap$/);await b.settle(500);ro=await read(b);if(process.env.CT_SHOTS)await b.shot('557-ls40-rosen-'+geo);await shut(b);
    }catch(e){err=String(e&&e.message||e).slice(0,200);}
    {const k=ro&&ro.card,g=k&&k.go;L.say(!err&&!!k&&k.said===BOX[2][2]&&!k.cut&&g.h>=43.5&&g.hit&&g.inCard&&(geo!=='se'||g.held)&&(!g.held||g.under<=16),'TC-LS40k '+T+'the Rosen Trap\'s card is longer: its button is '+(g&&g.held?'held at the card\'s foot, '+g.under+' over its edge, so no words show under it':'in its place')+', '+(g&&g.h)+' tall and under the finger',{err,go:g,said:k&&k.said,box:k&&k.box,scroll:k&&k.scroll});}
+   {const B=[['the Colle',c],['the French',f],['the Italian',it],['the Rosen Trap',ro]].flatMap(([n,x])=>((x&&x.card&&x.card.boxes)||[]).map(b=>({n,...b}))),bad=B.filter(b=>Math.abs(b.lines-Math.round(b.lines))>0.04);
+    L.say(!err&&(geo!=='se'||B.length>=1)&&!bad.length,'TC-LS40k '+T+'the boxes of words that scroll by themselves on these four cards end on a whole line: '+(B.length?B.map(b=>b.n+' "'+b.t.slice(0,24)+'..." '+b.lines+' lines').join(', '):'none of them scrolls here'),{bad,B});}
    L.say(!err&&!!f&&!!f.card&&f.card.words.startsWith('French Defense')&&!f.card.said&&!!it&&!!it.card&&it.card.words.startsWith('Italian Game')&&!it.card.said,'TC-LS40m '+T+'no box on the French (four games) and none on White\'s Italian (ten games, all with Black); their first cards are up',{err,f:f&&f.card&&f.card.words.slice(0,60),it:it&&it.card&&it.card.words.slice(0,60)});
    L.say(b.errs.length===0,'TC-LS40s '+T+'first visit: zero app errors',b.errs.slice(0,3));await b.close();}
   // he has been there before
