@@ -1,5 +1,5 @@
 diff --git a/host/build.js b/host/build.js
-index 9cb713aa..92953c19 100644
+index 59ef27b5..530d9e2f 100644
 --- a/host/build.js
 +++ b/host/build.js
 @@ -57,7 +57,7 @@ function wanted(root,text){const has=(f)=>fs.existsSync(path.join(root,f)),read=

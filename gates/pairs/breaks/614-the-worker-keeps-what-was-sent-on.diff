@@ -1,13 +1,13 @@
 diff --git a/sw.js b/sw.js
-index 1454aad2..c5857b39 100644
+index 580bdaca..47536db5 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -27,7 +27,7 @@ const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm
- const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html','./licenses.html'];
+@@ -30,7 +30,7 @@ const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html',
+ const GAMES = './great-games.js';
  // WB15 (batch 18, B29; story US-R431, gate 614): A HOST MAY SEND ./index.html ON TO ./ AND ./privacy.html ON TO ./privacy. Cloudflare does (GitHub does not). fetch goes along, and the answer remembers that it
  // came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host.
 -const plain = (r) => (r && r.redirected) ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
 +const plain = (r) => r;
  const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
- const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.map((u) => keep(c, u)))).catch(() => {});
+ const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
  let resting = null;   // one round at a time
