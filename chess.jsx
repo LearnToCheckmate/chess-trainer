@@ -4278,7 +4278,9 @@ function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ct
     const g1=rs.length===1?rs[0]:null,what=g1?((kO&&!post.board[g1.tr][g1.tc])?(V.P(Ot)+' king has to go to '+rtSq(g1.tr,g1.tc)):(rtN(post,g1,rNum,true)+' is the only answer')):kO?(V.P(Ot)+' king has to move'):'';
     return what&&!oth?[cs+', and '+what]:[cs].concat(rest).slice(0,2);}
   const _r=F&&F.after.line.ucis[0],T=ctx.prev&&ctx.prev.fx&&!tail&&!(_r&&_r.slice(2,4)===rtSq(mv.tr,mv.tc))?fxThreatSay(ctx.prev.fx,pos,mv,num,V):null,soft=(x)=>/^(?:attacks|backs up|lets|clears the way) /.test(x);
-  if(T&&!did.some(x=>/^threatens /.test(x)||(!T.mate&&/, so it has to move$/.test(x)))){const stops=rest.filter(x=>/^stops /.test(x)||(!T.mate&&T.net<2&&!soft(x))).slice(0,1);
+  /* the slip before says '...Qe3, attacking your knight on d3' where that explains the threat (rtNewHit), and so does the move itself */
+  const h5=T&&!T.mate?rtNewHit(pos,post,mv,Ot):null,seen5=!!h5&&ctx.prev.fx.threat.u.slice(2,4)!==h5.sq&&h5.v>=T.net-1&&did.some(x=>/^attacks /.test(x));
+  if(T&&!seen5&&!did.some(x=>/^threatens /.test(x)||(!T.mate&&/, so it has to move$/.test(x)))){const stops=rest.filter(x=>/^stops /.test(x)||(!T.mate&&T.net<2&&!soft(x))).slice(0,1);
     const th='threatens '+(T.n===1?(T.T1+' mate'):T.n?(fxMateIn(T.n)+', starting '+T.T1):(T.T1+T.wc));return (take?[take]:stops).concat([th],take?[]:rest.filter(x=>!soft(x)&&stops.indexOf(x)<0)).slice(0,2);}
   return did;}catch(e){return did;}}
 /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),

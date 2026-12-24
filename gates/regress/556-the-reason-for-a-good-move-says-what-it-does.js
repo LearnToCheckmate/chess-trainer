@@ -51,11 +51,12 @@ L.run(async()=>{
     L.say((PART||(gr.length>0&&kept>0&&left>0))&&off.length===0,'TC-RV82e a Great move says what it does first, before the line of a capture has come and in front of it, and the line stands only when it ends in a capture, a check or mate ('+gr.length+' Great moves, '+kept+' with such a line, '+left+' without; '+off.length+' wrong)',off.slice(0,6));}
 
   // f: the point of the sentence before
-  {const at=new Map();for(const r of w.rows)if(r.voice==='theirs')at.set(r.gi+':'+r.i,r);let thr=0,two=0;const lost=[];
-    for(const s of at.values()){if(!s.slip)continue;const r=at.get(s.gi+':'+(s.i+1));if(!r||!GOOD.test(r.label)||!s.rep||T.uciOf(E,s.rep)!==T.uciOf(E,r.move))continue;const one=/, threatening /.exec(s.line),b2=/ attacking [^.]* on [a-h][1-8] and (?:\w+ )?\w+ on ([a-h][1-8]) at once\./.exec(s.line);
+  {const at=new Map();for(const r of w.rows)if(r.voice==='theirs')at.set(r.gi+':'+r.i,r);let thr=0,two=0,one1=0;const lost=[];
+    for(const s of at.values()){if(!s.slip)continue;const r=at.get(s.gi+':'+(s.i+1));if(!r||!GOOD.test(r.label)||!s.rep||T.uciOf(E,s.rep)!==T.uciOf(E,r.move))continue;const one=/(?:,| and) threatening /.exec(s.line),b1=/(?:,| and) attacking (?:\S+ \w+|the other) on ([a-h][1-8])\.(?= |$)/.exec(s.line),b2=/ attacking [^.]* on [a-h][1-8] and (?:\w+ )?\w+ on ([a-h][1-8]) at once\./.exec(s.line);
       if(one){thr++;if(!/threatens |so it has to move|forks |\bmate\b| at once/.test(r.line))lost.push('game '+s.gi+' '+s.mv+': '+s.line+' -> '+r.mv+': '+r.line);}
-      else if(b2){two++;if(!/forks | at once|attacks [^.]* on [a-h][1-8]/.test(r.line))lost.push('game '+s.gi+' '+s.mv+': '+s.line+' -> '+r.mv+': '+r.line);}}
-    L.say((PART||(thr>0&&two>0))&&lost.length===0,'TC-RV82f the point the sentence on the slip had named stays with the move that makes it ('+thr+' threats and '+two+' double attacks whose move was played; '+lost.length+' lost)',lost.slice(0,5));}
+      else if(b2){two++;if(!/forks | at once|attacks [^.]* on [a-h][1-8]/.test(r.line))lost.push('game '+s.gi+' '+s.mv+': '+s.line+' -> '+r.mv+': '+r.line);}
+      else if(b1){one1++;if(!(r.line.indexOf(' on '+b1[1])>0||/so it has to move|\bmate\b/.test(r.line)))lost.push('game '+s.gi+' '+s.mv+': '+s.line+' -> '+r.mv+': '+r.line);}}
+    L.say((PART||(thr>0&&two>0&&one1>0))&&lost.length===0,'TC-RV82f the point the sentence on the slip had named stays with the move that makes it ('+thr+' threats, '+one1+' attacks and '+two+' double attacks whose move was played; '+lost.length+' lost)',lost.slice(0,5));}
   claim('TC-RV82f','every threat and every mate stopped is the engine\'s, and takes what it is said to',['threatens','stops'],'threatens','stops');
   claim('TC-RV82g','a guard is of a man that could be won before and cannot after; what is let out comes out, no queen in the first ten moves, the bishop first; the way to castle is cleared',['guards','lets-out','castling'],'guards','lets-out','castling','backs-up','saves');
   claim('TC-RV82g','the other small things a move is said to do are so',['small','pins','moves-away','out-of-danger'],'small','pins','moves-away','out-of-danger','open-file','passed-made','passed-steps','clause-twice');
