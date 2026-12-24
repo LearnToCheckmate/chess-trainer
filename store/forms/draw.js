@@ -33,11 +33,14 @@ const start=async(name,url)=>{const b=await L.launch({geo:'kunal761',name:'wb9-'
 const setup=async(b)=>{await b.tile('Play');await b.settle(500);};
 module.exports={ALL};
 if(require.main===module)L.run(async()=>{
-  if(want('online-start')){const b=await start('start');await setup(b);const a=await press(b,/^\W*Online$/);await b.settle(400);const c=await press(b,/^\W*Start game$/);await b.settle(700);L.say(a&&c,'WB9-draw the way to it: Play, Online, Start game',{a,c});await shot(b,'online-start');await b.close();}
+  if(want('online-start')){const b=await start('start');await setup(b);const a=await press(b,/^\W*Online$/);await b.settle(400);const c=await press(b,/^Continue\W*$/);await b.settle(700);const t=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1).map(x=>x.innerText.trim()));
+    L.say(a&&c&&['Quick match','As White','As Black','Join'].every(w=>t.some(x=>x.includes(w))),'WB9-draw the way to it: Play, Online, Continue, and there are Quick match, As White, As Black and Join',{a,c,t});await shot(b,'online-start');await b.close();}
   if(want('online-game')||want('chat')){const b=await start('game','index.html?g=ABCDE');await b.page.waitForSelector('[data-ct="online-talk-open"],[aria-label^="Chat"]',{timeout:20000});await b.settle(700);if(want('online-game'))await shot(b,'online-game');
     if(want('chat')){await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="online-talk-open"]')||[...document.querySelectorAll('button')].find(x=>/^Chat/.test(x.getAttribute('aria-label')||''));if(e)e.click();});await b.settle(600);await shot(b,'chat');}await b.close();}
   if(want('friends')){const b=await start('friends');await setup(b);await press(b,/Friends$/);await b.settle(900);await shot(b,'friends');await b.close();}
   if(want('nearby')){const b=await start('nearby');await setup(b);await press(b,/[Nn]earby$/);await b.settle(700);await b.page.fill('input[placeholder="ZIP or postcode"]','10001');await press(b,/^Use$/);await b.settle(800);await shot(b,'nearby');await b.close();}
   if(want('tournaments')){const b=await start('tour');await setup(b);await press(b,/Tournaments$/);await b.settle(900);await shot(b,'tournaments');await b.close();}
-  if(want('account')){const b=await start('acct');await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.title==='Account'&&x.getBoundingClientRect().width>1);if(e)e.click();});await b.settle(700);await shot(b,'account');await b.close();}
+  if(want('account')){const b=await start('acct');await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.title==='Account'&&x.getBoundingClientRect().width>1);if(e)e.click();});await b.settle(700);
+    // the question behind Delete account, not the sheet before it: the sheet's Pro card has the app's name in it, and no picture carries the name (it may change)
+    await b.tapCt('acct-delete',600);const t=await b.page.evaluate(()=>document.body.innerText),n=JSON.parse(fs.readFileSync(path.join(G,'..','app-settings.json'),'utf8')).name;L.say(/Delete my account/.test(t)&&!t.includes(n),'WB9-draw the way to it: Account, Delete account, and the name of the app is nowhere on it',t.slice(0,300));await shot(b,'account');await b.close();}
 },'store-forms-draw');
