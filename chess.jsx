@@ -9222,7 +9222,7 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   ct('pz-top','pz-bottom')+'{width:var(--bdw)!important;padding-left:'+PAD_GUT+'px!important;padding-right:'+PAD_GUT+'px!important;box-sizing:border-box}',
   U+'[data-pzgoal="1"]{font-size:20px!important;line-height:1.25!important;min-height:0!important}',
   U+'[data-ct="pz-chips"]>:is(span,button){font-size:14px!important;padding:3px 11px!important}',
-  ct('pz-type-none','pz-type-wait')+'{font-size:13px!important}',
+  ct('pz-type-none','pz-type-wait','pz-from')+'{font-size:13px!important}',
   /* the analysis board: the engine's best line and its name on one row, under the sentence on the move he tries, in the graph's place */
   ct('rev-engline-top')+'{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:10px!important;align-items:baseline}',
   U+'[data-ct="rev-engline-top"]>[data-ct="rev-why-txt"]{grid-column:1/-1}',
@@ -9373,7 +9373,7 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
   /* what he reads */
   U+'[data-pzgoal="1"]{font-size:18px!important;line-height:1.3!important}',
   U+'[data-ct="pz-chips"]>:is(span,button){font-size:14px!important}',
-  ct('pz-type-none','pz-type-wait')+'{font-size:13px!important}',
+  ct('pz-type-none','pz-type-wait','pz-from')+'{font-size:13px!important}',
   ct('tactics-idea','tactics-strat-text','tactics-strat-title')+'{font-size:17px!important;line-height:1.4!important}',
   ct('tactics-status')+' span{font-size:16px!important}',
   ct('notation-rule')+'{font-size:17px!important;line-height:24px!important}',

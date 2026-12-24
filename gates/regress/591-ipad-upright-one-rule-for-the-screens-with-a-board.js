@@ -1,11 +1,11 @@
 'use strict';
-// GEOMETRY [batch 18 B20, LY37]: the four upright iPads his answer is closed on - 820x1180, 768x1024, 834x1194, 1024x1366 - and the 13-inch one, 1032x1376, all fifteen screens; the first of them also with Tactics' hint up, the first two with the four screens of 24 Dec 2026, and from its Home Screen
+// GEOMETRY [batch 18 B20, LY37]: the four upright iPads his answer is closed on - 820x1180, 768x1024, 834x1194, 1024x1366 - and the 13-inch one, 1032x1376, all fifteen screens; the first of them also with Tactics' hint up, the first two with the five screens of 24 Dec 2026, and from its Home Screen
 // icon (real insets 24 and 20, nine screens), and his phone (375x761 with ct_safe 51,31, R19) and the narrowest (320x568), which must not change (six screens).
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: a lesson in its demo, in practice and done; Tactics and Strategy at their first card, a motif solved; Puzzles in training, with a hint, solved and after a wrong move, and free play;
 //   the mistakes drill; a game against the computer after two moves of each side and one given up; Pass & Play; a live online game by a stand-in; Review on a move with its bubble closed and
-//   open, and its analysis board (one recorded game); Look twice at its first look, 3 minutes before its first move, In your head at its first question, and a great game at its first move (820x1180
-//   and 768x1024). NEVER VISITS: the drill's other uses (a win or a level ending played again, moves made too fast: the mistakes drill's own component), a run of 3 minutes that has ended, the Brilliant drill (the mistakes drill's own component), the Lichess page, First steps and the notation page (their own
+//   open, and its analysis board (one recorded game); Look twice at its first look, 3 minutes before its first move, In your head at its first question, a great game at its first move and a win that got away (820x1180
+//   and 768x1024). NEVER VISITS: the drill's other uses (a level ending played again, moves made too fast: the mistakes drill's own component), a run of 3 minutes that has ended, the Brilliant drill (the mistakes drill's own component), the Lichess page, First steps and the notation page (their own
 //   gates 544, 545 and 474), a coach game, a game with a clock against the computer, larger system text, the split view of two apps, iOS Safari's own fonts.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; the review is recorded (gates/fixtures/opera-review-cache.json); the game against the computer is played by the app's own engine and no
 // assertion reads what it answered.
@@ -24,7 +24,7 @@
 //   g  a player's name stands in the middle of its bar
 //   h  the board's letters have one ink on every board, and the pieces one size (the pieces on a phone too: 24 Dec 2026, Tactics and Strategy drew them 37 in a square of 46.9)
 //   i  Review has its own top row - Back, the title, More, the menu - and its sentence in the white bubble
-//   q  [24 Dec 2026, B20: the four screens that came that day] Look twice and 3 minutes have one row of buttons, and keep the place of the second under it: Look twice's count stands there, and under
+//   q  [24 Dec 2026, B20: the five screens that came that day, read by b to k as the others are] Look twice and 3 minutes have one row of buttons, and keep the place of the second under it: Look twice's count stands there, and under
 //      a run nothing, so that the board stands where it stands on Puzzles
 //   j  on a phone nothing of it is on the page: no mark, no sheet, rows of 44, the card and the board where they were
 //   k  zero app errors
@@ -45,7 +45,7 @@
 // CONTROL-RECORD: a74cdf5c 2026-12-24 total=3 red=1 scope=env:CT_G591_REST=1,CT_G591_SCREENS=none how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23--rest.json, break the-rows-points-are-not-counted: what the rows hold over 44 is no part of the room to share, so the board's place and the rows take the same points in turn again and the page never comes to rest (the app's own stop ends it at 24 steps) - red: TC-LY37m; the code as it stands 3 of 3 in the same scope
 const fs=require('fs'),path=require('path');
 const REST=require('../drive/settle');
-const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),SC=require('../drive/showcase');
+const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),SC=require('../drive/showcase'),WG=require('../drive/whole-games'),EX=require('../engine-extract');
 const PADS=['w820h1180','w768h1024','w834h1194','w1024h1366','w1032h1376','w820h1180r'],PHONES=['kunal761','se'],INS={w820h1180r:'24,20'};
 const GEOS=(process.env.CT_G591_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G591_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G591_KEEP||'',FROM=process.env.CT_G591_FROM||'',TAG=process.env.CT_G591_TAG||'';
 // on a phone (nothing of it is there) seven of the fifteen are enough, from the Home Screen icon the nine of different kinds
@@ -101,6 +101,8 @@ const SCREENS={
   run3:{at:NEW_AT,store:NEW_STORE,open:async b=>{await doors(b,'Puzzles',['pz-three','run-box']);},rows:[/^Skip/],one:true},
   head:{at:NEW_AT,store:HEAD_STORE,open:async b=>{await doors(b,'Puzzles',['pz-head','head-say']);},rows:[/^Show me$/]},
   great:{at:NEW_AT,store:NEW_STORE,open:async b=>{await doors(b,'Discover',['disc-great','great-row','pz-msg']);},rows:[/^Show move$/,/^Previous move$/]},
+  /* a win that got away, played on (DR16): the drill's screen with a line of its own that says which game it is from. The games are made up (drive/whole-games) */
+  away:{at:NEW_AT,mk:async()=>({...NEW_STORE,...(await WG.player(EX)).store()}),open:async b=>{await doors(b,'Review',['spots-tile','away-play','pz-msg']);},rows:[/^Show move$/,/^Previous win$/],lab:/^From your game/},
   engine:{at:['w820h1180','w768h1024'],own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await ENG(b);},from:'analysis',then:async b=>{await P.tapBtn(b,/Exit analysis$/,800);await R.goPly(b,10);await ENG(b);},rows:[/^Next move$/],bars:true,review:true,cards:true},
 };
 const WHY=async b=>{R.keepGradeOpen(true);await R.goPly(b,31);await R.gradeSheet(b,true).catch(()=>{});R.keepGradeOpen(false);};
@@ -108,8 +110,8 @@ const ENG=async b=>{await R.engineSet(b,true);await R.gradeSheet(b,false).catch(
 const own=(x)=>R.ownStore(Object.assign({ct_evalcache:R.ownCache()},x||{}));
 /* the walk of the screens `names` of the table T at one size: each is handed to read(b,name,error). Screens with one store share a launch; a screen that grows out of the one before it is
    reached by its tap, any other by a fresh page and its driver. o: geo, ins (real insets), gate (for the launch's name). Gate 593 walks with it too. */
-async function walk(T,names,o,read){const groups=[];for(const n of names){const s=T[n],k=JSON.stringify(s.store||0)+(s.own?'own':'')+(s.stub?n:'');const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
-  for(const gr of groups){const s0=T[gr.n[0]];const b=await L.launch(L.geoOpts(Object.assign({geo:o.geo,name:o.gate+'-'+o.geo+'-'+gr.n[0],dev:false,store:Object.assign({ct_pool:'3'},s0.own?own():(s0.store||{}))},o.ins?{realInsets:o.ins}:{})));if(s0.stub)await b.page.addInitScript(typeof s0.stub==='function'?s0.stub:STUB,s0.arg);
+async function walk(T,names,o,read){const groups=[];for(const n of names){const s=T[n],k=JSON.stringify(s.store||0)+(s.own?'own':'')+(s.stub||s.mk?n:'');const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
+  for(const gr of groups){const s0=T[gr.n[0]];const b=await L.launch(L.geoOpts(Object.assign({geo:o.geo,name:o.gate+'-'+o.geo+'-'+gr.n[0],dev:false,store:Object.assign({ct_pool:'3'},s0.own?own():s0.mk?await s0.mk():(s0.store||{}))},o.ins?{realInsets:o.ins}:{})));if(s0.stub)await b.page.addInitScript(typeof s0.stub==='function'?s0.stub:STUB,s0.arg);
     let at=null;for(const n of gr.n){const s=T[n];let err=null;try{if(at!==null&&s.then&&s.from===at)await s.then(b);else{await b.open(at===null?s.url:undefined);b._ctReview=null;await s.open(b);}at=n;await b.settle(700);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);at='';}
       await read(b,n,err);}
     await b.close();}}
@@ -129,7 +131,7 @@ function one(geo,n,o,err,errs,out){const phone=PHONES.includes(geo),real=/r$/.te
   if(S.said&&(S.always||bd.t>=226-1.5)){const B=o.box.find(x=>x.ct===S.said),K=o.txt.filter(x=>x.ct===S.task&&!x.btn&&/\p{L}{3}/u.test(x.t));
     L.say(!!B&&K.length>0&&K.every(x=>x.b<=B.t+0.5)&&bd.t-B.b<=CARD,T+'o the task is read over what the app says: '+(K[0]?'"'+K[0].t.slice(0,40)+'" ends at '+Math.max(...K.map(x=>x.b)):'no task found')+', the bubble starts at '+(B?B.t+' and ends '+r1(bd.t-B.b)+' over the board':'nothing: it is not there'),o.box.slice(0,6));}
   // f: what he reads, and every label
-  const say=o.txt.filter(x=>!x.btn&&x.b<=bd.t+1&&x.t0>=46&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)&&x.t.length>=18&&!/^(Tactics|Strategy|Easy)$/.test(x.t)),small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
+  const say=o.txt.filter(x=>!x.btn&&x.b<=bd.t+1&&x.t0>=46&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)&&x.t.length>=18&&!/^(Tactics|Strategy|Easy)$/.test(x.t)&&!(S.lab&&S.lab.test(x.t)) /* a label, not what he reads */),small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
   if(!S.bars)L.say(say.length>0&&say.every(x=>x.fs>=15)&&say.some(x=>x.fs>=17&&x.fs<=20),T+'f what he reads is '+[...new Set(say.map(x=>x.fs))].join(', ')+' points',say.slice(0,5));
   L.say(o.txt.length>=4&&!small.length,T+'f no word on the page is under 13 points ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.filter(x=>/[\p{L}\d]/u.test(x.t)).map(x=>x.fs))+')',small.slice(0,8));
   if(S.bars)L.say(o.names.length===2&&o.names.every(x=>Math.abs(x.bar-x.name)<=1.5),T+'g the names stand in the middle of their bars: '+o.names.map(x=>x.t+' '+x.name+' of '+x.bar).join('; '),o.names);

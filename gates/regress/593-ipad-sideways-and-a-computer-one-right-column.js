@@ -4,8 +4,8 @@
 // which must not change.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: a lesson in its demo and in practice; Tactics and Strategy at their first card; Puzzles in training, with a hint, solved, and free play; the mistakes drill; a game against the computer
-//   after two moves of each side; Pass & Play; a live online game by a stand-in, and one of 60 moves; Review on a move; New game; Home; and at 1180x820, 1024x768 and 1440x900 the four screens of
-//   24 Dec 2026: Look twice, 3 minutes, In your head and a great game. NEVER VISITS: the Brilliant drill (the mistakes drill's own
+//   after two moves of each side; Pass & Play; a live online game by a stand-in, and one of 60 moves; Review on a move; New game; Home; and at 1180x820, 1024x768 and 1440x900 the five screens of
+//   24 Dec 2026: Look twice, 3 minutes, In your head, a great game and a win that got away. NEVER VISITS: the Brilliant drill (the mistakes drill's own
 //   component), the Lichess page, First steps and the notation page (gates 544, 545, 474), a coach game, a clock against the computer, larger system text, a window resized while it is open.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; the review is recorded (gates/fixtures/opera-review-cache.json); the game against the computer is played by the app's own engine and no
 // assertion reads what it answered.
@@ -84,7 +84,7 @@ const PAWNS=()=>{const f=(v)=>Math.round(v*10)/10;const all=[...document.querySe
   return {n:all.length,box:f(q.height),worst:Math.max(0,...out.map(x=>x.cut||0)),read:out.length,none:out.filter(x=>x.none).length};};
 const S1=G591.SCREENS,SCREENS={demo:S1.demo,practice:S1.practice,tactics:S1.tactics,strategy:S1.strategy,train:S1.train,hint:S1.hint,solved:S1.solved,free:S1.free,mistakes:S1.mistakes,cpu:S1.cpu,clock:{...S1.cpu,/* a new game as a player starts it: nobody taps Moves, and the list is there */open:async b=>{await P.states['setup-clock'](b);await P.tapStart(b,900);await b.move('e2','e4',900);await b.settle(900);}},pp:S1.pp,online:S1.online,
   long:{store:{ct_bril_reset_v1:'1'},url:'index.html?g=ABCDE',stub:LONGSTUB,arg:LONG,open:async b=>{await b.settle(1300);}},review:S1.review,
-  twice:{...S1.twice,at:null},run3:{...S1.run3,at:null},head:{...S1.head,at:null},great:{...S1.great,at:null},
+  twice:{...S1.twice,at:null},run3:{...S1.run3,at:null},head:{...S1.head,at:null},great:{...S1.great,at:null},away:{...S1.away,at:null},
   newgame:{open:async b=>{await P.states['setup'](b);}},home:{open:async b=>{await H.states['home'](b);}}};
 const SINGLE=/^(twice|run3|head)$/ /* one row of buttons; Look twice's stands over its count */,GAMES=/^(cpu|clock|pp|online|long)$/,ONEROW=/^(cpu|clock|pp|online|long|review)$/,PUZ=/^(train|hint|solved|free|mistakes)$/;
 // the checks on one screen's readings
@@ -109,7 +109,7 @@ function one(geo,n,o,err,errs,out){const T=geo+' '+n+': TC-LY39',phone=PHONES.in
   // e
   if(PUZ.test(n)){const wd=o.btn.filter(x=>/^(\S+ )?(Hint|Show|Show move|Reset|Retry|Undo)$|Prev\b|^Next \u203a$/.test(x.w));L.say(up.length>=4&&up.every(x=>!/\p{L}/u.test(x.w))&&wd.length===0,T+'e no word button is left: the icon row ('+up.map(x=>x.n).join(', ')+') says nothing in words, and no button says Hint, Show, Reset or Prev'+(wd.length?' - FOUND '+wd.map(x=>x.w).join(', '):''),wd);}
   // f
-  const inK=K&&!ONEROW.test(n)?o.txt.filter(x=>x.on&&!x.btn&&x.t0>=K.t-1&&x.b<=K.b+1):[],whole=inK.filter(x=>x.t.length>=16&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)),say=whole.length?whole:inK.filter(x=>/\p{L}{3}/u.test(x.t))/* 'Re8 checks, Rf8 is forced, and Rxf8 is mate.': the moves with their icons cut a sentence into short pieces */,small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
+  const inK=K&&!ONEROW.test(n)?o.txt.filter(x=>x.on&&!x.btn&&x.t0>=K.t-1&&x.b<=K.b+1&&!(SCREENS[n].lab&&SCREENS[n].lab.test(x.t))):[],whole=inK.filter(x=>x.t.length>=16&&/\p{L}{3}.*\s.*\p{L}{2}/u.test(x.t)),say=whole.length?whole:inK.filter(x=>/\p{L}{3}/u.test(x.t))/* 'Re8 checks, Rf8 is forced, and Rxf8 is mate.': the moves with their icons cut a sentence into short pieces */,small=o.txt.filter(x=>x.fs<13&&/[\p{L}\d]/u.test(x.t));
   if(!ONEROW.test(n))L.say(say.length>0&&say.every(x=>x.fs>=17&&x.fs<=20),T+'f what he reads is '+[...new Set(say.map(x=>x.fs))].join(', ')+' points',say.slice(0,5));
   L.say(o.txt.length>=3&&!small.length,T+'f no word of the column is under 13 points ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.filter(x=>/[\p{L}\d]/u.test(x.t)).map(x=>x.fs))+')',small.slice(0,8));
   if(ONEROW.test(n))L.say(o.names.length===2&&o.names.every(x=>!!x&&x.w>0&&x.fs>=14&&(x.sw<=x.w+1||(x.fs===14&&x.t.length>=20)/* a name of 20 letters and more, at its smallest, may end in dots */)),T+'o each player\'s name is whole in its bar: '+o.names.map(x=>x?'"'+x.t+'" '+x.sw+' in '+x.w+' at '+x.fs:'none').join(', '),o.names);
