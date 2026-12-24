@@ -4,7 +4,7 @@
 //   node tables.js        reads readings.json and moves42.tsv beside this script, writes out/*.txt and out/pairs.tsv
 //
 // NO NAME AND NO chess.com NUMBER IS PRINTED: a game reads "game 7" (1 to 42 the saved reviews in the order of their chess.com
-// numbers, as claude/agents/brilliant/br11/ids.js; 43 and up the others) and a player reads White or Black. The public repository
+// numbers, as claude/agents/brilliant/br11/ids.js; 43 and up the others) and a player reads White or Black. The repository
 // keeps out/totals-*.txt only, the tables without their lines game by game; readings.json, moves42.tsv and the rest of out/ are
 // lists of his games, so they are not in it (.gitignore) and are made again by the three scripts.
 //
@@ -22,7 +22,7 @@ const ID = n => ORDER[n - 1], anon = l => l.replace(/(?<![\d.])\d{9,12}(?!\d|\.\
 // \u0001 in a line: what follows is a list of games. The full file has it (without the mark), the kept totals- file does not
 const put = (f, lines) => { fs.writeFileSync(path.join(OUT, f), lines.join('\n') + '\n'); console.log('wrote out/' + f + ' (' + lines.length + ' lines)'); };
 const write = (f, lines) => { put(f, lines.map(l => anon(l.replace('\u0001', ''))));
-  if (f === 'summary.txt' || f === 'moves.txt') put('totals-' + f, lines.filter(l => l[0] !== '\u0001').map(l => anon(l.split('\u0001')[0])).concat(['(totals only: the lines game by game are not kept in the public repository)'])); };
+  if (f === 'summary.txt' || f === 'moves.txt') put('totals-' + f, lines.filter(l => l[0] !== '\u0001').map(l => anon(l.split('\u0001')[0])).concat(['(totals only: the lines game by game are not kept in the repository)'])); };
 const pad = (s, n) => String(s).padEnd(n), lpad = (s, n) => String(s).padStart(n);
 const day = w => w ? w.slice(0, 10) + ' ' + w.slice(11, 16) + 'Z' : 'no time';
 const days = (a, b) => (new Date(b) - new Date(a)) / 864e5;

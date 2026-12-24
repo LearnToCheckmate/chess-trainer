@@ -17,7 +17,7 @@
 //
 // STATES:
 //   roadmap            Puzzles tile, fresh store: the Novice card, ▶ Start training, the road (scrolled to top)
-//   roadmap-bottom     the roadmap scrolled to its end: 🧩 Free play, 🌐 Online puzzles, the Unlock code row
+//   roadmap-bottom     the roadmap scrolled to its end: the road's last rank, the Unlock code row
 //   roadmap-rank1      seeded: Novice done (95 solved), Apprentice the active tier
 //   daily3             Home 'Daily 3' card with today's lesson already done (ct_daily3) - it opens the puzzle roadmap
 //   daily3-solved      … then ▶ Start training and a solve (ct_daily3.puz should read 1)
@@ -35,7 +35,7 @@
 //   train-next-before  the Next chevron BEFORE solving (A-10)
 //   train-prev         the Previous puzzle triangle from the tier's first puzzle (train-first): switched off since #554 item 117 (his Q27), so the tap changes nothing
 //   train-back         back to the roadmap from the training puzzle (the corner button 'Back to Roadmap'; '‹ Roadmap' before #550 FMT-A-02)
-//   free-play          🧩 Free play — browse any puzzle (from the roadmap; header 'Free play · ✓ 0')
+//   free-play          Free play, any puzzle (from the roadmap; header 'Free play · ✓ 0')
 //   free-play-next     … then the Next chevron (PZ[1], White to move since PZ24; it was one with Black to move and the board flipped)
 //   long-hint          c0 with 💡 Hint: a hand written hint of two sentences, in the bubble
 //   long-solved        c0 solved with Qd8#: the 150-char verdict in the one-line box
@@ -55,6 +55,9 @@ const PACK=(()=>{try{const L=require('fs').readFileSync(process.env.CT_SRC||requ
 const place=(id)=>{const i=PACK.PZ.findIndex(p=>p.id===id),t=PACK.PZ_TIERS.findIndex(x=>i>=x.start&&i<x.end);return t<0?null:{i,t,n:i-PACK.PZ_TIERS[t].start+1,of:PACK.PZ_TIERS[t].count,p:PACK.PZ[i]};};
 // batch 18 PZ12 (his question 254 A): the Rank up card's way to go on where he is - 'Stay in Novice' (the tier he is training in, or free play), Continue on the top rank and on an older bundle
 const RANK_STAY=/^(Stay in (Novice|Apprentice|Student|Adept|Skilled|Expert|Master|Grandmaster|free play)|Continue)$/;
+// batch 18 PZ25 (his yes to question 312, 24 Dec 2026): the small tiles under Start training are three - 'Free play', 'Online' and '3 minutes' - and the two older ones gave up their pictures and
+// their longer words. The test's own names for them (a button's innerText, or its bare text, where the two lines run together)
+const FREE=/^Free play/,ONLINE=/^Online/;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 // the puzzle store: seed / clear and reload so the app reads it on mount. Every state calls fresh() first.
@@ -165,7 +168,7 @@ S['first-fail']=async(b)=>{await S['train-first'](b);await b.move('b6','b7',0);a
 S['first-hint']=async(b)=>{await S['train-first'](b);await tapBtn(b,/^(💡 Hint|Hint)$/,600);};
 S['train-prev']=async(b)=>{await S['train-first'](b);await tapAria(b,'Previous puzzle',600);};
 S['train-back']=async(b)=>{await S['train'](b);await tapAria(b,'Back to Journey',600).catch(()=>tapAria(b,'Back to Roadmap',600)).catch(()=>tapBtn(b,/^‹ Roadmap$/,600));await scrollTo(b,'top');};   // #550 FMT-A-02: the back is the 44x44 corner button, its words in its accessible name (the old '‹ Roadmap' text kept as the fallback for an older bundle)
-S['free-play']=async(b)=>{await S['roadmap'](b);await tapBtn(b,/^🧩 Free play/,800);};
+S['free-play']=async(b)=>{await S['roadmap'](b);await tapBtn(b,FREE,800);};
 S['free-play-next']=async(b)=>{await S['free-play'](b);await tapAria(b,'Next puzzle',600);};
 // c0 through the Novice node with 95 solved and the two that stand before it
 // the Novice node reads '✓ Novice' once the tier's 10 are solved (rank 1), '🌱 Novice n/10' before that
@@ -185,5 +188,5 @@ S['rankup']=async(b)=>{await seedSolved(b,FIRST9);await startTraining(b);await t
 S['rankup-continue']=async(b)=>{await S['rankup'](b);await tapBtn(b,RANK_STAY,700);};
 S['a06']=async(b)=>{await S['train-hint'](b);await b.settle(1200);};   // #550 jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card: was b.card('A-06',7000) - the first puzzle with its hint up, now by the player's route (Puzzles -> Start training -> 💡 Hint), as gate 12 has entered it since #549
 
-module.exports={states:S,RANK_STAY,fresh,seedSolved,setStore,tapBtn,tapAria,msg,said,crosses,saidEnd,sayClose,waitMsg,sig,scrollBox,scrollTo,btnRects,startTraining,toPz,isUp,tenth,place,PACK,FIRST95,FIRST9,PZKEY,PZUKEY,
-  notes:'Home -> Puzzles tile opens the roadmap (pzView roadmap): the Novice card with ▶ Start training, the road with one 96px node per tier (only unlocked nodes are enabled), then 🧩 Free play, 🌐 Online puzzles and the Unlock code row below the fold. Start training / a node / Free play open the browse view (data-ct pz-top: the header row "‹ Roadmap | n / 890 · rating | tier · ✓ solved", the goal card, a one-line verdict box on phones; the board; pz-bottom: ‹ | 💡 Hint | 👁 Show | ↺ Reset | › on one row, ‹ | Next › once solved). A hint replaces the header row (pz-hint-head, 3-line clamp) instead of the verdict box. Moves are piece-tap then target-tap. Progress persists in localStorage chesstrainer.progress.v1 ({solved:{id:1},streak,best,xp,...}) - every state clears or seeds it and reloads first.'};
+module.exports={states:S,RANK_STAY,FREE,ONLINE,fresh,seedSolved,setStore,tapBtn,tapAria,msg,said,crosses,saidEnd,sayClose,waitMsg,sig,scrollBox,scrollTo,btnRects,startTraining,toPz,isUp,tenth,place,PACK,FIRST95,FIRST9,PZKEY,PZUKEY,
+  notes:'Home -> Puzzles tile opens the roadmap (pzView roadmap): the Novice card with ▶ Start training, the road with one 96px node per tier (only unlocked nodes are enabled), with Free play, Online and 3 minutes under Start training (PZ25) and the Unlock code row below the fold. Start training / a node / Free play open the browse view (data-ct pz-top: the header row "‹ Roadmap | n / 890 · rating | tier · ✓ solved", the goal card, a one-line verdict box on phones; the board; pz-bottom: ‹ | 💡 Hint | 👁 Show | ↺ Reset | › on one row, ‹ | Next › once solved). A hint replaces the header row (pz-hint-head, 3-line clamp) instead of the verdict box. Moves are piece-tap then target-tap. Progress persists in localStorage chesstrainer.progress.v1 ({solved:{id:1},streak,best,xp,...}) - every state clears or seeds it and reloads first.'};

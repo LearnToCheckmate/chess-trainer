@@ -1,0 +1,18 @@
+{
+ "what": "SC5 (batch 18, B18): FIVE REAL PICTURES OF DRAWN BOARDS, beside the pictures made here: two boards of chess programs, a picture from television and two photos of a screen. No picture is in the repository, only where each comes from, the board's corners in it (as this app's own finder set them on a copy no longer than 1280; looked at) and what stands on it (as the picture shows it, '.' nothing, '?' nobody can tell). They were never trained on. measure.js counts them on a line of its own (figures.json, real): five pictures prove no percentage.",
+ "source": {
+  "repository": "https://github.com/maciejczyzewski/neural-chessboard",
+  "commit": "b4a8906059fd61f1962828602cc7253a9881cd7a",
+  "folder": "test/in",
+  "license": "MIT",
+  "holder": "Maciej A. Czyzewski and other contributors"
+ },
+ "truth": "read by eye on 24 Dec 2026",
+ "pictures": [
+  {"name": "15", "file": "15.jpg", "kind": "shot", "w": 479, "h": 395, "corners": [[49.8, 18.1], [402.6, 18.3], [402.4, 370.3], [49.8, 369.9]], "truth": ".....r../ppp....P/...kb.R./...pb.../......../..PB..../P......P/....R.K."},
+  {"name": "18", "file": "18.jpg", "kind": "shot", "w": 714, "h": 720, "corners": [[20.0, 22.1], [696.3, 22.2], [696.9, 699.7], [18.7, 699.0]], "truth": "r..qk..r/ppp..ppp/..np..../..b.p..n/..B.P.../P......P/.PPPQPP./RNB..RK."},
+  {"name": "20", "file": "20.jpg", "kind": "shot", "w": 1280, "h": 720, "corners": [[836.5, 100.8], [1279.4, 99.8], [1279.7, 543.7], [836.7, 543.2]], "truth": "rnb.kb.r/pp...pp./....pn.p/..P...../....p..B/......../qPPNQPPP/..KR.BNR"},
+  {"name": "cc1", "file": "cc1.jpg", "kind": "photo", "w": 1280, "h": 1043, "corners": [[70.1, 173.5], [677.3, 182.6], [660.5, 751.4], [68.2, 788.2]], "truth": "r.bqr.k./ppp..p.p/..npnbp./...N..../..P.PPP./....B???/P.N.B???/.R.Q.R.K"},
+  {"name": "cc2", "file": "cc2.jpg", "kind": "photo", "w": 1152, "h": 644, "corners": [[374.9, 41.0], [662.8, 41.9], [657.6, 319.0], [382.6, 326.8]], "truth": "r..q.r../......kp/p....bp./.p...b../..pn.P../P..P..../..B...PP/.RBQNRK."}
+ ]
+}

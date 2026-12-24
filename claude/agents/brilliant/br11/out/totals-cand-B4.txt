@@ -27,4 +27,4 @@ S1q+R1s | 32,8 / 32,8 | Reg6+ YY | Qxa2 YY | 24...Qc1+ nn
 S1+R1+R3  all three | 29,4 / 29,4 | Reg6+ YY | Qxa2 YY | 24...Qc1+ nn
 S1q+R1+F-0.7 | 32,3 / 32,3 | Reg6+ YY | Qxa2 YY | 24...Qc1+ nn
 S1q+R1+M5 | 32,3 / 32,3 | Reg6+ YY | Qxa2 YY | 24...Qc1+ nn
-# the totals only: the moves behind each count are not kept in the public repository, because they name his games
+# the totals only: the moves behind each count are not kept in the repository, because they name his games

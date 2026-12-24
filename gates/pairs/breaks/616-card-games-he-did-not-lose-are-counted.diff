@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7416,7 +7416,7 @@
+    times, read, took and left: the middle value of both over the games read, each: the time control when they all have one, fast: how many of the moves were made too fast}. fastList: those, the newest
+    first and each position once, in the shape the practice needs. */
+ const fastRow=(x)=>!!x&&fastIs({init:x[9],took:[x[2]],after:[x[4]]},0,x[1]);
+-function fastTally(rows,X,may){const A=[],o={of:0,read:0};for(const r of rows||[]){if(!r||r.res!=='loss'||X[r.k]===0||(!X[r.k]&&!may(r)))continue;o.of++;if(X[r.k])A.push(X[r.k]);}
++function fastTally(rows,X,may){const A=[],o={of:0,read:0};for(const r of rows||[]){if(!r||X[r.k]===0||(!X[r.k]&&!may(r)))continue;o.of++;if(X[r.k])A.push(X[r.k]);}
+   o.read=A.length;o.took=spotMid(A.map(x=>x[2]));o.left=spotMid(A.map(x=>x[3]));o.each=A.length&&A.every(x=>x[9]===A[0][9]&&x[10]===A[0][10])?[A[0][9],A[0][10]]:null;o.fast=A.filter(fastRow).length;return o;}
+ function fastList(rows,X){const seen=new Set();return awayNew(rows).filter(r=>r.res==='loss'&&fastRow(X[r.k])&&X[r.k][5]&&!seen.has(X[r.k][8])&&seen.add(X[r.k][8])).map(r=>{const [ply,,took,left,,uci,cp,san,fen,,,last]=X[r.k];return {gid:r.k,date:r.at,side:r.side,ply,took,left,uci,cp,san,fen,last};});}
+ /* THE CARD'S WORDS. 'reading' keeps its place while under FAST_MIN of the games are read, so that nothing under it moves when it comes. About so long:

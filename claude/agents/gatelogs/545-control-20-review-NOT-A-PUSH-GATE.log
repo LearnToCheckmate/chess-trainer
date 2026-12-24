@@ -172,7 +172,7 @@ Great
 ▶ why
 23/33]
 PASS kunal: TC-R03 two account chips render  [Imported
-jsmiller1112
+jfiddler1112
 1
 ×
 kunal2023
@@ -181,9 +181,9 @@ kunal2023
 PASS kunal: TC-R03 a stored game names its opponent in the list
 PASS kunal: TC-R03 both accounts survive a reload
 PASS kunal: TC-R03 zero app errors  [[]]
-PASS TC-R04 a stored game with wr="win" reads WON (seeding ct_ccuser is what makes the verdict appear at all)  [WON vs mr_dhanzzxnsx]
-PASS TC-R04 a stored game with wr="lose" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs mr_dhanzzxnsx]
-PASS TC-R04 a stored game with wr="loss" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs mr_dhanzzxnsx]
-PASS TC-R04 a stored game with wr="agreed" reads DRAW (seeding ct_ccuser is what makes the verdict appear at all)  [DRAW vs mr_dhanzzxnsx]
+PASS TC-R04 a stored game with wr="win" reads WON (seeding ct_ccuser is what makes the verdict appear at all)  [WON vs sandycoldmoss]
+PASS TC-R04 a stored game with wr="lose" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs sandycoldmoss]
+PASS TC-R04 a stored game with wr="loss" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs sandycoldmoss]
+PASS TC-R04 a stored game with wr="agreed" reads DRAW (seeding ct_ccuser is what makes the verdict appear at all)  [DRAW vs sandycoldmoss]
      inputs observed (3 repository files read through fs or require): gates/fonts.conf gates/lib.js gates/regress/20-review.js
 REVIEW: 154 pass, 6 fail

@@ -5,7 +5,7 @@
 //
 // WHY [#554 items 76 and 78]:
 //  76, jobs/review-a-second-white-king-drawn-that-is-not-in-the-game-2026-12-01 - his two screenshots of 27 Nov, ply 78 of his game with
-//      kvigchess: a second white king on d2. The cause: the best line's playback (Best, why, a missed brilliant) slides each move with the board's
+//      green_fox: a second white king on d2. The cause: the best line's playback (Best, why, a missed brilliant) slides each move with the board's
 //      one glide piece and clears it 470ms later only if its token still holds; a ply change bumped the token and left the glide piece painted on
 //      the new ply's board. Reproduced on the Opera Game: 6...Nf6, Best, Next 1.2s later -> a second white queen on b3 over 7.Qb3 (29 pieces
 //      painted, 28 in the position). His game is not in the repo; the route and the leftover are the same.

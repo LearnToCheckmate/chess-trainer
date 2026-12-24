@@ -9,6 +9,7 @@
 // the handler is called directly) and fetch replaced by a stand-in that returns a Gemini-shaped reply and records the request. No network,
 // no key, no emulator. KNOW ITS LIMIT: this proves the function's own logic and its request; whether the vision model reads a real board
 // is his phone check after the deploy.
+// SINCE BATCH 18 SC5 NOTHING CALLS IT: the phone reads a photo itself (gate 580). The function and this gate go together, the day he deletes the deployed one.
 // CONTROL-RECORD: ee833ef 2026-11-12 total=9 red=1 scope=env:CT_FN_SRC=spec-prompt how=#550 item (32): functions/index.js with the spec's own prompt (refuses an unknown orientation) - TC-R202d red alone
 // CONTROL-RECORD: ee833ef 2026-11-12 total=1 red=1 scope=env:CT_FN_SRC=pre-scanboard how=#550 item (32): functions/index.js before scanBoard - the precondition red, nothing else runs
 // CONTROL-RECORD: a78020c 2026-11-19 total=18 red=1 scope=pairs:functions-run-on-node-22-because-node-20-was-retired-2026-11-16 how=batch 13: functions/package.json with engines.node "20", and again with engines removed - TC-R202h red alone in each
@@ -61,10 +62,11 @@ L.run(async()=>{
    L.say(gc.responseMimeType==='application/json'&&!!gc.responseSchema,'TC-R202f and keeps the JSON reply and its schema',{mime:gc.responseMimeType,schema:!!gc.responseSchema});
    const src=require('fs').readFileSync(SRC,'utf8');const tm=/const GEMINI_TIMEOUT_MS = (\d+)/.exec(src);const ts=m.scanBoard.opts&&m.scanBoard.opts.timeoutSeconds;
    L.say(!!tm&&+tm[1]===120000&&ts===150&&+tm[1]+20000<=ts*1000,'TC-R202f the model gets two minutes (his ask of 27 Nov, #554; 50 s at #551), with 30 s of the function\'s own 150 left for the validation after it ('+(tm&&tm[1])+'ms, timeoutSeconds '+ts+')',{tm:tm&&tm[1],ts});
-   // TC-R202i [#554]: the APP's call waits longer than the function may run, so the app never gives up on a read the server is still
-   // making (Firebase's httpsCallable default is 70 s, under the new 150): index.html's own option, read from the file the app loads.
-   const ih=require('fs').readFileSync(require('path').join(__dirname,'..','..','index.html'),'utf8');const ct=/httpsCallable\(fns,'scanBoard',\{timeout:(\d+)\}\)/.exec(ih);
-   L.say(!!ct&&+ct[1]>=ts*1000+5000,'TC-R202i the app\'s scanBoard call waits '+(ct?ct[1]+' ms':'Firebase\'s default 70 s (no timeout option)')+', longer than the function\'s '+ts+' s',{appTimeout:ct&&+ct[1],ts});}
+   // TC-R202i [RE-KEYED batch 18 SC5]: since #554 this line asked that the APP's call wait longer than the function may run. The app reads a photo on
+   // the phone now and calls nothing; the function stays in this folder until Kunal deletes the deployed one (functions/README.md). So what is asked
+   // is that the app holds no call to it: a call nobody wants would send photos again.
+   const ROOT=require('path').join(__dirname,'..','..');const held=['index.html','chess.jsx'].filter(f=>/_scanBoard|httpsCallable\([^)]*scanBoard|CTCloud\.scanBoard/.test(require('fs').readFileSync(require('path').join(ROOT,f),'utf8')));
+   L.say(held.length===0,'TC-R202i neither index.html nor chess.jsx calls scanBoard any more: a photo is read on the phone (still calling it: '+(held.join(', ')||'none')+')',held);}
   // TC-R202i [#554]: a read cut off at GEMINI_TIMEOUT_MS fails as deadline-exceeded with a sentence the app shows as written (it shows the
   // server's own sentence since #554), not as the reader 'not answering'
   {global.fetch=async(u,init)=>{const e=new Error('This operation was aborted');e.name='AbortError';throw e;};const a=await call(IMG);

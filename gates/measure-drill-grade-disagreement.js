@@ -12,7 +12,7 @@
 //      capture rule of chess.jsx's importGame, reproduced from the same fields. Each line carries the card's FEN, the stored
 //      move (uci + SAN), the move played, _S (the card's m.label), the review row's display label (cls.label) and which
 //      engine graded the ply (sf when the entry carries altSan, the Stockfish path's field; fallback otherwise).
-//      key.pgn is the tracker's docs/chesscom-reviewed-games-kunal2023-since-2026-09-01 field pgn. Never fetch chess.com.
+//      key.pgn is the tracker's docs/chesscom-reviewed-games-<his account>-since-2026-09-01 field pgn. Never fetch chess.com.
 //      Re-running resumes (games already in cards.jsonl are skipped).
 //   2. grade    node gates/measure-drill-grade-disagreement.js grade <cards.jsonl> [depth]
 //      Grades each card's PLAYED move with the shipped gradeDrillMove (gates/engine-extract.js reads chess.jsx; its md5 is

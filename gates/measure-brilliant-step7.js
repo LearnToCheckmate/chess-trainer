@@ -18,8 +18,8 @@
 // this seat could find, and the two readings tried of 'a piece left hanging one move after it was attacked' (clause C's hangAge > 1, and
 // hangAge 1 refused) gave 30 and 9, and 28 and 4, not the question's 30 and 3 - so B is reported from the question's own list of moves,
 // each read against step 7 here.
-// Corpora: his 196 games (docs/chesscom-reviewed-games-kunal2023-since-2026-09-01, one <game id>.pgn per game in a directory) with the 42
-// saved chess.com reviews (docs/chesscom-saved-reviews-kunal2023-2026-11-10), graded as gates/measure-brilliant-one-rule.js --rule3 grades
+// Corpora: his 196 games (docs/chesscom-reviewed-games-<his account>-since-2026-09-01, one <game id>.pgn per game in a directory) with the 42
+// saved chess.com reviews (docs/chesscom-saved-reviews-<his account>-2026-11-10), graded as gates/measure-brilliant-one-rule.js --rule3 grades
 // them (the SHIPPED brilliantGate, rule 3, with the review's own inputs); and the 28 famous games (gates/fixtures/brilliancy-classics-games
 // .json) graded by sfGradePly on their kept numbers (gates/fixtures/brilliancy-classics-engine.json).
 // ENGINE: the app's stockfish-18-lite-single in node, MultiPV 2, Hash 16, go depth 16 (the depth the 117 numbers were measured at), one

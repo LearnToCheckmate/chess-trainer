@@ -50,6 +50,9 @@ Measured in Node in this container on 24 Dec 2026 (four cores, the one-minute lo
 Not measured on his phone. The engine is one worker of its own, not the page's thread, and the same build of it as here. A second visit asks it for nothing: over a store with everything read the page made no search (seen in the
 no-browser tool; gate 606 holds it as TC-DR15w).
 
+**The card Moves made too fast (DR20)** asks for the move that cost each lost game most. It is read right behind the end of that game with the same asker, so what the engine has said is not asked for again: 21 more positions
+at the light depth and 1 or 2 at depth 16, about one second more for a lost game that has clock times, nothing for any other game. Read by itself it would be 40 and 2.
+
 Over the 40 games of the repository the light search alone missed three of the games that their stored reviews count; with the second look near a line it counts the same games.
 
 What is kept of a game is 26 letters where nothing happened and under 200 where a win got away, 58 in the middle, beside the readings of the trouble spots on the phone (`ct_spots`, field `w`): about 20,000 letters for 200

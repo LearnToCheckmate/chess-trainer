@@ -28,7 +28,7 @@
 const L=require('../lib');
 const DAILY={game:{pgn:'1. e4 e5 2. Nf3 Nc6 3. Bb5'},puzzle:{id:'ctgate312',initialPly:5,solution:['a7a6','b5a4'],rating:1500,themes:['mix']}};
 const MSG=/Couldn.t reach Lichess|You are offline/;const r1=(v)=>Math.round(v*10)/10;
-async function openOnline(b){await b.tile('Puzzles');await b.settle(1000);const ob=b.page.locator('button',{hasText:/^🌐 Online puzzles/}).last();await ob.scrollIntoViewIfNeeded();await ob.click();await b.settle(2600);}
+async function openOnline(b){await b.tile('Puzzles');await b.settle(1000);const ob=b.page.locator('button',{hasText:/^Online/ /* PZ25 (batch 18): the tile's word; it was the globe and Online puzzles */}).last();await ob.scrollIntoViewIfNeeded();await ob.click();await b.settle(2600);}
 const read=(b,src)=>b.page.evaluate((src)=>{const re=new RegExp(src);const R=e=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1),b:+q.bottom.toFixed(1)};};
   const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>0&&q.height>0))return false;for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x);if(s.visibility==='hidden'||s.display==='none'||+s.opacity===0)return false;}return true;};
   const grids=[...document.querySelectorAll('div')].filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&vis(d))   /* the inline style: computed style resolves repeat() to pixels */.sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width);
