@@ -7215,6 +7215,51 @@ function awayTally(rows,W){const o={n:0,w:0,d:0,l:0,clock:0,them:{n:0,w:0},of:0,
 const awayList=(rows,W)=>awayNew(rows).filter(r=>r.res!=='win'&&W[r.k]&&W[r.k].h&&W[r.k].h.length>1).map(r=>{const [c,how,ply,lead,after,best,played,fen]=W[r.k].h;return {gid:r.k,date:r.at,side:r.side,from:c,ply,fen:spotFen(fen),played,how,lead:lead/100,after:how==='clock'?null:after/100,best:best||null,res:awayRes(r)};});
 function endTally(rows,W){const o={n:0,w:0,d:0,l:0,all:0,of:0,read:0};for(const r of rows||[]){if(!r)continue;o.of++;const x=W[r.k];if(!x)continue;o.read++;if(!x.e)continue;o.all++;if(x.e.length<4)continue;o.n++;if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}return o;}
 const endList=(rows,W)=>awayNew(rows).filter(r=>W[r.k]&&W[r.k].e&&W[r.k].e.length>3).map(r=>{const [ply,cp,fen,slips]=W[r.k].e;return {gid:r.k,date:r.at,side:r.side,ply,fen:spotFen(fen),lead:spotHis(cp,r.side)/100,res:awayRes(r),slips:slips.map(([i,san,best,was,is,f])=>({ply:i,san,best:best||null,lead:was/100,after:is/100,fen:spotFen(f)}))};});
+/* batch 18 DR16 (jobs/a-win-that-got-away-is-won-again-to-the-end-2026-12-24; US-R424; the second and third screen of the picture on question 308, his yes of 11:37am ET on 24 Dec 2026), and with it
+   the practice of DR19 (jobs/level-endings-are-played-again-2026-12-24; US-R426; question 317): A WIN THAT GOT AWAY, AND AN ENDING THAT SLIPPED, IS PLAYED AGAIN AGAINST THE APP, TO THE END. Pure from
+   here to awayDoor: no store, no screen, no engine. kind is 'wins' (an entry of awayList: the position before the slip, he to move) or 'endings' (one of endList: the ending's first position).
+   A TRY is two lists side by side: P, the positions from the start on, and S, his lead at each of them in hundredths of a pawn (null where nothing has looked). ONE SEARCH A MOVE: the engine looks at
+   the board after a move of his, and that one look says what the app answers and how he stands, so the position after the answer has the same number.
+   tryEnd says how a try stands: null, it goes on; else {k, by}
+     won    mate; a queen more with nothing to fear (more queens than they have, and TRY_SAFE ahead with it); or TRY_SAFE ahead for TRY_RUN half-moves in a row
+     held   an ending only: a draw by the rules, or still within TRY_LEVEL of even once he has played TRY_HOLD moves
+     lost   mated; a win whose lead is under TRY_GONE; an ending where he is TRY_LOST or more behind
+     drawn  a win only, and not won: stalemate, the same position a third time, too few pieces, a blocked position nobody can win, fifty moves without a capture or a pawn move
+   tryFault is the move that did it, as its place in P: the one of his moves in this try that cost him most of his winning chances, of two alike the later; of a draw it is his last. Try again starts
+   one move before it (tryBack). */
+const TRY_SET=10;       // wins in one practice; the endings are practiced all of them
+const TRY_GONE=100;     // under a pawn ahead the win is gone
+const TRY_SAFE=600;     // six pawns ahead is safe,
+const TRY_RUN=6;        // when it stays so for six half-moves
+const TRY_LOST=300;     // three pawns behind, an ending is lost again,
+const TRY_LEVEL=100;    // and within a pawn it is still held
+const TRY_HOLD=30;      // after thirty more moves of his
+const tryKey=(f)=>String(f).split(' ').slice(0,4).join(' ');
+function tryDraw(P){const g=P[P.length-1];if(getStatus(g)==='stalemate')return 'stalemate';if(insufficientMaterial(g.board))return 'material';if(deadPosition(g))return 'dead';
+  const k=repKey(g);if(P.filter(x=>repKey(x)===k).length>=3)return 'repetition';let quiet=0;for(let i=(g.history||[]).length-1;i>=0;i--){const s=String(g.history[i].san||'');if(/x/.test(s)||/^[a-h]/.test(s))break;quiet++;}return quiet>=100?'fifty':'';}
+const tryQueens=(g,c)=>g.board.reduce((n,row)=>n+row.filter(p=>p&&p.t==='q'&&p.c===c).length,0);
+function tryEnd(P,S,side,kind){const n=P.length,g=P[n-1],s=S[n-1],win=kind!=='endings';if(n<2)return null;if(getStatus(g)==='checkmate')return g.turn===side?{k:'lost',by:'mated'}:{k:'won',by:'mate'};
+  const d=tryDraw(P);if(d)return {k:win?'drawn':'held',by:d};if(typeof s!=='number')return null;
+  if(win?s<TRY_GONE:s<=-TRY_LOST)return {k:'lost',by:'lead'};
+  if(s>=TRY_SAFE&&tryQueens(g,side)>tryQueens(g,opp(side)))return {k:'won',by:'queen'};
+  if(n>TRY_RUN&&S.slice(-TRY_RUN).every(x=>typeof x==='number'&&x>=TRY_SAFE))return {k:'won',by:'safe'};
+  if(!win&&g.turn===side&&Math.abs(s)<=TRY_LEVEL&&P.filter((x,i)=>i>0&&x.turn!==side).length>=TRY_HOLD)return {k:'held',by:'moves'};
+  return null;}
+function tryFault(P,S,side,end){let at=-1,most=-Infinity;for(let i=1;i<P.length;i++){if(P[i].turn===side)continue;if(end&&end.k!=='lost'){at=i;continue;}
+    const a=S[i-1],b=typeof S[i]==='number'?S[i]:-1000,d=typeof a==='number'?awayCost(a,b):0;if(d>=most){most=d;at=i;}}return at;}
+const tryBack=(P,S,i)=>({P:P.slice(0,i),S:S.slice(0,i)});
+/* WHAT IS PRACTICED TODAY (tryDeal), out of the list, the ten he was dealt (D: {made, cards}, by position) and what he did (w, as a trouble spot's: by position, {t, ok} or {t, again}). The ones whose day has
+   come are asked for alone, as DR14's are. Else the ten go on at the first one that is not done; done: finished since they were dealt. When all of them are, or there are none, the next ten are dealt (new): of the wins
+   the newest that are not won yet, none twice; of the endings all he lost, then all he drew. One that waits for its day is not dealt before it. {k:'none', wait} when nothing is left today.
+   tryMark is what a finished one leaves behind. A win that needed no second try is done with; the others come back once, 3 to 7 days later, by the rule of the mistakes drill (spotMark). An ending held or
+   won comes back once in any case. */
+function tryDeal(list,kind,D,w,now){const by=new Map(),W=w||{},today=dayNo(now),A=(list||[]).filter(e=>e&&e.fen&&(kind!=='endings'||e.res!=='won'));
+  for(const e of kind==='endings'?[...A.filter(e=>e.res==='lost'),...A.filter(e=>e.res!=='lost')]:A){const k=tryKey(e.fen);if(!by.has(k))by.set(k,e);}
+  const st=(k)=>W[k]&&W[k].again?againState(W[k],today):'',all=[...by.keys()],due=all.filter(k=>st(k)==='back'),of=(ks)=>ks.map(k=>by.get(k));if(due.length)return {k:'due',keys:due,cards:of(due),at:0,done:due.map(()=>false)};
+  const did=(k)=>!!D&&!!W[k]&&W[k].t>=D.made,old=D?D.cards.filter(k=>by.has(k)):[];
+  if(old.some(k=>!did(k)))return {k:old.some(did)?'on':'new',keys:old,cards:of(old),at:old.findIndex(k=>!did(k)),done:old.map(did)};
+  const next=all.filter(k=>!W[k]||!(W[k].ok||W[k].again)),ks=kind==='endings'?next:next.slice(0,TRY_SET);return ks.length?{k:'new',deal:true,keys:ks,cards:of(ks),at:0,done:ks.map(()=>false)}:{k:'none',keys:[],cards:[],at:0,done:[],wait:all.filter(k=>st(k)==='wait').length,all:all.length};}
+function tryMark(x,k,now,again,kind){if(kind==='endings'&&!(x&&x.ok)&&!(x&&x.again&&againState(x,dayNo(now))==='back'))again=true;return spotMark(x,k,now,again);}
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
