@@ -2669,6 +2669,8 @@ As a player with an iPad held upright, I see Home, Discover, New game, every lis
 - Discover's four pictures are half as large again, or as large as four of them fit, with even gaps. (TC-LY38h)
 - New game's top row spans the screen, as large as it is everywhere. (TC-LY38i)
 - Puzzles' map fills the width. (TC-LY38k)
+- Openings, Gambits and Endgames are drawn at one size, with their sections shut and open, and opening a section does not change the size of a word. (TC-LY38l)
+- A list that gets its games late is drawn as large as one that had them at once, and once I have touched it its size stays. Back from a list, Discover is as it was. (TC-LY38m, TC-LY38n)
 - On my phone nothing changes. (TC-LY38j)
 ### US-R149 Home is one centred column at every window size
 *Added #550, run-answers build__1794388896663-hold-landing (desktop check, DSK-01/02); Kunal, 12 Nov: "It should continue to look like that ... when I expand the screen ... it looks messy and loses all alignment."*

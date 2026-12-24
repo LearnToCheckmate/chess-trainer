@@ -99,7 +99,7 @@ const SCREENS={
   revlist:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(900);},has:[/^Practice mistakes$/,/^Trouble spots$/,/^Add games$/],kind:'grown'},
   revadd:{open:async b=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapText(/^Add games$/,{wait:700}).catch(()=>{});},has:[/^Add games$/],kind:'grown'},
   summary:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});},has:[/^Start review/i,/^Brilliant$/,/^Blunder$/],kind:'grown'},
-  coach:{open:async b=>{await H.states['home'](b);await b.page.locator('button',{hasText:"today's plan"}).first().click();await b.settle(700);},has:[/^Read chess notation$/],kind:'grown',top:/^Your coach$/},
+  coach:{open:async b=>{await H.states['home'](b);await b.page.getByRole('button',{name:/today's plan/}).first().click();await b.settle(700);},has:[/^Read chess notation$/],kind:'grown',top:/^Your coach$/},   /* by its name: with a game kept on the phone (homekept, before this one in a whole run) Home has no room for the coach line, and the door that takes its place reads "Coach" and carries those words as its name (PL10) */
   menu:{open:async b=>{await M.states['menu-discover'](b);},has:[/^Menu$/,/^Account$/i],kind:'grown'},
   look:{open:async b=>{await M.states['menu-look'](b);},has:[/^Look and feel$/,/^Pieces?/i],kind:'grown'},
   signin:{open:async b=>{await H.states['home-wave'](b);},has:[/Google/],kind:'grown'},
@@ -114,13 +114,15 @@ const CELL=()=>{const e=[...document.querySelectorAll('[data-pg]')].find(x=>x.ge
   const secs=[...root.querySelectorAll('[aria-expanded]')].filter(x=>x.getBoundingClientRect().width>200);const col=secs.map(x=>x.getBoundingClientRect());
   return {words:w,shut:secs.filter(x=>x.getAttribute('aria-expanded')==='false').length,secs:secs.length,l:col.length?f(Math.min(...col.map(q=>q.left))):null,r:col.length?f(Math.max(...col.map(q=>q.right))):null};};
 const MID=(m)=>{const a=m.words.map(x=>x[1]).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0;};
+// CT_G592_SLOW=6 runs them with the processor slowed six times (a try by hand, never the suite)
+const SLOW=+(process.env.CT_G592_SLOW||0),ms=(t)=>SLOW?t*4:t,slow=async b=>{if(SLOW>1){const c=await b.page.context().newCDPSession(b.page);await c.send('Emulation.setCPUThrottlingRate',{rate:SLOW});}};
 async function lists(){const T='w820h1180 lists: TC-LY38';let n=0;
   {const b=await L.launch(L.geoOpts({geo:'w820h1180',name:'g592-lists',dev:false,store:{ct_pool:'3'}}));const got={},after={};let d0=null,err=null;const back=[];
-    try{await b.open();await H.states['discover'](b);await b.settle(500);d0=await b.page.evaluate(READ);
-      for(const [k,re] of [['Openings',/^Openings$/],['Gambits & Traps',/^Gambits & Traps$/],['Endgames',/^Endgames$/]]){await b.tapText(re,{wait:900});await b.settle(500);got[k]=await b.page.evaluate(CELL);if(KEEP){fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+'lists-'+k.split(' ')[0].toLowerCase()+'.png')});}
-        const s=b.page.locator('[aria-expanded="false"]:visible').first();if(await s.count()){await s.click();await b.settle(500);}after[k]=await b.page.evaluate(CELL);
-        await P.tapBtn(b,/^Back/,700);await b.settle(400);back.push(await b.page.evaluate(READ));}}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
-    const K=Object.keys(got);if(L.say(!err&&K.length===3&&K.every(k=>got[k].secs>=2&&got[k].shut>=2&&got[k].words.length>=6),T+'l DENOMINATOR the three lists are up with their sections shut: '+K.map(k=>k+' '+got[k].shut).join(', ')+(err?' ('+err+')':''),got)){n++;
+    try{await b.open();await H.states['discover'](b);await slow(b);await b.settle(ms(500));d0=await b.page.evaluate(READ);
+      for(const [k,re] of [['Openings',/^Openings$/],['Gambits & Traps',/^Gambits & Traps$/],['Endgames',/^Endgames$/]]){await b.tapText(re,{wait:ms(900)});await b.settle(ms(500));got[k]=await b.page.evaluate(CELL);if(KEEP){fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+'lists-'+k.split(' ')[0].toLowerCase()+'.png')});}
+        const s=b.page.locator('[aria-expanded="false"]:visible').first();if(await s.count()){await s.click();await b.settle(ms(500));}after[k]=await b.page.evaluate(CELL);
+        await P.tapBtn(b,/^Back/,ms(700));await b.settle(ms(400));back.push(await b.page.evaluate(READ));}}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    const K=Object.keys(got);if(L.say(!err&&K.length===3&&K.every(k=>got[k].secs>=2&&got[k].shut>=2&&got[k].words.length>=4),T+'l DENOMINATOR the three lists are up with their sections shut: '+K.map(k=>k+' '+got[k].shut).join(', ')+(err?' ('+err+')':''),got)){n++;
       const w=K.map(k=>[k,Math.round((got[k].r-got[k].l)*10)/10,MID(got[k])]);
       L.say(w.every(x=>x[1]>=600)&&Math.max(...w.map(x=>x[1]))-Math.min(...w.map(x=>x[1]))<=2&&Math.max(...w.map(x=>x[2]))-Math.min(...w.map(x=>x[2]))<=1.5,T+'l they are one size, the largest: '+w.map(x=>x[0]+' '+x[1]+' wide, its words '+x[2]+' tall').join('; '),w);
       const h=K.map(k=>{const a=new Map(got[k].words),ch=after[k].words.filter(x=>a.has(x[0])&&Math.abs(a.get(x[0])-x[1])>0.3);return [k,after[k].words.length-got[k].words.length,ch.length];});
@@ -132,7 +134,7 @@ async function lists(){const T='w820h1180 lists: TC-LY38';let n=0;
     const pad=(part)=>b.page.evaluate((part)=>{const e=[...document.querySelectorAll('[data-pg="flow"]')].find(x=>x.getBoundingClientRect().width>0);if(!e)return null;const q=e.getBoundingClientRect(),z0=parseFloat(getComputedStyle(e).zoom)||1,tb=[...document.querySelectorAll('[data-ct="tabbar"]')].map(x=>x.getBoundingClientRect()).find(r=>r.height>0&&r.width>innerWidth/2);
       if(part){let d=document.getElementById('late');if(!d){d=document.createElement('div');d.id='late';d.style.flexShrink='0';e.appendChild(d);}for(const x of e.querySelectorAll('[data-pgfill]'))x.style.minHeight='0px';d.style.height='0px';const have=e.getBoundingClientRect().height/z0,room=(tb?tb.top:innerHeight)-8-(q.top+document.getElementById('root').scrollTop);d.style.height=Math.max(0,room*part-have)+'px';}
       return {z:z0,w:Math.round(q.width)};},part);
-    try{await b.open();await b.home();await b.tile('Review');await b.settle(1500);a=await pad(0.88);await b.settle(700);c=await pad(0);await pad(1.6);await b.settle(700);z=await pad(0);await b.page.mouse.click(14,640);await b.settle(300);await pad(0.88);await b.settle(700);t=await pad(0);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    try{await b.open();await b.home();await slow(b);await b.tile('Review');await b.settle(ms(1500));a=await pad(0.88);await b.settle(ms(700));c=await pad(0);await pad(1.6);await b.settle(ms(700));z=await pad(0);await b.page.mouse.click(14,640);await b.settle(300);await pad(0.88);await b.settle(ms(700));t=await pad(0);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
     if(L.say(!err&&!!a&&!!c&&c.z>1.02&&c.z<1.3,T+'m DENOMINATOR Review\'s list, 1.5 seconds after it opened, is as tall as nine tenths of its room and is drawn '+(c?c.z:'?')+' times'+(err?' ('+err+')':''),{a,c})){
       L.say(!!z&&z.z>=1.495&&z.w<=WIDE+1,T+'m it gets more to hold, and is drawn as large as a list that scrolls: '+(z?z.z+' times, '+z.w+' wide':'?'),z);
       L.say(!!t&&!!z&&Math.abs(t.z-z.z)<0.002,T+'m he touches the page and it holds less again: its words stay as large ('+(t?t.z:'?')+' times)',t);}

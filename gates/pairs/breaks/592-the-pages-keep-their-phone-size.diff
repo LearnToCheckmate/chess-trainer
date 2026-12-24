@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3ca06cc5..00c6f03f 100644
+index 74d4c718..94ef8624 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7904,5 +7904,5 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
-    does not change the size of its words). PadGrow is on the page only while padUp is true, so a phone holds none of it. Gate 592, US-R407.
+@@ -8629,7 +8629,7 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
+    680: the orchestrator's run of 24 Dec 2026). Any other list on the page (Review's games) is fitted, however late what it holds arrives, until he touches it, and then keeps its size while it is open;
+    it was a clock before, 0.6 of a second from its first sight. PadGrow is on the page only while padUp is true, so a phone holds none of it. Gate 592, US-R407.
     ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 -const PG_W=680,PG_Z=1.5,PG_ZG=1.6,PG_COL=Math.floor(PG_W/PG_Z);
 +const PG_W=680,PG_Z=1,PG_ZG=1,PG_COL=Math.floor(PG_W/PG_Z);
  const PAD_PG_CSS=['[data-pgz]{zoom:var(--pgz)!important;max-height:var(--pgmh,none)!important}',
    '[data-pg="sheet"]{width:100%!important;max-width:'+PG_COL+'px!important;align-self:center!important;box-sizing:border-box!important}',
+   '[data-pgs="1"] :is([style*="font-size: 12"],[style*="font-size: 13"],[style*="font-size: clamp("]:is([style*="vw, 12px)"],[style*="vw, 12.5px)"],[style*="vw, 13px)"],[style*="vw, 13.5px)"])){font-size:max(13px,calc(14.1px / var(--pgz,1)))!important}',
