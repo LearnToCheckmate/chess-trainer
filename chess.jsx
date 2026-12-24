@@ -7173,12 +7173,15 @@ const SPOT_LONG=15;        // DR13: with more games than this still to be read, 
      e   the ending: 0 where the game came to none, or [its first half-move, what the engine says there from White's side]; where it is level with two more, the position and his slips: [half-move,
          the move played, the best move, what it was worth to him before and after, the position].
    IT ASKS FOR A THIRD OF THE POSITIONS WHERE NOTHING HAPPENS: of three half-moves in a row one is always a multiple of three, so only where such a one is over the line are its neighbours asked for.
-   Every position after that is asked for only where that side did not win, and in an ending only where it began level and he did not win it. */
+   Every position after that is asked for only where that side did not win, and in an ending only where it began level and he did not win it.
+   NEAR A LINE IT LOOKS TWICE (near): a light search says 2.8 where a review says 3.1. So where a number that decides something - winning (AWAY_LEAD), still winning at the end (AWAY_HOLD), a level start
+   of an ending (END_LEVEL) - is within AWAY_NEAR of its line, the position is asked for once more, deeper (ask's third word), and that number stands. */
 const AWAY_LEAD=300;    // so far ahead, in hundredths of a pawn,
 const AWAY_RUN=3;       // for so many half-moves in a row: that side was winning
 const AWAY_HOLD=200;    // a win slips from a position worth this much or more; with this much left at the end it was still there
 const AWAY_MIN=10;      // the card needs so many such games,
 const AWAY_GONE=3;      // and so many of them that got away
+const AWAY_NEAR=100;    // a light search's number this close to a line is asked for again, deeper
 const END_SIDE=13;      // an ending: no side has more in pieces than this,
 const END_BOTH=20;      // and both together no more than this
 const END_LEVEL=200;    // level: no side so far ahead
@@ -7193,14 +7196,14 @@ const endMen=(g)=>{const n={w:0,b:0};for(const row of g.board)for(const q of row
 const endFrom=(P)=>P.findIndex(g=>{const n=endMen(g);return n.w<=END_SIDE&&n.b<=END_SIDE&&n.w+n.b<=END_BOTH;});
 async function wholeRead(sans,side,res,timed,ask){const R=Array.isArray(sans)?loadSANs(sans):sans/* played out already: the page has that done a few milliseconds at a time */,N=R.plies.length,P=R.positions,got={},he=side==='b'?'b':'w',out={n:N,h:0,o:0,e:0};if(!N||!R.ok)return out;
   const at=async(i)=>{if(got[i])return got[i];const g=P[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i);if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return got[i]=v;};
-  const has=async(i,s)=>spotHis((await at(i)).cp,s),pos=(i)=>toFEN(P[i]).split(' ').slice(0,4).join(' '),best=async(i)=>(await at(i)).best||'',did=(i)=>i<N?cleanSAN(R.plies[i].san):'',own=(s,from)=>{const a=[];for(let i=Math.max(0,from);i<N;i++)if(P[i].turn===s)a.push(i);return a;},left=async(i,s)=>Math.min(await has(i+1,s),i+2<=N?await has(i+2,s):1000);
-  const won=async(s)=>{for(let k=0;k<=N;k+=AWAY_RUN){if(await has(k,s)<AWAY_LEAD)continue;let a=k,b=k;while(a>0&&k-a<AWAY_RUN-1&&await has(a-1,s)>=AWAY_LEAD)a--;while(b<N&&b-a<AWAY_RUN-1&&await has(b+1,s)>=AWAY_LEAD)b++;if(b-a>=AWAY_RUN-1)return a+AWAY_RUN-1;}return -1;};
-  const gone=async(s,c)=>{const z=await has(N,s),row=async(how,i,a,l)=>[c,how,i,a,l,await best(i),did(i),pos(i)];
+  const has=async(i,s)=>spotHis((await at(i)).cp,s),near=async(i,s,line)=>{const v=await at(i);if(!v.deep&&Math.abs(spotHis(v.cp,s)-line)<AWAY_NEAR){const d=await ask(toFEN(P[i]),i,true);if(!d||typeof d.cp!=='number'||!isFinite(d.cp))throw AWAY_STOP;got[i]={cp:d.cp,best:d.best,deep:1};}return has(i,s);},pos=(i)=>toFEN(P[i]).split(' ').slice(0,4).join(' '),best=async(i)=>(await at(i)).best||'',did=(i)=>i<N?cleanSAN(R.plies[i].san):'',own=(s,from)=>{const a=[];for(let i=Math.max(0,from);i<N;i++)if(P[i].turn===s)a.push(i);return a;},left=async(i,s)=>Math.min(await has(i+1,s),i+2<=N?await has(i+2,s):1000);
+  const won=async(s)=>{for(let k=0;k<=N;k+=AWAY_RUN){if(await near(k,s,AWAY_LEAD)<AWAY_LEAD)continue;let a=k,b=k;while(a>0&&k-a<AWAY_RUN-1&&await near(a-1,s,AWAY_LEAD)>=AWAY_LEAD)a--;while(b<N&&b-a<AWAY_RUN-1&&await near(b+1,s,AWAY_LEAD)>=AWAY_LEAD)b++;if(b-a>=AWAY_RUN-1)return a+AWAY_RUN-1;}return -1;};
+  const gone=async(s,c)=>{const z=await near(N,s,AWAY_HOLD),row=async(how,i,a,l)=>[c,how,i,a,l,await best(i),did(i),pos(i)];
     if(z>=AWAY_HOLD){const i=P[N].turn===s?N:N-1;return row(timed&&(res!=='draw'||i===N)?'clock':'end',i,await has(i,s),z);}   // of a draw on time only the side to move ran out of it
     let x=null;for(const i of own(s,c-1)){const a=await has(i,s);if(a<AWAY_HOLD)continue;const l=await left(i,s);if(l<AWAY_HOLD&&(!x||awayCost(a,l)>awayCost(x.a,x.l)))x={i,a,l};}
     return row('slip',x.i,x.a,x.l);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
   try{for(const [k,s] of [['h',he],['o',opp(he)]]){const c=await won(s);if(c>=0)out[k]=res===(k==='h'?'win':'loss')?[c]:await gone(s,c);}
-    const e=endFrom(P);if(e>=0){const v=(await at(e)).cp,S=[];out.e=[e,v];if(Math.abs(v)<END_LEVEL){
+    const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp,S=[];out.e=[e,v];if(Math.abs(v)<END_LEVEL){
       if(res!=='win')for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&a>-AWAY_LEAD&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}
       out.e.push(pos(e),S.sort((x,y)=>awayCost(y[3],y[4])-awayCost(x[3],x[4])).slice(0,2));}}
   }catch(x){if(x===AWAY_STOP)return null;throw x;}
@@ -19205,8 +19208,8 @@ function AppMain(){
   const spotAsker=(g,k,alive,kept)=>{const st=(gameStatsRef.current||{})[k];
     if(st&&st.src!=='est')try{const R=loadSANs(parsePGN(g.pgn)),N=R.plies.length,b=N?evalCacheKey(R.plies,''):'';
       for(let l=REV_DEPTHS.length-1;N&&l>=0;l--){const c=kept()[revCacheKey(b,l)];if(c&&evCacheWhole(c,N,R.positions))return async(f,i)=>({cp:c.evW[i],best:(c.bU&&c.bU[i])||null});}}catch(e){}
-    let first=true;return async(f)=>{const q=f.split(' ').slice(0,4).join(' '),S=spotSeenRef.current;if(S.has(q))return S.get(q);if(!(await ensureAna())||!alive())return null;
-      spotGoRef.current=true;const v=await sfEval1(f,0,SPOT_DEPTH,first,SPOT_NODES);spotGoRef.current=false;first=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
+    let first=true;return async(f,i,deep)=>{const q=f.split(' ').slice(0,4).join(' ')+(deep?'|deep':'')/* DR15: a number near a line, asked for again as deep as a review */,S=spotSeenRef.current;if(S.has(q))return S.get(q);if(!(await ensureAna())||!alive())return null;
+      spotGoRef.current=true;const v=await sfEval1(f,0,deep?SPOT_DEEP:SPOT_DEPTH,first,deep?SPOT_NODES*10:SPOT_NODES);spotGoRef.current=false;first=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
   useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{

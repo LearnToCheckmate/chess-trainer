@@ -25,7 +25,7 @@ const G={
 const S={},R={};for(const k of Object.keys(G)){S[k]=E.pgnSans(G[k]);R[k]=E.loadSANs(S[k]);}
 const fen4=(k,i)=>E.toFEN(R[k].positions[i]).split(' ').slice(0,4).join(' ');
 const line=(k,at)=>{const a=[];let v=0;for(let i=0;i<=R[k].plies.length;i++){if(at[i]!==undefined)v=at[i];a.push(v);}return a;};   // numbers from White's side: the ones named, and between them the last one named
-const read=async(k,side,res,at)=>{const cp=line(k,at),asked=[];const v=await E.wholeRead(S[k],side,res,false,async(f,i)=>{asked.push(i);return {cp:cp[i],best:i<R[k].plies.length?'c'+(i%8+1)+'d'+(i%8+1):null};});return {v,asked};};
+const read=async(k,side,res,at,deeper)=>{const cp=line(k,at),asked=[],dug=[];const v=await E.wholeRead(S[k],side,res,false,async(f,i,deep)=>{(deep?dug:asked).push(i);return {cp:deep&&deeper&&deeper[i]!==undefined?deeper[i]:cp[i],best:i<R[k].plies.length?'c'+(i%8+1)+'d'+(i%8+1):null};});return {v,asked,dug};};   // deeper: what a second look says, by half-move
 const j=(x)=>JSON.stringify(x);
 
 L.run(async()=>{
@@ -43,6 +43,8 @@ L.run(async()=>{
   {const lv=async(cp,side)=>{const x=(await read('rook',side||'w','loss',{26:cp,27:-900})).v.e;return x.length;};
    const a=[await lv(199),await lv(-199),await lv(200),await lv(-200),await lv(0,'b')];
    L.say(a.join()==='4,4,2,2,4','TC-DR19c 1.99 for either side is level, 2.0 is not, and what comes after does not matter (what is kept of each: '+a.join(', ')+' parts, 4 where it is level)',{a});
+   const n=await read('rook','w','loss',{26:190,27:0},{26:215}),m=await read('rook','b','loss',{26:-240,27:0},{26:-180}),f=await read('rook','w','loss',{26:90,27:0});
+   L.say(n.v.e.length===2&&n.dug.join()==='26'&&m.v.e.length===4&&m.dug.join()==='26'&&f.v.e.length===4&&f.dug.length===0,'TC-DR19c within a pawn of 2.0 the start is looked at again, deeper, and that number decides: 1.9 that is 2.15 is not level, 2.4 for Black that is 1.8 is, and 0.9 is not looked at again',{n:n.v.e,m:m.v.e.slice(0,2)});
    const q=(await read('queens','w','loss',{})).v.e;L.say(q===0,'TC-DR19c a game with no ending has nothing: '+j(q),{});}
 
   // ── d: the slips, with White: 26 level; 28 0.3 lost; 30 0.2 to -1.2 (1.4); 32 -1.2 to -1.8 (0.6); 34 -1.0 to -2.6 (1.6); 36 -4.0 to -9.0 (lost already); 41 the other side gives 5.0 back; 44 ten pawns

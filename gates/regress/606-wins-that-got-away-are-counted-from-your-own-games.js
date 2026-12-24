@@ -4,7 +4,7 @@
 // WHY [#557 DR15, batch 18 B22; jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24; his yes of 11:37am ET on 24 Dec 2026 to the picture on question 308]: a card on the page
 // Trouble spots counts the games he was winning and what became of them, sets it beside what the players he met made of theirs, and every number on it opens to the games behind it.
 //
-// WHAT IT READS. The node lines (a to n) read chess.jsx as it stands in this tree (gates/engine-extract.js; the md5 is printed), never a copy of the functions. EVERY GAME AND EVERY NUMBER OF THE ENGINE'S
+// WHAT IT READS. The node lines (a to r) read chess.jsx as it stands in this tree (gates/engine-extract.js; the md5 is printed), never a copy of the functions. EVERY GAME AND EVERY NUMBER OF THE ENGINE'S
 // IS MADE UP HERE, and what a line expects was worked out by hand from them: his own games are not in this repository and no figure over them is.
 //   TC-DR15a DENOMINATOR the made-up games read to their end with the app's own reader.
 //   TC-DR15b winning is three pawns ahead for three half-moves in a row: two are not enough, nor is 2.99; wherever the three stand; a mate counts; at the very end of the game too.
@@ -18,14 +18,26 @@
 //   TC-DR15i the other side is counted the same way in the same games.
 //   TC-DR15j the counts and the hundredths, over twelve made-up games of every kind.
 //   TC-DR15k the list the practice plays: the shape, newest first, the lead and what was left in pawns from his side, the words lost and drawn.
-//   TC-DR15l what the engine is asked: a third of the positions of a game where nothing happens, no position twice, and nothing is kept of a game where it did not answer.
+//   TC-DR15l what the engine is asked: a third of the positions of a game where nothing happens, no position twice, and nothing is kept of a game where it did not answer. Within a pawn of a line it is asked
+//            once more, deeper, and that number decides; further off it is not.
 //   TC-DR15m what is kept goes through the store and comes back; one that is not whole is read again.
 //   TC-DR15n which words of a game's text say that the clock ended it.
 //   TC-DR15o when the card stands: from ten such games with three that got away; under that not; while so many games are still to be read that it can come about, its place is kept.
 //   TC-DR15p its words, and what they say where nothing went on the clock, all of it did, or the players he met had fewer than ten such games.
 //   TC-DR15q every number of the card opens its list, and the list holds just the games the number counts.
 //   TC-DR15r what the list says of a game of each kind, every number from White's side, and the half-move its review opens on.
-const L=require('../lib');const E=require('../engine-extract.js');
+// The page lines (s to y) drive the app in a browser over the made-up player of gates/drive/whole-games.js, whose counts are worked out by hand there:
+//   TC-DR15s the card stands on top of Trouble spots, over the first spot, with its name, both colors, the bar divided as the results are, the count, the clock's share and the line that compares; nothing in
+//            it cut, nothing under 12 points, every button 44 or more, nothing past the edge of the screen.
+//   TC-DR15t a tap opens the games behind it: a number for each that the card names, and under each number just its games; every button 44 or more, nothing cut.
+//   TC-DR15u a game in the list opens on its slip: the review stands on that move, on the move screen; Back leads to its summary, and from there to the list again.
+//   TC-DR15v while his games are still being read the card's place is kept, and nothing under it moves when it comes; the corner says how many have been read.
+//   TC-DR15w each game is read to its end once: with all read no engine is asked for anything; one that is not is read by one engine, and not again on the next visit.
+//   TC-DR15x a review he opens stops the reading, and it goes on when he is back; a player with nine games has no card.
+//   TC-DR15y zero app errors.
+// SIZES: his phone (375x761), 320x568, 375x667, a phone held sideways (812x375 with its real insets) and an iPad upright (820x1180); t to x at his phone.
+// Alone: CT_G606_ONLY=node or page; CT_G606_PARTS=s,t,v,x; CT_G606_GEOS=kunal761,se,w375h667,w812h375,w820h1180. A whole page half is longer than 140 seconds: one part at a time in the short line.
+const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/whole-games.js');
 console.log('606-wins-that-got-away-are-counted-from-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G606_ONLY||'';
 // ── three made-up games. colle: 30 half-moves, nothing traded off; stale: White takes everything and leaves Black no move (a well-known joke game); short: 12 half-moves
@@ -38,7 +50,8 @@ const S={},R={};for(const k of Object.keys(G)){S[k]=E.pgnSans(G[k]);R[k]=E.loadS
 const fen4=(k,i)=>E.toFEN(R[k].positions[i]).split(' ').slice(0,4).join(' ');
 // numbers from White's side: the ones named, and between them the last one named
 const line=(k,at)=>{const a=[];let v=0;for(let i=0;i<=R[k].plies.length;i++){if(at[i]!==undefined)v=at[i];a.push(v);}return a;};
-const read=async(k,side,res,timed,at,o)=>{o=o||{};const cp=line(k,at),asked=[];const v=await E.wholeRead(S[k],side,res,timed,async(f,i)=>{asked.push(i);if(o.stop!==undefined&&asked.length>o.stop)return null;return {cp:cp[i],best:i<R[k].plies.length?'a'+(i%8+1)+'b'+(i%8+1):null};});return {v,asked};};
+// o.deep: what a second, deeper look says, by half-move (left out, the same as the first); asked and dug: the half-moves the two looks were asked for
+const read=async(k,side,res,timed,at,o)=>{o=o||{};const cp=line(k,at),asked=[],dug=[];const v=await E.wholeRead(S[k],side,res,timed,async(f,i,deep)=>{(deep?dug:asked).push(i);if(o.stop!==undefined&&asked.length+dug.length>o.stop)return null;return {cp:deep&&o.deep&&o.deep[i]!==undefined?o.deep[i]:cp[i],best:i<R[k].plies.length?'a'+(i%8+1)+'b'+(i%8+1):null};});return {v,asked,dug};};
 const j=(x)=>JSON.stringify(x);
 
 L.run(async()=>{
@@ -110,6 +123,11 @@ L.run(async()=>{
    L.say(no.v===null,'TC-DR15l the engine stops after six answers: nothing is kept of the game ('+j(no.v)+')',{});
    const z=await E.wholeRead([],'w','win',false,async()=>({cp:0})),half=await E.wholeRead(['e4','e5','Ke5'],'w','win',false,async()=>({cp:900}));L.say(!!z&&z.n===0&&z.h===0&&z.e===0&&!!half&&half.h===0,'TC-DR15l a game with no moves, and one whose moves stop fitting the board, have nothing to count and are not asked for again: '+j(z)+', '+j(half),{});}
 
+  {const n=await read('colle','w','win',false,{12:280},{deep:Object.fromEntries([12,13,14,15].map(i=>[i,310]))}),o=await read('colle','w','win',false,{12:320},{deep:Object.fromEntries(Array.from({length:19},(_,i)=>[12+i,290]))}),far=await read('colle','w','win',false,{12:405}),low=await read('colle','w','draw',false,{12:195}),end=await read('colle','w','loss',true,{12:450,20:160},{deep:{30:220}});
+   L.say(j(n.v.h)==='[14]'&&n.dug.join()==='12,13,14','TC-DR15l a light 2.8 is looked at again, deeper, and where that says 3.1 for three half-moves he was winning: '+j(n.v.h)+', looked at again '+n.dug.join(', ')+', and nothing after that',{dug:n.dug});
+   L.say(o.v.h===0&&o.dug.length>0&&j(far.v.h)==='[14]'&&far.dug.length===0&&low.v.h===0&&low.dug.length===0,'TC-DR15l a light 3.2 that is 2.9 when it is looked at again is none; 4.05 and 1.95 are not looked at again at all ('+o.dug.length+', '+far.dug.length+' and '+low.dug.length+' second looks)',{});
+   L.say(end.v.h[1]==='clock'&&end.v.h[4]===220&&end.dug.includes(30),'TC-DR15l and so at the end: a light 1.6 when his time ran out, 2.2 deeper, is the clock ('+j(end.v.h.slice(0,5))+')',{});}
+
   // ── m: through the store and back
   {const v=(await read('colle','w','loss',false,{12:400,18:380,19:-300})).v,back=JSON.parse(JSON.stringify(v));
    const ok=(x)=>E.wholeKeep(x)===x,bad=[{...back,h:back.h.slice(0,5)},{...back,h:[14,'slept',...back.h.slice(2)]},{...back,o:'0'},{h:0,o:0,e:0},null,{...back,e:[26,10,'x']}];
@@ -139,5 +157,55 @@ L.run(async()=>{
   // ── n: the clock's words
   {const T=(s)=>E.awayTimed('[White "a"]\n[Termination "'+s+'"]\n\n1. e4 e5'),yes=['sam_rivers won on time','Time forfeit','Game drawn by timeout vs insufficient material'],no=['sam_rivers won by resignation','Normal','timeoutking won by checkmate','sam_rivers won - game abandoned','Game drawn by repetition'];
    L.say(yes.every(T)&&!no.some(T)&&E.awayTimed('[CTEnded "You ran out of time"]')&&!E.awayTimed('')&&!E.awayTimed('1. e4 {I had no time, lost on time} e5'),'TC-DR15n the clock ended it: "'+yes.join('", "')+'", "You ran out of time"; and not: "'+no.join('", "')+'", nor what a note between the moves says',{});}
+ }
+ // ═══ THE PAGE, in the app
+ if(ONLY!=='node'){const PARTS=(process.env.CT_G606_PARTS||'s,t,v,x').split(','),PART=(x)=>PARTS.includes(x),SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w375h667:{geo:'w375h667'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'}},GEOS=(process.env.CT_G606_GEOS||Object.keys(SIZES).join(',')).split(',').filter(x=>SIZES[x]);
+  const P=await D.player(E),C=D.COUNT.wins;let b;
+  const launch=async(o,nm,g,init)=>{b=await L.launch(L.geoOpts(Object.assign({},SIZES[g||'kunal761'],{name:'g606-'+nm+'-'+(g||'kunal761'),store:P.store(o)})));await b.page.addInitScript(()=>{const W=window.Worker;window.__go=[];window.Worker=function(u,x){const w=new W(u,x),id=(window.__wn=(window.__wn||0)+1),post=w.postMessage.bind(w);w.postMessage=(m,t)=>{if(/^go\b/.test(String(m)))window.__go.push(id);return t?post(m,t):post(m);};return w;};window.Worker.prototype=W.prototype;});if(init)await b.page.addInitScript(init);await b.open();await b.tile('Review');await b.settle(500);};
+  const openPage=async()=>{await b.page.evaluate(()=>window.__ctSpots());await b.page.locator('[data-ct="spots-of"]').waitFor({state:'visible',timeout:30000});await b.settle(500);},done=async(nm)=>{L.say(b.errs.length===0,'TC-DR15y '+nm+': zero app errors',b.errs.slice(0,3));await b.close();b=null;};
+  const fit=D.fit,fits=(f)=>!f.small.length&&!f.cut.length&&!f.taps.length,kept=(o)=>({...P.store().ct_spots,...o});
+  try{
+   // ── s: the card, at every size, with all his games read
+   if(PART('s'))for(const g of GEOS){await launch({},'card',g);await openPage();const m=await b.page.evaluate(D.READ,['[data-ct="away"]','away']),o=await b.page.evaluate(()=>({first:[...document.querySelectorAll('[data-ct="away"],[data-ct="spot"],[data-ct="ends"]')].map(e=>e.getAttribute('data-ct')),go:(window.__go||[]).length}));await b.shot('557-dr15-card-'+g);
+    L.say(!!m&&m.state==='on'&&o.first[0]==='away'&&o.first.includes('spot')&&m.name==='Wins that got away'&&m.side==='Both colors'&&m.n==='18 games: 10 won, 2 drawn, 6 lost, 2 of them on the clock'&&m.line==='Games where you were three pawns ahead. You win 56 in 100 of them, the players you meet 77.','TC-DR15s '+g+' the card stands over the first spot: "'+(m&&[m.name,m.side,m.n,m.line].join('" "'))+'" (by hand '+C.w+' of '+C.n+' is 55.6, '+C.them.w+' of '+C.them.n+' is 76.9)',{m:m&&{...m,words:undefined},o});
+    const bw=m?m.bar.reduce((a,x)=>a+x[1],0):0;L.say(!!m&&m.bar.map(x=>x[0]).join('')==='wdl'&&[C.w,C.d,C.l].every((v,i)=>Math.abs(m.bar[i][1]-bw*v/C.n)<=2),'TC-DR15s '+g+' the bar is divided as the results are, 10 to 2 to 6',{bar:m&&m.bar});
+    const f=m?fit(m):null;L.say(!!m&&m.words.length>=4&&fits(f)&&m.box.l>=-0.5&&m.box.r<=m.vw+0.5,'TC-DR15s '+g+' nothing in it is cut or under 12 points, its buttons are 44 or more and it stands whole on the screen ('+(m?m.words.length+' pieces of text, '+m.taps.length+' button'+(m.taps.length===1?'':'s'):'')+')',f);
+    L.say(o.go===0,'TC-DR15w '+g+' every game was read before, so this visit asks no engine for anything ('+o.go+' searches)',{});await done('card '+g);}
+   // ── t, u: the lists behind the numbers, and a game that opens on its slip (its review is in the store)
+   if(PART('t')){const rv=D.review(E,'slip');await launch({ct_evalcache:{[rv.key]:rv.entry}},'list');await openPage();await b.tapCt('away-open',500);const m=await b.page.evaluate(D.READ,['[data-ct="whole-games"]','whole']);await b.shot('557-dr15-list-kunal761');
+    const a=await b.page.evaluate(D.LIST),want=[['all','All 18'],['won','Won 10'],['drawn','Drawn 2'],['lost','Lost 6'],['clock','On the clock 2'],['them','Theirs 13']];
+    L.say(JSON.stringify(a.picks.map(x=>x.slice(0,2)))===JSON.stringify(want)&&a.picks[0][2]==='true','TC-DR15t a tap opens the games behind the card, with a button for every number on it: '+a.picks.map(x=>x[1]).join(', '),{picks:a.picks});
+    L.say(/You won 10 of 18 such games, the players you met 10 of their 13\.$/.test(a.say||''),'TC-DR15t over them what winning means here, and both counts whole: "'+a.say+'"',{});
+    const f=m?fit(m):null;L.say(!!m&&m.words.length>40&&fits(f),'TC-DR15t nothing in the list is cut or under 12 points and every button is 44 or more',f);
+    const got={};for(const [k,,] of a.picks){await b.page.locator('[data-ct="whole-pick"][data-k="'+k+'"]').click();await b.settle(450);got[k]=(await b.page.evaluate(D.LIST)).rows;}
+    const by={all:['won','wonB','gave','slip','slipB','clock','half','agreed'],won:['won','wonB','gave'],drawn:['half','agreed'],lost:['slip','slipB','clock'],clock:['clock'],them:['they','gave','slip','half']};
+    L.say(a.picks.length===6&&Object.keys(by).every(k=>got[k]&&got[k].length>0&&got[k].map(r=>r.k).join('|')===P.keys(by[k]).join('|')),'TC-DR15t each button shows just the games its number counts, the newest first: '+Object.keys(got).map(k=>k+' '+got[k].length).join(', '),{});
+    const s=P.find('slip').slice(-1)[0],row=(got.lost||[]).find(r=>r.k===P.key(s)),cl=(got.clock||[])[0];L.say(!!row&&row.at===19&&/^LOST /.test(row.t)&&row.t.includes(s.black)&&/You let it go with 10\.Qe2, from \+3\.8 to -3\.0\./.test(row.t)&&!!cl&&/Your time ran out at \+5\.2\./.test(cl.t),'TC-DR15t a game in it says who, when and what happened: "'+(row&&row.t)+'"; "'+(cl&&cl.t)+'"',{});
+    await b.page.locator('[data-ct="whole-pick"][data-k="lost"]').click();await b.settle(450);await b.page.locator('[data-ct="whole-game"][data-k="'+P.key(s)+'"]').click();await b.page.waitForFunction(()=>!!document.querySelector('[data-ct="rev-compact"]'),null,{timeout:60000}).catch(()=>{});await b.settle(700);
+    const r=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-compact"]');return {ply:c&&+c.getAttribute('data-ply'),of:c&&+c.getAttribute('data-plies'),sum:!!document.querySelector('[data-ct="rev-summary"]'),spots:!!document.querySelector('[data-ct="spots"]')};});
+    L.say(r.ply===19&&r.of===30&&!r.sum&&!r.spots,'TC-DR15u it opens on its slip: the review stands on half-move '+r.ply+' of '+r.of+', 10.Qe2 as it was just played, on the move screen',r);
+    await b.tapCt('rev-back',700);const q1=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-summary"]'));await b.tapCt('rev-summary-back',900);const q2=await b.page.evaluate(()=>({page:!!document.querySelector('[data-ct="spots"]'),list:!!document.querySelector('[data-ct="whole-games"]'),on:(document.querySelector('[data-ct="whole-pick"][aria-pressed="true"]')||{}).textContent}));
+    L.say(q1&&q2.page&&q2.list&&/^Lost 6$/.test((q2.on||'').trim()),'TC-DR15u Back leads to its summary, and from there to the same list again ("'+q2.on+'")',q2);await done('list');}
+   // ── v, w: nine such games are read and one is not: the place is kept, and nothing under it moves when the tenth comes. White mates at move 7 in it, so the app's own engine sees the win
+   if(PART('v')){const w={...P.W};let n=0;for(const x of P.games){const k=P.key(x);if(w[k].h&&++n>9)w[k]={...w[k],h:0};}const lost=P.rows.filter(r=>w[r.k].h&&r.res!=='win').length;
+    const mate='e4 e5 Nf3 d6 Bc4 Bg4 Nc3 h6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#'.split(' '),G={src:'cc',acct:D.ME,pgn:'[White "'+D.ME+'"]\n[Black "Opponent_mated"]\n[Result "1-0"]\n[Termination "'+D.ME+' won by checkmate"]\n\n'+mate.map((m,i)=>(i%2?'':(i/2+1)+'. ')+m).join(' ')+' 1-0',white:D.ME,black:'Opponent_mated',wr:'win',tc:'rapid',date:Date.UTC(2026,8,1)},base=P.store(),K=P.key(G);
+    base.ct_acctgames['cc:'+D.ME].push(G);L.say(lost>=3&&P.rows.filter(r=>w[r.k].h).length===9,'TC-DR15v DENOMINATOR nine such games are read, '+lost+' of them got away, and the tenth is not',{});
+    await launch({ct_acctgames:base.ct_acctgames,ct_spots:kept({g:{...base.ct_spots.g,[K]:{a:0,b:0,m:[]}},w})},'place','kunal761',()=>{window.__at=[];const f=()=>{const a=document.querySelector('[data-ct="away"]'),s=document.querySelector('[data-ct="spot"]');if(a&&s){const k=[a.getAttribute('data-state'),(a.querySelector('[data-ct="away-side"]')||{}).textContent,Math.round(a.getBoundingClientRect().height),Math.round(s.getBoundingClientRect().top)].join('|'),L=window.__at;if(L[L.length-1]!==k)L.push(k);}requestAnimationFrame(f);};requestAnimationFrame(f);});
+    await openPage();await b.page.waitForFunction(()=>{const a=document.querySelector('[data-ct="away"]');return !!a&&a.getAttribute('data-state')==='on'&&/Both colors/.test(a.textContent);},null,{timeout:60000}).catch(()=>{});await b.settle(500);
+    const at=(await b.page.evaluate(()=>window.__at)).map(x=>x.split('|')),m=await b.page.evaluate(D.READ,['[data-ct="away"]','away']),st=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_spots')).w),go=await b.page.evaluate(()=>window.__go.slice());
+    L.say(at.length>=2&&at[0][0]==='reading'&&/^44 of 45 read$/.test(at[0][1])&&at[at.length-1][0]==='on'&&/^10 games: /.test((m&&m.n)||''),'TC-DR15v the card\'s place is there from the start and says "'+(at[0]&&at[0][1])+'", and the tenth makes the card: "'+(m&&m.n)+'"',{at});
+    L.say(at.length>=2&&new Set(at.map(x=>x[2]+' '+x[3])).size===1,'TC-DR15v the card is as tall before as after ('+at.map(x=>x[2]).join(', ')+') and the spot under it stands where it stood ('+at.map(x=>x[3]).join(', ')+')',{});
+    L.say(!!st[K]&&st[K].n===13&&Array.isArray(st[K].h)&&st[K].h.length===1&&go.length>=3&&new Set(go).size===1,'TC-DR15w the one that was not read is read by one engine, in '+go.length+' searches, and kept as a win: '+JSON.stringify(st[K]),{});
+    await b.open();await b.tile('Review');await b.settle(500);await openPage();await b.settle(2500);const again=await b.page.evaluate(()=>({go:(window.__go||[]).length,st:document.querySelector('[data-ct="away"]')&&document.querySelector('[data-ct="away"]').getAttribute('data-state')}));L.say(again.go===0&&again.st==='on','TC-DR15w the next visit asks for none of it again ('+again.go+' searches)',again);await done('place');}
+   // ── x: a review stops the reading; nine games make no card
+   if(PART('x')){const rv=D.review(E,'quiet'),q=P.find('quiet').slice(-1)[0],N=()=>b.page.evaluate(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_spots')).w).length;}catch(e){return -1;}});
+    await launch({ct_spots:kept({w:{}}),ct_evalcache:{[rv.key]:rv.entry}},'stop');await openPage();await b.page.waitForFunction(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_spots')).w).length>=4;}catch(e){return false;}},null,{timeout:60000}).catch(()=>{});
+    await b.tapCt('spots-back',400);await b.page.locator('[data-ct="game-row"]').filter({hasText:q.white}).first().click();await b.settle(400);const sum=await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:60000}).then(()=>true,()=>false);
+    const n0=await N();await b.settle(4000);const n1=await N();L.say(sum&&n0>=4&&n0<P.games.length&&n1===n0,'TC-DR15x a review he opens stops the reading: '+n0+' of '+P.games.length+' games were read when it came up, and '+n1+' four seconds later',{});
+    await b.tapCt('rev-summary-back',700);await openPage();await b.page.waitForFunction((n)=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_spots')).w).length>n;}catch(e){return false;}},n1,{timeout:60000}).catch(()=>{});const n2=await N();L.say(n2>n1,'TC-DR15x back on the page it goes on ('+n2+')',{});await done('stop');
+    const few=['won','slip','slipB'].flatMap(k=>P.find(k)),w9=Object.fromEntries(few.map(x=>[P.key(x),P.W[P.key(x)]]));L.say(few.length===9&&few.every(x=>w9[P.key(x)].h),'TC-DR15x DENOMINATOR nine games, he was three pawns ahead in all of them, four got away',{});
+    await launch({ct_acctgames:{['cc:'+D.ME]:few.map(({kind,...x})=>x)},ct_spots:kept({g:{},w:w9})},'nine');await b.page.evaluate(()=>window.__ctSpots());await b.page.waitForFunction(()=>/From your 9 games|Not enough games/.test((document.querySelector('[data-ct="spots"]')||{}).textContent||''),null,{timeout:30000}).catch(()=>{});await b.settle(1500);
+    const z=await b.page.evaluate(()=>({away:!!document.querySelector('[data-ct="away"]'),t:(document.querySelector('[data-ct="spots"]')||{}).innerText}));L.say(!z.away&&/9 games|Not enough games/.test(z.t||''),'TC-DR15x a player with nine games has no such card',{t:(z.t||'').slice(0,160)});await done('nine');}
+  }catch(e){L.say(false,'TC-DR15 the page: stopped before its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220),{});if(b)await b.close().catch(()=>{});b=null;}
  }
 });

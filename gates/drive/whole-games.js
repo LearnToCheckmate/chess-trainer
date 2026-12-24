@@ -5,6 +5,8 @@
 //   player(E)   {games: as the store holds them (ct_acctgames), rows, W: what is kept of each (ct_spots, w), key, find(name): the games of one kind, store(o): a store with all of it read, evals(name)}
 //   COUNT       what the cards must say of them, counted by hand from the table below
 //   review(E,name) {key, entry}: a stored review with that kind's numbers (ct_evalcache), so that a game opens at once
+//   READ, LIST, fit   what a page paints, read in the browser: page.evaluate(READ,[selector, the card's prefix]) and page.evaluate(LIST) for the list behind the numbers; fit(READ's answer) names every
+//               word that is cut, past the edge or under 12 points and every button under 44
 'use strict';
 const ME='sam_rivers';
 const LINES={
@@ -41,7 +43,15 @@ async function player(E){const games=[],rows=[],W={},of={};let n=0;
     const key='cc:'+g.date+':'+w+':'+b,cp=evals(x[0]),R0=E.loadSANs(sans);games.push(g);(of[x[0]]||(of[x[0]]=[])).push(g);rows.push({k:key,side,res,at:g.date,sans:sans.slice(0,40),op:null});
     W[key]=await E.wholeRead(R0,side,res,E.awayTimed(g.pgn),async(f,i)=>{const L=E.getLegal(R0.positions[i])[0];return {cp:cp[i],best:L?E._mvUci(L):null};});}
   const key=(g)=>'cc:'+g.date+':'+g.white+':'+g.black,G=Object.fromEntries(games.map(g=>[key(g),g.kind.startsWith('spot')?{a:-150,b:-200,m:[]}:{a:0,b:0,m:[]}]));
-  return {me:ME,games,rows,W,key,find:(name)=>of[name]||[],store:(o)=>{const s=Object.assign({ct_demodone:'1',ct_acctask_swept:'1',ct_accts:['cc:'+ME],ct_ccuser:ME,ct_acctgames:{['cc:'+ME]:games.map(({kind,...g})=>g)},ct_pool:'3',ct_bril_reset_v1:'1',ct_spots:{v:1,o:1,g:G,w:W}},o||{});for(const k of Object.keys(s))if(s[k]===null)delete s[k];return s;}};}
+  return {me:ME,games,rows,W,key,find:(name)=>of[name]||[],keys:(kinds)=>games.filter(x=>kinds.includes(x.kind)).sort((x,y)=>y.date-x.date).map(key),store:(o)=>{const s=Object.assign({ct_demodone:'1',ct_acctask_swept:'1',ct_accts:['cc:'+ME],ct_ccuser:ME,ct_acctgames:{['cc:'+ME]:games.map(({kind,...g})=>g)},ct_pool:'3',ct_bril_reset_v1:'1',ct_spots:{v:1,o:1,g:G,w:W}},o||{});for(const k of Object.keys(s))if(s[k]===null)delete s[k];return s;}};}
 function review(E,name){const R=E.loadSANs(LINES[KIND[name][0]].split(' ')),cp=evals(name),N=R.plies.length,best=R.positions.slice(0,N).map(g=>E._mvUci(E.getLegal(g)[0]));
   return {key:E.evalCacheKeyOf(R.plies,''),entry:{evW:cp,ev2W:cp.map((v,i)=>i<N?v+(R.positions[i].turn==='w'?-60:60):v),bU:best,aU:best.map((u,i)=>E._mvUci(E.getLegal(R.positions[i])[1])),det:1,at:Date.now()}};}
-module.exports={ME,LINES,KIND,COUNT,evals,player,review};
+// what is painted of one box: its words (each with its size, its edges, and whether its own box cuts it), its buttons and its edges
+const READ=([sel,pre])=>{const q0=(e)=>{const q=e.getBoundingClientRect();return {l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height};},P=document.querySelector(sel);if(!P)return null;const seen=(n)=>{for(let e=n;e&&e.nodeType===1;e=e.parentElement){const s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none')return false;}return true;};
+  const words=[],w=document.createTreeWalker(P,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const t=n.nodeValue.trim();if(!t||!seen(n.parentElement))continue;const p=n.parentElement,c=getComputedStyle(p),r=document.createRange();r.selectNodeContents(n);const q=r.getBoundingClientRect();if(!(q.width>0))continue;let box=p;while(box!==P&&getComputedStyle(box).overflowX==='visible'&&getComputedStyle(box).overflowY==='visible')box=box.parentElement;const z=box.getBoundingClientRect();
+    words.push({t,fs:parseFloat(c.fontSize),l:q.left,r:q.right,cut:(c.textOverflow==='ellipsis'&&p.scrollWidth>p.clientWidth+1)||q.right>z.right+1||(getComputedStyle(box).overflowY==='hidden'&&q.bottom>z.bottom+2)});}
+  const tx=(s)=>{const x=P.querySelector('[data-ct="'+pre+'-'+s+'"]');return x?x.textContent.replace(/\s+/g,' ').trim():null;};
+  return {box:q0(P),state:P.getAttribute('data-state'),name:tx('name'),side:tx('side'),n:tx('n'),line:tx('line'),play:tx('play'),bar:[...P.querySelectorAll('[data-ct="'+pre+'-bar"] [data-k]')].map(x=>[x.getAttribute('data-k'),x.getBoundingClientRect().width]),words,taps:[...P.querySelectorAll('button')].filter(seen).map(e=>Object.assign({ct:e.getAttribute('data-ct')},q0(e))),vw:innerWidth,vh:innerHeight};};
+const LIST=()=>({picks:[...document.querySelectorAll('[data-ct="whole-pick"]')].map(e=>[e.getAttribute('data-k'),e.textContent.replace(/\s+/g,' ').trim(),e.getAttribute('aria-pressed')]),rows:[...document.querySelectorAll('[data-ct="whole-game"]')].map(e=>({k:e.getAttribute('data-k'),at:+e.getAttribute('data-at'),t:(e.innerText||e.textContent).replace(/\s+/g,' ').trim()})),say:(document.querySelector('[data-ct="whole-say"]')||{}).textContent});
+const fit=(m)=>({small:m.words.filter(x=>x.fs<12),cut:m.words.filter(x=>x.cut||x.l<-0.5||x.r>m.vw+0.5),taps:m.taps.filter(x=>x.w<43.5||x.h<43.5)});
+module.exports={ME,LINES,KIND,COUNT,evals,player,review,READ,LIST,fit};

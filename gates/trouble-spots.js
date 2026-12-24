@@ -45,10 +45,10 @@ function engine(){const p=cp.spawn(process.execPath,[path.join(ROOT,'stockfish-1
   p.stdout.on('data',d=>{buf+=d;let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k).trim();buf=buf.slice(k+1);if(on)on(l);}});
   const send=(s)=>p.stdin.write(s+'\n'),until=(f)=>new Promise(r=>{on=(l)=>{if(f(l)){on=null;r();}};}),seen=new Map();
   return {n:0,async start(){send('uci');await until(l=>l==='uciok');send('setoption name Hash value 64');send('setoption name MultiPV value 1');send('isready');await until(l=>l==='readyok');},fresh(){send('ucinewgame');},
-    ask(fen){const k=fen.split(' ').slice(0,4).join(' ');if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;const w=fen.split(' ')[1]==='w'?1:-1;
+    ask(fen,deep){const k=fen.split(' ').slice(0,4).join(' ')+(deep?'|near':'')/* DR15: a number near a line, asked for again as deep as a review */;if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;if(deep)this.d=(this.d||0)+1;const w=fen.split(' ')[1]==='w'?1:-1;
       return new Promise(r=>{let v=null;on=(l)=>{const m=l.startsWith('info ')?/ score (cp|mate) (-?\d+)/.exec(l):null;if(m)v=w*(m[1]==='mate'?(+m[2]>0?99900:-99900):+m[2]);
           else if(l.startsWith('bestmove')){on=null;const b=l.split(' ')[1],o={cp:v,best:b==='(none)'?null:b};seen.set(k,o);r(o);}};
-        send('position fen '+fen);send('go depth '+DEPTH+' nodes '+NODES);});},
+        send('position fen '+fen);send('go depth '+(deep?E.SPOT_DEEP:DEPTH)+' nodes '+(deep?NODES*10:NODES));});},
     // DR13: as the app looks at a position he is asked about (sfEval1 to depth SPOT_DEEP, two lines, an empty table): {cp, best, cp2, alt}
     deep(fen){const k=fen.split(' ').slice(0,4).join(' ')+'|deep';if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;const w=fen.split(' ')[1]==='w'?1:-1;send('setoption name MultiPV value 2');send('ucinewgame');
       return new Promise(r=>{const v={cp:null,cp2:null,alt:null};on=(l)=>{const m=l.startsWith('info ')?/ multipv (\d) .*?score (cp|mate) (-?\d+).* pv (\S+)/.exec(l):null;if(m){const x=w*(m[2]==='mate'?(+m[3]>0?99900:-99900):+m[3]);if(m[1]==='1')v.cp=x;else{v.cp2=x;v.alt=m[4];}}
@@ -59,9 +59,9 @@ function engine(){const p=cp.spawn(process.execPath,[path.join(ROOT,'stockfish-1
 // DR15 and DR19: the two cards of the whole games
 async function wins(T,rows,reviews,every){const W={},t=Date.now(),en=reviews?null:engine(),D=reviews?JSON.parse(fs.readFileSync(reviews,'utf8')).games:{},by=new Map(Object.values(D).map(x=>['k'+String(x.gi).padStart(3,'0'),x.entry]));if(en)await en.start();
   let half=0,of=0,most=0;for(const r of rows){const g=T.whole[r.k],e=by.get(r.k);if(reviews&&!e)continue;const t0=Date.now(),n0=en?en.n:0;if(en)en.fresh();
-    const v=await E.wholeRead(g.sans,r.side,r.res,g.timed,e?async(f,i)=>({cp:e.evW[i],best:e.bU[i]||null}):(f)=>en.ask(f));if(!v){console.log('   '+r.k+': the engine gave no answer');continue;}W[r.k]=v;half+=v.n+1;of+=en?en.n-n0:0;most=Math.max(most,Date.now()-t0);}
+    const v=await E.wholeRead(g.sans,r.side,r.res,g.timed,e?async(f,i)=>({cp:e.evW[i],best:e.bU[i]||null}):(f,i,deep)=>en.ask(f,deep));if(!v){console.log('   '+r.k+': the engine gave no answer');continue;}W[r.k]=v;half+=v.n+1;of+=en?en.n-n0:0;most=Math.max(most,Date.now()-t0);}
   const c=E.awayTally(rows,W),e=E.endTally(rows,W),A=E.awayList(rows,W),N=E.endList(rows,W),day=(d)=>new Date(d).toISOString().slice(0,10),no=(i)=>(Math.floor(i/2)+1)+(i%2?'...':'.'),p1=(x)=>(x>=0?'+':'')+x.toFixed(1),per=(o)=>o.n?(100*o.w/o.n).toFixed(1):'-';
-  console.log('\nREAD: '+c.read+' of '+c.of+' games to the end'+(en?', '+of+' positions of '+half+' asked for (depth '+DEPTH+', '+NODES+' nodes at the most), '+((Date.now()-t)/1000).toFixed(0)+' s, '+((Date.now()-t)/Math.max(1,of)).toFixed(0)+' ms a position, the longest game '+(most/1000).toFixed(1)+' s':', from stored reviews'));
+  console.log('\nREAD: '+c.read+' of '+c.of+' games to the end'+(en?', '+of+' positions of '+half+' asked for (depth '+DEPTH+', '+NODES+' nodes at the most'+(en.d?'; '+en.d+' of them again at depth '+E.SPOT_DEEP+', near a line':'')+'), '+((Date.now()-t)/1000).toFixed(0)+' s, '+((Date.now()-t)/Math.max(1,of)).toFixed(0)+' ms a position, the longest game '+(most/1000).toFixed(1)+' s':', from stored reviews'));
   console.log('\nWINS THAT GOT AWAY (3.0 ahead for three half-moves in a row)');
   console.log('he:   '+c.n+' games: '+c.w+' won, '+c.d+' drawn, '+c.l+' lost; '+per(c)+' in 100 won; '+c.clock+' of them got away on the clock, still 2.0 or more ahead');
   console.log('they: '+c.them.n+' games: '+c.them.w+' won; '+per(c.them)+' in 100 won');
