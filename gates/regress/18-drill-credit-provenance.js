@@ -139,14 +139,14 @@ L.run(async()=>{
 
   // The Review TILE opens mode==='analyze', which is where both drill buttons live. See the header note.
   await b.tile('Review');await b.settle(900);
-  const btns=await b.page.evaluate(()=>({bril:/Your brilliant moves/i.test(document.body.innerText||''),mis:/find the move you missed/i.test(document.body.innerText||'')}));
+  const btns=await b.page.evaluate(()=>({bril:/Brilliant moves/.test(document.body.innerText||''),mis:/find the move you missed/i.test(document.body.innerText||'')}));
   L.say(btns.bril&&btns.mis,'TC-R42 D2 ARRIVAL: the analyze screen offers BOTH drills, so blocks A and B each have a door and a red below is about the credit rather than about navigation',btns);
   const beforeAny=await store(b);
   L.say(!!beforeAny&&beforeAny.online===0&&beforeAny.streak===0&&beforeAny.xp===0,
     'TC-R42 D2b INSTRUMENT: reaching the analyze screen credits nothing by itself, so every delta below belongs to a SOLVE',beforeAny);
 
   // ---------- BLOCK A: the brilliancies drill. THE FILED DEFECT, AND THE UNBOUNDED ONE. ----------------
-  await b.tapText(/^Your brilliant moves$/,{wait:1800}).catch(async()=>{await b.tapText(/Your brilliant moves/,{wait:1800});});
+  await b.tapText(/^Brilliant moves$/,{wait:1800}).catch(async()=>{await b.tapText(/Brilliant moves/,{wait:1800});});
   await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});
   L.say(true,'TC-R42 A0 ARRIVAL: the brilliancies drill opened (pz-top is on screen)');
 
@@ -295,7 +295,7 @@ L.run(async()=>{
   const e0=await store(e);
   L.say(!!e0&&e0.streak===5&&e0.online===4&&e0.xp===500,'TC-R42 E0 INSTRUMENT: launch 3 starts from a store with a LIVE streak of 5 built on 4 real Lichess puzzles, which is the precondition pzBreakStreak needs and which every other launch here lacks',e0);
   await e.tile('Review');await e.settle(900);
-  await e.tapText(/^Your brilliant moves$/,{wait:1800}).catch(async()=>{await e.tapText(/Your brilliant moves/,{wait:1800});});
+  await e.tapText(/^Brilliant moves$/,{wait:1800}).catch(async()=>{await e.tapText(/Brilliant moves/,{wait:1800});});
   await e.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});
   const ebd=await e.board();
   L.say(!!ebd,'TC-R42 E1 ARRIVAL: the brilliancies drill opened with a board',ebd?{w:Math.round(ebd.w*100)/100}:null);

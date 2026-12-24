@@ -169,7 +169,7 @@ const puzzles=async()=>{for(const geo of ['kunal761','se']){
       L.say(m.sw<=m.cw+1&&m.l>=-0.5&&m.r>=-0.5&&!/\u00b7 \d{3,4}$/.test(m.t),tag+'TC-HM21l the line is whole in its box ('+m.sw+' in '+m.cw+', the box '+m.bw+'), and no number stands there without its word',m);}
     if(b){L.say(b.errs.length===0,tag+'TC-HM21k zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}}};
 const CARD=(o)=>Object.assign({fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000,last:null,why:'the queen gets behind the king',hint:'Cut the king off.',wc:{g:'Blunder',drop:30,v:1},type:'quiet',tyv:6},o||{});
-const toDrill=async(b)=>{await b.open();await b.tile('Review');await b.settle(800);await b.tapText(/^Practice your mistakes/,{wait:1000});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(700);};
+const toDrill=async(b)=>{await b.open();await b.tile('Review');await b.settle(800);await b.tapText(/^Practice mistakes/,{wait:1000}); /* RE-KEYED batch 18 DR12 (his answer to question 309, 24 Dec 2026): the box says 'Practice mistakes' */await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(700);};
 const TWO={ct_mymistakes:JSON.stringify([CARD(),CARD({fen:'4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',uci:'c2c7',ts:1791000000001})]),ct_acctask_swept:'1',ct_bril_reset_v1:'1'};
 const drill=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'the mistakes drill',toDrill,['Practice your mistakes','Your mistakes'].concat(geo==='se'?[]:['Calm move']),['Practice your mistakes'],TWO);}};

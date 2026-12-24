@@ -27,7 +27,7 @@ L.run(async()=>{
     //    say Puzzles; what tells him where he came from is the back button's name, Back to Review. Re-keyed to that.
     {const b=await L.launch({geo,name:'g309-tab-'+geo,store:{ct_pool:'3',ct_mymistakes:CARDS}});await b.open();
       if(geo===GEOS[0])L.note('bundle on the page: '+(await b.stamp()));
-      let ok=true;try{await b.tapCt('tile-ic-analyze');await b.settle(600);await b.tapText(/^Practice your mistakes/);await b.settle(1500);}catch(e){ok=false;}
+      let ok=true;try{await b.tapCt('tile-ic-analyze');await b.settle(600);await b.tapText(/^Practice mistakes/); /* RE-KEYED batch 18 DR12 (his answer to question 309, 24 Dec 2026): the box says 'Practice mistakes' */await b.settle(1500);}catch(e){ok=false;}
       const r=await b.page.evaluate(()=>{const drill=/Practice your mistakes/.test(document.body.innerText||'');const tb=document.querySelector('[data-ct="tabbar"]');
         const bar=tb?[...tb.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().height>0):[];
         const lab=(e)=>{const s=e.querySelector('span:last-child');return s?(s.innerText||'').trim():'';};
