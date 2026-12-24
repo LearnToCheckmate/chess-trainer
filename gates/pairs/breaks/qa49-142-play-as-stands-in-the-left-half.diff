@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index c836bd1d..71b996ed 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21708,3 +21708,3 @@ function AppMain(){
+           </div>)}
+-          {opponent==='computer'&&!botPick&&(<div style={_setSd?{display:'contents'}:_sg(_psN?2:1)}>
++          {opponent==='computer'&&!botPick&&(<div style={_setSd?{display:'contents'}:_sg(1)}>
+             <div style={{...SEC_LABEL,marginBottom:_setSd?0:(_sw2?8:6),...(_setSd?{gridColumn:'1 / -1',lineHeight:'16px'}:null)}}>Play as</div>

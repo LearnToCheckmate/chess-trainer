@@ -334,7 +334,7 @@ async function itsOwn(){
      await b.settle(4500);const sv=await b.page.evaluate(()=>window.__saves);L.say(sv.length>0,T+'DENOMINATOR the signed-in account was sent a backup',{n:sv.length});L.say(sv.length>0&&!sv.some(x=>/keptgame|g450/.test(x)),T+'and the game is not in it: it stays on this phone');
    }catch(e){arm(T,e);}errs(b,T+'(online) ');await b.close();});
   alone.push(async()=>{const b=await L.launch({geo:FULL,name:'pl10-gallery',store:{[KEY]:GOOD}});await b.open();
-   try{await b.card('ROW',4500);/* the card's first step is a game against the computer that plays itself: 1.e4 and the reply */const s=await seen(b);const k=await rec(b);L.say(!!s&&/1\.?e4/.test(s.moves)&&!!k&&k.id==='g450'&&k.mv.length===2,T+'a scripted game against the computer in the preview gallery is not kept and leaves his alone',{moves:s&&s.moves.slice(-30),id:k&&k.id,mv:k&&k.mv});
+   try{await b.card('k8',4500);/* re-keyed batch 18 QA47: card ROW is flushed; the harness's own state card k8 plays a scripted game the same way: 1.e4, the reply, 2.Nf3 */const s=await seen(b);const k=await rec(b);L.say(!!s&&/1\.?e4/.test(s.moves)&&!!k&&k.id==='g450'&&k.mv.length===2,T+'a scripted game in the preview gallery is not kept and leaves his alone',{moves:s&&s.moves.slice(-30),id:k&&k.id,mv:k&&k.mv});
    }catch(e){arm(T,e);}errs(b,T+'(gallery) ');await b.close();});
 }
 

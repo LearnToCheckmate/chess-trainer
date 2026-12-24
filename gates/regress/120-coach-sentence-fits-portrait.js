@@ -46,7 +46,7 @@ L.run(async()=>{
    const UGEOS=[['375x761',{geo:'kunal761'}],['375x730',{geo:'kunal730'}],['320x568',{geo:'se'}],['761x375 landscape',{geo:{w:761,h:375,safe:''}}]];
    const ONLY=['375x761', '375x730'];   // #550: block U split across gates 120 and 121 - this file's two geometries
    // CT_U_GEOS narrows block U to named columns (a comma list of their leading dimensions); the run SAYS it is narrowed. gates.sh never sets it.
-   const UG0=UGEOS.filter(([n])=>ONLY.indexOf(n)>=0);
+   const UG0=UGEOS.filter(([n])=>ONLY.indexOf(n)>=0);if(!require('../drive/switch-names')(L,'CT_U_GEOS',UG0.map(x=>x[0]),{starts:true}))return;   // a name it does not have ends the test red, in one sentence
    const UG=process.env.CT_U_GEOS?UG0.filter(([n])=>process.env.CT_U_GEOS.split(',').some(x=>n.indexOf(x)===0)):UG0;
    if(process.env.CT_U_GEOS)L.note('TC-R118 block U NARROWED by CT_U_GEOS='+process.env.CT_U_GEOS+' to '+UG.map(x=>x[0]).join(', ')+' - not the full sweep');
    for(const [name,geo] of UG)ST.play('TC-R118 '+name,async()=>{

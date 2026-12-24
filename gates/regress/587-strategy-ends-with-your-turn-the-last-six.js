@@ -16,6 +16,7 @@
 // KNOW ITS LIMIT: as gate 585. Whether a start is the BEST lesson of its idea is his look. These ideas win slowly in a real game: the goal here is the first thing they win (1, 5, 12: a piece), or one good
 // decision (11: which piece takes back; 14: which square threatens mate; 15: which pawn shuts the bishop in), and the record says so for each.
 // CONTROLS: the breaks of its two proof files (gates/pairs/jobs/strategy-your-turn-the-last-six-ideas-2026-12-23*.json); none of them has run yet.
+// CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
 // CT_G587_BLOCKS=rows,engine,screen, CT_G587_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G587_IDEAS=<1,5,...> narrow a run (a subset is never the whole gate); CT_G587_SHOTS=<dir> writes pictures.
 const L=require('../lib');
 const men=(g,c,t)=>g.board.flat().filter(p=>p&&p.c===c&&p.t===t).length;

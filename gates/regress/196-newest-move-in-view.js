@@ -219,7 +219,8 @@ async function review(G){
   await b.close();
 }
 
-L.run(async()=>{
+L.run(async()=>{const known=require('../drive/switch-names');
+  if(!known(L,'CT_196_GEOS',Object.keys(GEO))||!known(L,'CT_196_PARTS',['drill','play','review']))return;   // a name it does not have ends the test red, in one sentence
   await L.serve();   // two first launches at once would each start the bundle's server
   console.log('# '+UCIS.length+' plies; the node replay read chess.jsx md5 '+E.SOURCE_MD5+'; last SANs '+REP.san.slice(-4).join(' '));
   const geos=(process.env.CT_196_GEOS||'kunal761,se').split(',');const parts=(process.env.CT_196_PARTS||'drill,play,review').split(',');

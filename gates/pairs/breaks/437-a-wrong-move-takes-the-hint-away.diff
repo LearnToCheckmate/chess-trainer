@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index f62d21c..5f75cfe 100644
+index 392b237..5c5b27f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18271,3 +18271,3 @@ function AppMain(){
-   const _pzSay=(side)=>{if(!_pzSayOn)return null;
+@@ -19649,3 +19649,3 @@ function AppMain(){
+   const _pzSay=(side)=>{if(!_pzSayOn)return null;if(lookOn)return lookBub(side);/* DR18 */if(awayNow&&curPuz&&curPuz.away&&puzMsg===awayNow.say.txt)return awayBubble(side);/* DR16; a hint and a shown move there are the drill's own */
 -    const isLab=/^\u{1F3F7}/u.test(puzMsg),isHint=/^\u{1F4A1}/u.test(puzMsg),under=puzMsg[0]==='\u2717'&&!puzSolved?pzHintMsg:'';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
 +    const isLab=/^\u{1F3F7}/u.test(puzMsg),isHint=/^\u{1F4A1}/u.test(puzMsg),under='';   /* under: he asked for a hint, has not closed it and then tried a wrong move */
      const hintWords=(m)=>String(m).replace(/^\u{1F4A1}\s*/u,'');

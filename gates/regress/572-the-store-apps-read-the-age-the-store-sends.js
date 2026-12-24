@@ -122,7 +122,7 @@ function quiet(){
   const t=bare(src),odd=[];let n=0;const OK=[/useState\(AGE\.now\)/,/AGE\.on\(setAgeWord\);setAgeWord\(AGE\.now\(\)\);return\(\)=>AGE\.on\(null\)/,/AGE_SHUT\.includes\(ageWord\)/,/ageNoAsk=!!ageWord&&ageWord!=='adult'/,/\[ageWord,setAgeWord\]/,/AGE_SAYS\[ageWord\]\[0\]/,/<AgeSays w=\{ageWord\}/];
   for(const m of t.matchAll(/\bageWord\b|\bsetAgeWord\b|\bAGE\.(?:now|on)\b/g)){n++;const near=t.slice(Math.max(0,m.index-90),m.index+90);const hit=OK.some(re=>{const g=new RegExp(re.source,'g');let x;while((x=g.exec(near)))if(Math.max(0,m.index-90)+x.index<=m.index&&m.index<Math.max(0,m.index-90)+x.index+x[0].length)return true;return false;});if(!hit)odd.push(near.slice(60,130).replace(/\s+/g,' '));}
   L.say(n>=12&&!odd.length,'node TC-WB13d the word is read at '+n+' places of the app, and each closes the account, closes Ask why or says so',odd.slice(0,5));
-  const uses=[...t.matchAll(/\bageShut\b/g)].length,ask=[...t.matchAll(/\bageNoAsk\b/g)].length;L.say(uses>=8&&ask===2&&/const cloudUser=ageShut\?null:cloudSeen;/.test(t)&&/askOn=\(devOn\|\|ASK_LIVE\)&&!ageNoAsk;/.test(t)&&/\{askAge&&askOn&&cloudUser&&<AskAgeWin/.test(t),
+  const uses=[...t.matchAll(/\bageShut\b/g)].length,ask=[...t.matchAll(/\bageNoAsk\b/g)].length;L.say(uses>=8&&ask===2&&/const cloudUser=ageShut\?null:cloudSeen;/.test(t)&&/askOn=\(\(devOn&&!GAL\.on\)\|\|ASK_LIVE\)&&!ageNoAsk;/.test(t)&&/\{askAge&&askOn&&cloudUser&&<AskAgeWin/.test(t),
     'node TC-WB13d closed, nobody is signed in for any screen; and under 18 the one line that shows Ask why is off, the window before the first question with it',{uses,ask});}
 
 // ── what is written about it ──
