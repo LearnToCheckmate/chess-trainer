@@ -25,7 +25,7 @@
 // plays and finds to be mate; "the only legal move" is counted; a move number is the one the ply has.
 // THE SCREEN LINES RUN TWO GAMES: the Opera Game (gates/drive/review.js) and a 13-ply Alekhine Defense that ends 6...Qxf2+ 7.Kxf2 (the
 // king's only legal move takes the checking queen). A pasted game has no player colour, so the screen reads the White/Black voice; the
-// node lines read the you/your voice. CT_G169_NODE_ONLY=1 runs the node lines alone and SAYS so (controls; gates.sh never sets it). CT_G169_ONLY=points adds TC-R251c on the screen and no other screen line.
+// node lines read the you/your voice. CT_G169_NODE_ONLY=1 runs the node lines alone and SAYS so (controls; gates.sh never sets it). CT_G169_ONLY=points adds TC-R251c on the screen and no other screen line, at the sizes of CT_G169_GEOS (both without it).
 // ON THE REAL TREE: 61/0 on trial f3ca51cee808 (chess.jsx 057f3b41371c), 19 Nov 2026, in a subset run. The pair
 // (gates/pairs/jobs/review-sentences-name-what-the-moves-do-2026-11-12.json) re-runs breaks A, B and C whole on the committed head.
 // The node-only controls below were run with CT_SRC on a copy of chess.jsx carrying one change each (36 node lines).
@@ -305,7 +305,7 @@ L.run(async()=>{
     const col=[...document.querySelectorAll('[data-ct="grade-head"] span')].map(e=>(e.textContent||'').trim()).filter(Boolean).indexOf('Black'),counts={};for(const r of document.querySelectorAll('[data-ct="grade-row"]')){const g=/^[A-Z][a-z]+/.exec((r.innerText||'').trim()),x=r.querySelectorAll('button')[col];if(g&&x)counts[g[0]]=+(x.textContent||'').trim();}
     return {counts,col,bub:tx(bub&&bub.lastElementChild),coach:c?((c.parentElement&&c.parentElement.textContent)||'').replace(/^\s*Coach.s take/,'').replace(/\s+/g,' ').trim():null,blN:btn?+(btn.textContent||'').trim():null,box,acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
   const openFromList=async(b)=>{await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1500);};
-  for(const geo of ['kunal761','se']){const G=geo+' ';
+  for(const geo of (POINTS&&process.env.CT_G169_GEOS||'kunal761,se').split(',')){const G=geo+' ';
     {const b=await L.launch(L.geoOpts({geo,name:'g169-bub-o-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jfiddler1112','DukeKarlCountIsouard99','loss')}));await b.open();let ok=true;
      try{await openFromList(b);}catch(e){ok=false;L.note('TC-R251c '+String(e).slice(0,120));}
      const r=ok?await sumRead(b):null;

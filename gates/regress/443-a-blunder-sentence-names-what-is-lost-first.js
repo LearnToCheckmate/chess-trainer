@@ -6,7 +6,7 @@
 //   NEVER VISITS: a review graded by the built-in engine (no engine line: the ladder then reads the board alone, gate 307), the mistakes drill's card (gates 51, 52, 403), a slip with
 //   no board reason (the fallback, gate 133), Coach's take (gate 444).
 // THE ENGINE BRANCH: none is searched; the engine's numbers of both sets are recorded and the source or bundle under test grades and words the review from them.
-// gates/regress/443-a-blunder-sentence-names-what-is-lost-first.js - RV51. TC-RV51a..i.
+// gates/regress/443-a-blunder-sentence-names-what-is-lost-first.js - RV51. TC-RV51a..j.
 //
 // WHY [batch 18, jobs/a-blunder-sentence-names-what-is-lost-first-2026-12-23; Kunal picked it on Wed 23 Dec 2026 from the app audit of 22 Dec, finding A8-05]: 18.Qd5 puts the queen
 // where a knight takes it, the score goes from +4.0 to -4.4, and the review read only "White's bishop could take Black's pawn: 18.Bxg5." The same at 3.Qxa5 (the rook takes the
@@ -36,6 +36,8 @@ function played(g,ucis){let cur=g,net=0;const me=g.turn,took=[],left=new Set();c
     if(cur.turn!==me)left.add(m.fr*8+m.fc);at.push({k,net,cap:!!x});cur=E.makeMove(cur,m);}
   return {took,at};}
 // what a move lost along the line, counted to where the line settles: two quiet moves in a row after the reply and its answer
+// and what the whole line nets, to its last capture
+function endNet(p){let n=0;for(const s of p.at)if(s.cap)n=s.net;return n;}
 function lostBy(p,gain){let last=0,net=0;for(const s of p.at){if(s.cap){last=s.k;net=s.net;}else if(s.k-last>=2)break;}return net-gain;}
 // ── the audit's slips, each to the letter: what is lost first, then the better move ─────────────────────────────────────────────────────────────────────────────────────────
 const PINS=[
@@ -55,10 +57,12 @@ const PINS=[
 ];
 // this gate's own count of a quoted run: its moves played from the position after the slip, the pieces each side takes (the slip's own capture among them), like for like crossed out
 const bag=(t)=>{const o=[];for(const part of t.split(/, | and /)){const m=/^(?:(a|two|three) )?(?:(?:White|Black)’s )?(pawn|knight|bishop|rook|queen)s?$/.exec(part.trim());if(!m)return null;for(let i=0;i<({a:1,two:2,three:3}[m[1]||'a']);i++)o.push(NM[m[2]]);}return o.sort().join('');};
+function cross(got,gave){for(const same of [(a,b)=>a===b,(a,b)=>'bn'.includes(a)&&'bn'.includes(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}}
 function runWins(r,txt){let cur=r.post;const M=r.pos.turn,got=[],gave=r.cap?[r.cap.t]:[];for(const w of txt.replace(/ with check,?/g,'').replace(/,/g,'').trim().split(/\s+/)){const san=w.replace(/^\d+\.|^\.\.\./,'');
     const m=E.getLegal(cur).find(z=>E.toSAN(cur,z,E.applyMove(cur.board,z)).replace(/[+#]$/,'')===san);if(!m)return {bad:san+' is not a move there'};const x=cur.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null);if(x)(cur.turn===M?gave:got).push(x.t);cur=E.makeMove(cur,m);}
-  for(const same of [(a,b)=>a===b,(a,b)=>'bn'.includes(a)&&'bn'.includes(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
-  const w=(ts)=>ts.reduce((s,t)=>s+V[t],0);return {got:got.sort().join(''),gave:gave.sort().join(''),net:w(got)-w(gave)};}
+  cross(got,gave);const w=(ts)=>ts.reduce((s,t)=>s+V[t],0);return {got:got.sort().join(''),gave:gave.sort().join(''),net:w(got)-w(gave)};}
+// the engine line after a better move, replayed from the position before the slip: what its side has taken and given after each capture in it, like for like crossed out
+function lineTakes(g,ucis){let cur=g;const got=[],gave=[],st=[];for(const u of ucis||[]){const m=E.uciToMove(cur,u);if(!m)break;const x=cur.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null);if(x){(cur.turn===g.turn?got:gave).push(x.t);const a=got.slice(),b=gave.slice();cross(a,b);st.push([a.sort().join(''),b.sort().join('')]);}cur=E.makeMove(cur,m);}return st;}
 const LOST=/ (pawn|knight|bishop|rook|queen) (?:on ([a-h][1-8]) can be taken (?:for nothing(?: by the (\w+))?|by the (\w+))|takes a (pawn|knight|bishop|rook|queen) but can be taken straight back)(?:: (?:\d+\.|\.\.\.)?(\S+?)(?: with check)?)?\./;
 const WON=/ (?:wins?|could win) ((?:White|Black)’s (?:pawn|knight|bishop|rook|queen)|(?:a|two|three) (?:pawn|knight|bishop|rook|queen)s?(?:(?:, | and | for )(?:a|two|three) (?:pawn|knight|bishop|rook|queen)s?)*|material): ((?:(?:\d+\.|\.\.\.)?[KQRBNa-hO][^\s.:]*(?: with check,?)? ?)+)\./;
 const COULD=/^[^.]*\. \S+ (?:pawn|knight|bishop|rook|queen|king) could take /;
@@ -120,11 +124,27 @@ L.run(async()=>{
     const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0)+(r.m.promo?V[r.m.promo]-1:0));if(loss<1)continue;
     due.push(r);if(!LOST.test(r.line)&&!WON.test(r.line)&&!((COULD.test(r.line)||CHANCE.test(r.line))&&loss<gotOf(r)))miss.push({g:r.src,ply:r.nm,line:r.line,lost:loss,reply:r.ucis[0]});}
   L.say(due.length>floor(20)&&miss.length===0,'TC-RV51e every slip whose piece the engine takes at once, at a profit of two or more, names what is lost - the piece, or what the engine\'s line wins - or the greater thing it missed ('+miss.length+' of '+due.length+' do not)',miss.slice(0,6));
-  // e. 'could take' leads only where the move itself loses less than it missed. RE-KEYED [batch 18 RV81]: 7 such sentences are left of the 11 and more there were, since a Miss opens with 'missed' (CHANCE) now
+  // e. 'could take' leads only where the move itself loses less than it missed. RE-KEYED [batch 18 RV81]: 7 such sentences are left of the 11 and more there were, since a Miss opens with 'missed' (CHANCE) now: all 7 are asked for, and those that moved are judged by TC-RV51j below
   const cl=rows.filter(r=>COULD.test(r.line)),wrong=[];
   for(const r of cl){const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0));if(loss<1)continue;const got=gotOf(r);
     if(loss>=got)wrong.push({g:r.src,ply:r.nm,line:r.line,lost:loss,missed:got});}
-  L.say(cl.length>floor(5)&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
+  L.say(cl.length>floor(6)&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
+  // e2. AND THE CAPTURES THAT ARE TOLD ANOTHER WAY NOW [#557 B36, 24 Dec 2026]. Since RV81 a Miss opens with the chance itself ('White missed 10.Nxf5, which wins Black's bishop.'), so TC-RV51f was left
+  // with the few 'could take' of the other grades and nothing asked whether the new sentences are true. They are judged as those were: the move named is the engine's best, the piece it is said to
+  // take stands there, what it is said to win is what its side holds after some capture of the engine's own line and it is still ahead at that line's end, and where the move itself lost as much or
+  // more the loss is said under the board with it, not left behind the tap
+  const CH=/ missed (\d+)(\.(?:\.\.)?)([^\s:,.]+)( with check)?(?:, which wins ([^:.,]+)|: it takes (White|Black)\u2019s (pawn|knight|bishop|rook|queen))/;
+  const chances=rows.map(r=>({r,q:CH.exec(r.line)})).filter(x=>x.q),cbad=[],nets=[],ck={takes:0,wins:0};let tied=0;
+  for(const {r,q} of chances){const why=[],b=r.best;
+    if(!b||E.toSAN(r.pos,b,E.applyMove(r.pos.board,b)).replace(/[+#]$/,'')!==q[3])why.push('the engine\'s best move is another');
+    if(q[7]){ck.takes++;const x=b&&(r.pos.board[b.tr][b.tc]||(b.epCap?{t:'p',c:r.pos.turn==='w'?'b':'w'}:null));if(!x||x.t!==NM[q[7]]||(x.c==='w'?'White':'Black')!==q[6]||x.c===r.pos.turn)why.push('no '+q[7]+' of theirs stands there');}
+    if(q[5]){ck.wins++;const st=lineTakes(r.pos,r.bestUcis),net=endNet(played(r.pos,r.bestUcis)),[a,g]=q[5].split(' for ');nets.push(net);
+      const named=q[5]==='material'||(a==='a piece'?st.some(z=>/^[nb]$/.test(z[0])&&!z[1]):st.some(z=>(z[0]===bag(a)||(/queen$/.test(a)&&/^p{0,2}q$/.test(z[0])))&&z[1]===(g?bag(g):'')));
+      if(!named)why.push('no capture of the engine\'s line leaves it '+q[5]+' ('+st.map(z=>z.join('/')||'-').join(' ')+')');if(net<1)why.push('the engine\'s line ends '+net+' up');}
+    const after=played(r.post,r.ucis),took=r.cap?V[r.cap.t]:0,loss=Math.min(lostBy(after,took),endNet(after)-took);if(!r.mate&&loss>=1&&loss>=gotOf(r)){tied++;   // lost where the line settles and at its end: a pawn that the same line wins back is no loss to name
+if(!LOST.test(r.line)&&!WON.test(r.line))why.push('it lost '+loss+' itself, and that is not under the board');}
+    if(why.length)cbad.push({g:r.src,ply:r.nm,line:r.line,more:r.more,why});}
+  L.say(chances.length>floor(19)&&cbad.length===0,'TC-RV51j every Miss that opens with what it missed names the engine\'s best move and what it really takes or wins, and the loss with it where the move itself lost as much ('+cbad.length+' of '+chances.length+' do not; '+ck.takes+' take, '+ck.wins+' win, their lines ending '+nets.sort((x,y)=>x-y).join(' ')+' up, '+tied+' lost as much themselves)',cbad.slice(0,6));
   // at a tie the loss leads too (his pick: what is lost first). Both read 'could take' alone until gate 443's first whole run on the merged tree, 23 Dec 2026
   for(const [g,nm,want] of [['831531525853','8.Re1','White missed 8.Nxe5: it takes Black’s pawn. Black wins a pawn: ...O-O 9.Bxc6 bxc6 10.d4 exd4.'],   // RV81: a Miss opens with the chance, and what the move lost comes after it
     ['829457721626','17...Qf7','Black’s mistake. White could win a pawn: 18.Bb3 O-O-O 19.Nxe4 Nxe4 20.Rxe4. 17...Bxf5 was better: it takes White’s pawn.']]){const r=rows.find(x=>x.src===g&&x.nm===nm);

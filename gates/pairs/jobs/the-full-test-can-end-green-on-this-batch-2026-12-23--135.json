@@ -1,0 +1,28 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--135",
+ "about": "#557 B36 (batch 18), after the final reading of the tests: gate 135 says for every window whether a graph is drawn (since LY37 a window of an upright iPad's shape has it over the board, in the room the board leaves). It took either, so a graph gone from a window with room for it passed. Read here at 1063x1361, the board its width. NOT COVERED: the shaking itself, whose controls are in the gate's own records (the tree before its fix).",
+ "gate": "gates/regress/135-review-board-holds-its-size.js",
+ "checks": [
+  "TC-R211 PRECONDITION the board is found"
+ ],
+ "env": {
+  "CT_G135_HEIGHTS": "1361"
+ },
+ "situations": [
+  {
+   "name": "a window with room for the graph",
+   "match": "^1063x1361 @1\\.5: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "no-graph-over-the-board-of-a-wide-window",
+   "patch": "breaks/b36-no-graph-over-the-board-of-a-wide-window.diff",
+   "why": "in a window of an upright iPad's shape the graph is not drawn whatever room the board leaves it",
+   "mustFailIn": [
+    "a window with room for the graph"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

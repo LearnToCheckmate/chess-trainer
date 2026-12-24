@@ -34,6 +34,12 @@
    "patch": "breaks/523-one-minute-for-the-whole-command.diff",
    "why": "the minute is begun once and never again: the command names the first thing it did in place of the picture that does not come (TC-WB10l), and stops a run whose pictures all came (TC-WB10m)",
    "mustFailIn": ["the-files"]
+  },
+  {
+   "name": "the-package-is-filled-and-no-pictures-are-kept",
+   "patch": "breaks/b36-523-the-package-is-filled-and-no-pictures-are-kept.diff",
+   "why": "the stores have a name for the app (an invented one here) and store/pictures/ holds no picture: from that day the pictures are due",
+   "mustFailIn": ["the-files"]
   }
  ],
  "timeoutSec": 1200

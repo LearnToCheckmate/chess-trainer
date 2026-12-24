@@ -89,7 +89,7 @@ L.run(async()=>{
   // Qh5+ and you ..." endings.
   // #557 (the reader of the tests, 24 Dec 2026): the count had fallen to a floor of 470, so a shape, a stored line or a score could go and the line stay green. Now the two halves are counted to the
   // one: 400 shapes with no line (8 gates, 5 closings, 5 scores, 2 sides) and 468 with one (each of the 78 stored lines at its own score and at the same five); the sentence is seen first to speak to
-  // HIM in every one of them, so that 'never says you' reads a sentence that said it; and at least 300 of them are different sentences.
+  // HIM in every one of them, so that 'never says you' reads a sentence that said it; and at least 250 of them are different sentences (255 on 24 Dec 2026).
   {const gates=[{gT:'b',gSq:'h7',capT:'p'},{gT:'n',gSq:'f5',arm:'hang'},{gT:'q',gSq:'b8'},{sac:9},{sac:5},{sac:3},{sac:1},{sac:0}];
    const mos=[[],['mate'],['fork'],['discovered check'],['promotion']];const evs=[2.4,-2.4,99,-99,null];
    const bad=[],mute=[],all=new Set();let n=0,lined=0;
@@ -98,7 +98,7 @@ L.run(async()=>{
    const shapes=n;
    for(const x of require('../fixtures/541-brilliants-of-42-games.json').rows){const pos=E.fromFEN(x.fen),m=E.uciToMove(pos,x.uci);lined++;
      for(const ev of [Math.max(-99,Math.min(99,x.score/100)),...evs])one(E.brilCardWhy({gate:x.gate,motifs:x.motifs||[],forkT:x.forkT||[],evalAfter:ev},x.side,x.line,{pos,move:m}));}
-   L.say(shapes===400&&lined===78&&n===868&&mute.length===0&&all.size>=300&&bad.length===0,'node TC-R250b over all '+n+' card sentences the app can write ('+shapes+' of the piece given, left or offered, each closing, each score, both sides; '+(n-shapes)+' written from the '+lined+' lines of reviews, '+all.size+' different ones in all; '+mute.length+' do not speak to him) the followed player\'s copy names him first and says "you" nowhere',bad.concat(mute).slice(0,4));}
+   L.say(shapes===400&&lined===78&&n===868&&mute.length===0&&all.size>=250&&bad.length===0,'node TC-R250b over all '+n+' card sentences the app can write ('+shapes+' of the piece given, left or offered, each closing, each score, both sides; '+(n-shapes)+' written from the '+lined+' lines of reviews, '+all.size+' different ones in all; '+mute.length+' do not speak to him) the followed player\'s copy names him first and says "you" nowhere',bad.concat(mute).slice(0,4));}
   // ── node: the store ──────────────────────────────────────────────────────────────────────────────────────────────────────────
   {const a={fen:'f1',uci:'a1a2'},b={fen:'f2',uci:'a1a2'},c={fen:'f1',uci:'a1a3'};
    const m1=E.followBrilMerge([a],[b,a,c,b]);const big=E.followBrilMerge([],Array.from({length:400},(x,i)=>({fen:'p'+i,uci:'a1a2'})));

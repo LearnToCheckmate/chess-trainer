@@ -56,7 +56,9 @@ async function column(b,tag,taps,graph){
   }
   return {w0,min:Math.min(w0,...seen)};
 }
-L.run(async()=>{
+// CT_G135_HEIGHTS=<1361,...> reads those heights after 1063x1134 and nothing else (its pairs; a part, never the whole gate)
+const PART=process.env.CT_G135_HEIGHTS||'',HEIGHTS=PART?PART.split(',').map(Number):[1132,1133,1135,1267,1361];
+L.run(async()=>{if(PART)L.note('135 NARROWED (CT_G135_HEIGHTS='+PART+'): 1063x1134 and those heights - TC-R211c and the phone did NOT run');
   const geo={w:1063,h:1134,safe:'',label:'1063x1134 (a 1063x1267 window at 150%)'};
   {const b=await L.launch({geo:L.geoKey(geo),dpr:1.5,name:'rev-hold-1063',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
     let ok=true;try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,4);await b.settle(1500);}catch(e){ok=false;}
@@ -65,13 +67,13 @@ L.run(async()=>{
     L.say(lay.cmp&&lay.tb,'TC-R211 PRECONDITION 1063x1134 has an upright iPad\'s Review (the band under the board and the row of buttons at the foot)',lay);   // RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the phone's Review now, with its toolbar at the foot; it was the tablet's compact one, with none
     const main=await column(b,'1063x1134 @1.5',4,false);
     const res={};
-    for(const h of [1132,1133,1135,1267,1361]){await b.page.setViewportSize({width:1063,height:h});await b.settle(1500);
+    for(const h of HEIGHTS){await b.page.setViewportSize({width:1063,height:h});await b.settle(1500);
       res[h]=await column(b,'1063x'+h+' @1.5',h===1132?1:2,h===1361);}
     // TC-R211c: a taller page never gets a smaller board. At 1132 the board is steady on both bundles; the band above it must not dip under.
-    for(const h of [1133,1135])L.say(res[h].min>=res[1132].min-0.5,'TC-R211c at 1063x'+h+' the board never dips under the 1063x1132 board ('+res[h].min+' vs '+res[1132].min+')',{h,min:res[h].min,ref:res[1132].min});
-    L.say(main.min>=res[1132].min-0.5,'TC-R211c at 1063x1134 the board never dips under the 1063x1132 board ('+main.min+' vs '+res[1132].min+')',{min:main.min,ref:res[1132].min});
+    if(!PART)for(const h of [1133,1135])L.say(res[h].min>=res[1132].min-0.5,'TC-R211c at 1063x'+h+' the board never dips under the 1063x1132 board ('+res[h].min+' vs '+res[1132].min+')',{h,min:res[h].min,ref:res[1132].min});
+    if(!PART)L.say(main.min>=res[1132].min-0.5,'TC-R211c at 1063x1134 the board never dips under the 1063x1132 board ('+main.min+' vs '+res[1132].min+')',{min:main.min,ref:res[1132].min});
     L.say(b.errs.length===0,'TC-R211 1063 zero app errors',b.errs.slice(0,3));await b.close();}
-  {const b=await L.launch({geo:'kunal761',name:'rev-hold-761',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
+  if(!PART){const b=await L.launch({geo:'kunal761',name:'rev-hold-761',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
     /* #550 lead, final suite: at kunal761 the streamlined review shows the graph only where the explanation leaves 40px above the toolbar.
        Measured over all 33 plies: plies 4, 11, 14 and 33 before the Review text (b6caacc), plies 32 and 33 after it (a91ea51), so ply 4
        stopped reaching the graph and this precondition went red. Ply 32 has the graph after it and ply 33 on both, so this block starts on 32 and taps Next once (32 -> 33), where it took four taps from ply 4. */
