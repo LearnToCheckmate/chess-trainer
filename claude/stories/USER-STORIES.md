@@ -3730,11 +3730,11 @@ As a player who often had the game in hand, I see how many of those games I won,
 As a player who had the game in hand and did not win it, I play it on from one step before the slip, and win it.
 - Win them now opens ten of my own games, the newest first, none twice: "Win 3 of 10", on the screen of my mistakes, with its Hint, Show, Reset, Flip, Previous and Next. The bubble says what became of it then: "You are winning here. In your game you took the pawn on f4 and the win was gone. Win it now: play it to the end." Where no move is to blame it says my time ran out, or that the game ended there. (TC-DR16f, TC-DR16h, TC-DR16p, TC-DR16u, TC-DR16x)
 - I play it to the end, and the app answers every move as well as it can, the same way each time, about a second a move. After each answer it says in words how I stand, and warns me when a move cost me something. No clock, no rating. (TC-DR16a, TC-DR16i, TC-DR16q)
-- It is won by mate, by a queen more, or by six pawns ahead for six half-moves in a row. Then the bubble says what it took, and what the move of my game did. (TC-DR16b, TC-DR16j, TC-DR16q)
+- It is won by mate, by a queen more than I began with, or by six pawns ahead for six half-moves in a row. Then the bubble says what it took, and what the move of my game did. (TC-DR16b, TC-DR16j, TC-DR16q)
 - When less than a pawn of the lead is left, the try stops: the bubble names the move that did it and why, and Try again starts one move before it. The reason comes from the rules that explain my wrong moves everywhere else; where none fits the move is named and nothing is claimed. (TC-DR16c, TC-DR16e, TC-DR16j, TC-DR16r)
 - Stalemate, the same position a third time, too few pieces and fifty quiet moves end it as not won, and it says which. (TC-DR16d, TC-DR16s)
 - A win that needed no second try and no shown answer is done with. The others come back once, 3 to 7 days later, on their own. (TC-DR16g, TC-DR16r, TC-DR16u)
-- I can leave and come back, on my other phone too: it goes on at the first one I have not won. (TC-DR16f, TC-DR16t)
+- I can leave and come back, on my other phone too: it goes on at the first one I have not won. A set I began while my games were still being read fills up to ten. (TC-DR16f, TC-DR16t)
 - A closer look is taken at every start while I think. Where it finds no win after all, the app says so and that one is not asked again. (TC-DR16f)
 - The board keeps its place and its full size from the question to the end, on my phone, on small ones and sideways. (TC-DR16p, TC-DR16q)
 - With no engine to answer, my move goes back and the bubble says so. (TC-DR16v)
@@ -4017,7 +4017,7 @@ As a brand new player, I am led from Home to First steps and, when I have finish
 - Lesson 1 has one small line, "I know how the pieces move": it opens my first opening, and Home offers that opening from then on. (TC-LS31)
 - After lesson 10 the Italian Game is next, from the lesson's last screen and from Home. (TC-LS31)
 - With any progress saved, Home is what it was: no New here card, and the same box by box whatever my place in the course. With one puzzle solved and no lesson started, Next still opens my first lesson (US-R345). (TC-LS31)
-- The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the six tiles are one row. (TC-LS30, gates 108, 158, 440)
+- The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the tiles are one row, seven since Great games stands there too (US-R427). (TC-LS30, gates 108, 158, 440)
 ### US-R419 My place in First steps is the same on every phone
 *Added in batch 18 (#557, builder seat B9), jobs/the-ticks-of-first-steps-follow-the-account-2026-12-24 (LS44): the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, Thu 24 Dec 2026. The course kept its place and its ticks on one device (US-R358), and Sign out ended them, while the ticks in Tactics follow the account.*
 As a new player with two phones, I go on in First steps on either of them.
@@ -4827,3 +4827,27 @@ As a player who had Merida, I find Classic on my boards and nothing asks me abou
 - My phone changes by itself as the app starts, and my account does not bring the old style back. (TC-LY41d, TC-LY41e, TC-LY41i, TC-LY41k, TC-LY41l)
 - A style I picked later on another phone stands. (TC-LY41f, TC-LY41g, TC-LY41h)
 - No file of the app holds one of its drawings. (TC-LY41a, TC-LY41b, TC-LY41c)
+
+### US-R427 I find the moves of a famous game
+*Added in batch 18 (#557, builder seat B25), jobs/great-games-the-screen-and-six-classics-2026-12-24 (LS45): his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026, with its picture ("Play the great games yourself, with a shelf of India's"): twelve games, six of India's first and six classics. The games themselves are US-R428.*
+As a player who likes famous games, I take the winner's side in one and find the moves myself.
+- Great games has a door in Discover beside Read chess notation. The page has two shelves, From India first, then Classics of the world; each row says the game's name, the players and the year, and how many moves there are to find. (TC-LS45p)
+- A game opens where it gets sharp, never in the opening. The white bubble tells me who I am and what is going on, and asks: What did he play? The box under the board counts the moves and how many I found. (TC-LS45a, TC-LS45q)
+- The move that was played is right, and so is one the engine finds as good; if mine is stronger, it says so. The game goes on with the move that was played, and the moves between play by themselves, one at a time. (TC-LS45b, TC-LS45d, TC-LS45q, TC-LS45r)
+- A wrong move goes back with its true reason, and I try again. Hint says what is going on first; Show me names the move, and then it does not count as found; Next goes on without me. (TC-LS45r, TC-LS45s)
+- At the end I read how many I found and why the game is famous, and Play it through runs the whole game on the board. (TC-LS45q, TC-LS45t)
+- I leave and come back at the same move, on my other phone too; a finished game says on its row how many I found, and stays finished. (TC-LS45e, TC-LS45t, TC-AC12)
+- It works with no connection, and somebody who never opens the page downloads nothing before the app is there. (TC-LS45f, TC-LS45p, TC-LS45u)
+- The board keeps its place and its full size from the first question to the end, on my phone, on small ones, sideways and on an iPad. (TC-LS45q)
+
+### US-R428 The great games are the ones that were played, and what is said of them is so
+*Added in batch 18 (#557, builder seat B26), jobs/great-games-six-of-indias-2026-12-24 (LS46), with the six classics of LS45: his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026: twelve games, six of India's first and six classics. The page and the screen are US-R427.*
+As a player who learns from famous games, I can trust the game on the board and every sentence beside it.
+- From India has six games: Aronian against Anand (2013), Sultan Khan against Capablanca (1930), the last game of Ding against Gukesh (2024), Praggnanandhaa against Carlsen (2024), Humpy against Gunina (2020) and Divya against Abdinova (2024). Classics of the world has six: the Opera Game (1858), the Immortal Game (1851), the Evergreen Game (1852), Rotlewi against Rubinstein (1907), Byrne against Fischer (1956) and Kasparov against Topalov (1999). (TC-LS46a)
+- Every score is the same, move for move, in two sources, and each game's entry names both. (TC-LS46b)
+- I find 6 to 12 of the winner's moves in each, from the point where the game gets sharp; the moves between play by themselves, never a long stretch of them. (TC-LS46c)
+- Before each move one sentence says what is going on, after it one says why the move works, in plain words, and every square and every man they name is as they say on the board I see. (TC-LS46d, TC-LS46r)
+- A move I am asked for is the engine's best, or within 0.3 of it. A move that only a computer would find plays by itself. (TC-LS46e)
+- The winners are named as they write their own names, and British India stands beside Sultan Khan. There are no photographs and no flags, and nothing says that a player has to do with the app. (TC-LS46f)
+- The bubble speaks to me as the winner, and the sentence before a move never writes the move down. (TC-LS46g)
+- The line at the end says why the game is famous; it is true, and its source is on the record. (TC-LS46h)

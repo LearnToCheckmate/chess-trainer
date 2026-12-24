@@ -7,12 +7,13 @@
 // WHAT IT READS. The node lines (a to k) read chess.jsx as it stands in this tree (gates/engine-extract.js; the md5 is printed), never a copy of the functions. EVERY POSITION HERE IS MADE UP, and what a line
 // expects was worked out by hand on its board; the engine's words over three of them (ENG) were recorded from the app's own engine to depth 18, 18 and 16. The page lines (p to x) drive the app in a browser.
 //   TC-DR16a DENOMINATOR the made-up games play out, and the job's own numbers are the app's.
-//   TC-DR16b won: mate whatever the numbers say; a queen more from six pawns ahead on, not under it and not with a queen each; six half-moves in a row at six pawns, five are not enough.
+//   TC-DR16b won: mate whatever the numbers say; a queen more than he began with from six pawns ahead on, not under it and not with a queen each; six half-moves in a row at six pawns, five are not enough.
 //   TC-DR16c lost again: under a pawn ahead, and a pawn is not under it.
 //   TC-DR16d not won: stalemate, the same position a third time and not the second, too few pieces, a blocked position, fifty moves.
 //   TC-DR16e the move that did it is the one that cost most of the winning chances, the later of two alike, never one the engine would have played itself, of a draw the last; Try again starts at the board
 //            before it.
-//   TC-DR16f what is dealt: ten, the newest first, none twice, none that is no win after all; it goes on at the first one not won; a win that needed no second try never comes again.
+//   TC-DR16f what is dealt: ten, the newest first, none twice, none that is no win after all; it goes on at the first one not won; a set begun while his games were still being read fills up; a win that
+//            needed no second try never comes again.
 //   TC-DR16g the others come back once, alone, on their day, 3 to 7 days later.
 //   TC-DR16h the question: what became of it in his game, by what was left of the lead, on the clock, or with no move to blame; and its short form.
 //   TC-DR16i after each answer: how he stands in words, and a warning only where the move cost him something.
@@ -30,13 +31,13 @@
 //            and on the button, and asked alone.
 // Parts of the page half: CT_G607_PARTS=p,s,t,u,v,d (p holds q and r, d is x); sizes: CT_G607_GEOS. The driving is in gates/drive/play-again.js. NOT COVERED: how long the engine needs on his phone (400,000 positions a move at the most: TRY_NODES).
 // THE CONTROLS: the seven breaks of the job's proof file, each seen red on 24 Dec 2026; the page's lines and the two breaks of --page.json have not run in a browser.
-// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=3 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-half-a-pawn-ahead-is-still-won.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16a, c and h
-// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=2 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-the-last-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: both lines of TC-DR16e on which move it was
-// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-right-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16e
-// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-third-repetition-goes-on.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16d
-// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=2 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-it-starts-at-the-first-one-again.diff over a copy of chess.jsx (CT_SRC) - red: two of TC-DR16f
-// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-try-again-starts-at-the-first-board.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16e
-// CONTROL-RECORD: b813ecb3 2026-12-24 total=31 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-win-is-only-made-by-mate.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16b; the real code 31 of 31
+// CONTROL-RECORD: 36e71f7d 2026-12-24 total=33 red=3 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-half-a-pawn-ahead-is-still-won.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16a, c and h
+// CONTROL-RECORD: 36e71f7d 2026-12-24 total=33 red=2 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-the-last-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: both lines of TC-DR16e on which move it was
+// CONTROL-RECORD: 36e71f7d 2026-12-24 total=33 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-right-move-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16e
+// CONTROL-RECORD: 36e71f7d 2026-12-24 total=33 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-third-repetition-goes-on.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16d
+// CONTROL-RECORD: 36e71f7d 2026-12-24 total=33 red=2 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-it-starts-at-the-first-one-again.diff over a copy of chess.jsx (CT_SRC) - red: two of TC-DR16f
+// CONTROL-RECORD: 36e71f7d 2026-12-24 total=33 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-try-again-starts-at-the-first-board.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16e
+// CONTROL-RECORD: 36e71f7d 2026-12-24 total=33 red=1 scope=env:CT_G607_ONLY=node how=#557 DR16 (batch 18, B23), gates/pairs/breaks/607-a-win-is-only-made-by-mate.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR16b; the real code 33 of 33
 const L=require('../lib'),E=require('../engine-extract.js'),PA=require('../drive/play-again.js'),WG=require('../drive/whole-games.js');
 console.log('607-a-win-that-got-away-is-won-again-to-the-end: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G607_ONLY||'',j=JSON.stringify,txt=(y)=>[y.head,y.a,y.b,y.c,y.z].filter(Boolean).join(' ');
@@ -60,8 +61,9 @@ L.run(async()=>{
   // ── b: won
   {const M=play(MATE,['Rd8#']),Q=play('8/8/8/8/1P3k2/5P2/2K4p/8 b - - 0 1',['h1=Q']),QQ=play('7q/8/8/8/1P3k2/5P2/2K4p/8 b - - 0 1',['h1=Q']),both=play('Q7/8/8/8/1P3k2/5P2/2K4p/8 b - - 0 1',['h1=Q']);
    L.say(is(M,none(M),'w')==='won mate'&&is(M,none(M),'b')==='lost mated','TC-DR16b mate wins, with no number from the engine: '+is(M,none(M),'w')+'; on the other side of it: '+is(M,none(M),'b'),{});
-   const a=[600,599,900].map(s=>is(Q,[500,s],'b')),q2=is(QQ,[900,900],'b'),q1=is(both,[900,900],'b');
+   const a=[600,599,900].map(s=>is(Q,[500,s],'b')),q2=is(QQ,[900,900],'b'),q1=is(both,[900,900],'b'),had=play('8/8/8/8/1P3k2/5P2/2K5/7q b - - 0 1',['Qxf3','Kd2','Qf2+','Kd3','Qb2','b5']),h=[2,3,7].map(n=>is(had.slice(0,n),Array(n).fill(900),'b'));
    L.say(a.join()==='won queen,-,won queen'&&q2==='won queen'&&q1==='-','TC-DR16b a queen more wins at six pawns ahead ('+a[0]+') and not at 5.99 ('+a[1]+'); with a queen each there is none more, whatever the lead ('+q1+')',{a,q2,q1});
+   L.say(h.join()==='-,-,won safe','TC-DR16b with a queen more from the start one good move is not enough, it is won when he has stayed far ahead for six half-moves: '+h.join(', '),{h});
    const R=play('4k3/pppppppp/8/8/8/8/PPPPPPPP/R3K3 w - - 0 1',['a3','a6','b3','b6','c3','c6','d3']),s6=[500,600,600,600,600,600,600],b=[is(R.slice(0,7),s6,'w'),is(R.slice(0,7),[500,600,600,599,600,600,600],'w'),is(R.slice(0,6),[600,600,600,600,600,600],'w'),is(R,[500,300,600,600,600,600,600,600],'w')];
    L.say(b.join()==='won safe,-,-,won safe','TC-DR16b six half-moves in a row at six pawns ahead win; one of them at 5.99 does not, nor five of them with the board he began from counted in; and the six may begin later: '+b.join(', '),{b});}
 
@@ -91,7 +93,8 @@ L.run(async()=>{
    const on=deal(set,{[K(0)]:ok(),[K(1)]:ok()}),gap=deal(set,{[K(0)]:ok(),[K(2)]:ok()}),was=deal(set,{[K(0)]:ok(T0-9)});
    L.say(on.k==='on'&&on.at===2&&gap.at===1&&gap.done.join()==='true,false,true,false,false,false,false,false,false,false'&&was.at===0,'TC-DR16f opened again it goes on at the first one not won: after the first two at '+(on.at+1)+', with the second passed over at '+(gap.at+1)+'; one won before the ten were dealt does not count for them ('+(was.at+1)+')',{});
    const next=deal(set,all),end=deal(null,Object.assign({},all,{[K(10)]:ok(),[K(11)]:ok(),[K(12)]:ok()}));L.say(next.deal===true&&nn(next)==='10 11 12 at 0'&&end.k==='none'&&end.all===13&&end.wait===0,'TC-DR16f with all ten won the next are dealt, '+nn(next)+'; with every one won there is nothing left ('+end.k+' of '+end.all+')',{});
-   const no=deal(null,{},T0,(k)=>k===K(3)),no2=deal(set,{[K(0)]:ok()},0,(k)=>k===K(1));L.say(nn(no)==='0 1 2 4 5 6 7 8 9 10 at 0'&&no2.at===1&&no2.keys.length===9&&no2.keys[1]===K(2),'TC-DR16f one that a closer look found to be no win is left out, of a new ten and of the ten he is in: '+nn(no),{});
+   const no=deal(null,{},T0,(k)=>k===K(3)),no2=deal(set,{[K(0)]:ok()},0,(k)=>k===K(1));L.say(nn(no)==='0 1 2 4 5 6 7 8 9 10 at 0'&&nn(no2)==='0 2 3 4 5 6 7 8 9 10 at 1'&&no2.made===T0,'TC-DR16f one that a closer look found to be no win is left out of a new ten, and of the ten he is in, where the next takes its place: '+nn(no)+'; '+nn(no2),{});
+   const few={made:T0,cards:[3,5,8].map(K)},up=deal(few,{[K(5)]:ok()}),full=deal(set,{[K(0)]:ok()});L.say(nn(up)==='0 1 2 3 4 5 6 7 8 9 at 0'&&up.k==='on'&&up.deal===true&&up.made===T0&&up.done.indexOf(true)===5&&!full.deal,'TC-DR16f three wins were known when he first tapped, thirteen are now: the set fills up to ten, newest first, the one he won in it stays won ('+nn(up)+'); a full one takes no more until it is done',{done:up.done});
    const m=E.tryMark(undefined,K(3),T0+9,true,'wins'),clean=E.tryMark(undefined,K(3),T0+9,false,'wins'),days=m.again?m.again.due-m.again.day:0,W=Object.assign({},all,{[K(3)]:m}),q=(n)=>deal(set,W,T0+n*DAY);
    L.say(j(clean)===j({t:T0+9,ok:1})&&days>=3&&days<=7&&nn(q(days-1))==='10 11 12 at 0'&&q(days).k==='due'&&nn(q(days))==='3 at 0'&&nn(q(days+30))==='3 at 0','TC-DR16g a win that needed no second try is done with; one that needed one comes back alone on its day, '+days+' days later, and not the day before',{m});
    const back=E.tryMark(m,K(3),T0+days*DAY,false,'wins'),again=E.tryMark(m,K(3),T0+days*DAY,true,'wins'),early=E.tryMark(m,K(3),T0+DAY,false,'wins');L.say(!!back.ok&&!back.again&&!!m.again&&!!again.again&&again.again.due>m.again.due&&!!early.again&&early.again.due===m.again.due,'TC-DR16g won on its return it is done with, thrown away again it waits again, and won once more in between it still comes back on its day',{back,again,early});}
