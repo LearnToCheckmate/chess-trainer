@@ -116,9 +116,11 @@
    "id": "chat",
    "said": "Report and Block beside the other player's name, the rules once, insults not sent, video calls only with friends.",
    "when": "289 A, 23 Dec 2026",
-   "so": "Job ON8 builds it. The answers on chat and on what players write change with it.",
+   "so": "Built (ON8, batch 18). He reads the reports in the Firebase console and removes messages or closes accounts there; both stores want that soon after a report.",
    "covers": [
-    "q-rude"
+    "q-rude",
+    "rep-remove",
+    "k-reports"
    ]
   },
   {
@@ -299,7 +301,7 @@
      "id": "g-pers",
      "q": "Personal info: Address, Phone number, Race and ethnicity, Political or religious beliefs, Sexual orientation, Other info",
      "a": "No",
-     "why": "The app never asks for any of these.",
+     "why": "The app never asks for any of these. Where a state makes Google Play send the age group (job WB13), it stays on the phone.",
      "types": [
       "Address",
       "Phone number",
@@ -359,16 +361,18 @@
      "q": "Messages: Other in-app messages",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "The chat of an online game. Only the two players can read it.",
+     "detail": "The chat of an online game. Only the two players can read it, unless one of them reports the other: then its last messages go with the report.",
      "types": [
       "Other messages"
      ],
      "kinds": [
-      "games"
+      "games",
+      "reports"
      ],
      "privacy": [
       "game-what",
-      "game-seen"
+      "game-seen",
+      "rep-what"
      ],
      "said": [
       "chat"
@@ -496,22 +500,25 @@
      "q": "App activity: Other user-generated content",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "Notes on coach games and names of tournaments. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
+     "detail": "Notes on coach games, names of tournaments, and a report about a player. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other user-generated content"
      ],
      "kinds": [
       "progress",
-      "tournaments"
+      "tournaments",
+      "reports"
      ],
      "privacy": [
       "sync-coachgames",
       "to-what",
+      "rep-what",
       "ai-yours",
       "ask-shut"
      ],
      "said": [
-      "ai"
+      "ai",
+      "chat"
      ]
     },
     {
@@ -712,13 +719,14 @@
     {
      "id": "gc-rate",
      "q": "Content rating: the facts to answer from",
-     "a": "Players can talk to each other: yes, in the chat and in video calls. Players can share where they are: yes, a rough area, if they turn it on. Players can buy digital things: no. It is a web browser: no. Violence, fear, sex, bad language, drugs, gambling: none.",
+     "a": "Players can talk to each other: yes, by messages in the game they play, and by video call between friends. They agree to rules before the first message, a message with a word from our list of insults is not sent, and they can report and block each other. Players can share where they are: yes, a rough area, if they turn it on. Players can buy digital things: no. It is a web browser: no. Violence, fear, sex, bad language, drugs, gambling: none.",
      "why": "The questions themselves can only be read in the Play Console.",
      "privacy": [
       "game-what",
       "call-what",
       "near-what",
-      "pay-now"
+      "pay-now",
+      "q-rude"
      ],
      "said": [
       "chat"
@@ -1026,15 +1034,17 @@
      "q": "User Content: Emails or Text Messages",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "The chat of an online game.",
+     "detail": "The chat of an online game, and its last messages when a player reports the other.",
      "types": [
       "Emails or Text Messages"
      ],
      "kinds": [
-      "games"
+      "games",
+      "reports"
      ],
      "privacy": [
-      "game-what"
+      "game-what",
+      "rep-what"
      ],
      "said": [
       "chat"
@@ -1127,22 +1137,25 @@
      "q": "User Content: Other User Content",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "Names of tournaments and notes on coach games. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
+     "detail": "Names of tournaments, notes on coach games, and a report about a player. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other User Content"
      ],
      "kinds": [
       "tournaments",
-      "progress"
+      "progress",
+      "reports"
      ],
      "privacy": [
       "to-what",
       "sync-coachgames",
+      "rep-what",
       "ai-yours",
       "ask-shut"
      ],
      "said": [
-      "ai"
+      "ai",
+      "chat"
      ]
     },
     {
@@ -1291,7 +1304,7 @@
      "id": "a-rest",
      "q": "Surroundings: Environment Scanning. Body: Hands, Head. Other Data Types",
      "a": "No",
-     "why": "The app reads none of these.",
+     "why": "The app reads none of these. The age group Apple shares where a state asks for it (job WB13) stays on the phone, so it is not collected.",
      "types": [
       "Environment Scanning",
       "Hands",
@@ -1351,10 +1364,11 @@
      "id": "r-ugc",
      "q": "Capabilities: User-Generated Content",
      "a": "Yes",
-     "why": "Every signed-in player can see usernames and the names of tournaments, which players write.",
+     "why": "Every signed-in player can see usernames and the names of tournaments, which players write. Beside a name are Report and Block.",
      "privacy": [
       "fr-seen",
-      "to-where"
+      "to-where",
+      "q-rude"
      ],
      "said": [
       "chat"
@@ -1378,10 +1392,11 @@
      "id": "r-chat",
      "q": "Capabilities: Messaging and Chat",
      "a": "Yes",
-     "why": "The chat and the video call of an online game.",
+     "why": "The chat of an online game, and the video call between friends. Rules come first, insults are not sent, and beside the name are Report and Block.",
      "privacy": [
       "game-what",
-      "call-what"
+      "call-what",
+      "q-rude"
      ],
      "said": [
       "chat"
@@ -1585,7 +1600,7 @@
      "q": "Content Rights: does the app contain third-party content?",
      "a": "Yes, and I have the rights to it",
      "why": "Puzzles from the Lichess database, which is free for everyone (CC0), and YouTube's own player for lesson videos.",
-     "detail": "The chess engine is Stockfish, under the GNU General Public License, version 3, and four drawn styles of pieces are other people's, each under a license that lets everybody use them. Our privacy page names them all under Credits, with the makers, the licenses and the way to the engine's source code.",
+     "detail": "The chess engine is Stockfish, under the GNU General Public License, version 3, and four drawn styles of pieces are other people's, each under a license that lets everybody use them. Our privacy page names them all under Credits, with the makers, the licenses and the way to the engine's source code. {address}licenses.html has each license word for word.",
      "proof": [
       [
        "code",
@@ -1755,7 +1770,7 @@
     {
      "id": "n-notes",
      "q": "Notes for the reviewers (both stores)",
-     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {address}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby and Tournaments.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {address}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Start game, As White. It shows a code. On the second: Play, Online, Start game, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- The camera and the microphone are used only in a video call that a player starts or answers. The rough position is used only for Play nearby, when a player turns it on.\n- Reading a board from a photo, and Ask why in a review, are switched on for the developer's own account only. You will not see them, with an account or without, and no photo and no question of a player goes to an AI service.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {address}delete-account.html\n- Contact: {email}",
+     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {address}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby and Tournaments.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {address}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Start game, As White. It shows a code. On the second: Play, Online, Start game, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- Two players of a game can write to each other; only friends can video call. Before the first message the app shows its rules, with I agree. The three dots beside the other player's name, in the chat and in Friends, have Report and Block in them. A block counts at once and both ways. A message with a word from our list of insults is not sent. We read every report, and can remove messages and close accounts. All the rules: {address}terms.html\n- The camera and the microphone are used only in a video call that a player starts or answers. The rough position is used only for Play nearby, when a player turns it on.\n- Reading a board from a photo, and Ask why in a review, are switched on for the developer's own account only. You will not see them, with an account or without, and no photo and no question of a player goes to an AI service.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {address}delete-account.html\n- Contact: {email}",
      "why": "Fill in the test account where you paste it, not here. Apple allows 4,000 bytes.",
      "privacy": [
       "short-free",
@@ -1765,7 +1780,8 @@
       "cho-perm",
       "ai-owner",
       "ai-yours",
-      "del-how"
+      "del-how",
+      "q-rude"
      ],
      "proof": [
       [
@@ -1808,7 +1824,10 @@
       "As White",
       "Join",
       "Delete account",
-      "Delete my account"
+      "Delete my account",
+      "I agree",
+      "Report ",
+      "Block "
      ]
     }
    ]
@@ -1816,10 +1835,11 @@
  ],
  "later": [
   "The day Pro goes on sale: \"Purchase History\" becomes Yes in both stores, and each store asks for its own way of paying inside its app. Read both payment rules then.",
-  "When Report and Block are built (job ON8): the answers on chat and on what players write, and the notes, get the new buttons.",
   "When the phone reads a photo itself (job SC5): the scan buttons are back for everybody, nothing of a photo leaves the phone, and the notes and the reviewers' page name the part again.",
   "The day Ask why opens (job SC7: Claude, made by Anthropic, for players who say they are 18 or older): \"Other user-generated content\" and \"Other User Content\" then name the questions too, for App functionality, linked to the account; Apple's privacy answers and the reviewers' page say that Claude answers them and that the app asks for a yes first; Google's form for apps that show AI-made text gets a Yes. The lines to change stand in claude/agents/sc7/the-day-it-opens.md, and the checks are red until they are changed.",
   "The day alerts are switched on (job ON6): an address of the phone itself is then kept in the account. Apple counts a \"device-level ID\" as Device ID, and Google asks about \"Device or other IDs\", so both become Yes, for App functionality. The privacy page's line on alerts changes the same day.",
+  "The day Sign in with Apple goes on (job WB8): a name and an email then come from Google or from Apple, and Apple may give an address made for this app alone. The photo still comes from Google. No answer changes, only what stands beside it, and the notes for the reviewers name both buttons. The lines to change stand in claude/agents/wb8/the-day-it-goes-on.md, and the check of the pages is red until they are changed.",
+  "The day the two apps read the age group their store sends (job WB13: ageSignals in android/switches.json, ageRange in ios/switches.json): Apple's Age Assurance becomes Yes, because Apple's own list names the Declared Age Range API under it. Parental Controls stays No. No other answer changes: the age group never leaves the phone, so nothing more is collected.",
   "The day a country of the European Union or the United Kingdom is added: Apple's trader question comes back, and that country's rules are read first.",
   "When a new kind of data goes to the cloud: the privacy page first, then this page. A check goes red when the two differ."
  ],

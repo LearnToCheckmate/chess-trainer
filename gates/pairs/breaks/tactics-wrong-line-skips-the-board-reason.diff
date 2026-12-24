@@ -1,9 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..bd216c3 100644
+index 56a98c8e..d808a136 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7941,3 +7941,3 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
+@@ -8606,5 +8606,5 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
+   try{m=getLegal(pos).find(x=>x.fr===fr&&x.fc===fc&&x.tr===tr&&x.tc===tc)||null;}catch(e){m=null;}
    if(!m)return miss?('That piece cannot move there. '+miss):'';
--  try{const s=toSAN(pos,m,applyMove(pos.board,m));const w=wrongWhy(pos,m);
+-  try{const s=toSAN(pos,m,applyMove(pos.board,m));const w=wrongWhy(pos,m,card&&card.san?{sol:[card.san]}:null);
 +  try{const s=toSAN(pos,m,applyMove(pos.board,m));const w=null;
      if(w)return s+' '+w.text+'. Try again.';
+     return miss?('Not '+s+'. '+miss):'';

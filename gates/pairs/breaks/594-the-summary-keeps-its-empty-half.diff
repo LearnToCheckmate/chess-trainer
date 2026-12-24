@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index f9821f23..0c2e446c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21493,5 +21493,5 @@ function AppMain(){
+               Amber: flags/amber-549-rating-note-count. */const _nR=(hdrElo(_H,'w')?1:0)+(hdrElo(_H,'b')?1:0);const _acc='Accuracy is estimated from how much each move changed your chances of winning.';return(
+             <div data-ct="rev-summary-note" style={{textAlign:'center',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',lineHeight:1.5}}>{_nR===2?_acc+' The ratings come from the game itself.':_nR===1?_acc+' The rating shown comes from the game itself, which has none for the other player.':_acc}</div>);})()}
+-            {(padSide?!sumSkOpen:padUp)&&sumMoments&&review.analysis&&review.analysis.length>1&&(()=>{const go=(p)=>{setRevAuto(false);setReviewView('moves');setPly(Math.max(0,Math.min(review.plies.length,p)));};const gw=padSide?Math.min(920,vp.w-24):460,gh=padSide?(vp.h>=900?160:vp.h>=800?140:110):110;   /* batch 18 LY40 */
++            {false&&(padSide?!sumSkOpen:padUp)&&sumMoments&&review.analysis&&review.analysis.length>1&&(()=>{const go=(p)=>{setRevAuto(false);setReviewView('moves');setPly(Math.max(0,Math.min(review.plies.length,p)));};const gw=padSide?Math.min(920,vp.w-24):460,gh=padSide?(vp.h>=900?160:vp.h>=800?140:110):110;   /* batch 18 LY40 */
+               return(<SumMoments key={padSide?'s':'u'} fit={padSide} narrow={!padSide} rows={sumMoments} total={sumMoments.length} onGo={go} onAll={()=>{setRevListKey(true);try{localStorage.setItem('ct_revlist','key');}catch(e){}go(sumMoments.length?sumMoments[0].ply:0);}}
+                 graph={<div data-ct="sum-graph" role="img" aria-label="Evaluation graph - tap a point to open that move" style={{width:'100%',height:gh,flexShrink:0}}><EvalGraph analysis={review.analysis} bookN={(review.summary&&review.summary.book)||0} plies={review.plies} base={revBase(review)} ply={0} missed={revMissed} onJump={go} width={gw} height={gh}/></div>}/>);})()}

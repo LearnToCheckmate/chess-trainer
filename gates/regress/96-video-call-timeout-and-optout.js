@@ -20,7 +20,7 @@
 //  (a) TC-PL-068a: chess.jsx's VC_TIMEOUT_MS is 20000; tapping Video call shows Connecting; after the (shortened) timeout the call is
 //      gone, a hangup from this player is in the game document, and the words say BOTH possibilities ('not have picked up' and 'could
 //      not reach'); the Video call button is back.
-//  (b) TC-PL-068b: with 'Let opponents video call me' switched Off (and the store holding ct_vc_noring '1' afterwards), an incoming
+//  (b) TC-PL-068b: with 'Let friends video call me' (opponents, until ON8: only a friend can call) switched Off (and the store holding ct_vc_noring '1' afterwards), an incoming
 //      offer from the opponent never shows the ring, and the game document carries a hangup by this player marked declined:'noring'.
 //  (c) TC-PL-068c: switched back On, an incoming offer rings (vc-ring present - the arrival is proven before its absence is asserted
 //      anywhere), and when the caller hangs up the ring is gone (before #550 only an answered session cleared, so the ring outlived it).
@@ -38,6 +38,7 @@ const STUB=()=>{
   const watchers=[];const pushes=[];
   const deliver=()=>{const snap=JSON.parse(JSON.stringify(doc));for(const cb of watchers)try{cb(snap);}catch(e){}};
   const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},
+    friendsWatch(cb){setTimeout(()=>cb({incoming:[],friends:[{id:'f1',uid:them.uid,name:them.name,at:1}]}),30);return ()=>{};},   /* ON8 (#557): a call is between friends; gate 570 has the stranger's half */
     gameJoin:async()=>({id:'g1',color:'b'}),gameWatch(id,cb){watchers.push(cb);setTimeout(deliver,30);return ()=>{};},
     gamePush:async(id,d)=>{pushes.push(JSON.parse(JSON.stringify(d)));Object.assign(doc,d);setTimeout(deliver,20);return true;}};
   window.__vc={doc,pushes,them,deliver,push(d){Object.assign(doc,d);deliver();}};
@@ -79,7 +80,8 @@ L.run(async()=>{
     const b=await L.launch({geo:'kunal761',name:'vc-noring',store:{}});await b.ctx.addInitScript(STUB);await b.open('index.html?g=ABCDE');
     const ok=await joined(b);L.say(ok,'TC-PL-068b DENOMINATOR the stand-in game was joined and the call controls are on screen',{ok});
     const sw=ok&&await has(b,'[data-ct="vc-noring"]');
-    L.say(!!sw,'TC-PL-068b a switch "Let opponents video call me" is under the Video call button',{sw,text:sw?await txt(b,'[data-ct="vc-noring"]'):null});
+    const swt=sw?await txt(b,'[data-ct="vc-noring"]'):'';
+    L.say(!!sw&&/^Let friends video call me/.test(swt||''),'TC-PL-068b a switch "Let friends video call me" is under the Video call button ("'+swt+'")',{sw,text:swt});
     if(sw){
       await b.page.click('[data-ct="vc-noring"]');await b.settle(300);
       const stored=await b.page.evaluate(()=>localStorage.getItem('ct_vc_noring'));
