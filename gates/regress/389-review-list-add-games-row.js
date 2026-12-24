@@ -68,7 +68,7 @@ function read(){
   const noteEl=[...root.querySelectorAll('div,span,p')].find(x=>x.children.length===0&&LIM.test((x.textContent||'').trim()));
   const prog=document.querySelector('[data-ct="prog-panel"]');
   const leaf=(name)=>[...root.querySelectorAll('span,div,b')].find(z=>z.children.length===0&&(z.textContent||'').trim()===name&&!sr(z));
-  const mkL=leaf('Practice your mistakes'),brL=leaf('Famous brilliant moves')||leaf('Your brilliant moves');
+  const mkL=leaf('Practice mistakes'),brL=leaf('Brilliant moves');   // RE-KEYED batch 18 DR12 (question 309): the names have no 'your'
   const mkC=mkL&&mkL.closest('button'),brC=brL&&brL.closest('button');
   // the Add games row: the element painting the words "Add games", up to the bordered box that holds it
   const agL=leaf('Add games');let box=agL;while(box&&box!==root){const c=getComputedStyle(box);if(parseFloat(c.borderTopWidth)>0&&c.borderTopStyle!=='none')break;box=box.parentElement;}if(box===root)box=null;
