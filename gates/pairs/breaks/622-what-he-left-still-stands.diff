@@ -1,0 +1,12 @@
+diff --git a/index.html b/index.html
+index 975d8a5..2a8876b 100644
+--- a/index.html
++++ b/index.html
+@@ -500,6 +500,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       /* AO-3: what he offered and leaves is taken back. A dead line refuses it, and the app asks again */
+       C._gameBack = function(id){ const u=auth.currentUser; if(!u) return Promise.reject(new Error('signin')); const ref=doc(db,'games',id); return runTransaction(db, async function(tx){
+-          const s=await tx.get(ref), g=s.exists()?s.data():null; if(!g) return 'gone'; if(g.status==='waiting'){ tx.delete(ref); return 'gone'; } if(g.result==null) return 'on';
+-          if(g.rematchBy===(g.w&&g.w.uid===u.uid?'w':'b')) tx.update(ref, {rematchBy:null, updatedAt:Date.now()}); return 'gone'; }); };
++          const s=await tx.get(ref), g=s.exists()?s.data():null; if(!g) return 'gone'; return 'gone'; }); };
+       /* a move of his that the server had long after its tap, with nothing answered yet: an older app counts from moveAt, so the time is put right for it, and his own clock with it */
+       C._gameLate = function(id,was,side,left){ const ref=doc(db,'games',id); return runTransaction(db, async function(tx){ const s=await tx.get(ref), cur=s.exists()?s.data():null;
