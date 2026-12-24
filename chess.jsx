@@ -8160,7 +8160,7 @@ function QueenGlyph({idp='q',style}){
 function HomeIntro({big,compact,force}){
   const qH=compact?52:(big?84:64), qW=qH*56/66;
   const pH=compact?28:(big?40:32), pW=pH*48/58;
-  const stageH=compact?92:(big?176:122), base=8;
+  const stageH=compact?92:(big?(padPage()?130:176) /* LY38: on an upright iPad the empty room over the queen goes into Home's own size */:122), base=8;
   const offs=[-2.1,-0.85,0.85,2.1].map(m=>m*pW);
   const [go,setGo]=useState(false);
   useEffect(()=>{
