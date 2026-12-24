@@ -34,7 +34,16 @@
 // KNOW ITS LIMIT: the Daily puzzle and the online packs come over the network and are not driven on the screen; 40 puzzles of the pack are handed to the function the way theirs are. The drill cards are
 // made the way the review makes them, from the stored depth-16 numbers, and not by a review run in the gate.
 // CT_G549_BLOCKS=words,screen; CT_G549_PART=<i>/<n>, a slice of the pack (a slice is never the whole gate); CT_G549_GEOS=kunal761,se.
-// CONTROLS: gates/pairs/jobs/puzzle-hints-fit-the-move-they-are-about-2026-12-23.json. No control has run yet.
+// CONTROLS: gates/pairs/jobs/puzzle-hints-fit-the-move-they-are-about-2026-12-23.json. The eight ran by hand, each over a slice of the pack, the drill cards and the famous cards whole; the proof run over all
+// of it has not run yet.
+// CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/200 how=#557 PZ21 (batch 18, B13): breaks/549-a-check-is-told-to-stop-their-mate-first.diff - red: TC-PZ21m; the real code 17 of 17 on such a slice
+// CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=5 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/200 how=#557 PZ21 (batch 18, B13): breaks/549-in-check-and-not-told.diff - red: TC-PZ21d, TC-PZ21l, TC-PZ21m; the real code 17 of 17 on such a slice
+// CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/200 how=#557 PZ21 (batch 18, B13): breaks/549-the-check-is-given-to-the-piece-that-moves.diff - red: TC-PZ21m; the real code 17 of 17 on such a slice
+// CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=2 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/200 how=#557 PZ21 (batch 18, B13): breaks/549-a-guarded-queen-is-short-of-defenders.diff - red: TC-PZ21i, TC-PZ21m; the real code 17 of 17 on such a slice
+// CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/200 how=#557 PZ21 (batch 18, B13): breaks/549-the-quiet-hint-always-says-the-worst-piece.diff - red: TC-PZ21j; the real code 17 of 17 on such a slice
+// CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/200 how=#557 PZ21 (batch 18, B13): breaks/549-a-famous-card-says-you-found-it.diff - red: TC-PZ21k; the real code 17 of 17 on such a slice
+// CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/30 how=#557 PZ21 (batch 18, B13): breaks/549-a-mate-hint-reads-the-task-back.diff - red: TC-PZ21f; the real code 17 of 17 on such a slice
+// CONTROL-RECORD: 7b67184a 2026-12-24 total=17 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G549_BLOCKS=words,CT_G549_PART=1/30 how=#557 PZ21 (batch 18, B13): breaks/549-a-mate-hint-names-the-one-move.diff - red: TC-PZ21h; the real code 17 of 17 on such a slice
 const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract');
 const BLOCKS=(process.env.CT_G549_BLOCKS||'words,screen').split(','),PART=/^(\d+)\/(\d+)$/.exec(process.env.CT_G549_PART||'');
 const few=(l)=>l.length?': '+l.slice(0,3).join('; '):'';
@@ -119,7 +128,7 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=p
   L.say(ALL.length===890&&broken.length===0&&first===PZ.length&&(PART||(later>1100&&inChk>=40&&mate1>=60))&&C.length>=100&&dChk>=4&&F.length===50,'TC-PZ21a DENOMINATOR '+ALL.length+' puzzles'+part+', '+first+' first hints and '+later+' later ones, every line replayed ('+broken.length+' do not'+few(broken)+'); '+inChk+' start in check, '+mate1+' hints stand before a mate in one that the task names; '+C.length+' drill cards from his 40 games, '+dChk+' of them in check; '+F.length+' famous cards',{});
   const line=(c,t)=>L.say(N>0&&get(c).length===0,'TC-PZ21'+c+' '+t+' ('+get(c).length+' of '+N+' do not hold'+few(get(c))+')',{n:get(c).length});
   line('b','no hint promises a check, a capture or a forcing move that the answer is not, and what can be taken is what the answer takes');
-  L.say(O.length>=10&&offO.length===0,'TC-PZ21b an online puzzle gets the same first hint, read from its position ('+(O.length-offO.length)+' of '+O.length+few(offO)+')',{});
+  L.say(O.length>=(PART?1:40)&&offO.length===0,'TC-PZ21b an online puzzle gets the same first hint, read from its position ('+(O.length-offO.length)+' of '+O.length+few(offO)+')',{});
   line('c','no danger is named where the answer is a check, and one that is named is there ('+danger+' hints name one)');
   line('d','a player in check is told so first, and by how the answer ends it; nobody else is');
   line('e','every check and every mate is given to the piece that gives it ('+off+' times a piece steps aside and the one behind it gives it)');
