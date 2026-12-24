@@ -1,0 +1,10 @@
+POSITION after [the start]  2r1r1k1/1pp2p1p/pq4p1/3p4/3P4/8/PP1Q1PPP/R3KB1R w KQ - 0 1  depth 18, 4 moves
+  kept: Be2 2.77   next: Kd1 0.45   margin 2.32
+  Be2 2.77, reply Re4: on
+POSITION after [Be2 Re4]  2r3k1/1pp2p1p/pq4p1/3p4/3Pr3/8/PP1QBPPP/R3K2R w KQ - 0 1  depth 18 (the best six; the others at depth 13), 30 moves
+  kept: O-O-O 3.08, O-O 2.64   next: Kf1 1.53   margin 1.11
+  O-O-O 3.08: THE GOAL
+  O-O 2.64: THE GOAL
+  slips: Kf1 1.53 reply Rce8; f3 0.81 reply Rxd4; Qg5 -1.96 reply Qxb2; Qc3 -2.68 reply Rce8; a4 -2.68 reply Rce8; b3 -2.68 reply Rce8; Rd1 -2.68 reply Rce8; Rb1 -2.68 reply Rce8; b4 -2.68 reply Rce8; Rc1 -2.68 reply Rce8; h4 -2.70 reply Rce8; g3 -2.73 reply Rce8; g4 -2.84 reply Rce8; Qd3 -2.95 reply Qxb2; Qc1 -2.96 reply Rce8; Rf1 -3.01 reply Rce8; Qh6 -3.04 reply Rce8; h3 -3.17 reply Rce8; a3 -3.21 reply Rce8; Qc2 -3.22 reply Rce8; Qd1 -3.28 reply Qxb2; Kd1 -3.28 reply Rxd4; f4 -3.82 reply Rce8; Rg1 -3.85 reply Rce8; Qe3 -5.13 board: gives up the queen for a rook (Rxe3); Qf4 -5.44 board: hangs the queen (Rxf4); Qa5 -6.33 board: hangs the queen (Qxa5+); Qb4 -6.59 board: hangs the queen (Qxb4+)
+  slips: Kd1 0.45 reply Re4; Qe3 -5.55 reply Qb4+; Qe2 -5.97 reply Qb4+
+TABLE  book:{m:{f1e2:{r:'e8e4',m:{e1c1:1,e1g1:1},x:'c8e8',o:{f2f3:'e4d4',e1d1:'e4d4',d2g5:'b6b2',d2d3:'b6b2',d2d1:'b6b2'},w:{c8e8:': both his rooks press on your bishop now',e4d4:' and takes a pawn',b6b2:' and takes a pawn'}}},x:'b6b4',o:{e1d1:'e8e4'},w:{e8e4:': your king has moved, so it can never castle now',b6b4:': his rook takes your queen next'}}

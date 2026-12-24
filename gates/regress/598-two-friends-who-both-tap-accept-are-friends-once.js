@@ -85,7 +85,8 @@
 // CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=3 scope=env:CT_G598_ONLY=n,CT_INDEX=break:598-the-list-shows-every-document how=the pairs break the-list-shows-every-document applied: TC-ON10h, k and the first s red
 // CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=2 scope=env:CT_G598_ONLY=n,CT_INDEX=break:598-remove-takes-the-row-alone how=the pairs break remove-takes-the-row-alone applied: TC-ON10i and the second s red
 // CONTROL-RECORD: 520be6cd 2026-12-24 total=24 red=1 scope=env:CT_G598_ONLY=n,CT_INDEX=b920499a5c43 how=THE FALLBACK TAKEN AWAY (a write that is refused where nothing of the pair is found is not tried again under a new name; index.html edited by hand): TC-ON10r red (Kunal reads "already pending" and Peter is never asked)
-// Block a (the app's sentence and the double tap) had not run when the job was handed over, 24 Dec 14:0xZ: no control of it is claimed until a record stands here.
+// Block a (the app's sentence and the double tap) ran once, 24 Dec 2026, in the no-browser tool on the job's own bundle (a82ff1aa9d96), 5 of 5: its logic, not evidence for a screen. No control of it is claimed until a
+// record stands here.
 const L=require('../lib');
 const B=require('../drive/bridge');
 const fs=require('fs'),path=require('path');

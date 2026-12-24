@@ -132,6 +132,8 @@ w768h1024:{w:768,h:1024,safe:'',label:'768x1024',why:'batch 18 LY37 (gate 591): 
 w834h1194:{w:834,h:1194,safe:'',label:'834x1194',why:'batch 18 LY37 (gate 591): the 11 inch iPad Pro upright, one of the four sizes his answer on question 282 is closed on.'},
 w750h1522:{w:750,h:1522,safe:'',label:'750x1522',why:'batch 18 LY37 (gate 22, block band): a phone whose page the browser shows at half its size (50 percent) has a page twice as wide and twice as tall. By its shape it is no iPad, so Review keeps the column with the reserved band under the board there, which no iPad draws any more.'},
 w1024h1366:{w:1024,h:1366,safe:'',label:'1024x1366',why:'batch 18 LY37 (gate 591): the largest iPad upright, where Puzzles, Review and a game stopped their board at 820 and 900 of 1024.'},
+ w1032h1376:{w:1032,h:1376,safe:'',label:'1032x1376',why:'the 13-inch iPad held upright (the M4 and M5 iPad Pro, the 13-inch iPad Air shows 1024x1366): 344 points taller than wide, too little for rows of 52 under a board at 226. #557 LY37: Puzzles redrew without end there (found by B3), gate 591 and gates/drive/settle.js.'},
+ w810h1080:{w:810,h:1080,safe:'',label:'810x1080',why:'the 10.2-inch iPad held upright, the iPad most people have: a full board leaves 270 points for everything else. #557 LY37, gate 591.'},
 w840h1050:{w:840,h:1050,safe:'',label:'840x1050',why:'a tablet or desktop window 840x1050 that gate 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w844h390:{w:844,h:390,safe:'',label:'844x390',why:'a sideways phone or tablet 844x390 that gates 35, 39, 47, 62, 64, 114 and 10 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w932h430:{w:932,h:430,safe:'',label:'932x430',why:'a sideways phone or tablet 932x430 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
@@ -164,9 +166,31 @@ w1440h900:{w:1440,h:900,safe:'',label:'1440x900',why:'a desktop window 1440x900 
 w1920h970:{w:1920,h:970,safe:'',label:'1920x970',why:'a desktop window 1920x970 that gates 141, 142, 143, 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w1920h1080:{w:1920,h:1080,safe:'',label:'1920x1080',why:'a desktop window 1920x1080 that gates 143, 149, 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w2560h1320:{w:2560,h:1320,safe:'',label:'2560x1320',why:'a desktop window 2560x1320 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
-w2560h1440:{w:2560,h:1440,safe:'',label:'2560x1440',why:'a desktop window 2560x1440 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'}};
+w2560h1440:{w:2560,h:1440,safe:'',label:'2560x1440',why:'a desktop window 2560x1440 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+/* #557 batch 18 B5, WB6 (jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23): THE COMMON ANDROID SIZES, AS CHROME SHOWS A PAGE ON THEM. The app never scrolls the
+   page itself, so Chrome's address bar never goes away, and what is left of the screen is: its height less the status bar (24), the address bar (56; from 600 wide a tab strip of
+   40 over it) and the three buttons at the foot (48); on a phone held sideways the three buttons stand at the side (48) instead. READ 23 Dec 2026: status_bar_height_default 24dp,
+   navigation_bar_height 48dp and navigation_bar_width 48dp in AOSP's core/res/res/values/dimens.xml (github.com/aosp-mirror/platform_frameworks_base, main);
+   default_action_bar_height 56dp in Chromium's components/browser_ui/styles/android/java/res/values/dimens.xml and tab_strip_height 40dp in
+   chrome/browser/ui/android/toolbar/java/res/values-sw600dp/dimens.xml (github.com/chromium/chromium, main). As a check: Playwright's own figure for a Pixel 5 (393x851) is 393x727
+   and 802x293. A phone that is swiped instead of having three buttons shows 24 to 48 more; the app put on the Home Screen, or in a store's shell, has the 56 of the address bar too. */
+w360h512:{w:360,h:512,safe:'',label:'360x512 (360x640 in Chrome)',why:'batch 18 WB6 (gate 515): the small Android screen (Galaxy S5, Moto G4 and Nexus 5 in the list Playwright carries), 360x640, upright in Chrome.'},w592h280:{w:592,h:280,safe:'',label:'592x280 (640x360 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w360h672:{w:360,h:672,safe:'',label:'360x672 (360x800 in Chrome)',why:'batch 18 WB6 (gate 515): a narrow, tall Android screen, 20 by 9, 360x800, upright in Chrome.'},w752h280:{w:752,h:280,safe:'',label:'752x280 (800x360 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w384h726:{w:384,h:726,safe:'',label:'384x726 (384x854 in Chrome)',why:'batch 18 WB6 (gate 515): an Android screen between the narrow and the wide ones, 384x854, upright in Chrome.'},w806h304:{w:806,h:304,safe:'',label:'806x304 (854x384 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w412h787:{w:412,h:787,safe:'',label:'412x787 (412x915 in Chrome)',why:'batch 18 WB6 (gate 515): the wide Android screen (Pixel 6, 7 and 8 in the list Playwright carries), 412x915, upright in Chrome.'},w867h332:{w:867,h:332,safe:'',label:'867x332 (915x412 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w673h673:{w:673,h:673,safe:'',label:'673x673 (673x841 in Chrome)',why:'batch 18 WB6 (gate 515): a foldable, open, 673x841, upright in Chrome.'},w841h505:{w:841,h:505,safe:'',label:'841x505 (841x673 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w800h1112:{w:800,h:1112,safe:'',label:'800x1112 (800x1280 in Chrome)',why:'batch 18 WB6 (gate 515): an Android tablet, 800x1280, upright in Chrome.'},w1280h632:{w:1280,h:632,safe:'',label:'1280x632 (1280x800 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+/* ONE PHONE THAT FOLDS, both ways round of its fold: Google Play asks from April 2027 that an app fills any screen and keeps its place when the phone is folded, turned or resized (developer.android.com,
+   "Elevating apps: New adaptive quality standards on Google Play", 18 Nov 2026, read 23 Dec 2026). The screens are the Galaxy Z Fold 5's in Chrome's own device list, 344x882 closed and 690x829
+   open (front_end/models/emulation/EmulatedDevices.ts, ChromeDevTools/devtools-frontend, main, read 23 Dec 2026), less the status bar (24) and the address bar (56): the lead's sizes, "about 700
+   by 750 open, about 350 wide closed". */
+w344h802:{w:344,h:802,safe:'',label:'344x802 (a folding phone closed, 344x882, in Chrome)',why:'batch 18 WB6 (gate 515): a folding phone closed, the outer screen of a Galaxy Z Fold 5 in Chrome.'},
+w690h749:{w:690,h:749,safe:'',label:'690x749 (the same phone open, 690x829, in Chrome)',why:'batch 18 WB6 (gate 515): the same phone open, nearly square.'}};
 // THE DRILL SEVEN as GEOS names, in gate 51's order. gates/audit/geometry-sets.sh G4 holds this equal to gate 51's
 // ALLGEOS, so a gate that iterates L.TA7 cannot silently cover six.
+/* the six Android screens of WB6: [the screen, its page upright in Chrome, its page held sideways] */
+const ANDROID=[['360x640','w360h512','w592h280'],['360x800','w360h672','w752h280'],['384x854','w384h726','w806h304'],['412x915','w412h787','w867h332'],['673x841','w673h673','w841h505'],['800x1280','w800h1112','w1280h632']];
+const FOLD=['w344h802','w690h749'];   // the folding phone of WB6, closed and open
 const TA7=['se','w360','w375h667','kunal761','390','w414','w440'];   // the phone member kunal761 (R19) since batch 18 B3, QA33; was kunal730
 
 // #480. WHAT THIS CONTAINER IS, PRINTED INTO EVERY LOG, BECAUSE THE PINS DEPEND ON IT AND NOTHING RECORDED IT.
@@ -512,7 +536,9 @@ async function launch(opts={}){
      sentence in one span[data-san] holding span[data-san-piece] icons), so a message is no longer a LEAF element. __ctLeaf(e) is what every gate
      means by 'a leaf with this text': no children, or children that are only that wrapper and its icons. On a page with no icons it is exactly
      e.children.length===0, so it reads every older bundle as before. */
-  await ctx.addInitScript(()=>{try{window.__ctLeaf=(e)=>{if(!e||e.nodeType!==1)return false;if(e.hasAttribute('data-san')||e.closest('[data-san-piece]'))return false;for(const c of e.children){if(!(c.hasAttribute('data-san')||c.hasAttribute('data-san-piece')))return false;}return true;};}catch(e){}});
+  await ctx.addInitScript(()=>{try{window.__ctLeaf=(e)=>{if(!e||e.nodeType!==1)return false;if(e.hasAttribute('data-san')||e.hasAttribute('data-words')||e.closest('[data-san-piece]'))return false;for(const c of e.children){if(!(c.hasAttribute('data-san')||c.hasAttribute('data-san-piece')||c.hasAttribute('data-words')/* batch 18 LS43: a text with dots under its chess words is one span[data-words] */))return false;}return true;};}catch(e){}});
+  /* #557 batch 18 (WB6): the size a word and a button are DRAWN at, window.__ctDrawn - gates/drive/drawn.js says why and how */
+  await ctx.addInitScript(require('./drive/drawn').IN_PAGE);
   await ctx.addInitScript((st)=>{try{if(!sessionStorage.getItem('ct_seeded')){for(const k in st)localStorage.setItem(k,typeof st[k]==='string'?st[k]:JSON.stringify(st[k]));sessionStorage.setItem('ct_seeded','1');}}catch(e){}},store);
   // ── ENGINE FAILURE [#549, item (108); jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-
   // route-reaches-the-single-worker-fallback-2026-10-21]. Every gate that reviews a game forces ct_pool, and ct_pool=1
@@ -564,7 +590,8 @@ async function launch(opts={}){
       const unsub=()=>()=>{};
       const base={ready:true,user:me,onAuth(cb){setTimeout(()=>{try{cb(me);}catch(e){}},30);},
         proWatch(cb){S.proWatchCalls++;setTimeout(()=>{try{cb(true);}catch(e){}},40);return ()=>{};},
-        load:async()=>null,save:async()=>{},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},
+        /* AC19 (batch 18): an account whose document was there and is not any more reads as deleted, and the app signs him out. So once the app has saved, the next start of the page finds a document: an empty one, which changes nothing on this device */
+        load:async()=>{try{return sessionStorage.getItem('__ctProDoc')==='1'?{ctProgress:{}}:null;}catch(e){return null;}},save:async(d)=>{try{if(d&&d.ctProgress)sessionStorage.setItem('__ctProDoc','1');}catch(e){}},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},
         friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},0);return ()=>{};},
         gameWatch:unsub(),nearbyList:unsub(),tourList:unsub(),tourWatch:unsub(),gameLeave(){},mmCancel(){}};
       const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
@@ -950,4 +977,4 @@ function geoKeyOf(geo){if(geo==null||typeof geo==='string')return geo;if(typeof 
   return geo;}
 const geoIs=(geo,w,h)=>{if(typeof geo!=='string'||!Object.prototype.hasOwnProperty.call(GEOS,geo))return false;const g=GEOS[geo];return g.w===w&&g.h===h;};
 const HOME_SCREEN_APP={geo:{w:375,h:761,safe:'',label:'375x812 Home Screen app: 761 layout viewport, the 812 shell, real insets 51/31'},screen:{w:375,h:812},realInsets:'51,31',store:{ct_fullh:'1'}};
-module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
+module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ANDROID,FOLD,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};

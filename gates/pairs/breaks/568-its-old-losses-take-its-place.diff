@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6659,7 +6659,7 @@
+   /* a whole opening says nothing about what goes wrong in it: where one thing the other side does there costs nearly as much, and the games left over are not in the same trouble, that is
+      the spot (his 1.d4 e5 is the games where White takes on e5, not the few where it does not) */
+   const calm=(c,p)=>{const S=new Set(p.rows),R=c.rows.filter(r=>!S.has(r)),m=R.length&&R.every(r=>reads[r.k])?spotMid(R.map(r=>reads[r.k].a)):null;return p.rows.length+R.length===c.rows.length&&!(c.back&&m!==null&&m<=-SPOT_BEHIND)&&!(c.under>=SPOT_UNDER&&R.length>=3&&spotTally(R).score<c.usual-SPOT_UNDER);};
+-  for(const c of G){if(!c.is||kept.length>=SPOT_MAX)break;if(gone.some(k=>one(k,c))||(!c.held&&old(c)))continue;let x=c;
++  for(const c of G){if(!c.is||kept.length>=SPOT_MAX)break;if(gone.some(k=>one(k,c)))continue;let x=c;
+     if(c.whole&&!c.held)x=G.find(p=>p.is&&p.kind!=='pos'&&p.side===c.side&&p.op===c.op&&p.n<c.n&&p.cost>=c.cost*.8&&calm(c,p))||c;
+     if(x===c&&!c.held&&c.kind==='reply'&&!spotPawn(c.reply))x=G.find(p=>p.is&&p.kind==='reply'&&p.side===c.side&&p.op===c.op&&spotPawn(p.reply)&&p.cost>=c.cost*.85&&one(p,c)&&!gone.some(k=>one(k,p)))||c;
+     kept.push(x);gone.push(x,c);}

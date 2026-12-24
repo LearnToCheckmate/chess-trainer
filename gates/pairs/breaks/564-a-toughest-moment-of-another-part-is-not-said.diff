@@ -1,9 +1,0 @@
-diff --git a/chess.jsx b/chess.jsx
-index 761b8351..be80bdcd 100644
---- a/chess.jsx
-+++ b/chess.jsx
-@@ -4064,3 +4064,3 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
-       /* RV84: the words that follow agree with the part named. A toughest moment from another part than the one named says which: 'came earlier, in the opening: 7...Ne5' */
--      const _tp=part(tI),_where=(ph&&_tp!==_pI)?(' came '+(_tp<_pI?'earlier':'later')+', in '+PART_NAME[_tp]+': '):' was ';
-+      const _tp=part(tI),_where=false?(' came '+(_tp<_pI?'earlier':'later')+', in '+PART_NAME[_tp]+': '):' was ';
-       msg+=(msg?' ':'')+'The toughest moment'+_where+(_cw.name||psan(tI))+(revDecided(rv,tI)?' (a game-deciding swing).':(_l>=90&&_l<800)?(' (about '+(_l/100).toFixed(1)+' pawns).'):'.')+(_cw.why?(' '+_cw.why):'');}

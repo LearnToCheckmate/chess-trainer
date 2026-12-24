@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..5f6b91a 100644
+index 53407c95..e6b081b5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14624,3 +14624,3 @@ function AppMain(){
-       if(z0<0.85&&kept&&!homePh.noNew&&col.querySelector('[data-ct="home-newhere"]')){setHomePh(f=>({...f,noNew:true}));return;}   /* PL10: he is in the middle of a game, so where even the smallest scale would scroll (320x568: 655 in 568, measured 23 Dec 2026) the New here card waits; the streak card opens the same first lesson meanwhile (HM11) */
--      const z=Math.max(0.85,z0);setHomePh(f=>({...f,z,done:true}));return;}
-+      const z=Math.max(0.85,z0);setHomePh(f=>({...f,done:true}));return;}
-     const free=avail-need;if(free<1||kids.length<2){setHomePh(f=>({...f,done:true}));return;}
+@@ -14733,3 +14733,3 @@ function AppMain(){
+     if(need>avail+1&&kept&&!homePh.noCoach&&!hSide){setHomePh(f=>({...f,noCoach:true}));return;}   /* PL10: with a game in progress and no room for both, the coach line gives the game's row its place; then the rest is measured again */
+-    if(need>avail+1&&!homePh.full){setHomePh(f=>({...f,f:0,full:need}));return;}   /* too tall as drawn: the smallest drawing is measured too */
++    if(need>avail+1&&!homePh.full){setHomePh(f=>({...f,done:true}));return;}   /* too tall as drawn: the smallest drawing is measured too */
+     if(homePh.full){

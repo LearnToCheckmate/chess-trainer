@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6609,7 +6609,7 @@
+   for(let k=0;;k++){const bm=uciToMove(g,v.best),near=spotNear(v,side),al=near&&uciToMove(g,v.alt);o.sol.push(spotSan(g,bm));o.also.push(al?[spotSan(g,al)]:[]);o.only.push(!near);o.cps.push(v.cp);
+     const g2=makeMove(g,bm);if(k>=SPOT_REPLIES||over(g2))break;const his=spotReply(R,g2);let rep=his&&findMoveBySAN(g2,his.san);const n=rep?his.keys.length:0;
+     if(!rep){const w=await deep(toFEN(g2));if(!w)return null;rep=w.best&&uciToMove(g2,w.best);if(!rep)break;}
+-    const g3=makeMove(g2,rep);if(over(g3))break;const z=await deep(toFEN(g3));if(!z)return null;if(!z.best||!uciToMove(g3,z.best)||(!n&&spotNear(z,side))||getLegal(g3).length<2)break;
++    const g3=makeMove(g2,rep);if(over(g3))break;const z=await deep(toFEN(g3));if(!z)return null;if(!z.best||!uciToMove(g3,z.best)||getLegal(g3).length<2)break;
+     o.reply.push(spotSan(g2,rep));o.from.push(n);g=g3;v=z;}
+   return o;}
+ /* WHAT THE BOARD SAYS, by rule and never more. spotPin: the men of his that a bishop, a rook or a queen of the other side pins to his king or his queen. spotIdea(g,mv,last): one sentence about

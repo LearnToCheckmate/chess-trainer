@@ -1,13 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4575eb4..bee2992 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13345,7 +13345,7 @@ function AppMain(){
-           <div data-ct="pz-line-moves" style={{fontWeight:600,color:'#3c3f47'}}>{c.kind==='line'?'The line: ':('Mate in '+c.n+': ')}{ws.flatMap((w1,k)=>[k?' ':'',(<span key={k} data-ct="pz-line-move" data-cur={k===pzLine.i?'1':undefined} ref={(el)=>{/* the move on the board is kept in the bubble's window: only its text scrolls, never the page */if(!el||k!==pzLine.i)return;const bx=el.closest('[data-ct="pz-msg-text"]');if(!bx)return;const r=el.getBoundingClientRect(),z=bx.getBoundingClientRect();if(r.top<z.top)bx.scrollTop-=z.top-r.top;else if(r.bottom>z.bottom)bx.scrollTop+=r.bottom-z.bottom;}} onClick={(e)=>{e.stopPropagation();setPzPlay(false);pzLineGo(k);}} style={{cursor:'pointer',whiteSpace:'nowrap',borderRadius:5,padding:'0 3px',...(k===pzLine.i?{background:'rgba(0,0,0,.14)',color:'#15171c'}:null)}}>{sanTx(w1)}</span>)])}</div>
-           {c.kind==='line'&&!lost&&(<div data-ct="pz-line-why" style={{marginTop:6}}>{sanTx(puzMsg,true)}</div>)/* #554 B3 item 114: the explanation stays in the box under the line */}</div>);})()
+@@ -18595,5 +18595,5 @@
          :isHint?(<MvHint words={hintWords(puzMsg)}/>)
--        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}</>)}
-+        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{false&&kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}</>)}
+         :isLab?(pzLab&&<PzLabelLine {...pzLab} first/>)
+-        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}{lab&&<PzLabelLine {...lab} onLearn={pzLearn}/>}{ask&&curPuz.ask.from&&(<div data-ct="pz-from" style={{marginTop:2,fontSize:12.5,lineHeight:'17px',color:'#55565e'}}>{curPuz.ask.from}</div>)}</>)}
++        :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{false&&kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}{lab&&<PzLabelLine {...lab} onLearn={pzLearn}/>}{ask&&curPuz.ask.from&&(<div data-ct="pz-from" style={{marginTop:2,fontSize:12.5,lineHeight:'17px',color:'#55565e'}}>{curPuz.ask.from}</div>)}</>)}
      </MvBubble>);};
    // #338: keep pzStackH in step with the text above / controls below the puzzle board. Their widths do NOT depend on the board, so this cannot feed back into itself.
-   /* #554 seat B4: a LAYOUT effect, not a plain one, so the stack is measured after the DOM changes and BEFORE the frame is painted, and the

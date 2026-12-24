@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..3d91000 100644
+index 50d428b..7efaa6a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3701,3 +3701,3 @@ function reviewText0(a,ctx){
+@@ -4485,3 +4485,3 @@ function reviewText0(a,ctx){
       line takes back is under a pawn - is said as 'takes', never 'wins' (22 of his 1839 good-move lines said 'wins' for a trade, measured) */
 -  {const F=a.fx;if(F&&F.after&&F.after.line&&!(F.after.mate&&F.after.mate.side===F.M)&&(F.moveGain-F.after.line.net)<1)did=did.map(x=>String(x).replace(/^wins (the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/,'takes $1 $2'));}
 +  {const F=a.fx;if(false&&F&&F.after&&F.after.line&&!(F.after.mate&&F.after.mate.side===F.M)&&(F.moveGain-F.after.line.net)<1)did=did.map(x=>String(x).replace(/^wins (the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/,'takes $1 $2'));}
-   if(_XW&&did[0]===_XW.s)did=did.filter((x,i)=>i===0||!/ out of danger$|^backs up |^saves /.test(x)).map(x=>x.replace(/, so it has to move$/,''));   // RV49: beside the count of the exchange, not that the piece left danger or guards something
+   /* RV82 (B1-06's k054): 9...Bxd1 took the queen and 10.Bxd8 takes the other, on another square: 'It wins their queen' is a swap, so it 'takes their queen in return', as the sentence on the move before says.

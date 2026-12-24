@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index be295b2..318146e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18867,3 +18867,3 @@ function AppMain(){
+@@ -22357,5 +22357,5 @@
+                 buttons beside it; the Skills row opens the full panel. Start review moves into the top row (no footer), so the whole summary fits one
                  sideways screen (812x375). */}
 -            {review.cut&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
 +            {false&&(<div data-ct="rev-cut" role="status" style={{background:'rgba(245,158,11,.12)',border:'1px solid rgba(245,158,11,.45)',borderRadius:12,padding:'8px 12px',fontSize:14,color:'#f5d08a',lineHeight:1.4}}><b data-ct="rev-cut-head">{cutHead(review.cut)}</b>{' '+cutWhy(review.cut)}</div>)}{/* batch 18 RV55: a game read only part of the way says so first, above the coach's words and any accuracy; never on a whole game */}
-             {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
+             {_CO&&<SumCoach parts={_CO.parts} onWord={wordOpen}/>}
+             {review.again&&review.again.moved&&review.again.moved.length>0&&<RevAgain key={review.again.moved.map(m=>m.i+m.to).join()} moved={review.again.moved}/>}{/* RV73 part 2 (his 290 A, as drawn): a review he already had has just had its second look, and this says which grades it changed; only at that opening */}

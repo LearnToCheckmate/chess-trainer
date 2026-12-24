@@ -1,0 +1,10 @@
+diff --git a/gates/drive/in-time.js b/gates/drive/in-time.js
+--- a/gates/drive/in-time.js
++++ b/gates/drive/in-time.js
+@@ -5,5 +5,5 @@
+ 'use strict';
+ const SECS=+process.env.CT_DRAW_SECS||60;let t=null;
+-module.exports=(what)=>{clearTimeout(t);if(!what)return;
++module.exports=(what)=>{if(t)return;
+   t=setTimeout(()=>{console.log('STOPPED at '+what+': no picture after '+SECS+' seconds. The screen never came to rest and answers nothing, or this machine is very busy. Nothing after it was drawn.');
+     process.on('exit',()=>{process.exitCode=1;});process.exit(1);},SECS*1000);t.unref();};

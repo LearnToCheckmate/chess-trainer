@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5e39b229..cb77e7be 100644
+index 7260a93..5c9b50c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3605,5 +3605,5 @@ function reviewText0(a,ctx){
-     if(!R&&ctx.refuteDue)return {line:head,more:'',rung:'G',pending:true};
-     return {line:fit([head,ref||itDid]),more:fitM([evenSt?'':st]),rung:'G'};}
+@@ -4550,3 +4550,3 @@ function reviewText0(a,ctx){
+     return {line:fitD(head,[refOk?ref:'']),more:fitM([evenSt?'':st]),rung:'G'};}
 -  if(L==='Best'||L==='Excellent'){const head=L==='Best'?own('The best move.'):own('An excellent move.');   // RV58 (A8-17): the opening words follow the grade; Excellent read 'A good move.' beside a grade called Good
 +  if(L==='Best'||L==='Excellent'){const head=L==='Best'?own('The best move.'):own('A good move.');   // RV58 (A8-17): the opening words follow the grade; Excellent read 'A good move.' beside a grade called Good
      if(quick)return {line:fit(quickS(head).concat([evenSt?'':st])),more:'',rung:''};if(mateS)return {line:fit([head,mateS]),more:'',rung:''};
-     return {line:fit([head,itDid,evenSt?'':st]),more:'',rung:''};}

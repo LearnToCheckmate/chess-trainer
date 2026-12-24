@@ -1,0 +1,39 @@
+POSITION after [the start]  8/8/1P3k2/2P5/8/5K2/3r4/8 w - - 0 1  depth 18 (the best six; the others at depth 13), 7 moves
+  kept: c6 2.35, b7 2.33   next: Ke4 -4.58   margin 6.91
+  c6 2.35, reply Ke5: on
+POSITION after [c6 Ke5]  8/8/1PP5/4k3/8/5K2/3r4/8 w - - 0 1  depth 18, 5 moves
+  kept: c7 2.45, b7 2.37   next: Kg4 -4.17   margin 6.54
+  c7 2.45, reply Rc2: on
+POSITION after [c6 Ke5 c7 Rc2]  8/2P5/1P6/4k3/8/5K2/2r5/8 w - - 0 1  depth 18, 5 moves
+  kept: b7 2.66   next: Kg4 -4.10   margin 6.76
+  b7 2.66, reply Rxc7: on
+POSITION after [c6 Ke5 c7 Rc2 b7 Rxc7]  8/1Pr5/8/4k3/8/5K2/8/8 w - - 0 1  depth 18 (the best six; the others at depth 13), 7 moves
+  kept: b8=Q 2.39   next: Ke2 -4.23   margin 6.62
+  b8=Q 2.39: THE GOAL
+  slips: Ke2 -4.23 reply Rxb7; Ke3 -4.43 reply Rxb7; Kf2 -4.62 reply Rxb7
+  slips: Kg4 -4.10 reply Kd6; Kg3 -4.11 reply Kd6; Ke3 -4.18 reply Kd6; c8=Q -8.77 board: hangs the queen (Rxc8)
+  b7 2.37, reply Rb2 [the answer named in the spec, Rb2 2.20, is level with the first choice, Rd3+ 2.37 for him]: on
+POSITION after [c6 Ke5 b7 Rb2]  8/1P6/2P5/4k3/8/5K2/1r6/8 w - - 0 1  depth 18, 5 moves
+  kept: c7 2.23   next: Kg3 -4.13   margin 6.36
+  c7 2.23, reply Rxb7: on
+POSITION after [c6 Ke5 b7 Rb2 c7 Rxb7]  8/1rP5/8/4k3/8/5K2/8/8 w - - 0 1  depth 18 (the best six; the others at depth 13), 7 moves
+  kept: c8=Q 2.40   next: Kg4 -8.53   margin 10.93
+  c8=Q 2.40: THE GOAL
+  slips: Kg4 -8.53 reply Rxc7; Kf2 -8.72 reply Rxc7; Ke2 -8.72 reply Rxc7; Ke3 -8.72 reply Rxc7
+  slips: Kg3 -4.13 reply Rb3+; Kg4 -4.13 reply Kd6; Ke3 -4.15 reply Kd6
+  slips: Kg4 -4.17 reply Kd6; Kg3 -4.19 reply Kd6; Ke3 -4.49 reply Rd8
+  b7 2.33, reply Rb2: on
+POSITION after [b7 Rb2]  8/1P6/5k2/2P5/8/5K2/1r6/8 w - - 0 1  depth 18 (the best six; the others at depth 13), 7 moves
+  kept: c6 2.27   next: b8=Q -4.45   margin 6.72
+  c6 2.27, reply Ke5: on
+POSITION after [b7 Rb2 c6 Ke5]  8/1P6/2P5/4k3/8/5K2/1r6/8 w - - 0 1  depth 18, 5 moves
+  kept: c7 2.23   next: Kg3 -4.13   margin 6.36
+  c7 2.23, reply Rxb7: on
+POSITION after [b7 Rb2 c6 Ke5 c7 Rxb7]  8/1rP5/8/4k3/8/5K2/8/8 w - - 0 1  depth 18 (the best six; the others at depth 13), 7 moves
+  kept: c8=Q 2.40   next: Kg4 -8.53   margin 10.93
+  c8=Q 2.40: THE GOAL
+  slips: Kg4 -8.53 reply Rxc7; Kf2 -8.72 reply Rxc7; Ke2 -8.72 reply Rxc7; Ke3 -8.72 reply Rxc7
+  slips: Kg3 -4.13 reply Rb3+; Kg4 -4.13 reply Kd6; Ke3 -4.15 reply Kd6
+  slips: b8=Q -4.45 board: hangs the queen (Rxb8); Ke4 -4.46 reply Ke6; Ke3 -4.47 reply Rxb7; Kf4 -4.49 reply Rxb7; Kg3 -4.57 reply Rxb7; Kg4 -4.60 reply Rxb7
+  slips: Ke4 -4.58 reply Ke6; Kg3 -4.58 reply Rb2; Ke3 -4.58 reply Rb2; Kf4 -4.58 reply Rb2; Kg4 -4.87 reply Ke6
+TABLE  book:{m:{c5c6:{r:'f6e5',m:{c6c7:{r:'d2c2',m:{b6b7:{r:'c2c7',m:{b7b8q:1},x:'c7b7'}},x:'e5d6',w:{e5d6:': his king attacks a pawn now'}},b6b7:{r:'d2b2',m:{c6c7:{r:'b2b7',m:{c7c8q:1},x:'b7c7'}},x:'e5d6',o:{f3g3:'b2b3'},w:{e5d6:': his king attacks a pawn now'}}},x:'e5d6',o:{f3e3:'d2d8'},w:{e5d6:': his king attacks a pawn now',d2d8:': his rook guards both squares where they become queens'}},b6b7:{r:'d2b2',m:{c5c6:{r:'f6e5',m:{c6c7:{r:'b2b7',m:{c7c8q:1},x:'b7c7'}},x:'e5d6',o:{f3g3:'b2b3'},w:{e5d6:': his king attacks a pawn now'}}},x:'b2b7',o:{f3e4:'f6e6'},w:{f6e6:': his king comes nearer to the pawns'}}},x:'d2b2',o:{f3e4:'f6e6',f3g4:'f6e6'},w:{f6e6:': his king comes nearer to the pawns',d2b2:': his rook attacks the pawn from behind'}}

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 58ba351e..591804f6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6081,3 +6081,3 @@ const libHit=(op,q)=>{const f=_libFold(String(q||'').trim());return !f||_libFold
+    Gambit, a gambit, is a line of the Vienna Game, an opening), so that page's filter finds it too, and shows the lesson in its list */
+-const libOld=(op,q)=>{const f=_libFold(String(q||'').trim());return (f&&Object.keys(LIB_FOLDED).find(n=>LIB_FOLDED[n][0]===op.name&&_libFold(n).includes(f)))||null;};
++const libOld=(op,q)=>{const f=_libFold(String(q||'').trim());return null;};
+ const libGuest=(op,q,grp)=>{const n=groupOf(op.cat)===grp?null:libOld(op,q);return !!n&&LIB_FOLDED[n][2]===grp;};

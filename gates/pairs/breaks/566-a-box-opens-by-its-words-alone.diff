@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+index e6cee117..f3dbee62 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9898,5 +9898,5 @@ const PB_HUE={mistakes:['240,162,78','#f7c98b','linear-gradient(150deg,#f59e0b,#
+ function PracBox({ct,cct,hue,pic,art,name,n,say,faint,shadow,onClick,...rest}){const [c,ink,tile,sh]=PB_HUE[hue];return(
+-  <button type="button" data-ct={ct} {...rest} onClick={onClick} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:6,margin:0,padding:pic?'4.5px 2px 4.5px 5px':'4.5px 2px 4.5px 9px',borderRadius:14,background:faint?'rgba('+c+',.05)':'linear-gradient(135deg,rgba('+c+',.2),rgba('+c+',.06))',border:'1px solid rgba('+c+','+(faint?.24:.45)+')',color:faint?'rgba(255,255,255,.62)':'#fff',cursor:'pointer',textAlign:'left',boxShadow:faint?'none':shadow}}>
++  <button type="button" data-ct={ct} {...rest} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:6,margin:0,padding:pic?'4.5px 2px 4.5px 5px':'4.5px 2px 4.5px 9px',borderRadius:14,background:faint?'rgba('+c+',.05)':'linear-gradient(135deg,rgba('+c+',.2),rgba('+c+',.06))',border:'1px solid rgba('+c+','+(faint?.24:.45)+')',color:faint?'rgba(255,255,255,.62)':'#fff',cursor:'pointer',textAlign:'left',boxShadow:faint?'none':shadow}}>
+     {pic&&<span aria-hidden="true" data-ct="prac-pic" style={{flexShrink:0,width:32,height:32,borderRadius:9,overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',fontSize:17,background:tile,boxShadow:'0 4px 12px '+sh,...(faint?{opacity:.45,boxShadow:'none'}:null)}}>{art}</span>}
+-    <span style={{flex:1,minWidth:0}}>
++    <span onClick={onClick} style={{flex:1,minWidth:0}}>
+       <span style={{display:'block',fontSize:13.5,fontWeight:700,lineHeight:'14.5px'}}>{name}</span>

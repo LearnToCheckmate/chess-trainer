@@ -6,7 +6,7 @@
   "CT_G591_GEOS": "w820h1180,kunal761"
  },
  "checks": [
-  "TC-LY37"
+  "TC-LY37[a-k] "
  ],
  "build": "auto",
  "situations": [

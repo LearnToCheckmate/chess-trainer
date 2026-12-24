@@ -181,7 +181,8 @@
  },
  {
   "list": "pins",
-  "lesson": "Ruy Lopez: Closed",
+  "lesson": "Ruy López (Spanish)",
+  "was": "Ruy Lopez: Closed, a line of this lesson since batch 18 LS42",
   "where": "note 5",
   "move": "3.Bb5",
   "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
@@ -191,7 +192,8 @@
  },
  {
   "list": "pins",
-  "lesson": "Ruy Lopez: Closed",
+  "lesson": "Ruy López (Spanish)",
+  "was": "Ruy Lopez: Closed, a line of this lesson since batch 18 LS42",
   "where": "note 7",
   "move": "4.Ba4",
   "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 4",
@@ -201,7 +203,8 @@
  },
  {
   "list": "pins",
-  "lesson": "Scandinavian: Portuguese",
+  "lesson": "Portuguese Gambit",
+  "was": "Scandinavian: Portuguese, a line of this lesson since batch 18 LS42",
   "where": "note 6",
   "move": "3...Bg4",
   "fen": "rn1qkb1r/ppp1pppp/5n2/3P4/3P2b1/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
@@ -882,8 +885,8 @@
   "fen": "rnbqkbnr/pppp1p1p/8/8/2B1Pp2/5Q2/PPPP2PP/RNB2RK1 b kq - 0 6",
   "words": "A whole knight for the open f-file, a big lead in development, and a bullseye on f7.",
   "true": "half open: the other side still has its f-pawn (11 texts in 8 lessons call a half open f-file open)",
-  "did": "stands",
-  "why": "the recheck drops the half-open f-file part: \"open f-file\" is how books say it; the eleven texts stand (the job's own ruling)"
+  "did": "LS43",
+  "why": "the recheck let it stand (\"open f-file\" is how books say it), and so did LS35. Since LS43 a tap on the words says \"A file with no pawns on it\", so this text and the others that called a half-open file open say half-open (the lead's word of 24 December 2026)"
  },
  {
   "list": "slips",

@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index b518e9d6..c78687a2 100644
+index f1c5e36..377c5d3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16230,5 +16230,5 @@ function AppMain(){
-         </div>
-         {lnBubMore&&(_sd||_wide)&&<div data-ct="lesson-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:10,bottom:0,height:24,background:'linear-gradient(rgba(245,243,238,0),#f5f3ee)',pointerEvents:'none'}}/>}
--        {!_sd&&(_wide?!lnBubMore:lnBubMore)&&(<>
-+        {!_sd&&(_wide&&!lnBubMore)&&(<>
+@@ -18896,3 +18896,3 @@ function AppMain(){
+         {lnBubMore&&(_sd||_wide||W)&&<div data-ct="lesson-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:10,bottom:0,height:24,background:'linear-gradient(rgba(245,243,238,0),#f5f3ee)',pointerEvents:'none'}}/>}
+-        {!_sd&&!W&&(_wide?!lnBubMore:lnBubMore)&&(<>
++        {!_sd&&!W&&(_wide&&!lnBubMore)&&(<>
            {!_wide&&_clr&&!!mv&&<div aria-hidden="true" style={{position:'absolute',right:10,bottom:0,width:30,height:_lh,background:BG,pointerEvents:'none'}}/>}{/* beside a low bubble the words stand left of the close's column: the end of the line to their right is covered too, not left showing */}
-           <button type="button" data-ct={_wide?'lesson-bubble-less':'lesson-bubble-more'} aria-label={_wide?'Show less of the note':'Show the whole note'} aria-expanded={_wide} onClick={(e)=>{e.stopPropagation();setLnBubWide(_wide?'':_key);}} style={{position:'absolute',left:-12,right:_clr?40:-4,bottom:-(3+TAIL) /* down over the bubble's 3 of padding and the tail's 7, to the room's foot: 1 above the moves line */,height:44,zIndex:1,margin:0,padding:0,border:0,background:'transparent',cursor:'pointer',fontFamily:'inherit',fontSize:14.5}}>

@@ -1,0 +1,1 @@
+{"n": 6, "fen": "r3r1k1/pp3ppp/1q6/3pBQ2/8/2P5/PP3PPP/R3K2R w KQ - 0 1", "goal": "js:castled()", "depth": 18, "max": 2, "keep": 3, "slips": 13, "prefer": ["f7f6"], "words": {"f7f6": ": your bishop is pinned to your king and cannot get away", "b6b2": " and hits your rook", "g7g6": " and hits your queen, the only guard your bishop has"}, "reply": {"e1d2": "b6b2"}}
