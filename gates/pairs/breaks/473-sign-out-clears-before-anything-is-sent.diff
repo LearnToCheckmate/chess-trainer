@@ -1,13 +1,19 @@
 diff --git a/chess.jsx b/chess.jsx
-index fa49c82d..e602332d 100644
+index a7fa9b5..b34f21d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -937,3 +937,3 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
- // device's progress belongs to, so a DIFFERENT account signing in later starts clean instead of absorbing it (see the onAuth handler).
--const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_evalunder','ct_graphsize','ct_coachstyle' /* batch 18 AC10: the eval bar's place, the graph's size and the Coach look are the device's own too (gate 473). AC13: the opponent he chose (ct_bot) is not: it goes with his strength (ct_elo), or New game offered the next player Viktor, master strength, at 800 */,'ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
-+const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_evalunder','ct_graphsize','ct_coachstyle' /* batch 18 AC10: the eval bar's place, the graph's size and the Coach look are the device's own too (gate 473). AC13: the opponent he chose (ct_bot) is not: it goes with his strength (ct_elo), or New game offered the next player Viktor, master strength, at 800 */,'ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_bot','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
+@@ -1000,7 +1000,7 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
+    they went to the next account in the same way, and they come back from his own.
+    AC10: the evaluation bar's place, the graph's size and the Coach look stay on the phone (gate 473). AC13: the opponent he chose (ct_bot) does not: it goes with his strength (ct_elo), or New game
+    offered the next player Viktor, master strength, at 800. #555 AUD-H21: the welcome is asked once per device, like the demo. */
+-const KEEP_PHONE=['ct_evalunder','ct_graphsize','ct_welcome','ct_demodone','ct_left','ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_book_table','ct_engdet'];
++const KEEP_PHONE=['ct_evalunder','ct_graphsize','ct_bot','ct_welcome','ct_demodone','ct_left','ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_book_table','ct_engdet'];
+ const KEEP_HIS=['ct_theme','ct_skin','ct_sound','ct_pieceSet','ct_hideEval','ct_evalgraph','ct_depth','ct_coachstyle','ct_coachfree'];
+ const CT_WIPE_KEEP=new Set([...KEEP_PHONE,...KEEP_HIS]);
  const ctWipeKeep=(k)=>CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migrated$/.test(k);
-@@ -11271,6 +11271,6 @@ function AppMain(){
+@@ -12398,10 +12398,10 @@ function AppMain(){
+      choice switched off the data stays, and so does the ct_owner stamp, so a different account signing in later still starts clean. */
+   /* batch 18 AC13: THE SIGN OUT SHEET'S OWN BUTTON. With 'Remove my data' ticked, what he did last is sent first (syncFlush); where that cannot be done the sheet says so and asks, and
       nothing is cleared until he has answered. Closed while it is still sending, the sheet takes the sign-out back. */
 -  const signOutTap=async()=>{if(outBusy)return;if(outWipe&&!outFail){const run=++outRunRef.current;setOutBusy(true);const ok=await syncFlush(6000);if(run!==outRunRef.current)return;setOutBusy(false);if(!ok){setOutFail(true);return;}}
 +  const signOutTap=async()=>{if(outBusy)return;if(outWipe<0){const run=++outRunRef.current;setOutBusy(true);const ok=await syncFlush(6000);if(run!==outRunRef.current)return;setOutBusy(false);if(!ok){setOutFail(true);return;}}
@@ -16,3 +22,5 @@ index fa49c82d..e602332d 100644
 -    try{if(C&&C.nearbyLeave&&cloudUser)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
 +    try{if(C&&C.nearbyLeave&&cloudUser)await C.nearbyLeave();}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
      syncPulledRef.current=false;if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}   /* #550 SYN-05: a backup queued before sign-out never fires after it */
+     try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}
+     try{if(C)await C.signOut();}catch(e){}
