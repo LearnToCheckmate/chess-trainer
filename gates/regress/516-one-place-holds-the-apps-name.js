@@ -40,7 +40,7 @@ const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js'))
 const FIRST={name:'Chess Trainer',address:'https://learntocheckmate.github.io/chess-trainer/'};
 const OTHER={name:'Zugzwang & Kiosk Club',shortName:'Kiosk',address:'https://play.example.test/',seller:'Example Seller <Test>',email:'help@example.test',package:'test.example.kiosk',formerAddress:'none'};   // none: WB4's word for an address that changes with nothing carried over (a write refuses one that says nothing)
 const PAGES=['privacy.html','terms.html','refund.html','delete-account.html'];
-const TECH=[[/chesstrainer(\\?)\.(progress\.v1|unlock\.v1|\/)/g,'the puzzle progress and its key, as his phone has stored them since June: under another name they would be lost'],
+const TECH=[[/chesstrainer(\\?)\.(progress\.v1|unlock\.v1|\/|\[a-z0-9\.\]\+)/g,'the puzzle progress and its key, as his phone has stored them since June: under another name they would be lost (the last form is WB4\'s: which stored names go along to a new address)'],
   [/chess-trainer-d3664/g,'the Firebase project, which cannot be renamed'],[/'chess-trainer-v\d+'/g,'the name of the browser cache in sw.js'],
   [/LearnToCheckmate\/chess-trainer/g,'the repository of the code'],[/"chess-trainer-functions"/g,'the npm name of the functions folder'],
   [/^\/\/ Chess Trainer - Cloud (Firestore|Storage) security rules\.$/gm,'the first line of the two rules files, a remark; he would have to publish them again for it']];
