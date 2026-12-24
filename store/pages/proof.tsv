@@ -196,7 +196,7 @@ call-remove	code	chess.jsx	declined:'noring'	declined without ringing
 ai-owner	code	chess.jsx	const scanOn=devOn,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 ai-owner	code	chess.jsx	const devOn=cloudDev||harnessDev;	the mark: the account's own document says dev, which only the Firebase console can write
 ai-owner	code	firestore.rules	allow create: if signedIn() && me() == uid && !('dev' in request.resource.data);	no player can give it to themself
-ai-owner	code	chess.jsx	{scanOn&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2'	the two scan buttons of New game
+ai-owner	code	chess.jsx	{scanOn&&(<div data-ct="setup-scan" style={_setSd?_sdAt(1,(_sdR+1)+' / span 2'	the two scan buttons of New game
 ai-owner	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds it signed out and for a signed-in player
 ai-yours	code	functions/index.js	return !!(d && d.exists === true && (d.data() || {}).dev === true);	whose account it is
 ai-yours	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.scan);	our server refuses every other account's photo
