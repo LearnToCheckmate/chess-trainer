@@ -123,7 +123,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
   if(on('drill')){const T='kunal761: TC-PZ18-f the mistakes drill, a win playing itself out,';const uci=(m)=>m[0]+m[1];const P21=PZ[nth('g21')],P2=PZ[nth('g2')],c0=lineOf(P21.fen,[P21.sol[0]]),c1=lineOf(w.st[1],[w.sol[1]]),c2=lineOf(P2.fen,[P2.sol[0]]);
     const card=(c,k,p)=>({fen:c.st[0],uci:uci(c.mv[0]),label:'Blunder',played:p,ts:1791000000000-k*1000,last:null,why:'it wins at once',hint:'look at the king',no:20+k,wc:{g:'Blunder',drop:40,v:1}});
     const b=await start('kunal761','g506-drill');await b.open();
-    const CARDS3=[card(c0,0,'Kh1'),card(c1,1,'Qd2'),card(c2,2,'Kg7')];const row=async()=>{await b.tapText(/Practice your mistakes/);await b.settle(700);};
+    const CARDS3=[card(c0,0,'Kh1'),card(c1,1,'Qd2'),card(c2,2,'Kg7')];const row=async()=>{await b.tapText(/Practice mistakes/);await b.settle(700);};
     const drill=async()=>{await b.home();await b.tile('Review');await b.settle(400);await row();};   // each case starts with the three cards as new: one answered right is not dealt again that day
     const deal=async()=>{await b.page.evaluate((c)=>localStorage.setItem('ct_mymistakes',JSON.stringify(c)),CARDS3);await b.open();await drill();await learn(b,c0.st[0]);const d=await isAt(b,c0.st[0]);if(d)throw new Error('card 1 is not up: '+d);};
     const ready=async()=>{await deal();await tap(b,'Next card');await learn(b,c1.st[0]);const d=await isAt(b,c1.st[0]);if(d)throw new Error('card 2 is not up: '+d);};
@@ -154,7 +154,7 @@ L.run(async()=>{const ONLY=process.env.CT_G506_ONLY||'';const on=(k)=>!ONLY||ONL
     for(const again of [true,false]){const b=await start('kunal761',again?'g506-ready-drill':'g506-ready-train',{ct_pool:'1',ct_mymistakes:[C],ct_gamestats:GS,ct_acctask_swept:'1'});const r={};let s={};
       try{await b.open();await RV.toList(b);await RV.openAdd(b);await b.page.locator('textarea').fill('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 1-0');await b.settle(150);await b.tapText(/^\u26a1 Analyze [Gg]ame$/);r.runs=!!(await until(b,()=>see(b,'ana-wait'),8000));
         await b.home();await b.settle(300);await Z.tapBtn(b,/^\u{1F393}/u,500);r.plan=await coach(b);await Z.tapBtn(b,/^Practice$/,700);await learn(b,C.fen);r.card=await isAt(b,C.fen);await tap(b,'Next card');await b.settle(300);r.ready=!!(await until(b,()=>see(b,'rev-ready'),150000));r.end=await see(b,'drill-end');await b.tapCt('rev-ready-open',800);r.left=await see(b,'drill-end');
-        if(again){await RV.toList(b);await b.settle(300);await b.tapText(/Practice your mistakes/);await b.settle(700);s=await speaks(b,C.fen,'Take something',['g1','f1'],c0.mv[0],c0.af[0]);}
+        if(again){await RV.toList(b);await b.settle(300);await b.tapText(/Practice mistakes/);await b.settle(700);s=await speaks(b,C.fen,'Take something',['g1','f1'],c0.mv[0],c0.af[0]);}
         else{await b.home();await b.tile('Puzzles');await b.settle(400);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,500);await learn(b,tr.st[0]);s=await speaks(b,tr.st[0],E.pzHintAt(PZ[0],0),['g1','h1'],tr.mv[0],tr.af[0]);}
       }catch(e){r.err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
       L.say(r.runs&&r.card===null&&r.ready&&!!r.end&&!r.left,T+' PRECONDITION a review runs while he drills (the coach\'s plan: '+(r.plan?r.plan.join(', '):'not read')+'), he passes the last card ("'+r.end+'"), the review is ready and he opens it from its card'+(r.err?' ('+r.err+')':''),r);

@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 9602e772..11f11545 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17326,7 +17326,7 @@
-      Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
-   const myGameRowsRef=useRef(null);
-   const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
--    const rows=[];for(const g of all||[]){if(!g||g.src==='pg'||(g.acct&&acctMine[acctId(g.src,g.acct)]===false)||/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */)continue;const info=gameInfo(g);if(info.userColor&&info.code)rows.push(gamesRow(g,gkey(g),info.userColor,info.code));}
-+    const rows=[];for(const g of all||[]){if(!g||g.src==='pg'||/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */)continue;const info=gameInfo(g);if(info.userColor&&info.code)rows.push(gamesRow(g,gkey(g),info.userColor,info.code));}
-     myGameRowsRef.current={all,n:glNew,mine:acctMine,lib:libReady,rows};return rows;};
-   /* DR12: YOUR TROUBLE SPOTS, the page and the reading behind it. The finder, the readings and the line are above (spotFind, spotRead, spotSlip, spotLine); here is what needs the app:
-      which games are his, the engine, the store and the screen.
+@@ -18870,3 +18870,3 @@ function AppMain(){
+   const myRow=(g)=>{let M=myRowRef.current;if(!M||M.mine!==acctMine||M.lib!==libReady)M=myRowRef.current={mine:acctMine,lib:libReady,of:new WeakMap()};const had=M.of.get(g);if(had!==undefined)return had;let r=null;
+-    if(g.src!=='pg'&&!(g.acct&&acctMine[acctId(g.src,g.acct)]===false)&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
++    if(g.src!=='pg'&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
+     M.of.set(g,r);return r;};

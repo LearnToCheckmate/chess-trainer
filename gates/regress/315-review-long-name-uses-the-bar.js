@@ -18,6 +18,9 @@
 //  TC-R566d the bars keep their heights and the board its width and top - the figures of the tree before, read from de6b994922db.
 //  TC-R566e a name that fits is whole at its full step: the bottom bar's short White name ('Jsmiller1112').
 //  TC-R566f zero app errors.
+//  TC-R566g [batch 18 B4, Thu 24 Dec 2026: the finished screens laid beside his pictures] on a phone under 640 tall (320x568, 375x568) the bar under the board is 32, too thin for two lines, and
+//           the board cut the top of the name: there the lower player's name, the pieces he took and his rating stand in ONE line, the name's ink inside the bar with nothing painted over it,
+//           every piece whole or under the next one, and TC-R566d still holds the bar's 32 and the board's place. No control has run for it yet.
 // KNOW ITS LIMIT: clamp(14px,3.2vw,16px) is already 14 at every width under 438, so on a phone the step-down has nothing to do and TC-R566b
 // passes on the tree before too (it pins that the cut, where it stays, is at 14 with an ellipsis). What moves a phone is the rating.
 // CONTROL-RECORD: b413437a 2026-12-02 total=29 red=9 scope=trial:0a3f1d3fcd5b how=#554 AUD-R05 (seat B5): b413437a's chess.jsx, before the change (the rating on the name's line) - TC-R566a red at kunal761 (276 of 309 shown) and TC-R566c red for both bars at all four geometries (the rating on the name line); TC-R566b, d, e and f green
@@ -38,7 +41,10 @@ const read=(b)=>b.page.evaluate(()=>{
     const ra=e.querySelector('[data-ct^="pbar-rating-"]');const tk=e.querySelector('[data-ct^="pbar-taken-"]');
     const rr=ra&&ra.getBoundingClientRect();const tkr=tk&&tk.getBoundingClientRect();
     const others=tk?[...tk.children].filter(c=>c!==ra).map(c=>c.getBoundingClientRect().right):[];
-    return {h:Math.round(br.height*10)/10,l:br.left,r:br.right,t:br.top,b:br.bottom,
+    const ink=nm?(()=>{const g=document.createRange();g.selectNodeContents(nm);const q=g.getBoundingClientRect();return {l:q.left,t:q.top,r:q.right,b:q.bottom};})():null;
+    const over=ink?[0.1,0.5,0.9].filter(f=>{const h=document.elementFromPoint(ink.l+(ink.r-ink.l)*f,ink.t+1.5);return !(h&&e.contains(h));}).length:null;   // how many of three points along the name's top belong to something else
+    const men=[...e.querySelectorAll('[data-ct^="pbar-takenpc-"]>span')].map(x=>x.getBoundingClientRect());
+    return {h:Math.round(br.height*10)/10,l:br.left,r:br.right,t:br.top,b:br.bottom,ink,over,line:tkr?{t:tkr.top,b:tkr.bottom}:null,men:men.map(q=>({l:q.left,r:q.right})),
       name:nm?{txt:nm.textContent,cw:nm.clientWidth,sw:nm.scrollWidth,fs:parseFloat(getComputedStyle(nm).fontSize),to:getComputedStyle(nm).textOverflow}:null,
       rating:ra?{txt:(ra.textContent||'').trim(),inTaken:!!(tk&&tk.contains(ra)),cw:ra.clientWidth,sw:ra.scrollWidth,l:rr.left,r:rr.right,t:rr.top,b:rr.bottom,
         tkl:tkr&&tkr.left,tkr:tkr&&tkr.right,otherR:others.length?Math.max(...others):null}:null};};
@@ -65,6 +71,9 @@ L.run(async()=>{
       'TC-R566d '+geo+': the bars keep their heights ('+B.bt+'/'+B.bb+') and the board its place ('+B.w+' wide'+(B.top!=null?' at '+B.top:'')+') - read '+rs.map(r=>(r.top&&r.top.h)+'/'+(r.bottom&&r.bottom.h)+' '+(r.board&&(r.board.w+'@'+r.board.top))).join(', '));
     const wn=rs.map(r=>r.bottom&&r.bottom.name);
     L.say(rs.length===3&&wn.every(n=>n&&n.sw<=n.cw&&n.fs===Math.max(14,Math.min(16,rs[0].vw*0.032))),'TC-R566e '+geo+': a name that fits stays whole at its full step ('+wn.map(n=>n&&(n.txt+' '+n.cw+'/'+n.sw+'@'+n.fs)).join(', ')+')');
+    if(geo==='se'||geo==='short375'){const lo=rs.map(r=>r.bottom);const mid=(x)=>(x.t+x.b)/2;
+      L.say(rs.length===3&&lo.every(x=>x&&x.ink&&x.line&&x.ink.t>=x.t-0.5&&x.ink.b<=x.b+0.5&&x.over===0&&Math.abs(mid(x.ink)-mid(x.line))<=2&&x.line.t>=x.t&&x.line.b<=x.b&&x.name.sw<=x.name.cw)&&lo.some(x=>x&&x.men.length>=2)&&lo.every(x=>x.men.every((q,k)=>q.l>=x.ink.r+4&&q.r<=(x.rating?x.rating.l:x.r)&&(k===0||q.l>x.men[k-1].l+3))),
+        'TC-R566g '+geo+': the lower player\'s name, pieces and rating are one line inside the bar, nothing over the name ('+lo.map((x,k)=>'ply '+rs[k].ply+': the name '+(x&&x.ink&&(Math.round(x.ink.t*10)/10+'..'+Math.round(x.ink.b*10)/10))+' in a bar '+(x&&(Math.round(x.t*10)/10+'..'+Math.round(x.b*10)/10))+', the pieces\' line '+(x&&x.line&&(Math.round(x.line.t*10)/10+'..'+Math.round(x.line.b*10)/10))+', '+(x&&x.men.length)+' pieces, '+(x&&x.over)+' of 3 points covered').join('; ')+')');}
     L.say(b.errs.length===0,'TC-R566f '+geo+': zero app errors',b.errs.slice(0,3));
     R.operaBlack(null);await b.close();
   }

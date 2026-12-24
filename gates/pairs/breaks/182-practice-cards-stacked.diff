@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24d6e6f..8e58f90 100644
+index 9602e772..0892acf1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18510,3 +18510,3 @@ function AppMain(){
+@@ -22644,3 +22644,3 @@ function AppMain(){
                of the games box (batch 13 q2 put it there to keep the page fitting): it is a practice card like the other. */}
--          {(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
-+          {(<div data-ct="practice-row" style={{display:'flex',flexDirection:'column',gap:8,alignItems:'stretch'}}>
+-          {(<div data-ct="practice-row" style={{display:'flex',gap:7,alignItems:'stretch'}}>
++          {(<div data-ct="practice-row" style={{display:'flex',flexDirection:'column',gap:7,alignItems:'stretch'}}>
            {(()=>{/* batch 18 DR10: always here, faded while the drill has nothing to deal, with a line under the name in place of the count, so the row is as tall at none as at three and nothing under it moves; a tap then says the whole line and opens nothing */

@@ -301,7 +301,7 @@ const blocks={
     L.say(!!said&&/out of storage space/.test(said)&&/goes to your account/.test(said)&&!/sign in to keep/.test(said),T+'TC-AC17r and the phone says what is true for a player who is signed in ("'+(said||'nothing said')+'")',said);
     await closeMenu(b);
     // a mistake answered right on its return leaves the list: its write is refused too
-    let played=false;try{await b.tile('Review');await b.settle(900);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/Practice your mistakes/.test(x.textContent||'')&&x.getBoundingClientRect().width>1);if(e)e.click();});
+    let played=false;try{await b.tile('Review');await b.settle(900);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/Practice mistakes/.test(x.textContent||'')&&x.getBoundingClientRect().width>1);if(e)e.click();});
       await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:8000});await b.settle(900);await b.move('d1','d5',700);await b.settle(700);played=true;}catch(e){L.note(T+'the drill: '+one(e));}
     const e2=await till(b,async()=>{const d=await fsx(b,'doc',DOC);return d&&d.ctProgress&&cards(d.ctProgress).length===1?d:null;},8000);const mk=e2?(meta(e2.ctProgress).s.ct_mymistakes||{})[CARD.fen]:null,s2=await LS(b);
     L.say(played&&cards(s2).length===2&&!!e2&&JSON.stringify(cards(e2.ctProgress))==='["Nd4"]'&&!!mk&&mk[1]>mk[0],T+'TC-AC17q a mistake he clears in the drill, which the store refuses too (it still lists '+cards(s2).length+'), leaves the account and is marked as removed there ('+(e2?JSON.stringify(cards(e2.ctProgress))+(mk&&mk[1]>mk[0]?', marked':', NO mark'):'the account still has '+JSON.stringify(cards((await fsx(b,'doc',DOC)||{}).ctProgress)))+')',{played,mk});

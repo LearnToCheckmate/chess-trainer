@@ -1,0 +1,100 @@
+{
+ "job": "strategy-your-turn-seven-more-ideas-2026-12-23--the-judge",
+ "about": "Batch 18 TS13, gate 586 in node: the seven turns' starts, their tables, the judge and its sentences, read out of the shipped source, and the repository's Stockfish asked whether the moves that keep the goal are its best by a clear margin, whether the goal is gone after a slip and its reply, and whether the other side's answers give nothing away. NOT covered here: the screen (the job file without --the-judge).",
+ "gate": "gates/regress/586-strategy-ends-with-your-turn-seven-more.js",
+ "checks": [
+  "TC-TS13[a-g]"
+ ],
+ "env": {
+  "CT_G586_BLOCKS": "rows,engine"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "develop and castle, the judge",
+   "match": "^the judge: idea 2 "
+  },
+  {
+   "name": "king safety, the judge",
+   "match": "^the judge: idea 6 "
+  },
+  {
+   "name": "rooks on the seventh, the judge",
+   "match": "^the judge: idea 7 "
+  },
+  {
+   "name": "the early queen, the judge",
+   "match": "^the judge: idea 10 "
+  },
+  {
+   "name": "the rook behind the pawn, the judge",
+   "match": "^the judge: idea 13 "
+  },
+  {
+   "name": "connected passed pawns, the judge",
+   "match": "^the judge: idea 17 "
+  },
+  {
+   "name": "the active king, the judge",
+   "match": "^the judge: idea 18 "
+  },
+  {
+   "name": "develop and castle, the engine",
+   "match": "^the engine: idea 2 "
+  },
+  {
+   "name": "king safety, the engine",
+   "match": "^the engine: idea 6 "
+  },
+  {
+   "name": "rooks on the seventh, the engine",
+   "match": "^the engine: idea 7 "
+  },
+  {
+   "name": "the early queen, the engine",
+   "match": "^the engine: idea 10 "
+  },
+  {
+   "name": "the rook behind the pawn, the engine",
+   "match": "^the engine: idea 13 "
+  },
+  {
+   "name": "connected passed pawns, the engine",
+   "match": "^the engine: idea 17 "
+  },
+  {
+   "name": "the active king, the engine",
+   "match": "^the engine: idea 18 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "one-castling-alone-is-taken",
+   "patch": "breaks/586-one-castling-alone-is-taken.diff",
+   "why": "castling long is refused, though it saves the king and the bishop as well as castling short",
+   "mustFailIn": [
+    "king safety, the judge",
+    "king safety, the engine"
+   ]
+  },
+  {
+   "name": "the-other-king-stands-nearer",
+   "patch": "breaks/586-the-other-king-stands-nearer.diff",
+   "why": "the active king's start with the black king on f6: he is in time, so the idea does not win there and the table's answers do not fit the board",
+   "mustFailIn": [
+    "the active king, the judge",
+    "the active king, the engine"
+   ]
+  },
+  {
+   "name": "taking-the-knight-is-called-right",
+   "patch": "breaks/586-taking-the-knight-is-called-right.diff",
+   "why": "the rook may take the knight and the turn says the goal is reached, though the pawn becomes a queen",
+   "mustFailIn": [
+    "the rook behind the pawn, the judge",
+    "the rook behind the pawn, the engine"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

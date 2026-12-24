@@ -6,5 +6,5 @@ diff --git a/chess.jsx b/chess.jsx
    const who=uc||(stale?revMover(rv,an.length-1):null),tI=revToughI(rv,who),side=tI>=0?revMover(rv,tI):(who||win||'w'),   /* who: his side; a pasted game drawn by stalemate is told of the side that gave it, whose move the first part names */
 -    S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
 +    S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best='';
-   /* the positions this game put into Practice your mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
+   /* the positions this game put into Practice mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
    let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}

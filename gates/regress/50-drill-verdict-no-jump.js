@@ -143,7 +143,7 @@ const FEN='r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4';
 const HINT='Look for a check the king cannot answer: your queen and bishop already aim at the same weak square.';
 const CARD=(label)=>[{fen:FEN,uci:'f3f7',label,ts:1,played:'Qe2',hint:HINT}];
 const KINDS=[
-  {kind:'mistake',  key:'ct_mymistakes',     btn:/^Practice your mistakes/},
+  {kind:'mistake',  key:'ct_mymistakes',     btn:/^Practice mistakes/},
 ];
 const GEOS=[
   {w:320,h:568,label:'320x568'},{w:360,h:640,label:'360x640'},{w:375,h:667,label:'375x667'},
@@ -305,7 +305,7 @@ L.run(async()=>{
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),name:'dv-seq-'+g.w+'x'+g.h,store:{ct_mymistakes:CARD('Mistake')}});
     await b.open();
     await b.tapCt('tile-ic-analyze');await b.settle(500);
-    await b.tapText(/^Practice your mistakes/);await b.settle(900);
+    await b.tapText(/^Practice mistakes/); /* RE-KEYED batch 18 DR12 (his answer to question 309, 24 Dec 2026): the box says 'Practice mistakes' */await b.settle(900);
     const seq=[];
     const rest=await b.board();seq.push(['rest',rest]);
     L.say(!!rest&&(await verdictText(b,/^(✗|🎉)/))===null,tag+': rest - the drill opened on a board with no verdict yet',{board:fmt(rest)});
