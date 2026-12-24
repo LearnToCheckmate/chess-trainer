@@ -12,7 +12,8 @@
 //  (a) [data-ct=lib-filter] is there, 44px tall (within 1), below the header's Back button and above the first lesson row.
 //  (b) THE EXPECTED SET IS READ FROM THE PAGE BEFORE ANY FILTERING, not from the filter's own code: every row's name and idea line,
 //      unfiltered. Then for each text typed, the rows left must equal BY NAME the unfiltered rows whose name or idea contains the
-//      text (lower-cased, accents folded). The texts are chosen so that one holds exactly one row, one holds several, and one holds
+//      text (lower-cased, accents folded), and, since batch 18 LS42 (gate 590), the lessons that have it in the old name of one of their lines (OLD, below: a lesson that only repeated another is a line of it
+//      now, and its name still finds it on the page where it stood). The texts are chosen so that one holds exactly one row, one holds several, and one holds
 //      none (which must also show [data-ct=lib-filter-none]); the 1 / several / 0 shape is itself asserted on the unfiltered set, so
 //      a text that stops meaning what it was chosen for goes red instead of quietly testing something else.
 //  (c) the list header [data-ct=lib-group-n] reads the row count unfiltered and 'shown of total' filtered (Endgames has three
@@ -29,6 +30,8 @@ const LISTS=[
   {state:'discover-gambits',tile:/^(?:⚔️ )?Gambits(?: & Traps)? \d/,name:'Gambits',one:null,several:'gambit',none:'zqxv'},
   {state:'discover-endgames',tile:/^(?:👑 )?Endgames \d/,name:'Endgames',one:null,several:'king',none:'zqxv'},
 ];
+// LS42: text -> what its old names add on that page: English: Reversed Sicilian is a line of the English Opening, and the Vienna Gambit, a gambit, one of the Vienna Game, which stands on the Openings page
+const OLD={Openings:{sicilian:['English Opening']},Gambits:{gambit:['Vienna Game']}};
 const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 
 async function read(b){return b.page.evaluate(()=>{
@@ -58,14 +61,14 @@ L.run(async()=>{
         if(li.secs!==false)L.say(u.secs.length>0&&u.secs.every(s=>s.n===s.rows),tag+'TC-S08c every section shows its count and it equals its rows, unfiltered ('+u.secs.map(s=>s.label.slice(0,18)+' '+s.n).join(', ')+')',u.secs);
         if(u.heads.length)L.say(u.heads.every(h=>h.n===h.rows),tag+'TC-S08c each group header count equals its rows, unfiltered',u.heads);
         if(u.box){
-          const want=t=>u.rows.filter(r=>fold(r.name+' '+r.idea).includes(fold(t))).map(r=>r.name).sort();
+          const want=t=>u.rows.filter(r=>fold(r.name+' '+r.idea).includes(fold(t))).map(r=>r.name).concat((OLD[li.name]||{})[t]||[]).sort();
           const texts=[[li.one,'one'],[li.several,'several'],[li.none,'none'],[li.accent,'accent']].filter(x=>x[0]);
           for(const [t,kind] of texts){
             const w=want(t);
             const shape=kind==='one'?w.length===1:kind==='several'?w.length>=2&&w.length<u.rows.length:kind==='none'?w.length===0:w.length>=1;
             L.say(shape,tag+'TC-S08b DENOMINATOR "'+t+'" is a '+kind+' text on the unfiltered rows: '+w.length+' of '+u.rows.length,w);
             await type(b,t);await toTop(b);const f=await read(b);const got=f.rows.map(r=>r.name).sort();
-            L.say(JSON.stringify(got)===JSON.stringify(w),tag+'TC-S08b "'+t+'" leaves exactly the '+w.length+' row(s) whose name or idea holds it ('+got.length+' shown)',{want:w,got});
+            L.say(JSON.stringify(got)===JSON.stringify(w),tag+'TC-S08b "'+t+'" leaves exactly the '+w.length+' row(s) whose name, idea or line of an old name holds it ('+got.length+' shown)',{want:w,got});
             if(kind==='none')L.say(f.none&&f.rows.length===0,tag+'TC-S08b "'+t+'" shows no rows and says no lesson matches',{none:f.none,rows:f.rows.length});
             L.say(f.gnt===f.rows.length+' of '+u.rows.length,tag+'TC-S08c with "'+t+'" the list header reads shown of total ('+f.gnt+')',{gnt:f.gnt,rows:f.rows.length});
             if(kind!=='none'&&li.secs!==false)L.say(f.secs.length>0&&f.secs.every(s=>s.n===s.rows)&&f.heads.every(h=>h.n===h.rows),tag+'TC-S08c with "'+t+'" every count equals its rows',{secs:f.secs,heads:f.heads});
