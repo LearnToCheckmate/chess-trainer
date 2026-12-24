@@ -21,13 +21,13 @@ const DIR=process.env.CT_PGN_DIR||path.join(__dirname,'..','claude','agents','be
 // chess.com's own answer, from collection `answerkey`. Counts are per side; the named moves are the
 // five rows that identify WHICH ply. Transcribed here so the run is reproducible without the tracker.
 const KEY={
-  '184222697658':{w:0,b:1,kunal:'b',named:{b:'Qxc3'},mv:{b:22}},
-  '184267782076':{w:1,b:0,kunal:'w',named:{w:'Bxg6'},mv:{w:25}},
-  '184024052818':{w:0,b:1,kunal:'b',named:{b:'Bxh3'},mv:{b:19}},
-  '174386847848':{w:1,b:0,kunal:'w',named:{w:'Bxh7+'},mv:{w:17}},
-  '174331795882':{w:0,b:0,kunal:'w'},'174431023868':{w:0,b:0,kunal:'b'},
-  '174433078044':{w:0,b:0,kunal:'w'},'174540842570':{w:0,b:0,kunal:'b'},
-  '180000436342':{w:0,b:0,kunal:'b'},
+  '848639339156':{w:0,b:1,kunal:'b',named:{b:'Qxc3'},mv:{b:22}},
+  '850114747015':{w:1,b:0,kunal:'w',named:{w:'Bxg6'},mv:{w:25}},
+  '842181539640':{w:0,b:1,kunal:'b',named:{b:'Bxh3'},mv:{b:19}},
+  '834144112187':{w:1,b:0,kunal:'w',named:{w:'Bxh7+'},mv:{w:17}},
+  '832583963961':{w:0,b:0,kunal:'w'},'835112200744':{w:0,b:0,kunal:'b'},
+  '835337296617':{w:0,b:0,kunal:'w'},'837883427478':{w:0,b:0,kunal:'b'},
+  '839246648186':{w:0,b:0,kunal:'b'},
 };
 const files=fs.readdirSync(DIR).filter(f=>f.endsWith('.pgn')).sort();
 console.log('# BRILLIANCY SACRIFICE MEASUREMENT  —  build #443');

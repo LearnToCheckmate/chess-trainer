@@ -46,3 +46,7 @@ At five and six moves the moves are set in 13-point letters; a long red sentence
 
 The blue button, the three tiles and both rows stand on the first screen at every size, each 44 tall or more. The page has no puzzle board of its own; what the rows push down is the map. Each row takes 62. Before twenty
 solved puzzles In your head is not there.
+
+## Opened after another board (B7 saw it on the gallery's walk, 24 Dec 2026)
+The box of moves of the board before was drawn on the two pages of Puzzles that have no board of the app's own: In your head (behind its top row sideways, under it upright) and the Puzzles page itself, at its very end.
+No page of Puzzles draws it now. Look twice, 3 minutes and a great game never had it: read before the mend and after it, sideways and on an iPad, each opened after a solved puzzle.

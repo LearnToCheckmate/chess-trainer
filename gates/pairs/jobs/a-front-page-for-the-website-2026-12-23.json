@@ -8,7 +8,7 @@
  "build": "always",
  "situations": [
   { "name": "the-files", "match": "^TC-WB2[abcdep] " },
-  { "name": "phone", "match": "^TC-WB2([f-kq] 375x812 |[lmno] )" },
+  { "name": "phone", "match": "^TC-WB2([f-kq] 375x812 |[lmnor] )" },
   { "name": "sideways", "match": "^TC-WB2[f-kq] 812x375 " },
   { "name": "ipad", "match": "^TC-WB2[f-kq] 820x1180 " },
   { "name": "computer", "match": "^TC-WB2[f-kq] 1440x900 " }
@@ -31,6 +31,12 @@
    "patch": "breaks/517-the-store-buttons-show-with-no-address.diff",
    "why": "the rule that keeps a store button out of sight while it has no address is gone, so two buttons that lead nowhere stand under Open the app",
    "mustFailIn": ["phone", "sideways", "ipad", "computer"]
+  },
+  {
+   "name": "the-phone-hangs-off-the-side",
+   "patch": "breaks/517-the-phone-hangs-off-the-side.diff",
+   "why": "the phone in front is placed by the middle of the screen alone, as it was: at 320 wide its left edge stands 7 points outside the screen",
+   "mustFailIn": ["phone"]
   }
  ],
  "timeoutSec": 900

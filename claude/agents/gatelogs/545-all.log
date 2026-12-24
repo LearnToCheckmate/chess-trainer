@@ -1094,7 +1094,7 @@ PASS TC-R10 geo 375x761: the play-out still moves a piece within ~4 s at the tal
            pool 3  14. Qxe4             played Qxe4    alt Qe3    
            pool 3  10… bxc6             played bxc6    alt h5     
            pool 3  3. Bc4               played Bc4     alt Qd1    
-PASS TC-R10b pool 3: the sweep walked Kunal’s whole game (184024052818, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
+PASS TC-R10b pool 3: the sweep walked Kunal’s whole game (842181539640, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
 PASS TC-R10b pool 3: the sweep stood on the three plies where the played move IS the engine’s runner-up (19…Bxh3, 24.c4, 41…Qh3+), so the guard had something to suppress  [{"missing":[],"clauses":10}]
 PASS TC-R10b pool 3: NO ply of Kunal’s game offers the played move as its own alternative - the #420 Bxh3 defect, on the game it was found on  [{"selfNamed":0,"ofClauses":10,"plies":[]}]
            pool 1  40… Qe3+             played Qe3+    alt Qh4    
@@ -1107,10 +1107,10 @@ PASS TC-R10b pool 3: NO ply of Kunal’s game offers the played move as its own 
            pool 1  14. Qxe4             played Qxe4    alt Qe3    
            pool 1  10… bxc6             played bxc6    alt h5     
            pool 1  3. Bc4               played Bc4     alt Qd1    
-PASS TC-R10b pool 1: the sweep walked Kunal’s whole game (184024052818, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
+PASS TC-R10b pool 1: the sweep walked Kunal’s whole game (842181539640, 85 plies) rather than reading one screen repeatedly  [{"pliesRead":85,"want":85}]
 PASS TC-R10b pool 1: the sweep stood on the three plies where the played move IS the engine’s runner-up (19…Bxh3, 24.c4, 41…Qh3+), so the guard had something to suppress  [{"missing":[],"clauses":10}]
 PASS TC-R10b pool 1: NO ply of Kunal’s game offers the played move as its own alternative - the #420 Bxh3 defect, on the game it was found on  [{"selfNamed":0,"ofClauses":10,"plies":[]}]
-     inputs observed (5 repository files read through fs or require): app.js claude/agents/bench/pgn/184024052818.pgn gates/fonts.conf gates/lib.js gates/regress/21-review-brilliant.js
+     inputs observed (5 repository files read through fs or require): app.js claude/agents/bench/pgn/842181539640.pgn gates/fonts.conf gates/lib.js gates/regress/21-review-brilliant.js
 REVIEW-BRILLIANT: 49 pass, 0 fail
     21-review-brilliant: green (49 PASS)
 === 22-engline-recovery ===
@@ -1171,7 +1171,7 @@ PASS R [ct_pool=1] R6 the WASM worker did not trap at any point during the race,
      page errors seen (the WASM trap is EXPECTED and allowed by exact text): ["PAGEERROR RuntimeError: unreachable","PAGEERROR RuntimeError: unreachable","PAGEERROR RuntimeError: unreachable","PAGEERROR RuntimeError: unreachable","PAGEERROR RuntimeError: unreachable"]
 PASS no app error beyond the allowed engine trap  [{"allowed":5,"other":[]}]
      TC-SUITE-236 THE WASM TRAP FIRED 5 time(s) on this run (of 5 page error(s)), so the five recovery assertions above - the first-visit number, the revisit variation and the revisit sign at each of plies 19 and 25 - are about a REAL event rather than a non-event. No PASS is emitted: this is a property of the container, not of the tree, and the same rule that forbids reddening on a zero forbids crediting on a non-zero.
-     inputs observed (5 repository files read through fs or require): app.js claude/agents/bench/pgn/184024052818.pgn gates/fonts.conf gates/lib.js gates/regress/22-engline-recovery.js
+     inputs observed (5 repository files read through fs or require): app.js claude/agents/bench/pgn/842181539640.pgn gates/fonts.conf gates/lib.js gates/regress/22-engline-recovery.js
 ENGLINE-RECOVERY: 43 pass, 0 fail
     22-engline-recovery: green (43 PASS)
 === 23-full-walk ===
@@ -6089,7 +6089,7 @@ PASS D5  the material HANDED OVER is a queen, which is what the sentence ladder 
 PASS D6  so the review still says "You give up the queen" and not "a rook": got "the queen" want "the queen"
 PASS D7  and the two quantities are genuinely different here (net 7 < handed over 9) - which is why one expression could not serve both
 
--- A6. 174540842570 37.Qf6+, a queen trade offered with check (no promotion)
+-- A6. 837883427478 37.Qf6+, a queen trade offered with check (no promotion)
 PASS A6a  37.Qf6+ is present in the fixture (the input class is really here)
 PASS A6b  f6 is EMPTY before 37.Qf6+ - same branch as the promotions above
 PASS A6c  37.Qf6+ is NOT a promotion, so a promotion-only fix could not reach it
@@ -6098,11 +6098,11 @@ PASS A6e  37.Qf6+ net material given up is ONE PAWN (shipped #439 read 9): got 1
 PASS A6f  37.Qf6+ is not a sacrifice at all (isSac=false)
 
 -- B. real sacrifices still fire (GREEN on the shipped source too - that is the point)
-PASS B1a  184024052818 19...Bxh3 is present in the fixture
+PASS B1a  842181539640 19...Bxh3 is present in the fixture
 PASS B1b  Bxh3 is a CAPTURE, so it takes the arm this fix leaves byte-identical
 PASS B1c  Bxh3: sac is UNCHANGED from the shipped measure: got 2 want 2
 PASS B1d  Bxh3 is still Brilliant (ok=true) - a fix that bought the false positive back by killing this is not a fix
-PASS B2a  184222697658 22...Qxc3 is present in the fixture
+PASS B2a  848639339156 22...Qxc3 is present in the fixture
 PASS B2b  Qxc3 is a CAPTURE, so it takes the arm this fix leaves byte-identical
 PASS B2c  Qxc3: sac is UNCHANGED from the shipped measure: got 8 want 8
 PASS B2d  Qxc3 is still Brilliant (ok=true) - a fix that bought the false positive back by killing this is not a fix
@@ -6110,10 +6110,10 @@ PASS B2d  Qxc3 is still Brilliant (ok=true) - a fix that bought the false positi
 -- B3. the corpus-wide count and identities
 PASS B3a  the corpus is the nine games the answer key covers (got 9)
 PASS B3b  all 697 plies scored (got 697) - the denominator is pinned, not assumed
-     fires on: 184024052818 19...Bxh3 | 184222697658 22...Qxc3
+     fires on: 842181539640 19...Bxh3 | 848639339156 22...Qxc3
 PASS B3c  the gate fires on exactly two moves across the corpus: got 2 want 2
-PASS B3d  one of them is 184024052818 19...Bxh3
-PASS B3e  the other is 184222697658 22...Qxc3
+PASS B3d  one of them is 842181539640 19...Bxh3
+PASS B3e  the other is 848639339156 22...Qxc3
 PASS B3f  37.Qf6+ is NOT among them
 
 68-brilliant-sac-empty-square: 78 pass, 0 fail

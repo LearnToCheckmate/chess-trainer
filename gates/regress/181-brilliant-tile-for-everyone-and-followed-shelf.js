@@ -77,9 +77,9 @@ L.run(async()=>{
    const out=plies.map((p,i)=>({cls:{label:'Best'}}));
    for(const i of [iN,iQ,iC])out[i]=rowFor(positions[i],plies[i].move,positions[i].turn==='w'?3:-3);   // 10...cxb5 is Black's: never kept for White's player
    L.say(iN===18&&iQ===30&&iC===19,'node TC-R250a PRECONDITION the Opera Game replays and its three marked plies are where the game has them (10.Nxb5 ply '+iN+', 10...cxb5 '+iC+', 16.Qb8+ '+iQ+')');
-   const cs=E.followBrilCards(out,positions,plies,'w','cc:jsmiller1112',0);
-   L.say(cs.length===2&&cs[0].uci==='c3b5'&&cs[1].uci==='b3b8'&&cs[0].no===10&&cs[1].no===16&&cs.every(c=>c.who==='jsmiller1112'&&c.acct==='cc:jsmiller1112'&&c.label==='Brilliant')&&cs[0].fen===E.toFEN(positions[iN])&&cs[1].fen===E.toFEN(positions[iQ])/* RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23): a card carries no working field _i any more (it served the search after the review, which is gone), so each card's position is held to the game's own ply */,'node TC-R250a a review of a followed player\'s game keeps HIS Brilliant moves only - 10.Nxb5 and 16.Qb8+, White\'s, each naming him and its account, move number and position; the opponent\'s 10...cxb5 is not kept ('+cs.map(c=>c.no+'.'+c.uci).join(', ')+')',cs.map(c=>({uci:c.uci,no:c.no,who:c.who})));
-   L.say(cs.length===2&&cs.every(c=>/^jsmiller1112 gave up the /.test(c.why)&&!/\byou\b/i.test(c.why)),'node TC-R250b each card\'s sentence names the player and never says "you" ("'+(cs[0]&&cs[0].why)+'" / "'+(cs[1]&&cs[1].why)+'")');
+   const cs=E.followBrilCards(out,positions,plies,'w','cc:jfiddler1112',0);
+   L.say(cs.length===2&&cs[0].uci==='c3b5'&&cs[1].uci==='b3b8'&&cs[0].no===10&&cs[1].no===16&&cs.every(c=>c.who==='jfiddler1112'&&c.acct==='cc:jfiddler1112'&&c.label==='Brilliant')&&cs[0].fen===E.toFEN(positions[iN])&&cs[1].fen===E.toFEN(positions[iQ])/* RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23): a card carries no working field _i any more (it served the search after the review, which is gone), so each card's position is held to the game's own ply */,'node TC-R250a a review of a followed player\'s game keeps HIS Brilliant moves only - 10.Nxb5 and 16.Qb8+, White\'s, each naming him and its account, move number and position; the opponent\'s 10...cxb5 is not kept ('+cs.map(c=>c.no+'.'+c.uci).join(', ')+')',cs.map(c=>({uci:c.uci,no:c.no,who:c.who})));
+   L.say(cs.length===2&&cs.every(c=>/^jfiddler1112 gave up the /.test(c.why)&&!/\byou\b/i.test(c.why)),'node TC-R250b each card\'s sentence names the player and never says "you" ("'+(cs[0]&&cs[0].why)+'" / "'+(cs[1]&&cs[1].why)+'")');
    const none=[E.followBrilCards(out,positions,plies,'b','cc:x',0).length,E.followBrilCards(out,positions,plies,'w','',0).length,E.followBrilCards().length];
    L.say(none[0]===1&&none[1]===0&&none[2]===0,'node TC-R250a with Black as the player only 10...cxb5 is kept; with no account or no review, nothing ('+none.join(', ')+')');}
   // ── node: the sentence in the third person, over every shape the card sentence can take ────────────────────────────────────────
@@ -142,8 +142,8 @@ L.run(async()=>{
      L.say(b.errs.length===0,geo+' TC-R250e zero app errors',b.errs.slice(0,3));await b.close();}
     // 2. q2 with games listed: the famous tile is one compact card in the practice row (batch 13 Q25 B; it was the games box's first row), and the page still does not scroll
     // the store is gate 164's: one account and 40 games, the fixed Review page (only the games box scrolls) that q45 settled
-    {const DAY=86400000;const games=[];for(let i=0;i<40;i++)games.push({src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});
-     const st={ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':games},ct_pool:'3',ct_bril_reset_v1:'1'};
+    {const DAY=86400000;const games=[];for(let i=0;i<40;i++)games.push({src:'cc',acct:'jfiddler1112',pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});
+     const st={ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':games},ct_pool:'3',ct_bril_reset_v1:'1'};
      const b=await L.launch(L.geoOpts({geo,dev:false,name:'b181-games-'+geo,store:st}));await b.open();await b.tile('Review').catch(()=>{});await b.settle(1500);
      const t=await tileRead(b);const f=t.tiles.find(x=>/ famous$/.test(x.n));
      // batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B, FB-03): the tile is a PRACTICE CARD
@@ -212,21 +212,21 @@ L.run(async()=>{
   }
   // 5. q4 end to end, on his phone: a real review of a followed player's game keeps that player's moves for the shelf, and none for him
   if(GEOS.indexOf('kunal761')>=0&&process.env.CT_G181_E2E!=='0'){
-    const st=Object.assign({},R.SEED,{ct_pool:'3',ct_bril_reset_v1:'1',ct_acctmine:{'cc:jsmiller1112':false}});
+    const st=Object.assign({},R.SEED,{ct_pool:'3',ct_bril_reset_v1:'1',ct_acctmine:{'cc:jfiddler1112':false}});
     const b=await L.launch({geo:'kunal761',name:'b181-e2e',store:st});await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(1200);await b.tapText(/DukeKarlCountIsouard99/,{wait:1500});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(10000);}catch(e){ok=false;}
     const fb=await stored(b,'ct_followbril')||[];const mb=await stored(b,'ct_mybrilliancies')||[];const by=(u)=>(Array.isArray(fb)?fb:[]).find(c=>c.uci===u);
-    L.say(ok&&!!by('c3b5')&&!!by('b3b8')&&fb.every(c=>c.acct==='cc:jsmiller1112'&&c.who==='jsmiller1112'&&!('_i' in c)),'kunal761 TC-R250j a review of a game of a player he follows (jsmiller1112, marked not his) keeps that player\'s Brilliant moves for his shelf - 10.Nxb5 and 16.Qb8+ among them ('+(Array.isArray(fb)?fb.map(c=>c.no+'.'+c.uci).join(', '):fb)+')');
+    L.say(ok&&!!by('c3b5')&&!!by('b3b8')&&fb.every(c=>c.acct==='cc:jfiddler1112'&&c.who==='jfiddler1112'&&!('_i' in c)),'kunal761 TC-R250j a review of a game of a player he follows (jfiddler1112, marked not his) keeps that player\'s Brilliant moves for his shelf - 10.Nxb5 and 16.Qb8+ among them ('+(Array.isArray(fb)?fb.map(c=>c.no+'.'+c.uci).join(', '):fb)+')');
     L.say(Array.isArray(mb)&&mb.length===0,'kunal761 TC-R250j and nothing for his own list ('+(Array.isArray(mb)?mb.length:mb)+')');
     /* RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23), NOT RUN ON A BUNDLE YET: the sentence is read off the review's own line,
        so 16.Qb8+ (forced: Nxb8, Rd8 mate) reads "If Nxb8, Rd8 is mate." where the search's line read "If Nxb8, Rd8#."; 10.Nxb5 says whatever the review's line shows after it
        (it opened "If cxb5, Bxb5+" when the search always started from the capture), so it is held to what was given, the player's name and no "you". */
-    L.say(/^jsmiller1112 gave up the knight for a pawn\. /.test((by('c3b5')||{}).why||'')&&((by('b3b8')||{}).why||'')==='jsmiller1112 gave up the queen on b8. If Nxb8, Rd8 is mate.'&&![by('c3b5'),by('b3b8')].some(c=>/\byou\b|Hard to see|still read/i.test((c||{}).why||'')),'kunal761 TC-R250k the stored sentences name the player and say what the review\'s line shows after the move ("'+((by('c3b5')||{}).why||'')+'" / "'+((by('b3b8')||{}).why||'')+'")');
+    L.say(/^jfiddler1112 gave up the knight for a pawn\. /.test((by('c3b5')||{}).why||'')&&((by('b3b8')||{}).why||'')==='jfiddler1112 gave up the queen on b8. If Nxb8, Rd8 is mate.'&&![by('c3b5'),by('b3b8')].some(c=>/\byou\b|Hard to see|still read/i.test((c||{}).why||'')),'kunal761 TC-R250k the stored sentences name the player and say what the review\'s line shows after the move ("'+((by('c3b5')||{}).why||'')+'" / "'+((by('b3b8')||{}).why||'')+'")');
     await b.page.keyboard.press('Escape').catch(()=>{});
     L.say(b.errs.length===0,'kunal761 TC-R250j zero app errors',b.errs.slice(0,3));await b.close();
     const c=await L.launch({geo:'kunal761',name:'b181-e2e-shelf',store:Object.assign({},st,{ct_followbril:Array.isArray(fb)?fb:[]})});await c.open();await c.tile('Review').catch(()=>{});await c.settle(1200);
     await tapTile(c,'Brilliant moves');const l=await lib(c);
-    L.say(l.heads.some(h=>h.toUpperCase()==='FROM JSMILLER1112 · '+(Array.isArray(fb)?fb.length:-1)),'kunal761 TC-R250j the next visit, the library shows his shelf: '+JSON.stringify(l.heads));
+    L.say(l.heads.some(h=>h.toUpperCase()==='FROM JFIDDLER1112 · '+(Array.isArray(fb)?fb.length:-1)),'kunal761 TC-R250j the next visit, the library shows his shelf: '+JSON.stringify(l.heads));
     await c.close();
   }
 },'181-brilliant-tile-for-everyone-and-followed-shelf');

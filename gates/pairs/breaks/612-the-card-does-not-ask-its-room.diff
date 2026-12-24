@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8288,7 +8288,7 @@
+    its own. all: the three small ones on one line. r: ranks beside the streak. p: solved and points on one line. w: the widths by name; T and S the sizes of the title and of the small lines (a dot with its two spaces is 1.08 times that wide in the widest face, a space .35) */
+ function pzHeadFit(W,w,T,S){const v=(k)=>w[k]||0,g=W<300?8:12,dT=T*1.08,dS=S*1.08,big=Math.max(v('w1'),v('w2')),i=W-v('icon')-g>=v('ranks')&&W-v('icon')-2*g-v('streak')>=big?1:0,left=i?v('icon')+g:0;
+   const side=W-left-g-v('streak'),under=W-left,name=v('w1')+(v('w2')?T*.35+v('w2'):0),n=v('count'),pair=v('solved')+dS+v('points');
+-  return {g,i,t:name+(n?dT+n:0)<=side?'one':n&&name<=side?'count':n&&v('w2')+dT+n<=side?'word':'each',all:v('ranks')+dS+pair<=side?1:0,r:v('ranks')<=side?1:0,p:pair<=under?1:0};}
++  return {g,i,t:name+(n?dT+n:0)<=1e9?'one':n&&name<=side?'count':n&&v('w2')+dT+n<=side?'word':'each',all:v('ranks')+dS+pair<=side?1:0,r:v('ranks')<=side?1:0,p:pair<=under?1:0};}
+ // PZ25: the end of the plain functions
+ /* PZ25, WHAT A RUN DRAWS ON THE PUZZLES SCREEN, as his picture has it: the box over the board (the task; then the clock, the misses and the count, with their names), Skip and Stop under it, and the
+    pop-up on the board (the end, or Go on after he has left the app). THE SCREEN UNDER IT STAYS WHOLE: Puzzles' card and its rows of buttons keep their places, unseen (RUN_CSS), and these parts are laid

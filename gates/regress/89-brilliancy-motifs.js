@@ -93,7 +93,7 @@ const HIS_CHESSCOM_USER='kunal2023';
  L.say(JSON.stringify(h2.length)===JSON.stringify(81),'TC-R173 C6'+'  '+'rule 2 (the one rule, off by default): his own brilliants'+': got '+JSON.stringify(h2.length)+' want '+JSON.stringify(81));
  L.say(JSON.stringify(s2.motifs)===JSON.stringify(6),'TC-R173 C7'+'  '+'rule 2: primary motifs'+': got '+JSON.stringify(s2.motifs)+' want '+JSON.stringify(6));
  L.say(JSON.stringify(s2.greekShare)===JSON.stringify(17),'TC-R173 C8'+'  '+'rule 2: greek-gift share, percent (45 under rule 1)'+': got '+JSON.stringify(s2.greekShare)+' want '+JSON.stringify(17));
- const named=['174086914134 5...Bxf2+','185887758904 6...Bxf2+','184024052818 19...Bxh3','184924183572 18.Bxh6','185951559686 16.Bxh6'];
+ const named=['816573499555 5...Bxf2+','883527621189 6...Bxf2+','842181539640 19...Bxh3','862896128125 18.Bxh6','885464545400 16.Bxh6'];
  const got=named.filter(n=>h1.some(x=>(x.r.game+' '+x.r.no+(x.r.side==='w'?'.':'...')+x.r.san)===n&&x.m.primary==='greek-gift'));
  L.say(JSON.stringify(got.length)===JSON.stringify(named.length),'TC-R173 C9'+'  '+'his named bishop-on-the-king moves are each tagged greek-gift ('+got.join(', ')+')'+': got '+JSON.stringify(got.length)+' want '+JSON.stringify(named.length));
  console.log('     rule 1: '+s1.top.map(([k,v])=>k+' '+v).join(', ')+' | rule 2: '+s2.top.map(([k,v])=>k+' '+v).join(', '));}
