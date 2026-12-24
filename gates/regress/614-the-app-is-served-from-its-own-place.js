@@ -13,7 +13,7 @@
 // WHY [batch 18, jobs/the-app-is-served-from-its-own-place-and-the-code-goes-private-2026-12-24; his answer A to question 315, 12:45pm ET Thu 24 Dec 2026: private, together with the new address]: today
 // the app is a public repository's own page, so everybody can read the code, the tests, his notes and his games. The way out is built and off: one folder with what a phone loads and nothing else,
 // made from the app itself; the host's rules; today's address kept alive by a small public repository; and the steps he clicks. The switch is the address in app-settings.json (WB4's pair).
-//  IN NODE (block node; about 15 seconds):
+//  IN NODE (block node; about 25 seconds):
 //  TC-WB15a the four fields of the steps page, run: they make the folder, and it holds the files of host/files.tsv, each at the size and with the time to keep that stand there, and no other.
 //  TC-WB15b a file that is not on the list stops the maker by its name, one the app loads and the tree has not does too, and a file that only lies in the tree does not get in.
 //  TC-WB15c without our remarks every program is the same program (the bundler drops remarks its own way: the two results are equal letter for letter) and every page has the same words.

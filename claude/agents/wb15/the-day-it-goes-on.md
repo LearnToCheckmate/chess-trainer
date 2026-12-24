@@ -74,6 +74,9 @@ backlog, the process log, the gate logs. `telemetry/README.md` says that an open
 How long: the pages and the app are asked for every time (the worker does the keeping), the engine, the reader and the front page's pictures for a year. The pages of text also say that no program may run in
 them, so Cloudflare's own counter could not run there even if somebody switched it on.
 
+ITS LIMITS, free plan: 500 builds a month (one for each landing, none for a branch once his step 3 is done), 20,000 files, 25 MB a file; ours are 293 and 7 MB. A build that stops, because a file is not on the
+list, changes nothing: Cloudflare goes on serving the folder it has, and its page of the project shows the maker's last line.
+
 CLOUDFLARE'S OWN PROGRAM AGREES WITH OUR STAND-IN. `compare-with-cloudflare.js` in this folder gave the folder and 320 requests to the program Cloudflare publishes (github.com/cloudflare/workers-sdk, wrangler
 4.177.0) and to `gates/drive/place.js`: 320 of 320 the same in status, place, headers and bytes, and `_headers` read the same, 13 blocks. Two controls went red (307 for 308; the 404's no-store left out).
 
