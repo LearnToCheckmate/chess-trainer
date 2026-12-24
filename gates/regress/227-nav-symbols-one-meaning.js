@@ -39,6 +39,10 @@ const P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../dri
 // not the analysis, so it takes drive/review's shared analysis (the app's own cache path, the one a player takes on reopening a game).
 // Every state and every assertion is unchanged.
 R.shareAnalysis();
+// ── TWO STATES AT A TIME [batch 18 QA51, #557] ── this gate read 401 s when it last ran: some fifty browsers, one a state and size, one after another, nearly all of it fixed settles
+// with the machine idle. Each goes on gates/drive/stage.js now, two wide, in the order they always ran in, through the same steps and settles. No line reads two states together. No
+// L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one state at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const DSTORE={ct_mymistakes:FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}})),ct_pool:'3'};
 const drill=async(b)=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(900);};
@@ -141,9 +145,10 @@ const READ=(MS)=>{const vw=innerWidth,vh=innerHeight;const M={};for(const k in M
   return out;};
 const MS={};for(const k in MEAN)MS[k]=MEAN[k].source;
 L.run(async()=>{
+  await L.serve();   // two first launches at once would each start the bundle's server
   for(const [key,enter,must,geos,xstore] of STATES){
     if(ONLY.length&&!ONLY.includes(key))continue;
-    for(const g of (geos||['kunal761','se'])){
+    for(const g of (geos||['kunal761','se']))ST.play(key+' '+g,async()=>{
       const geo=GEO[g];const GE=typeof geo==='string'?L.GEOS[geo]:geo;const tag=GE.w+'x'+GE.h+' '+key;   /* #553 B2 (r19 audit A4a/A4b): the tag from the entry's size, never from its name */
       const b=await L.launch({geo:L.geoKey(geo),name:'g227-'+key+'-'+g,store:{...(xstore||{})}});await b.open();let ok=true,err='';
       try{await enter(b);await b.settle(700);}catch(e){ok=false;err=e.message;}
@@ -176,32 +181,33 @@ L.run(async()=>{
         L.say(fl.length>0&&bad.length===0,'TC-R380d '+tag+' the Flip button paints straight arrows, no curve (the curled arrow is Reset\'s): '+(fl.length?fl.map(x=>x.n+(x.sym.arc?' CURVED':' straight')).join(', '):'NO Flip button'),bad.map(x=>x.shapes));}}
       L.say(ok&&bs.length>0&&wrong.length===0,'TC-R380 '+tag+' no button uses a navigation symbol for another meaning ('+(wrong.length?wrong.join('; '):'all '+bs.length+' buttons read')+')',wrong);
       L.say(b.errs.length===0,'TC-R376 '+tag+' zero app errors',b.errs.slice(0,3));
-      await b.close();}}
+      await b.close();});}
   for(const [key,enter,re] of NAMED){
     if(ONLY.length&&!ONLY.includes(key))continue;
+    ST.play('worded '+key,async()=>{
     const tag='375x761 '+key;const b=await L.launch({geo:'kunal761',name:'g227n-'+key});await b.open();let ok=true,err='';
     try{await enter(b);await b.settle(700);}catch(e){ok=false;err=e.message;}
     const bs=await b.page.evaluate(READ,MS);const hit=bs.filter(x=>re.test(x.text));
     const bad=hit.filter(x=>x.sym.glyph||x.sym.solid||x.sym.hollow||x.sym.circle||x.sym.bluePoly);
     L.say(ok&&hit.length>0&&bad.length===0,'TC-R411 '+tag+' the worded button '+re+' is on screen by its words and carries no play sign, text or drawn ('+(hit.length?hit.map(x=>JSON.stringify(x.text)+(x.shapes?' paints '+x.shapes:'')).join('; '):'NOT FOUND among '+bs.map(x=>JSON.stringify(x.text)).join(', ').slice(0,300))+(err?'; '+err:'')+')',{err,bad});
     L.say(b.errs.length===0,'TC-R411 '+tag+' zero app errors',b.errs.slice(0,3));
-    await b.close();}
+    await b.close();});}
   /* #553 card 90: the three coach links under 'Watch it explained' are LINKS, not buttons, so READ does not see them: each is found by its
      words and must carry no text triangle and draw no shape. A denominator first, in its own line. */
-  if(!ONLY.length||ONLY.includes('lesson-video')){
+  if(!ONLY.length||ONLY.includes('lesson-video'))ST.play('coach links',async()=>{
     const b=await L.launch({geo:'kunal761',name:'g227n-coach-links'});await b.open();let ok=true,err='';
     try{await demoSheet(b);await openVideo(b);await toWords(b,/^(▶ )?Chess Vibes$/);}catch(e){ok=false;err=e.message;}
     const ls=await b.page.evaluate(()=>[...document.querySelectorAll('a')].map(a=>({t:(a.innerText||'').replace(/\s+/g,' ').trim(),svg:a.querySelectorAll('svg').length})).filter(x=>/(Remote Chess Academy|GothamChess|Chess Vibes)$/.test(x.t)));
     L.say(ok&&ls.length===3,'TC-R411 375x761 lesson-video DENOMINATOR the three coach links are on the page by their words ('+ls.length+': '+ls.map(x=>JSON.stringify(x.t)).join(', ')+(err?'; '+err:'')+')',{err});
     const badL=ls.filter(x=>/[▶◀⏮⏭⏸▸◂►]/.test(x.t)||x.svg>0);
     L.say(ls.length===3&&badL.length===0,'TC-R411 375x761 lesson-video every coach link carries no play sign, text or drawn ('+(badL.length?badL.map(x=>JSON.stringify(x.t)).join(', '):ls.length+' of '+ls.length)+')',badL);
-    await b.close();}
+    await b.close();});
   /* #553 card 90, MOVED TO THE REAL ROUTE [#553 B3, q28 pick A; amber flags/amber-553-coach-line-opens-the-plan]: this block read the Run
      button out of the BUNDLE, because nothing a player could tap opened the Mastery plan sheet (the Home coach card that held its only route
      was not rendered after #314). The slim coach line on Home now opens it, so the Run buttons are read on the SCREEN: Home on a fresh store,
      the coach line tapped by a player's tap, the plan sheet's buttons whose text ends 'Run'. A denominator first (the sheet shows a Run
      button at all), then the sign. Gate 248 owns the route itself. */
-  if(!ONLY.length||ONLY.includes('coach-run')){
+  if(!ONLY.length||ONLY.includes('coach-run'))ST.play('coach-run',async()=>{
     const b=await L.launch({geo:'kunal761',name:'g227-coach-run',store:{ct_coachtargets:['Italian Game'],ct_lessonplace:{'Italian Game':{}}}});   // a Run row belongs to a lesson on his slate; a fresh slate is empty (gate 248 seeds the same); HM22: opened before, so it reads Practice
     let runs=[],err='';
     try{await b.open();await b.settle(1000);await require('../drive/home').fresh(b);await require('../drive/home').tapBtn(b,/^\u{1F393} .* open$/u,1500);await require('../drive/home').tapBtn(b,/MASTERY PLAN/i,900);   /* the plan is a folded row on the sheet */
@@ -216,5 +222,6 @@ L.run(async()=>{
     const sgnBad=[...SGN_YES.filter(x=>!signed.test(x)).map(x=>'missed '+x),...SGN_NO.filter(x=>signed.test(x)).map(x=>'matched '+x)];
     L.say(sgnBad.length===0,'TC-R411 bundle coach-run the play-sign pattern matches all '+SGN_YES.length+' forms of the sign before Practice (escaped, literal, each with and without U+FE0F) and none of '+SGN_NO.length+' look-alikes',sgnBad);
     if(runs.length>=1)L.say(runs.every(t=>!signed.test(t)),'TC-R411 375x761 coach-run every Practice button on the plan sheet carries no play sign ('+runs.join(', ')+')',{runs});   // over nothing it does not run: the DENOMINATOR line above is red then
-  }
+  });
+  await ST.all();
 });

@@ -56,6 +56,11 @@ const R=require('../drive/review');
 // state imports and analyses the Opera Game in its own launch; this gate reads the screens' layout, not the analysis, so it takes drive/review's
 // shared analysis (the app's own cache path, the one a player takes on reopening a game). Every state and every assertion is unchanged.
 R.shareAnalysis();
+// ── TWO STATES AT A TIME [batch 18 QA51, #557] ── this gate read 411 s when it last ran: some fifty-five browsers, one a state and column, one after another, nearly all of it
+// fixed settles with the machine idle. Each goes on gates/drive/stage.js now, two wide, in the order they always ran in, through the same steps and settles; the eight drill
+// states wait until PHASE 1 has captured their cards, and the summary is printed when every state has ended. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one
+// state at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 
 const INK=()=>{
   const vh=innerHeight, vw=innerWidth, iv=[];
@@ -245,12 +250,14 @@ const big=(bands)=>bands.reduce((m,x)=>(!m||x[2]>m[2])?x:m,null);
 const fmt=(bands)=>bands.map(x=>x[2]+' @'+x[0]+'-'+x[1]).join(' ; ')||'none';
 
 L.run(async()=>{
+  await L.serve();const cards=[];   // two first launches at once would each start the bundle's server; cards: PHASE 1's two captures
   const table=[];
   PROMOTED77.push(...PROMOTED77D);
   // PHASE 1 [#549 item (21)]: the app captures the drill cards. Its own two assertions, so an empty harvest is a RED and never a quiet
   // "no drill states" (CLAUDE.md, "before asserting a property of a collection, assert the collection is non-empty").
   for(const [k,u,wr,key] of [['mistakes','dukekarlcountisouard99','loss','ct_mymistakes'],['brilliant','jsmiller1112','win','ct_mybrilliancies']]){
     if(ONLY77.length&&!ONLY77.some(x=>x.indexOf('drill '+k)===0))continue;
+    cards.push(ST.play('PHASE 1 '+k,async()=>{
     let got=[],err=null;const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'eb-capture-'+k,store:ACCT77(u,wr)});
     try{await b.open();await b.tile('Review');await b.settle(700);
       await b.page.locator('[data-ct="game-row"]').first().click();
@@ -261,11 +268,14 @@ L.run(async()=>{
     L.say(!err&&got.length>0,'TC-S07 PHASE 1 the app CAPTURED at least one '+k+' card by reviewing the Opera Game as '+(k==='mistakes'?'Black':'White')+' through the stored-account path ('+got.length+' in '+key+')',err?{err}:got.map(m=>({uci:m.uci,played:m.played,fen:m.fen})));
     L.say(!!card,'TC-S07 PHASE 1 a captured '+k+' card was chosen to drive the four drill states (the first captured)',card&&{uci:card.uci,fen:card.fen});
     if(card){DRCARD[k]=card;DRSEED[k]=k==='mistakes'?{ct_mymistakes:[card]}:{ct_mybrilliancies:[card],ct_bril_reset_v1:'1',ct_bril_lib:'0'};}   // batch 13 (jobs/brilliancy-library-and-motif-coverage-2026-09-23): since the famous-games shelf, the Your brilliant moves tile opens the library even for a store of one kind; this gate is about the DRILL, so its brilliant store seeds ct_bril_lib '0' and the tile starts the drill at once, as gate 72's stores have since #550 (gates 118 and 168 cover the library)
+    }));
   }
+  const captured=Promise.all(cards);
   for(const [cs,label,drive,store] of STATES){
     if(ONLY77.length&&ONLY77.indexOf(label)<0)continue;
     const row={label,cs};
-    for(const c of COLS){
+    for(const c of COLS)ST.play(label+' @'+c.n,async()=>{
+      if(typeof store==='function')await captured;   // a drill state: its card is one PHASE 1 captured
       let m=null,err=null,ink=0,pm=null,pg=null;
       const b=await L.launch({geo:L.geoKey(c.geo),store:Object.assign({ct_pool:'3'},typeof store==='function'?(store()||{}):store),name:'eb-'+label.replace(/ /g,'-')+'-'+c.n.split(' ')[0]});
       try{
@@ -282,7 +292,7 @@ L.run(async()=>{
       // REACHED AND MEASURED, each its own line - the only two things this gate asserts.
       L.say(!err&&!!m, cs+' '+label+' @'+c.n+': the state was REACHED (its driver ran to the end without throwing)',err?{err}:undefined);
       L.say(!!m&&m.vh===(typeof c.geo==='object'?c.geo.h:L.GEOS[c.geo].h)&&ink>0, cs+' '+label+' @'+c.n+': the band scan MEASURED a painted page of the right height - a scan over nothing reports "no bands" and must not be believed',{vh:m&&m.vh,textNodes:ink});
-      if(!m)continue;
+      if(!m)return;
       const raw=m.bands, cut=c.cut?cutBands(raw,c.cut):raw.map(x=>x.slice());
       const bg=big(cut);
       // PROMOTED [#547 items (87), (56)/(184)]: states measured at or under 60px at 375x761 real are now ASSERTED there, per the
@@ -310,9 +320,10 @@ L.run(async()=>{
       row[c.n]={largest:bg?bg[2]:0,at:bg?bg[0]+'-'+bg[1]:'',empty:sum(cut),rawLargest:m.largest,rawAt:m.at};
       L.note('    REPORT '+cs+' '+label+' @'+c.n+(c.cut?'  RAW from y 0: largest '+m.largest+' @'+m.at+', empty '+m.empty+'  |  TOP '+c.cut+'px EXCLUDED:':':')+
         ' largest '+(bg?bg[2]+' @'+bg[0]+'-'+bg[1]:'0')+', empty '+sum(cut)+', bands >= 8: '+fmt(cut)+(c.cut?'   (60px rule, not asserted: '+((bg?bg[2]:0)<=60?'within':'OVER')+')':'')+'   [INK alone, before the row buttons\' faces: largest '+(m.inkOnly?m.inkOnly.largest+' @'+m.inkOnly.at:'?')+']');
-    }
-    table.push(row);
+    });
+    table.push(row);   // in the states' own order; its columns are filled as they are read
   }
+  await ST.all();
   L.note('    SUMMARY (largest band / total empty; 375x761 with the top 51px excluded; 730 and 812 reported, with 812 minus 730 for TC-S04):');
   for(const r of table){const a=r['375x761 real'],b=r['375x730'],c=r['375x812'];
     L.note('      '+r.label.padEnd(22)+' 761r '+(a?a.largest+' / '+a.empty:'-')+'   730 '+(b?b.largest+' / '+b.empty:'-')+'   812 '+(c?c.largest+' / '+c.empty:'-')+'   812-730 empty '+(b&&c?+(c.empty-b.empty).toFixed(1):'-'));}
