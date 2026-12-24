@@ -10011,9 +10011,18 @@ function AppMain(){
      so a board that grows or turns sideways keeps it centred. */
   /* batch 18 PZ18: HIS MOVE IN AN ONLINE GAME WHOSE CLOCK IS RUNNING, while its board is not in front of him (a puzzle, a lesson, a review, another game, Home, New game). The game's moves used to be
      laid over whatever board he was on; they wait in Play now, so he is told at once, in the review-ready card's place and make: Go to the game, or Later, which holds until
-     their next move. A game of days has no clock running, and is only heard, as before. */
-  const [onLater,setOnLater]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0;
-  const _onCall=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr'&&!!myColor&&(_onN%2===0)===(myColor==='w')&&!(mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup)&&onLater!==onlineGame.id+':'+_onN;
+     their next move. A game of days has no clock running, and is only heard, as before.
+     PL16 (jobs/four-faults-of-online-play-beside-another-game-2026-12-23): a match found while he is elsewhere is told by the same card, whichever side he has and with or without a clock
+     (onNew: that game's id). And a rematch keeps its game's id, so the key counts it (onlineRatedKey): after Later its first moves came without a word. */
+  const [onLater,setOnLater]=useState(''),[onNew,setOnNew]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,_onKey=onlineGame?onlineRatedKey(onlineGame)+':'+_onN:'';
+  const _onFront=mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup,_onMine=(_onN%2===0)===(myColor==='w');
+  const _onAway=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!myColor&&!_onFront,_onLive=_onAway&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr';
+  const onPreRef=useRef(null);   // PL16: the premove of the online game, {k: the game, pm}: sent when the reply comes, wherever he is
+  const _onNew=_onAway&&onNew===onlineGame.id&&!(_onN&&_onLive),_onCall=_onNew||(_onLive&&_onMine&&onLater!==_onKey&&!(onPreRef.current&&onPreRef.current.k===onlineRatedKey(onlineGame)));
+  const _onDone=()=>{setOnNew('');setOnLater(_onKey);};   // Later: this move, or this match, has been told
+  useEffect(()=>{if(_onFront&&onNew)setOnNew('');},[_onFront,onNew]);
+  /* PL16: he may do something else while an opponent is looked for, so he is told that the search goes on, once a search */
+  const mmSaidRef=useRef(false);useEffect(()=>{if(!mmSearching)mmSaidRef.current=false;else if(!_onFront&&!mmSaidRef.current){mmSaidRef.current=true;toast('Still looking for an opponent. A card tells you when one is found.');}},[mmSearching,_onFront]);
   const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!_onCall&&!!revReady&&!(mode==='analyze'&&!homeScreen);
   useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
@@ -11710,13 +11719,13 @@ function AppMain(){
           try{applyMv(bestMove(game,_d,_r,_bs));}catch(e2){setThinking(false);}
         }
       });
-      return()=>{cancelled=true;sfCbRef.current=null;try{_cancelIdle&&_cancelIdle();}catch(e){}try{sfRef.current?.postMessage('stop');}catch(e){}};
+      return()=>{cancelled=true;setThinking(false);sfCbRef.current=null;try{_cancelIdle&&_cancelIdle();}catch(e){}try{sfRef.current?.postMessage('stop');}catch(e){}};   /* PL16: the words 'Computer thinking' go with the search they belong to - left before the reply, they stood over the whole next game */
     }else{
       // Beginner / club range (≤1300): the built-in engine is tuned to play gently and blunder. Stockfish can't play this weakly (even Skill Level 0 is ~1300+ Elo), so we use the homemade engine here for fair, beatable games.
       const {d:depth,r:rnd}=eloParams(cpuElo); QDEPTH=2;
       const bs=(selBot&&botById(selBot)&&botById(selBot).style)||'balanced';
       const id=setTimeout(()=>applyMv(bestMove(game,depth,rnd,bs)),300);
-      return()=>clearTimeout(id);
+      return()=>{clearTimeout(id);setThinking(false);};
     }
   },[game,mode,opponent,pColor,cpuElo,playEnd,playSetup,homeScreen]);
 
@@ -11900,23 +11909,31 @@ function AppMain(){
       </span>);})}
     </div>);};
   // Online: rebuild the board from the authoritative synced move list whenever it changes
+  /* PL16: HIS PREMOVE IN THE ONLINE GAME IS SENT WHEN THE REPLY COMES, WHEREVER HE IS. It waited for him to come back to the board while his clock ran (PZ18 keeps the game's moves off other
+     boards, and the premove was read with them). It is kept with its game (onPreRef), so another game's premove, or starting another game, does not touch it; a premove the reply has made
+     impossible is dropped, and the card tells him that it is his move. */
+  useEffect(()=>{if(opponent==='online'&&onlineGame)onPreRef.current=preMv?{k:onlineRatedKey(onlineGame),pm:preMv}:null;},[preMv]);
   useEffect(()=>{
-    if(opponent!=='online'||!onlineGame)return;
+    if(!onlineGame)return;const front=mode==='play'&&opponent==='online';
     const moves=onlineGame.moves||[];
     let g=initGame(),last=null;const hist=[];
     for(const san of moves){const mv=findMoveBySAN(g,san);if(!mv)break;hist.push(g);last=mv;g=makeMove(g,mv);}
     {const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
-    if(mode!=='play')return;   /* PZ18: a move that comes while he is on a puzzle, a lesson or a review is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
+    const pre=onPreRef.current,mine=pre&&pre.k===onlineRatedKey(onlineGame)?pre.pm:null,over=!!onlineGame.result||onlineGame.status!=='active';
+    const legal=(pm)=>getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
+    if(!front){   /* PZ18: a move that comes while he is on a puzzle, a lesson, a review or in another game is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
+      if(mine&&(over||(myColor&&g.turn===myColor))){onPreRef.current=null;if(opponent==='online')setPreMv(null);const pmv=over?null:legal(mine);if(pmv){setOnLater(onlineRatedKey(onlineGame)+':'+moves.length);onlineMove(pmv);}else repaint();}   /* answered: no card for this move; else the card comes */
+      return;}
     setGame(g);setLastMv(last);setPlayHist(hist);
     UI.current={sel:null,tgts:[],drag:null,dragging:false};
-    const pm=preMvRef.current;
+    const pm=preMvRef.current||mine;
     if(pm){
-      if(onlineGame.result||onlineGame.status!=='active'){setPreMv(null);}
+      if(over){setPreMv(null);}
       else if(myColor&&g.turn===myColor){
         setPreMv(null);
-        const pmv=getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
+        const pmv=legal(pm);
         if(pmv)setTimeout(()=>{if(gameRef.current===g)doMove(g,pmv);},40);
-      }
+      }else if(!preMvRef.current)setPreMv(mine);
     }
   },[mode,opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
   useEffect(()=>{if(mode==='play'&&opponent==='online'&&myColor)setFlip(myColor==='b');},[mode,opponent,myColor,onlineGame&&onlineGame.status]);   /* PZ18: his side at the bottom of his game, as for the other two kinds of game: a friend who joined turned the puzzle he was on, and back from a puzzle his own game stood the puzzle's way up */
@@ -13961,6 +13978,34 @@ function AppMain(){
     })();
   };
   const sfxMove=(gB,mv)=>{try{if(!gB||!mv)return;const ng=makeMove(gB,mv);let k='move';if(ng&&ng.board&&isInCheck(ng.board,ng.turn))k='check';else if(mv.castle)k='castle';else if(mv.promo)k='promote';else if((gB.board&&gB.board[mv.tr]&&gB.board[mv.tr][mv.tc])||mv.epCap)k='capture';playSfx(k);}catch(e){}};
+  /* one move of the online game, played on its own board from its record and sent. from: the board he played it on (Play is in front of him); without it, his premove while he is elsewhere
+     (PL16) - then nothing on the screen is touched */
+  const onlineMove=(mv,from)=>{const front=!!from,still=()=>{if(front){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}};
+      const og=onlineGameRef.current;
+      if(!og||og.result||og.status!=='active'||(front&&myColorRef.current!==from.turn)){still();return;}
+      // Rebuild the authoritative position from the synced move list and apply THIS move on top of it.
+      // A briefly-stale local board can then never push an out-of-sync or illegal move.
+      const moves=og.moves||[];
+      let auth=initGame(),ok=true;
+      for(const s of moves){const m=findMoveBySAN(auth,s);if(!m){ok=false;break;}auth=makeMove(auth,m);}
+      if(!ok||auth.turn!==myColorRef.current){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
+      const authMv=getLegal(auth).find(x=>x.fr===mv.fr&&x.fc===mv.fc&&x.tr===mv.tr&&x.tc===mv.tc&&(x.promo||null)===(mv.promo||null));
+      if(!authMv){if(front)setOnlineInfo('Syncing… give it a second and tap your move again.');still();return;}
+      const _now=Date.now(),_out=onlineOut(og,auth,_now);   /* PL15: out of time - the move is not played, on the board or in the record; the game ends as the flag left it */
+      if(_out){if(front){setGame(auth);setPlayHintMv(null);}if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});still();return;}
+      const nb=applyMove(auth.board,authMv);const san=toSAN(auth,authMv,nb);const ng=makeMove(auth,authMv);
+      if(front){setGame(ng);setLastMv(authMv);setPlayHintMv(null);}
+      const st=getStatus(ng);const push={moves:[...moves,san],drawBy:null,moveAt:_now};
+      if(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk){const _mc=myColorRef.current,_oc=(_mc==='w'?'b':'w');const _used=_now-(og.moveAt||_now);const _rem=Math.max(0,(og.clk[_mc]||0)-_used)+((og.tc.inc||0)*1000);push.clk={};push.clk[_mc]=_rem;push.clk[_oc]=(og.clk[_oc]||0);}
+      if(st==='checkmate'){push.result=(auth.turn==='w'?'1-0':'0-1');push.status='over';push.endBy='mate';}
+      else if(st==='stalemate'){push.result='1/2-1/2';push.status='over';push.endBy='stalemate';}
+      /* #549 item (92): the same rule draws a local game ends on, declared by the mover's client exactly as stalemate is one line up
+         (there is no server game logic). Both clients render the result from the pushed record, so they cannot disagree. */
+      else if(insufficientMaterial(ng.board)){push.result='1/2-1/2';push.status='over';push.endBy='material';}
+      else if(deadPosition(ng)){push.result='1/2-1/2';push.status='over';push.endBy='dead';}
+      const _od=odOnRef.current?odSend(og.id,push,san):null;   /* ON5 (temporary): the move delay readout, only with the developer switch on */
+      if(window.CTCloud){const _pp=window.CTCloud.gamePush(og.id,push);if(_od&&_pp&&_pp.then)_pp.then(()=>odAck(_od,false),()=>odAck(_od,true));_pp.catch(err=>{const c=(err&&(err.code||err.message))||'error';void c;setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');if(!front)setOnLater('');   /* #550: no message asks a player to change the database rules */});}
+      still();};
   const doMove=(g,mv)=>{
     /* #439, AND THIS IS THE GUARD THAT ACTUALLY CLOSES THE DEFECT - the one on humanCanMove below is the
        interaction layer and this is the commit layer. Antagonist A broke the first version of this fix by
@@ -14101,33 +14146,7 @@ function AppMain(){
         setOpenMsg((showHintRef.current||_h===2)?('✗ '+(_why?(_why+'. '):'')+'The book move is '+line[step]+(_bn?(': '+_bn.charAt(0).toLowerCase()+_bn.slice(1).replace(/\.?$/,'.')):'.')+' Try again.'):('✗ '+(_why||(played+" isn't the line"))+'.'+MISS_AGAIN[_h]+TAP_HINT[_h]));UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
       return;
     }
-    if(modeRef.current==='play'&&opponentRef.current==='online'){
-      const og=onlineGameRef.current;
-      if(!og||og.result||og.status!=='active'||myColorRef.current!==g.turn){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
-      // Rebuild the authoritative position from the synced move list and apply THIS move on top of it.
-      // A briefly-stale local board can then never push an out-of-sync or illegal move.
-      const moves=og.moves||[];
-      let auth=initGame(),ok=true;
-      for(const s of moves){const m=findMoveBySAN(auth,s);if(!m){ok=false;break;}auth=makeMove(auth,m);}
-      if(!ok||auth.turn!==myColorRef.current){setOnlineInfo('Syncing… give it a second and tap your move again.');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
-      const authMv=getLegal(auth).find(x=>x.fr===mv.fr&&x.fc===mv.fc&&x.tr===mv.tr&&x.tc===mv.tc&&(x.promo||null)===(mv.promo||null));
-      if(!authMv){setOnlineInfo('Syncing… give it a second and tap your move again.');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
-      const _now=Date.now(),_out=onlineOut(og,auth,_now);   /* PL15: out of time - the move is not played, on the board or in the record; the game ends as the flag left it */
-      if(_out){setGame(auth);setPlayHintMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});repaint();return;}
-      const nb=applyMove(auth.board,authMv);const san=toSAN(auth,authMv,nb);const ng=makeMove(auth,authMv);
-      setGame(ng);setLastMv(authMv);setPlayHintMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};
-      const st=getStatus(ng);const push={moves:[...moves,san],drawBy:null,moveAt:_now};
-      if(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk){const _mc=myColorRef.current,_oc=(_mc==='w'?'b':'w');const _used=_now-(og.moveAt||_now);const _rem=Math.max(0,(og.clk[_mc]||0)-_used)+((og.tc.inc||0)*1000);push.clk={};push.clk[_mc]=_rem;push.clk[_oc]=(og.clk[_oc]||0);}
-      if(st==='checkmate'){push.result=(auth.turn==='w'?'1-0':'0-1');push.status='over';push.endBy='mate';}
-      else if(st==='stalemate'){push.result='1/2-1/2';push.status='over';push.endBy='stalemate';}
-      /* #549 item (92): the same rule draws a local game ends on, declared by the mover's client exactly as stalemate is one line up
-         (there is no server game logic). Both clients render the result from the pushed record, so they cannot disagree. */
-      else if(insufficientMaterial(ng.board)){push.result='1/2-1/2';push.status='over';push.endBy='material';}
-      else if(deadPosition(ng)){push.result='1/2-1/2';push.status='over';push.endBy='dead';}
-      const _od=odOnRef.current?odSend(og.id,push,san):null;   /* ON5 (temporary): the move delay readout, only with the developer switch on */
-      if(window.CTCloud){const _pp=window.CTCloud.gamePush(og.id,push);if(_od&&_pp&&_pp.then)_pp.then(()=>odAck(_od,false),()=>odAck(_od,true));_pp.catch(err=>{const c=(err&&(err.code||err.message))||'error';void c;setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');   /* #550: no message asks a player to change the database rules */});}
-      repaint();return;
-    }
+    if(modeRef.current==='play'&&opponentRef.current==='online'){onlineMove(mv,g);return;}
     if(modeRef.current==='analyze'&&anaModeRef.current){setAnaHist(h=>[...h,g]);const _ng=makeMove(g,mv);setAnaFwd(f=>(f.length&&toFEN(f[0])===toFEN(_ng))?f.slice(1):(f.length?[]:f));sfxMove(g,mv);setGame(_ng);setLastMv(mv);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
     if(modeRef.current==='play'){setPlayHist(h=>[...h,g]);const tc=timeCtrlRef.current;if(tc&&tc.kind!=='corr'){const mover=g.turn;setClock(c=>({...c,run:true,[mover]:c[mover]+tc.inc*1000}));}}
     setPlayHintMv(null);
@@ -14424,14 +14443,15 @@ function AppMain(){
     setOnlineInfo('Game created. Send '+((p&&p.name)||'them')+' your invite code to start.');
     setTimeout(function(){ try{ onlineCreate('w'); }catch(e){} },0);
   };
+  const onlineEndSearch=()=>{if(!mmSearching)return;try{window.CTCloud.mmCancel();}catch(e){}setMmSearching(false);};   // PL16: he has a game with a friend now, so no opponent is looked for any more: the match would have taken its place
   const onlineCreate=async(color)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
     if(needNet('online',()=>onlineCreate(color)))return;
-    setOnlineErr('');setOnlineInfo('Creating game…');
+    onlineEndSearch();setOnlineErr('');setOnlineInfo('Creating game…');
     try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}));setMyColor(color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
-      setOnlineInfo('');fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
+      setOnlineInfo('');if(opponentRef.current==='online')/* PL16: not over another game he has started meanwhile */fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
     }catch(e){setOnlineErr('Could not create the game. Check your connection and try again.');setOnlineInfo('');}};
   const onlineJoin=async(codeArg)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
@@ -14441,13 +14461,16 @@ function AppMain(){
     const code=raw.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
     if(code.length<4){setOnlineErr(raw.trim()?('That does not look like a game code: '+raw.trim()+'. It is 5 letters or numbers.'):'Enter the 5-character code your friend shared.');return;}
     if(needNet('online',()=>onlineJoin(code)))return;
-    setOnlineErr('');setOnlineInfo('Joining…');
+    onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
     try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}));setMyColor(r.color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});const away=modeRef.current!=='play';if(away)toast('Match found: your game is in Play.');fullReset(undefined,{keep:1,away});}));}catch(e){if(e&&e.message==='no answer')try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':'Matchmaking is unavailable right now: you can still play by invite code.');}};
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});
+      /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
+         Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
+      if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);}));}catch(e){if(e&&e.message==='no answer')try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(e&&e.message==='no answer'?'No answer yet. Check your connection and try again.':'Matchmaking is unavailable right now: you can still play by invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}if(ctOffline())return;setMyGamesLoading(true);try{const list=await netWait(C.gameList());setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
@@ -16528,7 +16551,7 @@ function AppMain(){
     [onTalkOpen,'online-talk-close',()=>setOnTalkOpen(false)],
     [botPick,'bot-back',()=>setBotPick(false)],
     [revReady,'rev-ready',()=>setRevReady(null),1],
-    [_onCall,'online-call',()=>setOnLater(onlineGame.id+':'+_onN),1],
+    [_onCall,'online-call',_onDone,1],
     [tourOpen,null,()=>setTourOpen(false)],
     [tourOpen&&tourView!=='list',null,()=>{setTourMsg('');setTourView('list');setTourSel(null);}],
     [nearbyOpen,null,()=>setNearbyOpen(false)],
@@ -20581,7 +20604,7 @@ function AppMain(){
           {_off}
           <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10,padding:'8px 0'}}>
             <div style={{fontSize:'clamp(14px,3.2vw,16px)',fontWeight:800,color:'#cfe0ff'}}>🔎 Finding an opponent…</div>
-            <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.6)',textAlign:'center',lineHeight:1.5}}>Pairing you with anyone else tapping Quick match{timeCtrl?(' at '+timeCtrl.label):''}. Keep this screen open.</div>
+            <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.6)',textAlign:'center',lineHeight:1.5}}>Pairing you with anyone else tapping Quick match{timeCtrl?(' at '+timeCtrl.label):''}. Keep the app open; you can do something else meanwhile.</div>
             <button onClick={onlineCancelMatch} style={{...btn('rgba(236,154,144,.14)','1px solid rgba(236,154,144,.4)','#ec9a90'),width:'100%'}}>Cancel</button>
           </div>
           {onlineErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{onlineErr}</div>}
@@ -21907,13 +21930,13 @@ function AppMain(){
         const _go={flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'},_not={flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'};
         if(_onCall){const _th=(onlineGame[myColor==='w'?'b':'w']||{}).name||'Your opponent',_ls=_onN?onlineGame.moves[_onN-1]:'';   /* PZ18, see _onCall */
           return(<div ref={rrCardRef} data-ct="online-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="online-call-title" style={_box}>
-            <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your move in the online game</div>
-            <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{_ls?<>{_th+' played '}{sanTx(_ls)}{'.'}</>:('The game with '+_th+' has started.')}{' Your clock is running.'}</div>
+            <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>{_onNew?'Match found':'Your move in the online game'}</div>
+            <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{_onNew?('You have '+(myColor==='w'?'White':'Black')+' against '+_th+'. '):''}{_ls?<>{_th+' played '}{sanTx(_ls)}{'. '}</>:_onNew?'':('The game with '+_th+' has started. ')}{!_onMine?'They move first.':_onLive?'Your clock is running.':_onN?'It is your move.':'You move first.'}</div>
             <div style={{display:'flex',gap:10,marginTop:10}}>
               <button onClick={()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);if(libWait)libLeave();_restoreLiveSettings();
                 if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}   /* from a game against the computer or in Pass and Play, which is kept; the online game's own moves are laid on the board as its opponent changes */
                 setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');}} style={_go}>Go to the game</button>
-              <button onClick={()=>setOnLater(onlineGame.id+':'+_onN)} style={_not}>Later</button>
+              <button onClick={_onDone} style={_not}>Later</button>
             </div>
           </div>);}
         return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={_box}>
