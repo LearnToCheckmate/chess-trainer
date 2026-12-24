@@ -3,7 +3,7 @@
 // R19); what the bridge writes and what the app says do not depend on the screen.
 // THE ENGINE BRANCH: no line here asks an engine for anything; no launch names ct_pool.
 // gates/regress/598-two-friends-who-both-tap-accept-are-friends-once.js - TWO FRIENDS WHO BOTH TAP ACCEPT ARE FRIENDS ONCE, AND A REQUEST IS
-// NEVER SENT TWICE. US-R414 / TC-ON10a..t (block n: a to m and q to t; block a: n to p).
+// NEVER SENT TWICE. US-R414 / TC-ON10a..u (block n: a to m and q to t; block a: n to p and u).
 //
 // WHY [batch 18 ON10; jobs/two-friends-who-both-tap-accept-are-friends-once-2026-12-23; the final read's finding ACCOUNT3-3, tried by the reader
 // with the bridge's own code on a store in memory, and B1's reading while building ON9]. Two players who typed each other's username and tapped
@@ -70,6 +70,8 @@
 //              need to accept it." when the bridge answers nothing;
 //     TC-ON10o when the bridge answers that it accepted his waiting request the sheet says "Peter had already asked you. You are now friends."
 //              and not "Request sent";
+//     TC-ON10u two taps on Add, half a second apart, while the first is on its way: one request goes, and the sheet says "Request sent", not "You
+//              already have a pending request to them." (DENOMINATOR: the first was still on its way at the second tap);
 //     TC-ON10p zero app errors.
 // ENV: CT_G598_ONLY=n,a runs one block (a narrowed run says so and is never the whole gate). CT_INDEX=<file> is the index.html block n runs,
 // CT_RULES=<file> the rules file TC-ON10q reads; block a's control is the bundle (CT_APP).
@@ -182,10 +184,10 @@ async function blockN(){
     L.say(ok,'TC-ON10q the friendReqs and friends blocks of firestore.rules ('+B.md5(RULES_FILE)+') still say what this gate\'s RULES models: a request and a friendship are never updated, a friendship names the pending request it answers and its users are [the sender, me]',{R:R.length,F:F.length}); }
 }
 // ── BLOCK a: the app's one sentence ──
-const STUB=(cfg)=>{const me={uid:cfg.uid,name:cfg.name,email:'test.player@example.test',photo:''};const X=window.__on10={calls:[],answer:undefined};
+const STUB=(cfg)=>{const me={uid:cfg.uid,name:cfg.name,email:'test.player@example.test',photo:''};const X=window.__on10={calls:[],answer:undefined,hold:0,out:0};   // hold: how long a request is on its way; a second one meanwhile is answered 'pending', as the bridge answers it (TC-ON10f)
   const base={ready:true,user:me,onAuth(cb){setTimeout(()=>{try{cb(me);}catch(e){}},40);return ()=>{};},proWatch(cb){setTimeout(()=>{try{cb(false);}catch(e){}},50);return ()=>{};},load:async()=>null,save:async()=>{},
     handleMine:async()=>'kunalm',handleClaim:async(h)=>h,handleResolve:async(h)=>{X.calls.push('handleResolve('+h+')');return h==='peter_p'?{uid:cfg.peter,handle:h}:null;},handlesOf:async()=>({}),
-    friendRequest:async(to)=>{X.calls.push('friendRequest('+to+')');return X.answer;},friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},30);return ()=>{};},friendId(){return me.uid;},
+    friendRequest:async(to)=>{const n=X.calls.filter(c=>/^friendRequest/.test(c)).length;X.calls.push('friendRequest('+to+')');if(X.hold){X.out++;await new Promise(r=>setTimeout(r,X.hold));X.out--;if(n)throw new Error('pending');}return X.answer;},friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},30);return ()=>{};},friendId(){return me.uid;},
     signIn(){return Promise.reject(new Error('closed'));},signOut:async()=>{},gameList:async()=>[],gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then'||k==='_late'||k==='_when'||k==='_signIn')return undefined;return async()=>null;}});
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
@@ -203,6 +205,9 @@ async function blockA(){
   L.say(!!o&&a1&&calls.filter(c=>c==='friendRequest('+PETER+')').length===1&&t.indexOf('Request sent to @peter_p. They need to accept it.')>=0,G+'TC-ON10n DENOMINATOR a username typed and Add: one request went to Peter\'s account and the sheet says: '+(t.find(x=>/Request sent|asked you|friends\./.test(x))||'(no such line)')+' ('+calls.join(', ')+')',{o,a1,calls});
   await b.page.evaluate(()=>{window.__on10.answer={accepted:true,name:'Peter'};window.__on10.calls.length=0;});const a2=await add();t=await waitFor(b,/already asked you|^Request sent to @peter_p\. They need/,6000);await b.settle(300);t=(await TEXTS(b))||[];calls=await b.page.evaluate(()=>window.__on10.calls.slice());
   L.say(a2&&calls.filter(c=>c==='friendRequest('+PETER+')').length===1&&t.indexOf('Peter had already asked you. You are now friends.')>=0&&!t.some(x=>/^Request sent/.test(x)),G+'TC-ON10o when the bridge answers that it accepted his waiting request the sheet says: '+(t.find(x=>/Request sent|asked you/.test(x))||'(no such line)'),{a2,calls});
+  await b.page.evaluate(()=>{const X=window.__on10;X.answer=undefined;X.calls.length=0;X.hold=1500;});const a3=await add();await b.settle(500);const out=await b.page.evaluate(()=>window.__on10.out);const a4=await press(b,/^Add$/);
+  await b.settle(2600);t=(await TEXTS(b))||[];calls=await b.page.evaluate(()=>{window.__on10.hold=0;return window.__on10.calls.slice();});const line=t.find(x=>/Request sent|pending|Sending/.test(x))||'(no such line)';
+  L.say(a3&&a4&&out===1&&calls.filter(c=>c==='friendRequest('+PETER+')').length===1&&line==='Request sent to @peter_p. They need to accept it.',G+'TC-ON10u two taps on Add, the second while the first is on its way ('+out+' on its way then): '+calls.filter(c=>/^friendRequest/.test(c)).length+' request(s) went, and the sheet says: '+line,{a3,a4,out,calls});
   L.say(!b.errs.length,G+'TC-ON10p zero app errors',b.errs.slice(0,3));await b.close();
 }
 L.run(async()=>{
