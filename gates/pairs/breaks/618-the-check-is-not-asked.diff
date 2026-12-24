@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 53d5827c..f0ffd5e6 100644
+index 0fcd5739..975d0f2e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -9092,5 +9092,5 @@ function linkWrite(G){try{const P=G.positions,N=G.plies.length,q=Math.max(0,Math

@@ -3582,7 +3582,7 @@ As a player who shares a move or a review, I send a link that opens the game its
 - No name is in the link unless I switched Add names on for this picture. (TC-RV86e, TC-RV86g)
 - My friend sees the game on Review's own moves screen: the board as it was on mine, the grade on the move, a white bubble "A friend sent you this move." with one line on what the move did, and "Review the whole game". (TC-RV86i)
 - The arrows go through the whole game. The other moves have no grade, because nobody has reviewed the game on that phone, and away from the move that was sent the bubble names it. Nothing jumps. (TC-RV86j)
-- The board is as large as the screen allows, no word is cut or under 12 points and every button takes a tap of 44, on his phone, on the narrowest and a short one, sideways and on an iPad. (TC-RV86k)
+- The board is as large as the screen allows, the sentence stands whole in its bubble, no word is cut or under 12 points and every button takes a tap of 44, on his phone, on a small, a short and a tall one, sideways and on an iPad. (TC-RV86k)
 - Nobody but the two of them has the game: it goes to no server, and no error report holds it. (TC-RV86l)
 - Looking changes nothing of my friend's own: no account, no saved game, no streak. Back leads to Home and the address is clean again. A game, a drill or a lesson that was under way is still there. (TC-RV86n, TC-RV86o)
 - "Review the whole game" runs the review on that phone, and from then on the game is a pasted game in Your games, which can be removed there. (TC-RV86o)

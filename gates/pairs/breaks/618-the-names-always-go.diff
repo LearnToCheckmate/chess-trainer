@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 53d5827c..9d06d38c 100644
+index 0fcd5739..a0290de2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21406,5 +21406,5 @@ function AppMain(){
+@@ -21415,5 +21415,5 @@ function AppMain(){
    useEffect(()=>{if(!shareOpen||!review||!review.plies)return;const t=setTimeout(()=>{try{_linkBody();}catch(e){}},0);return()=>clearTimeout(t);},[shareOpen,review]);
    const shareUrl=(kind,names)=>{const H=review.headers||{},nm=(x)=>(!x||x==='You'||x==='White'||x==='Black')?'':String(x),one=kind==='move',nw=nm(H.White),nb=nm(H.Black);let t='';
 -    try{t=linkWrite({positions:review.positions,plies:review.plies,body:_linkBody(),set:!!review.startFen,no:revNo(review,0),result:H.Result,ply:one?ply:0,grade:one?curCls.label:'',turned:!!flip,names:names&&(nw||nb)?{w:nw,b:nb}:null});}catch(e){t='';}
