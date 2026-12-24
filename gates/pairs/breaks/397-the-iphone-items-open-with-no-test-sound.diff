@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 74c6c1e0..c1d1c028 100644
+index 3b691e1a..49c25941 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8472,5 +8472,5 @@ function galPlace(els){const bar=document.querySelector('[data-ct="rec-cap"]');i
+@@ -9157,5 +9157,5 @@ function galPlace(els){const bar=document.querySelector('[data-ct="rec-cap"]');i
  async function galRunner(run){const N=run.cards.length,X=GAL.x;const cap=(o)=>{const c=Object.assign({n:N,run:1},o);GAL.cap=c;if(GAL.setCap)GAL.setCap(c);};const gone=()=>GAL.run!==run;
    await galWait(()=>GAL.api,8000);await galSleep(4000/X);if(gone())return;
 -  if(run.snd){galLog({k:'sound',g:run.k});cap({i:0,id:'SOUND',l:GAL_SOUND});try{playTestSound();}catch(e){}setTimeout(()=>{try{if(!gone())playTestSound();}catch(e){}},3500/X);await galSleep(8000/X);}

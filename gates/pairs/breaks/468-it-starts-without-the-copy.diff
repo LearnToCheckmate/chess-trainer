@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 74c6c1e0..a3a3aaaa 100644
+index 3b691e1a..8f1b26a9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8397,5 +8397,5 @@ function galCopyOn(seed){if(GAL.on)return true;let P,ls,R,own=null,w0=null;const
+@@ -9077,5 +9077,5 @@ function galCopyOn(seed){if(GAL.on)return true;let P,ls,R,own=null,w0=null;const
      /* tried before it is trusted: a write through the app's own door is in the copy and not on the phone, and it reads back, counts and goes */
      const k='ct_galtry',n=ls.length;ls.setItem(k,'1');const inCopy=m.get(k)==='1'&&ls.getItem(k)==='1'&&ls.length===n+1,onPhone=R.getItem.call(ls,k);ls.removeItem(k);
 -    if(!inCopy||onPhone!==null||ls.getItem(k)!==null){try{R.removeItem.call(ls,k);}catch(e){}undo();return false;}

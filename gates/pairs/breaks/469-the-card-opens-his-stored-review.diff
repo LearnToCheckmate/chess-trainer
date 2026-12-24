@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 74c6c1e0..30300a2b 100644
+index 3b691e1a..496d2ffb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8535,5 +8535,5 @@ function galSeed(w){const o={ct_welcome:'skip',ct_bril_reset_v1:'1',ct_acctask_s
-   const me='cc:'+GAL_ME,fr='cc:'+GAL_FR,rows=galRows(GAL_ME),st={},ev={};rows.forEach((g,i)=>{const x=GAL_GAMES[i];st['cc:'+g.date+':'+g.white+':'+g.black]={src:x[11]?'est':'review',gv:GRADE_VER,dp:x[0]==='Pawnstorm77'?1:0,bril:x[6],best:x[7],grt:x[8],great:x[8],blun:x[9],mist:1,inacc:2,obril:x[10]};});
-   Object.keys(GAL_REV).forEach(k=>{ev[GAL_REV[k].key]=Object.assign({at:1766400000000},GAL_REV[k].en);});
--  return Object.assign(o,{ct_ccuser:GAL_ME,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:ev,ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,
-+  return Object.assign(o,{ct_ccuser:GAL_ME,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:Object.assign(ev,JSON.parse(localStorage.getItem('ct_evalcache')||'{}')),ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,
+@@ -9229,5 +9229,5 @@ function galSeed(w){const o={ct_welcome:'skip',ct_bril_reset_v1:'1',ct_acctask_s
+   /* RV72: a review of the long game that was left part way: 44 of its 104 positions are kept, 22 of its 52 moves */
+   const part={gleftpart:{g:'cc:'+rows[6].date+':'+rows[6].white+':'+rows[6].black,n:103,lv:0,b:0,at:1766300000000,r:Object.fromEntries(Array.from({length:44},(_,i)=>[i,{ok:1}]))}};
+-  return Object.assign(o,{ct_ccuser:GAL_ME,ct_anapart:part,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:ev,ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,ct_learnprog:{'London System':{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{'London System':{learned:true,reps:1,last:galT0-20*GAL_DAY,due:galT0+40*GAL_DAY}},/* LS32: one line learned, not due */
++  return Object.assign(o,{ct_ccuser:GAL_ME,ct_anapart:part,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:Object.assign(ev,JSON.parse(localStorage.getItem('ct_evalcache')||'{}')),ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,ct_learnprog:{'London System':{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{'London System':{learned:true,reps:1,last:galT0-20*GAL_DAY,due:galT0+40*GAL_DAY}},/* LS32: one line learned, not due */
      ct_gdepth:{['cc:'+rows[2].date+':'+rows[2].white+':'+rows[2].black]:0},'chesstrainer.progress.v1':{solved:{g0:1,g1:1,g2:1,g3:1,g4:1,g5:1,g6:1,g7:1,g8:1},streak:3,best:5,xp:90,online:0,onlineIds:{}}});}
  const galBoard=()=>GAL.api&&GAL.api.board();

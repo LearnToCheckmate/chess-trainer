@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 74c6c1e0..5ee07de2 100644
+index 3b691e1a..597c34fc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8565,5 +8565,5 @@ const GAL_CARDS=[
-   {id:'TAC',g:'up',jobs:'TS9,LY26,TS2,TS5,TS6,TS7,TS8,TS4,LY21,LS20',c:'Tactics and Strategy',steps:[
-     {l:'Tactics: a wrong try is answered in the white bubble above the board',fn:async(A)=>{A.learn('tactics');await galWait(()=>galCt('tactics-board'),6000);await galSleep(500);await galMove('g2','g3',galCt('tactics-board'));},on:()=>[galCt('tactics-wrong'),galCt('tactics-board')]},
+@@ -9269,5 +9269,5 @@ const GAL_CARDS=[
+   {id:'TAC',g:'up',jobs:'TS9,LY26,TS2,TS5,TS6,TS7,TS8,TS4,TS10,LY21,LS20,LY33',c:'Tactics and Strategy',steps:[
+     {l:()=>(galPad()?'Tactics on an iPad: each piece fills its square, and ':'Tactics: ')+'a wrong try is answered in the white bubble above the board',fn:async(A)=>{A.learn('tactics');await galWait(()=>galCt('tactics-board'),6000);await galSleep(500);await galMove('g2','g3',galCt('tactics-board'));},on:()=>[galCt('tactics-wrong'),galCt('tactics-board')]},
 -    {l:'Hint after a wrong try: the hint takes its place',fn:()=>galTap('tactics-hintbtn'),on:()=>[galCt('tactics-hint'),galCt('tactics-board')]},
 +    {l:'Hint after a wrong try: the hint takes its place',fn:()=>{},on:()=>[galCt('tactics-hint'),galCt('tactics-board')]},
      {l:'The right move, Black\u2019s reply, and you take the queen: then the bubble says what the move did',fn:async()=>{await galMove('e4','f6',galCt('tactics-board'));await galWait(()=>galCt('tactics-go'),4000);await galSleep(1100);await galMove('f6','d7',galCt('tactics-board'));},on:()=>[galCt('tactics-answer'),galCt('tactics-board')]},

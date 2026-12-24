@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3b691e1a..bc1ad409 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9074,5 +9074,5 @@ function galCopyOn(seed){if(GAL.on)return true;let P,ls,R,own=null,w0=null;const
+     Object.defineProperty(P,'length',{configurable:true,enumerable:R.length.enumerable,get(){return this===ls?m.size:R.length.get.call(this);}});
+     if(own)delete ls.setItem;   /* the app's own write hook stands on localStorage itself and calls the real setItem: it steps aside for as long as the copy is in use */
+-    GAL.on=true;GAL.mem=m;GAL_SET=(k,v)=>{m.set(String(k),String(v));};   /* what the app writes past its own wrap (rawSet: the account's pull) goes into the copy too */
++    GAL.on=true;GAL.mem=m;   /* what the app writes past its own wrap (rawSet: the account's pull) goes into the copy too */
+     /* tried before it is trusted: a write through the app's own door is in the copy and not on the phone, and it reads back, counts and goes */
+     const k='ct_galtry',n=ls.length;ls.setItem(k,'1');const inCopy=m.get(k)==='1'&&ls.getItem(k)==='1'&&ls.length===n+1,onPhone=R.getItem.call(ls,k);ls.removeItem(k);
