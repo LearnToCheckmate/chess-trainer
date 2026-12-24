@@ -3602,6 +3602,13 @@ As a brand new player, I am led from Home to First steps and, when I have finish
 - After lesson 10 the Italian Game is next, from the lesson's last screen and from Home. (TC-LS31)
 - With any progress saved, Home is what it was: no New here card, and the same box by box whatever my place in the course. With one puzzle solved and no lesson started, Next still opens my first lesson (US-R345). (TC-LS31)
 - The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the six tiles are one row. (TC-LS30, gates 108, 158, 440)
+### US-R390 The app's codes are explained, and a first card speaks plainly
+*Added in batch 18 (#557, builder seat B9), jobs/read-chess-notation-explains-three-more-signs-2026-12-23 (LS39), from the second app audit (B2-13, B4-10): Read chess notation left out three signs the lessons use most, and the first cards of the lessons are written in move codes. The best known lessons are 21: the Italian Game and twenty more, named in gate 575. Thirteen of them had a code in the first paragraph.*
+As a player who cannot read chess notation yet, I find every sign the lessons use explained on one page, and the first card of a well known opening tells me in plain words what it is about.
+- Symbols also explains the three dots of a Black move, the marks ! and ? on a move, and the letter that says which piece goes (Nbd2), each with an example. (TC-LS39)
+- Where the signs do not fit on my screen they scroll under a fade; Back and the tabs stay, and the quiz under them stands still when I answer. (TC-LS39)
+- The first paragraph of the 21 best known lessons holds no move code; "What we're trying to do" keeps them. (TC-LS39)
+- Until I have opened the notation page once, a first card with codes on it ends in one line, "New to these codes? Two minutes here". It opens the page over the lesson, and Back returns to that card. After that no card says it again. (TC-LS39)
 ### US-R326 The app works with no connection, and says plainly what needs one
 *Added in batch 18 (#557, builder seat B12), jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23 (WB12), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: store reviewers and train rides both test this.*
 As a player on a train, I open the app and play, learn and review as ever; what cannot work without a connection tells me so at once.
