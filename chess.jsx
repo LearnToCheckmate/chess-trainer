@@ -8281,6 +8281,14 @@ function runForm(w,h,big){
   return {k:'row',y:0,x:10,f:13,c:21,n:21,d:13,l:12,g:3,s:8,lines:2};}
 // the last words of the practice of the ones he missed (drillEndTxt asks). tight: the one line of a short phone's card
 function runMissTxt(d,tight){const pop=d.fixed>0?'\u{1F389} ':'';return pop+(tight?(d.n===1?(d.fixed?'You found it':'Not this time'):('You found '+d.fixed+' of '+d.n)):d.n===1?(d.fixed?'You found the one you missed.':'That was the only one: not this time.'):('That was the last one: you found '+d.fixed+' of the '+d.n+' you missed.'));}
+/* THE HEAD OF THE PUZZLES CARD (PZ25's second part, 24 Dec 2026: at 375 its title broke inside the count, "1 of / 10", and at 320 the dot after "ranks reached" stood on a line of its own; on a small
+   phone sideways the words ran under his best and out of the card). How its lines break, out of the widths of its words, W: the room inside the card. Three rules: a count is never broken, a dot stands
+   only between two words of one line, and nothing leaves its place. The icon and his streak stand beside the title; ranks beside the streak where it has the room; solved and points under both, so they have
+   the whole width beside the icon. Where the icon would leave too little it goes. t, the title: 'one' line; 'count', the count on the second; 'word', the count beside "puzzles" on the second; 'each' on
+   its own. all: the three small ones on one line. r: ranks beside the streak. p: solved and points on one line. w: the widths by name; T and S the sizes of the title and of the small lines (a dot with its two spaces is 1.08 times that wide in the widest face, a space .35) */
+function pzHeadFit(W,w,T,S){const v=(k)=>w[k]||0,g=W<300?8:12,dT=T*1.08,dS=S*1.08,big=Math.max(v('w1'),v('w2')),i=W-v('icon')-g>=v('ranks')&&W-v('icon')-2*g-v('streak')>=big?1:0,left=i?v('icon')+g:0;
+  const side=W-left-g-v('streak'),under=W-left,name=v('w1')+(v('w2')?T*.35+v('w2'):0),n=v('count'),pair=v('solved')+dS+v('points');
+  return {g,i,t:name+(n?dT+n:0)<=side?'one':n&&name<=side?'count':n&&v('w2')+dT+n<=side?'word':'each',all:v('ranks')+dS+pair<=side?1:0,r:v('ranks')<=side?1:0,p:pair<=under?1:0};}
 // PZ25: the end of the plain functions
 /* PZ25, WHAT A RUN DRAWS ON THE PUZZLES SCREEN, as his picture has it: the box over the board (the task; then the clock, the misses and the count, with their names), Skip and Stop under it, and the
    pop-up on the board (the end, or Go on after he has left the app). THE SCREEN UNDER IT STAYS WHOLE: Puzzles' card and its rows of buttons keep their places, unseen (RUN_CSS), and these parts are laid
@@ -8314,6 +8322,22 @@ function RunScreen({r,p,big,room,on,btn}){const ref=useRef(null),[m,setM]=useSta
       {E?<><button data-ct="run-again" onClick={on.again} style={b(1)}>Again</button>{E.practice&&<button data-ct="run-practice" onClick={on.practice} style={b(0)}>{E.practice}</button>}</>
         :<><button data-ct="run-go" onClick={on.go} style={b(1)}>Go on</button><button data-ct="run-end" onClick={on.stop} style={b(0)}>Stop</button></>}
     </div></div>}</>}
+  </div>);}
+/* THE HEAD OF THE PUZZLES CARD, as pzHeadFit breaks it. The widths are read off the words themselves (data-w), which are never broken inside, so they are the same however the lines stand; before the first
+   paint, and again whenever the page is drawn. vw: the window's width, for the sizes of a wide card (a phone sideways has a narrow one: 14 there) */
+function PzHead({vw,icon,name,count,ranks,solved,points,streak,best,narrow}){const ref=useRef(null),[F,setF]=useState(null),T=narrow?14:Math.max(14,Math.min(17,vw*.036)),K=narrow?14:Math.max(14,Math.min(17,vw*.032));
+  useLayoutEffect(()=>{const e=ref.current;if(!e||!e.offsetWidth)return;const z=e.getBoundingClientRect().width/e.offsetWidth||1,w={};e.querySelectorAll('[data-w]').forEach(x=>{w[x.getAttribute('data-w')]=x.getBoundingClientRect().width/z;});
+    const f=pzHeadFit(e.offsetWidth,w,T,13);if(JSON.stringify(f)!==JSON.stringify(F))setF(f);});
+  const f=F||{g:12,i:1,t:'one',all:0,r:1,p:1},[a,b]=name.split(' '),dot=' \u00b7 ',W=(k,t)=><span data-w={k} style={{whiteSpace:'nowrap'}}>{t}</span>,small={fontSize:13,lineHeight:'15px',color:'rgba(255,255,255,.6)',fontWeight:600};
+  const two=<>{W('solved',solved)}{f.p||f.all?dot:<br/>}{W('points',points)}</>;
+  return(<div ref={ref} data-ct="pz-head-lines" style={{position:'relative',display:'grid',gridTemplateColumns:(f.i?'auto ':'')+'minmax(0,1fr) auto',columnGap:f.g,alignItems:'center'}}>
+    <div data-w="icon" style={{fontSize:34,lineHeight:1,...(f.i?{gridRow:'1 / span 2'}:{position:'absolute',visibility:'hidden'})}}>{icon}</div>
+    <div style={{minWidth:0}}>
+      <div data-ct="pz-tier-title" style={{fontSize:T,lineHeight:1.14,fontWeight:800,color:'#fff'}}>{W('w1',a)}{f.t==='word'||f.t==='each'?<br/>:' '}{W('w2',b)}{count?<>{f.t==='one'||f.t==='word'?dot:<br/>}{W('count',count)}</>:null}</div>
+      {f.r?<div style={small}>{W('ranks',ranks)}{f.all?<>{dot}{two}</>:null}</div>:null}
+    </div>
+    <div data-w="streak" style={{textAlign:'right',whiteSpace:'nowrap'}}><div style={{fontSize:K,lineHeight:1.14,fontWeight:800,color:'var(--ac2)'}}>{'\u{1F525} '+streak}</div><div style={{fontSize:12,lineHeight:'14px',color:'rgba(255,255,255,.58)'}}>best {best}</div></div>
+    {f.all?null:<div style={{...small,gridColumn:(f.i?2:1)+' / -1'}}>{f.r?null:<>{W('ranks',ranks)}<br/></>}{two}</div>}
   </div>);}
 /* batch 18 PL10 (jobs/a-game-in-progress-survives-closing-the-app-2026-12-23, his pick of 23 Dec: bug 1 of 11): THE KEPT GAME. One game against the
    computer or in Pass and Play, in progress, kept on this phone as it is played (ct_keptgame) so that closing the app, another screen or a lesson over
@@ -25848,14 +25872,7 @@ function AppMain(){
       {mode==='puzzle'&&pzView==='roadmap'&&(()=>{const rank=pzRank(pzSolvedMap);const active=Math.min(rank,PZ_TIERS.length-1);const total=pzTotalSolved(pzSolvedMap);const at=PZ_TIERS[active];const inActive=Math.min(pzTierN(pzSolvedMap,active),PZ_TIERS[active].need);const allDone=rank>=PZ_TIERS.length;const _d3=today3();return(
       <div data-ct="pz-journey" style={{marginTop:6,width:_npG(boardPx),...(padUp?{zoom:PG_Z}:null) /* LY38: half as large again; it scrolls on every screen */,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10}}>
         <div style={{width:'100%',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'14px 16px'}}>
-          <div style={{display:'flex',alignItems:'center',gap:12}}>
-            <div style={{fontSize:34,lineHeight:1}}>{allDone?'🏆':at.icon}</div>
-            <div style={{flex:1,minWidth:0}}>
-              <div data-ct="pz-tier-title" style={{fontSize:'clamp(14px,3.6vw,17px)',fontWeight:800,color:'#fff'}}>{allDone?'Journey complete!':(at.name+' puzzles \u00b7 '+inActive+' of '+at.need)}</div>{/* #548 item (133), jobs/pz-rank-up-announces-a-rank-the-screen-already-showed-2026-09-28, Kunal's choice (questions/B8B-RANK-UP, wording, candidate (a)): the card names the TIER being worked on and how far into it the player is ('Novice puzzles · 0 of 10'), not the player - so the RANK UP that says 'you reached Novice' is news. The ladder is unchanged */}
-              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.6)',fontWeight:600}}><span style={{whiteSpace:'nowrap'}}>{Math.min(rank,PZ_TIERS.length)} of {PZ_TIERS.length} ranks reached</span> · <span style={{whiteSpace:'nowrap'}}>{total} solved · ⭐ {pzXP} points</span></div>
-            </div>
-            <div style={{textAlign:'right'}}><div style={{fontSize:'clamp(14px,3.2vw,17px)',fontWeight:800,color:'var(--ac2)'}}>🔥 {pzStreak}</div><div style={{fontSize:'clamp(12px,1.7vw,12px)',color:'rgba(255,255,255,.58)'}}>best {pzBest}</div></div>
-          </div>
+          <PzHead vw={vp.w} narrow={_npG(boardPx)<394} icon={allDone?'🏆':at.icon} name={allDone?'Journey complete!':at.name+' puzzles'} count={allDone?'':inActive+' of '+at.need} ranks={Math.min(rank,PZ_TIERS.length)+' of '+PZ_TIERS.length+' ranks reached'} solved={total+' solved'} points={'⭐ '+pzXP+' points'} streak={pzStreak} best={pzBest}/>{/* #548 item (133), jobs/pz-rank-up-announces-a-rank-the-screen-already-showed-2026-09-28, Kunal's choice (questions/B8B-RANK-UP, wording, candidate (a)): the card names the TIER being worked on and how far into it the player is ('Novice puzzles · 0 of 10'), not the player - so the RANK UP that says 'you reached Novice' is news. The ladder is unchanged */}
           <div style={{marginTop:10}}>
             <div style={{display:'flex',justifyContent:'space-between',fontSize:'clamp(12.5px,2vw,12.5px)',color:'rgba(255,255,255,.55)',marginBottom:3}}><span>📅 {_d3.done?'Today done!':'Today' /* PZ16: Home's day - its lesson and two puzzles; it was Puzzle goal, N / 5 */}{_d3.streak>0?<span style={{color:'var(--ac2)',fontWeight:700}}> · {_d3.streak}-day streak</span>:null}</span><span>{_d3.n} of 3</span></div>
             <div style={{width:'100%',height:8,background:'rgba(255,255,255,.1)',borderRadius:5,overflow:'hidden'}}><div style={{width:(_d3.n/3*100)+'%',height:'100%',background:_d3.done?'#6fc47a':'#f0a24e',borderRadius:5,transition:'width .3s'}}/></div>

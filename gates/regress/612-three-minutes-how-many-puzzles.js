@@ -24,6 +24,9 @@
 //   TC-PZ25l the box over the board holds its words in every room it can have, 34 to 134 tall and 312 to 1000 wide (228 where it is 97 tall or more: a small phone sideways): the longest task on one line, or on
 //            two where the box is narrow or no more than a line is free, all lines inside its height, the clock, the marks and the count beside each other, nothing under 12 points. Widths in the widest
 //            face a phone may draw it in (DejaVu Sans, measured).
+//   TC-PZ25m the head of the Puzzles card (the second part of the job, 24 Dec 2026: at 375 its title broke inside the count, at 320 a dot stood on a line of its own): laid by the app's own rule, pzHeadFit, for
+//            every rank and none to 890 solved, 190 to 640 wide inside, every line stays in its place, the count is never broken, a dot stands only between two words of a line, and the head is never taller
+//            than the one before it.
 //  IN A BROWSER (block 'p'), by the taps a finger makes, with the page's clock moved by this file (window.__g612 is added to Date), at his phone, 375x667, 320x568, sideways and an upright iPad:
 //   TC-PZ25p the three tiles stand in one row, each 44 or more, every word whole on one line and 12 points or more; the third says his best.
 //   TC-PZ25q THE BOARD STANDS WHERE IT STANDS ON PUZZLES, the same place and size: as the run opens, after a solve, after a miss, at the end; and the box is between the top row and the board.
@@ -34,6 +37,8 @@
 //   TC-PZ25v the one he missed: the mistakes drill's screen, "The ones you missed", Puzzle 1 of 1, no clock; solved there it says so, and its last button leads to Puzzles.
 //   TC-PZ25w a solve in a run is an ordinary one: solved in his progress, a step of the day, the solves in a row; and his best is stored with its day.
 //   TC-PZ25x left by the arrow with the clock running the run is over, what he had solved counts for his best, and the tile says so.
+//   TC-PZ25y the head of the Puzzles card as it is painted, at 320, 360, 375, 390 and 430 wide, three sizes sideways and on an iPad, as an Apprentice, with the longest rank name and with 890 of 890: no line
+//            begins or ends with the dot, the count is whole, every word is inside the card and on no other, none is under 12 points, and the head is no taller than before.
 //   TC-PZ25z zero app errors.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a run asks no engine, so there is none to choose. HOW TO RUN A PART: CT_G612_BLOCKS=n or p; CT_G612_GEOS=kunal761,se,...; CT_G612_PARTS=p,q,...
 // KNOW ITS LIMIT: which first moves are clear is a reading at depth 14 with two lines, not a proof; how fast a puzzle changes is this machine's.
@@ -48,9 +53,9 @@
 // proof file of the job (...--page.json) and apply.
 const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract');
 const SRC_PATH=process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),SRC=(()=>{try{return fs.readFileSync(SRC_PATH,'utf8').split('\n');}catch(e){return [];}})();
-const BLOCKS=(process.env.CT_G612_BLOCKS||'n,p').split(','),GEOS=(process.env.CT_G612_GEOS||'kunal761,w375h667,se,w761h375,w820h1180').split(','),PARTS=(process.env.CT_G612_PARTS||'p,q,r,s,t,u,v,w,x').split(',');
+const BLOCKS=(process.env.CT_G612_BLOCKS||'n,p').split(','),GEOS=(process.env.CT_G612_GEOS||'kunal761,w375h667,se,w761h375,w820h1180').split(','),PARTS=(process.env.CT_G612_PARTS||'p,q,r,s,t,u,v,w,x,y').split(',');
 const R=(()=>{try{const at=(s)=>{const i=SRC.findIndex(l=>l.startsWith(s));if(i<0)throw new Error('no line starts with '+s);return i;};
-  const NAMES='PZ,RUN_PZ,RUN_MS,RUN_MISS,RUN_DAYS,RUN_STEPS,RUN_NOT,runTask,runNew,runLeft,runDo,runPick,runSeenTidy,runBestTidy,runBestOf,runEndTxt,runForm,runMissTxt';
+  const NAMES='PZ,RUN_PZ,RUN_MS,RUN_MISS,RUN_DAYS,RUN_STEPS,RUN_NOT,runTask,runNew,runLeft,runDo,runPick,runSeenTidy,runBestTidy,runBestOf,runEndTxt,runForm,runMissTxt,pzHeadFit,PZ_TIERS';
   return Function(SRC.slice(at('const PUZZLES=['),at('const PZ_TIERS=')+1).join('\n')+'\n'+SRC[at('let _glDay=null')]+'\n'+SRC.slice(at('const RUN_MS='),at('// PZ25: the end of the plain functions')).join('\n')+';return {'+NAMES+'};')();}catch(e){return {err:String(e.message||e)};}})();
 console.log('612-three-minutes-how-many-puzzles: MEASURING chess.jsx '+SRC_PATH+' md5 '+E.SOURCE_MD5);
 const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','612-one-clear-first-move.json'),'utf8'));
@@ -113,6 +118,21 @@ function node(){
      if(k>s.lines||tall>h||wide>inner||Math.min(s.f,s.l,s.c,s.n)<12)bad.push(w+' by '+h+(big?' (iPad)':'')+': '+s.k+', the task on '+k+' lines, '+Math.round(tall)+' tall, '+Math.round(wide)+' of '+inner+' wide');}
    const his=R.runForm(367,108,false),se=R.runForm(312,80,false),pad=R.runForm(812,134,true);
    L.say(rooms>100000&&!bad.length&&['big','tall','low','row'].every(k=>kinds[k]>0)&&his.k==='tall'&&his.f===16&&his.lines===1&&se.k==='low'&&se.lines===1&&pad.k==='big'&&pad.f===20,'node: TC-PZ25l the box holds its words in '+rooms+' rooms from 228 by 97 and from 312 by 34 up to 1000 by 134 ('+bad.length+' do not'+few(bad)+'): the longest task is '+his.f+' points on his phone, '+se.f+' at 320 by 568 and '+pad.f+' on an iPad, each on one line',{kinds,bad:bad.length});}
+  // ── m: the head of the Puzzles card. Its words by their widths (ems of DejaVu Sans bold), laid as the app's rule says, against the same words as the browser broke them before 24 Dec 2026
+  {const EM={Novice:3.79,Apprentice:6.181,Student:4.494,Adept:3.362,Skilled:3.808,Expert:3.693,Master:3.915,Grandmaster:7.378,puzzles:4.208,Journey:4.306,'complete!':5.671,of:1.122,ranks:3.14,reached:4.545,solved:3.671,points:3.531,'\u00b7':0.38,'\u2b50':1.3,best:2.163},wd=(t,f)=>t.split(' ').reduce((a,x)=>a+(EM[x]===undefined?x.length*0.696:EM[x])*f,0)+0.348*f*(t.split(' ').length-1);
+   const fill=(l,room)=>{let n=1,x=0;for(const [w,gap] of l){if(x&&x+gap+w>room){n++;x=w;}else x+=(x?gap:0)+w;}return n;},bad=[],kinds={};let laid=0;
+   const S=[];R.PZ_TIERS.forEach((t,r)=>{for(const n of [0,9])S.push([t.name+' puzzles',n+' of '+t.need,r+' of 8 ranks reached']);});S.push(['Journey complete!','','8 of 8 ranks reached']);
+   for(let W=190;W<=640;W++)for(const [name,count,ranks] of S)for(const [N,X,k,b] of [['0','0','0','0'],['24','900','0','3'],['889','98765','37','120'],['890','124765','120','120']]){laid++;
+     const T=W<360?14:Math.max(14,Math.min(17,(W+58)*.036)),K=W<360?14:Math.max(14,Math.min(17,(W+58)*.032)),pts='\u2b50 '+X+' points',icon=41.6,streak=Math.max(1.3*K+wd(k,K)+0.348*K,(2.163+0.318+0.636*b.length)*12),[w1,w2]=name.split(' ');
+     const f=R.pzHeadFit(W,{icon,w1:wd(w1,T),w2:wd(w2,T),count:count?wd(count,T):0,ranks:wd(ranks,13),solved:wd(N+' solved',13),points:wd(pts,13),streak},T,13),left=f.i?icon+f.g:0,side=W-left-f.g-streak,under=W-left;kinds[f.t+(f.i?'':' without its icon')]=1;
+     const title={one:[name+(count?' \u00b7 '+count:'')],count:[name,count],word:[w1,w2+' \u00b7 '+count],each:[w1,w2].concat(count?[count]:[])}[f.t],pair=f.p?[N+' solved \u00b7 '+pts]:[N+' solved',pts],beside=f.all?[ranks+' \u00b7 '+pair.join(' ')]:f.r?[ranks]:[],below=f.all?[]:(f.r?[]:[ranks]).concat(pair);
+     const long=title.filter(t=>wd(t,T)>side+0.01).concat(beside.concat(below).filter((t,i)=>wd(t,13)>(i<beside.length?side:under)+0.01)),tall=Math.max(34,Math.max(title.length*T*1.14+beside.length*15,K*1.14+14)+below.length*15);
+     // before: one column between the icon and his streak with 12 on both sides, its title at 3.6 of a hundred of the window's width and broken at any space, ranks and the two others each in one piece;
+     // a line of the title is as tall as the face makes it (its rise and its fall, each rounded). 0.2: a line that fitted by less than a fifth of a point is not counted as one that fitted
+     const T0=W<262?17:Math.max(14,Math.min(17,(W+58)*.036)),K0=W<262?17:Math.max(14,Math.min(17,(W+58)*.032)),was=W-0.2-icon-24-Math.max(1.3*K0+wd(k,K0)+0.348*K0,(2.163+0.318+0.636*b.length)*12),sp=(t,f)=>t.split(' ').map(x=>[wd(x,f),0.348*f]);
+     const before=Math.max(34,(Math.round(T0*.928)+Math.round(T0*.236))*fill(sp(name+(count?' \u00b7 '+count:''),T0),was)+15*fill([[wd(ranks,13),0],[0.38*13,0.348*13],[wd(N+' solved \u00b7 '+pts,13),0.348*13]],was));
+     if(long.length||tall>before+0.5||(count&&!title.some(t=>t.endsWith(count))))bad.push(W+' wide, '+name+' '+count+', '+N+' solved: '+(long.length?'"'+long[0]+'" leaves its place':Math.round(tall)+' tall, it was '+Math.round(before)));}
+   L.say(laid===(640-190+1)*17*4&&R.PZ_TIERS.length===8&&!bad.length&&['one','count','word'].every(t=>kinds[t]),'node: TC-PZ25m the head of the Puzzles card in '+laid+' cases (190 to 640 wide inside, every rank, none to 890 solved): every line stays in its place, "9 of 10" is never broken, no line begins or ends with the dot, and it is never taller than it was ('+bad.length+' are not so'+few(bad)+')',{kinds:Object.keys(kinds),bad:bad.length});}
 }
 
 // ═══ IN A BROWSER. The page's clock: noon of 24 Dec 2026 and what this file adds to it (window.__g612). The draws are the same every time (Math.random is seeded)
@@ -179,4 +199,20 @@ async function page(geo){let b=null;const on=(k)=>PARTS.includes(k),read=()=>b.p
     await b.tapCt('pz-freeplay',800);const f=await read();ok(!f.box&&!!f.board&&f.title==='Puzzles'&&f.help.includes('pz-hint'),'TC-PZ25x and Free play is Puzzles again, with its hint and no clock',{title:f.title,help:f.help});await close('left by the arrow');}
   }catch(e){L.say(false,geo+': TC-PZ25r could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220));if(b)await b.close().catch(()=>{});b=null;}}
 
-L.run(async()=>{if(BLOCKS.includes('n'))node();if(BLOCKS.includes('p'))for(const g of GEOS)await page(g);},'612-three-minutes-how-many-puzzles');
+// ═══ y: THE HEAD OF THE PUZZLES CARD AS IT IS PAINTED, each word by its own box, the window made as wide as each phone he named. TALL: how tall it was at each size before, by state (measured, see the record)
+const HEAD=()=>{const c=document.querySelector('[data-ct="pz-journey"]>div'),h=c&&c.firstElementChild;if(!h)return null;const f=(v)=>Math.round(v*10)/10,C=c.getBoundingClientRect(),z=C.width/c.offsetWidth||1,cs=getComputedStyle(c),W=[],w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){if(getComputedStyle(n.parentElement).visibility==='hidden')continue;const re=/\S+/g;let m;while((m=re.exec(n.nodeValue))){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const b=r.getBoundingClientRect();if(b.width)W.push({t:m[0],l:b.left,r:b.right,y:b.top,b:b.bottom,s:!!n.parentElement.closest('[data-w="streak"]'),fs:parseFloat(getComputedStyle(n.parentElement).fontSize)});}}
+  const L=[];for(const a of W.filter(a=>!a.s).sort((p,q)=>(p.y+p.b)-(q.y+q.b)||p.l-q.l)){const k=L.find(k=>Math.abs((k[0].y+k[0].b)/2-(a.y+a.b)/2)<6*z);if(k)k.push(a);else L.push([a]);}
+  const lines=L.map(l=>l.sort((p,q)=>p.l-q.l).map(a=>a.t).join(' ')),pad=(k)=>(parseFloat(cs['padding'+k])+parseFloat(cs['border'+k+'Width']))*z,out=W.filter(a=>a.r>C.right-pad('Right')+0.6||a.l<C.left+pad('Left')-0.6).map(a=>a.t),over=[];
+  W.forEach((p,i)=>W.slice(i+1).forEach(q=>{if(Math.min(p.r,q.r)-Math.max(p.l,q.l)>0.6*z&&Math.min(p.b,q.b)-Math.max(p.y,q.y)>4*z)over.push(p.t+' on '+q.t);}));return {tall:f(h.getBoundingClientRect().height/z),lines,out,over,small:W.filter(a=>a.fs<12).map(a=>a.t)};};
+const TALL={};
+async function card(){const Z=(k)=>R.PZ_TIERS[k].ids,on=(l)=>Object.fromEntries(l.map(id=>[id,1])),P=(ids,xp,streak,best)=>JSON.stringify({solved:on(ids),xp,streak,streakAt:Date.now(),best,online:0,onlineIds:{}});let b=null;
+  const ST=[['Apprentice',P(Z(0).slice(0,10).concat(Z(1).slice(0,1)),900,0,3),'1 of 10'],['Grandmaster',P(R.PZ_TIERS.flatMap((t,k)=>k<7?t.ids:t.ids.slice(0,9)),98765,37,120),'9 of 10'],['890 of 890',P(R.PZ.map(p=>p.id),124765,120,120),'']];
+  try{for(const [st,prog,count] of ST){b=await L.launch(L.geoOpts({geo:'kunal761',name:'g612-card',store:{ct_pool:'3',ct_demodone:'1',ct_bril_reset_v1:'1','chesstrainer.progress.v1':prog}}));await b.open();await b.tile('Puzzles');await b.settle(600);const got=[],bad=[];
+     for(const k of ['320x568','360x640','375x761','390x844','430x932','568x320','667x375','761x375','820x1180']){const [w,h]=k.split('x').map(Number);await b.page.setViewportSize({width:w,height:h});await b.settle(250);const m=await b.page.evaluate(HEAD);got.push(k+' '+(m?m.lines.length+' lines, '+m.tall:'nothing'));
+       if(!m||!m.lines.length||m.lines.some(l=>/^\u00b7|\u00b7$/.test(l))||(count&&!m.lines.some(l=>l.endsWith(count)))||m.out.length||m.over.length||m.small.length||!(m.tall<=TALL[st][k]+0.6))bad.push(k+': '+(m?m.lines.join(' / ')+(m.out.length?', out: '+m.out.join(' '):'')+(m.over.length?', '+m.over.join(', '):'')+', '+m.tall+' tall, it was '+TALL[st][k]:'nothing'));}
+     L.say(got.length===9&&!bad.length,'card: TC-PZ25y the head of the Puzzles card, '+st+': at '+got.length+' sizes no line begins or ends with the dot, the count is whole, every word is in the card and on nothing else, and it is no taller than it was ('+got.join('; ')+')'+(bad.length?'; NOT at '+bad.slice(0,3).join(' || '):''),bad);
+     L.say(b.errs.length===0,'card: TC-PZ25z '+st+': zero app errors',b.errs.slice(0,3));await b.close();b=null;}
+  }catch(e){L.say(false,'card: TC-PZ25y could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220));if(b)await b.close().catch(()=>{});}}
+
+L.run(async()=>{if(BLOCKS.includes('n'))node();if(BLOCKS.includes('p')){for(const g of GEOS)await page(g);if(PARTS.includes('y'))await card();}},'612-three-minutes-how-many-puzzles');
