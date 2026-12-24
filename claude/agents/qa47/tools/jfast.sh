@@ -7,5 +7,5 @@ import re,sys
 s=open(sys.argv[1],encoding='utf8').read(); n=len(re.findall(r'\w+=\w+\.max\|\|15e3',s)); assert n==1,n
 s=re.sub(r'(\w+)=(\w+)\.max\|\|15e3',r'\1=2500',s); s=re.sub(r'(15\. Bxa8 Nb6) 16\. Qc7 .*? 52\. Nd8 1-0',r'\1 1-0',s); open(sys.argv[2],'w',encoding='utf8').write(s)
 P
-WG=$1 WGEO=$geo WFROM=$2 WN=$3 WX=${WX:-10} WLIM=${4:-30} WDUMP=1 timeout $(( ${4:-30} + 10 )) bash $F/jw.sh $B $F/out/fast-$1-$2.txt; rm -f $B
-grep -E " ok  | MISS |tap missed|text:|THREW|^end|\"err\"" $F/out/fast-$1-$2.txt | cut -c1-${W:-420}
+WG=$1 WGEO=$geo WFROM=$2 WN=$3 WX=${WX:-10} WLIM=${4:-30} WDUMP=1 timeout $(( ${4:-30} + 10 )) bash $F/jw.sh $B $F/out/f-$1-$2.words; rm -f $B
+grep -E " ok  | MISS |tap missed|text:|THREW|^end|\"err\"" $F/out/f-$1-$2.words | cut -c1-${W:-420}
