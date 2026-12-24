@@ -36,7 +36,7 @@
   {
    "name": "a-long-name-runs-under-practice",
    "patch": "breaks/559-a-long-name-runs-under-practice.diff",
-   "why": "a long word of a lesson's name does not break, so on the smallest phone it runs under the Practice button",
+   "why": "the row keeps its empty mark and its wide gaps, and a long word of a lesson's name does not break, so on the smallest phone it runs under the Practice button",
    "mustFailIn": [
     "se"
    ]
