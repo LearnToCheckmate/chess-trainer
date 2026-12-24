@@ -147,5 +147,17 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=p
   line('n','every hint is a sentence this gate knows');
   size.sort((a,b)=>b[0]-a[0]);L.note('the longest hints: '+size.slice(0,3).map(x=>x[1]+' move '+(x[2]+1)+', '+x[0]+' letters, "'+x[3]+'"').join('; '));}
 
-L.run(async()=>{if(BLOCKS.includes('words'))words();
+// ── the screen: two puzzles of the first rank, the hint with the most letters in it and one of a player in check, by the count's own number box
+const GEOS=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'}].filter(g=>!process.env.CT_G549_GEOS||process.env.CT_G549_GEOS.split(',').includes(g.k));
+async function screen(){const Z=require('../drive/puzzles');const {READ,tapName,launch,bubble}=require('../drive/bubble');
+  const NEED=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous puzzle$/,/^Next puzzle$/,/^(Puzzle )?\d+ of \d+/];const esc=(t)=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  for(const G of GEOS){const P=G.k+': ',b=await launch(G,'g549-'+G.k);let err=null;const got=[];
+    try{await b.open();await Z.states['train-first'](b);await b.settle(500);
+      for(const id of ['g2','g28']){const q=await Z.toPz(b,id,700),p=q.p,task='^'+esc(p.goal)+'$';const m0=await b.page.evaluate(READ,{says:'^\u{1F4A1}',task});await tapName(b,'Hint');await b.settle(400);const m=await b.page.evaluate(READ,{says:'^\u{1F4A1}',task});await b.shot('557-pz21-'+id+'-'+G.k);got.push({id,p,m0,m,h:E.pzHintAt(p,0)});}
+    }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    L.say(!err&&got.length===2&&got.every(x=>x.m&&x.m.bub&&x.m.bub.text.endsWith(x.h)),P+'TC-PZ21o Hint says, on the puzzle with the longest of them, "'+(got[0]&&got[0].m&&got[0].m.bub&&got[0].m.bub.text)+'", and on one where he is in check, "'+(got[1]&&got[1].m&&got[1].m.bub&&got[1].m.bub.text)+'"'+(err?' ('+err+')':''),{});
+    for(const x of got)if(x.m&&x.m.bub)bubble(P,'the hint of '+x.id,x.m,x.m0,null,Object.assign({},G,{need:NEED}),new RegExp(esc(x.h)+'$'),'TC-PZ21o/');
+    L.say(b.errs.length===0,P+'TC-PZ21p zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}}
+
+L.run(async()=>{if(BLOCKS.includes('words'))words();if(BLOCKS.includes('screen'))await screen();
 },'549-puzzle-hints-fit-the-move-they-are-about');

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6594,7 +6594,7 @@
+ const _pzMate=(g,d)=>{const me=g.turn,K=findKing(g.board,opp(me)),king='Their king on '+rc2sq(K[0],K[1]),by=_checkBy(d.g2.board,me,d.m.tr,d.m.tc),nm=(t)=>PNAME[t]||'piece';
+   const free=[...new Set(getLegal({...g,turn:opp(me),ep:null}).filter(m=>m.fr===K[0]&&m.fc===K[1]&&!m.castle).map(m=>rc2sq(m.tr,m.tc)))].sort();
+   const like=new Set(getLegal(g).filter(m=>g.board[m.fr][m.fc].t===d.pc.t&&!!m.promo===!!d.m.promo&&/check/.test(getStatus(makeMove(g,m)))).map(m=>''+m.fr+m.fc+m.tr+m.tc)).size;   // a pawn's four new pieces on one square are one
+-  const who=by&&by.own&&like>1?(d.m.promo?'a new '+nm(String(d.m.promo).toLowerCase()):'your '+nm(d.pc.t)):'',off=by&&!by.own&&!d.m.castle?'your '+nm(by.t):'';
++  const who=by&&by.own?(d.m.promo?'a new '+nm(String(d.m.promo).toLowerCase()):'your '+nm(d.pc.t)):'',off=by&&!by.own&&!d.m.castle?'your '+nm(by.t):'';
+   if(!free.length)return king+' has no free square. '+(who?'Look for a check with '+who+'.':off?'Move a piece out of the way of '+off+'.':'Look for a check it cannot answer.');
+   if(who||off)return (who||off).replace(/^./,x=>x.toUpperCase())+' gives the mate'+(who?'.':' when the piece in front of it moves away.');
+   if(free.length>3||free.indexOf(rc2sq(d.m.tr,d.m.tc))>=0)return king+' still has '+(free.length>1?free.length+' squares to go to. Look for a check that takes them all away.':'one square to go to. Look for a check that takes it away.');   // never the square the mate is given from
