@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16893,7 +16893,7 @@
+           await acctStore('cc',u,rows,bound,_gen,true);
+         }else if(src==='li'){
+           setCcProg('Downloading up to '+ACCT_GMAX+' older games from Lichess…');
+-          const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}&until=${old}&pgnInJson=true&clocks=true&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
++          const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}&until=${old}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
+           if(!r.ok)throw new Error(r.status===404?'username not found':'server '+r.status);
+           const games=(await r.text()).trim().split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l);}catch{return null;}}).filter(g=>g&&g.pgn);
+           const rows=games.map(g=>{const wn=(g.players&&g.players.white&&g.players.white.user&&g.players.white.user.name)||'White';const bn=(g.players&&g.players.black&&g.players.black.user&&g.players.black.user.name)||'Black';return {src:'li',acct:u,pgn:g.pgn,white:wn,black:bn,wr:g.winner==='white'?'win':(g.winner==='black'?'resigned':'draw'),tc:g.speed||'game',date:g.lastMoveAt||g.createdAt||0};});

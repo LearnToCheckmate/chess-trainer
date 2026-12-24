@@ -41,7 +41,7 @@
 //   TC-DR20y a game over days and one without times show no such line anywhere.
 //   TC-DR20z zero app errors.
 // SIZES: his phone (375x761), 320x568, 375x667, sideways (812x375 with its real insets) and an iPad upright (820x1180); s, u, v and y at his phone.
-// Alone: CT_G616_ONLY=node or page; CT_G616_PARTS=r,s,t,u,v,w,x,y; CT_G616_GEOS=kunal761,se,w375h667,w812h375,w820h1180. A whole page half is longer than 140 seconds: one part at a time in the short line.
+// Alone: CT_G616_ONLY=node (CT_G616_HIS=0 without the forty games) or page; CT_G616_PARTS=r,s,t,u,v,w,x,y; CT_G616_GEOS=kunal761,se,w375h667,w812h375,w820h1180. A whole page half is longer than 140 seconds: one part at a time in the short line.
 // THE PAGE HALF HAS NOT RUN YET [24 Dec 2026]: no test runs in a browser before the last job of the day is built. Its screens were looked at once, with a script of the seat's own.
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/fast-games.js');
@@ -161,8 +161,9 @@ L.run(async()=>{
   // ── p: Lichess
   {const s=fs.readFileSync(E.SRC_PATH,'utf8'),U=s.match(/lichess\.org\/api\/games\/user\/[^`]*/g)||[];L.say(U.length===2&&U.every(u=>/[?&]pgnInJson=true\b/.test(u)&&/[?&]clocks=true\b/.test(u)&&!/clocks=false/.test(u)),'TC-DR20p both requests to Lichess for his games, the newest and the older ones, ask for the clocks',U);}
 
-  // ── q: the second reading, over the forty games of the test store. Nothing of theirs is printed: what differs is counted, never shown
-  {const HG=require('../drive/his-games.js'),sec=(s)=>s.split(':').reduce((a,x)=>a*60+ +x,0),chance=(cp)=>100/(1+Math.exp(-0.00368208*cp)),ids=HG.ids(),lost=[],each=new Set();let times=0,bad=0,lines=0,wrong=0,takes=0,missed=0;
+  // ── q (CT_G616_HIS=0 leaves it out, 20 of the node half's 25 seconds): the second reading, over the forty games of the test store. Nothing of theirs is printed: what differs is counted, never shown
+  if(process.env.CT_G616_HIS==='0')L.note('TC-DR20q NOT READ: the forty games are left out of this narrowed run');
+  else{const HG=require('../drive/his-games.js'),sec=(s)=>s.split(':').reduce((a,x)=>a*60+ +x,0),chance=(cp)=>100/(1+Math.exp(-0.00368208*cp)),ids=HG.ids(),lost=[],each=new Set();let times=0,bad=0,lines=0,wrong=0,takes=0,missed=0;
    for(const id of ids){const p=HG.pgn(id),tc=+((/\[TimeControl "(\d+)"\]/.exec(p)||[])[1]||0),C=[...p.matchAll(/(?:^|\s)\d+\.+ (\S+) \{\[%clk ([\d:.]+)\]\}/g)].map(m=>sec(m[2])),rv=HG.review(E,id),t=E.clkTimes(p,rv.plies.length),side=HG.side(id),was=(i)=>i<2?tc:C[i-2],r1=(x)=>Math.round(x*10)/10;
      if(!tc){if(t!==null)bad++;continue;}if(!t||C.length!==rv.plies.length){bad++;continue;}times++;C.forEach((c,i)=>{if(Math.abs(t.took[i]-r1(was(i)-c))>1e-6||t.left[i]!==was(i))bad++;});
      // Review: his moves graded Mistake, Miss or Blunder, by their recorded numbers
