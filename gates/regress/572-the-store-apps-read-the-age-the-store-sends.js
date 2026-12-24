@@ -34,6 +34,9 @@
 //    TC-WB13k  zero app errors, every launch.
 // KNOW ITS LIMIT: Google's and Apple's own tools are not in this container. That the Android app builds is android-test-build.yml's to say, that the iPhone app does is iphone-test-build.yml's; what the real
 // stores answer is tried with their own test tools before the switches go on (claude/agents/wb13/NOTES.md, "Before the switches go on").
+// CONTROL-RECORD: 47fe228e 2026-12-24 total=63 red=1 scope=blocks:words,android,iphone,quiet,paper how=the break 572-google-play-is-asked-where-no-rule-holds on 47fe228e's tree (Age.java no longer looks which rules hold): TC-WB13b's line on a user no rule holds for, who is asked three questions and whose age group is told
+// CONTROL-RECORD: 47fe228e 2026-12-24 total=63 red=2 scope=blocks:words,android,iphone,quiet,paper how=the break 572-the-age-group-is-kept-on-the-phone on 47fe228e's tree (the app's reader writes the word into localStorage): both lines of TC-WB13d that watch the reader, run and read
+// CONTROL-RECORD: 47fe228e 2026-12-24 total=63 red=12 scope=blocks:words,android,iphone,quiet,paper how=the break 572-the-answer-goes-to-whatever-page-is-open on 47fe228e's tree (the channel is opened to any website). The other five breaks of the node parts were seen red too, one line each; the two of the browser parts have not run
 // NO CONTROL HAS RUN YET for the parts doors and signed (batch 18 builds first and runs the browser gates afterwards).
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),APP=process.env.CT_SRC||path.join(ROOT,'chess.jsx'),IOS=process.env.CT_IOS_SRC||path.join(ROOT,'ios');
