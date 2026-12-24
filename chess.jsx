@@ -1024,7 +1024,7 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
   if(opts.freeze)storeFreeze();
   try{window.__ctLastWipe={keys:ks,idb,at:Date.now()};}catch(e){}
   return {keys:ks,idb};}
-/* batch 18 AC12, AC13, AC15, AC17, AC19 and AC20: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
+/* batch 18 AC12, AC13, AC15 to AC17 and AC19 to AC21: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
    app to them. Change a rule here and there together. HOW IT RUNS: the values in SYNC_KEYS live in this phone's store and, when he is signed in, in the account too. 2.5 seconds after a
    change the account's copy is read, merged with this phone's, stored here, and sent back (syncPush, the pull, syncSave). The same happens at every opening and on coming back to the app.
      1  A CHANGE IS WHAT HE OR THE APP DOES ON THIS PHONE. It gets a time and is sent. What a pull brings, and the fetches and removals it starts, get neither (syncPut), and neither
@@ -1054,7 +1054,9 @@ async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctSt
         again, and then rule 13 holds. A sign-in on a phone that holds what a deleted account left starts empty. gate 596.
     15  WHAT THE LAST PLAYER LEFT ON THIS PHONE IS NOT THE NEXT ONE'S (AC20). A cleared phone keeps its look and sound (KEEP_HIS) and notes what they were (LEFT_K). Such a value is nobody's choice:
         it is not sent, and the account's own takes its place. Of the free looks at the Coach an account is charged with its own only. gate 599.
-   His other phone may run an older build for days: it knows nothing of rules 2 to 15 and must be able to read whatever this one sends (the page says what he sees there). */
+    16  ONE GAME HE PASTED OR PLAYED HERE IS ONE ROW ON EVERY PHONE (AC16: pasteMerge), and one he takes off is gone on all of them. The newest PASTE_ACCT pasted ones and all played here are in the
+        account, their reviews while there is room (pasteForSync); near the account's limit the reviews stay here first. gate 542.
+   His other phone may run an older build for days: it knows nothing of rules 2 to 16 and must be able to read whatever this one sends (the page says what he sees there). */
 // ── #550 SYN-03 and SYN-04 (accounts-devices check, 12 Nov, "Batch 10, serious first"): WHICH COPY WINS WHEN TWO DEVICES DISAGREE. The pull
 // used to keep "the longer string" for 12 of 14 keys, so a fresh device's default rating {r:400,n:0} beat the cloud's {r:845,n:9} (equal
 // length, local kept, then pushed) and a stale streak beat a newer one; drill cards and brilliant moves were replaced as whole lists, so one
@@ -10582,9 +10584,10 @@ function AppMain(){
   const pasteKeep=(text,h,res,fen,cut,at,ex)=>pasteHold([{...pasteRow(text,h,res,fen,cut,at),...(ex||{})}]);   /* RV72: ex - the fields of a game played here (via, here, uc, day) */
   const glHeldRef=useRef([]);   // RV71: the accounts' own rows of the list, as mergeGames last put them together
   const pasteDrop=(id)=>{setPasteAsk(null);pasteRef.current=pasteSave(pasteRef.current.filter(r=>r.id!==id));mergeGames(true);};
-  /* RV79: a game that has ended here goes into Your games (hereRow; nothing for a game too short, unfinished or unreadable). idle: one that has its row is left as the row stands */
+  /* RV79: a game that has ended here goes into Your games (hereRow; nothing for a game too short, unfinished or unreadable). idle: one that has its row is left as the row stands, and (AC16)
+     one he took off stays off: its record is read again after the app was closed, and on his other phone, which would have brought it back on both */
   const hereKeep=async(row,idle)=>{if(!row)return null;if(!acctLoadedRef.current)await acctReady();const has=pasteRef.current.find(x=>x.id.split('~')[0]===row.id&&pasteSame(x,row));
-    if(has&&idle)return 'pg:'+has.id;pasteRef.current=hereTake(pasteRef.current,row);return pasteHold([row],[]);};
+    if(has&&idle)return 'pg:'+has.id;if(idle&&!syncAlive(syncMetaLoad().s[PASTE_K],pasteSyncId(row)))return null;pasteRef.current=hereTake(pasteRef.current,row);return pasteHold([row],[]);};
   /* the row of the game this text is, when it was played here */
   const hereFind=(pgn)=>{try{const st=pgnStart(pgn);if(st.err)return null;const res=loadSANs(parsePGN(pgn),st.game),h=parsePGNHeaders(pgn),id=pasteId(res.plies.map(x=>x.san).join(' '),st.fen||''),nm={white:h.White||'',black:h.Black||''};
       return pasteRef.current.find(x=>x.here&&x.id.split('~')[0]===id&&pasteSame(x,nm))||null;}catch(e){return null;}};

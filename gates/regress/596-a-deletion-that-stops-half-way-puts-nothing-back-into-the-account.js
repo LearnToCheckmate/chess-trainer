@@ -140,7 +140,7 @@ const says=(b,sel)=>ev(b,(s)=>{const e=document.querySelector(s);return e?(e.inn
 const screen=(b)=>ev(b,()=>(document.body.innerText||'').replace(/\s+/g,' '));
 const signed=(b)=>ev(b,()=>{const x=[...document.querySelectorAll('button')].find(x=>/^(Sign in|Account)$/.test(x.title||''));return x?x.title:null;});   // the button on Home: 'Account' signed in, 'Sign in' signed out
 // Home, without opening the app again (a reload would end the page, and with it the hold this gate is about): out of a lesson by its own close, out of a sheet by its own
-const goHome=async(b)=>{for(let i=0;i<3&&!(await b.onHome().catch(()=>false));i++){if(!(await click(b,'[data-ct="lesson-close"]')))await click(b,'button','^Home$');await b.settle(600);}return b.onHome().catch(()=>false);};
+const goHome=async(b)=>{for(let i=0;i<3&&!(await b.onHome().catch(()=>false));i++){if(!(await click(b,'[data-ct="lesson-close"],[data-ct="coach-home"]')))await click(b,'button','^Home$');await b.settle(600);}return b.onHome().catch(()=>false);};
 const sheet=async(b)=>{if(await says(b,'[data-ct="acct-delete"],[data-ct="acct-left"],[data-ct="acct-signout"]')!==null)return true;const ok=await ev(b,()=>{const x=[...document.querySelectorAll('button')].find(x=>/^(Sign in|Account)$/.test(x.title||''));if(!x)return false;x.click();return true;});await b.settle(650);return !!ok;};
 const shut=async(b)=>{const ok=await ev(b,()=>{const e=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1&&/^(Close|\u2715)$/.test((x.getAttribute('aria-label')||x.title||x.innerText||'').trim())).pop();if(!e)return false;e.click();return true;});await b.settle(450);return ok;};
 // Delete my account, tapped; the words that stand when it has answered (or null when the page was loaded again, which is what a finished deletion does)
@@ -222,14 +222,14 @@ L.run(async()=>{
     L.say(!!r.go&&/^Your data was removed from your account, but the sign-in account itself could not be removed \(auth\/network-request-failed\)\. Check your connection and tap Delete my account again\.$/.test(r.msg||'')&&a.gone&&a.names.length===0,'stop TC-AC19r Google\'s window cannot be asked, he signed in a minute ago, and the line drops before the last step: the words say what is removed and what is not ("'+r.msg+'"), and every document of his is gone ('+(a.gone?'none':a.has)+')',{r,a});
     await click(b,'[data-ct="acct-delete-cancel"]');await b.settle(300);await shut(b);await goHome(b);
     // (s) a free look at the Coach: Home's own row
-    const f0=+(await LS(b,'ct_coachfree'))||0,look=await click(b,'div','^your coach$','i');await b.settle(400);const f1=+(await LS(b,'ct_coachfree'))||0;
+    const f0=+(await LS(b,'ct_coachfree'))||0,look=await click(b,'button','Your coach: today');await b.settle(400);const f1=+(await LS(b,'ct_coachfree'))||0;
     L.say(!!look&&f1===f0+1,'stop TC-AC19s PRECONDITION a free look at the Coach was taken on Home (the count here '+f0+' to '+f1+')',{look,f0,f1});
     let t=await quiet(b,T,'TC-AC19s','the free look, 2.5 seconds on',r.at,2500);
     // (u) the first save of a sign-in: the sign-in answers again with the document gone
     await ev(b,()=>window.__g596.emit());t=await quiet(b,T,'TC-AC19u','the sign-in answers again, the account having no document',t,1500);
     // (t) a hint choice, in a lesson's practice
     await shut(b);await goHome(b);
-    const h0=await LS(b,'ct_hintprefs');await click(b,'[data-ct="home-today"]');await b.settle(1200);await click(b,'button','^Watch the moves');await b.settle(500);await click(b,'button','Now I\'ll try it');await b.settle(900);
+    const h0=await LS(b,'ct_hintprefs');await click(b,'[data-ct="home-today"]');await b.settle(1200);await click(b,'button','^Watch the moves');await b.settle(500);await click(b,'[data-ct="lesson-try"]');await b.settle(900);
     const sw=await click(b,'[data-ct="lesson-hints"]');await b.settle(300);const h1=await LS(b,'ct_hintprefs');
     L.say(!!sw&&h1!==h0&&!!h1,'stop TC-AC19t PRECONDITION the hint switch of a lesson was reached and the choice is on this phone ('+(h0||'none')+' to '+(h1||'none')+')',{sw,h0,h1});
     t=await quiet(b,T,'TC-AC19t','the hint choice, 2 seconds on',t,2000);

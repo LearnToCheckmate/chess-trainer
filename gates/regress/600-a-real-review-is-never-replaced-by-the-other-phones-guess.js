@@ -47,7 +47,7 @@ const landed=(b)=>till(b,()=>ev(b,()=>!!window.__ctSyncPulled),9000),SAVES=(b)=>
 const CARDS=(b)=>ev(b,()=>{const o={};for(const c of document.querySelectorAll('[data-ct="game-row"]')){if(c.getBoundingClientRect().height<1)continue;const m=/\b(opp\d|Pip)\b/.exec(c.textContent||'');if(!m)continue;const n=(s)=>{const e=c.querySelector('[data-ct="gstat-'+s+'"]'),x=e&&/(\d+)\s*$/.exec((e.textContent||'').trim());return x&&e.getAttribute('data-known')==='1'?+x[1]:null;};
   o[m[1]]={k:c.querySelector('[data-ct="gstat-rev"]')?'review':c.querySelector('[data-ct="gstat-est"]')?'guess':'none',n:['bril','best','great','blun'].map(n)};}return o;});
 const four=(r)=>J([r.bril,r.best,r.grt,r.blun]),is=(c,r)=>!!c&&c.k==='review'&&J(c.n)===four(r);
-const list=async(b)=>{await b.home();await b.tab('Review');return till(b,async()=>Object.keys(await CARDS(b)||{}).length>=4,9000);};
+const list=async(b)=>{await b.home();await b.tile('Review');return till(b,async()=>Object.keys(await CARDS(b)||{}).length>=4,9000);};
 const touch=(b,v)=>ev(b,(v)=>localStorage.setItem('ct_lastlesson',v),v);   // a change of something that is on no screen here: a backup, and the read before it, 2.5 seconds on
 const errs=(b,T)=>L.say(b.errs.length===0,T+'TC-AC21z zero app errors ('+b.errs.length+')',b.errs.slice(0,3));
 L.run(async()=>{
