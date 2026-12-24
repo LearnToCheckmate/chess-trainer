@@ -48,7 +48,7 @@ const BRANCH = "main";
 const RELAY_PER_DAY = 20;
 // WB1 (batch 18): the app's address is app-settings.json's, at the root of the repository. gates/app-settings.js writes the next line from it on every build: never change it
 // here, and never type the address anywhere else in this folder (gate 516).
-const APP_SET={"name":"Chess Trainer","shortName":"Chess","address":"https://learntocheckmate.github.io/chess-trainer/","seller":"","email":"","package":""};   // app-settings.json
+const APP_SET={"name":"Chess Trainer","shortName":"Chess","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"","package":""};   // app-settings.json
 const ORIGINS = [new URL(APP_SET.address).origin];   // where the app is served from; while it moves to a new address (WB4), the old one belongs in this list too
 
 // one line, no markdown structure, capped
@@ -456,4 +456,52 @@ exports.reviewRun = onDocumentWritten({document: "reviewJobs/{id}", region: "us-
     const before = ev.data && ev.data.before && ev.data.before.exists ? ev.data.before.data() : null;
     if (!after || after.status !== "queued" || (before && before.status === "queued")) return;
     await RJ.runLeg(reviewStore, ev.params.id, () => require("./sfnode.js").openEngine(), () => Date.now(), SERVER_REVIEW.value());
+  });
+
+// ---- Alerts (ON6, #557 batch 18; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23; his answer A to question 279) ----
+// "Your move" when a friend moves in a game over days, "<name> challenges you" for a game made for a friend, and one for a friend request - each only
+// to the phones that turned that kind on (pushTokens/{uid}.move and .ask, written by the app's Alerts page), never to the mover, never for a live game,
+// and never for a game whose screen is open in front of him. NOT LIVE AND NOT DEPLOYED BY ANY BUILD RUN: the ALERTS parameter is 'off' unless Kunal sets
+// it to 'on' at his deploy (README.md, "Alerts"), and off, each of these returns at once without reading anything. The rules are in ./alerts.js; this is
+// only the wiring to Firestore and to the push service (FCM), which gate 582 replaces with stand-ins.
+const AL = require("./alerts.js");
+const ALERTS = defineString("ALERTS", {default: "off"});
+const alertStore = {
+  tokens: async (uid) => { const d = await _fs().collection("pushTokens").doc(uid).get(); return d.exists ? d.data() : null; },
+  // one message to each phone. webpush Topic: the push service keeps only the newest of a game while a phone is away; TTL: it gives up after that long.
+  // A token the service refuses for good comes back, to be taken off the account; any other failure (the service busy) is left for the next alert.
+  send: async (tokens, m) => {
+    const data = {}; Object.keys(m.data || {}).forEach((k) => { data[k] = String(m.data[k]); });
+    const r = await admin.messaging().sendEachForMulticast({tokens, notification: {title: m.title, body: m.body}, data,
+      webpush: {headers: {TTL: String(m.ttl), Urgency: "normal", Topic: String(m.tag).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32)}}});
+    const dead = []; r.responses.forEach((x, i) => {
+      const c = (!x.success && x.error && x.error.code) || "";
+      if (c === "messaging/registration-token-not-registered" || c === "messaging/invalid-registration-token") dead.push(tokens[i]);
+    });
+    return dead;
+  },
+  drop: async (uid, dead) => {
+    const ref = _fs().collection("pushTokens").doc(uid);
+    await _fs().runTransaction(async (tx) => {
+      const d = await tx.get(ref); if (!d.exists) return; const cur = d.data() || {}, up = {};
+      ["tokens", "move", "ask"].forEach((k) => { if (Array.isArray(cur[k])) up[k] = cur[k].filter((t) => !dead.includes(t)); });
+      tx.set(ref, up, {merge: true});
+    });
+  },
+  underLimit: (key, max) => underLimit(key, max),
+  here: async (code, uid) => { const d = await _fs().doc("games/" + code + "/call/here_" + uid).get(); const x = d.exists ? d.data() : null; return (x && typeof x.n === "number") ? {n: x.n} : null; },
+  friends: async (a, b) => { const q = await _fs().collection("friends").where("users", "array-contains", a).get(); return q.docs.some((d) => ((d.data() || {}).users || []).includes(b)); },
+};
+const _wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const _data = (ch, k) => (ch && ch[k] && ch[k].exists) ? ch[k].data() : null;
+// every write of an online game's document comes here; a live game's move returns at the first test, before anything is read
+exports.alertGame = onDocumentWritten({document: "games/{code}", region: "us-central1", maxInstances: 5, memory: "256MiB", timeoutSeconds: 30},
+  async (ev) => {
+    if (!AL.isOn(ALERTS.value())) return;
+    try { await AL.onGame(alertStore, ev.params.code, _data(ev.data, "before"), _data(ev.data, "after"), ALERTS.value(), _wait); } catch (e) { logger.warn("alertGame", e && e.message); }
+  });
+exports.alertRequest = onDocumentWritten({document: "friendReqs/{id}", region: "us-central1", maxInstances: 5, memory: "256MiB", timeoutSeconds: 30},
+  async (ev) => {
+    if (!AL.isOn(ALERTS.value()) || _data(ev.data, "before")) return;   // a new request only: nothing is edited in place, and a delete has no after
+    try { await AL.onRequest(alertStore, ev.params.id, _data(ev.data, "after"), ALERTS.value()); } catch (e) { logger.warn("alertRequest", e && e.message); }
   });

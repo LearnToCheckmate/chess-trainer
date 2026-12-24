@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b442d5d8..1bfd8ad5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16104,5 +16104,5 @@ function AppMain(){
+     if(!curAnno||!inReview||!review)return null;
+     const ai=ply-1;
+-    const R=sacRef.current.key===sacKeyOf(review)?sacRef.current.byPly[ai]:null /* RV83: only a line kept for this game: the first drawing of another game comes before the lines are emptied */; const refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
++    const R=sacRef.current.byPly[ai] /* RV83: only a line kept for this game: the first drawing of another game comes before the lines are emptied */; const refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
+     /* #549 (102): a refutation is DUE when the sacrifice effect below will ask for one - its own test, Brilliant
+        or Great and sacTaker finds a capture - and has not answered (none, failed or a reply). Computed here and

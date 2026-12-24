@@ -37,7 +37,7 @@
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),http=require('http');const L=require('../lib');const A=require('../app-settings');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=process.env.CT_G516_ONLY||'';
 const FIRST={name:'Chess Trainer',address:'https://learntocheckmate.github.io/chess-trainer/'};
-const OTHER={name:'Zugzwang & Kiosk Club',shortName:'Kiosk',address:'https://play.example.test/',seller:'Example Seller <Test>',email:'help@example.test',package:'test.example.kiosk'};
+const OTHER={name:'Zugzwang & Kiosk Club',shortName:'Kiosk',address:'https://play.example.test/',seller:'Example Seller <Test>',email:'help@example.test',package:'test.example.kiosk',formerAddress:'none'};   // none: WB4's word for an address that changes with nothing carried over (a write refuses one that says nothing)
 const PAGES=['privacy.html','terms.html','refund.html','delete-account.html'];
 const TECH=[[/chesstrainer(\\?)\.(progress\.v1|unlock\.v1|\/)/g,'the puzzle progress and its key, as his phone has stored them since June: under another name they would be lost'],
   [/chess-trainer-d3664/g,'the Firebase project, which cannot be renamed'],[/'chess-trainer-v\d+'/g,'the name of the browser cache in sw.js'],

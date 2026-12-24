@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6886,3 +6886,3 @@
+   const [n,setN]=useState(2);const ref=useRef(null);   /* a line for other moves is another RevAgain (its key), so it starts at two again */
+-  useLayoutEffect(()=>{const e=ref.current;if(!e||n<=0)return;const lh=parseFloat(getComputedStyle(e).lineHeight)||19.6;if(e.getBoundingClientRect().height>3*lh+18+1)setN(n-1);});
++  useLayoutEffect(()=>{const e=ref.current;if(!e||n<=0)return;const lh=parseFloat(getComputedStyle(e).lineHeight)||19.6;if(e.getBoundingClientRect().height>3*lh+18+1&&false)setN(n-1);});
+   return(<div ref={ref} data-ct="rev-again" data-names={Math.min(n,(moved||[]).length)} role="status" style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'8px 12px',fontSize:14,lineHeight:1.4,color:'#fff',fontWeight:600,textAlign:'center'}}><b style={{color:'var(--ac2)'}}>Looked again:</b>{' '}{sanTx(revAgainTxt(moved,n),true)}</div>);

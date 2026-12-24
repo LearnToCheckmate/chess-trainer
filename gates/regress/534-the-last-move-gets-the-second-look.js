@@ -7,7 +7,7 @@
 //   NEVER VISITS: the developer switch's games in progress (their review is this one, run again as moves arrive; a stored one is not looked at behind), Deepest, a set-up position,
 //   a stored review at a deeper level, a phone held sideways (the summary's line there is not measured), an account he has not said is his (its cards wait for his answer).
 // THE ENGINE BRANCH: ct_pool 3 for the live review; the numbers it stores are the fixture's, whichever path searched them (gate 33).
-// gates/regress/534-the-last-move-gets-the-second-look.js - RV73. TC-RV73a..TC-RV73p, story US-R347.
+// gates/regress/534-the-last-move-gets-the-second-look.js - RV73. TC-RV73a..TC-RV73q, story US-R347.
 //
 // WHY [batch 18, jobs/the-second-look-reaches-the-last-move-and-a-review-he-already-has-2026-12-23, its first half; the final read of the batch, findings RW3]. RV52 looks past a forced
 // reply and looks again at a doubtful score before a move is called a slip. Both need the move after it, and the last move of a game has none - which is where a game in progress opens:
@@ -25,7 +25,8 @@
 // ITS SECOND HALF [his answer A to question 290, Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says what
 // changed]. A review he already has never got the second look: his 42...Qg3+ stayed a Mistake in his stored review, Excellent in a fresh one, and its drill card stayed.
 //  i node  WHAT A STORED REVIEW OWES on its own numbers: his game three searches, the game cut at 14...b6+ one, the Opera game's and a mate none.
-//  j node  THE LINE: his own move first, two moves by name, the rest counted; nothing where nothing changed.
+//  j node  THE LINE: his own move first (the other side's when only theirs changed), two moves by name at the most, the rest counted ("..., and 2 more."); one by name or none
+//          where the screen asks for it; nothing where nothing changed.
 //  k node  HIS CARDS: the card of a move that is no slip any more leaves, one that is still a Mistake takes the new grade and words and keeps its own record, no other card changes.
 //  l node  ONLY A MILDER GRADE: the look past a last only move is kept on such a review where the last move reads better for it, and not where it would read worse.
 //  m       his phone and 320x568, PRECONDITION: the stored review comes up at once as it was (from the store, 42...Qg3+ a Mistake, no line), and the title then says Checking
@@ -35,6 +36,9 @@
 //  o       his phone: the counts on the summary and the stored tally follow; his saved card of that move has left the drill and the card of another game is still there.
 //  p       his phone: the answers are kept with the review and the time the look took is printed (PRECONDITION: the recorder saw its searches); left and opened again, nothing
 //          is asked of the review's engines, the title says nothing, no line comes and the grades stand.
+//  q       his phone and 320x568, THE LINE IS NEVER MORE THAN THREE LINES TALL (the lead's rule of 23 Dec, on the picture of his own game: three lines at his size): a made-up
+//          stored review - White a queen up, two scores the first search "saw" too low - pasted and looked at by the real engine changes three grades or more (PRECONDITION);
+//          the line names as many as fit in three lines, two at the most, counts the rest, and no word of it is cut. His own game's line is held to the same three lines by n.
 // CONTROL-RECORD: 79bafb5e 2026-12-23 total=10 red=4 scope=env:CT_G534_GEOS=node how=RV73 (#557, seat B6) from the breaks of its pairs file, the node half: the-last-position-is-not-read-past-its-only-move reddens b at Quick and Deep (Inaccuracy), c (118 of 121) and f; a-last-slip-is-not-asked-again two (d); the-server-stops-at-the-last-position one (f)
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=18 red=8 scope=trial:feff076b753c how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-second-look-reaches-the-last-move-and-a-review-he-already-has-2026-12-23.json, break the-last-position-is-not-read-past-its-only-move: nothing is searched past the end: 14...b6+ as the last move is an Inaccuracy again, beside a bar at 0.0 - red: TC-RV73b, TC-RV73c, TC-RV73g, TC-RV73h; the real code (bundle 898b9067870c) 18 of 18 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=18 red=2 scope=trial:1a9faa9ac13c how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-second-look-reaches-the-last-move-and-a-review-he-already-has-2026-12-23.json, break a-last-slip-is-not-asked-again: the last score is never doubted: his 42...Qg3+ stays a Mistake while it is the last move - red: TC-RV73d; the real code (bundle 898b9067870c) 18 of 18 in the same run
@@ -49,7 +53,7 @@
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract.js');
 const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','445-a-forced-reply-and-a-big-slip.json'),'utf8'));
-const GEOS=(process.env.CT_G534_GEOS||'node,kunal761,se,old,oldse').split(',');   // old, oldse: the review he already has, on his phone and at 320x568 (its second half)
+const GEOS=(process.env.CT_G534_GEOS||'node,kunal761,se,old,oldse,many,manyse').split(',');   // old, oldse: the review he already has, on his phone and at 320x568 (its second half); many, manyse: the made-up one whose look changes three grades or more
 const GOOD=['Good','Excellent','Best','Great','Brilliant'],SLIP=['Inaccuracy','Miss','Mistake','Blunder'];
 const B6=27,HISM=83,HIS=FX.his;   // 14...b6+ is half move 28 of the one game, 42...Qg3+ half move 84 of the other
 const play=(pgn)=>E.loadSANs(E.parsePGN(pgn));const A=play(FX.audit.pgn),H=play(HIS.pgn);
@@ -79,6 +83,11 @@ const OLD=(()=>{const pgn=HIS.pgn.replace('[Black "Kunal"]','[Black "Kunal2023"]
   const entry={evW:HIS.evW,ev2W:HIS.ev2W,bU:HIS.bU,aU:HIS.aU,pvU:new Array(N+1).fill(null),thU:{},det:1,at:1766400000000};
   const other={fen:'6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d5',label:'Mistake',played:'Kf1',ts:1,last:null,practisedAt:2,wc:{g:'Mistake',drop:15,v:1},hint:'There was a better move than the one you chose.'};
   return {pgn,res,N,k,gk,other,cardKey:E.toFEN(res.positions[HISM])+'|Qg3+',store:{ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_acctasked:{[id]:1},ct_accts:[id],ct_acctgames:{[id]:[g]},ct_evalcache:{[k]:entry},ct_mymistakes:[other]}};})();
+// a made-up stored review for the line with three changes or more: White is a queen up from move 3 and every position reads 9 pawns for White, but for two the first search "saw"
+// at 3 (after 6.d3 and after 9.h3). Each makes two Mistakes, the move into it and the move out of it; the engine's deeper look at a queen for nothing says about 9 again.
+const MANY=(()=>{const pgn='[White "Queen Up"]\n[Black "Queen Down"]\n\n1. e4 e5 2. Nf3 Qh4 3. Nxh4 Nc6 4. Nf3 Nf6 5. Nc3 Bc5 6. d3 d6 7. Be2 O-O 8. O-O Bd7 9. h3 h6 10. a3 a6 11. Be3 Bxe3 12. fxe3 Rae8 *',res=play(pgn),N=res.plies.length;
+  const evW=res.positions.map((q,i)=>i<4?30:900);evW[11]=300;evW[17]=300;const n={evW,ev2W:evW.map(v=>v-10),bU:res.plies.map((q,i)=>E._moveU(E.getLegal(res.positions[i])[0])),aU:new Array(N).fill(null)};
+  return {pgn,res,N,n,k:E.evalCacheKeyOf(res.plies,''),store:{ct_pool:'3',ct_bril_reset_v1:'1',ct_evalcache:{[E.evalCacheKeyOf(res.plies,'')]:{...n,pvU:new Array(N+1).fill(null),thU:{},det:1,at:1766400000000}}}};})();
 // in the page, from before its own scripts: every review the app puts up, what the title's line said while one was looked at, every write of his cards, his tallies and his stored
 // reviews, and every position sent to an engine with how many lines that engine gives (three: the line cards' own, which reads the board; gate 448 says why)
 function watchOld(){const W=window;W.__rv=[];W.__run=[];W.__wr=[];W.__ask=[];let cur;const now=()=>Math.round(performance.now());
@@ -94,7 +103,7 @@ const readOld=(b)=>b.page.evaluate((O)=>{const T=(e)=>e?(e.innerText||'').replac
   const line=document.querySelector('[data-ct="rev-again"]'),co=document.querySelector('[data-ct="sum-coach"]'),tp=document.querySelector('[data-ct="rev-summary-top"]'),cells={};
   for(const r of document.querySelectorAll('[data-ct="grade-row"]')){const d=r.querySelector('[data-ct="sum-dot"]');if(d)cells[d.getAttribute('data-grade')]=[...r.querySelectorAll('button')].map(x=>+T(x)||0);}
   const E=J('ct_evalcache')||{},M=J('ct_mymistakes')||[],G=J('ct_gamestats')||{},wr=(k)=>(window.__wr||[]).filter(x=>x.k===k).map(x=>{try{return JSON.parse(x.v);}catch(e){return null;}}).filter(Boolean);
-  return {rv:window.__rv||[],run:window.__run||[],ask:window.__ask||[],line:T(line),lineBox:box(line),w:innerWidth,coach:co?Math.round(co.getBoundingClientRect().top*10)/10:null,top:tp?Math.round(tp.getBoundingClientRect().height*10)/10:null,
+  return {rv:window.__rv||[],run:window.__run||[],ask:window.__ask||[],line:T(line),lineBox:box(line),names:line?+line.getAttribute('data-names'):null,w:innerWidth,coach:co?Math.round(co.getBoundingClientRect().top*10)/10:null,top:tp?Math.round(tp.getBoundingClientRect().height*10)/10:null,
     head:[...document.querySelectorAll('[data-ct="grade-head"] span')].map(T).filter(Boolean),cells,ag:(E[O.k]&&E[O.k].ag)||null,cards:M.map(c=>c.fen+'|'+(c.played||'')+'|'+c.label),tally:G[O.gk]||null,
     cardWrites:wr('ct_mymistakes').map(a=>Array.isArray(a)&&a.some(c=>c&&c.fen+'|'+(c.played||'')===O.cardKey)),tallyWrites:wr('ct_gamestats').map(a=>a[O.gk]).filter(t=>t&&t.src==='review').map(t=>t.mist)};},{k:OLD.k,gk:OLD.gk,cardKey:OLD.cardKey});
 
@@ -135,8 +144,11 @@ L.run(async()=>{
     // ── j. the line ──
     {const lab=(ag)=>{const X=E.revPairs(OLD.res,nums(HIS,OLD.N),ag);return OLD.res.plies.map((p,i)=>label(E.revGradePly(OLD.res,X,i,true,null)));},was=lab(null),now=lab(HIS.ag),mB=E.revMoved(OLD.res,was,now,0,'b'),mW=E.revMoved(OLD.res,was,now,0,'w'),m0=E.revMoved(OLD.res,was,now,0,null),t=E.revAgainTxt(mB);
       L.say(mB.length===2&&t==='42...Qg3+ is Excellent, not a Mistake, and 43.Qg2 is a Mistake, not a Blunder.'&&mW[0].san==='Qg2'&&mW[1].san==='Qg3+'&&m0[0].san==='Qg3+','TC-RV73j node on the answers his own review stored, the line reads "Looked again: '+t+'": his move first (43.Qg2 first had he been White), both by name',{mB,first:[mW[0].san,m0[0].san]});
-      const more=mB.concat([{i:90,no:46,san:'Kf2',side:'w',from:'Mistake',to:'Inaccuracy'},{i:91,no:46,san:'Rd1',side:'b',from:'Inaccuracy',to:'Good'}]);
-      L.say(E.revAgainTxt(mB.slice(0,1))==='42...Qg3+ is Excellent, not a Mistake.'&&E.revAgainTxt(more.slice(0,3))==='42...Qg3+ is Excellent, not a Mistake, 43.Qg2 is a Mistake, not a Blunder, and 1 more move reads better.'&&E.revAgainTxt(more)==='42...Qg3+ is Excellent, not a Mistake, 43.Qg2 is a Mistake, not a Blunder, and 2 more moves read better.'&&E.revAgainTxt([{i:1,no:9,san:'Nd4',side:'w',from:'Mistake',to:'Inaccuracy'}])==='9.Nd4 is an Inaccuracy, not a Mistake.'&&E.revAgainTxt([])===''&&E.revMoved(OLD.res,was,was,0,'b').length===0,'TC-RV73j node one move is one sentence ("'+E.revAgainTxt(mB.slice(0,1))+'"), a third and a fourth are counted, and where no grade changed there is no line',E.revAgainTxt(more));}
+      const more=mB.concat([{i:90,no:46,san:'Kf2',side:'w',from:'Mistake',to:'Inaccuracy'},{i:91,no:46,san:'Rd1',side:'b',from:'Inaccuracy',to:'Good'}]),A='42...Qg3+ is Excellent, not a Mistake',B='43.Qg2 is a Mistake, not a Blunder';
+      L.say(E.revAgainTxt(mB.slice(0,1))===A+'.'&&E.revAgainTxt(more.slice(0,3))===A+', '+B+', and 1 more.'&&E.revAgainTxt(more)===A+', '+B+', and 2 more.'&&E.revAgainTxt(more,9)===E.revAgainTxt(more)&&E.revAgainTxt([{i:1,no:9,san:'Nd4',side:'w',from:'Mistake',to:'Inaccuracy'}])==='9.Nd4 is an Inaccuracy, not a Mistake.'&&E.revAgainTxt([])===''&&E.revMoved(OLD.res,was,was,0,'b').length===0,'TC-RV73j node one move is one sentence ("'+E.revAgainTxt(mB.slice(0,1))+'"), never more than two are named and the rest are counted ("'+E.revAgainTxt(more)+'"), and where no grade changed there is no line',E.revAgainTxt(more.slice(0,3)));
+      L.say(E.revAgainTxt(mB,1)===A+', and 1 more.'&&E.revAgainTxt(more,1)===A+', and 3 more.'&&E.revAgainTxt(mB.slice(0,1),1)===A+'.'&&E.revAgainTxt(more,0)==='4 moves read better.'&&E.revAgainTxt(mB.slice(0,1),0)==='1 move reads better.','TC-RV73j node where two names do not fit it names one and counts the others ("'+E.revAgainTxt(more,1)+'"), and where one does not fit, none ("'+E.revAgainTxt(more,0)+'")',[E.revAgainTxt(mB,1),E.revAgainTxt(mB.slice(0,1),0)]);
+      const theirs=E.revMoved(OLD.res,was,was.map((v,i)=>i===HISM+1?now[i]:v),0,'b');
+      L.say(theirs.length===1&&theirs[0].side==='w'&&E.revAgainTxt(theirs)===B+'.','TC-RV73j node and when only the other side\'s grade changed, the line names theirs ("Looked again: '+E.revAgainTxt(theirs)+'")',theirs);}
     // ── k. his saved cards ──
     {const fen=E.toFEN(OLD.res.positions[HISM]),mine={fen,uci:'g1h1',label:'Mistake',played:'Qg3+',ts:5,last:null,practisedAt:7,again:{at:9,day:3,due:8},why:'old words'},oth=OLD.other,blun={fen:'8/8/8/8/8/5k2/8/5K2 w - - 0 1',uci:'f1e1',label:'Blunder',played:'Kg1',ts:6,last:{fr:1,fc:1,tr:2,tc:2},again:{at:1,day:2,due:6},why:'was a blunder'};
       const list=[mine,oth,blun],bk=blun.fen+'|Kg1',a=E.mistakesFollow(list,[fen+'|Qg3+'],{}),b=E.mistakesFollow(list,[],{[bk]:{fen:blun.fen,uci:'f1g1',label:'Mistake',played:'Kg1',ts:99,last:null,why:'new words',wc:{g:'Mistake',drop:12,v:1,src:'review'}}});
@@ -178,9 +190,9 @@ L.run(async()=>{
       // n. the grades and the one line
       L.say(!!last&&!!last.again&&last.path==='cache'&&GOOD.includes(L1[HISM])&&chg.includes(HISM),'TC-RV73n '+geo+' then the open review takes the new grades: 42...Qg3+ is "'+L1[HISM]+'" ('+chg.map(i=>nm(i)+' '+L0[i]+' to '+L1[i]).join('; ')+')',last&&last.again);
       L.say(chg.length>0&&chg.every(i=>asked.i.includes(i)&&!E.revWorse(L0[i],L1[i])),'TC-RV73n '+geo+' no move reads worse than before, and only slips beside a doubtful score moved ('+chg.length+' of the '+asked.i.length+' such slips)',{moved:chg,beside:asked.i});
-      const want=last?E.revMoved(OLD.res,L0,L1,0,'b'):[],txt='Looked again: '+E.revAgainTxt(want),B=o.lineBox;
-      L.say(!!last&&!!last.again&&JSON.stringify((last.again.moved||[]).map(m=>[m.i,m.from,m.to]))===JSON.stringify(want.map(m=>[m.i,m.from,m.to]))&&want.length>0&&o.line===txt&&/^Looked again: 42\.\.\.Qg3\+ is \w+, not a Mistake/.test(o.line||''),'TC-RV73n '+geo+' and the summary\'s one line says what changed, his own move first: "'+o.line+'"',{want:txt});
-      L.say(!!B&&B.l>=0&&B.r<=o.w&&B.inkL>=B.l&&B.inkR<=B.r+.5&&B.inkB<=B.b+.5&&B.font>=12&&B.sw<=B.cw+1&&B.sh<=B.ch+1&&B.lines>=1,'TC-RV73n '+geo+' the line is whole and inside the screen ('+(B?B.lines+' lines of '+B.font+' points in a box '+B.w+' by '+B.h+', '+Math.round(B.l)+' to '+Math.round(B.r)+' of '+o.w:'no line')+')',B);
+      const want=last?E.revMoved(OLD.res,L0,L1,0,'b'):[],txt='Looked again: '+E.revAgainTxt(want,o.names),B=o.lineBox;
+      L.say(!!last&&!!last.again&&JSON.stringify((last.again.moved||[]).map(m=>[m.i,m.from,m.to]))===JSON.stringify(want.map(m=>[m.i,m.from,m.to]))&&want.length>0&&o.names>=1&&(geoKey!=='kunal761'||o.names===Math.min(2,want.length))&&o.line===txt&&/^Looked again: 42\.\.\.Qg3\+ is \w+, not a Mistake/.test(o.line||''),'TC-RV73n '+geo+' and the summary\'s one line says what changed, his own move first, '+o.names+' of '+want.length+' by name: "'+o.line+'"',{want:txt,names:o.names});
+      L.say(!!B&&B.l>=0&&B.r<=o.w&&B.inkL>=B.l&&B.inkR<=B.r+.5&&B.inkB<=B.b+.5&&B.font>=12&&B.sw<=B.cw+1&&B.sh<=B.ch+1&&B.lines>=1&&B.lines<=3,'TC-RV73n '+geo+' the line is whole, inside the screen and three lines at the most ('+(B?B.lines+' lines of '+B.font+' points in a box '+B.w+' by '+B.h+', '+Math.round(B.l)+' to '+Math.round(B.r)+' of '+o.w:'no line')+')',B);
       if(whole){
         // o. the counts, the stored tally, his cards
         const G=['Brilliant','Great','Best','Excellent','Good','Inaccuracy','Miss','Mistake','Blunder'],side=(i)=>(i%2?'b':'w'),by=(Lb,sd,g)=>Lb.filter((v,i)=>side(i)===sd&&v===g).length,C0=first&&first.counts,C1=last&&last.counts;
@@ -198,5 +210,15 @@ L.run(async()=>{
     }finally{errs.push(...b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)));await b.close();}};
   if(GEOS.includes('old'))await oldStory('kunal761','kunal761',true);
   if(GEOS.includes('oldse'))await oldStory('se','320x568',false);
-  if(['kunal761','se','old','oldse'].some(g=>GEOS.includes(g)))L.say(errs.length===0,'TC-RV73 zero app errors ('+errs.length+')',errs.slice(0,4));
+  // ── q. three changes or more: the line is still three lines at the most ──
+  const manyStory=async(geoKey,geo)=>{const b=await L.launch({geo:geoKey,name:'g534-many-'+geoKey,store:MANY.store});await b.page.addInitScript(watchOld);await b.open();
+    try{await R.importPgn(b,MANY.pgn);await b.page.waitForFunction(()=>(window.__rv||[]).some(x=>x.again),null,{timeout:240000}).catch(()=>{});await b.settle(1200);
+      const o=await readOld(b),first=o.rv[0]||null,last=o.rv.length>1?o.rv[o.rv.length-1]:null,L0=first?first.labels:[],L1=last?last.labels:[],want=last?E.revMoved(MANY.res,L0,L1,0,null):[],B=o.lineBox;if(process.env.CT_SHOTS)await b.shot('557-rv73-looked-again-many-'+geoKey).catch(()=>{});
+      L.say(!!first&&first.path==='cache'&&!first.again&&!!last&&!!last.again&&want.length>=3&&want.every(m=>!E.revWorse(m.from,m.to)),'TC-RV73q '+geo+' PRECONDITION the made-up review comes up from the store and its look changes '+want.length+' grades, none for the worse ('+want.map(m=>m.no+(m.side==='w'?'.':'...')+m.san+' '+m.from+' to '+m.to).join('; ')+')',last&&last.again&&{asked:last.again.asked,searched:last.again.searched,ms:last.again.ms});
+      L.say(want.length>=3&&o.names>=0&&o.names<=2&&o.line==='Looked again: '+E.revAgainTxt(want,o.names)&&(o.names===2?/, and \d+ more\.$/.test(o.line):o.names===1?/, and \d+ more\.$/.test(o.line):/moves read better\.$/.test(o.line)),'TC-RV73q '+geo+' the line names '+o.names+' of the '+want.length+' and counts the rest: "'+o.line+'"',{names:o.names,want:'Looked again: '+E.revAgainTxt(want,2)});
+      L.say(!!B&&B.lines>=1&&B.lines<=3&&B.l>=0&&B.r<=o.w&&B.inkL>=B.l&&B.inkR<=B.r+.5&&B.inkB<=B.b+.5&&B.font>=12&&B.sw<=B.cw+1&&B.sh<=B.ch+1,'TC-RV73q '+geo+' and it is three lines at the most, no word cut ('+(B?B.lines+' lines of '+B.font+' points in a box '+B.w+' by '+B.h+', '+Math.round(B.l)+' to '+Math.round(B.r)+' of '+o.w:'no line')+')',B);
+    }finally{errs.push(...b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)));await b.close();}};
+  if(GEOS.includes('many'))await manyStory('kunal761','kunal761');
+  if(GEOS.includes('manyse'))await manyStory('se','320x568');
+  if(['kunal761','se','old','oldse','many','manyse'].some(g=>GEOS.includes(g)))L.say(errs.length===0,'TC-RV73 zero app errors ('+errs.length+')',errs.slice(0,4));
 },'534-the-last-move-gets-the-second-look');

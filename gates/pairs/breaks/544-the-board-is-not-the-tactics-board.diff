@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 544bb19b..6e0f2a21 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8427,5 +8427,5 @@ function FirstSteps({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDone,on
+     fit();let on=true,r2=0;const r1=requestAnimationFrame(()=>{if(on)fit();r2=requestAnimationFrame(()=>{if(on)fit();});});window.addEventListener('resize',fit);
+     return()=>{on=false;cancelAnimationFrame(r1);cancelAnimationFrame(r2);window.removeEventListener('resize',fit);};},[land,safeB]);
+-  const cap=land?LB:pb.cap,sz=cap/8,psz=cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
++  const cap=(land?LB:pb.cap)-16,sz=cap/8,psz=cap>480?Math.floor(sz*0.94):Math.min(37,Math.floor(sz*0.94)),lab=useBoardLab(bRef,sz);
+   const N=FSTEPS.length,g=S.g||fsGame('8/8/8/8/8/8/8/8');
+   const cell=(r,c)=>{const s=rc2sq(r,c),lt=(r+c)%2===0,p=g.board[r][c],hit=S.found.includes(s),wrong=msg&&msg.s===s,ls=S.last&&S.last.includes(s),star=st&&st.k==='go'&&st.to===s&&!p;
