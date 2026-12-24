@@ -5781,7 +5781,7 @@ const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
 /* ON6 (#557, batch 18, B19; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23; his answer A to question 279 on the Desk, Wed 23 Dec 2026, with its picture): THE ALERTS ARE OFF.
    With them on, the account card in the menu has an Alerts button, which opens the Alerts page: one switch for each kind, all off, and the phone is asked for its permission only when he
-   turns one on. They stay off until he has made the Web Push key pair, published the rules and deployed the alert functions with ALERTS 'on' (functions/README.md, "Alerts"): until then
+   turns one on. ON7 added the third kind, the evening alert that keeps a day streak; it stands and falls with this flag. They stay off until he has made the Web Push key pair, published the rules and deployed the alert functions with ALERTS 'on' (functions/README.md, "Alerts"): until then
    nothing on a screen promises an alert that cannot come. With them off the app is as it was: no button, no page, no word to the cloud that a game's screen is open, no `invite` on a
    challenge. localStorage ct_alertson '1' turns them on for the gates (only the app's side: the server still sends nothing). Gate 582. */
 const ALERTS_DEFAULT=false;
@@ -5797,7 +5797,9 @@ const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.
    "Add web push to Home Screen web apps in iOS 16.4 or later"); 'no' - a browser that has none */
 const alertsCan=()=>{try{if(typeof Notification!=='undefined'&&'serviceWorker' in navigator&&'PushManager' in window)return 'yes';
   const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);return (ios&&navigator.standalone!==true)?'home':'no';}catch(e){return 'no';}};
-const ALERT_KINDS=[{k:'move',t:'A friend has moved',s:'In an online game'},{k:'ask',t:'A friend challenges you',s:'Or sends a request'}];   // the two kinds of ON6, in his picture's words; ON7 adds the third
+const ALERT_KINDS=[{k:'move',t:'A friend has moved',s:'In an online game'},{k:'ask',t:'A friend challenges you',s:'Or sends a request'},   // the two kinds of ON6, in his picture's words
+  {k:'streak',t:'Keep your streak',s:'One in the evening, if today is empty'}];   // and ON7's (#557, batch 18, B6; jobs/an-evening-alert-that-keeps-your-streak-2026-12-23), the third row of the same picture. Gate 583
+const alertsAs=(st)=>Object.fromEntries(ALERT_KINDS.map(a=>[a.k,!!(st&&st[a.k])]));   // the switches as the account answered them, one for each kind
 const ALERT_SAY={home:'On an iPhone or iPad, alerts work once the app is on your Home Screen. In Safari, tap Share, then Add to Home Screen, and open the app from there.',
   no:'This browser cannot show alerts.',perm:"Alerts are not allowed for this app. Allow notifications for it in your phone's settings, then turn the switch on again.",
   fail:'That did not go through. Check your connection and try again.',nokey:'Alerts are not ready yet. Try again later.'};
@@ -10885,10 +10887,10 @@ function AppMain(){
   /* ON6 (ALERTS): the Alerts page. alertsOn: this phone's switches, as the account's document has them; alertsSay: which line stands under the rows (a key of ALERT_SAY, or none);
      alertsBusy: the kind whose switch is being changed. alertsShow opens the page with what this browser can do and asks the account for the switches. alertsTap changes one: THE PHONE IS
      ASKED FOR ITS PERMISSION HERE, IN THE TAP ITSELF and before anything is waited for (an iPhone shows its question only from a tap), and only when a switch is turned ON. */
-  const [alertsOpen,setAlertsOpen]=useState(false);const [alertsOn,setAlertsOn]=useState({move:false,ask:false});const [alertsSay,setAlertsSay]=useState('');const [alertsBusy,setAlertsBusy]=useState('');
+  const [alertsOpen,setAlertsOpen]=useState(false);const [alertsOn,setAlertsOn]=useState(()=>alertsAs(null));const [alertsSay,setAlertsSay]=useState('');const [alertsBusy,setAlertsBusy]=useState('');
   const alertsShow=()=>{const can=alertsCan();let denied=false;try{denied=can==='yes'&&Notification.permission==='denied';}catch(e){}
     setAlertsSay(can!=='yes'?can:(denied?'perm':''));setAlertsBusy('');setAlertsOpen(true);
-    try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current&&!ctOffline())netWait(C.alertsState()).then(st=>{if(st)setAlertsOn({move:!!st.move,ask:!!st.ask});},()=>{});}catch(e){}};
+    try{const C=window.CTCloud;if(C&&C.alertsState&&cloudUserRef.current&&!ctOffline())netWait(C.alertsState()).then(st=>{if(st)setAlertsOn(alertsAs(st));},()=>{});}catch(e){}};
   const alertsTap=async(kind)=>{const C=window.CTCloud;if(alertsBusy||!C||!C.alertsSet)return;const want=!alertsOn[kind];
     const can=alertsCan();if(want&&can!=='yes'){setAlertsSay(can);return;}
     if(want&&C.alertsReady&&C.alertsReady()===false){setAlertsSay('nokey');return;}   /* no Web Push key in the page yet: the phone is not asked for a permission nothing could use */
@@ -10896,7 +10898,7 @@ function AppMain(){
     let perm='granted';if(want){try{perm=(Notification.permission==='granted')?'granted':Notification.requestPermission();}catch(e){perm='denied';}}
     setAlertsBusy(kind);setAlertsSay('');
     try{if(want&&(await perm)!=='granted'){setAlertsSay('perm');return;}
-      const st=await netWait(C.alertsSet(kind,want));setAlertsOn({move:!!(st&&st.move),ask:!!(st&&st.ask)});
+      const st=await netWait(C.alertsSet(kind,want));setAlertsOn(alertsAs(st));
     }catch(e){const m=(e&&e.message)||'';setAlertsSay(m==='perm'?'perm':(m==='nokey'?'nokey':'fail'));}
     finally{setAlertsBusy('');}};
   useEffect(()=>{if(!cloudUser)setAlertsOpen(false);},[cloudUser]);   // signed out with the page up: its switches are an account's
@@ -16266,6 +16268,12 @@ function AppMain(){
     try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}},[pendingFriends,cloudUser]);
   const alertGo=(open,code)=>{setMenuOpen(false);setAlertsOpen(false);
     if(open==='request'){setFriendMsg('');openDoor('friends');return;}
+    /* ON7: THE STREAK'S ALERT OPENS HOME, where the day's card is, from wherever he is: the sheets he opened are closed, a review's summary too (it covers Home; the review is kept), and a
+       lesson, a puzzle or a game in hand waits where it is, as after a tap on Home. The clock of a live game goes on: that board is not left. */
+    if(open==='streak'){const lg=onlineGameRef.current;
+      if(mode==='play'&&!homeScreen&&opponent==='online'&&lg&&lg.status==='active'&&!lg.result&&lg.tc&&lg.tc.kind!=='corr'&&lg.clk){toast('Your clock is running in this game. Your streak waits on Home.');return;}
+      for(const r of navRef.current.sheets.slice().reverse())if(!r[3])r[2]();setCoachOpen(false);if(libWait)libLeave();
+      if(inReview&&reviewView==='summary')(_ofKept(review.meta)?backToKept:resetReview)();setHomeScreen(true);return;}
     if(open!=='move'&&open!=='ask')return;
     const c=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<4)return;
     const og=onlineGameRef.current,same=!!og&&og.id===c;
@@ -16289,6 +16297,12 @@ function AppMain(){
   const _hereN=_hereId?((onlineGame.moves||[]).length):0;
   useEffect(()=>{if(!_hereId)return;try{const C=window.CTCloud;if(C&&C.gameHere)C.gameHere(_hereId,_hereN);}catch(e){}},[_hereId,_hereN]);
   useEffect(()=>{if(!_hereId)return;const id=_hereId;return()=>{try{const C=window.CTCloud;if(C&&C.gameAway)C.gameAway(id);}catch(e){}};},[_hereId]);
+  /* ON7 (ALERTS): THE OPEN APP'S WORD TOWARDS HALF PAST SEVEN. The evening alert says what Home says, so it is not sent to somebody who has the app in front of him just then: with a streak
+     that ends tonight, the app being looked at says so once, at 7:29 in the evening by this phone's clock, or when it is opened in the seven minutes after (CTCloud.alertsHere; a phone
+     without the streak switch says nothing). functions/alerts.js reads it. */
+  useEffect(()=>{if(!ALERTS||!pageUp||!cloudUser)return;const n=new Date(),at=(19*60+29)*60,s=(n.getHours()*60+n.getMinutes())*60+n.getSeconds();if(s>=at+7*60)return;
+    const t=setTimeout(()=>{const d=dailyRef.current,y=new Date();y.setDate(y.getDate()-1);if(!d||d.date!==dstr(y)||!((d.streak||0)>=2))return;try{const C=window.CTCloud;if(C&&C.alertsHere)C.alertsHere();}catch(e){}},Math.max(0,at-s)*1000);
+    return()=>clearTimeout(t);},[pageUp,cloudUser,daily]);
   /* ON6 (ALERTS): once a day, a phone that has an alert on checks that its address with the push service is still the one the account holds (CTCloud.alertsFresh; nothing is asked of a
      phone that has none on) */
   useEffect(()=>{if(!ALERTS||!cloudUser)return;const t=setTimeout(()=>{try{const C=window.CTCloud;if(C&&C.alertsFresh&&!ctOffline()){const p=C.alertsFresh();if(p&&p.catch)p.catch(()=>{});}}catch(e){}},4000);return()=>clearTimeout(t);},[cloudUser]);

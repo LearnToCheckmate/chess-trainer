@@ -64,8 +64,8 @@ The app's manifest already says `"display": "standalone"`, which an iPhone needs
 | a tap on an alert during a live game whose clock is running | "Your clock is running in this game. The other game waits under Play, Online." | the live game is not left |
 | the menu and offline | "Alerts" (the button), "Alerts need a connection" | new |
 
-Two of his picture's own lines deserve a look. "A friend has moved / In an online game" is kept as drawn, though the alert comes for games over
-days only (a live game sends none, by the job). And the row for the streak is ON7's, so the page has two rows until then.
+One of his picture's own lines deserves a look: "A friend has moved / In an online game" is kept as drawn, though the alert comes for games over days only
+(a live game sends none, by the job). The row for the streak came with ON7 (section 6).
 
 ## 4. The calls a month (for the job's record; worked out, NOT measured)
 
@@ -89,3 +89,37 @@ The caps in the function bound the worst case whatever the players do: at most 2
 That FCM delivers; that the iPhone shows the alert on the lock screen and replaces an older one of the same game; that a tap opens the Home Screen app
 at the game; that the deployed triggers fire. None of it can run on the build machine. Gate 582 proves the function's choices and words, the worker's
 handling, the rules' text, and the app's side against stand-ins.
+
+## 6. ON7: the evening alert that keeps a day streak (batch 18, seat B6, 24 Dec 2026)
+
+Job: `an-evening-alert-that-keeps-your-streak-2026-12-23`, the third kind of the same answer and the third row of the same picture. The test is gate 583,
+story US-R398. It stands on everything above and is switched off by the same flag and the same parameter.
+
+**How it finds whose evening it is.** While an account has the switch on at a phone, `pushTokens/{uid}` also says `off`: how many minutes east of UTC that
+phone's clock is. `alertStreak` runs every quarter of an hour (every time zone is a whole number of quarters from UTC) and asks for the accounts whose
+`off` makes it half past seven there now. So it reads the accounts that have the switch on, once a day each, and nobody else's. The phone writes `off`
+again when it is opened under another clock. A streak that ends tonight means the app was opened yesterday, so `off` is at most a day old: on the one
+evening after the clocks change the alert can come at half past six or half past eight.
+
+**Who gets one**: the account's own day streak (`ct_daily`, as the phone sent it: the last day that counted, by his calendar, and the number Home shows) is
+two or more and its last day was yesterday. Not twice in one of his days (a counter is taken before it is sent). Never at nine or later: a late run sends
+nothing, and the push service gives an undelivered one up at nine. Not when the app is in front of him then: an app being looked at at 7:29 says so
+(`here`), because Home says the same thing. A tap opens Home from wherever he is; only a live game whose clock is running is not left.
+
+**What it cannot know**: a puzzle solved with no connection reaches the account when the phone is online again. On such an evening the alert comes for a
+day that already counted.
+
+**Words**: "Keep your streak" / "Day 12. One puzzle keeps it going." and the row "Keep your streak" / "One in the evening, if today is empty" are the
+picture's. New: "Your clock is running in this game. Your streak waits on Home." (a tap on the alert during a live game).
+
+**The calls a month (worked out, NOT measured).** The timer runs 96 times a day whatever the number of players. Assumed: three players in ten turn the
+switch on, and on three evenings in ten the day is still empty and a streak is at stake.
+
+| players | function calls a month | alerts a month | reads a month | writes a month |
+|---|---|---|---|---|
+| 10 | 2,880 | about 27 | about 3,100 | about 80 |
+| 100 | 2,880 | about 270 | about 5,500 | about 800 |
+| 1,000 | 2,880 | about 2,700 | about 29,000 | about 8,100 |
+
+(One read for every run that finds nobody, two for each account with the switch on each evening, three reads and three writes for each alert sent.) All of
+it is far inside the free allowances named in section 4. The timer itself is free, as I hold it: Cloud Scheduler gives three a month for nothing.
