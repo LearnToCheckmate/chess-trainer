@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index cad2444..5437ee4 100644
+index a009c56b..46c7dc9c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17389,3 +17389,3 @@ function AppMain(){
+@@ -17530,3 +17530,3 @@ function AppMain(){
       sideways (hSide), from 560 wide up. Laptop and tablet windows keep DSK-09's 660 column and its zoom (_sw2); upright keeps the 420 column. */
--  const _setSd=vp.w>vp.h&&vp.h<=500&&vp.w<=1000&&vp.w>=560;
+-  const _setSd=vp.w>vp.h&&vp.h<=560 /* batch 18 WB6: was 500; an open foldable held sideways leaves 505 in Chrome */&&vp.w<=1000&&vp.w>=560;
 +  const _setSd=false;
    const _sw2=!_setSd&&vp.w>vp.h&&vp.w>=720;

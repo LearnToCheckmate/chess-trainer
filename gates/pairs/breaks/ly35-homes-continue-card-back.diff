@@ -1,24 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2aa9717..77fd708 100644
+index 81a86718..c7bea886 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17296,4 +17296,5 @@ function AppMain(){
-               </button>);})}
-           </div>);
-+            const _continue=lastLessonName?(<button onClick={()=>{setHomeScreen(false);setMode('learn');selectOpening(lastLesson);}} style={{width:'100%',display:'flex',alignItems:'center',gap:12,border:'1px solid rgba(240,162,78,.42)',borderRadius:12,padding:'13px 14px',color:'inherit',background:'none'}}><div style={{flex:1,minWidth:0}}><div style={{color:'var(--ac2)',fontWeight:800,textTransform:'uppercase'}}>Continue</div><div>{lastLessonName}</div></div></button>):null;
-             if(hSide)return(   /* #555 B2: his sideways Home (question 132, pick A) - see hSide */
-               <div data-ct="home-side" style={{width:'100%',display:'flex',flexDirection:'column',gap:7}}>
-@@ -17302,5 +17303,5 @@ function AppMain(){
+@@ -18865,5 +18865,5 @@ function AppMain(){
                  <div data-ct="home-side-cards" style={{display:'flex',gap:10,width:'100%',paddingRight:_keptRow?0:_sideTop /* PL10: under the game's row the cards are clear of the corner buttons */,alignItems:'stretch'}}>{_today&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_today}</div>}{_newhere&&!(kept&&hShort) /* PL10: nor beside the streak card there when a game is in progress - its row takes the room */&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_newhere}</div>}</div>
                  {_coachline&&!_noCoach&&<div data-ct="home-side-coach" style={{width:'100%'}}>{_coachline}</div>}
 -                {_tiles}
 +                {_tiles}{_continue}
                </div>);
              if(hLand)return(
-@@ -17309,5 +17310,5 @@ function AppMain(){
+@@ -18872,5 +18872,5 @@ function AppMain(){
                  <div style={{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:14}}>{_newhere}{_tiles}</div>
                </div>);
 -            return(<>{_keptRow}{_today}{kept&&homePh.noNew?null:_newhere}{_tiles}{_noCoach?null:_coachline}</>);
 +            return(<>{_keptRow}{_today}{kept&&homePh.noNew?null:_newhere}{_tiles}{_noCoach?null:_coachline}{_continue}</>);
            })()}
-           <div style={{marginTop:hSide?6:_hcF?12:18,width:'100%',display:'flex',flexDirection:'column',gap:10,alignItems:'center'}}>
+           <div style={{marginTop:hSide?_hs(6,2):_hcF?_hs(12,6):18,width:'100%',display:'flex',flexDirection:'column',gap:10,alignItems:'center'}}>

@@ -13,8 +13,8 @@
 // one holding the button whose aria-label begins 'Colors & pieces' (found by what it says, not by a hook this build added).
 // WHAT IT ASSERTS, each line prefixed with its geometry and player:
 //  TC-R413 at 320x568 a returning player's Home does not scroll (the scroller's scrollHeight within 1px of its height) and the colours and
-//          style row ends inside it; a brand-new player's Home is scaled no smaller than 85 percent and its colours and style row is
-//          reached by scrolling Home's own scroller.
+//          style row ends inside it, and the column is not scaled. RE-KEYED WITH A FIX [batch 18 WB6, #557 B5]: a brand-new player's Home is held to the same (it was drawn at
+//          0.85 and scrolled 81, so this line asked for the scale's floor and a row reached by scrolling); the words keep their size and the pawns, icons and gaps give way.
 //  TC-R414 at 375x761 (his phone), 375x812 and 390x844, both players: Home does not scroll, the colours and style row is the LAST item and
 //          ends within 2px of the column's foot (the scroller's height less its bottom padding), and every gap between two items is at
 //          least what it was before the change (0 between the pawns, the Today card and the tiles; 8 over and 8 under New here since HM23, 16 under it until then; 12 above the
@@ -54,9 +54,7 @@ L.run(async()=>{
     L.say(!!m&&m.n===BASE[who].length+1&&m.lastHasLook,P+'TC-R413 DENOMINATOR Home is up with its '+(BASE[who].length+1)+' items and the colours and style row last ('+(m?m.n:0)+' items)',m);
     if(m&&who==='fresh')L.say(m.gaps[1]>=8*m.zoom-0.6,P+'TC-HM23 the Today card and the New here card do not touch: '+m.gaps[1]+' points between them (8 at Home\'s scale of '+m.zoom+' is '+(8*m.zoom).toFixed(1)+')',m.gaps);
     if(m&&SMALL){
-      if(who==='returning')L.say(m.scH<=m.scC+1&&m.lookBottom!=null&&m.lookBottom<=m.foot+1,P+'TC-R413 Home fits the screen: no scrolling ('+m.scH+' in '+m.scC+'), the colours and style row ends at '+Math.round(m.lookBottom)+' within the foot '+m.foot+' (scale '+m.zoom+')',m);
-      else{const re=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]');sc.scrollTop=sc.scrollHeight;return new Promise(r=>setTimeout(()=>{const look=[...document.querySelectorAll('button')].find(x=>/^(Colors & pieces|Look and feel)/.test(x.getAttribute('aria-label')||''));if(!look){r({top:null,bottom:null,vh:innerHeight,missing:true});return;}const q=look.getBoundingClientRect();r({top:q.top,bottom:q.bottom,vh:innerHeight});},300));});   /* #555 B2: a missing look button resolves (and the line below is red) - it threw inside the timer, so the promise never settled and the gate hung to its kill (the 1200 s pairs-break hang) */
-        L.say(!re.missing&&m.zoom>=0.85&&re.bottom<=re.vh&&re.top>=0,P+'TC-R413 a brand-new player\'s Home is scaled no smaller than 85 percent ('+m.zoom+') and its colours and style row is reached by scrolling Home ('+Math.round(re.top)+'..'+Math.round(re.bottom)+' of '+re.vh+')',{zoom:m.zoom,re});}
+      L.say(m.scH<=m.scC+1&&m.zoom===1&&m.lookBottom!=null&&m.lookBottom<=m.foot+1,P+'TC-R413 Home fits the screen: no scrolling ('+m.scH+' in '+m.scC+'), nothing scaled ('+m.zoom+'), the colours and style row ends at '+Math.round(m.lookBottom)+' within the foot '+m.foot,m);
     }else if(m){
       const base=BASE[who];const ok1=m.scH<=m.scC+1&&m.lastHasLook&&Math.abs(m.lastBottom-m.foot)<=2;
       L.say(ok1,P+'TC-R414 Home does not scroll and its last item, the colours and style row, ends at the column\'s foot ('+m.lastBottom+' against '+m.foot+')',m);

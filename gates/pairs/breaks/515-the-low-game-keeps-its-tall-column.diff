@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index e827c727..47b63a77 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10277,5 +10277,5 @@ function AppMain(){
+      word Play, as it does upright, on two lines or three, whole - the line it had to itself in the column cut it with an ellipsis; and the column is as wide as its six buttons
+      need (264, and the 18 of the bar beside the board), so at 592 wide the board is the full 280 too (it was 252). */
+-  const gameLow=landPlay&&vp.h<300;
++  const gameLow=false;
+   const landRev=wide&&inReview&&revCompact&&reviewView!=='summary';   /* #550 a38: sideways Review, Review analysis and Drill analysis - the player bars move into the right column and the board takes the full height */
+   const landOn=wide&&mode==='play'&&!_psLay&&opponent==='online'&&!!onlineGame;   /* #550 BSA-P-04: a sideways online game - the bars with their clocks join the right column and the board takes the full height */
