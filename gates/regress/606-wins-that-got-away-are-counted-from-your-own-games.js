@@ -75,6 +75,9 @@ L.run(async()=>{
    L.say(j(y.v.h.slice(0,5))==='[14,"slip",20,300,170]','TC-DR15c a lead that goes slowly slipped where it went under two pawns: '+j(y.v.h.slice(0,5))+' (by hand half-move 20, 3.0 to 1.7)',{});
    L.say(j(z.v.h.slice(0,5))==='[14,"slip",14,310,150]'&&j(z1.v.h.slice(0,5))==='[15,"slip",14,310,0]','TC-DR15c where the engine sees it only after the other side\'s answer, the move that did it is his own before that: '+j(z.v.h.slice(0,5))+' and, right at the third half-move, '+j(z1.v.h.slice(0,5))+' (by hand 3.1 to 1.5 and 3.1 to nothing, both half-move 14)',{});}
 
+  {const at={12:310,18:380,19:40,22:250,23:100,30:-600},x=await read('colle','w','loss',false,at,{deep:{18:150}}),y=await read('colle','w','loss',false,at);
+   L.say(j(y.v.h.slice(0,5))==='[14,"slip",18,380,40]'&&[18,19,20].every(i=>y.dug.includes(i))&&j(x.v.h.slice(0,3))==='[14,"slip",22]','TC-DR15c no slip is named on a light number: the position before it and the two after are looked at deeper ('+j(y.v.h.slice(0,5))+'), and where that says 1.5 and not 3.8 the next one is taken: '+j(x.v.h.slice(0,5)),{dug:x.dug});}
+
   // ── d: with Black, the same numbers turned round, one half-move later
   {const at={13:-310,16:-330,17:-380,18:-380,19:-380,20:-40,30:900},x=await read('colle','b','loss',false,at),h=x.v.h;
    L.say(j(h.slice(0,5))==='[15,"slip",19,380,40]'&&h[6]===E.cleanSAN(S.colle[19])&&/ b /.test(h[7]+' '),'TC-DR15d with Black the lead is written from his side: '+j(h.slice(0,5))+', he played '+h[6],{h});}

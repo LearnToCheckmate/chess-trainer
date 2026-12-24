@@ -7183,7 +7183,8 @@ const SPOT_LONG=15;        // DR13: with more games than this still to be read, 
    IT ASKS FOR A THIRD OF THE POSITIONS WHERE NOTHING HAPPENS: of three half-moves in a row one is always a multiple of three, so only where such a one is over the line are its neighbours asked for.
    Every position after that is asked for only where that side did not win, and in an ending only where it began level and he did not win it.
    NEAR A LINE IT LOOKS TWICE (near): a light search says 2.8 where a review says 3.1. So where a number that decides something - winning (AWAY_LEAD), still winning at the end (AWAY_HOLD), a level start
-   of an ending (END_LEVEL) - is within AWAY_NEAR of its line, the position is asked for once more, deeper (ask's third word), and that number stands. */
+   of an ending (END_LEVEL) - is within AWAY_NEAR of its line, the position is asked for once more, deeper (ask's third word), and that number stands. AND NO SLIP IS NAMED ON A LIGHT NUMBER: the
+   position before the move, and the two after it, are looked at deeper too, with the best move there; where that says it was no slip after all the next one is taken (settle). */
 const AWAY_LEAD=300;    // so far ahead, in hundredths of a pawn,
 const AWAY_RUN=3;       // for so many half-moves in a row: that side was winning
 const AWAY_HOLD=200;    // a win slips from a position worth this much or more; with this much left at the end it was still there
@@ -7203,17 +7204,18 @@ const awayCost=(was,is)=>winPct(was)-winPct(is);   // what a move cost, in winni
 const endMen=(g)=>{const n={w:0,b:0};for(const row of g.board)for(const q of row)if(q)n[q.c]+=SPOT_WORTH[q.t.toUpperCase()]||0;return n;};
 const endFrom=(P)=>P.findIndex(g=>{const n=endMen(g);return n.w<=END_SIDE&&n.b<=END_SIDE&&n.w+n.b<=END_BOTH;});
 async function wholeRead(sans,side,res,timed,ask){const R=Array.isArray(sans)?loadSANs(sans):sans/* played out already: the page has that done a few milliseconds at a time */,N=R.plies.length,P=R.positions,got={},he=side==='b'?'b':'w',out={n:N,h:0,o:0,e:0};if(!N||!R.ok)return out;
-  const at=async(i)=>{if(got[i])return got[i];const g=P[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i);if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return got[i]=v;};
-  const has=async(i,s)=>spotHis((await at(i)).cp,s),near=async(i,s,line)=>{const v=await at(i);if(!v.deep&&Math.abs(spotHis(v.cp,s)-line)<AWAY_NEAR){const d=await ask(toFEN(P[i]),i,true);if(!d||typeof d.cp!=='number'||!isFinite(d.cp))throw AWAY_STOP;got[i]={cp:d.cp,best:d.best,deep:1};}return has(i,s);},pos=(i)=>toFEN(P[i]).split(' ').slice(0,4).join(' '),best=async(i)=>(await at(i)).best||'',did=(i)=>i<N?cleanSAN(R.plies[i].san):'',own=(s,from)=>{const a=[];for(let i=Math.max(0,from);i<N;i++)if(P[i].turn===s)a.push(i);return a;},left=async(i,s)=>Math.min(await has(i+1,s),i+2<=N?await has(i+2,s):1000);
+  const at=async(i)=>{if(got[i])return got[i];const g=P[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950,deep:1}:st==='stalemate'?{cp:0,deep:1}:await ask(toFEN(g),i);if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return got[i]=v;};
+  const dig=async(i)=>{if((await at(i)).deep)return;const d=await ask(toFEN(P[i]),i,true);if(!d||typeof d.cp!=='number'||!isFinite(d.cp))throw AWAY_STOP;got[i]={cp:d.cp,best:d.best,deep:1};};
+  const has=async(i,s)=>spotHis((await at(i)).cp,s),near=async(i,s,line)=>{if(Math.abs(await has(i,s)-line)<AWAY_NEAR)await dig(i);return has(i,s);},pos=(i)=>toFEN(P[i]).split(' ').slice(0,4).join(' '),best=async(i)=>(await at(i)).best||'',did=(i)=>i<N?cleanSAN(R.plies[i].san):'',own=(s,from)=>{const a=[];for(let i=Math.max(0,from);i<N;i++)if(P[i].turn===s)a.push(i);return a;},left=async(i,s)=>Math.min(await has(i+1,s),i+2<=N?await has(i+2,s):1000);
+  const settle=async(find)=>{let S=await find();for(let k=0;k<6;k++){const d=S.flatMap(x=>[x[0],x[0]+1,x[0]+2]).filter(i=>i<=N&&!got[i].deep);if(!d.length)break;for(const i of d)await dig(i);const Z=await find();if(!Z.length&&S.length===1)break;S=Z;}return S;};
   const won=async(s)=>{for(let k=0;k<=N;k+=AWAY_RUN){if(await near(k,s,AWAY_LEAD)<AWAY_LEAD)continue;let a=k,b=k;while(a>0&&k-a<AWAY_RUN-1&&await near(a-1,s,AWAY_LEAD)>=AWAY_LEAD)a--;while(b<N&&b-a<AWAY_RUN-1&&await near(b+1,s,AWAY_LEAD)>=AWAY_LEAD)b++;if(b-a>=AWAY_RUN-1)return a+AWAY_RUN-1;}return -1;};
   const gone=async(s,c)=>{const z=await near(N,s,AWAY_HOLD),row=async(how,i,a,l)=>[c,how,i,a,l,await best(i),did(i),pos(i)];
     if(z>=AWAY_HOLD){const i=P[N].turn===s?N:N-1;return row(timed&&(res!=='draw'||i===N)?'clock':'end',i,await has(i,s),z);}   // of a draw on time only the side to move ran out of it
-    let x=null;for(const i of own(s,c-1)){const a=await has(i,s);if(a<AWAY_HOLD)continue;const l=await left(i,s);if(l<AWAY_HOLD&&(!x||awayCost(a,l)>awayCost(x.a,x.l)))x={i,a,l};}
-    return row('slip',x.i,x.a,x.l);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
+    const [x]=await settle(async()=>{let x=null;for(const i of own(s,c-1)){const a=await near(i,s,AWAY_HOLD);if(a<AWAY_HOLD)continue;for(const j of [i+1,i+2])if(j<=N)await near(j,s,AWAY_HOLD);const l=await left(i,s);if(l<AWAY_HOLD&&(!x||awayCost(a,l)>awayCost(x[1],x[2])))x=[i,a,l];}return x?[x]:[];});
+    return row('slip',...x);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
   try{for(const [k,s] of [['h',he],['o',opp(he)]]){const c=await won(s);if(c>=0)out[k]=res===(k==='h'?'win':'loss')?[c]:await gone(s,c);}
-    const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp,S=[];out.e=[e,v];if(Math.abs(v)<END_LEVEL){
-      if(res!=='win')for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&a>-AWAY_LEAD&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}
-      out.e.push(pos(e),S.sort((x,y)=>awayCost(y[3],y[4])-awayCost(x[3],x[4])).slice(0,2));}}
+    const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp;out.e=[e,v];if(Math.abs(v)<END_LEVEL)
+      out.e.push(pos(e),res==='win'?[]:await settle(async()=>{const S=[];for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&a>-AWAY_LEAD&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}return S.sort((x,y)=>awayCost(y[3],y[4])-awayCost(x[3],x[4])).slice(0,2);}));}
   }catch(x){if(x===AWAY_STOP)return null;throw x;}
   return out;}
 /* THE COUNTS AND THE LISTS, out of the rows of his games (myGameRows') and what was read of them (W: a game's key -> wholeRead's answer). awayTally: his side {n, w, d, l, clock: how many of l were

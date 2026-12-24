@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7210,7 +7210,7 @@
+@@ -7213,7 +7213,7 @@
      if(z>=AWAY_HOLD){const i=P[N].turn===s?N:N-1;return row(timed&&(res!=='draw'||i===N)?'clock':'end',i,await has(i,s),z);}   // of a draw on time only the side to move ran out of it
-     let x=null;for(const i of own(s,c-1)){const a=await has(i,s);if(a<AWAY_HOLD)continue;const l=await left(i,s);if(l<AWAY_HOLD&&(!x||awayCost(a,l)>awayCost(x.a,x.l)))x={i,a,l};}
-     return row('slip',x.i,x.a,x.l);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
+     const [x]=await settle(async()=>{let x=null;for(const i of own(s,c-1)){const a=await near(i,s,AWAY_HOLD);if(a<AWAY_HOLD)continue;for(const j of [i+1,i+2])if(j<=N)await near(j,s,AWAY_HOLD);const l=await left(i,s);if(l<AWAY_HOLD&&(!x||awayCost(a,l)>awayCost(x[1],x[2])))x=[i,a,l];}return x?[x]:[];});
+     return row('slip',...x);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
 -  try{for(const [k,s] of [['h',he],['o',opp(he)]]){const c=await won(s);if(c>=0)out[k]=res===(k==='h'?'win':'loss')?[c]:await gone(s,c);}
 +  try{for(const [k,s] of [['h',he],['o',opp(he)]]){const c=await won(s);if(c>=0)out[k]=res===(k==='h'?'win':'loss')&&!timed?[c]:await gone(s,c);}
-     const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp,S=[];out.e=[e,v];if(Math.abs(v)<END_LEVEL){
-       if(res!=='win')for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&a>-AWAY_LEAD&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}
-       out.e.push(pos(e),S.sort((x,y)=>awayCost(y[3],y[4])-awayCost(x[3],x[4])).slice(0,2));}}
+     const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp;out.e=[e,v];if(Math.abs(v)<END_LEVEL)
+       out.e.push(pos(e),res==='win'?[]:await settle(async()=>{const S=[];for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&a>-AWAY_LEAD&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}return S.sort((x,y)=>awayCost(y[3],y[4])-awayCost(x[3],x[4])).slice(0,2);}));}
+   }catch(x){if(x===AWAY_STOP)return null;throw x;}

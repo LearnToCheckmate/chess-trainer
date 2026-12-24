@@ -52,8 +52,8 @@ L.run(async()=>{
   {const lv=async(cp,side)=>{const x=(await read('rook',side||'w','loss',{26:cp,27:-900})).v.e;return x.length;};
    const a=[await lv(199),await lv(-199),await lv(200),await lv(-200),await lv(0,'b')];
    L.say(a.join()==='4,4,2,2,4','TC-DR19c 1.99 for either side is level, 2.0 is not, and what comes after does not matter (what is kept of each: '+a.join(', ')+' parts, 4 where it is level)',{a});
-   const n=await read('rook','w','loss',{26:190,27:0},{26:215}),m=await read('rook','b','loss',{26:-240,27:0},{26:-180}),f=await read('rook','w','loss',{26:90,27:0});
-   L.say(n.v.e.length===2&&n.dug.join()==='26'&&m.v.e.length===4&&m.dug.join()==='26'&&f.v.e.length===4&&f.dug.length===0,'TC-DR19c within a pawn of 2.0 the start is looked at again, deeper, and that number decides: 1.9 that is 2.15 is not level, 2.4 for Black that is 1.8 is, and 0.9 is not looked at again',{n:n.v.e,m:m.v.e.slice(0,2)});
+   const n=await read('rook','w','loss',{26:190,27:0},{26:215}),m=await read('rook','b','loss',{26:-240,27:0},{26:-180}),f=await read('rook','w','loss',{26:60,27:0});
+   L.say(n.v.e.length===2&&n.dug.join()==='26'&&m.v.e.length===4&&m.dug.join()==='26'&&f.v.e.length===4&&f.dug.length===0,'TC-DR19c within a pawn of 2.0 the start is looked at again, deeper, and that number decides: 1.9 that is 2.15 is not level, 2.4 for Black that is 1.8 is, and 0.6 is not looked at again',{n:n.v.e,m:m.v.e.slice(0,2)});
    const q=(await read('queens','w','loss',{})).v.e;L.say(q===0,'TC-DR19c a game with no ending has nothing: '+j(q),{});}
 
   // ── d: the slips, with White: 26 level; 28 0.3 lost; 30 0.2 to -1.2 (1.4); 32 -1.2 to -1.8 (0.6); 34 -1.0 to -2.6 (1.6); 36 -4.0 to -9.0 (lost already); 41 the other side gives 5.0 back; 44 ten pawns
@@ -65,6 +65,9 @@ L.run(async()=>{
    L.say(j(y.map(s=>s[0]))==='[38]','TC-DR19d a drop from 9.5 to 6.0 still wins and is no slip, one from 6.0 to 0.9 is: half-moves '+j(y.map(s=>s[0])),{});
    const b=(await read('rook','b','loss',{26:-50,31:-50,32:150,40:150,41:400})).v.e[3]||[];
    L.say(j(b.map(s=>[s[0],s[3],s[4]]))==='[[31,50,-150],[39,-150,-400]]'||j(b.map(s=>[s[0],s[3],s[4]]))==='[[39,-150,-400],[31,50,-150]]','TC-DR19d with Black they are his own moves, from his side: '+j(b.map(s=>[s[0],s[1],s[3],s[4]])),{});}
+
+  {const x=await read('rook','w','loss',{26:0,28:20,29:-300,30:-150,34:-150,35:-280,38:-290},{28:-250,29:-260}),q=x.v.e[3]||[];   // the light search blames half-move 28 (0.2 to -3.0); looked at deeper it was -2.5 already
+   L.say(j(q.map(s=>[s[0],s[3],s[4]]))==='[[26,0,-250],[34,-150,-280]]'&&[26,27,28,29,30,34,35,36].every(i=>x.dug.includes(i)),'TC-DR19d no slip is named on a light number: looked at deeper, the position before half-move 28 was 2.5 behind already, so it was half-move 26 that did it, and half-move 34 is the other ('+j(q.map(s=>[s[0],s[3],s[4]]))+')',{dug:x.dug});}
 
   // ── e: won
   {const x=(await read('rook','w','win',{26:0,30:-400,36:900})).v.e;L.say(x.length===4&&x[3].length===0,'TC-DR19e an ending he won keeps its position and no slips: '+j(x),{});}

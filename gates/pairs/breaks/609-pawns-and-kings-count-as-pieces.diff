@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7200,7 +7200,7 @@
+@@ -7201,7 +7201,7 @@
    return x&&typeof x==='object'&&num(x.n)&&win(x.h)&&win(x.o)&&end(x.e)?x:SK_BAD;};
  const awayTimed=(pgn)=>/\[\s*(?:Termination|CTEnded)\s+"[^"]*(?:on time|timeout vs|time forfeit|ran out of time)/i.test(pgn||'');   // did the clock end it: Chess.com's words, Lichess's, and those of a game played here
  const awayCost=(was,is)=>winPct(was)-winPct(is);   // what a move cost, in winning chances
@@ -9,4 +9,4 @@ diff --git a/chess.jsx b/chess.jsx
 +const endMen=(g)=>{const n={w:0,b:0};for(const row of g.board)for(const q of row)if(q)n[q.c]+=SPOT_WORTH[q.t.toUpperCase()]||1;return n;};
  const endFrom=(P)=>P.findIndex(g=>{const n=endMen(g);return n.w<=END_SIDE&&n.b<=END_SIDE&&n.w+n.b<=END_BOTH;});
  async function wholeRead(sans,side,res,timed,ask){const R=Array.isArray(sans)?loadSANs(sans):sans/* played out already: the page has that done a few milliseconds at a time */,N=R.plies.length,P=R.positions,got={},he=side==='b'?'b':'w',out={n:N,h:0,o:0,e:0};if(!N||!R.ok)return out;
-   const at=async(i)=>{if(got[i])return got[i];const g=P[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i);if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return got[i]=v;};
+   const at=async(i)=>{if(got[i])return got[i];const g=P[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950,deep:1}:st==='stalemate'?{cp:0,deep:1}:await ask(toFEN(g),i);if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return got[i]=v;};

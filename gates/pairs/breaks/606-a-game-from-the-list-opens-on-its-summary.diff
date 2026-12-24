@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19328,7 +19328,7 @@
+@@ -19345,7 +19345,7 @@
          <div data-ct="whole-say" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.8)',marginBottom:10}}>{wholeSay(kind,t)}</div>
          <div role="group" aria-label="Which games" style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:10}}>{P.map(([k,w,n])=>(<button key={k} type="button" data-ct="whole-pick" data-k={k} aria-pressed={k===on?'true':'false'} onClick={()=>setWholeSee({kind,pick:k})} style={{minHeight:44,minWidth:44,padding:'0 13px',borderRadius:22,border:'1px solid '+(k===on?'var(--ac2)':'rgba(255,255,255,.2)'),background:k===on?'rgba(120,180,255,.2)':'rgba(255,255,255,.05)',color:'#fff',fontSize:14,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>{w+' '}<span style={{opacity:.75}}>{n}</span></button>))}</div>
          {L.map(r=>{const g=held.get(r.k),b=outcomeBadge(r.res),q=wholeRow(kind,on,r,W[r.k]);return(

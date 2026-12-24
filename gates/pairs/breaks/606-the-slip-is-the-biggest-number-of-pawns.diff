@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7199,7 +7199,7 @@
+@@ -7200,7 +7200,7 @@
    win=(q)=>q===0||(Array.isArray(q)&&num(q[0])&&(q.length===1||(q.length===8&&/^(slip|clock|end)$/.test(q[1])&&num(q[2],q[3],q[4])&&str(q[5],q[6],q[7])))),end=(q)=>q===0||(Array.isArray(q)&&num(q[0],q[1])&&(q.length===2||(q.length===4&&str(q[2])&&Array.isArray(q[3])&&q[3].every(slip))));
    return x&&typeof x==='object'&&num(x.n)&&win(x.h)&&win(x.o)&&end(x.e)?x:SK_BAD;};
  const awayTimed=(pgn)=>/\[\s*(?:Termination|CTEnded)\s+"[^"]*(?:on time|timeout vs|time forfeit|ran out of time)/i.test(pgn||'');   // did the clock end it: Chess.com's words, Lichess's, and those of a game played here
@@ -10,12 +10,12 @@ diff --git a/chess.jsx b/chess.jsx
  const endMen=(g)=>{const n={w:0,b:0};for(const row of g.board)for(const q of row)if(q)n[q.c]+=SPOT_WORTH[q.t.toUpperCase()]||0;return n;};
  const endFrom=(P)=>P.findIndex(g=>{const n=endMen(g);return n.w<=END_SIDE&&n.b<=END_SIDE&&n.w+n.b<=END_BOTH;});
  async function wholeRead(sans,side,res,timed,ask){const R=Array.isArray(sans)?loadSANs(sans):sans/* played out already: the page has that done a few milliseconds at a time */,N=R.plies.length,P=R.positions,got={},he=side==='b'?'b':'w',out={n:N,h:0,o:0,e:0};if(!N||!R.ok)return out;
-@@ -7208,7 +7208,7 @@
+@@ -7211,7 +7211,7 @@
    const won=async(s)=>{for(let k=0;k<=N;k+=AWAY_RUN){if(await near(k,s,AWAY_LEAD)<AWAY_LEAD)continue;let a=k,b=k;while(a>0&&k-a<AWAY_RUN-1&&await near(a-1,s,AWAY_LEAD)>=AWAY_LEAD)a--;while(b<N&&b-a<AWAY_RUN-1&&await near(b+1,s,AWAY_LEAD)>=AWAY_LEAD)b++;if(b-a>=AWAY_RUN-1)return a+AWAY_RUN-1;}return -1;};
    const gone=async(s,c)=>{const z=await near(N,s,AWAY_HOLD),row=async(how,i,a,l)=>[c,how,i,a,l,await best(i),did(i),pos(i)];
      if(z>=AWAY_HOLD){const i=P[N].turn===s?N:N-1;return row(timed&&(res!=='draw'||i===N)?'clock':'end',i,await has(i,s),z);}   // of a draw on time only the side to move ran out of it
--    let x=null;for(const i of own(s,c-1)){const a=await has(i,s);if(a<AWAY_HOLD)continue;const l=await left(i,s);if(l<AWAY_HOLD&&(!x||awayCost(a,l)>awayCost(x.a,x.l)))x={i,a,l};}
-+    let x=null;for(const i of own(s,c-1)){const a=await has(i,s);if(a<AWAY_HOLD)continue;const l=await left(i,s);if((!x||awayCost(a,l)>awayCost(x.a,x.l)))x={i,a,l};}
-     return row('slip',x.i,x.a,x.l);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
+-    const [x]=await settle(async()=>{let x=null;for(const i of own(s,c-1)){const a=await near(i,s,AWAY_HOLD);if(a<AWAY_HOLD)continue;for(const j of [i+1,i+2])if(j<=N)await near(j,s,AWAY_HOLD);const l=await left(i,s);if(l<AWAY_HOLD&&(!x||awayCost(a,l)>awayCost(x[1],x[2])))x=[i,a,l];}return x?[x]:[];});
++    const [x]=await settle(async()=>{let x=null;for(const i of own(s,c-1)){const a=await near(i,s,AWAY_HOLD);if(a<AWAY_HOLD)continue;for(const j of [i+1,i+2])if(j<=N)await near(j,s,AWAY_HOLD);const l=await left(i,s);if((!x||awayCost(a,l)>awayCost(x[1],x[2])))x=[i,a,l];}return x?[x]:[];});
+     return row('slip',...x);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
    try{for(const [k,s] of [['h',he],['o',opp(he)]]){const c=await won(s);if(c>=0)out[k]=res===(k==='h'?'win':'loss')?[c]:await gone(s,c);}
-     const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp,S=[];out.e=[e,v];if(Math.abs(v)<END_LEVEL){
+     const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp;out.e=[e,v];if(Math.abs(v)<END_LEVEL)

@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7212,7 +7212,7 @@
-     return row('slip',x.i,x.a,x.l);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
+@@ -7215,7 +7215,7 @@
+     return row('slip',...x);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
    try{for(const [k,s] of [['h',he],['o',opp(he)]]){const c=await won(s);if(c>=0)out[k]=res===(k==='h'?'win':'loss')?[c]:await gone(s,c);}
-     const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp,S=[];out.e=[e,v];if(Math.abs(v)<END_LEVEL){
--      if(res!=='win')for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&a>-AWAY_LEAD&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}
-+      if(res!=='win')for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}
-       out.e.push(pos(e),S.sort((x,y)=>awayCost(y[3],y[4])-awayCost(x[3],x[4])).slice(0,2));}}
+     const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp;out.e=[e,v];if(Math.abs(v)<END_LEVEL)
+-      out.e.push(pos(e),res==='win'?[]:await settle(async()=>{const S=[];for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&a>-AWAY_LEAD&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}return S.sort((x,y)=>awayCost(y[3],y[4])-awayCost(x[3],x[4])).slice(0,2);}));}
++      out.e.push(pos(e),res==='win'?[]:await settle(async()=>{const S=[];for(const i of own(he,e)){const a=await has(i,he),l=await left(i,he);if(a-l>=SPOT_MISS&&l<SPOT_OUT)S.push([i,did(i),await best(i),a,l,pos(i)]);}return S.sort((x,y)=>awayCost(y[3],y[4])-awayCost(x[3],x[4])).slice(0,2);}));}
    }catch(x){if(x===AWAY_STOP)return null;throw x;}
    return out;}
+ /* THE COUNTS AND THE LISTS, out of the rows of his games (myGameRows') and what was read of them (W: a game's key -> wholeRead's answer). awayTally: his side {n, w, d, l, clock: how many of l were
