@@ -1,0 +1,71 @@
+{
+ "job": "review-on-ipad-sideways-and-computer-2026-12-23",
+ "about": "LY40 (batch 18, B20's lines and B7's test; his A on question 285, 'yes, the graph and the key moments fill the summary, and the bubble gets its own place', on that question's picture): on an iPad held sideways and a computer the summary of a review has the game's graph and its key moments under the table, on an upright iPad below it; on the moves the white bubble stands in a place of its own between the other player's bar and the three best moves, its tail one short point, the moves are written once, nothing moves as he steps, and the last row ends 12 over the edge. Gate 594's TC-LY40 lines at 1180x820 (his own win and his own loss, so the board stands both ways), the summary on an upright iPad, and on his phone sideways that nothing of it is there. The gate itself also runs 1366x1024, 1440x900, 1920x1080, 1180x820 from the Home Screen icon and three more phones. NOT COVERED: the analysis board, a best move's own line in the bubble (gate 501), a game with no key moment, a review that is still running.",
+ "gate": "gates/regress/594-review-on-ipad-sideways-and-a-computer.js",
+ "env": {
+  "CT_G594_GEOS": "w1180h820,w820h1180,w761h375"
+ },
+ "checks": [
+  "TC-LY40"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "an iPad held sideways 1180x820",
+   "match": "^w1180h820[ :]"
+  },
+  {
+   "name": "an upright iPad 820x1180",
+   "match": "^w820h1180[ :]"
+  },
+  {
+   "name": "his phone held sideways 761x375",
+   "match": "^w761h375[ :]"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-summary-keeps-its-empty-half",
+   "patch": "breaks/594-the-summary-keeps-its-empty-half.diff",
+   "why": "the tree before: under the summary's table there is nothing, no graph and no key moments",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820",
+    "an upright iPad 820x1180"
+   ]
+  },
+  {
+   "name": "a-key-moment-opens-the-next-move",
+   "patch": "breaks/594-a-key-moment-opens-the-next-move.diff",
+   "why": "a tap on a key moment opens the move after it",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820",
+    "an upright iPad 820x1180"
+   ]
+  },
+  {
+   "name": "the-bubble-covers-the-best-moves-again",
+   "patch": "breaks/594-the-bubble-covers-the-best-moves-again.diff",
+   "why": "the tree before: the bubble is laid over the column, over the three best moves and the other player's bar",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820"
+   ]
+  },
+  {
+   "name": "the-tail-runs-past-its-bubble",
+   "patch": "breaks/594-the-tail-runs-past-its-bubble.diff",
+   "why": "the tail is drawn to the height of the square wherever that is, so it runs down beside the board",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820"
+   ]
+  },
+  {
+   "name": "the-moves-are-written-twice-again",
+   "patch": "breaks/594-the-moves-are-written-twice-again.diff",
+   "why": "the tree before: the strip of moves stands over the list that has them all",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

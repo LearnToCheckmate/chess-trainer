@@ -2495,7 +2495,7 @@ As a player practising my mistakes or my Brilliants on a small phone, I see the 
 *Added #550, item (24), jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28 and its folded lead jobs/wrong-move-line-says-why-instead-of-isnt-it-try-again-2026-10-13; Kunal's Desk answer say-why, 13 Oct 2026.*
 As a player who has just played a wrong move, I am told in one short line what the move allows, so the next try is better informed than the last.
 - From the board alone: the reply that mates, the moved piece left en prise, or another piece left en prise, each named with the capture that takes it ("Re7 hangs the rook (Rxe7)"). (TC-R200a)
-- Otherwise from the engine's reply, described by what the board proves after it or by the engine's own score in the drill's band words; the two benchmark positions read differently ("cxb5 allows Bxb5+ and leaves you losing", "Nxd7 allows mate in 2 (Qb8+)"). (TC-R200b, TC-R200d)
+- Otherwise from the engine's reply, described by what the board proves after it or by the engine's own score in the drill's band words; the two benchmark positions read differently ("cxb5 allows Bxb5+ and then you are losing", "Nxd7 allows mate in 2 (Qb8+)"). (TC-R200b, TC-R200d)
 - On Puzzles the line fits its one-line row. (TC-R200c)
 - Where no reason exists the line stays as it was; a miss is never blank. (TC-R200e)
 
@@ -3214,7 +3214,7 @@ As a player reviewing a game in which none of my moves was graded (every move wa
 ### US-R212 A wrong move's reason names what the reply captures or checks before anything else
 *Added in batch 14 (#553), jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13 and jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13. Checker GAP, 15 Nov: "allows Qxg5, a fork" for a queen taking a knight. Amber: flags/amber-553-drill-reply-capture-before-fork.*
 As a player who played a wrong move in the Mistakes drill or on Puzzles, the reason that describes the opponent's reply says what the reply takes, and that it gives check, before it says what else the reply threatens.
-- A reply that takes a knight or more, or trades even, reads "taking your knight, a fork" / "taking your knight with a forking check" / "trading queens, a fork"; a pawn capture keeps its fork wording. (TC-R302)
+- A reply that takes a knight or more, or trades even, reads "taking your knight, a fork" / "taking your knight, a check and a fork" / "trading queens, a fork"; a pawn capture keeps its fork wording. (TC-R302)
 - A reply that gives check with a side-effect clause says "check". (TC-R303)
 - Every capture phrase names the piece really taken, and "check" is said only of a check. (TC-R304)
 - The drill's "lets them ..." line describes a capture, a check, or a capture with check by exactly that, and a quiet reply by "get away" or "guard". (TC-R305)
@@ -3449,6 +3449,20 @@ As a player on Review, I always see where the moves I missed go, also before I h
 - While the ones I fixed wait for their day it says "None due today", and a tap says when the next one comes back. (TC-DR10f)
 - With cards to practise it is as it was: the count, and a tap opens the drill. (TC-DR10d)
 - It never comes and goes, so nothing under it moves. (TC-DR10c)
+### US-R409 On an iPad held sideways and a computer, a review fills the screen and covers nothing
+*Added in batch 18 (#557, builder seats B20 and B7), jobs/review-on-ipad-sideways-and-computer-2026-12-23 (LY40), his answer A on question 285 of Wed 23 Dec 2026 ("yes, the graph and the key moments fill the summary, and the bubble gets its own place"), on the picture the Desk holds for that question. More than half of the summary was empty; on the moves the white bubble covered the other player's name and the three best moves, and the moves stood on the page twice.*
+As a player reading a review on an iPad held sideways or at a computer, I see the whole game at once and nothing hides anything.
+- Under the summary's table stand the game's graph and its key moments: a move, its grade and one short sentence, as many as fit, with the count of all of them. (TC-LY40a, TC-LY40b, TC-LY40c, TC-LY40d)
+- A tap on a key moment, or on the graph, opens that move; a tap on the count opens the list of all of them. (TC-LY40d, TC-LY40e, TC-LY40f)
+- On an iPad held upright the same stands below today's summary. (TC-LY40b, TC-LY40e)
+- On the moves the white bubble has a place of its own under the other player's bar, on every move of the game. It covers neither the bar nor the three best moves, and as I step nothing moves. (TC-LY40g, TC-LY40k)
+- A sentence too long for its place scrolls in it, and shows that it goes on. (TC-LY40h)
+- Its tail is one short point toward the move's square; no line runs beside the board. (TC-LY40i)
+- The moves are written once, in the list. (TC-LY40j)
+- The last row ends 12 over the edge. (TC-LY40l)
+- When I close the bubble it folds to one line with the move, which opens it again. (TC-LY40m)
+- On my phone, held either way, nothing changes: sideways the bubble opens over the three best moves, as I picked. (TC-LY40n)
+
 ### US-R337 The summary of my own game fits my screen, and says what it has to say once
 *Added in batch 18 (#557, builder seat B8), jobs/the-summary-of-his-own-games-fits-as-the-others-do-2026-12-23 (RV69): the final read of batch 18, 23 Dec 2026. When the app knew which side I played, which is every game of my own, the summary drew one box more between the names and the grades: on my phone held sideways the Skills row and its two buttons fell under the screen's foot, and upright I saw four whole grade rows and not the six I had picked. Every test and every picture had read a pasted game, which has no side.*
 As a player opening the review of a game I played, I see the same summary as for any other game, with nothing pushed off the screen, and the coach says in one place what it saw.
@@ -3533,7 +3547,7 @@ As a player who opens Review for the first time, I read what a review shows me a
 - Until my first game is there, three lines stand in the room under the boxes: "See where your games turned, move by move.", "Play the computer, then tap the magnifier when the game ends." and "Or type your Chess.com or Lichess name above." (TC-RV78a)
 - On his phone they fill that room down to the tab bar: nothing scrolls, and no empty band is over 60 points (US-INV-06). (TC-RV78b)
 - They go with the first game and do not come back; a player with games never sees them. (TC-RV78e, TC-RV78f)
-- The boxes say Username and Paste a game, whole. (TC-RV78c)
+- The boxes say Chess.com, Username and Paste a game, whole. (TC-RV78c)
 - The ? names Chess.com and Lichess and says that a PGN is a game's moves written as text. (TC-RV78d)
 ### US-R370 The reason for a slip is true and says what it cost
 *Added in batch 18 (#557, builder seat B4), jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23 (RV81): the second app audit's B1-01, B1-02, B1-05, B1-09 and B1-13 of 23 Dec 2026, read over 31 of his games (1,966 sentences) and each repeated by a second reader. A blunder that lost the queen read "Nothing is lost at once"; one threat sentence in three named the wrong piece or a threat that is simply taken; a Miss never said what was missed; the worst blunders read "A blunder." and nothing more; a capture was set against a better capture with no word on why.*
@@ -3588,6 +3602,17 @@ As a player working through puzzles and my own mistakes, I can believe every sma
 - Kinds of mistakes whose cards wait for their day read "none due today"; "none yet" is for kinds I have no card of. (TC-PZ20l)
 - Online puzzles has the title every screen has; how many I solved stands on the Daily button. (TC-PZ20n)
 - The drill's evaluation bar counts from White's side, as every score in the app does. (TC-PZ20o, TC-PZ20p)
+### US-R365 A wrong move in a puzzle gets its true reason
+*Added in batch 18 (#557, builder seat B4), jobs/a-wrong-move-gets-its-true-reason-2026-12-23 (PZ22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, findings B3-03, B3-04 and B3-10, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. A fair queen trade was told "hangs the queen"; a bishop was said to hang where taking it allows mate; and a move that lets the win go read only "isn't it. Try again" on the first try.*
+As a player who tries a wrong move in a puzzle, I am told the real reason it fails, the first time.
+- An even trade says so: "Qxg3 only trades queens." It says it only where I stand about level after it; where the trade loses, it says that: "allows the rook on d8 to take back, trading rooks: you are losing". A piece given up for less names what I get for it: "gives up the queen for a rook". A move that has won something is not told it lost it. (TC-PZ22b, TC-PZ22c, TC-PZ22j)
+- When the line names a capture, it is one they would make. Where taking my piece lets me mate, or leaves my answer standing, no piece is said to hang. (TC-PZ22d, TC-PZ22j)
+- When the engine names the reply, a piece taken back is a trade or "taking back", never "winning the queen"; a pawn that becomes a queen is called a new queen; a check that also hits a piece names the piece: "allows Qc7+, a check that also hits your rook on d8". (TC-PZ22e)
+- A move that lets the win go says that, with their best reply and how I stand after it: "Bh6 lets the mate go: after O-O you are clearly worse." (TC-PZ22f, TC-PZ22m)
+- The first wrong move already gets a reason. Only a move that is as good as the answer to within half a pawn still reads "isn't it". (TC-PZ22g)
+- The second try says something new and whose piece it is about: "misses their queen on f6". (TC-PZ22h, TC-PZ22n)
+- Tactics, the lessons and the mistakes drill read the same reasons. (TC-PZ22j, TC-PZ22k)
+- The line is one line or two in the white bubble on my phone. (TC-PZ22l)
 ### US-R364 A hint fits the move it is about
 *Added in batch 18 (#557, builder seat B13), jobs/puzzle-hints-fit-the-move-they-are-about-2026-12-23 (PZ21), from the second app audit of 23 Dec 2026 (B3-01, 02, 06, 07, 08, 09, 12 and 13): the hint named the first thing the app met on the board, whatever the answer did. The sentence he agreed to on question 267, "Good. Now finish it: look for the next forcing move.", stood 119 times of 120 before a move that is not forcing; those moves are called what they are since PZ20.*
 As a player who asks for a hint, in Puzzles, in my mistakes, on a famous game or in a game of my own, what I read helps me to the move I am looking for.
@@ -3618,7 +3643,7 @@ As a player with a coach, I am offered the lesson that comes next for me, and th
 - With every line of all five lessons played clean the level is complete, and not before. (TC-HM22f, TC-HM22i)
 - When I let the app choose my lessons I get five sound openings, not gambits. (TC-HM22d, TC-HM22j)
 - When my three free looks are used, the app says what is locked, and that Coach mode in New game and my reviews stay free. (TC-HM22k)
-- New game says in one line what Coach mode does, where the phone has the room for it; everything stays on the screen. (TC-HM22l, TC-HM22m)
+- New game says in one line what Coach mode does, where the phone has the room for it, in line with the clock's line under it; everything stays on the screen. (TC-HM22l, TC-HM22m)
 ### US-R315 In the mistakes drill the kinds are easy to tap, and the empty ones are out of the way
 *Added in batch 18 (#557, builder seat B8), jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23 (DR9): Kunal's answer A on question 272, 23 Dec 2026, "44 tall, empties folded", from the app audit's A4-06. On his phone the kinds over the board were 31 points tall, and the eight he had no card of stood in the row as chips that did nothing, 878 points long on a screen of 375.*
 As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
@@ -4308,7 +4333,7 @@ As somebody new to chess, I understand every word I meet, and a thing I have lea
 - Whose number it is stands beside it: under a puzzle's count "level 600", and after a game against the computer "Pip is now 450, a little easier", "a little harder" after my win, "Draw: Pip stays at 500". (TC-HM21a, TC-HM21f, TC-HM21l)
 - A screen is titled with the words on the button that opened it: Practice your mistakes, Pass & Play, Train your openings; my online games are Your online games, and games are added, by whatever way. (TC-HM21a, TC-HM21c)
 - A lesson speaks of clean runs: played with no hints and no wrong moves. Ten of them make it Mastered. It says before I start that a try with a hint does not count, and at the end why one did not and what to do. The rule is the one of 11 November 2026: another lesson in between lets the same lesson count again the same day. (TC-HM21a, TC-HM21c, TC-R191a-e)
-- The coach's plan has levels, and its button says Practice. (TC-HM21a, TC-HM21c, TC-HM21i)
+- The coach's plan has levels, and its button says Practice; no word of a lesson's name is broken beside it. (TC-HM21a, TC-HM21c, TC-HM21i)
 - A drawn game says what happened: too few pieces left to checkmate, nobody can checkmate any more, the same position three times, 50 moves with no capture or pawn move. (TC-HM21a, TC-PL-066, TC-PL-067)
 - A message is true and says what to do next. (TC-HM21a, TC-R222a-l)
 - None of the old words is painted on a screen I meet, nothing is cut, and a wording that stands on one line is on one line, at my phone's size, at 320 by 568 and sideways. (TC-HM21d, TC-HM21e, TC-HM21g)
