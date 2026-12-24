@@ -9,7 +9,11 @@
 // developer tools (#550, his "Only you"), set by hand in the Firebase console, which no client can write (firestore.rules; rules-test 'users: a client can never set or
 // change dev').
 //
-// FOUR HALVES, CT_G569_ONLY=server,page,app,look picks some (default all):
+// FIVE HALVES, CT_G569_ONLY=reader,server,page,app,look picks some (default all):
+//  reader (plain Node): the one reader of this file that takes a number out of a line of the app's, tried on lines it must take and lines it must refuse.
+//    TC-SC4h  the why bubble's move line ends in its count, 'ply/plies' (1. e4 ... 1/33). The reader takes that last word whole and asks for one half-move
+//             exactly: a sheet that stayed on move 11, 21 or 31 is not on the first move, 110/120 is not the tenth, a count that is not the last word, a count
+//             past its own total and a line with no count are refused. (It was /1\/\d+/ at first, which 11/33 satisfies: B17's finding, 24 Dec.)
 //  server (plain Node, no browser, no network, no key): functions/index.js loaded with stand-ins for firebase-functions and firebase-admin (gate 126's route: onCall
 //         hands back its handler) and for fetch. The stand-in database holds eight accounts; every read, every write of a daily count and every outbound call is recorded.
 //    TC-SC4a  every account that is not the owner (a player's document without the mark, no document at all, dev "true" as text, dev 1, dev false, dev an object, and a
@@ -40,7 +44,7 @@
 const fs=require('fs'),path=require('path'),Module=require('module');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..');
 const SRC=process.env.CT_FN_SRC||path.join(ROOT,'functions','index.js'),PAGE=process.env.CT_PRIVACY||path.join(ROOT,'privacy.html');
-const ONLY=(process.env.CT_G569_ONLY||'server,page,app,look').split(',');
+const ONLY=(process.env.CT_G569_ONLY||'reader,server,page,app,look').split(',');
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 
 // ════════ the server half ════════
@@ -115,6 +119,23 @@ function page(){
   L.say(old.length===0&&yours.length>=1,'TC-SC4c it no longer sends a player\'s photo or question to Gemini (the old sentences left: '+old.length+'), and says in one sentence that no photo and no question of the reader\'s goes there ('+JSON.stringify((yours[0]||'NOT SAID').slice(0,170))+')',{old,yours});
 }
 
+// ════════ the reader of the bubble's count ════════
+// The why bubble's move line is the move, its grade and then its count, each a word of its own: '5… dxe5 ★ Best 10/33' (chess.jsx, rev-move-line; the count is
+// {ply}/{review.plies.length}). COUNT takes the LAST word whole, as ply/plies, and AT asks for one half-move exactly. Nothing may stand before the 1 of '1/33' but
+// the space that ends the word before it: 11/33 is move 11.
+const COUNT=line=>{const m=/(?:^|\s)([1-9]\d*)\/([1-9]\d*)$/.exec(norm(line));return m?{at:+m[1],of:+m[2]}:null;};
+const AT=(line,n)=>{const c=COUNT(line);return !!c&&c.at===n&&c.of>=n;};
+const READS=[   // the line as the bubble writes it, the half-move asked for, and whether the reader must take it
+  ['1. e4 \u2261 Book 1/33',1,true],['1/33',1,true],['1. e4 \u2261 Book 1/1',1,true],['5\u2026 dxe5 \u2605 Best 10/33',10,true],['5\u2026 dxe5 \u2605 10/33',10,true],
+  ['6. Bc4 \u2605 Best 11/33',1,false],['11. Bxb5+ \u2605 Best 21/33',1,false],['16. Qb8+ \u2605 Best 31/33',1,false],['5\u2026 dxe5 \u2605 Best 10/33',1,false],['51. Kg2 \u2605 Best 101/120',1,false],
+  ['55\u2026 Kg7 \u2605 Best 110/120',10,false],['50\u2026 Kg7 \u2605 Best 100/120',10,false],['1. e4 \u2261 Book 1/33 and more',1,false],['1. e4 \u2261 Book',1,false],['',1,false],
+  ['1. e4 \u2261 Book1/33',1,false],['1. e4 \u2261 Book 2/1',2,false],['1. e4 \u2261 Book 1/0',1,false]];
+function reader(){
+  const take=READS.filter(r=>r[2]===true),refuse=READS.filter(r=>r[2]===false),eleven=refuse.filter(r=>r[1]===1&&COUNT(r[0])&&COUNT(r[0]).at===11);
+  L.say(take.length>=4&&refuse.length>=10&&eleven.length>=1,'TC-SC4h DENOMINATOR the reader of the bubble\'s count is tried on '+take.length+' lines it must take and '+refuse.length+' it must refuse, '+eleven.length+' of them a sheet that stayed on move 11',{take:take.length,refuse:refuse.length,eleven:eleven.map(r=>r[0])});
+  for(const [line,n,want] of READS)L.say(AT(line,n)===want,'TC-SC4h the count\'s reader '+(want?'takes':'refuses')+' '+JSON.stringify(line)+' as half-move '+n+' (it reads '+JSON.stringify(COUNT(line))+')',{line,n,want,read:COUNT(line)});
+}
+
 // ════════ the app ════════
 // the account the page meets: null is signed out (the page's own bridge, nobody signed in); otherwise a stand-in cloud signed in as `uid` whose own document is `doc`
 // (what CTCloud.load answers - the app reads the mark from it and from nothing else). scanBoard is the bridge's own line (it hands on to _scanBoard, which
@@ -155,7 +176,7 @@ const BUBBLE=()=>{const r1=v=>Math.round(v*10)/10,norm=s=>(s||'').replace(/\s+/g
   const line=s.querySelector('[data-ct="rev-move-line"]');const btns=[...s.querySelectorAll('button')].filter(e=>e.getAttribute('data-ct')!=='rev-grade-close'&&e.getAttribute('data-ct')!=='rev-why-graph').map(e=>({ct:e.getAttribute('data-ct')||'',x:norm(e.innerText),h:r1(e.getBoundingClientRect().height)}));
   const hollow=[...s.querySelectorAll('div')].filter(e=>{if(e.closest('[aria-hidden="true"]')||e.hasAttribute('data-ct')||e.children.length||e.textContent.trim())return false;const c=getComputedStyle(e);return c.display==='flex'&&parseFloat(c.marginTop)>=5;}).length;
   const a=s.querySelector('[data-ct="rev-ask-open"]');
-  return {up:getComputedStyle(s).visibility!=='hidden'&&q.height>20,move:line?norm(line.innerText):'',ask:!!a,askH:a?r1(a.getBoundingClientRect().height):0,askWords:/Ask why/.test(norm(s.innerText)),btns,hollow,h:r1(q.height),pageAsk:/Ask why/.test(norm(document.body.innerText)),sheet:!!document.querySelector('[data-ct="ask-sheet"]')};};
+  return {up:getComputedStyle(s).visibility!=='hidden'&&q.height>20,move:line?[...line.children].map(e=>norm(e.innerText||e.textContent)).filter(Boolean).join(' '):'',ask:!!a,askH:a?r1(a.getBoundingClientRect().height):0,askWords:/Ask why/.test(norm(s.innerText)),btns,hollow,h:r1(q.height),pageAsk:/Ask why/.test(norm(document.body.innerText)),sheet:!!document.querySelector('[data-ct="ask-sheet"]')};};
 async function app(){
   const P=require('../drive/play'),RV=require('../drive/review'),S=require('../drive/scan');RV.shareAnalysis();
   const geo='kunal761';
@@ -181,7 +202,8 @@ async function app(){
     // ── Review: the why bubble at the tenth half-move of the Opera game (gate 348's place) and at the first move, a book move with no button of its own ──
     let b10=null,b1=null,thrown='';
     try{await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);await b.settle(300);b10=await b.page.evaluate(BUBBLE);await RV.goPly(b,1);await RV.gradeSheet(b,true);await b.settle(300);b1=await b.page.evaluate(BUBBLE);}catch(e){thrown=String(e.message).split('\n')[0].slice(0,160);}
-    L.say(!!b10&&b10.up&&/10\/\d+/.test(b10.move)&&!!b1&&b1.up&&/1\/\d+/.test(b1.move)&&!/10\/\d+/.test(b1.move),T+'DENOMINATOR Review\'s why bubble is up at the tenth half-move ('+(b10&&b10.move)+') and at the first move ('+(b1&&b1.move)+')'+(thrown?' - THREW '+thrown:''),{b10,b1});
+    const c10=COUNT(b10&&b10.move),c1=COUNT(b1&&b1.move);   // each count read whole (TC-SC4h): the tenth half-move and the first of the same game
+    L.say(!!b10&&b10.up&&AT(b10.move,10)&&!!b1&&b1.up&&AT(b1.move,1)&&c1.of===c10.of,T+'DENOMINATOR Review\'s why bubble is up at the tenth half-move ('+(b10&&b10.move)+') and at the first move ('+(b1&&b1.move)+'), each read from the whole count that ends its line'+(thrown?' - THREW '+thrown:''),{b10,b1,c10,c1});
     if(k!=='owner'){
       L.say(!!b10&&!!b1&&!b10.ask&&!b1.ask&&!b10.askWords&&!b1.askWords&&!b10.pageAsk&&!b1.pageAsk,T+'the bubble has no Ask why, at either move, and nothing on the screen says it (the tenth half-move: its buttons '+JSON.stringify(b10&&b10.btns.map(x=>x.x))+'; the first move: '+JSON.stringify(b1&&b1.btns.map(x=>x.x))+')',{b10:b10&&b10.btns,b1:b1&&b1.btns});
       L.say(!!b10&&!!b1&&b10.hollow===0&&b1.hollow===0&&b10.btns.length<=1&&b1.btns.length<=1,T+'and no empty row is left where it stood: the bubble holds the move\'s own button or none (rows that hold nothing: '+(b10&&b10.hollow)+' at the tenth half-move, '+(b1&&b1.hollow)+' at the first move; the bubble is '+(b10&&b10.h)+' and '+(b1&&b1.h)+' tall)',{b10,b1});
@@ -230,6 +252,7 @@ async function look(){
   }
 }
 L.run(async()=>{
+  if(ONLY.includes('reader'))reader();
   if(ONLY.includes('server'))await server();
   if(ONLY.includes('page'))page();
   if(ONLY.includes('app'))await app();
