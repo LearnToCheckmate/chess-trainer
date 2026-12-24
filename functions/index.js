@@ -168,6 +168,30 @@ const {onCall, HttpsError} = require("firebase-functions/v2/https");
 
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 
+// ---- Gemini serves the owner's account only (batch 18 SC4, jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and
+// 292 A of 23 Dec 2026). Google's terms do not allow Gemini in an app that people under 18 are likely to use. So the two functions that
+// call Gemini, scanBoard and askWhy, answer for THE OWNER'S ACCOUNT and refuse every other account in one plain sentence - first of all,
+// before the request is read, before the daily count is touched and before any call to Gemini.
+// WHICH ACCOUNT THAT IS: the one whose own document users/{uid} carries dev exactly true. That mark already gives this one account the
+// developer tools in the app (#550, his "Only you"); it is set by hand in the Firebase console, and firestore.rules refuses every client
+// write that creates or changes it, so no player can give it to themself. No document, any other value (a text "true", a 1), or a read
+// that fails is NOT the owner. No uid, name or email is written here or anywhere in the repository.
+// The app does not draw the two scan buttons or Ask why for anybody else (chess.jsx scanOn, askOn), so a player never meets these
+// sentences; they answer a call sent past the screen. Gate 569.
+const OWNER_ONLY = {
+  scan: "Reading a board from a photo is not available on this account.",
+  ask: "Ask why is not available on this account.",
+};
+async function isOwner(uid) {
+  try {
+    const d = await admin.firestore().collection("users").doc(uid).get();
+    return !!(d && d.exists === true && (d.data() || {}).dev === true);
+  } catch (e) {
+    logger.error("owner check failed", e);
+    return false;
+  }
+}
+
 // #551 batch 12 (jobs/the-board-scan-asks-for-gemini-3-8-flash-2026-11-17): Google answered 404 NOT_FOUND for gemini-2.5-flash on
 // 16 and 17 Nov 2026 ("no longer available to new users. Please update your code to use models/gemini-3.8-flash"), and Kunal
 // deployed a hotfix by hand at about 6:30pm EST Tue 17 Nov 2026. This file now matches it in its four places: the model, no
@@ -225,6 +249,10 @@ exports.scanBoard = onCall(
     // changing that line too.
     if (!req.auth || !req.auth.uid) {
       throw new HttpsError("unauthenticated", "unauthenticated");
+    }
+    // batch 18 SC4: the owner's account only, before anything is read, counted or sent (see isOwner above)
+    if (!(await isOwner(req.auth.uid))) {
+      throw new HttpsError("permission-denied", OWNER_ONLY.scan);
     }
     // #550 SEC-12: one signed-in account may make at most SCAN_PER_DAY scans a day (each is a paid Gemini call). The client reads every
     // photo twice (as shot and turned 180 degrees), so one photo is two calls. App Check is NOT enforced here yet: the client does not
@@ -328,7 +356,9 @@ exports.scanBoard = onCall(
 
 // ---- Ask why (#555 B2, jobs/review-ask-why-opens-a-sheet-with-a-question-box-and-this-games-questions-2026-12-01) ----
 // Review's Ask why sheet sends one question about the move on the board, with the game and this game's earlier questions and answers;
-// the model answers in plain words. NOT DEPLOYED BY ANY BUILD RUN: Kunal deploys it (firebase deploy --only functions:askWhy). It uses
+// the model answers in plain words. NOT DEPLOYED BY ANY BUILD RUN, AND SINCE batch 18 SC4 NOT TO BE DEPLOYED AS IT STANDS: his answer 292 A
+// (23 Dec 2026) moves Ask why to Claude for players who say they are 18 or older (job SC7), and until that is built and deployed nothing
+// for Ask why goes into his deploy steps. As written here it still asks Gemini, for the owner's account only (isOwner above). It uses
 // the GEMINI_API_KEY secret scanBoard already holds, so no new secret is needed; a signed-in account may ask ASK_PER_DAY questions a day
 // (the same _limits counter scanBoard uses, under its own key). The request is checked and the prompt built in ./askwhy.js, which the
 // app's gate requires in plain Node.
@@ -340,6 +370,10 @@ exports.askWhy = onCall(
   async (req) => {
     if (!req.auth || !req.auth.uid) {
       throw new HttpsError("unauthenticated", "unauthenticated");
+    }
+    // batch 18 SC4: the owner's account only, before anything is read, counted or sent (see isOwner above)
+    if (!(await isOwner(req.auth.uid))) {
+      throw new HttpsError("permission-denied", OWNER_ONLY.ask);
     }
     const a = ASK.cleanAsk(req.data);
     if (a.err) throw new HttpsError("invalid-argument", a.err);
