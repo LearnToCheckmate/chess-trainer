@@ -496,7 +496,7 @@
      "q": "App activity: Other user-generated content",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "Notes on coach games and names of tournaments. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
+     "detail": "Notes on coach games, games pasted into Review, and names of tournaments. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other user-generated content"
      ],
@@ -508,7 +508,8 @@
       "sync-coachgames",
       "to-what",
       "ai-yours",
-      "ask-shut"
+      "ask-shut",
+      "sync-pasted"
      ],
      "said": [
       "ai"
@@ -1127,7 +1128,7 @@
      "q": "User Content: Other User Content",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "Names of tournaments and notes on coach games. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
+     "detail": "Names of tournaments, notes on coach games, and games pasted into Review. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other User Content"
      ],
@@ -1139,7 +1140,8 @@
       "to-what",
       "sync-coachgames",
       "ai-yours",
-      "ask-shut"
+      "ask-shut",
+      "sync-pasted"
      ],
      "said": [
       "ai"
