@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index baaf9238..0aac94fb 100644
+index f07c5ba..7d9d319 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11461,5 +11461,5 @@ function AppMain(){
-     /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
-        the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
--    let t=null;const go=()=>{t=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{const p=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
-+    let t=null;const go=()=>{t=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{const p=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,elo:cpuElo,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
-     return ()=>clearTimeout(t);
-   },[theme,skin,cloudUser]);
+@@ -12232,3 +12232,3 @@ function AppMain(){
+         }else{cloudTopRef.current=u.uid;
+-          const _p0=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs(),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
++          const _p0=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,elo:cpuElo,hintprefs:readHintPrefs(),pz:pzForSyncRef.current()});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
+         }

@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 3b5e653..378d8b4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1210,3 +1210,3 @@ function pasteLoad(){try{const a=JSON.parse(localStorage.getItem(PASTE_K)||'[]')
+@@ -1359,3 +1359,3 @@ function pasteLoad(){try{const a=JSON.parse(localStorage.getItem(PASTE_K)||'[]')
  /* a phone whose storage is full of kept reviews refuses the write: the oldest of those give way (storePut) */
--function pasteSave(rows){const a=rows.slice(0,PASTE_MAX);try{storePut((k,v)=>localStorage.setItem(k,v),PASTE_K,JSON.stringify(a));}catch(e){}return a;}
-+function pasteSave(rows){const a=rows.slice(0,PASTE_MAX);try{}catch(e){}return a;}
+-function pasteSave(rows){const a=pasteCap(rows).keep;/* RV79: the pasted ones and the ones played here, each to its own number */try{storePut((k,v)=>localStorage.setItem(k,v),PASTE_K,JSON.stringify(a));}catch(e){}return a;}
++function pasteSave(rows){const a=pasteCap(rows).keep;/* RV79: the pasted ones and the ones played here, each to its own number */try{}catch(e){}return a;}
  /* the row of a game just pasted: res is loadSANs' reading of it, fen its set-up position ('' for an ordinary game), cut is pgnCut's */

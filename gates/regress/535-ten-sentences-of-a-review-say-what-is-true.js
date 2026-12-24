@@ -7,7 +7,7 @@
 // positions, each found by playing the app's own functions over his games or a made position. This asks for the whole sentence, the true one, at each.
 //   a  the take promises Practice your mistakes only what was kept there (RW5)
 //   b  a swap at the last move of a game in progress is a swap: 4...Qxd4 trades queens, 4.Bxc6 a bishop for a knight (RW7); a capture nobody can answer is still a win
-//   c  the Brilliant card of a Black player says the score as its bar does, White's side (RW8), an old card too, and Show move's words
+//   c  the Brilliant card of a Black player says how he stands from his own side and carries no number that could differ from its bar (RW8; no number at all since batch 18 BR15), an old card too, and Show move's words
 //   d  a Great move whose second choice still wins is 'The best move by far.' (RW10)
 //   e  the part of the game is counted from a set-up position's own move, and by its men where the count cannot say it (RW11)
 //   f  the drill lays a pawn won en passant to that capture, and a knight for a pawn is not two pawns (RW13)
@@ -50,11 +50,13 @@ function unit(){
     eq('b','4.Bxc6, the last move played',say({positions:B.positions.slice(0,8),plies:B.plies.slice(0,7)},6,'Good',{last:1,...b}),'White’s good move. It trades a bishop for a knight.');
     const N=play(['e4','e5','Nf3','Nc6','d4','exd4','Nxd4','Qf6','Nxc6']);
     eq('b','5.Nxc6, the last move played, the queen to take back',say(N,8,'Good',{last:1,pre:['d4c6','f6c6','b1c3'],post:['f6c6','b1c3','f8b4']}),'White’s good move. It trades knights.');}
-  // c: the Brilliant card's score
+  // c: the Brilliant card's score. RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23): the card says no number any more, so it cannot
+  // say +3.1 where its bar says -3.1 (RW8). What is left of c is the side the words are said from: a Black player whose bar reads -3.1 is winning, and the same bar on a White
+  // player's card says he stays in the game. The three lines pinned "still read -3.1", "+3.1 for you" and Show move's "still reads -3.1".
   {const g={gT:'n',gSq:'f3',capT:'p',arm:'land',given:2};
-    eq('c','the card of a Black player whose bar reads -3.1',E.brilCardWhy({gate:g,motifs:[],evalAfter:-3.1},'b'),'You gave up the knight for a pawn and the position still read -3.1. Hard to see, and it holds.');
-    eq('c','a White player\'s card is as it was',E.brilCardWhy({gate:g,motifs:[],evalAfter:3.1},'w'),'You gave up the knight for a pawn and the position still read +3.1 for you. Hard to see, and it holds.');
-    eq('c','Show move\'s words on the Black card',E.brilShowTxt({explain:E.brilCardWhy({gate:g,motifs:[],evalAfter:-3.1},'b')},null,'Nxf3+'),'Nxf3+. You give up the knight for a pawn and the position still reads -3.1. Hard to see, and it holds.');}
+    eq('c','the card of a Black player whose bar reads -3.1',E.brilCardWhy({gate:g,motifs:[],evalAfter:-3.1},'b'),'You gave up the knight for a pawn, and you are winning.');
+    eq('c','a White player\'s card at +3.1 says the same, and at -3.1 the other thing',E.brilCardWhy({gate:g,motifs:[],evalAfter:3.1},'w')+' / '+E.brilCardWhy({gate:g,motifs:[],evalAfter:-3.1},'w'),'You gave up the knight for a pawn, and you are winning. / You gave up the knight for a pawn, and you stay in the game.');
+    eq('c','Show move\'s words on the Black card',E.brilShowTxt({explain:E.brilCardWhy({gate:g,motifs:[],evalAfter:-3.1},'b')},null,'Nxf3+'),'Nxf3+. You give up the knight for a pawn, and you are winning.');}
   // d: Great, by the second choice's score. 19...Nxd3 and 15.Bxh6 of his games: 6.1 against 3.5, 6.6 against 3.9
   {const G=play(['e4','e5','Nf3','Nc6','Bc4','Nd4','Nxe5']);const a=(alt)=>({altEv:alt,evalAfter:-6.1,evalBefore:-6.1,altSan:'d6',altDrop:260});const head=(uc,alt)=>(/^[^.]*\./.exec(say(G,5,'Great',{uc,a:a(alt)}))||[''])[0];
     eq('d','Black 6.1 ahead, the second choice 3.5 ahead',head(null,-3.5),'The best move by far.');
@@ -125,7 +127,9 @@ async function card(){
   const b=await L.launch({geo:'kunal761',name:'g535-card',store:{ct_mybrilliancies:[c],ct_bril_reset_v1:'1',ct_pool:'3'}});
   try{await b.open();await b.tile('Review');await b.settle(900);await b.page.locator('[data-ct="bril-tile"]').click({timeout:4000});await b.settle(700);const go=b.page.locator('[data-ct="bril-lib-go"]');if(await go.count())await go.click({timeout:3000});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1200);
     await b.page.locator('[aria-label="Show move"]').first().click({timeout:3000});await b.settle(700);const x=await Z.said(b);
-    L.say(!!x&&x.t.indexOf(san+'. You give up the knight for a pawn and the position still reads -3.1. Hard to see, and it holds.')>=0,T+'Show move says "'+(x&&x.t)+'"',x&&x.t);
+    /* RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23), NOT RUN ON A BUNDLE YET: the card kept before ('+3.1 for you') loses its number as
+       the list is read, so Show move says what was given and no number, where it said 'still reads -3.1'. */
+    L.say(!!x&&x.t.indexOf(san+'. You give up the knight for a pawn.')>=0&&!/still read|3\.1|Hard to see/.test(x.t),T+'Show move says "'+(x&&x.t)+'"',x&&x.t);
   }catch(e){L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice(0,200));}
   L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();
 }

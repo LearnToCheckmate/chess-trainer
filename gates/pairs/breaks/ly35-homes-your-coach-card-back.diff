@@ -1,0 +1,24 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2aa9717..b2c7606 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17296,4 +17296,5 @@ function AppMain(){
+               </button>);})}
+           </div>);
++            const _coach=(<div style={{marginTop:16,width:'100%',display:'flex',alignItems:'center',gap:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'12px 13px'}}><div style={{flex:1,minWidth:0}}><div style={{color:'var(--ac2)',fontWeight:800,textTransform:'uppercase'}}>Your coach</div><div>Import one of your games and I'll show you exactly where it turned.</div></div></div>);
+             if(hSide)return(   /* #555 B2: his sideways Home (question 132, pick A) - see hSide */
+               <div data-ct="home-side" style={{width:'100%',display:'flex',flexDirection:'column',gap:7}}>
+@@ -17302,5 +17303,5 @@ function AppMain(){
+                 <div data-ct="home-side-cards" style={{display:'flex',gap:10,width:'100%',paddingRight:_keptRow?0:_sideTop /* PL10: under the game's row the cards are clear of the corner buttons */,alignItems:'stretch'}}>{_today&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_today}</div>}{_newhere&&!(kept&&hShort) /* PL10: nor beside the streak card there when a game is in progress - its row takes the room */&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_newhere}</div>}</div>
+                 {_coachline&&!_noCoach&&<div data-ct="home-side-coach" style={{width:'100%'}}>{_coachline}</div>}
+-                {_tiles}
++                {_tiles}{_coach}
+               </div>);
+             if(hLand)return(
+@@ -17309,5 +17310,5 @@ function AppMain(){
+                 <div style={{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:14}}>{_newhere}{_tiles}</div>
+               </div>);
+-            return(<>{_keptRow}{_today}{kept&&homePh.noNew?null:_newhere}{_tiles}{_noCoach?null:_coachline}</>);
++            return(<>{_keptRow}{_today}{kept&&homePh.noNew?null:_newhere}{_tiles}{_noCoach?null:_coachline}{_coach}</>);
+           })()}
+           <div style={{marginTop:hSide?6:_hcF?12:18,width:'100%',display:'flex',flexDirection:'column',gap:10,alignItems:'center'}}>

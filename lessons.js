@@ -4,7 +4,7 @@ const OPENINGS=[
   { name:"Italian Game", video:{ id:"qUews8fEGkc", title:"Italian Game Crash Course", author:"Remote Chess Academy", length:"20 min" }, eco:"C50", side:"w", cat:"1. e4: King's Pawn",
     line:["e4","e5","Nf3","Nc6","Bc4","Bc5","c3","Nf6","d3","d6"],
     idea:"Develop quickly, point the bishop at f7, and build a strong center with c3 and d3. One of the best first openings to learn.",
-    notes:["King's pawn. The most popular and best first move.","Black mirrors: the Open Game.","Develop the knight and hit e5.","Defend e5 and develop.","The Italian bishop, aimed at f7. Black's softest square.","Black copies, eyeing f2: the Giuoco Piano.","Prepare d4 for a big center, and give the bishop a retreat.","Develop and hit e4.","Solidly defend e4 (the modern, safe way; the old d4 is sharper).","Black mirrors. Both sides developed and ready to castle: a calm, rich position, ideal for learning plans."],
+    notes:["King's pawn. The most popular and best first move.","Black mirrors: the Open Game.","Develop the knight and hit e5.","Defend e5 and develop.","The Italian bishop, aimed at f7. Black's softest square.","Black copies, eyeing f2: the Giuoco Piano.","Prepare d4 for a big center, and give the bishop a retreat.","Develop and hit e4.","Solidly defend e4 (the modern, safe way; the old d4 is sharper).","Black mirrors. Both sides are ready to castle: a calm, rich position, ideal for learning plans."],
     plans:"A slow-burn strategic game. Castle, then prepare the d4 break (Re1, Nbd2, Bb3 first). Reroute the b1-knight via d2-f1-g3 toward the kingside. Healthy and roughly equal, a perfect opening to grow on.",
     arrows:{ 5:[["c4","f7"]] },
     vars:[
@@ -111,7 +111,7 @@ const OPENINGS=[
       { name:"Advance (3.e5)", line:["e4","e6","d4","d5","e5","c5","c3","Nc6","Nf3","Qb6"],
         idea:"White grabs space with e5; Black chips at the base of the chain with …c5 and …Qb6.",
         notes:["King's pawn.","The French.","Big center.","Strike e4.","The Advance: grab space and lock the center.","Hit the base of the chain (d4).","Prop up d4.","Pile onto d4.","Defend d4 and develop.","A third hit on d4, also eyeing b2. Black pressures the chain's base while White holds the space."],
-        plans:"Attack d4 relentlessly (…c5, …Nc6, …Qb6, …cxd4) and aim for the …f6 break to crack the chain. Develop the light bishop before …e6 boxes it in. White has space; you have a clear target on d4.",
+        plans:"Attack d4 relentlessly (…c5, …Nc6, …Qb6, …cxd4) and aim for the …f6 break to crack the chain. Bring the light bishop to d7 and trade it on b5. White has space; you have a clear target on d4.",
         arrows:{ 6:[["c5","d4"]], 10:[["b6","d4"]] } },
       { name:"Exchange (3.exd5)", line:["e4","e6","d4","d5","exd5","exd5","Nf3","Nf6","Bd3","Bd6"],
         idea:"Symmetrical and solid. Easy to play and very safe.",
@@ -120,7 +120,7 @@ const OPENINGS=[
         arrows:{ 5:[["e4","d5"]] } },
       { name:"Winawer (3.Nc3 Bb4)", line:["e4","e6","d4","d5","Nc3","Bb4","e5","c5"],
         idea:"Black pins the knight and plays sharply against White's center, the most combative French.",
-        notes:["King's pawn.","The French.","Center.","Strike e4.","Defend e4.","The Winawer! Pin the c3-knight, hitting e4 a different way, the sharpest French.","White advances; Black will provoke …Bxc3, doubling White's pawns.","Strike the chain at once. Hyper-sharp: Black trades the dark bishop for dark-square play and a queenside attack. Double-edged and theory-heavy."],
+        notes:["King's pawn.","The French.","Center.","Strike e4.","Defend e4.","The Winawer! Pin the c3-knight, hitting e4 a different way, the sharpest French.","White advances; Black will play …Bxc3, doubling White's pawns.","Strike the chain at once. Hyper-sharp: Black trades the dark bishop for dark-square play and a queenside attack. Double-edged and theory-heavy."],
         plans:"A fight of imbalances: trade the dark bishop for the c3-knight (doubling White's pawns) and attack the queenside and dark squares, while White uses the bishop pair and kingside space. Sharp, concrete, and very rewarding.",
         arrows:{ 6:[["b4","c3"]], 8:[["c5","d4"]] } },
     ] },
@@ -177,7 +177,7 @@ const OPENINGS=[
     line:["d4","d5","Bf4","Nf6","e3","e6","Nf3","Bd6"],
     idea:"A reliable system you can play against almost anything: the same easy setup every game. Excellent for busy players.",
     notes:["The queen's pawn.","Black mirrors.","The London! Develop the bishop OUTSIDE the chain before e3, the whole point of the system.","Develop.","Support d4 and open the f1-bishop.","Develop solidly.","Develop.","Black offers to trade the good bishop. The London is a SYSTEM: the same easy setup (Bf4, e3, Nf3, Bd3, c3, Nbd2, O-O) every game. Low theory, solid positions, perfect for busy players."],
-    plans:"Play almost on autopilot: Bf4, e3, Bd3, c3, Nbd2, O-O, then look for e4 or a kingside attack (Ne5, Qf3, Rf-e1). Trade off Black's good bishop when you can, keep the structure solid, and outplay opponents in the middlegame. Reliable and stress-free.",
+    plans:"Play almost on autopilot: Bf4, e3, Bd3, c3, Nbd2, O-O, then look for e4 or a kingside attack (Ne5, Qf3, Rfe1). Trade off Black's good bishop when you can, keep the structure solid, and outplay opponents in the middlegame. Reliable and stress-free.",
     arrows:{ 3:[["f4","c7"]] },
     vars:[
       { name:"vs Fianchetto setup", line:["d4","Nf6","Bf4","g6","Nc3","d5","e3","Bg7","Be2","O-O"],
@@ -364,7 +364,7 @@ const OPENINGS=[
   { name:"Budapest Gambit: Kieninger Trap", video:{ id:"vSnN50aP3p4", title:"Budapest Gambit: Crush 1.d4", author:"Remote Chess Academy", length:"lesson" }, eco:"A52", side:"b", cat:"⚔️ Gambits as Black",
     line:["d4","Nf6","c4","e5","dxe5","Ng4","Bf4","Nc6","Nf3","Bb4+","Nbd2","Qe7","a3","Ngxe5","axb4","Nd3#"],
     idea:"A gorgeous smothered mate from the Budapest Gambit. Black gambits the e-pawn (2…e5), and if White greedily grabs the b4-bishop with axb4??, Black's knight lands on d3. Smothered mate in the middle of the board.",
-    notes:["Queen's pawn.","Develop and fight for e4.","White grabs the center.","The Budapest Gambit! Black throws in the e-pawn to rip lines open fast.","White accepts.","The knight chases after the e5-pawn (the 'rocket').","Defending the extra pawn.","Pile onto e5.","Defend e5 again.","Check, dragging a defender to an awkward square.","White blocks with the queen's knight.","A third attacker hits e5 (the trap is loading).","White kicks the b4-bishop, expecting the bishop pair.","Ignore it! The knight grabs e5 and uncovers a threat to d3.","White greedily takes the bishop. Straight into the trap. (Nxe5 had to be tried.)","Checkmate! The d3-knight smothers the king: it can't move and nothing can capture the knight. The Kieninger Trap."],
+    notes:["Queen's pawn.","Develop and fight for e4.","White grabs the center.","The Budapest Gambit! Black throws in the e-pawn to rip lines open fast.","White accepts.","The knight chases after the e5-pawn (the 'rocket').","Defending the extra pawn.","Pile onto e5.","Defend e5 again.","Check, dragging a defender to an awkward square.","White blocks with the queen's knight.","A third attacker hits e5 (the trap is loading).","White kicks the b4-bishop, expecting the bishop pair.","Ignore it! The knight grabs e5 and uncovers a threat to d3.","White greedily takes the bishop. Straight into the trap. (Nxe5 had to be tried.)","Checkmate! The king is smothered and the e2-pawn is pinned by the queen, so it can't take. The Kieninger Trap."],
     plans:"A famous trap, but the Budapest is a perfectly respectable gambit even when White avoids it. You get active, easy piece play for the pawn. Develop fast and keep an eye on the …Nd3 and …Bb4+ motifs.",
     arrows:{ 6:[["g4","e5"]], 10:[["b4","e1"]], 14:[["g4","e5"]], 16:[["e5","d3"]] } },
   { name:"Albin Counter-Gambit: Lasker Trap", eco:"D08", side:"b", cat:"⚔️ Gambits as Black",
@@ -375,9 +375,9 @@ const OPENINGS=[
     arrows:{ 6:[["d4","e3"]], 8:[["b4","e1"]], 12:[["f2","e1"]], 14:[["f2","g1"]], 16:[["g4","d1"]], 18:[["g4","d1"]] } },
   { name:"Halloween Gambit", eco:"C47", side:"w", cat:"⚔️ Gambits as White",
     line:["e4","e5","Nf3","Nc6","Nc3","Nf6","Nxe5","Nxe5","d4","Ng6","e5","Ng8","Bc4"],
-    idea:"Aarav's favorite gambit! Out of the Four Knights, sacrifice a whole knight on e5 for two pawns and a big center, then bully Black's knights home with d4-e5. A shock weapon with a roaring initiative, though with accurate defense Black is objectively better.",
+    idea:"Aarav's favorite gambit! Out of the Four Knights, sacrifice a whole knight on e5 for a pawn and a big center, then bully Black's knights home with d4-e5. A shock weapon with a roaring initiative, though with accurate defense Black is objectively better.",
     notes:["King's pawn, the most popular start.","Black mirrors: the Open Game.","Develop the knight and hit e5.","Black defends e5.","The Four Knights. But White has a shock ready.","Black develops the second knight; all looks normal…","Nxe5! The Halloween, a whole knight for the center.","Black accepts (declining just leaves White slightly better).","The point: d4 hits the e5-knight and seizes the center.","The knight retreats to g6.","e5! The second pawn rolls up and kicks the f6-knight.","The knight is shoved all the way home. White's gained huge time.","Pour everything in. Two pawns in the center and a bishop aimed at f7, while most of Black’s pieces sit at home. Dubious if Black defends perfectly. But over the board, almost nobody does. Blitz poison."],
-    plans:"You gave a knight for two center pawns and a lead in development. Castle fast, aim everything at f7, and open lines before Black untangles. Be honest: with accurate defense Black is better. This shines most in blitz.",
+    plans:"You gave a knight for a center pawn and a lead in development. Castle fast, aim everything at f7, and open lines before Black untangles. Be honest: with accurate defense Black is better. This shines most in blitz.",
     arrows:{ 9:[["d4","e5"]], 11:[["e5","f6"]], 13:[["c4","f7"]] },
     vars:[
       { name:"Critical (5...Ng6 6.e5)", line:["e4","e5","Nf3","Nc6","Nc3","Nf6","Nxe5","Nxe5","d4","Ng6","e5","Ng8","d5"],
@@ -400,7 +400,7 @@ const OPENINGS=[
     vars:[
       { name:"The sound line (…Nc6)", line:["e4","d5","Nf3","dxe4","Ng5","Nf6","d3","exd3","Bxd3","Nc6","O-O"],
         idea:"If Black develops calmly with …Nc6 instead of grabbing with …h6, there's no queen to win. But you still get the fast, easy attacking setup the gambit is built for.",
-        notes:["King's pawn, the most popular start.","Black strikes the center at once.","Don't recapture: develop (2.exd5 is the sound move; this is the gambit).","Black grabs the pawn.","The rocket! The knight jumps to g5, eyeing f7 and the e4-pawn.","Black defends e4 and develops.","Undermine the extra pawn.","Black gives it back.","Recapture; the bishop rakes at h7 and the knight glares at f7.","Black develops.","Castle. The kingside is developed, but the pawn is NOT back: Black is a clean pawn up and objectively better."],
+        notes:["King's pawn, the most popular start.","Black strikes the center at once.","Don't recapture: develop (2.exd5 is the sound move; this is the gambit).","Black grabs the pawn.","The rocket! The knight jumps to g5, eyeing f7 and the e4-pawn.","Black defends e4 and develops.","Undermine the extra pawn.","Black swaps pawns.","Recapture; the bishop rakes at h7 and the knight glares at f7.","Black develops.","Castle. The kingside is developed, but the pawn is NOT back: Black is a clean pawn up and objectively better."],
         plans:"You gambited the e-pawn for a lead in development and quick play at f7 and h7. Castle, swing the queen and rooks toward the center, and hunt tactics on the light squares. Objectively Black is better, a clean pawn up; the gambit is a practical surprise, not a sound opening.",
         arrows:{ 5:[["g5","f7"]], 9:[["d3","h7"]] } },
     ] },
@@ -413,7 +413,7 @@ const OPENINGS=[
     vars:[
       { name:"Compromised Defense (Black grabs everything)", line:["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bxb4","c3","Ba5","d4","exd4","O-O","dxc3","Qb3","Qf6","e5","Qg6","Nxc3"],
         idea:"The sharpest test: Black snatches the c3-pawn too (…dxc3), going three pawns up. White ignores it and develops with hammer-blows at f7. And astonishingly the engine rates WHITE better. The pawns mean nothing against the lead in development.",
-        notes:["King's pawn.","The Open Game.","Hit e5.","Defend e5.","Eye f7.","Giuoco Piano.","b4!? the Evans offer.","Accepted.","Tempo, prepare d4.","Retreat.","d4! open the center.","Black grabs (two pawns up).","Castle.","Black gets greedy and takes a THIRD pawn. Now you invest heavily for the attack.","Qb3! Double-barrelled: with the c4-bishop it piles onto f7, and it also hits b7. Black must drop everything to defend f7.","The one good defense of f7.","e5! Kick the queen and tear the position open with tempo.","The queen steps back but still guards f7.","Scoop the pawn back and keep developing. On the scoreboard you're down a pawn or two. But every piece is firing and Black is in a tangle. (Engine: White is actually better.)"],
+        notes:["King's pawn.","The Open Game.","Hit e5.","Defend e5.","Eye f7.","Giuoco Piano.","b4!? the Evans offer.","Accepted.","Tempo, prepare d4.","Retreat.","d4! open the center.","Black grabs (two pawns up).","Castle.","Black gets greedy and takes a THIRD pawn. Now you invest heavily for the attack.","Qb3! Double-barrelled: with the c4-bishop it piles onto f7, and it also hits b7. Black must drop everything to defend f7.","The one good defense of f7.","e5! Kick the queen and tear the position open with tempo.","The queen steps back but still guards f7.","Scoop the pawn back and keep developing. On the scoreboard you're down two pawns. But every piece is firing and Black is in a tangle. (Engine: about level.)"],
         plans:"Pour it on: Ba3 to stop …O-O, then Rad1, Ne4 hitting the g6-queen and the d6/f6 squares, and sacrifices on f7. The pawns are irrelevant. Black can barely move. This is the line that made the Evans immortal.",
         arrows:{ 5:[["c4","f7"]], 15:[["b3","f7"],["b3","b7"]], 17:[["e5","f6"]], 19:[["c3","d5"]] } },
       { name:"Declined (4...Bb6)", line:["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bb6","a4","a6","Nc3"],
@@ -622,12 +622,12 @@ const OPENINGS=[
   { name:"Bogo-Indian Defense", eco:"E11", side:"b", cat:"Defenses to 1. d4",
     line:["d4","Nf6","c4","e6","Nf3","Bb4+","Bd2","Qe7","g3","O-O","Bg2","d5"],
     idea:"A simple, sound cousin of the Nimzo: with 3.Nf3 stopping the Nimzo, Black checks on b4 anyway and gets an easy game. Very low theory.",
-    notes:["Queen's pawn.","Flexible control of e4.","Queenside space.","Open lines, prepare …Bb4.","White sidesteps the Nimzo.","The Bogo-Indian. Check and pin-style pressure regardless.","Block the check.","Keep the bishop-pair option and prepare to castle.","White fianchettoes.","Castle into safety.","Bishop on the long diagonal.","Stake a claim in the center. Easy, equal development."],
+    notes:["Queen's pawn.","Flexible control of e4.","Queenside space.","Open lines, prepare …Bb4.","White sidesteps the Nimzo.","The Bogo-Indian. Black checks on b4 all the same.","Block the check.","Keep the bishop-pair option and prepare to castle.","White fianchettoes.","Castle into safety.","Bishop on the long diagonal.","Stake a claim in the center. Easy, equal development."],
     plans:"Black aims for a comfortable center with …d5 or …d6 and …e5, often trading the dark bishop for the d2-knight. White uses the bishop pair and space. A clean, low-maintenance answer to 1.d4." },
   { name:"Colle System", video:{ id:"FN7xJhjCxkY", title:"The Colle System: Plans, Structures, Patterns, Variations", author:"Hanging Pawns", length:"51 min" }, eco:"D05", side:"w", cat:"1. d4: Queen's Pawn",
     line:["d4","d5","Nf3","Nf6","e3","e6","Bd3","c5","c3","Nc6","Nbd2","Bd6"],
     idea:"A system you can play on autopilot, like the London but with the bishop inside the chain. Set up d4-e3-Bd3-c3-Nbd2, then strike with e4.",
-    notes:["Queen's pawn.","Black stakes the center.","Develop and control e5.","Mirror.","The Colle. Solid, but it shuts in the c1-bishop for now.","Black builds symmetrically.","Aim the bishop at h7.","Black challenges d4.","Support d4 and complete the triangle.","Develop and pressure d4.","Prepare the e4 break.","Both sides developed. White's whole plan is the e4 push."],
+    notes:["Queen's pawn.","Black stakes the center.","Develop and control e5.","Mirror.","The Colle. Solid, but it shuts in the c1-bishop for now.","Black builds symmetrically.","Aim the bishop at h7.","Black challenges d4.","Support d4 and complete the triangle.","Develop and pressure d4.","Prepare the e4 break.","Both can castle now. White's whole plan is the e4 push."],
     plans:"Castle, then play the freeing break e4. After e4 the Bd3 and knights point at Black's king for a kingside attack, the classic Colle. Easy to learn, dangerous if Black is careless." },
   { name:"Stonewall Attack", eco:"D00", side:"w", cat:"1. d4: Queen's Pawn",
     line:["d4","d5","e3","Nf6","Bd3","e6","f4","c5","c3","Nc6","Nf3","Bd6"],
@@ -637,7 +637,7 @@ const OPENINGS=[
   { name:"Torre Attack", video:{ id:"xbUgaJGb5Ps", title:"The Torre Attack: Plans, Structures, Patterns, Variations", author:"Hanging Pawns", length:"55 min" }, eco:"A46", side:"w", cat:"1. d4: Queen's Pawn",
     line:["d4","Nf6","Nf3","e6","Bg5","h6","Bh4","b6","e3","Bb7","Bd3","Be7"],
     idea:"Another low-theory system: Nf3 and Bg5 pin the f6-knight, then build with e3, Bd3, Nbd2 and c3. Flexible and easy to handle.",
-    notes:["Queen's pawn.","Control e4.","Develop.","Black opens lines for the bishop.","The Torre. Pin the knight and pressure the kingside.","Question the bishop.","Keep the pin.","Black fianchettoes to fight for e4.","Solid; open the bishop.","Eye the long diagonal.","Develop and aim at h7.","Both sides developed. A calm maneuvering system."],
+    notes:["Queen's pawn.","Control e4.","Develop.","Black opens lines for the bishop.","The Torre. Pin the knight and pressure the kingside.","Question the bishop.","Keep the pin.","Black fianchettoes to fight for e4.","Solid; open the bishop.","Eye the long diagonal.","Develop and aim at h7.","Both can castle now. A calm maneuvering system."],
     plans:"Castle, play c3 and Nbd2, and pick a plan: e4 for the center, or Ne5 and a kingside build-up. Trade the dark bishop for the knight if useful. Reliable and repeatable against almost anything." },
   { name:"Benoni Defense", video:{ id:"x0TDJK973ms", title:"Introduction to the Benoni Defense", author:"Hanging Pawns", length:"lesson" }, eco:"A61", side:"b", cat:"Defenses to 1. d4",
     line:["d4","Nf6","c4","c5","d5","e6","Nc3","exd5","cxd5","d6","e4","g6"],
@@ -947,10 +947,10 @@ const ENDGAMES=[
     notes:["The knight checks and, crucially, covers g8 and g6. The king's only escape squares.","Forced into the corner (f8 is blocked by the rook).","The queen sacrifices herself to drag the king out.","Forced to capture (g8 is covered by the knight).","Mate! The rook checks down the open h-file; the knight covers g6 and g8, so the king has nowhere to run. This is Anastasia's Mate."] },
   { name:"Boden's Mate", eco:"2B#", side:"w", cat:"♚ Endgames & Theory",
     fen:"2kr4/1p1n4/2p5/8/4QB2/8/8/5BK1 w - - 0 1",
-    idea:"A dazzling two-bishop mating pattern against a queenside-castled king. A queen sacrifice rips open the long diagonal, and the two bishops criss-cross to deliver mate. The king smothered by his own pieces.",
+    idea:"A dazzling two-bishop mating pattern against a queenside-castled king. A queen sacrifice rips open a diagonal, and the two bishops criss-cross to deliver mate. The king smothered by his own pieces.",
     plans:"When the enemy king is castled queenside and boxed in by its own pieces, sacrifice to open a diagonal, then mate with two bishops cutting across each other.",
     line:["Qxc6+","bxc6","Ba6#"],
-    notes:["The queen sacrifices herself to blast open the b7-square and the long diagonal.","Forced to recapture (every other square is covered).","Mate! The light bishop checks along a6-c8, the dark bishop covers b8 and c7, and the king's own rook and knight block the rest. The classic Boden's Mate, two bishops criss-crossing."] },
+    notes:["The queen sacrifices herself to clear b7 and open the a6-c8 diagonal.","Forced to recapture (every other square is covered).","Mate! The light bishop checks along a6-c8, the dark bishop covers b8 and c7, and the king's own rook and knight block the rest. The classic Boden's Mate, two bishops criss-crossing."] },
   { name:"Queen vs Pawn (on the 7th)", video:{ id:"Ji8NjJknEjY", title:"Queen vs Pawn Endgames", author:"Hanging Pawns", length:"17 min" }, eco:"Q v P", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/8/3K4/8/1k6/1p6/5Q2 w - - 0 1",
     idea:"Queen versus a pawn one step from promoting. The queen alone can't stop it. But by checking to force the enemy king IN FRONT of its own pawn, you steal a tempo each time to march your king up. (A rook-pawn or bishop-pawn can be a draw. See the note.)",
@@ -1271,13 +1271,13 @@ const MORE=[
   {name:"Three Knights Game",eco:"C46",side:"w",cat:"1. e4: King's Pawn",
    line:["e4", "e5", "Nf3", "Nc6", "Nc3", "g6", "d4", "exd4", "Nxd4", "Bg7"],
    idea:"White brings out both knights before committing the bishop. If Black sidesteps the Four Knights with …g6, White seizes the center with d4.",
-   notes:["King's pawn forward.", "Black answers in the center.", "Develop and pressure e5.", "Defend the e5-pawn.", "Develop the second knight, eyeing d5 and e4.", "Black fianchettoes instead of …Nf6.", "Strike the center while Black is uncastled.", "Black must capture.", "Recapture, centralizing the knight.", "Complete the fianchetto and prepare to castle."],
+   notes:["King's pawn forward.", "Black answers in the center.", "Develop and pressure e5.", "Defend the e5-pawn.", "Develop the second knight, eyeing d5 and e4.", "Black fianchettoes instead of …Nf6.", "Strike the center while Black is uncastled.", "Black captures.", "Recapture, centralizing the knight.", "Complete the fianchetto and prepare to castle."],
    plans:"White enjoys a strong center and easy development (Be2/Be3, O-O). Black castles, plays …Nf6 and …d6, and chips at d4 with …Nxd4 or a later …d5 break."},
   {name:"Hungarian Defense",eco:"C50",side:"b",cat:"Defenses to 1. e4",
    line:["e4", "e5", "Nf3", "Nc6", "Bc4", "Be7", "d4", "exd4", "Nxd4", "Nf6"],
    idea:"Black answers the Italian bishop with the modest …Be7, sidestepping the Evans Gambit and Fried Liver. Solid and safe, if a touch passive.",
-   notes:["King's pawn forward.", "Black mirrors in the center.", "Develop and pressure e5.", "Defend e5.", "The Italian bishop aims at f7.", "The quiet retreat, avoiding all the sharp Italian lines.", "White grabs the center.", "Black captures.", "Recapture, centralizing.", "Develop and hit e4, getting on with the game."],
-   plans:"Black aims for a sturdy …d6, …O-O, …Re8 setup and looks to free the game with …d5 later. White has more space and tries to make the bishop pair and central majority count."},
+   notes:["King's pawn forward.", "Black mirrors in the center.", "Develop and pressure e5.", "Defend e5.", "The Italian bishop aims at f7.", "The quiet move, avoiding all the sharp Italian lines.", "White grabs the center.", "Black captures.", "Recapture, centralizing.", "Develop and hit e4, getting on with the game."],
+   plans:"Black aims for a sturdy …d6, …O-O, …Re8 setup and looks to free the game with …d5 later. White has more space and tries to make it count."},
   {name:"Sicilian: Classical",eco:"B56",side:"b",cat:"Defenses to 1. e4",
    line:["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "Nc6"],
    idea:"Black develops both knights naturally and stays flexible, keeping …e5, …g6 and …e6 setups all in reserve depending on what White chooses.",
@@ -1380,7 +1380,7 @@ const MORE=[
    line:["d4", "f5", "g3", "Nf6", "Bg2", "g6", "Nf3", "Bg7", "O-O", "O-O", "c4", "d6"],
    idea:"The Leningrad Dutch pairs the Dutch ...f5 with a king's-fianchetto setup (...g6, ...Bg7). Black accepts a slightly loosened kingside for active piece play and a thematic ...e5 break, aiming for a double-edged fight rather than a quiet game.",
    notes:["White opens with the queen's pawn.", "Black answers with the Dutch, grabbing kingside space with the f-pawn.", "White fianchettoes, the standard antidote to the Dutch.", "Black develops the knight.", "The bishop takes the long diagonal.", "Black prepares a kingside fianchetto of his own, the Leningrad System.", "White develops the knight.", "Black's bishop reaches g7, raking the long diagonal toward White's center.", "White castles.", "Black castles, reaching the classic Leningrad setup.", "White grabs central space with c4.", "Black supports a future ...e5 break. The Leningrad is the most aggressive Dutch, combining a fianchetto with the bite of ...f5."],
-   plans:"Black castles, then strikes the center with ...e5 (after ...Nc6 or ...Qe8 to prepare it), or expands on the kingside. White uses the extra central space and the long-diagonal bishop, often probing with d5 or play down the half-open c-file."},
+   plans:"Black castles, then strikes the center with ...e5 (after ...Nc6 or ...Qe8 to prepare it), or expands on the kingside. White uses the extra central space and the long-diagonal bishop, often probing with d5 or with b4-b5 on the queenside."},
   {name:"Fool's Mate",eco:"",side:"b",cat:"♚ Endgames & Theory",
    line:["f3", "e5", "g4", "Qh4#"],
    idea:"Fool's Mate is the fastest possible checkmate, delivered in only two moves. It happens only if White carelessly plays f3 (or f4) and then g4, tearing open the diagonal to the king. You will almost never see it in a real game, but it teaches the most important opening rule of all: keep your king safe and do not throw away the pawns that shield it.",
@@ -1485,4 +1485,90 @@ const MORE=[
     ] },
 ];
 window.CTLESSONS={OPENINGS:OPENINGS,ENDGAMES:ENDGAMES,MORE:MORE};
+})();
+/* FIRST STEPS (#557 batch 18, LS30 and LS31): ten lessons for somebody who has never played. HERE ARE THEIR WORDS AND THEIR POSITIONS, and nothing else: the page and its
+   rules are in chess.jsx (FirstSteps, fsRight, fsDoes, fsWay). WHICH SQUARES AND MOVES ARE RIGHT IS NEVER WRITTEN HERE; the app's own move rules are asked. The words were read
+   and approved in claude/agents/first-steps/first-steps.md, and gates 544 and 545 hold that document, this list and the screen to one another: change a sentence in both.
+   It is a list of its own (window.CTFIRST), not a fourth list of CTLESSONS: a lesson here is no opening (no name, no line, no notes), and many readers walk every list of
+   CTLESSONS as openings. chess.jsx copies it into FSTEPS when this file has run (libFill).
+   A step: k  sq     tap the named squares, one after another (ask)              line  one tap on a file, a rank or a diagonal; the whole line lights up
+              men    tap his own pieces by name, one kind after another (ask)     reach tap every square the piece on `at` can go to
+              can    tap every piece that passes a test: 'move' (his pawns that can move), 'take' (black pieces that `at` can take), 'check' (what gives check)
+              go     bring the piece on `at` to the star on `to`, Black standing still (promo: there it becomes a queen; any: he finds the piece himself)
+              do     one move that passes a test: 'take', 'most', 'free', 'out', 'check', 'mate', 'castle', 'passing'
+              tell   checkmate or stalemate: tap the piece that gives check, or the black king when none does (boards, one after another)
+              play   play on against the app's king, from the exact table, to checkmate
+           then  a line worth reading when the step is done: it waits for Go on. A step without one goes on by itself after a second.
+   {sq}, {f} and {r} in a sentence of an sq step stand for the square that is asked, its letter and its number. */
+(function(){
+const FS_START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+window.CTFIRST=[
+ {n:'The board and the squares',steps:[
+  {k:'sq',fen:'8/8/8/8/8/8/8/8',head:'The board',txt:'The board has 64 squares. Each one has a name: its letter is at the bottom, its number at the side. Tap e4.',ask:['e4'],hint:'Find the e at the bottom, then go up to the 4.'},
+  {k:'sq',fen:'8/8/8/8/8/8/8/8',head:'Names',txt:'First comes the letter, then the number. Tap {sq}.',ask:['c6','g2','a7'],hint:'Find the {f} at the bottom, then go up to the {r}.'},
+  {k:'line',fen:'8/8/8/8/8/8/8/8',line:'d',head:'Files',txt:'A line of squares from the bottom to the top is a file. Tap any square of the d-file.',hint:'Every square whose name begins with d.'},
+  {k:'line',fen:'8/8/8/8/8/8/8/8',line:'3',head:'Ranks',txt:'A line from one side to the other is a rank. Tap any square of the 3rd rank.',hint:'Every square whose name ends in 3.'},
+  {k:'line',fen:'8/8/8/8/8/8/8/8',line:'a1h8',head:'Diagonals',txt:'A slanting line is a diagonal. All its squares have one color. One runs from a1 to h8. Tap any square on it.',hint:'It starts in the corner on a1 and goes from corner to corner.'},
+  {k:'men',fen:FS_START,head:'The pieces',ask:[['k','Every game begins like this. You play White, and White moves first. Your king is on e1. Tap it.'],['q','Your queen stands beside it, on d1. Tap it.'],['r','Two rooks stand in the corners. Tap both.'],['n','Next to the rooks stand two knights. Tap both.'],['b','And then two bishops. Tap both.']],hint:'Your pieces are the white ones.',then:'The eight in front of them are pawns. All of them together are called the pieces.'}],
+  end:'You can find any square now, and you know the pieces by name.'},
+ {n:'Rook, bishop and queen',steps:[
+  {k:'reach',fen:'8/8/8/8/3R4/8/8/8',at:'d4',head:'The rook',txt:'The rook goes in a straight line, along a file or a rank, as far as it likes. Tap every square it can reach.',hint:'All of the d-file and all of the 4th rank. Tap the end of a line, and the squares on the way count too.'},
+  {k:'go',fen:'8/8/8/8/8/8/R7/8',at:'a2',to:'f7',head:'Move the rook',txt:'Now move it: tap the rook, then a square. Bring it to the square with the star, in as few moves as you can.',hint:'First get to the 7th rank or to the f-file.'},
+  {k:'reach',fen:'8/8/8/8/4B3/8/8/8',at:'e4',head:'The bishop',txt:'The bishop goes along the diagonals, as far as it likes. Tap every square it can reach.',hint:'Two slanting lines cross where it stands. Follow both of them to the edge.',then:'Every one of them is light. A bishop stays on its color for the whole game.'},
+  {k:'go',fen:'8/8/8/8/8/8/8/5B2',at:'f1',to:'b7',head:'Move the bishop',txt:'Bring it to the star in as few moves as you can.',hint:'Look where the diagonals from f1 and from b7 cross.'},
+  {k:'reach',fen:'8/8/8/8/3Q4/8/8/8',at:'d4',head:'The queen',txt:'The queen goes like a rook and like a bishop. No piece can do more. Tap every square it can reach.',hint:'Eight lines: four straight and four slanting.'},
+  {k:'reach',fen:'8/8/8/8/3P4/5N2/2P5/3Q1B2',at:'d1',head:'In the way',txt:'Rook, bishop and queen cannot jump. Here your own pieces stand in the way. Tap every square the queen can reach.',hint:'Each line stops in front of your own piece.'}],
+  end:'Rook, bishop and queen go far. The king does not.'},
+ {n:'The king',steps:[
+  {k:'reach',fen:'8/8/8/3K4/8/8/8/8',at:'d5',head:'The king',txt:'The king goes to any square next to it, and no further. Tap every square it can reach.',hint:'Straight or slanting, but only one step.'},
+  {k:'go',fen:'8/8/8/8/8/8/8/4K3',at:'e1',to:'b4',head:'A short walk',txt:'Bring the king to the star in as few moves as you can.',hint:'A slanting step takes you over and up in one move.'},
+  {k:'reach',fen:'3r4/8/8/8/4K3/8/8/8',at:'e4',head:'Not safe',txt:'The king may not go to a square that a black piece can reach. Tap every square that is safe for it.',hint:'The black rook can reach every square of the d-file.'},
+  {k:'go',fen:'3r4/8/8/4K3/3P4/8/8/8',at:'e5',to:'c5',head:'Past the rook',txt:'Your pawn stands in the rook\'s way. Use that: bring the king to the star, and keep it safe.',hint:'Behind your pawn the d-file is safe.'},
+  {k:'reach',fen:'8/8/4k3/8/4K3/8/8/8',at:'e4',head:'Two kings',txt:'One king may never stand next to the other. Tap every square your king can reach.',hint:'The black king reaches the squares next to it too. Stay off those.'}],
+  end:'Look after your king. When it is caught, the game is lost.'},
+ {n:'The knight',steps:[
+  {k:'reach',fen:'8/8/8/8/4N3/8/8/8',at:'e4',head:'The knight',txt:'The knight jumps in the shape of an L, over anything in its way. Tap every square it can reach.',hint:'Two squares in a line, then one to the side.',then:'It stood on a light square, and every one of these is dark. With each jump the color changes.'},
+  {k:'reach',fen:'8/8/8/8/8/8/8/N7',at:'a1',head:'In the corner',txt:'Near the edge it has less room. Tap every square it can reach from here.',hint:'Two squares in a line, then one to the side.'},
+  {k:'reach',fen:FS_START,at:'b1',head:'Over the others',txt:'No other piece can jump. This is how a game begins. Tap every square the knight on b1 can reach.',hint:'It jumps over the pawns in front of it.'},
+  {k:'go',fen:'8/8/8/8/8/8/8/1N6',at:'b1',to:'f4',head:'One L after another',txt:'Bring it to the star in as few moves as you can.',hint:'Work back from the star: from which squares can a knight jump to f4?'}],
+  end:'That was the hardest one. Now the smallest.'},
+ {n:'The pawn, and becoming a queen',steps:[
+  {k:'reach',fen:'8/8/8/8/8/8/4P3/8',at:'e2',head:'The pawn',txt:'The pawn goes one square straight ahead. From where it starts it may also go two. Tap every square it can reach.',hint:'Straight ahead, on the e-file.'},
+  {k:'can',test:'move',fen:'8/8/4p3/4P3/2P5/n7/P5P1/8',head:'Stopped',txt:'A pawn never goes back, and a piece right in front of it stops it. Tap every white pawn that can move.',hint:'Look at the square in front of each pawn. It must be empty.'},
+  {k:'go',fen:'8/8/1P6/8/8/8/8/8',at:'b6',to:'b8',promo:1,head:'The last rank',txt:'A pawn that gets to the last rank becomes another piece. Bring it there and choose a queen.',hint:'Two steps straight ahead.',then:'This is called promotion. Nearly everybody takes a queen, because no piece can do more.'},
+  {k:'go',fen:'8/8/3p4/1p1P2P1/1P6/8/8/8',at:'g5',to:'g8',promo:1,any:1,head:'A free way',txt:'Only one of these pawns has a free way to the last rank. Find it and make a queen.',hint:'Two of them have a black pawn right in front.'}],
+  end:'Now you know how every piece moves. Next you learn to take.'},
+ {n:'Taking, and what each piece is worth',steps:[
+  {k:'do',test:'take',fen:'8/3n4/8/8/8/8/3R4/8',head:'Taking',txt:'You take a black piece by moving onto its square. It leaves the board. Take the knight with your rook.',hint:'The knight stands on d7, on the same file as your rook.'},
+  {k:'can',test:'take',at:'d4',fen:'3r3b/b5n1/8/8/3Q1pn1/1p6/8/8',head:'What can it take?',txt:'On each of its lines the queen can take the first black piece. Tap every piece it can take.',hint:'Follow the queen\'s lines one by one. What stands behind another piece is safe.'},
+  {k:'can',test:'take',at:'e4',fen:'8/8/8/3pbn2/4P3/8/8/8',head:'The pawn takes',txt:'A pawn goes straight ahead, but it takes diagonally: one square, to the left or the right. Tap what it can take.',hint:'Not the piece right in front of it.'},
+  {k:'do',test:'most',fen:'8/2r1b3/1p6/3N4/5n2/8/8/8',head:'What it is worth',txt:'A pawn is worth 1, a knight 3, a bishop 3, a rook 5 and a queen 9. Take the piece that is worth the most.',hint:'Your knight can take a rook, a bishop, a knight or a pawn.'},
+  {k:'do',test:'free',fen:'8/2p5/3p4/1p5n/b7/8/8/3Q4',head:'Look first',txt:'Before you take, look: can a black piece take back? Take the one that nothing guards.',hint:'A black pawn guards the squares diagonally ahead of it.'}],
+  end:'Look first: what do you win, and what can you lose?'},
+ {n:'Check, and three ways out of it',steps:[
+  {k:'can',test:'check',fen:'r5k1/8/8/2b5/4n3/8/6PP/6K1',head:'Check',txt:'If a black piece could take your king next, your king is in check. Tap the piece that gives check.',hint:'Which of the black pieces can reach g1?'},
+  {k:'do',test:'out',fen:'4r1k1/8/8/8/8/8/8/4K3',head:'One: step away',txt:'You must get out of check at once. The first way: the king goes to a safe square.',hint:'Off the e-file: the rook can reach all of it.'},
+  {k:'do',test:'out',fen:'6k1/8/8/8/8/3B4/5PPP/r5K1',head:'Two: put a piece between',txt:'Here the king has no safe square. The second way: put your bishop between the rook and the king.',hint:'The bishop can get to f1 or to b1.'},
+  {k:'do',test:'out',fen:'6k1/8/8/8/8/3N4/5PPP/4r1K1',head:'Three: take it',txt:'The third way: take the piece that gives check.',hint:'Your knight is one jump away from e1.'},
+  {k:'do',test:'out',fen:'4r1k1/8/8/1B6/8/6N1/3P4/4K3',head:'You choose',txt:'Check again, and here all three ways are open. Get out of it as you like.',hint:'Your bishop can take the rook. The knight or the bishop can go between.'},
+  {k:'do',test:'check',fen:'4k3/8/8/8/3N4/8/3B1PPP/R5K1',head:'Your turn',txt:'Now give check yourself: move a piece so that it could take the black king next.',hint:'Look at the rook. The black king is on the 8th rank and on the e-file.'}],
+  end:'There are three ways out of check. When none is left, it is checkmate.'},
+ {n:'Checkmate and stalemate',steps:[
+  {k:'do',test:'mate',fen:'6k1/5ppp/8/8/8/8/8/R5K1',head:'Checkmate',txt:'Check with no way out is checkmate, and the game is won. Give checkmate in one move.',hint:'The black king is shut in by its own pawns.'},
+  {k:'do',test:'mate',fen:'4k3/8/4K3/2Q5/8/8/8/8',head:'Queen and king',txt:'People also say mate. Here your king guards the squares in front of the black king. Find the mate with the queen.',hint:'The queen may go right next to the black king when your own king guards it.'},
+  {k:'do',test:'mate',fen:'7k/8/5K2/8/8/8/8/6Q1',head:'Stalemate',txt:'No move left, but not in check: that is stalemate, a draw. Nobody wins. Do not let it happen here, find the mate.',hint:'Put the queen right next to the king, where your own king guards it.'},
+  {k:'tell',boards:['7k/5K2/6Q1/8/8/8/8/8','R5k1/5ppp/8/8/8/8/8/6K1','k7/2Q5/2K5/8/8/8/8/8','7k/6Q1/5K2/8/8/8/8/8'],head:'Which is it?',txt:'Black has no move left. Tap the white piece that gives check. If none does, tap the black king.',hint:'Could one of your pieces take the black king next?'}],
+  end:'Checkmate wins the game. Stalemate is only a draw.'},
+ {n:'Castling and en passant',steps:[
+  {k:'do',test:'castle',fen:'4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1',head:'Castling',txt:'The king goes two squares toward the rook, and the rook lands on its other side. Both in one move. King to g1.',hint:'Tap the king, then g1. The rook goes by itself.'},
+  {k:'do',test:'castle',fen:'4k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1',head:'The other side',txt:'It works on this side too, and again the king goes two squares. Castle with the rook on a1.',hint:'Tap the king, then c1.'},
+  {k:'do',test:'castle',fen:'4k3/8/b7/8/8/8/P4PPP/R3K2R w KQ - 0 1',head:'Not always',txt:'The king may not pass a square that Black can reach, and the bishop can reach f1. Castle on the other side.',hint:'Tap the king, then c1.',then:'You also may not castle out of check, with a piece in between, or after the king or that rook has moved.'},
+  {k:'do',test:'passing',fen:'4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1',head:'En passant',txt:'Black\'s pawn has just gone from d7 to d5. You may take it as if it had gone only one square. Move your pawn to d6.',hint:'Tap your pawn on e5, then d6.',then:'This is called en passant, French for "in passing". You can do it only right away, on your next move.'}],
+  end:'Now you know every move there is.'},
+ {n:'Your first mate: king and queen',steps:[
+  {k:'do',test:'mate',fen:'3k4/8/3K4/8/8/8/6Q1/8',head:'The last move',txt:'The black king is on the edge, and yours stands in front of it. Give checkmate in one move.',hint:'Go to the 8th rank, away from the king.'},
+  {k:'play',fen:'3k4/6Q1/8/8/4K3/8/8/8',head:'Bring your king',txt:'The queen holds the black king on the edge, but alone it cannot give mate. Bring your king. Black moves too.',hint:'Walk your king to the 6th rank, in front of the black king.'},
+  {k:'play',fen:'8/8/8/4k3/8/8/8/3QK3',head:'The whole way',txt:'Put the queen a knight\'s jump away from the black king, and follow it to the edge. Then bring your king.',hint:'A knight\'s jump away, the queen is safe, and the king has to give way.',then:'Checkmate! With an extra queen you can win a game now.'}],
+  end:'That was the last lesson. Next comes your first opening: the Italian Game.'}
+];
 })();

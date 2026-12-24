@@ -1,0 +1,61 @@
+{
+ "job": "his-username-never-changes-by-itself-2026-12-23",
+ "about": "ON9 (#557, batch 18 B1; the final read's ACCOUNT3-4): his @username never changes by itself. THIS FILE GRADES BLOCK n of gate 597 (CT_G597_ONLY=n): index.html's own two scripts, the bridge, run in Node by gates/drive/bridge.js on a store kept in memory whose line can drop - a query on a dropped line is answered at once from the SDK's memory and says so, one document is refused, a transaction goes through, as the real SDK 10.12.2 did on a closed port (the final reader's trial, 24 Dec 2026). He holds @kunalm, the suggestion is @kunal: the question on an answer from memory, the reader's case with the suggestion free and taken, the app's own claim, his own Change, a first username, the friends' usernames, and the two lists on a phone opened on a dead line, with a friend and a request and with none. The breaks change index.html only, so no bundle is built. The app's own half is the second file's (--the-app). NOT COVERED: the app and the real bridge in one page on a line that drops (gate 428 holds them together on a line that is up); the security rules (gate 428's stand-in and the emulator); the timing on a real phone, which is his to see (the gate's header says how).",
+ "gate": "gates/regress/597-his-username-never-changes-by-itself.js",
+ "env": {
+  "CT_G597_ONLY": "n"
+ },
+ "checks": [
+  "TC-ON9"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^TC-ON9[a-m] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "his-username-is-renamed-again",
+   "patch": "breaks/597-his-username-is-renamed-again.diff",
+   "why": "both rules off, the bridge as it was: an answer from memory is taken as \"none\" and the app's own claim frees the username he holds - the reader's case renames him and another player takes @kunalm",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "an-answer-from-memory-is-taken-as-none",
+   "patch": "breaks/597-an-answer-from-memory-is-taken-as-none.diff",
+   "why": "the first rule alone off: the question and the friends' usernames are answered from the SDK's memory as if the account had said so (the second rule still keeps his username)",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-apps-own-claim-frees-his-username",
+   "patch": "breaks/597-the-apps-own-claim-frees-his-username.diff",
+   "why": "the second rule alone off: a claim the app makes by itself takes the suggestion and frees the username the account still holds",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-lists-are-never-asked-again",
+   "patch": "breaks/597-the-lists-are-never-asked-again.diff",
+   "why": "the bridge does not ask again: a player with no friends who opened the app on a dead line is never told his lists are the account's own, so the sheet would say for ever that they cannot be reached",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-lists-carry-no-mark",
+   "patch": "breaks/597-the-lists-carry-no-mark.diff",
+   "why": "the lists the server has not answered carry no mark: the app is told bare empty lists from the SDK's memory, and the sheet says \"No friends yet\"",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

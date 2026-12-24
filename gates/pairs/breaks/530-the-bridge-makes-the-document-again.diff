@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index be7da867..9ea32985 100644
+--- a/index.html
++++ b/index.html
+@@ -322,3 +322,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       const mine = async function(u,v){ if(C._holding) return; const ref=doc(db,'users',u.uid);
+-        if(seenDoc!==u.uid||typeof FieldPath!=='function'){ await setDoc(ref, v, {merge:true}); seenDoc=u.uid; return; }
++        if(u.uid){ await setDoc(ref, v, {merge:true}); seenDoc=u.uid; return; }
+         try{ if(v.pz){ const b=writeBatch(db); b.update(ref, {updatedAt:v.updatedAt}); b.set(ref, v, {merge:true}); await b.commit(); return; }

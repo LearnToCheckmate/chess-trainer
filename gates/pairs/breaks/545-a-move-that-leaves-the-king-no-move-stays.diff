@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 544bb19b..05647871 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8392,5 +8392,5 @@ function FirstSteps({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDone,on
+     /* play: any move that still wins is accepted; one that lets the king take the queen, or leaves it no move, is shown and taken back */
+     const T=tab.current,s=getStatus(h),n=SR.current.n+1;if(s==='checkmate'){land1(h,m,{n});finish('Checkmate in '+n+' moves!');return;}
+-    const a=s==='stalemate'?null:T?mateAnswer(T,h,null):{mv:freeFallbackReply(h),plies:255};const lost=a&&a.mv&&h.board[a.mv.tr][a.mv.tc];
++    if(s==='stalemate'){land1(h,m,{n});return;}const a=T?mateAnswer(T,h,null):{mv:freeFallbackReply(h),plies:255};const lost=a&&a.mv&&h.board[a.mv.tr][a.mv.tc];
+     if(!a||!a.mv||(T?a.plies===255:lost)){const last=SR.current.last;land1(h,m,{busy:true});bad(!a||!a.mv?'Stalemate: Black has no move left, and it is not check. That is only a draw. Leave the king a square.':'The black king takes your '+(PNAME[(lost||{}).t]||'queen')+' there.',t);later(()=>put({g,last,busy:false}),1100);return;}
+     land1(h,m,{n,busy:true});later(()=>{land1(makeMove(h,a.mv),a.mv,{busy:false,far:T?a.plies:null});},600);};
