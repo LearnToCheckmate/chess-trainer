@@ -492,7 +492,9 @@ exports.reviewRun = onDocumentWritten({document: "reviewJobs/{id}", region: "us-
 // "Your move" when a friend moves in a game over days, "<name> challenges you" for a game made for a friend, and one for a friend request - each only
 // to the phones that turned that kind on (pushTokens/{uid}.move and .ask, written by the app's Alerts page), never to the mover, never for a live game,
 // and never for a game whose screen is open in front of him. NOT LIVE AND NOT DEPLOYED BY ANY BUILD RUN: the ALERTS parameter is 'off' unless Kunal sets
-// it to 'on' at his deploy (README.md, "Alerts"), and off, each of these returns at once without reading anything. The rules are in ./alerts.js; this is
+// it to 'on' at his deploy (README.md, "Alerts"), and off, each of these returns at once without reading anything. ON7 (jobs/an-evening-alert-that-keeps-your-
+// streak-2026-12-23): alertStreak, every quarter of an hour, reads only the accounts that have the third switch on and whose clock reads half past seven in the
+// evening now, and tells the ones whose day streak ends tonight. The rules are in ./alerts.js; this is
 // only the wiring to Firestore and to the push service (FCM), which gate 582 replaces with stand-ins.
 const AL = require("./alerts.js");
 const ALERTS = defineString("ALERTS", {default: "off"});
@@ -514,12 +516,20 @@ const alertStore = {
     const ref = _fs().collection("pushTokens").doc(uid);
     await _fs().runTransaction(async (tx) => {
       const d = await tx.get(ref); if (!d.exists) return; const cur = d.data() || {}, up = {};
-      ["tokens", "move", "ask"].forEach((k) => { if (Array.isArray(cur[k])) up[k] = cur[k].filter((t) => !dead.includes(t)); });
+      ["tokens", "move", "ask", "streak"].forEach((k) => { if (Array.isArray(cur[k])) up[k] = cur[k].filter((t) => !dead.includes(t)); });
+      if (Array.isArray(up.streak) && !up.streak.length) up.off = admin.firestore.FieldValue.delete();   // ON7: no phone left with the streak on: the evening function has nothing to ask of this account
       tx.set(ref, up, {merge: true});
     });
   },
   underLimit: (key, max) => underLimit(key, max),
   here: async (code, uid) => { const d = await _fs().doc("games/" + code + "/call/here_" + uid).get(); const x = d.exists ? d.data() : null; return (x && typeof x.n === "number") ? {n: x.n} : null; },
+  // ON7. `off` stands in the document only while a phone of the account has the streak switch on, so this query reads those accounts and nobody else's
+  evening: async (off) => { const q = await _fs().collection("pushTokens").where("off", "==", off).get(); return q.docs.map((d) => ({uid: d.id, d: d.data() || {}})); },
+  // the one value of the account's progress that is asked for (the rest of the document stays where it is): ct_daily, as the phone's own store writes it
+  streak: async (uid) => { const [d] = await _fs().getAll(_fs().collection("users").doc(uid), {fieldMask: ["ctProgress.ct_daily"]});
+    const v = d && d.exists ? ((d.data() || {}).ctProgress || {}).ct_daily : null; if (typeof v !== "string") return null; try { return JSON.parse(v); } catch (e) { return null; } },
+  once: async (key, day) => { const ref = _fs().collection("_limits").doc(key);
+    return _fs().runTransaction(async (tx) => { const d = await tx.get(ref); if (d.exists && (d.data() || {}).day === day) return false; tx.set(ref, {day: day}); return true; }); },
   friends: async (a, b) => { const q = await _fs().collection("friends").where("users", "array-contains", a).get(); return q.docs.some((d) => ((d.data() || {}).users || []).includes(b)); },
 };
 const _wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -534,4 +544,13 @@ exports.alertRequest = onDocumentWritten({document: "friendReqs/{id}", region: "
   async (ev) => {
     if (!AL.isOn(ALERTS.value()) || _data(ev.data, "before")) return;   // a new request only: nothing is edited in place, and a delete has no after
     try { await AL.onRequest(alertStore, ev.params.id, _data(ev.data, "after"), ALERTS.value()); } catch (e) { logger.warn("alertRequest", e && e.message); }
+  });
+// ON7. The quarter this run is for comes with it (scheduleTime); the clock is asked beside it, so a run that starts late never speaks after nine. Not tried again when it fails:
+// what a run did not reach is said by nobody that evening, and nothing is ever said twice.
+const {onSchedule} = require("firebase-functions/v2/scheduler");
+exports.alertStreak = onSchedule({schedule: "*/15 * * * *", timeZone: "Etc/UTC", region: "us-central1", maxInstances: 1, memory: "256MiB", timeoutSeconds: 300, retryCount: 0},
+  async (ev) => {
+    if (!AL.isOn(ALERTS.value())) return;
+    const now = Date.now(), at = Date.parse(ev && ev.scheduleTime) || now;
+    try { const r = await AL.onEvening(alertStore, at, now, ALERTS.value()); if (r.read) logger.info("alertStreak", {read: r.read, sent: r.sent, why: r.why}); } catch (e) { logger.warn("alertStreak", e && e.message); }
   });
