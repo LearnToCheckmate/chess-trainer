@@ -79,9 +79,10 @@ const TURN=require('../drive/strategy-turn')({gate:'587',code:'TS14',words:'last
      ['hint',/On e5 your queen would threaten mate on g7/,(g,T)=>{const h={...after(T,'g3e5'),turn:'w',ep:null},m=E.uciToMove(h,'e5g7');return !!m&&E.getStatus(E.makeMove(h,m))==='checkmate';}],
      ['won',/He had to give up his queen/,(g,T)=>ends(T).every(e=>men(e,'b','q')===0&&men(e,'w','q')===1)],['won',/the pawns on d5, e6 and f5 stand on its color/,(g)=>light('d7')&&['d5','e6','f5'].every(s=>is(g,s,'b','p')&&light(s))]],
   15:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/the black bishop on g6 has no safe square left/,(g)=>{const b=asBlack(g);const m=E.getLegal(b).filter(x=>sq(x.fr,x.fc)==='g6');return is(g,'g6','b','b')&&m.length>0&&m.every(x=>E.getLegal(E.makeMove(b,x)).some(y=>y.tr===x.tr&&y.tc===x.tc));}],
-     ['say',/before Black opens one with his h-pawn/,(g)=>['h7h6','h7h5'].every(u=>{const b=asBlack(g),h=E.makeMove(b,E.uciToMove(b,u)),c=asBlack(h),m=E.getLegal(c).find(x=>E.turnUci(x)==='g6h7');return !!m&&!E.getLegal(E.makeMove(c,m)).some(y=>sq(y.tr,y.tc)==='h7');})],
-     ['hint',/The h-pawn can do it from h5 and the f-pawn from f5/,(g,T)=>first(T)==='f4f5 h4h5'&&['h4h5','f4f5'].every(u=>pawnHits(after(T,u),u.slice(2,4)).includes('g6'))],
-     ['won',/his own pawns stood behind it/,(g)=>['f7','g7','h7'].every(s=>is(g,s,'b','p'))],['won',/and yours in front/,(g)=>['e5','f4','g4','h4'].every(s=>is(g,s,'w','p'))],['won',/The bishop is yours/,(g,T)=>ends(T).every(e=>men(e,'b','b')===1)]]
+     ['say',/before Black opens a door for it with his h-pawn/,(g)=>['h7h6','h7h5'].every(u=>{const b=asBlack(g),h=E.makeMove(b,E.uciToMove(b,u)),c=asBlack(h),m=E.getLegal(c).find(x=>E.turnUci(x)==='g6h7');return !!m&&!E.getLegal(E.makeMove(c,m)).some(y=>sq(y.tr,y.tc)==='h7');})],
+     ['say',/Your pawns have taken so much room/,(g)=>['d4','e4','f4','g4','h4'].every(s=>is(g,s,'w','p'))],
+     ['hint',/on h5 your g-pawn guards it/,(g,T)=>is(after(T,'h4h5'),'h5','w','p')&&is(after(T,'h4h5'),'g4','w','p')],['hint',/The h-pawn gets there in one step/,(g,T)=>first(T)==='h4h5'&&pawnHits(after(T,'h4h5'),'h5').includes('g6')],
+     ['won',/his own pawns stood behind it/,(g)=>['f7','g7','h7'].every(s=>is(g,s,'b','p'))],['won',/and yours in front/,(g)=>['e4','f4','g4','h4'].every(s=>is(g,s,'w','p'))],['won',/The bishop is yours/,(g,T)=>ends(T).every(e=>men(e,'b','b')===1)]]
   };}
 });
 L.run(()=>TURN.run(),'587-strategy-ends-with-your-turn-the-last-six');
