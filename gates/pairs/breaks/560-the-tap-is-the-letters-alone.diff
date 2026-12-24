@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index ce4394e2..0e7a9666 100644
+index f1c5e365..b9e3db0f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8762,3 +8762,3 @@ function wordTx(x,o){const {san,whole,dark}=o||{},tx=(t)=>san?sanTx(t,whole):t;i
+@@ -8926,3 +8926,3 @@ function wordTx(x,o){const {san,whole,dark}=o||{},tx=(t)=>san?sanTx(t,whole):t;i
     A word scrolled or cut out of the part that shows (data-wordbox) is not there. sel: other things to find the same way. */
 -function wordAt(box,x,y,sel){let best=null,bd=Infinity;if(!box)return null;const B=box.getBoundingClientRect(),in44=(a,b,lo,hi)=>{const w=Math.max(44,b-a),s=Math.max(lo,Math.min(hi-w,(a+b-w)/2));return [s,s+w];};
 +function wordAt(box,x,y,sel){let best=null,bd=Infinity;if(!box)return null;const B=box.getBoundingClientRect(),in44=(a,b,lo,hi)=>{const w=b-a,s=Math.max(lo,Math.min(hi-w,(a+b-w)/2));return [s,s+w];};
