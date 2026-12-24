@@ -18,9 +18,11 @@ const san=(g,u)=>{const m=E.uciToMove(g,u);return m?E.makeMove(g,m).history.slic
 const T={fen:spec.fen};const out=[];const say=(s)=>{out.push(s);console.log(s);};let amb=0;
 (async()=>{const sf=SF.open();
   const search=async(fen,n)=>{const key=fen+'|'+D+'|'+n;if(!cache[key]){cache[key]=await sf.go(fen,{depth:D,multipv:n});fs.writeFileSync(cf,JSON.stringify(cache));}return cache[key];};
-  /* the other side's answer in the position g1: the engine's first choice, or the idea's own move where it is level with it */
-  const answer=async(g1,first)=>{const have=PREF.filter(u=>E.uciToMove(g1,u));if(!have.length||have.includes(first))return {u:first,how:''};const r=await search(E.toFEN(g1),Math.min(E.getLegal(g1).length,8));const p=r.find(x=>have.includes(x.m));
-    if(p&&r[0].v-p.v<=LEVEL)return {u:p.m,how:' [level with the first choice: '+san(g1,p.m)+' '+(-p.v).toFixed(2)+', '+san(g1,r[0].m)+' '+(-r[0].v).toFixed(2)+' for him]'};return {u:first,how:''};};
+  /* the other side's answer in the position g1: the engine's first choice (its score is the one the move just played was given), or the idea's own answer where a search of that answer
+     alone, at the same depth, holds it level with the first choice */
+  const answer=async(g1,first,fv)=>{const have=PREF.filter(u=>E.uciToMove(g1,u));if(!have.length||have.includes(first)||fv==null)return {u:first,how:''};const key=E.toFEN(g1)+'|'+D+'|only '+have.join(',');
+    if(!cache[key]){cache[key]=await sf.go(E.toFEN(g1),{depth:D,multipv:1,searchmoves:have});fs.writeFileSync(cf,JSON.stringify(cache));}const p=cache[key][0];
+    if(p&&p.mate==null&&fv-p.v<=LEVEL)return {u:p.m,how:' [level with the first choice: '+san(g1,p.m)+' '+(-p.v).toFixed(2)+', '+san(g1,first)+' '+(-fv).toFixed(2)+' for him]'};return {u:first,how:p?' ['+san(g1,p.m)+' is worse: '+(p.mate!=null?'mate':(-p.v).toFixed(2))+' for him against '+(-fv).toFixed(2)+']':''};};
   const node=async(mv,depth)=>{const g=E.turnAt(T,mv);const legal=E.getLegal(g).filter(m=>!m.promo||m.promo==='q');const fen=E.toFEN(g);const key=mv.join(' ');
     const r=await search(fen,Math.min(legal.length,60));const best=r[0].v;let kept=r.filter(x=>x.v>=best-BAND);const forced=spec.force&&spec.force[key];if(forced)kept=r.filter(x=>forced.includes(x.m));const ord=spec.first&&spec.first[key];if(ord)kept.sort((p,q)=>(ord.indexOf(p.m)<0?99:ord.indexOf(p.m))-(ord.indexOf(q.m)<0?99:ord.indexOf(q.m)));
     const rest=r.filter(x=>!kept.includes(x));const low=Math.min(...kept.map(x=>x.v)),next=rest.length?rest[0].v:-999;const clear=low-next>=GAP;if(!clear)amb++;
@@ -28,12 +30,12 @@ const T={fen:spec.fen};const out=[];const say=(s)=>{out.push(s);console.log(s);}
     say('  kept: '+kept.map(x=>san(g,x.m)+' '+x.v.toFixed(2)).join(', ')+'   next: '+(rest[0]?san(g,rest[0].m)+' '+rest[0].v.toFixed(2):'none')+'   margin '+(low-next).toFixed(2)+(clear?'':'   AMBIGUOUS: under '+GAP));
     const n={m:{}};
     for(const x of kept){const m=E.uciToMove(g,x.m);const g1=E.makeMove(g,m);if(goal(g1)){n.m[x.m]=1;say('  '+san(g,x.m)+' '+x.v.toFixed(2)+': THE GOAL');continue;}
-      const an=x.pv[1]?await answer(g1,x.pv[1]):{u:null,how:''},ru=an.u;const rm=ru&&E.uciToMove(g1,ru);if(!rm){say('  '+san(g,x.m)+': NO REPLY in the engine line');amb++;continue;}const g2=E.makeMove(g1,rm);
+      const an=x.pv[1]?await answer(g1,x.pv[1],x.mate!=null?null:-x.v):{u:null,how:''},ru=an.u;const rm=ru&&E.uciToMove(g1,ru);if(!rm){say('  '+san(g,x.m)+': NO REPLY in the engine line');amb++;continue;}const g2=E.makeMove(g1,rm);
       if(goal(g2)){n.m[x.m]=ru;say('  '+san(g,x.m)+' '+x.v.toFixed(2)+', reply '+san(g1,ru)+an.how+': THE GOAL');continue;}
       if(depth+1>=MAX){say('  '+san(g,x.m)+' '+x.v.toFixed(2)+', reply '+san(g1,ru)+an.how+': NO GOAL within '+MAX+' moves');amb++;continue;}
       say('  '+san(g,x.m)+' '+x.v.toFixed(2)+', reply '+san(g1,ru)+an.how+': on');const sub=await node([...mv,x.m,ru],depth+1);n.m[x.m]=Object.assign({r:ru},sub);}
     /* the slips */
-    const reps={};const lines=[];for(const x of rest){const m=E.uciToMove(g,x.m);const w=E.wrongWhy(g,m);const g1=E.makeMove(g,m);const an=(x.pv[1]&&!w)?await answer(g1,x.pv[1]):{u:x.pv[1],how:''},ru=an.u;const ok=!!ru&&!!E.uciToMove(g1,ru);
+    const reps={};const lines=[];for(const x of rest){const m=E.uciToMove(g,x.m);const w=E.wrongWhy(g,m);const g1=E.makeMove(g,m);const an=(x.pv[1]&&!w)?await answer(g1,x.pv[1],x.mate!=null?null:-x.v):{u:x.pv[1],how:''},ru=an.u;const ok=!!ru&&!!E.uciToMove(g1,ru);
       if(w){lines.push(san(g,x.m)+' '+(x.mate!=null?'#'+x.mate:x.v.toFixed(2))+' board: '+w.text);continue;}if(!ok){lines.push(san(g,x.m)+' '+x.v.toFixed(2)+' NO REPLY');amb++;continue;}
       (reps[ru]=reps[ru]||[]).push(x.m);lines.push(san(g,x.m)+' '+(x.mate!=null?'#'+x.mate:x.v.toFixed(2))+' reply '+san(g1,ru)+an.how);}
     const top=Object.keys(reps).sort((a,b)=>reps[b].length-reps[a].length)[0];if(top){n.x=top;const w={};for(const ru of Object.keys(reps))if(spec.words&&spec.words[ru])w[ru]=spec.words[ru];if(Object.keys(w).length)n.w=w;const o={};for(const ru of Object.keys(reps))if(ru!==top)for(const u of reps[ru])o[u]=ru;if(Object.keys(o).length)n.o=o;}

@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8833,5 +8833,5 @@
+   useEffect(()=>{if(!tu||!tu.wait)return;const w=tu.wait,t=setTimeout(()=>setTu(p=>(p&&p.wait===w)?{...p,mv:[...p.mv,w.u],wait:null,done:w.done,msg:w.done?{k:'done'}:null}:p),450);return()=>clearTimeout(t);},[tu&&tu.wait]);   /* the reply comes when Tactics' and Puzzles' do */
+   useEffect(()=>{if(tu&&!tu.wait){const k=keepRef.current;
+-      if(tu.done){if(k&&k.s===tu.s)keepRef.current=null;if(!tu.shown&&_own&&mDone.indexOf(100+tu.s)<0){markDone(100+tu.s);if(onTurn)onTurn(tu.s+1);}}
++      if(tu.done){if(k&&k.s===tu.s)keepRef.current=null;if(_own&&mDone.indexOf(100+tu.s)<0){markDone(100+tu.s);if(onTurn)onTurn(tu.s+1);}}
+       else if(tu.mv.length)keepRef.current={s:tu.s,mv:tu.mv,shown:tu.shown};}
+     if(!_own)return;try{const p=tacPlaceRead()||{t:tab,m:mi,s:si},q=keepRef.current;if(q&&q.mv.length)p.u={s:q.s,mv:q.mv,...(q.shown?{shown:1}:null)};else delete p.u;localStorage.setItem(TAC_PLACE,JSON.stringify(p));}catch(e){}

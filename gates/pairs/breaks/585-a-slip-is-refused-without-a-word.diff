@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8824,5 +8824,5 @@
+     if(!m){setTu({...tu,sel:null});return;}
+     const j=turnJudge(T,T.kpk?kpkNow():null,tu.mv,m);
+-    if(!j.ok){setTu({...tu,sel:null,show:null,msg:{k:'slip',head:j.head,body:j.body,to:j.to}});return;}
++    if(!j.ok){setTu({...tu,sel:null,show:null,msg:null});return;}
+     setTu({...tu,mv:[...tu.mv,j.u],sel:null,show:null,msg:(j.done&&!j.reply)?{k:'done'}:null,done:j.done&&!j.reply,wait:j.reply?{u:j.reply,done:j.done}:null});};
+   const tuHint=()=>setTu(p=>p?{...p,msg:(p.msg&&p.msg.k==='hint')?null:{k:'hint'}}:p);

@@ -22,13 +22,14 @@
 //           leaves it at the first position where a second move keeps the goal; every reply is a legal move of the other side.
 //  TC-TS12c one slip a turn: the move is refused with a sentence that names the other side's reply, and that reply is a legal move in the position after the slip.
 //  TC-TS12d the whole of each turn, every position he can reach by moves that keep the goal: none without a move that keeps it, the goal reached from each by the moves Show me
-//           plays, every other legal move refused with a sentence whose named reply is legal.
+//           plays, every other legal move refused with a sentence whose named reply is legal; on the exact table every answer of the king is one of those that hold out longest.
 //  TC-TS12e what a slip's sentence says of the board is true of it, recomputed here: 'takes the pawn', 'inside the pawn's square', 'takes the opposition', 'takes the queen',
 //           'is stalemate'; a table turn's goal is on the board at each of its ends (the rook on the seventh rank, the knight on its square, the queens gone).
 //  TC-TS12f each sentence of a turn that makes a claim about its position holds there: one predicate a claim, pinned by its own words (gate 175's pattern).
 //  with the engine (block engine):
 //  TC-TS12g at the first position of each turn that has a move to refuse, the moves that keep the goal are the engine's best and every other move is worse by a clear margin (a
-//           pawn or more; a win against a draw on the exact table), and after the slip and the reply the sentence names, the engine agrees the goal is gone.
+//           pawn or more; a win against a draw on the exact table), and after the slip and the reply the sentence names, the engine agrees the goal is gone. On a turn's own table the
+//           other side's answer to each move that keeps the goal is read too: it gives nothing away that Black could keep (0.6 at most, by the engine's score before and after it).
 //  on the screen (block screen), at his size (375x761 with his insets), 375x667, 320x568, 320x520 and held sideways (812x375 with the real insets):
 //  TC-TS12h reading: the lesson's bubble ends with Your turn, a tap of 44 by 44 or more in type of 12 points or more, drawn whole inside the bubble and over none of its words
 //           (under the bubble's x where the bubble has the room, else at the end of the words, a scroll away on a short phone);
@@ -84,13 +85,14 @@ const replySans=(T,mv,u)=>{const g=E.turnAt(T,[...mv,u]);return g?E.getLegal(g).
 const slipOf=(T)=>{for(const other of [false,true]){const ln=playLine(T,other);for(let k=0;k<=ln.mv.length;k+=2){const mv=ln.mv.slice(0,k);const {no}=judgeAll(T,mv);const pick=no.filter(x=>named(x)).sort((p,q)=>(p.u<q.u?-1:1))[0];if(pick)return {mv,...pick,reply:named(pick)};}}return null;};
 /* the whole of a turn: every position reached by moves that keep the goal (read once a turn, kept) */
 const _wh=new Map();const whole=(T)=>{if(!_wh.has(T))_wh.set(T,walkAll(T));return _wh.get(T);};
-const walkAll=(T)=>{const seen=new Set(),q=[[]],bad=[];let acc=0,no=0,ends=0,dead=0,far=0,unsaid=0;const goals=[];
+const walkAll=(T)=>{const seen=new Set(),q=[[]],bad=[];let acc=0,no=0,ends=0,dead=0,far=0,unsaid=0,soft=0,ans=0;const goals=[];
   while(q.length){const mv=q.shift();const {g,acc:A,no:N}=judgeAll(T,mv);if(!g){bad.push('no position after '+mv.join(' '));continue;}const key=E.toFEN(g).split(' ').slice(0,2).join(' ');if(seen.has(key))continue;seen.add(key);
     if(!A.length){dead++;bad.push('nothing keeps the goal at '+key);continue;}acc+=A.length;no+=N.length;
     for(const x of N){const r=named(x);const stale=/is stalemate/.test(x.head);if(stale?E.getStatus(E.turnAt(T,[...mv,x.u]))!=='stalemate':(!r||!replySans(T,mv,x.u).includes(r))){unsaid++;if(bad.length<6)bad.push(x.san+' at '+key+': "'+x.head+' '+x.body+'"');}}
     {let m2=mv.slice(),ok=false;for(let i=0;i<40&&!ok;i++){const u=E.turnShow(T,tb(T),m2);const j=u&&judgeAll(T,m2).acc.find(x=>x.u===u);if(!j)break;m2=[...m2,j.u];if(j.reply)m2=[...m2,j.reply];ok=j.done;}if(!ok){far++;if(bad.length<6)bad.push('Show me does not reach the goal from '+key);}}
-    for(const j of A){if(j.done){ends++;goals.push([...mv,j.u,...(j.reply?[j.reply]:[])]);}else q.push([...mv,j.u,j.reply]);}}
-  return {n:seen.size,acc,no,ends,dead,far,unsaid,bad,goals};};
+    for(const j of A){if(j.reply){ans++;if(T.kpk){const ng=E.turnAt(T,[...mv,j.u]);const v=E.getLegal(ng).map(x=>({u:E.turnUci(x),v:E.kpkPlies(tb(T),E.makeMove(ng,x))}));const got=(v.find(x=>x.u===j.reply)||{}).v;if(!(got<255&&got===Math.max(...v.map(x=>x.v)))){soft++;if(bad.length<6)bad.push('the answer '+j.reply+' at '+key+' after '+j.u+' lasts '+got+' of '+Math.max(...v.map(x=>x.v)));}}}   /* on the exact table: the king's answer is one of those that hold out longest */
+      if(j.done){ends++;goals.push([...mv,j.u,...(j.reply?[j.reply]:[])]);}else q.push([...mv,j.u,j.reply]);}}
+  return {n:seen.size,acc,no,ends,dead,far,unsaid,soft,ans,bad,goals};};
 /* the board's own facts, computed here */
 const men=(g)=>{const o={w:[],b:[]};g.board.forEach((row,r)=>row.forEach((p,c)=>{if(p)o[p.c].push({t:p.t,r,c});}));return o;};
 const find=(g,c,t)=>men(g)[c].filter(p=>p.t===t);
@@ -150,15 +152,17 @@ const rows=()=>{const P='the judge: ';const src=fs.readFileSync(APP,'utf8');
     const s=slipOf(T);const legal=s?replySans(T,s.mv,s.u):[];
     L.say(!!s&&legal.includes(s.reply)&&s.head.length>4&&s.body.length>4,Q+'TC-TS12c a slip'+(s?(s.mv.length?' after '+s.mv.map((u,i)=>sanOf(E.turnAt(T,s.mv.slice(0,i)),u)).join(' '):' at the start')+', '+s.san+': "'+s.head+' '+s.body+'" - the reply it names, '+s.reply+', is '+(legal.includes(s.reply)?'a legal move there':'NO LEGAL MOVE there'):': NONE FOUND - no position on its two lines has a move to refuse with a reply to name'),s);
     const w=whole(T);
-    L.say(w.n>0&&w.ends>0&&w.dead===0&&w.far===0&&w.unsaid===0&&w.bad.length===0,Q+'TC-TS12d the whole turn: '+w.n+' positions he can reach, '+w.acc+' moves that keep the goal, '+w.no+' refused, the goal reached at '+w.ends+' ends; '+w.dead+' positions with no move that keeps it, '+w.far+' from which Show me does not reach the goal, '+w.unsaid+' refusals whose named reply is no legal move'+(w.bad.length?'; '+w.bad.slice(0,3).join('; '):''),w.bad);
+    L.say(w.n>0&&w.ends>0&&w.dead===0&&w.far===0&&w.unsaid===0&&w.soft===0&&w.bad.length===0,Q+'TC-TS12d the whole turn: '+w.n+' positions he can reach, '+w.acc+' moves that keep the goal, '+w.no+' refused, the goal reached at '+w.ends+' ends; '+w.dead+' positions with no move that keeps it, '+w.far+' from which Show me does not reach the goal, '+w.unsaid+' refusals whose named reply is no legal move'+(T.kpk?'; of '+w.ans+' answers of the king '+w.soft+' that do not hold out as long as he can':'')+(w.bad.length?'; '+w.bad.slice(0,3).join('; '):''),w.bad);
     /* e: what the sentences of every refusal say of the board */
-    {const bad=[];let said={pawn:0,square:0,opp:0,queen:0,rook:0,file:0,stands:0,past:0,stale:0,plain:0,board:0};const seen=new Set(),q=[[]];const gf=T.kpk?null:goalOf(n,T);let ends=0;
+    {const bad=[];let said={pawn:0,square:0,opp:0,queen:0,rook:0,hit:0,guard:0,stands:0,past:0,stale:0,plain:0,board:0};const seen=new Set(),q=[[]];const gf=T.kpk?null:goalOf(n,T);let ends=0;
       while(q.length){const mv=q.shift();const {g,acc,no}=judgeAll(T,mv);if(!g)continue;const key=E.toFEN(g).split(' ').slice(0,2).join(' ');if(seen.has(key))continue;seen.add(key);
         for(const x of no){const t=x.head+' '+x.body;const g1=E.turnAt(T,[...mv,x.u]);const r=named(x);const m=r&&E.getLegal(g1).find(y=>sanOf(g1,E.turnUci(y))===r);const g2=m?E.makeMove(g1,m):null;const w=[];
           if(/is stalemate/.test(t)){said.stale++;if(E.getStatus(g1)!=='stalemate')w.push('not stalemate');}
           else if(/takes the queen/.test(t)){said.queen++;if(!g2||find(g2,'w','q').length)w.push('the queen stands');}
           else if(/next his rook comes to c8, and the file is not yours alone/.test(t)){said.rook++;if(!g2||!E.getLegal(asBlack(g2)).some(y=>g2.board[y.fr][y.fc].t==='r'&&sq(y.tr,y.tc)==='c8'))w.push('no black rook can come to c8 next');}
-          else if(/his rook holds the file now/.test(t)){said.file++;const cf=(c)=>g2?find(g2,c,'r').filter(y=>y.c===2).length:-1;if(cf('b')<1||cf('w')!==0)w.push('no black rook alone on the c-file');}
+          else if(/your knight is hit and has to move/.test(t)){said.hit++;const kn=g2&&find(g2,'w','n')[0];if(!kn||!E.getLegal(asBlack(g2)).some(y=>y.tr===kn.r&&y.tc===kn.c&&g2.board[y.fr][y.fc].t==='p'))w.push('no black pawn attacks the knight');}
+          else if(/ and hits your knight/.test(t)){said.hit++;const kn=g2&&find(g2,'w','n')[0];if(!kn||!E.getLegal(asBlack(g2)).some(y=>y.tr===kn.r&&y.tc===kn.c))w.push('nothing of Black attacks the knight');}
+          else if(/his king guards c7 now/.test(t)){said.guard++;const k=g2&&find(g2,'b','k')[0];if(!k||cheb(k,at('c7'))!==1)w.push('the king is not beside c7');}
           else if(/the pawn stands on your knight\u2019s square now/.test(t)){said.stands++;if(!g2||!is(g2,'d4','b','p'))w.push('no black pawn on d4');}
           else if(/the pawn has gone past d4/.test(t)){said.past++;if(!g2||!is(g2,'d3','b','p'))w.push('no black pawn on d3');}
           else if(/takes the pawn/.test(t)){said.pawn++;if(!g2||find(g2,'w','p').length)w.push('the pawn stands');}
@@ -167,7 +171,7 @@ const rows=()=>{const P='the judge: ';const src=fs.readFileSync(APP,'utf8');
           else if(/with best play it is a draw/.test(t))said.plain++;else said.board++;
           if(w.length&&bad.length<5)bad.push(x.san+': "'+t+'" - '+w.join(', '));}
         for(const j of acc){const m2=[...mv,j.u,...(j.reply?[j.reply]:[])];if(j.done){ends++;const e=E.turnAt(T,m2);if(T.kpk?!(find(e,'w','q').length===1&&!E.getLegal(e).some(y=>e.board[y.tr][y.tc])&&E.getStatus(e)!=='stalemate'):!(gf&&gf(e))){if(bad.length<5)bad.push('the goal is not on the board after '+m2.join(' '));}}else q.push(m2);}}
-      L.say(bad.length===0&&ends>0&&(T.kpk||!!gf),Q+'TC-TS12e what its refusals say of the board is true of it ('+Object.keys(said).filter(k=>said[k]).map(k=>said[k]+' '+({pawn:'take the pawn',square:'inside the square',opp:'take the opposition',queen:'take the queen',rook:'a rook that can come to c8',file:'a rook alone on the c-file',stands:'the pawn on d4',past:'the pawn past d4',stale:'stalemate',plain:'a draw with best play (the engine block reads one)',board:'by the board\'s own reason or the reply alone'})[k]).join(', ')+'), and the goal "'+T.goal+'" is on the board at each of its '+ends+' ends'+(bad.length?'; NOT '+bad.join('; '):''),bad);}
+      L.say(bad.length===0&&ends>0&&(T.kpk||!!gf),Q+'TC-TS12e what its refusals say of the board is true of it ('+Object.keys(said).filter(k=>said[k]).map(k=>said[k]+' '+({pawn:'take the pawn',square:'inside the square',opp:'take the opposition',queen:'take the queen',rook:'a rook that can come to c8',hit:'the knight hit',guard:'the king beside c7',stands:'the pawn on d4',past:'the pawn past d4',stale:'stalemate',plain:'a draw with best play (the engine block reads one)',board:'by the board\'s own reason or the reply alone'})[k]).join(', ')+'), and the goal "'+T.goal+'" is on the board at each of its '+ends+' ends'+(bad.length?'; NOT '+bad.join('; '):''),bad);}
     /* f: the claims of its sentences */
     {const C=CLAIMS[n]||[];const g=E.fromFEN(T.fen);const bad=[];for(const [k,re,fn] of C){let ok=false;try{ok=re.test(T[k])&&fn(g,T,n)===true;}catch(e){ok=false;}if(!ok)bad.push(k+' "'+String(re).slice(1,48)+'"'+(re.test(T[k]||'')?' DOES NOT HOLD':' IS NOT IN ITS WORDS'));}
       L.say(C.length>=4&&bad.length===0,Q+'TC-TS12f '+C.length+' claims of its sentences hold on its position'+(bad.length?'; NOT '+bad.join('; '):'')+(C.length<4?' - FEWER THAN FOUR CLAIMS ARE WRITTEN FOR IT':''),bad);}
@@ -188,7 +192,9 @@ const engine=async()=>{const P='the engine: ';const show=(x)=>x.m+' '+(x.mate!=n
     const g1=E.turnAt(T,[...s.mv,s.u]);const rm=g1&&E.getLegal(g1).find(y=>sanOf(g1,E.turnUci(y))===s.reply);const g2=rm?E.makeMove(g1,rm):null;const after=g2?(await bestN(E.toFEN(g2),1,depth))[0]:null;
     const kept=(await bestN(E.toFEN(E.turnAt(T,s.mv)),1,depth))[0];   /* the best there is where the slip was played */
     const gone=!!after&&!!kept&&(T.kpk?(Math.abs(after.v)<=0.5&&kept.v>=2):(kept.v-after.v>=1));
-    L.say(setOk&&clear&&gone,Q+'TC-TS12g at '+fen+' (depth '+depth+') the '+A.length+' move'+(A.length>1?'s':'')+' that keep'+(A.length>1?'':'s')+' the goal ('+A.join(', ')+') '+(setOk?'are':'ARE NOT')+' the engine\'s best - '+r.map(show).join(', ')+' - '+(clear?'clear of':'NOT CLEAR OF')+' the next; after the slip '+s.san+' and '+s.reply+' the engine reads '+(after?show(after):'nothing')+' where it read '+(kept?show(kept):'nothing')+' before: the goal is '+(gone?'gone':'NOT GONE'),{r,after,kept});}};
+    /* 'the other side defends as well as it can', on a turn's own table (the exact table's answers are read in d): the score after each kept move's answer is not better for him than the engine held before it */
+    const soft=[],said=[];if(!T.kpk)for(const a of F.acc)if(a.reply){const before=(r.find(x=>x.m===a.u)||{}).v,g3=E.turnAt(T,[...F.mv,a.u,a.reply]);const w=g3?(await bestN(E.toFEN(g3),1,depth))[0]:null;if(!w||before==null){soft.push(a.u+' '+a.reply+' not read');continue;}said.push(a.u+' '+a.reply+' '+before.toFixed(2)+' then '+w.v.toFixed(2));if(w.v-before>0.6)soft.push(a.u+' '+a.reply+' gives him '+(w.v-before).toFixed(2));}
+    L.say(setOk&&clear&&gone&&soft.length===0,Q+'TC-TS12g at '+fen+' (depth '+depth+') the '+A.length+' move'+(A.length>1?'s':'')+' that keep'+(A.length>1?'':'s')+' the goal ('+A.join(', ')+') '+(setOk?'are':'ARE NOT')+' the engine\'s best - '+r.map(show).join(', ')+' - '+(clear?'clear of':'NOT CLEAR OF')+' the next; after the slip '+s.san+' and '+s.reply+' the engine reads '+(after?show(after):'nothing')+' where it read '+(kept?show(kept):'nothing')+' before: the goal is '+(gone?'gone':'NOT GONE')+(T.kpk?'':'; Black\'s answer to each move that keeps the goal gives nothing away ('+(said.join(', ')||'none is answered there')+')'+(soft.length?' BUT '+soft.join('; '):'')),{r,after,kept,soft});}};
 
 /* ── the screen ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 /* the 64 squares as drawn: a picture a piece, '' an empty square (gate 496's reading) */
@@ -229,7 +235,9 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g585-'+G.k);let
   const spot=(re)=>b.page.evaluate((s)=>{const re=new RegExp(s,'u');for(const x of document.querySelectorAll('button,[role=button]')){const q=x.getBoundingClientRect();if(!(q.width>1&&q.height>1)||getComputedStyle(x).visibility==='hidden')continue;if(!re.test((x.getAttribute('aria-label')||(x.textContent||'')).replace(/\s+/g,' ').trim()))continue;const cx=q.left+q.width/2,cy=q.top+q.height/2;if(cx<0||cy<0||cx>=innerWidth||cy>=innerHeight)continue;const h=document.elementFromPoint(cx,cy);if(h&&(h===x||x.contains(h)))return [cx,cy,x.getAttribute('aria-label')||''];}return null;},re);
   const tap=async(re,ms)=>{const p=await spot(re);if(!p)throw new Error('no control says '+re);await b.page.mouse.click(p[0],p[1]);await wait(ms==null?450:ms);return p;};
   const count=()=>b.page.evaluate(()=>{for(const e of document.querySelectorAll('button,[aria-label]')){const m=/^Idea (\d+) of 18, /.exec(e.getAttribute('aria-label')||'');if(m)return +m[1];}return null;});
-  const goIdea=async(n)=>{if((await count())===n)return;await tap('^Idea \\d+ of 18, ',500);await tap('^'+n+'\\. ',600);};
+  /* a row of the idea list by its number, scrolled to the middle of its list first, as a finger does on a short screen */
+  const row=async(n)=>{await b.page.evaluate((n)=>{const e=[...document.querySelectorAll('[role=dialog] button')].find(x=>(x.getAttribute('aria-label')||(x.textContent||'')).trim().startsWith(n+'. '));if(e)e.scrollIntoView({block:'center'});},n);await wait(150);return spot('^'+n+'\\. ');};
+  const goIdea=async(n)=>{if((await count())===n)return;await tap('^Idea \\d+ of 18, ',500);await row(n);await tap('^'+n+'\\. ',600);};
   const lesson=(n)=>rd({says:'^(\u{1F440} .*)?'+esc(STR[n-1].text.slice(0,24)),dialog:true});
   /* his move on the screen: the piece, then the square; ms until the board shows the position after the moves `after` (with the reply, where one comes) */
   const play=async(T,u,after)=>{await b.tapSq(u.slice(0,2));const c=await b.sqCenter(u.slice(2,4));const want=E.toFEN(E.turnAt(T,after));const t=Date.now();await b.page.mouse.click(c.x,c.y);
@@ -250,7 +258,7 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g585-'+G.k);let
       if(i===1){   /* Hint, twice; then Show me */
         await tap('^Hint$',450);r.h1=await rd({says:'^\u{1F4A1}',dialog:true});await tap('^Hint$',450);r.h2=await rd({says:'^\u{1F4A1}',dialog:true});
         await tap('^Show me$',450);r.s1=await rd({says:'^The move is ',dialog:true});r.sp=await pics();r.su=E.turnShow(T,tb(T),[]);r.sat=await sqOf(b,r.su.slice(2,4));await shot(b,G.k+'-'+n+'-3-show-me');
-        const g=await toGoal(T,[]);r.shownEnd=await rd({says:'Goal reached',dialog:true});r.shownGo=g;r.shownStore=await store();await tap('^Idea \\d+ of 18, ',500);r.shownRow=await spot('^'+n+'\\. ');await tap('^Close$',400);
+        const g=await toGoal(T,[]);r.shownEnd=await rd({says:'Goal reached',dialog:true});r.shownGo=g;r.shownStore=await store();await tap('^Idea \\d+ of 18, ',500);r.shownRow=await row(n);await tap('^Close$',400);
         await tap('^Show the whole lesson$',500);await openTurn(n,true);r.m1b=await rd({says:'^Your turn: ',dialog:true});}
       /* the slip found in node */
       const s=slipOf(T);r.s=s;if(s){let mv=[];for(let k=0;k<s.mv.length;k+=2){const ms=await play(T,s.mv[k],s.mv.slice(0,k+2));if(ms==null)throw new Error('idea '+n+': the board never showed '+s.mv.slice(0,k+2).join(' '));mv=s.mv.slice(0,k+2);await wait(460);}
@@ -263,7 +271,7 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g585-'+G.k);let
         await tap('^Show the whole lesson$',500);K.les=await lesson(n);K.p4=await pics();if(K.les.bub&&K.les.bub.close){const c=K.les.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(500);}K.p5=await pics();K.intro2=(await rd({says:'^Your turn: ',dialog:true})).bub;}
       /* to the goal */
       const g=await toGoal(T,mv);r.go=g;r.end=await rd({says:'Goal reached',dialog:true});r.pe=await pics();r.done=await b.page.evaluate(LINE,'\u2713 '+T.goal);r.fs2=await b.page.evaluate(MINFS,'\u2713 '+T.goal);r.st=await store();r.tail2=await sqOf(b,G.side?'a6':'d8');await shot(b,G.k+'-'+n+'-5-the-goal');
-      await tap('^Idea \\d+ of 18, ',500);r.row=await spot('^'+n+'\\. ');await tap('^Close$',400);
+      await tap('^Idea \\d+ of 18, ',500);r.row=await row(n);await tap('^Close$',400);
       if(i===0){   /* the same turn finished again: nothing more is counted */
         await tap('^Show the whole lesson$',500);await openTurn(n,true);const g2=await toGoal(T,[]);r.again=g2;r.st2=await store();}
     }
