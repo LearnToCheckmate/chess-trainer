@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 45fd481a..275c91aa 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -23978,3 +23978,3 @@ function AppMain(){
+         const _revFlip=vp.w>=360;   /* batch 17 LY20 (jobs/one-bottom-row-pattern-on-every-board-screen-2026-12-15, his q6 = Desk 202 A): back arrows, Key move and Analyze, FLIP, then the forward arrows; at 320 the six stay and Flip is in the ... sheet only. The gap goes 8 -> 7 so the seven are 44 or more on his phone (B4 measured 43.8 at 8) */
+-        const _tb=(anaMode?_row1:(<div data-ct="rev-row1" data-tb="1" style={{display:'flex',gap:rev7Side?Math.min(7,Math.floor((rev7Room-7*44)/3)/2):((vp.w<360||_whyRow)?6:(_revFlip?7:8)) /* #554 item 115: six at 320 - (320-20-5x6)/6 = 45, over 44. #554 item 106 (his q12 A): with the graph button, seven at 6 apart - 45.6 at 375 */,alignItems:'stretch'}}>{/* #550 antagonist A round 3, A3-1: Key move is NOT beside Forward - item (2) was the star 6pt from next; Analyze sits between them */}
++        const _tb=(anaMode?_row1:(<div data-ct="rev-row1" data-tb="1" style={{position:'relative',top:48,display:'flex',gap:rev7Side?Math.min(7,Math.floor((rev7Room-7*44)/3)/2):((vp.w<360||_whyRow)?6:(_revFlip?7:8)) /* #554 item 115: six at 320 - (320-20-5x6)/6 = 45, over 44. #554 item 106 (his q12 A): with the graph button, seven at 6 apart - 45.6 at 375 */,alignItems:'stretch'}}>{/* #550 antagonist A round 3, A3-1: Key move is NOT beside Forward - item (2) was the star 6pt from next; Analyze sits between them */}
+             {/* #550 round-3 suite, gate 26 TC-INV-02a: ONE glyph height across the toolbar - chevrons, star and Analyze all 20px (they were 22, text and 17) */}

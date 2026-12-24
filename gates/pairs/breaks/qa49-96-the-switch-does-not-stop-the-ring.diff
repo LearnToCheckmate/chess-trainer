@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index c836bd1d..27e8d4f8 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17771,3 +17771,3 @@ function AppMain(){
+       const fr=isFriend(oppUid);if(!fr&&friendsData.mem&&!blocks[oppUid])return;   /* ON8: his friends are not read yet: looked at again when they are (the list is one of this effect's own) */
+-      if(vcNoRingRef.current||!fr){const C=window.CTCloud;if(C)C.gamePush(og.id,{rtc:Object.assign({},rtc,{hangup:cloudUser.uid,declined:fr?'noring':'friends'})}).catch(()=>{});return;}   /* #550 item (87): the switch - declined without ringing. ON8: and so is a call from a player who is not a friend (an older app still offers him the button) */
++      if(!fr){const C=window.CTCloud;if(C)C.gamePush(og.id,{rtc:Object.assign({},rtc,{hangup:cloudUser.uid,declined:fr?'noring':'friends'})}).catch(()=>{});return;}   /* #550 item (87): the switch - declined without ringing. ON8: and so is a call from a player who is not a friend (an older app still offers him the button) */
+       vcSet('ringing');return;}
