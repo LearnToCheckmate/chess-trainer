@@ -58,16 +58,18 @@
 //  TC-LY21g3c the board does not move between the 13 motifs or when the task opens.
 //  TC-LY21g3d the more tap's room is kept on the line it ends and on no other (his pick B on card 80, which gate 175 read on the wrong-try line until that
 //           line went into the bubble): where two or more lines of the task show, each line above the last breaks where the same words break at the full
-//           width of the box (laid out beside it for the comparison). Read at 360x640, the size at which two lines show over the tap (motifs 4 and 12).
+//           width of the box (laid out beside it for the comparison). RE-KEYED batch 18, B14, 24 Dec 2026: read at 375x640, where the box holds two lines and the longest tasks have
+//           three. It was 360x640 until LY33's red (gate 493 TC-LY33e) gave the box there the 6 points the page had kept over a tab bar it no longer draws: every task is whole at that size
+//           now, so TC-LY21g3b reads it with the sizes that show no more tap. At a size where no motif shows two lines over the tap a NOTE says so: it is not a pass.
 //  TC-LY24e [LY24's short-phone part, the lead's ruling of 23 Dec 2026: 'The board is never covered' holds at the end of the drill too] the drill's end card is
 //           over no square of the board, its words whole, its two buttons 44 tall and under their own centres, and Go again takes it away. Read at every size of the
 //           list and at 375x667 (at 320x568 the card, 121 tall from 50, stood over rank 8 from 136 on the tree before; it is drawn compact there now).
-// CT_G433_SCREENS=tactics,puzzles,drill,task,end and CT_G433_GEOS=kunal761,se,side-ins,side,tablet,w360,w375h667 narrow a run (a subset is never the whole gate).
+// CT_G433_SCREENS=tactics,puzzles,drill,task,end and CT_G433_GEOS=kunal761,se,side-ins,side,tablet,w360,w375h640,w375h667 narrow a run (a subset is never the whole gate).
 // CT_G433_SHOTS=<dir> also writes a picture of each state read.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=16 red=1 scope=trial:42c6bbd537cc how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/one-header-pattern-on-every-screen-take-2-2026-12-20--drill-end-card.json, break the-end-card-is-never-compact: the tree before: the end card keeps its two lines and its padding at 320x568, 121 tall from 50, and stands over 35px of rank 8 - red: TC-LY24e; the real code (bundle 7a2781b6144a) 16 of 16 in the same run
 const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const INS='0,21,47,47';
-const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true},{k:'side',geo:'w812h375',side:true},{k:'tablet',geo:'w820h1180',only:['tactics']},{k:'w360',geo:'w360',only:['task']},{k:'w375h667',geo:'w375h667',only:['end']}];
+const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'se',geo:'se'},{k:'side-ins',geo:'w812h375',ins:INS,side:true},{k:'side',geo:'w812h375',side:true},{k:'tablet',geo:'w820h1180',only:['tactics']},{k:'w360',geo:'w360',only:['task']},{k:'w375h640',geo:'w375h640',only:['task']},{k:'w375h667',geo:'w375h667',only:['end']}];
 const ONLYG=(process.env.CT_G433_GEOS||'').split(',').filter(Boolean),ONLYS=(process.env.CT_G433_SCREENS||'').split(',').filter(Boolean);
 const SHOTS=process.env.CT_G433_SHOTS||'';
 const {WHITE,READ,same,byName,pt,tapName,tapClose,shots,launch:LAUNCH,sqOf,until,bubble,closed}=require('../drive/bubble');const shot=shots(SHOTS);   /* the reading and the lines every bubble gets, shared with gate 437 */
@@ -143,7 +145,7 @@ const puzzles=async(G)=>{const P=G.k+' puzzles: ';const b=await LAUNCH(G,'g433-p
   const up=!!m0&&!!m0.board&&m0.n64===64&&!!m0.task&&byName(m0,/^Hint$/).length===1&&byName(m0,/^Show move$/).length===1;
   const miss=unsaid({'the wrong move\'s line':w,'the first right move\'s line':r,'the solve\'s line':s,'Show move\'s line':v});
   L.say(up&&!!w&&!!r&&!!s&&!!v&&miss.length===0&&!err,P+'TC-LY26a PRECONDITION the puzzle is up with its board ('+pt(m0&&m0.board)+'), its task and Hint and Show move; a wrong move, the two right moves and Show move were taken, and the words of each are on screen'+(miss.length?' - NOT ON SCREEN: '+miss.join(', '):'')+(err?' ('+err+')':''),m0&&{board:m0.board,task:m0.task,miss});
-  if(up&&w&&r&&s&&v){const need=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous puzzle$/,/^Next puzzle$/,/^(Puzzle )?1 of \d+/];
+  if(up&&w&&r&&s&&v){const need=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous puzzle$/,/^Next puzzle$/,/^(Puzzle )?\d+ of \d+/];   /* RE-KEYED batch 18 PZ24: this puzzle is number 15 of Novice now, it was the first */
     const GG=Object.assign({},G,{need}),G2=Object.assign({},G,{need:need.slice(0,8)});
     bubble(P,'after a wrong move (Re7)',w,m0,e7,GG,/^✗ Re7 /);closed(P,'after a wrong move (Re7)',wc,m0);
     bubble(P,'after the first right move (Re8+)',r,m0,e8,GG,/^✓ Re8\+: good! Now finish it\.$/);
@@ -263,11 +265,12 @@ const task=async(G)=>{const P=G.k+' tactics task: ';const b=await LAUNCH(G,'g433
     const bad=rows.map((m,i)=>({i:i+1,cut:m.cut,oy:m.boxSc.oy,scrolls:m.boxSc.sh>m.boxSc.ch+1&&/auto|scroll/.test(m.boxSc.oy),mask:m.boxSc.mask,lines:m.lines.map(x=>x.st).join(',')})).filter(x=>x.cut>0||x.scrolls||(x.mask&&x.mask!=='none'));
     L.say(bad.length===0,P+'TC-LY21g3a no line of the task is cut by its box on any of the 13 motifs, and the box neither scrolls nor fades - '+(bad.length?bad.length+' motifs fail: '+bad.map(x=>x.i+' ['+x.lines+(x.scrolls?' scrolls':'')+(x.mask!=='none'?' fades':'')+']').join(' '):'lines per motif: '+rows.map(m=>m.lines.filter(x=>x.st==='whole').length+'/'+m.lines.length).join(' ')),bad);
     const folded=rows.filter(m=>m.lines.some(x=>x.st==='out'));const noTap=folded.filter(m=>!(m.more.length===1&&m.more[0].hit&&m.more[0].inBox&&m.more[0].h>=43.5&&m.more[0].under===0));const extra=rows.filter(m=>!m.lines.some(x=>x.st==='out')&&m.more.length>0);
-    if(G.k==='w360'){
+    if(!G.side){
       const two=rows.map((m,i)=>({i:i+1,sh:m.lines.filter(x=>x.st==='whole').length,m})).filter(x=>x.m.more.length===1&&x.sh>=2);const early=[];
       for(const x of two)for(let k=0;k<x.sh-1;k++)if(x.m.brk.own[k]!==x.m.brk.full[k])early.push('motif '+x.i+' line '+(k+1)+': '+x.m.brk.own[k]+' characters, '+x.m.brk.full[k]+' at the full width');
-      L.say(two.length>=1&&early.length===0,P+'TC-LY21g3d on the '+two.length+' motifs that show two lines or more over a more tap (motif '+two.map(x=>x.i).join(', ')+') every line above the last breaks where the full width breaks it: '+(early.length?early.join('; '):'none breaks early'),{early,two:two.map(x=>({i:x.i,own:x.m.brk.own,full:x.m.brk.full}))});}
-    if(G.k==='se'||G.k==='w360'){
+      if(G.k!=='w375h640'&&two.length===0)L.note(P+'TC-LY21g3d NOT ASKED: no motif shows two lines or more over a more tap at this size (375x640 is the size that must)');
+      else L.say(two.length>=1&&early.length===0,P+'TC-LY21g3d on the '+two.length+' motifs that show two lines or more over a more tap (motif '+two.map(x=>x.i).join(', ')+') every line above the last breaks where the full width breaks it: '+(early.length?early.join('; '):'none breaks early'),{early,two:two.map(x=>({i:x.i,own:x.m.brk.own,full:x.m.brk.full}))});}
+    if(G.k==='se'||G.k==='w375h640'){
       L.say(folded.length>=1&&noTap.length===0&&extra.length===0,P+'TC-LY21g3b on the '+folded.length+' motifs whose task is longer than the box shows, a more tap is drawn inside the box, 44 tall, under its own centre and over no word ('+noTap.length+' fail'+(noTap.length?': motif '+noTap.map(m=>rows.indexOf(m)+1+' '+JSON.stringify(m.more)).join(' ').slice(0,300):'')+'); '+extra.length+' motifs show a more tap with nothing hidden',{folded:folded.length,noTap:noTap.length,extra:extra.length});
       const o=opened&&opened.bub;if(G.k==='se')
       L.say(!!o&&WHITE.test(o.bg)&&o.text.indexOf(rows[0].idea)>=0&&!o.overBoard&&!!o.sc&&(o.sc.sh<=o.sc.ch+1||/auto|scroll/.test(o.sc.oy))&&!!shut&&!shut.bub,P+'TC-LY21g3b a tap on it opens the white bubble with the whole task ('+(o?('"'+o.text.slice(0,60)+'" in '+o.bg+', '+o.t+'..'+o.b+', '+(o.overBoard?'OVER':'clear of')+' the board from '+(opened.board&&opened.board.t)):'no bubble')+'), and its close closes it ('+(shut&&!shut.bub)+')',o);

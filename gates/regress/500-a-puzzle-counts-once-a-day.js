@@ -56,8 +56,8 @@ const read=(b)=>b.page.evaluate((k)=>{const J=x=>{try{return JSON.parse(localSto
 const SOLVED=1,SHOWN=2;const marks=(s)=>Object.keys((s&&s.list)||{}).sort().map(k=>s.list[k]).join(',');
 const same=(x,y)=>['streak','xp','solved','online','steps','lesson','date','days','count','roll'].every(k=>x[k]===y[k]);
 const tell=(s)=>'streak '+s.streak+', '+s.xp+' XP, '+s.solved+' solved, '+s.steps+' of the day\'s 2 puzzles, '+s.days+' day'+(s.days===1?'':'s');
-// the first built-in puzzles in training order: 1 Re8+ Rf8 Rxf8 mate; 2 (Black) Rc1+ Rd1 Rxd1 mate; 3 (Black) Qe1 mate
-const LINE={1:[['e1','e8'],['e8','f8']],2:[['c8','c1'],['c1','d1']],3:[['h4','e1']]};
+// the first built-in puzzles in training order: 1 Rb8 mate (c2); 2 Qg7 mate (c3); 3 Qd8 mate (c0). RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23): they were g0, g1 and g2
+const LINE={1:[['b6','b8']],2:[['g2','g7']],3:[['d1','d8']]};
 async function play(b,n){const m=LINE[n];for(let i=0;i<m.length;i++){await b.move(m[i][0],m[i][1],0);if(i<m.length-1){await Z.waitMsg(b,/^✓/,3000);await b.settle(700);}}
   const w=await Z.waitMsg(b,/^(🎉|👁 (You saw the answer|Practice))/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};}
 const reset=(b)=>Z.tapBtn(b,/^(↺ Reset|Reset)$/,500);
@@ -86,7 +86,7 @@ L.run(async()=>{
         if(full){let c=null,d=null,fp=null,g=null,h=null,w=null,wr=null;const s0=f.s;
           try{await Z.tapAria(b,'Next puzzle',900);d=await play(b,2);
             await Z.tapAria(b,'Previous puzzle',900);c=await play(b,1);
-            await reset(b);await b.move('e1','e7',0);await Z.waitMsg(b,/^✗/,3000);w=await read(b);wr=await play(b,1);
+            await reset(b);await b.move('b6','b7',0);await Z.waitMsg(b,/^✗/,3000);w=await read(b);wr=await play(b,1);
             await b.home();await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,/^🧩 Free play/,900);fp=await shows(b);
             for(let i=0;i<4&&!/\b1 ?(of|\/) ?890\b/.test(fp);i++){await Z.tapAria(b,'Previous puzzle',500);fp=await shows(b);}
             g=await play(b,1);for(let i=0;i<3&&!/\b3 ?(of|\/) ?890\b/.test(await shows(b));i++)await Z.tapAria(b,'Next puzzle',700);h={a:await play(b,3)};   // Next goes to the next one not solved yet
@@ -131,7 +131,7 @@ L.run(async()=>{
         const saved=()=>b.page.evaluate(()=>{for(let i=(window.__saved||[]).length-1;i>=0;i--){const p=window.__saved[i].ctProgress;if(p&&p.ct_daily3)return JSON.parse(p.ct_daily3);}return null;});
         try{await Z.startTraining(b);await Z.tapAria(b,'Next puzzle',900);await play(b,2);
           await b.page.evaluate(()=>{const t=JSON.parse(localStorage.getItem('ct_daily3'));t.lesson=1;localStorage.setItem('ct_daily3',JSON.stringify(t));});await b.open();
-          const his=await b.page.evaluate(([mark,too])=>{const t=JSON.parse(localStorage.getItem('ct_daily3'));const k=Object.keys(t).find(x=>t[x]&&typeof t[x]==='object');const r={date:t.date,lesson:0,puz:1};if(k){const one=Object.keys(t[k])[0];r[k]={[one.replace(/1$/,'0')]:mark};if(too)r[k][one]=too;}return r;},[mark,too]);
+          const his=await b.page.evaluate(([mark,too])=>{const t=JSON.parse(localStorage.getItem('ct_daily3'));const k=Object.keys(t).find(x=>t[x]&&typeof t[x]==='object');const r={date:t.date,lesson:0,puz:1};if(k){const one=Object.keys(t[k])[0];r[k]={[one.replace(/3$/,'2')]:mark};if(too)r[k][one]=too;}return r;},[mark,too]);
           await b.page.evaluate(([his])=>{const C=window.CTCloud;window.__saved=[];const doc={ctProgress:{ct_daily3:JSON.stringify(his),ct_syncmeta:JSON.stringify({t:{ct_daily3:Date.now()-60000},s:{}})}};C._load=()=>Promise.resolve(JSON.parse(JSON.stringify(doc)));C._save=(d)=>{window.__saved.push(JSON.parse(JSON.stringify(d)));return Promise.resolve();};C.signOut=()=>{C._emit(null);return Promise.resolve();};C._emit({uid:'gate-500',name:'Gate',email:'gate@example.test',photo:null});},[his]);
           for(let i=0;i<24;i++){await b.settle(500);o.r1=await read(b);if(o.r1.steps===2)break;}
           await b.home();o.r1.home=(/Today \d of 3/.exec(await shows(b))||[''])[0];await b.settle(4500);o.sv=await saved();

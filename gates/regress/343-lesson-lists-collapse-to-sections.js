@@ -11,8 +11,9 @@
 //   b  Openings fits one screen at 375x761 and 390x844: its last header is wholly above the tab bar with nothing scrolled
 //   c  a tap on a header opens it - exactly as many lesson rows as its count - and a second tap closes it
 //   d  words in the filter box list every match with no section opened (Italian finds the Italian Game)
-//   e  Gambits starts closed too, its header counts adding up to the group's lessons (each lesson in one section); Endgames is one
-//      category, so it has no section to collapse and draws all its lessons
+//   e  Gambits and Endgames start closed too, their header counts adding up to the group's lessons (each lesson in one section); Endgames has three
+//      sections since batch 18 LS38 (jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23: First mates, Pawns and rooks, Mating
+//      pictures); it was one list with no header, all its lessons drawn
 // CONTROL-RECORD: 454980b3 2026-12-09 total=5 red=4 scope=trial:00bbd4aee66e how=(run at cfbd31b1) #555 B2, THE TREE BEFORE (c82411db's chess.jsx): the lists draw every lesson with no section header, so the DENOMINATOR (section headers found) is red at all four phones and the rest of each phone's block does not run
 // SELECTOR-OPENED: lib-sec reading=presence B6 batch 17: TC-R555l08's denominator needs four section headers read through this hook; they are also tapped
 const L=require('../lib');const D=require('../drive/lesson');
@@ -45,10 +46,7 @@ L.run(async()=>{
     await b.page.fill('[data-ct="lib-filter"]','');await b.settle(300);
     for(const g of ['Gambits','Endgames']){let mg=null;try{await openGroup(b,g);mg=await read(b);}catch(e){err=String(e).slice(0,160);}
       const sum=mg?mg.secs.reduce((t,s)=>t+(s.n||0),0):0;const tot=mg&&mg.badge?parseInt(mg.badge):null;
-      if(g==='Gambits')L.say(!!mg&&mg.secs.length>=2&&mg.secs.every(s=>s.open==='false'&&s.h>=44-0.5)&&mg.rows.length===0&&tot!=null&&sum===tot,geo+': TC-R555l08e '+g+' starts closed and its header counts add up to its '+tot+' lessons ('+(mg?mg.secs.map(s=>s.n).join('+'):'none')+' = '+sum+')',{secs:mg&&mg.secs,badge:mg&&mg.badge,err});
-      /* Endgames is ONE category, so the list has no section labels to collapse (chess.jsx draws a label only where a group has more than one) -
-         read as that: no header, and every one of its lessons drawn, rather than credited as closed */
-      else L.say(!!mg&&mg.secs.length===0&&tot!=null&&mg.rows.length===tot,geo+': TC-R555l08e '+g+' has no sections (one category) and draws all its '+tot+' lessons ('+(mg?mg.rows.length:0)+' rows, '+(mg?mg.secs.length:0)+' headers)',{rows:mg&&mg.rows.length,badge:mg&&mg.badge,err});}
+      L.say(!!mg&&mg.secs.length>=(g==='Endgames'?3:2)&&mg.secs.every(s=>s.open==='false'&&s.h>=44-0.5)&&mg.rows.length===0&&tot!=null&&sum===tot,geo+': TC-R555l08e '+g+' starts closed and its header counts add up to its '+tot+' lessons ('+(mg?mg.secs.map(s=>s.n).join('+'):'none')+' = '+sum+')',{secs:mg&&mg.secs,badge:mg&&mg.badge,err});}
     L.say(b.errs.length===0,geo+': TC-R555l08 zero app errors',b.errs.slice(0,3));
     await b.close();}
 },'343-lesson-lists-collapse-to-sections');

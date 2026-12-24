@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6580,3 +6580,3 @@
+    counting there and counts in Novice as well. Its mark says when it was solved: 1 before, 2 (pzMark) since, and then it counts in Novice alone, so no new player starts a later rank at 3 of 10. */
+-const pzMark=(id)=>PZ_MOVED.some(m=>m[0]===id)?2:1;
++const pzMark=(id)=>1;
+ const pzTierN=(solved,t)=>pzSolvedInTier(solved,t)+PZ_MOVED.filter(([id,k])=>k===t&&solved[id]&&solved[id]!==2).length;

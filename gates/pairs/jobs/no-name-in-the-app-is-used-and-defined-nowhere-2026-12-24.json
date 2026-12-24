@@ -1,0 +1,30 @@
+{
+ "job": "no-name-in-the-app-is-used-and-defined-nowhere-2026-12-24",
+ "about": "The lead's order of 24 Dec 2026 (batch 18, B5), after the box 'We have a new home' (WB4) was found to use a name it cannot see: every name of chess.jsx, of the bundle under test, of the page's own scripts, of lessons.js and of sw.js is defined there or is one of the language's and the browser's own, named in gate 601. No browser; about two seconds. NOT covered: a script that is itself a string (new Function), and a property that is not there.",
+ "gate": "gates/regress/601-no-name-is-used-and-defined-nowhere.js",
+ "cmd": [
+  "node",
+  "gates/regress/601-no-name-is-used-and-defined-nowhere.js"
+ ],
+ "checks": [
+  "TC-UN1[a-e] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^node "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-shadow-stands-inside-the-main-screen-again",
+   "patch": "breaks/601-the-shadow-stands-inside-the-main-screen-again.diff",
+   "why": "the shadow's name is defined inside the main screen, as it was: the box 'We have a new home' stands outside it, cannot see the name, and showing it stops the app",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}
