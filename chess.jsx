@@ -8581,7 +8581,7 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
   U+'[data-ct="pz-chips"]>:is(span,button){font-size:14px!important;padding:3px 11px!important}',
   ct('pz-type-none','pz-type-wait')+'{font-size:13px!important}',
   /* the analysis board: the engine's best line and its name on one row, under the sentence on the move he tries, in the graph's place */
-  ct('rev-engline-top')+'{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}',
+  ct('rev-engline-top')+'{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:10px!important;align-items:baseline}',
   U+'[data-ct="rev-engline-top"]>[data-ct="rev-why-txt"]{grid-column:1/-1}',
   ct('rev-engline-label')+'{font-size:13px!important;margin-bottom:0!important}',
   U+'[data-ct="rev-engline-top"] [data-ct="rev-engline"]{font-size:17px!important}',
