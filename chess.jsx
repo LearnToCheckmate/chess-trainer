@@ -8685,7 +8685,8 @@ function AppMain(){
     if(typeof cp.xp==='number'&&cp.xp>(+pzXPRef.current||0)){pzXPRef.current=cp.xp;setPzXP(x=>Math.max(x,cp.xp));}
     if(typeof cp.online==='number'&&cp.online>(+pzOSolvedRef.current||0)){pzOSolvedRef.current=cp.online;setPzOSolved(o=>Math.max(o,cp.online));}};
   const cloudTopIn=(data,late)=>{if(!data||typeof data!=='object')return;const at=late?lookAtRef.current:null,cur=syncRef.current;
-    if(typeof data.theme==='number'&&data.theme>=0&&data.theme<THEMES.length&&!(at&&cur.theme!==at.theme))setTheme(data.theme);if(typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length&&!(at&&cur.skin!==at.skin))setSkin(data.skin);
+    if(typeof data.theme==='number'&&data.theme>=0&&data.theme<THEMES.length&&!(at&&cur.theme!==at.theme)){setTheme(data.theme);syncRef.current={...syncRef.current,theme:data.theme};if(at)at.theme=data.theme;}
+    if(typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length&&!(at&&cur.skin!==at.skin)){setSkin(data.skin);syncRef.current={...syncRef.current,skin:data.skin};if(at)at.skin=data.skin;}   /* syncRef at once: the colours' save reads it when it goes, and may go before the next drawing */
     /* #555 B2 SYN-10: elo, learnprog, coachtargets and coachtier are no longer read here by a second set of rules - the ctProgress pull reads
        them (syncFoldLegacy), so they merge once, by the stamped rules, and are not re-stamped as this device's own changes. */
     if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current={...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
@@ -11459,7 +11460,7 @@ function AppMain(){
     if(!C||!cloudUser)return;
     /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
        the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
-    let t=null;const go=()=>{t=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{const p=C.save({theme,skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
+    let t=null;const go=()=>{t=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{const p=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
     return ()=>clearTimeout(t);
   },[theme,skin,cloudUser]);
   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud

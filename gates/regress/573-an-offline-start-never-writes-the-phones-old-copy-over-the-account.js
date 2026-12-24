@@ -161,9 +161,9 @@ const account=()=>({ctProgress:Object.assign(text(THERE()),{ct_syncmeta:timed(TH
 const J=(s)=>{try{return JSON.parse(s);}catch(e){return null;}};const meta=(o)=>J((o||{}).ct_syncmeta)||{t:{},s:{}};
 const one=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,200);
 // the phone's store, full when the gate says so: the quota error a browser throws, put under the app before it starts (gate 498's way), with a list of what was refused
-const FULL=()=>{const own=Storage.prototype.setItem;window.__refused=[];Storage.prototype.setItem=function(k,v){if(window.__full&&this===window.localStorage&&/^(ct_|chesstrainer)/.test(String(k))){window.__refused.push(String(k));throw new DOMException('The quota has been exceeded.','QuotaExceededError');}return own.call(this,k,v);};};
+const FULL=()=>{const own=Storage.prototype.setItem;window.__refused=[];const is=()=>{try{return sessionStorage.getItem('fs573full')==='1';}catch(e){return false;}};Storage.prototype.setItem=function(k,v){if(this===window.localStorage&&/^(ct_|chesstrainer)/.test(String(k))&&is()){window.__refused.push(String(k));throw new DOMException('The quota has been exceeded.','QuotaExceededError');}return own.call(this,k,v);};};
 const start=async(name,o)=>{o=o||{};const b=await L.launch({geo:o.geo||'kunal761',name:'g573-'+name,store:o.phone||phone(o.store)});
-  await b.ctx.addInitScript((s)=>{try{if(!sessionStorage.getItem('fs573'))sessionStorage.setItem('fs573',s);}catch(e){}
+  await b.ctx.addInitScript((s)=>{try{if(!sessionStorage.getItem('fs573'))sessionStorage.setItem('fs573',s);sessionStorage.setItem('fs573opens',String(1+(+sessionStorage.getItem('fs573opens')||0)));}catch(e){}
     try{Object.defineProperty(Navigator.prototype,'onLine',{configurable:true,get(){try{return sessionStorage.getItem('fs573off')!=='1';}catch(e){return true;}}});}catch(e){}
     try{delete Navigator.prototype.serviceWorker;}catch(e){}},JSON.stringify({line:o.line||'up',lag:o.lag==null?1500:o.lag,ping:40,docs:o.docs===undefined?{[DOC]:account()}:o.docs}));
   if(o.off)await b.ctx.addInitScript(()=>{try{if(!sessionStorage.getItem('fs573offset')){sessionStorage.setItem('fs573offset','1');sessionStorage.setItem('fs573off','1');}}catch(e){}});
@@ -181,11 +181,17 @@ const back=(b)=>b.page.evaluate(()=>{window.dispatchEvent(new Event('focus'));})
 const shows=(b)=>b.page.evaluate(()=>(document.body.innerText||'').replace(/\s+/g,' '));
 const cont=(t)=>((/Continue: (.+?) (?:Puzzle|Next|bonus)/.exec(t||'')||[])[1]||'').trim();   // Home's Today card: the lesson he opened last (ct_lastlesson)
 const errs=(b,T)=>{const bad=b.errs.filter(e=>!/unavailable|offline|QuotaExceeded|quota has been exceeded/i.test(e));L.say(bad.length===0,T+'TC-AC17z zero app errors ('+bad.length+')',bad.slice(0,3));};
+const opens=(b)=>b.page.evaluate(()=>{try{return +sessionStorage.getItem('fs573opens')||0;}catch(e){return -1;}});
+// one opening of the app, start to end: what waits to go up, and what a full store refused, live in the page and would be dropped by a reload
+const once=async(b,T,n)=>{const k=await opens(b);L.say(k===(n||1),T+'TC-AC17a PRECONDITION all of it happened in '+(n===2?'two openings':'one opening')+' of the app ('+k+')',k);};
+// Home, without opening the app again: out of the drill or a review by its own back button, then the Home tab
+const goHome=async(b)=>{for(let i=0;i<3&&!(await b.onHome());i++){if(!(await click(b,'[data-ct="pz-back"]')))await click(b,'[data-ct="rev-back"]');await b.settle(550);if(await b.onHome())break;
+    await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1&&/^Home$/.test((x.innerText||'').replace(/\s+/g,' ').trim())).pop();if(e)e.click();});await b.settle(550);}return b.onHome();};
 // taps, at a person's pace (HM14 drops a second tap at one spot within 350 ms when what the first pressed is gone)
 const click=(b,sel,re)=>b.page.evaluate(([sel,s])=>{const re=s?new RegExp(s):null;const e=[...document.querySelectorAll(sel)].filter(x=>x.getBoundingClientRect().width>1&&(!re||re.test((x.innerText||'').replace(/\s+/g,' ').trim()))).pop();if(!e)return false;e.click();return true;},[sel,re||'']);
 const closeMenu=async(b)=>{await b.page.evaluate(()=>{const x=[...document.querySelectorAll('[data-ct="menu-sheet"] button')].find(e=>/^\u2715$/.test((e.innerText||'').trim())||e.getAttribute('aria-label')==='Close');if(x)x.click();});await b.settle(500);};
-const menu=async(b)=>{await b.home();await b.settle(450);const ok=await click(b,'[data-ct="home-menu"]');await b.settle(650);return ok;};
-const sound=async(b,pre)=>{const m=await menu(b);const at=await b.page.evaluate((pre)=>{if(pre)window.__full=true;return Date.now();},!!pre);const ok=m&&await click(b,'[data-ct="menu-sheet"] button','^Sound');return {ok,at};};
+const menu=async(b)=>{if(!(await goHome(b)))await b.home();await b.settle(450);const ok=await click(b,'[data-ct="home-menu"]');await b.settle(650);return ok;};
+const sound=async(b,pre)=>{const m=await menu(b);const at=await b.page.evaluate((pre)=>{if(pre)sessionStorage.setItem('fs573full','1');return Date.now();},!!pre);const ok=m&&await click(b,'[data-ct="menu-sheet"] button','^Sound');return {ok,at};};
 const look=async(b,ct)=>{const m=await menu(b);const a=m&&await click(b,'[data-ct="menu-look"]');await b.settle(750);const at=await b.page.evaluate(()=>Date.now());const c=a&&await click(b,'[data-ct="'+ct+'"]');await b.settle(500);
   await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="look"]');if(e)e.click();});await b.settle(500);return {ok:!!c,at};};
 // what the account must still hold of what the other phone did: the value, read out of the account's own text
@@ -238,7 +244,7 @@ const blocks={
     const pz=a.pz||{},hp=J(s2[PZKEY])||{};
     L.say(a.theme===4&&s2.ct_theme==='4'&&pz.xp===300&&Object.keys(pz.solved||{}).length===3&&pz.online===2&&hp.xp===300&&Object.keys(hp.solved||{}).length===3,T+'TC-AC17i the account\'s board colours and puzzles stand: colours '+a.theme+' in the account and '+s2.ct_theme+' here (the account had 4, this phone 0); '+pz.xp+' XP, '+Object.keys(pz.solved||{}).length+' solved and '+pz.online+' online in the account (it had 300, 3 and 2; this phone 60, 1 and 0), '+hp.xp+' XP and '+Object.keys(hp.solved||{}).length+' solved here',{theme:a.theme,here:s2.ct_theme,pz,hp});
     if(process.env.CT_G573_DUMP)L.note('LOG: '+JSON.stringify(await fsx(b,'log')).slice(0,3000));
-    errs(b,T);await b.close();},
+    await once(b,T);errs(b,T);await b.close();},
   // ════════ the line drops with the app open ════════
   drop:async()=>{const T='the line drops with the app open: ';const b=await start('drop',{});const first=await fromServer(b);await b.settle(4500);const w0=await fsx(b,'waiting',DOC),a0=await fsx(b,'doc',DOC)||{};
     await fsx(b,'line','dead');const col=await look(b,'look-th-5');await b.settle(1400);const w1=await fsx(b,'waiting',DOC)||[];   // other board colours: their save goes 0.8 s later, and waits
@@ -252,7 +258,7 @@ const blocks={
     const a=await fsx(b,'doc',DOC)||{},p=a.ctProgress||{},m=meta(p),gone=lost(Object.assign({},p,{ct_elo:'1400'}));
     L.say(!!got&&p.ct_elo==='1500'&&+m.t.ct_elo===far.at&&!!(J(p.ct_learnprog)||{})['Caro-Kann Defense']&&gone.length===0&&p.ct_sound==='1'&&+m.t.ct_sound>=sv.at,T+'TC-AC17l the line is back: what the other phone did meanwhile stands in the account (level '+p.ct_elo+(+m.t.ct_elo===far.at?' with its time':' with ANOTHER time')+', the third lesson '+((J(p.ct_learnprog)||{})['Caro-Kann Defense']?'there':'GONE')+(gone.length?', GONE: '+gone.join(', '):'')+'), and this phone\'s Sound is there with it ('+(p.ct_sound==='1'?'on':'still off')+(+m.t.ct_sound>=sv.at?', timed at the tap':', NOT timed')+')',{got:!!got,elo:p.ct_elo,t:m.t.ct_elo,far,sound:p.ct_sound});
     const s=await LS(b);L.say(s.ct_elo==='1500'&&!!(J(s.ct_learnprog)||{})['Caro-Kann Defense']&&a.theme===5&&s.ct_theme==='5',T+'TC-AC17m this phone has what the other phone did (level '+s.ct_elo+', the third lesson '+((J(s.ct_learnprog)||{})['Caro-Kann Defense']?'here':'NOT here')+'), and the colours he picked are his and in the account ('+s.ct_theme+' here, '+a.theme+' there)',{elo:s.ct_elo,theme:a.theme});
-    errs(b,T);await b.close();},
+    await once(b,T);errs(b,T);await b.close();},
   // ════════ no connection at all: the Firebase files are not asked for (WB12) ════════
   off:async()=>{const T='no connection at all: ';const b=await start('off',{off:true});await b.settle(1600);const in0=await signedIn(b),r0=await reads(b),scr=await shows(b),s0=await LS(b);
     const pc=await look(b,'look-pc-merida');await b.settle(700);const s1=await LS(b),t1=+meta(s1).t.ct_pieceSet||0;
@@ -260,9 +266,9 @@ const blocks={
     await b.page.evaluate(()=>{sessionStorage.setItem('fs573off','0');window.dispatchEvent(new Event('online'));});const got=await fromServer(b);await b.settle(4500);
     const in1=await signedIn(b),a=await fsx(b,'doc',DOC)||{},p=a.ctProgress||{},m=meta(p),gone=lost(p),s2=await LS(b),here=lost(s2);
     L.say(in1&&!!got&&gone.length===0&&here.length===0&&p.ct_pieceSet==='merida'&&+m.t.ct_pieceSet===t1&&p.ct_sound==='0'&&s2.ct_pieceSet==='merida',T+'TC-AC17o back online, with nothing opened again: he is signed in ('+in1+'), the account is read from the server ('+!!got+'), what the other phone did is in the account and here ('+(gone.concat(here).length?'MISSING: '+gone.concat(here).join(', '):'all eight, both sides')+'), and so are the pieces he picked with no connection ('+p.ct_pieceSet+(+m.t.ct_pieceSet===t1?', with their time':', ANOTHER time')+') and his Sound ('+(p.ct_sound==='0'?'off':'ON')+')',{in1,got:!!got,gone,here,set:p.ct_pieceSet});
-    errs(b,T);await b.close();},
+    await once(b,T);errs(b,T);await b.close();},
   // ════════ the phone's store is full, signed in ════════
-  full:async()=>{const T='a full phone, signed in: ';const both=()=>Object.assign({},THERE(),{ct_mymistakes:[THEIRS,DUE]});
+  full:async()=>{const T='a full phone, signed in: ';const both=()=>Object.assign({},THERE(),{ct_mymistakes:[DUE,THEIRS]});
     const b=await start('full',{full:true,phone:Object.assign({},PLAIN,both(),{ct_syncmeta:timed(both(),T_NEW),ct_theme:'4',[PZKEY]:THERE_PZ()}),docs:{[DOC]:{ctProgress:Object.assign(text(both()),{ct_syncmeta:timed(both(),T_NEW)}),theme:4,hintprefs:{},pz:THERE_PZ(),updatedAt:T_NEW}}});
     const first=await fromServer(b);await b.settle(4200);const a0=await fsx(b,'doc',DOC)||{};
     // the store fills up, and he switches Sound off
@@ -282,13 +288,14 @@ const blocks={
     await fsx(b,'line','dead');const pc=await look(b,'look-pc-merida');await b.settle(600);
     let asked=null;try{await b.home();await b.settle(450);await click(b,'button[title="Account"]');await b.settle(700);await click(b,'[data-ct="acct-signout"]');await b.settle(600);await click(b,'[data-ct="acct-signout-go"]');
       asked=await till(b,()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-signout-unsent"]');let out=0;try{out=+sessionStorage.getItem('fs573out')||0;}catch(x){}return e||out?{said:e?(e.innerText||'').replace(/\s+/g,' ').trim():'',out}:null;}),14000);}catch(e){L.note(T+'Sign out: '+one(e));}
-    await b.settle(600);const s3=await LS(b);
+    await b.settle(600);const s3=await LS(b),k3=await opens(b),ref3=await b.page.evaluate(()=>(window.__refused||[]).slice());
+    L.say(pc.ok&&k3===1&&ref3.includes('ct_pieceSet')&&ref3.includes('ct_mymistakes')&&s3.ct_pieceSet==='classic',T+'TC-AC17p PRECONDITION the store refused the cleared mistake and the pieces as well, and the app was not opened again in between ('+k3+' opening; refused: '+[...new Set(ref3)].join(', ')+'; the store still says '+s3.ct_pieceSet+' pieces)',{k3,ref3:[...new Set(ref3)]});
     L.say(pc.ok&&!!asked&&!asked.out&&/may not be in it yet/.test(asked.said)&&s3.ct_elo==='1400',T+'TC-AC17s (must not) with the line dead too, Sign out with Remove my data does not clear the phone while a change the store refused is not in the account: '+(asked?asked.out?'HE WAS SIGNED OUT AND THE PHONE CLEARED (level '+JSON.stringify(s3.ct_elo)+')':'"'+asked.said.slice(0,90)+'"':'nothing was said'),{asked,elo:s3.ct_elo,pc});
     // the line is back; then the app is opened again, with room in the store
     await click(b,'[data-ct="acct-signout-confirm"] button','^Cancel$');await b.settle(500);await fsx(b,'line','up');await back(b);const e3=await till(b,async()=>{const d=await fsx(b,'doc',DOC);return d&&d.ctProgress&&d.ctProgress.ct_pieceSet==='merida'?d:null;},12000);await b.settle(1500);
-    const s4=await LS(b);await b.open();await fromServer(b);await b.settle(3500);const s5=await LS(b);
+    const s4=await LS(b);await b.page.evaluate(()=>{sessionStorage.setItem('fs573full','0');});await b.open();await fromServer(b);await b.settle(3500);const s5=await LS(b);
     L.say(!!e3&&s4.ct_sound==='1'&&s4.ct_pieceSet==='classic'&&cards(s4).length===2&&s5.ct_sound==='0'&&s5.ct_pieceSet==='merida'&&JSON.stringify(cards(s5))==='["Nd4"]',T+'TC-AC17t opened again with room, the account gives back what the full store never took: before, the store said Sound '+(s4.ct_sound==='1'?'on':'off')+', '+s4.ct_pieceSet+' pieces and '+cards(s4).length+' mistakes; now Sound '+(s5.ct_sound==='0'?'off':'ON')+', '+s5.ct_pieceSet+' pieces and '+JSON.stringify(cards(s5)),{e3:!!e3,s4:{s:s4.ct_sound,p:s4.ct_pieceSet,c:cards(s4)},s5:{s:s5.ct_sound,p:s5.ct_pieceSet,c:cards(s5)}});
-    errs(b,T);await b.close();},
+    await once(b,T,2);errs(b,T);await b.close();},
   // ════════ what a full phone says, whole on the screen at three sizes (a browser's measure; the no-browser tool has no layout) ════════
   words:async()=>{for(const geo of ['kunal761','se','w812h375']){const T=geo+' a full phone\'s words: ';const both=()=>THERE();
       const b=await start('words-'+geo,{geo,full:true,phone:Object.assign({},PLAIN,both(),{ct_syncmeta:timed(both(),T_NEW),ct_theme:'4',[PZKEY]:THERE_PZ()})});await fromServer(b);await b.settle(3800);
@@ -316,7 +323,7 @@ const blocks={
     let said='',before=null,after=null,n=null;try{await Z.startTraining(b);for(let i=0;i<4;i++){n=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="pz-count"]');const m=c&&/Puzzle (\d+) of/.exec((c.getAttribute('aria-label')||'')+' '+(c.innerText||'').replace(/\s+/g,' '));return m?+m[1]:null;});if(n===1||n==null)break;await Z.tapAria(b,'Previous puzzle',700);}
       before=await rd();await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(700);await b.move('e8','f8',0);const w=await Z.waitMsg(b,/^(🎉|👁)/,3500);await b.settle(900);said=w?w.text:'';after=await rd();}catch(e){L.note(T+'the puzzle: '+one(e));}
     L.say(n===1&&PRACTICE.test(said)&&!!before&&!!after&&JSON.stringify(before)===JSON.stringify(after),T+'TC-AC17w solved here, the puzzle his other phone solved today is a practice run and adds nothing: "'+said.slice(0,70)+'"; '+(after?after.solved+' solved, '+after.xp+' XP, streak '+after.streak+' (before: '+before.solved+', '+before.xp+', '+before.streak+')':'not played'),{n,before,after});
-    errs(b,T);await b.close();},
+    await once(b,T);errs(b,T);await b.close();},
 };
 L.run(async()=>{L.note('the bridge: '+(BRIDGE==='lines'?'index.html\'s two lines over the model, put on the page (CT_G573_BRIDGE=lines: the no-browser tool; not the graded run)':'the page\'s own, its four Firebase files answered by stand-ins')+'; index.html '+require('crypto').createHash('md5').update(PAGE).digest('hex').slice(0,12));
   for(const k of Object.keys(blocks)){if(!on(k))continue;if(k==='words'&&BRIDGE==='lines'){L.note('words: not run in the no-browser tool (no layout)');continue;}try{await blocks[k]();}catch(e){L.say(false,k+': the block threw: '+one(e));}}},'GATE 573');
