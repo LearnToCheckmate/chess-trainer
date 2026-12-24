@@ -1,0 +1,9 @@
+diff --git a/gates/drive/board-facts.js b/gates/drive/board-facts.js
+index 1041e6a1..a78dd2a5 100644
+--- a/gates/drive/board-facts.js
++++ b/gates/drive/board-facts.js
+@@ -57,3 +57,3 @@ module.exports=(E)=>{
+    return 'no such fact: '+f;};
+- const fact=(at,x,f,k)=>{const m=/^([+-]?\d+):(.+)$/.exec(f),i=x+(m?+m[1]:k||0),g=at[i];if(!g)return 'the game has no board '+i;return ask(g,(m?m[2]:f).trim());};
++ const fact=(at,x,f,k)=>{const m=/^([+-]?\d+):(.+)$/.exec(f),i=x+(m?+m[1]:k||0),g=at[i];if(!g)return 'the game has no board '+i;ask(g,(m?m[2]:f).trim());return '';};
+  return {fact,ask,bears,between,onto,pinned,king,man,step,pass};};

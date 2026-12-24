@@ -1,0 +1,106 @@
+{
+ "job": "great-games-six-of-indias-2026-12-24",
+ "about": "LS46 (#557, batch 18 B26), THE TWELVE GAMES AND THEIR SENTENCES, no browser: each game of great-games.js as the record and a second source have it, move for move; each move to find against the engine's readings to depth 18; what every sentence says of the board, asked of the board; the names, the voice and the line at the end. The page and the screen are LS45's (gate 610). NOT covered: whether a sentence reads well, and whether a fact is what its words mean: the second reader's.",
+ "gate": "gates/regress/611-twelve-great-games-and-what-their-sentences-say.js",
+ "checks": [
+  "^TC-LS46[a-hr] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "how each game ended",
+   "match": "^TC-LS46a "
+  },
+  {
+   "name": "the second source",
+   "match": "^TC-LS46b "
+  },
+  {
+   "name": "the moves to find",
+   "match": "^TC-LS46c "
+  },
+  {
+   "name": "the sentences",
+   "match": "^TC-LS46d "
+  },
+  {
+   "name": "the engine",
+   "match": "^TC-LS46e "
+  },
+  {
+   "name": "the names",
+   "match": "^TC-LS46f "
+  },
+  {
+   "name": "the voice",
+   "match": "^TC-LS46g "
+  },
+  {
+   "name": "the closing lines",
+   "match": "^TC-LS46h "
+  },
+  {
+   "name": "the reader",
+   "match": "^TC-LS46r "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "two-moves-change-places",
+   "patch": "breaks/611-two-moves-change-places.diff",
+   "why": "two moves of the opening of Rotlewi against Rubinstein stand in another order: the game is legal, and its last board and its length are the same, but it is not the game that was played",
+   "mustFailIn": [
+    "the second source"
+   ]
+  },
+  {
+   "name": "a-sentence-names-another-square",
+   "patch": "breaks/611-a-sentence-names-another-square.diff",
+   "why": "a sentence of the Opera Game says that the knight on f6 keeps the rook away from d8, where it is the one on d7",
+   "mustFailIn": [
+    "the sentences"
+   ]
+  },
+  {
+   "name": "a-sentence-and-its-claim-are-wrong-together",
+   "patch": "breaks/611-a-sentence-and-its-claim-are-wrong-together.diff",
+   "why": "at the mate of the Immortal Game the sentence and the claim beside it both say that the knight covers d7: the words fit the claim, only the board can say that it is not so",
+   "mustFailIn": [
+    "the sentences"
+   ]
+  },
+  {
+   "name": "a-move-the-engine-does-not-like",
+   "patch": "breaks/611-a-move-the-engine-does-not-like.diff",
+   "why": "17.Nf6+ of the Evergreen Game is asked for in the place of 19.Rad1: famous, and more than three pawns under the best move",
+   "mustFailIn": [
+    "the engine"
+   ]
+  },
+  {
+   "name": "british-india-is-gone",
+   "patch": "breaks/611-british-india-is-gone.diff",
+   "why": "the row of Sultan Khan's game no longer says British India beside his name",
+   "mustFailIn": [
+    "the names"
+   ]
+  },
+  {
+   "name": "a-closing-line-without-a-source",
+   "patch": "breaks/611-a-closing-line-without-a-source.diff",
+   "why": "the line at the end of the game of the century says that Fischer was 12; the source that is kept says 13",
+   "mustFailIn": [
+    "the closing lines"
+   ]
+  },
+  {
+   "name": "the-reader-says-yes-to-everything",
+   "patch": "breaks/611-the-reader-says-yes-to-everything.diff",
+   "why": "the reader of facts answers that everything is so: every claim would pass",
+   "mustFailIn": [
+    "the reader"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

@@ -1,0 +1,18 @@
+diff --git a/gates/fixtures/611-great-games-claims.json b/gates/fixtures/611-great-games-claims.json
+index 504670d4..eea2a831 100644
+--- a/gates/fixtures/611-great-games-claims.json
++++ b/gates/fixtures/611-great-games-claims.json
+@@ -93,3 +93,3 @@
+  "42":{"ask":[["the knight on g8 guards that square","g8=n","g8>e7"],["The bishop would give mate on e7","d6>e7","line Be7+ Nxe7"]],"why":[["If the knight takes the queen","can Nxf6"],["no piece can take your bishop on e7","line Nxf6 Be7#","line Ne7 Bxe7#"]]},
+- "44":{"ask":[["The knight has left g8","g8=-","f6=n"],["Black's king has no square to go to","d8=k","d5>c7","d5>e7","g7>e8","c8=b","d7=p"]],"why":[["One knight guards the bishop and c7","d5=N","d5>e7","e7=B","d5>c7"],["the other covers e8","g7=N","g7>e8","d8=k"],["this is mate","mate"]]},
++ "44":{"ask":[["The knight has left g8","g8=-","f6=n"],["Black's king has no square to go to","d8=k","d5>c7","d5>e7","g7>e8","c8=b","d7=p"]],"why":[["One knight guards the bishop and c7","d5=N","d5>e7","e7=B","d5>c7"],["the other covers d7","g7=N","g7>d7","d8=k"],["this is mate","mate"]]},
+  "end":["lost w qrrb"]},
+diff --git a/great-games.js b/great-games.js
+index 9ecaf724..8983f70f 100644
+--- a/great-games.js
++++ b/great-games.js
+@@ -229,3 +229,3 @@ window.CTGAMES=[
+   42:'If the knight takes the queen, no piece can take your bishop on e7 any more.',
+-  44:'One knight guards the bishop and c7, the other covers e8, so this is mate.'},
++  44:'One knight guards the bishop and c7, the other covers d7, so this is mate.'},
+  ok:{28:['Nc3'],42:['Qxf7']},

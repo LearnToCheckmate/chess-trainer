@@ -1,0 +1,82 @@
+{
+ "job": "great-games-the-screen-and-six-classics-2026-12-24",
+ "about": "LS45 (#557, batch 18 B25), THE PAGE AND THE GAME ON THE SCREEN: the door in Discover, the two shelves, and a game played on the mistakes drill's own screen from its first question to its end, over the Opera Game's moves with words of the gate's own; right, wrong, as good, stronger, with help and passed over; leaving and coming back; the whole game run at the end; and a file that does not come. The games and the rules are in the first file.",
+ "gate": "gates/regress/610-great-games-find-the-winners-moves.js",
+ "env": {
+  "CT_G610_ONLY": "page",
+  "CT_G610_GEOS": "kunal761,se,w812h375"
+ },
+ "checks": [
+  "^TC-LS45[p-w] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^TC-LS45q kunal761 "
+  },
+  {
+   "name": "a small phone",
+   "match": "^TC-LS45q se "
+  },
+  {
+   "name": "sideways",
+   "match": "^TC-LS45q w812h375 "
+  },
+  {
+   "name": "a move that was not played",
+   "match": "^TC-LS45r "
+  },
+  {
+   "name": "the buttons",
+   "match": "^TC-LS45s "
+  },
+  {
+   "name": "leaving and coming back",
+   "match": "^TC-LS45t "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-board-turns-back-at-every-move",
+   "patch": "breaks/610-the-board-turns-back-at-every-move.diff",
+   "why": "he turned the board round, and it turns back under his hand at each move of the game",
+   "mustFailIn": [
+    "the buttons"
+   ]
+  },
+  {
+   "name": "the-place-is-not-kept",
+   "patch": "breaks/610-the-place-is-not-kept.diff",
+   "why": "what he found is not written down, so a game he left begins from its first move after the app was closed",
+   "mustFailIn": [
+    "leaving and coming back"
+   ]
+  },
+  {
+   "name": "a-move-as-good-is-wrong",
+   "patch": "breaks/610-a-move-as-good-is-wrong.diff",
+   "why": "a move the engine finds as good as the one that was played is called wrong",
+   "mustFailIn": [
+    "a move that was not played"
+   ]
+  },
+  {
+   "name": "the-bubble-grows-with-its-words",
+   "patch": "breaks/610-the-bubble-grows-with-its-words.diff",
+   "why": "the white box over the board changes its size at every move",
+   "mustFailIn": [
+    "his phone"
+   ]
+  },
+  {
+   "name": "his-move-is-taken-while-the-game-plays",
+   "patch": "breaks/610-his-move-is-taken-while-the-game-plays.diff",
+   "why": "a piece he moves while the moves between play by themselves is judged against the question before",
+   "mustFailIn": [
+    "the buttons"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

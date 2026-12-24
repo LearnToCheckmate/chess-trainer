@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9536,7 +9536,7 @@
+     out[id]={t:w.t,m:w.m,f:typeof w.f==='string'&&/^[01]*$/.test(w.f)?w.f.slice(0,w.m):'',...(Array.isArray(d)&&of(d[1])&&Number.isInteger(d[0])&&d[0]>=0&&d[0]<=d[1]&&num(d[2])?{d:[d[0],d[1],d[2]]}:null)};}
+   return out;};
+ const greatWorkJoin=(a,b)=>{const A=greatWorkTidy(a),B=greatWorkTidy(b),run=(w)=>[w.t,w.f,w.m],end=(w)=>w.d?[w.d[2],w.d[0],w.d[1]]:[0,0,0],over=(p,q)=>{for(let i=0;i<3;i++)if(p[i]!==q[i])return p[i]>q[i];return false;};
+-  for(const id of Object.keys(B)){const x=A[id],y=B[id];if(!x){A[id]=y;continue;}const r=over(run(y),run(x))?y:x,d=(over(end(y),end(x))?y:x).d;A[id]={t:r.t,m:r.m,f:r.f,...(d?{d}:null)};}return greatWorkTidy(A);};
++  for(const id of Object.keys(B)){const x=A[id],y=B[id];if(!x){A[id]=y;continue;}const r=over(run(y),run(x))?y:x,d=r.d;A[id]={t:r.t,m:r.m,f:r.f,...(d?{d}:null)};}return greatWorkTidy(A);};
+ const greatWorkLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(GREAT_K)||'null');}catch(e){}return greatWorkTidy(o);};
+ const greatWorkSave=(o)=>{try{localStorage.setItem(GREAT_K,JSON.stringify(greatWorkTidy(o)));}catch(e){}};
+ /* batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; his answer 281 A, 23 Dec 2026: the phone reads photos itself; story US-R395, gate 580).
