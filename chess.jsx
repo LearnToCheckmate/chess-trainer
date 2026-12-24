@@ -1174,17 +1174,36 @@ function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
   if(ctOffline())return (n?'Still no connection':'You are offline')+'. Your saved games are below; fetching new ones from '+site+' needs a connection.';
   if(/^server \d+/.test(m))return site+' answered with an error ('+m+'). Try again in a minute, or paste a PGN below.';
   return 'Couldn’t reach '+site+'. Check your connection and try again, or paste a PGN below.';}
-function signInFailMsg(e,n){const code=String((e&&(e.code||e.message))||'');
+/* #557 WB8 (batch 18, B16; jobs/sign-in-with-apple-beside-google-2026-12-23, story US-R334): SIGN IN WITH APPLE, BESIDE GOOGLE'S. ONE SWITCH, CTCloud.appleSignIn in index.html,
+   AND IT IS OFF: appleOn() is then false, and no screen, no word and no call differs from before. On: the account sheet offers the two ways, one under the other and the same
+   size; every other place that had Google's own button has one button, Sign in, which opens that sheet, so the two are never offered apart (Apple's rule 4.8).
+   THE BUTTON IS APPLE'S LOOK, by its Human Interface Guidelines for a button of one's own (read 23 Dec 2026): the title is "Sign in with Apple" or "Continue with Apple" and
+   nothing else; a white button with a black title on this dark sheet; Apple's own logo file, as tall as the button, never drawn by us; the title in the system font at 43% of
+   the button's height, in its middle; 140 by 30 at least; a tenth of its height free all round; 8% of its width free behind the title. Gate 521 measures each of these. */
+const appleOn=()=>{try{return !!(window.CTCloud&&window.CTCloud.appleSignIn===true);}catch(e){return false;}};
+const APPLE_LOGO='./siwa-logo-black.svg';   // Apple's own file (Apple Design Resources, "Logo - Sign in with Apple", the black logo for a button with a title), unchanged. Not in the repository yet; the switch stays off until it is.
+const APPLE_H=44,APPLE_FONT=Math.round(APPLE_H*0.43),APPLE_GAP=10,SIGN_FONT='-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif';
+const AppleButton=({on,title,busy,ct})=>(<button type="button" data-ct={ct||'signin-apple'} onClick={on} aria-busy={busy?'true':undefined} style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',minWidth:140,height:APPLE_H,boxSizing:'border-box',margin:0,padding:0,borderRadius:12,border:'1px solid rgba(255,255,255,.18)',background:'#fff',color:'#000',cursor:'pointer',fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1,letterSpacing:0,opacity:busy?.6:1,overflow:'hidden'}}>
+  <img src={APPLE_LOGO} alt="" aria-hidden="true" draggable={false} style={{height:'100%',width:'auto',flex:'none',display:'block'}}/><span style={{whiteSpace:'nowrap'}}>{title||'Sign in with Apple'}</span></button>);
+/* Apple lets a person hide the email: the app then gets an address of Apple's own that passes mail on. It is nobody's to read, so the account sheet says what it is. */
+const acctBy=(u)=>((u&&u.ways)||[]).indexOf('apple.com')>=0?'Apple':'Google';   // who confirms that it is him when the account is deleted (index.html _deleteAccount)
+const hiddenEmail=(e)=>/@privaterelay\.appleid\.com$/i.test(String(e||''));
+const emailLine=(e)=>hiddenEmail(e)?'Email hidden by Apple':e;
+function signInFailMsg(e,n,way){const code=String((e&&(e.code||e.message))||'');
   if(ctOffline())return (n?'Still no connection':'You are offline')+'. Signing in needs a connection.';   /* WB12: it went on "everything else works offline", which friends, online games and scanning do not */
-  if(/network-request-failed/.test(code))return 'Sign-in could not reach Google. Check your connection and try again.';
+  if(/network-request-failed/.test(code))return 'Sign-in could not reach '+(way||'Google')+'. Check your connection and try again.';
+  /* WB8: one person, both ways. The service refused a sign in because that email already has an account by the other way; index.html keeps the refused one and adds it to that
+     account once he is in it (ct/account-by-the-other-way names the button). Coming back from a redirect the page cannot name it (the service's own code). */
+  if(/ct\/account-by-the-other-way|account-exists-with-different-credential/.test(code)){const o=(e&&e.other)==='apple'?'Apple':(e&&e.other)==='google'?'Google':'';
+    return o?'This email already has an account here, opened with '+o+'. Tap Sign in with '+o+'. '+(o==='Apple'?'Google':'Apple')+' is then added to it.':'This email already has an account here, opened the other way. Tap the other button.';}
   if(/popup-closed-by-user|cancelled-popup-request/.test(code))return '';
   if(/popup-blocked/.test(code))return 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.';
   if(/unauthorized-domain/.test(code))return 'Sign-in does not work at this web address. Open the app at its usual address to sign in.';
   if(/cloud-not-ready/.test(code))return 'Sign-in could not start: the sign-in service did not load. Check your connection and try again.';
   /* batch 13 (jobs/sign-in-with-google-does-nothing-from-the-ipad-home-screen-icon-2026-11-18): the two ways a Home Screen sign-in used to
      fail in silence. index.html raises them through CTCloud.onSignInIssue after the redirect comes back, and from the pop-up that follows. */
-  if(/ct\/redirect-came-back-empty/.test(code))return 'Sign-in did not come back to the app. Tap Sign in with Google again to finish it in a sign-in window.';
-  if(/ct\/popup-closed-in-app/.test(code))return 'The sign-in window closed before sign-in finished. Tap Sign in with Google to try again.';
+  if(/ct\/redirect-came-back-empty/.test(code))return 'Sign-in did not come back to the app. '+(appleOn()?'Tap the same button':'Tap Sign in with Google')+' again to finish it in a sign-in window.';
+  if(/ct\/popup-closed-in-app/.test(code))return 'The sign-in window closed before sign-in finished. '+(appleOn()?'Tap the same button':'Tap Sign in with Google')+' to try again.';
   return 'Sign-in did not finish. Check your connection and try again.';}
 // a sign-in that failed on the way BACK into the app (no tap to answer): the words above, and the service's own code when the words are the
 // general ones, so a screenshot of it says which failure it was
@@ -8739,6 +8758,7 @@ function AppMain(){
   const openAcct=(why)=>{setAcctWhy(why||'');setUpgradeMsg('');setAcctOpen(true);};   // the one way the sheet is opened, so a reason never outlives its door
   const [cloudAvail,setCloudAvail]=useState(false);// true when the Firebase bridge is present
   const [cloudErr,setCloudErr]=useState('');
+  const signWayRef=useRef('google');const [linkMsg,setLinkMsg]=useState('');const [linkBusy,setLinkBusy]=useState(false);const [,setProfTick]=useState(0);   /* WB8: which button was tapped last (Try again repeats it); adding the other way to an account */
   const [cloudWait,setCloudWait]=useState(false);   /* #557 SP4 part C: sign-in was tapped while the Firebase files were still coming (they load after Home): the button says so until they are in, instead of a tap that seems to do nothing */
   /* #550 SEC-15 / SEC-13: the sign-out confirm (with its 'remove my data from this device' choice, on by default) and the Delete account confirm */
   const [outAsk,setOutAsk]=useState(false);const [outWipe,setOutWipe]=useState(true);const [outBusy,setOutBusy]=useState(false);const [outFail,setOutFail]=useState(false);   /* AC13: the last backup is on its way; it could not be sent, and he is asked */
@@ -11388,6 +11408,9 @@ function AppMain(){
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     if(!C){setProSaid(true);return;} setCloudAvail(true);
     if(typeof C.onSignInIssue==='function')C.onSignInIssue((e)=>{setCloudErr(signInReturnMsg(e));});   /* batch 13: a redirect sign-in that came back without an account says so */
+    /* WB8: a name that arrived after the sign in (Apple gives it once, with the first one) or a way to sign in that was added. THE SAME OBJECT IS KEPT ON PURPOSE: the account's
+       pull, its saves and its watches all start again when cloudUser is a new object, and nothing about the account has changed. */
+    if(typeof C.onProfile==='function')C.onProfile((u)=>{if(!u||!u.uid)return;setCloudUser(cu=>{if(cu&&cu.uid===u.uid){cu.name=u.name;cu.email=u.email;cu.photo=u.photo;cu.ways=u.ways;}return cu;});setProfTick(n=>n+1);});
     C.onAuth(async(u)=>{
       if(u&&u.uid)setCloudErr('');   /* batch 13: signed in, so an earlier sign-in message no longer applies */
       /* #550 SEC-15: THIS DEVICE'S PROGRESS BELONGS TO ONE ACCOUNT. ct_owner is stamped with the first uid that signs in here (a guest's
@@ -11439,10 +11462,18 @@ function AppMain(){
   },[pzSolvedMap,pzStreak,pzBest,pzXP,pzOSolved,pzOSolvedIds,cloudUser]);
   /* #555 B2 SYN-10: the two top-level saves of learnprog and of the coach plan are gone - both travel in ctProgress (ct_learnprog,
      ct_coachtargets, ct_coachtier), pushed by syncPush whenever their localStorage copy changes. */
-  const cloudSignIn=()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C)return;setCloudErr('');if(ctOffline()){setCloudErr(signInFailMsg(null,offTry('signin')));return;}   /* #550 ERR-05: offline, said at once instead of a tap that does nothing */
+  const cloudSignInBy=(apple)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C)return;signWayRef.current=apple?'apple':'google';const way=apple?'Apple':'Google';setCloudErr('');if(ctOffline()){setCloudErr(signInFailMsg(null,offTry('signin')));return;}   /* #550 ERR-05: offline, said at once instead of a tap that does nothing */
     if(C._late&&C._when&&!C._signIn){const off=()=>setCloudWait(false);setCloudWait(true);try{C._when().then(off,off);}catch(e){off();}}
-    try{const p=C.signIn();if(p&&p.catch)p.catch(e=>{setCloudErr(signInFailMsg(e));});}catch(e){setCloudErr(signInFailMsg(e));}};   /* #550: no message asks a player to set anything up */
-  const signAgainEl=cloudErr&&/connection/.test(cloudErr)?<>{' '}<TryAgain ct="signin-again" on={cloudSignIn}/></>:null;   // WB12: beside each of the three lines that say a sign-in found no connection
+    try{const p=apple?C.signInApple():C.signIn();if(p&&p.catch)p.catch(e=>{setCloudErr(signInFailMsg(e,0,way));});}catch(e){setCloudErr(signInFailMsg(e,0,way));}};   /* #550: no message asks a player to set anything up */
+  const cloudSignIn=()=>cloudSignInBy(false),cloudSignInApple=()=>cloudSignInBy(true);   /* WB8: the same steps by either way; the account, its pull and its merge do not know which it was */
+  const signAgainEl=cloudErr&&/connection/.test(cloudErr)?<>{' '}<TryAgain ct="signin-again" on={()=>cloudSignInBy(signWayRef.current==='apple')}/></>:null;   // WB12: beside each of the three lines that say a sign-in found no connection
+  /* WB8: THE OTHER WAY TO SIGN IN IS ADDED TO THE ACCOUNT HE IS IN (a person who hid the email from Apple has an account no email ties to Google's). Two accounts are never joined:
+     where the other way already has an account of its own, with its own progress, he is told how to open that one. */
+  const cloudLink=(kind)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.link||linkBusy)return;const name=kind==='apple'?'Apple':'Google';setLinkMsg('');
+    if(ctOffline()){setLinkMsg('You are offline. Adding a way to sign in needs a connection.');return;}setLinkBusy(true);
+    C.link(kind).then(()=>{setLinkBusy(false);setLinkMsg('');},(e)=>{setLinkBusy(false);const c=String((e&&(e.code||e.message))||'');
+      setLinkMsg(/popup-closed-by-user|cancelled-popup-request|provider-already-linked/.test(c)?'':/credential-already-in-use|email-already-in-use/.test(c)?'That '+name+' account already has an account of its own here, with its own progress. To use that one, sign out and tap Sign in with '+name+'.'
+        :/popup-blocked/.test(c)?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':/network-request-failed|cloud-not-ready/.test(c)?'It could not reach '+name+'. Check your connection and try again.':name+' was not added. Try again.');});};
   /* #550 SEC-15 and SEC-16: signing out takes this player off Play nearby and Quick match while still signed in (the rules need the uid),
      and by default removes their data from the device (ctDeviceWipe) and reloads, so nothing of theirs is left in memory either. With the
      choice switched off the data stays, and so does the ct_owner stamp, so a different account signing in later still starts clean. */
@@ -11466,12 +11497,13 @@ function AppMain(){
     if(!C||!C.deleteAccount||!cloudUser){setDelMsg(C&&C.deleteAccount?'Sign in first to delete your account.':'Sign-in is not available here right now.');return;}
     setDelBusy(true);setDelMsg('Deleting your account…');
     try{try{if(C.gameLeave)C.gameLeave();}catch(e){}
-      await C.deleteAccount();
-      setDelMsg('Your account and its data are deleted.');setCloudUser(null);
+      const gone=await C.deleteAccount();
+      setDelMsg('Your account and its data are deleted.'+(gone&&gone.appleLeft?' Apple still lists this app under Sign in with Apple. You can remove it in the settings of your Apple Account.':''));setCloudUser(null);
       setTimeout(async()=>{await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}},1200);
     }catch(e){setDelBusy(false);const c=(e&&(e.code||e.message))||'error';
-      setDelMsg((c==='auth/requires-recent-login'||c==='reauth')?'Your data was removed, but Google needs you to confirm it is you before the sign-in account itself can go. Tap Delete my account again and choose your account.'
-        :((c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch')?'Nothing was deleted: the Google confirmation was closed or a different account was chosen.'
+      const by=acctBy(cloudUser);   /* WB8: Apple confirms for an account that signs in with Apple */
+      setDelMsg((c==='auth/requires-recent-login'||c==='reauth')?'Your data was removed, but '+by+' needs you to confirm it is you before the sign-in account itself can go. Tap Delete my account again and choose your account.'
+        :((c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch')?'Nothing was deleted: the '+by+' confirmation was closed or a different account was chosen.'
         :'Could not finish deleting ('+c+'). Check your connection and tap Delete my account again; anything already removed stays removed.'));}};
   useEffect(()=>{const on=()=>{setNetOn(true);if(!sfRef.current)setSfTry(n=>n+1);},off=()=>setNetOn(false);
     window.addEventListener('online',on);window.addEventListener('offline',off);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off);};},[]);   /* #550 errors check ERR-08 (US-R154): the app had no offline state at all */
@@ -17954,7 +17986,7 @@ function AppMain(){
           </div>)}
 
           {opponent==='online'&&!botPick&&(<div style={_setSd?{gridColumn:'1 / -1',marginTop:2}:_sg(2)}>
-            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{!netOn?'You are offline. '+NET_NEEDS.online+'.':<>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen. You need to sign in with Google first.</>}</div>
+            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{!netOn?'You are offline. '+NET_NEEDS.online+'.':<>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen. You need to sign in {appleOn()?'':'with Google '}first.</>}</div>
           </div>)}
           </>)}
 
@@ -18011,19 +18043,28 @@ function AppMain(){
           </div>
           <div key={outAsk?'out':delAsk?'del':'acct'} className="scroll" style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',overscrollBehavior:'contain',margin:'0 '+(-SHEET_PAD)+'px '+(-SHEET_PAD)+'px',padding:'0 '+SHEET_PAD+'px '+SHEET_PAD+'px'}}>
           {acctWhy&&!isPro&&!outAsk&&!delAsk&&<div data-ct="acct-why" style={{padding:'0 2px 12px',fontSize:'clamp(15px,3.2vw,15px)',fontWeight:700,color:'#f0d48a',lineHeight:1.45}}>{acctWhy}</div>}
-          {cloudUser?(
+          {cloudUser?(<>
             <div style={{display:'flex',alignItems:'center',gap:12,padding:'4px 2px 14px'}}>
               {cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:52,height:52,borderRadius:'50%',flexShrink:0,border:'2px solid rgba(var(--acr),.5)'}}/>:<span style={{fontSize:40,flexShrink:0}}>👤</span>}
               <div style={{minWidth:0}}>
                 <div style={{fontWeight:800,fontSize:'clamp(15px,3.6vw,18px)',color:'#fff',lineHeight:1.25,overflowWrap:'anywhere'}}>{cloudUser.name||'Signed in'}</div>{/* #554 B4 AUD-H16 (jobs/the-account-sheet-signed-in-cuts-a-long-name-and-the-menu-hides-synced-aud-h16-2026-12-01): the name and the email WRAP, whole - a 38-letter name and a 55-letter email were cut with an ellipsis */}
-                {cloudUser.email&&<div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.55)',overflowWrap:'anywhere'}}>{cloudUser.email}</div>}
+                {cloudUser.email&&<div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.55)',overflowWrap:'anywhere'}}>{emailLine(cloudUser.email)}</div>}
                 <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',marginTop:2}}>☁ Synced across your devices</div>
               </div>
             </div>
-          ):(
+            {/* WB8, only with the switch on: the ways this account signs in, and the other one to add. Apple's button keeps Apple's look and one of Apple's titles. */}
+            {appleOn()&&!outAsk&&!delAsk&&(()=>{const w=cloudUser.ways||[],a=w.indexOf('apple.com')>=0,g=w.indexOf('google.com')>=0;if(!a&&!g)return null;
+              return (<div data-ct="acct-ways" style={{padding:'0 2px 14px'}}>
+                <div style={{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45,marginBottom:(a&&g)?0:APPLE_GAP}}>{a&&g?'You sign in with Google or with Apple. Both open this account.':'You sign in with '+(a?'Apple':'Google')+'. Add '+(a?'Google':'Apple')+' to open this same account either way:'}</div>
+                {!a&&<AppleButton ct="acct-add-apple" title="Continue with Apple" busy={linkBusy} on={()=>cloudLink('apple')}/>}
+                {!g&&<button type="button" data-ct="acct-add-google" onClick={()=>cloudLink('google')} aria-busy={linkBusy?'true':undefined} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',height:APPLE_H,boxSizing:'border-box',margin:0,padding:0,borderRadius:12,background:'#fff',border:'1px solid rgba(255,255,255,.18)',color:'#222',cursor:'pointer',fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1,opacity:linkBusy?.6:1}}><span style={{fontWeight:800,color:'#4285F4'}}>G</span>Continue with Google</button>}
+                {linkMsg&&<div data-ct="acct-ways-msg" role="status" style={{fontSize:'clamp(14px,2.6vw,14px)',color:'#f0d48a',marginTop:8,lineHeight:1.45}}>{linkMsg}</div>}
+              </div>);})()}
+          </>):(
             <div style={{padding:'2px 2px 14px'}}>
               <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>{'Sign in to sync your progress, Elo, themes and lessons across devices'+(PRO_ON_SALE?', and to unlock Pro.':'.')}</div>
-              <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
+              <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)',...(appleOn()?{height:APPLE_H,minHeight:0,padding:0,margin:0,fontFamily:SIGN_FONT,fontWeight:600,fontSize:APPLE_FONT,lineHeight:1}:null) /* WB8: beside Apple's button it is that button's size, letters and all */}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
+              {appleOn()&&cloudAvail&&<div style={{marginTop:APPLE_GAP}}><AppleButton busy={cloudWait} on={cloudSignInApple}/></div>}
               {(cloudErr||!cloudAvail)&&<div data-ct="signin-err" style={{fontSize:'clamp(13px,2.2vw,13px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.58)',marginTop:6,lineHeight:1.4}}>{cloudErr||'Sign-in is not available here right now.'}{signAgainEl}</div>}
             </div>
           )}
@@ -18070,7 +18111,7 @@ function AppMain(){
           </div>}
           {cloudUser&&delAsk&&<div data-ct="acct-delete-confirm" style={{marginTop:6,borderRadius:14,padding:'14px',background:'rgba(236,154,144,.07)',border:'1px solid rgba(236,154,144,.4)'}}>
             <div style={{fontWeight:800,fontSize:'clamp(15px,3.4vw,16px)',color:'#fff',marginBottom:8}}>Delete your account?</div>
-            <div style={{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}>This permanently removes your synced progress and settings, your place in Quick match and Play nearby, your friend requests and friends, the tournaments you host and your entries in others, your name, photo and chat in your online games, and then your sign-in account. It also clears this device. It cannot be undone. Google will ask you to confirm it is you.</div>
+            <div style={{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}>This permanently removes your synced progress and settings, your place in Quick match and Play nearby, your friend requests and friends, the tournaments you host and your entries in others, your name, photo and chat in your online games, and then your sign-in account. It also clears this device. It cannot be undone. {acctBy(cloudUser)} will ask you to confirm it is you.</div>
             {isPro&&<div data-ct="acct-delete-pro" style={{...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45},marginTop:8,color:'#f0d48a'}}>You have Pro. Open Manage subscription and cancel it first so you are not charged again.</div>}
             <div style={{display:'flex',gap:8,marginTop:12}}>
               <button data-ct="acct-delete-go" disabled={delBusy} onClick={doDeleteAccount} style={{...{padding:'10px 12px',minHeight:44,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'},flex:1,color:'#fff',background:'rgba(200,70,60,.55)',border:'1px solid rgba(236,154,144,.6)',opacity:delBusy?.6:1}}>Delete my account</button>
@@ -18272,13 +18313,13 @@ function AppMain(){
               {cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:32,height:32,borderRadius:'50%',flexShrink:0}}/>:<span style={{fontSize:22,flexShrink:0}}>👤</span>}
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontWeight:700,fontSize:'clamp(14px,2.8vw,14px)',color:'#fff',lineHeight:1.25,overflowWrap:'anywhere'}}>{cloudUser.name||'Signed in'}</div>
-                <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflowWrap:'anywhere'}}>{cloudUser.email}{cloudUser.email?' · ':''}<span style={{whiteSpace:'nowrap'}}>☁ synced</span></div>
+                <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflowWrap:'anywhere'}}>{emailLine(cloudUser.email)}{cloudUser.email?' · ':''}<span style={{whiteSpace:'nowrap'}}>☁ synced</span></div>
               </div>
             </div>
               <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
             </div>
           ):(<>
-            <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
+            <button onClick={appleOn()?()=>{setMenuOpen(false);openAcct('');}:cloudSignIn /* WB8: with the switch on the two ways stand together in the account sheet, and this button opens it */} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}>{appleOn()?'Sign in':<><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</>}</button>
             <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.3}}>{cloudErr||(cloudAvail?'Sync your Elo, theme & lesson settings across all your devices.':'Sign-in is not available here right now.')}{signAgainEl}</div>
           </>)}
           {mode==='play'&&(<>
@@ -20414,8 +20455,8 @@ function AppMain(){
           {/* #374 (audit N-play-1, P0): this card was a dead end without sign-in - no house, no tab bar, no way back but a reload */}
           <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{setPlaySetup(true);}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
           {_off}
-          <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.65)',lineHeight:1.5}}>{onlineCodeInput?('A friend invited you to game '+onlineCodeInput+': sign in to join.'):"Sign in with Google, then share a code with anyone who has the app. You'll get to choose your account."}</div>
-          <button onClick={cloudSignIn} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>{cloudWait?'Opening sign-in…':'Sign in with Google'}</button>
+          <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.65)',lineHeight:1.5}}>{onlineCodeInput?('A friend invited you to game '+onlineCodeInput+': sign in to join.'):"Sign in"+(appleOn()?"":" with Google")+", then share a code with anyone who has the app. You'll get to choose your account."}</div>
+          <button onClick={appleOn()?()=>openAcct(''):cloudSignIn /* WB8: see the menu's button */} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>{appleOn()?'Sign in':cloudWait?'Opening sign-in…':'Sign in with Google'}</button>
           {cloudErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{cloudErr}{signAgainEl}</div>}
         </div>);
         if(!og&&mmSearching)return(<div style={card}>

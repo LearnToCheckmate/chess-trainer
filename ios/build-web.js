@@ -18,6 +18,7 @@
 //   5. no service worker: the files are in the app already.
 //   6. where the page gets ready to fetch Google's files, the shell is asked first: while signing in is switched off (ios/switches.json) it takes the
 //      account away there, and the page asks for none of them.
+// One thing is read from the page and not changed: its switch for Sign in with Apple (appleSignIn), the one switch for the website and the apps.
 // The website's address, for links the app gives out, is the one in app-settings.json.
 // version.json beside them says which build of the website it is and the fingerprint of each file.
 'use strict';
@@ -58,7 +59,9 @@ function page(html){let t=html;const once=(from,to,what)=>{const n=t.split(from)
   const sw=/\n  <script>\s*if \('serviceWorker' in navigator\) \{[\s\S]*?<\/script>/;if(!sw.test(t))stop('index.html: the script that starts the service worker is not as expected');t=t.replace(sw,'');
   if(/serviceWorker\.register/.test(t))stop('index.html still starts a service worker');
   const from=[...t.matchAll(/(?:src|from|import)\s*(?:=|\()?\s*["'](https?:)?\/\/[^"']+["']/g)].map(m=>m[0]).concat(t.match(/gstatic\.com\/firebasejs/g)||[]);if(from.length)stop('index.html still loads a program from outside: '+from.join(', '));
-  return {html:t,version:[...versions][0],parts:[...parts]};}
+  /* the one switch for Sign in with Apple is the website's own (WB8): read here, changed nowhere */
+  const apple=[...html.matchAll(/^\s*appleSignIn:(true|false),\s*$/gm)];if(apple.length!==1)stop('index.html: the switch for Sign in with Apple (appleSignIn:false,) stands there '+apple.length+' times, not once');
+  return {html:t,version:[...versions][0],parts:[...parts],apple:apple[0][1]==='true'};}
 // one of Google's files, its one address outside turned into the file beside it
 function firebaseFile(text,name){const t=text.replace(/(["'])https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/(firebase-[a-z-]+\.js)\1/g,'$1./$2$1');if(/(from|import)\s*\(?\s*["']https?:/.test(t))stop(name+' still loads a program from outside');return t.replace(/\n\/\/# sourceMappingURL=.*\s*$/,'\n');}
 
@@ -66,7 +69,7 @@ function build(o){const out=o.out,app=o.app||path.join(ROOT,'app.js'),files={};f
   const put=(f,b)=>{const p=path.join(out,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b);files[f]=md5(b);};
   const k=kept(path.join(ROOT,'sw.js'));for(const f of k)if(f!=='index.html')put(f,fs.readFileSync(f==='app.js'?app:path.join(ROOT,f)));
   const p=page(fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));put('index.html',Buffer.from(p.html));
-  const sw=Object.assign(JSON.parse(fs.readFileSync(path.join(__dirname,'switches.json'),'utf8')),{site:JSON.parse(fs.readFileSync(path.join(ROOT,'app-settings.json'),'utf8')).address},o.switches||{});
+  const sw=Object.assign(JSON.parse(fs.readFileSync(path.join(__dirname,'switches.json'),'utf8')),{appleSignIn:p.apple,site:JSON.parse(fs.readFileSync(path.join(ROOT,'app-settings.json'),'utf8')).address},o.switches||{});
   put('shell/shell.js','window.CTShellSwitch='+JSON.stringify(sw)+';\n'+fs.readFileSync(path.join(__dirname,'shell/shell.js'),'utf8'));put('shell/auth.js',fs.readFileSync(path.join(__dirname,'shell/auth.js')));
   if(o.firebase){const dir=o.firebase,v=JSON.parse(fs.readFileSync(path.join(dir,'package.json'),'utf8')).version;if(v!==p.version)stop('index.html names version '+p.version+' of Google\'s files and '+v+' is installed: change ios/package.json');
     for(const q of new Set([...p.parts,'app']))put('shell/firebase/firebase-'+q+'.js',Buffer.from(firebaseFile(fs.readFileSync(path.join(dir,'firebase-'+q+'.js'),'utf8'),'firebase-'+q+'.js')));}

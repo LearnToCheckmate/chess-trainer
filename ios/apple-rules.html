@@ -53,7 +53,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>The app has a chat in online games and none of the first three. Claude builds them.</p></section>
 <section class="rule no"><h3><b>4.8</b> Another sign in beside Google's</h3>
 <p class="small">Apple asks: Where Google's sign in is offered, one more has to stand beside it that takes only name and email and lets people hide the email.</p>
-<p>Sign in with Apple does that. It is not built yet. Once built it stays switched off until your account at Apple exists.</p></section>
+<p>Sign in with Apple does that. It is built and switched off until your account at Apple exists. Switching it on also needs Apple's own logo file, which Claude could not fetch from here.</p></section>
 <section class="rule no"><h3><b>5.1.2 (i)</b> Ask before something goes to somebody else's AI</h3>
 <p class="small">Apple asks: Say clearly what goes to whom, and get a yes first.</p>
 <p>Today a photo of a board, and a question in Ask why, go to Google's Gemini, and the app does not ask first. Your answers: a photo leaves the phone from your own account only, and Ask why stays hidden until it runs on Claude for players of 18 and over. Claude builds both. Until they are in, this rule is not met.</p></section>
