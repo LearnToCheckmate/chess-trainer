@@ -15,7 +15,7 @@ const fs=require('fs'),path=require('path');
 const RULES=['getLegal','makeMove','initGame','toFEN','readSetupFen','pgnMovesFrom','FILES'];
 function block(file){const src=fs.readFileSync(file,'utf8').split('\n'),a=src.findIndex(l=>l.startsWith('const LINK_ABC=')),z=src.findIndex((l,i)=>i>a&&l.startsWith('const linkPgn='));
   if(a<0||z<0)return null;let e=z+1;while(e<src.length&&!/^(async\s+function\s|function\s|const\s|let\s|var\s|\/\*|\/\/)/.test(src[e]))e++;return src.slice(a,e).join('\n');}
-const NAMES=['LINK_ABC','LINK_V','LINK_MAX','LINK_NAME','LINK_RES','LINK_GRADES','linkTwo','linkSum','linkKey','linkMoves','linkName','linkClean','linkWrite','linkRead','linkPgn'];
+const NAMES=['LINK_ABC','LINK_V','LINK_MAX','LINK_NAME','LINK_RES','LINK_GRADES','linkTwo','linkSum','linkKey','linkMoves','linkBody','linkName','linkClean','linkWrite','linkRead','linkPgn'];
 function load(E,rules){const code=block(E.SRC_PATH);if(!code)return null;const R=Object.assign({},...RULES.map(k=>({[k]:E[k]})),rules||{});
   return new Function(...RULES,code+'\nreturn {'+NAMES.join(',')+'};')(...RULES.map(k=>R[k]));}
 const split=(E,text)=>E.pgnSplit(text);
