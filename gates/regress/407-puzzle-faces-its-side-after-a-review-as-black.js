@@ -13,7 +13,7 @@
 // (loadPuzzle sets the puzzle's own side), and Review summary's "Sharpen with puzzles" chip (it lands on the roadmap, no board).
 //
 // HOW: the stored games (gates/drive/review SEED); the Morphy vs kunalchess row, the game he played as BLACK (li:kunalchess is Black), is tapped
-// on the Review list so the review starts from his list (meta.userColor 'b'). While it runs: Home -> Puzzles -> Start training = Puzzle 1 (PZ[0],
+// on the Review list so the review starts from his list (meta.userColor 'b'). While it runs: Home -> Puzzles -> Start training, then g0 by the count box (Puzzle 1 until PZ24:
 // White to move, Re8+ Rf8 Rxf8#), then wait for the ready card.
 // WHAT IT ASSERTS, each line prefixed with its geometry (375x761 his phone with insets 51/31; 812x375 his phone sideways with insets 0,21,47,47):
 //  TC-PZ11a DENOMINATOR the review was running and Puzzle 1 was open the right way up before the card (so the route is the one he took).
@@ -27,7 +27,7 @@
 //  and zero app errors at each geometry.
 // CONTROLS: gates/pairs/jobs/puzzle-1-opened-upside-down-after-a-review-of-a-game-he-played-as-black-2026-12-20.json.
 // CONTROL-RECORD: a175d1fc 2026-12-21 total=14 red=6 scope=trial:6ff0dee2729b how=THE TREE BEFORE (60d32161's chess.jsx, the fix not there): TC-PZ11b, c and d red at 375x761 and at 812x375 (the board turned to Black under the ready card); a, e and zero errors green
-const L=require('../lib');const RV=require('../drive/review');const fs=require('fs');const path=require('path');
+const L=require('../lib');const RV=require('../drive/review');const Z=require('../drive/puzzles');const fs=require('fs');const path=require('path');
 const GEOS=(process.env.CT_G407_GEOS||'kunal761,w812h375').split(',');
 const INS={w812h375:'0,21,47,47'};
 const LBL={kunal761:'375x761',w812h375:'812x375'};
@@ -55,7 +55,7 @@ L.run(async()=>{
       if(idx<0)throw new Error('no Morphy vs kunalchess row');
       await rows.nth(idx).click();
       const t0=Date.now();while(Date.now()-t0<20000){if(await b.page.locator('[data-ct="ana-wait"]').count()){started=true;break;}await b.page.waitForTimeout(150);}
-      await b.home();await b.tile('Puzzles');await b.settle(400);await b.tapText(/^(Start training|Solve the next puzzle)$/);await b.settle(900);
+      await b.home();await b.tile('Puzzles');await b.settle(400);await b.tapText(/^(Start training|Solve the next puzzle)$/);await b.settle(900);await Z.toPz(b,'g0'); /* RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23) */
       pz0=await b.page.evaluate(READ,[WK,BK]);
       const tw=Date.now();while(Date.now()-tw<180000){if(await b.page.locator('[data-ct="rev-ready"]').count())break;await b.page.waitForTimeout(300);}
       await b.settle(800);s=await b.page.evaluate(READ,[WK,BK]);
@@ -69,8 +69,8 @@ L.run(async()=>{
         await RV.startReview(b);await b.settle(600);rev=await b.page.evaluate(READ,[WK,BK]);}
       if(process.env.CT_G407_SHOT)await b.shot(process.env.CT_G407_SHOT+'-'+G);
     }catch(e){L.note(P+'drive: '+String(e).slice(0,200));}
-    L.say(started&&whiteUp(pz0)&&!(pz0&&pz0.card),P+'TC-PZ11a DENOMINATOR a review of his game as Black was running and Puzzle 1 was open, White at the bottom, no card yet ('+JSON.stringify({started,bl:pz0&&pz0.bl,card:pz0&&pz0.card})+')');
-    L.say(!!s&&s.card&&whiteUp(s),P+'TC-PZ11b with the review landed (card up) Puzzle 1 still has White, the side to move, at the bottom: bottom-left square reads "'+(s?s.bl:'-')+'", top-left "'+(s?s.tl:'-')+'"',s);
+    L.say(started&&whiteUp(pz0)&&!(pz0&&pz0.card),P+'TC-PZ11a DENOMINATOR a review of his game as Black was running and a puzzle (g0) was open, White at the bottom, no card yet ('+JSON.stringify({started,bl:pz0&&pz0.bl,card:pz0&&pz0.card})+')');
+    L.say(!!s&&s.card&&whiteUp(s),P+'TC-PZ11b with the review landed (card up) the puzzle still has White, the side to move, at the bottom: bottom-left square reads "'+(s?s.bl:'-')+'", top-left "'+(s?s.tl:'-')+'"',s);
     L.say(!!s&&s.wkRow>=4&&s.bkRow>=0&&s.bkRow<4,P+'TC-PZ11c the white king is painted in the bottom half (row '+(s?s.wkRow:'-')+' of 0..7) and the black king in the top half (row '+(s?s.bkRow:'-')+')');
     L.say(!!hits&&hits.every(Boolean)&&/^✓/.test(tick),P+'TC-PZ11d e1 then e8 tapped where they are with White at the bottom plays Re8+ ("'+tick+'"; both taps clear of the card: '+JSON.stringify(hits)+')');
     L.say(blackUp(rev),P+'TC-PZ11e Open the review, Start review: his game keeps Black at the bottom (bottom-left "'+(rev?rev.bl:'-')+'")');

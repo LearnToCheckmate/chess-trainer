@@ -56,8 +56,8 @@ const read=(b)=>b.page.evaluate((k)=>{const J=x=>{try{return JSON.parse(localSto
 const SOLVED=1,SHOWN=2;const marks=(s)=>Object.keys((s&&s.list)||{}).sort().map(k=>s.list[k]).join(',');
 const same=(x,y)=>['streak','xp','solved','online','steps','lesson','date','days','count','roll'].every(k=>x[k]===y[k]);
 const tell=(s)=>'streak '+s.streak+', '+s.xp+' XP, '+s.solved+' solved, '+s.steps+' of the day\'s 2 puzzles, '+s.days+' day'+(s.days===1?'':'s');
-// the first built-in puzzles in training order: 1 Re8+ Rf8 Rxf8 mate; 2 (Black) Rc1+ Rd1 Rxd1 mate; 3 (Black) Qe1 mate
-const LINE={1:[['e1','e8'],['e8','f8']],2:[['c8','c1'],['c1','d1']],3:[['h4','e1']]};
+// the first built-in puzzles in training order: 1 Rb8 mate (c2); 2 Qg7 mate (c3); 3 Qd8 mate (c0). RE-KEYED batch 18 PZ24 (jobs/novice-opens-with-the-simplest-boards-2026-12-23): they were g0, g1 and g2
+const LINE={1:[['b6','b8']],2:[['g2','g7']],3:[['d1','d8']]};
 async function play(b,n){const m=LINE[n];for(let i=0;i<m.length;i++){await b.move(m[i][0],m[i][1],0);if(i<m.length-1){await Z.waitMsg(b,/^✓/,3000);await b.settle(700);}}
   const w=await Z.waitMsg(b,/^(🎉|👁 (You saw the answer|Practice))/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};}
 const reset=(b)=>Z.tapBtn(b,/^(↺ Reset|Reset)$/,500);
@@ -86,7 +86,7 @@ L.run(async()=>{
         if(full){let c=null,d=null,fp=null,g=null,h=null,w=null,wr=null;const s0=f.s;
           try{await Z.tapAria(b,'Next puzzle',900);d=await play(b,2);
             await Z.tapAria(b,'Previous puzzle',900);c=await play(b,1);
-            await reset(b);await b.move('e1','e7',0);await Z.waitMsg(b,/^✗/,3000);w=await read(b);wr=await play(b,1);
+            await reset(b);await b.move('b6','b7',0);await Z.waitMsg(b,/^✗/,3000);w=await read(b);wr=await play(b,1);
             await b.home();await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,/^🧩 Free play/,900);fp=await shows(b);
             for(let i=0;i<4&&!/\b1 ?(of|\/) ?890\b/.test(fp);i++){await Z.tapAria(b,'Previous puzzle',500);fp=await shows(b);}
             g=await play(b,1);for(let i=0;i<3&&!/\b3 ?(of|\/) ?890\b/.test(await shows(b));i++)await Z.tapAria(b,'Next puzzle',700);h={a:await play(b,3)};   // Next goes to the next one not solved yet
@@ -118,8 +118,8 @@ L.run(async()=>{
       const b=await open('online',null,async(b)=>{await b.ctx.route(/lichess\.org\/api\/puzzle\/daily/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(DAILY)}));
         await b.ctx.addInitScript((d)=>{const f=window.fetch;window.fetch=(u,o)=>/lichess\.org\/api\/puzzle\/daily/.test(String(u&&u.url||u))?Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(JSON.parse(JSON.stringify(d)))}):f(u,o);},DAILY);});
       const one=async()=>{await b.move('a7','a6',0);const w=await Z.waitMsg(b,/^🎉/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};};let f=null,g=null,h=null;
-      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,2200);f=await one();await Z.tapBtn(b,/Lichess Daily Puzzle$/,2200);g=await one();   // solved, that screen has no Reset: the puzzle is opened again
-        await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,900);await Z.tapBtn(b,/Lichess Daily Puzzle$/,2200);h=await one();}catch(e){L.note(P+'online: '+String(e.message||e).slice(0,160));}
+      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,2200);f=await one();await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);g=await one();   /* after the first solve the button's name ends with a count */   // solved, that screen has no Reset: the puzzle is opened again
+        await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,900);await Z.tapBtn(b,/Lichess Daily Puzzle\b/,2200);h=await one();}catch(e){L.note(P+'online: '+String(e.message||e).slice(0,160));}
       L.say(!!f&&/^🎉 Solved!/.test(f.said)&&f.s.online===1&&f.s.streak===1&&f.s.xp===150&&f.s.steps===1,P+'TC-PZ17h an online puzzle counts: "'+(f?f.said.slice(0,50):'')+'"; '+(f?tell(f.s)+', '+f.s.online+' online':'not solved'),f&&f.s);
       L.say(!!f&&!!g&&!!h&&[g,h].every(x=>PRACTICE.test(x.said)&&same(x.s,f.s)),P+'TC-PZ17h opened again, there and after a walk back to Puzzles, it is practice: "'+(g?g.said.slice(0,60):'')+'", "'+(h?h.said.slice(0,60):'')+'"; '+(h?tell(h.s):'not solved'),{g:g&&g.s,h:h&&h.s});
       errs(b,'an online puzzle');await b.close();}
@@ -131,7 +131,7 @@ L.run(async()=>{
         const saved=()=>b.page.evaluate(()=>{for(let i=(window.__saved||[]).length-1;i>=0;i--){const p=window.__saved[i].ctProgress;if(p&&p.ct_daily3)return JSON.parse(p.ct_daily3);}return null;});
         try{await Z.startTraining(b);await Z.tapAria(b,'Next puzzle',900);await play(b,2);
           await b.page.evaluate(()=>{const t=JSON.parse(localStorage.getItem('ct_daily3'));t.lesson=1;localStorage.setItem('ct_daily3',JSON.stringify(t));});await b.open();
-          const his=await b.page.evaluate(([mark,too])=>{const t=JSON.parse(localStorage.getItem('ct_daily3'));const k=Object.keys(t).find(x=>t[x]&&typeof t[x]==='object');const r={date:t.date,lesson:0,puz:1};if(k){const one=Object.keys(t[k])[0];r[k]={[one.replace(/1$/,'0')]:mark};if(too)r[k][one]=too;}return r;},[mark,too]);
+          const his=await b.page.evaluate(([mark,too])=>{const t=JSON.parse(localStorage.getItem('ct_daily3'));const k=Object.keys(t).find(x=>t[x]&&typeof t[x]==='object');const r={date:t.date,lesson:0,puz:1};if(k){const one=Object.keys(t[k])[0];r[k]={[one.replace(/3$/,'2')]:mark};if(too)r[k][one]=too;}return r;},[mark,too]);
           await b.page.evaluate(([his])=>{const C=window.CTCloud;window.__saved=[];const doc={ctProgress:{ct_daily3:JSON.stringify(his),ct_syncmeta:JSON.stringify({t:{ct_daily3:Date.now()-60000},s:{}})}};C._load=()=>Promise.resolve(JSON.parse(JSON.stringify(doc)));C._save=(d)=>{window.__saved.push(JSON.parse(JSON.stringify(d)));return Promise.resolve();};C.signOut=()=>{C._emit(null);return Promise.resolve();};C._emit({uid:'gate-500',name:'Gate',email:'gate@example.test',photo:null});},[his]);
           for(let i=0;i<24;i++){await b.settle(500);o.r1=await read(b);if(o.r1.steps===2)break;}
           await b.home();o.r1.home=(/Today \d of 3/.exec(await shows(b))||[''])[0];await b.settle(4500);o.sv=await saved();

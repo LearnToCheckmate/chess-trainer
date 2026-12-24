@@ -1,16 +1,26 @@
 {
  "job": "your-trouble-spots-are-found-in-your-own-games-2026-12-23",
- "about": "DR12 (#557, batch 18 B13; his idea of 4:20pm ET on 23 Dec 2026 on question 293), FIRST PART: the one question that Your trouble spots and LS40's first card ask of his games. Gate 566, in node and with no engine, runs the app's own gamesRow, gamesAsk, gamesLook and gamesWarm (read out of chess.jsx by gates/engine-extract.js) over twelve games made up in the gate, seven with White and five with Black, and every figure a line expects is worked out by hand there: his colour, the app's name for the opening, a set-up whatever the order of moves, an exact position from move 3 to move 8, one early move of the other side, the games behind each figure newest first, and the other side's early moves that came in three games or more. The playing out of a game is compared with the app's full reader over his 40 games of gates/fixtures/kunal and three games made up for a promotion, a capture in passing, both castles and a square two knights can reach. The finder, the page and their lines come to this file with the parts that follow; myGameRows, the rows as the app makes them, is read there in a browser.",
+ "about": "DR12 (#557, batch 18 B13; his idea of 4:20pm ET on 23 Dec 2026 on question 293, answered A at 4:42pm): the games of a player are grouped by what was played, and the ones where he scores well under his usual are his trouble spots. Gate 566's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over games made up in the gate, every figure worked out by hand there: the one question that this page and LS40's first card ask (gamesAsk: colour, opening, set-up whatever the order of moves, exact position, one early move of the other side, the games behind each figure); the finder (spotFind: six games or more, 15 in 100 under his usual with that colour, or a pawn or more behind after move 10 in half of them; groups that are mostly the same games are one); the reading (spotRead, spotSlip: where he stood after move 10 and after move 20, the moves that cost more than 0.3, the one missed in three games or more, never a move that made the game his opening) with an engine made up in the gate; and the one line in words. Over his 40 games of gates/fixtures/kunal the reading gives what their stored reviews hold. The page itself is in the second file, --page.json.",
  "gate": "gates/regress/566-your-trouble-spots-are-found-in-your-own-games.js",
- "env": {},
+ "env": {
+  "CT_G566_ONLY": "node"
+ },
  "checks": [
-  "^TC-DR12[a-h] "
+  "^TC-DR12[a-p] "
  ],
  "build": "never",
  "situations": [
   {
    "name": "node (the question of his games)",
    "match": "^TC-DR12[a-h] "
+  },
+  {
+   "name": "node (the finder)",
+   "match": "^TC-DR12[i-m] "
+  },
+  {
+   "name": "node (the reading and the line)",
+   "match": "^TC-DR12[n-p] "
   }
  ],
  "breaks": [
@@ -68,6 +78,54 @@
    "why": "where two men of a kind can reach the square a move names, the first is moved without reading which one was written, so the game is played out wrong",
    "mustFailIn": [
     "node (the question of his games)"
+   ]
+  },
+  {
+   "name": "three-games-make-a-spot",
+   "patch": "breaks/566-three-games-make-a-spot.diff",
+   "why": "a group of three games counts as a spot, so a few games of an opening he hardly plays stand on the page",
+   "mustFailIn": [
+    "node (the finder)"
+   ]
+  },
+  {
+   "name": "a-little-under-his-usual-is-a-spot",
+   "patch": "breaks/566-a-little-under-his-usual-is-a-spot.diff",
+   "why": "five in a hundred under his usual is enough, so openings that go as well as the rest are called trouble spots",
+   "mustFailIn": [
+    "node (the finder)"
+   ]
+  },
+  {
+   "name": "the-same-games-are-two-spots",
+   "patch": "breaks/566-the-same-games-are-two-spots.diff",
+   "why": "two groups that are mostly the same games are not taken for one, so one trouble spot fills the page under three names",
+   "mustFailIn": [
+    "node (the finder)"
+   ]
+  },
+  {
+   "name": "a-game-with-black-is-read-from-whites-side",
+   "patch": "breaks/566-a-game-with-black-is-read-from-whites-side.diff",
+   "why": "the engine's figures of a game he played with Black are not turned to his side, so a lost opening reads as a won one",
+   "mustFailIn": [
+    "node (the reading and the line)"
+   ]
+  },
+  {
+   "name": "a-move-missed-twice-is-the-one-he-misses-most",
+   "patch": "breaks/566-a-move-missed-twice-is-the-one-he-misses-most.diff",
+   "why": "a best move missed in two games is already called the one he misses most, where the job asks for three",
+   "mustFailIn": [
+    "node (the reading and the line)"
+   ]
+  },
+  {
+   "name": "his-own-opening-is-called-a-slip",
+   "patch": "breaks/566-his-own-opening-is-called-a-slip.diff",
+   "why": "the moves that make a game his opening (3...f5 of a Rousseau) are counted as moves he missed",
+   "mustFailIn": [
+    "node (the reading and the line)"
    ]
   }
  ],
