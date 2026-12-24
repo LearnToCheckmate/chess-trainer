@@ -15,10 +15,13 @@
 // WHAT IT ASSERTS, each line prefixed with its geometry:
 //  TC-HM11a DENOMINATOR the welcome's pick was made and Home shows both cards: the streak card says 'Start a streak', Today 0 of 3 and no
 //           'Continue:', and the New here card is under it (beside it sideways).
-//  TC-HM11b the streak card opens the pick's first lesson - the Italian Game for New to chess and for Skip for now, the Queen's Gambit for I play
-//           sometimes, the Sicilian Defense for I'm a strong player - with Home gone and Discover's question not up.
-//  TC-HM11c it is the lesson the New here card opens: the same start again, the blue card tapped, the same name and the same stored lesson.
-//  TC-HM11d closing it comes back to Home, as closing the New here card's lesson does.
+//  TC-HM11b the streak card opens the pick's first lesson - the Queen's Gambit for I play sometimes, the Sicilian Defense for I'm a strong player - with
+//           Home gone and Discover's question not up. KEYED AGAIN BY LS31 (batch 18, jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23, his
+//           pick A on question 277): for New to chess and for Skip for now, a brand new player's first lesson is First steps, the course (it was the Italian
+//           Game); gate 545 holds that the Italian Game follows the course. The rule of this gate is unchanged: the same lesson as the New here card, not Discover.
+//  TC-HM11c it is the lesson the New here card opens: the same start again, the blue card tapped, the same name and the same stored lesson (the course: First
+//           steps again).
+//  TC-HM11d closing it comes back to Home, as closing the New here card's lesson does (the course: its own Back).
 //  TC-HM11e once the app has been used (a walkthrough watched to its end; no lesson to go on with) the New here card is gone and the streak card
 //           opens Discover, as before.
 //  TC-HM11f with a lesson to go on with the card says 'Continue: <its name>' and opens that one, as before - for a player the New here card still
@@ -36,7 +39,7 @@ const L=require('../lib');
 const GEOS=(process.env.CT_G453_GEOS||'kunal761,se,w761h375,w1280h800').split(',');
 const FULL={kunal761:1};
 const ONLY=process.env.CT_G453_ONLY||'';   // 'g' runs the tap made before the lessons have loaded, alone (his phone): a try, never the graded run
-const PICKS=[['New to chess',/^Italian Game$/],['I play sometimes',/^Queen.s Gambit$/],['a strong player',/^Sicilian Defense$/],['Skip for now',/^Italian Game$/]];
+const PICKS=[['New to chess',/^First steps$/],['I play sometimes',/^Queen.s Gambit$/],['a strong player',/^Sicilian Defense$/],['Skip for now',/^First steps$/]];   // LS31: First steps (the course) for a brand new player, it was the Italian Game
 const FIRST=['Italian Game','Queen\'s Gambit','Sicilian Defense'];
 function read(FIRST){
   const tx=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim();
@@ -47,8 +50,9 @@ function read(FIRST){
   const leaf=[...document.querySelectorAll('div,span,h1,h2,h3,b')].filter(e=>e.children.length===0&&on(e));
   const names=[...new Set(leaf.map(tx).filter(t=>FIRST.includes(t.replace(/\u2019/g,'\''))))];
   const nm=[...document.querySelectorAll('[data-ct="lesson-name"]')].filter(on).map(tx)[0]||null;
+  const fsb=document.querySelector('[data-ct="fs-board"]'),course=!!fsb&&on(fsb)&&[...document.querySelectorAll('[data-ct="top-title"]')].some(e=>on(e)&&tx(e)==='First steps')&&leaf.some(e=>/^Lesson \d+ of 10/.test(tx(e))&&!!front(e));   // LS31: the course's own page - its board, its title and its count
   return {welcome:!!btns.find(e=>/New to chess(?!\?)/.test(tx(e))&&front(e)) /* not Home's coach line, 'New to chess? Lock in the endgame basics' */,today:card(/Today [0-3] of 3/),nh:card(/^New here\? Start here/i),
-    name:nm||names[0]||null,names,discover:leaf.some(e=>/^What do you want to learn\?$/.test(tx(e))&&!!front(e)),
+    name:course?'First steps':(nm||names[0]||null),course,names,discover:leaf.some(e=>/^What do you want to learn\?$/.test(tx(e))&&!!front(e)),
     gotIt:!!btns.find(e=>/^Got it/.test(tx(e))&&on(e)),ll:localStorage.getItem('ct_lastlesson'),first:localStorage.getItem('ct_firstlesson'),lib:!!window.__ctLessonsLoaded};
 }
 L.run(async()=>{
@@ -79,12 +83,12 @@ L.run(async()=>{
       // d: close it the way a player does - the intro's own button, then the back chevron named Close lesson
       let back=null;if(a.name&&!a.today){
         await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);
-        const cl=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});
+        const cl=await b.page.evaluate((course)=>{const x=[...document.querySelectorAll(course?'[data-ct="fs-bar"] button[aria-label="Back"]':'button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;},!!a.course);   /* LS31: the course is left by its own Back */
         await b.settle(900);back=await look();back.cl=cl;}
       L.say(!!back&&back.cl&&!!back.today&&!back.discover,W+'TC-HM11d closing it comes back to Home: '+(back?(back.cl?where(back).replace('Home is still up','Home is up'):'no Close lesson button'):'no lesson was open to close'),{back:back&&{home:!!back.today,discover:back.discover,cl:back.cl}});
       // c: the same start again, the blue card this time
       const h2=await start();let n=null;if(h2.nh){await tap(h2.nh);n=await look();}
-      L.say(!!n&&!!n.name&&n.name===a.name&&n.ll!=null&&n.ll===a.ll,W+'TC-HM11c it is the lesson the New here card opens: the streak card '+(a.name||'none')+' (stored '+a.ll+'), the New here card '+(n&&n.name||'none')+' (stored '+(n&&n.ll)+')',{streak:[a.name,a.ll],newHere:n&&[n.name,n.ll]});
+      L.say(!!n&&!!n.name&&n.name===a.name&&(a.course?n.course:(n.ll!=null&&n.ll===a.ll)) /* LS31: the course stores no last lesson */,W+'TC-HM11c it is the lesson the New here card opens: the streak card '+(a.name||'none')+' (stored '+a.ll+'), the New here card '+(n&&n.name||'none')+' (stored '+(n&&n.ll)+')',{streak:[a.name,a.ll],newHere:n&&[n.name,n.ll]});
     }
     // e: the app has been used - a walkthrough watched to its end, nothing to go on with
     if(ONLY!=='g'){await reset({ct_welcome:'new',ct_firstlesson:'0',ct_demodone:'1'});await libUp();const h=await look();

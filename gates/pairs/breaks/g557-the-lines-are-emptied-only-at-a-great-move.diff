@@ -1,0 +1,20 @@
+diff --git a/chess.jsx b/chess.jsx
+index b442d5d8..7d2b61f4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16084,7 +16084,7 @@ function AppMain(){
+     if(!inReview||!review)return;
+     const key=sacKeyOf(review);
+-    if(sacRef.current.key!==key){sacRef.current={key,byPly:{}};}   /* RV83: another game's review is on the screen: the kept lines go now, not at its first Great or Brilliant move */
+     if(!curAnno||ply<1)return;
+     const L=curAnno.cls&&curAnno.cls.label; if(L!=='Brilliant'&&L!=='Great')return;
++    if(sacRef.current.key!==key){sacRef.current={key,byPly:{}};}   /* RV83: another game's review is on the screen: the kept lines go now, not at its first Great or Brilliant move */
+     const ai=ply-1; if(sacRef.current.byPly[ai]&&!sacRef.current.byPly[ai].failed)return;
+     const pos=review.positions&&review.positions[ai], pl=review.plies[ai];
+@@ -16104,5 +16104,5 @@ function AppMain(){
+     if(!curAnno||!inReview||!review)return null;
+     const ai=ply-1;
+-    const R=sacRef.current.key===sacKeyOf(review)?sacRef.current.byPly[ai]:null /* RV83: only a line kept for this game: the first drawing of another game comes before the lines are emptied */; const refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
++    const R=sacRef.current.byPly[ai] /* RV83: only a line kept for this game: the first drawing of another game comes before the lines are emptied */; const refute=(R&&!R.pending&&!R.none&&R.replySan)?R:null;
+     /* #549 (102): a refutation is DUE when the sacrifice effect below will ask for one - its own test, Brilliant
+        or Great and sacTaker finds a capture - and has not answered (none, failed or a reply). Computed here and

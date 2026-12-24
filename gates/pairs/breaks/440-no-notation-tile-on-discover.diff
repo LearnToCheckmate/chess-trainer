@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index e215b172..b68de496 100644
+index 2c9937b8..390f1449 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18658,3 +18658,3 @@ function AppMain(){
-                   alone in a row; sideways it is the fifth in the row. The four give up its height (the measure above), so the page still ends above the tab bar. */}
--              <button ref={discNoteRef} onClick={()=>setLearnGroup('notation')} style={pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
-+              <button ref={discNoteRef} onClick={()=>setLearnGroup('notation')} style={true?{display:'none'}:pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
-                 :{gridColumn:'1 / -1',width:'100%',background:'transparent',border:'none',padding:'6px 8px',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',justifyContent:'center',gap:13,color:'inherit'}}>
+@@ -21938,3 +21938,3 @@ function AppMain(){
+               {(()=>{const tile=(t)=>{const set=DISC_SETS[SK.key],svg=set&&set.svg[t.k],sz=pageRail?_railIc:(vp.h<620?44:52);return(   /* LS31 (batch 18; his pick A on question 277, 'beside the notation guide'): First steps stands beside it, two small tiles in the one row; sideways the six stand in one row */
+-              <button key={t.k} data-ct={'disc-'+t.k} onClick={()=>setLearnGroup(t.k)} style={pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
++              <button key={t.k} data-ct={'disc-'+t.k} onClick={()=>setLearnGroup(t.k)} style={t.k==='notation'?{display:'none'}:pageRail?{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-start',color:'inherit'}
+                 :{minWidth:0,background:'transparent',border:'none',padding:'6px 2px',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',justifyContent:'center',gap:vp.w<360?8:10,color:'inherit'}}>

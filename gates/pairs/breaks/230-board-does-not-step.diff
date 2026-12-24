@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 1b6df0e..9675733 100644
+index 754e5f8..be0304c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12206,3 +12206,3 @@ function AppMain(){
+@@ -12733,3 +12733,3 @@ function AppMain(){
          const _fen=(i)=>i.fen||toFEN(res.positions[i]);   /* a position of the game by its number, or one of its own (revAt) */
 -        const _try=async(ev,g0,g1,last)=>{const rs=[];for(let i=g0;i<=g1;i++){if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}/* #550 A3-5: a stopped review starts no further search - its zombie workers would otherwise abort the next run's sfEval1 */const r=await ev(i,i===g0);if(!_okR(r)&&!last)return null;if(_main&&!_anaStop.on)setAnaCur(i);/* #553: the waiting screen's board shows each position as its search ends */rs.push(r);}return rs;};
 +        const _try=async(ev,g0,g1,last)=>{const rs=[];for(let i=g0;i<=g1;i++){if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}/* #550 A3-5: a stopped review starts no further search - its zombie workers would otherwise abort the next run's sfEval1 */const r=await ev(i,i===g0);if(!_okR(r)&&!last)return null;/* #553: the waiting screen's board shows each position as its search ends */rs.push(r);}return rs;};
          const _sm={n:0,t:0};   /* RV52: how long this review's searches take, for the waiting screen's last part (_tail) */
-@@ -12231,3 +12231,3 @@ function AppMain(){
-           if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp,_gb);}
+@@ -12759,3 +12759,3 @@ function AppMain(){
+           if(!_was){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp,_gb,_whose);}   /* RV72: a deeper pass and new moves keep theirs too: one rule */
 -          if(_main)setAnaCur(g1);_pNow();}};
 +          _pNow();}};
-         if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}setAnaClock({t:Date.now(),p:_rz/(N+1)*REV_FIRST_SHARE});}
+         if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}_pTop=_rz/(N+1);/* RV72: the count starts at what is kept, however few engines go over it again */setAnaClock({t:Date.now(),p:_rz/(N+1)*REV_FIRST_SHARE});}
