@@ -2030,6 +2030,11 @@ const GRADES2=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.g
 const CLS_BANDS2=[[3,'Excellent'],[6,'Good'],[10,'Inaccuracy'],[25,'Mistake']].map(([d,n])=>{const b=CLS_BANDS.find(x=>x[1]===n);return [d,n,b[2],b[3]];});
 const FORCED_CLS={label:'Forced',c:'#8d99a6',i:'□'};
 const BEST_CLS=(()=>{const b=CLS_BANDS.find(x=>x[1]==='Best');return {label:'Best',c:b[2],i:b[3]};})();
+/* batch 18 RV77 (jobs/each-grade-explains-itself-on-a-tap-2026-12-23, the second app audit's B4-01): WHAT EACH GRADE MEANS, one plain line each, true of the rules above and of sfGradePly's Great,
+   Miss and mate ladder. Until then the ten names stood on every summary and nothing said what one meant. A player rated 600 could not tell a Miss from a Mistake. Where a line says how much, it
+   is the number the code grades by: a quarter is the 25 of CLS_BANDS2's last row, and gate 553 reads the two against each other. GRADE_MARKS: the four boxes of a game's card, in their order. */
+const GRADE_SAY={Brilliant:'A strong move that gives something up on purpose.',Great:'The only good move here. Every other one was clearly worse.',Best:'The engine\u2019s first choice.',Excellent:'Almost as good as the best move.',Good:'A little short of the best move.',Book:'A known opening move.',Inaccuracy:'A small slip. There was a better move.',Miss:'The other side had just slipped, and this move let them off.',Mistake:'A clear step down.',Blunder:'It threw away a quarter or more of the chances to win, or let the other side force mate.',Forced:'The only legal move. There was nothing to choose, so the counts leave it out.'};
+const GRADE_MARKS=['Brilliant','Best','Great','Blunder'];
 // THE GRADE OF A PLAYED MOVE from its drop, knowing whether it was the engine's own move (isTop) and how many legal moves there were.
 function classifyMove(drop,isTop,nLegal,g2){
   if(!(typeof g2==='boolean'?g2:GRADES2))return classify(drop);
@@ -8722,6 +8727,22 @@ function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sq
     {side&&fit.ty!=null&&<div data-ct={ct+'-tail'} data-side="left" aria-hidden="true" style={{position:'absolute',left:-T,top:fit.ty,width:0,height:0,borderTop:T+'px solid transparent',borderBottom:T+'px solid transparent',borderRight:T+'px solid '+MVB_BG}}/>}
   </div>);
 }
+/* batch 18 RV77: A GRADE'S LINE IN THE WHITE BUBBLE, over what is on the page, so nothing on it moves. m: ks the grades it explains, r what was tapped, x where the tail points, l and w the column it may
+   take, top the highest it may start. It stands above the tapped name, or under it where there is no room above. The close, a tap beside it, Escape, Back and a scroll put it away. */
+function gradeSayAt(el,ks,col){const r=el.getBoundingClientRect(),d=el.querySelector('[data-ct="sum-dot"]'),q=d&&d.getBoundingClientRect(),c=(col||document.body).getBoundingClientRect(),sc=el.closest('[data-ct="rev-summary"] .scroll');
+  return {ks,r:{t:r.top,b:r.bottom},x:q?q.left+q.width/2:r.left+r.width/2,l:Math.max(8,c.left),w:Math.min(380,Math.min(window.innerWidth-8,c.right)-Math.max(8,c.left)),R:Math.min(window.innerWidth-8,c.right),top:sc?sc.getBoundingClientRect().top+2:8};}
+function GradeSay({m,onClose}){const ref=useRef(null);const [at,setAt]=useState(null);const T=MVB_TAIL,left=Math.max(m.l,Math.min(m.R-m.w,m.x-m.w/2));
+  useEffect(()=>{const k=(e)=>{if(e.key==='Escape'){e.stopPropagation();onClose();}};window.addEventListener('keydown',k);window.addEventListener('resize',onClose);return()=>{window.removeEventListener('keydown',k);window.removeEventListener('resize',onClose);};},[]);
+  useLayoutEffect(()=>{const e=ref.current;if(!e)return;const h=e.offsetHeight,up=m.r.t-T-h>=m.top,top=Math.round(up?m.r.t-T-h:m.r.b+T);if(!at||at.top!==top||at.up!==up)setAt({top,up});});
+  return(<div data-ct="grade-say-veil" onClick={onClose} onWheel={onClose} onTouchMove={onClose} style={{position:'fixed',inset:0,zIndex:9990,touchAction:'none'}}>
+    <div ref={ref} data-ct="grade-say" role="dialog" aria-label={m.ks.length>2?'What the marks mean':'What '+m.ks[0]+' means'} onClick={e=>e.stopPropagation()} style={{position:'fixed',left,width:m.w,top:at?at.top:0,visibility:at?'visible':'hidden',boxSizing:'border-box',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'11px 44px 12px 12px',display:'flex',flexDirection:'column',gap:9,fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:15,lineHeight:'20px',textAlign:'left',cursor:'default'}}>
+      <button type="button" data-ct="grade-say-close" aria-label="Close" onClick={onClose} style={{position:'absolute',top:0,right:0,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,padding:0,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg></button>
+      {m.ks.map(k=>{const g=GRADE_LADDER.find(x=>x[0]===k)||[k,FORCED_CLS.c,FORCED_CLS.i];return(<div key={k} data-ct="grade-say-line" data-grade={k} style={{display:'flex',alignItems:'flex-start',gap:9}}>
+        <span aria-hidden="true" style={{flexShrink:0,width:20,height:20,borderRadius:'50%',background:g[1],display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#0b0d10',lineHeight:1}}>{g[2]}</span>
+        <span style={{minWidth:0}}><b style={{fontWeight:800}}>{k}.</b>{' '+GRADE_SAY[k]}</span></div>);})}
+      {at&&<div data-ct="grade-say-tail" aria-hidden="true" style={{position:'absolute',left:Math.max(18,Math.min(m.w-18,m.x-left))-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',...(at.up?{bottom:-T,borderTop:T+'px solid '+MVB_BG}:{top:-T,borderBottom:T+'px solid '+MVB_BG})}}/>}
+    </div>
+  </div>);}
 /* batch 18 PZ13 and TS5 (jobs/a-puzzle-hint-opens-in-the-white-bubble-2026-12-23, his pick A on question 258: 'the hint opens in the white bubble just
    above the board with a close button, and a long hint grows upward over the task as Review's bubble does'; jobs/a-tactics-hint-shows-after-a-wrong-
    move-2026-12-23): A HINT IS A MESSAGE OF THE SAME WHITE BUBBLE on Puzzles, the drills and Tactics. The bulb stands in its own column and the words run
@@ -10743,6 +10764,7 @@ function AppMain(){
   // Analyze / Review
   const [pasteHelp,setPasteHelp]=useState(false);   // #550 a12: the paste row's '?' how-to
   const [gradeWalk,setGradeWalk]=useState(null);   // RV56 (#557, batch 18 B13): {sd,lbl,at} - the player and the grade whose count was tapped on the summary, and the ply the walk stands on
+  const [gradeSay,setGradeSay]=useState(null);   // RV77 (batch 18): the grade, or the four marks, whose line is open in the white bubble (gradeSayAt)
   const [sumSkOpen,setSumSkOpen]=useState(false);   // RV43 (#557): the sideways summary's Skills row opens the full Skills panel
   const [addOpen,setAddOpen]=useState(null);   // RV41 (batch 18, jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20): the Review list's Add games row - null follows the list (open with no games, folded with games); a tap, or typing in it, sets it
   const [pgnText,setPgnText]=useState('');
@@ -18307,6 +18329,7 @@ function AppMain(){
     [coachListOpen&&mode==='play',null,()=>setCoachListOpen(false)],
     [regrade,'regrade-preview',()=>regradeAnswer(false),1],
     [depthMenu||revDepthMenu,'depth-menu-veil',()=>{setDepthMenu(null);setRevDepthMenu(null);}],
+    [gradeSay,'grade-say-veil',()=>setGradeSay(null)],   // RV77
     [shareOpen,'share-veil',()=>setShareOpen(false)],   // RV80
     [srvSheet,'srv-veil',()=>{setSrvSheet(null);setSrvErr('');}],
     [askOpen,'ask-veil',()=>setAskOpen(false)],
@@ -18547,6 +18570,7 @@ function AppMain(){
       {/* batch 18 RV80 (his A on question 280, the sheet of its picture): THE SHARE SHEET. Share this move and Share the whole review each make their picture inside the tap and hand it to the phone's share
           list; Add names is a switch that is off every time the sheet opens; the last line is there only after a picture was saved because it could not be shared. A dark sheet at the foot, as Ask why's and
           the server review's: the board above it does not move. */}
+      {gradeSay&&<GradeSay m={gradeSay} onClose={()=>setGradeSay(null)}/>/* RV77 */}
       {shareOpen&&inReview&&(<div data-ct="share-veil" onClick={()=>setShareOpen(false)} style={{position:'fixed',inset:0,zIndex:9996,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
         <div data-ct="share-sheet" role="dialog" aria-label="Share a picture" data-ready={shareReady?'1':'0'} onClick={e=>e.stopPropagation()} style={{position:'relative',width:'100%',maxWidth:440,maxHeight:'calc(var(--ct-full-h,100dvh) - 16px)',overflowY:'auto',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:8,padding:'8px 12px calc(12px + env(safe-area-inset-bottom,0px))',background:'#15181f',borderTop:'1px solid rgba(var(--acr),.45)',borderRadius:'16px 16px 0 0',boxShadow:'0 -10px 30px rgba(0,0,0,.6)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{display:'flex',alignItems:'center',minHeight:44,paddingRight:40}}><div style={{fontSize:16,fontWeight:800,color:'#fff'}}>Share a picture</div></div>
@@ -20689,7 +20713,11 @@ function AppMain(){
       {null}
       {railed&&learnVideoBox}{railed&&learnBranchesBox}
       {/* #554 B4b (gate 146 TC-R222b): NOT WHILE A NEW REVIEW IS BEING GRADED. 'Grade it again with Stockfish' starts a fresh review of the same game while the old one is still the review on screen, and this summary is fixed at zIndex 500, so it covered the waiting screen and the tap looked dead until the new review replaced it - up to REVIEW_ENGINE_WAIT (120s) while Stockfish loads. The waiting screen now shows, and the new summary comes back when it is done. */}
-      {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */const sides=[['w','White'],['b','Black']];
+      {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */
+      /* RV77: a grade's name opens its line in the white bubble; the counts beside it keep their own tap. Best has Forced's line under it: a forced move is the engine's choice too, and no count holds it */
+      const _sayOn=(e,lbl)=>{const sc=e.currentTarget.closest('.scroll');setGradeSay(gradeSayAt(e.currentTarget,lbl==='Best'?['Best','Forced']:[lbl],sc&&sc.firstElementChild));};
+      const _say=(lbl)=>({role:'button',tabIndex:0,'aria-haspopup':'dialog','aria-label':lbl+': what it means',onClick:e=>_sayOn(e,lbl),onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();_sayOn(e,lbl);}}});
+      const _saySt={textDecoration:'underline dotted rgba(255,255,255,.4)',textUnderlineOffset:3};   /* the dots say the word explains itself; they take no room */const sides=[['w','White'],['b','Black']];
       /* RV43/RV44 (#557, batch 18 B6): Coach's take is computed once here, so its words can lead the summary and its two buttons can sit by Skills */
       const _CO=(()=>{const msg=coachTake(review);if(!msg)return null;   // coach take (#310); the words are coachTake's (RV53, RV69)
               let trainIdx=-1;
@@ -20761,7 +20789,7 @@ function AppMain(){
             </div>)}
             {_sideways?(()=>{const W=S.w,B=S.b,uc=S.userColor;const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};
               return(<SumTable n={GRADE_LADDER.length}>{(tight)=>(<>{/* RV43's gap (#557, B13): the columns are sized by SumTable - each at least its head's word and its 44-point count, the rest shared; `tight` is its measured fallback to equal shares on a screen too narrow for ten whole heads */}
-                <span/>{GRADE_LADDER.map(([lbl,col,gl])=>(<div key={lbl} data-ct="sum-thead" data-grade={lbl} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,minWidth:0}}><span aria-hidden="true" style={{width:20,height:20,borderRadius:'50%',background:col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#0b0d10',lineHeight:1}}>{gl}</span><span style={{maxWidth:'100%',fontSize:12,color:'rgba(255,255,255,.75)',fontWeight:500,letterSpacing:-0.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{lbl}</span></div>))}
+                <span/>{GRADE_LADDER.map(([lbl,col,gl])=>(<div key={lbl} data-ct="sum-thead" data-grade={lbl} {..._say(lbl)} className="ct-hit44" style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,minWidth:0,cursor:'pointer'}}><span aria-hidden="true" style={{width:20,height:20,borderRadius:'50%',background:col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#0b0d10',lineHeight:1}}>{gl}</span><span style={{maxWidth:'100%',fontSize:12,color:'rgba(255,255,255,.75)',fontWeight:500,letterSpacing:-0.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',..._saySt}}>{lbl}</span></div>))}
                 {ORD.map(sd=>{const C=sd==='w'?W:B;return [<span key={sd+'-l'} data-ct="sum-side" style={{fontSize:14,fontWeight:700,color:uc===sd?'var(--ac2)':'rgba(255,255,255,.85)'}}>{SN[sd]}</span>,...GRADE_LADDER.map(([lbl])=>{const n=C.counts[lbl];return(<button key={sd+lbl} data-ct="sum-count" data-grade={lbl} data-side={sd} onClick={()=>{if(n)openGrade(sd,lbl);}} /* RV56 */ disabled={!n} aria-label={SN[sd]+' '+lbl+': '+(n||0)} style={{justifySelf:'center',width:'100%',minWidth:tight?undefined:44,maxWidth:56,height:44,background:n?'rgba(255,255,255,.06)':'none',border:n?'1px solid rgba(255,255,255,.18)':'none',borderRadius:9,padding:0,color:n?'#fff':'rgba(255,255,255,.55)',fontWeight:800,fontSize:18,cursor:n?'pointer':'default'}}>{n}</button>);})];})}
               </>)}</SumTable>);})():(<>
             {(()=>{const W=S.w,B=S.b,uc=S.userColor;/* #550 item (94) [jobs/the-review-summary-puts-kunal-on-the-left-whichever-colour-he-played-2026-11-11, AUD-R08]: HIS side is the left column of the accuracy cards, the count columns and the Skills columns, whichever colour he played; a game with no side marked his keeps White then Black */const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};const colHead=(sk,sl,d)=>{const me=uc===sk;const _hr=hdrElo((review&&review.headers)||{},sk);return(<div style={{flex:1,minWidth:0,textAlign:'center',padding:'6px 2px',borderRadius:12,background:me?'rgba(var(--acr),.14)':'transparent',border:me?'1px solid var(--ac)':'1px solid transparent'}}>
@@ -20775,7 +20803,7 @@ function AppMain(){
               <div style={{marginTop:13,borderTop:'1px solid rgba(255,255,255,.1)',paddingTop:10,display:'flex',flexDirection:'column',gap:6}}>
                 <div data-ct="grade-head" style={{display:'grid',gridTemplateColumns:'1fr 56px 56px' /* #547 item (139): was 1fr 48px 48px over rows of 1fr 56px 56px, so 'White' sat 12px right of its digits and ran into the Black column */,gap:8,fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.6)',fontWeight:800}}><span></span><span style={{textAlign:'center'}}>{SN[ORD[0]]}</span><span style={{textAlign:'center'}}>{SN[ORD[1]]}</span></div>
                 {CATS.map(([lbl,col])=>(<div key={lbl} data-ct="grade-row" style={{display:'grid',gridTemplateColumns:'1fr 56px 56px',alignItems:'center',fontSize:'clamp(15.5px,3.5vw,17px)',gap:8,minHeight:44 /* #554 B4 AUD-R09: the row is 44 and each count DRAWS the row's 44 (two halves of 44 beside the label), so the tap target is what is drawn - the summary scrolls over a hidden board, so the 6 points a row grows move nothing on the board. WAS minHeight 38: #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14, its second half: the grade counts are buttons (a tap jumps to that grade's first move), 28 tall at a 34 pitch, so a 44 tap could not fit; the row is 38 and with the list's 6 gap the pitch is 44, and ct-hit44 gives each count the whole 44 without the cell growing */}}>
-                  <span style={{display:'flex',alignItems:'center',gap:7,color:'rgba(255,255,255,.8)'}}><span data-ct="sum-dot" data-grade={lbl} style={{width:9,height:9,borderRadius:'50%',background:col,flexShrink:0}}/>{lbl}</span>
+                  <span data-ct="grade-name" data-grade={lbl} {..._say(lbl)} style={{display:'flex',alignItems:'center',alignSelf:'stretch',minHeight:44,gap:7,color:'rgba(255,255,255,.8)',cursor:'pointer'}}><span data-ct="sum-dot" data-grade={lbl} style={{width:9,height:9,borderRadius:'50%',background:col,flexShrink:0}}/><span style={_saySt}>{lbl}</span></span>
                   {ORD.map(sd=>{const C=sd==='w'?W:B;const n=C.counts[lbl];const jump=()=>{if(n)openGrade(sd,lbl);};   /* RV56 */
                   return(<button key={sd} onClick={jump} disabled={!n} style={{textAlign:'center',alignSelf:'stretch',minHeight:44,background:n?'rgba(255,255,255,.06)':'none',border:n?'1px solid rgba(255,255,255,.18)':'none',borderRadius:9,padding:'0',color:n?'#fff':'rgba(255,255,255,.55)' /* #555 B2 (jobs/the-really-faint-text-made-readable-leaving-the-board-letters-and-switched-off-buttons-2026-11-18, his pick 'fix the really faint ones'): a zero count read 2.56 to 1 at .3; at .55 it is over 4.5 and still dimmer than a count he can tap */,fontWeight:800,fontSize:'clamp(17px,4vw,19px)',cursor:n?'pointer':'default'}}>{n}</button>);})}
                 </div>))}
@@ -21452,10 +21480,14 @@ function AppMain(){
                  Your games line (36px, the Filter button's 44px tap box by ct-hit44). */
               const _gfIn=!wide&&vp.h<700;
               const _pgAny=ccGames.some(g=>g.src==='pg'&&!g.here),_hereAny=ccGames.some(g=>g.src==='pg'&&g.here),_srcN=ccAccts.length+(_pgAny?1:0)+(_hereAny?1:0);
+              /* RV77: A SMALL ? EXPLAINS THE FOUR MARKS OF A GAME'S CARD (!!, a star, !, ??), beside Your games, or beside the name box that takes the title's place over six games; 'latest first' gave way
+                 to it. Drawn 24 round, tapped 44 (ct-hit44, with the 10 on each side free). A phone under 360 wide has no room for it beside the name box: there it is the first row's last chip. */
+              const _marksQ=(st)=>(<button data-ct="marks-help" className="ct-hit44" aria-haspopup="dialog" aria-label="What the marks on a game mean" title="What the marks mean" onClick={e=>setGradeSay(gradeSayAt(e.currentTarget,GRADE_MARKS,gamesListRef.current))} style={{position:'relative',flexShrink:0,width:24,height:24,boxSizing:'border-box',padding:0,display:'inline-flex',alignItems:'center',justifyContent:'center',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1.5px solid rgba(255,255,255,.4)',color:'rgba(255,255,255,.88)',fontSize:14,fontWeight:800,lineHeight:1,cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",...st}}>?</button>);
               const _gfPanel=gfOpen&&(ccGames.length>6||_anyF)&&(<div data-ct="glist-filters" style={{display:'flex',flexWrap:'wrap',gap:6,alignItems:'center'}}>
 {gfOpen&&_chip(!!_F.bril,'!! brilliant','gf-bril',()=>gfTog('bril',1),'#7be9f7')}
                 {_chip(!!_F.blun,'?? blunder','gf-blun',()=>gfTog('blun',1),'#ec5c4e')}
                 {_chip(!!_F.mist,'? mistake','gf-mist',()=>gfTog('mist',1),'#f0a24e')}
+                {vp.w<360&&_marksQ({margin:'10px'})}
                 {/* #553 B1: the Result and Time control groups, in the panel's chip look (44px), each group starting on its own line */}
                 <span style={{flexBasis:'100%',height:0}} aria-hidden="true"/>
                 {[['win','Won'],['draw','Draw'],['loss','Lost']].map(([k,l])=>_chip(_fRes.includes(k),l,'gf-res-'+k,()=>gfTogIn('res',k),null))}
@@ -21482,14 +21514,15 @@ function AppMain(){
                  line of its own (and not hidden behind Filter on a short phone, which is what kept it off the line there). It shows when the
                  filter does (more than six games, or a filter on), as before; with six or fewer the line keeps its title. Its words say what it
                  searches ('Player name'); its name for a screen reader, and for the gates that find it, stays 'Filter by player name'. */
-              const _gfInput=(ccGames.length>6||_anyF)&&(<input data-ct="glist-search" type="search" value={gameSearch} onChange={e=>setGameSearch(e.target.value)} placeholder="Player name" aria-label="Filter by player name" style={{flex:'1 1 0',minWidth:0,height:36,boxSizing:'border-box',padding:'0 10px',borderRadius:8,background:'rgba(0,0,0,.25)',color:'rgba(255,255,255,.85)',border:'1px solid rgba(255,255,255,.16)',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",WebkitAppearance:'none',appearance:'none'}}/>);
+              const _gfInput=(ccGames.length>6||_anyF)&&(<input data-ct="glist-search" type="search" value={gameSearch} onChange={e=>setGameSearch(e.target.value)} placeholder={vp.w<390?'Player':'Player name'} /* RV77: the ? took 36 of the line, and 'Player name' needs 122 of the box's 117 at 375 */ aria-label="Filter by player name" style={{flex:'1 1 0',minWidth:0,height:36,boxSizing:'border-box',padding:'0 10px',borderRadius:8,background:'rgba(0,0,0,.25)',color:'rgba(255,255,255,.85)',border:'1px solid rgba(255,255,255,.16)',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",WebkitAppearance:'none',appearance:'none'}}/>);
               return(<div data-ct="games-section" style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
               {/* batch 13 (Q25 B, 'Filter open'): the chips open ABOVE the search box, as they did above the name box - except on a short phone,
                   where they open at the top of the games box (below), as since #550 q45, so the fixed page still fits. */}
               {_gfPanel}{/* #553 B1 (card 69, Amber: flags/amber-553-review-list-page-scrolls): above the search box at every size now - the short
                   phone opened them inside the games box only so the fixed page fitted, and the page scrolls now */}
               <div ref={gamesListRef} data-ct="glist-line" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,minHeight:_gfIn?36:44}}>
-                {_gfInput||<span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>Your games <span style={{color:'rgba(255,255,255,.62)',fontWeight:600,fontSize:'.86em'}}>· latest first</span></span>}
+                {_gfInput||<span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span>{_marksQ()}</span>}
+                {_gfInput&&vp.w>=360&&_marksQ({margin:'0 2px'})}
                 {/* #548 item (123), jobs/the-476-review-filter-row-pushes-the-games-list-below-the-fold-on-kunals-phone-2026-10-06, Kunal's pick
                     (2) on questions/B8-LAYOUT: THE FILTER CHIPS FOLD INTO ONE FILTER BUTTON, so the first game is above the fold on his phone.
                     The button sits in this header line, so a closed filter costs the list NO row at all (#476's row was 94px at 375 and 144px
