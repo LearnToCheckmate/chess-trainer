@@ -119,9 +119,11 @@ const FIND=(want)=>{const norm=(s)=>String(s||'').replace(/\s+/g,' ').trim();let
     if(!best||t.length<best.t.length)best={e,t};}
   if(!best)return null;const e=best.e,r=e.getBoundingClientRect();const rg=document.createRange();rg.selectNodeContents(e);
   const qs=[...rg.getClientRects()].filter(q=>q.width>0.5&&q.height>0.5).sort((p,q)=>p.top-q.top);let lines=0,bot=-1e9;for(const q of qs){if(q.top>=bot-2){lines++;bot=q.bottom;}else bot=Math.max(bot,q.bottom);}
-  let cut='';for(let a=e,i=0;a&&a.nodeType===1&&i<5;a=a.parentElement,i++){const s=getComputedStyle(a);const hid=/hidden|clip/.test(s.overflowX)||/hidden|clip/.test(s.overflowY);
-    if(hid&&a.scrollWidth>a.clientWidth+1){cut='sideways by '+(a.scrollWidth-a.clientWidth)+' in '+a.tagName;break;}
-    if(hid&&a.scrollHeight>a.clientHeight+1&&s.overflowY!=='auto'&&s.overflowY!=='scroll'){cut='downwards by '+(a.scrollHeight-a.clientHeight)+' in '+a.tagName;break;}}
+  /* cut: its own box is narrower than its words, or a box round it ends before they do. That a box round it holds something else too wide does not cut these words: Look and feel's sheet counts 2 points for the corner of its close button (24 Dec 2026, "cut by 2") */
+  let cut='';if(qs.length){const L0=Math.min(...qs.map(q=>q.left)),R0=Math.max(...qs.map(q=>q.right)),B0=Math.max(...qs.map(q=>q.bottom));for(let a=e,i=0;a&&a.nodeType===1&&i<8;a=a.parentElement,i++){const s=getComputedStyle(a),q=a.getBoundingClientRect(),X=s.overflowX!=='visible',Y=/hidden|clip/.test(s.overflowY);
+    if(X&&a===e&&a.scrollWidth>a.clientWidth+1){cut='sideways by '+(a.scrollWidth-a.clientWidth)+' in its own box';break;}
+    if(X&&(R0>q.right+0.5||L0<q.left-0.5)){cut='sideways by '+Math.max(R0-q.right,q.left-L0).toFixed(1)+' in '+a.tagName;break;}
+    if(Y&&B0>q.bottom+0.5){cut='downwards by '+(B0-q.bottom).toFixed(1)+' in '+a.tagName;break;}}}
   return {t:best.t.slice(0,80),lines,cut,l:+r.left.toFixed(1),r:+r.right.toFixed(1),t0:+r.top.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),vw:innerWidth};};
 const GEO={kunal761:'his phone',se:'320x568',w568h320:'568x320 sideways'};
 // one screen: [name, driver, words that must be up ('long||short': the shorter form where the longer has no room), the ones of them that stand on one line, extra store]
@@ -143,17 +145,17 @@ async function walk(geo,name,go,must,one,store){
 const DAY=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const home=async()=>{for(const geo of ['kunal761','se']){
   const T2=geo==='se'?['890 puzzles','Review your games']:['890 puzzles, easy to hard','Learn from your own games'];   /* WB6: at 320x568 Home is not scaled any more, so a tile's line is 136 wide there and the shorter words of rows 4 and 5 stand (the long ones are 142.4 and 155.6) */
-  await walk(geo,'Home for a new player who knows how the pieces move',async(b)=>{await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['Then play it yourself from memory.','Any one of these counts for your streak',...T2],['Any one of these counts for your streak',...T2]);
-  await walk(geo,'Home, a streak that ends today',async(b)=>{await H.states['home'](b);},['Keep your streak: do a lesson or puzzle today'],[],{ct_daily:JSON.stringify({date:DAY(-1),streak:3,count:1}),ct_demodone:'1'});}
-  await walk('kunal761','Discover',async(b)=>{await H.states['discover'](b);},['13 tactics, 18 ideas'],['13 tactics, 18 ideas']);};
+  await walk(geo,'Home for a new player who knows how the pieces move',async(b)=>{await b.open();await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['Then play it yourself from memory.','Any one of these counts for your streak',...T2],['Any one of these counts for your streak',...T2]);
+  await walk(geo,'Home, a streak that ends today',async(b)=>{await b.open();await H.fresh(b,{ct_daily:{date:DAY(-1),streak:3,count:1}});},['Keep your streak: do a lesson or puzzle today'],[],{ct_demodone:'1'});   /* the streak is set by fresh, which clears it with the rest of Home's cards */}
+  await walk('kunal761','Discover',async(b)=>{await b.open();await H.states['discover'](b);},['13 tactics, 18 ideas'],['13 tactics, 18 ideas']);};
 // one lesson of one line, learned on 1 December and due again since the 2nd
-const KNOWN={ct_learnprog:JSON.stringify({"Queen's Gambit Declined":{learned:true,days:['2026-12-01'],bseq:1}}),ct_train:JSON.stringify({"Queen's Gambit Declined":{learned:true,reps:1,last:Date.UTC(2026,11,1,12),due:Date.UTC(2026,11,2,12)}})};
+const KNOWN={ct_learnprog:{"Queen's Gambit Declined":{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{"Queen's Gambit Declined":{learned:true,reps:1,last:Date.UTC(2026,11,1,12),due:Date.UTC(2026,11,2,12)}}};   /* put there by fresh, which clears both keys otherwise */
 const learn=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'a lesson\'s first card',async(b)=>{await D.states['intro'](b);},['Watch the moves'],['Watch the moves']);
   await walk(geo,'a lesson before its first move is shown',async(b)=>{await D.states['demo-m0'](b);},['Tap the round play button to watch'],[]);
   await walk(geo,'practice, before the first move',async(b)=>{await D.states['practice-m0'](b);},['You can use a hint, but then this try does not count.'],[]);
   await walk(geo,'practice, a wrong move',async(b)=>{await D.states['practice-wrong-hintoff'](b);},['is not the move in this lesson'],[]);}
-  for(const geo of ['kunal761','se'])await walk(geo,'the Openings once a line is learned',async(b)=>{await H.states['discover-openings'](b);},['Practice the openings you know, move by move||Practice the openings you know'],['Practice the openings you know, move by move||Practice the openings you know'],KNOWN);
+  for(const geo of ['kunal761','se'])await walk(geo,'the Openings once a line is learned',async(b)=>{await b.open();await H.fresh(b,KNOWN);await b.tile('Discover');await b.settle(500);await H.tapBtn(b,/^(?:\u{1F680} )?Openings \d/u,700);},['Practice the openings you know, move by move||Practice the openings you know'],['Practice the openings you know, move by move||Practice the openings you know']);
   await walk('kunal761','practice, a clean run to its end',async(b)=>{await D.states['practice-complete'](b);},['No mistakes'],[]);};
 const puzzles=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'the Puzzles page',async(b)=>{await Z.states['roadmap'](b);},['0 of 8 ranks reached','0 points'],[]);
@@ -200,7 +202,7 @@ const play=async()=>{for(const geo of ['kunal761','se']){
     if(m){L.say(/^\u25bc \S+ is now \d{3,4}, a little easier$/.test(m.t)&&!/Elo|[Ss]trength/.test(m.t),tag+'TC-HM21f it names the opponent and the new number, and says the next game is a little easier: "'+m.t+'"',m.t);
       L.say(m.sw<=m.cw+1&&m.sh<=m.ch+1,tag+'TC-HM21f the line is whole in its slot ('+m.sw+' in '+m.cw+' wide, '+m.sh+' in '+m.ch+' tall, white-space '+m.ws+')',m);}
     if(b){L.say(b.errs.length===0,tag+'TC-HM21k zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}}}};
-const toCoach=async(b)=>{await b.open();await b.settle(1000);await H.fresh(b);await H.tapBtn(b,/^\u{1F393} .* open$/u,1500);};
+const COACH=new RegExp(H.COACH_LINE+'|'+H.COACH_DOOR,'u'),toCoach=async(b,x)=>{await b.open();await b.settle(1000);await H.fresh(b,x);await H.tapBtn(b,COACH,1500);};   /* by the coach line, or by the door in the foot row where Home has no room for the line (a new player's at 320x568, WB6); x: what fresh leaves in the store */
 const planName=async()=>{
   for(const geo of ['kunal761','se','w360h672']){const tag=(GEO[geo]||'360x672')+', the plan with the Scandinavian Defense on it: ';let b=null,err='',m=null;   // TC-HM21i
     try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-plan-'+geo,store:{ct_pool:'3',ct_coachtargets:JSON.stringify(['Scandinavian Defense']),ct_lessonplace:JSON.stringify({'Scandinavian Defense':{}}) /* HM22: as above */}}));await toCoach(b);await H.tapBtn(b,/MASTERY PLAN/i,900);
@@ -217,7 +219,7 @@ const coach=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'the coach\'s page',async(b)=>{await toCoach(b);},['Practice the openings you know, move by move','Open it and pick 5 lessons you want to learn.'],[]);
   await walk(geo,'the coach\'s Mastery plan, open',async(b)=>{await toCoach(b);await H.tapBtn(b,/MASTERY PLAN/i,900);},['(every line of each played once with no mistakes) to reach the next level','King\u2019s pawn first (1.e4)','Queen\u2019s pawn first (1.d4)','Choose lessons for me (5)'],['Choose lessons for me (5)']);
   await walk(geo,'the coach\'s Mastery plan with a lesson on it',async(b)=>{await toCoach(b);await H.tapBtn(b,/MASTERY PLAN/i,900);},['Practice','learned at this level'],['Practice'],{ct_coachtargets:JSON.stringify(['Italian Game']),ct_lessonplace:JSON.stringify({'Italian Game':{}})});   // HM22: opened on this phone before, so its button reads Practice; Learn, on a lesson never opened, is gate 579's
-  await walk(geo,'Train your openings with a lesson due again',async(b)=>{await toCoach(b);await H.tapBtn(b,/Train your openings/,1200);await b.settle(500);},['1 learned \u00b7 1 to repeat','Time to repeat','1/10 clean runs','Good openings to start with'],['1 learned \u00b7 1 to repeat','Time to repeat','1/10 clean runs','Good openings to start with'],KNOWN);
+  await walk(geo,'Train your openings with a lesson due again',async(b)=>{await toCoach(b,KNOWN);await H.tapBtn(b,/Train your openings/,1200);await b.settle(500);},['1 learned \u00b7 1 to repeat','Time to repeat','1/10 clean runs','Good openings to start with'],['1 learned \u00b7 1 to repeat','Time to repeat','1/10 clean runs','Good openings to start with']);
   {const tag=GEO[geo]+', Train your openings: ';let b=null,err='',m=null;   // TC-HM21h
     try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-train-'+geo,store:{ct_pool:'3'}}));await toCoach(b);await H.tapBtn(b,/Train your openings/,1200);await b.settle(600);
       m=await b.page.evaluate(()=>{const t=(document.body.innerText||'').replace(/\s+/g,' ');const top=[...document.querySelectorAll('span')].map(x=>(x.innerText||'').trim()).find(x=>/^\d+\/\d{2,}$/.test(x))||'';
@@ -229,14 +231,15 @@ const coach=async()=>{for(const geo of ['kunal761','se']){
       const sum=m.rows.reduce((a,x)=>a+(+x.split('/')[1]),0),tot=+(m.top.split('/')[1]||0);
       L.say(tot>100&&m.rows.length>=6&&sum===tot&&/Gambits & Traps/.test(m.t),tag+'TC-HM21h the rows add up to the count at the top: '+m.rows.join(' + ')+' is '+sum+' of '+m.top+', with a row for Gambits & Traps',{top:m.top,rows:m.rows});}
     if(b){L.say(b.errs.length===0,tag+'TC-HM21k zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}}}};
+const toMenu=async(b)=>{await b.open();await b.settle(600);await b.tapCt('home-menu',800);};
 const menu=async()=>{for(const geo of ['kunal761','se']){
-  await walk(geo,'the menu',async(b)=>{await M.states['home'](b);},['Sign in to keep your progress on all your devices.'],[]);
-  await walk(geo,'Look and feel',async(b)=>{await M.states['menu-look'](b);},['Raised squares & texture'],['Raised squares & texture']);
-  await walk(geo,'the menu, Coach look open',async(b)=>{await M.states['home'](b);await M.openCoach(b);await b.settle(400);},['Short back','Smooth top'],[]);}};
+  await walk(geo,'the menu',toMenu,['Sign in to keep your progress on all your devices.'],[]);
+  await walk(geo,'Look and feel',async(b)=>{await M.states['menu-look'](b);},['Raised squares & texture||Raised squares'],['Raised squares & texture||Raised squares']);
+  await walk(geo,'the menu, Coach look open',async(b)=>{await toMenu(b);await M.openCoach(b);await b.settle(400);},['Short back','Smooth top'],[]);}};
 
 // a phone held sideways, 568x320: the smallest of them, so the one where a longer word has the least room
 const side=async()=>{const g='w568h320';
-  await walk(g,'Home for a new player who knows how the pieces move',async(b)=>{await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['Any one of these counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games'],['Any one of these counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games']);
+  await walk(g,'Home for a new player who knows how the pieces move',async(b)=>{await b.open();await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['Any one of these counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games'],['Any one of these counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games']);
   await walk(g,'a lesson before its first move is shown',async(b)=>{await D.states['demo-m0'](b);},['Tap the round play button to watch'],[]);
   await walk(g,'practice, before the first move',async(b)=>{await D.states['practice-m0'](b);},['You can use a hint, but then this try does not count.'],[]);
   await walk(g,'the Puzzles page',async(b)=>{await Z.states['roadmap'](b);},['0 of 8 ranks reached','0 points'],['0 of 8 ranks reached','0 points']);
@@ -245,6 +248,6 @@ const side=async()=>{const g='w568h320';
   await walk(g,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess'],['From Chess.com or Lichess']);
   await walk(g,'Play, the More sheet in a game against the computer',async(b)=>{await P.states['cpu-more'](b);},['Take back a move','Review this game'],['Take back a move','Review this game']);
   await walk(g,'the coach\'s page',async(b)=>{await toCoach(b);},['Practice the openings you know, move by move'],[]);
-  await walk(g,'Look and feel',async(b)=>{await M.states['menu-look'](b);},['Raised squares & texture'],['Raised squares & texture']);};
+  await walk(g,'Look and feel',async(b)=>{await M.states['menu-look'](b);},['Raised squares & texture||Raised squares'],['Raised squares & texture||Raised squares']);};
 
 L.run(async()=>{const B={bundle,pages,home,learn,puzzles,drill,review,play,coach:async()=>{await coach();await planName();},menu,side};for(const k of Object.keys(B))if(on(k))await B[k]();},'559-one-name-for-one-thing-and-words-a-newcomer-knows');

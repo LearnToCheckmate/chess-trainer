@@ -86,9 +86,9 @@ function run(root){const NOT=notKept(root);const R=[];const say=(ok,id,msg,detai
   for(const q of secs){if(q.pics.length!==1||!q.alt)k.push(q.id+' needs one picture, described in words');for(const [src,w,ht] of q.pics){let b=null;try{b=fs.readFileSync(path.join(root,HERE,src));}catch(x){}const z=b&&jpegSize(b);if(!z)k.push(q.id+': '+src+' is not there');else if(z.w!==+w||z.h!==+ht)k.push(q.id+': '+src+' is '+z.w+'x'+z.h);}}
   if(!/data-app="logo"/.test(rp)||/<(?:script|link|iframe)\b/.test(rp)||/(?:src|href)="(?:https?:)?\/\//.test(rp))k.push('reviewers.html loads something from elsewhere, or does not carry the name');
   say(asks.length>=4&&(F.needs||[]).length>=5&&!k.length,'TC-WB9k','a reviewer can see each of the '+(F.needs||[]).length+' parts that need an account without signing in: '+secs.length+' parts with their picture on reviewers.html, which the notes name'+(ownOnly.length?'; '+ownOnly.map(o=>o.words).join(' and ')+' are the developer\'s own account\'s alone and are offered to no reviewer':'')+list(k),k);   // seven parts until SC4 took scanning a board and Ask why out of every player's app
-  // i. nothing secret can stand here: the folder is served with the site
+  // i. nothing secret may stand here: whoever has the folder reads it
   const secret=/password\s*[:=]?\s*(?!\[)[A-Za-z0-9!@#$%^&*]{6,}|AIza[0-9A-Za-z_-]{20,}|sk_live|-----BEGIN/;const raw=JSON.stringify(F);const mails=(raw.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[]);
-  say(!secret.test(raw.replace(/"password[^"]*"/g,''))&&!mails.length,'TC-WB9i','no password, no key and no address of a person stands in the answers, which everybody can read'+(mails.length?'; '+mails.join(', '):''));
+  say(!secret.test(raw.replace(/"password[^"]*"/g,''))&&!mails.length,'TC-WB9i','no password, no key and no address of a person stands in the answers'+(mails.length?'; '+mails.join(', '):''));
   // j. the page he copies from is the one these files make
   const want=(()=>{try{return render(root);}catch(x){return 'x'+x.message;}})(),have=read(root,HERE+'index.html'),bare=(t)=>String(t).replace(/<span class="ln">[^<]*<\/span>/g,'');
   say(have!==null&&bare(have)===bare(want),'TC-WB9j','the page to copy from, store/forms/index.html, says what answers.json says'+(have===null?'; it is not there':bare(have)===bare(want)?'':'; run "node store/forms/check.js write"'));

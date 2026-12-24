@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7966,7 +7966,7 @@
+    In words and with the squares, as his picture has them. Where no such sentence is true the position is not used. */
+ const LOOK_N=10;         // looks in a round,
+ const LOOK_FEW=4;        // and never fewer than so many of either answer
+-const LOOK_SLIP=250;     // hundredths of a pawn
++const LOOK_SLIP=150;     // hundredths of a pawn
+ const LOOK_CLEAR=100;
+ const LOOK_FINE=30;
+ const LOOK_FROM=6;       // the first three moves of a game are never asked about

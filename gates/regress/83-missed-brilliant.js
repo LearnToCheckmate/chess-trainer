@@ -75,7 +75,7 @@ L.run(async()=>{
    const l2=list(2),l1=list(1);
    L.say(l2.length===1&&l2[0]==='23.bxc6>Reb1','TC-R135 C1 rule 2 marks exactly one missed brilliant in the game: '+(l2.join(', ')||'none'));
    L.say(l1.length===0,'TC-R135 C2 rule 1 marks none in the same game on the same numbers: '+(l1.join(', ')||'none'));}
-  // A SECOND REAL GAME, where rule 1 (the app's default today) finds one: Kunal2023 (Black) v jthomas250, 173995307022, from
+  // A SECOND REAL GAME, where rule 1 (the app's default today) finds one: Kunal2023 (Black) v highmole13, 173995307022, from
   // gates/missed-brilliant-fixture.json. Both sides are listed here (sfGradePly does not know who the player is; the screen does).
   const MB=JSON.parse(fs.readFileSync(path.join(__dirname,'..','missed-brilliant-fixture.json'),'utf8'));
   {const res=E.loadSANs(E.parsePGN(MB.pgn)),c=MB.cache;
@@ -93,7 +93,7 @@ L.run(async()=>{
   const FXR=JSON.parse(fs.readFileSync(path.join(__dirname,'..','brilliant-fixed-tests.json'),'utf8')).regrade;
   const res=E.loadSANs(E.parsePGN(FXR.pgn));const sans=res.plies.map(p=>p.san);
   const ckey=(s)=>{let h=5381;const str=s.join(' ')+'|sf18c';for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+s.length;};   // chess.jsx evalCacheKey, as gate 82 replicates it
-  const store=(o)=>{const F=o.fx||FXR,opp=o.opp||'WataGwaan76',fs2=o.fx?E.loadSANs(E.parsePGN(F.pgn)).plies.map(p=>p.san):sans;
+  const store=(o)=>{const F=o.fx||FXR,opp=o.opp||'AmberTempo6',fs2=o.fx?E.loadSANs(E.parsePGN(F.pgn)).plies.map(p=>p.san):sans;
     const me=o.meBlack?{white:opp,black:'Kunal2023',wr:'loss'}:{white:'Kunal2023',black:opp,wr:'win'};
     const row={src:'cc',acct:'kunal2023',pgn:F.pgn,...me,tc:'blitz',date:1793640000000};
     const st={ct_ccuser:'kunal2023',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[row]},ct_pool:'3',ct_evalcache:{[ckey(fs2)]:{...F.cache,at:Date.now()}},ct_mybrilliancies:[]};
@@ -159,12 +159,12 @@ L.run(async()=>{
   // Qxd6 at that ply (the precondition that makes 'takes the slot' a claim that can fail); with it ON the chip offers Qxd6 instead.
   // 46.Rf7+ is also a rule-1 missed brilliant in the node list (C4), and it is the OPPONENT's, so the strip must not mark it.
   {const P=48;   // 24...Qg4 is ply index 47
-   const off=await L.launch({geo:'kunal761',name:'r106-r1-off',store:store({fx:MB,opp:'jthomas250',meBlack:true})});
+   const off=await L.launch({geo:'kunal761',name:'r106-r1-off',store:store({fx:MB,opp:'highmole13',meBlack:true})});
    const op0=await open(off),at0=op0&&await goPly(off,P);await off.settle(700);const r0=await read(off);
    L.say(op0&&at0&&/24\S*\s*Qg4/.test(r0.line)&&r0.best&&!r0.chip,'kunal761: TC-R136 W13 PRECONDITION switch off, rule 1: at 24...Qg4 the move line offers rev-best and no chip ("'+r0.line+'")');
    await off.close();
    for(const geo of ['kunal761','se']){
-     const b=await L.launch(L.geoOpts({geo,name:'r106-r1-on-'+geo,store:store({fx:MB,opp:'jthomas250',meBlack:true,on:true})}));
+     const b=await L.launch(L.geoOpts({geo,name:'r106-r1-on-'+geo,store:store({fx:MB,opp:'highmole13',meBlack:true,on:true})}));
      const op=await open(b),at=op&&await goPly(b,P);await b.settle(700);const r=await read(b);
      L.say(op&&at&&!!r.chip&&/Qxd6/.test(r.chip.text)&&!r.best&&!r.playout,geo+': TC-R136 W14 rule 1 (no ct_bril_rule), switch on: at 24...Qg4 the chip offers the missed Qxd6 IN PLACE OF rev-best ("'+r.line+'", rev-best '+r.best+')');
      L.say(!!r.chip&&r.chip.r<=Math.min(r.lineR,r.vw)+0.5&&r.chip.l>=0&&r.chip.sw<=r.chip.cw+1,geo+': TC-R136 W15 the chip fits its row and the screen with its text uncut beside a Miss pill (right '+(r.chip&&r.chip.r.toFixed(1))+', line '+(r.lineR&&r.lineR.toFixed(1))+', scroll '+(r.chip&&r.chip.sw)+'/'+(r.chip&&r.chip.cw)+')',r.chip);

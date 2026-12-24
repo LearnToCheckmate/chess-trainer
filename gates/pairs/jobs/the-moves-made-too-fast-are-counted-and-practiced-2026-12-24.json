@@ -1,0 +1,81 @@
+{
+ "job": "the-moves-made-too-fast-are-counted-and-practiced-2026-12-24",
+ "about": "DR20 (#557, batch 18 B30, and B22 for the card; his yes of 1:18pm ET on 24 Dec 2026 to the picture on question 318): the clock both sites write into a game's text, the time each move took, what is made too fast, what Review says of it, and what a practice deals. Gate 616's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over made-up games and clocks, every figure worked out by hand there; CT_G616_HIS=0 leaves out its second reading of the forty games of the test store, which takes 20 seconds and shows the same breaks. The card's breaks are in --card.json, the pages' in --page.json.",
+ "gate": "gates/regress/616-moves-made-too-fast-are-counted-and-practiced.js",
+ "env": {
+  "CT_G616_ONLY": "node",
+  "CT_G616_HIS": "0"
+ },
+ "checks": [
+  "^TC-DR20[a-p] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (the times)",
+   "match": "^TC-DR20[a-g] "
+  },
+  {
+   "name": "node (Review)",
+   "match": "^TC-DR20[hi] "
+  },
+  {
+   "name": "node (the practice)",
+   "match": "^TC-DR20[no] "
+  },
+  {
+   "name": "node (what Lichess is asked)",
+   "match": "^TC-DR20p "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-move-without-its-clock-is-passed-over",
+   "patch": "breaks/616-a-move-without-its-clock-is-passed-over.diff",
+   "why": "a game with one move that has no clock is timed all the same, that move as if it took none",
+   "mustFailIn": [
+    "node (the times)"
+   ]
+  },
+  {
+   "name": "the-added-seconds-are-forgotten",
+   "patch": "breaks/616-the-added-seconds-are-forgotten.diff",
+   "why": "of three minutes with two seconds a move, every move reads two seconds shorter than it was",
+   "mustFailIn": [
+    "node (the times)"
+   ]
+  },
+  {
+   "name": "the-clock-after-the-move-is-said",
+   "patch": "breaks/616-the-clock-after-the-move-is-said.diff",
+   "why": "the line says the time he had left when the move was made, and not the time he had when he began to think",
+   "mustFailIn": [
+    "node (Review)"
+   ]
+  },
+  {
+   "name": "a-won-games-take-says-it-too",
+   "patch": "breaks/616-a-won-games-take-says-it-too.diff",
+   "why": "in a game he won the line of his dearest slip stands under his best moment",
+   "mustFailIn": [
+    "node (Review)"
+   ]
+  },
+  {
+   "name": "a-missed-one-is-dealt-again-at-once",
+   "patch": "breaks/616-a-missed-one-is-dealt-again-at-once.diff",
+   "why": "a position he missed yesterday is dealt again today, though its day is three to seven days on",
+   "mustFailIn": [
+    "node (the practice)"
+   ]
+  },
+  {
+   "name": "lichess-is-asked-without-the-clock",
+   "patch": "breaks/616-lichess-is-asked-without-the-clock.diff",
+   "why": "the button for older games asks Lichess for them without their clocks",
+   "mustFailIn": [
+    "node (what Lichess is asked)"
+   ]
+  }
+ ]
+}

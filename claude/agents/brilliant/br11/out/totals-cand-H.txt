@@ -27,4 +27,4 @@ S1q+R1s | 33,7 / 33,7 / 33,6 / 33,7 | famous 76 | named 50 of 50 | Reg6+ YYYY | 
 S1+R1+R3  all three | 30,3 / 30,3 / 30,2 / 30,3 | famous 72 | named 49 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
 S1q+R1+F-0.7 | 33,2 / 33,1 / 33,1 / 33,1 | famous 73 | named 50 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
 S1q+R1+M5 | 33,3 / 33,3 / 33,2 / 33,3 | famous 72 | named 49 of 50 | Reg6+ YYYY | Qxa2 YYYY | 24...Qc1+ nnnn
-# the totals only: the moves behind each count are not kept in the public repository, because they name his games
+# the totals only: the moves behind each count are not kept in the repository, because they name his games

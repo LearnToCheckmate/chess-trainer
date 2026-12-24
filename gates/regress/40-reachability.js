@@ -406,7 +406,7 @@ L.run(async()=>{
   // coverage of any kind, and declares the connected state as owed rather than quietly skipping it.
   const openOnline=async(b)=>{
     await Z.states['roadmap-bottom'](b);
-    await Z.tapBtn(b,/^🌐 Online puzzles/,1500);
+    await Z.tapBtn(b,Z.ONLINE,1500);
     await b.settle(1200);
   };
   for(const geo of ['se','kunal730']){
