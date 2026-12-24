@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 73f6161..c6148ce 100644
+index ef91675..7636e26 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5107,7 +5107,7 @@ function pzText(p){
-    after it') beside one of those, or says again what the last hint said; with nothing to say, PZ_FINISH, his sentence. Drill cards have one move and keep their hint. */
- const PZ_FINISH='Good. Now finish it: look for the next forcing move.',_pzHintC={};
+@@ -5983,3 +5983,3 @@ const PZ_FINISH='Good. Now finish it: look for the next forcing move.',_pzHintC=
  function pzHintAt(p,k){
 -  if(!p||!(k>0)||!p.sol||!p.sol[k])return pzText(p).hint;
 +  return pzText(p).hint;
    const id=/^[cg]\d+$/.test(String(p.id))?p.id+':'+k:'';if(id&&_pzHintC[id])return _pzHintC[id];   /* the library's own puzzles are read once, as pzText does */
-   try{
-     let g=p.fen?fromFEN(p.fen):p.pos;for(let i=0;i<k;i++){g=_sanDesc(g,p.sol[i]).g2;const r=p.reply&&p.reply[i];if(r)g=_sanDesc(g,r).g2;}
