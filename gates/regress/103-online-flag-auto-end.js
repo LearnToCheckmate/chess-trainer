@@ -28,7 +28,10 @@ const STUB=(cfg)=>{
   const doc={id:'g1',code:'ABCDE',status:'active',moves:[],chat:[],tc:{kind:'blitz',init:60,inc:0,label:'1 min'},clk:{w:60000,b:60000},moveAt:Date.now()-cfg.sinceMs,w:meW?{uid:me.uid,name:me.name}:{uid:them.uid,name:them.name},b:meW?{uid:them.uid,name:them.name}:{uid:me.uid,name:me.name}};
   const watchers=[];const pushes=[];const fw=[];let fr=!!cfg.friend;const sayFriends=()=>{for(const cb of fw)cb({incoming:[],friends:fr?[{id:'f1',uid:them.uid,name:them.name,at:1}]:[]});};   /* ON8 (batch 18, B2): only a friend may be called, so the gates that borrow this stand-in say whether the other player is one (cfg.friend, __vc.friends) */
   const deliver=()=>{const snap=JSON.parse(JSON.stringify(doc));for(const cb of watchers)try{cb(snap);}catch(e){}};
-  const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},friendsWatch(cb){fw.push(cb);setTimeout(sayFriends,30);return ()=>{};},
+  /* batch 18 (B5, 24 Dec 2026): what the app saves is there when it loads again. It answered every load with nothing, and since AC15 an account whose document was saved and is then gone is a
+     deleted one: he was signed out in the middle of the stand-in game (seen at 640x360, a few seconds after the end). */
+  let kept=null;
+  const base={load:async()=>kept,save:async(d)=>{kept=Object.assign({},kept,JSON.parse(JSON.stringify(d||{})));return true;},ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},friendsWatch(cb){fw.push(cb);setTimeout(sayFriends,30);return ()=>{};},
     gameJoin:async()=>({id:'g1',color:meW?'w':'b'}),gameWatch(id,cb){watchers.push(cb);setTimeout(deliver,30);return ()=>{};},
     gamePush:async(id,d)=>{pushes.push(JSON.parse(JSON.stringify(d)));Object.assign(doc,d);setTimeout(deliver,20);return true;}};
   window.__vc={doc,pushes,them,deliver,friends(on){fr=!!on;sayFriends();},push(d){Object.assign(doc,d);deliver();}};

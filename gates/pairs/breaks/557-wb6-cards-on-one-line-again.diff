@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7e9f1480..c2c92627 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17962,5 +17962,5 @@ function AppMain(){
+      under its move on a phone, both at full size: always where the column asks for less than 300 (667x375 and smaller), and in a wider one at a position where one line does not hold a move and its score
+      (measured off the page each time the cards change; sideCardFs 0 says it). On an iPad and a computer the text shrinks a little, 13 at the least. Gate 379 TC-RV42r. */
+-  const [sideCardFs,setSideCardFs]=useState(1);const cardTwo=landRev&&!padSide&&(sideW<300||sideCardFs===0);
++  const [sideCardFs,setSideCardFs]=useState(1);const cardTwo=false;
+   useLayoutEffect(()=>{if(!landRev||anaMode||(!padSide&&sideW<300)){if(sideCardFs!==1)setSideCardFs(1);return;}try{
+     const cs=[...document.querySelectorAll('[data-ct="rev-line-card"]')];if(cs.length!==3)return;let need=1;

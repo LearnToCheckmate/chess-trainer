@@ -37,7 +37,11 @@
   {"name": "a promotion race", "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1", "sans": "Bc5 Kh1 Nd4 Rf2 c5 d4"},
   {"name": "a knight fork and a loose king", "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8", "sans": "Ba6 Bb3 Bb5 Bd2 Bd3 Bd5 Be3 Be6 Bf4 Bg5 Bh6 Bxf7 Kd2 Kf1 Kxf2 Na3 Nbc3 Nd2 Nd4 Nec3 Nf4 Ng1 Ng3 O-O Qd2 Qd3 Qd4 Qd5 Qd6 Rf1 Rg1 a3 a4 b3 b4 c3 dxc8=B dxc8=N dxc8=Q dxc8=R g3 g4 h3 h4"},
   {"name": "checkmate: no move", "fen": "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3", "sans": ""},
-  {"name": "stalemate: no move", "fen": "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", "sans": ""}],
+  {"name": "stalemate: no move", "fen": "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", "sans": ""},
+  {"name": "after 1.f3 e5 2.Nc3 Nc6 3.g4: the queen mates over the square behind the pawn that has just gone two", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/6P1/2N2P2/PPPPP2P/R1BQKBNR b KQkq g3 0 3", "sans": "Ba3 Bb4 Bc5 Bd6 Be7 Ke7 Na5 Nb4 Nb8 Nce7 Nd4 Nf6 Nge7 Nh6 Qe7 Qf6 Qg5 Qh4# Rb8 a5 a6 b5 b6 d5 d6 e4 f5 f6 g5 g6 h5 h6"},
+  {"name": "after 1.e4 f6 2.d4 g5: White mates over the square behind Black's two-square step", "fen": "rnbqkbnr/ppppp2p/5p2/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq g6 0 3", "sans": "Ba6 Bb5 Bc4 Bd2 Bd3 Be2 Be3 Bf4 Bxg5 Kd2 Ke2 Na3 Nc3 Nd2 Ne2 Nf3 Nh3 Qd2 Qd3 Qe2 Qf3 Qg4 Qh5# a3 a4 b3 b4 c3 c4 d5 e5 f3 f4 g3 g4 h3 h4"},
+  {"name": "2.g4 checks, and the only way out is the capture in passing", "fen": "3Q4/8/7p/4N2k/5p2/8/5KP1/8 w - - 0 1", "sans": "Ke1 Ke2 Kf1 Kf3 Kg1 Nc4 Nc6 Nd3 Nd7 Nf3 Nf7 Ng4 Ng6 Qa5 Qa8 Qb6 Qb8 Qc7 Qc8 Qd1+ Qd2 Qd3 Qd4 Qd5 Qd6 Qd7 Qe7 Qe8+ Qf6 Qf8 Qg5+ Qg8 Qh4+ Qh8 g3 g4+"},
+  {"name": "the same with no pawn to take in passing", "fen": "3Q4/8/7p/4N2k/8/8/5KP1/8 w - - 0 1", "sans": "Ke1 Ke2 Ke3 Kf1 Kf3 Kg1 Kg3 Nc4 Nc6 Nd3 Nd7 Nf3 Nf7 Ng4 Ng6 Qa5 Qa8 Qb6 Qb8 Qc7 Qc8 Qd1+ Qd2 Qd3 Qd4 Qd5 Qd6 Qd7 Qe7 Qe8+ Qf6 Qf8 Qg5+ Qg8 Qh4+ Qh8 g3 g4#"}],
  "lines":[
   {"name": "the audit's line, 1.e4 e5 and the knights out and back twice", "sans": "e4 e5 Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8 Nf3", "drawAt": 10},
   {"name": "one-square pawn moves first", "sans": "e3 e6 Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8 Nf3", "drawAt": 10},

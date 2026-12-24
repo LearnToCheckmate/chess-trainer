@@ -2020,6 +2020,7 @@ As a player, a game I never moved in costs nothing, the moves are written the wa
 - One tap is enough when nothing is on the board but the start; a move of the computer's or a position I set up asks for a second tap. (TC-PL14-01, TC-PL14-02, TC-PL14-05)
 - If my time runs out before my first move the game is called off too, and the screen says why. (TC-PL14-03)
 - Castling that gives check or mate has its + or #, in the moves and in the copied game, and every other move is written as before. (TC-PL14-06)
+- A move that mates has its # wherever the app writes it as notation: in the move list, on the line cards and under the board, also when the other side has just moved a pawn two squares. (TC-PL14-06)
 - After 1.e4 e5 and the knights out and back twice the draw comes after 5...Ng8, not a move later. (TC-PL14-07)
 ### US-R300 Analyze this line opens the board at the lesson's move, and goes back to it
 *Added in batch 18 (#557, builder seat B11), jobs/analyze-from-a-lesson-with-a-way-back-2026-12-23. LS19: Kunal's answer B on question 267, 23 Dec 2026, from the app audit (A5-14) - "From a lesson, Analyze this line opens the move by move board straight on the current move, with no wait and no empty summary for a line that is all book. Its back arrow returns to the lesson at the same move."*
@@ -2557,6 +2558,8 @@ As a player holding the phone sideways, I see how the game has gone at a glance:
 As a player, whatever I am doing and however I hold the phone, the board is the biggest thing the screen can hold; everything else moves beside it, gets shorter or narrower, or goes behind a button first, and nothing I asked to keep is taken away.
 - Sideways, the board takes the screen's height on every screen with a board - Review, Review analysis, Puzzles, Tactics & Strategy, lessons, a game against the computer, Pass and Play and the online game - down to the smallest phone, 568 by 320. (TC-R204a; *widened in batch 18, WB6, builder seat B5, from the orchestrator's reading of 24 Dec 2026 beside Kunal's approved pictures: at 667 by 375 a game's board was 327 and at 568 by 320 the boards were 228, 276, 278 and 312*)
 - *Batch 18 WB6:* the column beside the board gives way instead, and nothing in it is cut, under 12 points or under 44 to a finger. At 568 by 320 a game's row of buttons is five: against the computer without Moves, for the list always stands there, and against a person without the dimmed Hint. Review's title stands over its move count. The online game's five actions are one row, Chat among them. (TC-R204a, TC-R204c, TC-RV42a, TC-PL9)
+- In a game against the computer with the graph on, Moves puts the list of moves in the graph's place and brings the graph back, and my phone remembers which I left; at 568 by 320 a switch in that place does it. (TC-WB6q)
+- In Review the three best moves and their scores are never under 12 points: where a card is too narrow for both on one line the score stands under its move. (TC-RV42r)
 - Upright on my phone the online game's board is the screen's width. (TC-R204b)
 - No page scrolls and no button sits off the screen outside a scroller. (TC-R204c)
 - The online game's four actions are one row and chat and video call open from one button. (TC-R204d)
@@ -2668,6 +2671,8 @@ As a player with an iPad held upright, I see Home, Discover, New game, every lis
 - Discover's four pictures are half as large again, or as large as four of them fit, with even gaps. (TC-LY38h)
 - New game's top row spans the screen, as large as it is everywhere. (TC-LY38i)
 - Puzzles' map fills the width. (TC-LY38k)
+- Openings, Gambits and Endgames are drawn at one size, with their sections shut and open, and opening a section does not change the size of a word. (TC-LY38l)
+- A list that gets its games late is drawn as large as one that had them at once, and once I have touched it its size stays. Back from a list, Discover is as it was. (TC-LY38m, TC-LY38n)
 - On my phone nothing changes. (TC-LY38j)
 ### US-R149 Home is one centred column at every window size
 *Added #550, run-answers build__1794388896663-hold-landing (desktop check, DSK-01/02); Kunal, 12 Nov: "It should continue to look like that ... when I expand the screen ... it looks messy and loses all alignment."*
@@ -3046,7 +3051,7 @@ As the project owner comparing which model does a job best, I can see how many t
 ### US-R177 The Review says "with check" in words, and the summary's bubble points at what is on the screen
 *Added in batch 13, jobs/review-sentences-name-what-the-moves-do-2026-11-12, Kunal's Decision Desk answers of 19 Nov 2026: q7 BUILD ("'with check' in words": docs/review-text-design-2026-11-14 rule P5) and q9 BUILD ("the bubble points at the tiles and the toughest moment"). q9 also closes jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19. q8 (the size in brackets on Coach's take) stands as built.*
 As a player reading my game's review, I read moves in sentences as words rather than notation marks, and the summary sends me to things that are actually on the screen, so that nothing I read points at something I cannot find.
-- A move a Review sentence quotes (the line under the board, its "more", a run of moves, a refutation, the Coach's take, the why button's words) has no + or # sign. A move that gives check is followed by "with check"; a mate is said by the sentence ("17.Rd8 mate"). (Coach's take leaves a check out since RV85, so that its first line keeps to two lines; the move's own screen says it.) The move strip, the best chip and the engine line's notation keep their signs: they are notation, not sentences. (TC-R251a)
+- A move a Review sentence quotes (the line under the board, its "more", a run of moves, a refutation, the Coach's take, the why button's words) has no + or # sign. A move that gives check is followed by "with check"; a mate is said by the sentence ("17.Rd8 mate"), and a sentence that says who mates ends with the move ("Black mates at once: ...Qh4."). (Coach's take leaves a check out since RV85, so that its first line keeps to two lines; the move's own screen says it.) The move strip, the best chip and the engine line's notation keep their signs: they are notation, not sentences. (TC-R251a)
 - *(Since RV69, US-R337, these words are part of Coach's take; there is no speech bubble.)* The summary's speech bubble never says "below" of a list of key moments, because the summary does not show one. A blunder sentence sends me to the Blunder count in the table under it (a tap on the count opens that move); a lost game with no blunder names the count of the move Coach's take opens with; a lost game whose moves were all from the opening book says so and sends me to Start review. Coach's take no longer says "The key moments below show where it turned." either. (TC-R251b, TC-R251c)
 ### US-R176 Everyone finds the brilliant moves on Review, and I practise the brilliant moves of the players I follow
 *Added in batch 13, jobs/brilliancy-library-and-motif-coverage-2026-09-23, on Kunal's Desk answers of 19 Nov 2026 to run-questions build__1795066268355-q2 ("the Brilliant tile for everyone": it shows for everyone on Review, reading "Famous brilliant moves" until the player has a brilliant move of his own, then its usual label; since batch 18, question 309, the box is called Brilliant moves for everyone and its count tells the two apart) and -q4 ("a shelf of the players he follows": their brilliant moves as their own shelf in the library, labelled by player). His words, 23 Sep 2026: "I'd like to see his brilliant moves without actually having to keep importing them". q1 (the tile opens the library) stands as built under US-R162; q3 (the shelf) is a separate job.*
@@ -3239,6 +3244,7 @@ As a player looking at the Review's evaluation graph, I can see and tap the mark
 *Added in batch 14 (#553), jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19. Antagonist B on #551. Amber: flags/amber-553-book-only-bubble-not-lost.*
 As a player reviewing a game in which none of my moves was graded (every move was opening book), the speech bubble on the summary says my moves were all book and that none was graded, and never sends me to key moments that are not there or calls the game accurate, whether I lost, won or drew.
 - Lost, won or drawn: "Nothing to score yet: the game never left the opening book. Start the review to step through the game." (TC-R301, TC-R251c; since RV69, US-R337, said once, in Coach's take - it stood in a speech bubble beside it)
+- When all my own moves are from the book and the other side has moves that are scored, it says "Your moves are all from the opening book so far. Start the review to step through the game."; a pasted game that is nobody's is read as any other then. (TC-RV85)
 - A game with a graded move never reads this way. A book move graded Mistake, Blunder or Miss ends the book, so only a game of sound book moves is a book-only game. (TC-R301)
 ### US-R212 A wrong move's reason names what the reply captures or checks before anything else
 *Added in batch 14 (#553), jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13 and jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13. Checker GAP, 15 Nov: "allows Qxg5, a fork" for a queen taking a knight. Amber: flags/amber-553-drill-reply-capture-before-fork.*
@@ -3420,6 +3426,7 @@ As a player who has just read an idea of Strategy, I play it on the board agains
 - The board, the count and every control stand where they stood while I read, at his size, on shorter phones and sideways; on a tablet the card holds the words. (TC-TS12j, TC-TS12p, TC-TS12t)
 - When I leave in the middle I find the turn as I left it. (TC-TS12o)
 - In the count box of Tactics and of Strategy the small word stands clear of the dotted line over it. (TC-TS12u)
+- Your turn is a proper button on all 18 ideas, on every device: its words on one line with room round them, 44 tall to the tap, and the lesson's words run round it, clear of it. No lesson loses a word or a line to it: on my phone and sideways each is whole as it opens. (Batch 18 B14, 24 Dec 2026: it was 34 by 30 at his size and its two lines touched its edges.) (TC-TS12v, TC-TS12h, TC-TS12t)
 ### US-R401 Seven more ideas of Strategy end with my turn
 *Added in batch 18 (#557, builder seat B14), jobs/strategy-your-turn-seven-more-ideas-2026-12-23 (TS13), on the turn US-R400 made: Kunal's answer A on question 278 at 3:49pm ET, Wed 23 Dec 2026: yes, all 18 ideas end with your turn. The seven: develop and castle early, king safety first, rooks on the seventh rank, the queen stays home early, rooks behind passed pawns, connected passed pawns, and the active king.*
 As a player who has just read one of these ideas, I play it on the board against the app, in a position where the idea wins and the plan I would try first does not.
@@ -3667,6 +3674,16 @@ As a player with games in the app, I am shown where I lose most in my own games,
 - Each game is read once. The reading never runs while I play, practice or review, and never before I have opened the page. (TC-DR12k, TC-DR12n, TC-DR12t)
 - As the developer, every page that counts my games asks one question: how many I won, drew and lost with a color, in an opening by its name, with a set-up whatever the order of moves, from an exact position, or against one early move of the other side. Every figure names the games behind it, newest first. (TC-DR12a, TC-DR12b, TC-DR12c, TC-DR12d, TC-DR12e, TC-DR12f, TC-DR12g)
 - As the developer, a game is played out once, a few at a time, so no page waits for it. (TC-DR12h)
+### US-R422 My games are counted the same everywhere
+*Added in batch 18 (#557, builder seat B11), jobs/from-your-games-names-an-opening-however-its-moves-came-2026-12-24 (DR17), found by the build on 24 Dec 2026 while it built LS40: the Train page did not know a Colle with an early c3.*
+As a player whose games are in the app, I read one number for an opening, wherever I look.
+- From your games on Train your openings lists my openings however their moves came: a Colle with an early c3, one begun with 1.Nf3 and one in the lesson's own order are one row. (TC-DR17b, TC-DR17c)
+- That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost. A tap on the row opens the lesson, and the card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
+- A game goes under the lesson for the side I had: my Sicilian stays my Sicilian when White plays 2.c3. An opening I have had with both colors is two rows, each with the king of my color. (TC-DR17b, TC-DR17c, TC-DR17h)
+- The page counts my own games: not those of a friend I follow, nor one set up from a position. (TC-DR17h)
+- The weak spot it names is the row where I score lowest, over three games or more. (TC-DR17i)
+- With 500 games the page opens as fast as before. (TC-DR17g)
+
 ### US-R382 I practice a trouble spot from my own positions
 *Added in batch 18 (#557, builder seat B13), jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23 (DR13), the second screen of the picture on question 293, answered A at 4:42pm ET on 23 Dec 2026: "find the spots, practice them, bring them back, show if it helped". The spots are US-R381; what came of the practice is US-R383.*
 As a player who was shown where he loses, I practice exactly those positions, out of my own games.

@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 74c2e89d..40d14be6 100644
+index 7e9f148..9e98a15 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11951,7 +11951,7 @@ function AppMain(){
-   /* batch 18 RV42, his Desk 232 B and call 4: AT 568x320 THE ONE SLOT UNDER THE THREE BEST MOVES shows the graph, and a 44 switch in it shows the
-      moves strip instead (and back); the choice is kept on the device. */
+@@ -17950,3 +17950,3 @@ function AppMain(){
    const [sideSlot,setSideSlotS]=useState(()=>{try{return localStorage.getItem('ct_sideslot')==='moves'?'moves':'graph';}catch(e){return 'graph';}});
 -  const setSideSlot=(v)=>{setSideSlotS(v);try{localStorage.setItem('ct_sideslot',v);}catch(e){}};
 +  const setSideSlot=(v)=>{setSideSlotS(v);};
-   /* call 4: in a 250 column the three cards are about 61 wide, so their text shrinks (the move and its score together, one size for all three)
-      until the longest move and its score fit whole; it is measured off the page each time the cards change. */
-   const [sideCardFs,setSideCardFs]=useState(1);
+   /* the switch in such a place: 44 wide, it shows what a tap brings, the graph or the moves */
