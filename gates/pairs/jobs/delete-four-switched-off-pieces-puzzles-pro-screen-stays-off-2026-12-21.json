@@ -1,6 +1,6 @@
 {
  "job": "delete-four-switched-off-pieces-puzzles-pro-screen-stays-off-2026-12-21",
- "about": "LY28, Desk 235 A (batch 18 B1). Four pieces that sat behind false&& are deleted: the captured-pieces strip in Play, the separate clock row against the computer, the key-moments list in the Review summary, the second lesson-plans placement. Gate 410 reads each screen they lived on (reached first: Play against the computer with a clock, Pass and Play after captures, the Opera Game's Review summary, the lesson at the demo's end and its first practice move) and that none of the four is on it, and that the Puzzles Pro screen is still off, at his phone 375x761, 320x568 and sideways 812x375 and 568x320. NOT COVERED, said rather than implied: the pieces never showed, so 'nothing he sees changes' is measured by a before-and-after dump of every painted rectangle, not by this gate; that dump found ONE change, the Review summary closes up by one column gap (14 px upright, 6 px sideways) where the deleted key-moments column stood empty above the accuracy note in a game with a Blunder or Mistake - recorded in the job's report, not graded here; the upright lesson's plan box is not read in a lesson that has none. LY35 (batch 18 B14) added the two pieces the batch left itself, the lesson's old more chip and the house beside the menu on sideways pages, with one break each. Its second part took out two older pieces of the lesson, the sheet its note opened in and the one-row foot, with one break each.",
+ "about": "LY28, Desk 235 A (batch 18 B1). Four pieces that sat behind false&& are deleted: the captured-pieces strip in Play, the separate clock row against the computer, the key-moments list in the Review summary, the second lesson-plans placement. Gate 410 reads each screen they lived on (reached first: Play against the computer with a clock, Pass and Play after captures, the Opera Game's Review summary, the lesson at the demo's end and its first practice move) and that none of the four is on it, and that the Puzzles Pro screen is still off, at his phone 375x761, 320x568 and sideways 812x375 and 568x320. NOT COVERED, said rather than implied: the pieces never showed, so 'nothing he sees changes' is measured by a before-and-after dump of every painted rectangle, not by this gate; that dump found ONE change, the Review summary closes up by one column gap (14 px upright, 6 px sideways) where the deleted key-moments column stood empty above the accuracy note in a game with a Blunder or Mistake - recorded in the job's report, not graded here; the upright lesson's plan box is not read in a lesson that has none. LY35 (batch 18 B14) added the two pieces the batch left itself, the lesson's old more chip and the house beside the menu on sideways pages, with one break each. Its second part took out two older pieces of the lesson, the sheet its note opened in and the one-row foot, with one break each. Its third part (B13) took out the YOUR COACH and CONTINUE cards that Home built and never drew, with one break each that draws them.",
  "gate": "gates/regress/410-four-dead-pieces-gone-pro-screen-off.js",
  "env": {},
  "checks": [
@@ -80,6 +80,28 @@
    "name": "the-one-row-foot-back",
    "patch": "breaks/ly35-the-one-row-foot-back.diff",
    "why": "LY35: the old one-row foot is drawn again beside the live one, so the lesson has two",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "sideways 812x375",
+    "sideways 568x320"
+   ]
+  },
+  {
+   "name": "homes-your-coach-card-back",
+   "patch": "breaks/ly35-homes-your-coach-card-back.diff",
+   "why": "Home draws the YOUR COACH card it used to build and leave out",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "sideways 812x375",
+    "sideways 568x320"
+   ]
+  },
+  {
+   "name": "homes-continue-card-back",
+   "patch": "breaks/ly35-homes-continue-card-back.diff",
+   "why": "Home draws the CONTINUE card it used to build and leave out",
    "mustFailIn": [
     "kunal761",
     "se 320x568",
