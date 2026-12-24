@@ -21888,6 +21888,7 @@ function AppMain(){
     [achvOpen,null,()=>setAchvOpen(false)],
     [spotsUp,'spots',()=>setSpotsOpen(false)],
     [spotsUp&&!!spotGames,'spot-games',()=>setSpotGames(null)],
+    [spotsUp&&!!wholeSee,'whole-games',()=>setWholeSee(null)],   // DR15, DR19, DR20: the games behind a card's numbers
     [menuOpen,null,()=>setMenuOpen(false)],
     [acctOpen,null,()=>setAcctOpen(false)],
     [signAsk,'scan-signin-veil',()=>setSignAsk(null)],
