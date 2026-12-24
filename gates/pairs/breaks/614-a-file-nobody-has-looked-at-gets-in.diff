@@ -1,5 +1,5 @@
 diff --git a/host/build.js b/host/build.js
-index 59ef27b5..e6bd9f4b 100644
+index 910f45ff..ffe9e6af 100644
 --- a/host/build.js
 +++ b/host/build.js
 @@ -78,7 +78,7 @@ function make(o){o=o||{};const root=o.root||ROOT,set=o.set||A.read(path.join(roo

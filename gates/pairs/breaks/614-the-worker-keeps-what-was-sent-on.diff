@@ -1,12 +1,12 @@
 diff --git a/sw.js b/sw.js
-index 580bdaca..47536db5 100644
+index e3a4b7ce..d8bd715b 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -30,7 +30,7 @@ const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html',
- const GAMES = './great-games.js';
- // WB15 (batch 18, B29; story US-R431, gate 614): A HOST MAY SEND ./index.html ON TO ./ AND ./privacy.html ON TO ./privacy. Cloudflare does (GitHub does not). fetch goes along, and the answer remembers that it
- // came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host.
--const plain = (r) => (r && r.redirected) ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
+@@ -32,7 +32,7 @@ const GAMES = './great-games.js';
+ // came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host. The copy
+ // has a mark of ours: only at a host that did this is a page looked for without its ending, below. An answer that was not sent on is kept as it came, so at GitHub this worker does what it did.
+ const ROAD = 'x-sent-on';
+-const plain = (r) => (r && r.redirected) ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: [...r.headers, [ROAD, '1']] }) : r;
 +const plain = (r) => r;
  const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
  const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
