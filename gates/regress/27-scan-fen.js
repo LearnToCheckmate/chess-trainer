@@ -288,4 +288,6 @@ L.run(async () => {
   L.note('that the secret is named GEMINI_API_KEY. Those need Kunal to deploy and to photograph a real board.');
 }, '27-scan-fen');
 // SELECTOR-OPENED: scan-row reading=presence round 2: a source-text presence check
+// CONTROL-RECORD: 8215c4cb 2026-12-24 total=76 red=1 scope=full how=QA49 (batch 18, B17), in Node, no browser: gates/pairs/breaks/27-the-outside-reader-is-asked-again.diff over chess.jsx, Scan with camera calls the outside reader again - TC-BS-043 and TC-BS-045 red, the line SC5 turned round; the unbroken app 76 of 76
+// CONTROL-RECORD: 8215c4cb 2026-12-24 total=76 red=3 scope=full how=QA49 (batch 18, B17), in Node, no browser: gates/pairs/breaks/27-the-kings-may-stand-side-by-side.diff over functions/fen.js, the kings-adjacent check gone - TC-BS-019, TC-BS-020 and TC-BS-027's instrument line red, as on 14 Nov
 // CONTROL-RECORD: 016ccda 2026-11-14 total=77 red=3 scope=trial:d7ee58e5ccb0 how=#550 test-system helper B (jobs/control-audit-exists-is-red-and-nothing-runs-it part b): node-only, so the trial is a mutant functions/fen.js (md5 d7ee58e5ccb0, not a bundle) with check 5, the kings-adjacent rejection, deleted - TC-BS-019 and TC-BS-020 red (ok:true where kings-adjacent is wanted) and TC-BS-027's instrument line red (18 denials wanted, 16 got); the tip's fen.js reads 77/0
