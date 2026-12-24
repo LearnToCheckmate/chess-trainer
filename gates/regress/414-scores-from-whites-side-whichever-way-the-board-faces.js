@@ -39,8 +39,8 @@
 //   Review, the bar's fill (eval-bar-v, eval-bar-h)         light is White's share, on White's side of the board        -f
 //   the drills' bar (drill-eval: -before, -after, -num,     WAS THE MOVER'S; White's now. Its light part is White's     -g -h -i -j -k -l,
 //     -fill, -was, and its accessible name)                 share on White's end of the bar; its name says whose side   gate 185 card Y, gate 72 D6
-//   a Brilliant card's sentence ('the position still        White's since RV74 (a stored '+3.1 for you' of a Black card  -m, gate 535
-//     read -3.1'), and Show move's words                    is said as '-3.1')
+//   a Brilliant card's sentence ('the position still        NO NUMBER since batch 18 BR15: a stored '+9.0 for you' leaves    -m, gates 535 and 541
+//     read -3.1'), and Show move's words                    the card as its list is read (it was said as '-9.0' by RV74)
 //   the Brilliant drill's play-on line ('Black answers      WAS THE REPLYING SIDE'S ('+2.3 for Black'); White's now     -g -n
 //     Kxh7, and the engine rates the position -8.1.')
 //   Review, the engine line's number (rev-engline)          White's                                                     -o
@@ -66,7 +66,8 @@
 //            card K and under half on card B both ways;
 //  TC-RV47-l the bar's accessible name says whose side the numbers are counted from ('Evaluation from White's side: ... before your move, ...
 //            after it'), never 'for you';
-//  TC-RV47-m card B's sentence and its bar agree: the sentence says the position still read -9.0 (no 'for you') and the bar reads minus;
+//  TC-RV47-m card B's sentence carries no number to disagree with its bar: the stored '+9.0 for you' is gone, the bar reads minus
+//            (RE-KEYED batch 18 BR15, jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23: it held the sentence to '-9.0');
 //  TC-RV47-n the play-on line on the screen: Edward Lasker v Thomas, 11.Qxh7+ Kxh7 and he castles (12.O-O) instead of the double check - White
 //            is a queen down for a pawn, so the engine's number in '... Black answers X, and the engine rates the position N.' is MINUS and no
 //            side is named after it (kunal761);
@@ -86,7 +87,7 @@ const ONLY=(process.env.CT_G414_ONLY||'').split(',').filter(Boolean);const on=(k
 //    K, the mistakes drill, the shape of his game k050: White a queen up (Qd1 and three pawns against three pawns). Whatever Black plays White is winning:
 //       plus before the move and plus after it.
 //    B, the Brilliant drill: Black a queen up (Qb7 against a bare king): minus before and after. Its stored sentence is an older card's, '+9.0 for you',
-//       which the app says as the bar has it since RV74: '-9.0'.
+//       which the app said as the bar has it since RV74 ('-9.0') and, since batch 18 BR15, does not say at all: the number leaves the card as its list is read.
 const CARD_K={fen:'6k1/5ppp/8/8/8/8/5PPP/3Q2K1 b - - 0 1',uci:'h7h6',label:'Blunder',played:'Kh8',ts:1791000000000,last:null,why:'The pawn makes room for the king.',hint:'look at the king',wc:{g:'Blunder',drop:25}};
 const CARD_K2={fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000001000,last:null,why:'the queen cuts the king off',hint:'look up the file',wc:{g:'Blunder',drop:25}};
 const CARD_B={fen:'4k3/1q6/8/8/8/8/8/4K3 b - - 0 1',uci:'b7b2',label:'Brilliant',ts:1791000000000,last:null,why:'You gave up the rook for a knight and the position still read +9.0 for you. Hard to see, and it holds.'};
@@ -103,6 +104,7 @@ const barRead=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct
 // read until the two values parse and three reads in a row agree (the fill glides for 0.35 s and the after value is searched after the before one)
 async function barSettled(b){let last=null,same=0,r=null;const t0=Date.now();while(Date.now()-t0<25000){r=await barRead(b);const k=r?JSON.stringify([r.before,r.after,r.anchor,r.share,r.was]):'';
     if(r&&NUM(r.before)!=null&&NUM(r.after)!=null&&k===last){if(++same>=2)return r;}else same=0;last=k;await b.page.waitForTimeout(450);}return r;}
+const drillWords=(b)=>b.page.evaluate(()=>{const t=(document.body.innerText||'').replace(/\s+/g,' ');return {gave:/You gave up the rook for a knight\./.test(t),old:/still reads? [+\-\u2212]?\d|Hard to see|\b9\.0\b/.test(t),kept:(()=>{try{return (JSON.parse(localStorage.getItem('ct_mybrilliancies')||'[]')[0]||{}).why||'';}catch(e){return '';}})()};});
 const drillSaid=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&/still read/.test(e.textContent||''));
   const t=((bub||top||document.body).textContent||'').replace(/\s+/g,' ');const m=/the position still reads? ([+\-\u2212]?\d+\.\d)( for you)?/.exec(t);return m?{n:m[1].replace('\u2212','-'),you:!!m[2],where:bub?'bubble':(top?'card':'page')}:null;});
 const FOOL=`[Event "Live Chess"]
@@ -187,9 +189,9 @@ L.run(async()=>{
   }
   // ── DRILL: the advantage bar of the mistakes drill and of the Brilliant drill, on a card with Black to move, as it opens and after Flip ──
   if(on('drill'))for(const geo of ['kunal761','w761h375'])for(const d of DRILLS){const T=(geo==='kunal761'?'kunal761: ':'sideways: ')+d.k+' drill: ';
-    const b=await L.launch({geo,name:'g414-drill-'+d.k+'-'+geo,store:d.store});await b.open();let ok=true,r0=null,bd0=null,r1=null,bd1=null,r2=null,bd2=null,r3=null,say=null;
+    const b=await L.launch({geo,name:'g414-drill-'+d.k+'-'+geo,store:d.store});await b.open();let ok=true,r0=null,bd0=null,r1=null,bd1=null,r2=null,bd2=null,r3=null,say=null,words=null;
     try{await b.tile('Review');await b.settle(700);await b.tapText(d.enter,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1200);
-      r0=await barRead(b);bd0=await b.board();await b.move(d.from,d.to,900);r1=await barSettled(b);bd1=await b.board();say=await drillSaid(b);
+      r0=await barRead(b);bd0=await b.board();await b.move(d.from,d.to,900);r1=await barSettled(b);bd1=await b.board();say=await drillSaid(b);words=await drillWords(b);
       await b.tapCt('drill-flip',500);await b.settle(700);r2=await barSettled(b);bd2=await b.board();
       await b.tapCt('drill-flip',500);await b.settle(700);r3=await barSettled(b);}catch(e){ok=false;L.note(T+'drive: '+String(e).slice(0,200));}
     const v=(r)=>r?[NUM(r.before),NUM(r.after)]:[null,null];const two=(r)=>!!r&&NUM(r.before)!=null&&NUM(r.after)!=null&&(r.anchor==='left'||r.anchor==='right')&&r.share>0&&r.on;
@@ -203,7 +205,10 @@ L.run(async()=>{
     L.say(two(r1)&&two(r2)&&two(r3)&&r1.anchor==='right'&&r2.anchor==='left'&&r3.anchor==='right'&&wide(r1)&&wide(r2)&&Math.abs(r1.share-r2.share)<0.02,
       T+'TC-RV47-k the light part is White\'s share and follows the board: on the right with Black at the bottom ('+(r1&&r1.anchor)+', '+(r1&&r1.share)+' of the bar), on the left after Flip ('+(r2&&r2.anchor)+', '+(r2&&r2.share)+'), back on the right ('+(r3&&r3.anchor)+'); '+(d.sign>0?'over':'under')+' half both ways',{r1:r1&&[r1.anchor,r1.share,r1.was],r2:r2&&[r2.anchor,r2.share,r2.was]});
     L.say(!!r1&&/^Evaluation from White's side: /.test(r1.label)&&r1.label.indexOf(r1.before+' before your move, '+r1.after+' after it')>=0&&!/for you/.test(r1.label),T+'TC-RV47-l its name says whose side the numbers are counted from: "'+(r1&&r1.label)+'"',r1&&r1.label);
-    if(d.k==='brilliant')L.say(!!say&&NUM(say.n)!=null&&NUM(say.n)<0&&!say.you&&side(r1),T+'TC-RV47-m the card\'s sentence and its bar agree: the sentence says the position still read '+(say?say.n+(say.you?' for you':''):'(not found)')+' and the bar '+txt(r1)+', both minus on a card Black is winning',{say,bar:r1&&[r1.before,r1.after]});
+    /* RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23), NOT RUN ON A BUNDLE YET: a Brilliant card says no number any more, so the
+       sentence cannot disagree with the bar. The line held the sentence to "-9.0"; it now holds that the stored "+9.0 for you" is gone from the card on the screen and from the
+       list on the phone, what was given is still said, and the bar reads minus. */
+    if(d.k==='brilliant')L.say(say===null&&!!words&&words.gave&&!words.old&&words.kept==='You gave up the rook for a knight.'&&side(r1),T+'TC-RV47-m the card\'s sentence carries no number to disagree with its bar: the screen says what was given ('+(words&&words.gave)+') with no "+9.0 for you" ('+(words&&!words.old)+'), the list on the phone reads "'+(words&&words.kept)+'", and the bar '+txt(r1)+' is minus on a card Black is winning',{say,words,bar:r1&&[r1.before,r1.after]});
     L.say(b.errs.length===0,T+'TC-RV47-f zero app errors',b.errs.slice(0,3));await b.close();}
   // ── PLAYON: the Brilliant drill's play-on line. Edward Lasker v Thomas, 11.Qxh7+ Kxh7, and he castles instead of the double check: White is a queen down ──
   if(on('playon')){const T='kunal761: play-on: ';const r=(E.BRIL_CLASSICS||[]).find(x=>x[0]==='lasker-thomas:11Qxh7');const LAS=r?{fen:r[2],uci:r[3],label:'Brilliant',ts:1791000000000,last:null,why:r[6],no:r[4],line:String(r[5]).split(' ')}:null;

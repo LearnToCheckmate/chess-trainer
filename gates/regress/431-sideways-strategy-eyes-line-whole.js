@@ -48,7 +48,8 @@ const L=require('../lib');const D=require('../drive/lesson');const {foldLesson,t
 const INS={w812h375i:'0,21,47,47'};
 const SIDE=(process.env.CT_G431_GEOS||'w812h375i,w812h375,w761h375,w667h375,w568h320').split(',').filter(Boolean);
 // the tree before (b6eb08c4's chess.jsx, trial 32bdcdfefcff), measured: the board [left, top, width], the top of the icon row and of the count row
-const BEFORE={w812h375i:{board:[47,0,375],row:260,crow:310},w812h375:{board:[0,0,375],row:281,crow:331},w761h375:{board:[0,0,375],row:281,crow:331},w667h375:{board:[0,0,375],row:281,crow:331},w568h320:{board:[0,0,312],row:218,crow:268}};
+// RE-KEYED batch 18 TS11 (B14, 24 Dec 2026; gate 543 TC-TS11q): the board's left 47 -> 50 with his insets and 0 -> 3 without: 3 inside the left edge, where every other board stands sideways. The rest as it was.
+const BEFORE={w812h375i:{board:[50,0,375],row:260,crow:310},w812h375:{board:[3,0,375],row:281,crow:331},w761h375:{board:[3,0,375],row:281,crow:331},w667h375:{board:[3,0,375],row:281,crow:331},w568h320:{board:[3,0,312],row:218,crow:268}};
 // ---- in the page ----
 // what: {lead:<the words it starts with>, say:1 in a dialog, else outside every dialog} or {ct:<data-ct>} ; bring: a line number to scroll to its scroller's top first (or null)
 const LINE_FNS=`

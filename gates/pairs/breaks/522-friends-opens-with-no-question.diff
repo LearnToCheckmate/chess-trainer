@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1f1b217a..a332104f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9031,3 +9031,3 @@ function AppMain(){
+     setNetAsk(null);q.go();};
+-  const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
++  const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;
+     if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
