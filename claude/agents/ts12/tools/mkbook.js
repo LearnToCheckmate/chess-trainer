@@ -1,7 +1,9 @@
 'use strict';
 // node mkbook.js <spec.json> : MAKES AND CHECKS THE TABLE OF ONE STRATEGY TURN (batch 18 TS12), with the repository's own Stockfish, one process, one thread, a fixed depth.
-// spec: {n: the idea, fen, goal: 'rook7' | 'knight:<square>' | 'noqueens', depth (18), max: his moves at most (3), band (0.75), gap (1.0), force: {'<moves so far>': [moves kept]}, words: {'<a reply>': ' what it does, in words'},
-// first: {'<moves so far>': [the kept moves in the order Show me takes them, where they are level]}}
+// spec: {n: the idea, fen (White to play), goal: 'rook7' | 'knight:<square>' | 'noqueens' | 'js:<an expression>', depth (18), max: his moves at most (3), band (0.75), gap (1.0),
+// force: {'<moves so far>': [moves kept]}, words: {'<a reply>': ' what it does, in words'}, first: {'<moves so far>': [the kept moves in the order Show me takes them, where they are level]}}
+// 'js:' - the goal is read off the board with has('w','r','c7') (that piece stands there), count('w','p') (how many), ahead() (White's lead in points: 1 3 3 5 9), mate(), castled() (the white king has castled),
+// queened() (a white queen that nothing takes) and g, the position: 'js:castled()', "js:has('w','r','c7')&&count('b','p')<5". The gate says the same goal in its goals().
 // At each position with the learner to move every legal move is scored (MultiPV = all of them). The moves kept are the top ones within `band` of the best; the next move must be at
 // least `gap` worse, or the position is called AMBIGUOUS and no table is written (then the start is changed, or `force` names the moves kept there and the record says so).
 // A kept move ends the turn when the goal stands on the board after it; else the engine's reply is played and the next position is made the same way. Every other legal move is a
@@ -13,7 +15,10 @@ const fs=require('fs');const SF=require('./sf');const E=require(SF.ROOT+'/gates/
 const spec=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const D=spec.depth||18,BAND=spec.band==null?0.75:spec.band,GAP=spec.gap==null?1.0:spec.gap,MAX=spec.max||3,PREF=spec.prefer||[],LEVEL=spec.level==null?0.35:spec.level;
 const cf=process.argv[2].replace(/\.json$/,'')+'.cache.json';let cache={};try{cache=JSON.parse(fs.readFileSync(cf,'utf8'));}catch(e){}
 const rc=(s)=>[8-(+s[1]),'abcdefgh'.indexOf(s[0])];
-const goal=(g)=>{const k=spec.goal;if(k==='rook7')return g.board[1].some(p=>p&&p.c==='w'&&p.t==='r');if(k==='noqueens')return !g.board.flat().some(p=>p&&p.t==='q');const m=/^knight:([a-h][1-8])$/.exec(k);if(m){const [r,c]=rc(m[1]);const p=g.board[r][c];return !!p&&p.c==='w'&&p.t==='n';}throw new Error('no such goal '+k);};
+const goal=(g)=>{const k=spec.goal;if(k==='rook7')return g.board[1].some(p=>p&&p.c==='w'&&p.t==='r');if(k==='noqueens')return !g.board.flat().some(p=>p&&p.t==='q');const m=/^knight:([a-h][1-8])$/.exec(k);if(m){const [r,c]=rc(m[1]);const p=g.board[r][c];return !!p&&p.c==='w'&&p.t==='n';}if(/^js:/.test(k))return !!GJS(g);throw new Error('no such goal '+k);};
+const GJS=(()=>{if(!/^js:/.test(spec.goal))return null;const V={p:1,n:3,b:3,r:5,q:9,k:0};const men=(g)=>g.board.flat().filter(Boolean);const f=new Function('g','has','count','ahead','mate','castled','queened','return ('+spec.goal.slice(3)+');');
+  return (g)=>f(g,(c,t,s)=>{const [r,k]=rc(s);const p=g.board[r][k];return !!p&&p.c===c&&p.t===t;},(c,t)=>men(g).filter(p=>p.c===c&&p.t===t).length,()=>men(g).reduce((a,p)=>a+(p.c==='w'?1:-1)*V[p.t],0),()=>E.getStatus(g)==='checkmate',
+    ()=>g.history.some((h,i)=>i%2===0&&/^O-O/.test(h.san)) /* White starts, so his moves are the even ones */,()=>men(g).some(p=>p.c==='w'&&p.t==='q')&&!(g.turn==='b'&&E.getLegal(g).some(m=>g.board[m.tr][m.tc]&&g.board[m.tr][m.tc].t==='q')));})();
 const san=(g,u)=>{const m=E.uciToMove(g,u);return m?E.makeMove(g,m).history.slice(-1)[0].san:u;};
 const T={fen:spec.fen};const out=[];const say=(s)=>{out.push(s);console.log(s);};let amb=0;
 (async()=>{const sf=SF.open();
