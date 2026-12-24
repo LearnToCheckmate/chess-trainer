@@ -181,7 +181,8 @@ async function app(){
     // ── Review: the why bubble at the tenth half-move of the Opera game (gate 348's place) and at the first move, a book move with no button of its own ──
     let b10=null,b1=null,thrown='';
     try{await RV.states['moves-ply10'](b);await RV.gradeSheet(b,true);await b.settle(300);b10=await b.page.evaluate(BUBBLE);await RV.goPly(b,1);await RV.gradeSheet(b,true);await b.settle(300);b1=await b.page.evaluate(BUBBLE);}catch(e){thrown=String(e.message).split('\n')[0].slice(0,160);}
-    L.say(!!b10&&b10.up&&/10\/\d+/.test(b10.move)&&!!b1&&b1.up&&/1\/\d+/.test(b1.move)&&!/10\/\d+/.test(b1.move),T+'DENOMINATOR Review\'s why bubble is up at the tenth half-move ('+(b10&&b10.move)+') and at the first move ('+(b1&&b1.move)+')'+(thrown?' - THREW '+thrown:''),{b10,b1});
+    const AT=(m,n)=>new RegExp('(^|[^0-9])'+n+'/[0-9]+').test(m||'');   // the bubble's count reads 'n/33': exactly that half-move, so 1 is not also 11, 21 or 31
+    L.say(!!b10&&b10.up&&AT(b10.move,10)&&!!b1&&b1.up&&AT(b1.move,1),T+'DENOMINATOR Review\'s why bubble is up at the tenth half-move ('+(b10&&b10.move)+') and at the first move ('+(b1&&b1.move)+')'+(thrown?' - THREW '+thrown:''),{b10,b1});
     if(k!=='owner'){
       L.say(!!b10&&!!b1&&!b10.ask&&!b1.ask&&!b10.askWords&&!b1.askWords&&!b10.pageAsk&&!b1.pageAsk,T+'the bubble has no Ask why, at either move, and nothing on the screen says it (the tenth half-move: its buttons '+JSON.stringify(b10&&b10.btns.map(x=>x.x))+'; the first move: '+JSON.stringify(b1&&b1.btns.map(x=>x.x))+')',{b10:b10&&b10.btns,b1:b1&&b1.btns});
       L.say(!!b10&&!!b1&&b10.hollow===0&&b1.hollow===0&&b10.btns.length<=1&&b1.btns.length<=1,T+'and no empty row is left where it stood: the bubble holds the move\'s own button or none (rows that hold nothing: '+(b10&&b10.hollow)+' at the tenth half-move, '+(b1&&b1.hollow)+' at the first move; the bubble is '+(b10&&b10.h)+' and '+(b1&&b1.h)+' tall)',{b10,b1});
