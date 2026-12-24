@@ -1,9 +1,9 @@
 diff --git a/board-reader-1.js b/board-reader-1.js
-index d00d4422..6da517cb 100644
+index 7ed657ca..6ae07ff4 100644
 --- a/board-reader-1.js
 +++ b/board-reader-1.js
-@@ -289,3 +289,3 @@
-            square read as empty loses half of that chance: a thumb over a square (half and half) is marked, a square with a dot on it (0.85 for nothing) is not */
--        sure[i] = Math.min(1 / sum, own === y[i] ? 1 : 0.5, y[i] ? 1 - probs[i * 13] : (1 + probs[i * 13]) / 2);
+@@ -290,3 +290,3 @@
+            an empty square of strong grained wood seldom has less than 0.7, and a mark on every one of those would tell the player nothing */
+-        sure[i] = Math.min(1 / sum, own === y[i] ? 1 : 0.5, y[i] ? 1 - probs[i * 13] : (2 + probs[i * 13]) / 3);
 +        sure[i] = Math.min(1 / sum, own === y[i] ? 1 : 0.5, y[i] ? 1 - probs[i * 13] : 1);
        }
