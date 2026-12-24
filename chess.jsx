@@ -9167,10 +9167,13 @@ function _SheetItem({icon,label,on,dis,warn,ct}){
    The link that goes with a shared picture is the app's address, '#g=' and the game in letters. No browser sends what stands after # to a server, so nobody keeps
    the game and nothing is uploaded. linkWrite makes the letters and linkRead reads them; both are pure, so a test runs them in node. Gate 618, US-R435.
 
-   THE FORMAT, VERSION A. IT MAY NEVER CHANGE: a link that is sent today has to open in five years. A new way of writing takes another first letter, and this
+   THE FORM, VERSION A. IT MAY NEVER CHANGE: a link that is sent today has to open in five years. A new way of writing takes another first letter, and this
    reader stays beside it. The letters are LINK_ABC, where A is 0 and _ is 63: 64 signs that every chat app keeps in a link.
+   EVERY LINK OF THE APP HAS THE SAME HEAD of five letters, whatever it holds: linkSeal puts it on and linkOpen, the one reader, takes it off again.
      A       the version
+     1       what it holds, a letter a kind: LINK_GAME (G) a game. A new kind takes a new letter; an app that does not know it says that it cannot open the link
      3       the check, 18 bits over all the other letters (linkSum), so a link that was cut or changed is refused and never misread
+   AND BEHIND IT, FOR A GAME (linkWrite, linkRead):
      1       the result, 0 none, 1 White won, 2 Black won, 3 a draw; and 4 when Black stands at the foot of the board, 8 when a start position follows, 16 when names do
      2       the half move it opens at, the high six bits first; 0 is the board before the first move
      (8)     the start position: the board of its FEN without the slashes (it ends at its 64th square); one letter, 16 when Black is to move and 8, 4, 2, 1 for the
@@ -9182,11 +9185,16 @@ function _SheetItem({icon,label,on,dis,warn,ct}){
              has 64 legal moves or fewer, else two, the high six bits first
      1       the grade of the move it opens at, its place in LINK_GRADES, 0 for none. It stands last so that a link never ends in - or _, which an app may leave out
    A game in progress, a game read only part of the way and a game from a set-up position travel the same way. */
-const LINK_ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',LINK_V='A',LINK_MAX=4000,LINK_NAME=60;
+const LINK_ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',LINK_V='A',LINK_GAME='G',LINK_MAX=4000,LINK_NAME=60;
 const LINK_RES=['*','1-0','0-1','1/2-1/2'],LINK_GRADES=['','Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Miss','Mistake','Blunder','Forced'];
 const linkTwo=(n)=>LINK_ABC[n>>6]+LINK_ABC[n&63];
 /* the check: a remainder of 18 bits (the generator x^18 + 0x3EB41), so any change inside three letters that stand together is always found, any other one in 262143 of 262144 */
 function linkSum(t){let r=0x3FFFF;for(const c of t){r^=LINK_ABC.indexOf(c)<<12;for(let k=0;k<6;k++)r=((r<<1)&0x3FFFF)^((r&0x20000)?0x3EB41:0);}return LINK_ABC[r>>12]+linkTwo(r&4095);}
+/* the head of a link: linkSeal(kind, letters) -> the whole link, '' where it is too long; linkOpen(link) -> {kind,t}, null for one that is empty, cut, changed or of another version. The check is
+   asked before anything behind it is read, so a link of any length is refused at once */
+const linkSeal=(kind,t)=>t.length+5>LINK_MAX?'':LINK_V+kind+linkSum(LINK_V+kind+t)+t;
+function linkOpen(s){s=String(s||'');if(s.length<6||s.length>LINK_MAX||s[0]!==LINK_V||!/^[\w-]+$/.test(s))return null;const kind=s[1],t=s.slice(5);
+  if(linkSum(LINK_V+kind+t)!==s.slice(2,5))return null;return {kind,t};}
 const linkSq=(r,c)=>(7-r)*8+c;
 const linkKey=(m)=>(linkSq(m.fr,m.fc)*64+linkSq(m.tr,m.tc))*5+'qrbn'.indexOf(m.promo||'-')+1;
 const linkMoves=(g)=>{const by=new Map();for(const m of getLegal(g))by.set(linkKey(m),m);return [...by.keys()].sort((a,b)=>a-b).map(k=>by.get(k));};
@@ -9203,11 +9211,10 @@ function linkWrite(G){try{const P=G.positions,N=G.plies.length,q=Math.max(0,Math
   if(G.set){const f=toFEN(P[0]).split(' '),ca=['K','Q','k','q'].reduce((a,c,i)=>a+(f[2].includes(c)?8>>i:0),0);
     t+=f[0].replace(/\//g,'')+LINK_ABC[(f[1]==='b'?16:0)+ca]+LINK_ABC[f[3]==='-'?0:FILES.indexOf(f[3][0])+1]+linkTwo(Math.max(1,Math.min(4095,G.no||1)));}
   if(G.names)t+=linkName(G.names.w)+linkName(G.names.b);
-  t+=body+LINK_ABC[q?Math.max(0,LINK_GRADES.indexOf(G.grade||'')):0];return t.length+4>LINK_MAX?'':LINK_V+linkSum(LINK_V+t)+t;}catch(e){return '';}}
-/* the letters -> {positions, plies ({san,move}), result, ply, grade, turned, names {w,b} or null, fen ('' for the usual start), plyBase}; null for a link that is empty, cut, changed, of another
-   version or no game. The check is asked first, so a link of any length is refused before a move of it is played. */
-function linkRead(s){try{s=String(s||'');if(s.length<9||s.length>LINK_MAX||s[0]!==LINK_V||!/^[\w-]+$/.test(s))return null;
-  const t=s.slice(4),B=t.slice(0,-1);if(linkSum(LINK_V+t)!==s.slice(1,4))return null;
+  t+=body+LINK_ABC[q?Math.max(0,LINK_GRADES.indexOf(G.grade||'')):0];return linkSeal(LINK_GAME,t);}catch(e){return '';}}
+/* the letters -> {positions, plies ({san,move}), result, ply, grade, turned, names {w,b} or null, fen ('' for the usual start), plyBase}; null for a link that linkOpen refuses, that holds
+   something else or that is no game */
+function linkRead(s){try{const o=linkOpen(s);if(!o||o.kind!==LINK_GAME||o.t.length<5)return null;const t=o.t,B=t.slice(0,-1);
   let i=0;const bad=()=>{throw new Error('link');},one=()=>i<B.length?LINK_ABC.indexOf(B[i++]):bad(),two=()=>one()*64+one();
   const h=one(),ply=two();if(h>31)return null;let start=null,fen='',plyBase=0,names=null;
   if(h&8){const rows=[];let row='',c=0;while(rows.length<8){const ch=B[i++]||bad();c+=/[1-8]/.test(ch)?+ch:/[pnbrqkPNBRQK]/.test(ch)?1:9;if(c>8)bad();row+=ch;if(c===8){rows.push(row);row='';c=0;}}
