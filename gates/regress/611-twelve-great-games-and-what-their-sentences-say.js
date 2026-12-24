@@ -24,7 +24,8 @@
 //  TC-LS46r the reader of facts can say no: each form of a fact is asked once where it is true and once where it is not, on a board written by hand and on the Opera Game.
 // KNOW ITS LIMIT: a claim is written by the same hand as its sentence. What this gate can see is that the words named are there, that the fact is so, and that no square and no man is left out; that the fact is what the
 // words MEAN was read by the second reader.
-// CONTROLS: gates/pairs/jobs/great-games-six-of-indias-2026-12-24.json.
+// CONTROLS: gates/pairs/jobs/great-games-six-of-indias-2026-12-24.json, seven broken copies, one for each of b, d (two), e, f, h and r. a, c and g have none of their own: a game with another move or another end is
+//   red in b and a both (the first copy leaves a green, because only the order of two moves differs), and c and g are plain counts and words read off the file.
 const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract.js');const T=require('../great-games.js');const F=require('../drive/board-facts.js')(E);
 const FIX=path.join(__dirname,'..','fixtures'),read=(f)=>JSON.parse(fs.readFileSync(path.join(FIX,f),'utf8')),TWO=read('611-great-games-second-source.json').games,CLAIMS=read('611-great-games-claims.json').games;
 console.log('611-twelve-great-games: MEASURING '+T.FILE+' by the rules of '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
