@@ -55,6 +55,7 @@
 //  TC-TS12z zero app errors.
 // KNOW ITS LIMIT: whether a start is the BEST lesson of its idea is his look, not a gate's. The engine block reads one position a turn (and the slip), not every position of a
 // table: the job's record has every move of every position. The computer's layout (no top bar) is not driven here. The test browser's type is wider than an iPhone's.
+// CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
 // CONTROL-RECORD: 1c70a8b7 2026-12-24 total=4 red=2 scope=env:CT_G585_BLOCKS=count,env:CT_G585_GEOS=kunal761,trial:862003782a17 how=batch 18 B14, THE TREE BEFORE the count box's two points: TC-TS12u red on Tactics and on Strategy (0.67 points of ground under the dotted line where 2 to 3 are asked), zero errors green; the tree with them (bundle of 9:43am ET) 4 of 4 at his size and sideways. The other controls are the breaks of the two proof files; none of them has run yet
 // CT_G585_BLOCKS=rows,engine,screen,count, CT_G585_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G585_IDEAS=<8,3,...> narrow a run (a subset is never the whole gate);
 // CT_G585_SHOTS=<dir> writes pictures.
