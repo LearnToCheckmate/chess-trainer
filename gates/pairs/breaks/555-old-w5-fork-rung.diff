@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index cb4311ed..11749b55 100644
+index fbb5940..6caab89 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4099,15 +4099,11 @@ function rtLadder0(a,ctx,V,L,w8only){
+@@ -4105,15 +4105,11 @@ function rtLadder0(a,ctx,V,L,w8only){
         still said first. */
      if(F&&F.lost>=1&&(pawn2||(post.board[rep.tr][rep.tc]&&!(F.threat&&F.threat.mate)&&seeSq(post,rep.tr,rep.tc,Ot)>=1))){const p=fxPlain(ctx,V,F,null);if(p&&ladderClaimCheck(a,ctx,p).ok&&ladderEngineCheck(a,ctx,p,F).ok)return p;}
 -    // W5, from the engine (#555 B2): the threat is the null-move search after the reply (the sheet's threat), said as mate when it is
@@ -10,7 +10,7 @@ index cb4311ed..11749b55 100644
 -    // every check (so a mate threat was invisible) and took the first fork it found - 21 of his 40 'threatening' sentences were not the
 -    // engine's threat.
 -    if(F&&!take3){const x5=fxThreatSay(F,post,rep,rNum,V);   /* RV51: with a capture missed, a threat the reply makes is not what this move lost - the rungs and the engine line that name a loss are asked, then the missed capture */
--      if(x5&&x5.mate)return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening mate.',t:rtCap(so)+' '+PL+' '+RF+tkT+x5.mate+'.',engine:true};
+-      if(x5&&x5.mate)return {w:'W5',mid:rtCap(so)+' '+PL+' '+RN+tkT+x5.mate+'.' /* the run of the mate without the piece word: gate 443's 8...Qh7 had lost the run and the bishop taken, and neither stood behind the tap */,short:rtCap(so)+' '+PL+' '+RN+', threatening mate.',t:rtCap(so)+' '+PL+' '+RF+tkT+x5.mate+'.',engine:true};
 -      /* RV82, the second reader's 16 and 49: '27.Rfd1, threatening 28.Qe6 with check, which wins their queen' stood where the rook on d1 attacks that queen, and '...Qe3, threatening 35...Rf5' where the queen
 -         attacks a knight nothing guards. Where the reply's own piece now attacks a man that can be won, worth what the threat wins, and the threat is not that capture, the attack is what is said. */
 -      const T5=fxThreatReal(F.threat)&&!F.threat.mate&&F.threat.rep===fxU(rep)?F.threat:null,a5=T5?rtNewHit(post,g3,rep,M):null;
