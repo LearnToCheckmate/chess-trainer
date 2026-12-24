@@ -1,9 +1,8 @@
 diff --git a/index.html b/index.html
-index 2fa1a87..e1e1903 100644
 --- a/index.html
 +++ b/index.html
-@@ -798,3 +798,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+@@ -884,3 +884,3 @@
            let fresh=false; try{ const r=(typeof u.getIdTokenResult==='function')?await u.getIdTokenResult():null; const t=r?Date.parse(r.authTime):NaN, age=Date.now()-t; fresh=isFinite(t)&&age>-60000&&age<4*60*1000; }catch(e2){}
 -          if(!fresh){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
 +          if(false){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
-         const fails=[]; const step=async function(label,fn){ try{ await fn(); }catch(e){ fails.push(label+': '+((e&&e.code)||(e&&e.message)||e)); } };
+         /* SS7 (batch 18, the final read; US-R326, gate 596 TC-AC19x to z): IT HAS AN END ON A LINE THAT HANGS. A removal there is neither done nor refused, and "Deleting your account…" stood for as long

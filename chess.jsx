@@ -13612,6 +13612,10 @@ function AppMain(){
   const [tourWhen,setTourWhen]=useState('');
   const [tourBusy,setTourBusy]=useState(false);
   const [tourMsg,setTourMsg]=useState('');
+  /* SS7 (batch 18, the final read; US-R326, gate 513 TC-WB12z): ONE TOURNAMENT, HOWEVER OFTEN HE TAPS CREATE. On a line that hangs the app said "Could not create. Try again.", and with the line back
+     each try was a tournament of its own, of one name, which every player sees and nobody can take away. The one he is making has its ID before the first try, so the next try writes the same one.
+     When it arrives after all the form closes; when he has left the form before that, it is taken back. */
+  const tourDraftRef=useRef(null);
   /* batch 18 LS26: LEARNED goes by itself too, fading over its last 0.3 s; it lay over the finish card, and Next lesson, until Keep going was tapped. MASTERED stays until it is tapped. */
   useEffect(()=>{if(celebrate&&(celebrate.kind==='bank'||celebrate.kind==='learned')&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
   // #547 item (115): only the ACKNOWLEDGEMENTS and transient statuses time out; an explanation ('Move not saved (...)',
@@ -16016,6 +16020,7 @@ function AppMain(){
   useEffect(()=>{if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();},[nearbyOpen,netOn,cloudUser&&cloudUser.uid]);
   useEffect(()=>{if(!cloudUser)return;const t=setTimeout(async()=>{const C=window.CTCloud,r=nearbyRef.current,n=r.n;if(!C||!C.nearbyMine||ctOffline())return;
     try{const m=await netWait(C.nearbyMine());if(n===r.n&&m&&m.at<=Date.now()-NEARBY_MS)await C.nearbyLeave();}catch(e){}},netMs(12000));return ()=>clearTimeout(t);},[cloudUser&&cloudUser.uid]);
+  useEffect(()=>{const dr=tourDraftRef.current;if(!dr||(tourOpen&&tourView==='create'))return;tourDraftRef.current=null;const C=window.CTCloud;if(dr.late&&C&&C.tourDrop)try{C.tourDrop(dr.id).catch(()=>{});}catch(e){}},[tourOpen,tourView]);   /* SS7: he left the form with a try still on its way */
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo||!nearbyOpen){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-NEARBY_MS;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo,nearbyOpen]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
@@ -16132,7 +16137,7 @@ function AppMain(){
          after it; or an earlier try on this page removed it). Then the hold stays until the page is loaded again, and this phone is marked as having seen the document (ct_docseen), so
          the next opening does not make it again. Otherwise his progress is still there, and the backup goes on, with a pull first. */
       const gone=!!(e&&e.docGone)||again||delGoneRef.current;
-      if(gone){delGoneRef.current=true;docSeenPut(cloudUser.uid);}else{acctHoldRef.current=false;setSyncTry(n=>n+1);}
+      if(gone){delGoneRef.current=true;docSeenPut(cloudUser.uid);}else if(!(e&&e.sent)/* SS7: its removal is on its way, unanswered: nothing is sent behind it */){acctHoldRef.current=false;setSyncTry(n=>n+1);}
       setDelMsg(gone?(again?'Your data was removed from your account, but '+by+' needs you to confirm it is you before the sign-in account itself can go. Tap Delete my account again and choose your account. This device keeps its copy until then.'
           :c==='ct/unconfirmed'?'Your data is already removed from your account. '+by+' could not confirm it is you, so the sign-in account itself is still there. Sign out, sign in again and tap Delete my account within a few minutes.'
           :shut?'Your data is already removed from your account; the sign-in account itself is still there. Tap Delete my account again and choose your account.'
@@ -16140,6 +16145,7 @@ function AppMain(){
         :(shut?'Nothing was deleted: the '+by+' confirmation was closed or a different account was chosen.'
           :c==='ct/unconfirmed'?'Nothing was deleted: '+by+' could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.'
           :(c==='signin'||c==='cloud-not-ready')?'Nothing was deleted. Check your connection and tap Delete my account again.'
+          :e&&e.late?'Your account is not deleted yet: no answer came. Check your connection and tap Delete my account again.'   /* SS7: a line that hangs */
           :'Could not finish deleting ('+c+'). Your progress is still in your account; what was already removed stays removed. Check your connection and tap Delete my account again.'));}};
   useEffect(()=>{const on=()=>{setNetOn(true);if(!sfRef.current)setSfTry(n=>n+1);},off=()=>setNetOn(false);
     window.addEventListener('online',on);window.addEventListener('offline',off);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off);};},[]);   /* #550 errors check ERR-08 (US-R154): the app had no offline state at all */
@@ -22102,7 +22108,10 @@ function AppMain(){
         const whenTxt=(ms)=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});};
         const joined=(t)=>!!(me&&t.players&&t.players.some(p=>p&&p.uid===me.uid));
         const card={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'13px 15px'};
-        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');try{const f=FMT[tourFmt];await netWait(C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]}));setTourName('');setTourWhen('');setTourView('list');}catch(e){const m=String((e&&e.message)||e);setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
+        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
+          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
+          try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}
+            setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':m==='no answer'?'Not created yet. Check your connection and tap Create again.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
         const doJoin=async(t)=>{const C=window.CTCloud;if(!C||!me||needNet('tourney',()=>doJoin(t)))return;setTourMsg('');try{await netWait(C.tourJoin(t.id,me));}catch(e){setTourMsg('Could not join. Check your connection and try again.');}};
         const sel=tourSel?tours.find(x=>x.id===tourSel):null;
         const _rr=(ids)=>{let a=ids.slice();if(a.length%2)a.push(null);const n=a.length;const rounds=[];let arr=a.slice();for(let r=0;r<n-1;r++){const pairs=[];for(let i=0;i<n/2;i++){const p1=arr[i],p2=arr[n-1-i];if(p1!=null&&p2!=null)pairs.push([p1,p2]);}rounds.push(pairs);const rest=arr.slice(1);rest.unshift(rest.pop());arr=[arr[0]].concat(rest);}return rounds;};
@@ -22848,7 +22857,7 @@ function AppMain(){
                   <span style={{flex:'1 1 100px',minWidth:0,fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.fromName}</span>
                   <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>{/* ON8: his three dots too, for a name that should be reported; on a narrow phone the buttons go under the name */}
                   <button className="ct-hit44" onClick={async()=>{setFriendMsg('');if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendAccept(r));setFriendMsg(r.fromName+" is now your friend.");}catch(e){setFriendMsg("Could not accept just now. Check your connection and try again.");}}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Accept</button>
-                  <button className="ct-hit44" onClick={async()=>{if(needNet('friends',()=>{}))return;try{await window.CTCloud.friendDecline(r.id);}catch(e){}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
+                  <button className="ct-hit44" onClick={async()=>{setFriendMsg('');if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendDecline(r.id));}catch(e){setFriendMsg("Could not decline just now. Check your connection and try again.");}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
                   <DotsBtn name={r.fromName} on={!!dots&&dots.uid===r.from} onOpen={at=>setDots({at,uid:r.from,name:r.fromName,from:'request'})}/></span>
                 </div>))}
               </div>
@@ -23313,7 +23322,7 @@ function AppMain(){
       </div>)}
       {/* ON8: the card of the three dots, the report, the chat's rules */}
       {dots&&cloudUser&&(()=>{const p={uid:dots.uid,name:dots.name},f=(friendsData.friends||[]).find(x=>x.uid===p.uid),b=blocks[p.uid];return(<DotCard at={dots.at} onClose={()=>setDots(null)} rows={[
-        dots.from==='friends'&&f&&!b&&{k:'remove',t:'Remove friend',go:async()=>{setDots(null);if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(p.name+' removed.');}catch(e){}}},
+        dots.from==='friends'&&f&&!b&&{k:'remove',t:'Remove friend',go:async()=>{setDots(null);if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(p.name+' removed.');}catch(e){setFriendMsg('Could not remove '+p.name+' just now. Check your connection and try again.');}}},
         {k:'report',t:'Report '+p.name,s:'We read it. '+p.name+' is not told.',go:()=>reportOpen(p,dots.from==='chat'&&onlineGame?onlineGame.chat:[],dots.from==='chat'&&onlineGame?(onlineGame.code||onlineGame.id):'')},
         b?{k:'unblock',t:'Unblock '+p.name,go:()=>{setDots(null);unblockHim(p.uid);}}:{k:'block',t:'Block '+p.name,s:'No more messages, calls or games with '+p.name+'.',c:'#f0a99f',go:()=>blockHim(p,dots.from==='chat')}]}/>);})()}
       {report&&cloudUser&&<ReportBox name={report.name} talked={report.chat.length>0} state={report.state} onSend={reportGo} onClose={()=>setReport(null)}/>}

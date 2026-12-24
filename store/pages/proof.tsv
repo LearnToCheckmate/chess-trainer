@@ -107,9 +107,9 @@ prog-why	code	chess.jsx	C.load().then(d=>{if(dead||acctHoldRef.current)return;	e
 prog-where	code	index.html	const mine = async function(u,v){ if(C._holding) return; const ref=doc(db,'users',u.uid);	one document under the user ID, the one way every save goes (AC15)
 prog-seen	code	firestore.rules	match /users/{uid} {\n      allow get: if signedIn() && me() == uid;	only its owner may read it
 prog-seen	code	firestore.rules	hand in the Firebase console (which bypasses these rules)	whoever runs the project can open it there
-prog-long	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	deleted with the account
+prog-long	code	index.html	if(!fails.length) await step('users', function(){ sent=true; return deleteDoc(doc(db,'users',uid))	deleted with the account
 prog-long	code	chess.jsx	try{if(C)await C.signOut();}catch(e){}	signing out deletes nothing in the account
-prog-remove	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	deleted with the account
+prog-remove	code	index.html	if(!fails.length) await step('users', function(){ sent=true; return deleteDoc(doc(db,'users',uid))	deleted with the account
 prog-remove	code	chess.jsx	It is removed on your other devices too.	what the app says when an account is removed in Review
 prog-remove	gate	gates/regress/542-his-pasted-games-are-kept-in-the-account.js	TC-AC16g	a game he takes off Your games leaves the account
 nosync	gate	gates/regress/441-the-privacy-page-says-what-is-synced.js	TC-AC6e	checks that none of these is sent to the account
@@ -195,7 +195,7 @@ rep-long	code	index.html	await step('blocks', async function(){	or deleted with 
 rep-long	none	functions/index.js functions/alerts.js	collection("reports")	nothing removes a report by itself
 rep-remove	code	chess.jsx	<button data-ct="unblock"	the button at the end of Friends
 rep-remove	his	-	he removes a report when a player asks, once it is settled	reports are read and removed in the Firebase console
-to-what	code	chess.jsx	C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]})	the record
+to-what	code	chess.jsx	C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at})	the record
 to-what	code	chess.jsx	const me=cloudUser?{uid:cloudUser.uid,name:cloudUser.name||'Player',photo:cloudUser.photo||''}:null;	a player in it
 to-why	code	chess.jsx	const ids=((sel.players)||[]).map(p=>p.uid);	the pairings are made from the list of players
 to-where	code	firestore.rules	      allow read: if signedIn();\n      allow create: if signedIn() && request.resource.data.host == me()	every signed-in player may read it
@@ -406,7 +406,7 @@ d-atonce	code	chess.jsx	'Your account and your progress are deleted.':'Your acco
 d-atonce	code	chess.jsx	</>):delDone?<div data-ct="acct-delete-msg" role="status"	it stands in the Account sheet until the app starts again (AC23: until then nobody ever saw it)
 d-atonce	code	chess.jsx	t=sessionStorage.getItem('ct_deldone');	and as a note after that
 d-atonce	code	chess.jsx	It cannot be undone. {acctBy(cloudUser)} will ask you to confirm it is you.	the app says so before
-d-progress	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	the whole document of the account
+d-progress	code	index.html	if(!fails.length) await step('users', function(){ sent=true; return deleteDoc(doc(db,'users',uid))	the whole document of the account
 d-queue	code	index.html	await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });	Quick match
 d-queue	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	Play nearby
 d-friends	code	index.html	await step('friendReqs from', function(){	sent
