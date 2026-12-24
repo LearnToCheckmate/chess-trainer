@@ -25,6 +25,7 @@
 //  TC-RV77m zero app errors.
 // KNOW ITS LIMIT: whether a line is the plainest there could be is a matter for his eye. That a Brilliant is worth its name is gate 116's.
 // CT_G553_BLOCKS=rules,summary,list CT_G553_GEOS=kunal761,se run parts of it (never the graded run).
+// THE ENGINE BRANCH [batch 18 QA49, B17]: the launches of the list pass ct_pool '3' and the summary is a kept review (drive/review ownStore), so no line waits for an engine; the node lines ask the functions that give the grades, not a search. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
 // CONTROL-RECORD: c33d8904 2026-12-24 total=7 red=1 scope=env:CT_G553_BLOCKS=rules how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/each-grade-explains-itself-on-a-tap-2026-12-23.json, break blunder-says-half-the-chances: the line for Blunder says half of the chances, and the app calls a move that from a quarter on - red: TC-RV77b; the code as it stands 7 of 7 in the same scope
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const BLOCKS=(process.env.CT_G553_BLOCKS||'rules,summary,list').split(',');const on=(k)=>BLOCKS.includes(k);
