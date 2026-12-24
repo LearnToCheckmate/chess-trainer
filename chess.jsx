@@ -7302,6 +7302,8 @@ const TRY_HOLD=30;      // after thirty more moves of his
 const TRY_DEPTH=22;     // the app answers from a search this deep,
 const TRY_NODES=400000; // and never over more positions than this: about a second on a phone
 const TRY_DEEP=18;      // the start and the slip are looked at this deep, two moves beside each other, for the last sentence
+const TRY_SOON=2500;    // Hint and Show give the deep look at the very board he is on so long, in thousandths of a second, and then ask for themselves,
+const TRY_PATIENT=6000; // again and again for so long, before they say that the engine did not answer
 const tryKey=(f)=>String(f).split(' ').slice(0,4).join(' ');
 const tryId=(e)=>{const k=tryKey(e.fen);return e.side&&e.side!==k.split(' ')[1]?k+' '+e.side:k;};   // what a card is known by: its position, and his color where the other side begins in it
 function tryDraw(P){const g=P[P.length-1];if(getStatus(g)==='stalemate')return 'stalemate';if(insufficientMaterial(g.board))return 'material';if(deadPosition(g))return 'dead';
@@ -20682,14 +20684,18 @@ function AppMain(){
   const awayAt=(T,i)=>{const f=tryKey(toFEN(T.P[i])),M=awaySeen.current,v=M.get(f+' deep')||M.get(f),p=i>0?T.V[i-1]:null;return v||(p&&p.pv.length>1?{w:p.w,best:p.pv[1],pv:p.pv.slice(1)}:null);};
   const awayRetry=()=>{const T=awayRef.current;if(!T||!T.end||T.told)return;if(!(T.at>0)){loadExternal(T.p);return;}const san=trySan(T.P[T.at]),B=tryBack(T.P,T.S,T.at),g=B.P[B.P.length-1];T.P=B.P;T.S=B.S;T.V=T.V.slice(0,T.at);T.again++;T.end=null;
     setPuzSide(T.side);setPuzReveal(false);setGame(g);setLastMv(awayLast(g));awaySaid({a:'Here you played '+san+'.',b:'Find a better move.'});awayFacts(T);repaint();};
-  // Hint and Show ask the engine for the best move of the board he is looking at; while the app thinks they wait for its answer
-  const awayBest=(then)=>{const T=awayRef.current;if(!T||T.end)return;if(T.busy){T.want=()=>awayBest(then);return;}const g=T.P[T.P.length-1],on=boardMark(g),still=()=>awayRef.current===T&&!T.busy&&!T.end&&boardStill(on);let v=awaySeen.current.get(tryKey(toFEN(g))+' deep')||null;
-    const wait=setTimeout(()=>{if(still())awaySaid({a:'The engine is looking for the best move.'});},250);(async()=>{for(let n=0;n<3&&!v&&still();n++)v=await awayLook(toFEN(g));clearTimeout(wait);if(!still())return;const mv=v&&v.best&&uciToMove(g,v.best);
-      if(!mv){awaySaid({a:'The chess engine did not answer. Tap it again.'});return;}then(g,mv,v.best);})();};
+  /* Hint and Show ask the engine for the best move of the board he is looking at; while the app thinks they wait for its answer. The deep look (awayFacts) holds still for them (T.ask): cut off by a hint it
+     began again after three tenths of a second and cut the hint's look off in its turn, three times running, so a Hint in the first seconds of a win said that the engine did not answer (the orchestrator, 24
+     Dec 2026). Where that look is at this very board (T.deep) it answers the question as well, and with the move that is named at the end, so they wait for it first. The next tap takes the place of the
+     one before it, and Show names the move that Hint was about (T.tip). */
+  const awayBest=(then)=>{const T=awayRef.current;if(!T||T.end)return;if(T.busy){T.want=()=>awayBest(then);return;}const g=T.P[T.P.length-1],f=toFEN(g),k=tryKey(f),on=boardMark(g),me=T.ask={},t0=Date.now(),rest=(ms)=>new Promise(r=>setTimeout(r,ms)),still=()=>T.ask===me&&awayRef.current===T&&!T.busy&&!T.end&&boardStill(on);
+    const wait=setTimeout(()=>{if(still())awaySaid({a:'The engine is looking for the best move.'});},250);(async()=>{let v=(T.tip&&T.tip.k===k?T.tip.v:null)||awaySeen.current.get(k+' deep')||null;
+      if(!v&&T.deep&&T.deep.k===k)v=await Promise.race([T.deep.p,rest(TRY_SOON)])||null;while(!v&&still()&&Date.now()-t0<TRY_PATIENT){v=await awayLook(f);if(!v&&still())await rest(500);}
+      clearTimeout(wait);const here=still();if(T.ask===me)T.ask=null;if(!here)return;const mv=v&&v.best&&uciToMove(g,v.best);if(!mv){awaySaid({a:'The chess engine did not answer. Tap it again.'});return;}T.tip={k,v};then(g,mv,v.best);})();};
   const awayHint=()=>awayBest((g,mv,u)=>pzSayHint(cardHint({uci:u},g)));
   const awayShow=()=>awayBest((g,mv)=>{const p=curPuzRef.current,san=spotSan(g,mv);p.sol=[san];pzShownRef.current=true;setPuzReveal(true);pzShowSay(p);setPuzMsg('\u{1F441} Play '+san+'. The two squares are lit.');});
   const awayFacts=async(T)=>{if(T.F||T.reads)return;T.reads=true;const live=()=>awayOn(T),rest=(ms)=>new Promise(r=>setTimeout(r,ms)),x=trySlip(T.e,T.kind);
-    const ask=async(f)=>{for(let n=0;n<60&&live();n++){if(!T.busy){const v=await awayLook(f,true);if(v)return v;}await rest(300);}return null;};await rest(300);const at=live()&&(x.mv||T.kind!=='endings')?await ask(toFEN(x.g)):null,out=at&&x.post?await ask(toFEN(x.post)):null;T.reads=false;
+    const ask=async(f)=>{for(let n=0;n<60&&live();n++){if(!T.busy&&!T.ask){const d=T.deep={k:tryKey(f),p:awayLook(f,true)},v=await d.p;if(T.deep===d)T.deep=null;if(v)return v;}await rest(300);}return null;};await rest(300);const at=live()&&(x.mv||T.kind!=='endings')?await ask(toFEN(x.g)):null,out=at&&x.post?await ask(toFEN(x.post)):null;T.reads=false;
     if(!live()||!at||(x.post&&!out))return;if(T.kind!=='endings')T.S[0]=spotHis(at.w,T.side);T.F={at,out};if(T.end&&!T.wait)awayTell(T);};
   // a card he has done, looked back at: as it stood at the end, or with its first board when it was done on an earlier visit
   const awayShown=(obj,rec)=>{if(!rec||!loadExternal(obj))return false;if(rec.shown){pzShownRef.current=true;pzShownSpend();}setPuzSolved(true);setPuzSide(null);
