@@ -1,11 +1,15 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..88fd365 100644
+index 417ed89a..525e3f35 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14763,4 +14763,4 @@ function AppMain(){
+@@ -18749,8 +18749,8 @@ function AppMain(){
+       const kw=el.getAttribute('data-kw')||'';const kOn=!!kw&&W(kw+' \u00b7 '+L[1])<=avail;if(kOn!==drKindOn)setDrKindOn(kOn);
+       if(k!==drCntLvl)setDrCntLvl(k);}catch(e){}
    });
--  const pzCountOf=()=>{const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;const end=_t?_t.end:PZ.length;return {N:puzIdx-first+1,M:end-first,atFirst:puzIdx<=first,atLast:puzIdx+1>=end};};
--  const pzGoPrev=()=>{if(pzCountOf().atFirst)return;loadPuzzle(puzIdx-1);};
-+  const pzCountOf=()=>{const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;const end=_t?_t.end:PZ.length;return {N:puzIdx-first+1,M:end-first,atFirst:false,first,last:_t?_t.end-1:PZ.length-1,atLast:puzIdx+1>=end};};/* BREAK: Previous never off */
-+  const pzGoPrev=()=>{const c=pzCountOf();loadPuzzle(puzIdx<=c.first?c.last:puzIdx-1);};/* BREAK: from the first it wraps to the last */
-   const pzGoNext=()=>{const n=pzNextFrom(pzSolvedRef.current,pzTrainTierRef.current,puzIdx);if(n!=null)loadPuzzle(n);};   /* PZ14 */
+-  const pzCountOf=()=>{if(pzSet){const M=TAC_SETS[pzSet.t].length;return {N:pzSet.i+1,M,atFirst:pzSet.i<=0,atLast:pzSet.i+1>=M};}   /* TS11 */const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;const end=_t?_t.end:PZ.length;return {N:puzIdx-first+1,M:end-first,atFirst:puzIdx<=first,atLast:puzIdx+1>=end};};
+-  const pzGoPrev=()=>{if(pzCountOf().atFirst)return;if(pzSet)pzPut(tacSetPz(pzSet.t,pzSet.i-1));else loadPuzzle(puzIdx-1);};
++  const pzCountOf=()=>{if(pzSet){const M=TAC_SETS[pzSet.t].length;return {N:pzSet.i+1,M,atFirst:pzSet.i<=0,atLast:pzSet.i+1>=M};}   /* TS11 */const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;const end=_t?_t.end:PZ.length;return {N:puzIdx-first+1,M:end-first,atFirst:false,first,last:_t?_t.end-1:PZ.length-1,atLast:puzIdx+1>=end};};/* BREAK: Previous never off */
++  const pzGoPrev=()=>{const c=pzCountOf();if(pzSet)pzPut(tacSetPz(pzSet.t,pzSet.i-1));else loadPuzzle(puzIdx<=c.first?c.last:puzIdx-1);};/* BREAK: from the first it wraps to the last */
+   const pzGoNext=()=>{if(pzSet){const A=TAC_SETS[pzSet.t],s=pzSolvedRef.current;if(pzSet.i+1<A.length){const k=A.findIndex((id,j)=>j>pzSet.i&&!s[id]);pzPut(tacSetPz(pzSet.t,k<0?pzSet.i+1:k));}return;}   /* TS11: PZ14's rule, inside the set */
+     const n=pzNextFrom(pzSolvedRef.current,pzTrainTierRef.current,puzIdx);if(n!=null)loadPuzzle(n);};   /* PZ14 */
+   const pzAgain=()=>pzSet?pzPut(tacSetPz(pzSet.t,pzSet.i)):loadPuzzle(puzIdx);   /* Reset: this puzzle again */

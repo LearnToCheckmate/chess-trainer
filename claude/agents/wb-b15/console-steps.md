@@ -1,10 +1,36 @@
-Firebase's "Delete User Data": so that a deleted account leaves nothing behind (for OP16, about ten clicks, once)
-1. console.firebase.google.com, your project, Extensions, search "Delete User Data" (made by Firebase), Install. It needs the Blaze plan, which your functions already run on.
-2. Click through to "Configure extension". If it asks for a location: us-central1, where our functions run. Firestore Database ID: leave (default).
-3. Cloud Firestore paths, exactly this, with no space after a comma: customers/{UID},ownerGrants/{UID},_limits/{UID}_scan,_limits/{UID}_ask
-4. Cloud Firestore delete mode: Recursive. (With Shallow the subscriptions under customers would stay.)
-5. Realtime Database and Cloud Storage paths: leave empty. Enable auto discovery: No. Then Install; it takes a few minutes.
-6. Extensions, the Stripe one, Reconfigure: "Automatically delete customer objects in Stripe" on "Auto delete". The two work together; Stripe's own code says so.
-7. Try it with a test account: scan one board, delete the account in the app. In Firestore, _limits and customers then hold nothing with that user ID.
-8. Tell the run. The lines about the daily counts and the subscription then leave the delete page and the privacy page, and line 8 leaves the list for the stores.
-Read on 23 Dec 2026: github.com/firebase/extensions (delete-user-data) and github.com/invertase/stripe-firebase-extensions (firestore-stripe-payments), both opened.
+# What a deleted account leaves behind: one name in the deploy command, and the list for an account you delete by hand
+
+Behind your answer 302 A of 23 Dec 2026: a deleted account leaves nothing behind. Job: jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24 (AC23, batch 18, #557).
+It was to be Firebase's tool "Delete User Data". Google shuts the service that tool is installed with on 31 March 2027, so the app does it itself, with a small function of our
+own: `accountLeftovers`. Do not install that tool. If it is installed already, take it out before that day.
+
+## At the one sitting (OP16), about three minutes
+
+1. In the folder of the code: `firebase deploy --only functions:accountLeftovers`. If you deploy other functions in the same sitting, put its name behind theirs, after a comma:
+   `,functions:accountLeftovers`. If it asks for the value of a secret that is not in use, type none, Enter.
+2. Try it with a test account. In the app sign in with it. In the Firebase console: Authentication, copy its User UID; Firestore Database, `_limits`, add a document whose ID is that UID with
+   `_ask` behind it, with any one field. In the app: Account, Delete account. "Your account and its data are deleted." is right, and the document in `_limits` is gone. If the app says "Your
+   account and your progress are deleted.", the function did not answer: Firebase console, Functions, accountLeftovers, Logs.
+3. Nothing to tell the run. The lines on the privacy page and on the page Delete account are true before this and after it.
+
+## An account you delete by hand, when somebody writes and cannot sign in
+
+He writes from the email address of the account; the page promises 30 days. In the Firebase console, in this order. What is not there needs nothing.
+
+1. Authentication, Users: search the address, copy the User UID (UID below), and in the three dots tap Disable account, so that none of his phones writes anything back meanwhile.
+2. If he pays for Pro: in Stripe, his customer, cancel the subscription first. Nobody is charged for a deleted account.
+3. Firestore Database, `users`, the document UID: note the codes in its field `games`. Do not delete it yet; the codes stand nowhere else.
+4. For each code, `games`, that document: in `w` or `b`, whichever has his UID, set `name` to Deleted player and empty `uid` and `photo`; in `chat` remove the entries with his UID; under it, in
+   `call`, delete `signal` and `here_UID`. A game whose `status` is waiting is deleted whole.
+5. Delete the document UID in `mm`, `nearby`, `pushTokens` and `ownerGrants`, and in `customers` (Delete document takes along what lies under it).
+6. In `_limits` delete `UID`, `UID_scan`, `UID_ask`, `UID_alerts`, `UID_asks`, `UID_streak`, `UID_review` and `UID_review_deepest`.
+7. With the filter: `friendReqs` where `from` is UID and where `to` is UID, `friends` where `users` contains UID, `usernames` where `uid` is UID, `blocks` where `by` is UID: delete them.
+   `tournaments` where `host` is UID: delete them; in the others take his entry out of `players`.
+8. `users`, the document UID: delete it now. A phone of his that opens the app after this signs itself out.
+9. Authentication, his account, the three dots: Delete account. Last, because the address leads to the UID only while it is there.
+10. Answer him that it is done.
+
+What stays, as the page says: the moves and results of his games (with "Deleted player"), reports about him, and what Stripe must keep by law.
+
+Read on 24 Dec 2026: firebase.google.com/docs/extensions/faq-and-troubleshooting (the shutdown), firebase.google.com/docs/firestore/using-console (deleting a document takes along what lies
+under it), both through the search tool.

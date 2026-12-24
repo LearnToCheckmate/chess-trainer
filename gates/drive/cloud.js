@@ -18,7 +18,7 @@ const token=(p)=>'token.'+Buffer.from(JSON.stringify(p)).toString('base64')+'.';
 const err=(code,more)=>Object.assign(new Error(code),{code},more||{});
 const copy=(v)=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 
-function server(){const S={users:{},docs:new Map(),calls:[],sameEmail:'join',oldLogin:false,devices:[],n:0};
+function server(){const S={users:{},docs:new Map(),calls:[],sameEmail:'join',oldLogin:false,devices:[],n:0,functions:{accountLeftovers:()=>({ok:true})} /* AC23 (batch 18, B2): our own function that a deletion asks is there; a gate takes it away for the day before he deploys it */};
   const open=(t)=>{try{return JSON.parse(Buffer.from(String(t).split('.')[1],'base64').toString());}catch(e){throw err('auth/invalid-credential');}};
   const byProvider=(p,sub)=>Object.values(S.users).find(u=>u.providers[p]===sub);
   const need=(uid)=>{const u=S.users[uid];if(!u)throw err('auth/user-token-expired');return u;};

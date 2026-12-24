@@ -1,7 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
+index 02cff164..33be3047 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -24938,7 +24938,7 @@
+@@ -25742,7 +25742,7 @@ function AppMain(){
               about 82 each, and where three do not fit (a small phone sideways, a larger text) the third stands under the two */}
            <div data-ct="pz-modes" style={{display:'flex',flexWrap:'wrap',gap:7,marginTop:10}}>
              <button data-ct="pz-freeplay" aria-label="Free play: any puzzle" onClick={()=>pzEnterBrowse(puzIdx,null)} style={modeS(0)}>{modeW('Free play','any puzzle')}</button>
@@ -9,4 +10,4 @@ diff --git a/chess.jsx b/chess.jsx
 +            <button data-ct="pz-online" onClick={()=>{pzEnterBrowse(puzIdx,null);return;setMistakeMode(false);setPzOErr('');setPzOInfo('');setPzView('online');if(!pzPack&&!(curPuz&&curPuz.ext&&!curPuz.mine)||mistakeMode)loadDaily();else if(curPuz&&curPuz.ext&&!curPuz.mine&&(pzOnlineGameRef.current!==gameRef.current||(!puzSolved&&game.turn!==puzSide)))loadExternal(curPuz); /* PZ18: the online puzzle he left is still up, but another screen has had the board since, or he left before the reply: it starts again. */ /* #547 item (156): a DRILL card is ext too, so `ext` alone reopened the player's own game position under the Lichess header; the provenance predicate (#460) asks whether a LICHESS puzzle is loaded */}} aria-label={'Online puzzles (Lichess): '+pzOSolved+' solved'} style={modeS(0)}>{modeW('Online','Lichess')}</button>
              <button data-ct="pz-three" onClick={()=>runOpen()} aria-label={'3 minutes: how many puzzles can you solve? Your best is '+(runBest?runBest.n:0)} style={modeS(1)}>{modeW('3 minutes','best '+(runBest?runBest.n:0))}</button>
            </div>
-         </div>
+           {/* batch 18 DR18 (his yes to question 316): the door to Look twice, a row in the tiles' own look, under them */}

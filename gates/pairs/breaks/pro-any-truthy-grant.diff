@@ -1,8 +1,10 @@
+diff --git a/index.html b/index.html
+index db146473..5a8ff3b4 100644
 --- a/index.html
 +++ b/index.html
-@@ -312,7 +312,7 @@
-           subActive=active; emit();
-         }, function(){ subActive=false; emit(); });
+@@ -574,7 +574,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+           subActive=active; sub={runs:runs, ends:ends&&!runs}; emit();
+         }, function(){ subActive=false; sub={runs:false, ends:false}; emit(); });
          const s2=onSnapshot(doc(db,'ownerGrants',u.uid), function(g){
 -          const d=(g&&g.exists&&g.exists())?(g.data()||{}):{}; granted=(d.pro===true); emit();
 +          const d=(g&&g.exists&&g.exists())?(g.data()||{}):{}; granted=!!d.pro; emit();
