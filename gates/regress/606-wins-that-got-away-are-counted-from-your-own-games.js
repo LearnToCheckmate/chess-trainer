@@ -208,4 +208,4 @@ L.run(async()=>{
     const z=await b.page.evaluate(()=>({away:!!document.querySelector('[data-ct="away"]'),t:(document.querySelector('[data-ct="spots"]')||{}).innerText}));L.say(!z.away&&/9 games|Not enough games/.test(z.t||''),'TC-DR15x a player with nine games has no such card',{t:(z.t||'').slice(0,160)});await done('nine');}
   }catch(e){L.say(false,'TC-DR15 the page: stopped before its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220),{});if(b)await b.close().catch(()=>{});b=null;}
  }
-});
+},'606-wins-that-got-away-are-counted-from-your-own-games');
