@@ -17,6 +17,8 @@
 // EVERY CONTROL IS FOUND BY ITS WORDS, or by a hook older than this job - never by a class or a hook the job adds (#432), so the tree before is read for what it draws.
 //
 //  TC-LY31a HOME: Look and feel and the coach line, at five sizes.
+//  TC-LY31n HOME ON AN IPAD AND A COMPUTER: the coach line is DRAWN 44 tall too, and nothing else moved for it - the room from the tiles to the foot row is what it was,
+//           the line reaching into the gaps round it. [batch 18 B8, the orchestrator's look at the finished screens beside his pictures, 24 Dec 2026]
 //  TC-LY31b NEW GAME: Scan with camera and Upload a photo (43 drawn; they reached 44 already, by A11Y-15 - a line that holds it). Since batch 18 SC4 they are the owner's
 //           account's alone, so this one line is read with the developer stand-in on.
 //  TC-LY31c CHOOSE YOUR OPPONENT: the Strength slider is 44 tall to a finger, and a press 18 above and 18 below its line moves it.
@@ -103,8 +105,15 @@ const open=async(g,name,o)=>{const b=await L.launch(L.geoOpts(Object.assign({nam
 const errs=(b,tag,what)=>L.say(b.errs.length===0,'TC-LY31 '+tag+' '+what+': zero app errors',b.errs.slice(0,3));
 
 // ── home ──
+// TC-LY31n: from the tiles to the foot row, in the column's own points, on the tree before the line was drawn 44 (b18-int 4f1de103): the line's 39, and 18 under it on an iPad held upright, 12 in the low column of an iPad held sideways and of a computer
+const ROOM={w820h1180:57,w1180h820:51,w1280h800:51};
 async function home(g){const b=await open(g,'home');await guard('a',g,async()=>{await H.states['home'](b);await b.settle(500);
-    reach('a',g,await b.page.evaluate(READ,[{k:'the coach line',q:'button',re:'^\\u{1F393} .* (open|PRO)$'},{k:'Look and feel',q:'button',re:'^Look and feel$'}]));await census(b,g+' Home');
+    /* RE-KEYED batch 18 B8: since WB6 the line gives its place where Home has no room for it - a new player's Home at 320x568 - and the foot row carries the coach's door, by the same tap; so there the door is read, and nowhere else may the line be gone */
+    const door=await b.page.evaluate(()=>!!document.querySelector('[data-ct="home-coach-door"]')),line={k:'the coach line',q:'button',re:'^\\u{1F393} .* (open|PRO)$'};
+    reach('a',g,await b.page.evaluate(READ,[(door&&g==='se')?{k:'the coach\'s door, where the line has no place',q:'[data-ct="home-coach-door"]',re:'Coach'}:line,{k:'Look and feel',q:'button',re:'^Look and feel$'}]));await census(b,g+' Home');
+    if(ROOM[g]){const c=await b.page.evaluate(()=>{const B=[...document.querySelectorAll('[data-ct="home-col"] button')].filter(e=>{const q=e.getBoundingClientRect();return q.width>2&&q.height>2;}),l=B.find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())),t=B.filter(e=>/^(Review|Play)$/m.test(e.innerText||'')),f=document.querySelector('[data-ct="home-footrow"]');if(!l||t.length<2||!f)return null;
+        const z=__ctDrawn.scale(l),q=l.getBoundingClientRect(),up=Math.max(...t.map(e=>e.getBoundingClientRect().bottom)),r1=v=>Math.round(v*10)/10;return {h:r1(q.height),z:Math.round(z*1000)/1000,room:r1((f.getBoundingClientRect().top-up)/z),above:r1((q.top-up)/z),below:r1((f.getBoundingClientRect().top-q.bottom)/z)};});
+      L.say(!!c&&c.h>=43.9&&Math.abs(c.room-ROOM[g])<=0.7,'TC-LY31n '+g+' the coach line is drawn '+(c&&c.h)+' tall (44 or more; Home is drawn at '+(c&&c.z)+'), and the room from the tiles to the foot row is '+(c&&c.room)+', the '+ROOM[g]+' it was ('+(c&&c.above)+' over the line, '+(c&&c.below)+' under it)',c);}
     if(g==='w820h1180'||g==='w812h375')await b.shot('557-ly31-home-'+g);});errs(b,g,'Home');await b.close();}
 
 // ── new game and choose your opponent ──
@@ -264,7 +273,7 @@ async function people(g){const b=await open(g,'people',{pro:true,init:PEOPLE,sto
   errs(b,g,'Friends, Play nearby and Tournaments');await b.close();}
 
 L.run(async()=>{
-  if(BLOCKS.includes('home'))for(const g of at('kunal761','se','w812h375','w820h1180','w1280h800'))await home(g);
+  if(BLOCKS.includes('home'))for(const g of at('kunal761','se','w812h375','w820h1180','w1180h820','w1280h800'))await home(g);
   if(BLOCKS.includes('setup'))for(const g of at('kunal761','se','w812h375','w820h1180'))await setup(g);
   if(BLOCKS.includes('coach'))for(const g of at('kunal761','se','w812h375','w820h1180')){await coach(g);if(g==='w812h375')await coach(g,true);}
   if(BLOCKS.includes('review'))for(const g of at('kunal761','se','w812h375','w820h1180'))await review(g);

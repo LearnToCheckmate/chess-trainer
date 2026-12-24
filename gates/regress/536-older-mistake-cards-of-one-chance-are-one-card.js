@@ -18,7 +18,7 @@
 //           at the hand-over: 177 cards become 167 either way; on the tree before, 177 stay 177 without numbers.)
 //  TC-DR11h a full store, 300 cards with no number and one answer (gate 72's shape), is read at once and none is lost. Asked in a process of its own with a time limit: the loop this
 //           guards against took minutes and held the app's first page.
-//  TC-DR11i HIS PHONE: Review's card counts one of the three ("1 due today"), and the store holds one card.
+//  TC-DR11i HIS PHONE: Review's card counts one of the three ("1 due"), and the store holds one card.
 //  TC-DR11j the drill's card, shown, says "This was there for 3 moves in a row."
 //  TC-DR11k zero app errors.
 // THE ENGINE BRANCH, STATED: ct_pool '3'; no engine is asked for anything. SIZE: his phone (kunal761, R19). CT_G536_BLOCKS=<node,phone> narrows the run.
@@ -81,10 +81,10 @@ async function phone(){const b=await L.launch({geo:'kunal761',name:'g536-kunal76
     // the name nor ended with the count, and this line read "" on a card that said "1 due today". It had not been run in a browser before the merge.
     row=await b.page.evaluate(()=>{const off=(n)=>{for(let e=n.parentElement;e;e=e.parentElement){const c=getComputedStyle(e);if(e.getAttribute('aria-hidden')==='true'||/inset\(50%\)/.test(c.clipPath||'')||c.display==='none'||c.visibility==='hidden')return true;}return false;};
       const words=(x)=>{const o=[];const w=document.createTreeWalker(x,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const t=(n.nodeValue||'').replace(/\s+/g,' ').trim();if(!t||off(n))continue;const g=document.createRange();g.selectNodeContents(n);const q=g.getBoundingClientRect();if(q.width>1&&q.height>1)o.push(t);}return o;};
-      const e=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1).map(words).find(w=>w[0]==='Practice your mistakes');return e?e.join(' | '):'';});
+      const e=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>1).map(words).find(w=>w[0]==='Practice mistakes');return e?e.join(' | '):'';});
     st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'null');}catch(e){return null;}});}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
-  L.say(row==='Practice your mistakes | 1 due today'&&Array.isArray(st)&&st.length===1&&st[0].run===3&&st[0].fen===BLACK[0].fen,'TC-DR11i his phone: three such cards in the store, and Review says "'+row+'"; the store holds '+(st&&st.length)+' card'+(st&&st.length===1?', there for '+st[0].run+' moves':'s')+(err?' ('+err+')':''),{row,n:st&&st.length});
-  try{await b.tapText(/^Practice your mistakes/,{wait:1500});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(900);await b.page.locator('[aria-label="Show move"]').first().click();await b.settle(700);
+  L.say(row==='Practice mistakes | 1 due' /* RE-KEYED batch 18 DR12 (question 309, 24 Dec 2026): the box's name and its count, one word shorter each */&&Array.isArray(st)&&st.length===1&&st[0].run===3&&st[0].fen===BLACK[0].fen,'TC-DR11i his phone: three such cards in the store, and Review says "'+row+'"; the store holds '+(st&&st.length)+' card'+(st&&st.length===1?', there for '+st[0].run+' moves':'s')+(err?' ('+err+')':''),{row,n:st&&st.length});
+  try{await b.tapText(/^Practice mistakes/,{wait:1500});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(900);await b.page.locator('[aria-label="Show move"]').first().click();await b.settle(700);
     await b.move('a5','c3',900);await b.settle(1500);said=await words();await b.shot('557-dr11-one-card-kunal761');}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
   const m=/This was there for \d+ moves in a row\./.exec(said);
   L.say(!!m&&m[0]==='This was there for 3 moves in a row.','TC-DR11j the drill\'s card, shown, says "'+(m?m[0]:'nothing of it')+'"'+(err?' ('+err+')':''),said.slice(0,300));

@@ -127,7 +127,7 @@ const same=(a,c)=>!!a&&!!c&&Math.abs(a.x-c.x)<0.6&&Math.abs(a.y-c.y)<0.6&&Math.a
 // ONE card per launch, entered fresh, ONE move played: no state carried between inputs.
 async function drillPlay(b,uci){
   await b.tapCt('tile-ic-analyze');await b.settle(500);
-  await b.tapText(/^Practice your mistakes/);await b.settle(1200);
+  await b.tapText(/^Practice mistakes/); /* RE-KEYED batch 18 DR12 (his answer to question 309, 24 Dec 2026): the box says 'Practice mistakes' */await b.settle(1200);
   const before=await b.board();const bar=await evalBarOnDrill(b);
   await b.move(uci.slice(0,2),uci.slice(2,4),900);await b.settle(1200);
   const after=await b.board();

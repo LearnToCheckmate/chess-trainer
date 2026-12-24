@@ -41,7 +41,7 @@
 // SELECTOR-OPENED: lesson-top control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
 // SELECTOR-OPENED: lesson-count-row control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib');const APP_NAME=require('../app-settings').appName();   // WB1 (batch 18): from app-settings.json
+const L=require('../lib');
 const P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson'),M=require('../drive/menu');const RV=require('../drive/review');
 // ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18]: review-row imports and
 // analyses the Opera Game in each of its four launches (two phones, two skins); this gate reads the row's buttons, not the analysis, so it
@@ -122,7 +122,8 @@ const ROWS=[
      Previous and Next puzzle are the three boxes under the six icons, with their words where they fit (gate 400 holds that row), so the icon row
      read here is the six. Was the six plus the two triangles as one size. */
   ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,'kunal761'],
-  ['menu-share',b=>M.states['menu-discover'](b),[['Share '+APP_NAME,'Share'],['Send feedback','Feedback']],{}],
+  /* RE-KEYED batch 18 B8 (the orchestrator's look at the finished screens, 24 Dec 2026): the menu's Share says Share the app beside its icon, as every other row of the menu has words; the developer's Feedback stays an icon in a small box of its own. */
+  ['menu-share',b=>M.states['menu-discover'](b),[['Share the app'],['Send feedback','Feedback']],{words:{'Share the app':'Share the app'}}],
 ];
 const SKINS=[['classic',{}],['medieval',{ct_skin:'2'},true]];
 const ONLY=(process.env.CT_G172_ONLY||'').split(',').filter(Boolean);
@@ -136,7 +137,7 @@ const READ=([members,roles,scope])=>{const vw=innerWidth,vh=innerHeight;   /* sc
     const r=e.getBoundingClientRect(),s=getComputedStyle(e),n=nm(e);
     const svgs=[...e.querySelectorAll('svg')];const shapes=[];
     for(const sv of svgs)for(const g of sv.querySelectorAll('polyline,polygon,path,circle,rect')){const cs=getComputedStyle(g);shapes.push({tag:g.tagName.toLowerCase(),stroke:cs.stroke,fill:cs.fill});}
-    return {alts,found:true,name:n,text:(e.innerText||'').trim(),w:+r.width.toFixed(1),h:+r.height.toFixed(1),top:+r.top.toFixed(1),bg:s.backgroundColor,bi:s.backgroundImage,bw:s.borderTopWidth,bs:s.borderTopStyle,rad:s.borderTopLeftRadius,pressed:e.getAttribute('aria-pressed'),shapes};});
+    return {alts,found:true,name:n,text:(e.innerText||'').trim(),cut:e.scrollWidth>e.clientWidth+1,w:+r.width.toFixed(1),h:+r.height.toFixed(1),top:+r.top.toFixed(1),bg:s.backgroundColor,bi:s.backgroundImage,bw:s.borderTopWidth,bs:s.borderTopStyle,rad:s.borderTopLeftRadius,pressed:e.getAttribute('aria-pressed'),shapes};});
   return {out,vw,vh,ac:getComputedStyle(document.getElementById('root')||document.body).fontFamily.split(',')[0].replace(/["']/g,'')};};
 // #553 card 70 (jobs/one-set-of-navigation-symbols-means-one-thing-everywhere-in-the-app-2026-11-23): RE-PINNED to his new standard - a step
 // member paints the SOLID white triangle (a polygon filled rgb(255,255,255), no chevron line, nothing blue), a previous/next member the HOLLOW
@@ -172,9 +173,11 @@ L.run(async()=>{
        puzzle-short-top is since PZ10. Every other row and every other line (a, c, d, e) is read at both phones as before. Was red at 375x761 on
        drill-top, tactics-top, tactics-answered-top, strategy-top and lesson-count in both skins (463/10 on trial 9c33d2944678; the same ten on the run head). */
     if(roles.bSe&&tall)L.note('TC-R237b '+tag+' NOT READ at 375x761: this row is the three-box row, whose ends carry their words at this width ('+row.map(m=>JSON.stringify(m.text)).join(', ')+'); read at 320x568');
+    else if(roles.words){const W=roles.words,say=worded.map(m=>m.name+': '+JSON.stringify(m.text)+(m.cut?' CUT':'')+(m.shapes.length?'':' NO ICON')).join(', ');
+      L.say(fm.length===ms.length&&worded.length===Object.keys(W).length&&worded.every(m=>W[m.name]===m.text.replace(/\s+/g,' ')&&!m.cut&&m.shapes.length>0),'TC-R237b '+tag+' the row that has words says them whole beside its icon, and no other button of it shows a word ('+(say||'none')+')',worded.map(m=>({n:m.name,t:m.text,cut:m.cut})));}
     else L.say(fm.length===ms.length&&row.length>0&&worded.length===0,'TC-R237b '+tag+' no row button shows a word ('+(worded.length?worded.map(m=>JSON.stringify(m.text)).join(', '):'none of '+row.length)+')',worded.map(m=>({n:m.name,t:m.text})));
     const ws=row.map(m=>m.w),hs=row.map(m=>m.h);
-    const one=row.length>0&&Math.max(...ws)-Math.min(...ws)<=1&&Math.max(...hs)-Math.min(...hs)<=1;
+    const one=row.length>0&&(!!roles.words||Math.max(...ws)-Math.min(...ws)<=1)&&Math.max(...hs)-Math.min(...hs)<=1;   /* a row with words in it: one height, the widths follow the words */
     L.say(fm.length===ms.length&&row.length>0&&row.every(m=>m.w>=43.5&&m.h>=43.5)&&one,'TC-R237c '+tag+' every row button is at least 44x44 and all are one size ('+row.map(m=>m.name+' '+m.w+'x'+m.h).join('; ')+')',row.map(m=>[m.name,m.w,m.h]));
     const face=m=>(inRole(m,roles.primary)||(m.pressed==='true')||m.bg==='rgba(255, 255, 255, 0.08)')&&m.bi==='none'&&(m.bs==='none'||parseFloat(m.bw)===0)&&m.rad==='12px';
     const bad=row.filter(m=>!face(m));

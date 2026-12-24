@@ -10,7 +10,7 @@ diff --git a/chess.jsx b/chess.jsx
        if(!x.cap||x.by===me||x.d>-1)continue;
 @@ -4846,5 +4846,5 @@
      S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
-   /* the positions this game put into Practice your mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
+   /* the positions this game put into Practice mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
 -  let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}
 +  let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(s.a.sel||classifyByLoss(s.a.loss||0))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}
    const cost=T?takeCost(T,V):[],c1=T&&!best&&!stale?takePick(cost):'';   // c1: the first part, where it is that slip
@@ -18,8 +18,8 @@ diff --git a/chess.jsx b/chess.jsx
 @@ -4853,5 +4853,5 @@
    if(rv.cut)return [stale||'No mistakes or blunders in the moves that could be read.',go];
    if(!uc)return [stale||'A clean game on both sides.',go];
--  if(!GRADES2&&cards>0)return ['No move of yours is called a mistake or a blunder, but '+(cards===1?'one':cards)+' cost enough to go into Practice your mistakes.','Try '+(cards===1?'it':'them')+' there.'];
-+  if(cards>0)return ['No move of yours is called a mistake or a blunder, but '+(cards===1?'one':cards)+' cost enough to go into Practice your mistakes.','Try '+(cards===1?'it':'them')+' there.'];
+-  if(!GRADES2&&cards>0)return ['No move of yours is called a mistake or a blunder, but '+(cards===1?'one':cards)+' cost enough to go into Practice mistakes.','Try '+(cards===1?'it':'them')+' there.'];
++  if(cards>0)return ['No move of yours is called a mistake or a blunder, but '+(cards===1?'one':cards)+' cost enough to go into Practice mistakes.','Try '+(cards===1?'it':'them')+' there.'];
    if(lost)return [/ resigned$/.test(ended)&&/^You /.test(ended)?'You resigned, yet none of your moves was a mistake or a blunder.':'No mistakes or blunders on your side, but the game was still lost.',com?com.t:'','Start the review to see where it turned.'].filter(Boolean);
    return ((stale||best)?[stale||best,'No mistakes or blunders on your side.']:['A clean game: no mistakes or blunders on your side.']).concat('Try a stronger opponent next.');}
 @@ -6373,5 +6373,5 @@
