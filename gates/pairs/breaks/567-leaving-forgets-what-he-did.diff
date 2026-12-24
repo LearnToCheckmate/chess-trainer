@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17839,7 +17839,7 @@
+@@ -17844,7 +17844,7 @@
      setGame(ng);setLastMv(mv);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPuzMsg('The engine is looking at '+played+'.');repaint();
      spotDeep(toFEN(ng)).then(v=>{if(!boardStill(on))return;const ok=!!v&&spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR;if(ok)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);}).catch(()=>{});return true;};
    const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};

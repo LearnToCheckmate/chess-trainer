@@ -21,6 +21,24 @@ His name is the one that stands in most games of the file; `--me name,name` says
 groups" of the `--engine` run. If a spot of his is missing or another one stands in its place, that list says why: it has each
 group's games, how far it is under his usual, and the cost the order goes by.
 
+## DR13: the positions he practices, for the record and for the second reader
+
+```
+node gates/trouble-spots.js <his games>.pgn --engine --practice            # the positions of each spot: about 5 s a position, eight to a spot
+node gates/trouble-spots.js <his games>.pgn --engine --practice --only 1   # the first spot alone
+```
+
+It makes them as the app does (`spotDeal`, `spotProve`, `spotRun`: the app's own engine, depth 16, two lines) and prints for each:
+
+- the position, the games it is from by key and date, what he played there and what it cost;
+- the question over the board and the small line under it;
+- his moves with the engine's number, what else is as good, and after each the answer of the other side: "played in 2 of his games" with
+  their keys, or "the engine's";
+- **the sentence at the end**, with the rule it comes from. That is what the second reader reads against the board (point 2 of the
+  close). A sentence that is wrong or misleading: send the position and the sentence, the rule is mended for every player.
+
+What his practice has on the record: positions, moves and keys, no names. The lines stay with whoever holds his games.
+
 ## Which function gives which figure
 
 | what question 293 shows him | function | how it is asked |
@@ -86,6 +104,9 @@ Over the 40 games of the repository it prints `rows 40`, `0 games`, `fewer than 
 - The move the line names is the best move whose misses cost him most pawns together, of those he missed by 0.7 of a pawn or more in
   three games or more. The line says "The move you miss most is" when no other was missed in more games, and "The miss that costs
   you most is" when one was.
+- A game is read from his second move on. Which of its misses count for a spot is `spotMisses`: one costs 0.7 of a pawn or more; it comes
+  at his third move or later, or, where one early move of the other side makes the spot (1...e5 against his Colle), from his next move
+  on; and it is no move that made the game his opening, unless the better move takes a man that is free.
 - The numbers are `SPOT_MIN`, `SPOT_UNDER`, `SPOT_BEHIND`, `SPOT_BIG`, `SPOT_MAX` and `SPOT_MISS` in `chess.jsx`, each on its own line.
 
 `gamesAsk` counts and has no threshold in it. LS40's first card of an opening asks the same function.
