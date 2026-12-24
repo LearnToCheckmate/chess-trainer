@@ -30,7 +30,9 @@
 //                 seconds after he is back
 //        TC-PL18g two clocks that differ by 5 seconds either way: after 12 moves each, each has lost what he thought
 //        TC-PL18h NOBODY GAINS BY BEING GONE: asleep, or with the line pulled, at every reply of the other, or before every move goes out: 15 seconds in the whole game and no more
-//        TC-PL18i a rematch taken up on a dead line: the other's clock starts when he sees the game
+//        TC-PL18i a rematch taken up on a dead line starts nothing; with the line back it does, and the other's clock starts when he sees the game
+//        TC-PL18m CANCEL ON A WAITING INVITE takes it back, also when the line comes back later; where the friend was quicker he is shown the game; one that nobody cancels, to a game with a clock, is good for an hour
+//        TC-PL18n LEAVE AFTER OFFERING A REMATCH takes the offer back; one that nobody takes back ends after five minutes; and a game in which one of the two never moved is not rated
 //        TC-PL18l the invite is sent from another app and the friend is in before he is back: his clock starts when his phone shows him the game, on both phones, whichever side he has
 //        TC-PL18j beside the older app: a whole game either way round; a late move of the new one does not cost the old one his clock; an old phone whose clock is 5 seconds ahead loses them once, not every move
 //        TC-PL18k ... and by the rules an old phone that wakes up, or mates too late, changes nothing
@@ -39,6 +41,8 @@
 //        TC-PL18q while the move has no line: after some seconds the app says "No connection. Your move is sent when it is back.", whole on the screen; the other's clock stands still; when the server has the move
 //                 the words go, the other's clock runs, and the time of the move is put right in the record
 //        TC-PL18r a move the server refuses because the game was over: "Your move came too late. The game was over.", whole on the screen, his piece stands where it stood, and the card says he lost on time
+//        TC-PL18t that game is counted in his rating once; a rematch that ends on time before he has made a move is not counted
+//        TC-PL18u Cancel under "Waiting for your opponent", and Leave under "Rematch offered", each take what he offered back
 //        TC-PL18s zero app errors
 // ENV: CT_G622_ONLY=node,screen runs one block (a narrowed run says so and is never the whole gate), CT_G622_GEO=<size> one size of block screen, CT_G622_SHOT=<path> keeps its pictures. CT_SRC=<file> the chess.jsx, CT_INDEX=<file> the index.html, CT_RULES=<file> the rules of block node;
 // block screen's control is the bundle (CT_APP).
@@ -68,10 +72,13 @@ function hand(p){const C=p.P.C,H=p.H=E.onlineHand(p.now,()=>!p.line&&!p.silent);
   p.watch=()=>C.gameWatch(ID,d=>{if(!d)return;const g=Object.assign({},d,{id:ID});H.hear(g,p.me,C);p.og=g;p.heard.push({n:g.moves.length,result:g.result,endBy:g.endBy});});
   p.look=()=>{if(p.og)p.waits=H.look(C,p.og,posOf);};
   p.left=(c)=>H.left(p.og,c,p.now());
-  p.tap=(san)=>{const og=p.og,auth=posOf(og);H.hear(og,p.me);if(H.busy(og)||og.result!=null||auth.turn!==p.me)return {no:1};const now=p.now(),left=H.left(og,auth.turn,now),out=E.onlineOut(og,auth,now,left);
+  p.tap=(san)=>{const og=p.og;if(!og)return {no:1};const auth=posOf(og);H.hear(og,p.me);if(H.busy(og)||og.result!=null||auth.turn!==p.me)return {no:1};const now=p.now(),left=H.left(og,auth.turn,now),out=E.onlineOut(og,auth,now,left);
     if(out){C.gamePush(og.id,out,E.onlineAt(og)).catch(()=>{});return {out};}
     const push=E.onlinePush(og,auth,E.findMoveBySAN(auth,san),left,now);H.send(C,og,push).then(()=>p.says.push('sent'),e=>p.says.push('refused '+e.code));return {push};};
-  p.rematch=()=>{const og=p.og;H.send(C,og,{moves:[],result:null,status:'active',drawBy:null,rematchBy:null,notice:null,endBy:null,resignedBy:null,rematches:(og.rematches||0)+1,moveAt:p.now(),clk:{w:og.tc.init*1000,b:og.tc.init*1000}}).catch(()=>{});};}
+  // the lines of onlineOfferRematch, onlineAcceptRematch (only while the offer is on his screen) and onlineLeave
+  p.offer=()=>C.gamePush(ID,{rematchBy:p.me,notice:null}).catch(()=>{});
+  p.accept=()=>{const og=p.og,ask=E.onlineAsks(og,p.now());if(!ask||ask===p.me)return Promise.resolve('no offer');return soon(C.gamePush(ID,{moves:[],result:null,status:'active',drawBy:null,rematchBy:null,notice:null,endBy:null,resignedBy:null,rematches:(og.rematches||0)+1,moveAt:p.now(),clk:{w:og.tc.init*1000,b:og.tc.init*1000}},{g:og.rematches||0,ask}).then(()=>'taken',e=>'refused '+e.code));};
+  p.leave=()=>{const og=p.og;C.gameLeave();C.mmCancel();p.og=null;p.told=null;E.onlineTakeBack(C,og,p.me,(id,color)=>{p.told=[id,color];H.begin(id);p.watch();},5);};}
 // THE OLDER APP, live as main 135b2e43: chess.jsx 11289 to 11297 (its move: the time counted from moveAt, the loss on time written with the late move, a mate over it), 11622 to 11624 (its look: one try for a
 // record) and index.html 343 (its write: blind)
 function old(p){const sdk=p.P.sdk,ref=sdk.doc({},'games',ID),write=(d)=>sdk.updateDoc(ref,Object.assign({},d,{updatedAt:p.now()}));let tried=null;
@@ -82,6 +89,7 @@ function old(p){const sdk=p.P.sdk,ref=sdk.doc({},'games',ID),write=(d)=>sdk.upda
     const rem=Math.max(0,(og.clk[p.me]||0)-(now-og.moveAt))+(og.tc.inc||0)*1000;push.clk={[p.me]:rem,[oc]:og.clk[oc]||0};if(rem<=0){push.result=p.me==='w'?'0-1':'1-0';push.status='over';push.endBy='time';}
     if(E.getStatus(ng)==='checkmate'){push.result=p.me==='w'?'1-0':'0-1';push.status='over';push.endBy='mate';}
     write(push).then(()=>p.says.push('sent'),e=>p.says.push('refused '+e.code));return {push};};}
+const soon=async(p)=>{let r='waits for the line';p.then(v=>{r=v;});await B.settle(24);return r;};   // an answer, or the word that none has come
 const _pos=new Map(),posOf=(og)=>{const k=(og.moves||[]).join(' ');if(!_pos.has(k))_pos.set(k,E.onlineGameAt(og));return _pos.get(k);};   // the position on the screen, as the app hands it over; replayed once
 const secs=(ms)=>(Math.round(ms/100)/10)+' s';
 
@@ -125,8 +133,23 @@ async function node(){const T='node ';
       const used=16000,gone=(how==='before'?8:8)*8000,left=w.W.left('w'),gain=left-(180000-used-gone);out.push(how+': gone '+gone/1000+' s in all, '+secs(gain)+' of them free');if(!(w.G().moves.length===LINE.length+2&&w.G().result==null&&gain>=13000&&gain<=17500))bad.push([how,left,gain,w.say()]);}
     L.say(!bad.length,T+'TC-PL18h White is gone for 8 s at every turn, with 2 s of thought a move: he gains 15 s in the whole game ('+out.join('; ')+')',bad);}
   // (i) a rematch taken up on a dead line
-  {const w=await world({doc:{moves:['e4','e5','Nf3'],result:'0-1',status:'over',endBy:'resign',rematchBy:'w',clk:{w:9000,b:30000},tc:{kind:'live',label:'1 min',init:60,inc:0}}});await w.cut(w.K);w.K.rematch();await B.settle(10);await w.tick(90);await w.mend(w.K);await w.tick(2);const g=w.G(),left=w.W.left('w');await w.tick(3);w.W.tap('d4');await B.settle(16);await w.tick(1);const h=w.G();
-    L.say(g.result==null&&g.moves.length===0&&near(left,58000,1500)&&h.moves.length===1&&h.result==null&&near(h.clk.w,55000,1500),T+'TC-PL18i Black takes up a rematch and his line is gone for 90 s: White\'s minute starts when he sees the new game ('+secs(left)+' two seconds later), and his first move counts ('+w.say()+')',{g,h,left});}
+  const OVER={moves:['e4','e5','Nf3'],result:'0-1',status:'over',endBy:'resign',resignedBy:'w',clk:{w:9000,b:30000},tc:{kind:'live',label:'1 min',init:60,inc:0}};
+  {const w=await world({doc:OVER});w.W.offer();await B.settle(16);await w.tick(3);await w.cut(w.K);const no=await w.K.accept();await w.tick(90);await w.mend(w.K);const none=w.say(),yes=await w.K.accept();await B.settle(20);await w.tick(2);const g=w.G(),left=w.W.left('w');await w.tick(3);w.W.tap('d4');await B.settle(16);await w.tick(1);const h=w.G();
+    L.say(no==='refused unavailable'&&/0-1 by resign/.test(none)&&yes==='taken'&&g.result==null&&g.moves.length===0&&near(left,58000,1500)&&h.moves.length===1&&h.result==null&&near(h.clk.w,55000,1500),T+'TC-PL18i Black takes up a rematch with no line: '+no+', and 90 s later nothing has begun ('+none+'); with the line back it begins, White\'s minute runs from when he sees it ('+secs(left)+' two seconds later) and his first move counts ('+w.say()+')',{no,none,yes,g,h,left});}
+  // (m) an invite he cancels
+  {const out=[],bad=[],INV={status:'waiting',moves:[],clk:{w:60000,b:60000},tc:{kind:'live',label:'1 min',init:60,inc:0},b:null},come=async(w)=>{try{await w.K.join();return 'in';}catch(e){return e.message;}};
+    {const w=await world({doc:INV,b:{late:true}});await w.tick(5);w.W.leave();await B.settle(20);const left=w.S.docs.has('games/'+ID);await w.tick(600);const r=await come(w);out.push('he cancels it, and the friend who comes ten minutes later hears "'+r+'"');if(left||r!=='notfound')bad.push(['cancel',left,r]);}
+    {const w=await world({doc:INV,b:{late:true}});await w.tick(5);await w.cut(w.W);w.W.leave();await B.settle(20);const still=w.S.docs.has('games/'+ID);await w.tick(20);await w.mend(w.W);await B.sleep(30);await B.settle(20);const r=await come(w);out.push('cancelled with no line it is there ('+still+') until the line is back, then "'+r+'"');if(!still||r!=='notfound')bad.push(['dead line',still,r]);}
+    {const w=await world({doc:INV,b:{late:true}});await w.tick(5);w.W.P.line('mem');/* the join is on its way to him */const r=await come(w);w.W.leave();await B.settle(24);w.W.P.line('up');await B.settle(16);await w.tick(3);w.W.tap('e4');await B.settle(16);await w.tick(1);out.push('the friend was quicker: he is shown the game, and his move counts ('+w.say()+')');if(!(r==='in'&&J(w.W.told)==='["ABCDE","w"]'&&w.G().moves.length===1&&w.G().result==null))bad.push(['quicker',r,w.W.told,w.G()]);}
+    {const w=await world({doc:INV,b:{late:true}});await w.sleep(w.W);await w.tick(3500);const T0=w.t(),r1=await come(w);const v=await world({doc:INV,b:{late:true}});await v.sleep(v.W);await v.tick(3700);const r2=await come(v),x=await world({doc:{...INV,tc:{kind:'corr',days:3,label:'3 days'},clk:null},b:{late:true}});await x.sleep(x.W);await x.tick(3700);const r3=await come(x);out.push('one that nobody cancels (the app was closed) is good for an hour: after 58 minutes "'+r1+'", after 62 "'+r2+'", to a game over days "'+r3+'"');if(!(r1==='in'&&r2==='notfound'&&r3==='in'))bad.push(['an hour',r1,r2,r3]);}
+    L.say(!bad.length,T+'TC-PL18m an invite he takes back is gone ('+out.join('; ')+')',bad);}
+  // (n) a rematch he offers and leaves
+  {const out=[],bad=[];
+    {const w=await world({doc:OVER});w.W.offer();await B.settle(16);await w.tick(3);const saw=E.onlineAsks(w.K.og,w.K.now());w.W.leave();await B.settle(20);const by=w.G().rematchBy;await w.tick(600);const r=await w.K.accept();out.push('he offers, leaves, and the friend\'s Accept ten minutes later finds "'+r+'": '+w.say());if(!(saw==='w'&&by===null&&r==='no offer'&&w.G().result==='0-1'))bad.push(['leave',saw,by,r,w.G()]);}
+    {const w=await world({doc:OVER});w.W.offer();await B.settle(16);await w.tick(3);await w.sleep(w.K);w.W.leave();await B.settle(20);await w.tick(20);w.K.awake=true;w.K.P.line('mem');const r=await w.K.accept();w.K.P.line('up');await B.settle(16);out.push('the friend\'s phone still shows it as it wakes up: '+r+', '+w.say());if(!(/^refused ct\/moved$/.test(r)&&w.G().result==='0-1'))bad.push(['stale',r,w.G()]);}
+    {const w=await world({doc:OVER});w.W.offer();await B.settle(16);await w.sleep(w.W);await w.tick(240);const s4=E.onlineAsks(w.K.og,w.K.now());await w.tick(70);const s5=E.onlineAsks(w.K.og,w.K.now()),r=await w.K.accept();out.push('he closes the app instead: after 4 minutes the friend still reads the offer ('+s4+'), after 5 it is over ('+(s5||'no offer')+')');if(!(s4==='w'&&s5===null&&r==='no offer'))bad.push(['closed',s4,s5,r]);}
+    const c=[0,1,2,40].map(n=>E.onlineCounts({moves:Array(n).fill('e4')}));out.push('a game with 0, 1, 2 and 40 moves is rated: '+c.join(', '));if(J(c)!=='[false,false,true,true]')bad.push(['rated',c]);
+    L.say(!bad.length,T+'TC-PL18n a rematch he offers and leaves does not begin without him ('+out.join('; ')+')',bad);}
   // (l) the invite goes out from another app
   {const out=[],bad=[];for(const host of ['w','b'])for(const oldFriend of [false,true]){const fr=host==='w'?'b':'w',HU=host==='w'?WU:BU,FU=host==='w'?BU:WU,w=await world({doc:{status:'waiting',moves:[],clk:{w:60000,b:60000},tc:{kind:'live',label:'1 min',init:60,inc:0},[fr]:null},[fr]:{late:true,old:oldFriend}}),H0=host==='w'?w.W:w.K,F0=host==='w'?w.K:w.W;
       await w.tick(5);await w.sleep(H0);await w.tick(3);await F0.join();await B.settle(12);if(host==='b'){await w.tick(2);F0.tap('e4');await B.settle(16);}await w.tick(40);await w.wake(H0);const mine=H0.left(host);await w.tick(2);const seen=F0.left(host);await w.tick(38);H0.tap(host==='w'?'e4':'e5');await B.settle(16);await w.tick(2);const g=w.G();
@@ -144,13 +167,13 @@ async function node(){const T='node ';
     L.say(!bad.length,T+'TC-PL18k by the rules nothing the older app writes too late goes over the game ('+out.join('; ')+')',bad);}
 }
 // ── the screen ──
-const CLOUD=()=>{const me={uid:'u-me',name:'Robin'},them={uid:'u-them',name:'Sam Rivers'},copy=(x)=>JSON.parse(JSON.stringify(x));
+const CLOUD=()=>{const me={uid:'u-me',name:'Robin'},them={uid:'u-them',name:'Sam Rivers',rating:800,rgames:20},copy=(x)=>JSON.parse(JSON.stringify(x));
   const doc={id:'g1',code:'ABCDE',status:'active',moves:['e4','e5'],result:null,chat:[],tc:{kind:'live',init:60,inc:0,label:'1 min'},clk:{w:60000,b:60000},moveAt:Date.now(),w:me,b:them},watch=[],say=(d)=>{for(const cb of watch)cb(copy(d));};
   // hold: the line is gone - his page hears his own move at once, as the SDK's listener does, and the answer waits; land(): the server has it; refuse(d): the server's record has gone on to d
-  const V=window.__on622={doc,sent:[],late:[],hold:false,held:null,tell(d){Object.assign(doc,d||{});say(doc);},land(){const h=V.held;V.held=null;V.hold=false;Object.assign(doc,h.d);say(doc);h.ok(true);},
+  me.rating=800;me.rgames=20;const V=window.__on622={doc,sent:[],late:[],back:[],hold:false,held:null,tell(d){Object.assign(doc,d||{});say(doc);},land(){const h=V.held;V.held=null;V.hold=false;Object.assign(doc,h.d);say(doc);h.ok(true);},
     refuse(d){const h=V.held;V.held=null;V.hold=false;Object.assign(doc,d);say(doc);h.no(Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'}));}};
   const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},gameJoin:async()=>({id:'g1',color:'w'}),gameWatch(id,cb){watch.push(cb);setTimeout(()=>V.tell({moveAt:Date.now()}),30);return ()=>{};},gameLeave(){watch.length=0;},
-    gamePush(id,d){V.sent.push(copy(d));if(!V.hold){setTimeout(()=>V.tell(d),20);return Promise.resolve(true);}setTimeout(()=>say(Object.assign(copy(doc),d)),10);return new Promise((ok,no)=>{V.held={d,ok,no};});},gameLate:async(...a)=>{V.late.push(a);return true;}};
+    gamePush(id,d){V.sent.push(copy(d));if(!V.hold){setTimeout(()=>V.tell(d),20);return Promise.resolve(true);}setTimeout(()=>say(Object.assign(copy(doc),d)),10);return new Promise((ok,no)=>{V.held={d,ok,no};});},gameLate:async(...a)=>{V.late.push(a);return true;},gameBack:async(id)=>{V.back.push(id+' '+doc.status+' '+(doc.rematchBy||'-'));return 'gone';}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 const LOOK=(b)=>b.page.evaluate(()=>{const txt=(e)=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null,q=(s)=>[...document.querySelectorAll(s)].find(e=>e.getBoundingClientRect().height>0)||null;const clk=(p)=>txt(q('[data-ct="'+p+'"] [data-ct="pbar-clock"]')),i=q('[data-ct="online-info"]'),r=i&&i.getBoundingClientRect();
   const lost=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/^You lost$/.test((d.innerText||d.textContent||'').trim())&&d.getBoundingClientRect().height>0);
@@ -165,6 +188,12 @@ async function screen(geo){const {standIn}=require('../drive/stand-in-account'),
     L.say(!s.info&&w.info==='No connection. Your move is sent when it is back.'&&whole(w)&&w.other==='1:00'&&!n.info&&/^0:5[678]$/.test(n.other||'')&&late.length===1&&late[0][0]==='g1'&&late[0][2]==='w'&&late[0][3]>40000,T+'TC-PL18q the move has no line: "'+w.info+'" ('+box(w)+'), the other\'s clock stands at '+w.other+' for 5 s; the server has it: the words go ('+(n.info||'gone')+'), the other\'s clock runs ('+n.other+' two seconds later) and the time of the move is put right ('+J(late)+')',{s,w,n,late});
     await b.page.evaluate(()=>{const V=window.__on622;V.tell({moves:[...V.doc.moves,'Nc6'],moveAt:Date.now()});V.hold=true;});await b.settle(500);await b.move('f1','b5',700);const up=[await PIECE(b,'b5'),await PIECE(b,'f1')];await V('refuse',{result:'0-1',status:'over',endBy:'time'});await b.settle(1500);const r=await LOOK(b),at=[await PIECE(b,'b5'),await PIECE(b,'f1')];if(process.env.CT_G622_SHOT)await b.shot(process.env.CT_G622_SHOT+'-'+geo+'-late');
     L.say(up[0]&&!up[1]&&r.info==='Your move came too late. The game was over.'&&whole(r)&&!at[0]&&at[1]&&/^You lost on time$/.test(r.card||''),T+'TC-PL18r 3.Bb5 is refused because the game was over: "'+r.info+'" ('+box(r)+'), the bishop is back on f1 ('+(at[1]?'yes':'NO')+'), and the card: "'+r.card+'"',{up,at,r});
+    const RATED=()=>b.page.evaluate(()=>{const j=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};const r=j('ct_rating');return {n:(j('ct_rated')||[]).length,r:r&&Math.round(r.r)};}),next=async(d,ms)=>{await b.page.evaluate((d)=>window.__on622.tell(d),d);await b.settle(ms||700);};
+    const r1=await RATED();await next({moves:[],result:null,status:'active',endBy:null,rematches:1,clk:{w:60000,b:60000}});await next({result:'0-1',status:'over',endBy:'time'});const r2=await RATED();
+    L.say(r1.n===1&&r2.n===1&&r2.r===r1.r,T+'TC-PL18t the game he lost is counted once ('+r1.n+', his rating is '+r1.r+'); the rematch that ended on time before he had made a move is not ('+r2.n+', '+r2.r+')',{r1,r2});
+    await b.tapText(/^(\u{1F504} )?Rematch$/u).catch(()=>{});await b.settle(700);const offered=await b.page.evaluate(()=>window.__on622.doc.rematchBy);await b.tapText(/^(\u2190 )?Leave$/).catch(()=>{});await b.settle(700);const back=await b.page.evaluate(()=>window.__on622.back.slice());
+    await b.open('index.html?g=ABCDE');await b.page.waitForSelector('[data-ct="online-talk-open"]',{state:'attached',timeout:20000}).catch(()=>{});await next({status:'waiting',moves:[],b:null});const waits=await b.page.evaluate(()=>/Waiting for your opponent/.test(document.body.innerText||''));await b.tapText(/^Cancel$/).catch(()=>{});await b.settle(700);const back2=await b.page.evaluate(()=>window.__on622.back.slice());
+    L.say(offered==='w'&&J(back)==='["g1 over w"]'&&waits&&J(back2)==='["g1 waiting -"]',T+'TC-PL18u he offers a rematch and taps Leave: the offer is taken back ('+back.join('; ')+'); Cancel under "Waiting for your opponent" takes the invite back ('+back2.join('; ')+')',{offered,back,waits,back2});
   }catch(e){L.say(false,T+'the block stopped: '+String(e&&e.message||e).split('\n')[0].slice(0,200));}
   L.say(b.errs.length===0,T+'TC-PL18s zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();}
 L.run(async()=>{

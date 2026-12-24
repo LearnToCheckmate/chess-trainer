@@ -189,6 +189,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameJoin:function(c,meta){ return this._gameJoin ? this._gameJoin(c,meta) : this._late('_gameJoin',[c,meta]); },
       gameWatch:function(id,cb){ return this._gameWatch ? this._gameWatch(id,cb) : this._lateWatch('_gameWatch',[id,cb]); },
       gamePush:function(id,d,at){ return this._gamePush ? this._gamePush(id,d,at) : Promise.resolve(); },   /* at {n, g}: the position this phone knows (how many moves, of which rematch), for a write that ends the game */
+      gameBack:function(id){ return this._gameBack ? this._gameBack(id) : Promise.resolve('gone'); },   /* what he offered and leaves, an invite or a rematch, is taken back: 'gone', or 'on' when the other was quicker and the game runs */
       gameLate:function(id,was,side,left){ return this._gameLate ? this._gameLate(id,was,side,left) : Promise.resolve(false); },   /* a move that was long on its way: its time, and his own clock, put right */
       /* ON5 (batch 18), TEMPORARY - the online move delay readout (chess.jsx odRef), called only with the developer switch on:
          srvStamp is the server-timestamp marker a mover adds to its move as dbg.at; clockProbe measures this device's clock against the server's. */
@@ -462,6 +463,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            at #399, which turned this into the feature's primary path. Re-seed clk as well, so nothing stale
            from the waiting period survives into the live game. */
         const _jtc=g.tc, _jlive=_jtc&&_jtc.kind!=='corr'&&_jtc.init;
+        /* AO-3: an invite to a game with a running clock is good for an hour. Whoever made it is not waiting any more, and the clock of a game he does not know of would run out */
+        if(_jlive&&Date.now()-(g.updatedAt||g.createdAt||Date.now())>3600000) throw new Error('notfound');
         const upd={status:'active',updatedAt:Date.now(),moveAt:Date.now()}; if(_jlive)upd.clk={w:_jtc.init*1000,b:_jtc.init*1000};
         upd[free]=me; try{ await updateDoc(ref,upd); }catch(e){ if(e&&e.code==='permission-denied') throw new Error('refused'); throw e; }
         await remember(); return {id:code,color:free}; };
@@ -480,7 +483,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          differ by is read off his own moves (the server's time on one less the moment it came back here; of the last eight the largest, which came back soonest), so no request is made for it. There is
          no hadAt for an older app's move, nor before a move of his own has come back.
          (2) WHAT ENDS A GAME IS WRITTEN ON THE SERVER'S OWN COPY, in a transaction: not when that has a result already, and not when it has a move, or a rematch, this phone has not heard of (at). So a
-         phone that has just woken up, or whose line is gone, ends nothing by what it remembers. A move that ends the game goes the same way, the move and the result together; where there is no line the
+         phone that has just woken up, or whose line is gone, ends nothing by what it remembers. A rematch is taken up the same way, and only while the other still asks for it (at.ask). A move that ends the game goes the same way, the move and the result together; where there is no line the
          move alone waits for it, as every move does, and the app writes the result once the server has it. firestore.rules holds the same for an older app (resultStands), once he has published them. */
       const _srvNow = typeof storeMod.serverTimestamp==='function' ? storeMod.serverTimestamp : null;
       const _stamp = function(g){ if(_srvNow&&typeof g.moveAt==='number') g.srv={of:g.moveAt, at:_srvNow()}; g.updatedAt=Date.now(); return g; };
@@ -489,10 +492,15 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(s.of===_ownAt){ _ownAt=0; _offs.push(ms-Date.now()); if(_offs.length>8) _offs.shift(); }
         return _offs.length ? ms-Math.max.apply(null,_offs) : null; };
       const _gameEnd = function(id,g,at){ const ref=doc(db,'games',id), no=function(w){ const e=new Error(w); e.code='ct/'+w; return e; };
-        return runTransaction(db, async function(tx){ const s=await tx.get(ref), cur=s.exists()?s.data():null; if(!cur) throw no('gone'); if(cur.result!=null) throw no('over');
+        return runTransaction(db, async function(tx){ const s=await tx.get(ref), cur=s.exists()?s.data():null; if(!cur) throw no('gone');
+            if(at&&at.ask ? (cur.result==null||cur.rematchBy!==at.ask) : cur.result!=null) throw no(at&&at.ask ? 'moved' : 'over');
             if(at&&((cur.rematches||0)!==(at.g||0)||(typeof at.n==='number'&&(cur.moves||[]).length!==at.n))) throw no('moved');
             tx.update(ref, _stamp(Object.assign({}, g))); })
-          .catch(function(e){ if(!g.moves||!e||e.code!=='unavailable') throw e; const m=Object.assign({}, g); delete m.result; delete m.status; delete m.endBy; return updateDoc(ref, _stamp(m)); }); };
+          .catch(function(e){ if(!g.moves||g.result==null||!e||e.code!=='unavailable') throw e; const m=Object.assign({}, g); delete m.result; delete m.status; delete m.endBy; return updateDoc(ref, _stamp(m)); }); };
+      /* AO-3: what he offered and leaves is taken back. A dead line refuses it, and the app asks again */
+      C._gameBack = function(id){ const u=auth.currentUser; if(!u) return Promise.reject(new Error('signin')); const ref=doc(db,'games',id); return runTransaction(db, async function(tx){
+          const s=await tx.get(ref), g=s.exists()?s.data():null; if(!g) return 'gone'; if(g.status==='waiting'){ tx.delete(ref); return 'gone'; } if(g.result==null) return 'on';
+          if(g.rematchBy===(g.w&&g.w.uid===u.uid?'w':'b')) tx.update(ref, {rematchBy:null, updatedAt:Date.now()}); return 'gone'; }); };
       /* a move of his that the server had long after its tap, with nothing answered yet: an older app counts from moveAt, so the time is put right for it, and his own clock with it */
       C._gameLate = function(id,was,side,left){ const ref=doc(db,'games',id); return runTransaction(db, async function(tx){ const s=await tx.get(ref), cur=s.exists()?s.data():null;
           if(!cur||cur.result!=null||cur.moveAt!==was) return false;
@@ -504,7 +512,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         _gu=function(){ try{u1();}catch(e){} try{u2();}catch(e){} }; return _gu; };
       C._gamePush  = function(id,d,at){ const g={},c={}; let nc=0,ng=0; Object.keys(d||{}).forEach(function(k){ if(_RTCK.indexOf(k)>=0){ c[k]=d[k]; nc++; } else { g[k]=d[k]; ng++; } });
         const ps=[]; if(nc) ps.push(setDoc(doc(db,'games',id,'call','signal'), c, {mergeFields:Object.keys(c)}));
-        if(ng||!nc){ if(typeof g.moveAt==='number') _ownAt=g.moveAt; ps.push(g.result!=null ? _gameEnd(id,g,at) : updateDoc(doc(db,'games',id), _stamp(g))); }
+        if(ng||!nc){ if(typeof g.moveAt==='number') _ownAt=g.moveAt; ps.push(g.result!=null||(at&&at.ask) ? _gameEnd(id,g,at) : updateDoc(doc(db,'games',id), _stamp(g))); }
         return Promise.all(ps); };
       C._gameChat  = function(id,m){ return updateDoc(doc(db,'games',id), {chat:arrayUnion(m)}); };
       /* ON5 (batch 18), TEMPORARY: the two pieces the move delay readout needs from the cloud. Neither runs unless the developer switch is

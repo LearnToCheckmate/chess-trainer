@@ -41,6 +41,22 @@
    "mustFailIn": [
     "kunal761"
    ]
+  },
+  {
+   "name": "leave-leaves-the-offer",
+   "patch": "breaks/622-leave-leaves-the-offer.diff",
+   "why": "chess.jsx: Cancel under a waiting invite and Leave under an offered rematch close his own watch alone, as they did",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-game-he-never-saw-is-rated",
+   "patch": "breaks/622-a-game-he-never-saw-is-rated.diff",
+   "why": "chess.jsx: a rematch that ended on time before he had made a move is counted in his rating",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 600

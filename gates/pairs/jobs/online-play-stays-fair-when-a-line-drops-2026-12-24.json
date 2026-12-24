@@ -55,6 +55,30 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "what-he-left-still-stands",
+   "patch": "breaks/622-what-he-left-still-stands.diff",
+   "why": "index.html: an invite he cancels and a rematch he leaves are not taken back: the friend who comes later is in a game he knows nothing of",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "an-offer-stands-for-ever",
+   "patch": "breaks/622-an-offer-stands-for-ever.diff",
+   "why": "chess.jsx: a rematch is offered for as long as the record says so, also when the app was closed on it",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "an-offer-taken-back-is-taken-up",
+   "patch": "breaks/622-an-offer-taken-back-is-taken-up.diff",
+   "why": "index.html: Accept is written blind: a rematch that is not offered any more begins, and one taken up with no line begins when the line is back",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 300

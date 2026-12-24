@@ -4936,7 +4936,10 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - When the other player really has gone, the game ends 15 seconds after his clock is empty, also when I slept or had no line meanwhile. (TC-PL18f)
 - A result stands. A move or a mate that arrives after it changes nothing, on neither phone, and I am told "Your move came too late. The game was over." (TC-PL18c, TC-PL18r) A mate that is back in time counts. (TC-PL18d)
 - While my move has no line the app says "No connection. Your move is sent when it is back.", and the other player's clock stands still. (TC-PL18q)
-- I send an invite from another app and my friend is in before I am back: my clock starts when I see the game. The same when a rematch begins on a line that has dropped. (TC-PL18l, TC-PL18i)
+- I send an invite from another app and my friend is in before I am back: my clock starts when I see the game. (TC-PL18l)
+- What I offer and leave does not begin without me: Cancel takes an invite back, Leave takes a rematch back, also when my line comes back later; where my friend was quicker I am shown the game. (TC-PL18m, TC-PL18n, TC-PL18u)
+- What I offered and then closed the app on ends by itself: a rematch after five minutes, an invite to a game with a clock after an hour ("No game found with code ..."). An invite to a game over days stays. A rematch is taken up only while it is still offered, and only with a line. (TC-PL18m, TC-PL18n, TC-PL18i)
+- A game in which one of us never made a move leaves both ratings as they are. (TC-PL18n, TC-PL18t)
 - Against a player who still has the older app a game goes to its end as before, my late move does not cost him his clock, and once the new rules are published his app cannot write over a result or take a move away. (TC-PL18j, TC-PL18k)
 - WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
 - NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
