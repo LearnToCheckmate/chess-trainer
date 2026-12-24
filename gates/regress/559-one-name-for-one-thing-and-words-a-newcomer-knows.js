@@ -96,9 +96,11 @@ async function bundle(){
     L.say(left.length===0&&miss.length===0,'TC-HM21a rows '+rows+', '+what+': '+gone.length+' old wordings gone and '+there.length+' new ones there'+(left.length?' - STILL THERE'+few(left):'')+(miss.length?' - MISSING'+few(miss):''),{left,miss});}
 }
 async function pages(){
-  const rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}};const pv=rd('privacy.html'),tm=rd('terms.html'),rf=rd('refund.html');
-  L.say(pv.length>1000&&tm.length>1000&&rf.length>1000,'TC-HM21b DENOMINATOR the three legal pages were read',{pv:pv.length,tm:tm.length,rf:rf.length});
-  L.say(/\(for example @anna\)/.test(pv)&&!/@kunal/.test(pv),'TC-HM21b row 118: the privacy page\'s example username is @anna, and his own first name is on it nowhere');
+  const rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}};const pv=rd('privacy.html'),tm=rd('terms.html'),rf=rd('refund.html'),sp=rd('support.html'),da=rd('delete-account.html');
+  L.say([pv,tm,rf,sp,da].every(x=>x.length>1000),'TC-HM21b DENOMINATOR the five pages beside the app were read',{pv:pv.length,tm:tm.length,rf:rf.length,sp:sp.length,da:da.length});
+  L.say(/the @name friends add you by/.test(pv)&&![pv,tm,rf,sp,da].some(h=>/kunal/i.test(h.replace(/<!--[\s\S]*?-->/g,''))),'TC-HM21b row 118: the privacy page speaks of the @name friends add you by, and his own first name is on none of the five pages');   /* WB3 (batch 18, B15) wrote the page again without the example, which had become @anna */
+  L.say(/your level, and how many free looks/.test(pv)&&!/your tier/.test(pv),'TC-HM21b rows 31 and 32: the privacy page says the coach\'s level, as the coach does, not a tier');
+  L.say(/then <strong>Copy this game<\/strong>/.test(sp)&&!/Copy PGN/.test(sp),'TC-HM21b row 82: the support page names the row of the review\'s sheet as the sheet does, Copy this game');
   L.say(/you authorize us/.test(tm)&&!/authoris/.test(tm),'TC-HM21b row 119: the terms page says authorize');
   L.say(/Canceling stops/.test(rf)&&!/Cancelling/.test(rf),'TC-HM21b row 120: the refunds page says Canceling');
 }
