@@ -1,6 +1,6 @@
 /* THE GREAT GAMES (batch 18 #557, LS45 and LS46; his yes to question 311, 24 Dec 2026). The games of the page Great games in Discover, where you take the winner's side and find the
    moves. Edit the games HERE and nowhere else.
-   A FILE OF ITS OWN: the app asks for it when the page is opened (chess.jsx, gamesLoad) and not before, so app.js, lessons.js and the start of the app carry nothing of it. The service
+   A FILE OF ITS OWN: the app asks for it when the page is opened (chess.jsx, greatLoad) and not before, so app.js, lessons.js and the start of the app carry nothing of it. The service
    worker keeps it behind the app (sw.js, GAMES), so the page opens with no connection too, and asks for it again behind every new build.
    ONE ENTRY A GAME, the shelves in the order they stand here (India's come first on the page whatever stands first in this file):
      id       never changes once it has shipped: his place and what he found are kept under it

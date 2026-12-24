@@ -25,7 +25,7 @@ const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm
 // #557 WB3 (batch 18, B15) and HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the pages of text open with no network. Behind a new build they are
 // asked for again (keepPages), so a kept page is never older than the app beside it.
 const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html','./licenses.html'];
-// #557 LS45 (batch 18, B25): the great games are a file of their own, which the app asks for when their page is opened (chess.jsx, gamesLoad). It is kept like the pages of text:
+// #557 LS45 (batch 18, B25): the great games are a file of their own, which the app asks for when their page is opened (chess.jsx, greatLoad). It is kept like the pages of text:
 // behind the app, so the page opens with no network, and asked for again behind a new build, so a kept one is never older than the app beside it.
 const GAMES = './great-games.js';
 const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, r) : null).catch(() => {});
