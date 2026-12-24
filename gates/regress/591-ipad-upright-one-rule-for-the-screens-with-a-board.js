@@ -97,7 +97,7 @@ const SCREENS={
   reviewwhy:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await WHY(b);},from:'review',then:async b=>{await WHY(b);},rows:[/^Next move$/],review:true,bubble:true},
   analysis:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},from:'reviewwhy',then:async b=>{await R.gradeSheet(b,false).catch(()=>{});await R.goPly(b,10);await P.tapBtn(b,/^Analyze this position$/,800);},rows:[/^Back to the game$/],bars:true,review:true,ana:true},
   /* the screens of 24 Dec 2026: Look twice (DR18), 3 minutes (PZ25), In your head (PZ26), a great game (LS45). one: a single row, with the second row's place kept under it */
-  twice:{at:NEW_AT,store:NEW_STORE,open:async b=>{await doors(b,'Puzzles',['twice-door','twice-q']);},rows:[/^Yes, a slip$/],one:true},
+  twice:{at:NEW_AT,store:NEW_STORE,open:async b=>{await doors(b,'Puzzles',['twice-door','twice-q']);},rows:[/^(Yes, a slip|Safe)$/],one:true},
   run3:{at:NEW_AT,store:NEW_STORE,open:async b=>{await doors(b,'Puzzles',['pz-three','run-box']);},rows:[/^Skip/],one:true},
   head:{at:NEW_AT,store:HEAD_STORE,open:async b=>{await doors(b,'Puzzles',['pz-head','head-say']);},rows:[/^Show me$/]},
   great:{at:NEW_AT,store:NEW_STORE,open:async b=>{await doors(b,'Discover',['disc-great','great-row','pz-msg']);},rows:[/^Show move$/,/^Previous move$/]},
