@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24d6e6f..ef2ca03 100644
+index 9708bec..545bc2c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17918,3 +17918,3 @@ function AppMain(){
+@@ -19423,3 +19423,3 @@ function AppMain(){
                  <StrengthRange value={cpuElo} onChange={setCpuElo}/>
 -                <div style={{width:'100%',display:'flex',justifyContent:'space-between',fontSize:12,lineHeight:'10px' /* #553 q23 part 2a (his pick A, 12px minimum): was 8; its 10px line box kept so the sheet does not grow */,color:'rgba(255,255,255,.62)',letterSpacing:.3}}><span>Beginner</span><span>Club</span><span>Strong</span></div>
 +                <div style={{width:'100%',display:'flex',justifyContent:'space-between',fontSize:8,lineHeight:'10px' /* #553 q23 part 2a (his pick A, 12px minimum): was 8; its 10px line box kept so the sheet does not grow */,color:'rgba(255,255,255,.62)',letterSpacing:.3}}><span>Beginner</span><span>Club</span><span>Strong</span></div>
-                 <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:'rgba(255,255,255,.58)',fontStyle:'italic'}}>Auto-adjusts ±50 Elo after each game</div>
+                 <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:'rgba(255,255,255,.58)',fontStyle:'italic'}}>Goes up 50 when you win, down 50 when you lose</div>

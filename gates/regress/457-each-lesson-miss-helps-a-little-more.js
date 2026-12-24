@@ -77,19 +77,19 @@ async function practice(b,x){await D.openLesson(b,x.grp,x.re);await D.startDemoP
 async function three(b,T,x,o){o=o||{};let err=null,s0=null,m=[],r=null,f=null,g1=null,g0=null,C=null;
   try{await practice(b,x);C=await notes(b,x.name);s0=await at(b);for(let i=0;i<3;i++)m.push(await miss(b,x.miss[i]));if(o.after3)await o.after3(m);}catch(e){err=short(e);}
   const k=C&&C.side==='b'?1:0,san=C?C.line[k]:'?',M=C?C.line.filter((_,i)=>i%2===k).length:0;
-  say(!err&&!!s0&&!!C&&/^Your move/.test(s0.l.t)&&/won\u2019t bank a day/.test(s0.l.warn)&&/^Using/.test(s0.l.warn)&&eq(s0.s,[]),T+'TC-LS15a PRECONDITION '+x.name+' practice at move 1, the bulb off and nothing lit: "'+(s0&&s0.l.t)+' '+(s0&&s0.l.warn)+'", lit '+sq(s0&&s0.s),{err,s0});
+  say(!err&&!!s0&&!!C&&/^Your move/.test(s0.l.t)&&/this try does not count/.test(s0.l.warn)&&/^You can use a hint/.test(s0.l.warn)&&eq(s0.s,[]),T+'TC-LS15a PRECONDITION '+x.name+' practice at move 1, the bulb off and nothing lit: "'+(s0&&s0.l.t)+' '+(s0&&s0.l.warn)+'", lit '+sq(s0&&s0.s),{err,s0});
   if(m.length<3){say(false,T+'TC-LS15b the three misses were made',{err});return null;}
-  const w1='✗ '+x.miss[0][2]+" isn't the line. Try again."+HIT+' · 1 of '+M,w2='✗ '+x.miss[1][2]+" isn't the line. Try again with the lit piece."+HMV+' · 1 of '+M,w3='✗ The book move is '+san+': '+lc(C.notes[k])+' Try again. · 1 of '+M;
+  const w1='✗ '+x.miss[0][2]+" is not the move in this lesson. Try again."+HIT+' · 1 of '+M,w2='✗ '+x.miss[1][2]+" is not the move in this lesson. Try again with the lit piece."+HMV+' · 1 of '+M,w3='✗ The move here is '+san+': '+lc(C.notes[k])+' Try again. · 1 of '+M;
   say(m[0].l.t===w1&&eq(m[0].s,[]),T+'TC-LS15b the first miss reads as it did: "'+m[0].l.t+'", lit '+sq(m[0].s),{want:w1});
   say(m[1].l.t===w2&&eq(m[1].s,[x.book[0]]),T+'TC-LS15c the second miss lights the piece to move ('+x.book[0]+'): lit '+sq(m[1].s)+'; "'+m[1].l.t+'"',{want:w2});
   say(m[2].l.t===w3&&eq(m[2].s,x.book),T+'TC-LS15d the third miss lights the move ('+x.book.join(' to ')+') and names it: lit '+sq(m[2].s)+'; "'+m[2].l.t+'"',{want:w3});
   say(m.every(q=>same(q.bd,s0.bd))&&m.every(q=>q.l.whole),T+'TC-LS15e through the misses the board stands still ('+(s0.bd&&(s0.bd.w+' wide at '+s0.bd.x+', '+s0.bd.y))+') with every piece on its square, and each line can be read to its end ('+m.map(q=>q.l.box).join('; ')+')',{b:m.map(q=>q.bd),s0:s0.bd});
   err=null;try{if(o.before4)await o.before4();await b.move(x.book[0],x.book[1],1500);await b.settle(400);r=await at(b);f=await miss(b,x.next.miss);if(o.noBulb!==true){g1=await bulb(b);g0=await bulb(b);}}catch(e){err=short(e);}
-  const f1='✗ '+x.next.miss[2]+" isn't the line. Try again."+HIT+' · 2 of '+M;
+  const f1='✗ '+x.next.miss[2]+" is not the move in this lesson. Try again."+HIT+' · 2 of '+M;
   say(!err&&!!r&&!!f&&eq(r.s,[])&&f.l.t===f1&&eq(f.s,[]),T+'TC-LS15f the right move puts the light out (lit '+sq(r&&r.s)+'), and the first miss on the next move is a first miss again: "'+(f&&f.l.t)+'", lit '+sq(f&&f.s),{err,want:f1});
   if(o.noBulb!==true)bulbLines(T,g1,g0,x,f1,M,err);
   return {C,M,san,w1};}
-function bulbLines(T,g1,g0,x,f1,M,err){const on='✗ '+x.next.miss[2]+" isn't the line. Try again. · 2 of "+M;
+function bulbLines(T,g1,g0,x,f1,M,err){const on='✗ '+x.next.miss[2]+" is not the move in this lesson. Try again. · 2 of "+M;
   say(!err&&!!g1&&g1.l.t===on&&eq(g1.s,x.next.book),T+'TC-LS15g with the bulb on the line does not offer it: "'+(g1&&g1.l.t)+'", and the move is lit ('+sq(g1&&g1.s)+')',{err,want:on,lit:x.next.book});
   say(!err&&!!g0&&g0.l.t===f1&&eq(g0.s,[]),T+'TC-LS15g with the bulb off again the offer is back: "'+(g0&&g0.l.t)+'", lit '+sq(g0&&g0.s),{err,want:f1});}
 
@@ -98,14 +98,14 @@ async function phone(){const A='375x761+51,31 ';const T=A;const b=await L.launch
   const R=await three(b,T,x,{noBulb:true,before4:async()=>{m4=await miss(b,x.miss[3]);}});
   if(R){
     try{for(const [f,t] of x.rest){await b.move(f,t,1100);if(/Complete!/.test((await D.noteText(b))||''))break;}await b.settle(900);fin=(await D.noteText(b))||'';lp=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_learnprog')||'{}');}catch(e){return null;}});}catch(e){err=short(e);}
-    const w3='✗ The book move is '+R.san+': '+lc(R.C.notes[0])+' Try again. · 1 of '+R.M;
+    const w3='✗ The move here is '+R.san+': '+lc(R.C.notes[0])+' Try again. · 1 of '+R.M;
     say(!!m4&&m4.l.t===w3&&eq(m4.s,x.book),T+'TC-LS15h a fourth miss stays as the third: lit '+sq(m4&&m4.s)+'; "'+(m4&&m4.l.t)+'"',{want:w3});
     const it=lp&&lp[x.name],days=it&&it.days?it.days.length:0;
-    say(!err&&/Complete!/.test(fin)&&fin.includes('A wrong try slipped in')&&fin.indexOf('Hints were on')<0&&!!lp&&days===0,T+'TC-LS15h the run played to its end with no bulb is not flawless, as before: "'+fin.slice(0,150)+'", days kept '+days,{err,lp});
+    say(!err&&/Complete!/.test(fin)&&/One wrong move, so this one does not count|Nearly there\. Play it once with no hints and no wrong moves/.test(fin)&&fin.indexOf('You had hints on')<0&&!!lp&&days===0,T+'TC-LS15h the run played to its end with no bulb is not flawless, as before: "'+fin.slice(0,150)+'", days kept '+days,{err,lp});
     // i: Practice again, a new count; then the bulb on for a miss
     err=null;try{await click(b,'[data-ct="lesson-finish-again"]');await b.settle(700);n1=await miss(b,x.miss[0]);on=await bulb(b);off=await bulb(b);await bulb(b);h2=await miss(b,x.miss[1]);}catch(e){err=short(e);}
     say(!err&&!!n1&&n1.l.t===R.w1&&eq(n1.s,[]),T+'TC-LS15i in a new run the count starts from none: "'+(n1&&n1.l.t)+'", lit '+sq(n1&&n1.s),{err,want:R.w1});
-    const g1='✗ '+x.miss[0][2]+" isn't the line. Try again. · 1 of "+R.M;
+    const g1='✗ '+x.miss[0][2]+" is not the move in this lesson. Try again. · 1 of "+R.M;
     say(!err&&!!on&&on.l.t===g1&&eq(on.s,x.book),T+'TC-LS15g with the bulb on the line does not offer it: "'+(on&&on.l.t)+'", and the move is lit ('+sq(on&&on.s)+')',{err,want:g1});
     say(!err&&!!off&&off.l.t===R.w1&&eq(off.s,[]),T+'TC-LS15g with the bulb off again the offer is back: "'+(off&&off.l.t)+'", lit '+sq(off&&off.s),{err,want:R.w1});
     say(!err&&!!h2&&h2.l.t===w3&&eq(h2.s,x.book),T+'TC-LS15i with the bulb on a miss reads and lights as it always did: "'+(h2&&h2.l.t)+'", lit '+sq(h2&&h2.s),{err,want:w3});}
@@ -118,7 +118,7 @@ async function cell(A,opt,x){const b=await L.launch({...opt,store:{ct_pool:'3'}}
 async function free(){const A='375x761+51,31 ',T=A+'Two Bishops Mate: ';const b=await L.launch({geo:'kunal761',name:'g457-free',store:{ct_pool:'3'}});await b.open();let err=null,s0=null,g1=null;const m=[];
   try{await practice(b,{grp:'Endgames',re:/^Two Bishops Mate$/});g1=await bulb(b);await bulb(b);s0=await at(b);for(let i=0;i<3;i++)m.push(await miss(b,['d4','f6','Bf6']));}catch(e){err=short(e);}
   const why='✗ Bf6 leaves your bishop on f6 for the king to take, and the mate needs it.';const want=[[' Try again.',[]],[' Try again with the lit piece.',['d4']],[' Try again: the move is lit.',['d4','e5']]];
-  say(!!s0&&!!g1&&/^Stage 1 of 2 \u00b7 Into the corner: /.test(s0.l.t)&&/^Using \S+ means this run won\u2019t bank a day\.$/.test(s0.l.warn)&&/^Hints are on, so this run won\u2019t bank a day\.$/.test(g1.l.warn)&&s0.l.whole&&m.length>0&&m[0].l.warn==='',T+'TC-LS15l before the first move the note has the first stage\'s words and what the bulb costs: "'+(s0&&s0.l.t.slice(0,40))+'..." and "'+(s0&&s0.l.warn)+'" (with the bulb on "'+(g1&&g1.l.warn)+'"), all of it can be read ('+(s0&&s0.l.box)+'), and after a try the line is gone',{err,s0:s0&&s0.l,on:g1&&g1.l});
+  say(!!s0&&!!g1&&/^Stage 1 of 2 \u00b7 Into the corner: /.test(s0.l.t)&&/^You can use a hint, but then this try does not count\.$/.test(s0.l.warn)&&/^Hints are on, so this try does not count\.$/.test(g1.l.warn)&&s0.l.whole&&m.length>0&&m[0].l.warn==='',T+'TC-LS15l before the first move the note has the first stage\'s words and what the bulb costs: "'+(s0&&s0.l.t.slice(0,40))+'..." and "'+(s0&&s0.l.warn)+'" (with the bulb on "'+(g1&&g1.l.warn)+'"), all of it can be read ('+(s0&&s0.l.box)+'), and after a try the line is gone',{err,s0:s0&&s0.l,on:g1&&g1.l});
   say(!err&&!!s0&&eq(s0.s,[])&&m.length===3&&m.every((q,i)=>q.l.t.startsWith(why+want[i][0]+' · ')&&eq(q.s,want[i][1])&&same(q.bd,s0.bd)),T+'TC-LS15j Bf6 three times: '+m.map((q,i)=>(i+1)+' "'+q.l.t.replace(why,'...')+'", lit '+sq(q.s)).join('; '),{err,lines:m.map(q=>q.l.t)});
   say(b.errs.length===0,T+'TC-LS15 zero app errors',b.errs.slice(0,3));await b.close();}
 

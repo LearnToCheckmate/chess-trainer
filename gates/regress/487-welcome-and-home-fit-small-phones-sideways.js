@@ -68,7 +68,7 @@ const tiles=(b)=>b.page.evaluate(()=>{const col=document.querySelector('[data-ct
     t.push({k,words:(s.innerText||'').trim(),need:s.scrollWidth,has:s.clientWidth,pt:parseFloat(getComputedStyle(s).fontSize),icon:Math.round(r.width*10)/10,iconH:Math.round(r.height*10)/10,square:Math.round(q.width*10)/10,in:r.left>=q.left-0.5&&r.right<=q.right+0.5&&r.top>=q.top-0.5&&r.bottom<=q.bottom+0.5});}
   const low=Math.max(...[...col.querySelectorAll('button')].map(x=>x.getBoundingClientRect()).filter(r=>r.height>0).map(r=>r.bottom));
   return {t,sh:sc.scrollHeight,ch:sc.clientHeight,low:Math.round(low*10)/10,vh:innerHeight,game:!!document.querySelector('[data-ct="home-kept"]'),fresh:/New here\?/i.test(col.innerText||''),today:/Today \d of 3/.test(col.innerText||'')};});
-const WORDS={learn:/^(Openings & endgames|Openings, tactics, endgames)$/,puzzle:/^890 tactical puzzles$/,analyze:/^(Free game reviews|Free unlimited game reviews)$/,play:/^Computer or a friend$/};
+const WORDS={learn:/^(Openings & endgames|Openings, tactics, endgames)$/,puzzle:/^(890 puzzles, easy to hard|890 puzzles)$/,analyze:/^(Learn from your own games|Review your games)$/,play:/^Computer or a friend$/};
 const GAME={v:1,id:'g487',at:1,opp:'computer',pc:'w',elo:500,bot:'pip',tc:{label:'5 min',init:300,inc:0},clk:{w:272000,b:281000,run:true},start:null,began:true,mv:['e2e4','e7e5'],fen:'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 1'};
 function captions(T,m){
   L.say(!!m&&m.t.length===4&&m.today,T+'DENOMINATOR Home is up with its four tiles and the streak card',{n:m&&m.t.length,today:m&&m.today});

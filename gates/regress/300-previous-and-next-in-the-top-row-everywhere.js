@@ -57,7 +57,7 @@ const row=(b,anchor)=>b.page.evaluate((anchor)=>{
 const between=(m,re,left,right)=>{const w=m.words.find(x=>re.test(x.t));return !!w&&!!left&&!!right&&w.x>=left.r-1&&w.r<=right.x+1&&Math.abs((w.y+w.b)/2-(left.y+left.b)/2)<12?w:null;};
 const openMore=async b=>{await b.page.click('button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(600);};
 const closeMore=async b=>{await b.page.mouse.click(8,8);await b.settle(300);};
-const dismissGotIt=async b=>{const g=b.page.locator('button',{hasText:/^Got it/});if(await g.count()){await g.first().click({timeout:3000});await b.settle(400);}};
+const dismissGotIt=async b=>{const g=b.page.locator('button',{hasText:/^Watch the moves/});if(await g.count()){await g.first().click({timeout:3000});await b.settle(400);}};
 const lp_=m=>m&&m.items.find(x=>/^Previous lesson/.test(x.n)),ln_=m=>m&&m.items.find(x=>/^Next lesson/.test(x.n));
 L.run(async()=>{
   for(const geo of GEOS){const T=geo+' '+SK+': ';
@@ -88,7 +88,7 @@ L.run(async()=>{
     let f=null;try{const nm=async()=>{if(fold){await dismissGotIt(b);await openMore(b);}const r=await row(b,'Previous lesson');const w=r&&r.words[0];return {cnt:w&&w.t,name:r&&r.lessonName};};
       const s0=await nm();
       await b.page.locator('button[aria-label^="Next lesson:"]').first().click();await b.settle(1200);const s1=await nm();
-      const gotIt=b.page.locator('button',{hasText:/^Got it/});if(await gotIt.count())await gotIt.first().click({timeout:3000});await b.settle(400);
+      const gotIt=b.page.locator('button',{hasText:/^Watch the moves/});if(await gotIt.count())await gotIt.first().click({timeout:3000});await b.settle(400);
       await b.page.locator('button[aria-label^="Previous lesson:"]').first().click();await b.settle(1200);const s2=await nm();if(fold)await closeMore(b);
       f={s0,s1,s2};}catch(e){L.note(T+'lesson nav: '+String(e).slice(0,140));}
     L.say(!!f&&/^Lesson 2 of/.test(f.s1.cnt||'')&&!!f.s1.name&&f.s1.name!==f.s0.name&&/^Lesson 1 of/.test(f.s2.cnt||'')&&f.s2.name===f.s0.name,T+'TC-R541f the next lesson opens lesson 2 and the previous lesson comes back to lesson 1 ('+JSON.stringify(f)+')',f);

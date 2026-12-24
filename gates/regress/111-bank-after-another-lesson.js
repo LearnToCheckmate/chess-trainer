@@ -34,11 +34,11 @@ L.run(async()=>{
   const T=today();
   const CASES=[
     {id:'TC-R191a',store:{ct_learnprog:{[KEY]:{learned:true,days:[T],bseq:5}},ct_lessonfin:{n:5,by:{[KEY]:5}}},
-     want:(n,d)=>/finish a different lesson, then come back/.test(n)&&d.length===1,what:'no second bank without another lesson: the note says so and days stay 1'},
+     want:(n,d)=>/Finish another lesson first, then this one can count again/.test(n)&&d.length===1,what:'no second bank without another lesson: the note says so and days stay 1'},
     {id:'TC-R191b',store:{ct_learnprog:{[KEY]:{learned:true,days:[T],bseq:5}},ct_lessonfin:{n:6,by:{[KEY]:5,"King's Gambit":6}}},
-     want:(n,d)=>d.length===2&&d[1]===T+'#2'&&/day 2 of 10/.test(n),what:'another lesson finished after the bank: a second day banks today ('+T+'#2) and the note counts day 2'},
+     want:(n,d)=>d.length===2&&d[1]===T+'#2'&&/clean run 2 of 10/.test(n),what:'another lesson finished after the bank: a second day banks today ('+T+'#2) and the note counts day 2'},
     {id:'TC-R191c',store:{ct_learnprog:{[KEY]:{learned:true,days:[T]}},ct_lessonfin:{n:6,by:{"King's Gambit":6}}},
-     want:(n,d)=>/Today is already banked/.test(n)&&d.length===1,what:'a bank stored before #550 (no bseq) still waits: days stay 1'},
+     want:(n,d)=>/This lesson has already counted/.test(n)&&d.length===1,what:'a bank stored before #550 (no bseq) still waits: days stay 1'},
   ];
   for(const c of CASES){
     const b=await L.launch({geo:'kunal761',name:'bank-'+c.id,store:Object.assign({ct_pool:'3'},c.store)});await b.open();
@@ -52,20 +52,20 @@ L.run(async()=>{
   const b=await L.launch({geo:'kunal761',name:'bank-it',store:{ct_pool:'3'}});await b.open();
   let ok=true;try{await D.states['practice-m0'](b);await D.tapBtn(b,/^Hints$/,400);await playThrough(b);}catch(e){ok=false;L.note('TC-R191d: '+String(e).slice(0,120));}
   const n1=(await D.noteText(b))||'';
-  L.say(ok&&/Complete!/.test(n1)&&/Hints were on during this run/.test(n1),'TC-R191d DENOMINATOR a clean run with hints on reached Complete! and says hints were on',{n1:n1.slice(0,200)});
+  L.say(ok&&/Complete!/.test(n1)&&/You had hints on, so this one does not count/.test(n1),'TC-R191d DENOMINATOR a clean run with hints on reached Complete! and says hints were on',{n1:n1.slice(0,200)});
   const bk=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-bank-it"]');if(!e)return null;const r=e.getBoundingClientRect();return {t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,txt:e.textContent||e.getAttribute('aria-label')/* batch 13: icon-only, named by aria-label */,vw:innerWidth,vh:innerHeight};});
   L.say(!!bk&&bk.t>=0&&bk.b<=bk.vh&&bk.l>=0&&bk.r<=bk.vw&&bk.h>=44&&/Bank it/.test(bk.txt),'TC-R191d the row offers "Bank it" on screen, 44px or taller ("'+(bk&&bk.txt)+'")',bk);
   const d0=await days(b)||[];
   let again=false;if(bk){try{await b.page.locator('[data-ct="lesson-bank-it"]').click();await b.settle(700);const n2=(await D.noteText(b))||'';again=!/Complete!/.test(n2);await playThrough(b);}catch(e){L.note('bank-it: '+String(e).slice(0,120));}}
   const n3=(await D.noteText(b))||'';const d1=await days(b)||[];
-  L.say(d0.length===0&&again&&/Complete!/.test(n3)&&!/Hints were on/.test(n3)&&d1.length===1&&d1[0]===T,'TC-R191d Bank it restarts the line with the hint off, and the clean run banks today (days '+d0.length+' -> '+d1.length+')',{d0,again,n3:n3.slice(0,200),d1});
+  L.say(d0.length===0&&again&&/Complete!/.test(n3)&&!/You had hints on/.test(n3)&&d1.length===1&&d1[0]===T,'TC-R191d Bank it restarts the line with the hint off, and the clean run banks today (days '+d0.length+' -> '+d1.length+')',{d0,again,n3:n3.slice(0,200),d1});
   L.say(b.errs.length===0,'TC-R191 zero app errors',b.errs.slice(0,3));
   await b.close();
   // (e) a line whose finish is played out after it
   const TX='Traxler Counterattack',txDays=(b)=>b.page.evaluate((k)=>{try{const p=JSON.parse(localStorage.getItem('ct_learnprog')||'{}');return Object.keys(p).filter(x=>x.split('\u00A7')[0]===k).reduce((a,x)=>a.concat(p[x].days||[]),[]);}catch(e){return null;}},TX);
-  for(const c of [{k:'clean',days:1,want:/Flawless/,not:/already banked/,what:'clean: one flawless day, and the note does not say today is already banked'},
-    {k:'a wrong try',days:0,want:/A wrong try slipped in/,not:/Flawless \u00b7/,what:'after a wrong try: no day, and the note says why'},
-    {k:'the bulb on',days:0,want:/Hints were on during this run/,not:/Flawless \u00b7/,what:'with the hints on: no day, and the note says why'}]){
+  for(const c of [{k:'clean',days:1,want:/No mistakes/,not:/has already counted/,what:'clean: one flawless day, and the note does not say today is already banked'},
+    {k:'a wrong try',days:0,want:/One wrong move, so this one does not count|Nearly there\. Play it once with no hints and no wrong moves/,not:/No mistakes/,what:'after a wrong try: no day, and the note says why'},
+    {k:'the bulb on',days:0,want:/You had hints on, so this one does not count/,not:/No mistakes/,what:'with the hints on: no day, and the note says why'}]){
     const t=await L.launch({geo:'kunal761',name:'bank-once',store:{ct_pool:'3',ct_lessonplace:JSON.stringify({[TX]:{p:'p',v:'',k:13,msg:'',h:0,m:0,b:1}})}});await t.open();let ok=true,miss=true;
     try{await D.openLesson(t,'Gambits',/^Traxler Counterattack$/,{keep:true});await t.settle(500);
       if(c.k==='a wrong try'){await t.move('d8','g5',900);miss=/\u2717/.test((await D.noteText(t))||'');}if(c.k==='the bulb on')await D.tapBtn(t,/^Hints$/,400);

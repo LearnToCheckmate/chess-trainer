@@ -66,7 +66,7 @@ const fillWords=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div')].f
 /* PZ13: the hint is the white bubble's words; the count is the count box's two lines, found by its words ('Puzzle N of M', 'N of M' or 'N/M' over the tier) */
 const hintSays=async(b)=>{const w=await Z.said(b);return w&&/^\u{1F4A1}/u.test(w.t)?w.t:null;};
 const countBox=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[role=button],div')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=40&&q.height<=64&&q.width>60&&q.width<innerWidth*0.7&&/^(?:Puzzle )?\d+ ?(?:of|\/) ?\d+/.test((x.innerText||'').replace(/\s+/g,' ').trim());}).sort((p,q)=>p.getBoundingClientRect().width*p.getBoundingClientRect().height-q.getBoundingClientRect().width*q.getBoundingClientRect().height)[0];
-  if(!e)return null;const t=(e.innerText||'').replace(/\s+/g,' ').trim();const m=/^(?:Puzzle )?(\d+) ?(?:of|\/) ?(\d+)/.exec(t);const s=/ \u00b7 \u{1F525} (\d+)(?= |$)/u.exec(t),r=/ \u00b7 (\u2713|\d{3,4})$/u.exec(t);return {t,n:+m[1],d:+m[2],streak:s?+s[1]:null,rating:r?(r[1]==='\u2713'?'solved':+r[1]):null};});   /* PZ16: the streak may stand there without the rating */
+  if(!e)return null;const t=(e.innerText||'').replace(/\s+/g,' ').trim();const m=/^(?:Puzzle )?(\d+) ?(?:of|\/) ?(\d+)/.exec(t);const s=/ \u00b7 \u{1F525} (\d+)(?= |$)/u.exec(t),r=/ \u00b7 (\u2713|level (\d{3,4}))$/u.exec(t);return {t,n:+m[1],d:+m[2],streak:s?+s[1]:null,rating:r?(r[1]==='\u2713'?'solved':+r[2]):null};   /* RE-KEYED batch 18 HM21 (finding B4-03): the number is the puzzle's and says so, 'level 600' */});   /* PZ16: the streak may stand there without the rating */
 // the count box's second line, and the room it has: `need` is the width of the tier in words and the streak alone, in that line's own type, the least the streak asks for
 const roomFor=(b,streak)=>b.page.evaluate((streak)=>{const vis=x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1;};const e=[...document.querySelectorAll('span')].filter(x=>vis(x)&&/(Novice|Apprentice|Student|Adept|Skilled|Expert|Master|Grandmaster) \d+\/\d+/.test(x.textContent||'')&&/^(?:Puzzle )?\d+ ?(?:of|\/) ?\d+/.test(((x.parentElement||{}).innerText||'').trim()))[0];if(!e)return null;
   const tier=/(Novice|Apprentice|Student|Adept|Skilled|Expert|Master|Grandmaster) \d+\/\d+/.exec(e.textContent)[0];const c=document.createElement('span'),cs=getComputedStyle(e);c.textContent=tier+' \u00b7 \u{1F525} '+streak;c.style.cssText='position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;font:'+cs.font+';letter-spacing:'+cs.letterSpacing;document.body.appendChild(c);const need=c.getBoundingClientRect().width;c.remove();
@@ -131,7 +131,7 @@ L.run(async()=>{
     await b2.page.evaluate((k)=>localStorage.setItem(k,JSON.stringify({solved:{},streak:4,best:6,xp:40,online:0,onlineIds:{}})),PZKEY);
     await b2.open();
     await b2.tile('Puzzles');await b2.settle(600);
-    await tapBtn(b2,/^(Start training|Train next puzzle)$/);await b2.settle(900);
+    await tapBtn(b2,/^(Start training|Solve the next puzzle)$/);await b2.settle(900);
     const pre=await b2.metrics();const bare=await countBox(b2);
     await tapBtn(b2,/^\u{1F4A1} Hint$/u);await b2.settle(700);
     const hs2=await hintSays(b2),live=await countBox(b2);const post=await b2.metrics();
@@ -154,7 +154,7 @@ L.run(async()=>{
     await b3.page.evaluate(([k,st,be])=>localStorage.setItem(k,JSON.stringify({solved:{},streak:st,best:be,xp:40,online:0,onlineIds:{}})),[PZKEY,streak,best]);
     await b3.open();
     await b3.tile('Puzzles');await b3.settle(600);
-    await tapBtn(b3,/^(Start training|Train next puzzle)$/);await b3.settle(900);
+    await tapBtn(b3,/^(Start training|Solve the next puzzle)$/);await b3.settle(900);
     await tapBtn(b3,/^\u{1F4A1} Hint$/u);await b3.settle(700);
     const v=await countBox(b3);const t=(v&&v.t)||'';
     if(want)L.say(!!v&&v.streak===want,'820x1180: a streak of '+streak+' (best '+best+') prints '+want+' whole with the hint up, and not best ("'+t+'")',v);
@@ -188,14 +188,14 @@ L.run(async()=>{
       } else {
         L.say(p1.solved===0,tag+': R2 TC-PZ-03 after a reveal the solved map is UNCHANGED - no solved count, no rank, no tier step',{p1});
         L.say((p1.xp||0)>(p0.xp||0)&&(p1.puz||0)>=1,tag+': R3 and the XP and the Daily 3 puzzle step are still credited',{xpBefore:p0.xp,xpAfter:p1.xp,daily3puz:p1.puz});
-        L.say(!!line&&!/Solved!/.test(line)&&/answer shown/i.test(line),tag+': R4 the closing line is not "Solved!" and says the answer was shown',{line});
+        L.say(!!line&&!/Solved!/.test(line)&&/You saw the answer/.test(line),tag+': R4 the closing line is not "Solved!" and says the answer was shown',{line});
         // R4b [#548 item (153); jobs/puzzle-finished-with-answer-shown-pays-streak-and-xp-2026-11-03]: and it does not PRAISE in the same
         // breath - the line read '... not counted as solved. Mate in 2 — nicely done.' The streak and XP half of that job is Kunal's
         // 'show-no-rank' (R3 above) and is not changed.
-        L.say(!!line&&/answer shown/i.test(line)&&!/nicely done/i.test(line),tag+': R4b TC-PZ-SHOWN the revealed finish does not say "nicely done" beside "not counted as solved"',{line});
+        L.say(!!line&&/You saw the answer/.test(line)&&!/nicely done/i.test(line),tag+': R4b TC-PZ-SHOWN the revealed finish does not say "nicely done" beside "not counted as solved"',{line});
         // R4c [#550, the orchestrator's a10 on questions build__1794388896663-q10, from Kunal's show-no-rank of 11 Oct 2026]: the line
         // says plainly what a revealed finish earns - no rank - and what it still counts for - XP and the streak - matching R2 and R3.
-        L.say(!!line&&/no rank/i.test(line)&&/XP/.test(line)&&/streak/i.test(line),tag+': R4c TC-PZ-SHOWN the revealed finish says it earns no rank and still counts for XP and the streak',{line});
+        L.say(!!line&&/does not count toward your rank/i.test(line)&&/streak/i.test(line) /* RE-KEYED batch 18 HM21, row 56: 'You saw the answer, so this one does not count toward your rank. It does keep your streak.' - the sentence no longer names the XP */,tag+': R4c TC-PZ-SHOWN the revealed finish says it earns no rank and still counts for XP and the streak',{line});
       }
       L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,tag+': R5 no app error beyond the allowed engine trap',b.errs.slice(0,2));
       await b.close();
@@ -213,7 +213,7 @@ L.run(async()=>{
       await b.move('e1','e8',1300);await b.settle(500);await b.move('e8','f8',1300);await b.settle(900);
       const p1=await prog(b), line=await closing(b);
       L.say(p1.streak===((p0.streak||0)+1),tag+': R6 ARRIVAL the puzzle was finished after the Reset',{p0,p1,line});
-      L.say(p1.solved===0&&!!line&&/answer shown/i.test(line),tag+': R6 a reveal survives Reset of the same puzzle - no solved count, and the closing line says the answer was shown',{p1,line});
+      L.say(p1.solved===0&&!!line&&/You saw the answer/.test(line),tag+': R6 a reveal survives Reset of the same puzzle - no solved count, and the closing line says the answer was shown',{p1,line});
       await b.close();
     }
   }
@@ -297,7 +297,7 @@ L.run(async()=>{
   for(const [st,want] of [['roadmap',/^Novice puzzles · 0 of 10$/],['roadmap-rank1',/^\S+ puzzles · \d+ of \d+$/]]){
     const b=await L.launch({geo:'kunal730',name:'pz-tier-'+st});await b.open();let ok=true;
     try{await Z.states[st](b);await b.settle(400);}catch(e){ok=false;}
-    const h=await b.page.evaluate(()=>{const btn=[...document.querySelectorAll('button')].find(x=>/^(Start training|Train next puzzle)$/.test((x.innerText||'').trim()));if(!btn)return null;
+    const h=await b.page.evaluate(()=>{const btn=[...document.querySelectorAll('button')].find(x=>/^(Start training|Solve the next puzzle)$/.test((x.innerText||'').trim()));if(!btn)return null;
       const card=btn.parentElement;const bolds=[...card.querySelectorAll('div')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&parseInt(getComputedStyle(d).fontWeight)>=800&&(d.innerText||'').trim());return bolds.length?(bolds[0].innerText||'').trim():null;});
     L.say(ok&&!!h,'TC-PZ-TIER '+st+' PRECONDITION the roadmap card is on screen and its heading was read',{h});
     L.say(!!h&&want.test(h)&&!/^(Novice|Apprentice)$/.test(h),'TC-PZ-TIER '+st+': the roadmap heading names the TIER and the progress into it ("'+h+'"), not a bare rank name',{h});
@@ -325,7 +325,7 @@ L.run(async()=>{
   for(const geo of ['kunal761','kunal730','390','se']){
     for(const [st,want] of chipStates){
       const b=await L.launch({geo:L.geoKey(geo),name:'pz-chip-'+geo+'-'+st});await b.open();let ok=true;
-      try{if(st==='rank1-train'){await Z.states['roadmap-rank1'](b);await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,900);}else await Z.states[st](b);await b.settle(500);}catch(e){ok=false;}
+      try{if(st==='rank1-train'){await Z.states['roadmap-rank1'](b);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,900);}else await Z.states[st](b);await b.settle(500);}catch(e){ok=false;}
       const c=await b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');
         /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2 'Novice 10/10 moves to the row under the buttons'):
            700 tall and over the tier line is in the count box of the count row under the buttons, and the top row is one line (Back, Puzzles, Menu);
@@ -502,7 +502,7 @@ L.run(async()=>{
         const cBelow=()=>{const g=[...document.querySelectorAll('div')].filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&d.getBoundingClientRect().width>0).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return false;const bt=g.getBoundingClientRect().top;
           return [...document.querySelectorAll('span,div')].some(e=>e.childElementCount===0&&/^Puzzle \d+ of \d+$/.test((e.textContent||'').trim())&&(r=>r.width>0&&r.height>0&&r.top>bt)(e.getBoundingClientRect()));};
         const loop=()=>{const t=performance.now()-T0;const w=bw();if(w!=null)window.__nj.push([Math.round(t),w,!!document.querySelector('[data-ct="pz-count-row"]')||cBelow()]);if(t<3000)requestAnimationFrame(loop);};requestAnimationFrame(loop);});
-      await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,0);await b.page.waitForTimeout(3400);
+      await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,0);await b.page.waitForTimeout(3400);
       r=await b.page.evaluate(()=>{const f=window.__nj||[];const i0=f.findIndex(x=>x[1]>=150);const fs=i0<0?[]:f.filter(x=>x[0]>=f[i0][0]&&x[0]<=f[i0][0]+1000);
         const tEnd=fs.length?fs[fs.length-1][0]:0;const late=(window.__njMut||[]).filter(t=>t>tEnd-500&&t<=tEnd).length;
         const ser=[];for(const x of fs){const l=ser[ser.length-1];if(l&&l[1]===x[1])l[2]++;else ser.push([x[0]-fs[0][0],x[1],1]);}

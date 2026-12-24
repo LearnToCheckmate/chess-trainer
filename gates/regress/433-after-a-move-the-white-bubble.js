@@ -87,7 +87,7 @@ const tryIs=()=>{try{const src=fs.readFileSync(process.env.CT_APP||path.join(__d
 //    that its line came (it read '!!w', which is true of any reading of the screen, so the precondition passed while no try had been made).
 const TASK1='^White to play\\. One knight move hits two things at once\\.$';
 const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-tac-'+G.k);let err=null,m0=null,w=null,wc=null,a=null,ac=null,a2=null,r=null,rc=null,h=null,g1=null,f6=null,d7=null;
-  const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK1,gone:'^(Not (legal|Kg1)|Have another look)',show});
+  const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK1,gone:'^(Not Kg1|That piece cannot move there|Have another look)',show});
   try{await b.open();await D.states['tactics'](b);await b.settle(1000);m0=await rd(null);await shot(b,G.k+'-tactics-0-fresh');
     g1=await sqOf(b,'g1');f6=await sqOf(b,'f6');
     await b.move('g2','g1',500);await b.settle(300);w=await rd('Not Kg1\\.');await shot(b,G.k+'-tactics-1-wrong');
@@ -149,7 +149,7 @@ const puzzles=async(G)=>{const P=G.k+' puzzles: ';const b=await LAUNCH(G,'g433-p
     bubble(P,'after the first right move (Re8+)',r,m0,e8,GG,/^✓ Re8\+: good! Now finish it\.$/);
     bubble(P,'after the solve (Rxf8#)',s,m0,f8,GG,/^🎉 Solved! Re8 checks, Rf8 is forced, and Rxf8 is mate\.$/);closed(P,'after the solve (Rxf8#)',sc,m0);
     L.say(!!sc&&!sc.bub&&!!s2&&!!s2.bub&&WHITE.test(s2.bub.bg)&&/^🎉 Solved! /.test(s2.bub.text)&&same(s2.board,m0.board),P+'TC-LY26m the eye opens the closed explanation again ('+(s2&&s2.bub?('"'+s2.bub.text.slice(0,40)+'" in '+s2.bub.bg):'no bubble')+'; closed before it: '+(sc&&!sc.bub)+')',s2&&s2.bub&&s2.bub.box);
-    bubble(P,'after Show move on the next puzzle',v,n0,vq,G2,/^👁 Play \S+: squares highlighted\.$/);closed(P,'after Show move on the next puzzle',vc,n0);}
+    bubble(P,'after Show move on the next puzzle',v,n0,vq,G2,/^👁 Play \S+\. The two squares are lit\.$/ /* HM21: it ended ': squares highlighted.' */);closed(P,'after Show move on the next puzzle',vc,n0);}
   L.say(b.errs.length===0,P+'TC-LY26k zero app errors',b.errs.slice(0,3));await b.close();};
 
 // ── THE MISTAKES DRILL: gate 351's three typed cards (material, fork, material), entered from Review as gate 123 does. A wrong move (Qb3), the solve
