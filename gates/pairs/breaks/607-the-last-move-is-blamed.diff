@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7270,7 +7270,7 @@
+   if(n>TRY_RUN&&S.slice(-TRY_RUN).every(x=>typeof x==='number'&&x>=TRY_SAFE))return {k:'won',by:'safe'};
+   if(!win&&g.turn===side&&Math.abs(s)<=TRY_LEVEL&&P.filter((x,i)=>i>0&&x.turn!==side).length>=TRY_HOLD)return {k:'held',by:'moves'};
+   return null;}
+-function tryFault(P,S,side,end){let at=-1,most=-Infinity;for(let i=1;i<P.length;i++){if(P[i].turn===side)continue;if(end&&end.k!=='lost'){at=i;continue;}
++function tryFault(P,S,side,end){let at=-1,most=-Infinity;for(let i=1;i<P.length;i++){if(P[i].turn===side)continue;if(end){at=i;continue;}
+     const a=S[i-1],b=typeof S[i]==='number'?S[i]:-1000,d=typeof a==='number'?awayCost(a,b):0;if(d>=most){most=d;at=i;}}return at;}
+ const tryBack=(P,S,i)=>({P:P.slice(0,i),S:S.slice(0,i)});
+ /* WHAT IS PRACTICED TODAY (tryDeal), out of the list, the ten he was dealt (D: {made, cards}, by position) and what he did (w, as a trouble spot's: by position, {t, ok} or {t, again}). The ones whose day has
