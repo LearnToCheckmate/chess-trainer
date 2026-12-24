@@ -128,6 +128,14 @@ const to=m=>sqn(m.tr,m.tc), from=m=>sqn(m.fr,m.fc);
 const paren=(T,a,m)=>{const x=/^(\S+) (allows mate|hangs the \w+): the (\w+) on ([a-h][1-8]) takes back\. Try again\.$/.exec(T||'');const N={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
   if(!x){const y=/^(\S+) .*\((\S+)\)\. Try again\.$/.exec(T||'');return y&&y[1].replace(/[+#]+$/,'')===y[2].replace(/[+#]+$/,'')?T+' [the reply is spelt as the move]':T;}
   const r=legal(a).find(z=>from(z)===x[4]&&to(z)===to(m)&&N[mover(a,z).t]===x[3]);return r?(x[1]+' '+x[2]+' ('+san(a,r)+'). Try again.'):T;};
+// RE-KEYED batch 18 PZ22 (the second app audit's B3-03: what the move took, and what takes back, are counted): "Qf7 hangs the queen (Rxf7)" is "Qf7 gives up the queen for a rook (Rxf7)", and an even
+// swap "only trades rooks". True here when the reply is legal, takes the piece named on the square just moved to, and what is named is all that comes back: the man the move took and, where it can be
+// taken in its turn, the one that takes; an even swap, when the two pieces named are the two taken, alike in worth, and they can take back.
+const swapped=(T,S,p,a,m)=>{const N={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q'},took=target(p,m);let x;
+  if((x=/^(\S+) gives up the (\w+) for (an? \w+(?: and an? \w+)?) \((\S+)\)\. Try again\.$/.exec(T))){const r=legal(a).find(y=>san(a,y).replace(/[+#]$/,'')===x[4].replace(/[+#]$/,''));if(x[1]!==S||!r||to(r)!==to(m)||target(a,r).t!==N[x[2]])return false;
+    const back=legal(mk(a,r)).some(y=>to(y)===to(r)),got=[...(took?[took.t]:[]),...(back?[mover(a,r).t]:[])],w=got.reduce((n,t)=>n+VAL[t],0);return x[3].split(' and ').map(y=>N[y.replace(/^an? /,'')]).sort().join('')===got.sort().join('')&&w<VAL[N[x[2]]];}
+  if((x=/^(\S+) only trades (?:(\w+)s|the (\w+) for an? (\w+))\. Try again\.$/.exec(T)))return x[1]===S&&!!took&&mover(p,m).t===N[x[2]||x[3]]&&took.t===N[x[2]||x[4]]&&VAL[took.t]===VAL[mover(p,m).t]&&legal(a).some(y=>to(y)===to(m));
+  return false;};
 const movesOf=(p,t)=>legal(p).filter(m=>mover(p,m).t===t);
 const hits=(p2,m,s)=>{const [r,c]=rc(s);return attackers(p2.board,r,c,opp(p2.turn)).some(a=>a.r===m.tr&&a.c===m.tc);};   // after m, does the moved piece attack s
 const sans=(p,ms)=>ms.map(m=>san(p,m));
@@ -357,6 +365,7 @@ L.run(async()=>{
           if((mm=/^(\S+) (hangs|drops) the (pawn|knight|bishop|rook|queen) \((\S+)\)\. Try again\.$/.exec(T))){const r=legal(a).find(x=>san(a,x).replace(/[+#]$/,'')===mm[4].replace(/[+#]$/,''));const v=r&&target(a,r);const nameOf={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'};
             if(mm[1]===S&&!!r&&!!v&&v.c==='w'&&nameOf[v.t]===mm[3]&&((mm[2]==='hangs')===(to(r)===to(m)))&&(VAL[mover(a,r).t]<VAL[v.t]||!legal(mk(a,r)).some(x=>to(x)===to(r))))fH++;else fWrong.push(S+' -> '+T);continue;}
           if(T==='Not '+S+'. '+row.miss){fN++;continue;}
+          if(swapped(T,S,p,a,m)){fH++;continue;}   /* PZ22 */
           fWrong.push(S+' -> '+T);}
         L.say(hasFn&&wrongs.length>0&&fBare.length===0,g+'TC-R246f '+nm+': the shipped tacWrongLine, run in node, gives a line for each of its '+wrongs.length+' legal wrong moves - never empty, never the bare fixed line ('+fBare.length+' bare)',fBare.slice(0,4));
         L.say(hasFn&&fMate.length===0,g+'TC-R246f '+nm+': where a reply mates (found by playing every reply), the function says that mate first and not the card\'s sentence ('+fM+' such moves)',fMate.slice(0,4));
@@ -379,9 +388,10 @@ L.run(async()=>{
           const okk=mm[1]===S&&!!r&&!!v&&v.c==='w'&&nameOf[v.t]===mm[3]&&((mm[2]==='hangs')===(to(r)===to(m)))&&(VAL[mover(a,r).t]<VAL[v.t]||!legal(mk(a,r)).some(x=>to(x)===to(r)));
           if(!okk)untrue.push(T);}
         else if(T==='Not '+S+'. '+row.miss){nMiss++;}
+        else if(/^\S+ (?:gives up|only trades) /.test(T)){nWhy++;if(!swapped(T,S,p,mk(p,m),m))untrue.push(T);}   /* PZ22 */
         else other.push(S+' -> '+T);}
       L.say(wrongs.length>0&&bare.length===0,g+'TC-R246a '+nm+': each of its '+wrongs.length+' legal wrong moves, played, shows a reason or the card\'s own line - never the bare fixed line ('+bare.length+' bare)',bare.slice(0,6));
-      L.say(other.length===0&&nWhy+nMiss===wrongs.length-bare.length,g+'TC-R246a '+nm+': every wrong-move line is one of the three known forms - a mate allowed, a piece hung, or "Not <move>. <the card\'s line>" ('+nWhy+' from the board, '+nMiss+' the card\'s line)',other.slice(0,4));
+      L.say(other.length===0&&nWhy+nMiss===wrongs.length-bare.length,g+'TC-R246a '+nm+': every wrong-move line is one of the known forms - a mate allowed, a piece hung or given up for less, an even swap, or "Not <move>. <the card\'s line>" ('+nWhy+' from the board, '+nMiss+' the card\'s line)',other.slice(0,4));
       L.say(hasFn&&drift.length===0,g+'TC-R246g '+nm+': the line on screen for each of its '+wrongs.length+' wrong moves is exactly the shipped tacWrongLine for that move ('+drift.length+' differ)',drift.slice(0,3));
       L.say(untrue.length===0,g+'TC-R246a '+nm+': every line that names a mate or a piece hung is true of the board (the reply is legal and mates, or takes that piece there for profit)',untrue.slice(0,4));
       L.say(cut.length===0&&maxH>0,g+'TC-R246a '+nm+': the wrong-move line is wholly inside its box on every one of them (tallest '+maxH+'px)',cut.slice(0,4));
