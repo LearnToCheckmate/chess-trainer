@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..36f5b46 100644
+index f99e087..05ee5d0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14628,3 +14628,3 @@ function AppMain(){
+@@ -17362,3 +17362,3 @@ function AppMain(){
    const pzDayKey=(p)=>(p.ext&&!p.url&&p.pos)?('fen:'+toFEN(p.pos)):String(p.id||'');
--  const pzPractice=(p)=>{if(!p||p.mine||pzSandboxed())return false;const d=daily3Ref.current,k=pzDayKey(p);return !!(k&&d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]);};
-+  const pzPractice=(p)=>{if(!p||p.mine||pzSandboxed())return false;const d=daily3Ref.current,k=pzDayKey(p);return !!(k&&d&&d.date===new Date().toISOString().slice(0,10)&&d.ids&&d.ids[k]);};
+-  const pzPractice=(p)=>{if(!p||p.mine)return false;const d=daily3Ref.current,k=pzDayKey(p);return !!(k&&d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]);};
++  const pzPractice=(p)=>{if(!p||p.mine)return false;const d=daily3Ref.current,k=pzDayKey(p);return !!(k&&d&&d.date===new Date().toISOString().slice(0,10)&&d.ids&&d.ids[k]);};
    const pzLate=(p,shown)=>!shown&&!!p&&!p.ext&&pzPractice(p)&&daily3Ref.current.ids[pzDayKey(p)]===2&&!pzSolvedRef.current[p.id];

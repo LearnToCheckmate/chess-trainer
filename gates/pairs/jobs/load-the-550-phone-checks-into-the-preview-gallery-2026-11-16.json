@@ -20,7 +20,7 @@
   {
    "name": "a-look-card-dropped",
    "patch": "breaks/g15-a-look-card-dropped.diff",
-   "why": "one of the look cards (LST, the Review list) is missing, so the queue holds seven cards where the pin names eight. Re-targeted at #554 B3: the audit-picks card it used to drop left the queue with EXP",
+   "why": "one of the look cards (LST, the Review list) is missing, so the queue holds seven cards where the pin names eight. Re-targeted at #554 B3: the audit-picks card it used to drop left the queue with EXP Re-targeted with QA47 (batch 18, B7), the same mutation on the new set: the card it drops is LIS (Your games), the successor of LST, so the queue holds 23 cards where the pin names 24.",
    "mustFailIn": [
     "375x679"
    ]
