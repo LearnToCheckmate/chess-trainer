@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5309,3 +5309,3 @@
+    the review makes now for a move that still is one - the saved card takes its grade and words and keeps its own record (when it was saved and practised, its wait) */
+-function mistakesFollow(list,gone,fresh){if(!Array.isArray(list))return list;const G=new Set(gone||[]),F=fresh||{};let ch=false;const out=[];
++function mistakesFollow(list,gone,fresh){if(!Array.isArray(list))return list;const G=new Set(),F=fresh||{};let ch=false;const out=[];
+   for(const x of list){const k=(x&&x.fen)?(x.fen+'|'+(x.played||'')):null;if(k&&G.has(k)){ch=true;continue;}const f=k?F[k]:null;

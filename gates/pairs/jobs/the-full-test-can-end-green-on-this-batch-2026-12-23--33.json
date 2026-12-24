@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--33",
+ "about": "QA49 (batch 18, B17): gate 33, the review is the same every time, fell from the floor of gates shown able to fail when RV52 keyed two of its lines again (191a7c2f, fdd7c1c5: the single-worker search is found with its bound on the nodes, and the second look's own call is read). No job named the gate. The break is the gate's own last control, made a patch: the review's depth 14 for 16 (its record fe25c184 of 10 Dec, three red of 32: the pool's depth line through the identifier and the two lines that hold the single-worker path to the pool's depth). The whole gate is graded, at its one size (375x730, where it was written: it reviews the Opera game on the pool, on one worker and on the fallback). NOT COVERED: the second look's own line (RV52: 16 plus 5, 4, 3 or 2 by level) has no break of its own here; a phone's speed; his look.",
+ "gate": "gates/regress/33-reproducible-review.js",
+ "checks": [
+  "."
+ ],
+ "situations": [
+  {
+   "name": "all",
+   "match": "."
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-review-searches-to-depth-14",
+   "patch": "breaks/qa49-33-the-review-searches-to-depth-14.diff",
+   "why": "the review's search depth is 14, not 16: at 14 the engine prefers 15...Nxd7 in the Opera game, never sees the mate, and the famous move is mislabelled",
+   "mustFailIn": [
+    "all"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
