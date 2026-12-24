@@ -25,7 +25,8 @@ const IN_PAGE=()=>{try{if(window.__ctDrawn)return;
   const px=(e,ps)=>{const f=parseFloat(getComputedStyle(e,ps||null).fontSize);const svg=e.closest&&e.closest('svg');
     if(svg&&e!==svg){let k=1;try{const m=e.getCTM();if(m)k=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1;}catch(x){}return f*k*sc(svg,!zoomIn());}return f*sc(e,!zoomIn());};
   const reach=(e,far)=>{const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2,N=(far||200)*2;
-    const own=(x,y)=>{if(!(x>=0&&y>=0&&x<innerWidth&&y<innerHeight))return false;const h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h));};
+    const strip=e.closest('[data-mstrip]'),band=(h,x)=>{if(!strip||!h.closest('[data-ct^="strip-tapband-"]'))return false;const m=document.elementFromPoint(x,cy);return !!m&&(m===e||e.contains(m));};   // LY34 (gate 475's own reading until WB6 made it this one): a tap on a band of Review's strip goes to the move in its column
+    const own=(x,y)=>{if(!(x>=0&&y>=0&&x<innerWidth&&y<innerHeight))return false;const h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h)||band(h,x));};
     const walk=(dx,dy)=>{let n=0;while(n<N&&own(cx+dx*(n+1)*0.5,cy+dy*(n+1)*0.5))n++;return n*0.5;};const met=own(cx,cy);const up=met?walk(0,-1):0,dn=met?walk(0,1):0,lf=met?walk(-1,0):0,rt=met?walk(1,0):0;
     return {met,w:r1(q.width),h:r1(q.height),rw:r1(lf+rt),rh:r1(up+dn),up:r1(up),dn:r1(dn),x:r1(cx),y:r1(cy),l:r1(cx-lf),r:r1(cx+rt),t:r1(cy-up),b:r1(cy+dn),top:r1(q.top)};};
   const shown=(e)=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none')return false;}return true;};
