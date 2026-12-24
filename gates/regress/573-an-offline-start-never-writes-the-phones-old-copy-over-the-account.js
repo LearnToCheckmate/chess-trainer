@@ -141,13 +141,14 @@ const CLOUD={'firebase-app.js':'export function initializeApp(c){return {options
     'export function onAuthStateChanged(a,cb){S.push(cb);setTimeout(()=>cb(A.currentUser),0);return ()=>{};} export async function signOut(){try{sessionStorage.setItem("fs573out",String(1+(+sessionStorage.getItem("fs573out")||0)));}catch(e){}A.currentUser=null;S.forEach(f=>f(null));} export async function reauthenticateWithPopup(){} export async function deleteUser(){}',
   'firebase-firestore.js':'const M=('+MODEL.toString()+')();\n'+NAMES.map(n=>'export const '+n+'=M.'+n+';').join(' ')};
 const cloud=(b)=>b.ctx.route(u=>u.href.startsWith(GS),(r)=>{const f=r.request().url().slice(GS.length).split('?')[0];return CLOUD[f]?r.fulfill({status:200,contentType:'application/javascript',body:CLOUD[f]}):r.abort();});
-// index.html's own two lines that read and write the account, as they stand in the page under test
-const bridgeSrc=(html)=>{const m=/\n[ \t]*(C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d\)\{[^\n]*)\n/.exec(html);return m?m[1]:null;};
+// index.html's own lines that read and write the account, as they stand in the page under test: _load and _save, and since AC15 the one writer in front of them (seenDoc, mine)
+const bridgeSrc=(html)=>{const m=/\n[ \t]*((?:let seenDoc='';[\s\S]*?)?C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d\)\{[^\n]*)\n/.exec(html);return m?m[1]:null;};
+const BRIDGE_ARGS=['C','auth','db','doc','getDoc','getDocFromServer','setDoc','updateDoc','writeBatch','FieldPath'];   // the last two are not given: the page's writer then writes with merge, as it does for any stand-in that has no FieldPath
 // CT_G573_BRIDGE=lines (the no-browser tool, which loads no module files; never the graded run): those two lines are put over the model on the page's own CTCloud, and the kept
 // account is handed over as the files would do it
 const LINES=(a)=>{const uid=a[0],name=a[1],src=a[2],model=a[3];let real;Object.defineProperty(window,'CTCloud',{configurable:true,enumerable:true,get(){return real;},set(v){real=v;try{
   const M=(0,eval)('('+model+')')();const U={uid:uid,displayName:name,email:'gate573@example.test',photoURL:null};const auth={currentUser:null};try{auth.currentUser=localStorage.getItem('ct_owner')?U:null;}catch(e){}
-  new Function('C','auth','db','doc','getDoc','getDocFromServer','setDoc',src)(v,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc);
+  new Function(...a[4],src)(v,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc,M.updateDoc);
   v._signOut=function(){try{sessionStorage.setItem('fs573out',String(1+(+sessionStorage.getItem('fs573out')||0)));}catch(e){}auth.currentUser=null;v._emit(null);return Promise.resolve();};
   const emit=()=>v._emit(auth.currentUser?{uid:U.uid,name:U.displayName,email:U.email,photo:null}:null);
   if(navigator.onLine===false)window.addEventListener('online',()=>setTimeout(emit,60),{once:true});else setTimeout(emit,60);}catch(e){console.error('gate 573, the bridge: '+e);}}});};
@@ -185,7 +186,7 @@ const start=async(name,o)=>{o=o||{};const b=await L.launch({geo:o.geo||'kunal761
     try{delete Navigator.prototype.serviceWorker;}catch(e){}},JSON.stringify({line:o.line||'up',lag:o.lag==null?1500:o.lag,ping:40,docs:o.docs===undefined?{[DOC]:account()}:o.docs}));
   if(o.off)await b.ctx.addInitScript(()=>{try{if(!sessionStorage.getItem('fs573offset')){sessionStorage.setItem('fs573offset','1');sessionStorage.setItem('fs573off','1');}}catch(e){}});
   if(o.full)await b.ctx.addInitScript(FULL);
-  if(BRIDGE==='lines')await b.ctx.addInitScript(LINES,[UID,NAME,bridgeSrc(PAGE),MODEL.toString()]);
+  if(BRIDGE==='lines')await b.ctx.addInitScript(LINES,[UID,NAME,bridgeSrc(PAGE),MODEL.toString(),BRIDGE_ARGS]);
   else{await cloud(b);if(process.env.CT_INDEX)await b.ctx.route(/\/(index\.html)?(\?.*)?$/,r=>r.request().resourceType()==='document'?r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:PAGE}):r.continue());}
   await b.open();return b;};
 const fsx=(b,f,...a)=>b.page.evaluate(([f,a])=>window.__fs?window.__fs[f](...a):null,[f,a]);
@@ -220,7 +221,7 @@ const cards=(o)=>(J((o||{}).ct_mymistakes)||[]).map(c=>c&&c.played);
 // the model alone, and index.html's two lines over it, in node
 const inNode=(seed)=>{const ss={_:{fs573:JSON.stringify(seed)},getItem(k){return Object.prototype.hasOwnProperty.call(this._,k)?this._[k]:null;},setItem(k,v){this._[k]=String(v);}},win={};
   const M=new Function('window','sessionStorage','performance','return ('+MODEL.toString()+')()')(win,ss,{now:()=>Date.now()});const C={},auth={currentUser:{uid:UID}};const src=bridgeSrc(PAGE);
-  if(src)new Function('C','auth','db','doc','getDoc','getDocFromServer','setDoc',src)(C,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc);return {C,auth,fs:win.__fs,src};};
+  if(src)new Function(...BRIDGE_ARGS,src)(C,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc,M.updateDoc);return {C,auth,fs:win.__fs,src};};
 const blocks={
   // ════════ index.html's own _load and _save, alone, over the model: in node ════════
   load:async()=>{const T='index.html, the read of the account alone (node): ';const told=(p)=>p.then(d=>({got:d}),e=>({refused:e&&e.code||String(e)}));
