@@ -6,9 +6,10 @@
 // <dir> is a read-only snapshot of the tracker (artifact 5326ERvZCZ5tEYRkPavPTF) as ArtifactData saves it with out_dir:
 //   <dir>/answerkey/<gameId>.json                                   the whole `answerkey` collection (67 documents on 23 Dec 2026)
 //   <dir>/docs/chesscom-saved-reviews-kunal2023-2026-11-10.json     the 42 saved reviews read move by move on 10 Nov
-//   <dir>/docs/chesscom-review-185163502752-read-2026-11-04.json    one game read move by move on 4 Nov
+//   <dir>/docs/chesscom-review-<gameId>-read-2026-11-04.json        one game read move by move on 4 Nov
 // Nothing is written to the tracker and nothing here is an engine run. The snapshot itself is not committed (it carries
-// browser and device notes this note has no use for); readings.json is the extract every table is made from.
+// browser and device notes this note has no use for), and neither is readings.json, the extract every table is made from: it is
+// a list of his games with the players' names, and the repository is public.
 'use strict';
 const fs = require('fs'), path = require('path');
 const RAW = process.env.RV3_RAW;
@@ -70,9 +71,10 @@ for (const f of akFiles) {
 }
 // ---- 2. readings that exist only as prose on the founding game (transcribed by hand from the two fields named)
 {
-  const gid = '184024052818', g = game(gid);
+  const gid = akFiles.map(f => f.slice(0, -5)).find(k => 'earlierReadingsOfThisSameRow' in J(path.join(akDir, k + '.json')));   // the founding game is the one whose document carries this field
+  if (!gid) throw new Error('no answerkey document has earlierReadingsOfThisSameRow'); const g = game(gid);
   const P = (label, when, text, src) => { const o = parsePairs(text); o.readAt = when; o.surface = 'review-page'; g.readings.push(reading(gid, label, src, o)); };
-  P('18 Sep 20:14Z (partial)', '2026-09-18T20:14Z', 'Accuracy 60.2/66.6 Best 8/16 Mistake 4/5 Excellent 10/7 GameRating 400/650', 'flags/bench-chesscom-review-page-drifts-across-time-2026-09-18 field theThreeReadings; answerkey/184024052818 field earlierReadingsOfThisSameRow');
+  P('18 Sep 20:14Z (partial)', '2026-09-18T20:14Z', 'Accuracy 60.2/66.6 Best 8/16 Mistake 4/5 Excellent 10/7 GameRating 400/650', 'flags/bench-chesscom-review-page-drifts-across-time-2026-09-18 field theThreeReadings; answerkey/' + gid + ' field earlierReadingsOfThisSameRow');
   P('18 Sep 22:24Z', '2026-09-18T22:24Z', 'Brilliant 0/1, Great 1/1, Book 1/1, Best 8/12, Excellent 8/9, Good 7/4, Inaccuracy 7/4, Mistake 3/7, Miss 4/3, Blunder 2/0, Accuracy 54.5/60.6, Game Rating 200/400', 'flags/bench-chesscom-review-page-drifts-across-time-2026-09-18 field theThreeReadings ("Full third reading")');
   const o = parsePairs('Accuracy 57.9/64.5 Best 8/13 Mistake 4/6 GameRating 300/550'); o.readAt = '2026-09-18T06:06Z'; o.surface = 'his own screenshot (02:06 his clock); the flag calls it the archive list in one field and the review panel in another';
   g.readings.push(reading(gid, '18 Sep 02:06 his screenshot (partial)', 'flags/bench-chesscom-review-page-drifts-across-time-2026-09-18 field theThreeReadings', o));
@@ -90,15 +92,16 @@ for (const gid of Object.keys(sv.games)) {
 }
 // ---- 4. one game read move by move on 4 Nov
 {
-  const d = J(path.join(RAW, 'docs/chesscom-review-185163502752-read-2026-11-04.json')), gid = '185163502752', p = d.panel;
+  const F4 = fs.readdirSync(path.join(RAW, 'docs')).find(f => /^chesscom-review-\d+-read-2026-11-04\.json$/.test(f)), gid = /\d+/.exec(F4)[0], D4 = 'docs/' + F4.replace(/\.json$/, '');
+  const d = J(path.join(RAW, 'docs', F4)), p = d.panel;
   const L = { Brilliant: '!', Great: 'G', Best: 'B', Excellent: 'e', Good: 'g', Book: 'k', Inaccuracy: 'i', Mistake: 'm', Miss: 'x', Blunder: 'b', Forced: 'f' };
   const txt = GR.map(gname => gname + ' ' + String(p[gname]).replace(/\s*\(.*$/, '')).join(', ') + ', Accuracy ' + p.accuracy + ', Game Rating ' + p.gameRating;
   const o = parsePairs(txt); o.readAt = '2026-11-04T22:41Z'; o.surface = 'review-page, stepped through move by move (opening it re-ran the review, the document says)'; o.by = d.createdBy;
   const letters = d.perPly.map(s => L[s.split(' ')[3]] || '?').join('');
   const evals = d.perPly.map(s => s.split(' ')[4]);
-  game(gid).readings.push(reading(gid, '4 Nov read move by move', 'docs/chesscom-review-185163502752-read-2026-11-04 (panel, perPly)', o, { perMove: letters, perMoveEval: evals, perMoveSan: d.perPly.map(s => s.split(' ')[2]) }));
+  game(gid).readings.push(reading(gid, '4 Nov read move by move', D4 + ' (panel, perPly)', o, { perMove: letters, perMoveEval: evals, perMoveSan: d.perPly.map(s => s.split(' ')[2]) }));
   const o2 = parsePairs('Accuracy 80.0/80.3 Best 11/7 Excellent 8/14 Good 3/2 Book 3/2 Inaccuracy 0/1 Mistake 0/2'); o2.readAt = '2026-10-11T23:00Z'; o2.surface = 'his screenshots of Sun 11 Oct (Miss and Blunder cut off; the hour is not recorded)';
-  game(gid).readings.push(reading(gid, '11 Oct his screenshots (partial)', 'docs/chesscom-review-185163502752-read-2026-11-04 field otherReadingsOfTheSameGame', o2));
+  game(gid).readings.push(reading(gid, '11 Oct his screenshots (partial)', D4 + ' field otherReadingsOfTheSameGame', o2));
 }
 // ---- order, and fold exact repeats (same minute, same 20 counts) into one reading
 const key = r => GR.map(g => r.w[g] + '/' + r.b[g]).join(' ');

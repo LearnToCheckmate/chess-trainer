@@ -3165,7 +3165,7 @@ function refuteTxt(R){
    budget (3 x 700 ms, at most 12 cards a list) and asks its engine nothing for them.
    brilLineRead(pos,ucis,sq): sq is the square of the offered piece. It is followed while it moves without taking anything, until it is taken (taken: at which half move, which
    man). Once it takes a man itself the offer is over (on: at which half move): what becomes of it after that is counted like any other man, and nothing that later stands on its old
-   square is mistaken for it (the draft kept the square, so 15...Nf5 of game 1035761290 called a pawn taken on f5 "the piece").
+   square is mistaken for it (the draft kept the square, so 15...Nf5 in one of his games called a pawn taken on f5 "the piece").
    THE COUNT STOPS at the last move of the line that takes nothing and is not answered by a capture; the line's last move counts as such only when it takes nothing and the OTHER
    side has nothing to win in the position it leaves (what the mover could still win there stays uncounted - it is his). W and L are the men won and lost up to there, the like for
    like taken out (a knight for a bishop too); back is the capture that wins the offered piece's worth back. */
@@ -5115,7 +5115,7 @@ const BRIL_A_LINE=3.6754;   // clause A: lossWin must be under this, the top of 
                is graded on its own numbers at rule A's 3.6754 - the line it was graded by before - until its next review. The cap's waiver
                needs no Quick numbers and holds there too.
      THE CAP   the centipawn cap (220 or 90) is not asked when the mover is still BRIL_CAP_WAIVE (5) pawns or more ahead after the move: a
-               sacrifice from a won position where the engine had something even bigger keeps its label (his 33.Reg6+ against bono2: 960
+               sacrifice from a won position where the engine had something even bigger keeps its label (a 33.Reg6+ of his: 960
                centipawns behind 33.Re3 at Deep, both winning, 5.36 winning chances given up).
    Measured on his 42 saved reviews (docs/run-questions build__1797783639411-q14): 33 of chess.com's 33 Brilliants at Quick, Deep, Deeper and
    Deepest with 9, 9, 8, 9 extras; 77 in the famous games at Quick, as before. ext.ruleE===false grades by rule A as it stood (the regrade
@@ -5126,11 +5126,11 @@ const BRIL_CAP_WAIVE=5.0;   // BR10: the centipawn cap is waived when the mover'
    same at every review depth:
      THE SWAP TEST   a piece LEFT where it can be taken does not count when taking it costs the taker as much or more, through a capture the move
                      set up - with what the move itself has just taken counted on the mover's side. #554's item 69 asked this of a queen only; it is
-                     asked of every piece now. 18...Bd5 (v koup09, chess.com Best) leaves the f8 rook and takes the b7 rook back; 15.b5 (v
-                     gentel1310, Best) leaves a knight that cannot be taken, because b5 uncovers the bishop on his queen. Counting the piece taken is
-                     BR8's finding: without it 23...exf4 (v Valdnei-CS, queen for queen with a pawn on top) still passed as a queen sacrifice.
+                     asked of every piece now. 18...Bd5 (chess.com Best) leaves the f8 rook and takes the b7 rook back; 15.b5 (Best)
+                     leaves a knight that cannot be taken, because b5 uncovers the bishop on his queen. Counting the piece taken is
+                     BR8's finding: without it 23...exf4 (queen for queen with a pawn on top) still passed as a queen sacrifice.
      THE QUEEN TEST  a queen PUT where it can be taken does not count when, with every capture on that square played out and a pawn that queens
-                     counted as a queen (brilSqNet), the mover ends level or ahead: 24...Qxf1+ (v Valdnei-CS, chess.com Great) is a queen for two
+                     counted as a queen (brilSqNet), the mover ends level or ahead: 24...Qxf1+ (chess.com Great) is a queen for two
                      rooks, and 24...Qc1+ of his 19 Dec game (Great) is a queen for a rook and a new queen. Asked of checks too, unlike clause T.
    Measured on the built rule (claude/agents/brilliant/br14/table.js; the table of docs/run-questions build__1797783639411-q18): in his 42 reviews
    chess.com's Brilliants kept of 33 and extras go 33,9 / 33,9 / 33,8 / 33,9 to 33,4 / 33,4 / 33,3 / 33,4 at Quick, Deep, Deeper, Deepest on the bench
@@ -15729,8 +15729,8 @@ function AppMain(){
         const _part=_eng.abandoned?{}:anaPartGet(_ck,_gb);const _hasG=(g0,g1)=>{for(let i=g0;i<=g1;i++)if(!_part[i]||!_part[i].ok)return false;return true;};
         /* batch 18 RV18 (jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24, his #556 recording LNG 25:11-26:30:
            'Analyzing move 68 of 103' for the 80 s he watched): THE COUNT MOVES WITH EACH POSITION, NOT EACH GROUP. It counted only whole table
-           groups (REV_TBLK positions), so while one hard endgame position searched (58 s and 90 s at depth 16, plies 69-77 of chess.com
-           174055211202, measured here at pool 2) the line stood still for minutes. A position whose search has finished now counts at once
+           groups (REV_TBLK positions), so while one hard endgame position searched (58 s and 90 s at depth 16, plies 69-77 of his long
+           game, measured here at pool 2) the line stood still for minutes. A position whose search has finished now counts at once
            (_inF, per group in flight); a group that is searched again starts its count again, and the shown count never goes back (_pTop). */
         const _inF={};let _pTop=0;const _pNow=()=>{let x=done;for(const k in _inF)x+=_inF[k];const f=x/(N+1);if(f>_pTop)_pTop=f;_setP(_pTop*REV_FIRST_SHARE);};
         const _block=async(ev0,lo,hi)=>{for(let g=lo;g<=hi;g+=_TBLK){if(_anaStop.on)return;const g1=Math.min(hi,g+_TBLK-1);
@@ -15744,7 +15744,7 @@ function AppMain(){
         _eng.workers=_slots.length;
         /* batch 18 RV18 (the same job): A WORKER THAT IS FREE TAKES THE NEXT GROUP. Each worker used to own a fixed block of the game
            ((N+1)/workers, in whole groups), so the review waited on whichever block held the slow positions while the other workers sat
-           idle: measured on his game 174055211202 at pool 2 on the tree before, worker 1 finished its block (positions 0-51) at 50 s and
+           idle: measured on that same game at pool 2 on the tree before, worker 1 finished its block (positions 0-51) at 50 s and
            idled for 205 s while worker 2 searched 52-103, whose plies 69-77 alone took 3 1/2 minutes (275 s in all). The groups are
            independent - each is searched from its own cleared table (#377's cadence, fresh at g), and the block split never decided an
            answer - so the workers now take groups from one queue, in order, and a slow group holds only its own worker. */
@@ -20800,7 +20800,7 @@ function AppMain(){
           {id:'HND-AIR',looks:'LS6,RV13',c:'Airplane mode: turn it ON, open a lesson and a Review: the offline words show whole, then a thin amber line covering nothing. Then turn it OFF again.',n:'Airplane mode (LSN-7 and LSN-8, RV13). Turn Airplane mode ON, open a lesson, then Review: the offline words show whole, then a thin amber line that covers nothing. Turn Airplane mode OFF again.'},
           {id:'HND-OUT',looks:'S03,L12',c:'Open the menu, then tap on the dark area outside it: it closes. Do it upright, then sideways.',n:'A tap outside the menu (SDU-5 upright, SDW-6 sideways). Open the menu. Tap on the dark area outside the sheet. It should close. Do it with the phone upright, then turn it sideways and do it again.'},
           {id:'HND-LTX',looks:'QA23',c:'iOS Larger Text: set Settings, Accessibility, Display and Text Size, Larger Text to the largest. Open a puzzle, Review and Play: is the board about the size it is at normal text?',n:'iOS Larger Text (QA23). In iOS Settings, Accessibility, Display & Text Size, Larger Text: set it to the largest size. Open the app and look at a puzzle, then Review, then Play: the board should be about the size it is at the normal text size, and nothing cut off. Put the text size back afterwards.'},
-          {id:'HND-CC',looks:'RV11,RV12,RV22',c:'chess.com open beside the app: the same game in both. Compare the accuracy, the Best and Excellent counts, and the numbers for Kunal2023 v Kevitsch.',n:'chess.com beside the app (RV11, RV12, RV22). Open the same game in chess.com and in the app\'s Review, side by side. Compare: the accuracy for each side, the Best and Excellent boundary, and for Kunal2023 v Kevitsch every number that differs. Tell me what chess.com reads.'},
+          {id:'HND-CC',looks:'RV11,RV12,RV22',c:'chess.com open beside the app: the same game in both. Compare the accuracy, the Best and Excellent counts, and the numbers for the game of card KEV.',n:'chess.com beside the app (RV11, RV12, RV22). Open the same game in chess.com and in the app\'s Review, side by side. Compare: the accuracy for each side, the Best and Excellent boundary, and for the game of card KEV every number that differs. Tell me what chess.com reads.'},
         ];
         try{window.__ctGalItems=ITEMS.map(x=>({k:x.k,t:x.t,cards:x.G.map(c=>c.id),sound:!!x.snd}));window.__ctGalHands=HANDS.map(h=>({id:h.id,c:h.c,looks:h.looks.split(',')}));window.__ctGallery=SC.map(x=>({id:x.id,g:x.g,looks:String(x.looks||'').split(',').filter(Boolean),jobs:String(x.jobs||'').split(',').filter(Boolean),stub:!!x.stub,c:x.c||'',steps:(x.steps||[]).map(t=>({id:t.id,l:t.l,tap:t.tap||null}))}));}catch(e){}
         /* THE STEPS SEAM [#549, item (51); jobs/three-latent-faults-the-452-hold-opens-steps-fallback-x-locator-and-landscape-

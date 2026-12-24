@@ -1,6 +1,6 @@
 # RV3: what moves chess.com's Blunder count on a stored review
 
-Batch 18, seat B6, build #557. Job `bench-blunder-drift-investigate`. A measurement and a note: nothing in the app and nothing under `gates/` is changed. Dates are New York days, so the tracker's "27 Sep re-harvest" is the evening of 26 Sep here and the "10 Nov" reading is 8:45pm that evening. A "re-grade" below means chess.com showing different grades for the same finished game.
+Batch 18, seat B6, build #557. Job `bench-blunder-drift-investigate`. A measurement and a note: nothing in the app and nothing under `gates/` is changed. Dates are New York days, so the tracker's "27 Sep re-harvest" is the evening of 26 Sep here and the "10 Nov" reading is 8:45pm that evening. A "re-grade" below means chess.com showing different grades for the same finished game. A game goes by a number ("game 7" is the 7th of the 42 saved reviews, in the order of their chess.com numbers), with no names; the lists game by game are not kept in the public repository.
 
 ## In short
 
@@ -8,7 +8,7 @@ Batch 18, seat B6, build #557. Job `bench-blunder-drift-investigate`. A measurem
 2. **It is chess.com re-grading the game, not the way we read the page.** In 81 of 81 pairs the ten counts add up to the same number of moves per side at both ends. Where a reading also shows every move's grade (43 readings), the panel and the moves agree on 860 of 860 counts. And 13 pairs are identical on all twenty counts and both accuracies.
 3. **The Blunder count never moves alone.** In all 27 pairs where it moved, the accuracy moved too; a re-grade moves a median of 9 of the 20 counts. Per side, a re-grade leaves the Blunder count where it was 76% of the time (104 of 136), moves it by one 19% (26), by two 4% (5) and by four once.
 4. **What moves it is chess.com running the whole game again; the moves that change are, as far as the data can show, the ones near its Blunder line.** That line is a loss of about a fifth of the winning chance, and it shows cleanly in his games: among moves that walk into a forced mate, all 21 graded Blunder had the mover no worse than 4.39 pawns down before the move, and all 14 graded Mistake had the mover 4.91 down or worse. Sides with many moves near that line are the ones whose count moves.
-5. **Not determinable from what we hold:** which moves changed in any of the 32 changed counts (chess.com showed the moves once per game, on 10 Nov), what starts a re-grade, and whether the new run differs by depth, time or engine. One more move-by-move sitting on 11 named games would name the moves (section 8).
+5. **Not determinable from what we hold:** which moves changed in any of the 32 changed counts (chess.com showed the moves once per game, on 10 Nov), what starts a re-grade, and whether the new run differs by depth, time or engine. One more move-by-move sitting on 11 games would name the moves (section 8).
 6. **For the app's comparison:** keep Blunder as a band of one either way per side per game. The comparison script still guards it as exact.
 
 ## 1. What we hold
@@ -17,20 +17,20 @@ Batch 18, seat B6, build #557. Job `bench-blunder-drift-investigate`. A measurem
 |---|---|---|
 | tracker collection `answerkey` (67 documents) | the review page's summary panel, read by the weekly harvester in his Chrome; later readings of a game are kept beside the first (`priorReading`, `secondReading_2026_11_24`, `reading_2026_12_01`, `_12_08`, `_12_15`) | 67 |
 | tracker `docs/chesscom-saved-reviews-kunal2023-2026-11-10` | 42 saved reviews read on 10 Nov: the panel and every move's grade | 42 |
-| tracker `docs/chesscom-review-185163502752-read-2026-11-04` | one game read move by move on 4 Nov, with chess.com's evaluation after each move | 1 |
+| tracker `docs/chesscom-review-<game 30>-read-2026-11-04` | one game read move by move on 4 Nov, with chess.com's evaluation after each move | 1 |
 | flags `bench-chesscom-review-page-drifts-across-time-2026-09-18`, `bench-fifth-reading-blunder-moved-2026-09-19` | the founding game's readings of 18 Sep, some only in prose | 1 |
 
-Together: 73 games, 158 readings, 154 of them complete. Complete readings by day: 18 Sep 9, 22 Sep 2, 26 Sep 16, 3 Oct 5, 26 Oct 12, 4 Nov 1, 10 Nov 42, 16 Nov 11, 24 Nov 4, 1 Dec 21, 8 Dec 20, 15 Dec 11. Games by number of complete readings: one 32, two 19, three 12, four 6, six 4. The 41 games with two or more are listed at the end; every count of every reading is in `rv3/out/games.txt`.
+Together: 73 games, 158 readings, 154 of them complete. Complete readings by day: 18 Sep 9, 22 Sep 2, 26 Sep 16, 3 Oct 5, 26 Oct 12, 4 Nov 1, 10 Nov 42, 16 Nov 11, 24 Nov 4, 1 Dec 21, 8 Dec 20, 15 Dec 11. Games by number of complete readings: one 32, two 19, three 12, four 6, six 4. The scripts at the end make the list of the 41 games with two or more, and of every count of every reading, from the tracker.
 
 ## 2. The reading or chess.com?
 
-chess.com. Three checks, all from `rv3/out/summary.txt` and `rv3/out/moves.txt`:
+chess.com. Three checks, all from `rv3/out/totals-summary.txt` and `rv3/out/totals-moves.txt`:
 
 - **The moves are all still there.** In 81 of 81 pairs the ten counts sum to the same number of moves per side before and after, which a half-built page would not do. And in 0 of 81 would swapping White and Black in one reading bring the two closer, so it is not a column mix-up.
 - **The panel is the moves.** In the 43 readings that show each move's grade, the panel's twenty counts equal the tally of the moves on 860 of 860. Forced moves (45 in the 42 games) have their own grade and sit in none of the ten rows.
 - **When chess.com has not re-graded, we read the same thing twice.** 13 pairs are identical on all twenty counts and both accuracies.
 
-Two slips in our own records, neither touching a count: `gates/fixtures/chesscom-panels.json` carries the 26 Sep counts on 10 of its 32 rows under the earlier reading's `readAt` (3.4 to 8.3 days off, `rv3/out/fixture-check.txt`); and the 19 Sep flag prints the founding game's Miss as 3/4 where the answer key and the 18 Sep flag both have 4/3.
+Two slips in our own records, neither touching a count: `gates/fixtures/chesscom-panels.json` carries the 26 Sep counts on 10 of its 32 rows under the earlier reading's `readAt` (3.4 to 8.3 days off); and the 19 Sep flag prints the founding game's Miss as 3/4 where the answer key and the 18 Sep flag both have 4/3.
 
 ## 3. When a review comes back different
 
@@ -60,23 +60,23 @@ Over the 68 pairs that moved (136 sides):
 | Best | 99 (73%) | 18 |
 | Excellent, Good | 105 each (77%) | 28, 31 |
 
-So Blunder changes on fewer sides only because there are few Blunders (0.8 a side). Move for move it is one of the less steady grades, not one of the steady ones. Book is the only row that never moved. Brilliant is close but not fixed: 5 sides, and 17.Bxh7+ (174386847848), a Brilliant on 18 and 26 Sep, was Good on 10 Nov.
+So Blunder changes on fewer sides only because there are few Blunders (0.8 a side). Move for move it is one of the less steady grades, not one of the steady ones. Book is the only row that never moved. Brilliant is close but not fixed: 5 sides, and 17.Bxh7+ (game 13), a Brilliant on 18 and 26 Sep, was Good on 10 Nov.
 
 The Blunder count itself, per side per re-grade: unchanged 104, by one 26, by two 5, by four 1. Up 24 times, down 8. Over every reading of a game, 57 of 82 sides show the same count each time, 18 a spread of one, 7 a spread of two or more.
 
-What moves with it: Mistake goes the opposite way on 17 of the 32, the same way on 6; Miss the opposite way on 9, the same way on 10. So the usual trade is Blunder for Mistake, but far from always. The side's accuracy moved the opposite way on 19 and the same way on 13. All 32 are listed in `rv3/out/summary.txt`, section 5.
+What moves with it: Mistake goes the opposite way on 17 of the 32, the same way on 6; Miss the opposite way on 9, the same way on 10. So the usual trade is Blunder for Mistake, but far from always. The side's accuracy moved the opposite way on 19 and the same way on 13.
 
 ## 5. The moves we can actually see
 
-- **One game read move by move twice** (185163502752, 4 Nov and 10 Nov): 9 of 62 moves changed grade, every one a single step in the middle of the ladder (Excellent, Good, Best, Inaccuracy). Both Blunders, 28.Qh6 and 30.Qh3, stayed. The accuracy moved 3.1 points on each side.
-- **Twelve move cards from his 22 Sep recording** (184179360928) against 10 Nov: 9 match a played move; 7 kept their grade, 2 changed (11.Nb3 Good to Excellent, 21...e4 Miss to Mistake). The Blunder, 37...Rxf2+, stayed.
+- **One game read move by move twice** (game 30, 4 Nov and 10 Nov): 9 of 62 moves changed grade, every one a single step in the middle of the ladder (Excellent, Good, Best, Inaccuracy). Both Blunders, 28.Qh6 and 30.Qh3, stayed. The accuracy moved 3.1 points on each side.
+- **Twelve move cards from his 22 Sep recording** (game 20) against 10 Nov: 9 match a played move; 7 kept their grade, 2 changed (11.Nb3 Good to Excellent, 21...e4 Miss to Mistake). The Blunder, 37...Rxf2+, stayed.
 - **Six Brilliants on record before 10 Nov:** five still Brilliant on 10 Nov, one not (17.Bxh7+).
 
 All three Blunders we can follow lose far more than the line asks (two walk into mate from a better position, the third drops 43 points), and all three stayed. No game has two move-by-move readings with a different Blunder count, so no changed Blunder can be named.
 
 ## 6. Where chess.com's Blunder line sits
 
-Measured on the 10 Nov grades with the app's own Quick numbers for the same moves (`rv3/out/moves.txt`, E4 and E8). chess.com's evaluations and the app's are close: on the 55 positions of the 4 Nov read they differ by a median of 0.11 pawns.
+Measured on the 10 Nov grades with the app's own Quick numbers for the same moves (`rv3/out/totals-moves.txt`, E4 and E8). chess.com's evaluations and the app's are close: on the 55 positions of the 4 Nov read they differ by a median of 0.11 pawns.
 
 - **Every one of the 65 Blunders loses at least 16.6 points of winning chance** on the app's scale; 60 lose 20 or more. Going the other way it is not clean: 34 Mistakes and 47 Misses also lose 20 or more. A Miss is mostly the reply to an opponent's error (86 of 119 follow a Mistake, Miss or Blunder) that still leaves the mover standing.
 - **The clean view is the 45 moves that walk into a forced mate.** After such a move the mover has nothing, so the loss is exactly what the mover had before. Sorted by that: Blunder 21 moves, the mover at 16.6 or more (4.39 pawns down or better); Mistake 14 moves, 14.1 or less (4.91 down or worse); Inaccuracy 5 moves, 4.3 or less (8.44 down or worse). No Blunder below a Mistake, no Mistake above a Blunder.
@@ -98,9 +98,9 @@ About 1.2 error moves a side lose between 15 and 25 points, the stretch where ch
 
 A lean, not a proof: 72 sides, and the games read more often had more chances to move. Three cases:
 
-- **185721181566, White (4, then 5, then 3).** All five Blunders of 10 Nov walk into mate; two of them from just above the line (the mover at 16.6 and 22.9 before).
-- **174540842570, his side (0, 0, 0, then 4 on 1 Dec), the largest change we hold.** A lost rook ending: 25 of his moves were made from 3.5 to 6 pawns down, where the score keeps switching between a number and a forced mate. Each king move the engine reads as letting mate in is a Blunder if he stood better than about 4.4 down and a Mistake if worse than 4.9.
-- **184024052818, the founding game (White 2, 2, 0, 1, 1, 2).** Here the line does not explain it. On 10 Nov White's Blunder was 32.Rxf2, a loss of 54 points, nowhere near the line, yet the 9:05pm reading of 18 Sep had no Blunder at all. That run graded the whole game more mildly (accuracy up 2.9 and 2.6, Miss down, Mistake up), so a re-run can differ by much more than a nudge.
+- **Game 34, White (4, then 5, then 3).** All five Blunders of 10 Nov walk into mate; two of them from just above the line (the mover at 16.6 and 22.9 before).
+- **Game 16, his side (0, 0, 0, then 4 on 1 Dec), the largest change we hold.** A lost rook ending: 25 of his moves were made from 3.5 to 6 pawns down, where the score keeps switching between a number and a forced mate. Each king move the engine reads as letting mate in is a Blunder if he stood better than about 4.4 down and a Mistake if worse than 4.9.
+- **Game 18, the founding game (White 2, 2, 0, 1, 1, 2).** Here the line does not explain it. On 10 Nov White's Blunder was 32.Rxf2, a loss of 54 points, nowhere near the line, yet the 9:05pm reading of 18 Sep had no Blunder at all. That run graded the whole game more mildly (accuracy up 2.9 and 2.6, Miss down, Mistake up), so a re-run can differ by much more than a nudge.
 
 **Not shown.** Which moves changed, in any of the 32 cases. What starts a re-grade. Whether the new run is deeper, shorter or a different engine: the page does not say, and no two readings of one game carry chess.com's own evaluations.
 
@@ -110,7 +110,7 @@ A lean, not a proof: 72 sides, and the games read more often had more chances to
 
 Needs his computer and Chrome; this machine cannot do it.
 
-1. **To name the moves: one more move-by-move sitting, read exactly as on 10 Nov** (review page, the grade of each ply off the eval graph, the panel, nothing pressed), on the 11 games (of the 18 read again since) whose latest panel shows a Blunder count different from 10 Nov: 174137371866, 174540842570, 180000436342, 184024052818, 184179360928, 184222697658, 185163502752, 185721181566, 185762944264, 186035936376, 186134847868. Record chess.com's evaluation after each Blunder, Mistake and Miss, as the 4 Nov read did. Set against the 10 Nov grades this names every move behind 15 changed counts (and if chess.com has re-graded a game again by then, the same comparison still names every move that changed since 10 Nov). If only one game: 174540842570. By the weekly harvester, or the orchestrator's session that did the 10 Nov read (42 games in one sitting).
+1. **To name the moves: one more move-by-move sitting, read exactly as on 10 Nov** (review page, the grade of each ply off the eval graph, the panel, nothing pressed), on the 11 games (of the 18 read again since) whose latest panel shows a Blunder count different from 10 Nov: games 10, 16, 17, 18, 20, 21, 30, 34, 35, 38 and 39 (`out/summary.txt`, section 10, once the scripts are run). Record chess.com's evaluation after each Blunder, Mistake and Miss, as the 4 Nov read did. Set against the 10 Nov grades this names every move behind 15 changed counts (and if chess.com has re-graded a game again by then, the same comparison still names every move that changed since 10 Nov). If only one game: game 16. By the weekly harvester, or the orchestrator's session that did the 10 Nov read (42 games in one sitting).
 2. **To find what starts a re-grade:** on one of the five weekly games, right after the weekly panel read, open the review move by move, then read the panel again an hour later and the next week. Three reads of one game.
 
 ## 9. For the app's side
@@ -121,58 +121,19 @@ Needs his computer and Chrome; this machine cannot do it.
 
 ## The 41 games with two or more complete readings
 
-Blunder count White/Black at each reading. Full counts: `rv3/out/games.txt`.
+The Blunder count moved on 20 of the 41, and stood still on 21.
 
-| game | White v Black | readings |
+| the game was read | games | Blunder count moved |
 |---|---|---|
-| 1030379640 | kvigchess v Kunal2023 | 26 Sep 2/0, 10 Nov 2/0 |
-| 1034559274 | Kunal2023 v kvigchess | 3 Oct 0/1, 10 Nov 0/1 |
-| 1035735492 | kvigchess v Kunal2023 | 3 Oct 0/0, 10 Nov 0/0 |
-| 1035761290 | kvigchess v Kunal2023 | 3 Oct 0/1, 10 Nov 0/1 |
-| 174087094684 | Kunal2023 v bono2 | 26 Sep 0/2, 10 Nov 0/3, 1 Dec 0/3 **moved** |
-| 174137371866 | XxBrainzxX v Kunal2023 | 26 Sep 1/0, 10 Nov 1/0, 1 Dec 1/1 **moved** |
-| 174294340246 | Kunal2023 v gomdz | 26 Sep 0/4, 10 Nov 0/4, 1 Dec 0/4 |
-| 174331795882 | Kunal2023 v KyokaSuigetsu_0 | 18 Sep 2/1, 26 Sep 0/1, 10 Nov 0/1 **moved** |
-| 174386847848 | Kunal2023 v madefrom_WAR | 18 Sep 0/1, 26 Sep 0/0, 10 Nov 0/1 **moved** |
-| 174431023868 | jpmarriott v Kunal2023 | 18 Sep 1/0, 26 Sep 1/0, 10 Nov 1/0 |
-| 174433078044 | Kunal2023 v gentel1310 | 18 Sep 0/0, 26 Sep 0/0, 10 Nov 0/0 |
-| 174540842570 | Eggy93 v Kunal2023 | 18 Sep 0/0, 26 Sep 0/0, 10 Nov 0/0, 1 Dec 1/4 **moved** |
-| 180000436342 | edsonsidney1 v Kunal2023 | 18 Sep 0/1, 26 Sep 0/0, 10 Nov 0/1, 1 Dec 1/2 **moved** |
-| 184024052818 | Astojke v Kunal2023 | 18 Sep 6:24pm 2/0, 18 Sep 7:00pm 2/0, 18 Sep 9:05pm 0/0, 26 Sep 1/0, 10 Nov 1/0, 1 Dec 2/2 **moved** |
-| 184116683632 | Alcides1958 v Kunal2023 | 26 Sep 1/0, 10 Nov 1/1 **moved** |
-| 184179360928 | Kunal2023 v Kevitsch | 22 Sep 0/1, 26 Sep 0/1, 10 Nov 0/1, 1 Dec 0/2 **moved** |
-| 184222697658 | tolleredgnget v Kunal2023 | 22 Sep 2/0, 26 Sep 2/0, 10 Nov 2/0, 1 Dec 2/1 **moved** |
-| 184267782076 | Kunal2023 v Bloodyfloor | 26 Sep 0/2, 10 Nov 0/2 |
-| 184422899706 | AndreyGoncharen v Kunal2023 | 26 Sep 0/0, 10 Nov 0/0 |
-| 184628225358 | abdallah050195 v Kunal2023 | 3 Oct 2/1, 10 Nov 2/1 |
-| 184766858946 | Kunal2023 v homfran | 3 Oct 0/1, 26 Oct 0/2, 10 Nov 0/1 **moved** |
-| 184869895938 | Valdnei-CS v Kunal2023 | 26 Oct 2/0, 10 Nov 1/0 **moved** |
-| 184924183572 | Kunal2023 v plevalevente | 26 Oct 0/0, 10 Nov 0/0 |
-| 185124478280 | peer1958 v Kunal2023 | 26 Oct 1/1, 10 Nov 2/1 **moved** |
-| 185163502752 | Kunal2023 v ZvhnHsJ | 26 Oct 2/0, 4 Nov 2/0, 10 Nov 2/0, 1 Dec 2/1 **moved** |
-| 185267153616 | Kunal2023 v chesssqueen87237 | 26 Oct 0/1, 10 Nov 0/2 **moved** |
-| 185328827408 | Kunal2023 v korbanbann3d | 26 Oct 0/0, 10 Nov 0/0 |
-| 185445195262 | Kunal2023 v Vidarigi | 26 Oct 1/1, 10 Nov 1/1, 24 Nov 1/1, 1 Dec 1/1, 8 Dec 1/1, 15 Dec 1/1 |
-| 185721181566 | MMStar2207 v Kunal2023 | 26 Oct 4/0, 10 Nov 5/0, 24 Nov 3/0, 1 Dec 3/0, 8 Dec 3/0, 15 Dec 3/0 **moved** |
-| 185762944264 | Zippothecat v Kunal2023 | 26 Oct 3/0, 10 Nov 3/0, 24 Nov 3/1, 1 Dec 3/1, 8 Dec 3/1, 15 Dec 3/1 **moved** |
-| 185887758904 | koup09 v Kunal2023 | 26 Oct 1/0, 10 Nov 1/0, 1 Dec 1/0 |
-| 185937251266 | the_legendary_saiyan v Kunal2023 | 24 Nov 1/1, 1 Dec 1/1, 8 Dec 1/1, 15 Dec 1/1 |
-| 185958880758 | scowill v Kunal2023 | 26 Oct 1/0, 10 Nov 1/0, 1 Dec 1/0 |
-| 186035936376 | Kunal2023 v MKarthill | 10 Nov 0/0, 16 Nov 0/2 **moved** |
-| 186134847868 | AlemioCu v Kunal2023 | 10 Nov 2/1, 16 Nov 3/2, 1 Dec 3/2 **moved** |
-| 186232561236 | gsharenkapov v Kunal2023 | 10 Nov 0/0, 16 Nov 0/0 |
-| 186474370120 | Kunal2023 v WataGwaan76 | 10 Nov 0/0, 16 Nov 0/0, 1 Dec 0/0 |
-| 186557099162 | Kunal2023 v joshuayuu | 16 Nov 0/1, 1 Dec 0/1 |
-| 187093197564 | j0oong v Kunal2023 | 16 Nov 2/2, 1 Dec 3/1 **moved** |
-| 187336446698 | harrysinclair v Kunal2023 | 16 Nov 0/0, 1 Dec 0/0 |
-| 188165378402 | Turat_1984 v Kunal2023 | 8 Dec 1/0, 15 Dec 1/0 |
-
-The Blunder count moved on 20 of the 41.
+| twice | 19 | 6 |
+| three times | 12 | 6 |
+| four times | 6 | 5 |
+| six times | 4 | 3 |
 
 ## Where the numbers come from
 
-Everything is in `claude/agents/rv3/`; nothing here runs an engine or a browser.
+The scripts are in `claude/agents/rv3/`; nothing here runs an engine or a browser. The files they write (`readings.json`, `moves42.tsv`, `out/`) are lists of his games with the players' names, so the public repository keeps the tables of totals only: `out/totals-summary.txt` and `out/totals-moves.txt`.
 
 - `extract.js` reads a read-only snapshot of the tracker (artifact 5326ERvZCZ5tEYRkPavPTF: the whole `answerkey` collection, 67 documents, and the two docs in section 1, taken 23 Dec 2026 at 3:19am ET) and writes `readings.json`, every reading of every game. The founding game's prose-only readings are typed in from the two flags it names.
 - `moves42.js` writes `moves42.tsv`: the 42 saved-review games move by move, chess.com's 10 Nov grade beside the app's Quick numbers, from BR11's search of those games on the app's own cadence (`claude/agents/brilliant/br11/out/app16.jsonl`, graded by the shipped `sfGradePly`, `chess.jsx` md5 `90b6edc098ae`).
-- `node tables.js` (under a second) writes `out/summary.txt` (sections 1 to 4, 8 and 9 above), `out/moves.txt` (sections 5 to 7 and 9), `out/games.txt`, `out/pairs.tsv`, `out/fixture-check.txt` and `out/appendix-games.txt` (the table above).
+- `node tables.js` (under a second) writes `out/summary.txt` (sections 1 to 4, 8 and 9 above), `out/moves.txt` (sections 5 to 7 and 9), their two `totals-` files, `out/games.txt`, `out/pairs.tsv`, `out/fixture-check.txt` and `out/appendix-games.txt` (the 41 games).
