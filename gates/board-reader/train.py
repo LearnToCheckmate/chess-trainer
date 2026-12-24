@@ -11,42 +11,47 @@
 # named STOP is put beside the state, or on TERM.
 # A round: 400 new pictures are made (their squares join a store of the newest 220,000), then the network takes 500 steps of 128
 # squares drawn from the store. Every tenth round it is measured on pictures of the sets kept for that (--dev), made once from a seed.
+# THE NETWORK (ARCH below): four layers of windows with batch norm (5x5 stepping by two, 3x3 stepping by two, 3x3, a 2x2 max, 3x3)
+# and one layer that gives the 13 answers; 110,365 weights. About 1,000 squares a second forward and backward on one thread here.
 import os, sys, json, math, time, signal
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make
 
-ARCH = [('conv', 16), ('pool',), ('conv', 32), ('pool',), ('conv', 64), ('pool',), ('conv', 96), ('dense', 13)]
+# conv: (answers out, the side of its window, its step); the edges are padded with zeros by half a window. Each is followed by batch norm and ReLU.
+ARCH = [('conv', 16, 5, 2), ('conv', 32, 3, 2), ('conv', 64, 3, 1), ('pool',), ('conv', 96, 3, 1), ('dense', 13)]
 EPS = 1e-5
 
-def im2col(x):
-    N, H, W, C = x.shape
-    xp = np.zeros((N, H + 2, W + 2, C), x.dtype); xp[:, 1:-1, 1:-1, :] = x
-    cols = np.empty((N, H, W, 9, C), x.dtype); k = 0
-    for dy in range(3):
-        for dx in range(3):
-            cols[:, :, :, k, :] = xp[:, dy:dy + H, dx:dx + W, :]; k += 1
-    return cols.reshape(N * H * W, 9 * C)
+def im2col(x, k, s):
+    """x: (N, H, W, C). Every window of k x k taken with step s (edges padded with zeros) as one row: (N*Ho*Wo, k*k*C)."""
+    N, H, W, C = x.shape; p = k // 2; Ho = (H + 2 * p - k) // s + 1; Wo = (W + 2 * p - k) // s + 1
+    xp = np.zeros((N, H + 2 * p, W + 2 * p, C), x.dtype); xp[:, p:p + H, p:p + W, :] = x
+    cols = np.empty((N, Ho, Wo, k * k, C), x.dtype); j = 0
+    for dy in range(k):
+        for dx in range(k):
+            cols[:, :, :, j, :] = xp[:, dy:dy + s * Ho:s, dx:dx + s * Wo:s, :]; j += 1
+    return cols.reshape(N * Ho * Wo, k * k * C), Ho, Wo
 
-def col2im(dcols, shape):
-    N, H, W, C = shape
-    d = dcols.reshape(N, H, W, 9, C); xp = np.zeros((N, H + 2, W + 2, C), dcols.dtype); k = 0
-    for dy in range(3):
-        for dx in range(3):
-            xp[:, dy:dy + H, dx:dx + W, :] += d[:, :, :, k, :]; k += 1
-    return xp[:, 1:-1, 1:-1, :]
+def col2im(dcols, shape, k, s, Ho, Wo):
+    N, H, W, C = shape; p = k // 2
+    d = dcols.reshape(N, Ho, Wo, k * k, C); xp = np.zeros((N, H + 2 * p, W + 2 * p, C), dcols.dtype); j = 0
+    for dy in range(k):
+        for dx in range(k):
+            xp[:, dy:dy + s * Ho:s, dx:dx + s * Wo:s, :] += d[:, :, :, j, :]; j += 1
+    return xp[:, p:p + H, p:p + W, :]
 
 class Net:
-    """Layers: conv 3x3 (edges padded with zeros) + batch norm + ReLU; pool 2x2 max; dense. Pictures as (N, H, W, C)."""
+    """Layers: conv (window k, step s, edges padded with zeros) + batch norm + ReLU; pool 2x2 max; dense. Pictures as (N, H, W, C)."""
     def __init__(self, arch=ARCH, seed=1, dtype=np.float32, size=make.CROP):
-        rng = np.random.default_rng(seed); self.arch = arch; self.P = {}; self.S = {}; self.dtype = dtype
+        rng = np.random.default_rng(seed); self.arch = [tuple(L) for L in arch]; self.P = {}; self.S = {}; self.dtype = dtype
         c, hw = 1, size
-        for i, L in enumerate(arch):
+        for i, L in enumerate(self.arch):
             if L[0] == 'conv':
-                co = L[1]
-                self.P['w%d' % i] = (rng.standard_normal((9 * c, co)) * math.sqrt(2.0 / (9 * c))).astype(dtype)
+                co, k, st = L[1], L[2], L[3]
+                self.P['w%d' % i] = (rng.standard_normal((k * k * c, co)) * math.sqrt(2.0 / (k * k * c))).astype(dtype)
                 self.P['g%d' % i] = np.ones(co, dtype); self.P['b%d' % i] = np.zeros(co, dtype)
                 self.S['m%d' % i] = np.zeros(co, dtype); self.S['v%d' % i] = np.ones(co, dtype); c = co
+                hw = (hw + 2 * (k // 2) - k) // st + 1
             elif L[0] == 'pool': hw //= 2
             elif L[0] == 'dense':
                 n = hw * hw * c
@@ -57,20 +62,20 @@ class Net:
         self.cache = []; h = x
         for i, L in enumerate(self.arch):
             if L[0] == 'conv':
-                N, H, W, C = h.shape
-                cols = im2col(h); y = cols @ self.P['w%d' % i]
+                shp = h.shape; N = shp[0]; k, st = L[2], L[3]
+                cols, Ho, Wo = im2col(h, k, st); y = cols @ self.P['w%d' % i]
                 if train:
-                    mu = y.mean(0); var = y.var(0); std = np.sqrt(var + EPS); yh = (y - mu) / std
+                    mu = y.mean(0); y -= mu; var = np.einsum('ij,ij->j', y, y) / y.shape[0]; std = np.sqrt(var + EPS).astype(self.dtype); y *= (1.0 / std).astype(self.dtype)
                     self.S['m%d' % i] = (mom * self.S['m%d' % i] + (1 - mom) * mu).astype(self.dtype); self.S['v%d' % i] = (mom * self.S['v%d' % i] + (1 - mom) * var).astype(self.dtype)
                 else:
-                    std = np.sqrt(self.S['v%d' % i] + EPS); yh = (y - self.S['m%d' % i]) / std
-                o = yh * self.P['g%d' % i] + self.P['b%d' % i]; act = o > 0; o = o * act
-                if train: self.cache.append(('conv', i, cols, yh, std, act, (N, H, W, C)))
-                h = o.reshape(N, H, W, -1)
+                    std = np.sqrt(self.S['v%d' % i] + EPS).astype(self.dtype); y -= self.S['m%d' % i]; y *= (1.0 / std).astype(self.dtype)
+                o = y * self.P['g%d' % i]; o += self.P['b%d' % i]; np.maximum(o, 0, out=o)
+                if train: self.cache.append(('conv', i, cols, y, std, o, shp, k, st, Ho, Wo))
+                h = o.reshape(N, Ho, Wo, -1)
             elif L[0] == 'pool':
-                N, H, W, C = h.shape
-                v = h.reshape(N, H // 2, 2, W // 2, 2, C); o = v.max(axis=(2, 4))
-                if train: self.cache.append(('pool', i, v, o))
+                a, b, c, d = h[:, 0::2, 0::2], h[:, 0::2, 1::2], h[:, 1::2, 0::2], h[:, 1::2, 1::2]
+                o = np.maximum(np.maximum(a, b), np.maximum(c, d))
+                if train: self.cache.append(('pool', i, h, o))
                 h = o
             else:
                 N = h.shape[0]; f = h.reshape(N, -1); o = f @ self.P['w%d' % i] + self.P['b%d' % i]
@@ -86,17 +91,20 @@ class Net:
                 _, i, f, shp = item
                 G['w%d' % i] = f.T @ d; G['b%d' % i] = d.sum(0); d = (d @ self.P['w%d' % i].T).reshape(shp)
             elif item[0] == 'pool':
-                _, i, v, o = item
-                mask = (v == o[:, :, None, :, None, :])
-                d = (mask * d[:, :, None, :, None, :]).reshape(v.shape[0], v.shape[1] * 2, v.shape[3] * 2, v.shape[5])
+                _, i, h, o = item
+                g = np.zeros(h.shape, h.dtype)
+                for sl in ((slice(0, None, 2), slice(0, None, 2)), (slice(0, None, 2), slice(1, None, 2)), (slice(1, None, 2), slice(0, None, 2)), (slice(1, None, 2), slice(1, None, 2))):
+                    v = h[:, sl[0], sl[1]]; g[:, sl[0], sl[1]] = (v == o) * d
+                d = g
             else:
-                _, i, cols, yh, std, act, shp = item
-                d = d.reshape(-1, d.shape[-1]) * act
-                G['g%d' % i] = (d * yh).sum(0); G['b%d' % i] = d.sum(0)
-                dyh = d * self.P['g%d' % i]; Mn = dyh.shape[0]
-                dy = (dyh - dyh.mean(0) - yh * (dyh * yh).mean(0)) / std      # batch norm, the three terms in one line
-                G['w%d' % i] = cols.T @ dy
-                d = col2im(dy @ self.P['w%d' % i].T, shp) if i > 0 else None
+                _, i, cols, yh, std, o, shp, k, st, Ho, Wo = item
+                d = np.ascontiguousarray(d).reshape(-1, o.shape[-1]) * (o > 0)
+                G['g%d' % i] = np.einsum('ij,ij->j', d, yh); G['b%d' % i] = d.sum(0)
+                d *= self.P['g%d' % i]; Mn = d.shape[0]
+                m1 = d.mean(0); m2 = np.einsum('ij,ij->j', d, yh) / Mn
+                d -= m1; d -= yh * m2; d *= (1.0 / std).astype(d.dtype)      # batch norm: the slope on what went into it
+                G['w%d' % i] = cols.T @ d
+                d = col2im(d @ self.P['w%d' % i].T, shp, k, st, Ho, Wo) if i > 0 else None
         return G
 
 def loss_and_slope(scores, y, smooth=0.03):
@@ -114,15 +122,15 @@ def prep(x_u8, rng=None):
 
 def gradcheck():
     rng = np.random.default_rng(0)
-    net = Net([('conv', 3), ('pool',), ('conv', 4), ('dense', 5)], seed=2, dtype=np.float64, size=8)
-    x = rng.standard_normal((6, 8, 8, 1)); y = rng.integers(0, 5, 6)
+    net = Net([('conv', 3, 5, 2), ('conv', 4, 3, 2), ('conv', 4, 3, 1), ('pool',), ('conv', 5, 3, 1), ('dense', 5)], seed=2, dtype=np.float64, size=16)
+    x = rng.standard_normal((6, 16, 16, 1)); y = rng.integers(0, 5, 6)
     def f():
         s = net.forward(x, train=True, mom=1.0); return loss_and_slope(s, y)[0]
     s = net.forward(x, train=True, mom=1.0); L, d, _ = loss_and_slope(s, y); G = net.backward(d)
     worst = 0.0
     for k in sorted(net.P):
         p = net.P[k]; flat = p.reshape(-1); g = G[k].reshape(-1)
-        for j in rng.choice(flat.size, size=min(6, flat.size), replace=False):
+        for j in rng.choice(flat.size, size=min(8, flat.size), replace=False):
             o = flat[j]; flat[j] = o + 1e-5; a = f(); flat[j] = o - 1e-5; b = f(); flat[j] = o
             num = (a - b) / 2e-5; err = abs(num - g[j]) / max(1e-8, abs(num) + abs(g[j])); worst = max(worst, err)
     print('gradcheck: worst relative difference %.2e over every kind of weight: %s' % (worst, 'OK' if worst < 1e-5 else 'WRONG'))
@@ -216,15 +224,19 @@ def run(argv):
             if stop['now'] or os.path.exists(stopf): break
         t1 = time.time()
         if stop['now'] or os.path.exists(stopf):
-            with open(prog, 'a') as fh: fh.write(json.dumps(dict(event='stopped', round=rnd)) + '\n')
+            with open(prog, 'a') as fh: fh.write(json.dumps(dict(event='stopped', round=rnd, at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))) + '\n')
             return 0
         lr = lr0 * (0.03 + 0.97 * 0.5 * (1 + math.cos(math.pi * rnd / max(1, rounds))))
         if rnd < 3: lr *= (rnd + 1) / 4.0
-        tl = 0.0; ta = 0
+        tl = 0.0; ta = 0; cutshort = False
         for s in range(steps):
+            if stop['now'] or (s % 25 == 0 and os.path.exists(stopf)): cutshort = True; break
             idx = rng.integers(0, n_store, batch); xb = prep(SX[idx], rng); yb = SY[idx]
             sc = net.forward(xb, train=True); L, d, p = loss_and_slope(sc, yb); G = net.backward(d); opt.step(net.P, G, lr)
             tl += L; ta += int((p.argmax(1) == yb).sum())
+        if cutshort:      # a round cut short is not kept: the state on disk is the last whole round, and the next start repeats this one
+            with open(prog, 'a') as fh: fh.write(json.dumps(dict(event='stopped', round=rnd, at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))) + '\n')
+            return 0
         line = dict(round=rnd + 1, loss=round(tl / steps, 4), acc=round(ta / (steps * batch), 4), lr=round(lr, 6), make_s=round(t1 - t0, 1), train_s=round(time.time() - t1, 1), store=n_store)
         if DX is not None and ((rnd + 1) % 10 == 0 or rnd + 1 == rounds):
             r = evaluate(net, DX, DY, meta); line['dev'] = {k: round(v[0] / v[1], 4) for k, v in r.items()}

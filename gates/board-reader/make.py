@@ -8,7 +8,7 @@
 #   photo  a photo of a screen: slant, blur, glare, stripes (moire), a dark room, noise, a finger at the edge
 #   print  a photo of a printed diagram: hatched or dotted dark squares, paper, shadow, slant, blur
 # The pieces' own files are NOT in the repository (gates/board-reader/fetch-sets.sh puts them in a work folder and
-# gates/board-reader/sprites.js draws them once); this script, the list of sets and the seeds are.
+# gates/board-reader/sprites.py draws them once); this script, the list of sets and the seeds are.
 #
 #   python3 -I gates/board-reader/make.py sheet <work> <out.png> [kind] [role] [seed]   a sheet of pictures to look at
 #   python3 -I gates/board-reader/make.py test  <work> <out folder> <n per kind> [seed] the pictures measure.js reads (raw grey + truth)
@@ -659,10 +659,12 @@ class Maker:
     """Makes pictures from a seed. sets: the PieceSets to draw with; positions: placements of real games (or none)."""
     def __init__(self, sets, positions=None, kinds=('shot', 'photo', 'print'), weights=(0.4, 0.4, 0.2)):
         self.sets, self.positions, self.kinds, self.weights = sets, positions or [], kinds, weights
+        w = np.array([2.0 if s.kind == 'full' else 1.0 for s in sets])      # a drawn set of twelve is taken twice as often as an icon set or a font
+        self.setw = w / w.sum()
 
     def picture(self, rng, kind=None, big=False, ps=None):
         kind = kind or self.kinds[int(rng.choice(len(self.kinds), p=self.weights))]
-        ps = ps or self.sets[int(rng.integers(len(self.sets)))]
+        ps = ps or self.sets[int(rng.choice(len(self.sets), p=self.setw))]
         grid, flip = random_grid(rng, self.positions)
         s0 = int(rng.choice([64, 72, 80, 96])) if big else int(rng.choice([40, 48, 56, 64]))
         canvas, rect = compose(rng, grid, flip, styled(ps, rng), kind, s0)
