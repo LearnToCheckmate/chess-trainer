@@ -6,6 +6,8 @@ own: `accountLeftovers`. Do not install that tool. If it is installed already, t
 
 ## At the one sitting (OP16), about three minutes
 
+0. First, once in the sitting: `firebase --version` must say 14.26.0 or newer, the first that knows Node 24, on which our functions run (it was Node 22). An older one:
+   `npm install -g firebase-tools`.
 1. In the folder of the code: `firebase deploy --only functions:accountLeftovers`. If you deploy other functions in the same sitting, put its name behind theirs, after a comma:
    `,functions:accountLeftovers`. If it asks for the value of a secret that is not in use, type none, Enter.
 2. Try it with a test account. In the app sign in with it. In the Firebase console: Authentication, copy its User UID; Firestore Database, `_limits`, add a document whose ID is that UID with

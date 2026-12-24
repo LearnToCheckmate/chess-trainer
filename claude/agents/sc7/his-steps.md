@@ -16,7 +16,9 @@ pages on 24 Dec 2026. No key is ever written into a file or sent to a chat.
    organization is refused by our function). Copy the key. It is shown only once.
 5. **Give it to Firebase (1 minute).** In the repository's folder: `firebase functions:secrets:set ANTHROPIC_API_KEY`, paste the key, Enter.
    From here on only Google's secret store has it.
-6. **Deploy the one function (3 minutes).** `firebase deploy --only functions:askWhy`. An older askWhy that asks Gemini is replaced by it.
+6. **Deploy the one function (3 minutes).** First, once in the sitting: `firebase --version` must say 14.26.0 or newer, the first that knows
+   Node 24, on which our functions run (it was Node 22). An older one: `npm install -g firebase-tools`. Then
+   `firebase deploy --only functions:askWhy`. An older askWhy that asks Gemini is replaced by it.
    If it asks for a value for GH_PAT, a secret of the feedback relay that is not in use: type none, Enter. (Firebase may ask for every
    secret the file names, not only this function's. That is from memory; it could not be tried here.)
 7. **One real question (2 minutes).** On his phone, signed in as himself: Review, a game, a move, why, Ask why. The window comes: "I am 18

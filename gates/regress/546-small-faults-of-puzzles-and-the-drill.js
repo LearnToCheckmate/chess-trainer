@@ -29,7 +29,8 @@
 //  TC-PZ20i the drill, one card, Show move and then the move, Next: "That was the only card: not this time.", no popper, no green.
 //  TC-PZ20j the drill's end card over a card he passed: a move on the board does nothing, Hint and Show move are switched off, and Reset brings the card back, where the move counts.
 //  TC-PZ20k a card solved under All is not counted for the kind he then passes.
-//  TC-PZ20l one kind due and one kind waiting: "1 more: none due today" and "7 more: none yet", neither a button, 12 points or more; with nothing waiting only the second (must still).
+//  TC-PZ20l one kind due and one kind waiting: the faded chip says "8 more: none due", which is so of them all, no button, 12 points or more; with nothing waiting "8 more: none yet" (must still).
+//           RE-KEYED 24 Dec 2026 (DR9, the final read): it was two chips, and his pick on question 272 is one; two ran the row past his screen (gate 505, TC-DR9j).
 //  TC-PZ20m a brilliant move found carries "!!"; after a move played on from it and a jump to another card, the next one found carries it too.
 //  TC-PZ20n Online puzzles: one title in white, "Online puzzles"; the number of solved ones is in the Lichess Daily Puzzle button.
 //  TC-PZ20o a Black card, won for Black: both numbers of the bar are below zero, and less than half of it is light. TC-PZ20p a White card: above zero, more than half (must still).
@@ -116,7 +117,7 @@ async function end(){
 const CHIPS=()=>[...document.querySelectorAll('span,div,button')].filter(e=>e.children.length===0&&/^\d+ more: /.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1).map(e=>({t:e.textContent.trim(),ctl:!!e.closest('button,[role=button]'),fs:parseFloat(getComputedStyle(e).fontSize)}));
 async function kinds(){const w=(k)=>({type:'fork',again:{at:1,day:DAY-1,due:DAY+3+k}});
   await run('kunal761','kinds that wait',{ct_mymistakes:[Object.assign({},TAKE,{type:'pin'}),Q('b',w(0)),Q('c',w(1)),Q('d',w(2))]},async(b)=>{await drill(b);const c=await b.page.evaluate(CHIPS);await b.shot('557-pz20-kinds-kunal761');
-    L.say(c.length===2&&c[0].t==='1 more: none due today'&&c[1].t==='7 more: none yet'&&c.every(x=>!x.ctl&&x.fs>=12),'his phone: TC-PZ20l one pin due and three forks that wait for their day: '+c.map(x=>'"'+x.t+'"').join(' and '),c);});
+    L.say(c.length===1&&c[0].t==='8 more: none due'&&c.every(x=>!x.ctl&&x.fs>=12),'his phone: TC-PZ20l one pin due and three forks that wait for their day: '+c.map(x=>'"'+x.t+'"').join(' and '),c);});
   await run('kunal761','one kind only',{ct_mymistakes:[Object.assign({},TAKE,{type:'pin'})]},async(b)=>{await drill(b);const c=await b.page.evaluate(CHIPS);L.say(c.length===1&&c[0].t==='8 more: none yet','his phone: TC-PZ20l (must still) one pin and nothing else: '+c.map(x=>'"'+x.t+'"').join(' and '),c);});}
 
 const MARKS=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>1).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];if(!g)return null;return [...g.parentElement.querySelectorAll('*')].filter(e=>/^(!!|\?\?)$/.test([...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim())&&e.getBoundingClientRect().width>0).map(e=>e.textContent.trim());};

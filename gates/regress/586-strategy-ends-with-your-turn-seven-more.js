@@ -11,13 +11,13 @@
 //  in node (block rows): TC-TS13a the seven turns are there; b each is played to its goal twice; c one slip is refused with a sentence whose reply is legal; d the whole of each turn, every position he can reach;
 //  e what a refusal says of the board is true of it, and the goal is on the board at every end; f every claim of a turn's own words holds.
 //  with the engine (block engine, one thread, depth 18): TC-TS13g the moves that keep the goal are its best, the next is worse by a pawn or more, after a slip the goal is gone, Black's answers give nothing away.
-//  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets and 820x1180: TC-TS13h..t and z as TC-TS12h..t and z.
+//  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets, 820x1180, and the two shorter upright iPads (810x1080, 768x1024): TC-TS13h..t, w and z as TC-TS12h..t, w and z.
 // THE ENGINE BRANCH: as gate 585 - the page runs no engine in a turn, every launch passes ct_pool '3', and the block 'engine' asks the repository's own Stockfish in node.
 // CONTROLS: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json (one castling alone is taken; the black king stands nearer; taking the knight is called right) and the
 // file of the same name without --the-judge (a slip is refused without a word). Those of the judge have run in Node (the lines under this); the browser's has not (24 Dec 2026).
 // KNOW ITS LIMIT: as gate 585. Whether a start is the BEST lesson of its idea is his look.
 // CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
-// CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
+// CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=36 red=3 scope=env:CT_G586_BLOCKS=rows,trial:23002e7f8fd6 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json, break one-castling-alone-is-taken: castling long is refused, though it saves the king and the bishop as well as castling short - red: TC-TS13b, TC-TS13e, TC-TS13f; the code as it stands 36 of 36 in the same scope
 const L=require('../lib');
 const rook7=(g)=>g.board[1].filter(p=>p&&p.c==='w'&&p.t==='r').length;
