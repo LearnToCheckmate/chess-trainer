@@ -19610,7 +19610,7 @@ function AppMain(){
                 followed the account since job AC5. The two lists are the privacy page's own, in short; gate 441 compares the page with what the app sends. */}
             <div data-ct="acct-signout-what" style={{marginTop:9,paddingLeft:32,display:'flex',flexDirection:'column',gap:7,fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}>
               <div><b style={{color:'#fff'}}>Stays in your account:</b> your progress, ratings and streaks, coach games and their notes, games you pasted or played here, settings, and the Chess.com and Lichess names you linked or follow.</div>
-              <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and game reviews.</div>
+              <div><b style={{color:'#fff'}}>Only on this device:</b> imported games, which are fetched again when you sign back in, and their reviews.</div>
               {/* batch 18 AC13: the game he is in the middle of (PL10) is in no account and nothing fetches it again, so 'Remove my data' ends it; so are, since AC16, only the pasted games older than
                   the newest PASTE_ACCT. They are named here, with what is not there left out, before he taps. */}
               {(()=>{const n=pasteOlder(),w=[n===1?'your oldest pasted game':n>1?'your '+n+' oldest pasted games':'' /* AC16: the newest PASTE_ACCT and every game played here (RV79) are in the account */,kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}

@@ -1,0 +1,15 @@
+diff --git a/chess.jsx b/chess.jsx
+index a86ac38..df90e6b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9621,9 +9621,8 @@ function AppMain(){
+       if(lvlGuess(prog.ct_elo)&&!(+syncMetaLoad().t.ct_elo>0))delete prog.ct_elo;   /* AC12, rule 6: a guess is not his level */
+       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
+       /* AC16: his pasted and played games as the account is told them, with their reviews while there is room; near the account's limit without them, before anything else is cut */
+-      if(prog.ct_pasted!=null){const full=prog.ct_pasted;prog.ct_pasted=pasteForSync(full,evalCacheAll());if(syncBytes(prog)>SYNC_DOC_MAX)prog.ct_pasted=pasteForSync(full,null,0);}
++      if(prog.ct_pasted!=null){const full=prog.ct_pasted;prog.ct_pasted=pasteForSync(full,evalCacheAll());}
+       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
+-        while(_sz>SYNC_DOC_MAX&&prog.ct_pasted!=null&&prog.ct_pasted!=='[]'){_cut=true;const a=JSON.parse(prog.ct_pasted);prog.ct_pasted=JSON.stringify(a.slice(0,Math.floor(a.length*.8)));_sz=syncBytes(prog);}   /* AC16: the oldest of them last of all */
+         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
+       if(prog.ct_pasted!=null&&prog.ct_pasted===pasteAcctRef.current)delete prog.ct_pasted;   /* AC16: counted above, and not sent again when the account has it as it is */
+       const hn=hintSeqRef.current.n,pzToo=done?C.save({...lookForSyncRef.current(),pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
