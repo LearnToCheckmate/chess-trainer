@@ -246,7 +246,7 @@ async function tapAnalyze(b){
 S['practice-m0']=async(b)=>{await S['demo-end'](b);await tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);};
 S['practice-correct']=async(b)=>{await S['practice-m0'](b);await b.move('e2','e4',1200);};
 S['practice-wrong']=async(b)=>{await S['practice-m0'](b);await b.move('d2','d4',900);};
-S['practice-wrong-hintoff']=async(b)=>{await S['practice-m0'](b);await tapBtn(b,/^Hints$/,300);await b.move('d2','d4',900);};
+S['practice-wrong-hintoff']=async(b)=>{await S['practice-m0'](b);/* hints start off since #547: a tap turned them ON, and the bubble named the move (batch 18 HM21) */if(await b.page.evaluate(()=>[...document.querySelectorAll('button')].some(e=>(e.getAttribute('aria-label')||e.innerText||'').trim()==='Hints'&&e.getAttribute('aria-pressed')==='true')))await tapBtn(b,/^Hints$/,300);await b.move('d2','d4',900);};
 // #544, item (24); jobs/522-the-lesson-drivers-try-again-selector-is-stale-so-practice-tryagain-throws-on-every-
 // bundle-2026-10-14, P2, from #522's own antagonist B at the shipped-surface door.
 // THE SELECTOR WAS /^↻ Try again$/ - THE VISIBLE LABEL - AND THE APP HAS THREE OF THEM. chess.jsx:9100 renders

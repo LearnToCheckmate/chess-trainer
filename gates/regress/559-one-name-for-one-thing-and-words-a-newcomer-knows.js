@@ -118,9 +118,11 @@ const FIND=(want)=>{const norm=(s)=>String(s||'').replace(/\s+/g,' ').trim();let
     if(!best||t.length<best.t.length)best={e,t};}
   if(!best)return null;const e=best.e,r=e.getBoundingClientRect();const rg=document.createRange();rg.selectNodeContents(e);
   const qs=[...rg.getClientRects()].filter(q=>q.width>0.5&&q.height>0.5).sort((p,q)=>p.top-q.top);let lines=0,bot=-1e9;for(const q of qs){if(q.top>=bot-2){lines++;bot=q.bottom;}else bot=Math.max(bot,q.bottom);}
-  let cut='';for(let a=e,i=0;a&&a.nodeType===1&&i<5;a=a.parentElement,i++){const s=getComputedStyle(a);const hid=/hidden|clip/.test(s.overflowX)||/hidden|clip/.test(s.overflowY);
-    if(hid&&a.scrollWidth>a.clientWidth+1){cut='sideways by '+(a.scrollWidth-a.clientWidth)+' in '+a.tagName;break;}
-    if(hid&&a.scrollHeight>a.clientHeight+1&&s.overflowY!=='auto'&&s.overflowY!=='scroll'){cut='downwards by '+(a.scrollHeight-a.clientHeight)+' in '+a.tagName;break;}}
+  /* cut: its own box is narrower than its words, or a box round it ends before they do. That a box round it holds something else too wide does not cut these words: Look and feel's sheet counts 2 points for the corner of its close button (24 Dec 2026, "cut by 2") */
+  let cut='';if(qs.length){const L0=Math.min(...qs.map(q=>q.left)),R0=Math.max(...qs.map(q=>q.right)),B0=Math.max(...qs.map(q=>q.bottom));for(let a=e,i=0;a&&a.nodeType===1&&i<8;a=a.parentElement,i++){const s=getComputedStyle(a),q=a.getBoundingClientRect(),X=s.overflowX!=='visible',Y=/hidden|clip/.test(s.overflowY);
+    if(X&&a===e&&a.scrollWidth>a.clientWidth+1){cut='sideways by '+(a.scrollWidth-a.clientWidth)+' in its own box';break;}
+    if(X&&(R0>q.right+0.5||L0<q.left-0.5)){cut='sideways by '+Math.max(R0-q.right,q.left-L0).toFixed(1)+' in '+a.tagName;break;}
+    if(Y&&B0>q.bottom+0.5){cut='downwards by '+(B0-q.bottom).toFixed(1)+' in '+a.tagName;break;}}}
   return {t:best.t.slice(0,80),lines,cut,l:+r.left.toFixed(1),r:+r.right.toFixed(1),t0:+r.top.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),vw:innerWidth};};
 const GEO={kunal761:'his phone',se:'320x568',w568h320:'568x320 sideways'};
 // one screen: [name, driver, words that must be up ('long||short': the shorter form where the longer has no room), the ones of them that stand on one line, extra store]
