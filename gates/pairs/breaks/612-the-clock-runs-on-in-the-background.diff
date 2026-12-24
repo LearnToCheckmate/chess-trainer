@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15930,7 +15930,7 @@
+@@ -16484,7 +16484,7 @@
    const runLive=!!(run&&run.at!==null);
    useEffect(()=>{if(!runLive)return;const t=setInterval(()=>{const r=runRef.current;if(r&&!r.over&&runLeft(r,Date.now())<=0)runEnd(runDo(r,'tick',Date.now()));},100);return()=>clearInterval(t);},[runLive]);
    /* the app goes to the background: the clock stands, and Go on is offered when he is back. What he has solved so far is kept at once: the phone may close the app before he returns */
