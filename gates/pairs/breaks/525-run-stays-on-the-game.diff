@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index cbbeb36..8fd493f 100644
+index 3de8f79..27a2029 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15050,5 +15050,5 @@ function AppMain(){
-      Black opening never got White's first move and a second line threw; and it did not go to the lessons, so from a game, a puzzle or a review the
-      lesson was not on the screen and its board took the place of the game's. */
--  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
-+  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;setCoachOpen(false);setHomeScreen(false);selectOpening(idx);
-     let line=op.line,label=op.name;
-     if(lineDays(op.name).length>=1){const v=(op.vars||[]).find(vv=>lineDays(op.name+'§'+vv.name).length<1);if(v){pickVariation(v);line=v.line;label=op.name+' → '+v.name;}}
+@@ -17162,3 +17162,3 @@ function AppMain(){
+   const planStep=(op)=>{const own=lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
+-  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;const st=planStep(op);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
++  const coachRun=(idx)=>{const op=LIB[idx];if(!op)return;const st=planStep(op);setCoachOpen(false);setHomeScreen(false);selectOpening(idx);
+     if(st.learn){if(st.v)pickVariation(st.v);return;}

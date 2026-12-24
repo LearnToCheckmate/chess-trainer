@@ -57,7 +57,7 @@ L.run(async()=>{
    const n1=note(BR,BR.fen,'Kf1');
    L.say(n1==='is not a check, and the mate needs one now','TC-R209k the audit\'s second wrong move (Kf1, back-rank mate in 2 that starts Re8+) gets a reason from the line: "'+n1+'"',n1);
    const mrow=raw.find(r=>r.f===MT.fen);let n2=null;if(mrow){MT.sol=mrow.s;MT.reply=mrow.y;n2=note(MT,MT.fen,'Rd7');}
-   L.say(!!mrow&&n2==='leaves the queen on c3 to be won','TC-R209k a material puzzle names the piece the line wins and where it stands ("'+n2+'")',{found:!!mrow,n2});
+   L.say(!!mrow&&n2==='misses their queen on c3' /* RE-KEYED [batch 18 PZ22, the audit's B3-10]: it read 'leaves the queen on c3 to be won', which did not say whose queen */,'TC-R209k a material puzzle names the piece the line wins and where it stands ("'+n2+'")',{found:!!mrow,n2});
    const n3=note({...BR,id:'c0'},BR.fen,'Kf1');
    L.say(n3===null,'TC-R209k a hand-written puzzle (id c0) gets no line note - its texts are authored ('+n3+')',n3);
    let tot=0,got=0;raw.forEach((r,k)=>{try{const g=E.fromFEN(r.f);const P={id:'g'+k,fen:r.f,sol:r.s,reply:r.y,goal:(r.n>0?'mate in '+r.n:'')};const s0=E.findMoveBySAN(g,r.s[0]);
@@ -67,10 +67,10 @@ L.run(async()=>{
    // every capturing wrong move over the 876 (the class needs a capture on the named square, so captures are its whole population).
    {const f='r5k1/5ppp/2bpp3/1pp5/4P1P1/1PqP1N2/2P1RPP1/R1Q3K1 b - - 0 1';const ri=raw.findIndex(r=>r.f===f);let nx=null;
     if(ri>=0)nx=note({id:'g'+ri,fen:f,sol:raw[ri].s,reply:raw[ri].y,goal:''},f,'Qxa1');
-    L.say(ri>=0&&!/ on a1 /.test(String(nx)),'TC-R209k the checker\'s Qxa1 (it takes the rook on a1) is not told the rook on a1 is left to be won ("'+nx+'")',{found:ri>=0,nx});
+    L.say(ri>=0&&!/ on a1\b/.test(String(nx)),'TC-R209k the checker\'s Qxa1 (it takes the rook on a1) is not told the rook on a1 is left to be won ("'+nx+'")',{found:ri>=0,nx});
     let caps=0,named=0;const ex=[];raw.forEach((r,k)=>{try{const g=E.fromFEN(r.f);const P={id:'g'+k,fen:r.f,sol:r.s,reply:r.y,goal:(r.n>0?'mate in '+r.n:'')};const s0=E.findMoveBySAN(g,r.s[0]);
       for(const m of E.getLegal(g)){if(s0&&m.fr===s0.fr&&m.fc===s0.fc&&m.tr===s0.tr&&m.tc===s0.tc)continue;if(!g.board[m.tr][m.tc])continue;caps++;
-        const n=E.pzMissNote(P,g,m);if(n&&n.indexOf(' on '+E.rc2sq(m.tr,m.tc)+' ')>=0){named++;if(ex.length<3)ex.push(r.f+' '+E.rc2sq(m.tr,m.tc)+': '+n);}}}catch(e){}});
+        const n=E.pzMissNote(P,g,m);if(n&&new RegExp(' on '+E.rc2sq(m.tr,m.tc)+'\\b').test(n)){named++;if(ex.length<3)ex.push(r.f+' '+E.rc2sq(m.tr,m.tc)+': '+n);}}}catch(e){}});
     L.say(caps>1000&&named===0,'TC-R209k over all '+caps+' capturing wrong moves, no line note names the square the move itself took on ('+named+'; 88 before the fix)',{caps,named,ex});}
    L.say(tot===876&&got>=600,'TC-R209k DENOMINATOR and coverage: of '+tot+' generated puzzles, the first legal wrong move gets a line note on '+got+' (at least 600; 627 measured)',{tot,got});}
   // ── TC-R209p [#550 helper lessons; docs/review-text-design-2026-11-14 (tracker 5326ERvZCZ5tEYRkPavPTF) 7b F1..F12; closes

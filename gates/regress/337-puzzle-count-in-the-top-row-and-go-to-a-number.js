@@ -45,7 +45,7 @@ const inRow=(e,row)=>!!e&&!!row&&e.y>=row.y-0.5&&e.b<=row.b+0.5&&e.x>=row.x-0.5&
 const NofM=(t)=>{const m=/(?:Puzzle\s+)?(\d+)\s*(?:of|\/)\s*(\d+)/.exec(t||'');return m?{n:+m[1],m:+m[2]}:null;};
 L.run(async()=>{
   for(const geo of GEOS){const b=await L.launch({geo,name:'g990-'+geo});await b.open();let err=null,m=null;
-    try{await Z.states['train'](b);await b.settle(1200);m=await read(b);}catch(e){err=String(e).slice(0,160);}
+    try{await Z.states['train-first'](b);await b.settle(1200);m=await read(b);}catch(e){err=String(e).slice(0,160);}
     L.say(!err&&!!m&&!!m.row&&!!m.board,geo+': TC-R555pt DENOMINATOR Start training reached with the top row and a board',{err});
     if(!m||!m.row){await b.close();continue;}
     const tall=m.vh>=700,wideTxt=m.vw>340;
@@ -60,7 +60,7 @@ L.run(async()=>{
     L.say(!!m.prev&&!!m.next&&(m.prev.w>=43.5&&m.next.w>=43.5)&&Math.abs(m.prev.h-44)<0.6&&Math.abs(m.next.h-44)<0.6,geo+': TC-R555pt the two triangles are 44 tall and at least 44 wide',{prev:m.prev&&[m.prev.w,m.prev.h],next:m.next&&[m.next.w,m.next.h]});
     L.say(!!NofM(m.txt&&m.txt.t)&&m.txt.sw<=m.txt.cw+1,geo+': TC-R555pt the count reads N of M, whole ('+(m.txt&&m.txt.t)+')',m.txt);
     L.say(m.nCount===1,geo+': TC-R555pt exactly one count on the screen - none under the board ('+m.nCount+')',{n:m.nCount});
-    if(tall&&wideTxt)L.say(!!m.rating&&/^·\s*(\d{3,4}|✓|🔥)/.test(m.rating.t)&&!!m.tier&&m.tier.sw<=m.tier.cw+1,geo+': TC-R555pt taller than 700 and wider than 340 the rating follows the tier, whole ('+(m.tier&&m.tier.t)+')',{tier:m.tier,rating:m.rating});
+    if(tall&&wideTxt)L.say(!!m.rating&&/^·\s*(level \d{3,4}|✓|🔥)/.test(m.rating.t)&&!!m.tier&&m.tier.sw<=m.tier.cw+1,geo+': TC-R555pt taller than 700 and wider than 340 the rating follows the tier, whole ('+(m.tier&&m.tier.t)+')',{tier:m.tier,rating:m.rating});
     L.say(Math.abs(m.board.w-m.vw)<1,geo+': TC-R555pt the board is the screen\'s width ('+Math.round(m.board.w*100)/100+' of '+m.vw+')',m.board);
     if(tall)L.say(Math.abs(m.board.y-BOARD_AT)<=1,geo+': TC-R555pt the count in the top row did not move the board: its top is the one board height ('+Math.round(m.board.y*10)/10+', 226 within 1, gate 344)',{y:m.board.y});
     else{const want=SHORT_AT[geo];const topOk=want!=null?Math.abs(m.board.y-want)<=1:m.board.y<=BOARD_AT+1;

@@ -10,9 +10,9 @@ short-account	code	chess.jsx	C.save({ctProgress:prog})	the progress is saved to 
 short-account	code	index.html	C._save    = async function(d){ const u=auth.currentUser; if(!u) return;	only for a signed-in player
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 short-ads	his	-	we do not sell your data	a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)
-short-ai	code	chess.jsx	const scanOn=devOn,askOn=devOn;	the app draws both for the account with the developer's mark and for no other
+short-ai	code	chess.jsx	const scanOn=devOn,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
 short-ai	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.scan);	our server refuses every other account's photo
-short-ai	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.ask);	and every other account's question
+short-ai	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	Ask why is not open to players: the app shows it on the developer's account alone
 short-ai	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds that a player has neither, signed in or not
 short-delete	code	chess.jsx	data-ct="acct-delete-go"	the button in the Account sheet
 short-delete	code	index.html	C._deleteAccount = async function(){	what it does
@@ -67,12 +67,20 @@ sync-followed	code	chess.jsx	case 'ct_followbril':	comes down from the account
 sync-followed	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-coachgames	code	chess.jsx	case 'ct_coachgames':	comes down from the account
 sync-coachgames	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
+sync-pasted	code	chess.jsx	case 'ct_pasted':pasteRef.current=pasteLoad()	comes down from the account (AC16)
+sync-pasted	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
+sync-pasted	code	chess.jsx	const PASTE_ACCT=20;	the newest 20 he pasted
+sync-pasted	code	chess.jsx	const HERE_MAX=30,HERE_MIN=10	the last 30 games finished here, of ten half moves or more (RV79)
+sync-pasted	code	chess.jsx	hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));	against the computer and in Pass & Play
+sync-pasted	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	and online
+sync-pasted	code	chess.jsx	prog.ct_pasted=pasteForSync(full,null,0);	their reviews stay behind when the account is nearly full
 sync-coach	code	chess.jsx	case 'ct_coachtargets':	comes down from the account
-sync-coach	code	chess.jsx	C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachFree)})	the free looks used
+sync-coach	code	chess.jsx	C.save({coachfree:Math.min(COACH_FREE_LOOKS,coachHis	the free looks he has used himself, not the phone's (AC20)
 sync-names	code	chess.jsx	if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;	goes up to the account
 sync-names	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-handle	code	index.html	if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});	the username is in the account
-sync-settings	code	chess.jsx	p=C.save({theme:th,skin:sk,hintprefs:readHintPrefs()});	goes up to the account
+sync-ask18	code	chess.jsx	await netWait(C.save({ask18:yes}));setAskYes(yes);	the yes, and the taking back of it, are saved in the account
+sync-settings	code	chess.jsx	o={theme:s.theme,skin:s.skin,hintprefs:readHintPrefs()}	goes up to the account, less what the last player left on a cleared phone (AC20)
 sync-settings	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-codes	code	index.html	const remember=async function(){ try{ await mine(u, {games:arrayUnion(code), updatedAt:Date.now()}); }catch(e){} };	the code is added to the account
 prog-why	code	chess.jsx	C.load().then(d=>{if(dead||acctHoldRef.current)return;	each device reads it when it opens
@@ -83,20 +91,20 @@ prog-long	code	index.html	if(!fails.length) await step('users', function(){ retu
 prog-long	code	chess.jsx	try{if(C)await C.signOut();}catch(e){}	signing out deletes nothing in the account
 prog-remove	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	deleted with the account
 prog-remove	code	chess.jsx	It is removed on your other devices too.	what the app says when an account is removed in Review
+prog-remove	gate	gates/regress/542-his-pasted-games-are-kept-in-the-account.js	TC-AC16g	a game he takes off Your games leaves the account
 nosync	gate	gates/regress/441-the-privacy-page-says-what-is-synced.js	TC-AC6e	checks that none of these is sent to the account
 only-imported	code	chess.jsx	ACCT_IDB='ct', ACCT_IDB_OS='acctgames'	kept in the browser's database
 only-imported	code	chess.jsx	const acctRefreshAll=(skip,opt)=>{	fetched again from the two sites
 only-pasted	code	chess.jsx	const PASTE_K='ct_pasted'	kept on the device
-only-pasted	code	chess.jsx	const HERE_MAX=30,HERE_MIN=10	the last 30 games finished here, of ten half moves or more (RV79)
-only-pasted	code	chess.jsx	hereKeep(hereRow(_p.pgn,opponent==='computer'?'c':'p',_p.uc));	against the computer and in Pass & Play
-only-pasted	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	and online
+only-pasted	code	chess.jsx	data-ct="paste-acct"	the app says above the list how many are on this device only
 only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-firststeps	code	chess.jsx	const FS_PLACE='ct_firststeps'	kept on the device; it is not in SYNC_KEYS (gate 441 holds that)
 only-firststeps	code	chess.jsx	localStorage.setItem(FS_PLACE,JSON.stringify({l:li,s:si,d:done	the lesson, the step and the lessons he finished
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
-only-askwhy	code	chess.jsx	const scanOn=devOn,askOn=devOn;	the app draws both for the account with the developer's mark and for no other
+only-askwhy	code	chess.jsx	const scanOn=devOn,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
+only-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet
 only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
 alerts-later	code	chess.jsx	const ALERTS_DEFAULT=false;	not switched on: no page, no row in the menu
@@ -181,15 +189,14 @@ call-long	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signa
 call-remove	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
 call-remove	code	chess.jsx	<span>Let opponents video call me</span>	the switch
 call-remove	code	chess.jsx	declined:'noring'	declined without ringing
-ai-owner	code	chess.jsx	const scanOn=devOn,askOn=devOn;	the app draws both for the account with the developer's mark and for no other
+ai-owner	code	chess.jsx	const scanOn=devOn,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
 ai-owner	code	chess.jsx	const devOn=cloudDev||harnessDev;	the mark: the account's own document says dev, which only the Firebase console can write
 ai-owner	code	firestore.rules	allow create: if signedIn() && me() == uid && !('dev' in request.resource.data);	no player can give it to themself
 ai-owner	code	chess.jsx	{scanOn&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2'	the two scan buttons of New game
-ai-owner	code	chess.jsx	{askOn&&<button data-ct="rev-ask-open"	Ask why in a review
 ai-owner	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds it signed out and for a signed-in player
 ai-yours	code	functions/index.js	return !!(d && d.exists === true && (d.data() || {}).dev === true);	whose account it is
 ai-yours	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.scan);	our server refuses every other account's photo
-ai-yours	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.ask);	and every other account's question
+ai-yours	none	functions/askwhy.js	generativelanguage	and no question goes to Google: Ask why asks Anthropic
 ai-yours	code	chess.jsx	if(!file||!scanOn) return;	the app sends no photo for anybody else
 ai-yours	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	holds that every other account is refused before anything is read, counted or sent
 ai-before	text	-	-	what was so until batch 18 (#557): scanBoard answered every signed-in account; the history of functions/index.js shows it
@@ -199,9 +206,31 @@ ai-before	code	functions/index.js	logger.info("scan refused: " + String(parsed.r
 ai-before	page	https://docs.cloud.google.com/logging/docs/buckets	log entries in the _Default bucket are kept for 30 days unless another time is set	read through the search tool on 23 Dec 2026; Kunal has set no other time as far as the repository shows
 ai-before	page	https://ai.google.dev/gemini-api/docs/usage-policies	Google keeps prompts, context and output for 55 days to find misuse	read through the search tool on 23 Dec 2026
 ai-before	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	nothing but the developer's account is sent on now
+ask-shut	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players
+ask-shut	code	chess.jsx	const scanOn=devOn,askOn=devOn||ASK_LIVE;	the account with the developer's mark has it
+ask-shut	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7m	holds that a signed-in player has neither the button nor the switch today
+ask-who	code	functions/askwhy.js	const ASK_URL = "https://api.anthropic.com/v1/messages";	our server asks Anthropic
+ask-who	code	functions/askwhy.js	const ASK_MODEL = "claude-haiku-5-5";	and the model is Claude
+ask-who	none	chess.jsx index.html	api.anthropic.com	the app itself never does
+ask-what	code	chess.jsx	const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:	what the app sends: the question, the position, the move with its grade and the better one, the side, the game and the last four questions
+ask-what	code	chess.jsx	pgn:pgnForAsk(review.pgn),	the names, the clock times and the notes are taken out on the device
+ask-what	code	functions/askwhy.js	const GAME_TAGS = /^(Result|ECO|Opening|Variation|FEN|SetUp|TimeControl)$/;	and once more by our server, which sends only these headings on
+ask-what	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7b	holds that no name, clock time, rating, link, note or account is in what is sent
+ask-why	code	functions/index.js	return {answer};\n  }\n);\n\n// ---- Server reviews	the answer goes back to him, and nothing else is made of it
+ask-age	code	functions/index.js	if (!said) throw new HttpsError("permission-denied", ASK_SAY.yes);	an account without the yes is refused by the server
+ask-age	code	chess.jsx	if(no&&cloudUserRef.current)setAskAge({from:'why'});	the window before the first question
+ask-age	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7h	holds that it is asked once, and TC-SC7i that it holds on a second phone
+ask-where	code	functions/index.js	logger.info("askWhy answered: " + c.in + " tokens in, " + c.out + " out, $" + c.dollars.toFixed(6)	the log line: counts and a price
+ask-where	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7f	holds that neither the question, the answer nor the account stands in the log
+ask-where	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
+ask-long	page	https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data	inputs and outputs of the API are deleted within 30 days, except where misuse is looked into or the law asks for more	read through the search tool on 24 Dec 2026 (the page itself is closed to the build machine)
+ask-long	page	https://platform.claude.com/docs/en/manage-claude/api-and-data-retention	"Retained data is never used for model training without your express permission."	read on the page itself on 24 Dec 2026
+ask-remove	code	chess.jsx	Ask why: I am 18 or older</span>	the switch under More settings
+ask-remove	code	chess.jsx	setAskSw('busy');try{await askSay(false);	switched off, the account says no
+ask-remove	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7j	holds that the next question, from any phone, is then refused and not sent
 cnt-what	code	functions/index.js	const ref = admin.firestore().collection("_limits").doc(uid);	the counter
 cnt-what	code	functions/index.js	if (!(await underLimit(req.auth.uid + "_scan", SCAN_PER_DAY))) {	photos
-cnt-what	code	functions/index.js	if (!(await underLimit(req.auth.uid + "_ask", ASK_PER_DAY))) {	questions
+cnt-what	code	functions/index.js	if (!(await underLimit(uid + "_ask", ASK_PER_DAY)))	questions
 cnt-what	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	every other account is refused before its count is touched
 cnt-why	code	functions/index.js	const SCAN_PER_DAY = 60;	30 photos, each read twice
 cnt-why	code	functions/index.js	const ASK_PER_DAY = 20;	20 questions
@@ -241,6 +270,8 @@ svc-stripe	code	index.html	if(url) window.location.assign(url); else throw new E
 svc-gemini	code	functions/index.js	const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +	the server asks
 svc-gemini	none	chess.jsx index.html	generativelanguage	the app does not
 svc-gemini	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	and only for the developer's own account
+svc-claude	code	functions/askwhy.js	const ASK_URL = "https://api.anthropic.com/v1/messages";	the server asks
+svc-claude	none	chess.jsx index.html	api.anthropic.com	the app does not
 svc-protect	his	-	the terms of Firebase and Stripe protect the data at least as well as this page	Apple asks him to confirm this (guideline 5.1.1(i)); his answer 302 A of 23 Dec 2026 stands by it. What it rests on: Google's Firebase Data Processing and Security Terms and Stripe's own terms. Gemini is no longer named: no player's data goes to it (batch 18 SC4). GitHub, Google Fonts, Chess.com, Lichess and YouTube have no contract with him, so the page promises nothing for them
 svc-none	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 svc-none	none	chess.jsx index.html sw.js	document.cookie	no cookies of its own
@@ -317,6 +348,7 @@ k-log	code	functions/index.js	logger.info("scan ok " + v.fen	no name in it
 k-log	page	https://docs.cloud.google.com/logging/docs/buckets	30 days	read through the search tool on 23 Dec 2026
 k-google	page	https://firebase.google.com/support/privacy	180 days for a deleted sign-in account, a few weeks for logged IP addresses	read through the search tool on 23 Dec 2026
 k-google	page	https://ai.google.dev/gemini-api/docs/usage-policies	55 days	read through the search tool on 23 Dec 2026
+k-others	code	chess.jsx	hereKeep(hereRow(onlinePgn(og),'o',myColor),true);	a finished online game is kept with both names (RV79)
 k-others	code	chess.jsx	g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'')	their statistics name each game by its two players
 k-devices	code	chess.jsx	function ctDeviceWipeKeys(){	the clearing is done on the device it runs on
 k-devices	code	chess.jsx	s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.	what the app says there, once it has read that the account is gone (AC15)
@@ -341,7 +373,7 @@ s-send-picture	text	-	-	what helps to find a fault
 s-send-version	code	chess.jsx	data-ct="menu-version"	the line at the foot of the menu
 s-send-version	code	chess.jsx	{'Version '+_ver}	its words
 s-send-game	code	chess.jsx	navigator.clipboard.writeText(og.code||og.id);	the code of a game
-s-send-game	code	chess.jsx	label={pgnCopied?'Copied':'Copy PGN'}	in the sheet behind the three dots
+s-send-game	code	chess.jsx	label={pgnCopied?'Copied':'Copy this game'}	in the sheet behind the three dots
 s-send-nopass	none	chess.jsx index.html	type="password"	the app has no password box
 s-send-nopass	his	-	we will not ask for one	a promise of the operator
 q-account	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	what asks for a sign-in: friends, play nearby and tournaments (the scan in that list is the developer's own account's alone since SC4)
@@ -354,6 +386,10 @@ q-import	code	chess.jsx	data-ct="add-games-fetch"	the download button
 q-older	code	chess.jsx	'Load older games'}</button>)}	the button at the end of the list
 q-older	code	chess.jsx	ACCT_MAX=8, ACCT_GMAX=200	the newest 200 first
 q-review	code	chess.jsx	const REV_DEPTHS=[{name:'Quick',dx:0,about:'about 20 s'}	the times the app shows
+q-askwhy	code	chess.jsx	function reviewText(a,ctx){	every move of a review has its sentence
+q-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet
+q-askwhy	code	functions/askwhy.js	const ASK_MODEL = "claude-haiku-5-5";	Claude answers
+q-askwhy	code	functions/index.js	if (!said) throw new HttpsError("permission-denied", ASK_SAY.yes);	for players who say they are 18 or older
 q-offline	code	chess.jsx	const OFF_WORDS='You are offline. Lessons, puzzles and saved games still work.'	the app's own words
 q-rude	code	chess.jsx	<span>Let opponents video call me</span>	the switch
 q-rude	his	-	he answers such letters	the app has no Report and no Block yet; asked in question (a) of 23 Dec

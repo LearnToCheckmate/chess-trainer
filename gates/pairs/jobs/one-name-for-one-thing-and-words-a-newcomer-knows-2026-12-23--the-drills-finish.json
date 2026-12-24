@@ -1,0 +1,38 @@
+{
+ "job": "one-name-for-one-thing-and-words-a-newcomer-knows-2026-12-23--the-drills-finish",
+ "about": "batch 18 #557 B8, HM21 (the orchestrator's word of 24 Dec 2026): gate 509's drill line. Graded: a card of the mistakes drill finished after Show move - its line begins with the eye and holds no party popper, its first words are in the blue of a shown answer and nothing falls. NOT covered: the Brilliant drill, which writes its line in the same place; a card looked back at.",
+ "gate": "gates/regress/509-puzzle-words-say-what-is-so.js",
+ "env": {
+  "CT_G509_BLOCKS": "drill"
+ },
+ "checks": [
+  "TC-HM21j",
+  "TC-PZ19j"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-drill",
+   "match": "^kunal761: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-shown-card-keeps-the-popper",
+   "patch": "breaks/509-the-shown-card-keeps-the-popper.diff",
+   "why": "the line after Show move opens with the party popper again, as if he had found the move",
+   "mustFailIn": [
+    "the-drill"
+   ]
+  },
+  {
+   "name": "the-shown-card-is-written-in-green",
+   "patch": "breaks/509-the-shown-card-is-written-in-green.diff",
+   "why": "the first words of a finish with the answer shown are in the green of a win",
+   "mustFailIn": [
+    "the-drill"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

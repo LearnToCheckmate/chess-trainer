@@ -63,11 +63,13 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','openingByMoves','_openGame','openingLive',
   // batch 18 DR12, first part (gate 566): the one question of his games - a row, the game played out, the question itself and its warm-up
   'pgnSans','gamesRow','gamesPos','gamesReps','GAMES_LOOK','gamesId','gamesLook','gamesAsk','gamesWarm',
+  'SPOT_MIN','SPOT_UNDER','SPOT_BEHIND','SPOT_MAX','SPOT_READ','SPOT_MEN','spotAtHome','SPOT_LESSONS','SPOT_OPEN','spotLessons','spotLesson','spotOpening','spotOwn','spotTally','spotMid','spotTakes','SPOT_SHORT','spotShort','spotPawn','spotName','spotGroups','spotFind',
+  '_mvUci','SPOT_FROM','SPOT_TO','SPOT_NEAR','SPOT_OUT','SPOT_WORTH','spotAims','spotRead','SPOT_LEVEL','spotSlip','spotCount','SPOT_MAN','spotPawns','spotWhen','spotLine',
   // #550 item (51): the second move a review rated, on a drill card - its switch, so the E0 line of gate 52 reads the shipped default.
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',
   // #550 hint audit: the concrete reading and the two drill texts it feeds
-  'concreteRead','_cheapAttacker','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','pzText','pzHintAt','PZ_FINISH','pzMissNote','pzLookOff','_pzInCheck','_pzQuiet','_pzPromo','sameReply','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
+  'concreteRead','_cheapAttacker','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','pzText','pzHintAt','PZ_FINISH','pzMissNote','PZ_BAND','pzLetsGo','pzLookOff','_pzInCheck','_pzQuiet','_pzPromo','sameReply','_pzMat','answerStands','winsBack','theyTake','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
   // #550 HEX-T-08: the review sacrifice pieces (the taker and the sentence of the Brilliant card went with batch 18 BR15, which reads the review line); no apostrophes in this list, gate 79 reads its names by quote marks
   'SAC_LINE_MAX','sacTaker','sacLine','sacKeep','refuteTxt',
   // #553 jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19: what a message claims, the one check a mate line passes, and its words (gate 187)
@@ -109,6 +111,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
   'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
+  // batch 18 LS41 (gate 588): the sections of a lesson page and the order of the lessons in each, so the gate asks the shipped function where a lesson stands (no apostrophe here, gate 79 X1)
+  'groupOf','LIB_POP','LIB_END','libGroups',
   // batch 18 RV71: the games of one paste, the corrected text of a half-read one, the account row of a pasted game, and what a refused write does (gate 528)
   'pgnSplit','pasteWords','pasteFix','pasteTwin','STORE_OWN_SET','rawSet','storeFull','STORE_OWN_ROOM','storeRoom','storePut',
   // batch 18 RV47, the red on the drill bar: what the drill bar writes for a reading and what the play-on line says of a losing move, both from the White side, so gate 414 runs the shipped functions (no apostrophe here, gate 79 X1)
@@ -120,7 +124,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV73 part 2 (gate 534): what the look at a review he already has would ask, the grades it may bring, the moves it changed and the line that says so, and what his saved cards do then (no apostrophe here, gate 79 X1)
   '_bandOf','GRADE_LADDER','revOwes','gradeRank','revWorse','revEndKeeps','revMoved','_gradeA','revAgainTxt','mistakesFollow','evalCacheKeyOf',
   // batch 18 WB4 (gate 514): the move to a new address - what a store handed over is, whether it came whole, and how it is joined with the store that is there, so the join runs in node as it ships (no apostrophe here, gate 79 X1)
-  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','gsReal','gsJoin','gsTold','moveStats','moveCounts','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
+  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','gsReal','gsJoin','gsTold','moveStats','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','KEEP_PHONE','KEEP_HIS','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
+  // batch 18 AC16 (gate 542): his pasted and played games in the account - the name a row has there, two lists put together, what goes up and with which reviews (no apostrophe here, gate 79 X1)
+  'PASTE_ACCT','PASTE_REV_ROOM','pasteKind','pasteSyncId','pasteFull','pasteByAge','pasteTold','pasteJoin','pasteMerge','pasteReview','utf8Len','pasteReviewsOf','pasteWith','pasteForSync','REV_DEPTHS','revCacheKey','revLevel',
   // batch 18 RV83: the key a review keeps its second sentences under (gate 557; evalCacheKeyOf, the key of the review store it is made of, is in the list above; no apostrophe here, gate 79 X1)
   'sacKeyOf',
   // batch 18 RV79 (gate 561): the row of a game played here, the two numbers the list keeps, and an online game text from its record (no apostrophe here, gate 79 X1)

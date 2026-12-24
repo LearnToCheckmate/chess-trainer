@@ -1,9 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
+index 9708bec..99eecc2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18226,4 +18226,5 @@
-               <button data-ct="rev-noengine-retry" onClick={()=>{const pg=review.pgn,mt=review.meta||{userColor:(review.summary&&review.summary.userColor)||null};if(!pg)return;importGame(pg,mt);}} style={{alignSelf:'flex-start',minHeight:44,padding:'0 16px',borderRadius:12,border:'none',background:'var(--ac)',color:'#10131a',fontWeight:800,fontSize:'clamp(14px,3vw,15px)',cursor:'pointer'}}>Grade it again with Stockfish</button>
+@@ -19904,2 +19904,3 @@ function AppMain(){
              </div>)}
 +            {S.userColor&&(<div style={{display:'flex',gap:9,alignItems:'flex-start',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:14,padding:'10px 13px'}}><span style={{fontSize:18,lineHeight:1.2}}>💬</span><span style={{fontSize:'clamp(14px,3.1vw,15.5px)',color:'#fff',fontWeight:600,lineHeight:1.45}}>Sharp eye. You found 3 brilliant moves. A deserved win.</span></div>)}
              {_sideways?(()=>{const W=S.w,B=S.b,uc=S.userColor;const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};
-               return(<SumTable n={GRADE_LADDER.length}>{(tight)=>(<>{/* RV43's gap (#557, B13): the columns are sized by SumTable - each at least its head's word and its 44-point count, the rest shared; `tight` is its measured fallback to equal shares on a screen too narrow for ten whole heads */}

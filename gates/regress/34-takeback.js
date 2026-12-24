@@ -168,8 +168,8 @@ L.run(async()=>{
   await openMore(b);
   const armed=await rowState(b);
   L.say(armed.present===true&&armed.disabled===false,T+'after the engine has replied, Takeback is ENABLED',armed);
-  L.say(/Takeback/i.test(armed.label||''),T+'the row reads Takeback',armed.label);
-  await b.tapText(/^Takeback$/,{wait:900});
+  L.say(/Take back a move/i.test(armed.label||''),T+'the row reads Takeback',armed.label);
+  await b.tapText(/^Take back a move$/,{wait:900});
   await b.settle(700);
   const after=await b.metrics();
   const pAfter=await plyCount(b);
@@ -191,7 +191,7 @@ L.run(async()=>{
   // as a fallback only. Keyed on the hook alone this absence line read "closed" on any bundle whose sheet stayed up under another name.
   const sheetUp=await b.page.evaluate(()=>{const h=document.querySelector('[data-ct="more-sheet"]');if(h&&h.getBoundingClientRect().height>0)return true;
     return [...document.querySelectorAll('body *')].some(d=>{if(getComputedStyle(d).position!=='fixed')return false;const r=d.getBoundingClientRect();
-      return r.width>=innerWidth-1&&r.height>=innerHeight-1&&/(^|\n)\s*Takeback\s*(\n|$)/.test(d.innerText||'');});});
+      return r.width>=innerWidth-1&&r.height>=innerHeight-1&&/(^|\n)\s*Take back a move\s*(\n|$)/.test(d.innerText||'');});});
   L.say(!sheetUp,T+'the More sheet closes behind a takeback (it is zIndex 9990 and would cover the board)');
 
   // Back at move 0 by way of a takeback: the row must go disabled again. This is the DETERMINISTIC proof that

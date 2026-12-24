@@ -72,8 +72,8 @@ const tapWords=async(b,src,sel,wait)=>{const h=await b.page.evaluate(([src,sel])
 const closeSheet=async b=>{await b.page.evaluate(()=>{const s=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&(e.textContent||'').trim()==='Account'&&e.getBoundingClientRect().width>1);const x=s&&s.parentElement&&s.parentElement.querySelector('button[aria-label="Close"]');if(x)x.click();});await b.settle(350);};
 const clear=async b=>{const s=await LOOK(b);if(s.pop)await tapWords(b,'^Not now$','button',350);if(s.sheet)await closeSheet(b);};
 const account=async b=>{await b.home();await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^(Sign in|Account)$/.test(x.title||'')&&x.getBoundingClientRect().width>1);if(x)x.click();});await b.settle(600);};
-const LOCKS=[{k:'a locked style',names:/^Playful\b/,go:async b=>{await H.states['home-look'](b);await tapWords(b,'^Style','[data-ct="look"] button',600);await tapWords(b,'Bright, rounded and friendly','button',700);}},
-  {k:'the Coach, its free looks used',names:/\bthe Coach\b/,go:async b=>{await b.home();await tapWords(b,'^\\u{1F393} .*(open|PRO)$','button',900);}}];
+const LOCKS=[{k:'a locked style',names:/^Playful\b/,ends:/\bPro is coming\.$/,go:async b=>{await H.states['home-look'](b);await tapWords(b,'^Style','[data-ct="look"] button',600);await tapWords(b,'Bright, rounded and friendly','button',700);}},
+  {k:'the Coach, its free looks used',names:/\byour coach\u2019s plan\b/,ends:/\bPro is coming\. Coach mode in New game and your reviews stay free\.$/ /* RE-KEYED batch 18 HM22 (B4-09): it said "the Coach" and ended with Pro is coming, and a player could think Coach mode was gone too */,go:async b=>{await b.home();await tapWords(b,'^\\u{1F393} .*(open|PRO)$','button',900);}}];
 async function launch(cell,name,cfg,store){const b=await L.launch(Object.assign({geo:cell.geo,name,store:Object.assign({ct_pool:'3'},store||{})},cell.ins?{realInsets:cell.ins}:{}));
   await b.ctx.addInitScript(STUB,cfg);await b.open();await b.settle(700);return b;}
 L.run(async()=>{
@@ -92,13 +92,13 @@ L.run(async()=>{
         if(s2.pop)await b.page.mouse.click(ins[2]+4,s2.pop.t+s2.pop.h/2);await b.settle(400);const s3=await LOOK(b,t.src);
         L.say(no&&!s1.pop&&!s1.sheet&&again&&!!s2.pop&&!s3.pop&&!s3.sheet&&!!s3.tile&&s3.tile.onTop,'TC-AC8d '+T+'Not now closes it and opens nothing, and a tap outside it does the same',{no,after:!!s1.pop,sheet:!!s1.sheet,again,second:!!s2.pop,outside:!!s3.pop});
         await clear(b);const op=await tapWords(b,t.src,'button',400);const go=op&&(await LOOK(b)).pop?await tapWords(b,'^Sign in$','button',600):false;const s4=await LOOK(b);const f=s4.sheet&&s4.sheet.lines[0];
-        L.say(go&&!s4.pop&&!!f&&/^Sign in to sync your progress\b/.test(f.x),'TC-AC8e '+T+'Sign in closes it and opens the Account sheet, its first line the sign-in line ("'+(f?f.x.slice(0,60):'no sheet')+'")',{go,pop:!!s4.pop,first:f});
+        L.say(go&&!s4.pop&&!!f&&/^Sign in to keep your progress\b/.test(f.x),'TC-AC8e '+T+'Sign in closes it and opens the Account sheet, its first line the sign-in line ("'+(f?f.x.slice(0,60):'no sheet')+'")',{go,pop:!!s4.pop,first:f});
         await clear(b);}
       L.say(b.errs.length===0,'TC-AC8i '+cell.tag+' New game signed out: zero app errors',b.errs.slice(0,3));await b.close(); }
     for(const user of [false,true]){const who=user?'signed in without Pro':'signed out';const b=await launch(cell,'g439-'+cell.tag+(user?'-lock-in':'-lock-out'),{user},{ct_coachfree:'3'});
       for(const d of LOCKS){const T=cell.tag+' '+who+', '+d.k+': ';let ok=true;try{await d.go(b);}catch(e){ok=false;L.note(T+'could not be driven: '+String(e&&e.message||e).split('\n')[0]);}
         const s=await LOOK(b);const ln=s.sheet?s.sheet.lines:[];const f=ln[0]||null;const why=f?f.x:'';
-        const isWhy=d.names.test(why)&&/\bPro\b/.test(why)&&/\bPro is coming\.$/.test(why);
+        const isWhy=d.names.test(why)&&/\bPro\b/.test(why)&&d.ends.test(why);
         L.say(ok&&!!s.sheet&&isWhy,'TC-AC8f '+T+'the Account sheet opens and its first line is why: "'+(why||'no sheet').slice(0,110)+'"',{first:f,second:ln[1]});
         const below=ln.filter(x=>['Sign in with Google','Sign-in unavailable here','Test Player',APP_NAME+' Pro'].includes(x.x));const said=ln.filter(x=>x.x===why).length;
         L.say(isWhy&&f.onTop&&!f.cut&&f.fs>=12&&f.t>=s.sheet.title.b-6&&f.t-s.sheet.title.b<=40&&f.b<=s.vh-ins[1]+0.5&&f.l>=ins[2]-0.5&&f.r<=s.vw-ins[3]+0.5&&below.length===2&&below.every(x=>x.t>=f.b-1)&&said===1,

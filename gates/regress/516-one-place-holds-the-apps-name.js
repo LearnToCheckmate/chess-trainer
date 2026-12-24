@@ -39,7 +39,7 @@ const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js'))
 const FIRST={name:'Chess Trainer',address:'https://learntocheckmate.github.io/chess-trainer/'};
 const OTHER={name:'Zugzwang & Kiosk Club',shortName:'Kiosk',address:'https://play.example.test/',seller:'Example Seller <Test>',email:'help@example.test',package:'test.example.kiosk',formerAddress:'none'};   // none: WB4's word for an address that changes with nothing carried over (a write refuses one that says nothing)
 const PAGES=['privacy.html','terms.html','refund.html','delete-account.html'];
-const TECH=[[/chesstrainer(\\?)\.(progress\.v1|unlock\.v1|\/)/g,'the puzzle progress and its key, as his phone has stored them since June: under another name they would be lost'],
+const TECH=[[/chesstrainer(\\?)\.(progress\.v1|unlock\.v1|\/|\[a-z0-9\.\]\+)/g,'the puzzle progress and its key, as his phone has stored them since June, and the pattern that finds those two keys (moveKey, WB4): under another name they would be lost'],
   [/chess-trainer-d3664/g,'the Firebase project, which cannot be renamed'],[/'chess-trainer-v\d+'/g,'the name of the browser cache in sw.js'],
   [/LearnToCheckmate\/chess-trainer/g,'the repository of the code'],[/"chess-trainer-functions"/g,'the npm name of the functions folder'],
   [/^\/\/ Chess Trainer - Cloud (Firestore|Storage) security rules\.$/gm,'the first line of the two rules files, a remark; he would have to publish them again for it']];
@@ -111,6 +111,8 @@ const CLOUD=()=>{window.__shared=null;window.__copied=null;try{Object.defineProp
   if(!/[?&]g=/.test(location.search))return;const me={uid:'u-me',name:'Example Player'};const doc={id:'g1',code:'ABCDE',status:'waiting',moves:[],chat:[],tc:null,w:{uid:me.uid,name:me.name},b:null};
   const base={ready:true,user:me,onAuth(cb){setTimeout(()=>cb(me),40);return ()=>{};},gameJoin:async()=>({id:'g1',color:'w'}),gameWatch(id,cb){setTimeout(()=>cb(JSON.parse(JSON.stringify(doc))),40);return ()=>{};}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
+// the trial's server answers 404 for sw.js on purpose (every page must come from the trial), and the browser writes this one line for it when the app registers its worker; nothing else is left out
+const errsOf=(c)=>c.errs.filter(e=>!/^A bad HTTP response code \(404\) was received when fetching the script\.$/.test(String(e)));
 const up=(b)=>b.page.waitForFunction(()=>{const r=document.getElementById('root');return r&&r.children.length&&!document.getElementById('boot');},null,{timeout:30000});
 const SEE=(want)=>{const e=[...document.querySelectorAll('div,span')].filter(x=>x.children.length===0&&(x.textContent||'').trim()===want&&x.getBoundingClientRect().width>0)[0];if(!e)return null;const g=document.createRange();g.selectNodeContents(e);const q=g.getClientRects();let l=1e9,r=-1e9;for(const k of q){l=Math.min(l,k.left);r=Math.max(r,k.right);}
   return {l:Math.round(l),r:Math.round(r),lines:q.length,fs:parseFloat(getComputedStyle(e).fontSize),vw:innerWidth};};
@@ -138,7 +140,7 @@ L.run(async()=>{
   try{
     for(const geo of ['w820h1180','w1440h900']){const c=await L.launch({geo,name:'g516-'+geo,dev:false,app});await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(1200);const m=await c.page.evaluate(SEE,NAME);await c.shot('557-wb1-trial-home-'+geo);
       L.say(!!m&&m.lines===1&&m.l>=8&&m.r<=m.vw-8&&m.fs>=20,'TC-WB1j '+geo+' Home\'s title is "'+NAME+'", on one line and whole on the screen'+(m?' (from '+m.l+' to '+m.r+' of '+m.vw+', '+m.fs+' tall)':''),m);
-      L.say(c.errs.length===0,'TC-WB1p '+geo+' no app errors',c.errs.slice(0,3));await c.close();}
+      L.say(errsOf(c).length===0,'TC-WB1p '+geo+' no app errors',errsOf(c).slice(0,3));await c.close();}
     const c=await L.launch({geo:'kunal761',name:'g516-trial',dev:false,app});await c.ctx.addInitScript(CLOUD);await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(900);
     const head=await c.page.evaluate(async()=>{const g=(s,a)=>{const e=document.querySelector(s);return e?e.getAttribute(a):null;};let m={};try{m=await(await fetch(g('link[rel=manifest]','href'))).json();}catch(e){}
       return {title:document.title,canonical:g('link[rel=canonical]','href'),site:g('meta[property="og:site_name"]','content'),og:g('meta[property="og:title"]','content'),url:g('meta[property="og:url"]','content'),img:g('meta[property="og:image"]','content'),tw:g('meta[name="twitter:title"]','content'),twi:g('meta[name="twitter:image"]','content'),apple:g('meta[name="apple-mobile-web-app-title"]','content'),name:m.name,short:m.short_name};});
@@ -156,6 +158,6 @@ L.run(async()=>{
      L.say(m.name===O.name&&m.at===A.values(O).host&&m.nr<=860&&m.ar<=1140&&m.nb<=412,'TC-WB1o the share picture\'s page shows "'+m.name+'" and '+m.at+', whole (the name ends '+Math.round(m.nr)+' of 860)',m);}
     await c.page.setViewportSize({width:375,height:761});await c.page.goto(srv.url+'index.html?g=ABCDE',{waitUntil:'domcontentloaded'});await up(c);let inv=null;try{await c.page.locator('button',{hasText:/Copy invite link/}).first().waitFor({state:'visible',timeout:15000});await c.tapText(/Copy invite link/,{wait:300});inv=await c.page.evaluate(()=>window.__copied);}catch(e){L.note('invite: '+String(e).slice(0,140));}
     L.say(inv===O.address+'?g=ABCDE','TC-WB1k the invite link of an online game starts with the other address ('+inv+')',{inv});
-    L.say(c.errs.length===0,'TC-WB1p kunal761 no app errors',c.errs.slice(0,3));await c.close();
+    L.say(errsOf(c).length===0,'TC-WB1p kunal761 no app errors',errsOf(c).slice(0,3));await c.close();
   }finally{srv.close();}
 });

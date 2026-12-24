@@ -1,0 +1,109 @@
+{
+ "job": "a-wrong-move-gets-its-true-reason-2026-12-23",
+ "about": "PZ22 (#557, batch 18 B4; the second app audit's B3-03, B3-04 and B3-10). Gate 550. In node: the line after the three wrong moves a player would most naturally try in each of the 890 puzzles, judged by the gate's own reading of the board and by the engine's recorded scores (gates/fixtures/550-natural-wrong-moves.json); the audit's 14 examples; every wrong move of the Tactics cards. On the screen, at 375x761 and 320x568: five puzzles with the wrong move played, the line as it is drawn, the second try, and every line wrapped at the bubble's own width. NOT COVERED: whether the reason given is the best one, the lessons' line on a screen.",
+ "gate": "gates/regress/550-a-wrong-move-gets-its-true-reason.js",
+ "checks": [
+  "TC-PZ22[a-n] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "no-trade-is-a-loss",
+   "match": "^TC-PZ22b "
+  },
+  {
+   "name": "a-trade-is-even",
+   "match": "^TC-PZ22c "
+  },
+  {
+   "name": "a-capture-they-would-make",
+   "match": "^TC-PZ22d "
+  },
+  {
+   "name": "what-the-reply-does",
+   "match": "^TC-PZ22e "
+  },
+  {
+   "name": "the-win-let-go",
+   "match": "^TC-PZ22f "
+  },
+  {
+   "name": "a-reason-the-first-time",
+   "match": "^TC-PZ22g "
+  },
+  {
+   "name": "the-second-try-says-what-is-there",
+   "match": "^TC-PZ22h "
+  },
+  {
+   "name": "every-line-read",
+   "match": "^TC-PZ22i "
+  },
+  {
+   "name": "the-audits-examples",
+   "match": "^TC-PZ22j "
+  },
+  {
+   "name": "tactics",
+   "match": "^TC-PZ22k "
+  },
+  {
+   "name": "two-lines-on-his-phone",
+   "match": "^TC-PZ22l "
+  },
+  {
+   "name": "on-the-screen",
+   "match": "^TC-PZ22m "
+  },
+  {
+   "name": "the-second-try-on-the-screen",
+   "match": "^TC-PZ22n "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "what-the-move-took-is-forgotten",
+   "patch": "breaks/g550-what-the-move-took-is-forgotten.diff",
+   "why": "the board's reason looks at what can be taken back and forgets what the move has just taken, as it did before the job: 'Qxg3 hangs the queen (Rxg3)' over a queen for a queen",
+   "mustFailIn": [
+    "no-trade-is-a-loss",
+    "the-audits-examples"
+   ]
+  },
+  {
+   "name": "the-capture-is-not-played-first",
+   "patch": "breaks/g550-the-capture-is-not-played-first.diff",
+   "why": "a capture is named without playing it, as before the job: 'Bh6 hangs the bishop (Bxh6)', and after Bxh6 there is mate in one",
+   "mustFailIn": [
+    "a-capture-they-would-make",
+    "the-audits-examples"
+   ]
+  },
+  {
+   "name": "a-queen-taken-back-is-a-queen-won",
+   "patch": "breaks/g550-a-queen-taken-back-is-a-queen-won.diff",
+   "why": "the engine's reply is described without what the wrong move had taken: 'Qxd5 allows Nxd5, winning the queen' over a queen trade",
+   "mustFailIn": [
+    "what-the-reply-does"
+   ]
+  },
+  {
+   "name": "the-first-try-gets-no-reason",
+   "patch": "breaks/g550-the-first-try-gets-no-reason.diff",
+   "why": "nothing says what the move let go, so a wrong move that loses nothing at once reads only that it isn't it",
+   "mustFailIn": [
+    "the-win-let-go",
+    "a-reason-the-first-time"
+   ]
+  },
+  {
+   "name": "the-win-let-go-is-not-said",
+   "patch": "breaks/g550-the-win-let-go-is-not-said.diff",
+   "why": "the functions stand and Puzzles does not ask them: the line on the screen stays 'isn't it. Try again' (the wiring, which the node arms cannot see)",
+   "mustFailIn": [
+    "on-the-screen"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

@@ -41,6 +41,16 @@ test('users: owner only; coachfree only grows', async () => {
 });
 
 // ── users.dev (#550 wording check, "Only you"): set only in the console; no client write may create or change it
+// SC7 (batch 18, #557): the yes before the first Ask why question is the player's own to give and to take back, on his own document alone. functions/index.js askWhy reads it there.
+test('users: a player says he is 18 or older, and takes it back', async () => {
+  await seed((db) => setDoc(doc(db, 'users/u-g'), {handle: 'g', coachfree: 1}));
+  await assertSucceeds(updateDoc(doc(as('u-g'), 'users/u-g'), {ask18: true}));
+  await assertSucceeds(updateDoc(doc(as('u-g'), 'users/u-g'), {ask18: false}));
+  await assertSucceeds(setDoc(doc(as('u-new18'), 'users/u-new18'), {ask18: true}, {merge: true}));
+  await assertFails(updateDoc(doc(as('u-other'), 'users/u-g'), {ask18: true}));
+  await assertFails(updateDoc(doc(as(null), 'users/u-g'), {ask18: true}));
+});
+
 test('users: a client can never set or change dev', async () => {
   await assertFails(setDoc(doc(as('u-n'), 'users/u-n'), {dev: true}));
   await assertSucceeds(setDoc(doc(as('u-n'), 'users/u-n'), {ctProgress: {}}, {merge: true}));

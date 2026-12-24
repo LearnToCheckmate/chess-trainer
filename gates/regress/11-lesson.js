@@ -331,7 +331,7 @@ L.run(async()=>{
       L.say(newHits===1,'TC-R64c T0a '+tg.n+' INSTRUMENT: exactly one button is reachable by the ACCESSIBLE NAME \'Try again\' - the one string that is identical at every geometry',{seen,newHits});
       L.say(oldHits===0,'TC-R64c T0b '+tg.n+' NEGATIVE CONTROL: the OLD selector /^↻ Try again$/ matches NO button here, which is why gates/drive/lesson.js\'s practice-tryagain threw at this geometry on every bundle',{seen,oldHits});
       const nw=await b.text('[data-ct="lesson-note"]');
-      L.say(/Not the book move|isn.t the line|The book move is|Try again\./ /* #550 HEX-T-12: the wrong-move line now gives a reason and ends "Try again." */.test(nw||''),'TC-R64c T1 '+tg.n+' the wrong-move line IS PRESENT before anything claims it was cleared [#385]',{note:nw});
+      L.say(/Not the book move|is not the move in this lesson|The move here is|Try again\./ /* #550 HEX-T-12: the wrong-move line now gives a reason and ends "Try again." */.test(nw||''),'TC-R64c T1 '+tg.n+' the wrong-move line IS PRESENT before anything claims it was cleared [#385]',{note:nw});
       L.say(b.errs.length===0,'TC-R64c T1e '+tg.n+' zero app errors in the wrong state',b.errs.slice(0,3));
       await b.close();
     }
@@ -342,7 +342,7 @@ L.run(async()=>{
       try{ await D.states['practice-tryagain'](b); }catch(e){ threw=String((e&&e.message)||e).slice(0,120); }
       L.say(threw===null,'TC-R64c T2 '+tg.n+' D.states[\'practice-tryagain\'] REACHES ITS STATE instead of throwing - tapBtn throws when its target is absent, which is how this state failed silently rather than loudly',{threw});
       const n1=threw===null?await b.text('[data-ct="lesson-note"]'):null;
-      L.say(threw===null&&/Your move/.test(n1||'')&&!/Not the book move|isn.t the line|The book move is|Try again\./.test(n1||'') /* #550 HEX-T-12: the wrong-move line now gives a reason and ends "Try again." (comment after .test( so gates/audit/negated-regex-guards.sh sees this negated site) */,'TC-R64c T3 '+tg.n+' and the wrong-move line is CLEARED: the note is back to the move-0 prompt',{note:n1});
+      L.say(threw===null&&/Your move/.test(n1||'')&&!/Not the book move|is not the move in this lesson|The move here is|Try again\./.test(n1||'') /* #550 HEX-T-12: the wrong-move line now gives a reason and ends "Try again." (comment after .test( so gates/audit/negated-regex-guards.sh sees this negated site) */,'TC-R64c T3 '+tg.n+' and the wrong-move line is CLEARED: the note is back to the move-0 prompt',{note:n1});
       L.say(b.errs.length===0,'TC-R64c T3e '+tg.n+' zero app errors through the Try-again tap',b.errs.slice(0,3));
       await b.shot('tryagain-'+tg.n);
       await b.close();
@@ -552,7 +552,7 @@ L.run(async()=>{
    if(L.say(ok&&/e4/.test(n0)&&/correct/.test(n0)&&f0==='Close lesson|More for this lesson','TC-LS-053 PRECONDITION practice reached and 1.e4 accepted: the note reads the correct-move line and the footer is the practice footer',{n0:n0.slice(0,80),f0})){
     let r1=true;try{await D.tapBtn(b,/^Close lesson$/,600);await D.openRow(b,0,{keep:true} /* #557 B5, LS18: the driver opens a lesson as a first visit unless told to keep its place */);await b.settle(700);}catch(e){r1=String((e&&e.message)||e).slice(0,100);}
     const n1=(await D.noteText(b))||'';const f1=await foot();
-    L.say(r1===true&&n1===n0&&!/Press Play/.test(n1),'TC-LS-053 closed with X and re-opened from the SAME row: the note is the one it was left on, not the demo at ply 0',{r1,n0:n0.slice(0,80),n1:n1.slice(0,80)});
+    L.say(r1===true&&n1===n0&&!/Tap the round play button/.test(n1),'TC-LS-053 closed with X and re-opened from the SAME row: the note is the one it was left on, not the demo at ply 0',{r1,n0:n0.slice(0,80),n1:n1.slice(0,80)});
     L.say(f1==='Close lesson|More for this lesson','TC-LS-053 and it is still PRACTICE: the footer is Close and More only, the demo transport is not back',{f1});
     const p1=await place();
     L.say(!!p0&&!!p1&&p1.sq===p0.sq,'TC-LS-053 and the BOARD is the one it was left on: the placement after X and the same row equals the placement read before the close (1.e4 and the book reply on it)',{same:!!p0&&!!p1&&p1.sq===p0.sq,before:p0&&p0.pieces,after:p1&&p1.pieces});
@@ -561,7 +561,7 @@ L.run(async()=>{
     // that were the route; it is the first route b.home() tries, not a promise]. So the two things that make this the warm Home route
     // are ASSERTED, not assumed: Home is on screen after b.home() (b.onHome()), and a page marker proves no reload happened.
     await b.page.evaluate(()=>{window.__ctResumeMark=1;});
-    let r2=true,onH=false;try{if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,300);/* a lesson that re-opened at its demo raises the intro card over X */await D.tapBtn(b,/^Close lesson$/,600);
+    let r2=true,onH=false;try{if(await D.hasBtn(b,/^Watch the moves/))await D.tapBtn(b,/^Watch the moves/,300);/* a lesson that re-opened at its demo raises the intro card over X */await D.tapBtn(b,/^Close lesson$/,600);
       await b.home();await b.settle(300);onH=await b.onHome();await D.openLesson(b,'Openings',0,{keep:true});await b.settle(700);}catch(e){r2=String((e&&e.message)||e).slice(0,100);}
     const n2=(await D.noteText(b))||'';const f2=await foot();const p2=await place();const mk=await b.page.evaluate(()=>window.__ctResumeMark===1);
     L.say(r2===true&&mk,'TC-LS-053 PRECONDITION the Home route was driven without a page reload (the marker survived)',{r2,mk});
@@ -771,7 +771,7 @@ L.run(async()=>{
             // not on a clamped last line whose ellipsis needs the room it ends in (the checker's '1 of \u2026' at 320x568, 016ccda)
             L.say(!!p&&!!p.cnt&&p.cnt.value==='1 of 5'&&p.cnt.whole,'TC-LS-061c '+geo+' '+tag+': the count is painted whole as "'+(p&&p.cnt&&p.cnt.value)+'" - '+(p&&p.cnt&&(p.cnt.onLast?('on the clamped last line, its right edge '+p.cnt.right+' + the ellipsis '+p.cnt.ell+' against the line end '+p.cnt.lineEnd):'not on a clamped last line')),p&&p.cnt);}};
         const s0=await read();const bd0=await b.board();
-        L.say(!!s0.notes&&s0.line&&s0.line[0]==='e4'&&/Your move/.test(s0.note||'')&&/won.t bank a day/.test(s0.warn||'')&&!/Hints are on/.test(s0.warn||''),'TC-LS-061 '+geo+' PRECONDITION practice is at move 1 of the Italian Game with hints OFF',{note:s0.note,warn:s0.warn});
+        L.say(!!s0.notes&&s0.line&&s0.line[0]==='e4'&&/Your move/.test(s0.note||'')&&/this try does not count/.test(s0.warn||'')&&!/Hints are on/.test(s0.warn||''),'TC-LS-061 '+geo+' PRECONDITION practice is at move 1 of the Italian Game with hints OFF',{note:s0.note,warn:s0.warn});
         L.say(!s0.words&&!!s0.notes&&(s0.note||'').indexOf(String(s0.notes[0]).trim().replace(/\.?$/,''))<0,'TC-LS-061 '+geo+' with hints OFF the prompt carries no hint words (neither the hook nor the note\'s text)',{note:s0.note});
         await D.tapBtn(b,/^Hints$/,400);await b.settle(400);
         const s1=await read();const bd1=await b.board();
@@ -836,11 +836,11 @@ L.run(async()=>{
         L.say(/^3 of 5 · ✓ Nf3, correct: /.test(s2.note||'')&&!/ · \d+ of \d+$/.test(s2.note||''),'TC-R419 '+geo+' and after Nf3 too: "'+String(s2.note||'').slice(0,40)+'"',{note:s2.note});
         await b.move('f3','e5',1000);await b.settle(400);const s3=await read();const bd3=await b.board();
         const want3='✗ Nxe5 hangs the knight: the knight on c6 takes back. Try again.';/* RE-KEYED batch 18 PZ19: the reply was written (Nxe5), spelt as the move it answers */L.note('    TC-LS-064 '+geo+' 3.Nxe5 with hints off, the note reads: '+s3.note);
-        L.say((s3.note||'').indexOf(want3)>=0&&!/isn.t the line/.test(s3.note||''),'TC-LS-064 '+geo+' with hints OFF a wrong 3.Nxe5 gives its reason ("'+want3+'"), not "isn\'t the line"',{note:s3.note});
+        L.say((s3.note||'').indexOf(want3)>=0&&!/is not the move in this lesson/.test(s3.note||''),'TC-LS-064 '+geo+' with hints OFF a wrong 3.Nxe5 gives its reason ("'+want3+'"), not "isn\'t the line"',{note:s3.note});
         await D.tapBtn(b,/^Hints$/,400);await b.settle(400);const s4=await read();
         L.note('    TC-LS-064 '+geo+' hints turned on after the miss, the note reads: '+s4.note);
         await b.move('f3','e5',1000);await b.settle(400);const s5=await read();const bd5=await b.board();
-        const want5='✗ Nxe5 hangs the knight: the knight on c6 takes back. The book move is Bc4: '+lc(s0.notes&&s0.notes[4])+' Try again.';L.note('    TC-LS-064 '+geo+' 3.Nxe5 with hints on, the note reads: '+s5.note);
+        const want5='✗ Nxe5 hangs the knight: the knight on c6 takes back. The move here is Bc4: '+lc(s0.notes&&s0.notes[4])+' Try again.';L.note('    TC-LS-064 '+geo+' 3.Nxe5 with hints on, the note reads: '+s5.note);
         L.say((s5.note||'').indexOf(want5)>=0 /* the book move is named only with hints on (chess.jsx showHintRef), so the wording is the proof the switch took; the warn line is not drawn under a miss */,'TC-LS-064 '+geo+' with hints ON the same wrong move gives the reason, the book move and what it is for ("'+want5+'")',{note:s5.note,warn:s5.warn});
         await b.move('f1','c4',1400);await b.settle(500);const s6=await read();const bd6=await b.board();
         const want6='✓ Bc4, correct: '+lc(s0.notes&&s0.notes[4]);L.note('    TC-LS-064 '+geo+' after Bc4 the note reads: '+s6.note+(s6.words?' | hint words for the next move: '+s6.words:''));

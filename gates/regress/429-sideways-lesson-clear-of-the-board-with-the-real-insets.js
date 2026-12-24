@@ -271,7 +271,7 @@ L.run(async()=>{
       await step('practice-m0',async()=>{if(!(await tapIn(b,'[data-ct="lesson-footer"]',"Now I'll try it")))throw new Error("Now I'll try it is not in the foot");await b.settle(900);rd['practice-m0']=await both(b);
         sh['practice-m0 more']=await openSheet(b,'more');});
       await step('practice-end',async()=>{for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3'],['d2','d3']]){await b.move(f,t,1100);if(/Complete!/.test((await D.noteText(b))||''))break;}
-        await b.settle(600);await b.page.waitForFunction(()=>!/Line learned \u00b7 flawless/.test(document.body.innerText||''),null,{timeout:6000}).catch(()=>{});await b.settle(300);rd['practice-end']=await both(b);});
+        await b.settle(600);await b.page.waitForFunction(()=>!/Line learned, no mistakes/.test(document.body.innerText||''),null,{timeout:6000}).catch(()=>{});await b.settle(300);rd['practice-end']=await both(b);});
     }
     const chipSeen=[];const boards=[];
     for(const st of STATES){const P=T+st+': ';const o=rd[st];const w=o&&o.w,k=o&&o.bk;
@@ -332,7 +332,7 @@ L.run(async()=>{
     const b=await L.launch({geo:'w812h375',name:'g429-label',store:{ct_pool:'3'},realInsets:INS});const cdp=await b.ctx.newCDPSession(b.page);
     const at=async(C)=>{const m=/^w(\d+)h(\d+)$/.exec(C.g),i=C.ins?C.ins.split(',').map(Number):[0,0,0,0];await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:i[0],bottom:i[1],left:i[2],right:i[3]}});await b.page.setViewportSize({width:+m[1],height:+m[2]});await b.settle(300);};
     const steady=async()=>{let a=null;for(let k=0;k<12;k++){const n=await b.page.evaluate(LABEL);if(a&&n&&JSON.stringify(a)===JSON.stringify(n))return n;a=n;await b.settle(200);}return a&&{...a,unsteady:true};};
-    const paused=async()=>{if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,120);await D.tapBtn(b,/^Play or pause$/,200).catch(()=>{});await b.settle(300);};
+    const paused=async()=>{if(await D.hasBtn(b,/^Watch the moves/))await D.tapBtn(b,/^Watch the moves/,120);await D.tapBtn(b,/^Play or pause$/,200).catch(()=>{});await b.settle(300);};
     const lastOf=async()=>{if(!(await tapIn(b,'[data-ct="lesson-footer"]','lesson-count')))throw new Error('the count is not in the foot');
       const n=await b.page.evaluate(()=>{const r=[...document.querySelectorAll('[data-ct="lesson-pick-row"]')];const e=r[r.length-1];if(!e)return 0;e.scrollIntoView({block:'center'});e.click();return r.length;});if(!n)throw new Error('the list has no lessons');await b.settle(800);await paused();return n;};
     const LESSONS=[['Openings, the first lesson','Openings',false,async()=>{await b.open();await D.states['demo-m1'](b);await b.settle(400);return 0;}],

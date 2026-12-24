@@ -24,7 +24,7 @@
 const L=require('../lib');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7'];
 const rows=(label)=>FENS.map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',...(label==='Brilliant'?{}:{wc:{g:label,drop:25}})}));
-const DRILLS=[{k:'mistakes',name:/Mistakes/,kind:/Mistakes drill/,enter:/find the move you missed/,store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'}},
+const DRILLS=[{k:'mistakes',name:/Mistakes/,kind:/Your mistakes/,enter:/find the move you missed/,store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'}},
               {k:'brilliant',name:/Brilliant/,kind:/brilliant|Your moves/i,enter:/can you spot them again\?/,store:{ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}}];
 const READ=()=>{const R=(q)=>({l:q.left,t:q.top,r:q.right,b:q.bottom});
   const c=document.querySelector('[data-ct="drill-counter"],[data-ct="drill-count"]');const tr=document.querySelector('[data-ct="pz-toprow"]');
