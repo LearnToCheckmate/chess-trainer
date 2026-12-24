@@ -14,6 +14,8 @@ About five minutes. Nothing here needs a new key or a new account.
    If the developer tools show on his phone today (the gallery, the Layout readout), it is already there and nothing is to do.
    It now also opens Gemini for that account, so no other account gets it.
 2. **Deploy the scan function from main:** `firebase deploy --only functions:scanBoard`
+   If it asks for a value for ANTHROPIC_API_KEY or GH_PAT, which this function does not use: type none, Enter. Setting the real key
+   later (claude/agents/sc7/his-steps.md, step 5) replaces it. (From memory: it could not be tried here.)
    THIS STEP IS THE LOCK. Until it is done the function that is live today still answers every signed-in account: a player on an
    older copy of the app, or a call sent past the screen, still reaches Gemini. The app's change only takes the buttons away.
 3. **Ask why has its own steps.** SC7 is built: `askWhy` asks Claude, for players who say they are 18 or older. It is deployed by

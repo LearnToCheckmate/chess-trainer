@@ -17,6 +17,8 @@ pages on 24 Dec 2026. No key is ever written into a file or sent to a chat.
 5. **Give it to Firebase (1 minute).** In the repository's folder: `firebase functions:secrets:set ANTHROPIC_API_KEY`, paste the key, Enter.
    From here on only Google's secret store has it.
 6. **Deploy the one function (3 minutes).** `firebase deploy --only functions:askWhy`. An older askWhy that asks Gemini is replaced by it.
+   If it asks for a value for GH_PAT, a secret of the feedback relay that is not in use: type none, Enter. (Firebase may ask for every
+   secret the file names, not only this function's. That is from memory; it could not be tried here.)
 7. **One real question (2 minutes).** On his phone, signed in as himself: Review, a game, a move, why, Ask why. The window comes: "I am 18
    or older". Then a question, for example "Why was this a mistake?". An answer in plain words is right.
    What it cost stands in the Firebase console, Functions, askWhy, Logs: "askWhy answered: ... tokens in, ... out, $0.000...".
