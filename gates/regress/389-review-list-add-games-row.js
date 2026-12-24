@@ -43,8 +43,8 @@ const LBL={kunal761:'375x761',se:'320x568',w1280h800:'1280x800'};
 const DAY=86400000,D0=Date.now()-DAY;
 const mk=(acct,n,w)=>{const a=[];for(let i=0;i<n;i++)a.push({src:'cc',acct,white:w?acct:'Opp'+acct.slice(0,3)+i,black:w?'Opp'+acct.slice(0,3)+i:acct,wr:i%2?'win':'resigned',tc:'blitz',date:D0-i*DAY,pgn:R.PGN_OPERA});return a;};
 const MK=[{fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}}];
-const STORE={ct_acctask_swept:'1',ct_ccuser:'',ct_liuser:'',ct_accts:['cc:ishanbhansalii','cc:kunal2023','cc:kunalschess'],ct_acctmine:{'cc:ishanbhansalii':false},
-  ct_acctgames:{'cc:ishanbhansalii':mk('ishanbhansalii',12,true),'cc:kunal2023':mk('kunal2023',30,false),'cc:kunalschess':mk('kunalschess',8,true)},
+const STORE={ct_acctask_swept:'1',ct_ccuser:'',ct_liuser:'',ct_accts:['cc:sam_rivers_fan','cc:kunal2023','cc:kunalschess'],ct_acctmine:{'cc:sam_rivers_fan':false},
+  ct_acctgames:{'cc:sam_rivers_fan':mk('sam_rivers_fan',12,true),'cc:kunal2023':mk('kunal2023',30,false),'cc:kunalschess':mk('kunalschess',8,true)},
   ct_acctcap:{'cc:kunal2023':'months'},ct_mymistakes:MK,ct_pool:'3',ct_bril_reset_v1:'1'};
 const EMPTY={ct_ccuser:'',ct_liuser:'',ct_pool:'3',ct_bril_reset_v1:'1'};
 const FOLDED=['paste','help','ana','site','user','fetch','chips','note'];

@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');const F=__dirname,DATA=process.env.BR11_DATA||__dirname;
 const G=JSON.parse(fs.readFileSync(process.argv[2]||path.join(F,'out','app16-grades.json'),'utf8'));
 const LET={'!':'Brilliant',B:'Best',G:'Great',b:'Blunder',e:'Excellent',f:'Forced',g:'Good',i:'Inaccuracy',k:'Book',m:'Mistake',x:'Miss'};
-const nm=r=>(Math.floor(r.i/2)+1)+(r.i%2?'...':'.')+r.san;const opp=r=>/^kunal2023$/i.test(r.w)?r.b:r.w;const r1=x=>Math.round(x*10)/10;
+const nm=r=>(Math.floor(r.i/2)+1)+(r.i%2?'...':'.')+r.san;const IDS=require('./ids.js')(DATA);const opp=r=>IDS.isHis(r.w)?r.b:r.w;const r1=x=>Math.round(x*10)/10;
 const R=G.rows,ng=new Set(R.map(r=>r.gid)).size,part=G.skipped>0;
 const cg=R.filter(r=>r.cc==='G'),og=R.filter(r=>r.label==='Great'),both=cg.filter(r=>r.label==='Great'),miss=cg.filter(r=>r.label!=='Great'),extra=og.filter(r=>r.cc!=='G');
 const tally=(a,f)=>{const t={};for(const r of a){const k=f(r);t[k]=(t[k]||0)+1;}return Object.keys(t).sort((x,y)=>t[y]-t[x]).map(k=>t[k]+' '+k).join(', ');};
