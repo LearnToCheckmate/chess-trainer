@@ -35,7 +35,7 @@ L.run(async()=>{
       // the reference: the same lesson's demo at ply 0 (no note yet)
       for(let k=0;k<40;k++){const back=b.page.locator('button[aria-label="Back a move"]:visible').first();if(!(await back.count()))break;const dis=await back.isDisabled().catch(()=>true);if(dis)break;await back.click();await b.settle(120);}
       await b.settle(600);r0=await read(b);}catch(e){ok=false;L.note(gk+' '+nm+': '+String(e).slice(0,140));}
-    const at0=r0&&r0.inner&&/^Press Play/.test(r0.txt||'');
+    const at0=r0&&r0.inner&&/^Tap the round play button/.test(r0.txt||'');
     L.say(ok&&!!r1&&!!r1.inner&&!!r1.board&&!!r0&&!!r0.board&&at0,'TC-R568 '+gk+' '+nm+' PRECONDITION the long note is up ('+(r1&&r1.inner?r1.inner.sh+' of text':'none')+') and the same lesson was stepped back to ply 0 for the board\'s reference ('+(r0&&r0.txt)+')',{r1,r0});
     const same=!!r0&&!!r1&&!!r0.board&&!!r1.board&&Math.abs(r0.board.t-r1.board.t)<0.6&&Math.abs(r0.board.l-r1.board.l)<0.6&&Math.abs(r0.board.w-r1.board.w)<0.6;
     L.say(same,'TC-R568a '+gk+' '+nm+' the board is where it is at ply 0 ('+(r1&&r1.board?r1.board.w+' at '+r1.board.l+','+r1.board.t:'-')+' against '+(r0&&r0.board?r0.board.w+' at '+r0.board.l+','+r0.board.t:'-')+')',{now:r1&&r1.board,ply0:r0&&r0.board});

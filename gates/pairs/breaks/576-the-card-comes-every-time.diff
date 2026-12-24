@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7474a7a9..e2cdde4f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17264,5 +17264,5 @@ function AppMain(){
+   const _sideVar=(lessonSideLine&&LIB[openIdx]&&(LIB[openIdx].vars||[]).find(v=>v&&v.name===lessonSideLine))||null;
+   const [introGap,setIntroGap]=useState(null);
+-  useLayoutEffect(()=>{if(!_sideVar||!_sideVar.idea)return;const k=LIB[openIdx].name+'\u00A7'+_sideVar.name;if(linSeen(k))return;linPut(k);setIntroCard(true);},[openIdx,lessonSideLine]);
++  useLayoutEffect(()=>{if(!_sideVar||!_sideVar.idea)return;const k=LIB[openIdx].name+'\u00A7'+_sideVar.name;linPut(k);setIntroCard(true);},[openIdx,lessonSideLine]);
+   const _igK=[openIdx,lessonSideLine,vw,vp.h,safeTop,lessonSide?1:0].join('|'),_ig=(introGap&&introGap.k===_igK)?introGap:null;   /* what was measured holds for this line at this size; for another it is measured again, from the middle */
+   useLayoutEffect(()=>{if(!introCard||!_sideVar)return;const c=document.querySelector('[data-ct="lesson-intro"]'),el=document.querySelector('[data-ct="lesson-top"]');if(!c)return;const k=c.getBoundingClientRect(),h=el?el.getBoundingClientRect():null,g=_ig||{k:_igK};

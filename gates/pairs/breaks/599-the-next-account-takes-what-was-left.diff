@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 094f230..3310fbf 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1008,7 +1008,7 @@ const ctWipeKeep=(k)=>CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migr
+ // colours and the style, which have none, is no longer in the note (leftEnd).
+ const LEFT_K='ct_left';
+ const leftRead=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(LEFT_K)||'null');}catch(e){}return skObj(o)===SK_BAD?{}:o;};
+-const leftHere=(k,v,t)=>{const l=leftRead()[k];return typeof l==='string'&&l===v&&!(+t>0);};
++const leftHere=(k,v,t)=>false;
+ const leftEnd=(k,v)=>{const l=leftRead();if(l[k]===undefined||l[k]===v)return;delete l[k];try{localStorage.setItem(LEFT_K,JSON.stringify(l));}catch(e){}};
+ function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;if((k.indexOf('ct_')===0&&!ctWipeKeep(k))||k==='chesstrainer.progress.v1'||STORE_ASIDE.test(k)/* HM12: what was set aside is his data too */)out.push(k);}}catch(e){}return out;}
+ // opts.set: keys to write once the wipe is done; opts.freeze: the caller reloads next, so every later localStorage write is dropped -
