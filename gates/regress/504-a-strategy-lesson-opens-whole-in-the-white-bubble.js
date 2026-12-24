@@ -29,6 +29,10 @@
 // KNOW ITS LIMIT: the test browser's type (DejaVu Sans) is wider than an iPhone's, so a lesson that fits here fits there, and one that does not may still fit there. Whether each lesson is TRUE
 // of its board is gate 175's.
 // TWO TAPS HERE ARE 400 MS APART: the more tap can stand under the finger that has just tapped the x, and a second tap at one spot within 350 ms is dropped by the app (HM14), as it should be.
+// RE-KEYED batch 18 TS12 (jobs/strategy-your-turn-the-first-five-ideas-2026-12-23; his answer A on question 278, Wed 23 Dec 2026: 'all 18 ideas end with your turn'), ON THE IDEAS THAT HAVE A
+// TURN AND ON NO OTHER (read out of the bundle, TURN): (1) the lesson's bubble ends with the words of its Your turn tap; (2) its x starts the turn, so a bubble that says 'Your turn: ' is up, and
+// the fold is read after that bubble's own x; (3) the folded card's first line is then the turn's goal line, where the eyes line stands on an idea without a turn. Everything else is as it was:
+// the lesson's own line under it, the more tap that opens the lesson again, the boxes that do not move. The turn itself is gate 585's.
 // CT_G504_GEOS=<app,kunal761,side-ins,se,side-568,tablet> and CT_G504_IDEAS=<1,8,15> narrow a run (a subset is never the whole gate); CT_G504_SHOTS=<dir> writes pictures of ideas 1, 3, 7, 8, 14, 15, 16.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=31 red=24 scope=trial:4e563f765ffa how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23.json, break a-lesson-opens-only-on-a-tap: his option B, not taken: each idea opens folded and the lesson is behind more - red: TC-TS9b, TC-TS9c, TC-TS9d, TC-TS9e, TC-TS9f, TC-TS9g, TC-TS9h, TC-TS9i; the real code (bundle d63e6f3d074d) 31 of 31 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=31 red=24 scope=trial:98fc7ad73b4f how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23.json, break a-closed-lesson-stays-closed: the x closes every lesson from then on, as a lesson's own note does: the next idea does not open by itself - red: TC-TS9b, TC-TS9c, TC-TS9d, TC-TS9e, TC-TS9f, TC-TS9g, TC-TS9h, TC-TS9i; the real code (bundle d63e6f3d074d) 31 of 31 in the same run
@@ -48,6 +52,9 @@ const src=fs.readFileSync(APP,'utf8');const STR=[];{const R=/\{title:"/g;let m;w
   for(;;){const k=/^([A-Za-z_$][\w$]*):"/.exec(src.slice(i,i+40));if(!k)break;i+=k[0].length;let j=i;while(src[j]!=='"'){if(src[j]==='\\')j++;j++;}try{o[k[1]]=JSON.parse('"'+src.slice(i,j)+'"');}catch(e){o[k[1]]=src.slice(i,j);}i=j+1;if(src[i]===',')i++;else break;}
   if(o.fen&&o.text&&o.look)STR.push(o);}}
 const EYES='\u{1F440} ';
+// TS12: the ideas that have a turn, with the head of the turn's bubble and its goal line, out of the bundle (a row reads N:{fen:"..",head:"..",say:"..",goal:".."})
+const TURN={};{const R=/[{,](\d+):\{fen:"[^"]+",head:"((?:[^"\\]|\\.)*)",say:"(?:[^"\\]|\\.)*",goal:"((?:[^"\\]|\\.)*)"/g;let m;while((m=R.exec(src)))TURN[+m[1]]={head:JSON.parse('"'+m[2]+'"'),goal:JSON.parse('"'+m[3]+'"')};}
+const GOALMARK='\u{1F3AF} ',TAPSAYS='Yourturn';   /* the goal line's mark; the Your turn tap's words with no space, as flat() reads them */
 // one reading of the lesson on the screen: the bubble's words line by line, and the card under it
 const LOOK=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};const norm=s=>(s||'').replace(/\s+/g,' ').trim();
   const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none'||+c.opacity<0.05)return false;}return true;};
@@ -80,15 +87,17 @@ const eq=(p,q)=>!!p&&!!q&&p.length===q.length&&p.every((x,i)=>same(x,q[i]));
 const go=async(G)=>{const P=G.k+': ';const b=G.app?await L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:'g504-'+G.k,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})}))):await launch(G,'g504-'+G.k);let err=null,t0=null;const rows=[],back={};
   const ids=(ONLYI.length?ONLYI:STR.map((_,i)=>i+1));
   const rd=(r,dialog)=>b.page.evaluate(READ,{says:'^(\u{1F440} .*)?'+esc(r.text.slice(0,24)),dialog:true,task:'^'+esc((EYES+r.look).replace(/\s+/g,' '))+'$'});
-  const lk=(r)=>b.page.evaluate(LOOK,{look:EYES+r.look,text:r.text});
+  const lk=(r,goal)=>b.page.evaluate(LOOK,{look:goal?(GOALMARK+goal):(EYES+r.look),text:r.text});   /* TS12: goal - the card's first line while his turn is on */
   const wait=(ms)=>b.page.waitForTimeout(ms);
   const tap=async(re,ms)=>{const p=await b.page.evaluate((s)=>{const re=new RegExp(s,'u');const e=[...document.querySelectorAll('button,[role=button]')].find(x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1&&q.left>=0&&q.left<innerWidth&&getComputedStyle(x).visibility!=='hidden'&&re.test((x.getAttribute('aria-label')||(x.textContent||'')).replace(/\s+/g,' ').trim());});if(!e)return null;const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2];},re);
     if(!p)throw new Error('no control says '+re);await b.page.mouse.click(p[0],p[1]);await wait(ms==null?170:ms);};
   const count=()=>b.page.evaluate(()=>{for(const e of document.querySelectorAll('button,[aria-label]')){const m=/^Idea (\d+) of 18, /.exec(e.getAttribute('aria-label')||'');if(m)return +m[1];}return null;});
-  const isOpen=async(r)=>{const u=await lk(r);return !!u.bub&&flat(u.bub.text).endsWith(flat(r.text));};
+  const isOpen=async(r)=>{const u=await lk(r);const t=u.bub?flat(u.bub.text):'';return !!u.bub&&(t.endsWith(flat(r.text))||t.endsWith(flat(r.text)+TAPSAYS));};   /* TS12: with or without the Your turn tap's words */
   try{await b.open();await D.states['tactics'](b);await b.settle(900);t0=await b.page.evaluate(READ,{});await tap('^Strategy$',500);await b.settle(400);
     for(let k=1;k<=18;k++){const r=STR[k-1];if(ids.includes(k)){const n=await count();const m=await rd(r),u=await lk(r);if(PICS.includes(k))await shot(b,G.k+'-'+k+'-open');const row={k,n,m,u};
-        if(u.bub&&m.bub&&m.bub.close){const c=m.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(400);row.fm=await rd(r);row.fu=await lk(r);if(PICS.includes(k))await shot(b,G.k+'-'+k+'-folded');
+        if(u.bub&&m.bub&&m.bub.close){const c=m.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(400);
+          if(TURN[k]){const t=await b.page.evaluate(READ,{says:'^Your turn: ',dialog:true});row.turn=t.bub?t.bub.text:'';if(t.bub&&t.bub.close){const z=t.bub.close;await b.page.mouse.click(z.l+z.w/2,z.t+z.h/2);await wait(400);}}   /* TS12: the x started the turn; its own bubble is closed before the fold is read */
+          row.fm=await rd(r);row.fu=await lk(r,TURN[k]&&TURN[k].goal);if(PICS.includes(k))await shot(b,G.k+'-'+k+'-folded');
           if(row.fu.more){await b.page.mouse.click(row.fu.more.x,row.fu.more.y);await wait(400);row.again=await lk(r);
             /* folded again, so that the next idea is reached with this one closed: it must open by itself all the same */
             if(row.again.bub){await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(120);}}}
@@ -112,7 +121,10 @@ const go=async(G)=>{const P=G.k+': ';const b=G.app?await L.launch(L.geoOpts(Obje
     L.say(b.errs.length===0,P+'TC-TS9k zero app errors',b.errs.slice(0,3));await b.close();return;}
   const board=f0.board,foot=Math.max(...[byName(f0,/^Back$/)[0],byName(f0,/^Menu and settings$/)[0]].filter(Boolean).map(x=>x.b)),flip=byName(f0,/^Flip$/)[0];
   // b
-  {const bad=[];let nLines=0,scr=0,led=0;for(const r of rows){const t=STR[r.k-1],u=r.u.bub;if(!u){bad.push({k:r.k,w:'no bubble'});continue;}const full=flat(t.text),lead=flat(EYES+t.look)+full,txt=flat(u.text);const w=[];const both=!!r.fu&&!!r.fu.eyes&&!!r.fu.one&&r.fu.eyes.s.every(x=>x==='whole')&&r.fu.one.s.every(x=>x==='whole');
+  {const bad=[];let nLines=0,scr=0,led=0;for(const r of rows){const t=STR[r.k-1],u=r.u.bub;if(!u){bad.push({k:r.k,w:'no bubble'});continue;}const full=flat(t.text),lead=flat(EYES+t.look)+full;let txt=flat(u.text);const w=[];
+      if(TURN[r.k]){if(txt.endsWith(TAPSAYS))txt=txt.slice(0,-TAPSAYS.length);else w.push('does not end with the Your turn tap');}   /* TS12: on an idea with a turn the bubble ends with the tap's words - and only there (an idea without one is compared whole, below) */
+      const cd=TURN[r.k]?r.u:r.fu;   /* TS12: the card while the lesson is open - on an idea with a turn the folded card is the turn's (a goal line of one line), so what the card under the lesson can show is read under it */
+      const both=!!cd&&!!cd.eyes&&!!cd.one&&cd.eyes.s.every(x=>x==='whole')&&cd.one.s.every(x=>x==='whole');
       if(txt!==full&&txt!==lead)w.push('says "'+u.text.slice(0,40)+'..."');else if((txt===lead)===both)w.push(both?'starts with the eyes line, which the card shows whole':'does not start with the eyes line, which the card cannot show with a line of the lesson');if(txt===lead)led++;
       if(!WHITE.test(r.m.bub?r.m.bub.bg:''))w.push('not white');if(u.fs<14)w.push(u.fs+' points');const sc=u.sh>u.ch+1;if(sc)scr++;nLines=Math.max(nLines,u.n);
       if(G.whole&&(sc||!u.rest.every(x=>x==='whole')))w.push('scrolls: '+u.sh+' in '+u.ch+', '+u.n+' lines');
@@ -130,12 +142,12 @@ const go=async(G)=>{const P=G.k+': ';const b=G.app?await L.launch(L.geoOpts(Obje
   {const sq=board.w/8;const bad=[];for(const r of rows){const t=r.m.bub&&r.m.bub.tail;if(!t){bad.push({k:r.k,w:'no tail'});continue;}const x=(t.l+t.r)/2,y=(t.t+t.b)/2;const ok=G.side?(t.l>=board.r-0.5&&t.l<=board.r+8&&y>=board.t+2*sq-0.5&&y<=board.t+3*sq+0.5):(Math.abs(t.b-board.t)<=1&&x>=board.l+3*sq&&x<=board.l+4*sq);if(!ok)bad.push({k:r.k,w:pt(t)});}
     const t=f0.bub&&f0.bub.tail;say(true,'e','on '+ideas+' its tail is on the board\'s edge, '+(G.side?'beside the third row down':'over the fourth file')+' (idea '+rows[0].k+': '+pt(t)+', the board '+pt(board)+')',bad);}
   // f
-  {const bad=[];let both=0;for(const r of rows){const v=r.fu;const w=[];if(!v){bad.push({k:r.k,w:'not folded'});continue;}if(v.bub)w.push('the bubble is STILL up');const E=v.eyes,T=v.one,M=v.more;if(!E||!E.on)w.push('the eyes line is not on the screen');if(!M)w.push('no more tap');const all=[...(E?E.s:[]),...(T?T.s:[])];if(all.includes('part'))w.push('a line is drawn in part');if(v.mask)w.push('the card fades');if(v.scrolls)w.push('the card scrolls');
+  {const bad=[];let both=0;for(const r of rows){const v=r.fu;const w=[];if(!v){bad.push({k:r.k,w:'not folded'});continue;}if(v.bub)w.push('the bubble is STILL up');if(TURN[r.k]&&!String(r.turn||'').startsWith('Your turn: '+TURN[r.k].head))w.push('the x did not start the turn: "'+String(r.turn).slice(0,30)+'"');   /* TS12 */const E=v.eyes,T=v.one,M=v.more;if(!E||!E.on)w.push('the eyes line is not on the screen');if(!M)w.push('no more tap');const all=[...(E?E.s:[]),...(T?T.s:[])];if(all.includes('part'))w.push('a line is drawn in part');if(v.mask)w.push('the card fades');if(v.scrolls)w.push('the card scrolls');
       const full=!!E&&!!T&&E.s.every(x=>x==='whole')&&T.n===1&&T.s[0]==='whole';if(full)both++;if(G.whole&&!full)w.push('eyes '+(E?E.s.join(','):'none')+' / lesson '+(T?T.s.join(','):'none'));
       if(full&&M&&!(T.dots&&T.on&&T.box.r<=M.pill.l+0.5&&Math.abs((M.pill.t+M.pill.b)/2-(T.first.t+T.first.b)/2)<=2))w.push('the lesson\'s line ends at '+T.box.r+(T.dots?' in dots':' with NO dots')+', more from '+M.pill.l);
       if(!full&&E&&M){const z=E.lastOn;if(!z||Math.abs((M.pill.t+M.pill.b)/2-(z.t+z.b)/2)>2)w.push('more is not on the last line shown');}
       if(M&&v.card&&!(M.pill.l>=v.card.l&&M.pill.r<=v.card.r&&M.pill.t>=v.card.t&&M.pill.b<=v.card.b))w.push('more is not inside the card');if(w.length)bad.push({k:r.k,w:w.join('; ')});}
-    say(true,'f','the x folds it: on '+both+' of '+N+' the card shows the eyes line whole and one line of the lesson that ends in dots before "'+(rows[0].fu&&rows[0].fu.more?rows[0].fu.more.says:'')+'"'+(both<N?', on the others the whole lines of the eyes line that fit, the tap at the end of the last':'')+'; no line drawn in part, no fade, no scroll',bad);}
+    say(true,'f','the x folds it'+(rows.some(r=>TURN[r.k])?' (on '+rows.filter(r=>TURN[r.k]).length+' ideas it starts the turn, whose own x then leaves the goal line in the eyes line\'s place)':'')+': on '+both+' of '+N+' the card shows the eyes line whole and one line of the lesson that ends in dots before "'+(rows[0].fu&&rows[0].fu.more?rows[0].fu.more.says:'')+'"'+(both<N?', on the others the whole lines of the eyes line that fit, the tap at the end of the last':'')+'; no line drawn in part, no fade, no scroll',bad);}
   // g
   {const bad=[];let w0=1e9,h0=1e9;for(const r of rows){const M=r.fu&&r.fu.more;if(!M){bad.push({k:r.k,w:'no more tap'});continue;}w0=Math.min(w0,M.rw);h0=Math.min(h0,M.rh);const w=[];if(!M.met||M.rw<43.5||M.rh<43.5)w.push('a tap of '+M.rw+'x'+M.rh);if(M.fs<12)w.push(M.fs+' points');if(!/^more/.test(M.says))w.push('reads "'+M.says+'"');if(!r.again||!r.again.bub||flat(r.again.bub.text)!==flat(r.u.bub&&r.u.bub.text))w.push('the lesson did not open again');if(w.length)bad.push({k:r.k,w:w.join('; ')});}
     say(true,'g','more takes a tap over '+w0+' by '+h0+' points and opens the same lesson again on '+ideas,bad);}
