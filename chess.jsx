@@ -6543,6 +6543,13 @@ libFill();   /* a page that ran lessons.js before the app (an older index.html, 
    Gate 456. */
 const groupOf=(cat)=>/gambit/i.test(cat)?'gambits':/endgame/i.test(cat)?'endgames':'openings';
 const LIB_POP={"Italian Game":1,"Ruy López (Spanish)":2,"Scotch Game":3,"Vienna Game":4,"Four Knights Game":5,"Bishop's Opening":6,"Queen's Gambit":1,"London System":2,"Catalan Opening":3,"Trompowsky Attack":4,"Colle System":5,"English Opening":1,"Réti Opening":2,"King's Indian Attack":3,"Bird's Opening":4,"Nimzo-Larsen Attack":5,"Sicilian Defense":1,"French Defense":2,"Caro-Kann Defense":3,"Scandinavian Defense":4,"Najdorf Sicilian":5,"Sicilian Dragon":6,"Petroff (Russian) Defense":7,"Pirc Defense":8,"Modern Defense":9,"Alekhine Defense":10,"Two Knights Defense":11,"King's Indian Defense":1,"Nimzo-Indian Defense":2,"Queen's Gambit Declined":3,"Slav Defense":4,"Grünfeld Defense":5,"Semi-Slav Defense":6,"Queen's Gambit Accepted":7,"Dutch Defense":8,"Benoni Defense":9,"Queen's Indian Defense":10,"King's Gambit":1,"Evans Gambit":2,"Scotch Gambit":3,"Smith-Morra Gambit":4,"Danish Gambit":5,"Fried Liver Attack":6,"Vienna Gambit":7,"Göring Gambit":8,"Max Lange Attack":9,"Halloween Gambit":10,"Stafford Gambit: Mating Trap":1,"Latvian Gambit":2,"Traxler Counterattack":3,"Elephant Gambit":4,"Blackburne Shilling Gambit":5,"Schliemann Gambit":6,"Marshall Attack":7,"Fishing Pole Trap":8,"Blackmar-Diemer Gambit":1,"Staunton Gambit":2,"Benko Gambit":1,"Budapest Gambit":2,"Albin Counter-Gambit":3,"Englund Gambit":4,"Blumenfeld Gambit":5};
+/* batch 18 LS38 (jobs/endgames-in-teaching-order-and-plans-for-seven-gambits-2026-12-23; the second app audit's B2-15): THE ENDGAMES GO FROM EASY TO HARD, in three sections, each
+   lesson by its name. They stood in the order they were added: Two Bishops Mate (12 moves, very rare) was the fourth and Back-Rank Mate, which its own card calls the most common mate
+   in all of chess, the sixth. A new endgame gets its place here, wherever lessons.js has it (a new lesson goes to the end of the file, so that no stored index moves); one that is not
+   named here comes last. Gate 577. */
+const LIB_END=[['First mates',["Fool's Mate",'Back-Rank Mate','Queen Mate: the Box Method','King & Queen Mate','Two-Rook Checkmate','King & Rook Mate']],
+  ['Pawns and rooks',['Square of the Pawn','King & Pawn: the 6th Rank','Queen vs Pawn (on the 7th)','Rook vs Pawn','Philidor Position (the draw)','Lucena Position']],
+  ['Mating pictures',['Arabian Mate','Smothered Mate',"Anastasia's Mate","Boden's Mate",'Epaulette Mate',"Swallow's Tail Mate","Dovetail Mate (Cozio's Mate)",'Two Bishops Mate','Rook & Knight Mate','Bishop & Knight Mate']]];
 function libGroups(grp,keep){
   const first=op=>{const f=op.line&&op.line[0];return f==='e4'?'e4':f==='d4'?'d4':'other';};
   const pick=(pred)=>LIB.map((op,i)=>pred(op)&&(!keep||keep(op))?i:-1).filter(i=>i>=0);
@@ -6559,11 +6566,9 @@ function libGroups(grp,keep){
       const subs=[['w','\u2654  As White'],['b','\u265A  As Black']].map(([sd,label])=>({label,idxs:idxs.filter(i=>LIB[i].side===sd).sort(byPop)})).filter(s=>s.idxs.length);
       groups.push({head:{txt:W[k],ic:'\u2694\uFE0F',accent:true,n:idxs.length},subs});});
   }else{
-    const cs=[...new Set(LIB.map(o=>o.cat))].filter(c=>groupOf(c)===grp);
-    /* LS36: a lesson that names another in `beside` stands right after it on the page, wherever lessons.js has it (a new lesson goes to the end of the file, so that no stored index moves) */
-    const beside=(idxs)=>{const out=idxs.filter(i=>!LIB[i].beside);idxs.filter(i=>LIB[i].beside).forEach(i=>{const at=out.findIndex(j=>LIB[j].name===LIB[i].beside);if(at<0)out.push(i);else out.splice(at+1,0,i);});return out;};
-    const subs=cs.map(cat=>({label:cs.length>1?cat.replace(/^\u2694\uFE0F\s*/,'').replace(/^\u265A\s*/,''):null,idxs:beside(pick(op=>op.cat===cat))})).filter(x=>x.idxs.length);
-    if(subs.length)groups.push({head:null,subs});
+    const all=pick(op=>groupOf(op.cat)===grp),subs=LIB_END.map(([label,names])=>({label,idxs:names.map(n=>all.find(i=>LIB[i].name===n)).filter(i=>i!==undefined)}));   /* LS38 */
+    const had=new Set(subs.flatMap(x=>x.idxs));subs[subs.length-1].idxs.push(...all.filter(i=>!had.has(i)));
+    const on=subs.filter(x=>x.idxs.length);if(on.length)groups.push({head:null,subs:on});
   }
   return groups;}
 const _libOrd={};   /* group -> its order; LIB is filled once (libFill), so its length says whether the answer still holds */
