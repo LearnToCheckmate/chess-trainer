@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index c264eb8..541a28d 100644
+index cad2444b..6a86d6d9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7240,5 +7240,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -9379,7 +9379,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
+   useLayoutEffect(()=>{setFoldTick(t=>t+1);},[play,!!(tu&&tu.done)]);   /* TS12: the card's first line is the goal while he plays, so the more tap is placed again before paint */
    /* LY33 (#557, batch 18 B13; the same job, A6-10): A PIECE IS SIZED FROM ITS SQUARE ON EVERY BOARD LARGER THAN A PHONE'S. The 37 limit made it a third of the square on an
       iPad (37 in 102.5) and on a computer. On a phone, whose board is 440 at most (55 a square), it stays the 37 it was: his answer changes nothing there. */
--  const psz=cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
+-  const psz=(padU||(land&&padSidePage()))?Math.floor(cap/8) /* LY37 (and LY39, sideways): on an iPad the pieces are the size they have on every other board: a square, drawn 1.06 (PAD_UP_CSS, PAD_SIDE_CSS), so the square itself does not grow */:cap>480?Math.floor(cap/8*0.94):Math.min(37,Math.floor(cap/8*0.94));
 +  const psz=Math.min(37,Math.floor(cap/8*0.94));
    const tLab=useBoardLab(bRef,cap/8);   /* batch 18 LY27: the board letters on the one rule (were 9 at every size) */
    useEffect(()=>{
+     if(!demo)return;

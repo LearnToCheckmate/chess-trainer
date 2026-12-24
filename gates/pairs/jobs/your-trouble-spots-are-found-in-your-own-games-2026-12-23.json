@@ -1,6 +1,6 @@
 {
  "job": "your-trouble-spots-are-found-in-your-own-games-2026-12-23",
- "about": "DR12 (#557, batch 18 B13; his idea of 4:20pm ET on 23 Dec 2026 on question 293, answered A at 4:42pm): the games of a player are grouped by what was played, and the ones where he scores well under his usual are his trouble spots. Gate 566's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over games made up in the gate, every figure worked out by hand there: the one question that this page and LS40's first card ask (gamesAsk: colour, opening, set-up whatever the order of moves, exact position, one early move of the other side, the games behind each figure); the finder (spotFind: six games or more, 15 in 100 under his usual with that colour, or a pawn or more behind after move 10 in half of them; groups that are mostly the same games are one); the reading (spotRead, spotSlip: where he stood after move 10 and after move 20, the moves that cost more than 0.3, the one missed in three games or more, never a move that made the game his opening) with an engine made up in the gate; and the one line in words. Over his 40 games of gates/fixtures/kunal the reading gives what their stored reviews hold. The page itself is in the second file, --page.json.",
+ "about": "DR12 (#557, batch 18 B13; his idea of 4:20pm ET on 23 Dec 2026 on question 293, answered A at 4:42pm): the games of a player are grouped by what was played, and the ones where he scores well under his usual are his trouble spots. Gate 566's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over games made up in the gate, every figure worked out by hand there: the one question that this page and LS40's first card ask (gamesAsk: colour, opening, set-up whatever the order of moves, exact position, one early move of the other side, the games behind each figure); the finder (spotFind: six games or more, 15 in 100 under his usual with that colour, or a pawn or more behind after move 10 in half of them; groups that are mostly the same games are one); the reading (spotRead, spotSlip: where he stood after move 10 and after move 20, the moves that cost more than 0.3, and of those of 0.7 or more missed in three games or more the one that cost him most, never a move that made the game his opening) with an engine made up in the gate; and the one line in words. Over his 40 games of gates/fixtures/kunal the reading gives what their stored reviews hold. The page itself is in the second file, --page.json.",
  "gate": "gates/regress/566-your-trouble-spots-are-found-in-your-own-games.js",
  "env": {
   "CT_G566_ONLY": "node"
@@ -124,6 +124,22 @@
    "name": "his-own-opening-is-called-a-slip",
    "patch": "breaks/566-his-own-opening-is-called-a-slip.diff",
    "why": "the moves that make a game his opening (3...f5 of a Rousseau) are counted as moves he missed",
+   "mustFailIn": [
+    "node (the reading and the line)"
+   ]
+  },
+  {
+   "name": "a-whole-repertoire-is-a-spot",
+   "patch": "breaks/566-a-whole-repertoire-is-a-spot.diff",
+   "why": "a group of more than a quarter of his games with a color counts as a spot, so all his 1.e4 e5 games stand where one line of them belongs",
+   "mustFailIn": [
+    "node (the finder)"
+   ]
+  },
+  {
+   "name": "every-small-miss-counts",
+   "patch": "breaks/566-every-small-miss-counts.diff",
+   "why": "a move 0.3 of a pawn under the best counts as a miss, so the line names a move that taught him nothing",
    "mustFailIn": [
     "node (the reading and the line)"
    ]

@@ -1,0 +1,65 @@
+{
+ "job": "ipad-sideways-and-computer-one-right-column-2026-12-23",
+ "about": "LY39 (batch 18, B20; his A on question 284, 'yes, one right column on every screen with a board, with a full list of moves in games and Review'): on an iPad held sideways and in a computer's window lessons, practice, Tactics, Strategy, Puzzles, the mistakes drill, games, Pass & Play, online games and Review share one right column - the title line 8 from the top and 48 tall, the card, the bubble or the opponent's bar under it, the rows at the foot 50 tall and the last 12 over the edge; Puzzles and the drills have icons and the count row, no word buttons; a game's graph is about 130 tall and its moves are a list in two columns that scrolls and follows the game. New game's two halves have even rows, the scan buttons under the opponents; Home's small pieces are whole for as long as they can be seen. Gate 593's TC-LY39 lines on sixteen screens at 1180x820, and on his phone held sideways (761x375) that none of it is on the page. The gate itself also runs 1024x768, 1440x900, 1366x1024, 1920x1080, 1180x820 from the Home Screen icon, 812x375 with its real insets and 375x761. NOT COVERED: First steps and the notation page (gates 544, 545, 474), the Lichess page, a coach game, a window resized while it is open.",
+ "gate": "gates/regress/593-ipad-sideways-and-a-computer-one-right-column.js",
+ "env": {
+  "CT_G593_GEOS": "w1180h820,w761h375"
+ },
+ "checks": [
+  "TC-LY39"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "an iPad held sideways 1180x820",
+   "match": "^w1180h820[ :]"
+  },
+  {
+   "name": "his phone held sideways 761x375",
+   "match": "^w761h375 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-last-row-touches-the-edge",
+   "patch": "breaks/593-the-last-row-touches-the-edge.diff",
+   "why": "the tree before: the last row of buttons ends at the edge of the window, 12 lower than his picture has it",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820"
+   ]
+  },
+  {
+   "name": "the-graph-fills-the-column-again",
+   "patch": "breaks/593-the-graph-fills-the-column-again.diff",
+   "why": "a game's graph takes every point the column has left, as before, not about 130",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820"
+   ]
+  },
+  {
+   "name": "the-list-does-not-follow",
+   "patch": "breaks/593-the-list-does-not-follow.diff",
+   "why": "the list of moves stays where it is while the game goes on, so in a game of 60 moves the last one is far under its edge",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820"
+   ]
+  },
+  {
+   "name": "puzzles-says-its-buttons-in-words",
+   "patch": "breaks/593-puzzles-says-its-buttons-in-words.diff",
+   "why": "Puzzles' Hint is a button with its word on it again, not the icon the phone has",
+   "mustFailIn": [
+    "an iPad held sideways 1180x820"
+   ]
+  },
+  {
+   "name": "a-phone-takes-the-column",
+   "patch": "breaks/593-a-phone-takes-the-column.diff",
+   "why": "every sideways window counts as an iPad, so his phone held sideways gets the taller rows and the larger words",
+   "mustFailIn": [
+    "his phone held sideways 761x375"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

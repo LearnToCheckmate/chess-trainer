@@ -1,11 +1,9 @@
 diff --git a/lessons.js b/lessons.js
-index ffed6df..c2017e1 100644
+index 7cde43c..f14821f 100644
 --- a/lessons.js
 +++ b/lessons.js
-@@ -64,5 +64,5 @@ const OPENINGS=[
-     line:["e4","e5","Nc3","Nf6","f4","d5","fxe5","Nxe4"],
-     idea:"A flexible, aggressive setup developing the knight first and following with f4 for a kingside pawn storm.",
+@@ -65,3 +65,3 @@ const OPENINGS=[
+     idea:"A flexible, attacking opening. The queen's knight comes out first, then the f-pawn leads an attack on the king's side.",
 -    notes:["King's pawn. The most popular and best first move.","Black mirrors: the Open Game.","Develop the knight first: the flexible, aggressive Vienna.","Black develops and eyes e4.","The Vienna Gambit: a delayed King's Gambit striking at e5.","The correct reply: counter in the center, not 3…exf4.","Take the e5-pawn.","Black grabs e4 with tempo. Sharp and roughly balanced. The e4-knight is active but White challenges it with Nf3, d3 and Qe2. Lively, less-charted ground."],
 +    notes:["King's pawn. The most popular and best first move.","Black mirrors: the Open Game.","Develop the knight first: the flexible, aggressive Vienna.","Black develops and eyes e4.","The Vienna Gambit: a delayed King's Gambit striking at e5.","The correct reply: counter in the center, not 4…exf4.","Take the e5-pawn.","Black grabs e4 with tempo. Sharp and roughly balanced. The e4-knight is active but White challenges it with Nf3, d3 and Qe2. Lively, less-charted ground."],
      plans:"Aggressive and flexible: f4 for a kingside storm, develop Nf3/Bc4/d3, and aim at the f-file and f7. Sharper and rarer than the main e4 lines. Fine surprise value with healthy play.",
-     arrows:{ 5:[["f4","e5"]], 6:[["d5","e4"]] },

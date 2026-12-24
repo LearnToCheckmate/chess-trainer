@@ -22,9 +22,9 @@ const ASSETS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./ap
 // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is kept after the first visit too, or a review with no network is graded without it.
 // An engine under the same name is not asked for again: a new one needs a new name, or CACHE a new number.
 const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
-// #557 WB3 (batch 18, B15) and HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the five pages of text open with no network. Behind a new build they are
+// #557 WB3 (batch 18, B15) and HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the pages of text open with no network. Behind a new build they are
 // asked for again (keepPages), so a kept page is never older than the app beside it.
-const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html'];
+const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html','./licenses.html'];
 const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, r) : null).catch(() => {});
 const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.map((u) => keep(c, u)))).catch(() => {});
 let resting = null;   // one round at a time
@@ -163,8 +163,9 @@ self.addEventListener('fetch', (e) => {
 //  - AT MOST ONE A GAME: an alert's tag is its game, and the one still waiting for that game is closed before the newer one is shown (the tag alone
 //    replaces it where the system honours tags; closing it does not rely on that).
 //  - AN ALERT FOR AN ACCOUNT THAT IS NO LONGER SIGNED IN HERE IS NOT SHOWN. The page keeps who turned alerts on at this phone in the cache ALERTS
-//    (index.html alertsOwner: the account's ID, or '' once it signed out). An alert addressed to somebody else says only that alerts are off here;
-//    and when nobody is signed in, the phone takes itself off the push service, so nothing more is sent to it. With no record at all the alert is shown.
+//    (index.html alertsOwner: the account's ID, '' once it signed out, or 'off' once he has turned the last alert off, AC22). An alert addressed to somebody else
+//    says only that alerts are off here; and with '' or 'off' the phone takes itself off the push service, so nothing more is sent to it. With no record at all
+//    the alert is shown.
 //  - A TAP opens the game (./?g=<code>, the invite link's own road: his seat if he has one, the free seat of a challenge) or Friends (./?friends=1).
 //    An app that is open is told instead (a message of kind 'alert') and brought to the front.
 const ALERTS = 'ct-alerts';   // not swept at activate (see there): it outlives every version of CACHE
@@ -174,8 +175,9 @@ const ICON = './icon-192.png';
 const tagOf = (data) => (data.kind === 'request' ? 'req' : (data.code ? 'g-' + data.code : 'alert-' + (data.kind || 'x')));
 const showAlert = (n, data) => owner().then((own) => {
   if (data.to && own !== null && own !== data.to) {
-    const off = () => self.registration.showNotification('Alerts are off on this phone', {body: 'Sign in and turn them on again under Menu, Alerts.', icon: ICON, tag: 'alerts-off', data: {kind: 'off'}});
-    if (own !== '') return off();
+    const body = own === 'off' ? 'You can turn them on again under Menu, Alerts.' : 'Sign in and turn them on again under Menu, Alerts.';
+    const off = () => self.registration.showNotification('Alerts are off on this phone', {body, icon: ICON, tag: 'alerts-off', data: {kind: 'off'}});
+    if (own !== '' && own !== 'off') return off();
     return self.registration.pushManager.getSubscription().then((s) => (s ? s.unsubscribe() : null)).catch(() => {}).then(off);
   }
   const tag = tagOf(data);

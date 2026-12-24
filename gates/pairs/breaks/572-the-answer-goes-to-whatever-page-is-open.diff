@@ -1,0 +1,11 @@
+diff --git a/android/app/src/main/java/app/twa/Age.java b/android/app/src/main/java/app/twa/Age.java
+index bde2416e..da23dc66 100644
+--- a/android/app/src/main/java/app/twa/Age.java
++++ b/android/app/src/main/java/app/twa/Age.java
+@@ -107,5 +107,5 @@ final class Age extends QualityEnforcer {
+         }
+         if (session != null) {
+-            session.requestPostMessageChannel(site, site, new Bundle());
++            session.requestPostMessageChannel(site, Uri.parse("*"), new Bundle());
+         } else if (!bound) {
+             bound = CustomTabsClient.bindCustomTabsService(app, browser, new CustomTabsServiceConnection() {

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index a28ae5ca..11638ab6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14610,3 +14610,3 @@ function AppMain(){
+     const _kid=(!_ov&&opponent==='computer'&&keptRef.current&&keptRef.current.rec.id===keptIdRef.current)?keptIdRef.current:null;setPgnText(pgnPublic(_t));
+-    importGame(_t,{userColor:_p.uc,...(_hr?{key:'pg:'+_hr.id}:_ov?{played:_og?'o':opponent==='computer'?'c':'p'}:null),...(_kid?{keptId:_kid}:null),switchTo:()=>{setPlaySetup(false);setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};
++    importGame(_t,{userColor:_ov?_p.uc:null,...(_hr?{key:'pg:'+_hr.id}:_ov?{played:_og?'o':opponent==='computer'?'c':'p'}:null),...(_kid?{keptId:_kid}:null),switchTo:()=>{setPlaySetup(false);setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};
+   /* RV79: THE GAME ON PLAY'S BOARD HAS JUST ENDED, against the computer or on one device: it goes into Your games. Its text is the one its review is given (playedPgn), so the row and the

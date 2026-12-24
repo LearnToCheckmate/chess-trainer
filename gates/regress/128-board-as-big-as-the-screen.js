@@ -32,8 +32,8 @@ const SCREENS=[['Review',b=>R.states['moves-ply10'](b),'rev'],['Review engine li
 const read=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="tactics-board"]');const bd=t?t.getBoundingClientRect():[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
   const off=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();if(!(q.width>0&&q.height>0))return false;let e=x;while(e&&e!==document.body){const s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowY)&&e.id!=='root'&&e.scrollHeight>e.clientHeight+1)return false;e=e.parentElement;}return q.bottom>innerHeight+0.5||q.right>innerWidth+0.5||q.top<-0.5;}).map(x=>(x.getAttribute('aria-label')||x.innerText||'').trim().slice(0,16));
   const root=document.getElementById('root');const pb=[...document.querySelectorAll('[data-ct^="pbar-"]')].filter(e=>/^pbar-(top|bottom)$/.test(e.dataset.ct)).map(e=>{const q=e.getBoundingClientRect();let sc=false,x=e.parentElement;while(x&&x!==document.body){const cs=getComputedStyle(x);if(/(auto|scroll)/.test(cs.overflowY)&&x.id!=='root'&&x.scrollHeight>x.clientHeight+1){sc=true;break;}x=x.parentElement;}return {ct:e.dataset.ct,sc,t:Math.round(q.top),b:Math.round(q.bottom),l:Math.round(q.left),r:Math.round(q.right),sp:[...e.querySelectorAll('[data-ct^="pbar-takenpc-"]')].map(x=>x.scrollWidth-x.clientWidth).reduce((a,c)=>Math.max(a,c),0)};});return {pb,board:bd?{w:Math.round(bd.width*100)/100,h:Math.round(bd.height*100)/100,t:Math.round(bd.top),b:Math.round(bd.bottom),r:Math.round(bd.right)}:null,sh:root.scrollHeight,ch:root.clientHeight,sw:document.documentElement.scrollWidth,vw:innerWidth,vh:innerHeight,off};});
-const open=async(geo,go)=>{const b=await L.launch({geo:L.geoKey(geo),name:'board-max',store:{ct_pool:'3'}});let ok=true;
-  if(!go){await b.ctx.addInitScript(STUB,{meWhite:true,sinceMs:1000});await b.open('index.html?g=ABCDE');await b.settle(4000);}
+const open=async(geo,go,friend)=>{const b=await L.launch({geo:L.geoKey(geo),name:'board-max',store:{ct_pool:'3'}});let ok=true;
+  if(!go){await b.ctx.addInitScript(STUB,{meWhite:true,sinceMs:1000,friend:!!friend});await b.open('index.html?g=ABCDE');await b.settle(4000);}
   else{await b.open();try{await go(b);}catch(e){ok=false;}await b.settle(2000);}return {b,ok};};
 L.run(async()=>{
   for(const [nm,go,kind] of SCREENS)for(const [w,h] of [[761,375],[667,375],[568,320]]){   /* 568x320 added on antagonist A F1/F2: the SE sideways is where the rails ran out */const tag=nm+' '+w+'x'+h;
@@ -51,7 +51,7 @@ L.run(async()=>{
      phone), and one row of FIVE icons at the foot, Chat & video call the fifth. TC-R204f reads Pass and Play's board on the same bundle and
      geometry rather than a literal, so the comparison follows the other games; the 226 is asserted beside it as the target they share. */
   {const pp=await open('kunal761',b=>P.states['pp-1'](b));const rp=await read(pp.b);await pp.b.close();
-   const {b,ok}=await open('kunal761',null);const r=await read(b);
+   const {b,ok}=await open('kunal761',null,true);const r=await read(b);   /* ON8 (#557): a friend, because the button and the sheet read below are Chat & video call for a friend and Chat for a stranger */
    L.say(ok&&!!r.board,'TC-R204 online game 375x761 PRECONDITION the stand-in game is open with its board',r.board);
    L.say(pp.ok&&!!rp.board&&rp.board.w>300,'TC-R204f PRECONDITION Pass and Play is open on his phone with its board ('+(rp.board&&rp.board.t)+', '+(rp.board&&rp.board.w)+' wide)',rp.board);
    L.say(!!r.board&&Math.abs(r.board.w-r.vw)<=1,'TC-R204b online game upright on his phone: the board is the screen width ('+(r.board&&r.board.w)+' of '+r.vw+'), not its 192 minimum',r.board);
@@ -70,6 +70,7 @@ L.run(async()=>{
    const s=await b.page.evaluate(()=>{const v=document.querySelector('[data-ct="vc-start"]');const q=v&&v.getBoundingClientRect();return {vc:!!q&&q.height>0&&q.bottom<=innerHeight};});
    L.say(s.vc,'TC-R204d online game 375x761: the fifth button opens chat and video call, with Video call on screen',s);
    await b.page.click('[data-ct="online-talk-close"]').catch(()=>{});await b.settle(400);
+   await b.page.evaluate(()=>window.__vc.friends(false));await b.settle(300);   /* ON8: and no friend at the end, so the sixth button (Friend) is in the row that is measured */
    /* the end of the game: the board holds - the finished game's six are one row of icons and the rating change takes the turn's place at the top */
    await b.page.evaluate(()=>window.__vc.push({result:'1-0',status:'over',endBy:'resign',w:Object.assign({},window.__vc.doc.w,{rating:1500}),b:Object.assign({},window.__vc.doc.b,{rating:1480})}));await b.settle(2500);
    const r2=await read(b);const g=await b.page.evaluate(()=>{const a=document.querySelector('[data-ct="online-over-actions"]');const bs=a?[...a.querySelectorAll('button')]:[];const rc=document.querySelector('[data-ct="rating-change"]');const q=rc&&rc.getBoundingClientRect();
@@ -97,7 +98,7 @@ L.run(async()=>{
     L.say(!!r.board&&Math.abs(r.board.w-w)<=1,'TC-R204e '+tag+': upright on a short phone the board is the screen width ('+(r.board&&r.board.w)+' of '+w+')',r.board);
     L.say(r.sh<=r.ch+1&&r.sw<=r.vw&&r.off.length===0,'TC-R204e '+tag+': the page does not scroll and no button is off the screen ('+r.sh+' of '+r.ch+(r.off.length?'; off: '+r.off.join(', '):'')+')',{sh:r.sh,ch:r.ch,off:r.off});
     L.say(b.errs.length===0,'TC-R204 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
-  for(const geo of ['se','kunal']){const {b,ok}=await open(geo,null);   /* antagonist A F3: at 320x568 the four words spilled their buttons by up to 17px; batch 17 ON1: five, as icons */
+  for(const geo of ['se','kunal']){const {b,ok}=await open(geo,null,true);   /* antagonist A F3: at 320x568 the four words spilled their buttons by up to 17px; batch 17 ON1: five, as icons */
    const q=await b.page.evaluate(()=>{const a=document.querySelector('[data-ct="online-actions"]')||[...document.querySelectorAll('div')].find(d=>/Resign/.test(d.innerText||'')&&d.querySelectorAll('button').length>=4);if(!a)return null;return [...a.querySelectorAll('button')].map(x=>{const r=x.getBoundingClientRect();return {n:(x.getAttribute('aria-label')||x.innerText).trim(),w:Math.round(r.width),h:Math.round(r.height),sp:x.scrollWidth-x.clientWidth}});});
    L.say(ok&&!!q&&q.length===5&&q.some(x=>/^Chat & video call/.test(x.n)),'TC-R204d online game '+geo+' PRECONDITION the five in-game actions (batch 17 ON1: Chat & video call the fifth) are found by their words or names',q);
    L.say(!!q&&q.every(x=>x.w>=43.5&&x.h>=43.5&&x.sp<=0),'TC-R204d online game '+geo+': each action is 44pt or more and its label fits inside it ('+(q&&q.map(x=>x.n+' '+x.w+'x'+x.h+(x.sp>0?' spills '+x.sp:'')).join(', '))+')',q);

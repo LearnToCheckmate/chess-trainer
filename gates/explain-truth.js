@@ -299,7 +299,7 @@ function judge(E,row){const out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const 
 // the recorded facts with this file's own replay:
 //   drill-mate-unsaid     the best move forces mate (the engine's best line from the card's position is a mate) and the card says no mate
 //   drill-allows-unsaid   the played move allows a forced mate and the card says no mate
-//   drill-wins-not-won    the card says the best move wins material ('wins', 'forks', 'pins', 'short of defenders') and the engine's best
+//   drill-wins-not-won    the card says the best move wins material ('wins', 'forks', 'pins', 'short of defenders', 'with a smaller piece') and the engine's best
 //                         line from the card's position nets the mover less than a pawn (only where that line starts with the card's move)
 //   drill-hangs-not-lost  the card says the played move hangs or drops a piece and the played move with the engine's line after it loses
 //                         the mover less than a pawn
@@ -311,7 +311,7 @@ function drillJudge(E,r,card){const out=[];const e=r.eng;if(!e)return out;const 
   const bu=uciOf(E,r.a.bestMove);const lineIsBest=!!(pre&&pre.pv&&pre.pv[0]===bu);
   if(lineIsBest&&pre.mate!=null&&pre.mate>0&&!saysMate)out.push('drill-mate-unsaid');
   if(post&&post.mate!=null&&post.mate>0&&!saysMate)out.push('drill-allows-unsaid');
-  if(/\b(?:wins (?:the|a|material)|forks|pins the|short of defenders)\b/.test(txt)&&lineIsBest){const L=lineNet(E,r.pos,pre.pv);if(!(L.mate||L.net>=1))out.push('drill-wins-not-won');}
+  if(/\b(?:wins (?:the|a|material)|forks|pins the|short of defenders|with a smaller piece)\b/.test(txt)&&lineIsBest){const L=lineNet(E,r.pos,pre.pv);if(!(L.mate||L.net>=1))out.push('drill-wins-not-won');}
   if(/\b(?:hangs|drops) the\b/.test(txt)&&post&&post.pv){const cap=r.pos.board[r.move.tr][r.move.tc];const v=(cap?V[cap.t]:(r.move.epCap?1:0));const L=lineNet(E,r.post,post.pv);if(!(L.mate||post.mate>0||L.net-v>=1))out.push('drill-hangs-not-lost');}
   return out;}
 // THE LINE CARDS (#555 B2 part 4): every engine line recorded for a position of his games, worded by the tree's explainLine (4 rows, as a

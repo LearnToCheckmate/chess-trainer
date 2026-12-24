@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..e868e60 100644
+index bfa9972..4286d87 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9552,3 +9552,3 @@ function AppMain(){
-   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
+@@ -12070,3 +12070,3 @@ function AppMain(){
+     if(revSide){const n=Math.max(112,Math.floor(Math.min(vp.h-safeTop-safeBot-16,el.clientWidth-RS_GAP-RS_COL)/8)*8);if(n!==anaBs)setAnaBs(n);return;}   /* LY36: beside the words - only the page can say how wide it is between the phone's side strips */
 -    const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
 +    const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
      const r=el.getBoundingClientRect();const cur=bd.getBoundingClientRect().height;const sy=rt?rt.scrollTop:0;
