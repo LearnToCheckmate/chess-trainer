@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7403,7 +7403,7 @@
+    MOVE IS NAMED ON A LIGHT NUMBER: that position and the one after it are looked at deeper (ask's third word, as wholeRead does); where another move is dearer then, it is that one's turn. */
+ async function fastRead(R,side,T,ask){const P=R.positions,U=new Map(),C=new Map(),got={},did=(i)=>_mvUci(R.plies[i].move),own=R.plies.map((x,i)=>i).filter(i=>P[i].turn===side&&getLegal(P[i]).length>1);
+   const at=async(i,deep)=>{if(got[i]&&(got[i].deep||!deep))return got[i];const g=P[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i,!!deep);if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return got[i]={cp:v.cp,best:v.best||'',deep:!!deep};};
+-  const most=async(i)=>U.set(i,winPct(side==='w'?(await at(i)).cp:-(await at(i)).cp)),cost=async(i)=>C.set(i,(await at(i)).best===did(i)?0:winDrop((await at(i)).cp,(await at(i+1)).cp,side)),top=()=>own.reduce((b,i)=>C.has(i)&&(b<0||C.get(i)>C.get(b))?i:b,-1);
++  const most=async(i)=>U.set(i,winPct(side==='w'?(await at(i)).cp:-(await at(i)).cp)),cost=async(i)=>C.set(i,(await at(i)).best===did(i)?0:Math.max(0,(side==='w'?1:-1)*((await at(i)).cp-(await at(i+1)).cp))/20),top=()=>own.reduce((b,i)=>C.has(i)&&(b<0||C.get(i)>C.get(b))?i:b,-1);
+   try{for(const i of own)await most(i);const fell=(i)=>U.get(i)-(U.has(i+2)?U.get(i+2):0);
+     for(const i of own.slice().sort((a,b)=>fell(b)-fell(a))){const b=top();if(b<0||U.get(i)>C.get(b))await cost(i);}
+     for(let k=0;k<12;k++){const b=top();if(b<0||!(C.get(b)>0))return 0;const more=own.find(i=>!C.has(i)&&U.get(i)>C.get(b));if(more!==undefined){await cost(more);continue;}

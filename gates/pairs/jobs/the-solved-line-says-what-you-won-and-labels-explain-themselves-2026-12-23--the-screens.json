@@ -1,6 +1,6 @@
 {
  "job": "the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23--the-screens",
- "about": "PZ23 (#557, batch 18 B1), THE SCREENS: gate 551's blocks 'screen' and 'daily' in a browser: a Fork puzzle at his phone, 320x568 and sideways, its label's tap and the white bubble, the way to Tactics and back by the page's arrow and the browser's Back, the label's line under the solved line; the Daily puzzle with a stand-in for Lichess. NOT COVERED: a real phone's Back gesture.",
+ "about": "PZ23 (#557, batch 18 B1), THE SCREENS: gate 551's blocks 'screen' and 'daily' in a browser: a Fork puzzle at his phone, 320x568 and sideways, its label's tap and the white bubble, the way to Tactics and back by the page's arrow and the browser's Back, the label's line under the solved line, and the label on the card a plain one while that bubble is open; the Daily puzzle with a stand-in for Lichess. NOT COVERED: a real phone's Back gesture.",
  "gate": "gates/regress/551-the-solved-line-says-what-you-won.js",
  "env": {
   "CT_G551_BLOCKS": "screen,daily"
@@ -57,6 +57,15 @@
     "sideways",
     "320x568",
     "the Daily puzzle"
+   ]
+  },
+  {
+   "name": "the-label-is-a-button-under-its-own-line",
+   "patch": "breaks/551-the-label-is-a-button-under-its-own-line.diff",
+   "why": "the label on the card stays a button while the solved bubble with its line lies over it: a tap does nothing, and on an iPad the bubble covers 6 of its 44",
+   "mustFailIn": [
+    "kunal761",
+    "sideways"
    ]
   }
  ],

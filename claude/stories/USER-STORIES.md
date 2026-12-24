@@ -3759,6 +3759,15 @@ As a player whose games come to an ending about level, I see what became of them
 - When I am three pawns or more behind the try stops: the bubble names the move that did it and why, and Try again starts one move before it. (TC-DR19l, TC-DR19n, TC-DR19r)
 - At the end the board shows where it slipped in my own game, my move with a red arrow and the better one with a green one, and the bubble says what my move did, in the words the app has for a wrong move. (TC-DR19n, TC-DR19q)
 - The board keeps its place and its full size, on my phone, on small ones, sideways and on a tablet. (TC-DR19p, TC-DR19q)
+### US-R433 The moves I made too fast are counted, and I practice them slowly
+*Added in batch 18 (#557, builder seats B30, the clock, Review and the practice, and B22, the card), jobs/the-moves-made-too-fast-are-counted-and-practiced-2026-12-24 (DR20), the picture on question 318, his yes at 1:18pm ET on 24 Dec 2026: as drawn. The drill's screen is US-R382's, the page US-R381's, Coach's take US-R380's.*
+As a player who loses games with minutes left on the clock, I see which of my slips took seconds, and look at those positions again without a clock.
+- The app reads the clock that Chess.com and Lichess write after every move. A move made too fast is my own Mistake, Miss or Blunder that took under ten seconds, cost me fifteen of a hundred chances to win or more, and left me a third of my time or more. (TC-DR20b, TC-DR20c, TC-DR20d, TC-DR20g)
+- In Review, when the move that Coach's take names is one, a line under it says so: "You took 3 seconds, with 4:13 left." The bubble of such a move ends with the same words. The take keeps its two lines, and the grades stay where they were on the first screen. (TC-DR20h, TC-DR20i, TC-DR20w, TC-DR20x)
+- A game over days, a pasted game without times and a game with a gap in its times say nothing of the kind. (TC-DR20e, TC-DR20f, TC-DR20y)
+- On Trouble spots a card, Moves made too fast, counts my lost games that have times and says how long the move that cost the game took in the middle of them, and how much time I had. It needs five such games, and opens the games behind its number, each at that move. (TC-DR20j, TC-DR20l, TC-DR20m, TC-DR20r, TC-DR20s)
+- Practice them slowly gives me those positions, the newest first and each once, for both colors: "In your game you took 3 seconds here and lost. Take your time. What is best? Look at every check and capture first." No clock, no lock, and no connection is needed. (TC-DR20n, TC-DR20t, TC-DR20v)
+- One I miss comes back once, three to seven days later, and the page tells me when it is back. (TC-DR20o, TC-DR20u)
 ### US-R360 Puzzles and the drill say what is so in the small places too
 *Added in batch 18 (#557, builder seat B8), jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23 (PZ20), from the final read of batch 18 (the puzzles reader) and the close read of DR9. The record's first fault, a puzzle finished with the answer shown that could not be solved for real the same day, is US-R310's.*
 As a player working through puzzles and my own mistakes, I can believe every small line on the screen.
@@ -3826,6 +3835,20 @@ As a player who can solve puzzles on a board, I learn to see the board when the 
 - It begins two moves ahead. Ten right without a look open three, and so on up to six; the count box then lets me choose. A step I have opened is open on my other phone as well. (TC-PZ26i, TC-PZ26k, TC-PZ26t, TC-PZ26u)
 - Ten a set, and every move I am asked for is clear: it mates, or it wins a piece and is the one move that does. The lines are the app's own puzzles. (TC-PZ26a, TC-PZ26c)
 - A line I find is one of the two puzzles of my day, once a day. It gives no points and moves no rank. (TC-PZ26j, TC-PZ26v)
+### US-R429 Three minutes: how many puzzles can I solve?
+*Added in batch 18 (#557, builder seat B27), jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24 (PZ25), from question 312 with its picture; his answer in chat at 12:05pm ET on Thu 24 Dec 2026: yes, as drawn. Puzzles taught, but nothing in it was quick and gave a number to beat.*
+As a player with a few minutes, I solve as many puzzles as I can in three minutes and try to beat my best.
+- On Puzzles a third small tile, 3 minutes, shows my best; one tap opens the run. (TC-PZ25p)
+- The clock stands at 3:00 while I look, and starts with my first move. (TC-PZ25e, TC-PZ25r)
+- One puzzle follows the other with no pause. The first are easy, and they get harder as I solve. No puzzle comes twice in a week, and each has one clear first move. (TC-PZ25a, TC-PZ25b, TC-PZ25c, TC-PZ25d, TC-PZ25r)
+- A wrong move or Skip puts a red mark, and the next puzzle is there at once. The third one ends the run; so do 0:00, in the middle of a move too, and Stop. (TC-PZ25f, TC-PZ25g, TC-PZ25s, TC-PZ25t)
+- The board stands where it stands on Puzzles, as large. Over it are the task, the clock, my misses and my count; no hint, no answer, no rating. (TC-PZ25q, TC-PZ25r)
+- At the end the board shows my number and whether it is my best, with Again and a button for the ones I missed. (TC-PZ25j, TC-PZ25s)
+- The ones I missed open on the mistakes drill's screen, with hints and answers and no clock. (TC-PZ25v)
+- A puzzle I solve in a run counts once a day, for the day's goal and my solves in a row, as any other. (TC-PZ25w)
+- When I leave the app my clock stops, and I can go on once. (TC-PZ25h, TC-PZ25u)
+- My best and its day follow my account; of two phones the higher one stands. (TC-PZ25i)
+
 ### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
 *Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
 As a player with a coach, I am offered the lesson that comes next for me, and the plan tells me at every step what I have done and what is left.

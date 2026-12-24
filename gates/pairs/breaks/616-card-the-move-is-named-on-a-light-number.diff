@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7407,7 +7407,7 @@
+   try{for(const i of own)await most(i);const fell=(i)=>U.get(i)-(U.has(i+2)?U.get(i+2):0);
+     for(const i of own.slice().sort((a,b)=>fell(b)-fell(a))){const b=top();if(b<0||U.get(i)>C.get(b))await cost(i);}
+     for(let k=0;k<12;k++){const b=top();if(b<0||!(C.get(b)>0))return 0;const more=own.find(i=>!C.has(i)&&U.get(i)>C.get(b));if(more!==undefined){await cost(more);continue;}
+-      if(!got[b].deep||!got[b+1].deep){await at(b,true);await at(b+1,true);await most(b);await cost(b);continue;}break;}
++      if(false){await at(b,true);await at(b+1,true);await most(b);await cost(b);continue;}break;}
+     const i=top(),y=i>0?R.plies[i-1].move:null;if(typeof T.took[i]!=='number')return 0;
+     return [i,Math.round(C.get(i)*10)/10,T.took[i],T.left[i],T.after[i],got[i].best,got[i].cp,cleanSAN(R.plies[i].san),toFEN(P[i]).split(' ').slice(0,4).join(' '),T.init,T.inc,y?[_mvUci(y),P[i-1].board[y.tr][y.tc]||y.epCap?1:0]:null];
+   }catch(x){if(x===AWAY_STOP)return null;throw x;}}

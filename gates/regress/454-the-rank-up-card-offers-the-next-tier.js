@@ -70,7 +70,7 @@ L.run(async()=>{
       const st=E&&await press(E.c,/^Stay in Novice$/);const z=await here();let nx=null;if(st){await Z.tapAria(b,'Next puzzle',900).catch(()=>{});nx=await here();}
       L.say(!!st&&!z.up&&z.n===1&&z.of===NO&&z.tier==='Novice 10/10'&&!!nx&&nx.n===2&&nx.of===NO,P+'TC-PZ12e Stay in Novice goes on as before: puzzle '+z.n+' of '+z.of+', '+z.tier+', and Next is '+(nx&&nx.n)+' of '+(nx&&nx.of),{z,nx});}
     if(ALL[geo]){
-      {let F=null,w=null;try{await Z.seedSolved(b,Z.FIRST9);await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,/^🧩 Free play/,900);w=await here();
+      {let F=null,w=null;try{await Z.seedSolved(b,Z.FIRST9);await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,Z.FREE,900);w=await here();
           await Z.toPz(b,'c2');w=await here();await Z.tenth(b);F=await rd();}catch(e){L.note(P+'free play: '+String(e.message||e).slice(0,140));}
         const names=F?F.btns.map(x=>x.t):[];const st=F&&await press(F,/^Stay in free play$/);const z=await here();
         L.say(!!F&&w.n===1&&w.free&&names.length===2&&names[0]==='Start Apprentice puzzles'&&names[1]==='Stay in free play'&&!!st&&!z.up&&z.free,P+'TC-PZ12f in free play the second button says so and stays there: "'+names.join('", "')+'", then '+(z.free?'still free play':z.t),{w,z,names});}
