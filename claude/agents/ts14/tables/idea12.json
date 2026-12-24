@@ -1,0 +1,20 @@
+{
+ "n": 12,
+ "fen": "r2q1rk1/p1pbbppp/2pp4/n7/3PP3/3B4/P3NPPP/1RBQR1K1 w - - 0 1",
+ "goal": "js:count('b','n')===0",
+ "depth": 18,
+ "max": 3,
+ "band": 0.95,
+ "words": {
+  "c6c5": ": now c6 is free, and the knight can go back",
+  "a5c6": ": the knight has got away",
+  "a5c4": ": the knight has got away",
+  "a5b3": " and takes the rook",
+  "d7a4": " and takes the queen"
+ },
+ "reply": {
+  "c1d2": "c6c5",
+  "d1d2": "c6c5"
+ },
+ "level": 0.4
+}

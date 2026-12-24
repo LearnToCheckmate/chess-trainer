@@ -1,0 +1,14 @@
+{
+ "n": 11,
+ "fen": "r2q1rk1/p5pp/2pb4/5p2/3P4/4Rb2/PPB2PPP/R2Q2K1 w - - 0 1",
+ "goal": "js:has('w','q','f3')||has('w','r','f3')",
+ "depth": 18,
+ "max": 2,
+ "words": {
+  "f3d1": " and takes the queen",
+  "d8h4": ": the pawn in front of your king is gone",
+  "f3d5": ": the bishop gets away, and your knight is gone for nothing",
+  "d8g5": " and threatens mate on g2"
+ },
+ "about": "one good decision: which piece takes back"
+}
