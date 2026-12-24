@@ -49,7 +49,8 @@
 //           the next idea and back; the lesson is one tap away and its x brings the turn back as it was. A run narrowed to other ideas reads it on the last of them, with the moves that turn has,
 //           and says in a note when it has none to keep.
 //  TC-TS12p every bubble of the turn is the white bubble, whole, never over the board or a button (the lines of gates/drive/bubble.js), and no type on the page's turn is under 12 points.
-//           Its edge cuts nothing that is drawn; sideways, where the card is two boxes, it covers the first one whole and ends under a whole line of the second.
+//           Its edge cuts nothing that is drawn; sideways, where the card is two boxes, it covers the first one whole and ends under a whole line of the second, or covers that one whole too: no strip of its
+//           empty frame looks out under it.
 //  TC-TS12t the tablet (820x1180): the card holds the lesson and ends with Your turn; the tap puts the goal and the task in the card with Hint and Show me in the row, the board takes
 //           a move, and The idea brings the lesson back.
 //  TC-TS12u [the lead's look at TS11's pictures, 24 Dec 2026] the count box of Tactics ('Motif 1 of 13' over 'Fork') and of Strategy, upright and sideways, read from its painted pixels
