@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 424d7554..76f241e5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6902,3 +6902,3 @@ function spotFind(rows,reads,openings,held){reads=reads||{};const {G,most}=spotG
+   const names={};return {n:(rows||[]).length,usual,most,groups:G,need,mended:mended.map(c=>({id:c.id,side:c.side,name:spotName(c),n:c.n})),spots:kept.map(c=>{let name=spotName(c);if(names[name]&&c.at)name=spotShort(c.op)+': after '+Math.ceil(c.at/2)+(c.at%2?'.':'...')+cleanSAN(c.rows[0].sans[c.at-1]);names[name]=1;
+-    return {id:c.id,kind:c.kind,side:c.side,op:c.op,reply:c.reply,takes:c.takes,at:c.at,whole:c.whole/* what spotName and spotSay ask of a spot: without the two captures the sentence for Home threw, and the reading stopped there (found by the look at the three boxes) */,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
++    return {id:c.id,kind:c.kind,side:c.side,op:c.op,reply:c.reply,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
+ /* WHERE IT SLIPS. spotRead(r,whole,ask,old) reads ONE game: ask(fen,i) answers {cp, best} for the position after its i-th half-move - hundredths of a pawn from White's side (a mate as a
