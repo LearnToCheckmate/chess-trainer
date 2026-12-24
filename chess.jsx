@@ -9983,8 +9983,8 @@ function mvLines(card,skip){const out=[];try{const w=document.createTreeWalker(c
    keeps; ln: a line; bh: what the button keeps of the last lines; least: the least height. It returns the height. */
 const END_GAP=8;
 function endLay(r,x,ln,bh,least){const q=(k)=>r.querySelector('[data-end="'+k+'"]'),S=q('down'),B=q('keep'),M=q('last'),b=q('btn');if(!S||!B||!M||!b)return 0;
-  const X=q('x');if(X){X.style.width=x+'px';X.style.height=(x?2*ln:0)+'px';}B.style.height=bh+'px';B.style.width=(b.offsetWidth+END_GAP)+'px';let H=Math.max(least,bh);
-  for(let k=0;k<40;k++){S.style.height=(H-bh)+'px';if(M.getBoundingClientRect().bottom-r.getBoundingClientRect().top<=H+0.5)break;H=(Math.floor(H/ln+0.01)+1)*ln;}return H;}
+  const X=q('x'),xh=x?2*ln:0;if(X){X.style.width=x+'px';X.style.height=xh+'px';}B.style.height=bh+'px';B.style.width=(b.offsetWidth+END_GAP)+'px';let H=Math.max(least,bh);
+  for(let k=0;k<40;k++){S.style.height=Math.max(0,H-bh-xh)+'px';/* it starts under the x's corner */if(M.getBoundingClientRect().bottom-r.getBoundingClientRect().top<=H+0.5)break;H=(Math.floor(H/ln+0.01)+1)*ln;}return H;}
 const EndKeep=()=>['x','down','keep'].map(k=><span key={k} data-end={k} aria-hidden="true" style={{float:'right',clear:k==='x'?undefined:'right',width:0,height:0}}/>);
 /* the same in a box that is no bubble (the card of a tablet): the words, then the button in their corner */
 function EndRound({btn,children}){const r=useRef(null);const [,setTick]=useState(0);useLayoutEffect(()=>{const e=r.current;if(e)endLay(e,0,parseFloat(getComputedStyle(e).lineHeight)||20,44,44);});
