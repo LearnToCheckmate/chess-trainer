@@ -1,22 +1,19 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7be36e4..bc9436c 100644
+index 9602e77..0ba67a9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15097,14 +15097,12 @@ function AppMain(){
-     const due=dueN>0?{ic:'🎯',text:'Practice '+dueN+(dueN>1?' openings':' opening')+' you learned before.',goLabel:'Train',go:goTrain}:null;
+@@ -18841,4 +18841,3 @@ function AppMain(){
      const noGames=gReviewed===0&&gAny===0,opens=noGames?(first||due||{ic:'🔭',text:'Explore a new opening over in Discover.',goLabel:'Discover',go:goDisc}):null;
 -    if(opens)plan.push(opens);
 -    else if(gReviewed===0)plan.push({ic:'📥',text:"Review one of your games in full so I can show you where it turned.",goLabel:'Review',go:goRev});
 +    if(gReviewed===0)plan.push({ic:'📥',text:noGames?"Add one of your games so I can show you where it turned.":"Review one of your games in full so I can show you where it turned.",goLabel:'Review',go:goRev});
      /* PZ16: Home's Today card in the coach's words - the same count, what is left of it and the same day streak. Done, it stays as a ticked line with nothing to tap, above the
-        three suggestions and not in place of one */
-     const _stk=_d3.streak>=1?' '+_d3.streak+'-day streak.':'';
+@@ -18847,6 +18846,5 @@ function AppMain(){
      plan.push(_d3.done?{ic:'✅',text:_d3.say+': all done.'+_stk}:{ic:_d3.P2?'📚':'🧩',text:_d3.say+': '+_d3.left+' to go.'+_stk,...(_d3.P2?{goLabel:'Learn',go:goLesson}:{goLabel:'Solve',go:goPz})});
 -    if(noGames)plan.push({ic:'📥',text:"Add one of your games so I can show you where it turned.",goLabel:'Review',go:goRev});
-     if(mineN>0)plan.push({ic:'🔎',text:'Practice your mistakes: '+mineN+' position'+(mineN>1?'s':'')+' from your games.',goLabel:'Practice',go:()=>{setCoachOpen(false);startMistakes();}});
+     if(mineN>0)plan.push({ic:'🔎',text:'Practice mistakes: '+mineN+' position'+(mineN>1?'s':'')+' from your games.',goLabel:'Practice',go:()=>{setCoachOpen(false);startMistakes();}});
 -    if(due&&opens!==due)plan.push(due);
 -    if(first&&opens!==first)plan.push(first);
 +    if(due)plan.push(due);
 +    if(first)plan.push(first);
      const _most=_d3.done?4:3;
-     if(plan.length<_most){const fill=[{ic:'🔭',text:'Explore a new opening over in Discover.',goLabel:'Discover',go:goDisc},{ic:'📊',text:'Review your latest game and hunt the turning point.',goLabel:'Review',go:goRev},{ic:'🧗',text:'Push into the next puzzle rank.',goLabel:'Solve',go:goPz}];for(const f of fill){if(plan.length>=_most)break;if(!plan.some(p=>p.goLabel===f.goLabel))plan.push(f);}}
