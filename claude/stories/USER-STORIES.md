@@ -4052,6 +4052,14 @@ As a player who adds a friend, I have each friend once, and I am asked once.
 - Nobody else can stand between two players who add each other. (TC-ON10r)
 - The rules the service enforces did not change. (TC-ON10m, TC-ON10q)
 - NOT PROVEN HERE: the real service with two phones. To see it, two accounts on two phones: each types the other's username and taps Add, then both tap Accept. Each list shows the other once.
+### US-R416 A review I made on one phone is a review on my other phone
+*Added in batch 18 (#557, builder seat B2), jobs/a-real-review-is-never-replaced-by-the-other-phones-guess-2026-12-24 (AC21), from the batch's final read (finding ACCOUNT3-8, claude/agents/handover-557/account3.md). The app guesses the grade counts of every listed game on each phone. When I had reviewed a game on one phone, the other kept its guess over the review's counts, and its next backup took the review's counts out of my account.*
+As a player with two phones, I review a game on one of them and find its real counts on the other.
+- When the account brings the review of a game this phone has only guessed, the guess gives way at once, also on the list I have open. (TC-AC21a, TC-AC21f, TC-AC21g, TC-AC21i)
+- My account never loses a review because the other phone has only guessed the game: its backup sends every review the account has, also when this phone cannot store it. (TC-AC21c, TC-AC21h, TC-AC21k)
+- A game I reviewed on both phones keeps, on each, the review made there, as before. (TC-AC21a, TC-AC21j)
+- Counts made for the other player's moves are not taken for mine. (TC-AC21b)
+- When I move to the app's new address the same holds, and a game I pasted or played here brings its review's counts along. (TC-AC21d, TC-AC21e)
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
