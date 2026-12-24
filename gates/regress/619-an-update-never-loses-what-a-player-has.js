@@ -1,5 +1,6 @@
 'use strict';
 // A KEY THAT MOVES ON PURPOSE IS NAMED IN MOVED, BELOW, IN ONE LINE:   'its_name':'where its content stands now, and the job that moves it',
+// and a number on a screen that a landing changes on purpose in SAYS, the same way, under the name this test prints for it.
 //
 // GEOMETRY: his phone (kunal761, 375x761, R19). What an update leaves of a player's things does not depend on the screen.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
@@ -33,6 +34,9 @@ const L=require('../lib'),H=require('../drive/place'),E=require('../engine-extra
 const MOVED={
   '__ctPatched':'nowhere: a mark that #556 and older left in the store by mistake (their patch on localStorage); taken out as a stray since batch 18 (chess.jsx STORE_STRAYS)',
 };
+const SAYS={
+  'the accuracy':'a kept review is read by the new rule of RV66 (jobs/game-accuracy-reads-closer-to-chesscoms-2026-12-23), out of the same kept numbers',
+};
 const LIVE='135b2e43';   // the landing before, for a clone that has no origin/main: #556, 20 Dec 2026. With one this line is not read
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),SW=path.resolve(process.env.CT_SW||path.join(ROOT,'sw.js')),ONLY=(process.env.CT_G619_ONLY||'').split(',').filter(Boolean),want=(k)=>!ONLY.length||ONLY.includes(k);
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'ct619-'));process.on('exit',()=>{try{fs.rmSync(TMP,{recursive:true,force:true});}catch(e){}});
@@ -58,8 +62,11 @@ function pick(file,name){const ls=fs.readFileSync(file,'utf8').split('\n'),at=ls
 const num=(t,re)=>{const m=re.exec(t);return m?+m.slice(1).find(x=>x!==undefined).replace(/,/g,''):null;};
 const READ={
   Home:(t)=>({'the streak':num(t,/(\d+)-day streak/),'done today':num(t,/Today (\d) of \d/)}),
-  Puzzles:(t)=>({'puzzles solved':num(t,/([\d,]+) solved/),'points':num(t,/⭐ ([\d,]+) (?:XP|points)/),'ranks reached':num(t,/Rank (\d+) \/ \d|(\d+) of \d+ ranks? reached/),'the rank worked on':(/[A-Z][a-z]+ puzzles · \d+ of \d+/.exec(t)||[null])[0]}),
-  Review:(t)=>({'games reviewed':num(t,/(\d+) reviewed/),'mistakes solved':num(t,/reviewed · (\d+) solved/),'mistakes to practise':num(t,/(\d+) positions? from your reviewed games/),'brilliant moves':num(t,/(\d+) brilliant moves? you found/)}),
+  Puzzles:(t)=>({'puzzles solved':num(t,/([\d,]+) solved/),'points':num(t,/⭐ ([\d,]+) (?:XP|points)/),'ranks reached':num(t,/Rank (\d+) \/ \d|(\d+) of \d+ ranks? reached/),'the rank worked on':((m)=>m?m[1]+' '+m[2]:null)(/([A-Z][a-z]+) puzzles (?:· )?(\d+ of \d+)/.exec(t)),'the best run':num(t,/🔥 \d+ best (\d+)/)}),
+  Review:(t)=>({'games reviewed':num(t,/(\d+) reviewed/),'puzzles solved, on Review':num(t,/reviewed · (\d+) solved/),'mistakes to practise':num(t,/(\d+) positions? from your reviewed games/),'brilliant moves':num(t,/(\d+) brilliant moves? you found/)}),
+  // a review's summary: the grades stand there as a name and two numbers, his side's and the other's
+  Summary:(t)=>({'the game':(/sam_rivers vs Opponent_\d · [\d½]-[\d½]/.exec(t)||[null])[0],'the opening':((m)=>m?m[1]:null)(/📖 (.+?) (?:Coach|White|Black)/.exec(t)),'the accuracy':((m)=>m?m[1]+' and '+m[2]:null)(/([\d.]+)% ACCURACY .*? ([\d.]+)% ACCURACY/i.exec(t)),
+    'the grades':((l)=>l.length>=6?l.map(m=>m[1]+' '+m[2]+'-'+m[3]).join(', '):null)([...t.matchAll(/\b(Brilliant|Great|Best|Excellent|Good|Book|Inaccuracy|Miss|Mistake|Blunder) (\d+) (\d+)\b/g)])}),
 };
 
 // ── BLOCK way: HOW THE FILES COME. The real workers in a Chromium whose own caches are on: the harness cuts other hosts off with a route, and a route switches those caches off, so this block has a browser of its own ──
@@ -95,7 +102,7 @@ const keys=(v)=>Object.keys(v||{}),fens=(v)=>({ids:v.map(x=>x.fen)}),HIS={'chess
   ct_daily:(v)=>({ids:[v.date],n:[v.count,v.streak]}),ct_mymistakes:fens,ct_mybrilliancies:fens,ct_evalcache:(v)=>({ids:keys(v)}),ct_gamestats:(v)=>({ids:keys(v)}),ct_achv:(v)=>({ids:v}),ct_accts:(v)=>({ids:v}),ct_rating:(v)=>({n:[v.r,v.n]}),ct_firststeps:(v)=>({n:[v.l]}),ct_greatgames:(v)=>({ids:keys(v)}),ct_pasted:(v)=>({ids:v.map(x=>x.id)})};
 const his=(ls)=>{const o={};for(const k in HIS)if(ls[k])try{o[k]=HIS[k](JSON.parse(ls[k]));}catch(e){o[k]={ids:['it cannot be read']};}return o;};
 const less=(a,b)=>keys(a).flatMap(k=>MOVED[k]?[]:!b[k]?[k+' is gone']:(a[k].ids||[]).filter(x=>!(b[k].ids||[]).includes(x)).map(x=>k+' without '+String(x).slice(0,40)).concat((a[k].n||[]).filter((x,i)=>+x>+((b[k].n||[])[i]||0)).map(x=>k+' counts less than '+x)));
-const diff=(a,b)=>keys(a).filter(k=>J(a[k])!==J(b[k])).map(k=>k+': '+J(a[k])+' -> '+J(b[k]));
+const parted=(a,b)=>keys(a).filter(k=>J(a[k])!==J(b[k])),told=(a,b,l)=>l.map(k=>k+': '+J(a[k])+' -> '+J(b[k])),diff=(a,b)=>told(a,b,parted(a,b).filter(k=>!SAYS[k])),meant=(a,b)=>{const l=told(a,b,parted(a,b).filter(k=>SAYS[k]));return l.length?' (changed on purpose: '+l.join('; ')+')':'';};
 async function store(B,A){const T='store: ',srv=await H.serve(H.github({'chess-trainer':B.dir})),b=await L.launch({geo:'kunal761',name:'g619',dev:false,store:{ct_pool:'3',ct_accts:['cc:sam_rivers'],ct_acctgames:{'cc:sam_rivers':GAMES}}}),D=B.drive;
   b.page.on('dialog',d=>d.dismiss().catch(()=>{}));await b.ctx.addInitScript(()=>{try{delete Navigator.prototype.serviceWorker;/* the way the files come is block way's */if(sessionStorage.getItem('g619_no_engine')){const W=window.Worker;window.Worker=function(u,o){if(/stockfish/i.test(String(u))){window.__refused=(window.__refused||0)+1;throw new Error('no engine here');}return new W(u,o);};}}catch(e){}});
   b.url=srv.url+'/chess-trainer/';b.open=async()=>{await b.page.goto(b.url,{waitUntil:'domcontentloaded'});await b.page.waitForFunction(()=>/Discover/.test(document.body.innerText||''),null,{timeout:20000});await b.settle(600);return b;};
@@ -105,7 +112,7 @@ async function store(B,A){const T='store: ',srv=await H.serve(H.github({'chess-t
     return {colours:getComputedStyle(k[62]).backgroundColor+' and '+getComputedStyle(k[63]).backgroundColor,men:[...new Set(k.map(x=>x.querySelector('img')).filter(Boolean).map(i=>h(i.src)))]};});
   const summary=async(who)=>{await b.tile('Review');await b.settle(900);const row=b.page.locator('[data-ct="game-row"]').filter({hasText:who}).first(),t0=Date.now();await row.locator('[data-ct="game-opp"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:90000});const ms=Date.now()-t0;await b.settle(500);return {ms,t:await words('[data-ct="rev-summary"]')};};
   const screens=async(train)=>{const o={};await b.open();Object.assign(o,READ.Home(await words()));await b.tile('Puzzles');await b.settle(700);Object.assign(o,READ.Puzzles(await words()));await b.open();await b.tile('Review');await b.settle(1000);Object.assign(o,READ.Review(await words()));
-    o['each game']=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-row"]')].map(x=>x.innerText.replace(/\s+/g,' ').trim()));return o;};
+    o['each game']=(await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-row"]')].map(x=>x.innerText.replace(/\s+/g,' ').trim()))).map(t=>[(/Opponent_\d/.exec(t)||[t])[0],(/\b(WON|LOST|DREW|DRAW)\b/i.exec(t)||['no result'])[0],...[...t.matchAll(/(!!|★|\?\?|!)\s*(\d+)/g)].map(m=>m[1]+m[2])].join(' '));return o;};
   const dump=()=>b.page.evaluate(async()=>{const ls={},idb={},end=(r)=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls[k]=localStorage.getItem(k);}
     for(const d of await indexedDB.databases()){const db=await end(indexedDB.open(d.name));for(const s of db.objectStoreNames)for(const k of await end(db.transaction(s).objectStore(s).getAllKeys()))idb[d.name+' / '+s+' / '+k]=1;db.close();}return {ls,idb};});
   // ── the last landing's app, played by its own drivers ──
@@ -129,7 +136,7 @@ async function store(B,A){const T='store: ',srv=await H.serve(H.github({'chess-t
   srv.at=H.github({'chess-trainer':A.dir});b.errs.length=0;
   try{await b.open();await b.settle(1200);const aside=await b.page.evaluate(()=>window.__ctAside);
     L.say(Array.isArray(aside)&&!aside.length,T+'TC-QA53b the new app opens and sets nothing aside'+(Array.isArray(aside)&&aside.length?': '+aside.join(', '):''),aside);
-    const S1=await screens(),d=diff(S0,S1);L.say(keys(S0).length>=10&&!d.length,T+'TC-QA53d the screens say what they said, '+keys(S0).length+' readings: '+keys(S1).filter(k=>k!=='each game').map(k=>k+' '+S1[k]).join(', ')+(d.length?' - not: '+d.join('; '):''),d);
+    const S1=await screens(),d=diff(S0,S1);L.say(keys(S0).length>=10&&!d.length,T+'TC-QA53d the screens say what they said, '+keys(S0).length+' readings: '+keys(S1).filter(k=>k!=='each game').map(k=>k+' '+S1[k]).join(', ')+meant(S0,S1)+(d.length?' - not: '+d.join('; '):''),d);
     await b.open();await require('../drive/puzzles').startTraining(b);const now=await board(),strange=((now||{}).men||[]).filter(x=>!men0.includes(x));
     L.say(!!now&&!!board0&&now.colours===board0.colours&&now.men.length>=3&&!strange.length,T+'TC-QA53e the board has the colours he chose ('+(now||{}).colours+') and the men on it are of the set he chose ('+((now||{}).men||[]).length+' pictures, '+strange.length+' of them not of it)',{board0,now});
     const D1=await dump(),gone=keys(D0.ls).filter(k=>!(k in D1.ls)&&!MOVED[k]).concat(keys(D0.idb).filter(k=>!(k in D1.idb)&&!MOVED[k])),h=his(D0.ls),miss=less(h,his(D1.ls));
@@ -138,7 +145,7 @@ async function store(B,A){const T='store: ',srv=await H.serve(H.github({'chess-t
     const old=keys(MOVED).filter(k=>!(k in D0.ls)&&!(k in D0.idb));if(old.length)L.note('named in MOVED, and the last landing\'s app has no such key any more, so the line can go: '+old.join(', '));
     // a kept review, with every engine refused
     await b.page.evaluate(()=>sessionStorage.setItem('g619_no_engine','1'));await b.open();const s1=await summary('Opponent_1'),refused=await b.page.evaluate(()=>window.__refused||0),say=(t)=>READ.Summary(t);await b.page.evaluate(()=>sessionStorage.removeItem('g619_no_engine'));const sd=diff(say(sum0.t),say(s1.t));
-    L.say(s1.ms<=3000&&refused>0&&keys(say(sum0.t)).length>=3&&keys(say(sum0.t)).every(k=>say(sum0.t)[k]!==null)&&!sd.length,T+'TC-QA53g a review that was kept opens in '+s1.ms+' ms with no engine to be had ('+refused+' refused), and says the same: '+keys(say(s1.t)).map(k=>k+' '+say(s1.t)[k]).join(', ')+(sd.length?' - not: '+sd.join('; '):''),sd);
+    L.say(s1.ms<=3000&&refused>0&&keys(say(sum0.t)).length>=3&&keys(say(sum0.t)).every(k=>say(sum0.t)[k]!==null)&&!sd.length,T+'TC-QA53g a review that was kept opens in '+s1.ms+' ms with no engine to be had ('+refused+' refused), and says the same: '+keys(say(s1.t)).map(k=>k+' '+say(s1.t)[k]).join(', ')+meant(say(sum0.t),say(s1.t))+(sd.length?' - not: '+sd.join('; '):''),sd);
     await b.open();if(!left0)L.note('TC-QA53h did not run: the last landing\'s app keeps no game that was left standing, so there is none to go on with');
     else{const K=require('../drive/kept'),P=require('../drive/play'),row=await K.row(b);let at=null,n=0;if(row){await K.tapRow(b);at=await K.seen(b);await b.move('a2','a3',0);n=await P.waitPlies(b,6,20000).then(()=>6,()=>0);}L.say(!!row&&row.say===left0.say&&K.same(left0.at,at)&&n===6,T+'TC-QA53h the game left standing: Home gives it back ('+(row?row.say:'no row')+'), it stands as it stood, a move is made and the computer answers',{was:left0.say,row,d:K.diff(left0.at,at)});}
     const d2=diff(S0,await screens());L.say(!d2.length,T+'TC-QA53i opened once more, the screens still say so'+(d2.length?' - not: '+d2.join('; '):''),d2);
