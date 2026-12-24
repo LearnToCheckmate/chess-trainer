@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 96734d48..fafec032 100644
+index 6e0bdf6..2ec14ef 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13529,5 +13529,5 @@ function AppMain(){
-     if(wipe){await ctDeviceWipe({freeze:true});try{window.location.reload();}catch(e){}}};
+@@ -15358,3 +15358,3 @@ function AppMain(){
    /* WB13: the store's word closed the account of somebody who was signed in. He is signed out on this phone, what he did stays on it, and he is told where the reason stands */
 -  useEffect(()=>{if(!ageShut||!cloudSeen)return;cloudSignOut({wipe:false});toastRef.current('You are signed out. Open Account to see why.','err',6000);},[ageShut,cloudSeen]);
 +  useEffect(()=>{if(!ageShut||!cloudSeen)return;toastRef.current('You are signed out. Open Account to see why.','err',6000);},[ageShut,cloudSeen]);
    /* #550 SEC-13: DELETE ACCOUNT. CTCloud.deleteAccount (index.html) asks Google to confirm it is this player FIRST, then deletes every
-      document keyed to the uid (users, mm, nearby, friend requests and friendships, hosted tournaments and entries in others, the call

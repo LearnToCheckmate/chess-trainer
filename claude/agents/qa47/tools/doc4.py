@@ -24,7 +24,7 @@ a=src.index('const GAL_HANDS=['); b=src.index('}];',a); hands={}
 for m in re.finditer(r"\{id:'(HND-[A-Z]+)',looks:'([^']*)'",src[a:b]):
     for j in m.group(2).split(','): hands.setdefault(j,[]).append(m.group(1))
 rec={}
-for d in ('handover/audit','v11','v18','v19','v20','v21','f7b/jobs/jobs'):
+for d in ('handover/audit','v11','v18','v19','v20','v21','f7b/jobs/jobs','v56'):
     for f in sorted(glob.glob(S+d+'/*.json')):
         try: j=json.load(open(f))
         except Exception: continue

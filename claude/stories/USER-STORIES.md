@@ -3578,6 +3578,7 @@ As a player with an iPad held upright, I find the board, the card and the button
 - On my phone nothing changes. (TC-LY37j)
 - On every iPad, the 13-inch one too, and each time I turn it, the page comes to rest at once and the board lies on nothing. (TC-LY37m, TC-LY37n)
 - While the app says something in the white bubble - a hint, what my move was, the solved line - the task stands over it, under the top row, and I can read both; the board does not move. On the shortest iPads the board has most of that room: a hint leaves the task to be read there, a long line may lie on it until I close it. (TC-LY37o)
+- With the engine on, its best line on the analysis board and the three best moves in Review can be read on every iPad. On the two shortest they stand over the other player's bar while the engine is on, and the board does not move. (TC-LY37p)
 ### US-R408 On an iPad held sideways and on a computer every board has the same right column
 *Added in batch 18 (#557, builder seat B20), jobs/ipad-sideways-and-computer-one-right-column-2026-12-23 (LY39), his answer A on question 284 of Wed 23 Dec 2026 ("yes, one right column on every screen with a board, with a full list of moves in games and Review"), on the picture the Desk holds for that question. Puzzles still had its old word buttons there, a game's graph filled the column and its moves had one line, and the last row touched the edge of the window.*
 As a player with an iPad held sideways, or at a computer, I find the title, the task and the buttons in the same place beside every board.
@@ -3851,6 +3852,7 @@ As a player with a few minutes, I solve as many puzzles as I can in three minute
 - A puzzle I solve in a run counts once a day, for the day's goal and my solves in a row, as any other. (TC-PZ25w)
 - When I leave the app my clock stops, and I can go on once. (TC-PZ25h, TC-PZ25u)
 - My best and its day follow my account; of two phones the higher one stands. (TC-PZ25i)
+- On the card above the tiles a count is never broken over two lines and no line begins or ends with a dot, on any phone and with any rank. (TC-PZ25m, TC-PZ25y)
 
 ### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
 *Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
@@ -3965,7 +3967,7 @@ As somebody who gets the address, I see what the app does, in a few words and in
 - The pictures are the app's own screens with an example game and example names, made by one command, and no real person's name is in one. (TC-WB2c, TC-WB2d)
 - What the page says in numbers is what the app says. (TC-WB2e)
 - It asks no other site for anything, it is under 400 KB with its pictures, and on a slow phone line the first screen is drawn in under a second. (TC-WB2b, TC-WB2c, TC-WB2n, TC-WB2o)
-- On a phone, an iPad and a computer nothing runs off the side, every word is readable and every link is large enough to tap; Privacy, Terms, Support and Delete account answer. (TC-WB2f, TC-WB2h, TC-WB2i, TC-WB2l)
+- On a phone, an iPad and a computer nothing runs off the side, every word is readable and every link is large enough to tap; Privacy, Terms, Support and Delete account answer. (TC-WB2f, TC-WB2h, TC-WB2i, TC-WB2l, TC-WB2r)
 - The name is the one of app-settings.json. (TC-WB2g)
 - The two store buttons are out of sight until they have an address. (TC-WB2j)
 - Nothing in the app links to it, and it asks not to be listed. (TC-WB2a)
@@ -4671,6 +4673,8 @@ As a player who signs in on a phone somebody else has signed out of, I get what 
 - While nobody is signed in the phone looks and sounds as before; when he signs in again his settings are back, his hint choices too. (TC-AC20c, TC-AC20m, TC-AC20o)
 - What I chose and used before I made my account goes into it, as before. (TC-AC20n)
 - What a cleared phone keeps is one list, and each thing in it is either the phone's own or a player's. (TC-AC20a)
+- When he signs out with "Remove my data", the app starts again from nothing, every time: also when the browser is taking a step back at that moment, or the page comes slowly. So nothing of his is left in memory for my new account, and what I change is kept. (TC-AC20p, TC-AC20q, TC-AC20r, TC-AC20s)
+- Every other way to clear the phone does it in the same way: my sign-in over his data, a finished deletion, "Remove it from this device", the other open tab, and the reset on the error screen. (TC-AC20t)
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
@@ -4840,9 +4844,9 @@ As the owner, I can put the app on Google Play when I am ready, without anyone b
 - The page is written for what I answered on 23 Dec 2026: a company's account, the United States first, the whole name under the icon. The test with 12 people for 14 days is no step of mine; it is named once, as what a personal account would need. (TC-WB5e)
 - The app I use does not change and does not get larger. (TC-WB5c)
 
-### US-R432 Nobody I played against is named in the public repository
+### US-R432 Nobody I played against is named in the repository
 *Added in batch 18 (#557, builder seat B19), jobs/names-of-other-players-leave-the-repository-2026-12-24. QA52: my answer A to question 315, 24 Dec 2026.*
-As the owner, I keep my games in a public repository and nobody I played against finds himself in it.
+As the owner, I keep my games in the repository and nobody I played against finds himself in it.
 - Every other player has an invented name, the same one in every file: the games the tests read, the tables, the reports and the logs of old runs. The moves, results and ratings are the real ones. (TC-QA52a, TC-QA52d)
 - A new game that comes in with another name in its header is refused, and the test that refuses it does not write the name out. (TC-QA52b, TC-QA52c, TC-QA52e, TC-QA52f, TC-QA52g)
 - The history of the repository still holds the old files, because nothing in it is rewritten. Whether the code becomes private is my other answer to the same question.
