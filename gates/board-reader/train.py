@@ -16,10 +16,11 @@
 # pictures of the sets kept for that (--dev), made once from a seed.
 # THE NETWORK (ARCH below): four layers of windows with batch norm (5x5 stepping by two, 3x3 stepping by two, 3x3, a 2x2 max, 3x3)
 # and one layer that gives the 13 answers; 110,365 weights.
-# THE SUMS: numpy, or the same in C (fast.c, compiled into <work>/train at the start where there is a gcc): the wide network takes 59 ms of processor for a step
-# of 128 squares instead of 160, and a picture is made in 44 ms instead of 71 (24 Dec 2026, this container).
-# --arch wide is the same network with more answers a layer (WIDE, 170,000 weights). --from starts from a trained state; where the new
-# network is wider the old one is laid into it so that it answers as before on its first step, and the added part starts by lot.
+# THE SUMS: numpy, or the same in C (fast.c, compiled into <work>/train at the start where there is a gcc). A step of 128 squares takes the wide network 160 ms of
+# processor in numpy, 59 in C, and 30 with the processor's unit for matrices where there is one (the deep network 62); a picture is made in 44 ms instead of 71.
+# --arch wide is the same network with more answers a layer (WIDE, 170,000 weights); --arch deep has a fifth layer of windows at the finer grid and more answers still
+# (DEEP, 272,000 weights, 13.8 million products a square). --from starts from a trained state; where the new network is wider or has that layer more, the old one is
+# laid into it so that it answers as before on its first step, and the added part starts by lot.
 # While it learns, a quarter of what the last layer reads is left out by lot at every step, so that no answer hangs on one detail of a piece.
 # WHAT IS MEASURED AND KEPT is the slow mean of the weights (each step moves it a thousandth of the way), which reads new pictures better
 # than the weights of any one step.
@@ -31,6 +32,7 @@ import make
 # conv: (answers out, the side of its window, its step); the edges are padded with zeros by half a window. Each is followed by batch norm and ReLU.
 ARCH = [('conv', 16, 5, 2), ('conv', 32, 3, 2), ('conv', 64, 3, 1), ('pool',), ('conv', 96, 3, 1), ('dense', 13)]
 WIDE = [('conv', 16, 5, 2), ('conv', 40, 3, 2), ('conv', 80, 3, 1), ('pool',), ('conv', 128, 3, 1), ('dense', 13)]
+DEEP = [('conv', 24, 5, 2), ('conv', 32, 3, 1), ('conv', 64, 3, 2), ('conv', 96, 3, 1), ('pool',), ('conv', 160, 3, 1), ('dense', 13)]
 DROP = 0.25
 EPS = 1e-5
 
@@ -222,28 +224,44 @@ def gradcheck():
     return 0 if worst < 1e-5 else 1
 
 def samecheck():
-    """The C sums against the numpy ones, on the same weights and the same random squares: forward learning, forward reading, every slope."""
+    """The C sums against the numpy ones, on the same weights and the same random squares: forward learning, forward reading, every slope; and make.py's two steps. Then
+    each kind of layer by itself with the processor's matrix unit against without: its numbers are half as long, so a hundredth is asked of it. (A whole network
+    says less there: among random squares a half-long number now and then turns a 2x2 max to the other point, and everything below goes another way.)"""
     global FAST
     if not fast(tempfile.mkdtemp()): print('samecheck: no compiler here, numpy does it all'); return 0
-    lib = FAST; worst = {}
+    lib = FAST; bad = 0; worst = {}; lib.amx(0)
     for arch, n in ((ARCH, 7), (WIDE, 128), ([('conv', 24, 3, 1), ('pool',), ('conv', 40, 5, 2), ('conv', 100, 3, 1), ('dense', 13)], 5)):
         rng = np.random.default_rng(3); x = rng.random((n, make.CROP, make.CROP, 1)).astype(np.float32) - 0.5; y = rng.integers(0, 13, n); got = []
         for FAST in (None, lib):
             net = Net(arch, seed=4); s = net.forward(x, train=True, drop=np.random.default_rng(8)); _, d, _ = loss_and_slope(s, y); G = net.backward(d)
             got.append(dict({'G_' + k: v for k, v in G.items()}, **{'S_' + k: v for k, v in net.S.items()}, learning=s, reading=net.forward(x)))
         for k in got[0]:
-            a, b = got[0][k], got[1][k]; e = float(np.abs(a - b).max() / (np.abs(a).max() + 1e-12)); worst[k] = max(worst.get(k, 0), e)
+            a, b = got[0][k], got[1][k]; worst[k] = max(worst.get(k, 0), float(np.abs(a - b).max() / (np.abs(a).max() + 1e-12)))
     g = np.random.default_rng(5).random((700, 900)).astype(np.float32) * 255; q = np.array([[90, 60], [700, 100], [760, 660], [40, 600]], float); ring = np.zeros((make.M, make.M), np.float32); ring[20:70, 25:75] = 1; ring[30:60, 35:65] = 0; two = []
     for make.FAST in (None, lib): two.append((make.rectify(g, q), make._inside(ring)))
     for j, k in enumerate(('straightened', 'inside')): worst[k] = float(np.abs(two[0][j] - two[1][j]).max() / 255 ** (1 - j))
-    k = max(worst, key=worst.get); ok = worst[k] < 2e-3
+    k = max(worst, key=worst.get); ok = worst[k] < 2e-3; bad += not ok
     print('samecheck: the largest difference is %.1e of the largest number (%s): %s' % (worst[k], k, 'OK' if ok else 'WRONG'))
-    if not ok: print({k: '%.1e' % v for k, v in sorted(worst.items(), key=lambda t: -t[1])[:12]})
-    return 0 if ok else 1
+    if not lib.amx(1): print('samecheck: no matrix unit here'); return 1 if bad else 0
+    rng = np.random.default_rng(1); w8 = {}; n_ = ctypes.c_long; eps = ctypes.c_float(EPS)
+    for N, H, C, co, k, st in ((128, 40, 1, 16, 5, 2), (128, 20, 24, 64, 3, 2), (128, 10, 40, 80, 3, 1), (7, 20, 24, 32, 3, 1), (5, 10, 64, 96, 3, 1), (33, 5, 96, 160, 3, 1)):
+        Cs = 1 if C == 1 else up16(C); Ho = (H + 2 * (k // 2) - k) // st + 1; x = np.zeros((N, H, H, Cs), np.float32); x[..., :C] = np.maximum(rng.standard_normal((N, H, H, C)), 0); shape = (N, Ho, Ho, up16(co))
+        w = (rng.standard_normal((k * k * C, co)) * math.sqrt(2 / (k * k * C))).astype(np.float32); g = np.ones(co, np.float32); b = np.zeros(co, np.float32); d0 = np.zeros(shape, np.float32); d0[..., :co] = rng.standard_normal(shape[:3] + (co,)) / N; got = []
+        for unit in (0, 1):
+            lib.amx(unit); yh, o, mu, var = np.zeros(shape, np.float32), np.zeros(shape, np.float32), np.zeros(co, np.float32), np.zeros(co, np.float32)
+            lib.conv_forward(*map(n_, (N, H, H, C, k, st, Ho, Ho, co)), *map(ptr, (x, w, g, b, mu, var)), eps, n_(1), ptr(yh), ptr(o))
+            if not unit: exact = (yh.copy(), o.copy(), var.copy())
+            d, gw, gg, gb, dx = d0.copy(), np.empty_like(w), np.empty(co, np.float32), np.empty(co, np.float32), np.zeros_like(x) if C > 1 else None
+            lib.conv_backward(*map(n_, (N, H, H, C, k, st, Ho, Ho, co)), *map(ptr, (x, w, g, exact[2])), eps, *map(ptr, (exact[0], exact[1], d, gw, gg, gb, dx))); got.append((yh, gw, dx))
+        for name, a, b in zip(('forward', 'weights', 'inputs'), got[0], got[1]):
+            if a is not None: w8[name] = max(w8.get(name, 0), float(np.sqrt(((a - b) ** 2).mean() / (a ** 2).mean())))
+    ok = max(w8.values()) < 0.01; bad += not ok; lib.amx(1)
+    print('samecheck, the matrix unit: %s of the numbers\' own size: %s' % (', '.join('%s %.1e' % t for t in w8.items()), 'OK' if ok else 'WRONG')); return 1 if bad else 0
 
 def speed(arch=ARCH):
     if '--numpy' not in sys.argv: fast(tempfile.mkdtemp())
     if 'wide' in sys.argv: arch = WIDE
+    if 'deep' in sys.argv: arch = DEEP
     net = Net(arch); rng = np.random.default_rng(0)
     x = rng.random((128, make.CROP, make.CROP, 1)).astype(np.float32) - 0.5; y = rng.integers(0, 13, 128)
     t = time.time(); n = 0
@@ -293,6 +311,18 @@ def widen(net, z):
             if k + str(i) in net.S: net.S[k + str(i)][:co] = z['S_' + k + str(i)]
         cin_o, cin_n = co, cn
 
+def deepen(z, squares):
+    """A trained state with one more layer of windows after its first, 3x3 stepping by one, that hands on what it is given: each answer is the point under its window's
+    middle, and its batch norm puts back the mean and the spread it takes away (read off `squares`, stored squares of the kind it will meet)."""
+    arch = [tuple(L) for L in json.loads(str(z['extra']))['arch']]; c = arch[0][1]; one = Net(arch[:1], dtype=np.float32)
+    for k in one.P: one.P[k] = z['P_' + k]
+    for k in one.S: one.S[k] = z['S_' + k]
+    h = one.forward(prep(squares)).reshape(-1, c).astype(np.float64); new = {'extra': np.array(json.dumps(dict(arch=[arch[0], ('conv', c, 3, 1)] + arch[1:])))}
+    for k in (z.files if hasattr(z, 'files') else z):
+        if k[:2] in ('P_', 'S_'): i = int(k[3:]); new[k[:3] + str(i + (i > 0))] = z[k]
+    w = np.zeros((9 * c, c), np.float32); w[4 * c + np.arange(c), np.arange(c)] = 1; v = h.var(0) + 1e-6
+    new.update({'P_w1': w, 'P_g1': np.sqrt(v + EPS).astype(np.float32), 'P_b1': h.mean(0).astype(np.float32), 'S_m1': h.mean(0).astype(np.float32), 'S_v1': v.astype(np.float32)}); return new
+
 class Shadow:
     """The slow mean of a network's weights and of its batch norm's running numbers, as a network of its own."""
     def __init__(self, net, rate=0.001):
@@ -324,7 +354,7 @@ def run(argv):
     def opt_(name, default):
         return a[a.index(name) + 1] if name in a else default
     rounds = int(opt_('--rounds', 300)); roles = opt_('--roles', 'train').split(','); devroles = opt_('--dev', 'dev').split(',')
-    name = opt_('--name', 'r1'); seed = int(opt_('--seed', 7)); lr0 = float(opt_('--lr', 0.002)); arch = {'small': ARCH, 'wide': WIDE}[opt_('--arch', 'small')]; first = opt_('--from', None)
+    name = opt_('--name', 'r1'); seed = int(opt_('--seed', 7)); lr0 = float(opt_('--lr', 0.002)); arch = {'small': ARCH, 'wide': WIDE, 'deep': DEEP}[opt_('--arch', 'small')]; first = opt_('--from', None)
     per_round = int(opt_('--pictures', 400)); steps = int(opt_('--steps', 500)); batch = 128; store_max = 220000
     out = os.path.join(work, 'train', name); os.makedirs(out, exist_ok=True); quick = fast(os.path.join(work, 'train'))
     state = os.path.join(out, 'state.npz'); prog = os.path.join(out, 'progress.jsonl'); stopf = os.path.join(out, 'STOP')
@@ -332,7 +362,10 @@ def run(argv):
     sets = make.load_sets(work, roles=roles); mk = make.Maker(sets, pos['train'])
     devsets = make.load_sets(work, roles=devroles) if devroles != ['none'] else []
     net = Net(arch=arch, seed=seed); opt = Adam(net.P); start = 0; best = 0.0
-    if first and not os.path.exists(state): widen(net, np.load(first, allow_pickle=False))
+    if first and not os.path.exists(state):
+        z = np.load(first, allow_pickle=False)
+        if len(json.loads(str(z['extra']))['arch']) < len(arch): frng = np.random.default_rng(seed + 1); z = deepen(z, np.concatenate([mk.squares(frng)[0] for _ in range(40)]))
+        widen(net, z)
     shadow = Shadow(net)
     if os.path.exists(state):
         ex = load_state(state, net, opt, shadow); start = ex['round']; best = ex.get('best', 0.0)
