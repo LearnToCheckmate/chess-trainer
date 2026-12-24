@@ -89,7 +89,7 @@ const TURN=require('../drive/strategy-turn')({gate:'587',code:'TS14',words:'last
      ['won',/Mate on g7 is threatened/,(g,T)=>ends(T).every(e=>mates(e,'g7'))],['won',/the pawns on d5, e6 and f5 stand on its color/,(g)=>light('d7')&&['d5','e6','f5'].every(s=>is(g,s,'b','p')&&light(s))]],
   15:[['say',/^White to play\./,(g)=>g.turn==='w'],['say',/Your pawns have taken so much room/,(g)=>['c4','d4','e4','f4','g4','h4'].every(s=>is(g,s,'w','p'))&&material(g)===0],
      ['say',/the black bishop on g6 has no safe square left/,(g)=>is(g,'g6','b','b')&&nowhere(E,g)],
-     ['say',/before Black opens a door for it with his h-pawn/,(g)=>['h7h6','h7h5'].every(u=>{const b=asBlack(g),h=E.makeMove(b,E.uciToMove(b,u)),c=asBlack(h),m=E.getLegal(c).find(x=>E.turnUci(x)==='g6h7');return !!m&&!E.getLegal(E.makeMove(c,m)).some(y=>sq(y.tr,y.tc)==='h7');})],
+     ['say',/before Black opens a door for it with a pawn move/,(g)=>[['h7h6','g6h7'],['h7h5','g6h7'],['f7f6','g6f7']].every(([u,v])=>{const b=asBlack(g),h=E.makeMove(b,E.uciToMove(b,u)),c=asBlack(h),m=E.getLegal(c).find(x=>E.turnUci(x)===v);return !!m&&!E.getLegal(E.makeMove(c,m)).some(y=>sq(y.tr,y.tc)===v.slice(2));})],
      ['hint',/The h-pawn can do it from h5 and the f-pawn from f5/,(g,T)=>first(T)==='f4f5 h4h5'&&['h4h5','f4f5'].every(u=>pawnHits(after(T,u),u.slice(2,4)).includes('g6'))],
      ['won',/The bishop is trapped: a pawn or your knight takes it wherever it goes/,(g,T)=>ends(T).every(e=>nowhere(E,e,'pn'))]]
   };}
