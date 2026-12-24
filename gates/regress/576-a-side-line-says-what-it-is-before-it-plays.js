@@ -27,6 +27,7 @@
 // CT_G576_GEOS=<app,side,se,ses,pad,win> narrows the sizes and CT_G576_N=<n> reads the n with the most to say at every size (a scoped run: the line of TC-LS37b that counts all 49 is not
 // credited then, and says so). CT_SHOTS=<dir> writes pictures.
 // KNOW ITS LIMIT: headless Chromium's font, not his phone's, so a card's height here is this machine's. The coach's Run onto a side line is gate 525's.
+// NO CONTROL HAS RUN YET (24 Dec 2026): its four breaks are in gates/pairs/jobs/side-lines-show-their-introduction-2026-12-23.json.
 const L=require('../lib');const D=require('../drive/lesson');const path=require('path');
 const SIZES={app:{label:'375x761+51,31',all:true,go:(name,st)=>L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'},st||{})})))},
   side:{label:'812x375 sideways',all:true,go:(name,st)=>L.launch({geo:'w812h375',realInsets:'0,21,47,47',name,store:Object.assign({ct_pool:'3'},st||{})})},
