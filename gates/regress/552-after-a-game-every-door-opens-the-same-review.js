@@ -27,7 +27,7 @@
 //  TC-PL17-k a lesson's magnifier is still Analyze and opens the free board, not a review;
 //  TC-PL17-l zero app errors in every launch.
 // CONTROL-RECORD: none yet - no control has been run in a browser.
-const L=require('../lib');const P=require('../drive/play');const K=require('../drive/kept');const E=require('../engine-extract.js');
+const L=require('../lib');const P=require('../drive/play');const K=require('../drive/kept');const R=require('../drive/review');const E=require('../engine-extract.js');
 const U=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr)+(m.promo||'');
 const play=(mv)=>{let g=E.initGame();for(const u of mv){const m=E.getLegal(g).find(x=>U(x)===u);if(!m)throw new Error('no such move: '+u);g=E.makeMove(g,m);}return g;};
 // five bad moves of his as White, and as Black; it is his move after each list
@@ -80,7 +80,7 @@ L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONL
   // ---- in the middle of a game ----
   if(on('middle'))for(const [side,mv] of [['w',BAD_W],['b',BAD_B]]){const name=side==='w'?'White':'Black',id=side==='w'?'d':'e',T='kunal761 middle: TC-PL17-',b=await start('kunal761','middle-'+side,{ct_keptgame:keptRec(mv,side)}),r={};
     try{await b.open();await K.tapRow(b);await P.ensureMovesShown(b);await b.settle(300);r.s0=await K.seen(b);await b.tapCt('play-more',500);await b.tapCt('moves-analyze',150);r.rev=await summary(b);r.ways=await ways(b);await b.shot('552-middle-'+side);
-      if(side==='b'){await b.tapCt('rev-summary-start',900);r.board=await K.seen(b);await b.tapCt('rev-back',600);}
+      if(side==='b'){await R.startReview(b);r.board=await K.seen(b);await b.tapCt('rev-back',600);}
       await b.tapCt('rev-summary-back');await b.settle(700);await P.ensureMovesShown(b);await b.settle(300);r.s1=await K.seen(b);r.rows=await rows(b);
     }catch(e){r.err=why(e);}
     const v=r.rev,bad=r.err?' ('+r.err+')':'';
