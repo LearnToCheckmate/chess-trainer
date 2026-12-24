@@ -62,9 +62,16 @@ const I={   // signed in, on a stand-in
   'the scan\'s questions':async b=>{await I['the scan\'s board'](b);await SC.next(b);},
 };
 const G471=(()=>{const s=fs.readFileSync(__dirname+'/../regress/471-the-browsers-back-goes-back-one-screen.js','utf8');const a=s.indexOf("const F1='"),z=s.indexOf('// ── what is in front ──');return new Function('R','require','return (()=>{'+s.slice(a,z).replace("require('../engine-extract')","require('../engine-extract')")+'return STORE;})()')(R,require);})();
-/* k: the sheet; under: what is in front after one Back; n: the presses until the app is left, that one included */
-const st=(set,o)=>Object.keys(set).map(k=>({k,go:set[k],...(o[k]||{})}));
-const SETS=[{id:'out',opts:{store:{ct_pool:'2',ct_demodone:'1'}},steps:st(O,{})},{id:'rev',opts:{store:G471()},steps:st(V,{})},{id:'in',opts:{pro:true,init:PEOPLE,store:{ct_pool:'2',ct_demodone:'1'}},steps:st(I,{})}];
+/* k: the sheet; up: the name it has among MARKS where that is another; under: what is in front after one Back; n: the presses until the app is left, that one included. WRITTEN FROM THE RULES (navTrail, navSheets), not copied from a run: a sheet is
+   closed first; New game is over once the game is on, so from a game it is Home; a lesson goes back by its list and Discover; a review's moves by its summary and Review. */
+const U=(under,n)=>({under,n});const HOME=U('Home',2),NEW=U('New game',3),GAME=U('the game',3),LESSON=U('the lesson',5),REV=U('Review',3),MOVES=U('the moves',5);
+const WANT={'the menu':HOME,'Look and feel':HOME,'Style':HOME,'the account':HOME,'feedback':HOME,'the plan':HOME,'the opponents':NEW,'the question to sign in':NEW,
+  'the game\'s More':GAME,'the menu over a game':{...GAME,up:'the menu'},'the moves sheet':GAME,'the promotion box':GAME,'a note on a move':GAME,'the saved coach games':GAME,'the first card':LESSON,'its More sheet':LESSON,'the list of lessons':LESSON,
+  'the list of motifs':U('Tactics',4),'Go to a puzzle':U('a puzzle',4),'the achievements':U('Puzzles',3),
+  'the accounts':REV,'the brilliant moves':REV,'the depths':REV,'the drill\'s list':U('the drill',4),'the review\'s More':MOVES,'the depths over More':{...U('the review\'s More',6),up:'the depths'},'the picture to share':MOVES,'the analysis board':MOVES,'the grade sheet':MOVES,'the why sheet':MOVES,
+  'Friends':NEW,'Play nearby':NEW,'Tournaments':NEW,'a tournament':U('Tournaments',4),'the scan\'s board':NEW,'the scan\'s questions':U('the scan\'s board',4)};
+const st=(set)=>Object.keys(set).map(k=>({k,go:set[k],...(WANT[k]||{})}));
+const SETS=[{id:'out',opts:{store:{ct_pool:'2',ct_demodone:'1'}},steps:st(O)},{id:'rev',opts:{store:G471()},steps:st(V)},{id:'in',opts:{pro:true,init:PEOPLE,store:{ct_pool:'2',ct_demodone:'1'}},steps:st(I)}];
 async function start(set,name){const {init,...o}=set.opts;const b=await L.launch({geo:'w360h672',dev:false,name:name+'-'+set.id,...o});if(init)await b.ctx.addInitScript(init);await b.open();return b;}
 const PAGE={'the moves sheet':[360,512]};   // the moves are a sheet only where the board leaves them no room of their own
 async function walk(b,x){const [w,h]=PAGE[x.k]||[360,672];await b.page.setViewportSize({width:w,height:h});await b.open();await b.settle(300);await x.go(b);const up=await front(b);const chain=[];for(let i=0;i<8;i++){const f=await back(b);chain.push(f);if(f===OUT)break;}return {up,chain};}

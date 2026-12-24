@@ -68,7 +68,7 @@ async function fold(){const b=await L.launch({geo:'w344h802',dev:false,name:'g51
 // ── B: Back, from every sheet and screen
 async function back(){for(const set of BK.SETS){const ks=set.steps.filter(x=>!ONLY||ONLY.test(x.k));if(!ks.length)continue;const b=await BK.start(set,'g515-back');
   for(const x of ks){const Q='Back from '+x.k+': ';let r=null,why='';try{r=await BK.walk(b,x);}catch(e){why=String(e&&e.message||e).split('\n')[0].slice(0,200);}
-    L.say(!!r&&r.up===x.k,Q+T+'f DENOMINATOR it is in front ('+(r?r.up:'not reached')+')',why||undefined);if(!r)continue;
+    L.say(!!r&&r.up===(x.up||x.k),Q+T+'f DENOMINATOR it is in front ('+(r?r.up:'not reached')+')',why||undefined);if(!r)continue;
     L.say(r.chain[0]===x.under,Q+T+'g one Back closes it: '+r.chain[0]+' is in front',{want:x.under,chain:r.chain});
     L.say(r.chain[r.chain.length-1]==='out of the app'&&r.chain[r.chain.length-2]==='Home'&&r.chain.length===x.n,Q+T+'h then one screen a press, Home, and out of the app ('+r.chain.join(', ')+')',{want:x.n,chain:r.chain});
     L.say(b.errs.length===0,Q+T+'m zero app errors',b.errs.slice(0,3));b.errs.length=0;}
