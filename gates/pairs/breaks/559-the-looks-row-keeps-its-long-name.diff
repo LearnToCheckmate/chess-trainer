@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -22347,3 +22347,3 @@
+           <button onClick={()=>setBoardDepth(d=>!d)} style={{...(look2?{gridColumn:2}:null),display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:'4px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',marginTop:_lkS?2:6}}>
+-            <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>{(_lkS||(look2&&vp.w<620))?'Raised squares':'Raised squares & texture' /* batch 18 HM21: at 320x568 the row had 2 points too few for the whole name, and at 568x320 it took a second line */}</span>
++            <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>{'Raised squares & texture' /* batch 18 HM21: at 320x568 the row had 2 points too few for the whole name, and at 568x320 it took a second line */}</span>
+             <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:boardDepth?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:boardDepth?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:`1px solid ${boardDepth?'rgba(var(--acr),.45)':'rgba(255,255,255,.15)'}`}}>{boardDepth?'ON':'OFF'}</span>

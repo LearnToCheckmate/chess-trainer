@@ -8918,7 +8918,7 @@ const RANGE_CSS=(()=>{const knob='width:var(--rg);height:var(--rg);border:0;bord
 function StrengthRange({value,onChange,z=1}){const f=Math.max(0,Math.min(1,(value-ELO_MIN)/(ELO_MAX-ELO_MIN)));const g=44/z,r=g*0.265,o=g/2-r;   /* g the handle's box, r the drawn handle's radius, o how far the box stands past the line's ends so that the drawn handle ends where the line does */
   return(<div style={{position:'relative',width:'100%',height:20}}><style>{RANGE_CSS}</style>
     <span aria-hidden="true" style={{position:'absolute',left:0,right:0,top:7,height:6,borderRadius:3,background:'linear-gradient(to right,var(--ac) calc('+(100*f).toFixed(2)+'% + '+(r-2*r*f).toFixed(2)+'px),rgba(255,255,255,.24) 0)'}}/>
-    <input className="ct-range" type="range" min={ELO_MIN} max={ELO_MAX} step={25} value={value} onChange={e=>onChange(+e.target.value)} style={{'--rg':g+'px',position:'absolute',left:-o,top:10-g/2,width:'calc(100% + '+(2*o)+'px)',height:g,margin:0,cursor:'pointer'}}/>
+    <input className="ct-range" type="range" aria-label="Strength" min={ELO_MIN} max={ELO_MAX} step={25} value={value} onChange={e=>onChange(+e.target.value)} style={{'--rg':g+'px',position:'absolute',left:-o,top:10-g/2,width:'calc(100% + '+(2*o)+'px)',height:g,margin:0,cursor:'pointer'}}/>
   </div>);}
 function TopBtn({ct,onClick,label,children,style}){return <button data-ct={ct} onClick={onClick} aria-label={label} title={label} style={{...TOP_BTN,...style}}>{children}</button>;}
 function TopBack({ct,onClick,label}){return <TopBtn ct={ct} onClick={onClick} label={label||'Back'}><ChevIcon size={20} dir="left"/></TopBtn>;}

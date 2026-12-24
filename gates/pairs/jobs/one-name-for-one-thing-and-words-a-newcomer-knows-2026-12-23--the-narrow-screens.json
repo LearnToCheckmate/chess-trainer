@@ -1,0 +1,46 @@
+{
+ "job": "one-name-for-one-thing-and-words-a-newcomer-knows-2026-12-23--the-narrow-screens",
+ "about": "batch 18 #557 B8, HM21: two of the new words had too little room on the narrowest screens (the orchestrator's run of gate 559, 24 Dec 2026): Raised squares & texture in Look and feel, cut by 2 at 320x568 and on two lines at 568x320, says Raised squares there; Practice mistakes over the drill, cut by 26 at 568x320, takes the size that fits, as a trouble spot's name does.",
+ "gate": "gates/regress/559-one-name-for-one-thing-and-words-a-newcomer-knows.js",
+ "checks": [
+  "TC-HM21e"
+ ],
+ "build": "auto",
+ "env": {
+  "CT_G559_BLOCKS": "menu,side"
+ },
+ "situations": [
+  {
+   "name": "320x568",
+   "match": "^320x568, Look and feel: "
+  },
+  {
+   "name": "568x320",
+   "match": "^568x320 sideways, Look and feel: "
+  },
+  {
+   "name": "568x320-the-drill",
+   "match": "^568x320 sideways, the mistakes drill: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-looks-row-keeps-its-long-name",
+   "patch": "breaks/559-the-looks-row-keeps-its-long-name.diff",
+   "why": "the row says Raised squares & texture at every width again: cut by 2 at 320x568, two lines at 568x320",
+   "mustFailIn": [
+    "320x568",
+    "568x320"
+   ]
+  },
+  {
+   "name": "the-drills-title-is-cut-sideways",
+   "patch": "breaks/559-the-drills-title-is-cut-sideways.diff",
+   "why": "the title is drawn at 18 whatever its room: Practice mistakes is cut by 26 at 568x320",
+   "mustFailIn": [
+    "568x320-the-drill"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
