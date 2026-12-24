@@ -1,8 +1,8 @@
 'use strict';
 // gates/regress/543-each-tactic-has-a-practice-set-of-ten.js - EACH OF THE 13 TACTICS OPENS TEN MORE OF ITS KIND, AND EVERY ONE OF THE 130 SHOWS ITS TACTIC ON THE BOARD. TC-TS11a..z.
 //
-// WHY [batch 18 #557 B14, TS11; jobs/each-tactic-has-a-practice-set-of-ten-2026-12-23; his answer A on question 276, Wed 23 Dec 2026: "yes, a button opens ten more of the same kind",
-// with its picture; US-R357]: when the example of a tactic is solved, a button 44 points tall opens ten more of the same kind ("Practice 10 forks"). The set runs on the Puzzles
+// WHY [batch 18 #557 B14, TS11; jobs/each-tactic-has-a-practice-set-of-ten-2026-12-23; he chose A on question 276, Wed 23 Dec 2026, whose words are "Yes: after the example, a button
+// opens ten more of the same kind", with its picture; US-R357]: when the example of a tactic is solved, a button 44 points tall opens ten more of the same kind ("Practice 10 forks"). The set runs on the Puzzles
 // screen's own board, card and rows: the title names the tactic, the count box says "Fork 3 of 10" with "2 solved" under it, easiest first. The button stands under the count row where
 // the screen has the room, and is the last line of the white bubble where it has not; the board keeps its place and its size everywhere. Leaving and coming back opens the first one
 // not solved; a finished set says so and offers the next tactic whose set is not done. The same puzzle shows solved in Puzzles too, and a solve counts once a day (PZ17).
@@ -17,7 +17,10 @@
 //  Blocks 'look', 'place', 'done', 'all' (the bundle under test, CT_APP, in a browser): the button, the set, the board's box, coming back, the finished set, a solve counted once.
 //    Everything is found by what it is: a button by its name, the title, the count and its line by their words, the board as the widest grid of eight columns.
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; nothing asserted on a screen depends on an engine's answer.
-// SIZES: his phone (kunal761, 375x761 with his insets), 375x667, 320x568 (se) and sideways (812x375 with the insets 0,21,47,47 a notched iPhone reports); block 'all' on his phone.
+// SIZES: his phone (kunal761, 375x761 with his insets), 375x667, 320x568 (se) and sideways (812x375 with the insets 0,21,47,47 a notched iPhone reports): the four the job names. On
+//   all four the screen has no room under the count row (his phone has 19 points where the button and the 6 over it need 50), so the button is the bubble's last line there. So the
+//   other two places the app can put it are driven too, or no size would show them: a taller phone (390x844), where it stands under the count row as his picture draws it, and an
+//   upright iPad (820x1180), where it stands under the page's own buttons. Block 'place' on his phone and 320x568; blocks 'done' and 'all' on his phone.
 //
 //  TC-TS11a DENOMINATOR 13 tactics in the app's order, 13 sets of ten, 13 plural names, and the pack was read.
 //  TC-TS11b no puzzle is in two sets; every id is a puzzle of the library or a position of our own; every position of our own is in exactly one set.
@@ -33,9 +36,9 @@
 //  TC-TS11j [engine] each reply in the line is the engine's best defence or within 0.6 of it.
 //  TC-TS11k [engine] the line ends won: mate, or 3 pawns or more ahead for him after his last move.
 //  The screen lines (TC-TS11l..z) are listed over their blocks below.
-// CT_G543_BLOCKS=sets,engine,look,place,done,all and CT_G543_GEOS=kunal761,w375h667,se,side narrow a run (a subset is never the whole gate). CT_G543_SHOTS=<dir> writes pictures.
+// CT_G543_BLOCKS=sets,engine,look,place,done,all and CT_G543_GEOS=kunal761,w375h667,se,tall,tablet,side narrow a run (a subset is never the whole gate). CT_G543_SHOTS=<dir> writes pictures.
 const L=require('../lib');const E=require('../engine-extract');const T=require('../tactic-rules');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
-const {READ,same,byName,pt,tapName,tapClose,shots,launch,until}=require('../drive/bubble');
+const {READ,same,byName,pt,tapName,tapClose,shots,launch,until,bubble}=require('../drive/bubble');
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process');
 const ROOT=path.join(__dirname,'..','..');
 const ONLYB=(process.env.CT_G543_BLOCKS||'').split(',').filter(Boolean),ONLYG=(process.env.CT_G543_GEOS||'').split(',').filter(Boolean);const on=(k)=>!ONLYB.length||ONLYB.includes(k);
@@ -116,12 +119,15 @@ const engine=async()=>{const own=OWN.map((o,i)=>ownPz(o,i));const his=[],rep=[],
 //  Block 'look', at each size: the example of motif 1, its solve, the button, the set it opens.
 //   TC-TS11l PRECONDITION Tactics is up on the Fork example with its board, and before the solve no button offers a practice set.
 //   TC-TS11m after the solve a button named "Practice 10 forks" is there: 44 tall, 44 or more wide, whole on the screen, under its own centre - under the count row where the screen
-//            has the room, the last line of the white bubble where it has not (then a finger's scroll of the bubble's text brings it up, and the line says so).
+//            has the room, the last line of the white bubble where it has not (then a finger's scroll of the bubble's text brings it up, and the line says so). WHICH OF THE TWO
+//            IS PINNED PER SIZE and the room is measured and printed: the screen's foot less its bottom inset, less the count row's foot. With 64 or more it must be under the
+//            row, with less than 50 it cannot be; the taller phone and the iPad are the sizes that must show it outside the bubble.
 //   TC-TS11n it moves nothing: the board is where the fresh example had it, the page does not scroll, and every control the fresh example had is where it was.
 //   TC-TS11o the bubble that says the move was right keeps the white bubble's lines with the button in it (gates/drive/bubble.js: white, whole, never the board, its tail at the move).
 //   TC-TS11p a tap opens the set on the Puzzles screen: the title names the tactic ("Forks"), the count box is named "Fork 1 of 10" with "0 solved" under it, Back is named
 //            "Back to Tactics", Previous is switched off and Next is live.
-//   TC-TS11q THE BOARD'S BOX IS ONE: the example fresh, the example solved with the button showing, and the set - the same rectangle (within half a point).
+//   TC-TS11q THE BOARD'S BOX IS ONE: the example fresh, the example solved with the button showing, and the set - the same rectangle (within half a point). On the iPad the
+//            example fresh and solved are held to one box and the set's box is printed as a note: the job asks the one box of his phone, 375x667, 320x568 and sideways.
 //  Block 'place' (his phone and 320x568): a solve in the set, and leaving it.
 //   TC-TS11r the first of the set, solved: the line under the count says "1 solved", the puzzle is in his solved puzzles (the one store Puzzles reads), and Next goes to "Fork 2 of 10".
 //   TC-TS11s Back goes to Tactics on the same tactic, its example as he left it (solved, the button there); the button opens the set again at the first one not solved.
@@ -136,7 +142,9 @@ const engine=async()=>{const own=OWN.map((o,i)=>ownPz(o,i));const his=[],rep=[],
 //   TC-TS11y with all 13 examples ticked, each of the 13 has its button, named with its own plural, and it opens a set titled and counted with its own name, "<Tactic> 1 of 10".
 //  TC-TS11z zero app errors in every block.
 const INS='0,21,47,47';
-const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'w375h667',geo:'w375h667'},{k:'se',geo:'se'},{k:'side',geo:'w812h375',ins:INS,side:true}];
+const ALLG=[{k:'kunal761',geo:'kunal761'},{k:'w375h667',geo:'w375h667'},{k:'se',geo:'se'},{k:'tall',geo:'390',row:true},{k:'tablet',geo:'w820h1180',row:true,wide:true},{k:'side',geo:'w812h375',ins:INS,side:true}];
+/* the bottom inset of a size: the second number of its insets (the real ones a run passes, else the ones its name carries) */
+const footIn=(G)=>{const x=G.ins||(L.GEOS[G.geo]&&L.GEOS[G.geo].safe)||'';const v=+String(x).split(',')[1];return v>0?v:0;};
 const TASK1='^White to play\\. One knight move hits two things at once\\.$';
 const esc=(x)=>String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const cap=(x)=>x.charAt(0).toUpperCase()+x.slice(1);
@@ -162,7 +170,7 @@ const VIEW=(a)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;c
   const root=document.getElementById('root');const off=e=>!!e&&(!!e.disabled||e.getAttribute('aria-disabled')==='true');const one=(re)=>by(re)[0]||null;
   return {vw:innerWidth,vh:innerHeight,board:R(g),root:root?[root.scrollHeight,root.clientHeight]:null,title,count:count?{n:nm(count),words:norm(count.textContent),hit:hit(count)}:null,line:line?{t:own(line),hit:hit(line),...R(line)}:null,
     back:(one(/^Back( to [A-Z][a-z]+)?$/)?nm(one(/^Back( to [A-Z][a-z]+)?$/)):null),prev:one(/^Previous puzzle$/)?{off:off(one(/^Previous puzzle$/))}:null,next:one(/^Next puzzle$/)?{off:off(one(/^Next puzzle$/))}:null,
-    pb,anyPractice:by(/^Practice \d+ /).map(nm),say:dl?norm(dl.textContent):null,store:st,motif:(one(/^Motif \d+ of \d+/)?nm(one(/^Motif \d+ of \d+/)):null)};};
+    pb,anyPractice:by(/^Practice \d+ /).map(nm),say:dl?norm(dl.textContent):null,store:st,motif:(one(/^Motif \d+ of \d+/)?nm(one(/^Motif \d+ of \d+/)):null),motifBox:R(one(/^Motif \d+ of \d+/))};};
 const view=(b,btn)=>b.page.evaluate(VIEW,{btn:btn||null});
 /* tap a control by its name where it stands now (the reading has scrolled it up where it had to) */
 const tapPb=async(b,v,ms)=>{if(!v||!v.pb)return false;await b.page.mouse.click(v.pb.cx,v.pb.cy);await b.page.waitForTimeout(ms==null?900:ms);return true;};
@@ -182,13 +190,17 @@ const look=async(G)=>{const P=G.k+': ';const b=await launch(G,'g543-look-'+G.k);
   const v0=r.v0,vs=r.vs,vp=r.vp,m0=r.m0,ms=r.ms;
   L.say(!err&&!!v0&&!!v0.board&&!!m0&&m0.n64===64&&/^Motif 1 of 13/.test(v0.motif||'')&&!v0.pb&&v0.anyPractice.length===0,P+'TC-TS11l PRECONDITION Tactics is up on the Fork example ('+(v0&&v0.motif)+') with its board ('+pt(v0&&v0.board)+'), and before the solve no button offers a practice set ('+(v0?v0.anyPractice.length:'?')+')'+(err?' ('+err+')':''),v0&&{motif:v0.motif,any:v0.anyPractice});
   const pb=vs&&vs.pb;
-  L.say(!!pb&&pb.n==='Practice 10 forks'&&/^Practice 10 forks/.test(pb.words)&&pb.h>=43.5&&pb.w>=44&&pb.whole&&pb.hit&&!pb.overBoard&&(G.side?true:(pb.inBubble||pb.t>=vs.board.b-0.5)),P+'TC-TS11m after the solve the button "Practice 10 forks" is there - '+(pb?(pb.w+'x'+pb.h+' at '+pb.l+','+pb.t+', '+(pb.inBubble?('the last line of the white bubble'+(pb.moved?', brought up by scrolling its text':'')):'under the count row')+(pb.whole?', whole':', NOT WHOLE')+(pb.hit?', under its own centre':', NOT under its own centre')+(pb.overBoard?', OVER THE BOARD':'')):'NOT THERE ('+(vs?vs.anyPractice.join(', '):'not read')+')'),pb);
+  /* WHERE IT STANDS, pinned per size, and the room that decides it measured: the screen's foot less its bottom inset, less the count row's foot (upright phones) */
+  const room=(v0&&v0.motifBox&&!G.side&&!G.wide)?Math.round((v0.vh-footIn(G)-v0.motifBox.b)*10)/10:null;const where=pb?(pb.inBubble?'bubble':'row'):null,want=G.row?'row':'bubble';
+  const placed=!!pb&&where===want&&(where==='bubble'||G.wide||(!!vs.motifBox&&pb.t>=vs.motifBox.b-0.5))&&(room===null||(where==='row'?room>=50:room<64));
+  L.say(!!pb&&pb.n==='Practice 10 forks'&&/^Practice 10 forks/.test(pb.words)&&pb.h>=43.5&&pb.w>=44&&pb.whole&&pb.hit&&!pb.overBoard&&placed,P+'TC-TS11m after the solve the button "Practice 10 forks" is there - '+(pb?(pb.w+'x'+pb.h+' at '+pb.l+','+pb.t+', '+(pb.inBubble?('the last line of the white bubble'+(pb.moved?', brought up by scrolling its text':'')):(G.wide?'outside the bubble, under the page\'s own buttons':'under the count row (its foot '+(vs.motifBox&&vs.motifBox.b)+')'))+(where===want?'':' WHERE THIS SIZE WANTS IT '+(want==='row'?'OUTSIDE THE BUBBLE':'AS THE BUBBLE\'S LAST LINE'))+(room===null?'':'; the room under the count row is '+room+' (the button and the 6 over it need 50)'+((where==='row'?room>=50:room<64)?'':' AND THAT DOES NOT FIT WHERE IT STANDS'))+(pb.whole?', whole':', NOT WHOLE')+(pb.hit?', under its own centre':', NOT under its own centre')+(pb.overBoard?', OVER THE BOARD':'')):'NOT THERE ('+(vs?vs.anyPractice.join(', '):'not read')+')'),{pb,room,where,want});
   {const keep=(m0?m0.btns:[]).filter(x=>x.n&&!/^Practice /.test(x.n));const moved=keep.filter(x=>{const y=(ms?ms.btns:[]).find(z=>z.n===x.n);return !y||!same(x,y);});
     L.say(!!vs&&!!v0&&same(vs.board,v0.board)&&!!vs.root&&vs.root[0]<=vs.root[1]&&keep.length>=6&&moved.length===0,P+'TC-TS11n it moves nothing: the board '+pt(vs&&vs.board)+' is where the fresh example had it ('+pt(v0&&v0.board)+'), the page does not scroll ('+(vs&&vs.root?vs.root.join(' of '):'?')+'), and each of the '+keep.length+' controls of the fresh example is where it was ('+moved.length+' moved'+(moved.length?': '+moved.map(x=>x.n).join(', '):'')+')',{moved:moved.map(x=>x.n)});}
   if(ms&&ms.bub&&m0)bubble(P,'the answer, with the button '+(pb&&pb.inBubble?'as its last line':'under the count row'),ms,m0,r.d7,Object.assign({},G,{need:[/^Back$/,/^Menu and settings$/,/^Hint$/,/^Show answer$/,/^Flip$/]}),pb&&pb.inBubble?/^✓ Nxd7\+, correct! Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\. ?Practice 10 forks›$/:/^✓ Nxd7\+, correct! Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\.$/,'TC-TS11o-');
   else L.say(false,P+'TC-TS11o the bubble that says the move was right is up with the button showing ('+(ms&&ms.bub?'read':'NO BUBBLE')+')',null);
   L.say(!!vp&&vp.title.includes('Forks')&&!!vp.count&&vp.count.n==='Fork 1 of 10'&&!!vp.line&&vp.line.t==='0 solved'&&vp.line.hit&&vp.back==='Back to Tactics'&&!!vp.prev&&vp.prev.off&&!!vp.next&&!vp.next.off,P+'TC-TS11p a tap opens the set on the Puzzles screen: title '+JSON.stringify(vp&&vp.title)+', the count box named "'+(vp&&vp.count&&vp.count.n)+'" (its words "'+(vp&&vp.count&&vp.count.words)+'"), under it "'+(vp&&vp.line&&vp.line.t)+'"'+(vp&&vp.line&&!vp.line.hit?' NOT under its own centre':'')+', Back named "'+(vp&&vp.back)+'", Previous '+(vp&&vp.prev?(vp.prev.off?'off':'LIVE'):'missing')+', Next '+(vp&&vp.next?(vp.next.off?'OFF':'live'):'missing'),vp&&{title:vp.title,count:vp.count,line:vp.line,back:vp.back});
-  L.say(!!v0&&!!vs&&!!vp&&same(v0.board,vs.board)&&same(v0.board,vp.board)&&!!vp.root&&vp.root[0]<=vp.root[1],P+'TC-TS11q the board\'s box is one: the example '+pt(v0&&v0.board)+', solved with the button showing '+pt(vs&&vs.board)+', the set '+pt(vp&&vp.board)+', and the set\'s page does not scroll ('+(vp&&vp.root?vp.root.join(' of '):'?')+')',{example:v0&&v0.board,solved:vs&&vs.board,set:vp&&vp.board});
+  L.say(!!v0&&!!vs&&!!vp&&same(v0.board,vs.board)&&(G.wide||same(v0.board,vp.board))&&!!vp.root&&vp.root[0]<=vp.root[1],P+'TC-TS11q the board\'s box is one: the example '+pt(v0&&v0.board)+', solved with the button showing '+pt(vs&&vs.board)+(G.wide?'':', the set '+pt(vp&&vp.board))+', and the set\'s page does not scroll ('+(vp&&vp.root?vp.root.join(' of '):'?')+')',{example:v0&&v0.board,solved:vs&&vs.board,set:vp&&vp.board});
+  if(G.wide)L.note(P+'the set\'s board on this size is '+pt(vp&&vp.board)+' against the example\'s '+pt(v0&&v0.board)+' (NOT ASKED HERE: the job names his phone, 375x667, 320x568 and sideways for the one box)');
   errs(b,P);await b.close();};
 
 const place=async(G)=>{const P=G.k+' place: ';const b=await launch(G,'g543-place-'+G.k);let err=null;const r={};const BTN='^Practice 10 forks$';const p1=setPz(0,0);
