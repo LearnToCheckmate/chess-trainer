@@ -4100,10 +4100,10 @@ As a player who adds a friend, I have each friend once, and I am asked once.
 *Added in batch 18 (#557, builder seat B2), jobs/his-pasted-games-are-kept-in-the-account-2026-12-23 (AC16), from question q27 of the batch (answer A, the orchestrator, 23 Dec 2026). A game pasted into Review was only on the phone it was pasted on, and "Sign out" with "Remove my data" deleted it for good. Since RV79 the games played here are rows of the same list, so they were lost the same way.*
 As a player with an account, I find the games I pasted and the ones I played here on every phone I sign in on.
 - A game I paste on one phone, or finish there, is on the other after both have been opened, once and with the counts of its review. (TC-AC16a, TC-AC16e, TC-AC16f)
-- A game I remove is removed on both, and stays removed until I paste it again. (TC-AC16b, TC-AC16g, TC-AC16h)
+- A game I remove is removed on both, and stays removed until I paste it again; an online game's own record does not bring it back. (TC-AC16b, TC-AC16g, TC-AC16h, TC-AC16p)
 - After "Sign out" with "Remove my data" and signing in again they are back, with their reviews. (TC-AC16i)
 - My account keeps the newest 20 games I pasted and the last 30 I played here, with their reviews while there is room. Your games tells me how many older ones are on this device only, and the Sign out sheet names them before I tap. (TC-AC16c, TC-AC16j, TC-AC16l; TC-AC13c, TC-AC13d)
-- These games never push my lessons, ratings, mistakes or coach games out of my account: near its limit the reviews stay on the phone first. (TC-AC16d, TC-AC16m, TC-AC16n)
+- These games never push my lessons, ratings, mistakes or coach games out of my account: near its limit the reviews stay on the phone first, then the oldest of these games. (TC-AC16d, TC-AC16m, TC-AC16n, TC-AC16o)
 - A change of something else does not send all these games again. (TC-AC16k)
 - The privacy page says what is kept where, and the page on deleting an account that these games go with it. (TC-AC6b, TC-AC6d, TC-AC13b; gate 518)
 - NOT PROVEN HERE: the real service with two phones. To see it: paste a game on one phone, open Review on the other a few seconds later, and find it in Your games.

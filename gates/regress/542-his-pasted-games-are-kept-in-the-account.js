@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/542-his-pasted-games-are-kept-in-the-account.js - THE GAMES HE PASTED, AND THE ONES HE PLAYED HERE, ARE IN HIS ACCOUNT AND ON BOTH HIS PHONES. TC-AC16a..n.
+// gates/regress/542-his-pasted-games-are-kept-in-the-account.js - THE GAMES HE PASTED, AND THE ONES HE PLAYED HERE, ARE IN HIS ACCOUNT AND ON BOTH HIS PHONES. TC-AC16a..o (p is in gate 561).
 //
 // WHY [batch 18 #557 B2, AC16; jobs/his-pasted-games-are-kept-in-the-account-2026-12-23; question q27, the orchestrator's answer A of 23 Dec 2026; US-R356]: a game he pasted into Review was on the one phone
 // it was pasted on; his other phone never had it, and Sign out with 'Remove my data' ended it for good (AC13 made the sheet say so). Since RV79 the games he plays here are rows of the same store.
