@@ -1,0 +1,14 @@
+{
+  "about": "THE SHAPE OF A NOTE A PLAYER SENDS WITH Report a problem (batch 18, HM26 and HM27; question 327, his answer A of 24 Dec 2026). One place for four readers: chess.jsx (NOTE, what the app makes), index.html (_feedbackSend, what it writes), firestore.rules and storage.rules (what they let in) and functions/ sendNote (what it takes from a player who is signed out). Gate 627 holds the app and index.html to it, the function's own test holds the rules and the function. All of the keys are always there. id: made on the device when he presses Send, so a second try is the same note. uid: '' when he was signed out. kind: '' when he chose none; 'error' comes from the error page. ctx: the line that says where he was. fen: the position on the board, '' where there is none. ts: when he pressed Send, in ms. picture: its path in Storage, or null. reply: the address he ticked, '' when he wants no answer. THE NAME of the document and of its picture: signed in {uid}_{day}_{1 to 5} (day is UTC, 2026-12-24 or 2027-1-5), signed out out-{id} in the folder out.",
+  "v": 2,
+  "keys": ["v", "id", "uid", "kind", "note", "ctx", "fen", "ts", "build", "picture", "reply", "status"],
+  "kinds": ["", "broken", "chess", "hard", "idea", "error"],
+  "status": ["open", "done"],
+  "max": {"note": 4000, "ctx": 2000, "fen": 100, "build": 60, "reply": 254},
+  "id": "^[a-z0-9]{20}$",
+  "fen": "^[pnbrqkPNBRQK1-8]+(/[pnbrqkPNBRQK1-8]+){7} [wb] (-|[KQkq]{1,4}) (-|[a-h][36])( [0-9]{1,3} [0-9]{1,3})?$",
+  "reply": "^[A-Za-z0-9._+'-]{1,64}@[A-Za-z0-9.-]{1,180}[.][A-Za-z]{2,24}$",
+  "picture": {"bytes": 2097152, "types": {"image/png": "png", "image/svg+xml": "svg"}},
+  "perDay": 5,
+  "out": "out"
+}
