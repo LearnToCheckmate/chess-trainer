@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c08707e8..39769786 100644
+index 927ff93..4ea64d2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20046,5 +20046,5 @@ function AppMain(){
-           /* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy). batch 18 SC4: on the owner's account only (askOn);
+@@ -22133,3 +22133,3 @@ function AppMain(){
               for everybody else the row holds the move's own button alone, and where a move has none (a book move, a good one) there is no row, so no empty band is left under the text */
--          const foot=(act||askOn)?(<div style={{flex:'0 0 auto',display:'flex',gap:8,marginTop:big?8:6,...(pin?{paddingRight:10}:null)}}>
-+          const foot=true?(<div style={{flex:'0 0 auto',display:'flex',gap:8,marginTop:big?8:6,...(pin?{paddingRight:10}:null)}}>
+-          const foot=(act||askOn)?(<div style={{flex:'0 0 auto',display:'flex',gap:8,...(over?{marginLeft:'auto',minWidth:0}:{marginTop:big?8:6}),...(pin?{paddingRight:10}:null)}}>
++          const foot=true?(<div style={{flex:'0 0 auto',display:'flex',gap:8,...(over?{marginLeft:'auto',minWidth:0}:{marginTop:big?8:6}),...(pin?{paddingRight:10}:null)}}>
                {act}
-               {askOn&&<button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={btn('rgba(0,0,0,.05)','rgba(21,23,28,.35)')}><span aria-hidden="true" style={{color:BLUE,fontWeight:900}}>?</span>Ask why</button>}
