@@ -278,7 +278,7 @@ async function look(){
         L.say(!!past&&!!short&&!!back&&named(past).length===1&&Math.abs(past.start.r-(edge+6))<=1&&Math.abs(short.start.r-(edge-2))<=1&&short.off.length===0&&back.off.length===0&&back.start.r===got[2].s.start.r,
           g+' TC-SC4i the side reading\'s control: Start game put 6 past the screen\'s side is named ('+(named(past)[0]||'NOT NAMED')+', the side '+edge+'), put 2 short of it nothing is ('+(short?short.start.r+': '+(short.off.join('; ')||'none'):'-')+'), put back nothing is ('+(back?back.start.r+': '+(back.off.join('; ')||'none'):'-')+')',{past:past&&{start:past.start,off:past.off,drag:past.drag},short:short&&{start:short.start,off:short.off},back:back&&{start:back.start,off:back.off}});
       }else{
-        const clear=got.map(x=>({name:x.name,cam:x.s.camR,opp:x.s.opp,ok:!!x.s.camR&&(side?x.s.opp.b<=x.s.camR.t+0.5:(x.s.camR.b<=x.s.opp.t+0.5||x.s.camR.l>=x.s.opp.r-0.5))}));
+        const clear=got.map(x=>({name:x.name,cam:x.s.camR,opp:x.s.opp,ok:!!x.s.camR&&((side||g==='w1280h800') /* a computer too since batch 18 LY39 (B20, gate 593): the scan buttons stand under the six tiles in the left half */?x.s.opp.b<=x.s.camR.t+0.5:(x.s.camR.b<=x.s.opp.t+0.5||x.s.camR.l>=x.s.opp.r-0.5))}));
         L.say(clear.every(c=>c.ok),T+'the scan card and the six tiles stand clear of each other as before ('+clear.map(c=>c.name+': the buttons '+(c.cam&&c.cam.t+'..'+c.cam.b)+', the tiles '+c.opp.t+'..'+c.opp.b).join('; ')+')',clear);
       }
       L.say(b.errs.length===0,g+' TC-SC4g '+w.tag+' (the look): zero app errors',b.errs.slice(0,3));
