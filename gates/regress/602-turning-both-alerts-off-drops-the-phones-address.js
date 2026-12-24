@@ -25,6 +25,7 @@
 // CONTROL-RECORD: 1adf03a3 2026-12-24 total=11 red=9 scope=env:CT_G602_ONLY=bridge,worker,CT_INDEX=a149cfb2c496,CT_SW=a6f607ef5ded how=AC22 (batch 18, B2), in Node: THE TREE BEFORE (eb9a2260's index.html and sw.js): red but TC-AC22a and TC-AC22b; the tree itself 12/0 in the same run
 // CONTROL-RECORD: 1adf03a3 2026-12-24 total=12 red=5 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=a291e020d8e4 how=AC22 (batch 18, B2), in Node: break the-address-stays: TC-AC22c, d, f, h and m red; the tree itself 12/0 in the same run
 // CONTROL-RECORD: 1adf03a3 2026-12-24 total=12 red=3 scope=env:CT_G602_ONLY=bridge,worker,words,CT_INDEX=e881c4db660e how=AC22 (batch 18, B2), in Node: break a-tap-without-a-connection-is-forgotten: TC-AC22f, g and h red; the tree itself 12/0 in the same run
+// CONTROL-RECORD: e57078c7 2026-12-24 total=3 red=1 scope=env:CT_G602_ONLY=page,trial:7ec1628830e9 how=AC22 (batch 18, B2), in the no-browser tool (jsdom, logic only): break turning-off-needs-a-connection: TC-AC22j red (the switches stay on); the tree itself 3/0
 const L=require('../lib'),fs=require('fs'),path=require('path'),vm=require('vm'),B=require('../drive/bridge'),R=require('../drive/rules');
 const ROOT=path.join(__dirname,'..','..'),IDX=process.env.CT_INDEX||path.join(ROOT,'index.html'),WK=process.env.CT_SW||path.join(ROOT,'sw.js'),J=JSON.stringify;
 const ONLY=(process.env.CT_G602_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);

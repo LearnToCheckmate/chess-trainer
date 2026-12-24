@@ -149,7 +149,7 @@ const puzzles=async(G)=>{const P=G.k+' puzzles: ';const b=await LAUNCH(G,'g433-p
     const GG=Object.assign({},G,{need}),G2=Object.assign({},G,{need:need.slice(0,8)});
     bubble(P,'after a wrong move (Re7)',w,m0,e7,GG,/^✗ Re7 /);closed(P,'after a wrong move (Re7)',wc,m0);
     bubble(P,'after the first right move (Re8+)',r,m0,e8,GG,/^✓ Re8\+: good! Now finish it\.$/);
-    bubble(P,'after the solve (Rxf8#)',s,m0,f8,GG,/^🎉 Solved! Re8 checks, Rf8 is forced, and Rxf8 is mate\.$/);closed(P,'after the solve (Rxf8#)',sc,m0);
+    bubble(P,'after the solve (Rxf8#)',s,m0,f8,GG,/^🎉 Solved! Re8 checks, Rf8 is forced, and Rxf8 is mate\. ?Back-rank mate: A rook or queen mates a king trapped on its first rank behind its own pawns\.$/ /* RE-KEYED [batch 18 PZ23, B1]: under the solved line stands what the label means */);closed(P,'after the solve (Rxf8#)',sc,m0);
     L.say(!!sc&&!sc.bub&&!!s2&&!!s2.bub&&WHITE.test(s2.bub.bg)&&/^🎉 Solved! /.test(s2.bub.text)&&same(s2.board,m0.board),P+'TC-LY26m the eye opens the closed explanation again ('+(s2&&s2.bub?('"'+s2.bub.text.slice(0,40)+'" in '+s2.bub.bg):'no bubble')+'; closed before it: '+(sc&&!sc.bub)+')',s2&&s2.bub&&s2.bub.box);
     bubble(P,'after Show move on the next puzzle',v,n0,vq,G2,/^👁 Play \S+\. The two squares are lit\.$/ /* HM21: it ended ': squares highlighted.' */);closed(P,'after Show move on the next puzzle',vc,n0);}
   L.say(b.errs.length===0,P+'TC-LY26k zero app errors',b.errs.slice(0,3));await b.close();};

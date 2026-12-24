@@ -29,7 +29,7 @@
 //   TC-DR12l his opening as the lessons name it whatever the order of moves, and the names of the spots by rule.
 //   TC-DR12m with fewer than six games of anything there is no spot, nothing to read, and the number for the page to say.
 //   THE READING, spotRead and spotSlip, with an engine made up in this file:
-//   TC-DR12n where he stood after move 10 and after move 20, and each move from his third to his twentieth that cost more than 0.3 with the game not yet lost or won; every
+//   TC-DR12n where he stood after move 10 and after move 20, and each move from his second to his twentieth that cost more than 0.3 with the game not yet lost or won; every
 //            position asked for once; an engine that stops half way leaves nothing.
 //   TC-DR12o the games of a spot together (the middle one after 10 and after 20, and of the best moves he missed by 0.7 of a pawn or more in three games or more the one whose misses
 //            cost him most), and the line in words, every form of it. A move that made the game his opening is his choice, not a slip.
@@ -47,7 +47,8 @@
 // HOW TO RUN A PART: CT_G566_ONLY=node or page; CT_G566_GEOS=kunal761,se,w812h375; CT_G566_PARTS=q,r,s,t.
 // KNOW ITS LIMIT: the readings here are made up or come out of stored reviews. That a light search finds the figures a deep one does is measured in claude/agents/DR12-trouble-spots-557.md, and
 // that his own spots are the three of question 293 is read over his full games by gates/trouble-spots.js, outside the repository.
-// CONTROLS: gates/pairs/jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23.json. No control has run yet.
+// CONTROLS: gates/pairs/jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23.json and its second file, --page.json. The two newest node breaks (what counts from move 2 on, and a free man left standing) were seen red on
+// 24 Dec 2026 over a copy of chess.jsx (CT_SRC); neither file has run as a whole, and no line of the page has run.
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');
 console.log('566-your-trouble-spots-are-found-in-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ROOT=path.join(__dirname,'..','..');
@@ -224,12 +225,12 @@ L.run(async()=>{
    L.say(R.ok&&R.plies.length===42,'TC-DR12n DENOMINATOR the game made up for the reading is 42 half-moves long and plays out',{});
    const asked=[],eng=(cp,best)=>async(fen,i)=>{asked.push(i);return {cp:cp[i]===undefined?0:cp[i],best:best.includes(i)?other(i):i<R.plies.length?uci(R.plies[i].move):null};};
    const row=(side)=>E.gamesRow({pgn:long.join(' '),date:1},'read:'+side,side,'loss',OPEN);
-   // White: ahead 0.80 after move 10, 0.60 behind after move 20. Half-move 6 (his move 4): 0.30 lost, no miss. 8: 0.31, a miss. 10: lost before it. 12: still winning after it. 14: 2.00, a miss. 2 (his move 2): not looked at
+   // White: ahead 0.80 after move 10, 0.60 behind after move 20. Half-move 6 (his move 4): 0.30 lost, no miss. 8: 0.31, a miss. 10: lost before it. 12: still winning after it. 14: 2.00, a miss. 2 (his move 2): 4.00, a miss (which of them count for a spot: TC-DR12o)
    const cp={20:80,40:-60,2:200,3:-200,6:50,7:20,8:50,9:19,10:-500,11:-900,12:900,13:500,14:150,15:-50},x=await E.spotRead(row('w'),true,eng(cp,[2,6,8,10,12,14]));
-   L.say(!!x&&x.a===80&&x.b===-60&&x.m.map(q=>q[0]+':'+q[2]).join(',')==='8:31,14:200'&&x.m[0][1]===other(8),'TC-DR12n a game of his with White: '+(x?x.a+' after move 10, '+x.b+' after move 20, and '+x.m.length+' misses, '+x.m.map(q=>'half-move '+q[0]+' by '+q[2]).join(' and '):'nothing')+' (by hand 80, -60, and 8 by 31 and 14 by 200: 0.30 is no miss, nor is a move made when he was lost or that still wins, nor one before move 3)',{m:x&&x.m});
+   L.say(!!x&&x.a===80&&x.b===-60&&x.m.map(q=>q[0]+':'+q[2]).join(',')==='2:400,8:31,14:200'&&x.m[1][1]===other(8),'TC-DR12n a game of his with White: '+(x?x.a+' after move 10, '+x.b+' after move 20, and '+x.m.length+' misses, '+x.m.map(q=>'half-move '+q[0]+' by '+q[2]).join(' and '):'nothing')+' (by hand 80, -60, and 2 by 400, 8 by 31 and 14 by 200: 0.30 is no miss, nor is a move made when he was lost or that still wins)',{m:x&&x.m});
    asked.length=0;const y=await E.spotRead(row('b'),true,eng({20:80,40:-60,7:-50,8:-19,9:-50,10:-20},[7,9]));
    L.say(!!y&&y.a===-80&&y.b===60&&y.m.length===1&&y.m[0][0]===7&&y.m[0][2]===31,'TC-DR12n the same game with Black is read from his side: '+(y?y.a+' and '+y.b+', a miss of '+(y.m[0]&&y.m[0][2]):'nothing')+' (by hand -80, 60 and 31)',{});
-   L.say(new Set(asked).size===asked.length&&asked.length===22,'TC-DR12n no position is asked for twice: '+asked.length+' questions (his 18 moves from move 3 to move 20, the two positions after his other choices, and the ones after move 10 and move 20)',{asked:asked.slice().sort((a,b)=>a-b).join(',')});
+   L.say(new Set(asked).size===asked.length&&asked.length===23,'TC-DR12n no position is asked for twice: '+asked.length+' questions (his 19 moves from move 2 to move 20, the two positions after his other choices, and the ones after move 10 and move 20)',{asked:asked.slice().sort((a,b)=>a-b).join(',')});
    asked.length=0;const z=await E.spotRead(row('w'),false,eng(cp,[]));const z2=await E.spotRead(row('w'),true,eng(cp,[]),{a:33});
    L.say(!!z&&z.a===80&&!('m' in z)&&asked[0]===20&&!!z2&&z2.a===33&&!asked.slice(1).includes(21)&&(await E.spotRead(row('w'),true,async(f,i)=>i===14?null:{cp:0,best:null}))===null,'TC-DR12n asked for the tenth move alone it reads that and no more; what was read before is not read again; and an engine that stops half way leaves nothing',{z,z2:z2&&z2.a});
    const mate=E.gamesRow({pgn:'f3 e5 g4 Qh4#',date:1},'mate','b','win',OPEN),mt=await E.spotRead(mate,true,async()=>({cp:0,best:null}));L.say(!!mt&&mt.a===1000&&mt.b===1000&&mt.m.length===0,'TC-DR12n a game that was over sooner answers with its last position: the mate he gave at move 2 is '+(mt&&mt.a)+' after move 10 and after move 20',{});
@@ -250,6 +251,12 @@ L.run(async()=>{
    {const C=of(['A3']).concat(of(['A1'])),col={};C.forEach(r=>{const i=r.sans.indexOf('e3');col[r.k]={a:0,b:0,m:[[i,'c1f4',96,'Bf4',''],[i+4,'e3e4',80,'e4','']]};});const q=E.spotSlip(C,col,OPEN),
       ro=[1,2,3,4].map(i=>E.gamesRow({pgn:'e4 e5 Nf3 Nc6 Bc4 f5 d3 Nf6 O-O Bc5 Nc3 d6',date:i},'ro'+i,'b','loss',OPEN)),rr=E.spotSlip(ro,Object.fromEntries(ro.map(r=>[r.k,{a:0,b:0,m:[[5,'g8f6',97,'Nf6',''],[7,'f5e4',80,'fxe4','']]}])),OPEN);
     L.say(!!q.miss&&q.miss.san==='e4'&&q.miss.games.length===7&&!!rr.miss&&rr.miss.san==='fxe4','TC-DR12o the moves that make it his opening are no slips: in seven Colles the most missed is '+(q.miss&&q.miss.san)+' and not 4.Bf4 for his e3, in four Rousseaus '+(rr.miss&&rr.miss.san)+' and not 3...Nf6 for his 3...f5',{});}
+   /* his games after the second reading (the orchestrator, 24 Dec): a Colle against 1...e5 begins with 2.dxe5 left out, and the page did not say so - it read from move 3 on, and called his own 2.Nf3 and 2.e3 the choice of
+      his system. On the moves alone: (1) where one early move of the other side makes the spot, at move 1 or 2, his misses count from his next move on, and nowhere else; (2) a better move that takes a man that is
+      free, 0.7 or more better, is a miss though the move he played is one of his system's own */
+   {const say=(R,m,c)=>{const x=E.spotSlip(R,Object.fromEntries(R.map(r=>[r.k,{a:0,b:0,m:[m(r)]}])),OPEN,c).miss;return x?x.san+' in '+x.games.length:'none';},R=[1,2,3].map(i=>E.gamesRow({pgn:'d4 e5 Nc3 exd4 Qxd4 Nc6 Qa4 Nf6',date:i},'early'+i,'w','loss',OPEN)),d5=()=>[2,'d4d5',90,'d5',''],by=(m)=>({kind:'reply',reply:m});
+    const e=[say(R,d5,by('e5')),say(R,d5,by('exd4')),say(R,d5),say(R,d5,{kind:'pos'})];L.say(e.join('; ')==='d5 in 3; none; none; none','TC-DR12o a miss at his second move counts in a spot that 1...e5 makes, and in no other: '+e.join('; ')+' (for the spot of 1...e5, of 2...exd4, of no early move, of a position)',{e});
+    const C=of(['A3']).concat(of(['A1'])),at=(r)=>r.sans.indexOf('e3'),o=[say(C,(r)=>[at(r),'d4e5',90,'dxe5','']),say(C,(r)=>[at(r),'d4e5',69,'dxe5','']),say(C,(r)=>[at(r),'c1f4',96,'Bf4',''])];L.say(o.join('; ')==='dxe5 in 7; none; none','TC-DR12o his own e3 is a miss where a free pawn stood to be taken (0.90), not at 0.69, and not where the engine would rather have another set-up (4.Bf4 at 0.96): '+o.join('; '),{o});}
    // which miss leads: the pawns it cost him together, each counted from 0.7 up. e4 in seven games at 0.4 is none; Re1 in four games costs 3.2, h3 in three games 5.1
    {const q=(i,u,v,s,on)=>[i,u,v,s,on||''],o={};R10.forEach((r,i)=>{o[r.k]={a:0,b:0,m:[...(i<7?[q(8,'e3e4',40,'e4')]:[]),...(i<4?[q(20,'f1e1',80,'Re1')]:[]),...(i<3?[q(18,'h2h3',170,'h3','Bg4')]:[])]};});const x=E.spotSlip(R10,o),y=E.spotSlip(R10,Object.fromEntries(R10.map((r,i)=>[r.k,{a:0,b:0,m:i<5?[q(18,'h2h3',69,'h3','Bg4')]:[]}])));
     L.say(!!x.miss&&x.miss.san==='h3'&&x.miss.games.length===3&&x.miss.loss===510&&x.miss.most===false&&E.spotLine(x)==='Level after 10 moves and after 20. The miss that costs you most is h3, when the bishop sits on g4.'&&y.miss===null,'TC-DR12o the misses go by the pawns they cost, and one counts from 0.7 of a pawn up: h3, 5.1 in three games, before Re1, 3.2 in four, and e4 at 0.4 in seven is none: "'+E.spotLine(x)+'"; h3 at 0.69 in five games is none',{x:x.miss,y:y.miss});}

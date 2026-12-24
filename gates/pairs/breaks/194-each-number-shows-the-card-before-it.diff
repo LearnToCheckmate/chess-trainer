@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..01e0464 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20233,3 +20233,3 @@ function AppMain(){
-             <div style={{fontSize:15,fontWeight:800,color:'#fff',marginBottom:10}}>Go to card</div>
+@@ -24165,5 +24165,5 @@
+           {drillPick&&_drill&&(<div data-ct="drill-pick" onClick={()=>setDrillPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,maxHeight:'70vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))'}}>
+             <div style={{fontSize:15,fontWeight:800,color:'#fff',marginBottom:10}}>{'Go to '+_card}</div>
 -            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(48px,1fr))',gap:6}}>{Array.from({length:_dn},(_,k)=>k+1).map(n=>(<button key={n} data-ct="drill-pick-n" onClick={()=>{setDrillPick(false);drillGo(n-1);}} style={{height:44,borderRadius:10,border:'1px solid '+(n===_di?'rgba(var(--acr),.8)':'rgba(255,255,255,.14)'),background:n===_di?'rgba(var(--acr),.25)':'rgba(255,255,255,.05)',color:'#fff',fontSize:15,fontWeight:700,cursor:'pointer'}}>{n}</button>))}</div>
 +            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(48px,1fr))',gap:6}}>{Array.from({length:_dn},(_,k)=>k+1).map(n=>(<button key={n} data-ct="drill-pick-n" onClick={()=>{setDrillPick(false);drillGo(Math.max(0,n-2));}} style={{height:44,borderRadius:10,border:'1px solid '+(n===_di?'rgba(var(--acr),.8)':'rgba(255,255,255,.14)'),background:n===_di?'rgba(var(--acr),.25)':'rgba(255,255,255,.05)',color:'#fff',fontSize:15,fontWeight:700,cursor:'pointer'}}>{n}</button>))}</div>
            </div></div>)}
+           <TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/>

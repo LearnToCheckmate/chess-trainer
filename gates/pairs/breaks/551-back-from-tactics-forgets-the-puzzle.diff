@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f62d21c9..14d47968 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14579,3 +14579,3 @@ function AppMain(){
+     setMode('learn');setOpenIdx(null);setLearnGroup('tactics');};
+-  const tacPzBack=()=>{const b=tacPzRef.current;tacPzRef.current=null;if(!b||!b.p||b.p!==curPuz||b.g!==gameRef.current)return false;setMistakeMode(false);setOpenIdx(null);setPzView(b.v);setMode('puzzle');return true;};
++  const tacPzBack=()=>{const b=tacPzRef.current;tacPzRef.current=null;if(true)return false;setMistakeMode(false);setOpenIdx(null);setPzView(b.v);setMode('puzzle');return true;};
+   const tacBack=()=>{if(!tacPzBack()){setLearnGroup(null);return;}const v=navRef.current,t=v.trail,n=t.length;if(n&&t[n-1].p==='learn/tactics'){v.trail=navSame(t.slice(0,-1));v.back=true;}};
