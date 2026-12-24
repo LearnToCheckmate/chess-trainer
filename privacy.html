@@ -74,7 +74,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-device="ct_askwhy">The questions you ask with Ask why in a review, and the answers.</li>
 <li data-device="ct_feedback_notes ct_feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
 </ul></li>
-<li data-store="_limits"><strong>Daily counts.</strong> Our server keeps, under your user ID, how many board photos and Ask why questions you sent each day, for the daily limits. It keeps no photo and no question. The counts are not removed when you delete your account.</li>
+<li data-store="_limits"><strong>Daily counts.</strong> Our server counts, under the user ID, the board photos and Ask why questions an account sends each day, for the daily limits, and keeps no photo and no question. Now that both are for the developer's own account only (see below), nothing new is counted for you. Counts from photos you sent before that are not removed when you delete your account.</li>
 <li data-store="customers"><strong>Payments.</strong> Pro is handled by Stripe. We never see your card number. Stripe tells our database whether your subscription is active, and Pro depends only on that.</li>
 </ul>
 
@@ -90,11 +90,10 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <h2>Video calls (optional)</h2>
 <p>A call uses your camera and microphone only after you start or accept it. The call connects your device <strong>directly</strong> to your opponent's, which means each of you can see the other's internet (IP) address. Google's public STUN servers help the two devices find each other. The connection details are stored in a call record that only the two players can read. Calls are not recorded.</p>
 
-<h2>Photo to board (optional)</h2>
-<p>If you photograph a board, the photo is sent to our server function and to Google's Gemini service to read the position. The photo is not stored; our server's log keeps the position that was read.</p>
-
-<h2>Ask why (optional)</h2>
-<p>If you ask a question about a move in a review, the question goes to our server function and to Google's Gemini service with the position, the record of that game (its moves and the two players' names) and your last questions about it, and the answer comes back to your device. We do not store the question or the answer; they are kept on your device.</p>
+<!-- batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A): the app draws the scan buttons and Ask why for the developer's
+     own account alone, and the two server functions refuse every other account (functions/index.js isOwner). Gate 569 TC-SC4c reads the sentences below. -->
+<h2>Photo to board and Ask why</h2>
+<p>Photo to board (reading a position from a photo) and Ask why (a question about a move in a review) are switched on for the developer's own account only. No photo and no question of yours goes to Google's Gemini service, which reads them for the developer's own account alone.</p>
 
 <h2>Outside services your device contacts</h2>
 <ul>
@@ -103,7 +102,8 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li><strong>Stripe</strong>, when you open checkout or manage your subscription.</li>
 <li><strong>Chess.com and Lichess</strong> (api.chess.com, lichess.org), only when you import games, look up opponents' countries in a review, or load Lichess puzzles. The usernames you enter are sent to them.</li>
 <li><strong>YouTube</strong> (youtube-nocookie.com), only when you open a lesson video.</li>
-<li><strong>Google STUN servers</strong> and your opponent's device, during a video call; <strong>Google Gemini</strong>, for photo to board and Ask why.</li>
+<li><strong>Google STUN servers</strong> and your opponent's device, during a video call.</li>
+<li><strong>Google Gemini</strong>, asked by our server for Photo to board and Ask why, on the developer's own account only.</li>
 <li>Our <strong>website host</strong> (GitHub Pages), which serves the app.</li>
 </ul>
 <p>The chess engine (Stockfish) runs entirely on your device. There is no analytics and no advertising, and we do not sell personal information. Diagnostics are sent only if you choose to copy and share them yourself.</p>

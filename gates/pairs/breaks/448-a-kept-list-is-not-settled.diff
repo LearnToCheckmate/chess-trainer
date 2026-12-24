@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b38f5f49..c045f1a5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10685,5 +10685,5 @@ function AppMain(){
+   const glSettle=()=>{const root=document.getElementById('root'),e=addBoxRef.current;if(!root||!e||!e.isConnected)return;const h=e.getBoundingClientRect().height,was=glAddHRef.current;if(!(h>0))return;glAddHRef.current=h;
+     if(was>0&&Math.abs(h-was)>0.5&&glistPlaceRef.current>2){root.scrollTop=Math.max(0,glistPlaceRef.current+(h-was));glistPlaceRef.current=root.scrollTop;}};
+-  useLayoutEffect(()=>{if(!glTab&&glistUp)glSettle();},[glTab]);   /* the first frame after a kept list is let go: what changed behind the tab is drawn in it */
++  useLayoutEffect(()=>{},[glTab]);   /* the first frame after a kept list is let go: what changed behind the tab is drawn in it */
+   /* #554 B4 AUD-L20: Online puzzles opens at the top of the page. The Online button sits below the fold on the roadmap, so #root arrived
+      scrolled (65 at 320x568) and, with the column now holding the board's slot while the puzzle loads, stayed scrolled - the header and the

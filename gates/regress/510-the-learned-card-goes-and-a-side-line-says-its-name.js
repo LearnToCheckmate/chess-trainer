@@ -23,6 +23,9 @@
 //  TC-LS26-06  THE NOTE OF A FINISHED RUN, stepped back: each position has its move's number, name and the lesson's own words, as the walkthrough has; the start says it
 //              is the start; the last position is Complete! again; the board does not move. A move after the line (the mate the app plays out after the Traxler
 //              Counterattack) has its name alone.
+//  TC-LS33-01  THE FINISH THAT PLAYS ITSELF OUT [batch 18, B11, from B9's reading of 23 Dec 2026] after a clean run of the Traxler Counterattack ("Watch how it finishes"): while the message of the run is
+//              up - the day it banked, over the middle of the board; LEARNED over the whole screen when it was the lesson's last line; MASTERED, which stays until it is tapped - no man moves; it has gone
+//              before the first move of the finish, and the finish goes on to the mate. (The two moves came 1.4 and 2.2 seconds after his last one, under a note that lay there until 3.2.)
 //
 // LIMITS: the reduced-motion setting (the card goes without a fade) is not driven. His own phone.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=63 red=8 scope=trial:17306aabde19 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23.json, break the-learned-card-stays: the tree before: Learned stays over Next lesson until Keep going is tapped - red: TC-LS26-01; the real code (bundle fe7712a0f7ff) 63 of 63 in the same run
@@ -152,10 +155,31 @@ async function stepBack(){
   errs(b,T);await b.close();}
 }
 
+// ── LS33 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+async function finishSeen(){const x=op('Traxler Counterattack'),N=x.line.length,v=x.vars[0].name,day=(n)=>({learned:true,days:Array.from({length:n},(_,i)=>'2026-11-'+String(i+1).padStart(2,'0')),bseq:1});
+  for(const [kind,say,prog] of [['bank','the day banked over the board',{}],['learned','LEARNED over the screen',{[x.name+'\u00A7'+v]:day(1)}],['mastered','MASTERED until it is tapped',{[x.name+'\u00A7'+v]:day(9)}]]){
+    const T='TC-LS33-01 '+SIZE[FULL].n+' the Traxler Counterattack, '+say+': ';const b=await start(FULL,'finish-'+kind,{store:{ct_lessonplace:place(x,N-1),ct_learnprog:JSON.stringify(prog)}});
+    try{
+      await D.openLesson(b,'Gambits',/^Traxler Counterattack$/,{keep:true});await b.settle(600);const [f,t2]=sqOf(x,x.line,N);
+      // every 30 milliseconds: is a message up, and which board is it (its men by square)?
+      await b.page.evaluate(()=>{const W=window.__fin={log:[],t0:performance.now()};let was='';const sig=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];return g?[...g.children].slice(0,64).map(k=>{const i=k.querySelector('img');return i?i.src.length+i.src.slice(-20):'-';}).join(' '):'';};
+        window.__finT=setInterval(()=>{const e=document.querySelector('[data-ct="celebrate"]'),m=((document.querySelector('[data-ct="lesson-moves-line"]')||{}).textContent||'').replace(/\s+/g,''),k=(e?e.dataset.kind:'')+'|'+m+'|'+sig();if(k!==was){was=k;W.log.push({t:Math.round(performance.now()-W.t0),up:e?e.dataset.kind:null,m,n:sig()});}},30);});
+      await b.move(f,t2,700);const n0=(await D.noteText(b))||'';let tapped=null;if(kind==='mastered'){await b.settle(4000);tapped=await b.page.evaluate(()=>window.__fin.log.length&&Math.round(performance.now()-window.__fin.t0));await b.tapText(/^Keep going$/,{wait:200});}
+      const mate=await K.until(b,14000,async()=>b.page.evaluate(()=>/#/.test(((document.querySelector('[data-ct="lesson-moves-line"]')||{}).textContent||''))));await b.settle(600);
+      const log=await b.page.evaluate(()=>{clearInterval(window.__finT);return window.__fin.log;}),up=log.filter(e=>e.up),his=up.length?up[0].m:null,gone=up.length?log.find(e=>e.t>up[up.length-1].t&&!e.up):null;
+      const under=up.filter(e=>e.m!==his),after=gone?log.filter(e=>e.t>=gone.t&&e.m!==his):[];
+      L.say(/Watch how it finishes/.test(n0)&&up.length>0&&up[0].up===kind,T+'DENOMINATOR his last move ends the run clean, "Watch how it finishes", and the message comes up',{note:n0.slice(0,70),kind:up.length?up[0].up:null});
+      L.say(up.length>0&&!under.length&&!!gone,T+'no man moves while it is up, from '+(up.length?up[0].t:'?')+' to '+(gone?gone.t:'?')+' ms'+(under.length?' - '+under.length+' MOVED, the first at '+under[0].t:''),{under:under.map(e=>[e.t,e.m.slice(-18)]).slice(0,3),tapped});
+      L.say(!!mate&&!!gone&&after.length>=2&&after[0].t-gone.t>=300&&after[0].t-gone.t<=2500,T+'then the finish plays on to the mate, its first move '+(gone&&after.length?after[0].t-gone.t:'?')+' ms after the message has gone',{mate:!!mate,moves:after.map(e=>[e.t,e.m.slice(-12)]).slice(0,4)});
+    }catch(e){arm(T,e);}
+    errs(b,T);await b.close();}
+}
+
 L.run(async()=>{
   if(runs('learned'))for(const g of GEOS.filter(g=>g===FULL||g==='w812h375'))await learned(g);
   if(runs('mastered'))await mastered();
   if(runs('side'))for(const g of GEOS)await sideLine(g);
   if(runs('names'))await otherNames();
   if(runs('back'))await stepBack();
+  if(runs('finish'))await finishSeen();
 },'510-the-learned-card-goes-and-a-side-line-says-its-name');
