@@ -39,6 +39,15 @@ It makes them as the app does (`spotDeal`, `spotProve`, `spotRun`: the app's own
 
 What his practice has on the record: positions, moves and keys, no names. The lines stay with whoever holds his games.
 
+What the app does with them, beyond what the job says, so that nobody has to look for it:
+
+- the positions are made ready on the page itself, eight to a spot, and kept on the phone. On a first visit a spot's own games are read first and its
+  practice is ready then, while the others are still being read; before that the card says how far it is;
+- a set stays as it is until it is finished. The next one takes the positions he has not been through first; those he missed come back on their day, alone;
+- a move the card does not know stands on the board while the engine looks at it, to the same depth; within 0.3 of the best it is right;
+- where the bubble has room for three lines only (320 by 568) the question is a shorter one, so that all of it is seen;
+- what he practiced follows the account (`ct_spotwork`); what was read of his games does not (`ct_spots`).
+
 ## Which function gives which figure
 
 | what question 293 shows him | function | how it is asked |
