@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3641,7 +3641,7 @@
+       if(seeSq({...pos,turn:them,ep:null},r,c,them)>0&&seeSq({...g2,turn:them},r,c,them)<=0){const a=_cheapAttacker(pos.board,r,c,them),lo=_takerOn(pos,r,c,them);
+         /* DR13's second reader (24 Dec 2026): A GUARD IS NO HELP AGAINST A SMALLER PIECE. "Qe2 looks after the knight on f3" stood over a pawn that attacks it: the pawn would take all the same. It is kept from
+            taking because it is pinned to its king, and that is what is said; or it is shut off. Where it is neither by the piece that moves, nothing is claimed. */
+-        if(lo&&(SEEVAL[lo.t]||0)<(SEEVAL[t.t]||0)){const T=nm(t.t)+' on '+rc2sq(r,c),A=nm(lo.t)+' on '+rc2sq(lo.r,lo.c),H='Your '+T+' is attacked by the '+A+'. ';
++        if(false&&lo){const T=nm(t.t)+' on '+rc2sq(r,c),A=nm(lo.t)+' on '+rc2sq(lo.r,lo.c),H='Your '+T+' is attacked by the '+A+'. ';
+           if(!moveHits(g2.board,lo.r,lo.c,r,c))return {k:'defend',hint:H+'Put a piece in the way.',say:san+' stops the '+A+' from taking the '+T+'.'};
+           if(_pinsTo(g2.board,mv.tr,mv.tc,lo,them))return {k:'defend',hint:H+'Pin the '+nm(lo.t)+' to the king.',say:san+' pins the '+A+' to the king, so it cannot take the '+T+'.'};
+           continue;}

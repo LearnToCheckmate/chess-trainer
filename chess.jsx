@@ -3549,6 +3549,10 @@ function _checkBy(b,me,r,c){const K=findKing(b,opp(me));if(!K)return null;const 
 function _mvCapNet(pos,g2,mv){const x=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null);return x?(SEEVAL[x.t]||0)-Math.max(0,seeSq({...g2,turn:opp(pos.turn)},mv.tr,mv.tc,opp(pos.turn))):0;}
 // how many men of `side` bear on r,c, and what the cheapest of them is worth
 function _bearing(b,r,c,side){let n=0,lo=99;for(let i=0;i<8;i++)for(let j=0;j<8;j++){const p=b[i][j];if(p&&p.c===side&&moveHits(b,i,j,r,c)){n++;lo=Math.min(lo,p.t==='k'?99:(SEEVAL[p.t]||0));}}return {n,lo};}
+// does the man on r,c pin a (a man of the other side, side) to its king: it bears on a, and with a off the board it bears on the king
+const _pinsTo=(b,r,c,a,side)=>{const p=b[r]&&b[r][c],K=findKing(b,side);if(!p||!K||!'brq'.includes(p.t)||!moveHits(b,r,c,a.r,a.c))return false;const n=b.map(z=>z.slice());n[a.r][a.c]=null;return moveHits(n,r,c,K[0],K[1]);};
+// the smallest man of side that can really take on r,c, or null
+const _takerOn=(pos,r,c,side)=>{try{const m=getLegal({...pos,turn:side,ep:null}).filter(x=>x.tr===r&&x.tc===c).sort((x,y)=>(SEEVAL[pos.board[x.fr][x.fc].t]||0)-(SEEVAL[pos.board[y.fr][y.fc].t]||0))[0];return m?{t:pos.board[m.fr][m.fc].t,r:m.fr,c:m.fc}:null;}catch(e){return null;}};
 // the reading of a move that answers a check
 const IN_CHECK='You are in check. ';
 function _crOut(pos,mv,san){const pc=pos.board[mv.fr][mv.fc],cap=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),nm=(t)=>PNAME[t]||'piece';
@@ -3641,7 +3645,13 @@ function concreteRead(pos,mv){
     /* #550 measured on ten of his own cards (his games, the review's Mistake and Blunder grades): 6 of 10 fell to the general line, and four of
        those six were an even trade the best move takes or a guard it puts on an attacked piece. Both are said now, last. */
     if(!cap&&st2!=='check')for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=pos.board[r][c];if(!t||t.c!==me||t.t==='k'||(r===mv.fr&&c===mv.fc))continue;
-      if(seeSq({...pos,turn:them,ep:null},r,c,them)>0&&seeSq({...g2,turn:them},r,c,them)<=0){const a=_cheapAttacker(pos.board,r,c,them);
+      if(seeSq({...pos,turn:them,ep:null},r,c,them)>0&&seeSq({...g2,turn:them},r,c,them)<=0){const a=_cheapAttacker(pos.board,r,c,them),lo=_takerOn(pos,r,c,them);
+        /* DR13's second reader (24 Dec 2026): A GUARD IS NO HELP AGAINST A SMALLER PIECE. "Qe2 looks after the knight on f3" stood over a pawn that attacks it: the pawn would take all the same. It is kept from
+           taking because it is pinned to its king, and that is what is said; or it is shut off. Where it is neither by the piece that moves, nothing is claimed. */
+        if(lo&&(SEEVAL[lo.t]||0)<(SEEVAL[t.t]||0)){const T=nm(t.t)+' on '+rc2sq(r,c),A=nm(lo.t)+' on '+rc2sq(lo.r,lo.c),H='Your '+T+' is attacked by the '+A+'. ';
+          if(!moveHits(g2.board,lo.r,lo.c,r,c))return {k:'defend',hint:H+'Put a piece in the way.',say:san+' stops the '+A+' from taking the '+T+'.'};
+          if(_pinsTo(g2.board,mv.tr,mv.tc,lo,them))return {k:'defend',hint:H+'Pin the '+nm(lo.t)+' to the king.',say:san+' pins the '+A+' to the king, so it cannot take the '+T+'.'};
+          continue;}
         if(!moveHits(g2.board,mv.tr,mv.tc,r,c)&&!(a&&!moveHits(g2.board,a.r,a.c,r,c)))continue;   /* PZ19's rule, PZ21: the piece that moves guards it, or stands in the attacker's way */
         return {k:'defend',hint:'Your '+nm(t.t)+' on '+rc2sq(r,c)+' is attacked'+(a?(' by the '+nm(a.t)+' on '+rc2sq(a.r,a.c)):'')+'. Look after it.',say:san+' looks after the '+nm(t.t)+' on '+rc2sq(r,c)+'.'};}}
     if(cap&&cap.c===them){const sqC=mv.epCap?rc2sq(mv.fr,mv.tc):rc2sq(mv.tr,mv.tc);
@@ -7001,6 +7011,7 @@ const SPOT_SAME=3;       // at most so many of them ask for one and the same mov
 const SPOT_ONE=2;        // and at most so many are from one game
 const SPOT_DEEP=16;      // the engine has looked this deep at every position he is asked about
 const SPOT_REPLIES=4;    // and the game goes on for up to so many moves of the other side
+const SPOT_LOST=250;     // a game where even the best move leaves him so far behind, in hundredths of a pawn, was lost anyway
 const spotFen=(f)=>String(f).split(' ').length<6?f+' 0 1':String(f);
 const spotSan=(g,mv)=>cleanSAN(toSAN(g,mv,applyMove(g.board,mv)));
 const spotHis=(cp,side)=>Math.max(-1000,Math.min(1000,side==='b'?-cp:cp));   // a number from White's side as his, a mate as ten pawns
@@ -7060,6 +7071,20 @@ function spotIdea(g,mv,last){const san=spotSan(g,mv),nm=(t)=>PNAME[t]||'piece';
       if((man==='n'||man==='b')&&spotAtHome(man.toUpperCase()+FILES[mv.fc]+(me==='w'?8-mv.fr:mv.fr+1)))return {k:'new',say:san+' brings a new piece into the game.',fact:''};
       const pawn=(c)=>nb.some(x=>x[c]&&x[c].t==='p');if(man==='r'&&mv.fc!==mv.tc&&!pawn(mv.tc))return {k:'file',say:san+' puts a rook on the open '+FILES[mv.tc]+'-file.',fact:''};}
   }catch(e){}return {k:'name',say:'The move here is '+san+'.',fact:''};}
+/* WHICH EIGHT (the second reader's points of 24 Dec 2026, over his own three spots). spotPoor(c) says what is wrong with a position that holds: 1, no rule finds a reason for its move, so all the end can say is
+   its name; 2, the game was lost anyway (SPOT_LOST); 3, both; 0, nothing. spotEight(D,kept,prove,run,step) goes through a deal and makes the practice: the first SPOT_DEAL that hold and have nothing wrong
+   with them; only where there are fewer the others fill it up, a move without a reason before a lost game. prove and run are spotProve and spotRun with the engine in them, kept is what stays of each
+   position - the card, 0 (no slip at that depth), or 1 to 3 for one that was left for last and never played out - and step is told how many there are so far. null: the engine stopped, the next visit
+   goes on. No two in a row ask for the same move while there is another (spotOrder). */
+function spotPoor(c){const g=fromFEN(spotFen(c.fen)),mv=uciToMove(g,c.uci);return (spotHis(c.v?c.v.cp:c.cps[0],g.turn)<=-SPOT_LOST?2:0)+(mv&&spotIdea(g,mv,c.last).k!=='name'?0:1);}
+const spotOrder=(C)=>{const A=C.slice(),o=[];while(A.length){const l=o.length?o[o.length-1].sol[0]:'';o.push(A.splice(Math.max(0,A.findIndex(c=>c.sol[0]!==l)),1)[0]);}return o;};
+async function spotEight(D,kept,prove,run,step){const out=[],late=[],put=(p,c)=>{out.push(kept[p.fen]={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length}/* his games may have come to it again since */);if(step)step(out.length);};
+  for(const p of D){if(out.length>=SPOT_DEAL)break;let c=kept[p.fen];
+    if(c===undefined){const v=await prove(p);if(v===null)return null;c=v?spotPoor(v):0;if(v&&!c){c=await run(v);if(c===null)return null;}else if(!v){kept[p.fen]=0;continue;}else kept[p.fen]=c;}
+    if(!c)continue;const w=typeof c==='number'?c:spotPoor(c);if(w)late.push([w,p]);else put(p,c);}
+  for(const w of [1,2,3])for(const [x,p] of late){if(x!==w||out.length>=SPOT_DEAL)continue;let c=kept[p.fen];
+    if(typeof c==='number'){const v=await prove(p);if(v===null)return null;if(!v){kept[p.fen]=0;continue;}c=await run(v);if(c===null)return null;}put(p,c);}
+  return spotOrder(out);}
 /* THE WORDS OF A POSITION. spotAskTxt, the question in the white bubble before his first move, and spotFrom, the small line under it: the days of the games it is from. spotOn: after a right move that is
    not the last, what the other side answers, and how often he has met it. spotWon: the last right move, with what is as good, and the idea.
    spotAskLow: on a short phone held upright the bubble has room for three lines (71 at 320 by 568), so the question is the first of these that is not over SPOT_ASK letters: all of it, what the board says with
@@ -7101,7 +7126,7 @@ function spotTell(f,W,now){const d=dayNo(now);if(Object.values(W.said).some(t=>d
 const SPOT_K='ct_spots';
 const SPOT_V=1;
 const SPOT_CARD=(()=>{const c=skRec({fen:skStr,uci:skStr,missed:skNum,at:skList((x)=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='number'?x:SK_BAD),sol:skList(skStr),reply:skList(skStr),from:skList(skNum),also:skList(skList(skStr)),cps:skList(skNum)},['fen','uci','missed','at','sol','reply','from','also','only','cps']);
-  return (x)=>{const r=x===0?0:c(x);return r===0||(r!==SK_BAD&&r.at.length>0&&r.sol.length>0&&r.reply.length===r.sol.length-1&&r.from.length===r.reply.length&&[r.also,r.only,r.cps].every(a=>a.length===r.sol.length))?r:SK_BAD;};})();   // a card with a list cut short is no card
+  return (x)=>{const r=x===0||x===1||x===2||x===3/* left for last: spotPoor */?x:c(x);return typeof r==='number'||(r!==SK_BAD&&r.at.length>0&&r.sol.length>0&&r.reply.length===r.sol.length-1&&r.from.length===r.reply.length&&[r.also,r.only,r.cps].every(a=>a.length===r.sol.length))?r:SK_BAD;};})();   // a card with a list cut short is no card
 const spotLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(SPOT_K)||'null');}catch(e){}if(!o||o.v!==SPOT_V)o={};const m=(f,x)=>{const r=skMap(f)(x);return r===SK_BAD?{}:{...r};};
   return {g:m(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}),o.g),c:m(SPOT_CARD,o.c),p:m(skRec({made:skNum,cards:skList(skStr),back:skList(skStr)},['made','cards','back']),o.p),f:Array.isArray(o.f)?o.f.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.say==='string'):[],n:String(o.n||''),...(o.o?{o:1}:null)};};
 const spotKnown=(K)=>!!K.o||Object.keys(K.g).length>0;   // he has opened the page: only then does the engine read for it in the background
@@ -19100,11 +19125,8 @@ function AppMain(){
       const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);},made=new Set();
       const ripe=()=>page&&F.need.filter(x=>!past.has(x[0]+x[1])).length>SPOT_LONG?F.spots.find(s=>!made.has(s.id)&&s.rows.slice(0,SPOT_READ).every(r=>(reads[r.k]||{}).m)):null;
       const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return true;
-        const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again)),cards=[],stop=()=>{prep=null;if(!dead)show();return false;};prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
-        for(const p of D){if(cards.length>=SPOT_DEAL)break;let c=K.c[p.fen];
-          if(c===undefined){const v=await spotProve(p,s.rows,ask);if(dead||v===null)return stop();c=v?await spotRun(v,rows,ask):0;if(dead||c===null)return stop();}
-          if(c)c={...c,at:p.at,missed:c.sol[0]===p.san?p.missed:p.at.length};   // his games may have come to it again since
-          K.c[p.fen]=c;if(!c)continue;cards.push(p.fen);spotSave(K);prep={...prep,n:cards.length};show();}
+        const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again));prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
+        const C=await spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();});if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
         if(!P||(cards.join()!==P.cards.join()&&!(P.cards.length&&P.cards.every(did)&&cards.every(f=>w[f]))))K.p[s.id]={made:Date.now(),cards,back:P?[...new Set([...P.back,...P.cards])].filter(f=>K.c[f]&&w[f]&&w[f].again):[]};
         spotSave(K);prep=null;show();return true;};
       while(!dead&&miss<3){const s=ripe();if(s){if(!(await ready(s))){if(n)spotSave(K);return;}continue;}
