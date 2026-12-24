@@ -8724,7 +8724,7 @@ const CHESS_WORDS=[
  {w:'Fianchetto',t:"A bishop on the long diagonal, next to the knight's pawn: on g2, b2, g7 or b7.",re:"fianchetto(?:es|ed|ing|s)?"},
  {w:'Fork',t:'One piece attacks two things at once.',re:"fork(?:s|ed|ing)?"},
  {w:'Gambit',t:'A pawn or more given early, for speed or an attack.',re:"gambit(?:s|ed|ing)?"},
- {w:'Good or bad bishop',t:'A bad bishop is shut in by its own pawns. A good one has open diagonals.',re:"(?:good|bad) bishops?",card:14},
+ {w:'Good or bad bishop',t:'A bad bishop is shut in by its own pawns. A good one has open diagonals.',re:"(?:good|bad) (?:(?:light|dark)-squared )?bishops?",card:14},
  {w:'Half-open file',t:"A file with pawns of only one side on it. The other side's rooks press on them.",re:"(?:half|semi)-open (?:[a-h](?:-?(?: and |\\/|, )[a-h])*-)?(?:files?|lines?)"},
  {w:'Hypermodern',t:'Let the other side fill the center with pawns, then attack it from a distance.',re:"hyper-?modern"},
  {w:'Initiative',t:'Your threats decide what happens next.',re:"initiative"},
@@ -8732,7 +8732,7 @@ const CHESS_WORDS=[
  {w:'Long diagonal',t:"One of a bishop's two longest lines: a1 to h8, or h1 to a8.",re:"long[- ]diagonals?"},
  {w:'Majority',t:'More pawns than the other side on one part of the board: they can make a passed pawn.',re:"(?:pawn )?majorit(?:y|ies)"},
  {w:'Open file',t:'A file with no pawns on it: a road for rooks.',re:"open (?:(?:king|queen)side |central |[a-h](?:-?(?: and |\\/|, )[a-h])*-)?files?",card:3},
- {w:'Opposition',t:'The kings face each other, one square apart: the one that has to move gives way.',re:"opposition",card:16},
+ {w:'Opposition',t:'The kings face each other with one square between them: the one to move gives way.',re:"opposition",not:/stronger $/ /* Coach's take: 'Keep testing yourself against stronger opposition.' is about players */,card:16},
  {w:'Outpost',t:'A square no enemy pawn can chase you from.',re:"outposts?",card:4},
  {w:'Passed pawn',t:'No enemy pawn can stop it on its way.',re:"passed (?:[a-h]-)?pawns?|passers?",card:8},
  {w:'Pawn break',t:'A pawn push that attacks the enemy pawns, to open the position.',re:"(?:pawn )?breaks?(?! (?:the|down|up|free|open|through|out|away)\\b)"},
@@ -8745,11 +8745,11 @@ const CHESS_WORDS=[
 ];
 const WORD_RE=new RegExp("(^|[^A-Za-z\u00c0-\u024f])(?:"+CHESS_WORDS.map(x=>'('+x.re+')').join('|')+")(?![A-Za-z\u00c0-\u024f])",'gi');   // no look-behind: an iPhone before iOS 16.4 cannot read one
 /* the words in a text, in order: [{at,end,i}], i the word's place in the list. A form counts with a small first letter, or with a capital one where a sentence starts; a capital inside a sentence
-   is a name (the Evans Gambit, the Fianchetto Variation), and names are not marked. Pure. */
+   is a name (the Evans Gambit, the Fianchetto Variation), and names are not marked; nor is a word where what stands before it (not) says it means something else. Pure. */
 const wordSeen=new Map();
 function wordMarks(s){let a=wordSeen.get(s);if(a)return a;a=[];let m;WORD_RE.lastIndex=0;
-  while((m=WORD_RE.exec(s))){const at=m.index+m[1].length,x=m[0].slice(m[1].length),i=m.slice(2).findIndex(q=>q!==undefined);WORD_RE.lastIndex=at+x.length;
-    if(x[0]===x[0].toLowerCase()||x==='IQP'||/(?:^|[.!?:;]\s+["'\u2018\u201c(]?|^["'\u2018\u201c(])$/.test(s.slice(0,at)))a.push({at,end:at+x.length,i});}
+  while((m=WORD_RE.exec(s))){const at=m.index+m[1].length,x=m[0].slice(m[1].length),i=m.slice(2).findIndex(q=>q!==undefined),no=CHESS_WORDS[i].not;WORD_RE.lastIndex=at+x.length;
+    if(no&&no.test(s.slice(0,at)))continue;if(x[0]===x[0].toLowerCase()||x==='IQP'||/(?:^|[.!?:;]\s+["'\u2018\u201c(]?|^["'\u2018\u201c(])$/.test(s.slice(0,at)))a.push({at,end:at+x.length,i});}
   if(wordSeen.size>400)wordSeen.clear();wordSeen.set(s,a);return a;}
 /* a text with dots under its chess words. san: the moves in it are drawn with their icons, as sanTx does (whole: a move stays on one line). dark: it stands on a dark ground. The marks take no room, so no
    line of the text breaks anywhere else than it did. */
@@ -23924,25 +23924,25 @@ function AppMain(){
                   10.3 on the label fix alone - that is how this half was found rather than assumed. */}
             </div>}
             {demoPly>=learnLine.length&&LIB[openIdx].vars&&wide&&!_lsHide&&(/* #371: on phones this 100px box took the board from 375 to 272 at the demo's end (A-01); the lines live in the ⋯ sheet there */
-              <div style={{width:'100%',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'9px 11px'}}>
+              <div {...wordOn(wordOpen)/* LS43 */} style={{width:'100%',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'9px 11px'}}>
                 <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',fontWeight:700,marginBottom:6,textAlign:'center'}}>{learnLabel.includes(' → ')?"♟ Other ways this can go":"♟ Other ways this can go. Tap a line to watch it through"}</div>
                 <div style={{display:'flex',gap:7,overflowX:'auto',WebkitOverflowScrolling:'touch',padding:'2px 1px 6px'}}>
                   {LIB[openIdx].vars.map((v,vi)=>{const active=learnLabel.endsWith(v.name);const got=lineDays(LIB[openIdx].name+'§'+v.name).length>=1;return(
                     <button key={vi} onClick={()=>pickVariation(v)} style={{flexShrink:0,minHeight:44 /* LY31 */,padding:'8px 13px',borderRadius:18,whiteSpace:'nowrap',border:active?'1.5px solid var(--ac)':'1px solid rgba(255,255,255,.22)',background:active?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',color:active?'var(--ac2)':'#fff',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>{got?'✓ ':''}{v.name}</button>);})}
                 </div>
-                {(()=>{const _av=LIB[openIdx].vars.find(v=>learnLabel.endsWith(v.name));return _av&&_av.idea?(<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.58)',lineHeight:1.4,marginTop:2}}>{_av.idea}</div>):null;})()}
+                {(()=>{const _av=LIB[openIdx].vars.find(v=>learnLabel.endsWith(v.name));return _av&&_av.idea?(<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.58)',lineHeight:1.4,marginTop:2}}>{wordTx(_av.idea,{dark:1})}</div>):null;})()}
               </div>
             )}
           </>)}
           {learnPhase==='practice'&&(<>
             {openStep>=learnLine.length&&LIB[openIdx].vars&&wide&&!_lsHide&&(
-              <div style={{width:'100%',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'9px 11px'}}>
+              <div {...wordOn(wordOpen)/* LS43 */} style={{width:'100%',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'9px 11px'}}>
                 <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'var(--ac2)',fontWeight:700,marginBottom:6,textAlign:'center'}}>{learnLabel.includes(' → ')?"♟ Other ways this can go":"♟ Other ways this can go. Tap a line to watch it through"}</div>
                 <div style={{display:'flex',gap:7,overflowX:'auto',WebkitOverflowScrolling:'touch',padding:'2px 1px 6px'}}>
                   {LIB[openIdx].vars.map((v,vi)=>{const active=learnLabel.endsWith(v.name);const got=lineDays(LIB[openIdx].name+'§'+v.name).length>=1;return(
                     <button key={vi} onClick={()=>pickVariation(v)} style={{flexShrink:0,minHeight:44 /* LY31 */,padding:'8px 13px',borderRadius:18,whiteSpace:'nowrap',border:active?'1.5px solid var(--ac)':'1px solid rgba(255,255,255,.22)',background:active?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',color:active?'var(--ac2)':'#fff',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>{got?'✓ ':''}{v.name}</button>);})}
                 </div>
-                {(()=>{const _av=LIB[openIdx].vars.find(v=>learnLabel.endsWith(v.name));return _av&&_av.idea?(<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.58)',lineHeight:1.4,marginTop:2}}>{_av.idea}</div>):null;})()}
+                {(()=>{const _av=LIB[openIdx].vars.find(v=>learnLabel.endsWith(v.name));return _av&&_av.idea?(<div style={{fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.58)',lineHeight:1.4,marginTop:2}}>{wordTx(_av.idea,{dark:1})}</div>):null;})()}
               </div>
             )}
             {/* batch 18 LS22: the second set of move buttons (first, back, LIVE, forward, last; wide screens only since #372) stood here, with a second progress
@@ -24487,10 +24487,10 @@ function AppMain(){
           {lessonShort&&lessonCountFold&&_lessonCountRow(44)}{/* #555 B2 (his rule of 9 Dec, the board is always as big as it can be): under 700 tall the Lesson N of M row is the More sheet's first row again, as on main (#554 item 116) */}
           {(()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;const nb=(on)=>({flex:1,minHeight:44,padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:on?'pointer':'default',opacity:on?1:.35,lineHeight:1.3,paddingTop:6,paddingBottom:6,overflowWrap:'anywhere'});/* #549 item (100): the previous and next lesson NAMES wrap inside their buttons instead of ellipsising (the longest real name, 209px with its arrow, was cut to 140 at 320 and 168 at 375); this is a sheet, so a taller button costs no board */
             return(<div data-ct="lesson-sheet-nav" style={{display:'flex',gap:8}}><button onClick={()=>{if(hasPrev){setLessonMore(false);selectOpening(idxs[pos-1]);}}} disabled={!hasPrev} style={nb(hasPrev)}>{'\u2039'} {hasPrev?LIB[idxs[pos-1]].name:'First lesson'}</button><button onClick={()=>{if(hasNext){setLessonMore(false);selectOpening(idxs[pos+1]);}}} disabled={!hasNext} style={nb(hasNext)}>{hasNext?LIB[idxs[pos+1]].name:'Last lesson'} {'\u203A'}</button></div>);})()}
-          {LIB[openIdx].vars&&LIB[openIdx].vars.length>0&&(<div data-ct="lesson-sheet-lines" style={{background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'9px 11px'}}>
+          {LIB[openIdx].vars&&LIB[openIdx].vars.length>0&&(<div data-ct="lesson-sheet-lines" {...wordOn(wordOpen)/* LS43 */} style={{background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'9px 11px'}}>
             <div style={{fontSize:13,color:'var(--ac2)',fontWeight:700,marginBottom:6}}>{learnLabel.includes(' → ')?"♟ Other ways this can go":"♟ Other ways this can go. Tap a line to watch it through"}</div>
             <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{LIB[openIdx].vars.map((v,vi)=>{const active=learnLabel.endsWith(v.name);const got=lineDays(LIB[openIdx].name+'§'+v.name).length>=1;return(<button key={vi} onClick={()=>{setLessonMore(false);pickVariation(v);}} style={{minHeight:44 /* batch 18 LY31: was 33; drawn 44, as the failure lines under them, for in rows 7 apart an unseen area would run over the next row's */,padding:'8px 13px',borderRadius:18,border:active?'1.5px solid var(--ac)':'1px solid rgba(255,255,255,.22)',background:active?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',color:active?'var(--ac2)':'#fff',fontWeight:800,fontSize:13,cursor:'pointer'}}>{got?'✓ ':''}{v.name}</button>);})}</div>
-            {_sideVar&&_sideVar.idea&&(<div data-ct="lesson-sheet-line-idea" style={{fontSize:14,color:'rgba(255,255,255,.9)',lineHeight:1.5,marginTop:9}}>{_sideVar.idea}</div>)}{/* batch 18 LS37: the introduction of the line that is on, the words of its first card, for a second read */}
+            {_sideVar&&_sideVar.idea&&(<div data-ct="lesson-sheet-line-idea" style={{fontSize:14,color:'rgba(255,255,255,.9)',lineHeight:1.5,marginTop:9}}>{wordTx(_sideVar.idea,{dark:1})}</div>)}{/* batch 18 LS37: the introduction of the line that is on, the words of its first card, for a second read */}
           </div>)}
           {Array.isArray(LIB[openIdx].fails)&&LIB[openIdx].fails.length>0&&(<div data-ct="lesson-sheet-fails" style={{background:'rgba(236,92,78,.10)',border:'1px solid rgba(236,92,78,.35)',borderRadius:12,padding:'9px 11px'}}>{/* LS5: the technique's named failure lines */}
             <div style={{fontSize:13,color:'#f3a59c',fontWeight:700,marginBottom:6}}>What goes wrong: watch it, then avoid it</div>
