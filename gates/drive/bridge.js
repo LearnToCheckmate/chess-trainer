@@ -60,7 +60,8 @@ function store(seed,opt){const lists=(opt&&opt.lists)||null;const docs=new Map(O
   let clock=null;const time=()=>clock===null?Date.now():clock;
   const allow=(op,p,cur,next,who)=>{if(!rules)return;let ok=false;try{ok=!!rules(op,p,cur,next,who,docs);}catch(e){ok=false;}if(!ok){denied.push({who,op,path:p});throw fail('permission-denied','Missing or insufficient permissions.');}};
   const merged=(cur,data,merge,ms)=>{const base=(merge&&cur)?clone(cur):{};data=timed(data||{},ms===undefined?time():ms);for(const k of Object.keys(data)){const v=data[k];
-      if(v&&v.__op==='union'){const a=Array.isArray(base[k])?base[k]:[];for(const it of v.items)if(!a.some(e=>JSON.stringify(e)===JSON.stringify(it)))a.push(clone(it));base[k]=a;}
+      if(v&&v.__at){base[k]=Object.assign({},clone(base[k])||{});for(const [n,x] of v.__at)base[k][n]=clone(x);}
+      else if(v&&v.__op==='union'){const a=Array.isArray(base[k])?base[k]:[];for(const it of v.items)if(!a.some(e=>JSON.stringify(e)===JSON.stringify(it)))a.push(clone(it));base[k]=a;}
       else if(v&&v.__op==='remove')base[k]=(Array.isArray(base[k])?base[k]:[]).filter(e=>!v.items.some(it=>JSON.stringify(it)===JSON.stringify(e)));
       else if(v!==undefined)base[k]=clone(v);}return base;};
   const match=(q,from)=>{const out=[];for(const [p,v] of (from||docs)){if(p.indexOf(q.path+'/')!==0||p.slice(q.path.length+1).indexOf('/')>=0)continue;
@@ -93,8 +94,10 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
   const same=(a,b)=>!!a&&!!b&&JSON.stringify([...a])===JSON.stringify([...b]);
   const say=(s,m,mem)=>{s.last=m;s.told++;try{s.cb(s.t.coll?qsnap([...m.keys()],m,mem):snap(s.t.path,m,mem));}catch(e){}};
   const hold=async()=>{if(opt.wait)await new Promise(r=>setTimeout(r,opt.wait));else await tick();};
-  const nested=(v,inList)=>Array.isArray(v)?(inList||v.some(x=>nested(x,true))):!!v&&typeof v==='object'&&Object.keys(v).some(k=>nested(v[k],false));
+  const nested=(v,inList)=>v&&v.__at?v.__at.some(x=>nested(x[1],false)):Array.isArray(v)?(inList||v.some(x=>nested(x,true))):!!v&&typeof v==='object'&&Object.keys(v).some(k=>nested(v[k],false));
   const flat=(ops)=>{for(const o of ops)if(o.data&&nested(o.data,false))throw fail('invalid-argument','Function called with invalid data. Nested arrays are not supported (found in document '+o.path+')');return ops;};
+  // the arguments of an update after its document: one object, or field path and value in turn. A path of two names changes one name of a map and leaves the others (kept as {__at:[[name, value], ...]} until the store has the document)
+  const byPath=(a)=>{if(a.length===1&&!(a[0]&&a[0].n))return a[0];const d={};for(let i=0;i<a.length;i+=2){const n=a[i]&&a[i].n?a[i].n:[a[i]];if(n.length===1)d[n[0]]=a[i+1];else{if(!d[n[0]]||!d[n[0]].__at)d[n[0]]={__at:[]};d[n[0]].__at.push([n[1],a[i+1]]);}}return d;};
   const write=(ops)=>new Promise((ok,no)=>{flat(ops);const w={ops},go=()=>{const i=mine.indexOf(w);if(i>=0)mine.splice(i,1);try{S.commit(who,ops,null);ok();}catch(e){no(e);if(opt.echo)echo();}};if(opt.echo){mine.push(w);echo();}if(line==='up')setImmediate(go);else queue.push(go);});
   const storeMod={getFirestore:()=>({standin:true}),
     doc:(a,...p)=>{const pth=((a&&a.coll)?[a.path]:[]).concat(p).join('/');return {path:pth,id:idOf(pth)};},collection:(a,...p)=>({path:p.join('/'),coll:true,wh:[]}),
@@ -103,7 +106,11 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     getDoc:async(r)=>{asked.push('getDoc '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document because the client is offline.');S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
     getDocs:async(q)=>{asked.push('getDocs '+q.path+(line==='up'?'':' (from memory)'));await tick();if(line!=='up'){const m=memory();return qsnap(S.match(q,m),m,true);}if(!S.mayList(q,who))throw fail('permission-denied','Missing or insufficient permissions.');return qsnap(S.match(q),S.docs,false);},
     setDoc:(r,d,o)=>{asked.push('setDoc '+r.path);return write([{k:'set',path:r.path,data:d,merge:!!(o&&(o.merge||o.mergeFields))}]);},
-    updateDoc:(r,d)=>{asked.push('updateDoc '+r.path);return write([{k:'update',path:r.path,data:d}]);},
+    // what index.html's own writes to the account use [batch 18 B34, the final read's copy of this driver]: an update by field path, a batch, and the read that asks the server or fails
+    FieldPath:class{constructor(...n){this.n=n;}},
+    updateDoc:(r,...a)=>{asked.push('updateDoc '+r.path);return write([{k:'update',path:r.path,data:byPath(a)}]);},
+    writeBatch:()=>{const ops=[],b={update:(r,...a)=>{ops.push({k:'update',path:r.path,data:byPath(a)});return b;},set:(r,d,o)=>{ops.push({k:'set',path:r.path,data:d,merge:!!(o&&(o.merge||o.mergeFields))});return b;},delete:(r)=>{ops.push({k:'delete',path:r.path});return b;},commit:()=>{asked.push('batch '+[...new Set(ops.map(o=>o.path))].join(' '));return write(ops);}};return b;},
+    getDocFromServer:async(r)=>{asked.push('getDocFromServer '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document from server.');S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
     deleteDoc:(r)=>{asked.push('deleteDoc '+r.path);return write([{k:'delete',path:r.path}]);},
     addDoc:(c,d)=>{const p=c.path+'/'+S.newId();asked.push('addDoc '+p);return write([{k:'set',path:p,data:d}]).then(()=>({path:p,id:idOf(p)}));},
     // the default listener: a first answer (the server's on a line that is up; memory's, marked so, when the SDK is offline), then only when its documents change
@@ -115,7 +122,7 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     runTransaction:async(db,fn)=>{asked.push('runTransaction'+(line==='dead'?' (refused: offline)':''));await hold();if(line==='dead')throw fail('unavailable','No connection established.');
       const n=S.newTx(),ops=[];let wrote=false;
       const tx={get:async(r)=>{if(wrote)throw new Error('Firestore transactions require all reads to be executed before all writes.');await tick();S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
-        set:(r,d,o)=>{wrote=true;ops.push({k:'set',path:r.path,data:d,merge:!!(o&&o.merge)});return tx;},update:(r,d)=>{wrote=true;ops.push({k:'update',path:r.path,data:d});return tx;},delete:(r)=>{wrote=true;ops.push({k:'delete',path:r.path});return tx;}};
+        set:(r,d,o)=>{wrote=true;ops.push({k:'set',path:r.path,data:d,merge:!!(o&&o.merge)});return tx;},update:(r,...a)=>{wrote=true;ops.push({k:'update',path:r.path,data:byPath(a)});return tx;},delete:(r)=>{wrote=true;ops.push({k:'delete',path:r.path});return tx;}};
       const out=await fn(tx);S.commit(who,flat(ops),n);return out;}};
   const auth={currentUser:user?{uid:user.uid,displayName:user.name||null,email:user.email||'',photoURL:user.photo||'',getIdToken:async()=>'token-of-'+user.uid}:null,_cbs:[]};
   const authMod={getAuth:()=>auth,GoogleAuthProvider:class{setCustomParameters(){}},signInWithPopup:async()=>{throw fail('auth/popup-blocked');},signInWithRedirect:async()=>{},getRedirectResult:async()=>null,

@@ -20,6 +20,7 @@
 //
 // THE LINES
 //  node  TC-PL18a DENOMINATOR a game on a good line: each clock loses what its player thought, the mate ends it, both hear one result, the rules refused nothing
+//        TC-PL18x DENOMINATOR the driver under all of this has every function that index.html takes from the SDK, so the page goes its own way here and not an older one
 //        TC-PL18b THE LATE MOVE: his line is gone, he moves, the line comes back 20, 40, 60, 80 seconds later: nobody has lost, the other has his whole clock from when he sees the move, and the one whose line it
 //                 was has paid all but 15 seconds of it
 //        TC-PL18c ... and gone for longer than his clock and 15 seconds he has lost on time, whatever he played meanwhile: a mate does not go over it, also where the rules are not published; and each phone
@@ -100,6 +101,9 @@ async function node(){const T='node ';
   // (a) a good line
   {const w=await world({doc:{moves:[],clk:{w:60000,b:60000},tc:{kind:'live',label:'1 min',init:60,inc:0}}});for(const [p,san,think] of [[w.W,'f3',4],[w.K,'e5',3],[w.W,'g4',6],[w.K,'Qh4#',5]]){await w.tick(think);p.tap(san);await B.settle(14);}await w.tick(3);const g=w.G();
     L.say(g.moves.length===4&&g.result==='0-1'&&g.endBy==='mate'&&near(g.clk.w,50000)&&near(g.clk.b,52000)&&J(w.results(w.W))==='["0-1 mate"]'&&J(w.results(w.K))==='["0-1 mate"]'&&w.S.denied.length===0,T+'TC-PL18a DENOMINATOR a game on a good line: '+g.moves.join(' ')+', '+g.result+' by '+g.endBy+'; White thought 10 s and has '+secs(g.clk.w)+' of 60, Black 8 s and '+secs(g.clk.b)+'; both phones heard one result, nothing was refused ('+w.S.denied.length+')',{g,denied:w.S.denied});}
+  // (x) the driver has what the page takes from the SDK [the final read: without FieldPath, writeBatch and getDocFromServer a save went the way AC15 and AC17 had replaced, in five gates]
+  {const html=fs.readFileSync(IDX,'utf8'),m=/const \{([^}]*)\} = storeMod;/.exec(html),want=(m?m[1]:'').split(',').map(s=>s.trim()).filter(Boolean),P=await B.phone(B.store({}),WU,{index:IDX}),none=want.filter(n=>typeof P.sdk[n]!=='function');
+    L.say(want.length>=15&&!none.length,T+'TC-PL18x DENOMINATOR the driver has each of the '+want.length+' functions index.html takes from Firestore\'s SDK'+(none.length?', but '+none.join(', '):''),{want,none});}
   // (b) the late move
   {const out=[],bad=[];for(const [w0,b0,gone] of [[60,35,20],[60,35,40],[60,35,60],[90,60,80]]){const w=await world({doc:{clk:{w:w0*1000,b:b0*1000}}});await w.cut(w.W);await w.tick(5);w.W.tap('Nf3');await B.settle(10);await w.tick(gone-5);const before=w.K.og.moves.length,saw=w.W.waits;
       await w.mend(w.W);const his=w.K.left('b'),paid=w0*1000-5000-Math.max(0,(gone-5)*1000-GRACE);await w.tick(1);const none=w.G().result==null;await w.tick(3);w.K.tap('Nc6');await B.settle(20);await w.tick(2);const g=w.G();
