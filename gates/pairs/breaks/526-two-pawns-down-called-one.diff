@@ -1,11 +1,8 @@
 diff --git a/lessons.js b/lessons.js
-index ffed6df..21422c6 100644
 --- a/lessons.js
 +++ b/lessons.js
-@@ -1340,5 +1340,5 @@ const MORE=[
-    line:["e4", "e5", "f4", "exf4", "Nf3", "Be7", "Bc4", "Bh4+", "g3", "fxg3", "O-O"],
-    idea:"Black plays …Be7 to drop the bishop to h4 with check and stop White castling. White can ignore it: castle into the gambit and use the open f-file and lead in development.",
+@@ -1343,3 +1343,3 @@
+    idea:"Black plays …Be7 to drop the bishop to h4 with check and stop White castling. White can ignore it: castle into the gambit and use the half-open f-file and lead in development.",
 -   notes:["King's pawn forward.", "Black mirrors.", "The King's Gambit.", "Black grabs the pawn.", "Develop and eye e5.", "The Cunningham: the bishop heads for h4.", "Aim the bishop at f7.", "Check, to stop White from castling.", "Block with the pawn.", "Black snaps it off and opens lines.", "Castle anyway: two pawns down for the half-open f-file, a development lead and pressure on f7."],
-+   notes:["King's pawn forward.", "Black mirrors.", "The King's Gambit.", "Black grabs the pawn.", "Develop and eye e5.", "The Cunningham: the bishop heads for h4.", "Aim the bishop at f7.", "Check, to stop White from castling.", "Block with the pawn.", "Black snaps it off and opens lines.", "Castle anyway: a pawn down for the open f-file, a development lead and pressure on f7."],
++   notes:["King's pawn forward.", "Black mirrors.", "The King's Gambit.", "Black grabs the pawn.", "Develop and eye e5.", "The Cunningham: the bishop heads for h4.", "Aim the bishop at f7.", "Check, to stop White from castling.", "Block with the pawn.", "Black snaps it off and opens lines.", "Castle anyway: a pawn down for the half-open f-file, a development lead and pressure on f7."],
     plans:"White ignores the material, plays d4, Nc3 and doubles on the f-file against f7. Black must give the pawn back, finish developing and trade attackers to reach a safe, slightly better structure."},
-   {name:"Two Knights Defense", video:{ id:"rKoZkrBWDbU", title:"The Knight Attack (4.Ng5) | Italian Game Theory", author:"Hanging Pawns", length:"32 min" },eco:"C57",side:"b",cat:"Defenses to 1. e4",
