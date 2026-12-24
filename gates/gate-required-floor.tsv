@@ -334,3 +334,4 @@
 445	444	raise	2026-12-23	557	build__1797783639411	RV71: gate 528, pasted games lose nothing without a word	-	572657c8161b
 446	445	raise	2026-12-23	557	build__1797783639411	RV74: a reader's nine sentences (gate 535)	-	eb188eb984eb
 447	446	raise	2026-12-24	557	build__1797783639411	RV76 (batch 18, B4): Show me at a missed brilliant move plays the review own line at once, in sight, and leaves no arrow (TC-RV76a..e)	-	b2c82f24ac23
+448	447	raise	2026-12-24	557	build__1797783639411	RV83 (batch 18, B4): a review sentence never carries a line kept for the game before - by steps, by a jump, by a swipe (TC-RV83a..e)	-	a887f7d3c75f
