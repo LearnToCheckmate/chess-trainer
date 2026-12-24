@@ -1,6 +1,6 @@
 // gates/measure-kunal-qh3.js  —  #443
 // Work item 1 of jobs/brilliant-gate-cannot-fire-on-a-non-sacrifice-only-move-2026-09-30, as far as
-// the data allows. The PGN of Kunal2023 vs abdallah050195 is NOT in this project, so this cannot be a
+// the data allows. The PGN of Kunal2023 vs sandycalmlake9 is NOT in this project, so this cannot be a
 // replay. What it is: a mechanical check of the BOARD CLAIM Kunal made - "it was a sacrifice, because
 // the bishop was being attacked" - using the shipped engine's own seeSq rather than a reading of a
 // screenshot.

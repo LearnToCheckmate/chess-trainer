@@ -167,8 +167,8 @@ L.run(async()=>{
   // the same in the bundle: a stored review graded under GRADE_VER 1, its engine output in ct_evalcache under the app's own key
   const ckey=(sans)=>{let h=5381;const str=sans.join(' ')+'|sf18c';for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+sans.length;};   // chess.jsx evalCacheKey, replicated: if it drifts H4 goes red, loudly
   const sans=res.plies.map(p=>p.san);
-  const row={src:'cc',acct:'kunal2023',pgn:FXR.pgn,white:'Kunal2023',black:'WataGwaan76',wr:'win',tc:'blitz',date:1793640000000};
-  const gk='cc:'+row.date+':Kunal2023:WataGwaan76';
+  const row={src:'cc',acct:'kunal2023',pgn:FXR.pgn,white:'Kunal2023',black:'AmberTempo6',wr:'win',tc:'blitz',date:1793640000000};
+  const gk='cc:'+row.date+':Kunal2023:AmberTempo6';
   const stored={bril:1,great:20,inacc:3,mist:2,blun:1,obril:0,src:'review',engine:'sf',gv:1};
   const store=(gv)=>({ct_ccuser:'kunal2023',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[row]},ct_pool:'3',ct_gamestats:{[gk]:{...stored,gv}},ct_evalcache:{[ckey(sans)]:{...FXR.cache,at:Date.now()}},ct_mybrilliancies:[],ct_bril_rule:'2',ct_grades2:'0'});   // #550 item (20): the grades switch off, so GRADE_VER is the rule's own (1, 2 or 3) and the H block reads the brilliant regrade alone
   // #550 [jobs/an-assertion-keyed-to-a-selector-its-own-build-adds-cannot-control-2026-09-29]: the sheet is found by WHAT IT SAYS - its

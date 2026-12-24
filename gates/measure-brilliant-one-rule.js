@@ -193,7 +193,7 @@ async function rule3List(dir,out,ccFile){
   console.log(`\n# searched ${jobs.length} positions in ${Math.round((Date.now()-t0)/1000)}s`);
   if(out)fs.writeFileSync(out,JSON.stringify({srcMd5:E.SOURCE_MD5,depth:DEPTH,plies,searched:jobs.length,rows},null,1));
 }
-// --grades <pgn-dir> <saved-reviews.json> [out.json]: #550 item (20), jobs/reconcile-kevitsch-review-vs-chesscom. Every position of every
+// --grades <pgn-dir> <saved-reviews.json> [out.json]: #550 item (20), jobs/reconcile-flatlake-review-vs-chesscom. Every position of every
 // saved-review game searched (the review's own evW/ev2W/bU/aU), every ply graded by the SHIPPED sfGradePly with gradeHist, once with the
 // item (20) grades (grades2 true) and once with the grades they replace (false), the summary's Book overlay (effLabel over
 // openingBookPlies, the named-position table; the lesson lines are not loaded here) applied to both, and each compared with chess.com's

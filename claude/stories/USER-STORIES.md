@@ -160,7 +160,7 @@ As a player, I see one card with the categories down the side and one value colu
   games the accuracy ordering agrees, Brilliant is equal and Book within 1 per side, accuracy MAE is at most 5.7 with the mean
   signed error within 3.0, and no move is Great where both the best and the second line are already decided (both above 90%
   or both below 10% winning chances). NOT MET at #549 and measured, not asserted by the suite (#549 item (34),
-  jobs/reconcile-kevitsch-review-vs-chesscom). (TC-R167, TC-R168)
+  jobs/reconcile-flatlake-review-vs-chesscom). (TC-R167, TC-R168)
 - The Skills panel (data-ct rev-skills, #368) is present under the accuracy table with its nine counted rows,
   and a number with moves behind it is a button that jumps into the review at that ply. (TC-R05)
 - The footer (Back to games, Start review; data-ct rev-summary-foot, #334) is pinned inside the viewport at
@@ -1312,7 +1312,7 @@ that opening it costs me no triage.
 The clauses, each one measurable:
 1. **The list holds only outstanding asks.** An ask leaves the list when it has been provided, when it is no longer
    needed, or when it is not yet due. MEASURED at #451: of the four asks the job carries, one was already provided
-   (Desk item kevitsch-chesscom-review, choice "sent", 2026-09-22T21:30:50Z) and one is not due (it is added by the
+   (Desk item flatlake-chesscom-review, choice "sent", 2026-09-22T21:30:50Z) and one is not due (it is added by the
    build that closes the last of three named drill jobs, all three still status "ready"), so the list holds two.
 2. **A card states what to capture, the exact taps, and where to put it, and nothing else.** No card explains a
    build number or justifies itself to him; the reason a card exists belongs in the tracker, not on his screen.
@@ -2483,7 +2483,7 @@ As a player reviewing my games, a sacrifice that is sound and leaves me not wors
 - The thirteen named chess.com Brilliants stay Brilliant. (TC-R194h)
 
 ### US-R128 My moves are graded the way chess.com grades them
-*Added #550, item (20), jobs/reconcile-kevitsch-review-vs-chesscom; Kunal's answers B9C-GRADE-BEST ("what does chess.com do? Align wiht them"), B9C-GRADE-GREAT "narrow" ("match to chess.com"), B10-SHIP-ON "on"; the rules of docs/grade-boundaries-design-2026-11-10.*
+*Added #550, item (20), jobs/reconcile-flatlake-review-vs-chesscom; Kunal's answers B9C-GRADE-BEST ("what does chess.com do? Align wiht them"), B9C-GRADE-GREAT "narrow" ("match to chess.com"), B10-SHIP-ON "on"; the rules of docs/grade-boundaries-design-2026-11-10.*
 As a player comparing my review with chess.com's, Best means the engine's own move, Great means the only good move, Miss means I let my opponent's mistake go, Forced means I had no choice, and the other grades follow chess.com's bands, so the two reviews tell the same story.
 - The grades are on by default, with a switch on the menu's New features section, and stored reviews are graded again. (TC-R196a, TC-R196h)
 - A move that is not the engine's is Excellent at best, and the bands are 3, 6, 10 and 25 points of winning chances. (TC-R196b)
