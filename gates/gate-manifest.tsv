@@ -546,3 +546,4 @@
 550-a-wrong-move-gets-its-true-reason.js	required	557	2026-12-24	build__1797783639411	GEOMETRY: arms a to k read no screen. Arms l to n stand at his phone (kunal761, 375x761,	PZ22: gate 550 (a wrong move in a puzzle gets its true reason)
 594-review-on-ipad-sideways-and-a-computer.js	required	557	2026-12-24	build__1797783639411	GEOMETRY [batch 18 B7, LY40]: the four windows his answer is closed on - 1180x820 (an iP	LY40: gate 594 (Review on the iPad sideways and the computer)
 560-a-chess-word-says-what-it-means.js	required	557	2026-12-24	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; a less	LS43: gate 560 (tap a chess word to see what it means)
+556-the-reason-for-a-good-move-says-what-it-does.js	required	557	2026-12-24	build__1797783639411	GEOMETRY: none. The sentences do not depend on the screen; this gate has no browser in i	RV82: gate 556 (the reason for a good move says what it does)
