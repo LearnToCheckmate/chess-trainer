@@ -190,6 +190,7 @@ DukeKarl
 DukeKarlCountIsouard99
 Else
 Eve
+example-player
 example_player
 Finn
 Friend
@@ -244,6 +245,9 @@ Reader
 Robin
 Rook_Lift
 Sam
+Sam Rivers
+sam_rivers
+sample-opponent
 Scholar
 Set_up
 Shorty
