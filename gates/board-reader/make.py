@@ -288,6 +288,19 @@ def styled(ps, rng):
         shade = rng.random() < 0.3
     if shade:
         out = {k: _shade(L, A, st) for k, (L, A) in out.items()}
+    if rng.random() < 0.7:    # EVERY MAKER DRAWS A PIECE A LITTLE WIDER, TALLER OR MORE SLANTED: the whole set is bent the same small way
+        sx, sy = float(rng.uniform(0.86, 1.0)), float(rng.uniform(0.86, 1.0))
+        if rng.random() < 0.5: sx = 1.0
+        else: sy = 1.0
+        kk = float(rng.uniform(-0.1, 0.1)); th = float(np.clip(rng.normal(0, 0.04), -0.1, 0.1))
+        F = np.array([[math.cos(th), -math.sin(th)], [math.sin(th), math.cos(th)]]) @ np.array([[1.0, kk], [0.0, 1.0]]) @ np.diag([sx * 0.95, sy * 0.95])
+        Fi = np.linalg.inv(F); c = M / 2.0
+        co = (Fi[0, 0], Fi[0, 1], c - Fi[0, 0] * c - Fi[0, 1] * c, Fi[1, 0], Fi[1, 1], c - Fi[1, 0] * c - Fi[1, 1] * c)
+        def bend(L, A):
+            pa = np.asarray(Image.fromarray(np.clip(A * 255 + 0.5, 0, 255).astype(np.uint8)).transform((M, M), Image.AFFINE, co, Image.BICUBIC), np.float32) / 255
+            pl = np.asarray(Image.fromarray(np.clip(L * A * 255 + 0.5, 0, 255).astype(np.uint8)).transform((M, M), Image.AFFINE, co, Image.BICUBIC), np.float32) / 255
+            return np.where(pa > 1e-3, pl / np.maximum(pa, 1e-3), 0).clip(0, 1).astype(np.float32), pa
+        out = {k: bend(L, A) for k, (L, A) in out.items()}
     r = rng.random()
     if r < 0.10:        # thinner, as a light print or a thin face
         out = {k: (L, _minf(A, 1)) for k, (L, A) in out.items()}
@@ -429,12 +442,12 @@ def compose(rng, grid, flip, pieces, kind, s0):
     chk = ((yy // s0 + xx // s0) % 2 == 1)          # the top left square of a board is a light one from either side
     board = np.where(chk, dk, lt).astype(np.float32)
     if mode == 'hatch':
-        per = float(rng.uniform(s0 / 14.0, s0 / 5.0)) + 2.0; wd = float(rng.uniform(0.25, 0.5)); ink = float(rng.uniform(0.0, 0.3))
+        per = float(rng.uniform(s0 / 16.0, s0 / 7.0)) + 1.0; wd = float(rng.uniform(0.25, 0.5)); ink = float(rng.uniform(0.0, 0.3))   # 6 to 13 lines across a square, as books hatch them
         sgn = 1 if rng.random() < 0.5 else -1
         lines = (((xx + sgn * yy) % per) < per * wd)
         board = np.where(chk & lines, ink, lt).astype(np.float32)
     elif mode == 'dots':
-        per = float(rng.uniform(s0 / 12.0, s0 / 6.0)) + 2.0; ink = float(rng.uniform(0.0, 0.3)); rad = float(rng.uniform(0.28, 0.42))
+        per = float(rng.uniform(s0 / 22.0, s0 / 9.0)) + 1.0; ink = float(rng.uniform(0.0, 0.3)); rad = float(rng.uniform(0.28, 0.42))   # 8 to 17 dots across a square (a printer's screen is finer still)
         d = np.hypot((xx % per) - per / 2, (yy % per) - per / 2) < per * rad
         board = np.where(chk & d, ink, lt).astype(np.float32)
     elif rng.random() < 0.25:   # wood or stone: a slow change of grey and fine streaks
@@ -490,7 +503,7 @@ def compose(rng, grid, flip, pieces, kind, s0):
             v = lt if (7 + i) % 2 == 1 else dk
             _text(canvas, (bx + i * s0 + (p if fleft else s0 - p), by + side - p), files[i], f, v, al, ('l' if fleft else 'r') + 'b')
     # the pieces
-    scale = float(rng.uniform(0.74, 1.0)); dy0 = float(rng.uniform(-0.03, 0.05)); ps = max(8, int(round(s0 * scale)))
+    scale = float(rng.uniform(0.74, 1.08)); dy0 = float(rng.uniform(-0.03, 0.05)); ps = max(8, int(round(s0 * scale)))   # up to a little over the square, as this app draws its own pieces (1.06)
     small = {}
     for k, (L, A) in pieces.items():
         pm = Image.fromarray(np.clip(L * A * 255 + 0.5, 0, 255).astype(np.uint8)).resize((ps, ps), Image.LANCZOS)
