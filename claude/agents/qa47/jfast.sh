@@ -5,7 +5,7 @@ geo=kunal761; case $1 in sw) geo=w761h375;; pdu) geo=w820h1180;; pds) geo=w1180h
 B=$F/w-fast.js; python3 - $S/b7o/q47.js $B <<'P'
 import re,sys
 s=open(sys.argv[1],encoding='utf8').read(); n=len(re.findall(r'\w+=\w+\.max\|\|15e3',s)); assert n==1,n
-s=re.sub(r'(\w+)=(\w+)\.max\|\|15e3',r'\1=2500',s); s=re.sub(r'(15\. Nxg6 hxg6) 16\. f4 .*? 52\. Ka3 1-0',r'\1 1-0',s); open(sys.argv[2],'w',encoding='utf8').write(s)
+s=re.sub(r'(\w+)=(\w+)\.max\|\|15e3',r'\1=2500',s); s=re.sub(r'(15\. Bxa8 Nb6) 16\. Qc7 .*? 52\. Nd8 1-0',r'\1 1-0',s); open(sys.argv[2],'w',encoding='utf8').write(s)
 P
 WG=$1 WGEO=$geo WFROM=$2 WN=$3 WX=${WX:-10} WLIM=${4:-30} WDUMP=1 timeout $(( ${4:-30} + 10 )) bash $F/jw.sh $B $F/out/fast-$1-$2.txt; rm -f $B
 grep -E " ok  | MISS |tap missed|text:|THREW|^end|\"err\"" $F/out/fast-$1-$2.txt | cut -c1-${W:-420}
