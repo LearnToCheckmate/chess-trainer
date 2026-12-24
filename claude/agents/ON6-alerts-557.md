@@ -48,7 +48,8 @@ The app's manifest already says `"display": "standalone"`, which an iPhone needs
 - **One alert a game**: the alert's tag is its game; the worker closes the one still waiting before it shows the newer one, and the push service is
   told the same (the Topic header), so a phone that was off gets only the newest.
 - **A tap** opens `./?g=<code>` (the invite link's own road) or `./?friends=1`; an open app is told by the worker and goes there from wherever it is.
-- **Ending them**: a switch off takes the phone out of that kind; a sign-out takes it out of every list, tells the push service to forget the address
+- **Ending them**: a switch off takes the phone out of that kind, and the last one off takes its address out of the account too, at once (AC22, 24 Dec; gate 602);
+  a sign-out takes it out of every list, tells the push service to forget the address
   and tells the worker nobody is signed in, so even a sign-out without a connection leaves nothing coming (the worker then shows one neutral line and
   takes the phone off the push service); deleting the account deletes the document.
 

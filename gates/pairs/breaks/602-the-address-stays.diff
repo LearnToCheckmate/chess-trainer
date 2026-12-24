@@ -1,0 +1,13 @@
+diff --git a/index.html b/index.html
+index 73932d5..68b3344 100644
+--- a/index.html
++++ b/index.html
+@@ -803,7 +803,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       /* the account is told what this phone's switches say (me.on). later: it could not be told, and the phone keeps `due` */
+       async function _aTell(uid,me){ const was=JSON.stringify(me), out=function(t){ return t!==me.tok; };
+         try{ if(navigator.onLine===false) throw new Error('offline');
+-          await Promise.race([_aWrite(uid,function(L){ A_KINDS.forEach(function(k){ if(!me.on[k]) L[k]=L[k].filter(out); }); if(!_aAny(me.on)) L.tokens=L.tokens.filter(out); }),
++          await Promise.race([_aWrite(uid,function(L){ A_KINDS.forEach(function(k){ if(!me.on[k]) L[k]=L[k].filter(out); }); if(false) L.tokens=L.tokens.filter(out); }),
+             new Promise(function(_,no){ setTimeout(function(){ no(new Error('late')); },8000); })]); }
+         catch(e){ return Object.assign({},me.on,{later:true}); }
+         if(JSON.stringify(_aLocal())===was){   /* another tap may have come in between: then the record is that one's */
