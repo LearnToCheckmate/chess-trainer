@@ -4571,12 +4571,15 @@ function takeCost(s,V){const F=s.F,W=s.side==='w',no=(n)=>W?(n+'.'):(n+'...'),nm
     const g={...makeMove(s.post,s.rep),turn:s.Ot,ep:null},m=uciToMove(g,s.T.line.ucis[0]),q=m&&g.board[m.tr][m.tc],c=(q&&q.c===s.side)?q.t:(s.T.line.caps.filter(x=>x.side===s.Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0))[0]||{}).t;
     if(c&&big<3)return say('allowed '+RN+', which hits '+(c==='p'?'a pawn':(my+' '+RT_PW[c])),'allowed '+RN);}
   if(s.w!=='W3'&&big<3){const t=missed();if(t&&t.length>1)return t;}
-  // where it left that side
-  const a=s.e0,b=s.e1;
-  if(a>=3)return b>=1.5?say('gave back much of '+my+' lead'):b>-3?say('let a winning game go'):say('turned a winning game into a losing one','threw a winning game away');
-  if(a>=1.5)return b>=0.5?say('gave back much of '+my+' lead'):b>-1.5?say('gave '+my+' lead away'):say('turned a good game into a losing one','threw '+my+' lead away');
-  if(a>-1.5)return b<=-3?say('turned an even game into a losing one','left '+(V.k?(V.S(s.side)==='you'?'you':'them'):V.S(s.side))+' losing'):say('gave '+them+' the better game');
-  return say('made a hard game harder');}
+  // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three)
+  const a=s.e0,b=s.e1,me=V.k?(V.S(s.side)==='you'?'you':'them'):V.S(s.side);
+  if(a<=-1.5)return say('made a hard game harder');
+  if(b<=-3)return a>=3?say('turned a winning game into a losing one','threw a winning game away'):a>=0.5?say('turned a good game into a losing one','left '+me+' losing'):a>-0.5?say('turned an even game into a losing one','left '+me+' losing'):say('left '+me+' losing');
+  if(b>=(a>=3?1.5:0.5)&&a>=1.5)return say('gave back '+(b<=a*0.7?'much':'part')+' of '+my+' lead');
+  if(a>=3)return say('let a winning game go');
+  if(a<=-0.5)return say('made '+my+' game harder');
+  if(b<=-0.5)return say('gave '+them+' the better game');
+  return a>=0.5?say('gave '+my+(a>=1.5?' lead':' edge')+' away'):say('cost '+me+' a little');}
 /* 1, OF A GAME HE WON: his best moment - the move after which he stayed winning to the end (three pawns or more after it, never under a pawn and a half again), a Brilliant one first, with what
    it won; else the move that put him ahead for good (a pawn and a half, never under half a pawn again); else the slip of theirs the game ended on. '' where the board had not been won: a game
    won on time from a lost position has no such move */
@@ -4639,8 +4642,8 @@ function takeStale(rv,uc){try{const N=rv.plies.length,i=N-1,last=rv.positions[N]
 /* the three parts of a review's take, the second left out where there is nothing to say; [] for a review with no moves. les: the name of the opening's lesson, or '' */
 function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [];const Q=rv.summary||{},uc=(Q.userColor==='w'||Q.userColor==='b')?Q.userColor:null,V=rtV(uc),bk=Q.book||0,ended=String((rv.headers&&rv.headers.CTEnded)||'');
   const lab=(i)=>effLabel(an[i]&&an[i].cls,i,bk),n=(c)=>an.filter((a,i)=>a&&revMover(rv,i)===c&&lab(i)!=='Book').length,win=revWinner(rv),won=!!uc&&win===uc,lost=!!uc&&!!win&&win!==uc,go='Start the review to step through the game.';
-  if((uc?n(uc):Math.min(n('w'),n('b')))===0)return [rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
-  const stale=takeStale(rv,uc),who=uc||(stale?revMover(rv,an.length-1):null),tI=revToughI(rv,who),side=tI>=0?revMover(rv,tI):(who||win||'w'),   /* who: his side; a pasted game drawn by stalemate is told of the side that gave it, whose move the first part names */
+  const stale=takeStale(rv,uc);if(!stale&&(uc?n(uc):Math.min(n('w'),n('b')))===0)return [rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
+  const who=uc||(stale?revMover(rv,an.length-1):null),tI=revToughI(rv,who),side=tI>=0?revMover(rv,tI):(who||win||'w'),   /* who: his side; a pasted game drawn by stalemate is told of the side that gave it, whose move the first part names */
     S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
   /* the positions this game put into Practice your mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
   let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}

@@ -175,7 +175,7 @@ L.run(async()=>{
             ['his game, won with no slip',T({},{uc:'w'}),'Try a stronger opponent next.']];
    for(const [nm,p,want] of C)L.say(p.length>=2&&end(p)===want&&!LIST.test(p.join(' ')),'node TC-R251b the take, '+nm+', points at what is there: "'+p.join(' | ')+'"'+(end(p)===want?'':' - expected it to end "'+want+'"'),p);
    const twice=C.map(c=>c[1]).filter(p=>new Set(p).size!==p.length||/(mistakes or blunders).*\1/.test(p.join(' ')));
-   L.say(C.length>=7&&twice.length===0&&T({},{uc:'w',n:0}).length===0,'node TC-R251b (must not) no take says a thing twice, and a review with no moves gets no words ('+twice.length+' of '+C.length+')',twice);
+   L.say(C.length>=7&&twice.length===0&&E.takeParts({analysis:[],plies:[],positions:[],summary:{}},'').length===0,'node TC-R251b (must not) no take says a thing twice, and a review with no moves gets no words ('+twice.length+' of '+C.length+')',twice);
    // the toughest-moment rule is Coach's take's own: an own Blunder or Mistake in the game, and the own slip that cost the most winning chances (wdrop)
    // [RE-KEYED RV53, batch 18: it was the largest raw loss at 90 or more, of any move; gate 444 reads the rule over whole games]
    let x=E.fromFEN(START);const pos=[x],pl=[];for(const s of OPERA){const m2=mv(x,s);pl.push({san:s,move:m2});x=E.makeMove(x,m2);pos.push(x);}
@@ -220,7 +220,7 @@ L.run(async()=>{
    const rv={plies:pl,positions:pos,analysis:an,plyBase:0,summary:{book:0}},w=TK(rv,29),q=TK(rv,19),b=TK(rv,10);
    let truth=false;try{let x=pos[30];for(const s of ['Qb8+','Nxb8','Rd8#'])x=E.makeMove(x,mv(x,s));truth=E.getStatus(x)==='checkmate'&&pos[29].turn==='b';}catch(e){}
    L.say(w==='15...Nxd7 allowed mate in two: 16.Qb8.'&&truth,'node TC-R234l the Opera Game\'s 15...Nxd7 is named with its number and what it allowed, and this gate plays the mate: "'+w+'"',w);
-   L.say(/^10\.\.\.cxb5 (?:gave|left|turned|let|made) [a-z ]+\.$/.test(q)&&b==='','node TC-R234l (must not) a slip no rung proves a reason for (10...cxb5) names no piece and no reply, only where it left Black, and a move that is no slip (6.Bc4) gets no words: '+JSON.stringify([q,b]),[q,b]);}
+   L.say(/^10\.\.\.cxb5 (?:gave|left|turned|let|made|cost) [A-Za-z ]+\.$/.test(q)&&!/pawn|knight|bishop|rook|queen/.test(q)&&b==='','node TC-R234l (must not) a slip no rung proves a reason for (10...cxb5) names no piece and no reply, only where it left Black, and a move that is no slip (6.Bc4) gets no words: '+JSON.stringify([q,b]),[q,b]);}
   if(process.env.CT_G169_NODE_ONLY){L.note('169 NARROWED by CT_G169_NODE_ONLY: the node lines only - the screen lines at kunal761 and 320x568 did NOT run');return;}
   // ── THE SCREEN: the bundle under test, both games, after stepping to the ply ────────────────────────────────────────────────────────
   const GOOD=/\b(Book|Best|Excellent|Good|Great)\b/;

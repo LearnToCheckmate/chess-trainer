@@ -39,11 +39,11 @@ console.log('444-coachs-take-names-the-real-toughest-moment: MEASURING chess.jsx
 const TAKES=[   // [the game, the voice, the take]: RE-KEYED RV85, the whole take to the letter
   ['g5-long-endgame',null,'56.f5 turned an even game into a losing one. Both of White’s mistakes came in the endgame. Tap the Mistake count below to step through both.'],
   ['g5-long-endgame','w','56.f5 turned an even game into a losing one. Both of your mistakes came in the endgame. Do one lesson from Endgames, in Discover.'],
-  ['g5-long-endgame','b','?'],
-  ['g4-club-b',null,'?'],
-  ['g4-club-b','b','?'],
-  ['g3-club-a',null,'?'],
-  ['g3-club-a','w','?'],
+  ['g5-long-endgame','b','65...f4, a brilliant move, won the game. Tap the Mistake count below to see your one mistake.'],
+  ['g4-club-b',null,'11.Qb3 lost a knight for a pawn after ...c4. All three of White’s mistakes and blunders came in the middlegame. Tap the Blunder count below to step through both.'],
+  ['g4-club-b','b','19...Bc8, a brilliant move, won the game. Tap the Blunder count below to see your one blunder.'],
+  ['g3-club-a',null,'15...g5 missed 15...Rxa4, winning White’s queen. Four times Black left a piece where it could be taken. Tap the Blunder count below to step through all 3.'],
+  ['g3-club-a','w','27.Ra7 won their knight and the game. Three times you left a piece where it could be taken. Open “Hanging piece” in Tactics: it trains your eye for this.'],
 ];
 const STALE={'':'10.Qe6 was stalemate, and 10.Bc4 was mate in four. ',w:'10.Qe6 was stalemate, and 10.Bc4 was mate in four. ',b:'Saved by stalemate: 10.Qe6 left you no move. '};
 const HIS=[   // his own games: how the take begins, and what it must not name
@@ -55,7 +55,7 @@ const SLIP=/^(Inaccuracy|Mistake|Blunder|Miss)$/;
 const chance=(cp)=>100/(1+Math.exp(-0.00368208*cp));   // this file's own: Lichess's published curve, the share of the point a score is worth
 const take=(rv,uc)=>{rv.summary.userColor=uc;return typeof E.takeParts==='function'?E.takeParts(rv,'').join(' '):'NO takeParts in this source';};
 // the slip a take leads with; '' for one that leads with a best moment, a stalemate or no move
-const named=(t)=>{const m=/^(?:You won, but )?(\d+\.(?:\.\.)?\S+) (?:allowed|lost|missed|let|turned|threw|gave|left|made) /.exec(t);return m?m[1]:'';};
+const named=(t)=>{const m=/^(?:You won, but )?(\d+\.(?:\.\.)?\S+) (?:allowed|lost|missed|let|turned|threw|gave|left|made|cost) /.exec(t);return m?m[1]:'';};
 const res=(pgn)=>(/\[Result "([^"]*)"\]/.exec(pgn)||[])[1]||'*';
 // one game as a review: the audit's from its recorded review, his from the recorded numbers (a ply that lost under 4 points of winning chances and allowed no mate cannot be a slip, so it
 // is not graded here, which is most of this gate's time)
@@ -84,7 +84,7 @@ L.run(async()=>{
   const worse=[];for(const r of got.filter(x=>x.i>=0)){let k=-1,c=cost(r.g,r.i)+0.05;for(let j=0;j<r.g.rv.plies.length;j++){if(r.uc&&r.g.rv.positions[j].turn!==r.uc)continue;if(!SLIP.test(lab(r.g,j)))continue;const d=cost(r.g,j);if(d>c){c=d;k=j;}}if(k>=0)worse.push(show(r)+' but '+AG.name(E,r.g.rv,k)+' cost '+c.toFixed(1));}
   L.say(got.length>=40&&worse.length===0,'node TC-RV53c and no other slip of that side cost more winning chances, counted here ('+worse.length+' of '+got.length+(worse.length?': '+worse.slice(0,4).join('; '):'')+')',worse.slice(0,8));
   // what a take says of the score before and after its move, held against the recorded scores (a pawn's play between the stored score and the one read past a forced reply, RV52)
-  const SAYS=[[/ let a winning game go\./,250,1e9,-350,200],[/ (?:turned a winning game into a losing one|threw a winning game away)\./,250,1e9,-1e9,-250],[/ turned a good game into a losing one\./,100,350,-1e9,-100],[/ (?:turned an even game into a losing one|left (?:you|White|Black) losing)\./,-200,200,-1e9,-250]];
+  const SAYS=[[/ let a winning game go\./,240,1e9,-360,210],[/ (?:turned a winning game into a losing one|threw a winning game away)\./,240,1e9,-1e9,-240],[/ turned a good game into a losing one\./,-10,360,-1e9,-240],[/ turned an even game into a losing one\./,-110,110,-1e9,-240],[/ left (?:you|White|Black) losing\./,-210,360,-1e9,-240]];
   const swing=(r)=>{const w=SAYS.find(x=>x[0].test(r.t));if(!w)return null;const s=r.g.rv.positions[r.i].turn==='w'?1:-1,a=s*r.g.cp[r.i],b=s*aft(r.g,r.i);return a>=w[1]&&a<=w[2]&&b>=w[3]&&b<=w[4]?'':show(r)+' "'+r.t.slice(0,70)+'" - '+(a/100).toFixed(1)+' to '+(b/100).toFixed(1);};
   const lead=got.filter(r=>r.first&&r.i>=0),said=lead.filter(r=>swing(r)!==null),wrong=said.map(swing).filter(Boolean);
   L.say(said.length>=3&&lead.length-said.length>=5&&wrong.length===0&&!rows.some(r=>/game-deciding/.test(r.t)),'node TC-RV53d a take says a move let a winning game go, or turned a game into a losing one, only where the recorded scores say so ('+said.length+' of '+lead.length+' takes say it; wrong: '+(wrong.slice(0,5).join('; ')||'none')+'), and none speaks of a "game-deciding" swing',wrong.slice(0,8));
