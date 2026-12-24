@@ -39,7 +39,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <div class="sum">
 <b>Cost</b><span>99 US dollars a year, from step 5 on. The four steps before it are free.</span>
 <b>Time</b><span>You work about five hours. The company's D-U-N-S number can take a week if it has none yet. How long Apple checks a company, Apple does not say. Apple looks at most apps within two days.</span>
-<b>Now</b><span>You can do step 2 today. The others wait for the name.</span>
+<b>Now</b><span>Nothing yet. The steps wait for the name, and the test build of step 2 is switched on with you, at the store sitting.</span>
 </div>
 
 <h2>Have this ready</h2>
@@ -69,6 +69,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <section class="step"><h3><i>2</i>Look at the app on a test iPhone</h3>
 <div class="chips"><span>You</span><span class="cost">Free</span><span>5 minutes, then the machine works</span></div>
 <ul>
+<li>The test build is not switched on yet: that is yours to do, at the store sitting. Its file stands ready beside the project, as ios/iphone-test-build.yml, and goes into the folder .github/workflows then.</li>
 <li>On github.com open the project and tap <b>Actions</b>.</li>
 <li>Tap <b>iPhone test build</b>, then <b>Run workflow</b>.</li>
 <li>Wait for the green tick and open that line.</li>
@@ -130,13 +131,15 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>Open <b>Keys</b>, tap the plus, tick <b>Sign in with Apple</b> and choose the same app. Download the key. That works only once. Keep it in your password manager.</li>
 <li>At console.firebase.google.com open <b>Authentication</b>, then <b>Sign-in method</b>, and switch on <b>Apple</b>. Type the Services ID, your team ID, the key's ID and the key itself.</li>
 <li>Never put the key in a file of the project. The project is public.</li>
-<li>Tell Claude. Claude puts Apple's own logo file beside the app's icons and switches both ways to sign in on.</li>
+<li>Download Apple's own logo for its button: at developer.apple.com/design/resources, under Sign in with Apple, the logo files. Apple allows no other logo there, and nobody may draw one.</li>
+<li>Give Claude the black logo for a button with a title, as an SVG file. It goes beside the app's icons under the name siwa-logo-black.svg.</li>
+<li>Tell Claude. Claude then switches both ways to sign in on.</li>
 </ul></section>
 
 <section class="step"><h3><i>8</i>Have it signed and uploaded</h3>
 <div class="chips"><span>You, then Claude</span><span class="cost">Free</span><span>15 minutes of yours</span></div>
 <ul>
-<li>GitHub's free Mac can do this. It needs a key from you.</li>
+<li>GitHub's free Mac can do this. It needs a key from you. You set the signing keys yourself, at the store sitting.</li>
 <li>In App Store Connect open <b>Users and Access</b>, then <b>Integrations</b>. The first time you ask for access, and Apple looks at that.</li>
 <li>Tap <b>Generate API Key</b> and choose the role Claude names.</li>
 <li>Download the key. That works only once. Keep it in your password manager.</li>
@@ -185,10 +188,10 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 
 <h2>Not finished yet</h2>
 <ul>
-<li>Nobody has seen it build. The first run of step 2 shows that.</li>
+<li>Nobody has seen it build. The first run of step 2 shows that, once the test build is switched on.</li>
 <li>What Apple's rules still ask for stands in the <a href="apple-rules.html">list</a>.</li>
 <li>Signing in is switched off inside the iPhone app until steps 4, 6 and 7 are done. Until then it has no account and no online games.</li>
-<li>Apple's sign in is built and switched off. Apple allows no logo on its button but its own file, and Claude could not fetch that file from here. It goes in when the switch does.</li>
+<li>Apple's sign in is built and switched off. Apple allows no logo on its button but its own file. You download it in step 7, and the switch stays off until it is there.</li>
 <li>An invite link opens the website, not the iPhone app. Changing that needs your account.</li>
 <li>Without an account the progress stands only in the app on that phone. Who deletes the app deletes it.</li>
 </ul>
