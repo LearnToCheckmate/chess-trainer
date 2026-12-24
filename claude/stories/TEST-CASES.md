@@ -3477,7 +3477,8 @@ controls are the breaks of gates/pairs/jobs/the-solved-line-says-what-you-won-an
 | TC-PZ23j-l | US-R366 | Gate 551, IN NODE: (j) every label of the 890 puzzles, the 13 tactics and the 20 names the app gives Lichess puzzles has one plain line, with no square and no move in it; (k) the seven he approved are the Brilliant library's, word for word; (l) the way to Tactics stands on the labels one of its cards teaches, and leads to that card. |
 | TC-PZ23m | US-R366 | Gate 551, IN NODE: 74 of the 123 puzzles called "Winning tactic" have the label their board shows, each held to a rule of the gate's own; 49 keep it. |
 | TC-PZ23o-r | US-R366 | Gate 551 at 375x761, 320x568 and sideways: (o) a tap on the label opens its line in the white bubble, over no square of the board, which keeps its place; the tap area is 44 and the close puts it away; (p) after the solve the line stands under the solved line and can be read to its end; (q) the button "Learn about forks", and after the solve the underlined name, open Tactics at that card, and its arrow and the browser's Back lead to the puzzle as he left it; (r) at 320x568, where the card has no labels, the line is there after the solve. |
-| TC-PZ23s, TC-PZ23z | US-R366 | Gate 551: (s) the Daily puzzle's label has the tap, and its solved line says what was won before its Lichess rating; (z) zero app errors. |
+| TC-PZ23s | US-R366 | Gate 551: the Daily puzzle's label has the tap, and its solved line says what was won before its Lichess rating. |
+| TC-PZ23z | US-R366 | Gate 551: zero app errors. |
 ## Registered at batch 18 from the gate's own source - Novice opens with the simplest boards
 
 PZ24, jobs/novice-opens-with-the-simplest-boards-2026-12-23 (the second app audit, finding B3-11). Its controls are the app before the change, on the two parts that need no browser, and the four breaks of

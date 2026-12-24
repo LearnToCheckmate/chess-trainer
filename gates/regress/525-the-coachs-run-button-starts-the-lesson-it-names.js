@@ -31,6 +31,7 @@
 // EVERY OTHER CALLER THAT OPENS A LESSON, read on 23 Dec 2026: the list's rows, Continue, Next and Previous, the lesson picker, the related chips, the review summary's chip and the finish
 // card's Next lesson open it and start nothing; the kept place starts it inside selectOpening, from the lesson itself; the gallery's steps start practice 300 ms later. Only coachRun did both
 // in one step. The ref is set where the lesson is opened, so a later caller cannot meet it again.
+// CONTROL-RECORD: c33d8904 2026-12-24 total=4 red=1 scope=env:CT_G525_ONLY=library how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-lessons-finish-plays-in-the-clear-and-a-note-keeps-its-capital-2026-12-23--words.json, break a-note-loses-its-capital: the tree before: every first letter goes small, a move's and a name's too - red: TC-LS33-03; the code as it stands 4 of 4 in the same scope
 const L=require('../lib');const D=require('../drive/lesson');const H=require('../drive/home');const K=require('../drive/kept');
 const fs=require('fs'),path=require('path');const E=require('../engine-extract');
 const ONLY=(process.env.CT_G525_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);

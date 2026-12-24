@@ -1,0 +1,34 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--241",
+ "about": "QA49 (batch 18, B17), gate 241's line about the row of buttons in Review at 360 wide and up, which was left out without a word from LY20 on (B21, QA51). The break puts that row 48 lower than its place, over the foot of the screen.",
+ "gate": "gates/regress/241-boards-at-larger-text.js",
+ "env": {
+  "CT_G241_PR_ONLY": "1",
+  "CT_G241_ONLY": "^review"
+ },
+ "checks": [
+  "TC-R430f review"
+ ],
+ "situations": [
+  {
+   "name": "375x667",
+   "match": "^TC-R430f review w375h667 "
+  },
+  {
+   "name": "his phone",
+   "match": "^TC-R430f review kunal761 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "reviews-row-hangs-under-its-place",
+   "patch": "breaks/qa49-241-reviews-row-hangs-under-its-place.diff",
+   "why": "the seven buttons of Review stand 48 points under their place and run over the foot of the screen",
+   "mustFailIn": [
+    "375x667",
+    "his phone"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

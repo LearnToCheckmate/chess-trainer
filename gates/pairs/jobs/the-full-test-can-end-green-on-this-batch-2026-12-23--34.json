@@ -1,0 +1,30 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--34",
+ "about": "QA49 (batch 18, B17), the control record of gate 34: HM21's words moved two of its lines, so its records no longer stood. The break is that of its record of 13 Nov 2026: the sheet stays up.",
+ "gate": "gates/regress/34-takeback.js",
+ "checks": [
+  "the More sheet closes behind a takeback"
+ ],
+ "situations": [
+  {
+   "name": "his older size",
+   "match": "kunal730"
+  },
+  {
+   "name": "the smallest phone",
+   "match": "\\bse\\b"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-sheet-stays-up-after-a-take-back",
+   "patch": "breaks/qa49-34-the-sheet-stays-up-after-a-take-back.diff",
+   "why": "Take back a move gives the move back and leaves its sheet over the board",
+   "mustFailIn": [
+    "his older size",
+    "the smallest phone"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
