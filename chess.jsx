@@ -9232,7 +9232,8 @@ function galSeed(w){const o={ct_welcome:'skip',ct_bril_reset_v1:'1',ct_acctask_s
     ct_gdepth:{['cc:'+rows[2].date+':'+rows[2].white+':'+rows[2].black]:0},'chesstrainer.progress.v1':{solved:{g0:1,g1:1,g2:1,g3:1,g4:1,g5:1,g6:1,g7:1,g8:1},streak:3,best:5,xp:90,online:0,onlineIds:{}}});}
 const galBoard=()=>GAL.api&&GAL.api.board();
 const galLeaf=(re)=>[...document.querySelectorAll('span,div,b,button')].filter(e=>e.children.length===0&&!e.closest('[data-ct="rec-cap"]')/* never the bar's own words */&&galHas(e)&&re.test(galTxt(e)))[0]||null;
-const GAL_MATE=()=>galKept(null,['e2e4','e7e5','f1c4','b8c6','d1h5','g8f6'],{w:231000,b:204000,run:true},{label:'5 min',init:300,inc:0});
+/* one move from mate, and long enough (thirteen half moves at its end) for the app to keep it in Your games */
+const GAL_MATE=()=>galKept(null,['e2e4','e7e5','g1f3','d7d6','f1c4','c8g4','b1c3','g7g6','f3e5','g4d1','c4f7','e8e7'],{w:231000,b:204000,run:true},{label:'5 min',init:300,inc:0});
 /* ── THE CARDS. One card a screen, one step a look; the jobs are the looks it gives. A step: l what to look at (plain words), wait the words while it is
    on its way, fn what the app does, on everything the words name (the bar stands clear of it and gate 468 reads it), t its hold where it is not the usual one (galHold), max how long it may take. */
 const GAL_SOUND='TEST SOUND: switch the ringer ON and turn the volume UP now. You should hear three rising notes. Hear nothing? Fix that, tap Stop, and press this item again.';
@@ -9346,10 +9347,11 @@ const GAL_CARDS=[
     {l:'Show move, then play it: the finish is blue, not the green of a solve, and it earns no rank',fn:async()=>{await galTap('pz-show');await galSleep(700);await galMove('g2','g7');},on:()=>[galCt('pz-msg',/no rank/),galBoard()]},
     {l:'Your online opponent moves while you are at a puzzle: a card over the board says it is your move',fn:async()=>{GAL.cloud.sign(true);await galSleep(700);await GAL.api.join('EXAMP');},on:()=>[galCt('online-call')],max:20000},
     {l:'The mistakes drill, sideways: its buttons and its count stand in the same places',fn:async()=>{if(galCt('online-call'))await galTap(/^Later$/);GAL.api.leave();GAL.cloud.sign(false);await galSleep(400);GAL.api.mistakes();},on:()=>[galBoard(),galCt('drill-row'),galCt('drill-count'),...galRoom(galCt('pz-card'))]}]},
-  {id:'SPL',g:'sw',jobs:'PL9,PL7,LY1,LY27',c:'A game, sideways',steps:[
+  {id:'SPL',g:'sw',jobs:'PL9,PL7,LY1,LY27,RV79',c:'A game, sideways',steps:[
     {l:'New game sideways is two halves at full size: who you play, and how',fn:(A)=>{A.setup();},on:()=>[galCt('setup-opp-online'),galCt('setup-opp-computer'),galCt('setup-opp-human'),galCt('setup-color-w'),galCt('setup-color-b'),galCt('setup-coach'),galCt('setup-time'),galCt('setup-start')]},
     {l:'A game sideways: the board as tall as the screen, both players and clocks beside it',fn:async(A)=>{galPut(KEPT_KEY,GAL_MATE());A.home();await galSleep(400);await galTap('home-kept');},on:()=>[galBoard(),galCt('pbar-top'),galCt('pbar-bottom')]},
-    {l:'Checkmate: the result over the middle of the board, and Review and Rematch in the row',fn:()=>galMove('h5','f7'),on:()=>[galCt('result-card'),galCt('play-review'),galCt('play-rematch')],rest:200}]},
+    {l:'Checkmate: the result over the middle of the board, and Review and Rematch in the row',fn:()=>galMove('c3','d5'),on:()=>[galCt('result-card'),galCt('play-review'),galCt('play-rematch')],rest:200},
+    {l:'A game you play here is kept in your games, marked Played here, with your side and the result',fn:async(A)=>{A.list();const e=await galWait(()=>galCt('game-src',/^Played here$/),6000);if(e)e.scrollIntoView({block:'center'});await galSleep(300);},on:()=>[galCt('game-src',/^Played here$/),galCt('game-badge',/WON/i)]}]},
   {id:'SOU',g:'sw',jobs:'SC4,AC8,HM18,PZ16,HM10,AC7,AC9',c:'Signed out',steps:[
     {l:'New game has no Scan with camera for a player any more: no photo leaves the phone',fn:(A)=>{A.setup();},on:()=>[galCt('setup-opp-computer'),galCt('setup-start')]},
     {l:'Signed out, Friends opens a small pop-up that says why to sign in',fn:()=>galTap(/Friends$/),on:()=>[galCt('scan-signin',/Sign in to add friends/)]},
