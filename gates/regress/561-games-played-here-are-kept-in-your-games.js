@@ -17,8 +17,7 @@
 //  TC-RV79-b (node) the list keeps the newest 30 played here and 200 pasted, each kind to its own number: the 31st played pushes out the oldest played and no pasted one;
 //  TC-RV79-c (node) an online game's text from its record: both names, the ratings, the result and how it ended (a draw on time says whose clock ran out); seen again it is the row it has; its text pasted is that row still;
 //  TC-RV79-d (node) THE STORE'S SIZE, read on the record: 30 games of 200 half moves in ct_pasted;
-//  TC-RV79-q (node) ONE GAME IS ONE ROW beside RV72: the row a stopped review made of a game still going on gives way to the finished game's; one of another line or against another
-//            player stays; stopped at the last move it is the same row; and such a row takes no place of the 30;
+//  TC-RV79-q (node) the row a stopped review made of a game too short for a row of its own (RV72) takes no place of the 30, and is kept beside them;
 //  TC-RV79-e a game against the computer, resigned after five moves a side: it is one row at once, played here, with Pip's name, his side and the result;
 //  TC-RV79-f Review from the game's last screen is that row's review (its key, You on his side), and after Back to games the card says Played here, names Pip, says LOST, the day,
 //            and carries the review's own counts;
@@ -96,19 +95,15 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
     L.say(/\[White "Me"\]\n\[Black "Them"\]\n\[WhiteElo "1200"\]\n\[BlackElo "1250"\]\n\[Result "1-0"\]\n\[CTEnded "Them resigned"\]\n\n1\. e4 e5 .* 5\. d3 d6 1-0$/.test(ot)&&!!orow&&orow.here==='o'&&orow.white==='Me'&&orow.black==='Them'&&again.length===1&&again[0].id===orow.id&&both.length===1&&both[0].here==='o'&&both[0].day===orow.day&&both[0].id===orow.id
         &&/^Draw: Them ran out of time, but Me had /.test(flag({w:9000,b:0})||'')&&/^Draw: Me ran out of time, but Them had /.test(flag({w:0,b:9000})||''),
       T+'c an online record gives its own text (both names, both ratings, 1-0, "Them resigned"); seen again it is the row it has ('+again.length+'), and its text pasted is that row still, played here, with its day ('+both.length+', '+(both[0]&&both[0].here)+', '+(both[0]&&both[0].day)+'); a draw on time says whose ("'+flag({w:9000,b:0})+'")',{text:ot.split('\n').slice(0,6)});
+    // three rows a stopped review made (RV72: via) beside 31 finished games
+    const via=E.pasteCap([...['e4 e5','d4 d5','c4 e5'].map((mv,i)=>({src:'pg',id:'v'+i,via:'play',here:'c',uc:'w',res:'0-1',white:'You',black:'Pip',pgn:'x',at:T0+9,mv})),...Array.from({length:31},(_,i)=>mk(i,true))]).keep;
+    L.say(via.filter(x=>x.via).length===3&&via.filter(x=>!x.via).length===30&&!via.some(x=>x.id==='h30'),T+'q three short games whose review was stopped keep their rows beside 31 finished ones, of which '+via.filter(x=>!x.via).length+' are kept',{keep:via.length});
     // 30 long games: 200 half moves each, played out by the app's own move code
     const long=[];let rnd=12345;const nx=()=>{rnd=(rnd*1103515245+12345)&0x7fffffff;return rnd;};
     for(let g=0;g<30;g++){let pos=E.initGame();const sans=[];while(sans.length<200){const lg=E.getLegal(pos);if(!lg.length)break;const m=lg[nx()%lg.length];sans.push(E.toSAN(pos,m,E.applyMove(pos.board,m)));pos=E.makeMove(pos,m);}
       const r=E.hereRow(text('You','Pip','1/2-1/2',E.pgnMovesFrom(sans,null,null).text),'c',g%2?'b':'w',T0+g);if(r)long.push(r);}
     const size=JSON.stringify(E.pasteCap(long).keep).length,plies=long.reduce((a,r)=>a+r.mv.split(' ').length,0);
     L.say(long.length===30&&plies>=30*150&&size<200000,T+'d THE STORE: '+long.length+' games played here of '+Math.round(plies/Math.max(1,long.length))+' half moves on average are '+size+' characters in ct_pasted ('+Math.round(size/Math.max(1,long.length))+' a game), under 200000',{games:long.length,plies,size});
-  }
-  if(on('node')){const T='node: TC-RV79-',T0=1798000000000;   // beside RV72's row of a review that was stopped (via) while the game was still going on
-    const fin=E.hereRow(text('You','Pip','0-1',TEN),'c','w',T0+9),part=(id,mv,b)=>{const tx=text('You',b||'Pip','*',mv),st=E.pgnStart(tx),res=E.loadSANs(E.parsePGN(tx),st.game);return {...E.pasteRow(tx,E.parsePGNHeaders(tx),res,'',null,T0),via:'play',here:'c',uc:'w',tag:id};};
-    const P=[part('its own first moves','1. e4 e5 2. Nf3 Nc6 3. Bc4'),part('another line','1. e4 e5 2. Nf3 Nc6 3. Bb5'),part('another player','1. e4 e5 2. Nf3 Nc6 3. Bc4','Rook')],left=E.pasteAdd(E.hereTake(P,fin),fin);
-    const same=E.pasteAdd(E.hereTake([part('stopped at the last move',TEN)],fin),fin);const many=E.pasteCap([...P,...Array.from({length:31},(_,i)=>({...fin,id:'h'+i}))]).keep;
-    L.say(!!fin&&P.every(x=>x.mv.split(' ').length===5&&!x.res)&&left.length===3&&left[0].res==='0-1'&&!left[0].via&&left.slice(1).map(x=>x.tag).join()==='another line,another player'&&same.length===1&&same[0].res==='0-1'&&!same[0].via&&same[0].here==='c'&&many.filter(x=>x.via).length===3&&many.filter(x=>!x.via).length===30,
-      T+'q a review stopped after five half moves left a row; the game ends and has one row, the finished one ('+left.length+' rows: '+left.map(x=>x.tag||'the finished game').join(', ')+'); stopped at the last move it is the same row ('+same.length+', '+(same[0]&&same[0].res)+'); and beside 31 finished games all '+many.filter(x=>x.via).length+' such rows are kept with '+many.filter(x=>!x.via).length+' finished ones',{left:left.map(x=>x.id)});
   }
   // ---- a game against the computer ----
   if(on('cpu')){const T='kunal761: TC-RV79-';const b=await start('kunal761','cpu');const r={};
