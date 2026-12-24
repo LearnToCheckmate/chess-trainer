@@ -63,7 +63,7 @@ function judge(x,met){const out=[],bad=(k,why)=>out.push({k,why}),n=(k)=>{met[k]
     if((q[1]==='hangs')!==z.here)bad('loss','the piece '+(z.here?'':'did not ')+'just moved');if(z.lose<1)bad('trade-called-a-loss','counted '+z.lose+': '+(x.took?'it took a '+x.took.t+', ':'')+'and '+z.back+' comes back');
     else if(V[z.on.t]-z.lose>=3)bad('what-came-back','worth '+(V[z.on.t]-z.lose)+' comes back for it and the line does not say so');return out;}
   if((q=new RegExp('^gives up the '+PN+' for ((?:an?|two) \\w+(?:(?:,| and) (?:an?|two) \\w+)*)'+CAP).exec(t))){n('given-up');const c=find(q[3],q[4],q[5]);if(!c){bad('given-up','no such capture');return out;}const z=capture('given-up',q[1],c);if(!z)return out;
-    const names=[];for(const y of q[2].split(/, | and /)){const k=/^(an?|two) (\w+?)s?$/.exec(y);for(let i=0;i<(k[1]==='two'?2:1);i++)names.push(PT[k[2]]);}const got=[].concat(x.took&&V[x.took.t]>=3?[x.took.t]:[],z.back>0?[z.by]:[]);
+    const names=[];for(const y of q[2].split(/, | and /)){const k=/^(an?|two) (\w+?)s?$/.exec(y);for(let i=0;i<(k[1]==='two'?2:1);i++)names.push(PT[k[2]]);}const got=[].concat(x.took?[x.took.t]:[],z.back>0?[z.by]:[]);
     if(z.lose<1)bad('trade-called-a-loss','counted '+z.lose);if(names.sort().join('')!==got.sort().join(''))bad('given-up','says '+names.join('+')+', what comes back is '+(got.join('+')||'nothing'));return out;}
   if((q=new RegExp('^only trades (?:'+PN+'s|the '+PN+' for an? '+PN+')$').exec(t))){n('trade');const on=ng.board[m.tr][m.tc],X=PT[q[1]||q[2]],Y=PT[q[1]||q[3]];if(!on||on.t!==X||!x.took||x.took.t!==Y){bad('trade','the '+(on&&on.t)+' took '+(x.took?x.took.t:'nothing'));return out;}
     const cs=E.getLegal(ng).filter(c=>c.tr===m.tr&&c.tc===m.tc);const even=cs.filter(c=>V[X]-T.swap(E,E.makeMove(ng,c),m.tr,m.tc)-tv===0&&T.swap(E,E.makeMove(ng,c),m.tr,m.tc)===0);if(!even.length||T.swap(E,ng,m.tr,m.tc)!==V[X]||V[X]!==tv)bad('trade','counted '+(V[X]-tv)+', they win '+T.swap(E,ng,m.tr,m.tc)+' there');
@@ -123,5 +123,59 @@ L.run(async()=>{
    L.note('no reason on the first try: '+none.map(x=>x.p.id+' '+x.san+' ('+x.b+' to '+x.v+')').join(', '));}
   claim('TC-PZ22h','what the second try says, and the first where nothing else is found, stands on the board',n('misses','no-check'),'misses','no-check');
   claim('TC-PZ22i','every line is read by the judge',rows.length,'unread');
+
+  // j: the audit's own examples, found in the pack by their position (B3-03: six moves that take something; B3-04: six captures nobody would make; B3-10: two moves that let the win go)
+  {const EX=[['3r4/pk6/bpnbQ1r1/2q5/8/P1P1B3/2P3PP/R2R3K w','Bxc5','takes a queen'],['r1bq1rkb/pp2pp1p/6pB/3N4/8/5B2/Pn2QPPP/R4RK1 w','Bxf8','takes a rook'],['r1bq2k1/pp1nbr1p/2p1pn1p/2Pp1pN1/3P4/2N4P/PPQ1PP2/R3KBR1 w','Nxf7+','takes a rook'],
+      ['5r1k/5rp1/p7/1b2B2p/1P1P1Pq1/2R3Q1/P3p1P1/2R3K1 b','Qxg3','only trades queens'],['7k/ppp3rr/1b1p4/4pQ2/4P1q1/P2P2B1/1PP1RP1P/R5K1 b','Qxf5','only trades queens'],['r2qk2r/p1p1bppp/1pn1pn2/2Pp1b2/3P4/P1NBPN2/1P3PPP/R1BQK2R w','Bxf5','only trades bishops'],
+      ['rnb1k2r/p2pppbp/6p1/1q2P3/3P4/2Q2N2/PP3PPP/R1B1K2R w','Bh6','mate is still there'],['4r1k1/1pp2ppp/1b2b3/3q4/Q2Pn3/5N2/4BPPP/B4RK1 w','Ng5','mate is still there'],['8/pp3Q1p/1n2B1pk/8/5PPq/7P/PPP5/2K5 b','Nd7','mate is still there'],['6k1/5ppp/4b3/4P3/2pQ1P2/4K1P1/r6P/3B3q w','Bb3','mate is still there'],
+      ['r5rk/1p4bp/2b3pN/2P4q/1P2R3/P4pP1/5P1P/2R2BK1 w','Bh3','mate is still there'],['k5r1/pp3R2/4p2p/n2pP2P/2pPn2N/Pq2B1P1/6NK/5R2 w','Rg7','mate is still there'],['2r5/p4pk1/1p2pqp1/3b4/6Q1/1P4N1/P1r2PPP/1R3RK1 w','Rbd1','misses their queen on f6'],['r1b2r2/pp2bpkp/1qn1p2p/3pP3/3P4/5NN1/PP1QBPPP/R3K2R b','Qb4','misses their queen on d2']];
+    const seen=[],off=[];for(const [f,mv,want] of EX){const p=PZ.find(y=>y.fen.startsWith(f));if(!p){off.push(f+' is not in the pack');continue;}const g=E.fromFEN(p.fen),m=E.findMoveBySAN(g,mv);const best=E.findMoveBySAN(g,p.sol[0]);
+      const said={puzzle:(E.wrongWhy(g,m,{sol:p.sol,reply:p.reply||[]})||{}).text||'',lesson:(E.wrongWhy(g,m)||{}).text||'',drill:E.drillVerdict(g,best,m,'')};seen.push(p.id+' '+mv+': '+(said.puzzle||'(the engine is asked)'));
+      for(const k of Object.keys(said))if(/hangs|drops|gives up/.test(said[k]))off.push(p.id+' '+mv+' ('+want+'), '+k+': '+said[k]);
+      if(/^only/.test(want)&&(said.puzzle!==want||said.lesson!==want||!said.drill.endsWith(mv+' '+want+'.')))off.push(p.id+' '+mv+': '+JSON.stringify(said)+', wanted "'+want+'"');
+      if(/^misses/.test(want)&&E.pzMissNote(p,g,m)!==want)off.push(p.id+' '+mv+': the second try says "'+E.pzMissNote(p,g,m)+'", wanted "'+want+'"');}
+    L.say(off.length===0&&seen.length===EX.length,'TC-PZ22j the audit\'s '+EX.length+' examples: no trade and no capture that allows mate is called a loss, in Puzzles, in the drill and in a lesson, and the even trades say so ('+off.length+' wrong)',off.length?off:seen);}
+
+  // k: Tactics: every wrong move of every card, through the card's own line
+  {const src=fs.readFileSync(E.SRC_PATH,'utf8').split('\n'),i=src.findIndex(l=>l.startsWith('const TACTICS=[')),j=src.findIndex((l,k)=>k>i&&/^\];/.test(l));const cards=Function(src.slice(i,j+1).join('\n')+';return TACTICS;')();const m2={},w2=[];let tried=0,said=0;
+    for(const c of cards){const g=E.fromFEN(c.fen);for(const m of E.getLegal(g)){const ng=E.makeMove(g,m),san=E.toSAN(g,m,ng.board);if(bare(san)===bare(c.san)||E.getStatus(ng)==='checkmate')continue;tried++;const line=E.tacWrongLine(c,g,m.fr,m.fc,m.tr,m.tc);
+      const q=/^(\S+) ((?:hangs|drops|gives up|only trades|allows) .*)\. Try again\.$/.exec(line);if(!q)continue;said++;const tk=g.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null);
+      for(const z of judge({p:{sol:[c.san],reply:[],goal:''},g,m,ng,san,w:{},took:tk?{t:tk.t,tr:m.tr,tc:m.tc}:null,b:null,v:null,t:q[2]},m2))w2.push(c.motif+' '+san+': "'+q[2]+'" - '+z.k+' '+z.why);}}
+    L.say(cards.length>=10&&said>0&&w2.length===0,'TC-PZ22k Tactics, every wrong move of every card: no trade is called a loss and no capture is named that allows mate or the answer ('+cards.length+' cards, '+tried+' wrong moves, '+said+' with a reason from the board; '+w2.length+' wrong)',w2.slice(0,6));}
   }
+  if(process.env.CT_SRC){L.note('CT_SRC set: the screen arms l to n are skipped');return;}
+  if(!/screen/.test(ARMS))return;
+
+  // l, m, n: on the screen. A puzzle is opened by itself: every other one is marked solved, and the Journey's button opens the one that is left.
+  const open=async(b,id)=>{await Z.seedSolved(b,PZ.filter(p=>p.id!==id).map(p=>p.id));await Z.startTraining(b);const p=PZ.find(x=>x.id===id);return {p,g:E.fromFEN(p.fen)};};
+  const line=async(b)=>{const w=await Z.said(b);return w&&/^\u2717/.test(w.t)?w:null;};
+  const until=async(b,ok,ms)=>{const t0=Date.now();let w=null;do{w=await line(b);if(w&&ok(w.t))return w;await b.page.waitForTimeout(150);}while(Date.now()-t0<ms);return w;};
+  const play=async(b,g,mv)=>{const m=E.findMoveBySAN(g,mv);await b.move(E.rc2sq(m.fr,m.fc),E.rc2sq(m.tr,m.tc),0);return m;};
+  const byFen=(f)=>PZ.find(p=>p.fen.startsWith(f)).id;
+  const PLAIN=/isn't it/;
+  for(const geo of ['kunal761','se']){const phone=geo==='kunal761';const b=await L.launch(L.geoOpts({geo,name:'pz22-'+geo,store:{ct_pool:'3'}}));await b.open();
+    // m: each kind on the board, the line it leaves on the screen
+    const CASES=[
+      {f:'5r1k/5rp1/p7/1b2B2p/1P1P1Pq1/2R3Q1/P3p1P1/2R3K1 b',mv:'Qxg3',re:/^\u2717 Qxg3 only trades queens\.$/,what:'an even queen trade, at once from the board'},
+      {f:'rnb1k2r/p2pppbp/6p1/1q2P3/3P4/2Q2N2/PP3PPP/R1B1K2R w',mv:'Bh6',re:/^\u2717 Bh6 (?:lets the mate go: (?:the game is level|you are [a-z ]+)|allows \S+, .+)\.$/,what:'the mate is let go, and no bishop hangs'},
+      {f:'2r5/p4pk1/1p2pqp1/3b4/6Q1/1P4N1/P1r2PPP/1R3RK1 w',mv:'Rbd1',re:/^\u2717 Rbd1 lets the win go: (?:the game is level|you are slightly (?:better|worse))\.$/,what:'the win is let go',second:['a3',/^\u2717 a3 misses their queen on f6\. Tap \u{1F441} to see the move\.$/u]},
+      {f:'3r4/pk6/bpnbQ1r1/2q5/8/P1P1B3/2P3PP/R2R3K w',mv:'Bxc5',re:/^\u2717 Bxc5 (?:allows|lets) .+\.$/,what:'a bishop that took a queen: the engine\'s reason'}];
+    for(const c of (phone?CASES:CASES.slice(0,2))){let w=null,err='';try{const {g}=await open(b,byFen(c.f));await play(b,g,c.mv);w=await until(b,t=>!PLAIN.test(t),9000);}catch(e){err=String(e.message||e).slice(0,160);}
+      L.say(!!w&&c.re.test(w.t)&&!/hangs|drops/.test(w.t),'TC-PZ22m '+geo+' '+c.mv+' ('+c.what+') reads "'+(w&&w.t)+'"'+err,w&&{t:w.t,sh:w.sh,ch:w.ch});
+      L.say(!!w&&w.painted===w.chars&&!w.over,'TC-PZ22m '+geo+' and every letter of it is painted, over no square of the board ('+(w&&w.painted)+' of '+(w&&w.chars)+')',w);
+      if(c.second){let v=null;try{const p=PZ.find(x=>x.fen.startsWith(c.f));await play(b,E.fromFEN(p.fen),c.second[0]);v=await until(b,t=>t.indexOf(c.second[0]+' ')>=0,4000);}catch(e){err=String(e.message||e).slice(0,160);}
+        L.say(!!v&&c.second[1].test(v.t),'TC-PZ22n '+geo+' the second try ('+c.second[0]+') says something new and points at the answer: "'+(v&&v.t)+'"'+err,v&&v.t);}}
+    // l: the bubble's own type and room, taken from two lines really drawn (a short one, which stands in the header, and a long one), then every line of the arms above wrapped by them
+    const read=async()=>b.page.evaluate(()=>{const el=[...document.querySelectorAll('[role=dialog]')].find(e=>getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^\u2717/.test((e.textContent||'').trim()));if(!el)return null;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n=null,k;while((k=w.nextNode()))if(/\S/.test(k.data)&&!k.parentElement.closest('button')){n=k;break;}
+      const box=n.parentElement.closest('b')||[el,...el.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||n.parentElement,cs=getComputedStyle(box),q=box.getBoundingClientRect(),icon=el.querySelector('[data-san-piece]');const all=document.createRange();all.selectNodeContents(box);const tops=new Set([...all.getClientRects()].filter(r=>r.height>8&&r.width>0).map(r=>Math.round(r.bottom/6)));
+      return {t:(el.textContent||'').replace(/\s+/g,' ').trim(),font:cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily,room:q.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),lh:parseFloat(cs.lineHeight),lines:Math.max(1,Math.round((box.scrollHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))/parseFloat(cs.lineHeight))),icon:icon?icon.getBoundingClientRect().width:0};});
+    let short=null,long=null,err='';try{let o=await open(b,'g0');await play(b,o.g,'Re7');await until(b,t=>!PLAIN.test(t),4000);short=await read();o=await open(b,'g421');await play(b,o.g,'Qxe7+');await until(b,t=>!PLAIN.test(t),4000);long=await read();}catch(e){err=String(e.message||e).slice(0,160);}
+    L.say(!!short&&!!long&&/hangs the rook/.test(short.t)&&long.t.length>50&&short.room>150&&long.room>150,'TC-PZ22l '+geo+' YARDSTICK a short line and a long one are read off the bubble: '+(short&&Math.round(short.room))+' and '+(long&&Math.round(long.room))+' wide'+err,{short,long});
+    if(short&&long){const texts=[...new Set(rows.map(x=>x.say))].concat([long.t]);
+      const got=await b.page.evaluate(({texts,short,long})=>{const c=document.createElement('canvas').getContext('2d');const wrap=(t,m)=>{c.font=m.font;const sp=c.measureText(' ').width,wd=(w)=>/^[(]?[KQRBN](?:[a-h1-8]|x)/.test(w)?c.measureText(w.replace(/[KQRBN]/,'')).width+Math.max(m.icon,8)+2:c.measureText(w).width;let n=1,x=0;for(const w of t.split(' ')){const q=wd(w);if(x>0&&x+sp+q>m.room){n++;x=q;}else x+=(x>0?sp:0)+q;}return n;};
+        return texts.map(t=>{const head=/^(.{1,40}?[.!?])(?:\s+|$)/u.exec(t);return head&&head[0].length===t.length?wrap(t,short):wrap(t,long);});},{texts,short,long});
+      const mine=got.pop();texts.pop();const over=texts.map((t,i)=>({t,n:got[i]})).filter(x=>x.n>(phone?2:3)).sort((x,y)=>y.t.length-x.t.length);const hist={};for(const n0 of got)hist[n0]=(hist[n0]||0)+1;
+      L.say(mine===long.lines,'TC-PZ22l '+geo+' YARDSTICK the long line wraps here as it does in the bubble ('+mine+' lines counted, '+long.lines+' drawn)',long);
+      L.say(over.length===0&&(PART||texts.length>=1000),'TC-PZ22l '+geo+' every line said over the recorded wrong moves is '+(phone?'one line or two':'three lines at most')+' in the bubble ('+texts.length+' different lines, by lines '+JSON.stringify(hist)+'; '+over.length+' longer)',over.slice(0,6));}
+    L.say(b.errs.length===0,'TC-PZ22m '+geo+' no app errors',b.errs.slice(0,3));await b.close();}
 },'550-a-wrong-move-gets-its-true-reason');

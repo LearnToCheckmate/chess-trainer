@@ -2424,8 +2424,8 @@ function wrongWhy(pos,mv,A){
         const cs=toSAN(g2,c,applyMove(g2.board,c)),by=sameReply(was,g2,c,cs),how=by?(': '+by+' takes back'):(' ('+cs+')');
         if(lose===0){trade=trade||{kind:'trades',piece:L.t,sq:L.sq,reply:cs,by,text:'only trades '+(L.t===cap0.t?(PNAME[L.t]+'s'):('the '+PNAME[L.t]+' for a '+PNAME[cap0.t]))};break;}
         const free=back===(SEEVAL[by0]||0);if(back>=3&&!free)continue;   // a longer exchange ('Qxg2+ hangs the queen': a queen for a queen, and then the rook that takes back): no short name for it, the engine's reply is asked
-        const got=(took>=3?[cap0.t]:[]).concat(free&&back>=3?[by0]:[]);   // what comes back for it: a piece taken first, and the piece that takes when it can be taken for nothing in its turn
-        return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(got.length?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):((L.moved?'hangs the ':'drops the ')+PNAME[L.t]))+how};}}
+        const got=(cap0?[cap0.t]:[]).concat(free&&back?[by0]:[]);   // all that comes back for it: what the move took, and the man that takes when it can be taken for nothing in its turn
+        return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(took+back>=3?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):((L.moved?'hangs the ':'drops the ')+PNAME[L.t]))+how};}}
     return trade;
   }catch(e){return null;}
 }
