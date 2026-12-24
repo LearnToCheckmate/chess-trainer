@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index fc9d33a3..1f155411 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11814,7 +11814,7 @@ function AppMain(){
+       setScanBest({fen,rows,src:'own'});});};
+     if(!scanBestEngRef.current)scanBestEngRef.current=makeScanBest();
+     scanBestEngRef.current.ask(fen,(list)=>{if(gone)return;
+-      const rows=[];if(list)for(const x of list){const m=uciToMove(game,x.uci);if(!m)continue;rows.push({san:cleanSAN(toSAN(game,m,applyMove(game.board,m))),cp:x.cp!=null?sgn*x.cp:null,mate:x.mate!=null?sgn*x.mate:null});}
++      const rows=[];if(list)for(const x of list){const m=uciToMove(game,x.uci);if(!m)continue;rows.push({san:cleanSAN(toSAN(game,m,applyMove(game.board,m))),cp:x.cp!=null?x.cp:null,mate:x.mate!=null?x.mate:null});}
+       if(rows.length)setScanBest({fen,rows,src:'sf'});else own();});
+     return()=>{gone=true;if(stopOwn)stopOwn();};
+   },[scanLive,scanGame,game,playEnd,pColor]);

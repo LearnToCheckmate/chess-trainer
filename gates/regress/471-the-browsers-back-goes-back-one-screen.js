@@ -35,6 +35,9 @@
 //  and zero app errors.
 // CT_G471_ONLY=A,B,C,D,E,F,G,N runs some blocks (A: a to d; B: k; C: j; D: i, f; E: e, g, h, and of r a review that stopped by itself; F: l to q; G: r; N: s), CT_G471_GEOS the sizes of A. A part is never the
 // whole gate.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=42 red=1 scope=trial:b10e451257bb how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-browsers-back-goes-back-one-screen-2026-12-23.json, break back-itself-adds-a-step: a press of Back that only asks is answered with a new step, which the Back button of a real browser jumps over, and every step of the app with it - red: TC-HM16-p; the real code (bundle 34b579780845) 42 of 42 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=42 red=2 scope=trial:d36e7970666e how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-browsers-back-goes-back-one-screen-2026-12-23.json, break steps-from-the-home-screen-too: the app on an iPhone's Home Screen gets steps, so a swipe from the left edge, beside the board, goes back - red: TC-HM16-k; the real code (bundle 34b579780845) 42 of 42 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=41 red=3 scope=trial:7ef0b942520c how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-browsers-back-goes-back-one-screen-2026-12-23.json, break back-leaves-without-asking: Back leaves an online game with its clock running, or the moves tried on an analysis board, at the first press - red: TC-HM16-o, TC-HM16-q; the real code (bundle 34b579780845) 42 of 42 in the same run
 const L=require('../lib');const R=require('../drive/review'),K=require('../drive/kept'),P=require('../drive/play'),H=require('../drive/lesson');const fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G471_ONLY||'A,B,C,D,E,F,G,N').split(','),GEOS=(process.env.CT_G471_GEOS||'kunal761,se,w812h375,w1280h800').split(',');
 const T='TC-HM16-',NAME={kunal761:'375x761',se:'320x568',w812h375:'812x375',w1280h800:'1280x800'};
@@ -85,7 +88,7 @@ const NOTE=(re)=>{const r=new RegExp(re);const e=[...document.querySelectorAll('
 
 L.run(async()=>{
   if(ONLY.includes('N')){const q='NODE '+T;let nt=null,why='';
-    try{const s=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8');const a=s.indexOf('const navNo='),z=s.indexOf('export default function App(){return(<CtErrorBoundary>');if(a>0&&z>a)nt=new Function(s.slice(a,z)+';return navTrail;')();}catch(e){why=String(e).slice(0,120);}
+    try{const s=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8');const a=s.indexOf('const navNo='),z=s.indexOf('export default function App(){');if(a>0&&z>a)nt=new Function(s.slice(a,z)+';return navTrail;')();}catch(e){why=String(e).slice(0,120);}
     const go=(steps)=>{let t=[];for(const x of steps){const [p,how]=Array.isArray(x)?x:[x,''];if(how==='pop')t=nt(t.slice(0,-1),p,'back');else t=nt(t,p,how);}return t.map(e=>e.p).join(' > ');};
     const W=[['Home straight to a lesson',['learn/openings/lesson'],'learn/openings/lesson'],['the same while the lessons still load',['learn',['learn/openings/lesson','pass']],'learn/openings/lesson'],['a lesson closed by its arrow',['learn','learn/openings','learn/openings/lesson','learn/openings'],'learn > learn/openings'],
       ['three tabs',['learn','learn/openings','puzzle','analyze'],'learn > learn/openings > puzzle > analyze'],['a tab he was on before',['learn','learn/openings','puzzle','learn'],'puzzle > learn'],['from a lesson to a review',['learn','learn/openings','learn/openings/lesson','analyze/run','analyze/sum'],'learn > learn/openings > analyze/sum'],

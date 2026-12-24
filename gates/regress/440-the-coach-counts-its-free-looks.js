@@ -20,6 +20,10 @@
 //  (h) the line ends in 'open' in every look from the first paint on - it never flashes PRO - and the Coach opens with no free-look count.
 //  (i) zero app errors.
 // KNOW ITS LIMIT: the count following an account (users/{uid}.coachfree) is not read here; the icons of the tile in each style are gate 108's.
+// CONTROL-RECORD: c3d44714 2026-12-24 total=70 red=18 scope=trial:5bd49bab8e9d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-coach-shows-its-three-free-looks-2026-12-23.json, break the-coach-never-says-the-count: the Coach opens with no word that looks are counted, as before - red: TC-HM10b; the real code (bundle a77637c9371d) 70 of 70 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=70 red=6 scope=trial:da5fb87f61e0 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-coach-shows-its-three-free-looks-2026-12-23.json, break home-still-says-open: after the third look Home's coach line still ends in open though it no longer opens the Coach - red: TC-HM10c, TC-HM10g; the real code (bundle a77637c9371d) 70 of 70 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=70 red=9 scope=trial:861a14858405 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-coach-shows-its-three-free-looks-2026-12-23.json, break no-notation-tile-on-discover: Read chess notation has no tile: its only door is the Coach page, which shuts - red: TC-HM10e, TC-HM10f; the real code (bundle a77637c9371d) 70 of 70 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=70 red=3 scope=trial:a2e79d4e1784 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-coach-shows-its-three-free-looks-2026-12-23.json, break pro-flashes-for-a-subscriber: a player with Pro sees the line say PRO until the account has answered, at every launch - red: TC-HM10h; the real code (bundle a77637c9371d) 70 of 70 in the same run
 const L=require('../lib');
 const CELLS=[{tag:'kunal761',geo:'kunal761',ins:null},{tag:'se',geo:'se',ins:null},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'}];
 const ONLY=(process.env.CT_G440_CELLS||'').split(',').filter(Boolean);
@@ -58,7 +62,7 @@ const tapWords=async(b,src,wait)=>{const h=await b.page.evaluate(src=>{const re=
 const goHome=async b=>{const h=await b.page.evaluate(()=>{for(const x of document.querySelectorAll('button[aria-label="Home"]')){const q=x.getBoundingClientRect();if(q.width<2)continue;const at=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(at&&(at===x||x.contains(at)))return {x:q.left+q.width/2,y:q.top+q.height/2};}return null;});
   if(!h)return false;await b.page.mouse.click(h.x,h.y);await b.settle(700);return true;};
 // Discover's tiles: the four by their labels and the fifth
-const TILES=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;const NAMES=['Openings','Gambits','Endgames','Tactics & strategy','Read chess notation'];
+const TILES=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;const NAMES=['Openings','Gambits & Traps','Endgames','Tactics & strategy','Read chess notation'];
   const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1;};const out={tiles:[],vw:innerWidth,vh:innerHeight};
   for(const nm of NAMES){const lab=[...document.querySelectorAll('button div')].find(e=>e.children.length===0&&vis(e)&&norm(e.textContent)===nm);const t=lab&&lab.closest('button');if(!t){out.tiles.push(null);continue;}
     const q=t.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);

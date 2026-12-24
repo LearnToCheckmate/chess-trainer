@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2f1416c..a51a074 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13812,3 +13812,3 @@ function AppMain(){
+         setGame(ng);setLastMv(mv);setRevealHint(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};
+-        if(isMate&&!matches){setOpenStep(line.length);setOpenMsg('🎉 Complete! '+played+' is checkmate! That works too!'+finishRep());repaint();return;}   /* LS29: a mate the book does not play ends the run as the book's own does, and counts */
++        if(isMate&&!matches){setOpenStep(line.length);setOpenMsg('🎉 '+played+' is checkmate! That works too! Any legal mate ends the game.');repaint();return;}   /* LS29: a mate the book does not play ends the run as the book's own does, and counts */
+         let s=step+1;{const _n=String((learnNotesRef.current||[])[step]||'').trim();setOpenMsg('✓ '+played+(_n?(', correct: '+noteOn(_n)):', correct!'));}   /* #550 HEX-T-13: the lesson's own note for the move, shown in the demo only until now */

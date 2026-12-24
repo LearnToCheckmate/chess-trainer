@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a21887d6..81c3135d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5141,5 +5141,5 @@ const REVIEW_HASH_MB=64;
+    the engine's options, the depth, the table cleared at each group of REV_TBLK positions, how an info line is read, how a result becomes the
+    stored White-side number, which positions get a second fresh look, and the grade itself (sfGradePly and everything it reads). */
+-const REV_DCAP=16;   /* the review's search depth at Quick; a deeper level adds REV_DEPTHS[lv].dx */
++const REV_DCAP=14;   /* the review's search depth at Quick; a deeper level adds REV_DEPTHS[lv].dx */
+ const REV_TBLK=4;    /* #377: the table is cleared at every position index that is a multiple of this, so the answer is a function of the game */
+ const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash value '+REVIEW_HASH_MB];   /* a review worker's options (ensurePool) */

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2f1416c..d64cde1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -498,5 +498,5 @@ const OPENINGS=[]; // #311 split; filled by libFill
+    read as a pawn's move, and "scotch Gambit" as nothing. Black and White are names here, as everywhere in the app. Used by practice, after a right move and after "The book move is". Gate 525. */
+ const NOTE_NAME=/^(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|O-O|(?:Black|White|Scotch|Spanish|Italian|French|Sicilian|English|Dutch|Danish|Vienna|Bird|Grob|Owen)(?:'s|-style)?(?![a-z])|(?:King|Queen)'s[ -](?:Gambit|Indian))/;
+-function noteOn(note){const t=String(note||'').trim();return t?(NOTE_NAME.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1))+(/[.!?\u2026]\)?$/.test(t)?'':'.'):'';}
++function noteOn(note){const t=String(note||'').trim();return t?(t.charAt(0).toLowerCase()+t.slice(1))+(/[.!?\u2026]\)?$/.test(t)?'':'.'):'';}
+ function lessonHintWords(note,san){let t=String(note||'').trim();const m=cleanSAN(String(san||''));if(!t||!m)return '';
+   const esc=m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');t=t.replace(new RegExp('(^|[\\s(\u2014\u2013-])(?:\\d+\\.+\\s*)?'+esc+'[+#!?]*(?=$|[\\s,.;:)!?\u2014\u2013-])','g'),'$1');

@@ -1,0 +1,11 @@
+diff --git a/android/android-test-build.yml b/android/android-test-build.yml
+index ef94f21f..6134e89e 100644
+--- a/android/android-test-build.yml
++++ b/android/android-test-build.yml
+@@ -10,4 +10,6 @@ name: Android test build
+ on:
+   workflow_dispatch:
++  push:
++    branches: [main]
+ 
+ permissions:

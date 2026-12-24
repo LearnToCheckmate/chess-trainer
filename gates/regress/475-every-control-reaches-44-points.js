@@ -16,7 +16,8 @@
 // EVERY CONTROL IS FOUND BY ITS WORDS, or by a hook older than this job - never by a class or a hook the job adds (#432), so the tree before is read for what it draws.
 //
 //  TC-LY31a HOME: Look and feel and the coach line, at five sizes.
-//  TC-LY31b NEW GAME: Scan with camera and Upload a photo (43 drawn; they reached 44 already, by A11Y-15 - a line that holds it).
+//  TC-LY31b NEW GAME: Scan with camera and Upload a photo (43 drawn; they reached 44 already, by A11Y-15 - a line that holds it). Since batch 18 SC4 they are the owner's
+//           account's alone, so this one line is read with the developer stand-in on.
 //  TC-LY31c CHOOSE YOUR OPPONENT: the Strength slider is 44 tall to a finger, and a press 18 above and 18 below its line moves it.
 //  TC-LY31d COACH MODE: the moves row is one target at least 44 tall: a tap anywhere on it opens Note on a move, a tap on a move opens it on THAT move, and
 //           the board has not moved. (Sideways the evaluation graph stands in its place, and with the graph switched off the row is there: both are read.)
@@ -34,6 +35,9 @@
 // KNOW ITS LIMIT: Chromium's hit test and a mouse, not a finger; an iPhone's own handle for a slider is not driven (the handle here is the app's, 44 by 44 on every browser).
 // CT_G475_BLOCKS=<home,setup,coach,review,strip,lesson,legal,people> and CT_G475_GEOS=<a,b> narrow the run (a scoped run is never the whole gate); CT_G475_LIST=1 prints the list only.
 // SELECTOR-OPENED: more-sheet reading=presence the sheet More opens; missing, the coach lines read no note
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=96 red=8 scope=trial:705444f19c36 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/every-control-reaches-44-points-2026-12-23.json, break the-slider-is-16-tall-again: the audit's A2-08 put back: the Strength slider answers a finger over 16 points, and a press 18 above or below its line does nothing - red: TC-LY31c; the real code (bundle 50bca43b8c08) 96 of 96 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=96 red=8 scope=trial:25ce7c1f21b0 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/every-control-reaches-44-points-2026-12-23.json, break only-the-move-itself-opens-its-note: the audit's A2-11 put back: in a Coach mode game only the letters of a move open its note, 16 points tall, and the rest of the moves row does nothing - red: TC-LY31d; the real code (bundle 50bca43b8c08) 96 of 96 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=96 red=2 scope=trial:2c03047395b5 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/every-control-reaches-44-points-2026-12-23.json, break the-pill-cuts-its-tap-area-off: the 'why' pill beside the move clips what hangs out of it again, so the unseen tap area round it is cut off and it answers over 27 points - red: TC-LY31e; the real code (bundle 50bca43b8c08) 96 of 96 in the same run
 const L=require('../lib');const H=require('../drive/home');const P=require('../drive/play');const D=require('../drive/lesson');const R=require('../drive/review');const {foldLesson}=require('../drive/bubble');
 const pick=(env,all)=>{const w=(process.env[env]||'').split(',').filter(Boolean);return w.length?all.filter(x=>w.includes(x)):all;};
 const BLOCKS=pick('CT_G475_BLOCKS',['home','setup','coach','review','strip','lesson','legal','people']);
@@ -44,6 +48,9 @@ const WANT=43.5;   // 44 less the half point the walk steps by
 
 // the board of each state on the tree before (b18-int 9e571623, bundle 4d7d0f2db1ce), by size: left, top, width - read by this gate's own first run, 23 Dec 2026
 const BOARD_WAS={
+  // his phone and 320x568: read by the whole gate on the combined tree 33ed3208 (bundle 5bce47720adb), 23 Dec 2026
+  kunal761:{'a Coach mode game':[0,226,375],'Review at 7.Qb3':[0,225.5,375],'the Italian Game':[0,225.9,375],Tactics:[0,226,375]},
+  se:{'a Coach mode game':[0,125,320],'Review at 7.Qb3':[0,58,320],'the Italian Game':[0,144.1,320],Tactics:[0,138,320] /* RE-KEYED batch 18 LY33's red (B13, Thu 24 Dec 2026; gate 493 TC-LY33e and i): 132 until Tactics gave up the 6 points its fit kept over a tab bar that is no longer drawn; its board stands where Puzzles' does at this size, 138 (trial d5f5acdcce2e) */},
   w812h375:{'a Coach mode game':[50,0,375],'Review at 7.Qb3':[50,0,375],'the Italian Game':[50,0,375],Tactics:[47,0,375]},
   'w812h375 with the graph switched off':{'a Coach mode game':[50,0,375]},
   w820h1180:{'a Coach mode game':[0,226,820],'Review at 7.Qb3':[0,78,820],'the Italian Game':[0,225.9,820],Tactics:[0,226,820]},
@@ -106,9 +113,13 @@ async function home(g){const b=await open(g,'home');await guard('a',g,async()=>{
 
 // ── new game and choose your opponent ──
 const slider=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('input[type=range]')].find(x=>x.getBoundingClientRect().width>1);if(!e)return null;const q=e.getBoundingClientRect();return {v:+e.value,min:+e.min,max:+e.max,l:q.left,r:q.right,cy:q.top+q.height/2};});
+// batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23; his answers 281 A and 292 A): the two scan buttons are drawn for the owner's account alone, so the player's
+// New game (dev:false, as every launch here) no longer has them and line b reads them where they are - in a launch of its own with the harness's developer stand-in, which is his
+// account. The player's New game keeps its count of every control. That a player has neither button is gate 569's.
 async function setup(g){const b=await open(g,'setup');
-  await guard('b',g,async()=>{await P.states['setup'](b);await b.settle(400);
-    reach('b',g,await b.page.evaluate(READ,[{k:'Scan with camera',q:'button',re:'Scan with camera$'},{k:'Upload a photo',q:'button',re:'Upload a photo$'}]));await census(b,g+' New game');});
+  {const o=await open(g,'setup-owner',{dev:true});await guard('b',g,async()=>{await P.states['setup'](o);await o.settle(400);
+    reach('b',g,await o.page.evaluate(READ,[{k:'Scan with camera',q:'button',re:'Scan with camera$'},{k:'Upload a photo',q:'button',re:'Upload a photo$'}]));});errs(o,g,'New game on the owner\'s account');await o.close();}
+  await guard('b',g,async()=>{await P.states['setup'](b);await b.settle(400);await census(b,g+' New game');});
   await guard('c',g,async()=>{await P.tapBtn(b,/^Computer$/,500);await b.page.locator('[data-ct="bot-row"]').waitFor({state:'visible',timeout:8000});await b.settle(300);
     const m=await b.page.evaluate(READ,[{k:'the Strength slider',q:'input[type=range]'}]);reach('c',g,m);await census(b,g+' Choose your opponent');await b.shot('557-ly31-strength-'+g);
     const s=await slider(b);const got=[];

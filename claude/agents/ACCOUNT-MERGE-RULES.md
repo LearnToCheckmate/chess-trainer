@@ -1,7 +1,7 @@
-# The account: how two phones agree (AC12 and AC13, batch 18, #557)
+# The account: how two phones agree (AC12, AC13 and AC17, batch 18, #557)
 
-Read this before you change anything that is stored in the account. The same nine rules stand at the top of the merge code (chess.jsx, search "THE RULES OF THE ACCOUNT"); gate 498 holds the
-app to them, gates 441 and 473 hold the privacy page and signing out. Change a rule in all of these places together.
+Read this before you change anything that is stored in the account. The same eleven rules stand at the top of the merge code (chess.jsx, search "THE RULES OF THE ACCOUNT"); gate 498 holds the
+app to them (gate 573 to rules 10 and 11), gates 441 and 473 hold the privacy page and signing out. Change a rule in all of these places together.
 
 ## How it runs
 
@@ -16,13 +16,15 @@ minutes; and at once when the connection comes back, when he comes back to the a
 |---|---|---|
 | 1 | **A change is what he or the app does on this phone.** It gets a time and is sent. What a pull brings, and the fetches and removals it starts, get neither. Nor do the background pass's estimates, which the account does not keep. | The pull's own work asked for the next push. |
 | 2 | **What arrives is put in the form this app writes**, before it is merged and again after (`syncForm`). | An old lesson name in the account ("Sicilian: Dragon", renamed in #550) was renamed on the phone, sent as a change, and pulled back, without end. Two missed Brilliants that only offered a trade did the same. |
-| 3 | **Never more than eight followed accounts** (`acctsCut`). The merged list is cut before anything is worked out from it. First stay the names in his own two boxes, then every account he has not marked as someone else's, then the ones followed last. What goes is marked as removed at the time it was followed, so both phones have the same eight, and following it again brings it back. | Nine accounts put each other out for ever; each turn deleted an account's stored games and fetched them again. |
+| 3 | **Never more than eight followed accounts** (`acctsCut`). The merged list is cut before anything is worked out from it. First stay the names in his own two boxes, then the accounts he has said are his, then the ones he has not been asked about, then the ones he marked as someone else's; among equals the ones followed last. What goes is marked as removed at the time it was followed, so both phones have the same eight, and following it again brings it back. A phone whose own box holds the name does that by itself when another phone's count put it out (AC18, `acctsKeepOwn`): that mark ranks the account with the box names on every phone, and a removal he made himself still stands. Gate 574. | Nine accounts put each other out for ever; each turn deleted an account's stored games and fetched them again. And his own account, followed first, left both phones when the box of one held a friend's name. |
 | 4 | **A value taken away is a change like any other**: an empty text with a time. The later change stands. A synced key is never taken out of the store. | He set his own strength, and two seconds into the game the opponent was Rosa again. |
 | 5 | **A list that empties is a removal.** What could not be read at the start (HM12) is set aside, and its time with it, so the account's copy counts. | Brilliants he dropped came back; and a coach plan that could not be read was replaced in the account by an empty one. |
 | 6 | **His level and opponent are not the game's.** A pull changes what he set (`ct_elo`, `ct_bot`); a game, on the board or kept, has its own (`gameLvl`, and the kept record). The welcome's answer on a new phone is a guess: it is not sent, and any level in the account stands over it. | A game against Rosa 900 became one against Viktor 2350; going back to a kept game wrote 900 over the 1250 he had reached. |
 | 7 | **What is on the screen in front of him waits** (`syncFrontRef`): the board settings while he is at a board, a list while its sheet is open. The account has the merged copy at once. The phone takes it when he leaves that screen by any way, comes back to the app, or opens it again. | The evaluation bar came or went and the board jumped; a row moved under his finger. |
 | 8 | **At most four backups start with nobody touching the app**, whatever asks for them. The next one waits for a touch, and goes up at the next opening in any case. | This one is for the loop nobody has found yet. |
 | 9 | **What he has earned is never lost by a merge.** Ticks, finished lessons and achievements are unions. Signing out with "Remove my data" sends what is still waiting first, and asks him if it cannot. | A tick or a lesson from the last seconds, or from a day offline, was gone for good. |
+| 10 | **Nothing of his goes up before the account has been read from the server.** An answer out of the phone's own cache is no answer (`_load` in index.html: `getDocFromServer`, and a refusal of anything marked `fromCache`): the read has failed and is made again. His progress, his puzzles and the board colours wait for it. What the account holds beside his progress (colours, style, hint choices, free Coach looks) is taken in by the same read when the one at sign-in failed (`cloudTopIn`), and his puzzles at every read (`pzIn`: solved puzzles joined id by id, XP and counts the larger), before this phone's go up. An empty list of solved puzzles is never sent (`pzForSync`). | On a line that carries nothing, with one small save waiting, Firestore answered the read from its cache with that save's fields only. The app took it for the whole account and sent the phone's old copy over it: what the other phone had done since was gone. And a phone that was open while the other one solved puzzles sent its own older XP over the account's, and an empty list wiped the account's solved puzzles. |
+| 11 | **What a full store refuses is still a change.** The text is kept beside the store (`syncUnkept`), with its time, counted, and sent like any other; every pull offers it to the store again. The phone says so in words that are true for a signed-in player, and Sign out with "Remove my data" asks first while any of it has not arrived. | On a full phone a signed-in player's new lesson, streak day or cleared card was neither on the phone nor in the account, the message told him to sign in, and Sign out cleared the phone as if all of it had been sent. |
 
 ## What was tried (23 Dec 2026)
 
@@ -57,3 +59,15 @@ measurement, 23 Dec 2026, on the tree before AC12). Twenty puzzles are about nin
    that read a whole backup would have to merge what they are sent, as Firestore does.
 2. Wait longer between backups while he is busy (one in 30 seconds instead of one 2.5 seconds after each change), and send at once when the app goes to the back.
 3. A small document with the time of the last change, read first; the large one only when another phone has been there.
+
+## Next: his pasted games in the account (job AC16)
+
+They are on one phone only, and `Sign out` with "Remove my data" ends them (the sheet and the privacy page say so since AC13). What it takes to keep them in the account:
+
+- **Size.** A phone keeps up to 200 (`PASTE_MAX`), each up to 8,000 letters (`PASTE_LONG`); a chess.com game with its clock times is about 3,000. The newest 20 are about 60 KB, at most 160, and
+  fit in the one account document (900 KB in all). All 200 are about 600 KB, at most 1.6 MB, and do not: they would need a document each, `users/{uid}/pasted/{id}`.
+- **Traffic.** In the one document they go down and up with every change he makes, so the first of the three ways above should come with them or before them.
+- **Merge.** By the game's own id, a union, with a mark for each one removed, as the drill's cards have (`SYNC_SETS`).
+- **What else changes.** The privacy page and the Sign out sheet move them to the other list; gates 441, 473 and 498. With documents of their own also a rule in `firestore.rules`, three calls
+  in `index.html`, and `Delete account`, which has to remove them.
+- **The game in progress stays on the phone.** Each phone has its own, and the account could hold only one of them (PL10).

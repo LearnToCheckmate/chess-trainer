@@ -1,0 +1,18 @@
+diff --git a/chess.jsx b/chess.jsx
+index 57f2263a..720a4fa0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11519,5 +11519,5 @@ function AppMain(){
+         }
+       });
+-      return()=>{cancelled=true;setThinking(false);sfCbRef.current=null;try{_cancelIdle&&_cancelIdle();}catch(e){}try{sfRef.current?.postMessage('stop');}catch(e){}};   /* PL16: the words 'Computer thinking' go with the search they belong to - left before the reply, they stood over the whole next game */
++      return()=>{cancelled=true;sfCbRef.current=null;try{_cancelIdle&&_cancelIdle();}catch(e){}try{sfRef.current?.postMessage('stop');}catch(e){}};   /* PL16: the words 'Computer thinking' go with the search they belong to - left before the reply, they stood over the whole next game */
+     }else{
+       // Beginner / club range (≤1300): the built-in engine is tuned to play gently and blunder. Stockfish can't play this weakly (even Skill Level 0 is ~1300+ Elo), so we use the homemade engine here for fair, beatable games.
+@@ -11525,5 +11525,5 @@ function AppMain(){
+       const bs=(selBot&&botById(selBot)&&botById(selBot).style)||'balanced';
+       const id=setTimeout(()=>applyMv(bestMove(game,depth,rnd,bs)),300);
+-      return()=>{clearTimeout(id);setThinking(false);};
++      return()=>{clearTimeout(id);};
+     }
+   },[game,mode,opponent,pColor,cpuElo,playEnd,playSetup,homeScreen]);
