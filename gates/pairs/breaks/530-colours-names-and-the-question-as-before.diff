@@ -1,18 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index f029f388..1aab8ba1 100644
+index f07c5ba..2e6b9f7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11318,3 +11318,3 @@ function AppMain(){
-     if(!C||!C.friendRequest){setFriendMsg("Sign in first.");return;}
+@@ -12189,3 +12189,3 @@ function AppMain(){
+     if(needNet('friends',friendAdd))return;
 -    const h=handleNorm(raw)||handleNorm(raw.replace(/-/g,'_'));let to=null;   /* AC15: peter-patzer on chess.com is @peter_patzer here (handleFrom), and is typed as he knows it */
 +    const h=handleNorm(raw);let to=null;   /* AC15: peter-patzer on chess.com is @peter_patzer here (handleFrom), and is typed as he knows it */
      if(h){if(!C.handleResolve){setFriendMsg("Usernames cannot be looked up right now. You can paste your friend's account ID instead.");return;}
-@@ -11351,3 +11351,3 @@ function AppMain(){
-            device shows something else, it is what he picked here, and it is sent (below) instead of being replaced. Asked before the read, which can take longer than that sending. */
--        let due=false;try{const t=localStorage.getItem('ct_looksent');due=t!==null&&t!==syncRef.current.theme+','+syncRef.current.skin;}catch(e){}
-+        let due=false;try{const t=localStorage.getItem('ct_looksent');due=false;}catch(e){}
-         const data=await C.load();if(!(data&&data.ctProgress)&&docSeen(u.uid)){acctGoneRef.current();return;}
-@@ -13461,3 +13461,3 @@ function AppMain(){
+@@ -12228,3 +12228,3 @@ function AppMain(){
+         if(acctHoldRef.current)return;   /* AC19: the account is being deleted, or its data is gone: nothing is read here and nothing is sent (the first save of a sign-in, below, made the document again) */
+-        lookDueRef.current=false;try{const t=localStorage.getItem('ct_looksent');lookDueRef.current=t!==null&&t!==syncRef.current.theme+','+syncRef.current.skin;}catch(e){}
++        lookDueRef.current=false;try{const t=localStorage.getItem('ct_looksent');lookDueRef.current=false;}catch(e){}
+         const data=await C.load();if(acctHoldRef.current)return;if(!(data&&data.ctProgress)&&docSeen(u.uid)){acctGoneRef.current();return;}
+@@ -14437,3 +14437,3 @@ function AppMain(){
      (async()=>{for(const id of (q.del||[])){try{await acctForget(id,{fromSync:true});}catch(e){}}
 -      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};const own=acctWho().box,n=(q.add||[]).filter(id=>!a[id]&&own.indexOf(id)>=0);n.forEach(id=>{a[id]=1;});if(n.length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}   /* AC15: only the names in his own boxes count as answered. Any other whose question is open on the phone it came from is asked about here as well (acctStore), and feeds no drill until he has answered on one of them; it counted as his here at once */
 +      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};const own=acctWho().box,n=(q.add||[]).filter(id=>!a[id]);n.forEach(id=>{a[id]=1;});if(n.length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}   /* AC15: only the names in his own boxes count as answered. Any other whose question is open on the phone it came from is asked about here as well (acctStore), and feeds no drill until he has answered on one of them; it counted as his here at once */
