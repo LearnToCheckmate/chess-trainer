@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index e2abaac..f233cc6 100644
+index d94bd3d..38f9da6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25444,3 +25444,3 @@ function AppMain(){
+@@ -25481,3 +25481,3 @@ function AppMain(){
                <div style={{display:'flex',alignItems:'baseline',gap:6,minWidth:0}}>
 -                {flag&&<img data-ct={'pbar-flag-'+col} src={'flags/'+flag+'.png'} alt={flag.toUpperCase()} title="Country" width={20} height={15} style={{flexShrink:0,width:20,height:15,borderRadius:2,objectFit:'cover',color:_fg,fontSize:12,fontWeight:800,lineHeight:'15px',textAlign:'center',overflow:'hidden' /* readability check A11Y-01 (Kunal's pick 12 Nov): if the picture cannot load, the browser draws the alt text (the two-letter code) - in the BAR'S OWN INK, never the root's white, which read 1.23 to 1 on the cream bar */,boxShadow:_lightBar?'0 0 0 1px rgba(0,0,0,.22)':'0 0 0 1px rgba(255,255,255,.18)',display:'block'}}/>}
 +                {flag&&<img data-ct={'pbar-flag-'+col} src={'flags/'+flag+'.png'} alt={flag.toUpperCase()} title="Country" width={20} height={15} style={{position:'absolute',flexShrink:0,width:20,height:15,borderRadius:2,objectFit:'cover',color:_fg,fontSize:12,fontWeight:800,lineHeight:'15px',textAlign:'center',overflow:'hidden' /* readability check A11Y-01 (Kunal's pick 12 Nov): if the picture cannot load, the browser draws the alt text (the two-letter code) - in the BAR'S OWN INK, never the root's white, which read 1.23 to 1 on the cream bar */,boxShadow:_lightBar?'0 0 0 1px rgba(0,0,0,.22)':'0 0 0 1px rgba(255,255,255,.18)',display:'block'}}/>}
-                 {(_nameFit||_tight)?<FitName ct={'pbar-name-'+col} text={name} max={_tight?17:Math.max(14,Math.min(16,vp.w*0.032))} min={14} style={{fontWeight:800,color:_fg,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',..._nmL}}/>:<span style={{fontSize:'clamp(14px,3.2vw,16px)',fontWeight:800,color:_fg,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',..._nmL}}>{name}</span>}
+                 {(_nameFit||_tight)?<FitName ct={'pbar-name-'+col} text={name} max={_tight?17:Math.max(14,Math.min(16,vp.w*0.032))} min={(sideThin||sideSlim)?12:14} style={{fontWeight:800,color:_fg,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',..._nmL}}/>:<span style={{fontSize:'clamp(14px,3.2vw,16px)',fontWeight:800,color:_fg,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',..._nmL}}>{name}</span>}
