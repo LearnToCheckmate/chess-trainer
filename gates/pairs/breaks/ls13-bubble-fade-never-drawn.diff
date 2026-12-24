@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7faf6198..120aeb44 100644
+index b518e9d6..1a1b3a65 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13321,5 +13321,5 @@ function AppMain(){
-           {parts.map((t,k)=>t?(<div key={k} data-ct={hooks[k]} style={{...(k>0&&parts.slice(0,k).some(Boolean)?{marginTop:2}:null),...(hooks[k]==='lesson-hint-warn'?{color:'#5b5d66'}:null)}}>{t}</div>):null)}
+@@ -16229,6 +16229,6 @@ function AppMain(){
+           {parts.map((t,k)=>t?(<div key={k} data-ct={hooks[k]} style={{...(k>0&&parts.slice(0,k).some(Boolean)?{marginTop:2}:null),...(hooks[k]==='lesson-hint-warn'?{color:'#5b5d66'}:null)}}>{t}{_wide&&k===_lastK&&<span data-ct="lesson-bubble-less-words" aria-hidden="true" className="ct-lnless" style={{display:'inline-block',paddingLeft:6,paddingRight:mv?30:0 /* clear of the close's column, where the button under these words ends beside a low bubble */,whiteSpace:'nowrap',pointerEvents:'none'}}/>}</div>):null)}
          </div>
--        {lnBubMore&&<div data-ct="lesson-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:10,bottom:0,height:24,background:'linear-gradient(rgba(245,243,238,0),#f5f3ee)',pointerEvents:'none'}}/>}
-+        {false&&lnBubMore&&<div data-ct="lesson-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:10,bottom:0,height:24,background:'linear-gradient(rgba(245,243,238,0),#f5f3ee)',pointerEvents:'none'}}/>}
-       </div>
-       {_sd?<div data-ct="lesson-bubble-tail" data-side="left" aria-hidden="true" style={{position:'absolute',left:-TAIL,top:14,width:0,height:0,borderTop:TAIL+'px solid transparent',borderBottom:TAIL+'px solid transparent',borderRight:TAIL+'px solid '+BG}}/>
+-        {lnBubMore&&(_sd||_wide)&&<div data-ct="lesson-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:10,bottom:0,height:24,background:'linear-gradient(rgba(245,243,238,0),#f5f3ee)',pointerEvents:'none'}}/>}
+-        {!_sd&&(_wide?!lnBubMore:lnBubMore)&&(<>
++        {false&&lnBubMore&&(_sd||_wide)&&<div data-ct="lesson-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:10,bottom:0,height:24,background:'linear-gradient(rgba(245,243,238,0),#f5f3ee)',pointerEvents:'none'}}/>}
++        {false&&!_sd&&(_wide?!lnBubMore:lnBubMore)&&(<>
+           {!_wide&&_clr&&!!mv&&<div aria-hidden="true" style={{position:'absolute',right:10,bottom:0,width:30,height:_lh,background:BG,pointerEvents:'none'}}/>}{/* beside a low bubble the words stand left of the close's column: the end of the line to their right is covered too, not left showing */}
+           <button type="button" data-ct={_wide?'lesson-bubble-less':'lesson-bubble-more'} aria-label={_wide?'Show less of the note':'Show the whole note'} aria-expanded={_wide} onClick={(e)=>{e.stopPropagation();setLnBubWide(_wide?'':_key);}} style={{position:'absolute',left:-12,right:_clr?40:-4,bottom:-(3+TAIL) /* down over the bubble's 3 of padding and the tail's 7, to the room's foot: 1 above the moves line */,height:44,zIndex:1,margin:0,padding:0,border:0,background:'transparent',cursor:'pointer',fontFamily:'inherit',fontSize:14.5}}>
