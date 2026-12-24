@@ -33,6 +33,8 @@
 // CONTROL-RECORD: 1f296771 2026-12-24 total=6 red=3 scope=env:CT_G599_ONLY=new,trial:72f58bdac231 how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-hint-choices-stay-on-the-phone: TC-AC20c, h and i red; the tree itself 6/0
 // CONTROL-RECORD: 1f296771 2026-12-24 total=6 red=2 scope=env:CT_G599_ONLY=looks,trial:1d2af49d03f2 how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-phones-looks-are-charged-to-him: TC-AC20k and l red (his account holds the last player's 3); the tree itself 6/0
 // CONTROL-RECORD: 1f296771 2026-12-24 total=3 red=1 scope=env:CT_G599_ONLY=hint,trial:7f2f790dea1a how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break a-hint-choice-is-lost-at-sign-out: TC-AC20o red (nothing is asked, and the choice is nowhere); the tree itself 3/0
+// CONTROL-RECORD: 1f296771 2026-12-24 total=4 red=1 scope=env:CT_G599_ONLY=kept,trial:630e75810a93 how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-next-account-takes-what-was-left: TC-AC20j red; the tree itself 4/0
+// CONTROL-RECORD: 1f296771 2026-12-24 total=5 red=1 scope=env:CT_G599_ONLY=his,trial:70cb65c9d321 how=AC20 (batch 18, B2), in the no-browser tool (jsdom, logic only): break his-accounts-own-does-not-take-its-place: TC-AC20g red (four of the last player's settings are here); the tree itself 5/0
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G599_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),SRC=process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx');
 const J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},T0=Date.now()-30*864e5;
