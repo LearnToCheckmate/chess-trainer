@@ -2051,6 +2051,16 @@ As a player learning an opening, what the note says is what I see on the board.
 - An open file has none of my pawns on it, and pawns up or down, the bishop pair and "developed" are counted right. (TC-LS28-06, TC-LS28-07)
 - A move named in a note can be played there, with its right number; "forced" and "symmetrical" are true. (TC-LS28-08, TC-LS28-09)
 - The first card and the plans keep to the same boards. (TC-LS28-10)
+### US-R377 The words the second audit found untrue in the lesson notes are corrected
+*Added in batch 18 (#557, builder seat B11), jobs/what-lesson-notes-say-is-true-on-the-board-2026-12-23. LS35: the second app audit of 23 Dec 2026, findings B2-04, B2-05, B2-06, B2-07 and B2-17, each checked by a second agent; one list with LS28's (claude/agents/LS35-557.md).*
+As a player learning an opening, a note does not tell me what the board beside it does not show.
+- A side is called developed only when none of its knights and bishops stands at home. (TC-LS35-02)
+- A card that names a price in pawns, or an open or half-open file, has it right at the end of its own line. (TC-LS35-03, TC-LS35-04)
+- A pawn given back or won back is given or won on the board, and a move called a retreat goes back. (TC-LS35-05, TC-LS35-06)
+- A piece's move is written without a hyphen. (TC-LS35-07)
+- None of the 81 places the audit found untrue carries the words it quoted; the five the job rules may stand are named with the ruling. (TC-LS35-08)
+- At the mate of the Kieninger Trap the note says that the e2-pawn is pinned. (gate 526's pin reader, TC-LS28-02, reads that it is)
+- No note is longer than it was, and the moves of the lessons are the same.
 ### US-R344 A lesson I come back to agrees with itself, and what I play right counts
 *Added in batch 18 (#557, builder seat B11), jobs/four-small-faults-of-practising-a-lesson-2026-12-23. LS29: found by the lessons reader of the final read, 23 Dec 2026.*
 As a player practising a lesson over more than one day, I can trust what it says and what it counts.
@@ -2065,6 +2075,7 @@ As a player who has learned a line, I open the openings trainer from the Opening
 - Once I have learned a line of an opening or a gambit, a row Train your openings stands at the top of the Openings, and a tap opens the trainer. (TC-LS32-02)
 - Until then the page is as it was. (TC-LS32-01)
 - With the row, everything under it stands lower by the row and by nothing else, and typing in the filter moves nothing. (TC-LS32-03)
+- The trainer's own arrow takes me back to the Openings when I opened it from there, as the browser's Back does, and one more Back shows Discover, not the trainer again; opened from the coach's page the arrow leads to Discover, as before. (TC-LS32-05; the second part, asked by the seat and answered yes on 23 Dec 2026)
 ### US-R362 I see the finish I am told to watch, and a note reads as it should after a colon
 *Added in batch 18 (#557, builder seat B11), jobs/a-lessons-finish-plays-in-the-clear-and-a-note-keeps-its-capital-2026-12-23. LS33: from B9's reading of the merged lessons, 23 Dec 2026; both older than the batch.*
 As a player at the end of a lesson, or after a right move in practice, I can follow what the app shows and says.
@@ -3370,6 +3381,18 @@ As a player working through the puzzles, I can trust each thing the screen tells
 - When my wrong capture is taken back by the same kind of piece, the line says which one: "Bxd4 hangs the bishop: the bishop on a7 takes back." (TC-PZ19e, TC-PZ19f)
 - A puzzle I finished after Show does not look like one I solved: it is blue, its count stays white, and no confetti falls. A card of the mistakes drill too. (TC-PZ19h, TC-PZ19j)
 - When I have solved all 890, the Journey offers "Practice again" and opens Free play. With one left anywhere, "Train next puzzle" opens that one. (TC-PZ19l, TC-PZ19m, TC-PZ19n)
+### US-R354 Show me plays the brilliant move I missed where I can see it, at once, and leaves the board as it was
+*Added in batch 18 (#557, builder seat B4), jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23 (RV76): run question q27, item 8, the orchestrator's answer A of 23 Dec 2026. Show me played the line behind the sheet of words, waited a second for a search of its own although the review holds the line, and left the best move's green arrow on the board, there and on every later move.*
+As a player looking at a move where I missed a brilliant one, a tap on Show me shows me how it goes.
+- The line plays on the open board; the words stand in the bubble under it, or beside it when I hold the phone sideways. (TC-RV76a)
+- It is the line the review already has, and it starts at once. A review from before the lines were kept asks the engine first. (TC-RV76b, TC-RV76e)
+- When it has played, or when I go on to another move in the middle, my game's position is back and no arrow is left; the row under the move still names the line. (TC-RV76c, TC-RV76d)
+### US-R372 A sentence in a review never carries a line from the game I looked at before
+*Added in batch 18 (#557, builder seat B4), jobs/a-review-line-never-comes-from-the-game-before-2026-12-23 (RV83): the second app audit's B1-04 of 23 Dec 2026, confirmed by its second reader with two of his games (k127 at 22.Rh4, then k183 at 22.Ne5: "If ...Qxh4, 23.gxh4", with nothing on h4). The second sentence of a Great or Brilliant move was kept by the place of the move in the list and read for whatever game was open.*
+As a player who opens one review after another, every sentence is about the game on the board.
+- After a game whose great move had a line "If they take, this follows", the next game I open shows nothing of that line at the same move: when I step to it from the start, when I jump to it, and when I swipe to it from another game in progress. (TC-RV83b, TC-RV83c, TC-RV83e)
+- The first game has its own line again when I go back to it. (TC-RV83d)
+- Two games are one game only when they are the same moves from the same start, whatever the names and the number of moves. (TC-RV83a)
 ### US-R349 The same missed chance is asked once, however old the cards are
 *Added in batch 18 (#557, builder seat B8), jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23 (DR11), from the final read of batch 18: "Mistake cards saved before build 549 carry no move number, so three cards of the same missed chance stay three." One card for a chance is his pick (Desk 225 A, one card per chance, gate 386). In his 40 recorded games eight chances stay open for two or three of his moves.*
 As a player whose phone holds mistakes from before November 2026, I meet a missed chance once in Practice your mistakes, not once for every move it was there.
@@ -3377,6 +3400,11 @@ As a player whose phone holds mistakes from before November 2026, I meet a misse
 - Two chances of one game stay two cards. (TC-DR11d)
 - Cards that carry a number are read as they were. (TC-DR11f, TC-DR11g)
 - A full list of old cards does not hold up the app's start. (TC-DR11h)
+### US-R381 My trouble spots are found in my own games
+*Added in batch 18 (#557, builder seat B13), jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23 (DR12), his idea of 4:20pm ET on 23 Dec 2026 on question 293: "This is the kind of thing we should bring up and ask people to kind of practice these lines since we can actually see where they are struggling." FIRST PART, 24 Dec 2026: the one question the page asks of my games, which the first card of an opening lesson asks too (LS40). The page comes with the parts that follow.*
+As a player with games in the app, I am shown the openings and positions where I score worst, counted over my own games.
+- As the developer, every page that counts my games asks one question: how many I won, drew and lost with a colour, in an opening by its name, with a set-up whatever the order of moves, from an exact position, or against one early move of the other side. Every figure names the games behind it, newest first. (TC-DR12a, TC-DR12b, TC-DR12c, TC-DR12d, TC-DR12e, TC-DR12f, TC-DR12g)
+- As the developer, a game is played out once, a few at a time, so no page waits for it. (TC-DR12h)
 ### US-R360 Puzzles and the drill say what is so in the small places too
 *Added in batch 18 (#557, builder seat B8), jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23 (PZ20), from the final read of batch 18 (the puzzles reader) and the close read of DR9. The record's first fault, a puzzle finished with the answer shown that could not be solved for real the same day, is US-R310's.*
 As a player working through puzzles and my own mistakes, I can believe every small line on the screen.
@@ -3515,6 +3543,28 @@ As a player learning to read chess notation, I tap squares on a board as big as 
 - Squares, Pieces and Symbols, the quiz's three answers and its Next are 44 points tall and in reach. (TC-LS20d, TC-LS20h)
 - Every word on the three tabs can be read, in whole lines, at 12 points or more. (TC-LS20g, TC-LS20h, TC-LS20j)
 - The page has one Back, to Discover, and one menu, and no tab bar, as every page with a board. (TC-LS20i)
+### US-R358 Somebody who has never played learns how the pieces move, by tapping and moving
+*Added in batch 18 (#557, builder seat B9), jobs/first-steps-lessons-one-to-five-2026-12-23 (LS30): Kunal's pick A on question 277, Wed 23 Dec 2026, "Yes, ten short lessons where you learn by moving the pieces". Nothing in the app taught how a piece moves: New to chess opened the Italian Game. The words of the ten lessons are in claude/agents/first-steps/first-steps.md, as they were read. This story is the page and lessons 1 to 5 (the board and the squares; rook, bishop and queen; the king; the knight; the pawn, and becoming a queen); US-R359 is lessons 6 to 10 and the way in.*
+As somebody who has never played chess, I open First steps and learn each piece by tapping the squares it can reach and by moving it to a marked square, two minutes at a time.
+- The page is the Tactics page's: one line at the top, the words in the white bubble over a board that stands where Tactics' board stands and never moves, then the bulb, the eye and Flip, then Previous, "Lesson 4 of 10" and Next. It is so on my phone, at 375 by 667, at 320 by 568, sideways and on an iPad. (TC-LS30)
+- Every step says what to do in plain words, and every chess word is explained the first time it is used. The words on the screen are the ones that were approved. (TC-LS30)
+- Which squares and moves are right comes from the app's own move rules, and so does the count ("3 of 8 found") and the fewest moves; nothing of it is typed by hand. (TC-LS30)
+- A wrong tap costs nothing and gets one kind line that says why; no wrong tap is met with silence. A wrong move is shown and taken back. (TC-LS30)
+- The eye lights what is right and I still tap it myself; the bulb gives one line of help. (TC-LS30)
+- When a step is done the bubble says so; a line worth reading waits for Go on, which stands in the row under the board, and the other steps go on by themselves. (TC-LS30)
+- The words are 14 points and whole, no word of the page is under 12, and every button is 44. (TC-LS30)
+- It reopens where I left it, and a lesson I finished stays ticked in the list that the count opens. (TC-LS30)
+- A finished lesson is the day's lesson in Daily 3, once a day. (TC-LS30)
+### US-R359 The other five first lessons, and the way in for a brand new player
+*Added in batch 18 (#557, builder seat B9), jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23 (LS31), the second half of his pick A on question 277: lessons 6 to 10 (taking, and what each piece is worth; check and the three ways out of it; checkmate and stalemate; castling and en passant; a first mate with king and queen), and how a brand new player is led to the course. "Brand new" is the blue New here card's own rule. A player who told the welcome that he plays ("I play sometimes", "I'm a strong player") was promised an opening there and keeps today's card: that is this seat's reading, for him to confirm.*
+As a brand new player, I am led from Home to First steps and, when I have finished it or said that I know the moves, on to my first opening.
+- Lessons 6 to 10 are walked as lessons 1 to 5 are: the same page, the same rules for what is right, the approved words, a line for every wrong tap. (TC-LS31)
+- In lesson 10 I win a king and queen ending against the app's own king, which holds out as long as it can. Any move that still wins is kept; a move that leaves the king no move, or lets it take my queen, says what happened and is taken back, so I try again. (TC-LS31)
+- On a brand new phone Home's blue card says "First steps: how the pieces move" and opens the course; the Today card's Next opens the lesson the course is on. The course's Back then comes back to Home. (TC-LS31)
+- Lesson 1 has one small line, "I know how the pieces move": it opens my first opening, and Home offers that opening from then on. (TC-LS31)
+- After lesson 10 the Italian Game is next, from the lesson's last screen and from Home. (TC-LS31)
+- With any progress saved, Home is what it was: no New here card, and the same box by box whatever my place in the course. With one puzzle solved and no lesson started, Next still opens my first lesson (US-R345). (TC-LS31)
+- The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the six tiles are one row. (TC-LS30, gates 108, 158, 440)
 ### US-R326 The app works with no connection, and says plainly what needs one
 *Added in batch 18 (#557, builder seat B12), jobs/the-app-works-offline-and-says-what-needs-a-connection-2026-12-23 (WB12), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: store reviewers and train rides both test this.*
 As a player on a train, I open the app and play, learn and review as ever; what cannot work without a connection tells me so at once.
@@ -3582,6 +3632,7 @@ As a player who pastes games, I find every one of them in Your games, or I read 
 - Your games keeps 200 pasted games, and says which one went when a new one takes its place. (TC-RV71)
 - A pasted game that my account holds has one card, with its review's counts for my side. (TC-RV71)
 - The card shows both names and the date, whole, on every phone; a grade filter does not wait for a pasted game nobody has reviewed. (TC-RV71)
+- Home has no card headed Your coach or Continue: the coach's line and the Today card say it, as they did. The two were built and never drawn since #550. (TC-LY35e)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
