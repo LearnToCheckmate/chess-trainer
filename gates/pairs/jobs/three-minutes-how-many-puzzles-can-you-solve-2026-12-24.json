@@ -19,7 +19,7 @@
   {
    "name": "a-run-draws-from-all-of-them",
    "patch": "breaks/612-a-run-draws-from-all-of-them.diff",
-   "why": "the 32 puzzles with a second good first move are drawn too, so a good move can be a miss",
+   "why": "the 33 puzzles with a second good first move, or a second answer on the way, are drawn too, so a good move can be a miss",
    "mustFailIn": [
     "the plain functions"
    ]

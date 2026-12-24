@@ -8,5 +8,5 @@ diff --git a/chess.jsx b/chess.jsx
 -const RUN_MS=180000,RUN_MISS=3,RUN_DAYS=7,RUN_STEPS=30,RUN_REPLY=200,RUN_BEST='ct_run3',RUN_SEEN='ct_run3seen';
 +const RUN_MS=180000,RUN_MISS=3,RUN_DAYS=1,RUN_STEPS=30,RUN_REPLY=200,RUN_BEST='ct_run3',RUN_SEEN='ct_run3seen';
  const RUN_NOT='c10 c11 c12 g83 g123 g416 g500 g546 g575 g578 g591 g677 g679 g724 g727 g765 g774 g797 g800 g816 g820 g822 g827 g829 g831 g833 g850 g860 g866 g872 g873 g875'.split(' ');
- const RUN_PZ=PZ.filter(p=>RUN_NOT.indexOf(p.id)<0).sort((a,b)=>(a.rating-b.rating)||(a.sol.length-b.sol.length)||(a.id<b.id?-1:1));
+ const RUN_PZ=PZ.filter(p=>!p.also&&RUN_NOT.indexOf(p.id)<0).sort((a,b)=>(a.rating-b.rating)||(a.sol.length-b.sol.length)||(a.id<b.id?-1:1));
  const runTask=(p)=>{const n=_pzMateIn(p);return _pzSide(p.fen)+' to move: '+(n?'mate in '+n:'find the best move');};   // a puzzle's task in a run: one line, also where a hand written one tells a story

@@ -29,7 +29,7 @@
   {
    "name": "the-board-moves-for-a-run",
    "patch": "breaks/612-the-board-moves-for-a-run.diff",
-   "why": "the row that Puzzles has under its buttons is not kept free, so the board stands lower in a run than on Puzzles where the screen is full",
+   "why": "the rows that Puzzles has under its board are not kept whole while a run is on, so the board stands elsewhere than on Puzzles",
    "mustFailIn": [
     "the board"
    ]

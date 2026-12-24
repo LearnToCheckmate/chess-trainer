@@ -1,11 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19104,7 +19104,6 @@
-   const runBoxEl=()=><RunBox r={pzRun} id={curPuz.id} task={runTask(curPuz)} room={runRoom} big={padUp||padSide}/>;
-   const runBottomEl=()=>{const off=!!(pzRun.over||pzRun.wait),w={fontSize:(padUp||padSide)?16:14.5,fontWeight:800,letterSpacing:.2,lineHeight:1,whiteSpace:'nowrap'};return(<div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8,...(pzRail?{marginBottom:PZ_SIDE_FOOT}:null),width:wide?'100%':Math.min(vw-8,440),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:6}}>
-     <div data-ct="run-row" style={{display:'flex',gap:12,width:'100%',alignItems:'stretch'}}><RowBtn ct="run-skip" label="Skip. It counts as a miss" dis={off} onClick={runSkip} pzw><span style={w}>Skip</span></RowBtn><RowBtn ct="run-stop" label="Stop" dis={off} onClick={runStop} pzw><span style={w}>Stop</span></RowBtn></div>
--    {!wide&&!pzNavTop&&<div data-ct="pz-count-row" aria-hidden="true" style={{width:'100%'}}><div data-rowbtn="1" style={{minHeight:44}}/></div>}
-   </div>);};
-   const runPopEl=()=>{const r=pzRun,E=r.over?runEndTxt(r):null,big=padUp||padSide,b=(go)=>({...btn(go?'var(--acf)':'#383a3e','none',go?'var(--acInk,#0b0d10)':'#fff'),width:'100%',marginTop:go?16:10,fontWeight:800,letterSpacing:0,fontSize:big?17:14.5,minHeight:big?52:44,padding:'9px 6px',...(go?null:{backgroundImage:'none'})});
-     return(<div data-ct="run-veil" onPointerDown={e=>e.stopPropagation()} style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',zIndex:9}}><div data-ct="run-pop" role="dialog" aria-label={E?'The end of the run':'The clock stands'} style={{width:Math.min(Math.round(boardPx*.88),big?380:294),boxSizing:'border-box',background:'#181c22',border:'2px solid var(--ac2)',borderRadius:16,padding:big?22:16,textAlign:'center',boxShadow:'0 12px 48px rgba(0,0,0,.7)'}}>
+@@ -7780,7 +7780,7 @@
+    over them by their own measure (room), so the board stands where it stands on Puzzles at every size and text size, and no rule of the screen has to know of the run. The box stands 8 above the board, in
+    the room between the top row and it: 108 tall as drawn, less where there is less (80 at 320x568), and one line where there is no more than that (360x512). Sideways it is under the top row, and Skip
+    and Stop are over the buttons' first row. */
+-const RUN_CSS='[data-ct="pz-card"],[data-ct="pz-head-room"],[data-ct="pz-bottom"]{visibility:hidden!important}';
++const RUN_CSS='[data-ct="pz-card"],[data-ct="pz-head-room"],[data-ct="pz-bottom"]{height:44px!important;overflow:hidden;visibility:hidden!important}';
+ function RunClock({r}){const say=()=>fmtClock(runLeft(r,Date.now()));const [,set]=useState('');useEffect(()=>{if(r.at===null)return;const t=setInterval(()=>set(say()),100);return()=>clearInterval(t);},[r.at,r.left]);return say();}
+ function RunBox({r,p,h,w,big}){
+   const thin=h<74,low=!thin&&(h<98||w<236),E=r.over?runEndTxt(r):null,ink=r.at===null&&(r.over||r.wait)?'#aab0b8':'#fff';

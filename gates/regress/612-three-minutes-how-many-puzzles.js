@@ -8,8 +8,8 @@
 // WHAT IT READS.
 //  Block 'n' (Node, no browser, no engine): the run as it stands in chess.jsx (CT_SRC, else the repository's), its lines from RUN_MS to "PZ25: the end of the plain functions" run over the app's own
 //  puzzles, and the app's own merge of two phones (gates/engine-extract.js). Times are handed in, so a run of three minutes takes no time. Drawing uses a fixed seed.
-//   TC-PZ25a DENOMINATOR a run draws from 858 of the 890 puzzles: each with ONE CLEAR FIRST MOVE by the engine's reading in gates/fixtures/612-one-clear-first-move.json (the stored move is the engine's
-//            first by a pawn and a half, or the only one that mates in the number the task names), and the 32 others are left out.
+//   TC-PZ25a DENOMINATOR a run draws from 857 of the 890 puzzles: each with ONE CLEAR FIRST MOVE by the engine's reading in gates/fixtures/612-one-clear-first-move.json (the stored move is the engine's
+//            first by a pawn and a half, or the only one that mates in the number the task names) and one answer at every later step. The 33 others are left out.
 //   TC-PZ25b twenty runs in seven days, 25 solved and two missed in each, never bring one easier than the one before; the first is one of the easiest and the last one is far up.
 //   TC-PZ25c in those twenty no puzzle comes twice; on the eighth day the first day's may come again, and not a day before.
 //   TC-PZ25d with nothing new left (60 runs in a day) a run still starts easy and climbs, no puzzle twice inside one run, and the ones he saw longest ago come first.
@@ -51,9 +51,9 @@ function node(){
   // ── a: which puzzles. The rule is written here again, over the engine's reading
   {const val=(v)=>typeof v==='string'?(+v.slice(1)>0?10000-(+v.slice(1)):-10000-(+v.slice(1))):v,odd=[],clear=new Set();let read=0;
    for(const p of R.PZ){const l=FX.rows[p.id],m=E.findMoveBySAN(E.fromFEN(p.fen),p.sol[0]);if(!l||!l.length||!m){odd.push(p.id+' has no reading');continue;}read++;const n=+(/mate in (\d+)/i.exec(p.goal)||[0,0])[1],a=val(l[0][1]),b=l[1]?val(l[1][1]):-99999;
-     if(l[0][0]===uci(m)&&(n===1||(n?b<10000-n:a-b>=150))&&!(p.also&&p.also[0]&&p.also[0].length))clear.add(p.id);}
+     if(l[0][0]===uci(m)&&(n===1||(n?b<10000-n:a-b>=150))&&!p.also)clear.add(p.id);}
    const pool=R.RUN_PZ.map(p=>p.id),bad=pool.filter(id=>!clear.has(id)),lost=[...clear].filter(id=>!pool.includes(id));
-   L.say(R.PZ.length===890&&read===890&&!odd.length&&pool.length===858&&new Set(pool).size===858&&!bad.length&&!lost.length,'node: TC-PZ25a DENOMINATOR a run draws from '+pool.length+' of the '+R.PZ.length+' puzzles, each with one clear first move by the engine\'s reading; '+(R.PZ.length-pool.length)+' are left out ('+bad.length+' not clear are in, '+lost.length+' clear ones are out'+few(odd.concat(bad,lost))+')',{bad,lost});}
+   L.say(R.PZ.length===890&&read===890&&!odd.length&&pool.length===857&&new Set(pool).size===857&&!bad.length&&!lost.length,'node: TC-PZ25a DENOMINATOR a run draws from '+pool.length+' of the '+R.PZ.length+' puzzles, each with one clear first move by the engine\'s reading; '+(R.PZ.length-pool.length)+' are left out ('+bad.length+' not clear are in, '+lost.length+' clear ones are out'+few(odd.concat(bad,lost))+')',{bad,lost});}
   // ── b, c, d: what it draws. play: one run of so many solves, with misses at two places; answers what was shown
   const P=Object.fromEntries(R.PZ.map(p=>[p.id,p])),play=(seen,day,solves,f)=>{let r=R.runNew(null);const miss=[Math.floor(f()*solves),Math.floor(f()*solves)];while(r.n<solves){const p=R.runPick(r,seen,day,f());seen[p.id]=day;r=R.runDo(r,'put',0,p.id);r=R.runDo(r,miss.includes(r.ids.length)&&r.miss.length<2?'miss':'hit',1000,p.id);}return r.ids;};
   {let runs=0,shown=0,ends=[],starts=[];const falls=[],twice=[],soon=[];for(const seed of [612,7,90125]){const f=rnd(seed);let seen={};const when={};
@@ -90,7 +90,7 @@ function node(){
    const want=['Time is up / 14 solved / Your best so far. It was 12. / Practice the 2 you missed','Three misses / 9 solved / Your best is 12, from '+day+'. / Practice the 3 you missed','You stopped / 12 solved / As many as your best. / Practice the one you missed','You left the app / 4 solved / Your best so far. / ','Three misses / 0 solved / Try again: the first ones are the easiest. / Practice the 3 you missed','You stopped / 0 solved / Your best is 12. / '];
    const bad=got.filter((x,i)=>x!==want[i]);L.say(got.length===6&&!bad.length,'node: TC-PZ25j the end in words, six of them: "'+got[0]+'"'+few(bad),{got,want});}
   {const t={};let long=0;const bad=[];for(const p of R.RUN_PZ){const s=R.runTask(p),m=/^(White|Black) to move: (?:find the best move|mate in (\d))$/.exec(s);t[s]=(t[s]||0)+1;long=Math.max(long,s.length);if(!m||m[1][0].toLowerCase()!==p.fen.split(' ')[1]||(m[2]&&+m[2]!==p.sol.length))bad.push(p.id+' "'+s+'" with '+p.sol.length+' moves');}
-   L.say(R.RUN_PZ.length===858&&!bad.length&&Object.keys(t).length===8&&long<=33,'node: TC-PZ25k every task is one of '+Object.keys(t).length+' short lines ('+long+' letters at the most), with the side that is to move and the mate the puzzle has'+few(bad),t);}
+   L.say(R.RUN_PZ.length===857&&!bad.length&&Object.keys(t).length===8&&long<=33,'node: TC-PZ25k every task is one of '+Object.keys(t).length+' short lines ('+long+' letters at the most), with the side that is to move and the mate the puzzle has'+few(bad),t);}
 }
 
 // ═══ IN A BROWSER. The page's clock: noon of 24 Dec 2026 and what this file adds to it (window.__g612). The draws are the same every time (Math.random is seeded)

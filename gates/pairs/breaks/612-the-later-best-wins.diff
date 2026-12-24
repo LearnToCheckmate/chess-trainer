@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1264,7 +1264,7 @@
-   if(k==='ct_firststeps'&&lo&&co&&typeof lo==='object'&&typeof co==='object'){const L=fsTidy(lo),C=fsTidy(co),at=ct>lt?C:L;   /* LS44: every finished lesson of both; the place of the phone he used last */
-     const s=JSON.stringify(fsTidy({l:at.l,s:at.s,d:[...L.d,...C.d],k:L.k||C.k}));return s===lv?null:s;}
-   if(k==='ct_spotwork'&&lo&&co&&typeof lo==='object'&&typeof co==='object'){const s=JSON.stringify(spotWorkJoin(lo,co));return s===lv?null:s;}   // DR13: of each position the later answer
+@@ -1276,7 +1276,7 @@
+      went back to where it was on the other phone when that one practised another */
+   if((k==='ct_acctasked'||k==='ct_train')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const o={...co,...lo};Object.keys(co).forEach(x=>{if(lo[x]===undefined)return;const at=(v)=>k==='ct_train'?+(v&&v.last)||0:+v||0,a=at(lo[x]),b=at(co[x]);if(b>a||(b===a&&ct>lt))o[x]=co[x];});
+     const s=JSON.stringify(o);return s===lv?null:s;}
 -  if(k==='ct_run3'&&lo&&co){const s=JSON.stringify(runBestOf(lo,co));return s===lv?null:s;}   // PZ25: the higher of the two, whichever phone made it and whenever it was sent
 +  if(k==='ct_run3'&&!lo)return null;   // PZ25: the higher of the two, whichever phone made it and whenever it was sent
-   if(k==='ct_rated'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...co,...lo])].slice(-200));return s===lv?null:s;}   // #550 SYN-11: union, as the app caps it
-   if(k==='ct_pzshown'&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const s=JSON.stringify({...co,...lo});return s===lv?null:s;}
-   if(k==='ct_lessonfin'&&lo&&co&&lo.by&&co.by){const by={...co.by};Object.keys(lo.by).forEach(x=>{by[x]=Math.max(+by[x]||0,+lo.by[x]||0);});
+   if(lt||ct)return ct>lt?cv:null;   // the newer change wins, whatever its length
+   return String(cv).length>String(lv).length?cv:null;   // neither side has ever been stamped (two pre-#550 copies): the old rule
+ }
