@@ -176,7 +176,7 @@ L.run(async()=>{
   const enter=async(i)=>{await b.page.locator('[data-ct="spot-practice"]').nth(i||0).click();await b.page.locator('[data-ct="pz-msg"]').waitFor({state:'visible',timeout:15000}).catch(()=>{});await b.settle(450);return read();};
   const uci=(u,ms)=>b.move(u.slice(0,2),u.slice(2,4),ms);
   // a card played to its end by its own moves; answers what was said after each
-  const solve=async(c)=>{const W=E.spotWalk(c),said=[];for(let k=0;k<c.sol.length;k++){await uci(W[2*k],60);const last=k===c.sol.length-1,ok=await at(last?/^(\u{1F389}|\u{1F441}) \S+ is /u:/What now\?$/,20000);await b.settle(500);said.push(ok?(await read()).msg:null);}return said;};
+  const solve=async(c)=>{const W=E.spotWalk(c),said=[];for(let k=0;k<c.sol.length;k++){await uci(W[2*k],60);const last=k===c.sol.length-1,ok=await at(last?/^(\u{1F389}|\u{1F441}) \S+ is /u:/What now\?/,20000);await b.settle(500);said.push(ok?(await read()).msg:null);}return said;};
   const close=async(tag)=>{L.say(b.errs.length===0,'TC-DR13w '+tag+': zero app errors',b.errs.slice(0,3));await b.close();b=null;};
   try{
   if(PART('p'))for(const g of GEOS){await launch({},'run',g);
