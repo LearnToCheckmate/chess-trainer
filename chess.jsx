@@ -7273,6 +7273,7 @@ const TRY_DEPTH=22;     // the app answers from a search this deep,
 const TRY_NODES=400000; // and never over more positions than this: about a second on a phone
 const TRY_DEEP=18;      // the start and the slip are looked at this deep, two moves beside each other, for the last sentence
 const tryKey=(f)=>String(f).split(' ').slice(0,4).join(' ');
+const tryId=(e)=>{const k=tryKey(e.fen);return e.side&&e.side!==k.split(' ')[1]?k+' '+e.side:k;};   // what a card is known by: its position, and his color where the other side begins in it
 function tryDraw(P){const g=P[P.length-1];if(getStatus(g)==='stalemate')return 'stalemate';if(insufficientMaterial(g.board))return 'material';if(deadPosition(g))return 'dead';
   const k=repKey(g);if(P.filter(x=>repKey(x)===k).length>=3)return 'repetition';let quiet=0;for(let i=(g.history||[]).length-1;i>=0;i--){const s=String(g.history[i].san||'');if(/x/.test(s)||/^[a-h]/.test(s))break;quiet++;}return quiet>=100?'fifty':'';}
 const tryQueens=(g,c)=>g.board.reduce((n,row)=>n+row.filter(p=>p&&p.t==='q'&&p.c===c).length,0);
@@ -7292,8 +7293,8 @@ const tryBack=(P,S,i)=>({P:P.slice(0,i),S:S.slice(0,i)});
    in it. {k:'none', wait} when nothing is left today.
    tryMark is what a finished one leaves behind. A win that needed no second try is done with; the others come back once, 3 to 7 days later, by the rule of the mistakes drill (spotMark). An ending held or
    won comes back once in any case. */
-function tryDeal(list,kind,D,w,now,no){const by=new Map(),W=w||{},today=dayNo(now),A=(list||[]).filter(e=>e&&e.fen&&(kind!=='endings'||e.res!=='won')&&!(no&&no(tryKey(e.fen))));
-  for(const e of kind==='endings'?[...A.filter(e=>e.res==='lost'),...A.filter(e=>e.res!=='lost')]:A){const k=tryKey(e.fen);if(!by.has(k))by.set(k,e);}
+function tryDeal(list,kind,D,w,now,no){const by=new Map(),W=w||{},today=dayNo(now),A=(list||[]).filter(e=>e&&e.fen&&(kind!=='endings'||e.res!=='won')&&!(no&&no(tryId(e))));
+  for(const e of kind==='endings'?[...A.filter(e=>e.res==='lost'),...A.filter(e=>e.res!=='lost')]:A){const k=tryId(e);if(!by.has(k))by.set(k,e);}
   const st=(k)=>W[k]&&W[k].again?againState(W[k],today):'',all=[...by.keys()],due=all.filter(k=>st(k)==='back'),of=(ks)=>ks.map(k=>by.get(k));if(due.length)return {k:'due',keys:due,cards:of(due),at:0,done:due.map(()=>false)};
   const did=(k)=>!!D&&!!W[k]&&W[k].t>=D.made,old=D?D.cards.filter(k=>by.has(k)):[];
   if(old.some(k=>!did(k)))return {k:old.some(did)?'on':'new',keys:old,cards:of(old),at:old.findIndex(k=>!did(k)),done:old.map(did)};
@@ -19494,7 +19495,7 @@ function AppMain(){
     spotRunRef.current={id,k:Q.k};drillKindRef.current='away';drillSolvedRef.current={};awayRef.current=null;drillPlayRef.current=Q.cards.map((_,i)=>i);
     mistakeQueueRef.current=Q.cards.map((e,i)=>({away:id,e,fen:spotFen(e.fen),pos4:Q.keys[i],no:Math.floor(e.ply/2)+1}));Q.done.forEach((d,i)=>{if(d)drillSolvedRef.current[i]={away:1};});
     setDrillTypeN(null);setDrillType(null);setMenuOpen(false);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Q.at);};
-  const awayDue=()=>{const K=spotKept(),t=dayNo(Date.now()),has=new Set();for(const x of Object.values(K.w||{})){if(x.h&&x.h.length>1)has.add(x.h[7]);if(x.e&&x.e.length>3)has.add(x.e[2]);}return ['wins','endings'].reduce((n,id)=>{const W=awayWork(id);return n+Object.keys(W).filter(k=>has.has(k)&&againState(W[k],t)==='back').length;},0);};   // DR14's rule: how many of both are back today, of the games that are still read
+  const awayDue=()=>{const K=spotKept(),t=dayNo(Date.now()),has=new Set();for(const x of Object.values(K.w||{})){if(x.h&&x.h.length>1)has.add(x.h[7]);if(x.e&&x.e.length>3)has.add(x.e[2]);}return ['wins','endings'].reduce((n,id)=>{const W=awayWork(id);return n+Object.keys(W).filter(k=>has.has(tryKey(k))&&againState(W[k],t)==='back').length;},0);};   // DR14's rule: how many of both are back today, of the games that are still read
   awayPlayRef.current={door:awayDoor,open:openAway};   // the buttons of the two cards (DR15, DR19)
   useEffect(()=>{if(harnessDev)window.__ctAway=openAway;});   // the practice without its door, for the gates
   const puzzleFromAway=(m)=>{try{const g=fromFEN(m.fen);if(!findKing(g.board,'w')||!findKing(g.board,'b')||!getLegal(g).length)return null;
