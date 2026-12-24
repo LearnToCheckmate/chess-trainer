@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b34b3599..b0dad993 100644
+index 74c6c1e0..22a09b01 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8206,5 +8206,5 @@ async function galRunner(run){const N=run.cards.length,X=GAL.x;const cap=(o)=>{c
+@@ -8477,5 +8477,5 @@ async function galRunner(run){const N=run.cards.length,X=GAL.x;const cap=(o)=>{c
      galLog({k:'card',id:c.id,g:run.k,i:i+1});try{if(c.r)await c.r(GAL.api);}catch(e){galLog({k:'err',id:c.id,m:String(e&&e.message||e).slice(0,160)});}
      for(let j=0;j<c.steps.length;j++){const s=c.steps[j],id=c.id+'-'+(j+1),t0=Date.now();if(gone())return;
 -      GAL.t0=t0;cap({i:i+1,id,l:'Next: '+(s.wait||galSay(s)),box:GAL.cap&&GAL.cap.box});   /* on its way: a frame that says Next is not yet the thing itself */

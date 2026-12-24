@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..8f69f33 100644
+index 74c6c1e..d733c36 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20489,3 +20489,3 @@ function AppMain(){
+@@ -21019,3 +21019,3 @@ function AppMain(){
              {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
--            {learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
-+            {learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={undefined} onSheet={setNavKid}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
+-            {learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap&&!GAL.on /* QA47: on the example copy the place is the copy's own, so it is kept and read as his is */} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
++            {learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap&&!GAL.on /* QA47: on the example copy the place is the copy's own, so it is kept and read as his is */} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={undefined} onSheet={setNavKid}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
            </div>

@@ -1,18 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..82b6779 100644
+index 74c6c1e0..6a438dc5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16157,13 +16157,2 @@ function AppMain(){
-    ], h:91000},
--  {id:"LST",g:"up",looks:"L19,L20",jobs:"RV35,RV30,RV24,RV27",c:"The Review list with your games: the depth menu, Fetch and Analyze in white on blue, the Won filter and its count, the players' flags",l:"The Review list with your games: the depth menu, Fetch and Analyze in white on blue, the Won filter and its count, the players' flags", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
--   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
--   steps:[
--    {at:8000,id:'LST-2',l:'A game card: three rows and its depth button (Quick, Deep, Deeper, Deepest)',fn:()=>_dom('[data-ct="game-depth"]')},
--    {at:15000,id:'LST-3',l:'Add games opened. Fetch and Analyze game: white words on the deeper blue',fn:()=>{setDepthMenu(null);setAddOpen(true);/* RV41 (#557): Fetch and Analyze are folded into Add games with games stored */}},
--    {at:28000,id:'LST-5',l:'Won picked: only your wins, and the count says how many of all',fn:()=>{if(!document.querySelector('[data-ct="gf-res-win"]'))_dom('[data-ct="gf-toggle"]');/* QA44: LST-4 (which opened the filter) is flushed, so this step opens it */setTimeout(()=>_dom('[data-ct="gf-res-win"]'),400);setTimeout(()=>_scrollTo('[data-ct="glist-filters"]',135),500);}},
--    {at:43000,id:'LST-7',bp:'b',l:'Your newest game: each player\'s flag beside the name',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;setTimeout(()=>_dom('[data-ct="game-row"]'),600);
--      /* QA38: the flags are in the REVIEW's player bars, which show only once the review is done and its moves are open: wait for the summary (up to 12 s) and press Start review, as PLY-4 does, so the bars are on screen */
--      let _k=0;const _sr=setInterval(()=>{_k++;const b=[...document.querySelectorAll('[data-ct="rev-summary"] button')].find(x=>/^Start review/.test((x.innerText||'').trim()));if(b){b.click();clearInterval(_sr);}else if(_k>60)clearInterval(_sr);},200);}},
--    {at:56000,id:'LST-8',l:'End of card'},
--   ], h:60000},
-   {id:"PZS",g:"up",looks:"L06",jobs:"PZ4,PZ6,PZ2",c:"Puzzles: a solve plays itself - the banner, the glow and the sound",l:"9 \u00b7 PZS \u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound", n:"Turn the sound on in the menu and the ringer on, press play and screen-record. The first puzzle opens and the app plays the solve itself: Re8+, the reply, then Rxf8 mate. On the mate the Solved banner shows above the board, the f8 square glows and one short sound plays. This solve is a demonstration and is not added to your puzzles, streak or XP. Then upload it in the Claude chat.", r:()=>{_sfxCtx();setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');
+@@ -8599,9 +8599,4 @@ const GAL_CARDS=[
+     {l:'In a game, More then Analyze: the moves so far, the opening they reached, and Back to your game',fn:async(A)=>{galPut(KEPT_KEY,GAL_KEPT());A.home();await galSleep(400);await galTap('home-kept');await galSleep(700);await galTap('play-more');await galTap('moves-analyze');},on:()=>[galLeaf(/^Ruy L/),galLeaf(/Back to your game$/)],max:60000},
+     {l:'Back to your game: the same board and moves, and both clocks as they were',fn:()=>galTap(/Back to your game/),on:()=>[galBoard(),galCt('pbar-top'),galCt('pbar-bottom')]}]},
+-  {id:'LIS',g:'up',jobs:'RV41,RV28,RV19,RV20,RV60,RV24,RV30,SP3,RV48,RV33,RV23,RV27',c:'Your games',steps:[
+-    {l:'Your games sit higher: adding games is one folded row. !! is the other player\u2019s brilliant move; faint counts are a first guess',fn:async(A)=>{A.list();await galWait(()=>galCt('game-row'),9000);},on:()=>[galCt('add-games-toggle'),galCt('opp-bril-mark'),galAll('[data-ct="gstat-est"] > *')[0]||null]},
+-    {l:'New games come in while you read: the list stays still, and a button says how many',fn:async(A)=>{A.scroll(260);await galSleep(500);GAL.news=true;},on:()=>[galCt('glist-new',/3 new games/)],max:20000},
+-    {l:'Add games, opened: both accounts were read again as you came in',fn:async(A)=>{await galTap(()=>{const e=galCt('glist-new');return e&&e.querySelector('button');});await galSleep(500);await galTap('add-games-toggle');},on:()=>[galCt('add-games'),galCt('acct-chips')]},
+-    {l:'Filter, then Won: only the games you won. A Deep review still says Deep after Quick is picked',fn:async(A)=>{await galTap('add-games-toggle');await galTap('gf-toggle');await galTap('gf-res-win');const c=await galWait(()=>galCt('glist-count',/ of /),3000),r=document.getElementById('root');if(c&&r)A.scroll(r.scrollTop+c.getBoundingClientRect().top-200);/* the games up under the bar, so what the filter leaves is on the screen */},on:()=>[galCt('glist-count',/ of /),galCt('game-badge',/WON/i),galAll('[data-ct="game-depth"][data-kept="1"]')[0]]}]},
+   {id:'SWP',g:'up',jobs:'RV46,RV37',c:'Your games still being played',steps:[
+     {l:'A game still being played opens at its last move; the dots say it is 1 of 3',fn:async(A)=>{LIVE_REVIEW=true;GAL.live=true;A.home();await galSleep(300);A.list();await galTap(()=>galAll('[data-ct="live-row"]')[0],12000);},on:()=>[galCt('live-place',/1 of 3|1\/3/),galBoard()],max:60000},

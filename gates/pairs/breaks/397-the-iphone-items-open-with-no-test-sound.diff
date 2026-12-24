@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index b34b3599..43416d0b 100644
+index 74c6c1e0..c1d1c028 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8201,5 +8201,5 @@ function galPlace(els){const bar=document.querySelector('[data-ct="rec-cap"]');i
+@@ -8472,5 +8472,5 @@ function galPlace(els){const bar=document.querySelector('[data-ct="rec-cap"]');i
  async function galRunner(run){const N=run.cards.length,X=GAL.x;const cap=(o)=>{const c=Object.assign({n:N,run:1},o);GAL.cap=c;if(GAL.setCap)GAL.setCap(c);};const gone=()=>GAL.run!==run;
    await galWait(()=>GAL.api,8000);await galSleep(4000/X);if(gone())return;
 -  if(run.snd){galLog({k:'sound',g:run.k});cap({i:0,id:'SOUND',l:GAL_SOUND});try{playTestSound();}catch(e){}setTimeout(()=>{try{if(!gone())playTestSound();}catch(e){}},3500/X);await galSleep(8000/X);}
 +  if(false){galLog({k:'sound',g:run.k});cap({i:0,id:'SOUND',l:GAL_SOUND});try{playTestSound();}catch(e){}setTimeout(()=>{try{if(!gone())playTestSound();}catch(e){}},3500/X);await galSleep(8000/X);}
    for(let i=0;i<N;i++){const c=run.cards[i];if(gone())return;
-     if(i>0&&c.w){const s=galSeed(c.w);GAL.mem.forEach((v,k)=>{if(GAL_LOOK.indexOf(k)<0&&!(k in s))GAL.mem.delete(k);});Object.keys(s).forEach(k=>GAL.mem.set(k,typeof s[k]==='string'?s[k]:JSON.stringify(s[k])));GAL.api=null;GAL.remount();await galWait(()=>GAL.api,8000);await galSleep(400);}   /* another example world: the copy is filled again and the app mounted on it */
+     if(c.world!==GAL.world){GAL.world=c.world;const s=galSeed(c.world);GAL.mem.forEach((v,k)=>{if(GAL_LOOK.indexOf(k)<0&&!(k in s))GAL.mem.delete(k);});Object.keys(s).forEach(k=>GAL.mem.set(k,typeof s[k]==='string'?s[k]:JSON.stringify(s[k])));galGames();GAL.api=null;GAL.remount();await galWait(()=>GAL.api,8000);await galSleep(400);}   /* another example world: the copy is filled again and the app mounted on it */

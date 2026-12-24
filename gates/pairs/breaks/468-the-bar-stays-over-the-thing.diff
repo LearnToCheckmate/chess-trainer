@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b34b3599..d07adb71 100644
+index 74c6c1e0..29e1f219 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8197,5 +8197,5 @@ function galPlace(els){const bar=document.querySelector('[data-ct="rec-cap"]');i
+@@ -8468,5 +8468,5 @@ function galPlace(els){const bar=document.querySelector('[data-ct="rec-cap"]');i
      for(const y of ys){if(y<0||y>hi)continue;let a=0;for(const q of R)a+=Math.max(0,Math.min(q.right,s.x+s.w)-Math.max(q.left,s.x))*Math.max(0,Math.min(q.bottom+3,y+h)-Math.max(q.top-3,y));if(!best||a<best.a-0.5)best={x:s.x,y,w:s.w,a};if(a<0.5)break;}
      if(best&&best.a<0.5)break;}
 -  bar.style.width=was[0];bar.style.maxWidth=was[1];return best&&{x:best.x,y:best.y,w:best.w,free:best.a<0.5};}

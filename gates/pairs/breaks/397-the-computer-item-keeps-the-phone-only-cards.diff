@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b34b3599..92f94083 100644
+index 74c6c1e0..0b236199 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8388,5 +8388,5 @@ const GAL_CARDS=[
+@@ -8670,5 +8670,5 @@ GAL_CARDS.reduce((w,c)=>(c.world=c.w||w),'all');
     yourself"): one for the phone upright and one for it sideways; the iPad's two and the computer's play the same cards on their own screens, less the ones
     that are the phone's own. The two phone items open with a test sound and the ringer line. */
 -const GAL_ITEMS=(()=>{const up=GAL_CARDS.filter(c=>c.g==='up'),sw=GAL_CARDS.filter(c=>c.g==='sw');const no=['WAI','RDY','SWP','GIP'];

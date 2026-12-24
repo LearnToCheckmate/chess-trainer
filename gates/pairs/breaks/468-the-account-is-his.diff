@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b34b3599..7f79113a 100644
+index 74c6c1e0..d3c43271 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8130,5 +8130,5 @@ function galCopyOn(seed){if(GAL.on)return true;let P,ls,R,own=null,w0=null;const
+@@ -8399,5 +8399,5 @@ function galCopyOn(seed){if(GAL.on)return true;let P,ls,R,own=null,w0=null;const
      if(!inCopy||onPhone!==null||ls.getItem(k)!==null){try{R.removeItem.call(ls,k);}catch(e){}undo();return false;}
      /* the cloud: a stand-in that takes every call and sends none, with nobody signed in until a step says so */
 -    const C=GAL.cloud=galCloud();Object.defineProperty(window,'CTCloud',{configurable:true,get(){return C;},set(){}});if(window.CTCloud!==C){undo();return false;}
