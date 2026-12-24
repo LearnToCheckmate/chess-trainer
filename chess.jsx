@@ -7647,20 +7647,40 @@ const TACTICS=[
    c are the library's own puzzles, t is TAC_OWN: positions of our own, where the library has fewer than ten that show the tactic; each has one clearly best move at every step by the engine. THE BOARD
    JUDGES, NOT THE LABEL: gates/tactic-rules.js says what each tactic is and gate 543 walks all 130 with it. No puzzle is in two sets. A SET KEEPS NOTHING OF ITS OWN: a puzzle of it
    is solved when that puzzle is solved (pzSolvedMap), here or in Puzzles, so one solve stands in both places and counts once a day (PZ17), and a set opens at its first one not solved. */
-const TAC_OWN=[{"f":"8/4k1pp/2n1b3/p7/P2PP3/8/3R2PP/6K1 w - - 0 1","s":["d5","dxe6"],"y":["Nb4"],"r":700}];
+const TAC_OWN=[
+ {"f":"8/pp1r1kpp/8/4P3/8/8/PP3PPP/4R1K1 w - - 0 1","s":["e6+","exd7+"],"y":["Ke7"],"r":600},
+ {"f":"6rk/pp6/8/8/6p1/8/PPP2R1K/8 b - - 0 1","s":["g3+","gxf2+"],"y":["Kg1"],"r":620},
+ {"f":"7r/ppn1kppp/8/3P4/8/8/PP3PPP/R2R2K1 w - - 0 1","s":["d6+","dxc7+"],"y":["Kd7"],"r":640},
+ {"f":"1k5r/ppp3pp/5n2/3p4/8/2R1R3/PP3PPP/1K6 b - - 0 1","s":["d4","dxc3"],"y":["Rg3"],"r":660},
+ {"f":"r5k1/pp3ppp/2n5/3pp3/8/3R1N2/PPP2PPP/6K1 b - - 0 1","s":["e4","exf3"],"y":["Rb3"],"r":680},
+ {"f":"r5k1/pp3ppp/8/4p3/3P4/2N1N3/PP3PPP/6K1 b - - 0 1","s":["exd4","dxe3"],"y":["Nb5"],"r":700},
+ {"f":"6k1/5pp1/q1r4p/8/1P6/8/P4PPP/1R1Q2K1 w - - 0 1","s":["b5","bxc6"],"y":["Qc8"],"r":720},
+ {"f":"r5k1/p4ppp/1p3n2/8/8/6P1/PP3PBP/3R2K1 w - - 0 1","s":["Bxa8"],"y":[],"r":600},
+ {"f":"3r2k1/pp3ppp/8/8/3B4/2N5/PP3PPP/6K1 b - - 0 1","s":["Rxd4"],"y":[],"r":610},
+ {"f":"3r2k1/pp3ppp/5b2/8/8/1P6/P1P2PPP/R4NK1 b - - 0 1","s":["Bxa1"],"y":[],"r":620},
+ {"f":"r3r1k1/pp1b1ppp/8/4N3/8/8/PP3PPP/R3R1K1 w - - 0 1","s":["Nxd7"],"y":[],"r":640},
+ {"f":"5rk1/ppp2ppp/3b4/3n4/8/2B2N2/PP3PPP/3R2K1 w - - 0 1","s":["Rxd5"],"y":[],"r":660},
+ {"f":"6k1/ppp2pp1/7p/8/3q4/6P1/PB3P1P/5RK1 b - - 0 1","s":["Qxb2"],"y":[],"r":680},
+ {"f":"5r1k/ppq1N1pp/8/8/8/3QR3/PP3PPP/6K1 w - - 0 1","s":["Qxh7+","Rh3#"],"y":["Kxh7"],"r":700,"n":2},
+ {"f":"7k/pp2q1pp/8/6N1/8/7P/PP3PP1/3R2K1 w - - 0 1","s":["Rd8+","Nf7+","Nxd8"],"y":["Qxd8","Kg8"],"r":760},
+ {"f":"2k5/ppp3pp/8/4q1N1/7P/8/PP3PP1/3R2K1 w - - 0 1","s":["Rd8+","Nf7+","Nxe5"],"y":["Kxd8","Ke7"],"r":800},
+ {"f":"6kr/pp3pp1/8/8/4n1Q1/8/PPP2PP1/6K1 b - - 0 1","s":["Rh1+","Nxf2+","Nxg4+"],"y":["Kxh1","Kh2"],"r":840},
+ {"f":"2bkr3/ppp2ppp/8/8/8/8/PPPB1PPP/3R2K1 w - - 0 1","s":["Bg5#"],"y":[],"r":600,"n":1},
+ {"f":"4kb2/ppp2ppp/8/5q2/4N3/8/PPP2PPP/2B1R1K1 w - - 0 1","s":["Nd6+","Nxf5"],"y":["Kd7"],"r":800},
+ {"f":"4r1k1/ppp2ppp/8/4b3/8/8/PP1P1PPP/R3KB2 b - - 0 1","s":["Bxb2+","Bxa1"],"y":["Kd1"],"r":700}];
 const TAC_SETS=[
  ["g7","g27","g57","g111","g128","g135","g167","g237","g354","g403"],
  ["g99","g160","g200","g221","g294","g314","g394","g414","g442","g548"],
  ["g18","g19","g66","g87","g148","g166","g309","g392","g419","g634"],
- ["g159","g215","g321","g378","g412","g451","g509","g604","g704","g838"],
+ ["t19","g159","g321","g378","g412","g451","g509","g604","g704","g838"],
  ["g14","g53","g67","g73","g112","g136","g178","g191","g306","g440"],
  ["g89","g94","g158","g213","g219","g222","g231","g420","c9","g550"],
  ["g26","g52","g107","g108","g229","g232","g285","g360","g452","g608"],
- ["g62","t0","g366","g397","g590","g286","g481","g484","g555","g689"],
- ["g177","g203","g430","g432","g441","g644","g690","g700","g728","g220"],
- ["g59","g72","g80","g188","g122","g187","g250","g458","g576","g338"],
+ ["t0","t1","t2","t3","t4","t5","g62","t6","g366","g397"],
+ ["t17","t18","g177","g203","g430","g432","g441","g644","g690","g728"],
+ ["t7","t8","t9","t10","t11","t12","g59","g72","g80","g188"],
  ["g209","g271","g293","g319","g327","g367","g416","g439","g563","g564"],
- ["g195","g269","g489","g523","g557","g577","g601","g693","g709","c7"],
+ ["t13","t14","t15","t16","g195","g489","g523","g577","g601","c7"],
  ["g96","g101","g130","g149","g164","g190","g246","g272","g393","g661"]];
 const TAC_MANY=["forks", "pins", "skewers", "discovered checks", "back-rank mates", "smothered mates", "double attacks", "pawn forks", "double checks", "hanging pieces", "deflections", "decoys", "discovered attacks"];
 const TAC_PZ={};PZ.forEach(p=>{TAC_PZ[p.id]=p;});TAC_OWN.forEach((p,i)=>{const m=TACTICS[TAC_SETS.findIndex(a=>a.indexOf('t'+i)>=0)],k=m?m.motif:'';TAC_PZ['t'+i]={id:'t'+i,fen:p.f,sol:p.s,reply:p.y,rating:p.r,goal:_pzGoal(p.f,p.n),motif:k,level:_pzLevel(p.r),hint:_pzHint(p.n,k),explain:_pzExp(p.n,k)};});
