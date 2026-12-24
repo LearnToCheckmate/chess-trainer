@@ -212,7 +212,7 @@ const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
    #556 card is flushed (the table is claude/agents/qa47-cards-557.md) and the new set stands: the upright cards 1-13, then the sideways cards
    14-24. They play on an example copy of the store (chess.jsx GAL), each step one screen, and a step on its way says 'Next: ...' until what it
    names is on the screen. Gate 468 reads each named thing and his store; this pin owns the order, and the walk the board and the page. */
-const PINNED_IDS='1 LES|2 WAI|3 LSL|4 KEP|5 TAC|6 PUZ|7 RDY|8 MIS|9 MOV|10 WHY|11 GIP|12 LIS|13 SWP|14 WEL|15 SRE|16 SWH|17 SLE|18 STA|19 SPU|20 SPL|21 SOU|22 BRX|23 PAS|24 HED';
+const PINNED_IDS='1 FST|2 LES|3 WAI|4 LSL|5 KEP|6 TAC|7 PUZ|8 RDY|9 MIS|10 MOV|11 WHY|12 GIP|13 LIS|14 SWP|15 ACC|16 WEL|17 SRE|18 SWH|19 SLE|20 STA|21 SPU|22 SPL|23 SOU|24 BRX|25 PAS|26 HED';
 const EXPECTED_N=24;
 /* THE WALK: every upright card, once, at real speed (about 4 minutes; the #556 set needed 11 for seven cards). ct_galstay keeps the page after
    the end, which the app otherwise loads again on his own store - the frame recorder and the log would go with it. */
