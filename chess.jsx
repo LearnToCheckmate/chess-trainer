@@ -7658,12 +7658,12 @@ const REV_FIRST=[['turn','See where your games turned, move by move.'],['review'
 function RevFirst({vw,vh}){const ref=useRef(null);const [room,setRoom]=useState(0);
   useLayoutEffect(()=>{const el=ref.current,col=el&&el.parentElement;if(!col)return;
     const fit=()=>{const root=document.getElementById('root'),bar=document.querySelector('[data-ct="tabbar"]'),r=bar&&!bar.dataset.side?bar.getBoundingClientRect():null;
-      setRoom(Math.max(0,Math.floor((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-10)));};
-    fit();let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{if(ro)ro.disconnect();};},[vw,vh]);
+      setRoom(Math.max(0,Math.floor(((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-(padPage()?14:10) /* LY38: on an upright iPad the 8 under the column and the bar's 62 are taller than 10 allows for, and the page scrolled by 3 */)/(el.currentCSSZoom||1) /* LY38: on an upright iPad the page is drawn larger */)));};
+    fit();window.addEventListener('pgfit',fit);let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{window.removeEventListener('pgfit',fit);if(ro)ro.disconnect();};},[vw,vh]);
   const s=Math.max(32,Math.min(64,Math.floor(room/6))),px=Math.round(s*.5);   /* the icon's square, and the icon in it */
   const ic={turn:<svg viewBox="0 0 24 24" width={px} height={px} aria-hidden="true" style={{display:'block'}}><path d="M3 9.5 8 7.5 12 11 15.5 17 21 15.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg>,
     review:<_CIcon name="analyze" size={px}/>,fetch:<svg viewBox="0 0 20 20" width={px} height={px} aria-hidden="true" style={{display:'block'}} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>};
-  return(<div ref={ref} data-ct="rev-first" style={{minHeight:room,boxSizing:'border-box',display:'flex',flexDirection:'column',padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)'}}>
+  return(<div ref={ref} data-ct="rev-first" data-pgfill="1" style={{minHeight:room,boxSizing:'border-box',display:'flex',flexDirection:'column',padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)'}}>
     {REV_FIRST.map(([k,t],i)=>(<div key={k} style={{flex:'1 1 0',display:'flex',alignItems:'center',gap:14,padding:'7px 0',borderTop:i?'1px solid rgba(255,255,255,.08)':'none'}}>
       <span aria-hidden="true" style={{flexShrink:0,width:s,height:s,borderRadius:Math.round(s*.26),display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(var(--acr),.16)',color:'var(--ac2)'}}>{ic[k]}</span>
       <span style={{flex:1,minWidth:0,fontSize:'clamp(15.5px,4.4vw,18px)',fontWeight:600,lineHeight:1.35,color:'rgba(255,255,255,.88)'}}>{t}</span></div>))}
@@ -7979,7 +7979,8 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
    upright iPad', on that question's picture): THE OTHER RULE FOR AN UPRIGHT IPAD. A page or a sheet with no board keeps its order and its look and is DRAWN LARGER, as one
    piece (CSS zoom), so nothing in it wraps, moves or changes place: as large as its column can grow before it is PG_W wide - text reads well up to about 680 points - or
    before it no longer fits the room it stands in, and PG_Z at most (New game PG_ZG, the 60 percent he picked). A page that scrolls today goes on scrolling, larger; one that
-   does not is never made to. Where the room allows less than a sixth more (data-pgs), its 12 point words are set at 13, so no word is under 14 on the glass.
+   does not is never made to. Where the room allows less than a sixth more (data-pgs), its words of 12 to 14 points are set at what makes 14 on the glass there (--pgz is
+   how much larger the page is drawn), so no word is under 14; Home is measured with them a little larger than they can end, so it fits.
    WHO GROWS is found, not listed: the one child of a full-screen layer that has a width of its own (every sheet, the coach, Alerts, Friends, Achievements, New game,
    Welcome), so a new sheet follows the rule from its first day; and the boxes that carry data-pg (the lists on the page itself, a review's summary, a lesson's More sheet).
    Home and Discover have their own (homeFit, discRowH) and Puzzles' journey is always this large. A page that
@@ -7989,7 +7990,8 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
 const PG_W=680,PG_Z=1.5,PG_ZG=1.6,PG_COL=Math.floor(PG_W/PG_Z);
 const PAD_PG_CSS=['[data-pgz]{zoom:var(--pgz)!important;max-height:var(--pgmh,none)!important}',
   '[data-pg="sheet"]{width:100%!important;max-width:'+PG_COL+'px!important;align-self:center!important;box-sizing:border-box!important}',
-  '[data-pgs="1"] :is([style*="font-size: 12"],[style*="font-size: clamp(12"]){font-size:13px!important}',
+  '[data-pgs="1"] :is([style*="font-size: 12"],[style*="font-size: 13"],[style*="font-size: clamp("]:is([style*="vw, 12px)"],[style*="vw, 12.5px)"],[style*="vw, 13px)"],[style*="vw, 13.5px)"])){font-size:max(13px,calc(14.1px / var(--pgz,1)))!important}',
+  '[data-pgs="1"] :is([style*="font-size: 14px"],[style*="font-size: clamp("][style*="vw, 14px)"]){font-size:max(14px,calc(14.1px / var(--pgz,1)))!important}',
   /* New game: its top row stays the size it is on every screen, across the whole screen */
   '[data-pgz]>[data-ct="setup-top"]{zoom:calc(1/var(--pgz));width:calc(100vw - '+(2*TOP_EDGE)+'px)!important;margin:0 0 8px calc(50% - 50vw + '+TOP_EDGE+'px)!important}',
 ].join('\n');
@@ -8008,16 +8010,19 @@ function PadGrow({vw,vh,safeT,safeB}){
         room=P.clientHeight-pt-px(ps.paddingBottom)-used-(pt?0:safeT+8);over=P.scrollHeight>P.clientHeight+1;}
       const cap=/px$/.test(cs.maxHeight)?px(cs.maxHeight):0;if(cap)room=Math.min(room,cap);
       return {W,h,room,cap,mh:cs.maxHeight,over:over||e.scrollHeight>e.clientHeight+1||(cap>0&&h>=cap-1)};};
-    const fit=(e,had)=>{off(e);if(!e.isConnected)return;const r=read(e);if(!(r.W>=200&&r.h>0)){return;}
+    /* a panel that fills the page down to the tab bar (data-pgfill: Review with no games) is as tall as what it holds while the page is fitted, and is told when that is done */
+    const fit=(e,had)=>{const F=[...e.querySelectorAll('[data-pgfill]')],m=F.map(x=>x.style.minHeight);for(const x of F)x.style.minHeight='0px';try{fit1(e,had);}finally{F.forEach((x,i)=>{x.style.minHeight=m[i];});}
+      if(F.length){window.dispatchEvent(new Event('pgfit'));const o=S.seen.get(e);if(o)o.h=e.offsetHeight;}};
+    const fit1=(e,had)=>{off(e);if(!e.isConnected)return;const r=read(e);if(!(r.W>=200&&r.h>0)){return;}
       let z=Math.min(e.getAttribute('data-ct')==='setup-sheet'?PG_ZG:PG_Z,PG_W/r.W,(vw-24)/r.W);if(had)z=Math.min(z,had);
       if(!r.over)z=Math.min(z,r.room/r.h*0.99);
       else{const fo=e.querySelector('[data-pgfold]');if(fo){const need=fo.getBoundingClientRect().bottom-e.getBoundingClientRect().top;if(need>0&&need<=r.room)z=Math.min(z,r.room/need*0.99);}}   /* a page that scrolls keeps in its first view the part that names itself (a review's table of grades) */
       z=Math.floor(z*1000)/1000;
       const cap=(q)=>r.cap?(r.cap/q)+'px':(/%$/.test(r.mh)?r.mh:'none');
       for(let i=0;i<4&&z>1.02;i++){put(e,z,cap(z));if(r.over||e.offsetHeight*z<=r.room+0.5)break;z=Math.floor(z*Math.min(0.99,r.room/(e.offsetHeight*z))*1000)/1000;off(e);}   /* a line that wraps at the new size makes it a line taller: once more, a little smaller */
-      if(!(z>1.02))off(e);S.seen.set(e,{z:z>1.02?z:1,h:e.offsetHeight});};
+      if(!(z>1.02))off(e);const o=S.seen.get(e);S.seen.set(e,{z:z>1.02?z:1,h:e.offsetHeight,t:o?o.t:performance.now()});};
     const boxes=()=>{const a=[...root.querySelectorAll('[data-pg]')];for(const v of root.querySelectorAll('[style*="inset: 0px"]')){if(v.style.position!=='fixed')continue;for(const c of v.children){const w=c.style.maxWidth;if(/^\d+(\.\d+)?px$/.test(w)&&parseFloat(w)>=300&&parseFloat(w)<=480)a.push(c);}}return a;};
-    const ro=new ResizeObserver((L)=>{for(const x of L)S.due.add(x.target);if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;const D=[...S.due];S.due.clear();for(const e of D){const o=S.seen.get(e);if(!o||!e.isConnected||Math.abs(e.offsetHeight-o.h)<=1)continue;fit(e,flowOf(e)?o.z:0);}});});
+    const ro=new ResizeObserver((L)=>{for(const x of L)S.due.add(x.target);if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;const D=[...S.due];S.due.clear();for(const e of D){const o=S.seen.get(e);if(!o||!e.isConnected||Math.abs(e.offsetHeight-o.h)<=1)continue;fit(e,(flowOf(e)&&performance.now()-o.t>600 /* a list opens its last sections just after it is there: until then it may still grow */)?o.z:0);}});});
     const run=()=>{for(const e of [...S.seen.keys()])if(!e.isConnected){S.seen.delete(e);ro.unobserve(e);}
       for(const e of boxes())if(!S.seen.has(e)&&e.offsetWidth>0){fit(e,0);if(S.seen.has(e))ro.observe(e);}};
     sweep.current=run;run();
@@ -20141,7 +20146,7 @@ function AppMain(){
         <button onClick={()=>openAcct('')} title={cloudUser?'Account':'Sign in'} style={{position:'fixed',top:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px)',right:'calc(env(safe-area-inset-right,0px) + '+(TOP_EDGE+TOP_SZ+8)+'px)' /* #550 helper B MOV-09: left of the menu, centred on the same row. #550 lead (checker seat 2's GAP on notices-cut): its top at TOP_Y, the menu's own top, not TOP_Y-1 - the circle's top pixel sat under the 2px offline edge (top:env, height 2) on every device. It stays 46 (gate 49 TC-HM-028), so its centre is 1px below the menu's */,zIndex:6,width:46,height:46,borderRadius:'50%',padding:0,overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',background:cloudUser?'rgba(var(--acr),.18)':'rgba(255,255,255,.08)',border:'2px solid rgba(var(--acr),.55)',cursor:'pointer',boxShadow:'0 3px 10px rgba(0,0,0,.4)'}}>{cloudUser&&cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span style={{fontSize:22,lineHeight:1}}>{cloudUser?'👤':'👋'}</span>}</button>
         {homePh.gaps&&!hb&&!hLand&&!hSide&&(<style data-ct="home-spread">{homePh.gaps.map((v,i)=>'[data-ct="home-col"]>:nth-child('+(i+2)+'){margin-top:'+v+'px!important}').join('')+'[data-ct="home-col"]>*{margin-bottom:0!important}[data-ct="home-col"]>:first-child{margin-top:0!important}'}</style>)}{/* #553: the even spread (homePh); each gap as measured or raised, never lowered */}
         {(()=>{const z=(hb&&!hLand&&!hSide)?homeFit.z:_hz;return z<1?<style>{hitScaled('[data-ct="home-col"]',z)}</style>:null;})()}{/* batch 18 LY31 */}
-        <div data-ct="home-col" data-pgs={(padUp&&homeFit.z<7/6)?'1':undefined /* LY38: where Home grows by less than a sixth its 12 point words are set at 13 (PAD_PG_CSS), and measured so */} data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...(((hbig||homeFit.compact)&&!hLand&&!hSide&&hb&&homeFit.z!==1)?{zoom:homeFit.z}:null),...((!hb&&!hLand&&!hSide&&homePh.z<1)?{zoom:homePh.z}:null)}}>
+        <div data-ct="home-col" data-pgs={(padUp&&(!homeFit.done||homeFit.z<7/6))?'1':undefined /* LY38: where Home grows by less than a sixth, its small words are set at 14 on the glass (PAD_PG_CSS); while it is measured they are set for 0.95 */} data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{...(padUp?{'--pgz':String(homeFit.done?homeFit.z:0.95)}:null) /* LY38 */,width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...(((hbig||homeFit.compact)&&!hLand&&!hSide&&hb&&homeFit.z!==1)?{zoom:homeFit.z}:null),...((!hb&&!hLand&&!hSide&&homePh.z<1)?{zoom:homePh.z}:null)}}>
           {hSide?null:(!hbig&&!hLand)?(<div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={'p'+introN} big={false} compact={true} force={introN>0} whole={hb}/></div>):(<><div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={introN} big={hbig} compact={hLand} force={introN>0} whole={hb}/></div>
           <div style={{textAlign:'center',marginBottom:hbig?20:(hLand?14:18)}}>
             <div style={{fontFamily:"var(--head)",color:'var(--ac)',fontSize:appNameFs(hbig?'clamp(46px,6.4vw,66px)':'clamp(30px,8vw,46px)'),letterSpacing:hbig?4:3,textShadow:`0 2px 24px rgba(${TH.rgb},.55)`,display:'flex',alignItems:'center',justifyContent:'center',whiteSpace:'nowrap'}}>{APP_SET.name.toUpperCase()}</div>
