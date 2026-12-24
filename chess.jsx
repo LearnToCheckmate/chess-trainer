@@ -2596,11 +2596,13 @@ function replyWhy(g2,r,sc,base,pv,was,took){
        names the capture first and the fork after it ("taking your knight, a fork"); a pawn capture keeps its fork wording. */
     const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
     let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;const back=seeSq(g3,r.tr,r.tc,g3.turn)>0;   /* PZ22: a trade is one where taking back pays; 'cxd5, trading pawns' stood where the pawn could be taken back only at a loss */
-      if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading its '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
+      if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading their '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
       else if(cv>=3)capW='taking your '+PNAME[cap.t];
       if(_tb&&_net<1)capW=(_net===0&&cap.t===took.t)?('trading '+PNAME[cap.t]+'s'):by?'':'taking back';}
     else if(r.promo)capW='a new '+(PNAME[String(r.promo).toLowerCase()]||'queen');   /* PZ22: 'g1=Q, which hits the rook on a7' named what the new queen looks at and not the queen */
-    const sh=whyShape(g2,r,null);if(sh===' forks two pieces')return 'allows '+s+', '+(capW?(capW+(chk?' with a forking check':', a fork')):(chk?'a forking check':'a fork'));if(sh===' is a discovered check')return 'allows '+s+', '+(capW?capW+', ':'')+'a discovered check';
+    /* PZ22, the second reader: 'a forking check' names nothing he can look at. The check comes first and the dearest of his pieces it also hits is named with its square; with a capture before it there is no room for that, and it is 'a check and a fork' */
+    const alsoHits=()=>{const kg=findKing(g3.board,g3.turn);if(!kg||!moveHits(g3.board,r.tr,r.tc,kg[0],kg[1]))return null;let b=null;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g3.board[y][x];if(q&&q.c===g3.turn&&q.t!=='k'&&moveHits(g3.board,r.tr,r.tc,y,x)&&(!b||(SEEVAL[q.t]||0)>b.v))b={v:SEEVAL[q.t]||0,t:q.t,sq:rc2sq(y,x)};}return b;};
+    const sh=whyShape(g2,r,null);if(sh===' forks two pieces'){const h=chk&&!capW?alsoHits():null;if(!(/^t(rad|aking back)/.test(capW)&&sc&&sc.mate==null&&sc.cp>=150))return 'allows '+s+', '+(capW?capW+', ':'')+(h?('a check that also hits your '+PNAME[h.t]+' on '+h.sq):chk?'a check and a fork':'a fork');}   /* after an even trade that leaves him losing, that is what is said (below) and not the fork */if(sh===' is a discovered check')return 'allows '+s+', '+(capW?capW+', ':'')+'a discovered check';
     if(sh===' wins material'&&cap&&(SEEVAL[cap.t]||0)>=3&&_net>=1)return 'allows '+s+', winning the '+PNAME[cap.t]+(_tb>=3?(' for a '+PNAME[took.t]):'')+(chk?' with check':'');
     let gist='';try{const gi=moveGist(g2,r);gist=((gi&&gi.did)||[]).find(x=>/^(hits|chases|pins) /.test(x))||'';}catch(e){gist='';}
     /* #550 jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13: on r4rk1/np6/3pNq1Q/p2p4/2bP4/2P5/3B1PPP/R3R1K1 w
@@ -2612,13 +2614,17 @@ function replyWhy(g2,r,sc,base,pv,was,took){
     if(chk){if(capW)capW+=' with check';else if(!cap&&gist)capW='a check that '+gist;gist='';}   /* a pawn taken with check keeps no phrase (B1, B7): its SAN already says both */
     let band='';
     if(sc&&typeof sc.cp==='number'&&(sc.mate==null)){const v=-sc.cp/100;
-      if(v<=-1.5)band=' and leaves you '+whyBand(v);
+      if(v<=-1.5)band=(/losing$/.test(whyBand(v))?' and then you are ':' and leaves you ')+whyBand(v);   /* PZ22, the second reader: 'leaves you losing' is no plain English */
       else if(typeof base==='number'&&isFinite(base)&&base-v>=1.5&&whyBand(base)!==whyBand(v))band=': you go from '+whyBand(base)+' to '+whyBand(v);}
     /* the threat is named only where the engine says it cost something (a band above, or a drop of a pawn or more from base): a reply that
        hits a piece in a position that stays level is not a reason, and TC-R200b B4 keeps "a level band is not a reason" */
     const _cost=!!band||(sc&&typeof sc.cp==='number'&&sc.mate==null&&typeof base==='number'&&isFinite(base)&&base-(-sc.cp/100)>=1.0);
-    if(capW&&_cost)return 'allows '+s+', '+capW+(band?(band.charAt(0)===':'?band:(','+band)):'');
-    if(gist&&_cost)return 'allows '+s+', which '+gist+(band?(band.charAt(0)===':'?band:(','+band)):'');
+    /* PZ22: the reason and the standing in two lines of the white bubble on his phone (75 letters with the move before them): a longer one ends ': you are losing', then a capture with check leaves
+       its check to the + it is written with, and then the reason itself is said shorter ('a bishop for a knight', 'pinning the bishop to the queen'). */
+    const say=(w)=>{const f=(x,b)=>'allows '+s+', '+x+(b?(b.charAt(0)===':'?b:(','+b)):''),ok=(t)=>('x '+(was||'')+' '+t+'.').length<=75;const t0=f(w,band);if(!band||band.charAt(0)===':'||!was||ok(t0))return t0;
+      const b2=': you are '+whyBand(-sc.cp/100),w2=w.replace(/ with check$/,''),w3=w2.replace(/^trading their (\w+) for your (\w+)$/,'a $1 for a $2').replace(/^which pins /,'pinning ').replace(/^which hits /,'hitting ').replace(/^which chases /,'chasing ');return [f(w,b2),f(w2,b2)].find(ok)||f(w3,b2);};
+    if(capW&&_cost)return say(capW);
+    if(gist&&_cost)return say('which '+gist);
     if(band)return 'allows '+s+band;
     /* #557 DR4, his Desk 204 pick B (jobs/drill-hints-name-the-positions-point-2026-11-12): a small slip - under the floors above, but at
        least half a pawn below the drill's baseline - gets a short sentence from the engine's best line WHEN THAT LINE SHOWS SOMETHING CONCRETE:
@@ -3536,7 +3542,7 @@ function drillVerdict(pos,bestMv,playedMv,oldWhy,D){
     let two=null;const ps=playedMv?toSAN(pos,playedMv,applyMove(pos.board,playedMv)).replace(/[+#]$/,''):'';
     if(playedMv){const ww=wrongWhy(pos,playedMv,bestMv?{sol:[toSAN(pos,bestMv,applyMove(pos.board,bestMv))]}:null);if(ww){
       two=ww.kind==='mate'?(ww.by?(ps+' let '+ww.by+' take back with mate.'):(ps+' let '+String(ww.reply).replace(/[+#]$/,'')+' mate you.')):(ps+' '+ww.text+'.');
-      if(ww.kind!=='mate'&&D){const X0=drillFxRead(pos,bestMv,playedMv,D);if(X0&&!X0.loses)two=null;}}}
+      if(ww.kind!=='mate'&&D){const X0=drillFxRead(pos,bestMv,playedMv,D);if(X0&&(ww.kind==='trades'?X0.loses:!X0.loses))two=null;   /* PZ22: an even trade is said only where the line after it loses nothing more */}}}
     /* #555 B2 part 7: with the card's engine lines (D, drillFx's form) the verdict says only what they bear out - a mate either way is said
        first and kept whole; a best move is said to win, fork, pin or attack a piece short of defenders only where its line wins; a played
        move hangs or drops a piece only where the line after it loses one (above). */
@@ -6687,12 +6693,12 @@ function pzMissNote(p,g,mv){
 /* batch 18 PZ22 (the second app audit's B3-10): THE FIRST WRONG MOVE GETS A REASON IN PUZZLES TOO. 44 of the recheck's 130 natural wrong moves read only "isn't it. Try again": they lose nothing at
    once, they let the win go, and only the mistakes drill knew how good the position had been. sc: the engine's score after the move (the other side's frame); base: its score for the puzzle's own
    position, asked only here (a mate puzzle needs none); t: the engine's reply where it names nothing but the reply and the standing ("allows g6 and leaves you clearly worse": g6 is no fault of
-   the move, the mate that is gone is); p: the puzzle from here on, its answer the moves still to play; rs: that reply, named as every other reason names it ("lets the mate go (O-O): you are clearly
+   the move, the mate that is gone is); p: the puzzle from here on, its answer the moves still to play; rs: that reply, named inside the sentence ("lets the mate go: after O-O you are clearly
    worse"), '' where it is spelt as the move. In order: the mate, the win (three pawns or more, "winning" everywhere in the app) or the lead that is gone; the reply and the standing; a slower mate; what the second try says
    (pzMissNote); and what he still has. null where the engine sees no difference worth a word between the move and the answer: the line then says no more than that this is not it. */
-const PZ_BAND=/^allows [^,:]+ and leaves you /;
+const PZ_BAND=/^allows [^,:]+ and (?:leaves you|then you are) /;
 function pzLetsGo(p,g,mv,sc,base,t,rs){try{const v=!sc?null:sc.mate!=null?(sc.mate>0?-99:99):typeof sc.cp==='number'?-sc.cp/100:null,mate=/mate in/i.test((p&&p.goal)||''),b=mate?99:(typeof base==='number'?base:null);
-  if(v!=null&&b!=null&&b>=1.5&&v<1.5)return 'lets the '+(mate?'mate':b>=3?'win':'lead')+' go'+(rs?(' ('+rs+')'):'')+': '+(whyBand(v)==='level'?'the game is level':('you are '+whyBand(v)));
+  if(v!=null&&b!=null&&b>=1.5&&v<1.5)return 'lets the '+(mate?'mate':b>=3?'win':'lead')+' go: '+(rs?('after '+rs+' '):'')+(whyBand(v)==='level'?'the game is level':('you are '+whyBand(v)));
   if(t)return t;if(mate&&v>=99)return 1-sc.mate>((p.sol||[]).length)?'mates too, but there is a quicker mate':null;
   const q=pzMissNote(p,g,mv);if(q)return q;
   if(v==null||b==null)return null;
@@ -15741,9 +15747,11 @@ function AppMain(){
            proves one (replyWhy: the analysis engine warmed if it is not (ensureAna, 5 s ceiling), asked once for 300ms, and written only if the line has not changed since); no reason leaves _old as it was.
            On Puzzles the row is one line, so the reason stands alone; in a drill the box has room for what to do next. */
         const _A={...p,sol:(p.sol||[]).slice(step),reply:(p.reply||[]).slice(step)},_tk=g.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),_took=_tk?{t:_tk.t,tr:mv.tr,tc:mv.tc}:null;   /* PZ22: the puzzle from here on (the answer still to play), and what this move took */
-        let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv,_A);}catch(e){}if(w)return w.text;return pzMissNote(_A,g,mv);})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv,_A)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[0]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
-        setPuzMsg(_ww?('✗ '+played+' '+_ww.text+'.'+_tail):_old);
-        if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;const tok=finishTokRef.current;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);const _put=(t)=>{if(t&&finishTokRef.current===tok/* PZ18: not on the next puzzle, where the same words may stand about another move */)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);};
+        let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv,_A);}catch(e){}return w&&w.kind!=='trades'?w.text:pzMissNote(_A,g,mv);/* PZ22: an even trade says nothing of what he missed, and no engine is asked on this try */})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv,_A)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[step]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
+        const _shown=_ww?('✗ '+played+' '+_ww.text+'.'+_tail):_old,_trade=!!(_ww&&_ww.kind==='trades');   /* PZ22, the second reader: 'only trades rooks' stood over a move that loses a queen (1.Rxd1 Rxd1+ 2.Ne1 a6 3.Bxf4 Rxa1). An even trade is said at once, and the engine is asked as it is where there is no reason: where the trade leaves him clearly worse, its answer is said instead */
+        setPuzMsg(_shown);
+        if((!_ww||_trade)&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;const tok=finishTokRef.current;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);const _put=(t)=>{if(t&&finishTokRef.current===tok/* PZ18: not on the next puzzle, where the same words may stand about another move */)setPuzMsg(cur=>cur===_shown?('✗ '+played+' '+t+'.'+_tail):cur);};
+          if(_trade&&!(_sc&&(_sc.mate!=null?_sc.mate>0:_sc.cp>=150)))return;
           if(!r){if(!p.mine)_put(pzMissNote(_A,g,mv));return;}   /* PZ22: no engine to ask: what the second try would have said */
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */

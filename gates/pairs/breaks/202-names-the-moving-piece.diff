@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 56a98c8..84d4d82 100644
+index 4251c1b..7380881 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2558,3 +2558,3 @@ function replyWhy(g2,r,sc,base,pv,was,took){
-       if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading its '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
+@@ -2599,3 +2599,3 @@ function replyWhy(g2,r,sc,base,pv,was,took){
+       if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading their '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
 -      else if(cv>=3)capW='taking your '+PNAME[cap.t];
 +      else if(cv>=3)capW='taking your '+PNAME[mp.t];
-       if(_tb&&_net<1)capW=(_net===0&&cap.t===took.t)?('trading '+PNAME[cap.t]+'s'):'taking back';}
+       if(_tb&&_net<1)capW=(_net===0&&cap.t===took.t)?('trading '+PNAME[cap.t]+'s'):by?'':'taking back';}

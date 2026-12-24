@@ -103,6 +103,14 @@
    "mustFailIn": [
     "on-the-screen"
    ]
+  },
+  {
+   "name": "an-even-trade-is-not-asked-about",
+   "patch": "breaks/g550-an-even-trade-is-not-asked-about.diff",
+   "why": "an even trade is said and the engine is not asked what comes after it: 1.Rxd1 on g585 stays 'only trades rooks' though it loses 5.85 pawns (the second reader's one false line of 39)",
+   "mustFailIn": [
+    "on-the-screen"
+   ]
   }
  ],
  "timeoutSec": 1800
