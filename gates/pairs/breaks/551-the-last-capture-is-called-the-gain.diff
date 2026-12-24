@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index f039f1a3..a68b5eb9 100644
+index f62d21c9..a8fad868 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -6935,3 +6935,3 @@ function pzWon(p){

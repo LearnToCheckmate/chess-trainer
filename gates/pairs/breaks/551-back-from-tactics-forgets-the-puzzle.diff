@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f039f1a3..836fda0a 100644
+index f62d21c9..14d47968 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14471,3 +14471,3 @@ function AppMain(){
+@@ -14579,3 +14579,3 @@ function AppMain(){
      setMode('learn');setOpenIdx(null);setLearnGroup('tactics');};
 -  const tacPzBack=()=>{const b=tacPzRef.current;tacPzRef.current=null;if(!b||!b.p||b.p!==curPuz||b.g!==gameRef.current)return false;setMistakeMode(false);setOpenIdx(null);setPzView(b.v);setMode('puzzle');return true;};
 +  const tacPzBack=()=>{const b=tacPzRef.current;tacPzRef.current=null;if(true)return false;setMistakeMode(false);setOpenIdx(null);setPzView(b.v);setMode('puzzle');return true;};

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f039f1a3..ec4d6daa 100644
+index f62d21c9..84a21b5b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18169,3 +18169,3 @@ function AppMain(){
+@@ -18277,3 +18277,3 @@ function AppMain(){
      const lost=!!(pzOn&&pzOn.lost);const w=(isHint||isLab)?{head:'',body:''}:mvSplit(under?puzMsg.replace(/, or tap \u{1F4A1}\.$/u,'.').replace(/ \(Tap \u{1F4A1} Hint\.\)$/u,''):puzMsg);   /* with the hint under it the line no longer says to tap for one */
 -    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=puzSolved&&!kind&&!line&&!/^c\d/.test(curPuz&&curPuz.id)?pzLab:null;   /* the fourteen explanations written by hand say what their idea is themselves */
 +    const card=q('pz-card');const kind=!!(puzSolved&&curPuz&&curPuz.kindLine&&curPuz.kindLine.meaning);const lab=!puzSolved&&!kind&&!line&&!/^c\d/.test(curPuz&&curPuz.id)?pzLab:null;   /* the fourteen explanations written by hand say what their idea is themselves */
