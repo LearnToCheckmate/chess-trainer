@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9d2de4e..fcd418b 100644
+index f07c5ba..bbe7fa2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1131,5 +1131,5 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
-     const s=JSON.stringify({...lo,count:Math.max(+lo.count||0,+co.count||0),streak:Math.max(+lo.streak||0,+co.streak||0)});return s===lv?null:s;}
+@@ -1201,3 +1201,3 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
    if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
 -    const ids={...(lo.ids||{}),...(co.ids||{})};for(const x in (lo.ids||{}))if(lo.ids[x]===1)ids[x]=1;const ni=Object.keys(ids).length;   /* PZ17: the puzzles two phones counted on one day are put together, so neither counts one the other has, and two different ones are two steps; a puzzle one phone solved (1) and the other only finished with the answer shown (2) is solved */
 +    const ids={...(lo.ids||{}),...(co.ids||{})};const ni=Object.keys(ids).length;   /* PZ17: the puzzles two phones counted on one day are put together, so neither counts one the other has, and two different ones are two steps; a puzzle one phone solved (1) and the other only finished with the answer shown (2) is solved */
      const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0,Math.min(2,ni)),...(ni?{ids}:null)});return s===lv?null:s;}
-   if(k==='ct_achv'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...lo,...co])]);return s===lv?null:s;}
