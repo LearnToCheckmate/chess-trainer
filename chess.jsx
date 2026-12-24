@@ -4518,10 +4518,10 @@ function takeBest(rv,uc,V){try{const an=rv.analysis||[],N=an.length,bk=(rv.summa
    than four pieces left in the opening. */
 function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0].Ot,theirs=(x)=>(Ot==='b'?'...':'')+x,mine=(x)=>(me==='b'?'...':'')+x,my=V.P(me),they=V.k?(V.S(me)==='you'?'they':'you'):V.S(Ot),you=V.k?(V.S(me)==='you'?'you':'they'):V.S(me),drop=(ss)=>ss.reduce((p,q)=>p+q.wd,0);
   const by=(key)=>{const m={};for(const s of S){const k=key(s);if(k)(m[k]=m[k]||[]).push(s);}return Object.keys(m).map(k=>({k,s:m[k]})).sort((x,y)=>y.s.length-x.s.length||drop(y.s)-drop(x.s))[0]||{k:'',s:[]};};
-  const C=[],add=(k,ss,t,w)=>{if(ss.length>=2)C.push({k,n:ss.length,i:ss.map(s=>s.i),t:/^[A-Z]/.test(t)?t:(takeTimes(ss.length)+' '+t),w:w*drop(ss)});},sqOf=(san)=>(/([a-h][1-8])(?:=[QRBN])?[+#]?$/.exec(String(san||''))||[])[1]||'';
-  // the same move of theirs, left there to be played: their best reply where it wins something or mates, or the move their reply threatens
-  const hurts=(s)=>s.reply&&s.w!=='W3'/* its sentence speaks of the capture missed and does not name the reply */&&!/^O-O/.test(s.reply)&&((s.F&&(s.F.lost>=1||(s.F.after.mate&&s.F.after.mate.side===Ot)))||!!s.T||/^W[1246]$/.test(s.w));
-  const A=by(s=>hurts(s)?s.reply:''),B=by(s=>s.T&&s.T.line.sans[0]?String(s.T.line.sans[0]).replace(/[+#]$/,''):''),first=A.s.length>=B.s.length,g=first?A:B;
+  const C=[],add=(k,ss,t,w)=>{if(ss.length>=2)C.push({k,n:ss.length,i:ss.map(s=>s.i),t:/^part/.test(k)?t:(takeTimes(ss.length)+' '+t),w:w*drop(ss)});},sqOf=(san)=>(/([a-h][1-8])(?:=[QRBN])?[+#]?$/.exec(String(san||''))||[])[1]||'';
+  /* the same move of theirs, left there to be played: their best reply, two times or more one that wins something, mates or threatens to, or the move their reply threatens. A slip whose sentence
+     speaks of a capture missed (W3) does not name the reply, so it is not counted */
+  const hurts=(s)=>(s.F&&(s.F.lost>=1||(s.F.after.mate&&s.F.after.mate.side===Ot)))||!!s.T||/^W[1246]$/.test(s.w),A0=by(s=>s.w!=='W3'&&!/^O-O/.test(s.reply)?s.reply:''),A=A0.s.filter(hurts).length>=2?A0:{k:'',s:[]},B=by(s=>s.T&&s.T.line.sans[0]?String(s.T.line.sans[0]).replace(/[+#]$/,''):''),first=A.s.length>=B.s.length,g=first?A:B;
   if(g.s.length>=2){let tail='';const end=(L)=>L.sans[L.sans.length-1],mt=g.s.map(s=>(s.T&&s.T.mate)?end(s.T.line):(s.F&&s.F.after.mate&&s.F.after.mate.side===Ot)?end(s.F.after.line):'');
     if(mt.every(x=>/#$/.test(x))){const q=mt.map(sqOf);tail=q.every(x=>x===q[0])?(', with mate on '+q[0]):', with mate to follow';}
     else{const win=g.s.map(s=>{const b0=first?s.post:makeMove(s.post,s.rep),m=first?s.rep:uciToMove({...b0,turn:Ot,ep:null},s.T.line.ucis[0]),c=m&&b0.board[m.tr][m.tc];return c&&c.c===me?c.t:'';});if(win[0]&&win.every(x=>x===win[0]))tail=', which takes '+(win[0]==='p'?'a pawn':(my+' '+RT_PW[win[0]]));}
@@ -4539,8 +4539,8 @@ function takeCommon(S,V,cut){if(S.length<2)return null;const me=S[0].side,Ot=S[0
   const G=by(s=>s.hit);if(G.k)add('hit'+G.k,G.s,you+' let '+(V.k?(they==='they'?'them':'you'):they)+' threaten '+(G.k==='mate'?'mate':(my+' '+G.k))+'.',1.1);add('threat',of(s=>!!s.T),you+' did not stop what '+they+' threatened.',0.7);
   // the same part of the game: two thirds or more of his Mistakes and Blunders (RV84), never said of a game read only part of the way
   const bad=of(s=>/^(Mistake|Blunder)$/.test(s.L));if(!cut&&bad.length>=2){const n=[0,1,2].map(p=>bad.filter(s=>s.part===p)),p=n[0].length>=n[1].length?(n[0].length>=n[2].length?0:2):(n[1].length>=n[2].length?1:2);
-    if(n[p].length*3>=bad.length*2){const all=n[p].length===bad.length,N=(x)=>['','one','two','three','four','five','six','seven','eight','nine','ten'][x]||String(x);
-      add('part'+p,n[p],rtCap(all?(bad.length===2?('both of '+my+' mistakes'):('all '+N(bad.length)+' of '+my+' mistakes')):(N(n[p].length)+' of '+my+' '+N(bad.length)+' mistakes'))+' came in '+PART_NAME[p]+'.',0.5);}}
+    if(n[p].length*3>=bad.length*2){const all=n[p].length===bad.length,N=(x)=>['','one','two','three','four','five','six','seven','eight','nine','ten'][x]||String(x),bl=bad.filter(s=>s.L==='Blunder').length,what=!bl?'mistakes':bl===bad.length?'blunders':'mistakes and blunders';   /* by the names the grades have on the summary */
+      add('part'+p,n[p],rtCap((all&&bad.length===2)?(bl===1?(my+' mistake and '+(V.k?(my+' '):'')+'blunder both'):('both of '+my+' '+what)):all?('all '+N(bad.length)+' of '+my+' '+what):(N(n[p].length)+' of '+my+' '+N(bad.length)+' '+what))+' came in '+PART_NAME[p]+'.',0.5);}}
   return C.sort((x,y)=>y.w-x.w)[0]||null;}
 /* 3 ONE THING TO DO, chosen by what the slips had in common. o: k its kind or '', cards the positions this game put into Practice your mistakes, grade and n the grade of the move named and how
    many of that grade that side has, les the name of the opening's lesson, own whether it is his own game */
