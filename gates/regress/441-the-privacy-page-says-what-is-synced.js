@@ -47,7 +47,7 @@ const ONLYHERE={acctgames:/games you import/i,ct_pasted:/games you paste/i,ct_ke
 // and every other name the app stores under, with what it is: none of them is a thing the player made. A store that is in neither list and not here turns TC-AC13a red, until someone has
 // said what it is - pasted games and the game in progress came in on batch 18 and the page did not know them
 const OTHER={'once done':'ct_acctask_swept ct_acctgames_migrated ct_bril_reset_v1 ct_evalmig361 ct_evalmig550 ct_libmig549 ct_libmig550 ct_regrade550 ct_demodone ct_welcome ct_streak_dismiss ct_coach_dismiss',
-  'how this device shows things':'ct_evalunder ct_graphsize ct_layoutgrid ct_revgrade ct_revlist ct_sideslot ct_safe','where he was':'ct_lessonplace ct_tacplace ct_lastlessonname ct_firstlesson',
+  'how this device shows things':'ct_evalunder ct_graphsize ct_layoutgrid ct_revgrade ct_revlist ct_sideslot ct_safe','where he was':'ct_lessonplace ct_lineintro ct_tacplace ct_lastlessonname ct_firstlesson',
   'the accounts and the backup, kept in order':'ct_acctask_pending ct_acctcap ct_acctforget ct_acctfresh ct_acctout ct_syncmeta ct_owner ct_docseen ct_left ct_srvjobs','the colours and the style the account is known to have':'ct_looksent','looked up, not his':'ct_country',
   'the move to a new address: this one has said it and handed over, that one has taken it in':'ct_moved ct_movedin',
   'switches for tests and the preview':'ct_alertson ct_pool ct_engdet ct_book_table ct_bril_lib ct_bril_rule ct_celebrate_ms ct_errrow ct_galaside ct_galtap ct_galx ct_grades2 ct_live_review ct_missed_bril ct_pro ct_protest ct_probe_ ct_review_two ct_schold ct_scmax ct_scsteps ct_srvreview ct_vc_noring ct_vc_timeout_ms ct_walkfrom ct_walkn'};

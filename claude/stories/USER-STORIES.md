@@ -3501,7 +3501,7 @@ As a player, I hit the button I aim at the first time, with a thumb, however I h
 - In a Coach mode game a tap anywhere on the moves row opens Note on a move, and a tap on a move opens it on that move. (TC-LY31d)
 - Review held sideways and on an iPad: the move's name, which brings its sentence back, and the pill beside it. (TC-LY31e)
 - The strip of moves in Review, on an iPad both ways round, sideways and on my phone: a tap a little over or under a move still goes to that move. (TC-LY34a, TC-LY34b, TC-LY34c; nothing in the app had to change, the strip took 47 to 53 points already)
-- Lessons: the lines under "How does White reply?", the Tactics and Strategy tabs, and Keep going on the Learned card. (TC-LY31f, TC-LY31g, TC-LY31h)
+- Lessons: the lines under "Other ways this can go", the Tactics and Strategy tabs, and Keep going on the Learned card. (TC-LY31f, TC-LY31g, TC-LY31h)
 - The privacy, terms, refund and delete account pages: Back to app and the links at the foot. (TC-LY31i)
 - Friends, Play nearby and Tournaments: every button, and every box I type in. (TC-LY31j)
 - None of it moves the board or makes it smaller, and no words are cut. (TC-LY31k)
@@ -4051,6 +4051,16 @@ As somebody new to chess, I understand every word I meet, and a thing I have lea
 - The trainer's rows add up to the count at its top: the gambits have their row. (TC-HM21h)
 - After Show move in the mistakes drill the line begins with the eye, and nothing about it looks like a win. (TC-HM21j)
 - *Left as they are:* Motif, which came with a layout he picked, and the names only a screen reader speaks. Older lines of this file and of TEST-CASES.md that quote a changed wording mean the new one.
+### US-R391 A side line tells me what it is before it plays
+*Added in batch 18 (#557, builder seat B5), jobs/side-lines-show-their-introduction-2026-12-23 (LS37), from the second app audit of 23 Dec 2026 (B2-18). All 49 side lines have an introduction in the lesson file, and a phone held upright never showed one: a line I picked began to play at once, and the More sheet had its plan only. And the heading over the lines asked "How does White reply?" in all 25 lessons, which was true of 8: in the other 17 at least one of the lines is Black's choice.*
+As a player who opens one of a lesson's other lines, I read what it is and what I am trying to do in it before it plays.
+- The first time I open a side line the lesson's first card comes up for it: the lesson's name and the line's, its introduction, its plan and Got it, play. (TC-LS37b)
+- The card never covers the top row, which says both names; the button is under my finger as the card comes up, and what does not fit scrolls. (TC-LS37c)
+- The line waits behind the card and plays when I press the button. (TC-LS37d)
+- It comes once. After that the More sheet has the introduction, under the line's button. (TC-LS37e, TC-LS37g)
+- The heading over the lines is "Other ways this can go". (TC-LS37f)
+- The lesson's own first card is as it was, and a line that shows what goes wrong opens no card. (TC-LS37h)
+- A side line I had left half way before the app had this card shows it once, over the place I left. (TC-LS37i)
 ### US-R412 My username never changes by itself
 *Added in batch 18 (#557, builder seat B1), jobs/his-username-never-changes-by-itself-2026-12-23 (ON9), from the final read of the batch (finding ACCOUNT3-4, tried by the reader with the real service code on a dead line and with the app's own bridge on a store in memory). Each time Friends opened, the app asked my account which username is mine and, when the answer was none, claimed its suggestion for me. On a connection that had just dropped the service's own code did not fail that question: it answered it from its empty memory. The claim then went through when the line was back and deleted the username I had chosen, without a word; a friend who typed my old username read that no player has it, and anyone could take it. The same kind of answer made the sheet say "No friends yet" to a player who has friends and requests.*
 As a signed-in player who chose a username, I keep it until I change it myself, whatever my connection does, and Friends never tells me I have no friends when it has not been able to ask.
