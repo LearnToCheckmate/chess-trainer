@@ -14,6 +14,8 @@
 //   file(text, o)          a Response: o.at ms until it answers, o.end ms until its last byte is in (from the request), o.cut the line breaks then, o.etag, o.status
 const fs=require('fs'),vm=require('vm');const BASE='https://example.test/chess-trainer/';   // the app lives in a folder, as on its own host
 const wait=(ms)=>new Promise(r=>setTimeout(r,ms)),abs=(x)=>new URL(typeof x==='string'?x:x.url,BASE).href,short=(u)=>u.startsWith(BASE)?u.replace(BASE,'./'):u;
+// an answer the host has sent on says so, and so does a copy of it: the worker stores copies of what it asked for (clone), and a browser's copy keeps the mark
+const sentOn=(r)=>{Object.defineProperty(r,'redirected',{value:true});Object.defineProperty(r,'clone',{value:()=>sentOn(Response.prototype.clone.call(r))});return r;};
 const basic=(r)=>{try{Object.defineProperty(r,'type',{value:'basic'});}catch(e){}return r;};
 async function file(text,o){o=o||{};const t0=Date.now();if(o.at)await wait(o.at);const h={'content-type':'text/plain'};if(o.etag)h.etag=o.etag;const left=(o.end||0)-(Date.now()-t0);
   const body=left<=0&&!o.cut?text:new ReadableStream({start(c){c.enqueue(new TextEncoder().encode(text.slice(0,1)));setTimeout(()=>{try{if(o.cut)c.error(new TypeError('network error'));else{c.enqueue(new TextEncoder().encode(text.slice(1)));c.close();}}catch(e){}},Math.max(0,left));}});
@@ -21,7 +23,7 @@ async function file(text,o){o=o||{};const t0=Date.now();if(o.at)await wait(o.at)
 function worker(sw,net,opt){opt=opt||{};const names=new Map(),asked=[];let on={},behind=[],n=0;const code=fs.readFileSync(sw,'utf8');
   // WB15 (batch 18, B29): an answer remembers that a host sent it on (redirected), in a cache as well, and a browser opens no page from one (the fetch standard, "HTTP fetch": an answer
   // with more than one address, to a request that does not follow, is a network error). ask() does the same, so a worker that hands one out for a page fails here as it does on a phone
-  const back=(r,rec)=>{if(rec.road)Object.defineProperty(r,'redirected',{value:true});return r;};
+  const back=(r,rec)=>rec.road?sentOn(r):r;
   const out=(r)=>back(basic(new Response(r.b.slice(0),{status:r.s,headers:r.h})),r),bad=()=>{if(opt.unreadable)throw new Error('UnknownError');};
   const cache=(m)=>({put:async(k,r)=>{const rec={s:r.status,h:[...r.headers],road:r.redirected,b:await r.arrayBuffer()};bad();if(opt.full&&(opt.full===true||opt.full(short(abs(k)))))throw Object.assign(new Error('no room'),{name:'QuotaExceededError'});m.set(abs(k),rec);},
     match:async(k)=>{bad();const r=m.get(abs(k));return r?out(r):undefined;},delete:async(k)=>m.delete(abs(k)),keys:async()=>[...m.keys()].map(url=>({url})),
@@ -40,4 +42,4 @@ function worker(sw,net,opt){opt=opt||{};const names=new Map(),asked=[];let on={}
     ask:async(a,mode)=>{const t0=Date.now();let p=null,took=false;on.fetch({request:{method:'GET',url:abs(a),mode:mode||'navigate'},respondWith:(x)=>{took=true;p=x;},waitUntil:(x)=>behind.push(x)});if(!took)return {type:'left alone',status:0,ct:'',t:'',ms:0};
       let r=null;try{r=await p;}catch(e){r=null;}const ms=Date.now()-t0;if(!r)return {type:'failed',status:0,ct:'',t:'',ms};if(r.redirected&&(mode||'navigate')==='navigate')return {type:'failed',why:'an answer the host had sent on',status:0,ct:'',t:'',ms};if(r.type==='opaqueredirect')return {type:r.type,to:r.to,status:0,ct:'',t:'',ms};let t='';if(r.type!=='error')try{t=await r.text();}catch(e){t='broke off';}return {type:r.type,status:r.status,ct:r.headers.get('content-type')||'',t,ms};}};
   wake();return w;}
-module.exports={worker,file,wait,BASE,abs,short};
+module.exports={worker,file,wait,BASE,abs,short,sentOn};

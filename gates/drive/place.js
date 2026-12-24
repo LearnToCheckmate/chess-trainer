@@ -19,7 +19,7 @@
 // Not in it: what Cloudflare's own machines do before and after that program (packing the bytes, a week's memory of files that were taken out), and what the switches of a zone can add.
 // GITHUB: docs.github.com, "About GitHub Pages" and "Creating a custom 404 page", read in their source text on github.com/github/docs the same day, and what this project has measured of it:
 // ten minutes of keeping (Cache-Control: max-age=600) and an ETag. That a folder of the account's own repository answers for a project whose page is down is not said there in words.
-const fs=require('fs'),path=require('path'),crypto=require('crypto'),http=require('http');
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),http=require('http');const {sentOn}=require('./worker');
 const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
 // the kinds of our files, as the lists of both hosts have them (Cloudflare: the package mime; GitHub: mime-db)
 const TYPES={html:'text/html; charset=utf-8',js:'application/javascript',json:'application/json',webmanifest:'application/manifest+json',png:'image/png',jpg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',wasm:'application/wasm',txt:'text/plain; charset=utf-8',css:'text/css; charset=utf-8'};
@@ -76,7 +76,7 @@ function follow(at,address,q){const road=[];let a=address;for(let i=0;i<20;i++){
 // for gates/drive/worker.js. base: where the app lives at this host ('/' or '/chess-trainer/'). A page that is opened is handed the host's "it is over there" as it is, as a browser does
 const net=(at,base)=>(address,n,nav)=>{const a=address.replace(/^\.\//,base),wrap=(r,o)=>{const x=new Response([204,304].includes(r.status)?null:r.body,{status:r.status,headers:r.headers});for(const k in o)Object.defineProperty(x,k,{value:o[k]});return x;};
   if(nav){const r=at(a);if(r.status>=300&&r.status<400){const x=new Response(null,{status:200});for(const [k,v] of [['status',0],['ok',false],['type','opaqueredirect'],['to',r.headers.location]])Object.defineProperty(x,k,{value:v});return x;}return wrap(r,{type:'basic'});}
-  const r=follow(at,a);return wrap(r,{type:'basic',redirected:r.road.length>0});};
+  const r=follow(at,a),x=wrap(r,{type:'basic'});return r.road.length?sentOn(x):x;};
 async function serve(at,o){const s={seen:[],at};const srv=http.createServer((q,r)=>{let a;try{a=s.at(q.url,{method:q.method,headers:q.headers,host:q.headers.host});}catch(e){r.writeHead(500);return r.end(String(e.message));}s.seen.push([q.method,q.url,a.status]);
     const go=()=>{r.writeHead(a.status,a.headers);r.end(a.body||undefined);};const wait=o&&o.late&&o.late(q.url);if(wait)setTimeout(go,wait);else go();});
   await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));s.url='http://127.0.0.1:'+srv.address().port;s.close=()=>new Promise(ok=>{srv.closeAllConnections&&srv.closeAllConnections();srv.close(ok);});return s;}
