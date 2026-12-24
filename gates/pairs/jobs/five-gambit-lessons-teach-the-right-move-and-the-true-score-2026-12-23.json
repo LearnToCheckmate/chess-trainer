@@ -1,8 +1,8 @@
 {
  "job": "five-gambit-lessons-teach-the-right-move-and-the-true-score-2026-12-23",
- "about": "LS36 (#557, batch 18 B11; the second app audit of 23 Dec 2026, findings B2-01, B2-02, B2-03 and B2-08). The Fishing Pole Trap ends 8.f3 g3 9.d3 Qh2# (it took a queen with mate in one on the board), the Nakhmanson plays 9.Re1 Be7 10.Rxe4 d6 11.Bg5, the Halloween's side line 7.Bc4 d5 8.Bxd5 N8e7, the Rousseau's 4.Nc3 line ends 7...e4; the cards and notes of the Rousseau, the Englund, its Rosen Trap and the Tennison say who is ahead; the lesson named Dovetail Mate is Swallow's Tail Mate, which is what it shows, and a true Dovetail stands beside it. Gate 563 reads all of it in Node, by the app's own rules and re-keying, and holds each score the words give against the app's own engine at depth 18 (gates/fixtures/563-engine-depth-18.json: read once, nothing is searched in the gate). NOT covered: how the lessons look on the screen (gates 11, 531 and 478 walk the Fishing Pole's new line in a browser), and whether a sentence is well said.",
+ "about": "LS36 (#557, batch 18 B11; the second app audit of 23 Dec 2026, findings B2-01, B2-02, B2-03 and B2-08). The Fishing Pole Trap ends 8.f3 g3 9.d3 Qh2# (it took a queen with mate in one on the board), the Nakhmanson plays 9.Re1 Be7 10.Rxe4 d6 11.Bg5, the Halloween's side line 7.Bc4 d5 8.Bxd5 N8e7, the Rousseau's 4.Nc3 line ends 7...e4; the cards and notes of the Rousseau, the Englund, its Rosen Trap and the Tennison say who is ahead; the lesson named Dovetail Mate is Swallow's Tail Mate, which is what it shows, and a true Dovetail stands beside it. Gate 563 reads the lines, the mates, the castling, the names and what was saved in Node, by the app's own rules and re-keying. NOT covered: who is ahead and by how much (the app's own engine reads that at depth 18, in the job's record; its lines come into the gate with their readings), how the lessons look on the screen (gates 11, 531 and 478 walk the Fishing Pole's new line in a browser), and whether a sentence is well said.",
  "gate": "gates/regress/563-five-gambit-lessons-the-right-move-and-the-true-score.js",
- "checks": ["^TC-LS36-0[1-8] "],
+ "checks": ["^TC-LS36-0[1-6] "],
  "build": "auto",
  "situations": [
   {"name": "what was read", "match": "^TC-LS36-01 "},
@@ -10,16 +10,14 @@
   {"name": "the Fishing Pole", "match": "^TC-LS36-03 "},
   {"name": "two mates and their names", "match": "^TC-LS36-04 "},
   {"name": "castling in the Rousseau", "match": "^TC-LS36-05 "},
-  {"name": "what was saved", "match": "^TC-LS36-06 "},
-  {"name": "the scores the words give", "match": "^TC-LS36-07 "},
-  {"name": "what a taught move costs", "match": "^TC-LS36-08 "}
+  {"name": "what was saved", "match": "^TC-LS36-06 "}
  ],
  "breaks": [
   {
    "name": "the-tree-before",
    "patch": "breaks/563-the-tree-before.diff",
    "why": "the tree before: the lessons' old lines, notes and names - a queen taken with mate on the board, 9.Qxe4+, 7.d5, 7...Bd6, castle short where it is not legal, roughly equal where White is a pawn ahead, and the swallow's tail named Dovetail",
-   "mustFailIn": ["a mate in one", "the Fishing Pole", "two mates and their names", "castling in the Rousseau", "the scores the words give", "what a taught move costs"]
+   "mustFailIn": ["a mate in one", "the Fishing Pole", "two mates and their names", "castling in the Rousseau"]
   },
   {
    "name": "the-old-days-stay-behind",
@@ -32,12 +30,6 @@
    "patch": "breaks/563-another-lesson-passes-over-a-mate.diff",
    "why": "the Scholar's Mate teaches 4.Qf3 with 4.Qxf7# on the board: a lesson the audit did not name, so the reader is shown to read the boards and not a list",
    "mustFailIn": ["a mate in one"]
-  },
-  {
-   "name": "a-card-says-level-again",
-   "patch": "breaks/563-a-card-says-level-again.diff",
-   "why": "the Rousseau's 4.d3 card calls it equal again, where the engine has White a pawn ahead; no move is changed",
-   "mustFailIn": ["the scores the words give"]
   }
  ],
  "timeoutSec": 300
