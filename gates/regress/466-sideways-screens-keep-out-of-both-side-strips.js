@@ -46,6 +46,8 @@ const SIX=SEVEN.filter(x=>x!=='Analyze this line'),FIVE=SIX.filter(x=>x!=='Flip 
 // a short game for the summary (Scholar's mate): what is read there is the page's own rows, not the game
 const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.11.12"]\n[White "Jsmiller1112"]\n[Black "DukeKarl"]\n[Result "1-0"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';
 const STORE={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_bril_reset_v1:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[{src:'cc',acct:'jsmiller1112',white:'Jsmiller1112',black:'DukeKarl',wr:'win',tc:'blitz',date:1762900000000,pgn:PGN}]}};
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,200);const say=L.say;
 
 // ── the reading ──
@@ -67,7 +69,7 @@ const READ=({l:SL,r:SR})=>{const W=innerWidth,H=innerHeight,r1=v=>Math.round(v*1
   out.board=R(g);out.vw=W;out.vh=H;return out;};
 const inkOf=`const r1=v=>Math.round(v*10)/10;const R=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return q.width>0?{l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)}:null;};
   const ink=(e)=>{if(!e)return null;const rg=document.createRange();rg.selectNodeContents(e);const q=rg.getBoundingClientRect();return q.width>0?{l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)}:null;};
-  const q=s=>[...document.querySelectorAll('[data-ct="'+s+'"]')].find(x=>x.getBoundingClientRect().width>0)||null;const btns=(e)=>e?[...e.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>0).map(x=>({a:x.getAttribute('aria-label')||(x.innerText||'').replace(/\\s+/g,' ').trim(),words:[...x.querySelectorAll('[data-navword="1"]')].map(k=>k.innerText.trim()).join(''),...R(x)})):[];`;
+  const q=s=>[...document.querySelectorAll('[data-ct="'+s+'"]')].find(x=>x.getBoundingClientRect().width>0)||null;const btns=(e)=>e?[...e.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>0).map(x=>({a:x.getAttribute('aria-label')||(x.innerText||'').replace(/\\s+/g,' ').trim(),words:x.querySelector('[data-navword]')?[...x.querySelectorAll('[data-navword="1"]')].map(k=>k.innerText.trim()).join(''):(x.innerText||'').replace(/\\s+/g,' ').trim(),...R(x)})):[];`;
 const FOOT=new Function(inkOf+`return {foot:R(q('lesson-footer')),row:btns(q('lesson-icon-row')),crow:btns(q('lesson-count-row')),cnt:R(q('lesson-count')),label:ink(q('lesson-count-txt')),labelTx:(q('lesson-count-txt')||{}).innerText||''};`);
 const SHEET=new Function(inkOf+`return {flip:!!q('lesson-more-flip'),analyze:!!q('lesson-sheet-analyze')};`);
 const COL=new Function(inkOf+`return {bar:R(q('tactics-bar')),row:btns(q('tactics-row')),crow:btns(q('tactics-count-row')),cnt:((q('tactics-count')||q('strat-count')||{}).innerText||'').replace(/\\s+/g,' ').trim()};`);

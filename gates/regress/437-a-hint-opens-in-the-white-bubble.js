@@ -116,7 +116,7 @@ const drill=async(G)=>{const P=G.k+' drill: ';const b=await launch(G,'g437-dr-'+
     bubble(P,'a hint',h,m0,null,GG,new RegExp('^💡 '+esc(DHINT)+'$'),'TC-PZ13');closed(P,'a hint',hc,m0,'TC-PZ13');
     L.say(!!w.bub&&w.bub.dialog&&/^✗ Qb3 /.test(w.bub.text)&&w.bub.text.endsWith('💡 '+DHINT),P+'TC-PZ13k a wrong move with the hint open says why and keeps the hint under it, in the one bubble: '+(w.bub?'"'+w.bub.text.slice(0,170)+'"':'no bubble'),w.bub&&{text:w.bub.text});
     if(!G.side){const ty=m=>m?m.btns.filter(x=>/: \d+ cards?$/.test(x.n)):[];const t0=ty(m0),th=ty(h),tc=ty(hc);
-      L.say(t0.length===10&&th.length===0&&tc.length===10&&tc.every((x,i)=>same(x,t0[i])),P+'TC-PZ13q the row of mistake types ('+t0.length+' chips fresh) is not drawn behind the hint ('+th.length+' with it open) and is back where it was once it closes ('+tc.length+')',{fresh:t0.slice(0,2),open:th.slice(0,2),closed:tc.slice(0,2)});}}
+      /* since DR9 the kinds he has no card of are one faded chip at the end (all ten were drawn before) */L.say(t0.length===3&&th.length===0&&tc.length===3&&tc.every((x,i)=>same(x,t0[i])),P+'TC-PZ13q the row of mistake types ('+t0.length+' chips fresh: '+t0.map(x=>x.n).join(', ')+') is not drawn behind the hint ('+th.length+' with it open) and is back where it was once it closes ('+tc.length+')',{fresh:t0.slice(0,2),open:th.slice(0,2),closed:tc.slice(0,2)});}}
   L.say(b.errs.length===0,P+'TC-PZ13r zero app errors',b.errs.slice(0,3));await b.close();};
 
 // ── TACTICS: every motif, a wrong try and then Hint. The motifs' squares and hints are read out of the bundle under test.

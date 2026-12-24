@@ -1,11 +1,8 @@
 diff --git a/sw.js b/sw.js
-index 8b6adead..c8ab9c88 100644
+index 68cad2cf..63bd407a 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -69,5 +69,5 @@ self.addEventListener('fetch', (e) => {
-       const keep = res.clone(), last = res.clone();   // cloned before the page can start reading res
-       const build = !!hit && url.pathname.endsWith('/app.js');   // another app.js than the one kept: a new build
--      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => build ? keepLegal(c) : null)).catch(() => {});
-+      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => null)).catch(() => {});
-       return { res, whole: last.blob() };
-     });
+@@ -94,3 +94,2 @@ async function openApp(e) {
+   if (r === 'new') { const next = (await sets()).filter((x) => x.whole).pop(); if (next && next.k !== now) { await caches.delete(now); now = next.k; } }
+-  if (r === 'new' || whole.length > 1) later(keepPages());
+   return fromSet(SET[0]);

@@ -299,6 +299,7 @@ L.run(async()=>{
   // width SPREAD over all four readings is under the house 0.6px. Each state is asserted REACHED first in its own line (a sequence
   // whose hint never appeared proves nothing about the hint), and the four readings must all exist before the spread is read.
   // CONTROL-RECORD: 7982ed8 2026-11-06 total=195 red=7 scope=trial:9c336e41077f how=pz-msg position relative (in-flow) only for a 💡 hint after a ✗ verdict in the same session - TC-DR-03 spread line red at 7 of 7 geometries, every fresh-launch pair green; good trial 4ef89c1d3467 195/0
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=195 red=56 scope=trial:56968e89928a how=#557 QA49 (batch 18, B17): [control-records] THE TREE BEFORE (bc3dabc1's chess.jsx): the drill before LY26: its words stood in a box under the board, not in the white bubble - red: TC-DR-03; the real code (bundle e7f479af222b) 195 of 195 in the same run
   for(const g of GEOS){
     const tag=g.label+' TC-DR-03 sequence';
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),name:'dv-seq-'+g.w+'x'+g.h,store:{ct_mymistakes:CARD('Mistake')}});

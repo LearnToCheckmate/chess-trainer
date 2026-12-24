@@ -1,10 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index acdaeea..614a71f 100644
+index 5d7f021..6b11849 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11666,5 +11666,4 @@ function AppMain(){
-         lesson's own line, and its right moves read the wrong line's sentences ('Rd6+?? checks, but ...' at 2.Rf6 of King & Rook Mate); so did the coach's Run on a lesson left in another line. Gate 525. */
+@@ -11800,3 +11800,2 @@ function AppMain(){
       const _w=!_op0?null:_k===_op0.name?_op0:(_op0.vars||[]).find(v=>_k===_op0.name+'§'+v.name);
 -     if(_w){setLearnNotes(_w.notes||[]);setLearnPlans(_w.plans||_op0.plans||'');setLearnIdea(_w.idea||_op0.idea||'');setLearnArrows(_w.arrows||null);}
-      learnRepRef.current={hints:!!showHintRef.current,miss:!!(_prevRep.miss&&_prevRep.key===_k),key:_k};
-      learnKeyRef.current=_k;}
+      const _m=!!(_prevRep.miss&&_prevRep.key===_k&&(!_prevRep.at||_prevRep.at===lessonSit()));   /* LS29: a wrong try of this sitting; a kept run's earlier one (was) ends here */

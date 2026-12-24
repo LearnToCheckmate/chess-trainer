@@ -25,6 +25,11 @@
 //              Counterattack) has its name alone.
 //
 // LIMITS: the reduced-motion setting (the card goes without a fade) is not driven. His own phone.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=63 red=8 scope=trial:17306aabde19 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23.json, break the-learned-card-stays: the tree before: Learned stays over Next lesson until Keep going is tapped - red: TC-LS26-01; the real code (bundle fe7712a0f7ff) 63 of 63 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=63 red=2 scope=trial:ea5fdf474f2d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23.json, break mastered-goes-too: MASTERED goes by itself as Learned does - red: TC-LS26-02; the real code (bundle fe7712a0f7ff) 63 of 63 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=63 red=7 scope=trial:67993aa489e6 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23.json, break the-title-keeps-the-lessons-name: the tree before: the title says Italian Game while the Two Knights Defense plays - red: TC-LS26-03, TC-LS26-05; the real code (bundle fe7712a0f7ff) 63 of 63 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=63 red=4 scope=trial:7315d368645f how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23.json, break main-line-starts-the-side-line: Main line goes to the start and stays on the side line - red: TC-LS26-04; the real code (bundle fe7712a0f7ff) 63 of 63 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=63 red=4 scope=trial:7fd1e2fcfefa how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23.json, break the-note-stays-complete: the tree before: in a finished run stepped back the note says Complete! over every position - red: TC-LS26-06; the real code (bundle fe7712a0f7ff) 63 of 63 in the same run
 const L=require('../lib');
 const D=require('../drive/lesson');
 const K=require('../drive/kept');

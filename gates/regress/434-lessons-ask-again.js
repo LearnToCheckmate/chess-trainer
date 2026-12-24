@@ -32,7 +32,12 @@ const ONLY=process.env.CT_G434_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').inc
 // lessons.js under this gate's hand: net.mode 'fail' (refused), 'ok' (served), 'hold' (no answer until release()); net.n counts the app's own requests
 const wire=async(b)=>{const net={mode:'fail',n:0,held:[],release(){const h=net.held.splice(0);net.mode='ok';h.forEach(f=>f());}};
   await b.ctx.addInitScript(()=>{try{delete Navigator.prototype.serviceWorker;}catch(e){}});   // no worker: its install asks for lessons.js too, and every request counted here must be the app's own
-  await b.ctx.route(/\/lessons\.js(\?.*)?$/,async(r)=>{net.n++;if(net.mode==='hold')await new Promise(ok=>net.held.push(ok));if(net.mode==='fail')await r.abort('failed').catch(()=>{});else await r.continue().catch(()=>{});});return net;};
+  await b.ctx.route(/\/lessons\.js(\?.*)?$/,async(r)=>{net.n++;if(net.mode==='hold')await new Promise(ok=>net.held.push(ok));if(net.mode==='fail')await r.abort('failed').catch(()=>{});else await r.continue().catch(()=>{});});
+  // THE APP'S OWN ASKS, COUNTED IN THE PAGE [batch 18, QA49, B17]: every lessons.js script the page is given, whether or not a request leaves for it. net.n counts what reaches
+  // the line, and a browser answers two scripts of one address with ONE request while the first is still out - so net.n stays 1 when the app asks beside a running request.
+  await b.ctx.addInitScript(()=>{window.__g434asks=0;try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n&&n.nodeType===1&&n.tagName==='SCRIPT'&&/(^|\/)lessons\.js(\?|$)/.test(n.getAttribute('src')||''))window.__g434asks++;}).observe(document,{childList:true,subtree:true});}catch(e){window.__g434asks=-1;}});
+  return net;};
+const asks=(b)=>b.page.evaluate(()=>window.__g434asks);
 const start=async(geo,name,opt,net0)=>{const b=await L.launch(Object.assign({geo,name:'g434'+name,store:Object.assign({ct_pool:'3'},(opt&&opt.store)||{})},opt&&opt.pro?{pro:true}:{}));const net=await wire(b);net.mode=net0||'fail';await b.open();return {b,net};};
 // what the layer says and where its parts are; lessons: Discover's own tiles that need the library
 const read=(b)=>b.page.evaluate(()=>{const R=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};};const w=document.querySelector('[data-ct="lessons-wait"]');const bar=[...document.querySelectorAll('[data-ct="tabbar"]')].find(e=>e.getBoundingClientRect().width>0);
@@ -41,7 +46,7 @@ const read=(b)=>b.page.evaluate(()=>{const R=(e)=>{if(!e)return null;const r=e.g
   return {up:!!w&&w.getBoundingClientRect().width>0,state:w?w.getAttribute('data-state'):null,text:w?(w.innerText||'').replace(/\s+/g,' ').trim():'',title:part('lessons-down'),why:part('lessons-down-why'),retry:part('lessons-retry'),not:part('lessons-not-now'),
     bar:R(bar),side:!!bar&&bar.getAttribute('data-side')==='1',loaded:!!window.__ctLessonsLoaded,tiles:[...document.querySelectorAll('[data-ct="discover-tiles"] button')].filter(x=>x.getBoundingClientRect().width>0).length,vw:innerWidth,vh:innerHeight,home:!!document.querySelector('[data-ct="home-scroller"]')};});
 const until=async(b,ms,ok)=>{const t0=Date.now();let r=await read(b);while(!ok(r)&&Date.now()-t0<ms){await b.settle(150);r=await read(b);}return Object.assign(r,{after:Date.now()-t0});};
-const down=(r)=>r.up&&!!r.retry&&!/Loading/.test(r.text),here=(r)=>r.loaded&&!r.up&&r.tiles===4;
+const down=(r)=>r.up&&!!r.retry&&!/Loading/.test(r.text),here=(r)=>r.loaded&&!r.up&&r.tiles===5;   // five since HM10 gave chess notation its own tile
 const same=(a,c)=>!!a&&!!c&&Math.abs(a.t-c.t)<0.6&&Math.abs(a.l-c.l)<0.6&&Math.abs(a.w-c.w)<0.6&&Math.abs(a.h-c.h)<0.6;
 const errsOk=(b,T)=>L.say(b.errs.length===0,T+'TC-SP4B-11 zero app errors',b.errs.slice(0,3));
 // the words and the buttons, whole and reachable
@@ -81,9 +86,15 @@ const blocks={
   D:async()=>{const T='kunal761 D: ';const {b,net}=await start('kunal761','d');await b.tile('Discover');const r1=await until(b,20000,down);net.mode='ok';const n=net.n;const r2=await until(b,20000,here);
     L.say(down(r1)&&here(r2)&&net.n-n>=1,T+'TC-SP4B-7 with Discover left open the lessons come by themselves ('+r2.after+' ms after the network was back, '+(net.n-n)+' request)',{after:r2.after,asked:net.n-n,up:r2.up});errsOk(b,T);await b.close();},
   // ── E: one request at a time; no answer for 20 s ──
-  E:async()=>{const T='kunal761 E: ';const {b,net}=await start('kunal761','e',null,'hold');await b.tile('Discover');await b.settle(300);const r0=await read(b);
-    for(let i=0;i<2;i++){await b.home();await b.tile('Discover');await b.settle(400);}await b.page.evaluate(()=>window.dispatchEvent(new Event('online')));await b.settle(600);const n1=net.n;
+  E:async()=>{const T='kunal761 E: ';const {b,net}=await start('kunal761','e',null,'hold');let k0=0;while((await asks(b))<1&&k0++<20)await b.settle(150);await b.settle(300);const a0=await asks(b),n0=net.n;   /* the app's first ask, after Home's first paint: it is the one that stays out. The script is in the page a moment before its request is on the line, so both counts are read 300 ms on */
+    await b.tile('Discover');await b.settle(300);const r0=await read(b);
+    for(let i=0;i<2;i++){await b.home();await b.tile('Discover');await b.settle(400);}await b.page.evaluate(()=>window.dispatchEvent(new Event('online')));await b.settle(600);const n1=net.n;const a1=await asks(b);
     L.say(r0.up&&!r0.loaded&&n1===1,T+'TC-SP4B-8 while a request is out nothing else is asked for (Discover opened three times and an online event: '+n1+' request)',{n:n1,up:r0.up});
+    // batch 18, QA49 [B17; jobs/the-full-test-can-end-green-on-this-batch-2026-12-23]: THE LINE ABOVE CANNOT SEE THE APP ASK TWICE. With the guard of one request at a time taken
+    // out (gates/pairs/breaks/434-asks-beside-a-running-request.diff) it read "1 request" all the same: the proof run on c3d44714 was BLIND, 55 of 55, bundle 2552301a885d,
+    // because the browser gives a second script of the same address the first one's request. What the app did is read in the page: the scripts it added.
+    L.say(a0===1&&n0===1,T+'TC-SP4B-8 PRECONDITION before Discover is opened the app has asked once, and the page and the line both saw it ('+a0+' lessons.js script added, '+n0+' request out)',{a0,n0});
+    L.say(a1===1,T+'TC-SP4B-8 and the app itself asked for nothing more: no further lessons.js script was added while the first was out ('+a1+' added in all, after Discover opened three times and an online event)',{a0,a1,n1});
     const r1=await until(b,26000,down);L.say(down(r1)&&net.n===1,T+'TC-SP4B-9 with no answer it stops saying Loading and offers Try again ("'+r1.text+'", still '+net.n+' request)',{text:r1.text,n:net.n});
     net.release();const r2=await until(b,6000,here);L.say(here(r2)&&net.n===1,T+'TC-SP4B-9 the answer that comes after all is taken ('+r2.tiles+' tiles, '+net.n+' request)',{tiles:r2.tiles,up:r2.up,n:net.n});errsOk(b,T);await b.close();},
   // ── F: a lesson tapped on Home ──

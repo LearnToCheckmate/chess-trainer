@@ -1,9 +1,9 @@
 diff --git a/sw.js b/sw.js
-index 8b6adea..34cd9e0 100644
+index 68cad2cf..775a091e 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -71,3 +71,3 @@ self.addEventListener('fetch', (e) => {
-       stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => build ? keepLegal(c) : null)).catch(() => {});
--      return { res, whole: last.blob() };
-+      return { res, whole: null };
-     });
+@@ -91,3 +91,3 @@ async function openApp(e) {
+   if (!use) return fetch(e.request, { cache: 'no-cache' });   // nothing whole is kept: what the network says, as it comes
+-  const r = await Promise.race([got, new Promise((ok) => setTimeout(ok, FRESH_WAIT_MS))]);
++  const r = await Promise.race([got, new Promise((ok) => setTimeout(() => writing ? got.then(ok) : ok(), FRESH_WAIT_MS))]);
+   if (r && typeof r === 'object') held = r;

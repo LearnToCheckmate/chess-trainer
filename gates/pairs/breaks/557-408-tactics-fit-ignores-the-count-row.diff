@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 69a05931..b99e9bba 100644
+index 7fcf5ad..ae60674 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6296,5 +6296,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
-       if(up&&barEl){const sc=root?root.scrollTop:0;const upTop=up.getBoundingClientRect().top+sc;
-         const R=Math.floor((bar?bar.getBoundingClientRect().top:(window.innerHeight-(safeB||0)))-upTop-6-8);   /* the same room as av2 above, counted from where the board used to start (the box now starts there) */
+@@ -7824,5 +7824,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+            an upright iPad opened from its Home Screen icon (820x1180, insets 24 and 20), where the lesson still reaches 226. The gap is kept only over a bar that is drawn. */
+         const R=Math.floor((bar?bar.getBoundingClientRect().top-6:(window.innerHeight-(safeB||0)))-upTop-8);   /* the same room as av2 above, counted from where the board used to start (the box now starts there) */
 -        const _cr=TOP_SZ+6;   /* batch 18 LY24's short-phone part (his Desk 227 and Desk 230 A answers): the count row under the buttons (44 and its 6) is under the board on every upright phone now, short ones too, so the room counts it - the card box above the board gives it (its text scrolls, as on lessons), never the board */
 +        const _cr=0;   /* batch 18 LY24's short-phone part (his Desk 227 and Desk 230 A answers): the count row under the buttons (44 and its 6) is under the board on every upright phone now, short ones too, so the room counts it - the card box above the board gives it (its text scrolls, as on lessons), never the board */
          const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone-_cr));setCap(c3);   /* so the board is the size it was */

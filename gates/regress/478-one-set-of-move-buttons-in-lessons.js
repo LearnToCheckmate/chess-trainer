@@ -31,8 +31,13 @@
 // GEOMETRY: 375x761+51,31 (his phone), 320x568, 812x375+0,21,47,47 (his phone on its side), 667x375 (the narrowest row, five buttons) and 1280x800.
 // NOT COVERED: stepping back in the middle of a run (his record takes the row out there too); the finish card upright (gate 342), closed here by its X.
 // CELLS: CT_G478_CELLS=phone,small,side,narrow,laptop,black,mate picks cells (all by default).
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=46 red=3 scope=trial:30f8e03ee708 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/one-set-of-move-buttons-in-lessons-2026-12-23.json, break second-row-back: the row of thin arrows with LIVE between them stands in the column again before, during and after practice on every wide screen - red: TC-LS22b; the real code (bundle 23c9700cc5b1) 46 of 46 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=46 red=2 scope=trial:033f652c48ea how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/one-set-of-move-buttons-in-lessons-2026-12-23.json, break steps-the-lesson-line-not-the-run: the triangles step the lesson's own line again, so where the run played on to a mate the first step back jumps over the moves after the line - red: TC-LS22h; the real code (bundle 23c9700cc5b1) 46 of 46 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-23 total=46 red=2 scope=trial:f4e00d8f61b9 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/one-set-of-move-buttons-in-lessons-2026-12-23.json, break bulb-line-lost-for-black: before the first move is move 0 again, which playing Black it never is: the bulb's line is not drawn and the bulb switched on and off marks the run - red: TC-LS22i; the real code (bundle 23c9700cc5b1) 46 of 46 in the same run
 const L=require('../lib');const D=require('../drive/lesson');const E=require('../engine-extract');
 const CELLS=(process.env.CT_G478_CELLS||'phone,small,side,narrow,laptop,black,mate').split(',').map(s=>s.trim()).filter(Boolean);
+// THIS GATE'S CHECKS GO THROUGH `say`, ITS OWN NAME FOR L.say [batch 18, QA49]: gates/control-audit.js counts `L.say(` lines, and with none in the file no control record of this gate could be read.
+// CONTROL-ASSERT-CALL: say
 const say=L.say;const short=(e)=>String(e&&e.message||e).split('\n')[0].slice(0,200);
 const san=(g,m)=>E.cleanSAN(E.toSAN(g,m,E.applyMove(g.board,m)));const sqOf=(f,r)=>'abcdefgh'[f]+(8-r);
 // the positions of a run from the standard start, by the app's own move code: [{board string, from, to, san}], the first with no move
