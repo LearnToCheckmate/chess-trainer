@@ -114,7 +114,7 @@ L.run(async()=>{
   // ── i: under Coach's take
   {const lost=rev('legal'),won=rev('won'),pl=E.takeParts(lost,''),pw=E.takeParts(won,''),fw=won.plies.map((_,i)=>E.fastOf(won,i));
    L.say(/^5\.\.\.Bxd1 /.test(pl[0])&&E.fastTxt(E.takeFast(lost,pl))===D.WANT.line.legal,'TC-DR20i the take of the lost game names the move, and the line says how long it took: "'+pl[0]+'" "'+E.fastTxt(E.takeFast(lost,pl))+'"',{pl});
-   L.say(!!fw[12]&&E.fastTxt(fw[12])===D.WANT.line.won&&!/7\.h3/.test(pw[0])&&E.takeFast(won,pw)===null,'TC-DR20i the game he won leads with "'+pw[0]+'", so no such line stands there, though 7.h3 was made too fast and its own bubble says so ("'+E.fastTxt(fw[12])+'")',{pw});
+   L.say(!!fw[12]&&E.fastTxt(fw[12])===D.WANT.line.won&&/^10\.Qxf6\b/.test(pw[0])&&E.takeFast(won,pw)===null,'TC-DR20i the game he won leads with "'+pw[0]+'", so no such line stands there, though 7.h3 was made too fast and its own bubble says so ("'+E.fastTxt(fw[12])+'")',{pw});
    L.say(E.fastTxt(E.takeFast(won,['You won, but 7.h3 gave part of your lead back.']))===D.WANT.line.won&&E.takeFast(lost,['No mistakes or blunders on your side.'])===null&&E.takeFast(lost,[])===null&&E.takeFast({...lost,summary:{userColor:null,book:0}},pl)===null,'TC-DR20i a take that names it all the same has the line; one that names no move, or whose player nobody knows, has not',{});}
 
   // ── j and k: the move that cost the game most
@@ -171,7 +171,7 @@ L.run(async()=>{
    const say=(k,n,x)=>E.fastDoor({k,cards:mk(n),done:mk(n).map((_,i)=>i<x)});L.say([say('new',6,0),say('on',6,2),say('due',1,0),say('due',3,0),say('again',6,0),say('again',1,0)].join('|')==='|2 of 6 done|1 is back today|3 are back today|All done|It is done','TC-DR20o the small words of the button: none at first, "2 of 6 done", "1 is back today", "All done"',{});}
 
   // ── p: Lichess
-  {const s=fs.readFileSync(E.SRC_PATH,'utf8'),U=s.match(/lichess\.org\/api\/games\/user\/[^`]*/g)||[];L.say(U.length===2&&U.every(u=>/[?&]pgnInJson=true\b/.test(u)&&/[?&]clocks=true\b/.test(u)&&!/clocks=false/.test(u)),'TC-DR20p both requests to Lichess for his games, the newest and the older ones, ask for the clocks',U);}
+  {const s=fs.readFileSync(E.SRC_PATH,'utf8'),U=s.match(/lichess\.org\/api\/games\/user\/[^`]*/g)||[];L.say(U.length===2&&U.every(u=>/[?&]pgnInJson=true\b/.test(u)&&/[?&]clocks=true\b/.test(u)&&u.split(/[?&]clocks=/).length===2),'TC-DR20p both requests to Lichess for his games, the newest and the older ones, ask for the clocks',U);}
 
   // ── q (CT_G616_HIS=0 leaves it out, 20 of the node half's 25 seconds): the second reading, over the forty games of the test store. Nothing of theirs is printed: what differs is counted, never shown
   if(process.env.CT_G616_HIS==='0')L.note('TC-DR20q NOT READ: the forty games are left out of this narrowed run');
