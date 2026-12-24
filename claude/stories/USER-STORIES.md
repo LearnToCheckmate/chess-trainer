@@ -3686,6 +3686,17 @@ As a player who has practiced a trouble spot, I see what I missed once more, and
 - Home names a new spot once, in the coach's line and never over the page: "You lose most against g6 in the Colle. Practice it". A tap opens the page. It never says it twice, not on my other phone either, and never two on one day; where the line has no room it waits. (TC-DR14c, TC-DR14d, TC-DR14q)
 - A spot whose last ten games are back at my usual score is marked as mended and makes room for the next. Until then a spot I practice keeps its place, so the line that says it helps does not go the day it begins to. (TC-DR14e, TC-DR14f, TC-DR14p)
 - No engine works for me before I have opened the page: my results alone are enough for Home to name one. (TC-DR14q)
+### US-R425 Ten quick looks: did they slip, and is my move safe
+*Added in batch 18 (#557, builder seat B24), jobs/look-twice-ten-quick-looks-2026-12-24 (DR18), the picture on question 316, his answer at 12:47pm ET on 24 Dec 2026: yes, as drawn. Where its door stands in Review is his pick (asked on 24 Dec 2026: claude/agents/shots/557-DR18-door-question.png); until then it opens from the Puzzles page.*
+As a player whose games turn on one move that nobody looked at twice, I practice looking twice.
+- A row on the Puzzles page opens a round of ten looks on the drill's own screen, a few seconds each. (TC-DR18p)
+- Did they slip: the other side's last move is marked on the board and said in words, and I answer "Yes, a slip" or "No, it is fine". Is it safe: an arrow shows the move I want to play, and I answer "Safe" or "Not safe". (TC-DR18e, TC-DR18q)
+- I cannot answer without looking. The two buttons look the same, four to six moves of every ten are fine and look like slips, and no two rounds have the same order of answers. (TC-DR18g, TC-DR18q)
+- Then the board shows why with one arrow and one sentence, and the sentence is true on the board: "The knight on g5 takes the pawn on f7 and hits the queen on d8 and the rook on h8 at once." "If the bishop takes the pawn on a6, your pawn on b7 takes the bishop." Where no such sentence is true I am not asked. (TC-DR18b, TC-DR18c, TC-DR18d, TC-DR18r)
+- After a right "Yes, a slip" I play the move that makes use of it. A wrong move goes back with its reason, and Show me plays it for me; either way the look comes back. (TC-DR18s)
+- The looks come from my own reviewed games: a slip gives away 2.5 or more, a fine move costs 0.3 at the most, and a game that was lost or won anyway is left alone. With no reviewed game sixty ready ones come, each read by the engine at depth 18, and they need no connection. (TC-DR18a, TC-DR18f, TC-DR18h, TC-DR18v)
+- The ones I missed come back in the very next round, and a round counts as one of the day's puzzles. (TC-DR18g, TC-DR18u)
+- The board keeps its place and its full size from the first look to the last. (TC-DR18q, TC-DR18t)
 ### US-R360 Puzzles and the drill say what is so in the small places too
 *Added in batch 18 (#557, builder seat B8), jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23 (PZ20), from the final read of batch 18 (the puzzles reader) and the close read of DR9. The record's first fault, a puzzle finished with the answer shown that could not be solved for real the same day, is US-R310's.*
 As a player working through puzzles and my own mistakes, I can believe every small line on the screen.
