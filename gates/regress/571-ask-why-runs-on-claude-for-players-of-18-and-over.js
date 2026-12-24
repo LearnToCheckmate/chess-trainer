@@ -62,7 +62,7 @@ function world(docs){const W={docs:docs||new Map(),reads:[],writes:[],sent:[],lo
   const log=(k)=>(...a)=>W.log.push(k+' '+a.map(x=>x instanceof Error?x.message:typeof x==='string'?x:JSON.stringify(x)).join(' '));
   const orig=Module._load;let ex=null,err=null;
   Module._load=function(r,...a){
-    if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f,doc:true}),HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},
+    if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f,doc:true}),onSchedule:(o,f)=>({opts:o,fn:f,clock:true}) /* ON7: alertStreak */,HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},
       defineSecret:(name)=>({name,value:()=>{W.secrets[name]=(W.secrets[name]||0)+1;return 'the-secret-'+name;}}),defineString:()=>({value:()=>''}),info:log('info'),warn:log('warn'),error:log('error')};
     if(r==='firebase-admin')return {apps:[],initializeApp(){},auth:()=>({verifyIdToken:async()=>({uid:'u'})}),firestore:()=>({collection:c=>({doc:id=>ref(c+'/'+id)}),
       runTransaction:async f=>f({get:x=>x.get(),set:(x,v,o)=>{W.writes.push(x.p);W.docs.set(x.p,Object.assign({},o&&o.merge?W.docs.get(x.p)||{}:{},v));}})})};

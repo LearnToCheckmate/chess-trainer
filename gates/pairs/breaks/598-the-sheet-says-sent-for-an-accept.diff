@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 62ae164a..ff1c9541 100644
+index 8e771d5..0bec4f8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12232,7 +12232,7 @@ function AppMain(){
-       to=r.uid;}
-     else if(raw.charAt(0)!=='@'&&UID_RE.test(raw)){setFriendMsg("Sending request...");to=raw;}
-     else{setFriendMsg(named?HANDLE_RULE:"That is not an account ID. It is the long code your friend copies from their Friends screen.");return;}
+@@ -13354,3 +13354,3 @@ function AppMain(){
+     if(blocksRef.current[to]){setFriendMsg('You blocked this player. You can unblock them at the end of this page.');return;}   /* ON8 */
 -    try{const r=await netWait(C.friendRequest(to));setFriendIdInput('');setFriendMsg(r&&r.accepted?((r.name||'This player')+" had already asked you. You are now friends."):h?("Request sent to @"+h+". They need to accept it."):"Request sent. They need to accept it.");}
 +    try{const r=await netWait(C.friendRequest(to));setFriendIdInput('');setFriendMsg(h?("Request sent to @"+h+". They need to accept it."):"Request sent. They need to accept it.");}
-     catch(e){const m=e&&e.message;setFriendMsg(m==='self'?(h?"That is your own username.":"That is your own ID."):m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":(h?"Could not send the request. Check your connection and try again.":"Could not send the request. Check the ID and your connection."));}};
-   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
-   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
+     catch(e){const m=e&&e.message;setFriendMsg(m==='self'?(h?"That is your own username.":"That is your own ID."):m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":(e&&e.code==='permission-denied')?'This request could not be sent.' /* ON8: the other has blocked him, or the rules refuse it for another reason; he is not told which */:(h?"Could not send the request. Check your connection and try again.":"Could not send the request. Check the ID and your connection."));}};

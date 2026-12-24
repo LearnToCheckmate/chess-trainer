@@ -1,0 +1,78 @@
+{
+ "job": "report-and-block-beside-the-other-players-name-2026-12-23--the-app",
+ "about": "batch 18 #557 B2, ON8 (US-R385), THE SCREENS (CT_G570_ONLY=chat,phone2,call,friends,small; the rules, the bridge and the words are the first file's): the card under the three dots, the report, the chat's rules once for each account, the message that is not sent and why, Block and Unblock in the chat and in Friends, a stranger with no video button whose call does not ring, and the new pieces at 320 by 568. The cloud is a stand-in that keeps what the app sends. NOT COVERED: two real phones, and the service.",
+ "gate": "gates/regress/570-report-and-block-beside-the-other-players-name.js",
+ "env": {
+  "CT_G570_ONLY": "chat,phone2,call,friends,small"
+ },
+ "checks": [
+  "^(chat|phone2|call|friends|small) TC-ON8[p-x] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-chat",
+   "match": "^chat "
+  },
+  {
+   "name": "his-second-phone",
+   "match": "^phone2 "
+  },
+  {
+   "name": "who-may-be-called",
+   "match": "^call "
+  },
+  {
+   "name": "friends",
+   "match": "^friends "
+  },
+  {
+   "name": "a-small-phone",
+   "match": "^small "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-rules-come-up-on-every-phone",
+   "patch": "breaks/570-the-rules-come-up-on-every-phone.diff",
+   "why": "that he agreed stays on the phone he did it on, so his second phone asks again",
+   "mustFailIn": [
+    "the-chat",
+    "his-second-phone"
+   ]
+  },
+  {
+   "name": "a-rude-message-is-sent",
+   "patch": "breaks/570-a-rude-message-is-sent.diff",
+   "why": "nobody looks at the words before a message is sent",
+   "mustFailIn": [
+    "the-chat"
+   ]
+  },
+  {
+   "name": "a-stranger-may-call",
+   "patch": "breaks/570-a-stranger-may-call.diff",
+   "why": "as before: anybody he is paired with has a video button, and his call rings",
+   "mustFailIn": [
+    "who-may-be-called"
+   ]
+  },
+  {
+   "name": "a-blocked-players-messages-stay",
+   "patch": "breaks/570-a-blocked-players-messages-stay.diff",
+   "why": "after Block his messages are still shown, with the box to write to him",
+   "mustFailIn": [
+    "the-chat"
+   ]
+  },
+  {
+   "name": "the-dots-only-remove-a-friend",
+   "patch": "breaks/570-the-dots-only-remove-a-friend.diff",
+   "why": "in Friends the three dots hold Remove friend alone: no Report and no Block outside a game",
+   "mustFailIn": [
+    "friends"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
