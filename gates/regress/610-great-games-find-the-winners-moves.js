@@ -31,8 +31,12 @@
 //            Go again starts it over, and the row still says what he found; the browser's own Back leads to the page and to Discover.
 //  TC-LS45u the file does not come: the page says so and Try again brings it.
 //  TC-LS45w zero app errors.
-// CONTROLS: gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json (node) and --page.json. No CONTROL-RECORD yet: the page half has not run (24 Dec 2026: no test runs in a browser before the
-// last job is built).
+// CONTROLS: gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json (node; its four breaks were caught, the lines below) and --page.json (five breaks for the page half, which has not run:
+// 24 Dec 2026, no test runs in a browser before the last job is built).
+// CONTROL-RECORD: b81172af 2026-12-24 total=40 red=1 scope=trial:e0d74dbe1949 how=#557 LS45 (batch 18, B25), in Node, no browser [control-records] gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json, break a-finished-game-is-unfinished: a game he went through on one phone and began again on the other loses how many he found - red: TC-LS45e; the real code (bundle 6ca1b06d14d9) 40 of 40 in the same run
+// CONTROL-RECORD: b81172af 2026-12-24 total=40 red=2 scope=trial:f842d76126f1 how=#557 LS45 (batch 18, B25), in Node, no browser [control-records] gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json, break what-they-did-is-always-a-capture: after his move the bubble says that the other side took it, whatever they played - red: TC-LS45d; the real code (bundle 6ca1b06d14d9) 40 of 40 in the same run
+// CONTROL-RECORD: b81172af 2026-12-24 total=40 red=1 scope=trial:19eeb93e85ec how=#557 LS45 (batch 18, B25), in Node, no browser [control-records] gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json, break a-stronger-move-is-called-as-good: a move the engine finds stronger than the one that was played is told he played one just as good - red: TC-LS45d; the real code (bundle 6ca1b06d14d9) 40 of 40 in the same run
+// CONTROL-RECORD: b81172af 2026-12-24 total=40 red=2 scope=trial:6ca1b06d14d9 how=#557 LS45 (batch 18, B25), in Node, no browser [control-records] gates/pairs/jobs/great-games-the-screen-and-six-classics-2026-12-24.json, break the-games-are-not-kept-for-offline: with no connection the page Great games is empty for everybody who has not opened it before - red: TC-LS45f; the real code (bundle 6ca1b06d14d9) 40 of 40 in the same run
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');const T=require('../great-games.js');
 console.log('610-great-games-find-the-winners-moves: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' and '+T.FILE);
 const ROOT=path.join(__dirname,'..','..'),ONLY=process.env.CT_G610_ONLY||'',J=JSON.stringify,GAMES=T.load()||[],OPERA=GAMES.find(g=>g.id==='opera-1858'),no=T.no;
