@@ -119,6 +119,30 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "a-record-is-handed-on",
+   "patch": "breaks/622-a-record-is-handed-on.diff",
+   "why": "index.html: a game is handed on as it stands in the store, as it was: a record in the place of a name or of a move stops the app that draws it",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "any-kind-goes-into-a-game",
+   "patch": "breaks/622-any-kind-goes-into-a-game.diff",
+   "why": "firestore.rules without kindsOk: a name, a picture, a result, a clock or the chat may be anything",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "any-sentence-is-a-move",
+   "patch": "breaks/622-any-sentence-is-a-move.diff",
+   "why": "firestore.rules without the form of a move: any sentence is written as one, and read on the other player's screen and in his alert",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 300

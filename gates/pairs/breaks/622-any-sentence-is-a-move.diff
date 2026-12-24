@@ -1,0 +1,12 @@
+diff --git a/firestore.rules b/firestore.rules
+index 35bad38..a20b780 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -124,6 +124,5 @@ service cloud.firestore {
+         return was != null
+           ? (is == was && !('moves' in changed()) && !('endBy' in changed())) || (is == null && m == 0 && request.resource.data.status == 'active')
+-          : (!('moves' in changed()) || (m == n + 1 && request.resource.data.moves[n] is string
+-                && request.resource.data.moves[n].matches('^(O-O(-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?)[+#]?$')))
++          : (!('moves' in changed()) || (m > n))
+             && (is == null || request.resource.data.get('endBy', '') != 'time' || is == '1/2-1/2' || is == (n % 2 == 0 ? '0-1' : '1-0'));
+       }

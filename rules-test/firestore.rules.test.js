@@ -154,8 +154,9 @@ test('mm: own entry only; waiting entries listable; another entry may be marked 
 // ── tournaments (SEC-07)
 test('tournaments: host creates and runs; others only add or remove their own entry', async () => {
   await seed((db) => setDoc(doc(db, 'tournaments/T1'), {name: 'T', host: 'u-a', status: 'upcoming', players: [A], createdAt: 1}));
-  await assertFails(addDoc(collection(as('u-x'), 'tournaments'), {name: 'T', host: 'u-a', players: []}));
-  await assertSucceeds(addDoc(collection(as('u-x'), 'tournaments'), {name: 'T', host: 'u-x', players: [{uid: 'u-x', name: 'X'}]}));
+  const made = {name: 'T', format: 'swiss', tc: {init: 300, inc: 0}, startAt: 5, status: 'upcoming'};   // as the app makes one (AO-15: the rules look at its form now)
+  await assertFails(addDoc(collection(as('u-x'), 'tournaments'), {...made, host: 'u-a', players: []}));
+  await assertSucceeds(addDoc(collection(as('u-x'), 'tournaments'), {...made, host: 'u-x', players: [{uid: 'u-x', name: 'X'}]}));
   await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T1'), {status: 'live'}));
   await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayUnion({uid: 'u-b', name: 'B'})}));
   await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayUnion({uid: 'u-x', name: 'X', photo: ''}), updatedAt: 2}));
@@ -396,6 +397,26 @@ test('games: a result stands, a move is only ever added, and a loss on time is f
   for (const [moves, me, d] of [[['e4'], 'u-a', flag('1/2-1/2')], [['f3', 'e5', 'g4'], 'u-b', {moves: ['f3', 'e5', 'g4', 'Qh4#'], result: '0-1', status: 'over', endBy: 'mate'}],
     [['e4'], 'u-a', {result: '0-1', status: 'over', endBy: 'resign', resignedBy: 'w', drawBy: null}], [['e4'], 'u-b', {result: '1/2-1/2', status: 'over', endBy: 'draw', drawBy: null}],
     [['e4', 'e5'], 'u-b', {result: '0-1', status: 'over'}]]) { await put({moves}); await assertSucceeds(up(me, d)); }   // the last: a game over days claimed by the live app, which does not say how it ended
+});
+// batch 18, the final read's AO-15 (gate 622 TC-PL18ae): what the other player's app draws is of the kind it takes it for. A record in the place of a name or a move stopped that app
+test('games and tournaments: a name is a text, a move reads like one, a list is a list, and what is odd already does not stop the other player', async () => {
+  const up = (me, d) => updateDoc(doc(as(me), 'games/G1'), d), put = (o) => seed((db) => setDoc(doc(db, 'games/G1'), game(o))), rec = {a: 1}, two = {moves: ['e4', 'e5']};
+  await put(two);
+  for (const d of [{w: {...A, name: rec}}, {w: {...A, photo: rec}}, {w: {...A, rating: 'high'}}, {moves: ['e4', 'e5', rec]}, {moves: ['e4', 'e5', null]}, {moves: ['e4', 'e5', 'you idiot']}, {moves: ['e4', 'e5', 'Nf3', 'Nc6']}, {moves: 'e4 e5 Nf3'},
+    {result: rec}, {result: 'you lose'}, {result: '0-1', status: 'over', endBy: rec}, {drawBy: rec}, {rematchBy: 'x'}, {status: 5}, {clk: 'x'}, {clk: {w: 'x', b: 1}}, {tc: {label: 'you idiot'}}]) await assertFails(up('u-a', d));
+  await assertSucceeds(up('u-a', {w: {...A, name: 'Emma', rating: 812, rgames: 3}}));
+  for (const san of ['Nf3', 'O-O', 'O-O-O+', 'exd8=Q#', 'R1a3', 'Qh4e1', 'Nbxd7+']) { await put(two); await assertSucceeds(up('u-a', {moves: ['e4', 'e5', san], moveAt: 9, drawBy: null, srv: {of: 9, at: 1}})); }
+  // a game that has a record in it already is still resigned, and the seat in it still given up
+  await put({moves: ['e4', rec], w: {uid: 'u-a', name: rec}, tc: {label: rec}});
+  await assertSucceeds(up('u-b', {result: '1-0', status: 'over', endBy: 'resign', resignedBy: 'b', drawBy: null}));
+  await assertSucceeds(up('u-b', {b: {uid: '', name: 'Deleted player', photo: ''}}));
+  for (const o of [{w: {uid: 'u-a', name: rec}}, {b: {uid: 'u-b', name: rec}}, {chat: {}}, {moves: {}}, {tc: 'x'}, {tc: {label: rec}}, {clk: 5}]) await assertFails(setDoc(doc(as('u-a'), 'games/K1'), game({code: 'K1', ...o})));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'games/K1'), game({code: 'K1', tc: {kind: 'corr', days: 3, label: '3 days'}})));
+  const t = {name: 'Friday', host: 'u-a', format: 'swiss', tc: {init: 300, inc: 0}, startAt: 5, status: 'upcoming', players: [A], createdAt: 1, updatedAt: 1};
+  for (const o of [{status: 5}, {name: rec}, {format: rec}, {startAt: 'x'}, {players: 'x'}, {players: [{...A, name: rec}]}]) await assertFails(setDoc(doc(as('u-a'), 'tournaments/K1'), {...t, ...o}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'tournaments/K1'), t));
+  for (const d of [{name: rec}, {name: 'Another'}, {status: 5}, {players: [A, B]}, {host: 'u-b'}, {rounds: ['x']}]) await assertFails(updateDoc(doc(as('u-a'), 'tournaments/K1'), d));
+  await assertSucceeds(updateDoc(doc(as('u-a'), 'tournaments/K1'), {status: 'live', rounds: '[]', startedAt: 6, updatedAt: 6}));
 });
 test('reports: five a day under your own name, in the app\'s shape, and nobody reads one', async () => {
   const day = (t) => { const d = new Date(t); return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); };

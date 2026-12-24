@@ -1,0 +1,11 @@
+diff --git a/firestore.rules b/firestore.rules
+index 35bad38..fa595fd 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -86,5 +86,5 @@ service cloud.firestore {
+       function kindsOk(c) {
+         let d = request.resource.data;
+-        return seatOk('w', c) && seatOk('b', c) && word('endBy', 20, c) && side('drawBy', c) && side('rematchBy', c) && side('resignedBy', c)
++        return c != null || seatOk('w', c) && seatOk('b', c) && word('endBy', 20, c) && side('drawBy', c) && side('rematchBy', c) && side('resignedBy', c)
+           && (!('status' in c) || d.status in ['waiting', 'active', 'over'])
+           && (!('result' in c) || d.result in [null, '1-0', '0-1', '1/2-1/2'])
