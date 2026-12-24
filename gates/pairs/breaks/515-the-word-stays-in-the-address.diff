@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index e827c727..1d579374 100644
+index 81a86718..8b3ecd47 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13992,5 +13992,5 @@ function AppMain(){
+@@ -15629,5 +15629,5 @@ function AppMain(){
    const homeGo={learn:()=>{setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup(null);},puzzle:()=>{setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');},
      analyze:()=>{setHomeScreen(false);setMode('analyze');},play:()=>{setHomeScreen(false);setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};
 -  useEffect(()=>{try{const u=new URL(window.location.href),w=u.searchParams.get('open');if(w===null)return;u.searchParams.delete('open');navRef.current.url=u.pathname+u.search;window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash);
 +  useEffect(()=>{try{const u=new URL(window.location.href),w=u.searchParams.get('open');if(w===null)return;navRef.current.url=u.pathname+u.search;window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash);
      const k={play:'play',puzzles:'puzzle',review:'analyze',discover:'learn'}[w];if(k&&!pendingJoin&&!u.searchParams.get('review'))homeGo[k]();}catch(e){}},[]);
-   // Account-based games: load the player's ongoing games when they open the Online lobby
+   /* ON6 (ALERTS): A TAP ON AN ALERT. With the app closed the tap opens it at ?g=<code> - the invite link's own road, just above: his seat in the game, or the free seat of a challenge - or
