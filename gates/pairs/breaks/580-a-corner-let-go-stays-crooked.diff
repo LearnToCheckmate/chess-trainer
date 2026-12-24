@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5cda098e..3f2799ce 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20746,3 +20746,3 @@ function AppMain(){
+         const drag=(e)=>{const d=scanDragRef.current;if(!d)return;move(d.i,d.c[0]+(e.clientX-d.x)*d.k,d.c[1]+(e.clientY-d.y)*d.k);};
+-        const up=()=>{if(!scanDragRef.current)return;scanDragRef.current=null;const pic=scanPicRef.current,R=window.CTBoardReader;setScanFind(c=>{if(!c)return c;let cs=c.corners;if(c.moved&&pic&&R){try{cs=R.refine(pic.g,pic.w,pic.h,c.corners).map(p=>[p[0],p[1]]);}catch(_){cs=c.corners;}}return {...c,corners:cs,drag:null};});};
++        const up=()=>{if(!scanDragRef.current)return;scanDragRef.current=null;const pic=scanPicRef.current,R=window.CTBoardReader;setScanFind(c=>{if(!c)return c;let cs=c.corners;if(false){try{cs=R.refine(pic.g,pic.w,pic.h,c.corners).map(p=>[p[0],p[1]]);}catch(_){cs=c.corners;}}return {...c,corners:cs,drag:null};});};
+         const key=(i)=>(e)=>{const st=e.shiftKey?10:1;const dx=e.key==='ArrowLeft'?-st:e.key==='ArrowRight'?st:0,dy=e.key==='ArrowUp'?-st:e.key==='ArrowDown'?st:0;if(!dx&&!dy)return;e.preventDefault();move(i,sf.corners[i][0]+dx*sf.w/dw,sf.corners[i][1]+dy*sf.h/dh);};

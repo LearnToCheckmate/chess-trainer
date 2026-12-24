@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5cda098e..db2afaeb 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8554,3 +8554,3 @@ function scanLocalFens(cells,sure){
+   return {w:one(false),b:one(true)};}
+-function scanPoor(cells,top){let low=0,pcs=0;for(let i=0;i<64;i++){if(cells[i])pcs++;if(!(top[i]>=SCAN_POOR_AT))low++;}return pcs<2||low>=SCAN_POOR_N;}
++function scanPoor(cells,top){let low=0,pcs=0;for(let i=0;i<64;i++){if(cells[i])pcs++;if(!(top[i]>=SCAN_POOR_AT))low++;}return false;}
+ function scanQuad(q){const x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];

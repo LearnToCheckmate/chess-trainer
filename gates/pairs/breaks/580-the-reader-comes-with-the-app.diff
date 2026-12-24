@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index 6d899767..af9d4303 100644
+--- a/sw.js
++++ b/sw.js
+@@ -23,3 +23,3 @@ const ASSETS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./ap
+ // An engine under the same name is not asked for again: a new one needs a new name, or CACHE a new number.
+-const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
++const ENGINE = ['./board-reader-1.js','./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
+ // #557 WB3 (batch 18, B15) and HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the pages of text open with no network. Behind a new build they are
