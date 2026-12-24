@@ -21,7 +21,7 @@
 //      rows of 44 under it let it, and a game's two player bars give the points that are missing to its width
 //   f  what he reads is 17 points or more (20 at most), every other word on the page 13 or more
 //   g  a player's name stands in the middle of its bar
-//   h  the board's letters have one ink on every board, and the pieces one size
+//   h  the board's letters have one ink on every board, and the pieces one size (the pieces on a phone too: 24 Dec 2026, Tactics and Strategy drew them 37 in a square of 46.9)
 //   i  Review has its own top row - Back, the title, More, the menu - and its sentence in the white bubble
 //   j  on a phone nothing of it is on the page: no mark, no sheet, rows of 44, the card and the board where they were
 //   k  zero app errors
@@ -39,8 +39,8 @@ const REST=require('../drive/settle');
 const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),SC=require('../drive/showcase');
 const PADS=['w820h1180','w768h1024','w834h1194','w1024h1366','w1032h1376','w820h1180r'],PHONES=['kunal761','se'],INS={w820h1180r:'24,20'};
 const GEOS=(process.env.CT_G591_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G591_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G591_KEEP||'',FROM=process.env.CT_G591_FROM||'',TAG=process.env.CT_G591_TAG||'';
-// on a phone (nothing of it is there) six of the fifteen are enough, from the Home Screen icon the nine of different kinds
-const FEW=['demo','tactics','train','cpu','review','reviewwhy'],MORE=['demo','tactics','strategy','train','mistakes','cpu','review','reviewwhy','analysis'];
+// on a phone (nothing of it is there) seven of the fifteen are enough, from the Home Screen icon the nine of different kinds
+const FEW=['demo','tactics','strategy','train','cpu','review','reviewwhy'],MORE=['demo','tactics','strategy','train','mistakes','cpu','review','reviewwhy','analysis'];
 const GUT=4,ROW=52,CARD=8.5;const r1=(v)=>Math.round(v*10)/10;
 // a live online game, White's side his, two moves played: the page's own cloud, stood in for (as gate 547's)
 const STUB=()=>{const me={uid:'u-me',name:'Robin'},them={uid:'u-them',name:'Sam'};const doc={id:'g1',code:'ABCDE',status:'active',moves:['e4','e5','Nf3','Nc6'],chat:[],tc:{init:600,inc:0,label:'10 min'},moveAt:Date.now(),w:me,b:them,clk:{w:600000,b:600000}};
@@ -118,9 +118,11 @@ function all(geo,out){const up=Object.keys(out).filter(k=>out[k]&&out[k].board),
   // the board is the page's whole width everywhere, and starts at 226; higher only where the page is too short for that: then nothing is left under its rows, which are at their 44
   const under=(k)=>{const o=out[k],u=o.btn.filter(x=>x.top&&x.t>=o.board.b-0.5);return {free:r1(o.vh-o.safeB-Math.max(...u.map(x=>x.b))),row:r1(Math.max(...u.map(x=>x.b-x.t)))};},high=W.filter(x=>x[2]<226-1.5).map(x=>[x[0],x[2],under(x[0])]);
   L.say(up.length>1&&W.every(x=>Math.abs(x[1]-w0)<=1)&&t.every(v=>v<=226+1.5)&&high.every(x=>x[2].row<=45.5&&x[2].free<=15),geo+': TC-LY37e one board on '+up.length+' screens: '+w0+' wide, the whole page; it starts at 226 on '+(up.length-high.length)+' of them'+(high.length?', higher where the page has no room left: '+high.map(x=>x[0]+' '+x[1]).join(', '):''),{W,high});
-  const ink=up.map(k=>[k,[...new Set(out[k].let.map(x=>x.ink))].sort().join(' | '),[...new Set(out[k].let.map(x=>x.fs))].join(',')]),pc=up.filter(k=>out[k].pcs.length).map(k=>[k,Math.min(...out[k].pcs),Math.max(...out[k].pcs)]);
+  const ink=up.map(k=>[k,[...new Set(out[k].let.map(x=>x.ink))].sort().join(' | '),[...new Set(out[k].let.map(x=>x.fs))].join(',')]);
   L.say(ink.length>1&&new Set(ink.map(x=>x[1])).size===1&&ink[0][1].length>0,geo+': TC-LY37h the board\'s letters have one ink on every board: '+[...new Set(ink.map(x=>x[1]))].join(' AND '),ink);
-  L.say(pc.length>1&&Math.max(...pc.map(x=>x[2]))-Math.min(...pc.map(x=>x[1]))<=0.03,geo+': TC-LY37h the pieces have one size: '+Math.min(...pc.map(x=>x[1]))+' to '+Math.max(...pc.map(x=>x[2]))+' of a square',pc);}
+  pieces(geo,out);}
+function pieces(geo,out){const pc=Object.keys(out).filter(k=>out[k]&&out[k].board&&out[k].pcs.length).map(k=>[k,Math.min(...out[k].pcs),Math.max(...out[k].pcs)]);
+  L.say(pc.length>1&&Math.max(...pc.map(x=>x[2]))-Math.min(...pc.map(x=>x[1]))<=0.03,geo+': TC-LY37h the pieces have one size on '+pc.length+' boards: '+Math.min(...pc.map(x=>x[1]))+' to '+Math.max(...pc.map(x=>x[2]))+' of a square',pc);}
 module.exports={READ,SCREENS,STUB,own,walk,GUT,ROW};
 // ── m: the sum itself, no browser ──
 function sum(){const T='TC-LY37m ';const src=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8'),pick=(re)=>{const m=re.exec(src);return m?m[0]:null;};
@@ -147,5 +149,5 @@ if(require.main===module)L.run(async()=>{const RST=process.env.CT_G591_REST||'';
     else await walk(SCREENS,names.filter(n=>!((phone&&!FEW.includes(n))||(real&&!MORE.includes(n)))),{geo:real?geo.slice(0,-1):geo,ins:INS[geo],gate:'g591'},async(b,n,err)=>{let o=null;try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}
       if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}
       one(geo,n,o,err,b.errs,out);});
-    if(!phone)all(geo,out);}
+    if(!phone)all(geo,out);else pieces(geo,out);}
 },'G591');

@@ -79,7 +79,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // #551 batch 12: the engine is repeatable under test (localStorage ct_engdet); bestMove reads engDet for its jitter
   'ENGDET_NODES_PER_MS','engDet','engDetSearch',
   // batch 13: the three good-move readings of the Review line, the words of the why pill, the engine line in words and the summary coach line, so gate 169 runs the shipped functions (no apostrophe here, gate 79 X1)
-  'rtRead','playWhyTxt','explainLine','revBase','revNo','revChain','coachWorst',
+  'rtRead','playWhyTxt','explainLine','revBase','revNo','revChain',
   // batch 13: the pure pieces of the scan steps (the grid of a scanned board, its problems, the FEN a game starts from), so gate 174 runs the shipped functions (no apostrophe here, gate 79 X1)
   'scanGridOf','scanPlacement','scanBoardProblem','scanFenFor','scanTurnProblem',
   // batch 13, Desk answers q7 and q9: the one place a quoted move loses its sign, and the summary bubble with the toughest-moment rule it shares with Coach s take, so gate 169 runs the shipped functions (no apostrophe here, gate 79 X1)
@@ -96,12 +96,14 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'revRun','revPrev','exchRead','_matWords','matStand','rtExch',
   // RV51 (batch 18, B4): whether the engine line takes a piece where it stands, and the cheapest piece that can take it, read by the mistake ladder
   'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon','fxSure','fxThreatSay','rtNewHit','rtCheck','rtPoint','fxNames','fxQuiet','_crKept','rtConcrete',
-  // RV53 (batch 18, B12): what Coach s take says of a game, its toughest moment and whether that move decided the game, so gate 444 reads whole takes in node (no apostrophe here, gate 79 X1)
-  'TOUGH_GRADES','revWinner','revDecided','revStaleSay','coachTakeMsg',
+  // RV53 (batch 18, B12): the toughest moment of a game and who won it, so gate 444 reads whole takes in node (no apostrophe here, gate 79 X1)
+  'TOUGH_GRADES','revWinner',
   // RV84 (batch 18, B12): the part of a game read off one board, and off every board of a review, which Coach s take names its part by (gate 564; no apostrophe here, gate 79 X1)
   'PART_NAME','boardPart','revParts',
   // RV69 (batch 18, B8): the words of the summary second box, part of Coach s take now, and the take as the summary prints it, so gates 169 and 201 run them in node (no apostrophe here, gate 79 X1)
-  'takeWhole','coachTake',
+  'coachTake',
+  // RV85 (batch 18, B12): the three parts of Coach s take - the slips with the reasons the review gives them, what one cost, the best moment of a won game, what the slips had in common and the one thing to do (gate 565; no apostrophe here, gate 79 X1)
+  'TAKE_TIMES','takeTimes','takeSan','takeSlip','takeSlips','takeCross','takeSum','takeNames','takeLine','takeLost','takeWide','takeFits','takePick','takeCost','takeBest','takeCommon','TAKE_DO','takeDo','takeStale','takeParts',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
   'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
   // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)
