@@ -18044,7 +18044,7 @@ function AppMain(){
         </div>);})()}
       {homeScreen&&welcomeOn&&(()=>{/* #555 B2, AUD-H21: the one-screen welcome (see welcomeOn). Over Home (zIndex 600), opaque, nothing scrolls. */
         const _li=(re)=>{const i=LIB.findIndex(o=>re.test(o.name));return i>=0?i:null;};
-        const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and your first lesson is the Italian Game',elo:+WELCOME_ELO.new,ls:_li(/^Italian Game$/)},
+        const LV=[{k:'new',ic:'\u2659',t:'New to chess',d:'Gentle computer, and you start with First steps: how the pieces move' /* LS31: a brand new player's first lesson is the course now; this line promised the Italian Game, which follows it (the lead's yes to the words, 24 Dec 2026) */,elo:+WELCOME_ELO.new,ls:_li(/^Italian Game$/)},
           {k:'club',ic:'\u2658',t:'I play sometimes',d:'A club-strength computer; start with the Queen\u2019s Gambit',elo:+WELCOME_ELO.club,ls:_li(/^Queen's Gambit$/)},
           {k:'strong',ic:'\u265B',t:'I\u2019m a strong player',d:'A strong computer; start with the Sicilian Defense',elo:+WELCOME_ELO.strong,ls:_li(/^Sicilian Defense$/)}];
         const pick=(l)=>{try{localStorage.setItem('ct_welcome',l?l.k:'skip');}catch(e){}
