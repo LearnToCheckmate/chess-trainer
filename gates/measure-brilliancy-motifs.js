@@ -3,7 +3,7 @@
 // span before and after [the gate fix]. If the answer moves a lot, tell Kunal before building anything else here."
 //
 // WHAT IT READS. gates/fixtures/brilliancy-motif-sample.json: every move of his 196 chess.com games since 1 Sep 2026 (tracker
-// docs/chesscom-reviewed-games-kunal2023-since-2026-09-01, recorded - nothing is fetched) that the one Brilliant rule's measurement
+// docs/chesscom-reviewed-games-<his account>-since-2026-09-01, recorded - nothing is fetched) that the one Brilliant rule's measurement
 // (gates/measure-brilliant-one-rule.js, #549 item (28), the app's own engine at depth 16) found Brilliant under EITHER rule, with the
 // numbers the engine gave the gate. Each row is RE-GRADED here by the SHIPPED brilliantGate under rule 1 (what the app grades by
 // today, BRIL_RULE_DEFAULT) and rule 2 (the one rule, ct_bril_rule='2', which is the "gate fix" of
@@ -28,7 +28,7 @@ function make(src,out){
   const rows=d.rows.filter(r=>r.old||r.new).map(r=>({game:r.game,white:r.white,black:r.black,no:r.no,side:r.side,san:r.san,fen:r.fen,
     loss:r.g.loss,evAfter:r.g.evAfter,evBefore:r.g.evBefore,evNext:r.g.evNext}));
   fs.writeFileSync(out,JSON.stringify({what:'Brilliant under rule 1 or rule 2 at measurement, his 196 chess.com games since 1 Sep 2026',
-    source:'tracker docs/chesscom-reviewed-games-kunal2023-since-2026-09-01 (recorded; nothing fetched)',
+    source:'tracker docs/chesscom-reviewed-games-<his account>-since-2026-09-01 (recorded; nothing fetched)',
     measuredBy:'gates/measure-brilliant-one-rule.js (#549 item 28), stockfish-18-lite-single depth '+d.depth+', chess.jsx md5 '+d.srcMd5,
     frame:'loss in centipawns; evAfter, evBefore, evNext in pawns in the MOVER\'s frame, as brilliantGate returns them',
     plies:d.plies,searched:d.searched,rows},null,0).replace(/\},\{/g,'},\n{'));

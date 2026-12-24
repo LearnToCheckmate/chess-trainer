@@ -2,7 +2,7 @@
 // WITHOUT A BROWSER. Report only: no gate, it asserts nothing, and it writes nothing into the repository.
 //
 // WHY: the test of the job is his own games (question 293: his Colle against ...g6; as Black against 3.Bb5 when White takes on c6 and then on e5; 1.d4 e5 2.dxe5), and
-// his games and their figures are not in this public repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
+// his games and their figures are not in this repository and stay out of it. So whoever holds them runs this over them; the functions are read out of chess.jsx (gates/engine-extract.js), so
 // what is measured is what the app runs. The note claude/agents/DR12-trouble-spots-557.md says which function gives which figure, and gives the same calls as single node lines.
 //
 // USAGE: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games] | --wins [--reviews <file>] [--games]
@@ -24,6 +24,8 @@
 //   --wins    (batch 18 DR15 and DR19, jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24 and level-endings-are-played-again-2026-12-24) nothing of the above, but the two cards over it: the
 //             games he was winning and what became of them, the same for the players he met, the ones that got away each at its slip, and his level endings with their two slips. Every game is read to
 //             its end as the app reads it (wholeRead, the light search), 1 to 3 seconds a game; --reviews takes the numbers from stored reviews and asks the engine nothing; --games prints every game
+//   --fast    (batch 18 DR20, jobs/the-moves-made-too-fast-are-counted-and-practiced-2026-12-24) nothing of the above, but the card Moves made too fast over it: the clock times in the moves, the move that
+//             cost each lost game most and how long it took, the card's words, the positions of the practice, and with --reviews what Review says of every such move (gates/too-fast.js; 2 to 6 seconds a lost game)
 //   --again   (batch 18 DR16) after --wins: what the practice says of the first ten wins and the first ten endings, looked at deeper, for the second reader (gates/wins-again.js; a minute more)
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
@@ -41,7 +43,7 @@ function rowsOf(file,names){
   const rows=[],whole={};games.forEach((p,i)=>{const w=tag(p,'White').toLowerCase(),b=tag(p,'Black').toLowerCase(),side=me.includes(w)?'w':me.includes(b)?'b':null,R=tag(p,'Result');
     if(!side||!/^(1-0|0-1|1\/2-1\/2)$/.test(R)||/\[\s*FEN\s+"/.test(p)){out++;return;}
     const day=tag(p,'UTCDate')||tag(p,'EndDate')||tag(p,'Date'),at=Date.parse(day.replace(/\./g,'-')+'T'+(tag(p,'UTCTime')||tag(p,'EndTime')||'00:00:00').slice(0,8)+'Z')||i;
-    const k='k'+String(i).padStart(3,'0');whole[k]={sans:E.parsePGN(p),timed:E.awayTimed(p)};rows.push(E.gamesRow({pgn:p,date:at},k,side,R==='1/2-1/2'?'draw':((R==='1-0')===(side==='w')?'win':'loss'),OPENINGS));});
+    const k='k'+String(i).padStart(3,'0');whole[k]={sans:E.parsePGN(p),timed:E.awayTimed(p),pgn:p/* DR20 */};rows.push(E.gamesRow({pgn:p,date:at},k,side,R==='1/2-1/2'?'draw':((R==='1-0')===(side==='w')?'win':'loss'),OPENINGS));});
   return {rows,me,out,all:games.length,whole};}
 
 // the app's engine in node, asked as the app asks it for a light search
@@ -96,11 +98,12 @@ const f2=(cp)=>cp===null?'-':(cp>=0?'+':'')+(cp/100).toFixed(2);
 const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
 (async()=>{
   const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews'].includes(a[i-1]));
-  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--again] [--me <name>[,<name>]] [--reviews <file>] [--games]');process.exit(2);}
+  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--again] [--me <name>[,<name>]] [--reviews <file>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --fast [--me <name>[,<name>]] [--reviews <file>]');process.exit(2);}
   const T=rowsOf(file,(val('--me')||'').split(',').filter(Boolean)),rows=T.rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP);
   console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+T.me.join(', ')+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
   if(a.includes('--openings')){openingsList(T.rows);return;}
 
+  if(a.includes('--fast'))return require('./too-fast')(T,rows,val('--reviews'),engine);
   if(a.includes('--wins'))return wins(T,rows,val('--reviews'),a.includes('--games'));
   console.log('\nTHE THREE FIGURES OF QUESTION 293, asked straight (no finder, no engine)');
   const ask=(q)=>E.gamesAsk(rows,q),byId=new Map(E.spotGroups(rows,OPENINGS).G.map(g=>[g.id,g])),grp=(id)=>{const g=byId.get(id);return g?tell(E.spotTally(g.rows)):'fewer than '+E.SPOT_MIN+' games';};

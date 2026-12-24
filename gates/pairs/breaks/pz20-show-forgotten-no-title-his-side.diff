@@ -1,23 +1,23 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2b0d4f7..fb8e1d3 100644
+index 2393596..f4b93ba 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13502,3 +13502,3 @@ function AppMain(){
+@@ -13563,3 +13563,3 @@ function AppMain(){
    const pzShownLeft=useRef(new Set()),pzShownUsed=useRef(null);
 -  const pzKeyOn=(k)=>{const was=pzKeyRef.current,sh=!!pzShownRef.current;if(was&&was!==k&&sh&&pzShownUsed.current!==was)pzShownLeft.current.add(was);pzShownRef.current=(was===k&&sh)||pzShownLeft.current.has(k);if(was!==k)pzShownUsed.current=null;pzKeyRef.current=k;};
 +  const pzKeyOn=(k)=>{const was=pzKeyRef.current,sh=!!pzShownRef.current;if(was&&was!==k&&sh&&pzShownUsed.current!==was)pzShownLeft.current.delete(was);pzShownRef.current=(was===k&&sh)||pzShownLeft.current.has(k);if(was!==k)pzShownUsed.current=null;pzKeyRef.current=k;};
    const pzShownSpend=()=>{if(!pzShownRef.current)return;pzShownLeft.current.delete(pzKeyRef.current);pzShownUsed.current=pzKeyRef.current;};
-@@ -19996,3 +19996,3 @@ function AppMain(){
+@@ -20138,3 +20138,3 @@ function AppMain(){
    // Enter the solving board for a given puzzle index, optionally tagged to a roadmap tier
 -  const pzEnterBrowse=(idx,tier)=>{pzKeyOn('');/* PZ20: opened from the Journey a puzzle is opened, not reset: one finished with its answer shown was still a shown one, so Train next puzzle opened it for ever and his own solve was practice */setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
 +  const pzEnterBrowse=(idx,tier)=>{/* PZ20: opened from the Journey a puzzle is opened, not reset: one finished with its answer shown was still a shown one, so Train next puzzle opened it for ever and his own solve was practice */setPzTrainTier(tier);loadPuzzle(idx);setPzView('browse');};
    // ── Lichess online puzzles ──
-@@ -25205,3 +25205,3 @@ function AppMain(){
-           {(()=>{const _barEl=(()=>{const _bar=_drill&&!_away&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
+@@ -25350,3 +25350,3 @@ function AppMain(){
+           {(()=>{const _barEl=(()=>{const _bar=_drill&&!_great&&!_away&&p&&(puzSolved||puzReveal||!!drillAfter);if(!_bar)return null;const _wb=!flip;   /* RV47: White is at the bottom of the board */
 -            const _val=drillBarVal,_lbl=drillBarLbl;
 +            const _ps=(p.side==='b')?-1:1,_his=(e)=>(e&&_ps<0)?(e.mate!=null?{...e,mate:-e.mate}:{...e,cp:-e.cp}):e;const _val=(e)=>drillBarVal(_his(e)),_lbl=(e)=>drillBarLbl(_his(e));
              const _bE=_drRead(_drBefFen),_aE=drillAfter?_drRead(_drAftFen):null,_two=!!drillAfter;
-@@ -25235,3 +25235,3 @@ function AppMain(){
+@@ -25380,3 +25380,3 @@ function AppMain(){
              return(<>{_dTitle}<span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}
 -          if(!_drill)return(<><div data-ct="top-title" style={TOP_TITLE}>Online puzzles</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);   /* PZ20 (LY24's one header; finding puzzles-10): the row read 'Lichess, 0 solved' and no title; the count of solved ones is in the Daily button under it */
 +          if(!_drill)return(<><span style={{color:'rgba(255,255,255,.62)'}}>{'Lichess · ✓ '+pzOSolved+' solved'}</span><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);   /* PZ20 (LY24's one header; finding puzzles-10): the row read 'Lichess, 0 solved' and no title; the count of solved ones is in the Daily button under it */

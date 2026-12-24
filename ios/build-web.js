@@ -9,6 +9,8 @@
 // of the second kind that the tree does not have yet is left out and named, as the worker itself goes on without it; one of the first kind stops this.
 // One file more: the board reader (chess.jsx READER_FILE), which the web app fetches only at the first photo of a board and keeps from then on. In the
 // phone's app nothing is fetched, so it is inside from the start. [SC5, batch 18, B18]
+// And the flags (chess.jsx FLAG_KEYS, flags/<key>.png), for the same reason: the web app fetches one when a player with that country stands on the board.
+// They were left out until WB15 (batch 18, B29) found it: the iPhone app's player bars had none.
 // app.js, lessons.js, the engine, the pages of text and the icons are copied as they are, byte for byte. index.html is the website's with six changes,
 // and each of them must find its place or this stops:
 //   1. ios/shell/shell.js is the first script: links, pages and sign in take the phone's own ways from there on.
@@ -42,10 +44,12 @@ function lists(swFile){let got=[[],[]];try{got=JSON.parse(cp.execFileSync(proces
   const name=(l)=>[...new Set(l.map(u=>u.replace(/^\.\//,'')).map(u=>u===''?'index.html':u))];const f=name(got[0]),l=name(got[1]).filter(u=>!f.includes(u));
   if(f.length<6||!f.includes('app.js')||!f.includes('index.html'))stop('the service worker\'s list of files could not be read');
   return {first:f,later:l};}
-// every file of the two lists that this tree has; the ones of the second list it does not have are in kept.absent
+// the flags the app can draw: its own table of country codes, and the three countries it names one by one (England, Scotland, Wales)
+const flags=(src)=>((/\bFLAG_KEYS=new Set\('([a-z ]+)'\.split\(' '\)\)/.exec(src)||[])[1]||'').split(' ').concat([...src.matchAll(/\breturn '(gb-[a-z]{3})';/g)].map(m=>m[1])).filter(Boolean).map(k=>'flags/'+k+'.png');
+// every file of the two lists that this tree has, and what the app asks for by itself; the ones of the second list it does not have are in kept.absent
 function kept(swFile){const l=lists(swFile),root=path.dirname(swFile),has=(f)=>fs.existsSync(path.join(root,f)),gone=l.first.filter(f=>!has(f));
   if(gone.length)stop('the web app cannot open without '+gone.join(', ')+', and the tree does not have '+(gone.length>1?'them':'it'));
-  const src=has('chess.jsx')?fs.readFileSync(path.join(root,'chess.jsx'),'utf8'):'',asked=[(/\bREADER_FILE='([\w.-]+)'/.exec(src)||[])[1]].filter(f=>f&&!l.first.concat(l.later).includes(f));
+  const src=has('chess.jsx')?fs.readFileSync(path.join(root,'chess.jsx'),'utf8'):'',asked=[(/\bREADER_FILE='([\w.-]+)'/.exec(src)||[])[1]].concat(flags(src)).filter(f=>f&&!l.first.concat(l.later).includes(f));
   const all=l.first.concat(l.later.filter(has),asked.filter(has));all.absent=l.later.concat(asked).filter(f=>!has(f));return all;}
 const BUILD=/#\d{3,4} - \d{4}-\d\d-\d\d \d\d:\d\d ET[^"'\\]{0,24}/;
 const GSTATIC=/https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/firebase-([a-z-]+)\.js/g;
@@ -80,7 +84,7 @@ function build(o){const out=o.out,app=o.app||path.join(ROOT,'app.js'),files={};f
   const bundle=fs.readFileSync(app,'utf8'),b=BUILD.exec(bundle);if(!b)stop('app.js carries no build number');
   const info={build:b[0],number:+/#(\d+)/.exec(b[0])[1],firebase:o.firebase?p.version:null,absent:k.absent,files};fs.writeFileSync(path.join(out,'version.json'),JSON.stringify(info,null,1)+'\n');return Object.assign(info,{wants:p.version,parts:p.parts});}
 
-module.exports={build,kept,lists,page,firebaseFile,ROOT};
+module.exports={build,kept,lists,flags,page,firebaseFile,ROOT,BUILD};
 if(require.main===module&&opt('--lists')){askWorker(opt('--lists')).then(l=>{console.log(JSON.stringify(l));process.exit(0);},()=>process.exit(1));}
 else if(require.main===module){try{
   const own=!opt('--out'),out=path.resolve(opt('--out')||path.join(__dirname,'www')),fb=path.join(__dirname,'node_modules','firebase');

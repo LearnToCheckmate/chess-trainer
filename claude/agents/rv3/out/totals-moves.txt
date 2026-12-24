@@ -70,4 +70,4 @@ E9. THE SIDES WHOSE BLUNDER COUNT MOVED AGAINST THOSE WHERE IT NEVER DID (72 sid
     moved by 2 or more                    7      4.4    40.9               7.7                           2.3                             1.7
     (averages per side; games read more often have more chances to show a change, so read this as a lean, not a proof.)
 
-(totals only: the lines game by game are not kept in the public repository)
+(totals only: the lines game by game are not kept in the repository)

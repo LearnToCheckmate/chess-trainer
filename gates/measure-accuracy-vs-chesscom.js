@@ -4,7 +4,7 @@
 // (window.__ctReview.summary), what each move cost (analysis[i].acost, the exact input gameAcc reads since RV66; macc, a move accuracy, before) and its fall in winning chances (wdrop)
 // and chess.com's stored ApiWhiteAccuracy / ApiBlackAccuracy. Appends one JSON line per game to OUT.
 // usage: CT_APP=<bundle> node gates/measure-accuracy-vs-chesscom.js <key.pgn> <out.jsonl> [maxGames] [firstLinkSubstring]
-//   key.pgn: the tracker's docs/chesscom-reviewed-games-kunal2023-since-2026-09-01 field pgn (each game carries
+//   key.pgn: the tracker's docs/chesscom-reviewed-games-<his account>-since-2026-09-01 field pgn (each game carries
 //   ApiWhiteAccuracy/ApiBlackAccuracy). Never fetch chess.com. CT_POOL (default 2) is the review worker pool.
 //   A time-boxed run takes a seeded-shuffle prefix, so a partial run is an unbiased sample; re-running resumes.
 //   The bundle must expose window.__ctReview (#549 item (55)). Then: python3 gates/measure-accuracy-vs-chesscom-analyse.py <out.jsonl>

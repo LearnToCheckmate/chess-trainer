@@ -137,7 +137,7 @@ async function missedList(dir,out,player){
 // (0 when the move is the engine's first line, else winDrop), playedIsBest its _wasBest, and the game's positions for clause C's
 // look-back. Searched: every ply whose rule-2 sacrifice term is 2 or more (rule 3's land and hang arms are never larger than rule 2's)
 // plus every in-check capture whose clause-K board arm reads 2 or more (the one arm rule 2 does not have). saved-reviews.json, when
-// given, is docs/chesscom-saved-reviews-kunal2023-2026-11-10 and each row then carries chess.com's own grade for that ply.
+// given, is docs/chesscom-saved-reviews-<his account>-2026-11-10 and each row then carries chess.com's own grade for that ply.
 async function rule3List(dir,out,ccFile){
   const files=fs.readdirSync(dir).filter(f=>f.endsWith('.pgn')).sort();
   let CC={};try{if(ccFile)CC=JSON.parse(fs.readFileSync(ccFile,'utf8')).games||{};}catch(e){CC={};}
@@ -193,7 +193,7 @@ async function rule3List(dir,out,ccFile){
   console.log(`\n# searched ${jobs.length} positions in ${Math.round((Date.now()-t0)/1000)}s`);
   if(out)fs.writeFileSync(out,JSON.stringify({srcMd5:E.SOURCE_MD5,depth:DEPTH,plies,searched:jobs.length,rows},null,1));
 }
-// --grades <pgn-dir> <saved-reviews.json> [out.json]: #550 item (20), jobs/reconcile-kevitsch-review-vs-chesscom. Every position of every
+// --grades <pgn-dir> <saved-reviews.json> [out.json]: #550 item (20), jobs/reconcile-flatlake-review-vs-chesscom. Every position of every
 // saved-review game searched (the review's own evW/ev2W/bU/aU), every ply graded by the SHIPPED sfGradePly with gradeHist, once with the
 // item (20) grades (grades2 true) and once with the grades they replace (false), the summary's Book overlay (effLabel over
 // openingBookPlies, the named-position table; the lesson lines are not loaded here) applied to both, and each compared with chess.com's

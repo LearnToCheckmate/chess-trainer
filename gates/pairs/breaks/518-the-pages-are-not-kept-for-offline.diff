@@ -1,5 +1,5 @@
 diff --git a/sw.js b/sw.js
-index a578eb8..9577ac6 100644
+index 580bdac..dd05325 100644
 --- a/sw.js
 +++ b/sw.js
 @@ -26,3 +26,3 @@ const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm

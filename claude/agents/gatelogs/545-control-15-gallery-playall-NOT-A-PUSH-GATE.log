@@ -109,13 +109,13 @@ PASS M9: no string painted on the gallery is a literal escape sequence rather th
 PASS M4: the manual card "2 · KEV" is on the gallery to tap  [{"found":1}]
 PASS M4: the instruction IS on screen just after the tap (the state the hold is about was reached)  [{"atMs":1263}]
      NC eatTaps: the held instruction bar is pointer-events:auto - it is up AND it eats taps
-     M4 at 30324ms: {"up":true,"barPe":"auto","txt":"✕ 🎬 #530 · KEV · 375x730 Review: the grade rows for Kunal2023 v Kevitsch","done":true,"donePe":"auto","doneTxt":"✕","doneRect":{"w":44,"h":44,"right":367,"top":633.63},"vw":375}
-PASS M4: the manual card's instruction is STILL on screen at 30000ms - longer than the 20-60s its own task takes (gates/drive/review.js:5)  [{"up":true,"barPe":"auto","txt":"✕ 🎬 #530 · KEV · 375x730 Review: the grade rows for Kunal2023 v Kevitsch","done":true,"donePe":"auto","doneTxt":"✕","doneRect":{"w":44,"h":44,"right":367,"top":633.63},"vw":375}]
+     M4 at 30324ms: {"up":true,"barPe":"auto","txt":"✕ 🎬 #530 · KEV · 375x730 Review: the grade rows for Kunal2023 v FlatLake","done":true,"donePe":"auto","doneTxt":"✕","doneRect":{"w":44,"h":44,"right":367,"top":633.63},"vw":375}
+PASS M4: the manual card's instruction is STILL on screen at 30000ms - longer than the 20-60s its own task takes (gates/drive/review.js:5)  [{"up":true,"barPe":"auto","txt":"✕ 🎬 #530 · KEV · 375x730 Review: the grade rows for Kunal2023 v FlatLake","done":true,"donePe":"auto","doneTxt":"✕","doneRect":{"w":44,"h":44,"right":367,"top":633.63},"vw":375}]
 FAIL M5: the held instruction bar still passes taps through (pointerEvents none), so it cannot eat the taps the card asks for  [{"barPe":"auto"}]
 PASS M5b: a tappable Hide control exists while the instruction is held  [{"done":true,"pe":"auto"}]
 PASS M6: the Hide control meets the 44px tap-target minimum (44x44)  [{"w":44,"h":44,"right":367,"top":633.63}]
 PASS M6: the Hide control sits inside the viewport - no horizontal spill, which is the unrecoverable one  [{"right":367,"vw":375}]
-PASS M9b: the held instruction bar paints no literal escape sequence  [{"txt":"✕ 🎬 #530 · KEV · 375x730 Review: the grade rows for Kunal2023 v Kevit"}]
+PASS M9b: the held instruction bar paints no literal escape sequence  [{"txt":"✕ 🎬 #530 · KEV · 375x730 Review: the grade rows for Kunal2023 v FlatL"}]
 PASS M10: the Hide control is labelled with ONE character, not with the escape sequence that names it  [{"label":"✕","codePoints":1}]
 PASS M7: tapping Hide clears the instruction  [{"stillUp":false}]
 PASS M: no app error while holding and hiding the instruction  [{"other":[]}]
