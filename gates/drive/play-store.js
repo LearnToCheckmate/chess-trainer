@@ -77,7 +77,7 @@ function build(){if(built)return built;const dir=fs.mkdtempSync(path.join(os.tmp
   const r=cp.spawnSync('javac',['--release','8','-Xlint:-options','-nowarn','-d',path.join(dir,'out')].concat(files),{encoding:'utf8'});
   if(r.status!==0)throw new Error('Age.java and LauncherActivity.java do not compile:\n'+String(r.stderr).split('\n').filter(l=>!/^Picked up/.test(l)).slice(0,12).join('\n'));
   process.on('exit',()=>{try{fs.rmSync(dir,{recursive:true,force:true});}catch(e){}});return built=path.join(dir,'out');}
-function run(cases){const out=build(),args=cases.map(c=>Object.keys(c).filter(k=>c[k]!==null&&c[k]!==undefined&&c[k]!==0).map(k=>k+'='+(Array.isArray(c[k])?c[k][0]:c[k])).filter(s=>!/=undefined$/.test(s)).join(';'));
+function run(cases){const out=build(),args=cases.map(c=>Object.keys(c).filter(k=>c[k]!==null&&c[k]!==undefined).map(k=>k+'='+(Array.isArray(c[k])?c[k][0]:c[k])).filter(s=>!/=undefined$/.test(s)).join(';'));
   const r=cp.spawnSync('java',['-cp',out,'app.twa.Run'].concat(args),{encoding:'utf8'});if(r.status!==0)throw new Error('the run stopped: '+String(r.stderr).split('\n').filter(l=>!/^Picked up/.test(l)).slice(0,8).join(' | '));
   const got={};for(const l of r.stdout.split('\n').filter(x=>x.startsWith('ROW\t'))){const [,id,asked,bound,session,from,log,...m]=l.split('\t');const sent=[];for(let i=0;i<m.length;i+=2)sent.push({to:m[i],text:m[i+1]});got[id]={asked:asked?asked.split(','):[],bound:+bound,session:+session,from:from==='null'?null:from,log:+log,sent};}
   return got;}

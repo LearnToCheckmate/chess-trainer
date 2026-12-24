@@ -11,7 +11,7 @@ short-account	code	index.html	C._save    = async function(d){ const u=auth.curre
 short-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 short-ads	his	-	we do not sell your data	a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)
-short-ai	code	chess.jsx	const scanOn=devOn,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
+short-ai	code	chess.jsx	const scanOn=devOn,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 short-ai	code	functions/index.js	throw new HttpsError("permission-denied", OWNER_ONLY.scan);	our server refuses every other account's photo
 short-ai	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	Ask why is not open to players: the app shows it on the developer's account alone
 short-ai	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds that a player has neither, signed in or not
@@ -107,7 +107,7 @@ only-kept	code	chess.jsx	const KEPT_KEY='ct_keptgame'	kept on the device
 only-reviews	code	chess.jsx	for(;;){try{localStorage.setItem('ct_evalcache',JSON.stringify(all));return;}	kept on the device
 only-reviews	code	chess.jsx	const ACCT_WAIT_K='ct_acctwait';	and what a review found while the app still asks whose account the game is from (RV65)
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
-only-askwhy	code	chess.jsx	const scanOn=devOn,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
+only-askwhy	code	chess.jsx	const scanOn=devOn,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 only-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet
 only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
@@ -173,7 +173,7 @@ near-why	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==
 near-where	code	firestore.rules	match /nearby/{uid} {\n      allow read: if signedIn();	every signed-in player may read it
 near-where	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==',geo));	the app asks for its own area only
 near-long	code	index.html	C._nearbyLeave=async function(){	Stop
-near-long	code	chess.jsx	try{if(C&&C.nearbyLeave&&cloudUser)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}	signing out; with no connection nothing is removed, so the sentence says so
+near-long	code	chess.jsx	try{if(C&&C.nearbyLeave&&cloudSeen)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}	signing out; with no connection nothing is removed, so the sentence says so
 near-long	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	deleting the account
 near-long	code	chess.jsx	const cutoff=Date.now()-14*24*3600*1000;	14 days
 near-remove	code	chess.jsx	onClick={nearbyLeave}	the Stop button
@@ -193,7 +193,7 @@ call-long	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signa
 call-remove	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
 call-remove	code	chess.jsx	<span>Let opponents video call me</span>	the switch
 call-remove	code	chess.jsx	declined:'noring'	declined without ringing
-ai-owner	code	chess.jsx	const scanOn=devOn,askOn=devOn||ASK_LIVE;	the app draws both for the account with the developer's mark and for no other
+ai-owner	code	chess.jsx	const scanOn=devOn,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the app draws both for the account with the developer's mark and for no other
 ai-owner	code	chess.jsx	const devOn=cloudDev||harnessDev;	the mark: the account's own document says dev, which only the Firebase console can write
 ai-owner	code	firestore.rules	allow create: if signedIn() && me() == uid && !('dev' in request.resource.data);	no player can give it to themself
 ai-owner	code	chess.jsx	{scanOn&&(<div style={_setSd?_sdAt(1,(_sdR+1)+' / span 2'	the two scan buttons of New game
@@ -211,7 +211,7 @@ ai-before	page	https://docs.cloud.google.com/logging/docs/buckets	log entries in
 ai-before	page	https://ai.google.dev/gemini-api/docs/usage-policies	Google keeps prompts, context and output for 55 days to find misuse	read through the search tool on 23 Dec 2026
 ai-before	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4a	nothing but the developer's account is sent on now
 ask-shut	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players
-ask-shut	code	chess.jsx	const scanOn=devOn,askOn=devOn||ASK_LIVE;	the account with the developer's mark has it
+ask-shut	code	chess.jsx	const scanOn=devOn,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	the account with the developer's mark has it
 ask-shut	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7m	holds that a signed-in player has neither the button nor the switch today
 ask-who	code	functions/askwhy.js	const ASK_URL = "https://api.anthropic.com/v1/messages";	our server asks Anthropic
 ask-who	code	functions/askwhy.js	const ASK_MODEL = "claude-haiku-5-5";	and the model is Claude
@@ -298,6 +298,13 @@ cho-perm	code	chess.jsx	navigator.geolocation.getCurrentPosition(async(pos)=>{	t
 cho-perm	code	chess.jsx	navigator.mediaDevices.getUserMedia({video:{facingMode:'user'	camera and microphone: in a call
 cho-rights	his	-	he answers such letters	the law gives these rights; the page only says how to use them
 kids	his	-	the minimum age, and that he removes a child's account	his answer 302 A of 23 Dec 2026: the youngest age is 13
+kids-store	code	android/app/src/main/java/app/twa/Age.java	if (!rules.features().contains(ApplicableAgeFeature.MANDATORY_SHARING)) {	WB13: the Android app asks Google Play first if such a law holds, and nothing more where none does
+kids-store	code	ios/App/App/ShellPlugin.swift	rules.contains(.declaredAgeRangeRequired)	WB13: the iPhone app asks Apple the same first
+kids-use	code	chess.jsx	const AGE_SHUT=['under13','wait','no','hidden','unknown'];	WB13: the words that close the account: under 13, a parent's yes that is missing or refused, an age not shared, an age not known
+kids-use	code	chess.jsx	const cloudUser=ageShut?null:cloudSeen;	with one of them nobody is signed in, and online games, chat, calls and tournaments all need somebody signed in
+kids-use	code	chess.jsx	const scanOn=devOn,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;	under 18 Ask why is not there
+kids-kept	gate	gates/regress/572-the-store-apps-read-the-age-the-store-sends.js	TC-WB13d	holds that the age group is in no storage, no request and no log
+kids-kept	page	https://developer.android.com/google/play/age-signals/overview	No data is collected by the Play Age Signals client library.	read 24 Dec 2026
 changes	text	-	-	the check holds it: the date on the page is never older than the last change of its words
 cred-engine	code	stockfish-18-lite-single.js	 * License: GPLv3	the engine file's own header
 cred-engine	code	stockfish-18-lite-single.js	 * https://github.com/nmrugg/stockfish.js	and where it comes from
