@@ -1193,7 +1193,7 @@ const syncForm=(k,t)=>{if(t==null||t==='')return t;
   else if(k==='ct_acctmine'){if(!rec)return null;r=Object.fromEntries(syncList(k,o).map(id=>[id,false]));}
   else if(k==='ct_mymistakes'){if(!list)return null;r=mistakesTidy(o);}
   else if(k==='ct_mybrilliancies'){if(!list)return null;r=brilTidy(o);}
-  else if(k==='ct_followbril'){if(!list)return null;r=o.filter(x=>x&&x.fen&&x.uci);}
+  else if(k==='ct_followbril'){if(!list)return null;r=followBrilTidy(o.filter(x=>x&&x.fen&&x.uci));}   /* BR15's tidying too: done on the screen only, what a pull brought counted as a change made here (gate 498, TC-AC12d) */
   else if(k==='ct_tacsolved'){if(!list)return null;r=tacTicks(o);}
   else if(k==='ct_coachgames'){if(!list)return null;r=o.filter(x=>x&&x.id&&typeof x.pgn==='string');}
   else if(k==='ct_pasted'){if(!list)return null;r=o.filter(x=>x&&x.src==='pg'&&x.id&&typeof x.pgn==='string').map(({rv,...x})=>x);}   /* AC16: without the reviews that travel with the rows: they have a store of their own here (pasteForSync) */
