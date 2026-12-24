@@ -2711,6 +2711,7 @@ As a player moving between screens, the back and menu buttons are always in the 
 - Section labels (Play setup, Puzzles, a lesson's MOVES) share one style. (TC-R215p)
 - The tabs, the drill's card counter and the unlock code box are 44pt targets. (TC-R215q)
 - The main buttons (Start review, Back to games, Start game) are 44 high with radius 12. (TC-R215r)
+- Online puzzles with none up (no connection, or still loading) keeps the board's place as an empty outline, also held sideways, on an iPad and on a computer: the way back, the title and what went wrong stand beside it. (TC-R562a, TC-R562b, TC-R562e)
 
 ### US-R155 Review, the drill and Home stay fast with his data on a slow phone
 *Added #550, run-answers build__1794388896663-hold-landing (THE SPEED CHECK, SPD-01..03: three regressions of this batch, fixed before landing).*

@@ -20,11 +20,14 @@
 //  TC-R562c offline, 'New daily' is on screen and live (the retry), and online the puzzle loads (the board is drawn) - zero app errors.
 //  TC-R562d [batch 18, B1] offline, Hint, Show move and Reset are off for the keyboard and a screen reader too: none of them takes the focus, so Enter does
 //           nothing. A finger never reached them (the row lets a tap through), but Enter on Show move threw "reading 'brill'" of no puzzle.
+//  TC-R562e [batch 18, B7; seen on the gallery's sideways recording, 24 Dec 2026] held sideways, and on an iPad or a computer, the outline stood alone in the middle of the screen and the way
+//           back, the title and the message were under the fold; the board then landed at the left. The outline is the online board's box there too, its column beside it, and nothing scrolls.
+//           CT_G312_GEOS=<kunal761,se,w761h375,w1180h820> narrows a run (a part, never the suite).
 // ON THE REAL TREE: 15 pass, 0 fail on trial 97552a00577f (chess.jsx 5070760889cb, commit 550b78d1), 2 Dec 2026 about 12:05am ET.
 // CONTROL-RECORD: 550b78d1 2026-12-01 total=15 red=6 scope=trial:1c113f87e745 how=#554 seat B4 AUD-L20: THE TREE BEFORE (758d9f1f's chess.jsx, ca57802115b7) - TC-R562a red at kunal761 and 320x568 (no square box under the message; the board lands at 234), TC-R562b red (empty bands 514.5 and 329.5 under the message) and TC-R562c's New daily line red (no bottom row offline); the online PRECONDITIONs and the error lines green on both. The estimate was 45 minutes and the lead allowed 60-90 for option (a); the build took about 35 (11:55pm to 12:27am ET)
 const L=require('../lib');
 const DAILY={game:{pgn:'1. e4 e5 2. Nf3 Nc6 3. Bb5'},puzzle:{id:'ctgate312',initialPly:5,solution:['a7a6','b5a4'],rating:1500,themes:['mix']}};
-const MSG=/Couldn.t reach Lichess|You are offline/;
+const MSG=/Couldn.t reach Lichess|You are offline/;const r1=(v)=>Math.round(v*10)/10;
 async function openOnline(b){await b.tile('Puzzles');await b.settle(1000);const ob=b.page.locator('button',{hasText:/^🌐 Online puzzles/}).last();await ob.scrollIntoViewIfNeeded();await ob.click();await b.settle(2600);}
 const read=(b,src)=>b.page.evaluate((src)=>{const re=new RegExp(src);const R=e=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1),b:+q.bottom.toFixed(1)};};
   const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>0&&q.height>0))return false;for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x);if(s.visibility==='hidden'||s.display==='none'||+s.opacity===0)return false;}return true;};
@@ -41,8 +44,21 @@ const read=(b,src)=>b.page.evaluate((src)=>{const re=new RegExp(src);const R=e=>
   const nd=[...document.querySelectorAll('button')].find(x=>/^New daily/.test((x.innerText||'').trim())&&vis(x));let ndLive=false;if(nd){/* below the fold at 320x568, as on the online screen: brought on screen by #root, the app's own scroller (CLAUDE.md: below the fold is not unreachable) */const RT=document.getElementById('root');let q=nd.getBoundingClientRect();if(q.bottom>tabTop&&RT){RT.scrollTop+=q.bottom-tabTop+8;q=nd.getBoundingClientRect();}
     const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);ndLive=!!h&&(h===nd||nd.contains(h))&&q.bottom<=tabTop;if(RT)RT.scrollTop=0;}
   return {board:grids.length?R(grids[0]):null,msg,slot:sq.length?sq[0]:null,gap:+gap.toFixed(1),at,tabTop,ndLive};},src);
-L.run(async()=>{
-  for(const gk of ['kunal761','se']){
+// sideways: the outline (the largest square box), the board, and the column's way back, title and message - each found by what it is, and whether it is on the screen
+const SIDE=(src)=>{const re=new RegExp(src),R=e=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1)};};const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>0&&q.height>0))return false;for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x);if(s.visibility==='hidden'||s.display==='none'||+s.opacity===0)return false;}return true;};
+  const big=(a)=>a.sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0]||null,D=[...document.querySelectorAll('div')].filter(vis);const grid=big(D.filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&d.getBoundingClientRect().width>=120)),sq=big(D.filter(d=>{const q=d.getBoundingClientRect();return q.width>=120&&Math.abs(q.width-q.height)<1;}));
+  const leaf=(f)=>{const e=D.concat([...document.querySelectorAll('span')].filter(vis)).find(d=>d.children.length===0&&f.test((d.textContent||'').trim()));return e?R(e):null;};const back=[...document.querySelectorAll('button')].find(e=>/^Back/.test(e.getAttribute('aria-label')||'')&&vis(e)),root=document.getElementById('root');
+  return {board:grid?R(grid):null,slot:sq?R(sq):null,back:back?R(back):null,title:leaf(/^Online puzzles$/),msg:leaf(re),over:root.scrollHeight-root.clientHeight,vw:innerWidth,vh:innerHeight};};
+const GEOS=(process.env.CT_G312_GEOS||'kunal761,se,w761h375,w1180h820').split(',');
+L.run(async()=>{if(GEOS.length<4)L.note('CT_G312_GEOS: '+GEOS.join(',')+' - a part, never the suite');
+  for(const gk of ['w761h375','w1180h820'].filter(k=>GEOS.includes(k))){const got={};
+    for(const k of ['on','off']){const b=await L.launch(L.geoOpts({geo:gk,name:'g312-'+k+'-'+gk}));if(k==='on')await b.ctx.route(/lichess\.org\/api\/puzzle\/daily/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(DAILY)}));
+      await b.open();try{await openOnline(b);}catch(e){L.note(gk+' '+k+': '+String(e).slice(0,120));}got[k]=await b.page.evaluate(SIDE,MSG.source);got[k].errs=b.errs.slice(0,3);await b.close();}
+    const B=got.on.board,o=got.off,S=o.slot,on=(q)=>!!q&&q.l>=-0.5&&q.t>=-0.5&&q.r<=o.vw+0.5&&q.b<=o.vh+0.5;
+    L.say(!!B&&!o.board&&!!o.msg,'TC-R562e '+gk+' PRECONDITION online the daily\'s board is drawn ('+(B?r1(B.r-B.l)+' at '+B.l+','+B.t:'none')+'), offline there is no board and the message is there',{on:B,off:o});
+    L.say(!!B&&!!S&&['l','t','r','b'].every(k=>Math.abs(S[k]-B[k])<=1),'TC-R562e '+gk+' offline the outline is the online board\'s box ('+(S?r1(S.r-S.l)+' at '+S.l+','+S.t:'none')+')',{slot:S,board:B});
+    L.say(on(o.back)&&on(o.title)&&on(o.msg)&&!!S&&[o.back,o.title,o.msg].every(q=>q.l>=S.r-1)&&o.over<=1&&!o.errs.length&&!got.on.errs.length,'TC-R562e '+gk+' the way back, the title and the message stand beside it, on the screen, and nothing scrolls ('+o.over+')',{back:o.back,title:o.title,msg:o.msg,over:o.over,errs:o.errs.concat(got.on.errs)});}
+  for(const gk of ['kunal761','se'].filter(k=>GEOS.includes(k))){
     const on=await L.launch(L.geoOpts({geo:gk,name:'g312-on-'+gk}));await on.ctx.route(/lichess\.org\/api\/puzzle\/daily/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(DAILY)}));
     await on.open();let okOn=true;try{await openOnline(on);}catch(e){okOn=false;L.note(gk+' online: '+String(e).slice(0,120));}
     const mOn=await read(on,MSG.source);

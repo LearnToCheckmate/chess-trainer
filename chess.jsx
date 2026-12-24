@@ -7843,9 +7843,9 @@ const REV_FIRST=[['turn','See where your games turned, move by move.'],['review'
 function RevFirst({vw,vh}){const ref=useRef(null);const [room,setRoom]=useState(0);
   useLayoutEffect(()=>{const el=ref.current,col=el&&el.parentElement;if(!col)return;
     const fit=()=>{const root=document.getElementById('root'),bar=document.querySelector('[data-ct="tabbar"]'),r=bar&&!bar.dataset.side?bar.getBoundingClientRect():null;
-      setRoom(Math.max(0,Math.floor(((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-(padPage()?14:10) /* LY38: on an upright iPad the 8 under the column and the bar's 62 are taller than 10 allows for, and the page scrolled by 3 */)/(el.currentCSSZoom||1) /* LY38: on an upright iPad the page is drawn larger */)));};
+      setRoom(Math.max(0,Math.floor(((r&&r.height>0?r.top:window.innerHeight)-(el.getBoundingClientRect().top+(root?root.scrollTop:0))-14 /* the 8 under the column and the 62 kept for the tab bar are 14 more than the 56 the bar is tall: with 10 the page scrolled by 4 on his phone, and by 3 on an upright iPad (LY38) */)/(el.currentCSSZoom||1) /* LY38: on an upright iPad the page is drawn larger */)));};
     fit();window.addEventListener('pgfit',fit);let ro=null;try{ro=new ResizeObserver(fit);ro.observe(col);}catch(e){}return()=>{window.removeEventListener('pgfit',fit);if(ro)ro.disconnect();};},[vw,vh]);
-  const s=Math.max(32,Math.min(64,Math.floor(room/6))),px=Math.round(s*.5);   /* the icon's square, and the icon in it */
+  const s=Math.max(32,Math.min(72,Math.max(Math.floor(room/6),Math.ceil((room-4)/3)-58))),px=Math.round(s*.5);   /* the icon's square, and the icon in it: tall enough that no more than his 60 stands empty between two rows on his phone (64 stood there) */
   const ic={turn:<svg viewBox="0 0 24 24" width={px} height={px} aria-hidden="true" style={{display:'block'}}><path d="M3 9.5 8 7.5 12 11 15.5 17 21 15.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg>,
     review:<_CIcon name="analyze" size={px}/>,fetch:<svg viewBox="0 0 20 20" width={px} height={px} aria-hidden="true" style={{display:'block'}} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>};
   return(<div ref={ref} data-ct="rev-first" data-pgfill="1" style={{minHeight:room,boxSizing:'border-box',display:'flex',flexDirection:'column',padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)'}}>
@@ -17989,7 +17989,7 @@ function AppMain(){
   const fkOf=(s)=>!s?'other':(s.indexOf('e4')===0?'e4':(s.indexOf('d4')===0?'d4':'other'));
 
   const showBoard=mode==='play'||(mode==='puzzle'&&(pzView==='browse'||(pzView==='online'&&!!(curPuz&&curPuz.ext))))||(mode==='learn'&&openIdx!==null)||inReview;
-  const railed=wide&&showBoard;   // only use the board+rails layout when a board is actually shown
+  const railed=wide&&(showBoard||(mode==='puzzle'&&pzView==='online'&&!mistakeMode));   // only use the board+rails layout when a board is actually shown - or, in Online puzzles with none up, the outline where it lands (AUD-L20): it stood alone in the middle of a sideways screen, with the header, the way back and the words under the fold, and the board then landed at the left
   diagRef.current={build:BUILD_INFO,mode,screen:homeScreen?'home':(playSetup?'play-setup':mode),openIdx,opp:opponent,phase:learnPhase,vw,vh:vp.h,dpr:(typeof window!=='undefined'?window.devicePixelRatio:1),wide,railed,boardPx,SQ};
   const [homeFit,setHomeFit]=useState({k:'',z:1,compact:false,done:false});   // #550 DSK-01/02: Home fitted to the window height
   const homeScrRef=useRef(null);
