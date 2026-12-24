@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 74d4c718..66e8674a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8662,7 +8662,7 @@ function PadGrow({vw,vh,safeT,safeB}){
+       if(!r.over&&!list)z=Math.min(z,r.room/r.h*0.99);
+       else{const fo=e.querySelector('[data-pgfold]');if(fo){const need=fo.getBoundingClientRect().bottom-e.getBoundingClientRect().top;if(need>0&&need<=r.room)z=Math.min(z,r.room/need*0.99);}}   /* a page that scrolls keeps in its first view the part that names itself (a review's table of grades) */
+       z=Math.floor(z*1000)/1000;
+-      const tall=()=>e.offsetHeight+(/auto|scroll/.test(getComputedStyle(e).overflowY)?Math.max(0,e.scrollHeight-e.clientHeight):0);   /* a sheet with a tallest height of its own never reads taller than that: what it hides counts too (a lesson's More on the largest iPad scrolled 44 points it had no need to) */
++      const tall=()=>e.offsetHeight;   /* a sheet with a tallest height of its own never reads taller than that: what it hides counts too (a lesson's More on the largest iPad scrolled 44 points it had no need to) */
+       for(let i=0;i<4&&z>1.02;i++){put(e,z,cap(z));const t=tall()*z;if(r.over||list||t<=r.room+0.5)break;z=Math.floor(z*Math.min(0.99,r.room/t)*1000)/1000;off(e);}   /* a line that wraps at the new size makes it a line taller: once more, a little smaller */
+       if(!(z>1.02))off(e);keep(e,z>1.02?z:1);};
+     const boxes=()=>{const a=[...root.querySelectorAll('[data-pg]')];for(const v of root.querySelectorAll('[style*="inset: 0px"]')){if(v.style.position!=='fixed')continue;for(const c of v.children){const w=c.style.maxWidth;if(/^\d+(\.\d+)?px$/.test(w)&&parseFloat(w)>=300&&parseFloat(w)<=480)a.push(c);}}return a;};

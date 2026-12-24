@@ -1,9 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
-index 417ed89a..440be062 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10004,8 +10004,8 @@ function MvBubble({ct,txtCt,label,head,solo,small,ink,onClose,closeLabel,side,sq
-       {more&&<div data-ct={ct+'-fade'} aria-hidden="true" style={{position:'absolute',left:0,right:row?10:40,bottom:0,height:20,background:'linear-gradient(rgba(245,243,238,0),'+MVB_BG+')',pointerEvents:'none'}}/>}
+@@ -10070,6 +10070,6 @@
      </div>
      {foot&&room>=MVB_FOOT&&<div style={{flex:'0 0 auto',padding:'6px 8px 2px 0'}}>{foot}</div>}
 -    {!side&&fit.tx!=null&&<div data-ct={ct+'-tail'} aria-hidden="true" style={{position:'absolute',bottom:-T,left:fit.tx-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',borderTop:T+'px solid '+MVB_BG}}/>}
@@ -12,4 +10,3 @@ index 417ed89a..440be062 100644
 +    {side&&fit.ty!=null&&<div data-ct={ct+'-tail'} data-side="left" aria-hidden="true" style={{position:'absolute',left:-T,top:10,width:0,height:0,borderTop:T+'px solid transparent',borderBottom:T+'px solid transparent',borderRight:T+'px solid '+MVB_BG}}/>}
    </div>);
  }
- /* batch 18 RV77: A GRADE'S LINE IN THE WHITE BUBBLE, over what is on the page, so nothing on it moves. m: ks the grades it explains, r what was tapped, x where the tail points, l and w the column it may

@@ -52,6 +52,12 @@
    "patch": "breaks/589-words-under-the-held-button.diff",
    "why": "on a card too tall for the phone the held button stands 14 points higher, as before, and a strip of the words shows under it",
    "mustFailIn": ["on the smallest phone"]
+  },
+  {
+   "name": "a-line-cut-in-half",
+   "patch": "breaks/589-a-line-cut-in-half.diff",
+   "why": "the plan's box takes 26 parts in 100 of the screen's height, as before, and at 320x568 its last line is cut in half",
+   "mustFailIn": ["on the smallest phone"]
   }
  ],
  "timeoutSec": 1800
