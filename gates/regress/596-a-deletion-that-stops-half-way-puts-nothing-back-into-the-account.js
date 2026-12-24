@@ -42,6 +42,9 @@
 // the sign-in account is gone. What that phone has seen it never makes again (AC15, gate 530); whether the service takes a write from it at all in that hour was not tried. To see it:
 // sign in on two phones, delete the account on one, then solve a puzzle on the other within the hour and look in the Firebase console whether users/<his id> exists again.
 // The hint switch is reached by taps the page is given as clicks (no pointer); nothing here measures a layout.
+// CONTROL-RECORD: c3d16e0d 2026-12-24 total=10 red=5 scope=env:CT_G596_ONLY=node,CT_INDEX=index.html@96b3adcc how=#557 AC19 (batch 18, B2), THE PAGE BEFORE THIS JOB (index.html md5 d04ea7cf0f27), in node: the deletion goes on without Google's window whatever the age of the sign-in (b, c), and after a stop at the last step the next save makes the account's document again (e, f, g); this tree's page (c2b0c8487c43) 10 of 10
+// CONTROL-RECORD: c3d16e0d 2026-12-24 total=10 red=3 scope=env:CT_G596_ONLY=node,CT_INDEX=index.html+596-the-hold-ends-with-every-answer.diff how=#557 AC19 (batch 18, B2), the break the-hold-ends-with-every-answer (index.html md5 0ae37230d39d), in node: the page lets go of its hold on every failed answer, so e, f and g are red; this tree's page 10 of 10
+// CONTROL-RECORD: c3d16e0d 2026-12-24 total=10 red=2 scope=env:CT_G596_ONLY=node,CT_INDEX=index.html+596-the-deletion-goes-on-unconfirmed.diff how=#557 AC19 (batch 18, B2), the break the-deletion-goes-on-unconfirmed (index.html md5 d4f48f99732c), in node: documents are removed though Google confirmed nothing, so b and c are red; this tree's page 10 of 10
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G596_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html'),PAGE=fs.readFileSync(IDX,'utf8');

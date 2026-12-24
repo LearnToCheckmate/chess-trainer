@@ -4094,6 +4094,16 @@ As a player with two phones, I review a game on one of them and find its real co
 - A game I reviewed on both phones keeps, on each, the review made there, as before. (TC-AC21a, TC-AC21j)
 - Counts made for the other player's moves are not taken for mine. (TC-AC21b)
 - When I move to the app's new address the same holds, and a game I pasted or played here brings its review's counts along. (TC-AC21d, TC-AC21e)
+### US-R415 On a shared phone I start with my own settings and my own free looks
+*Added in batch 18 (#557, builder seat B2), jobs/on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23 (AC20), from the batch's final read (findings ACCOUNT3-2 and ACCOUNT3-7, claude/agents/handover-557/account3.md). The last player's sound, pieces, evaluation bar, graph, board depth and Coach look went into my account when I signed in on his phone, and from there to my own phone; and my account was charged with his three free looks at the Coach.*
+As a player who signs in on a phone somebody else has signed out of, I get what is mine and nothing of his.
+- Nothing he had set goes into my account, and nothing of it comes to my own phone. (TC-AC20d, TC-AC20f, TC-AC20g, TC-AC20h, TC-AC20j)
+- On his phone I see my own settings as my account has them. In a new account of mine there are none yet, and the phone keeps the look it had until I change it. (TC-AC20e, TC-AC20g, TC-AC20h)
+- What I then set myself goes into my account, also when it is the same as he had. (TC-AC20i)
+- I have my own three free looks at the Coach. Signed out again, the phone hands nobody three more. (TC-AC20k, TC-AC20l)
+- While nobody is signed in the phone looks and sounds as before; when he signs in again his settings are back, his hint choices too. (TC-AC20c, TC-AC20m, TC-AC20o)
+- What I chose and used before I made my account goes into it, as before. (TC-AC20n)
+- What a cleared phone keeps is one list, and each thing in it is either the phone's own or a player's. (TC-AC20a)
 
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
