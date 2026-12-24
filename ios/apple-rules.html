@@ -39,7 +39,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <body>
 <div class="wrap">
 <h1>Apple's rules, and where the app stands</h1>
-<p class="lead">The App Review Guidelines, as Apple had them on 16 October 2026. Only the ones that matter for this app. Read in full on 23 December 2026, with build #557 of the app.</p>
+<p class="lead">The App Review Guidelines, as Apple had them on 16 October 2026. Only the ones that matter for this app. Read on Apple's own page on 23 December 2026 and held against build #557 of the app.</p>
 
 <div class="sum">
 <b>Missing</b><span>5. They have to be done before the app is sent in.</span>
@@ -53,10 +53,10 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>The app has a chat in online games and none of the first three. Claude builds them.</p></section>
 <section class="rule no"><h3><b>4.8</b> Another sign in beside Google's</h3>
 <p class="small">Apple asks: Where Google's sign in is offered, one more has to stand beside it that takes only name and email and lets people hide the email.</p>
-<p>Sign in with Apple does that. It is built and switched off until your account at Apple exists.</p></section>
+<p>Sign in with Apple does that. It is not built yet. Once built it stays switched off until your account at Apple exists.</p></section>
 <section class="rule no"><h3><b>5.1.2 (i)</b> Ask before something goes to somebody else's AI</h3>
 <p class="small">Apple asks: Say clearly what goes to whom, and get a yes first.</p>
-<p>A photo of a board, and a question in Ask why, go to Google's Gemini. The privacy page says so. The app itself does not ask. Claude builds one question, the first time only.</p></section>
+<p>Today a photo of a board, and a question in Ask why, go to Google's Gemini, and the app does not ask first. Your answers: a photo leaves the phone from your own account only, and Ask why stays hidden until it runs on Claude for players of 18 and over. Claude builds both. Until they are in, this rule is not met.</p></section>
 <section class="rule no"><h3><b>2.1</b> Everything finished</h3>
 <p class="small">Apple asks: No gaps, no words that only hold a place.</p>
 <p>The legal pages still have gaps in [brackets], and the menu calls them drafts. They close with your seller name and your email.</p></section>
@@ -79,13 +79,13 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>Your own tools (the gallery, the readouts, the switches for new features) show for your account only. The note has to say so.</p></section>
 <section class="rule"><h3><b>2.3.6</b> The questions about age</h3>
 <p class="small">Apple asks: Answer them honestly.</p>
-<p>The answers stand in the folder store once they are written. Chat and video calls count.</p></section>
+<p>Your answer: the app is for people of 13 and over. The answers stand in the folder store once they are written. Chat and video calls count.</p></section>
 <section class="rule"><h3><b>2.3.3, 2.3.9</b> The pictures</h3>
 <p class="small">Apple asks: They show the app in use, with made up names, never a real person's.</p>
 <p>They are made by script with example games. You pick the look.</p></section>
 <section class="rule"><h3><b>5.1.4</b> Children</h3>
 <p class="small">Apple asks: A privacy page that also covers them.</p>
-<p>The page needs the youngest age you allow.</p></section>
+<p>Your answer: nobody under 13. The privacy page has to say so.</p></section>
 <section class="rule"><h3><b>5.2.2</b> Chess.com, Lichess, YouTube</h3>
 <p class="small">Apple asks: You have to be allowed to use what comes from them, and to show it if Apple asks.</p>
 <p>The app reads a player's own games from the first two, puzzles from Lichess, and leads to videos on YouTube. Read their terms once before you send the app in.</p></section>

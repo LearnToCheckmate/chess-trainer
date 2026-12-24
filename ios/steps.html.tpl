@@ -38,7 +38,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 
 <div class="sum">
 <b>Cost</b><span>99 US dollars a year, from step 5 on. The four steps before it are free.</span>
-<b>Time</b><span>You work about five hours. Apple looks at most apps within two days. How long the check of a new account takes, Apple does not say.</span>
+<b>Time</b><span>You work about five hours. The company's D-U-N-S number can take a week if it has none yet. How long Apple checks a company, Apple does not say. Apple looks at most apps within two days.</span>
 <b>Now</b><span>You can do step 2 today. The others wait for the name.</span>
 </div>
 
@@ -46,6 +46,9 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <ul>
 <li>The app's name, the seller and a support email: the same as for Google Play.</li>
 <li>Your Apple Account, with your real first and last name in it and signing in with two factors switched on.</li>
+<li>The company's D-U-N-S number, a number for companies. Dun &amp; Bradstreet gives it for free. Allow 5 working days for it, and 2 more until Apple has it.</li>
+<li>A website of the company that everybody can open, and your email address at that same web address.</li>
+<li>The right to sign contracts for the company. If you are not its owner, Apple asks for someone who confirms it.</li>
 <li>A credit or debit card.</li>
 <li>Your iPhone. You do not need a Mac.</li>
 </ul>
@@ -56,7 +59,8 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <div class="chips"><span>You</span><span class="cost">Free</span><span>10 minutes</span></div>
 <ul>
 <li>The name, 30 letters at most. Now: {{name}}.</li>
-<li>The seller. Apple shows your own legal name, or the legal name of your company. No other name is taken.</li>
+<li>The word under the icon. Your pick: the whole name, once the name is final. A phone may cut a long word. Now: {{shortName}}.</li>
+<li>The seller. Apple shows the legal name of the company. No other name is taken.</li>
 <li>The support email. Everyone can see it. Now: <span class="ph">{{email|not filled in}}</span></li>
 <li>The package name, such as com.yourname.chess. Apple calls it bundle ID. For Apple it has no underscore ( _ ) in it. It can never change once the app is uploaded. Now: <span class="ph">{{package|not filled in}}</span></li>
 <li>Send them to Claude. They stand in one file, and every page and both apps take them from there.</li>
@@ -91,15 +95,17 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <li>That number is no secret. Every copy of the app carries it.</li>
 </ul></section>
 
-<section class="step"><h3><i>5</i>Open your account at Apple</h3>
-<div class="chips"><span>You</span><span class="cost">99 US dollars a year</span><span>30 minutes, then Apple checks you</span></div>
+<section class="step"><h3><i>5</i>Open the company's account at Apple</h3>
+<div class="chips"><span>You</span><span class="cost">99 US dollars a year</span><span>30 minutes, then Apple checks the company</span></div>
 <ul>
 <li>Do this when the four steps before it are done. The year starts when you pay.</li>
 <li>Go to developer.apple.com/programs/enroll and tap <b>Start your enrollment</b>.</li>
-<li>Choose yourself or your company. A nickname or a company name in place of your own name causes a delay.</li>
-<li>Yourself: people see your legal name as the seller. Apple takes no post office box as your address.</li>
-<li>Company: people see its legal name. It needs a D-U-N-S number, which is free and takes up to a week, and a website and an email address of its own.</li>
-<li>Pay. If no mail has come after 24 hours, write to Apple.</li>
+<li>Choose the company. Your answer: a company sells the app.</li>
+<li>In your Apple Account your own legal first and last name stand. A nickname or the company's name there causes a delay.</li>
+<li>Give the company's legal name and its D-U-N-S number. People see that legal name as the seller. Apple takes no trade name.</li>
+<li>Give the company's website and your email address there.</li>
+<li>Apple checks the company and writes to you. It may ask for papers of the company.</li>
+<li>Then agree to Apple's terms and pay. If no mail has come 24 hours after paying, write to Apple.</li>
 </ul></section>
 
 <section class="step"><h3><i>6</i>Make the app's place at Apple</h3>
@@ -142,7 +148,9 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <ul>
 <li>Copy the texts, the pictures and the answers to Apple's questions from the folder <b>store</b>.</li>
 <li>Under App Review Information give Apple a way to see every part: a test account, or how to do without one.</li>
-<li>Apple asks if you are a trader, someone who does this as a business. If you are, people in the European Union see your address, phone number and email. Apple does not decide that for you.</li>
+<li>Countries: United States only at first. Your answer.</li>
+<li>Apple still asks once if you are a trader, someone who does this as a business. Apple does not decide that for you. Its page says: who sells only outside the European Union does not act as a trader on the App Store.</li>
+<li>A trader's address, phone number and email are shown in the European Union. Not needed until a country there is added.</li>
 </ul></section>
 
 <section class="step"><h3><i>10</i>Send it in</h3>
@@ -172,9 +180,10 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 </ul>
 
 <h2>Where this comes from</h2>
-<p class="small">Read in full on 23 December 2026, but for the last line: Google's page could not be opened from here, so its words were read through a web search. Look at the prices again before you pay.</p>
+<p class="small">Read on 23 and 24 December 2026. Apple's pages were opened and read here. GitHub's page was read in its own source text on github.com. The last line, Google's page, could not be opened from here, so its words were read through a web search. Look at the prices again before you pay.</p>
 <ul class="src small">
 <li><a href="https://developer.apple.com/programs/enroll/">The account, the 99 dollars, whose name people see</a></li>
+<li><a href="https://developer.apple.com/help/account/membership/program-enrollment/">How Apple checks a company</a></li>
 <li><a href="https://developer.apple.com/support/D-U-N-S/">The D-U-N-S number</a></li>
 <li><a href="https://developer.apple.com/help/account/identifiers/register-an-app-id/">The bundle ID</a></li>
 <li><a href="https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/">The app's place at Apple</a></li>

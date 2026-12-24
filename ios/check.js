@@ -67,9 +67,11 @@ const target=(of('PBXNativeTarget')[0]||[])[1]||{},lists=(k)=>((O[k]||{}).buildC
 {const x=xml('ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme'),b=all(x,'BuildableReference'),t=Object.keys(O).find(k=>O[k]===target);say(!x.error&&b.length===3&&b.every(e=>e.at.BlueprintIdentifier===t&&e.at.BlueprintName===target.name&&e.at.ReferencedContainer==='container:App.xcodeproj'),'the build plan the workflow asks for ("App") is shared and names this app',x.error||JSON.stringify(b.map(e=>e.at)));}
 
 // 2. the name and the numbers
-const C=config('ios/App/App.xcconfig'),id=C.PRODUCT_BUNDLE_IDENTIFIER||'';
+const C=config('ios/App/App.xcconfig'),id=C.PRODUCT_BUNDLE_IDENTIFIER||'',K_NAME=()=>(json('ios/capacitor.config.json')||{}).appName;
 say(id===(S.package||STAND_IN)&&/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(id),'the bundle ID is the package name of app-settings.json, and one Apple takes (letters, digits, - and points; no _): '+id,id);
-say(C.APP_DISPLAY_NAME===S.name&&S.name.length<=30,'the name under the icon is the app\'s, 30 letters at most: "'+C.APP_DISPLAY_NAME+'"',C.APP_DISPLAY_NAME);
+// The word under the icon is the short name of app-settings.json, the same value the website's manifest and the Google Play project show there. His answer 304 B of 23 Dec 2026:
+// it is the whole name once the name is final, so the short name is then written equal to the name, in that one file. The 30 letters are Apple's length for an app's name (rule 2.3.7).
+say(C.APP_DISPLAY_NAME===S.shortName&&S.name.length<=30&&K_NAME()===S.name,'the word under the icon is the short name of app-settings.json, and the app\'s name has 30 letters at most: "'+C.APP_DISPLAY_NAME+'", "'+S.name+'"',JSON.stringify([C.APP_DISPLAY_NAME,S.shortName,S.name]));
 say(/^\d+(\.\d+){1,2}$/.test(C.MARKETING_VERSION||'')&&/^[1-9]\d*$/.test(C.CURRENT_PROJECT_VERSION||'')&&/\n#include\? "Version\.xcconfig"\s*$/.test(read('ios/App/App.xcconfig')),'the version people see is '+C.MARKETING_VERSION+'; the build number is the website\'s, from the file ios/build-web.js writes',JSON.stringify(C));
 
 // 3. Info.plist
