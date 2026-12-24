@@ -1,27 +1,27 @@
 diff --git a/chess.jsx b/chess.jsx
-index a86ac38..a1a248d 100644
+index cc5c47e..edf4ded 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1125,3 +1125,3 @@ function syncMetaSave(m,raw){let s;try{s=JSON.stringify(syncMetaPrune(m));}catch
+@@ -1127,3 +1127,3 @@ function syncMetaSave(m,raw){let s;try{s=JSON.stringify(syncMetaPrune(m));}catch
     account's, so the default the app then wrote counted as the same change and went up over the account's good copy. Its time goes with it: the account's copy is the newer one. */
 -function syncTimeDrop(ks){try{const m=syncMetaLoad();let ch=false;ks.forEach(k=>{if(m.t[k]!==undefined){delete m.t[k];ch=true;}});if(ch)syncMetaSave(m);}catch(e){}}
 +function syncTimeDrop(ks){return;try{const m=syncMetaLoad();let ch=false;ks.forEach(k=>{if(m.t[k]!==undefined){delete m.t[k];ch=true;}});if(ch)syncMetaSave(m);}catch(e){}}
  syncTimeDrop(STORE_SET_ASIDE);
-@@ -1138,2 +1138,3 @@ function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
+@@ -1141,2 +1141,3 @@ function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
    if(SYNC_SETS[k]){let a=null,b=null;try{a=JSON.parse(oldV||'null');}catch(e){}try{b=JSON.parse(newV||'null');}catch(e){}a=syncList(k,a);b=syncList(k,b);
 +    if(a.length>1&&!b.length&&(k==='ct_mymistakes'||k==='ct_mybrilliancies'))return;
      if(k==='ct_pasted')a=a.filter(x=>!pasteFull(b,x)||b.some(y=>pasteSyncId(y)===pasteSyncId(x)));   /* AC16: the oldest game that gave way to a newer one on a full list was not taken off by him: his other phone may have room for it */
-@@ -9722,3 +9723,3 @@ function AppMain(){
+@@ -10088,3 +10089,3 @@ function AppMain(){
        case 'ct_sound':setSoundOn(v!=='0');break;
 -      case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
 +      case 'ct_bot':if(v)setMyBot(v);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
-       case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
-@@ -9777,3 +9778,3 @@ function AppMain(){
+       case 'ct_firststeps':repaint();break;   // LS44: Home reads the store as it draws, for its card and for Next; the page itself is not open now (syncFrontRef)
+@@ -10144,3 +10145,3 @@ function AppMain(){
          if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const had=syncGet(k),localV=SYNC_LOOK.indexOf(k)>=0&&had!==cloudV&&leftHere(k,had,lm.t[k])?null:had;   /* AC17: this phone's value is what its store refused, where it refused one */   /* AC20: what the last player left here is no value of this one's: his account's own takes its place */
 -        if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
 +        if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&true/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
          /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
-@@ -12504,3 +12505,3 @@ function AppMain(){
+@@ -12889,3 +12890,3 @@ function AppMain(){
       the next pull: he set his own strength, tapped Start, and two seconds later the game was against Rosa. */
 -  useEffect(()=>{try{if(myBot||localStorage.getItem('ct_bot')!=null)localStorage.setItem('ct_bot',myBot||'');}catch{}},[myBot]);
 +  useEffect(()=>{try{if(myBot)localStorage.setItem('ct_bot',myBot);else localStorage.removeItem('ct_bot');}catch{}},[myBot]);

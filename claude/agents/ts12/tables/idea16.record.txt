@@ -1,0 +1,1423 @@
+IDEA 16, The opposition. 8/3k4/8/2K5/3P4/8/8/8 w - - 0 1. Goal: Make a queen.
+
+POSITION 1 after the start  8/3k4/8/2K5/3P4/8/8/8 w - - 0 1
+  Show me: Kd5
+  Kd5 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb4: Kb4 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kc6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d5: d5 lets it slip. Black plays Kc7 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 2 after Kd5 Kc7  8/2k5/8/3K4/3P4/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kb6
+  Kc5 keeps the win, the queen at most 7 more moves away; Black answers Kd7
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kc6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+
+POSITION 3 after Kd5 Kc7 Ke6 Kb6  8/8/1k2K3/8/3P4/8/8/8 w - - 0 1
+  Show me: d5
+  d5 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  Kd7 keeps the win, the queen at most 5 more moves away; Black answers Kb5
+  Kd6 keeps the win, the queen at most 5 more moves away; Black answers Kb5
+  Kd5 keeps the win, the queen at most 6 more moves away; Black answers Kb5
+  Ke7 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Kf7 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Kf6 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Kf5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+
+POSITION 4 after Kd5 Kc7 Ke5 Kc6  8/8/2k5/4K3/3P4/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd5 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED d5+: d5+ lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 5 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5  8/3K4/8/1k6/3P4/8/8/8 w - - 0 1
+  Show me: d5
+  d5 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kc4
+  Kd6 keeps the win, the queen at most 6 more moves away; Black answers Kc4
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kc6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kc4, and with best play it is a draw. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kc4, and with best play it is a draw. Try again.
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kc4, and with best play it is a draw. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kc4, and with best play it is a draw. Try again.
+
+POSITION 6 after Kd5 Kc7 Ke6 Kb6 Ke7 Kc6  8/4K3/2k5/8/3P4/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d5+: d5+ lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 7 after Kd5 Kc7 Ke6 Kb6 Kf7 Kc6  8/5K2/2k5/8/3P4/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kg8: Kg8 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED d5+: d5+ lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 8 after Kd5 Kc7 Ke6 Kb6 Kd6 Kb5  8/8/3K4/1k6/3P4/8/8/8 w - - 0 1
+  Show me: d5
+  d5 keeps the win, the queen at most 4 more moves away; Black answers Kc4
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kc4
+  Kd5 keeps the win, the queen at most 6 more moves away; Black answers Kb6
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kc4, and with best play it is a draw. Try again.
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kc4, and with best play it is a draw. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kc4, and with best play it is a draw. Try again.
+
+POSITION 9 after Kd5 Kc7 Ke6 Kb6 Kf6 Kc6  8/8/2k2K2/8/3P4/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kd7
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd5 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED d5+: d5+ lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 10 after Kd5 Kc7 Ke6 Kb6 Kd5 Kb5  8/8/8/1k1K4/3P4/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kc4
+  Kd6 keeps the win, the queen at most 6 more moves away; Black answers Kc4
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Ke4 keeps the win, the queen at most 8 more moves away; Black answers Kc6
+
+POSITION 11 after Kd5 Kc7 Ke6 Kb6 Kf5 Kc6  8/8/2k5/5K2/3P4/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kd7
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kg4: Kg4 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED d5+: d5+ lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 12 after Kd5 Kc7 Ke6 Kb6 d5 Kc5  8/8/4K3/2kP4/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Kc6
+  Ke5 keeps the win, the queen at most 5 more moves away; Black answers Kb6
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 13 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7  8/2k5/4K3/8/3P4/8/8/8 w - - 0 1
+  Show me: d5
+  d5 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  Ke7 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kd5: Kd5 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+
+POSITION 14 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4  8/8/3K4/8/2kP4/8/8/8 w - - 0 1
+  Show me: d5
+  d5 keeps the win, the queen at most 5 more moves away; Black answers Kd4
+  Ke5 keeps the win, the queen at most 6 more moves away; Black answers Kb5
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kc6: Kc6 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Ke6: Ke6 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+
+POSITION 15 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Ke6 Kc4  8/8/4K3/8/2kP4/8/8/8 w - - 0 1
+  Show me: d5
+  d5 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  Ke5 keeps the win, the queen at most 6 more moves away; Black answers Kb5
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kd6: Kd6 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+
+POSITION 16 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5  8/3K4/8/2kP4/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Kd5
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 17 after Kd5 Kc7 Ke6 Kb6 Kd6 Kb5 Kd5 Kb6  8/8/1k6/3K4/3P4/8/8/8 w - - 0 1
+  Show me: Kd6
+  Kd6 keeps the win, the queen at most 5 more moves away; Black answers Kb5
+  Ke6 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Ke4 keeps the win, the queen at most 8 more moves away; Black answers Kc6
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kc6 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 18 after Kd5 Kc7 Ke6 Kb6 Kd6 Kb5 d5 Kc4  8/8/3K4/3P4/2k5/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kd4
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  Ke5 keeps the win, the queen at most 5 more moves away; Black answers Kc5
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 19 after Kd5 Kc7 Ke6 Kb6 Kf6 Kc6 Ke5 Kd7  8/3k4/8/4K3/3P4/8/8/8 w - - 0 1
+  Show me: Kd5
+  Kd5 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Ke6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED d5: d5 lets it slip. Black plays Ke7 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 20 after Kd5 Kc7 Ke6 Kb6 Kd5 Kb5 Ke4 Kc6  8/8/2k5/8/3PK3/8/8/8 w - - 0 1
+  Show me: Ke5
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kd7
+  REFUSED d5+: d5+ lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd5 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kd3: Kd3 lets it slip. Black plays Kd5 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ke3: Ke3 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+  REFUSED Kf3: Kf3 lets it slip. Black plays Kd5, and with best play it is a draw. Try again.
+
+POSITION 21 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6  8/8/1k6/3PK3/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 4 more moves away; Black answers Kc6
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kb7
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  Kf6 keeps the win, the queen at most 5 more moves away; Black answers Kc5
+  Kf5 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+
+POSITION 22 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 d6 Kc6  8/8/2kPK3/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Kc7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc5
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 23 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8  3k4/8/4K3/3P4/8/8/8/8 w - - 0 1
+  Show me: Kd6
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kc8
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Ke7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED d6: d6 lets it slip. Black plays Ke8 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 24 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 Ke5 Kb5  8/8/8/1k2K3/3P4/8/8/8 w - - 0 1
+  Show me: d5
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kc4
+  d5 keeps the win, the queen at most 5 more moves away; Black answers Kc5
+  Kd6 keeps the win, the queen at most 6 more moves away; Black answers Kc4
+  Kd5 keeps the win, the queen at most 6 more moves away; Black answers Kb6
+  Kf6 keeps the win, the queen at most 7 more moves away; Black answers Kc4
+  Kf5 keeps the win, the queen at most 7 more moves away; Black answers Kc4
+  Ke4 keeps the win, the queen at most 8 more moves away; Black answers Kc6
+  Kf4 keeps the win, the queen at most 8 more moves away; Black answers Kb6
+
+POSITION 25 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4  8/8/3K4/3P4/3k4/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Ke5
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 26 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 Ke6 Kb6  8/8/1k2K3/3P4/8/8/8/8 w - - 0 1
+  Show me: d6
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kc5
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Kc6
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kb7
+  Kf7 keeps the win, the queen at most 5 more moves away; Black answers Kc5
+  Kf6 keeps the win, the queen at most 5 more moves away; Black answers Kc5
+  Ke5 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  Kf5 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+
+POSITION 27 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5  8/3K4/3P4/3k4/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 28 after Kd5 Kc7 Ke6 Kb6 Kd6 Kb5 d5 Kc4 Kc6 Kd4  8/8/2K5/3P4/3k4/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 2 more moves away; Black answers Ke5
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kc4
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 29 after Kd5 Kc7 Ke6 Kb6 Kd6 Kb5 d5 Kc4 Ke5 Kc5  8/8/8/2kPK3/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 4 more moves away; Black answers Kc6
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 30 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6  8/8/2kP4/4K3/8/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  REFUSED d7: d7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 31 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 Kd6 Kb7  8/1k6/3K4/3P4/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kc7
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kc7
+  Ke5 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kc7 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 32 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 Kf6 Kc5  8/8/5K2/2kP4/8/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  Ke5 keeps the win, the queen at most 5 more moves away; Black answers Kb6
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED d6: d6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 33 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 Kf5 Kc7  8/2k5/8/3P1K2/8/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kg4: Kg4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+
+POSITION 34 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 d6 Kc6 d7 Kc7  8/2kP4/4K3/8/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 1 more moves away; Black answers Kc6
+  REFUSED d8=Q+: d8=Q+ lets it slip. Black plays Kxd8 and takes the queen. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kd5: Kd5 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 35 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 d6 Kc6 Ke7 Kc5  8/4K3/3P4/2k5/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Kc6
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kd5
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kc6
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 36 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8  2k5/8/3K4/3P4/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  Kc6 keeps the win, the queen at most 5 more moves away; Black answers Kb8
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kc7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 37 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 Ke5 Kb5 Kf6 Kc4  8/8/5K2/8/2kP4/8/8/8 w - - 0 1
+  Show me: Ke5
+  Ke5 keeps the win, the queen at most 6 more moves away; Black answers Kb5
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Ke6: Ke6 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED d5: d5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 38 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 Ke5 Kb5 Kf5 Kc4  8/8/8/5K2/2kP4/8/8/8 w - - 0 1
+  Show me: Ke5
+  Ke5 keeps the win, the queen at most 6 more moves away; Black answers Kb5
+  Ke4 keeps the win, the queen at most 7 more moves away; Black answers Kb5
+  REFUSED Ke6: Ke6 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED Kg4: Kg4 lets it slip. Black plays Kxd4 and takes the pawn. Try again.
+  REFUSED d5: d5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 39 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 Ke5 Kb5 Kf4 Kb6  8/8/1k6/8/3P1K2/8/8/8 w - - 0 1
+  Show me: Ke5
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Kf5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Ke4 keeps the win, the queen at most 8 more moves away; Black answers Kc6
+  REFUSED d5: d5 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+  REFUSED Kg4: Kg4 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+  REFUSED Ke3: Ke3 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+  REFUSED Kf3: Kf3 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+  REFUSED Kg3: Kg3 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+
+POSITION 40 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5  8/8/2K5/3Pk3/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Ke6
+  Kc5 keeps the win, the queen at most 5 more moves away; Black answers Kf6
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 41 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 Ke6 Kb6 Ke7 Kc5  8/4K3/8/2kP4/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 42 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 Ke6 Kb6 Kf7 Kc5  8/5K2/8/2kP4/8/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kg8: Kg8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED d6: d6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 43 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 Ke6 Kb6 Ke5 Kc7  8/2k5/8/3PK3/8/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED d6+: d6+ lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+
+POSITION 44 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6  8/2K5/3Pk3/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 45 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Ke7 Kc6  8/4K3/2kP4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Kc7
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 46 after Kd5 Kc7 Ke6 Kb6 Kd6 Kb5 d5 Kc4 Kc6 Kd4 d6 Ke5  8/8/2KP4/4k3/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Ke6
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kd5
+  Kc5 keeps the win, the queen at most 4 more moves away; Black answers Ke6
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 47 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7  8/1k6/3PK3/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Kc7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kb8
+  Kf7 keeps the win, the queen at most 3 more moves away; Black answers Kc6
+  Kf6 keeps the win, the queen at most 3 more moves away; Black answers Kc6
+  Kd5 keeps the win, the queen at most 4 more moves away; Black answers Kb8
+  Ke5 keeps the win, the queen at most 4 more moves away; Black answers Kc6
+  Kf5 keeps the win, the queen at most 4 more moves away; Black answers Kc6
+
+POSITION 48 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 Kd6 Kb7 Kd7 Kb6  8/3K4/1k6/3P4/8/8/8/8 w - - 0 1
+  Show me: d6
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kc5
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Kc5
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kb7
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kc5, and with best play it is a draw. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kc5, and with best play it is a draw. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kc5, and with best play it is a draw. Try again.
+
+POSITION 49 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 Kd6 Kb7 Ke7 Kc7  8/2k1K3/8/3P4/8/8/8/8 w - - 0 1
+  Show me: d6+
+  d6+ keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 50 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 Kd6 Kb7 Ke6 Kc7  8/2k5/4K3/3P4/8/8/8/8 w - - 0 1
+  Show me: d6+
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  d6+ keeps the win, the queen at most 3 more moves away; Black answers Kc6
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+
+POSITION 51 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 d6 Kc6 d7 Kc7 Ke7 Kc6  8/3PK3/2k5/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q
+  d8=Q makes the queen, and nothing takes it
+  Ke8 keeps the win, the queen at most 1 more moves away; Black answers Kc7
+  Kd8 keeps the win, the queen at most 2 more moves away; Black answers Kd6
+  Ke6 keeps the win, the queen at most 2 more moves away; Black answers Kc7
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 52 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Ke7 Kb7  8/1k2K3/8/3P4/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  Kd8 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  Ke8 keeps the win, the queen at most 4 more moves away; Black answers Kc7
+  Kf8 keeps the win, the queen at most 4 more moves away; Black answers Kc7
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  Kf7 keeps the win, the queen at most 4 more moves away; Black answers Kc7
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kc7
+  Kf6 keeps the win, the queen at most 4 more moves away; Black answers Kc7
+
+POSITION 53 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Kc6 Kb8  1k6/8/2K5/3P4/8/8/8/8 w - - 0 1
+  Show me: Kd7
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Kb7
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kb7
+  Kb6 keeps the win, the queen at most 6 more moves away; Black answers Kc8
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kc7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d6: d6 lets it slip. Black plays Kc8 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 54 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 Ke5 Kb5 Kf5 Kc4 Ke4 Kb5  8/8/8/1k6/3PK3/8/8/8 w - - 0 1
+  Show me: Kd5
+  Kd5 keeps the win, the queen at most 6 more moves away; Black answers Kb6
+  d5 keeps the win, the queen at most 7 more moves away; Black answers Kb6
+  Ke5 keeps the win, the queen at most 7 more moves away; Black answers Kc6
+  Kf5 keeps the win, the queen at most 7 more moves away; Black answers Kc4
+  Kf4 keeps the win, the queen at most 8 more moves away; Black answers Kb6
+  REFUSED Kd3: Kd3 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+  REFUSED Ke3: Ke3 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+  REFUSED Kf3: Kf3 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+
+POSITION 55 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6  8/8/5k2/2KP4/8/8/8/8 w - - 0 1
+  Show me: d6
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Ke5
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kf7
+  d6 keeps the win, the queen at most 4 more moves away; Black answers Ke6
+  Kb6 keeps the win, the queen at most 5 more moves away; Black answers Ke5
+  Kb5 keeps the win, the queen at most 6 more moves away; Black answers Ke7
+  REFUSED Kb4: Kb4 lets it slip. Black plays Ke7, and with best play it is a draw. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Ke7, and with best play it is a draw. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Ke7, and with best play it is a draw. Try again.
+
+POSITION 56 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 d6 Ke6  8/8/2KPk3/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kd5
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Ke7
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 57 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7  8/5k2/2KP4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Ke7
+  Kb7 keeps the win, the queen at most 3 more moves away; Black answers Ke6
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kf8
+  Kb6 keeps the win, the queen at most 3 more moves away; Black answers Ke6
+  Kb5 keeps the win, the queen at most 4 more moves away; Black answers Ke6
+  Kc5 keeps the win, the queen at most 4 more moves away; Black answers Ke6
+  Kd5 keeps the win, the queen at most 4 more moves away; Black answers Ke8
+
+POSITION 58 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 d7 Ke7  8/2KPk3/8/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q+
+  d8=Q+ makes the queen, and nothing takes it
+  Kc8 keeps the win, the queen at most 1 more moves away; Black answers Kd6
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kc6: Kc6 lets it slip. Black plays Kd8, and with best play it is a draw. Try again.
+
+POSITION 59 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Ke7 Kc6 d7 Kc7  8/2kPK3/8/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q+
+  d8=Q+ makes the queen, and nothing takes it
+  Ke8 keeps the win, the queen at most 1 more moves away; Black answers Kc6
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Ke6: Ke6 lets it slip. Black plays Kd8, and with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 60 after Kd5 Kc7 Ke6 Kb6 Kd6 Kb5 d5 Kc4 Kc6 Kd4 d6 Ke5 Kc5 Ke6  8/8/3Pk3/2K5/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  REFUSED d7: d7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb4: Kb4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 61 after Kd5 Kc7 Ke6 Kb6 Kd6 Kb5 d5 Kc4 Kc6 Kd4 d6 Ke5 d7 Ke6  8/3P4/2K1k3/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q
+  d8=Q makes the queen, and nothing takes it
+  Kc7 keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 62 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8  1k6/3K4/3P4/8/8/8/8/8 w - - 0 1
+  Show me: Ke8
+  Ke8 keeps the win, the queen at most 2 more moves away; Black answers Kc8
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc8
+  Kd8 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+  REFUSED Kc6: Kc6 lets it slip. Black plays Kc8 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 63 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kf7 Kc6  8/5K2/2kP4/8/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc5
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kg8: Kg8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED d7: d7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 64 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kf6 Kc6  8/8/2kP1K2/8/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc5
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  REFUSED d7: d7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 65 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd5 Kb8  1k6/8/3P4/3K4/8/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+  Ke5 keeps the win, the queen at most 4 more moves away; Black answers Kc8
+  Kc5 keeps the win, the queen at most 5 more moves away; Black answers Kb7
+  REFUSED d7: d7 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Kc6: Kc6 lets it slip. Black plays Kc8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kc8, and with best play it is a draw. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kc8, and with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kc8, and with best play it is a draw. Try again.
+
+POSITION 66 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kf5 Kc6  8/8/2kP4/5K2/8/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  REFUSED d7: d7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kg4: Kg4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 67 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 Kd6 Kb7 Kd7 Kb6 d6 Kc5  8/3K4/3P4/2k5/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kd5
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kc6
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 68 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 d6 Kc6 d7 Kc7 Ke7 Kc6 Kd8 Kd6  3K4/3P4/3k4/8/8/8/8/8 w - - 0 1
+  Show me: Kc8
+  Kc8 keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  Ke8 keeps the win, the queen at most 1 more moves away; Black answers Kc7
+
+POSITION 69 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 d6 Kc6 d7 Kc7 Ke7 Kc6 Ke8 Kc7  4K3/2kP4/8/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q+
+  d8=Q+ makes the queen, and nothing takes it
+  Ke7 keeps the win, the queen at most 1 more moves away; Black answers Kc6
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 70 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Ke7 Kb7 Kd8 Kb6  3K4/8/1k6/3P4/8/8/8/8 w - - 0 1
+  Show me: d6
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kc5
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Kc6
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kc5, and with best play it is a draw. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kc5, and with best play it is a draw. Try again.
+
+POSITION 71 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Ke7 Kb7 Ke8 Kc7  4K3/2k5/8/3P4/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 72 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Ke7 Kb7 Kf8 Kc7  5K2/2k5/8/3P4/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kg8: Kg8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 73 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Ke7 Kb7 Kf7 Kc7  8/2k2K2/8/3P4/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg8: Kg8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 74 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Ke7 Kb7 Kd6 Kb6  8/8/1k1K4/3P4/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kc5
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kc5
+  Ke5 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+
+POSITION 75 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Ke7 Kb7 Kf6 Kc7  8/2k5/5K2/3P4/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  Ke6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 76 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Kc6 Kb8 Kd7 Kb7  8/1k1K4/8/3P4/8/8/8/8 w - - 0 1
+  Show me: d6
+  Ke7 keeps the win, the queen at most 3 more moves away; Black answers Kc7
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Kb8
+  Kd8 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  Ke8 keeps the win, the queen at most 4 more moves away; Black answers Kc7
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kb6
+  Ke6 keeps the win, the queen at most 4 more moves away; Black answers Kc7
+
+POSITION 77 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Kc6 Kb8 Kb6 Kc8  2k5/8/1K6/3P4/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 5 more moves away; Black answers Kb8
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kc7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Ka5: Ka5 lets it slip. Black plays Kb7, and with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kc7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d6: d6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 78 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 Ke5 Kb5 Kf5 Kc4 Ke4 Kb5 d5 Kb6  8/8/1k6/3P4/4K3/8/8/8 w - - 0 1
+  Show me: Ke5
+  Ke5 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  Kf5 keeps the win, the queen at most 6 more moves away; Black answers Kc7
+  REFUSED d6: d6 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Kd3: Kd3 lets it slip. Black plays Kc5, and with best play it is a draw. Try again.
+  REFUSED Ke3: Ke3 lets it slip. Black plays Kc5, and with best play it is a draw. Try again.
+  REFUSED Kf3: Kf3 lets it slip. Black plays Kc5, and with best play it is a draw. Try again.
+
+POSITION 79 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kb6 Ke5  8/8/1K6/3Pk3/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Kf6
+  Kc5 keeps the win, the queen at most 5 more moves away; Black answers Kf6
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ka5: Ka5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED d6: d6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 80 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7  8/5k2/3K4/3P4/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Ke7
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Kf6
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Ke7
+  Kc5 keeps the win, the queen at most 6 more moves away; Black answers Ke7
+  REFUSED Ke5: Ke5 lets it slip. Black plays Ke7 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 81 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kb5 Ke7  8/4k3/8/1K1P4/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ka5: Ka5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ka4: Ka4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb4: Kb4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 82 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 d6 Ke6 Kc7 Kd5  8/2K5/3P4/3k4/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Ke6
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kc5
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 83 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 d6 Ke6 d7 Ke7  8/3Pk3/2K5/8/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 1 more moves away; Black answers Ke6
+  REFUSED d8=Q+: d8=Q+ lets it slip. Black plays Kxd8 and takes the queen. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kd5: Kd5 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 84 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kb7 Ke6  8/1K6/3Pk3/8/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kd5
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  REFUSED Ka8: Ka8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED d7: d7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 85 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8  5k2/3K4/3P4/8/8/8/8/8 w - - 0 1
+  Show me: Kc8
+  Kc8 keeps the win, the queen at most 2 more moves away; Black answers Ke8
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Ke8
+  Kd8 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Ke8
+  REFUSED Ke6: Ke6 lets it slip. Black plays Ke8 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 86 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kb6 Ke6  8/8/1K1Pk3/8/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kd5
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ka5: Ka5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED d7: d7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 87 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kb5 Ke6  8/8/3Pk3/1K6/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  REFUSED d7: d7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ka5: Ka5 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ka4: Ka4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb4: Kb4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 88 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd5 Ke8  4k3/8/3P4/3K4/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kd8
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kd8
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 89 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 d7 Ke7 Kc8 Kd6  2K5/3P4/3k4/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q+
+  d8=Q+ makes the queen, and nothing takes it
+  Kd8 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 90 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Ke7 Kc6 d7 Kc7 Ke8 Kc6  4K3/3P4/2k5/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q
+  d8=Q makes the queen, and nothing takes it
+  Ke7 keeps the win, the queen at most 1 more moves away; Black answers Kc7
+  Kd8 keeps the win, the queen at most 2 more moves away; Black answers Kd6
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 91 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Kd8 Kb7  3K4/1k6/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  Ke8 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kb8
+
+POSITION 92 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke8 Kc8  2k1K3/8/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7+
+  d7+ keeps the win, the queen at most 1 more moves away; Black answers Kc7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kb8
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 93 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke7 Kc8  2k5/4K3/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7+
+  d7+ keeps the win, the queen at most 1 more moves away; Black answers Kc7
+  Ke8 keeps the win, the queen at most 2 more moves away; Black answers Kb8
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb8
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 94 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke6 Kc8  2k5/8/3PK3/8/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kb8
+  REFUSED d7+: d7+ lets it slip. Black plays Kd8, and with best play it is a draw. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kd5: Kd5 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 95 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd5 Kb8 Kc5 Kb7  8/1k6/3P4/2K5/8/8/8/8 w - - 0 1
+  Show me: Kd5
+  Kd5 keeps the win, the queen at most 4 more moves away; Black answers Kb8
+  Kb5 keeps the win, the queen at most 5 more moves away; Black answers Kb8
+  REFUSED d7: d7 lets it slip. Black plays Kc7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb4: Kb4 lets it slip. Black plays Kb6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kc6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kc6, and with best play it is a draw. Try again.
+
+POSITION 96 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd5 Kb8 Ke5 Kc8  2k5/8/3P4/4K3/8/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb8
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kd5: Kd5 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 97 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 d6 Kc6 d7 Kc7 Ke7 Kc6 Kd8 Kd6 Kc8 Ke7  2K5/3Pk3/8/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q+
+  d8=Q+ makes the queen, and nothing takes it
+  Kc7 keeps the win, the queen at most 1 more moves away; Black answers Ke6
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 98 after Kd5 Kc7 Ke5 Kc6 Ke6 Kc7 d5 Kd8 Kd6 Kc8 Ke7 Kb7 Kd8 Kb6 d6 Kc6  3K4/8/2kP4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc5
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Kd6
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 99 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kb6 Ke5 Kc6 Kf6  8/8/2K2k2/3P4/8/8/8/8 w - - 0 1
+  Show me: d6
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Ke5
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Ke6
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Ke5
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kf7
+  Kb7 keeps the win, the queen at most 5 more moves away; Black answers Ke5
+  Kb6 keeps the win, the queen at most 5 more moves away; Black answers Ke5
+  Kb5 keeps the win, the queen at most 6 more moves away; Black answers Ke7
+  Kc5 keeps the win, the queen at most 6 more moves away; Black answers Ke7
+
+POSITION 100 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc7 Ke7  8/2K1k3/8/3P4/8/8/8/8 w - - 0 1
+  Show me: d6+
+  d6+ keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Kc6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 101 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kd7 Kf6  8/3K4/5k2/3P4/8/8/8/8 w - - 0 1
+  Show me: d6
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Ke5
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Ke5
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Ke5
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kf7
+  REFUSED Kc8: Kc8 lets it slip. Black plays Ke5, and with best play it is a draw. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Ke5, and with best play it is a draw. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Ke5, and with best play it is a draw. Try again.
+
+POSITION 102 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc6 Ke7  8/4k3/2K5/3P4/8/8/8/8 w - - 0 1
+  Show me: d6+
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  d6+ keeps the win, the queen at most 3 more moves away; Black answers Ke6
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 103 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc5 Ke7  8/4k3/8/2KP4/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb4: Kb4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 104 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kb5 Ke7 Kc6 Kd8  3k4/8/2K5/3P4/8/8/8/8 w - - 0 1
+  Show me: Kd6
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kc8
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kc7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d6: d6 lets it slip. Black plays Kc8 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 105 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 d6 Ke6 Kc7 Kd5 d7 Ke6  8/2KP4/4k3/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q
+  d8=Q makes the queen, and nothing takes it
+  Kc8 keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  Kd8 keeps the win, the queen at most 2 more moves away; Black answers Kd6
+  Kc6 keeps the win, the queen at most 2 more moves away; Black answers Ke7
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 106 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kc8 Ke8  2K1k3/8/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7+
+  d7+ keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 107 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kd8 Kf7  3K4/5k2/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  Kc8 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kf8
+
+POSITION 108 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kc7 Ke8  4k3/2K5/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7+
+  d7+ keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  Kc8 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kd8
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 109 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kc6 Ke8  4k3/8/2KP4/8/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kd5: Kd5 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d7+: d7+ lets it slip. Black plays Kd8, and with best play it is a draw. Try again.
+
+POSITION 110 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd5 Ke8 Kc6 Kd8  3k4/8/2KP4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Ke7
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kd5: Kd5 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+
+POSITION 111 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd5 Ke8 Ke6 Kd8  3k4/8/3PK3/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Kc7
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kd5: Kd5 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 112 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 d7 Ke7 Kc8 Kd6 Kd8 Kc6  3K4/3P4/2k5/8/8/8/8/8 w - - 0 1
+  Show me: Kc8
+  Kc8 keeps the win, the queen at most 1 more moves away; Black answers Kd6
+  Ke8 keeps the win, the queen at most 1 more moves away; Black answers Kc7
+  Ke7 keeps the win, the queen at most 1 more moves away; Black answers Kc7
+
+POSITION 113 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Kd8 Kb7 Ke8 Kc6  4K3/8/2kP4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Kc7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc5
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 114 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke8 Kc8 Ke7 Kb8  1k6/4K3/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Kc7
+  Ke8 keeps the win, the queen at most 2 more moves away; Black answers Kc8
+  Kd8 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  Kf8 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  Kf7 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+  Kf6 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+
+POSITION 115 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke7 Kc8 Ke8 Kb8  1k2K3/8/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Kc7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc8
+  Kd8 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  Kf8 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  Kf7 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+
+POSITION 116 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke7 Kc8 Ke6 Kb8  1k6/8/3PK3/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Kc7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc8
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kb7
+  Kf7 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+  Kf6 keeps the win, the queen at most 3 more moves away; Black answers Kc8
+  Kd5 keeps the win, the queen at most 4 more moves away; Black answers Kc8
+  Ke5 keeps the win, the queen at most 4 more moves away; Black answers Kc8
+  Kf5 keeps the win, the queen at most 4 more moves away; Black answers Kc8
+
+POSITION 117 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd5 Kb8 Kc5 Kb7 Kb5 Kb8  1k6/8/3P4/1K6/8/8/8/8 w - - 0 1
+  Show me: Kb6
+  Kb6 keeps the win, the queen at most 4 more moves away; Black answers Kc8
+  Kc5 keeps the win, the queen at most 5 more moves away; Black answers Kb7
+  REFUSED d7: d7 lets it slip. Black plays Kc7, and with best play it is a draw. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kc8, and with best play it is a draw. Try again.
+  REFUSED Kc6: Kc6 lets it slip. Black plays Kc8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ka5: Ka5 lets it slip. Black plays Kc8, and with best play it is a draw. Try again.
+  REFUSED Ka4: Ka4 lets it slip. Black plays Kc8, and with best play it is a draw. Try again.
+  REFUSED Kb4: Kb4 lets it slip. Black plays Kc8, and with best play it is a draw. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kc8, and with best play it is a draw. Try again.
+
+POSITION 118 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kb6 Ke5 Kc6 Kf6 Kb7 Ke5  8/1K6/8/3Pk3/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Kf6
+  REFUSED Ka8: Ka8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED d6: d6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 119 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kb6 Ke5 Kc6 Kf6 Kc7 Ke5  8/2K5/8/3Pk3/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Kf6
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kd7: Kd7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 120 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kb6 Ke5 Kc6 Kf6 Kd7 Ke5  8/3K4/8/3Pk3/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Kd5
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Kf6
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Kc7: Kc7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+  REFUSED Ke7: Ke7 lets it slip. Black plays Kxd5 and takes the pawn. Try again.
+
+POSITION 121 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kd7 Kf6 d6 Ke5  8/3K4/3P4/4k3/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kd5
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Ke6
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 122 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc6 Ke7 Kc7 Kf7  8/2K2k2/8/3P4/8/8/8/8 w - - 0 1
+  Show me: d6
+  d6 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Kb8 keeps the win, the queen at most 4 more moves away; Black answers Ke7
+  Kc8 keeps the win, the queen at most 4 more moves away; Black answers Ke7
+  Kd8 keeps the win, the queen at most 4 more moves away; Black answers Kf6
+  Kb7 keeps the win, the queen at most 4 more moves away; Black answers Ke7
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Kf6
+  Kb6 keeps the win, the queen at most 4 more moves away; Black answers Ke7
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Ke7
+  Kd6 keeps the win, the queen at most 4 more moves away; Black answers Kf6
+
+POSITION 123 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kc8 Ke8 Kc7 Kf8  5k2/2K5/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  Kc8 keeps the win, the queen at most 2 more moves away; Black answers Ke8
+  Kb8 keeps the win, the queen at most 3 more moves away; Black answers Ke8
+  Kd8 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  Kb7 keeps the win, the queen at most 3 more moves away; Black answers Ke8
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  Kb6 keeps the win, the queen at most 3 more moves away; Black answers Ke8
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Ke8
+
+POSITION 124 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kd8 Kf7 Kc8 Ke6  2K5/8/3Pk3/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kd5
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 125 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kd8 Kf7 d7 Ke6  3K4/3P4/4k3/8/8/8/8/8 w - - 0 1
+  Show me: Kc8
+  Kc8 keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  Ke8 keeps the win, the queen at most 1 more moves away; Black answers Kd6
+  Kc7 keeps the win, the queen at most 1 more moves away; Black answers Ke7
+
+POSITION 126 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kc7 Ke8 Kc8 Kf8  2K2k2/8/3P4/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Ke7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Ke8
+  Kb8 keeps the win, the queen at most 3 more moves away; Black answers Ke8
+  Kd8 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  Kb7 keeps the win, the queen at most 3 more moves away; Black answers Ke8
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+
+POSITION 127 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke8 Kc8 Ke7 Kb8 Kf8 Kc8  2k2K2/8/3P4/8/8/8/8/8 w - - 0 1
+  Show me: Ke8
+  Ke8 keeps the win, the queen at most 2 more moves away; Black answers Kb8
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kb8
+  REFUSED Kg8: Kg8 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 128 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke8 Kc8 Ke7 Kb8 Kd7 Kb7  8/1k1K4/3P4/8/8/8/8/8 w - - 0 1
+  Show me: Ke8
+  Ke8 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  Kd8 keeps the win, the queen at most 3 more moves away; Black answers Kc6
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kc6
+
+POSITION 129 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke8 Kc8 Ke7 Kb8 Kf7 Kc8  2k5/5K2/3P4/8/8/8/8/8 w - - 0 1
+  Show me: Ke8
+  Ke8 keeps the win, the queen at most 2 more moves away; Black answers Kb8
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kb8
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb8
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg8: Kg8 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 130 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke8 Kc8 Ke7 Kb8 Kf6 Kc8  2k5/8/3P1K2/8/8/8/8/8 w - - 0 1
+  Show me: Ke7
+  Ke7 keeps the win, the queen at most 2 more moves away; Black answers Kb8
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb8
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kg7: Kg7 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf5: Kf5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 131 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke7 Kc8 Ke6 Kb8 Kd5 Kc8  2k5/8/3P4/3K4/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kd8
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb8
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kc4: Kc4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kd4: Kd4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 132 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd7 Kb8 Ke7 Kc8 Ke6 Kb8 Kf5 Kc8  2k5/8/3P4/5K2/8/8/8/8 w - - 0 1
+  Show me: Ke6
+  Ke6 keeps the win, the queen at most 3 more moves away; Black answers Kb8
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kg6: Kg6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ke5: Ke5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kg5: Kg5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ke4: Ke4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kf4: Kf4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kg4: Kg4 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+
+POSITION 133 after Kd5 Kc7 Ke6 Kb6 d5 Kc5 Ke5 Kb6 d6 Kc6 Ke6 Kb7 Kd5 Kb8 Kc5 Kb7 Kb5 Kb8 Kb6 Kc8  2k5/8/1K1P4/8/8/8/8/8 w - - 0 1
+  Show me: Kc6
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kd8
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ka5: Ka5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 134 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kd7 Kf6 d6 Ke5 Ke7 Kd5  8/4K3/3P4/3k4/8/8/8/8 w - - 0 1
+  Show me: d7
+  d7 keeps the win, the queen at most 1 more moves away; Black answers Kc6
+  Kd7 keeps the win, the queen at most 3 more moves away; Black answers Kc5
+  REFUSED Kd8: Kd8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Kf6: Kf6 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 135 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc6 Ke7 Kc7 Kf7 Kb8 Ke7  1K6/4k3/8/3P4/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  REFUSED Ka8: Ka8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 136 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc6 Ke7 Kc7 Kf7 Kc8 Ke7  2K5/4k3/8/3P4/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 137 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc6 Ke7 Kc7 Kf7 Kd8 Kf6  3K4/8/5k2/3P4/8/8/8/8 w - - 0 1
+  Show me: d6
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Ke5
+  d6 keeps the win, the queen at most 3 more moves away; Black answers Ke6
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Ke5
+  REFUSED Kc8: Kc8 lets it slip. Black plays Ke5, and with best play it is a draw. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Ke5, and with best play it is a draw. Try again.
+
+POSITION 138 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc6 Ke7 Kc7 Kf7 Kb7 Ke7  8/1K2k3/8/3P4/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  Kc6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED Ka8: Ka8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd6 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 139 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc6 Ke7 Kc7 Kf7 Kb6 Ke7  8/4k3/1K6/3P4/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Kf7
+  Kc6 keeps the win, the queen at most 5 more moves away; Black answers Kd8
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Ka5: Ka5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kd6, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED d6+: d6+ lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+POSITION 140 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc6 Ke7 Kc7 Kf7 Kd6 Kf6  8/8/3K1k2/3P4/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 3 more moves away; Black answers Ke5
+  Kd7 keeps the win, the queen at most 4 more moves away; Black answers Ke5
+  Kc6 keeps the win, the queen at most 4 more moves away; Black answers Ke5
+  Kc5 keeps the win, the queen at most 6 more moves away; Black answers Ke7
+
+POSITION 141 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kc8 Ke8 Kc7 Kf8 Kb8 Ke8  1K2k3/8/3P4/8/8/8/8/8 w - - 0 1
+  Show me: Kc8
+  Kc8 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  REFUSED Ka8: Ka8 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 142 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kc8 Ke8 Kc7 Kf8 Kb7 Ke8  4k3/1K6/3P4/8/8/8/8/8 w - - 0 1
+  Show me: Kc8
+  Kc8 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kd8
+  REFUSED Ka8: Ka8 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kb8: Kb8 lets it slip. Black plays Kd8 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kb6: Kb6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 143 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kc8 Ke8 Kc7 Kf8 Kd7 Kf7  8/3K1k2/3P4/8/8/8/8/8 w - - 0 1
+  Show me: Kc8
+  Kc8 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Ke6
+  Kd8 keeps the win, the queen at most 3 more moves away; Black answers Ke6
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Ke6
+
+POSITION 144 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kc8 Ke8 Kc7 Kf8 Kb6 Ke8  4k3/8/1K1P4/8/8/8/8/8 w - - 0 1
+  Show me: Kc7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kf8
+  Kc6 keeps the win, the queen at most 3 more moves away; Black answers Kd8
+  REFUSED Ka7: Ka7 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kb7: Kb7 lets it slip. Black plays Kd7 and takes the opposition: with best play it is a draw. Try again.
+  REFUSED Ka6: Ka6 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Ka5: Ka5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kb5: Kb5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED Kc5: Kc5 lets it slip. Black plays Kd7, and with best play it is a draw. Try again.
+  REFUSED d7+: d7+ lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 145 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 d5 Kc5 d6 Kd5 Kc7 Ke6 Kc6 Kf7 Kd7 Kf8 Kd8 Kf7 d7 Ke6 Ke8 Kd6  4K3/3P4/3k4/8/8/8/8/8 w - - 0 1
+  Show me: d8=Q+
+  d8=Q+ makes the queen, and nothing takes it
+  Kd8 keeps the win, the queen at most 2 more moves away; Black answers Kc6
+  REFUSED Kf8: Kf8 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+  REFUSED Kf7: Kf7 lets it slip. Black plays Kxd7 and takes the pawn. Try again.
+
+POSITION 146 after Kd5 Kc7 Ke6 Kb6 Kd7 Kb5 Kd6 Kc4 d5 Kd4 Kc6 Ke5 Kc5 Kf6 Kd6 Kf7 Kc6 Ke7 Kc7 Kf7 Kd8 Kf6 d6 Ke6  3K4/8/3Pk3/8/8/8/8/8 w - - 0 1
+  Show me: d7
+  Kc7 keeps the win, the queen at most 2 more moves away; Black answers Kd5
+  d7 keeps the win, the queen at most 2 more moves away; Black answers Kd6
+  REFUSED Kc8: Kc8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+  REFUSED Ke8: Ke8 lets it slip. Black plays Kxd6 and takes the pawn. Try again.
+
+146 positions, 405 moves that keep the win, 577 refused.

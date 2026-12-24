@@ -146,7 +146,7 @@ L.run(async()=>{
   }
   // ════════ E: the upgrade messages, by their trigger ════════
   if(on('e')){
-    const LAST='You have used your 3 free looks at the Coach. It is part of Pro, and Pro is coming.',FIRST='Sign in first to upgrade.';
+    const LAST='You have used your 3 free looks at your coach\u2019s plan. It is part of Pro, and Pro is coming. Coach mode in New game and your reviews stay free.',FIRST='Sign in first to upgrade.';
     { const b=await L.launch({geo:GEO,name:'g425e-third',store:Object.assign({ct_coachfree:'2'},STORE)});let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;}
       const h=ok?await tapWords(b,COACH,1500):{found:false};const sheet=await leaf(b,'Your coach');const last=await leaf(b,LAST);const n=await b.page.evaluate(()=>localStorage.getItem('ct_coachfree'));
       L.say(h.found&&h.onTop&&sheet&&!last&&n==='3','TC-FT-PRO PRECONDITION a free player\'s third Coach look opens the plan and is counted (ct_coachfree 2 -> '+n+'), with no upgrade message',{h,sheet,last,n});await b.close(); }

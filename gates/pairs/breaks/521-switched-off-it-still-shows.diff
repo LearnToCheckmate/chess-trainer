@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0c8dd73f..b7a1b9d0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1307,5 +1307,5 @@ function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
+    nothing else; a white button with a black title on this dark sheet; Apple's own logo file, as tall as the button, never drawn by us; the title in the system font at 43% of
+    the button's height, in its middle; 140 by 30 at least; a tenth of its height free all round; 8% of its width free behind the title. Gate 521 measures each of these. */
+-const appleOn=()=>{try{return !!(window.CTCloud&&window.CTCloud.appleSignIn===true);}catch(e){return false;}};
++const appleOn=()=>{try{return !!(window.CTCloud);}catch(e){return false;}};
+ const APPLE_LOGO='./siwa-logo-black.svg';   // Apple's own file (Apple Design Resources, "Logo - Sign in with Apple", the black logo for a button with a title), unchanged. Not in the repository yet; the switch stays off until it is.
+ const APPLE_H=44,APPLE_FONT=Math.round(APPLE_H*0.43),APPLE_GAP=10,SIGN_FONT='-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif';

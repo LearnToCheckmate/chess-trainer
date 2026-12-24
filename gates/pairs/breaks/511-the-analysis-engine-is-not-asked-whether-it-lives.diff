@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0dd110b5..a6d5ec04 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13698,3 +13698,3 @@ function AppMain(){
+     const to=setInterval(()=>{const _q=Date.now()-_last;if(_q>_ceil){finish(null,false);return;}
+-      if(depth&&_on&&!_asked&&_q>4000){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
++      if(false&&depth&&_on&&!_asked&&_q>4000){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
+     /* #511, ANTAGONIST A's F4, UPHELD: INSTALL THE CALLBACK ONLY WHEN OUR OWN SEARCH IS ABOUT TO START.

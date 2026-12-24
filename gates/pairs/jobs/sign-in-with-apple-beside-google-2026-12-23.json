@@ -1,0 +1,71 @@
+{
+ "job": "sign-in-with-apple-beside-google-2026-12-23",
+ "about": "WB8 (batch 18, B16): Sign in with Apple beside Google's, with one switch, off. Gate 521's TC-WB8 lines: in node the page's own account code (lifted out of index.html as it stands) against the stand-in service: a first sign in, a hidden email, a second device, an email that already has an account by the other way (joined by the service; refused and added afterwards), the other way added from the account, sign out, deleting with Apple's token taken back, and all of it switched off; in the browser the switch off as it ships on his phone, the switch turned on for the run at 375x761, 320x568 and 1280x800 (the two buttons the same size, 44 points or more, Apple's rules for the button one by one), the flows on his phone, and the iPhone app with a stand-in phone. NOT COVERED, said rather than implied: Apple, Google and the real service; Apple's own logo file, which is not in the repository (a plain square stands in for its box); a real iPhone (the Swift side is read, it runs nowhere here); a sign in that leaves the page (the Home Screen app's redirect); the iPad; no skin (the sheet has its own colours).",
+ "gate": "gates/regress/521-sign-in-with-apple-beside-google.js",
+ "env": {},
+ "checks": [
+  "TC-WB8"
+ ],
+ "situations": [
+  {
+   "name": "the page's own code in node",
+   "match": "^node TC-WB8"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-WB8"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-WB8"
+  },
+  {
+   "name": "a computer 1280x800",
+   "match": "^w1280h800 TC-WB8"
+  },
+  {
+   "name": "the iPhone app's window 375x812",
+   "match": "^TC-WB8"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "apples-button-opens-googles-window",
+   "patch": "breaks/521-apples-button-opens-googles-window.diff",
+   "why": "the page signs in by Google's way whichever button was tapped: Apple's button opens Google's window, and the account is Google's",
+   "mustFailIn": [
+    "the page's own code in node",
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "apples-token-is-never-taken-back",
+   "patch": "breaks/521-apples-token-is-never-taken-back.diff",
+   "why": "an account that signs in with Apple is deleted without Apple's token being taken back, which Apple asks of every app that offers its sign in",
+   "mustFailIn": [
+    "the page's own code in node",
+    "his phone 375x761",
+    "the iPhone app's window 375x812"
+   ]
+  },
+  {
+   "name": "switched-off-it-still-shows",
+   "patch": "breaks/521-switched-off-it-still-shows.diff",
+   "why": "the app shows Apple's button whenever there is an account service at all: switched off, the account sheet changes",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "the-two-buttons-are-36-tall",
+   "patch": "breaks/521-the-two-buttons-are-36-tall.diff",
+   "why": "both buttons are 36 points tall: the same size as each other and under the 44 points a finger needs",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568",
+    "a computer 1280x800"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

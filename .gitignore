@@ -40,3 +40,8 @@ rules-test/node_modules
 
 # #555 B2 (job 51): the engine is copied into functions/ only at deploy (functions/README.md); the repository root holds the one copy
 functions/stockfish-18-lite-single.*
+
+# WB10 (batch 18): the store pictures are made by `node store/pictures.js` when the name and the icon are final, about 60 files of several
+# hundred KB each. They are for uploading to the two stores, not for the site this repository serves, so they are never committed; gate 523
+# runs the command for a part of them on every run instead. Examples for looking at are under claude/agents/shots/.
+store/pictures/
