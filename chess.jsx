@@ -11433,7 +11433,7 @@ function AppMain(){
   // black band he disliked in #337. The moves panel already existed behind a button and is exactly
   // what he asked for ("add back/forward buttons to step through moves during a live game"), so
   // the slack now holds the move list instead of padding.
-  const [movesOpen,setMovesOpen]=useState(()=>{try{return !(window.matchMedia&&window.matchMedia('(orientation:landscape)').matches);}catch(e){return true;}});
+  const [movesOpen,setMovesOpen]=useState(()=>{try{return !(window.matchMedia&&window.matchMedia('(orientation:landscape)').matches&&window.innerHeight<600);}catch(e){return true;}});   /* closed at first on a phone held sideways alone: an iPad's and a computer's column has the room for the list, and stood empty under the graph until its button was tapped (LY39: his pick on 284 has the full list of moves in games) */
   const [moreOpen,setMoreOpen]=useState(false);
   const [drawArm,setDrawArm]=useState(false);   // #547 item (189): Pass & Play's draw by agreement, armed like Resign
   /* #547 item (150), jobs/resign-double-tap-defeats-its-own-two-tap-guard-2026-09-29: 'Tap again to resign' takes the SAME rect as
