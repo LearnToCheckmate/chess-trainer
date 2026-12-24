@@ -1,6 +1,6 @@
 {
  "job": "the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19--the-lists-head",
- "about": "Batch 18 LY21 (the lead, 24 Dec 2026: 'title and x always in sight'), gate 430's line TC-LY21r: the lists that open from a count box - Strategy's ideas opened at idea 18, the lessons opened at the last lesson, Tactics' own list scrolled to its foot - keep their title and their x whole on the glass, no row shows over them, the last row is whole under them and a tap on the x closes the list; at his size, at 320x568 and, for Strategy and Tactics, held sideways with the real insets. As LS12 made it for the lesson list sideways (gate 429 TC-LS12v). NOT covered here: the lists of First steps and of 'In your head' (the same head, looked at once by hand), an iPad, his look on his own phone.",
+ "about": "Batch 18 LY21 (the lead, 24 Dec 2026: 'title and x always in sight'), gate 430's line TC-LY21r: the lists that open from a count box - Strategy's ideas opened at idea 18, the lessons opened at the last lesson, Tactics' own list scrolled to its foot - keep their title and their x whole on the glass, no row shows over them, the last row is whole under them, no name of the list is cut with dots and a tap on the x closes the list; at his size, at 320x568 and, for Strategy and Tactics, held sideways with the real insets. As LS12 made it for the lesson list sideways (gate 429 TC-LS12v). NOT covered here: the lists of First steps and of 'In your head' (the same head, looked at once by hand), an iPad, his look on his own phone.",
  "gate": "gates/regress/430-count-boxes-open-their-lists.js",
  "checks": [
   "^TC-LY21r "
@@ -42,6 +42,14 @@
     "Tactics and Strategy, sideways",
     "lessons, his phone",
     "lessons, 320x568"
+   ]
+  },
+  {
+   "name": "a-tactics-name-is-cut-with-dots",
+   "patch": "breaks/557-430-a-tactics-name-is-cut-with-dots.diff",
+   "why": "at 320 wide 'Discovered check', 'Smothered mate' and 'Discovered attack' end in dots in Tactics' list, as they did, where Strategy's list gives such a name a second line",
+   "mustFailIn": [
+    "Tactics and Strategy, 320x568"
    ]
   }
  ],

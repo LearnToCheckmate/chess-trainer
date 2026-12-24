@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--87",
+ "about": "QA49 (batch 18, B17), the control record of gate 87: QA52 gave his games other numbers and some of its lines name a game by its number, so its records no longer stood. The break is that of its first records turned round: the table of openings is not read when the app ships.",
+ "gate": "gates/regress/87-opening-book.js",
+ "checks": [
+  "^TC-R1(56|57|58|59|60) "
+ ],
+ "situations": [
+  {
+   "name": "node",
+   "match": "^TC-R1(56|57|58|59|60) "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-table-of-openings-is-not-read",
+   "patch": "breaks/87-the-table-of-openings-is-not-read.diff",
+   "why": "book moves are counted from the named lines alone, as before #550, so a Berlin leaves the book after a few moves",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

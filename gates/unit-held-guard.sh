@@ -10,11 +10,12 @@
 #
 # THE FIXTURE IS COMMITTED, NOT RECOVERED. The job proposed `git show e765135:claude/agents/gatelogs/441-all.log`;
 # this routine's containers arrive as `--depth 50` clones (CLAUDE.md), where that object is absent, so a git
-# recovery would answer NOT CHECKED on most runs. gates/fixtures/441-all.log.gz is that file byte for byte, and U0
-# proves it by md5 before anything reads it.
+# recovery would answer NOT CHECKED on most runs. gates/fixtures/441-all.log.gz is that file, and U0 proves it by md5
+# before anything reads it. Since #557 (QA52) the account names in eight of its lines are invented ones of the same
+# length, so its md5 is 44ba26e96929; it was f642ea094641, which the logs before #557 print.
 #
 # WHAT IT ASSERTS - each its own line, "  ok  <name>" / "  FAIL <name>", the unit-drill-why convention gates.sh translates:
-#   U0  the fixture decompresses to md5 f642ea094641, the 4100-line #441 log the job names (the denominator)
+#   U0  the fixture decompresses to md5 44ba26e96929, the 4100-line #441 log the job names (the denominator)
 #   U1  gates/verify-log.sh REFUSES it as '#441' (exit 1) and the refusal names the held register
 #   U2  the same command with --ignore-held ACCEPTS it (exit 0), so U1's refusal is the hold and no other check
 #   U3  gates/verify-log.sh ACCEPTS claude/agents/gatelogs/449-all.log as '#449' (exit 0): the guard does not refuse a clean log
@@ -29,8 +30,8 @@ say(){ if [ "$1" = 0 ]; then echo "  ok  $2"; else echo "  FAIL $2"; bad=1; fi; 
 VL="${CT_HG_VERIFY:-$G/verify-log.sh}"   # CT_HG_VERIFY: a mutant verify-log.sh INSIDE gates/, for the negative control only
 FX="$G/fixtures/441-all.log.gz"; L441="$T/441-all.log"
 gzip -dc "$FX" > "$L441" 2>/dev/null; m="$(md5sum < "$L441" 2>/dev/null)"; m="${m:0:12}"
-[ "$m" = "f642ea094641" ]; say $? "U0 held-guard: the #441 fixture decompresses to md5 f642ea094641 (read $m)"
-if [ "$m" = "f642ea094641" ]; then
+[ "$m" = "44ba26e96929" ]; say $? "U0 held-guard: the #441 fixture decompresses to md5 44ba26e96929 (read $m)"
+if [ "$m" = "44ba26e96929" ]; then
   ( cd "$ROOT" && bash "$VL" "$L441" '#441' ) > "$T/u1" 2>&1; r1=$?
   grep -q 'held at' "$T/u1"; h1=$?
   [ "$r1" = 1 ] && [ "$h1" = 0 ]; say $? "U1 held-guard: verify-log.sh REFUSES the held #441 log (exit $r1, names the held row: $([ "$h1" = 0 ] && echo yes || echo no))"
