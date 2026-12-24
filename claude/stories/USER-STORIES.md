@@ -4877,6 +4877,7 @@ As the owner, I can put the app on Google Play when I am ready, without anyone b
 As the owner, I keep my games in the repository and nobody I played against finds himself in it.
 - Every other player has an invented name, the same one in every file: the games the tests read, the tables, the reports and the logs of old runs. The moves, results and ratings are the real ones. (TC-QA52a, TC-QA52d)
 - A new game that comes in with another name in its header is refused, and the test that refuses it does not write the name out. (TC-QA52b, TC-QA52c, TC-QA52e, TC-QA52f, TC-QA52g)
+- In the logs of old runs and in my own papers nothing but those names changed, and the check that keeps them whole lets in these edits and no other. (TC-QA52h)
 - The history of the repository still holds the old files, because nothing in it is rewritten. Whether the code becomes private is my other answer to the same question.
 
 ### US-R333 The app for the App Store is ready to build, with the whole app inside it
