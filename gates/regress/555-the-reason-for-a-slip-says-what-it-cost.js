@@ -18,7 +18,8 @@
 //             that does not fit a narrow box leaves its short form there and the whole of it behind the tap
 //   g  B1-13  when the move played took something and a capture was missed, what the sentence says the move took is what it took, and what it says the reply takes is what
 //             the reply takes
-//   h  no grade changes: the grade of every move of the 40 games is the grade recorded from the tree before this job (gates/fixtures/kunal/rv81-grades.json)
+//   h  no grade changes: the grade of every move of the 40 games is the grade recorded from the tree before this job (gates/fixtures/kunal/rv81-grades.json, one letter a move,
+//             made from chess.jsx at commit 3a221a8c, the commit RV81 was built on; the file says which commit and which source)
 //   i  every sentence fits: no line is longer than the box it was asked for (150 letters, 136 with a tap), and none is empty
 // THE JUDGE IS NOT THE APP: what a move takes, what stands on a square and what a line nets are read off the board by this file (take, lineNet); the engine's answer to a reply is
 // the recorded fact of the position after that reply (the facts file's R rows), not the app's fact sheet. CLAUDE.md: 'the check and the thing being checked were the same object'.
@@ -26,7 +27,7 @@
 // repository (its named positions are k116 26.Rxc7, k127 18.Qd2, k193 22...Ne5, k025 33.Kh2, k075 15.Bxd6: none is among these 40); the standing's words against the bar.
 // CONTROLS: gates/pairs/jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23.json.
 process.env.CT_EXTRACT_ALLOW_STALE='1';
-const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const fs=require('fs'),path=require('path');
 const L=require('../lib');const E=require('../engine-extract');
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const PART=process.env.CT_G555_GAMES||'';   // '0-3': a narrowed run (the first three games); it says so and cannot stand for the gate
@@ -62,7 +63,7 @@ L.run(async()=>{
         return {line:t.line||'',more:t.more||'',rung:t.rung||''};}catch(x){return {line:'THREW '+x.message,more:'',rung:'!'};}};
       rows.push({gi,i,nm:'game '+gi+' '+(Math.floor(i/2)+1)+(i%2?'...':'.')+R.plies[i].san,label:Lb,M,Ot,pre:R.positions[i],post:R.positions[i+1],mv:R.plies[i].move,a,rep:REP[i],last:i===N-1,
         best:a.bestMove||null,preF:fx(i),postF:fx(i+1),mine:tx(M),theirs:tx(Ot),none:BIG.test(Lb)?tx(null):null,tx});}
-    grades.push({gi,n:N,md5:crypto.createHash('md5').update(labels.join(',')).digest('hex').slice(0,12)});}
+    grades.push({gi,labels,at:(i)=>'game '+gi+' '+(Math.floor(i/2)+1)+(i%2?'...':'.')+R.plies[i].san});}
   const big=rows.filter(r=>BIG.test(r.label)),small=rows.filter(r=>r.label==='Inaccuracy');const cnt=(xs,f)=>xs.filter(f).length;
   const by={};for(const r of rows)by[r.label]=(by[r.label]||0)+1;
   const voices=(r)=>[['mine',r.mine],['theirs',r.theirs]].concat(r.none?[['nobody',r.none]]:[]);
@@ -138,12 +139,13 @@ L.run(async()=>{
 
   // h: no grade changes
   if(!GR)L.say(false,'TC-RV81h no grade changes: gates/fixtures/kunal/rv81-grades.json, the grades recorded from the tree before this job, is not there, so nothing was compared');
-  else{const diff=grades.filter(g=>{const w=GR.games[g.gi];return !w||w.n!==g.n||w.md5!==g.md5;});
-    L.say(grades.length>0&&diff.length===0,'TC-RV81h no grade changes: the grade of every move of '+grades.length+' games is the grade recorded from the tree before this job (chess.jsx '+GR.src+')',diff.slice(0,4));}
+  else{const diff=[];let n=0;for(const g of grades){const w=GR.games[g.gi]||'';if(w.length!==g.labels.length){diff.push('game '+g.gi+' has '+g.labels.length+' moves and the record '+w.length);continue;}
+      g.labels.forEach((Lb,i)=>{n++;if(GR.letters[Lb]!==w[i])diff.push(g.at(i)+': '+Lb+', recorded as '+(Object.keys(GR.letters).find(k=>GR.letters[k]===w[i])||w[i]));});}
+    L.say(n>0&&n===plies&&diff.length===0,'TC-RV81h no grade changes: '+n+' moves of '+grades.length+' games have the grade recorded from the tree before this job (commit '+String(GR.commit).slice(0,8)+', chess.jsx '+GR.src+'); '+diff.length+' differ',diff.slice(0,6));}
 
   // i: every sentence fits
   {const over=[];for(const r of rows)for(const [v,t] of voices(r)){const w=t.more?150:150;if(!t.line||t.line.length>w)over.push(r.nm+' ['+v+'] '+t.line.length+': '+t.line);}
     L.say(over.length===0,'TC-RV81i no sentence is empty or longer than the 150 letters it was asked for ('+rows.length+' slips, two or three readings each; '+over.length+' are)',over.slice(0,4));}
 
-  if(process.env.CT_G555_DUMP)fs.writeFileSync(process.env.CT_G555_DUMP,JSON.stringify({src:E.SOURCE_MD5,grades,rows:rows.map(r=>({nm:r.nm,label:r.label,fen:E.toFEN(r.pre),mine:r.mine,theirs:r.theirs,none:r.none}))}));
+  if(process.env.CT_G555_DUMP)fs.writeFileSync(process.env.CT_G555_DUMP,JSON.stringify({src:E.SOURCE_MD5,rows:rows.map(r=>({nm:r.nm,label:r.label,fen:E.toFEN(r.pre),mine:r.mine,theirs:r.theirs,none:r.none}))}));
 },'555-the-reason-for-a-slip-says-what-it-cost');
