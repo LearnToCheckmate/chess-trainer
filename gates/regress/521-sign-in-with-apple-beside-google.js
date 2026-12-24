@@ -46,6 +46,8 @@
 //  TC-WB8s both buttons, the same size; Apple's own sheet is asked once and no web window; the name the sheet gave is written into the account and shown at once.
 //  TC-WB8t deleting there: Apple's sheet confirms and the service is asked to take the token back with the phone's code (token type 3), then the account is gone.
 // CT_G521_ONLY=<letters, of off,on,flows,shell> runs some browser blocks (probes and pairs only; never the graded run); CT_G521_NODE_ONLY=1 the lines that need no browser.
+// CONTROL-RECORD: 714658b2 2026-12-24 total=22 red=15 scope=env:CT_G521_NODE_ONLY=1 how=THE PAIRS BREAK 521-apples-button-opens-googles-window applied to the tree (Apple's button goes Google's way): TC-WB8b, c, d, e, f, g, h and i red; a and j, which never tap Apple's button, stay green
+// CONTROL-RECORD: 714658b2 2026-12-24 total=22 red=2 scope=env:CT_G521_NODE_ONLY=1 how=THE PAIRS BREAK 521-apples-token-is-never-taken-back applied to the tree (deleting takes no token back): both lines of TC-WB8i that read the token went red. The browser lines (TC-WB8k to t) and the other two breaks have no record: no browser has run them
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const C=require('../drive/cloud'),P=require('../drive/page-cloud'),S=require('../drive/iphone-shell'),PL=require('../drive/play');
 const ROOT=path.join(__dirname,'..','..'),read=(f)=>fs.readFileSync(path.join(ROOT,f),'utf8');
