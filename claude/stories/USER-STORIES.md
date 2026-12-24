@@ -3554,6 +3554,15 @@ As a player I see no difference; as a builder I read only code that can run.
 - Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
 - A tap on the lesson's note leaves it in its bubble: no sheet comes over the board. (TC-LY35c)
 - A lesson has one row of buttons at its foot, upright and sideways. (TC-LY35d)
+### US-R327 The app can move to a new address, and what I have saved moves with me
+*Added in batch 18 (#557, builder seat B12), jobs/moving-to-a-new-address-keeps-saved-progress-2026-12-23 (WB4), a job of the new area Website and stores he asked for on Wed 23 Dec 2026: a phone keeps what the app has saved under the address it was saved at, so a new address would open empty. Off until a new address is set.*
+As a player with months of lessons, puzzles and games at the old address, I open the new one and find all of it there.
+- The old address says once that we have a new home. One tap opens it with everything: lessons, streaks, puzzles, games, reviews and settings. The menu, under More settings, has the way again. (TC-WB4)
+- Nothing is deleted at the old address, so a move that breaks off costs me nothing: I tap again. (TC-WB4)
+- When I have used both, a second move brings what is new at the old one and leaves what is newer at the new one. (TC-WB4)
+- When the accounts I follow at the two addresses are more than the app keeps, my own stays, and the app says which one left the list, as it does between two phones. (TC-WB4)
+- The icon on my iPhone's Home Screen keeps opening the old address. It tells me so, and three steps with a file take me to a new icon. (TC-WB4)
+- Signed in, my lessons, ratings and lists also come from my account. (the account's own stories)
 ### US-R361 While I wait for an online game, or for a move in one, I can play something else
 *Added in batch 18 (#557, builder seat B10), jobs/four-faults-of-online-play-beside-another-game-2026-12-23 (PL16), from the close read of PZ18 on 23 Dec 2026. A match found while I played the computer put the start position on that game's board, and my next move there was written over the game. "Computer thinking..." stayed over the whole next game when I left before the reply. A premove I had set waited until I came back, while my clock ran. After Later, a rematch's first move came without a word.*
 As a player who is waiting for someone online, I play a puzzle or the computer meanwhile, lose nothing of it, and am told when it is my turn.
