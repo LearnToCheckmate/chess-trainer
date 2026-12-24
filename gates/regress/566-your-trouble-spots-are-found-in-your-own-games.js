@@ -64,6 +64,7 @@ const keys=(a)=>(a&&a.keys||[]).join(',');const sorted=(a)=>(a&&a.keys||[]).slic
 // a position after n half-moves of a made-up game, by the app's full reader
 const after=(k,n)=>{const g=G.find(x=>x[0]===k);const R=E.loadSANs(E.pgnSans(g[4],40).slice(0,n));if(R.positions.length!==n+1)throw new Error('game '+k+' does not read to half-move '+n);return E.toFEN(R.positions[n]);};
 const two=(f)=>f.split(' ').slice(0,2).join(' ');
+const near=(v,w)=>Math.abs(v-w)<0.01;
 
 L.run(async()=>{
   // every made-up game reads to its end with the app's full reader: a line below is about the question, never about a typing slip in this file
@@ -134,4 +135,96 @@ L.run(async()=>{
    L.say(left.join(',')==='4,3,2,1,0,0'&&size.join(',')==='1,2,3,4,5,5','TC-DR12h warmed with no time to spend, one game is played out a call and the number left is said: '+left.join(', ')+' left, '+size.join(', ')+' played out',{left,size});
    const n1=E.GAMES_LOOK.size;const a=E.gamesAsk(fresh,{side:'w',has:['Pd4','Pe3','Nf3','Bd3']});const more=E.GAMES_LOOK.size-n1;const all=E.gamesWarm(fresh.concat(rows),1e6);
    L.say(more===0&&a.n===5&&all===0,'TC-DR12h an ask after the warming plays out none again ('+more+' more; its answer is the five games), and with time to spend a warming leaves none ('+all+' left)',{});}
+  // ═══ THE FINDER, in node, over made-up families of games. [name, his colour, the moves, one letter a game, oldest first: W won, D drawn, L lost]
+  const FAM=[
+   ['A1','w','d4 Nf6 Nf3 g6 e3 Bg7 Bd3 d6 c3 O-O O-O Nbd7 Nbd2 e5 e4 Re8','LLLW'],        // the Colle against ...g6 at Black's move 2,
+   ['A2','w','Nf3 g6 d4 Bg7 c3 d6 e3 Nf6 Bd3 O-O O-O Nbd7 Nbd2 e5 e4 Re8','LLD'],         // begun with 1.Nf3, ...g6 at move 1,
+   ['A3','w','d4 d5 Nf3 Nf6 e3 g6 Bd3 Bg7 c3 O-O Nbd2 c5 O-O Nc6 Re1 Qc7','LLL'],          // and at move 3: ten games, 1 won, 1 drawn, 8 lost, 15 in 100
+   ['B','w','d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6 Nbd2 Bd6 O-O O-O Re1 Qc7','WWWWWWWDLLLL'],
+   ['C','w','d4 d5 Nf3 Bf5 e3 e6 Bd3 Bxd3 Qxd3 Nf6 O-O c6 c3 Nbd7 Nbd2 Be7','WWWLLL'],
+   ['D','w','d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 c5 c3 Nc6 Nbd2 Qe7','WWWWLLLL'],       // the London: the bishop is out before the Colle's three men stand
+   ['E1','b','e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3 Qxe4+ Qe2 Qxe2+ Kxe2 Bg4','WLLL'],  // 3.Bb5, White takes c6 and then e5, at moves 4 and 5,
+   ['E2','b','e4 e5 Nf3 Nc6 Bb5 Nf6 d3 Bc5 h3 g6 Bxc6 dxc6 Nxe5 O-O Nf3 Be6','LLL'],          // and at moves 6 and 7, the knight on f6: seven games, 1 won, 6 lost, no position and no early move in all seven
+   ['E3','b','e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O Bg4 h3 h5 d3 Qf6 Nbd2 Ne7','WL'],
+   ['F','b','d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Ba5','WWWDLLLLL'],  // 1.d4 e5 2.dxe5: nine games, 3 won, 1 drawn, 5 lost, 38.9 in 100, near his usual
+   ['F2','b','d4 e5 d5 Bc5 e4 d6 Nf3 Nf6 Bg5 O-O Nc3 Bg4 h3 Bh5 Nb5 Bg6','WL'],               // the same opening, and White does not take
+   ['H','b','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3 Ba7','WWWWWWDLLLLL'],
+   ['I','b','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7 O-O O-O','WWWLLL']];
+  let T=0;const fam=[];for(const [nm,side,mv,res] of FAM)[...res].forEach((c,i)=>{T++;fam.push(E.gamesRow({pgn:mv,date:1000*T},nm+'-'+(i+1),side,c==='W'?'win':c==='D'?'draw':'loss',OPEN));});
+  const of=(nm)=>fam.filter(r=>nm.includes(r.k.split('-')[0])),ks=(a)=>a.map(r=>r.k||r).slice().sort().join(',');
+  const wdl=(s)=>s?s.n+' ('+s.w+' '+s.d+' '+s.l+')':'none';
+  L.say(FAM.every(f=>{const R=E.loadSANs(f[2].split(' '));return R.ok&&R.plies.length===16;})&&fam.length===74,'TC-DR12i DENOMINATOR the thirteen made-up families read to their end with the app\'s full reader, sixteen half-moves each: '+fam.length+' games, 36 with White and 38 with Black',{});
+
+  // ── i: what it finds by the results alone
+  const F0=E.spotFind(fam,{},OPEN),S0=F0.spots;
+  L.say(is(F0.usual.w,36,15,2,19)&&is(F0.usual.b,38,15,2,21)&&near(F0.usual.w.score,44.44)&&near(F0.usual.b.score,42.11),'TC-DR12i his usual with each colour: White '+wdl(F0.usual.w)+', '+F0.usual.w.score.toFixed(1)+' in 100; Black '+wdl(F0.usual.b)+', '+F0.usual.b.score.toFixed(1)+' (by hand 36 (15 2 19), 44.4, and 38 (15 2 21), 42.1)',{});
+  L.say(S0.length===2&&S0[0].name==='Colle against g6'&&S0[0].side==='w'&&is(S0[0],10,1,1,8)&&ks(S0[0].rows)===ks(of(['A1','A2','A3'])),'TC-DR12i the Colle against ...g6 at Black\'s move 1, 2 or 3, however his own moves were ordered, is one spot: "'+(S0[0]&&S0[0].name)+'", '+wdl(S0[0])+' (by hand 10 (1 1 8)); ...Bg7 and ...O-O stand in the same ten games, and the pawn move names it',{got:S0.map(s=>[s.name,s.n])});
+  L.say(!!S0[1]&&S0[1].name==='Spanish: takes c6, then e5'&&S0[1].side==='b'&&is(S0[1],7,1,0,6)&&ks(S0[1].rows)===ks(of(['E1','E2'])),'TC-DR12i 3.Bb5 where White takes on c6 and later on e5, at moves 4 and 5 in four games and at moves 6 and 7 in three: "'+(S0[1]&&S0[1].name)+'", '+wdl(S0[1])+' (by hand 7 (1 0 6)); the two games where e5 was not taken are not in it',{got:S0[1]&&S0[1].rows.map(r=>r.k)});
+  L.say(S0.length===2&&S0[0].under>S0[1].under&&near(S0[0].under,29.44)&&near(S0[1].under,27.82),'TC-DR12i the one furthest under his usual comes first: '+S0.map(s=>s.name+' '+s.under.toFixed(1)).join(', ')+' (by hand 29.4 and 27.8)',{});
+
+  // ── j: a pawn or more behind after move 10 in half of the games, once they are read
+  {const rd=(n,v)=>{const o={};of(['F']).forEach((r,i)=>{o[r.k]={a:i<n?v:20};});return o;},find=(r)=>E.spotFind(fam,r,OPEN),en=(f)=>f.spots.find(s=>/^Englund/.test(s.name));
+   const five=find(rd(5,-150)),four=find(rd(4,-150)),soft=find(rd(5,-99)),part=rd(5,-150);delete part['F-9'];const less=find(part);
+   L.say(!!en(five)&&en(five).name==='Englund Gambit: takes e5'&&is(en(five),9,3,1,5)&&five.spots.length===3&&five.spots[2]===en(five),'TC-DR12j 1.d4 e5 2.dxe5, near his usual by its results, is a spot when he is a pawn or more behind after move 10 in five of its nine games: "'+(en(five)?en(five).name:'none')+'", '+wdl(en(five))+', and it comes last of the three',{got:five.spots.map(s=>s.name)});
+   L.say(!en(four)&&!en(soft)&&!en(less)&&!en(F0),'TC-DR12j not in four of the nine, not at 0.99 behind, not while one of the nine is still unread, and not before any is ('+[four,soft,less,F0].map(f=>f.spots.length).join(', ')+' spots)',{});}
+
+  // ── k: two groups that share more than half of their games are one; at most three; the games to read come strongest first
+  {const over=(a,b)=>{const S=new Set(a.rows.map(r=>r.k));return b.rows.filter(r=>S.has(r.k)).length*2>Math.min(a.n,b.n);};const is6=F0.groups.filter(g=>g.is);
+   L.say(is6.length>=6&&!over(S0[0],S0[1])&&is6.every(g=>S0.some(s=>over(s,g))),'TC-DR12k '+is6.length+' groups meet the rule, and every one of them shares more than half of its games with one of the two that are kept',{groups:is6.map(g=>E.spotName(g)+' '+g.n)});
+   const seen=new Set(F0.need.map(x=>x[0]));L.say(F0.need.length===seen.size&&F0.need.slice(0,17).every(x=>x[1]===true)&&ks(F0.need.slice(0,17).map(x=>x[0]))===ks(S0[0].rows.concat(S0[1].rows))&&F0.need.slice(17).every(x=>x[1]===false),'TC-DR12k what is to be read, each game once: the seventeen games of the two spots whole and first, then '+(F0.need.length-17)+' others for their tenth move alone',{first:F0.need.slice(0,3)});
+   const big=[];for(let i=0;i<30;i++)big.push(E.gamesRow({pgn:FAM[0][2],date:5000+i},'z'+i,'w',i<3?'win':'loss',OPEN));for(let i=0;i<30;i++)big.push(E.gamesRow({pgn:FAM[3][2],date:100+i},'y'+i,'w','win',OPEN));
+   const fb=E.spotFind(big,{},OPEN);L.say(fb.spots.length===1&&fb.spots[0].n===30&&fb.need.filter(x=>x[1]).length===E.SPOT_READ&&E.SPOT_READ===24&&fb.need[0][0]==='z29','TC-DR12k of a spot with thirty games the newest twenty-four are read ('+fb.need.filter(x=>x[1]).length+', the first of them '+fb.need[0][0]+')',{});}
+
+  // ── l: his opening as the app names it, and the names of the spots
+  {const nm=(side,mv)=>E.spotOpening(E.gamesRow({pgn:mv,date:1},'n:'+side+mv,side,'win',OPEN),OPEN);
+   const got=[['w','Nf3 d5 d4 Nf6 c3 g6 e3 Bg7 Bd3 O-O','Colle System'],['w','d4 f5 Nf3 Nf6 e3 e6 Bd3 d5','Colle System'],['w','d4 d5 Nf3 Nf6 Bf4 e6 e3 Bd6','London System'],['w','d4 d5 e3 Nf6 Bd3 e6 Nf3 c5','Colle System'],['w','d4 d5 e3 Nf6 Bd3 e6 f4 c5','Stonewall Attack'],
+     ['w','d4 d5 c4 e6 Nf3 Nf6 e3 Be7',"Queen's Gambit Declined"],['w','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7','French Defense'],['b','e4 e5 Bc4 Nc6 Nf3 f5 d3 Nf6','Rousseau Gambit'],['b','d4 e5 dxe5 Bc5 Nf3 d6 exd6 Ne7','Englund Gambit'],['b','Nf3 Nc6 e4 e5 Bb5 a6','Ruy L\u00f3pez (Spanish)'],['w','a3 a6 b3 b6','1.a3 a6']].map(x=>[x[2],nm(x[0],x[1])]);
+   const bad=got.filter(x=>x[0]!==x[1]);L.say(got.length===11&&bad.length===0,'TC-DR12l his opening by the lessons\' names, whatever the order of moves: eleven openings, among them a Colle against the Dutch, a London that has the Colle\'s men too, a Stonewall by its f4, a French where Bg5 is no Trompowsky, a Rousseau from the Bishop\'s Opening, a trap under its opening, and 1.a3 a6 that no lesson knows ('+(got.length-bad.length)+' right)',{bad});
+   const g=(o)=>E.spotName(Object.assign({side:'w',rows:[{sans:'e4 e5 Nf3 Nc6 Bc4 Bc5'.split(' ')}]},o));const names=[g({kind:'reply',op:'Colle System',reply:'g6'}),g({kind:'reply',op:'London System',reply:'O-O'}),g({kind:'reply',op:'Italian Game',reply:'Nxe4'}),g({kind:'reply',op:'Scotch Game',reply:'d4',whole:true}),g({kind:'pos',op:'Italian Game',at:6}),g({kind:'pos',op:"Bishop's Opening",at:3}),g({kind:'takes',op:'Slav Defense',takes:['c4','d5']})];
+   const want=['Colle against g6','London against early castling','Italian: takes e4','Scotch','Italian: after 3...Bc5',"Bishop's Opening: after 2.Nf3",'Slav: takes c4, then d5'];
+   L.say(names.join('|')===want.join('|'),'TC-DR12l the names by rule: '+names.map(x=>'"'+x+'"').join(', '),{want});}
+
+  // ── m: fewer than six games of anything
+  {const few=E.spotFind(of(['A1','E3']).concat(fam.filter(r=>r.k==='B-1')),{},OPEN),none=E.spotFind([],{},OPEN),five=E.spotFind(of(['A1','A2','A3']).slice(0,5),{},OPEN);
+   L.say(few.spots.length===0&&few.most===5&&five.spots.length===0&&five.most===5&&five.need.length===0&&none.n===0&&none.most===0,'TC-DR12m with fewer than six games of anything there is no spot and nothing to read; the most of one kind is counted for the page to say ('+few.most+', '+five.most+' and '+none.most+')',{});}
+
+  // ── n: a game is read. The engine is made up: it answers what this file says for each half-move, and its best move is the one played wherever nothing else is said
+  {const long='d4 Nf6 Nf3 g6 e3 Bg7 Bd3 d6 c3 O-O O-O Nbd7 Nbd2 e5 e4 Re8 Re1 h6 h3 a6 a3 b6 b4 Bb7 Bb2 c6 Rc1 b5 a4 Qc7 axb5 axb5 Qb3 Nb6 dxe5 dxe5 c4 bxc4 Nxc4 Nxc4 Rxc4 Red8'.split(' ');
+   const R=E.loadSANs(long),uci=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr);const other=(i)=>uci(E.getLegal(R.positions[i]).find(m=>uci(m)!==uci(R.plies[i].move)));
+   L.say(R.ok&&R.plies.length===42,'TC-DR12n DENOMINATOR the game made up for the reading is 42 half-moves long and plays out',{});
+   const asked=[],eng=(cp,best)=>async(fen,i)=>{asked.push(i);return {cp:cp[i]===undefined?0:cp[i],best:best.includes(i)?other(i):i<R.plies.length?uci(R.plies[i].move):null};};
+   const row=(side)=>E.gamesRow({pgn:long.join(' '),date:1},'read:'+side,side,'loss',OPEN);
+   // White: ahead 0.80 after move 10, 0.60 behind after move 20. Half-move 6 (his move 4): 0.30 lost, no miss. 8: 0.31, a miss. 10: lost before it. 12: still winning after it. 14: 2.00, a miss. 2 (his move 2): not looked at
+   const cp={20:80,40:-60,2:200,3:-200,6:50,7:20,8:50,9:19,10:-500,11:-900,12:900,13:500,14:150,15:-50},x=await E.spotRead(row('w'),true,eng(cp,[2,6,8,10,12,14]));
+   L.say(!!x&&x.a===80&&x.b===-60&&x.m.map(q=>q[0]+':'+q[2]).join(',')==='8:31,14:200'&&x.m[0][1]===other(8),'TC-DR12n a game of his with White: '+(x?x.a+' after move 10, '+x.b+' after move 20, and '+x.m.length+' misses, '+x.m.map(q=>'half-move '+q[0]+' by '+q[2]).join(' and '):'nothing')+' (by hand 80, -60, and 8 by 31 and 14 by 200: 0.30 is no miss, nor is a move made when he was lost or that still wins, nor one before move 3)',{m:x&&x.m});
+   asked.length=0;const y=await E.spotRead(row('b'),true,eng({20:80,40:-60,7:-50,8:-19,9:-50,10:-20},[7,9]));
+   L.say(!!y&&y.a===-80&&y.b===60&&y.m.length===1&&y.m[0][0]===7&&y.m[0][2]===31,'TC-DR12n the same game with Black is read from his side: '+(y?y.a+' and '+y.b+', a miss of '+(y.m[0]&&y.m[0][2]):'nothing')+' (by hand -80, 60 and 31)',{});
+   L.say(new Set(asked).size===asked.length&&asked.length===22,'TC-DR12n no position is asked for twice: '+asked.length+' questions (his 18 moves from move 3 to move 20, the two positions after his other choices, and the ones after move 10 and move 20)',{asked:asked.slice().sort((a,b)=>a-b).join(',')});
+   asked.length=0;const z=await E.spotRead(row('w'),false,eng(cp,[]));const z2=await E.spotRead(row('w'),true,eng(cp,[]),{a:33});
+   L.say(!!z&&z.a===80&&!('m' in z)&&asked[0]===20&&!!z2&&z2.a===33&&!asked.slice(1).includes(21)&&(await E.spotRead(row('w'),true,async(f,i)=>i===14?null:{cp:0,best:null}))===null,'TC-DR12n asked for the tenth move alone it reads that and no more; what was read before is not read again; and an engine that stops half way leaves nothing',{z,z2:z2&&z2.a});
+   const mate=E.gamesRow({pgn:'f3 e5 g4 Qh4#',date:1},'mate','b','win',OPEN),mt=await E.spotRead(mate,true,async()=>({cp:0,best:null}));L.say(!!mt&&mt.a===1000&&mt.b===1000&&mt.m.length===0,'TC-DR12n a game that was over sooner answers with its last position: the mate he gave at move 2 is '+(mt&&mt.a)+' after move 10 and after move 20',{});
+   const aim=(fen,san)=>{const g=E.fromFEN(fen);return E.spotAims(g,E.findMoveBySAN(g,san));},P='r2q1rk1/pppnppbp/3p1np1/8/3P2b1/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 8';
+   L.say(aim(P,'h3')==='Bg4'&&aim(P,'Re1')===''&&aim(P,'e4')===''&&aim('4k3/8/8/3q1r2/8/8/2N5/4K3 w - - 0 1','Ne3')==='Qd5'&&aim('4k3/8/8/8/6b1/5N1P/8/4K3 w - - 0 1','hxg4')==='','TC-DR12n the piece a best move goes for: h3 goes for the bishop on g4, a rook move and a pawn move at nothing, a fork for the queen before the rook, and a capture names none',{});}
+
+  // ── o: what the readings of a spot say together, and the line in words
+  {const R10=of(['A1','A2','A3']).slice().sort((p,q)=>q.at-p.at),A=[75,75,120,30,90,-10,200,-80,60,150],B=[-68,-68,-200,-90,10,-40,-300,-60,20,-130],h=(i,on)=>[i,'h2h3',70,'h3',on],rd={};R10.forEach((r,i)=>{rd[r.k]={a:A[i],b:B[i],m:i<3?[h(18,'Bg4')]:i===3?[h(18,''),h(22,'Bg4')]:i<6?[[20,'d1e2',50,'Qe2','']]:[]};});
+   const s=E.spotSlip(R10,rd),line=E.spotLine(s);
+   L.say(s.read===10&&s.a===75&&s.b===-68&&s.ok===9&&!!s.miss&&s.miss.san==='h3'&&s.miss.times===5&&s.miss.games.length===4&&s.miss.on==='Bg4','TC-DR12o ten games together: the middle one is '+s.a+' after move 10 and '+s.b+' after move 20, he was level or better after move 10 in '+s.ok+', and '+(s.miss?s.miss.san+' was missed '+s.miss.times+' times in '+s.miss.games.length+' games, most of them with '+s.miss.on:'no move stands out')+' (by hand 75, -68, 9, and h3 5 times in 4 games, 4 of them with a bishop on g4)',{});
+   L.say(line==='Ahead after 10 moves, behind after 20. The move you miss most is h3, when the bishop sits on g4.','TC-DR12o the line his picture has: "'+line+'"',{});
+   const part=Object.assign({},rd);delete part[R10[9].k];L.say(E.spotLine(E.spotSlip(R10,part))===''&&E.spotLine(null)===''&&E.spotSlip(R10,part).read===9,'TC-DR12o while one of the ten is unread there is no line',{});
+   const say=(a,b,miss)=>E.spotLine({of:6,read:6,a,b,ok:0,miss:miss||null}),got=[say(-146,-200),say(-100,0,{san:'Qd4',on:'Ne5'}),say(-50,-50),say(-49,-49),say(49,-50),say(50,60),say(10,70,{san:'O-O',on:''}),say(-300,-300)];
+   const want=['After 10 moves you are a pawn and a half behind. Learn the best way to play it.','After 10 moves you are a pawn behind. The move you miss most is Qd4, when the knight sits on e5.','After 10 moves you are half a pawn behind. Learn the best way to play it.','Level after 10 moves and after 20. These games slip later on.','Level after 10 moves, behind after 20.','Ahead after 10 moves and after 20. These games slip later on.','Level after 10 moves, ahead after 20. The move you miss most is O-O.','After 10 moves you are three pawns or more behind. Learn the best way to play it.'];
+   L.say(got.join('|')===want.join('|'),'TC-DR12o the other lines, word for word, at the edges of half a pawn: '+got.length+' of them',{got,want});
+   const two=E.spotSlip(R10,Object.fromEntries(R10.map((r,i)=>[r.k,{a:0,b:0,m:i<2?[h(18,'Bg4')]:[]}])));L.say(two.miss===null&&two.read===10,'TC-DR12o a move missed in two games only is not called the one he misses most',{});
+   L.say(E.spotCount({n:7,w:1,d:0,l:6})==='7 games: 1 won, 6 lost'&&E.spotCount({n:20,w:3,d:1,l:16})==='20 games: 3 won, 1 drawn, 16 lost','TC-DR12o the results in words: "'+E.spotCount({n:20,w:3,d:1,l:16})+'", and with nothing drawn "'+E.spotCount({n:7,w:1,d:0,l:6})+'"',{});}
+
+  // ── p: his 40 games of September with the review's own stored numbers (gates/fixtures/kunal), against figures this file takes straight out of those numbers
+  {const D=JSON.parse(fs.readFileSync(path.join(ROOT,'gates/fixtures/kunal/kunal-40-evals.json'),'utf8')).games,byGi={};for(const u of Object.keys(D))byGi[D[u].gi]=D[u].entry;
+   const t=fs.readFileSync(path.join(ROOT,'gates/fixtures/kunal/kunal-40.pgn'),'utf8').split(/\n\n(?=\[Event )/).filter(s=>s.trim()),tag=(p,k)=>(new RegExp('\\['+k+' "([^"]*)"').exec(p)||[])[1],me='kunal2023';
+   const mine=t.map((p,i)=>{const side=(tag(p,'White')||'').toLowerCase()===me?'w':'b',R=tag(p,'Result');return E.gamesRow({pgn:p,date:i+1},'k'+i,side,R==='1/2-1/2'?'draw':(R==='1-0')===(side==='w')?'win':'loss',OPEN);});
+   const reads={};let ok=0,plain=0;for(let i=0;i<mine.length;i++){const e=byGi[i],r=mine[i],x=await E.spotRead(r,true,async(f,j)=>({cp:e.evW[j],best:e.bU[j]||null}));reads[r.k]=x;
+     const N=E.loadSANs(r.sans).plies.length,v=(j)=>Math.max(-1000,Math.min(1000,(r.side==='b'?-1:1)*(e.evW[Math.min(j,N)]??NaN)));plain++;if(x&&(x.a===v(20)||Number.isNaN(v(20)))&&(x.b===v(40)||Number.isNaN(v(40))))ok++;}
+   const F=E.spotFind(mine,reads,OPEN),mid=(a)=>{a=a.slice().sort((p,q)=>p-q);return a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;},H=F.groups.find(g=>g.id==='w|reply|Colle System|e6');
+   const by=mine.filter(r=>r.side==='w'&&r.sans.slice(1,10).filter((x,i)=>i%2===0).includes('e6')&&/^d4/.test(r.sans.join(' '))&&r.sans.slice(0,16).includes('e3'));
+   L.say(ok===40&&plain===40&&!!H&&ks(H.rows)===ks(by)&&by.length===9&&H.mid===mid(by.map(r=>reads[r.k].a)),'TC-DR12p over his 40 games, read out of their stored reviews: after move 10 and after move 20 each game reads what its review holds, turned to his side ('+ok+' of '+plain+'), and his Colle against an early ...e6 is '+(H?wdl(E.spotTally(H.rows))+', the middle game '+H.mid+' after move 10':'not found')+' (straight out of the numbers: '+by.length+' games, '+(by.length?mid(by.map(r=>reads[r.k].a)):'-')+')',{});}
 },'566-your-trouble-spots-are-found-in-your-own-games');
