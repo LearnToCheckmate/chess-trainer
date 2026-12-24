@@ -11,6 +11,7 @@
 //   'none e7 w'     no white man bears on e7 (his king neither) ; 'none' for a side that has no guard there
 //   'bears 2 d7 w'  two white men bear on d7
 //   'open d'        no pawn stands on the d-file
+//   'safe d5 b'     no black pawn can ever attack d5: none stands behind it on the files beside it
 //   'only Kd8'      it is the only legal reply there ; 'can Nxb8' it is one of them ; 'cannot exd5' it is none
 //   'runs d8'       the squares the side to move's king can legally go to are exactly these, joined by commas ('runs -' none)
 //   'threat Qxh3#'  if the side to move passed, the other side would have this move (the mark # or + must come true)
@@ -46,6 +47,7 @@ module.exports=(E)=>{
    if((m=/^runs (\S+)$/.exec(f))){const k=king(g,g.turn),L=legal(g).filter(x=>nm(x.fr,x.fc)===k&&!x.castle).map(x=>nm(x.tr,x.tc)).sort().join(',')||'-';return L===(m[1]==='-'?'-':m[1].split(',').sort().join(','))?'':'the king can go to '+L;}
    if((m=/^threat (\S+)$/.exec(f))){if(E.getStatus(g)==='check')return 'the side to move is in check and cannot pass';const r=step(pass(g),m[1]);return r.err||'';}
    if((m=/^line (.+)$/.exec(f))){let h=g;for(const s of m[1].split(' ')){const r=step(h,s);if(r.err)return r.err;h=r.g;}return '';}
+   if((m=/^safe ([a-h][1-8]) ([wb])$/.exec(f))){const [r,c]=rc(m[1]),o=all(g,m[2]).filter(s=>{const [y,x]=rc(s);return man(g,s).t==='p'&&Math.abs(x-c)===1&&(m[2]==='b'?y<r:y>r);});return o.length?'the pawn on '+o.join(', ')+' could still attack '+m[1]:'';}
    if((m=/^after (.+?) \| (.+)$/.exec(f))){let h=g;for(const s of m[1].split(' ')){const r=step(h,s);if(r.err)return r.err;h=r.g;}return ask(h,m[2]);}
    if(f==='check'||f==='mate'||f==='free'){const s=E.getStatus(g),is=s==='checkmate'?'mate':s==='check'?'check':'free';return is===f?'':'it is '+is;}
    if((m=/^men ([wb]) (\d+)$/.exec(f))){const n=count(g,m[1],t=>t!=='k'&&t!=='p');return n===+m[2]?'':'there are '+n;}
