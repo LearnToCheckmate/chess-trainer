@@ -35,7 +35,7 @@
 //  (o) zero app errors.
 // CT_G544_CELLS=<a,b> runs some sizes; CT_G544_ONLY=node runs the node lines alone (a subset is never the whole gate). CT_G544_SHOT=<path prefix> takes a picture of the first step
 // and of the end of each lesson at each size.
-// CONTROLS: gates/pairs/jobs/first-steps-lessons-one-to-five-2026-12-23.json.
+// CONTROLS: gates/pairs/jobs/first-steps-lessons-one-to-five-2026-12-23.json. The one for (p), the-tick-keeps-its-place-in-every-row, has not run yet (24 Dec 2026).
 // KNOW ITS LIMIT: see gates/drive/first-steps.js; the walk uses the document's wrong taps, so a wrong tap the document does not name is read in node only.
 const L=require('../lib');
 const F=require('../drive/first-steps');
