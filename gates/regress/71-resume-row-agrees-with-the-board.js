@@ -213,10 +213,10 @@ for(const g of GEOS){
     // SO THE CARD IS DISMISSED THE WAY A PLAYER DISMISSES IT, and the dismissal is ASSERTED rather than
     // assumed: a silent dependency on the card not being there is exactly what this item removed, and
     // replacing it with a silent dependency on 'Got it' working would be the same fault one step along.
-    const hadCard=await b.page.evaluate(()=>!![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())));
+    const hadCard=await b.page.evaluate(()=>!![...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())));
     L.say(hadCard||!entered,G+' TC-R64d B1a2 ARRIVAL: the lesson intro card is UP after the driver held it, so the dismissal below is a change and not a no-op',{hadCard,entered});
-    if(hadCard){ await b.tapText(/^Got it/).catch(()=>{}); await b.settle(400); }
-    const cardGone=await b.page.evaluate(()=>!document.querySelector('button')||![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())));
+    if(hadCard){ await b.tapText(/^Watch the moves/).catch(()=>{}); await b.settle(400); }
+    const cardGone=await b.page.evaluate(()=>!document.querySelector('button')||![...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())));
     L.say(cardGone,G+' TC-R64d B1a3 the intro card is dismissed, so the close below reaches the lesson and not the card overlay',{cardGone});
     await closeLesson(b);
     await b.tile('Play').catch(()=>{}); await b.settle(800);

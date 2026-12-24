@@ -134,7 +134,7 @@ const eloChrome=(b)=>b.page.evaluate(()=>{
   const sliders=[...document.querySelectorAll('input[type=range]')].filter(x=>{const r=x.getBoundingClientRect();return r.width>2&&r.height>2;}).length;
   const eloPills=[...document.querySelectorAll('span')].filter(x=>/\u2248\s*\d+\s*Elo/.test(x.innerText||'')).map(x=>(x.innerText||'').trim());
   const botChips=[...document.querySelectorAll('span')].filter(x=>/vs Computer|^(Pip|Rosa|Milo|Astrid|Viktor)$/.test((x.innerText||'').trim())).map(x=>{const r=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),y:Math.round(r.top)};});
-  const strengthLines=[...document.querySelectorAll('span')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&+getComputedStyle(x).opacity>0&&/Strength now ~?\s*\d+\s*Elo/.test((x.innerText||'').trim())&&![...x.children].some(c=>/Strength now/.test(c.innerText||''));}).map(x=>(x.innerText||'').trim());   // #557 B6 PL9 (Desk 233 B): the strength line in the coach line's place
+  const strengthLines=[...document.querySelectorAll('span')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&+getComputedStyle(x).opacity>0&&/ is now \d{3,4}, a little (?:easier|harder)$| stays at \d{3,4}$/.test((x.innerText||'').trim())&&![...x.children].some(c=>/ is now \d{3,4}, a little/.test(c.innerText||''));}).map(x=>(x.innerText||'').trim());   // #557 B6 PL9 (Desk 233 B): the strength line in the coach line's place
   return {sliders,eloPills,botChips,strengthLines};
 });
 

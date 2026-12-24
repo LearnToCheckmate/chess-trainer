@@ -223,7 +223,7 @@ L.run(async()=>{
    L.say(legalReplies===W.length-1,'TC-LS-072 the lone king answers every move with a legal move of its own ('+replies.join(' ')+')',replies);
    L.say(/^✓ Kc4(?: —|:) the king answers Ka4\. Stage 1 done\. Stage 2 of 2 · Mate on the edge/.test(stNote),'TC-LS-072 after 7.Kc4 Ka4 (the king can reach only a4 and a5) the note closes stage 1 and opens stage 2',stNote);
    L.say(/ is checkmate!/.test(last)&&E.getStatus(g)==='checkmate','TC-LS-072 the run ends in a checkmate the board bears out',last);
-   L.say(/Flawless/.test(last)&&(await learnDays(b,NAME))===1,'TC-LS-072 the flawless run banks the day (ct_learnprog: '+(await learnDays(b,NAME))+')',last);
+   L.say(/No mistakes/.test(last)&&(await learnDays(b,NAME))===1,'TC-LS-072 the flawless run banks the day (ct_learnprog: '+(await learnDays(b,NAME))+')',last);
    await b.shot('g156-mate');});
 
   // TC-LS-075 (browser): the refusal's note names the way out, every claim in it is re-derived here from the board with the app's own move

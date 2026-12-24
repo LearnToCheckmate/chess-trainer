@@ -97,7 +97,7 @@ const whole=(c)=>!!c&&c.found&&!!c.ink&&!!c.room&&!!c.box&&c.arrow&&c.inRow&&c.i
 const fit=(c)=>c&&c.found&&c.ink&&c.room?('"'+c.txt+'" '+c.ink.w+' wide in '+Math.round((c.room.r-c.room.l)*10)/10+(c.inRow?'':', the box NOT clear in its row')):'not read';
 const tapAt=async(b,x,y,w)=>{await b.page.mouse.click(x,y);await b.settle(w==null?600:w);};
 // a lesson chosen from the list opens with its intro card up: 'Got it' puts it away, as he would
-const gotIt=async(b)=>{for(let i=0;i<3;i++){const at=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1);if(!g)return null;const q=g.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});if(!at)return;await b.page.mouse.click(at.x,at.y);await b.settle(700);}};
+const gotIt=async(b)=>{for(let i=0;i<3;i++){const at=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1);if(!g)return null;const q=g.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});if(!at)return;await b.page.mouse.click(at.x,at.y);await b.settle(700);}};
 async function launch(geo,name){const g=INS[geo]?geo.replace(/i$/,''):geo;return L.launch(Object.assign({geo:g,name:'g430-'+name+'-'+geo,store:{ct_pool:'3'}},INS[geo]?{realInsets:INS[geo]}:{}));}
 const first=e=>String(e&&e.message||e).split('\n')[0].slice(0,160);
 

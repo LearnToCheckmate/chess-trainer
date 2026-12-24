@@ -1,0 +1,111 @@
+{
+ "job": "the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23",
+ "about": "RV81 (#557, batch 18 B4; the second app audit's B1-01, B1-02, B1-05, B1-09, B1-13). Gate 555, node only: the sentence of every Inaccuracy, Mistake, Miss and Blunder of his 40 recorded games, read as his own move and as his opponent's (the three larger grades as nobody's too), each clause judged by gates/explain-truth.js slipClaims, its own reading of the board and of the recorded engine lines. NOT COVERED: the sentences on a screen, whether the reason given is the best one (the job's close asks a second reader for 60), the audit's own 31 games (not in the repository).",
+ "gate": "gates/regress/555-the-reason-for-a-slip-says-what-it-cost.js",
+ "checks": [
+  "TC-RV81[a-k] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-stock-lines",
+   "match": "^TC-RV81b "
+  },
+  {
+   "name": "the-best-reply",
+   "match": "^TC-RV81c "
+  },
+  {
+   "name": "threats",
+   "match": "^TC-RV81d "
+  },
+  {
+   "name": "a-miss-and-steadier",
+   "match": "^TC-RV81e "
+  },
+  {
+   "name": "no-bare-verdict",
+   "match": "^TC-RV81f "
+  },
+  {
+   "name": "grades",
+   "match": "^TC-RV81h "
+  },
+  {
+   "name": "fits",
+   "match": "^TC-RV81i "
+  },
+  {
+   "name": "two-captures",
+   "match": "^TC-RV81g "
+  },
+  {
+   "name": "what-a-line-wins",
+   "match": "^TC-RV81j "
+  },
+  {
+   "name": "every-clause-read",
+   "match": "^TC-RV81k "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-blunder-keeps-the-stock-line",
+   "patch": "breaks/g555-a-blunder-keeps-the-stock-line.diff",
+   "why": "every slip is treated as a small one at the ladder's last rung, so a Mistake, a Miss and a Blunder say 'Nothing is lost at once' and 'Nothing to win at once' again and the opponent's best reply is not named",
+   "mustFailIn": [
+    "the-stock-lines",
+    "the-best-reply"
+   ]
+  },
+  {
+   "name": "a-threat-the-answer-takes-is-named",
+   "patch": "breaks/g555-a-threat-the-answer-takes-is-named.diff",
+   "why": "the engine's answer to the reply is not looked at, so a threat by a piece that is simply taken is named again (game 1, 18.cxd4: ...Nxe5 'threatening 19...Nxd3', and the knight on e5 is taken)",
+   "mustFailIn": [
+    "threats"
+   ]
+  },
+  {
+   "name": "a-miss-opens-with-its-verdict",
+   "patch": "breaks/g555-a-miss-opens-with-its-verdict.diff",
+   "why": "a Miss opens 'You let a good chance go.' again and the move that was missed is named only where a rung or the better clause happens to name it",
+   "mustFailIn": [
+    "a-miss-and-steadier"
+   ]
+  },
+  {
+   "name": "a-long-reason-has-no-short-form",
+   "patch": "breaks/g555-a-long-reason-has-no-short-form.diff",
+   "why": "a mate's run and an engine line have no short form, so in a box too narrow for them the reason is dropped and the verdict stands alone",
+   "mustFailIn": [
+    "no-bare-verdict"
+   ]
+  },
+  {
+   "name": "what-a-line-wins-is-not-crossed-out",
+   "patch": "breaks/g555-what-a-line-wins-is-not-crossed-out.diff",
+   "why": "the pieces a line takes are not set against the pieces it gives, so a bishop that takes a knight and is taken back reads as a win of 'material' (game 2, 12...Bc4: 'You missed 12...Bb4, which wins material', where the line wins two pawns)",
+   "mustFailIn": [
+    "a-miss-and-steadier"
+   ]
+  },
+  {
+   "name": "a-line-is-counted-only-where-it-settles",
+   "patch": "breaks/g555-a-line-is-counted-only-where-it-settles.diff",
+   "why": "a line is counted to where it settles and no further, so a pawn that is taken back five moves on is said to be won (game 13, 5.Bd3: '5.Qe2 was better: it wins their pawn')",
+   "mustFailIn": [
+    "a-miss-and-steadier"
+   ]
+  },
+  {
+   "name": "a-trade-reads-as-a-piece-lost",
+   "patch": "breaks/g555-a-trade-reads-as-a-piece-lost.diff",
+   "why": "the engine's answer to the reply is not looked at, so a trade reads as a piece lost (game 2, 20...Rg1+: 'Your opponent's best reply is the rook move 21.Rxg1: it takes your rook', and ...Qxg1 takes back)",
+   "mustFailIn": [
+    "the-best-reply"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

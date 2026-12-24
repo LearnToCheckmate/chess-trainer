@@ -51,12 +51,12 @@ L.run(async()=>{
     L.say(mp.found&&mp.onTop,tag+' PRECONDITION the sheet shows the Mastery plan row and the tap point is that row',mp);
     if(mp.found&&mp.onTop){await b.page.mouse.click(mp.x,mp.y);await b.settle(900);}
     // (4) a Run row reachable by the sheet's own scroller
-    const run=await b.page.evaluate(async()=>{const btn=[...document.querySelectorAll('button')].filter(x=>/(^|\s)Run$/.test((x.innerText||'').trim()));if(!btn.length)return {n:0};
+    const run=await b.page.evaluate(async()=>{const btn=[...document.querySelectorAll('button')].filter(x=>/(^|\s)Practice$/.test((x.innerText||'').trim()));if(!btn.length)return {n:0};
       const el=btn[0];let sc=el.parentElement;while(sc&&!(/(auto|scroll)/.test(getComputedStyle(sc).overflowY)&&sc.scrollHeight>sc.clientHeight+1))sc=sc.parentElement;
       const r0=el.getBoundingClientRect();if(sc){sc.scrollTop+=r0.top+r0.height/2-innerHeight/2;await new Promise(r=>setTimeout(r,250));}
       const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const at=document.elementFromPoint(x,y);
       return {n:btn.length,scroller:!!sc,moved:Math.round(r0.top-r.top),inView:y>0&&y<innerHeight,onTop:!!at&&(el===at||el.contains(at)),t:(el.innerText||'').trim()};});
-    L.say(run.n>=1,tag+' DENOMINATOR the plan sheet shows its Run rows ('+run.n+')',run);
-    L.say(run.n>=1&&run.inView&&run.onTop,tag+' the first Run row is reachable: brought on screen'+(run.scroller?' by the sheet\'s own scroller (moved '+run.moved+'px)':' (already on screen)')+' and the element at its centre is that button',run);
+    L.say(run.n>=1,tag+' DENOMINATOR the plan sheet shows its Practice rows ('+run.n+')',run);
+    L.say(run.n>=1&&run.inView&&run.onTop,tag+' the first Practice row is reachable: brought on screen'+(run.scroller?' by the sheet\'s own scroller (moved '+run.moved+'px)':' (already on screen)')+' and the element at its centre is that button',run);
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
 },'248-coach-plan-opens-from-home');

@@ -23,7 +23,7 @@ const named=(t,S)=>String(t).replace(/\{name\}/g,S.name);
 function counts(root){const s=read(root,'chess.jsx')||'',l=read(root,'lessons.js')||'';const win={};try{new Function('window','self','globalThis','document',l)(win,win,win,{});}catch(e){}const C=win.CTLESSONS||{};
   const lit=(name)=>{const at='const '+name+'=[';const i=s.indexOf(at);if(i<0)return null;let d=0,q=null,k=i+at.length-1;const st=k;for(;k<s.length;k++){const c=s[k];if(q){if(c==='\\')k++;else if(c===q)q=null;continue;}if(c==='"'||c==="'"||c==='`'){q=c;continue;}
       if(c==='/'&&s[k+1]==='*'){k=s.indexOf('*/',k)+1;continue;}if(c==='/'&&s[k+1]==='/'){k=s.indexOf('\n',k);continue;}if(c==='['||c==='{'||c==='(')d++;else if(c===']'||c==='}'||c===')'){d--;if(!d)break;}}try{return new Function('return '+s.slice(st,k+1))();}catch(e){return null;}};
-  const elo=/const ELO_MIN=(\d+), ELO_MAX=(\d+);/.exec(s)||[],tile=/sub:'(\d+) tactical puzzles'/.exec(s)||[];
+  const elo=/const ELO_MIN=(\d+), ELO_MAX=(\d+);/.exec(s)||[],tile=/sub:'(\d+) puzzles, easy to hard'/.exec(s)||[];
   return {lessons:(C.OPENINGS||[]).length+(C.ENDGAMES||[]).length+(C.MORE||[]).length,puzzles:+tile[1]||0,tactics:(lit('TACTICS')||[]).length,strategy:(lit('STRAT')||[]).length,bots:(lit('BOTS')||[]).length,ranks:(lit('_RANKS')||[]).length,eloMin:+elo[1]||0,eloMax:+elo[2]||0};}
 const WORDS={five:5};
 function load(root){let T=null;try{T=JSON.parse(read(root,HERE+'texts.json'));}catch(e){}let S={name:''};try{S=A.read(path.join(root,'app-settings.json'));}catch(e){}return {T,S};}

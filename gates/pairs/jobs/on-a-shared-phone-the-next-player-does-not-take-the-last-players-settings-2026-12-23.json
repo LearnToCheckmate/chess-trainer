@@ -1,0 +1,95 @@
+{
+ "job": "on-a-shared-phone-the-next-player-does-not-take-the-last-players-settings-2026-12-23",
+ "about": "batch 18 #557 B2, AC20 (the final read's ACCOUNT3-2 and ACCOUNT3-7): a phone cleared at sign-out keeps its look and sound; the next player's sign-in sent the last player's six synced settings into his account (and into a new account the colours, the style and the hint choices), and charged it with the free looks at the Coach used on this phone before him. Now what a cleared phone keeps is one list of two kinds (KEEP_PHONE, KEEP_HIS); the clearing notes what it left (ct_left); a value still as noted is not sent and gives way to what the account holds; an account is charged with its own looks only; the hint choices are cleared with his data. Gate 599 drives the app's own Sign out and Sign in with an account for each of two players: B never changed a setting, B set two himself, B's account is new, A left his data on the phone, the free looks, A comes back, a hint choice that had not reached the account, and THE CONTROL, a guest whose own choices go into the account he makes (TC-AC20a..o). NOT covered: Firestore itself (a stand-in); a phone that an older build cleared, which carries no note.",
+ "gate": "gates/regress/599-the-next-player-on-a-shared-phone-starts-with-his-own.js",
+ "checks": [
+  "^(node |never |his |new |kept |looks |back |hint |guest )TC-AC20[a-o] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-one-list",
+   "match": "^node "
+  },
+  {
+   "name": "he-never-changed-a-setting",
+   "match": "^never "
+  },
+  {
+   "name": "he-set-two-himself",
+   "match": "^his "
+  },
+  {
+   "name": "a-new-account",
+   "match": "^new "
+  },
+  {
+   "name": "the-data-left-on-the-phone",
+   "match": "^kept "
+  },
+  {
+   "name": "the-free-looks",
+   "match": "^looks "
+  },
+  {
+   "name": "the-last-player-comes-back",
+   "match": "^back "
+  },
+  {
+   "name": "a-hint-choice-on-its-way",
+   "match": "^hint "
+  },
+  {
+   "name": "a-guests-own",
+   "match": "^guest "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-next-account-takes-what-was-left",
+   "patch": "breaks/599-the-next-account-takes-what-was-left.diff",
+   "why": "what the last player left on the phone counts as this player's own again, as before: it is sent into his account and stands over what the account holds",
+   "mustFailIn": [
+    "he-never-changed-a-setting",
+    "he-set-two-himself",
+    "a-new-account",
+    "the-data-left-on-the-phone"
+   ]
+  },
+  {
+   "name": "his-accounts-own-does-not-take-its-place",
+   "patch": "breaks/599-his-accounts-own-does-not-take-its-place.diff",
+   "why": "nothing of the last player's is sent, but on the shared phone the next player goes on seeing and hearing it, over his own account's settings",
+   "mustFailIn": [
+    "he-never-changed-a-setting",
+    "he-set-two-himself"
+   ]
+  },
+  {
+   "name": "the-phones-looks-are-charged-to-him",
+   "patch": "breaks/599-the-phones-looks-are-charged-to-him.diff",
+   "why": "the free looks at the Coach used on this phone by the last player are charged to the next player's account, and he can open the Coach nowhere",
+   "mustFailIn": [
+    "the-free-looks"
+   ]
+  },
+  {
+   "name": "the-hint-choices-stay-on-the-phone",
+   "patch": "breaks/599-the-hint-choices-stay-on-the-phone.diff",
+   "why": "the last player's hint choices outlive his sign-out and go into the next player's new account",
+   "mustFailIn": [
+    "the-one-list",
+    "a-new-account"
+   ]
+  },
+  {
+   "name": "a-hint-choice-is-lost-at-sign-out",
+   "patch": "breaks/599-a-hint-choice-is-lost-at-sign-out.diff",
+   "why": "signing out clears the hint choices without asking whether the account has them, so one made while it could not be reached is gone",
+   "mustFailIn": [
+    "a-hint-choice-on-its-way"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

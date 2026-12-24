@@ -526,7 +526,7 @@ if(blk('I'))for(const geo of ['se','kunal730']){
   for(let i=0;i<3;i++){await b.page.locator('[aria-label="Next move"]').first().click();await b.settle(220);}
   const ply=await b.text('[data-ct="rev-move-line"]');
   await b.tapCt('rev-more',800);
-  await b.tapText(/^Play from here$/,{wait:1000});
+  await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:1000});
   await b.settle(500);
   const ban=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="setup-sheet"]');if(!s)return null;
     const d=[...s.querySelectorAll('div')].find(x=>/Continuing from your reviewed position/.test(x.innerText||'')&&x.children.length<=2);

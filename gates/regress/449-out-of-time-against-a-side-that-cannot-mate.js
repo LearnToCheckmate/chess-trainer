@@ -129,7 +129,7 @@ async function vsComputer(geo,arms,id){
       if(left){
         L.say(!!r1.card&&/^Draw /.test(r1.card.t)&&r1.card.t==='Draw Time ran out, but '+who+' has '+left,T+'his clock runs out and it is a draw, and the card says why',{card:r1.card&&r1.card.t});
         L.say(!!r1.card&&!r1.card.cut&&r1.card.x>=-0.5&&r1.card.r<=r1.vw+0.5,T+'the card is whole and on the screen',r1.card);
-        L.say(((r1.line&&r1.line.t)||'')==='Draw: strength stays ~'+e0+' Elo',T+'the line above the board says the strength stays at '+e0,{line:r1.line&&r1.line.t});
+        L.say(new RegExp('^Draw: \\S+ stays at '+e0+'$').test((r1.line&&r1.line.t)||''),T+'the line above the board says the strength stays at '+e0,{line:r1.line&&r1.line.t});
       }else L.say(!!r1.card&&/^Time! You lose$/.test(r1.card.t),T+'his clock runs out and it is still a loss on time',{card:r1.card&&r1.card.t});
       await b.page.clock.runFor(4000);await b.settle(400);const r2=await read(b);
       L.say(r2.elo===String(elo),T+'the computer\'s strength '+(left?'is unchanged':'goes down as after any loss')+' ('+e0+' to '+r2.elo+')',{from:e0,to:r2.elo,want:elo});
@@ -168,7 +168,7 @@ async function passAndPlay(geo){
   const b=await launch(geo,'pp',{ct_pool:'3'});
   try{
     await R.importPgn(b,pgnOf(fen,'Qa2'),180000);await R.startReview(b);await R.goPly(b,0);
-    const start=async()=>{await b.tapCt('rev-more',500);await b.tapText(/^Play from here$/,{wait:900});await b.tapText(/^Pass & Play$/,{wait:600});await P.selectTime(b,'1 min');await b.tapText(/^Play this position$/,{wait:1500});};
+    const start=async()=>{await b.tapCt('rev-more',500);await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});await b.tapText(/^Pass & Play$/,{wait:600});await P.selectTime(b,'1 min');await b.tapText(/^Play this position$/,{wait:1500});};
     await start();
     await b.move('d2','a2',500);await b.move('e5','d6',500);const r0=await read(b);
     L.say(!r0.card&&(await plies(b))===2&&r0.clocks.filter(Boolean).length===2,T+'DENOMINATOR a live 1 minute game from the set position, one move each, White to move',{plies:await plies(b),clocks:r0.clocks});
@@ -186,7 +186,7 @@ async function passAndPlay(geo){
   const c=await launch(geo,'pp2',{ct_pool:'3'});const T2='TC-PL11-05 '+geo+' Pass and Play, Black out of time: ';
   try{
     await R.importPgn(c,pgnOf(fen,'Qa2'),180000);await R.startReview(c);await R.goPly(c,0);
-    await c.tapCt('rev-more',500);await c.tapText(/^Play from here$/,{wait:900});await c.tapText(/^Pass & Play$/,{wait:600});await P.selectTime(c,'1 min');await c.tapText(/^Play this position$/,{wait:1500});
+    await c.tapCt('rev-more',500);await c.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});await c.tapText(/^Pass & Play$/,{wait:600});await P.selectTime(c,'1 min');await c.tapText(/^Play this position$/,{wait:1500});
     await c.move('d2','a2',500);const n=await plies(c);await runClock(c,61000);const r1=await until(c,4000,async()=>{const r=await read(c);return r.card?r:null;})||await read(c);
     L.say(n===1&&!!r1.card&&r1.card.t==='Time! White wins',T2+'White has a queen, so White still wins on time',{plies:n,card:r1.card&&r1.card.t});
   }catch(e){L.say(false,T2+'the arm stopped: '+String(e&&e.message||e).slice(0,200));}
@@ -227,7 +227,7 @@ async function online(geo){
     await b.close();
   }
   // inside the 15 s: the button that claims it says what it claims
-  for(const [name,label,want] of [['a lone king',/^Claim draw \(Them flagged\)$/,'1/2-1/2'],['a king and pawn',/^Claim win \(Them flagged\)$/,'0-1']]){
+  for(const [name,label,want] of [['a lone king',/^Claim draw \(Them ran out of time\)$/,'1/2-1/2'],['a king and pawn',/^Claim win \(Them ran out of time\)$/,'0-1']]){
     const T='TC-PL11-06 '+geo+' online, claimed 3 s after White\'s flag, Black has '+name+': ';
     const b=await L.launch({geo,name:'pl11-claim',store:{}});await b.ctx.addInitScript(STUB,{meWhite:false,sinceMs:63000,moves:SEEDS[name]});await b.open('index.html?g=ABCDE');
     try{

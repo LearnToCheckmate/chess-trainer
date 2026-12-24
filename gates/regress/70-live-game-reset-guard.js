@@ -107,9 +107,9 @@ const warnRow=(b)=>b.page.evaluate(()=>{const RE=/^(Changing any of these starts
    removes". The pills are therefore keyed by their own TEXT, which is identical on both bundles, and menu-sheet
    is a hook that predates this build. The data-ct attributes are kept in the app for convenience only and
    nothing in this gate depends on them. */
-const PILLTXT=/^(\u{1F464} vs Human|\u{1F916} vs Computer|\u{1F310} Online|No clock|\d+ min|\d\+\d|\u2654 White|\u265a Black)$/u;
+const PILLTXT=/^(\u{1F465} Pass & Play|\u{1F916} vs Computer|\u{1F310} Online|No clock|\d+ min|\d\+\d|\u2654 White|\u265a Black)$/u;
 const pills=(b)=>b.page.evaluate(()=>{const sh=document.querySelector('[data-ct="menu-sheet"]');if(!sh)return {};
-  const re=/^(\u{1F464} vs Human|\u{1F916} vs Computer|\u{1F310} Online|No clock|\d+ min|\d\+\d|\u2654 White|\u265a Black)$/u;const o={};
+  const re=/^(\u{1F465} Pass & Play|\u{1F916} vs Computer|\u{1F310} Online|No clock|\d+ min|\d\+\d|\u2654 White|\u265a Black)$/u;const o={};
   for(const e of sh.querySelectorAll('span,div,button')){const t=(e.innerText||'').replace(/\s+/g,' ').trim();if(!re.test(t))continue;
     const r=e.getBoundingClientRect();if(r.width<10||r.width>230||r.height<16||r.height>46)continue;
     if(o[t])continue;
@@ -157,7 +157,7 @@ const sheetRows=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-
    those two elements whose WHOLE text is one of those strings. The U-block below drives the predicate both ways
    before any browser is opened. */
 const RESULT_HEADS=['Checkmate!','Stalemate','Draw','Time!','Resigned'];
-const RESULT_SUBS=['White wins','Black wins','You win! 🎉','You lose','Draw','Fifty-move rule','Threefold repetition'];
+const RESULT_SUBS=['White wins','Black wins','You win! 🎉','You lose','Draw','50 moves with no capture or pawn move','Same position three times'];
 const RESULT_SRC='^(?:(?:'+RESULT_HEADS.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?: \u00b7 (?:'+RESULT_SUBS.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+'))?|'+RESULT_SUBS.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')$';
 const isResult=(t)=>new RegExp(RESULT_SRC,'u').test(String(t||'').trim());
 const resultText=(b)=>b.page.evaluate((src)=>{const re=new RegExp(src,'u');const hits=[];for(const host of document.querySelectorAll('[data-ct="result-card"],[data-ct="play-opening"]')){for(const e of [host,...host.querySelectorAll('*')]){if(e.children.length)continue;const t=(e.innerText||'').trim();if(t&&re.test(t))hits.push(t);}}return hits;},RESULT_SRC);
@@ -193,7 +193,7 @@ L.run(async()=>{
 // U. THE RESULT PREDICATE, DRIVEN BOTH WAYS IN NODE [#546, item (57)]. Every string the app can print must be accepted,
 // and the chrome the old predicate mistook for a result must be rejected - each named, so a red says which.
 {
-  const accept=[...RESULT_HEADS,...RESULT_SUBS,'Checkmate! \u00b7 Black wins','Resigned \u00b7 White wins','Time! \u00b7 You lose','Draw \u00b7 Threefold repetition','Draw \u00b7 Fifty-move rule','Stalemate \u00b7 Draw','Checkmate! \u00b7 You win! \ud83c\udf89'];
+  const accept=[...RESULT_HEADS,...RESULT_SUBS,'Checkmate! \u00b7 Black wins','Resigned \u00b7 White wins','Time! \u00b7 You lose','Draw \u00b7 Same position three times','Draw \u00b7 50 moves with no capture or pawn move','Stalemate \u00b7 Draw','Checkmate! \u00b7 You win! \ud83c\udf89'];
   const reject=['Close','Withdraw','is winning here','The eval bar shows who is winning','White is winning here.','Lost on time? No.','New game','Rematch','Black wins the exchange','Checkmate in 2','Draw offer'];
   const badA=accept.filter(t=>!isResult(t)),badR=reject.filter(t=>isResult(t));
   L.say(badA.length===0,'U1 the result predicate ACCEPTS every result string chess.jsx can print ('+accept.length+': each head, each sub, and head \u00b7 sub as the status slot joins them)',{missed:badA});
@@ -212,7 +212,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     const hasNew=!!(rows&&rows.some(r=>/^New game$/.test(r.t)));
     L.say(hasNew,G+' B0 ARRIVAL: the More sheet is open and carries a "New game" row',{rows:(rows||[]).map(r=>r.t)});
     if(hasNew){
-      const before=rows, yResign=rowY(rows,/^(Resign|Tap again to resign)$/), yAnalyze=rowY(rows,/^Analyze$/), yCopy=rowY(rows,/^(Copy moves|Copied)/);
+      const before=rows, yResign=rowY(rows,/^(Resign|Tap again to resign)$/), yAnalyze=rowY(rows,/^Review this game$/), yCopy=rowY(rows,/^(Copy moves|Copied)/);
       await tapNewGame(b);
       const p1=await P.plies(b), r1=await moverow(b);
       L.say(p1===3,G+' B1 ONE TAP ON "New game" DOES NOT DISCARD THE GAME: plies still 3',{plies:p1,row:r1});
@@ -222,7 +222,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
       {const r=(rows||[]).find(x=>/^Tap again/.test(x.t));CONFIRMS.push({g:G,control:'More sheet New game',text:r?r.t:null});}
       // 3. the rows BELOW must not move: a longer label that wrapped would push Resign/Analyze/Copy down
       const dR=yResign!=null&&rowY(rows,/^(Resign|Tap again to resign)$/)!=null?Math.abs(rowY(rows,/^(Resign|Tap again to resign)$/)-yResign):0;
-      const dA=yAnalyze!=null&&rowY(rows,/^Analyze$/)!=null?Math.abs(rowY(rows,/^Analyze$/)-yAnalyze):0;
+      const dA=yAnalyze!=null&&rowY(rows,/^Review this game$/)!=null?Math.abs(rowY(rows,/^Review this game$/)-yAnalyze):0;
       const dC=yCopy!=null&&rowY(rows,/^(Copy moves|Copied)/)!=null?Math.abs(rowY(rows,/^(Copy moves|Copied)/)-yCopy):0;
       L.say(dR<0.01&&dA<0.01&&dC<0.01,G+' B3 ARMING MOVES NOTHING BELOW IT: Resign/Analyze/Copy are at the same y to 0.01px, so the second tap cannot land on a different row than the first',{dResign:dR,dAnalyze:dA,dCopy:dC,before:before.length,after:(rows||[]).length});
       const ok4=await tryTap(()=>tapNewGame(b));
@@ -391,7 +391,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     let reached=false;
     try{ await R.states['moves-ply10'](b);
          await b.tapCt('rev-more',500);                        // gate 55's own route into the ⋯ sheet
-         await b.tapText(/^Play from here$/,{wait:900});
+         await b.tapText(/^(Play the computer from here|Play vs Computer)$/,{wait:900});
          await b.tapText(/^Play this position$/,{wait:1600});
          reached=true; }catch(e){}
     const p0=reached?await P.plies(b):null, n0=reached?await pieces(b):null;

@@ -50,7 +50,7 @@ const SCREENS=[
   {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},
   {k:'lesson',left:'back',title:/^Italian Game$/,go:b=>LS.states['demo-m1'](b)},
   {k:'puzzle',left:'back',title:/^Puzzles$/,go:b=>Z.states['train'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
-  {k:'drill',left:'back',title:/^Mistakes drill$/,/* tall:true removed batch 18 B2 (LY24, his Desk 248 B): under 700 tall the drill has the one header and the count row under the buttons too, so it is read whole at se as Puzzles and Tactics are */store:{ct_mymistakes:rows('Blunder',3)},go:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});},cnt:{prev:'Previous card',next:'Next card',txt:/^Card 1 of 3/,sub:/Mistakes drill/}},
+  {k:'drill',left:'back',title:/^Practice your mistakes$/,/* tall:true removed batch 18 B2 (LY24, his Desk 248 B): under 700 tall the drill has the one header and the count row under the buttons too, so it is read whole at se as Puzzles and Tactics are */store:{ct_mymistakes:rows('Blunder',3)},go:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});},cnt:{prev:'Previous card',next:'Next card',txt:/^Card 1 of 3/,sub:/Your mistakes/}},
   {k:'tactics',left:'back',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b),cnt:{prev:'Previous motif',next:'Next motif',txt:/^(Motif )?1 of \d+/ /* at 360 wide or less the count drops its word (#555 B2x, gate 346's cntW) - read at se since LY24's short-phone part */,sub:/^Fork$/}},
   {k:'review',left:'back',title:/^Game review$/,go:b=>RV.states['summary'](b)},
   {k:'online',left:'back',title:/^Online puzzles$/,go:b=>online(b)},   /* batch 18 PZ20: the screen this gate did not read; its row said 'Lichess, 0 solved' and no title */
@@ -122,7 +122,7 @@ L.run(async()=>{
     await b.close();}
   // (f) the longest lesson name, whole on two lines at se
   if(!ONLY.length||ONLY.includes('longname')){const geo=GEOS.includes('se')?'se':GEOS[0];const b=await L.launch({geo,name:'g378-longname-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
-    try{await LS.openLesson(b,'Gambits',/^Albin Counter-Gambit: Lasker Trap/);await b.settle(600);const g=b.page.locator('button',{hasText:/^Got it/});if(await g.count()){await g.first().click({timeout:3000});}await b.settle(1200);}catch(e){ok=false;L.note('longname: '+(e&&e.message||e).toString().split('\n')[0]);}
+    try{await LS.openLesson(b,'Gambits',/^Albin Counter-Gambit: Lasker Trap/);await b.settle(600);const g=b.page.locator('button',{hasText:/^Watch the moves/});if(await g.count()){await g.first().click({timeout:3000});}await b.settle(1200);}catch(e){ok=false;L.note('longname: '+(e&&e.message||e).toString().split('\n')[0]);}
     const r=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(x=>[...x.childNodes].some(c=>c.nodeType===3&&/^Albin Counter-Gambit: Lasker Trap$/.test(c.textContent.trim()))&&x.getBoundingClientRect().top<50);if(!e)return null;const q=e.getBoundingClientRect();const cs=getComputedStyle(e);
       const lh=parseFloat(cs.lineHeight);return {h:q.height,t:q.top,b:q.bottom,sh:e.scrollHeight,ch:e.clientHeight,lines:Math.round(e.scrollHeight/lh),ff:cs.fontFamily,col:cs.color};});
     L.say(ok&&!!r&&r.sh<=r.ch+1&&r.lines<=2&&r.b<=50&&/Playfair/.test(r.ff)&&r.col==='rgb(255, 255, 255)','TC-LY24f '+geo+' the longest lesson name is whole in the top row ('+(r&&(r.lines+' lines, scroll '+r.sh+' in '+r.ch+', '+r.t+'..'+r.b))+'), white, in the heading face',r);
@@ -133,7 +133,7 @@ L.run(async()=>{
   // in the count chip (Tactics); the lesson's footer goes back with the chevron, not an X; the boards as before.
   const SIDE=[
     {k:'puzzle',title:/^Puzzles$/,go:b=>Z.states['train'](b)},
-    {k:'drill',title:/^Mistakes drill$/,store:{ct_mymistakes:rows('Blunder',3)}},
+    {k:'drill',title:/^Practice your mistakes$/,store:{ct_mymistakes:rows('Blunder',3)}},
     {k:'tactics',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b)},
     {k:'online',title:/^Online puzzles$/,go:b=>online(b)},   /* batch 18 PZ20 */
     {k:'lesson',go:b=>LS.states['demo-m1'](b)},
@@ -258,7 +258,7 @@ L.run(async()=>{
     let under=1e9,uw='';for(const e of [...lay.querySelectorAll('button,[role=button],div,span,svg,img')]){if(!vis(e)||!(e.matches('button,[role=button],svg,img')||own(e)))continue;const q=R(e);if(inRow(q)||e.closest('button,[role=button]')&&inRow(R(e.closest('button,[role=button]'))))continue;if(q.t<under){under=q.t;uw=own(e).slice(0,40)||e.tagName.toLowerCase();}}
     const out={up:true,onTop,vw:innerWidth,vh:innerHeight,btns,texts,tw,first,under,uw,minL:r1(minL),maxR:r1(maxR),cut,over:lay.scrollWidth>lay.clientWidth+1};
     if(o.k==='coach'){const card=an.parentElement;out.plan=card?[...card.querySelectorAll('button')].filter(vis).map(e=>({txt:(e.innerText||'').trim(),...R(e)})):[];
-      const d=leafs.find(e=>lay.contains(e)&&/^Drill the lines you know, move by move$/.test((e.textContent||'').trim()));
+      const d=leafs.find(e=>lay.contains(e)&&/^Practice the openings you know, move by move$/.test((e.textContent||'').trim()));
       out.drill=d?{...R(d),sw:d.scrollWidth,cw:d.clientWidth,ws:getComputedStyle(d).whiteSpace,lines:Math.round(d.getBoundingClientRect().height/(parseFloat(getComputedStyle(d).lineHeight)||parseFloat(getComputedStyle(d).fontSize)*1.2))}:null;}
     else{const g=[...lay.querySelectorAll('div')].find(d=>getComputedStyle(d).display==='grid'&&d.children.length>=4);
       out.grid=g?{n:g.children.length,cols:getComputedStyle(g).gridTemplateColumns.split(' ').length,w:R(g).w,l:R(g).l,card:(q=>[q.w,q.h])(R(g.children[0]))}:null;}
@@ -289,7 +289,7 @@ L.run(async()=>{
     if(sc.k==='coach'){
       L.say(!!m.plan&&m.plan.length>=1,tag+' DENOMINATOR the plan\'s buttons are found in the Today\'s plan card ('+(m.plan||[]).map(x=>x.txt).join(', ')+')',m.plan);
       L.say(!!m.plan&&m.plan.length>=1&&m.plan.every(x=>x.h>=43.5&&x.w>=43.5),tag+' each plan button is at least 44 tall and 44 wide ('+(m.plan||[]).map(x=>x.txt+' '+x.w+'x'+x.h).join(', ')+')',m.plan);
-      L.say(!!m.drill,tag+' DENOMINATOR the line "Drill the lines you know, move by move" is on the screen',m.drill);
+      L.say(!!m.drill,tag+' DENOMINATOR the line "Practice the openings you know, move by move" is on the screen',m.drill);
       L.say(!!m.drill&&!(m.drill.sw>m.drill.cw+0.5),tag+' that line is whole, not cut by its box: it needs '+(m.drill&&m.drill.sw)+' and has '+(m.drill&&m.drill.cw)+' ('+(m.drill&&m.drill.lines)+' line(s), white-space '+(m.drill&&m.drill.ws)+')',m.drill);
     }else if(sc.k==='achievements'){const gw=(GRID_WANT[cell.tag]||null);
       L.say(!!m.grid&&m.grid.n>=4,tag+' DENOMINATOR the badge grid is found ('+(m.grid&&m.grid.n)+' cards)',m.grid);
@@ -314,18 +314,18 @@ L.run(async()=>{
     const mp=[...document.querySelectorAll('button')].find(x=>/MASTERY PLAN/i.test(x.innerText||'')&&x.getBoundingClientRect().width>1);if(!mp)return null;const card=mp.parentElement;
     const nm=e=>(e.getAttribute('aria-label')||e.title||e.innerText||'').replace(/\s+/g,' ').trim().slice(0,32);
     const btns=[...card.querySelectorAll('button')].filter(e=>e!==mp&&e.getBoundingClientRect().width>1).map(e=>({n:nm(e),...R(e)}));
-    const run=[...card.querySelectorAll('button')].find(e=>/^Run$/.test((e.innerText||'').trim()));
+    const run=[...card.querySelectorAll('button')].find(e=>/^Practice$/.test((e.innerText||'').trim()));
     const cut=[...card.querySelectorAll('span,div')].filter(e=>[...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim())&&getComputedStyle(e).overflowX!=='visible'&&e.scrollWidth>e.clientWidth+0.5).map(e=>(e.textContent||'').trim().slice(0,40));
     return {btns,row:run?R(run.parentElement):null,cut};});
   const planCheck=async(b,tag)=>{
     const tap=(re)=>b.page.evaluate((src)=>{const re=new RegExp(src,'i');const x=[...document.querySelectorAll('button')].find(x=>re.test(x.innerText||'')&&x.getBoundingClientRect().width>1);if(!x)return false;x.scrollIntoView({block:'center'});x.click();return true;},re);
     const small=(m)=>m.btns.filter(x=>x.h<43.5||x.w<43.5).map(x=>x.n+' '+x.w+'x'+x.h);
     const t1=await tap('MASTERY PLAN');await b.settle(500);const p=await planRead(b);
-    L.say(t1&&!!p&&p.btns.some(x=>/^Run$/.test(x.n))&&p.btns.some(x=>/^Swap/.test(x.n))&&p.btns.some(x=>/Suggest lessons/.test(x.n)),tag+' DENOMINATOR the Mastery plan opens with a lesson on it: Run, the swap and Suggest lessons are drawn ('+(p?p.btns.map(x=>x.n).join(' | '):'none')+')',p);
+    L.say(t1&&!!p&&p.btns.some(x=>/^Practice$/.test(x.n))&&p.btns.some(x=>/^Swap/.test(x.n))&&p.btns.some(x=>/Suggest lessons/.test(x.n)),tag+' DENOMINATOR the Mastery plan opens with a lesson on it: Run, the swap and Suggest lessons are drawn ('+(p?p.btns.map(x=>x.n).join(' | '):'none')+')',p);
     L.say(!!p&&p.btns.length>=4&&small(p).length===0,tag+' every button of the opened plan is at least 44 tall and 44 wide ('+(p?p.btns.map(x=>x.n.slice(0,16)+' '+x.w+'x'+x.h).join(' | '):'none')+')',p&&small(p));
     L.say(!!p&&!!p.row&&p.row.h<=(/ se /.test(tag)?72:60)&&p.cut.length===0,tag+' the lesson\'s row is no taller for it ('+(p&&p.row&&p.row.h)+', it was 51, and at 320 wide 71.6 since LY27 made the text larger: the name and "0/4 lines learned" take two lines each) and no word of the plan is cut ('+(p&&p.cut.join('; ')||'none')+')',p&&{row:p.row,cut:p.cut});
     const t2=await tap('Suggest lessons');await b.settle(500);const q=await planRead(b);
-    L.say(t2&&!!q&&q.btns.some(x=>/Fill my empty slots/.test(x.n))&&q.btns.some(x=>/1\.e4 games/.test(x.n)),tag+' DENOMINATOR Suggest lessons opens the questions with their chips ('+(q?q.btns.length:0)+' buttons)',q&&q.btns.map(x=>x.n));
+    L.say(t2&&!!q&&q.btns.some(x=>/Choose lessons for me/.test(x.n))&&q.btns.some(x=>/King\u2019s pawn first \(1\.e4\)/.test(x.n)),tag+' DENOMINATOR Suggest lessons opens the questions with their chips ('+(q?q.btns.length:0)+' buttons)',q&&q.btns.map(x=>x.n));
     L.say(!!q&&q.btns.length>=14&&small(q).length===0,tag+' and every button of the questions is at least 44 tall and 44 wide ('+(q?(small(q).join(' | ')||q.btns.length+' buttons, the smallest '+Math.min(...q.btns.map(x=>x.h))+' tall'):'none')+')',q&&small(q));
     /* the taps above scrolled the screen: back to its top, where the header row is */
     await b.page.evaluate(()=>{let l=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim()));while(l&&getComputedStyle(l).position!=='fixed')l=l.parentElement;if(l)l.scrollTop=0;});await b.settle(200);};
