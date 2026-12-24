@@ -11290,7 +11290,7 @@ function AppMain(){
   const [blocks,setBlocks]=useState(blocksRead),blocksRef=useRef(blocks);
   const blocksPut=(o)=>{blocksRef.current=o;setBlocks(o);try{localStorage.setItem(BLOCKS_K,JSON.stringify(o));}catch(e){}};
   const [dots,setDots]=useState(null),[report,setReport]=useState(null),[rulesAsk,setRulesAsk]=useState(false),[chatSay,setChatSay]=useState('');
-  const [chatOk,setChatOk]=useState(()=>{try{return !!localStorage.getItem('ct_chatok');}catch(e){return false;}});const chatBoxRef=useRef(null);
+  const [chatOk,setChatOk]=useState(()=>{try{return !!localStorage.getItem('ct_chatok');}catch(e){return false;}});const chatBoxRef=useRef(null),chatOkRef=useRef(chatOk);if(chatOk)chatOkRef.current=true;   /* the ref: I agree puts the cursor in the message box in the same moment, and what stands on the screen then has not heard of it yet */
   const isFriend=(uid)=>!!uid&&!blocks[uid]&&(friendsData.friends||[]).some(f=>f.uid===uid);   /* and so he may be called, and may call */
   const [friendIdInput,setFriendIdInput]=useState('');
   const [friendMsg,setFriendMsg]=useState('');
@@ -16737,10 +16737,10 @@ function AppMain(){
   useEffect(()=>{const og=onlineGame;if(opponent!=='online'||!og||og.result||og.status!=='active'||!og.tc||og.tc.kind==='corr'||!og.clk)return;const iv=setInterval(()=>setLiveNow(Date.now()),250);return ()=>clearInterval(iv);},[opponent,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result,onlineGame&&onlineGame.moveAt,onlineGame&&onlineGame.clk&&(onlineGame.clk.w+'|'+onlineGame.clk.b)]);
   /* ON8: the rules first, once; a message with a word of the list is not sent, and the line under the box says why and leaves the words where they are; one the cloud refuses (the other has
      blocked him, which he is not told) says only that it was not sent. */
-  const onlineSendChat=()=>{const og=onlineGameRef.current,C=window.CTCloud,t=String(chatInput||'').trim();if(!og||!t||!C||!cloudUser)return;if(!chatOk){setRulesAsk(true);return;}
+  const onlineSendChat=()=>{const og=onlineGameRef.current,C=window.CTCloud,t=String(chatInput||'').trim();if(!og||!t||!C||!cloudUser)return;if(!chatOkRef.current){setRulesAsk(true);return;}
     if(rudeWord(t)){setChatSay('Not sent: this message has a word that is not allowed here.');return;}setChatSay('');
     try{const p=C.gameChat(og.id,{uid:cloudUser.uid,name:(cloudUser.name||'Player'),text:t.slice(0,240),t:Date.now()});if(p&&p.catch)p.catch(()=>setChatSay('Your last message was not sent.'));}catch(e){}setChatInput('');};
-  const chatAgree=()=>{const t=String(Date.now());try{localStorage.setItem('ct_chatok',t);}catch(e){}setChatOk(true);setRulesAsk(false);try{chatBoxRef.current&&chatBoxRef.current.focus();}catch(e){}};
+  const chatAgree=()=>{const t=String(Date.now());try{localStorage.setItem('ct_chatok',t);}catch(e){}chatOkRef.current=true;setChatOk(true);setRulesAsk(false);try{chatBoxRef.current&&chatBoxRef.current.focus();}catch(e){}};
   useEffect(()=>{setChatSay('');},[onTalkOpen,onlineGame&&onlineGame.id]);
   /* ON8: THE OTHER PLAYER'S THREE DOTS. Block: a running call ends first (after the block its signal could not be written), then the block counts here at once and goes to the account, where it
      holds for both (blockAdd; it takes the friendship and the requests with it). Without a connection, or before the rules are published, it holds on this device and is sent later. */
@@ -23349,7 +23349,7 @@ function AppMain(){
               {chat.length===0?<div style={{fontSize:'clamp(13.5px,2.6vw,13.5px)',color:'rgba(255,255,255,.62)'}}>Say hello 👋</div>:chat.slice(-40).map((m,i)=>(<div key={i} style={{fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45}}><span style={{fontWeight:800,color:m.uid===cloudUser.uid?'var(--ac2)':'#86d99a'}}>{m.uid===cloudUser.uid?'You':(m.name||'Them')}: </span><span style={{color:'rgba(255,255,255,.85)'}}>{m.text}</span></div>))}
             </div>
             <div style={{display:'flex',gap:8}}>
-              <input data-ct="chat-box" ref={chatBoxRef} onFocus={e=>{if(!chatOk){e.target.blur();setRulesAsk(true);}}/* ON8: the rules before he writes for the first time */} aria-label={'Message to '+oppName} value={chatInput} onChange={e=>{setChatInput(e.target.value);if(chatSay)setChatSay('');}} onKeyDown={e=>{if(e.key==='Enter')onlineSendChat();}} placeholder="Message…" maxLength={240} style={{flex:1,minWidth:0,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.18)',borderRadius:12,padding:'9px 11px',color:'#fff',fontSize:'clamp(14px,2.7vw,14px)'}}/>
+              <input data-ct="chat-box" ref={chatBoxRef} onFocus={e=>{if(!chatOkRef.current){e.target.blur();setRulesAsk(true);}}/* ON8: the rules before he writes for the first time */} aria-label={'Message to '+oppName} value={chatInput} onChange={e=>{setChatInput(e.target.value);if(chatSay)setChatSay('');}} onKeyDown={e=>{if(e.key==='Enter')onlineSendChat();}} placeholder="Message…" maxLength={240} style={{flex:1,minWidth:0,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.18)',borderRadius:12,padding:'9px 11px',color:'#fff',fontSize:'clamp(14px,2.7vw,14px)'}}/>
               <button data-ct="chat-send" onClick={onlineSendChat} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>Send</button>
             </div>
             {chatSay&&<div data-ct="chat-say" role="alert" style={{fontSize:14,lineHeight:1.4,color:'#ffb4ab'}}>{chatSay}</div>}</>}
