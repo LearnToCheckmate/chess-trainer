@@ -135,6 +135,11 @@ const openAccount=async(b)=>{await b.page.locator('button[title="Sign in"]:visib
 const tap=async(b,re,wait)=>{await b.page.locator('button:visible',{hasText:re}).first().click({timeout:4000});await b.settle(wait==null?700:wait);};
 // what the web windows answer from now on, also after the page is opened again (b.open() is a new page, and the person at Apple's window or Google's is still the same one)
 const plan=async(b,p)=>{await b.ctx.addInitScript((p)=>{window.__popup=p;},p);await b.page.evaluate((p)=>{window.__popup=p;},p);};
+// the screen's words as soon as they say what is waited for, or what they say after eight seconds: a busy machine takes longer to sign in than a quiet one
+const until=async(b,re)=>{await b.page.waitForFunction((s)=>new RegExp(s).test((document.body.innerText||'').replace(/\s+/g,' ')),re.source,{timeout:8000,polling:100}).catch(()=>{});return (await text(b)).replace(/\s+/g,' ');};
+// a deletion's last word, and the windows and sheets asked by then, in one look: the app starts again 1.2 seconds after it, and a page that has just started has asked nothing
+const lastWord=(b)=>b.page.waitForFunction(()=>{const e=document.querySelector('[data-ct="acct-delete-msg"]'),t=e?(e.innerText||'').replace(/\s+/g,' ').trim():'';
+  return t&&!/^Deleting your account/.test(t)?{msg:t,windows:(window.__fbWindows||[]).slice(),phone:(window.__asked||[]).slice()}:null;},null,{timeout:15000,polling:50}).then(h=>h.jsonValue(),()=>({msg:'',windows:[],phone:[]}));
 const ready=(b)=>b.page.waitForFunction(()=>!!(window.CTCloud&&window.CTCloud._signIn),null,{timeout:15000}).then(()=>true,()=>false);
 // the website's page with the stand-in service; turnOn: the page's one switch is set before any of its scripts reads it, and the stand-in logo answers for Apple's file
 async function site(geo,name,cloud,turnOn){const b=await L.launch({geo,store:{ct_pool:'3'},dev:false,name:'g521-'+name});
@@ -193,23 +198,23 @@ L.run(async()=>{
   if(on('flows')){const G='kunal761 ';
     // a first sign in with a hidden email; the other way added; deleting
     {const cloud=C.server();cloud.sameEmail='refuse';const {b}=await site('kunal761','first',cloud,true);await plan(b,{'apple.com':{token:APPLE()},'google.com':{token:GOOGLE({sub:'g-9',email:'other@example.test'})}});
-      await openAccount(b);await tap(b,/^Sign in with Apple$/,900);const t=await text(b),w=await b.page.evaluate(()=>window.__fbWindows||[]);await shot(b,'signed-in-hidden-email');
+      await openAccount(b);await tap(b,/^Sign in with Apple$/,300);const t=await until(b,new RegExp(NAME+'.*Email hidden by Apple')),w=await b.page.evaluate(()=>window.__fbWindows||[]);await shot(b,'signed-in-hidden-email');
       L.say(t.includes(NAME)&&/Email hidden by Apple/.test(t)&&!/privaterelay/.test(t)&&w.join()==='apple.com'&&Object.keys(cloud.users).length===1,G+'TC-WB8o a first sign in with a hidden email: the name is there, the sheet says the email is hidden, and the address Apple made up is nowhere (windows: '+w.join(', ')+')',t.slice(0,300));
       const line=(t.replace(/\s+/g,' ').match(/You sign in with [^.]*\.[^:]*:/)||[''])[0],add=await b.page.evaluate(BTNS);
       L.say(/^You sign in with Apple\. Add Google to open this same account either way:$/.test(line)&&add.addGoogle.length===1&&add.addGoogle[0].h>=44,G+'TC-WB8q the sheet says which way he signs in and offers the other, 44 tall or more ("'+line+'", '+(add.addGoogle[0]?add.addGoogle[0].h.toFixed(1):'no button')+')',add);
       await b.page.keyboard.press('Escape').catch(()=>{});await b.open();await b.tapCt('home-menu',600);const menu=await text(b);L.say(/Email hidden by Apple/.test(menu)&&!/privaterelay/.test(menu),G+'TC-WB8o the menu says the same, and not the address');
-      await b.open();await openAccount(b);await tap(b,/Continue with Google/,900);const both=(await text(b)).replace(/\s+/g,' ');await shot(b,'signed-in-both-ways');
+      await b.open();await openAccount(b);await tap(b,/Continue with Google/,300);const both=await until(b,/Both open this account/);await shot(b,'signed-in-both-ways');
       L.say(/You sign in with Google or with Apple\. Both open this account\./.test(both)&&provs(cloud,'uid1')==='apple.com+google.com',G+'TC-WB8q Google is added from the sheet, and the sheet then says both (the service has '+provs(cloud,'uid1')+')',both.slice(0,300));
       await b.tapCt('acct-delete',500);const ask=(await text(b)).replace(/\s+/g,' '),n0=(await b.page.evaluate(()=>window.__fbWindows||[])).length;
-      await b.page.locator('[data-ct="acct-delete-go"]:visible').first().click();await b.settle(900);const msg=await b.page.locator('[data-ct="acct-delete-msg"]').first().innerText().catch(()=>''),w2=(await b.page.evaluate(()=>window.__fbWindows||[]).catch(()=>[])).slice(n0);
+      await b.page.locator('[data-ct="acct-delete-go"]:visible').first().click();const end=await lastWord(b),msg=end.msg,w2=end.windows.slice(n0);
       L.say(/It cannot be undone\. Apple will ask you to confirm it is you\./.test(ask)&&w2.join()==='apple.com'&&before(cloud.calls,/^revoke/,/^remove/)&&Object.keys(cloud.users).length===0&&/^Your account and its data are deleted\.$/.test(msg.trim()),G+'TC-WB8r deleting: the question says Apple will ask, Apple\'s window is asked, the token is taken back, the account is gone and the app says so ("'+msg.trim()+'"; windows: '+w2.join(', ')+')',{ask:ask.slice(-120),w2,msg});
       L.say(!b.errs.length,G+'TC-WB8o zero app errors',b.errs.slice(0,3));await b.close();}
     // the refused way
     {const cloud=C.server();cloud.sameEmail='refuse';cloud.users.uid1={uid:'uid1',name:NAME,email:MAIL,photo:null,providers:{'google.com':'g-1'},madeAt:1};cloud.n=1;
       const {b}=await site('kunal761','refused',cloud,true);await plan(b,{'apple.com':{token:APPLE({sub:'a-2',email:MAIL})},'google.com':{token:GOOGLE()}});
-      await openAccount(b);await tap(b,/^Sign in with Apple$/,900);const no=await b.page.locator('[data-ct="signin-err"]').first().innerText().catch(()=>''),a=await b.page.evaluate(BTNS);await shot(b,'the-other-way-first');
+      await openAccount(b);await tap(b,/^Sign in with Apple$/,300);await until(b,/This email already has an account here/);const no=await b.page.locator('[data-ct="signin-err"]').first().innerText({timeout:2000}).catch(()=>''),a=await b.page.evaluate(BTNS);await shot(b,'the-other-way-first');
       L.say(/^This email already has an account here, opened with Google\. Tap Sign in with Google\. Apple is then added to it\.$/.test(no.trim())&&a.google.length===1&&a.apple.length===1,G+'TC-WB8p the service refuses Apple for an email that has an account by Google: the sheet says which button to tap, and both are still there ("'+no.trim()+'")',{no,a});
-      await tap(b,/Sign in with Google/,900);const t=(await text(b)).replace(/\s+/g,' ');
+      await tap(b,/Sign in with Google/,300);const t=await until(b,/Both open this account/);
       L.say(/You sign in with Google or with Apple\. Both open this account\./.test(t)&&provs(cloud,'uid1')==='apple.com+google.com'&&Object.keys(cloud.users).length===1,G+'TC-WB8p after Google\'s sign in Apple is added to that account, and the sheet says both (the service has '+provs(cloud,'uid1')+')',t.slice(0,300));
       L.say(!b.errs.length,G+'TC-WB8p zero app errors',b.errs.slice(0,3));await b.close();}}
 
@@ -221,10 +226,10 @@ L.run(async()=>{
     await b.page.route(u=>u.hostname==='identitytoolkit.googleapis.com',r=>{took.push({url:r.request().url(),body:r.request().postData()||''});return r.fulfill({status:200,contentType:'application/json',body:'{}'});});
     await s.open();await ready(b);await openAccount(b);const a=await b.page.evaluate(BTNS),g=a.google[0],p=a.apple[0];await shot(b,'iphone-app-both');
     L.say(a.google.length===1&&a.apple.length===1&&!!g&&!!p&&near(g.w,p.w)&&near(g.h,p.h)&&p.h>=44&&!!p.img&&p.img.ok,'TC-WB8s in the iPhone app both buttons stand in the account sheet, the same size, 44 or more ('+(g&&p?g.w.toFixed(1)+' by '+g.h.toFixed(1)+' and '+p.w.toFixed(1)+' by '+p.h.toFixed(1):'missing')+')',a);
-    await tap(b,/^Sign in with Apple$/,900);const t=await text(b),asked=await s.asked(),w=await b.page.evaluate(()=>window.__fbWindows||[]);
+    await tap(b,/^Sign in with Apple$/,300);const t=await until(b,new RegExp(NAME+'.*Email hidden by Apple')),asked=await s.asked(),w=await b.page.evaluate(()=>window.__fbWindows||[]);
     L.say(asked.filter(x=>x[0]==='apple').length===1&&!asked.some(x=>x[0]==='google')&&!w.length&&Object.keys(cloud.users).length===1,'TC-WB8s Apple\'s own sheet is asked once, and no web window ('+asked.map(x=>x[0]).join(', ')+'; web windows: '+w.length+')',{asked,w});
     L.say((cloud.users.uid1||{}).name===NAME&&t.includes(NAME)&&/Email hidden by Apple/.test(t),'TC-WB8s the name the phone\'s sheet gave is written into the account and shown at once (the service has "'+(cloud.users.uid1||{}).name+'")',t.slice(0,200));
-    await b.tapCt('acct-delete',500);await b.page.locator('[data-ct="acct-delete-go"]:visible').first().click();await b.settle(1000);const msg=await b.page.locator('[data-ct="acct-delete-msg"]').first().innerText().catch(()=>''),asked2=await s.asked().catch(()=>[]);
+    await b.tapCt('acct-delete',500);await b.page.locator('[data-ct="acct-delete-go"]:visible').first().click();const end=await lastWord(b),msg=end.msg,asked2=end.phone;
     let sent={};try{sent=JSON.parse((took[0]||{}).body||'{}');}catch(e){}
     L.say(asked2.filter(x=>x[0]==='apple').length===2&&took.length===1&&/\/v2\/accounts:revokeToken\?key=/.test(took[0].url)&&sent.providerId==='apple.com'&&sent.tokenType==='3'&&sent.token==='code-from-the-phone'&&!!sent.idToken&&Object.keys(cloud.users).length===0&&/^Your account and its data are deleted\.$/.test(msg.trim()),'TC-WB8t deleting in the iPhone app: Apple\'s sheet confirms, the service is asked to take the token back with the phone\'s code (token type 3), and the account is gone ("'+msg.trim()+'"; asked: '+JSON.stringify(sent).slice(0,120)+')',{asked2,took,msg});
     L.say(!b.errs.length,'TC-WB8s zero app errors',b.errs.slice(0,3));await b.close();await s.close();}
