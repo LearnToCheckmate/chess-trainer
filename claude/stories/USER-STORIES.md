@@ -2533,6 +2533,7 @@ As a player, whatever I am doing and however I hold the phone, the board is the 
 - Upright on my phone the online game's board is the screen's width. (TC-R204b)
 - No page scrolls and no button sits off the screen outside a scroller. (TC-R204c)
 - The online game's four actions are one row and chat and video call open from one button. (TC-R204d)
+- On a short phone, where each player's bar in a game is a third shorter, the picture in it stands inside the bar. (TC-R204i)
 
 ### US-R137 The Tactics and Strategy cards show chess that is true
 *Added #550, run-answers build__1794388896663-a37 and -hold-landing; docs/hint-audit-2026-11-12 HEX-T-10 and HEX-T-11; Kunal, 12 Nov: "All of it in this batch", the wrong chess first.*
@@ -3970,6 +3971,7 @@ As a player who has just finished a game, I get the same review whatever I tap.
 - In the middle of a game against the computer the review knows my side too, and Back to your game gives me the game as I left it. (TC-PL17)
 - Online the button at the end and the magnifier beside the moves open the same review as well, with both ratings, however short the game was. (TC-PL17)
 - While a game with a person online runs there is no magnifier and nothing else that asks the engine, on my phone and on another phone of mine that has the game open. The moment it is over both are there, and nothing else on the row has moved. (TC-PL17)
+- On a phone held sideways the row under an online game's moves says LIVE only while the game runs; when it is over it says which move is on the board. (TC-PL17)
 - Before there is anything to review the row is dimmed, and a game without a result shows no star for one. (TC-PL17)
 ### US-R376 The games I play here are kept in Your games
 *Added in batch 18 (#557, builder seat B10), jobs/games-played-here-are-kept-in-reviews-list-2026-12-23 (RV79), from the second app audit's lead B4-lead-1, 23 Dec 2026. A game played here against the computer or on one device was not kept: after Back to games the list had no row for it, Play opened a new game, and there was no way back to its review, though a pasted game (RV57) is kept.*
