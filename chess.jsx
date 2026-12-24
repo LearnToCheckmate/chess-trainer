@@ -7435,7 +7435,8 @@ const fastGame=(x)=>({at:x[0]+1,say:halfNo(x[0])+x[7]+' took '+fastSecs(x[2])+',
 /* THE PRACTICE (3), on the drill's own screen as a trouble spot's (DR13): one position, one move to find, and any move within 0.3 of the best is right (spotJudge asks the engine, which is on the phone).
    fastDeal says what a tap opens: the ones whose day has come, alone (DR14's rule); else the set he is in the middle of; else the newest FAST_SET he has not done, dealt anew, so a game of today
    stands first; else, when all are done, the newest once more. D is the set he was dealt ({made, cards}, by position) and w what he did (spotMark's). A missed one that waits for its day is not dealt.
-   fastPut is a position as DR13's screen takes it. fastAsk, the question in the bubble: a plain line, a bold one, a plain one; low is a short phone held upright, whose bubble holds three lines. */
+   fastPut is a position as DR13's screen takes it. fastAsk, the question in the bubble: a plain line, a bold one, a plain one; low is a short phone held upright: its bubble holds three lines, so
+   each is one line there. */
 function fastDeal(list,D,w,now){const W=w||{},today=dayNo(now),by=new Map((list||[]).map(e=>[e.fen,e])),st=(f)=>W[f]&&W[f].again?againState(W[f],today):'',due=[...by.keys()].filter(f=>st(f)==='back'),of=(k,fs,done)=>({k,cards:fs.map(f=>by.get(f)),at:Math.max(0,done.indexOf(false)),done});
   if(due.length)return of('due',due,due.map(()=>false));const did=(f)=>!!D&&!!W[f]&&W[f].t>=D.made,old=D?D.cards.filter(f=>by.has(f)):[];if(old.some(did)&&!old.every(did))return of('on',old,old.map(did));
   const next=[...by.keys()].filter(f=>!W[f]).slice(0,FAST_SET);if(next.length)return {...of('new',next,next.map(()=>false)),deal:true};
@@ -7443,7 +7444,7 @@ function fastDeal(list,D,w,now){const W=w||{},today=dayNo(now),by=new Map((list|
 const fastDoor=(Q)=>{const n=Q.cards.length,d=Q.done.filter(Boolean).length;return Q.k==='due'?(n===1?'1 is back today':n+' are back today'):Q.k==='on'?d+' of '+n+' done':Q.k==='again'?(n===1?'It is done':'All done'):'';};
 const FAST_NAME='Moves made too fast';
 const fastPut=(e)=>{const g=fromFEN(spotFen(e.fen)),mv=uciToMove(g,e.uci);return mv?{fen:e.fen,uci:e.uci,missed:1,at:[[e.gid,e.ply,e.date]],last:e.last,sol:[spotSan(g,mv)],reply:[],from:[],also:[[]],only:[false],cps:[e.cp],took:e.took}:null;};
-const fastAsk=(took,low)=>{const a=low?'You took '+fastSecs(took)+' here and lost.':'In your game you took '+fastSecs(took)+' here and lost.',b='Take your time. What is best?',c=low?'':'Look at every check and capture first.';return {lines:[a,b,c],text:[a,b,c].filter(Boolean).join(' ')};};
+const fastAsk=(took,low)=>{const t=fastSecs(took)+' here',lines=low?['You took '+t+(/^under/.test(t)?'.':' and lost.'),'Take your time. What is best?','Look at checks and captures first.']:['In your game you took '+t+' and lost.','Take your time. What is best?','Look at every check and capture first.'];return {lines,text:lines.join(' '),low:!!low};};
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
@@ -19188,7 +19189,7 @@ function AppMain(){
           {c.kind==='line'&&!lost&&(<div data-ct="pz-line-why" style={{marginTop:6}}>{sanTx(puzMsg,true)}</div>)/* #554 B3 item 114: the explanation stays in the box under the line */}</div>);})()
         :isHint?(<MvHint words={hintWords(puzMsg)}/>)
         :isLab?(pzLab&&<PzLabelLine {...pzLab} first/>)
-        :trio?(<>{curPuz.ask.lines.map((t,i)=>t?(<div key={i} data-ct={'pz-ask-'+i} style={i===1?{margin:'5px 0',fontSize:16,lineHeight:'21px',fontWeight:800,color:MVB_INK.info}:undefined}>{t}{' '}</div>):null)}</>)/* DR20: a plain line, a bold one, a plain one */
+        :trio?(<>{curPuz.ask.lines.map((t,i)=>t?(<div key={i} data-ct={'pz-ask-'+i} style={i===1?{margin:curPuz.ask.low?'2px 0':'5px 0',...(curPuz.ask.low?null:{fontSize:16,lineHeight:'21px'}),fontWeight:800,color:MVB_INK.info}:undefined}>{t}{' '}</div>):null)}</>)/* DR20: a plain line, a bold one, a plain one */
         :(<>{sanTx(w.body,true)}{under&&(<>{' '}<MvHint words={hintWords(under)} under/></>)}{kind&&(<div data-ct="pz-kind-line" style={{marginTop:6}}><span style={{fontWeight:800,color:'#0b6478'}}>{curPuz.kindLine.name+': '}</span><span>{curPuz.kindLine.meaning}</span></div>)}{lab&&<PzLabelLine {...lab} onLearn={pzLearn}/>}{ask&&curPuz.ask.from&&(<div data-ct="pz-from" style={{marginTop:2,fontSize:12.5,lineHeight:'17px',color:'#55565e'}}>{curPuz.ask.from}</div>)}</>)}
     </MvBubble>);};
   // #338: keep pzStackH in step with the text above / controls below the puzzle board. Their widths do NOT depend on the board, so this cannot feed back into itself.
@@ -19585,7 +19586,7 @@ function AppMain(){
     mistakeQueueRef.current=q.map(({c})=>({...c,fen:spotFen(c.fen),pos4:c.fen,no:Math.floor(c.at[0][1]/2)+1,fast:true,spot:{id:'fast',name:FAST_NAME}}));q.forEach((x,i)=>{if(x.done)drillSolvedRef.current[i]={uci:x.c.uci,msg:null};});
     setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Math.max(0,q.findIndex(x=>!x.done)));};
   useEffect(()=>{if(harnessDev)window.__ctFast=openFast;});   // the practice without its door, for the gates
-  const puzzleFromFast=(m)=>{const o=puzzleFromSpot(m),d=m.at[0][2];return o&&{...o,goal:(o.pos.turn==='w'?'White':'Black')+' to move'+(vp.h>=740?'. Take your time and find the best move'+(d>0?' in your game of '+glDay(d):'')+'.':''),ask:{...fastAsk(m.took,vp.h>vp.w&&vp.h-vp.w<285/* as puzzleFromSpot's */),at:null}};};
+  const puzzleFromFast=(m)=>{const o=puzzleFromSpot(m),d=m.at[0][2];return o&&{...o,goal:(o.pos.turn==='w'?'White':'Black')+' to move'+(vp.h>=740?'. Find the best move in your game'+(d>0?' of '+glDay(d):'')+'.':''),ask:{...fastAsk(m.took,vp.h>vp.w&&vp.h-vp.w<285/* as puzzleFromSpot's */),at:null}};};
   const fastCardEl=()=>{const t=spotS&&spotS.fast,st=fastCard(t);if(!st)return null;const on=st==='on',Q=on?fastQ():null,n=Q?Q.cards.length:0,small=Q?fastDoor(Q):'',count=on?fastCount(t):'Reading your games\u2026',line=on?fastSay(t):'How long the move took that cost each game, and how much time was left.';
     return(<div key="fast" data-ct="fast" data-state={st} style={{borderRadius:14,background:'rgba(255,255,255,.05)',border:'2px solid var(--ac2)',padding:11,boxShadow:SHADOW_BOX,display:'flex',flexDirection:'column',gap:10}}>
       <button type="button" data-ct="fast-open" disabled={!on} onClick={()=>setWholeSee({kind:'fast',pick:'all'})} aria-label={FAST_NAME+'. '+count+'. '+line+(on?' Show the games':'')} style={{display:'block',width:'100%',minHeight:44,padding:0,border:'none',background:'none',color:'#fff',textAlign:'left',cursor:on?'pointer':'default',fontFamily:'inherit'}}>
