@@ -6456,6 +6456,7 @@ const SPOT_BEHIND=100;  // or this far behind after move 10, in hundredths of a 
 const SPOT_BIG=12;      // a group of more games than this and more than a quarter of those with that color is his whole repertoire, and no spot
 const SPOT_MAX=3;       // at most three are shown
 const SPOT_READ=24;     // of a group with more games than this, the newest so many are read
+const SPOT_LAST=10;     // DR14: a spot whose last so many games are back at his usual is mended
 const SPOT_MEN={'Stonewall Attack':['Pd4','Pe3','Pf4']};   // the lesson's name starts at 3.Bd3, where a Colle can stand too: f4 is what makes it a Stonewall
 const spotAtHome=(m)=>{const t=m[0],f=m[1],r=m[2];if(t==='P')return r==='2';return r==='1'&&({R:'ah',N:'bg',B:'cf',Q:'d',K:'e'}[t]||'').indexOf(f)>=0;};
 const SPOT_LESSONS=new WeakMap();   // the lessons as the finder reads them, made once for a lesson list
@@ -6500,25 +6501,32 @@ function spotGroups(rows,openings){const G=[];let most=0;
       g.from=g.kind==='reply'?g.rows[0].sans.findIndex((x,i)=>(i%2===1)===(side==='w')&&cleanSAN(x)===g.reply):g.kind==='takes'?20:60-g.at;   // of groups that are the very same games the one that is told apart first names them: 2.dxe5, not the 5.Bd2 that followed in all of them
       G.push(g);}}
   return {G,most};}
-function spotFind(rows,reads,openings){reads=reads||{};const {G,most}=spotGroups(rows,openings),usual={},num=(x)=>!!x&&typeof x.a==='number';
+/* DR14 (batch 18, jobs/a-trouble-spot-comes-back-and-shows-if-it-helped-2026-12-23): MENDED is a spot with more than SPOT_LAST games whose last SPOT_LAST score at least what he usually scores with that color
+   and, where the engine's reading made it a spot, are not a pawn behind in half of them. It leaves the list and makes room for the next, and so does a group most of whose games it holds: his old
+   losses are no new spot under another name. held: the ids of the spots he practices. One of those keeps its place, whatever its score has come to since, until it is mended: the card that says whether
+   the practice helped may not go the day it begins to. */
+function spotFind(rows,reads,openings,held){reads=reads||{};const {G,most}=spotGroups(rows,openings),usual={},num=(x)=>!!x&&typeof x.a==='number';
   for(const s of ['w','b'])usual[s]=spotTally((rows||[]).filter(r=>r&&r.side===s));
   for(const c of G){c.rows.sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0));Object.assign(c,spotTally(c.rows));c.usual=usual[c.side].score;c.under=c.usual-c.score;
     const R=c.rows.slice(0,SPOT_READ).map(r=>reads[r.k]),v=R.filter(num).map(x=>x.a);c.read=R.filter(Boolean).length;c.mid=spotMid(v);c.behind=v.filter(x=>x<=-SPOT_BEHIND).length;
-    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.n<=Math.max(SPOT_BIG,usual[c.side].n/4)&&(c.under>=SPOT_UNDER||c.back);c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);}
-  G.sort((a,b)=>(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(a.from-b.from)||(a.id<b.id?-1:1));
-  const one=(a,b)=>{const S=new Set(a.rows);let n=0;for(const r of b.rows)if(S.has(r))n++;return n*2>Math.min(a.n,b.n);},kept=[],gone=[];
+    c.back=c.read===R.length&&v.length>0&&c.behind*2>=v.length;c.is=c.n<=Math.max(SPOT_BIG,usual[c.side].n/4)&&(c.under>=SPOT_UNDER||c.back);c.cost=Math.max(c.under,c.back?50-winPct(c.mid):0)*Math.sqrt(c.n);
+    c.held=!!held&&held.indexOf(c.id)>=0;const T=c.rows.slice(0,SPOT_LAST),t=T.map(r=>reads[r.k]).filter(num);
+    c.well=(c.is||c.held)&&c.n>SPOT_LAST&&spotTally(T).score>=c.usual&&!(c.back&&t.filter(x=>x.a<=-SPOT_BEHIND).length*2>=t.length);if(c.well)c.is=c.held=false;else if(c.held)c.is=true;}
+  G.sort((a,b)=>(b.held-a.held)||(b.is-a.is)||(b.cost-a.cost)||(b.n-a.n)||(a.from-b.from)||(a.id<b.id?-1:1));
+  const one=(a,b)=>{const S=new Set(a.rows);let n=0;for(const r of b.rows)if(S.has(r))n++;return n*2>Math.min(a.n,b.n);},kept=[],gone=[],well=G.filter(c=>c.well),old=(c)=>well.some(m=>{const S=new Set(m.rows);return c.rows.filter(r=>S.has(r)).length*2>c.n;});
   /* a whole opening says nothing about what goes wrong in it: where one thing the other side does there costs nearly as much, and the games left over are not in the same trouble, that is
      the spot (his 1.d4 e5 is the games where White takes on e5, not the few where it does not) */
   const calm=(c,p)=>{const S=new Set(p.rows),R=c.rows.filter(r=>!S.has(r)),m=R.length&&R.every(r=>reads[r.k])?spotMid(R.map(r=>reads[r.k].a)):null;return p.rows.length+R.length===c.rows.length&&!(c.back&&m!==null&&m<=-SPOT_BEHIND)&&!(c.under>=SPOT_UNDER&&R.length>=3&&spotTally(R).score<c.usual-SPOT_UNDER);};
-  for(const c of G){if(!c.is||kept.length>=SPOT_MAX)break;if(gone.some(k=>one(k,c)))continue;let x=c;
-    if(c.whole)x=G.find(p=>p.is&&p.kind!=='pos'&&p.side===c.side&&p.op===c.op&&p.n<c.n&&p.cost>=c.cost*.8&&calm(c,p))||c;
-    if(x===c&&c.kind==='reply'&&!spotPawn(c.reply))x=G.find(p=>p.is&&p.kind==='reply'&&p.side===c.side&&p.op===c.op&&spotPawn(p.reply)&&p.cost>=c.cost*.85&&one(p,c)&&!gone.some(k=>one(k,p)))||c;
+  for(const c of G){if(!c.is||kept.length>=SPOT_MAX)break;if(gone.some(k=>one(k,c))||(!c.held&&old(c)))continue;let x=c;
+    if(c.whole&&!c.held)x=G.find(p=>p.is&&p.kind!=='pos'&&p.side===c.side&&p.op===c.op&&p.n<c.n&&p.cost>=c.cost*.8&&calm(c,p))||c;
+    if(x===c&&!c.held&&c.kind==='reply'&&!spotPawn(c.reply))x=G.find(p=>p.is&&p.kind==='reply'&&p.side===c.side&&p.op===c.op&&spotPawn(p.reply)&&p.cost>=c.cost*.85&&one(p,c)&&!gone.some(k=>one(k,p)))||c;
     kept.push(x);gone.push(x,c);}
   kept.sort((a,b)=>(b.under-a.under)||(b.n-a.n)||(a.id<b.id?-1:1));
   /* the games to read next, strongest group first and each game once: [key, whole] - whole asks for where it slipped too (spotRead), which only the spots that are shown need */
   const need=[],seen=new Set(),want=(c,whole)=>{for(const r of c.rows.slice(0,SPOT_READ)){const x=reads[r.k];if(seen.has(r.k)||(whole?x&&x.m:x))continue;seen.add(r.k);need.push([r.k,whole]);}};
   kept.forEach(c=>want(c,true));G.forEach(c=>want(c,false));
-  const names={};return {n:(rows||[]).length,usual,most,groups:G,need,spots:kept.map(c=>{let name=spotName(c);if(names[name]&&c.at)name=spotShort(c.op)+': after '+Math.ceil(c.at/2)+(c.at%2?'.':'...')+cleanSAN(c.rows[0].sans[c.at-1]);names[name]=1;
+  const mended=[];for(const c of [...well.filter(c=>held&&held.indexOf(c.id)>=0),...well])if(!mended.some(k=>one(k,c)))mended.push(c);   // the same games once, under the name he practiced them by
+  const names={};return {n:(rows||[]).length,usual,most,groups:G,need,mended:mended.map(c=>({id:c.id,side:c.side,name:spotName(c),n:c.n})),spots:kept.map(c=>{let name=spotName(c);if(names[name]&&c.at)name=spotShort(c.op)+': after '+Math.ceil(c.at/2)+(c.at%2?'.':'...')+cleanSAN(c.rows[0].sans[c.at-1]);names[name]=1;
     return {id:c.id,kind:c.kind,side:c.side,op:c.op,name,n:c.n,w:c.w,d:c.d,l:c.l,score:c.score,usual:c.usual,under:c.under,cost:c.cost,read:c.read,mid:c.mid,behind:c.behind,rows:c.rows};})};}
 /* WHERE IT SLIPS. spotRead(r,whole,ask,old) reads ONE game: ask(fen,i) answers {cp, best} for the position after its i-th half-move - hundredths of a pawn from White's side (a mate as a
    very large number) and the best move as the engine writes it - out of the game's stored review where it has one, else from a light search. It answers what is kept of the game, all of
@@ -6658,18 +6666,31 @@ function spotQueue(P,w,now){const today=dayNo(now),W=(w&&w.p)||{},due=(c)=>!!(W[
   return i<0?{k:'again',cards:P.cards,at:0,done:none(P.cards)}:{k:P.cards.some(did)?'on':'new',cards:P.cards,at:i,done:P.cards.map(did)};}
 function spotMark(x,fen,now,missed){const today=dayNo(now);if(x&&x.again&&againState(x,today)==='wait')return {...x,t:now};
   return missed?{t:now,again:{at:againAt(x||{},now),day:today,due:today+againDays(fen)}}:{t:now,ok:1};}
+/* DR14 (US-R383): IT COMES BACK, AND SHOWS IF IT HELPED. spotHeld: the spots he practices, each for SPOT_HOLD days after the last time. spotSince counts the games of a spot that he played after he first
+   practiced it, each once however often it was fetched, and the ones before apart: better, when three or more score higher than those before. spotSay is the sentence Home says of a spot, and
+   spotTell picks the one it says, if any: the strongest he has neither been told of nor practiced (work.said), and never two on one day. */
+const SPOT_SINCE=3;     // under so many games since the practice nothing is said
+const SPOT_HOLD=90;
+const spotHeld=(W,now)=>Object.keys(W.s).filter(id=>Math.max(0,...Object.values(W.s[id].p).map(x=>x.t))>now-SPOT_HOLD*864e5);
+function spotSince(rows,at){const A=[],B=[],seen=new Set();for(const r of rows||[]){if(seen.has(r.k))continue;seen.add(r.k);(r.at>at?A:B).push(r);}const a=spotTally(A),b=spotTally(B);return {...a,before:b,better:a.n>=SPOT_SINCE&&b.n>0&&a.score>b.score};}
+const spotSinceTxt=(x)=>!x||x.n<SPOT_SINCE?'':'Since you practiced: '+x.w+' won'+(x.d?' and '+x.d+' drawn':'')+' of '+x.n;
+const spotDueTxt=(n)=>n>0?n+' due today':'';   // the words of the mistakes drill's row
+function spotSay(s){const op=spotShort(s.op),In=(/^1\./.test(op)?' in ':' in the ')+op,n=spotName(s).slice(op.length),t=/^: takes (.+)$/.exec(n);
+  return 'You '+(s.under>=SPOT_UNDER?'lose':'fall behind')+' most'+(t?' when they take on '+t[1]+(t[1].includes(',')?',':''):n.replace(/^: after/,' after'))+(/^: after/.test(n)?',':'')+In+'.';}
+function spotTell(f,W,now){const d=dayNo(now);if(Object.values(W.said).some(t=>dayNo(t)===d))return null;return (f||[]).find(x=>!W.said[x.id]&&!W.s[x.id])||null;}
 /* WHAT HAS BEEN READ OF HIS GAMES is kept on this phone alone (ct_spots: {v, g: a game's key -> what spotRead answered}), so each game is read once and a second visit reads nothing
    again. It is no progress of his: it does not go to the account, another phone works it out for itself, and a full store loses nothing (it is kept for the session then). v goes up
    when what is kept of a game changes.
    DR13 keeps beside it c, the positions the engine has looked at to depth SPOT_DEEP, by position: the card he practices (spotRun's), or 0 where nothing he played was a slip after all; and p, the
-   practice of each spot by the spot's id: {made, cards, back}, its positions by name (spotQueue). */
+   practice of each spot by the spot's id: {made, cards, back}, its positions by name (spotQueue). DR14: o, he has opened the page; f, the spots as they were found last, {id, name, say}, for the line on
+   Home; n, which games they were found in. */
 const SPOT_K='ct_spots';
 const SPOT_V=1;
 const SPOT_CARD=(()=>{const c=skRec({fen:skStr,uci:skStr,missed:skNum,at:skList((x)=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='number'?x:SK_BAD),sol:skList(skStr),reply:skList(skStr),from:skList(skNum),also:skList(skList(skStr)),cps:skList(skNum)},['fen','uci','missed','at','sol','reply','from','also','only','cps']);
   return (x)=>{const r=x===0?0:c(x);return r===0||(r!==SK_BAD&&r.at.length>0&&r.sol.length>0&&r.reply.length===r.sol.length-1&&r.from.length===r.reply.length&&[r.also,r.only,r.cps].every(a=>a.length===r.sol.length))?r:SK_BAD;};})();   // a card with a list cut short is no card
 const spotLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(SPOT_K)||'null');}catch(e){}if(!o||o.v!==SPOT_V)o={};const m=(f,x)=>{const r=skMap(f)(x);return r===SK_BAD?{}:{...r};};
-  return {g:m(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}),o.g),c:m(SPOT_CARD,o.c),p:m(skRec({made:skNum,cards:skList(skStr),back:skList(skStr)},['made','cards','back']),o.p)};};
-const spotKnown=()=>{try{return localStorage.getItem(SPOT_K)!==null;}catch(e){return false;}};
+  return {g:m(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}),o.g),c:m(SPOT_CARD,o.c),p:m(skRec({made:skNum,cards:skList(skStr),back:skList(skStr)},['made','cards','back']),o.p),f:Array.isArray(o.f)?o.f.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.say==='string'):[],n:String(o.n||''),...(o.o?{o:1}:null)};};
+const spotKnown=(K)=>!!K.o||Object.keys(K.g).length>0;   // he has opened the page: only then does the engine read for it in the background
 const spotSave=(K)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,...K}));}catch(e){}};
 /* a card played through: the moves of both sides as the engine writes them, or null where one of them is no move of its board */
 const spotWalk=(c)=>{try{let g=fromFEN(spotFen(c.fen));const o=[];for(let k=0;k<c.sol.length;k++)for(const s of k<c.reply.length?[c.sol[k],c.reply[k]]:[c.sol[k]]){const m=findMoveBySAN(g,s);if(!m)return null;o.push(_mvUci(m));g=makeMove(g,m);}return o;}catch(e){return null;}};
@@ -17304,6 +17325,11 @@ function AppMain(){
      _noCoach says the line has no place; then the foot row carries a button that opens the same page by the same rule (openCoach). It takes no height. Kunal's
      pick A on question 306, 24 Dec 2026: only where the line has no room, 44 tall, Home no taller, nothing else moved, and sideways in the same row. */
   const _noCoach=hShort||(!!kept&&(hSide||(hb?homeFit.noCoach:homePh.noCoach)));   /* where Home has no room for both, the coach line gives the row its place */
+  const streakRisk=()=>{const y=new Date();y.setDate(y.getDate()-1);return !!(daily&&daily.date===dstr(y)&&(daily.streak||0)>=1&&!streakDismiss);};
+  /* DR14: HOME NAMES A NEW TROUBLE SPOT ONCE, in the coach's line and never over the page: at the first opening of Home after it was found (spotTell), until he leaves Home or taps it; the tap opens the
+     page. The last day of his streak goes before it, and where the line has no place (_noCoach) the spot waits. */
+  const [homeSpot,setHomeSpot]=useState(null);
+  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(homeSpot||_noCoach||streakRisk())return;const K=spotKept();if(!K.f.length)return;const W=spotWork(),x=spotTell(K.f,W,Date.now());if(!x)return;W.said[x.id]=Date.now();spotWorkSave(W);setHomeSpot(x);},[homeScreen,_noCoach,streakDismiss]);
   const openCoach=()=>{if(isPro){setCoachOpen(true);}else if(coachUsed/* AC20 */<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}};   /* Pro opens it, the free looks open it, then the message that says why (#553 q28, AC8) */
   useLayoutEffect(()=>{   // #550 DSK-09: fit Play setup to the window height on a wide window
     if(!(mode==='play'&&playSetup&&!homeScreen&&_sw2))return;
@@ -17766,7 +17792,8 @@ function AppMain(){
   /* DR12: YOUR TROUBLE SPOTS, the page and the reading behind it. The finder, the readings and the line are above (spotFind, spotRead, spotSlip, spotLine); here is what needs the app:
      which games are his, the engine, the store and the screen.
      THE READING RUNS ONLY WHILE REVIEW'S FIRST PAGE OR THE PAGE ITSELF IS UP (spotOn), never while he plays, practices or reviews: on the page one game after another, on the list
-     SPOT_FEW games every SPOT_REST, once he has been there for SPOT_WAIT, and only where he has opened the page before (spotKnown): nobody's phone works for a page he does not use. A game's stored review is read where it is kept whole; the others get a light search on the one analysis
+     SPOT_FEW games every SPOT_REST, once he has been there for SPOT_WAIT, and only where he has opened the page before (spotKnown): nobody's phone works for a page he does not use. DR14: for a
+     player who has not, the spots are found by results alone, with no engine, once for the games he has, so that Home can name one. A game's stored review is read where it is kept whole; the others get a light search on the one analysis
      engine, whose search is stopped the moment he goes elsewhere (spotHush), so a review never finds it busy. A game half read is not kept.
      THE PAGE IS A LAYER OVER THE LIST, under the tab bar (470): the list stays as he left it, at its place. */
   const [spotsOpen,setSpotsOpen]=useState(false);
@@ -17774,7 +17801,7 @@ function AppMain(){
   const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
   const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
-  const openSpots=()=>{setSpotGames(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
+  const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}setSpotGames(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
   useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the gates open the page here: which door it gets on Review's first page is his pick
   const spotHush=()=>{if(!spotGoRef.current)return;spotGoRef.current=false;try{const a=sfAnaAbortRef.current;if(a)a();}catch(e){}try{if(sfAnaRef.current)sfAnaRef.current.postMessage('stop');}catch(e){}};
   /* who answers for a game's positions: its stored review where it has one, whole, the deepest first (kept: the reviews this phone holds); else the engine, which is not asked twice
@@ -17787,12 +17814,14 @@ function AppMain(){
       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
   useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{
-      if(!page){if(!spotKnown())return;await rest(SPOT_WAIT);}if(dead)return;
-      const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),K=spotKept(),reads=K.g;
+      if(!page)await rest(SPOT_WAIT);if(dead)return;
+      const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),K=spotKept(),reads=K.g,sig=rows.length+':'+(rows[0]?rows[0].at:0);if(!page&&!spotKnown(K)&&K.n===sig)return;
       while(!dead&&gamesWarm(rows,8)>0)await rest(0);if(dead)return;   // the games are played out a few milliseconds at a time
       let F=null,all=null,prep=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));
-      const show=()=>{F=spotFind(rows,reads);setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads);return {...s,slip,line:spotLine(slip)};})});};
-      show();const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
+      const show=()=>{const W=spotWork(),now=Date.now();F=spotFind(rows,reads,undefined,spotHeld(W,now));let told=false;if(page)for(const s of F.spots)if(!W.said[s.id]){W.said[s.id]=now;told=true;}if(told)spotWorkSave(W);   /* he sees them here, so Home has no need to name them */
+        if(!next()||!spotKnown(K)){const f=F.spots.map(s=>({id:s.id,name:s.name,say:spotSay(s)}));if(K.n!==sig||JSON.stringify(f)!==JSON.stringify(K.f)){K.n=sig;K.f=f;spotSave(K);}}
+        setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,mended:F.mended.filter(m=>W.s[m.id]),spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads),w=W.s[s.id];return {...s,slip,line:spotLine(slip),since:w?spotSince(s.rows,w.at):null};})});};
+      show();if(!page&&!spotKnown(K))return;const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
       while(!dead&&miss<3&&(q=next())){const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
         while(!dead&&!alive())await rest(400);if(dead)break;
         const v=await spotRead(r,q[1],spotAsker(g,q[0],alive,kept),reads[r.k]);if(dead)break;if(!v){miss++;past.delete(id);await rest(400);continue;}   // no answer: the engine is not there, or was stopped
@@ -17826,6 +17855,7 @@ function AppMain(){
     spotGoRef.current=true;const v=await sfEval1(fen,0,SPOT_DEEP,true);spotGoRef.current=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
     const n=(cp,mate)=>mate!=null?(mate>0?99900:-99900):cp,o={cp:n(v.cp,v.mate),best:v.bestmove,cp2:v.alt?n(v.cp2,v.mate2):null,alt:v.alt||null};if(M.size>800)M.clear();M.set(k,o);return o;};
   const spotSet=(id)=>{const K=spotKept(),P=K.p[id],of=(a)=>a.map(f=>K.c[f]).filter(Boolean);return P?{made:P.made,cards:of(P.cards),back:of(P.back)}:null;};
+  const spotsDue=(id)=>{const P=spotSet(id),Q=P&&spotQueue(P,spotWork().s[id],Date.now());return Q&&Q.k==='due'?Q.cards.length:0;};   // DR14: how many positions of the spot are back today
   const startSpot=(id)=>{const s=((spotS&&spotS.spots)||[]).find(x=>x.id===id),P=spotSet(id);if(!s||!P)return;const Q=spotQueue(P,spotWork().s[id],Date.now()),q=Q.cards.map((c,i)=>({c,done:Q.done[i]})).filter(x=>spotWalk(x.c));if(!q.length)return;
     spotRunRef.current={id,k:Q.k};if(Q.k==='again')spotAgain();drillKindRef.current='spot';drillSolvedRef.current={};spotMissRef.current=new Set();drillPlayRef.current=q.map((_,i)=>i);
     mistakeQueueRef.current=q.map(({c})=>({...c,fen:spotFen(c.fen),pos4:c.fen,no:Math.floor(c.at[0][1]/2)+1,spot:{id,name:s.name}}));q.forEach((x,i)=>{if(x.done)drillSolvedRef.current[i]={uci:x.c.uci,msg:null};});
@@ -19759,7 +19789,7 @@ function AppMain(){
             const _first=(()=>{const isNew=!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);return isNew?openFirstLesson:null;})();
             const _fsOn=!!_first&&fsWanted();   /* LS31: brand new, and First steps is still his next step - the card and the Today card's Next open the course */
             const _newhere=(()=>{if(!_first)return null;return(<button data-ct="home-newhere" data-first={_fsOn?'1':undefined} onClick={_fsOn?openFirstSteps:_first} style={{width:'100%',margin:hLand?('0 0 '+(hbig?22:16)+'px'):hbig?'11px 0':'8px 0' /* batch 18 HM23 (jobs/a-gap-between-the-today-card-and-the-new-here-card-on-home-2026-12-24): it touched the Today card above it. The 16 that stood under it, over the tiles, is 8 above and 8 under, so nothing else of Home moves and Home is no taller; 8 is the gap the game's row has above the Today card */,padding:hShort?'8px 12px':'16px 18px',borderRadius:12,border:'none',cursor:'pointer',textAlign:'left',background:'linear-gradient(135deg,var(--ac),var(--ac2))',boxShadow:'0 6px 22px rgba(0,0,0,.3)'}}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'#0b1420' /* #553 A11Y-14 (amber flags/amber-553-new-here-label-ink): was 55% black, 3.33:1 on the card */,textTransform:'uppercase'}}>New here? Start here</div><div style={{fontSize:'clamp(15px,3.8vw,18px)',fontWeight:800,color:'#0b0b0b',marginTop:3}}>{_fsOn?'First steps: how the pieces move →':'Learn your first opening →'}</div><div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(0,0,0,.78)' /* #554 item 119: .62 read 3.91:1 on the accent card */,marginTop:2}}>{_fsOn?'Ten short lessons, two minutes each. You move the pieces yourself from the first tap.':'Two minutes, move by move. Then play it yourself from memory.'}</div></button>);})();
-            const _coachline=(()=>{const _t=dstr(new Date());const _yd=new Date();_yd.setDate(_yd.getDate()-1);const atRisk=daily&&daily.date===dstr(_yd)&&(daily.streak||0)>=1&&!streakDismiss;const txt=atRisk?('Keep your streak: do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on an iPad, a computer and a phone held sideways, tapped 44 */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */openCoach();}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&noPro&&coachUsed>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:12}}>PRO</span>:<span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
+            const _coachline=(()=>{const atRisk=streakRisk();const _spot1=!atRisk&&homeSpot;const txt=_spot1?(vp.w<360&&_spot1.say.length>50?'New trouble spot: '+_spot1.name:_spot1.say+' Practice it'):atRisk?('Keep your streak: do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on an iPad, a computer and a phone held sideways, tapped 44 */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}if(_spot1){openSpots();return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */openCoach();}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44/_hz:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone at every Home scale (it was 39 at full size and 33.3 at 320x568's 0.85; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:12.5,lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&!_spot1&&noPro&&coachUsed>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:12}}>PRO</span>:<span style={{fontSize:12,color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
               /* THE ONE TODAY CARD (#550, the ruling above): 3 a day - the day's lesson and two puzzles, a dot each - with his streak on the same card and
                  Next, which goes to the next undone item (the lesson - the first one for whoever has started none, Discover for anyone else - or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
                  third line keeps answer a31 (Kunal, 11 Nov 2026: 'any one lesson or puzzle keeps the streak ... so all three read as a bonus'). */
@@ -24274,7 +24304,7 @@ function AppMain(){
       {/* batch 18 DR12, the picture on question 293 (his answer A, 4:42pm ET on 23 Dec 2026), its first screen: YOUR TROUBLE SPOTS. At most three cards, the worst first: the name, his colour, the
           results as a bar and in words, and the line that says where it slips. The card opens the games behind its figures (spot-games), so no figure stands alone. A layer over Review's
           list and under the tab bar, which lights Review. */}
-      {spotsUp&&(()=>{const S=spotS,P=S?S.spots:[],two=wide&&vp.h<=500,say={fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.75)',padding:'6px 2px'},few=S&&S.n>0&&S.most<SPOT_MIN;return(
+      {spotsUp&&(()=>{const S=spotS,P=S?S.spots:[],two=wide&&vp.h<=500,say={fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.75)',padding:'6px 2px'}, few=S&&S.n>0&&S.most<SPOT_MIN,_due=P.reduce((n,s)=>n+spotsDue(s.id),0);return(
         <div data-ct="spots" className="scroll" style={{position:'fixed',top:0,bottom:0,left:0,right:0,zIndex:465,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif",
           padding:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px) '+_safeX('right',12+(pageRail?TAB_RAIL_W:0))+' calc(env(safe-area-inset-bottom,0px) + '+(pageRail?12:72)+'px) '+_safeX('left',12)}}>
           <TopRow ct="spots-top" title="Your trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label="Back to Review" onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
@@ -24283,7 +24313,7 @@ function AppMain(){
             :!S.n?<div data-ct="spots-say" style={say}>No games yet. Add your chess.com or Lichess name on Review, and this page finds where you lose most.</div>
             :few?<div data-ct="spots-say" style={say}>{'Not enough games yet. A spot needs six games that went the same way, and the most you have is '+S.most+'.'}</div>
             :(<>
-              <div data-ct="spots-of" style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.7)',padding:'0 2px'}}>{'From your '+(S.all>S.n?'last ':'')+S.n+' games'+(P.length>1?', worst first':'')}</div>
+              <div data-ct="spots-of" style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.7)',padding:'0 2px'}}>{'From your '+(S.all>S.n?'last ':'')+S.n+' games'+(P.length>1?', worst first':'')+(_due>0?' \u00b7 '+spotDueTxt(_due):'')}</div>
               {!P.length&&!S.need&&<div data-ct="spots-say" style={say}>No trouble spots. Nothing you play often goes much worse than the rest.</div>}
               {P.length>0&&<div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:10,alignItems:'start'}}>{P.map(s=>(
                 <div key={s.id} data-ct="spot" data-spot={s.id} style={{borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',padding:12,boxShadow:SHADOW_BOX,display:'flex',flexDirection:'column',gap:10}}>
@@ -24293,6 +24323,7 @@ function AppMain(){
                     <span style={{display:'flex',alignItems:'baseline',gap:8}}><span data-ct="spot-n" style={{flex:1,minWidth:0,fontSize:14,lineHeight:1.35}}>{spotCount(s)}</span><span aria-hidden="true" style={{flexShrink:0,fontSize:18,lineHeight:1,color:'var(--ac2)',opacity:.7}}>{'\u203a'}</span></span>
                     <span data-ct="spot-line" style={{display:'block',marginTop:4,fontSize:14,lineHeight:1.4,color:s.line?'var(--ac2)':'rgba(255,255,255,.62)'}}>{s.line||(S.need?'Reading where it slips: '+s.slip.read+' of '+s.slip.of+' games.':'')}</span>
                   </button>
+                  {spotSinceTxt(s.since)&&<div data-ct="spot-since" data-better={s.since.better?'1':undefined} style={{fontSize:14,lineHeight:1.35,fontWeight:700,color:s.since.better?'#86d99a':'rgba(255,255,255,.8)'}}>{spotSinceTxt(s.since)}</div>/* DR14: green when they went better than the games before, plain when not */}
                   {(()=>{/* DR13: the door to the practice, blue; its small words say what a tap opens (spotQueue). While the positions are being made ready the line says how far that is; none stands out, no door */
                     const P=spotSet(s.id),Q=P&&spotQueue(P,spotWork().s[s.id],Date.now()),n=Q?Q.cards.length:0,pr=S.prep&&S.prep.id===s.id?S.prep:null;
                     if(!n)return pr&&pr.of>0?<div data-ct="spot-getting" role="status" style={{fontSize:13.5,lineHeight:1.4,color:'rgba(255,255,255,.62)'}}>{'Getting your positions ready: '+pr.n+' of '+pr.of}</div>:null;
@@ -24300,6 +24331,7 @@ function AppMain(){
                     return(<button type="button" data-ct="spot-practice" data-k={Q.k} data-n={n} onClick={()=>startSpot(s.id)} aria-label={(Q.k==='again'?'Practice again':'Practice this')+': '+s.name+', '+sm} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,flexWrap:'wrap',width:'100%',minHeight:46,boxSizing:'border-box',margin:0,padding:'6px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',lineHeight:1.2,cursor:'pointer'}}>
                       <span style={{fontWeight:800,fontSize:15}}>{Q.k==='again'?'Practice again':'Practice this'}</span><span data-ct="spot-practice-say" style={{fontWeight:600,fontSize:13}}>{sm}</span></button>);})()}
                 </div>))}</div>}
+              {S.mended.length>0&&<div style={{display:'flex',flexDirection:'column',gap:4}}>{S.mended.map(m=>(<div key={m.id} data-ct="spot-mended" data-spot={m.id} style={{fontSize:14,lineHeight:1.4,color:'rgba(255,255,255,.8)',padding:'0 2px'}}><span style={{color:'#86d99a',fontWeight:800}}>{'\u2713 Mended: '+m.name+'.'}</span>{' Your last '+SPOT_LAST+' games there are back at your usual score.'}</div>))}</div>/* DR14: it has made room for the next */}
               {S.need>0&&<div data-ct="spots-busy" role="status" style={{fontSize:13.5,lineHeight:1.4,color:'rgba(255,255,255,.62)',padding:'2px 2px'}}>{'Still reading '+S.need+' of your games. '+(P.length?'This list may change.':'A spot may show up.')}</div>}
             </>)}
           </div>
