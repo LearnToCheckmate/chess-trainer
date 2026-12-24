@@ -27,13 +27,16 @@ const OPENINGS=(()=>{try{const s=fs.readFileSync(path.join(__dirname,'..','..','
 const realIn=(t)=>{let x=String(t||'');for(const n of OPENINGS)x=x.split(n).join(' ');return REAL.exec(x);};
 // THE WORDS A PERSON SEES, on one line: every piece of text whose middle is on the screen (down to `h` points from the top when h is given) and is the topmost thing there. The
 // app keeps several screens mounted at once (CLAUDE.md), so the page's whole text would also hold the list under an open lesson, with every opening's name in it, and a
-// picture does not show that. Throws when one of the words is a real person's.
-const PAINTED=(h)=>{const out=[],H=Math.min(innerHeight,h||innerHeight),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+// picture does not show that. It looks twice: at what a finger would meet, and at what is painted over that and lets a finger through (the grade's name on the board), where
+// it is not faded out. Throws when one of the words is a real person's.
+const PAINTED=(h)=>{const all=[],H=Math.min(innerHeight,h||innerHeight),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
   while((n=w.nextNode())){const t=n.nodeValue.replace(/\s+/g,' ').trim();if(!t)continue;const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.tagName))continue;
-    const g=document.createRange();g.selectNodeContents(n);let seen=false;
-    for(const r of g.getClientRects()){if(r.width<1||r.height<1)continue;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>=innerWidth||y>=H)continue;const e=document.elementFromPoint(x,y);if(e&&(e===p||p.contains(e)||e.contains(p))){seen=true;break;}}
-    if(seen)out.push(t);}
-  return out.join(' ');};
+    const g=document.createRange();g.selectNodeContents(n);const at=[];
+    for(const r of g.getClientRects()){if(r.width<1||r.height<1)continue;const x=r.left+r.width/2,y=r.top+r.height/2;if(x>=0&&y>=0&&x<innerWidth&&y<H)at.push([x,y]);}
+    if(at.length)all.push({t,p,at,seen:false});}
+  const look=(more)=>{for(const o of all)if(!o.seen)o.seen=o.at.some(([x,y])=>{const e=document.elementFromPoint(x,y);return !!e&&(e===o.p||o.p.contains(e)||(!more&&e.contains(o.p)));})&&(!more||(()=>{for(let e=o.p;e;e=e.parentElement)if(+getComputedStyle(e).opacity<0.1)return false;return true;})());};
+  look(false);const s=document.createElement('style');s.textContent='*{pointer-events:auto!important}';document.head.appendChild(s);look(true);s.remove();
+  return all.filter(o=>o.seen).map(o=>o.t).join(' ');};
 async function said(b,what,h){const t=await b.page.evaluate(PAINTED,h||0);const m=realIn(t);if(m)throw new Error(what+': "'+m[0]+'" is on the screen: "'+t.slice(Math.max(0,m.index-30),m.index+40)+'"');return t;}
 // the example game reviewed: on its summary (ply null) or on one of its moves
 async function review(b,ply){
