@@ -28,7 +28,12 @@ const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html',
 // #557 LS45 (batch 18, B25): the great games are a file of their own, which the app asks for when their page is opened (chess.jsx, greatLoad). It is kept like the pages of text:
 // behind the app, so the page opens with no network, and asked for again behind a new build, so a kept one is never older than the app beside it.
 const GAMES = './great-games.js';
-const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, r) : null).catch(() => {});
+// WB15 (batch 18, B29; story US-R431, gate 614): A HOST MAY SEND ./index.html ON TO ./ AND ./privacy.html ON TO ./privacy. Cloudflare does (GitHub does not). fetch goes along, and the answer remembers that it
+// came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host. The copy
+// has a mark of ours: only at a host that did this is a page looked for without its ending, below. An answer that was not sent on is kept as it came, so at GitHub this worker does what it did.
+const ROAD = 'x-sent-on';
+const plain = (r) => (r && r.redirected) ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: [...r.headers, [ROAD, '1']] }) : r;
+const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
 const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
 let resting = null;   // one round at a time
 const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
@@ -59,7 +64,7 @@ let writing = '', asking = null;
 // phone has no room to keep it.
 async function newer(use) {
   const kept = await Promise.all(SET.map((u) => use ? use.c.match(u) : null));
-  const res = await Promise.all(SET.map((u) => fetch(u, { cache: 'no-cache' })));   // past the browser's own cache (Pages sends max-age=600), revalidated by ETag
+  const res = (await Promise.all(SET.map((u) => fetch(u, { cache: 'no-cache' })))).map(plain);   // past the browser's own cache (Pages sends max-age=600), revalidated by ETag
   if (res.some((r) => !r || !r.ok)) return 'none';
   const same = res.map((r, i) => !!kept[i] && tag(r) !== '' && tag(r) === tag(kept[i]));
   res.forEach((r, i) => { if (same[i]) drop(r); });
@@ -126,7 +131,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((nav && u === SET[0] ? openApp(e).then((r) => r || net(), net) : fromSet(u).catch(() => null).then((r) => r || net())).catch(() => noNetwork(e.request, url)));
   } else if (nav) {
     // A PAGE OF TEXT: the network goes first and is waited for as long as the app is, whole; else the kept copy. The same page again (its ETag) is not downloaded again.
-    const cached = caches.match(e.request).catch(() => undefined);
+    // where the host shows it as ./privacy, that is the page kept as ./privacy.html (WB15)
+    const cached = caches.match(e.request).then((hit) => hit || (/\.\w+$|\/$/.test(url.pathname) ? undefined : caches.match(url.pathname + '.html').then((h) => h && h.headers.get(ROAD) ? h : undefined))).catch(() => undefined);
     const got = Promise.all([fetch(e.request, { cache: 'no-cache' }), cached]).then(([res, hit]) => {
       if (!res || !res.ok) return { res };
       if (hit && tag(res) && tag(res) === tag(hit)) { drop(res); return { res: hit }; }

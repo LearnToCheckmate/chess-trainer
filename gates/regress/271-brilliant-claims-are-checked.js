@@ -128,7 +128,7 @@ L.run(async()=>{
    /* RE-PINNED BR7 (batch 17, rule A - Kunal's Desk 191 answer of about 9:11pm EST Mon 14 Dec 2026): 18, measured by
       gates/measure-brilliant-554.js on this tree against the tree before (chess.jsx 3ca3233f35de, 21). Rule A cuts clause A's line to
       3.6754 (the top of the Excellent band) and drops exactly three, each a sacrifice whose lossWin is Good, not Excellent, on the
-      recording's numbers: 174109203248 16.Bd4 (6.25, Obaidnazari's), 174109203248 26.Be2 (5.14, Obaidnazari's) and 173899498196 21.R1xb6
+      recording's numbers: 174109203248 16.Bd4 (6.25, Silver_Snow's), 174109203248 26.Be2 (5.14, Silver_Snow's) and 173899498196 21.R1xb6
       (4.36, his). Nothing arrives, and 10...Bxa2 and 17...Qf5 stay. */
    const DROP_A=['174109203248 16.Bd4','174109203248 26.Be2','173899498196 21.R1xb6'];
    /* RE-PINNED BR14 (batch 18, Kunal's Desk 262 answer of about 10am ET Wed 23 Dec 2026, option 1: a move that only offers a trade is not

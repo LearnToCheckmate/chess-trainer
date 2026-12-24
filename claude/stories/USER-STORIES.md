@@ -160,7 +160,7 @@ As a player, I see one card with the categories down the side and one value colu
   games the accuracy ordering agrees, Brilliant is equal and Book within 1 per side, accuracy MAE is at most 5.7 with the mean
   signed error within 3.0, and no move is Great where both the best and the second line are already decided (both above 90%
   or both below 10% winning chances). NOT MET at #549 and measured, not asserted by the suite (#549 item (34),
-  jobs/reconcile-kevitsch-review-vs-chesscom). (TC-R167, TC-R168)
+  jobs/reconcile-flatlake-review-vs-chesscom). (TC-R167, TC-R168)
 - The Skills panel (data-ct rev-skills, #368) is present under the accuracy table with its nine counted rows,
   and a number with moves behind it is a button that jumps into the review at that ply. (TC-R05)
 - The footer (Back to games, Start review; data-ct rev-summary-foot, #334) is pinned inside the viewport at
@@ -1312,7 +1312,7 @@ that opening it costs me no triage.
 The clauses, each one measurable:
 1. **The list holds only outstanding asks.** An ask leaves the list when it has been provided, when it is no longer
    needed, or when it is not yet due. MEASURED at #451: of the four asks the job carries, one was already provided
-   (Desk item kevitsch-chesscom-review, choice "sent", 2026-09-22T21:30:50Z) and one is not due (it is added by the
+   (Desk item flatlake-chesscom-review, choice "sent", 2026-09-22T21:30:50Z) and one is not due (it is added by the
    build that closes the last of three named drill jobs, all three still status "ready"), so the list holds two.
 2. **A card states what to capture, the exact taps, and where to put it, and nothing else.** No card explains a
    build number or justifies itself to him; the reason a card exists belongs in the tracker, not on his screen.
@@ -2497,7 +2497,7 @@ As a player reviewing my games, a sacrifice that is sound and leaves me not wors
 - The thirteen named chess.com Brilliants stay Brilliant. (TC-R194h)
 
 ### US-R128 My moves are graded the way chess.com grades them
-*Added #550, item (20), jobs/reconcile-kevitsch-review-vs-chesscom; Kunal's answers B9C-GRADE-BEST ("what does chess.com do? Align wiht them"), B9C-GRADE-GREAT "narrow" ("match to chess.com"), B10-SHIP-ON "on"; the rules of docs/grade-boundaries-design-2026-11-10.*
+*Added #550, item (20), jobs/reconcile-flatlake-review-vs-chesscom; Kunal's answers B9C-GRADE-BEST ("what does chess.com do? Align wiht them"), B9C-GRADE-GREAT "narrow" ("match to chess.com"), B10-SHIP-ON "on"; the rules of docs/grade-boundaries-design-2026-11-10.*
 As a player comparing my review with chess.com's, Best means the engine's own move, Great means the only good move, Miss means I let my opponent's mistake go, Forced means I had no choice, and the other grades follow chess.com's bands, so the two reviews tell the same story.
 - The grades are on by default, with a switch on the menu's New features section, and stored reviews are graded again. (TC-R196a, TC-R196h)
 - A move that is not the engine's is Excellent at best, and the bands are 3, 6, 10 and 25 points of winning chances. (TC-R196b)
@@ -3759,6 +3759,15 @@ As a player whose games come to an ending about level, I see what became of them
 - When I am three pawns or more behind the try stops: the bubble names the move that did it and why, and Try again starts one move before it. (TC-DR19l, TC-DR19n, TC-DR19r)
 - At the end the board shows where it slipped in my own game, my move with a red arrow and the better one with a green one, and the bubble says what my move did, in the words the app has for a wrong move. (TC-DR19n, TC-DR19q)
 - The board keeps its place and its full size, on my phone, on small ones, sideways and on a tablet. (TC-DR19p, TC-DR19q)
+### US-R433 The moves I made too fast are counted, and I practice them slowly
+*Added in batch 18 (#557, builder seats B30, the clock, Review and the practice, and B22, the card), jobs/the-moves-made-too-fast-are-counted-and-practiced-2026-12-24 (DR20), the picture on question 318, his yes at 1:18pm ET on 24 Dec 2026: as drawn. The drill's screen is US-R382's, the page US-R381's, Coach's take US-R380's.*
+As a player who loses games with minutes left on the clock, I see which of my slips took seconds, and look at those positions again without a clock.
+- The app reads the clock that Chess.com and Lichess write after every move. A move made too fast is my own Mistake, Miss or Blunder that took under ten seconds, cost me fifteen of a hundred chances to win or more, and left me a third of my time or more. (TC-DR20b, TC-DR20c, TC-DR20d, TC-DR20g)
+- In Review, when the move that Coach's take names is one, a line under it says so: "You took 3 seconds, with 4:13 left." The bubble of such a move ends with the same words. The take keeps its two lines, and the grades stay where they were on the first screen. (TC-DR20h, TC-DR20i, TC-DR20w, TC-DR20x)
+- A game over days, a pasted game without times and a game with a gap in its times say nothing of the kind. (TC-DR20e, TC-DR20f, TC-DR20y)
+- On Trouble spots a card, Moves made too fast, counts my lost games that have times and says how long the move that cost the game took in the middle of them, and how much time I had. It needs five such games, and opens the games behind its number, each at that move. (TC-DR20j, TC-DR20l, TC-DR20m, TC-DR20r, TC-DR20s)
+- Practice them slowly gives me those positions, the newest first and each once, for both colors: "In your game you took 3 seconds here and lost. Take your time. What is best? Look at every check and capture first." No clock, no lock, and no connection is needed. (TC-DR20n, TC-DR20t, TC-DR20v)
+- One I miss comes back once, three to seven days later, and the page tells me when it is back. (TC-DR20o, TC-DR20u)
 ### US-R360 Puzzles and the drill say what is so in the small places too
 *Added in batch 18 (#557, builder seat B8), jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23 (PZ20), from the final read of batch 18 (the puzzles reader) and the close read of DR9. The record's first fault, a puzzle finished with the answer shown that could not be solved for real the same day, is US-R310's.*
 As a player working through puzzles and my own mistakes, I can believe every small line on the screen.
@@ -3814,6 +3823,32 @@ As a player new to puzzles, I start with the basic pictures every other puzzle b
 - Whatever I had solved is still solved, and the rank I had is still mine. (TC-PZ24g, TC-PZ24k, TC-PZ24l)
 - For a new player each puzzle counts in the rank it stands in, and in no other. (TC-PZ24f, TC-PZ24h)
 - The tenth solve opens the next rank, as before. (TC-PZ24j)
+### US-R430 In your head: I follow moves I do not see and play the next one
+*Added in batch 18 (#557, builder seat B28), jobs/see-the-board-in-your-head-2026-12-24 (PZ26), from question 313 with its picture and Kunal's answer of 12:07pm ET, 24 Dec 2026: "yes, as drawn". Seeing two moves ahead is what most games turn on, and nothing in the app trained it.*
+As a player who can solve puzzles on a board, I learn to see the board when the pieces have moved in my head only.
+- A row "In your head" stands on the Puzzles page, under the tiles, once I have solved twenty puzzles. Until then I do not see it. (TC-PZ26l)
+- The board stands still. The white bubble says the moves in words, one a line - "White: rook e1 to e8, check", "Black: rook f7 to f8" - and asks: "Now play the mate." The board keeps its full size and the bubble never covers it. (TC-PZ26b, TC-PZ26m, TC-PZ26n, TC-PZ26o)
+- I tap the square the piece stands on now, also where the board shows nothing, and then the square it goes to. Both are framed, and nothing on the board changes until I have answered. (TC-PZ26p)
+- When I am right the moves run on the board and one line says why it works: "The rook on f8 cannot be taken and the king has no square." (TC-PZ26d, TC-PZ26q)
+- When I am wrong the bubble names the square I have wrong and what stands there now - "Nothing stands on e1 now: your rook went to e8." - and the moves stay where I can read them. Every such sentence is true of the board I should have in my head. (TC-PZ26e, TC-PZ26f, TC-PZ26g, TC-PZ26h, TC-PZ26r)
+- Show me plays the moves, once; then I play mine on the board I see. A line I looked at does not count toward the ten. Pressed again, it lights the two squares of the answer. (TC-PZ26s)
+- It begins two moves ahead. Ten right without a look open three, and so on up to six; the count box then lets me choose. A step I have opened is open on my other phone as well. (TC-PZ26i, TC-PZ26k, TC-PZ26t, TC-PZ26u)
+- Ten a set, and every move I am asked for is clear: it mates, or it wins a piece and is the one move that does. The lines are the app's own puzzles. (TC-PZ26a, TC-PZ26c)
+- A line I find is one of the two puzzles of my day, once a day. It gives no points and moves no rank. (TC-PZ26j, TC-PZ26v)
+### US-R429 Three minutes: how many puzzles can I solve?
+*Added in batch 18 (#557, builder seat B27), jobs/three-minutes-how-many-puzzles-can-you-solve-2026-12-24 (PZ25), from question 312 with its picture; his answer in chat at 12:05pm ET on Thu 24 Dec 2026: yes, as drawn. Puzzles taught, but nothing in it was quick and gave a number to beat.*
+As a player with a few minutes, I solve as many puzzles as I can in three minutes and try to beat my best.
+- On Puzzles a third small tile, 3 minutes, shows my best; one tap opens the run. (TC-PZ25p)
+- The clock stands at 3:00 while I look, and starts with my first move. (TC-PZ25e, TC-PZ25r)
+- One puzzle follows the other with no pause. The first are easy, and they get harder as I solve. No puzzle comes twice in a week, and each has one clear first move. (TC-PZ25a, TC-PZ25b, TC-PZ25c, TC-PZ25d, TC-PZ25r)
+- A wrong move or Skip puts a red mark, and the next puzzle is there at once. The third one ends the run; so do 0:00, in the middle of a move too, and Stop. (TC-PZ25f, TC-PZ25g, TC-PZ25s, TC-PZ25t)
+- The board stands where it stands on Puzzles, as large. Over it are the task, the clock, my misses and my count; no hint, no answer, no rating. (TC-PZ25q, TC-PZ25r)
+- At the end the board shows my number and whether it is my best, with Again and a button for the ones I missed. (TC-PZ25j, TC-PZ25s)
+- The ones I missed open on the mistakes drill's screen, with hints and answers and no clock. (TC-PZ25v)
+- A puzzle I solve in a run counts once a day, for the day's goal and my solves in a row, as any other. (TC-PZ25w)
+- When I leave the app my clock stops, and I can go on once. (TC-PZ25h, TC-PZ25u)
+- My best and its day follow my account; of two phones the higher one stands. (TC-PZ25i)
+
 ### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
 *Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
 As a player with a coach, I am offered the lesson that comes next for me, and the plan tells me at every step what I have done and what is left.
@@ -4802,6 +4837,13 @@ As the owner, I can put the app on Google Play when I am ready, without anyone b
 - The page is written for what I answered on 23 Dec 2026: a company's account, the United States first, the whole name under the icon. The test with 12 people for 14 days is no step of mine; it is named once, as what a personal account would need. (TC-WB5e)
 - The app I use does not change and does not get larger. (TC-WB5c)
 
+### US-R432 Nobody I played against is named in the public repository
+*Added in batch 18 (#557, builder seat B19), jobs/names-of-other-players-leave-the-repository-2026-12-24. QA52: my answer A to question 315, 24 Dec 2026.*
+As the owner, I keep my games in a public repository and nobody I played against finds himself in it.
+- Every other player has an invented name, the same one in every file: the games the tests read, the tables, the reports and the logs of old runs. The moves, results and ratings are the real ones. (TC-QA52a, TC-QA52d)
+- A new game that comes in with another name in its header is refused, and the test that refuses it does not write the name out. (TC-QA52b, TC-QA52c, TC-QA52e, TC-QA52f, TC-QA52g)
+- The history of the repository still holds the old files, because nothing in it is rewritten. Whether the code becomes private is my other answer to the same question.
+
 ### US-R333 The app for the App Store is ready to build, with the whole app inside it
 *Added in batch 18 (#557, builder seat B16), jobs/iphone-app-shell-ready-to-build-2026-12-23. WB7: his question 217 (the website, then Google Play, then the App Store) and his words of 23 Dec 2026 - "Is there anything else we can front load for the run to build, since we have a ton of usage?"*
 As the owner, I can put the app into the App Store when I am ready, and pay Apple only when it is ready to be looked at.
@@ -4831,6 +4873,14 @@ As a player who had Merida, I find Classic on my boards and nothing asks me abou
 - My phone changes by itself as the app starts, and my account does not bring the old style back. (TC-LY41d, TC-LY41e, TC-LY41i, TC-LY41k, TC-LY41l)
 - A style I picked later on another phone stands. (TC-LY41f, TC-LY41g, TC-LY41h)
 - No file of the app holds one of its drawings. (TC-LY41a, TC-LY41b, TC-LY41c)
+### US-R431 The app is served from its own place, and nobody else can read what is behind it
+*Added in batch 18 (#557, builder seat B29), jobs/the-app-is-served-from-its-own-place-and-the-code-goes-private-2026-12-24 (WB15), his answer A to question 315, Thu 24 Dec 2026: private, together with the new address. Until then the app is a page of the project itself, so whoever opens the project reads the code, the notes and his games. Off until a new address is set.*
+As the one whose app it is, I give it an address of its own and close the project, and whoever uses the app notices nothing but the new address.
+- What goes to the host is one folder with what a phone loads and nothing else: every file stands on a list with its size, and no note, no game of mine and no test is in it. (TC-WB15a, TC-WB15b, TC-WB15c, TC-WB15d)
+- The app from there opens, opens with no connection, finds a new version and lets me sign in, as today. (TC-WB15e, TC-WB15f, TC-WB15g, TC-WB15h, TC-WB15i, TC-WB15n, TC-WB15o, TC-WB15p)
+- Today's address goes on working when the project is closed: a small project holds the finished app, says that we have a new home, and is filled by one command. Everything saved comes along by one tap. (TC-WB15k, TC-WB15q)
+- A page gives me the steps in order, one button each, about 15 minutes of mine. After every step the app opens somewhere, and beside every step stands the way back. (TC-WB15l, TC-WB15r)
+- Until the address is mine nothing of it shows, not in the app and not on its pages, and nothing of ours says that the code is open to all. (TC-WB15j, TC-WB15m)
 
 ### US-R427 I find the moves of a famous game
 *Added in batch 18 (#557, builder seat B25), jobs/great-games-the-screen-and-six-classics-2026-12-24 (LS45): his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026, with its picture ("Play the great games yourself, with a shelf of India's"): twelve games, six of India's first and six classics. The games themselves are US-R428.*

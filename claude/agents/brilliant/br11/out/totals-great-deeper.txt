@@ -2,4 +2,4 @@
 chess.com Greats in the 42 saved reviews: 104 | with numbers at all four depths: 25 | with no deeper numbers: 79 (at Quick alone: 25 have numbers)
 of the 25: pass the Great test at Quick / Deep / Deeper / Deepest: 19 / 19 / 19 / 19
 the verdict changes with depth on 0
-# the totals only: the moves behind each count are not kept in the public repository, because they name his games
+# the totals only: the moves behind each count are not kept in the repository, because they name his games

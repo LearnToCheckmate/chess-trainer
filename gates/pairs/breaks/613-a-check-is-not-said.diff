@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 91ac46f1..c269ac15 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11432,3 +11432,3 @@ function headTrack(g0,told){const at={},lost={},org={};FS_SQ.forEach(s=>{if(fsAt
+ /* a move said in words, with the man and both squares */
+-function headSay(g,m){const p=g.board[m.fr][m.fc],st=getStatus(makeMove(g,m)),chk=st==='checkmate'?', checkmate':st==='check'?', check':'';
++function headSay(g,m){const p=g.board[m.fr][m.fc],st=getStatus(makeMove(g,m)),chk=st==='checkmate'?', checkmate':'';
+   if(m.castle)return 'castles, king to '+rc2sq(m.tr,m.tc)+', rook to '+rc2sq(m.tr,m.castle==='K'?5:3)+chk;

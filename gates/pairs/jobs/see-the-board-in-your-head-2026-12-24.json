@@ -1,0 +1,69 @@
+{
+ "job": "see-the-board-in-your-head-2026-12-24",
+ "about": "Batch 18 PZ26, gate 613's no-browser lines TC-PZ26a..k: the list of puzzles with a clear last move against the whole library; every line in use at every step played from its words alone on the gate's own board; every sentence the bubble can say to a wrong first tap, to a square the man cannot reach and to a wrong move, over every line; the moves taken as right and why they work; the steps, the Journey's count and two phones put together. NOT covered here: the page (the job file with --the-page). The source is read, so no bundle is built.",
+ "gate": "gates/regress/613-in-your-head-the-moves-come-in-words.js",
+ "checks": [
+  "TC-PZ26[a-k]"
+ ],
+ "env": {
+  "CT_G613_BLOCKS": "lines,wrong,steps"
+ },
+ "build": "never",
+ "situations": [
+  {
+   "name": "the lines",
+   "match": "^TC-PZ26[a-d] "
+  },
+  {
+   "name": "a wrong answer",
+   "match": "^TC-PZ26[e-h] "
+  },
+  {
+   "name": "the steps",
+   "match": "^TC-PZ26[i-k] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-check-is-not-said",
+   "patch": "breaks/613-a-check-is-not-said.diff",
+   "why": "the words leave out that a move gives check, so the position in his head is right and the reason for the reply is missing",
+   "mustFailIn": [
+    "the lines"
+   ]
+  },
+  {
+   "name": "a-man-that-was-taken-is-said-to-stand",
+   "patch": "breaks/613-a-man-that-was-taken-is-said-to-stand.diff",
+   "why": "the track of the men forgets who was taken: a sentence says where a man went and not that it was taken there, so what it names does not stand on that square",
+   "mustFailIn": [
+    "a wrong answer"
+   ]
+  },
+  {
+   "name": "any-check-is-taken-as-right",
+   "patch": "breaks/613-any-check-is-taken-as-right.diff",
+   "why": "where a mate is asked for, a move that only gives check is taken as the mate",
+   "mustFailIn": [
+    "a wrong answer"
+   ]
+  },
+  {
+   "name": "a-puzzle-with-no-clear-last-move-is-in-the-list",
+   "patch": "breaks/613-a-puzzle-with-no-clear-last-move-is-in-the-list.diff",
+   "why": "a puzzle whose last move neither mates nor wins a piece is in the list, so he could be asked for a move nobody can call the one",
+   "mustFailIn": [
+    "the lines"
+   ]
+  },
+  {
+   "name": "the-next-step-opens-at-five",
+   "patch": "breaks/613-the-next-step-opens-at-five.diff",
+   "why": "five right open the next step where the picture says ten",
+   "mustFailIn": [
+    "the steps"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
