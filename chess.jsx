@@ -670,6 +670,7 @@ const PGN_TAG=/\[\s*([A-Za-z_]\w*)\s+"((?:[^"\\\n]|\\.)*)"\s*\]/y;
 const PGN_WORD=/[^\s{}()[\],;$]+/y;
 const PGN_DOUBT=12;   // how many half-moves a wrong turn can look right for: a doubt this near before the move that did not fit is where the game was lost (3 for one bracket too many)
 const PGN_NEXT=/(?:^|\s)(?:1-0|0-1|1\/2-1\/2|\u00BD-\u00BD|\*)(?=\s+1\.\s*(?:[a-h]|[KQRBN][a-h1-8x]|[Oo0]-))/;   // batch 18 RV71: a result with the first move of another game after it
+const PGN_FIRST=/^(?:[a-h](?:2[a-h])?[34]|N(?:[bg]1?)?[acfh]3)$/;   // the twenty first moves White has, as pgnMove writes them
 const PGN_LONG=/^[KQRBN]?[a-h][1-8]x?[a-h][1-8]/;   // batch 18 RV71: both squares given (e2e4, Bb5xc6) - written as the app writes it, so a game typed that way is the same game, with the same review (a move that needs both, Qh4e1, stays as it is)
 const PGN_HID=/[\u00AD\u200B-\u200F\u202A-\u202E\u2060\uFE0E\uFE0F]/g;   // soft hyphens, zero-width and direction marks that a web page or a phone puts in
 /* one word as the move it names, in standard form; '' when it names none */
@@ -709,6 +710,11 @@ function pgnScan(pgn,headOnly){
     if(c===')')stray=true;const m=at(PGN_WORD,k);if(!m){k++;continue;}k+=m[0].length;const n=/^(\d{1,3})(\.+|\u2026)(?!\d)/.exec(m[0]);if(!n)continue;
     const f=/^[\s.\u2026]*([^\s{}()[\],;$]*)/.exec(m[0].slice(n[0].length)+s.slice(k,k+40)),p=2*(n[1]-1)+(n[2]!=='.'||/^\s*[.\u2026]/.test(f[0])?1:0);
     if(word(f[1])&&(!next||p===base+sans.length))return {p,stray};}return null;};
+  /* batch 18 RV71 (the second reader's finding 10, 24 Dec 2026): TWO MOVE LISTS COPIED ONE UNDER THE OTHER, with no result and no tags between them, were read as one game whose move 1 is given twice, and nothing of
+     either was kept: 'No moves found'. A game of two moves and more ends where the numbers start again at 1 with a first move of White's, at the start of a line or straight after a move. Words before it on its own
+     line make it part of a remark ("the old line goes 1. e4 e5"), and that is no new game. */
+  const again=(k)=>{const m=/^1\.\s*([^\s{}()[\],;$]+)/.exec(s.slice(k,k+40));if(!m||!PGN_FIRST.test(pgnMove(m[1].replace(PGN_HID,'').replace(/[\u2658\u265E]/g,'N').replace(/[\u2659\u265F]/g,''))))return false;
+    let j=k-1;while(j>=0&&/[^\S\r\n]/.test(s[j]))j--;return j<0||s[j]==='\n'||s[j]==='\r'||!soft;};
   const count=()=>{const k=sans.length;if(!num){if(after&&brk<0)brk=k;return;}
     const p=2*(num.n-1)+(num.b?1:0),slack=num.b?0:1,on=(b,d)=>p+d===b+k;num=null;   // slack: "12." again before Black's move is no jump
     if(base===null)base=h.FEN!=null?p-k:0;
@@ -750,6 +756,7 @@ function pgnScan(pgn,headOnly){
     i+=W[0].length;const clean=W[0].replace(PGN_HID,''),typed=clean.replace(/^\d{1,3}[.\u2026]+(?=\D|0-0)/,'');
     let w=clean.replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\u2026/g,'...').replace(/[\u2654\u265A]/g,'K').replace(/[\u2655\u265B]/g,'Q').replace(/[\u2656\u265C]/g,'R').replace(/[\u2657\u265D]/g,'B').replace(/[\u2658\u265E]/g,'N').replace(/[\u2659\u265F]/g,'');
     const n=/^(\d{1,3})(\.*)(?=\D|$|0-[01]|1-0|1\/2)/.exec(w);
+    if(n&&n[1]==='1'&&n[2]==='.'&&base!==null&&sans.length>3&&again(i-W[0].length)){end=i-W[0].length;break;}
     if(n&&(n[2]||(n[0]===w&&base!==null&&+n[1]===Math.floor((base+sans.length)/2)+1))){num={n:+n[1],b:n[2].length>1};nums++;text=true;w=w.slice(n[0].length);}
     if(/^\.\./.test(w)&&num)num.b=true;
     w=w.replace(/^\.+/,'');if(!w)continue;
@@ -766,7 +773,8 @@ function pgnScan(pgn,headOnly){
     else{if(hard&&hard.part&&hard.i===x.i){if(!soft)soft=hard;hard=null;}if(!soft)soft=x;}   // "a draw agreed" is words, not the start of a move
   }
   if(!stop){if(hard)halt(hard.i,hard);else if(jump&&!odd)halt(jump.i,jump);else if(soft&&soft.i<sans.length&&(!doubt||soft.i<=doubt.i))doubt=soft;}
-  if(end<0){end=i;if(!ended){while(end<N&&!tagLine(end))end++;const m=PGN_NEXT.exec(s.slice(i,end));if(m)end=i+m.index+m[0].length;}}   // RV71: a game that could not be read to its end stops at its result too, when another one starts right after it
+  if(end<0){end=i;if(!ended){while(end<N&&!tagLine(end))end++;const m=PGN_NEXT.exec(s.slice(i,end));if(m)end=i+m.index+m[0].length;
+    if(sans.length>3){soft=1;for(let k=i;(k=s.indexOf('1.',k))>=0&&k<end;k++)if(again(k)){end=k;break;}}}}   // RV71: a game that could not be read to its end stops at its result too, when another one starts right after it, or where the next move list starts on a line of its own
   sans.raw=raw;sans.stop=stop;sans.doubt=doubt;sans.fin=/^1-0/.test(fin)?'1-0':/^0-1/.test(fin)?'0-1':/^(?:1\/2|\u00BD)/.test(fin)?'1/2-1/2':'';return {h,sans,end};   // fin (RV71): the result written after the moves
 }
 function parsePGN(pgn){return pgnScan(pgn).sans;}
@@ -872,7 +880,7 @@ function acctFreshMark(id,ok,whole){try{const o=acctFreshLoad();const now=Date.n
 /* batch 18 RV75 (jobs/five-small-faults-of-the-review-list-2026-12-23): A LICHESS REFRESH ASKS ONLY FOR WHAT IS NEW. Every check, and that is every opening of Review and every return
    to the app (RV48, RV70), downloaded the account's newest 200 games again to find the one he had just played. With games held and no hole recorded among them it asks from a time on
    (since). Lichess files a game under its START and this list under its last move, so the time is LI_SLACK_MS before the newest game held. A daily game can start weeks before it ends
-   and would be passed over for good, so all 200 are asked for again once a week, and once a day for an account that holds such a game. 0: ask for all. */
+   and would be passed over for good, so all 200 are asked for again once a week, and once a day for an account that holds such a game, and whenever he asks himself (fetchLichess). 0: ask for all. */
 const LI_SLACK_MS=36*3600*1000,LI_WHOLE_MS=7*86400000,LI_WHOLE_DAILY_MS=86400000;
 function liSince(rows,bound,fresh,now){
   if(!rows||!rows.length||String(bound||'').indexOf('+gap')>=0)return 0;
@@ -2006,16 +2014,19 @@ function matchSanLenient(game,raw){
 const loadSteps=function*(sans,start){   // start: a set-up position (pgnStart's game), or nothing for the opening position
   let game=start||initGame();
   const positions=[game];const plies=[];
+  /* batch 18 RV71 (the second reader's finding 11, 24 Dec 2026): EVERY MOVE IS KEPT AS THE APP WRITES IT. "Nbd2" or "Rfe1" where Nd2 or Re1 is enough, "Bf3" for Bxf3 and "Qh5" for Qh5+ stayed as they were typed, so
+     the same game was a second card and a second review, and was not found among the account's own. Chess.com and Lichess write what the app writes: the names of their games, and the reviews kept under them, do not
+     change. */
   /* batch 18 RV54: cut says why the reading ended there (pgnScan's stop or doubt, or the move that did not fit) - the summary's words (cutWhy) */
   const short=(i,x)=>({ok:false,positions:positions.slice(0,i+1),plies:plies.slice(0,i),error:`Move ${i+1} ("${x.txt||sans[i]}") didn't fit the position${(start&&i===0)?' its [FEN] header sets up':''}.`,parsed:i,cut:{why:x.why,txt:x.txt||'',lost:x.lost||0}});
   for(let i=0;i<sans.length;i++){
-    const want=cleanSAN(sans[i]);let found=null;
+    const want=cleanSAN(sans[i]);let found=null,name='';
     const _to=want[0]==='O'?'O':(/([a-h][1-8])(?:=[A-Z])?$/.exec(want)||[])[1];   /* RV75: a move's name ends on the square it goes to, so only the moves to that square are named here: naming one lists every legal move again, and a whole game took a tenth of a second to read */
-    for(const mv of getLegal(game)){if(_to&&(mv.castle?'O':rc2sq(mv.tr,mv.tc))!==_to)continue;const nb=applyMove(game.board,mv);if(cleanSAN(toSAN(game,mv,nb))===want){found=mv;break;}}
+    for(const mv of getLegal(game)){if(_to&&(mv.castle?'O':rc2sq(mv.tr,mv.tc))!==_to)continue;const nb=applyMove(game.board,mv),t=toSAN(game,mv,nb);if(cleanSAN(t)===want){found=mv;name=t;break;}}
     if(!found)found=matchSanLenient(game,sans[i]); // tolerant fallback before giving up
     const typed=sans.raw&&sans.raw[i];
     if(!found){const d=sans.doubt;return (d&&d.i<=i&&i-d.i<=(d.near||PGN_DOUBT))?short(d.i,d):short(i,{why:'move',txt:typed||sans[i]});}
-    const san=typed==null?sans[i]:toSAN(game,found,applyMove(game.board,found));   // a move typed another way is kept as the app writes it
+    const san=name||toSAN(game,found,applyMove(game.board,found));
     game=makeMove(game,found);positions.push(game);plies.push({san,move:found});yield;
   }
   return sans.stop?short(sans.length,sans.stop):{ok:true,positions,plies};
@@ -17124,7 +17135,7 @@ function AppMain(){
     if(_st.err){_no('This game can\u2019t be reviewed: the app can\u2019t read the position it starts from.',_st.err);return;}
     const _pb=_st.game?_st.plyBase:0;   // the plies before the review's first position: move numbers and movers follow the header
     const sans=parsePGN(text);
-    if(sans.length===0){_no((sans.stop&&sans.stop.why==='gap')?'The start of this game is missing, so it can\u2019t be reviewed.':'There are no moves to review in this game.',(sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):'No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
+    if(sans.length===0){_no((sans.stop&&sans.stop.why==='gap')?'The start of this game is missing, so it can\u2019t be reviewed.':'There are no moves to review in this game.',(sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):(sans.stop&&sans.stop.why==='twice')?'Move 1 is there twice. If these are two games, paste one at a time.' /* RV71: two lists this reader does not tell apart (each under two moves long, or run together in words): they said 'No moves found' of a text full of moves */:'No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
     const res=loadSANs(sans,_st.game);
     if(res.plies.length===0){_no('This game can\u2019t be reviewed: the app can\u2019t read its moves.',res.error||'Could not read any moves there. Copy the whole game and paste it again.');return;}
     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
@@ -18153,7 +18164,7 @@ function AppMain(){
     _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}
     acctFreshMark(acctId('li',u),false);let ok=false;
     try{
-      await acctReady();const _id=acctId('li',u),_since=liSince((acctGamesRef.current||{})[_id],(acctCapRef.current||{})[_id],acctFreshLoad()[_id],Date.now());   /* RV75 */
+      await acctReady();const _id=acctId('li',u),_since=(quiet||(opt&&opt.auto))?liSince((acctGamesRef.current||{})[_id],(acctCapRef.current||{})[_id],acctFreshLoad()[_id],Date.now()):0;   /* RV75: a check that runs by itself. One he taps for himself (the download button, Enter, Try again) asks for all: a daily game that began weeks ago and has just ended was not in the answer, however often he tapped */
       _P(_since?'Asking Lichess for the new games of '+u+'…':'Downloading up to '+ACCT_GMAX+' games from Lichess…');
       const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}${_since?'&since='+_since:''}&pgnInJson=true&clocks=true&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
       if(!r.ok)throw new Error(r.status===404?'username not found':'server '+r.status);
@@ -18466,6 +18477,11 @@ function AppMain(){
       for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true,sync:true});else await fetchLichess(user,{quiet:true,sync:true});}catch(e){}}})();
   },[cloudAcctsTick]);
   useEffect(()=>{analyzingRef.current=analyzing;},[analyzing]);
+  /* batch 18 RV75 (the second reader's finding 13, 24 Dec 2026): THE GAMES OF AN ACCOUNT THAT CANNOT BE GRADED - one with no moves, or a start this app cannot read (Chess960) - ARE NOT "STILL TO GRADE". The pass below
+     found nothing to count in them and wrote nothing down, so under every grade filter the line said '1 still to grade' for ever. noGradeRef holds their keys once the pass has met them (for as long as the app is
+     open), and it does not try them again. pgSeenRef: the pasted games whose kept review has been looked for (RV71, below). */
+  const noGradeRef=useRef(new Set()),pgSeenRef=useRef(new Set());
+  const cantGrade=(pgn)=>{try{const st=pgnStart(pgn);if(st.err)return true;const q=parsePGN(pgn);return !q.length||!loadSANs(q.slice(0,1),st.game).plies.length;}catch(e){return true;}};
   // Background pass: fill in move-quality counts for every fetched game, one at a time, only while on the Review screen, pausing while a manual review is computing.
   useEffect(()=>{
     if(mode!=='analyze'||!ccGames||!ccGames.length)return;
@@ -18474,6 +18490,11 @@ function AppMain(){
       /* RV65: first the games whose counts were made for the other player (sideOff): a kept review is counted again from its own engine numbers, and what it finds for him reaches his
          drills, all as if he had opened it; one whose numbers are gone gets a guess below, and says so, until he reviews it */
       /* RV71: and a game he pasted and reviewed before its account was here - its review is kept, and is counted for the account's card */
+      /* and the other way round (the second reader's finding 12): a game he pasted while its account was on the list was counted on the account's card. When the account goes, the pasted card comes back and its review is
+         kept, but its four counts were dashes. They are taken from that review; a game with none kept stays without */
+      for(const g of ccGames){if(g.src!=='pg'||pgSeenRef.current.has(g.id)||glStats()[gkey(g)])continue;pgSeenRef.current.add(g.id);
+        while((analyzingRef.current||regradeHoldRef.current)&&!cancelled)await new Promise(r=>setTimeout(r,150));
+        if(cancelled){pgSeenRef.current.delete(g.id);return;}await new Promise(r=>setTimeout(r,0));await importGame(g.pgn,{key:gkey(g),userColor:g.uc||null,acctId:null,depth:0,quiet:1});}
       const _nm=(x)=>(String(x.white||'').trim()+'|'+String(x.black||'').trim()).toLowerCase(),_pgRev=pasteRef.current.filter(p=>p.st&&pasteNamed(p)),_pgNm=new Set(_pgRev.map(_nm));
       for(const g of ccGames){const k=gkey(g),uc=gameInfo(g).userColor,_s=gameStatsRef.current[k];const _pg=g.src!=='pg'&&(!_s||_s.src==='est')&&_pgNm.has(_nm(g))&&_pgRev.some(p=>pasteTwin(p,[g]));
         if(!_pg&&(!sideOff(k,uc)||_s.src==='est'))continue;
@@ -18486,12 +18507,13 @@ function AppMain(){
         // under a superseded rule was served for ever and no bump could ever reach it. Now it must also be
         // USABLE: see gradeCacheUsable beside analyzeGameCounts for what that means and for why a stale
         // src:'review' tally is deliberately left for a real review rather than downgraded to an estimate.
-        const uc=gameInfo(g).userColor;if(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))continue;   /* RV65: and counted for him */
+        const uc=gameInfo(g).userColor;if((gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))||noGradeRef.current.has(k))continue;   /* RV65: and counted for him */
         while(analyzingRef.current&&!cancelled)await new Promise(r=>setTimeout(r,150));
         if(cancelled)return;
         const c=await analyzeGameCounts(g.pgn,uc,()=>cancelled);
         if(cancelled)return;
         if(c&&!(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))/* RV65: his review of it may have come in while this was worked out: a guess never takes its place */)recordGameStats(k,{...c,...(uc?{sd:uc}:{}),src:'est'}); // #331: background tallies are ESTIMATES (depth-2 static eval) until a full review stamps the game
+        if(!c&&cantGrade(g.pgn)){noGradeRef.current.add(k);setGsVer(v=>v+1);}
         await new Promise(r=>setTimeout(r,60));
       }
     })();
@@ -24722,7 +24744,8 @@ function AppMain(){
                  a missing entry still counts exactly as it did, and an unstamped entry is usable so it still
                  does not - which is why B's measurement of "nothing a player sees changes" still holds. */
               /* RV71: a pasted game is counted by its review alone, never in the background: without one it is not "still to grade" - the line said so for ever after a stopped review */
-              const _gradable=_preGrade.filter(g=>g.src!=='pg'||gradeCacheUsable(_stOf(g))),_pgNo=_preGrade.length-_gradable.length,_hereNo=_preGrade.filter(g=>g.src==='pg'&&g.here&&!gradeCacheUsable(_stOf(g))).length;   /* RV79: how many of those were played here */
+              const _noRead=_preGrade.filter(g=>g.src!=='pg'&&noGradeRef.current.has(gkey(g))&&!gradeCacheUsable(_stOf(g)));   /* RV75: nor is a game of an account the app cannot grade */
+              const _gradable=_preGrade.filter(g=>(g.src!=='pg'&&_noRead.indexOf(g)<0)||gradeCacheUsable(_stOf(g))),_pgNo=_preGrade.length-_gradable.length-_noRead.length,_hereNo=_preGrade.filter(g=>g.src==='pg'&&g.here&&!gradeCacheUsable(_stOf(g))).length;   /* RV79: how many of those were played here */
               const _ungr=_gradeOn?_gradable.filter(g=>!gradeCacheUsable(_stOf(g))).length:0;
               // #476 THE LABEL SAYS "all of" WHEN MORE THAN ONE GRADE IS ON, because the chips INTERSECT and
               // the list read as a union [antagonist B, P2 5]: with a game that has a brilliancy and a
@@ -24860,6 +24883,7 @@ function AppMain(){
                  Naming that rather than inheriting B's optimism. */
               const _covTxt=(_ungr>0)
                 ?('Graded '+_nG+' of '+_scope(_gradable.length)+': a game we haven\u2019t graded yet can\u2019t match this filter.')
+                :(!_gradable.length&&!_pgNo&&_noRead.length)?('The app can\u2019t read '+(_noRead.length===1?'this game':'these games')+', so '+(_noRead.length===1?'it has':'they have')+' no grades.')
                 :(!_gradable.length&&_pgNo>0)?(_pgNo===1?('The '+(_hereNo?'game played here':'pasted game')+' has no review yet, so it has no grades.'):('The '+_pgNo+' '+(_hereNo===_pgNo?'games played here':_hereNo?'pasted and played games':'pasted games')+' have no review yet, so they have no grades.'))
                 :('All '+_scope(_gradable.length)+' '+(_gradable.length===1?'is':'are')+' graded.');
               const _clearAll=()=>{setGFil({bril:0,blun:0,mist:0,acct:'',res:[],tc:[]});setGameSearch('');};
