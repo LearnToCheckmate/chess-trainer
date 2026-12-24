@@ -1,6 +1,6 @@
 {
  "job": "the-store-apps-read-the-age-the-store-sends-2026-12-23",
- "about": "WB13 (batch 18, B5; question 301, his answer of Wed 23 Dec 2026: the United States first): where a US state makes the app stores tell an app the age group of its user, the two store apps read it, use it for two things (under 13, a parent's yes that is missing and an age that is not known close the account; under 18 closes Ask why) and keep it nowhere. Both parts are switched off until the apps are made for the stores. The app's own reader, the Android app's own classes (compiled against stand-ins for Google Play and the browser) and the iPhone app's shell are run in node; the words he reads and the sign-out are read in a browser. NOT covered: the real stores (their test tools need the made apps), that the two apps build (their GitHub workflows), and Swift, which is read and not run.",
+ "about": "WB13 (batch 18, B5; question 301, his answer of Wed 23 Dec 2026: the United States first): where a US state makes the app stores tell an app the age group of its user, the two store apps read it, use it for two things (under 13, a parent's yes that is missing and an age that is not known close the account; under 18 closes Ask why) and keep it nowhere. Both parts are switched off until the apps are made for the stores. The app's own reader, the Android app's own classes (compiled against stand-ins for Google Play and the browser) and the iPhone app's shell are run in node; the words he reads and the sign-out are read in a browser. Each app's words name its own store only, by the name the app sends (TC-WB13l). NOT covered: the real stores (their test tools need the made apps), that the two apps build (their GitHub workflows), and Swift, which is read and not run.",
  "gate": "gates/regress/572-the-store-apps-read-the-age-the-store-sends.js",
  "cmd": [
   "node",
@@ -114,6 +114,16 @@
    "why": "the channel is opened to any website that stands in the app, not to its own alone",
    "mustFailIn": [
     "node"
+   ]
+  },
+  {
+   "name": "the-iphone-app-names-google-play",
+   "patch": "breaks/572-the-iphone-app-names-google-play.diff",
+   "why": "the web app's own words name Google Play where no store's name came with the age group: a player on an iPhone, or a parent, is sent to a store that is not on the phone, and Apple's rule 2.3.10 takes no other store's name in the app",
+   "mustFailIn": [
+    "node",
+    "his-phone-home-screen-app",
+    "his-phone-sideways"
    ]
   }
  ],

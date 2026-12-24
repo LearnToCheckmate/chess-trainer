@@ -88,6 +88,13 @@
 // CONTROL-RECORD: 0ab4263b 2026-12-23 total=292 red=3 scope=trial:df9d36083438 how=batch 18 RV48 re-key of A24 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21): THE TREE BEFORE (c33dda82's chess.jsx: one stale account a launch, stale after a day) - A24b (the 30h account not asked on the same open: 0 requests, 3 held), A24d (no account asked 6 minutes on) and A24g (the account aged to 6 minutes not asked) red; every other line green, A35a-c included (289 pass 3 fail); the fixed tree reads 292/0 on trial c5f460ada479
 'use strict';
 const L=require('../lib');
+// ── TWO BLOCKS AT A TIME, THREE ALONE [batch 18 QA50, #557; jobs/the-next-twenty-slowest-tests-are-made-faster-2026-12-23] ── 556h read this gate at 605 s: some
+// fifty-five browsers one after another over a stubbed Chess.com, nearly all of it fixed settles and polls with the machine idle. Its blocks go on gates/drive/stage.js now,
+// two wide, each with its own browser, stub and store, through the same steps, settles and polls. Three blocks are judged by a clock, so they run one after another when the
+// stage is empty (`alone`): A35 (the tap must land inside a walk whose months are held 4 s each), TC-R95 (a status line that changes every 900 ms, sampled every 150) and A27
+// (a 40 ms sampler over every tap, and the gate's longest block). The five freshness minutes A24 stands on are minutes away from what it seeds, so it may wait beside another.
+// No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one block at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 // #554 B2, AUD-R11 (Kunal's q26 pick B): an account is removed from the Accounts sheet behind the Review list's gear ('Manage
 // accounts'), and only after it asks - the chips lost their x. So every removal here goes that way: gear, the sheet's 'Remove <u>',
 // the question's Remove, then Done if the sheet is still open. Returns false at the first control that is not there. Gate 311 owns the
@@ -551,11 +558,12 @@ async function blockA10(){
 (async()=>{
   if(process.env.CT_G61_ONLY==='A18'){await blockA18();L.done('61-review-list-month-independence');return;}
   if(process.env.CT_G61_ONLY==='A10'){await blockA10();L.done('61-review-list-month-independence');return;}
+  await L.serve();const alone=[];   // two first launches at once would each start the bundle's server; `alone`: the blocks a clock judges, driven after the others
   const seeds=(process.env.CT_SEEDS||'a,b,c').split(',');
   const accts=(process.env.CT_ACCTS||'1,3').split(',').map(Number);
   const GEO={w:375,h:730,safe:''};
   L.note('PINNED: MIN_CAP '+MIN_CAP+', ACCT_SLOTS '+ACCT_SLOTS+', BUDGET '+BUDGET+' chars, CAP_RE '+CAP_RE);
-  for(const s of seeds)for(const n of accts){
+  for(const s of seeds)for(const n of accts)ST.play('A1 seed '+s+' x '+n,async()=>{
     const total=PER_OLDER*OLDER_MONTHS.length+SEEDN[s];
     const tag='seed '+s+' (newest month '+SEEDN[s]+' games, '+total+' per account) x '+n+' account'+(n>1?'s':'');
     const r=await input(s,n,GEO,'in-'+s+'-'+n);
@@ -566,11 +574,11 @@ async function blockA10(){
     L.note(tag+'  rows '+r.rows+'  requests '+r.hitCount+' '+JSON.stringify(r.hits)+'  months on screen '+JSON.stringify(r.distinct)+'  stored months '+JSON.stringify(r.storedMonths));
     // A0 vacuity guard: the stub was used and the screen is the games list, not an error card.
     const a0=L.say(r.hitCount>=n&&(r.rows>0||r.err==='yes'),'A0 vacuity: the stubbed archives index was requested and the Review list rendered a list or its error',{requests:r.hitCount,rows:r.rows,err:r.err,tag});
-    if(!a0){L.note('     A0 failed - A1..A5 SKIPPED for this input rather than measured on a screen that never fetched');await r.b.close();continue;}
+    if(!a0){L.note('     A0 failed - A1..A5 SKIPPED for this input rather than measured on a screen that never fetched');await r.b.close();return;}
     // #474 A0b: the input the gate CLAIMS to be measuring is the input it reached. Added because the throw
     // this replaces was silent about how much of the file it cost.
     const a0b=L.say(r.accountsAdded===r.accountsWanted,'A0b vacuity '+tag+': every account this input names was actually connected, so an assertion over N accounts is measured over N accounts',{added:r.accountsAdded,wanted:r.accountsWanted});
-    if(!a0b){L.note('     A0b failed - A1..A5 SKIPPED for this input: the screen holds fewer accounts than the input names, so every count below would be measuring a different input [R18]');await r.b.close();continue;}
+    if(!a0b){L.note('     A0b failed - A1..A5 SKIPPED for this input: the screen holds fewer accounts than the input names, so every count below would be measuring a different input [R18]');await r.b.close();return;}
     L.say(r.rows>0,'A1 TC-R35(i) '+tag+': the list is NON-EMPTY',{rows:r.rows});
     L.say(r.outside>0,'A2 TC-R35(i) '+tag+': the list holds rows dated OUTSIDE the newest month - the month rule',{outsideNewest:r.outside,inNewest:r.inNewest,months:r.distinct});
     L.note('       WEAK FORM, printed not asserted: "rows > 40" would say '+(r.rows>40?'PASS':'FAIL')+' here. A2 says '+(r.outside>0?'PASS':'FAIL')+'.');
@@ -640,6 +648,7 @@ async function blockA10(){
     else L.note('       A5 NOT ASSERTED for this input: the list was empty before the reload, so there is nothing to persist. That is A1 failing, not a second finding.');
     await r.b.close();
   }
+  );
   // ── A7 #432, THE THIN FIXTURE. THE SEVENTH INPUT THIS GATE WAS MISSING, AND WHY IT WAS MISSING MATTERS.
   //    Every one of A1..A5's six inputs concentrates 300 games in the five months immediately before the
   //    newest, so the backward walk ALWAYS reaches ACCT_GMAX and stops on GAMES. The gate therefore went
@@ -667,7 +676,7 @@ async function blockA10(){
   const CAL_RE=/(?:last|past|previous)\s*(\d+)\s*months/i;
   const MONTH_RE=/last\s*\d+\s*months|\d+\s*most recent months of play/i;
   const GAP_RE=/months couldn.t be loaded/i;
-  for(const t of [{months:T1_MONTHS,n:1},{months:T1_MONTHS,n:3},{months:T2_MONTHS,n:1}]){
+  for(const t of [{months:T1_MONTHS,n:1},{months:T1_MONTHS,n:3},{months:T2_MONTHS,n:1}])ST.play('A7 '+t.months+' months x '+t.n,async()=>{
     const total=t.months*THIN_PER;
     const binds=total>GMONTHS*THIN_PER&&t.months>GMONTHS;          // months bind only if older months exist
     const tag='THIN '+t.months+' months x '+THIN_PER+' ('+total+' per account) x '+t.n+' account'+(t.n>1?'s':'');
@@ -677,7 +686,7 @@ async function blockA10(){
     // #474 the account count joins A7-0's conjunction for the same reason A0b exists: a three-account input
     // that connected one account is a different input, and before #474 it was a throw that ended the file.
     const a0=L.say(r.hitCount>=t.n&&(r.rows>0||r.err==='yes')&&r.accountsAdded===r.accountsWanted,'A7-0 vacuity '+tag+': the stubbed archives index was requested, the Review list rendered, and every account this input names was connected',{requests:r.hitCount,rows:r.rows,err:r.err,accountsAdded:r.accountsAdded,accountsWanted:r.accountsWanted});
-    if(!a0){L.note('     A7-0 failed - A7a..A7f SKIPPED for this input');await r.b.close();continue;}
+    if(!a0){L.note('     A7-0 failed - A7a..A7f SKIPPED for this input');await r.b.close();return;}
     // A7a IS THE PRECONDITION FOR EVERYTHING BELOW, and it is asserted rather than assumed: without it a
     // green A7b could mean "the month wording is there" on a screen where months never bound [#385's rule].
     L.say(r.rows===expect,'A7a '+tag+': rows == accounts x '+(binds?'(ACCT_GMONTHS x per month) - the MONTH window is what bound':'the whole account - NOTHING bound'),{rows:r.rows,expect,boundExpected:binds?'months':'all',perAccountTotal:total});
@@ -729,6 +738,7 @@ async function blockA10(){
     L.say(!!r.cap.countRatio&&r.cap.countRatio.r>=4.5,'A7f '+tag+': the "N games" count beside it meets WCAG AA (>= 4.5:1) - PRE-EXISTING and swept with the line rather than left [R06]',r.cap.countRatio?{...r.cap.countRatio,min:4.5}:{ratio:null,min:4.5});
     await r.b.close();
   }
+  );
 
   // ── A8 #432, THE RETURNING USER. The one input in this gate that does NOT fetch.
   //    #432 records which bound stopped each walk in its own key (ct_acctcap). An account imported by an
@@ -739,6 +749,7 @@ async function blockA10(){
   //    asking what the fix does to a store it did not write, which no assertion in this gate could see
   //    because all nine of the other inputs create their store by fetching inside the same session.
   //    ct_ccuser is left UNSET so the auto-fetch at chess.jsx:3689 does not fire: this is the launch path.
+  ST.play('A8 returning',async()=>
   {
     // MIN_CAP, not the app's ACCT_GMAX - the gate has no access to the app's constants, and reaching for
     // one is what threw here on the first run and took the A6 sweep down with it before it ran.
@@ -766,6 +777,7 @@ async function blockA10(){
       await b.close();
     }
   }
+  );
 
   // ── A9 #432, MIXED BOUNDS. THE STATE ANTAGONIST A BROKE THIS BUILD IN, ON THIS BUNDLE.
   //    A7's three-account input gives every account the SAME thin fixture, so the union across accounts is
@@ -775,6 +787,7 @@ async function blockA10(){
   //    behind it - a limit stated that did not bind, which is the #431 defect this build exists to delete.
   //    Both limits apply to every account and whichever comes first stops that account, so when the accounts
   //    disagree the only sentence true of all of them names BOTH.
+  ST.play('A9 mixed-bounds',async()=>
   {
     const state={seed:'b',hits:[],refuse:false,mixed:{thin:ACCTS[0],per:5,months:24,busyPer:60}};
     const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'mixed-bounds'});
@@ -807,6 +820,7 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
 
   // ── A18 #547 item (61), MIXED SOURCES [jobs/mixed-source-accounts-get-one-limit-sentence-that-is-false-for-one-of-them-2026-09-29].
   //    A9 mixes two CHESS.COM accounts. The case the job is about mixes SOURCES: a thin chess.com account stopped by the
@@ -814,9 +828,9 @@ async function blockA10(){
   //    max=ACCT_GMAX), so a line naming months alone is false for it. No gate stubbed lichess.org before this block: the
   //    stub below serves ACCT_GMAX (200) ndjson games for one user and counts its own requests, which is the vacuity
   //    guard. The wording was settled at #432 as "name both limits"; this is the input that exercises it across sources.
-  await blockA18();
+  ST.play('A18 mixed-source',blockA18);
 
-  await blockA10();   // ── A10 #432, THE LEGACY STORE: see blockA10 above
+  ST.play('A10 the legacy store',blockA10);   // ── A10 #432, THE LEGACY STORE: see blockA10 above
 
   // ── A11 #433, THE SPARSE INDEX. THE INPUT THAT MAKES THE UNITS BUG VISIBLE, AND THE REASON NO EXISTING
   //    ASSERTION COULD SEE IT IS THIS FILE'S OWN FIXTURE.
@@ -833,6 +847,7 @@ async function blockA10(){
   //    if the screen makes a CALENDAR claim of N months, the calendar span of the games actually stored must
   //    be at most N. That is false by 4.7x on the #432 bundle whatever words it uses, and it stays true of
   //    any future wording, including one this lane has not thought of.
+  ST.play('A11 sparse-8-over-28',async()=>
   {
     const SPARSE=[[2023,11],[2024,1],[2024,6],[2025,2],[2025,9],[2026,3],[2026,8],[2026,9]];   // oldest first
     const PER=5, TAKEN=Math.min(GMONTHS,SPARSE.length);
@@ -883,6 +898,7 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
 
   // ── A12 #433, THE MONTH THAT FAILED. Antagonist B's second veto ground, measured on the #432 bundle:
   //    a 503 on one month inside the window, the walk's `continue` swallows it, the index then runs out, and
@@ -894,6 +910,7 @@ async function blockA10(){
   //    FIXTURE: 3 contiguous months x 5, so the index EXHAUSTS (nothing bounds the list) and the only reason
   //    the count is short is the failed month. That is the state where the old code is most confidently
   //    wrong, because 'all' is the one bound that asserts nothing was lost.
+  ST.play('A12 gap-503-midwalk',async()=>
   {
     const PER=5, MONTHS=3, FAILM=NEWEST.y+'/'+String(NEWEST.m-1).padStart(2,'0');   // the middle month
     const state={seed:'b',hits:[],refuse:false,thin:{months:MONTHS,per:PER},fail:FAILM};
@@ -910,6 +927,7 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
 
   // ── A13 #433, THE MONTH THAT ANSWERED 200 AND GAVE NOTHING. Antagonist A's second veto ground, and the
   //    reason it is a SEPARATE input from A12 rather than a second geometry of it: A12's 503 is the failure
@@ -917,6 +935,7 @@ async function blockA10(){
   //    chess.com lists a month in /games/archives only when that month HAS games, so a listed month that
   //    returns an empty array is information the app asked for and did not get - identical in consequence
   //    to the 503 and, before this build, identical in silence.
+  ST.play('A13 gap-empty-month',async()=>
   {
     const PER=5, MONTHS=3, EMPTYM=NEWEST.y+'/'+String(NEWEST.m-1).padStart(2,'0');
     const state={seed:'b',hits:[],refuse:false,thin:{months:MONTHS,per:PER},empty:EMPTYM};
@@ -931,6 +950,7 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
 
   // ── A14 #433, A LEGACY STORE BESIDE A MONTH-BOUND ACCOUNT. BOTH ANTAGONISTS REACHED THIS STATE FROM
   //    DIFFERENT DOORS AND IT IS ONE FINDING WITH TWO FINDERS. A read it off the union expression in the
@@ -939,6 +959,7 @@ async function blockA10(){
   //    two shapes: A9 gives both accounts a recorded bound, A10 runs the legacy store alone. The union was
   //    therefore never asked to choose, and it chose wrong - a cap is a property of the ACCOUNT, not of
   //    whether it happened to be the thing that stopped that account's walk.
+  ST.play('A14 legacy-plus-months',async()=>
   {
     const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.08.01"]\n[White "me"]\n[Black "opp"]\n[Result "1-0"]\n[TimeControl "180"]\n\n'+MOVES+'\n';
     const legacy=[];for(let i=0;i<40;i++)legacy.push({src:'cc',acct:'kunalold',pgn:PGN,white:'kunalold',black:'opp'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,7,1+(i%28),12,0,0)});
@@ -968,6 +989,7 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
 
   // ── A15 #478, EXACTLY AT THE CAP WITH THE INDEX EXHAUSTED. TC-R35's FIRST INPUT, WHICH HAS NEVER BEEN
   //    BUILT, and the only assertion in this file that can hold the #433 guard
@@ -999,6 +1021,7 @@ async function blockA10(){
   //    fixture no longer lands exactly on it, rows stop equalling MIN_CAP, and A15-0 goes red and skips the
   //    rest rather than letting A15a pass for the wrong reason. A pinned number whose vacuity guard detects
   //    its own staleness is not the same thing as a pinned number that is trusted [R18].
+  ST.play('A15 exact-cap-exhausted',async()=>
   {
     const EXACT_MONTHS=4, EXACT_PER=MIN_CAP/EXACT_MONTHS;          // 4 x 50 = 200, exactly the cap
     const state={seed:'b',hits:[],refuse:false,thin:{months:EXACT_MONTHS,per:EXACT_PER}};
@@ -1059,6 +1082,7 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
 
   // ── A6, the geometry sweep. This gate's subject is data, not pixels, so the matrix above runs at Kunal's
   //    375x730 and the WIDTH-sensitive part runs here: nothing on the list is cut off and the first row is
@@ -1074,6 +1098,7 @@ async function blockA10(){
   const refresh=async(b,state,patch)=>{Object.keys(patch).forEach(k=>{state[k]=patch[k];});const h0=state.hits.length;
     await b.open();await b.tile('Review');await b.settle(1800);const st=await rowsSettled(b,1);const r=await READ(b);r.settled=st;r.newHits=state.hits.length-h0;return r;};
   const keysOf=(r)=>{const ks=[];Object.keys(r.idbMap||{}).forEach(id=>(r.idbMap[id]||[]).forEach(g=>ks.push((g.src||'')+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||''))));return ks;};
+  ST.play('A19 merge-outage',async()=>
   {
     const state={seed:'c',hits:[],refuse:false};
     const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'merge-outage'});
@@ -1096,6 +1121,8 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
+  ST.play('A20 merge-grow',async()=>
   {
     const state={seed:'c',hits:[],refuse:false};
     const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'merge-grow'});
@@ -1128,6 +1155,8 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
+  ST.play('A21 migrate',async()=>
   {
     // TC-R120 THE MOVE TO INDEXEDDB, WITHOUT LOSS. A player who upgrades has their games in localStorage['ct_acctgames'];
     // the app must carry every one of them into IndexedDB, and remove the localStorage copy only after reading it back.
@@ -1150,6 +1179,8 @@ async function blockA10(){
     L.say(b.errs.length===0,'A21d '+tag+': zero app errors across the migration and the re-migration',b.errs.slice(0,3));
     await b.close();
   }
+  );
+  ST.play('A22 store-full',async()=>
   {
     // TC-R121 A FULL DEVICE, on the store a device without IndexedDB still uses (localStorage, byte-bounded, oldest account
     // first). Antagonist B's state on #433: the second account does not fit, the writer drops the first to fit it, and the
@@ -1175,6 +1206,8 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
+  ST.play('A23 refresh-cost',async()=>
   {
     // ── A23 TC-R131 / TC-R132 #549 item (32), jobs/review-entry-costs-seven-requests-and-623kb-with-no-progress-shown-2026-09-29,
     //    direction (b): A REFRESH ASKS ONLY FOR WHAT IT DOES NOT HOLD. Every launch with a connected account walked the index
@@ -1211,6 +1244,7 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
 
   // ── A31..A32 #549, antagonist A round 5 on 755c349 (job 31's IndexedDB store). FAILURES ARE INJECTED BY A SEAM IN THE
   //    PAGE, NOT BY AN APP HOOK: an addInitScript wraps IDBDatabase.prototype.transaction and IDBFactory.prototype.open, armed
@@ -1241,6 +1275,7 @@ async function blockA10(){
     for(let i=0;i<OLDN;i++)a.push({src:'cc',acct:OLD,pgn:P,white:OLD,black:'old'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,6,1+(i%28),12,i%60,0)});return a;};
   const NOROOM=/There wasn.t room on this device to keep/i;
   // TC-R143 (A2-R5): ONLY A QUOTA FAILURE EVICTS. Three inputs, one context each: one UnknownError, two in a row, one quota error.
+  ST.play('A31 idb-fail',async()=>{
   for(const cfg of [{rw:1,kind:'unknown'},{rw:2,kind:'unknown'},{rw:1,kind:'quota'}]){
     const state={seed:'c',hits:[],refuse:false};
     // #549 item (103): gateold is stamped as fetched just now, so the once-a-day follow refresh (A24) leaves it alone and this block's
@@ -1269,6 +1304,8 @@ async function blockA10(){
     L.say(b.errs.length===0,'A31f '+tag+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  });
+  ST.play('A32 idb-unreadable',async()=>
   {
     // TC-R144 (A3-R5): A STORE THAT CANNOT BE READ IS NOT AN EMPTY STORE. After the migration has removed ct_acctgames, a launch
     // on which IndexedDB will not open used to load {} and present the held account with no games and no word about it; and
@@ -1305,6 +1342,8 @@ async function blockA10(){
     L.say(b.errs.length===0,'A32d '+tag+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  );
+  ST.play('A34 idb-unread-store',async()=>
   {
     // TC-R174 (#549 antagonist B final read, B1-F and B2-F): AN UNREAD SESSION MUST NOT CUT THE LIST OR THE BOUNDS. Two accounts
     // migrate into IndexedDB: gateold (50 games, bound 'months', stamped fresh so the follow refresh leaves it alone) and the box
@@ -1344,6 +1383,8 @@ async function blockA10(){
     L.say(b.errs.length===0,'A34f '+tag+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  );
+  alone.push(async()=>
   {
     // TC-R175 (#549 antagonist A final read, A1-F): A FOLLOWED ACCOUNT REMOVED DURING ITS QUIET REFRESH STAYS REMOVED. The once-a-day
     // follow refresh (A24; every listed account due since RV48) walks with no busy state, so the chip's x stays enabled; pre-fix, acctStore re-added the
@@ -1378,7 +1419,9 @@ async function blockA10(){
     L.say(b.errs.length===0,'A35d '+tag+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  );
 
+  ST.play('A24 follow-refresh',async()=>
   {
     // ── A24 TC-R141 / TC-R142 #549 item (103), jobs/follow-a-player-not-reimport-2026-09-23, work[3]: A FOLLOWED PLAYER IS
     //    REFRESHED ON OPEN. RE-KEYED BY batch 18 RV48 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21): the rule
@@ -1441,6 +1484,7 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
 
   const GEOS7=[{w:320,h:568},{w:360,h:640},{w:375,h:667},{w:375,h:730},{w:390,h:844},{w:414,h:896},{w:440,h:956}];
   // ── ALL SEVEN GEOMETRIES BY DEFAULT [#544, item (7); this job's remainder, "run the default sweep at all
@@ -1453,7 +1497,7 @@ async function blockA10(){
   //    CT_FULL=1 IS KEPT AND NOW MEANS THE SAME SET, so no caller that passes it breaks; it is no longer the
   //    difference between a partial sweep and a full one, because there is no partial sweep any more.
   const sweep=GEOS7;
-  for(const g of sweep){
+  for(const g of sweep)ST.play('A6 fit '+g.w+'x'+g.h,async()=>{
     const state={seed:'c',hits:[],refuse:false};
     const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'fit-'+g.w+'x'+g.h});
     await stub(b,state); await b.open(); await b.tile('Review'); await b.settle(1800);
@@ -1478,6 +1522,7 @@ async function blockA10(){
     L.say(m.hdrRight!==null&&m.hdrRight<=m.vw+0.5,'A6c fit @'+g.w+'x'+g.h+': the "N games" count is inside the viewport',{right:m.hdrRight,vw:m.vw});
     await b.close();
   }
+  );
   // ── A16 THE EMPTY WALKED WINDOW [#544, item (7); the second half of this job's own coverageHole, measured by
   //    its antagonist B as "across 41 suites and 2694 PASS lines, ZERO assertions exercise an account thinner
   //    than 200-games-in-6-months or an EMPTY WALKED WINDOW"].
@@ -1497,6 +1542,7 @@ async function blockA10(){
   //    chess.jsx and not a gate defect, and #544 built no bundle - so it is a NOTE here, carrying the measured
   //    string, and the measurement goes on that job. Asserting the right wording before the app has it would
   //    plant a red on main's own bundle and block every push, which this project has paid for before.
+  ST.play('A16 empty-window',async()=>
   {
     const r=await input('b',1,GEO,'empty-window',{months:GMONTHS,per:0});
     const a16=L.say(r.rows===0&&r.hitCount>=GMONTHS+1,'A16a vacuity EMPTY WINDOW: every month of the window was requested and all of them answered 200 with no games, so the list is empty because the walk found nothing - not because it never ran',{rows:r.rows,requests:r.hitCount,expectAtLeast:GMONTHS+1,hits:r.hits,stored:r.stored});
@@ -1509,6 +1555,7 @@ async function blockA10(){
     }
     await r.b.close();
   }
+  );
   // ── A17 A MONTH THAT FAILED AND THEN RECOVERED [#546, item (19); option (b) of
   //    jobs/gate-61-a15b-cannot-be-red-while-a15a-is-green-and-its-comment-names-an-impossible-mechanism-2026-10-06].
   //    A15b asserts "no gap is claimed" where nothing ever failed, so it cannot be red while A15a is green (its own
@@ -1521,6 +1568,7 @@ async function blockA10(){
   //    CONTROLLED at #546: a CT_OUT trial bundle whose chess.jsx keeps '+gap' whenever ct_acctcap already carried
   //    one (the stored-bound line's `(missed?'+gap':'')` widened to also test localStorage, md5 054755c392d0) reads
   //    153 pass / 1 fail with the ONE red A17b; main's 049b41dfb6f1 reads 154 / 0. A15b stays green on it.
+  ST.play('A17 gap-recovered',async()=>
   {
     const PER=5, MONTHS=3, FAILM=NEWEST.y+'/'+String(NEWEST.m-1).padStart(2,'0');
     const state={seed:'b',hits:[],refuse:false,thin:{months:MONTHS,per:PER},fail:FAILM};
@@ -1542,10 +1590,12 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
   // TC-R91 (US-R93), #547 item (144): A FETCH THAT WORKED IS NOT CALLED A NETWORK FAILURE. Pre-fix every failure, including two 200s
   // with an empty month, printed 'Couldn't reach Chess.com ... the preview sandbox blocks outside connections'. Four inputs, each its
   // own route registered after launch (it wins over lib.js's BLOCK): an index of 3 months each holding no games; the index 404; the
   // index 500; the request aborted (a real fetch rejection). The four sentences must differ, and the empty one must not blame the net.
+  ST.play('TC-R91',async()=>
   {const CASES=[['empty',async(route)=>{const u=route.request().url();if(/\/games\/archives$/.test(u))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({archives:['2026/08','2026/09','2026/10'].map(m=>'https://api.chess.com/pub/player/r91/games/'+m)})});return route.fulfill({status:200,contentType:'application/json',body:'{"games":[]}'});}],
      ['404',route=>route.fulfill({status:404,contentType:'application/json',body:'{}'})],['500',route=>route.fulfill({status:500,contentType:'application/json',body:'{}'})],['abort',route=>route.abort()]];
    const said={};
@@ -1560,10 +1610,12 @@ async function blockA10(){
      L.say(new Set(lead).size===4,'TC-R91 the four outcomes - empty months, no such account, a server error, no connection - produce FOUR DIFFERENT sentences, not one sentence with a different code in brackets',{lead});
      L.say(!/Couldn.t reach|sandbox/.test(said.empty),'TC-R91 a fetch that succeeded and found no games does NOT blame the network or the sandbox',{empty:said.empty});
      L.say(/Couldn.t reach Chess\.com/.test(said.abort),'TC-R91 and a real network failure still says it could not reach Chess.com',{abort:said.abort});}}
+  );
   // TC-R95 (US-R97), #547 item (166): THE WALK SAYS WHAT IT IS DOING. Pre-fix the 2.2s walk showed only the Fetch button collapsed to
   // an ellipsis. Stub: an index of 4 months, 3 games each, every request held 900ms so the walk is observable. Sampled every 150ms
   // from the tap, the screen must carry a status line reading which month it is on, and it must be gone once the rows are in.
   // LOCATED BY WHAT IT SAYS, not by the data-ct hook this build adds, so the pre-fix bundle reads null and goes red.
+  alone.push(async()=>
   {const b=await L.launch({geo:'kunal730',name:'r95'});
    const mk=(m,n)=>({games:Array.from({length:n},(_,k)=>({pgn:'[Event "r95"]\n\n1. e4 e5 *',end_time:1790000000+m*100000+k,time_class:'blitz',white:{username:'r95',result:'win'},black:{username:'opp'+k,result:'checkmated'}}))});
    await b.ctx.route(/api\.chess\.com/,async(route)=>{const u=route.request().url();await new Promise(r=>setTimeout(r,900));
@@ -1580,6 +1632,7 @@ async function blockA10(){
    L.say(seen.some(x=>/month [2-4] of up to 4 · [1-9]\d* games? so far/.test(x)),'TC-R95 and, after the first month, how many games it has so far',{seen});
    L.say(!after,'TC-R95 the status line is gone once the walk ends',{after});
    await b.close();}
+  );
   // ── A26..A28 #549 item (78), jobs/review-list-caps-at-about-40-games-2026-09-23 work[3] [Amber: flags/amber-549-review-load-older-games].
   //    LOAD OLDER GAMES. Every walk starts at the newest month, so even with job (31)'s merged store (2000 per account) the list
   //    could never reach further back than one walk of 200 games / 6 archive months from today. TC-R138 is the chess.com walk
@@ -1609,6 +1662,7 @@ async function blockA10(){
   const sampStop=(b)=>b.page.evaluate(()=>{clearInterval(window.__olderSampT);const r=window.__olderSamp||[];window.__olderSamp=[];return r;});
   const spanMonths=(n)=>{const out=[];for(let i=n-1;i>=0;i--){const t=new Date(Date.UTC(NEWEST.y,NEWEST.m-1-i,1));out.push([t.getUTCFullYear(),t.getUTCMonth()+1]);}return out;};
   const oldestOf=(r)=>{let o=0;Object.keys(r.idbMap||{}).forEach(id=>(r.idbMap[id]||[]).forEach(g=>{const d=g.date||0;if(d>0&&(!o||d<o))o=d;}));return o;};
+  ST.play('A26 older-all',async()=>
   {
     const PER=45, NM=15, TOTAL=PER*NM;
     const state={seed:'c',hits:[],refuse:false,sparse:{list:spanMonths(NM),per:PER}};
@@ -1645,6 +1699,8 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
+  alone.push(async()=>
   {
     // TC-R139 THE STORE CAP. 50 listed months x 45 = 2250 games against ACCT_GMAX_STORE (2000, read off the screen's own sentence).
     // At the cap a further walk would be cut straight back off by the store, so the control must go and the cap must be said.
@@ -1693,6 +1749,8 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
+  ST.play('A28 older-li',async()=>
   {
     // TC-R140 LICHESS: one request per tap with until=<oldest held>, 450 games, newest first. The stub honours max and until.
     const LIU='lioldstub';const liReq=[];const N=450;
@@ -1716,6 +1774,8 @@ async function blockA10(){
     }
     await b.close();
   }
+  );
+  ST.play('A33 daily-ended',async()=>
   {
     // ── A33 TC-R154 / TC-R155 #549 item (104), jobs/finished-chesscom-daily-games-come-into-review-by-username-when-each-ends-2026-11-03:
     //    A CHESS.COM DAILY GAME COMES INTO REVIEW ONCE IT HAS ENDED, AND NEVER WHILE IT IS BEING PLAYED. Chess.com's fair-play rules
@@ -1779,6 +1839,8 @@ async function blockA10(){
     L.say(b.errs.length===0,'A33h '+tag+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  );
+  await ST.all();for(const block of alone)await block();
   L.done('61-review-list-month-independence');
 })().catch(e=>{L.say(false,'harness threw: '+((e&&e.stack)||e).toString().split('\n').slice(0,3).join(' | '));L.done('61-review-list-month-independence');});
 // SELECTOR-OPENED: acct-unread reading=detail round 2: detail only, the assertion reads the body
