@@ -3,7 +3,7 @@
 // searched alone) is asked again of today's marker on the numbers a Quick review holds: 6 of the 33 are in the 42 games (BR11's app16.jsonl), the other 27 were
 // searched the same way for this (br11/search-app.js with BR_GROUPS, only the table groups holding each move's before and after: BR8_OLD27).
 // Each entry reads MARKED, drill only, or gone - and gone says whether the engine's first move moved (numbers) or the rule did.
-// usage: BR11_DATA=<folder> BR8_LIST=out/list549.json BR8_OLD27=out/old27.jsonl node old33.js
+// usage: BR11_DATA=<folder> BR8_LIST=<the list, as history.js's header says> BR8_OLD27=<that search's output> node old33.js      (neither file is kept here: they name his games)
 const fs=require('fs'),path=require('path');const B=require('./lib8.js');const E=B.engine(null);const L=JSON.parse(fs.readFileSync(process.env.BR8_LIST||path.join(B.OUT,'list549.json'),'utf8'));
 const H=B.app16().H;const F27=process.env.BR8_OLD27||path.join(B.OUT,'old27.jsonl');for(const l of fs.readFileSync(F27,'utf8').split('\n')){if(!l.trim())continue;const o=JSON.parse(l);if(!o.rs)continue;const h=H[o.gid]=H[o.gid]||{};for(const p of Object.keys(o.rs))if(!h[p])h[p]=o.rs[p];}
 const s0=(s)=>s.replace(/[+#]/g,'');const pg={};const n={mark:0,drill:0,numbers:0,rule:0,own:0};const rows=[];

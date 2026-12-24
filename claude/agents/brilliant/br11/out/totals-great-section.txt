@@ -2,7 +2,7 @@
 
 **Against chess.com, at Quick on the app's own numbers (APP-42).** chess.com has 104 Greats; the app calls 100 moves Great. **Matched 70, missed 34, extras 30.**
 
-- The 34 missed: in 25 the move is the engine's first choice but the second-best move is within 10 points (gaps 0 to 9.5); 3 plain recaptures that pass every other test; 5 not the engine's first choice on our numbers; 1 that we call Brilliant (24...Qxf1+ v Valdnei-CS).
+- The 34 missed: in 25 the move is the engine's first choice but the second-best move is within 10 points (gaps 0 to 9.5); 3 plain recaptures that pass every other test; 5 not the engine's first choice on our numbers; 1 that we call Brilliant (24...Qxf1+ in game 27).
 - The 30 extras: chess.com grades every one of them Best.
 - 99 of chess.com's 104 Greats are the engine's first choice on our numbers.
 

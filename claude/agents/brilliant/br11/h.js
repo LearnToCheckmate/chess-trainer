@@ -61,11 +61,11 @@ const DEPTHS=SRC==='harness'?['16','18','20','22']:SRC==='cap'?['16','18']:['16'
 const CF={'16':W+'/claude/agents/brilliant/555-step7-engine.json','18':CDIR+'/eng18.json','20':CDIR+'/eng20.json','22':CDIR+'/eng22.json'};
 const caches={};const SRCFILES={};
 if(SRC==='harness'){for(const D of DEPTHS){caches[D]=JSON.parse(fs.readFileSync(CF[D],'utf8')).fens;SRCFILES[D]=CF[D];}}
-const CAPF=process.env.BR11_CAP||require('path').join(F,'cache','b4-cap.json');
+const IDS=require('./ids.js')(DATA);const CAPF=process.env.BR11_CAP||require('path').join(F,'cache','b4-cap.json');
 const APPF=process.env.BR11_APP16||path.join(F,'out','app16.jsonl');
 const CAP=SRC==='cap'?JSON.parse(fs.readFileSync(CAPF,'utf8')):null;
-const capAt=(D,gid,p)=>{for(const k of Object.keys(CAP[D]||{})){const [g,g0,hi]=k.split('|');if(g===gid&&+g0===Math.floor(p/4)*4&&p<=+hi&&CAP[D][k][p])return CAP[D][k][p];}return null;};
-const APP={};if(SRC==='app16'){for(const l of fs.readFileSync(APPF,'utf8').split('\n')){if(!l.trim())continue;const o=JSON.parse(l);if(o.fixesDone)continue;const h=APP[o.gid]=APP[o.gid]||{};
+const capAt=(D,gid,p)=>{for(const k of Object.keys(CAP[D]||{})){const [g,g0,hi]=k.split('|');if(IDS.idOf(g)===gid&&+g0===Math.floor(p/4)*4&&p<=+hi&&CAP[D][k][p])return CAP[D][k][p];}return null;};
+const APP={};if(SRC==='app16'){for(const l of fs.readFileSync(APPF,'utf8').split('\n')){if(!l.trim())continue;const o=JSON.parse(l);o.gid=IDS.idOf(o.gid);if(o.fixesDone)continue;const h=APP[o.gid]=APP[o.gid]||{};
   if(o.fix!=null){if(o.r){h[o.fix]=Object.assign({},o.r,{refixed:true,first:h[o.fix]});}}else for(const p of Object.keys(o.rs))if(!h[p])h[p]=o.rs[p];}}
 if(SRC==='cap')for(const D of DEPTHS)SRCFILES[D]=CAPF;if(SRC==='app16')SRCFILES['16']=APPF;
 // the engine's numbers at position p of game gid: {w1, w2, b, pv} or null
