@@ -390,8 +390,8 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
   // ---------- J. A POSITION LOADED BUT NOT YET MOVED IN. Both antagonists, from different doors. ----------
   // B drove Review -> ⋯ -> "Play from here" -> "▶ Play this position" and measured 10 of 64 squares changing on
   // ONE tap; A drove the LESSON route (block K) and got a board signature byte-identical to a fresh game. The
-  // same committer carries a BOARD SCAN (gates/regress/28-scan-client.js:292 asserts a scanned FEN lands on that
-  // button), which costs a photograph of a real board and lands at ZERO plies. A ply-count predicate is GREEN
+  // same committer carries a BOARD SCAN (gates/regress/174-scan-check-then-ask-then-play.js plays on from a scanned
+  // position), which costs a photograph of a real board and lands at ZERO plies. A ply-count predicate is GREEN
   // over all of it. PIECE COUNT is the signature: the opening array has 32 and any real mid-game position fewer,
   // so "the position survived" is a number rather than a look.
   ST.play(G+' J, a loaded position',async()=>{
