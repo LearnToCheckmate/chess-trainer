@@ -1,10 +1,10 @@
 diff --git a/store/pictures.js b/store/pictures.js
 --- a/store/pictures.js
 +++ b/store/pictures.js
-@@ -75,5 +75,5 @@
-         if(rgba.length!==px*px*4)throw new Error('the icon came out with '+rgba.length+' numbers, not '+px*px*4);
-         // Apple's has no see-through in it; Google asks for the kind with four numbers a point (32-bit), which is the canvas's own
--        const png=i.alpha===false?pngPlain(rgba,px,px):Buffer.from(await p.evaluate(()=>document.querySelector('canvas').toDataURL('image/png').split(',')[1]),'base64');
-+        const png=i.alpha===true?pngPlain(rgba,px,px):Buffer.from(await p.evaluate(()=>document.querySelector('canvas').toDataURL('image/png').split(',')[1]),'base64');
-         if(i.mostBytes&&png.length>i.mostBytes)throw new Error('the icon weighs '+png.length+' bytes, over '+i.mostBytes);keep('icon-'+px+'.png',png,[px,px],{store:i.store});}continue;}
-       if(id==='banner'){
+@@ -63,5 +63,5 @@ function banner(png){
+     if(id==='icons'){   // no browser: store/icon.js draws them
+       try{const same=I.sameIcon();if(!same.ok)throw new Error('the app\'s icon has changed and store/icon.js has not: '+same.why);
+-        for(const i of Z.icons){const px=i.px[0],png=I.png(I.icon(px),i.alpha===false);   // Apple's has no see-through in it; Google asks for the kind with four numbers a point (32-bit)
++        for(const i of Z.icons){const px=i.px[0],png=I.png(I.icon(px),i.alpha===true);   // Apple's has no see-through in it; Google asks for the kind with four numbers a point (32-bit)
+           if(i.mostBytes&&png.length>i.mostBytes)throw new Error('the icon weighs '+png.length+' bytes, over '+i.mostBytes);keep('icon-'+px+'.png',png,[px,px],{store:i.store});}
+       }catch(e){failed.push('icons');console.log('NOT DRAWN icons: '+String(e&&e.message||e).split('\n')[0].slice(0,300)+'  at '+at());}
