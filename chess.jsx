@@ -4226,7 +4226,7 @@ function rtCheck(post,mv,M,V){try{const Ot=M==='w'?'b':'w';if(!post||!mv||!isInC
        what is won ('forks their king on g6 and queen on f7 with check, and wins a queen for a knight' - it read 'attacks their queen, so it has to move');
      a CHECK, with what it does where the board shows it: the one answer, or that the king has to move ('22.Qh8 with check backs up White's pawn on h3'); a check another piece gives says which;
      the THREAT the sentence on the move before had found for this very move (its sheet's null-move search, in the same words). A mate it stops is said before it; 'attacks their queen, so it has to move'
-       says as much and stays, but for a threat of mate; one that wins a pawn comes after what else the move does; and the count of a swap (tail) is not followed by one.
+       says as much and stays, but for a threat of mate; one that wins a pawn comes after what else the move does; and none is said where the best answer takes the piece that moved, or after the count of a swap (tail).
    A capture stays in front of each, and says 'with check'. What the move guards or lets out is not said beside them. */
 function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ctx.pos,post=ctx.nextPos;if(!pos||!post||!mv)return did;
   const M=pos.turn,Ot=M==='w'?'b':'w',F=a.fx||null,rNum=M==='w'?num:num+1,ck=isInCheck(post.board,Ot),cap=pos.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),on=(x)=>RT_PW[x.t]+' on '+x.sq;
@@ -4239,10 +4239,10 @@ function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ct
   if(two&&!ck)return take?[take,'attacks '+V.P(Ot)+' '+on(two[0])+' and '+on(two[1])+' at once']:['attacks '+V.P(Ot)+' '+on(two[0])+' and '+on(two[1])+' at once'].concat(rest.filter(x=>!/^(?:attacks|pins|backs up|lets|clears the way) /.test(x))).slice(0,2);
   if(ck){const rs=getLegal(post),kO=rs.length>0&&rs.every(r=>post.board[r.fr][r.fc].t==='k'),cs=rtCheck(post,mv,M,V),by=cs!=='gives check';
     rest=rest.filter(x=>!/^(?:backs up|lets|clears the way) /.test(x));if(oth)rest=['attacks '+V.P(Ot)+' '+on(oth)].concat(rest.filter(x=>!/^attacks /.test(x)));
-    if(take)return [take+(by?(', and '+cs):' with check')].concat(by?[]:rest).slice(0,2);
+    if(take)return [take+(by?(', and '+cs):(/ for /.test(take)?', with check':' with check'))].concat(by?[]:rest).slice(0,2);
     const g1=rs.length===1?rs[0]:null,what=g1?((kO&&!post.board[g1.tr][g1.tc])?(V.P(Ot)+' king has to go to '+rtSq(g1.tr,g1.tc)):(rtN(post,g1,rNum,true)+' is the only answer')):kO?(V.P(Ot)+' king has to move'):'';
     return what&&!oth?[cs+', and '+what]:[cs].concat(rest).slice(0,2);}
-  const T=ctx.prev&&ctx.prev.fx&&!tail?fxThreatSay(ctx.prev.fx,pos,mv,num,V):null,soft=(x)=>/^(?:attacks|backs up|lets|clears the way) /.test(x);
+  const _r=F&&F.after.line.ucis[0],T=ctx.prev&&ctx.prev.fx&&!tail&&!(_r&&_r.slice(2,4)===rtSq(mv.tr,mv.tc))?fxThreatSay(ctx.prev.fx,pos,mv,num,V):null,soft=(x)=>/^(?:attacks|backs up|lets|clears the way) /.test(x);
   if(T&&!did.some(x=>/^threatens /.test(x)||(!T.mate&&/, so it has to move$/.test(x)))){const stops=rest.filter(x=>/^stops /.test(x)||(!T.mate&&T.net<2&&!soft(x))).slice(0,1);
     const th='threatens '+(T.n===1?(T.T1+' mate'):T.n?(fxMateIn(T.n)+', starting '+T.T1):(T.T1+T.wc));return (take?[take]:stops).concat([th],take?[]:rest.filter(x=>!soft(x)&&stops.indexOf(x)<0)).slice(0,2);}
   return did;}catch(e){return did;}}

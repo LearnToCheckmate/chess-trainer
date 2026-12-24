@@ -61,7 +61,8 @@ function unit(){
   {const G=play(['e4','e5','Nf3','Nc6','Bc4','Nd4','Nxe5']);const a=(alt)=>({altEv:alt,evalAfter:-6.1,evalBefore:-6.1,altSan:'d6',altDrop:260});const head=(uc,alt)=>(/^[^.]*\./.exec(say(G,5,'Great',{uc,a:a(alt)}))||[''])[0];
     eq('d','Black 6.1 ahead, the second choice 3.5 ahead',head(null,-3.5),'The best move by far.');
     eq('d','his opponent\'s',head('w',-3.5),'Your opponent finds the best move by far.');
-    eq('d','the second choice 2.9 ahead',head(null,-2.9),'The only good move.');
+    eq('d','the second choice 2.9 ahead',head(null,-2.9),'The best move by far.');   // RE-KEYED [batch 18 RV82, the second audit's B1-10]: a second choice that is clearly better all the same is a good move too; it read 'The only good move.'
+    eq('d','the second choice 1.4 ahead',head(null,-1.4),'The only good move.');   // the lead goes with it
     eq('d','the second choice losing',head('b',3.5),'The only good move.');
     eq('d','no second choice kept (an older review)',head('w',null),'Your opponent finds the only good move.');}
   // e: Coach's take on games from a set-up position, one blunder at the second White move

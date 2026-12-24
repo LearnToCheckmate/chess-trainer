@@ -48,9 +48,9 @@ const PINS=[
   ['TC-RV58c',G1,'6.Bxf7+','The only good move. It gives check, and mate comes next move whatever Black plays.',null],
   ['TC-RV58c',G4,'21...Bg4+','Black’s best move. It gives check, and mate comes next move whatever White plays.',null],
   ['TC-RV58c',G3,'37.Ra5','White’s best move. Mate comes within two moves whatever Black plays.',null],
-  ['TC-RV58c',G3,'36.e8=Q+','White’s excellent move. It makes a new queen, and mate comes within four moves whatever Black plays.',null],
+  ['TC-RV58c',G3,'36.e8=Q+','White’s excellent move. It makes a new queen with check, and mate comes within four moves whatever Black plays.',null],   // RE-KEYED [batch 18 RV82, the second audit's B1-07], and 27.Ra7+, 33.dxe6 and the discovered check below: a check is always named, and a threat the sentence before had found
   ['TC-RV58c',G5,'76...Qd6','Black’s excellent move. Mate comes within three moves whatever White plays.',null],
-  ['TC-RV58d',G3,'33.dxe6','White’s best move. It wins Black’s bishop, and makes a passed pawn. White is winning.',null],   // (must still) the audit's own correction: 33.dxe6 and 34.cxd6 really make one
+  ['TC-RV58d',G3,'33.dxe6','White’s best move. It wins Black’s bishop, and threatens mate in four, starting 34.e7. White is winning.',null],   // (must still) the audit's own correction: 33.dxe6 and 34.cxd6 really make a passed pawn; RE-KEYED [batch 18 RV82] 33.dxe6 says the mate it threatens, the larger thing, and 34.cxd6 holds the correction
   ['TC-RV58d',G3,'34.cxd6','White’s best move. It wins Black’s pawn, and makes a passed pawn. White is winning.',null],
   ['TC-RV58d',G3,'35.e7','White’s excellent move. The passed pawn is one step from a queen, and mate comes within five moves whatever Black plays.',null],
   ['TC-RV58d',G3,'38.d7','White’s best move. The passed pawn is one step from a queen, and mate comes next move whatever Black plays.',null],
@@ -61,7 +61,7 @@ const PINS=[
   ['TC-RV58d',G5,'68...f2','Black’s best move. The passed pawn is one step from a queen. Black is winning.',null],
   ['TC-RV58d',G5,'74...h3','Black’s excellent move. The passed pawn is two steps from a queen, and mate comes within five moves whatever White plays.',null],
   ['TC-RV58d',G5,'75...h2','Black’s excellent move. The passed pawn is one step from a queen, and mate comes within four moves whatever White plays.',null],
-  ['TC-RV58e',G3,'27.Ra7+','White’s excellent move. White is winning.',null],
+  ['TC-RV58e',G3,'27.Ra7+','White’s excellent move. It gives check. White is winning.',null],
   ['TC-RV58e',G3,'32.Ra8','White’s excellent move. White is winning.',null],
   ['TC-RV58f',G2,'5...e5','Black’s good move. It puts a pawn in the center, and lets Black’s f8 bishop out. 5...Nxe4 was a little stronger. White is a little better.',null],
 ];
@@ -75,7 +75,7 @@ const HAND=[
   ['TC-RV58i','a mate in two passed up, the best move of the review','3r2k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 30','h3','Good',{evalBefore:99,evalAfter:99,best:'Re8+'},'White’s good move, but 30.Re8 with check was mate in two. White is winning.'],
   ['TC-RV58i','(must not) the mate in two that was played is not "but" anything','3r2k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 30','Re8+','Best',{evalBefore:99,evalAfter:99,best:'Re8+'},'White’s best move. It gives check, and mate comes next move whatever Black plays.'],
   ['TC-RV58i','a double check that does not mate','4k3/8/8/8/4N3/8/8/4R1K1 w - - 0 40','Nf6+','Best',{evalBefore:5,evalAfter:5},'White’s best move. It is double check. White is winning.'],
-  ['TC-RV58i','(must not) a discovered check is one check','4k3/8/8/8/4N3/8/8/4R1K1 w - - 0 40','Nc5+','Best',{evalBefore:5,evalAfter:5},'White’s best move. White is winning.'],
+  ['TC-RV58i','(must not) a discovered check is one check','4k3/8/8/8/4N3/8/8/4R1K1 w - - 0 40','Nc5+','Best',{evalBefore:5,evalAfter:5},'White’s best move. It gives check from White’s rook on e1, and Black’s king has to move. White is winning.'],
 ];
 L.run(async()=>{
   const RVS={};for(const id of AG.ids()){try{RVS[id]=AG.review(E,id);}catch(e){RVS[id]=null;L.note(id+': '+String(e.message||e).slice(0,160));}}

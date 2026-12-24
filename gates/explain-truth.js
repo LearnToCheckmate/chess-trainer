@@ -30,8 +30,16 @@
 //   backs-up / saves        'backs up the X on sq' where no guard was added; 'saves the X on sq' where taking it won as much before the move as after
 //   clause-twice            the same clause twice in one sentence
 //   opening-word            Best, Excellent and Good open with their own word ('An excellent move.'), and no other grade opens with one of them ('The best move by far.' is Great's)
-//   only-good-move          (RV74) 'The only good move.' of a Great move whose second choice, by the review's own recorded search, still leaves the mover three pawns or more ahead
-//   best-by-far             (RV74) 'The best move by far.' where it does not
+//   great-opening           (RV74, RV82) a Great move opens 'The only good move' where the second choice does as well, 'The best move by far' less than two pawns ahead of it, or 'A great move' where one of the
+//                           two holds; by the review's own recorded search
+// and, beside those, what a good move's sentence says the move does and what it leaves out (goodMoves, RV82, batch 18 B4; gate 556):
+//   check-unsaid, check-backs-up, gives-check, check-answer      a check that is not called one, has a guard for its reason, is none, or is said to do what it does not
+//   fork-unsaid, forks, two-at-once                              a fork whose line wins one of the two and is not named, or one that is none
+//   has-to-move, attacks, pins, moves-away, out-of-danger        an attack, a pin or an escape that the board or the best answer does not bear out
+//   threatens, stops                                             a threat that is not the engine's, or takes something else; a mate that was not stopped
+//   capture, capture-second                                      a capture that is none, or that is not said first
+//   guards, lets-out, castling, small                            the small things
+//   unread                                                       a clause this file cannot read: a new wording is taught here by hand
 // usage (module): const T=require('./explain-truth'); T.walk(E, {games}) -> {rows, plies, games}; T.judge(row) -> [causes]
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -354,7 +362,7 @@ function goodMoves(E,row,met){const out=goodClaims(E,row,met),l=row.line||'',raw
     else if((q=R('(brings a (?:knight|bishop) out|puts a pawn in the center|castles the king to safety|puts a rook on the open [a-h] file|makes a passed pawn|pushes a passed pawn)'+GS).exec(s))){n('small');const z=moveSays(E,q[1],g0,m,g1,null,rep);if(z)bad('small','"'+q[1]+'": '+z);}
     else if((q=/^is double check(?=,|$)/.exec(s))||(q=/^(?:the passed pawn is|it is) \w+ steps? from a queen(?=,|$)/.exec(s))||(q=/^mate comes (?:next move|within \w+ moves) whatever .*$/.exec(s))||(q=/^but \S+(?: with check)? was mate (?:at once|in two)$/.exec(s)))n('judged-above');
     else{bad('unread','"'+s+'"');break;}
-    s=s.slice(q[0].length);if((q=/^ with check(?=[,. ]|$)/.exec(s))){n('with-check');if(!ck)bad('gives-check','it is no check');s=s.slice(q[0].length);}
+    s=s.slice(q[0].length);if((q=/^,? with check(?=[,. ]|$)/.exec(s))){n('with-check');if(!ck)bad('gives-check','it is no check');s=s.slice(q[0].length);}
     if((q=TAIL.exec(s)))s=s.slice(q[0].length);if((q=/^(?:, and | and |, (?=but ))(?:it (?=\w))?/.exec(s))){s=s.slice(q[0].length);continue;}if(s)bad('unread','after a clause: "'+s+'"');break;}
   return out;}
 module.exports={load,walk,auditRows,judge,goodClaims,goodMoves,slipClaims,moveSays,lineWins,wonAs,takes,swap,hits,OP,V,PT,uciOf,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
