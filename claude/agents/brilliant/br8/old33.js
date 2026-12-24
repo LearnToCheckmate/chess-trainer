@@ -18,6 +18,6 @@ for(const r of L.rule1){const g=pg[r.gid]||(pg[r.gid]=(()=>{const pgn=B.readPgn(
   else if(s0(best)!==s0(r.missed)){v='gone: the engine\'s first choice there is '+best+(a.mbril?' (itself a missed Brilliant)':'');n.numbers++;}
   else{v='gone by the rule: '+(gt.take?'taking the piece on '+gt.take.sq+' wins '+gt.take.won+' and loses '+gt.take.back:'sac '+gt.sac+', '+(a.cls.label==='Brilliant'?'his own move is Brilliant':JSON.stringify({age:gt.hangAge,orig:gt.originPre})));n.rule++;}
   rows.push({gid:r.gid,name:r.name,missed:r.missed,in42:r.in42,verdict:v,loss:a.loss,wdrop:a.wdrop,label:a.cls.label});
-  console.log('  '+(r.in42?'[42] ':'     ')+r.gid+' v '+(r.white==='Kunal2023'?r.black:r.white)+' '+r.name+' (missed '+r.missed+') | '+v+' | best '+best+' '+sg*evW[i]/100+', his '+sg*evW[i+1]/100+', gave up '+a.loss+'cp, '+a.wdrop.toFixed(2)+'% ('+a.cls.label+')');}
+  console.log('  '+(r.in42?'[42] ':'     ')+r.gid+' v '+(B.IDS.isHis(r.white)?r.black:r.white)+' '+r.name+' (missed '+r.missed+') | '+v+' | best '+best+' '+sg*evW[i]/100+', his '+sg*evW[i+1]/100+', gave up '+a.loss+'cp, '+a.wdrop.toFixed(2)+'% ('+a.cls.label+')');}
 console.log('\nof '+rows.length+': still marked '+n.mark+', in the drill only '+n.drill+', gone because his own move is now the engine\'s first choice '+n.own+', because the engine\'s first choice is another move '+n.numbers+', by the rule '+n.rule);
 fs.writeFileSync(path.join(B.OUT,'old33.json'),JSON.stringify(rows,null,1));

@@ -11,7 +11,7 @@ const LET={'!':'Brilliant',B:'Best',G:'Great',b:'Blunder',e:'Excellent',f:'Force
 const LEVEL={'16':'Quick','18':'Deep','20':'Deeper','22':'Deepest'};
 const key=x=>x.gid+':'+x.i,cc=x=>CC[x.gid]&&CC[x.gid].grades?CC[x.gid].grades[x.i]:null,saved=x=>!!CC[x.gid];
 const nm=x=>(Math.floor(x.i/2)+1)+(x.i%2?'...':'.')+x.san,full=x=>x.gid+' '+x.w+'-'+x.b+' '+nm(x);
-const opp=x=>{const me=/^kunal2023$/i;return me.test(x.w)?x.b:x.w;};const byKunal=x=>/^kunal2023$/i.test(x.i%2?x.b:x.w);
+const opp=x=>IDS.isHis(x.w)?x.b:x.w;const byKunal=x=>IDS.isHis(x.i%2?x.b:x.w);
 // the state q14's rows were written on (04:25Z Wed 23 Dec): which candidates had no deeper numbers then, read from BR10's own verdict file
 // (br10-el5/k2-D-K0.json, its `miss` flags per depth: 389 of the 594 candidates at each deeper level, 39 of them in the 42 saved reviews).
 // Only the having-numbers flag is taken from that file; every verdict is this harness's own.

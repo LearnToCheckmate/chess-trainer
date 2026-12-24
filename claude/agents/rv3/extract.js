@@ -5,7 +5,7 @@
 //
 // <dir> is a read-only snapshot of the tracker (artifact 5326ERvZCZ5tEYRkPavPTF) as ArtifactData saves it with out_dir:
 //   <dir>/answerkey/<gameId>.json                                   the whole `answerkey` collection (67 documents on 23 Dec 2026)
-//   <dir>/docs/chesscom-saved-reviews-kunal2023-2026-11-10.json     the 42 saved reviews read move by move on 10 Nov
+//   <dir>/docs/chesscom-saved-reviews-<his account>-2026-11-10.json     the 42 saved reviews read move by move on 10 Nov
 //   <dir>/docs/chesscom-review-<gameId>-read-2026-11-04.json        one game read move by move on 4 Nov
 // Nothing is written to the tracker and nothing here is an engine run. The snapshot itself is not committed (it carries
 // browser and device notes this note has no use for), and neither is readings.json, the extract every table is made from: it is
@@ -80,15 +80,18 @@ for (const f of akFiles) {
   g.readings.push(reading(gid, '18 Sep 02:06 his screenshot (partial)', 'flags/bench-chesscom-review-page-drifts-across-time-2026-09-18 field theThreeReadings', o));
 }
 // ---- 3. the 42 saved reviews read move by move on 10 Nov
-const sv = J(path.join(RAW, 'docs/chesscom-saved-reviews-kunal2023-2026-11-10.json'));
+const SVF = fs.readdirSync(path.join(RAW, 'docs')).find(f => /^chesscom-saved-reviews-.+-2026-11-10\.json$/.test(f)); if (!SVF) throw new Error('the document of the 42 saved reviews is not in docs/');
+const sv = J(path.join(RAW, 'docs', SVF)), SVD = 'docs/' + SVF.replace(/\.json$/, '');
+// he is the one player who is in all of them
+const HIS = (() => { const a = Object.values(sv.games), n = a.length; return [a[0].white, a[0].black].find(p => a.filter(g => g.white === p || g.black === p).length === n); })(); if (!HIS) throw new Error('no player is in every saved review');
 for (const gid of Object.keys(sv.games)) {
   const x = sv.games[gid], t = x.chesscomTotalsWhiteSlashBlack.split(' ').map(p => p.split('/').map(Number));
   const o = { readAt: sv.readAt, surface: 'review-page (saved review): one grade per ply off the eval graph, totals off the summary panel', by: sv.by };
   GR.forEach((gname, i) => { o[gname + 'White'] = t[i][0]; o[gname + 'Black'] = t[i][1]; });
   const ar = x.reviewAccuracyAndRating.split(',').map(Number); o.accuracyWhite = ar[0]; o.accuracyBlack = ar[1]; o.gameRatingWhite = ar[2]; o.gameRatingBlack = ar[3];
-  const g = game(gid, { white: x.white, black: x.black, kunalColour: x.white === 'Kunal2023' ? 'white' : 'black', timeControl: x.type });
+  const g = game(gid, { white: x.white, black: x.black, kunalColour: x.white === HIS ? 'white' : 'black', timeControl: x.type });
   g.plies = x.plies; g.date = x.date;
-  g.readings.push(reading(gid, '10 Nov saved review', 'docs/chesscom-saved-reviews-kunal2023-2026-11-10 games.' + gid, o, { perMove: x.grades }));
+  g.readings.push(reading(gid, '10 Nov saved review', SVD + ' games.' + gid, o, { perMove: x.grades }));
 }
 // ---- 4. one game read move by move on 4 Nov
 {

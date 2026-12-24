@@ -9,7 +9,7 @@ const G=JSON.parse(fs.readFileSync(process.argv[2]||path.join(F,'out','app16-gra
 const CAP=JSON.parse(fs.readFileSync(process.env.BR11_CAP||require('path').join(F,'cache','b4-cap.json'),'utf8'));
 const IDS=require('./ids.js')(DATA);const capAt=(D,gid,p)=>{for(const k of Object.keys(CAP[D]||{})){const [g,g0,hi]=k.split('|');if(IDS.idOf(g)===gid&&+g0===Math.floor(p/4)*4&&p<=+hi&&CAP[D][k][p])return CAP[D][k][p];}return null;};
 const LET={'!':'Brilliant',B:'Best',G:'Great',b:'Blunder',e:'Excellent',f:'Forced',g:'Good',i:'Inaccuracy',k:'Book',m:'Mistake',x:'Miss'};
-const nm=r=>(Math.floor(r.i/2)+1)+(r.i%2?'...':'.')+r.san;const opp=r=>/^kunal2023$/i.test(r.w)?r.b:r.w;const r2=x=>Math.round(x*100)/100;
+const nm=r=>(Math.floor(r.i/2)+1)+(r.i%2?'...':'.')+r.san;const opp=r=>IDS.isHis(r.w)?r.b:r.w;const r2=x=>Math.round(x*100)/100;
 const ev=(cp)=>Math.abs(cp)>=90000?(cp>0?'mate':'-mate'):((cp>=0?'+':'')+r2(cp/100));
 const R=G.rows;const games=new Set(R.map(r=>r.gid));
 // B4's verdict for the same move on its own cadence numbers, read from its table file (Quick column of 'APP cadence')

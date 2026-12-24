@@ -16,7 +16,7 @@ Batch 18, seat B6, build #557. Job `bench-blunder-drift-investigate`. A measurem
 | source | what it is | games |
 |---|---|---|
 | tracker collection `answerkey` (67 documents) | the review page's summary panel, read by the weekly harvester in his Chrome; later readings of a game are kept beside the first (`priorReading`, `secondReading_2026_11_24`, `reading_2026_12_01`, `_12_08`, `_12_15`) | 67 |
-| tracker `docs/chesscom-saved-reviews-kunal2023-2026-11-10` | 42 saved reviews read on 10 Nov: the panel and every move's grade | 42 |
+| tracker collection `docs`, the saved reviews of 2026-11-10 | 42 saved reviews read on 10 Nov: the panel and every move's grade | 42 |
 | tracker `docs/chesscom-review-<game 30>-read-2026-11-04` | one game read move by move on 4 Nov, with chess.com's evaluation after each move | 1 |
 | flags `bench-chesscom-review-page-drifts-across-time-2026-09-18`, `bench-fifth-reading-blunder-moved-2026-09-19` | the founding game's readings of 18 Sep, some only in prose | 1 |
 
