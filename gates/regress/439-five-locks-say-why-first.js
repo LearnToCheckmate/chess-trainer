@@ -92,7 +92,7 @@ L.run(async()=>{
         if(s2.pop)await b.page.mouse.click(ins[2]+4,s2.pop.t+s2.pop.h/2);await b.settle(400);const s3=await LOOK(b,t.src);
         L.say(no&&!s1.pop&&!s1.sheet&&again&&!!s2.pop&&!s3.pop&&!s3.sheet&&!!s3.tile&&s3.tile.onTop,'TC-AC8d '+T+'Not now closes it and opens nothing, and a tap outside it does the same',{no,after:!!s1.pop,sheet:!!s1.sheet,again,second:!!s2.pop,outside:!!s3.pop});
         await clear(b);const op=await tapWords(b,t.src,'button',400);const go=op&&(await LOOK(b)).pop?await tapWords(b,'^Sign in$','button',600):false;const s4=await LOOK(b);const f=s4.sheet&&s4.sheet.lines[0];
-        L.say(go&&!s4.pop&&!!f&&/^Sign in to sync your progress\b/.test(f.x),'TC-AC8e '+T+'Sign in closes it and opens the Account sheet, its first line the sign-in line ("'+(f?f.x.slice(0,60):'no sheet')+'")',{go,pop:!!s4.pop,first:f});
+        L.say(go&&!s4.pop&&!!f&&/^Sign in to keep your progress\b/.test(f.x),'TC-AC8e '+T+'Sign in closes it and opens the Account sheet, its first line the sign-in line ("'+(f?f.x.slice(0,60):'no sheet')+'")',{go,pop:!!s4.pop,first:f});
         await clear(b);}
       L.say(b.errs.length===0,'TC-AC8i '+cell.tag+' New game signed out: zero app errors',b.errs.slice(0,3));await b.close(); }
     for(const user of [false,true]){const who=user?'signed in without Pro':'signed out';const b=await launch(cell,'g439-'+cell.tag+(user?'-lock-in':'-lock-out'),{user},{ct_coachfree:'3'});

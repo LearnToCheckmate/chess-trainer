@@ -1,8 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index c3f0000a..4605bbb1 100644
+index 02d57182..e3997683 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8540,3 +8540,2 @@ function AppMain(){
+@@ -9008,5 +9008,4 @@ function AppMain(){
+       case 'ct_sound':setSoundOn(v!=='0');break;
        case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
--      case 'ct_followbril':if(Array.isArray(o))setFollowBril(o);break;   // batch 14: the library's followed shelf reads them at once
+-      case 'ct_followbril':if(Array.isArray(o))setFollowBril(followBrilTidy(o));break;   // batch 14: the library's followed shelf reads them at once
        case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
+       default:break;}};

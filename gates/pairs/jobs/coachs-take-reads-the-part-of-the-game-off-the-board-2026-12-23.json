@@ -1,0 +1,56 @@
+{
+ "job": "coachs-take-reads-the-part-of-the-game-off-the-board-2026-12-23",
+ "about": "RV84 (batch 18, B12; the second app audit's finding B1-11): Coach's take names the part of the game his slips fell in, read off the board each slip was made on and not off the move number: the endgame at six pieces or fewer besides kings and pawns, the opening while both sides still bring pieces out, the middlegame between them, and a part that is over does not come back. Slips spread over the game name no part, and a toughest moment from another part than the one named says so. Gate 564's TC-RV84 lines, node only: his 40 recorded games from his side and the audit's six in three voices (58 takes), every board read by the gate itself from its FEN, and games set up from the boards the finding prints. NOT COVERED, said rather than implied: his games k001, k018, k023, k059, k075, k111, k116 and k183, which are not in the repository; a review graded by the built-in engine; the box on the screen (gates 444, 391 and 392).",
+ "gate": "gates/regress/564-coachs-take-reads-the-part-of-the-game-off-the-board.js",
+ "env": {},
+ "checks": [
+  "TC-RV84"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his recorded games and the audit's",
+   "match": "^TC-RV84[a-f] "
+  },
+  {
+   "name": "games set up from a board",
+   "match": "^TC-RV84[g-j] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-part-is-counted-by-the-move-number",
+   "patch": "breaks/564-the-part-is-counted-by-the-move-number.diff",
+   "why": "the take counts moves again: up to 8 the opening, up to 25 the middlegame, the rest the endgame, whatever is on the board",
+   "mustFailIn": [
+    "his recorded games and the audit's",
+    "games set up from a board"
+   ]
+  },
+  {
+   "name": "slips-spread-over-the-game-still-name-a-part",
+   "patch": "breaks/564-slips-spread-over-the-game-still-name-a-part.diff",
+   "why": "the part with the most slips is named whatever its share, so two of five slips are 'most of your trouble'",
+   "mustFailIn": [
+    "his recorded games and the audit's"
+   ]
+  },
+  {
+   "name": "a-toughest-moment-of-another-part-is-not-said",
+   "patch": "breaks/564-a-toughest-moment-of-another-part-is-not-said.diff",
+   "why": "the take names the endgame and then a move of the opening as its toughest moment, without a word",
+   "mustFailIn": [
+    "his recorded games and the audit's"
+   ]
+  },
+  {
+   "name": "a-part-that-is-over-comes-back",
+   "patch": "breaks/564-a-part-that-is-over-comes-back.diff",
+   "why": "each board is read by itself, so a pawn that queens turns an ending into a middlegame and a knight that goes home brings the opening back",
+   "mustFailIn": [
+    "games set up from a board"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

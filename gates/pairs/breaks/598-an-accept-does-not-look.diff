@@ -1,0 +1,25 @@
+diff --git a/index.html b/index.html
+index 4a14e481..874e3655 100644
+--- a/index.html
++++ b/index.html
+@@ -589,16 +589,14 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       };
+       C._friendAccept=async function(req){
+         const u=auth.currentUser; if(!u) throw new Error('signin'); if(!req||!req.from) throw new Error('bad');
+-        let [fr,rq]=await Promise.all([_frAll(u.uid),_rqAll(u.uid)]); const has=function(){ return fr.some(function(x){ return x.uid===req.from; }); };
+-        if(!has()){
++        {
+           const names={}; names[req.from]=req.fromName||'Player'; names[u.uid]=(u.displayName||'Player');
+           /* #550 SEC-08: the friendship names the pending request it answers (req), and firestore.rules checks that request exists, was
+              sent BY req.from TO this user, and that the sender's name is the one the request carried. */
+-          const f={ users:[req.from,u.uid], names:names, at:Date.now(), req:String(req.id||'') }; let id=_frId(req.from,u.uid);
+-          try{ await setDoc(doc(db,'friends',id),f); fr.push({id:id,uid:req.from}); }
+-          catch(e){ fr=await _frAll(u.uid); if(!has()){ id=(await addDoc(collection(db,'friends'),f)).id; fr.push({id:id,uid:req.from}); } }   /* ON10: the other's Accept was first, and the friendship is there */
++          const f={ users:[req.from,u.uid], names:names, at:Date.now(), req:String(req.id||'') };
++          await addDoc(collection(db,'friends'),f);
+         }
+-        _frTidy(u.uid,fr,rq);   /* ON10: every request between the two goes, in both directions, so nobody is shown Accept beside a friend */
++        if(req.id) _frDrop('friendReqs',req.id);
+       };
+       /* ON10: every document behind the row he tapped. A sender whose request stands there twice would come back at once, and so would a friend; a request left between the two would
+          show on the other's phone as soon as the friendship is gone. */

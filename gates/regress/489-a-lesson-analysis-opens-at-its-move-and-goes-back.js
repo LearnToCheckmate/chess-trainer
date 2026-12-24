@@ -180,7 +180,7 @@ async function otherDoor(){
     L.say(!!a&&r.title!=='Analysis'&&!r.back&&!r.lesson&&list,T+'New game there goes to Review\'s own page, and the board is gone',{board:!!a,title:r.title,list});
     await b.home();await b.tile('Discover');await b.settle(700);const d=await at(b);const lists=await b.page.evaluate(()=>['Openings$','Gambits','Endgames$'].filter(t=>[...document.querySelectorAll('button,div')].some(e=>new RegExp('^'+t).test((e.innerText||'').trim())&&e.children.length===0&&e.getBoundingClientRect().height>0)));
     L.say(!d.lesson&&d.title!=='Analysis'&&!d.back&&lists.length===3,T+'and Discover shows its lists: the lesson was closed, as it always was',{title:d.title,lists});
-    await D.openLesson(b,'Openings',ITALIAN,{keep:true});await b.settle(700);const card=await D.hasBtn(b,/^Got it/),p=await D.demoPly(b),s2=await K.seen(b);
+    await D.openLesson(b,'Openings',ITALIAN,{keep:true});await b.settle(700);const card=await D.hasBtn(b,/^Watch the moves/),p=await D.demoPly(b),s2=await K.seen(b);
     L.say(!card&&p===4&&sq(s2)===sq(l0.s),T+'opened again, it is at the move where he left it, with no first card',{ply:p,firstCard:card,diff:K.diff(l0.s,s2)});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();

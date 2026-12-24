@@ -495,14 +495,14 @@ L.run(async()=>{try{
     // taking up to 8 s on a real device, so on anything slower than this container the read happened before the
     // line existed and the assertion below tested nothing. Wait for the ELEMENT, with a timeout well past the
     // measured worst case, and say so out loud if it never arrives rather than reading an empty string.
-    await b.tapCt('rev-more',400);await b.tapText(/^Analyze with the engine$/,{wait:0});
+    await b.tapCt('rev-more',400);await b.tapText(/^Show the engine\u2019s line$/,{wait:0});
     const engOk=await b.page.locator('[data-ct="rev-engline"]').last().waitFor({state:'visible',timeout:12000}).then(()=>true).catch(()=>false);
     if(!engOk)L.note('rev-engline never appeared within 12 s; the TC-R09b assertion below is not measuring the engine-line case');
     await b.settle(300);
     const numEng=await b.rect('[data-ct="eval-bar-num"]');const engl=await b.text('[data-ct="rev-engline"]');
     L.say(engOk,geo+': TC-R09b the engine line actually appears when it is switched on (measured 8 ms in this container; the lane measured up to 8 s on a device, which is why the wait is 12 s and not a flat sleep)',{engline:(engl||'').slice(0,40)});
     L.say(!!numEng&&/1-0/.test(numEng.text),geo+': TC-R09 eval label still reads 1-0 at 17.Rd8# with the engine line on (was +99.0 on #372)',{num:numEng&&numEng.text,engline:(engl||'').slice(0,40)});
-    await b.tapCt('rev-more',400);await b.tapText(/^Engine line: on$/,{wait:600});
+    await b.tapCt('rev-more',400);await b.tapText(/^Hide the engine\u2019s line$/,{wait:600});
     // TC-R07 badges on rank 8 at ply 33 (Rd8#) and ply 31 (Qb8+)
     const b33=await badgesOutside(b);
     L.say(!!b33&&b33.badges.length>0,geo+': TC-R07 a verdict badge is drawn at 17.Rd8#',b33&&b33.badges);
@@ -856,7 +856,7 @@ L.run(async()=>{try{
           const c=document.querySelector('[data-ct="rev-cmp"]');const ml=document.querySelector('[data-ct="rev-move-line"]');
           return {seq:(window.__ctSeq||[]).filter(x=>x),settled:e?(e.innerText||'').trim():null,cmp:c?(c.innerText||'').replace(/\s+/g,' ').trim():null,ml:ml?(ml.innerText||'').replace(/\s+/g,' ').trim().slice(0,40):null};});
         // engine line on, read it, open its explanation, read the words, close both
-        await b.tapCt('rev-more',400);await b.tapText(/^Analyze with the engine$/,{wait:0});
+        await b.tapCt('rev-more',400);await b.tapText(/^Show the engine\u2019s line$/,{wait:0});
         const engOk=await b.page.locator('[data-ct="rev-engline"]').last().waitFor({state:'visible',timeout:12000}).then(()=>true).catch(()=>false);
         let eng=null,why=null;
         if(engOk){await b.page.waitForFunction(()=>{const e=document.querySelector('[data-ct="rev-engline"]');return e&&/\S/.test((e.innerText||'').replace(/…/g,''))&&!!document.querySelector('[data-ct="rev-engwhy-open"]');},null,{timeout:15000}).catch(()=>{});
@@ -864,7 +864,7 @@ L.run(async()=>{try{
           await b.page.locator('[data-ct="rev-engline"]').last().click({timeout:3000}).catch(()=>{});await b.page.waitForTimeout(400);
           why=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engwhy-eval"]');return e?(e.innerText||'').trim():null;});
           if(why!=null){await b.page.locator('[data-ct="rev-engwhy"]').click({timeout:3000}).catch(()=>{});await b.page.waitForTimeout(250);}}
-        await b.tapCt('rev-more',400);await b.tapText(/^Engine line: on$/,{wait:500});
+        await b.tapCt('rev-more',400);await b.tapText(/^Hide the engine\u2019s line$/,{wait:500});
         rows.push({tag:C.tag,p,kind,lo,hi,first:bar.seq[0]||null,seq:bar.seq,settled:bar.settled,eng,engLead:eng?(eng.split(' ')[0]):null,why,cmp:bar.cmp,ml:bar.ml});
       }
       L.say(b.errs.length===0,geo+': TC-R09d '+C.tag+' zero app errors',b.errs.slice(0,3));

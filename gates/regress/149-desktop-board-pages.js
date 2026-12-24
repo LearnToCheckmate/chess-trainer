@@ -197,7 +197,7 @@ L.run(async()=>{
       /* #557 B2 (RV42, take 4): sideways Review's menu is in a top row of its own ABOVE the bar, so the bar runs the column's width under it; what must never happen is the bar MEETING the menu (beside it with less than 4 between, or overlapping it) - read as boxes, not as the bar's right edge alone */
       L.say(!!c&&!c.meet&&c.bar<=c.vw,tag+': TC-R225f the sideways Review top bar does not meet the menu button (beside it with 4 or more between, or wholly under it) ('+JSON.stringify(c)+')',c);}
     let sh=null;try{await b.tapCt('rev-more',700);sh=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-sheet"]');if(!s)return null;
-      const bs=[...s.querySelectorAll('button')].filter(x=>/^(Show best move|Hide best move|Flip board|Copy PGN|New game|Menu and settings)$/.test((x.innerText||'').trim())).map(x=>Math.round(x.getBoundingClientRect().left));
+      const bs=[...s.querySelectorAll('button')].filter(x=>/^(Show best move|Hide best move|Flip board|Copy this game|New game|Menu and settings)$/.test((x.innerText||'').trim())).map(x=>Math.round(x.getBoundingClientRect().left));
       return {over:s.scrollHeight-s.clientHeight,cols:[...new Set(bs)].length,n:bs.length};});}catch(e){}
     L.say(!!sh&&sh.n>=4,tag+': TC-R225 PRECONDITION the More sheet is open and its rows found by their words',sh);
     if(sh&&!ph&&h<900){L.say(sh.over<=1,tag+': TC-R225e the More sheet does not scroll ('+sh.over+'px over)',sh);L.say(sh.cols===2,tag+': TC-R225e its rows are in two columns ('+sh.cols+')',sh);}

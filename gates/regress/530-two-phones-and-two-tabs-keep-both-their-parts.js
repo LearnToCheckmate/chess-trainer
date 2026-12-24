@@ -25,6 +25,9 @@
 // CT_G530_ONLY=node,marks,ask,friend,look,tabs,gone takes some of the parts; CT_G530_SHOT=<path prefix> takes one picture: the offer in the Account sheet.
 // KNOW ITS LIMIT: Firestore and Google's sign-in are stand-ins; that the server refuses an update for a missing document is its documentation, not seen here. A phone on an older build writes back all
 // the same until it has this one.
+// CONTROL-RECORD: b9aed5f5 2026-12-24 total=5 red=5 scope=env:CT_G530_ONLY=node,CT_SRC=chess.jsx@cedbcf78,CT_INDEX=index.html@cedbcf78 how=#557 AC15 (batch 18, B2), THE TREE BEFORE (chess.jsx md5 44cc1278489a, index.html a53f4e897ef9), in node: a mark, a cleared tier, the days of a streak and a practised lesson are lost to the phone that changed last (a, b, c, d), and the bridge makes a deleted account's document again (l); this tree (624d1b83e3b1, c2b0c8487c43) 5 of 5
+// CONTROL-RECORD: b9aed5f5 2026-12-24 total=5 red=4 scope=env:CT_G530_ONLY=node,CT_SRC=chess.jsx+530-the-newer-phone-takes-it-whole.diff how=#557 AC15 (batch 18, B2), the break the-newer-phone-takes-it-whole (chess.jsx md5 c9f6bf1ee27f), in node: a, b, c and d red; this tree 5 of 5
+// CONTROL-RECORD: b9aed5f5 2026-12-24 total=5 red=1 scope=env:CT_G530_ONLY=node,CT_INDEX=index.html+530-the-bridge-makes-the-document-again.diff how=#557 AC15 (batch 18, B2), the break the-bridge-makes-the-document-again (index.html md5 aa5504d37db2), in node: l red; this tree 5 of 5
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G530_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),SHOT=process.env.CT_G530_SHOT||'',IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html');
 const T0=1791000000000,J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},PLAIN={ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_regrade550:{at:1,before:0,after:0,dropped:0},ct_libmig549:'1',ct_libmig550:'1'};

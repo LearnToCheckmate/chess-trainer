@@ -39,7 +39,7 @@ L.run(async()=>{
     const KEYS=[PZKEY,'ct_mymistakes','ct_demodone','ct_learnprog','ct_lastlesson','ct_lastlessonname','ct_firstlesson','ct_daily','ct_daily3','ct_train','ct_lessonplace'];
     const set=async(o)=>{await b.page.evaluate(([KEYS,o])=>{for(const k of KEYS)localStorage.removeItem(k);for(const k in o)localStorage.setItem(k,o[k]);},[KEYS,o]);await b.open();await b.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:15000}).catch(()=>L.note(P+'the lessons did not load in 15 s'));await b.settle(300);};
     const tap=async(c)=>{await b.page.mouse.click(c.x,c.y);await b.settle(1500);};
-    const close=async()=>{await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);
+    const close=async()=>{await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);
       const c=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});await b.settle(900);return c;};
     const one=async(who,o,want)=>{await set(o);const h=await look(b);
       L.say(!!h.today&&/Today 0 of 3/.test(h.today.t)&&!/Continue:/.test(h.today.t)&&!h.nh,P+who+': TC-HM19a DENOMINATOR the streak card is up with no lesson to go on with, and no New here card: "'+(h.today?h.today.t.slice(0,60):'none')+'"',{nh:!!h.nh});

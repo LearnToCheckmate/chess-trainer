@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c5d0351..ab1e44f 100644
+index 3b5e653..afeb635 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1224,3 +1224,3 @@ const pasteFix=(x,r)=>{if(x.day&&r.day&&x.day!==r.day)return false;const n=x.mv.
+@@ -1373,3 +1373,3 @@ const pasteFix=(x,r)=>{if(x.day&&r.day&&x.day!==r.day)return false;const n=x.mv.
  function pasteAdd(rows,r){
 -  const old=(rows||[]).find(x=>x.id.split('~')[0]===r.id&&(pasteSame(x,r)||!pasteNamed(x)||!pasteNamed(r)));
 +  const old=undefined;
-   const row=old?{...((pasteNamed(old)&&!pasteNamed(r))?old:{...old,...r,id:old.id}),at:r.at}:r;
+   const row=old?{...((pasteNamed(old)&&!pasteNamed(r))?old:{...old,...r,id:old.id,...((old.here&&!r.here)?{day:old.day}:null)/* RV79: the text of a game played here, pasted: its own row, with the day it was played */}),at:r.at}:r;

@@ -25,7 +25,9 @@
 const L=require('../lib');const D=require('../drive/lesson');
 const SIDE=(process.env.CT_G405_GEOS||'w812h375,w761h375,w667h375,w568h320,w844h390,w1280h720').split(',');
 // the board as the tree before (0f9ba4d7's chess.jsx, trial ea6370048fa3) measured it on Tactics sideways, [left, top, width]
-const BOARD={w812h375:[0,0,375],w761h375:[0,0,375],w667h375:[0,0,375],w568h320:[0,0,312],w844h390:[0,0,390],w1280h720:[10,0,720]};
+// RE-KEYED batch 18 TS11 (B14, 24 Dec 2026; gate 543 TC-TS11q): left 0 -> 3 at the five phone sizes. The board stands 3 inside the left edge now, where Puzzles', the drill's, a lesson's, Review's and a
+// game's stand (gate 475 read them all at 50 against Tactics' 47 with his insets), so it does not jump when a practice set opens from its example. Top and width as they were.
+const BOARD={w812h375:[3,0,375],w761h375:[3,0,375],w667h375:[3,0,375],w568h320:[3,0,312],w844h390:[3,0,390],w1280h720:[10,0,720]};
 const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1&&r.height<1)return null;return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none';};
   const q=k=>document.querySelector('[data-ct="'+k+'"]');
