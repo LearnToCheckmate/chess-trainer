@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7ce3d998..c17e1fc1 100644
+index 5a87e0c..5188474 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11679,5 +11679,4 @@ function AppMain(){
-       /* #549 item (92): the same rule draws a local game ends on, declared by the mover's client exactly as stalemate is one line up
-          (there is no server game logic). Both clients render the result from the pushed record, so they cannot disagree. */
--      else if(insufficientMaterial(ng.board)){push.result='1/2-1/2';push.status='over';push.endBy='material';}
-       else if(deadPosition(ng)){push.result='1/2-1/2';push.status='over';push.endBy='dead';}
-       const _od=odOnRef.current?odSend(og.id,push,san):null;   /* ON5 (temporary): the move delay readout, only with the developer switch on */
+@@ -166,5 +166,4 @@ const onlineOver=(g)=>{const st=getStatus(g),end=(result,endBy)=>({result,status
+   if(st==='checkmate')return end(g.turn==='w'?'0-1':'1-0','mate');
+   if(st==='stalemate')return end('1/2-1/2','stalemate');
+-  if(insufficientMaterial(g.board))return end('1/2-1/2','material');
+   if(deadPosition(g))return end('1/2-1/2','dead');
+   return null;};

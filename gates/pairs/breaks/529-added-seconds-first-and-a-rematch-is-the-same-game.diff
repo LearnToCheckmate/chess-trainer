@@ -1,15 +1,15 @@
 diff --git a/chess.jsx b/chess.jsx
-index 77858779..ebcf591b 100644
+index 5a87e0c..0eba66e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -139,8 +139,8 @@ const flagDrawTxt=(who,left)=>'Time ran out, but '+who+(who==='you'?' have ':' h
-    seconds were counted before the clock was read, so with 1+1, 2+1 or 3+1 a player out of time could go on for the 15 seconds the automatic end waits, and a mate given after the flag wrote
+@@ -157,8 +157,8 @@ const flagDrawTxt=(who,left)=>'Time ran out, but '+who+(who==='you'?' have ':' h
     its win over the loss on time. */
--const onlineOut=(og,auth,now)=>(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk&&(og.clk[auth.turn]||0)-(now-(og.moveAt||now))<=0)?onlineFlagEnd(auth.board,auth.turn):null;
-+const onlineOut=(og,auth,now)=>(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&!og.tc.inc&&og.clk&&(og.clk[auth.turn]||0)-(now-(og.moveAt||now))<=0)?onlineFlagEnd(auth.board,auth.turn):null;
+ // left: what his clock has, as this phone counts it (onlineHand, below); without it, what the record alone says
+-const onlineOut=(og,auth,now,left)=>(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&og.clk&&(left!=null?left:(og.clk[auth.turn]||0)-(now-(og.moveAt||now)))<=0)?onlineFlagEnd(auth.board,auth.turn):null;
++const onlineOut=(og,auth,now,left)=>(og.tc&&og.tc.kind!=='corr'&&og.tc.init&&!og.tc.inc&&og.clk&&(left!=null?left:(og.clk[auth.turn]||0)-(now-(og.moveAt||now)))<=0)?onlineFlagEnd(auth.board,auth.turn):null;
  /* PL15 (PA18): the name a finished online game is counted under in the rating (ct_rated). A rematch keeps the game's id, so it was taken for the game already counted and never was one; its
     number goes with the id now (rematches, written by the phone that accepts it). */
 -const onlineRatedKey=(og)=>{const id=String(og.id||og.code);return og.rematches>0?id+'.'+og.rematches:id;};
 +const onlineRatedKey=(og)=>{const id=String(og.id||og.code);return id;};
- // the same in the line above the board, which has two short lines: 'has only a king and bishop' was cut there at 320 wide (gate 449, 23 Dec 2026). The card says what is left.
- const flagDrawLine=(who)=>'Time ran out, but '+who+' cannot mate';
+ /* #549 item (92): what a position ends an online game with, as the fields of the record; null while it goes on. The same rule draws a local game ends on, declared by the mover's phone exactly as
+    stalemate is (there is no server game logic); both phones show the result from the record, so they cannot disagree. */

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index cf22abe5..2e86af8f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9857,3 +9857,3 @@ function FitLine({long,short,w:w0,ct,style,out}){
+     return()=>{dead=true;try{if(ro)ro.disconnect();}catch(e){}};},[]);
+-  const useShort=st.w===w&&st.cut,far=useShort&&!!st.far;
++  const useShort=st.w===w&&st.cut,far=false;
+   useLayoutEffect(()=>{if(st.w===w&&!(out&&st.cut&&st.far===undefined))return;const e=ref.current;if(!e||e.clientWidth<=0)return;const c=e.scrollWidth>e.clientWidth;setSt(st.w===w?{...st,far:c}:{w,cut:c});});

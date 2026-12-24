@@ -1,13 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3f7c4905..d9711006 100644
+index cf22abe5..cc6fabc2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4934,6 +4934,6 @@ function FitLine({long,short,w:w0,ct,style}){
-     try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!dead)setGen(g=>g+1);});}catch(e){}
+@@ -9857,4 +9857,4 @@ function FitLine({long,short,w:w0,ct,style,out}){
      return()=>{dead=true;try{if(ro)ro.disconnect();}catch(e){}};},[]);
--  const useShort=st.w===w&&st.cut;
--  useLayoutEffect(()=>{if(st.w===w)return;const e=ref.current;if(!e||e.clientWidth<=0)return;setSt({w,cut:e.scrollWidth>e.clientWidth});});
-+  const useShort=st.cut;
-+  useLayoutEffect(()=>{if(st.w!==null)return;const e=ref.current;if(!e||e.clientWidth<=0)return;setSt({w,cut:e.scrollWidth>e.clientWidth});});
-   return <div ref={ref} data-ct={ct} data-fit={st.w===w?(st.cut?'short':'long'):'measuring'} style={style}>{useShort?short:long}</div>;
- }
+-  const useShort=st.w===w&&st.cut,far=useShort&&!!st.far;
+-  useLayoutEffect(()=>{if(st.w===w&&!(out&&st.cut&&st.far===undefined))return;const e=ref.current;if(!e||e.clientWidth<=0)return;const c=e.scrollWidth>e.clientWidth;setSt(st.w===w?{...st,far:c}:{w,cut:c});});
++  const useShort=st.cut,far=useShort&&!!st.far;
++  useLayoutEffect(()=>{if(st.w!==null&&!(out&&st.cut&&st.far===undefined))return;const e=ref.current;if(!e||e.clientWidth<=0)return;const c=e.scrollWidth>e.clientWidth;setSt(st.w!==null?{...st,far:c}:{w,cut:c});});
+   return <div ref={ref} data-ct={ct} data-fit={st.w===w?(st.cut?'short':'long'):'measuring'} style={far?{...style,maxWidth:'calc(100% + '+2*out+'px)'}:style}>{useShort?short:long}</div>;
