@@ -3783,6 +3783,7 @@ As the owner, I run one command after a change to a screen, a new name or a new 
 - The icons are made at the two stores' sizes, each of the kind its store takes. (TC-WB10g)
 - No real person's name is in a picture: a screen that shows one is not drawn. (TC-WB10i)
 - Every picture is listed with its size, its line, the name it was made for and the words that stood on its screen, and a picture made for an older name is found. (TC-WB10d, TC-WB10j)
+- A picture that does not come after a minute stops the command, and the command says which one it was. (TC-WB10l, TC-WB10m)
 ### US-R308 What I change is backed up a few seconds later, every time I use the app
 *Added in batch 18 (#557, builder seat B2), jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23 (AC11), found by seat B7 while it built the preview gallery. The app has been meant to do this since #310; it did it only on the first open of a browser profile, because its "already done" mark was kept in the phone's store and was found there again at the next open.*
 As a signed-in player, whatever I change reaches my account within seconds while the app is open, on the first open and on every one after it.
