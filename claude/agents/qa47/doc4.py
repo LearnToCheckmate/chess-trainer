@@ -18,7 +18,7 @@ NOTYET=set(a for a in os.environ.get('NOTYET','').split() if a)
 merged-=NOTYET
 src=open(W+'chess.jsx',encoding='utf-8').read()
 a=src.index('const GAL_CARDS=['); b=src.index('\n];',a); cards={}
-for m in re.finditer(r"\{id:'([A-Z]{3})',g:'(up|sw)'(?:,w:'\w+')?,jobs:'([^']*)'",src[a:b]):
+for m in re.finditer(r"\{id:'([A-Z]{3})',g:'(up|sw|pd|wd)'(?:,w:'\w+')?,jobs:'([^']*)'",src[a:b]):
     for j in m.group(3).split(','): cards.setdefault(j,[]).append(m.group(1))
 a=src.index('const GAL_HANDS=['); b=src.index('}];',a); hands={}
 for m in re.finditer(r"\{id:'(HND-[A-Z]+)',looks:'([^']*)'",src[a:b]):
