@@ -7516,9 +7516,9 @@ const fastAsk=(took,low)=>{const t=fastSecs(took)+' here',lines=low?['You took '
    ask(fen,i,deep) answers {cp, best, mate, line} for the position after the i-th half-move, or for one that is not in the game (i null). WITH A STORED REVIEW NOTHING IS SEARCHED; only where that review is from before
      its lines were kept, the position after the best answer is. WITHOUT ONE every position after a move of his is asked for, and the one before it only where the answer wins something: the page asks right after it
      has read the game's end (wholeRead) and its dearest move (fastRead), with the same asker, so what those have asked is not asked again. NO MOVE IS NAMED ON A LIGHT NUMBER: from LET_NEAR on both positions are
-     looked at deeper, and that must say the same.
+     looked at deeper, and that must say the same. A light search that plays something else while a piece stands there for nothing is not believed either: it is looked at so too.
    WHAT THAT COSTS, measured in node over the 40 games of the repository (24 Dec 2026): 12 light searches and 1 deep one a game more than the page did before (39 and 6), under a second of the one engine beside about
-     three and a half; and 45 letters a game in the store, 170 for one where something was let through. */
+     three and a half; and 45 letters a game in the store, about 200 for one in which something was let through. */
 const LET_COST=10;      // of 100 winning chances
 const LET_NEAR=7;       // from here on a light number is asked for again, deeper
 const LET_GAIN=2;       // in pawns: what a piece for nothing is worth beyond what his own move took
@@ -7544,9 +7544,9 @@ function letShape(g1,line){const U=(g,u)=>u?uciToMove(g,u):null,m=U(g1,line[0]);
   // one man moves out of the line of another, and that one takes
   if(n&&!again){const l=b2[n.fr][n.fc],x=b2[n.tr][n.tc];if(l&&'rbq'.includes(l.t)&&his(x)&&big(x)&&x.t!=='k'&&moveHits(b2,n.fr,n.fc,n.tr,n.tc)){const b0=b2.map(q=>q.slice());b0[m.fr][m.fc]=man;if(!moveHits(b0,n.fr,n.fc,n.tr,n.tc))return {k:'discovered',at:[[n.fr,n.fc],[n.tr,n.tc]]};}}
   return null;}
-function letKind(g,mv,line,mate){const g1=makeMove(g,mv),m=line&&line[0]?uciToMove(g1,line[0]):null;if(!m)return '';const x=g1.board[m.tr][m.tc],took=lookGot(g,mv);
-  if(x&&!'pk'.includes(x.t)&&SEEVAL[x.t]-(took?SEEVAL[took.t]:0)>=LET_GAIN&&!isAttacked(g1.board,m.tr,m.tc,x.c)&&!isAttacked(makeMove(g1,m).board,m.tr,m.tc,x.c))return 'free';
-  if(mate>0&&mate<=LET_MATE)return 'mate';const s=letShape(g1,line);return s?s.k:'';}
+// does this move take a piece for nothing: took is what his own move had taken
+function letFree(g1,m,took){const x=g1.board[m.tr][m.tc];return !!x&&!'pk'.includes(x.t)&&SEEVAL[x.t]-(took?SEEVAL[took.t]:0)>=LET_GAIN&&!isAttacked(g1.board,m.tr,m.tc,x.c)&&!isAttacked(makeMove(g1,m).board,m.tr,m.tc,x.c);}
+function letKind(g,mv,line,mate){const g1=makeMove(g,mv),m=line&&line[0]?uciToMove(g1,line[0]):null;if(!m)return '';if(letFree(g1,m,lookGot(g,mv)))return 'free';if(mate>0&&mate<=LET_MATE)return 'mate';const s=letShape(g1,line);return s?s.k:'';}
 async function letRead(R,side,ask){const P=R.positions,me=side==='b'?'b':'w',got={},out=[];
   const ok=(v)=>{if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return v;},at=async(i,deep)=>got[i]&&(got[i].deep||!deep)?got[i]:got[i]={...ok(await ask(toFEN(P[i]),i,!!deep)),deep:!!deep};
   // in how many moves the other side mates: said by a search, or read off a review's number (99700 is mate in three); 0 where it does not
@@ -7557,7 +7557,7 @@ async function letRead(R,side,ask){const P=R.positions,me=side==='b'?'b':'w',got
     const n=ok(await ask(toFEN(g2),null,!!deep));return [z.best].concat(known(n)?n.line.slice(0,2):n.best?[n.best]:[]);};
   try{for(let i=0;i<R.plies.length;i++){const g=P[i],mv=R.plies[i].move,s=g.turn===me?getStatus(P[i+1]):'';if((s!=='playing'&&s!=='check')||getLegal(g).length<2)continue;
       let z=await at(i+1);if(!z.best)continue;const old=!known(z);   // old: a review from before its lines were kept. What the answer itself shows is read, and its line asked for only where the move cost enough
-      let L=old?[z.best]:z.line.slice(0,3),k=letKind(g,mv,L,mates(z)),c=k||old?await cost(i):0;if(c<LET_NEAR)continue;
+      let L=old?[z.best]:z.line.slice(0,3),k=letKind(g,mv,L,mates(z)),c=k||old||getLegal(P[i+1]).some(m=>letFree(P[i+1],m,lookGot(g,mv)))?await cost(i):0;if(c<LET_NEAR)continue;
       if(!old){c=await cost(i,true);z=await at(i+1,true);if(c<LET_COST||!z.best)continue;L=await line(i,true);k=letKind(g,mv,L,mates(z));}
       else if(!k&&c>=LET_COST){L=await line(i);k=letKind(g,mv,L,mates(z));}
       if(k&&c>=LET_COST)out.push([i,k,Math.round(c*10)/10,_mvUci(mv),L,mates(z),toFEN(g).split(' ').slice(0,4).join(' ')]);}
@@ -8188,7 +8188,8 @@ function _mvUci(m){if(!m)return null;return FILES[m.fc]+(8-m.fr)+FILES[m.tc]+(8-
      k 'they'  DID THEY SLIP: the other side has just moved, and he says whether it was a slip;
      k 'me'    IS IT SAFE: an arrow shows the move he wants to play.
    Everything from here to lookMark is pure: no store, no screen, no engine.
-   A LOOK is {id, k, ok, fen, mv, r}: the position BEFORE the move (its first four fields), the move, 1 where it is fine, and the engine's best answer to it.
+   A LOOK is {id, k, ok, fen, mv, r}: the position BEFORE the move (its first four fields), the move, 1 where it is fine, and the engine's best answer to it. DR21: 'me' is also asked about the moves of his that Trouble spots
+   has found to let something through (letLook, above): those cost him 10 of 100 winning chances or more, and bring the line after them along (let).
    A SLIP gives away LOOK_SLIP or more (2.5); one he is asked to make use of has one clear answer, the next best LOOK_CLEAR worse. A FINE move gives away LOOK_FINE at the most (0.3) and LOOKS
    like a slip: a man of the side that moved can be taken, and taking it is no good. What lies between is never asked, nor is a move of a game that was lost before it or is still won after it
    (SPOT_OUT, as for a trouble spot).
@@ -20809,7 +20810,7 @@ function AppMain(){
         <span style={{display:'flex',alignItems:'flex-start',gap:8}}><span style={{flex:1,minWidth:0,display:'grid'}}>
             <span aria-hidden="true" data-ct="let-twin" style={{...cell,visibility:'hidden'}}><span style={CS}>100 games: 100 won, 10 drawn, 100 lost</span><span style={LS}>{LET_LINE}</span></span>{/* unseen, the longest words: the card is as tall while the games are read as when its numbers stand */}
             <span style={cell}><span data-ct="let-n" style={CS}>{count}</span><span data-ct="let-line" style={LS}>{LET_LINE}</span></span></span>
-          {on&&<span aria-hidden="true" style={{flexShrink:0,fontSize:18,lineHeight:1,color:'#c4b5fd',opacity:.8}}>{'\u203a'}</span>}</span>
+          <span aria-hidden="true" style={{flexShrink:0,fontSize:18,lineHeight:1,color:'#c4b5fd',opacity:.8,visibility:on?undefined:'hidden'/* its room is kept too, so no line breaks elsewhere when the numbers come */}}>{'\u203a'}</span></span>
       </button>)}
       <button type="button" data-ct="let-look" onClick={()=>startLook('spots')} style={{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',minHeight:46,boxSizing:'border-box',margin:0,padding:'6px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',fontWeight:800,fontSize:15,lineHeight:1.2,cursor:'pointer'}}>{lookWait?'Reading your games\u2026':LET_DOOR}</button>
     </div>);};

@@ -32,7 +32,7 @@ const KIND={
 const SLIPS={piece:[[8,'free']],pieceB:[[5,'free']],missed:[[8,'free']],mate:[[2,'mate']],three:[[6,'mate']],fork:[[7,'fork']],forkD:[[7,'fork']],pin:[[6,'pin']],two:[[8,'free'],[12,'free']],trade:[],guard:[],four:[],nine:[],theirs:[],quiet:[]};
 /* by hand: 2 + 1 + 1 + 1 + 1 + 1 + 1 lost, 2 won, 1 drawn. A piece in 2 + 1 + 2 + 1 of those games, a mate in 2, one of the shapes in 3 */
 const COUNT={games:19,n:11,w:2,d:1,l:8,free:6,mate:2,shape:3};
-const T0=Date.UTC(2026,9,1),HOUR=3600000;
+const T0=Date.UTC(2026,9,20),HOUR=3600000;   // after the games of gates/drive/whole-games.js, whose player is this one: a page can hold both
 const sans=(name)=>KIND[name][0].split(' ');
 const uci=(E,m)=>E._mvUci(m),played={};
 const play=(E,name)=>{if(!played[name]){const R=E.loadSANs(sans(name));if(!R.ok||R.plies.length!==sans(name).length)throw new Error('let-games: '+name+' does not read');played[name]=R;}return played[name];};
