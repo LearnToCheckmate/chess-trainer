@@ -1,0 +1,9 @@
+IDEA 15. Space. ONE GOOD DECISION: which pawn shuts the bishop in (h5 or f5). In a real game space wins slowly; here the bishop has no square and is lost for a pawn.
+THE OBVIOUS OTHER PLAN: any quiet move (c5, Be3): 0.94 at most against 3.96, because he makes a door for the bishop with his f-pawn or his h-pawn.
+
+POSITION after [the start]  r3k2r/pp1npppp/2pp2b1/8/2PPPPPP/2N5/PP1BK3/R6R w kq - 0 1  depth 18, 39 moves
+  kept: h5 3.96, f5 3.75   next: c5 0.94   margin 2.81
+  h5 3.96: THE GOAL
+  f5 3.75: THE GOAL
+  slips: c5 0.94 reply f6; Be3 0.89 reply f6; Kd3 0.88 reply f6; Rac1 0.86 reply f6; a4 0.85 reply f6; Rag1 0.85 reply f6; b3 0.82 reply f6; d5 0.82 reply f6; Bc1 0.82 reply f6; Rab1 0.79 reply f6; Kf2 0.79 reply h5; Rhg1 0.78 reply f6; Rad1 0.77 reply f6; b4 0.76 reply f6; Rae1 0.76 reply f6; Raf1 0.74 reply f6; a3 0.72 reply f6; Rh2 0.72 reply f6; Rhb1 0.69 reply f6; Kd1 0.69 reply f6; Rhd1 0.68 reply f6; Rhf1 0.68 reply f6; Rhc1 0.66 reply f6; Ke3 0.66 reply f6; Rhe1 0.66 reply f6; Kf3 0.64 reply h5; Kf1 0.61 reply f6; Rh3 0.58 reply h5; Be1 0.58 reply f6; Ke1 0.55 reply f6; g5 0.51 reply Bh5+; e5 0.33 reply h5; Nd1 -0.97 reply Bxe4; Nb1 -1.32 reply Bxe4; Na4 -1.49 reply Bxe4; Nb5 -1.73 reply cxb5; Nd5 -1.80 reply cxd5
+TABLE  book:{m:{h4h5:1,f4f5:1},x:'f7f6',o:{e2f2:'h7h5',e2f3:'h7h5',h1h3:'h7h5',e4e5:'h7h5',g4g5:'g6h5',c3d1:'g6e4',c3b1:'g6e4',c3a4:'g6e4',c3b5:'c6b5',c3d5:'c6d5'},w:{f7f6:': now the bishop can go back to f7',h7h5:': now the bishop can go back to h7',g6h5:': the bishop has got away',g6e4:' and takes a pawn'}}

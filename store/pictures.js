@@ -12,12 +12,12 @@
 // THE LINES come from store/words.json (job WB11), the list called "pictures". Without that file only the banner and the icons can be made.
 // Every picture is entered in <out>/list.json with its size, its line, the name it was made for, the build and THE WORDS THAT STOOD ON THE SCREEN, because a test cannot
 // read a picture; gate 523 reads the list against store/sizes.json and refuses a real person's name. A screen that cannot be reached is named at the end, the others are
-// still made, and the command ends with 1.
+// still made, and the command ends with 1. A picture that has not come after a minute stops the command with its name (gates/drive/in-time.js).
 // THE ICONS are store/icon.js's, the one drawing the two store apps have too (it refuses to draw when icon-512.png has become another icon); his own picture (job WB14) comes in there.
 // The letters are the machine's own (Inter), the nearest here to a phone's. It draws in the harness's browser: a run of it goes through the run line like a gate.
 'use strict';
 const {end}=require('../gates/drive/drawing');   // before the harness: the machine's own letters, and an end of its own
-const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase'),A=require('../gates/app-settings'),I=require('./icon');
+const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase'),A=require('../gates/app-settings'),I=require('./icon'),inTime=require('../gates/drive/in-time');
 const ORDER=['review','summary','mistakes','lesson','puzzle','play','road'];
 const SHOWS={puzzle:'hint'};   // its line is "... puzzles, each with a hint", so the picture shows a puzzle with its hint open
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1];};
@@ -68,10 +68,10 @@ function banner(png){
           if(i.mostBytes&&png.length>i.mostBytes)throw new Error('the icon weighs '+png.length+' bytes, over '+i.mostBytes);keep('icon-'+px+'.png',png,[px,px],{store:i.store});}
       }catch(e){failed.push('icons');console.log('NOT DRAWN icons: '+String(e&&e.message||e).split('\n')[0].slice(0,300)+'  at '+at());}
       continue;}
-    const b=await L.launch({geo:'w375h812',dpr:s?s.dpr:2,name:'store-'+id,dev:false,store:W.STORE});const ctx=await b.browser.newContext({viewport:{width:s?s.px[0]:1024,height:s?s.px[1]:1024},deviceScaleFactor:1});const p=await ctx.newPage();
+    inTime(id+', opening the app');const b=await L.launch({geo:'w375h812',dpr:s?s.dpr:2,name:'store-'+id,dev:false,store:W.STORE});const ctx=await b.browser.newContext({viewport:{width:s?s.px[0]:1024,height:s?s.px[1]:1024},deviceScaleFactor:1});const p=await ctx.newPage();
     try{
       if(id==='banner'){
-        try{await b.open();await W.SCREENS.review(b);const words=await W.said(b,'banner');const png=await b.page.screenshot({animations:'disabled'});
+        try{inTime('banner.jpg');await b.open();await W.SCREENS.review(b);const words=await W.said(b,'banner');const png=await b.page.screenshot({animations:'disabled'});
           await p.setViewportSize({width:1024,height:500});await p.setContent(banner(png));await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
           const m=await p.evaluate(()=>{const box=(e)=>{const g=document.createRange();g.selectNodeContents(e);const q=g.getBoundingClientRect();return {l:q.left,r:q.right,t:q.top,b:q.bottom};};return {n:box(document.querySelector('.name')),h:box(document.querySelector('h1')),dev:document.querySelector('.dev').getBoundingClientRect().left};});
           if(m.n.r>m.dev-12||m.h.r>m.dev-12||m.n.l<0||m.n.b>m.h.t||m.h.b>500)throw new Error('the name or the headline does not fit beside the phone ('+JSON.stringify(m)+')');
@@ -80,7 +80,7 @@ function banner(png){
         continue;}
       await b.page.setViewportSize({width:s.css[0],height:s.css[1]});await b.open();const many=s.screens||ORDER.length;let n=0;
       for(const k of ORDER){n++;if(n>many||(only.length&&!only.includes(k)))continue;
-        try{if(!lines[k])throw new Error('the words file has no line for "'+k+'"');
+        try{inTime(id+'/'+n+'-'+k+'.jpg');if(!lines[k])throw new Error('the words file has no line for "'+k+'"');
           await W.SCREENS[SHOWS[k]||k](b);const words=await W.said(b,id+' '+k);const png=await b.page.screenshot({animations:'disabled'});if(png.readUInt32BE(16)!==s.px[0]||png.readUInt32BE(20)!==s.px[1])throw new Error('the screen came out '+png.readUInt32BE(16)+' by '+png.readUInt32BE(20)+', not '+s.px.join(' by '));
           await p.setContent(frame(s,lines[k],png));await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
           const m=await p.evaluate(()=>{const g=document.createRange();g.selectNodeContents(document.querySelector('h1 span'));const q=g.getBoundingClientRect();return {l:q.left,r:q.right,t:q.top,b:q.bottom,rows:new Set([...g.getClientRects()].map(x=>Math.round(x.top))).size,w:innerWidth,top:document.querySelector('.dev').getBoundingClientRect().top};});
@@ -89,7 +89,7 @@ function banner(png){
           keep(id+'/'+n+'-'+k+'.jpg',jpg,s.px,{set:id,screen:k,line:lines[k],words});
         }catch(e){failed.push(id+' '+k);console.log('NOT DRAWN '+id+' '+k+': '+String(e&&e.message||e).split('\n')[0].slice(0,300)+'  at '+at());}}
       if(b.errs.length)console.log(id+': app errors: '+b.errs.slice(0,2).join(' | '));
-    }finally{await ctx.close();await b.close();}
+    }finally{await ctx.close();await b.close();inTime();}
   }
   console.log('store pictures: '+Object.keys(list).length+' in '+path.relative(L.ROOT,listF)+', made for "'+NAME+'", build '+build+', bundle '+bundle+(failed.length?'; NOT DRAWN in this run: '+failed.join(', '):''));
   return failed.length?1:0;

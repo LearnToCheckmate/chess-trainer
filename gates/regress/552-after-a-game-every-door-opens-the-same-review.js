@@ -29,6 +29,7 @@
 //  TC-PL17-k a lesson's magnifier is still Analyze and opens the free board, not a review;
 //  TC-PL17-l zero app errors in every launch;
 //  TC-PL17-m (w812h375, the lead's look of 24 Dec 2026) between the step arrows under an online game's moves stands LIVE while it runs, and the number of its last move, Move 10/10, once it is over.
+//            (w1180h820) on an iPad held sideways, from an earlier move, the way to the last one says LIVE while the game runs and Last move when it is over; there, a game that is over says no LIVE.
 // CONTROL-RECORD: none yet - no control has been run in a browser.
 const L=require('../lib');const P=require('../drive/play');const K=require('../drive/kept');const R=require('../drive/review');const E=require('../engine-extract.js');
 const U=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr)+(m.promo||'');
@@ -112,6 +113,15 @@ L.run(async()=>{const ONLY=process.env.CT_G552_ONLY||'';const on=(k)=>!ONLY||ONL
     L.say(u.ok&&v.ok,T+'f no help from the engine while a game with a person runs: on '+u.say+'; on '+v.say,r);
     if(geo==='w812h375')L.say(!!u.run&&u.run.tip==='You can review this game when it is over.'&&!!u.over&&/^Tap .* to review this game move by move\.$/.test(u.over.tip||''),T+'j the tip under an online game\'s moves: "'+(u.run&&u.run.tip)+'" while it runs, "'+(u.over&&u.over.tip)+'" when it is over',{run:u.run&&u.run.tip,over:u.over&&u.over.tip});
     if(geo==='w812h375')L.say(!!u.run&&/^\S LIVE$/.test(u.run.step||'')&&!!u.over&&u.over.step==='Move 10/10',T+'m between the step arrows: "'+(u.run&&u.run.step)+'" while the game runs, "'+(u.over&&u.over.step)+'" when it is over',{run:u.run&&u.run.step,over:u.over&&u.over.step});}
+  if(on('online')){const T='w1180h820 online: TC-PL17-',b=await start('w1180h820','online-ipad',{},{}),r={};
+    // the list of moves by its name (Moves); what stands in it that is no move is the way to the last one
+    const list=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('[role="group"]')].find(e=>e.getAttribute('aria-label')==='Moves'&&e.getBoundingClientRect().height>1);if(!g)return null;const bt=[...g.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>1),mv=(e)=>/^Move \d+, (White|Black): /.test(e.getAttribute('aria-label')||'');
+      const cur=bt.find(e=>mv(e)&&e.getAttribute('aria-current')==='true');return {n:bt.filter(mv).length,way:bt.filter(e=>!mv(e)).map(e=>(e.innerText||'').replace(/\s+/g,' ').trim()),at:cur?cur.getAttribute('aria-label'):null};});
+    const back=async()=>{await b.page.locator('button[aria-label="Move 2, White: Nf3"]').first().click({timeout:8000});await b.settle(500);return list();};
+    try{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});r.run=await back();await come(b,over);r.over=await back();await b.shot('552-online-ipad-over');await b.page.locator('[role="group"][aria-label="Moves"] button').filter({hasText:'Last move'}).first().click({timeout:8000});await b.settle(500);r.end=await list();}catch(e){r.err=why(e);}
+    const p=r.run,q=r.over,z=r.end;L.say(!!p&&p.n===10&&/^Move 2, White/.test(p.at||'')&&p.way.join()==='LIVE \u25b8'&&!!q&&/^Move 2, White/.test(q.at||'')&&q.way.join()==='Last move \u25b8'&&!!z&&/^Move 5, Black/.test(z.at||'')&&z.way.length===0,
+      T+'m stepped back to move 2 of '+(p&&p.n)+' half moves, the way to the last one says "'+(p&&p.way.join())+'" while the game runs and "'+(q&&q.way.join())+'" when it is over; a tap on it goes to "'+(z&&z.at)+'", and there stands '+(z&&z.way.length?'"'+z.way.join()+'"':'no LIVE')+(r.err?' ('+r.err+')':''),r);
+    await errs(b,T,'an online game on an iPad held sideways');}
   if(on('online')){const T='kunal761 online: TC-PL17-',r={};
     // each door in a launch of its own, from the game's own screen. (Opened twice in one launch, the stand-in's account, which has no record, is taken for a deleted one, and he is signed out: the app is right.)
     const at=async(b)=>{await b.open('index.html?g=ABCDE');await b.settle(900);await come(b,{moves:TEN_SAN});await come(b,over);};

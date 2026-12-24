@@ -1,18 +1,22 @@
 diff --git a/chess.jsx b/chess.jsx
-index 16fe1e03..4fddc403 100644
+index d22f7ef7..95d6bec7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8757,5 +8757,5 @@ function AppMain(){
+@@ -12964,7 +12964,7 @@ function AppMain(){
+            board short - 324 of 375 at 375x600, 358.4 at 375x640, 324 of 380 at 390x600 (it was full before LY21). His rule (Desk 244) is that no
             layout shrinks the board, and his Desk 230 A that the text box gives the room and scrolls: so the room gives up what the board lacks,
             down to NOTE_ROOM_MIN, and the note scrolls inside its bubble. Under 600 (568 tall) the layout is today's and this never runs. */
 -        if(lessonC2Fits(vp.w,vp.h,safeTop,safeBot)){const c=Math.min(75-NOTE_ROOM_MIN,noteCut+Math.ceil((sqBoard0Ref.current||0)-boardPx));if(c!==noteCut)setNoteCut(c);}
 +        if(false){const c=Math.min(75-NOTE_ROOM_MIN,noteCut+Math.ceil((sqBoard0Ref.current||0)-boardPx));if(c!==noteCut)setNoteCut(c);}
          return;}   /* LY19: the spacer goes first */
        const kids=[...pn.children];const pr=pn.getBoundingClientRect();const used=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):pr.top;
-@@ -8768,5 +8768,5 @@ function AppMain(){
+       /* batch 18 LS14 (#557 B8, the lead's ruling of 23 Dec; gate 335 at 375x679, gate 409 TC-LS14i): THE FREE ROOM IS COUNTED AS IF THE BOX WERE THREE LINES,
+@@ -12975,7 +12975,7 @@ function AppMain(){
+          slack rather than a negative one: what is over the screen's foot is read off the fit loop's own measure (_fitOver). */
        const c2=lessonC2Fits(vp.w,vp.h,safeTop,safeBot),left=pr.bottom-used,grown=box.getBoundingClientRect().height-75;
-       const free=left-(left<0.25?Math.max(0,_fitOver()):0)+noteSp+grown;
+       const free=left-(left<0.25?Math.max(0,_fitOver(true)):0)+noteSp+grown+(padUp?2*(padRow-44):0) /* on an upright iPad the rows give back what they hold over 44: the board's place comes first (roomShare) */;
 -      const cut=c2&&free<0.25?Math.min(75-NOTE_ROOM_MIN,Math.ceil((0.25-free)*2)/2):0;if(cut!==noteCut)setNoteCut(cut);   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */
 +      const cut=0;if(cut!==noteCut)setNoteCut(cut);   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */
        /* batch 17 LY19: the lesson's rows put its board at 226 from the TOP ROW; in the Home Screen app the top row sits under the status bar (its top
           51 down), so the board sat at 277 from the screen's top. The box gives back whole lines for that offset and a spacer under it makes up the
+          rest, so the board starts at 226 from the top of the page there too (6 lines at kunal761; with a 51 inset 3 lines and a spacer, read off the board's own top). */
