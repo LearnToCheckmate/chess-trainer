@@ -41,7 +41,7 @@ const PINS=[
   ['TC-RV58a',G4,'23...Qb5+','Black’s excellent move. It gives check, but 23...Qd2 was mate at once. Black is winning.',null],
   ['TC-RV58a',G4,'24...Qb4+','Black’s excellent move. It gives check, but 24...Qd2 was mate at once. Black is winning.',null],
   ['TC-RV58b',G2,'5.Qd3','White’s excellent move. It backs up White’s knight on e4.',null],
-  ['TC-RV58b',G4,'21.Qb8','White’s excellent move. It pins Black’s bishop to the queen, and saves White’s bishop on f4. Black is winning.',null],   // it read 'backs up': no guard was added, the pin is what saves it
+  ['TC-RV58b',G4,'21.Qb8','White’s excellent move. Black is winning.',null],   // it read 'backs up': no guard was added. RE-KEYED [batch 18 RV82, the second reader]: the queen on a8 looked at that bishop and the queen behind it already, so the pin is not this move's, and ...exf4 still takes the bishop on f4 for a pawn, so it is not saved
   ['TC-RV58c',G2,'10.Bg5+','The only good move. It is double check, and mate comes next move whatever Black plays.',null],
   ['TC-RV58c',G2,'10.Bg5+','The only good move. It is double check, and mate comes next move whatever your opponent plays.','w'],
   ['TC-RV58c',G2,'9.Qd8+','White gives up the queen on d8. Mate comes within two moves whatever Black plays.',null],
@@ -88,7 +88,7 @@ L.run(async()=>{
    for(const id of Object.keys(RVS)){const rv=RVS[id];if(!rv)continue;for(let i=0;i<rv.plies.length;i++){if(/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(AG.label(E,rv,i)))continue;n++;
      for(const uc of [null,rv.positions[i].turn]){const r=AG.row(E,rv,i,uc);said++;for(const x of T.goodClaims(E,r,met)){const o={g:id,ply:r.mv,cause:x.k,read:x.q,line:r.line};bad.push(o);if(x.k==='clause-twice')twice.push(o);if(/^passed/.test(x.k))made.push(o);if(x.k==='opening-word')opens.push(o);}}}}
    L.say(n>280,'TC-RV58g DENOMINATOR the six games hold '+n+' moves that are no slip, '+said+' sentences read',{n,said});
-   const need=['mate-next','mate-said','quicker-mate','quicker-said','double-check','passed-made','passed-steps','open-file','backs up','saves','opening-word','sentence'];
+   const need=['mate-next','mate-said','quicker-mate','quicker-said','double-check','passed-made','passed-steps','open-file','backs up','opening-word','sentence'];   // RE-KEYED [batch 18 RV82]: 'saves' stood in these games once, at 21.Qb8 of g4, and was false there; gate 556 judges every 'saves' of his 40 games
    L.say(need.every(k=>met[k]>0),'TC-RV58g every kind of claim is met in them, so none is judged over nothing: '+Object.keys(met).sort().map(k=>k+' '+met[k]).join(', '),need.filter(k=>!met[k]));
    L.say(said>0&&twice.length===0,'TC-RV58g no sentence says a clause twice ('+twice.length+' do)',twice.slice(0,4));
    L.say(said>0&&made.length===0,'TC-RV58g no pawn that was passed already is "made" passed, and the steps to a queen are counted right ('+made.length+' are not)',made.slice(0,4));

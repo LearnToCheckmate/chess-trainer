@@ -127,6 +127,10 @@ As a player who just finished a game on chess.com, I paste its PGN and get a rev
   typed, above both accuracies, and the move screen keeps a small note, "Not read past move 6", at every move. Its result is shown nowhere (not
   beside the names, not as a "White won" card on the board), because its review ends before the game did. A whole game has none of this, and the
   board is the same size in the same place with the note and without it. (TC-RV55; RV55, batch 18, his pick of 23 Dec 2026)
+- Held sideways, the white bubble's tail is one short point: at the row of the move's square, and at the bubble's own nearer end where the
+  square stands higher or lower than the bubble, as in Puzzles. No line runs from it beside Back. (TC-RV42g, TC-RV42t; batch 18, B4)
+- On a short phone (320x568, an iPhone SE in Safari) the lower player's name, the pieces he took and his rating stand in one line, so the board
+  cuts no name. The bar is no taller and the board stays where it was. (TC-R566g; batch 18, B4)
 - A pasted game is read move for move, whatever stands between its moves: side lines inside side lines to any depth, comments with brackets or
   moves in them, codes, marks, clock notes, results in odd places, a second game after it. Where the text cannot be followed (a bracket that
   never closes, a missing or repeated move, a word that is not a move) the reader stops there and the review says where and why; it never plays a
@@ -3614,7 +3618,8 @@ As a player reading the review of a move I played well, I am told the main thing
 - A check is called a check, with what it does: "It gives check, and their king has to go to e7." (TC-RV82d)
 - What the move takes comes first, also in a Great move, and "If they take, ..." follows only when that line ends in a capture, a check or mate. (TC-RV82e)
 - When the sentence on the slip before named what this move threatens or attacks, the move itself says it too: "It threatens 23.Rxh3, which wins their queen.", "It attacks your queen on d3 and knight on f3 at once". A swap on two squares is called one: "It takes their queen in return." (TC-RV82f, TC-RV82l)
-- No filler: nothing "backs up" a piece that was in no danger, the bishop comes out before the queen, and a move that clears the way to castle says that. With nothing to say, the sentence stops after the verdict. (TC-RV82g)
+- No filler: nothing "backs up" a piece that was in no danger, the bishop comes out before the queen, and a move that clears the way to castle says that. The one that guards is the one named: "backs up" is the piece that moved, and where it opened a line for another it reads "lets your queen guard your pawn on g2". (TC-RV82g)
+- With nothing better to say, a move that answers a check says so ("It takes your king out of check.") and a knight that comes to the middle says that ("It puts a knight in the center."). With nothing to say at all, the sentence stops after the verdict. (TC-RV82g)
 - "The only good move" is said when it is the only one; else "The best move by far" or "A great move". (TC-RV82h)
 - My grades stay as they were. (TC-RV82i)
 ### US-R355 A brilliant card says what the sacrifice wins
