@@ -1,0 +1,58 @@
+{
+ "job": "ipad-upright-pages-without-a-board-fill-the-screen-2026-12-23",
+ "about": "LY38 (batch 18, B20), the lists and the sheets, after the orchestrator's run of 24 Dec 2026: on an upright iPad Endgames stood at a phone's size, 453 wide with words of 12.5, beside Openings and Gambits at 680, because a list was held to its first size 0.6 of a second after it was first seen; and a lesson's More sheet on the largest iPad scrolled 44 points, because a sheet with a tallest height of its own never read taller than that. Gate 592 TC-LY38l, m, n (CT_G592_SCREENS=lists) and TC-LY38c and d on a lesson's More at 1024x1366.",
+ "gate": "gates/regress/592-ipad-upright-the-pages-without-a-board-fill-the-screen.js",
+ "env": {
+  "CT_G592_GEOS": "w1024h1366",
+  "CT_G592_SCREENS": "lists,lessonmore"
+ },
+ "checks": [
+  "TC-LY38"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the lists at 820x1180",
+   "match": "^w820h1180 lists: "
+  },
+  {
+   "name": "a lesson's More at 1024x1366",
+   "match": "^w1024h1366[ :]"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-lists-are-held-to-their-room",
+   "patch": "breaks/592-the-lists-are-held-to-their-room.diff",
+   "why": "a list of lessons is fitted to the room its shut sections need, as a page that does not scroll is, so Endgames stays a phone's size beside Openings",
+   "mustFailIn": [
+    "the lists at 820x1180"
+   ]
+  },
+  {
+   "name": "a-list-is-held-by-the-clock",
+   "patch": "breaks/592-a-list-is-held-by-the-clock.diff",
+   "why": "the rule before: a list on the page is held to the size it has 0.6 of a second after it was first seen, whether he has touched it or not, so what arrives later never makes it larger",
+   "mustFailIn": [
+    "the lists at 820x1180"
+   ]
+  },
+  {
+   "name": "a-list-leaves-its-size-on-discover",
+   "patch": "breaks/592-a-list-leaves-its-size-on-discover.diff",
+   "why": "the page a list stood on is let go of without being put back to its own size, so after Back Discover is drawn half as large again and runs off the screen",
+   "mustFailIn": [
+    "the lists at 820x1180"
+   ]
+  },
+  {
+   "name": "a-sheet-counts-only-what-shows",
+   "patch": "breaks/592-a-sheet-counts-only-what-shows.diff",
+   "why": "a sheet is as tall as what shows of it: one with a tallest height of its own never reads too tall, is drawn too large and scrolls",
+   "mustFailIn": [
+    "a lesson's More at 1024x1366"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

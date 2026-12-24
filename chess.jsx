@@ -8635,8 +8635,10 @@ const PAD_UP_CSS=(()=>{const U='[data-pad="up"] ',ct=(...k)=>k.map(x=>U+'[data-c
    WHO GROWS is found, not listed: the one child of a full-screen layer that has a width of its own (every sheet, the coach, Alerts, Friends, Achievements, New game,
    Welcome), so a new sheet follows the rule from its first day; and the boxes that carry data-pg (the lists on the page itself, a review's summary, a lesson's More sheet).
    Home and Discover have their own (homeFit, discRowH) and Puzzles' journey is always this large. A page that
-   scrolls keeps whole, in its first view, the part that names itself data-pgfold. A list on the page never grows back while it is open (a section he opens or shuts
-   does not change the size of its words). PadGrow is on the page only while padUp is true, so a phone holds none of it. Gate 592, US-R407.
+   scrolls keeps whole, in its first view, the part that names itself data-pgfold. OPENINGS, GAMBITS AND ENDGAMES ARE ONE SIZE,
+   the largest: a list of sections is made to be scrolled, so it is not held to the room its shut sections need (Endgames just fitted at a phone's size, 453 wide, and stayed there beside the other two at
+   680: the orchestrator's run of 24 Dec 2026). Any other list on the page (Review's games) is fitted, however late what it holds arrives, until he touches it, and then keeps its size while it is open;
+   it was a clock before, 0.6 of a second from its first sight. PadGrow is on the page only while padUp is true, so a phone holds none of it. Gate 592, US-R407.
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 const PG_W=680,PG_Z=1.5,PG_ZG=1.6,PG_COL=Math.floor(PG_W/PG_Z);
 const PAD_PG_CSS=['[data-pgz]{zoom:var(--pgz)!important;max-height:var(--pgmh,none)!important}',
@@ -8650,7 +8652,7 @@ function PadGrow({vw,vh,safeT,safeB}){
   const st=useRef(null);
   const sweep=useRef(null);
   useLayoutEffect(()=>{const root=document.getElementById('root');if(!root||typeof ResizeObserver==='undefined'||typeof MutationObserver==='undefined')return;
-    const S=st.current={seen:new Map(),raf:0,due:new Set()};const px=(v)=>parseFloat(v)||0;
+    const S=st.current={seen:new Map(),raf:0,due:new Set(),hand:0};const px=(v)=>parseFloat(v)||0;const hand=()=>{S.hand=performance.now();};for(const k of ['pointerdown','keydown'])window.addEventListener(k,hand,true);
     const put=(e,z,cap)=>{e.setAttribute('data-pgz',String(z));e.style.setProperty('--pgz',String(z));e.style.setProperty('--pgmh',cap);if(z<7/6)e.setAttribute('data-pgs','1');else e.removeAttribute('data-pgs');};
     const off=(e)=>{e.removeAttribute('data-pgz');e.removeAttribute('data-pgs');e.style.removeProperty('--pgz');e.style.removeProperty('--pgmh');};
     const flowOf=(e)=>e.getAttribute('data-pg')==='flow';
@@ -8664,21 +8666,23 @@ function PadGrow({vw,vh,safeT,safeB}){
     /* a panel that fills the page down to the tab bar (data-pgfill: Review with no games) is as tall as what it holds while the page is fitted, and is told when that is done */
     const fit=(e,had)=>{const F=[...e.querySelectorAll('[data-pgfill]')],m=F.map(x=>x.style.minHeight);for(const x of F)x.style.minHeight='0px';try{fit1(e,had);}finally{F.forEach((x,i)=>{x.style.minHeight=m[i];});}
       if(F.length){window.dispatchEvent(new Event('pgfit'));const o=S.seen.get(e);if(o)o.h=e.offsetHeight;}};
-    const fit1=(e,had)=>{off(e);if(!e.isConnected)return;const r=read(e);if(!(r.W>=200&&r.h>0)){return;}
-      let z=Math.min(e.getAttribute('data-ct')==='setup-sheet'?PG_ZG:PG_Z,PG_W/r.W,(vw-24)/r.W);if(had)z=Math.min(z,had);
-      if(!r.over)z=Math.min(z,r.room/r.h*0.99);
+    const keep=(e,z)=>{const o=S.seen.get(e);S.seen.set(e,{z,h:e.offsetHeight,t:o?o.t:performance.now(),k:e.getAttribute('data-pgk')||''});};
+    const fit1=(e,had)=>{off(e);if(!e.isConnected)return;const r=read(e);if(!(r.W>=200&&r.h>0)){return;}const cap=(q)=>r.cap?(r.cap/q)+'px':(/%$/.test(r.mh)?r.mh:'none');if(had){put(e,had,cap(had));keep(e,had);return;}
+      let z=Math.min(e.getAttribute('data-ct')==='setup-sheet'?PG_ZG:PG_Z,PG_W/r.W,(vw-24)/r.W);
+      const list=/^(openings|gambits|endgames)$/.test(e.getAttribute('data-pgk')||'');
+      if(!r.over&&!list)z=Math.min(z,r.room/r.h*0.99);
       else{const fo=e.querySelector('[data-pgfold]');if(fo){const need=fo.getBoundingClientRect().bottom-e.getBoundingClientRect().top;if(need>0&&need<=r.room)z=Math.min(z,r.room/need*0.99);}}   /* a page that scrolls keeps in its first view the part that names itself (a review's table of grades) */
       z=Math.floor(z*1000)/1000;
-      const cap=(q)=>r.cap?(r.cap/q)+'px':(/%$/.test(r.mh)?r.mh:'none');
-      for(let i=0;i<4&&z>1.02;i++){put(e,z,cap(z));if(r.over||e.offsetHeight*z<=r.room+0.5)break;z=Math.floor(z*Math.min(0.99,r.room/(e.offsetHeight*z))*1000)/1000;off(e);}   /* a line that wraps at the new size makes it a line taller: once more, a little smaller */
-      if(!(z>1.02))off(e);const o=S.seen.get(e);S.seen.set(e,{z:z>1.02?z:1,h:e.offsetHeight,t:o?o.t:performance.now()});};
+      const tall=()=>e.offsetHeight+(/auto|scroll/.test(getComputedStyle(e).overflowY)?Math.max(0,e.scrollHeight-e.clientHeight):0);   /* a sheet with a tallest height of its own never reads taller than that: what it hides counts too (a lesson's More on the largest iPad scrolled 44 points it had no need to) */
+      for(let i=0;i<4&&z>1.02;i++){put(e,z,cap(z));const t=tall()*z;if(r.over||list||t<=r.room+0.5)break;z=Math.floor(z*Math.min(0.99,r.room/t)*1000)/1000;off(e);}   /* a line that wraps at the new size makes it a line taller: once more, a little smaller */
+      if(!(z>1.02))off(e);keep(e,z>1.02?z:1);};
     const boxes=()=>{const a=[...root.querySelectorAll('[data-pg]')];for(const v of root.querySelectorAll('[style*="inset: 0px"]')){if(v.style.position!=='fixed')continue;for(const c of v.children){const w=c.style.maxWidth;if(/^\d+(\.\d+)?px$/.test(w)&&parseFloat(w)>=300&&parseFloat(w)<=480)a.push(c);}}return a;};
-    const ro=new ResizeObserver((L)=>{for(const x of L)S.due.add(x.target);if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;const D=[...S.due];S.due.clear();for(const e of D){const o=S.seen.get(e);if(!o||!e.isConnected||Math.abs(e.offsetHeight-o.h)<=1)continue;fit(e,(flowOf(e)&&performance.now()-o.t>600 /* a list opens its last sections just after it is there: until then it may still grow */)?o.z:0);}});});
-    const run=()=>{for(const e of [...S.seen.keys()])if(!e.isConnected){S.seen.delete(e);ro.unobserve(e);}
-      for(const e of boxes())if(!S.seen.has(e)&&e.offsetWidth>0){fit(e,0);if(S.seen.has(e))ro.observe(e);}};
+    const ro=new ResizeObserver((L)=>{for(const x of L)S.due.add(x.target);if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;const D=[...S.due];S.due.clear();for(const e of D){const o=S.seen.get(e);if(!o||!e.isConnected||Math.abs(e.offsetHeight-o.h)<=1)continue;fit(e,(flowOf(e)&&S.hand>o.t&&o.z>1)?o.z:0);}});});
+    const run=()=>{const B=boxes();for(const [e,o] of [...S.seen])if(!e.isConnected||!B.includes(e)||o.k!==(e.getAttribute('data-pgk')||'')){off(e);S.seen.delete(e);ro.unobserve(e);}   /* the page a list stood on goes back to its own size (Discover, after Back), and the next list on it (data-pgk) is fitted anew */
+      for(const e of B)if(!S.seen.has(e)&&e.offsetWidth>0){fit(e,0);if(S.seen.has(e))ro.observe(e);}};
     sweep.current=run;run();
     const mo=new MutationObserver((M)=>{for(const m of M)for(const n of m.addedNodes)if(n.nodeType===1){run();return;}});mo.observe(root,{childList:true,subtree:true});
-    return()=>{mo.disconnect();ro.disconnect();cancelAnimationFrame(S.raf);for(const e of S.seen.keys())off(e);S.seen.clear();sweep.current=null;};},[vw,vh,safeT,safeB]);
+    return()=>{mo.disconnect();ro.disconnect();cancelAnimationFrame(S.raf);for(const e of S.seen.keys())off(e);S.seen.clear();sweep.current=null;for(const k of ['pointerdown','keydown'])window.removeEventListener(k,hand,true);};},[vw,vh,safeT,safeB]);
   useLayoutEffect(()=>{if(sweep.current)sweep.current();});   /* and with every change of the app itself, before it is painted */
   return(<style data-ct="pad-pages-rule">{PAD_PG_CSS}</style>);
 }
@@ -25113,7 +25117,7 @@ function AppMain(){
       </div>);})()}
 
       {/* ── Learn controls ── */}
-      {mode==='learn'&&(<div data-pg={(padUp&&openIdx===null&&learnGroup!==null&&!trPage)?'flow':undefined} style={{marginTop:(!wide&&trPage)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?(padUp?vp.w /* LY37: as wide as every board, so the card and the rows are too */:_npW(boardPx)):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:(padUp&&learnGroup===null)?vp.w-24/* LY38: Discover's page is as wide as the screen; its parts are drawn larger in it */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
+      {mode==='learn'&&(<div data-pg={(padUp&&openIdx===null&&learnGroup!==null&&!trPage)?'flow':undefined} data-pgk={padUp&&learnGroup?learnGroup:undefined} style={{marginTop:(!wide&&trPage)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation'||learnGroup==='first')?(padUp?vp.w /* LY37: as wide as every board, so the card and the rows are too */:_npW(boardPx)):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:(padUp&&learnGroup===null)?vp.w-24/* LY38: Discover's page is as wide as the screen; its parts are drawn larger in it */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
         {openIdx!==null?(
           (()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;
             const nav=(on)=>({...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),opacity:on?1:.35,cursor:on?'pointer':'default'});

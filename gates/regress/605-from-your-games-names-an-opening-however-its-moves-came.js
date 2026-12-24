@@ -29,7 +29,12 @@
 // SWITCHES: CT_G605_PARTS=node,screen (both by default; the node half always runs); CT_G605_GEOS=kunal761,se; CT_SHOTS=<dir> writes pictures.
 // KNOW ITS LIMIT: Kunal's own games are not here, nor any figure over them (the repository is public): `node gates/trouble-spots.js <his games>.pgn --openings` prints the list for whoever holds
 // the file. The times are this machine's.
-// NO CONTROL HAS RUN YET ON THE SCREEN HALF, AND THE SCREEN HALF HAS NOT RUN (24 Dec 2026).
+// NO CONTROL HAS RUN YET ON THE SCREEN HALF, AND THE SCREEN HALF HAS NOT RUN (24 Dec 2026). The page was looked at once at both sizes: the list, the weak spot and a card as written here.
+// CONTROL-RECORD: 60581b5a 2026-12-24 total=9 red=4 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-by-the-exact-order-of-the-moves.diff, THE LIST AS IT WAS - red: TC-DR17c, d and both of e; with the one name 9 of 9 in the same run
+// CONTROL-RECORD: 60581b5a 2026-12-24 total=9 red=3 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-the-box-counts-what-came-through.diff, the box counts every game that came through its position, as it was - red: TC-DR17d and both of e
+// CONTROL-RECORD: 60581b5a 2026-12-24 total=9 red=3 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-both-colours-on-one-row.diff, one row for both colours, as it was - red: TC-DR17c, d and one of e
+// CONTROL-RECORD: 60581b5a 2026-12-24 total=9 red=4 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-the-furthest-lesson-of-either-side.diff, his side does not come first - red: TC-DR17b, c, d and one of e
+// CONTROL-RECORD: 60581b5a 2026-12-24 total=9 red=3 scope=env:CT_G605_PARTS=node how=#557 DR17 (batch 18, B11), gates/pairs/breaks/605-a-pawn-that-is-taken-is-forgotten.diff, a set-up after a c- or e-pawn that is gone - red: TC-DR17b, c and d
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/lesson');
 const ROOT=path.join(__dirname,'..','..'),PARTS=(process.env.CT_G605_PARTS||'node,screen').split(',').map(s=>s.trim()),GEOS=(process.env.CT_G605_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);
 const C=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(ROOT,'lessons.js'),'utf8'),c);return c.window.CTLESSONS;})(),O=C.OPENINGS,lesson=(n)=>O.find(o=>o.name===n)||null;
