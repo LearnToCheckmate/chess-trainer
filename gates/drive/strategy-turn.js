@@ -179,8 +179,12 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g'+O.gate+'-'+G
   const count=()=>b.page.evaluate(()=>{for(const e of document.querySelectorAll('button,[aria-label]')){const m=/^Idea (\d+) of 18, /.exec(e.getAttribute('aria-label')||'');if(m)return +m[1];}return null;});
   /* a row of the idea list by its number, scrolled to the middle of its list first, as a finger does on a short screen */
   const row=async(n)=>{await b.page.evaluate((n)=>{const e=[...document.querySelectorAll('[role=dialog] button')].find(x=>(x.getAttribute('aria-label')||(x.textContent||'')).trim().startsWith(n+'. '));if(e)e.scrollIntoView({block:'center'});},n);await wait(150);return spot('^'+n+'\\. ');};
+  /* the list of ideas opens with his own idea in the middle, so from about the eighth on its title and its x are scrolled out above: a finger scrolls up to them, or taps beside the list */
+  const closeList=async()=>{await b.page.evaluate(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getAttribute('aria-label')==='Choose an idea');if(d)d.scrollTop=0;});await wait(150);await tap('^Close$',400);};
   const goIdea=async(n)=>{if((await count())===n)return;await tap('^Idea \\d+ of 18, ',500);await row(n);await tap('^'+n+'\\. ',600);};
-  const lesson=(n)=>rd({says:'^(\u{1F440} .*)?'+esc(STR[n-1].text.slice(0,24)),dialog:true});
+  const lesson=(n)=>rd({says:'^(\u{1F440} .*)?'+esc(STR[n-1].text.slice(0,24)),task:'^\u{1F440} '+esc(STR[n-1].look)+'$',dialog:true});
+  /* a reading while he plays, that knows the card under the bubble by its first line: the goal, or the goal with its tick */
+  const rt=(T,a)=>rd(Object.assign({task:'^(\u{1F3AF}|\u2713) '+esc(T.goal)+'$'},a||{}));
   /* his move on the screen: the piece, then the square; ms until the board shows the position after the moves `after` (with the reply, where one comes) */
   const play=async(T,u,after)=>{await b.tapSq(u.slice(0,2));const c=await b.sqCenter(u.slice(2,4));const want=E.toFEN(E.turnAt(T,after));const t=Date.now();await b.page.mouse.click(c.x,c.y);
     for(;;){const ms=Date.now()-t;if(fits(await pics(),want)==='')return Date.now()-t;if(ms>3000)return null;await wait(40);}};
@@ -199,26 +203,26 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g'+O.gate+'-'+G
       r.m0=await lesson(n);await b.page.evaluate(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getAttribute('aria-label')==='The lesson');const sc=d&&[d,...d.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY));if(sc)sc.scrollTop=sc.scrollHeight;});await wait(120);   /* on a short phone the lesson scrolls in its bubble and the tap ends its words: read it at their end */
       r.pill=await b.page.evaluate(PILL,'Your turn');r.p0=await pics();await shot(b,G.k+'-'+n+'-1-reading');
       /* the turn starts: by the x on one idea, by Your turn on the next */
-      r.byX=i%2===0;await openTurn(n,r.byX);r.m1=await rd({says:'^Your turn: ',dialog:true});r.p1=await pics();r.fs1=await b.page.evaluate(MINFS,'\u{1F3AF} '+T.goal);r.tail1=await sqOf(b,G.side?'a6':'d8');await shot(b,G.k+'-'+n+'-2-your-turn');
-      await shut(r.m1);r.goal=await b.page.evaluate(LINE,'\u{1F3AF} '+T.goal);r.more=await more();r.m1x=(await rd({says:'^Your turn: ',dialog:true})).bub;await shot(b,G.k+'-'+n+'-2-the-card-under-it');
+      r.byX=i%2===0;await openTurn(n,r.byX);r.m1=await rt(T,{says:'^Your turn: ',dialog:true});r.p1=await pics();r.fs1=await b.page.evaluate(MINFS,'\u{1F3AF} '+T.goal);r.tail1=await sqOf(b,G.side?'a6':'d8');await shot(b,G.k+'-'+n+'-2-your-turn');
+      await shut(r.m1);r.goal=await b.page.evaluate(LINE,'\u{1F3AF} '+T.goal);r.more=await more();r.m1x=(await rt(T,{says:'^Your turn: ',dialog:true})).bub;await shot(b,G.k+'-'+n+'-2-the-card-under-it');
       if(i===1){   /* Hint, twice; then Show me */
-        await tap('^Hint$',450);r.h1=await rd({says:'^\u{1F4A1}',dialog:true});await tap('^Hint$',450);r.h2=await rd({says:'^\u{1F4A1}',dialog:true});
-        await tap('^Show me$',450);r.s1=await rd({says:'^The move is ',dialog:true});r.sp=await pics();r.su=E.turnShow(T,tb(T),[]);r.sat=await sqOf(b,r.su.slice(2,4));await shot(b,G.k+'-'+n+'-3-show-me');
-        const g=await toGoal(T,[]);r.shownEnd=await rd({says:'Goal reached',dialog:true});r.shownGo=g;r.shownStore=await store();await tap('^Idea \\d+ of 18, ',500);r.shownRow=await row(n);await tap('^Close$',400);
-        await shut(r.shownEnd);await tap('^Show the whole lesson$',500);await openTurn(n,true);r.m1b=await rd({says:'^Your turn: ',dialog:true});}
+        await tap('^Hint$',450);r.h1=await rt(T,{says:'^\u{1F4A1}',dialog:true});await tap('^Hint$',450);r.h2=await rt(T,{says:'^\u{1F4A1}',dialog:true});
+        await tap('^Show me$',450);r.s1=await rt(T,{says:'^The move is ',dialog:true});r.sp=await pics();r.su=E.turnShow(T,tb(T),[]);r.sat=await sqOf(b,r.su.slice(2,4));await shot(b,G.k+'-'+n+'-3-show-me');
+        const g=await toGoal(T,[]);r.shownEnd=await rt(T,{says:'Goal reached',dialog:true});r.shownGo=g;r.shownStore=await store();await tap('^Idea \\d+ of 18, ',500);r.shownRow=await row(n);await closeList();
+        await shut(r.shownEnd);await tap('^Show the whole lesson$',500);await openTurn(n,true);r.m1b=await rt(T,{says:'^Your turn: ',dialog:true});}
       /* the slip found in node */
       const s=slipOf(T);r.s=s;if(s){let mv=[];for(let k=0;k<s.mv.length;k+=2){const ms=await play(T,s.mv[k],s.mv.slice(0,k+2));if(ms==null)throw new Error('idea '+n+': the board never showed '+s.mv.slice(0,k+2).join(' '));mv=s.mv.slice(0,k+2);await wait(460);}
-        r.pb=await pics();await b.tapSq(s.u.slice(0,2));r.sel=await pics();await b.tapSq(s.u.slice(2,4));await wait(400);r.ms=await rd({says:esc(s.head.slice(0,10)),dialog:true});r.pa=await pics();r.sat2=await sqOf(b,s.u.slice(2,4));await shot(b,G.k+'-'+n+'-4-a-slip');}
+        r.pb=await pics();await b.tapSq(s.u.slice(0,2));r.sel=await pics();await b.tapSq(s.u.slice(2,4));await wait(400);r.ms=await rt(T,{says:esc(s.head.slice(0,10)),dialog:true});r.pa=await pics();r.sat2=await sqOf(b,s.u.slice(2,4));await shot(b,G.k+'-'+n+'-4-a-slip');}
       /* leaving and coming back, on the longest turn */
       let mv=s?s.mv.slice():[];
       if(n===KEEP){const K=r.keep={};for(let k=0;k<2;k++){const u=E.turnShow(T,tb(T),mv),j=judgeAll(T,mv).acc.find(x=>x.u===u);if(!j||j.done)break;const after=[...mv,j.u,...(j.reply?[j.reply]:[])];if((await play(T,j.u,after))==null)throw new Error('idea '+n+': the board never showed '+after.join(' '));mv=after;await wait(460);}
-        K.mv=mv.slice();K.p=await pics();K.st=await store();await tap('^Back$',800);await D.states['tactics'](b);await b.settle(800);K.at=await count();K.p2=await pics();K.m=await rd({});K.intro=(await rd({says:'^Your turn: ',dialog:true})).bub;
+        K.mv=mv.slice();K.p=await pics();K.st=await store();await tap('^Back$',800);await D.states['tactics'](b);await b.settle(800);K.at=await count();K.p2=await pics();K.m=await rd({});K.intro=(await rt(T,{says:'^Your turn: ',dialog:true})).bub;
         await tap(n<18?'^Next idea$':'^Previous idea$',500);await tap(n<18?'^Previous idea$':'^Next idea$',500);K.p3=await pics();K.m3=await rd({});
-        await tap('^Show the whole lesson$',500);K.les=await lesson(n);K.p4=await pics();if(K.les.bub&&K.les.bub.close){const c=K.les.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(500);}K.p5=await pics();K.intro2=(await rd({says:'^Your turn: ',dialog:true})).bub;}
+        await tap('^Show the whole lesson$',500);K.les=await lesson(n);K.p4=await pics();if(K.les.bub&&K.les.bub.close){const c=K.les.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(500);}K.p5=await pics();K.intro2=(await rt(T,{says:'^Your turn: ',dialog:true})).bub;}
       /* to the goal */
-      const g=await toGoal(T,mv);r.go=g;r.end=await rd({says:'Goal reached',dialog:true});r.pe=await pics();r.fs2=await b.page.evaluate(MINFS,'\u2713 '+T.goal);r.st=await store();r.tail2=await sqOf(b,G.side?'a6':'d8');await shot(b,G.k+'-'+n+'-5-the-goal');
+      const g=await toGoal(T,mv);r.go=g;r.end=await rt(T,{says:'Goal reached',dialog:true});r.pe=await pics();r.fs2=await b.page.evaluate(MINFS,'\u2713 '+T.goal);r.st=await store();r.tail2=await sqOf(b,G.side?'a6':'d8');await shot(b,G.k+'-'+n+'-5-the-goal');
       await shut(r.end);r.done=await b.page.evaluate(LINE,'\u2713 '+T.goal);r.more2=await more();
-      await tap('^Idea \\d+ of 18, ',500);r.row=await row(n);await tap('^Close$',400);
+      await tap('^Idea \\d+ of 18, ',500);r.row=await row(n);await closeList();
       if(i===0){   /* the same turn finished again: nothing more is counted */
         await tap('^Show the whole lesson$',500);await openTurn(n,true);const g2=await toGoal(T,[]);r.again=g2;r.st2=await store();}
     }
