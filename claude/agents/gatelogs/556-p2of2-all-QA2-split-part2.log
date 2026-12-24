@@ -1664,9 +1664,9 @@ PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls throug
      text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
      NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
      bundle on the page: #556 - 2026-12-16 16:17 ET
-PASS kunal761: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jsmiller1112 3 mine","kunal2023 5 mine"]]
+PASS kunal761: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jfiddler1112 3 mine","kunal2023 5 mine"]]
 PASS kunal761: TC-R570a AUD-R11 no control labelled Remove is on screen with the sheet closed (found: none)  [[]]
-PASS kunal761: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jsmiller1112 as not your account"],["Mark kunal2023 as not your account"]]]
+PASS kunal761: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jfiddler1112 as not your account"],["Mark kunal2023 as not your account"]]]
 PASS kunal761: TC-R570b the chips keep their size: 30 tall, each mine toggle 44x20, as on the tree before  [[{"h":30,"tog":[44.015625,20]},{"h":30,"tog":[44.015625,20]}]]
 PASS kunal761: TC-R570c one button labelled Manage accounts is on the Review list (1)  [{"gears":1}]
 PASS kunal761: TC-R570c it is icon only: no text, an svg  [{"text":"","svg":true}]
@@ -1675,24 +1675,24 @@ PASS kunal761: TC-R570c no other control's box lies inside its target  [[]]
 PASS kunal761: TC-R570c DENOMINATOR hooked elements follow the gear on the page (137)  [{"below":137}]
 PASS kunal761: TC-R570c it costs the page no height: nothing after it moves when it is hidden (most 0.0)  [{"moved":0,"which":null}]
 PASS kunal761: TC-R570d the gear opens a dialog named Accounts  [{"dlg":true}]
-PASS kunal761: TC-R570d it lists both accounts, one Remove each (2)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
-PASS kunal761: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS kunal761: TC-R570d it lists both accounts, one Remove each (2)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS kunal761: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
 PASS kunal761: TC-R570d each Remove is at least 44 tall and 44 wide  [[[94.90625,44],[94.90625,44]]]
 PASS kunal761: TC-R570d the sheet has a Done at least 44 tall  [[{"x":15,"y":697,"w":345,"h":48}]]
-PASS kunal761: TC-R570e Remove asks first: "Remove jsmiller1112 and its 3 games?"  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
-PASS kunal761: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS kunal761: TC-R570e Remove asks first: "Remove jfiddler1112 and its 3 games?"  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS kunal761: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
 PASS kunal761: TC-R570e it offers Keep and Remove, each at least 44 tall  [[{"t":"Keep","r":{"x":28,"y":632,"w":156.5,"h":44}},{"t":"Remove","r":{"x":192.5,"y":632,"w":154.5,"h":44}}]]
-PASS kunal761: TC-R570e asking has deleted nothing  [{"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS kunal761: TC-R570f Keep deletes nothing: the question closes and jsmiller1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS kunal761: TC-R570g Remove deletes: jsmiller1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
+PASS kunal761: TC-R570e asking has deleted nothing  [{"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS kunal761: TC-R570f Keep deletes nothing: the question closes and jfiddler1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS kunal761: TC-R570g Remove deletes: jfiddler1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
 PASS kunal761: TC-R570g and it is gone from the sheet and from the chips  [{"rows":["Remove kunal2023"],"chips":["kunal2023 5 mine"]}]
 PASS kunal761: TC-R570g and kunal2023 is untouched, with its 5 games  [{"accts":["cc:kunal2023"],"held":5}]
 PASS kunal761: TC-R570h Done closes the sheet, over the one chip left  [{"dlg":false,"chips":["kunal2023 5 mine"]}]
 PASS kunal761: TC-R570h Escape closes it too  [{"esc":true}]
 PASS kunal761: zero app errors  [[]]
-PASS se: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jsmiller1112 3 mine","kunal2023 5 mine"]]
+PASS se: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jfiddler1112 3 mine","kunal2023 5 mine"]]
 PASS se: TC-R570a AUD-R11 no control labelled Remove is on screen with the sheet closed (found: none)  [[]]
-PASS se: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jsmiller1112 as not your account"],["Mark kunal2023 as not your account"]]]
+PASS se: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jfiddler1112 as not your account"],["Mark kunal2023 as not your account"]]]
 PASS se: TC-R570b the chips keep their size: 30 tall, each mine toggle 44x20, as on the tree before  [[{"h":30,"tog":[44.015625,20]},{"h":30,"tog":[44.015625,20]}]]
 PASS se: TC-R570c one button labelled Manage accounts is on the Review list (1)  [{"gears":1}]
 PASS se: TC-R570c it is icon only: no text, an svg  [{"text":"","svg":true}]
@@ -1701,24 +1701,24 @@ PASS se: TC-R570c no other control's box lies inside its target  [[]]
 PASS se: TC-R570c DENOMINATOR hooked elements follow the gear on the page (137)  [{"below":137}]
 PASS se: TC-R570c it costs the page no height: nothing after it moves when it is hidden (most 0.0)  [{"moved":0,"which":null}]
 PASS se: TC-R570d the gear opens a dialog named Accounts  [{"dlg":true}]
-PASS se: TC-R570d it lists both accounts, one Remove each (2)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
-PASS se: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS se: TC-R570d it lists both accounts, one Remove each (2)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS se: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
 PASS se: TC-R570d each Remove is at least 44 tall and 44 wide  [[[94.90625,44],[94.90625,44]]]
 PASS se: TC-R570d the sheet has a Done at least 44 tall  [[{"x":15,"y":504,"w":290,"h":48}]]
-PASS se: TC-R570e Remove asks first: "Remove jsmiller1112 and its 3 games?"  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
-PASS se: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS se: TC-R570e Remove asks first: "Remove jfiddler1112 and its 3 games?"  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS se: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
 PASS se: TC-R570e it offers Keep and Remove, each at least 44 tall  [[{"t":"Keep","r":{"x":28,"y":439,"w":129,"h":44}},{"t":"Remove","r":{"x":165,"y":439,"w":127,"h":44}}]]
-PASS se: TC-R570e asking has deleted nothing  [{"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS se: TC-R570f Keep deletes nothing: the question closes and jsmiller1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS se: TC-R570g Remove deletes: jsmiller1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
+PASS se: TC-R570e asking has deleted nothing  [{"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS se: TC-R570f Keep deletes nothing: the question closes and jfiddler1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS se: TC-R570g Remove deletes: jfiddler1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
 PASS se: TC-R570g and it is gone from the sheet and from the chips  [{"rows":["Remove kunal2023"],"chips":["kunal2023 5 mine"]}]
 PASS se: TC-R570g and kunal2023 is untouched, with its 5 games  [{"accts":["cc:kunal2023"],"held":5}]
 PASS se: TC-R570h Done closes the sheet, over the one chip left  [{"dlg":false,"chips":["kunal2023 5 mine"]}]
 PASS se: TC-R570h Escape closes it too  [{"esc":true}]
 PASS se: zero app errors  [[]]
-PASS 390: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jsmiller1112 3 mine","kunal2023 5 mine"]]
+PASS 390: TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles (2)  [["jfiddler1112 3 mine","kunal2023 5 mine"]]
 PASS 390: TC-R570a AUD-R11 no control labelled Remove is on screen with the sheet closed (found: none)  [[]]
-PASS 390: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jsmiller1112 as not your account"],["Mark kunal2023 as not your account"]]]
+PASS 390: TC-R570a and nothing in a chip is a button but its mine toggle  [[["Mark jfiddler1112 as not your account"],["Mark kunal2023 as not your account"]]]
 PASS 390: TC-R570b the chips keep their size: 30 tall, each mine toggle 44x20, as on the tree before  [[{"h":30,"tog":[44.015625,20]},{"h":30,"tog":[44.015625,20]}]]
 PASS 390: TC-R570c one button labelled Manage accounts is on the Review list (1)  [{"gears":1}]
 PASS 390: TC-R570c it is icon only: no text, an svg  [{"text":"","svg":true}]
@@ -1727,16 +1727,16 @@ PASS 390: TC-R570c no other control's box lies inside its target  [[]]
 PASS 390: TC-R570c DENOMINATOR hooked elements follow the gear on the page (137)  [{"below":137}]
 PASS 390: TC-R570c it costs the page no height: nothing after it moves when it is hidden (most 0.0)  [{"moved":0,"which":null}]
 PASS 390: TC-R570d the gear opens a dialog named Accounts  [{"dlg":true}]
-PASS 390: TC-R570d it lists both accounts, one Remove each (2)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
-PASS 390: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jsmiller1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS 390: TC-R570d it lists both accounts, one Remove each (2)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
+PASS 390: TC-R570d each row says its game count as the store holds it (3 and 5)  [["jfiddler1112 Chess.com · 3 games Remove","kunal2023 Chess.com · 5 games Remove"]]
 PASS 390: TC-R570d each Remove is at least 44 tall and 44 wide  [[[94.90625,44],[94.90625,44]]]
 PASS 390: TC-R570d the sheet has a Done at least 44 tall  [[{"x":15,"y":780,"w":360,"h":48}]]
-PASS 390: TC-R570e Remove asks first: "Remove jsmiller1112 and its 3 games?"  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
-PASS 390: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jsmiller1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS 390: TC-R570e Remove asks first: "Remove jfiddler1112 and its 3 games?"  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
+PASS 390: TC-R570e and says it is removed on his other devices too  [{"ask":"Remove jfiddler1112 and its 3 games? It is removed on your other devices too. Keep Remove"}]
 PASS 390: TC-R570e it offers Keep and Remove, each at least 44 tall  [[{"t":"Keep","r":{"x":28,"y":715,"w":164,"h":44}},{"t":"Remove","r":{"x":200,"y":715,"w":162,"h":44}}]]
-PASS 390: TC-R570e asking has deleted nothing  [{"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS 390: TC-R570f Keep deletes nothing: the question closes and jsmiller1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jsmiller1112","cc:kunal2023"],"held":3}]
-PASS 390: TC-R570g Remove deletes: jsmiller1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
+PASS 390: TC-R570e asking has deleted nothing  [{"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS 390: TC-R570f Keep deletes nothing: the question closes and jfiddler1112 is still listed with its 3 games  [{"ask":null,"accts":["cc:jfiddler1112","cc:kunal2023"],"held":3}]
+PASS 390: TC-R570g Remove deletes: jfiddler1112 is off ct_accts and its games are out of the store  [{"accts":["cc:kunal2023"],"held":0}]
 PASS 390: TC-R570g and it is gone from the sheet and from the chips  [{"rows":["Remove kunal2023"],"chips":["kunal2023 5 mine"]}]
 PASS 390: TC-R570g and kunal2023 is untouched, with its 5 games  [{"accts":["cc:kunal2023"],"held":5}]
 PASS 390: TC-R570h Done closes the sheet, over the one chip left  [{"dlg":false,"chips":["kunal2023 5 mine"]}]
@@ -1841,28 +1841,28 @@ PASS TC-R566a kunal761: the long name is whole in the top bar at every ply (show
 PASS TC-R566c kunal761 top: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1487 on the pieces line 329-366; 1487 on the pieces line 329-366 after 89; 1487 on the pieces line 329-366 after 163)
 PASS TC-R566c kunal761 bottom: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1523 on the pieces line 329-366; 1523 on the pieces line 329-366 after 89; 1523 on the pieces line 329-366 after 153)
 PASS TC-R566d kunal761: the bars keep their heights (46/46) and the board its place (375 wide at 225.5) - read 46/46 375@225.5, 46/46 375@225.5, 46/46 375@225.5
-PASS TC-R566e kunal761: a name that fits stays whole at its full step (Jsmiller1112 98/98@14, Jsmiller1112 98/98@14, Jsmiller1112 98/98@14)
+PASS TC-R566e kunal761: a name that fits stays whole at its full step (Jfiddler1112 98/98@14, Jfiddler1112 98/98@14, Jfiddler1112 98/98@14)
 PASS TC-R566f kunal761: zero app errors  [[]]
 PASS TC-R566 kunal730: the top bar carries the pasted long name at plies 0, 16 and 31 (3 read)
 PASS TC-R566b kunal730: the name is cut only at its smallest step, 14px with an ellipsis (shown/needed@px: 253/309@14, 253/309@14, 253/309@14)
 PASS TC-R566c kunal730 top: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1487 on the pieces line 277-314; 1487 on the pieces line 277-314 after 95; 1487 on the pieces line 277-314 after 169)
 PASS TC-R566c kunal730 bottom: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1523 on the pieces line 329-366; 1523 on the pieces line 329-366 after 89; 1523 on the pieces line 329-366 after 153)
 PASS TC-R566d kunal730: the bars keep their heights (46/46) and the board its place (375 wide at 72) - read 46/46 375@72, 46/46 375@72, 46/46 375@72
-PASS TC-R566e kunal730: a name that fits stays whole at its full step (Jsmiller1112 98/98@14, Jsmiller1112 98/98@14, Jsmiller1112 98/98@14)
+PASS TC-R566e kunal730: a name that fits stays whole at its full step (Jfiddler1112 98/98@14, Jfiddler1112 98/98@14, Jfiddler1112 98/98@14)
 PASS TC-R566f kunal730: zero app errors  [[]]
 PASS TC-R566 se: the top bar carries the pasted long name at plies 0, 16 and 31 (3 read)
 PASS TC-R566b se: the name is cut only at its smallest step, 14px with an ellipsis (shown/needed@px: 198/309@14, 198/309@14, 198/309@14)
 PASS TC-R566c se top: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1487 on the pieces line 222-259; 1487 on the pieces line 222-259 after 95; 1487 on the pieces line 222-259 after 169)
 PASS TC-R566c se bottom: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1523 on the pieces line 274-311; 1523 on the pieces line 274-311 after 89; 1523 on the pieces line 274-311 after 153)
 PASS TC-R566d se: the bars keep their heights (32/32) and the board its place (320 wide at 58) - read 32/32 320@58, 32/32 320@58, 32/32 320@58
-PASS TC-R566e se: a name that fits stays whole at its full step (Jsmiller1112 98/98@14, Jsmiller1112 98/98@14, Jsmiller1112 98/98@14)
+PASS TC-R566e se: a name that fits stays whole at its full step (Jfiddler1112 98/98@14, Jfiddler1112 98/98@14, Jfiddler1112 98/98@14)
 PASS TC-R566f se: zero app errors  [[]]
 PASS TC-R566 short375: the top bar carries the pasted long name at plies 0, 16 and 31 (3 read)
 PASS TC-R566b short375: the name is cut only at its smallest step, 14px with an ellipsis (shown/needed@px: 219/309@14, 219/309@14, 219/309@14)
 PASS TC-R566c short375 top: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1487 on the pieces line 260-297; 1487 on the pieces line 260-297 after 112; 1487 on the pieces line 260-297 after 186)
 PASS TC-R566c short375 bottom: the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces (1523 on the pieces line 312-349; 1523 on the pieces line 312-349 after 106; 1523 on the pieces line 312-349 after 170)
 PASS TC-R566d short375: the bars keep their heights (32/32) and the board its place (341 wide at 58) - read 32/32 341@58, 32/32 341@58, 32/32 341@58
-PASS TC-R566e short375: a name that fits stays whole at its full step (Jsmiller1112 98/98@14, Jsmiller1112 98/98@14, Jsmiller1112 98/98@14)
+PASS TC-R566e short375: a name that fits stays whole at its full step (Jfiddler1112 98/98@14, Jfiddler1112 98/98@14, Jfiddler1112 98/98@14)
 PASS TC-R566f short375: zero app errors  [[]]
      inputs observed (5 repository files read through fs or require): app.js gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/315-review-long-name-uses-the-bar.js
 COVERAGE 315-review-long-name-uses-the-bar geos=kunal761,kunal730,se,short375 configs=store=ct_acctgames+ct_accts
@@ -5976,7 +5976,7 @@ PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls throug
         {"ct":null,"t":"Game review ☰ PROGRESS 0 reviewed · 0 so","scrollers":1,"tall":true,"restBottom":784,"afterBottom":568,"reached":true}
         {"ct":null,"t":"PROGRESS 0 reviewed · 0 solved › ? ⚡ Ana","scrollers":1,"tall":true,"restBottom":714,"afterBottom":560,"reached":true}
         {"ct":"games-section","t":"Your games · latest first 3 loaded !! Op","scrollers":1,"tall":false,"restBottom":714,"afterBottom":560,"reached":true}
-        {"ct":"glist-box","t":"!! Opp0 vs jsmiller1112 Dec 19 WON Blitz","scrollers":1,"tall":false,"restBottom":714,"afterBottom":560,"reached":true}
+        {"ct":"glist-box","t":"!! Opp0 vs jfiddler1112 Dec 19 WON Blitz","scrollers":1,"tall":false,"restBottom":714,"afterBottom":560,"reached":true}
 PASS se: THE DENOMINATOR OF THE HEADLINE ASSERTION, asserted rather than noted - this geometry contributed 10 box(es) below the fold (some), and it is DECLARED to contribute some. At kunal730 that number was ZERO until the three row game card (batch 13), when the headline PASS below was an EMPTY-SET pass there; a geometry going back to none is the vacuity this line exists to say [jobs/gate40-headline-assertion-has-a-zero-denominator-at-kunals-geometry-2026-09-28].  [{"below":10,"moved":8,"stranded":0}]
 PASS se: over 10 input(s) - and that count is the assertion above, not decoration - every box below the fold on the Review entry screen can be SCROLLED onto the screen by a finger - measured by actually scrolling its user-scrollable ancestors and re-reading the rect, not by finding one and assuming. "Below the fold" is not "unreachable", and that is the measurement the test lane got wrong twice in one night.  [[]]
 PASS se: TC-R40-HELP-REST the paste row's "?" (the how-to) is ON SCREEN AT REST, at least 44px ({"top":116,"bottom":160,"h":44,"fold":512})  [{"top":116,"bottom":160,"h":44,"fold":512}]
@@ -5991,7 +5991,7 @@ PASS se: no app error beyond the allowed engine trap  [[]]
         {"ct":null,"t":"Game review ☰ YOUR PROGRESS 0 reviewed ·","scrollers":1,"tall":true,"restBottom":856,"afterBottom":730,"reached":true}
         {"ct":null,"t":"YOUR PROGRESS 0 reviewed · 0 solved › ? ","scrollers":1,"tall":false,"restBottom":786,"afterBottom":722,"reached":true}
         {"ct":"games-section","t":"Your games · latest first 3 loaded !! Op","scrollers":1,"tall":false,"restBottom":786,"afterBottom":722,"reached":true}
-        {"ct":"glist-box","t":"!! Opp0 vs jsmiller1112 WON Blitz Dec 19","scrollers":1,"tall":false,"restBottom":786,"afterBottom":722,"reached":true}
+        {"ct":"glist-box","t":"!! Opp0 vs jfiddler1112 WON Blitz Dec 19","scrollers":1,"tall":false,"restBottom":786,"afterBottom":722,"reached":true}
 PASS kunal730: THE DENOMINATOR OF THE HEADLINE ASSERTION, asserted rather than noted - this geometry contributed 8 box(es) below the fold (some), and it is DECLARED to contribute some. At kunal730 that number was ZERO until the three row game card (batch 13), when the headline PASS below was an EMPTY-SET pass there; a geometry going back to none is the vacuity this line exists to say [jobs/gate40-headline-assertion-has-a-zero-denominator-at-kunals-geometry-2026-09-28].  [{"below":8,"moved":7,"stranded":0}]
 PASS kunal730: over 8 input(s) - and that count is the assertion above, not decoration - every box below the fold on the Review entry screen can be SCROLLED onto the screen by a finger - measured by actually scrolling its user-scrollable ancestors and re-reading the rect, not by finding one and assuming. "Below the fold" is not "unreachable", and that is the measurement the test lane got wrong twice in one night.  [[]]
 PASS kunal730: TC-R40-HELP-REST the paste row's "?" (the how-to) is ON SCREEN AT REST, at least 44px ({"top":116,"bottom":160,"h":44,"fold":674})  [{"top":116,"bottom":160,"h":44,"fold":674}]
@@ -6206,7 +6206,7 @@ PASS TC-RL-011 (375x730): nothing on the progress screen crosses either side of 
 PASS TC-RL-001: the summary arrived after 12 s (the doc measured 15-27 s on its machine). REPORTED, NOT ASSERTED: this number belongs to the container, not to the app
 PASS TC-RL-002: the percentage was sampled at least three times before the summary (9 samples) - fewer than that cannot show a direction  [[0,0,24,35,47,47,71,100,100]]
 PASS TC-RL-002: every sample is >= the one before it, so the progress percentage never goes backwards  [{"samples":[0,0,24,35,47,47,71,100,100],"backwards":[]}]
-PASS TC-RL-001: the summary carries the accuracy table  [Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's tak]
+PASS TC-RL-001: the summary carries the accuracy table  [Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's tak]
 PASS TC-RL-001: zero app errors through a whole cold analysis  [[]]
 PASS TC-RL-011 (320x568): the progress screen was actually reached, so the two measurements below are of the state the case names
 PASS TC-RL-011 (320x568): the progress screen does not overflow the viewport (over 0)  [{"bottom":568,"vh":568,"over":0,"scrollY":0,"docScroll":0}]
@@ -9303,49 +9303,49 @@ PASS 21e-NONEMPTY 440x956: with no rating shown the note still exists and is not
 PASS one side rated: the PGN imported and the summary rendered
      320x568 one-sided rating lines: ["1523 RATING [spill -11.3]"]
 PASS 21f 320x568: one side rated shows exactly one rating and it is White's 1523  [{"linesFound":1,"shown":[1523]}]
-PASS 21f 320x568: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
+PASS 21f 320x568: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
 PASS 21f 320x568: "1523 RATING" is inside its accuracy column  [{"worstChild":[38.3,80.1],"col":[27,151.5],"spill":-11.3}]
 PASS 21f 320x568: with one side rated the note still does not call it an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS 21e-SOURCE 320x568: with one side rated the note is not empty, names the PGN as the source and no sentence calls a rating an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS TC-R21g 320x568: one rating is shown and the note speaks of ONE rating ("The rating", never "ratings")  [{"lines":1,"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
      360x640 one-sided rating lines: ["1523 RATING [spill -21.2]"]
 PASS 21f 360x640: one side rated shows exactly one rating and it is White's 1523  [{"linesFound":1,"shown":[1523]}]
-PASS 21f 360x640: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
+PASS 21f 360x640: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
 PASS 21f 360x640: "1523 RATING" is inside its accuracy column  [{"worstChild":[48.2,90.2],"col":[27,171.5],"spill":-21.2}]
 PASS 21f 360x640: with one side rated the note still does not call it an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS 21e-SOURCE 360x640: with one side rated the note is not empty, names the PGN as the source and no sentence calls a rating an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS TC-R21g 360x640: one rating is shown and the note speaks of ONE rating ("The rating", never "ratings")  [{"lines":1,"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
      375x667 one-sided rating lines: ["1523 RATING [spill -24]"]
 PASS 21f 375x667: one side rated shows exactly one rating and it is White's 1523  [{"linesFound":1,"shown":[1523]}]
-PASS 21f 375x667: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
+PASS 21f 375x667: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
 PASS 21f 375x667: "1523 RATING" is inside its accuracy column  [{"worstChild":[51,94.9],"col":[27,179],"spill":-24}]
 PASS 21f 375x667: with one side rated the note still does not call it an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS 21e-SOURCE 375x667: with one side rated the note is not empty, names the PGN as the source and no sentence calls a rating an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS TC-R21g 375x667: one rating is shown and the note speaks of ONE rating ("The rating", never "ratings")  [{"lines":1,"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
      375x730 one-sided rating lines: ["1523 RATING [spill -24]"]
 PASS 21f 375x730: one side rated shows exactly one rating and it is White's 1523  [{"linesFound":1,"shown":[1523]}]
-PASS 21f 375x730: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
+PASS 21f 375x730: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
 PASS 21f 375x730: "1523 RATING" is inside its accuracy column  [{"worstChild":[51,94.9],"col":[27,179],"spill":-24}]
 PASS 21f 375x730: with one side rated the note still does not call it an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS 21e-SOURCE 375x730: with one side rated the note is not empty, names the PGN as the source and no sentence calls a rating an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS TC-R21g 375x730: one rating is shown and the note speaks of ONE rating ("The rating", never "ratings")  [{"lines":1,"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
      390x844 one-sided rating lines: ["1523 RATING [spill -26.9]"]
 PASS 21f 390x844: one side rated shows exactly one rating and it is White's 1523  [{"linesFound":1,"shown":[1523]}]
-PASS 21f 390x844: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
+PASS 21f 390x844: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
 PASS 21f 390x844: "1523 RATING" is inside its accuracy column  [{"worstChild":[53.9,99.5],"col":[27,186.5],"spill":-26.9}]
 PASS 21f 390x844: with one side rated the note still does not call it an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS 21e-SOURCE 390x844: with one side rated the note is not empty, names the PGN as the source and no sentence calls a rating an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS TC-R21g 390x844: one rating is shown and the note speaks of ONE rating ("The rating", never "ratings")  [{"lines":1,"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
      414x896 one-sided rating lines: ["1523 RATING [spill -31.5]"]
 PASS 21f 414x896: one side rated shows exactly one rating and it is White's 1523  [{"linesFound":1,"shown":[1523]}]
-PASS 21f 414x896: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
+PASS 21f 414x896: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
 PASS 21f 414x896: "1523 RATING" is inside its accuracy column  [{"worstChild":[58.5,106.9],"col":[27,198.5],"spill":-31.5}]
 PASS 21f 414x896: with one side rated the note still does not call it an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS 21e-SOURCE 414x896: with one side rated the note is not empty, names the PGN as the source and no sentence calls a rating an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS TC-R21g 414x896: one rating is shown and the note speaks of ONE rating ("The rating", never "ratings")  [{"lines":1,"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
      440x956 one-sided rating lines: ["1523 RATING [spill -36.5]"]
 PASS 21f 440x956: one side rated shows exactly one rating and it is White's 1523  [{"linesFound":1,"shown":[1523]}]
-PASS 21f 440x956: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
+PASS 21f 440x956: the unrated side shows no rating and nothing invented one  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nx"}]
 PASS 21f 440x956: "1523 RATING" is inside its accuracy column  [{"worstChild":[63.5,114.9],"col":[27,211.5],"spill":-36.5}]
 PASS 21f 440x956: with one side rated the note still does not call it an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
 PASS 21e-SOURCE 440x956: with one side rated the note is not empty, names the PGN as the source and no sentence calls a rating an estimate  [{"note":"Accuracy is estimated from how much each move changed your chances of winning. The rating shown is the one recorded in the game’s PGN, which records none for the other player."}]
@@ -9355,25 +9355,25 @@ PASS TC-R56 the two-game fixture: game 1 parsed from the text up to game 2 carri
 PASS two games pasted: the PGN imported and the summary rendered
      320x568 two-game rating lines: [1523,1487]
 PASS TC-R56 320x568: with two games pasted the summary shows game 1's ratings 1523 and 1487 (the game it analysed)  [{"shown":[1523,1487]}]
-PASS TC-R56 320x568: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
+PASS TC-R56 320x568: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
      360x640 two-game rating lines: [1523,1487]
 PASS TC-R56 360x640: with two games pasted the summary shows game 1's ratings 1523 and 1487 (the game it analysed)  [{"shown":[1523,1487]}]
-PASS TC-R56 360x640: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
+PASS TC-R56 360x640: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
      375x667 two-game rating lines: [1523,1487]
 PASS TC-R56 375x667: with two games pasted the summary shows game 1's ratings 1523 and 1487 (the game it analysed)  [{"shown":[1523,1487]}]
-PASS TC-R56 375x667: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
+PASS TC-R56 375x667: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
      375x730 two-game rating lines: [1523,1487]
 PASS TC-R56 375x730: with two games pasted the summary shows game 1's ratings 1523 and 1487 (the game it analysed)  [{"shown":[1523,1487]}]
-PASS TC-R56 375x730: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
+PASS TC-R56 375x730: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
      390x844 two-game rating lines: [1523,1487]
 PASS TC-R56 390x844: with two games pasted the summary shows game 1's ratings 1523 and 1487 (the game it analysed)  [{"shown":[1523,1487]}]
-PASS TC-R56 390x844: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
+PASS TC-R56 390x844: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
      414x896 two-game rating lines: [1523,1487]
 PASS TC-R56 414x896: with two games pasted the summary shows game 1's ratings 1523 and 1487 (the game it analysed)  [{"shown":[1523,1487]}]
-PASS TC-R56 414x896: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
+PASS TC-R56 414x896: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
      440x956 two-game rating lines: [1523,1487]
 PASS TC-R56 440x956: with two games pasted the summary shows game 1's ratings 1523 and 1487 (the game it analysed)  [{"shown":[1523,1487]}]
-PASS TC-R56 440x956: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
+PASS TC-R56 440x956: game 2's ratings 2111/2099 appear nowhere on the summary  [{"text":"Game review ☰ Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's take Most trouble came in the middlegame. The toughest moment was 15...Nxd7 (a game-deciding swing). It allows ma"}]
 PASS TC-R56 fixture "an escaped quote in a value": the odd line sits between [Site] and [WhiteElo]  [{"line":"[Annotator \"Joe \\\"JJ\\\" Smith\"]"}]
      TC-R56 an escaped quote in a value: import + analysis took 9 s
 PASS TC-R56 an escaped quote in a value: the PGN imported and the summary rendered
@@ -13106,7 +13106,7 @@ PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls throug
      NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
 PASS kunal761: TC-R130 H0 with the rule OFF (ct_bril_rule 1, the switch at off) a review graded under version 1 opens NO sheet and is not touched
 PASS kunal761: TC-R130 H0b with no rule key (rule 3, the default since #550) the version-1 review opens the Grading changed sheet and is not touched before he answers ("Grading changed Brilliant moves now follow one rule. Graded again, one")  [{"shown":true,"gv":1}]
-PASS kunal761: TC-R129 H4 a review graded by an older build opens the "Grading changed" sheet on the games list before anything changes  [Grading changed Brilliant moves now follow one rule. Graded again, one of your reviewed games changes. Nothing changes until you tap Update. vs WataGwaan76 · No]
+PASS kunal761: TC-R129 H4 a review graded by an older build opens the "Grading changed" sheet on the games list before anything changes  [Grading changed Brilliant moves now follow one rule. Graded again, one of your reviewed games changes. Nothing changes until you tap Update. vs AmberTempo6 · No]
 PASS kunal761: TC-R129 H5 while the sheet is up the stored tally is UNCHANGED (gv 1, bril 1)
 PASS kunal761: TC-R129 H6 the sheet lists every Brilliant that appears, by move: + 21. g3 is now Brilliant (was Best) | + 22. b5 is now Brilliant (was Excellent) | + 29. c6 is now Brilliant (was Best)
 PASS kunal761: TC-R129 H7 the sheet fits the screen and Update is on it at 44px or more  [{"l":0,"r":375,"b":761,"vw":375,"vh":761,"cb":747,"ch":44}]
@@ -13117,7 +13117,7 @@ PASS kunal761: TC-R129 H11 zero app errors  [[]]
 PASS kunal761: TC-R130 H12 PRECONDITION the sheet is up
 PASS kunal761: TC-R130 H13 Not now keeps every stored verdict as it was (gv 1, bril 1, cards 0)
 PASS kunal761: TC-R130 H14 a review already graded under this version opens NO sheet and is not touched
-PASS se: TC-R129 H4 a review graded by an older build opens the "Grading changed" sheet on the games list before anything changes  [Grading changed Brilliant moves now follow one rule. Graded again, one of your reviewed games changes. Nothing changes until you tap Update. vs WataGwaan76 · No]
+PASS se: TC-R129 H4 a review graded by an older build opens the "Grading changed" sheet on the games list before anything changes  [Grading changed Brilliant moves now follow one rule. Graded again, one of your reviewed games changes. Nothing changes until you tap Update. vs AmberTempo6 · No]
 PASS se: TC-R129 H5 while the sheet is up the stored tally is UNCHANGED (gv 1, bril 1)
 PASS se: TC-R129 H6 the sheet lists every Brilliant that appears, by move: + 21. g3 is now Brilliant (was Best) | + 22. b5 is now Brilliant (was Excellent) | + 29. c6 is now Brilliant (was Best)
 PASS se: TC-R129 H7 the sheet fits the screen and Update is on it at 44px or more  [{"l":0,"r":320,"b":568,"vw":320,"vh":568,"cb":554,"ch":44}]

@@ -2135,7 +2135,7 @@ const _bandOf=(n)=>{const b=CLS_BANDS.find(x=>x[1]===n);return [n,b[2],b[3]];};
    as text; their text ink is lightened to 5.2-5.5:1, the badge and graph colours unchanged. */
 const GRADE_INK=(c)=>({'#5d93e8':'#93b9f3','#9aa6b2':'#b4bec8'})[c]||c;
 const GRADE_LADDER=[['Brilliant','#22d3ee','!!'],['Great','#5d93e8','!'],_bandOf('Best'),_bandOf('Excellent'),_bandOf('Good'),['Book','#9aa6b2','≡'],_bandOf('Inaccuracy'),['Miss','#f08a5d','×'],_bandOf('Mistake'),['Blunder','#ec5c4e','??']];   // #550 item (20): Forced (FORCED_CLS) is NOT a row here - chess.com leaves forced moves out of its ten totals, and so does the summary
-/* #550 item (20), jobs/reconcile-kevitsch-review-vs-chesscom: THE GRADES OF docs/grade-boundaries-design-2026-11-10, ON BY DEFAULT with
+/* #550 item (20), jobs/reconcile-flatlake-review-vs-chesscom: THE GRADES OF docs/grade-boundaries-design-2026-11-10, ON BY DEFAULT with
    their switch on the menu's New features section ('grades-2'; ct_grades2='0' turns them off). Kunal's answers: B9C-GRADE-BEST ("what
    does chess.com do? Align wiht them": Best is the engine's own move and nothing else), B9C-GRADE-GREAT "narrow" ("match to chess.com")
    and B10-SHIP-ON "on". Measured by the design over his 42 saved reviews: 1697 of 2864 moves graded as chess.com graded them, against
@@ -10110,7 +10110,7 @@ const BEST_LINES_MS=1500;
    (retired here) restored from git. */
 const REV_LINE_CARDS_ON=true;   /* #554 card 100 back on (orchestrator-B15-CARD-100-IS-NOT-BRILLIANT-2026-12-01), as his q19 C: kept as a kill switch rather than deleted, since C's cards, their arrows and their engine all read it */
 /* RV36 (batch 17, B4; jobs/review-best-three-cards-can-show-the-same-move-twice-2026-12-15): ONE CARD PER FIRST MOVE. His screenshot (12:25pm EST
-   15 Dec, his game with kvigchess after 28.a4) read Black's best 3 as 28...Re5 -3.8, 28...Re5 -3.7, 28...Re1+ -4.0 - Black has one rook, so cards 1
+   15 Dec, his game with green_fox after 28.a4) read Black's best 3 as 28...Re5 -3.8, 28...Re5 -3.7, 28...Re1+ -4.0 - Black has one rook, so cards 1
    and 2 were the same move. makeBestLines kept the newest info line per MultiPV SLOT (rows[multipv]) and never asked whether two slots held the same
    first move: when the search stops part-way through an update, a move that has just moved up to slot 2 is still sitting in slot 1 from the
    iteration before. bestLinesPick(rows) keeps, for each first move, its deepest line (the newest of equal depth), then takes the slots in the

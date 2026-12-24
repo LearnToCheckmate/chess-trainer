@@ -160,7 +160,7 @@ As a player, I see one card with the categories down the side and one value colu
   games the accuracy ordering agrees, Brilliant is equal and Book within 1 per side, accuracy MAE is at most 5.7 with the mean
   signed error within 3.0, and no move is Great where both the best and the second line are already decided (both above 90%
   or both below 10% winning chances). NOT MET at #549 and measured, not asserted by the suite (#549 item (34),
-  jobs/reconcile-kevitsch-review-vs-chesscom). (TC-R167, TC-R168)
+  jobs/reconcile-flatlake-review-vs-chesscom). (TC-R167, TC-R168)
 - The Skills panel (data-ct rev-skills, #368) is present under the accuracy table with its nine counted rows,
   and a number with moves behind it is a button that jumps into the review at that ply. (TC-R05)
 - The footer (Back to games, Start review; data-ct rev-summary-foot, #334) is pinned inside the viewport at
@@ -1312,7 +1312,7 @@ that opening it costs me no triage.
 The clauses, each one measurable:
 1. **The list holds only outstanding asks.** An ask leaves the list when it has been provided, when it is no longer
    needed, or when it is not yet due. MEASURED at #451: of the four asks the job carries, one was already provided
-   (Desk item kevitsch-chesscom-review, choice "sent", 2026-09-22T21:30:50Z) and one is not due (it is added by the
+   (Desk item flatlake-chesscom-review, choice "sent", 2026-09-22T21:30:50Z) and one is not due (it is added by the
    build that closes the last of three named drill jobs, all three still status "ready"), so the list holds two.
 2. **A card states what to capture, the exact taps, and where to put it, and nothing else.** No card explains a
    build number or justifies itself to him; the reason a card exists belongs in the tracker, not on his screen.
@@ -2497,7 +2497,7 @@ As a player reviewing my games, a sacrifice that is sound and leaves me not wors
 - The thirteen named chess.com Brilliants stay Brilliant. (TC-R194h)
 
 ### US-R128 My moves are graded the way chess.com grades them
-*Added #550, item (20), jobs/reconcile-kevitsch-review-vs-chesscom; Kunal's answers B9C-GRADE-BEST ("what does chess.com do? Align wiht them"), B9C-GRADE-GREAT "narrow" ("match to chess.com"), B10-SHIP-ON "on"; the rules of docs/grade-boundaries-design-2026-11-10.*
+*Added #550, item (20), jobs/reconcile-flatlake-review-vs-chesscom; Kunal's answers B9C-GRADE-BEST ("what does chess.com do? Align wiht them"), B9C-GRADE-GREAT "narrow" ("match to chess.com"), B10-SHIP-ON "on"; the rules of docs/grade-boundaries-design-2026-11-10.*
 As a player comparing my review with chess.com's, Best means the engine's own move, Great means the only good move, Miss means I let my opponent's mistake go, Forced means I had no choice, and the other grades follow chess.com's bands, so the two reviews tell the same story.
 - The grades are on by default, with a switch on the menu's New features section, and stored reviews are graded again. (TC-R196a, TC-R196h)
 - A move that is not the engine's is Excellent at best, and the bands are 3, 6, 10 and 25 points of winning chances. (TC-R196b)
@@ -4836,6 +4836,13 @@ As the owner, I can put the app on Google Play when I am ready, without anyone b
 - A page I can read on my phone says every step, what it costs, how long it takes and what is not finished. (TC-WB5d, TC-WB5e, TC-WB5f)
 - The page is written for what I answered on 23 Dec 2026: a company's account, the United States first, the whole name under the icon. The test with 12 people for 14 days is no step of mine; it is named once, as what a personal account would need. (TC-WB5e)
 - The app I use does not change and does not get larger. (TC-WB5c)
+
+### US-R432 Nobody I played against is named in the public repository
+*Added in batch 18 (#557, builder seat B19), jobs/names-of-other-players-leave-the-repository-2026-12-24. QA52: my answer A to question 315, 24 Dec 2026.*
+As the owner, I keep my games in a public repository and nobody I played against finds himself in it.
+- Every other player has an invented name, the same one in every file: the games the tests read, the tables, the reports and the logs of old runs. The moves, results and ratings are the real ones. (TC-QA52a, TC-QA52d)
+- A new game that comes in with another name in its header is refused, and the test that refuses it does not write the name out. (TC-QA52b, TC-QA52c, TC-QA52e, TC-QA52f, TC-QA52g)
+- The history of the repository still holds the old files, because nothing in it is rewritten. Whether the code becomes private is my other answer to the same question.
 
 ### US-R333 The app for the App Store is ready to build, with the whole app inside it
 *Added in batch 18 (#557, builder seat B16), jobs/iphone-app-shell-ready-to-build-2026-12-23. WB7: his question 217 (the website, then Google Play, then the App Store) and his words of 23 Dec 2026 - "Is there anything else we can front load for the run to build, since we have a ton of usage?"*

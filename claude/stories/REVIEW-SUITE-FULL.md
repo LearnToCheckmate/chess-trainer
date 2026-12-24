@@ -178,7 +178,7 @@ Fixture: the Opera Game PGN (33 plies, ends 17.Rd8#) and three seeded Chess.com 
 | case | story | preconditions | steps | expected (measured) |
 |---|---|---|---|---|
 | TC-RF01 | US-RF01 | Home | Review tab | textarea ≥360x120 with a placeholder, "Analyze Game" ≥44 px tall, an import picker and Fetch present, horizontal scroll 0 |
-| TC-RF04 | US-RF02 | rows seeded | Review tab, scroll to "Your games" | 3 rows, each ≥44 px tall and ≤ vw−32 wide; row 1 reads "vs mr_dhanzzxnsx"; pills exactly `gstat-est=1 gstat-esttag=1 bril-pill-est=1 gstat-rev=2 bril-pill=1 bril-downgrade=1`; the downgrade line survives |
+| TC-RF04 | US-RF02 | rows seeded | Review tab, scroll to "Your games" | 3 rows, each ≥44 px tall and ≤ vw−32 wide; row 1 reads "vs sandycoldmoss"; pills exactly `gstat-est=1 gstat-esttag=1 bril-pill-est=1 gstat-rev=2 bril-pill=1 bril-downgrade=1`; the downgrade line survives |
 | TC-RF03 | US-RF03 | Review tab | paste "1. this" → Analyze Game | an inline message naming the move, ≤12 px under the box; no analysis starts |
 | TC-RF02 | US-RF04 | Review tab | paste the Opera PGN → Analyze Game | "Analyzing your game" appears, progress never decreases, a summary card appears; time recorded |
 | TC-RF05 | US-RF06 | after TC-RF02 | read the summary | head "Morphy vs Duke Karl / Count Isouard"; opening named Philidor; coach text >20 chars; White accuracy ≥90 % and > Black's; 9 verdict rows; White 17 / Black 16 moves; Brilliant 1/0; both footer buttons ≥44 px; page scroll 0 |

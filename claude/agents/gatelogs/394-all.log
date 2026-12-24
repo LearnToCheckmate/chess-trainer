@@ -283,7 +283,7 @@ Great
 ▶ why
 23/33]
 PASS kunal: TC-R03 two account chips render  [Imported
-jsmiller1112
+jfiddler1112
 1
 ×
 kunal2023
@@ -292,10 +292,10 @@ kunal2023
 PASS kunal: TC-R03 a stored game names its opponent in the list
 PASS kunal: TC-R03 both accounts survive a reload
 PASS kunal: TC-R03 zero app errors  [[]]
-PASS TC-R04 a stored game with wr="win" reads WON (seeding ct_ccuser is what makes the verdict appear at all)  [WON vs mr_dhanzzxnsx]
-PASS TC-R04 a stored game with wr="lose" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs mr_dhanzzxnsx]
-PASS TC-R04 a stored game with wr="loss" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs mr_dhanzzxnsx]
-PASS TC-R04 a stored game with wr="agreed" reads DRAW (seeding ct_ccuser is what makes the verdict appear at all)  [DRAW vs mr_dhanzzxnsx]
+PASS TC-R04 a stored game with wr="win" reads WON (seeding ct_ccuser is what makes the verdict appear at all)  [WON vs sandycoldmoss]
+PASS TC-R04 a stored game with wr="lose" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs sandycoldmoss]
+PASS TC-R04 a stored game with wr="loss" reads LOST (seeding ct_ccuser is what makes the verdict appear at all)  [LOST vs sandycoldmoss]
+PASS TC-R04 a stored game with wr="agreed" reads DRAW (seeding ct_ccuser is what makes the verdict appear at all)  [DRAW vs sandycoldmoss]
 REVIEW: 97 pass, 0 fail
     20-review: green (97 PASS)
 === 21-review-brilliant ===
@@ -882,7 +882,7 @@ PASS TC-RL-011 (375x730): the progress screen does not scroll sideways
 PASS TC-RL-001: the summary arrived after 11 s (the doc measured 15-27 s on its machine). REPORTED, NOT ASSERTED: this number belongs to the container, not to the app
 PASS TC-RL-002: the percentage was sampled at least three times before the summary (9 samples) - fewer than that cannot show a direction  [[6,18,32,41,56,76,88,97,100]]
 PASS TC-RL-002: every sample is >= the one before it, so the progress percentage never goes backwards  [{"samples":[6,18,32,41,56,76,88,97,100],"backwards":[]}]
-PASS TC-RL-001: the summary carries the accuracy table  [☰ Game Review Jsmiller1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's tak]
+PASS TC-RL-001: the summary carries the accuracy table  [☰ Game Review Jfiddler1112 vs DukeKarlCountIsouard99 · 1-0 📖 Philidor Defense Coach's tak]
 PASS TC-RL-001: zero app errors through a whole cold analysis  [[]]
 PASS TC-RL-011 (320x568): the progress screen was actually reached, so the two measurements below are of the state the case names
 PASS TC-RL-011 (320x568): the progress screen does not overflow the viewport (over 0)  [{"bottom":568,"vh":568,"over":0,"scrollY":0,"docScroll":0}]
