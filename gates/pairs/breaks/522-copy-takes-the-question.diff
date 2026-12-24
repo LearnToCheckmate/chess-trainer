@@ -1,11 +1,9 @@
 diff --git a/store/forms/index.html b/store/forms/index.html
+index b5f5dd7f..4a2948d1 100644
 --- a/store/forms/index.html
 +++ b/store/forms/index.html
-@@ -171,6 +171,6 @@
- <h2 id="later">When something changes</h2>
- <ul><li>The day Pro goes on sale: &quot;Purchase History&quot; becomes Yes in both stores, and each store asks for its own way of paying inside its app. Read both payment rules then.</li><li>When you have answered the question on Report and Block: the answers on chat and user-generated content, and the notes, get the new buttons.</li><li>When you have answered the questions on Gemini: the answers on photos and questions name the service that reads them.</li><li>When a new kind of data goes to the cloud: the privacy page first, then this page. A check goes red when the two differ.</li></ul>
+@@ -180,3 +180,3 @@ GOOD TO KNOW
  </div>
 -<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;var t=document.getElementById(b.getAttribute("data-copy")).textContent;function said(s){b.textContent=s;setTimeout(function(){b.textContent="Copy";},1600);}function byHand(){var r=document.createRange();r.selectNodeContents(document.getElementById(b.getAttribute("data-copy")));var s=getSelection();s.removeAllRanges();s.addRange(r);var ok=false;try{ok=document.execCommand("copy");}catch(x){}said(ok?"Copied":"Selected: now copy it");}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){said("Copied");},byHand);else byHand();});</script>
 +<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;var t=b.parentElement.querySelector(".ask").textContent;function said(s){b.textContent=s;setTimeout(function(){b.textContent="Copy";},1600);}function byHand(){var r=document.createRange();r.selectNodeContents(document.getElementById(b.getAttribute("data-copy")));var s=getSelection();s.removeAllRanges();s.addRange(r);var ok=false;try{ok=document.execCommand("copy");}catch(x){}said(ok?"Copied":"Selected: now copy it");}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){said("Copied");},byHand);else byHand();});</script>
  </body>
- </html>

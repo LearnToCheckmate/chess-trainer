@@ -20,6 +20,9 @@
 // THE APP: TC-WB11h each claim of the texts is on the screen it names, signed out;  TC-WB9l the four things the reviewers' notes say work without an account do, with the game from the notes, and
 //  TC-WB9s what the notes say needs one asks for it.
 // CT_G522_ONLY=table,pages,claims,notes runs some of it, CT_G522_GEOS=<names> some sizes of the pages - a subset is never a push gate.
+// CONTROL-RECORD: e44c07a8 2026-12-24 total=20 red=3 scope=blocks:table how=the break 522-an-old-number-in-the-text on e44c07a8's tree, CT_G522_ONLY=table (the text says 150 lessons, the app has 166): TC-WB11c and TC-WB11g red; TC-WB9k is red there and on the real tree alike (19 of 20) until the seven pictures of the reviewers' page are drawn
+// CONTROL-RECORD: e44c07a8 2026-12-24 total=20 red=3 scope=blocks:table how=the break 522-an-answer-the-privacy-page-denies on e44c07a8's tree, CT_G522_ONLY=table (Google's form says no rough location is collected): TC-WB9f and TC-WB9j red, and TC-WB9k as on the real tree
+// CONTROL-RECORD: e44c07a8 2026-12-24 total=20 red=3 scope=blocks:table how=the break 522-chess-com-in-the-short-description on e44c07a8's tree, CT_G522_ONLY=table: TC-WB11d and TC-WB11g red, and TC-WB9k as on the real tree. The pages, the claims and the notes (the browser parts) have no record yet: no browser has run them
 const fs=require('fs'),path=require('path');const L=require('../lib');const {COMP,LOW}=require('../contrast');
 const ROOT=path.join(__dirname,'..','..');const F=require('../../store/forms/check.js'),T=require('../../store/texts/check.js');
 const H=require('../drive/home'),LS=require('../drive/lesson'),PZ=require('../drive/puzzles'),P=require('../drive/play'),RV=require('../drive/review');

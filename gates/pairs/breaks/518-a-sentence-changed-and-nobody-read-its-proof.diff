@@ -1,12 +1,9 @@
 diff --git a/privacy.html b/privacy.html
+index ff59e1e6..3dadff28 100644
 --- a/privacy.html
 +++ b/privacy.html
-@@ -187,7 +187,7 @@
- <h3>A photo of a board</h3>
- <p data-s="scan-what"><b>What:</b> The photo you take or pick. The app makes it smaller first.</p>
- <p data-s="scan-why"><b>Why:</b> To read where the pieces stand, so that you can play or study the position.</p>
--<p data-s="scan-where"><b>Where:</b> It goes to our server, which sends it on to Google's Gemini service. We do not keep the photo.</p>
-+<p data-s="scan-where"><b>Where:</b> It goes to our server, which sends it on to Google's Gemini service. We keep the photo for a day.</p>
- <p data-s="scan-long"><b>How long:</b> Our server's log keeps the position that was read, or why it could not be read, without your name. Google clears these log lines after 30 days, its normal setting. Google says it keeps what Gemini is sent for 55 days, to look for misuse.</p>
- <p data-s="scan-remove"><b>To remove it:</b> There is nothing you have to do. It goes by itself after those days.</p>
- </div>
+@@ -189,3 +189,3 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
+ <p data-s="ai-yours">No photo and no question of yours goes to Google's Gemini service: our server asks it for the developer's own account alone, and refuses every other account before it reads, counts or sends anything.</p>
+-<p data-s="ai-before">Until this was switched off, a signed-in player could send a photo of a board. We kept none of these photos. Our server's log kept the position that was read, or why it could not be read, without a name, and Google clears those log lines after 30 days, its normal setting. Google says it keeps what Gemini was sent for 55 days, to look for misuse; nothing but the developer's own account sends anything there now.</p>
++<p data-s="ai-before">Until this was switched off, a signed-in player could send a photo of a board. We kept these photos for a day. Our server's log kept the position that was read, or why it could not be read, without a name, and Google clears those log lines after 30 days, its normal setting. Google says it keeps what Gemini was sent for 55 days, to look for misuse; nothing but the developer's own account sends anything there now.</p>
+ 
