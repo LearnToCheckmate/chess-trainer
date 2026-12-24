@@ -15,9 +15,11 @@
 //     data-app="name"                      the element's whole content is that value
 //     data-app="Terms of Service · {name}" the same with words around it
 //     data-app-href="{address}terms.html"  the value stands in that attribute (href here; content, src and any other work the same way)
-//     data-app-in="name=Chess Trainer"     the value stands somewhere in the element's own words, and is these words today: for a sentence. The script puts
+//     data-app-in="name=<today's name>"   the value stands somewhere in the element's own words, and is these words today: for a sentence. The script puts
 //                                          the new value in their place and into the mark. Unlike a <span> around the name it leaves the sentence one piece of
 //                                          text, so its letters stand to the pixel where they stood. Not for a value that may be empty.
+//     data-app="seller" data-app-else="the makers of {name}"   what the element says while its value is empty, where something true can be said without it.
+//                                          Then the place is no gap: a page for visitors names the app's makers until the company exists.
 //   chess.jsx and functions/index.js: the one line   const APP_SET={...};   // app-settings.json
 //   manifest.webmanifest: its "name" and its "short_name".
 //   og-card.png, the picture a shared link shows, cannot be written here: it is drawn from site/share-picture.html, a page with marks, by
@@ -31,7 +33,7 @@
 //   "name.example", "path", "name"); and in .html only: logo (the wordmark in its two colours, its words run together), logoLines (the same with its words apart, for two lines), mailto (the email as a link) and
 //   servedBy (the privacy page's sentence on who serves the app at these addresses).
 //
-// AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-gap words, or
+// AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-app-else words when it has some, else its data-gap words, or
 //   "[to be filled in before the store opens]", and carries class ph, the colour the pages mark a gap with; an attribute that needs it is left out.
 //
 // MOVING TO A NEW ADDRESS (WB4, seat B12; story US-R327; gate 514). A phone keeps what the app has saved under the address it was saved at, so a new address opens empty. The way over is
@@ -126,11 +128,11 @@ function fillHtml(text,S,file){
     const get=(k)=>attrs.find(a=>a.k===k);
     const put=(k,v,before)=>{const a=get(k);if(a){if(a.v!==v){a.v=v;a.raw=a.sp+k+'="'+v+'"';}}else attrs.splice(before<0?attrs.length:before,0,{sp:' ',k,v,raw:' '+k+'="'+v+'"'});};
     const drop=(k)=>{const i=attrs.findIndex(a=>a.k===k);if(i>=0)attrs.splice(i,1);};
-    for(const a of attrs.filter(a=>/^data-app-(?!in$)/.test(a.k))){const k=a.k.slice(9);if(!k||!a.v)throw new Error(where+': the mark '+a.k+' is empty');
+    for(const a of attrs.filter(a=>/^data-app-(?!(?:in|else)$)/.test(a.k))){const k=a.k.slice(9);if(!k||!a.v)throw new Error(where+': the mark '+a.k+' is empty');
       const v=expand(a.v,S,where,true);if(v===null)drop(k);else put(k,v,attrs.indexOf(a));marks++;}
     const whole=get('data-app');let end=token.lastIndex,inner=null;
     if(whole){if(!whole.v)throw new Error(where+': the mark data-app is empty');if(/\//.test(m[4]))throw new Error(where+': an element that closes itself has no content to fill');
-      end=closes(text,tag,end,where);const v=expand(whole.v,S,where,false);const cls=(get('class')||{v:''}).v.split(/\s+/).filter(x=>x&&x!=='ph');
+      end=closes(text,tag,end,where);const other=get('data-app-else');let v=expand(whole.v,S,where,false);if(v===null&&other)v=expand(other.v,S,where,false);const cls=(get('class')||{v:''}).v.split(/\s+/).filter(x=>x&&x!=='ph');
       if(/\sdata-app[\s=-]/.test(text.slice(token.lastIndex,end)))throw new Error(where+': a mark stands inside another mark');
       if(v===null){const g=get('data-gap');inner=g&&g.v?g.v:GAP;put('class',cls.concat('ph').join(' '),0);}
       else{inner=v;if(get('class')){if(cls.length)put('class',cls.join(' '),0);else drop('class');}}

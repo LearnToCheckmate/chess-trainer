@@ -10,7 +10,7 @@
 // NO LIVE SERVICE IS EVER CALLED: window.CTCloud is a stand-in installed before the page's scripts (the shape gate 137 uses), pinned with a setter that ignores
 // index.html's own bridge; its proCheckout and proPortal only RECORD that they were asked. The browser's requests are read too, for any to Stripe.
 // WHAT IT READS: the bundle under test (CT_APP). Everything is found by its WORDS and its place, never by a hook this build added (#432). The Pro card is the
-// nearest drawn box around the words 'Chess Trainer Pro'; the sheet is the fixed layer around it.
+// nearest drawn box around the app's name and 'Pro'; the sheet is the fixed layer around it.
 // Every door that opens that sheet with its Pro card is opened: (1) Home's account button; (2) a locked style (Look and feel, Style, Playful); (3) Home's coach
 // line once the free looks are used; (4) signed out only, the small sign-in window's Sign in (Play nearby's; Scan's until batch 18 SC5, when a scan stopped asking for an account). At each:
 //  (a) PRECONDITION the sheet is up and its Pro card is what a finger meets there;

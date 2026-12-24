@@ -1,6 +1,6 @@
 {
  "job": "one-place-holds-the-apps-name-address-and-seller-2026-12-23",
- "about": "batch 18 #557 B3, WB1 (his question 217 of 19 Dec: the website, then the stores; question 219: the name is not picked yet): gate 516. Graded: app-settings.json and the marks that take its six values, the committed files up to date with it, the share picture's page, the bundle, nothing typed by hand; the marked gaps of the values still empty; and a trial of six other values built by gates/build.sh, on an iPad, a computer and his phone. NOT covered: the look of Home, the menu and the legal pages against the tree before (pictures compared once, pixel for pixel, claude/agents/shots/557-wb1-same-before-and-after.txt); the store projects, which are not here yet.",
+ "about": "batch 18 #557 B3, WB1 (his question 217 of 19 Dec: the website, then the stores; question 219, the name, answered on 24 Dec as question 321): gate 516. Graded: app-settings.json and the marks that take its six values, the committed files up to date with it, the share picture's page, the bundle, nothing typed by hand; the marked gaps of the values still empty, and the words a page has while there is no company (the makers of the app; no sentence says that the app is made by itself); and a trial of six other values built by gates/build.sh, on an iPad, a computer and his phone. NOT covered: the look of Home, the menu and the legal pages against the tree before (pictures compared once, pixel for pixel, claude/agents/shots/557-wb1-same-before-and-after.txt); the store projects, which are not here yet.",
  "gate": "gates/regress/516-one-place-holds-the-apps-name.js",
  "checks": [
   "^TC-WB1"
@@ -11,6 +11,7 @@
   { "name": "up-to-date", "match": "^TC-WB1[cde] " },
   { "name": "nothing-typed", "match": "^TC-WB1f the name" },
   { "name": "nothing-typed-in-the-app", "match": "^TC-WB1f nor" },
+  { "name": "not-made-by-itself", "match": "^TC-WB1q " },
   { "name": "the-gaps-today", "match": "^TC-WB1g " },
   { "name": "the-trial-is-built", "match": "^TC-WB1[hi] " },
   { "name": "wide", "match": "^TC-WB1[jp] w" },
@@ -34,6 +35,12 @@
    "patch": "breaks/516-the-build-leaves-the-files-as-they-were.diff",
    "why": "gates/build.sh no longer writes the settings into the files, so changing the six values and building changes nothing",
    "mustFailIn": ["the-trial-is-built", "wide", "phone"]
+  },
+  {
+   "name": "the-app-is-made-by-itself",
+   "patch": "breaks/516-the-app-is-made-by-itself.diff",
+   "why": "the support page says '<name> is run by <seller>' again, and while there is no company the seller reads as the name, so it says that the app is run by itself",
+   "mustFailIn": ["not-made-by-itself"]
   }
  ],
  "timeoutSec": 900

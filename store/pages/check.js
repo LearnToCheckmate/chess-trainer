@@ -121,7 +121,9 @@ function open(root){const S=(()=>{try{return JSON.parse(read(root,'app-settings.
 const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 // a sentence with the values of app-settings.json as marks, not as words: the settings' own tool fills them (gate 516: the name and the address are typed nowhere)
 const GAP={seller:'[to be added: operator name or company]',mailto:'[to be added: contact email]',email:'[to be added: contact email]'};
-const marked=(s)=>esc(s.said).replace(/\{([a-zA-Z]+)\}/g,(m,k)=>'<span data-app="'+k+'"'+(GAP[k]?' data-gap="'+GAP[k]+'"':'')+'></span>');
+// while a value is empty the page may have words of its own for the place (data-app-else): the copy says what the page says
+const elseOf=(s,k)=>(new RegExp('\\sdata-app="'+k+'"[^>]*?\\sdata-app-else="([^"]*)"').exec(s.html)||[])[1];
+const marked=(s)=>esc(s.said).replace(/\{([a-zA-Z]+)\}/g,(m,k)=>{const e=elseOf(s,k);return '<span data-app="'+k+'"'+(e?' data-app-else="'+e+'"':GAP[k]?' data-gap="'+GAP[k]+'"':'')+'></span>';});
 const KIND_SAY={code:'The code',none:'Not in the code',page:'The service\'s own page',gate:'A check of ours',his:'Yours to say',text:'Nothing to prove'};
 const PAGE_SAY={'privacy.html':'Privacy page','delete-account.html':'Delete page','support.html':'Support page'};
 function proofHtml(root,cache,r){let at='';if(r.kind==='code'){const q=find(root,cache,r.where,r.proof);at='<code class="f">'+esc(r.where)+'</code> <span class="ln">line '+(q.line||'?')+'</span><code class="c">'+esc(r.proof.length>150?r.proof.slice(0,147)+'...':r.proof)+'</code>';}

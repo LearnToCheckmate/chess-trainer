@@ -1,8 +1,8 @@
 {
   "packageId": "com.example.app",
   "host": "learntocheckmate.github.io",
-  "name": "Chess Trainer",
-  "launcherName": "Chess",
+  "name": "Chess Sidekick",
+  "launcherName": "Sidekick",
   "display": "standalone",
   "themeColor": "#0E1626",
   "themeColorDark": "#0E1626",

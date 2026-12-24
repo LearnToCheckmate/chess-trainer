@@ -1,8 +1,8 @@
 'use strict';
-// gates/regress/516-one-place-holds-the-apps-name.js - THE APP'S NAME, ADDRESS AND SELLER STAND IN ONE FILE, AND EVERY PLACE THAT SHOWS ONE TAKES IT FROM THERE. TC-WB1a..p.
+// gates/regress/516-one-place-holds-the-apps-name.js - THE APP'S NAME, ADDRESS AND SELLER STAND IN ONE FILE, AND EVERY PLACE THAT SHOWS ONE TAKES IT FROM THERE. TC-WB1a..q.
 //
 // WHY [batch 18 #557 B3, WB1; jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23; his question 217 (the website, then Google Play, then the App Store) and
-// question 219, the name, which he has not picked; US-R329]: the name stood in ten places of chess.jsx and in six pages, the address in three files, so a new name would have
+// question 219, the name; he picked it on 24 Dec 2026, question 321; US-R329]: the name stood in ten places of chess.jsx and in six pages, the address in three files, so a new name would have
 // been a search for old words. app-settings.json at the root holds the six values now; gates/app-settings.js writes them at the marks; gates/build.sh runs it.
 //
 // THE FILES, in plain Node, in a second (CT_G516_ONLY=files runs these alone, for a seat that has just written a page):
@@ -17,7 +17,9 @@
 //          filled with six other values, the settings line of the bundle is taken out, and what then still says the first name, today's name or the address was typed. Names that only
 //          look like it stay (TECH below, each with its reason): what his phone has stored under them, and the Firebase project, cannot be renamed.
 // WHAT A PERSON SEES TODAY:
-//  TC-WB1g a value that is still empty is a marked gap on each page that waits for it: its own words, class ph, the gap's yellow, and nothing made up.
+//  TC-WB1g a value that is still empty is a marked gap on each page that waits for it: its own words, class ph, the gap's yellow, and nothing made up. A place that has
+//          something true to say without its value (data-app-else: the makers of the app, until the company exists) says that, in the page's own colour.
+//  TC-WB1q (in the files) no sentence of a page names the app twice: a page that names its makers must not say that the app is made by itself.
 // A TRIAL WITH SIX OTHER VALUES: a copy of the tree, the six values changed in its app-settings.json and nothing else, and gates/build.sh run there as a real build. In that trial:
 //  TC-WB1h DENOMINATOR the trial was built, and its bundle and pages hold the other values;
 //  TC-WB1i nothing in it says the first name or the address any more;
@@ -25,16 +27,19 @@
 //          low as 1280x800 have no such title;
 //  TC-WB1k the menu's Share gives the other name and the other address, and the invite link of an online game starts with it;
 //  TC-WB1l the Account sheet offers the other name's Pro;
-//  TC-WB1m each legal page: title, wordmark, text and foot with the other name, the seller where the operator stands, the email a link that can be tapped, and no gap left for them;
-//  TC-WB1n what a browser and a shared link read: the page's title, its canonical address, the share title, address and picture, the Home Screen name, the manifest's two names;
+//  TC-WB1m each legal page and the support page: title, wordmark, text and foot with the other name, the seller where the operator stands, the email a link that can be tapped, and
+//          no gap left for them;
+//  TC-WB1n what a browser and a shared link read: the page's title, its canonical address, the share title, address and picture, the word an iPhone puts under the icon
+//          (the short name: the whole one does not fit there), the manifest's two names;
 //  TC-WB1o the share picture's page shows the other name and address, whole;
 //  TC-WB1p zero app errors.
 // THE ENGINE BRANCH: nothing here asks an engine for anything.
-// KNOW ITS LIMIT: shortName ("Chess") is an ordinary word and cannot be searched for, so only its one place (the manifest) is read; a name that is an ordinary chess word (a "Zugzwang")
+// KNOW ITS LIMIT: a short name that is an ordinary word ("Chess", the first one) cannot be searched for, so then only its places are read (c, n; the store projects have checks of their own); a name that is an ordinary chess word (a "Zugzwang")
 // would be found in lessons and puzzles, so such a name is not searched for either and the run says so - the first name and the address always are. The trial is built from the tree this gate
 // stands in, not from CT_APP; the bundle under test is held by (e) and (f). The stores' own project files carry their values by <file>.tpl and are read by (c) and (f) when they are there.
 // The look with TODAY's values against the tree before the job is not a line of this gate: it was compared once, claude/agents/shots/557-wb1-same-before-and-after.txt.
 // CONTROL-RECORD: ec3d60d5 2026-12-24 total=7 red=3 scope=env:CT_G516_ONLY=files how=the break 516-the-address-is-changed-and-nobody-builds (a new address in app-settings.json and nothing else) on this tree, with the bundle built before it (05ab46e9f4c7): TC-WB1c, TC-WB1d and TC-WB1e red (four files, the picture's page and the bundle still say the old address), the other four lines green. The lines that need a browser and the two other breaks are the pairs run's.
+// CONTROL-RECORD: 4c7ecfa9 2026-12-24 total=8 red=1 scope=env:CT_G516_ONLY=files how=the break 516-the-app-is-made-by-itself (the support page says '<name> is run by <seller>' again, and with no company the seller reads as the name): TC-WB1q red, the other seven green.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),http=require('http');const L=require('../lib');const A=require('../app-settings');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=process.env.CT_G516_ONLY||'';
 const FIRST={name:'Chess Trainer',address:'https://learntocheckmate.github.io/chess-trainer/'};
@@ -52,7 +57,9 @@ function finds(text,words,html){let t=text;for(const [re] of TECH)t=t.replace(re
   for(const [what,re] of words)for(const s of html?[t,t.replace(/<!--[\s\S]*?-->/g,' ').replace(/<[^>]*>/g,'')]:[t]){const m=re.exec(s);if(m){const ln=s.slice(0,m.index).split('\n').length;out.push((s===t?'line '+ln+' ':'')+what+': "'+s.slice(Math.max(0,m.index-26),m.index+m[0].length+18).replace(/\s+/g,' ').trim()+'"');break;}}
   return out;}
 function wordsFor(S){const w=[['the first name',nameRe(FIRST.name)],['the first address',addrRe(FIRST.address)]];const notes=[];
-  if(S.name!==FIRST.name){const lessons=fs.readFileSync(path.join(ROOT,'lessons.js'),'utf8');if(nameRe(S.name).test(lessons))notes.push('the name "'+S.name+'" is an ordinary word of the lessons, so it is not searched for; the first name and the address are');else w.push(['the name',nameRe(S.name)]);}
+  const lessons=fs.readFileSync(path.join(ROOT,'lessons.js'),'utf8');
+  if(S.name!==FIRST.name){if(nameRe(S.name).test(lessons))notes.push('the name "'+S.name+'" is an ordinary word of the lessons, so it is not searched for; the first name and the address are');else w.push(['the name',nameRe(S.name)]);}
+  if(S.shortName!==S.name&&!nameRe(S.shortName).test(lessons))w.push(['the short name',nameRe(S.shortName)]);   // a word of its own under the icon; "Chess", the first one, stands in the lessons
   if(S.address!==FIRST.address)w.push(['the address',addrRe(S.address)]);
   for(const k of ['seller','email','package'])if(S[k])w.push(['the '+k,new RegExp(reEsc(S[k]),'i')]);return {w,notes};}
 // everything the site serves, the app and the functions are made of, as text; not the project's own records and tools, not the engine, not pictures
@@ -67,6 +74,8 @@ function typed(root,words,S){ // S: the values the marks are filled with first; 
 function settingsIn(js){const i=js.search(/shortName:/);if(i<0||js.indexOf('shortName:',i+1)>=0)return null;let a=js.lastIndexOf('{',i),d=0,q=null,b=a;for(;b<js.length;b++){const c=js[b];if(q){if(c==='\\')b++;else if(c===q)q=null;continue;}if(c==='"'||c==="'"||c==='`')q=c;else if(c==='{')d++;else if(c==='}'&&--d===0)break;}
   const text=js.slice(a,b+1);try{return {text,S:new Function('return ('+text+')')()};}catch(e){return null;}}
 const same=(a,b)=>!!a&&!!b&&A.KEYS.every(k=>a[k]===b[k]);
+// the sentences of a page as a visitor reads them: a line break, a block and the point between two facts end one, as a full stop does
+const sentences=(h)=>h.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>/g,' ').replace(/<br\s*\/?>|<\/?(?:p|li|ul|ol|div|h[1-6]|title|footer|nav|section|td|tr|pre|button)\b[^>]*>/g,'\n').replace(/<[^>]*>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').split(/\n|\u00b7|(?<=[.!?])\s+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);
 const tmp=[];process.on('exit',()=>{for(const d of tmp)try{fs.rmSync(d,{recursive:true,force:true});}catch(e){}});
 
 // ── THE FILES ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -91,6 +100,8 @@ function theFiles(){
   L.say(!!own&&same(own.S,S),'TC-WB1e the bundle under test was built with the values of app-settings.json'+(own?same(own.S,S)?'':': it says "'+own.S.name+'", '+own.S.address+' - build again':': it has no settings line of its own'),own&&own.S);
   const {w,notes}=wordsFor(S);notes.forEach(x=>L.note(x));
   const f=err?['not read: '+err]:typed(ROOT,w,OTHER);L.say(!f.length,'TC-WB1f the name and the address are typed in none of the '+shipped(ROOT).length+' files of the site and the functions'+(f.length?': '+f.slice(0,4).join(' | '):''),f.slice(0,20));
+  {const twice=[];let n=0;for(const r of rows.filter(r=>/\.html$/.test(r.file)))for(const s of sentences(r.text)){n++;if(s.split(S.name).length>2)twice.push(r.file+': "'+s.slice(0,120)+'"');}
+   L.say(n>300&&!twice.length,'TC-WB1q none of the '+n+' sentences of the pages names the app twice ("'+S.name+' is made by '+S.name+'")'+(twice.length?': '+twice.slice(0,3).join(' | '):''),twice);}
   const g=own?finds(js.replace(own.text,''),w,false):finds(js,w,false);L.say(!g.length,'TC-WB1f nor in the bundle, once its settings line is out'+(g.length?': '+g.join(' | '):''),g);
   L.note(A.sayEmpty(S));return S;
 }
@@ -118,18 +129,19 @@ const up=(b)=>b.page.waitForFunction(()=>{const r=document.getElementById('root'
 const SEE=(want)=>{const e=[...document.querySelectorAll('div,span')].filter(x=>x.children.length===0&&(x.textContent||'').trim()===want&&x.getBoundingClientRect().width>0)[0];if(!e)return null;const g=document.createRange();g.selectNodeContents(e);const q=g.getClientRects();let l=1e9,r=-1e9;for(const k of q){l=Math.min(l,k.left);r=Math.max(r,k.right);}
   return {l:Math.round(l),r:Math.round(r),lines:q.length,fs:parseFloat(getComputedStyle(e).fontSize),vw:innerWidth};};
 const LEGAL=()=>{const t=(s)=>{const e=document.querySelector(s);return e?e.textContent.replace(/\s+/g,' ').trim():'';};return {title:document.title,logo:(()=>{const e=document.querySelector('.logo');return e?[e.firstChild&&e.firstChild.nodeType===3?e.firstChild.textContent:'',e.querySelector('span')?e.querySelector('span').textContent:'']:[];})(),foot:t('footer'),body:document.body.innerText,
-  gaps:[...document.querySelectorAll('[data-app]')].filter(e=>/^(seller|email|mailto)$|\{(seller|email|mailto)\}/.test(e.getAttribute('data-app'))).map(e=>{const c=getComputedStyle(e),q=e.getBoundingClientRect(),a=e.querySelector('a[href]');return {key:e.getAttribute('data-app'),txt:e.textContent,gap:e.getAttribute('data-gap'),ph:e.classList.contains('ph'),color:c.color,seen:q.width>1&&q.height>1&&c.visibility!=='hidden',href:a?a.getAttribute('href'):null};})};};
+  gaps:[...document.querySelectorAll('[data-app]')].filter(e=>/^(seller|email|mailto)$|\{(seller|email|mailto)\}/.test(e.getAttribute('data-app'))).map(e=>{const c=getComputedStyle(e),q=e.getBoundingClientRect(),a=e.querySelector('a[href]');return {key:e.getAttribute('data-app'),txt:e.textContent,gap:e.getAttribute('data-gap'),els:e.getAttribute('data-app-else'),ph:e.classList.contains('ph'),color:c.color,seen:q.width>1&&q.height>1&&c.visibility!=='hidden',href:a?a.getAttribute('href'):null};})};};
 
 L.run(async()=>{
   const S=theFiles();if(!S||ONLY==='files')return;
   // ── what a person sees today: the gaps ──
   const b=await L.launch({geo:'kunal761',name:'g516-today',dev:false});
-  {const bad=[];let n=0;const pages=A.files(ROOT).map(f=>f.file).filter(f=>/\.html$/.test(f)&&f!=='index.html'&&f!==A.PICTURE.page);
+  {const bad=[],says=[];let n=0;const pages=A.files(ROOT).map(f=>f.file).filter(f=>/\.html$/.test(f)&&f!=='index.html'&&f!==A.PICTURE.page);
    for(const p of pages){await b.page.goto(b.url+p,{waitUntil:'domcontentloaded'});const m=await b.page.evaluate(LEGAL);
-     for(const g of m.gaps){const need=/mailto|email/.test(g.key)?'email':'seller';if(S[need]){if(g.ph)bad.push(p+' '+g.key+' is filled in and still marked a gap');continue;}n++;
+     for(const g of m.gaps){const need=/mailto|email/.test(g.key)?'email':'seller';if(S[need]){if(g.ph)bad.push(p+' '+g.key+' is filled in and still marked a gap');continue;}
+       if(g.els){const w=g.els.replace(/\{name\}/g,S.name);says.push(w);if(g.ph||!g.seen||g.txt!==w||g.color==='rgb(255, 210, 122)')bad.push(p+' '+g.key+': "'+g.txt+'", not "'+w+'" '+g.color+(g.ph?' marked a gap':''));continue;}n++;
        if(!(g.ph&&g.seen&&g.txt===(g.gap||A.GAP)&&/^\[.*\]$/.test(g.txt)&&!g.href&&g.color==='rgb(255, 210, 122)'))bad.push(p+' '+g.key+': "'+g.txt+'" '+g.color+(g.ph?'':' no class ph'));}}
    const empty=['seller','email'].filter(k=>!S[k]);
-   L.say(!bad.length&&(n>=empty.length*4||!empty.length),'TC-WB1g each value still empty is a marked gap on the pages that wait for it ('+n+' places on '+pages.length+' pages; empty: '+(empty.join(', ')||'none')+')'+(bad.length?': '+bad.slice(0,3).join(' | '):''),bad);}
+   L.say(!bad.length&&(n>=empty.length*4||!empty.length),'TC-WB1g each value still empty is a marked gap on the pages that wait for it ('+n+' places on '+pages.length+' pages; empty: '+(empty.join(', ')||'none')+'), or says what is true without it ('+says.length+' places: '+([...new Set(says)].map(x=>'"'+x+'"').join(', ')||'none')+')'+(bad.length?': '+bad.slice(0,3).join(' | '):''),bad);}
   await b.close();
   // ── the trial ──
   const T=trialTree();const js=T.ok?fs.readFileSync(path.join(T.dir,'app.js'),'utf8'):'',own=settingsIn(js);const rows=T.ok?A.compute(T.dir,OTHER):[];const old=rows.filter(r=>!r.ok).map(r=>r.file);
@@ -145,15 +157,15 @@ L.run(async()=>{
     const c=await L.launch({geo:'kunal761',name:'g516-trial',dev:false,app});await c.ctx.addInitScript(CLOUD);await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(900);
     const head=await c.page.evaluate(async()=>{const g=(s,a)=>{const e=document.querySelector(s);return e?e.getAttribute(a):null;};let m={};try{m=await(await fetch(g('link[rel=manifest]','href'))).json();}catch(e){}
       return {title:document.title,canonical:g('link[rel=canonical]','href'),site:g('meta[property="og:site_name"]','content'),og:g('meta[property="og:title"]','content'),url:g('meta[property="og:url"]','content'),img:g('meta[property="og:image"]','content'),tw:g('meta[name="twitter:title"]','content'),twi:g('meta[name="twitter:image"]','content'),apple:g('meta[name="apple-mobile-web-app-title"]','content'),name:m.name,short:m.short_name};});
-    const O=OTHER,exp={title:O.name,canonical:O.address,site:O.name,og:O.name+': learn, solve, review, play',url:O.address,img:O.address+'og-card.png',tw:O.name+': learn, solve, review, play',twi:O.address+'og-card.png',apple:O.name,name:O.name,short:O.shortName};
+    const O=OTHER,exp={title:O.name,canonical:O.address,site:O.name,og:O.name+': learn, solve, review, play',url:O.address,img:O.address+'og-card.png',tw:O.name+': learn, solve, review, play',twi:O.address+'og-card.png',apple:O.shortName,name:O.name,short:O.shortName};
     const off=Object.keys(exp).filter(k=>head[k]!==exp[k]);L.say(!off.length,'TC-WB1n the page\'s title, its address, what a shared link shows, the Home Screen name and the manifest\'s two names are the other ones ('+(Object.keys(exp).length-off.length)+' of '+Object.keys(exp).length+')'+(off.length?': not '+off.map(k=>k+' "'+head[k]+'"').join(', '):''),head);
     let sh=null,label=null;try{await c.tapCt('home-menu',700);label=await c.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-share"]');return e?e.getAttribute('aria-label'):null;});await c.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-share"]');if(e)e.scrollIntoView({block:'center'});});await c.tapCt('menu-share',400);sh=await c.page.evaluate(()=>window.__shared);}catch(e){L.note('share: '+String(e).slice(0,140));}
     L.say(!!sh&&sh.title===O.name&&sh.url===O.address&&label==='Share the app' /* RE-KEYED batch 18 B8: the row says Share the app, so no name stands in it; what is shared carries the name */,'TC-WB1k the menu\'s Share gives the other name and address ("'+label+'"; '+(sh?'"'+sh.title+'", '+sh.url:'nothing shared')+')',sh);
     await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(900);let pro=null;try{await c.page.locator('button[title="Sign in"]').first().click();await c.settle(700);
       pro=await c.page.evaluate((n)=>{const e=[...document.querySelectorAll('span,div')].filter(x=>x.children.length===0&&(x.textContent||'').trim()===n&&x.getBoundingClientRect().width>0)[0];if(!e)return null;const q=e.getBoundingClientRect();return {l:q.left,r:q.right,vw:innerWidth};},O.name+' Pro');}catch(e){L.note('account: '+String(e).slice(0,140));}
     L.say(!!pro&&pro.l>=0&&pro.r<=pro.vw,'TC-WB1l the Account sheet offers "'+O.name+' Pro", inside the screen',pro);
-    for(const p of PAGES){await c.page.goto(srv.url+p,{waitUntil:'domcontentloaded'});const m=await c.page.evaluate(LEGAL);const word=O.name.split(' ');const waits=m.gaps.filter(g=>g.ph),mails=m.gaps.filter(g=>/mailto/.test(g.key)),sell=m.gaps.filter(g=>/seller/.test(g.key));
-      const fine={title:m.title.endsWith(' · '+O.name),logo:m.logo[0]===word[0]&&m.logo[1]===word.slice(1).join(''),foot:m.foot.includes(O.name),text:m.body.replace(m.foot,'').includes(O.name),gap:!waits.length,mail:mails.length>0&&mails.every(g=>g.href==='mailto:'+O.email&&g.txt===O.email),seller:sell.every(g=>g.txt===O.seller),old:!nameRe(FIRST.name).test(m.body+m.title)};const no=Object.keys(fine).filter(k=>!fine[k]);
+    for(const p of [...PAGES,'support.html']){await c.page.goto(srv.url+p,{waitUntil:'domcontentloaded'});const m=await c.page.evaluate(LEGAL);const word=O.name.split(' ');const waits=m.gaps.filter(g=>g.ph),mails=m.gaps.filter(g=>/mailto/.test(g.key)),sell=m.gaps.filter(g=>/seller/.test(g.key));
+      const fine={title:m.title.endsWith(' · '+O.name),logo:m.logo[0]===word[0]&&m.logo[1]===word.slice(1).join(''),foot:m.foot.includes(O.name),text:p==='support.html'||m.body.replace(m.foot,'').includes(O.name),gap:!waits.length,mail:mails.length>0&&mails.every(g=>g.href==='mailto:'+O.email&&g.txt===O.email),seller:(sell.length>0||!/^(privacy|terms|support)/.test(p))&&sell.every(g=>g.txt===O.seller),old:!nameRe(FIRST.name).test(m.body+m.title)};const no=Object.keys(fine).filter(k=>!fine[k]);
       L.say(!no.length,'TC-WB1m '+p+' carries the other name in its title, wordmark, text and foot, the email as a link'+(sell.length?', the seller as the operator':'')+(no.length?'; wrong: '+no.join(', '):''),{no,title:m.title,logo:m.logo,foot:m.foot,gaps:m.gaps});}
     // WB10 (batch 18) gave the share picture the front page's look, with the app in front: the name and the address stand at the left and must end left of the phone. The limits
     // this line held before (the name's end 860, the address's 1140, the name's foot 412) were the first picture's, where the name was the large text.

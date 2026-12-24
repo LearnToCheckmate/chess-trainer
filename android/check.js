@@ -50,8 +50,8 @@ const missing=['host','name','startUrl','iconUrl'].filter(k=>!words(m[k],1,1e9))
 say(!missing.length,'Bubblewrap accepts the file: host, name, startUrl and iconUrl are there','empty: '+none(missing));
 say(packageOk(m.packageId),'the package name is one Android takes (two parts or more, letters, digits and _, no word of Java): '+m.packageId,m.packageId);
 // The word under the icon: Bubblewrap's own question takes 12 letters at most (cli init.ts, createValidateString(1, 12)) and cuts a name to 12 when it makes one up (TwaManifest.ts,
-// SHORT_NAME_MAX_SIZE). Its build reads no length, and Android has no limit of its own, so a longer word builds; a phone's Home screen may cut it. His answer 304 B of 23 Dec 2026:
-// the word under the icon is the whole name once the name is final. So 12 is said here and stops nothing; 50, Bubblewrap's length for a name, does.
+// SHORT_NAME_MAX_SIZE). Its build reads no length, and Android has no limit of its own, so a longer word builds; a phone's Home screen may cut it. His answer 321 of 24 Dec 2026:
+// the word under the icon is a short name of its own, for the whole name does not fit there. So 12 is said here and stops nothing; 50, Bubblewrap's length for a name, does.
 say(words(m.name,1,50)&&words(m.launcherName,1,50),'the name and the word under the icon fit Bubblewrap\'s 50 letters: "'+m.name+'", "'+m.launcherName+'"',[m.name,m.launcherName].map(x=>String(x).length).join(' and '));
 if(words(m.launcherName,13,50))console.log('     the word under the icon has '+m.launcherName.trim().length+' letters: Bubblewrap\'s own question takes 12 at most, and a phone may cut a longer one');
 say(Number.isInteger(m.appVersionCode)&&m.appVersionCode>=1&&words(m.appVersion,1,50),'the version is a whole number, and a text people see: '+m.appVersionCode+', "'+m.appVersion+'"');

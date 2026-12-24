@@ -58,12 +58,12 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <section class="step"><h3><i>1</i>Choose what only you can choose</h3>
 <div class="chips"><span>You</span><span class="cost">Free</span><span>10 minutes</span></div>
 <ul>
-<li>The name, 30 letters at most. Now: {{name}}.</li>
-<li>The word under the icon. Your pick: the whole name, once the name is final. A phone may cut a long word. Now: {{shortName}}.</li>
+<li>The name is picked: {{name}}. Apple takes 30 letters at most.</li>
+<li>The word under the icon is picked too: {{shortName}}. A phone may cut a long one.</li>
 <li>The seller. Apple shows the legal name of the company. No other name is taken.</li>
 <li>The support email. Everyone can see it. Now: <span class="ph">{{email|not filled in}}</span></li>
 <li>The package name, such as com.yourname.chess. Apple calls it bundle ID. For Apple it has no underscore ( _ ) in it. It can never change once the app is uploaded. Now: <span class="ph">{{package|not filled in}}</span></li>
-<li>Send them to Claude. They stand in one file, and every page and both apps take them from there.</li>
+<li>Send the last three to Claude. They stand in one file, and every page and both apps take them from there.</li>
 </ul></section>
 
 <section class="step"><h3><i>2</i>Look at the app on a test iPhone</h3>

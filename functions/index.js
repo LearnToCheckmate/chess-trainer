@@ -48,7 +48,7 @@ const BRANCH = "main";
 const RELAY_PER_DAY = 20;
 // WB1 (batch 18): the app's address is app-settings.json's, at the root of the repository. gates/app-settings.js writes the next line from it on every build: never change it
 // here, and never type the address anywhere else in this folder (gate 516).
-const APP_SET={"name":"Chess Trainer","shortName":"Chess","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"","package":""};   // app-settings.json
+const APP_SET={"name":"Chess Sidekick","shortName":"Sidekick","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"","package":""};   // app-settings.json
 const ORIGINS = [APP_SET.address, APP_SET.formerAddress].filter((a) => /^https:/.test(a || "")).map((a) => new URL(a).origin);   // where the app is served from: its address and, once it has moved (WB4), its former one, which goes on being used
 
 // one line, no markdown structure, capped

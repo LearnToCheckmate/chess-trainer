@@ -32,7 +32,7 @@
 //   overlay-play-live    ... then ✕ and a Pass & Play game: the overlay strip over the live board (board/sq/gap numbers)
 //   menu-sound-off       'Sound' toggled OFF
 //   menu-signin          'Sign in with Google' tapped (no network here): the message under the button
-//   menu-share           '📣 Share Chess Trainer' tapped (clipboard fallback message)
+//   menu-share           'Share the app' tapped (clipboard fallback message)
 //   feedback-home        Home 💬 -> the 'Send feedback' sheet
 //   feedback-menu        menu -> '💬 Send feedback' -> the same sheet from the menu
 //   feedback-typed       ... a note typed and 'Copy for Claude' pressed

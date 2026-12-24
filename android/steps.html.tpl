@@ -57,12 +57,12 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <section class="step"><h3><i>1</i>Choose what only you can choose</h3>
 <div class="chips"><span>You</span><span class="cost">Free</span><span>10 minutes</span></div>
 <ul>
-<li>The name. Now: {{name}}.</li>
-<li>The word under the icon. Your pick: the whole name, once the name is final. A phone may cut a word of more than 12 letters. Now: {{shortName}}.</li>
+<li>The name is picked: {{name}}.</li>
+<li>The word under the icon is picked too: {{shortName}}. A phone may cut one of more than 12 letters.</li>
 <li>The seller: the company's name as people see it. Now: <span class="ph">{{seller|not filled in}}</span></li>
 <li>The support email. Everyone can see it. Now: <span class="ph">{{email|not filled in}}</span></li>
 <li>The package name, such as com.yourname.chess. Nobody sees it, and it can never change once the app is out. Now: <span class="ph">{{package|not filled in}}</span></li>
-<li>Send the four to Claude. They stand in one file, and every page and both apps take them from there.</li>
+<li>Send the last three to Claude. They stand in one file, and every page and both apps take them from there.</li>
 </ul></section>
 
 <section class="step"><h3><i>2</i>Decide on your own web address first</h3>

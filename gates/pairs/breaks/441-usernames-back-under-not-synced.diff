@@ -5,7 +5,7 @@ index 55b5c43..b4a648f 100644
 @@ -98,3 +98,2 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
  <li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree" data-s="sync-coach">Your Coach: its look, the lessons you are aiming for, your level, and how many free looks you have used.</li>
 -<li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked" data-s="sync-names">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
- <li data-sync="handle" data-s="sync-handle">Your <span data-app="name">Chess Trainer</span> username, the @name friends add you by.</li>
+ <li data-sync="handle" data-s="sync-handle">Your <span data-app="name">Chess Sidekick</span> username, the @name friends add you by.</li>
 @@ -114,2 +113,3 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
  <ul data-list="device">
 +<li data-device="ct_ccuser ct_liuser">The Chess.com and Lichess usernames you linked.</li>
