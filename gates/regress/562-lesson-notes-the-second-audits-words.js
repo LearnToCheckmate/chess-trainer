@@ -16,12 +16,12 @@
 //   TC-LS35-02  DEVELOPED: no note on a board where a side still has a knight or a bishop at home calls that side developed (gate 526 asks only for the
 //               kingside pieces; the audit's recheck, and the app's own first lesson, want all four).
 //   TC-LS35-03  A PRICE IN PAWNS on a card: "a knight for two pawns" is the material at the end of that card's line.
-//   TC-LS35-04  A FILE A CARD NAMES as open or half-open is not shut: at the end of its line the two sides do not both have a pawn on it.
+//   TC-LS35-04  A FILE A CARD NAMES: at the end of its line an "open" one has no pawn on it, a "half-open" one pawns of one side only (till LS43 it only had to be not shut).
 //   TC-LS35-05  BACK: a move that "gives it back" leaves the giver's lead smaller two half-moves on; one that "wins the pawn back" takes a pawn, by a side that was behind.
 //   TC-LS35-06  A RETREAT goes back: the man ends nearer his own first rank than he started.
 //   TC-LS35-07  NO TEXT writes a piece's move with a hyphen (Rf-e1).
-//   TC-LS35-08  THE AUDIT'S OWN LIST (gates/fixtures/562-the-second-audits-lesson-notes.json, 86 places): none of the 80 it found untrue, and that were not ruled
-//               to stand, carries the words the audit quoted. The 6 that stand are named in a note with the ruling.
+//   TC-LS35-08  THE AUDIT'S OWN LIST (gates/fixtures/562-the-second-audits-lesson-notes.json, 86 places): none of the 81 it found untrue, and that were not ruled
+//               to stand, carries the words the audit quoted. The 5 that stand are named in a note with the ruling (6 till LS43: its "open f-file" is half-open now).
 // WHAT IT DOES NOT READ, said plainly: a judgement, an engine's number in words ("about level"), "long diagonal" (a rule that passes every true use passes the
 // one slip too), "must capture", "provoke", a joke. Those were corrected by reading, and the list line keeps the old sentences from coming back.
 const L=require('../lib');const E=require('../engine-extract.js');const path=require('path'),fs=require('fs');
@@ -62,9 +62,9 @@ for(const k of CARDS){const P=k.l.r.positions,last=P[P.length-1],at=k.name+', it
     // A PRICE IN PAWNS: the side of the lesson gave a man for so many pawns; at the end of the line he is down the difference
     for(m of t.matchAll(/\b(?:a|the)\s+(?:whole\s+)?(knight|bishop|piece|rook|queen)\b[^.;:]{0,30}?\bfor\s+(a|one|two|three|four)\s+(?:center\s+|central\s+)?pawns?\b/gi)){const giver=sideIn(t,m.index,k.side)||k.side,want=NUM[m[2].toLowerCase()]-PIECE[m[1].toLowerCase()];
       say('price',at,t,up(last,giver)===want,'at the end of the line his material stands at '+up(last,giver)+', and the words make it '+want);}
-    // A FILE: shut when both sides have a pawn on it
+    // A FILE: "open" has no pawn on it, "half-open" pawns of one side only, as the word's own line says since LS43 (a tap on "open f-file" shows it)
     for(m of t.matchAll(/\b(half-open|open)\s+([a-h])-?(?:\s+and\s+([a-h])-?)?\s?files?\b/gi))for(const f of [m[2],m[3]].filter(Boolean)){const x=f.toLowerCase().charCodeAt(0)-97,w=count(last.board,'w',(p,r,y)=>p.t==='p'&&y===x),b=count(last.board,'b',(p,r,y)=>p.t==='p'&&y===x);
-      say('file',at,t,!(w&&b),'the '+f+'-file has a pawn of each side at the end of the line');}
+      say('file',at,t,/^half/i.test(m[1])?!!w!==!!b:!w&&!b,'at the end of the line the '+f+'-file has '+w+' pawn(s) of White\'s and '+b+' of Black\'s');}
     for(m of t.matchAll(/\b(both sides|white|black|you)(?:'re| are| is)?(?: now)?(?: fully| well)? developed\b/gi)){if(/\b(before|once|until|when|if)\s+$/i.test(t.slice(0,m.index)))continue;const who=/^both/i.test(m[1])?['w','b']:[/^y/i.test(m[1])?k.side:m[1][0].toLowerCase()];const left=who.map(c=>atHome(last.board,c)).flat();say('dev',at,t,!left.length,'still at home at the end of the line: '+left.join(', '));}
   }}
 // ── every text of the file: a piece's move is written without a hyphen ──
@@ -84,17 +84,17 @@ if(require.main===module)L.run(async()=>{
   const red=(k)=>T[k].filter(x=>!x.ok),show=(f)=>f.length?': NOT '+f.length+': '+f.slice(0,8).map(x=>x.at+' ("'+String(x.s).slice(0,80)+'": '+x.why+')').join('; ')+(f.length>8?'; and '+(f.length-8)+' more':''):'';
   L.note('lessons from '+path.relative(process.cwd(),path.resolve(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js')))+', read as gate 526 reads them; the list from gates/fixtures/562-the-second-audits-lesson-notes.json');
   const did=(d)=>FIX.filter(f=>f.did===d).length;
-  L.say(LINES.length>=215&&NOTES.length>=2259&&CARDS.length>=400&&TEXTS.length>=4000&&FIX.length===86&&did('LS28')===64&&did('LS35')===16&&did('stands')===6,
-    'TC-LS35-01 node DENOMINATOR '+LINES.length+' lines, '+NOTES.length+' notes with their boards, '+CARDS.length+' card texts and '+TEXTS.length+' texts in all were read; the audit\'s list has '+FIX.length+' places ('+did('LS28')+' corrected by LS28, '+did('LS35')+' by LS35, '+did('stands')+' that stand)');
+  L.say(LINES.length>=215&&NOTES.length>=2259&&CARDS.length>=400&&TEXTS.length>=4000&&FIX.length===86&&did('LS28')===64&&did('LS35')===16&&did('LS43')===1&&did('stands')===5,
+    'TC-LS35-01 node DENOMINATOR '+LINES.length+' lines, '+NOTES.length+' notes with their boards, '+CARDS.length+' card texts and '+TEXTS.length+' texts in all were read; the audit\'s list has '+FIX.length+' places ('+did('LS28')+' corrected by LS28, '+did('LS35')+' by LS35, '+did('LS43')+' after LS43, '+did('stands')+' that stand)');
   L.say(boardsWithOneAtHome>=1500&&T.price.length>=2&&T.file.length>=15&&T.back.length>=8&&T.retreat.length>=15,
     'TC-LS35-01 node DENOMINATOR every reader had words to read: '+boardsWithOneAtHome+' notes stand on a board with a knight or bishop still at home, '+T.price.length+' cards name a price in pawns, '+T.file.length+' name an open or half-open file, '+T.back.length+' notes give or win a pawn back, '+T.retreat.length+' call their move a retreat',
     {atHome:boardsWithOneAtHome,price:T.price.length,file:T.file.length,back:T.back.length,retreat:T.retreat.length});
   L.say(!red('dev').length,'TC-LS35-02 node DEVELOPED: of '+boardsWithOneAtHome+' notes on a board with a knight or bishop at home, and '+CARDS.length+' card texts, none calls that side developed ('+T.dev.length+' say it of a side at all)'+show(red('dev')),red('dev').map(x=>x.at+' | '+x.why));
   L.say(!red('price').length,'TC-LS35-03 node A PRICE IN PAWNS: all '+T.price.length+' cards that name one have it right at the end of their line'+show(red('price')),red('price').map(x=>x.at+' | '+x.why));
-  L.say(!red('file').length,'TC-LS35-04 node A FILE A CARD NAMES: none of the '+T.file.length+' is shut'+show(red('file')),red('file').map(x=>x.at+' | '+x.why));
+  L.say(!red('file').length,'TC-LS35-04 node A FILE A CARD NAMES: all '+T.file.length+' are as open as the card says'+show(red('file')),red('file').map(x=>x.at+' | '+x.why));
   L.say(!red('back').length,'TC-LS35-05 node BACK: all '+T.back.length+' notes that give or win a pawn back do so on their boards'+show(red('back')),red('back').map(x=>x.at+' | '+x.why));
   L.say(!red('retreat').length,'TC-LS35-06 node A RETREAT: all '+T.retreat.length+' go back toward their own first rank'+show(red('retreat')),red('retreat').map(x=>x.at+' | '+x.why));
   L.say(!red('hyphen').length,'TC-LS35-07 node NOTATION: none of the '+TEXTS.length+' texts writes a piece\'s move with a hyphen'+show(red('hyphen')),red('hyphen').map(x=>x.at+' | '+x.why));
-  L.say(T.list.length===80&&!red('list').length,'TC-LS35-08 node THE AUDIT\'S LIST: none of the '+T.list.length+' places it found untrue carries the words it quoted'+show(red('list')),red('list').map(x=>x.at+' | '+x.why));
+  L.say(T.list.length===81&&!red('list').length,'TC-LS35-08 node THE AUDIT\'S LIST: none of the '+T.list.length+' places it found untrue carries the words it quoted'+show(red('list')),red('list').map(x=>x.at+' | '+x.why));
   L.note('the '+STANDS.length+' that stand, each with its ruling: '+STANDS.join(' || '));
 },'562-lesson-notes-the-second-audits-words');

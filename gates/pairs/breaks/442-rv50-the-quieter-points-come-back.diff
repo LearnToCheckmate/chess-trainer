@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..3bb57b1 100644
+index b016746..82b018e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3689,3 +3689,3 @@ function reviewText0(a,ctx){
-   let did=uniq(d.map((x,i)=>(_XW&&i===0)?_XW.s:rtGist(x,ctx.nextPos,M,V))).slice(0,2);
--  if(ctx.pos&&_mv0&&!_mv0.promo&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=uniq(did.concat(rtQuiet(ctx.pos,_mv0,V))).slice(0,2);
-+  if(ctx.pos&&_mv0&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=uniq(did.concat(rtQuiet(ctx.pos,_mv0,V))).slice(0,2);
+@@ -4454,3 +4454,3 @@ function reviewText0(a,ctx){
+   let did=uniq(_d.map((x,i)=>(_XW&&i===0)?_XW.s:rtGist(x,ctx.nextPos,M,V))).slice(0,2);
+-  if(ctx.pos&&_mv0&&!_mv0.promo&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=uniq(did.concat(rtQuiet(ctx.pos,_mv0,V,num))).slice(0,2);
++  if(ctx.pos&&_mv0&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=uniq(did.concat(rtQuiet(ctx.pos,_mv0,V,num))).slice(0,2);
    if(ctx.pos&&_mv0&&(L==='Best'||L==='Excellent'||L==='Good'||L==='Book'||L==='Great')){   // HEX-R-02: the point the board proves comes first
-@@ -3694,6 +3694,6 @@ function reviewText0(a,ctx){
+@@ -4459,6 +4459,6 @@ function reviewText0(a,ctx){
      if(rd.length&&_XW)did=uniq(did.slice(0,1).concat(rd)).slice(0,2);   /* RV49: what the exchange came to is said first, what the capture stops or threatens after it */
 -    else if(rd.length&&!_mv0.promo)did=uniq(rd.concat(did.filter(x=>!/ out of danger$/.test(x)))).slice(0,2);
 +    else if(rd.length)did=uniq(rd.concat(did.filter(x=>!/ out of danger$/.test(x)))).slice(0,2);

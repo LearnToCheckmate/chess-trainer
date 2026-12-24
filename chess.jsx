@@ -1815,7 +1815,7 @@ const revChain=(rv,i)=>{try{const a=rv.plies[i-1]&&rv.plies[i-1].move,b=rv.plies
    ('It wins Black's queen' over a queen swap). A move anywhere else ends the exchange. revPrev is what both callers of reviewText hand it about the move before. */
 const revRun=(rv,i)=>{const out=[];try{const b=rv.plies[i].move;for(let j=i-1;j>=0;j--){const m=rv.plies[j]&&rv.plies[j].move,p=rv.positions[j];if(!m||!p||m.tr!==b.tr||m.tc!==b.tc)break;
   const x=p.board[m.tr][m.tc]||(m.epCap?{t:'p',c:opp(p.turn)}:null);if((!x&&!m.promo)||(x&&x.c===p.turn))break;out.unshift({c:p.turn,t:x?x.t:null,g:(x?(SEEVAL[x.t]||0):0)+(m.promo?((SEEVAL[m.promo]||0)-1):0),p:m.promo||null});if(!x)break;}}catch(e){}return out;};
-const revPrev=(rv,i)=>(i>0&&rv&&rv.plies&&rv.plies[i-1]&&rv.positions)?{move:rv.plies[i-1].move,pos:rv.positions[i-1],chain:revChain(rv,i-1),run:revRun(rv,i)}:null;
+const revPrev=(rv,i)=>(i>0&&rv&&rv.plies&&rv.plies[i-1]&&rv.positions)?{move:rv.plies[i-1].move,pos:rv.positions[i-1],chain:revChain(rv,i-1),run:revRun(rv,i),fx:(rv.analysis&&rv.analysis[i-1]&&rv.analysis[i-1].fx)||null,slip:/^(?:Blunder|Mistake|Inaccuracy|Miss)$/.test(((rv.analysis&&rv.analysis[i-1]&&rv.analysis[i-1].cls)||{}).label||'') /* RV82 */}:null;
 const revNoTxt=(rv,i)=>revNo(rv,i)+(revMover(rv,i)==='w'?'.':'…');
 /* The move strip and the key-moments rows render the number and its dot as TWO text nodes, as they did before revNo: one node
    shapes about 0.1px narrower per number, and that drift moved gate 26's pinned occluded set under the review's sheet at 375x568. */
@@ -2411,8 +2411,8 @@ function moveGist(pos,mv){
     if(pc.t==='p'&&(mv.tr===3||mv.tr===4)&&(mv.tc===3||mv.tc===4))D.push({r:35,s:'stakes out the center'});
     // --- a rook arriving on a file with no pawns left on it (RV49: arriving - a rook that moves along its own file was on it already: 78 of the 137 sentences of his 40 games that said it)
     if(pc.t==='r'&&mv.fc!==mv.tc){
-      let pawns=0;for(let r=0;r<8;r++){const p=nb[r][mv.tc];if(p&&p.t==='p')pawns++;}
-      if(pawns===0)D.push({r:38,s:'takes the open '+FILES[mv.tc]+' file'});
+      const bare=(c)=>{for(let r=0;r<8;r++){const p=nb[r][c];if(p&&p.t==='p')return false;}return true;};
+      if(bare(mv.tc)&&[0,1,2,3,4,5,6,7].filter(bare).length<=4)D.push({r:38,s:'takes the open '+FILES[mv.tc]+' file'});   /* RV82, the second reader: with most of the files open (65...Rc7+ of an endgame with one pawn) that is no reason */
     }
     /* --- a passed pawn: nothing of theirs can stop it on its file or either neighbour. RV49: the move MAKES one only when the pawn was not passed before it; a pawn that
        was passed already is pushed (62 of the 79 'makes a passed pawn' of his 40 games and the audit's), and when it captures, the capture is what is said */
@@ -2445,6 +2445,11 @@ function moveGist(pos,mv){
             if(!first){first=p;}
             else{
               const fv=SEEVAL[first.t]||0,sv=SEEVAL[p.t]||0;
+              /* RV82, the second reader: a pin that stood before the move is not what the move does ('7.Qd2 was better: it pins your bishop to the queen', and the queen on d1 looked at the bishop already) */
+              const f0=(()=>{const q=[r-dr,c-dc];while(inB(q[0],q[1])){const x=nb[q[0]][q[1]];if(x&&x!==nb[mv.tr][mv.tc]&&x.c===them)return [q[0],q[1]];q[0]-=dr;q[1]-=dc;}return null;})();
+              const was=!!f0&&(()=>{const a=pos.board[f0[0]][f0[1]],b=pos.board[r][c];if(!a||!b||a.t!==first.t||b.t!==p.t||a.c!==them||b.c!==them)return false;for(let y=f0[0]+dr,x=f0[1]+dc;y!==r||x!==c;y+=dr,x+=dc)if(pos.board[y][x])return false;
+                for(let y=f0[0]-dr,x=f0[1]-dc;inB(y,x);y-=dr,x-=dc){const z=pos.board[y][x];if(z)return z.c===me&&(z.t==='q'||z.t===(dr&&dc?'b':'r'));}return false;})();
+              if(was)break;
               if(fv>=3){                                     // pinning a pawn is true and pointless
                 if(p.t==='k'){D.push({r:80,s:'pins the '+PNAME[first.t]+' to the king'});pinned=true;}
                 else if(sv>fv&&sv>=5){D.push({r:70,s:'pins the '+PNAME[first.t]+' to the '+PNAME[p.t]});pinned=true;}
@@ -3874,13 +3879,13 @@ function rtGist(cl,post,side,V){
   if(x==='castles the king to safety')return 'castles the king to safety';
   if((m=/^develops the (\w+)$/.exec(x)))return 'brings a '+m[1]+' out';
   if(/^stakes out the cent(re|er)$/.test(x))return 'puts a pawn in the center';
-  if((m=/^takes the open (\w) file$/.exec(x)))return 'puts a rook on the open '+m[1]+' file';
+  if((m=/^takes the open (\w) file$/.exec(x)))return 'puts a rook on the open '+m[1]+'-file';
   if(/^(?:makes|pushes) a passed pawn$/.test(x))return x;
   if(/^(?:takes the \w+ and )?makes a new \w+$/.test(x))return x;   // RV50: 'takes the rook and makes a new queen', the words of his record
   if((m=/^chases the (\w+) off ([a-h][1-8])$/.exec(x)))return 'attacks '+(side?V.P(side==='w'?'b':'w'):'the')+' '+m[1]+', so it has to move';
   if((m=/^hits the (\w+) on ([a-h][1-8])$/.exec(x)))return 'attacks '+own(m[2])+' '+m[1]+' on '+m[2];
   if((m=/^pins the (\w+) to the (\w+)$/.exec(x)))return 'pins '+(side?V.P(side==='w'?'b':'w'):'the')+' '+m[1]+' to the '+m[2];
-  if((m=/^(wins|takes) the (\w+)(?: for the (\w+))?$/.exec(x)))return m[1]+' '+(side?V.P(side==='w'?'b':'w'):'a')+' '+m[2]+(m[3]?(' for a '+m[3]):'');   // RV49: the price ('for a knight'), and a capture nobody took back ('takes')
+  if((m=/^(wins|takes) the (\w+)(?: for the (\w+))?$/.exec(x)))return m[1]+' '+(m[1]==='wins'&&m[2]==='pawn'?'a':side?V.P(side==='w'?'b':'w'):'a')+' '+m[2]+(m[3]?(' for a '+m[3]):'');   // RV49: the price ('for a knight'), and a capture nobody took back ('takes')
   if(/^starts a trade on [a-h][1-8]$/.test(x))return x;
   if((m=/^gives up the (\w+) for the (\w+)$/.exec(x)))return 'gives up a '+m[1]+' for a '+m[2];
   if((m=/^trades the (\w+) for the (\w+)( and wins .+)?$/.exec(x)))return 'trades a '+m[1]+' for a '+m[2]+(m[3]||'');
@@ -3914,20 +3919,27 @@ function rtExch(X,post,M,V,F){try{
 }catch(e){return null;}}
 // the two quiet readings (4h): a move that adds a defender to an attacked piece ('backs up your pawn on d4') and one that opens a line for
 // a bishop, rook or queen ('lets your f1 bishop out'), each from the two positions alone
-function rtQuiet(pre,mv,V){const out=[];try{const M=pre.turn,Ot=M==='w'?'b':'w',post=makeMove(pre,mv),A={...post,turn:M};
+/* RV82 (the second app audit's B1-08): NO FILLER. 112 of 176 'backs up' named a piece nothing could win, and the first one met from the left; it is said now of a man that could be won before the move and
+   cannot after it, the dearest. All 27 first moves 1.e4 and 1...e5 'let the queen out': the bishop is named before the rook, and the queen not at all in the first ten moves. The move after which he can
+   castle says that, not that the rook is let out. */
+function rtQuiet(pre,mv,V,num){const out=[];try{const M=pre.turn,Ot=M==='w'?'b':'w',post=makeMove(pre,mv),A={...post,turn:M,ep:null},g0={...pre,turn:Ot,ep:null};
   const defs=(b,r,c)=>{let n=0;for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){const x=b[rr][cc];if(x&&x.c===M&&!(rr===r&&cc===c)&&moveHits(b,rr,cc,r,c))n++;}return n;};
-  for(let r=0;r<8&&out.length<1;r++)for(let c=0;c<8;c++){const q=post.board[r][c];if(!q||q.c!==M||q.t==='k'||(r===mv.tr&&c===mv.tc))continue;
+  let bk=null;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=post.board[r][c];if(!q||q.c!==M||q.t==='k'||(r===mv.tr&&c===mv.tc))continue;
     /* batch 13 (jobs/review-sentences-name-what-the-moves-do-2026-11-12): 'backs up' is said only of a piece the opponent ATTACKS after the
        move (the design's 4h: 'adds a defender to an attacked piece'). The test here asked only whether the mover's own side reached the
        square, so 3.Ke2 out of a check read 'It backs up your bishop on f1' and 3...Nb6 'It backs up your rook on a8' - pieces nothing attacks. */
-    if(!isAttacked(post.board,r,c,M))continue;if(!isAttacked(post.board,r,c,Ot))continue;if(defs(post.board,r,c)>defs(pre.board,r,c)){out.push('backs up '+V.P(M)+' '+RT_PW[q.t]+' on '+rtSq(r,c));break;}}
+    if(!isAttacked(post.board,r,c,Ot)||defs(post.board,r,c)<=defs(pre.board,r,c))continue;const w=seeSq(g0,r,c,Ot);if(w<1||seeSq(post,r,c,Ot)>=1)continue;
+    if(!bk||w>bk.w)bk={w,t:q.t,r,c};}
+  if(bk)out.push('backs up '+V.P(M)+' '+RT_PW[bk.t]+' on '+rtSq(bk.r,bk.c));
   /* the design pair's residual A3: with the mover IN CHECK every piece that cannot answer the check has no legal move, so any answer to the
      check 'let out' whichever bishop came first on the board (3.Ke2 after 2...Bb4+ read 'lets your c1 bishop out'). The count means
      something only when the position before the move is not a check. */
   if(isInCheck(pre.board,M))return out;
-  const cnt=(g,r,c)=>getLegal(g).filter(m=>m.fr===r&&m.fc===c).length;
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=pre.board[r][c];if(!q||q.c!==M||'brq'.indexOf(q.t)<0||(r===mv.fr&&c===mv.fc))continue;
-    const b0=cnt(pre,r,c),b1=cnt(A,r,c);if(b0<=1&&b1>=b0+2){out.push('lets '+V.P(M)+' '+rtSq(r,c)+' '+RT_PW[q.t]+' out');break;}}
+  const lm0=getLegal(pre),lm1=getLegal(A),cas=(ms)=>ms.some(m=>m.castle);if(!cas(lm0)&&cas(lm1))out.push('clears the way to castle');
+  const cnt=(ms,r,c)=>ms.filter(m=>m.fr===r&&m.fc===c).length;let lt=null;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=pre.board[r][c],k=q&&q.c===M?'brq'.indexOf(q.t):-1;if(k<0||(k===2&&(num||1)<=10)||(r===mv.fr&&c===mv.fc))continue;
+    const b0=cnt(lm0,r,c),b1=cnt(lm1,r,c);if(b0<=1&&b1>=b0+2&&(!lt||k<lt.k))lt={k,t:q.t,r,c};}
+  if(lt&&!(lt.k===1&&out.length&&/castle$/.test(out[out.length-1])))out.push('lets '+V.P(M)+' '+rtSq(lt.r,lt.c)+' '+RT_PW[lt.t]+' out');
 }catch(e){}return out;}
 /* RV81: ONE SENTENCE ASKS concreteRead THE SAME QUESTION UP TO SIX TIMES (the ladder, the better move, a quicker mate; all of it again for the narrower box), and a mate in two is searched each time: 70 ms for
    a step of a review in the build container, 380 at the slowest. The answer is kept with the position it is about. */
@@ -3945,6 +3957,8 @@ function rtRead(pre,mv,num,V){const out=[];try{if(!pre||!mv)return out;const M=p
   else if(cr.k==='matethreat'&&(m=/ threatens (\S+) mate\.$/.exec(cr.say)))out.push('threatens '+(num+1)+(M==='w'?'.':'...')+m[1]+' mate');
   else if(cr.k==='save'&&(m=/ moves the (\w+) out of the attack from the (\w+) on ([a-h][1-8])\.$/.exec(cr.say)))out.push('moves '+V.P(M)+' '+m[1]+' away from '+V.P(Ot)+' '+m[2]+' on '+m[3]);
 }catch(e){}return out;}
+// two men of one side with their squares: 'your king on g1 and rook on c1'; two of a kind 'your rooks on a1 and h1' (RV82)
+const rtTwo=(P,a,b)=>P+' '+(a.t===b.t?(RT_PW[a.t]+'s on '+a.sq+' and '+b.sq):(RT_PW[a.t]+' on '+a.sq+' and '+RT_PW[b.t]+' on '+b.sq));
 // pieces of `side` that the piece on (r,c) attacks and that are loose or worth more than it (H5): the fork test, both named
 function rtForkT(board,r,c,side){const a=board[r][c];if(!a)return [];const av=SEEVAL[a.t]||0,out=[];
   for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){const q=board[rr][cc];if(!q||q.c!==side||!moveHits(board,r,c,rr,cc))continue;
@@ -3971,6 +3985,36 @@ function rtTaker(g,r,c){try{const cs=getLegal(g).filter(m=>m.tr===r&&m.tc===c).m
 /* the ladder (4c) for a slip by `M`: W1 mate, W2 a piece left to be taken, W3 something the better move took, W4 a reply that forks,
    W5 a reply whose follow-up threatens a fork, a piece or mate, W6 a reply the natural capture of which loses more; W7 (the engine
    line counted) is not read yet; W8 is the fallback. H3: a material reason on an Inaccuracy means the reading is wrong, so it is skipped. */
+/* RV82 (batch 18, B4): THE WORDS OF AN ENGINE THREAT, taken out of rung W5 so the slip that allows it and the move that makes it say the same. F: the sheet of the slip; post: the position the reply is
+   played in; rep: the reply; rNum: its move number. {T1: the threatening move with its number, wc: ', which wins their queen' or '', net: what its line keeps, in pawns} or {mate: 'mate: 28...Qxf2 mate' and
+   its like, n: in how many moves}; null: no threat worth naming. The rules are RV81's and #555's, as they stood in the rung. */
+function fxThreatSay(F,post,rep,rNum,V){try{const T=F&&F.threat;if(!fxThreatReal(T)||T.rep!==fxU(rep))return null;const M=F.M,Ot=F.Ot,g3=makeMove(post,rep),g4={...g3,turn:Ot,ep:null};const tm=uciToMove(g4,T.u);
+      /* RV81 (the audit's B1-02): A THREAT IS SAID ONLY WHEN THE BEST ANSWER DOES NOT SIMPLY TAKE THE THREATENING PIECE. After 6...Qxd6 the line read 'White plays 7.Qxd6, threatening 8.Qxc7, which wins
+         Black's pawn', and 7...cxd6 takes that queen. The engine's own line after the move holds the answer (its second move, when its first is this reply): when it takes the piece that would carry
+         the threat out and the line then loses the mover less than a pawn, there is no threat to name. When the line still loses material (a queen that takes a rook and is taken: 22.Rh4 of his
+         games really traps her) the sentence stands. */
+      const ans5=(F.after.line.ucis[0]===fxU(rep)&&F.after.line.ucis[1])?uciToMove(g3,F.after.line.ucis[1]):null;
+      /* RV82 (B1-02's k101): whether taking it pays is what counts, not what the line loses elsewhere: 18.Bxd6, 'threatening 19.Bxc7, which wins your queen', and 18...Qxd6 takes that bishop for the one it took; the d4 pawn that falls later is another matter. */
+      const gone5=ans5?(ans5.tr===rep.tr&&ans5.tc===rep.tc):F.after.line.ucis[0]!==fxU(rep);   // where the sheet's line starts with another reply, its answer to this one is not known, and the board is asked
+      if(!tm||(gone5&&tm.fr===rep.tr&&tm.fc===rep.tc&&seeSq(g3,rep.tr,rep.tc,M)>=1))return null;
+      const T1=(rNum+1)+(Ot==='b'?'...':'.')+rtSay(T.line.sans[0]);
+      if(T.mate){const n=T.mate.n;const run=(T.line.mate&&T.line.sans.length===2*n-1)?(rtRun(T.line.sans,Ot,rNum+1,false)+' mate'):'';
+        return {T1,n,mate:run&&n<=FX_MATE_SAY_MAX?('mate: '+run):(fxMateIn(n)+', starting '+T1)};}   /* #555 B2 q3: past five, 'a forced mate' with no count and no run */
+      /* RV81 (B1-02): THE PIECE NAMED IS THE ONE THE THREAT ITSELF TAKES. It was the largest piece taken anywhere in the threat's line ('threatening 23...bxc3, which wins White's rook', with a knight on
+         c3), or 'material' where one queen fell for a bishop. What the threatening move takes is named: 'wins' it when the line keeps its worth, 'and more' two points or more beyond it, 'for a bishop'
+         when, like for like crossed out, that is all that is given for it, and 'takes' it when the line gives as much back and wins something else. A threat that takes nothing itself names what its
+         line wins (fxNames), or 'material'. */
+      /* RV82, the second reader's 12: '...Qd2, threatening 49...Ka7, which wins a queen for a bishop' - a quiet move of the king, and what it wins falls elsewhere two moves later. A threat that takes nothing
+         and gives no check is named only when the man it moves attacks, from where it lands, what the line then takes. */
+      if(!tm.epCap&&!g4.board[tm.tr][tm.tc]&&!tm.promo&&!/\+$/.test(String(T.line.sans[0]))){const g5=makeMove(g4,tm),y5=T.line.caps.find(x=>x.side===Ot&&x.k>0),u5=y5?String(T.line.ucis[y5.k]).slice(2,4):'';if(!u5||!moveHits(g5.board,tm.tr,tm.tc,8-(+u5[1]),FILES.indexOf(u5[0]))){const f5=rtForkT(g5.board,tm.tr,tm.tc,M).filter(x=>x.t==='k'||x.v>=3);   /* two men attacked at once can be seen: '...e5, threatening 9...e4, which attacks your bishop on d3 and knight on f3 at once' */
+          return f5.length>=2?{T1,net:T.line.net,wc:', which attacks '+rtTwo(V.P(M),f5[0],f5[1])+' at once'}:null;}}
+      const pawnOr=(t)=>t==='p'?'a pawn':(V.P(M)+' '+RT_PW[t]);
+      const x5=tm.epCap?{t:'p'}:g4.board[tm.tr][tm.tc],v5=x5?(SEEVAL[x5.t]||0):0,n5=fxNames(T.line,Ot,V.P(M)),m5=/^a (\w+) for a (\w+)$/.exec(n5);
+      return {T1,net:T.line.net,wc:!(T.line.net>=1)?'':x5?((T.line.net>=v5-1)?(', which wins '+pawnOr(x5.t)+((v5<9&&T.line.net>=v5+2)?' and more':'')):(m5&&m5[1]===RT_PW[x5.t])?(', which wins '+V.P(M)+' '+m5[1]+' for a '+m5[2]):(', which takes '+pawnOr(x5.t))):
+          (', which wins '+n5)};}catch(e){return null;}}
+// RV82: the dearest man of M (no pawn, no king) that the reply's own piece attacks from where it lands, did not attack from where it stood, and could win there if M passed; null when there is none
+function rtNewHit(post,g3,rep,M){let best=null;try{const Ot=M==='w'?'b':'w',g4={...g3,turn:Ot,ep:null};for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=g3.board[r][c];if(!q||q.c!==M||q.t==='k'||(SEEVAL[q.t]||0)<3)continue;
+    if(!moveHits(g3.board,rep.tr,rep.tc,r,c)||moveHits(post.board,rep.fr,rep.fc,r,c)||!(seeSq(g4,r,c,Ot)>=2))continue;const v=SEEVAL[q.t];if(!best||v>best.v)best={t:q.t,sq:rtSq(r,c),v};}}catch(e){}return best;}
 function rtLadder0(a,ctx,V,L,w8only){
   const pre=ctx.pos,mv=ctx.ply&&ctx.ply.move,post=ctx.nextPos,num=ctx.moveNo||1;if(!pre||!mv||!post)return null;
   const M=pre.turn,Ot=M==='w'?'b':'w',small=L==='Inaccuracy';
@@ -4003,16 +4047,21 @@ function rtLadder0(a,ctx,V,L,w8only){
     if(!F&&cb&&cb.k==='mate1'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed checkmate: '+BN+' was mate.',usedBest:true};
     if(!F&&cb&&cb.k==='mate2'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed a mate in two that starts '+BN+'.',usedBest:true};
     if(cb&&cb.k==='take'){const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];if(pc&&tk&&!(small&&(SEEVAL[tk.t]||0)>=3))
-      take3={w:'W3',t:rtCap(V.P(M))+' '+RT_PW[pc.t]+' could take '+V.P(Ot)+' '+RT_PW[tk.t]+(bm.promo?(' and make a new '+(PNAME[bm.promo]||'queen')):'')+': '+BN+'.',usedBest:true};
+      take3={w:'W3',take:true,t:rtCap(V.P(M))+' '+RT_PW[pc.t]+' could take '+V.P(Ot)+' '+RT_PW[tk.t]+(bm.promo?(' and make a new '+(PNAME[bm.promo]||'queen')):'')+': '+BN+'.',usedBest:true};
       /* RV81 (the audit's B1-13): THE MOVE PLAYED TOOK SOMETHING TOO, SO THE TWO CAPTURES ARE COMPARED. 15.Bxd6 took a queen and read 'White's bishop could take Black's rook: 15.Bxd1', with no word on
          the queen or on 15...Rxd6; 31.Rxf3 took the very rook the sentence said the knight could take. cmp is a sentence of its own, said before the capture missed: what the move took (and with
          which piece, when the better move takes the same one), what the reply takes, and the count of the board where the engine's line shows nothing more taken. */
       try{const c3=mv.epCap?{t:'p'}:pre.board[mv.tr][mv.tc],mp=pre.board[mv.fr][mv.fc];if(take3&&c3&&mp&&!mv.promo){const same=bm.tr===mv.tr&&bm.tc===mv.tc&&!bm.epCap;
-          const y=rep?post.board[rep.tr][rep.tc]:null;let c=rtCap(V.S(M))+' took '+V.P(Ot)+' '+RT_PW[c3.t]+(same?(' with the '+RT_PW[mp.t]):'');
-          if(y&&y.c===M){c+=', but '+RN+' takes '+V.P(M)+' '+RT_PW[y.t];
+          /* RV82, the second reader's 22 and 35: 'Their queen could take your rook: 14.Qxf3' stood over 14.gxf3, which took that rook, and 'Your queen could take their rook: 21...Qxb6' over 21...Rxb7, a rook taken too */
+          const y=rep?post.board[rep.tr][rep.tc]:null;
+          const loss3=y&&y.c===M?(SEEVAL[y.t]||0)-seeSq(makeMove(post,rep),rep.tr,rep.tc,M):0,by3=y&&y.c===M?post.board[rep.fr][rep.fc]:null;   // what the reply's capture costs once it has been taken back
+          if(!bm.promo&&(same||c3.t===tk.t||!(y&&y.c===M)))take3.t=same?('Taking '+V.P(Ot)+' '+RT_PW[tk.t]+' with the '+(pc.t===mp.t?'other ':'')+RT_PW[pc.t]+' was better: '+BN+'.'):c3.t===tk.t?('Taking the other '+RT_PW[tk.t]+' was better: '+BN+'.'):('Taking '+V.P(Ot)+' '+RT_PW[tk.t]+', not the '+RT_PW[c3.t]+', was better: '+BN+'.');   /* B1-13's k127: 19...fxg3 took a pawn and left the bishop */
+          if(!bm.promo&&same&&y&&y.c===M){take3.short=take3.t;const n3=loss3>=1?(' takes '+V.P(M)+' '+RT_PW[y.t]):by3&&by3.t===y.t?(' trades '+RT_PW[y.t]+'s'):'';if(n3)take3.t+=' Now '+RN+n3+'.';}   /* the one sentence says what both moves took; what the wrong hand cost follows it */
+          let c=rtCap(V.S(M))+' took '+V.P(Ot)+' '+RT_PW[c3.t]+(same?(' with the '+RT_PW[mp.t]):''),cS='';
+          if(y&&y.c===M){c+=', but '+RN+' takes '+V.P(M)+' '+RT_PW[y.t];cS=c+'.';
             const Lq=F&&F.after.line;if(Lq&&Lq.ucis[0]===fxU(rep)&&!Lq.caps.some(x=>x.k===1)){const T2=matStand(makeMove(post,rep).board,M),be=V.k?(V.S(M)==='you'?'you are':'they are'):((M==='w'?'White':'Black')+' is');
               c+=T2.k==='even'?' and material is even':T2.k==='down'?(', and '+be+' '+T2.txt+' down'):T2.k==='up'?(', and '+be+' '+T2.txt+' up'):'';}}
-          if((y&&y.c===M)||same)take3.cmp=c+'.';}}catch(e){}}}   /* RV50: a capture that promotes says both */
+          if(y&&y.c===M&&!same){take3.cmp=c+'.';take3.cmpS=cS;}}}catch(e){}}}   // cmpS: without the count, for a box that has no room for it (B1-13's 15.Bxd6)   /* RV50: a capture that promotes says both */
   if(w8only==='take')return take3||{w:'W8',t:null,RF,so,can,repPlayed};
   /* RV51 (batch 18, B4; jobs/a-blunder-sentence-names-what-is-lost-first-2026-12-23; the audit's finding A8-05): WHAT THE MOVE LOST IS SAID BEFORE WHAT IT MISSED.
      The capture the better move had (take3) stood above every rung about the move played, so 18.Qd5, a queen put where a knight takes it, read only 'White's
@@ -4041,43 +4090,34 @@ function rtLadder0(a,ctx,V,L,w8only){
   if(rep){const g3=makeMove(post,rep);
     // W4
     const f=rtForkT(g3.board,rep.tr,rep.tc,M).filter(x=>x.t!=='k'||true);
-    const tk=post.board[rep.tr][rep.tc],tkS=(tk&&tk.c===M&&(SEEVAL[tk.t]||0)>=3)?(', taking '+V.P(M)+' '+RT_PW[tk.t]+' and attacking '):', attacking ';   /* RV74 (RW14): 18...Qxc3 with check took a knight and the sentence spoke of the king and a pawn only */
-    if(f.length>=2&&!(small&&f.some(x=>x.t!=='k'&&x.v>=3)))return {w:'W4',mid:rtCap(so)+' '+PL+' '+RN+tkS+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.',short:rtCap(so)+' '+PL+' '+RN+tkS+'two pieces at once: '+f[0].sq+' and '+f[1].sq+'.',t:rtCap(so)+' '+PL+' '+RF+tkS+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.'};
+    const tk=post.board[rep.tr][rep.tc],tkP=(tk&&tk.c===M&&(SEEVAL[tk.t]||0)>=3)?(', taking '+V.P(M)+' '+RT_PW[tk.t]):'',tkS=tkP?(tkP+' and attacking '):', attacking ',tkT=tkP?(tkP+' and threatening '):', threatening ';   /* RV74 (RW14): 18...Qxc3 with check took a knight and the sentence spoke of the king and a pawn only */
+    /* RV82 (B1-02's k023): 26...Ra8 27.Bxf7 with check, Kxf7 28.Rxa8 loses a rook, and the sentence spoke of the king and the pawn on g6 'at once'. Where the second man is a pawn and the line loses two points or more, the line is what is said. */
+    const pawn2=f.length>=2&&f[1].t==='p'&&!!F&&F.lost>=2&&!F.after.line.mate;
+    if(f.length>=2&&!pawn2&&!(small&&f.some(x=>x.t!=='k'&&x.v>=3)))return {w:'W4',mid:rtCap(so)+' '+PL+' '+RN+tkS+rtTwo(V.P(M),f[0],f[1])+' at once.',short:rtCap(so)+' '+PL+' '+RN+tkS+'two pieces at once: '+f[0].sq+' and '+f[1].sq+'.',t:rtCap(so)+' '+PL+' '+RF+tkS+rtTwo(V.P(M),f[0],f[1])+' at once.'};
     /* RV51: a reply that takes something and keeps it is itself what the move lost, so the engine's line says that ('White wins Black's pawn: 13.Nxd4.') and not the threat that
        comes with it: over 12...Ra8, which left the d4 pawn, the line read 'White plays the knight move 13.Nxd4, threatening 14.Nxc6, which wins Black's pawn'. A mate threatened is
        still said first. */
-    if(F&&F.lost>=1&&post.board[rep.tr][rep.tc]&&!(F.threat&&F.threat.mate)&&seeSq(post,rep.tr,rep.tc,Ot)>=1){const p=fxPlain(ctx,V,F,null);if(p&&ladderClaimCheck(a,ctx,p).ok&&ladderEngineCheck(a,ctx,p,F).ok)return p;}
+    if(F&&F.lost>=1&&(pawn2||(post.board[rep.tr][rep.tc]&&!(F.threat&&F.threat.mate)&&seeSq(post,rep.tr,rep.tc,Ot)>=1))){const p=fxPlain(ctx,V,F,null);if(p&&ladderClaimCheck(a,ctx,p).ok&&ladderEngineCheck(a,ctx,p,F).ok)return p;}
     // W5, from the engine (#555 B2): the threat is the null-move search after the reply (the sheet's threat), said as mate when it is
     // mate and named only when it is worth FX_THREAT_MIN or more. No sheet, no threat: the old rung looked only for a follow-up fork, skipped
     // every check (so a mate threat was invisible) and took the first fork it found - 21 of his 40 'threatening' sentences were not the
     // engine's threat.
-    if(F&&!take3){const T=F.threat;if(fxThreatReal(T)&&T.rep===fxU(rep)){   /* RV51: with a capture missed, a threat the reply makes is not what this move lost - the rungs and the engine line that name a loss are asked, then the missed capture */const g4={...g3,turn:Ot,ep:null};const tm=uciToMove(g4,T.u);
-      /* RV81 (the audit's B1-02): A THREAT IS SAID ONLY WHEN THE BEST ANSWER DOES NOT SIMPLY TAKE THE THREATENING PIECE. After 6...Qxd6 the line read 'White plays 7.Qxd6, threatening 8.Qxc7, which wins
-         Black's pawn', and 7...cxd6 takes that queen. The engine's own line after the move holds the answer (its second move, when its first is this reply): when it takes the piece that would carry
-         the threat out and the line then loses the mover less than a pawn, there is no threat to name. When the line still loses material (a queen that takes a rook and is taken: 22.Rh4 of his
-         games really traps her) the sentence stands. */
-      const ans5=(F.after.line.ucis[0]===fxU(rep)&&F.after.line.ucis[1])?uciToMove(g3,F.after.line.ucis[1]):null;
-      const gone5=!!(tm&&ans5&&ans5.tr===rep.tr&&ans5.tc===rep.tc&&tm.fr===rep.tr&&tm.fc===rep.tc&&rtLostQ(F,post)<1);
-      if(tm&&!gone5){const ts=rtSay(T.line.sans[0]);const T1=(rNum+1)+(Ot==='b'?'...':'.')+ts;
-        if(T.mate){const n=T.mate.n;const run=(T.line.mate&&T.line.sans.length===2*n-1)?(rtRun(T.line.sans,Ot,rNum+1,false)+' mate'):'';
-          return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening mate.',t:rtCap(so)+' '+PL+' '+RF+', threatening '+(run&&n<=FX_MATE_SAY_MAX?('mate: '+run):(fxMateIn(n)+', starting '+T1))+'.',engine:true};}   /* #555 B2 q3: past five, 'a forced mate' with no count and no run */
-        let wc='';
-        /* RV81 (B1-02): THE PIECE NAMED IS THE ONE THE THREAT ITSELF TAKES. It was the largest piece taken anywhere in the threat's line ('threatening 23...bxc3, which wins White's rook', with a knight on
-           c3), or 'material' where one queen fell for a bishop. What the threatening move takes is named: 'wins' it when the line keeps its worth, 'and more' two points or more beyond it, 'for a bishop'
-           when, like for like crossed out, that is all that is given for it, and 'takes' it when the line gives as much back and wins something else. A threat that takes nothing itself names what its
-           line wins (fxNames), or 'material'. */
-        const x5=tm.epCap?{t:'p'}:g4.board[tm.tr][tm.tc],v5=x5?(SEEVAL[x5.t]||0):0,n5=fxNames(T.line,Ot,V.P(M)),m5=/^a (\w+) for a (\w+)$/.exec(n5);
-        if(T.line.net>=1)wc=x5?((T.line.net>=v5-1)?(', which wins '+V.P(M)+' '+RT_PW[x5.t]+((v5<9&&T.line.net>=v5+2)?' and more':'')):(m5&&m5[1]===RT_PW[x5.t])?(', which wins '+V.P(M)+' '+m5[1]+' for a '+m5[2]):(', which takes '+V.P(M)+' '+RT_PW[x5.t])):
-          (', which wins '+n5);
-        return {w:'W5',...(wc?{mid:rtCap(so)+' '+PL+' '+RN+', threatening '+T1+wc+'.'}:null),short:rtCap(so)+' '+PL+' '+RN+', threatening '+T1+'.',t:rtCap(so)+' '+PL+' '+RF+', threatening '+T1+wc+'.',engine:true};}}}   /* RV81: the middle form keeps what the threat wins and leaves the piece word out */
+    if(F&&!take3){const x5=fxThreatSay(F,post,rep,rNum,V);   /* RV51: with a capture missed, a threat the reply makes is not what this move lost - the rungs and the engine line that name a loss are asked, then the missed capture */
+      if(x5&&x5.mate)return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening mate.',t:rtCap(so)+' '+PL+' '+RF+tkT+x5.mate+'.',engine:true};
+      /* RV82, the second reader's 16 and 49: '27.Rfd1, threatening 28.Qe6 with check, which wins their queen' stood where the rook on d1 attacks that queen, and '...Qe3, threatening 35...Rf5' where the queen
+         attacks a knight nothing guards. Where the reply's own piece now attacks a man that can be won, worth what the threat wins, and the threat is not that capture, the attack is what is said. */
+      const T5=fxThreatReal(F.threat)&&!F.threat.mate&&F.threat.rep===fxU(rep)?F.threat:null,a5=T5?rtNewHit(post,g3,rep,M):null;
+      if(a5&&T5.u.slice(2,4)!==a5.sq&&a5.v>=T5.line.net-1){const at5=tkS+(tkP&&tk.t===a5.t?'the other':(V.P(M)+' '+RT_PW[a5.t]))+' on '+a5.sq+'.';return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+at5,t:rtCap(so)+' '+PL+' '+RF+at5,engine:true};}
+      if(x5)return {w:'W5',...(x5.wc?{mid:rtCap(so)+' '+PL+' '+RN+tkT+x5.T1+x5.wc+'.'}:null),short:rtCap(so)+' '+PL+' '+RN+', threatening '+x5.T1+'.',t:rtCap(so)+' '+PL+' '+RF+tkT+x5.T1+x5.wc+'.',engine:true};}   /* RV81: the middle form keeps what the threat wins and leaves the piece word out */
     // W6, short of defenders: the reply adds an attacker to a piece of theirs that is now attacked more times than it is guarded
-    {try{const nb=g3.board;let best=null;
+    if(!(tk&&tk.c===M&&(SEEVAL[tk.t]||0)>=3)){try{const nb=g3.board;let best=null;   /* RV82, the second reader's 25: 27.Bxd5 takes a bishop, and the sentence spoke of the pawn behind it */
       for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=nb[r][c];if(!q||q.c!==M||q.t==='k'||!moveHits(nb,rep.tr,rep.tc,r,c))continue;
         const att=[],def=[];for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){const x=nb[rr][cc];if(!x||(rr===r&&cc===c))continue;if(moveHits(nb,rr,cc,r,c))(x.c===M?def:att).push(x);}
         if(att.length>=2&&att.length>def.length&&(!best||(SEEVAL[q.t]||0)>best.v))best={v:SEEVAL[q.t]||0,q,sq:rtSq(r,c),att,def};}
-      if(best){const an=best.att.slice(0,2).map(x=>RT_PW[x.t]);const both=an[0]===an[1]?('both '+an[0]+'s'):(rtCap(an[0])+' and '+an[1]+' both');
-        const guard=best.def.length===0?'and nothing guards it':best.def.length===1?('and only '+V.P(M)+' '+RT_PW[best.def[0].t]+' guards it'):'';
-        return {w:'W6',short:rtCap(so)+' '+PL+' '+RN+': '+V.P(M)+' '+RT_PW[best.q.t]+' on '+best.sq+' is short of defenders.',t:rtCap(so)+' '+PL+' '+RF+': '+(an[0]===an[1]?both:both)+' aim at '+V.P(M)+' '+RT_PW[best.q.t]+' on '+best.sq+(guard?(', '+guard):'')+'.'};}}catch(e){}}
+      if(best){const an=best.att.slice(0,2).map(x=>RT_PW[x.t]);const both=an[0]===an[1]?('two '+an[0]+'s'):('a '+an[0]+' and a '+an[1]);
+        const guard=best.def.length===0?'and nothing guards it':best.def.length===1?('and only '+(best.def[0].t==='k'?V.P(M)+' king':'a '+RT_PW[best.def[0].t])+' guards it'):'';
+        const aim6=both+' now aim at '+V.P(M)+' '+RT_PW[best.q.t]+' on '+best.sq+(guard?(', '+guard):'')+'.';
+        return {w:'W6',short:rtCap(so)+' '+PL+' '+RN+': '+V.P(M)+' '+RT_PW[best.q.t]+' on '+best.sq+' is short of defenders.',mid:rtCap(so)+' '+PL+' '+RN+': '+aim6,t:rtCap(so)+' '+PL+' '+RF+': '+aim6};}}catch(e){}}
     // W6: the natural capture of the replying piece loses more than it wins
     try{const caps=getLegal(g3).filter(m=>m.tr===rep.tr&&m.tc===rep.tc);
       const before=new Set(getLegal({...g3,turn:Ot}).filter(m=>g3.board[m.tr][m.tc]&&g3.board[m.tr][m.tc].c===M).map(m=>m.tr*8+m.tc));
@@ -4162,6 +4202,11 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
     else if(r.w==='W3'){if(!bm)return no('W3 with no best move');const gb=makeMove(pre,bm);
       if((m=/missed checkmate: (\S+(?: with check)?) was mate\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(!mate1(gb))return no('W3 says '+m[1]+' was mate and it is not');}
       else if((m=/missed a mate in two that starts (\S+(?: with check)?)\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(mate1(gb)||!forced2(gb))return no('W3 says '+m[1]+' starts a forced mate in two and it does not');}
+      else if((m=/^Taking (the other|\S+) (pawn|knight|bishop|rook|queen)(?: with the (?:other )?(pawn|knight|bishop|rook|queen|king)|, not the (pawn|knight|bishop|rook|queen),)? was better: (\S+(?: with check)?)\.(?: Now (\S+(?: with check)?) (?:takes \S+ (pawn|knight|bishop|rook|queen)|trades (pawn|knight|bishop|rook|queen)s)\.)?$/.exec(t))){if(!isMv(pre,bm,m[5]))return no('W3 quotes '+m[5]+', not the best move');
+        if(m[6]&&!(rep&&isMv(post,rep,m[6])&&caps(post,Ot,rep.tr,rep.tc).length&&post.board[rep.tr][rep.tc].t===PT[m[7]||m[8]]))return no('W3 says '+m[6]+' takes a '+(m[7]||m[8])+' and the reply does not');
+        const tk=pre.board[bm.tr][bm.tc],was=pre.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),by=pre.board[bm.fr][bm.fc],same=bm.tr===mv.tr&&bm.tc===mv.tc;if(!tk||tk.t!==PT[m[2]]||!was)return no('W3 says a '+m[2]+' is taken by both moves and it is not');
+        if((m[1]==='the other')!==(!same&&was.t===tk.t)||(m[3]&&(!same||by.t!==PT[m[3]]))||(m[4]&&(same||was.t!==PT[m[4]]))||(!m[3]&&!m[4]&&m[1]!=='the other'))return no('W3 compares two captures that are not those: '+t);
+        if(!(V0(tk.t)-seeSq(gb,bm.tr,bm.tc,Ot)>0))return no('W3 says '+m[5]+' was the better capture and the exchange there wins nothing');}
       else if((m=/ (pawn|knight|bishop|rook|queen|king) could take \S+ (pawn|knight|bishop|rook|queen)(?: and make a new (?:knight|bishop|rook|queen))?: (\S+(?: with check)?)\.$/.exec(t))){
         if(/ and make a new /.test(t)!==!!bm.promo||(bm.promo&&t.indexOf(' and make a new '+PNAME[bm.promo]+':')<0))return no('W3 names a promotion the best move does not make');
         if(!isMv(pre,bm,m[3]))return no('W3 quotes '+m[3]+', not the best move');const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];
@@ -4193,12 +4238,14 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
       if(r.w==='W4'){const sq=t.match(/[a-h][1-8]/g)||[];const two=sq.slice(-2);if(two.length<2)return no('W4 names no two squares');
         const nm=[...t.matchAll(/(pawn|knight|bishop|rook|queen|king) on ([a-h][1-8])/g)].reduce((o,x)=>{o[x[2]]=PT[x[1]];return o;},{});
         for(const s of two){if(!at(g3,s,M,nm[s]))return no('W4: no piece of the mover'+(nm[s]?(' ('+nm[s]+')'):'')+' on '+s);if(!attacks(g3,[rep.tr,rep.tc],s))return no('W4 says '+q[1]+' attacks '+s+' and it does not');}}
+      else if(r.w==='W5'&&(m=/(?:,|, taking \S+ (\w+) and) attacking (?:\S+ (knight|bishop|rook|queen)|the other) on ([a-h][1-8])\.$/.exec(t))&&(m=[m[0],m[2]||m[1],m[3]])){if(!at(g3,m[2],M,PT[m[1]]))return no('W5: no '+m[1]+' of the mover on '+m[2]);if(!attacks(g3,[rep.tr,rep.tc],m[2]))return no('W5 says '+q[1]+' attacks '+m[2]+' and it does not');
+        const [r0,c0]=rc(m[2]);if(!(seeSq({...g3,turn:Ot,ep:null},r0,c0,Ot)>0))return no('W5 says the '+m[1]+' on '+m[2]+' is attacked and it cannot be won');}
       else if(r.w==='W5'){const g4={...g3,turn:Ot,ep:null};
         // #555 B2: the engine's threat - a mate run that replays and ends in mate, or a move that is legal for them after the reply
         if((m=/threatening mate: (.+)\.$/.exec(t))){const e=replay(g4,runOf(m[1]));if(!e)return no('W5 mate threat line does not replay');if(!mate1(e))return no('W5 mate threat line does not end in mate');}
         else if((m=/threatening (?:mate in \w+|a forced mate), starting (\S+(?: with check)?)\.$/.exec(t))){if(!legalAt(g4,m[1]))return no('W5 threat '+m[1]+' is not a legal move');}
         else if(/threatening mate\.$/.test(t)){}
-        else{const th=/threatening (\S+?(?: with check)?)(?:, which (?:wins|takes)|\.$)/.exec(t);if(!th)return no('W5 names no threat');if(!legalAt(g4,th[1]))return no('W5 threat '+th[1]+' is not a legal move');}}
+        else{const th=/threatening (\S+?(?: with check)?)(?:, which (?:wins|takes|attacks)|\.$)/.exec(t);if(!th)return no('W5 names no threat');if(!legalAt(g4,th[1]))return no('W5 threat '+th[1]+' is not a legal move');}}
       else if(/aim at|short of defenders/.test(t)&&(m=[...t.matchAll(/(pawn|knight|bishop|rook|queen) on ([a-h][1-8])/g)].pop())){
         if(!at(g3,m[2],M,PT[m[1]]))return no('W6: no '+m[1]+' of the mover on '+m[2]);const [r0,c0]=rc(m[2]);const gO={...g3,turn:Ot,ep:null};
         if(!(seeSq(gO,r0,c0,Ot)>0))return no('W6 says the '+m[1]+' on '+m[2]+' is short of defenders and the captures there win nothing');
@@ -4297,9 +4344,9 @@ function ladderEngineCheck(a,ctx,r,F){const why=[];const no=(s)=>{why.push(s);re
   /* RV51: a fork answered by a quiet move, and a piece the line takes a move later, lose material past the sheet's settling point: they pass when the engine's line, with the reply
      allowed to be quiet, loses a pawn or more AND takes a piece the sentence names on the square it names. */
   const named=()=>{const post=ctx&&ctx.nextPos;if(!post||!(r.w==='W2'||r.w==='W4')||rtLostQ(F,post)<1)return false;
-    return (String(r.t).match(/\bon ([a-h][1-8])\b/g)||[]).some(x=>{const q=x.slice(3);return rtTakenOn(post,F.after.line.ucis,8-(+q[1]),'abcdefgh'.indexOf(q[0]));});};
+    return (String(r.t).match(/\b(?:on|and) ([a-h][1-8])\b/g)||[]).some(x=>{const q=x.slice(-2);return rtTakenOn(post,F.after.line.ucis,8-(+q[1]),'abcdefgh'.indexOf(q[0]));});};
   if(/^W[246]$/.test(r.w)&&!/threaten/.test(all)){const L=F.after.line;if(!(allowsMate||L.mate||F.lost>=1||named()))return no(r.w+' says material is lost and the move with the engine line after it loses '+F.lost);}
-  if(r.w==='W3'&&/could take/.test(all)){const L=F.best.line;if(!(L.mate||L.net>=1))return no('W3 says the best move wins material and its engine line nets '+L.net);}
+  if(r.w==='W3'&&r.take){const L=F.best.line;if(!(L.mate||L.net>=1))return no('W3 says the best move wins material and its engine line nets '+L.net);}
   if(r.w==='W7'){if(!(F.lost>=1))return no('W7 says material is won and the move with the engine line after it loses '+F.lost);
     const wp=/(?:win|wins|could win) \S+ (pawn|knight|bishop|rook|queen)\b/.exec(all);const PT={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q'};
     if(wp&&!F.after.line.caps.some(x=>x.side===Ot&&x.t===PT[wp[1]]))return no('W7 says the '+wp[1]+' is won and the engine line takes none');}
@@ -4309,11 +4356,11 @@ function ladderEngineCheck(a,ctx,r,F){const why=[];const no=(s)=>{why.push(s);re
    nothing for it: 'White's bishop'; more than one: 'a knight and a pawn'; something for it: 'a rook for a knight'. null (the sentence then says 'material') when a promotion is in
    it, when it is too long to say, or when the whole line keeps less than these moves show, or wins a good deal more (23...Bh3 24.Qxb7+ Kd7 25.Rg7+ Ke8 26.Qxc7 is not 'two pawns'). */
 function fxWon(ctx,V,F,n){try{const L=F.after.line,M=F.M,Ot=F.Ot,mv=ctx.ply&&ctx.ply.move;if(!mv||mv.promo||L.sans.slice(0,n).some(s=>/=/.test(s)))return null;
-  const got=[],gave=[],c0=ctx.pos.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);if(c0)gave.push(c0.t);for(const x of L.caps)if(x.k<n)(x.side===Ot?got:gave).push(x.t);
+  const got=[],gave=[],c0=ctx.pos.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);if(c0)gave.push(c0.t);for(const x of L.caps)if(x.k<n)(x.side===Ot?got:gave).push(x.t);const both=got.includes('n')&&got.includes('b');   /* the second reader's 31: a knight and a bishop taken for a bishop is a piece won, and which of the two nobody can say */
   for(const same of [(a,b)=>a===b,(a,b)=>/^[bn]$/.test(a)&&/^[bn]$/.test(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
   const w=(ts)=>ts.reduce((s,t)=>s+(SEEVAL[t]||0),0),net=w(got)-w(gave);if(!got.length||net<1||F.lost<net-1||F.lost>net+2)return null;
   if(gave.length)return got.length<=2&&gave.length<=2?(_matWords(got)+' for '+_matWords(gave)):null;
-  return got.length===1?(V.P(M)+' '+RT_PW[got[0]]):(got.length<=3&&new Set(got).size<=2)?_matWords(got):null;}catch(e){return null;}}
+  return got.length===1?(got[0]==='p'?'a pawn':both&&/[nb]/.test(got[0])?'a piece':(V.P(M)+' '+RT_PW[got[0]])):(got.length<=3&&new Set(got).size<=2)?_matWords(got):null;}catch(e){return null;}}
 /* RV81: A LINE COUNTED TWICE, WHERE IT SETTLES AND AT ITS END, AND THE SMALLER COUNT IS WHAT IT WINS. fxLine stops after two quiet moves in a row, and 18.Nxd7 Nxd7 19.Rxa8 dxc3 20.Rc1 Nb6 settles a rook
    for a pawn up, while 21.Rxc3 Nxa8 takes the rook back: 'which wins a rook for a pawn' was not so. A capture on the line's very last move that can be taken back is not counted (the search stopped in the
    middle of an exchange). Returns the fxLine the win is NAMED from - where it settles, or the whole line when that keeps two points less (10.Nxf5 takes a bishop, whatever a pawn does ten moves on) -
@@ -4324,12 +4371,12 @@ function fxSure(g,ucis,lead){const a=fxLine(g,ucis,16,lead||0);let us=a.ucis;try
 /* RV81: WHAT A LINE WINS FOR THE SIDE THAT MOVES FIRST IN IT, BY NAME: the pieces each side takes in it (fxLine's caps), like for like crossed out as fxWon does for the reply's line. '12...Bb4, which
    wins White's knight' stood over a bishop that takes the knight, is taken back, and wins two pawns after it. whose: the possessive of the other side. '' when the line wins nothing; 'material' when a
    promotion is in it (the pieces taken are not the whole of what it wins) or it is too long to say. gave0: what the other side took before the line (the slip's own capture). */
-function fxNames(L,side,whose,gave0){const got=[],gave=(gave0||[]).slice(),n0=gave.reduce((s,t)=>s+(SEEVAL[t]||0),0);for(const x of L.caps)(x.side===side?got:gave).push(x.t);if(!(L.net-n0>=1))return '';
+function fxNames(L,side,whose,gave0){const got=[],gave=(gave0||[]).slice(),n0=gave.reduce((s,t)=>s+(SEEVAL[t]||0),0);for(const x of L.caps)(x.side===side?got:gave).push(x.t);if(!(L.net-n0>=1))return '';const both=got.includes('n')&&got.includes('b');
   for(const same of [(a,b)=>a===b,(a,b)=>/^[bn]$/.test(a)&&/^[bn]$/.test(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
   const w=(ts)=>ts.reduce((s,t)=>s+(SEEVAL[t]||0),0);if(!got.length||w(got)-w(gave)!==L.net-n0)return 'material';
   if(gave.length)return got.length<=2&&gave.length<=2?(_matWords(got)+' for '+_matWords(gave)):'material';
   if(got.filter(t=>t==='q').length===1&&w(got)<=11)return whose+' queen';   // a queen, with a pawn or two beside it: the queen is what falls
-  return got.length===1?(whose+' '+RT_PW[got[0]]):(got.length<=3&&new Set(got).size<=2)?_matWords(got):'material';}
+  return got.length===1?(got[0]==='p'?'a pawn':both&&/[nb]/.test(got[0])?'a piece':(whose+' '+RT_PW[got[0]])):(got.length<=3&&new Set(got).size<=2)?_matWords(got):'material';}
 /* the plain engine-line sentence: the reply's line from the sheet, said only when that line wins material (the fallback a refused rung
    takes, and the W8 that the engine shows losing something). Returns a rung {w:'W7'} or null. */
 function fxPlain(ctx,V,F,base){try{if(!F||!ctx||!ctx.nextPos)return null;const L=F.after.line;if(!(F.lost>=1)||!L.sans.length)return null;
@@ -4354,6 +4401,37 @@ function fxQuiet(ctx,V,F,base){try{const M=F.M,Ot=F.Ot,num=ctx.moveNo||1,rNum=M=
   const what=fxNames(fxLine(post,S.ucis.slice(0,end+1),16,'end'),Ot,V.P(M),c0?[c0.t]:[])||'material';const so=V.S(Ot),np=ctx.nextPly,played=!!(np&&np.move&&fxU(np.move)===S.ucis[0]);
   const h=rtCap(so)+' '+(played?(so==='you'?'win':'wins'):'could win')+' '+what;
   return {...(base||{}),w:'W7',t:h+': '+rtRun(S.sans.slice(0,end+1),Ot,rNum,true)+'.',...(end?{short:h+', starting '+rtRun(S.sans.slice(0,1),Ot,rNum,true)+'.'}:null),engine:true};}catch(e){return null;}}
+// RV82: 'gives check', and which piece gives it when it is not the one that moved ('gives check from your rook on c1'); '' when the move is no check
+function rtCheck(post,mv,M,V){try{const Ot=M==='w'?'b':'w';if(!post||!mv||!isInCheck(post.board,Ot))return '';const kg=findKing(post.board,Ot);if(moveHits(post.board,mv.tr,mv.tc,kg[0],kg[1]))return 'gives check';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=post.board[r][c];if(x&&x.c===M&&moveHits(post.board,r,c,kg[0],kg[1]))return 'gives check from '+V.P(M)+' '+RT_PW[x.t]+' on '+rtSq(r,c);}return 'gives check';}catch(e){return '';}}
+/* batch 18 RV82 (jobs/the-reason-for-a-good-move-says-what-it-does-2026-12-23; the second app audit's B1-03, B1-06 and B1-07): THE LARGE THING A GOOD MOVE DOES IS SAID FIRST. did: the clauses found so
+   far, in the reader's voice (what it took stands first). In order:
+     a FORK, the piece that moved attacking two men at once (rtForkT, the ladder's own test), when the line wins by both counts (fxSure) and takes one of the two where it stands: both are named with their squares, and
+       what is won ('forks their king on g6 and queen on f7 with check, and wins a queen for a knight' - it read 'attacks their queen, so it has to move');
+     a CHECK, with what it does where the board shows it: the one answer, or that the king has to move ('22.Qh8 with check backs up White's pawn on h3'); a check another piece gives says which;
+     the THREAT the sentence on the move before had found for this very move (its sheet's null-move search, in the same words). A mate it stops is said before it; 'attacks their queen, so it has to move'
+       says as much and stays, but for a threat of mate; one that wins a pawn comes after what else the move does; and none is said where the best answer takes the piece that moved, or after the count of a swap (tail).
+   A capture stays in front of each, and says 'with check'. What the move guards or lets out is not said beside them. */
+function rtPoint(ctx,a,V,did,num,tail){try{const mv=ctx.ply&&ctx.ply.move,pos=ctx.pos,post=ctx.nextPos;if(!pos||!post||!mv)return did;
+  const M=pos.turn,Ot=M==='w'?'b':'w',F=a.fx||null,rNum=M==='w'?num:num+1,ck=isInCheck(post.board,Ot),cap=pos.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null),on=(x)=>RT_PW[x.t]+' on '+x.sq;
+  const take=(cap||mv.promo)&&/^(?:takes|wins|trades|gives up|starts a trade|makes a new) /.test(did[0]||'')?did[0]:'';let rest=take?did.slice(1):did.slice();
+  const f=mv.promo?[]:rtForkT(post.board,mv.tr,mv.tc,Ot);
+  if(f.length>=2&&F&&F.after.line.ucis.length){const S=fxSure(pos,[fxU(mv)].concat(F.after.line.ucis),1),got=S.caps.some(x=>x.k>0&&x.side===M&&f.some(y=>y.sq===S.ucis[x.k].slice(2,4)));
+    if(S.low-(cap?(SEEVAL[cap.t]||0):0)>=1&&got){const w=take?'':fxNames(S,M,V.P(Ot)),fk='forks '+rtTwo(V.P(Ot),f[0],f[1])+(ck?' with check':'')+(w?(', and wins '+w):'');return take?[take,fk]:[fk];}}
+  /* the sentence on the slip before names two men attacked at once whether or not the line wins one ('...Ne2 with check, attacking your king on g1 and rook on c1 at once'), so the move that does it says so too */
+  const two=f.length>=2&&ctx.prev&&ctx.prev.slip&&ctx.prev.fx&&ctx.prev.fx.after.line.ucis[0]===fxU(mv)?f:null,oth=two&&ck?two.find(x=>x.t!=='k'):null;
+  if(two&&!ck)return take?[take,'attacks '+rtTwo(V.P(Ot),two[0],two[1])+' at once']:['attacks '+rtTwo(V.P(Ot),two[0],two[1])+' at once'].concat(rest.filter(x=>!/^(?:attacks|pins|backs up|lets|clears the way) /.test(x))).slice(0,2);
+  if(ck){const rs=getLegal(post),kO=rs.length>0&&rs.every(r=>post.board[r.fr][r.fc].t==='k'),cs=rtCheck(post,mv,M,V),by=cs!=='gives check';
+    rest=rest.filter(x=>!/^(?:backs up|lets|clears the way) /.test(x));if(oth)rest=['attacks '+V.P(Ot)+' '+on(oth)].concat(rest.filter(x=>!/^attacks /.test(x)));
+    if(take)return [take+(by?(', and '+cs):(/ for /.test(take)?', with check':' with check'))].concat(by?[]:rest).slice(0,2);
+    const g1=rs.length===1?rs[0]:null,what=g1?((kO&&!post.board[g1.tr][g1.tc])?(V.P(Ot)+' king has to go to '+rtSq(g1.tr,g1.tc)):(rtN(post,g1,rNum,true)+' is the only answer')):kO?(V.P(Ot)+' king has to move'):'';
+    return what&&!oth?[cs+', and '+what]:[cs].concat(rest).slice(0,2);}
+  const _r=F&&F.after.line.ucis[0],T=ctx.prev&&ctx.prev.fx&&!tail&&!(_r&&_r.slice(2,4)===rtSq(mv.tr,mv.tc)&&seeSq(post,mv.tr,mv.tc,Ot)>=1)?fxThreatSay(ctx.prev.fx,pos,mv,num,V):null,soft=(x)=>/^(?:attacks|backs up|lets|clears the way) /.test(x);
+  /* the slip before says '...Qe3, attacking your knight on d3' where that explains the threat (rtNewHit), and so does the move itself */
+  const h5=T&&!T.mate?rtNewHit(pos,post,mv,Ot):null,seen5=!!h5&&ctx.prev.fx.threat.u.slice(2,4)!==h5.sq&&h5.v>=T.net-1&&did.some(x=>/^attacks /.test(x));
+  if(T&&!seen5&&!did.some(x=>/^threatens /.test(x)||(!T.mate&&/, so it has to move$/.test(x)))){const stops=rest.filter(x=>/^stops /.test(x)||(!T.mate&&T.net<2&&!soft(x))).slice(0,1);
+    const th='threatens '+(T.n===1?(T.T1+' mate'):T.n?(fxMateIn(T.n)+', starting '+T.T1):(T.T1+T.wc));return (take?[take]:stops).concat([th],take?[]:rest.filter(x=>!soft(x)&&stops.indexOf(x)<0)).slice(0,2);}
+  return did;}catch(e){return did;}}
 /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),
    ply {move,san}, prev, next (the next ply's analysis), nextPly, nextPos (after), moveNo, opening (name), refute/refuteDue, maxw. */
 // the line leaves room for its 'more' chip (about 14 characters) when there is more to show
@@ -4375,8 +4453,13 @@ function reviewText0(a,ctx){
   const G=a.gist||{};const d=gistInContext(G.did,ctx.pos,ctx.ply&&ctx.ply.move,ctx.prev,_nx);
   const _mv0=ctx.ply&&ctx.ply.move,_X=(ctx.pos&&_mv0&&!_mv0.promo)?exchRead(ctx.pos,_mv0,ctx.prev,_nx):null,_XW=_X?rtExch(_X,ctx.nextPos,M,V,a.fx):null;   // RV49
   const uniq=(xs)=>xs.filter((x,i)=>x&&xs.indexOf(x)===i);   // RV58 (the audit's A8-07): a clause is said once - 5.Qd3 'backs up White's knight on e4, and backs up White's knight on e4', from two readings with the same words
-  let did=uniq(d.map((x,i)=>(_XW&&i===0)?_XW.s:rtGist(x,ctx.nextPos,M,V))).slice(0,2);
-  if(ctx.pos&&_mv0&&!_mv0.promo&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=uniq(did.concat(rtQuiet(ctx.pos,_mv0,V))).slice(0,2);
+  /* RV82 (batch 18, B4; the second app audit's B1-03): 'SO IT HAS TO MOVE' ONLY WHERE IT HAS TO. 25 of 103 were not so: the queen of a king in check cannot move, a pinned one cannot, and where the best
+     answer blocks, guards or hits back the piece stays. Said only when the other side is not in check, the piece has a move, and the engine's best answer moves it; else the square is named and no more. */
+  const _must=(sq)=>{try{const g=ctx.nextPos;if(!g||isInCheck(g.board,Ot))return false;const r=8-(+sq[1]),c=FILES.indexOf(sq[0]);if(!getLegal(g).some(m=>m.fr===r&&m.fc===c))return false;
+    const L1=a.fx&&a.fx.after&&a.fx.after.line,b=(L1&&L1.ucis[0])?uciToMove(g,L1.ucis[0]):(ctx.next&&ctx.next.bestMove)||null;return !!b&&b.fr===r&&b.fc===c;}catch(e){return false;}};
+  const _d=d.map(x=>{const m=/^chases the (\w+) off ([a-h][1-8])$/.exec(x);return m&&(_XW||!_must(m[2]))?('hits the '+m[1]+' on '+m[2]):x;});
+  let did=uniq(_d.map((x,i)=>(_XW&&i===0)?_XW.s:rtGist(x,ctx.nextPos,M,V))).slice(0,2);
+  if(ctx.pos&&_mv0&&!_mv0.promo&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=uniq(did.concat(rtQuiet(ctx.pos,_mv0,V,num))).slice(0,2);
   if(ctx.pos&&_mv0&&(L==='Best'||L==='Excellent'||L==='Good'||L==='Book'||L==='Great')){   // HEX-R-02: the point the board proves comes first
     let rd=rtRead(ctx.pos,_mv0,num,V);
     if(rd.length&&/^stops /.test(rd[0])&&ctx.pos.board[_mv0.tr][_mv0.tc]){const th=_mateInOne({...ctx.pos,turn:Ot,ep:null});if(th&&th.fr===_mv0.tr&&th.fc===_mv0.tc)rd=[];}   // RV49: the capture took the very piece that threatened the mate, which is what the sentence says already
@@ -4389,7 +4472,11 @@ function reviewText0(a,ctx){
      when the engine line wins it"): with an engine fact sheet, a capture the engine's line answers - the move's take minus what the reply's
      line takes back is under a pawn - is said as 'takes', never 'wins' (22 of his 1839 good-move lines said 'wins' for a trade, measured) */
   {const F=a.fx;if(F&&F.after&&F.after.line&&!(F.after.mate&&F.after.mate.side===F.M)&&(F.moveGain-F.after.line.net)<1)did=did.map(x=>String(x).replace(/^wins (the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/,'takes $1 $2'));}
-  if(_XW&&did[0]===_XW.s)did=did.filter((x,i)=>i===0||!/ out of danger$|^backs up |^saves /.test(x)).map(x=>x.replace(/, so it has to move$/,''));   // RV49: beside the count of the exchange, not that the piece left danger or guards something
+  /* RV82 (B1-06's k054): 9...Bxd1 took the queen and 10.Bxd8 takes the other, on another square: 'It wins their queen' is a swap, so it 'takes their queen in return', as the sentence on the move before says.
+     Not where the piece they took had itself just taken something there: then the swap was over and this one is new. */
+  {const pv=ctx.prev,pm=pv&&pv.move,pp=pv&&pv.pos,x0=pm&&pp&&pm.tr>=0&&!pm.epCap?pp.board[pm.tr][pm.tc]:null,q=/^(?:wins|takes) (your|their|White’s|Black’s) (knight|bishop|rook|queen)$/.exec(did[0]||''),h=pp&&pp.history&&pp.history[pp.history.length-1];
+    if(q&&x0&&x0.c===M&&RT_PW[x0.t]===q[2]&&_mv0&&!(pm.tr===_mv0.tr&&pm.tc===_mv0.tc)&&!(h&&String(h.san||'').replace(/[+#]/g,'').endsWith('x'+rtSq(pm.tr,pm.tc))))did=['takes '+q[1]+' '+q[2]+' in return'].concat(did.slice(1));}
+  if(_XW&&did[0]===_XW.s)did=did.filter((x,i)=>i===0||!/ out of danger$|^backs up |^saves /.test(x));   // RV49: beside the count of the exchange, not that the piece left danger or guards something
   const _xt=(_XW&&did[0]===_XW.s&&_XW.tail)||'';
   /* RV58 (batch 18, B4; jobs/review-sentences-name-what-matters-2026-12-23; the audit's A8-06, A8-08 and A8-11).
      A PAWN THAT WAS PASSED ALREADY says how far it has to go ('the passed pawn is one step from a queen'): that is what its push changes.
@@ -4403,7 +4490,7 @@ function reviewText0(a,ctx){
   const _pb=ctx.nextPos&&ctx.nextPos.board,_ck=!!(_pb&&isInCheck(_pb,Ot));
   const _dbl=_ck&&(()=>{const k=findKing(_pb,Ot);let n=0;if(k)for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=_pb[r][c];if(x&&x.c===M&&moveHits(_pb,r,c,k[0],k[1]))n++;}return n>=2;})();
   if(_dbl)did=['is double check'].concat(did).slice(0,2);
-  const big=(x)=>/^is double check$|^(?:takes the \w+ and )?makes a new |^wins (?:(?:a|two|your|their|White’s|Black’s) )?(?:queen|rook|bishop|knight)s?\b/.test(x||''),lead0=did.find(big)||did.find(isPP)||(_ck?'gives check':'');
+  const big=(x)=>/^is double check$|^(?:takes the \w+ and )?makes a new |^wins (?:(?:a|two|your|their|White’s|Black’s) )?(?:queen|rook|bishop|knight)s?\b/.test(x||''),_ckS=rtCheck(ctx.nextPos,_mv0,M,V),_l0=did.find(big),lead0=_l0?(_l0+((_ck&&!_dbl&&!/^is double/.test(_l0))?' with check':'')):(_ckS||did.find(isPP)||'');   // RV82: a check is named beside a mate too, and before a pawn's way
   const _mEv=(v)=>typeof v==='number'&&(M==='w'?v:-v)>=99;   // the score is a mate for the mover (used only without the engine's sheet: a review graded by the built-in engine, or one cached before the sheet)
   const mateIn=(()=>{const F=a.fx;if(F)return (F.after.mate&&F.after.mate.side===M)?F.after.mate.n:0;if(!_mEv(a.evalAfter)||!ctx.pos||!_mv0)return 0;const cr=rtConcrete(ctx.pos,_mv0);return cr&&cr.k==='mate2'?1:0;})();
   const mateS=(mateIn>=1&&mateIn<=FX_MATE_SAY_MAX)?((x)=>(lead0?(it(lead0)+', and '):'')+(lead0?x:rtCap(x))+'.')('mate comes '+(mateIn===1?'next move':('within '+fxN(mateIn)+' moves'))+' whatever '+V.S(Ot)+(V.S(Ot)==='you'?' play':' plays')):'';
@@ -4412,9 +4499,14 @@ function reviewText0(a,ctx){
       if(!bm||(bm.fr===_mv0.fr&&bm.fc===_mv0.fc&&bm.tr===_mv0.tr&&bm.tc===_mv0.tc&&(bm.promo||'')===(_mv0.promo||'')))return '';
       const cr=rtConcrete(ctx.pos,bm),n=cr&&cr.k==='mate1'?1:cr&&cr.k==='mate2'?2:0;if(!n||(n===2&&mateIn===1))return '';   // a mate in two against a move that mates next move: just as quick
       return rtN(ctx.pos,bm,num,false)+' was mate '+(n===1?'at once':'in two');}catch(e){return '';}})();
-  const quickS=(head)=>{const l=did.find(x=>/^(?:wins|takes|trades|gives up|starts a trade|makes a new) /.test(x))||(_ck?(_dbl?'is double check':'gives check'):'')||did.find(isPP)||'';return l?[head,it(l)+', but '+quick+'.']:[head.replace(/\.$/,'')+', but '+quick+'.'];};
+  const quickS=(head)=>{const l=did.find(x=>/^(?:wins|takes|trades|gives up|starts a trade|makes a new) /.test(x))||(_dbl?'is double check':_ckS)||did.find(isPP)||'';return l?[head,it(l)+', but '+quick+'.']:[head.replace(/\.$/,'')+', but '+quick+'.'];};
+  if(!_dbl&&/^(?:Best|Excellent|Good|Great|Book)$/.test(L))did=rtPoint(ctx,a,V,did,num,_xt);   // RV82: a fork that wins, a check, a threat - said first; the mate sentences above keep the lead they found
+  /* RV82: '...Rb1 pins White's queen to the king, and attacks White's queen on c1' names one queen twice: the attack goes where the man attacked is the man pinned */
+  if(_mv0&&ctx.nextPos&&did.length>1){const pi=did.findIndex(x=>/^pins /.test(x)),k=pi>=0?/^pins \S+ (\w+) to /.exec(did[pi])[1]:'',ai=did.findIndex(x=>new RegExp('^attacks \\S+ '+k+' on [a-h][1-8]$').test(x));
+    if(k&&ai>=0){const sq=did[ai].slice(-2),r=8-(+sq[1]),c=FILES.indexOf(sq[0]),dr=Math.sign(r-_mv0.tr),dc=Math.sign(c-_mv0.tc);let y=r+dr,x=c+dc;while(inB(y,x)&&!ctx.nextPos.board[y][x]){y+=dr;x+=dc;}
+      if(moveHits(ctx.nextPos.board,_mv0.tr,_mv0.tc,r,c)&&inB(y,x)&&ctx.nextPos.board[y][x].c===Ot)did=did.filter((_,i)=>i!==ai);}}
   const itDid=did.length?(it(did[0])+(did[1]?((_xt?' and ':', and ')+((isPP(did[0])&&!isPP(did[1]))?'it ':'')+did[1]):'')+_xt+'.'):'';
-  const num0=(a.loss>=15&&a.loss<1495)?('The engine counts it as about '+lossP.toFixed(1)+' '+(lossP.toFixed(1)==='1.0'?'pawn':'pawns')+'.'):'';   // Q3: the number behind the tap
+  const num0=(a.loss>=15&&a.loss<1495)?('This move cost about '+lossP.toFixed(1)+' '+(lossP.toFixed(1)==='1.0'?'pawn':'pawns')+' by the engine’s count.'):'';   // Q3: the number behind the tap
   if(L==='Brilliant'){const g=a.gate||{};const R=ctx.refute;
     const subj=mine?'You':theirs?'Your opponent':(M==='w'?'White':'Black');
     /* #554 B3 (item 83): every claim is checked on the board before it is shown (brilClaimCheck); a give claim that fails falls back to
@@ -4440,11 +4532,17 @@ function reviewText0(a,ctx){
     return {line:fit([give+'.',ref]),more:fitM([evenSt?'':st,cmp]),rung:'B'};}
   if(L==='Great'){const R=ctx.refute;let ref='';if(R&&R.capSan){const line=(R.replyLine&&R.replyLine.length)?R.replyLine:(R.replySan?[R.replySan]:[]);
       ref='If '+rtRun([R.capSan].concat(line),Ot,M==='w'?num:num+1,true,true)+(/#$/.test(String(line[line.length-1]||R.capSan))?' mate':'')+'.';}
-    const far=typeof a.altEv==='number'&&(M==='w'?a.altEv:-a.altEv)>=3;   /* RV74 (RW10): the second choice still wins (three pawns, matStand's own 'winning'), so it is not the only good move */
-    const head=(mine||!V.k?'The ':'Your opponent finds the ')+(far?'best move by far.':'only good move.');
+    /* RV74 (RW10): where the second choice still wins, it is not the only good move. RV82 (the second audit's B1-10): nor where it is clearly better all the same; and 'the best move by far' of 7.5
+       against 7.4 was no truer. 'The only good move': every other one lets the win, the lead or the draw go. 'The best move by far': two pawns or more ahead of the next. Else 'A great move'. */
+    const e1=typeof a.evalAfter==='number'?(M==='w'?a.evalAfter:-a.evalAfter):0,e2=typeof a.altEv==='number'?(M==='w'?a.altEv:-a.altEv):null;
+    const only=e2==null||(e1-e2>=1&&(e1>=1.5?e2<1.5:e1>-1.5&&e2<=-1.5)),far=!only&&e1-e2>=2;
+    const head=(only||far)?((mine||!V.k?'The ':'Your opponent finds the ')+(far?'best move by far.':'only good move.')):own('A great move.');
     if(quick)return {line:fit(quickS(head).concat([evenSt?'':st])),more:'',rung:'G'};if(mateS)return {line:fit([head,mateS]),more:'',rung:'G'};   // RV58
-    if(!R&&ctx.refuteDue)return {line:head,more:'',rung:'G',pending:true};
-    return {line:fit([head,ref||itDid]),more:fitM([evenSt?'':st]),rung:'G'};}
+    /* RV82 (B1-06): WHAT THE MOVE DOES COMES FIRST: 40...Bxf4, which takes the queen, read 'The only good move. If 41.exf4, a5.' The 'If they take' line is added only when it ends in a capture, a
+       check or mate, and the sentence stands before that line has come. */
+    const rl=R&&R.capSan?((R.replyLine&&R.replyLine.length)?R.replyLine:(R.replySan?[R.replySan]:[])):[],refOk=!!ref&&rl.length>0&&(/[x+#]/.test(String(rl[rl.length-1])));
+    if(!R&&ctx.refuteDue)return {line:fit([head,itDid]),more:'',rung:'G',pending:true};
+    return {line:fit([head,itDid,refOk?ref:'']),more:fitM([evenSt?'':st]),rung:'G'};}
   if(L==='Best'||L==='Excellent'){const head=L==='Best'?own('The best move.'):own('An excellent move.');   // RV58 (A8-17): the opening words follow the grade; Excellent read 'A good move.' beside a grade called Good
     if(quick)return {line:fit(quickS(head).concat([evenSt?'':st])),more:'',rung:''};if(mateS)return {line:fit([head,mateS]),more:'',rung:''};
     return {line:fit([head,itDid,evenSt?'':st]),more:'',rung:''};}
@@ -4494,7 +4592,7 @@ function reviewText0(a,ctx){
       whyB=why;if(!why&&bWon)why='it wins '+bWon;
       better=theirs?('Better for them was '+bmN+(why?(': '+why):'')+'.'):why?(bmN+' was better: '+why+'.'):(bmN+(lossP>=1.5?' was better.':' was the steadier move.'));
       if(why){betterS=theirs?('Better for them was '+bmN+'.'):(bmN+' was better.');betterW=rtCap(why)+'.';}}
-    const take3m=!!(r.usedBest&&r.w==='W3'&&/ could take /.test(r.t||''));
+    const take3m=!!(r.usedBest&&r.w==='W3'&&r.take);
     let chance='';if(L==='Miss'&&a.bestMove&&ctx.pos&&bmN&&(!r.usedBest||take3m)){try{const bm=a.bestMove,gb=makeMove(ctx.pos,bm),pcb=ctx.pos.board[bm.fr][bm.fc],f=rtForkT(gb.board,bm.tr,bm.tc,Ot);let cl='';
         if(f.length>=2&&bn>=1&&pcb)cl='a '+RT_PW[pcb.t]+' fork of '+((f[0].t===f[1].t&&f[0].t!=='k')?(V.P(Ot)+' two '+RT_PW[f[0].t]+'s'):(V.P(Ot)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq));
         else if(bWon)cl='which wins '+bWon;
@@ -4519,7 +4617,10 @@ function reviewText0(a,ctx){
           const c8=ctx.pos.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);   /* the slip took the same piece a move ago: 9...Bxd1 10.Bxd8 is queen for queen */
           const by8=post.board[rep8.fr][rep8.fc],swap8=!!(y&&y.c===M&&back8&&by8&&by8.t===y.t);
           if(y&&y.c===M)idea=(took&&rep8.tr===mv.tr&&rep8.tc===mv.tc)?('it takes back on '+rtSq(rep8.tr,rep8.tc)):swap8?('a trade of '+RT_PW[y.t]+'s'):('it takes '+V.P(M)+' '+RT_PW[y.t]+(!back8&&!can8&&c8&&c8.t===y.t?' in return':'')+((back8||can8)?(' and '+(mine?'you':theirs?'they':(M==='w'?'White':'Black'))+(can8?' can take':(V.k?' take':' takes'))+' back'):''));
-          else for(const g of ((moveGist(post,rep8)||{}).did||[])){let m;if(/^pins the \w+ to the \w+$/.test(g)){idea='it '+rtGist(g,g3,Ot,V);break;}
+          /* RV82, the second reader's 4 and 11: '...Ne2 with check' hits a king, a rook and a bishop, '17.Ne6' a queen and a rook, and the sentence named the move and no more; whether the line wins one or not, that is what the move does */
+          const f8=(y&&y.c===M)?[]:rtForkT(g3.board,rep8.tr,rep8.tc,M).filter(x=>x.t==='k'||x.v>=3);
+          if(!idea&&f8.length>=2)idea='it attacks '+rtTwo(V.P(M),f8[0],f8[1])+' at once';
+          if(!idea)for(const g of ((moveGist(post,rep8)||{}).did||[])){let m;if(/^pins the \w+ to the \w+$/.test(g)){idea='it '+rtGist(g,g3,Ot,V);break;}
             if((m=/^hits the (\w+) on ([a-h][1-8])$/.exec(g))&&seeSq(g3,8-(+m[2][1]),'abcdefgh'.indexOf(m[2][0]),Ot)>=1){idea='it '+rtGist(g,g3,Ot,V);break;}}
           const nm=(s)=>s==='w'?'White':'Black',be=(s)=>V.k?(V.S(s)==='you'?'you are':'they are'):(nm(s)+' is'),end=(s)=>V.k?(V.S(s)==='you'?'you end up':'they end up'):(nm(s)+' ends up');
           let tail='',said=false;
@@ -4530,11 +4631,13 @@ function reviewText0(a,ctx){
             else if(theirs)tail=eM>=1?'':eM>=0.5?(eB>=1.5?', and they are only a little better now':''):!w?', and the game is about even':(', and you are '+w);
             else tail=!w?', and the game is about even':(', and '+nm(eM>0?M:Ot)+' is '+(eM>0?'still ':'')+w);}
           const pre8=rtCap(V.O(Ot))+' best reply is ',RF8=/O-O/.test(RN)?RN:r.RF;   /* castling is not 'the king move ...O-O' */
-          const idS=!idea?'':((swap8&&idea[0]==='a')?', ':': ')+idea;const forms=[pre8+RF8+idS+tail+'.',pre8+RN+idS+tail+'.',pre8+RF8+tail+'.',pre8+RN+tail+'.',pre8+RN+'.'];
+          const idS=!idea?'':((swap8&&idea[0]==='a')?', ':': ')+idea;const forms=[pre8+RF8+idS+tail+'.',pre8+RN+idS+tail+'.'].concat(idS?[pre8+RF8+idS+'.',pre8+RN+idS+'.']:[],[pre8+RF8+tail+'.',pre8+RN+tail+'.',pre8+RN+'.']);   /* what the reply does stands before the standing, which waits behind the tap */
           const pick=forms.find(x=>(head+' '+x).length<=maxw);return pick?{t:pick,said:said&&pick.indexOf(tail)>=0&&!!tail}:null;}catch(x){return null;}};
       const W=w8();
-      const rest=W?W.t:!r.RF?'':big?(rtCap(V.O(Ot))+' best reply is '+r.RF+'.'):mine?('Nothing is lost at once, but '+V.O(Ot)+' best reply is '+r.RF+'.'):theirs?'Nothing to win at once. Keep going.':((Ot==='w'?'White':'Black')+'’s best reply is '+r.RF+'.');
-      const shortRest=(W||!r.RF||big)?'':mine?'Nothing is lost at once.':theirs?'Nothing to win at once.':'';
+      /* RV82, the second reader's 52: 5.Bd3 of theirs is a small slip and attacks his knight on e4, which nothing guards: 'Nothing to win at once. Keep going.' is the last thing to say there. What the slip attacks is said, and the best reply */
+      const hit8=(()=>{if(!theirs||big||!r.RF)return '';const m=/^(?:hits the (\w+) on|chases the (\w+) off) ([a-h][1-8])$/.exec((G.did||[]).find(x=>/^(?:hits|chases) the /.test(x))||'');return m?('It attacks '+V.P(Ot)+' '+(m[1]||m[2])+' on '+m[3]+'.'):'';})();
+      const rest=W?W.t:!r.RF?'':big?(rtCap(V.O(Ot))+' best reply is '+r.RF+'.'):mine?('Nothing is lost at once, but '+V.O(Ot)+' best reply is '+r.RF+'.'):hit8?(hit8+' '+rtCap(V.O(Ot))+' best reply is '+r.RF+'.'):theirs?'Nothing to win at once. Keep going.':((Ot==='w'?'White':'Black')+'’s best reply is '+r.RF+'.');
+      const shortRest=(W||!r.RF||big)?'':mine?'Nothing is lost at once.':hit8?hit8:theirs?'Nothing to win at once.':'';
       if(chance){   /* a Miss: the chance leads, and the opponent's reply waits behind the tap */
         return {line:fit([chance]),more:fitM([rest,'Tap best to see it on the board.',(stillTxt||(W&&W.said))?'':st,num0]),rung:'W8'};}
       let line=fit([head,rest]);if(rest&&line.indexOf(rest)<0)line=fit([head,shortRest]);   // antagonist A, A5: fit the parts, so the verdict survives a narrow box
@@ -4544,7 +4647,7 @@ function reviewText0(a,ctx){
     if(chance){   /* RV81: a Miss - the chance leads; what the move itself lost follows it when the box holds both, and waits behind the tap when it does not */
       const both=(take3m?[r.cmp]:[r.t,r.mid,r.short]).filter(Boolean).map(x=>chance+' '+x).find(x=>x.length<=maxw),cutM=!!both&&!take3m&&/^W[17]$/.test(r.w)&&both.indexOf(r.t)<0;   /* cutM: a line's short form stands in the box, so the whole of it waits behind the tap here too */
       return {line:both||fit([chance]),more:fitM([both&&!cutM?'':take3m?(r.cmp||''):r.t,stillTxt?'':st,num0]),rung:r.w};}
-    const h3=(r.w==='W3'&&r.cmp&&(head+' '+r.cmp+' '+r.t).length<=maxw)?(head+' '+r.cmp):head;   /* RV81 (B1-13): the capture played is set beside the capture missed, when the box holds both */
+    const c3s=r.w==='W3'?[r.cmp,r.cmpS].filter(Boolean).find(x=>(head+' '+x+' '+r.t).length<=maxw):null,h3=c3s?(head+' '+c3s):head;   /* RV81 (B1-13): the capture played is set beside the capture missed, when the box holds both */
     let line=fit([h3,r.t]);if(r.t&&line.indexOf(r.t)<0)line=[r.mid,r.short].filter(Boolean).map(x=>fit([head,x])).find(l=>l.length>head.length)||line;   // 4g: a reason that does not fit is replaced by a shorter form of it, never dropped (RV74: the one that still names both pieces first)
     const hS=head.replace(/, though [^.]*\.$/,'.');let cutH=false;if(r.t&&hS!==head&&![r.t,r.mid,r.short].some(x=>x&&line.indexOf(x)>=0)){const l2=[r.t,r.mid,r.short].filter(Boolean).map(x=>fit([hS,x])).find(l=>l.length>hS.length);if(l2){line=l2;cutH=true;}}   /* RV81 (B1-09): 'A small slip, though you are still winning.' leaves a narrow box no room for any form of the reason: the verdict gives up its second half, which waits behind the tap, before the reason goes */
     const lost=!!(r.t&&![r.t,r.mid,r.short].some(x=>x&&line.indexOf(x)>=0));   // antagonist A, A7: and if none fits, it goes behind the tap
