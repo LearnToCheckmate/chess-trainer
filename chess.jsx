@@ -7171,7 +7171,7 @@ const SPOT_V=1;
 const SPOT_CARD=(()=>{const c=skRec({fen:skStr,uci:skStr,missed:skNum,at:skList((x)=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='number'?x:SK_BAD),sol:skList(skStr),reply:skList(skStr),from:skList(skNum),also:skList(skList(skStr)),cps:skList(skNum)},['fen','uci','missed','at','sol','reply','from','also','only','cps']);
   return (x)=>{const r=x===0||x===1||x===2||x===3/* left for last: spotPoor */?x:c(x);return typeof r==='number'||(r!==SK_BAD&&r.at.length>0&&r.sol.length>0&&r.reply.length===r.sol.length-1&&r.from.length===r.reply.length&&[r.also,r.only,r.cps].every(a=>a.length===r.sol.length))?r:SK_BAD;};})();   // a card with a list cut short is no card
 const spotLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(SPOT_K)||'null');}catch(e){}if(!o||o.v!==SPOT_V)o={};const m=(f,x)=>{const r=skMap(f)(x);return r===SK_BAD?{}:{...r};};
-  return {g:m(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}),o.g),c:m(SPOT_CARD,o.c),p:m(skRec({made:skNum,cards:skList(skStr),back:skList(skStr)},['made','cards','back']),o.p),w:m(wholeKeep,o.w)/* DR15: what wholeRead answered, by a game's key */,t:m(fastKeep,o.t)/* DR20: and fastRead */,f:Array.isArray(o.f)?o.f.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.say==='string'):[],n:String(o.n||''),...(o.o?{o:1}:null)};};
+  return {g:m(skRec({a:skNum,b:skNum,m:skList((x)=>Array.isArray(x)&&typeof x[0]==='number'&&typeof x[3]==='string'?x:SK_BAD)}),o.g),c:m(SPOT_CARD,o.c),p:m(skRec({made:skNum,cards:skList(skStr),back:skList(skStr)},['made','cards','back']),o.p),w:m(wholeKeep,o.w)/* DR15: what wholeRead answered, by a game's key */,t:m(fastKeep,o.t)/* DR20: and fastRead */,l:m(letKeep,o.l)/* DR21: and letRead */,f:Array.isArray(o.f)?o.f.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.say==='string'):[],n:String(o.n||''),...(o.o?{o:1}:null)};};
 const spotKnown=(K)=>!!K.o||Object.keys(K.g).length>0;   // he has opened the page: only then does the engine read for it in the background
 const spotSave=(K)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,...K}));}catch(e){}};
 /* a card played through: the moves of both sides as the engine writes them, or null where one of them is no move of its board */
@@ -7493,6 +7493,101 @@ const fastDoor=(Q)=>{const n=Q.cards.length,d=Q.done.filter(Boolean).length;retu
 const FAST_NAME='Moves made too fast';
 const fastPut=(e)=>{const g=fromFEN(spotFen(e.fen)),mv=uciToMove(g,e.uci);return mv?{fen:e.fen,uci:e.uci,missed:1,at:[[e.gid,e.ply,e.date]],last:e.last,sol:[spotSan(g,mv)],reply:[],from:[],also:[[]],only:[false],cps:[e.cp],took:e.took}:null;};
 const fastAsk=(took,low)=>{const t=fastSecs(took)+' here',lines=low?['You took '+t+(/^under/.test(t)?'.':' and lost.'),'Take your time. What is best?','Look at checks and captures first.']:['In your game you took '+t+' and lost.','Take your time. What is best?','Look at every check and capture first.'];return {lines,text:lines.join(' '),low:!!low};};
+/* batch 18 DR21 (jobs/what-you-let-through-opens-look-twice-2026-12-24; US-R441; his answer C to question 320, take 2, 5:09pm ET on 24 Dec 2026): WHAT HE LET THROUGH, read off his games: the moves after
+   which the other side could win something at once. Pure from here to letLook: no store, no screen, and the engine only through a function the caller hands in (ask, as spotRead's).
+   A MOVE OF HIS LET SOMETHING THROUGH when it cost LET_COST or more of 100 winning chances (the review's own measure, winDrop) and THE ENGINE'S BEST ANSWER TO IT WINS AT ONCE, by the first of these that holds:
+     free        it takes a piece that nothing guards, worth LET_GAIN pawns or more beyond what his own move took, so a plain trade does not count;
+     mate        it mates, in LET_MATE moves at the most;
+     fork, double, pin, skewer, discovered   it is a fork, a double attack, a pin, a skewer or a discovered attack (letShape).
+   letKind(g,mv,line,mate) says which, or '': g the position before his move, mv the move, line the best answer and what comes after it, as the engine writes moves, mate in how many moves the answer mates (0: it does not).
+   letShape HAS THE RULES OF gates/tactic-rules.js, for the first move of a line: Fork and Pawn fork (here one, 'fork'), Double attack, Pin, Skewer, Discovered attack. The answer shows it on the board, and the piece
+     falls in the next move of the same line. They are written here a second time, for the app; gate 625 holds the two to each other.
+   letRead(R,side,ask) READS ONE GAME, played out (loadSANs), and answers what is kept of it: 0, or a row for each such move of his, the first one first:
+     [half-move, which of them, what it cost, his move, the best answer and up to two moves after it, mate in so many or 0, the position before his move without its move counters].
+     null: the engine gave no answer, and nothing is kept.
+   ask(fen,i,deep) answers {cp, best, mate, line} for the position after the i-th half-move, or for one that is not in the game (i null). WITH A STORED REVIEW NOTHING IS SEARCHED; only where that review is from before
+     its lines were kept, the position after the best answer is. WITHOUT ONE every position after a move of his is asked for, and the one before it only where the answer wins something: the page asks right after it
+     has read the game's end (wholeRead) and its dearest move (fastRead), with the same asker, so what those have asked is not asked again. NO MOVE IS NAMED ON A LIGHT NUMBER: from LET_NEAR on both positions are
+     looked at deeper, and that must say the same.
+   WHAT THAT COSTS, measured in node over the 40 games of the repository (24 Dec 2026): 12 light searches and 1 deep one a game more than the page did before (39 and 6), under a second of the one engine beside about
+     three and a half; and 45 letters a game in the store, 170 for one where something was let through. */
+const LET_COST=10;      // of 100 winning chances
+const LET_NEAR=7;       // from here on a light number is asked for again, deeper
+const LET_GAIN=2;       // in pawns: what a piece for nothing is worth beyond what his own move took
+const LET_MATE=3;       // moves
+const LET_MIN=3;        // the card shows its numbers from so many games on
+// the man that pins what stands on a square to its own king, as [row, column], or null
+function letPin(b,r,c){const p=b[r][c],K=p&&p.t!=='k'&&findKing(b,p.c);if(!K)return null;const y=r-K[0],x=c-K[1],dy=Math.sign(y),dx=Math.sign(x);if(y&&x&&Math.abs(y)!==Math.abs(x))return null;
+  for(let u=K[0]+dy,v=K[1]+dx;u!==r||v!==c;u+=dy,v+=dx)if(b[u][v])return null;
+  for(let u=r+dy,v=c+dx;inB(u,v);u+=dy,v+=dx){const q=b[u][v];if(q)return q.c!==p.c&&(q.t==='q'||q.t===(dy&&dx?'b':'r'))?[u,v]:null;}
+  return null;}
+/* g1: the position the answer is played in; line: that answer, the best move against it and the next one. Answers {k, at: the squares it is about}, or null */
+function letShape(g1,line){const U=(g,u)=>u?uciToMove(g,u):null,m=U(g1,line[0]);if(!m)return null;const g2=makeMove(g1,m),r=U(g2,line[1]),g3=r&&makeMove(g2,r),n=g3&&U(g3,line[2]),b=g1.board,b2=g2.board,b3=g3&&g3.board,me=g1.turn,
+    man=b[m.fr][m.fc],big=(q)=>!!q&&q.t!=='p',his=(q)=>!!q&&q.c!==me,on=(z,y,x)=>!!z&&z[0]===y&&z[1]===x,again=!!n&&n.fr===m.tr&&n.fc===m.tc,falls=!!n&&his(b3[n.tr][n.tc])&&big(b3[n.tr][n.tc]);
+  if(man.t!=='k'&&!m.promo&&again&&falls){const T=[];for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(his(b2[y][x])&&big(b2[y][x])&&moveHits(b2,m.tr,m.tc,y,x))T.push([y,x]);
+    if(T.length>1&&T.some(z=>on(z,n.tr,n.tc)))return {k:'np'.includes(man.t)?'fork':'double',at:T};}
+  /* a pin to the king: the answer takes what is pinned; or what it pins can only take it, and is taken; or it pins a man, or attacks one that is pinned, and the man falls */
+  if(big(b[m.tr][m.tc])&&letPin(b,m.tr,m.tc))return {k:'pin',at:[[m.tr,m.tc]]};
+  if(n&&r.tr===m.tr&&r.tc===m.tc&&n.tr===m.tr&&n.tc===m.tc&&big(b2[r.fr][r.fc])&&on(letPin(b2,r.fr,r.fc),m.tr,m.tc))return {k:'pin',at:[[r.fr,r.fc]]};
+  if(falls&&his(b2[n.tr][n.tc])&&moveHits(b2,n.fr,n.fc,n.tr,n.tc)){const P=letPin(b2,n.tr,n.tc);if(P&&(on(P,m.tr,m.tc)||moveHits(b2,m.tr,m.tc,n.tr,n.tc)))return {k:'pin',at:[[n.tr,n.tc]]};}
+  // two men on one line: the one in front has to go, and the one behind it falls
+  if(again&&'rbq'.includes(man.t)){const dy=Math.sign(n.tr-m.tr),dx=Math.sign(n.tc-m.tc),A=[];for(let y=m.tr+dy,x=m.tc+dx;inB(y,x)&&A.length<2;y+=dy,x+=dx)if(b2[y][x])A.push([y,x]);
+    const [F,B]=A.map(z=>b2[z[0]][z[1]]);if(his(F)&&his(B)&&big(F)&&big(B)&&B.t!=='k'&&SEEVAL[F.t]>=SEEVAL[B.t]&&on(A[1],n.tr,n.tc)&&on(A[0],r.fr,r.fc))return {k:'skewer',at:A};}
+  // one man moves out of the line of another, and that one takes
+  if(n&&!again){const l=b2[n.fr][n.fc],x=b2[n.tr][n.tc];if(l&&'rbq'.includes(l.t)&&his(x)&&big(x)&&x.t!=='k'&&moveHits(b2,n.fr,n.fc,n.tr,n.tc)){const b0=b2.map(q=>q.slice());b0[m.fr][m.fc]=man;if(!moveHits(b0,n.fr,n.fc,n.tr,n.tc))return {k:'discovered',at:[[n.fr,n.fc],[n.tr,n.tc]]};}}
+  return null;}
+function letKind(g,mv,line,mate){const g1=makeMove(g,mv),m=line&&line[0]?uciToMove(g1,line[0]):null;if(!m)return '';const x=g1.board[m.tr][m.tc],took=lookGot(g,mv);
+  if(x&&!'pk'.includes(x.t)&&SEEVAL[x.t]-(took?SEEVAL[took.t]:0)>=LET_GAIN&&!isAttacked(g1.board,m.tr,m.tc,x.c)&&!isAttacked(makeMove(g1,m).board,m.tr,m.tc,x.c))return 'free';
+  if(mate>0&&mate<=LET_MATE)return 'mate';const s=letShape(g1,line);return s?s.k:'';}
+async function letRead(R,side,ask){const P=R.positions,me=side==='b'?'b':'w',got={},out=[];
+  const ok=(v)=>{if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return v;},at=async(i,deep)=>got[i]&&(got[i].deep||!deep)?got[i]:got[i]={...ok(await ask(toFEN(P[i]),i,!!deep)),deep:!!deep};
+  // in how many moves the other side mates: said by a search, or read off a review's number (99700 is mate in three); 0 where it does not
+  const mates=(v)=>{const s=me==='w'?-1:1,n=v.mate!=null?s*v.mate:s*v.cp>=9e4?Math.round((1e5-s*v.cp)/100):0;return n>0?n:0;};
+  const cost=async(i,deep)=>{const a=await at(i,deep),z=await at(i+1,deep);return a.best===_mvUci(R.plies[i].move)?0:winDrop(a.cp,z.cp,me);};
+  const known=(z)=>Array.isArray(z.line)&&z.line[0]===z.best;   // the line came with the answer
+  const line=async(i,deep)=>{const z=await at(i+1,deep);if(known(z))return z.line.slice(0,3);const g2=makeMove(P[i+1],uciToMove(P[i+1],z.best)),s=getStatus(g2);if(s==='checkmate'||s==='stalemate')return [z.best];
+    const n=ok(await ask(toFEN(g2),null,!!deep));return [z.best].concat(known(n)?n.line.slice(0,2):n.best?[n.best]:[]);};
+  try{for(let i=0;i<R.plies.length;i++){const g=P[i],mv=R.plies[i].move,s=g.turn===me?getStatus(P[i+1]):'';if((s!=='playing'&&s!=='check')||getLegal(g).length<2)continue;
+      let z=await at(i+1);if(!z.best)continue;const old=!known(z);   // old: a review from before its lines were kept. What the answer itself shows is read, and its line asked for only where the move cost enough
+      let L=old?[z.best]:z.line.slice(0,3),k=letKind(g,mv,L,mates(z)),c=k||old?await cost(i):0;if(c<LET_NEAR)continue;
+      if(!old){c=await cost(i,true);z=await at(i+1,true);if(c<LET_COST||!z.best)continue;L=await line(i,true);k=letKind(g,mv,L,mates(z));}
+      else if(!k&&c>=LET_COST){L=await line(i);k=letKind(g,mv,L,mates(z));}
+      if(k&&c>=LET_COST)out.push([i,k,Math.round(c*10)/10,_mvUci(mv),L,mates(z),toFEN(g).split(' ').slice(0,4).join(' ')]);}
+  }catch(x){if(x===AWAY_STOP)return null;throw x;}
+  return out.length?out:0;}
+const letKeep=(x)=>x===0||(Array.isArray(x)&&x.length>0&&x.every(r=>Array.isArray(r)&&r.length===7&&[0,2,5].every(k=>typeof r[k]==='number'&&isFinite(r[k]))&&[1,3,6].every(k=>typeof r[k]==='string')&&Array.isArray(r[4])&&r[4].length>0&&r[4].every(m=>typeof m==='string')))?x:SK_BAD;   // out of the store: whole, or read again
+/* THE COUNT AND THE LIST, out of the rows of his games (myGameRows') and what was read of them (X: a game's key -> letRead's answer). letTally counts GAMES: {n, w, d, l: those with such a move in them and how they ended,
+   of, read: how many were asked about and how many of them have been read, free, mate, shape: in how many of the n there is one of that sort - shape stands for the five of letShape}. letWaits: is the reading of a game
+   still to come. letList: every such move, the newest game first: fen is the position before it, he to move, mv his move, line the best answer and what comes after it. X is field l of ct_spots, beside w and t. */
+const letSort=(k)=>k==='free'||k==='mate'?k:'shape';
+const letWaits=(r,X)=>!X||X[r.k]===undefined;
+function letTally(rows,X){const o={n:0,w:0,d:0,l:0,of:0,read:0,free:0,mate:0,shape:0};for(const r of rows||[]){if(!r)continue;o.of++;if(letWaits(r,X))continue;o.read++;const x=X[r.k];if(!x)continue;
+    o.n++;if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;for(const s of new Set(x.map(y=>letSort(y[1]))))o[s]++;}return o;}
+const letList=(rows,X)=>awayNew(rows).flatMap(r=>((X||{})[r.k]||[]).map(([ply,k,cost,mv,line,mate,fen])=>({gid:r.k,date:r.at,side:r.side,res:awayRes(r),ply,k,cost,mv,line,mate,fen})));
+/* THE CARD on top of Trouble spots, its words, and the list behind its number (wholeGames, kind 'let'). letCard: 'on', the card with its numbers, from LET_MIN such games on; 'reading', the same card with its place for them,
+   while so many of his games are still to be read that they can come, so that nothing under it moves when they do; 'few', the name Look twice, one line and the button. letGame, the line of one game: its dearest such move, and
+   at, the half-move its review opens on, the move just played. THE NUMBER IS WHAT WAS ON THE BOARD, not what came of it: whether the other side saw it is not asked, and letSay says so. */
+const LET_NAME='What you let through';
+const LET_LINE='A piece for nothing, a mate or a fork that you did not see coming.';
+const LET_DOOR='Look twice: ten quick looks';
+const letCard=(t)=>!t?'few':t.n>=LET_MIN?'on':t.read<t.of&&t.n+t.of-t.read>=LET_MIN?'reading':'few';
+const letPicks=(t)=>[['all','All',t.n],['won','Won',t.w],['drawn','Drawn',t.d],['lost','Lost',t.l]].filter(x=>x[2]>0);
+const letIs=(pick,r,x)=>!!x&&(pick==='all'||pick===awayRes(r));
+const letSay=(t)=>{const A=[[t.free,'a piece that nothing guarded'],[t.mate,'a mate in three or less'],[t.shape,'a fork, a pin or the like']].filter(x=>x[0]>0).map(x=>x[1]+' in '+x[0]);return 'One move of yours, and the other side could win something at once, whether they saw it or not: '+A.join(', ')+'.';};
+const letWhat=(g,mv,g1,k,line,mate)=>{const m=uciToMove(g1,line[0]),took=lookGot(g,mv);return k==='free'?'a '+PNAME[g1.board[m.tr][m.tc].t]+' for '+(took?'a '+PNAME[took.t]:'nothing'):k==='mate'?(mate>1?'mate in '+(mate===2?'two':'three'):'mate'):{fork:'a fork',double:'a double attack',pin:'a pin',skewer:'a skewer',discovered:'a discovered attack'}[k];};
+function letGame(x){const [i,k,,u,line,mate,fen]=x.reduce((a,b)=>b[2]>a[2]?b:a),g=fromFEN(spotFen(fen)),mv=uciToMove(g,u),g1=makeMove(g,mv),n=x.length-1;
+  return {at:i+1,say:halfNo(i)+spotSan(g,mv)+' let through '+spotSan(g1,uciToMove(g1,line[0]))+', '+letWhat(g,mv,g1,k,line,mate)+'.'+(n?' '+(n===1?'One':n===2?'Two':n)+' more in this game.':'')};}
+/* THE SECOND QUESTION OF LOOK TWICE, "Is it safe?", asks about these moves (DR18, below): letLook makes a look of one (e, of letList). Its sentence is lookBad's where that one has a sentence, and letBad's where the answer wins by
+   what lookBad does not speak of: a mate in two or three, a pin, a skewer, a discovered attack, a fork whose men are guarded. It says what the answer does on the board, and never more. */
+const letLook=(e)=>({id:e.gid+'#'+e.ply,gid:e.gid,i:e.ply,k:'me',ok:0,fen:e.fen,mv:e.mv,r:e.line[0],let:{line:e.line,mate:e.mate}});
+function letBad(g0,mv,{line,mate}){const g1=makeMove(g0,mv),m=uciToMove(g1,line[0]);if(!m||m.castle||m.promo)return null;const g2=makeMove(g1,m),b2=g2.board,cap=lookGot(g1,m),to=rc2sq(m.tr,m.tc),at=(z)=>'the '+PNAME[b2[z[0]][z[1]].t]+' on '+rc2sq(z[0],z[1]),chk=getStatus(g2)==='check',
+    go='The '+PNAME[g1.board[m.fr][m.fc].t]+' on '+rc2sq(m.fr,m.fc)+(cap?' takes the '+PNAME[cap.t]+' on '+to:' goes to '+to);
+  if(mate===2||mate===3)return {k:'mate',say:go+(chk?' with check':'')+', and it is mate in '+(mate===2?'two':'three')+'.'};
+  const s=letShape(g1,line);if(!s)return null;const A=s.at,king=(z)=>b2[z[0]][z[1]].t==='k';
+  if(s.k==='pin'){if(A[0][0]===m.tr&&A[0][1]===m.tc)return {k:'pin',say:go+', which is pinned to its king.'};const P=letPin(b2,A[0][0],A[0][1]);return {k:'pin',say:go+(P[0]===m.tr&&P[1]===m.tc?' and pins '+at(A[0])+' to the king.':' and hits '+at(A[0])+', which is pinned to the king.')};}
+  if(s.k==='skewer')return {k:'skewer',say:go+(king(A[0])?' with check. When the king moves, ':' and hits '+at(A[0])+'. When it moves, ')+at(A[1])+' behind it falls.'};
+  if(s.k==='discovered')return {k:'discovered',say:go+' and opens the line of '+at(A[0])+' to '+at(A[1])+'.'};
+  const T=A.filter(z=>!king(z)).sort((x,y)=>SEEVAL[b2[y[0]][y[1]].t]-SEEVAL[b2[x[0]][x[1]].t]);return {k:'fork',say:go+(T.length<A.length?' with check and hits '+at(T[0])+' too.':' and hits '+at(T[0])+' and '+at(T[1])+' at once.')};}
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
@@ -8152,7 +8247,7 @@ const lookName=(g,m)=>PNAME[g.board[m.fr][m.fc].t]+(lookGot(g,m)?' takes ':' to 
 /* a look as the screen shows it, or null where any of it does not hold on the board: side, his color; pos, the board he sees (his move on it, he at the bottom); last, the other side's move, marked, or arrow, the move he wants
    to play; ask and q, the two lines of the question; say, the one sentence of the answer; why, the arrow that goes with it and whether that move is his; sol, the move that makes use of a slip, and use, the same in words */
 const LOOK_BTN={they:[[0,'Yes, a slip'],[1,'No, it is fine']],me:[[1,'Safe'],[0,'Not safe']]};   // the two buttons, and what each says of the move: 1 it is fine
-function lookRead(x){try{const g0=fromFEN(spotFen(x.fen)),mv=uciToMove(g0,x.mv);if(!mv||mv.promo)return null;const g1=makeMove(g0,mv),they=x.k==='they',rm=uciToMove(g1,x.r),W=x.ok?lookFine(g0,mv,!they):rm&&lookBad(g0,mv,rm,they);if(!W||!W.say)return null;
+function lookRead(x){try{const g0=fromFEN(spotFen(x.fen)),mv=uciToMove(g0,x.mv);if(!mv||mv.promo)return null;const g1=makeMove(g0,mv),they=x.k==='they',rm=uciToMove(g1,x.r),X=!x.ok&&x.let?letBad(g0,mv,x.let):null/* DR21 */,W=x.ok?lookFine(g0,mv,!they):X&&X.k==='mate'?X:(rm&&lookBad(g0,mv,rm,they))||X;if(!W||!W.say)return null;
   const d=x.ok?W.d:rm,name=lookName(g0,mv);
   return {...x,side:they?opp(g0.turn):g0.turn,pos:they?g1:g0,last:they?mv:null,arrow:they?null:mv,ask:they?(g0.turn==='w'?'White':'Black')+' just '+(mv.castle?'castled':'played '+name)+'.':'You want to '+(mv.castle?'castle':'play '+name)+'.',q:they?'Did they slip?':'Is it safe?',
     say:W.say,by:W.k,why:{fr:d.fr,fc:d.fc,tr:d.tr,tc:d.tc,his:they?!x.ok:!!x.ok},sol:they&&!x.ok?[spotSan(g1,rm)]:[],use:they&&!x.ok?lookName(g1,rm):''};}catch(e){return null;}}
