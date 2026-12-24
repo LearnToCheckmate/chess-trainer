@@ -1,5 +1,5 @@
 diff --git a/lessons.js b/lessons.js
-index 45a4b925..da25d978 100644
+index 8c182c70..053709a5 100644
 --- a/lessons.js
 +++ b/lessons.js
 @@ -318,7 +318,2 @@ const OPENINGS=[

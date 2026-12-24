@@ -1,7 +1,7 @@
 # ON5: how long an online move takes to reach the opponent (build #557, batch 18, seat B3)
 
 Job: `online-play-measure-how-long-a-move-takes-to-reach-the-opponent-2026-12-20`. His report, 20 Dec 2026: about 10 seconds at
-first, a little better as the game went on, still about 5 seconds, on Wi-Fi, against Ishan Bhansali.
+first, a little better as the game went on, still about 5 seconds, on Wi-Fi, against a friend (Sam Rivers here, an invented name).
 
 This build MEASURES. It changes nothing about how a move is sent or received. The fix is a later job, after his two-phone look.
 
@@ -32,7 +32,7 @@ apart.
 Two things the flag did not guess, which the code shows:
 
 - The mover's screen proves nothing about delivery. Firestore shows a local write to its own listener at once, so `d4` is on the
-  mover's board before the server has it. His screenshot (d4 played, Ishan to move) is consistent with a slow step 2 as much as a
+  mover's board before the server has it. His screenshot (d4 played, Sam to move) is consistent with a slow step 2 as much as a
   slow step 5.
 - Every Firestore write from one phone goes up ONE ordered write stream. The app's progress backup (`syncSave`,
   `C.save({ctProgress:...})`, up to `SYNC_DOC_MAX` = 900,000 bytes) uses the same stream as a move. If a backup is in flight when a

@@ -60,10 +60,10 @@ L.run(async()=>{
    L.say(!!r14&&r14.changes.length===1&&r14.changes[0].san==='R1xb6'&&r14.changes[0].from==='Brilliant'&&r14.delta.bril===-1,'TC-R194a H5 BR7 the regrade of a review stamped 14 lists 21.R1xb6 Brilliant -> not Brilliant (its old side graded at 8.2096, its new side at 3.6754)',ch(r14));
    L.say(!!rNow&&rNow.changes.length===0,'TC-R194a H6 BR7 and a review already stamped with this GRADE_VER lists nothing',ch(rNow));}
   /* BR10 (batch 18, jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19): THE REGRADE OF A REVIEW STAMPED 15, FROM ITS OWN CACHED NUMBERS, NO ENGINE.
-     His game against bono2 (chess.com 174087094684) on the measuring harness's numbers of 33.Reg6+ (gates/fixtures/417-brilliant-at-every-depth.json,
+     His game g9 on the measuring harness's numbers of 33.Reg6+ (gates/fixtures/417-brilliant-at-every-depth.json,
      its `harness` part: each position from a cleared table, Hash 16 - the numbers the cap's waiver was chosen on, not what a review of the game
      stores): at Deep 33.Reg6+ is 960 centipawns behind 33.Re3 with White still +7.71 (5.36 winning chances given up there, 2.91 on the Quick numbers). */
-  {const fs=require('fs'),path=require('path');const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'../fixtures/417-brilliant-at-every-depth.json'),'utf8'));const g=FX.harness.games.find(x=>x.id==='174087094684');
+  {const fs=require('fs'),path=require('path');const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'../fixtures/417-brilliant-at-every-depth.json'),'utf8'));const g=FX.harness.games.find(x=>x.id==='g9');
    const R=E.loadSANs(E.parsePGN(g.pgn));const ent=(D)=>({evW:g.depth[D].evW,ev2W:g.depth[D].ev2W,bU:g.depth[D].bU});const Q=E.revQuickOf(ent('16'),g.plies,R.positions);
    const reg=(r)=>r?r.changes.filter(c=>c.san==='Reg6+').map(c=>c.from+'->'+c.to):null;
    const d18=E.regradeGame(R,ent('18'),'w',undefined,15,Q),d18no=E.regradeGame(R,ent('18'),'w',undefined,15),q15=E.regradeGame(R,ent('16'),'w',undefined,15),d18now=E.regradeGame(R,ent('18'),'w',undefined,E.GRADE_VER,Q);

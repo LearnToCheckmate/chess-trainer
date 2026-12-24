@@ -27,7 +27,7 @@ console.log(k2seen?('PER-CANDIDATE: '+n+' verdicts compared with BR10\'s files (
 // seat B4's table on the app's cadence numbers (br10-the-built-rule-on-the-apps-own-cadence-numbers.txt): Quick by rule A, Deep by the built rule, Deep by rule A
 let b4bad=0;
 try{const S=L.loadSet('B4');const T=fs.readFileSync(process.env.BR11_B4TXT||require('path').join(L.F,'cache','b4-cadence-table.txt'),'utf8').split('\n');
-  let k=0;const dif=[];for(const l of T){const m=/^(?:DIFF)?\s+(\d+):(\d+) (\S+) \| (.) \| ([Yn-]) ([Yn-]) ([Yn-]) \|/.exec(l);if(!m)continue;const kk=m[1]+':'+m[2];const q=S.Q16[kk],d=S.R.K['18'].find(x=>L.key(x)===kk);if(!q){dif.push(kk+' not a candidate here');continue;}
+  let k=0;const dif=[];for(const l of T){const m=/^(?:DIFF)?\s+(\d+):(\d+) (\S+) \| (.) \| ([Yn-]) ([Yn-]) ([Yn-]) \|/.exec(l);if(!m)continue;const kk=L.IDS.idOf(m[1])+':'+m[2];const q=S.Q16[kk],d=S.R.K['18'].find(x=>L.key(x)===kk);if(!q){dif.push(kk+' not a candidate here');continue;}
     const mine=[L.yn(L.RULES.A(q,q)),L.yn(L.RULES['E+K1-5'](d,q)),L.yn(L.RULES.A(d,q))].join(' '),theirs=m[5]+' '+m[6]+' '+m[7];k++;if(mine!==theirs)dif.push(kk+' '+m[3]+' theirs '+theirs+' ours '+mine);}
   console.log('B4 CADENCE TABLE: '+k+' of its saved-review rows compared (Quick rule A, Deep built rule, Deep rule A), '+dif.length+' differ');for(const s of dif)console.log('  '+s);b4bad=dif.length;
   const c16=L.cell(S,L.RULES.A,'16'),c18=L.cell(S,L.RULES['E+K1-5'],'18'),c18a=L.cell(S,L.RULES.A,'18');

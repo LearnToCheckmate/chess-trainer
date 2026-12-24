@@ -8,7 +8,7 @@
 // POSITION. TC-R557rv18a..d.
 //
 // WHY [batch 18 RV18, jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24 (P1); his #556 recording LNG
-// 25:11-26:30]: his game chess.com 174055211202 (game 29 of gates/fixtures/kunal/kunal-40.pgn) counted 1 to 68 of 103 in 25 s and then stood on
+// 25:11-26:30]: his long game (game 29 of gates/fixtures/kunal/kunal-40.pgn) counted 1 to 68 of 103 in 25 s and then stood on
 // 'Analyzing move 68 of 103 · 65%' for the 80 s he watched. Measured here on the tree before (trial 4fcc9d2c8c93, lead head d97d3625) at pool 2
 // with a Worker logger: the count stood on 68 from 50 s to 130 s and the review finished at 275 s. Two causes, both in importGame:
 //  (1) each worker owned a FIXED block of the game ((N+1)/workers in whole table groups), so worker 1 finished positions 0-51 at 50 s and sat

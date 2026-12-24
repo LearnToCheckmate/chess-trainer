@@ -54,7 +54,7 @@ const progress=async(b)=>{await seeded(b);await b.page.evaluate(()=>{const e=[..
 // the stand-in cloud: a signed-in player with a username, one request and two friends, two players near by
 const CLOUD=()=>{const me={uid:'u-me',name:'Test Player',email:'test.player@example.test',photo:''};const soon=(cb,v)=>{setTimeout(()=>{try{cb(v);}catch(e){}},30);return ()=>{};};
   const base={ready:Promise.resolve(true),user:me,onAuth(cb){return soon(cb,me);},proWatch(cb){return soon(cb,false);},load:async()=>null,save:async()=>{},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},
-    friendsWatch(cb){return soon(cb,{incoming:[{id:'r1',from:'x9',fromName:'Alex Stone'}],friends:[{id:'f1',uid:'a',name:'Magnus C.'},{id:'f2',uid:'b',name:'Ishan B.'}]});},handleMine:async()=>'test_player',handlesOf:async()=>({a:'magnus',b:'ishan_plays'}),
+    friendsWatch(cb){return soon(cb,{incoming:[{id:'r1',from:'x9',fromName:'Alex Stone'}],friends:[{id:'f1',uid:'a',name:'Magnus C.'},{id:'f2',uid:'b',name:'Sam Rivers'}]});},handleMine:async()=>'test_player',handlesOf:async()=>({a:'magnus',b:'sam_rivers'}),
     nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){},gameWatch(){return ()=>{};}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
 
@@ -84,7 +84,7 @@ const SCREENS=[
   {id:'summary, the skills',blk:'rev',on:UP,go:st('review','summary-scrolled'),B:['Castled','Checks faced','Weak pawns at the end'],C:['FUNDAMENTALS','the move it happened on']},
   {id:'review analysis',blk:'rev',on:UP,go:st('review','analysis'),C:["Engine's best line"],old:[["Engine's best line",12]]},
   {id:'online lobby',blk:'net',on:UP,cloud:1,go:st('play','online-continue'),T:['🌐 Play online'],B:['pairs you with anyone…']},
-  {id:'friends',blk:'net',on:UP,cloud:1,go:async b=>{await D.play.states['setup'](b);await words(b,'Friends$',null,900);},T:['Magnus C.','Alex Stone'],B:['Friends add you by this name.','Type their username…'],C:['Your username','Add a friend','@ishan_plays']},
+  {id:'friends',blk:'net',on:UP,cloud:1,go:async b=>{await D.play.states['setup'](b);await words(b,'Friends$',null,900);},T:['Magnus C.','Alex Stone'],B:['Friends add you by this name.','Type their username…'],C:['Your username','Add a friend','@sam_rivers']},
 ];
 // texts that stand between two steps on purpose: [their words, the size they are allowed, why]. Beside a board 14.5 is allowed too: the one size a note is read at (a lesson's note, the white bubble)
 const FITTED=[[/^Build #/,12,'the build line at the foot of Home and New game'],[/^(Coach's take|Most trouble came)/,13,'the summary\'s take, clamped to its box'],[/^\S+ vs \S+/,13.5,'the summary\'s players, one line with a long name'],

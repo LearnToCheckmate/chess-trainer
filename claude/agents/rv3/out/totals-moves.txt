@@ -1,0 +1,73 @@
+RV3 move-by-move evidence. Command: node tables.js. chess.com grades: readings.json; the app's numbers: moves42.tsv (Quick, depth 16, the app's own cadence).
+
+E0. THE SUMMARY PANEL AGAINST THE MOVE-BY-MOVE GRADES OF THE SAME READING: 43 move-by-move readings, 860 counts compared, 0 differ.
+    Forced moves (45 in the 42 games on 10 Nov) carry their own grade and are in none of the ten rows, which is why a panel can add up to fewer moves than the game has.
+
+E1. THE ONE GAME READ MOVE BY MOVE TWICE: game 30, 4 Nov (2026-11-04 22:41Z) against 10 Nov (2026-11-11 01:45Z), six days apart.
+    panel 4 Nov:  Bri 1/1  Grt 1/1  Bst 8/8  Exc 9/13  God 4/2  Bok 3/2  Inc 1/2  Mst 0/1  Mis 0/1  Bln 2/0  acc 78.5/79
+    panel 10 Nov: Bri 1/1  Grt 1/1  Bst 10/10  Exc 9/11  God 3/2  Bok 3/2  Inc 0/2  Mst 0/1  Mis 0/1  Bln 2/0  acc 81.6/82.1
+    plies 62 and 62. Moves whose grade differs:
+    9 of 62 moves changed grade. The Blunders (28.Qh6, 30.Qh3 on 4 Nov; 28.Qh6, 30.Qh3 on 10 Nov) are the same moves.
+    Blunder count over this game's complete readings: 2026-10-27 2/0, 2026-11-04 2/0, 2026-11-11 2/0, 2026-12-01 2/1.
+
+E2. game 20: the twelve move cards seen in his screen recording of 22 Sep (answerkey field perMoveGradesSeenInTheRecording; side and ply were not recorded) against the 10 Nov grade of the same move.
+    matched to one move: 9 (same grade 7, changed 2); not matched to one move: 3.
+
+E3. BRILLIANTS ON RECORD BEFORE 10 NOV, against the 10 Nov grade of the same move:
+    game 13 Brilliant row over its readings: 2026-09-18 1/0, 2026-09-27 1/0, 2026-11-11 0/0.
+    Brilliant row over all re-graded pairs: changed on 5 of 136 sides.
+
+E4. chess.com's 10 NOV GRADES AGAINST THE APP'S OWN WIN-CHANCE DROP FOR THE SAME MOVE (42 games, 2864 moves; drop in points of winning chance, the app's Quick numbers)
+    grade        moves      0-5   5-10  10-15  15-20  20-25  25-30  30-40  40-60 60-100   median drop   win chance after (median)
+    Blunder        65        0      0      0      5      8      8     15     18     11        35.8              14.7
+    Mistake       207       28     53     59     33     16      7      8      3      0        12.1              27.3
+    Miss          119        8     13     27     24     14     10     11      8      4        17.7                50
+    Inaccuracy    212       55     99     47     10      1      0      0      0      0         7.4              39.7
+    Good          375      244    123      8      0      0      0      0      0      0           4                47
+    Excellent     603      573     28      1      1      0      0      0      0      0         1.4              47.9
+    Best          915      905      9      0      1      0      0      0      0      0         0.2              52.2
+    Blunders with a drop under 20: 5 of 65
+    Mistakes with a drop of 20 or more: 34 of 207; Misses with a drop of 20 or more: 47 of 119.
+    moves graded Blunder, Mistake or Miss whose drop sits between 15 and 25: 100 (Blunder 13, Mistake 49, Miss 38) over 84 sides = 1.2 a side.
+    the 141 moves with a drop of 20 or more, by where the mover stood before and after:
+      all                                           Blunder 60  Mistake 34  Miss 47     
+      after the move the mover is under 30          Blunder 50  Mistake 19  Miss 12     
+      after the move the mover is 30 or more        Blunder 10  Mistake 15  Miss 35     
+      the opponent's move just before was m, x or b Blunder 17  Mistake 3   Miss 34     
+      the opponent's move just before was not       Blunder 43  Mistake 31  Miss 13     
+      before the move the mover was 70 or more      Blunder 19  Mistake 5   Miss 35     
+    Miss: the opponent's move just before was graded Mistake, Miss or Blunder on 86 of 119; for Blunder 19 of 65, for Mistake 19 of 207.
+
+E5. WHERE THE BLUNDER COUNT DIFFERS BETWEEN 10 NOV AND ANOTHER READING OF THE SAME GAME: that side's Blunders, Mistakes and Misses on 10 Nov with the app's drop, largest first.
+    (chess.com showed which moves only on 10 Nov, so this lists the candidates; it cannot say which of them changed.)
+
+E6. chess.com'S EVALUATION AFTER EACH MOVE (4 Nov, game 30) AGAINST THE APP'S FOR THE SAME POSITION: 55 positions with a pawn score on both;
+    median difference 0.11 pawns over all, 0.08 over the 40 where chess.com reads within 2 pawns of level; largest 0.66 (22...Qd5).
+    So chess.com's review engine and the app's Quick search read these positions about a tenth of a pawn apart: the differences in grade below are about where the lines sit, not about a different engine picture.
+
+E7. THE APP AGAINST chess.com ON BLUNDER, MOVE BY MOVE (10 Nov grades; the app at Quick on its own numbers): chess.com 65, the app 99, the same move 55.
+    chess.com Blunders the app calls something else (10): Mistake 7, Miss 3.
+    the app's Blunders chess.com calls something else (44): Mistake 30, Miss 13, Excellent 1.
+    of those 54 disagreements, 53 are Blunder against Mistake or Miss, the same exchange chess.com makes with itself between readings.
+    per side, the app's Blunder count against chess.com's 10 Nov count (84 sides): equal 46, off by 1 31, by 2 6, by 3 or more 1.
+
+E8. MOVES THAT WALK INTO A FORCED MATE (the best move did not): 45 in the 42 games. After such a move the mover has nothing, so the loss is simply what the mover had before;
+    chess.com's 10 Nov grade against the mover's winning chance before the move (the app's numbers) and the same in pawns:
+      Inaccuracy   5  win chance before: 0.3 1.9 3.2 4 4.3
+      Mistake     14  win chance before: 0.2 6.3 7.9 8.2 8.7 9.1 9.4 10 10.4 11.1 11.3 11.6 13.1 14.1
+      Blunder     21  win chance before: 16.6 18.4 19.3 22.9 23.4 28.9 32.6 33.5 49.4 50 50 51 57.3 60.4 64.7 67.9 71.5 76.9 78.1 79.9 87.2
+      other grades 5
+    Blunder starts between 14.1 and 16.6 (pawns: -4.91 and -4.39); Mistake starts between 4.3 and 6.3 (pawns: -8.44 and -7.33). Mistakes below that second line: 1.
+    the app's grade for the same moves (chess.jsx mateLadder: Blunder from 7.00 pawns down or better, Mistake to 9.99 down, Inaccuracy below): where chess.com says Blunder {"Blunder":21}, Mistake {"Blunder":12,"Inaccuracy":1,"Mistake":1}, Inaccuracy {"Mistake":3,"Inaccuracy":2}.
+    the 12 that chess.com calls Mistake and the app Blunder were played from -6.67 to -4.91 pawns.
+    One curve for every move: with winning chance = 1/(1+exp(-k x centipawns)) and Blunder at a loss of 0.20 (the cut on the chess.com help page, quoted from memory), the 272 moves chess.com graded Blunder or Mistake are split wrongly on
+      k 0.0024: 29; k 0.0026: 26; k 0.0028: 26; k 0.003: 29; k 0.0032: 30; k 0.00368208: 38 (0.00368208 is the app's own curve; on it a line at 25 points, the app's, misses 31).
+
+E9. THE SIDES WHOSE BLUNDER COUNT MOVED AGAINST THOSE WHERE IT NEVER DID (72 sides of the 36 games that have both two complete readings and the 10 Nov moves):
+    Blunder count over its readings   sides  readings  moves  made from 3.5 to 6 pawns down  errors with a drop of 15 to 25  moves with a forced mate in the score
+    same every time                      49      2.8    34.5               2.3                           0.9                             0.8
+    moved by 1                           16      3.3    35.3               3.4                           1.6                             1.4
+    moved by 2 or more                    7      4.4    40.9               7.7                           2.3                             1.7
+    (averages per side; games read more often have more chances to show a change, so read this as a lean, not a proof.)
+
+(totals only: the lines game by game are not kept in the public repository)

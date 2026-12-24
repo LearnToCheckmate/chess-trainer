@@ -1,0 +1,41 @@
+{
+ "job": "level-endings-are-played-again-2026-12-24",
+ "about": "DR19 (#557, batch 18 B22), THE CARD Level endings at the foot of Trouble spots, in a browser, over the made-up player of gates/drive/whole-games.js: its place, its words and its bar, the lists behind its numbers and a game that opens on the move that cost most. The rule and the words are in the first file. The break has not been seen red yet: no test ran in a browser before the last job of the batch was built.",
+ "gate": "gates/regress/609-level-endings-are-counted-from-your-own-games.js",
+ "env": {
+  "CT_G609_ONLY": "page",
+  "CT_G609_GEOS": "kunal761,se,w812h375"
+ },
+ "checks": [
+  "^TC-DR19[st] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^TC-DR19s kunal761 "
+  },
+  {
+   "name": "a small phone",
+   "match": "^TC-DR19s se "
+  },
+  {
+   "name": "sideways",
+   "match": "^TC-DR19s w812h375 "
+  },
+  {
+   "name": "the lists",
+   "match": "^TC-DR19t "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-card-stands-before-the-spots",
+   "patch": "breaks/609-the-card-stands-before-the-spots.diff",
+   "why": "the endings stand over the trouble spots, not at the foot of the page as he was shown",
+   "mustFailIn": [
+    "his phone"
+   ]
+  }
+ ]
+}

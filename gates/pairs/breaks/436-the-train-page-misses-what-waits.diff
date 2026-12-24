@@ -1,9 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 177eb833..1d143ca8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13477,5 +13477,5 @@
-   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
-   const realOpeningStats=useMemo(()=>{
--    const _all=glWaitRef.current||ccGames;
-+    const _all=ccGames;/* BREAK: the games that wait behind the list's button are not in the Train page's figures */
-     if(!_trainUp||!_all||!_all.length)return null;
-     const byBucket={},byOpening={};let n=0;
+@@ -19053,3 +19053,3 @@ function AppMain(){
+     M.of.set(g,r);return r;};
+-  const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
++  const myGameRows=()=>{const all=ccGames/* BREAK: the games that wait behind the list's button are not in the Train page's figures */,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
+     const rows=[];for(const g of all||[]){const r=g&&myRow(g);if(r)rows.push(r);}
