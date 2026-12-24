@@ -85,16 +85,18 @@ function faults(P,pic,o){o=o||{};const bad=[],T=P.T,off=P.off;if(!T.length)retur
   if(P.board)for(const t of off)if(t.l<P.board.r&&t.r>P.board.x&&t.top<P.board.b&&t.bot>P.board.y)bad.push('"'+t.t.slice(0,18)+'" stands on the board');
   if(pic&&pic.ok&&!o.noInk)for(const t of off){if(!/\S/.test(t.t))continue;let lo=9,hi=-1;for(let y=t.top;y<=t.bot;y+=2)for(let x=t.l;x<=t.r;x+=2){const v=lum(pic.at(x,y));if(v<lo)lo=v;if(v>hi)hi=v;}if(!(hi-lo>=0.2))bad.push('"'+t.t.slice(0,18)+'" is not painted where it stands (light '+r1(lo*100)+' to '+r1(hi*100)+')');}
   return bad;}
+// WHERE A SQUARE IS READ: its colour in its two top corners, a tenth in, where no piece of the set has ink (a bishop's foot reaches the lower corners, a king's cross the middle of the top edge:
+// the first browser run read both as wrong colours), the second corner where the grade's sign covers the first; its ink in the middle, clear of the letter in the lower right corner.
 // the picture's board against the screen's, square by square: the same picture on the same square, the screen's colour with what lies over it there (the grade's wash on
 // the move's two squares, the red under a king in check), ink where a piece stands and nowhere else
 function boardFaults(P,pic,scr){const bad=[],B=P.board;if(!B)return {bad:['the picture has no board of 64 squares'],same:0,painted:0};if(!scr||!scr.sq||scr.sq.length!==64)return {bad:['the screen\'s board was not read'],same:0,painted:0};
   let same=0,painted=0;const bc=P.badge?{x:P.badge.x,y:P.badge.y}:null,lt=scr.bg[0],dk=scr.bg[1];
   for(let R=0;R<8;R++)for(let K=0;K<8;K++){const want=scr.sq[R*8+K],got=P.grid[R][K],nm='row '+(R+1)+' column '+(K+1);if(want===got)same++;else{bad.push(nm+': the screen has '+(want==='.'?'no piece':String(want).slice(0,14))+', the picture '+(got==='.'?'none':String(got).slice(0,14)));continue;}
     if(!pic||!pic.ok)continue;const x=B.x+K*B.S,y=B.y+R*B.S,ov=(scr.ov&&scr.ov[R*8+K])||[],grad=ov.some(o=>o.img);let exp=((R+K)%2===0?lt:dk).slice();for(const o of ov)if(!o.img&&o.c&&o.a>0)exp=exp.map((v,i)=>v*(1-o.a)+o.c[i]*o.a);
-    const spots=[[0.12,0.88],[0.88,0.12]].map(([fx,fy])=>[x+fx*B.S,y+fy*B.S]).filter(([px,py])=>!bc||Math.hypot(px-bc.x,py-bc.y)>56);
-    if(grad){const c=pic.at(x+0.5*B.S,y+0.14*B.S);if(!(c[0]>c[1]+50&&c[0]>c[2]+50)){bad.push(nm+': the mated king\'s square is red on the screen, '+c.join(',')+' in the picture');continue;}painted++;continue;}
+    const spots=[[0.9,0.1],[0.1,0.1]].map(([fx,fy])=>[x+fx*B.S,y+fy*B.S]).filter(([px,py])=>!bc||Math.hypot(px-bc.x,py-bc.y)>56);
+    if(grad){const c=pic.at(x+0.9*B.S,y+0.1*B.S);if(!(c[0]>c[1]+50&&c[0]>c[2]+50)){bad.push(nm+': the mated king\'s square is red on the screen, '+c.join(',')+' in the picture');continue;}painted++;continue;}
     if(spots.length){const c=pic.at(spots[0][0],spots[0][1]);if(!near(c,exp,4)){bad.push(nm+': painted '+c.join(',')+', on the screen the square is '+exp.map(Math.round).join(',')+(ov.length?' (with what lies over it)':''));continue;}}
-    let ink=0;for(let a=0;a<5;a++)for(let b=0;b<5;b++){const c=pic.at(x+(0.3+0.1*a)*B.S,y+(0.3+0.1*b)*B.S);if(!near(c,exp,30))ink++;}
+    let ink=0;for(let a=0;a<5;a++)for(let b=0;b<5;b++){const c=pic.at(x+(0.3+0.075*a)*B.S,y+(0.3+0.075*b)*B.S);if(!near(c,exp,30))ink++;}
     if(want==='.'){if(ink>0){bad.push(nm+': empty on the screen, '+ink+' of 25 points painted in the picture');continue;}}else if(ink<6){bad.push(nm+': a piece on the screen, '+ink+' of 25 points painted in the picture');continue;}
     painted++;}
   return {bad,same,painted};}
