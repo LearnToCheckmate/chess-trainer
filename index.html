@@ -1012,6 +1012,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          (sw.js keepRest: what is there is not asked for again) */
       var keepRest = function () { navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage({kind: 'keep'}); }).catch(function () {}); };
       window.addEventListener('load', keepRest); window.addEventListener('online', keepRest);
+      navigator.serviceWorker.addEventListener('controllerchange', keepRest);   /* SS1 (batch 18, the final read): a new worker took over while the app is open: what it promises offline is kept in this opening, not in the next one */
     }
   </script>
 </body>
