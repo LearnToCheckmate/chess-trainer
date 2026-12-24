@@ -119,10 +119,10 @@ const GAL_CARDS=[
     {l:'A lesson\u2019s first card says how your own games with it went, and which answer gives you the most trouble',fn:async(A)=>{await A.card('Colle System');},on:()=>[galCt('lesson-intro-name',/Colle System/),galCt('lesson-games')],max:20000},
     {l:'The Rosen Trap goes on where White does not fall for it: a side line of its own, When White plays 3.e4',fn:async(A)=>{await A.lesson('Englund Gambit: Rosen Trap');await galTap(/^More for this lesson$/);await galSleep(300);await galTap(()=>galAll('[data-ct="lesson-sheet-lines"] button',/When White plays 3\.e4$/)[0]);},on:()=>[galCt('lesson-intro-name',/When White plays 3\.e4/),galBtn(/^Watch the moves$/)],max:20000}]},
 
-  {id:'WEL',g:'sw',w:'first',jobs:'HM13,LY32,LS27',c:'The first screen and Home, sideways',steps:[
+  {id:'WEL',g:'sw',w:'first',jobs:'HM13,LY32,LS27,LY41',c:'The first screen and Home, sideways',steps:[
     {l:'What a new player sees first, sideways: the title and all four buttons, whole',on:()=>[galLeaf(/^Welcome!$/),galCt('welcome-skip'),galCt('welcome-new'),galCt('welcome-club'),galCt('welcome-strong')]},
     {l:'Home, sideways: each tile\u2019s words are whole',fn:()=>galTap('welcome-skip'),on:()=>[galCt('home-tiles-row')]},
-    {l:'Look and feel, sideways: the board beside the colours, so a pick shows on it at once',fn:(A)=>{A.look();},on:()=>[galCt('look-board'),galCt('look-colours')]},
+    {l:'Look and feel, sideways: the board beside the choices, so a pick shows on it at once. Merida is gone from the pieces',fn:(A)=>{A.look();},on:()=>[galCt('look-board'),galCt('look-colours'),...(window.innerWidth>=700?[galCt('look-pieces')]:[])]},
     {l:'Home, sideways, with a game in progress: Coach is one tap away, in the row at the foot',fn:async(A)=>{galPut(KEPT_KEY,GAL_KEPT());A.home();},on:()=>[galCt('home-kept'),galCoachDoor()]}]},
   {id:'SRE',g:'sw',w:'all',jobs:'RV45,RV43,RV42,RV40,RV56,LY5,LY10,LY30,LY36',c:'A review, sideways',steps:[
     {l:'Sideways, while a review runs: the board as tall as the screen, the count and Stop beside it, and one menu button',fn:(A)=>{A.review(GAL_LONG);},on:()=>[galCt('ana-progress'),galCt('ana-board'),galCt('ana-stop'),galAll('button',/^Menu( and settings)?$/)[0]]},
