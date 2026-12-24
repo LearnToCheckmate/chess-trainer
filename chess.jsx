@@ -15227,7 +15227,7 @@ function AppMain(){
   const runHere=mode==='puzzle'&&pzView==='browse'&&!homeScreen&&!coachOpen&&!!(curPuz&&curPuz.run),pzRun=runHere?run:null;
   const runSet=(r)=>{runRef.current=r;setRun(r);return r;};
   const runKeep=(r)=>{if(!r||r.demo||!r.n)return;const b=runBestOf(runBestRef.current,{n:r.n,d:dstr(new Date())});if(JSON.stringify(b)===JSON.stringify(runBestRef.current))return;runBestRef.current=b;setRunBest(b);try{localStorage.setItem(RUN_BEST,JSON.stringify(b));}catch(e){}};
-  const runEnd=(r)=>{runSet(r);runKeep(r);setPromo(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(r.over!=='stop'&&!document.hidden)playSfx('end');repaint();};
+  const runEnd=(r0)=>{const b=runBestRef.current,r=b&&b.n>r0.n&&b.n>(r0.was?r0.was.n:0)?{...r0,was:b}/* a higher one came from his other phone meanwhile */:r0;runSet(r);runKeep(r);setPromo(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(r.over!=='stop'&&!document.hidden)playSfx('end');repaint();};
   const runGive=(r0)=>{if(r0.over){runEnd(r0);return;}const now=Date.now(),day=dayNo(now);let S=runSeenRef.current;if(!S){try{S=JSON.parse(localStorage.getItem(RUN_SEEN)||'{}');}catch(e){S={};}}
     S=runSeenTidy(S,day);const p=(r0.list&&PZ[pzIx(r0.list[r0.ids.length])])||runPick(r0,S,day,Math.random());
     if(!r0.demo){S[p.id]=day;runSeenRef.current=S;try{localStorage.setItem(RUN_SEEN,JSON.stringify(S));}catch(e){}}
@@ -15241,7 +15241,7 @@ function AppMain(){
     if(mate||k+1>=p.sol.length){playSfx('solved');if(!r.demo){const up=recordSolve(p,!!pzShownRef.current);if(up)runRankRef.current=up;pzShownSpend();}runGive(runDo(r1,'hit',now,p.id));return;}
     runSet(r1);setGame(ng);setLastMv(mv);setPuzStep(k+1);const on=boardMark(ng);
     setTimeout(()=>{const m=boardStill(on)?findMoveBySAN(ng,p.reply[k]):null;if(m){setGame(makeMove(ng,m));setLastMv(m);}},RUN_REPLY);repaint();};
-  const runSkip=()=>{const r=runRef.current;if(r&&!r.over&&!r.wait&&curPuz)runGive(runDo(r,'miss',Date.now(),curPuz.id));};
+  const runSkipAt=useRef(-1e9);const runSkip=()=>{const r=runRef.current,t=performance.now();if(!r||r.over||r.wait||!curPuz||t-runSkipAt.current<300/* the second tap of a double tap is not a second skip */)return;runSkipAt.current=t;runGive(runDo(r,'miss',Date.now(),curPuz.id));};
   const runStop=()=>{const r=runDo(runRef.current,'stop',Date.now());if(r)runEnd(r);};
   const runGo=()=>{runSet(runDo(runRef.current,'go',Date.now()));};
   const runLive=!!(run&&run.at!==null);
