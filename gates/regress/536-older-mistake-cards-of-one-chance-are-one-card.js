@@ -23,6 +23,9 @@
 //  TC-DR11k zero app errors.
 // THE ENGINE BRANCH, STATED: ct_pool '3'; no engine is asked for anything. SIZE: his phone (kunal761, R19). CT_G536_BLOCKS=<node,phone> narrows the run.
 // NOT COVERED: a merge from another device (gate 181 reads that merge); a review that adds a fourth card to such a run (gate 386 oc7 reads it with numbers).
+// CONTROL-RECORD: c33d8904 2026-12-24 total=12 red=8 scope=env:CT_G536_BLOCKS=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23.json, break one-answer-is-one-chance: every two cards without a number that share an answer are called one chance, so two chances become one and cards are lost - red: TC-DR11b, TC-DR11c, TC-DR11d, TC-DR11e, TC-DR11g; the code as it stands 12 of 12 in the same scope
+// CONTROL-RECORD: c33d8904 2026-12-24 total=12 red=6 scope=env:CT_G536_BLOCKS=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23.json, break a-missing-number-reads-as-one: the fault put back: a card without a number takes the last field of its position, always 1, so none of the three follows another - red: TC-DR11b, TC-DR11c, TC-DR11e, TC-DR11g; the code as it stands 12 of 12 in the same scope
+// CONTROL-RECORD: c33d8904 2026-12-24 total=12 red=1 scope=env:CT_G536_BLOCKS=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23.json, break the-quick-test-is-off: the chess check runs on every pair of a full store of unnumbered cards, minutes of work before the app's first page - red: TC-DR11h; the code as it stands 12 of 12 in the same scope
 const fs=require('fs'),path=require('path');const {spawnSync}=require('child_process');
 const E=require('../engine-extract');
 const sq=(m)=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo||'');

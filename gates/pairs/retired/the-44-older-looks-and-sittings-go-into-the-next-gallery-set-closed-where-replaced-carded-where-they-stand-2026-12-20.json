@@ -1,0 +1,72 @@
+{
+ "retired": "2026-12-23, #557, the lead's answer to seat B7 (QA47: every #556 gallery card is flushed): gate 393 went with cards RVQ, RVA, RVE and the old BRX. Deep kept after Quick is gate 191; the accounts' gear and sheet are gate 311; the kind sentence on a solved card is gate 280; the brilliant card that plays itself, its line and the weak move after it, and the seconds the best lines took, are gate 468 (BRX-1 to BRX-4, MOV-1). Its breaks stay in gates/pairs/breaks/ under the same paths.",
+ "job": "the-44-older-looks-and-sittings-go-into-the-next-gallery-set-closed-where-replaced-carded-where-they-stand-2026-12-20",
+ "about": "QA48 (batch 18, B1), the two cards it adds for older looks that stand and had no card: RVQ (RV20: after a Deep review picking Quick leaves the card reading Deep with data-kept 1) and RVA (RV23: the account chips carry no Remove control, the gear opens the Accounts sheet with 44-tall Remove buttons, a tap outside closes it and nothing is removed). Graded at his phone (375x761) and the small phone (320x568). NOT covered: the real length of a Deep review on a phone (the gate's game is four plies), his own games and accounts, the other cards of the queue (gates 15, 249, 377 own the queue). QA48 B3 adds two more: RVE (RV29: card RVE shows on screen the seconds the Moves-view engine line took to arrive) and BRX (BR6: a new step BRX-3 shows the solved card's kind sentence on screen, before the circled Play, after which it is gone).",
+ "gate": "gates/regress/393-gallery-qa48-older-looks-cards.js",
+ "checks": [
+  "TC-R557qa48[a-g] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "env": {
+    "CT_G393_GEOS": "kunal761"
+   }
+  },
+  {
+   "name": "small-320",
+   "env": {
+    "CT_G393_GEOS": "se"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "rvq-quick-never-picked",
+   "patch": "breaks/393-rvq-quick-never-picked.diff",
+   "why": "RVQ-3 picks Deep again instead of Quick, so the card never shows the kept note: the gate's AFTER line (face Deep, data-kept 1) must go red",
+   "mustFailIn": [
+    "kunal761",
+    "small-320"
+   ]
+  },
+  {
+   "name": "rva-gear-never-opens",
+   "patch": "breaks/393-rva-gear-never-opens.diff",
+   "why": "RVA-2 taps a hook that is not there, so the Accounts sheet never opens: 'the gear opened the Accounts sheet' must go red",
+   "mustFailIn": [
+    "kunal761",
+    "small-320"
+   ]
+  },
+  {
+   "name": "rva-taps-remove-instead-of-closing",
+   "patch": "breaks/393-rva-taps-remove-instead-of-closing.diff",
+   "why": "RVA-3 taps the account's Remove button instead of outside the sheet: the sheet stays up (and the Remove question opens), so 'a tap outside closed the sheet' must go red",
+   "mustFailIn": [
+    "kunal761",
+    "small-320"
+   ]
+  },
+  {
+   "name": "rve-caption-never-names-the-seconds",
+   "patch": "breaks/393-rve-caption-never-names-the-seconds.diff",
+   "why": "RVE-4 no longer writes the seconds into the caption, so the card is back to the fixed words 'The line, once it has arrived': TC-R557qa48f must go red",
+   "mustFailIn": [
+    "kunal761",
+    "small-320"
+   ]
+  },
+  {
+   "name": "brx-kind-step-after-the-circled-play",
+   "patch": "breaks/393-brx-kind-step-after-the-circled-play.diff",
+   "why": "the kind-sentence step is moved to 30 s, after the circled Play step (18 s), where the line is playing and the sentence is gone: TC-R557qa48g and the order line must go red",
+   "mustFailIn": [
+    "kunal761",
+    "small-320"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

@@ -1,0 +1,31 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--143",
+ "about": "QA49 (batch 18, B17), the control record of gate 143: RV42, LS12, LY37 and LY40 moved the lines it reads, so its records no longer stood. The break is MOV-03 again: the counter at the end of the sideways row is as wide as its digits.",
+ "gate": "gates/regress/143-no-movement.js",
+ "checks": [
+  "TC-R219c the toolbar buttons keep their place",
+  "TC-R219d the counter itself keeps its box"
+ ],
+ "situations": [
+  {
+   "name": "a computer's window",
+   "match": "^1440x780 sideways: "
+  },
+  {
+   "name": "a phone held sideways",
+   "match": "^761x375 sideways: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-counter-is-as-wide-as-its-digits",
+   "patch": "breaks/qa49-143-the-counter-is-as-wide-as-its-digits.diff",
+   "why": "from move 9 to move 10 the counter grows by one digit and the buttons beside it move and shrink",
+   "mustFailIn": [
+    "a computer's window",
+    "a phone held sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

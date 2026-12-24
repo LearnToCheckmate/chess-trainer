@@ -2310,10 +2310,24 @@ first, so all he does is record.*
 As the person who checks on my own phone what a sandbox cannot see, I open one card in the Preview gallery for a part of the app and
 it plays every check that waits on me, one step at a time, with the bar at the top naming each check as it plays, so a recording I
 send shows each check under its own caption and nothing is left for me to set up.
-- Each card is in the gallery's ask queue, labelled '<n> · <ID> · ' (LSN, DRL, PLY, RVW, LST). (TC-GL-020)
-- Every step's caption shows, in the card's order, with words that name its check. (TC-GL-021)
-- The card runs to its end: 'End of card' shows last and then the bar goes. (TC-GL-022)
-- The screen under each caption is the screen that check is about. (TC-GL-023)
+- Every step's caption shows, in the card's order, with words that name its check. (TC-R557gal-b, TC-R557gal-d; TC-GL-021 until #557)
+- The recording runs to its end and says RECORDING COMPLETE. (TC-R557gal-d; TC-GL-022 until #557)
+- The screen under each caption is the screen that check is about, with nothing over it. (TC-R557gal-b; TC-GL-023 until #557)
+- Every change that waits on my look has a card, or a line in the hands-on list where only my hands can look. (TC-R557gal-m; TC-GL-020 until #557)
+
+### US-R280 The Preview gallery plays on example games, and leaves everything of mine alone
+*Added in batch 18 (#557, builder seat B7), jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20 (QA47) with
+jobs/gallery-analysis-wait-steps-skip-on-his-phone-2026-12-15 (QA36). Until then the cards ran on the phone's own storage: a step that shows a review being made showed
+nothing on a phone that had already reviewed that game, and a card that solved a puzzle needed a switch so the solve was not written as mine.*
+As the person who records the gallery on his own phone, I press one button and put the phone down, and nothing of mine is read, changed or sent.
+- One press plays every card to RECORDING COMPLETE: the app makes every move, upright and sideways. (TC-R557gal-d, TC-R557qa47f)
+- The games and the account in it are examples. My storage and my imported games read the same, byte for byte, after every card, and nothing is asked of another site or of my
+  account. (TC-R557gal-e, TC-R557gal-g)
+- The bar is on the screen the whole time, whole, and moves out of the way of what the step is about. (TC-R557gal-c, TC-R557gal-f)
+- At the end, or when I tap Stop, the app starts again on my own storage, in the gallery, and the next thing I change is saved. Closing the page half way does no harm either.
+  (TC-R557gal-h, TC-R557gal-i, TC-R557gal-j)
+- Where a browser will not hold the examples, the recording does not start, and says so. (TC-R557gal-k)
+- The step that shows a review being made shows it on a phone that has already reviewed that game, also when its storage is full. (TC-R557qa36a to TC-R557qa36e)
 
 ### US-R74 Only my own accounts feed my drills
 *Added #547, from jobs/games-list-card-whose-game-and-layout-2026-09-21 and Kunal's Desk answer 'per-account' on drill-own-games-only (22 Sep 2026).*
@@ -3711,11 +3725,29 @@ As a player who often had the game in hand, I see how many of those games I won,
 - A game I won in the end never counts as got away, and a win on the clock is a win. (TC-DR15h)
 - The card needs ten such games and three that got away. While my games are still being read its place is kept, so nothing under it moves when it comes. (TC-DR15o, TC-DR15v, TC-DR15x)
 - My phone reads each game to its end once, a few at a time, only while I am on Review's list or on this page, and stops for a review or a game. (TC-DR15l, TC-DR15w, TC-DR15x)
+### US-R424 A win that got away is won again, to the end
+*Added in batch 18 (#557, builder seat B23), jobs/a-win-that-got-away-is-won-again-to-the-end-2026-12-24 (DR16), the second and the third screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026: as drawn, the card that counts them and the practice where he wins them. The card and the list are US-R423's; the same screen plays the level endings of US-R426.*
+As a player who had the game in hand and did not win it, I play it on from one step before the slip, and win it.
+- Win them now opens ten of my own games, the newest first, none twice: "Win 3 of 10", on the screen of my mistakes, with its Hint, Show, Reset, Flip, Previous and Next. The bubble says what became of it then: "You are winning here. In your game you took the pawn on f4 and the win was gone. Win it now: play it to the end." Where no move is to blame it says my time ran out, or that the game ended there. (TC-DR16f, TC-DR16h, TC-DR16p, TC-DR16u, TC-DR16x)
+- I play it to the end, and the app answers every move as well as it can, the same way each time, about a second a move. After each answer it says in words how I stand, and warns me when a move cost me something. No clock, no rating. (TC-DR16a, TC-DR16i, TC-DR16q)
+- It is won by mate, by a queen more, or by six pawns ahead for six half-moves in a row. Then the bubble says what it took, and what the move of my game did. (TC-DR16b, TC-DR16j, TC-DR16q)
+- When less than a pawn of the lead is left, the try stops: the bubble names the move that did it and why, and Try again starts one move before it. The reason comes from the rules that explain my wrong moves everywhere else; where none fits the move is named and nothing is claimed. (TC-DR16c, TC-DR16e, TC-DR16j, TC-DR16r)
+- Stalemate, the same position a third time, too few pieces and fifty quiet moves end it as not won, and it says which. (TC-DR16d, TC-DR16s)
+- A win that needed no second try and no shown answer is done with. The others come back once, 3 to 7 days later, on their own. (TC-DR16g, TC-DR16r, TC-DR16u)
+- I can leave and come back, on my other phone too: it goes on at the first one I have not won. (TC-DR16f, TC-DR16t)
+- A closer look is taken at every start while I think. Where it finds no win after all, the app says so and that one is not asked again. (TC-DR16f)
+- The board keeps its place and its full size from the question to the end, on my phone, on small ones and sideways. (TC-DR16p, TC-DR16q)
+- With no engine to answer, my move goes back and the bubble says so. (TC-DR16v)
 ### US-R426 My level endings are played again
 *Added in batch 18 (#557, builder seats B22, the count and the card, and B23, the practice), jobs/level-endings-are-played-again-2026-12-24 (DR19), the picture on question 317, his yes at 12:53pm ET on 24 Dec 2026: as drawn. The screen it is played on is US-R424's.*
 As a player whose games come to an ending about level, I see what became of them, and play the ones I lost or drew again.
 - At the foot of Trouble spots stands a card, Level endings: the endings that began with neither side two pawns ahead, how many I won, drew and lost, and in words how large a part was lost. It needs five of them. (TC-DR19b, TC-DR19c, TC-DR19j, TC-DR19s)
 - A tap on it opens the games behind every number, each with the move its ending began at and the two moves that cost most, and a tap on a game opens its review on the worst of them. (TC-DR19d, TC-DR19k, TC-DR19t)
+- Play them again opens the ones I lost, then the ones I drew, newest first: "Ending 3 of 14", on the screen of US-R424. The bubble says "This ending was level, and you lost it. Play it again. A draw is good, a win is better." Where the other side had the move, the app makes it first. (TC-DR19m, TC-DR19n, TC-DR19p)
+- I hold it with a draw by any rule, or when neither side is more than a pawn ahead after thirty more moves; I win it as a win that got away is won. Either one is done, and comes back once 3 to 7 days later. (TC-DR19l, TC-DR19m, TC-DR19q, TC-DR19r)
+- When I am three pawns or more behind the try stops: the bubble names the move that did it and why, and Try again starts one move before it. (TC-DR19l, TC-DR19n, TC-DR19r)
+- At the end the board shows where it slipped in my own game, my move with a red arrow and the better one with a green one, and the bubble says what my move did, in the words the app has for a wrong move. (TC-DR19n, TC-DR19q)
+- The board keeps its place and its full size, on my phone, on small ones, sideways and on a tablet. (TC-DR19p, TC-DR19q)
 ### US-R360 Puzzles and the drill say what is so in the small places too
 *Added in batch 18 (#557, builder seat B8), jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23 (PZ20), from the final read of batch 18 (the puzzles reader) and the close read of DR9. The record's first fault, a puzzle finished with the answer shown that could not be solved for real the same day, is US-R310's.*
 As a player working through puzzles and my own mistakes, I can believe every small line on the screen.
