@@ -1333,6 +1333,8 @@ const handleNorm=(s)=>{const t=String(s==null?'':s).trim().replace(/^@/,'').toLo
 const handleFrom=(raw)=>{let s=String(raw==null?'':raw).trim().replace(/^@/,'');try{s=s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');}catch(e){}return s.toLowerCase().replace(/-/g,'_').replace(/[^a-z0-9_]/g,'').slice(0,20);};
 const handleCands=(base)=>{const b=HANDLE_RE.test(base)?base:'player';const out=[b];for(let n=2;n<=9;n++)out.push(b.slice(0,19)+n);for(let i=0;i<6;i++)out.push(b.slice(0,17)+String(100+Math.floor(Math.random()*900)));return out;};
 const UID_RE=/^[A-Za-z0-9]{21,128}$/;
+// batch 18 ON9: what the Friends sheet says in the place of "No friends yet" while the account has not answered his lists (index.html, _friendsWatch: mem)
+const FRIENDS_WAIT='Getting your friends and requests\u2026',FRIENDS_OFF='Your friends and requests cannot be reached right now. They show here when the connection is back.';
 // Country lookup, cached in localStorage for good. An ANSWERED miss is remembered too (a player with no country set, or
 // a 404 for no such player), so they are not looked up again on every review; a refused or failed request is not (#547). Never throws, never blocks anything.
 const CC_CACHE_KEY='ct_country';
@@ -11390,7 +11392,7 @@ function AppMain(){
         if(!syncPulledRef.current){await new Promise(res=>{wake=res;timer=setTimeout(res,4000);});timer=null;wake=null;if(dead)return;}
         const src=handleSourcesRef.current();
         for(const cand of handleCands(src.length?src[0].h:'player')){if(dead)return;let r;
-          try{r=await C.handleClaim(cand);}catch(e){if(e&&e.message==='taken')continue;throw e;}
+          try{r=await C.handleClaim(cand,{auto:true});}catch(e){if(e&&e.message==='taken')continue;throw e;}   /* batch 18 ON9: this claim is the app's own, and says so: the bridge then never frees a username the account still holds - it answers that one (index.html, _handleClaim). Only handleSave, his own Change, renames him. */
           if(typeof r==='string'&&r){got(r);return;}break;}
         fail();}catch(e){fail();}};
     handleChainRef.current=handleChainRef.current.then(run,run);
@@ -17734,7 +17736,7 @@ function AppMain(){
             </div>)}
             <div>
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Your friends</div>
-              {(!friendsData.friends||friendsData.friends.length===0)?(<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.58)',lineHeight:1.5,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'14px'}}>{(hOn||hWait)?"No friends yet. Share your username, or type a friend's username above to send a request.":"No friends yet. Share your ID, or paste a friend ID above to send a request."}</div>):(
+              {(!friendsData.friends||friendsData.friends.length===0)?(<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.58)',lineHeight:1.5,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'14px'}}>{/* batch 18 ON9 (jobs/his-username-never-changes-by-itself-2026-12-23): UNTIL THE ACCOUNT ITSELF HAS ANSWERED, THE SHEET DOES NOT SAY "NO FRIENDS YET". The bridge marks lists the server has not answered (mem: 'wait' while nothing has, 'off' once the SDK's own memory has, which is empty on a line that was dead when the app opened); it said "No friends yet" and showed no requests to a player who has both. */friendsData.mem?(friendsData.mem==='wait'?FRIENDS_WAIT:FRIENDS_OFF):((hOn||hWait)?"No friends yet. Share your username, or type a friend's username above to send a request.":"No friends yet. Share your ID, or paste a friend ID above to send a request.")}</div>):(
                 <div style={{display:'flex',flexDirection:'column',gap:9}}>
                   {friendsData.friends.map(f=>(<div key={f.id} style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
                     <span style={{flexShrink:0,width:34,height:34,borderRadius:'50%',background:'linear-gradient(150deg,#0369a1,#075985)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#fff',fontSize:15}}>{(f.name||'?').slice(0,1).toUpperCase()}</span>{/* batch 18 ON4: the initial is a letter, and on the lighter blue it read 2.77 to 1 (measured by gate 428 with gate 144's compositor - no gate had opened this sheet with a friend on it); on this blue it reads 5.9 */}

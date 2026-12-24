@@ -193,7 +193,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       proPortal:function(){ return this._proPortal ? this._proPortal() : this._late('_proPortal',[]); },
       friendId:function(){ return this._friendId ? this._friendId() : null; },
       friendRequest:function(t,n){ return this._friendRequest ? this._friendRequest(t,n) : this._late('_friendRequest',[t,n]); },
-      friendsWatch:function(cb){ return this._friendsWatch ? this._friendsWatch(cb) : ((typeof cb==='function')&&cb({incoming:[],friends:[]}), this._lateWatch('_friendsWatch',[cb])); },
+      friendsWatch:function(cb){ return this._friendsWatch ? this._friendsWatch(cb) : ((typeof cb==='function')&&cb({incoming:[],friends:[],mem:'wait'}), this._lateWatch('_friendsWatch',[cb])); },   /* ON9: nothing has answered yet, and the lists say so (mem) */
       friendAccept:function(r){ return this._friendAccept ? this._friendAccept(r) : this._late('_friendAccept',[r]); },
       friendDecline:function(id){ return this._friendDecline ? this._friendDecline(id) : this._late('_friendDecline',[id]); },
       friendRemove:function(id){ return this._friendRemove ? this._friendRemove(id) : this._late('_friendRemove',[id]); },
@@ -204,7 +204,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          for the friends list. All four reject when the usernames collection is refused (before firestore.rules is published) and the app
          then shows the account ID box as before. */
       handleMine:function(){ return this._handleMine ? this._handleMine() : this._late('_handleMine',[]); },
-      handleClaim:function(h){ return this._handleClaim ? this._handleClaim(h) : this._late('_handleClaim',[h]); },
+      handleClaim:function(h,how){ return this._handleClaim ? this._handleClaim(h,how) : this._late('_handleClaim',[h,how]); },   /* ON9: how = {auto:true} for a claim the app makes by itself */
       handleResolve:function(h){ return this._handleResolve ? this._handleResolve(h) : this._late('_handleResolve',[h]); },
       handlesOf:function(uids){ return this._handlesOf ? this._handlesOf(uids) : this._late('_handlesOf',[uids]); },
       scanBoard:function(img){ return this._scanBoard ? this._scanBoard(img) : this._late('_scanBoard',[img]); },
@@ -494,13 +494,28 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         let already=false; fr.forEach(function(d){ const x=d.data()||{}; if((x.users||[]).indexOf(toUid)>=0) already=true; }); if(already) throw new Error('already');
         await addDoc(collection(db,'friendReqs'),{ from:u.uid, fromName:(u.displayName||'Player'), to:toUid, status:'pending', at:Date.now() });
       };
+      /* batch 18 ON9 (jobs/his-username-never-changes-by-itself-2026-12-23): THE LISTS SAY WHETHER THE SERVER HAS ANSWERED THEM. On a line that is dead when the app opens the SDK
+         answers a listener from its own memory, which is empty, and the sheet said "No friends yet" to a player who has friends and requests. Until the server has answered BOTH lists
+         the app is told so: mem 'wait' while a list has had no answer at all, 'off' once memory has answered. A snapshot's metadata.fromCache says which it is. A list that the server
+         then confirms exactly as memory had it (a player with no friends) brings NO second snapshot from a listener like these, so while a list is still memory's it is asked once
+         more every few seconds (_frAsk), and that stops with the server's first answer or with the watch. */
       C._friendsWatch=function(cb){
         const u=auth.currentUser; if(!u){ if(typeof cb==='function') cb({incoming:[],friends:[]}); return function(){}; }
-        let inc=[],fri=[]; const emit=function(){ if(typeof cb==='function') cb({incoming:inc.slice(),friends:fri.slice()}); };
+        let inc=[],fri=[], kI=false,kF=false, sI=false,sF=false, gone=false, timer=0;
+        const emit=function(){ if(gone||typeof cb!=='function') return; const o={incoming:inc.slice(),friends:fri.slice()}; if(!(kI&&kF)) o.mem=((sI||kI)&&(sF||kF))?'off':'wait'; cb(o); };
+        const qI=query(collection(db,'friendReqs'),where('to','==',u.uid)), qF=query(collection(db,'friends'),where('users','array-contains',u.uid));
+        const mem=function(sn){ return !!(sn&&sn.metadata&&sn.metadata.fromCache===true); };
+        const readI=function(sn){ inc=[]; sn.forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') inc.push({id:d.id,from:x.from,fromName:x.fromName||'Player',at:x.at||0}); }); if(mem(sn)) sI=true; else kI=true; };
+        const readF=function(sn){ fri=[]; sn.forEach(function(d){ const x=d.data()||{}; const o=(x.users||[]).filter(function(z){return z!==u.uid;})[0]; fri.push({id:d.id,uid:o,name:(x.names&&x.names[o])||'Friend',at:x.at||0}); }); if(mem(sn)) sF=true; else kF=true; };
+        const _frAsk=function(){ if(gone||(kI&&kF)){ if(timer){ clearTimeout(timer); timer=0; } return; } if(timer) return;
+          timer=setTimeout(async function(){ timer=0; if(gone||(kI&&kF)) return; let got=false;
+            try{ if(!kI){ const sn=await getDocs(qI); if(!gone&&!mem(sn)){ readI(sn); got=true; } } if(!gone&&!kF){ const sn=await getDocs(qF); if(!gone&&!mem(sn)){ readF(sn); got=true; } } }catch(e){}
+            if(gone) return; if(got) emit(); _frAsk(); }, 3000); };
         if(_frU){try{_frU();}catch(e){}} if(_frF){try{_frF();}catch(e){}}
-        _frU=onSnapshot(query(collection(db,'friendReqs'),where('to','==',u.uid)),function(sn){ inc=[]; sn.forEach(function(d){ const x=d.data()||{}; if(x.status==='pending') inc.push({id:d.id,from:x.from,fromName:x.fromName||'Player',at:x.at||0}); }); emit(); },function(){});
-        _frF=onSnapshot(query(collection(db,'friends'),where('users','array-contains',u.uid)),function(sn){ fri=[]; sn.forEach(function(d){ const x=d.data()||{}; const o=(x.users||[]).filter(function(z){return z!==u.uid;})[0]; fri.push({id:d.id,uid:o,name:(x.names&&x.names[o])||'Friend',at:x.at||0}); }); emit(); },function(){});
-        return function(){ if(_frU){try{_frU();}catch(e){}_frU=null;} if(_frF){try{_frF();}catch(e){}_frF=null;} };
+        _frU=onSnapshot(qI,function(sn){ if(gone) return; readI(sn); emit(); _frAsk(); },function(){});
+        _frF=onSnapshot(qF,function(sn){ if(gone) return; readF(sn); emit(); _frAsk(); },function(){});
+        emit();   /* nothing has answered yet: 'wait' */
+        return function(){ gone=true; if(timer){ clearTimeout(timer); timer=0; } if(_frU){try{_frU();}catch(e){}_frU=null;} if(_frF){try{_frF();}catch(e){}_frF=null;} };
       };
       C._friendAccept=async function(req){
         const u=auth.currentUser; if(!u) throw new Error('signin'); if(!req||!req.from) throw new Error('bad');
@@ -521,18 +536,26 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          may make). Nothing here is imported that the page did not already import (runTransaction, getDoc, getDocs, query, where). */
       function _hOk(h){ return typeof h==='string' && /^[a-z0-9_]{3,20}$/.test(h); }
       function _hNorm(s){ s=String(s==null?'':s).trim().replace(/^@/,'').toLowerCase(); return _hOk(s)?s:null; }
+      /* batch 18 ON9 (jobs/his-username-never-changes-by-itself-2026-12-23): AN ANSWER FROM THE SDK'S OWN MEMORY IS NOT THE ACCOUNT'S ANSWER. On a line that has dropped a query does
+         not fail: it is answered at once from the SDK's memory, which is empty for a query nobody is listening to, and the snapshot says so (metadata.fromCache; the real SDK, 10.12.2,
+         on a closed port: size 0, fromCache true, in 0.1 s). Read as "this account has no username" that answer made the app claim its suggestion, and the claim - a transaction, sent
+         as soon as the line is back - freed the username he had chosen. _fromMem refuses such an answer ('offline'): the app keeps the names it knows and claims nothing. */
+      function _fromMem(sn){ if(sn&&sn.metadata&&sn.metadata.fromCache===true){ const e=new Error('offline'); e.code='unavailable'; throw e; } return sn; }
       /* the account's username: the DIRECTORY's own answer - the usernames document that carries this uid, found by one small query. The
          account document is not read for it: that document holds the player's whole progress (up to about a megabyte) and this runs
          every time Friends opens. An account whose deletion stopped part-way has no directory entry, reads as none, and the app claims
          again. More than one entry would be a fault (the claim frees the old one in its transaction); the newest is taken. */
       C._handleMine=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin');
-        const sn=await getDocs(query(collection(db,'usernames'),where('uid','==',u.uid))); let best=null, at=-1;
+        const sn=_fromMem(await getDocs(query(collection(db,'usernames'),where('uid','==',u.uid)))); let best=null, at=-1;
         sn.forEach(function(d){ const x=d.data()||{}; const t=(typeof x.at==='number')?x.at:0; if(_hOk(d.id)&&(best===null||t>at)){ best=d.id; at=t; } });
         return best; };
-      C._handleClaim=async function(want){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid'); const uid=u.uid;
+      /* ON9: A CLAIM THE APP MAKES BY ITSELF (how.auto: the first time Friends opens, chess.jsx's username effect) NEVER RENAMES HIM. When the account still holds the username its
+         document names, that one is the answer and nothing is written - whatever made the app think he had none. Only his own Change (no how.auto) frees a username. */
+      C._handleClaim=async function(want,how){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid'); const uid=u.uid; const auto=!!(how&&how.auto);
         return runTransaction(db, async function(tx){
           const uref=doc(db,'users',uid), href=doc(db,'usernames',h);
           const us=await tx.get(uref); const old=us.exists()?(us.data()||{}).handle:null;
+          if(auto&&_hOk(old)&&old!==h){ const ks=await tx.get(doc(db,'usernames',old)); if(ks.exists()&&(ks.data()||{}).uid===uid) return old; }
           const hs=await tx.get(href); const mine=hs.exists()&&(hs.data()||{}).uid===uid;
           if(hs.exists()&&!mine) throw new Error('taken');
           let oref=null; if(_hOk(old)&&old!==h){ const o=doc(db,'usernames',old); const os=await tx.get(o); if(os.exists()&&(os.data()||{}).uid===uid) oref=o; }
@@ -543,7 +566,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._handleResolve=async function(want){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid');
         const s=await getDoc(doc(db,'usernames',h)); const d=s.exists()?(s.data()||{}):null; return (d&&typeof d.uid==='string'&&d.uid)?{uid:d.uid,handle:h}:null; };
       C._handlesOf=async function(uids){ const u=auth.currentUser; if(!u) throw new Error('signin'); const ids=[]; (Array.isArray(uids)?uids:[]).forEach(function(x){ if(typeof x==='string'&&x&&ids.indexOf(x)<0) ids.push(x); });
-        const out={}; for(let i=0;i<ids.length;i+=10){ const sn=await getDocs(query(collection(db,'usernames'),where('uid','in',ids.slice(i,i+10))));
+        const out={}; for(let i=0;i<ids.length;i+=10){ const sn=_fromMem(await getDocs(query(collection(db,'usernames'),where('uid','in',ids.slice(i,i+10)))));   /* ON9: not from memory */
           sn.forEach(function(d){ const x=d.data()||{}; if(typeof x.uid==='string'&&_hOk(d.id)) out[x.uid]=d.id; }); }
         return out; };
       // ---- Photo to board (calls a deployed Cloud Function 'scanBoard' that returns a FEN) ----
