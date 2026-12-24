@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 694afee..7dc371c 100644
+index bce9d68..ea681e3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20741,3 +20741,3 @@ function AppMain(){
-     T.told=true;const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
+@@ -20769,3 +20769,3 @@ function AppMain(){
+     T.told=true;awayTries.current.delete(T.k);const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
 -    if(!T.old){const W=spotWork(),now=Date.now(),w=W.s[T.kind]||(W.s[T.kind]={at:now,p:{}});w.p[T.k]=tryMark(w.p[T.k],T.k,now,T.again>0||shown,T.kind);spotWorkSave(W);}
 +    if(!T.old){const W=spotWork(),now=Date.now(),w=W.s[T.kind]||(W.s[T.kind]={at:now,p:{}});w.p[T.k]=tryMark(w.p[T.k],T.k,now,shown,T.kind);spotWorkSave(W);}
      drillSolvedRef.current[mistakeIdxRef.current]={away:1,T,shown};

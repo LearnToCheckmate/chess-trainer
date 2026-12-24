@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 200da23..c839939 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19615,5 +19615,5 @@ function AppMain(){
+   useEffect(()=>{
+     const og=onlineGame;
+-    if(!og||!og.result||!og.id&&!og.code||!onlineCounts(og))return;
++    if(!og||!og.result||!og.id&&!og.code)return;
+     const gid=onlineRatedKey(og);
+     const me=myColor; if(me!=='w'&&me!=='b')return;

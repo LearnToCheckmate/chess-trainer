@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8258ca7..522e461 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18730,6 +18730,5 @@ function AppMain(){
+      its result by then, or the record had gone on. The phone's own copy is put right by the watch, so it is read a moment later. */
+   const onlineRefused=(e,id,front)=>{const c=(e&&e.code)||'';setTimeout(()=>{const r=onlineGameRef.current;if(!r||r.id!==id)return;if(!front)setOnLater('');
+-      if(r.result!=null||c==='ct/over')setOnlineInfo('Your move came too late. The game was over.');
+-      else if(c==='permission-denied'||c==='ct/moved')setOnlineInfo('Syncing… give it a second and tap your move again.');
++      if(c==='permission-denied'||c==='ct/moved')setOnlineInfo('Syncing… give it a second and tap your move again.');
+       else setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');   /* #550: no message asks a player to change the database rules */
+       if(front&&r.result==null&&modeRef.current==='play'&&opponentRef.current==='online'){const g=onlineGameAt(r);if(g)setGame(g);}},800);};
