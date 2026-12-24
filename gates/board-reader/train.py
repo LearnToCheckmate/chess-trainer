@@ -4,7 +4,8 @@
 #   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -I gates/board-reader/train.py run <work> [--rounds N] [--roles train] [--dev dev] [--name NAME]
 #                                                             [--from <state.npz>] [--arch wide] [--lr 0.002]
 #   python3 -I gates/board-reader/train.py gradcheck          the hand-written gradients against numbers (must print OK)
-#   python3 -I gates/board-reader/train.py speed              squares a second, forward and backward
+#   python3 -I gates/board-reader/train.py speed [wide] [--numpy]   squares a second, forward and backward
+#   python3 -I gates/board-reader/train.py samecheck          the heavy sums in C (fast.c) against the same in numpy (must print OK)
 #
 # ONE PROCESS, ONE THREAD. It makes its own pictures as it goes (make.py, from a seed: nothing is stored but the weights) and
 # WRITES ITS STATE AFTER EVERY ROUND to <work>/train/<name>/state.npz (written whole under another name, then renamed), with one line
@@ -14,13 +15,15 @@
 # squares drawn from the store, half of them by lot and half by how wrong it last was on them. Every fifth round it is measured on
 # pictures of the sets kept for that (--dev), made once from a seed.
 # THE NETWORK (ARCH below): four layers of windows with batch norm (5x5 stepping by two, 3x3 stepping by two, 3x3, a 2x2 max, 3x3)
-# and one layer that gives the 13 answers; 110,365 weights. About 1,000 squares a second forward and backward on one thread here.
+# and one layer that gives the 13 answers; 110,365 weights.
+# THE SUMS: numpy, or the same in C (fast.c, compiled into <work>/train at the start where there is a gcc): the wide network takes 59 ms of processor for a step
+# of 128 squares instead of 160, and a picture is made in 44 ms instead of 71 (24 Dec 2026, this container).
 # --arch wide is the same network with more answers a layer (WIDE, 170,000 weights). --from starts from a trained state; where the new
 # network is wider the old one is laid into it so that it answers as before on its first step, and the added part starts by lot.
 # While it learns, a quarter of what the last layer reads is left out by lot at every step, so that no answer hangs on one detail of a piece.
 # WHAT IS MEASURED AND KEPT is the slow mean of the weights (each step moves it a thousandth of the way), which reads new pictures better
 # than the weights of any one step.
-import os, sys, json, math, time, signal
+import os, sys, json, math, time, signal, ctypes, hashlib, subprocess, tempfile
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make
@@ -30,6 +33,25 @@ ARCH = [('conv', 16, 5, 2), ('conv', 32, 3, 2), ('conv', 64, 3, 1), ('pool',), (
 WIDE = [('conv', 16, 5, 2), ('conv', 40, 3, 2), ('conv', 80, 3, 1), ('pool',), ('conv', 128, 3, 1), ('dense', 13)]
 DROP = 0.25
 EPS = 1e-5
+
+FAST = None
+def fast(folder):
+    """The heavy sums in C (fast.c beside this file), compiled into `folder` for this very machine. Without a compiler everything stays in numpy."""
+    global FAST
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fast.c'); so = os.path.join(folder, 'fast-%s.so' % hashlib.md5(open(src, 'rb').read()).hexdigest()[:12])
+    try:
+        if not os.path.exists(so):
+            subprocess.run(['gcc', '-O3', '-march=native', '-mprefer-vector-width=512', '-ffast-math', '-shared', '-fPIC', '-Wno-psabi', '-o', so + '.tmp', src, '-lm'], check=True, capture_output=True); os.replace(so + '.tmp', so)
+        FAST = ctypes.CDLL(so)
+    except (OSError, subprocess.CalledProcessError):
+        FAST = None
+    make.FAST = FAST; return FAST is not None
+
+def ptr(a):
+    return a.ctypes.data_as(ctypes.c_void_p) if a is not None else None
+
+def up16(c):
+    return (c + 15) // 16 * 16
 
 def im2col(x, k, s):
     """x: (N, H, W, C). Every window of k x k taken with step s (edges padded with zeros) as one row: (N*Ho*Wo, k*k*C)."""
@@ -70,6 +92,7 @@ class Net:
         """x: (N, H, W, 1). Returns the 13 scores of each (before the softmax). With train, what backward needs is kept; drop: a generator, and a
         quarter of what the last layer reads is left out by lot."""
         self.cache = []; h = x
+        if FAST and self.dtype is np.float32: return self.forward_c(x, train, mom, drop)
         for i, L in enumerate(self.arch):
             if L[0] == 'conv':
                 shp = h.shape; N = shp[0]; k, st = L[2], L[3]
@@ -98,6 +121,7 @@ class Net:
     def backward(self, dout):
         """dout: the slope of the loss on the scores. Returns the slopes of every weight."""
         G = {}; d = dout
+        if self.cache and self.cache[0][0] == 'c': return self.backward_c(d)
         for item in reversed(self.cache):
             if item[0] == 'dense':
                 _, i, f, shp, keep = item
@@ -119,6 +143,53 @@ class Net:
                 d -= m1; d -= yh * m2; d *= (1.0 / std).astype(d.dtype)      # batch norm: the slope on what went into it
                 G['w%d' % i] = cols.T @ d
                 d = col2im(d @ self.P['w%d' % i].T, shp, k, st, Ho, Wo) if i > 0 else None
+        return G
+
+    # The same two in C. The answers of a layer lie filled up to a multiple of 16 with zeros; the room for them is kept from step to step.
+    def room(self, key, shape):
+        a = self.__dict__.setdefault('rooms', {}).get((key, shape))
+        if a is None: a = self.rooms[(key, shape)] = np.zeros(shape, np.float32)
+        return a
+
+    def forward_c(self, x, train, mom, drop):
+        self.cache = []; h = np.ascontiguousarray(x, np.float32); C = x.shape[3]; n_ = ctypes.c_long; N = len(x)
+        for i, L in enumerate(self.arch):
+            H, W = h.shape[1:3]
+            if L[0] == 'conv':
+                co, k, st = L[1:]; Ho = (H + 2 * (k // 2) - k) // st + 1; Wo = (W + 2 * (k // 2) - k) // st + 1; yh = self.room('y%d' % i, (N, Ho, Wo, up16(co))); o = self.room('o%d' % i, (N, Ho, Wo, up16(co)))
+                mu, var = (np.zeros(co, np.float32), np.zeros(co, np.float32)) if train else (self.S['m%d' % i], self.S['v%d' % i])
+                if FAST.conv_forward(*map(n_, (N, H, W, C, k, st, Ho, Wo, co)), *map(ptr, (h, self.P['w%d' % i], self.P['g%d' % i], self.P['b%d' % i], mu, var)), ctypes.c_float(EPS), n_(int(train)), ptr(yh), ptr(o)): raise MemoryError
+                if train:
+                    self.S['m%d' % i] = (mom * self.S['m%d' % i] + (1 - mom) * mu).astype(np.float32); self.S['v%d' % i] = (mom * self.S['v%d' % i] + (1 - mom) * var).astype(np.float32)
+                    self.cache.append(('c', 'conv', i, h, C, var, yh, o))
+                h = o; C = co
+            elif L[0] == 'pool':
+                o = self.room('o%d' % i, (N, H // 2, W // 2, h.shape[3])); FAST.pool_forward(*map(n_, (N, H, W, h.shape[3])), ptr(h), ptr(o))
+                if train: self.cache.append(('c', 'pool', i, h, o))
+                h = o
+            else:
+                f = h[..., :C].reshape(N, -1); keep = None
+                if train and drop is not None: keep = (drop.random(f.shape, dtype=np.float32) >= DROP) * np.float32(1 / (1 - DROP)); f = f * keep
+                if train: self.cache.append(('c', 'dense', i, f, h.shape, C, keep))
+                h = f @ self.P['w%d' % i] + self.P['b%d' % i]
+        return h
+
+    def backward_c(self, d):
+        G = {}; n_ = ctypes.c_long
+        for item in reversed(self.cache):
+            i = item[2]; N = len(d)
+            if item[1] == 'dense':
+                f, shp, C, keep = item[3:]
+                G['w%d' % i] = f.T @ d; G['b%d' % i] = d.sum(0); d = d @ self.P['w%d' % i].T
+                if keep is not None: d *= keep
+                e = self.room('d%d' % i, shp); e[..., :C] = d.reshape(shp[:3] + (C,)); d = e
+            elif item[1] == 'pool':
+                h, o = item[3:]; e = self.room('d%d' % i, h.shape); FAST.pool_backward(*map(n_, h.shape), ptr(h), ptr(o), ptr(d), ptr(e)); d = e
+            else:
+                h, C, var, yh, o = item[3:]; co, k, st = self.arch[i][1:]; H, W = h.shape[1:3]; Ho, Wo = o.shape[1:3]
+                gw, gg, gb = np.empty_like(self.P['w%d' % i]), np.empty(co, np.float32), np.empty(co, np.float32); e = self.room('d%d' % i, h.shape) if i > 0 else None
+                if FAST.conv_backward(*map(n_, (N, H, W, C, k, st, Ho, Wo, co)), *map(ptr, (h, self.P['w%d' % i], self.P['g%d' % i], var)), ctypes.c_float(EPS), *map(ptr, (yh, o, d, gw, gg, gb, e))): raise MemoryError
+                G['w%d' % i], G['g%d' % i], G['b%d' % i] = gw, gg, gb; d = e
         return G
 
 def loss_and_slope(scores, y, smooth=0.03):
@@ -150,8 +221,30 @@ def gradcheck():
     print('gradcheck: worst relative difference %.2e over every kind of weight: %s' % (worst, 'OK' if worst < 1e-5 else 'WRONG'))
     return 0 if worst < 1e-5 else 1
 
-def speed():
-    net = Net(); rng = np.random.default_rng(0)
+def samecheck():
+    """The C sums against the numpy ones, on the same weights and the same random squares: forward learning, forward reading, every slope."""
+    global FAST
+    if not fast(tempfile.mkdtemp()): print('samecheck: no compiler here, numpy does it all'); return 0
+    lib = FAST; worst = {}
+    for arch, n in ((ARCH, 7), (WIDE, 128), ([('conv', 24, 3, 1), ('pool',), ('conv', 40, 5, 2), ('conv', 100, 3, 1), ('dense', 13)], 5)):
+        rng = np.random.default_rng(3); x = rng.random((n, make.CROP, make.CROP, 1)).astype(np.float32) - 0.5; y = rng.integers(0, 13, n); got = []
+        for FAST in (None, lib):
+            net = Net(arch, seed=4); s = net.forward(x, train=True, drop=np.random.default_rng(8)); _, d, _ = loss_and_slope(s, y); G = net.backward(d)
+            got.append(dict({'G_' + k: v for k, v in G.items()}, **{'S_' + k: v for k, v in net.S.items()}, learning=s, reading=net.forward(x)))
+        for k in got[0]:
+            a, b = got[0][k], got[1][k]; e = float(np.abs(a - b).max() / (np.abs(a).max() + 1e-12)); worst[k] = max(worst.get(k, 0), e)
+    g = np.random.default_rng(5).random((700, 900)).astype(np.float32) * 255; q = np.array([[90, 60], [700, 100], [760, 660], [40, 600]], float); ring = np.zeros((make.M, make.M), np.float32); ring[20:70, 25:75] = 1; ring[30:60, 35:65] = 0; two = []
+    for make.FAST in (None, lib): two.append((make.rectify(g, q), make._inside(ring)))
+    for j, k in enumerate(('straightened', 'inside')): worst[k] = float(np.abs(two[0][j] - two[1][j]).max() / 255 ** (1 - j))
+    k = max(worst, key=worst.get); ok = worst[k] < 2e-3
+    print('samecheck: the largest difference is %.1e of the largest number (%s): %s' % (worst[k], k, 'OK' if ok else 'WRONG'))
+    if not ok: print({k: '%.1e' % v for k, v in sorted(worst.items(), key=lambda t: -t[1])[:12]})
+    return 0 if ok else 1
+
+def speed(arch=ARCH):
+    if '--numpy' not in sys.argv: fast(tempfile.mkdtemp())
+    if 'wide' in sys.argv: arch = WIDE
+    net = Net(arch); rng = np.random.default_rng(0)
     x = rng.random((128, make.CROP, make.CROP, 1)).astype(np.float32) - 0.5; y = rng.integers(0, 13, 128)
     t = time.time(); n = 0
     while time.time() - t < 6:
@@ -159,7 +252,7 @@ def speed():
     dt = time.time() - t; t2 = time.time(); m = 0
     while time.time() - t2 < 3:
         net.forward(x); m += 128
-    print('speed: %.0f squares a second forward and backward, %.0f forward only; %d weights' % (n / dt, m / (time.time() - t2), sum(v.size for v in net.P.values())))
+    print('speed: %.0f squares a second forward and backward, %.0f forward only; %d weights; %s' % (n / dt, m / (time.time() - t2), sum(v.size for v in net.P.values()), 'C' if FAST else 'numpy'))
     return 0
 
 class Adam:
@@ -233,7 +326,7 @@ def run(argv):
     rounds = int(opt_('--rounds', 300)); roles = opt_('--roles', 'train').split(','); devroles = opt_('--dev', 'dev').split(',')
     name = opt_('--name', 'r1'); seed = int(opt_('--seed', 7)); lr0 = float(opt_('--lr', 0.002)); arch = {'small': ARCH, 'wide': WIDE}[opt_('--arch', 'small')]; first = opt_('--from', None)
     per_round = int(opt_('--pictures', 400)); steps = int(opt_('--steps', 500)); batch = 128; store_max = 220000
-    out = os.path.join(work, 'train', name); os.makedirs(out, exist_ok=True)
+    out = os.path.join(work, 'train', name); os.makedirs(out, exist_ok=True); quick = fast(os.path.join(work, 'train'))
     state = os.path.join(out, 'state.npz'); prog = os.path.join(out, 'progress.jsonl'); stopf = os.path.join(out, 'STOP')
     pos = make._positions(work)
     sets = make.load_sets(work, roles=roles); mk = make.Maker(sets, pos['train'])
@@ -258,7 +351,7 @@ def run(argv):
     hard = np.zeros(store_max, np.float32)
     with open(prog, 'a') as fh:
         fh.write(json.dumps(dict(event='start', at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), round=start, rounds=rounds, sets=[s.id for s in sets], dev=[s.id for s in devsets],
-                                 arch=arch, weights=int(sum(v.size for v in net.P.values())), pictures=per_round, steps=steps, lr=lr0, seed=seed, first=first)) + '\n')
+                                 arch=arch, weights=int(sum(v.size for v in net.P.values())), pictures=per_round, steps=steps, lr=lr0, seed=seed, first=first, sums='C' if quick else 'numpy')) + '\n')
         if DX is not None and start == 0 and first:      # what it reads before its first step
             fh.write(json.dumps(dict(event='as laid in', dev={k: round(v[0] / v[1], 4) for k, v in evaluate(net, DX, DY, meta).items()})) + '\n')
     for rnd in range(start, rounds):
@@ -303,5 +396,6 @@ def run(argv):
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'gradcheck': sys.exit(gradcheck())
     if len(sys.argv) > 1 and sys.argv[1] == 'speed': sys.exit(speed())
+    if len(sys.argv) > 1 and sys.argv[1] == 'samecheck': sys.exit(samecheck())
     if len(sys.argv) > 2 and sys.argv[1] == 'run': sys.exit(run(sys.argv[2:]))
     print(__doc__ or 'usage: train.py run|gradcheck|speed'); sys.exit(2)
