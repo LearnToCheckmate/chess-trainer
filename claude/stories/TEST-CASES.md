@@ -3181,6 +3181,17 @@ gates/pairs/jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23.json; o
 |---|---|---|
 | TC-DR11 | US-R349 | Gate 536. In node: (a) the fixture is three of his turns in a row with one answer, no numbers, for Black and, mirrored, for White; (b) the three cards are one in each of the six orders, the first position's, there for 3 moves; (c) also with a number on one or two of them; (d) the same answer with a turn between, and two answers on turns in a row, stay two; (e) one card where both sides castle, a pawn promotes and is taken, or a pawn is taken in passing between the two; (f) numbered cards as before; (g) in eight of his recorded games the cards without numbers make the same cards as with them; (h) 300 cards with no number are read at once and none is lost. On his phone (375x761): (i) three such cards in the store, Review says "1 due today" and the store holds one; (j) the card says "This was there for 3 moves in a row."; (k) no app error. |
 
+## Registered at batch 18 from the gate's own source - YOUR TROUBLE SPOTS (TC-DR12)
+
+DR12, jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23 (his idea of 4:20pm ET on 23 Dec 2026 on question 293). FIRST PART, 24 Dec: the one question that this page and LS40's
+first card ask of his games (gamesAsk over the rows of myGameRows). The twelve games are made up in the gate and every expected figure is worked out by hand there. Its controls are the seven
+breaks of gates/pairs/jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23.json. The finder, the page and their cases come with the parts that follow; so does the reading of
+myGameRows in a browser. His own three figures of question 293 are not proven here: his stored games are not in the repository.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-DR12 | US-R381 | Gate 566. FIRST PART, in node with no engine, the app's own functions over twelve made-up games, seven with White and five with Black: (a) a row keeps a game's key, his colour, the result from his side, its date and its first 40 half-moves read past clock notes and a variation, and the app's name for it by the order of its moves (a set-up reached by another order has none); (b) won, drawn and lost by his colour, and each figure names its games; (c) by the app's name for the opening; (d) by set-up, whatever the order of moves: the men stood there together after one of his first eight moves, a bishop traded off at move 5 still counts, a set-up complete at move 9 does not; (e) by exact position from move 3 to move 8, reached by three orders of moves, the side to move being part of it; (f) by one move of the other side among its first five, as written without its check mark, and not at move 6; (g) the games behind a figure come newest first, and the other side's early moves that came in three games or more are listed, most games first, each with its figures, and left out when one was asked for; (h) a game is played out once: what is kept is what the app's full reader finds over his 40 games and over a promotion, a capture in passing, both castles and a square two knights can reach, a warming plays out one game a call at the least and says how many are left, and an ask after it plays out none. |
+
 ## Registered at batch 18 from the gate's own source - eight small faults of puzzles and the drill
 
 PZ20, jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23 (the final read of batch 18, report 'puzzles', findings 6, 7, 8, 10, 11, 12 and 13, and the kinds that wait, from the close

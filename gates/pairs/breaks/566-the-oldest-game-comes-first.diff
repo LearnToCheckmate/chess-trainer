@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f15535..74daa5c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5947,5 +5947,5 @@ function gamesAsk(rows,q){q=q||{};
+     hit.push(r);}
+   const tally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}return o;};
+-  const out=tally(hit);out.keys=hit.slice().sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0)).map(r=>r.k);
++  const out=tally(hit);out.keys=hit.slice().sort((a,b)=>(a.at-b.at)||(a.k<b.k?-1:a.k>b.k?1:0)).map(r=>r.k);
+   if(!rep){const by={};for(const r of hit)for(const s of new Set(gamesReps(r)))(by[s]||(by[s]=[])).push(r);
+     out.replies=Object.keys(by).filter(s=>by[s].length>=3).map(s=>({reply:s,...tally(by[s])})).sort((a,b)=>(b.n-a.n)||(a.reply<b.reply?-1:a.reply>b.reply?1:0));}

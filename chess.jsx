@@ -5906,6 +5906,53 @@ function pgnSans(pgn,max){
   for(const tok of t.split(/\s+/)){if(!tok)continue;if(/^O-O(-O)?[+#]?$/.test(tok)||/^[KQRBNa-h][a-h0-8xKQRBN=+#!?-]*$/.test(tok)){out.push(tok);if(max&&out.length>=max)break;}}
   return out;
 }
+/* batch 18 DR12, first part (jobs/your-trouble-spots-are-found-in-your-own-games-2026-12-23; the lead's word of 24 Dec: DR12 to DR14 and LS40 ask ONE question of his games, in
+   one shape). A ROW is one finished game of his as the question reads it, {k, side, res, at, sans, op}: k its key in the games list (gkey), side his colour, res 'win' | 'draw' |
+   'loss' from his side, at its date, sans its first 40 half-moves, op the app's name for it (openingByMoves, what the Train page counts by). Whose account a game comes from is the
+   caller's to know (myGameRows, beside realOpeningStats): a row is never made of a followed account's game or of a pasted one.
+   gamesAsk(rows,q) IS PURE: no engine, no store, no caller's threshold and no words. q = {side, op?, has?, pos?, reply?}:
+     side   his colour, 'w' or 'b';
+     op     that name;
+     has    squares his own men stand on together after one of his first eight moves, in any order (['Pd4','Pe3','Nf3','Bd3']: the set-up, whatever the order of moves);
+     pos    an exact position, board and side to move (a FEN, or its first two fields), that the game stood in from move 3 to move 8;
+     reply  ONE move of the other side among its first five, as it is written without + or # ('g6', 'Bg4', 'cxd4').
+   THE ANSWER is {n, w, d, l, keys, replies}: games, won, drawn and lost from his side; keys, the games behind the figure, newest first, so that every number opens to its games;
+   replies, for each move of the other side's first five that came in three games or more, {reply, n, w, d, l}, most games first (left out when q.reply is given).
+   WHAT IT COSTS: has and pos need a game's first sixteen half-moves played out - measured in node on his 40 games, 2.6 ms a game, and a phone is several times slower - so a game
+   is played out once (gamesLook keeps it) and a caller with a screen to keep smooth plays the rows out a few milliseconds at a time (gamesWarm) before it asks. */
+function gamesRow(g,k,side,res,openings){const sans=pgnSans(g&&g.pgn,40);return {k,side,res,at:+(g&&g.date)||0,sans,op:sans.length?(openingByMoves(sans,openings)||null):null};}
+const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move
+const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
+const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
+const gamesId=(r)=>r.k+'\n'+r.side+'\n'+r.sans.slice(0,16).join(' ');   // what a game played out is kept by: its key, his colour and its first sixteen half-moves
+function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o;
+  const own=[],pos=[],me=r.side==='b'?'b':'w';let g=initGame();
+  for(let i=0;i<16&&i<r.sans.length;i++){const s=cleanSAN(r.sans[i]);let mv=null;
+    /* A move as written names a man and a square: where exactly one legal move of that man goes there, it is the move, and no other move of the position is written out to find
+       it. A castle, a promotion and a square two such men can reach are read the way loadSANs reads every move. */
+    const m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h][1-8])$/.exec(s);
+    if(m){const t=(m[1]||'p').toLowerCase(),tc=FILES.indexOf(m[2][0]),tr=8-(+m[2][1]);const c=getLegal(g).filter(x=>x.tr===tr&&x.tc===tc&&g.board[x.fr][x.fc].t===t);if(c.length===1)mv=c[0];}
+    if(!mv){for(const x of getLegal(g)){if(cleanSAN(toSAN(g,x,applyMove(g.board,x)))===s){mv=x;break;}}if(!mv)mv=matchSanLenient(g,r.sans[i]);}
+    if(!mv)break;   // a game that does not start from the opening position, or a move that does not fit: what was played out so far is what the question reads
+    g=makeFast(g,mv);   // the light maker: the right to castle is no part of the question (it keeps a side's right when its rook is taken at home)
+    if(((i+1)%2===1)===(me==='w')){const S={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===me)S[q.t.toUpperCase()+FILES[x]+(8-y)]=1;}own.push(S);}   // after his move: his men by square
+    if(i+1>=4)pos.push(gamesPos(g));   // from the position move 3 is played in to the one after Black's eighth move
+  }
+  o={own,pos};GAMES_LOOK.set(id,o);return o;}
+function gamesAsk(rows,q){q=q||{};
+  const want=q.pos?gamesPos(q.pos):null,rep=q.reply?cleanSAN(String(q.reply)):null,has=(Array.isArray(q.has)&&q.has.length)?q.has:null,hit=[];
+  for(const r of rows||[]){
+    if(!r||(q.side&&r.side!==q.side)||(q.op&&r.op!==q.op))continue;
+    if(rep&&gamesReps(r).indexOf(rep)<0)continue;
+    if(has||want){const L=gamesLook(r);if(has&&!L.own.some(S=>has.every(x=>S[x])))continue;if(want&&L.pos.indexOf(want)<0)continue;}
+    hit.push(r);}
+  const tally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}return o;};
+  const out=tally(hit);out.keys=hit.slice().sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0)).map(r=>r.k);
+  if(!rep){const by={};for(const r of hit)for(const s of new Set(gamesReps(r)))(by[s]||(by[s]=[])).push(r);
+    out.replies=Object.keys(by).filter(s=>by[s].length>=3).map(s=>({reply:s,...tally(by[s])})).sort((a,b)=>(b.n-a.n)||(a.reply<b.reply?-1:a.reply>b.reply?1:0));}
+  return out;}
+// plays out the rows not played out yet, one at the least and for ms milliseconds at the most, and says how many are left: a page calls it between frames until it says 0
+function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of rows||[]){if(!r||GAMES_LOOK.has(gamesId(r)))continue;if(did&&Date.now()-t>=(ms||0)){left++;continue;}gamesLook(r);did++;}return left;}
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
@@ -15974,6 +16021,13 @@ function AppMain(){
      for each account, every time a refresh landed. libReady is in the list because the names come from the lesson library, which arrives after
      Home's first paint: worked out before it, the page had no opening names until the list next changed. New games that wait behind the list's
      button (glWaitRef) are his games all the same, so they are counted here; glNew is in the list for the ones that land while this page is up. */
+  /* DR12, first part: THE ROWS THE QUESTION OF HIS GAMES IS ASKED OF (gamesAsk, beside pgnSans), made once for a games list and shared by everyone who asks: his own finished games,
+     the ones that wait behind the list's button among them (glWaitRef, as the Train page counts them), never a game of an account he marked as not his and never a pasted game.
+     Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
+  const myGameRowsRef=useRef(null);
+  const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
+    const rows=[];for(const g of all||[]){if(!g||g.src==='pg'||(g.acct&&acctMine[acctId(g.src,g.acct)]===false))continue;const info=gameInfo(g);if(info.userColor&&info.code)rows.push(gamesRow(g,gkey(g),info.userColor,info.code));}
+    myGameRowsRef.current={all,n:glNew,mine:acctMine,lib:libReady,rows};return rows;};
   const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
   const realOpeningStats=useMemo(()=>{
     const _all=glWaitRef.current||ccGames;
