@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8b5f05d6..75161f5b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16900,5 +16900,4 @@ function AppMain(){
+   const trainBack=()=>{const v=navRef.current,t=v.trail,n=t.length;
+     if(trainFromRef.current!=='openings'){setLearnGroup(null);return;}
+-    if(n&&t[n-1].p==='learn/train'){if(n>1&&t[n-2].p==='learn/openings')v.trail=t.slice(0,-1);v.back=true;}
+     setLearnGroup('openings');};
+   const navSync=()=>{const v=navRef.current;if(!NAV_ON||v.own!==null||v.todo>0||v.miss>2)return;     // the browser's step and the app's screen brought together again
