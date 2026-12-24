@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2a648e46..9dafca4b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1209,3 +1209,3 @@ const syncForm=(k,t)=>{if(t==null||t==='')return t;
+   if(k==='ct_elo'||k==='ct_lastlesson'){const n=parseInt(t);return isNaN(n)?null:String(k==='ct_elo'?Math.max(ELO_MIN,Math.min(ELO_MAX,n)):n);}
+-  if(k==='ct_depth'||k==='ct_hideEval')return t==='1'?'1':'0';if(k==='ct_evalgraph'||k==='ct_sound')return t==='0'?'0':'1';if(k==='ct_pieceSet')return pieceOf(t);   /* LY41 */
++  if(k==='ct_depth'||k==='ct_hideEval')return t==='1'?'1':'0';if(k==='ct_evalgraph'||k==='ct_sound')return t==='0'?'0':'1';
+   let o;try{o=JSON.parse(t);}catch(e){o=undefined;}const list=Array.isArray(o),rec=!!o&&typeof o==='object'&&!list;
+@@ -11443,3 +11443,3 @@ function AppMain(){
+       case 'ct_acctasked':if(o&&typeof o==='object')setAcctAskQ(q=>{const n=q.filter(id=>!(+o[id]>1));return n.length===q.length?q:n;});break;   // RV65: answered on another phone of his (a time, not the 1 of an account that only arrived there)
+-      case 'ct_pieceSet':if(v)setPieceSet(pieceOf(v)/* LY41 */);break;   // #550 SYN-06
++      case 'ct_pieceSet':if(v)setPieceSet(v);break;   // #550 SYN-06
+       case 'ct_depth':setBoardDepth(v==='1');break;
