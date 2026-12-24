@@ -51,7 +51,7 @@ new step is written for it; the lead decides whether it still needs a look.
 A step holds until everything its words name is on the screen, then 3 to 7 seconds, as long as its words take to read once; while it is on its way the bar says "Next: ...". It plays on an
 example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), so his own are neither read nor written. The words below are the app's own.
 
-### iPhone upright (19 cards, 81 steps)
+### iPhone upright (19 cards, 84 steps)
 
 | card | steps, in the words on the bar | jobs |
 |---|---|---|
@@ -59,16 +59,16 @@ example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), s
 | LES A new player’s first opening, and more help on each miss | 1. Somebody who knows the moves taps one small line: the first opening opens, its note in the white bubble 2. Practice: after a second wrong try the piece to move lights up 3. After a third wrong try the move itself lights up, with why it is the move | LS31 LS13 LS15 LS16 |
 | NEW A new player: Home, the Coach, and Review for the first time | 1. Home with a game in progress: where there is no room for the Coach’s line, Coach stands in the row at the foot 2. A tap on it opens today’s plan: the Coach’s pick is a lesson for your level 3. Game review for the first time: three lines say what it does and how to start | LS27 HM22 HM23 RV78 |
 | WAI A long review starts and goes on by itself | 1. A long game goes into review: the line counts the moves as they are read, and the board plays the game from the start | RV26 QA36 RV18 |
-| LSL The list of lessons | 1. Gambits & Traps, the one name everywhere: a long list has a search box, here asked for trap 2. Lesson 42 of 98: the number follows the order of the page, and so do Previous and Next 3. Leave a lesson part way, tap Continue on Home: it opens where you stopped 4. Analyze this line: the board opens at the lesson’s move at once, with a way back 5. The way back: the lesson again, at the same move 6. A long note shows whole in the white bubble: where it does not fit, more opens the rest 7. Openings: once you have learned a line, one row at the top opens Train your openings 8. A tap on that row: the trainer, which counts the openings you have learned 9. Lessons that were missing: a simple plan against the Caro-Kann, the French, the Pirc, the Scandinavian and the London 10. The endgames go from easy to hard: first mates, then pawns and rooks 11. A side line says what it is before it plays: who chooses it, the plan, then Watch the moves | LS7 LS14 LS16 LS18 LS19 LS21 LS32 LS34 LY21 LY24 LY33 LS37 LS38 LS41 |
-| WRD Chess words, and what they mean | 1. A chess word with dots under it: tap it, and the same white bubble says what it means 2. Some words lead on: See it in Strategy opens that idea, over the lesson you are in 3. Read chess notation has a fourth tab, Words: the whole list, from A to Z | LS43 |
+| LSL The list of lessons | 1. Gambits & Traps, the one name everywhere: a long list has a search box, here asked for trap 2. Which lesson this is, under the board: the number follows the order of the page, and so do Previous and Next 3. Leave a lesson part way, tap Continue on Home: it opens where you stopped 4. Analyze this line: the board opens at the lesson’s move at once, with a way back 5. The way back: the lesson again, at the same move 6. A long note shows whole in the white bubble: where it does not fit, more opens the rest 7. Openings: once you have learned a line, one row at the top opens Train your openings 8. A tap on that row: the trainer, which counts the openings you have learned 9. Lessons that were missing: a simple plan against the Caro-Kann, the French, the Pirc, the Scandinavian and the London 10. The endgames go from easy to hard: first mates, then pawns and rooks 11. A side line says what it is before it plays: who chooses it, the plan, then Watch the moves | LS7 LS14 LS16 LS18 LS19 LS21 LS32 LS34 LY21 LY24 LY33 LS37 LS38 LS41 |
+| WRD Codes and chess words, explained where you meet them | 1. A lesson’s first card speaks plainly. New to these codes? is the way to the page that explains them 2. That page opens over the card and explains three more signs: ...Nf6, Nbd2, and ! and ?. Back returns to the card 3. A chess word with dots under it: tap it, and the same white bubble says what it means 4. Some words lead on: See it in Strategy opens that idea, over the lesson you are in 5. Read chess notation has a fourth tab, Words: the whole list, from A to Z | LS43 LS39 |
 | KEP The game you left, and out of time against a lone king | 1. Home gives your unfinished game back: your move, and the time you have left 2. One tap: the board as you left it, both clocks, and the thin bar of who is ahead above it 3. An opponent is found while you play the computer: a card says so, and your game stays as it is 4. New game also offers the game you are in the middle of 5. Out of time, but a king alone cannot give mate: the game is a draw | PL10 PL11 PL5 PL16 LY6 LY13 LY27 LY8 LY14 LY23 HM4 |
-| TAC Tactics and Strategy | 1. Tactics: a wrong try is answered in the white bubble above the board 2. Hint after a wrong try: the hint takes its place 3. The right move, Black’s reply, and you take the queen: then the bubble says what the move did 4. Each of the 13 tactics has ten puzzles to practice: here the forks, at the first one you have not solved 5. Leave Tactics and come back: it opens where you were, on the Pin card, which asks for a move 6. Strategy: each idea’s whole lesson opens in the white bubble, and Flip turns the board round 7. Some ideas end with your turn. Here: put a rook on the open file, then go in 8. The two moves played, the goal is reached, and the bubble says why it works 9. Read chess notation has the same board now, and a wrong tap names the square | TS9 LY26 TS2 TS5 TS6 TS7 TS8 TS4 TS10 LY21 LS20 LY33 TS11 TS12 LS39 |
+| TAC Tactics and Strategy | 1. Tactics: a wrong try is answered in the white bubble above the board 2. Hint after a wrong try: the hint takes its place 3. The right move, Black’s reply, and you take the queen: then the bubble says what the move did 4. Each of the 13 tactics has ten puzzles to practice: here the forks, at the first one you have not solved 5. Leave Tactics and come back: it opens where you were, on the Pin card, which asks for a move 6. Strategy: each idea’s whole lesson opens in the white bubble, and Flip turns the board round 7. Some ideas end with your turn. Here: put a rook on the open file, then go in 8. The two moves played, the goal is reached, and the bubble says why it works 9. Read chess notation has the same board now, and a wrong tap names the square | TS9 LY26 TS2 TS5 TS6 TS7 TS8 TS4 TS10 LY21 LS20 LY33 TS11 TS12 |
 | PUZ Puzzles: a hint, a wrong move, a new rank | 1. A puzzle: title and menu on top, the board as wide as the screen; Previous, the count and Next under the buttons 2. Hint opens in the white bubble; the title and the menu stay 3. A wrong move: the bubble says why, whole 4. The first move found, Hint again: it is about the move needed now 5. Solved, and a new rank: the card offers the next rank’s puzzles, or to stay 6. A tap on the count lets you go to any puzzle by its number 7. Novice opens with the simplest boards now: a king, two rooks, one move to find | PZ5 PZ8 PZ4 PZ6 PZ10 PZ12 PZ13 PZ15 LY24 LY21 PZ24 PZ21 |
 | RDY The long review is done | 1. The long review is done: a card says so, over the middle of the board, clear of the top row. The puzzle is not turned round 2. Its summary starts with the coach’s take: the toughest moment is the one that cost the most 3. Tap the name of a grade: a white bubble says in one line what it means | LY22 RV18 RV44 RV53 PZ11 RV77 |
 | MIS Practice your mistakes | 1. Practice your mistakes, on the list of your games, says how many are due today 2. The drill’s kinds of mistake are as tall as a button; the empty ones share one faded chip 3. The mistakes drill: Hint says what is on the board 4. A small slip is answered with what it gives away, and the bar shows it, the drill’s name beside the bar 5. The right move, then Next: a drill of one card has its own last words 6. With nothing due the row stays on the list, faded, and a tap says when the next card comes back | DR6 DR9 DR10 DR4 DR3 DR7 DR8 LY26 |
 | MOV The move screen of a review | 1. The graph at the top; under the board the three best lines 2. A best line opened: its words stand whole in a white bubble 3. The board turned round for Black: the score is still White’s 4. A brilliant move you missed, then Show me: its line plays with nothing over the board, and leaves nothing on it | RV5 RV14 RV25 RV29 RV39 RV9 RV47 RV76 BR8 RV63 |
 | SHR Share a move or a whole review as a picture | 1. In a review, More, then Share a picture: this move or the whole review. No names, unless you switch them on 2. The picture of a move: the grade, the reason, the board as you have it 3. The picture of the whole review: the result, both accuracies, the graph and the counts | RV80 |
-| WHY What a review says of a move | 1. Why opens in the white bubble under the board, its tail at the move. Here: a swap of queens is not a queen won 2. A pawn that becomes a queen is said first 3. A blunder names what is lost first: the queen, to the knight 4. Double check and mate next move: the sentence leads with the mate 5. An old review is looked at again when you open it: one line says which grades changed | RV64 RV49 RV50 RV51 RV58 RV61 RV32 RV7 RV73 RV81 RV74 |
+| WHY What a review says of a move | 1. Why opens in the white bubble under the board, its tail at the move. Here: a swap of queens is not a queen won 2. A pawn that becomes a queen is said first 3. A blunder names what is lost first: the queen, to the knight 4. Double check and mate next move: the sentence leads with the mate 5. An old review is looked at again when you open it: one line says which grades changed 6. A good move says first what it does: here a fork, both pieces named, and what it wins | RV64 RV49 RV50 RV51 RV58 RV61 RV32 RV7 RV73 RV81 RV74 RV82 |
 | GIP Look at a game while you play it | 1. In a game, More then Analyze: the moves so far, the opening they reached, and Back to your game 2. Back to your game: the same board and moves, and both clocks as they were | PL12 PL8 PL13 |
 | LIS Your games | 1. Your games sit higher: adding games is one folded row. !! is the other player’s brilliant move; faint counts are a first guess 2. New games come in while you read: the list stays still, and a button says how many 3. Add games, opened: both accounts were read again as you came in 4. Filter, then Won: only the games you won. A Deep review still says Deep after Quick is picked 5. A review you left part way: its card says how far it got, and a tap goes on from there 6. A small ? above your games says what the four marks on a game mean | RV41 RV28 RV19 RV20 RV60 RV24 RV30 SP3 RV48 RV33 RV23 RV27 RV72 RV75 |
 | SWP Your games still being played | 1. A game still being played opens at its last move; the dots say it is 1 of 3 2. A finger across the board goes to the next one, 2 of 3 | RV46 RV37 |
@@ -111,11 +111,11 @@ look at a game in progress).
 
 | recording item | cards | steps | plays for | seconds a card |
 |---|---|---|---|---|
-| iPhone upright | 19 | 81 | 7 min 51 s | FST 25, LES 19, NEW 14, WAI 7, LSL 54, WRD 19, KEP 28, TAC 52, PUZ 35, RDY 18, MIS 32, MOV 25, SHR 21, WHY 35, GIP 11, LIS 30, SWP 9, ACC 11, TRB 11 |
+| iPhone upright | 19 | 84 | 8 min 13 s | FST 25, LES 19, NEW 14, WAI 7, LSL 54, WRD 30, KEP 28, TAC 52, PUZ 35, RDY 17, MIS 32, MOV 25, SHR 21, WHY 46, GIP 11, LIS 30, SWP 9, ACC 11, TRB 11 |
 | iPhone sideways | 11 | 54 | 5 min 17 s | WEL 22, SRE 29, SWH 21, SLE 29, STA 12, SPU 34, SPL 29, SOU 32, BRX 31, PAS 16, HED 49 |
-| iPad upright | 20 | 86 | 8 min 12 s | PAD 27, FST 25, LES 19, NEW 14, WAI 7, LSL 54, WRD 19, KEP 28, TAC 52, PUZ 35, RDY 18, MIS 32, MOV 25, SHR 21, WHY 35, GIP 11, LIS 30, SWP 9, ACC 11, TRB 11 |
+| iPad upright | 20 | 89 | 8 min 34 s | PAD 27, FST 25, LES 19, NEW 14, WAI 7, LSL 54, WRD 30, KEP 28, TAC 52, PUZ 35, RDY 17, MIS 32, MOV 25, SHR 21, WHY 46, GIP 11, LIS 30, SWP 9, ACC 11, TRB 11 |
 | iPad sideways | 12 | 59 | 5 min 40 s | WID 30, WEL 22, SRE 29, SWH 21, SLE 29, STA 12, SPU 34, SPL 29, SOU 32, BRX 31, PAS 16, HED 49 |
-| the computer screen | 16 | 78 | 7 min 28 s | WID 30, FST 25, LES 19, NEW 14, LSL 54, WRD 19, KEP 28, TAC 52, PUZ 35, MIS 32, MOV 25, SHR 21, WHY 35, LIS 30, ACC 11, TRB 11 |
+| the computer screen | 16 | 81 | 7 min 50 s | WID 30, FST 25, LES 19, NEW 14, LSL 54, WRD 30, KEP 28, TAC 52, PUZ 35, MIS 32, MOV 25, SHR 21, WHY 46, LIS 30, ACC 11, TRB 11 |
 
 Worked out from the holds in the app and the time each step took to come up on the walks of 24 December (headless Chromium, 375x761, 761x375, 820x1180 and
 1180x820); his phone brings a step up sooner. RDY counts 1.5 seconds: the long review has run behind the cards between WAI and it, and the step waits only if it is not done yet.
@@ -161,3 +161,91 @@ meet that pop-up. SOU-1 shows New game without the scan card (SC4), and the pop-
 
 Their pairs jobs are in `gates/pairs/retired/` with the date and the reason. Gate 468's own breaks cover what theirs proved: a step that shows nothing, the
 bar over the thing, a trace left in his store.
+
+
+## 4. Which jobs have a place in the set, and which have none yet
+
+Read at b18-int beaa7410. A job is counted as merged when a commit subject on the merged tree names it; "asks for his look" is read from the job record's close condition
+(the words gallery, his look or one-press set). 179 jobs have a card, 29 a hands-on line.
+
+### 4a. Merged, asks for his look, no card yet (4)
+
+| job | what it is | where its look will stand |
+|---|---|---|
+| LS40 | Colle, Rosen Trap and Rousseau go on where real games begin | only its first piece is merged (a side line can teach without counting as Book); its three lessons get a step in LSL when they are in |
+| SC5 | The phone reads a photo of a board itself, with no outside service | switched off until the reader meets its bar; then a hands-on line, with three photos of his own |
+| SC7 | Ask why runs on Claude, for players who say they are 18 or older | no player sees Ask why until its function is deployed and answers; then a hands-on line |
+| WB6 | Every screen fits common Android phones, and Back works | the two sheets of pictures at Android sizes, from its own job; nothing on an iPhone shows it |
+
+### 4b. Merged, no card, and the record does not ask for his look (56)
+
+Their proof is a test. Any of them can be given a step if he is to look at it: say which.
+
+| job | what it is |
+|---|---|
+| AC10 | Signing out keeps the device's own settings, and the style picker ticks the style in use |
+| AC11 | Progress is backed up and its changes are timed after every open of the app, not only the first |
+| AC12 | The account sync comes to rest, and never changes the game in front of him |
+| AC13 | Signing out names everything that only this device has, and his Tactics and Strategy ticks are in the account |
+| AC15 | Two phones, or two tabs, keep both their parts of his progress |
+| AC16 | His pasted games are kept in the account |
+| AC18 | His own account stays in the list on both phones when two lists add up to more than eight |
+| AC19 | Delete account that stops half way puts nothing back into the account |
+| AC20 | On a shared phone the next player does not take the last player's settings |
+| AC21 | A real review's counts are never replaced by the other phone's guess |
+| AC22 | Turning both alerts off drops this phone's address from the account at once |
+| BR11 | reverse engineer chesscoms brilliant and great rules |
+| DR11 | Older mistake cards of one missed chance become one card |
+| HM3 | the really faint text made readable leaving the board letters and switched off buttons |
+| HM12 | A stored value of the wrong kind cannot stop the app from opening |
+| HM14 | The second tap of a double tap does not fall through to the next screen |
+| HM15 | With no network the legal links open their pages |
+| HM16 | The browser's Back goes back one screen instead of leaving the app |
+| HM17 | A screen that is covered cannot be reached by the Tab key or a screen reader |
+| HM19 | Start a streak opens the right place for a player who has solved puzzles but started no lesson |
+| HM20 | A streak that has ended is not shown as if it went on |
+| HM21 | One name for one thing, and words a newcomer knows |
+| LS11 | bench lesson one format two content types |
+| LS23 | Four broken sentences in the lessons are joined |
+| LS24 | Two Bishops Mate plays from the exact table, and its first note is true |
+| LS25 | A lesson never stands still after a visit to the analysis board, and a flawless day is earned |
+| LS28 | 29 older lesson notes that do not match their boards are corrected |
+| LS29 | Four small faults of practising a lesson |
+| LS33 | A lesson's finish plays when the message has gone, and a note keeps its capital |
+| LS35 | What the lesson notes say is true on the board |
+| LS36 | Five gambit lessons teach the right move and tell the true score |
+| LS44 | The ticks of First steps follow the account |
+| LY28 | delete four switched off pieces puzzles pro screen stays off |
+| LY29 | one type scale on every screen pictures first |
+| LY31 | Every control reaches 44 points, on the screens the audit named |
+| LY34 | Review's moves strip is 44 points to the finger on the iPad and sideways |
+| LY35 | The switched-off pieces this batch had left are taken out |
+| ON10 | Two friends who both tap Accept are friends once |
+| PL14 | A game with no moves is called off, castling with check gets its mark, and threefold is called in time |
+| PL15 | Online: a fallen flag ends the game, a rematch counts, and three small faults of playing |
+| PZ17 | A puzzle counts once a day; a replay is practice and says so |
+| PZ22 | A wrong move in a puzzle gets its true reason |
+| RV3 | bench blunder drift  |
+| RV6 | the lesson board paints half width for its first half second on entry |
+| RV10 | long reviews run on the server as a paid pro feature with a ready notification |
+| RV31 | forty rows is not evidence of a cut on the deployed app |
+| RV62 | The wait line counts moves, a long name stays on the screen, and the engine line has the right move numbers |
+| RV65 | A game is his when one of its players is him, and its drill cards wait for his Yes |
+| RV67 | The grade counts read closer to chess.com's |
+| RV68 | A second review of the same game gives the same grades |
+| RV69 | The summary of his own games fits as the others do, and the tests read one of his games |
+| RV70 | His own account never drops off the list, and new games come in when he comes back to Review |
+| RV71 | Pasted games: nothing is lost without a word, and no false warning about storage |
+| RV83 | A line in a review never comes from the game before |
+| RV84 | Coach's take reads the part of the game off the board |
+| SC3 | signed out scan opens a small sign in pop up |
+
+### 4c. Merged, nothing of the app to look at (31)
+
+QA3, QA4, QA7, QA8, QA11, QA13, QA17, QA18, QA24, QA27, QA33, QA38, QA45, QA46, QA47, QA48, QA49, SP4, WB1, WB2, WB3, WB4, WB5, WB6, WB7, WB8, WB9, WB10, WB11, WB12, WB13 (tests, measurements, the settings file, the pages for the stores).
+
+### 4d. Not merged yet, and the record asks for his look (7)
+
+Each gets its step when it is merged: DR13, DR14, PZ23, RV85, TS13, TS14, WB14.
+
+In a card already, though no commit subject on the merged tree names the job (an older job, or one carried in another's merge): RV37.

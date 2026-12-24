@@ -16,7 +16,7 @@ print('not measured:',[i for i in ids if i not in M]);
 board=[i for i in ids if i in M and M[i][0]!='none']; over={i:M[i][1] for i in ids if i in M and M[i][1]>0.6}
 print('board under',len(board),'of',len(ids),':',' '.join(i+'('+M[i][0]+')' for i in board)); print('over:',over)
 if len(sys.argv)>1 and sys.argv[1]=='write':
-    extra=[i for i in ids if i not in M and i in ('MIS-2','MIS-3','MIS-4','MIS-5')]   # the same screen as the measured steps beside it
+    extra=[i for i in ids if i not in M and i in ('MIS-2','MIS-3','MIS-4','MIS-5','RDY-2')]   # the same screen as the measured steps beside it
     want=[i for i in ids if i in board or i in extra]
     ex={'NEW':'Review before the first game scrolls, as the list of games does','TRB':'the page lies over the list of the games, which is longer than a phone and scrolls','LSL':'the list of lessons is longer than a phone and scrolls','MIS':'the list of your games is longer than a phone and scrolls','LIS':'the list of your games is longer than a phone and scrolls'}
     got=sorted({i.split('-')[0] for i in over}); assert set(got)<=set(ex),got

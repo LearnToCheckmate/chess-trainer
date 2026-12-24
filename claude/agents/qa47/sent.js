@@ -1,0 +1,10 @@
+// sent.js : the sentence the app writes for every move of the recorded reviews (gal rev.jsx), to pick a step's move from
+process.env.CT_EXTRACT_ALLOW_STALE='1';const W='/home/user/chess-trainer/.claude/worktrees/agent-aaa2cce4f4b197c60/';const E=require(W+'gates/engine-extract');const fs=require('fs'),vm=require('vm');
+const src=fs.readFileSync(W+'chess.jsx','utf8');const grab=(n)=>{const m=new RegExp('const '+n+"=(?:`|'|\")([\\s\\S]*?)(?:`|'|\");").exec(src);return m?m[1].replace(/\\n/g,'\n'):'';};
+const c={};vm.createContext(c);vm.runInContext(fs.readFileSync(__dirname+'/rev.jsx','utf8').replace('const GAL_REV','var GAL_REV'),c);const P={opera:grab('GAL_OPERA'),ruy:grab('GAL_RUY')};
+const U=(mv)=>'abcdefgh'[mv.fc]+(8-mv.fr)+'abcdefgh'[mv.tc]+(8-mv.tr)+(mv.promo||'');
+for(const k of (process.argv[2]||Object.keys(c.GAL_REV).join(',')).split(',')){const G=c.GAL_REV[k];const pgn=G.pgn||P[k];if(!pgn){console.log('no moves for',k);continue;}const e=G.en;const st=E.pgnStart?E.pgnStart(pgn):null;const R=E.loadSANs(E.parsePGN(pgn),st&&st.game);const N=R.plies.length;const A=[];console.log('=='+k,N);
+ for(let i=0;i<N;i++){const h=E.gradeHist(R,e.evW,e.bU,i,null);A.push(E.sfGradePly(R.positions[i],R.plies[i].move,e.evW[i],e.evW[i+1],e.ev2W[i],e.bU[i],e.aU[i],null,undefined,true,h));}
+ for(let i=0;i<N;i++){const pre=e.pvU[i],post=e.pvU[i+1];if(!pre||!post)continue;const rep=post[0]||null;try{const S=E.factSheet(R.positions[i],R.plies[i].move,{pre:{pv:pre,cpW:e.evW[i]},post:{pv:post,cpW:e.evW[i+1]},rep,thr:null});if(S)A[i].fx=S;}catch(x){}}
+ const rv={analysis:A,plies:R.plies,positions:R.positions,summary:{book:0}};
+ for(let i=0;i<N;i++){const Lb=E.effLabel(A[i].cls,i,0);const n0=(R.positions[0].fm||1);const ctx={pos:R.positions[i],ply:R.plies[i],prev:E.revPrev(rv,i),next:A[i+1],nextPly:R.plies[i+1],nextPos:R.positions[i+1],moveNo:Math.floor(i/2)+1,label:Lb,userColor:null,maxw:150};let t;try{t=E.reviewText(A[i],ctx);}catch(x){t={line:'THREW '+x.message};}console.log('  '+(i+1)+' '+(i%2?'...':'')+R.plies[i].san+' ['+Lb+'] '+(t&&t.line));}}

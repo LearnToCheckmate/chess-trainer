@@ -1,0 +1,3 @@
+// wordways.js : the lesson notes whose chess word leads to one of Strategy's ideas (for WRD-4)
+process.env.CT_EXTRACT_ALLOW_STALE='1';const W='/home/user/chess-trainer/.claude/worktrees/agent-aaa2cce4f4b197c60/';const E=require(W+'gates/engine-extract');global.window={};require(W+'lessons.js');const T=window.CTLESSONS;const LIB=[...T.OPENINGS,...T.MORE,...T.ENDGAMES];
+const Q=E.CHESS_WORDS;for(const l of LIB)(l.notes||[]).forEach((t,i)=>{const all=E.wordMarks(t),m=all.filter(x=>Q[x.i].card);if(m.length&&i<14)console.log(l.name,'| ply',i+1,l.line[i],'|',m.map(x=>Q[x.i].w+' > '+Q[x.i].card).join(', '),'| first mark:',Q[all[0].i].w,'|',t.slice(0,140));});

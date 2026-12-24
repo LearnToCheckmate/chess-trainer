@@ -9,7 +9,7 @@ if [ "$1" != go ]; then
   [ -z "$(git status --short)" ] || { echo "not clean"; git status --short | head; exit 1; }
   git merge-base --is-ancestor $TS HEAD && { echo "b18-int $T is already in"; exit 0; }
   printf 'QA47 (batch 18, B7): the merged tree again (b18-int %s) into the gallery'"'"'s branch; chess.jsx'"'"'s gallery part is spliced over the merged app\n\n%s\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01RC45u5RHNBpmHPRQSP6ras\n' "$T" "$(git log --first-parent --format='  %s' HEAD..$TS | cut -c1-150 | head -40)" > $S/b7o/m-remerge.txt
-  git merge $TS -F $S/b7o/m-remerge.txt > $F/out/remerge.txt 2>&1; echo "merge rc=$?"
+  git merge --no-commit --no-ff $TS -F $S/b7o/m-remerge.txt > $F/out/remerge.txt 2>&1; echo "merge rc=$?"
 fi
 M=$(git rev-parse -q --verify MERGE_HEAD) || { echo 'no merge in progress'; exit 1; }; git show $M:chess.jsx > $F/pristine.jsx;   # the very commit being merged, not wherever the branch stands by now
  (cd $F && python3 splice.py) || { echo "SPLICE FAILED: an anchor moved; chess.jsx is left as the merge left it"; exit 1; }
