@@ -259,6 +259,7 @@ const CARDS=(b)=>b.page.evaluate(()=>{
   if(!col)return null;
   const id=(k)=>{const t=(k.innerText||'').replace(/\s+/g,' ').trim();
     if(/^🔥 .*\bToday [0-3] of 3\b/.test(t))return 'today';           // #550 the one Today card, found by its WORDS: data-ct="home-today" arrived with it
+    if(k.tagName==='BUTTON'&&/^NEW HERE/.test(t))return 'newhere';       // #557 the same for the New here card: batch 18 PL10 gave it a hook (home-newhere, for the phone fit), and by its hook 20 lines here no longer knew it
     if(k.getAttribute('data-ct'))return k.getAttribute('data-ct');
     if(!t)return 'intro';                                                // the animated title block: no text at all
     if(/^🔥 /.test(t))return 'streak';
@@ -350,7 +351,7 @@ const DEAD=(b)=>b.page.evaluate(()=>{
   return {riskHeading:/\d+-day streak at risk/.test(t),
     riskBody:/Do one lesson or puzzle today to keep it going/.test(t),
     riskDismiss:!!ov.querySelector('button[aria-label="Dismiss"]'),
-    yourCoach:/YOUR COACH/i.test(t),
+    yourCoach:/(^|\n)[ \t]*YOUR COACH[ \t]*(\n|$)/i.test(t),   // #557: the never-drawn card's heading is the two words alone on their line. Since batch 18 HM18 the coach line that IS drawn reads "Your coach: today's plan", and the bare two words anywhere took that line for the card (red at four sizes on c3d44714)
     continueCard:!!(col&&[...col.children].some(k=>/^CONTINUE$/i.test(((k.innerText||'').trim().split('\n')[0])||'')))};});
 
 // #550 jobs/build-home-one-today-card: THE 1/5 STRIP LEAVES HOME. It is looked for two ways, so a strip that loses its title, or a
@@ -1222,6 +1223,7 @@ const HOME_CTRLS=(b)=>b.page.evaluate(()=>{
   if(!ov)return null;
   const idOf=(e)=>{const t0=(e.innerText||'').replace(/\s+/g,' ').trim();
     if(e.tagName==='BUTTON'&&/^\u{1F525} .*\bToday [0-3] of 3\b/u.test(t0))return 'today';   // #550 by its WORDS, ahead of the hook that arrived with it
+    if(e.tagName==='BUTTON'&&/^NEW HERE/.test(t0))return 'newhere';   // #557 and the New here card by its words, ahead of the hook batch 18 PL10 gave it (home-newhere)
     const ct=e.getAttribute('data-ct');if(ct)return ct;
     const t=t0;
     if(!t)return e.tagName==='DIV'?'intro':'blank';

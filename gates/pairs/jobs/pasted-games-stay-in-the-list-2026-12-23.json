@@ -1,6 +1,6 @@
 {
  "job": "pasted-games-stay-in-the-list-2026-12-23",
- "about": "RV57 (batch 18): a pasted game is one card in Your games, under the word Pasted, with its names, result, date and its review's counts; it is there after a reload, opens its kept review with nothing searched again, is not listed twice, asks before it is removed, and is counted nowhere as one of his own games. Graded, the whole of gate 448: which pastes are one game (node), the story on his phone, the card at three sizes, a list that already holds an account's games, and a refresh of that account landing while he is down the list (SP3). The breaks: the pasted games are not written to the phone's storage; the same game pasted again is a second card; its counts go into the stored tallies as if it were one of his games. NOT COVERED: a phone whose storage is full (the oldest kept reviews give way), and a signed-in player's other devices (a pasted game stays on the device it was pasted on).",
+ "about": "RV57 (batch 18): a pasted game is one card in Your games, under the word Pasted, with its names, result, date and its review's counts; it is there after a reload, opens its kept review with nothing analysed again (the review's engines and the bar's are asked no position; the three line cards' own engine reads the one on the board, which the gate tells apart since 24 Dec), is not listed twice, asks before it is removed, and is counted nowhere as one of his own games. Graded, the whole of gate 448: which pastes are one game (node), the story on his phone, the card at three sizes, a list that already holds an account's games, and a refresh of that account landing while he is down the list (SP3). The breaks: the pasted games are not written to the phone's storage; the same game pasted again is a second card; its counts go into the stored tallies as if it were one of his games; a kept review asks a review engine for its last position again at every opening, with its numbers still from the store. NOT COVERED: a phone whose storage is full (the oldest kept reviews give way), and a signed-in player's other devices (a pasted game stays on the device it was pasted on).",
  "gate": "gates/regress/448-a-pasted-game-stays-in-the-list.js",
  "checks": [
   "TC-RV57-[a-o] "
@@ -53,6 +53,14 @@
    "mustFailIn": [
     "the story on his phone (kunal761)",
     "beside an account's games (kunal761)"
+   ]
+  },
+  {
+   "name": "a-kept-review-asks-its-engine-again",
+   "patch": "breaks/rv57-a-kept-review-asks-its-engine-again.diff",
+   "why": "opening a kept review sends its last position to a review engine once more, though every number still comes from the store (the path reads cache): the fault TC-RV57-e's count is there for, and the one it could not tell from the line cards' reading of the board",
+   "mustFailIn": [
+    "the story on his phone (kunal761)"
    ]
   }
  ],
