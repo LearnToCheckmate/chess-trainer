@@ -3851,6 +3851,7 @@ As a player with a few minutes, I solve as many puzzles as I can in three minute
 - A puzzle I solve in a run counts once a day, for the day's goal and my solves in a row, as any other. (TC-PZ25w)
 - When I leave the app my clock stops, and I can go on once. (TC-PZ25h, TC-PZ25u)
 - My best and its day follow my account; of two phones the higher one stands. (TC-PZ25i)
+- On the card above the tiles a count is never broken over two lines and no line begins or ends with a dot, on any phone and with any rank. (TC-PZ25m, TC-PZ25y)
 
 ### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
 *Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
