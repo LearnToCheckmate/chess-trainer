@@ -1,6 +1,7 @@
 #!/bin/bash
 # rids.sh <up|sw|pdu|pds|dsk> <CARD,CARD,...> [seconds] [geo] : the named cards of a recording in the real browser, one after the other, their pictures kept (the bundle's own picker is told the names; a trial copy only)
 S=/tmp/claude-0/-home-user-chess-trainer/b6e970b2-dd05-5460-9815-e9766458d6a3/scratchpad; F=$S/b7o/q; cd /home/user/chess-trainer/.claude/worktrees/agent-aaa2cce4f4b197c60
+[ "$2" = RDY,TRB ] && set -- "$1" RDY,MIS,TRB "${@:3}"   # queued before the drill's card had to be read behind the review
 exec 9>$F/walk.lock; flock -n 9 || { echo 'another walk of mine is running'; exit 75; }   # one walk at a time: rq.sh asks again
 geo=kunal761; case $1 in sw) geo=w761h375;; pdu) geo=w820h1180;; pds) geo=w1180h820;; dsk) geo=w1440h900;; esac; geo=${4:-$geo}
 O=$F/shots/$1-$geo; mkdir -p $O; B=$F/w-ids-$1.js; T=$(echo $2 | tr , -)
