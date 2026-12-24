@@ -6811,24 +6811,28 @@ const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/
 const gamesReps=(r)=>{const a=[];for(let i=(r.side==='b'?0:1);i<10&&i<r.sans.length;i+=2)a.push(cleanSAN(r.sans[i]));return a;};   // the other side's first five moves
 const GAMES_LOOK=new Map();   // a game played out, once for the session, whoever asks and however often the list is made again
 const gamesId=(r)=>r.k+'\n'+r.side+'\n'+r.sans.slice(0,16).join(' ');   // what a game played out is kept by: its key, his colour and its first sixteen half-moves
+/* A move as written names a man and a square: where exactly one legal move of such a man goes there, it is the move; of several, the one that is written so. Only what is left - a promotion, a move not
+   written as the app writes it - is looked for among all the moves of the position, the way loadSANs reads every move (batch 18 LS40: three to five times as fast, so that a lesson's first card has his
+   games as it comes up; a function of its own since DR22, which reads on from where gamesLook stops). null: no move of the position is written so. */
+function gamesMv(g,san){const s=cleanSAN(san),m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h][1-8])$/.exec(s),castle=/^O-O(-O)?$/.exec(s);let mv=null;
+  if(m){const t=(m[1]||'p').toLowerCase(),tc=FILES.indexOf(m[2][0]),tr=8-(+m[2][1]);let c=[];if(t==='k')c=getLegal(g).filter(x=>x.tr===tr&&x.tc===tc&&g.board[x.fr][x.fc].t===t);
+    else for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===g.turn&&q.t===t)for(const v of pseudoMoves(g,y,x))if(v.tr===tr&&v.tc===tc&&!isInCheck(applyMove(g.board,v),g.turn))c.push(v);}
+    mv=c.length===1?c[0]:c.find(v=>cleanSAN(toSAN(g,v,applyMove(g.board,v)))===s)||null;}
+  else if(castle)mv=getLegal(g).find(x=>x.castle===(castle[1]?'Q':'K'))||null;
+  if(!mv){for(const x of getLegal(g)){if(cleanSAN(toSAN(g,x,applyMove(g.board,x)))===s){mv=x;break;}}if(!mv)mv=matchSanLenient(g,san);}
+  return mv||null;}
 function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o;
   const own=[],all=[],me=r.side==='b'?'b':'w';let g=initGame();
-  for(let i=0;i<16&&i<r.sans.length;i++){const s=cleanSAN(r.sans[i]);let mv=null;
-    /* A move as written names a man and a square: where exactly one legal move of such a man goes there, it is the move; of several, the one that is written so. Only what is left - a
-       promotion, a move not written as the app writes it - is looked for among all the moves of the position, the way loadSANs reads every move (batch 18 LS40: three to five times as
-       fast, so that a lesson's first card has his games as it comes up). */
-    const m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h][1-8])$/.exec(s),castle=/^O-O(-O)?$/.exec(s);
-    if(m){const t=(m[1]||'p').toLowerCase(),tc=FILES.indexOf(m[2][0]),tr=8-(+m[2][1]);let c=[];if(t==='k')c=getLegal(g).filter(x=>x.tr===tr&&x.tc===tc&&g.board[x.fr][x.fc].t===t);
-      else for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===g.turn&&q.t===t)for(const v of pseudoMoves(g,y,x))if(v.tr===tr&&v.tc===tc&&!isInCheck(applyMove(g.board,v),g.turn))c.push(v);}
-      mv=c.length===1?c[0]:c.find(v=>cleanSAN(toSAN(g,v,applyMove(g.board,v)))===s)||null;}
-    else if(castle)mv=getLegal(g).find(x=>x.castle===(castle[1]?'Q':'K'))||null;
-    if(!mv){for(const x of getLegal(g)){if(cleanSAN(toSAN(g,x,applyMove(g.board,x)))===s){mv=x;break;}}if(!mv)mv=matchSanLenient(g,r.sans[i]);}
+  for(let i=0;i<16&&i<r.sans.length;i++){const mv=gamesMv(g,r.sans[i]);
     if(!mv)break;   // a game that does not start from the opening position, or a move that does not fit: what was played out so far is what the question reads
     g=makeFast(g,mv);   // the light maker: the right to castle is no part of the question (it keeps a side's right when its rook is taken at home)
     if(((i+1)%2===1)===(me==='w')){const S={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===me)S[q.t.toUpperCase()+FILES[x]+(8-y)]=1;}own.push(S);}   // after his move: his men by square
     all.push(gamesPos(g));
   }
-  o={own,all,pos:all.slice(3)};GAMES_LOOK.set(id,o);return o;}   // pos: from the position move 3 is played in to the one after Black's eighth move; all: from the first half-move on (spotOpening)
+  o={own,all,pos:all.slice(3),end:g};GAMES_LOOK.set(id,o);return o;}   // pos: from the position move 3 is played in to the one after Black's eighth move; all: from the first half-move on (spotOpening); end: the board it stopped at, for gamesFar
+/* DR22: the positions of the same game after its first sixteen half-moves, as far as its row goes, played out for the one who asks and kept with it. They stand apart (far): what a game is called, and
+   what the question of his games answers, is read from the first sixteen as before. */
+function gamesFar(r){const L=gamesLook(r);if(!L.far){L.far=[];let g=L.end;L.end=null;if(L.all.length===16)for(let i=16;i<r.sans.length;i++){const mv=gamesMv(g,r.sans[i]);if(!mv)break;g=makeFast(g,mv);L.far.push(gamesPos(g));}}return L.far;}
 function gamesAsk(rows,q){q=q||{};
   const want=q.pos?gamesPos(q.pos):null,rep=q.reply?cleanSAN(String(q.reply)):null,has=(Array.isArray(q.has)&&q.has.length)?q.has:null,hit=[];
   for(const r of rows||[]){
@@ -7195,6 +7199,96 @@ const SPOT_WAIT=8000;      // and the engine's reading starts when he has been t
 const SPOT_FEW=4;          // and reads so many games,
 const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
 const SPOT_LONG=15;        // DR13: with more games than this still to be read, a spot's positions are made ready as soon as its own games are
+/* batch 18 DR22 (jobs/your-openings-move-by-move-2026-12-24; US-R442; his yes of 5:11pm ET on 24 Dec 2026 to the picture on question 325): YOUR OPENINGS, MOVE BY MOVE, A MAP OF HIS OWN GAMES ON THE
+   BOARD. At every position: how many of his games came there and how they ended, what was played from it, and each move's own count. Pure from here to gmapHead: the rows of myGameRows in, one position
+   out; the page (OpeningsMap) draws it, and node gates/trouble-spots.js <games>.pgn --map prints it.
+   THE COUNT IS THE QUESTION OF HIS GAMES' (gamesAsk): his own finished games with that color, a game once, and POSITIONS COUNT, NOT THE ORDER OF THE MOVES - the board and the side to move, wherever in
+   the game it stood there. It is read off what gamesLook has played out already; past move 8 a game is read on only where it can still have come to the position (gmapCould, gamesFar).
+   gmapSee(rows,side,pos) answers {n, w, d, l, rows (newest first), moves, ended, on}:
+     moves   what was played there, most games first: {san, pos, n, w, d, l, rows}. The same move written two ways is one: a move is the position it leads to;
+     ended   the games that were over there, counted the same way, or null; on, the ones that go on past the end of what a row keeps (GMAP_END, move 20).
+     So the moves, the ended and the on add up to n.
+   The map goes as far as GMAP_FEW of his games go together. Under that the page says so and shows the games.
+   gmapOpening is the way to an opening of the Train page's list: where its lesson's name starts, when nine in ten of its games stood there (as the finder's whole); else - a set-up he plays against anything
+   - the furthest position that nine in ten of them came to. gmapSpot is the way to a trouble spot: its position; for a spot made by a move or by captures of the other side, the position after them that
+   most of its games came to, the earliest of those (where they scatter so that no three meet there, the furthest one three of them had). Both come by the order most of those games had (gmapCame). way:
+   the positions that three or more of his games went through to that place, so a move that leads to one of his trouble spots can say so.
+   gmapLesson is the lesson for a position, {o: its name, v: its side line or null}: one for his color whose line the position is on, from where its name or the side line starts, the furthest start first;
+   else the lesson most of the games there go under (gameLesson), if it teaches his color, and of it the side line about a man that stands there ('When Black plays ...g6' with a pawn on g6); else one
+   for the other color whose line it is on. */
+const GMAP_FEW=3;
+const GMAP_END=40;
+const GMAP_START=gamesPos(initGame());
+const gmapPos=(r,k)=>k<1?GMAP_START:(k<=16?gamesLook(r).all[k-1]:gamesFar(r)[k-17])||null;   // where a game stood after k half-moves
+/* the men of a position, as far as they say what can still come: how many each side has and, file by file, how far its pawns have gone (0: at home), the one that has gone least first */
+function gmapBones(pos){const o={n:{w:0,b:0},w:[],b:[]};for(let f=0;f<8;f++){o.w.push([]);o.b.push([]);}
+  pos.split(' ')[0].split('/').forEach((row,r)=>{let c=0;for(const ch of row){if(ch>='1'&&ch<='8'){c+=+ch;continue;}const s=ch<'a'?'w':'b';o.n[s]++;if(ch==='P')o.w[c].unshift(6-r);else if(ch==='p')o.b[c].push(r-1);c++;}});return o;}
+/* could a game that stood at Q come to P later? A pawn never goes back and no man comes back: a pawn at home at P was at home at Q, and neither side had fewer men there. Where no man was taken in between,
+   the pawns have only walked on, each on its own file. */
+const gmapCould=(Q,P)=>P.n.w<=Q.n.w&&P.n.b<=Q.n.b&&['w','b'].every(s=>P[s].every((p,f)=>(!(p[0]===0)||Q[s][f][0]===0)&&(P.n.w<Q.n.w||P.n.b<Q.n.b||(p.length<=Q[s][f].length&&p.every((x,j)=>x>=Q[s][f][j])))));
+function gmapHits(rows,side,pos){const out=[];let P=null;
+  for(const r of rows||[]){if(!r||r.side!==side||!r.sans.length)continue;if(pos===GMAP_START){out.push({r,i:0});continue;}
+    const L=gamesLook(r);let i=L.all.indexOf(pos)+1;
+    if(!i&&L.all.length===16&&r.sans.length>16&&gmapCould(L.bones||(L.bones=gmapBones(L.all[15])),P||(P=gmapBones(pos)))){i=gamesFar(r).indexOf(pos)+1;if(i)i+=16;}
+    if(i)out.push({r,i});}
+  return out;}
+const gmapNew=(a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0);   // the newest game first
+function gmapSee(rows,side,pos){const H=gmapHits(rows,side,pos),by=new Map(),over=[],on=[];
+  for(const {r,i} of H){const p=gmapPos(r,i+1);if(p===null){(i<GMAP_END&&i>=r.sans.length?over:on).push(r);continue;}const m=by.get(p);if(m)m.rows.push(r);else by.set(p,{san:cleanSAN(r.sans[i]),pos:p,rows:[r]});}
+  const count=(a)=>{const {score,...t}=spotTally(a);return t;},moves=[...by.values()].map(m=>({...m,rows:m.rows.sort(gmapNew),...count(m.rows)})).sort((a,b)=>(b.n-a.n)||gmapNew(a.rows[0],b.rows[0]));
+  return {...count(H.map(h=>h.r)),rows:H.map(h=>h.r).sort(gmapNew),moves,ended:over.length?count(over):null,on:on.length};}
+/* a way, played out: the board, the last move, and the moves as the app writes them; null where one of them is no move */
+function gmapPlay(way){let g=initGame(),mv=null;for(const s of way){mv=gamesMv(g,s);if(!mv)return null;g=makeMove(g,mv);}return {g,mv,sans:g.history.map(h=>h.san)};}
+/* one move on. The position may have been come to by an order after which the move is not there (a king that had moved and gone back): then by the order of the newest game that made it */
+function gmapOn(way,m){const on=way.concat(m.san),G=gmapPlay(on);if(G&&gamesPos(G.g)===m.pos)return on;const r=m.rows[0];for(let k=1;k<=r.sans.length;k++)if(gmapPos(r,k)===m.pos)return r.sans.slice(0,k).map(cleanSAN);return way;}
+function gmapCame(H){const by={};for(const {r,i} of H){const s=r.sans.slice(0,i).map(cleanSAN),o=by[s.join(' ')]||(by[s.join(' ')]={s,n:0,at:0});o.n++;o.at=Math.max(o.at,r.at);}const o=Object.values(by).sort((a,b)=>(b.n-a.n)||(b.at-a.at))[0];return o?o.s:[];}
+/* how many of the games R stood in each position from half-move from(r) on: {n, k: the half-move it was first come to, pos} */
+function gmapStood(R,from){const M=new Map();for(const r of R){const A=gamesLook(r).all,had=new Set();for(let k=Math.max(1,from?from(r):1);k<=A.length;k++){const p=A[k-1];if(had.has(p))continue;had.add(p);const o=M.get(p);if(o){o.n++;o.k=Math.min(o.k,k);}else M.set(p,{pos:p,n:1,k});}}return [...M.values()];}
+function gmapOpening(rows,side,name,openings){const R=(rows||[]).filter(r=>r&&r.side===side&&(gameLesson(r,openings)||{}).name===name),l=spotLessons(openings).find(x=>x.name===name),A=gmapStood(R).filter(o=>o.n*10>=R.length*9),
+    at=(l&&A.find(o=>o.pos===l.pos))||A.sort((a,b)=>(b.k-a.k)||(b.n-a.n))[0];return at?gmapCame(gmapHits(R,side,at.pos)):[];}
+function gmapSpot(s,rows){let pos=s.kind==='pos'?s.id.split('|')[2]:null;
+  if(!pos){const took=(r)=>{let k=0;for(let i=(r.side==='b'?0:1);i<16&&i<r.sans.length;i+=2){const x=/x([a-h][1-8])/.exec(r.sans[i]);if(x&&x[1]===s.takes[k]&&++k===s.takes.length)return i+1;}return 1;};
+    const o=gmapStood(s.rows,s.kind==='takes'?took:(r)=>spotCame(r,s.reply)+1).filter(o=>o.n>=GMAP_FEW).sort((a,b)=>(b.n-a.n)||(a.k-b.k))[0]||gmapStood(s.rows).filter(o=>o.n>=GMAP_FEW).sort((a,b)=>(b.k-a.k)||(b.n-a.n))[0];if(!o)return null;pos=o.pos;}
+  const H=gmapHits(rows,s.side,pos),by=new Map();for(const {r,i} of H)for(const p of new Set(Array.from({length:i},(_,k)=>gmapPos(r,k+1))))by.set(p,(by.get(p)||0)+1);return {id:s.id,name:s.name,side:s.side,pos,moves:gmapCame(H),way:new Set([...by].filter(x=>x[1]>=GMAP_FEW).map(x=>x[0]))};}
+/* THE LESSONS BY POSITION: every line of every lesson that begins at move one, once for the lessons there are. at is from which half-move of the line it is the lesson for a position: where the lesson's
+   name starts (lessonPlace); for a lesson the app names no game by, where it leaves the lines of those; for a side line where it leaves its lesson. A line is played out only when it can stand at the
+   position asked for (gmapMay), so a position costs a few lines and not a hundred and fifty: a pawn at home in the position has not moved in the line yet, and one that is not has moved or was taken. */
+const GMAP_LINES=new WeakMap();
+const gmapSame=(a,b)=>{let k=0;while(k<a.length&&k<b.length&&cleanSAN(a[k])===cleanSAN(b[k]))k++;return k;};
+function gmapBook(lib){let B=GMAP_LINES.get(lib);if(B&&B.n===lib.length)return B.L;const O=lib.filter(o=>o&&!o.fen&&Array.isArray(o.line)),main=O.filter(o=>OPEN_AT[o.name]).map(o=>o.line),L=[];
+  const put=(o,v,at)=>{const line=(v||o).line,go={w:[],b:[]},on={w:{},b:{}};for(const s of ['w','b'])for(let f=0;f<8;f++)go[s].push(line.length+1);
+    line.forEach((m,i)=>{const s=i%2?'b':'w',x=/^([a-h])(?:x([a-h]))?/.exec(m),t=/x([a-h])([27])/.exec(m),k=i+1;if(x){const f=FILES.indexOf(x[1]);if(!on[s][f])go[s][f]=Math.min(go[s][f],k);if(x[2])on[s][FILES.indexOf(x[2])]=1;}
+      if(t&&t[2]===(s==='w'?'7':'2')){const f=FILES.indexOf(t[1]);go[opp(s)][f]=Math.min(go[opp(s)][f],k);}});
+    L.push({o:o.name,v:v?v.name:null,side:o.side==='b'?'b':'w',at,line,go,on,pos:null});};
+  for(const o of O){const k=lessonPlace(o);put(o,null,typeof k==='number'?k:Math.max(0,...main.map(m=>gmapSame(o.line,m)))+1);for(const v of o.vars||[])if(v&&Array.isArray(v.line))put(o,v,gmapSame(v.line,o.line)+1);}
+  GMAP_LINES.set(lib,{n:lib.length,L});return L;}
+function gmapMay(l,P){let lo=l.at,hi=l.line.length;for(const s of ['w','b'])for(let f=0;f<8;f++){if(P[s][f][0]===0)hi=Math.min(hi,l.go[s][f]-1);else if(!l.on[s][f])lo=Math.max(lo,l.go[s][f]);}return lo<=hi;}
+function gmapOnLine(lib,pos){const P=gmapBones(pos);return gmapBook(lib).filter(l=>{if(!gmapMay(l,P))return false;if(!l.pos){l.pos=[];let g=initGame();for(const s of l.line){const mv=gamesMv(g,s);if(!mv)break;g=makeFast(g,mv);l.pos.push(gamesPos(g));}}return l.pos.indexOf(pos)+1>=l.at;});}
+const gmapMan=(pos,side,m)=>{const q=(/^[a-h]/.test(m)?'p':m[0].toLowerCase()),sq=m.slice(-2),row=pos.split(' ')[0].split('/')[8-(+sq[1])].replace(/\d/g,d=>'.'.repeat(+d)),x=row[FILES.indexOf(sq[0])];return x===(side==='w'?q.toUpperCase():q);};
+function gmapLesson(see,side,pos,lib,openings){if(pos===GMAP_START)return null;const E=gmapOnLine(lib,pos),far=(s)=>E.filter(e=>e.side===s).reduce((a,e)=>!a||e.at>a.at||(e.at===a.at&&a.v&&!e.v)?e:a,null),his=far(side);if(his)return {o:his.o,v:his.v};
+  const by=new Map();for(const r of see.rows){const l=gameLesson(r,openings);if(l)by.set(l,(by.get(l)||0)+1);}const top=[...by].sort((a,b)=>b[1]-a[1])[0];
+  if(top&&top[1]*2>see.n&&top[0].side===side){const l=top[0],o=lib.find(x=>x&&x.name===l.name),v=o&&l.men&&(o.vars||[]).find(v=>{const M=String(v.name).match(/(?:\.\.\.|\u2026)(?:[a-h]|[KQRBN][a-h])[1-8]/g);return M&&M.some(m=>gmapMan(pos,opp(side),m.replace(/^(?:\.\.\.|\u2026)/,'')));});if(o)return {o:o.name,v:v?v.name:null};}
+  const other=far(opp(side));return other?{o:other.o,v:other.v}:null;}
+const gmapLessonTxt=(x)=>'Lesson: '+(x.v?(/^When /.test(x.v)?x.v:x.o+', '+x.v):x.o);   // a side line that says when it comes stands alone, as drawn; another is called with its lesson
+/* THE WORDS. gmapNo: '1...d5', '3.c3'. gmapWay: the moves so far, the first k full moves left out behind three dots. gmapHead: the two lines of the count box, as drawn: '1.d4: 93 games' over '40 won, 3
+   drawn, 50 lost'; where the moves leave no room for the number it goes to the second line, and where they do not fit alone the first of them go. fits(text): does it fit on the box's first line. */
+const gmapNo=(i,san)=>(Math.floor(i/2)+1)+(i%2?'...':'.')+san;
+const gmapGames=(n)=>n+(n===1?' game':' games');
+const gmapName=(c)=>c==='b'?'Black':'White';
+const gmapWay=(S,k)=>(k?'\u2026 ':'')+S.slice(2*(k||0)).map((s,j)=>(j%2?'':(k||0)+j/2+1+'.')+s).join(' ');
+const gmapEnds=(o)=>o.n===1?(o.w?'won':o.d?'drawn':'lost'):[[o.w,'won'],[o.d,'drawn'],[o.l,'lost']].filter(x=>x[0]>0).map(x=>x.join(' ')).join(', ');
+const gmapCount=(o)=>gmapGames(o.n)+(o.n?': '+gmapEnds(o):'');   // '16 games: 9 won, 1 drawn, 6 lost', '1 game: won'
+function gmapHead(S,see,side,fits){if(!S.length)return ['As '+gmapName(side)+': '+gmapGames(see.n),gmapEnds(see)];const a=gmapWay(S)+': '+gmapGames(see.n);if(fits(a))return [a,gmapEnds(see)];
+  let k=0;while(!fits(gmapWay(S,k))&&2*(k+1)<S.length)k++;return [gmapWay(S,k),gmapCount(see)];}
+const gmapAsk=(side,turn,first)=>turn===side?'What you played':'What '+gmapName(turn)+(first?' played':' answered');   // the line over the moves; before White's first move there is nothing to answer
+const gmapOver=(o)=>gmapGames(o.n)+' ended here: '+gmapEnds(o)+'.';
+const gmapOnly=(n,side)=>n?'Only '+n+' of your games came here.':'No games as '+gmapName(side)+' yet.';   // under GMAP_FEW: said, and the games shown
+/* how he stood after move 10 in the games that came here, out of a (a game's key: what spotRead answered, hundredths of a pawn from his side), the newest SPOT_READ of them for all. '' until each of those
+   has been read, and where the position itself is as late as that. Better and behind start at half a pawn, as Trouble spots says it (SPOT_LEVEL). at: the half-moves played. */
+function gmapStand(see,at,a){const R=see.rows.slice(0,SPOT_READ),v=R.map(r=>a(r.k)),n=v.length;if(n<GMAP_FEW||at>=20||!v.every(x=>typeof x==='number'))return '';const up=v.filter(x=>x>=SPOT_LEVEL).length,down=v.filter(x=>x<=-SPOT_LEVEL).length;
+  const say=(w,k)=>'After 10 moves you '+(k===n&&see.n===n?w+' in all '+n+'.':w+' in '+k+' of '+(see.n>n?'the newest ':'these ')+n+'.'),late=see.l*2>see.n?' They slip later.':'';
+  return up*2>=n?say('stood better',up)+late:down*2>=n?say('were behind',down):say('were level or better',n-down)+late;}
+const gmapLikes=(at,san)=>'The engine likes '+gmapNo(at,san)+' here.';
 /* batch 18 DR15 (jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24; US-R423; his yes of 11:37am ET on 24 Dec 2026 to the picture on question 308) and the first half of DR19
    (jobs/level-endings-are-played-again-2026-12-24; US-R426; question 317, his yes at 12:53pm): WHAT A WHOLE GAME SAYS OF A WIN AND OF AN ENDING. Pure from here to endList; the engine only through a
    function the caller hands in (ask, as spotRead's).
