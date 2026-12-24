@@ -84,7 +84,7 @@ const fishy=(b,f)=>b.page.evaluate((f)=>{const F=window.__fish;if(f.set)Object.a
 const shot=async(b,n)=>{if(SHOT)await b.page.screenshot({path:SHOT+'/620-'+n+'.png'}).catch(()=>{});};
 const box=(r)=>r?r.l+' to '+r.r+', '+r.t+' to '+r.b:'not there';
 const STORE={ct_pool:'3',ct_welcome:'skip',ct_ccuser:'gateme',ct_acctask_swept:'1',ct_bril_reset_v1:'1',ct_coachgames:[{id:'c1',pgn:'[White "You"]\n[Black "Pip"]\n[Result "1-0"]\n[CTCoach "on"]\n\n'+text(COACH)+' 1-0',uc:'w',w:'You',b:'Pip',res:'1-0',n:COACH.length,notes:0,at:1796000000000}]};
-const launch=async(k,name,cfg)=>{const o=CELL[k].app?L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:'620-'+name+'-'+k,store:Object.assign({},STORE,L.HOME_SCREEN_APP.store)})):{geo:k,name:'620-'+name+'-'+k,store:STORE};const b=await L.launch(o);
+const launch=async(k,name,cfg)=>{const o=CELL[k].app?L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:'620-'+name+'-'+k,store:Object.assign({},STORE,L.HOME_SCREEN_APP.store)})):{geo:k,name:'620-'+name+'-'+k,store:STORE};if(SHOT)o.dpr=2;const b=await L.launch(o);   // pictures at two points to one
   await b.ctx.addInitScript(fish,Object.assign({ms:450,ready:false,moves:MOVES,score:SCORE},cfg));await b.ctx.addInitScript(WATCH);await b.open();return b;};
 const paste=async(b,pgn)=>{await V.toList(b);await V.openAdd(b);await b.page.locator('textarea').fill(pgn);await b.settle(150);await b.page.evaluate(()=>{window.__rv=[];});await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:50});};
 const tap=async(b,r)=>{if(r)await b.page.mouse.click(r.x,r.y);await b.settle(600);};
