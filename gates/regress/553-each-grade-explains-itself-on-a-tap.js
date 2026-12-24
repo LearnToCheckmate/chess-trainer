@@ -25,6 +25,7 @@
 //  TC-RV77m zero app errors.
 // KNOW ITS LIMIT: whether a line is the plainest there could be is a matter for his eye. That a Brilliant is worth its name is gate 116's.
 // CT_G553_BLOCKS=rules,summary,list CT_G553_GEOS=kunal761,se run parts of it (never the graded run).
+// CONTROL-RECORD: c33d8904 2026-12-24 total=7 red=1 scope=env:CT_G553_BLOCKS=rules how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/each-grade-explains-itself-on-a-tap-2026-12-23.json, break blunder-says-half-the-chances: the line for Blunder says half of the chances, and the app calls a move that from a quarter on - red: TC-RV77b; the code as it stands 7 of 7 in the same scope
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const BLOCKS=(process.env.CT_G553_BLOCKS||'rules,summary,list').split(',');const on=(k)=>BLOCKS.includes(k);
 const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w568h320:{geo:'w568h320'},w820h1180:{geo:'w820h1180'},w1280h800:{geo:'w1280h800'}};

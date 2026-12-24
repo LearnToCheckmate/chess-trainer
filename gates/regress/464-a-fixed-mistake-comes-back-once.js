@@ -47,6 +47,7 @@
 // at the merge the app runs (TC-DR7e). The server's clock is not asked, by design: the date is the phone's own.
 // CT_G464_BLOCKS=<node,days,after,clock,end,sizes> and CT_G464_GEOS=<a,b> narrow the run (a scoped run is never the whole gate). 'after' (day 14 on) goes on from the list
 // 'days' left behind; run on its own it starts from the same two cards, waiting since day 7.
+// CONTROL-RECORD: c33d8904 2026-12-24 total=6 red=2 scope=env:CT_G464_BLOCKS=node how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-fixed-mistake-comes-back-once-2026-12-23.json, break a-clock-set-back-keeps-the-card-away: with the phone's date set back the card waits for its old day, 65 days away at 60 days back and for ever at a clock years off, where it should be due - red: TC-DR7c, TC-DR7d; the code as it stands 6 of 6 in the same scope
 const L=require('../lib');const R=require('../drive/review');const Z=require('../drive/puzzles');
 const BLOCKS=(process.env.CT_G464_BLOCKS||'node,days,after,clock,end,sizes').split(',');
 const GEOS=(process.env.CT_G464_GEOS||'kunal761,se,w360,390,w761h375,w568h320,w820h1180,w1280h800').split(',');

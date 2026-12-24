@@ -24,6 +24,7 @@
 // against the position by this gate's own reading of the rules (gates/engine-extract.js getLegal), never against another output of the sentence builder.
 // NOT COVERED: what is listed under NEVER VISITS; the words of the second sentence (gates 21 and 169).
 // CONTROLS: gates/pairs/jobs/a-review-line-never-comes-from-the-game-before-2026-12-23.json.
+// CONTROL-RECORD: c33d8904 2026-12-24 total=2 red=1 scope=env:CT_G557_ARMS=unit how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-review-line-never-comes-from-the-game-before-2026-12-23.json, break a-game-is-its-two-names-and-its-length: the key is the two names and the number of moves again, so two games of the same players and length share their lines - red: TC-RV83a; the code as it stands 2 of 2 in the same scope
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const L=require('../lib');const RV=require('../drive/review');const AG=require('../drive/audit-games');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G557_ARMS||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);
