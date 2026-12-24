@@ -5732,7 +5732,13 @@ const revSev=(g)=>(g&&g.cls&&REV_SEV[g.cls.label])||0;
 async function revLookAgain(res,X,grade,kept,run,own){const ask=revAgainAsk(res,X,grade),old=kept||{},p={},need=[];for(const k of ask.p)if(old[k])p[k]=old[k];else need.push(k);
   const got=need.length?await run(need,ask.i):null;for(const k of need){const v=got&&got[k];if(revGot(v)&&!(v.dp!=null&&v.dp<=own))p[k]=revRead(res,k,v);}
   const i=ask.i.filter(k=>(p[k]||p[revAfter(X.F,X.N,k)])&&revSev(revGradePly(res,revPairs(res,X.n,{i:[k],p,e:X.e},X.F),k,false,null))<revSev(grade(k)));
-  return {ag:{i,p,...(X.e?{e:X.e}:{})},alone:ask.p.length,searched:need.length};}
+  return {ag:{i,p,...(X.e?{e:X.e}:{})},alone:ask.p.length,searched:need.length,left:need.filter(k=>!revGot(got&&got[k]))};}   /* RV68: left - the positions no engine finished */
+/* RV68 (batch 18; jobs/a-second-review-of-the-same-game-gives-the-same-grades-2026-12-23, the app audit's A8-15): A SLOW PHONE'S REVIEW IS THE SAME REVIEW. Every search a grade rests on
+   goes to a set depth, never for a set time, and one that does not finish is asked again: the first pass did that (its groups, then the analysis engine), the second look did not - one
+   try, and a phone too busy for it kept the first numbers' grade for good, where another phone, or the same one an hour later, says a milder one. revAskOn is that one rule for one
+   position: tries are the engines to ask, in turn, a wait before each but the first; the first finished answer is the answer (each search starts from a cleared table, so it does not
+   matter which engine gives it, or when). null when none finished it, or when the review was stopped. */
+async function revAskOn(tries,stopped,wait){for(let a=0;a<tries.length;a++){if(a&&wait)await wait(a);if(stopped&&stopped())return null;let r=null;try{r=await tries[a]();}catch(e){r=null;}if(r&&r.ok)return r;}return null;}
 /* RV73 part 2 (batch 18; his answer A to question 290, Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says
    what changed): A REVIEW HE ALREADY HAS GETS THE SECOND LOOK ONCE, WHEN HE OPENS IT. A review kept before the second look existed has no entry.ag: its 42...Qg3+ stayed a Mistake
    and its drill card stayed, while a fresh review of the same game calls the move Excellent. Opened, such a review comes up at once from its own numbers, as before. Where those
@@ -10393,6 +10399,7 @@ function AppMain(){
   const sfAnaGoRef=useRef(0);                       // #549 item (26): how many `go`s posted to the analysis worker have not answered `bestmove` (A2-R2: a COUNT, so a bestmove answers one go and cannot clear a newer one)
   const sfAnaOwedRef=useRef(0);                     // #549 item (26) A2-R2: bestmoves still owed by searches anaIdle stopped waiting for; they are dropped on arrival, never read as the running search's
   const sfAnaStopWaitRef=useRef(null);              // #549 item (26): anaIdle's waiter for that `bestmove`
+  const sfAnaPingRef=useRef(0);                     // RV68: 'isready' asked in the middle of a search and not answered yet (sfEval1), as a review worker's slot.S.ping
   const sfAnaAbortRef=useRef(null);                 // #356 cancels whatever query currently owns the analysis worker
   const sfSyncRef=useRef(null);                     // #356 same idle hook for the play / eval-bar worker
   const sfGoRef=useRef(0);                          // #549 item (26) A2-R3: the MAIN worker's count of `go`s posted and not yet answered (eval bar, Play) - same discipline as sfAnaGoRef
@@ -13758,8 +13765,8 @@ function AppMain(){
     if(!sfAnaRef.current){
       try{
         const w=new Worker('./stockfish-18-lite-single.js');
-        w.onmessage=(e)=>{const msg=String(e.data||'');if(engMsg(S_ANA,msg))return;/* #549 item (26) A2-R2/A2-R3: a search anaIdle stopped or gave up on - not this search's output */if(msg==='readyok'){sfAnaReadyRef.current=true;const _s=sfAnaSyncRef.current;if(_s){sfAnaSyncRef.current=null;try{_s();}catch(_e){}}return;}const cb=sfAnaCbRef.current;if(!cb)return;if(cb.tick)cb.tick();/* #549 item (30): any output from this search is progress */if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1){const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;const mm=msg.match(/score mate (-?\d+)/),cm=msg.match(/score cp (-?\d+)/);const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;const _dm=msg.match(/ depth (\d+)/);const _dp=_dm?parseInt(_dm[1],10):null; /* #549 item (26): the depth rides along so sfBestLine can tell its own search's output from the previous one's */if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_dp});else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_dp});if(cb.pv&&mpv===1){const pi=msg.indexOf(' pv ');if(pi!==-1)cb.pv(msg.slice(pi+4).trim().split(/\s+/));}}else if(msg.startsWith('bestmove')){cb.best(msg.split(' ')[1]);}};
-        w.onerror=()=>{sfAnaRef.current=null;sfAnaReadyRef.current=false;sfAnaGoRef.current=0;sfAnaOwedRef.current=0;sfAnaStopWaitRef.current=null;};
+        w.onmessage=(e)=>{const msg=String(e.data||'');if(engMsg(S_ANA,msg))return;/* #549 item (26) A2-R2/A2-R3: a search anaIdle stopped or gave up on - not this search's output */if(msg==='readyok'&&S_ANA.ping.current>0){S_ANA.ping.current--;const _c=sfAnaCbRef.current;if(_c&&_c.tick)_c.tick();return;}/* RV68: it lives (sfEval1's question; UCI answers in order, so this comes before any later isready's) */if(msg==='readyok'){sfAnaReadyRef.current=true;const _s=sfAnaSyncRef.current;if(_s){sfAnaSyncRef.current=null;try{_s();}catch(_e){}}return;}const cb=sfAnaCbRef.current;if(!cb)return;if(cb.tick)cb.tick();/* #549 item (30): any output from this search is progress */if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1){const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;const mm=msg.match(/score mate (-?\d+)/),cm=msg.match(/score cp (-?\d+)/);const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;const _dm=msg.match(/ depth (\d+)/);const _dp=_dm?parseInt(_dm[1],10):null; /* #549 item (26): the depth rides along so sfBestLine can tell its own search's output from the previous one's */if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_dp});else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_dp});if(cb.pv&&mpv===1){const pi=msg.indexOf(' pv ');if(pi!==-1)cb.pv(msg.slice(pi+4).trim().split(/\s+/));}}else if(msg.startsWith('bestmove')){cb.best(msg.split(' ')[1]);}};
+        w.onerror=()=>{sfAnaRef.current=null;sfAnaReadyRef.current=false;sfAnaGoRef.current=0;sfAnaOwedRef.current=0;sfAnaPingRef.current=0;sfAnaStopWaitRef.current=null;};
         w.postMessage('uci');w.postMessage('setoption name MultiPV value 2');w.postMessage('setoption name Hash value '+REVIEW_HASH_MB) /* #554: the single-worker review path takes the same table as the pool (it had Stockfish's default, 16) */;w.postMessage('isready');
         sfAnaRef.current=w;
       }catch(e){resolve(false);return;}
@@ -13810,7 +13817,7 @@ function AppMain(){
      trapping the WASM 1 walk in 5; it now goes through the same stopIdle/engMsg pair with its own refs (S_MAIN). (3) While a waiter is
      pending, or bestmoves are owed, every message but readyok belongs to a search nobody is reading and is dropped, so a stopped
      search's bestmove can no longer reach a callback installed for the NEXT search (Play installs sfCbRef before its handshake). */
-  const S_ANA={go:sfAnaGoRef,owed:sfAnaOwedRef,wait:sfAnaStopWaitRef,sync:sfAnaSyncRef};
+  const S_ANA={go:sfAnaGoRef,owed:sfAnaOwedRef,wait:sfAnaStopWaitRef,sync:sfAnaSyncRef,ping:sfAnaPingRef};
   const S_MAIN={go:sfGoRef,owed:sfOwedRef,wait:sfStopWaitRef,sync:sfSyncRef};
   const stopIdle=(w,S,then)=>{
     const _old=S.wait.current;if(_old){S.wait.current=null;try{_old.cancel();}catch(_e){}}
@@ -13870,8 +13877,12 @@ function AppMain(){
     sfAnaBusyRef.current=true;
     const finish=(bm,ok)=>{if(done)return;done=true;if(nodes)try{w.postMessage(REV_TWO_LINES);}catch(e){}sfAnaCbRef.current=null;sfAnaBusyRef.current=false;if(sfAnaAbortRef.current===_abort)sfAnaAbortRef.current=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,pv,dp,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
     const _abort=()=>finish(null,false); sfAnaAbortRef.current=_abort;
-    const _ceil=depth?Math.max(20000,movetime*8):Math.max(4000,movetime*8);let _last=Date.now();
-    const to=setInterval(()=>{if(Date.now()-_last>_ceil)finish(null,false);},250);
+    const _ceil=depth?Math.max(20000,movetime*8):Math.max(4000,movetime*8);let _last=Date.now(),_on=false,_asked=false;
+    /* RV68: SILENCE IS NOT DEATH HERE EITHER (#553 B2's rule for the review's own engines, sfEvalOn): a search to a depth can say nothing for longer than the ceiling - one iteration of a
+       long endgame said nothing for 10.7 s here, a minute on a phone six times slower - so after 4 quiet seconds the engine is asked 'isready', which it answers in the middle of a search,
+       and the answer counts as progress. Without it a phone with no review engines lost those searches: the first pass ended in 'engine stopped', the second look in the first numbers. */
+    const to=setInterval(()=>{const _q=Date.now()-_last;if(_q>_ceil){finish(null,false);return;}
+      if(depth&&_on&&!_asked&&_q>4000){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
     /* #511, ANTAGONIST A's F4, UPHELD: INSTALL THE CALLBACK ONLY WHEN OUR OWN SEARCH IS ABOUT TO START.
        This assignment used to sit BEFORE anaIdle, and anaIdle posts `stop` and waits for `readyok` - so the
        PREVIOUS search's `bestmove` arrives in between and the message handler hands it to whatever callback is
@@ -13882,7 +13893,7 @@ function AppMain(){
        close it, because the yield reads the same busy flag. Moving the assignment inside the idle callback
        means a stray message from a search we did not issue finds a null slot and is ignored (see the handler's
        own `if(!cb)return`). anaIdle's own `readyok` handling does not read this slot, so nothing else moves. */
-    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.depth!=null)dp=s.depth;if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},pv:(arr)=>{if(arr&&arr.length)pv=arr.slice(0,16);},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(nodes>0)w.postMessage('setoption name MultiPV value 1');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth+(nodes>0?' nodes '+nodes:'')):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
+    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();_asked=false;}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.depth!=null)dp=s.depth;if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},pv:(arr)=>{if(arr&&arr.length)pv=arr.slice(0,16);},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(nodes>0)w.postMessage('setoption name MultiPV value 1');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth+(nodes>0?' nodes '+nodes:'')):engDetSearch(movetime));sfAnaGoRef.current++;_on=true;}catch(e){finish(null,false);}});
   });
   // Engine's best line (principal variation) from a position; resolves an array of UCI moves or null. Lets Review play the better line out at full engine strength.
   /* #512, ANTAGONIST A's F1, VETO UPHELD: THIS FUNCTION NOW SAYS WHETHER THE ENGINE ACTUALLY ANSWERED.
@@ -14213,11 +14224,12 @@ function AppMain(){
          the moves it touches graded afresh. */
       let _ag=null,_prs0=null;const _prs=()=>_prs0||(_prs0=revPairs(res,{evW,ev2W,bU,aU},_ag));
       const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=revGradePly(res,_prs(),i,MISSED_BRIL,_qOn?{quick:null,kept:_q16}:null));
-      const _lookAgain=async(run,was)=>{const A=_prs(),z=await revEndLook(res,A,run);   /* RV73: the last position with one legal move first; the moves it changes, and the one after each, are graded afresh */
+      const _lookAgain=async(run,was)=>{const A=_prs(),_end=!A.e&&revAt(res,N).mv.length>0,z=await revEndLook(res,A,run);   /* RV73: the last position with one legal move first; the moves it changes, and the one after each, are graded afresh */
         if(z){const ag0=_ag;_ag={i:[],p:(_ag&&_ag.p)||{},e:z};_prs0=null;const B=_prs();
           if(was&&!revEndKeeps(A,B,was,(j)=>revGradePly(res,B,j,MISSED_BRIL,_qOn?{quick:null,kept:_q16}:null))){_ag=ag0;_prs0=null;}   /* RV73 part 2: on a review he already has (was: its grades), kept only where no move reads worse for it */
           else for(let k=0;k<N;k++)if(A.P[k].bf!==B.P[k].bf||A.P[k].af!==B.P[k].af||A.P[k].b!==B.P[k].b)_grC[k]=_grC[k+1]=undefined;}
         const r=await revLookAgain(res,_prs(),_gr,_ag&&_ag.p,run,16+_dx);_ag=r.ag;_prs0=null;_eng.again={slips:r.alone,searched:r.searched,moved:_ag.i.length};
+        const _lf=r.left.concat(_end&&!z?[N]:[]);if(_lf.length){_ag.left=_lf;_eng.again.left=_lf.length;}   /* RV68: no engine finished these: kept with the review as still owed, so its next opening asks for them and the first numbers' grade does not stand for good */
         const F=_prs().F;for(const i of _ag.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++)_grC[k]=undefined;return r.searched;};   /* the slip, a forced reply after it and the next move (it reads what the slip cost) are graded again; the rest keep theirs */
       /* the lines a slip's sheet and threat are read from: its own second look's when it had one */
       const _postL=(i)=>{const X=_prs(),x=X.P[i];return x.pv1!==undefined?x.pv1:revLineAt(res,X,pvU,i+1);},_preL=(i)=>{const X=_prs(),x=X.P[i];return x.pv!==undefined?x.pv:x.held?[x.b].concat(_postL(i)||[]):revLineAt(res,X,pvU,i);},
@@ -14272,9 +14284,13 @@ function AppMain(){
            its only move at the review's own depth, the doubtful scores REV_AGAIN_DX plies deeper, each from a cleared table, on the pool's engines or else the analysis worker, a
            search that fails tried once more - then the threat of each slip whose reply the look changed is asked again, and the answers are kept with the review. A look that was
            stopped, or found no engine, keeps nothing: the next opening owes it again. */
-        if(!_quiet&&!_gb&&!(meta&&meta.live)&&!_ag&&!_anaStop.on){let _n=0;try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
+        /* RV68: a look some of whose searches no engine finished (ag.left) is owed those, and only those: they are asked for on the first numbers, as a fresh review asks, with the answers
+           it has kept; found no engine again, the review stays as it was */
+        const _ag0=_ag,_left=_ag&&Array.isArray(_ag.left)?_ag.left.length:0,_agSet=(a)=>{_ag=a;_prs0=null;for(let i=0;i<N;i++)_grC[i]=undefined;};
+        if(!_quiet&&!_gb&&!(meta&&meta.live)&&(!_ag||_left)&&!_anaStop.on){let _n=_left;if(!_ag)try{_n=revOwes(res,_prs(),_gr);}catch(e){_n=0;}
           if(_n>0&&!_again)_owed=true;
           else if(_n>0){try{const _t0=Date.now();for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}_lab0[i]=(g&&g.cls&&g.cls.label)||null;}
+            if(_left)_agSet({i:[],p:{..._ag0.p},...(_ag0.e?{e:_ag0.e}:{})});
             const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);const ana=sl.length?false:await ensureAna(REVIEW_ENGINE_WAIT);
             if((sl.length||ana)&&!_anaStop.on){let dn=0,got1=0;const fenOf=(q)=>{const a=revAt(res,q);return a.mv.length?a.fen:toFEN(res.positions[q]);};
               await _lookAgain(async(ps,slips,own)=>{const got={};let k=0;
@@ -14291,8 +14307,9 @@ function AppMain(){
                   if(r3&&r3.ok&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[t.i]={rep:fxU(t.rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}};
                 if(tq.length){if(sl.length)await Promise.all(sl.map(s=>thr((nf)=>sfEvalOn(s,nf,2000,true,_dx))));else await thr((nf)=>_ev1(nf,2000,16,true));}
                 if(!_anaStop.on){const _h2=evalCacheAll(_gb)[_ck]||_hit;evalCacheSet(_ck,{..._h2,ag:_ag,thU},_gb);_look={asked:_n,searched:dn,ms:Date.now()-_t0};_eng.looked=_look;}}
-              else if(!_anaStop.on){_ag=null;_prs0=null;for(let i=0;i<N;i++)_grC[i]=undefined;}}
-          }catch(e){if(e&&e.ctStop)throw e;}}}
+              else if(!_anaStop.on)_agSet(_ag0);}
+            else if(_left)_agSet(_ag0);
+          }catch(e){if(e&&e.ctStop)throw e;if(_left)_agSet(_ag0);}}}
         if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
         _setP(1);await new Promise(r=>setTimeout(r,10));
       }else{
@@ -14453,9 +14470,11 @@ function AppMain(){
       try{const _sl5=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
         await _lookAgain(async(ps,slips,own)=>{const got={};let k=0,dn=0;const at=(q)=>{const a=revAt(res,q);return a.mv.length?a:q;};   /* own: the last position past its only move, at the review's own depth (RV73) */
           const X=_prs(),t=new Set(),free=[];for(const i of slips)for(let j=i;j<=revAfter(X.F,N,i);j++)t.add(j);if(_sl5.length>1)for(let i=0;i<N;i++){const q=t.has(i)?null:_thrQ(i);if(q)free.push(q);}
-          const one=async(ev,th)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;try{r=await ev(at(q));}catch(e){r=null;}got[q]=r;dn++;_tick(own?1:4);}
+          /* RV68: a search that does not finish - a worker that died, a phone locked in the middle of it - is asked again, and then of the analysis engine (revAskOn) */
+          const onAna=(q)=>_onAna(()=>own?_ev1(_fen(q),MT,16,true):_ev1(_fen(q),MT,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv]));
+          const one=async(ev,th)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++],f=at(q);got[q]=await revAskOn([()=>ev(f),()=>ev(f),()=>onAna(f)],()=>_anaStop.on,()=>{_eng.retried++;return new Promise(z=>setTimeout(z,800));});dn++;_tick(own?1:4);}
             while(th&&dn<ps.length&&free.length&&!_anaStop.on)await _thrA(free.shift(),th);};
-          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>own?sfEvalOn(sl,_fen(q),MT,true,_dx):sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]),(nf)=>sfEvalOn(sl,nf,MT,true,_dx))));else await one((q)=>_onAna(()=>own?_ev1(_fen(q),MT,16,true):_ev1(_fen(q),MT,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv])));return got;});
+          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>own?sfEvalOn(sl,_fen(q),MT,true,_dx):sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]),(nf)=>sfEvalOn(sl,nf,MT,true,_dx))));else await one(onAna);return got;});
       }catch(e){if(e&&e.ctStop)throw e;}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
       /* BR10: a deeper review's candidate Brilliants are searched at the Quick depth (see _qStep), on a pool worker or else the analysis worker:
@@ -14464,9 +14483,9 @@ function AppMain(){
          review's own numbers (the fallback); it does not stop the review or keep it from the cache. */
       try{const _sl4=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
         await _qStep(_qPre,async(g0,g1)=>{
-          for(let a=0;a<2;a++){if(a)await new Promise(r=>setTimeout(r,800));const rs=[];
+          for(let a=0;a<3;a++){if(a)await new Promise(r=>setTimeout(r,800));const rs=[];   /* RV68: twice of its own engine, then of the analysis engine */
             for(let j=g0;j<=g1;j++){if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
-              let r=null;try{r=_sl4.length?await sfEvalOn(_sl4[0],_fen(j),MT,j===g0,0):await _onAna(()=>sfEval1(_fen(j),MT,16,j===g0));}catch(e){r=null;}
+              let r=null;try{r=_sl4.length&&a<2?await sfEvalOn(_sl4[0],_fen(j),MT,j===g0,0):await _onAna(()=>sfEval1(_fen(j),MT,16,j===g0));}catch(e){r=null;}
               if(!_okR(r))break;rs.push(r);}
             if(rs.length===g1-g0+1)return rs;}
           return null;});

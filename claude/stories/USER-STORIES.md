@@ -3263,6 +3263,8 @@ As a player whose game is still going, or has just ended, the grade of its last 
 As a player with a second phone, or a friend who opens my game, the review says the same of every move.
 - Reviewed on four engines, on one, or on a phone that cannot start the pool, a game gets the same score at every position, the same grade on every move and the same accuracy. (TC-RV68b, TC-RV68c)
 - They are the numbers the server's reviewer gets, on another machine and another day. (TC-RV68d)
+- A slow phone, or one I lock while it works, gets the same grades: a search that is lost is asked again until an engine finishes it. (TC-RV68f, TC-RV68h, TC-RV68i, TC-RV68k)
+- If one still is missing when the review comes up, the next time I open that game it is asked for, and the grade follows. (TC-RV68j, TC-RV68l)
 *Its second half, batch 18 (#557, seat B6), his answer A to question 290 on Wed 23 Dec 2026: look again when he opens an old review, the grade, the counts and the drill card follow, and one line says what changed. The final read of the batch, RW4: 42...Qg3+ of one of his own games was still a Mistake in the review his phone kept, Excellent in a new review of the same game, and its drill card stayed.*
 As a player with reviews from before the second look, I get it for each of them once, when I open it, without waiting for it and without being asked.
 - The review comes up at once as it was. Where its numbers ask for a second look, the title says "Checking mistakes again" while the same searches a new review makes are made behind it, and then the review takes the new grades in one step, whichever screen of it I am on. (TC-RV73i, TC-RV73m, TC-RV73n)
