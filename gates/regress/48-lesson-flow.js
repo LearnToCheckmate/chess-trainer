@@ -603,7 +603,7 @@ L.run(async()=>{
     // --- TC-LS-009: Back at ply 0 is a no-op. chess.jsx:6312 clamps with Math.max(0,p-1); the boundary is
     // that the note still reads the ply-0 prompt rather than going negative or blanking.
     await D.tapBtn(b,/^Back a move$/,300);
-    L.say((await D.demoPly(b))===0&&/Press Play/.test((await D.noteText(b))||''),
+    L.say((await D.demoPly(b))===0&&/Tap the round play button/.test((await D.noteText(b))||''),
       geo+': Back at ply 0 does nothing - the note still reads the ply-0 prompt',{ply:await D.demoPly(b),note:((await D.noteText(b))||'').slice(0,30)});
 
     // --- TC-LS-010/011: the transport labels, and ten Forwards walking the line EXACTLY. This is a content
@@ -1674,7 +1674,7 @@ L.run(async()=>{
      return {hint:!!h,bg:h?getComputedStyle(h).backgroundColor:null,warn:w?(w.innerText||'').trim():null,prefs:hp};});
    L.say(ok&&st.hint,geo+': TC-LS-037 PRECONDITION practice is at move 0 and the Hints button is on screen',st);
    L.say(st.hint&&st.bg==='rgba(255, 255, 255, 0.08)',geo+': TC-LS-037 with no saved preference the lightbulb starts OFF (its inactive surface, not the lit one)',st);
-   L.say(!!st.warn&&/won.t bank a day/.test(st.warn),geo+': TC-LS-037 before the first move one line says a hinted run will not bank a day ("'+st.warn+'")',st);
+   L.say(!!st.warn&&/this try does not count/.test(st.warn),geo+': TC-LS-037 before the first move one line says a hinted run will not bank a day ("'+st.warn+'")',st);
    await b.close();
  }
  {
@@ -1705,7 +1705,7 @@ L.run(async()=>{
     let n1='';try{await D.states['practice-m0'](b);await hintBtn(b);await play(b);n1=await note(b);}catch(e){n1='THREW '+e.message;}
     const d1=await days(b);
     L.say(/Complete!/.test(n1)&&d1===d0,'kunal730: TC-LS-044a PRECONDITION the hinted second run completed and banked nothing ('+d0+' -> '+d1+' days)',{n1,d0,d1});
-    L.say(/Complete!/.test(n1)&&/[Hh]int/.test(n1)&&/bank/.test(n1),'kunal730: TC-LS-044a on a lesson WITH a banked day, the hinted run\'s closing note says the hint is why it banked nothing - it is not the bare congratulation ("'+n1+'")',{n1});
+    L.say(/Complete!/.test(n1)&&/[Hh]int/.test(n1)&&/does not count/.test(n1),'kunal730: TC-LS-044a on a lesson WITH a banked day, the hinted run\'s closing note says the hint is why it banked nothing - it is not the bare congratulation ("'+n1+'")',{n1});
     await b.close();}
    {const b=await L.launch({geo:'kunal730',name:'lesson-hint-offon',store:{}});await b.open();let n2='';
     try{await D.states['practice-m0'](b);await hintBtn(b);await hintBtn(b);await play(b);n2=await note(b);}catch(e){n2='THREW '+e.message;}
@@ -1714,7 +1714,7 @@ L.run(async()=>{
     L.say(/Complete!/.test(n2)&&d2>=1&&!/[Hh]ints were on|hints on/.test(n2),'kunal730: TC-LS-044b a hint switched ON and OFF again before the first move leaves the run clean - it banks a day ('+d2+') and the note does not blame the hint',{n2,d2});
     // TC-LS-045 [#548, item (37)]: and the counts in that first bank's note are the counts AFTER it - one line learned and one day -
     // not one bank behind. On main the note read 'Lines learned: 0/4. 0 of 10 days toward Mastered.' after banking the first day.
-    {const m=n2.match(/Lines learned: (\d+)\/(\d+)\. (\d+) of (\d+) days/);
+    {const m=n2.match(/Lines learned: (\d+)\/(\d+)\. (\d+) of (\d+) clean runs/);
      L.say(!!m&&+m[1]===1&&+m[3]===1&&d2===1,'kunal730: TC-LS-045 the first bank\'s note counts the bank it just made: 1 line learned and day 1 ("'+(m?m[0]:n2.slice(0,90))+'")',{n2,d2});}
     await b.close();}
  }
@@ -1841,12 +1841,12 @@ L.run(async()=>{
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-tryagain-miss-'+geo});await b.open();
    let ok=true;try{await D.states['practice-wrong'](b);await b.settle(500);}catch(e){ok=false;}
    const w0=await D.noteText(b);
-   if(!L.say(ok&&/isn.t the line|Not the book move|The book move is|Try again\./ /* #550 HEX-T-12 */.test(w0||''),geo+': TC-LS-041 PRECONDITION a wrong move was played and the note says so',{note:w0})){await b.close();continue;}
+   if(!L.say(ok&&/is not the move in this lesson|Not the book move|The move here is|Try again\./ /* #550 HEX-T-12 */.test(w0||''),geo+': TC-LS-041 PRECONDITION a wrong move was played and the note says so',{note:w0})){await b.close();continue;}
    let t=true;try{await b.page.locator('button[aria-label="Try again"]').first().click();await b.settle(700);}catch(e){t=false;}
    for(const [f,tt] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3'],['d2','d3']]){await b.move(f,tt,1100);if(/Complete!/.test((await D.noteText(b))||''))break;}
    await b.settle(1200);const n1=await D.noteText(b);const lp=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_learnprog')||'{}');}catch(e){return null;}});
    L.say(t&&/Complete!/.test(n1||''),geo+': TC-LS-041 PRECONDITION after ↻ Try again the line was played to Complete!',{note:n1});
-   L.say(!/Flawless/.test(n1||''),geo+': TC-LS-041 the run with a wrong move is NOT called flawless',{note:n1});
+   L.say(!/No mistakes/.test(n1||''),geo+': TC-LS-041 the run with a wrong move is NOT called flawless',{note:n1});
    L.say(!!lp&&!(lp['Italian Game']&&(lp['Italian Game'].learned||(lp['Italian Game'].days||[]).length)),geo+': TC-LS-041 and it banks no learned day',{learnprog:lp});
    await b.close();
  }
@@ -1855,14 +1855,14 @@ L.run(async()=>{
  // is about, so the drive's held open is deliberately not used.
  {const b=await L.launch({geo:'kunal730',name:'lesson-intro-waits'});await b.open();
   let ok=true;try{await D.group(b,'Openings');const rw=await D.rows(b);await b.page.mouse.click(Math.round(b.geo.w/2),rw[0].y+rw[0].h/2);}catch(e){ok=false;}
-  const st=()=>b.page.evaluate(()=>({card:!![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())),ply:(()=>{const ml=document.querySelector('[data-ct="lesson-moves-line"]');return ml?ml.querySelectorAll('[data-lm-state="past"],[data-lm-state="cur"]').length:(document.body.innerText.match(/\b\d+\.\s*[KQRBN]?[a-h]?x?[a-h][1-8]/g)||[]).length;})()}));   /* RE-KEYED [#554 item 116, Q28]: the moves line shows the coming moves too (greyed), so a move PLAYED is one marked past or current */
+  const st=()=>b.page.evaluate(()=>({card:!![...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())),ply:(()=>{const ml=document.querySelector('[data-ct="lesson-moves-line"]');return ml?ml.querySelectorAll('[data-lm-state="past"],[data-lm-state="cur"]').length:(document.body.innerText.match(/\b\d+\.\s*[KQRBN]?[a-h]?x?[a-h][1-8]/g)||[]).length;})()}));   /* RE-KEYED [#554 item 116, Q28]: the moves line shows the coming moves too (greyed), so a move PLAYED is one marked past or current */
   await b.page.waitForTimeout(800);const s0=await st();
   if(L.say(ok&&s0.card,'375x730: TC-LS-042 PRECONDITION opening the first lesson raised its intro card',s0)){
     await b.page.waitForTimeout(5200);const s1=await st();
     L.say(s1.card,'375x730: TC-LS-042 six seconds later, untouched, the card is still up - it explains the lesson, so it does not time out',s1);
     L.say(s1.ply===0,'375x730: TC-LS-042 and the demo has NOT played behind it ('+s1.ply+' moves in the list)',s1);
-    let t=true;try{await D.tapBtn(b,/^Got it/,400);}catch(e){t=false;}await b.page.waitForTimeout(3500);const s2=await st();
-    L.say(t&&!s2.card&&s2.ply>=1,'375x730: TC-LS-042 Got it closes the card and the demo then starts ('+s2.ply+' moves after 3.5s)',s2);}
+    let t=true;try{await D.tapBtn(b,/^Watch the moves/,400);}catch(e){t=false;}await b.page.waitForTimeout(3500);const s2=await st();
+    L.say(t&&!s2.card&&s2.ply>=1,'375x730: TC-LS-042 Watch the moves closes the card and the demo then starts ('+s2.ply+' moves after 3.5s)',s2);}
   await b.close();}
  // TC-LS-043 (US-R92), #547 item (142): A LESSON SAYS WHERE THE LEARNER IS IN IT. Pre-fix nothing on the lesson screen gave a count,
  // a bar or a fraction. N and M are DERIVED FROM lessons.js (the learner's plies from the lesson's start, by its side), not typed.

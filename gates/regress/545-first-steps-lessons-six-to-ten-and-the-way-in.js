@@ -44,7 +44,7 @@ const TC='TC-LS31',FROM=6,TO=10,STEPS=22;
 const CELLS=[{tag:'kunal761',all:true,roomy:true,way:'all'},{tag:'w375h667',roomy:true},{tag:'se',way:'new'},{tag:'w820h1180',roomy:true},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',roomy:true,way:'new'},{tag:'w568h320'}];
 const ONLY=(process.env.CT_G545_CELLS||'').split(',').filter(Boolean),PART=process.env.CT_G545_ONLY||'',SHOT=process.env.CT_G545_SHOT||'';
 const CARD=['New here? Start here','First steps: how the pieces move \u2192','Ten short lessons, two minutes each. You move the pieces yourself from the first tap.'];
-const OLD=['New here? Start here','Learn your first opening \u2192','Two minutes, move by move. Then play it yourself to bank your first day.'];
+const OLD=['New here? Start here','Learn your first opening \u2192','Two minutes, move by move. Then play it yourself from memory.'];
 const NAMES=['Italian Game','Queen\'s Gambit','Sicilian Defense'];
 const says=(c,want)=>!!c&&c.lines.length===want.length&&c.lines.every((x,i)=>i?x===want[i]:x.toLowerCase()===want[i].toLowerCase());   // the card's first line is drawn in capitals
 // Home and what is over it: the cards by their words, a lesson by its name, the course by its board. A card counts only when the point at its middle meets it.
@@ -55,7 +55,7 @@ const LOOK=(b)=>b.page.evaluate((NAMES)=>{const tx=e=>(e.innerText||'').replace(
   const leaf=[...document.querySelectorAll('div,span,h1,h2,h3,b')].filter(e=>e.children.length===0&&on(e));const nm=[...document.querySelectorAll('[data-ct="lesson-name"]')].filter(on).map(tx)[0]||null;
   const bd=document.querySelector('[data-ct="fs-board"]'),title=[...document.querySelectorAll('[data-ct="top-title"]')].filter(on).map(tx);
   return {today:card(/Today [0-3] of 3/),nh:card(/^New here\? Start here/i),name:nm||[...new Set(leaf.map(tx).map(t=>t.replace(/\u2019/g,'\'')).filter(t=>NAMES.includes(t)))][0]||null,discover:leaf.some(e=>/^What do you want to learn\?$/.test(tx(e))&&!!front(e)),
-    course:!!bd&&on(bd)&&title.includes('First steps'),roadmap:leaf.some(e=>/^Rank \d+/.test(tx(e))&&!!front(e)),welcome:!!btns.find(e=>/New to chess(?!\?)/.test(tx(e))&&front(e)),vw:innerWidth,vh:innerHeight,place:localStorage.getItem('ct_firststeps'),ll:localStorage.getItem('ct_lastlesson')};},NAMES);
+    course:!!bd&&on(bd)&&title.includes('First steps'),roadmap:leaf.some(e=>/^\d+ of \d+ ranks reached/.test(tx(e))&&!!front(e)),welcome:!!btns.find(e=>/New to chess(?!\?)/.test(tx(e))&&front(e)),vw:innerWidth,vh:innerHeight,place:localStorage.getItem('ct_firststeps'),ll:localStorage.getItem('ct_lastlesson')};},NAMES);
 // Home box by box: every button and every line of words that is drawn in the Home layer, with where it stands
 const BOXES=(b)=>b.page.evaluate(()=>{const h=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');if(!h)return null;const r1=x=>Math.round(x*2)/2;const out=[];const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let x;
   while((x=w.nextNode())){const t=(x.textContent||'').replace(/\s+/g,' ').trim();if(!t)continue;const g=document.createRange();g.selectNodeContents(x);const q=g.getBoundingClientRect();if(q.width<1||q.height<1)continue;out.push(t+' @'+r1(q.left)+','+r1(q.top)+' '+r1(q.width)+'x'+r1(q.height));}
@@ -85,7 +85,7 @@ L.run(async()=>{
       const tap=async(c,w)=>{await b.page.mouse.click(c.x,c.y);await b.settle(w||1200);};
       const where=(m)=>(m.today?'Home':m.course?'First steps':m.name?'the lesson '+m.name:m.discover?'Discover':m.roadmap?'the puzzles':'nothing known');
       const whole=(c,m)=>!!c&&!c.cut&&c.l>=ins[2]-0.5&&c.r<=m.vw-ins[3]+0.5&&c.t>=ins[0]-0.5&&c.b<=m.vh-ins[1]+0.5;
-      const closeLesson=async()=>{await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);
+      const closeLesson=async()=>{await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);
         const ok=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});await b.settle(900);return ok;};
       for(const words of cell.way==='all'?['New to chess','Skip for now']:['New to chess']){const P=T+'"'+words+'": ';
         // r: the welcome's own words for a brand new player, then the card, the course, Back

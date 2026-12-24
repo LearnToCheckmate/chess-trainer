@@ -380,7 +380,7 @@
     [
      "code",
      "chess.jsx",
-     "'The book move is '+line[step]",
+     "'The move here is '+line[step]",
      "with the hint on, the right move is named"
     ]
    ]
@@ -392,7 +392,7 @@
    "see": {
     "at": "home",
     "words": [
-     "890 tactical puzzles"
+     "890 puzzles"
     ]
    },
    "count": {
@@ -403,7 +403,7 @@
     [
      "code",
      "chess.jsx",
-     "sub:'890 tactical puzzles'",
+     "sub:'890 puzzles, easy to hard'",
      "the number on Home"
     ]
    ]
@@ -722,7 +722,7 @@
     [
      "code",
      "chess.jsx",
-     "'Pass & Play'",
+     "{k:'human',ic:'human',t:'Pass & Play'}",
      "the tile"
     ]
    ]
@@ -784,7 +784,7 @@
    "see": {
     "at": "account",
     "words": [
-     "Sign in to sync your progress"
+     "Sign in to keep your progress"
     ]
    },
    "privacy": [

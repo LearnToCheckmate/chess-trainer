@@ -341,7 +341,7 @@ s-send-picture	text	-	-	what helps to find a fault
 s-send-version	code	chess.jsx	data-ct="menu-version"	the line at the foot of the menu
 s-send-version	code	chess.jsx	{'Version '+_ver}	its words
 s-send-game	code	chess.jsx	navigator.clipboard.writeText(og.code||og.id);	the code of a game
-s-send-game	code	chess.jsx	label={pgnCopied?'Copied':'Copy PGN'}	in the sheet behind the three dots
+s-send-game	code	chess.jsx	label={pgnCopied?'Copied':'Copy this game'}	in the sheet behind the three dots
 s-send-nopass	none	chess.jsx index.html	type="password"	the app has no password box
 s-send-nopass	his	-	we will not ask for one	a promise of the operator
 q-account	code	chess.jsx	const SIGN_ASK={scan:'Sign in to scan a board'	what asks for a sign-in: friends, play nearby and tournaments (the scan in that list is the developer's own account's alone since SC4)

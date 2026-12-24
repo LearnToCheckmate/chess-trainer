@@ -1450,7 +1450,7 @@ const SCREENS=[
   // card's X (drive/lesson.js practice-complete-closed, which throws if no card was there), as gates 157, 172, 227 and 48 do since 9c8521c0:
   // the pins below describe the footer row at Complete!, which with the card up is under it (5 occluded, 2 rows read instead of 3).
   ['lesson-complete', async(b)=>{await LS.states['practice-complete-closed'](b);
-    await b.page.waitForFunction(()=>!/Line learned \u00b7 flawless/.test(document.body.innerText||''),null,{timeout:5000}).catch(()=>{});await b.settle(300);}],
+    await b.page.waitForFunction(()=>!/Line learned, no mistakes/.test(document.body.innerText||''),null,{timeout:5000}).catch(()=>{});await b.settle(300);}],
   ['puzzles',         async(b)=>{await PZ.states['train'](b);}],
   // #423, AND IT IS THE ANTAGONIST'S FINDING RATHER THAN A TIDY-UP. The twelve screens had the UNSOLVED puzzle
   // board only. The moment the player solves it, `pz-bottom` re-renders from five controls to two - a 46x44

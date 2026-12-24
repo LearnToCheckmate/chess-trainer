@@ -46,7 +46,7 @@ L.run(async()=>{
     L.say(ok&&!!seen,geo+': TC-LS-060d DENOMINATOR with ct_celebrate_ms=0 the bank celebration appeared after a flawless practice run',{seen});
     const t0=seen?seen.t:Date.now();await b.page.waitForTimeout(Math.max(0,4500-(Date.now()-t0)));
     const held=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="celebrate"][data-kind="bank"]');
-      const RE=/(banked|Line learned) \u00b7 flawless/,byText=[...document.querySelectorAll('div,span,b,strong,p')].filter(d=>RE.test(d.textContent||'')&&![...d.children].some(c=>RE.test(c.textContent||''))).filter(d=>{const r=d.getBoundingClientRect();return r.width>1&&r.height>1;});
+      const RE=/Clean run \d+ of \d+|Line learned, no mistakes/ /* HM21: the card read 'Day N banked · flawless' and 'Line learned · flawless' */,byText=[...document.querySelectorAll('div,span,b,strong,p')].filter(d=>RE.test(d.textContent||'')&&![...d.children].some(c=>RE.test(c.textContent||''))).filter(d=>{const r=d.getBoundingClientRect();return r.width>1&&r.height>1;});
       const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];const gr=g?g.getBoundingClientRect():null;
       const root=document.getElementById('root');
       return {hook:!!e,text:byText.map(d=>d.textContent.trim().slice(0,50)),inHook:!!e&&byText.some(d=>e.contains(d)),bx:gr?gr.left+gr.width/2:null,by:gr?gr.top+gr.height/2:null,
