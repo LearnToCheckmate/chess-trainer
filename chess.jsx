@@ -6424,7 +6424,9 @@ function libGroups(grp,keep){
       groups.push({head:{txt:W[k],ic:'\u2694\uFE0F',accent:true,n:idxs.length},subs});});
   }else{
     const cs=[...new Set(LIB.map(o=>o.cat))].filter(c=>groupOf(c)===grp);
-    const subs=cs.map(cat=>({label:cs.length>1?cat.replace(/^\u2694\uFE0F\s*/,'').replace(/^\u265A\s*/,''):null,idxs:pick(op=>op.cat===cat)})).filter(x=>x.idxs.length);
+    /* LS36: a lesson that names another in `beside` stands right after it on the page, wherever lessons.js has it (a new lesson goes to the end of the file, so that no stored index moves) */
+    const beside=(idxs)=>{const out=idxs.filter(i=>!LIB[i].beside);idxs.filter(i=>LIB[i].beside).forEach(i=>{const at=out.findIndex(j=>LIB[j].name===LIB[i].beside);if(at<0)out.push(i);else out.splice(at+1,0,i);});return out;};
+    const subs=cs.map(cat=>({label:cs.length>1?cat.replace(/^\u2694\uFE0F\s*/,'').replace(/^\u265A\s*/,''):null,idxs:beside(pick(op=>op.cat===cat))})).filter(x=>x.idxs.length);
     if(subs.length)groups.push({head:null,subs});
   }
   return groups;}
@@ -6478,7 +6480,12 @@ function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='stri
    161 "Ruy Lopez: Marshall Attack" (post-#549 indices). What was banked under a removed or old name moves to the survivor through the same two
    re-keyings, and ct_lastlesson through a SECOND index epoch chained after #549's (LIB_IDX_550, its own per-device flag ct_libmig550 and its own
    cloud stamp ct_lastlesson550, read exactly as #549's ct_lastlesson549 is). */
-const LIB_RENAMED={'Petrov (Russian) Defense':'Petroff (Russian) Defense','Sicilian: Closed':'Closed Sicilian','Sicilian: Dragon':'Sicilian Dragon','Sicilian: Sveshnikov':'Sveshnikov Sicilian','Ruy Lopez: Marshall Attack':'Marshall Attack'};
+const LIB_RENAMED={'Petrov (Russian) Defense':'Petroff (Russian) Defense','Sicilian: Closed':'Closed Sicilian','Sicilian: Dragon':'Sicilian Dragon','Sicilian: Sveshnikov':'Sveshnikov Sicilian','Ruy Lopez: Marshall Attack':'Marshall Attack',
+  /* LS36 (#557, batch 18, B11; jobs/five-gambit-lessons-teach-the-right-move-and-the-true-score-2026-12-23, the second audit's B2-08): the lesson that was named
+     Dovetail Mate shows the swallow's tail, and has that name now. What a player banked under the old name follows it by the same re-keyings. The true Dovetail
+     is a NEW lesson with a name of its own ("Dovetail Mate (Cozio's Mate)"), because a lesson named exactly as an entry of this map could never keep a day;
+     it stands after every lesson that was there, so no stored index (ct_lastlesson) moves, and it names its neighbour in `beside` (libGroups). */
+  'Dovetail Mate':"Swallow's Tail Mate"};
 const LIB_IDX_550={149:62,158:83,159:82,161:90};   // a removed post-#549 index -> its survivor's index (all below 149, so unmoved)
 const LIB_IDX_MOVED={removedAt:149,survivorAt:35};
 /* #550 wording check TXT-36 (Kunal, run-answers q46: US spelling everywhere, the lesson names included): five VARIATION names changed spelling,

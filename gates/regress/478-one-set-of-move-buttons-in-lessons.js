@@ -24,7 +24,7 @@
 //  TC-LS22e Forward a move steps it all the way back to the end, then it is off
 //  TC-LS22f the board is the same box at every step, and the one the demo had
 //  TC-LS22g upright, the moves line keeps the whole run while stepping: the move on the board marked, the ones after it greyed
-//  TC-LS22h a run that did not end the book's way steps through what was played: the Fishing Pole Trap mated with 8... Qh2, not the book's 8... gxf3;
+//  TC-LS22h a run that did not end the book's way steps through what was played: the Fishing Pole Trap mated with 9... Qh1, not the book's 9... Qh2 (LS36: until 24 Dec 2026 it was 8... Qh2, not 8... gxf3);
 //           and the Traxler Counterattack, which plays on to the mate by itself after its last move
 //  TC-LS22i playing Black, the bulb's line is there before the first move and gone after it; the bulb tapped on and off before that move leaves the run
 //           clean, so a run without a miss banks its day
@@ -105,7 +105,7 @@ async function black(){const at='320x568',T=at+' Sicilian Defense: ';const b=awa
 
 // ── runs that did not end the book's way ──
 async function mate(){const at='375x761+51,31';const b=await L.launch({geo:'kunal761',name:'g478-mate',store:{ct_pool:'3'}});await b.open();
-  for(const [name,re,grp,line,n,tail] of [['Fishing Pole Trap',/^Fishing Pole Trap$/,'Gambits',null,15,['Qh2']],['Traxler Counterattack',/^Traxler Counterattack$/,'Gambits',null,null,null]]){const T=at+' '+name+': ';let err=null,R=null,fin='',box=null,ply=0;
+  for(const [name,re,grp,line,n,tail] of [['Fishing Pole Trap',/^Fishing Pole Trap$/,'Gambits',null,17,['Qh1']],['Traxler Counterattack',/^Traxler Counterattack$/,'Gambits',null,null,null]]){const T=at+' '+name+': ';let err=null,R=null,fin='',box=null,ply=0;
     try{await openAt(b,re,grp);const raw=await RAW(b);if(!KEY)learnKey(raw);box=raw.box;const bk=await b.page.evaluate((nm)=>{const C=window.CTLESSONS||{};for(const k of Object.keys(C))for(const o of (C[k]||[]))if(o.name===nm)return {line:o.line,side:o.side};return null;},name);
       const moves=(n?bk.line.slice(0,n):bk.line).concat(tail||[]);R=run(moves);await toPractice(b);await play(b,R,bk.side,1,R.length-1);
       if(!tail){// the app plays on to the mate by itself, a move about every 0.8 s: wait it out, then read what was played off the moves line
