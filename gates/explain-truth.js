@@ -54,27 +54,44 @@ function lineNet(E,g,ucis,lead){let cur=g,net=0,last=-1+(lead||0);const me=g.tur
 function lineTakesOn(E,g,ucis,sqs){let cur=g;const me=g.turn;const live=new Set(sqs.map(q=>(8-(+q[1]))*8+'abcdefgh'.indexOf(q[0])));for(const u of ucis||[]){const m=E.uciToMove(cur,u);if(!m)break;const at=m.tr*8+m.tc;if(live.has(at)&&cur.turn===me&&cur.board[m.tr][m.tc])return true;live.delete(m.fr*8+m.fc);cur=E.makeMove(cur,m);}return false;}
 const nullAfter=(E,g)=>{try{const Ot=g.turn,M=Ot==='w'?'b':'w';if(E.isInCheck(g.board,Ot))return null;return E.toFEN({...g,turn:M,ep:null});}catch(e){return null;}};
 const uciOf=(E,m)=>m?(E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'')):null;
-// walk: every ply of every game; rows carry what the tree shows and the engine facts the judge reads. opts.games limits (a probe).
-function walk(E,opts){opts=opts||{};const {P,D,F}=load();const facts=F.facts;const rows=[];let games=0,plies=0,noFacts=0;
-  for(const url of Object.keys(D.games)){if(opts.games&&games>=opts.games)break;const G=D.games[url];const R=E.loadSANs(E.parsePGN(P[G.gi]));if(!R.ok)continue;const e=G.entry;const N=R.plies.length;if(e.evW.length<N+1)continue;
+// walk: every ply of every game; rows carry what the tree shows and the engine facts the judge reads. opts.games limits (a probe). RV81 (gates 555 and 556): opts.part [from,to] walks those games only,
+// opts.only (a RegExp of grades) keeps the rows of those grades, opts.voices the readings of each ('mine' his own move, 'theirs' his opponent's, null nobody's: a pasted game; a list, or a function of the grade), opts.coach false leaves Coach's take out.
+function walk(E,opts){opts=opts||{};const {P,D,F}=load();const facts=F.facts;const rows=[],graded=[];let games=0,plies=0,noFacts=0,gi=-1;const voicesOf=typeof opts.voices==='function'?opts.voices:()=>opts.voices||[null];
+  for(const url of Object.keys(D.games)){gi++;if(opts.part&&(gi<opts.part[0]||gi>=opts.part[1]))continue;if(opts.games&&games>=opts.games)break;const G=D.games[url];const R=E.loadSANs(E.parsePGN(P[G.gi]));if(!R.ok)continue;const e=G.entry;const N=R.plies.length;if(e.evW.length<N+1)continue;
     games++;plies+=N;const A=[];
     for(let i=0;i<N;i++){const h=E.gradeHist(R,e.evW,e.bU,i);A.push(E.sfGradePly(R.positions[i],R.plies[i].move,e.evW[i],e.evW[i+1],e.ev2W[i],e.bU[i],e.aU[i],null,undefined,true,h));}
     const fx=(i)=>facts[key(E.toFEN(R.positions[i]))]||null;
     const ENG=[];   // the engine output each ply's sheet is built from (the same recorded facts the judge reads)
     for(let i=0;i<N;i++){const pre=fx(i),post=fx(i+1);if(!pre||!post){noFacts++;ENG.push(null);continue;}
       const M=R.positions[i].turn,Ot=M==='w'?'b':'w';const rep=(A[i+1]&&A[i+1].bestMove)||(R.plies[i+1]&&R.plies[i+1].move)||null;
-      let thr=null,repU=null;if(rep){try{const g3=E.makeMove(R.positions[i+1],rep);const nf=nullAfter(E,g3);repU=uciOf(E,rep);thr=nf?facts[key(nf)]||null:null;}catch(x){}}
-      ENG.push({pre:{pv:pre.pv,cpW:cpW(pre,M)},post:{pv:post.pv,cpW:cpW(post,Ot)},rep:repU,thr:thr?{pv:thr.pv,cpW:cpW(thr,Ot)}:null,raw:{pre,post,thr}});
+      let thr=null,repU=null,back=null;if(rep){try{const g3=E.makeMove(R.positions[i+1],rep);const nf=nullAfter(E,g3);repU=uciOf(E,rep);thr=nf?facts[key(nf)]||null:null;back=facts[key(E.toFEN(g3))]||null;}catch(x){}}
+      ENG.push({pre:{pv:pre.pv,cpW:cpW(pre,M)},post:{pv:post.pv,cpW:cpW(post,Ot)},rep:repU,thr:thr?{pv:thr.pv,cpW:cpW(thr,Ot)}:null,raw:{pre,post,thr,back /* RV81: the engine's answer to the reply */}});
       if(typeof E.factSheet==='function'&&!opts.noSheet){const S=E.factSheet(R.positions[i],R.plies[i].move,ENG[i]);if(S)A[i].fx=S;}}
     const rv={analysis:A,plies:R.plies,positions:R.positions,summary:{book:0}};const id=url.split('/').pop();
-    for(let i=0;i<N;i++){const a=A[i];const Lb=E.effLabel(a.cls,i,0);
+    graded.push({gi,id,labels:A.map((a,i)=>E.effLabel(a.cls,i,0)),at:(i)=>(Math.floor(i/2)+1)+(i%2?'...':'.')+R.plies[i].san});
+    for(let i=0;i<N;i++){const a=A[i];const Lb=E.effLabel(a.cls,i,0);if(opts.only&&!opts.only.test(Lb))continue;const M0=R.positions[i].turn;
+     for(const voice of voicesOf(Lb)){
       const ctx={pos:R.positions[i],ply:R.plies[i],prev:typeof E.revPrev==='function'?E.revPrev({plies:R.plies,positions:R.positions},i):A[i-1],next:A[i+1],   // RV49 (batch 18, B4): the move before as the app hands it (revPrev); it was the analysis row, which carries no move, so no take-back was ever read here
-        nextPly:R.plies[i+1],nextPos:R.positions[i+1],moveNo:Math.floor(i/2)+1,label:Lb,userColor:null,maxw:150};
+        nextPly:R.plies[i+1],nextPos:R.positions[i+1],moveNo:Math.floor(i/2)+1,label:Lb,userColor:voice==='mine'?M0:voice==='theirs'?OP(M0):null,maxw:150};
       let t=null;try{t=E.reviewText(a,ctx);}catch(x){t={line:'THREW '+x.message,more:''};}
-      let coach='';if(/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb)){try{coach=(E.coachWorst(rv,i,null)||{}).why||'';}catch(x){coach='THREW '+x.message;}}
+      let coach='';if(opts.coach!==false&&/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb)){try{coach=(E.coachWorst(rv,i,null)||{}).why||'';}catch(x){coach='THREW '+x.message;}}
       rows.push({id,i,mv:(Math.floor(i/2)+1)+(i%2?'...':'.')+R.plies[i].san,label:Lb,slip:/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb),
-        line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):'',coach,pos:R.positions[i],move:R.plies[i].move,post:R.positions[i+1],eng:ENG[i],a,san:R.plies[i].san,ev2:e.ev2W[i] /* RV74: the review's own second choice, White's frame */});}}
-  return {rows,games,plies,noFacts};}
+        line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):'',coach,pos:R.positions[i],move:R.plies[i].move,post:R.positions[i+1],eng:ENG[i],a,san:R.plies[i].san,ev2:e.ev2W[i] /* RV74: the review's own second choice, White's frame */,
+        gi,voice,last:i===N-1,rep:(A[i+1]&&A[i+1].bestMove)||(R.plies[i+1]&&R.plies[i+1].move)||null,ev0:Math.max(-99,Math.min(99,e.evW[i]/100)),ev1:Math.max(-99,Math.min(99,e.evW[i+1]/100)),
+        ask:(maxw)=>{const x=E.reviewText(a,{...ctx,maxw})||{};return {line:x.line||'',more:x.more||'',rung:x.rung||''};}});}}}   /* RV81: the voice, the reply, the two recorded scores in pawns, and the same sentence asked for another width */
+  return {rows,games,plies,noFacts,graded};}
+/* RV81 and RV82: THE NAMED POSITIONS OF THE SECOND APP AUDIT (gates/fixtures/audit-2026-12-23/review-positions.json, filled in by gates/record-audit2-positions.js) as rows of the same shape. The games
+   are not in the repository, so the grade is the one the finding gives and no history is handed to the grader; the reply is the engine's, and no move of the game follows. */
+const AUD2=path.join(__dirname,'fixtures','audit-2026-12-23','review-positions.json');
+function auditRows(E,opts){opts=opts||{};const rec=JSON.parse(fs.readFileSync(AUD2,'utf8')),rows=[],none=[];const pw=(f,stm)=>{const v=cpW(f,stm);return v==null?null:v;};
+  for(const p of rec.positions){if(opts.f&&!opts.f.includes(p.f))continue;const f=p.facts;if(!f||!f.pre||!f.post){none.push(p.k+' '+p.no+'.'+p.mv);continue;}
+    const pos=E.fromFEN(p.fen),M=pos.turn,O=OP(M),mv=E.findMoveBySAN(pos,p.mv),post=E.makeMove(pos,mv),san=E.toSAN(pos,mv,post.board);const e0=pw(f.pre,M),e1=pw(f.post,O),e2=f.second?pw(f.second,M):null;
+    const a=E.sfGradePly(pos,mv,e0,e1,e2,f.pre.pv[0],f.second?f.second.pv[0]:null,null,undefined,true,{});const rep=f.post.pv&&f.post.pv[0]?E.uciToMove(post,f.post.pv[0]):null;
+    const eng={pre:{pv:f.pre.pv,cpW:e0},post:{pv:f.post.pv,cpW:e1},rep:uciOf(E,rep),thr:f.thr?{pv:f.thr.pv,cpW:cpW(f.thr,O)}:null,raw:{pre:f.pre,post:f.post,thr:f.thr||null,back:f.back||null}};const S=E.factSheet(pos,mv,eng);if(S)a.fx=S;
+    const prev=p.prevMv?null:null;const base={id:p.k,f:p.f,want:p.want||null,i:0,mv:p.no+(M==='w'?'.':'...')+san,label:p.label,slip:/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(p.label),coach:'',pos,move:mv,post,san,eng,a,ev2:e2,rep,ev0:Math.max(-99,Math.min(99,e0/100)),ev1:Math.max(-99,Math.min(99,e1/100)),last:true};
+    for(const voice of (opts.voices||['mine','theirs',null])){const ctx={pos,ply:{move:mv,san},prev,next:rep?{bestMove:rep}:null,nextPly:null,nextPos:post,moveNo:p.no,label:p.label,userColor:voice==='mine'?M:voice==='theirs'?O:null,maxw:150};
+      let t=null;try{t=E.reviewText(a,ctx);}catch(x){t={line:'THREW '+x.message,more:''};}rows.push({...base,uc:p.uc,voice,line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):''});}}
+  return {rows,none,all:rec.positions.length,engine:rec.engine};}
 /* RV58: a good move's claims. THIS FILE'S OWN READING OF A BOARD, none of the app's: hits - does the piece on r,c attack tr,tc; passed - no pawn of theirs ahead of it on its file or
    a neighbour; swap - what the side to move nets by taking on a square and taking again, each side free to stop. Returns [{k:the cause, q:what was read}]; `met` (an object) counts the
    claims judged, so a caller can hold that none was judged over nothing. */
@@ -107,6 +124,97 @@ function goodClaims(E,row,met){const out=[],l=row.line||'',M=row.pos.turn,Ot=M==
   {const cl=l.split(/\. |, and |, but /).map(x=>x.replace(/^It /,'').replace(/^it /,'').replace(/\.$/,'').trim()).filter(Boolean),tw=cl.find((x,i)=>cl.indexOf(x)!==i);n('sentence');if(tw)bad('clause-twice',tw);}
   if(!over){const w=/^(?:(?:White|Black|Your opponent)’s |The |An? )?(best|excellent|good) move\b(?! by far)/i.exec(l),want={Best:'best',Excellent:'excellent',Good:'good'}[row.label]||'';if(want)n('opening-word');if((w?w[1].toLowerCase():'')!==want)bad('opening-word',(w?w[1]:'no grade word')+' under '+row.label);}
   if(row.label==='Great'&&!over&&typeof row.ev2==='number'){n('great-second');const s2=(M==='w'?1:-1)*row.ev2;if(s2>=300&&/\bonly good move\b/.test(l))bad('only-good-move','the second choice is '+(s2/100)+' ahead');if(s2<300&&/\bbest move by far\b/.test(l))bad('best-by-far','the second choice is '+(s2/100));}
+  return out;}
+/* RV81 (batch 18, B4; the second app audit's B1-01, B1-02, B1-05, B1-09 and B1-13): WHAT A SLIP'S SENTENCE SAYS OF THE BETTER MOVE, OF THE BEST REPLY AND OF THE STANDING, clause by clause, in any of the three
+   voices (his move, his opponent's, nobody's). THIS FILE'S OWN COUNT of an engine line: plays() plays it out, tally() lists what each side took with like for like crossed out (a bishop and a knight are
+   alike), and a line is counted twice - to where it settles (two quiet moves in a row) and to its end, a last capture that can be taken back left out - and what is said to be won must be what one of the
+   two counts shows, with a pawn or more left by BOTH. A clause this file cannot read is a cause of its own (unread): a new wording is taught here by hand, never let through. */
+const OP=(s)=>s==='w'?'b':'w',SQ=(s)=>[8-(+s[1]),'abcdefgh'.indexOf(s[0])],takes=(g,m)=>m.epCap?'p':(g.board[m.tr][m.tc]?g.board[m.tr][m.tc].t:null);
+function plays(E,g,ucis){const w=[];let cur=g;for(const u of ucis||[]){const m=E.uciToMove(cur,u);if(!m)break;const x=takes(cur,m),nx=E.makeMove(cur,m);w.push({m,side:cur.turn,x,promo:m.promo?String(m.promo).toLowerCase():null,quiet:!x&&!m.promo&&!E.isInCheck(nx.board,nx.turn),g:nx});cur=nx;}return w;}
+function tally(w,n,me,gave0){const got=[],gave=(gave0||[]).slice();let up=0;for(const p of w.slice(0,n)){if(p.x)(p.side===me?got:gave).push(p.x);if(p.promo)up+=(p.side===me?1:-1)*(V[p.promo]-1);}
+  for(const like of [(a,b)=>a===b,(a,b)=>'bn'.includes(a)&&'bn'.includes(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>like(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
+  const v=(ts)=>ts.reduce((a,t)=>a+V[t],0);return {got:got.sort().join(''),gave:gave.sort().join(''),net:v(got)-v(gave)+up,promo:!!up};}
+function settles(w,lead){let last=(lead||0)-1;for(let k=0;k<w.length;k++){if(!w[k].quiet)last=k;else if(k-last>=2)return k+1;}return w.length;}
+function whole(E,w){const z=w[w.length-1];return z&&z.x&&swap(E,z.g,z.m.tr,z.m.tc)>0?w.length-1:w.length;}
+function lineWins(E,g,ucis,lead,gave0){const w=plays(E,g,ucis),a=tally(w,settles(w,lead),g.turn,gave0),b=tally(w,whole(E,w),g.turn,gave0);return {w,a,b,net:Math.min(a.net,b.net)};}
+// 'their knight', 'two pawns', 'a knight and a pawn', 'a rook for a knight' -> the pieces won and given; null for 'material'
+const bagOf=(t)=>{const o=[];for(const x of String(t).split(/, | and /)){const m=/^(?:(?:your|their|White’s|Black’s)|(an?|two|three)) (pawn|knight|bishop|rook|queen)s?$/.exec(x.trim());if(!m)return null;for(let i=0;i<({two:2,three:3}[m[1]]||1);i++)o.push(PT[m[2]]);}return o.sort().join('');};
+function wonAs(t,W){if(!(W.net>=1))return 'both counts of the line do not leave a pawn (settled '+W.a.net+', whole '+W.b.net+')';if(t==='material')return '';const [x,y]=String(t).split(' for '),got=bagOf(x),gave=y?bagOf(y):'';if(got===null||gave===null)return 'cannot read "'+t+'"';
+  const q=(c)=>(c.got===got&&c.gave===gave)||(got==='q'&&!gave&&!c.gave&&/^p{0,2}q$/.test(c.got));return q(W.a)||q(W.b)?'':'counted '+(W.a.got||'-')+' for '+(W.a.gave||'-')+' where it settles, '+(W.b.got||'-')+' for '+(W.b.gave||'-')+' at its end';}
+const RAY={b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};RAY.q=RAY.b.concat(RAY.r);
+const PN='(pawn|knight|bishop|rook|queen)',PO='(?:your|their|White’s|Black’s)';
+/* one clause about one move ('takes their knight', 'attacks Black’s queen on c6'), without its 'it': g0 the position before the move m, g1 the one after, W its line counted (lineWins, or null), ans the engine's answer.
+   '' when the board bears it out, else what is wrong with it. */
+function moveSays(E,cl,g0,m,g1,W,ans){const M=g0.turn,O=OP(M),b0=g0.board,b1=g1.board,pc=b0[m.fr][m.fc],x=takes(g0,m);let q;const back=!!(ans&&ans.tr===m.tr&&ans.tc===m.tc),free={...g1,turn:M,ep:null};
+  if((q=new RegExp('^takes '+PO+' '+PN+'( in return)?( and (?:you take|they take|White takes|Black takes) back)?(?: and makes a new (queen|rook|bishop|knight))?$').exec(cl)))return x!==PT[q[1]]?('it takes '+(x||'nothing')):(q[3]&&!back)?'the answer does not take back':(!q[3]&&!q[4]&&back&&!q[2])?'the answer takes back and that is not said':((q[4]?PT[q[4]]:null)!==(m.promo?String(m.promo).toLowerCase():null))?'the promotion is not the one said':'';
+  if((q=/^takes back on ([a-h][1-8])$/.exec(cl)))return x&&E.rc2sq(m.tr,m.tc)===q[1]?'':'it takes nothing there';
+  if((q=/^wins (.+)$/.exec(cl)))return W?wonAs(q[1],W):'no engine line to count';
+  if((q=new RegExp('^attacks '+PO+' '+PN+' on ([a-h][1-8])$').exec(cl))){const [r,c]=SQ(q[2]),t=b1[r][c];return !t||t.c!==O||t.t!==PT[q[1]]?'no such piece there':!hits(b1,m.tr,m.tc,r,c)?'the moved piece does not attack it':swap(E,free,r,c)>=1?'':'taking it wins nothing';}
+  if((q=new RegExp('^pins '+PO+' '+PN+' to the (king|queen|rook|bishop|knight)$').exec(cl))){const p=b1[m.tr][m.tc],Y=q[2]==='king'?'k':PT[q[2]];for(const [dr,dc] of (RAY[p.t]||[])){const seen=[];for(let r=m.tr+dr,c=m.tc+dc;r>=0&&r<8&&c>=0&&c<8&&seen.length<2;r+=dr,c+=dc){const t=b1[r][c];if(!t)continue;if(t.c===M)break;seen.push(t.t);}
+      if(seen[0]===PT[q[1]]&&seen[1]===Y)return '';}return 'no such pin on a line from the moved piece';}
+  if((q=/^brings a (knight|bishop) out$/.exec(cl)))return pc.t===PT[q[1]]&&m.fr===(M==='w'?7:0)?'':'not a '+q[1]+' leaving its first row';
+  if(cl==='puts a pawn in the center')return pc.t==='p'&&(m.tr===3||m.tr===4)&&(m.tc===3||m.tc===4)?'':'not a pawn move to a middle square';
+  if(cl==='castles the king to safety')return m.castle?'':'not castling';
+  if((q=/^puts a rook on the open ([a-h]) file$/.exec(cl)))return pc.t==='r'&&'abcdefgh'[m.tc]===q[1]&&m.fc!==m.tc&&!b1.some(r=>r[m.tc]&&r[m.tc].t==='p')?'':'not a rook reaching a file with no pawns';
+  if(/^(?:makes|pushes) a passed pawn$/.test(cl))return pc.t==='p'&&passed(b1,m.tr,m.tc,M)&&(cl[0]==='p')===passed(b0,m.fr,m.fc,M)?'':'the pawn is not passed so';
+  if((q=/^makes a new (queen|rook|bishop|knight)$/.exec(cl)))return m.promo&&String(m.promo).toLowerCase()===PT[q[1]]?'':'no such promotion';
+  if((q=new RegExp('^moves '+PO+' '+PN+' out of danger$').exec(cl)))return pc.t!==PT[q[1]]?'another piece moved':swap(E,{...g0,turn:O,ep:null},m.fr,m.fc)>=1&&swap(E,g1,m.tr,m.tc)<swap(E,{...g0,turn:O,ep:null},m.fr,m.fc)?'':'it was in no danger, or still is';
+  if((q=new RegExp('^(?:backs up|saves) '+PO+' '+PN+' on ([a-h][1-8])$').exec(cl))){const [r,c]=SQ(q[2]),t=b1[r][c];return !t||t.c!==M||t.t!==PT[q[1]]?'no such piece there':swap(E,{...g0,turn:O,ep:null},r,c)>=1&&swap(E,g1,r,c)<swap(E,{...g0,turn:O,ep:null},r,c)?'':'it was in no danger, or still is';}
+  return null;}
+/* what a slip's sentence says of the standing: `up` the recorded score for the mover before and after the move, in pawns */
+const STEP=(v)=>v>=3?'winning':v>=1.5?'clearly better':v>=0.5?'a little better':'even';
+function standSays(t,row,M,post,ucis,E){const s=M==='w'?1:-1,b=s*row.ev0,a=s*row.ev1,you=row.voice==='mine'?M:row.voice==='theirs'?OP(M):null;let q;const side=(w)=>w==='you'||w==='your'?you:w==='they'?(you&&OP(you)):w==='White'?'w':w==='Black'?'b':null,of=(sd)=>sd===M?a:-a;
+  if(t==='the game is about even')return Math.abs(a)<0.5?'':'the score is '+a;if(t==='your lead is gone')return you===M&&b>=1.5&&Math.abs(a)<0.5?'':'from '+b+' to '+a;
+  if((q=/^(you|they) are only a little better now$/.exec(t)))return side(q[1])===M&&b>=1.5&&a>=0.5&&a<1.5?'':'from '+b+' to '+a;
+  if((q=/^(you|they|White|Black) (?:are|is) losing$/.exec(t)))return of(side(q[1]))<=-3?'':'the score is '+a;
+  if((q=/^(you|they|White|Black) (?:are|is) (still )?(winning|clearly better|a little better)$/.exec(t)))return STEP(of(side(q[1])))===q[3]&&(!q[2]||side(q[1])===M)?'':'the score is '+a+' for the mover';
+  if((q=/^(you|they|White|Black) (?:end|ends) up (.+) down$/.exec(t))){const w=plays(E,post,ucis),g=w.length?w[whole(E,w)-1].g:post,n={};for(const r of g.board)for(const p of r)if(p&&p.t!=='k')n[p.t]=(n[p.t]||0)+(p.c===M?1:-1);const mm=(n.b||0)*(n.n||0)<0;while((n.b||0)*(n.n||0)<0){const k=Math.sign(n.b);n.b-=k;n.n+=k;}
+    const down=Object.keys(n).flatMap(k=>n[k]<0?Array(-n[k]).fill(k):[]),up=Object.keys(n).some(k=>n[k]>0);const want=bagOf(q[2].replace(/\ba piece\b/,'a knight').replace(/\btwo pieces\b/,'two knights'));const norm=(x)=>String(x||'').replace(/b/g,'n').split('').sort().join('');
+    return side(q[1])===M&&!up&&norm(down.join(''))===norm(want)?'':'at the end of the line the mover is down '+(down.join('')||'nothing')+(up?' and up something':'')+(mm?' (a bishop for a knight)':'');}
+  return null;}
+function slipClaims(E,row,met){const out=[],M=row.pos.turn,O=OP(M),raw=row.eng&&row.eng.raw,txt=((row.line||'')+' '+(row.more||'')).trim(),line=row.line||'';const n=(k)=>{if(met)met[k]=(met[k]||0)+1;},bad=(k,q)=>out.push({k,q});if(!raw)return out;
+  const MV='((?:\\d+\\.+|\\.\\.\\.)[^\\s,:]+?)',san=(t)=>String(t).replace(/^\d+\.+|^\.\.\./,''),sayOf=(g,m)=>E.toSAN(g,m,E.applyMove(g.board,m)).replace(/[+#]$/,'');const R=(x)=>new RegExp(x);let q;
+  const best=row.a.bestMove||null,g1=best?E.makeMove(row.pos,best):null,ownLine=!!(best&&raw.pre&&raw.pre.pv&&raw.pre.pv[0]===uciOf(E,best)&&raw.pre.mate==null),WB=ownLine?lineWins(E,row.pos,raw.pre.pv,1):null;
+  const rep=row.rep||null,g3=rep?E.makeMove(row.post,rep):null,repLine=!!(rep&&raw.post&&raw.post.pv&&raw.post.pv[0]===uciOf(E,rep)),ans=g3?(repLine&&raw.post.pv[1]?E.uciToMove(g3,raw.post.pv[1]):raw.back&&raw.back.pv&&raw.back.pv[0]?E.uciToMove(g3,raw.back.pv[0]):null):null;
+  const c0=takes(row.pos,row.move);
+  const say=(k,cl,g,m,ga,W,an)=>{n(k);const w=moveSays(E,cl,g,m,ga,W,an);if(w===null)bad('unread',k+': "'+cl+'"');else if(w)bad(k,'"'+cl+'": '+w);};
+  // the move that was missed, and the better move
+  if((q=R('\\bmissed '+MV+'(?: with check)?(?:, which wins ([^.]+?)|: it ([^.]+)|, an? (\\w+) fork of ([^.]+?)|, which kept (?:you|them|White|Black) (winning|clearly better))?(?:, and let the (win|lead) go)?\\.(?= |$)').exec(txt))){
+    const s=M==='w'?1:-1,b=s*row.ev0,a=s*row.ev1;n('missed');if(!best||san(q[1])!==sayOf(row.pos,best))bad('missed','names '+q[1]+', not the better move');
+    else{if(q[2])say('missed-wins','wins '+q[2],row.pos,best,g1,WB);if(q[3])say('missed-it',q[3],row.pos,best,g1,WB);
+      if(q[4]){n('missed-fork');const p=row.pos.board[best.fr][best.fc];const tg=[];const two=new RegExp('^'+PO+' two '+PN+'s$').exec(q[5]);if(two){for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=g1.board[r][c];if(t&&t.c===O&&t.t===PT[two[1]]&&hits(g1.board,best.tr,best.tc,r,c))tg.push([r,c]);}}
+        else for(const x of q[5].matchAll(/(king|queen|rook|bishop|knight|pawn) on ([a-h][1-8])/g)){const [r,c]=SQ(x[2]),t=g1.board[r][c];if(t&&t.c===O&&t.t===(x[1]==='king'?'k':PT[x[1]])&&hits(g1.board,best.tr,best.tc,r,c))tg.push([r,c]);}
+        if(!p||p.t!==PT[q[4]])bad('missed-fork','the better move is not made by a '+q[4]);else if(tg.length<2)bad('missed-fork','"'+q[5]+'": the moved piece attacks '+tg.length+' of them');else if(!WB||WB.net<1)bad('missed-fork','the fork wins nothing along the engine\'s line');}
+      if(q[6]){n('missed-kept');if((q[6]==='winning')!==(b>=3)||b<1.5)bad('missed-kept','the score before was '+b);}
+      if(q[7]){n('let-go');if(!(a<0.5&&(q[7]==='win'?b>=3:b>=1.5&&b<3)))bad('let-go','from '+b+' to '+a);}}}
+  {const cl=[];for(const x of txt.matchAll(new RegExp(MV+'(?: with check)? was better: it ([^.]+)\\.','g')))cl.push([x[1],x[2]]);for(const x of txt.matchAll(new RegExp('Better for them was '+MV+'(?: with check)?: it ([^.]+)\\.','g')))cl.push([x[1],x[2]]);
+   if((/ was better\.(?: |$)/.test(line)||/Better for them was [^:]+$/.test(line))&&(q=/^It ([^.]+)\./.exec(row.more||'')))cl.push([null,q[1]]);
+   for(const [mv,c] of cl){if(mv&&(!best||san(mv)!==sayOf(row.pos,best))){n('better');bad('better','names '+mv+', not the better move');continue;}if(best)say('better',c,row.pos,best,g1,WB);}}
+  if(/ was the steadier move/.test(txt)){n('steadier');if((WB&&WB.net>=1)||(M==='w'?1:-1)*(row.ev0-row.ev1)>=1.5)bad('steadier','the better move wins '+(WB?WB.net:'?')+' and the slip cost '+((M==='w'?1:-1)*(row.ev0-row.ev1)).toFixed(2));}
+  // the best reply, what it does, and the standing after it
+  if((q=R('best reply is (?:the \\w+ move )?'+MV+'(?: with check)?(?:: it ([^.,]+)|, (a trade of \\w+s))?(?:, and ([^.]+))?\\.(?= |$)').exec(txt))){n('reply');if(!rep||san(q[1])!==sayOf(row.post,rep))bad('reply','names '+q[1]+', not the reply');
+    else{if(q[2]){const c=q[2],bk=/^takes back on /.test(c);if(/ in return$/.test(c)&&c0!==takes(row.post,rep))bad('reply-it','"'+c+'": the slip took '+(c0||'nothing'));if(bk&&!c0)bad('reply-it','"'+c+'": the slip took nothing');say('reply-it',c,row.post,rep,g3,null,ans);}
+      if(q[3]){n('reply-trade');const x=takes(row.post,rep),by=row.post.board[rep.fr][rep.fc];if(!x||!by||by.t!==x||PT[/trade of (\w+)s/.exec(q[3])[1]]!==x||!ans||ans.tr!==rep.tr||ans.tc!==rep.tc)bad('reply-trade',q[3]+': the reply takes '+(x||'nothing')+' with '+(by?by.t:'?')+' and the answer '+(ans?'is '+sayOf(g3,ans):'is not known'));}
+      if(q[4]){n('standing');const w=standSays(q[4],row,M,row.post,repLine?raw.post.pv:[],E);if(w===null)bad('unread','standing: "'+q[4]+'"');else if(w)bad('standing','"'+q[4]+'": '+w);}}}
+  // a threat and what it wins
+  if((q=R('threatening '+MV+'(?: with check)?, which (wins|takes) ([^.]+)\\.').exec(line))&&rep&&raw.thr){n('threat-prize');const gN={...g3,turn:O,ep:null},tm=raw.thr.pv&&raw.thr.pv[0]?E.uciToMove(gN,raw.thr.pv[0]):null,x=tm?takes(gN,tm):null,Wt=tm?lineWins(E,gN,raw.thr.pv,1):null;let z,one=new RegExp('^'+PO+' '+PN+'( and more)?(?: for an? '+PN+')?$').exec(q[3]);
+    if(!tm||san(q[1])!==sayOf(gN,tm))bad('threat-prize','names '+q[1]+', not the threat');else if(x&&(!one||PT[one[1]]!==x))bad('threat-prize','"'+q[3]+'": that move takes a '+x);
+    else if(q[2]==='wins'&&x&&!one[3]&&Wt.a.net<V[x]-1)bad('threat-prize','"'+q[3]+'": the line nets '+Wt.a.net);else if(one&&one[2]&&Wt.a.net<V[x]+2)bad('threat-prize','"and more": the line nets '+Wt.a.net);
+    else if(one&&one[3]&&!(Wt.a.got===x&&Wt.a.gave===PT[one[3]]))bad('threat-prize','"'+q[3]+'": counted '+Wt.a.got+' for '+Wt.a.gave);else if(!x&&(z=wonAs(q[3],{...Wt,net:Wt.a.net})))bad('threat-prize','"'+q[3]+'": '+z);else if(!(Wt.a.net>=1))bad('threat-prize','the threat\'s line nets '+Wt.a.net);}
+  // a threat the best answer simply takes
+  if(/threatening /.test(line)&&!/threatening (?:mate|a forced mate)/.test(line)&&rep&&raw.thr&&raw.thr.pv&&raw.thr.pv[0]&&ans&&ans.tr===rep.tr&&ans.tc===rep.tc){n('threat-answered');const gN={...g3,turn:O,ep:null},tm=E.uciToMove(gN,raw.thr.pv[0]);
+    if(tm&&tm.fr===rep.tr&&tm.fc===rep.tc){const L=lineNet(E,row.post,raw.post&&raw.post.pv,1).net-(c0?V[c0]:0);if(L<1)bad('threat-gone','the answer '+sayOf(g3,ans)+' takes the piece that threatens, and the line loses '+L);}}
+  // what the reply's line wins, with its moves
+  if((q=/(?:^|\. )(?:You|Your opponent|White|Black) (?:wins?|could win) ([^.:,]+)(?:: ((?:(?:\d+\.+|\.\.\.)?[KQRBNa-hO][^\s.:]*(?: with check,?)? ?)+)|, starting ((?:\d+\.+|\.\.\.)[^\s,:]+?)(?: with check)?)\.(?= |$)/.exec(line))){n(q[2]?'line-wins':'line-starts');
+    if(q[2]){let cur=row.post;const us=[];let wrong='';for(const w of q[2].replace(/ with check,?/g,'').replace(/,/g,'').trim().split(/\s+/)){const x=E.getLegal(cur).find(z=>sayOf(cur,z)===san(w));if(!x){wrong=w;break;}us.push(uciOf(E,x));cur=E.makeMove(cur,x);}
+      const w=wrong?null:plays(E,row.post,us),t=w&&tally(w,w.length,O,c0?[c0]:[]);if(wrong)bad('line-wins',wrong+' is not a move there');else{const z=wonAs(q[1],{a:t,b:t,net:t.net});if(z)bad('line-wins','"'+q[1]+'" in '+q[2]+': '+z);}
+      if(!wrong&&raw.post&&raw.post.pv&&us[0]!==raw.post.pv[0])bad('line-wins','the run does not start as the engine\'s line does');}
+    else if(!raw.post||!raw.post.pv||san(q[3])!==sayOf(row.post,E.uciToMove(row.post,raw.post.pv[0])))bad('line-starts','starts '+q[3]+', the engine\'s line does not');}
+  // the capture played beside the capture missed
+  if((q=R('(?:^|\\. )(?:You|Your opponent|White|Black) took '+PO+' '+PN+'(?: with the (pawn|knight|bishop|rook|queen|king))?(?:, but '+MV+'(?: with check)? takes '+PO+' '+PN+'(?:,? and ([^.]+))?)?\\.(?= |$)').exec(line))){n('two-captures');const pc=row.pos.board[row.move.fr][row.move.fc];
+    if(c0!==PT[q[1]])bad('two-captures','the move took '+(c0||'nothing'));if(q[2]&&(pc.t!==(q[2]==='king'?'k':PT[q[2]])||!best||best.tr!==row.move.tr||best.tc!==row.move.tc))bad('two-captures','"with the '+q[2]+'": the better move does not take the same piece, or another piece moved');
+    if(q[3]&&(!rep||san(q[3])!==sayOf(row.post,rep)||takes(row.post,rep)!==PT[q[4]]))bad('two-captures','"'+q[3]+' takes a '+q[4]+'": the reply is '+(rep?sayOf(row.post,rep)+', taking '+(takes(row.post,rep)||'nothing'):'none'));
+    if(q[5]){let d=0;if(g3)for(const r of g3.board)for(const p of r)if(p&&p.t!=='k')d+=(p.c===M?1:-1)*V[p.t];const w=/^material is even$/.test(q[5])?d===0:/ down$/.test(q[5])?d<0:/ up$/.test(q[5])?d>0:null;if(w===null)bad('unread','two captures: "'+q[5]+'"');else if(!w)bad('two-captures','"'+q[5]+'": the count of the board for the mover is '+d);}}
   return out;}
 // the judge: the causes a row's sentences are wrong by, read against the engine facts with this file's own code
 function judge(E,row){const out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const e=row.eng;if(!e)return out;const M=row.pos.turn,Ot=M==='w'?'b':'w';
@@ -187,4 +295,4 @@ function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hit
     (rows||[]).forEach((o,i)=>{const m=/\bhits the (\w+) on ([a-h][1-8])/.exec(o.why||'');if(!m)return;out.hits++;const r=8-(+m[2][1]),c='abcdefgh'.indexOf(m[2][0]);
       if(!ms.slice(i+1).some(x=>(x.fr===r&&x.fc===c)||(x.tr===r&&x.tc===c)))out.bad.push({fen,row:i,san:o.san,why:o.why});});}
   return out;}
-module.exports={load,walk,judge,goodClaims,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
+module.exports={load,walk,auditRows,judge,goodClaims,slipClaims,moveSays,lineWins,wonAs,takes,swap,hits,OP,V,PT,uciOf,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
