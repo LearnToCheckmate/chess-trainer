@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b0167467..f262b9a3 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4003,5 +4003,5 @@ function fxThreatSay(F,post,rep,rNum,V){try{const T=F&&F.threat;if(!fxThreatReal
+       /* RV82, the second reader's 12: '...Qd2, threatening 49...Ka7, which wins a queen for a bishop' - a quiet move of the king, and what it wins falls elsewhere two moves later. A threat that takes nothing
+          and gives no check is named only when the man it moves attacks, from where it lands, what the line then takes. */
+-      if(!tm.epCap&&!g4.board[tm.tr][tm.tc]&&!tm.promo&&!/\+$/.test(String(T.line.sans[0]))){const g5=makeMove(g4,tm),y5=T.line.caps.find(x=>x.side===Ot&&x.k>0),u5=y5?String(T.line.ucis[y5.k]).slice(2,4):'';if(!u5||!moveHits(g5.board,tm.tr,tm.tc,8-(+u5[1]),FILES.indexOf(u5[0]))){const f5=rtForkT(g5.board,tm.tr,tm.tc,M).filter(x=>x.t==='k'||x.v>=3);   /* two men attacked at once can be seen: '...e5, threatening 9...e4, which attacks your bishop on d3 and knight on f3 at once' */
++      if(!tm.epCap&&!g4.board[tm.tr][tm.tc]&&!tm.promo&&!/\+$/.test(String(T.line.sans[0]))){const g5=makeMove(g4,tm),y5=T.line.caps.find(x=>x.side===Ot&&x.k>0),u5=y5?String(T.line.ucis[y5.k]).slice(2,4):'';if(u5&&false&&!moveHits(g5.board,tm.tr,tm.tc,8-(+u5[1]),FILES.indexOf(u5[0]))){const f5=rtForkT(g5.board,tm.tr,tm.tc,M).filter(x=>x.t==='k'||x.v>=3);   /* two men attacked at once can be seen: '...e5, threatening 9...e4, which attacks your bishop on d3 and knight on f3 at once' */
+           return f5.length>=2?{T1,net:T.line.net,wc:', which attacks '+V.P(M)+' '+RT_PW[f5[0].t]+' on '+f5[0].sq+' and '+RT_PW[f5[1].t]+' on '+f5[1].sq+' at once'}:null;}}
+       const pawnOr=(t)=>t==='p'?'a pawn':(V.P(M)+' '+RT_PW[t]);
