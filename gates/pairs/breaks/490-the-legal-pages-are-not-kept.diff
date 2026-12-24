@@ -1,8 +1,8 @@
 diff --git a/sw.js b/sw.js
-index a2c7c0c6..93aff701 100644
+index 68cad2cf..99f796f8 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -19,3 +19,3 @@ const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm
+@@ -26,3 +26,3 @@ const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm
  // asked for again (keepPages), so a kept page is never older than the app beside it.
 -const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html'];
 +const PAGES = [];

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index baaf9238..0abbb70f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8766,5 +8766,5 @@ function AppMain(){
+     /* AC17: A SYNCED VALUE THE FULL STORE REFUSES IS KEPT BESIDE IT (syncUnkept), and is timed, counted and sent like any other change. The caller is still told that the store did
+        not take it (`no` is thrown at the end, as it was at once), so what each writer does about a refusal is unchanged. */
+-    Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);const sk=SYNC_KEYS.indexOf(k)>=0;let old=null,no=null;if(sk)old=syncGet(k);try{storePut(orig,k,v);/* RV71 */if(sk)delete syncUnkept[k];}catch(e){try{if(storeFull(e)&&!STORE_NOT_PROGRESS.has(k))storageWarnRef.current('full');}catch(_e){}if(!(sk&&storeFull(e)))throw e;no=e;syncUnkept[k]=String(v);}
++    Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);const sk=SYNC_KEYS.indexOf(k)>=0;let old=null,no=null;if(sk)old=syncGet(k);try{storePut(orig,k,v);/* RV71 */if(sk)delete syncUnkept[k];}catch(e){try{if(storeFull(e)&&!STORE_NOT_PROGRESS.has(k))storageWarnRef.current('full');}catch(_e){}throw e;}
+       if(!sk||syncQuietRef.current||old===String(v)){if(no)throw no;return;}   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first); AC12, rule 1: nor is what the account brought (syncPut) */
+       if(k==='ct_accts'){const ids=(t)=>{try{return JSON.parse(t||'[]').slice().sort().join('|');}catch(e){return t;}};if(ids(old)===ids(String(v))){if(no)throw no;return;}}   /* AC12: the same accounts in another order: every visit to Review does that */

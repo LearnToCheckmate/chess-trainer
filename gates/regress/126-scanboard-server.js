@@ -26,8 +26,11 @@ L.run(async()=>{
     // #550 lead: 451ae2d (the security batch) made functions/index.js require firebase-admin at load (the feedback relay's
     // auth and per-uid limit), and this container has no functions/node_modules, so the gate went red at its PRECONDITION in the
     // final suite. Stubbed like firebase-functions above; scanBoard itself does not touch it.
+    // batch 18 SC4 (jobs/gemini-serves-the-owners-account-only-2026-12-23): scanBoard answers for the owner's account only and reads users/{uid}
+    // for it, so the gate's account 'u' IS the owner here (its document carries dev true) and every line below reads the function as the owner
+    // meets it. Who is refused, and that nothing is counted or sent for them, is gate 569's.
     if(r==='firebase-admin')return {apps:[],initializeApp(){},auth:()=>({verifyIdToken:async()=>({uid:'u'})}),
-      firestore:()=>({collection:()=>({doc:()=>({})}),runTransaction:async f=>f({get:async()=>({exists:false,data:()=>({})}),set(){}})})};
+      firestore:()=>({collection:(c)=>({doc:()=>({get:async()=>({exists:c==='users',data:()=>(c==='users'?{dev:true}:{})})})}),runTransaction:async f=>f({get:async()=>({exists:false,data:()=>({})}),set(){}})})};
     return orig.call(this,r,...a);};
   let m=null;try{m=require(SRC);}catch(e){L.say(false,'TC-R202 PRECONDITION functions/index.js loads ('+String(e.message).slice(0,120)+')');return;}
   finally{Module._load=orig;}

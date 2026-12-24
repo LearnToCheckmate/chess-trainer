@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index e2d8fda5..375b1546 100644
+index 57f2263a..38dc35f1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9612,5 +9612,5 @@ function AppMain(){
-      their next move. A game of days has no clock running, and is only heard, as before. */
-   const [onLater,setOnLater]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0;
--  const _onCall=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr'&&!!myColor&&(_onN%2===0)===(myColor==='w')&&!(mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup)&&onLater!==onlineGame.id+':'+_onN;
-+  const _onCall=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr'&&!!myColor&&(_onN%2===0)===(myColor==='w')&&!(mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup)&&onLater!==onlineGame.id+':'+_onN&&mode==='play';
-   const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!_onCall&&!!revReady&&!(mode==='analyze'&&!homeScreen);
-   useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
+@@ -9833,5 +9833,5 @@ function AppMain(){
+   const _onAway=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!myColor&&!_onFront,_onLive=_onAway&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr';
+   const onPreRef=useRef(null);   // PL16: the premove of the online game, {k: the game, pm}: sent when the reply comes, wherever he is
+-  const _onNew=_onAway&&onNew===onlineGame.id&&!(_onN&&_onLive),_onCall=_onNew||(_onLive&&_onMine&&onLater!==_onKey&&!(onPreRef.current&&onPreRef.current.k===onlineRatedKey(onlineGame)));
++  const _onNew=_onAway&&onNew===onlineGame.id&&!(_onN&&_onLive),_onCall=mode==='play'&&(_onNew||_onLive&&_onMine)&&(_onLive&&_onMine&&onLater!==_onKey&&!(onPreRef.current&&onPreRef.current.k===onlineRatedKey(onlineGame)));
+   const _onDone=()=>{setOnNew('');setOnLater(_onKey);};   // Later: this move, or this match, has been told
+   useEffect(()=>{if(_onFront&&onNew)setOnNew('');},[_onFront,onNew]);

@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2f1416c..70e0e62 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14563,5 +14563,4 @@ function AppMain(){
+       /* batch 18 LS33 (B9): "Watch how it finishes" is watched: a lesson's finish waits while the message of the run just ended is up (the day it banked, over the middle of the board, or LEARNED or
+          MASTERED over the whole screen), and starts half a second after it has gone. Gate 510. */
+-      if(on.mode==='learn'&&celebRef.current){under=true;setTimeout(step,200);return;}if(under){under=false;setTimeout(step,500);return;}
+       const {mv,g}=list[i++];on.g=g;rest(g,list.slice(i));
+       if(modeRef.current==='puzzle'&&pzAtRef.current!=null){pzHistRef.current.push({g,last:mv,fen:toFEN(g)});setPzHistN(pzHistRef.current.length);}   /* #554 item 117: stepped back while the finish plays - it joins the history, the board stays where he is */
