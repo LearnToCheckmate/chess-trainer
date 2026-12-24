@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5cda098e..3f2799ce 100644
+index fe23247c..5590a916 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20746,3 +20746,3 @@ function AppMain(){
+@@ -20747,3 +20747,3 @@ function AppMain(){
          const drag=(e)=>{const d=scanDragRef.current;if(!d)return;move(d.i,d.c[0]+(e.clientX-d.x)*d.k,d.c[1]+(e.clientY-d.y)*d.k);};
 -        const up=()=>{if(!scanDragRef.current)return;scanDragRef.current=null;const pic=scanPicRef.current,R=window.CTBoardReader;setScanFind(c=>{if(!c)return c;let cs=c.corners;if(c.moved&&pic&&R){try{cs=R.refine(pic.g,pic.w,pic.h,c.corners).map(p=>[p[0],p[1]]);}catch(_){cs=c.corners;}}return {...c,corners:cs,drag:null};});};
 +        const up=()=>{if(!scanDragRef.current)return;scanDragRef.current=null;const pic=scanPicRef.current,R=window.CTBoardReader;setScanFind(c=>{if(!c)return c;let cs=c.corners;if(false){try{cs=R.refine(pic.g,pic.w,pic.h,c.corners).map(p=>[p[0],p[1]]);}catch(_){cs=c.corners;}}return {...c,corners:cs,drag:null};});};
