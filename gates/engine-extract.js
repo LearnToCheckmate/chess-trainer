@@ -150,7 +150,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 DR16 and DR19 (gates 607 and 609): a win that got away and a level ending played again - how a try stands, the move that did it, what is dealt today, what a finished one leaves behind, and the words (no apostrophe here, gate 79 X1)
   'insufficientMaterial','deadPosition','repKey','TRY_SET','TRY_GONE','TRY_SAFE','TRY_RUN','TRY_LOST','TRY_LEVEL','TRY_HOLD','tryKey','tryId','tryDraw','tryQueens','tryEnd','tryFault','tryBack','tryDeal','tryMark','TRY_DEPTH','TRY_NODES','TRY_DEEP','TRY_WARN','TRY_SAME','TRY_HEAD','tryMan','trySide','trySan','tryDid','tryDay','tryAsk','tryGoal','tryOn','tryPawns','tryWhy','tryIdea','TRY_DRAW','tryLost','trySlip','tryTold','TRY_RED','tryLong','tryDoor','tryNone','tryEndTxt',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
-  'pieceOf','pieceGone'];
+  'pieceOf','pieceGone',
+  // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
+  'GREAT_SHELF','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

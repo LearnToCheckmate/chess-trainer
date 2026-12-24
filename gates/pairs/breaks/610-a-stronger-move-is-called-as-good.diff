@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9521,7 +9521,7 @@
+ const greatWho=(G)=>'You are '+G.who+', with '+(G.side==='w'?'White':'Black')+'.';
+ const greatAsk=(G,x)=>greatWho(G)+' '+((G.ask||{})[x]||'')+'\nWhat did '+(G.she?'she':'he')+' play?';
+ /* the other moves the engine finds as good: ok, a '!' behind one that is stronger than the move that was played */
+-const greatOk=(G,x)=>((G.ok||{})[x]||[]).map(s=>({san:cleanSAN(s.replace(/!$/,'')),best:/!$/.test(s)}));
++const greatOk=(G,x)=>((G.ok||{})[x]||[]).map(s=>({san:cleanSAN(s.replace(/!$/,'')),best:false}));
+ /* how: 'it' he found it; 'also' as good; 'best' stronger; 'mate' another mate; 'shown' played after Show me; 'next' passed with Next */
+ function greatSaid(G,W,x,how,played){const san=W.sans[x],mv=greatMove(W.at[x],W.mv[x]),did=G.who+(W.mv[x].castle?' castled.':' played '+san+'.');
+   return (how==='it'?'\u2713 '+mv+'. You found it.':how==='also'?'\u2713 Just as good. '+did:how==='best'?'\u2713 Even stronger than '+G.who+'\'s '+(W.mv[x].castle?'castling':san)+'.'
