@@ -1,0 +1,36 @@
+{
+ "job": "ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23--the-short-ipads-tabs",
+ "about": "Batch 18 LY37 (his A on question 324, Thu 24 Dec 2026: way 2 of claude/agents/shots/557-question-short-ipads.png), gate 585's lines TC-TS12t and TC-TS12w on two of its ideas (8 passed pawns, 16 the opposition, the two longest lessons of the five) at 810x1080 and 768x1024: the two tabs of Tactics and Strategy stand in the top row in place of the title, at one place on both pages, the one he is in lit; the card hides nothing of the lesson, the goal or the task; the board stands where it stood. NOT covered here: the other sixteen ideas (the whole runs of gates 585, 586 and 587 have them), the page opened from the Home Screen (measured once by hand, 20 points of status bar), his look on his own iPad.",
+ "gate": "gates/regress/585-strategy-ends-with-your-turn.js",
+ "checks": [
+  "TC-TS12[tw]"
+ ],
+ "env": {
+  "CT_G585_BLOCKS": "screen",
+  "CT_G585_GEOS": "ipad810,ipad768",
+  "CT_G585_IDEAS": "8,16"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the 10.2-inch iPad",
+   "match": "^ipad810: "
+  },
+  {
+   "name": "the shortest iPad",
+   "match": "^ipad768: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-two-tabs-back-in-the-short-ipads-card",
+   "patch": "breaks/585-the-two-tabs-back-in-the-short-ipads-card.diff",
+   "why": "the row of the two tabs is under the words again: half cut on the 10.2-inch iPad, out of sight on the shortest, where the last line of the lesson is cut too",
+   "mustFailIn": [
+    "the 10.2-inch iPad",
+    "the shortest iPad"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
