@@ -1,0 +1,28 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--93",
+ "about": "QA49 (batch 18, B17), the control record of gate 93: LS42 changed what the filter must find (the old names of lines that were lessons), so its records no longer stood. The break is LS42's own: the filter does not know the old names.",
+ "gate": "gates/regress/93-lib-filter.js",
+ "env": {
+  "CT_S08_GEOS": "se"
+ },
+ "checks": [
+  "TC-S08b"
+ ],
+ "situations": [
+  {
+   "name": "the smallest phone",
+   "match": "^se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-filter-forgets-the-old-names",
+   "patch": "breaks/590-the-filter-forgets-the-old-names.diff",
+   "why": "a lesson that is a line of another one now is not found by the name it had",
+   "mustFailIn": [
+    "the smallest phone"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -224,5 +224,5 @@
+   // Black's mate was written Qh4+ on every line, beside Qh4# in the move list; and a two-square step that checks left no square of its own, so g4+ that only a capture in passing
+   // answers read as mate. The probe has the square THIS move leaves, so a move that mates is written with # wherever it is written, and makeMove asks no second time.
+-  let _mate=false; if(chk){try{_mate=getLegal({...game,board:nb,turn:opp(piece.c),ep:piece.t==='p'&&Math.abs(move.tr-move.fr)===2?[(move.fr+move.tr)/2,move.fc]:null}).length===0;}catch(e){}}
++  let _mate=false; if(chk){try{_mate=getLegal({...game,board:nb,turn:opp(piece.c)}).length===0;}catch(e){}}
+   let san='';if(move.castle)san=move.castle==='K'?'O-O':'O-O-O';   // batch 18 PL14: and a castle that gives check or mate has its + or # like any other move (it had none)
+   else if(piece.t==='p'){if(isCap)san=FILES[move.fc]+'x';san+=tgt;if(move.promo)san+='='+move.promo.toUpperCase();}else{san=piece.t.toUpperCase()+disambig(game,move);if(isCap)san+='x';san+=tgt;}san+=chk?(_mate?'#':'+'):'';return san;}

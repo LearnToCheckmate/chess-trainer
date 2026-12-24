@@ -63,7 +63,7 @@ const L=require('../lib');const fs=require('fs'),path=require('path'),vm=require
 const AC=require('../drive/alerts-cloud'),B=require('../drive/bridge');
 const ONLY=(process.env.CT_G583_ONLY||'').split(',').filter(Boolean);const on=k=>!ONLY.length||ONLY.includes(k);
 const FN=process.env.CT_FUNCTIONS||path.join(L.ROOT,'functions'),SW=process.env.CT_SW||path.join(L.ROOT,'sw.js'),RULES=process.env.CT_RULES||path.join(L.ROOT,'firestore.rules'),IDX=process.env.CT_INDEX||path.join(L.ROOT,'index.html');
-const KEY='GATE-583-STAND-IN-KEY',ME='bN5uXtBdTaVCuwpdznw4MwJWRcP2',SAM='Xk29fLmQ0aTzR7vBn3uYw8cHd1Ep',LEE='Qw7ErTy1UiOp2AsDf3GhJk4LzXc5',THIS='TOK-THIS-PHONE',OTHER='TOK-HIS-OTHER-PHONE';
+const KEY='GATE-583-STAND-IN-KEY',ME='Gt7RzKw3NqXb5LmVc9YhJs2DfPa8',SAM='Xk29fLmQ0aTzR7vBn3uYw8cHd1Ep',LEE='Qw7ErTy1UiOp2AsDf3GhJk4LzXc5',THIS='TOK-THIS-PHONE',OTHER='TOK-HIS-OTHER-PHONE';
 const J=JSON.stringify,MIN=60000,Q=15*MIN,DAY=86400000;const DOC='pushTokens/'+ME;
 let AL=null;try{AL=require(path.join(FN,'alerts.js'));}catch(e){L.note('functions/alerts.js did not load: '+e.message);}
 const day=(ms)=>new Date(ms).toISOString().slice(0,10);   // the date of a moment shifted by a zone's offset: the date on the calendar there
@@ -167,7 +167,7 @@ const RULE=(op,p,cur,next,who)=>{if(!p.startsWith('pushTokens/'))return true;if(
   const lists=(k)=>!(k in next)||(Array.isArray(next[k])&&next[k].length<=10);return Object.keys(next).every(k=>['tokens','move','ask','streak','off','here','at'].includes(k))&&Array.isArray(next.tokens)&&next.tokens.length<=10&&lists('move')&&lists('ask')&&lists('streak')
     &&(!('off' in next)||(Number.isInteger(next.off)&&next.off>=-720&&next.off<=840))&&(!('here' in next)||typeof next.here==='number');};
 // ════════ bridge: index.html's own code in Node ════════
-async function bridgePart(){const T='bridge ';const cloud=(d)=>B.store(d||{},{rules:RULE});const phone=async(S,tok,zone,o)=>{const P=await B.phone(S,{uid:ME,name:'Kunal Mehta'},Object.assign({push:{tok},key:KEY,index:IDX},o));return P.zone(zone);};const doc=(S)=>S.dump()[DOC]||{};const writes=(S)=>S.log.filter(x=>x.path===DOC).length;
+async function bridgePart(){const T='bridge ';const cloud=(d)=>B.store(d||{},{rules:RULE});const phone=async(S,tok,zone,o)=>{const P=await B.phone(S,{uid:ME,name:'Kunal Board'},Object.assign({push:{tok},key:KEY,index:IDX},o));return P.zone(zone);};const doc=(S)=>S.dump()[DOC]||{};const writes=(S)=>S.log.filter(x=>x.path===DOC).length;
   const part=async(id,f)=>{try{await f();}catch(e){L.say(false,T+id+' the page\'s own code threw: '+(e&&e.message||e));}};   // the next part is still read
   await part('TC-ON7-09',async()=>{const S=cloud({[DOC]:{tokens:[OTHER],move:[OTHER],ask:[],at:1}});const P=await phone(S,THIS,NY);let r=null,no=null;try{r=await P.C.alertsSet('streak',true);}catch(e){no=e.message;}const d=doc(S);
     L.say(!!r&&r.streak===true&&r.move===false&&J(d.streak)===J([THIS])&&J(d.tokens)===J([THIS,OTHER])&&d.off===NY&&writes(S)===1&&!!S.log[0].tx&&S.denied.length===0,T+'TC-ON7-09 turned on, this phone is under the streak and nothing else, with its clock ('+d.off+' minutes from UTC), in one transaction inside the rules ('+J(d)+(no?', refused: '+no:'')+')',{r,denied:S.denied});
@@ -211,7 +211,7 @@ const SEED_ON=()=>({[DOC]:{tokens:[THIS,OTHER],move:[OTHER],ask:[],streak:[THIS]
 // at: the time on the page's clock when it opens, today
 async function launch(geo,name,o){o=o||{};const at=o.at||[12,0,0];const t=new Date();t.setHours(at[0],at[1],at[2]||0,0);
   const b=await L.launch({geo,name,store:Object.assign({ct_owner:ME,gate583_clock:String(t.getTime()-Date.now())},o.flag===false?{}:{ct_alertson:'1'},o.store||{})});
-  await AC.route(b,{uid:ME,name:'Kunal Mehta',seed:o.seed||{},tok:THIS});const html=fs.readFileSync(IDX,'utf8').replace("const CT_VAPID_KEY='';",()=>"const CT_VAPID_KEY='"+KEY+"';");
+  await AC.route(b,{uid:ME,name:'Kunal Board',seed:o.seed||{},tok:THIS});const html=fs.readFileSync(IDX,'utf8').replace("const CT_VAPID_KEY='';",()=>"const CT_VAPID_KEY='"+KEY+"';");
   await b.ctx.route(u=>/\/index\.html$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'text/html',body:html}));
   await b.ctx.addInitScript((state)=>{let off=0;try{off=+localStorage.getItem('gate583_clock')||0;}catch(e){}const D=window.Date;const N=function(...a){return a.length?new D(...a):new D(D.now()+off);};N.now=()=>D.now()+off;N.parse=D.parse;N.UTC=D.UTC;N.prototype=D.prototype;window.Date=N;
     const P=window.__perm={state,asks:0,inTap:null};let tap=false;window.addEventListener('click',()=>{tap=true;setTimeout(()=>{tap=false;},0);},true);const F=function(){};Object.defineProperty(F,'permission',{get(){return P.state;}});F.requestPermission=function(){P.asks++;P.inTap=tap;P.state='granted';return Promise.resolve('granted');};
@@ -274,7 +274,7 @@ async function appPart(){const P='kunal761 ';
     L.say([noon,done,off].every(x=>x.si&&x.home&&x.here===0),P+'TC-ON7-16 it says nothing at noon, nothing at half past seven with today done, and nothing on a phone that has the switch off ('+[noon,done,off].map(x=>x.at+' '+x.here).join(', ')+' writes)',{noon,done,off});
     L.say(flag.si&&flag.home&&flag.here===0,P+'TC-ON7-14 with the flag off, at half past seven, twelve days and today empty: nothing is written ('+flag.here+' writes)',flag);}
 }
-const LIVE={code:'LIVE5',status:'active',moves:['e4','e5'],result:null,chat:[],tc:{label:'10 min',init:600,inc:0},clk:{w:600000,b:600000},w:{uid:ME,name:'Kunal Mehta'},b:{uid:SAM,name:'Sam Carter'},createdAt:1,updatedAt:1};
+const LIVE={code:'LIVE5',status:'active',moves:['e4','e5'],result:null,chat:[],tc:{label:'10 min',init:600,inc:0},clk:{w:600000,b:600000},w:{uid:ME,name:'Kunal Board'},b:{uid:SAM,name:'Sam Carter'},createdAt:1,updatedAt:1};
 async function tapPart(){const P='kunal761 ';const Z=require('../drive/puzzles'),PL=require('../drive/play');
   const go=async(b,from)=>{await mark(b);const h0=await HOME(b);await tell(b,STREAK);const h=await until(b,async()=>{const x=await HOME(b);return x.card&&x.top?x:null;},6000);return {from,was:h0.top,h:h||await HOME(b)};};
   const ok=(x)=>!x.was&&x.h.top&&/12-day streak/.test(x.h.card||'')&&x.h.mark===1;const say=(x)=>x.from+': '+(x.h.top?'Home, "'+x.h.card.slice(0,16)+'"':'not Home')+(x.h.mark===1?'':', reloaded');

@@ -35,15 +35,15 @@
 //             IT RESTS ON ONE ASSUMPTION: his game began from the normal start position, so 24...Qc1+ is ply 47 (the game is not in the repo).
 //             The second, labelled in every line as NOT his game's grouping, is the six-ply entry from before 24...Qc1+: kept because it shows
 //             what a different table grouping does to the same move (0, 2.88, 0 and 0 given up; rule A as it stood kept it at every level).
-//   TC-BR417c 33.Reg6+ (Kunal2023 v bono2, chess.com 174087094684) reads Brilliant at all four (it costs nothing on the app's numbers: the
+//   TC-BR417c 33.Reg6+ (his game g9; the games go by number, claude/agents/brilliant/br11/ids.js) reads Brilliant at all four (it costs nothing on the app's numbers: the
 //             deeper levels read it as a mate).
-//   TC-BR417d the other chess.com Brilliants read Brilliant at all four: 20.Bxa6 (v WataGwaan76: 1.87 given up at Quick; 3.97 on the Deep
-//             numbers, over rule A's line there, so the tree before reddens this line too), 18.Nf6+ (abdallah050195), 18.Rxe4 (v ZvhnHsJ)
-//             and 30.Rae1 (v mahmoudkamel77).
-//   TC-BR417e PINNED NOT BRILLIANT: 19.Nf1 (v homfran), which chess.com calls Brilliant - the app's own Quick numbers put it at 5.15 given up
+//   TC-BR417d the other chess.com Brilliants read Brilliant at all four: 20.Bxa6 (g42: 1.87 given up at Quick; 3.97 on the Deep
+//             numbers, over rule A's line there, so the tree before reddens this line too), 18.Nf6+ (his opponent's, g24), 18.Rxe4 (g30)
+//             and 30.Rae1 (g6).
+//   TC-BR417e PINNED NOT BRILLIANT: 19.Nf1 (g26), which chess.com calls Brilliant - the app's own Quick numbers put it at 5.15 given up
 //             against 3.6754, so it is not Brilliant at Quick, and so at no level (at Deepest its own numbers read 3.12, where rule A as it
 //             stood called it Brilliant: the one place in this set the new rule takes a label away; pinned so a later change shows). And
-//             38...Kb5 (v KyokaSuigetsu_0, chess.com Inaccuracy; 6.55 given up at Quick; 220, 249, 223 and 218 centipawns against the cap of
+//             38...Kb5 (his opponent's, g12, chess.com Inaccuracy; 6.55 given up at Quick; 220, 249, 223 and 218 centipawns against the cap of
 //             220 with the mover +5.27 to +6.41 after, so the waiver alone would let it through) is NOT Brilliant at any level. 24...Qc1+
 //             (RE-PINNED BR14, batch 18, his Desk 262 of Wed 23 Dec 2026: a queen for a rook and a new queen is a trade offered, not a gift; it was
 //             Brilliant before BR10 and after it) reads GREAT at all four, which is Chess.com's own grade of it.
@@ -65,6 +65,7 @@
 //             view's own live reading of the board, 'go depth 12', grades nothing and is counted beside it) and zero app errors.
 //
 // CONTROLS. The pairs file gates/pairs/jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19.json and its breaks, and the records below.
+// THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3', and no review search runs on it (TC-BR417h): each review is opened from recorded numbers. The board's own short reading, which decides no grade, is on the pooled path. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
 // CONTROL-RECORD: 13f79735 2026-12-23 total=166 red=50 scope=trial:02e884af2c51 how=BR10 (batch 18, B4): THE TREE BEFORE (356f686c's chess.jsx: rule A's line on each level's own numbers, the cap always asked) - ten lines red for the rule itself: TC-BR417b 26...Qxa2 where it sits in his own game reads Good at Deep (4.62 given up; at 375x761 and at 320x568), which is his report; TC-BR417d 20.Bxa6 at Deep reads Good (both sizes); TC-BR417f both of those read Good from the kept numbers; TC-BR417e 19.Nf1 at Deepest reads Brilliant (3.12 on its own numbers; pinned not Brilliant); TC-BR417j 33.Reg6+ on the harness's numbers reads Good at Deep and Excellent at Deepest (both sizes). And all 40 TC-BR417i lines are red for hooks that tree does not have, which is not evidence (see TC-BR417i above). The build's own bundle 745c24adc154 reads 166 pass, 0 fail
 // CONTROL-RECORD: e2a3fde4 2026-12-23 total=166 red=42 scope=trial:429209ca7567 how=BR10 (batch 18, B4), from the grading machine (gates/pairs/jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19.json, CHECKED at base e2a3fde4): break the-line-is-asked-of-the-levels-own-numbers, the grader ignores the Quick numbers - 375x761 35 FAIL, 320x568 7 FAIL: TC-BR417b 26...Qxa2 where it sits in his own game reads Good at Deep (both sizes), TC-BR417d 20.Bxa6 the same, TC-BR417f both from the kept numbers, TC-BR417e 19.Nf1 Brilliant at Deepest, TC-BR417j 33.Reg6+ on the harness's numbers Good at Deep, and the 34 TC-BR417i lines (no Quick numbers reach the grader); real 375x761 146/146, 320x568 19/19 on bundle b96e9092ad3a
 // CONTROL-RECORD: e2a3fde4 2026-12-23 total=166 red=3 scope=trial:52a427c7aa51 how=BR10 (batch 18, B4), from the grading machine (the same job): break the-cap-is-never-waived - the three TC-BR417j lines red, 33.Reg6+ on the harness's numbers reads Good at Deep and Excellent at Deepest at 375x761 and Excellent at Deepest at 320x568; nothing else moves, which is the header's point that the app's own numbers of these games hold no move the waiver decides
@@ -115,7 +116,7 @@ const tell=(r)=>'"'+(r.seen?(r.seen.label||r.seen.err):'not read')+'"'+(r.st&&r.
 /* THE PINS. What each move reads on the app's own numbers is pinned in the fixture beside the numbers themselves (cands[].brilliant: Quick, Deep,
    Deeper, Deepest with the Quick review to read; cands[].noQuick: the same levels with no Quick numbers) and restated in this file's header, move
    by move. A pin is the rule read off the recorded numbers by hand (each line prints its inputs); the controls show each line can fail. */
-const FEW=['qxa2real','qxa2','174087094684','186474370120','174331795882'];
+const FEW=['qxa2real','qxa2','g9','g42','g12'];
 const HW=FX.harness.games.map(g=>g.id);   // the cap's waiver: 33.Reg6+ on the measuring harness's numbers (see the fixture's harness.what)
 
 L.run(async()=>{

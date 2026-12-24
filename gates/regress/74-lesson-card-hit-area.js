@@ -219,6 +219,12 @@
 //
 'use strict';
 const L=require('../lib');
+// ── TWO CARDS AT A TIME, A FINGER'S DRAG ALONE [batch 18 QA51, #557] ── this gate read 411 s when it last ran: some fifty-five browsers one after another, a good half of it the 4600 ms
+// each card is left alone to show that it stays up. Every launch goes on gates/drive/stage.js now, two wide, in the order they always ran in, through the same steps and waits -
+// except the two blocks that drag with a finger, paced in milliseconds (D and F2), which run one after another when the stage is empty (`alone`). The lines that read a size's
+// cards together (B2 to B5) wait for all of that size's, and the ones that read the whole run (F1G, B1bG, B1bG2, D2G, B3G) are said at the end, their lists in the old order.
+// No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one card at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 
 // WHICH GEOMETRIES ASSERT THE HOLD AND WHICH ONLY REPORT IT [#545 item (92)]: block D ASSERTS at se and short375, where the
 // card's panel reaches its height cap and a drag has somewhere to go. At kunal730 it REPORTS 'NOT EXERCISED HERE', and that
@@ -501,8 +507,10 @@ async function fingerDrag(b,x,y0,y1){
 }
 
 (async()=>{
+await L.serve();const alone=[],together=[];   // two first launches at once would each start the bundle's server; `alone`: the finger's drags, driven after the others; together: the lines that read several cards
 for(const geo of GEOS){
   // ── A: INSTRUMENT VALIDATION. Assert the state was reached and the mechanism is as claimed, BEFORE B. ───
+  ST.play('A '+geo,async()=>
   {
     const b=await L.launch({geo:L.geoKey(geo),name:'74A-'+geo});await b.open();
     L.note(geo+': bundle stamp in the page = '+(await b.stamp()));
@@ -539,9 +547,10 @@ for(const geo of GEOS){
     await b.shot('74-'+geo+'-intro-card');
     await b.close();
   }
+  );
   // ── B and C: the headline over a RANGE of lessons, and the consequence by a real tap ────────────────────
-  let measured=0,lost=0,reachingTheBar=0,capBound=0;const lostDetail=[];
-  for(const ls of LESSONS){
+  let measured=0,lost=0,reachingTheBar=0,capBound=0;const lostDetail=[];const mine=[];
+  for(const card of LESSONS)mine.push(ST.play('B '+geo+' '+card.group+' '+card.row,async()=>{for(const ls of [card]){   // one round: the lines below are as they were, `continue` and all
     const b=await L.launch({geo:L.geoKey(geo),name:'74B-'+geo+'-'+ls.group+ls.row});await b.open();
     const o=await openHeld(b,ls.group,ls.row);
     if(!o.ok){L.say(false,'74 B0 ['+geo+'] could not reach '+ls.group+' row '+ls.row+' - a state this gate asserts over must be reachable, so this is a RED and not a skip',o);await b.close();continue;}
@@ -680,7 +689,8 @@ for(const geo of GEOS){
       }
     }
     await b.close();
-  }
+  }}));
+  together.push(Promise.all(mine).then(()=>{   // read when all of this size's cards have ended
   // B2: THE DENOMINATOR, AS ITS OWN ASSERTION. every()/!test() are both TRUE over nothing, so an empty input
   // set would make B1 report PASS loudest exactly when the state had disappeared. Never a conjunct.
   L.say(measured===LESSONS.length,'74 B2 ['+geo+'] THE DENOMINATOR: all '+LESSONS.length+' named lesson cards were actually measured ('+measured+')',{measured,want:LESSONS.length});
@@ -707,6 +717,7 @@ for(const geo of GEOS){
   }else{
     L.note('74 B5 ['+geo+'] NOT EXERCISED HERE, reported rather than credited: 0 of '+measured+' measured cards overflow the viewport at this geometry, so B1b\'s and B1d\'s green above is a POSITIVE CONTROL and NOT evidence about the overflow defect. Expected at 375x730 and 375x679 - the defect is a SHORT-SCREEN one. No PASS is emitted for B5 here.');
   }
+  }));
 }
 // B3G: THE ONE HARD ANTI-VACUITY ASSERTION, over the whole run rather than per geometry. At least one geometry
 // in the list must put a card into the bar's band, or B1 and C1 are decoration everywhere and the gate cannot
@@ -725,7 +736,7 @@ for(const geo of GEOS){
 //     CT_APP=gates/.probe/nohold.js CT_74_GEOS=se node gates/regress/74-lesson-card-hit-area.js
 // D RUNS ONLY WHERE THE PANEL ACTUALLY SCROLLS, because where it does not there is no gesture to hold and the
 // assertion would be a positive control. That is reported as a NOTE, never credited as a PASS.
-for(const geo of GEOS){
+for(const size of GEOS)alone.push(async()=>{for(const geo of [size]){   // one round, as in B
   const b=await L.launch({geo:L.geoKey(geo),name:'74D-'+geo});await b.open();
   const o=await openPlain(b,'Openings',43);   // #549 item (65): was 45 until the duplicate Petrov row above it was removed; 43 since #550 a13 removed a row above it. NOT openHeld: its click would hold the card and void D2
   if(!o.ok){L.say(false,'74 D0 ['+geo+'] could not reach Openings row 43 (Petroff) for the hold-on-scroll check',o);await b.close();continue;}
@@ -847,7 +858,7 @@ for(const geo of GEOS){
     L.note('74 D ['+geo+'] NOT EXERCISED HERE, reported rather than credited: the card\'s panel has no scroll room at this geometry ('+pi.room+'), so there is no scroll gesture to hold and D1/D2 would be positive controls. Expected wherever the cap does not bind. No PASS emitted.');
   }
   await b.close();
-}
+}});
 
 // ── F: AND THE HOLD MUST NOT FIRE WHERE NO GESTURE IS NEEDED. UPHELD VETO FROM #505's ANTAGONIST B. ──────
 // THE DEFECT THIS EXISTS FOR WAS INTRODUCED BY #505's OWN FIRST FIX AND CAUGHT BEFORE THE PUSH, which is the
@@ -873,6 +884,7 @@ for(const geo of GEOS){
 // So the verdict rests on the mechanism, which both of us can reproduce, and not on the gesture, which only one
 // of us could. A FINGER-DRIVEN version of F would be stronger and is owed; it is named in notChecked.
 // [#545 item (92)] IT IS NO LONGER OWED: F2 below drives the same child with a finger and reports which instrument scrolled.
+ST.play('F se',async()=>
 {
   const b=await L.launch({geo:'se',name:'74F-se'});await b.open();
   const o=await openPlain(b,'Openings',19);   // row 20 until #550 a13 removed a row above it. NOT openHeld: a click would hold the card and void F1
@@ -918,11 +930,13 @@ for(const geo of GEOS){
   }
   await b.close();
 }
+);
 // ── F2: THE FINGER-DRIVEN ARM THE NOTE ABOVE SAID WAS OWED [#545, item (92); jobs/gate-74s-hold-assertions-emit-no-pass-at-
 // kunals-own-geometry-and-block-f-uses-no-finger-2026-10-09, limb 3]. A fresh card, because F1's own wait has dismissed
 // the first one. The same child is dragged with gates' real touch path (fingerDrag, CDP touch events), and the arm says
 // WHICH INSTRUMENT SCROLLED. If the finger moved the child, F2 asserts the same thing F1 does, now from a gesture. If it did
 // not, that is reported and NOT credited, which is the gesture disagreement #505 recorded, now measured on every run.
+alone.push(async()=>
 {
   const b=await L.launch({geo:'se',name:'74F2-se'});await b.open();
   const o=await openPlain(b,'Openings',19);
@@ -948,6 +962,10 @@ for(const geo of GEOS){
   }
   await b.close();
 }
+);
+// the lines that read the whole run: said at the foot, when every card and every drag has ended, their lists in the order the cards always came in (the sizes, then the lessons)
+const wholeRun=()=>{const rank=(s)=>GEOS.findIndex(g=>s===g||s.startsWith(g+'/')||s.startsWith(g+' '))*100+LESSONS.findIndex(l=>l.name.test((s.split('/')[1]||'').replace(/ scrollRoom .*$/,'')));
+for(const list of [VACUOUS,D2EXERCISED,unreachableSeen,belowFoldSeen,capBoundGlobal])list.sort((p,q)=>rank(p)-rank(q));
 L.say(FPOP.length>=1,
   '74 F1G ANTI-VACUITY FOR BLOCK F, global: at least one card in this run is in the population F is about - a panel with a scrollable child (#547: the no-panel-room term went with the timer) - so F1 is capable of failing somewhere. Without this, a lesson or geometry list that happened to miss that population would report F1 green over nothing, which is exactly how #505s first fix regressed 80 of 97 cards with the suite green: '+(FPOP.join(' | ')||'NONE'),
   {count:FPOP.length,items:FPOP});
@@ -969,11 +987,13 @@ L.say(D2EXERCISED.length>=1,
 L.say(VACUOUS.length<GEOS.length,
   '74 B3G ANTI-VACUITY, THE HARD ONE: at least one of the '+GEOS.length+' geometries exercises the defect - i.e. has a card whose CTA reaches the fixed bar - so B1 and C1 are capable of failing somewhere in this run. Geometries that did NOT exercise it: '+(VACUOUS.join(',')||'none'),
   {geometries:GEOS,notExercised:VACUOUS});
+};
 
 // ── E: THE OTHER DIRECTION. With NO modal up, the fixed bars are part of the live layer and their own
 //    buttons must own their centres. This is what stops the fix being "raise everything until nothing collides":
 //    if the card's overlay were raised so far that it swallowed the bars permanently, E would still pass, but a
 //    bar that cannot be used in the ordinary demo state would fail here.
+ST.play('E se',async()=>
 {
   const b=await L.launch({geo:'se',name:'74E'});await b.open();
   const D=require('../drive/lesson');
@@ -985,6 +1005,7 @@ L.say(VACUOUS.length<GEOS.length,
   L.say(bad.length===0,'74 E2 [se] and every one of them owns its own centre, the lesson footer\'s five included',bad.length?bad.map(x=>x.t+'->'+x.p50.what):'all '+ly.els.length);
   await b.close();
 }
+);
 // TC-LS-047 [#548 item (163); jobs/intro-card-got-it-below-the-fold-on-arrival-at-320x568-2026-11-03]: THE PRIMARY BUTTON IS ON SCREEN ON
 // ARRIVAL. The four cards B measured below their own fold (Petroff and King's Gambit and Albin at 320x568, Italian in 730x375). Each one:
 // the 'Got it' button (found by TEXT) lies wholly inside the card's visible panel with no scrolling and owns its own centre; and the
@@ -992,7 +1013,7 @@ L.say(VACUOUS.length<GEOS.length,
 {const DL=require('../drive/lesson');
  const CARDS=[['Openings',/^Petroff/,{w:320,h:568,safe:''},'320x568'],['Gambits',/^King'?s Gambit/,{w:320,h:568,safe:''},'320x568'],
               ['Gambits',/^Albin/,{w:320,h:568,safe:''},'320x568'],['Openings',/^Italian/,{w:730,h:375,safe:''},'730x375']];
- for(const [grp,re,geo,gn] of CARDS){const tag='TC-LS-047 '+String(re).replace(/[\/^]/g,'').replace("'?","'")+' @'+gn;
+ for(const [grp,re,geo,gn] of CARDS)ST.play('TC-LS-047 '+grp+' '+gn,async()=>{const tag='TC-LS-047 '+String(re).replace(/[\/^]/g,'').replace("'?","'")+' @'+gn;
   const b=await L.launch({geo:L.geoKey(geo),name:'ls047-'+gn});await b.open();let ok=true;
   try{await DL.group(b,grp);await DL.openRow(b,re);await b.settle(700);}catch(e){ok=false;}
   const m=ok?await b.page.evaluate(()=>{const got=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(!got)return null;
@@ -1003,13 +1024,13 @@ L.say(VACUOUS.length<GEOS.length,
   L.say(ok&&!!m,tag+': PRECONDITION the lesson\'s intro card opened and its Watch the moves was found by text',{m});
   if(m){L.say(m.got[0]>=m.panel[0]-0.5&&m.got[1]<=m.panel[1]+0.5&&m.own,tag+': Watch the moves is wholly inside the card\'s visible panel on ARRIVAL and owns its centre ('+m.got.join('..')+' in '+m.panel.join('..')+')',m);
    L.say(m.chips>0&&m.reach===true,tag+': and the Related-lessons chips are still there ('+m.chips+') and the last one is reachable by scrolling the card',{chips:m.chips,reach:m.reach});}
-  await b.close();}}
+  await b.close();});}
 // TC-LS-049 / TC-LS-050 [#549 item (65); jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, built to the
 // orchestrator's ruling of 4 Nov 2026]: Petrov and Petroff are ONE lesson. 049 reads the RENDERED Openings list by name (no row index); 050
 // seeds a store written by a build that still had both lessons and reads what the app made of it on load. The legacy index '150' is chosen
 // because on the pre-fix bundle it names Closed Sicilian and, without the index migration, would name the lesson after it on this one.
 {const DL=require('../drive/lesson');
- {const b=await L.launch({geo:'kunal761',name:'ls049'});await b.open();let rs=[];
+ ST.play('TC-LS-049',async()=>{const b=await L.launch({geo:'kunal761',name:'ls049'});await b.open();let rs=[];
   try{await DL.group(b,'Openings');rs=await DL.rows(b);}catch(e){}
   L.say(rs.length>0,'TC-LS-049 PRECONDITION the Openings list rendered rows to compare ('+rs.length+')',{n:rs.length});
   const pet=rs.filter(r=>/^petro(v|ff)\b/i.test(r.name));
@@ -1024,8 +1045,8 @@ L.say(VACUOUS.length<GEOS.length,
   for(const [keep,gone] of [['Closed Sicilian','Sicilian: Closed'],['Sicilian Dragon','Sicilian: Dragon'],['Sveshnikov Sicilian','Sicilian: Sveshnikov'],['Marshall Attack','Ruy Lopez: Marshall Attack']]){
     const nk=all.filter(n=>n===keep).length,ng=all.filter(n=>n===gone).length;
     L.say(nk===1&&ng===0,'TC-LS-049 "'+keep+'" is taught ONCE and "'+gone+'" is gone ('+nk+' and '+ng+')',{keep,nk,gone,ng});}
-  await b.close();}
- {const b=await L.launch({geo:'kunal761',name:'ls050',store:{
+  await b.close();});
+ ST.play('TC-LS-050',async()=>{const b=await L.launch({geo:'kunal761',name:'ls050',store:{
     ct_learnprog:{'Petrov (Russian) Defense':{learned:true,days:['2026-11-01','2026-11-02']},'Petroff (Russian) Defense':{learned:true,days:['2026-11-02','2026-11-03']},'Italian Game':{learned:true,days:['2026-11-04']},'Sicilian: Dragon':{learned:true,days:['2026-11-05']},'Sicilian Dragon':{learned:true,days:['2026-11-06']},'Sicilian: Closed':{learned:true,days:['2026-11-07']}},
     ct_train:{'Petrov (Russian) Defense':{learned:true,reps:2,last:1,due:1},'Ruy Lopez: Marshall Attack':{learned:true,reps:3,last:1,due:1}},ct_lastlesson:'150',ct_coachtargets:['Sicilian: Dragon','Italian Game','No Such Lesson (removed)','Sicilian Dragon']}});
   await b.open();await b.settle(800);
@@ -1044,7 +1065,7 @@ L.say(VACUOUS.length<GEOS.length,
   // hold the Mastery plan at 4 of 5 for ever. Seeded ['Sicilian: Dragon','Italian Game','No Such Lesson (removed)','Sicilian Dragon'].
   L.say(Array.isArray(st.ct)&&st.ct.join('|')==='Sicilian Dragon|Italian Game','TC-LS-050 a13: the coach slate (ct_coachtargets) is re-keyed onto the survivor, deduplicated, and a removed name is dropped ('+JSON.stringify(st.ct)+')',{ct:st.ct});
   L.say(!!st.tr&&!('Ruy Lopez: Marshall Attack' in st.tr)&&!!st.tr['Marshall Attack']&&st.tr['Marshall Attack'].reps===3,'TC-LS-050 a13: and the Marshall drill record moves onto "Marshall Attack" (reps 3)',st.tr&&st.tr['Marshall Attack']);
-  await b.close();}
+  await b.close();});
  // TC-LS-052 [#549 (65) A1-R3; same job]: THE SAME INDEX MOVE ON A FRESH DEVICE THAT PULLS AN OLD CLOUD COPY. ct_lastlesson syncs, and
  // ct_libmig549 is set on a fresh device's first load, BEFORE the sign-in pull - so a value written by a build that still had both lessons
  // arrived unshifted (antagonist A round 3: 149 -> Closed Sicilian, 150 -> Ruy Lopez Steinitz, 169 -> no Continue at all). Fresh store, sign
@@ -1057,7 +1078,7 @@ L.say(VACUOUS.length<GEOS.length,
  /* #550 a13: every case now passes BOTH index epochs (#549's, then LIB_IDX_550), and a 4th field is the #550 stamp ct_lastlesson550. The
     last three are the second epoch's own: a #550-stamped value is never shifted; a #549-stamped 158 (Sicilian: Sveshnikov, removed) opens
     Sveshnikov Sicilian; a #549-stamped 154 (below the removed 158, above the removed 149) moves down one to Pirc: Austrian Attack. */
- for(const [ll,stamp,want,stamp550] of [['149',null,'Petroff (Russian) Defense'],['150',null,'Closed Sicilian'],['169',null,'Wing Gambit (French)'],['149','149','Closed Sicilian'],['150','149','Closed Sicilian'],['83','149','Sveshnikov Sicilian','83'],['158','158','Sveshnikov Sicilian'],['155','155','Pirc: Austrian Attack']]){
+ for(const [ll,stamp,want,stamp550] of [['149',null,'Petroff (Russian) Defense'],['150',null,'Closed Sicilian'],['169',null,'Wing Gambit (French)'],['149','149','Closed Sicilian'],['150','149','Closed Sicilian'],['83','149','Sveshnikov Sicilian','83'],['158','158','Sveshnikov Sicilian'],['155','155','Pirc: Austrian Attack']])ST.play('TC-LS-052 '+ll+(stamp?' stamped '+stamp:'')+(stamp550?' '+stamp550:''),async()=>{
   const tag='TC-LS-052 cloud ct_lastlesson '+ll+(stamp?(stamp===ll?' (stamped, copy equal)':' (stamped for '+stamp+', overwritten by an old device)'):' (no stamp)')+(stamp550?' (#550 stamp '+stamp550+')':'');
   const b=await L.launch({geo:'kunal761',name:'ls052-'+ll+(stamp?'s'+stamp:'')+(stamp550?'t'+stamp550:'')});await b.open();await b.settle(600);
   const pre=await b.page.evaluate(()=>({ll:localStorage.getItem('ct_lastlesson'),mig:localStorage.getItem('ct_libmig549')}));
@@ -1073,6 +1094,9 @@ L.say(VACUOUS.length<GEOS.length,
    const w18=want.slice(0,18).trim();   // Daily 3 prints the name cut to 18 characters, and innerText drops a trailing space
    L.say(!!cont&&cont.indexOf('Continue: '+w18)===0,tag+': after the reload Home says "Continue: '+w18+'" ('+cont+')',{cont,ll:mid.ll});
    L.say(!!mid.pushed&&mid.pushed.ll===mid.ll&&mid.pushed.copy===mid.ll&&mid.pushed.copy550===mid.ll,tag+': and the copy pushed back to the cloud carries a stamp NAMING the value it holds (ct_lastlesson549 = ct_lastlesson), so no device shifts it again and a later old-device write is told apart',mid.pushed);}
-  await b.close();}}
+  await b.close();});}
+await Promise.all(together);await ST.all();
+for(const block of alone)await block();   // D and F2: one browser on the machine, as before
+wholeRun();
 L.done();
 })().catch(e=>{console.error('74 THREW',e);process.exit(1);});

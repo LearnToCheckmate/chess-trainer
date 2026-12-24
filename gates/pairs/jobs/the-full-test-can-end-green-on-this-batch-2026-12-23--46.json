@@ -1,0 +1,27 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--46",
+ "about": "QA49 (batch 18, B17), the control record of gate 46: HM21 and PL17 moved the lines of the More sheet's rows, so its records no longer stood. The break is PL17's own: the row in the middle of the sheet still says Analyze.",
+ "gate": "gates/regress/46-play.js",
+ "checks": [
+  "the More sheet on a finished game is New game",
+  "before his first move, the live More sheet is",
+  "once he has moved, the live More sheet is"
+ ],
+ "situations": [
+  {
+   "name": "a game against the computer",
+   "match": "vs Computer, (before|once)|: the More sheet on a finished game"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-row-still-says-analyze",
+   "patch": "breaks/pl17-the-row-still-says-analyze.diff",
+   "why": "the row of the More sheet reads Analyze where every other door says Review this game",
+   "mustFailIn": [
+    "a game against the computer"
+   ]
+  }
+ ],
+ "timeoutSec": 3000
+}

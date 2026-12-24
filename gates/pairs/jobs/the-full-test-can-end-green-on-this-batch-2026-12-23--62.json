@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--62",
+ "about": "QA49 (batch 18, B17), the control record of gate 62: WB6 moved its line about the board's full height, so its records no longer stood. The break is WB6's own.",
+ "gate": "gates/regress/62-landscape-board-stable.js",
+ "checks": [
+  "3: the settled board is the full height"
+ ],
+ "situations": [
+  {
+   "name": "667x375",
+   "match": "@?667x375"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-sideways-column-keeps-320-again",
+   "patch": "breaks/557-wb6-a-sideways-column-keeps-320-again.diff",
+   "why": "the column beside the board keeps 320 of a sideways phone's width, so the board gives way: 347 of 375 at 667 by 375, 248 of 320 at 568 by 320",
+   "mustFailIn": [
+    "667x375"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

@@ -123,8 +123,9 @@ L.run(async()=>{
   claim('TC-PZ22f','a move that lets the win or the mate go says so, and the standing it says is the score\'s',n('let-go','slower-mate','standing'),'let-go','slower-mate','standing');
   {const m2=(x)=>/mate in/i.test(x.p.goal||''),went=rows.filter(x=>x.how!=='board'&&(m2(x)||x.b>=1.5)&&x.v<1.5&&!/^(allows|lets the (win|lead|mate) go)/.test(x.t)),band2=rows.filter(x=>(m2(x)||x.b>=1.5)&&x.v<1.5&&/^allows \S+ and (leaves you|then you are) /.test(x.t));
    L.say(went.length===0&&band2.length===0,'TC-PZ22f wherever the win went, the line says that or names what their reply does ('+went.length+' say neither, '+band2.length+' give only the reply and the standing)',went.concat(band2).slice(0,6).map(x=>x.p.id+' '+x.say));}
-  {const none=rows.filter(x=>!x.t),far=none.filter(x=>!(Math.abs(x.b-x.v)<0.5||(x.v>=99&&1-x.w.mate<=x.p.sol.length)));
-   L.say(far.length===0&&(PART||none.length<rows.length*0.05),'TC-PZ22g every wrong move gets a reason on the first try, but where the engine sees under half a pawn between it and the answer: '+none.length+' of '+rows.length+' get none',far.slice(0,6).map(x=>x.p.id+' '+x.san+' from '+x.b+' to '+x.v));
+  /* x.b the answer's score and x.v the wrong move's, both from his side: a move the engine's look likes as well as the answer, or better (g820 Nxa2, 0.20 beside -0.39), has nothing wrong to name */
+  {const none=rows.filter(x=>!x.t),far=none.filter(x=>!(x.b-x.v<0.5||(x.v>=99&&1-x.w.mate<=x.p.sol.length)));
+   L.say(far.length===0&&(PART||none.length<rows.length*0.05),'TC-PZ22g every wrong move gets a reason on the first try, but where the engine sees it less than half a pawn behind the answer: '+none.length+' of '+rows.length+' get none',far.slice(0,6).map(x=>x.p.id+' '+x.san+' from '+x.b+' to '+x.v));
    L.note('no reason on the first try: '+none.map(x=>x.p.id+' '+x.san+' ('+x.b+' to '+x.v+')').join(', '));}
   claim('TC-PZ22h','what the second try says, and the first where nothing else is found, stands on the board',n('misses','no-check'),'misses','no-check');
   claim('TC-PZ22i','every line is read by the judge',rows.length,'unread');

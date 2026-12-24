@@ -37,6 +37,7 @@
 // the board and holds its words. Buttons are found by their names, never by a hook this job added.
 // CT_G591_GEOS, CT_G591_SCREENS narrow a run (a part, never the suite); CT_G591_KEEP=<folder> keeps a picture and the readings of every screen, and CT_G591_FROM=<folder> runs the checks
 // alone over readings kept that way, in node with no browser (a try of the gate's own arithmetic, never the suite).
+// CONTROL-RECORD: a74cdf5c 2026-12-24 total=3 red=1 scope=env:CT_G591_REST=1,CT_G591_SCREENS=none how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23--rest.json, break the-rows-points-are-not-counted: what the rows hold over 44 is no part of the room to share, so the board's place and the rows take the same points in turn again and the page never comes to rest (the app's own stop ends it at 24 steps) - red: TC-LY37m; the code as it stands 3 of 3 in the same scope
 const fs=require('fs'),path=require('path');
 const REST=require('../drive/settle');
 const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),SC=require('../drive/showcase');

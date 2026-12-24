@@ -62,7 +62,7 @@ What the app does with them, beyond what the job says, so that nobody has to loo
 | where he stands after move 10 and after move 20 | the same answer's `.a` and `.b` (the middle game, hundredths of a pawn, his side) | the same |
 | h3 missed, how often, in how many games, and with the bishop on g4 | the same answer's `.miss`: `{san, times, loss, games, on, ons}` | a miss counts from 0.7 of a pawn up, and the move whose misses cost him most leads |
 | as Black against 3.Bb5, where White takes on c6 and then on e5 | `spotFind`, its group `b\|takes\|Ruy López (Spanish)\|c6,e5` | two captures in that order among White's first eight moves; no single position and no single early move holds them all, so `gamesAsk` has no question for it |
-| 1.d4 e5 2.dxe5 | `gamesAsk(rows, q)`, two answers added | `q = {side:'b', op:'Englund Gambit', reply:'dxe5'}` and the same with `op:'Englund Gambit: Rosen Trap'` (the lesson of the trap names those games) |
+| 1.d4 e5 2.dxe5 | `gamesAsk(rows, q)` | `q = {side:'b', op:'Englund Gambit', reply:'dxe5'}` (the games of the Rosen Trap are Englund Gambits, since DR17) |
 | where he stands there after move 10 | `spotSlip(...).a` of the group `b\|reply\|Englund Gambit\|dxe5` | as above |
 
 His own numbers are not written here: they are his. The orchestrator ran the lines over his full set on 24 Dec 2026 and keeps the
@@ -95,12 +95,12 @@ const say=(a)=>a.n+" games, "+a.w+" won, "+a.d+" drawn, "+a.l+" lost",group=(id)
 console.log("rows",rows.length);
 console.log("1 Colle, early g6     ",say(E.gamesAsk(rows,{side:"w",has:["Pd4","Pe3","Nf3"],reply:"g6"})));
 console.log("2 3.Bb5, c6 then e5   ",group("b|takes|Ruy L\u00f3pez (Spanish)|c6,e5"));
-console.log("3 1.d4 e5 2.dxe5      ",say(E.gamesAsk(rows,{side:"b",op:"Englund Gambit",reply:"dxe5"})),"+",say(E.gamesAsk(rows,{side:"b",op:"Englund Gambit: Rosen Trap",reply:"dxe5"})));
+console.log("3 1.d4 e5 2.dxe5      ",say(E.gamesAsk(rows,{side:"b",op:"Englund Gambit",reply:"dxe5"})));
 ' <his games>.pgn <his name>
 ```
 
-Over the 40 games of the repository it prints `rows 40`, `0 games`, `fewer than six`, and `2 games, 2 won, 0 drawn, 0 lost + 1 games,
-0 won, 0 drawn, 1 lost`; the tool prints the same.
+Over the 40 games of the repository it prints `rows 40`, `0 games`, `fewer than six`, and `3 games, 2 won, 0 drawn, 1 lost`; the tool prints
+the same.
 
 ## What the rule is
 

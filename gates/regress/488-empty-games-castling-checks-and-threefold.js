@@ -20,13 +20,14 @@
 //  TC-PL14-03  AS BLACK ON A CLOCK, his first move never comes: called off when his time runs out, and the card and the line above the board say why.
 //  TC-PL14-04  PASS AND PLAY: Leave game before the first move, nobody named; after one move it is Resign and the other side wins.
 //  TC-PL14-05  A POSITION HE SET UP: Leave game asks for a second tap, because the position is lost with it.
-//  TC-PL14-06  THE MOVES: in 38 positions (the audit's game move by move, and castles, captures in passing, promotions and pins) the app writes every legal move
-//              exactly as python chess does; and on the board 6.O-O-O+ is in the moves row and in the copied game, under "Check!".
+//  TC-PL14-06  THE MOVES: in 42 positions (the audit's game move by move, and castles, captures in passing, promotions, pins and mates) the app writes every legal move
+//              exactly as python chess does; a move that mates has its # also right after a two-square pawn step, in the list and in every line (the comparison of the finished
+//              screens, 24 Dec 2026: the line cards wrote Qh4+ beside Qh4# in the move list); and on the board 6.O-O-O+ is in the moves row and in the copied game, under "Check!".
 //  TC-PL14-07  THE RULE OF THREE: five lines are called on the ply python chess calls them on; on the board the audit's line is a draw after 5...Ng8 and not before, and
 //              a position in which the capture in passing could really be made is not the same position (a rule that only drops the square would call it early).
 //
 // WHERE python chess's ANSWERS COME FROM: gates/fixtures/488-moves-by-python-chess.json, written once by python chess 2.0.0 (board.san for every legal move;
-// board.is_repetition(3) after every ply). The gate needs no python. The audit did not list its 29 positions; its own game is among these.
+// board.is_repetition(3) after every ply); its last four positions by the same version on 24 Dec 2026. The gate needs no python. The audit did not list its 29 positions; its own game is among these.
 // The opposite mistake, a rule that drops every such square, was tried by hand (23 Dec 2026): the fourth line reads ply 12 where python chess says 13.
 // LIMITS: online games are not driven (an online game that ends before a move is the service's to settle). The strength is read off the bar and ct_elo.
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=82 red=21 scope=trial:595d41c38c49 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/called-off-games-castling-checks-and-threefold-2026-12-23.json, break an-empty-game-counts-as-a-loss: the tree before: leaving a game nobody has moved in is a resignation, and Pip loses 50 - red: TC-PL14-01, TC-PL14-02, TC-PL14-04, TC-PL14-05; the real code (bundle 32613734c569) 82 of 82 in the same run
@@ -157,6 +158,10 @@ function rules(){
     const a=got.filter(x=>!want.includes(x)),z=want.filter(x=>!got.includes(x));if(a.length||z.length||got.length!==want.length)bad.push({in:p.name,app:a,python:z});}
   L.say(F.positions.length>=29&&n>700&&marked>=9,'TC-PL14-06 (node, chess.jsx '+E.SOURCE_MD5+') DENOMINATOR '+F.positions.length+' positions, '+n+' legal moves as '+F.by.split(' (')[0]+' writes them, '+marked+' of them a castle with check or mate',{positions:F.positions.length,n,marked});
   L.say(n>0&&bad.length===0,'TC-PL14-06 the app writes every one of them the same way, castles with their + or # too',{differ:bad.length,first:bad.slice(0,4)});
+  /* batch 18 (B12): the four positions whose mark turns on the square behind a pawn that has just gone two: 3...Qh4# and 3.Qh5#, which read as a check on every line because the square of the move before
+     was still open, and 1.g4+, which read as mate because its own square was not. As toSAN writes the move and as the game's own list has it. */
+  const two=F.positions.filter(p=>/^(?:after 1\.f3 e5|after 1\.e4 f6|2\.g4 checks|the same with no pawn)/.test(p.name)).map(p=>{const g=E.fromFEN(p.fen),w=p.sans.split(' ').find(s=>/^(?:Qh4#|Qh5#|g4[+#])$/.test(s)),m=w&&E.findMoveBySAN(g,w);return {w,line:m?E.toSAN(g,m,E.applyMove(g.board,m)):null,list:m?E.makeMove(g,m).history.slice(-1)[0].san:null};});
+  L.say(two.length===4&&two.map(x=>x.w).join(' ')==='Qh4# Qh5# g4+ g4#'&&two.every(x=>x.line===x.w&&x.list===x.w),'TC-PL14-06 a move that mates has its # and a check its +, on a line and in the move list, right after a two-square pawn step too: '+two.map(x=>x.line+(x.list===x.line?'':' (list '+x.list+')')).join(', '),two);
   // the key drawBy counts by: whatever it names, run from the same file
   const by=/const keys=\[\.\.\.playHist,game\]\.map\((\w+)\);/.exec(src),rk=/^function repKey\(game\)\{.*\}$/m.exec(src);
   const key=by&&(by[1]==='toFEN'?E.toFEN:rk&&by[1]==='repKey'?Function('toFEN','getLegal',rk[0]+'\nreturn repKey;')(E.toFEN,E.getLegal):null);

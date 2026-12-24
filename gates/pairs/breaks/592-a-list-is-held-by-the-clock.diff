@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 74d4c718..e757d3f5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8666,7 +8666,7 @@ function PadGrow({vw,vh,safeT,safeB}){
+       for(let i=0;i<4&&z>1.02;i++){put(e,z,cap(z));const t=tall()*z;if(r.over||list||t<=r.room+0.5)break;z=Math.floor(z*Math.min(0.99,r.room/t)*1000)/1000;off(e);}   /* a line that wraps at the new size makes it a line taller: once more, a little smaller */
+       if(!(z>1.02))off(e);keep(e,z>1.02?z:1);};
+     const boxes=()=>{const a=[...root.querySelectorAll('[data-pg]')];for(const v of root.querySelectorAll('[style*="inset: 0px"]')){if(v.style.position!=='fixed')continue;for(const c of v.children){const w=c.style.maxWidth;if(/^\d+(\.\d+)?px$/.test(w)&&parseFloat(w)>=300&&parseFloat(w)<=480)a.push(c);}}return a;};
+-    const ro=new ResizeObserver((L)=>{for(const x of L)S.due.add(x.target);if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;const D=[...S.due];S.due.clear();for(const e of D){const o=S.seen.get(e);if(!o||!e.isConnected||Math.abs(e.offsetHeight-o.h)<=1)continue;fit(e,(flowOf(e)&&S.hand>o.t&&o.z>1)?o.z:0);}});});
++    const ro=new ResizeObserver((L)=>{for(const x of L)S.due.add(x.target);if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;const D=[...S.due];S.due.clear();for(const e of D){const o=S.seen.get(e);if(!o||!e.isConnected||Math.abs(e.offsetHeight-o.h)<=1)continue;fit(e,(flowOf(e)&&performance.now()-o.t>600)?o.z:0);}});});
+     const run=()=>{const B=boxes();for(const [e,o] of [...S.seen])if(!e.isConnected||!B.includes(e)||o.k!==(e.getAttribute('data-pgk')||'')){off(e);S.seen.delete(e);ro.unobserve(e);}   /* the page a list stood on goes back to its own size (Discover, after Back), and the next list on it (data-pgk) is fitted anew */
+       for(const e of B)if(!S.seen.has(e)&&e.offsetWidth>0){fit(e,0);if(S.seen.has(e))ro.observe(e);}};
+     sweep.current=run;run();

@@ -38,9 +38,16 @@
 // review-why-open is read upright only (the driver's key-moment step is not on the sideways screen); the gate says so in a note, never a PASS.
 // CONTROL-RECORD: 6d385bc8 2026-12-23 total=302 red=26 scope=trial:e057337da9a5 how=batch 18 B6 LY27, THE TREE BEFORE (c33dda82's chess.jsx 28864400805c), four runs of the whole gate, one size each (CT_G422_GEOS=kunal761 98 pass 8 red; se 85 pass 10 red; w761h375 85 pass 8 red; w820h1180 8 pass 0 red): TC-LY27c red on Tactics and Strategy at the three phone sizes (letters 9 where the rule reads 12, 10 and 12) and on the Review's numbered arrows at 375x761 and 320x568 (10.31 want 12; 8.8 want 10); TC-LY27b red on the picked bot's blurb and the setup reset warning (11.5) at the three sizes, on the Review reason's 'more' and the engine line's '?' (11.05, 11) upright, on the Tactics and Strategy name at 320x568 (11), and sideways on the lesson count's arrow (11) and the summary table's grade glyphs (10.5); TC-LY27e red at the three sizes (Tactics and Strategy not among the boards on the rule). 820x1180 stays GREEN on the tree before: Home's tagline is 14 on every real window, so TC-LY27i checks that the row is found and whole, and cannot see this change. The fix (trial b3a2cf1406e8, same gate file): 106/0, 95/0, 93/0 and 8/0
 // CT_G422_GEOS=kunal761,se and CT_G422_STATES=<id,...> run a subset (a subset is never the whole gate).
+// THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3', so Review and a game against the computer are drawn with the pooled Stockfish path behind them. The words the app shows where no engine starts are not drawn, so their size is not read here. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const MODS={home:require('../drive/home'),lesson:require('../drive/lesson'),play:require('../drive/play'),puzzles:require('../drive/puzzles'),review:require('../drive/review'),menu:require('../drive/menu')};
 const st=(m,s)=>(b)=>MODS[m].states[s](b);
+// ── TWO SCREENS AT A TIME [batch 18 QA51, #557] ── this gate read 650 s when it last ran, the slowest of the suite's next twenty: one browser a screen and size, one after
+// another, nearly all of it fixed settles with the machine idle, and the Opera Game analysed again for every Review screen. Each screen goes on gates/drive/stage.js now, two
+// wide, in the order they always ran in, through the same steps and settles, and the game is analysed once and shared (drive/review.js shareAnalysis: nothing here is about the
+// analysis). The lines that read a size's screens together (TC-LY27e, TC-LY27i) wait for all of that size's and name them in their old order. No L.say line and no wait is
+// changed. CT_STAGE_SERIAL=1 drives one screen at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});MODS.review.shareAnalysis();
 /* the main screens, each a fresh launch; `board` names a kind of board the screen draws (TC-LY27e) */
 const SCREENS=[
   {id:'home',fn:st('home','home')},
@@ -110,15 +117,17 @@ L.run(async()=>{
   if(process.env.CT_G422_GEOS||ONLY.length)L.note('!! CT_G422_GEOS / CT_G422_STATES set - a SUBSET, NOT the whole gate');
   const TAG={kunal761:'375x761',se:'320x568',w761h375:'761x375',w820h1180:'820x1180'};
   const HOME_ONLY={w820h1180:1};   /* the smallest named geometry whose Home draws the tagline (the full-size 660 column; at 720x900 and 1280x800 Home is the compact column without it, measured on trial b3a2cf1406e8): Home only, for TC-LY27d and TC-LY27i */
-  for(const geo of GEOS){const kinds=new Set();const rowsSeen={};
+  await L.serve();const together=[];   // two first launches at once would each start the bundle's server
+  for(const geo of GEOS){const kinds=new Set();const rowsSeen={};const mine=[];
     for(const S of SCREENS){if(ONLY.length&&!ONLY.includes(S.id))continue;if(HOME_ONLY[geo]&&S.id!=='home')continue;const tag=(TAG[geo]||geo)+' '+S.id;
       if(S.upright&&L.GEOS[geo]&&L.GEOS[geo].w>L.GEOS[geo].h){L.note(tag+' NOT RUN sideways: the driver reaches this state upright only');continue;}
+      mine.push(ST.play(tag,async()=>{
       const b=await L.launch(L.geoOpts({geo,name:'g422-'+geo+'-'+S.id,store:{ct_pool:'3'}}));let ok=true;
       try{await b.open();await S.fn(b);await b.settle(900);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
       let m=null;try{m=await b.page.evaluate(READ);}catch(e){L.note(tag+' read failed: '+String(e).slice(0,160));}
       const o=m&&m.out;
       L.say(ok&&!!o&&o.seen>=5&&(!S.board||o.letters.length>=8),'TC-LY27a '+tag+' PRECONDITION the screen was reached and read ('+(o&&o.seen)+' text items, '+(o&&o.pseudo)+' drawn by CSS content, '+(o&&o.letters.length)+' board letters; boards '+(o&&o.boards.join('/'))+')',o&&{seen:o.seen,letters:o.letters.length,boards:o.boards});
-      if(!o){await b.close();continue;}
+      if(!o){await b.close();return;}
       L.say(o.small.length===0,'TC-LY27b '+tag+' no text under 12 outside the board letters: '+(o.small.length?o.small.length+' - '+o.small.slice(0,8).map(x=>'"'+x.txt+'" '+x.f+'px'+(x.ct?' ['+x.ct+']':'')).join(', '):'none'),o.small.slice(0,20));
       if(o.letters.length){const bad=o.letters.filter(x=>Math.abs(x.f-x.want)>0.05);const sqs=[...new Set(o.letters.map(x=>x.sq+'->'+x.want))];
         L.say(bad.length===0,'TC-LY27c '+tag+' every board letter and number is max(9, round(square x 0.26)) of its board ('+o.letters.length+' read; square->rule '+sqs.join(', ')+'): '+(bad.length?bad.length+' off - '+bad.slice(0,6).map(x=>x.txt+' '+x.f+'px want '+x.want+(x.ct?' ['+x.ct+']':'')).join(', '):'none off'),bad.slice(0,12));
@@ -128,12 +137,16 @@ L.run(async()=>{
       if(S.board&&m.board)L.note(tag+' BOARD '+m.board.w+' wide at '+m.board.l+','+m.board.t);
       if(geo==='kunal761'&&['play','review','puzzle'].includes(S.board))L.say(!!m.board&&Math.abs(m.board.w-375)<=0.6,'TC-LY27g '+tag+' the board is the screen\'s width as on the tree before ('+(m.board&&m.board.w)+' of 375)',m.board);
       L.say(b.errs.length===0,'TC-LY27h '+tag+' zero app errors',b.errs.slice(0,3));
-      await b.close();}
+      await b.close();}));}
+    /* this size's own lines, read when every screen of it has ended; the kinds of board in the order of SCREENS, as they stood when one screen followed the other. (A loop of one round: the lines in it are as they were, `continue` and all.) */
+    together.push(Promise.all(mine).then(()=>{const inOrder=SCREENS.map(S=>S.board).filter((k,i,a)=>kinds.has(k)&&a.indexOf(k)===i);kinds.clear();inOrder.forEach(k=>kinds.add(k));for(const one of [geo]){
     if(HOME_ONLY[geo]){if(!ONLY.length||ONLY.includes('home'))L.say((rowsSeen['home tagline']||0)>=1,'TC-LY27i '+(TAG[geo]||geo)+' DENOMINATOR the home tagline was found on Home and checked ('+(rowsSeen['home tagline']||0)+' found)',rowsSeen);continue;}
     if(!ONLY.length){
       L.say(kinds.size>=4&&kinds.has('tactics')&&kinds.has('strategy'),'TC-LY27e '+(TAG[geo]||geo)+' DENOMINATOR board letters on the rule were read on '+kinds.size+' kinds of board ('+[...kinds].join(', ')+'), Tactics and Strategy among them',[...kinds]);
       L.note((TAG[geo]||geo)+' raised rows found: '+(Object.keys(rowsSeen).length?Object.entries(rowsSeen).map(([k,v])=>k+' x'+v).join(', '):'none'));}
+    }}));
   }
+  await Promise.all(together);await ST.all();
   /* TC-LY27f: the two boards no player can reach headless, by their source */
   const src=fs.readFileSync(path.join(L.ROOT,'chess.jsx'),'utf8');
   const fnSrc=(name)=>{const a=src.indexOf('function '+name+'(');if(a<0)return '';const z=src.indexOf('\nfunction ',a+10);return src.slice(a,z<0?a+20000:z);};
