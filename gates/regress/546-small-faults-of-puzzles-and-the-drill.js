@@ -9,7 +9,8 @@
 //      board still took a move, saved it as answered and said nothing;
 //  (5) once he had played on from a brilliant move and jumped to another card by the count, the next brilliant move he found had no "!!" on it;
 //  (6) Online puzzles had no title, only "Lichess, 0 solved" between Back and the menu;
-//  (7) the drill's evaluation bar counted from his side, not White's;
+//  (7) the drill's evaluation bar counted from his side, not White's [since the merge of 24 Dec 2026 the bar is RV47's, B1's, and gate 414 holds its rule: PZ20's own change to those
+//      lines is gone, and TC-PZ20o and p read RV47's bar - by a name that starts "Evaluation" and by the width of its light part, whichever end that part stands on];
 //  (8) the row of kinds said "8 more: none yet" of kinds whose cards wait for their day.
 // (The record's first fault, a puzzle finished with the answer shown that could not be solved for real the same day, is gate 500's.)
 // THE ENGINE BRANCH, STATED: ct_pool '3'. Only block 'bar' needs an engine's number (a queen against a bare king); the other blocks ask for none, and block 'line' uses a stored line.
