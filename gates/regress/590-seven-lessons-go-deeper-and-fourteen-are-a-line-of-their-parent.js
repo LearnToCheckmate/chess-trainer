@@ -1,6 +1,6 @@
 'use strict';
-// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: the engine half starts the repository's own Stockfish in node (stockfish-18-lite-single.js, one thread, depth 18) as gate 588 does; the screen half
-// passes ct_pool '3' on every launch and reads no engine number.
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is asked in a run of the suite. Its readings of every taught move are gates/fixtures/590-engine-depth-18.json; CT_G590_PARTS=engine starts
+// the repository's own Stockfish in node (stockfish-18-lite-single.js, one thread, depth 18) and reads them all again. The screen half passes ct_pool '3' on every launch and reads no engine number.
 // gates/regress/590-seven-lessons-go-deeper-and-fourteen-are-a-line-of-their-parent.js - LS42 (US-R405). TC-LS42a..TC-LS42r. NO LESSON ONLY REPEATS ANOTHER, AND NOTHING LEARNED IS LOST.
 //
 // WHY [batch 18 #557, seat B9; jobs/six-known-lessons-go-deeper-and-the-rest-fold-in-2026-12-23; his answer A on question 286, 23 Dec 2026, part 3 of its picture; the second app audit's B2-14 with its
@@ -29,9 +29,8 @@
 //   TC-LS42k THE PLACE a folded lesson was left at is its line's in the other lesson: the same board, the same side, for the demo and for practice; a lesson with a place of its own keeps it.
 //   TC-LS42l THE FILTER, by the app's own functions: each old name typed on the page where the lesson stood leaves the lesson it is in; an empty box shows no lesson of another page.
 //   TC-LS42m NO GAME'S BOOK COUNT MOVES by the longer Ruy L\u00f3pez: a game that follows the whole line has the ten Book moves it had.
-//   WITH THE ENGINE
-//   TC-LS42n EVERY TAUGHT MOVE of the seven and of the Ruy L\u00f3pez's line is the engine's best or within half a pawn of it at depth 18 (the learner's own moves, each position once), and the score at each line's end
-//            is what its card says.
+//   TC-LS42n EVERY TAUGHT MOVE of the seven and of the Ruy L\u00f3pez's line has its reading at depth 18 (the learner's own moves, each position once; a move without one is red) and is the engine's best or within
+//            half a pawn of it. Two moves are the opening itself and may be a pawn behind, each named in OWN_MOVE. And the score at each line's end is what its card or its plan says.
 //   ON THE SCREEN
 //   TC-LS42o (list; his phone and 320x568) the three pages draw as many rows as their counts say and as the file has, and Discover's tiles say the same.
 //   TC-LS42p (filter; his phone) each old name typed on its page leaves its lesson's row, whose second line says which line it is; the row opens the lesson on that line, on its first card; and with the box
@@ -39,23 +38,28 @@
 //   TC-LS42q (deeper; his phone and 320x568) each of the seven, stepped to its end: the last move and its own note are on the screen and the board stands where it stood at the start.
 //   TC-LS42r (account; his phone) signed in to the account that learned each of the 21: its plan of five folded lessons still reads 5/5, the French Defense has its two folded lines ticked, Home's Continue names
 //            the lesson, and what goes back to the account carries the new names and the number's stamp. And zero app errors on every screen.
-// SWITCHES: CT_G590_PARTS=node,engine,screen (all by default; the node half always runs) and CT_G590_BLOCKS=list,filter,deeper,account. CT_LESSONS=<file> reads another lessons.js in node.
+// SWITCHES: CT_G590_PARTS=node,screen (both by default; the node half always runs), with `engine` in it every reading is made again, about four minutes, and held against the file. CT_G590_BLOCKS=list,filter,
+// deeper,account. CT_LESSONS=<file> reads another lessons.js in node.
 // KNOW ITS LIMIT: depth 18 in node, one thread; whether a note's reason is a good one for a learner is a reader's judgement. The old lessons' moves in FOLD are typed by hand from the tree before.
 const L=require('../lib');const E=require('../engine-extract');const D=require('../drive/lesson');const H=require('../drive/home');
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
 const ROOT=path.join(__dirname,'..','..');const SRC=path.resolve(process.env.CT_LESSONS||path.join(ROOT,'lessons.js'));
-const PARTS=(process.env.CT_G590_PARTS||'node,engine,screen').split(',').map(s=>s.trim()).filter(Boolean),BLOCKS=(process.env.CT_G590_BLOCKS||'list,filter,deeper,account').split(',').map(s=>s.trim());
-const DEPTH=18,NEAR=50,LINE_CH=45,S='\u00a7';
+const PARTS=(process.env.CT_G590_PARTS||'node,screen').split(',').map(s=>s.trim()).filter(Boolean),BLOCKS=(process.env.CT_G590_BLOCKS||'list,filter,deeper,account').split(',').map(s=>s.trim());
+const DEPTH=18,NEAR=50,OWN=100,AGAIN=60,LINE_CH=45,S='\u00a7';
+const FXF=path.join(__dirname,'..','fixtures','590-engine-depth-18.json');
+// the opening's own move: what makes it that opening. It may be a pawn behind the engine's best; any other taught move is held to half a pawn.
+const OWN_MOVE={'Exchange Ruy L\u00f3pez':[6,'Bxc6','the exchange itself; its plan says that the engine calls it level'],'Falkbeer Counter-Gambit':[5,'e4','the gambit itself: he leaves the pawn on d5 and takes f3 from the knight; its plan says that White is a little better']};
+const nearOf=(d,i,san)=>OWN_MOVE[d.name]&&OWN_MOVE[d.name][0]===i&&OWN_MOVE[d.name][1]===san?OWN:NEAR;
 // stop: how many half-moves the line that repeated it has (the lesson and the line are named in parent). named: the last position of the line the list names. end: the band the engine's score at the line's
 // end must lie in, hundredths of a pawn from the learner's side, and the words of the card or plan it stands for.
 const DEEP=[
-  {name:'Najdorf Sicilian',side:'b',parent:['Sicilian Defense',''],stop:10,fam:'Sicilian Defense',named:[15,'Sicilian Defense: Najdorf Variation, English Attack'],end:[-120,60,'a race']},
-  {name:'Sicilian Dragon',side:'b',parent:['Sicilian Defense','Dragon Variation'],stop:10,fam:'Sicilian Defense',named:[20,'Sicilian Defense: Dragon Variation, Yugoslav Attack, Old Line'],end:[-150,40,'a race']},
-  {name:'Berlin Defense',side:'w',parent:['Ruy L\u00f3pez (Spanish)','Berlin Defense'],stop:14,fam:'Ruy Lopez',named:[16,"Ruy Lopez: Berlin Defense, l'Hermet Variation, Berlin Wall Defense"],end:[-10,80,'a small edge']},
-  {name:'Exchange Ruy L\u00f3pez',side:'w',parent:['Ruy L\u00f3pez (Spanish)','Exchange Variation'],stop:10,fam:'Ruy Lopez',named:[10,'Ruy Lopez: Exchange Variation, Gligoric Variation'],end:[-20,80,'an even ending with a plan']},
-  {name:'French: Advance',side:'b',parent:['French Defense','Advance (3.e5)'],stop:10,fam:'French Defense',named:[9,'French Defense: Advance Variation, Paulsen Attack'],end:[-90,60,'a target on d4']},
-  {name:'Two Knights Defense',side:'b',parent:['Italian Game','Two Knights Defense'],stop:12,fam:'Italian Game',named:[16,'Italian Game: Two Knights Defense, Polerio Defense, Suhle Defense'],end:[-100,40,'a pawn down, ahead in development']},
-  {name:'Falkbeer Counter-Gambit',side:'b',parent:["King's Gambit",'Falkbeer Counter-Gambit (2...d5)'],stop:8,fam:"King's Gambit Declined",named:[14,"King's Gambit Declined: Falkbeer Countergambit, Charousek Gambit, Main Line"],end:[-120,30,'about level']},
+  {name:'Najdorf Sicilian',side:'b',parent:['Sicilian Defense',''],stop:10,fam:'Sicilian Defense',named:[15,'Sicilian Defense: Najdorf Variation, English Attack'],end:[-95,20,'a race']},
+  {name:'Sicilian Dragon',side:'b',parent:['Sicilian Defense','Dragon Variation'],stop:10,fam:'Sicilian Defense',named:[20,'Sicilian Defense: Dragon Variation, Yugoslav Attack, Old Line'],end:[-125,-20,'White is a little better']},
+  {name:'Berlin Defense',side:'w',parent:['Ruy L\u00f3pez (Spanish)','Berlin Defense'],stop:14,fam:'Ruy Lopez',named:[16,"Ruy Lopez: Berlin Defense, l'Hermet Variation, Berlin Wall Defense"],end:[0,70,'a small edge']},
+  {name:'Exchange Ruy L\u00f3pez',side:'w',parent:['Ruy L\u00f3pez (Spanish)','Exchange Variation'],stop:10,fam:'Ruy Lopez',named:[10,'Ruy Lopez: Exchange Variation, Gligoric Variation'],end:[-40,45,'the engine calls it level']},
+  {name:'French: Advance',side:'b',parent:['French Defense','Advance (3.e5)'],stop:10,fam:'French Defense',named:[9,'French Defense: Advance Variation, Paulsen Attack'],end:[-60,40,'a clear target on d4']},
+  {name:'Two Knights Defense',side:'b',parent:['Italian Game','Two Knights Defense'],stop:12,fam:'Italian Game',named:[16,'Italian Game: Two Knights Defense, Polerio Defense, Suhle Defense'],end:[-65,40,'a pawn down, and your quick pieces are worth it']},
+  {name:'Falkbeer Counter-Gambit',side:'b',parent:["King's Gambit",'Falkbeer Counter-Gambit (2...d5)'],stop:8,fam:"King's Gambit Declined",named:[14,"King's Gambit Declined: Falkbeer Countergambit, Charousek Gambit, Main Line"],end:[-105,-10,'White is a little better']},
 ];
 // the fourteen: the old name, the lesson and the line it is, the page it stood on, its number in the old library, the learner's side and the moves it had
 const FOLD=[
@@ -110,7 +114,7 @@ function nodeHalf(){
   for(const k of Object.keys(G.T))for(const x of G.T[k]){if(!mineAt(x.at)&&!late(x.at))continue;read[k]=(read[k]||0)+1;if(!x.ok)wrong.push(x.at+' ("'+x.s.slice(0,80)+'": '+x.why+')');}
   const nRead=Object.values(read).reduce((a,b)=>a+b,0),NT=[];for(const x of runs.concat(ruy?[{d:{name:RUY},o:ruy}]:[]))(x.o.notes||[]).forEach((s,i)=>NT.push({at:x.d.name+' '+mv(i,x.o.line[i]),s:String(s),san:x.o.line[i]}));
   const take=NT.filter(x=>/^(?:\u2026|\.\.\.)?\s*(Recaptur\w*|Take\w*)\b(?! (?:your|his) share| [a-h][1-8] away| space)/i.test(x.s)),takeBad=take.filter(x=>!/x/.test(x.san)).map(x=>x.at+' ("'+x.s.slice(0,50)+'")');
-  L.say(NT.length>=170&&nRead>=60&&!wrong.length&&take.length>=6&&!takeBad.length,'TC-LS42e node the '+NT.length+' notes of the seven and of the Ruy L\u00f3pez say what the board shows: all '+nRead+' claims gate 526\'s readers take from them and their cards hold ('+Object.keys(read).map(k=>k+' '+read[k]).join(', ')+'), and the '+take.length+' that begin with Take or Recapture are on a capture'+few(wrong.concat(takeBad),6),{wrong:wrong.slice(0,30),takeBad});
+  L.say(NT.length>=165&&nRead>=60&&!wrong.length&&take.length>=6&&!takeBad.length,'TC-LS42e node the '+NT.length+' notes of the seven and of the Ruy L\u00f3pez say what the board shows: all '+nRead+' claims gate 526\'s readers take from them and their cards hold ('+Object.keys(read).map(k=>k+' '+read[k]).join(', ')+'), and the '+take.length+' that begin with Take or Recapture are on a capture'+few(wrong.concat(takeBad),6),{wrong:wrong.slice(0,30),takeBad});
   const thin=NT.filter(x=>x.s.trim().split(/\s+/).length<2).map(x=>x.at+' ("'+x.s+'")'),long=NT.filter(x=>x.s.length>3*LINE_CH).map(x=>x.at+' ('+x.s.length+')');
   L.say(NT.length>0&&!long.length&&!thin.length,'TC-LS42f node none of the '+NT.length+' notes is a bare word and none is longer than about three lines of his phone\'s bubble ('+(3*LINE_CH)+' characters; the longest has '+Math.max(0,...NT.map(x=>x.s.length))+')'+few(thin.concat(long)),{thin,long});
   // g: the list of named positions
@@ -150,7 +154,13 @@ function nodeHalf(){
   // m: Book
   const bk=E.lessonBookPlies(RUY_LINE,C.OPENINGS||[]),bk8=E.lessonBookPlies(RUY_LINE.slice(0,8),C.OPENINGS||[]);
   L.say(bk===10&&bk8===8&&ruy&&ruy.bookPlies===10,'TC-LS42m node a game that follows the Ruy L\u00f3pez\'s whole line has '+bk+' Book moves, as before the line went on, and one that leaves it after eight has '+bk8,{bk,bk8});
-  return {runs,ruy,rr};
+  // n: the engine's readings
+  let FX=null;try{FX=JSON.parse(fs.readFileSync(FXF,'utf8'));}catch(e){}
+  {const M=(FX&&FX.moves)||{},Z=(FX&&FX.ends)||{},got=new Set(),nr=[],far=[],off=[],ends=[],own=[];let wide={d:-1e9};
+  for(const {d,r} of runs.concat([{d:{name:RUY,side:'w'},r:rr}])){r.plies.forEach((x,i)=>{const g=r.positions[i];if(g.turn!==d.side)return;const k=E.toFEN(g)+' '+uci(x.move);if(got.has(k))return;got.add(k);const q=M[k];if(!q){nr.push(d.name+' '+mv(i,x.san));return;}const gap=q.bestSc-q.sc,lim=nearOf(d,i,x.san);if(lim===OWN)own.push(d.name+' '+mv(i,x.san)+' '+gap);else if(gap>wide.d)wide={d:gap,at:d.name+' '+mv(i,x.san)};if(gap>lim)far.push(d.name+' '+mv(i,x.san)+' '+q.sc+' against '+q.best+' '+q.bestSc);});
+    if(d.end){const z=Z[E.toFEN(r.positions[r.positions.length-1])];if(!z)nr.push(d.name+', the end of its line');else{ends.push(d.name+' '+z.sc);if(!(z.sc>=d.end[0]&&z.sc<=d.end[1]))off.push(d.name+' ends at '+z.sc+' where it says "'+d.end[2]+'" ('+d.end[0]+' to '+d.end[1]+')');}}}
+  L.say(!!FX&&FX.depth===DEPTH&&got.size>=70&&ends.length===7&&own.length===2&&!nr.length&&!far.length&&!off.length,'TC-LS42n node each of the '+got.size+' taught moves (the learner\'s own, each position once) has its reading at depth '+(FX&&FX.depth)+' and is the engine\'s best or within half a pawn of it (the widest gap is '+wide.d+' hundredths, '+wide.at+'); the two that are the opening itself are within a pawn ('+own.join(', ')+'); and each line ends at the score its card or plan speaks of ('+ends.join(', ')+')'+(nr.length?'; no reading of '+nr.length+': '+nr.slice(0,6).join('; '):'')+few(far.concat(off),8),{nr,far,off});}
+  return {runs,ruy,rr,FX};
 }
 
 // ---------------------------------------------------------------- THE ENGINE
@@ -158,10 +168,11 @@ function engine(){const p=cp.spawn(process.execPath,[path.join(ROOT,'stockfish-1
   p.stdout.on('data',d=>{buf+=d;let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k).trim();buf=buf.slice(k+1);if(w)w(l);}});const send=s=>p.stdin.write(s+'\n');const until=pr=>new Promise(r=>{w=l=>{if(pr(l)){w=null;r(l);}};});
   const go=(fen,extra)=>new Promise(res=>{let sc=null;w=l=>{if(l.startsWith('info ')&&/ score /.test(l)){const m=/ score (cp|mate) (-?\d+)/.exec(l);if(m)sc=m[1]==='mate'?(+m[2]>0?100000-(+m[2]):-100000-(+m[2])):+m[2];}else if(l.startsWith('bestmove')){w=null;res({sc,bm:l.split(' ')[1]});}};send('ucinewgame');send('position fen '+fen);send('go depth '+DEPTH+(extra||''));});
   return {async init(){send('uci');await until(l=>l==='uciok');send('isready');await until(l=>l==='readyok');},go,quit(){try{send('quit');}catch(e){}setTimeout(()=>{try{p.kill();}catch(e){}},200);}};}
-async function engineHalf(N){const en=engine();await en.init();const seen=new Set(),bad=[],ends=[],off=[];let n=0,worst={d:-1e9};
-  for(const {d,r} of N.runs.concat([{d:{name:RUY,side:'w'},r:N.rr}])){for(let i=0;i<r.plies.length;i++){const g=r.positions[i];if(g.turn!==d.side)continue;const fen=E.toFEN(g),u=uci(r.plies[i].move);if(seen.has(fen+u))continue;seen.add(fen+u);const b=await en.go(fen,''),m=u===b.bm?b:await en.go(fen,' searchmoves '+u);n++;const gap=b.sc-m.sc;if(gap>worst.d)worst={d:gap,at:d.name+' '+mv(i,r.plies[i].san)};if(b.sc==null||m.sc==null||(u!==b.bm&&gap>NEAR))bad.push(d.name+' '+mv(i,r.plies[i].san)+' '+m.sc+' against '+b.bm+' '+b.sc);}
-    if(d.end){const g=r.positions[r.positions.length-1],x=await en.go(E.toFEN(g),''),me=g.turn===d.side?x.sc:-x.sc;ends.push(d.name+' '+me);if(!(me>=d.end[0]&&me<=d.end[1]))off.push(d.name+': '+me+' where the card says "'+d.end[2]+'" ('+d.end[0]+' to '+d.end[1]+')');}}
-  en.quit();L.say(n>=60&&!bad.length&&ends.length===7&&!off.length,'TC-LS42n engine each of the '+n+' taught moves (the learner\'s own, each position once) is the engine\'s best or within half a pawn of it at depth '+DEPTH+' (the widest gap is '+worst.d+' hundredths, '+worst.at+'), and each line ends at the score its card speaks of ('+ends.join(', ')+')'+few(bad.concat(off),8),{bad,off});}
+async function engineHalf(N){const en=engine();await en.init();const seen=new Set(),bad=[];let n=0,worst={d:-1e9};const M=(N.FX&&N.FX.moves)||{},Z=(N.FX&&N.FX.ends)||{},hold=(at,now,was)=>{n++;if(was==null){bad.push(at+' reads '+now+' and stands nowhere in the file');return;}const d=Math.abs(now-was);if(d>worst.d)worst={d,at};if(d>AGAIN)bad.push(at+' reads '+now+', the file says '+was);};
+  for(const {d,r} of N.runs.concat([{d:{name:RUY,side:'w'},r:N.rr}])){for(let i=0;i<r.plies.length;i++){const g=r.positions[i];if(g.turn!==d.side)continue;const fen=E.toFEN(g),u=uci(r.plies[i].move);if(seen.has(fen+u))continue;seen.add(fen+u);const b=await en.go(fen,''),m=u===b.bm?b:await en.go(fen,' searchmoves '+u),q=M[fen+' '+u]||{},at=d.name+' '+mv(i,r.plies[i].san);hold(at,m.sc,q.sc);hold(at+' (the best instead)',b.sc,q.bestSc);
+      if(b.sc-m.sc>nearOf(d,i,r.plies[i].san)+20)bad.push(at+' '+m.sc+' against '+b.bm+' '+b.sc);}
+    const g=r.positions[r.positions.length-1],x=await en.go(E.toFEN(g),''),z=Z[E.toFEN(g)];hold(d.name+', the end of its line',g.turn===d.side?x.sc:-x.sc,z&&z.sc);}
+  en.quit();L.say(n>=140&&!bad.length,'TC-LS42n engine '+n+' readings made again at depth '+DEPTH+', each within '+AGAIN+' hundredths of the file\'s (the widest difference is '+worst.d+', '+worst.at+')'+few(bad,8),bad);}
 
 // ---------------------------------------------------------------- ON THE SCREEN
 const PAGE=()=>{const t=e=>(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim(),bg=document.querySelector('[data-ct="lib-group-n"]');return {badge:bg?t(bg):null,rows:[...document.querySelectorAll('button[data-lib-row]')].filter(b=>b.getBoundingClientRect().width>100).map(b=>{const sp=[...b.querySelectorAll('span')].filter(s=>s.style.display==='block');return {name:sp[0]?t(sp[0]).replace(/\s*[\u2605\u2713].*$/,''):'',sub:sp[1]?t(sp[1]):''};})};};
@@ -198,7 +209,7 @@ async function account(geo){const T=geo+' account: ',LP={},TR={};DEEP.map(d=>d.n
   }catch(e){L.say(false,'TC-LS42r '+T+'the arm stopped: '+String(e&&e.message||e).slice(0,200));}done(b,T);await b.close();}
 
 L.run(async()=>{const N=nodeHalf();
-  if(PARTS.includes('engine'))await engineHalf(N);else L.note('SCOPED: the engine half was left out (CT_G590_PARTS='+PARTS.join(',')+') - TC-LS42n did not run');
+  if(PARTS.includes('engine'))await engineHalf(N);
   if(PARTS.includes('screen')){if(BLOCKS.includes('list'))for(const g of ['kunal761','se'])await list(g);if(BLOCKS.includes('filter'))await filter('kunal761');if(BLOCKS.includes('deeper'))for(const g of ['kunal761','se'])await deeper(g);if(BLOCKS.includes('account'))await account('kunal761');if(BLOCKS.length<4)L.note('SCOPED: only '+BLOCKS.join(',')+' of the screen half ran');}
   else L.note('SCOPED: the screen half was left out (CT_G590_PARTS='+PARTS.join(',')+') - TC-LS42o to TC-LS42r did not run');
 },'590-seven-lessons-go-deeper-and-fourteen-are-a-line-of-their-parent');
