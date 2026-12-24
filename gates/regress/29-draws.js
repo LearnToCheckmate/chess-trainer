@@ -180,7 +180,7 @@ L.run(async()=>{
     await b.settle(700);
     const s2=await b.page.evaluate(S);
     L.say(/Draw/i.test(s2.card||''),'(B) '+label+': the THIRD occurrence of the same position ends the game as a draw, and the result card says so',s2);
-    L.say(/repetition/i.test(s2.card||''),'(B) '+label+': the card names the RULE rather than only saying "Draw" - a player whose game has just ended needs to know why',s2);
+    L.say(/same position three times/i.test(s2.card||''),'(B) '+label+': the card names the RULE rather than only saying "Draw" - a player whose game has just ended needs to know why',s2);
     L.say(s2.over&&!s2.live,'(B) '+label+': the control row switched to the game-over row (Rematch present, Hint gone), so the game really is over and not merely wearing a card',s2);
     await b.close();
   }
@@ -204,7 +204,7 @@ L.run(async()=>{
       // ANY DRAW THE APP CAN PRINT, NOT ONLY ONE THAT SAYS "Draw" [#545, item (49)]. chess.jsx's result strings
       // include 'Stalemate', 'Threefold repetition' and '½–½' with no "Draw" in them; DRAW29 is checked both ways
       // against those and against loss and win cards just below, so a narrower pattern cannot come back silently.
-      const DRAW29=/Draw|Stalemate|repetition|fifty|½/i;
+      const DRAW29=/Draw|Stalemate|same position three times|50 moves with no capture|½/i;
       const drawForms29=['Draw agreed','Stalemate','Stalemate — draw','Stalemate: draw','Same position three times','Draw / 50 moves with no capture or pawn move','½–½','½-½'];
       const notDraw29=['Checkmate · You win','Resigned · You lose','Time · White wins','1–0','0–1'];
       L.say(drawForms29.every(t=>DRAW29.test(t))&&!notDraw29.some(t=>DRAW29.test(t)),'TC-SUITE-265 (B2) the no-draw pattern catches every draw form the app prints and no win or loss card (checked both ways)',{missed:drawForms29.filter(t=>!DRAW29.test(t)),wronglyCaught:notDraw29.filter(t=>DRAW29.test(t))});
@@ -281,7 +281,7 @@ const QUIET106=[
     let at=null;
     for(let i=0;i<EP.length;i++){ const [f,t]=EP[i]; await d.move(f,t,200); const st=await d.page.evaluate(S); if(st.over&&!at){at={ply:i+1,card:st.card};break;} }
     L.say(!!at&&at.ply===11,'(E) after 1.Nf3 Nf6 2.e4 and two knight round trips the draw comes at ply 11, the third time the position stands: an en-passant square no pawn can use does not make it another position (ply 15 until PL14)',at||{fired:null});
-    L.say(!!at&&/repetition/i.test(at.card||''),'(E) and it is the REPETITION branch, so this is about the key rather than some other ending',at||{});
+    L.say(!!at&&/same position three times/i.test(at.card||''),'(E) and it is the REPETITION branch, so this is about the key rather than some other ending',at||{});
     await d.close();
   }
   // ── (F) DRAW BY AGREEMENT [#547 item (189); jobs/no-draw-offer-control-exists-anywhere-in-local-play-2026-09-30].

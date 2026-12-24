@@ -130,10 +130,10 @@ L.run(async()=>{
       // g: the triangles' targets
       let a=null,c=null,e2=null;try{await D.states['demo-m0'](b);await b.settle(500);a=await read(b);if(a.fold){await b.page.click('button[aria-label="More for this lesson"]');await b.settle(500);a=await read(b);}await b.page.click('[data-ct="lesson-next-lesson"]');await b.settle(1200);
         c=await read(b);
-        const gotIt=b.page.locator('button',{hasText:/^Got it/});if(await gotIt.count())await gotIt.first().click({timeout:3000});await b.settle(400);   // the next lesson opens with its intro card up, over the foot
+        const gotIt=b.page.locator('button',{hasText:/^Watch the moves/});if(await gotIt.count())await gotIt.first().click({timeout:3000});await b.settle(400);   // the next lesson opens with its intro card up, over the foot
         if(c.fold){await b.page.click('button[aria-label="More for this lesson"]');await b.settle(500);c=await read(b);}
         await b.page.click('[data-ct="lesson-prev-lesson"]',{timeout:3000});await b.settle(1200);e2=await read(b);
-        if(e2.fold){const gi2=b.page.locator('button',{hasText:/^Got it/});if(await gi2.count())await gi2.first().click({timeout:3000});await b.settle(400);await b.page.click('button[aria-label="More for this lesson"]');await b.settle(500);e2=await read(b);await b.page.mouse.click(8,8);await b.settle(300);}}catch(e){L.note(T+'triangles: '+String(e).slice(0,160));}
+        if(e2.fold){const gi2=b.page.locator('button',{hasText:/^Watch the moves/});if(await gi2.count())await gi2.first().click({timeout:3000});await b.settle(400);await b.page.click('button[aria-label="More for this lesson"]');await b.settle(500);e2=await read(b);await b.page.mouse.click(8,8);await b.settle(300);}}catch(e){L.note(T+'triangles: '+String(e).slice(0,160));}
       const M=a&&(a.countTxt.match(/of (\d+)/)||[])[1];
       L.say(!!c&&c.name&&c.name!=='Italian Game'&&new RegExp('^Lesson 2 of '+M+'\\b').test(c.countTxt)&&c.prev&&!c.prev.dis,T+'TC-R534g the next triangle opens the NEXT lesson ("'+(c&&c.name)+'", "'+(c&&c.countTxt)+'"), not the same one, and its previous triangle is switched on');
       L.say(!!e2&&e2.name==='Italian Game'&&/^Lesson 1 of /.test(e2.countTxt),T+'TC-R534g the previous triangle brings back the Italian Game ("'+(e2&&e2.name)+'", "'+(e2&&e2.countTxt)+'")');

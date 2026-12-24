@@ -123,7 +123,7 @@ async function openRow(b,which,o){
   // 320x568, so an unclamped click at panelTop+10 lands OFF the screen, the hold never registers and the card
   // is gone before anything can be measured. This driver opens an arbitrary row by name, so it meets that case.
   // (NOT 'Got it' minus 30px: that is the Related-lessons chip row, and a chip opens ANOTHER lesson - found 2026-09-13)
-  const card=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(!g)return null;
+  const card=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(!g)return null;
     let q=g;while(q&&q.parentElement&&getComputedStyle(q.parentElement).position!=='fixed')q=q.parentElement;
     const r=q.getBoundingClientRect();const y=Math.min(Math.max(r.top+10,6),innerHeight-6);
     return {x:r.left+r.width/2,y,panelTop:Math.round(r.top*100)/100,clamped:(r.top+10)!==y};});
@@ -134,7 +134,7 @@ async function openRow(b,which,o){
   // regression in the hold is a loud red and never a silent change of state.
   if(card){
     await b.page.mouse.click(card.x,card.y);await b.page.waitForTimeout(120);
-    const still=await b.page.evaluate(()=>!![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())));
+    const still=await b.page.evaluate(()=>!![...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())));
     if(!still)throw new Error('openRow: the hold-tap DISMISSED the intro card instead of holding it (panelTop '+card.panelTop+', tap '+Math.round(card.x)+','+Math.round(card.y)+', clamped '+card.clamped+'). This is the #544 item (30) defect returning: the tap must land on the card PANEL, the child of the fixed overlay, and not on the overlay itself.');
     return {held:true,panelTop:card.panelTop,holdClamped:card.clamped};
   }
@@ -146,7 +146,7 @@ async function openRow(b,which,o){
 async function openLesson(b,grp,which,o){await group(b,grp);await openRow(b,which,o);}
 // 'Got it', pause the autoplay at once, rewind to ply 0
 async function startDemoPaused(b){
-  if(await hasBtn(b,/^Got it/))await tapBtn(b,/^Got it/,60);
+  if(await hasBtn(b,/^Watch the moves/))await tapBtn(b,/^Watch the moves/,60);
   await tapBtn(b,/^Play or pause$/,150);
   for(let i=0;i<40;i++){const p=await demoPly(b);if(p<=0)break;await tapBtn(b,/^Back a move$/,90);}
   await b.settle(200);

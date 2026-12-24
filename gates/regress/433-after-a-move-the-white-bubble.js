@@ -87,7 +87,7 @@ const tryIs=()=>{try{const src=fs.readFileSync(process.env.CT_APP||path.join(__d
 //    that its line came (it read '!!w', which is true of any reading of the screen, so the precondition passed while no try had been made).
 const TASK1='^White to play\\. One knight move hits two things at once\\.$';
 const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-tac-'+G.k);let err=null,m0=null,w=null,wc=null,a=null,ac=null,a2=null,r=null,rc=null,h=null,g1=null,f6=null,d7=null;
-  const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK1,gone:'^(Not (legal|Kg1)|Have another look)',show});
+  const rd=(says,show)=>b.page.evaluate(READ,{says,task:TASK1,gone:'^(Not Kg1|That piece cannot move there|Have another look)',show});
   try{await b.open();await D.states['tactics'](b);await b.settle(1000);m0=await rd(null);await shot(b,G.k+'-tactics-0-fresh');
     g1=await sqOf(b,'g1');f6=await sqOf(b,'f6');
     await b.move('g2','g1',500);await b.settle(300);w=await rd('Not Kg1\\.');await shot(b,G.k+'-tactics-1-wrong');

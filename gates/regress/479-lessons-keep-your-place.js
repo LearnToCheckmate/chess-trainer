@@ -81,7 +81,7 @@ const ROWS=(b)=>b.page.evaluate(()=>{const tb=[...document.querySelectorAll('[da
   const all=rows.map(e=>{const r=e.getBoundingClientRect(),n=e.querySelector('span[style*="block"]'),x=r.left+r.width/2,y=r.top+r.height/2,h=(y>0&&y<innerHeight)?document.elementFromPoint(x,y):null;return {name:((n||e).innerText||'').split('\n')[0].replace(/\s*(\u2713.*|\u2605)$/,'').trim(),t:Math.round(r.top*10)/10,b:Math.round(r.bottom*10)/10,on:r.top>=-0.5&&r.bottom<=foot+0.5&&!!h&&(h===e||e.contains(h)),look:look(e)};});
   const c={};all.forEach(r=>{c[r.look]=(c[r.look]||0)+1;});const usual=Object.keys(c).sort((a,d)=>c[d]-c[a])[0];return {foot:Math.round(foot),n:all.length,rows:all.map(r=>({name:r.name,t:r.t,b:r.b,on:r.on,odd:r.look!==usual}))};});
 const SECS=(b)=>b.page.evaluate(()=>({open:[...document.querySelectorAll('[aria-expanded]')].filter(e=>e.getAttribute('role')==='button').map(e=>e.getAttribute('aria-expanded')==='true'?1:0).join(''),words:((document.querySelector('input[type="search"]')||{}).value)||''}));
-const CARD=(b)=>D.hasBtn(b,/^Got it/);
+const CARD=(b)=>D.hasBtn(b,/^Watch the moves/);
 const SIG=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;const h=(s)=>{let x=5381;for(let i=0;i<s.length;i++)x=((x*33)^s.charCodeAt(i))>>>0;return x.toString(36);};
   const a=[...g.children].slice(0,64).map(k=>{const im=k.querySelector('img');return im?h(im.getAttribute('src')||''):'.';});return {men:a.filter(x=>x!=='.').length,sig:h(a.join(','))};});
 // a piece glides for about half a second and its square is empty meanwhile: read until two readings agree
@@ -92,7 +92,7 @@ const PLAYING=(b)=>D.playBtnLabel(b);
 const note=async(b)=>(await D.noteText(b))||'';
 const click=(b,sel)=>b.page.locator(sel).first().click({timeout:6000});
 const closeLesson=async(b)=>{await click(b,'button[aria-label="Close lesson"]');await b.settle(120);};
-const gotIt=async(b)=>{if(await CARD(b))await D.tapBtn(b,/^Got it/,250);};
+const gotIt=async(b)=>{if(await CARD(b))await D.tapBtn(b,/^Watch the moves/,250);};
 // tap the row a player sees: brought to the middle of the screen first, as a scrolling finger would
 async function tapRow(b,name){const at=await b.page.evaluate((nm)=>{const e=[...document.querySelectorAll('button')].filter(x=>/^\s*[\u2654\u265A]/.test(x.innerText||'')).find(x=>((x.querySelector('span[style*="block"]')||x).innerText||'').split('\n')[0].replace(/\s*(\u2713.*|\u2605)$/,'').trim()===nm);if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,t:Math.round(r.top*10)/10};},name);
   if(!at)throw new Error('no row called '+name);await b.settle(120);await b.page.mouse.click(at.x,at.y);await b.settle(500);return at.t;}

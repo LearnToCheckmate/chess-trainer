@@ -212,7 +212,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     const hasNew=!!(rows&&rows.some(r=>/^New game$/.test(r.t)));
     L.say(hasNew,G+' B0 ARRIVAL: the More sheet is open and carries a "New game" row',{rows:(rows||[]).map(r=>r.t)});
     if(hasNew){
-      const before=rows, yResign=rowY(rows,/^(Resign|Tap again to resign)$/), yAnalyze=rowY(rows,/^(Analyze|Review this game)$/), yCopy=rowY(rows,/^(Copy moves|Copied)/);
+      const before=rows, yResign=rowY(rows,/^(Resign|Tap again to resign)$/), yAnalyze=rowY(rows,/^Review this game$/), yCopy=rowY(rows,/^(Copy moves|Copied)/);
       await tapNewGame(b);
       const p1=await P.plies(b), r1=await moverow(b);
       L.say(p1===3,G+' B1 ONE TAP ON "New game" DOES NOT DISCARD THE GAME: plies still 3',{plies:p1,row:r1});
@@ -222,7 +222,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
       {const r=(rows||[]).find(x=>/^Tap again/.test(x.t));CONFIRMS.push({g:G,control:'More sheet New game',text:r?r.t:null});}
       // 3. the rows BELOW must not move: a longer label that wrapped would push Resign/Analyze/Copy down
       const dR=yResign!=null&&rowY(rows,/^(Resign|Tap again to resign)$/)!=null?Math.abs(rowY(rows,/^(Resign|Tap again to resign)$/)-yResign):0;
-      const dA=yAnalyze!=null&&rowY(rows,/^(Analyze|Review this game)$/)!=null?Math.abs(rowY(rows,/^(Analyze|Review this game)$/)-yAnalyze):0;
+      const dA=yAnalyze!=null&&rowY(rows,/^Review this game$/)!=null?Math.abs(rowY(rows,/^Review this game$/)-yAnalyze):0;
       const dC=yCopy!=null&&rowY(rows,/^(Copy moves|Copied)/)!=null?Math.abs(rowY(rows,/^(Copy moves|Copied)/)-yCopy):0;
       L.say(dR<0.01&&dA<0.01&&dC<0.01,G+' B3 ARMING MOVES NOTHING BELOW IT: Resign/Analyze/Copy are at the same y to 0.01px, so the second tap cannot land on a different row than the first',{dResign:dR,dAnalyze:dA,dCopy:dC,before:before.length,after:(rows||[]).length});
       const ok4=await tryTap(()=>tapNewGame(b));

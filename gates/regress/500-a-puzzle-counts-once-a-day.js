@@ -59,7 +59,7 @@ const tell=(s)=>'streak '+s.streak+', '+s.xp+' XP, '+s.solved+' solved, '+s.step
 // the first built-in puzzles in training order: 1 Re8+ Rf8 Rxf8 mate; 2 (Black) Rc1+ Rd1 Rxd1 mate; 3 (Black) Qe1 mate
 const LINE={1:[['e1','e8'],['e8','f8']],2:[['c8','c1'],['c1','d1']],3:[['h4','e1']]};
 async function play(b,n){const m=LINE[n];for(let i=0;i<m.length;i++){await b.move(m[i][0],m[i][1],0);if(i<m.length-1){await Z.waitMsg(b,/^✓/,3000);await b.settle(700);}}
-  const w=await Z.waitMsg(b,/^(🎉|👁 (Finished|Practice))/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};}
+  const w=await Z.waitMsg(b,/^(🎉|👁 (You saw the answer|Practice))/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};}
 const reset=(b)=>Z.tapBtn(b,/^(↺ Reset|Reset)$/,500);
 // the same puzzle once more: by Reset where the screen keeps it once the puzzle is solved (every phone, upright and sideways). A computer window takes Hint, Show and Reset away after a
 // solve (its row is then Show the explanation, Prev and Next), so there the puzzle is opened again, Next and then Previous - the job's other road ('Reset, or opening a solved puzzle').

@@ -1714,7 +1714,7 @@ L.run(async()=>{
     L.say(/Complete!/.test(n2)&&d2>=1&&!/[Hh]ints were on|hints on/.test(n2),'kunal730: TC-LS-044b a hint switched ON and OFF again before the first move leaves the run clean - it banks a day ('+d2+') and the note does not blame the hint',{n2,d2});
     // TC-LS-045 [#548, item (37)]: and the counts in that first bank's note are the counts AFTER it - one line learned and one day -
     // not one bank behind. On main the note read 'Lines learned: 0/4. 0 of 10 days toward Mastered.' after banking the first day.
-    {const m=n2.match(/Lines learned: (\d+)\/(\d+)\. (\d+) of (\d+) days/);
+    {const m=n2.match(/Lines learned: (\d+)\/(\d+)\. (\d+) of (\d+) clean runs/);
      L.say(!!m&&+m[1]===1&&+m[3]===1&&d2===1,'kunal730: TC-LS-045 the first bank\'s note counts the bank it just made: 1 line learned and day 1 ("'+(m?m[0]:n2.slice(0,90))+'")',{n2,d2});}
     await b.close();}
  }
@@ -1855,14 +1855,14 @@ L.run(async()=>{
  // is about, so the drive's held open is deliberately not used.
  {const b=await L.launch({geo:'kunal730',name:'lesson-intro-waits'});await b.open();
   let ok=true;try{await D.group(b,'Openings');const rw=await D.rows(b);await b.page.mouse.click(Math.round(b.geo.w/2),rw[0].y+rw[0].h/2);}catch(e){ok=false;}
-  const st=()=>b.page.evaluate(()=>({card:!![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())),ply:(()=>{const ml=document.querySelector('[data-ct="lesson-moves-line"]');return ml?ml.querySelectorAll('[data-lm-state="past"],[data-lm-state="cur"]').length:(document.body.innerText.match(/\b\d+\.\s*[KQRBN]?[a-h]?x?[a-h][1-8]/g)||[]).length;})()}));   /* RE-KEYED [#554 item 116, Q28]: the moves line shows the coming moves too (greyed), so a move PLAYED is one marked past or current */
+  const st=()=>b.page.evaluate(()=>({card:!![...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())),ply:(()=>{const ml=document.querySelector('[data-ct="lesson-moves-line"]');return ml?ml.querySelectorAll('[data-lm-state="past"],[data-lm-state="cur"]').length:(document.body.innerText.match(/\b\d+\.\s*[KQRBN]?[a-h]?x?[a-h][1-8]/g)||[]).length;})()}));   /* RE-KEYED [#554 item 116, Q28]: the moves line shows the coming moves too (greyed), so a move PLAYED is one marked past or current */
   await b.page.waitForTimeout(800);const s0=await st();
   if(L.say(ok&&s0.card,'375x730: TC-LS-042 PRECONDITION opening the first lesson raised its intro card',s0)){
     await b.page.waitForTimeout(5200);const s1=await st();
     L.say(s1.card,'375x730: TC-LS-042 six seconds later, untouched, the card is still up - it explains the lesson, so it does not time out',s1);
     L.say(s1.ply===0,'375x730: TC-LS-042 and the demo has NOT played behind it ('+s1.ply+' moves in the list)',s1);
-    let t=true;try{await D.tapBtn(b,/^Got it/,400);}catch(e){t=false;}await b.page.waitForTimeout(3500);const s2=await st();
-    L.say(t&&!s2.card&&s2.ply>=1,'375x730: TC-LS-042 Got it closes the card and the demo then starts ('+s2.ply+' moves after 3.5s)',s2);}
+    let t=true;try{await D.tapBtn(b,/^Watch the moves/,400);}catch(e){t=false;}await b.page.waitForTimeout(3500);const s2=await st();
+    L.say(t&&!s2.card&&s2.ply>=1,'375x730: TC-LS-042 Watch the moves closes the card and the demo then starts ('+s2.ply+' moves after 3.5s)',s2);}
   await b.close();}
  // TC-LS-043 (US-R92), #547 item (142): A LESSON SAYS WHERE THE LEARNER IS IN IT. Pre-fix nothing on the lesson screen gave a count,
  // a bar or a fraction. N and M are DERIVED FROM lessons.js (the learner's plies from the lesson's start, by its side), not typed.

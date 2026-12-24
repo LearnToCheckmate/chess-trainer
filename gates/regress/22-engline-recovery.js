@@ -347,7 +347,7 @@ L.run(async()=>{
     try{
       await tb.tile('Review');await tb.page.locator('textarea').first().fill(PGN);await tb.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
       await tb.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await tb.settle(600);
-      await tb.tapText(/^Start review/,{wait:900});await tb.tapText(/^⋯$/,{wait:500}).catch(()=>{});await tb.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});await tb.settle(1200);
+      await tb.tapText(/^Start review/,{wait:900});await tb.tapText(/^⋯$/,{wait:500}).catch(()=>{});await tb.tapText(/Show the engine\u2019s line/,{wait:900}).catch(()=>{});await tb.settle(1200);
       await fwd(tb,18);await tb.settle(1500);
       let neg=null;for(let k=0;k<20&&!neg;k++){const ml=await tb.rect('[data-ct="rev-move-line"]'),chip=await tb.rect('[data-ct="rev-best"]');
         if(ml&&/Blunder|Mistake|Inaccuracy|Miss|\?/.test(ml.text)&&chip)neg={text:ml.text.replace(/\s+/g,' ').slice(0,60)};

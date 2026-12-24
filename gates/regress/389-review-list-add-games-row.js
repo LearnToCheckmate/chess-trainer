@@ -75,7 +75,7 @@ function read(){
   const tog=agL&&agL.closest('button');
   const rowFetch=btns.find(e=>(e.getAttribute('aria-label')||'')==='Fetch games');
   const nb=[...document.querySelectorAll('input')].find(e=>e.getAttribute('aria-label')==='Filter by player name'&&e.getBoundingClientRect().width>0);
-  const cnt=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&/^\d+ (loaded|of \d+)$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);
+  const cnt=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&/^\d+ (games?|of \d+)$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);
   const line=R0(nb)||R0(cnt);
   const rows=[...document.querySelectorAll('[data-ct="game-row"]')].map(R0).filter(Boolean);
   const boxText=box?painted(box).join(' | '):'';

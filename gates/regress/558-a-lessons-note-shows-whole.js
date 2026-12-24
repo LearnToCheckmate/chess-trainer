@@ -93,7 +93,7 @@ const SETUP=()=>{const r1=v=>Math.round(v*10)/10;const q=k=>document.querySelect
   const title=()=>{const e=q('lesson-name');return e?(e.getAttribute('title')||e.innerText||'').replace(/\s+/g,' ').trim():null;};
   const playIcon=()=>{const p=named('Play or pause');const ic=p&&p.querySelector('[data-icon]');return ic?ic.getAttribute('data-icon'):null;};
   /* after a lesson or a line was opened: the intro card away, the demo paused, back at its start */
-  const start=async()=>{let why='';for(let i=0;i<80;i++){const got=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())&&vis(x));if(got){got.click();await sleep(40);continue;}
+  const start=async()=>{let why='';for(let i=0;i<80;i++){const got=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim())&&vis(x));if(got){got.click();await sleep(40);continue;}
       const k=playIcon();if(k==null){await sleep(50);why='no play button';continue;}if(k==='line-pause'){named('Play or pause').click();await sleep(30);continue;}why='';break;}
     for(let i=0;i<400;i++){const tx=q('lesson-bubble-txt');if(tx&&/^Tap the round play button to watch/.test((tx.innerText||'').trim()))break;const bk=named('Back a move');if(!bk||bk.disabled)break;bk.click();await sleep(6);}
     await sleep(20);const tx=q('lesson-bubble-txt');return {title:title(),at0:!!tx&&/^Tap the round play button to watch/.test((tx.innerText||'').trim()),icon:playIcon(),why,r:read(false)};};

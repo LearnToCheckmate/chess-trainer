@@ -52,7 +52,7 @@ L.run(async()=>{
       let opened=false;try{await b.tile('Review');await b.settle(1800);await R.openAdd(b);opened=(await b.page.locator('[data-ct="add-games-toggle"][aria-expanded="true"]').count())>0||(await b.page.locator('textarea').count())>0;}catch(e){L.note(gn+' '+c.id+' open: '+String(e).slice(0,120));}
       const m=await b.page.evaluate((src)=>{const re=new RegExp(src,'i');const vis=(e)=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;};
         const el=document.querySelector('[data-ct="games-cap"]')||[...document.querySelectorAll('div,span,p')].find(x=>x.children.length===0&&re.test((x.textContent||'').trim()));
-        const cnt=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&/^\d+ (loaded|of \d+)$/.test((e.innerText||'').trim()));
+        const cnt=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&/^\d+ (games?|of \d+)$/.test((e.innerText||'').trim()));
         const body=(document.body.innerText||'').replace(/\s+/g,' ');
         return {line:el&&vis(el)?(el.textContent||'').trim():null,cnt:cnt?(cnt.innerText||'').trim():null,cap:/This app keeps up to [\d,]+ games per account/.test(body),capTxt:(body.match(/This app keeps up to [\d,]+ games per account\./)||[''])[0]};},LIMIT.source);
       den.push(opened&&m.cnt===c.n+(c.n===1?' game':' games')?c.id:'!'+c.id+'('+m.cnt+(opened?'':', not opened')+')');

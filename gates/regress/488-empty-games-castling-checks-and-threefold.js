@@ -66,7 +66,7 @@ async function end(b,shotName){
   if(a){o.live=!(await look(b)).card;await b.page.mouse.click(a.x,a.y);o.taps=2;await b.settle(250);}
   return o;}
 const again=async(b)=>{await P.tapBtn(b,/^Rematch$/,800);await P.ensureMovesShown(b).catch(()=>{});};
-const nobody=(t)=>!/win|won|los|lost|resign|strength/i.test(t||'');
+const nobody=(t)=>!/win|won|los|lost|resign|strength| is now \d| stays at \d|a little (easier|harder)/i.test(t||'');
 
 // ── 01 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function asWhite(geo){

@@ -369,7 +369,7 @@ async function READ(b){
     // THE COUNT IS FOUND BY WHAT IT SAYS AS WELL AS BY THE HOOK, so the same instrument reads both bundles
     // [#432]: data-ct="glist-count" is new, but "N loaded" is the shipped wording and the shipped element.
     const cEl=document.querySelector('[data-ct="glist-count"]')||
-      [...document.querySelectorAll('span')].find(x=>/^\d+(?: loaded| of \d+)$/.test(txt(x)||''));
+      [...document.querySelectorAll('span')].find(x=>/^\d+(?: games?| of \d+)$/.test(txt(x)||''));
     const emptyEl=document.querySelector('[data-ct="glist-empty"]')||
       [...document.querySelectorAll('div')].find(x=>x.children.length<=1&&/no games match/i.test(txt(x)||''));
     const ungEl=document.querySelector('[data-ct="glist-ungraded"]')||

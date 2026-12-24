@@ -226,7 +226,7 @@ L.run(async()=>{
     await ev(b,()=>window.__g596.emit());t=await quiet(b,T,'TC-AC19u','the sign-in answers again, the account having no document',t,1500);
     // (t) a hint choice, in a lesson's practice
     await shut(b);await goHome(b);
-    const h0=await LS(b,'ct_hintprefs');await click(b,'[data-ct="home-today"]');await b.settle(1200);await click(b,'button','^Got it');await b.settle(500);await click(b,'button','Now I\'ll try it');await b.settle(900);
+    const h0=await LS(b,'ct_hintprefs');await click(b,'[data-ct="home-today"]');await b.settle(1200);await click(b,'button','^Watch the moves');await b.settle(500);await click(b,'button','Now I\'ll try it');await b.settle(900);
     const sw=await click(b,'[data-ct="lesson-hints"]');await b.settle(300);const h1=await LS(b,'ct_hintprefs');
     L.say(!!sw&&h1!==h0&&!!h1,'stop TC-AC19t PRECONDITION the hint switch of a lesson was reached and the choice is on this phone ('+(h0||'none')+' to '+(h1||'none')+')',{sw,h0,h1});
     t=await quiet(b,T,'TC-AC19t','the hint choice, 2 seconds on',t,2000);

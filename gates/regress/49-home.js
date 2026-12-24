@@ -965,7 +965,7 @@ const blkF050=async(geo)=>{
   // BACK HOME. The lesson's only close control (aria-label "Close lesson") used to land a brand-new player on Discover, a screen they had
   // never seen. The intro card is dismissed first by its own button, found by text.
   if(box&&after.lesson){
-    await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(600);
+    await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(600);
     // A2-R1: the walkthrough is played to its END before the close, because reaching the end is what retires the card (TC-HM-054).
     let ended=false;try{await LD.toEnd(b);ended=(await LD.playBtnLabel(b))==='↻';}catch(e){}
     L.say(ended,geo+': TC-HM-054 PRECONDITION the walkthrough was played to its end (the play control reads the replay arrow) before the close',{ended});
@@ -992,7 +992,7 @@ const blkF050=async(geo)=>{
       const el=ov?[...ov.querySelectorAll('button')].find(x=>/^NEW HERE/.test((x.innerText||'').trim())):null;if(!el)return null;const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});
     if(bx)await b2.page.mouse.click(bx.x,bx.y);
     await b2.settle(1000);
-    await b2.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b2.settle(300);
+    await b2.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b2.settle(300);
     const ll=await LS(b2,'ct_lastlesson');
     const cl=await b2.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});
     await b2.settle(900);
@@ -1009,7 +1009,7 @@ if(blk('F'))for(const geo of ['se','kunal730'])ST.play('F TC-HM-050..056 '+geo,(
 // TC-HM-053b, THE OVER-APPLICATION CONTROL: a lesson opened from DISCOVER still closes to Discover - the NEW HERE route is the only one changed.
 const blk053b=async(geo)=>{
   const D=require('../drive/lesson');const b=await launch({geo,name:'home-053b-'+geo,store:{}});await b.open();let ok=true;
-  try{await D.openLesson(b,'Openings',0);await b.settle(600);await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);}catch(e){ok=false;}
+  try{await D.openLesson(b,'Openings',0);await b.settle(600);await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));if(g)g.click();});await b.settle(500);}catch(e){ok=false;}
   const cl=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2;});if(!x)return false;x.click();return true;});
   await b.settle(900);
   // ON DISCOVER means the group list the lesson came from (its lesson rows, the ♔/♚-badged buttons drive/lesson.js's rows() reads) or

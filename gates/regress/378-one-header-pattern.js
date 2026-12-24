@@ -122,7 +122,7 @@ L.run(async()=>{
     await b.close();}
   // (f) the longest lesson name, whole on two lines at se
   if(!ONLY.length||ONLY.includes('longname')){const geo=GEOS.includes('se')?'se':GEOS[0];const b=await L.launch({geo,name:'g378-longname-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
-    try{await LS.openLesson(b,'Gambits',/^Albin Counter-Gambit: Lasker Trap/);await b.settle(600);const g=b.page.locator('button',{hasText:/^Got it/});if(await g.count()){await g.first().click({timeout:3000});}await b.settle(1200);}catch(e){ok=false;L.note('longname: '+(e&&e.message||e).toString().split('\n')[0]);}
+    try{await LS.openLesson(b,'Gambits',/^Albin Counter-Gambit: Lasker Trap/);await b.settle(600);const g=b.page.locator('button',{hasText:/^Watch the moves/});if(await g.count()){await g.first().click({timeout:3000});}await b.settle(1200);}catch(e){ok=false;L.note('longname: '+(e&&e.message||e).toString().split('\n')[0]);}
     const r=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(x=>[...x.childNodes].some(c=>c.nodeType===3&&/^Albin Counter-Gambit: Lasker Trap$/.test(c.textContent.trim()))&&x.getBoundingClientRect().top<50);if(!e)return null;const q=e.getBoundingClientRect();const cs=getComputedStyle(e);
       const lh=parseFloat(cs.lineHeight);return {h:q.height,t:q.top,b:q.bottom,sh:e.scrollHeight,ch:e.clientHeight,lines:Math.round(e.scrollHeight/lh),ff:cs.fontFamily,col:cs.color};});
     L.say(ok&&!!r&&r.sh<=r.ch+1&&r.lines<=2&&r.b<=50&&/Playfair/.test(r.ff)&&r.col==='rgb(255, 255, 255)','TC-LY24f '+geo+' the longest lesson name is whole in the top row ('+(r&&(r.lines+' lines, scroll '+r.sh+' in '+r.ch+', '+r.t+'..'+r.b))+'), white, in the heading face',r);

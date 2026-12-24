@@ -86,7 +86,7 @@ function read(){
   const fetch=btns.find(e=>/^Fetch$/.test(((e.getAttribute('aria-label')||'')||(e.innerText||'')).trim())||(e.innerText||'').trim()==='Fetch');
   const nb=[...document.querySelectorAll('input')].filter(e=>(e.placeholder==='Filter by player name'||e.getAttribute('aria-label')==='Filter by player name')&&e.getBoundingClientRect().width>0);
   const tog=document.querySelector('[data-ct="gf-toggle"]');
-  const cnt=[...document.querySelectorAll('span')].find(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\d+ (loaded|of \d+)$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);
+  const cnt=[...document.querySelectorAll('span')].find(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\d+ (games?|of \d+)$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);
   const rows=[...document.querySelectorAll('[data-ct="game-row"]')];
   const box=document.querySelector('[data-ct="glist-box"]');
   const sec=rows[0]?(()=>{let e=rows[0];while(e&&e!==root){if(e.contains(nb[0]||cnt))return e;e=e.parentElement;}return null;})():null;

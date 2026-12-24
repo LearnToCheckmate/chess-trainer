@@ -50,7 +50,7 @@ for(let i=0;i<465;i++){const date=t0+i*3600000;games.push({src:'cc',acct:'kunal2
 const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':games},ct_gamestats:stats,ct_bril_reset_v1:'1',ct_pool:'3'};
 const rowsNow=()=>{const rs=[...document.querySelectorAll('[data-ct="game-row"]')];return {dom:rs.length,painted:rs.filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;}).length,
   st:Math.round(document.getElementById('root').scrollTop),sh:document.getElementById('root').scrollHeight,
-  cnt:([...document.querySelectorAll('span')].map(e=>(e.innerText||'').trim()).find(t=>/^\d+ (loaded|of \d+)$/.test(t))||null)};};
+  cnt:([...document.querySelectorAll('span')].map(e=>(e.innerText||'').trim()).find(t=>/^\d+ (games?|of \d+)$/.test(t))||null)};};
 L.run(async()=>{
   const b=await L.launch({geo:'kunal761',dev:false,name:'g993',store:STORE});await b.open();
   let ok=true,p0=null,place=0;

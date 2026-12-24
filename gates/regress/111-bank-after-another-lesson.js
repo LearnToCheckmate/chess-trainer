@@ -34,9 +34,9 @@ L.run(async()=>{
   const T=today();
   const CASES=[
     {id:'TC-R191a',store:{ct_learnprog:{[KEY]:{learned:true,days:[T],bseq:5}},ct_lessonfin:{n:5,by:{[KEY]:5}}},
-     want:(n,d)=>/finish a different lesson, then come back/.test(n)&&d.length===1,what:'no second bank without another lesson: the note says so and days stay 1'},
+     want:(n,d)=>/Finish another lesson first, then this one can count again/.test(n)&&d.length===1,what:'no second bank without another lesson: the note says so and days stay 1'},
     {id:'TC-R191b',store:{ct_learnprog:{[KEY]:{learned:true,days:[T],bseq:5}},ct_lessonfin:{n:6,by:{[KEY]:5,"King's Gambit":6}}},
-     want:(n,d)=>d.length===2&&d[1]===T+'#2'&&/day 2 of 10/.test(n),what:'another lesson finished after the bank: a second day banks today ('+T+'#2) and the note counts day 2'},
+     want:(n,d)=>d.length===2&&d[1]===T+'#2'&&/clean run 2 of 10/.test(n),what:'another lesson finished after the bank: a second day banks today ('+T+'#2) and the note counts day 2'},
     {id:'TC-R191c',store:{ct_learnprog:{[KEY]:{learned:true,days:[T]}},ct_lessonfin:{n:6,by:{"King's Gambit":6}}},
      want:(n,d)=>/This lesson has already counted/.test(n)&&d.length===1,what:'a bank stored before #550 (no bseq) still waits: days stay 1'},
   ];

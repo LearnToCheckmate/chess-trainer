@@ -561,7 +561,7 @@ L.run(async()=>{
     // that were the route; it is the first route b.home() tries, not a promise]. So the two things that make this the warm Home route
     // are ASSERTED, not assumed: Home is on screen after b.home() (b.onHome()), and a page marker proves no reload happened.
     await b.page.evaluate(()=>{window.__ctResumeMark=1;});
-    let r2=true,onH=false;try{if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,300);/* a lesson that re-opened at its demo raises the intro card over X */await D.tapBtn(b,/^Close lesson$/,600);
+    let r2=true,onH=false;try{if(await D.hasBtn(b,/^Watch the moves/))await D.tapBtn(b,/^Watch the moves/,300);/* a lesson that re-opened at its demo raises the intro card over X */await D.tapBtn(b,/^Close lesson$/,600);
       await b.home();await b.settle(300);onH=await b.onHome();await D.openLesson(b,'Openings',0,{keep:true});await b.settle(700);}catch(e){r2=String((e&&e.message)||e).slice(0,100);}
     const n2=(await D.noteText(b))||'';const f2=await foot();const p2=await place();const mk=await b.page.evaluate(()=>window.__ctResumeMark===1);
     L.say(r2===true&&mk,'TC-LS-053 PRECONDITION the Home route was driven without a page reload (the marker survived)',{r2,mk});
