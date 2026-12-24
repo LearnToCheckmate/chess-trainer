@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6395,7 +6395,7 @@
+@@ -6449,7 +6449,7 @@
  function spotAims(g,mv){if(g.board[mv.tr][mv.tc]||mv.epCap)return '';const nb=applyMove(g.board,mv);let x='';
    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=nb[r][c];if(!q||q.c===g.turn||q.t==='k'||q.t==='p'||!moveHits(nb,mv.tr,mv.tc,r,c))continue;const s=q.t.toUpperCase()+rc2sq(r,c);if(!x||SPOT_WORTH[s[0]]>SPOT_WORTH[x[0]])x=s;}
    return x;}

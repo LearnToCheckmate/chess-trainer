@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index a86ac38..b939dd5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10574,7 +10574,7 @@ function AppMain(){
+   const [depthMenu,setDepthMenu]=useState(null);
+   /* batch 18 RV57: the pasted games (ct_pasted). glStats is what the list reads: the accounts' tallies and, over them, each pasted game's own */
+   const pasteRef=useRef(null);if(pasteRef.current===null)pasteRef.current=pasteLoad();const [pasteAsk,setPasteAsk]=useState(null);   // pasteAsk: the pasted game whose card asks 'Remove this game?'
+-  const pasteOlder=()=>Math.max(0,pasteRef.current.filter(r=>!pasteKind(r)).length-PASTE_ACCT);   /* AC16: how many of his pasted games are on this phone only */
++  const pasteOlder=()=>0;   /* AC16: how many of his pasted games are on this phone only */
+   const glStats=()=>{const o=Object.create(gameStatsRef.current||{});for(const r of pasteRef.current)o['pg:'+r.id]=r.st;return o;};
+   /* RV71: rows go in as they stood in the paste, the first one on top; what no longer fits is named, once (the list keeps PASTE_MAX) */
+   const pasteSay=(t,stay)=>{toast(t);if(stay)setPasteNote(p=>p?p+' '+t:t);};

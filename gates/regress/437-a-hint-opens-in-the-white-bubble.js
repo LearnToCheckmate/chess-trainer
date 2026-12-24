@@ -24,7 +24,7 @@
 //  TC-PZ13m Hint pressed then puts the hint in place of the wrong-move line.
 //  TC-PZ13n once he has closed it, the next wrong move's bubble does not bring the hint back.
 //  TC-PZ13o the hint goes once its move is played: the right move's bubble has no hint in it, nor has the next wrong move's.
-//  TC-PZ13p a long hint (the Novice tier's longest, puzzle 96) grows up over the task: its bubble is taller than the short hint's, and it reads to its last word - whole, or
+//  TC-PZ13p a hand written hint of two sentences (c0, number 3 of Novice since PZ24, 96 before) grows up over the task: its bubble is taller than the short hint's, and it reads to its last word - whole, or
 //           whole lines at rest and the rest one scroll away.
 //  TC-PZ13q [the drill] its hint too (the same message and the same bubble): the b..l lines on card 1, the row of types hidden behind it and back after the x.
 //  TC-TS5a  PRECONDITION all 13 motifs were read, each with a wrong try played and its line in the bubble.
@@ -46,7 +46,7 @@ const ONLYG=(process.env.CT_G437_GEOS||'').split(',').filter(Boolean),ONLYS=(pro
 const shot=shots(process.env.CT_G437_SHOTS||'');
 const esc=(s)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /* the top row and the counts, by what they say: the title is the element whose own words are the screen's name; a count is any drawn text 'N of M' or 'N / M' with M at
-   least 100 (the tier's or the pack's size; '0/10' is the rank's progress), a rating any drawn 'rating N' - the bubble's own text is not read */
+   least 100 (the tier's or the pack's size; '0/10' is the rank's progress), a rating any drawn 'level N' ('rating N' until HM21) - the bubble's own text is not read */
 const TOPREAD=(title)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{const q=e.getBoundingClientRect();return {l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
   const shown=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
   const own=e=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('').replace(/\s+/g,' ').trim();
@@ -54,12 +54,12 @@ const TOPREAD=(title)=>{const r1=v=>Math.round(v*10)/10;const R=e=>{const q=e.ge
   const t=[...document.querySelectorAll('div,span,h1,h2')].find(e=>own(e)===title&&shown(e));
   const counts=[],ratings=[];const w=document.createTreeWalker(document.getElementById('root'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const p=n.parentElement;if(!p||!shown(p)||p.closest('[role=dialog]'))continue;const s=p.textContent.replace(/\s+/g,' ').trim();
     const m=/(\d+)\s*(?:\/|of)\s*(\d+)/.exec(n.data)||(/^\d+$/.test(n.data.trim())?/(\d+)\s*(?:\/|of)\s*(\d+)/.exec(s):null);if(m&&+m[2]>=100){const k=m[0].replace(/\s+/g,' ');if(!counts.some(c=>c.e===p)){counts.push({e:p,k,at:Math.round(p.getBoundingClientRect().top)});}}
-    if(/rating \d/.test(n.data))ratings.push(n.data.trim());}
+    if(/(rating|level) \d/.test(n.data))ratings.push(n.data.trim());}
   return {title:t?{...R(t),hit:hit(t)}:null,counts:counts.map(c=>c.k+' @'+c.at),ratings};};
 const PZTASK='(White to move: mate in 2|Solved)$';
 const HINT1='There is mate in two, and it starts with a check\\.';   /* the first training puzzle's own hint; a short upright phone writes its motif and level before it (#550 a42) */
 const H1=new RegExp('^💡 (Back-rank mate · Easy: )?'+HINT1+'$');
-const NEEDP=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous puzzle$/,/^Next puzzle$/,/^(Puzzle )?1 of \d+/];
+const NEEDP=[/^Back to Journey$/,/^Menu and settings$/,/^Hint$/,/^Show move$/,/^Reset$/,/^Flip$/,/^Previous puzzle$/,/^Next puzzle$/,/^(Puzzle )?\d+ of \d+/];
 
 // ── PUZZLES: the first training puzzle (White: R e1; mate in 2, Re8+ Rf8 Rxf8#)
 const puzzles=async(G)=>{const P=G.k+' puzzles: ';const b=await launch(G,'g437-pz-'+G.k);let err=null,m0=null,t0=null,h=null,th=null,hc=null,w=null,h2=null,w2=null,r=null,w3=null,e7=null,e6=null,e8=null;
@@ -88,12 +88,12 @@ const puzzles=async(G)=>{const P=G.k+' puzzles: ';const b=await launch(G,'g437-p
     L.say(!!r&&!!r.bub&&/^✓ Re8\+: good! Now finish it\.$/.test(r.bub.text)&&!r.show&&!!w3&&!!w3.bub&&/^✗ Re7 /.test(w3.bub.text)&&!new RegExp(HINT1).test(w3.bub.text)&&!w3.show,P+'TC-PZ13o the hint goes once its move is played: after Re8+ '+(r&&r.bub?'"'+r.bub.text.slice(0,60)+'"':'no bubble')+(r&&r.show?', the hint STILL DRAWN at '+pt(r.show):'')+'; the next wrong move '+(w3&&w3.bub?'"'+w3.bub.text.slice(0,90)+'"':'no bubble')+(w3&&w3.show?', the hint STILL DRAWN at '+pt(w3.show):''),{right:r&&r.bub&&r.bub.text,wrong:w3&&w3.bub&&w3.bub.text});}
   L.say(b.errs.length===0,P+'TC-PZ13r zero app errors',b.errs.slice(0,3));await b.close();return h&&h.bub&&h.bub.box;};
 
-// ── A LONG HINT: puzzle 96 (c0), the Novice tier's longest
-const longHint=async(G,short)=>{const P=G.k+' puzzle 96: ';const b=await launch(G,'g437-long-'+G.k);let err=null,m0=null,h=null,s=null,e=null;
+// ── A LONG HINT: c0's, two sentences (puzzle 3 since batch 18 PZ24, puzzle 96 before)
+const longHint=async(G,short)=>{const P=G.k+' puzzle c0: ';const b=await launch(G,'g437-long-'+G.k);let err=null,m0=null,h=null,s=null,e=null;
   try{await b.open();await Z.states['long-hint'](b);await b.settle(700);h=await b.page.evaluate(READ,{says:'^💡',task:'to move: mate in 1$'});s=await Z.said(b);e=await Z.saidEnd(b);await shot(b,G.k+'-puzzle-96-long-hint');await tapClose(b,h);m0=await b.page.evaluate(READ,{task:'to move: mate in 1$'});
   }catch(x){err=String(x&&x.message||x).split('\n')[0].slice(0,200);}
   const u=h&&h.bub;const up=!!u&&!!m0&&!err;
-  L.say(up&&u.text.length>=70,P+'TC-PZ13p PRECONDITION puzzle 96 is up with its hint, '+(u?u.text.length+' characters: "'+u.text.slice(0,120)+'"':'NOT FOUND')+(err?' ('+err+')':''),u&&{text:u.text});
+  L.say(up&&u.text.length>=70,P+'TC-PZ13p PRECONDITION puzzle c0 is up with its hint, '+(u?u.text.length+' characters: "'+u.text.slice(0,120)+'"':'NOT FOUND')+(err?' ('+err+')':''),u&&{text:u.text});
   if(up){bubble(P,'a long hint',h,m0,null,Object.assign({},G,{need:NEEDP.slice(0,8)}),/^💡 .{40,}[.?!]$/,'TC-PZ13');
     const whole=!!s&&s.sh<=s.ch+1,lines=s&&e?Math.round((s.ch-5)/e.lh*100)/100:null;
     L.say(!!s&&!!e&&s.outX===0&&s.reach===s.chars&&s.part===0&&(whole?e.atRest:(e.atBottom&&s.fades))&&(!short||G.side||u.box.h>short.h+0.5||(!whole&&u.box.h>=short.h-0.5)) /* at 320x568 the short hint, its motif and level before it, takes the bubble's whole room too */,P+'TC-PZ13p it grows up over the task and reads to its last word: the bubble is '+u.box.h+' tall'+(short&&!G.side?' (the short hint\'s '+short.h+')':'')+', '+(whole?'its text whole':'whole lines at rest ('+(s&&s.ch)+' of '+(s&&s.sh)+', '+(s&&s.part)+' characters of a cut line), the rest one scroll away under a fade')+', '+(s&&s.reach)+' of '+(s&&s.chars)+' characters readable',{said:s,end:e,short});}
