@@ -2,12 +2,10 @@ diff --git a/chess.jsx b/chess.jsx
 index 03d4d0ab..7f7cec44 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6196,7 +6196,7 @@ const AGE_SAYS={under13:['No account under 13','Accounts are for players of 13 a
-   no:['A parent said no','An account opens when a parent says yes to this app in {store}.','An account opens when a parent says yes to this app on their iPhone.'],
+@@ -6197,5 +6197,5 @@ const AGE_SAYS={under13:['No account under 13','Accounts are for players of 13 a
    hidden:['Your age group is not shared','Open the {store} app and share your age group with this app, then open this app again.','Open Settings, tap your name, Personal Information, then Age Range for Apps, and share it with this app.'],
    unknown:['Your age is not known yet','Open the {store} app and do what it asks about your age, then open this app again.','Open Settings, tap your name, then Personal Information, and check your age there. Then open this app again.']};
 -const ageHow=(t,at)=>at||!t[2]?t[1].replace('{store}',at):t[2];
 +const ageHow=(t,at)=>t[1].replace('{store}',at||'Google Play');
  function AgeSays({w,head}){const t=AGE_SAYS[w];if(!t)return null;
    return(<div data-ct="age-says" style={{fontSize:15,lineHeight:'22px',color:'rgba(255,255,255,.82)'}}>{head===false?null:<div style={{fontWeight:800,color:'#fff',marginBottom:4}}>{t[0]}</div>}{ageHow(t,AGE.store())} Lessons, puzzles and games against the computer work without an account.</div>);}
- /* what this browser can do about alerts: 'yes'; 'home' - an iPhone or iPad in a browser tab, where the system gives a web page no alerts until the app is on the Home Screen (Apple:
