@@ -24,7 +24,12 @@
 //  TC-PZ24m zero app errors.
 // KNOW ITS LIMIT: which boards are the simplest is the audit's reading, not this gate's. The made-up sets are drawn with a fixed seed. A phone that still runs the older app marks a solve of one
 // of the four as an old one, which is right: there it stood in its later rank.
-// NOT RUN YET with a break in it: the four breaks are in gates/pairs/jobs/novice-opens-with-the-simplest-boards-2026-12-23.json.
+// ITS CONTROLS on the two node blocks are below; the browser blocks (road, kept) have not been run with a break yet: gates/pairs/jobs/novice-opens-with-the-simplest-boards-2026-12-23.json.
+// CONTROL-RECORD: f37831de 2026-12-24 total=8 red=5 scope=env:CT_G578_BLOCKS=order,rank,CT_SRC=chess.jsx-md5-f94b3b3e04de how=THE TREE BEFORE (the build branch's chess.jsx without PZ24): TC-PZ24b, c, d, e and h red, a, f and g green; the real tree 8 of 8
+// CONTROL-RECORD: f37831de 2026-12-24 total=8 red=2 scope=env:CT_G578_BLOCKS=order,rank,CT_SRC=break-the-hand-written-boards-have-no-place how=the hand written boards stand by their number again: TC-PZ24b and c red
+// CONTROL-RECORD: f37831de 2026-12-24 total=8 red=1 scope=env:CT_G578_BLOCKS=order,rank,CT_SRC=break-the-longer-puzzle-comes-first how=of two with one number the longer comes first: TC-PZ24d red alone
+// CONTROL-RECORD: f37831de 2026-12-24 total=8 red=1 scope=env:CT_G578_BLOCKS=order,rank,CT_SRC=break-a-moved-board-no-longer-counts-where-it-stood how=a moved board counts in Novice alone, also for a solve from before: TC-PZ24g red alone (2,122 of 22,000 sets lose a rank)
+// CONTROL-RECORD: f37831de 2026-12-24 total=8 red=1 scope=env:CT_G578_BLOCKS=order,rank,CT_SRC=break-a-new-solve-counts-in-the-later-rank-too how=every solve is marked as an old one: TC-PZ24h red alone (Apprentice starts at 1, Adept at 3)
 // CT_G578_BLOCKS=order,rank,road,kept CT_G578_GEOS=kunal761,se run parts of it (never the graded run).
 const L=require('../lib');const Z=require('../drive/puzzles');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const BLOCKS=(process.env.CT_G578_BLOCKS||'order,rank,road,kept').split(','),GEOS=(process.env.CT_G578_GEOS||'kunal761,se').split(',');const on=(k)=>BLOCKS.includes(k);
