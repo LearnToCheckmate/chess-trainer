@@ -3354,6 +3354,17 @@ As a player who has just solved the example of a tactic, I can go on with ten mo
 - Back returns me to the tactic's example as I left it, and the button takes me to the first puzzle of its set that I have not solved. (TC-TS11s)
 - When a set is finished the app says so and offers the next tactic whose set is not done; a finished set opened again says so too. (TC-TS11v, TC-TS11w, TC-TS11x)
 - All 13 tactics have their set. (TC-TS11y)
+### US-R400 An idea of Strategy ends with my turn
+*Added in batch 18 (#557, builder seats B21 and B14), jobs/strategy-your-turn-the-first-five-ideas-2026-12-23 (TS12): Kunal chose A on question 278 ("Strategy you play, not only read") at 3:49pm ET, Wed 23 Dec 2026: yes, all 18 ideas end with your turn. This job makes the turn itself and the first five: passed pawns, open files, knight outposts, the opposition, and trading when ahead. TS13 and TS14 are the other ideas.*
+As a player who has just read an idea of Strategy, I play it on the board against the app, so that I can do it and not only recognise it.
+- The lesson's bubble ends with Your turn. A tap on it, or closing the bubble, puts a position on the board where this idea wins; the bubble says the task, one line in the card says the goal ("Make a queen", "Get your rook to the seventh"), and Hint and Show me fill the two places left of Flip, where Tactics has its two. (TC-TS12a, TC-TS12h, TC-TS12i)
+- Every move that keeps the goal is taken, not only the app's own, and the other side answers within a second, as well as it can. Nothing of it needs the internet. (TC-TS12b, TC-TS12d, TC-TS12g, TC-TS12l)
+- A move that lets it slip is not played: one sentence says what the other side does now, it is true of the board, and I try again from the same position. (TC-TS12c, TC-TS12e, TC-TS12k)
+- What the words of a turn say of its position is so on the board. (TC-TS12f)
+- At the goal the bubble says that I reached it and what it is worth. The idea is ticked in the list and counts as one of the day's puzzles, once; a turn finished after Show me is not ticked. (TC-TS12l, TC-TS12m, TC-TS12n)
+- The board, the count and every control stand where they stood while I read, at his size, on shorter phones and sideways; on a tablet the card holds the words. (TC-TS12j, TC-TS12p, TC-TS12t)
+- When I leave in the middle I find the turn as I left it. (TC-TS12o)
+- In the count box of Tactics and of Strategy the small word stands clear of the dotted line over it. (TC-TS12u)
 ### US-R292 What a lesson says is true of the board, and Gambits & Traps has one name
 *Added in batch 18 (#557, builder seat B6), jobs/two-lesson-notes-and-one-name-for-gambits-2026-12-23 (LS21): Kunal's answer B on question 267, 23 Dec 2026 (all the app audit's other fixes), from two of its findings (A8-12, A5-13). The Caro-Kann: Classical lesson said "Recapture toward the center." at 3.Nc3, before anything had been taken, and the Marshall Gambit said 9.Bd6 stops castling long, where the bishop covers f8 and stops castling short. Discover's tile read Gambits, and the page it opens and a lesson's count box Gambits & Traps.*
 As a player going through a lesson, the note under a move is true of the board I am looking at, and a group of lessons has one name wherever I meet it.
