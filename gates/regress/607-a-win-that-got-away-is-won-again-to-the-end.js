@@ -7,7 +7,7 @@
 // WHAT IT READS. The node lines (a to k) read chess.jsx as it stands in this tree (gates/engine-extract.js; the md5 is printed), never a copy of the functions. EVERY POSITION HERE IS MADE UP, and what a line
 // expects was worked out by hand on its board; the engine's words over three of them (ENG) were recorded from the app's own engine to depth 18, 18 and 16. The page lines (p to x) drive the app in a browser.
 //   TC-DR16a DENOMINATOR the made-up games play out, and the job's own numbers are the app's.
-//   TC-DR16b won: mate whatever the numbers say; a queen more from six pawns ahead on, not under it and not with a queen each; six half-moves in a row at six pawns, five are not enough.
+//   TC-DR16b won: mate whatever the numbers say; a queen more than he began with from six pawns ahead on, not under it and not with a queen each; six half-moves in a row at six pawns, five are not enough.
 //   TC-DR16c lost again: under a pawn ahead, and a pawn is not under it.
 //   TC-DR16d not won: stalemate, the same position a third time and not the second, too few pieces, a blocked position, fifty moves.
 //   TC-DR16e the move that did it is the one that cost most of the winning chances, the later of two alike, never one the engine would have played itself, of a draw the last; Try again starts at the board
@@ -60,8 +60,9 @@ L.run(async()=>{
   // ── b: won
   {const M=play(MATE,['Rd8#']),Q=play('8/8/8/8/1P3k2/5P2/2K4p/8 b - - 0 1',['h1=Q']),QQ=play('7q/8/8/8/1P3k2/5P2/2K4p/8 b - - 0 1',['h1=Q']),both=play('Q7/8/8/8/1P3k2/5P2/2K4p/8 b - - 0 1',['h1=Q']);
    L.say(is(M,none(M),'w')==='won mate'&&is(M,none(M),'b')==='lost mated','TC-DR16b mate wins, with no number from the engine: '+is(M,none(M),'w')+'; on the other side of it: '+is(M,none(M),'b'),{});
-   const a=[600,599,900].map(s=>is(Q,[500,s],'b')),q2=is(QQ,[900,900],'b'),q1=is(both,[900,900],'b');
+   const a=[600,599,900].map(s=>is(Q,[500,s],'b')),q2=is(QQ,[900,900],'b'),q1=is(both,[900,900],'b'),had=play('8/8/8/8/1P3k2/5P2/2K5/7q b - - 0 1',['Qxf3','Kd2','Qf2+','Kd3','Qb2','b5']),h=[2,3,7].map(n=>is(had.slice(0,n),Array(n).fill(900),'b'));
    L.say(a.join()==='won queen,-,won queen'&&q2==='won queen'&&q1==='-','TC-DR16b a queen more wins at six pawns ahead ('+a[0]+') and not at 5.99 ('+a[1]+'); with a queen each there is none more, whatever the lead ('+q1+')',{a,q2,q1});
+   L.say(h.join()==='-,-,won safe','TC-DR16b with a queen more from the start one good move is not enough, it is won when he has stayed far ahead for six half-moves: '+h.join(', '),{h});
    const R=play('4k3/pppppppp/8/8/8/8/PPPPPPPP/R3K3 w - - 0 1',['a3','a6','b3','b6','c3','c6','d3']),s6=[500,600,600,600,600,600,600],b=[is(R.slice(0,7),s6,'w'),is(R.slice(0,7),[500,600,600,599,600,600,600],'w'),is(R.slice(0,6),[600,600,600,600,600,600],'w'),is(R,[500,300,600,600,600,600,600,600],'w')];
    L.say(b.join()==='won safe,-,-,won safe','TC-DR16b six half-moves in a row at six pawns ahead win; one of them at 5.99 does not, nor five of them with the board he began from counted in; and the six may begin later: '+b.join(', '),{b});}
 

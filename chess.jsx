@@ -7257,7 +7257,7 @@ function wholeRow(kind,pick,r,x){if(kind==='wins'){const them=pick==='them',s=th
    A TRY is two lists side by side: P, the positions from the start on, and S, his lead at each of them in hundredths of a pawn (null where nothing has looked). ONE SEARCH A MOVE: the engine looks at
    the board after a move of his, and that one look says what the app answers and how he stands, so the position after the answer has the same number.
    tryEnd says how a try stands: null, it goes on; else {k, by}
-     won    mate; a queen more with nothing to fear (more queens than they have, and TRY_SAFE ahead with it); or TRY_SAFE ahead for TRY_RUN half-moves in a row
+     won    mate; a queen more with nothing to fear (more queens than they have, one more than he began with, and TRY_SAFE ahead); or TRY_SAFE ahead for TRY_RUN half-moves in a row
      held   an ending only: a draw by the rules, or still within TRY_LEVEL of even once he has played TRY_HOLD moves
      lost   mated; a win whose lead is under TRY_GONE; an ending where he is TRY_LOST or more behind
      drawn  a win only, and not won: stalemate, the same position a third time, too few pieces, a blocked position nobody can win, fifty moves without a capture or a pawn move
@@ -7282,7 +7282,7 @@ const tryQueens=(g,c)=>g.board.reduce((n,row)=>n+row.filter(p=>p&&p.t==='q'&&p.c
 function tryEnd(P,S,side,kind){const n=P.length,g=P[n-1],s=S[n-1],win=kind!=='endings';if(n<2)return null;if(getStatus(g)==='checkmate')return g.turn===side?{k:'lost',by:'mated'}:{k:'won',by:'mate'};
   const d=tryDraw(P);if(d)return {k:win?'drawn':'held',by:d};if(typeof s!=='number')return null;
   if(win?s<TRY_GONE:s<=-TRY_LOST)return {k:'lost',by:'lead'};
-  if(s>=TRY_SAFE&&tryQueens(g,side)>tryQueens(g,opp(side)))return {k:'won',by:'queen'};
+  const more=(x)=>tryQueens(x,side)-tryQueens(x,opp(side));if(s>=TRY_SAFE&&more(g)>Math.max(0,more(P[0])))return {k:'won',by:'queen'};
   if(n>TRY_RUN&&S.slice(-TRY_RUN).every(x=>typeof x==='number'&&x>=TRY_SAFE))return {k:'won',by:'safe'};
   if(!win&&g.turn===side&&Math.abs(s)<=TRY_LEVEL&&P.filter((x,i)=>i>0&&x.turn!==side).length>=TRY_HOLD)return {k:'held',by:'moves'};
   return null;}
