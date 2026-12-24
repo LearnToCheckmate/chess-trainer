@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a28ae5c..b9da591 100644
+index c0f172d..21d6767 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -23343,3 +23343,3 @@ function AppMain(){
-         const _rvDis=mode==='play'&&!((((opponent==='online'?(onlineGame&&onlineGame.moves):game.history))||[]).length>=2);   /* PL17: beside MOVES in an online game the magnifier opens the game's review; off until there is something to review, as in the row and in the sheet */
+@@ -24344,3 +24344,3 @@ function AppMain(){
+         const _rvNo=mode==='play'&&opponent==='online'&&!(onlineGame&&onlineGame.result);
 -        const _noteTap=(mode==='play'&&coachLive&&boardGame.history.length>0)?(e)=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,[role=button]'))return;
 +        const _noteTap=(mode==='play'&&coachLive&&boardGame.history.length>9999)?(e)=>{const t=e.target;if(t&&t.closest&&t.closest('button,a,[role=button]'))return;
            const ls=e.currentTarget.querySelector('.scroll'),bx=ls?ls.getBoundingClientRect():null;let p=boardGame.history.length,bd=Infinity;

@@ -1,5 +1,0 @@
-/* WHAT HE HAS PRACTICED is kept apart from what was read (ct_spotwork: {v, s: a spot's id -> {at, p}}): at, when he first practiced it, and p, by position, what became of it - ok, the day
-   he found it at the first try or on its return, or again, the wait DR7 gives a missed card (againState). It follows the position, so new games change the set and not his progress. */
-const SPOT_W='ct_spotwork';
-const spotWorkLoad=()=>{try{const o=JSON.parse(localStorage.getItem(SPOT_W)||'null');return o&&o.v===1&&skObj(o.s)!==SK_BAD?o:{v:1,s:{}};}catch(e){return {v:1,s:{}};}};
-const spotWorkSave=(o)=>{try{storePut((k,v)=>localStorage.setItem(k,v),SPOT_W,JSON.stringify(o));}catch(e){}};
