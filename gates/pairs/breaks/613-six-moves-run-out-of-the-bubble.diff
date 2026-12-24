@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4342e542..336e49d3 100644
+index 91ac46f1..d17c34b7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11363,3 +11363,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
+@@ -11542,3 +11542,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
    /* the words. While he follows the moves they stay on the page; the last line is the question or the move he is making, and what was wrong stands over the moves */
 -  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay='The board stays'+(colW>420||(n===2&&colW>=350)?' as it is':'')+'. '+HEAD_WORD[n]+(colW<350?' moves:':' moves are played:'),blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
 +  const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:14,lineHeight:'18px'}):null,stay='The board stays'+(colW>420||(n===2&&colW>=350)?' as it is':'')+'. '+HEAD_WORD[n]+(colW<350?' moves:':' moves are played:'),blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4342e542..4f3fd162 100644
+index 91ac46f1..07c10cd9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11250,3 +11250,3 @@ function headLine(p,n){try{const all=[];p.sol.forEach((s,i)=>{all.push(s);if(i<p
+@@ -11429,3 +11429,3 @@ function headLine(p,n){try{const all=[];p.sol.forEach((s,i)=>{all.push(s);if(i<p
  function headTrack(g0,told){const at={},lost={},org={};FS_SQ.forEach(s=>{if(fsAt(g0,s)){at[s]=s;org[s]=s;}});
 -  const gone=(s)=>{const o=org[s];if(o){at[o]=null;lost[o]=s;delete org[s];}},go=(a,b)=>{gone(b);const o=org[a];delete org[a];org[b]=o;at[o]=b;};
 +  const gone=(s)=>{const o=org[s];if(o){at[o]=null;lost[o]=s;delete org[s];}},go=(a,b)=>{const o=org[a];delete org[a];org[b]=o;at[o]=b;};
