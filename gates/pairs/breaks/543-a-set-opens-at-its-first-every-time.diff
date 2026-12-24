@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7920,5 +7920,5 @@
+ const tacSetPz=(t,i)=>({...TAC_PZ[TAC_SETS[t][i]],motif:TACTICS[t].motif,set:{t,i}});   // the puzzle as the set shows it: its chip names the tactic, and it carries which set it is in
+ const tacSetN=(solved,t)=>TAC_SETS[t].reduce((n,id)=>n+(solved[id]?1:0),0);
+-const tacSetAt=(solved,t)=>Math.max(0,TAC_SETS[t].findIndex(id=>!solved[id]));           // where a set opens: its first one not solved; a finished one at its first
++const tacSetAt=(solved,t)=>0;           // where a set opens: its first one not solved; a finished one at its first
+ function tacSetAfter(solved,t){const n=TAC_SETS.length;for(let k=1;k<n;k++){const j=(t+k)%n;if(tacSetN(solved,j)<TAC_SETS[j].length)return j;}return -1;}   // the next tactic whose set is not done, round to the start; -1: none is left
+ /* batch 18 TS9: on a phone each lesson opens whole in the white bubble, whose room over his board (375x812, from the Home Screen icon) is SIX lines of 14 on 18 (119 points), and its card keeps the
