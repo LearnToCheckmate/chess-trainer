@@ -412,7 +412,7 @@ exports.askWhy = onCall(
     try {
       const r = await fetch(ASK.ASK_URL, {
         method: "POST",
-        headers: ASK.askHeaders(ANTHROPIC_API_KEY.value()),
+        headers: ASK.askHeaders(String(ANTHROPIC_API_KEY.value() || "").trim()),   // a key pasted with a space or a line end behind it still works
         body: JSON.stringify(ASK.askBody(a)),
         signal: ctl.signal,
       });

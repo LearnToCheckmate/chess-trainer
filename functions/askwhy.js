@@ -20,6 +20,7 @@
 "use strict";
 const ASK_MAX_Q = 300;          // characters in one question (the app's box holds the same)
 const ASK_MAX_PGN = 12000;      // characters of PGN sent with it (a long game is cut from the front: the moves near the question matter most)
+const ASK_READ_PGN = 60000;     // characters of what was sent that are read at all: the longest game with its clock times is well under it
 const ASK_HISTORY = 4;          // earlier questions and answers of this game sent as context
 const ASK_MAX_ANSWER = 1200;    // characters of answer returned
 const ASK_URL = "https://api.anthropic.com/v1/messages";
@@ -49,7 +50,7 @@ function cleanAsk(d) {
   if (question.length < 2) return {err: "Type a question first."};
   const fen = flat(d.fen, 100);
   if (!FEN_RE.test(fen)) return {err: "That position could not be read. Close the sheet and try again."};
-  const pgnAll = askGame(d.pgn);
+  const pgnAll = askGame(String(d.pgn == null ? "" : d.pgn).slice(-ASK_READ_PGN));
   const pgn = pgnAll.length > ASK_MAX_PGN ? pgnAll.slice(pgnAll.length - ASK_MAX_PGN) : pgnAll;
   const hist = Array.isArray(d.history) ? d.history.slice(-ASK_HISTORY).map((h) => ({q: flat(h && h.q, ASK_MAX_Q), a: flat(h && h.a, ASK_MAX_ANSWER)})).filter((h) => h.q && h.a) : [];
   return {question, fen, pgn, move: flat(d.move, 24), grade: flat(d.grade, 24), best: flat(d.best, 24), side: d.side === "b" ? "b" : (d.side === "w" ? "w" : ""), history: hist};
