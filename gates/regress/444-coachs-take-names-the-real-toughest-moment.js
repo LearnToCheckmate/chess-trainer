@@ -47,9 +47,9 @@ const TAKES=[   // [the game, the voice, the take]: RE-KEYED RV85, the whole tak
 ];
 const STALE={'':'10.Qe6 was stalemate, and 10.Bc4 was mate in four. ',w:'10.Qe6 was stalemate, and 10.Bc4 was mate in four. ',b:'Saved by stalemate: 10.Qe6 left you no move. '};
 const HIS=[   // his own games: how the take begins, and what it must not name
-  ['174109203248',/^16\.\.\.f6 /,/29\.\.\.Rxc2/,'it named 29...Rxc2+, graded Good, with White already 7 up'],
-  ['173941014600',/^32\.f4 /,/55\.Kd3/,'it named 55.Kd3, graded Excellent, with Black already 10 up'],
-  ['174163160162',/^(?:Their \d+\.[^.\s]\S* gave you |\d+\.\.\.\S+ .*(?:won|mate|ahead))/,/22\.\.\.Bd3/,'22...Bd3 allowed a forced mate, White missed it and he won; the reviews built here grade no move above Good, so the take names the slip of theirs'],
+  ['817971438407',/^16\.\.\.f6 /,/29\.\.\.Rxc2/,'it named 29...Rxc2+, graded Good, with White already 7 up'],
+  ['807013122613',/^32\.f4 /,/55\.Kd3/,'it named 55.Kd3, graded Excellent, with Black already 10 up'],
+  ['820632714781',/^(?:Their \d+\.[^.\s]\S* gave you |\d+\.\.\.\S+ .*(?:won|mate|ahead))/,/22\.\.\.Bd3/,'22...Bd3 allowed a forced mate, White missed it and he won; the reviews built here grade no move above Good, so the take names the slip of theirs'],
 ];
 const SLIP=/^(Inaccuracy|Mistake|Blunder|Miss)$/;
 const chance=(cp)=>100/(1+Math.exp(-0.00368208*cp));   // this file's own: Lichess's published curve, the share of the point a score is worth

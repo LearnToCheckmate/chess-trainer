@@ -7,7 +7,7 @@
 // blender"]. The row's star number added Best and Great together and the line carried a Mistake count he did not ask for.
 //
 // WHAT IT ASSERTS:
-//  (a) TC-R187a END TO END, kunal761: the Opera game stored under his account (jsmiller1112, White) and reviewed from the games list.
+//  (a) TC-R187a END TO END, kunal761: the Opera game stored under his account (jfiddler1112, White) and reviewed from the games list.
 //      DENOMINATOR the summary is reached and his column's Best and Great cells are read. Then the stored tally's bril, best, grt and blun
 //      equal his column's Brilliant, Best, Great and Blunder - book plies kept out as the summary keeps them - and, after a reload, the
 //      row prints those same numbers (gstat-best, gstat-great, gstat-blun; the brilliant pill below the result badge when it is non-zero).
@@ -29,7 +29,7 @@
 // CONTROL-RECORD: 6113d5da 2026-12-08 total=40 red=9 scope=trial:fb3b12d878df how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): a fresh run of today's gate on the tree before the card change (1e0c21e8's chess.jsx 557dfec0bcfe, built as a #555 trial) - TC-R187a's row line, TC-R187b, c, g and i at both sizes red (9); the real tree (trial 580c14cca8cf) 40/0
 const L=require('../lib');const R=require('../drive/review');
 const DAY=86400000;
-const OPERA={src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz'};
+const OPERA={src:'cc',acct:'jfiddler1112',pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz'};
 const readRow=(b,i)=>b.page.evaluate((i)=>{const r=document.querySelectorAll('[data-ct="game-row"]')[i];if(!r)return null;const t=s=>{const e=r.querySelector(s);return e?e.textContent.replace(/\s+/g,' ').trim():null;};
   /* batch 13 (jobs/review-depth-per-game-on-the-new-game-card-2026-11-15): THE THREE ROW CARD. The counts are four boxes in the card's third row
      (gstat-bril, gstat-best, gstat-great, gstat-blun); the brilliant count is the first of them, under the result box and exactly as wide,
@@ -40,7 +40,7 @@ const readRow=(b,i)=>b.page.evaluate((i)=>{const r=document.querySelectorAll('[d
   return {best:t('[data-ct="gstat-best"]'),great:t('[data-ct="gstat-great"]'),both:t('[data-ct="gstat-bestgreat"]'),blun:t('[data-ct="gstat-blun"]'),line:boxes.length?boxes.map(c=>c.textContent.replace(/\s+/g,' ').trim()).join(' '):null,tops,pill:pill?pill.textContent.replace(/\s+/g,' ').trim():null,pillInCol:under};},i);
 L.run(async()=>{
   // (a) end to end
-  {const store={ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[{...OPERA,date:Date.now()-DAY}]},ct_pool:'3',ct_bril_reset_v1:'1'};
+  {const store={ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':[{...OPERA,date:Date.now()-DAY}]},ct_pool:'3',ct_bril_reset_v1:'1'};
    const b=await L.launch({geo:'kunal761',name:'four-counts-e2e',store});await b.open();
    /* TC-R187d [#550 antagonist A round 2, A2-9]: THE ESTIMATE PATH. Before any review, the background pass grades the listed game with
       analyzeGameCounts (book plies kept out) and stores src 'est'; the row must print THAT tally's Best and Great, split. Read before the

@@ -350,12 +350,12 @@ L.run(async()=>{
        of the STRING, as true of the OPPONENT'S check as of the player's recapture. The position handed to
        sacLine is the one AFTER the opponent's capture, so the mover is to play and out[i] is the mover's
        exactly when i is EVEN; every EVEN-length line therefore ended on the opponent's move. On
-       claude/agents/bench/pgn/184024052818.pgn ply 74 - 37...Rf7, Great, and Kunal2023 is BLACK, so this
+       claude/agents/bench/pgn/842181539640.pgn ply 74 - 37...Rf7, Great, and Kunal2023 is BLACK, so this
        is his own game - the line read "If Qxf7+, Kxf7 Rf1+ and Black is winning", where Rf1+ is WHITE
        checking Kunal's king. The previous bundle already got that ply right at "Kxf7". That is the exact
        inverse of the feedback this build exists to answer, so the fix is the parity term and this is its
        control. The pv below is built from LEGAL MOVES of the real game, not invented. */
-    const kPgn=require('path').join(__dirname,'..','..','claude','agents','bench','pgn','184024052818.pgn');
+    const kPgn=require('path').join(__dirname,'..','..','claude','agents','bench','pgn','842181539640.pgn');
     let KG=null;
     try{
       const st=E.loadSANs(E.parsePGN(require('fs').readFileSync(kPgn,'utf8')));
@@ -367,7 +367,7 @@ L.run(async()=>{
       KG.pv=[];let gg=KG.after;
       for(const w of ['Kxf7','Rf1+']){const mv=E.getLegal(gg).find(m=>sanOf(gg,m)===w);if(!mv){KG.pv=null;break;}KG.pv.push(uci(mv));gg=E.makeMove(gg,mv);}
     }catch(e){KG={err:String(e.message)};}
-    L.say(!!KG&&KG.san==='Rf7'&&KG.capSan==='Qxf7+'&&!!KG.pv&&KG.pv.length===2,'TC-R10/S22 #504 the veto fixture EXISTS and is the real game - ply 74 of Kunal own 184024052818 is 37...Rf7, its cheapest capture is Qxf7+, and the two-ply forcing continuation Kxf7/Rf1+ is legal from there. Without this S23 and S24 would read an empty list',KG&&{san:KG.san,cap:KG.capSan,pv:KG.pv,err:KG.err});
+    L.say(!!KG&&KG.san==='Rf7'&&KG.capSan==='Qxf7+'&&!!KG.pv&&KG.pv.length===2,'TC-R10/S22 #504 the veto fixture EXISTS and is the real game - ply 74 of Kunal own 842181539640 is 37...Rf7, its cheapest capture is Qxf7+, and the two-ply forcing continuation Kxf7/Rf1+ is legal from there. Without this S23 and S24 would read an empty list',KG&&{san:KG.san,cap:KG.capSan,pv:KG.pv,err:KG.err});
     const kOut=(KG&&KG.pv)?sl(KG.after,KG.pv):[];
     L.say(kOut.length===1&&kOut[0]==='Kxf7','TC-R10/S23 #504 THE VETO CASE: an EVEN-length forcing pv is trimmed back to the MOVER OWN last forcing ply, so Kunal ply 74 reads ["Kxf7"] and not ["Kxf7","Rf1+"]. Before the parity term this returned two plies and the sentence ended on WHITE checking his king while concluding "and Black is winning"',{got:kOut,fullPv:(KG&&KG.pv)||null});
     L.say(rt({capSan:'Qxf7+',replyLine:kOut,replySan:kOut[0],verdict:'and Black is winning'})==='If Qxf7+, Kxf7 and Black is winning.','TC-R10/S23b #504 and the rendered sentence for that ply is byte-identical to what the PREVIOUS bundle printed, so the parity fix removes the degradation rather than papering over it',rt({capSan:'Qxf7+',replyLine:kOut,replySan:kOut[0],verdict:'and Black is winning'}));
@@ -456,9 +456,9 @@ L.run(async()=>{
     /* ── S32 to S33: EVERY PLY PAST THE FIRST MUST BE FORCING ─────────────────────────────────────────
        #512 antagonist B, F2, veto upheld. The first trim loop tested only the LAST surviving ply, so an
        intermediate QUIET ply could sit inside the line if the ply after it was a capture. B measured two
-       on real games, both SHIP-only where main printed one ply: 174540842570 ply 74 read
+       on real games, both SHIP-only where main printed one ply: 837883427478 ply 74 read
        "If exf6+, Kxf6 f5 gxf5" with f5 being White's quiet pawn push presented as what the opponent
-       plays, and 174386847848 ply 31 read "If Bxe5, h3 Bc6 Bxc6" where neither h3 nor Bc6 is forcing.
+       plays, and 834144112187 ply 31 read "If Bxe5, h3 Bc6 Bxc6" where neither h3 nor Bc6 is forcing.
        THE STANDARD WAS ALREADY IN THE FILE: explainAnno's pvForcing is `_pv.every(...)` and its comment
        says a continuation "is only an EXPLANATION when it is forcing ... EVERY move in it is a capture,
        a check or mate". So this was a contradiction with the app's own rule, not a judgement call. */
@@ -1040,7 +1040,7 @@ L.run(async()=>{
      Block 4's sweep is correct and VACUOUS against the app: on the Opera Game the engine's runner-up is never the
      move actually played, so chess.jsx's `!(am.fr===pl.fr&&...)` guard never fires, and #422's antagonist A built
      a bundle with that guard deleted and got 28 pass / 0 fail with a byte-identical sweep, at ct_pool 3 AND 1.
-     THE FIXTURE IS KUNAL'S OWN GAME, claude/agents/bench/pgn/184024052818.pgn - the game where he found the
+     THE FIXTURE IS KUNAL'S OWN GAME, claude/agents/bench/pgn/842181539640.pgn - the game where he found the
      defect by hand (#420, 19...Bxh3). MEASURED at #545 with a probe that walks all 85 plies the way block 4 does:
      on the guard-deleted bundle b37e93213529 THREE plies name the played move as their own alternative -
      41...Qh3+ ('only other try'), 24.c4 ('only other try') and 19...Bxh3 ('as good on paper') - and on the
@@ -1049,7 +1049,7 @@ L.run(async()=>{
      branch the device can select or it is not a gate). THREE ASSERTIONS PER POOL, A FIXED COUNT, for block 4's
      reason: per-clause assertions would make the suite total drift with the engine's answers. The offending
      plies travel in the red payload. */
-  const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
+  const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/842181539640.pgn','utf8');
   const KPLIES=85;
   for(const pool of ['3','1'])ST.play('TC-R10b pool '+pool,async()=>{
     const k=await L.launch({geo:'kunal',name:'review-bxh3-guard-pool'+pool,store:{ct_pool:pool}});await k.open();
@@ -1076,7 +1076,7 @@ L.run(async()=>{
     const kClause=ks.filter(r=>r.form&&r.alt);
     const kSelf=kClause.filter(r=>bare(r.alt)===bare(r.played));
     for(const r of kClause) L.note('      pool '+pool+'  '+r.head.replace(/\s+/g,' ').slice(0,20).padEnd(20)+' played '+String(r.played).padEnd(7)+' alt '+String(r.alt).padEnd(7)+(bare(r.alt)===bare(r.played)?'  <- NAMES THE PLAYED MOVE':''));
-    L.say(ks.length>=KPLIES-2,'TC-R10b pool '+pool+': the sweep walked Kunal’s whole game (184024052818, '+KPLIES+' plies) rather than reading one screen repeatedly',{pliesRead:ks.length,want:KPLIES});
+    L.say(ks.length>=KPLIES-2,'TC-R10b pool '+pool+': the sweep walked Kunal’s whole game (842181539640, '+KPLIES+' plies) rather than reading one screen repeatedly',{pliesRead:ks.length,want:KPLIES});
     // THE DENOMINATOR: the three plies where the guard was MEASURED to fire are among those read. Asserted on
     // its own line, because the headline below is satisfied by a sweep that never reached them.
     const need=['19… Bxh3','24. c4','41… Qh3+'].filter(h=>!heads.includes(h));

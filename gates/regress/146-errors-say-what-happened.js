@@ -194,7 +194,7 @@ L.run(async()=>{
     await b.open();
     const paste=async(pgn)=>{const n0=hits.length;await b.tile('Review');await b.page.locator('textarea').first().fill(pgn);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:1200});
       await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(2500);const n=hits.slice(n0);await b.home();await b.settle(500);return n;};
-    let cc=[],other=[];try{cc=await paste(R.PGN_OPERA);other=await paste(R.PGN_OPERA.replace('[Site "Chess.com"]','[Site "Paris"]').replace(/Jsmiller1112/g,'GateParisWhite').replace(/DukeKarlCountIsouard99/g,'GateParisBlack'));/* new names: the first paste's 404s are cached as answers, so the same names would ask nothing on either bundle */}catch(e){L.note('paste: '+String(e).slice(0,140));}
+    let cc=[],other=[];try{cc=await paste(R.PGN_OPERA);other=await paste(R.PGN_OPERA.replace('[Site "Chess.com"]','[Site "Paris"]').replace(/Jfiddler1112/g,'GateParisWhite').replace(/DukeKarlCountIsouard99/g,'GateParisBlack'));/* new names: the first paste's 404s are cached as answers, so the same names would ask nothing on either bundle */}catch(e){L.note('paste: '+String(e).slice(0,140));}
     L.say(cc.filter(u=>/pub\/player\//.test(u)).length>=1,'TC-R222 PRECONDITION a game whose PGN says Chess.com looks its players up there ('+cc.length+' requests)',cc.slice(0,2));
     L.say(other.length===0,'TC-R222l a game from anywhere else sends no name to Chess.com or Lichess ('+other.length+' requests'+(other.length?': '+other[0]:'')+')',other.slice(0,3));
     L.say(b.errs.length===0,'TC-R222 zero app errors (site lookups)',b.errs.slice(0,3));await b.close();

@@ -27,7 +27,7 @@
 // CONTROL-RECORD: 307a3665 2026-12-23 total=7 red=4 scope=env:CT_G485_ONLY=looks-kunal761 how=RV60, the tree before (bundle f365bd5d9907) at 375x761: a guess and a review look the same, so e (the colours, and the opponent's mark), f and h are red; the contrast floor and the app errors stay green
 const zlib=require('zlib');const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract.js');
 const GV=E.GRADE_VER,DAY=86400000,T0=Date.now();
-const OPERA={src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:T0-DAY};
+const OPERA={src:'cc',acct:'jfiddler1112',pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:T0-DAY};
 // five games of one account; the moves are the same short ones, the tallies are written by hand
 const MV='1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 1-0';
 const G=['Guess','Same','Zeros','Older','Nobody'].map((o,i)=>({src:'cc',acct:'anna',white:'Anna',black:o,wr:'win',tc:'blitz',date:T0-(i+1)*DAY,pgn:'[White "Anna"]\n[Black "'+o+'"]\n[Result "1-0"]\n'+(o==='Nobody'?'[SetUp "1"]\n[FEN "no board here"]\n':'')+'\n'+MV}));
@@ -57,7 +57,7 @@ async function contrasts(b){const out=[];const n=await b.page.locator('[data-ct=
     const bg=[...N].sort((a,z)=>z[1]-a[1])[0][0].split(',').map(Number);const ink=[0,1,2].map(i=>x.ink[i]*x.ink[3]+bg[i]*(1-x.ink[3]));out.push({card:c.opp,k:x.k,n:x.n,r:ratio(ink,bg),bg,ink:ink.map(Math.round)});}}return out;}
 L.run(async()=>{const ONLY=process.env.CT_G485_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);   // CT_G485_ONLY=story,looks runs one half; looks-se and the like one size (never the graded run)
   // -- the audit's game, reviewed from the list --
-  if(on('story')){const T='kunal761: TC-RV60';R.shareAnalysis(true);const b=await L.launch({geo:'kunal761',name:'g485-story',store:{ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_acctasked:{'cc:jsmiller1112':1},ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[OPERA]}}});await b.open();
+  if(on('story')){const T='kunal761: TC-RV60';R.shareAnalysis(true);const b=await L.launch({geo:'kunal761',name:'g485-story',store:{ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_acctasked:{'cc:jfiddler1112':1},ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':[OPERA]}}});await b.open();
     const tally=()=>b.page.evaluate(()=>{try{const g=JSON.parse(localStorage.getItem('ct_gamestats')||'{}');const k=Object.keys(g)[0];return k?g[k]:null;}catch(e){return null;}});let est=null,c1=null,c2=null,sum=null,st=null;
     try{await b.tile('Review');await b.settle(700);for(let i=0;i<80&&!est;i++){const t=await tally();if(t&&t.src==='est')est=t;else await b.settle(400);}await b.settle(500);c1=(await cards(b))[0];await b.shot('485-kunal761-before');}catch(e){L.note('before: '+String(e).slice(0,160));}
     try{await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(1500);

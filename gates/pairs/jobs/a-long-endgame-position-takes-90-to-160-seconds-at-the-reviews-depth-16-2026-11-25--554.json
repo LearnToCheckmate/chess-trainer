@@ -1,6 +1,6 @@
 {
  "job": "a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25",
- "about": "#554 (B3). His game 174055211202 (game 29 of gates/fixtures/kunal/kunal-40.pgn) is reviewed at kunal761, pool 3, with a bounded amount of engine work: every review worker gets REVIEW_HASH_MB (64, his q10 answer B), the whole game costs at most 240 M nodes (214.5 M measured; 341.7 M at 16 MB) and its costliest position at most 81 M (72.2 M; 132.8 M at 16 MB). Node counts are deterministic at the review's depth 16 from a cleared table, so the line is load-free; wall time is printed by the gate and not graded. NOT COVERED: his phone's time; the single-worker review path (gate 294 runs the pool).",
+ "about": "#554 (B3). His game 815423510804 (game 29 of gates/fixtures/kunal/kunal-40.pgn) is reviewed at kunal761, pool 3, with a bounded amount of engine work: every review worker gets REVIEW_HASH_MB (64, his q10 answer B), the whole game costs at most 240 M nodes (214.5 M measured; 341.7 M at 16 MB) and its costliest position at most 81 M (72.2 M; 132.8 M at 16 MB). Node counts are deterministic at the review's depth 16 from a cleared table, so the line is load-free; wall time is printed by the gate and not graded. NOT COVERED: his phone's time; the single-worker review path (gate 294 runs the pool).",
  "gate": "gates/regress/294-a-long-endgame-review-is-bounded-by-its-work.js",
  "checks": [
   "^TC-R535[a-d] "

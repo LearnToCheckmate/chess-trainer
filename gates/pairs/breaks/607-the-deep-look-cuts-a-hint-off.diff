@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20695,7 +20695,7 @@
+   const awayHint=()=>awayBest((g,mv,u)=>pzSayHint(cardHint({uci:u},g)));
+   const awayShow=()=>awayBest((g,mv)=>{const p=curPuzRef.current,san=spotSan(g,mv);p.sol=[san];pzShownRef.current=true;setPuzReveal(true);pzShowSay(p);setPuzMsg('\u{1F441} Play '+san+'. The two squares are lit.');});
+   const awayFacts=async(T)=>{if(T.F||T.reads)return;T.reads=true;const live=()=>awayOn(T),rest=(ms)=>new Promise(r=>setTimeout(r,ms)),x=trySlip(T.e,T.kind);
+-    const ask=async(f)=>{for(let n=0;n<60&&live();n++){if(!T.busy&&!T.ask){const d=T.deep={k:tryKey(f),p:awayLook(f,true)},v=await d.p;if(T.deep===d)T.deep=null;if(v)return v;}await rest(300);}return null;};await rest(300);const at=live()&&(x.mv||T.kind!=='endings')?await ask(toFEN(x.g)):null,out=at&&x.post?await ask(toFEN(x.post)):null;T.reads=false;
++    const ask=async(f)=>{for(let n=0;n<60&&live();n++){if(!T.busy){const d=T.deep={k:tryKey(f),p:awayLook(f,true)},v=await d.p;if(T.deep===d)T.deep=null;if(v)return v;}await rest(300);}return null;};await rest(300);const at=live()&&(x.mv||T.kind!=='endings')?await ask(toFEN(x.g)):null,out=at&&x.post?await ask(toFEN(x.post)):null;T.reads=false;
+     if(!live()||!at||(x.post&&!out))return;if(T.kind!=='endings')T.S[0]=spotHis(at.w,T.side);T.F={at,out};if(T.end&&!T.wait)awayTell(T);};
+   // a card he has done, looked back at: as it stood at the end, or with its first board when it was done on an earlier visit
+   const awayShown=(obj,rec)=>{if(!rec||!loadExternal(obj))return false;if(rec.shown){pzShownRef.current=true;pzShownSpend();}setPuzSolved(true);setPuzSide(null);

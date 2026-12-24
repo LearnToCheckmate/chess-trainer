@@ -212,7 +212,7 @@ L.run(async()=>{
      await b.close();}
   }
   // ── E3. THE CARD THE REVIEW STORES, ON THE BUNDLE [#550 HEX-T-08] ─────────────────────────────────────────────────────────────
-  // The Opera Game from the seeded account's own games list (drive/review SEED: Jsmiller1112 as White), reviewed by the app's engine; the
+  // The Opera Game from the seeded account's own games list (drive/review SEED: Jfiddler1112 as White), reviewed by the app's engine; the
   // Brilliant cards it writes to ct_mybrilliancies are read back. Measured on trial 983bc1598719: 10.Nxb5 reads "If cxb5, Bxb5+ ..." and
   // 16.Qb8+ "If Nxb8, Rd8#." - both the game's own continuation; the fork card (13.Rxd7) keeps its fork sentence.
   // RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23), NOT RUN ON A BUNDLE YET: each card's words are now read off the review's own
@@ -220,7 +220,7 @@ L.run(async()=>{
   // reader: its closing is what the app's own reader says of the line the card kept (so the fork card says what its line wins, and names the fork only where the line shows
   // nothing won); E18 also wants the line on every card.
   const closeOf=(c)=>{try{const p=E.fromFEN(c.fen),m=E.uciToMove(p,c.uci);const was=p.board[m.tr][m.tc];const W=E.brilWinTxt(p,m,[String(c.uci).toLowerCase()].concat(c.bl||[]),{gSq:E.rc2sq(m.tr,m.tc),capT:was?was.t:null},null);return {k:W[0],t:W[1]};}catch(e){return {k:'threw',t:String(e&&e.message||e)};}};
-  {const R=require('../drive/review');const st=Object.assign({},R.SEED,{ct_ccuser:'jsmiller1112',ct_pool:'3'});
+  {const R=require('../drive/review');const st=Object.assign({},R.SEED,{ct_ccuser:'jfiddler1112',ct_pool:'3'});
    const b=await L.launch({geo:'kunal761',name:'r209f-cards',store:st});await b.open();let ok=true;
    try{await b.tile('Review');await b.settle(1200);await b.tapText(/DukeKarlCountIsouard99/,{wait:1500});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(10000);}catch(e){ok=false;}
    const cards=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mybrilliancies')||'[]');}catch(e){return [];}});

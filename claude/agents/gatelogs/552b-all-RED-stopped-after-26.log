@@ -1004,19 +1004,19 @@ PASS TC-R194g K1 rule 3: the rook on c1 is left to the CHECKING knight (chk 5), 
 PASS TC-R194g K2 not clearly best (next best +0.4, gap 0.91): not Brilliant  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":0,"gapWin":0.91,"originPre":0,"hangAge":null,"chk":0}]
 PASS TC-R194g K3 not the engine's first line: not Brilliant  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":2.72,"gapWin":-2.72,"originPre":0,"hangAge":null,"chk":0}]
 PASS TC-R194g K4 taking a piece that is not the checker but leaving nothing the checker can win: chk 0, not Brilliant  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":0,"gapWin":29.7,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT01 17.Bxh7+ (174386847848) is Brilliant under rule 3: land sac 2, lossWin 4.86  [{"ok":true,"arm":"land","gT":"b","gSq":"h7","sac":2,"lossWin":4.86,"gapWin":-4.86,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT02 19...Bxh3 (184024052818) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"h3","sac":2,"lossWin":0,"gapWin":0.17,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT03 22...Qxc3 (184222697658) is Brilliant under rule 3: land sac 8, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"c3","sac":8,"lossWin":0,"gapWin":3.46,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT04 25.Bxg6 (184267782076) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g6","sac":2,"lossWin":0,"gapWin":14.87,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT05 18...Bxg2 (185958880758) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g2","sac":2,"lossWin":0,"gapWin":16.01,"originPre":2,"hangAge":null,"chk":0}]
-PASS TC-R194h FT06 19.Nf1 (184766858946) is Brilliant under rule 3: hang sac 4, lossWin 3.4  [{"ok":true,"arm":"hang","gT":"r","gSq":"h5","sac":4,"lossWin":3.4,"gapWin":-3.4,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT07 7...Nf6 (185721181566) is Brilliant under rule 3: hang sac 5, lossWin 0  [{"ok":true,"arm":"hang","gT":"r","gSq":"h8","sac":5,"lossWin":0,"gapWin":7.19,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT08 22...Qh3 (184628225358) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"c5","sac":3,"lossWin":0,"gapWin":75.18,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT09 20.Bxa6 (186474370120) is Brilliant under rule 3: land sac 2, lossWin 2.28  [{"ok":true,"arm":"land","gT":"b","gSq":"a6","sac":2,"lossWin":2.28,"gapWin":-2.28,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT10 21.g3 (186474370120) is Brilliant under rule 3: hang sac 2, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a6","sac":2,"lossWin":0,"gapWin":6.47,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT11 29.c6 (186474370120) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a3","sac":3,"lossWin":0,"gapWin":-0.91,"originPre":0,"hangAge":1,"chk":0}]
-PASS TC-R194h FT12 18.Rxe4 (185163502752) is Brilliant under rule 3: land sac 2, lossWin 2.27  [{"ok":true,"arm":"land","gT":"r","gSq":"e4","sac":2,"lossWin":2.27,"gapWin":-2.27,"originPre":0,"hangAge":null,"chk":0}]
-PASS TC-R194h FT13 30...Qf1+ (185163502752) is Brilliant under rule 3: land sac 4, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"f1","sac":4,"lossWin":0,"gapWin":60.52,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT01 17.Bxh7+ (834144112187) is Brilliant under rule 3: land sac 2, lossWin 4.86  [{"ok":true,"arm":"land","gT":"b","gSq":"h7","sac":2,"lossWin":4.86,"gapWin":-4.86,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT02 19...Bxh3 (842181539640) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"h3","sac":2,"lossWin":0,"gapWin":0.17,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT03 22...Qxc3 (848639339156) is Brilliant under rule 3: land sac 8, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"c3","sac":8,"lossWin":0,"gapWin":3.46,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT04 25.Bxg6 (850114747015) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g6","sac":2,"lossWin":0,"gapWin":14.87,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT05 18...Bxg2 (885960125775) is Brilliant under rule 3: land sac 2, lossWin 0  [{"ok":true,"arm":"land","gT":"b","gSq":"g2","sac":2,"lossWin":0,"gapWin":16.01,"originPre":2,"hangAge":null,"chk":0}]
+PASS TC-R194h FT06 19.Nf1 (859415310523) is Brilliant under rule 3: hang sac 4, lossWin 3.4  [{"ok":true,"arm":"hang","gT":"r","gSq":"h5","sac":4,"lossWin":3.4,"gapWin":-3.4,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT07 7...Nf6 (878854692085) is Brilliant under rule 3: hang sac 5, lossWin 0  [{"ok":true,"arm":"hang","gT":"r","gSq":"h8","sac":5,"lossWin":0,"gapWin":7.19,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT08 22...Qh3 (856766735316) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"c5","sac":3,"lossWin":0,"gapWin":75.18,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT09 20.Bxa6 (898557615294) is Brilliant under rule 3: land sac 2, lossWin 2.28  [{"ok":true,"arm":"land","gT":"b","gSq":"a6","sac":2,"lossWin":2.28,"gapWin":-2.28,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT10 21.g3 (898557615294) is Brilliant under rule 3: hang sac 2, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a6","sac":2,"lossWin":0,"gapWin":6.47,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT11 29.c6 (898557615294) is Brilliant under rule 3: hang sac 3, lossWin 0  [{"ok":true,"arm":"hang","gT":"b","gSq":"a3","sac":3,"lossWin":0,"gapWin":-0.91,"originPre":0,"hangAge":1,"chk":0}]
+PASS TC-R194h FT12 18.Rxe4 (866310656647) is Brilliant under rule 3: land sac 2, lossWin 2.27  [{"ok":true,"arm":"land","gT":"r","gSq":"e4","sac":2,"lossWin":2.27,"gapWin":-2.27,"originPre":0,"hangAge":null,"chk":0}]
+PASS TC-R194h FT13 30...Qf1+ (866310656647) is Brilliant under rule 3: land sac 4, lossWin 0  [{"ok":true,"arm":"land","gT":"q","gSq":"f1","sac":4,"lossWin":0,"gapWin":60.52,"originPre":0,"hangAge":null,"chk":0}]
 PASS TC-R194h F-ALL 13 of 13 named chess.com Brilliants are Brilliant under rule 3 (13 of 13)
 PASS TC-R194i G1 the review grader, second leave: Brilliant (Brilliant)  [{"ok":true,"arm":"hang","gT":"b","gSq":"c4","sac":3,"lossWin":0,"gapWin":0.91,"originPre":0,"hangAge":2,"chk":0}]
 PASS TC-R194i G2 the review grader, third leave: stale, not Brilliant (Best, age 3)  [{"ok":false,"arm":"land","gT":null,"gSq":null,"sac":0,"lossWin":0,"gapWin":0.91,"originPre":0,"hangAge":3,"chk":0}]
@@ -1229,7 +1229,7 @@ PASS TC-R118 375x761: DENOMINATOR the coach sentence was measured at 85 of 85 pl
 PASS TC-R118 375x761: at every ply the sentence's unclamped height fits its box (tightest: ply 27, 50.67 in 51)  [{"over":[],"tightest":{"ply":27,"ch":51,"sh":50.67,"clamp":3,"lh":16.9,"txt":"White’s best move. It takes the pawn back, so material is ev"}}]
 PASS TC-R118 375x730: DENOMINATOR the coach sentence was measured at 85 of 85 plies of Kunal's game (at least 80)  [{"n":85}]
 PASS TC-R118 375x730: at every ply the sentence's unclamped height fits its box (tightest: ply 27, 50.67 in 51)  [{"over":[],"tightest":{"ply":27,"ch":51,"sh":50.67,"clamp":3,"lh":16.9,"txt":"White’s best move. It takes the pawn back, so material is ev"}}]
-     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/184024052818.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/120-coach-sentence-fits-portrait.js
+     inputs observed (6 repository files read through fs or require): app.js claude/agents/bench/pgn/842181539640.pgn gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/120-coach-sentence-fits-portrait.js
 COVERAGE 120-coach-sentence-fits-portrait geos=kunal761,kunal730 configs=store=ct_pool
 120-coach-sentence-fits-portrait: 5 pass, 0 fail
     120-coach-sentence-fits-portrait: green (5 PASS)

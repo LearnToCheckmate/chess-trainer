@@ -6,10 +6,10 @@
  "tests": [
   {
    "id": "FT01",
-   "game": "174386847848",
+   "game": "834144112187",
    "label": "17.Bxh7+",
    "san": "Bxh7+",
-   "source": "fixedTests, game 174386847848",
+   "source": "fixedTests, game 834144112187",
    "fen": "r4rk1/1p1b1ppp/p3p3/4b2q/2p1B3/2P5/PPQ2PPP/R1B1R1K1 w - - 0 1",
    "loss": 53,
    "evA": -0.53,
@@ -21,10 +21,10 @@
   },
   {
    "id": "FT02",
-   "game": "184024052818",
+   "game": "842181539640",
    "label": "19...Bxh3",
    "san": "Bxh3",
-   "source": "fixedTests, game 184024052818",
+   "source": "fixedTests, game 842181539640",
    "fen": "r1q2rk1/2pb2bp/6p1/p1ppp3/8/2PP1NNP/PPQ2PP1/R4RK1 b - - 0 1",
    "loss": 0,
    "evA": -1.41,
@@ -36,10 +36,10 @@
   },
   {
    "id": "FT03",
-   "game": "184222697658",
+   "game": "848639339156",
    "label": "22...Qxc3",
    "san": "Qxc3",
-   "source": "fixedTests, game 184222697658",
+   "source": "fixedTests, game 848639339156",
    "fen": "1k1r1r2/ppp4p/3pBBb1/q1b3P1/5Q2/2P4P/P3RP2/R5K1 b - - 0 1",
    "loss": 0,
    "evA": -0.76,
@@ -51,10 +51,10 @@
   },
   {
    "id": "FT04",
-   "game": "184267782076",
+   "game": "850114747015",
    "label": "25.Bxg6",
    "san": "Bxg6",
-   "source": "fixedTests, game 184267782076",
+   "source": "fixedTests, game 850114747015",
    "fen": "r4rk1/1pp1p2p/p1n2pp1/8/3P4/2P4q/PPB3R1/RQ4K1 w - - 0 1",
    "loss": 0,
    "evA": -0.55,
@@ -66,7 +66,7 @@
   },
   {
    "id": "FT05",
-   "game": "185958880758",
+   "game": "885960125775",
    "label": "18...Bxg2",
    "san": "Bxg2",
    "source": "fixedTests, hill149 25 Oct",
@@ -81,7 +81,7 @@
   },
   {
    "id": "FT06",
-   "game": "184766858946",
+   "game": "859415310523",
    "label": "19.Nf1",
    "san": "Nf1",
    "source": "fixedTests, lowelm9 3 Oct",
@@ -96,7 +96,7 @@
   },
   {
    "id": "FT07",
-   "game": "185721181566",
+   "game": "878854692085",
    "label": "7...Nf6",
    "san": "Nf6",
    "source": "fixedTests, AmberHeron 21 Oct",
@@ -111,7 +111,7 @@
   },
   {
    "id": "FT08",
-   "game": "184628225358",
+   "game": "856766735316",
    "label": "22...Qh3",
    "san": "Qh3",
    "source": "fixedTests, sandycalmlake9 30 Sep",
@@ -126,7 +126,7 @@
   },
   {
    "id": "FT09",
-   "game": "186474370120",
+   "game": "898557615294",
    "label": "20.Bxa6",
    "san": "Bxa6",
    "source": "fixedTestPositions, AmberTempo6 3 Nov",
@@ -141,7 +141,7 @@
   },
   {
    "id": "FT10",
-   "game": "186474370120",
+   "game": "898557615294",
    "label": "21.g3",
    "san": "g3",
    "source": "fixedTestPositions, AmberTempo6 3 Nov",
@@ -156,7 +156,7 @@
   },
   {
    "id": "FT11",
-   "game": "186474370120",
+   "game": "898557615294",
    "label": "29.c6",
    "san": "c6",
    "source": "fixedTestPositions, AmberTempo6 3 Nov",
@@ -171,7 +171,7 @@
   },
   {
    "id": "FT12",
-   "game": "185163502752",
+   "game": "866310656647",
    "label": "18.Rxe4",
    "san": "Rxe4",
    "source": "fixedTestPositionsAdded, DryLake 11 Oct",
@@ -186,7 +186,7 @@
   },
   {
    "id": "FT13",
-   "game": "185163502752",
+   "game": "866310656647",
    "label": "30...Qf1+",
    "san": "Qf1+",
    "source": "fixedTestPositionsAdded, DryLake 11 Oct",
@@ -201,8 +201,8 @@
   }
  ],
  "regrade": {
-  "game": "186474370120 Kunal2023 v AmberTempo6, 3 Nov 2026",
-  "pgn": "[Date \"2026.11.03\"]\n[White \"Kunal2023\"]\n[Black \"AmberTempo6\"]\n[Result \"1-0\"]\n[ECO \"D02\"]\n[WhiteElo \"917\"]\n[BlackElo \"882\"]\n[TimeControl \"300\"]\n[Termination \"Kunal2023 won by checkmate\"]\n[Link \"https://www.chess.com/game/live/186474370120\"]\n[EndTimeUTC \"2026-11-03T17:25:30Z\"]\n[TimeClass \"blitz\"]\n[Rules \"chess\"]\n[ApiWhiteAccuracy \"68.08\"]\n[ApiBlackAccuracy \"52.28\"]\n\n1. d4 e6 2. Nf3 d5 3. c3 a6 4. e3 h6 5. Bd3 Nc6 6. O-O Bd7 7. Re1 Qe7 8. Nbd2 O-O-O 9. Qc2 g5 10. b4 f5 11. a4 Na7 12. Ba3 Qf7 13. Ne5 Qg7 14. c4 Bd6 15. c5 Bxe5 16. dxe5 c6 17. Nf3 g4 18. Nd4 h5 19. Qe2 h4 20. Bxa6 h3 21. g3 Be8 22. b5 Kb8 23. bxc6 Bxc6 24. Nxc6+ Nxc6 25. Rab1 Rd7 26. Rb6 Rc7 27. Reb1 Na5 28. Rxe6 Nc4 29. c6 Nxa3 30. Rxb7+ Rxb7 31. Bxb7 Nh6 32. Qa6 Kc7 33. Rd6 Rd8 34. Qa5+ Kb8 35. Rxd8# 1-0\n",
+  "game": "898557615294 Kunal2023 v AmberTempo6, 3 Nov 2026",
+  "pgn": "[Date \"2026.11.03\"]\n[White \"Kunal2023\"]\n[Black \"AmberTempo6\"]\n[Result \"1-0\"]\n[ECO \"D02\"]\n[WhiteElo \"917\"]\n[BlackElo \"882\"]\n[TimeControl \"300\"]\n[Termination \"Kunal2023 won by checkmate\"]\n[Link \"https://www.chess.com/game/live/898557615294\"]\n[EndTimeUTC \"2026-11-03T17:25:30Z\"]\n[TimeClass \"blitz\"]\n[Rules \"chess\"]\n[ApiWhiteAccuracy \"68.08\"]\n[ApiBlackAccuracy \"52.28\"]\n\n1. d4 e6 2. Nf3 d5 3. c3 a6 4. e3 h6 5. Bd3 Nc6 6. O-O Bd7 7. Re1 Qe7 8. Nbd2 O-O-O 9. Qc2 g5 10. b4 f5 11. a4 Na7 12. Ba3 Qf7 13. Ne5 Qg7 14. c4 Bd6 15. c5 Bxe5 16. dxe5 c6 17. Nf3 g4 18. Nd4 h5 19. Qe2 h4 20. Bxa6 h3 21. g3 Be8 22. b5 Kb8 23. bxc6 Bxc6 24. Nxc6+ Nxc6 25. Rab1 Rd7 26. Rb6 Rc7 27. Reb1 Na5 28. Rxe6 Nc4 29. c6 Nxa3 30. Rxb7+ Rxb7 31. Bxb7 Nh6 32. Qa6 Kc7 33. Rd6 Rd8 34. Qa5+ Kb8 35. Rxd8# 1-0\n",
   "cache": {
    "evW": [
     41,
