@@ -27,6 +27,9 @@ nothing. What it prints:
 - **Winning**: three pawns ahead or more for three half-moves in a row (`AWAY_LEAD`, `AWAY_RUN`). A mate counts as ten pawns.
 - **The slip** is his own move after that, from a position worth 2.0 or more (`AWAY_HOLD`) to one worth less. "Lost most" is measured in winning chances, the app's own measure of a move (`winPct`): from ten pawns ahead to
   five costs little, from three to nothing is the game. What a move left is the lower of the next two readings, because a light search often sees what a move did only after the answer.
+- **A slip of less than a pawn gives way** (`AWAY_SMALL`; the second reader, 24 Dec 2026). It leaves a pawn or more, so the win was not gone with it. Of his later moves the one that took the lead under a pawn is blamed instead:
+  of 2.2 to 1.5 and, later on, 1.5 to 0.3 it is the second. Only where that later move cost more: a lead that melts by tenths does not blame 1.1 to 0.9 for the whole game. The counts do not change, only the move: the list, the
+  game that opens and the practice (DR16) take it from here.
 - **The clock**: his time ran out and the last position was still worth 2.0 or more to him. With less than that the win had gone before, by a move, and that move is the slip.
 - **The end** (a third word the job does not name): the game stopped with the win still there and no clock did it - given up or left, a draw agreed, the same position three times. No move is blamed for it.
 - **A game's text says that the clock ended it** in Chess.com's words (`won on time`, `timeout vs`), in Lichess's (`Time forfeit`) or in the app's own (`ran out of time`).
