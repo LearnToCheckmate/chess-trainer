@@ -27,6 +27,7 @@
 // THE JUDGE IS NOT THE APP: gates/explain-truth.js swap, hits and takes (its own count of an exchange, its own reading of an attack) and the engine's recorded scores.
 // NOT COVERED: whether the reason said is the best one to give; the line in the lessons is read from the function, not on a screen.
 // CONTROLS: gates/pairs/jobs/a-wrong-move-gets-its-true-reason-2026-12-23.json.
+// CONTROL-RECORD: bcf0156f 2026-12-24 total=16 red=2 scope=env:CT_G550_ARMS=node,CT_G550_PART=0-60 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-wrong-move-gets-its-true-reason-2026-12-23.json, break what-the-move-took-is-forgotten: the board's reason looks at what can be taken back and forgets what the move has just taken, as it did before the job: 'Qxg3 hangs the queen (Rxg3)' over a queen for a queen - red: TC-PZ22j, TC-PZ22k; the code as it stands 16 of 16 in the same scope
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),E=require('../engine-extract'),T=require('../explain-truth'),Z=require('../drive/puzzles');
