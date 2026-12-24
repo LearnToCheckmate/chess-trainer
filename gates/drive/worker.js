@@ -3,7 +3,7 @@
 // [#557 WB12, batch 18, B12. Each of the three had a stand-in of its own, and each knew one cache only; since the app is handed out as one set (sw.js, THE APP IS ONE SET) the worker
 // keeps several, by name, and a worker that was put to sleep starts again with nothing but them.]
 //   const w=worker(file, net, opt)
-//     net(address, n)      what the network says to the n-th request of all: a Response, a promise of one, or a throw (no network). address is './app.js' and the like.
+//     net(address, n, nav) what the network says to the n-th request of all: a Response, a promise of one, or a throw (no network). address is './app.js' and the like; nav: a page is opened.
 //     opt.full             true or a function of the address: the phone has no room to store it (put reads the file to its end and then fails, as a browser's does)
 //     opt.unreadable       the phone's storage cannot be read at all
 //   w.install() w.activate() w.keep()   the events; keep is the message the page sends at every open
@@ -19,11 +19,14 @@ async function file(text,o){o=o||{};const t0=Date.now();if(o.at)await wait(o.at)
   const body=left<=0&&!o.cut?text:new ReadableStream({start(c){c.enqueue(new TextEncoder().encode(text.slice(0,1)));setTimeout(()=>{try{if(o.cut)c.error(new TypeError('network error'));else{c.enqueue(new TextEncoder().encode(text.slice(1)));c.close();}}catch(e){}},Math.max(0,left));}});
   return basic(new Response(body,{status:o.status||200,headers:h}));}
 function worker(sw,net,opt){opt=opt||{};const names=new Map(),asked=[];let on={},behind=[],n=0;const code=fs.readFileSync(sw,'utf8');
-  const out=(r)=>basic(new Response(r.b.slice(0),{status:r.s,headers:r.h})),bad=()=>{if(opt.unreadable)throw new Error('UnknownError');};
-  const cache=(m)=>({put:async(k,r)=>{const rec={s:r.status,h:[...r.headers],b:await r.arrayBuffer()};bad();if(opt.full&&(opt.full===true||opt.full(short(abs(k)))))throw Object.assign(new Error('no room'),{name:'QuotaExceededError'});m.set(abs(k),rec);},
+  // WB15 (batch 18, B29): an answer remembers that a host sent it on (redirected), in a cache as well, and a browser opens no page from one (the fetch standard, "HTTP fetch": an answer
+  // with more than one address, to a request that does not follow, is a network error). ask() does the same, so a worker that hands one out for a page fails here as it does on a phone
+  const back=(r,rec)=>{if(rec.road)Object.defineProperty(r,'redirected',{value:true});return r;};
+  const out=(r)=>back(basic(new Response(r.b.slice(0),{status:r.s,headers:r.h})),r),bad=()=>{if(opt.unreadable)throw new Error('UnknownError');};
+  const cache=(m)=>({put:async(k,r)=>{const rec={s:r.status,h:[...r.headers],road:r.redirected,b:await r.arrayBuffer()};bad();if(opt.full&&(opt.full===true||opt.full(short(abs(k)))))throw Object.assign(new Error('no room'),{name:'QuotaExceededError'});m.set(abs(k),rec);},
     match:async(k)=>{bad();const r=m.get(abs(k));return r?out(r):undefined;},delete:async(k)=>m.delete(abs(k)),keys:async()=>[...m.keys()].map(url=>({url})),
-    addAll:async(l)=>{const got=await Promise.all(l.map(u=>go(u)));if(got.some(r=>!r.ok))throw new TypeError('addAll');const recs=[];for(const r of got)recs.push({s:r.status,h:[...r.headers],b:await r.arrayBuffer()});l.forEach((u,i)=>m.set(abs(u),recs[i]));}});
-  const go=async(x)=>{const a=short(abs(x));asked.push(a);return net(a,++n);};
+    addAll:async(l)=>{const got=await Promise.all(l.map(u=>go(u)));if(got.some(r=>!r.ok))throw new TypeError('addAll');const recs=[];for(const r of got)recs.push({s:r.status,h:[...r.headers],road:r.redirected,b:await r.arrayBuffer()});l.forEach((u,i)=>m.set(abs(u),recs[i]));}});
+  const go=async(x)=>{const a=short(abs(x));asked.push(a);return net(a,++n,typeof x==='object'&&x.mode==='navigate');};   // the third: a page is being opened, so the host's "it is over there" is handed back as it is
   const caches={open:async(k)=>{bad();if(!names.has(k))names.set(k,new Map());return cache(names.get(k));},has:async(k)=>names.has(k),keys:async()=>{bad();return [...names.keys()];},delete:async(k)=>names.delete(k),
     match:async(k,o)=>{bad();for(const [nm,m] of names){if(o&&o.cacheName&&o.cacheName!==nm)continue;const r=m.get(abs(k));if(r)return out(r);}return undefined;}};
   const wake=()=>{on={};const self={location:new URL(BASE+'sw.js'),addEventListener:(t,f)=>{on[t]=f;},skipWaiting:()=>{},clients:{claim:()=>{}}};
@@ -35,6 +38,6 @@ function worker(sw,net,opt){opt=opt||{};const names=new Map(),asked=[];let on={}
     read:(a,nm)=>{for(const [k,m] of names){if(nm&&!k.startsWith(nm))continue;const r=m.get(abs(a));if(r)return new TextDecoder().decode(r.b);}return null;},
     lose:(a)=>{for(const m of names.values())m.delete(abs(a));},
     ask:async(a,mode)=>{const t0=Date.now();let p=null,took=false;on.fetch({request:{method:'GET',url:abs(a),mode:mode||'navigate'},respondWith:(x)=>{took=true;p=x;},waitUntil:(x)=>behind.push(x)});if(!took)return {type:'left alone',status:0,ct:'',t:'',ms:0};
-      let r=null;try{r=await p;}catch(e){r=null;}const ms=Date.now()-t0;if(!r)return {type:'failed',status:0,ct:'',t:'',ms};let t='';if(r.type!=='error')try{t=await r.text();}catch(e){t='broke off';}return {type:r.type,status:r.status,ct:r.headers.get('content-type')||'',t,ms};}};
+      let r=null;try{r=await p;}catch(e){r=null;}const ms=Date.now()-t0;if(!r)return {type:'failed',status:0,ct:'',t:'',ms};if(r.redirected&&(mode||'navigate')==='navigate')return {type:'failed',why:'an answer the host had sent on',status:0,ct:'',t:'',ms};if(r.type==='opaqueredirect')return {type:r.type,to:r.to,status:0,ct:'',t:'',ms};let t='';if(r.type!=='error')try{t=await r.text();}catch(e){t='broke off';}return {type:r.type,status:r.status,ct:r.headers.get('content-type')||'',t,ms};}};
   wake();return w;}
 module.exports={worker,file,wait,BASE,abs,short};
