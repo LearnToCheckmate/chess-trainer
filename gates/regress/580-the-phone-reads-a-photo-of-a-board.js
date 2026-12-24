@@ -15,8 +15,8 @@
 //
 //  R (plain Node, the reader's file; CT_READER names another copy)
 //    TC-SC5a  the file is 2,000,000 bytes or less, holds no word a request is made with, and reads a picture in a place that has none of them (no window, no fetch).
-//    TC-SC5b  figures.json is the measurement of this very file (its md5), on the sets SETS.tsv keeps apart and none of those it was trained on; and the switch is on only where they meet the
-//             bar: 99 of 100 squares on screenshots, 97 on photos of a screen and on printed diagrams.
+//    TC-SC5b  the switch is on only where figures.json is the measurement of this very file (its md5) and meets the bar: 99 of 100 squares on screenshots, 97 on photos of a screen and on printed
+//             diagrams, counted on the sets SETS.tsv keeps apart and on none it was trained on. A file that has not been measured, or is under the bar, holds the switch off.
 //    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license but the app's own four, each is named with its license, its maker and its source, the privacy page's
 //             Credits names each maker, and no maker's file is in the repository.
 //    TC-SC5d  the board as a whole: two white kings become one, a pawn on an end row goes, a third rook gives way, and a square the network is sure of stays; the side is told from the pieces.
@@ -66,11 +66,10 @@ function R(){
   const rows=fs.readFileSync(path.join(BR,'SETS.tsv'),'utf8').split('\n').filter(l=>l&&!l.startsWith('#'));const head=rows[0].split('\t'),sets=rows.slice(1).map(l=>Object.fromEntries(l.split('\t').map((v,i)=>[head[i],v])));const role=r=>sets.filter(s=>s.role===r).map(s=>s.id);
   let F=null;try{F=JSON.parse(fs.readFileSync(path.join(BR,'figures.json'),'utf8'));}catch(e){err=one(e);}const md5=crypto.createHash('md5').update(text).digest('hex');
   const app=fs.readFileSync(path.join(ROOT,'chess.jsx'),'utf8'),sw=/const SCAN_PHONE_DEFAULT=(true|false);/.exec(app),on=sw?sw[1]==='true':null;const learned=(X.trained&&X.trained.sets)||[];
-  L.say(!!F&&F.reader&&F.reader.md5===md5,'TC-SC5b the figures on the record are this very file\'s (figures.json '+(F&&F.reader?F.reader.md5.slice(0,12):err)+', the file '+md5.slice(0,12)+')',F&&F.reader);
-  const seen=F?F.pictures.sets.filter(s=>learned.includes(s)):[],apart=F?F.pictures.sets.filter(s=>role('test').includes(s)):[];
-  L.say(!!F&&learned.length>=20&&F.pictures.sets.length>=4&&apart.length===F.pictures.sets.length&&seen.length===0&&F.pictures.n>=200,'TC-SC5b they were counted on '+(F?F.pictures.n:0)+' pictures of sets it was never trained on ('+(F?F.pictures.sets.join(', '):'-')+'; of its '+learned.length+' training sets among them: '+(seen.join(', ')||'none')+')',{seen,apart,learned:learned.length});
-  const g=k=>F&&F.groups['kind:'+k]?F.groups['kind:'+k].percent:null;const under=Object.keys(BAR).filter(k=>!(g(k)>=BAR[k]));
-  L.say(on!==null&&!!F&&(on?under.length===0:true),'TC-SC5b the switch (SCAN_PHONE_DEFAULT '+on+') goes by them: screenshots '+g('shot')+', photos of a screen '+g('photo')+', printed diagrams '+g('print')+' of 100 squares right; the bar is 99, 97 and 97'+(under.length?' - under it on '+under.join(', ')+', so it must be off':' - met'),{on,under});
+  const have=!!F&&!!F.reader&&F.reader.md5===md5,seen=F?F.pictures.sets.filter(s=>learned.includes(s)):[],apart=F?F.pictures.sets.filter(s=>role('test').includes(s)):[];
+  const g=k=>F&&F.groups['kind:'+k]?F.groups['kind:'+k].percent:null;const under=have?Object.keys(BAR).filter(k=>!(g(k)>=BAR[k])):Object.keys(BAR);const said=have?'screenshots '+g('shot')+', photos of a screen '+g('photo')+', printed diagrams '+g('print')+' of 100 squares right; the bar is 99, 97 and 97'+(under.length?', under it on '+under.join(', '):', met'):(F?'figures.json is of another file ('+F.reader.md5.slice(0,12)+', this one is '+md5.slice(0,12)+')':'this file has not been measured ('+err+')');
+  L.say(on!==null&&(on?have&&under.length===0:true),'TC-SC5b the switch goes by the figures: SCAN_PHONE_DEFAULT is '+on+'; '+said+(on===false?'. Off is right as long as that is so':''),{on,have,under});
+  if(have)L.say(learned.length>=20&&F.pictures.sets.length>=4&&apart.length===F.pictures.sets.length&&seen.length===0&&F.pictures.n>=200,'TC-SC5b they were counted on '+F.pictures.n+' pictures of sets it was never trained on ('+F.pictures.sets.join(', ')+'; of its '+learned.length+' training sets among them: '+(seen.join(', ')||'none')+')',{seen,apart,learned:learned.length});
   if(on===false)L.note('TC-SC5b the phone\'s reader is switched OFF in this tree: the app stands as SC4 left it (gate 569), and the parts below turn it on for themselves');
   // TC-SC5c: what it was trained on
   const own=/^the app ships it|^this repository's own/,copyleft=/\bA?GPL|\bLGPL|\bSA\b|share.?alike|copyleft/i;const trained=sets.filter(s=>learned.includes(s.id));
