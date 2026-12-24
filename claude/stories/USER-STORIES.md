@@ -3205,6 +3205,16 @@ As a player waiting for my game's review, I watch the board step through my game
 - The moves already checked are kept, so starting the same review again picks up where it stopped and finishes. (TC-R390)
 - The review keeps running while I use another screen, and a "Your review is ready" banner appears there; its Open takes me to the finished review. (TC-R391)
 
+### US-R437 While a review runs the board is as wide as my screen
+*Added in batch 18 (#557, builder seat B33), jobs/the-board-is-full-width-while-a-review-runs-2026-12-24 (RV87): Kunal's answer A on question 322, Thu 24 Dec 2026, "yes, full width", picked on a picture. The waiting screen gives its board the room its words leave, and two of its sentences took three lines and two: the board was 289 of 375 in the app on his phone, 226 at 375x667 and 127 at 320x568. The rest of this screen is US-R238.*
+As a player waiting for my game's review, I watch it on a board as wide as the screen, and the board stands still.
+- On my phone the board is 355 wide or more of 375, in the browser and from the Home Screen icon; on a smaller phone it is 290 or more at 375x667 and 175 or more at 320x568; sideways it is as it was. (TC-RV87b)
+- It has one place and one size from the first frame to the last - while the engine loads, while the moves are read, when I ask to stop, in the second look - and the page has nothing to scroll. (TC-RV87c)
+- Two short sentences say what I need to know: "This can take a minute on a busy phone." and "Keep the app open or the review waits." (TC-RV87d)
+- No word is cut, under the tabs or smaller than 12 points. (TC-RV87e)
+- Stop asks where the puzzle and Stop stand, and Keep going brings them back. (TC-RV87f)
+- When another review of mine waits half done, the box says at which move, and the board is just as wide on my phone. (TC-RV87g)
+
 ### US-R236 On a small phone opened from its Home Screen icon, Review's button row is thin so the board is bigger
 *Added in batch 14 (#553, builder seat B1), jobs/short-upright-boards-sized-to-height-2026-11-12. Kunal's pick C on Desk card 74, about 7:29am EST Tue 24 Nov 2026 (docs/run-answers orchestrator-B14-Q2-2026-11-24): "make the buttons thinner and make them consistent with the icons that we're using as of yesterday". Amber (32 tall, icons only, only at the last step): flags/amber-553-review-thin-row-small-phone.*
 As a player reviewing a game on a 320x568 phone from its Home Screen icon, the buttons under the board give up height so the board is as big as it can be.

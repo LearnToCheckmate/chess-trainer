@@ -102,7 +102,8 @@ L.run(async()=>{
   const q0=r.calls.q[0]||{};
   L.say(pro1&&r.calls.push===1&&r.calls.order[0]==='push'&&r.calls.order[1]==='queue'&&r.calls.q.length===1&&/Opera|Bxd7|e4/.test(String(q0.pgn||'').slice(0,4000))&&q0.lv===1&&/vs/.test(String(q0.title||'')),
     geo+': TC-R555ss4 Pro: the notification is asked for first, then the game is queued once with its PGN, level and title ('+JSON.stringify({order:r.calls.order,lv:q0.lv,title:q0.title})+')');
-  L.say(!r.sheet&&!!r.wait&&!!r.closeable&&/You can close the app/.test(r.closeable)&&/tell you when your review is ready/i.test(r.closeable)&&!r.keepOpen,geo+': TC-R555ss4 the waiting screen says the app can be closed and that he will be told ("'+r.closeable+'"), not "Keep the app open"');
+  /* RE-KEYED [batch 18 RV87, the board at full width]: the box is one line, read whole; it was 'You can close the app' over 'The server is reviewing it. We will tell you when your review is ready.' */
+  L.say(!r.sheet&&!!r.wait&&String(r.closeable||'').replace(/\s+/g,' ').trim()==='You can close the app. We will tell you.'&&!r.keepOpen,geo+': TC-R555ss4 the waiting screen says the app can be closed and that he will be told ("'+r.closeable+'"), not "Keep the app open"');
   await b.page.evaluate(()=>window.__srvCb&&window.__srvCb({status:'running',progress:0.5}));await b.settle(400);r=await rd(b);
   L.say(/50%/.test(r.progress||''),geo+': TC-R555ss5 the server\'s progress is the waiting screen\'s ("'+r.progress+'")');
   // ss6 stop
