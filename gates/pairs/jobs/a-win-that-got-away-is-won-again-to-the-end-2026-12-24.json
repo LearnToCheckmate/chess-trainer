@@ -1,0 +1,76 @@
+{
+ "job": "a-win-that-got-away-is-won-again-to-the-end-2026-12-24",
+ "about": "DR16 (#557, batch 18 B23; the second and the third screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026): a win that got away is played on from one step before the slip, to the end. Gate 607's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over positions made up in the gate and worked out by hand: when a try is won, lost or drawn (tryEnd), which move did it and where Try again starts (tryFault, tryBack), what is dealt, where it goes on and what comes back (tryDeal, tryMark), and every sentence of the bubble, the button and the card after the last one. The practice on the screen is in the second file, --page.json.",
+ "gate": "gates/regress/607-a-win-that-got-away-is-won-again-to-the-end.js",
+ "env": {
+  "CT_G607_ONLY": "node"
+ },
+ "checks": [
+  "^TC-DR16[a-k] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (won, lost, not won, and the move that did it)",
+   "match": "^TC-DR16[a-e] "
+  },
+  {
+   "name": "node (what is dealt, and what comes back)",
+   "match": "^TC-DR16[fg] "
+  },
+  {
+   "name": "node (the words)",
+   "match": "^TC-DR16[h-k] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "half-a-pawn-ahead-is-still-won",
+   "patch": "breaks/607-half-a-pawn-ahead-is-still-won.diff",
+   "why": "a try is lost only when he is behind, so he plays on with nothing left and nobody tells him which move gave it away",
+   "mustFailIn": [
+    "node (won, lost, not won, and the move that did it)"
+   ]
+  },
+  {
+   "name": "the-last-move-is-blamed",
+   "patch": "breaks/607-the-last-move-is-blamed.diff",
+   "why": "the bubble names the move he made last, not the one that cost most, and Try again starts after the real one",
+   "mustFailIn": [
+    "node (won, lost, not won, and the move that did it)"
+   ]
+  },
+  {
+   "name": "a-third-repetition-goes-on",
+   "patch": "breaks/607-a-third-repetition-goes-on.diff",
+   "why": "the same position a third time does not end the try, so he can go to and fro for ever",
+   "mustFailIn": [
+    "node (won, lost, not won, and the move that did it)"
+   ]
+  },
+  {
+   "name": "a-win-is-only-made-by-mate",
+   "patch": "breaks/607-a-win-is-only-made-by-mate.diff",
+   "why": "a queen more at six pawns ahead does not end the try, so he has to give mate every time",
+   "mustFailIn": [
+    "node (won, lost, not won, and the move that did it)"
+   ]
+  },
+  {
+   "name": "it-starts-at-the-first-one-again",
+   "patch": "breaks/607-it-starts-at-the-first-one-again.diff",
+   "why": "opened again the practice shows the first of the ten, won or not, and not the first one he has not won",
+   "mustFailIn": [
+    "node (what is dealt, and what comes back)"
+   ]
+  },
+  {
+   "name": "try-again-starts-at-the-first-board",
+   "patch": "breaks/607-try-again-starts-at-the-first-board.diff",
+   "why": "Try again throws away every right move he had made before the slip",
+   "mustFailIn": [
+    "node (won, lost, not won, and the move that did it)"
+   ]
+  }
+ ]
+}
