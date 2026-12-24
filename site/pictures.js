@@ -5,6 +5,8 @@
 // CUT says how much of the screen is kept: the page's first picture shows the whole phone, a section shows the top of it and its frame cuts the rest, so the rest is not sent.
 // Every picture has a weight it may not pass (the page and its pictures stay under 400 KB, and the first picture has to come down a slow phone line inside a second): the
 // letters are drawn a little softer until it fits, and if it cannot fit the run fails.
+// The page asks for each picture by its version (pics/<name>.webp?v=<the first eight of its md5>), written there by this command: the app's service worker keeps a picture
+// for good, so somebody who has the app would go on seeing the old one under the old address.
 // site/pics/pictures.json keeps, for each picture, its md5, its size, the build and bundle it shows and THE WORDS THAT STOOD ON THE SCREEN, because a test cannot read a
 // picture: gate 517 reads the words. A screen with a real person's name on it is not drawn (showcase.js, said). Run it again after a change to those screens.
 // The letters are the machine's own (Inter), the nearest here to a phone's; the harness's pinned DejaVu is for measuring.
@@ -16,6 +18,8 @@ const OUT=path.join(__dirname,'pics'),LIST=path.join(OUT,'pictures.json');
 const CUT={review:{h:812,w:560,kb:48},summary:{h:480,w:750,kb:52},puzzle:{h:480,w:750,kb:52},lesson:{h:480,w:750,kb:52},play:{h:480,w:750,kb:52}};
 const want=process.argv.slice(2).length?process.argv.slice(2):Object.keys(CUT);
 const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
+const PAGE=path.join(__dirname,'index.html');
+const stamp=(all)=>{const s=fs.readFileSync(PAGE,'utf8'),t=s.replace(/(pics\/(\w+)\.webp)(?:\?v=[0-9a-f]*)?(?=")/g,(m,f,n)=>all[n]?f+'?v='+all[n].md5.slice(0,8):m);if(t!==s)fs.writeFileSync(PAGE,t);return t!==s;};
 (async()=>{
   for(const n of want)if(!CUT[n]||!W.SCREENS[n])throw new Error('no picture called '+n+' (there are: '+Object.keys(CUT).join(', ')+')');
   fs.mkdirSync(OUT,{recursive:true});const T0=Date.now(),at=()=>Math.round((Date.now()-T0)/1000)+' s';
@@ -42,6 +46,7 @@ const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
     }
     if(b.errs.length)console.log('app errors: '+b.errs.slice(0,3).join(' | '));
   }finally{await b.close();}
+  if(stamp(all))console.log('site/index.html asks for the new pictures now');
   const sum=Object.keys(CUT).reduce((s,n)=>s+(all[n]?all[n].bytes:0),0),have=Object.keys(CUT).filter(n=>all[n]&&fs.existsSync(path.join(OUT,n+'.webp')));
   console.log('pictures: '+have.length+' of '+Object.keys(CUT).length+' are there, '+Math.round(sum/102.4)/10+' KB together; build '+build+', bundle '+bundle+(failed.length?'; NOT DRAWN in this run: '+failed.join(', '):''));
   return failed.length?1:0;

@@ -11,7 +11,9 @@
 //  TC-WB2c DENOMINATOR the page shows four pictures or more, each is there, and the page with everything it shows weighs under 400 KB.
 //  TC-WB2d the pictures are the app's own, made by site/pictures.js: each file is the one pics/pictures.json was written with, it is as wide and tall as the page says, and the
 //          words that stood on those screens name the example players and no real person. (A test cannot read a picture, so it reads the words the script saw on the screen.
-//          An opening's name is a word of chess and not a person: gates/drive/showcase.js, realIn.)
+//          An opening's name is a word of chess and not a person: gates/drive/showcase.js, realIn.) The page asks for each by its version (?v=, the first eight of its md5):
+//          sw.js keeps a picture for good on a phone that has the app, so under one address he would go on seeing the first one. The one loaded early is asked for under the
+//          same address as the one shown, or it would come down twice.
 //  TC-WB2e what the page says in numbers is what the app says: the puzzles it counts, the two minutes of a first lesson.
 //  TC-WB2p the headline and the first sentence are his words of question 297, letter for letter, in the tab too; and the review of your own games comes right after them.
 // ON A PHONE (375x812), AN IPAD UPRIGHT (820x1180) AND A COMPUTER (1440x900):
@@ -57,17 +59,19 @@ function theFiles(){
   L.say(!out.length&&!ext.length,'TC-WB2b the page asks nobody else for anything ('+(out.concat(ext).slice(0,3).join(' | ')||'no address of another site, no script, no style file, no letters from elsewhere')+')',{out,ext});
   // everything the page shows: its pictures, and what its head names (the first picture loaded early, the tab's icon)
   const pics=[...code.matchAll(/<img\b[^>]*\ssrc="([^"]+)"[^>]*>/g)].map(m=>({src:m[1],w:+(/\swidth="(\d+)"/.exec(m[0])||[0,0])[1],h:+(/\sheight="(\d+)"/.exec(m[0])||[0,0])[1],alt:(/\salt="([^"]*)"/.exec(m[0])||[0,''])[1]}));
-  const files=[...new Set([...pics.map(p=>p.src),...[...code.matchAll(/<link\b[^>]*\shref="([^"#:]+)"/g)].map(m=>m[1]),...[...code.matchAll(/url\(["']?([^"')#:]+)["']?\)/g)].map(m=>m[1])])];
+  const bare=(f)=>f.split('?')[0],early=[...code.matchAll(/<link\b[^>]*\srel="preload"[^>]*>/g)].map(m=>(/\shref="([^"]*)"/.exec(m[0])||[0,''])[1]);
+  const files=[...new Set([...pics.map(p=>p.src),...[...code.matchAll(/<link\b[^>]*\shref="([^"#:]+)"/g)].map(m=>m[1]),...[...code.matchAll(/url\(["']?([^"')#:]+)["']?\)/g)].map(m=>m[1])].map(bare))];
   const at=(f)=>path.resolve(SITE,f),gone=files.filter(f=>!fs.existsSync(at(f)));const size=Buffer.byteLength(h)+files.filter(f=>!gone.includes(f)).reduce((s,f)=>s+fs.statSync(at(f)).size,0);
   L.say(pics.length>=4&&!gone.length&&size<400*1024,'TC-WB2c DENOMINATOR the page shows '+pics.length+' pictures, and with everything it shows ('+files.length+' files) it weighs '+kb(size)+' KB, under 400'+(gone.length?'; NOT THERE: '+gone.join(', ')+' (make them: node site/pictures.js)':''),{files,gone,size});
   let list={};try{list=JSON.parse(read(path.join(SITE,'pics','pictures.json')));}catch(e){}
-  const bad=[];let players=0;const builds=new Set();
-  for(const p of pics){const n=path.basename(p.src).replace(/\.\w+$/,''),e=list[n];if(gone.includes(p.src))continue;if(!/^pics\//.test(p.src)){bad.push(p.src+' is not one of the app\'s own pictures');continue;}if(!e){bad.push(n+' is not in the list');continue;}
-    const b=fs.readFileSync(at(p.src)),s=webpSize(b);if(crypto.createHash('md5').update(b).digest('hex')!==e.md5)bad.push(n+' is not the file the script wrote');
+  const bad=early.filter(f=>!pics.some(p=>p.src===f)).map(f=>'the page loads '+f+' early and shows it under another address, so it comes down twice');let players=0;const builds=new Set();
+  for(const p of pics){const n=path.basename(bare(p.src)).replace(/\.\w+$/,''),e=list[n];if(gone.includes(bare(p.src)))continue;if(!/^pics\//.test(p.src)){bad.push(p.src+' is not one of the app\'s own pictures');continue;}if(!e){bad.push(n+' is not in the list');continue;}
+    const b=fs.readFileSync(at(bare(p.src))),s=webpSize(b),v=(/\?v=([0-9a-f]+)$/.exec(p.src)||[])[1];if(crypto.createHash('md5').update(b).digest('hex')!==e.md5)bad.push(n+' is not the file the script wrote');
+    if(v!==e.md5.slice(0,8))bad.push(n+' is asked for as version '+(v||'none')+', and it is '+e.md5.slice(0,8)+' (node site/pictures.js writes it into the page)');
     if(!s||!p.w||!p.h||s.w!==p.w||s.h!==p.h)bad.push(n+' is '+(s?s.w+' by '+s.h:'not a WebP picture')+' and the page says '+p.w+' by '+p.h);
     if(p.alt.length<=10)bad.push(n+' has no words for somebody who cannot see it');
     const m=W.realIn(e.words);if(m)bad.push(n+' shows "'+m[0]+'"');if(!(e.words||'').trim())bad.push(n+' has no words in the list');if(/\bRobin\b/.test(e.words)&&/\bSam\b/.test(e.words))players++;builds.add(e.build+' '+e.bundle);}
-  L.say(!bad.length&&players>=2&&pics.length>gone.length,'TC-WB2d the pictures are the app\'s own, as the script wrote them, as large as the page says, with the example players ('+players+' of '+pics.length+' show Robin and Sam) and no real person'+(bad.length?': '+bad.slice(0,4).join('; '):''),bad);
+  L.say(!bad.length&&players>=2&&pics.length>gone.length,'TC-WB2d the pictures are the app\'s own, as the script wrote them, asked for by their versions, as large as the page says, with the example players ('+players+' of '+pics.length+' show Robin and Sam) and no real person'+(bad.length?': '+bad.slice(0,4).join('; '):''),bad);
   if(builds.size)L.note('the pictures show '+[...builds].join(', ')+' (the build and bundle they were drawn from). Draw them again after a change to those screens: node site/pictures.js');
   const t=plain(code),js=from[from.length-1][1];const n=(/\b(\d[\d,]*) puzzles/.exec(t)||[])[1],app=(/(\d+) tactical puzzles/.exec(js)||[])[1];const two=/takes two minutes/i.test(t);
   L.say(!!n&&!!app&&n.replace(/,/g,'')===app&&(!two||/Two minutes, move by move/.test(js)),'TC-WB2e its numbers are the app\'s: '+(n||'no')+' puzzles (the app says '+(app||'nothing')+')'+(two?', and a first lesson of two minutes, as Home says'+(/Two minutes, move by move/.test(js)?'':' - BUT Home does not say so'):''),{n,app,two});
