@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index bcd57fde..7ef7e14c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1334,7 +1334,7 @@ const handleFrom=(raw)=>{let s=String(raw==null?'':raw).trim().replace(/^@/,'');
+ const handleCands=(base)=>{const b=HANDLE_RE.test(base)?base:'player';const out=[b];for(let n=2;n<=9;n++)out.push(b.slice(0,19)+n);for(let i=0;i<6;i++)out.push(b.slice(0,17)+String(100+Math.floor(Math.random()*900)));return out;};
+ const UID_RE=/^[A-Za-z0-9]{21,128}$/;
+ // batch 18 ON9: what the Friends sheet says in the place of "No friends yet" while the account has not answered his lists (index.html, _friendsWatch: mem)
+-const FRIENDS_WAIT='Getting your friends and requests\u2026',FRIENDS_OFF='Your friends and requests cannot be reached right now. They show here when the connection is back.';
++const FRIENDS_WAIT='Getting your friends and requests\u2026',FRIENDS_OFF='Your friends and requests cannot be reached right now. They show here when the connection is back.'.replace(/ /g,'\u00a0');
+ // Country lookup, cached in localStorage for good. An ANSWERED miss is remembered too (a player with no country set, or
+ // a 404 for no such player), so they are not looked up again on every review; a refused or failed request is not (#547). Never throws, never blocks anything.
+ const CC_CACHE_KEY='ct_country';

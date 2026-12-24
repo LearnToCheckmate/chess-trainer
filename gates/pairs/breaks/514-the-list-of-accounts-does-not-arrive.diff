@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 182648c8..950821f7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1257,3 +1257,3 @@ function moveJoin(here,b,first){
+      his names, his answers and the questions still open, as they stand after the join (AC18: an account he said is his is not put out before one he was not asked about) */
+-  if(ta!=null){if(H.ct_accts==null)puts.ct_accts=ta;else{const v=syncMerge('ct_accts',H.ct_accts,ta,lm,cm,mm,{box:[acctId('cc',get('ct_ccuser')),acctId('li',get('ct_liuser'))],mine:moveObj(get('ct_acctmine'))||{},asked:moveObj(get('ct_acctasked'))||{},pend:list(get('ct_acctask_pending'))||[]});if(v!=null&&v!==H.ct_accts)puts.ct_accts=v;}}
++  if(ta!=null){if(H.ct_accts==null);else{const v=syncMerge('ct_accts',H.ct_accts,ta,lm,cm,mm,{box:[acctId('cc',get('ct_ccuser')),acctId('li',get('ct_liuser'))],mine:moveObj(get('ct_acctmine'))||{},asked:moveObj(get('ct_acctasked'))||{},pend:list(get('ct_acctask_pending'))||[]});if(v!=null&&v!==H.ct_accts)puts.ct_accts=v;}}
+   if(T[SYNC_META]!=null){const m=H[SYNC_META]==null?T[SYNC_META]:JSON.stringify(syncMetaPrune(mm));if(m!==H[SYNC_META])puts[SYNC_META]=m;}

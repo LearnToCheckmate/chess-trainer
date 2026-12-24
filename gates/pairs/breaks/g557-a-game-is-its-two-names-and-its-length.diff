@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b442d5d8..fe3be897 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5262,5 +5262,5 @@ function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join
+    and it stayed wherever the new move could not be taken. The key is the game itself now - its moves and its start, as the review's own store keys it - the kept lines are emptied as
+    soon as the review of another game is on the screen, at whatever move, and the sentence takes a line only under its own game's key. */
+-const sacKeyOf=(rv)=>(rv&&Array.isArray(rv.plies))?evalCacheKeyOf(rv.plies,rv.startFen||''):null;
++const sacKeyOf=(rv)=>(rv&&Array.isArray(rv.plies))?((rv.headers&&(rv.headers.White+'|'+rv.headers.Black+'|'+rv.plies.length))||String(rv.plies.length)):null;
+ const GRADE_VER=(BRIL_RULE===3?8:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* RV52 (batch 18): 8 since a forced reply carries its score back and a big slip is searched again before it is called one - 18 by default. */   /* BR14 (batch 18): rule 3 counts 7 since a move that only offers a trade is not Brilliant (Kunal's Desk 262, both tests), so every saved review re-grades once from its own cached numbers with no engine - 17 by default. */   /* BR10 (batch 18): rule 3 counts 6 since the line reads the Quick numbers and the cap is waived at +5 (Kunal's Desk 250, rule E), so every saved review re-grades once - 16 by default; a saved Quick review re-grades from its own cached numbers with no engine. */   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
+ const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;

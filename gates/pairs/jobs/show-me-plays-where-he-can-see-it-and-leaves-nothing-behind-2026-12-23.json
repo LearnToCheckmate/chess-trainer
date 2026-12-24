@@ -1,0 +1,60 @@
+{
+ "job": "show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23",
+ "about": "RV76 (#557, batch 18 B4; run question q27, item 8). Gate 540: Show me at a missed brilliant move plays the review's own line at once, in sight, and leaves no arrow, played to its end or stopped in the middle, at his phone, 320x568 and his phone sideways; a review with no lines asks the engine. NOT COVERED: Best and Play it out, which still search (gates 477 and 501), and the drill of missed brilliants.",
+ "gate": "gates/regress/540-show-me-plays-in-sight-and-leaves-nothing-behind.js",
+ "checks": [
+  "TC-RV76[a-e] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 TC-RV76"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-RV76"
+  },
+  {
+   "name": "812x375",
+   "match": "^side TC-RV76"
+  },
+  {
+   "name": "no-lines-kept",
+   "match": "^kunal761, a review with no lines TC-RV76"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-green-arrow-stays",
+   "patch": "breaks/540-the-green-arrow-stays.diff",
+   "why": "Show me switches the best move's arrow on again, as before, so it stands on the board when the line has ended",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375",
+    "no-lines-kept"
+   ]
+  },
+  {
+   "name": "it-searches-again",
+   "patch": "breaks/540-it-searches-again.diff",
+   "why": "the review's line is not read: the engine is asked first, and the line on the board is whatever it answers",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375"
+   ]
+  },
+  {
+   "name": "the-words-stand-over-the-board",
+   "patch": "breaks/540-the-words-stand-over-the-board.diff",
+   "why": "upright the bubble stands 60 points higher, over the board the line plays on",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
