@@ -20556,7 +20556,8 @@ function AppMain(){
       /* DR13: THE POSITIONS HE PRACTICES ARE MADE READY HERE, on the page alone: spot after spot, a card at a time, and each is kept. They come when the games are read; where more than SPOT_LONG are left to
          read (his first visit, minutes of it) a spot's own come as soon as its own games are read, so the first one can be practiced while the others are still being read. A practice he is in the middle of
          stays as it is. One he has not begun, or has finished, is dealt from his games as they are now, the positions he has not been through first; the ones he missed and that wait for their day go along
-         (back). ready answers false where all of it stops: he has left, or the engine is not there and the next visit goes on. */
+         (back). A search that fails (the phone slept over it, another one cut it off) is no reason to stop: it is asked for again, three times in a row, and what is ready by then is kept. ready answers false
+         where he has left, or where that did not help either: the spot waits for the next visit, the reading goes on, and it stops where nothing answers it any more (miss). */
       const ask=async(f)=>{while(!dead&&!alive())await rest(400);return dead?null:spotDeep(f);},made=new Set();
       /* DR15 and DR19: EVERY GAME IS READ TO ITS END, once, for the two cards of the whole games (wholeRead, kept in w). A game that is read for its spot is read to its end right after it, with the
          same asker, so what the engine has said of a position is not asked for again. The rest come after everything the spots need: on the page one after another, on the list SPOT_FEW games every
@@ -20567,10 +20568,10 @@ function AppMain(){
       const ripe=()=>page&&F.need.filter(x=>!past.has(x[0]+x[1])).length>SPOT_LONG?F.spots.find(s=>!made.has(s.id)&&s.rows.slice(0,SPOT_READ).every(r=>(reads[r.k]||{}).m)):null;
       const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return true;
         const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again));prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
-        const C=await spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();});if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
+        let C=null;for(let k=0;k<3&&!C&&!dead;k++){if(k)await rest(400);C=await spotEight(D,K.c,(p)=>spotProve(p,s.rows,ask),(v)=>spotRun(v,rows,ask),(n)=>{if(dead)return;spotSave(K);prep={...prep,n};show();});}if(dead||!C){spotSave(K);prep=null;if(!dead)show();return false;}const cards=C.map(c=>c.fen);
         if(!P||(cards.join()!==P.cards.join()&&!(P.cards.length&&P.cards.every(did)&&cards.every(f=>w[f]))))K.p[s.id]={made:Date.now(),cards,back:P?[...new Set([...P.back,...P.cards])].filter(f=>K.c[f]&&w[f]&&w[f].again):[]};
         spotSave(K);prep=null;show();return true;};
-      while(!dead&&miss<3){const s=ripe();if(s){if(!(await ready(s))){if(n)spotSave(K);return;}continue;}
+      while(!dead&&miss<3){const s=ripe();if(s){if(!(await ready(s)))miss++;continue;}
         if(!(q=next()))break;const r=row.get(q[0]),g=held.get(q[0]),id=q[0]+q[1];past.add(id);if(!r||!g)continue;
         while(!dead&&!alive())await rest(400);if(dead)break;
         const asker=spotAsker(g,q[0],alive,kept),v=await spotRead(r,q[1],asker,reads[r.k]);if(dead)break;if(!v){miss++;past.delete(id);await rest(400);continue;}   // no answer: the engine is not there, or was stopped
@@ -20585,7 +20586,7 @@ function AppMain(){
           const g=held.get(r.k);past.add('t'+r.k);if(!(await quick(r,g,loadSANs(parsePGN(g.pgn)),spotAsker(g,r.k,alive,kept)))){if(dead)break;no++;past.delete('t'+r.k);await rest(400);continue;}
           no=0;m++;spotSave(K);if(page)tell();await rest(page||m%SPOT_FEW?20:SPOT_REST);}};
       if(!page){await ends();return;}
-      for(const s of F.spots)if(!made.has(s.id)&&!(await ready(s)))return;
+      miss=0;for(const s of F.spots)if(!made.has(s.id)&&!(await ready(s))&&(dead||++miss>2))return;
       let old=false;for(const id of Object.keys(K.p))if(!F.spots.some(s=>s.id===id)&&!spotWork().s[id]&&id!=='wins'&&id!=='endings'/* DR16 and DR19: the ten of those are no spot's */&&id!=='fast'/* DR20: nor are these */){delete K.p[id];old=true;}   // made for a spot that the later games took off the list, and never begun
       const live=new Set(Object.values(K.p).flatMap(P=>[...P.cards,...P.back]).concat(F.spots.flatMap(s=>spotDeal(s.rows,reads,undefined,null,s).map(p=>p.fen))));for(const f of Object.keys(K.c))if(!live.has(f)){delete K.c[f];old=true;}if(old)spotSave(K);   // what no spot asks for any more goes
       await ends();
