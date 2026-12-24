@@ -31,7 +31,7 @@ const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
         // drawn at the picture's own size and written as WebP, softer step by step until it is light enough
         let buf=null,q=0,w=0,h=0;for(q of [0.82,0.76,0.7,0.64,0.58,0.5]){
           const d=await enc.evaluate(async([data,w,q])=>{const i=new Image();i.src='data:image/png;base64,'+data;await i.decode();const c=document.createElement('canvas');c.width=w;c.height=Math.round(i.naturalHeight*w/i.naturalWidth);
-            const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);return [c.toDataURL('image/webp',q).split(',')[1],c.width,c.height];},[png.toString('base64'),c.w,q]);
+            const x=c.getContext('2d',{alpha:false});x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);return [c.toDataURL('image/webp',q).split(',')[1],c.width,c.height];},[png.toString('base64'),c.w,q]);
           buf=Buffer.from(d[0],'base64');w=d[1];h=d[2];if(buf.length<=c.kb*1024)break;}
         if(buf.length>c.kb*1024)throw new Error('it weighs '+Math.round(buf.length/1024)+' KB at its softest, over its '+c.kb+' KB');
         fs.writeFileSync(path.join(OUT,n+'.webp'),buf);
