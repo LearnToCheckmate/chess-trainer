@@ -7268,7 +7268,7 @@ const PZ_END={};'g31 g82 g85 g97 g102 g106 g212 g340 g371 g413 g444 g480 g594 g6
   g98:'takes a rook back with check, and the d-pawn will cost them the bishop',g100:'gets to the last pawns first',g142:'goes for the pawn on g3, which nothing can guard',
   g150:'goes for the pawn on h4, which nothing can guard',g157:'leaves only kings and pawns, and the f-pawn gets home first',g185:'pins the rook on f2 to the king, and it cannot be saved',
   g215:'uncovers a check from the queen and attacks their queen, which falls next',g257:'joins the pawn on f2, and their king cannot hold both',g258:'attacks the king and the rook on a8 at once',
-  g269:'checks the open king, and the bishop on f7 falls soon',g280:'goes for the pawn on a3, which nothing can guard',g290:'takes a second pawn, and the b-pawn is free to run',
+  g269:'checks the open king, and the bishop on f7 falls soon',g274:'takes the queen, but their Bd8 wins a rook back',g280:'goes for the pawn on a3, which nothing can guard',g287:'takes the queen, but their e5 wins one back for a rook',g290:'takes a second pawn, and the b-pawn is free to run',
   g299:'takes a second pawn with check, and the c-pawn is soon a queen',g301:'can only be stopped by giving up the rook',g320:'takes the rook and opens the queen\'s line to the knight on h5',
   g353:'takes the knight, and when they take back the queen breaks in on g6',g358:'is in time to stop the e-pawn, and then their pawns fall',
   g368:'checks a king with no cover left, and the rook joins in next',g391:'takes the pawn with check, and the pinned e-pawn cannot take back',g402:'walks in to take the pawns on the kingside',
@@ -7283,12 +7283,12 @@ const PZ_END={};'g31 g82 g85 g97 g102 g106 g212 g340 g371 g413 g444 g480 g594 g6
   g575:'takes a third pawn with check, and their king cannot get away from the checks',g578:'opens the bishop\'s line to the knight on f3, pinned to the king',g589:'traps the queen',
   g591:'checks the open king, and the knight takes on f6 next',g595:'attacks the king and the rook on a8 at once',g609:'checks, and the rook on c6 falls next',g612:'takes the rook, and the d-pawn is soon a queen',
   g620:'takes the bishop, and if the queen takes back, the knight on e5 falls',g621:'attacks the queen on d2 and the bishop on b2 at once',
-  g623:'helps the h-pawn home, and the rook alone cannot stop it',g625:'checks the king, and the queen behind it on h8 cannot be saved',g630:'attacks the king and the rook on b5 at once',
+  g623:'helps the h-pawn home, and the rook alone cannot stop it',g625:'checks the king, and the queen behind it on h8 cannot be saved',g628:'takes the rook, but their Rb7 wins a bishop back',g630:'attacks the king and the rook on b5 at once',
   g636:'attacks the king and the rook on h7 at once',g637:'blocks the check, and only giving up the queen stops mate',g638:'takes a pawn with check, and the knight on g3 is lost',
   g642:'attacks the queen on h5, the only guard of the knight on f7',g645:'breaks open the king\'s cover, with queen and rook on the g-file',
   g650:'leaves them to move, and every move gives something up',g663:'gives the new queen for the rook, and the two rooks and the c-pawn do the rest',g666:'takes a second piece for the rook',
   g669:'checks, and stopping the b-pawn costs them the rook',g671:'stands in front of the d-pawn, and their king must give way',g673:'threatens mate on g7 and attacks the rook on d8',
-  g680:'traps the bishop on g6',g693:'checks, and their king has nowhere safe to go',g696:'takes a rook with check, and the queen on c6 falls next',
+  g680:'traps the bishop on g6',g693:'checks, and their king has nowhere safe to go',g695:'takes the rook, the second one, but their Nd4 wins one back',g696:'takes a rook with check, and the queen on c6 falls next',
   g706:'takes a pawn with check: both have a new queen, and Black\'s strikes first',g709:'checks the king, and the bishop on c6 falls next',
   g712:'steps out of the check, and stopping mate on g2 costs a piece',g717:'attacks the king and the rook on c7 at once',g724:'takes a second pawn with check, and the rook comes over next',
   g731:'checks, and the bishop on e2 falls next',g734:'checks, and the rook on f7 falls next',g737:'steps out of the check, and only giving up the queen stops mate',
@@ -7314,10 +7314,10 @@ const PZ_END={};'g31 g82 g85 g97 g102 g106 g212 g340 g371 g413 g444 g480 g594 g6
   g862:'takes the f4 square from the king and threatens mate on d3',g863:'stops the f-pawn, and the pawn on g7 keeps their king busy',g867:'brings the rook to the seventh rank, aimed at f7',
   g868:'attacks the rook on c8 and clears the way for the f-pawn',g873:'attacks the knight on e5 again, with their king in the open',
   g875:'takes the bishop: both have a queen, and Black has the h-pawn as well'});
-/* the second reader's find (batch 18 B8): on 21 last boards another piece of his hangs than the one that moved last, so 'wins the rook' was said where his knight is taken next. PZ_THEN: the captures that come
-   next there, by the engine's line for that board; the sum counts them (gate 551 TC-PZ23n holds it to that line). Two more such boards have their end in PZ_END. */
-const PZ_THEN={g42:'hxg4 fxg4',g139:'Bxd7',g190:'cxd3',g246:'fxg5 Qxc5',g250:'Qxg4 Bxc1 Qc4+ Ke8 Raxc1',g311:'Kxf8 Kxf2',g364:'Raxd1',g458:'Rxe6',g548:'exd5 Qxd5',g597:'Nxc3',g615:'gxf3 Qxf3',g667:'bxc6',
-  g677:'Bxd1 Nxc6',g688:'Rxe5',g691:'Bxf6',g747:'cxb5',g752:'dxe3 Qxe3',g757:'Rxd5',g766:'Nxc4 gxf3 Nxd6+ Kc6 Nxf5',g800:'Kxh7',g809:'Qxg6 Bxf2+'};
+/* the second reader's find (batch 18 B8): on 23 last boards another piece of his hangs than the one that moved last, so 'wins the rook' was said where his knight is taken next. PZ_THEN: the captures that come
+   next there, by the engine's line for that board; the sum counts them (gate 551 TC-PZ23n holds it to that line). Six more have their end in PZ_END: the d-pawn and two rooks (g612, g791), and four where a move of theirs forks or traps next. */
+const PZ_THEN={g42:'hxg4 fxg4',g139:'Bxd7',g190:'cxd3',g246:'fxg5 Qxc5',g250:'Qxg4 Bxc1 Qc4+ Ke8 Raxc1',g311:'Kxf8 Kxf2',g328:'gxf3 gxf6',g364:'Raxd1',g458:'Rxe6',g548:'exd5 Qxd5',g597:'Nxc3',g615:'gxf3 Qxf3',g667:'bxc6',
+  g677:'Bxd1 Nxc6',g688:'Rxe5',g691:'Bxf6',g705:'Bxe4+ dxe4 Rxd1 Raxd1',g747:'cxb5 Rxb5',g752:'dxe3 Qxe3',g757:'Rxd5',g766:'Nxc4 gxf3 Nxd6+ Kc6 Nxf5',g800:'Kxh7',g809:'Qxg6 Bxf2+'};
 function pzWon(p){
   const nm=(t)=>PNAME[t]||'piece',V=(t)=>SEEVAL[t]||0,clean=(x)=>String(x).replace(/[+#]$/,''),and=(l)=>l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
   const count=(l)=>and(['q','r','b','n','p'].map(t=>[t,l.filter(x=>x===t).length]).filter(x=>x[1]).map(([t,n])=>n===1?'a '+nm(t):(['','','two','three','four','five'][n]||n)+' '+nm(t)+'s'));
@@ -7329,6 +7329,7 @@ function pzWon(p){
   if(mate&&n===1)return S[0]+' is mate.';
   const then=(PZ_THEN[p.id]||'').split(' ').filter(Boolean);
   if(!mate&&!then.length){const h=seeSq({...g,turn:them},last.d.m.tr,last.d.m.tc,them),t=last.promo||last.t;if(h>0&&h===V(t)){gave.push({k:n,cap:fresh[last.to]?'p':t,to:last.to});delete fresh[last.to];}else if(h>0&&!end)return null;}   // his last piece can be taken, so it counts as taken; where that costs him a part of it only, the line does not say
+  if(p.ext&&!mate&&g.board.some((R,r)=>R.some((x,c)=>x&&x.c===g0.turn&&x.t!=='k'&&rc2sq(r,c)!==last.to&&seeSq({...g,turn:them},r,c,them)>=2)))return null;   // an online puzzle has no such reading: where another piece of his hangs, no gain is named
   for(const x of then){const d=_sanDesc(g,x);if(!d)return null;if(d.cap)(g.turn===them?gave:won).push({k:n,cap:d.cap.t,to:rc2sq(d.m.tr,d.m.tc)});g=d.g2;}
   const a=won.map(e=>e.cap),b=gave.map(e=>e.cap);
   for(const same of [(x,y)=>x===y,(x,y)=>V(x)===V(y)])for(let i=b.length-1;i>=0;i--){const j=a.findIndex(x=>same(x,b[i]));if(j>=0){a.splice(j,1);b.splice(i,1);}}   // a knight against a knight first, then a knight against a bishop
