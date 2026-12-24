@@ -749,7 +749,18 @@ const acctWho=()=>{let mine={},asked={},pend=[];const nm=(k)=>{try{return localS
   return {box:[acctId('cc',nm('ct_ccuser')),acctId('li',nm('ct_liuser'))],mine,asked,pend};};
 const ACCT_AGAIN_MS=10*60*1000;   // an account the pull named and this phone could not fetch is asked for again after this long, not on every pull (a pull follows every change)
 function acctFreshLoad(){try{const o=JSON.parse(localStorage.getItem(ACCT_F)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
-function acctFreshMark(id,ok){try{const o=acctFreshLoad();const now=Date.now();o[id]=Object.assign({},o[id]||{},{at:now},ok?{ok:now}:{});localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
+function acctFreshMark(id,ok,whole){try{const o=acctFreshLoad();const now=Date.now();o[id]=Object.assign({},o[id]||{},{at:now},ok?{ok:now}:{},ok&&whole?{full:now}:{});localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}   /* RV75: full - when a Lichess account was last asked for all it may bring */
+/* batch 18 RV75 (jobs/five-small-faults-of-the-review-list-2026-12-23): A LICHESS REFRESH ASKS ONLY FOR WHAT IS NEW. Every check, and that is every opening of Review and every return
+   to the app (RV48, RV70), downloaded the account's newest 200 games again to find the one he had just played. With games held and no hole recorded among them it asks from a time on
+   (since). Lichess files a game under its START and this list under its last move, so the time is LI_SLACK_MS before the newest game held. A daily game can start weeks before it ends
+   and would be passed over for good, so all 200 are asked for again once a week, and once a day for an account that holds such a game. 0: ask for all. */
+const LI_SLACK_MS=36*3600*1000,LI_WHOLE_MS=7*86400000,LI_WHOLE_DAILY_MS=86400000;
+function liSince(rows,bound,fresh,now){
+  if(!rows||!rows.length||String(bound||'').indexOf('+gap')>=0)return 0;
+  const full=(fresh&&+fresh.full)||0,daily=rows.some(g=>!!g&&/^correspondence$/i.test(String(g.tc||'')));
+  if(!(full>0)||full>now||now-full>=(daily?LI_WHOLE_DAILY_MS:LI_WHOLE_MS))return 0;
+  const top=rows.reduce((m,g)=>Math.max(m,(g&&+g.date)||0),0);
+  return top>LI_SLACK_MS?Math.min(top,now)-LI_SLACK_MS:0;}
 function acctFreshForget(id){try{const o=acctFreshLoad();if(!(id in o))return;delete o[id];localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
 // batch 18 RV48 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21, his words 21 Dec: "whenever we go onto that
 // page, for all the IDs that are listed, all the games should be pulled in"): the one-account-a-launch, once-a-day rule above is
@@ -1764,22 +1775,26 @@ function matchSanLenient(game,raw){
   return null;
 }
 // Build positions + plies from SAN list
-function loadSANs(sans,start){   // start: a set-up position (pgnStart's game), or nothing for the opening position
+/* batch 18 RV75: the reading goes one move at a time (loadSteps), so the count behind the list can give the page back between two moves (slowly); loadSANs is the
+   same reading in one go. */
+const loadSteps=function*(sans,start){   // start: a set-up position (pgnStart's game), or nothing for the opening position
   let game=start||initGame();
   const positions=[game];const plies=[];
   /* batch 18 RV54: cut says why the reading ended there (pgnScan's stop or doubt, or the move that did not fit) - the summary's words (cutWhy) */
   const short=(i,x)=>({ok:false,positions:positions.slice(0,i+1),plies:plies.slice(0,i),error:`Move ${i+1} ("${x.txt||sans[i]}") didn't fit the position${(start&&i===0)?' its [FEN] header sets up':''}.`,parsed:i,cut:{why:x.why,txt:x.txt||'',lost:x.lost||0}});
   for(let i=0;i<sans.length;i++){
     const want=cleanSAN(sans[i]);let found=null;
-    for(const mv of getLegal(game)){const nb=applyMove(game.board,mv);if(cleanSAN(toSAN(game,mv,nb))===want){found=mv;break;}}
+    const _to=want[0]==='O'?'O':(/([a-h][1-8])(?:=[A-Z])?$/.exec(want)||[])[1];   /* RV75: a move's name ends on the square it goes to, so only the moves to that square are named here: naming one lists every legal move again, and a whole game took a tenth of a second to read */
+    for(const mv of getLegal(game)){if(_to&&(mv.castle?'O':rc2sq(mv.tr,mv.tc))!==_to)continue;const nb=applyMove(game.board,mv);if(cleanSAN(toSAN(game,mv,nb))===want){found=mv;break;}}
     if(!found)found=matchSanLenient(game,sans[i]); // tolerant fallback before giving up
     const typed=sans.raw&&sans.raw[i];
     if(!found){const d=sans.doubt;return (d&&d.i<=i&&i-d.i<=(d.near||PGN_DOUBT))?short(d.i,d):short(i,{why:'move',txt:typed||sans[i]});}
     const san=typed==null?sans[i]:toSAN(game,found,applyMove(game.board,found));   // a move typed another way is kept as the app writes it
-    game=makeMove(game,found);positions.push(game);plies.push({san,move:found});
+    game=makeMove(game,found);positions.push(game);plies.push({san,move:found});yield;
   }
   return sans.stop?short(sans.length,sans.stop):{ok:true,positions,plies};
-}
+};
+function loadSANs(sans,start){const it=loadSteps(sans,start);let r=it.next();while(!r.done)r=it.next();return r.value;}
 
 /* batch 18 RV55 (jobs/a-half-read-game-says-so-2026-12-23; his pick in chat, Wed 23 Dec 2026): WHERE THE READING OF A GAME STOPPED - the move number
    and side it stopped at, and that move as it was typed. null for a whole game. A game that ended on the board (mate, stalemate) is whole
@@ -1806,12 +1821,18 @@ const cutWhy=(c)=>{const side=c.side==='b'?'Black':'White',mv=c.san?(side+'\u201
 const cutNote=(c)=>'Not read past move '+c.no;
 
 // Rank legal moves by eval (white POV centipawns), best first for side to move
-function rankMoves(game,depth){
-  const moves=getLegal(game);const maxing=game.turn==='w';
-  const scored=moves.map(m=>({m,v:minimax(makeFast(game,m),depth-1,-Infinity,Infinity,!maxing)}));
+const rankSteps=function*(game,depth){   // RV75: one legal move a step
+  const moves=getLegal(game);const maxing=game.turn==='w';const scored=[];
+  for(const m of moves){scored.push({m,v:minimax(makeFast(game,m),depth-1,-Infinity,Infinity,!maxing)});yield;}
   scored.sort((a,b)=>maxing?b.v-a.v:a.v-b.v);
   return scored;
-}
+};
+function rankMoves(game,depth){const it=rankSteps(game,depth);let r=it.next();while(!r.done)r=it.next();return r.value;}
+/* batch 18 RV75: work done in steps with the page free in between. rest() gives the page back once SLICE_MS have been used since it was last free, rest(true) at once: before a piece
+   that cannot be cut. stop() true ends the work. */
+const SLICE_MS=8;
+const slices=(stop)=>{let t=performance.now();return async(now)=>{if(!now&&performance.now()-t<SLICE_MS)return;await new Promise(r=>setTimeout(r,0));if(stop&&stop())throw new Error('stopped');t=performance.now();};};
+async function slowly(it,rest){for(;;){const r=it.next();if(r.done)return r.value;await rest();}}
 
 // ═══════════════════════════════════════════════════════════════
 // #440: A MOVE IS GRADED BY WHAT IT COST YOUR CHANCES, NOT BY A CENTIPAWN NUMBER.  (US-R30)
@@ -6083,18 +6104,22 @@ function regradeGame(res,cache,userColor,rule,oldVer,quick,want){   // want (BR1
   }
   return {changes,delta,plies:N,...(want?{words}:{})};
 }
-// Background tally of a game's move quality for the USER (or all moves if color unknown). Yields periodically so it can run without freezing the UI.
-async function analyzeGameCounts(pgn,userColor){
+// Background tally of a game's move quality for the USER (or all moves if color unknown).
+/* batch 18 RV75 (jobs/five-small-faults-of-the-review-list-2026-12-23, found while building RV48): IT NEVER HOLDS THE PAGE. The games a check brings in are counted as soon as they
+   are drawn, and each was read whole in one go and then searched two moves at a time, so the list he had just opened stood still under his finger. The same work goes in pieces of
+   SLICE_MS now, down to one legal move at a time. stop: the list has changed, so this count is not wanted any more. */
+async function analyzeGameCounts(pgn,userColor,stop){
+  const rest=slices(stop);
   try{if(!_libReady)await libLoad();   /* batch 17 SP1: the book plies read the lesson library's lines */
     const _st=pgnStart(pgn);if(_st.err)return null;   // #547 item (78) / #549 item (66): a refused [FEN] header is never estimated; a set-up game is estimated from its header
     const sans=parsePGN(pgn);if(!sans||!sans.length)return null;
-    const res=loadSANs(sans,_st.game);if(!res||!res.plies.length)return null;
-    let bril=0,great=0,inacc=0,mist=0,blun=0,proc=0,obril=0,best=0,grt=0;
+    const res=await slowly(loadSteps(sans,_st.game),rest);if(!res||!res.plies.length)return null;
+    let bril=0,great=0,inacc=0,mist=0,blun=0,obril=0,best=0,grt=0;
     /* #550 answer a9 (item 73): Best and Great are counted apart, with the summary's book plies (effCls) kept out of Best, so the row's numbers are the summary's */
     let _bk=_st.game?0:(()=>{try{return openingBookPlies(sans,res.positions)||0;}catch(e){return 0;}})();
     for(let i=0;i<res.plies.length;i++){
       const mc=res.positions[i].turn;const _opp=!!userColor&&mc!==userColor;   /* #549 item (66): the mover is the position's side to move, not ply parity - a set-up game may start with Black */ // #548 item (128): the opponent's moves are graded too, for ONE thing - whether any was Brilliant
-      const pos=res.positions[i],scored=rankMoves(pos,2);if(!scored||!scored.length)continue;
+      const pos=res.positions[i],scored=await slowly(rankSteps(pos,2),rest);if(!scored||!scored.length)continue;
       const bestVal=scored[0].v,pl=res.plies[i].move;
       const actual=scored.find(s=>s.m.fr===pl.fr&&s.m.fc===pl.fc&&s.m.tr===pl.tr&&s.m.tc===pl.tc);
       const actualVal=actual?actual.v:(pos.turn==='w'?-9999:9999);
@@ -6110,13 +6135,14 @@ async function analyzeGameCounts(pgn,userColor){
       // #549 item (28): the NEEDED test's next best. rankMoves returns every legal move ranked, so the next best is scored[1]
       // when the move played was scored[0], and scored[0] otherwise (white-POV centipawns, to pawns as evalPawns gives them).
       const _nb3=nextBestW(bestVal,scored[1]?scored[1].v:null,!!actual&&actual===scored[0]);
+      await rest(true);   /* RV75: the brilliant test is one piece, and its longest (22 ms at full speed on his games) stands alone */
       let _c3=isBrilliant(pos,pl,Math.round(loss),evalPawns(res.positions[i+1]),evalPawns(pos),_nb3==null?null:Math.max(-99,Math.min(99,_nb3/100)),undefined,{lossWin:winDrop(bestVal,actualVal,mc),playedIsBest:!!actual&&actual===scored[0],positions:res.positions,i})?{label:'Brilliant'}:classifyMove(winDrop(bestVal,actualVal,mc),!!actual&&actual===scored[0],scored.length);
+      await rest();
       if(_c3.label!=='Brilliant'&&matesMover(actualVal,mc,bestVal))_c3=mateLadder(evalPawns(pos)*100,mc);
       const L=_c3.label;if(i<_bk&&bookBreaks(L))_bk=i;   // #553: the book ends at the first Mistake, Blunder or Miss (bookSound), for either side, as the review's does
-      if(_opp){if(L==='Brilliant')obril++;if((++proc)%2===0)await new Promise(r=>setTimeout(r,0));continue;}
+      if(_opp){if(L==='Brilliant')obril++;continue;}
       if(L==='Brilliant')bril++;else if(L==='Best'||L==='Great')great++;else if(L==='Inaccuracy')inacc++;else if(L==='Mistake'||L==='Miss')mist++;else if(L==='Blunder')blun++;
       {const E=effLabel(_c3,i,_bk);if(E==='Best')best++;else if(E==='Great')grt++;}
-      if((++proc)%2===0)await new Promise(r=>setTimeout(r,0));
     }
     return {bril,great,inacc,mist,blun,obril,best,grt};
   }catch(e){return null;}
@@ -11102,6 +11128,7 @@ function AppMain(){
   const [ccErr,setCcErr]=useState('');const [ccAgain,setCcAgain]=useState(null);   // WB12: {m, k, u} - the line that offers Try again, and what it asks for again
   const [ccLoading,setCcLoading]=useState(false);
   const [olderBusy,setOlderBusy]=useState(false);   // #549 item (78): the Load older games walk is running
+  const [olderErr,setOlderErr]=useState(null);   // batch 18 RV75: {u, off} - what that walk could not do, said on the button he tapped
   /* #549 item (78) work[3]: the list renders ONE PAGE and pages on in the oldest direction by an explicit tap. MEASURED on the
      job's own trial bundle (684860251855, headless Chromium in this container, 375x761): with 2000 held games entering Review
      took 1170-1363ms against 722-798ms at 200, and every later re-render of the list - the background grader re-renders it
@@ -14051,12 +14078,16 @@ function AppMain(){
     /* #549 item (66): a set-up game starts from its [FEN] header (pgnStart); only a header that cannot be read is refused, with a
        sentence that names it. #547 refused every set-up game here, because the review could only start from the opening position. */
     const _st=pgnStart(text);
-    if(_st.err){_swGo();setPgnErr(_st.err);if(meta&&meta.key)setCcErr(_st.err);/* #547 antagonist A on (78): from the games list the paste-box error sits below the list, so the tap looked like it did nothing */;return;}
+    /* batch 18 RV75: A GAME OF THE LIST THAT CANNOT BE OPENED SAYS SO OVER THE LIST, IN PLAIN WORDS. Its error went into the Add games box at the top of the page (#547 antagonist A had moved
+       it there from the paste box), out of sight from any card but the first few, so the tap looked like it did nothing; and it told him to mend a header he had never seen. A text he
+       pasted himself still gets the full sentence in its own place. */
+    const _row=!!(meta&&meta.key&&!meta.paste),_no=(plain,full)=>{_swGo();if(_quiet)return;if(_row)toast(plain,'err',6000);else setPgnErr(full);};
+    if(_st.err){_no('This game can\u2019t be reviewed: the app can\u2019t read the position it starts from.',_st.err);return;}
     const _pb=_st.game?_st.plyBase:0;   // the plies before the review's first position: move numbers and movers follow the header
     const sans=parsePGN(text);
-    if(sans.length===0){_swGo();setPgnErr((sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):'No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
+    if(sans.length===0){_no((sans.stop&&sans.stop.why==='gap')?'The start of this game is missing, so it can\u2019t be reviewed.':'There are no moves to review in this game.',(sans.stop&&sans.stop.why==='gap')?('The first move here is move '+(Math.floor(sans.stop.lost/2)+1)+', so the start of the game is missing. Paste the whole game.'):'No moves found. Paste the moves as text, like 1. e4 e5 2. Nf3');return;}   /* batch 18 RV54: a list that starts at move 12 was read as if from the opening position */
     const res=loadSANs(sans,_st.game);
-    if(res.plies.length===0){_swGo();setPgnErr(res.error||'Could not read any moves there. Copy the whole game and paste it again.');return;}
+    if(res.plies.length===0){_no('This game can\u2019t be reviewed: the app can\u2019t read its moves.',res.error||'Could not read any moves there. Copy the whole game and paste it again.');return;}
     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
        position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
     const _cut=pgnCut(res,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
@@ -15061,20 +15092,23 @@ function AppMain(){
     if(acctNoRoom(acctId('li',u),opt))return false;if(!quiet)setAcctFull(null);   // RV70
     if(ctOffline()){_E(quiet?'':fetchLost('Lichess',null,'li',u));return false;}
     const _gen=acctGen(acctId('li',u));   // A1-F
-    _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}_P('Downloading up to '+ACCT_GMAX+' games from Lichess…');
+    _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}
     acctFreshMark(acctId('li',u),false);let ok=false;
     try{
-      const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
+      await acctReady();const _id=acctId('li',u),_since=liSince((acctGamesRef.current||{})[_id],(acctCapRef.current||{})[_id],acctFreshLoad()[_id],Date.now());   /* RV75 */
+      _P(_since?'Asking Lichess for the new games of '+u+'…':'Downloading up to '+ACCT_GMAX+' games from Lichess…');
+      const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}${_since?'&since='+_since:''}&pgnInJson=true&clocks=false&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
       if(!r.ok)throw new Error(r.status===404?'username not found':'server '+r.status);
       const txt=await r.text();const lines=txt.trim().split('\n').filter(Boolean);
-      if(!lines.length)throw new Error('no games on that account');
+      if(!lines.length&&!_since)throw new Error('no games on that account');
       const games=lines.map(l=>{try{return JSON.parse(l);}catch{return null;}}).filter(g=>g&&g.pgn);
-      if(!games.length)throw new Error('no recent games found');
+      if(!games.length&&!_since)throw new Error('no recent games found');   /* RV75: asked from a time on, an empty answer is a good one: nothing new */
       const _rows=games.map(g=>{const wn=(g.players&&g.players.white&&g.players.white.user&&g.players.white.user.name)||'White';const bn=(g.players&&g.players.black&&g.players.black.user&&g.players.black.user.name)||'Black';return {src:'li',acct:u.toLowerCase(),pgn:g.pgn,white:wn,black:bn,wr:g.winner==='white'?'win':(g.winner==='black'?'resigned':'draw'),tc:g.speed||'game',date:g.lastMoveAt||g.createdAt||0};});
       // #432 Lichess is ONE request with max=ACCT_GMAX, so the month window cannot bind here and
       // 'months' is not reachable on this path. Fewer rows back than we asked for means the account
       // had no more to give, so nothing was cut. Swept with chess.com rather than left [R06].
-      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':'all',_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(acctId('li',u),true); mergeGames();ok=true;
+      // RV75: 'held' - asked from the newest game held on, so the answer says nothing about older ones and the account keeps the bound it has (acctStore)
+      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':(_since?'held':'all'),_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(_id,true,!_since); mergeGames();ok=true;
     }catch(e){const _m=String((e&&e.message)||'');   /* #550 ERR-04: told apart as chess.com's are */
       if(/username not found/.test(_m))_E('Lichess has no account called “'+u+'”. Check the spelling, or paste a game below.');
       else if(/no games on that account|no recent games found/.test(_m))_E('Lichess answered, but “'+u+'” has no games to fetch. Paste a game below to review one now.');
@@ -15096,7 +15130,10 @@ function AppMain(){
   const loadOlderGames=async()=>{
     await acctReady();
     const ids=(ccAccts||[]).filter(acctCanGrow);if(!ids.length)return;
-    setCcErr('');setCcAuto(false);setCcLoading(true);setOlderBusy(true);
+    /* batch 18 RV75: WHAT HE TAPPED SAYS IT. The error went into the Add games box at the top of the page, 40 cards or more above his finger, so the tap looked like it did nothing.
+       The button says it now, and another tap on it tries again. */
+    if(ctOffline()){setOlderErr({u:'',off:true,n:offTry('older')});return;}
+    setOlderErr(null);setCcErr('');setCcAuto(false);setCcLoading(true);setOlderBusy(true);
     const _heldN=()=>{const M=acctGamesRef.current||{};return Object.keys(M).reduce((n,k)=>n+((M[k]||[]).length),0);};
     const n0=_heldN();
     for(const id of ids){
@@ -15138,14 +15175,14 @@ function AppMain(){
           const rows=games.map(g=>{const wn=(g.players&&g.players.white&&g.players.white.user&&g.players.white.user.name)||'White';const bn=(g.players&&g.players.black&&g.players.black.user&&g.players.black.user.name)||'Black';return {src:'li',acct:u,pgn:g.pgn,white:wn,black:bn,wr:g.winner==='white'?'win':(g.winner==='black'?'resigned':'draw'),tc:g.speed||'game',date:g.lastMoveAt||g.createdAt||0};});
           await acctStore('li',u,rows,(rows.length>=ACCT_GMAX?'games':'all')+(_pgap?'+gap':''),_gen,true);
         }
-      }catch(e){const m=(ctOffline()?'You are offline, so older games for '+u+' cannot load now.':'Could not load older games for '+u+(/^server \d+/.test(String((e&&e.message)||''))?' (the site answered '+String(e.message)+')':'')+'.')+' The games already listed are kept.';setCcErr(m);setCcAgain({m,k:'older',u});}   /* #550 ERR-04 */
+      }catch(e){setOlderErr({u,off:ctOffline(),n:0});}   /* #550 ERR-04; RV75: on the button */
     }
     // the games this tap brought in are SHOWN: the page grows by what was added, so the tap is never answered by a list that
     // looks unchanged. The next visit starts again at one page (the per-visit reset beside item (133)).
     const n1=_heldN();if(n1>n0)setGPage(p=>Math.max(p,n0)+(n1-n0));
     setCcLoading(false);setCcProg('');setOlderBusy(false);setGsVer(v=>v+1);
   };
-  fetchersRef.current={cc:fetchChessCom,li:fetchLichess,older:loadOlderGames};   // WB12: what Try again asks
+  fetchersRef.current={cc:fetchChessCom,li:fetchLichess};   // WB12: what Try again asks (RV75: the older games' button is its own Try again)
   /* batch 13 (games in progress, developer only). liveAsk is the ONLY request to chess.com's in-progress list, and it refuses to ask
      about one account twice within LIVE_POLL_MS. */
   const liveAsk=async(u)=>{const now=Date.now();if(now-(liveAtRef.current[u]||0)<LIVE_POLL_MS)return null;liveAtRef.current[u]=now;
@@ -15310,7 +15347,7 @@ function AppMain(){
   /* #547 item (133), jobs/the-review-list-filter-survives-leaving-the-review-screen-2026-10-06: the #476 filter (gFil) and the
      search box (gameSearch) are PER VISIT. Leaving the Review screen used to keep them, so the next visit showed a silently
      narrowed list - the complaint the filter was built to cure. Both are reset together when the app leaves the screen. */
-  useEffect(()=>{if(mode==='analyze'&&!homeScreen)return;setGFil(f=>(f.bril||f.blun||f.mist||f.acct||(f.res&&f.res.length)||(f.tc&&f.tc.length))?{bril:0,blun:0,mist:0,acct:'',res:[],tc:[]}:f);setGameSearch(q=>q?'':q);setGPage(GLIST_PAGE);},[mode,homeScreen]);
+  useEffect(()=>{if(mode==='analyze'&&!homeScreen)return;setGFil(f=>(f.bril||f.blun||f.mist||f.acct||(f.res&&f.res.length)||(f.tc&&f.tc.length))?{bril:0,blun:0,mist:0,acct:'',res:[],tc:[]}:f);setGameSearch(q=>q?'':q);setGPage(GLIST_PAGE);setOlderErr(null);},[mode,homeScreen]);
   // batch 18 RV48 (jobs/entering-review-refreshes-every-listed-account-each-time-2026-12-21), replacing #549 item (103)'s one stale account a
   // launch: EACH TIME Review is opened (mode analyze with Home not over it), the box account(s) are fetched as before on the first opening of a
   // launch, then every listed account not fetched or tried in the last ACCT_COOL_MS is refreshed, one at a time, quietly (no progress line,
@@ -15362,8 +15399,8 @@ function AppMain(){
   },[listNow]);
   const wasOffRef=useRef(false);   /* WB12: BACK ONLINE NEEDS NO RESTART: the lines that say he is offline go, and on Review the name he had asked for is fetched */
   useEffect(()=>{if(!netOn){wasOffRef.current=true;return;}if(!wasOffRef.current)return;wasOffRef.current=false;offTryRef.current={};
-    const off=(m)=>/^(You are offline|Still no connection)/.test(m||''),gone=(m)=>off(m)?'':m,f=ccAgain&&ccAgain.m===ccErr&&off(ccErr)&&fetchersRef.current[ccAgain.k];setCcErr(gone);setCloudErr(gone);setCcNote(n=>n&&n.off?null:n);
-    if(onReviewNow&&f)f(ccAgain.k==='older'?undefined:ccAgain.u);},[netOn]);   /* his listed accounts are asked by the list itself (RV70) */
+    const off=(m)=>/^(You are offline|Still no connection)/.test(m||''),gone=(m)=>off(m)?'':m,f=ccAgain&&ccAgain.m===ccErr&&off(ccErr)&&fetchersRef.current[ccAgain.k];setCcErr(gone);setCloudErr(gone);setCcNote(n=>n&&n.off?null:n);setOlderErr(x=>x&&x.off?null:x);
+    if(onReviewNow&&f)f(ccAgain.u);},[netOn]);   /* his listed accounts are asked by the list itself (RV70) */
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
   useEffect(()=>{if(!cloudNamesTick)return;const n=cloudNamesRef.current||{};
@@ -15405,7 +15442,7 @@ function AppMain(){
         const uc=gameInfo(g).userColor;if(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))continue;   /* RV65: and counted for him */
         while(analyzingRef.current&&!cancelled)await new Promise(r=>setTimeout(r,150));
         if(cancelled)return;
-        const c=await analyzeGameCounts(g.pgn,uc);
+        const c=await analyzeGameCounts(g.pgn,uc,()=>cancelled);
         if(cancelled)return;
         if(c&&!(gradeCacheUsable(gameStatsRef.current[k])&&!sideOff(k,uc))/* RV65: his review of it may have come in while this was worked out: a guess never takes its place */)recordGameStats(k,{...c,...(uc?{sd:uc}:{}),src:'est'}); // #331: background tallies are ESTIMATES (depth-2 static eval) until a full review stamps the game
         await new Promise(r=>setTimeout(r,60));
@@ -21180,7 +21217,7 @@ function AppMain(){
             {ACCT_UNREAD&&ccAccts.length>0&&<div data-ct="acct-unread" role="status" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{'Your saved games couldn\u2019t be read on this device this time, so they aren\u2019t shown. Nothing has been deleted.'}</div>}
             <span role="status" aria-live="polite" style={SR_ONLY}>{_say?_say[0]:''}</span>{/* SP3: the row's second line for a screen reader, which the progress line was */}
             {_progLine&&<div data-ct="cc-progress" role="status" aria-live="polite" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{ccProg}</div>}
-            {ccErr&&<div data-ct="cc-err" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}{ccAgain&&ccAgain.m===ccErr&&!ccLoading&&<>{' '}<TryAgain ct="cc-again" on={()=>{const f=fetchersRef.current[ccAgain.k];if(f)f(ccAgain.k==='older'?undefined:ccAgain.u);}}/></>}</div>}
+            {ccErr&&<div data-ct="cc-err" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}{ccAgain&&ccAgain.m===ccErr&&!ccLoading&&<>{' '}<TryAgain ct="cc-again" on={()=>{const f=fetchersRef.current[ccAgain.k];if(f)f(ccAgain.u);}}/></>}</div>}
 
             {addOn&&(<div style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9,marginLeft:(!wide&&vp.h<700)?-4:0 /* the box's right padding stays 6 open or folded, so the row's fetch icon and chevron never move when it opens; the fields inside run to that same right edge, so the inner Fetch and Analyze line up under the row's fetch icon */}}>
               {/* batch 13 (Q25 B): the Import box is its import row - site, username and the fetch icon; the '📥 Import from' heading line is cut
@@ -21825,7 +21862,7 @@ function AppMain(){
                   before its store write is awaited, and loadOlderGames grows gPage only when it returns, so for 100-475ms the list
                   offered "Show N more" over an unchanged list and a tap there added 200 more on top (antagonist A round 6, A1-R6). */}
               {_shown.length>gPage&&!olderBusy&&(<button data-ct="glist-more" onClick={()=>setGPage(p=>p+GLIST_PAGE)} style={{flexShrink:0,minHeight:44,padding:'8px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.22)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",lineHeight:1.35}}>{'Show '+Math.min(GLIST_PAGE,_shown.length-gPage)+' more games · '+(_shown.length-gPage).toLocaleString('en-US')+' not shown'}</button>)}
-              {(olderBusy||(_shown.length<=gPage&&ccAccts.some(acctCanGrow)))&&(<button data-ct="glist-older" disabled={ccLoading} aria-busy={olderBusy?'true':'false'} onClick={loadOlderGames} style={{flexShrink:0,minHeight:44,padding:'8px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px dashed rgba(255,255,255,.28)',color:ccLoading?'rgba(255,255,255,.6)':'#fff',fontWeight:700,cursor:ccLoading?'default':'pointer',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",lineHeight:1.35}}>{olderBusy?(ccProg||'Loading older games…'):'Load older games'}</button>)}
+              {(olderBusy||(_shown.length<=gPage&&ccAccts.some(acctCanGrow)))&&(<button data-ct="glist-older" disabled={ccLoading} aria-busy={olderBusy?'true':'false'} onClick={loadOlderGames} style={{flexShrink:0,minHeight:(olderBusy||olderErr)?60:44/* RV75: room for two lines from his tap on, so the button does not change its height with each word it says */,padding:'8px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px dashed rgba(255,255,255,.28)',color:ccLoading?'rgba(255,255,255,.6)':olderErr?'#ffb86b':'#fff',overflowWrap:'anywhere',fontWeight:700,cursor:ccLoading?'default':'pointer',fontSize:'clamp(14px,3.1vw,16px)',fontFamily:"'Segoe UI',system-ui,sans-serif",lineHeight:1.35}}>{olderBusy?(ccProg||'Loading older games…'):olderErr?(olderErr.off?((olderErr.n?'Still no connection':'You are offline')+'. Tap to try again.'):'Couldn\u2019t load older games for '+olderErr.u+'. Tap to try again.'):'Load older games'}</button>)}
               </div>
               {/* #476 AN EMPTY RESULT NAMES THE FILTER. Without this the screen is a blank list under a
                   header that still reads a count, which is how a filter gets read as an empty archive - the
