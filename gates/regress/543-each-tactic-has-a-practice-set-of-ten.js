@@ -37,6 +37,11 @@
 //  TC-TS11k [engine] the line ends won: mate, or 3 pawns or more ahead for him after his last move.
 //  The screen lines (TC-TS11l..z) are listed over their blocks below.
 // CT_G543_BLOCKS=sets,engine,look,place,done,all and CT_G543_GEOS=kunal761,w375h667,se,tall,tablet,side narrow a run (a subset is never the whole gate). CT_G543_SHOTS=<dir> writes pictures.
+// CONTROL-RECORD: 168b8577 2026-12-24 total=43 red=8 scope=env:CT_G543_BLOCKS=sets how=THE TREE BEFORE the positions of our own (434c90d9's chess.jsx, where the four thin sets held stand-ins): TC-TS11d red for Pawn fork (6 of its ten do not show it at his first move), Double check (2) and Decoy (4), TC-TS11e for those three and Hanging piece (not easiest first), TC-TS11f (the one stand-in position was the Pawn fork example itself); the real tree 43/0
+// CONTROL-RECORD: 168b8577 2026-12-24 total=43 red=2 scope=env:CT_G543_BLOCKS=sets how=A SET FILLED BY A COUNT, NOT BY THE BOARD (the break 543-the-ten-pawn-forks-of-the-first-count: the job's own first count of ten pawn forks as the set): TC-TS11d Pawn fork (7 of the ten do not show it at his first move) and TC-TS11b (the seven positions of our own in no set); the break 543-a-second-winning-move-in-a-position-of-our-own leaves these 43 green, as it must (it is for the engine block)
+// (not control records) THE ENGINE BLOCK (TC-TS11h..k) AND THE SCREEN BLOCKS (TC-TS11l..z) HAVE NOT YET BEEN RUN AGAINST A BREAK: the two proof files of the job
+// (gates/pairs/jobs/each-tactic-has-a-practice-set-of-ten-2026-12-23.json for the screens, ...--the-sets.json for the sets and the engine) carry five breaks that apply, and their
+// runs write the records for those blocks.
 const L=require('../lib');const E=require('../engine-extract');const T=require('../tactic-rules');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
 const {READ,same,byName,pt,tapName,tapClose,shots,launch,until,bubble}=require('../drive/bubble');
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process');

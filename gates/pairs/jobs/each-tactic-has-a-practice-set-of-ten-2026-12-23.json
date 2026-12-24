@@ -1,0 +1,94 @@
+{
+ "job": "each-tactic-has-a-practice-set-of-ten-2026-12-23",
+ "about": "Batch 18 TS11 (his pick A on question 276, Wed 23 Dec 2026), gate 543's screen lines TC-TS11l..z: after a tactic's example is solved a button 44 tall opens ten more of its kind - the last line of the white bubble where the screen has no room under the count row (his phone 375x761 with his insets, 375x667, 320x568, sideways 812x375 with the real insets), under the count row on a taller phone (390x844) and under the page's own buttons on an upright iPad (820x1180); the board, the page and every control stay where they were, and the board's box is one in the example, after the solve and in the set; the set is the Puzzles screen titled and counted with the tactic's name; a solve in it is in the one store Puzzles reads, counts once a day, and Next goes on; Back shows the example as he left it and the button opens the first puzzle not solved; the last of a set says so and offers the next tactic's set; all 13 tactics have their button and their set. NOT covered here: which puzzles are in the sets and the engine's word on the positions of our own (the job file ending --the-sets); his look on his own phone.",
+ "gate": "gates/regress/543-each-tactic-has-a-practice-set-of-ten.js",
+ "checks": [
+  "TC-TS11[l-z]"
+ ],
+ "env": {
+  "CT_G543_BLOCKS": "look,place,done,all"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^kunal761: "
+  },
+  {
+   "name": "375x667",
+   "match": "^w375h667: "
+  },
+  {
+   "name": "320x568",
+   "match": "^se: "
+  },
+  {
+   "name": "a taller phone",
+   "match": "^tall: "
+  },
+  {
+   "name": "an upright iPad",
+   "match": "^tablet: "
+  },
+  {
+   "name": "sideways with the insets",
+   "match": "^side: "
+  },
+  {
+   "name": "a solve and leaving, his phone",
+   "match": "^kunal761 place: "
+  },
+  {
+   "name": "a solve and leaving, 320x568",
+   "match": "^se place: "
+  },
+  {
+   "name": "the last of a set",
+   "match": "^kunal761 done: "
+  },
+  {
+   "name": "every tactic",
+   "match": "^kunal761 all: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "no-button-after-the-solve",
+   "patch": "breaks/543-no-button-after-the-solve.diff",
+   "why": "the tree before, in one line: a solved example offers nothing, so there is no way into a set",
+   "mustFailIn": [
+    "his phone",
+    "375x667",
+    "320x568",
+    "a taller phone",
+    "an upright iPad",
+    "sideways with the insets",
+    "a solve and leaving, his phone",
+    "a solve and leaving, 320x568",
+    "the last of a set",
+    "every tactic"
+   ]
+  },
+  {
+   "name": "the-button-under-the-count-row-on-every-screen",
+   "patch": "breaks/543-the-button-under-the-count-row-on-every-screen.diff",
+   "why": "the button is put under the count row whether the screen has the room or not: on his phone 19 points are there where 50 are needed, so the page grows past the screen's foot",
+   "mustFailIn": [
+    "his phone",
+    "375x667",
+    "320x568"
+   ]
+  },
+  {
+   "name": "a-set-opens-at-its-first-every-time",
+   "patch": "breaks/543-a-set-opens-at-its-first-every-time.diff",
+   "why": "leaving and coming back loses the place: a set opens at its first puzzle, solved or not",
+   "mustFailIn": [
+    "a solve and leaving, his phone",
+    "a solve and leaving, 320x568",
+    "the last of a set"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}
