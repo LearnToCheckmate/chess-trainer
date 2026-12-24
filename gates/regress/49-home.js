@@ -266,8 +266,8 @@ const CARDS=(b)=>b.page.evaluate(()=>{
     if(/^Daily 3/.test(t))return 'daily3';
     if(/^NEW HERE/.test(t))return 'newhere';
     if(/Discover/.test(t)&&/Puzzles/.test(t)&&/Review/.test(t)&&/Play/.test(t))return 'tiles';
+    if(/^Colou?rs & pieces/.test(t)||k.querySelector('[data-ct="home-look"]'))return 'lookrow';   // #550 AUD-H01: the look button reads its theme name now; found by its hook. Before the coach line [batch 18 WB6]: where that line has no room this row begins with the Coach button
     if(/^(🎓|⚠️)/.test(t))return 'coachline';
-    if(/^Colou?rs & pieces/.test(t)||k.querySelector('[data-ct="home-look"]'))return 'lookrow';   // #550 AUD-H01: the look button reads its theme name now; found by its hook
     return 'UNKNOWN:'+t.slice(0,28);};
   return [...col.children].map(k=>{const r=k.getBoundingClientRect();
     return {id:id(k),tag:k.tagName.toLowerCase(),y:r1(r.top),h:r1(r.height),w:r1(r.width)};});});

@@ -7,6 +7,7 @@
 #     home-rest   Home for a returning player and with a game in progress, the same sizes
 #     home-all    the two above and inv in one run (24 s was read for the first)
 #     inv         what gate 26 reads on Home at the four sizes it pins (its ICON_PIN and rows)
+#     49          gate 49's blocks A, B, C and E: what it pins on Home at its four sizes
 #     329         gate 329 on his phone held sideways with its real edges, before (if a before bundle is given) and after
 #     475         gate 475's list of small controls on its coach, review and lesson blocks at 320x568 and 812x375 (its STAY list)
 #     walk        the walk of the screens on the Android pages, 120 seconds of it; a screen with its answer on disk is not done again (ONLY=<re> narrows it)
@@ -20,11 +21,12 @@ SIZES=320x568,360x512,360x568,360x672,375x667,592x280,752x280,568x320,841x505,12
 case "$step" in
   home-new)  OUT="$OUT/home" CT_APP="$N" TAG=after DEVGEOS=se,kunal730 WHO=new SIZES=$SIZES node claude/agents/wb6/home-look.js ;;
   home-rest) OUT="$OUT/home" CT_APP="$N" TAG=after WHO=returning,kept SIZES=$SIZES node claude/agents/wb6/home-look.js ;;
-  home-all)  OUT="$OUT/home" CT_APP="$N" TAG=after DEVGEOS=se,kunal730 WHO=new,returning,kept SIZES=$SIZES node claude/agents/wb6/home-look.js; env NEW="$N" node claude/agents/wb6/inv-home.js ;;
+  home-all)  OUT="$OUT/home" CT_APP="$N" TAG=after DEVGEOS=se,kunal730 WHO=new,knows,returning,kept SIZES=$SIZES node claude/agents/wb6/home-look.js; env NEW="$N" node claude/agents/wb6/inv-home.js ;;
   inv)       env NEW="$N" ${B:+BEFORE="$B"} node claude/agents/wb6/inv-home.js ;;
+  49)        CT_APP="$N" CT_HM_BLOCKS=A,B,C,E node gates/regress/49-home.js ;;
   329)       if [ -n "$B" ]; then CT_APP="$B" CT_SHOTS="$OUT/s329-before" CT_G329_GEOS=w812h375 node gates/regress/329-home-sideways-one-screen.js; fi
              CT_APP="$N" CT_SHOTS="$OUT/s329-after" CT_G329_GEOS=w812h375,w667h375 node gates/regress/329-home-sideways-one-screen.js ;;
-  475)       CT_APP="$N" CT_G475_BLOCKS=coach,review,lesson CT_G475_GEOS=se,w812h375 node gates/regress/475-every-control-reaches-44-points.js ;;
+  475)       CT_APP="$N" CT_G475_BLOCKS=home,coach,review,lesson CT_G475_GEOS=se,w812h375 node gates/regress/475-every-control-reaches-44-points.js ;;
   walk)      OUT="$OUT/walk" CT_APP="$N" CONC=1 BUDGET=120 node claude/agents/wb6/wb6-walk2.js ;;
   back)      OUT="$OUT/back.json" CT_APP="$N" BUDGET=120 node claude/agents/wb6/wb6-back2.js ;;
   *) echo "no such step: $step"; exit 2 ;;
