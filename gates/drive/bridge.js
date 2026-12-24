@@ -42,6 +42,7 @@
 // SDK's do, with null where the server's time will stand; when the store has the write they hear it once more only if that changed something (the time did), and a write that is refused is taken back in
 // front of them. CALIBRATED on the real SDK (10.12.2 on a closed port, 24 Dec 2026): the write was heard 10 ms after the call with the time null, its promise stayed open, and a transaction was refused
 // 'unavailable' after 7.5 s. Without echo a phone hears its own write when the store has it, as before. P.sdk: the four modules' firestore calls, for a page of an older version that a gate writes out.
+// A LIST DIRECTLY INSIDE A LIST IS REFUSED in the call itself ('invalid-argument', "Nested arrays are not supported"), as the SDK refuses it before anything is sent (calibrated on 10.12.2, 24 Dec 2026).
 // WHAT THIS IS NOT: firestore.rules itself is not run (a gate writes the part it needs as a function, and the emulator is not on this
 // machine), a transaction never has to be retried (one thread), and the times are not the SDK's (a refusal comes at once; give
 // {wait:ms} to phone() to hold one).
@@ -92,7 +93,9 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
   const same=(a,b)=>!!a&&!!b&&JSON.stringify([...a])===JSON.stringify([...b]);
   const say=(s,m,mem)=>{s.last=m;s.told++;try{s.cb(s.t.coll?qsnap([...m.keys()],m,mem):snap(s.t.path,m,mem));}catch(e){}};
   const hold=async()=>{if(opt.wait)await new Promise(r=>setTimeout(r,opt.wait));else await tick();};
-  const write=(ops)=>new Promise((ok,no)=>{const w={ops},go=()=>{const i=mine.indexOf(w);if(i>=0)mine.splice(i,1);try{S.commit(who,ops,null);ok();}catch(e){no(e);if(opt.echo)echo();}};if(opt.echo){mine.push(w);echo();}if(line==='up')setImmediate(go);else queue.push(go);});
+  const nested=(v,inList)=>Array.isArray(v)?(inList||v.some(x=>nested(x,true))):!!v&&typeof v==='object'&&Object.keys(v).some(k=>nested(v[k],false));
+  const flat=(ops)=>{for(const o of ops)if(o.data&&nested(o.data,false))throw fail('invalid-argument','Function called with invalid data. Nested arrays are not supported (found in document '+o.path+')');return ops;};
+  const write=(ops)=>new Promise((ok,no)=>{flat(ops);const w={ops},go=()=>{const i=mine.indexOf(w);if(i>=0)mine.splice(i,1);try{S.commit(who,ops,null);ok();}catch(e){no(e);if(opt.echo)echo();}};if(opt.echo){mine.push(w);echo();}if(line==='up')setImmediate(go);else queue.push(go);});
   const storeMod={getFirestore:()=>({standin:true}),
     doc:(a,...p)=>{const pth=((a&&a.coll)?[a.path]:[]).concat(p).join('/');return {path:pth,id:idOf(pth)};},collection:(a,...p)=>({path:p.join('/'),coll:true,wh:[]}),
     where:(f,op,v)=>({f,op,v}),query:(c,...w)=>({path:c.path,coll:true,wh:(c.wh||[]).concat(w)}),
@@ -113,7 +116,7 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
       const n=S.newTx(),ops=[];let wrote=false;
       const tx={get:async(r)=>{if(wrote)throw new Error('Firestore transactions require all reads to be executed before all writes.');await tick();S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
         set:(r,d,o)=>{wrote=true;ops.push({k:'set',path:r.path,data:d,merge:!!(o&&o.merge)});return tx;},update:(r,d)=>{wrote=true;ops.push({k:'update',path:r.path,data:d});return tx;},delete:(r)=>{wrote=true;ops.push({k:'delete',path:r.path});return tx;}};
-      const out=await fn(tx);S.commit(who,ops,n);return out;}};
+      const out=await fn(tx);S.commit(who,flat(ops),n);return out;}};
   const auth={currentUser:user?{uid:user.uid,displayName:user.name||null,email:user.email||'',photoURL:user.photo||'',getIdToken:async()=>'token-of-'+user.uid}:null,_cbs:[]};
   const authMod={getAuth:()=>auth,GoogleAuthProvider:class{setCustomParameters(){}},signInWithPopup:async()=>{throw fail('auth/popup-blocked');},signInWithRedirect:async()=>{},getRedirectResult:async()=>null,
     signOut:async()=>{auth.currentUser=null;auth._cbs.forEach(c=>c(null));},onAuthStateChanged:(a,cb)=>{auth._cbs.push(cb);setImmediate(()=>cb(auth.currentUser));return ()=>{};},

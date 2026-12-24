@@ -79,6 +79,14 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "the-pairings-are-lists-in-lists",
+   "patch": "breaks/622-the-pairings-are-lists-in-lists.diff",
+   "why": "index.html: the pairings are written as lists of lists, as they were: the SDK refuses the write and no tournament ever starts",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 300
