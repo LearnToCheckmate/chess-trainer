@@ -2,14 +2,14 @@
 // BR14 fixture.js - writes gates/fixtures/452-a-trade-offered-is-not-brilliant.json, what gate 452 seeds his phone with: six of his 42 reviewed games
 // with the Quick review numbers a saved review holds (BR11's search of every position the way a review searches, ../br11/out/app16.jsonl), and, as THE
 // TREE BEFORE (chess.jsx at 7e437603) would have saved them, each game's tally (stamp 16) and the drill's cards. Nothing here is what the gate expects:
-// the pins are written by hand in the gate. Opponents' names are left out; the chess.com game id stays, for whoever checks a number.
+// the pins are written by hand in the gate. Opponents' names are left out, and a game goes by its number (../br11/ids.js: g36 is the 36th of the 42).
 // usage: BR11_DATA=<folder with pgns/ and reviews.json> BR8_TMP=<scratch> node fixture.js
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');const B=require('../br8/lib8.js'),S8=require('../br8/seed8.js');
 const TMP=process.env.BR8_TMP||fs.mkdtempSync(path.join(os.tmpdir(),'br14-'));const FO=path.join(TMP,'chess-before.jsx');fs.writeFileSync(FO,cp.execFileSync('git',['-C',B.W,'show','7e437603:chess.jsx'],{maxBuffer:64*1024*1024}));
 const O=B.engine(FO),M=B.drillMerge(O,FO);
-const IDS=[['185887758904','the swaps he played: 18...Bd5 and 20...Ra8'],['174433078044','15.b5, and the missed 25.Qa4 that stays'],['184869895938','24...Qxf1+, a queen for two rooks, and the missed 23...exf4 that goes'],['185328827408','30.Qf6+, and 25.Nxf7 that stays'],['173897575624','a chance open for two moves whose first move only offered a trade'],['174087094684','33.Reg6+ that stays, and three missed swaps']];
-const G=B.games42(O,IDS.map(x=>x[0])).games;const out=[];const cards=[];const bucket=(L)=>L==='Brilliant'?'bril':(L==='Best'||L==='Great')?'great':L==='Inaccuracy'?'inacc':(L==='Mistake'||L==='Miss')?'mist':L==='Blunder'?'blun':null;
-IDS.forEach(([id,why],n)=>{const g=G.find(x=>x.gid===id),gr=B.gradeGame(O,g);const nm='Opponent'+(n+1);const pgn='[White "'+(g.uc==='w'?'Kunal2023':nm)+'"]\n[Black "'+(g.uc==='b'?'Kunal2023':nm)+'"]\n[Result "'+g.result+'"]\n\n'+g.pgn.split(/\n\s*\n/).slice(1).join('\n\n').trim().replace(/\s+/g,' ');
+const IDS=[['36','the swaps he played: 18...Bd5 and 20...Ra8'],['15','15.b5, and the missed 25.Qa4 that stays'],['27','24...Qxf1+, a queen for two rooks, and the missed 23...exf4 that goes'],['32','30.Qf6+, and 25.Nxf7 that stays'],['6','a chance open for two moves whose first move only offered a trade'],['9','33.Reg6+ that stays, and three missed swaps']];
+const G=B.games42(O,IDS.map(x=>B.IDS.idOf(x[0]))).games;const out=[];const cards=[];const bucket=(L)=>L==='Brilliant'?'bril':(L==='Best'||L==='Great')?'great':L==='Inaccuracy'?'inacc':(L==='Mistake'||L==='Miss')?'mist':L==='Blunder'?'blun':null;
+IDS.forEach(([no,why],n)=>{const id='g'+no,g=G.find(x=>x.gid===B.IDS.idOf(no)),gr=B.gradeGame(O,g);const nm='Opponent'+(n+1);const pgn='[White "'+(g.uc==='w'?'Kunal2023':nm)+'"]\n[Black "'+(g.uc==='b'?'Kunal2023':nm)+'"]\n[Result "'+g.result+'"]\n\n'+g.pgn.split(/\n\s*\n/).slice(1).join('\n\n').trim().replace(/\s+/g,' ');
   const t={bril:0,great:0,inacc:0,mist:0,blun:0,obril:0,best:0,grt:0};gr.rows.forEach((a,i)=>{const L=a.cls.label,mine=g.res.positions[i].turn===g.uc;if(!mine){if(L==='Brilliant')t.obril++;return;}const b=bucket(L);if(b)t[b]++;const e=O.effLabel(a.cls,i,gr.book);if(e==='Best')t.best++;else if(e==='Great')t.grt++;});
   const last=(i)=>{if(i<=0)return null;const m=g.res.plies[i-1].move;return {fr:m.fr,fc:m.fc,tr:m.tr,tc:m.tc};};const ts=1766000000000-n*1000;
   // the drill's cards as the review's capture loop writes them (the played Brilliants and the missed ones), then the app's own one card a chance

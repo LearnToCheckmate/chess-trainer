@@ -12,7 +12,7 @@
 //      RIGHT edge with its five tabs (no bottom row), found by data-ct="tabbar" AND checked by its five tab words.
 //  (b) TC-PZ-LAND4b nothing on the page sits under the rail: every visible button and text box of the page ends left of the rail, and the
 //      page's menu (aria-label 'Menu and settings') hit-tests to itself.
-//  (c) TC-PZ-LAND4c sideways Discover fits: its six tiles (four until batch 18 HM10 gave Read chess notation its own, five until LS31 put First steps beside it) on one row, all on screen, and the page does not scroll (#root and every
+//  (c) TC-PZ-LAND4c sideways Discover fits: its seven tiles (four until batch 18 HM10 gave Read chess notation its own, five until LS31 put First steps beside it, six until LS45 put Great games there) on one row, all on screen, and the page does not scroll (#root and every
 //      overflow-y scroller: scrollHeight <= clientHeight + 1).
 //  (d) TC-PZ-LAND4d the puzzle screen's column at 667x375, 730x375 and 844x390: back, the tier chip ('Novice 0/10') and the menu end left of
 //      the tab rail and the menu hit-tests to itself; Hint, Show move and Reset each show all their words (scrollWidth <= clientWidth, so no
@@ -51,7 +51,7 @@ L.run(async()=>{
         L.say(!!m.tab&&m.tab.x>m.vw/2&&m.tab.y<=0.5&&m.tab.h>=m.vh-1&&m.tab.n===5&&m.tab.words,'TC-PZ-LAND4a '+t2+' the five tabs are a full-height rail on the right edge, not a bottom row ('+(m.tab?m.tab.x+'..'+(m.tab.x+m.tab.w)+' x '+m.tab.y+'..'+(m.tab.y+m.tab.h):'no tab bar')+')',m.tab);
         L.say(!!m.tab&&m.over.length===0&&m.menu&&m.menuHit===true,'TC-PZ-LAND4b '+t2+' nothing on the page sits under the rail and the menu hit-tests to itself ('+(m.over.length?'under it: '+m.over.map(x=>x.w+' to '+x.r).join(', '):'none under')+'; menu '+(m.menu?(m.menuHit?'hits':'COVERED'):'MISSING')+')',{over:m.over,menuHit:m.menuHit});
         if(nm==='Discover'){const ys=new Set(m.tiles.map(x=>x.y));
-          L.say(m.tiles.length===6&&ys.size===1&&m.tiles.every(x=>x.b<=m.vh+0.5&&(!m.tab||x.r<=m.tab.x+0.5))&&m.scr.length===0,'TC-PZ-LAND4c '+t2+' the six tiles sit on one row on screen and the page does not scroll ('+m.tiles.length+' tiles on '+ys.size+' row(s), bottoms '+m.tiles.map(x=>x.b).join('/')+'; scrolling: '+(m.scr.map(x=>x.id+' '+x.sh+'/'+x.ch).join(', ')||'none')+')',{tiles:m.tiles,scr:m.scr});}
+          L.say(m.tiles.length===7&&ys.size===1&&m.tiles.every(x=>x.b<=m.vh+0.5&&(!m.tab||x.r<=m.tab.x+0.5))&&m.scr.length===0,'TC-PZ-LAND4c '+t2+' the seven tiles sit on one row on screen and the page does not scroll ('+m.tiles.length+' tiles on '+ys.size+' row(s), bottoms '+m.tiles.map(x=>x.b).join('/')+'; scrolling: '+(m.scr.map(x=>x.id+' '+x.sh+'/'+x.ch).join(', ')||'none')+')',{tiles:m.tiles,scr:m.scr});}
       }
       L.say(b.errs.length===0,'TC-PZ-LAND4 '+t2+' zero app errors',b.errs.slice(0,3));await b.close();}
   }

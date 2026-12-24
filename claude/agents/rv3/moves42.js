@@ -6,7 +6,8 @@
 // app16-grades.json is what `node grade-app.js` writes in claude/agents/brilliant/br11 (BR11, this batch): the shipped
 // sfGradePly (chess.jsx md5 90b6edc098ae) run over br11/out/app16.jsonl, the 2,906 positions of these 42 games searched
 // at Quick (depth 16) the way a real review does (Hash 64, table cleared every 4 positions). It is git-ignored there
-// because it is 2 MB; this is the 12-column extract RV3 needs. No engine runs here.
+// because it is 2 MB; this is the 12-column extract RV3 needs. No engine runs here. moves42.tsv is every move of his games, so it
+// is not kept in the public repository either (.gitignore).
 'use strict';
 const fs = require('fs'), path = require('path');
 const P = process.env.RV3_GRADES || path.join(__dirname, '../brilliant/br11/out/app16-grades.json');

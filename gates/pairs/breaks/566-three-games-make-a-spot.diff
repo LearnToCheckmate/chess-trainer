@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 177eb83..5254c29 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6362,7 +6362,7 @@
-    Trompowsky - is known by where his own men stand, whatever the order of his moves and whatever Black did; the one whose men stood there first is his. Every other game is called by
-    the furthest lesson whose name-giving position (OPEN_AT) it stood in, in any order of moves; a trap goes under its opening ('Englund Gambit: Rosen Trap' is an Englund Gambit). A game
-    that no lesson knows is called by its first two moves. */
+@@ -6821,3 +6821,3 @@ function gamesWarm(rows,ms){const t=Date.now();let left=0,did=0;for(const r of r
+    its opening ('Englund Gambit: Rosen Trap' is an Englund Gambit). A game that no lesson knows has no name here; Your trouble spots call it by its first two moves (spotOpening). */
 -const SPOT_MIN=6;       // a spot needs six games or more
 +const SPOT_MIN=3;       // a spot needs six games or more
  const SPOT_UNDER=15;    // and a score this far, in 100, under what he usually scores with that colour,
- const SPOT_BEHIND=100;  // or this far behind after move 10, in hundredths of a pawn, in half of its games
- const SPOT_BIG=12;      // a group of more games than this and more than a quarter of those with that color is his whole repertoire, and no spot

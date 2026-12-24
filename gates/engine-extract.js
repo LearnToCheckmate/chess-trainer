@@ -60,10 +60,10 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // gates/opening-book/build.js run the shipped functions (lessonBookPlies takes the lesson list as an argument; the stub window has none).
   'BOOK_TABLE_DEFAULT','BOOK_TABLE','bookKey','_bookSet','bookIdx','bookHas','bookTablePlies','lessonBookPlies','openingBookPlies','BOOK_POS',
   // batch 18 PL13 (gate 486): the name of a named position, and the opening a game is called by (gates/opening-book/build.js writes the tables)
-  'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','openingByMoves','_openGame','openingLive',
+  'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','_openGame','openingLive',
   // batch 18 DR12, first part (gate 566): the one question of his games - a row, the game played out, the question itself and its warm-up
   'pgnSans','gamesRow','gamesPos','gamesReps','GAMES_LOOK','gamesId','gamesLook','gamesAsk','gamesWarm',
-  'SPOT_MIN','SPOT_UNDER','SPOT_BEHIND','SPOT_BIG','SPOT_MAX','SPOT_READ','SPOT_MEN','spotAtHome','SPOT_LESSONS','SPOT_OPEN','spotLessons','spotLesson','spotOpening','spotOwn','LESSON_FEW','LESSON_MET','lessonPlace','lessonMet','lessonRows','lessonGames','lessonGamesSay','spotTally','spotMid','spotTakes','SPOT_SHORT','spotShort','spotPawn','spotName','spotGroups','spotFind',
+  'SPOT_MIN','SPOT_UNDER','SPOT_BEHIND','SPOT_BIG','SPOT_MAX','SPOT_READ','SPOT_MEN','spotAtHome','SPOT_LESSONS','SPOT_OPEN','spotLessons','gameLesson','spotOpening','spotOwn','LESSON_FEW','LESSON_MET','lessonPlace','lessonMet','lessonRows','lessonGames','lessonGamesSay','gamesFirst','gamesPlayed','spotTally','spotMid','spotTakes','SPOT_SHORT','spotShort','spotPawn','spotName','spotGroups','spotFind',
   '_mvUci','SPOT_FROM','SPOT_TO','SPOT_NEAR','SPOT_OUT','SPOT_WORTH','spotAims','spotRead','SPOT_LEVEL','SPOT_MISS','spotCame','spotMisses','spotSlip','spotCount','SPOT_MAN','spotPawns','spotWhen','spotLine',
   // batch 18 DR13 (gate 567): the positions a spot is practiced from, the run that is played on, the sentences read off the board, and what he is asked today (no apostrophe here)
   '_glDay','SPOT_DEAL','SPOT_SAME','SPOT_ONE','SPOT_DEEP','SPOT_REPLIES','spotFen','spotSan','spotHis','spotNear','spotDeal','spotProve','spotReply','spotRun','spotPin','spotIdea','spotAskTxt','SPOT_ASK','SPOT_ASK2','spotAskLow','spotFrom','spotOnTxt','spotWon','SPOT_LOST','spotPoor','spotOrder','spotEight','spotQueue','spotMark','SPOT_CARD','spotWalk','spotWorkTidy','spotWorkJoin','SPOT_LAST','SPOT_SINCE','SPOT_HOLD','spotHeld','spotSince','spotSinceTxt','spotDueTxt','spotSay','spotTell','drillEndTxt',
@@ -144,7 +144,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 LS43 (gate 560): the list of chess words and the reader that finds them in a text, so the gate reads every use the app marks (no apostrophe here, gate 79 X1)
   'CHESS_WORDS','WORD_RE','wordSeen','wordMarks',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
-  'pieceOf','pieceGone'];
+  'pieceOf','pieceGone',
+  // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
+  'GREAT_SHELF','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

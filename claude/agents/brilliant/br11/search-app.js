@@ -38,8 +38,10 @@ function engine(){const p=cp.spawn(process.execPath,[path.join(W,'stockfish-18-l
 const CCg=JSON.parse(fs.readFileSync(path.join(DATA,'reviews.json'),'utf8')).games;
 const GIDS=(process.env.BR_GAMES?process.env.BR_GAMES.split(','):Object.keys(CCg)).sort();
 const GROUPS=process.env.BR_GROUPS?fs.readFileSync(process.env.BR_GROUPS,'utf8').split(/\s+/).filter(Boolean):null;
+const IDS=require('./ids.js')(DATA);   // what is written names a game by its number of ours, 1 to 42, never by chess.com's
 const done=new Set(),fixDone=new Set(),held={};
 try{for(const l of fs.readFileSync(OUT,'utf8').split('\n')){if(!l.trim())continue;let o;try{o=JSON.parse(l);}catch(e){continue;}
+  o.gid=IDS.idOf(o.gid);
   if(o.fix!=null){fixDone.add(o.gid+'|'+o.fix);if(o.r)(held[o.gid]=held[o.gid]||{})[o.fix]=o.r;}else if(o.fixesDone){fixDone.add(o.gid+'|all');}else{done.add(o.gid+'|'+o.g);for(const p of Object.keys(o.rs))(held[o.gid]=held[o.gid]||{})[p]=held[o.gid][p]||o.rs[p];}}}catch(e){}
 (async()=>{const t0=Date.now(),MAX=+(process.env.BR_MAXSEC||0);const eng=engine();await eng.init();console.log('engine pid '+eng.pid+' | depth '+(R.REV_DCAP+DX)+' | games '+GIDS.length+' | out '+OUT);
   let nPos=0,nGroups=0,stopped=false;
@@ -52,14 +54,14 @@ try{for(const l of fs.readFileSync(OUT,'utf8').split('\n')){if(!l.trim())continu
         if(st==='checkmate'){rs[i]={w1:pos.turn==='w'?-99950:99950,w2:null,b:null,alt:null,pv:null,pv2:null,terminal:st};continue;}
         if(st==='stalemate'){rs[i]={w1:0,w2:null,b:null,alt:null,pv:null,pv2:null,terminal:st};continue;}
         rs[i]=store(pos,await eng.eval(E.toFEN(pos),i===g));nPos++;}
-      fs.appendFileSync(OUT,JSON.stringify({gid,g,rs})+'\n');done.add(gid+'|'+g);held[gid]=Object.assign(held[gid]||{},rs);nGroups++;
+      fs.appendFileSync(OUT,JSON.stringify({gid:IDS.noOf(gid),g,rs})+'\n');done.add(gid+'|'+g);held[gid]=Object.assign(held[gid]||{},rs);nGroups++;
       if(nGroups%25===0)console.log(nGroups+' groups, '+nPos+' positions, '+Math.round((Date.now()-t0)/1000)+'s (game '+gid+')');
       if(MAX&&(Date.now()-t0)/1000>MAX){stopped=true;break outer;}}
     // the mate-boundary re-searches, once the whole game is held (never with BR_GROUPS: a part of a game cannot say where its mates begin)
     if(!want&&!fixDone.has(gid+'|all')){const h=held[gid]||{};let whole=true;for(let i=0;i<=N;i++)if(!h[i]){whole=false;break;}
       if(whole){const evW=[];for(let i=0;i<=N;i++)evW.push(h[i].w1);
         for(const i of R.revMateFixes(evW,N).slice(0,8)){if(fixDone.has(gid+'|'+i))continue;const pos=res.positions[i];const r=await eng.eval(E.toFEN(pos),true);nPos++;
-          if(r&&r.ok&&(r.mate!=null||r.cp!=null)){fs.appendFileSync(OUT,JSON.stringify({gid,fix:i,r:store(pos,r)})+'\n');}else fs.appendFileSync(OUT,JSON.stringify({gid,fix:i,r:null})+'\n');}
-        fs.appendFileSync(OUT,JSON.stringify({gid,fixesDone:true})+'\n');fixDone.add(gid+'|all');}}
+          if(r&&r.ok&&(r.mate!=null||r.cp!=null)){fs.appendFileSync(OUT,JSON.stringify({gid:IDS.noOf(gid),fix:i,r:store(pos,r)})+'\n');}else fs.appendFileSync(OUT,JSON.stringify({gid:IDS.noOf(gid),fix:i,r:null})+'\n');}
+        fs.appendFileSync(OUT,JSON.stringify({gid:IDS.noOf(gid),fixesDone:true})+'\n');fixDone.add(gid+'|all');}}
     if(MAX&&(Date.now()-t0)/1000>MAX){stopped=true;break;}}
   eng.quit();console.log((stopped?'PARTIAL ':'ALLDONE ')+nGroups+' groups, '+nPos+' positions searched in '+Math.round((Date.now()-t0)/1000)+'s');setTimeout(()=>process.exit(0),400);})();
