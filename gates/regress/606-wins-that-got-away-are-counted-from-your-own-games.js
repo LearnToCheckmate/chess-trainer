@@ -9,7 +9,8 @@
 //   TC-DR15a DENOMINATOR the made-up games read to their end with the app's own reader.
 //   TC-DR15b winning is three pawns ahead for three half-moves in a row: two are not enough, nor is 2.99; wherever the three stand; a mate counts; at the very end of the game too.
 //   TC-DR15c the slip: his own move, after that, from two pawns ahead or more to less, the one that cost most of the winning chances. Not the bigger drop that still left him winning, not the bigger drop
-//            from a position that was no longer winning, not the other side's move.
+//            from a position that was no longer winning, not the other side's move. One that took less than a pawn gives way to the later move that took the lead under one, if that cost more; an
+//            exact pawn does not, nor does it where the lead melts by tenths or a pawn of it is still there at the end.
 //   TC-DR15d the same with Black.
 //   TC-DR15e his time ran out while he was still ahead: the clock, with the position he had to move in. Ahead no more, it is the move.
 //   TC-DR15f the win was still there and the game stopped another way: given up, a draw agreed, the same position three times - 'end', never a move that did nothing wrong.
@@ -25,7 +26,8 @@
 //   TC-DR15o when the card stands: from ten such games with three that got away; under that not; while so many games are still to be read that it can come about, its place is kept.
 //   TC-DR15p its words, and what they say where nothing went on the clock, all of it did, or the players he met had fewer than ten such games.
 //   TC-DR15q every number of the card opens its list, and the list holds just the games the number counts.
-//   TC-DR15r what the list says of a game of each kind, every number from White's side, and the half-move its review opens on.
+//   TC-DR15r what the list says of a game of each kind, every number from White's side, and the half-move its review opens on; the later move that is blamed is the one
+//            the question of the practice names too (DR16).
 // The page lines (s to y) drive the app in a browser over the made-up player of gates/drive/whole-games.js, whose counts are worked out by hand there:
 //   TC-DR15s the card stands on top of Trouble spots, over the first spot, with its name, both colors, the bar divided as the results are, the count, the clock's share and the line that compares; nothing in
 //            it cut, nothing under 12 points, every button 44 or more, nothing past the edge of the screen.
@@ -37,12 +39,14 @@
 //   TC-DR15y zero app errors.
 // SIZES: his phone (375x761), 320x568, 375x667, a phone held sideways (812x375 with its real insets) and an iPad upright (820x1180); t to x at his phone.
 // Alone: CT_G606_ONLY=node or page; CT_G606_PARTS=s,t,v,x; CT_G606_GEOS=kunal761,se,w375h667,w812h375,w820h1180. A whole page half is longer than 140 seconds: one part at a time in the short line.
-// THE CONTROLS: the five breaks of the job's proof file, each seen red on 24 Dec 2026; the page's lines and the two breaks of --page.json have not run in a browser.
+// THE CONTROLS: the seven breaks of the job's proof file, each seen red on 24 Dec 2026; the page's lines and the two breaks of --page.json have not run in a browser.
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=22 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-two-half-moves-are-enough.diff over a copy of chess.jsx (CT_SRC) - red: most of TC-DR15b to r
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=3 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-the-slip-is-the-biggest-number-of-pawns.diff over a copy of chess.jsx (CT_SRC) - red: three lines of TC-DR15c
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=1 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-a-win-on-the-clock-got-away.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15h; the real code 47 of 47
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=45 red=8 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-the-players-he-met-are-counted-by-his-own-numbers.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15i, j, l, q and r
 // CONTROL-RECORD: 31d4b4c3 2026-12-24 total=47 red=3 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-a-light-number-near-the-line-decides.diff over a copy of chess.jsx (CT_SRC) - red: three lines of TC-DR15l
+// CONTROL-RECORD: 83fdf7b1 2026-12-24 total=51 red=3 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-a-small-first-loss-keeps-the-blame.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15c, i and r
+// CONTROL-RECORD: 83fdf7b1 2026-12-24 total=51 red=1 scope=env:CT_G606_ONLY=node how=#557 DR15 (batch 18, B22), gates/pairs/breaks/606-the-last-tenth-of-a-melting-lead-is-blamed.diff over a copy of chess.jsx (CT_SRC) - red: TC-DR15c; the real code 51 of 51
 const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/whole-games.js');
 console.log('606-wins-that-got-away-are-counted-from-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G606_ONLY||'';
@@ -84,6 +88,12 @@ L.run(async()=>{
   {const at={12:310,18:380,19:40,22:250,23:100,30:-600},x=await read('colle','w','loss',false,at,{deep:{18:150}}),y=await read('colle','w','loss',false,at);
    L.say(j(y.v.h.slice(0,5))==='[14,"slip",18,380,40]'&&[18,19,20].every(i=>y.dug.includes(i))&&j(x.v.h.slice(0,3))==='[14,"slip",22]','TC-DR15c no slip is named on a light number: the position before it and the two after are looked at deeper ('+j(y.v.h.slice(0,5))+'), and where that says 1.5 and not 3.8 the next one is taken: '+j(x.v.h.slice(0,5)),{dug:x.dug});}
 
+  // the slip that took less than a pawn: 2.2 to 1.5 at half-move 18, and at 22 the 1.5 goes to 0.3
+  {const f=async(at,res)=>j((await read('colle','w',res||'loss',false,at)).v.h.slice(0,5)),x=(await read('colle','w','loss',false,{12:310,18:220,19:150,23:30,30:-600})).v.h;
+   L.say(j(x.slice(0,5))==='[14,"slip",22,150,30]'&&x[6]==='h3'&&x[7]===fen4('colle',22)&&x[5]==='a7b7','TC-DR15c the first loss was less than a pawn, 2.2 to 1.5 at half-move 18: the blame goes to the later move that took the lead under a pawn, 1.5 to 0.3 at 22: '+j(x.slice(0,7)),{x});
+   const pawn=await f({12:310,18:260,19:160,23:30,30:-600}),melt=await f({12:310,18:220,19:150,21:110,23:95,25:-600}),kept=await f({12:310,18:220,19:140},'draw');
+   L.say(pawn==='[14,"slip",18,260,160]'&&melt==='[14,"slip",18,220,150]'&&kept==='[14,"slip",18,220,140]','TC-DR15c the first one keeps the blame where it took a whole pawn ('+pawn+'), where the later one took only 1.1 to 0.95 ('+melt+'), and where more than a pawn was still there when a draw was agreed ('+kept+')',{});}
+
   // ── d: with Black, the same numbers turned round, one half-move later
   {const at={13:-310,16:-330,17:-380,18:-380,19:-380,20:-40,30:900},x=await read('colle','b','loss',false,at),h=x.v.h;
    L.say(j(h.slice(0,5))==='[15,"slip",19,380,40]'&&h[6]===E.cleanSAN(S.colle[19])&&/ b /.test(h[7]+' '),'TC-DR15d with Black the lead is written from his side: '+j(h.slice(0,5))+', he played '+h[6],{h});}
@@ -111,7 +121,8 @@ L.run(async()=>{
   {const a=await read('colle','w','win',false,{12:-400,17:-420,18:200,22:600}),b=await read('colle','w','loss',false,{12:-400}),c=await read('colle','w','loss',false,{6:400,12:-100,15:-500});
    L.say(a.v.h&&j(a.v.h)==='[24]'&&a.v.o&&j(a.v.o.slice(0,5))==='[14,"slip",17,420,-200]','TC-DR15i he was lost, the other side let it go at half-move 17 and he won: his side '+j(a.v.h)+', theirs '+j(a.v.o.slice(0,5)),{});
    L.say(b.v.h===0&&j(b.v.o)==='[14]','TC-DR15i the other side was winning and won: his side '+j(b.v.h)+', theirs '+j(b.v.o),{});
-   L.say(j(c.v.h&&c.v.h.slice(0,2))==='[8,"slip"]'&&j(c.v.o)==='[17]','TC-DR15i both were winning in one game: his side '+j(c.v.h.slice(0,2))+', theirs '+j(c.v.o),{});}
+   L.say(j(c.v.h&&c.v.h.slice(0,2))==='[8,"slip"]'&&j(c.v.o)==='[17]','TC-DR15i both were winning in one game: his side '+j(c.v.h.slice(0,2))+', theirs '+j(c.v.o),{});
+   const s=await read('colle','w','win',false,{12:-310,17:-220,18:-150,22:-30,24:600});L.say(j(s.v.h)==='[26]'&&j(s.v.o&&s.v.o.slice(0,5))==='[14,"slip",21,150,30]','TC-DR15i a slip of theirs that took less than a pawn gives way in the same way, to half-move 21: '+j(s.v.o&&s.v.o.slice(0,5)),{});}
 
   // ── j, k: the counts and the list, over twelve made-up games
   {const up={12:400},down={12:400,18:380,19:-300},they={12:-400},K=[['g01','w','win',up,0],['g02','b','win',{13:-400},0],['g03','w','loss',down,0],['g04','w','loss',{12:400,29:520},1],['g05','b','loss',{13:-400,19:-350,20:200},0],['g06','w','draw',down,0],['g07','w','loss',they,0],['g08','b','win',{12:400,20:-600},0],['g09','w','draw',{},0],['g10','w','win',{},0],['g11','w','win',up,1],['g12','w','loss',{},0]];
@@ -161,6 +172,9 @@ L.run(async()=>{
    L.say(S('r1').say==='You let it go: 10.Qe2, +3.8 to -3.0.'&&S('r1').at===19&&S('r2').say==='Your time ran out at +5.2.'&&S('r2').at===30&&S('r3').say==='The game ended at +4.5, with the win still there.'&&S('r3').at===30&&S('r4').say==='Three pawns ahead by move 7.'&&S('r4').at===14,'TC-DR15r one line a game: '+['r1','r2','r3','r4'].map(k=>'"'+S(k).say+'" opens at half-move '+S(k).at).join('; '),{});
    L.say(S('r8').say==='You let it go: 10.Qe2, over +10 to under -10.','TC-DR15r a mate, and ten pawns or more, are no number: "'+S('r8').say+'"',{});
    L.say(S('r6','them').say==='They let it go: 9...Qc7, -4.2 to +2.0.'&&S('r6','them').at===18&&S('r5','them').say==='They were three pawns ahead by move 7.'&&S('r7').say==='The game ended at -3.0, with the win still there.','TC-DR15r the players he met: "'+S('r6','them').say+'"; "'+S('r5','them').say+'"; and with Black, given up while winning: "'+S('r7').say+'"',{});
+   // the later move that is blamed, in the list and in the question of the practice: 1.5 to 0.3, and 1.3 to 1.0 behind
+   const V=[];for(const at of [{12:310,18:220,19:150,23:30,30:-600},{12:310,18:220,19:130,23:-100,30:-600}]){const w=(await read('colle','w','loss',false,at)).v,r={k:'late',side:'w',res:'loss',at:1};V.push({row:E.wholeRow('wins','all',r,w),ask:E.tryAsk(E.awayList([r],{late:w})[0],'wins').a});}
+   L.say(V[0].row.say==='You let it go: 12.h3, +1.5 to +0.3.'&&V[0].row.at===23&&V[1].row.say==='You let it go: 12.h3, +1.3 to -1.0.'&&V[0].ask==='You are well ahead here. In your game you played pawn to h3 and the win was gone.'&&V[1].ask==='You are a little ahead here. In your game you played pawn to h3 and the win was gone.','TC-DR15r where the first loss was less than a pawn, the list, the half-move its review opens on and the question of the practice name the later move: "'+V.map(v=>v.row.say+'" "'+v.ask).join('"; "')+'"',{});
    const say=E.wholeSay('wins',t);L.say(say==='Three pawns ahead or more for three moves in a row, yours and theirs counted. You won 1 of 6 such games, the players you met 4 of their 5.','TC-DR15r over the list stands what counts and both counts whole: "'+say+'"',{});}
 
   // ── n: the clock's words

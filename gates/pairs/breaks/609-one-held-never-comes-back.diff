@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7303,7 +7303,7 @@
+@@ -7315,7 +7315,7 @@
    if(old.some(k=>!did(k))){const add=some(next.filter(k=>!old.includes(k)),TRY_SET-old.length),set=add.length?all.filter(k=>old.includes(k)||add.includes(k)):old;
      return {k:set.some(did)?'on':'new',...(add.length?{deal:true,made:D.made}:null),keys:set,cards:of(set),at:set.findIndex(k=>!did(k)),done:set.map(did)};}
    const ks=some(next,TRY_SET);return ks.length?{k:'new',deal:true,keys:ks,cards:of(ks),at:0,done:ks.map(()=>false)}:{k:'none',keys:[],cards:[],at:0,done:[],wait:all.filter(k=>st(k)==='wait').length,all:all.length};}
@@ -9,4 +9,4 @@ diff --git a/chess.jsx b/chess.jsx
 +function tryMark(x,k,now,again,kind){return spotMark(x,k,now,again);}
  /* THE WORDS OF A TRY, by rule. Each is {head, a, b, c, z}: the verdict, what is so, what to do (bold), one more line, and the small line.
     tryDid: a move in words, {did: 'took the pawn on f3', way: 'taking the pawn on f3'}; of a capture two of his men could make it says which one made it.
-    tryAsk, the question before his first move. Of a win: what the position is worth (winning from three pawns ahead, else well ahead) and what became of it in his game - the move he played, and whether the
+    tryAsk, the question before his first move. Of a win: what the position is worth (winning from three pawns ahead, well ahead from one and a half, else a little ahead: tryOn's bands) and what became of it

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7223,7 +7223,7 @@
+   const most=async(s,from,line)=>{let x=null;for(const i of own(s,from)){const a=await near(i,s,line);if(a<line)continue;for(const j of [i+1,i+2])if(j<=N)await near(j,s,line);const l=await left(i,s);if(l<line&&(!x||awayCost(a,l)>awayCost(x[1],x[2])))x=[i,a,l];}return x;};   // of that side's moves from there on that took it from this line or more to under it, the one that cost most
+   const gone=async(s,c)=>{const z=await near(N,s,AWAY_HOLD),row=async(how,i,a,l)=>[c,how,i,a,l,await best(i),did(i),pos(i)];
+     if(z>=AWAY_HOLD){const i=P[N].turn===s?N:N-1;return row(timed&&(res!=='draw'||i===N)?'clock':'end',i,await has(i,s),z);}   // of a draw on time only the side to move ran out of it
+-    const [x]=await settle(async()=>{const x=await most(s,c-1,AWAY_HOLD),y=x&&x[1]-x[2]<AWAY_SMALL?await most(s,x[0]+1,TRY_GONE):null;return y&&awayCost(y[1],y[2])>awayCost(x[1],x[2])?[y]:x?[x]:[];});
++    const [x]=await settle(async()=>{const x=await most(s,c-1,AWAY_HOLD),y=x&&x[1]-x[2]<AWAY_SMALL?await most(s,x[0]+1,TRY_GONE):null;return y?[y]:x?[x]:[];});
+     return row('slip',...x);};   // there is one: from c on it stood over the line and at the end it does not, so somewhere it was crossed
+   try{for(const [k,s] of [['h',he],['o',opp(he)]]){const c=await won(s);if(c>=0)out[k]=res===(k==='h'?'win':'loss')?[c]:await gone(s,c);}
+     const e=endFrom(P);if(e>=0){await near(e,'w',END_LEVEL);await near(e,'b',END_LEVEL);const v=(await at(e)).cp;out.e=[e,v];if(Math.abs(v)<END_LEVEL)
