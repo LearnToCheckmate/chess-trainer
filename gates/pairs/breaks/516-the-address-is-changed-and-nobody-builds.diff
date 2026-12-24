@@ -1,0 +1,10 @@
+diff --git a/app-settings.json b/app-settings.json
+--- a/app-settings.json
++++ b/app-settings.json
+@@ -2,5 +2,5 @@
+   "name": "Chess Trainer",
+   "shortName": "Chess",
+-  "address": "https://learntocheckmate.github.io/chess-trainer/",
++  "address": "https://new.example.test/",
+   "seller": "",
+   "email": "",

@@ -27,7 +27,7 @@
 //  TC-HM12-i in a store that is full to the last letter: Home opens, the cut-off text is kept whole under the other name.
 //  TC-HM12-j and with one bad entry in a list the good ones stay, and the text as it was is kept in the games' own store.
 //  TC-HM12-k from the account: every key it carries holding a bad value leaves this phone's good ones as they were, and Home opens now and after a reload.
-//  TC-HM12-l and of a list from the account with one bad entry the good ones arrive.
+//  TC-HM12-l and of a list from the account with one bad entry the good ones arrive; of the games' counts from the account the good entries arrive and the bad ones do not.
 //  TC-HM12-m imported games: a record that is no list and rows that are no games do not stop the list; the good games are on the screen and the records are kept.
 //  TC-HM12-n the error screen the first time has Reload and no reset. o the second page in a row has both; the reset asks first and Keep my data changes
 //           nothing, letter for letter. p a page that opened well in between, or an error late in a page, is a first one again: no reset.
@@ -37,6 +37,9 @@
 //  and zero app errors where none was planted.
 // CT_G470_ONLY=A,B,C,D,E,F,G runs some blocks (A: a, b, c; B: d, e; C: f, g, h; D: i, j; E: k, l; F: n to r; G: m), CT_G470_PART=1/3 a third of A's sweep.
 // A part is never the whole gate.
+// CONTROL-RECORD: c3d44714 2026-12-24 total=45 red=8 scope=trial:19500ad7adcf how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23.json, break the-store-is-not-checked: the app reads what is stored without looking at its kind, so the finding's five values stop the start again - red: TC-HM12-b, TC-HM12-c, TC-HM12-d, TC-HM12-e, TC-HM12-j; the real code (bundle 02503f198a68) 45 of 45 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=45 red=5 scope=trial:22510b9402c0 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23.json, break nothing-is-kept-of-a-bad-value: a bad value is thrown away instead of being kept under another name - red: TC-HM12-d, TC-HM12-e, TC-HM12-i, TC-HM12-j; the real code (bundle 02503f198a68) 45 of 45 in the same run
+// CONTROL-RECORD: c3d44714 2026-12-24 total=45 red=6 scope=trial:d1aeae9b4885 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23.json, break the-reset-shows-on-a-first-error: the button that clears this device is there the first time anything goes wrong - red: TC-HM12-n, TC-HM12-p; the real code (bundle 02503f198a68) 45 of 45 in the same run
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G470_ONLY||'A,B,C,D,E,F,G').split(','),PART=(process.env.CT_G470_PART||'1/1').split('/').map(Number);
 const BASE={ct_welcome:'harness',ct_engdet:'1',ct_pool:'3'};
@@ -67,7 +70,7 @@ const GK='g470-gallery-game';   // a review the dev gallery put aside: the app p
 const GOOD={
   ct_mymistakes:[C1,C2],ct_mybrilliancies:[{fen:F2,uci:'d1d5',label:'Brilliant',ts:TS,last:null,why:'The rook takes the queen.',no:21},{fen:F3,uci:'h5f7',label:'Brilliant',missed:true,played:'Qf3',ts:TS,last:null,why:'Qxf7 was mate.'}],
   ct_followbril:[{fen:F2,uci:'d1d5',label:'Brilliant',ts:TS,last:null,why:'The rook takes the queen.',acct:'cc:gatetwo',who:'GateTwo'}],
-  ct_accts:['cc:gatemine','cc:gatetwo','li:gatelich'],ct_acctask_pending:['cc:gateask'],ct_acctwait:{'cc:gateask':{m:[C2],b:[],d:[F1+'|g8f6']}}/* RV65: what waits for his answer about an account that is not on the list just now */,ct_acctforget:[],ct_acctmine:{'cc:gatetwo':false},ct_acctasked:{'cc:gatemine':1,'cc:gatetwo':1,'li:gatelich':1},
+  ct_accts:['cc:gatemine','cc:gatetwo','li:gatelich'],ct_acctask_pending:['cc:gateask'],ct_acctwait:{'cc:gateask':{m:[C2],b:[],d:[F1+'|g8f6']}}/* RV65: what waits for his answer about an account that is not on the list just now */,ct_acctforget:[],ct_acctout:['cc:gateout']/* RV70: an account that left a full list, named until he has read it */,ct_acctmine:{'cc:gatetwo':false},ct_acctasked:{'cc:gatemine':1,'cc:gatetwo':1,'li:gatelich':1},
   ct_acctcap:{'cc:gatemine':'months','cc:gatetwo':'all+gap'},ct_acctfresh:{'cc:gatemine':{at:TS,ok:TS},'cc:gatetwo':{at:TS}},ct_acctgames:{'cc:gatemine':[row('gatemine','OppOne',0),row('gatemine','OppTwo',1)],'cc:gatetwo':[row('gatetwo','OppSix',2)]},
   ct_pasted:[{src:'pg',id:'abc123-33',pgn:pgn('Ann','Bob','2026.10.02'),white:'Ann',black:'Bob',res:'1-0',day:'2026.10.02',at:TS,mv:'e4 e5'}],
   ct_gamestats:{['cc:'+TS+':gatemine:OppOne']:{bril:0,great:2,best:9,grt:1,inacc:1,mist:1,blun:0,src:'review',gv:16,dp:0},['cc:'+(TS-86400000)+':gatemine:OppTwo']:{bril:1,great:3,inacc:0,mist:2,blun:1}},
@@ -162,6 +165,18 @@ L.run(async()=>{
     L.say(out.every(o=>o.lost.length===0),T+'k and this phone\'s own '+mine.length+' lists and records keep every entry ('+(out.map(o=>o.lost.length?o.v+' lost '+o.lost.join(' '):'').filter(Boolean).join('; ')||'all')+')',out.map(o=>[o.v,o.lost]));
     const st=good();delete st.ct_syncmeta;const r=await start(b,Object.assign({},st,{ct_mymistakes:JSON.stringify([C1]),g470_signedin:'1',g470_account:JSON.stringify({ct_mymistakes:JSON.stringify([C3,null,5])})}));await b.page.waitForFunction(()=>window.__ctSyncPulled,null,{timeout:9000}).catch(()=>{});await b.settle(500);const v=J((await all(b)).ct_mymistakes)||[];
     L.say(r==='home'&&v.every(x=>x&&typeof x==='object')&&v.map(x=>x.fen).sort().join('|')===[F1,F3].sort().join('|'),T+'l a list from the account with bad entries: its good card arrives beside this phone\'s ('+v.length+' cards)',{fens:v.map(x=>x&&x.fen)});
+    // batch 18, QA49 [B17; jobs/the-full-test-can-end-green-on-this-batch-2026-12-23]: THE GAMES' COUNTS, WHICH THE PULL'S OWN CHECK ALONE KEEPS CLEAN. Every key read above goes
+    // on into the merge of one value (syncOne, AC12 part 3, d497ef54), which checks the kind once more, so with the pull's own check taken out
+    // (gates/pairs/breaks/470-the-account-is-taken-as-it-comes.diff) k and l stayed green: the proof run on 7c7b51e7 read BLIND, 45 of 45, bundle 67b56b58f703.
+    // The games' counts do not go through that merge: the account's record is folded into this phone's entry by entry. So the account holds the counts of a game
+    // this phone does not have, four entries that are no counts and one whose brilliant count is a word.
+    {const NEWG='cc:'+(TS-5*86400000)+':gatemine:OppNine',BADK=['g470-null','g470-five','g470-list','g470-text'],HALF='g470-half';
+     const acc=Object.assign({},GOOD.ct_gamestats,{[NEWG]:{bril:2,great:1,inacc:0,mist:0,blun:1,src:'review'},[BADK[0]]:null,[BADK[1]]:5,[BADK[2]]:[1,2],[BADK[3]]:'abc',[HALF]:{bril:'two',blun:1}});
+     const st=good();delete st.ct_syncmeta;const r=await start(b,Object.assign({},st,{g470_signedin:'1',g470_account:JSON.stringify({ct_gamestats:JSON.stringify(acc)})}));await b.page.waitForFunction(()=>window.__ctSyncPulled,null,{timeout:9000}).catch(()=>{});await b.settle(500);
+     const pulled=await b.page.evaluate(()=>!!window.__ctSyncPulled),after=(await b.page.evaluate(UP))||'neither',m=J((await all(b)).ct_gamestats)||{},own=Object.keys(GOOD.ct_gamestats);
+     L.say(pulled&&r==='home'&&!!m[NEWG]&&m[NEWG].bril===2&&m[NEWG].blun===1&&own.every(k=>m[k]&&typeof m[k]==='object'),T+'l PRECONDITION the account was read, and the counts of a game this phone did not have arrived beside its own '+own.length+' ('+Object.keys(m).length+' games\' counts now)',{pulled,r,keys:Object.keys(m)});
+     L.say(after==='home'&&BADK.every(k=>!(k in m))&&Object.keys(m).every(k=>m[k]&&typeof m[k]==='object'&&!Array.isArray(m[k])),T+'l and of the games\' counts from the account, the four entries that are no counts (null, 5, a list, a text) do not arrive: Home stays ('+after+'), arrived '+(BADK.filter(k=>k in m).join(' ')||'none of them'),{after,bad:BADK.filter(k=>k in m).map(k=>[k,m[k]])});
+     L.say(!!m[HALF]&&!('bril' in m[HALF])&&m[HALF].blun===1,T+'l and an entry whose brilliant count is a word arrives without that count, its blunders as they were ('+JSON.stringify(m[HALF])+')',m[HALF]);}
     L.say(clean(b).length===0,T+'z zero app errors (block E)',clean(b).slice(0,3));await b.close();}
   if(ONLY.includes('G')){const b=await L.launch(L.geoOpts({geo:'kunal761',dev:false,name:'g470g',store:BASE}));await start(b,{});
     const st=Object.assign({},SET,{ct_accts:'["cc:gatemine","cc:gatetwo"]',ct_acctasked:'{"cc:gatemine":1,"cc:gatetwo":1}',ct_acctgames_migrated:'2026-11-07T18:00:00.000Z',ct_acctfresh:JSON.stringify({'cc:gatemine':{at:Date.now(),ok:Date.now()},'cc:gatetwo':{at:Date.now(),ok:Date.now()}})});await seed(b,st);

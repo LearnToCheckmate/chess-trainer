@@ -41,6 +41,7 @@
 // SELECTOR-OPENED: rev-ready reading=presence B6 batch 17: TC-R391 ready matches the banner's words read through this hook; the later absence read (opened) sits behind it
 // SELECTOR-OPENED: rev-ready-open reading=nav B6 batch 17: clicked only once ready is true; on absence the click throws and opened stays false (TC-R391 red)
 // CONTROL-RECORD: 3616e27a 2026-12-14 total=45 red=12 scope=trial:9134afd97e3f how=QA12 (batch 17, B6), the hook renamed AND the defect planted: ana-stop-ask renamed (ana-stop-asx) and Keep going made a no-op, so the ask stays up - TC-R389's Keep going line red on the ask's words (and the stop drive after it); the real tree 45/0 on trial c43eebae6bcb. The old line (hook only) was not re-run on this bundle before the stop
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=25 red=2 scope=trial:5a0db9c14bd4 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/review-waiting-board-plays-the-game-in-order-2026-12-01.json, break the-board-follows-the-last-group: the waiting board reads anaCur again, the group the pool finished last, so it jumps - red: TC-R390, TC-R392; the real code (bundle bbcd6f3334c9) 25 of 25 in the same run
 // SELECTOR-OPENED: ana-stop-ask control=3616e27a QA12: the ask is read by its words (Stop review / Keep going buttons) as well as by this hook; the recorded control renamed the hook and left the ask up, and TC-R389 went red
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G230_GEOS||'kunal761,se').split(',');
@@ -74,7 +75,8 @@ L.run(async()=>{
     const box=await b.page.evaluate(()=>{const k=document.querySelector('[data-ct="ana-keep-open"]');const t=document.querySelector('[data-ct="ana-suggest-title"]');const tr=document.querySelector('[data-ct="ana-suggest-try"]');
       return {keep:k?k.innerText:'',sug:t?t.textContent:'',tryH:tr?tr.getBoundingClientRect().height:0,tryT:tr?tr.textContent:''};});
     L.say(/^Keep the app open/.test(box.keep)&&/The review waits where it stopped if you leave\./.test(box.keep),P+'TC-R388 the box says to keep the app open and why',{keep:box.keep});
-    L.say(/^(Today's puzzle: \d of 5|Puzzle goal done today)$/.test(box.sug)&&box.tryT==='Try it'&&box.tryH>=44,P+'TC-R388 today\'s puzzle is offered: "'+box.sug+'", Try it '+box.tryH+'px',box);
+    /* RE-KEYED [batch 18 PZ16, his question 270 answer A, one daily goal]: the line says Home's own count, 'Today 0 of 3: 3 to go'; it read "Today's puzzle: 1 of 5" */
+    L.say(/^Today [0-3] of 3: ([1-3] to go|lesson left|all done)$/.test(box.sug)&&box.tryT==='Try it'&&box.tryH>=44,P+'TC-R388 today\'s puzzle is offered: "'+box.sug+'", Try it '+box.tryH+'px',box);
     // Stop is reached by scrolling the nearest finger-scrollable ancestor, then it must sit above the tab bar
     const reach=await b.page.evaluate(async()=>{const el=document.querySelector('[data-ct="ana-stop"]');if(!el)return {ok:false,why:'no stop'};let a=el.parentElement;
       while(a&&a!==document.body){const cs=getComputedStyle(a);if(/(auto|scroll)/.test(cs.overflowY)&&a.scrollHeight>a.clientHeight)break;a=a.parentElement;}
@@ -120,7 +122,7 @@ L.run(async()=>{
     try{await start(b);const ta=Date.now();while(Date.now()-ta<30000){const x=await st(b);if(x.on&&(pctOf(x.prog)||0)>=1)break;await b.page.waitForTimeout(200);}
       away=(await st(b)).on;await b.tab('Puzzles');
       const tw=Date.now();while(Date.now()-tw<180000){if(await b.page.locator('[data-ct="rev-ready"]').count())break;await b.page.waitForTimeout(400);}
-      const onPz=await b.page.evaluate(()=>!document.querySelector('[data-ct="ana-wait"]')&&/Puzzle goal/.test(document.body.innerText));
+      const onPz=await b.page.evaluate(()=>!document.querySelector('[data-ct="ana-wait"]')&&/Rank \d+ \/ \d+/.test(document.body.innerText));   /* PZ16: Puzzles is known by its rank line (it was 'Puzzle goal') */
       rtxt=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-ready"]');return e?e.innerText:'';});ready=onPz&&/^Your review is ready/.test(rtxt);
       if(ready){await b.page.locator('[data-ct="rev-ready-open"]').click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:5000});opened=!(await b.page.locator('[data-ct="rev-ready"]').count());}
     }catch(e){L.note(P+'away drive: '+String(e).slice(0,160));}

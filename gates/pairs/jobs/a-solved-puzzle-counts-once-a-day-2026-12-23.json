@@ -1,0 +1,81 @@
+{
+ "job": "a-solved-puzzle-counts-once-a-day-2026-12-23",
+ "about": "PZ17 (#557, batch 18 B13; his question 271, answer A, Wed 23 Dec): a puzzle counts once a day toward the in a row streak, the Daily 3, the badges and XP; played again the same day it goes to its end, adds nothing and says 'Practice run: already counted today.' Gate 500, every line, in New York's time zone: his phone (375x761 with 51,31) plays one puzzle ten times, opens it again with Previous and in Free play, plays two others, tries a wrong move in a practice run, passes the day's edge at his midnight and not at UTC's, finishes one with the answer shown first and then solves it by himself, asks for the next one, plays an online puzzle three times and signs in, twice, to an account another phone has played on - once where that phone solved its puzzle, once where it only finished it with the answer shown (the account's stand-in holds the day's list and no solved puzzles, so the list alone says which); 320x568, 812x375 with his real side insets and 1280x800 play one puzzle twice and read the line. NOT COVERED: a real second phone and Firestore (the account stands in the page, as in gate 145), an online puzzle from a pack with no id of its own, and his look on his phone.",
+ "gate": "gates/regress/500-a-puzzle-counts-once-a-day.js",
+ "checks": [
+  "TC-PZ17[a-k] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "812x375-insets",
+   "match": "^w812h375r "
+  },
+  {
+   "name": "1280x800",
+   "match": "^w1280h800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-replay-counts-again",
+   "patch": "breaks/500-a-replay-counts-again.diff",
+   "why": "the tree before: every finish of the same puzzle adds to the streak, the day's steps and the XP, and says Solved!",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "812x375-insets",
+    "1280x800"
+   ]
+  },
+  {
+   "name": "the-day-ends-at-midnight-in-london",
+   "patch": "breaks/500-the-day-ends-at-midnight-in-london.diff",
+   "why": "the day is read in UTC, so at 8.30 in the evening in New York a puzzle he solved at noon counts a second time",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-second-phone-is-not-told",
+   "patch": "breaks/500-the-second-phone-is-not-told.diff",
+   "why": "the account's merge keeps only this phone's own puzzles of the day, so the one another phone counted counts again here",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-puzzle-solved-after-the-answer-stays-unsolved",
+   "patch": "breaks/500-a-puzzle-solved-after-the-answer-stays-unsolved.diff",
+   "why": "PZ17 as first built: a puzzle finished with the answer shown and solved by himself later the same day is practice, stays unsolved, and Train next puzzle opens it again each time",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "late-asks-the-solved-puzzles-not-the-list",
+   "patch": "breaks/500-late-asks-the-solved-puzzles-not-the-list.diff",
+   "why": "the red of 23 Dec on TC-PZ17i: 'late' is read off this phone's solved puzzles and not off the day's list, so a puzzle the other phone SOLVED says 'Now it counts toward your rank' here and is counted as solved a second time",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-finish-with-the-answer-shown-stands-over-a-solve",
+   "patch": "breaks/500-a-finish-with-the-answer-shown-stands-over-a-solve.diff",
+   "why": "where two phones' lists of the day are put together the account's mark wins, so one phone's solve is turned back into the other's finish with the answer shown, and a puzzle solved late here is backed up as shown",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

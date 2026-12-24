@@ -40,6 +40,8 @@
 // CONTROL-RECORD: c41f3c38 2026-12-21 total=116 red=12 scope=trial:e9621595b7e7 how=pairs break drill-prev-next-in-the-button-row (the drill row six columns with Previous and Next card again): TC-LY25b red for the drill at every sideways size (and c/e where the eight buttons crowd the 761, 667 and 568 columns)
 // CONTROL-RECORD: c41f3c38 2026-12-21 total=116 red=6 scope=trial:08d2c1fccc44 how=pairs break puzzle-tier-not-in-the-count-box (sideways Puzzles' count row LY24's six columns): TC-LY25f red for Puzzles at the four inset sizes (no down mark, no tier), and c and e at 761x375 (the six columns past the column there)
 // CONTROL-RECORD: 7c1da4a4 2026-12-22 total=117 red=1 scope=trial:8ebfbf139afe how=batch 18 B3 LY21, THE TREE BEFORE (3ec8dbf9's chess.jsx) on the re-pinned TC-LY25j: the upright drill's Previous at 4..48 and Next at 327..371 (44 arrows) against the three boxes' 4..100 and 275..371 - red at kunal761 drill; the LY21 tree (trial 05e32227a583) read the same one red against the old pins (116/1)
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=117 red=1 scope=trial:704d49e8e2ac how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-full-test-can-end-green-on-this-batch-2026-12-23--400.json, break the-narrow-column-says-no-tier: the tier is taken off the header of every sideways phone, also where no count box under the buttons carries it - red: TC-LY25g; the real code (bundle 0924954a46fd) 117 of 117 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=117 red=24 scope=trial:233aef69f0db how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-full-test-can-end-green-on-this-batch-2026-12-23--400.json, break no-sideways-phone-has-the-count-row: every sideways phone gets the narrow column's four buttons with no count box, his among them - which the gate passed whole while 'narrow' was read off the missing box - red: TC-LY25b, TC-LY25c, TC-LY25e, TC-LY25f, TC-LY25g; the real code (bundle 0924954a46fd) 117 of 117 in the same run
 const L=require('../lib');const Z=require('../drive/puzzles');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:label,drop:25}}));
@@ -86,12 +88,12 @@ L.run(async()=>{
     L.say(Math.abs(m.hint.t-u.hint[0])<=1&&Math.abs(m.hint.b-u.hint[1])<=1&&[['l',0],['t',1],['r',2],['b',3]].every(([p,i])=>Math.abs(m.prev[p]-u.prev[i])<=1&&Math.abs(m.next[p]-u.next[i])<=1),
       'TC-LY25j '+tag+' upright nothing moved: Hint '+m.hint.t+'..'+m.hint.b+', Previous '+[m.prev.l,m.prev.t,m.prev.r,m.prev.b]+', Next '+[m.next.l,m.next.t,m.next.r,m.next.b]+' (want '+JSON.stringify(u)+')',m);
     L.say(b.errs.length===0,'TC-LY25i '+tag+' zero app errors',b.errs.slice(0,3));await b.close();continue;}
-  const narrow=k==='puzzle'&&!m.box;   /* a column under 294: LY20's four-button row with no count (KNOW ITS LIMIT) */
+  const narrow=k==='puzzle'&&G.g==='w667h375';   /* a column under 294: LY20's four-button row with no count (KNOW ITS LIMIT). NAMED, not read off the missing count [batch 18 QA49]: a count box lost at another size must not relax the lines below */
   const want=k==='drill'?['Hint','Show move','Reset','Flip']:(narrow?['Hint','Show move','Reset','Flip']:['Previous move','Hint','Show move','Reset','Flip','Next move']);
   L.say(JSON.stringify(m.brow.map(x=>x.n))===JSON.stringify(want)&&m.brow.every(x=>Math.abs(x.h-44)<=1&&x.w>=43.5),'TC-LY25b '+tag+' the button row is '+want.join(', ')+' ('+m.brow.map(x=>x.n+' '+x.w+'x'+x.h).join(' | ')+')',m.brow);
   const P=m.prev,N=m.next,BR={l:Math.min(...m.brow.map(x=>x.l)),r:Math.max(...m.brow.map(x=>x.r)),t:Math.min(...m.brow.map(x=>x.t)),b:Math.max(...m.brow.map(x=>x.b))};
   const B=m.box;
-  L.say([P,N].concat(B?[B]:[]).every(x=>Math.abs(x.h-44)<=1)&&Math.abs(P.t-N.t)<=1&&(!B||Math.abs(B.t-P.t)<=1)&&Math.abs(P.t-(BR.b+6))<=1&&Math.abs(P.l-BR.l)<=1&&Math.abs(N.r-BR.r)<=1&&(narrow||(B.l>=P.r&&B.r<=N.l)),
+  L.say([P,N].concat(B?[B]:[]).every(x=>Math.abs(x.h-44)<=1)&&Math.abs(P.t-N.t)<=1&&(!B||Math.abs(B.t-P.t)<=1)&&Math.abs(P.t-(BR.b+6))<=1&&Math.abs(P.l-BR.l)<=1&&Math.abs(N.r-BR.r)<=1&&(narrow||(!!B&&B.l>=P.r&&B.r<=N.l)),
     'TC-LY25c '+tag+' the row under the buttons: Previous '+P.l+'..'+P.r+', '+(B?('the count '+B.l+'..'+B.r+', '):'')+'Next '+N.l+'..'+N.r+', top '+P.t+(B?'/'+B.t:'')+'/'+N.t+', 6 under the buttons ('+BR.b+'), level with their ends ('+BR.l+'..'+BR.r+')',{P,B,N,BR});
   const foot=m.insB>0?m.vh-m.insB-8:m.vh;const rowB=Math.max(P.b,N.b,B?B.b:0);
   const pin=G.g==='w761h375'?(Math.abs(BR.t-252)<=1&&Math.abs(BR.b-296)<=1&&Math.abs(P.t-302)<=1&&Math.abs(rowB-346)<=1):true;
@@ -103,7 +105,7 @@ L.run(async()=>{
       'TC-LY25f '+tag+' the count box reads "'+(m.txt&&m.txt.s)+'" ('+(m.txt&&(m.txt.l+'..'+m.txt.r))+' in '+(B&&(B.l+'..'+B.r))+') over "'+(m.sub&&m.sub.s)+'", neither cut',{txt:m.txt,sub:m.sub,boxW:m.boxW});
     let opened=false;try{await b.page.mouse.click(B.l+B.w/2,B.t+B.h/2);await b.page.waitForTimeout(600);opened=await b.page.evaluate((k)=>k==='drill'?/Go to card/.test(document.body.innerText):(!!document.querySelector('[data-ct="pz-go"]')&&/Go to a puzzle/.test(document.body.innerText)),k);}catch(e){}
     L.say(opened,'TC-LY25f '+tag+' a tap on the count opens '+(k==='drill'?'the card chooser (Go to card)':'Go to a puzzle'));}
-  L.say(narrow?true:m.above.length===0,'TC-LY25g '+tag+' the header is one line: '+(k==='drill'?'no count':'no tier')+' drawn above the buttons ('+m.above.map(x=>'"'+x.s+'"@'+x.t).join(', ')+')',m.above);
+  L.say(narrow?(!m.box&&m.above.some(x=>/Novice \d+\/10/.test(x.s))):m.above.length===0,'TC-LY25g '+tag+(narrow?' no count box stands under the buttons in this column, so its tier is said above them':(' the header is one line: '+(k==='drill'?'no count':'no tier')+' drawn above the buttons'))+' ('+m.above.map(x=>'"'+x.s+'"@'+x.t).join(', ')+')',{above:m.above,box:m.box});   /* the narrow half printed PASS whatever was drawn, until QA49 */
   L.say(b.errs.length===0,'TC-LY25i '+tag+' zero app errors',b.errs.slice(0,3));
   await b.close();}
 },'400-sideways-drill-and-puzzles-one-bottom');

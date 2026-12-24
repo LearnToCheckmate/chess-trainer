@@ -113,7 +113,7 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OB
 # read-what-the-dropped-fixes-changed-instead-of-the-whole-suite-2026-10-28, whatIsLeft (1); claude/DESIGN-RERUN-AFTER-RED-2026-11-05.md
 # point 3]. A combined log (gates/rerun-after-red.js combine) never ends GATES GREEN, so nothing below can accept it, and nothing below is
 # changed for any other log: this arm runs ONLY when --combined is the FIRST argument, and hands the whole decision to
-# `node gates/rerun-after-red.js verify`, whose nine checks V1..V9 and their 22 refusal controls (RAR-25..RAR-47, its selftest) are
+# `node gates/rerun-after-red.js verify`, whose nine checks V1..V9 and their refusal controls (RAR-25 onward, its selftest) are
 # written there beside the code they control. It re-derives the combine from the two logs it names rather than trusting the file, then
 # runs the three footer checks a full suite applies before it may print GATES GREEN (assertion counts, coverage, the records door) and
 # the held register. Placed after the GIT_* scrub above so git inside it reads this repository and nothing a caller exported.

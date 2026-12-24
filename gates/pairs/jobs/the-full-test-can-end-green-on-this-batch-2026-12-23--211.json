@@ -1,0 +1,29 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--211",
+ "about": "QA49 (batch 18, B17), the final read's T4: gate 211's 'one element' read the bubble's line or nothing, so a second wrong-move line left on the card was seen by no gate. It reads every painted line on the screen that starts with the cross now (drive/puzzles crosses()). At 375x761 and 320x568, classic and medieval.",
+ "gate": "gates/regress/211-pz-wrong-line-shows-whole.js",
+ "checks": [
+  "TC-R34[23] "
+ ],
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "small",
+   "match": "^320x568 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-wrong-move-line-is-left-on-the-card-too",
+   "patch": "breaks/qa49-the-wrong-move-line-is-left-on-the-card-too.diff",
+   "why": "the row under the puzzle's card draws the wrong move's line again, under the bubble that says it (his phone; a short phone has no such row)",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

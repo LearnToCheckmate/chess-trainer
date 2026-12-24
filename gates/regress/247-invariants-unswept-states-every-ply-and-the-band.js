@@ -297,7 +297,7 @@ L.run(async()=>{
       // to 19.5 of ink grows its box to ~33.5. So the row is pinned, both measures, exactly (moves either way is red), like the hair row; whether
       // the bubble should paint taller is the question in this repair's reply. Measured on the head 6e02e303 (trial 0075dfcc49e3) at se,
       // kunal730 and short375, in menu-discover and menu-coach.
-      const SHARE_SIG='Send feedback|Share Chess Trainer', SHARE_BOX={'Share Chess Trainer':24.5,'Send feedback':25.9}, SHARE_INK={'Share Chess Trainer':19.5,'Send feedback':15.1};
+      const SHARE='Share '+require('../app-settings').appName() /* WB1 (batch 18): from app-settings.json */, SHARE_SIG='Send feedback|'+SHARE, SHARE_BOX={[SHARE]:24.5,'Send feedback':25.9}, SHARE_INK={[SHARE]:19.5,'Send feedback':15.1};
       if(L.say(menuRows.length>=2, g+': TC-INV-02g PRECONDITION the menu sheet\'s states gave invariant 2 at least two control rows to measure ('+menuRows.length+': '+menuRows.map(x=>x.state+' '+x.r.sig).join(' ; ')+')',{rows:menuRows.map(x=>({state:x.state,sig:x.r.sig}))})){
         const sharePin=menuRows.filter(x=>x.r.sig===SHARE_SIG), shareMoved=[];
         for(const {state,r} of sharePin) for(const k of r.kids){ if(Math.abs(k.gh-SHARE_BOX[k.lab])>0.6||typeof k.ink!=='number'||Math.abs(k.ink-SHARE_INK[k.lab])>0.6) shareMoved.push({state,lab:k.lab,box:k.gh,ink:k.ink,wantBox:SHARE_BOX[k.lab],wantInk:SHARE_INK[k.lab]}); }
@@ -496,7 +496,9 @@ L.run(async()=>{
                the box's top), meeting it in none. The line below stays for an upright phone under 700 where the band graph is still drawn. */
             else if(q19&&fr.length>0&&fr.every(f=>f.head)){const above=fr.filter(f=>f.gBot!=null&&f.xTop!=null&&f.gBot<=f.xTop+0.5).length;
               L.say(fr.length>0&&rawN===fr.length&&above===fr.length&&rawIns===0&&ins.length===0,g+' TC-R239e ply '+n+' (a one-line final reason, tall upright phone): the eval graph IS drawn in every frame ('+rawN+' of '+fr.length+'), wholly above the reason\'s box in '+above+', meeting it in '+rawIns+' - the graph is above the board and never over the reason',{rawFrames:rawN,above,rawInBox:rawIns,paintedInBox:ins.length,txt:last.txt,gRaw:last.gRaw,gBot:last.gBot,xTop:last.xTop});}
-            else if(q19) L.say(rawN>0&&rawIns>0&&ins.length===0,g+' TC-R239e ply '+n+' (a one-line final reason, in the grade sheet): the eval graph IS drawn ('+rawN+' of '+fr.length+' frames), it meets the reason box in '+rawIns+' frames and is painted over it in '+ins.length+' - the sheet covers it, so the detector sees a graph in the box and none over the reason',{rawFrames:rawN,rawInBox:rawIns,paintedInBox:ins.length,txt:last.txt,gRaw:last.gRaw,xBot:last.xBot});
+            /* RE-KEYED RV64 (batch 18, his A on question 274): the reason is in the white bubble right under the board now, not in a sheet over the foot of the screen, so the band's graph under
+               the cards need not meet its box any more (how often it does is printed); what is asked is as before - the graph is drawn, and painted over the reason in no frame */
+            else if(q19) L.say(rawN>0&&ins.length===0,g+' TC-R239e ply '+n+' (a one-line final reason, in the white bubble): the eval graph IS drawn ('+rawN+' of '+fr.length+' frames), meets the reason\'s box in '+rawIns+' and is painted over it in '+ins.length,{rawFrames:rawN,rawInBox:rawIns,paintedInBox:ins.length,txt:last.txt,gRaw:last.gRaw,xBot:last.xBot});
             /* #555 B2 (jobs/gate-247-tc-r239e-is-red-sideways-the-graph-is-never-in-the-reason-box-2026-12-02): SIDEWAYS the reason and the graph
                are separate rows of the rail (the graph eval-graph data-side under the explanation, chess.jsx), so the upright claim below - the
                graph takes the short reason's empty lines - cannot hold there and read red at w761h375 and w844h390 on every tree since the rail

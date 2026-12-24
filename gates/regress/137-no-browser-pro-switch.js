@@ -40,6 +40,7 @@
 // CONTROL-RECORD: 6fdd43d2 2026-12-10 total=33 red=1 scope=trial:db0f1e8cabb4 how=(run at 7558ef1a) #555 B2 job 84: the TC-R213a/b re-key onto the Look and feel button - a copy of the 375def33 bundle (fa7e3f8c4b06) where a Pro skin applies to anyone (skEff = skin) - TC-R213a's skin line red (Ocean, Medieval); on fa7e3f8c4b06 33/0, and the gate before the re-key 31/2 there (TC-R213a/b read null)
 // CONTROL-RECORD: cb067b28 2026-12-23 total=34 red=2 scope=env:CT_INDEX=018db95280bc,trial:3906bf1c8ec1 how=batch 18 ON4 (the account's username is freed with the account): CT_INDEX 356f686c's index.html, before the usernames step - TC-R213e 'every document keyed to the player is deleted' red (usernames/me_plays left) and the refused-usernames line red (the deletion never asked for the username); on the tree's index.html 34/0
 // CONTROL-RECORD: cb067b28 2026-12-23 total=34 red=1 scope=env:CT_INDEX=df229d89afbf,trial:3906bf1c8ec1 how=batch 18 ON4: CT_INDEX today's index.html with the usernames step's tolerance of a refused collection removed - the TC-R213e refused-usernames line red alone (error 'partial': the account document and the Auth user are not deleted)
+// CONTROL-RECORD: 87ff3ade 2026-12-23 total=36 red=4 scope=trial:ad2a87a98e7d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-full-test-can-end-green-on-this-batch-2026-12-23--137.json, break the-wipe-forgets-the-linked-accounts: ct_accts is on the wipe's keep list, so the accounts one player linked stay on the device for the next - red: TC-R213d, TC-R213f, TC-R213h; the real code (bundle 2f63b23e892c) 36 of 36 in the same run
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 const fs=require('fs'),path=require('path');
@@ -66,7 +67,7 @@ const STUB=(cfg)=>{
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
 };
 const SEED={ct_learnprog:'{"MARK":{"learned":true,"days":["2026-11-01"]}}',ct_rating:'{"r":1234,"n":9}',ct_mymistakes:'[{"fen":"MARK"}]',
-  ct_ccuser:'markplayer',ct_accts:'[{"id":"cc:markplayer"}]','chesstrainer.progress.v1':'{"solved":{"MARK":1}}',ct_theme:'3',ct_sound:'0'};
+  ct_ccuser:'markplayer',ct_accts:'["cc:markplayer"]' /* the list as the app writes it, 'site:name' [batch 18 QA49]: it was a list of objects, which HM12's start sets aside, so 'the accounts are wiped' had nothing to wipe */,'chesstrainer.progress.v1':'{"solved":{"MARK":1}}',ct_theme:'3',ct_sound:'0'};
 const WIPED=['ct_learnprog','ct_rating','ct_mymistakes','ct_ccuser','ct_accts','chesstrainer.progress.v1'],KEPT=['ct_theme','ct_sound'];
 // GONE = the seeded value is no longer there. The app writes its own DEFAULTS for some keys again on the next load ('{}', a 400 rating),
 // so "gone" is read as "carries none of the seeded marks", never as "the key is absent".
@@ -150,6 +151,7 @@ L.run(async()=>{
   // (d) Delete account in the app
   {const b=await launch('acct-delete',SEED,{uid:'u-me'});const ok=await openSheet(b);const r=await READ(b);
     L.say(ok&&r.del,'TC-R213d signed in, the Account sheet has Delete account',{ok,...r});
+    const had=await store(b,WIPED);L.say(gone(had).length===WIPED.length,'TC-R213d DENOMINATOR all '+WIPED.length+' of the player\'s seeded items are on the device before it (the start kept each one: '+(WIPED.filter(k=>gone(had).indexOf(k)<0).join(', ')||'none')+' missing)',had);
     const t1=r.del&&await tap(b,'[data-ct="acct-delete"]');await b.settle(400);
     const conf=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-delete-confirm"]');const g=document.querySelector('[data-ct="acct-delete-go"]');if(!e||!g)return null;const rr=g.getBoundingClientRect();return {txt:(e.innerText||'').slice(0,400),go:rr.width>2&&rr.height>2&&rr.bottom<=innerHeight+0.5};});
     const n0=await sess(b,'st_delete');
@@ -178,6 +180,7 @@ L.run(async()=>{
       L.say(r2.err==='auth/popup-closed-by-user'&&muts.length===0,'TC-R213e with the Google confirmation closed nothing is deleted ('+muts.length+' writes, error '+r2.err+')',{err:r2.err,muts});}}
   // (f) sign out, box ticked by default
   {const b=await launch('signout-wipe',SEED,{uid:'u-me'});const ok=await openSheet(b);const r=await READ(b);
+    const had=await store(b,WIPED);L.say(gone(had).length===WIPED.length,'TC-R213f DENOMINATOR all '+WIPED.length+' of the player\'s seeded items are on the device before it (the start kept each one: '+(WIPED.filter(k=>gone(had).indexOf(k)<0).join(', ')||'none')+' missing)',had);
     const t1=r.out&&await tap(b,'[data-ct="acct-signout"]');await b.settle(400);
     const box=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-signout-wipe"]');return e?{checked:e.checked}:null;});
     L.say(ok&&!!t1&&!!box&&box.checked===true,'TC-R213f DENOMINATOR Sign out opens a confirm whose "Remove my data from this device" box is ticked by default',{ok,out:r.out,box});

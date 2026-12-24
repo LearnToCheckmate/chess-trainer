@@ -1,0 +1,65 @@
+# IPHONE TEST BUILD: builds the iPhone app on one of GitHub's own free Macs, opens it in Apple's simulator and takes pictures of the main screens.
+#
+# Started by hand only (GitHub, Actions, "iPhone test build", Run workflow). It has no Apple account and no certificate, uses no secret and sends nothing to
+# Apple. What it makes stays with the run for 7 days, under Artifacts:
+#   iphone-pictures.html   every main screen on an iPhone, on the folding iPhone and on an iPad, on one page that opens on a phone
+# This file stands twice: .github/workflows/ is the one GitHub runs, ios/ is the copy beside the project. ios/check.js holds them equal.
+name: iPhone test build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CAP_TELEMETRY_DISABLED: '1'
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Take the project
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /ios/
+            /store/icon.js
+            /gates/app-settings.js
+            /.github/workflows/
+
+      - name: Check the project against Capacitor's and Apple's rules
+        run: node ios/check.js
+
+      - name: Fetch its parts, each held to its fingerprint
+        working-directory: ios
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Make the web part from the website's files and put it into the app
+        working-directory: ios
+        run: |
+          node build-web.js
+          npx --no-install cap sync ios
+
+      - name: Build for the simulator, not signed
+        working-directory: ios/App
+        run: >
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Debug
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Open the app and take the pictures
+        run: node ios/pictures.js ios/App/build/Build/Products/Debug-iphonesimulator/App.app iphone-pictures.html
+
+      - name: Keep the pictures
+        uses: actions/upload-artifact@v7
+        with:
+          path: iphone-pictures.html
+          archive: false
+          if-no-files-found: error
+          retention-days: 7

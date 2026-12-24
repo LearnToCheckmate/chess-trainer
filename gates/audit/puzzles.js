@@ -78,7 +78,7 @@ async function measure(b,geo,st){
     const other=btns.filter(x=>/^(🌐 Online|Unlock)/.test(x.t));if(other.length)M(geo,st,'road.tail',other.map(x=>x.t.slice(0,22)+' '+x.w+'x'+x.h+'@'+x.y).join('; '));
     // the roadmap's last content vs the tab bar (is anything hidden under the fixed bar at the end?)
     if(st==='roadmap-bottom'&&tb){const lastBottom=Math.max(...btns.filter(x=>!/^(Home|Discover|Puzzles|Review|Play)$/.test(x.t)).map(x=>x.y+x.h));M(geo,st,'road.lastBtnBottom',lastBottom);M(geo,st,'road.underTabbar',Math.max(0,r1(lastBottom-tb.y)));}
-    const dcard=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(d=>/Daily goal/.test(d.innerText||'')&&d.getBoundingClientRect().height<60&&d.getBoundingClientRect().height>10);if(!e)return null;const r=e.getBoundingClientRect();return Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,30);});if(dcard)M(geo,st,'road.dailygoal',dcard);
+    const dcard=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(d=>/📅 (Today|Puzzle goal|Daily goal)/.test(d.innerText||'')&&d.getBoundingClientRect().height<60&&d.getBoundingClientRect().height>10);if(!e)return null;const r=e.getBoundingClientRect();return Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' '+(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,30);});if(dcard)M(geo,st,'road.dailygoal',dcard);
   }
   if(BROWSE.test(st)||m.board){
     const c=await chrome(b);

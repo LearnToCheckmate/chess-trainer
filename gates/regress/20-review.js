@@ -24,6 +24,11 @@ const L=require('../lib');
   await b.page.addInitScript(require('../drive/review').REOPEN_AFTER_SUMMARY);return b;};}
 // #550 ERR-11: the PGN says Chess.com (it was "Paris") because the app now looks a name up only on the site the PGN names; TC-R68 (refused lookups not cached) and TC-R107 (seeded cc: flags paint) both need the Chess.com lookup to be asked for.
 const PGN='[Event "Opera Game"] [Site "Chess.com"] [Date "1858.11.02"] [White "Morphy"] [Black "Duke Karl / Count Isouard"] [WhiteElo "2600"] [BlackElo "1800"] [Result "1-0"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
+// RV57 (batch 18, jobs/pasted-games-stay-in-the-list-2026-12-23): A PASTED GAME STAYS IN YOUR GAMES, so once a launch has pasted one the list is not empty any more, and after a
+// reload the paste box is folded into the Add games row (RV41: open with no games, folded with games). The three places below that paste a second time after a reload open the
+// row first, as a player does (gates/drive/review.js openAdd; it does nothing while the box is on the screen). A launch's FIRST paste is left as it was: with no games the box
+// must be on the screen without a tap, and the fill there still fails when it is not.
+const openPaste=async(b)=>{await require('../drive/review').openAdd(b);return b.page.locator('textarea').first();};
 // THE TEN-GRADE LADDER, in the order the summary prints it. #421 un-folded Excellent; Book has always been a
 // row of its own. This file carried EIGHT names and a comment saying Excellent was folded into Best, which went
 // false at #421 and stayed in the file until 2026-10-03 (jobs/20-review-cats-frozen-at-eight).
@@ -163,7 +168,7 @@ L.run(async()=>{try{
         last ply again and again (about 9 s a geometry); n read 3 at all three geometries before and after, so no ply left the walk.
         That the walk did reach the end is now its own line below, rather than assumed. */
      if(ok)for(let k=0;k<RV.OPERA_PLIES;k++){await b.page.locator('[aria-label="Next move"], [title="Next move"]').first().click().catch(()=>{});await b.page.waitForTimeout(140);
-       const r=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-best"]');if(!e)return null;const row=e.parentElement.getBoundingClientRect();const q=e.getBoundingClientRect();const p=e.previousElementSibling;
+       const r=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-best"]');if(!e)return null;const row=e.parentElement.getBoundingClientRect();const q=e.getBoundingClientRect();const p=document.querySelector('[data-ct="rev-move-line"] [title][aria-label]')/* RE-KEYED RV64 (batch 18): the best move is a button under the sentence in the white bubble, so the verdict is read from the move line (it was the chip's neighbour there) */;
          return {sw:e.scrollWidth,cw:e.clientWidth,inRow:q.right<=row.right+0.5,pill:p?(p.innerText||'').replace(/\s+/g,' ').trim():'',glyph:p?/[?!]/.test(p.innerText||''):false};});
        if(r){n++;pills.add(r.pill);if(r.sw>r.cw+0.5||!r.inRow||!r.glyph)bad.push(k+1+':'+r.sw+'/'+r.cw+(r.inRow?'':' out')+(r.glyph?'':' no-glyph'));}}
      {const end=ok?await b.text('[data-ct="rev-move-line"]'):null;L.say(!!end&&new RegExp('\\b'+RV.OPERA_PLIES+'/'+RV.OPERA_PLIES+'\\b').test(end),g+': TC-R36 DENOMINATOR the walk reached the last ply, '+RV.OPERA_PLIES+' of '+RV.OPERA_PLIES,{end});}
@@ -560,7 +565,7 @@ L.run(async()=>{try{
     L.say(await b.page.locator('textarea').first().isVisible().catch(()=>false),geo+': TC-R13 Back to games returns to the list');
     {const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));L.say(bad.length===0,geo+': no app error across the review beyond the one allowed engine trap (#356)',{allowed:b.errs.length-bad.length,other:bad.slice(0,3)});}
     // TC-R02 + TC-R12: reload with the graph on, re-import (cache), compare counts, check the graph
-    await b.page.evaluate(()=>{localStorage.setItem('ct_evalgraph','1');});await b.open();await b.tile('Review');await b.page.locator('textarea').first().fill(PGN);
+    await b.page.evaluate(()=>{localStorage.setItem('ct_evalgraph','1');});await b.open();await b.tile('Review');await (await openPaste(b)).fill(PGN);
     const t1=Date.now();await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:200});let ok2=true;try{await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:60000});}catch(e){ok2=false;}const tCache=Date.now()-t1;
     L.say(ok2&&tCache<8000,geo+': TC-R02 the cached re-analysis reaches the summary in under 8 s ('+Math.round(tCache/100)/10+' s)');
     const sum2=await summaryCounts(b);const nums=(s)=>(s.match(/\d+/g)||[]).slice(0,40).join(',');
@@ -606,7 +611,7 @@ L.run(async()=>{try{
       await b.settle(1500);
       const ccache=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_country')||'{}');}catch(e){return {bad:true};}});
       L.say(!Object.prototype.hasOwnProperty.call(ccache,'cc:morphy')&&!Object.prototype.hasOwnProperty.call(ccache,'cc:duke karl / count isouard'),'kunal730: TC-R68 a REFUSED country lookup is not cached - the review asked for both players and the harness refused both, and ct_country holds no entry for either, so the next review asks again',ccache);
-      await b.page.evaluate(()=>{localStorage.setItem('ct_evalgraph','0');});await b.open();await b.tile('Review');await b.page.locator('textarea').first().fill(PGN);
+      await b.page.evaluate(()=>{localStorage.setItem('ct_evalgraph','0');});await b.open();await b.tile('Review');await (await openPaste(b)).fill(PGN);
       await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:200});try{await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:60000});}catch(e){}
       // #550 check gap cg2: TC-R68 again AFTER the review was left and opened again (the case's open, leave, reopen) - the second visit
       // asks again, is refused again, and still leaves no answer behind.
@@ -638,7 +643,7 @@ L.run(async()=>{try{
              const row=im.parentElement;const gap=row?parseFloat(getComputedStyle(row).columnGap):NaN;out.flags.push({t:im.getAttribute('alt')||'',x:r.x,w:r.width,h:r.height,bar:sel,gap});});}
          return out;},NAMES);
        const reopen=async(cc)=>{await b.page.evaluate((cc)=>{localStorage.setItem('ct_country',JSON.stringify(cc));},cc);await b.open();await b.tile('Review');
-         await b.page.locator('textarea').first().fill(PGN);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:200});
+         await (await openPaste(b)).fill(PGN);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:200});
          let s=true;try{await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:60000});}catch(e){s=false;}
          if(s){await b.tapText(/^Start review/,{wait:900});await b.settle(600);}return s;};
        const un=await readBars();

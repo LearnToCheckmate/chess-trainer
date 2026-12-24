@@ -594,9 +594,9 @@ L.run(async()=>{
     L.note('    engine on, '+(one?one.vw+'x'+one.vh:'?')+': rev-why-txt '+JSON.stringify(one));
     L.say(!!one&&one.h>=16&&one.role==='button','TC-R10 with the engine line on at 375x679 the explanation keeps at least one line (rev-why-txt, '+(one&&one.h)+'px) and it is a tap target',one);
     let opened=false;if(one){try{await b.page.locator('[data-ct="rev-why-txt"]').first().click({timeout:4000});await b.settle(400);opened=!!(await b.rect('[data-ct="rev-why-sheet"]'));}catch(e){opened=false;}}
-    L.say(opened,'TC-R10 and a tap on that line opens the whole explanation in its sheet (rev-why-sheet)',{opened});
+    L.say(opened,'TC-R10 and a tap on that line opens the rest of the explanation (rev-why-sheet: under it in the white bubble since RV64)',{opened});
     if(opened){try{await b.page.locator('[data-ct="rev-why-sheet"]').first().click({timeout:3000});await b.settle(400);}catch(e){}}
-    L.say(!(await b.rect('[data-ct="rev-why-sheet"]')),'TC-R10 the sheet closes again before the sweep, so the sweep reads the screen and not the sheet');}
+    L.say(!(await b.rect('[data-ct="rev-why-sheet"]')),'TC-R10 a tap on it closes it again before the sweep, so the sweep reads the move\'s own sentence');}
   for(let i=0;i<NAV_FWD;i++){const nx=b.page.locator('[aria-label="Next move"], [title="Next move"]').first();if(await nx.isDisabled().catch(()=>false))break;/* batch 18 RV61: switched off at the end - a click would wait for it */ await nx.click({timeout:5000}).catch(()=>{});}
   await b.settle(700);
   const sweep=[];
@@ -707,7 +707,8 @@ L.run(async()=>{
      block N proves the app never renders anything illegal. */
   /* PIN MOVED WITH A FIX [#550 helper lessons, docs/review-text-design-2026-11-14]: measured on trial d06ec3689cf0 (P4 notation, colour voice,
      the standing and the comparison behind the tap); the Great forms are kept for a rule that grades 13.Rxd7 Great. */
-  const P25OK=['The only good move. If ...Nxd7, 14.Bxe7 Bxe7 15.Bxd7 with check. White is winning.',
+  const FAR=(t)=>t.replace(/^The only good move\./,'The best move by far.');   /* RV74 (batch 18, B4): where the second choice (13.Rd5) is still three pawns ahead, a Great 13.Rxd7 is no longer 'the only good move' */
+  const P25GREAT=['The only good move. If ...Nxd7, 14.Bxe7 Bxe7 15.Bxd7 with check. White is winning.',
                'The only good move. If ...Nxd7, 14.Bxe7. White is winning.',
                'White gives up the rook for a knight. If ...Nxd7, 14.Bxe7. White is winning. Nothing else came close: 13.Rd5 was 1.7 pawns worse.',
                'White gives up the rook for a knight. If ...Nxd7, 14.Bxe7 Bxe7 15.Bxd7 with check. White is winning. Nothing else came close: 13.Rd5 was 1.7 pawns worse.',
@@ -723,6 +724,7 @@ L.run(async()=>{
                'White gives up the rook for a knight. If ...Nxd7, 14.Bxe7 Kxe7 15.Bxd7. White is winning. Nothing else came close: 13.Rd5 was 1.7 pawns worse.',
                'The only good move. If ...Nxd7, 14.Bxe7 Kxe7 15.Qa3 with check. White is winning.',
                'White gives up the rook for a knight. If ...Nxd7, 14.Bxe7 Kxe7 15.Qa3+. White is winning. Nothing else came close: 13.Rd5 was 1.7 pawns worse.'];
+  const P25OK=P25GREAT.concat(P25GREAT.filter(t=>/^The only good move\./.test(t)).map(FAR));
   let P25hit=P25OK.filter(t=>P25.why===t).length;   // #551: may become 1 below when the sentence is not listed but obeys the rule (N11)
   /* #512: THE PLY COUNT DERIVED FROM THE RENDERED SENTENCE, so an arm that has only the text can still
      contribute a sample. Validated against all four sentence shapes this fixture produces (3-ply, 1-ply,
@@ -777,7 +779,7 @@ L.run(async()=>{
       let g=E.makeMove(pre,cap);for(let k=0;k<r.moves.length;k++){const m=E.getLegal(g).find(x=>E.cleanSAN(E.toSAN(g,x,E.applyMove(g.board,x)))===E.cleanSAN(r.moves[k]));if(!m)return Object.assign(out,{why:'ply '+(k+1)+' '+r.moves[k]+' is not legal'});
         const san=E.toSAN(g,m,E.applyMove(g.board,m));if(k>0&&!/[x+#]/.test(san))return Object.assign(out,{why:'ply '+(k+1)+' '+san+' is not forcing'});g=E.makeMove(g,m);}
       if(!(r.moves.length===1||r.moves.length===3))return Object.assign(out,{why:'the line is '+r.moves.length+' plies'});
-      if(!/^(The only good move\. |White gives up the rook for a knight\. )If \.\.\.Nxd7, 14\.\S+( \S+ 15\.\S+( with check)?)?\. White is winning\.( Nothing else came close: 13\.Rd5 was 1\.7 pawns worse\.)?$/.test(why))return Object.assign(out,{why:'the sentence is not one of the two openings with White is winning after the line'});
+      if(!/^(The only good move\. |The best move by far\. |White gives up the rook for a knight\. )If \.\.\.Nxd7, 14\.\S+( \S+ 15\.\S+( with check)?)?\. White is winning\.( Nothing else came close: 13\.Rd5 was 1\.7 pawns worse\.)?$/.test(why))return Object.assign(out,{why:'the sentence is not one of the two openings with White is winning after the line'});
       return Object.assign(out,{ok:true});}catch(e){return {ok:false,why:'threw: '+e.message};}};
   const P25RULE=ruleOf(P25.why);
   if(P25hit===0&&P25RULE.ok)P25hit=1;   // #551: N10 below passes on a listed sentence OR on the rule; its own line is left byte-identical so the controls recorded on it stay sound
@@ -1079,6 +1081,8 @@ L.run(async()=>{
   // TC-R10s [#550 helper lessons, antagonist B's B2]: THE 'MORE' SHEET IS ON TOP. At 320x568 the player bar and the move strip sat over the
   // sheet's first lines (Opera ply 12: lines at 340, 360 and 387 under a sheet spanning 327 to 504). Every text line of the open sheet must
   // hit-test to the sheet, at se and kunal761, on ply 12 and ply 19. The denominator first: the sheet opened and has lines.
+  // RE-KEYED RV64 (batch 18, his A on question 274): the rest of the text opens in the white bubble under the board, in the part that scrolls, so each line is brought into view there
+  // before it is hit-tested (all of them stood on the screen at once in the dark sheet, which is gone upright).
   {const RVs=require('../drive/review');
    for(const geo of ['se','kunal761']){const t=await L.launch(L.geoOpts({geo,name:'review-sheet-'+geo,store:{ct_pool:'3'}}));await t.open();
      try{await RVs.ensureReview(t,'opera');await RVs.startReview(t);}catch(e){}
@@ -1086,8 +1090,9 @@ L.run(async()=>{
          const has=await t.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return !!(e&&e.getAttribute('data-more'));});
          if(has){await t.page.locator('[data-ct="rev-why-txt"]').click({timeout:3000});await t.settle(400);}
          r=await t.page.evaluate(()=>{const sh=document.querySelector('[data-ct="rev-why-sheet"]');if(!sh)return {open:false};const lines=[];
+           let sc=sh.parentElement;while(sc&&sc!==document.body&&!/auto|scroll/.test(getComputedStyle(sc).overflowY))sc=sc.parentElement;if(sc===document.body||(sc&&sc.id==='root'))sc=null;
            const tw=document.createTreeWalker(sh,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(!n.textContent.trim())continue;const g=document.createRange();g.selectNodeContents(n);
-             for(const q of g.getClientRects()){if(q.width<4)continue;const x=q.left+Math.min(q.width/2,20),y=q.top+q.height/2;const hit=document.elementFromPoint(x,y);const ok=!!(hit&&(hit===sh||sh.contains(hit)));let by=null;if(!ok&&hit){let e=hit,k=0;while(e&&k<6&&!(e.getAttribute&&e.getAttribute('data-ct'))){e=e.parentElement;k++;}by=hit.tagName+(e&&e.getAttribute?('<'+(e.getAttribute('data-ct')||'?')+'>'):'');}lines.push(by?{y:Math.round(y),ok,by}:{y:Math.round(y),ok});}}
+             for(let k=0;k<g.getClientRects().length;k++){let q=g.getClientRects()[k];if(q.width<4)continue;if(sc){const v=sc.getBoundingClientRect();sc.scrollTop+=(q.top+q.bottom-v.top-v.bottom)/2;q=g.getClientRects()[k];}const x=q.left+Math.min(q.width/2,20),y=q.top+q.height/2;const hit=document.elementFromPoint(x,y);const ok=!!(hit&&(hit===sh||sh.contains(hit)));let by=null;if(!ok&&hit){let e=hit,k=0;while(e&&k<6&&!(e.getAttribute&&e.getAttribute('data-ct'))){e=e.parentElement;k++;}by=hit.tagName+(e&&e.getAttribute?('<'+(e.getAttribute('data-ct')||'?')+'>'):'');}lines.push(by?{y:Math.round(y),ok,by}:{y:Math.round(y),ok});}}
            const sr=sh.getBoundingClientRect();return {open:true,span:[Math.round(sr.top),Math.round(sr.bottom)],lines};});
          if(r&&r.open)await t.page.locator('[data-ct="rev-why-sheet"]').click({timeout:3000}).catch(()=>{});}catch(e){r={err:String(e.message||e).slice(0,120)};}
        L.say(!!r&&r.open&&r.lines.length>0,'TC-R10s '+geo+' ply '+ply+' PRECONDITION the more sheet opened from the line under the board and carries text lines',r);

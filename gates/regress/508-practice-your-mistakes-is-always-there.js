@@ -22,6 +22,9 @@
 //  TC-DR10h zero app errors.
 // CT_G508_GEOS=<a,b> narrows the run (a scoped run is never the whole gate).
 // KNOW ITS LIMIT: hand-made cards; how long the drill keeps a card waiting is gate 464's.
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=72 red=20 scope=trial:528ca0410fab how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23.json, break no-card-at-zero: the card is drawn only while cards are saved, as before: a fresh phone and the day after the last fix have none, and the row's other card takes its place - red: TC-DR10a, TC-DR10c, TC-DR10e; the real code (bundle 06007e41a0b9) 79 of 79 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=79 red=13 scope=trial:8abeb9a75d12 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23.json, break an-empty-tap-says-nothing: a tap on the faded card goes to the drill's own start instead of saying the line - red: TC-DR10b, TC-DR10f, TC-DR10e; the real code (bundle 06007e41a0b9) 79 of 79 in the same run
+// CONTROL-RECORD: 7c7b51e7 2026-12-24 total=79 red=3 scope=trial:51aa5a70153f how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23.json, break the-last-fix-is-forgotten: after the last card is fixed the card reads 'None yet', as on a fresh phone - red: TC-DR10e; the real code (bundle 06007e41a0b9) 79 of 79 in the same run
 const L=require('../lib');const R=require('../drive/review');
 const vm=require('vm');const fs=require('fs'),path=require('path');
 const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w568h320:{geo:'w568h320'},w820h1180:{geo:'w820h1180'},w1280h800:{geo:'w1280h800'}};

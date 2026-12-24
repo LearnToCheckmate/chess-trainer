@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12403,3 +12403,3 @@ function AppMain(){
+         for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}
+-        _eng.path='cache';_eng.cached=true;
++        _eng.path='cache';_eng.cached=true;try{const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);if(sl.length)await sfEvalOn(sl[0],toFEN(res.positions[N]),2000,true,_dx);}catch(e){}
+         if(_hit.ag&&typeof _hit.ag==='object'&&_hit.ag.p)_ag=_hit.ag;   /* RV52: the second look kept with the review */

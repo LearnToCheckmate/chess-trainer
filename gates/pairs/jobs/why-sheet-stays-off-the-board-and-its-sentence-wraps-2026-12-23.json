@@ -27,7 +27,7 @@
   {
    "name": "the-sheet-grows-over-the-board",
    "patch": "breaks/477-the-sheet-grows-over-the-board.diff",
-   "why": "the sheet is as tall as its text up to 55% of the screen again, not the room under the board: a slip's sheet stands over the board's bottom ranks",
+   "why": "the box (the white bubble since RV64) stands on the buttons and is as tall as its text up to 55% of the screen again, not the room under the board: a slip's text stands over the board's bottom ranks",
    "mustFailIn": [
     "his phone 375x761",
     "320x568"
@@ -36,7 +36,7 @@
   {
    "name": "the-play-out-sentence-is-one-line",
    "patch": "breaks/477-the-play-out-sentence-is-one-line.diff",
-   "why": "the play-out sentence stays on one line and is cut at the sheet's edge ('wins the pawn, w')",
+   "why": "the play-out's words stay on one line and are cut at the bubble's edge ('wins the pawn, w')",
    "mustFailIn": [
     "his phone 375x761",
     "320x568"

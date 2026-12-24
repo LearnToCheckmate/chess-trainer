@@ -17,7 +17,8 @@
 //  TC-R246a  every legal wrong move of every Tactics card is PLAYED, and the line it shows is never the bare fixed line; a line that names
 //            a mate is a mate, a line that names a piece hung names a legal capture of that piece on that square; every other line is
 //            "Not <the move>. <the card's own line>"; a tap that is no legal move says so with the same line; the line is wholly inside
-//            its box (not cut); and after all of that the key move still solves the card and shows its explanation.
+//            its box (not cut); and after all of that the key move still solves the card and shows its explanation - on a card whose gain comes a move later (TS6),
+//            the key move and then its follow-up, Black's reply played by the app between them. DENOMINATOR: the rows carry every follow-up the bundle's text has.
 //  TC-R246b  each Tactics sentence that makes a chess claim (idea, hint, explanation, the card's wrong-try line) is checked against the
 //            position: ONE predicate per claim, the sentence pinned by its own words, and "one move does X" counted over every legal move.
 //  TC-R246c  each of the 18 Strategy cards' look line and text is checked against its position the same way.
@@ -78,11 +79,19 @@ const CUT=[320,568];   /* RE-KEYED batch 18 LY24's short-phone part (his Desk 23
 const BARE='Not the key move. Try again.';
 
 // ── the rows, out of the bundle ─────────────────────────────────────────────────────────────────────────────────────────────────────
+/* A ROW IS READ WITH THE OBJECTS IN IT [batch 18, B14, 24 Dec 2026; the red of 23 Dec on c3d44714, ten lines]. The reader took `name:"text"` pairs and stopped at the first value that is no text,
+   so since TS6 (jobs/tactics-plays-the-win-out-2026-12-23) it stopped at `reply:{` and no row ever had a `then`: the line that finishes a card by its follow-up (TS6's re-key, below) was never
+   reached, the seven two-move cards were 'finished' by their first move, and their answer, which now comes after the follow-up, read null. It reads `name:{...}` too, to any depth, and
+   TC-R246a's DENOMINATOR counts the follow-ups it read against the bundle's own text. */
 function rowsAt(re){const out=[];let m;const R=new RegExp(re,'g');
-  while((m=R.exec(src))){let i=m.index+1;const o={};
-    for(;;){const k=/^([A-Za-z_$][\w$]*):"/.exec(src.slice(i,i+40));if(!k)break;i+=k[0].length;let j=i;while(src[j]!=='"'){if(src[j]==='\\')j++;j++;}
-      try{o[k[1]]=JSON.parse('"'+src.slice(i,j)+'"');}catch(e){o[k[1]]=src.slice(i,j);}i=j+1;if(src[i]===',')i++;else break;}
-    out.push(o);}
+  const obj=(i)=>{const o={};   /* i: just past an opening brace; returns the object and the place of its closing brace */
+    for(;;){const k=/^([A-Za-z_$][\w$]*):(["{])/.exec(src.slice(i,i+40));if(!k)break;i+=k[0].length;
+      if(k[2]==='{'){const r=obj(i);o[k[1]]=r.o;i=r.i;if(src[i]!=='}')break;i++;}
+      else{let j=i;while(src[j]!=='"'){if(src[j]==='\\')j++;j++;}
+        try{o[k[1]]=JSON.parse('"'+src.slice(i,j)+'"');}catch(e){o[k[1]]=src.slice(i,j);}i=j+1;}
+      if(src[i]===',')i++;else break;}
+    return {o,i};};
+  while((m=R.exec(src)))out.push(obj(m.index+1).o);
   return out;}
 const TAC=rowsAt('\\{motif:"[^"]+",level:"[^"]+",fen:"');
 const STR=rowsAt('\\{title:"[^"]+",fen:"[^"]+",text:"');
@@ -113,6 +122,12 @@ const checkers=p=>{const k=find(p.board,'k',p.turn)[0];return attackers(p.board,
 const mover=(p,m)=>p.board[m.fr][m.fc];
 const target=(p,m)=>p.board[m.tr][m.tc];
 const to=m=>sqn(m.tr,m.tc), from=m=>sqn(m.fr,m.fc);
+// RE-KEYED batch 18 PZ19 (the app audit's A8-14): a reply spelt as the move it answers is said by its piece now - "Nxe5 hangs the knight: the knight on c6 takes back" - and read back here
+// into its notation by this gate's own legal moves, so every check below stands as it is. a the board after the wrong move m. A line that still spells the two the same is given back
+// marked, so it fits none of the known forms.
+const paren=(T,a,m)=>{const x=/^(\S+) (allows mate|hangs the \w+): the (\w+) on ([a-h][1-8]) takes back\. Try again\.$/.exec(T||'');const N={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+  if(!x){const y=/^(\S+) .*\((\S+)\)\. Try again\.$/.exec(T||'');return y&&y[1].replace(/[+#]+$/,'')===y[2].replace(/[+#]+$/,'')?T+' [the reply is spelt as the move]':T;}
+  const r=legal(a).find(z=>from(z)===x[4]&&to(z)===to(m)&&N[mover(a,z).t]===x[3]);return r?(x[1]+' '+x[2]+' ('+san(a,r)+'). Try again.'):T;};
 const movesOf=(p,t)=>legal(p).filter(m=>mover(p,m).t===t);
 const hits=(p2,m,s)=>{const [r,c]=rc(s);return attackers(p2.board,r,c,opp(p2.turn)).some(a=>a.r===m.tr&&a.c===m.tc);};   // after m, does the moved piece attack s
 const sans=(p,ms)=>ms.map(m=>san(p,m));
@@ -316,6 +331,8 @@ L.run(async()=>{
     const first=reached?await readTac(b):{};
     if(!L.say(reached&&first.kind==='tactics-idea'&&TAC.length===13&&STR.length===18,g+'TC-R246d PRECONDITION Tactics is on screen and the bundle carries 13 Tactics rows and 18 Strategy rows ('+TAC.length+', '+STR.length+')',{reached,kind:first.kind})){await b.close();continue;}
     // ── Tactics: every card ──
+    {const two=TAC.filter(r=>r.then&&r.reply&&r.then.from&&r.then.to&&r.then.san&&r.reply.from&&r.reply.to),inSrc=(src.match(/,reply:\{from:"[a-h][1-8]",to:"[a-h][1-8]",san:"[^"]+"\},then:\{from:"/g)||[]).length;
+      L.say(two.length>0&&two.length===inSrc,g+'TC-R246a DENOMINATOR the rows read out of the bundle carry every reply and follow-up the bundle has: '+two.length+' cards read with both ('+two.map(r=>r.motif).join(', ')+'), '+inSrc+' in the bundle\'s text',{read:two.length,inSrc});}
     let nScrollAll=0;
     for(let i=0;i<TAC.length;i++){const row=TAC[i];const nm='Tactics "'+row.motif+'"';const p=P(row.fen);
       const key=legal(p).find(m=>from(m)===row.from&&to(m)===row.to);
@@ -333,7 +350,7 @@ L.run(async()=>{
       if(i===0)L.say(hasFn,g+'TC-R246f PRECONDITION gates/engine-extract.js exports the shipped tacWrongLine (chess.jsx md5 '+E.SOURCE_MD5+')',typeof E.tacWrongLine);
       const fn=(m)=>{try{return hasFn?E.tacWrongLine(row,p,m.fr,m.fc,m.tr,m.tc):null;}catch(e){return 'THREW '+(e&&e.message||e);}};
       {const fBare=[],fMate=[],fWrong=[];let fM=0,fH=0,fN=0;
-        for(const m of wrongs){const S=san(p,m),T=fn(m);const a=mk(p,m);const mr=(st(a)==='playing'||st(a)==='check')?legal(a).find(x=>isMate(mk(a,x))):null;let mm;
+        for(const m of wrongs){const S=san(p,m),a=mk(p,m),T=paren(fn(m),a,m);const mr=(st(a)==='playing'||st(a)==='check')?legal(a).find(x=>isMate(mk(a,x))):null;let mm;
           if(T==null||T===''||T===BARE){fBare.push(S+' -> '+JSON.stringify(T));continue;}
           if(mr){if((mm=/^(\S+) allows mate \((\S+)\)\. Try again\.$/.exec(T))&&mm[1]===S&&(()=>{const r=legal(a).find(x=>san(a,x)===mm[2]);return !!r&&isMate(mk(a,r));})())fM++;else fMate.push(S+' (a reply mates: '+san(a,mr)+') -> '+T);continue;}
           if(/allows mate/.test(T)){fWrong.push(S+' (no reply mates) -> '+T);continue;}
@@ -348,8 +365,8 @@ L.run(async()=>{
       const moreCheck=(S,s)=>{const M=s.more;if(!M){moreBad.push(S+': no line read');return;}if(M.scrolls)nScroll++;
         if(!(M.whole||(M.scrolls&&M.last)))moreBad.push(S+': the line is not whole in its bubble and does not scroll to its last word '+JSON.stringify(M));else if(M.overBoard)moreBad.push(S+': the bubble is over the board '+M.box);
         if(M.mask||M.sliver.length)sliverBad.push(S+': '+(M.mask?'the box fades; ':'')+M.sliver.join('; '));};
-      for(const m of wrongs){await click(b,from(m));await click(b,to(m));s=await readTac(b);const T=s.wrong,S=san(p,m);let mm;
-        if(hasFn){const F=fn(m);if(T!==F)drift.push(S+': screen '+JSON.stringify(T)+' function '+JSON.stringify(F));}
+      for(const m of wrongs){await click(b,from(m));await click(b,to(m));s=await readTac(b);const T=paren(s.wrong,mk(p,m),m),S=san(p,m);let mm;
+        if(hasFn){const F=fn(m);if(s.wrong!==F)drift.push(S+': screen '+JSON.stringify(s.wrong)+' function '+JSON.stringify(F));}
         if(T==null||T===''||T===BARE){bare.push(S+' -> '+JSON.stringify(T));continue;}
         if(s.wrongIn!==true)cut.push(S+' ('+s.wrongH+' in a box of '+s.boxH+')');maxH=Math.max(maxH,s.wrongH||0);
         if(s.wrongFs!=null){minFs=Math.min(minFs,s.wrongFs);if(s.wrongFs<s.boxFs-0.01)shrunk.push(S+' '+s.wrongFs+'px');if(s.wrongFs<11.5+0.01)tiny.push(S+' '+s.wrongFs+'px');}
@@ -404,7 +421,12 @@ L.run(async()=>{
     }
     if(L.geoIs(geo,CUT[0],CUT[1]))L.say(nScrollAll>0,g+'TC-R298 DENOMINATOR at '+CUT.join('x')+' some wrong-try lines are longer than the room over the board and scroll in their bubble ('+nScrollAll+')',nScrollAll);
     // ── Strategy: every card ──
+    /* RE-KEYED batch 18, B14, 24 Dec 2026 [PZ14 with LY26, two jobs that met in this line]: Next is switched off on the last motif (PZ14, his pick A on question 259), so the loop's last tap
+       leaves card 13 up with its answer open; and since LY26 the answer is the white bubble OVER THE CARD, the Tactics and Strategy switch under it. The tap on Strategy landed on the bubble, the
+       two first Strategy lines read the Tactics card and the gate stopped on a strat-next that was not there. The answer is closed by its x first, as a player does, and the tab's arrival is a line of its own. */
+    {const x=b.page.locator('button[aria-label="Close the answer"]').last();if(await x.isVisible().catch(()=>false)){const q=await x.boundingBox();await b.page.mouse.click(q.x+q.width/2,q.y+q.height/2);await b.settle(300);}}
     await b.tapText(/^Strategy$/);await b.settle(400);
+    {const s0=await readTac(b);if(!L.say(s0.kind==='tactics-strat-text',g+'TC-R246d PRECONDITION the Strategy tab is up after the last Tactics card, its answer closed by its x (the card on screen is "'+s0.head+'")',{kind:s0.kind,head:s0.head})){await b.close();continue;}}
     for(let i=0;i<STR.length;i++){const row=STR[i];const nm='Strategy "'+row.title+'"';const p=P(row.fen);p._fen=row.fen;
       const s=await readTac(b);
       L.say(s.kind==='tactics-strat-text'&&s.head===row.title&&s.parts.length===2&&s.parts[0]==='👀 '+row.look&&s.parts[1]===row.text&&(s.cnt==null||s.cnt===cntW('Idea',i+1,STR.length)),g+'TC-R246d '+nm+': the screen shows the card\'s title, look line and text as the row has them',{head:s.head,parts:s.parts});
