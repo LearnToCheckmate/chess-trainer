@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4342e542..74cf5e7f 100644
+index 4342e542..ede7b85f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11333,3 +11333,3 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
-   const show=()=>{const Y=R.current;if(Y.st!=='ask'||Y.to)return;if(Y.looked){put({lit:true,sel:null,bad:null});return;}put({st:'look',looked:true,sel:null,bad:null});play(n,()=>put({st:'ask'}));};
--  const right=(m)=>{const Y=R.current,k=headKey(n,p.id),new1=!Y.looked&&!had[k],c=headFound(had,n)+(new1?1:0);
-+  const right=(m)=>{const Y=R.current,k=headKey(n,p.id),new1=!had[k],c=headFound(had,n)+(new1?1:0);
-     const up=n<HEAD_TOP?HEAD_WORD[n+1].toLowerCase()+' moves ahead':'',opens=new1&&c===HEAD_TEN&&!!up,left=!!up&&c<HEAD_TEN,last=i%HEAD_TEN===HEAD_TEN-1;if(opens)upTo.current=n+1;
+@@ -17881,3 +17881,3 @@ function AppMain(){
+   const headSolve=(n,id,looked,shown)=>{const k=headKey(n,id),d=daily3Ref.current;
+-    if(!looked&&!pzSolvedRef.current[k]){const m={...pzSolvedRef.current,[k]:1};pzSolvedRef.current=m;setPzSolvedMap(m);PZSTORE.set(PZKEY,JSON.stringify({solved:m,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}
++    if(!pzSolvedRef.current[k]){const m={...pzSolvedRef.current,[k]:1};pzSolvedRef.current=m;setPzSolvedMap(m);PZSTORE.set(PZKEY,JSON.stringify({solved:m,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}
+     if(!(d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]))bumpDaily('puz',k,shown?2:1);};

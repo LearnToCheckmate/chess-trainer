@@ -1,9 +1,0 @@
-diff --git a/chess.jsx b/chess.jsx
-index 4342e542..fbcd4409 100644
---- a/chess.jsx
-+++ b/chess.jsx
-@@ -17881,3 +17881,3 @@ function AppMain(){
-   const headSolve=(n,id,looked,shown)=>{const k=headKey(n,id),d=daily3Ref.current;
--    if(!looked&&!pzSolvedRef.current[k]){const m={...pzSolvedRef.current,[k]:1};pzSolvedRef.current=m;setPzSolvedMap(m);PZSTORE.set(PZKEY,JSON.stringify({solved:m,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}
-+    if(!looked&&!pzSolvedRef.current[k]){const m={...pzSolvedRef.current,[k]:1};pzSolvedRef.current=m;setPzSolvedMap(m);if(n<0)PZSTORE.set(PZKEY,JSON.stringify({solved:m,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}));}
-     if(!(d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]))bumpDaily('puz',k,shown?2:1);};

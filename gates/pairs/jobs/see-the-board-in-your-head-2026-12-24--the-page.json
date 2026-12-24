@@ -50,9 +50,9 @@
    ]
   },
   {
-   "name": "a-step-is-shut-again-after-a-restart",
-   "patch": "breaks/613-a-step-is-shut-again-after-a-restart.diff",
-   "why": "what he found is not kept, so a step he opened is closed when the app starts again",
+   "name": "the-page-begins-at-two-every-time",
+   "patch": "breaks/613-the-page-begins-at-two-every-time.diff",
+   "why": "the page begins at two moves ahead each time it opens, whatever he has opened, on his own phone and on another",
    "mustFailIn": [
     "his phone"
    ]
