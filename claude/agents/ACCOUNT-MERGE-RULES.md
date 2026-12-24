@@ -54,6 +54,8 @@ nothing the new app did is undone. What he can see on the phone with the old app
 - After its first opening #556 gives a change no time (AC11), so where both phones changed the same setting, this one's stands.
 - What rule 9 merges part by part the old app still takes whole, so a mark or a day of the streak can be missing there. This phone has it, and the account has it back at its next opening.
 - An account deleted on this phone is written back by an old app that is still open and signed in, until its sign-in runs out.
+- A game reviewed here that the old app has only guessed: its next backup takes the review's counts out of the account, and this phone's next one puts them back (AC21).
+- On a shared phone with the old app the last player's settings and free looks still go into the next account. A phone that the old app cleared carries no note of what it left, so the same happens once more there at the first sign-in after it has the new app (AC20).
 
 Not tried: #556 with a change of its own on the way at the same moment. In the tool its first-opening wrap does not take hold; in a browser it does.
 
