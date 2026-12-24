@@ -124,6 +124,9 @@ only-reviews	code	chess.jsx	const LOOK_G='ct_lookg';	and the moves of his review
 only-look	code	chess.jsx	const LOOK_K='ct_look';	kept on the device
 only-look	code	chess.jsx	back:W.back.filter(x=>x!==id).concat(missed?[id]:[]),seen:{...W.seen,[id]:W.n}	each answer leaves which look it was, the round it was in, and whether he missed it
 only-look	code	chess.jsx	for(const id of W.back){const x=by.get(id);	the ones he missed are put into the next round first, so they come back
+only-days	code	chess.jsx	const DAYS_K='ct_days';	kept on the device, and in no list of what goes to the account
+only-days	code	chess.jsx	const DAYS_KEEP=36;	today and the 35 days before it: five weeks
+only-days	code	chess.jsx	if(kind==='lesson'){if(!x.l.includes(n))x.l.push(n);}	of a day: the lessons and the drills by their names, and the number of puzzles
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
 only-askwhy	code	chess.jsx	const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws Ask why for the account with the developer's mark and for no other
 only-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet

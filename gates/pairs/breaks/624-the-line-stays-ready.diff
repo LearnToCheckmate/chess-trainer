@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21024,7 +21024,7 @@
+   const weekModel=()=>{const now=Date.now(),had=weekHad(),W=weekOf(now,had),K=spotKept(),games=new Map(),D=daysNow();for(const g of weekAll())if(g&&g.date>=(W.was||W.mon)&&g.date<W.end)games.set(gkey(g),g.pgn);
+     return weekPage({now,had,any:weekAll().some(g=>!!g&&!!myRow(g)),ask:acctAsk?acctAsk.slice(acctAsk.indexOf(':')+1):'',rows:weekMine(W.was||W.mon,W.end),cut:weekCut(),days:D.from?D:{...D,from:dstr(new Date())},back:weekComes(),wait:!spotS,
+       R:{w:K.w,t:K.t,l:K.l,may:(r)=>clkMay(games.get(r.k)),spots:((spotS&&spotS.spots)||[]).map(s=>({id:s.id,name:s.name,keys:new Set(s.rows.map(r=>r.k))}))}});};
+-  const openWeek=()=>{const D=daysNow(),W=weekOf(Date.now(),weekHad());if(!D.from)D.from=dstr(new Date());if(W.whole)D.seen=weekKey(new Date(W.mon));daysKeep(D);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(false);setWeekOpen(true);};
++  const openWeek=()=>{const D=daysNow(),W=weekOf(Date.now(),weekHad());if(!D.from)D.from=dstr(new Date());daysKeep(D);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(false);setWeekOpen(true);};
+   const weekIs=()=>{const now=Date.now(),had=weekHad(),W=weekOf(now,had);return weekReady({now,had,days:daysNow(),some:W.whole&&weekAll().some(g=>!!g&&g.date>=W.mon&&g.date<W.end&&!!myRow(g))});};   // is the last whole week ready, and not opened yet
+   const weekWay=weekOpen&&!spotsOpen;
+   useEffect(()=>{if(harnessDev)window.__ctWeek=openWeek;});   // the page without its door, for the gates
