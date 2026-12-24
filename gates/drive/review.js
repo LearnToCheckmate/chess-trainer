@@ -79,9 +79,10 @@ const vis=(b,sel)=>b.page.locator(sel).last().isVisible().catch(()=>false);
 const onSummary=(b)=>vis(b,'[data-ct="rev-summary"]');
 // batch 18 RV42 (his Desk 232 B): at 568x320 sideways the moves strip and the graph share one slot (rev-side-slot), the graph by default, so the
 // moves screen there is told by the slot as well as by the strip.
-async function inMoves(b){return ((await vis(b,'[data-ct="strip-row"]'))||(await vis(b,'[data-ct="rev-side-slot"]')))&&!(await onSummary(b));}
+// batch 18 LY40 (his A on question 285, 'the moves are written once'): on an iPad held sideways and a computer the full list (rev-list) stands in the strip's place, so there the list is the sign
+async function inMoves(b){return ((await vis(b,'[data-ct="strip-row"]'))||(await vis(b,'[data-ct="rev-side-slot"]'))||(await vis(b,'[data-ct="rev-list-rows"]')))&&!(await onSummary(b));}
 // RV41 (#557, batch 18): with games stored, the PGN box is folded into the Add games row, so the list is the box OR that row
-async function onList(b){return ((await vis(b,'textarea'))||(await vis(b,'[data-ct="add-games-toggle"]')))&&!(await onSummary(b))&&!(await vis(b,'[data-ct="strip-row"]'));}
+async function onList(b){return ((await vis(b,'textarea'))||(await vis(b,'[data-ct="add-games-toggle"]')))&&!(await onSummary(b))&&!(await vis(b,'[data-ct="strip-row"]'))&&!(await vis(b,'[data-ct="rev-list-rows"]'));}
 // RV41: open the Add games row when it is folded (with games stored it starts folded), so the PGN box, the import row and the account chips are on screen
 async function openAdd(b){if(await vis(b,'textarea'))return false;const t=b.page.locator('[data-ct="add-games-toggle"]');if(await t.count()===0)return false;if((await t.first().getAttribute('aria-expanded'))==='true')return false;await t.first().click();await b.settle(400);return true;}
 // the Review list from anywhere (summary -> Back to games; move screen -> back arrow, then Back to games)
@@ -154,7 +155,7 @@ async function ensureReview(b,which){
   if(inRev&&b._ctReview===which){if(await inMoves(b)){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}await tapBack(b);await b.settle(400);}return;}
   await importPgn(b,which==='corner'?PGN_CORNER:PGN_OPERA);
 }
-async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"],[data-ct="rev-side-slot"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}
+async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"],[data-ct="rev-side-slot"],[data-ct="rev-list-rows"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}
 // #550 a21: the streamlined review's toolbar is Back, Analyze, Key move, Forward - First move and Last move live in the more sheet
 // (data-ct rev-sheet-nav). A visible titled button is tapped where there is one; otherwise the sheet is opened and its button tapped.
 // batch 18 RV61: First at the start and Last at the last move are switched off (disabled), and a click waits for a disabled button until it times out: the position asked for is the one on
@@ -184,9 +185,13 @@ const REOPEN_AFTER_SUMMARY=()=>{try{let want=localStorage.getItem('ct_revgrade')
 const slotShow=async(b,want)=>{const r=await b.page.evaluate((w)=>{const s=document.querySelector('[data-ct="rev-side-slot"]');if(!s||s.getAttribute('data-show')===w)return false;const k=s.querySelector('[data-ct="rev-side-slot-switch"]');if(!k)return false;k.click();return true;},want);if(r)await b.settle(300);return r;};
 async function goPly(b,n){
   const _flip=await slotShow(b,'moves');
-  const N=await b.page.evaluate(()=>document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]').length);
+  // LY40: with no strip on the page (an iPad held sideways, a computer) the moves are the rows of the list, all of them or only the key ones; the count is the review's own
+  const S=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-compact"]');return {strip:document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]').length,plies:c?(+c.getAttribute('data-plies')||0):0,list:!!document.querySelector('[data-ct="rev-list-rows"]')};});
+  const N=S.strip||(S.list?S.plies:0);
   if(n<=0){await navTap(b,'First move');}
   else if(n>=N){await navTap(b,'Last move');}
+  else if(!S.strip&&S.list){const all=await b.page.evaluate((i)=>!!document.querySelector('[data-ct="rev-list-row"][data-ply="'+i+'"]'),n);if(!all){await b.page.click('[data-ct="rev-list-all"]');await b.settle(500);}
+    await b.page.evaluate((i)=>document.querySelector('[data-ct="rev-list-row"][data-ply="'+i+'"]').click(),n);}
   else{await b.page.evaluate((i)=>{const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');s[i-1].click();},n);}
   await b.settle(700);if(_flip)await slotShow(b,'graph');if(_keepGrade)await gradeSheet(b,true);return N;
 }

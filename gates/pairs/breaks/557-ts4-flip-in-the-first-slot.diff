@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index f1c5e36..3c48d82 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9089,5 +9089,5 @@
-     const _goalLn=T?(<div data-ct="strat-goal" style={{color:(tu&&tu.done)?'#6fce97':'var(--ac2)',fontWeight:700,marginBottom:4}}>{((tu&&tu.done)?'\u2713 ':'\u{1F3AF} ')+T.goal}</div>):null;   /* the one line that says the goal, where the eyes line stands while he reads */
+@@ -9711,3 +9711,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
      const _tuBtns=play?(<><RowBtn ct="strat-hintbtn" label="Hint" dis={tu.done} hot={!!tu.msg&&tu.msg.k==='hint'} onClick={tuHint}><RowIcon name="hint"/></RowBtn><RowBtn ct="strat-show" label="Show me" dis={tu.done} onClick={tuShow}><RowIcon name="show"/></RowBtn></>)
 -      :(<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/></>);   /* TS12: Hint and Show me fill the two empty places while it is his turn */
 +      :null;   /* TS12: Hint and Show me fill the two empty places while it is his turn */
      const _tuB=(side)=>{const m=tu&&tu.msg;if(!m)return null;const P={side,z:6,topAt:_topAt,botAt:_botAt,cover:()=>{const e=stratRef.current;return land&&e?e.previousElementSibling:e;},onClose:()=>tuSay(null)};
-       if(m.k==='intro')return(<MvBubble key="tu-intro" ct="strat-turn" label="Your turn" closeLabel="Close" head={'Your turn: '+T.head} sqAt={_lesAt} {...P}>{sanTx(T.say,true)}</MvBubble>);
