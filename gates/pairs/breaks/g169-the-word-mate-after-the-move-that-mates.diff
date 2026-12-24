@@ -1,0 +1,31 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4037,5 +4037,5 @@
+   if(F&&F.after.mate&&F.after.mate.side===Ot&&F.after.line.sans.length){const n=F.after.mate.n,L1=F.after.line;const m0=uciToMove(post,L1.ucis[0]);
+     const pl0=!!(m0&&np&&np.move&&fxU(np.move)===L1.ucis[0]);const R0=m0?rtN(post,m0,rNum,true):'';
+-    if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+'.',engine:true};   /* the sentence ends with the move: it read 'Black mates at once: ...Qh4 mate.' */
++    if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+' mate.',engine:true};   /* the sentence ends with the move: it read 'Black mates at once: ...Qh4 mate.' */
+     const run=(n<=FX_MATE_SAY_MAX&&L1.mate&&L1.sans.length===2*n-1)?(rtRun(L1.sans,Ot,rNum,true)+' mate'):'';   /* q3: over five, no count and no run */
+     if(R0){const st1='It allows '+(n>FX_MATE_SAY_MAX?'a forced mate':('a forced mate in '+fxN(n)))+', starting '+R0+'.';   /* RV81 (the audit's B1-09): the run of a mate in five is 144 letters with its verdict and was dropped whole, so the worst blunders read 'A blunder.'; the short form stands in its place and the run waits behind the tap */
+@@ -4043,5 +4043,5 @@
+   // W1
+   if(rep&&!F){let cr=null;try{cr=rtConcrete(post,rep);}catch(e){}
+-    if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+'.'};
++    if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+' mate.'};
+     if(cr&&cr.k==='mate2'){let run='';try{const g3=makeMove(post,rep),rs=getLegal(g3);if(rs.length===1){const g4=makeMove(g3,rs[0]);const mm=getLegal(g4).find(m=>getStatus(makeMove(g4,m))==='checkmate');
+         if(mm)run=rtRun([toSAN(post,rep,applyMove(post.board,rep)),toSAN(g3,rs[0],applyMove(g3.board,rs[0])),toSAN(g4,mm,applyMove(g4.board,mm))],Ot,rNum,true)+' mate';}}catch(e){}
+@@ -4190,5 +4190,5 @@
+   for(const t of texts){
+     if(r.w==='W1'&&engR){
+-      if((m=/ at once: (\S+(?: with check)?)\.$/.exec(t))){const x=legalAt(post,m[1]);if(!x)return no('W1 quotes '+m[1]+', not a legal move');if(!mate1(makeMove(post,x)))return no('W1 says '+m[1]+' is mate and it is not');}
++      if((m=/ at once: (\S+(?: with check)?) mate\.$/.exec(t))){const x=legalAt(post,m[1]);if(!x)return no('W1 quotes '+m[1]+', not a legal move');if(!mate1(makeMove(post,x)))return no('W1 says '+m[1]+' is mate and it is not');}
+       else if((m=/^It allows mate in (\w+): (.+)\.$/.exec(t))){const e=replay(post,runOf(m[2]));if(!e)return no('W1 mate line does not replay');if(!mate1(e))return no('W1 mate line does not end in mate');
+         if(runOf(m[2]).length!==2*(MATE_WORDS[m[1]]||+m[1])-1)return no('W1 mate line is not mate in '+m[1]);}
+@@ -4202,5 +4202,5 @@
+     else if(r.w==='W7'){const q=/(?:: |, starting )(.+)\.$/.exec(t);if(!q)return no('W7 quotes no line');if(!replay(post,runOf(q[1])))return no('W7 line does not replay from the position after the move');}
+     else if(r.w==='W1'){if(!rep)return no('W1 with no reply');const g3=makeMove(post,rep);
+-      if((m=/ at once: (\S+(?: with check)?)\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
++      if((m=/ at once: (\S+(?: with check)?) mate\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
+       else if((m=/^It allows mate in two: (.+)\.$/.exec(t))){const ms=m[1].replace(/ mate$/,'').replace(/,/g,'').replace(/ with check/g,'+').split(' ').filter(x=>!/^\d+\.+$/.test(x)).map(x=>tok(x).replace(/\+$/,' with check'));
+         if(!isMv(post,rep,ms[0]))return no('W1 mate in two starts '+ms[0]+', not the reply');if(!forced2(g3))return no('W1 says '+ms[0]+' forces mate in two and it does not');

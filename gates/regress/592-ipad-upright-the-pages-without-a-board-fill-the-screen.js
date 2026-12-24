@@ -7,7 +7,7 @@
 //   lesson's. NEVER VISITS: the three pages only a signed-in player reaches (Friends, Play nearby, Tournaments), Alerts, Welcome, the scan's own page, the sheets of choice inside a trainer,
 //   a lesson's own pages (gate 591 has the boards), larger system text, the split view of two apps, iOS Safari's own fonts and its own way of drawing `zoom`.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; the review is recorded (gates/fixtures/opera-review-cache.json); no page here asks the engine for anything the lines read.
-// gates/regress/592-ipad-upright-the-pages-without-a-board-fill-the-screen.js - LY38. TC-LY38a..k. US-R407.
+// gates/regress/592-ipad-upright-the-pages-without-a-board-fill-the-screen.js - LY38. TC-LY38a..n. US-R407.
 //
 // WHY [batch 18, jobs/ipad-upright-pages-without-a-board-fill-the-screen-2026-12-23; Kunal's answer A on question 283, 4:16pm ET Wed 23 Dec 2026, 'yes, the pages without a board fill an upright
 // iPad', on the picture the Desk holds for that question: 'The same pages in the same order, 20 to 60 percent larger. Home: a gap between the two cards that touch today. Discover: the four
@@ -24,6 +24,11 @@
 //   i  New game: about 60 percent larger, and its top row spans the screen, at the size it has everywhere
 //   j  on a phone nothing of it is on the page: no mark, no sheet, nothing drawn larger
 //   k  Puzzles' journey: the map fills the width; and zero app errors on every page
+//   l  [the orchestrator's run of 24 Dec 2026: Endgames stood at a phone's size, 453 wide with words of 12.5, beside Openings and Gambits at 680] the three lists of lessons are one size, the largest,
+//      as they open, with every section shut; and once a section is opened the words of the list are as large as before
+//   m  [the same run: a list was fitted for 0.6 of a second and then held] a list that gets more to hold later than that is still fitted: Review's list, with a clock in the page that runs twenty times
+//      as fast in the place of a slow machine, and what it holds growing by half after 1.5 seconds; and once he has touched the list it keeps its size
+//   n  back from a list, Discover is drawn as it was before it
 // THE INSTRUMENT. The page is what is on top: the full-screen layer under the middle of the glass, or the app's own scroller when there is none. A word is a painted run of text with a letter or a
 // digit in it, on the page, scrolled out of view or not. "At its phone size" and "a twentieth larger" are measured on the page itself, inside one frame: the growth is taken off or raised, the
 // page is measured, the growth is put back - no second launch, no number written down here for either.
@@ -94,7 +99,7 @@ const SCREENS={
   revlist:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(900);},has:[/^Practice mistakes$/,/^Trouble spots$/,/^Add games$/],kind:'grown'},
   revadd:{open:async b=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapText(/^Add games$/,{wait:700}).catch(()=>{});},has:[/^Add games$/],kind:'grown'},
   summary:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});},has:[/^Start review/i,/^Brilliant$/,/^Blunder$/],kind:'grown'},
-  coach:{open:async b=>{await H.states['home'](b);await b.page.locator('button',{hasText:"today's plan"}).first().click();await b.settle(700);},has:[/^Read chess notation$/],kind:'grown',top:/^Your coach$/},
+  coach:{open:async b=>{await H.states['home'](b);await b.page.getByRole('button',{name:/today's plan/}).first().click();await b.settle(700);},has:[/^Read chess notation$/],kind:'grown',top:/^Your coach$/},   /* by its name: with a game kept on the phone (homekept, before this one in a whole run) Home has no room for the coach line, and the door that takes its place reads "Coach" and carries those words as its name (PL10) */
   menu:{open:async b=>{await M.states['menu-discover'](b);},has:[/^Menu$/,/^Account$/i],kind:'grown'},
   look:{open:async b=>{await M.states['menu-look'](b);},has:[/^Look and feel$/,/^Pieces?/i],kind:'grown'},
   signin:{open:async b=>{await H.states['home-wave'](b);},has:[/Google/],kind:'grown'},
@@ -103,10 +108,43 @@ const SCREENS={
   revmore:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await b.tapCt('rev-more',500);},has:[/^Flip board$/,/^Menu and settings$/],kind:'grown'},
   lessonmore:{open:async b=>{await D.states['demo-m4'](b);await D.tapBtn(b,/^More for this lesson$/,600);},has:[/^Menu and settings$/],kind:'grown'},
 };
+// l, m, n: the lists on the page, at 820x1180 (CT_G592_SCREENS=lists runs them alone)
+const CELL=()=>{const e=[...document.querySelectorAll('[data-pg]')].find(x=>x.getBoundingClientRect().width>0)||document.querySelector('[data-ct="lib-sec"]');const w=[];const root=document.getElementById('root');const f=(v)=>Math.round(v*10)/10;
+  const it=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=it.nextNode())){const t=(n.nodeValue||'').replace(/\s+/g,' ').trim(),p=n.parentElement;if(!/\p{L}{3}/u.test(t)||!p||p.closest('style,script,[data-ct="tabbar"]'))continue;const g=document.createRange();g.selectNodeContents(n);const q=g.getClientRects()[0];if(!q||q.width<2||q.height<2)continue;const c=getComputedStyle(p);if(c.visibility==='hidden')continue;w.push([t.slice(0,40),f(q.height)]);}
+  const secs=[...root.querySelectorAll('[aria-expanded]')].filter(x=>x.getBoundingClientRect().width>200);const col=secs.map(x=>x.getBoundingClientRect());
+  return {words:w,shut:secs.filter(x=>x.getAttribute('aria-expanded')==='false').length,secs:secs.length,l:col.length?f(Math.min(...col.map(q=>q.left))):null,r:col.length?f(Math.max(...col.map(q=>q.right))):null};};
+const MID=(m)=>{const a=m.words.map(x=>x[1]).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0;};
+// CT_G592_SLOW=6 runs them with the processor slowed six times (a try by hand, never the suite)
+const SLOW=+(process.env.CT_G592_SLOW||0),ms=(t)=>SLOW?t*4:t,slow=async b=>{if(SLOW>1){const c=await b.page.context().newCDPSession(b.page);await c.send('Emulation.setCPUThrottlingRate',{rate:SLOW});}};
+async function lists(){const T='w820h1180 lists: TC-LY38';let n=0;
+  {const b=await L.launch(L.geoOpts({geo:'w820h1180',name:'g592-lists',dev:false,store:{ct_pool:'3'}}));const got={},after={};let d0=null,err=null;const back=[];
+    try{await b.open();await H.states['discover'](b);await slow(b);await b.settle(ms(500));d0=await b.page.evaluate(READ);
+      for(const [k,re] of [['Openings',/^Openings$/],['Gambits & Traps',/^Gambits & Traps$/],['Endgames',/^Endgames$/]]){await b.tapText(re,{wait:ms(900)});await b.settle(ms(500));got[k]=await b.page.evaluate(CELL);if(KEEP){fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+'lists-'+k.split(' ')[0].toLowerCase()+'.png')});}
+        const s=b.page.locator('[aria-expanded="false"]:visible').first();if(await s.count()){await s.click();await b.settle(ms(500));}after[k]=await b.page.evaluate(CELL);
+        await P.tapBtn(b,/^Back/,ms(700));await b.settle(ms(400));back.push(await b.page.evaluate(READ));}}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    const K=Object.keys(got);if(L.say(!err&&K.length===3&&K.every(k=>got[k].secs>=2&&got[k].shut>=2&&got[k].words.length>=4),T+'l DENOMINATOR the three lists are up with their sections shut: '+K.map(k=>k+' '+got[k].shut).join(', ')+(err?' ('+err+')':''),got)){n++;
+      const w=K.map(k=>[k,Math.round((got[k].r-got[k].l)*10)/10,MID(got[k])]);
+      L.say(w.every(x=>x[1]>=600)&&Math.max(...w.map(x=>x[1]))-Math.min(...w.map(x=>x[1]))<=2&&Math.max(...w.map(x=>x[2]))-Math.min(...w.map(x=>x[2]))<=1.5,T+'l they are one size, the largest: '+w.map(x=>x[0]+' '+x[1]+' wide, its words '+x[2]+' tall').join('; '),w);
+      const h=K.map(k=>{const a=new Map(got[k].words),ch=after[k].words.filter(x=>a.has(x[0])&&Math.abs(a.get(x[0])-x[1])>0.3);return [k,after[k].words.length-got[k].words.length,ch.length];});
+      L.say(h.every(x=>x[1]>0&&x[2]===0),T+'l a section opened changes no word\'s size: '+h.map(x=>x[0]+' '+x[1]+' more words, '+x[2]+' of another size').join('; '),h);
+      const p0=d0.pics&&d0.pics.map(x=>x.w).join(),p=back.map(x=>x.pics&&x.pics.map(y=>y.w).join());L.say(!!p0&&p.length===3&&p.every(x=>x===p0),T+'n back from each list Discover\'s pictures are as wide as before ('+p0+'): '+p.join(' | '),{p0,p});}
+    L.say(!b.errs.length,T+'k no app error',b.errs.slice(0,3));await b.close();}
+  {const b=await L.launch(L.geoOpts({geo:'w820h1180',name:'g592-late',dev:false,store:{ct_pool:'3'}}));await b.page.addInitScript(()=>{const n=performance.now.bind(performance);performance.now=()=>n()*20;});let a=null,c=null,z=null,t=null,err=null;
+    /* pad(part): the list is made as tall, at its phone size, as that part of the room it has: over 1 and it scrolls */
+    const pad=(part)=>b.page.evaluate((part)=>{const e=[...document.querySelectorAll('[data-pg="flow"]')].find(x=>x.getBoundingClientRect().width>0);if(!e)return null;const q=e.getBoundingClientRect(),z0=parseFloat(getComputedStyle(e).zoom)||1,tb=[...document.querySelectorAll('[data-ct="tabbar"]')].map(x=>x.getBoundingClientRect()).find(r=>r.height>0&&r.width>innerWidth/2);
+      if(part){let d=document.getElementById('late');if(!d){d=document.createElement('div');d.id='late';d.style.flexShrink='0';e.appendChild(d);}for(const x of e.querySelectorAll('[data-pgfill]'))x.style.minHeight='0px';d.style.height='0px';const have=e.getBoundingClientRect().height/z0,room=(tb?tb.top:innerHeight)-8-(q.top+document.getElementById('root').scrollTop);d.style.height=Math.max(0,room*part-have)+'px';}
+      return {z:z0,w:Math.round(q.width)};},part);
+    try{await b.open();await b.home();await slow(b);await b.tile('Review');await b.settle(ms(1500));a=await pad(0.88);await b.settle(ms(700));c=await pad(0);await pad(1.6);await b.settle(ms(700));z=await pad(0);await b.page.mouse.click(14,640);await b.settle(300);await pad(0.88);await b.settle(ms(700));t=await pad(0);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    if(L.say(!err&&!!a&&!!c&&c.z>1.02&&c.z<1.3,T+'m DENOMINATOR Review\'s list, 1.5 seconds after it opened, is as tall as nine tenths of its room and is drawn '+(c?c.z:'?')+' times'+(err?' ('+err+')':''),{a,c})){
+      L.say(!!z&&z.z>=1.495&&z.w<=WIDE+1,T+'m it gets more to hold, and is drawn as large as a list that scrolls: '+(z?z.z+' times, '+z.w+' wide':'?'),z);
+      L.say(!!t&&!!z&&Math.abs(t.z-z.z)<0.002,T+'m he touches the page and it holds less again: its words stay as large ('+(t?t.z:'?')+' times)',t);}
+    L.say(!b.errs.length,T+'k no app error on the late list',b.errs.slice(0,3));await b.close();}
+  return n;}
 module.exports={READ,SCREENS,own};
 const show=(a,n)=>a.slice(0,n||6);
 if(require.main===module)L.run(async()=>{if(ONLY.length||GEOS.length<PADS.length+PHONES.length)L.note('CT_G592_*: '+GEOS.join(',')+' '+(ONLY.join(',')||'every page')+' - a part, never the suite');
-  for(const geo of GEOS){const names=Object.keys(SCREENS).filter(k=>ONLY.length?ONLY.includes(k):(!PART[geo]||PART[geo].includes(k))),phone=PHONES.includes(geo),real=/r$/.test(geo);let pages=0;
+  if(ONLY.includes('lists')||(!ONLY.length&&GEOS.includes('w820h1180')))await lists();
+  for(const geo of GEOS){const names=Object.keys(SCREENS).filter(k=>ONLY.length?ONLY.includes(k):(!PART[geo]||PART[geo].includes(k))),phone=PHONES.includes(geo),real=/r$/.test(geo);let pages=0;if(!names.length)continue;
     const groups=[];for(const n of names){const s=SCREENS[n],k=s.own?'own':s.dev?'dev':'new';const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
     for(const gr of groups){const s0=SCREENS[gr.n[0]];const b=await L.launch(L.geoOpts(Object.assign({geo:real?geo.slice(0,-1):geo,name:'g592-'+geo+'-'+gr.k,dev:!!s0.dev,store:Object.assign({ct_pool:'3'},s0.own?own():{})},INS[geo]?{realInsets:INS[geo]}:{})));
       let first=true;for(const n of gr.n){const S=SCREENS[n],T=geo+' '+n+': TC-LY38';let o=null,err=null;const e0=b.errs.length;try{if(first){await b.open();first=false;}else await b.open();b._ctReview=null;await S.open(b);await b.settle(600);o=await b.page.evaluate(READ);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);first=false;}

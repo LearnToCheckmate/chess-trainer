@@ -26,7 +26,7 @@ const res=E.loadSANs(E.parsePGN(G.pgn)),sans=res.plies.map(p=>p.san),AT=45;
 const PRE=['e1b1','h8h7','b5c6','a7c6','a6b7','g7b7','d4e6','d8c8'],POST=['e8c6','d4e6','g7e7','e6d4','e7e5','e2b2','h8h7','a6d3'];
 const key=(s)=>{let h=5381;const str=s.join(' ')+'|sf18c';for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return 'g'+h.toString(36)+'-'+s.length;};   // chess.jsx evalCacheKey, as gates 82 and 83 have it
 const store=(lines)=>{const pvU=Array.from({length:sans.length+1},()=>null);if(lines){pvU[AT-1]=PRE;pvU[AT]=POST;}
-  return {ct_ccuser:'kunal2023',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G.pgn,white:'Kunal2023',black:'WataGwaan76',wr:'win',tc:'blitz',date:1793640000000}]},ct_pool:'3',
+  return {ct_ccuser:'kunal2023',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G.pgn.replace(/\[Black "[^"]*"\]/,'[Black "Opponent"]'),white:'Kunal2023',black:'Opponent',wr:'win',tc:'blitz',date:1793640000000}]},ct_pool:'3',
     ct_evalcache:{[key(sans)]:{...G.cache,...(lines?{pvU}:{}),at:Date.now()}},ct_mybrilliancies:[],ct_bril_rule:'2',ct_missed_bril:'1'};};
 const occ=(g)=>g.board.flat().map(p=>p?'x':'.').join('');
 const states=(()=>{let g=res.positions[AT-1];const o=[occ(g)];for(const u of PRE.slice(0,5)){g=E.makeMove(g,E.uciToMove(g,u));o.push(occ(g));}return o;})();

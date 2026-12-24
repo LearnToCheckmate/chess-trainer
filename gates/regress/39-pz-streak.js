@@ -51,6 +51,11 @@ const isSE=(geo)=>geoOf(geo).w===320;   // the 320-wide short upright phone
 // CONTROL-RECORD: c33e447 2026-11-11 total=232 red=3 scope=trial:a0832813a26e how=#550 AUD-L18: the tree before the header kept the tick alone (t74, '1 / 890 · ✓ solved') - the three AUD-L18 lines red at kunal761, kunal730 and 390
 // CONTROL-RECORD: faa82a9 2026-11-13 total=232 red=6 scope=trial:480bcca1adc1 how=#550 job suite-never-asserts-after-a-success (whatIsLeft: TC-PZ-RANKUP's board-rect lines): the training card's pz-top pushed 40px further down from the moment the rank-up layer first shows, and kept there after Continue (a page-global latch) - the two TC-PZ-RANKUP board-rect lines red at kunal761, kunal730 and se (board top 222.5 -> 242.5 at kunal761; at se 116.5 -> 159 and 320 -> 280 wide), the layer-gone half and every other TC-PZ-RANKUP line green; the tip trial 342f7329901b reads 223/9 and the control 217/15, and the six added reds are exactly these (the tip's nine se reds are the a42 re-key's, not this control's)
 const Z=require('../drive/puzzles');
+// ── TWO BLOCKS AT A TIME, THE PER-FRAME ONES ALONE [batch 18 QA51, #557] ── this gate read 455 s when it last ran: some sixty browsers one after another, nearly all of it fixed
+// settles with the machine idle. Every launch goes on gates/drive/stage.js now, two wide, in the order they always ran in, through the same steps and settles - except the two
+// blocks that read the screen FRAME BY FRAME (TC-PZ-BURST, TC-PZ-NOJUMP), which run one after another when the stage is empty (`alone`): a busy machine paints fewer frames,
+// and a frame that is not painted cannot be read. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one block at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 const PZKEY='chesstrainer.progress.v1';
 
 const box=(b)=>b.page.evaluate(()=>{
@@ -76,7 +81,7 @@ const tapBtn=async(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[
 // ---- TC-PZ-STREAKROOM [batch 18 PZ16]: AT EVERY PHONE WIDTH THE STREAK IS THERE, OR THERE IS TRULY NO ROOM FOR IT. A streak of 4 in Novice, and the widest line it can be: 12 in a row in
 // Grandmaster (its road node opens with the tiers unlocked). It is read with the hint up and without it, and where it is absent the line's own type has to need more than the box has. CT_G39_ONLY=streakroom runs this block alone (for its pairs; a subset is never the whole gate).
 async function streakRoom(){
-  for(const geo of ['kunal761','390','430','w360','se'])for(const [tier,streak] of [['Novice',4],['Grandmaster',12]]){const G=geoOf(geo),at=G.w+'x'+G.h;
+  for(const geo of ['kunal761','390','430','w360','se'])for(const [tier,streak] of [['Novice',4],['Grandmaster',12]])ST.play('TC-PZ-STREAKROOM '+geo+' '+tier,async()=>{const G=geoOf(geo),at=G.w+'x'+G.h;
     const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-room-'+geo+'-'+tier,store:{[PZKEY]:{solved:{},streak,best:streak+2,xp:40,online:0,onlineIds:{}},'chesstrainer.unlock.v1':'1'}});await b.open();
     await b.tile('Puzzles');await b.settle(600);let way='';await Z.tapBtn(b,new RegExp(tier+'\\s*\\d+/\\d+$') /* the rank's name and its count are two lines of its button */,900).catch(e=>{way=String(e.message||e).slice(0,90);});const said=[];
     for(const hint of [false,true]){if(hint){await tapBtn(b,/^\u{1F4A1} Hint$/u);await b.settle(700);}said.push({hint:hint?!!(await hintSays(b)):null,box:await countBox(b),room:await roomFor(b,streak)});}
@@ -85,11 +90,12 @@ async function streakRoom(){
     L.say(said.every(x=>!!x.room&&!x.room.cut&&new RegExp(tier).test(x.room.line))&&said[1].hint===true&&(shown||(noRoom&&said.every(x=>x.box&&x.box.streak===null))),
       at+': TC-PZ-STREAKROOM '+tier+' with '+streak+' in a row, the hint down and up: "'+(R?R.line:'no line')+'" - '+(shown?'the streak is there':noRoom?'no room for it: the tier and the streak need '+R.need+' and the box has '+R.room:'the streak is missing, and '+(R?R.need+' would fit in '+R.room:'the line was not read')),said);
     if(isPhone(geo)&&tier==='Novice')L.say(shown,at+': TC-PZ-STREAKROOM on his phone the streak is there',said.map(x=>x.box&&x.box.t));
-    await b.close();}
+    await b.close();});
 }
 L.run(async()=>{
-  if(process.env.CT_G39_ONLY==='streakroom'){await streakRoom();return;}
-  for(const [geo,wantH] of [['kunal730',30],['se',30],['390',74]]){
+  await L.serve();const alone=[];   // two first launches at once would each start the bundle's server; `alone`: the blocks that read every frame, driven after the others
+  if(process.env.CT_G39_ONLY==='streakroom'){await streakRoom();await ST.all();return;}
+  for(const [geo,wantH] of [['kunal730',30],['se',30],['390',74]]){ST.play('no streak yet '+geo,async()=>{
     // ---- no streak yet: the fresh-store case, which is what a new user sees
     const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-'+geo,store:{}});await b.open();
     await Z.states['train'](b);await b.settle(400);
@@ -125,8 +131,10 @@ L.run(async()=>{
     const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
     L.say(bad.length===0,geo+': no app error beyond the allowed engine trap',bad.slice(0,2));
     await b.close();
+    });
 
     // ---- a real streak: the branch his one-word answer actually names
+    ST.play('a live streak '+geo,async()=>{
     const b2=await L.launch({geo:L.geoKey(geo),name:'pzstreak-live-'+geo,store:{}});await b2.open();
     await b2.page.evaluate((k)=>localStorage.setItem(k,JSON.stringify({solved:{},streak:4,best:6,xp:40,online:0,onlineIds:{}})),PZKEY);
     await b2.open();
@@ -143,13 +151,14 @@ L.run(async()=>{
     for(const [w,x] of [['before any hint',bare],['with the hint up',live]])L.say((w[0]==='b'||!!hs2)&&!!x&&x.n===1&&x.streak===4,geo+': with a live streak '+w+' the count box says the streak the store carries (4), never best (6) ("'+(x&&x.t)+'")',{hint:!!hs2,x});
     L.say(!!pre.board&&!!post.board&&Math.abs(pre.board.w-post.board.w)<0.6&&Math.abs(pre.board.top-post.board.top)<0.6,geo+': the board does not move on the streak branch either');
     await b2.close();
+    });
   }
   await streakRoom();
   // ---- THE OTHER STREAK BRANCHES, at one column [#545, item (50)]: chess.jsx shows a streak only at pzStreak>=2, so a
   // streak of 1 must fall back to the rating, and a two-digit streak must print whole. One geometry, because this is the
   // value under test, not the layout, which the loop above already pins at three. PZ13: an upright tablet, where the count
   // box's second line has the room for the streak and the rating (a phone's gives them up), and the streak of 4 with it.
-  for(const [streak,best,want] of [[4,6,4],[1,9,null],[11,3,11]]){
+  for(const [streak,best,want] of [[4,6,4],[1,9,null],[11,3,11]])ST.play('a streak of '+streak,async()=>{
     const b3=await L.launch({geo:'w820h1180',name:'pzstreak-v'+streak,store:{}});await b3.open();
     await b3.page.evaluate(([k,st,be])=>localStorage.setItem(k,JSON.stringify({solved:{},streak:st,best:be,xp:40,online:0,onlineIds:{}})),[PZKEY,streak,best]);
     await b3.open();
@@ -160,7 +169,7 @@ L.run(async()=>{
     if(want)L.say(!!v&&v.streak===want,'820x1180: a streak of '+streak+' (best '+best+') prints '+want+' whole with the hint up, and not best ("'+t+'")',v);
     else L.say(!!v&&v.streak===null&&v.rating>=400,'820x1180: a streak of 1 is below the display floor (pzStreak>=2), so the count box shows the rating and no streak, not 1 and not best ('+best+') ("'+t+'")',v);
     await b3.close();
-  }
+  });
   // ---- R: A REVEALED ANSWER FINISHES THE PUZZLE BUT DOES NOT RANK IT [#547, item (66), TC-PZ-03;
   // jobs/show-the-answer-credits-a-full-puzzle-solve-2026-09-30; Kunal chose "show-no-rank"]. Puzzle 1, Back-rank mate in 2
   // (Re8+ Rf8 Rxf8#), on a fresh store at 375x730 and at 375x761 with insets. Unaided: the solved map gains the puzzle. With
@@ -171,7 +180,7 @@ L.run(async()=>{
   /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H]: the closing line is the white bubble's words, read whole (its bold first sentence and the text after it) */
   const closing=async(b)=>{const w=await Z.said(b);return w&&/^(\u{1F389}|\u{1F441})/u.test(w.t)&&w.t.length>12?w.t:null;};   /* #553 B2: read WHOLE - the 120-character cap made R4b vacuous once a10's 108-character prefix took most of it (checker, 15 Nov); gate 218 holds the full line against the store */
   for(const geo of ['kunal730','kunal761']){
-    for(const shown of [false,true]){
+    for(const shown of [false,true])ST.play('R '+geo+(shown?' shown':' unaided'),async()=>{
       const tag=geo+(shown?' shown':' unaided');
       const b=await L.launch({geo:L.geoKey(geo),name:'pzreveal-'+geo+(shown?'-shown':'-plain'),store:{}});await b.open();
       await Z.states['train'](b);await b.settle(500);
@@ -199,9 +208,10 @@ L.run(async()=>{
       }
       L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,tag+': R5 no app error beyond the allowed engine trap',b.errs.slice(0,2));
       await b.close();
-    }
+    });
     // R6 [#547 antagonist A on item (66)]: SHOW, THEN RESET, THEN PLAY IT. Reset reloads the same puzzle, and it used to clear the
     // reveal with it, so a revealed answer replayed from the start earned a full solve. The reveal belongs to the PUZZLE.
+    ST.play('R6 '+geo,async()=>
     {
       const tag=geo+' shown-then-reset';
       const b=await L.launch({geo:L.geoKey(geo),name:'pzreveal-reset-'+geo,store:{}});await b.open();
@@ -216,6 +226,7 @@ L.run(async()=>{
       L.say(p1.solved===0&&!!line&&/You saw the answer/.test(line),tag+': R6 a reveal survives Reset of the same puzzle - no solved count, and the closing line says the answer was shown',{p1,line});
       await b.close();
     }
+    );
   }
   // ════════ TC-R86 (US-R82), #547 item (123): A WRONG MOVE DOES NOT DELETE THE HINT, AND THE SECOND ONE POINTS AT SHOW ════════
   // jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28. Pre-fix the hint and the ✗ line shared one slot: after 💡 Hint then a
@@ -226,7 +237,7 @@ L.run(async()=>{
   // the hint only in puzMsg, so at 730x375 and 844x390 the first wrong move replaced it (measured: the verdict box read the hint, then
   // '✗ Re7 isn't it...', and no pz-hint-head existed). The hint now takes the rail's counter row. Same drive, same assertions, plus the
   // board's rect read before the hint and after the second wrong move at every geometry.
-  for(const g0 of ['kunal730','se',{w:730,h:375,safe:''},{w:844,h:390,safe:''}]){
+  for(const cell of ['kunal730','se',{w:730,h:375,safe:''},{w:844,h:390,safe:''}])ST.play('TC-R86 '+(cell.w?cell.w+'x'+cell.h:cell),async()=>{for(const g0 of [cell]){   // one round: the lines below are as they were, `continue` and all
     const geo=typeof g0==='object'?(g0.w+'x'+g0.h):g0;
     const b=await L.launch({geo:L.geoKey(g0),name:'pz-hint-keep-'+geo});await b.open();
     /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H; PZ13, his pick A on question 258]: the ✗ line is in the white bubble over the card, and so is the hint - alone when it
@@ -248,14 +259,14 @@ L.run(async()=>{
     L.say(!!m0&&!!m0.board&&!!m2&&!!m2.board&&Math.abs(m0.board.top-m2.board.top)<0.6&&Math.abs(m0.board.left-m2.board.left)<0.6&&Math.abs(m0.board.w-m2.board.w)<0.6,geo+': TC-R86b the board has the same rect (top, left, width) before the hint and after the second wrong move',{before:m0&&m0.board,after:m2&&m2.board});
     L.say(b.errs.length===0,geo+': TC-R86 no console errors',{errs:b.errs.slice(0,2)});
     await b.close();
-  }
+  }});
   // TC-PZ-BURST [#548, item (21); jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24, acceptance A]: THE SOLVE
   // BURST NEVER PAINTS OVER THE TOP BOX. Puzzle 1 (Re8+ Rf8 Rxf8#) is solved, and every animation frame for 1.4s the confetti
   // pieces of the burst layer (found by structure: the fixed, zIndex 9500, pointer-events none layer) are read against [data-ct=pz-top] and against the board. Arrival first (#385): the burst was
   // sampled, non-empty, in its own L.say, so an absent burst cannot pass the overlap check over nothing (R18's empty-denominator
   // rule). Then: no piece intersects the top box, and every piece lies inside the board's rect (the layer is clipped to it).
   // Control: main's c7f6a1228e43, whose burst is viewport-wide from 16% of the height, reddens the overlap line here.
-  for(const geo of ['se','w375h667','430']){
+  for(const geo of ['se','w375h667','430'])alone.push(async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'pz-burst-'+geo});await b.open();let ok=true;
     try{await Z.states['train-step1'](b);}catch(e){ok=false;}
     await b.page.evaluate(()=>{window.__bs=[];window.__bstop=false;const R=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];};
@@ -288,13 +299,13 @@ L.run(async()=>{
     }
     L.say(b.errs.length===0,geo+': TC-PZ-BURST no console errors',{errs:b.errs.slice(0,2)});
     await b.close();
-  }
+  });
   // TC-PZ-TIER [#548, item (133); jobs/pz-rank-up-announces-a-rank-the-screen-already-showed-2026-09-28, Kunal's choice
   // questions/B8B-RANK-UP (wording, candidate (a))]: BEFORE THE RANK UP THE ROADMAP NAMES THE TIER, NOT THE PLAYER. Fresh store: the
   // card's heading - found by its position as the card's first bold line, not by the hook #548 adds (#432) - reads 'Novice puzzles ·
   // 0 of 10'. After Novice is earned (roadmap-rank1) it names the next tier the same way. main's heading is the bare 'Novice', which
   // is what made 'you reached Novice' at the 10th solve announce a rank the screen had shown from the first puzzle.
-  for(const [st,want] of [['roadmap',/^Novice puzzles · 0 of 10$/],['roadmap-rank1',/^\S+ puzzles · \d+ of \d+$/]]){
+  for(const [st,want] of [['roadmap',/^Novice puzzles · 0 of 10$/],['roadmap-rank1',/^\S+ puzzles · \d+ of \d+$/]])ST.play('TC-PZ-TIER '+st,async()=>{
     const b=await L.launch({geo:'kunal730',name:'pz-tier-'+st});await b.open();let ok=true;
     try{await Z.states[st](b);await b.settle(400);}catch(e){ok=false;}
     const h=await b.page.evaluate(()=>{const btn=[...document.querySelectorAll('button')].find(x=>/^(Start training|Solve the next puzzle)$/.test((x.innerText||'').trim()));if(!btn)return null;
@@ -302,7 +313,7 @@ L.run(async()=>{
     L.say(ok&&!!h,'TC-PZ-TIER '+st+' PRECONDITION the roadmap card is on screen and its heading was read',{h});
     L.say(!!h&&want.test(h)&&!/^(Novice|Apprentice)$/.test(h),'TC-PZ-TIER '+st+': the roadmap heading names the TIER and the progress into it ("'+h+'"), not a bare rank name',{h});
     await b.close();
-  }
+  });
   // TC-PZ-CHIP [#549, item (16); the same job's remainder after the orchestrator's PARTLY on #548, amber
   // flags/amber-549-pz-chip-tier-progress]: THE PUZZLE SCREEN'S HEADER CHIP NAMES THE TIER AND THE PROGRESS INTO IT, NOT THE
   // PLAYER. #548 fixed the roadmap heading and put the chip back to '<icon> Novice · ✓ <total>' (9e4ff22, ' puzzles' clipped it),
@@ -323,7 +334,7 @@ L.run(async()=>{
   const chipStates=[['train',/^🌱 Novice 0\/10$/],['train-solved',/^🌱 Novice 1\/10$/],['rankup-continue',/^🌱 Novice 10\/10$/],
     ['rank1-train',/^\S+ Apprentice 0\/10$/]];
   for(const geo of ['kunal761','kunal730','390','se']){
-    for(const [st,want] of chipStates){
+    for(const [st,want] of chipStates)ST.play('TC-PZ-CHIP '+geo+' '+st,async()=>{
       const b=await L.launch({geo:L.geoKey(geo),name:'pz-chip-'+geo+'-'+st});await b.open();let ok=true;
       try{if(st==='rank1-train'){await Z.states['roadmap-rank1'](b);await Z.tapBtn(b,/^(Start training|Solve the next puzzle)$/,900);}else await Z.states[st](b);await b.settle(500);}catch(e){ok=false;}
       const c=await b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');
@@ -353,7 +364,7 @@ L.run(async()=>{
       /* RE-KEYED [#555 B2 seat 4, part (c)]: the old counter left the top row with the count; the rating that follows the tier is what carries the tick after a solve */
       if(st==='train-solved'&&!isSE(geo))L.say(!!c&&c.rating==='✓'&&c.sw<=c.cw+0.5,'TC-PZ-CHIP '+geo+' train-solved: AUD-L18 after a solve the rating after the tier carries the tick alone - the word the green verdict already says is gone - and the tier line is not cut ("'+(c&&c.rating)+'", scrollWidth '+(c&&c.sw)+' <= clientWidth '+(c&&c.cw)+')',c);
       await b.close();
-    }
+    });
   }
   // TC-PZ-LBL [#548, item (134); jobs/a-file-label-under-a-highlight-falls-to-1-58-to-1-contrast-2026-10-04, Kunal's default
   // questions/B8-SMALL-DEFAULTS (3)]: THE BOARD'S LETTERS KEEP THEIR OWN CONTRAST ON HIGHLIGHTED SQUARES. Puzzle 1's Show
@@ -366,7 +377,7 @@ L.run(async()=>{
   // reads 4.24:1; at 320x568 the same scan reads 10.59 on main (the letter's box there also takes in piece ink), so 320x568 is
   // not a discriminating arm and is kept only as a second reading.
   for(const geo of ['kunal730','se']){
-    for(const st of ['train-show']){   // train-hint highlights no labelled square on puzzle 1 (measured: 0 of 16 at both geometries), so only Show is a real input
+    for(const st of ['train-show'])ST.play('TC-PZ-LBL '+geo,async()=>{   // train-hint highlights no labelled square on puzzle 1 (measured: 0 of 16 at both geometries), so only Show is a real input
       const b=await L.launch({geo:L.geoKey(geo),name:'pz-lbl-'+geo+'-'+st});await b.open();let ok=true;
       try{await Z.states[st](b);await b.settle(500);}catch(e){ok=false;}
       const labs=ok?await b.page.evaluate(()=>{const gr=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!gr)return [];
@@ -392,12 +403,12 @@ L.run(async()=>{
       L.say(out.length>0&&low.length===0,tag+': TC-PZ-LBL no board label is painted under 3.0:1 against what is behind it - a highlight cannot take a letter down to the 1.58:1 the job measured (lowest '+Math.min(...out.map(o=>o.cr))+')',{low,onHighlight:out.filter(o=>o.hl)});
       L.say(b.errs.length===0,tag+': TC-PZ-LBL no console errors',{errs:b.errs.slice(0,2)});
       await b.close();
-    }
+    });
   }
   // TC-PZ-LAND [#548, item (161); jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03]: IN LANDSCAPE THE PUZZLE
   // PREV/NEXT PAIR HAS THE SAME ACCESSIBLE NAMES AS IN PORTRAIT. Found by their visible text ('‹ Prev', 'Next ›'), then their
   // aria-label read; on main the landscape pair carried none, so the puzzles driver's tapAria states failed there.
-  for(const g of [{w:730,h:375,safe:''},{w:844,h:390,safe:''}]){
+  for(const g of [{w:730,h:375,safe:''},{w:844,h:390,safe:''}])ST.play('TC-PZ-LAND '+g.w+'x'+g.h,async()=>{
     const b=await L.launch({geo:L.geoKey(g),name:'pz-land-'+g.w});await b.open();let ok=true;
     try{await Z.states['train'](b);await b.settle(400);}catch(e){ok=false;}
     /* RE-KEYED [#554 B4b; item 59, his q1 pick A (30 Nov): a phone held sideways takes the upright row's icons, so the pair no longer paints
@@ -430,7 +441,7 @@ L.run(async()=>{
     L.say(!!(rc.prev&&rc.prev.self&&rc.prev.inView&&rc.next&&rc.next.self&&rc.next.inView),g.w+'x'+g.h+': TC-PZ-LAND2 ‹ Prev and Next › are on screen AT REST, each hit-testing to itself at its centre (it took a tap on the chip before #550 a8)',{prev:rc.prev,next:rc.next});
     // CONTROL-RECORD: 9fb0aa5 2026-11-06 total=137 red=2 scope=full how=pre-fix bundle 9dca31cd3621 (rail-more wrapper without order:99, chip at the top of the puzzle rail); red: TC-PZ-LAND2 chip-position assertion at 730x375 and 844x390. Good trial b48b6d6b2582 reads 137 PASS 0 FAIL.
     await b.close();
-  }
+  });
   // TC-PZ-RANKUP [#549, item (37); jobs/suite-never-asserts-after-a-success-2026-09-27 theFix (2) and (4)]: AFTER THE 10TH NOVICE
   // SOLVE (state 'rankup': PZ[9] with nine solves seeded) THE RANK-UP LAYER MAY COVER THE SCREEN, BUT IT MUST NOT MOVE THE BOARD, AND
   // ONCE IT IS DISMISSED NOTHING CELEBRATING MAY BE LEFT OVER THE VERDICT THAT SAYS WHAT I DID. The layer is found by WHAT IT SAYS
@@ -445,7 +456,7 @@ L.run(async()=>{
     const rs=[];const w=document.createTreeWalker(bub,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/\S/.test(n.data))continue;const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>2&&r.height>2&&!rs.some(q=>Math.abs(q.top-r.top)<8))rs.push(r);}
     const hits=rs.slice(0,2).map(r=>{const x=r.left+Math.min(8,r.width/2),y=r.top+r.height/2;const h=document.elementFromPoint(x,y);return {x:Math.round(x),y:Math.round(y),self:!!h&&bub.contains(h),got:h?(h.getAttribute('data-ct')||h.tagName):null};});
     return {found:true,news:/⬆ Rank up/.test(bub.textContent||''),hits};});
-  for(const geo of ['kunal761','kunal730','se']){
+  for(const geo of ['kunal761','kunal730','se'])ST.play('TC-PZ-RANKUP '+geo,async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'pz-rankup-'+geo,store:{}});await b.open();let ok=true,m0=null,m1=null,lay=null,m2=null,vh=null,gone=null;
     try{await Z.seedSolved(b,Z.FIRST9);await Z.startTraining(b);await b.settle(500);m0=await b.metrics();
       await Z.tenth(b);   /* RE-KEYED batch 18 PZ24: the first puzzle left is the ladder, one move; it was PZ[9], g9 */
@@ -462,12 +473,12 @@ L.run(async()=>{
     const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
     L.say(bad.length===0,geo+': TC-PZ-RANKUP no app error beyond the allowed engine trap',bad.slice(0,2));
     await b.close();
-  }
+  });
   // TC-PZ-SOLVED39 [#550 item (23); jobs/suite-never-asserts-after-a-success-2026-09-27 theFix (2), the half batch 9's checker found left to
   // gate 57]: THE ORDINARY SOLVE IN THIS GATE TOO. After the first training puzzle is solved (state 'train-solved'), the board keeps the
   // unsolved card's rect and the verdict is on top at its first lines - the same two readings as TC-PZ-RANKUP, on the common success.
   const pzSolvedHit=pzVerdictHit;   /* the same reading of the bubble's first lines */
-  for(const geo of ['kunal761','se']){
+  for(const geo of ['kunal761','se'])ST.play('TC-PZ-SOLVED39 '+geo,async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'pz-solved39-'+geo,store:{}});await b.open();let ok=true,m0=null,m1=null,vh=null;
     try{await Z.states['train-step1'](b);await b.settle(400);m0=await b.metrics();await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1600);m1=await b.metrics();vh=await pzSolvedHit(b);}
     catch(e){ok=false;L.note(geo+': TC-PZ-SOLVED39 drive threw: '+String(e.message).slice(0,120));}
@@ -476,7 +487,7 @@ L.run(async()=>{
     L.say(same(m0,m1),geo+': TC-PZ-SOLVED39 the board after the solve keeps the rect it had before it (top, left, width)',{before:m0&&m0.board,after:m1&&m1.board});
     L.say(!!vh&&vh.found&&vh.hits.length>0&&vh.hits.every(h=>h.self),geo+': TC-PZ-SOLVED39 the verdict is on top at its first lines - nothing celebrating is left over it',vh);
     await b.close();
-  }
+  });
   // TC-PZ-NOJUMP [#554 seat B4; RE-KEYED to the lead's ruling on gate 222: f2's count-row move is reverted (Kunal's card 133 pick A lands
   // #554 without the top-row move, batch 16's first job), and the before-paint stack measure stays]:
   // FROM THE FIRST ANIMATION FRAME AFTER THE PUZZLE OPENS, AND ON EVERY FRAME FOR ONE SECOND, THE BOARD'S WIDTH NEVER CHANGES - at kunal761
@@ -486,7 +497,7 @@ L.run(async()=>{
   // of the player a frame later - 427 -> 395 at 427x757, measured on f4cfdbf8. The board is the widest 8-column grid; its width is read in a requestAnimationFrame loop started the moment Start training is
   // tapped. And THE SCREEN SETTLES: the board's and the two puzzle stacks' mutations are counted per frame, and none may fall in the last
   // half second - a count that keeps climbing means the rule and the measurement feed each other. The count form and width are printed.
-  for(const [gk,vs] of [['kunal761',null],['se',{width:427,height:757}]]){
+  for(const [gk,vs] of [['kunal761',null],['se',{width:427,height:757}]])alone.push(async()=>{
     const b=await L.launch(L.geoOpts({geo:gk,name:'pz-nojump-'+gk}));await b.open();if(vs){await b.page.setViewportSize(vs);await b.settle(600);}
     let ok=true,r=null;
     try{await b.home();await b.tile('Puzzles');await b.settle(500);
@@ -527,6 +538,9 @@ L.run(async()=>{
      else L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&Math.abs(wEnd-r.wFirst)<=NJ_RES+0.005&&r.rows.length===1&&r.rows[0]===true,'TC-PZ-NOJUMP '+gk+' 427x757 the count row under the buttons on every frame (batch 18 LY24) and the board ends the second at the width it had on the first ('+(r?r.wFirst+' -> '+r.wLast:'-')+'; row '+(r?r.rows.join('/'):'-')+')',r);}
     L.say(!!r&&r.late===0,'TC-PZ-NOJUMP '+gk+' the screen settles: no board or stack mutation in the last half of that second ('+(r&&r.late)+' late of '+(r&&r.mut)+')',r);
     L.say(b.errs.length===0,'TC-PZ-NOJUMP '+gk+' zero app errors',b.errs.slice(0,2));await b.close();}
+  );
+  await ST.all();
+  for(const block of alone)await block();   // TC-PZ-BURST and TC-PZ-NOJUMP: one browser on the machine, as before
 },'PZ-STREAK');
 // SELECTOR-OPENED: pz-celebrate reading=presence round 4: the layer is found by structure and this hook must be its name
 // CONTROL-RECORD: e34f295 2026-11-13 total=229 red=20 scope=trial:fd8ef12dfdf0 how=#550 #432 sweep (lead): c39, pz-streak renamed AND the fill shown with any message (so it stays beside the wrong-move verdict) - the old gate passed 'the streak fill steps back out of the box for it' at kunal730 and 390 (211/16); the re-keyed line, which also counts the fill by its words and width, red at both (209/20), with the new PRECONDITION red where the hook is gone. NOT SHOWN ABLE TO FAIL BY THIS CONTROL: the no-hint line and the se a42 line, which use the same count but whose states this control leaves without a fill; on t183 d3fde42f0182 229/0

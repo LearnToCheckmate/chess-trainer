@@ -40,6 +40,12 @@
 // CONTROL-RECORD: 53918a4b 2026-12-14 total=45 red=9 scope=env:CT_G990RB_ONLY=^kunal761 how=batch 17 B4 QA7: the pairs break review-never-grows-back applied to the head's chess.jsx (trial 961ea69d3195), run with the container at load ~22 (a second lane busy) - TC-R555rb6 red at all six kunal761 cells (358 at x1, 334 at x1.5, 294-310 at x2, against 375), plus 3 rb2/rb3 line-view lines left small by the same transient; its PRECONDITION green at all six
 // CONTROL-RECORD: 53918a4b 2026-12-14 total=45 red=10 scope=env:CT_G990RB_ONLY=^kunal761 how=batch 17 B4 QA7: the pairs break held-on-the-first-shrink applied to the head's chess.jsx (trial e465cf270e73), same load - TC-R555rb6 red at all six kunal761 cells (the board held at the first shrink), plus 4 rb2/rb3 line-view lines; the head (7c3e24c7a4bd) 45/0 in the same window
 const L=require('../lib');const R=require('../drive/review');const TS=require('../drive/textscale');
+// ── TWO CELLS AT A TIME, THE PER-FRAME ONES ALONE [batch 18 QA51, #557] ── this gate read 396 s when it last ran: eighteen browsers one after another, the Opera Game analysed again
+// in each, the machine idle through most of the rest. The twelve installed cells go on gates/drive/stage.js now, two wide, in the order they always ran in; the six kunal761 cells,
+// whose TC-R555rb6 watches the board frame by frame while a block is put in and taken out again, run one after another when the stage is empty (`alone`). The game is analysed once
+// and shared (drive/review.js shareAnalysis: the three cards are the live search's, nothing here is about the analysis). A cell at larger text waits for its own x1 cell before the
+// two are compared. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one cell at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});R.shareAnalysis();
 const ONLY=process.env.CT_G990RB_ONLY?new RegExp(process.env.CT_G990RB_ONLY):null;
 const read=(b)=>b.page.evaluate(()=>{
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
@@ -75,9 +81,11 @@ async function launch(c){
   return b;
 }
 L.run(async()=>{
+  await L.serve();const alone=[],atOne={};   // two first launches at once would each start the bundle's server; atOne: the x1 cell of each phone and size, once it has ended
   const base={};
   for(const g of ['inst','hsa','kunal761'])for(const S of [1,1.5,2])for(const size of ['full','half']){
     const c={g,S,size};const tag=g+' text x'+S+' '+size;if(ONLY&&!ONLY.test(tag))continue;
+    const cell=async()=>{
     const b=await launch(c);let err='',m=null,l=null;
     try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,18);await b.settle(800);
       for(let i=0;i<30;i++){await b.page.waitForTimeout(300);m=await read(b);if(m&&m.state==='ready')break;}
@@ -91,6 +99,7 @@ L.run(async()=>{
       await b.page.locator('[data-ct="rev-line-card"][data-rank="1"]').click();await b.settle(700);
       for(let k=0;k<2;k++){await b.page.click('[data-ct="rev-line-next"]');await b.settle(450);}
       await b.settle(600);l=await read(b);}catch(e){err=String(e.message||e).slice(0,140);}
+    if(S>1)await atOne[g+'|'+size];
     const st=await TS.stats(b);const bk=g+'|'+size;if(S===1)base[bk]=st.textHeight;
     L.say(!!m&&m.cards===3&&!!l&&l.state==='open'&&l.cards===1&&st.scaled>=10,'TC-R555rb1 DENOMINATOR '+tag+': the board is on screen ('+(m&&m.w)+'), three cards, card 1 opened ('+(l&&l.state)+'), the scaler reached '+st.scaled+(err?' - '+err:''),{m,l});
     if(S>1){if(base[bk])L.say(st.textHeight>=base[bk]*(1+(S-1)*0.3),'TC-R555rb1 PRECONDITION '+tag+': the larger text moved the quantity - text height '+base[bk]+' -> '+st.textHeight);
@@ -100,5 +109,8 @@ L.run(async()=>{
       if(S===1)L.say(r.w>=374.5,'TC-R555rb3 '+tag+' '+v+': at text x1 the board is the full width ('+r.w+' of '+r.vw+')');
       if(g==='inst'&&S>1){const fl=S===1.5?374.5:350;L.say(r.w>=fl,'TC-R555rb5 '+tag+' '+v+': on his phone installed the board is at least '+fl+' wide at this text size, the one-board-height tree\'s figure ('+r.w+' at '+r.top+'; the #554 tree read 345 at x1.5 and 313 at x2, his 313)');}}
     L.say(b.errs.length===0,'TC-R555rb4 '+tag+': zero app errors',b.errs.slice(0,3));
-    await b.close();}
+    await b.close();};
+    if(g==='kunal761')alone.push(cell);else{const p=ST.play(tag,cell);if(S===1)atOne[g+'|'+size]=p;}}
+  await ST.all();
+  for(const cell of alone)await cell();   // the kunal761 cells, x1 first: one browser on the machine, as before
 },'352-review-board-takes-the-room-at-larger-text');

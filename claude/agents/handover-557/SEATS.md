@@ -63,7 +63,7 @@ called Gambits & Traps), 434 (five tiles since HM10), 466's reader. ONE REAL FAU
   stored, Defense has no button and "1 more: none yet" stands at the end: read whether that card is given another kind on the way (DR10, DR11) or the test's card no longer is one. Seat B8.
 - 493, TC-LY33e at 820x1180: the lesson board stands 2.13 points lower than Tactics' (226.13 against 224). Seat of LY33.
 B4's last words: RV74 done. RV76 (3dff84d0) NOT to merge: gate 540 cannot run yet (line 24 lacks the engine's two lines: S/f-b4s/pv76.js with a turn, WT=S/f-b4s/wt15), its three breaks are not cut, nothing seen in a
-browser. An older false sentence, not RV74's: 174493762134 15.Bxe6 "wins a pawn", though 16.Rxe6 would lose the queen on f1: for the next sentence job. Owed: RV64's pins in gate 26; gate 529's output and picture.
+browser. An older false sentence, not RV74's: game 7 of kunal-40.pgn (counted from 0), 15.Bxe6 "wins a pawn", though 16.Rxe6 would lose the queen on f1: for the next sentence job. Owed: RV64's pins in gate 26; gate 529's output and picture.
 B17's last words: S/f-b17/state.md, step by step. The proof runner is pid 13854, 120 items, about 20 hours; after a restart: bash S/f-b17/proof/start.sh. b18-b17-fast (62caadbb) is NOT to merge.
 The ten jobs of the second audit (docs/run-answers-4 v1) are filed and on the table: LS34, PZ21 to PZ24, RV77, PL17, RV78, HM21, RV79; the P1 ones (LS34, PZ21, PZ22) come before the bigger pieces he picked.
 His answers of 3:43 to 4:19pm brought 24 more jobs (docs/run-answers-4 v2 to v9), all filed and on the table: SC4 to SC7, ON6 to ON8, TS12 to TS14, RV80, LS35 to LS42, HM22, LY37 to LY40; RV73 part 2 is free to

@@ -38,6 +38,7 @@
 // CT_G545_CELLS=<a,b> runs some sizes; CT_G545_ONLY=node|walk|wayin runs a part (a subset is never the whole gate). CT_G545_SHOT=<path prefix> takes pictures.
 // CONTROLS: gates/pairs/jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23.json.
 // KNOW ITS LIMIT: see gates/drive/first-steps.js. "Home is the same as before this job" is read here as: the same whatever the course's place is; the tree before is the pairs' side.
+// CONTROL-RECORD: 85130d28 2026-12-24 total=6 red=1 scope=env:CT_G545_ONLY=node how=THE PAIRS BREAK 545-a-check-counts-as-checkmate applied to the tree, the lines that need no browser: TC-LS31b red; the same lines on the tree as it stands all pass. The browser lines have no record yet: no browser has run them
 const L=require('../lib');
 const F=require('../drive/first-steps');
 const TC='TC-LS31',FROM=6,TO=10,STEPS=22;

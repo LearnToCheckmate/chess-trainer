@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 9a53bedb..498bc53b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -22530,3 +22530,3 @@ function AppMain(){
+           {_lgCard&&<LessonGames g={_lgCard} op={LIB[openIdx]} top={12}/>/* batch 18 LS40 */}
+-          {(learnPlans||LIB[openIdx].plans)&&(<div data-wordbox="1" style={{fontSize:'clamp(14px,3vw,15px)',color:'rgba(255,255,255,.7)',lineHeight:1.5,marginTop:13,paddingTop:13,borderTop:'1px solid rgba(255,255,255,.13)',...(_sideVar?null:{maxHeight:wholeLines(vp.h,.26,Math.min(15,Math.max(14,vw*.03))*1.5,14),overflowY:'auto'})}}>{wordTx(learnPlans||LIB[openIdx].plans,{dark:1})}</div>)}
++          {(learnPlans||LIB[openIdx].plans)&&(<div data-wordbox="1" style={{fontSize:'clamp(14px,3vw,15px)',color:'rgba(255,255,255,.7)',lineHeight:1.5,marginTop:13,paddingTop:13,borderTop:'1px solid rgba(255,255,255,.13)',...(_sideVar?null:{maxHeight:'26vh',overflowY:'auto'})}}>{wordTx(learnPlans||LIB[openIdx].plans,{dark:1})}</div>)}
+           {/* #548 item (163), jobs/intro-card-got-it-below-the-fold-on-arrival-at-320x568-2026-11-03: THE PRIMARY BUTTON COMES BEFORE THE RELATED

@@ -119,6 +119,10 @@
 // CONTROL-RECORD: c01d2be9 2026-12-14 total=131 red=4 scope=trial:e54172a3d5dc how=batch 17 B4 QA14, CT_PS_BLOCKS=C: the Pass & Play icon's eq box widened (chess.jsx _EQ_BOX human [4,19] -> [4,21]) so it paints 19.59 against 21.88 - TC-INV-02e red at se, kunal730, kunal761 (the geometry this commit adds) and 430; the tree's trial 6f98563e3985 131/0
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
+// ── TWO SCREENS AT A TIME [batch 18 QA51, #557] ── this gate read 338 s when it last ran: some thirty-four browsers one after another, nearly all of it fixed settles with the machine
+// idle. Each block at each size goes on gates/drive/stage.js now, two wide, in the order they always ran in, through the same steps and settles. No line reads two browsers
+// together. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 drives one at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 
 // ---------------------------------------------------------------------------------------------------------
 // THE MEASUREMENT. One canonical reach function, used by every reachability claim in this file.
@@ -279,13 +283,14 @@ const ONLY=(process.env.CT_PS_BLOCKS||'').split(',').map(x=>x.trim()).filter(Boo
 const blk=(k)=>!ONLY.length||ONLY.indexOf(k)>=0;
 
 L.run(async()=>{
+await L.serve();   // two first launches at once would each start the bundle's server
 
 // =========================================================================================================
 // PS-A  The sheet as it arrives, at every geometry. TC-PS-001..007.
 // The DEFAULT opponent is Computer, so this is the screen every user actually meets - and the variant
 // 30-p1-fixes.js does not measure.
 // =========================================================================================================
-if(blk('A'))for(const geo of GEOS){
+if(blk('A'))for(const geo of GEOS)ST.play('A '+geo,async()=>{
   const b=await L.launch(L.geoOpts({geo,name:'ps-a-'+geo}));await b.open();
   await openSetup(b);
   const sh=await SHEET(b);
@@ -312,7 +317,7 @@ if(blk('A'))for(const geo of GEOS){
   L.say(b.errs.length===0,geo+': zero app errors on the setup screen',b.errs.slice(0,3));
   await b.shot('ps-a-'+geo);
   await b.close();
-}
+});
 
 // =========================================================================================================
 // PS-B  What choosing an opponent does to the geometry. TC-PS-008..010.
@@ -321,7 +326,7 @@ if(blk('A'))for(const geo of GEOS){
 // below the fold at all six geometries - is the defect q44 removed, so the assertions are now that the screen opens, that every persona and
 // Start game are on screen at rest, and that choosing the strongest one (whose blurb makes his card taller) still leaves Start game on screen.
 // =========================================================================================================
-if(blk('B'))for(const geo of GEOS){
+if(blk('B'))for(const geo of GEOS)ST.play('B '+geo,async()=>{
   const b=await L.launch(L.geoOpts({geo,name:'ps-b-'+geo}));await b.open();await openSetup(b);
   await toBots(b);
   const title=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="top-title"]');return t?(t.innerText||'').trim():null;});
@@ -339,7 +344,7 @@ if(blk('B'))for(const geo of GEOS){
   L.say(after.onScreen&&after.hit,
     geo+': TC-PS-010 it is still reachable and still hit-testable in the taller sheet ('+after.top+'..'+after.bottom+' of '+after.vh+')',after);
   await b.close();
-}
+});
 
 // =========================================================================================================
 // PS-C..PS-H  The controls. Driven at four geometries - the 568 floor, 375x730, Kunal's real phone (kunal761,
@@ -348,7 +353,7 @@ if(blk('B'))for(const geo of GEOS){
 // block C runs at se, kunal730 and 430, never at kunal761" - so the promoted TC-INV-02e setup-tile ink line had never
 // been read on his phone. kunal730 stays for the numbers already pinned there; kunal761 is added, not substituted.]
 // =========================================================================================================
-if(blk('C'))for(const geo of ['se','kunal730','kunal761','430']){
+if(blk('C'))for(const geo of ['se','kunal730','kunal761','430'])ST.play('C '+geo,async()=>{
   const b=await L.launch(L.geoOpts({geo,name:'ps-c-'+geo}));await b.open();await openSetup(b);
 
   // ---- PS-C the three opponent tiles. TC-PS-011..014
@@ -495,7 +500,7 @@ if(blk('C'))for(const geo of ['se','kunal730','kunal761','430']){
     geo+': TC-PS-036 Online names no clock and no colour, and the button becomes "Continue →" because the next screen is where the game is actually made',{foot:await FOOT(b),label:await START_LABEL(b)});
   L.say(b.errs.length===0,geo+': zero app errors across the control sweep',b.errs.slice(0,3));
   await b.close();
-}
+});
 
 // =========================================================================================================
 // THE ERRS ALLOWANCE, ANCHORED AND SHARED [#546, item (62)]. Block I filtered /RuntimeError: unreachable/ anywhere in the
@@ -515,7 +520,7 @@ const ERRS_LIVE=async(b,tag)=>{const n0=b.errs.length;
 // CONTROL-RECORD: 29b60c2 2026-11-03 total=88 red=6 scope=blocks:C how=gate mutant aims the day-limit tap at '9 days / move', which does not exist, so TAP misses - TC-PS-033 PRECONDITION and TC-PS-033 red at se, kunal730 and 430, 82 green, served trial df679e0fb534 [#547 item (22), re-run of #546 item (61)'s control]
 // Two geometries: the 568 floor and Kunal's real phone. Each needs a real analysis, so this is the slow block.
 // =========================================================================================================
-if(blk('I'))for(const geo of ['se','kunal730']){
+if(blk('I'))for(const geo of ['se','kunal730'])ST.play('I '+geo,async()=>{
   const b=await L.launch(L.geoOpts({geo,name:'ps-i-'+geo,store:{ct_pool:'3',ct_revmig339:'1',ct_revCompact:'1'}}));await b.open();
   await b.tile('Review');
   await b.page.locator('textarea').first().fill(PGN);
@@ -554,7 +559,7 @@ if(blk('I'))for(const geo of ['se','kunal730']){
   L.say(bad.length===0,geo+': no app error beyond the allowed engine trap',bad.slice(0,2));
   await ERRS_LIVE(b,geo+' I');
   await b.close();
-}
+});
 
 // =========================================================================================================
 // PS-J  Leaving the screen - the only two ways out. TC-PS-041..043.
@@ -563,7 +568,7 @@ if(blk('I'))for(const geo of ['se','kunal730']){
 // CONTROL-RECORD: 569e158 2026-11-06 total=79 red=10 scope=blocks:K how=trial nc 9457a7d0659c is HEAD before #549 item (39), the selected tile printing bt.elo - the ten TC-PS-044 (6) tile lines red at kunal761 and se, 69 green; a second trial 5f2fbf25893d with the bar reading bot.elo gave 59/20, the (4) and (6) bar lines red [#549 item (39)]
 // CONTROL-RECORD: cc278cb4 2026-12-08 total=111 red=5 scope=trial:b83b32558dbf how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): '▶ ' put back on Start game and Play this position (blocks C and I, CT_PS_BLOCKS=C,I) - red: TC-PS-035, TC-PS-040; CT_SRC the mutant's chess.jsx
 // =========================================================================================================
-if(blk('J'))for(const geo of ['se','kunal730']){
+if(blk('J'))for(const geo of ['se','kunal730'])ST.play('J '+geo,async()=>{
   const b=await L.launch(L.geoOpts({geo,name:'ps-j-'+geo}));await b.open();await openSetup(b);
   await TAP(b,'Milo',450);await TAP(b,'Black',400);
   await TAP(b,'Start game',1500);
@@ -592,10 +597,10 @@ if(blk('J'))for(const geo of ['se','kunal730']){
   L.say(badJ.length===0,geo+': no app error beyond the allowed engine trap, leaving the screen (the same anchored allowance as block I)',badJ.slice(0,3));
   await ERRS_LIVE(b,geo+' J');
   await b.close();
-}
+});
 // TC-PS-042's OTHER HALF [#546, item (62)]. The block above only ever taps Black, so a build that ignored the choice and
 // always flipped the board passed it. White is also the DEFAULT and the side Kunal plays most.
-if(blk('J'))for(const geo of ['se','kunal730']){
+if(blk('J'))for(const geo of ['se','kunal730'])ST.play('J white '+geo,async()=>{
   const b=await L.launch(L.geoOpts({geo,name:'ps-j-white-'+geo}));await b.open();await openSetup(b);
   const okW=(await TAP(b,'Milo',450))&&(await TAP(b,'White',400));
   await TAP(b,'Start game',1500);
@@ -603,11 +608,11 @@ if(blk('J'))for(const geo of ['se','kunal730']){
   L.say(okW&&!!bd&&bd.flip===false,
     geo+': TC-PS-042 WHITE POSE the colour chosen is honoured the other way too - White was selected, so the board comes up NOT flipped',{tapped:okW,flip:bd&&bd.flip});
   await b.close();
-}
+});
 
   // TC-PL-047 (US-PL-19), #547 item (141): EVERY COMPUTER OPPONENT CAN BE FOUND. Pre-fix the 520px row sat in a 343px scroller at 375
   // (288 at 320): Astrid cut, Viktor - the strongest - wholly off the edge, nothing saying the row moves.
-  for(const geo of ['kunal730','se']){
+  for(const size of ['kunal730','se'])ST.play('TC-PL-047 '+size,async()=>{for(const geo of [size]){   // one round: the lines below are as they were, `continue` and all
     const b=await L.launch(L.geoOpts({geo,name:'bot-row-more-'+geo}));await b.open();
     let ok=true;try{await b.tile('Play');await b.tapText(/^Computer$/).catch(()=>{});await b.settle(600);}catch(e){ok=false;}
     const rd=()=>b.page.evaluate(()=>{const tiles=[...document.querySelectorAll('button')].filter(x=>/Elo/.test(x.innerText||'')&&x.getBoundingClientRect().height>30);if(!tiles.length)return null;
@@ -623,7 +628,7 @@ if(blk('J'))for(const geo of ['se','kunal730']){
       L.say(r.lastIn&&!r.chip,geo+': TC-PL-047 tapping it brings the last bot fully into the row, and then the chip goes ('+k+' taps)',r);
     }else L.note(geo+': TC-PL-047 every bot fits here, so no chip is required - not credited as a pass');
     await b.close();
-  }
+  }});
 // PS-K  THE NUMBER SHOWN ABOUT THE OPPONENT IS THE NUMBER IT IS SET TO. TC-PS-044 (US-PL-23).
 // [#549 item (39); jobs/bench-the-player-bar-prints-the-stale-bot-label-for-every-live-game-2026-10-08, Kunal chose
 // "name-stays" on questions/bot-strength-shown-on-tile-and-bar-2026-10-10; it carries the tile half of
@@ -655,7 +660,7 @@ if(blk('K')){
   // Each run is DATA: its geometry and which bot (if any) also gets the re-tap and slider sub-block (ACCEPTANCE C and D).
   // The sub-block belongs to its run, never to a geometry NAME compared in code [#549 veto A1-R2].
   const RUNS_K=[{geo:'kunal761',reTapBot:'Pip'},{geo:'se',reTapBot:null}];
-  for(const run of RUNS_K)for(const [bot,nom] of BOTS_K){const geo=run.geo;
+  for(const run of RUNS_K)for(const [bot,nom] of BOTS_K)ST.play('K '+run.geo+' '+bot,async()=>{const geo=run.geo;
     const tag=geo+' '+bot;const b=await L.launch(L.geoOpts({geo,name:'ps-k-'+geo+'-'+bot.toLowerCase()}));await b.open();await openSetup(b);
     let ok=(await TAP(b,'Computer',300))&&(await TAP(b,bot,400))&&(await TAP(b,'White',300));
     const r1s=await RD_K(b);
@@ -687,9 +692,10 @@ if(blk('K')){
     }
     L.say(b.errs.filter(e=>!ERR_ALLOWED.test(e)).length===0,tag+': TC-PS-044 zero app errors outside the engine-trap allowance',b.errs.slice(0,3));
     await b.close();
-  }
+  });
   L.note('TC-PS-044: a WIN is not driven - no input in this suite makes the computer lose; the ladder line is symmetric (+50/-50), so only a loss is measured here');
 }
+await ST.all();
 },'PLAY-SETUP');
 // SELECTOR-OPENED: bot-row-more reading=conjoined round 4: the chip-goes line also needs the last bot in the row, which only the chip's taps achieve
 // SELECTOR-OPENED: pbar-top reading=presence round 4: the bar must name the bot

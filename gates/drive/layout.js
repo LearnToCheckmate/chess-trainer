@@ -205,6 +205,12 @@ async function settleCell(b){let prev='';for(let i=0;i<12;i++){await b.page.wait
     const r=document.getElementById('root');return g+'|'+(r?r.scrollHeight:0)+'|'+document.querySelectorAll('*').length;});
   if(sig===prev)return;prev=sig;}}
 
+// ── TWO BROWSERS, EACH HALF THE STATES [batch 18 QA51, #557] ── gates 177 and 178 read 393 and 400 s when they last ran: ONE browser through 36 states and 16 cells each, nearly
+// all of it fixed settles with the machine idle. The states are dealt to two browsers on gates/drive/stage.js now: Home, the menu, the lessons and the puzzles in one, games,
+// Review and the drill's card in the other, each through its own states in the order and by the steps it always took. (The app was loaded again between two drivers before too, so
+// what the second browser no longer carries is only what the first four left in the phone's storage.) What they find is put back in the states' own order before any verdict, and
+// the one line about app errors reads both. No L.say line and no wait is changed. CT_STAGE_SERIAL=1 runs the two halves one after the other.
+const FIRST=['home','menu','lesson','puzzles'];
 async function run(which){
   const LN=Object.assign({name:which},LAUNCHES[which]);if(!LN.geo)throw new Error('layout.run: launch must be notch or flat, not '+which);
   let pins={},capped={},notes={};try{const pf=JSON.parse(fs.readFileSync(PINFILE,'utf8'));pins=pf.pins||{};capped=pf.capped||{};notes=pf.notes||{};}catch(e){pins={};capped={};notes={};}   // notes: key -> why it is still pinned (kept as written; a note whose key is gone is dropped)
@@ -224,9 +230,11 @@ async function run(which){
     if(!cells.length)throw new Error('CT_G177_CELLS matches no cell of the '+which+' launch');
     myCells=cells.map(c=>c.id);
     const base=L.GEOS[LN.geo];
+    const ST=require('./stage')(L,{width:2});await L.serve();const errs=[];   // two first launches at once would each start the bundle's server
+    for(const part of [wanted.filter(s=>FIRST.includes(s[1])),wanted.filter(s=>!FIRST.includes(s[1]))])if(part.length)ST.play(which+' '+part[0][0]+' to '+part[part.length-1][0],async()=>{
     const b=await L.launch(L.geoOpts({geo:LN.geo,name:'g177-'+LN.name}));await b.open();
     let lastDrv=null;
-    for(const [name,drv,st,wantsBoard] of wanted){
+    for(const [name,drv,st,wantsBoard] of part){
       const ps=perState[name]=perState[name]||{reached:0,failed:[],cells:0,minTexts:1e9,boards:0,wantsBoard};
       await b.page.setViewportSize({width:base.w,height:base.h});await b.page.waitForTimeout(150);
       const t0=Date.now();
@@ -250,9 +258,11 @@ async function run(which){
       }
       tCells+=Date.now()-t1;
     }
-    const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
+    errs.push(...b.errs);
+    await b.close();});
+    await ST.all();const at=(f)=>STATES.findIndex(s=>s[0]===f.state);all.sort((p,q)=>at(p)-at(q));   // in the states' own order again, as one browser walked them
+    const bad=errs.filter(e=>!/RuntimeError: unreachable/.test(e));
     L.say(bad.length===0,'TC-R248 '+which+' launch: no app error while every state was driven and resized through its cells',{errs:bad.slice(0,3)});
-    await b.close();
   }
   // ── the verdicts ──
   const group={};for(const f of all){const k=f.state+'|'+f.kind+'|'+f.desc;(group[k]=group[k]||{cells:[],sample:f}).cells.push(f.cell);}
