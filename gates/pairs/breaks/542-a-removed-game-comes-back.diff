@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index a86ac38..a5057fa 100644
+index d609fb7..7ecbf72 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -1464,7 +1464,7 @@ const pasteByAge=(a,b)=>(+b.at||0)-(+a.at||0);
  const pasteTold=(rows)=>{let p=0;return pasteCap((rows||[]).slice().sort(pasteByAge)).keep.filter(r=>pasteKind(r)||p++<PASTE_ACCT);};
- const pasteJoin=(l,x)=>{const o={...l};if((+x.at||0)>(+l.at||0))o.at=x.at;if(!l.st&&x.st)o.st=x.st;if(l.cut&&!x.cut){o.pgn=x.pgn;delete o.cut;}if(!o.res&&x.res)o.res=x.res;if(l.via&&!x.via)delete o.via;
-   if(x.here&&!l.here){o.here=x.here;if(x.uc)o.uc=x.uc;if(x.day)o.day=x.day;}return o;};
+ const pasteJoin=(l,x)=>{const a=(+x.at||0)>(+l.at||0)?x:l,b=a===x?l:x,o={...a,id:l.id},st=l.st||x.st;if(st)o.st=st;if(a.cut&&!b.cut){o.pgn=b.pgn;delete o.cut;}if(!o.res&&b.res)o.res=b.res;if(a.via&&!b.via)delete o.via;
+   if(b.here&&!a.here){o.here=b.here;if(b.uc)o.uc=b.uc;if(b.day)o.day=b.day;}return o;};
 -function pasteMerge(L,C,S){const by=new Map(),ids=new Set();[L,C].forEach((a,from)=>(a||[]).forEach(row=>{if(!row||!row.id||typeof row.pgn!=='string')return;const {rv,...r}=row,id=pasteSyncId(r);if(!syncAlive(S,id))return;
 +function pasteMerge(L,C,S){const by=new Map(),ids=new Set();[L,C].forEach((a,from)=>(a||[]).forEach(row=>{if(!row||!row.id||typeof row.pgn!=='string')return;const {rv,...r}=row,id=pasteSyncId(r);
      const l=by.get(id);if(l){if(from)by.set(id,pasteJoin(l,r));return;}let q=r.id,n=1;if(from)while(ids.has(q))q=String(r.id).split('~')[0]+'~'+(++n);ids.add(q);by.set(id,q===r.id?r:{...r,id:q});}));
