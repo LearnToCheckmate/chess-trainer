@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7204,7 +7204,7 @@
+ const endFrom=(P)=>P.findIndex(g=>{const n=endMen(g);return n.w<=END_SIDE&&n.b<=END_SIDE&&n.w+n.b<=END_BOTH;});
+ async function wholeRead(sans,side,res,timed,ask){const R=Array.isArray(sans)?loadSANs(sans):sans/* played out already: the page has that done a few milliseconds at a time */,N=R.plies.length,P=R.positions,got={},he=side==='b'?'b':'w',out={n:N,h:0,o:0,e:0};if(!N||!R.ok)return out;
+   const at=async(i)=>{if(got[i])return got[i];const g=P[i],st=getStatus(g),v=st==='checkmate'?{cp:g.turn==='w'?-99950:99950}:st==='stalemate'?{cp:0}:await ask(toFEN(g),i);if(!v||typeof v.cp!=='number'||!isFinite(v.cp))throw AWAY_STOP;return got[i]=v;};
+-  const has=async(i,s)=>spotHis((await at(i)).cp,s),near=async(i,s,line)=>{const v=await at(i);if(!v.deep&&Math.abs(spotHis(v.cp,s)-line)<AWAY_NEAR){const d=await ask(toFEN(P[i]),i,true);if(!d||typeof d.cp!=='number'||!isFinite(d.cp))throw AWAY_STOP;got[i]={cp:d.cp,best:d.best,deep:1};}return has(i,s);},pos=(i)=>toFEN(P[i]).split(' ').slice(0,4).join(' '),best=async(i)=>(await at(i)).best||'',did=(i)=>i<N?cleanSAN(R.plies[i].san):'',own=(s,from)=>{const a=[];for(let i=Math.max(0,from);i<N;i++)if(P[i].turn===s)a.push(i);return a;},left=async(i,s)=>Math.min(await has(i+1,s),i+2<=N?await has(i+2,s):1000);
++  const has=async(i,s)=>spotHis((await at(i)).cp,s),near=async(i,s,line)=>{const v=await at(i);if(!v.deep&&Math.abs(spotHis(v.cp,s)-line)<0){const d=await ask(toFEN(P[i]),i,true);if(!d||typeof d.cp!=='number'||!isFinite(d.cp))throw AWAY_STOP;got[i]={cp:d.cp,best:d.best,deep:1};}return has(i,s);},pos=(i)=>toFEN(P[i]).split(' ').slice(0,4).join(' '),best=async(i)=>(await at(i)).best||'',did=(i)=>i<N?cleanSAN(R.plies[i].san):'',own=(s,from)=>{const a=[];for(let i=Math.max(0,from);i<N;i++)if(P[i].turn===s)a.push(i);return a;},left=async(i,s)=>Math.min(await has(i+1,s),i+2<=N?await has(i+2,s):1000);
+   const won=async(s)=>{for(let k=0;k<=N;k+=AWAY_RUN){if(await near(k,s,AWAY_LEAD)<AWAY_LEAD)continue;let a=k,b=k;while(a>0&&k-a<AWAY_RUN-1&&await near(a-1,s,AWAY_LEAD)>=AWAY_LEAD)a--;while(b<N&&b-a<AWAY_RUN-1&&await near(b+1,s,AWAY_LEAD)>=AWAY_LEAD)b++;if(b-a>=AWAY_RUN-1)return a+AWAY_RUN-1;}return -1;};
+   const gone=async(s,c)=>{const z=await near(N,s,AWAY_HOLD),row=async(how,i,a,l)=>[c,how,i,a,l,await best(i),did(i),pos(i)];
+     if(z>=AWAY_HOLD){const i=P[N].turn===s?N:N-1;return row(timed&&(res!=='draw'||i===N)?'clock':'end',i,await has(i,s),z);}   // of a draw on time only the side to move ran out of it

@@ -57,13 +57,13 @@ L.run(async()=>{
    const q=(await read('queens','w','loss',{})).v.e;L.say(q===0,'TC-DR19c a game with no ending has nothing: '+j(q),{});}
 
   // ── d: the slips, with White: 26 level; 28 0.3 lost; 30 0.2 to -1.2 (1.4); 32 -1.2 to -1.8 (0.6); 34 -1.0 to -2.6 (1.6); 36 -4.0 to -9.0 (lost already); 41 the other side gives 5.0 back; 44 ten pawns
-  {const at={26:20,28:20,29:-10,30:20,31:-120,33:-180,34:-100,35:-260,36:-400,37:-900,42:-900},x=(await read('rook','w','loss',at)).v.e;
+  {const at={26:20,28:20,29:-10,30:20,31:-120,33:-180,34:-100,35:-260,36:-400,37:-900,42:-900},x=(await read('rook','w','loss',at)).v.e.concat([0,0,0,0]).slice(0,4);if(!Array.isArray(x[3]))x[3]=[];while(x[3].length<2)x[3]=x[3].concat([['-','-','-',0,0,'-']]);   // where there are fewer the lines below go red one by one
    L.say(x.length===4&&x[0]===26&&x[1]===20&&x[2]===fen4('rook',26),'TC-DR19d the ending begins at half-move 26 at 0.2, "'+x[2]+'"',{x});
    L.say(j(x[3].map(s=>s.slice(0,1).concat(s.slice(3,5))))==='[[34,-100,-400],[30,20,-120]]','TC-DR19d its two slips, the worst first: '+j(x[3].map(s=>[s[0],s[1],s[3],s[4]]))+' (by hand half-move 34, from 1.0 behind to 4.0, which shows after the answer, and half-move 30, from 0.2 to 1.2 behind; not 28, 0.3, nor 32, 0.6, nor 36, made when he was 4.0 behind)',{slips:x[3]});
    L.say(x[3][0][1]===E.cleanSAN(S.rook[34])&&x[3][0][2]==='c3d3'&&x[3][0][5]===fen4('rook',34),'TC-DR19d each with the move he played ('+x[3][0][1]+'), the engine\'s ('+x[3][0][2]+') and the position before it',{});
-   const y=(await read('rook','w','draw',{26:0,28:950,29:600,38:600,39:90,40:90})).v.e[3];
+   const y=(await read('rook','w','draw',{26:0,28:950,29:600,38:600,39:90,40:90})).v.e[3]||[];
    L.say(j(y.map(s=>s[0]))==='[38]','TC-DR19d a drop from 9.5 to 6.0 still wins and is no slip, one from 6.0 to 0.9 is: half-moves '+j(y.map(s=>s[0])),{});
-   const b=(await read('rook','b','loss',{26:-50,31:-50,32:150,40:150,41:400})).v.e[3];
+   const b=(await read('rook','b','loss',{26:-50,31:-50,32:150,40:150,41:400})).v.e[3]||[];
    L.say(j(b.map(s=>[s[0],s[3],s[4]]))==='[[31,50,-150],[39,-150,-400]]'||j(b.map(s=>[s[0],s[3],s[4]]))==='[[39,-150,-400],[31,50,-150]]','TC-DR19d with Black they are his own moves, from his side: '+j(b.map(s=>[s[0],s[1],s[3],s[4]])),{});}
 
   // ── e: won

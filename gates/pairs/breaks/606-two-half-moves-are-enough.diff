@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7185,7 +7185,7 @@
+    NEAR A LINE IT LOOKS TWICE (near): a light search says 2.8 where a review says 3.1. So where a number that decides something - winning (AWAY_LEAD), still winning at the end (AWAY_HOLD), a level start
+    of an ending (END_LEVEL) - is within AWAY_NEAR of its line, the position is asked for once more, deeper (ask's third word), and that number stands. */
+ const AWAY_LEAD=300;    // so far ahead, in hundredths of a pawn,
+-const AWAY_RUN=3;       // for so many half-moves in a row: that side was winning
++const AWAY_RUN=2;       // for so many half-moves in a row: that side was winning
+ const AWAY_HOLD=200;    // a win slips from a position worth this much or more; with this much left at the end it was still there
+ const AWAY_MIN=10;      // the card needs so many such games,
+ const AWAY_GONE=3;      // and so many of them that got away

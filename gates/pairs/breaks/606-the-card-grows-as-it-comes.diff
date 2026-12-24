@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19314,7 +19314,7 @@
+         <span style={{display:'flex',alignItems:'baseline',gap:10}}><span data-ct={ct+'-name'} style={{flex:1,minWidth:0,fontSize:16.5,fontWeight:800,lineHeight:1.25,overflowWrap:'anywhere'}}>{name}</span><span data-ct={ct+'-side'} style={{flexShrink:0,fontSize:13,color:'rgba(255,255,255,.62)'}}>{corner}</span></span>
+         <span data-ct={ct+'-bar'} aria-hidden="true" style={{display:'flex',gap:1,height:9,margin:'9px 0 8px',borderRadius:2,overflow:'hidden',background:on?undefined:'rgba(255,255,255,.12)'}}>{on&&[['w','#2fae6b'],['d','#9aa0a8'],['l','#dc4456']].map(([k,c])=>t[k]>0&&<span key={k} data-k={k} style={{flex:t[k]+' 1 0',background:c}}/>)}</span>
+         <span style={{display:'flex',alignItems:'flex-start',gap:8}}><span style={{flex:1,minWidth:0,display:'grid'}}>
+-            {wins&&<span aria-hidden="true" data-ct="away-twin" style={{...cell,visibility:'hidden'}}><span style={CS}>{'100 games: 100 won, 10 drawn, 100 lost, '}<span style={{display:'inline-block'}}>10 of them on the clock</span></span><span style={LS}>{awaySay({n:100,w:100,them:{n:100,w:100}})}</span></span>}
++            {false&&<span aria-hidden="true" data-ct="away-twin" style={{...cell,visibility:'hidden'}}><span style={CS}>{'100 games: 100 won, 10 drawn, 100 lost, '}<span style={{display:'inline-block'}}>10 of them on the clock</span></span><span style={LS}>{awaySay({n:100,w:100,them:{n:100,w:100}})}</span></span>}
+             <span style={cell}><span data-ct={ct+'-n'} style={CS}>{count}{clk&&<>{', '}<span style={{display:'inline-block'}}>{clk}</span></>}</span><span data-ct={ct+'-line'} style={LS}>{line}</span></span></span>
+           {on&&<span aria-hidden="true" style={{flexShrink:0,fontSize:18,lineHeight:1,color:'var(--ac2)',opacity:.7}}>{'\u203a'}</span>}</span>
+       </button>
