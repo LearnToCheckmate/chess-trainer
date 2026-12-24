@@ -49,8 +49,8 @@
 //     switch shows the moves there instead with the board and the bottom bar unmoved, the choice survives a reload, and the switch puts the graph
 //     back. Elsewhere the graph and the moves are both drawn and there is no switch
 //  q  568x320: at 16.Qb8+ the move line is one line, so the foot stays on the screen (it wrapped to 57 and pushed the foot 19 off)
-//  r  after 14...Qe6 (Bxd7+ +8.2 is a five-letter move with a four-letter score) the three cards are whole; in a column under 300 (667x375,
-//     568x320) their text is shrunk below 12.5 to fit; elsewhere it is at most 12.5 (it shrinks wherever the move and its score need it - 11.9
+//  r  after 14...Qe6 (Bxd7+ +8.2 is a five-letter move with a four-letter score) the three cards are whole; in a column under 300 (667x375)
+//     their text is shrunk below 12.5 to fit, and at 568x320 the score stands under its move at 12 or more (LY41); elsewhere it is at most 12.5 (it shrinks wherever the move and its score need it - 11.9
 //     at 761x375 and 9.9 at 730x375 with the insets, where the rank circles stay)
 //  s  (#557, the lead; found by LY29's pictures, where the cards stayed '...' in three of three sideways captures) at the start position, straight
 //     from the summary's Start review and before any step, the three best moves fill (every read above steps to a move first, which asks again)
@@ -201,8 +201,8 @@ L.run(async()=>{
     L.say(sd==='ready'&&cs0.length===3&&new Set(cs0.map(c=>c.first)).size===3&&cs0.every(c=>/[a-h][1-8]|O-O/.test(c.first)&&/\d/.test(c.score)&&!c.cut),
       P+'TC-RV42s at the start position, straight from the summary, the three best moves fill before any step: '+(sd||'no line cards')+', '+(cs0.map(c=>(c.first||'...')+' '+c.score).join(' | ')||'none drawn'));
     const narrow=!!n28&&n28.linesW!=null&&n28.linesW<300;const cs28=n28?n28.cards:[];
-    L.say(cs28.length===3&&cs28.every(c=>!c.cut&&/\d/.test(c.score))&&n28.cardFs.length===3&&n28.cardFs.every(f=>f<=12.5&&f>=8)&&(!narrow||n28.cardFs.every(f=>f<12.5)),
-      P+'TC-RV42r after 14...Qe6 the cards '+cs28.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')).join(' | ')+' whole, text '+(n28&&n28.cardFs.join('/'))+(narrow?' (a 250 column: shrunk to fit, his call 4)':' (at most 12.5, shrunk where the move and its score need it)'));
+    L.say(cs28.length===3&&cs28.every(c=>!c.cut&&/\d/.test(c.score))&&n28.cardFs.length===3&&n28.cardFs.every(f=>f<=12.5&&f>=8)&&(short?n28.cardFs.every(f=>f>=12) /* RE-KEYED LY41: at 568x320 the score stands under its move, so nothing shrinks */:(!narrow||n28.cardFs.every(f=>f<12.5))),
+      P+'TC-RV42r after 14...Qe6 the cards '+cs28.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')).join(' | ')+' whole, text '+(n28&&n28.cardFs.join('/'))+(short?' (the score under its move, both 12 points or more)':narrow?' (a 250 column: shrunk to fit, his call 4)':' (at most 12.5, shrunk where the move and its score need it)'));
     L.say(b.errs.length===0,P+'TC-RV42l zero app errors',b.errs.slice(0,3));
     await b.close();
   }
