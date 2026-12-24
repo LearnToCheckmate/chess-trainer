@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 544bb19b..45f0c515 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8288,5 +8288,5 @@ const fsHit=(g,c,s)=>{const [r1,c1]=sq2rc(s);return fsMen(g,c).filter(a=>{const
+ function fsRight(st,g,i){
+   if(st.k==='sq')return st.ask;if(st.k==='line')return fsLine(st.line);if(st.k==='men')return fsMen(g,'w',st.ask[i||0][0]);
+-  if(st.k==='reach')return [...new Set(fsMoves(g,st.at).map(m=>rc2sq(m.tr,m.tc)))];
++  if(st.k==='reach')return [...new Set(fsMoves(g,st.at).map(m=>rc2sq(m.tr,m.tc)))].slice(1);
+   if(st.k==='tell'){const k=fsKing(g,'b'),h=fsHit(g,'w',k);return h.length?h:[k];}
+   if(st.k==='can')return st.test==='move'?fsMen(g,'w','p').filter(s=>fsMoves(g,s).length):st.test==='take'?fsMen(g,'b').filter(s=>fsMoves(g,st.at).some(m=>rc2sq(m.tr,m.tc)===s)):fsHit(g,'b',fsKing(g,'w'));

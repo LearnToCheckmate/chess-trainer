@@ -338,3 +338,10 @@
 450	449	raise	2026-12-24	557	build__1797783639411	B8: PZ20 eight small faults of puzzles and the drill (gate 546; no browser run yet)	-	5ea430c25a5f
 451	450	raise	2026-12-24	557	build__1797783639411	B10: PL16 four faults of online play beside another game (gate 547; not seen in a browser)	-	e44274aa878f
 452	451	raise	2026-12-24	557	build__1797783639411	B2: AC17 an offline start never writes the phone's old copy over the account; what a full phone refuses is kept and sent (gate 573; not run in a browser)	-	d8f6c217232b
+453	452	raise	2026-12-24	557	build__1797783639411	B15: SC4 Photo to board and Ask why reach Gemini from the owner's account only (gate 569; not run in a browser)	-	4111fcfb4c3a
+454	453	raise	2026-12-24	557	build__1797783639411	B5: LS34 a lesson's note shows whole on his phone (the bubble grows to under the top row, closes its lines up, a longer note gets more; gate 558)	-	83d537793324
+455	454	raise	2026-12-24	557	build__1797783639411	B12: WB4 moving to a new address keeps saved progress (gate 514: node lines 13 of 13; no browser run)	-	c2ff9abbb701
+457	455	raise	2026-12-24	557	build__1797783639411	B4: RV76 Show me at a missed brilliant plays the review's own line at once (gate 540); RV83 a line in a review never comes from the game before (gate 557)	-	57fcae634cbe
+459	457	raise	2026-12-24	557	build__1797783639411	B9: LS30 and LS31, first steps for a new player (ten lessons, a sixth Discover tile, the way in from Home; gates 544, 545; not run in a browser)	-	729a11d008b1
+460	459	raise	2026-12-24	557	build__1797783639411	B13: DR12 first part, the one question the app can ask of his own games (gamesAsk, myGameRows; gate 566 in node 23 of 23)	-	73492df2b030
+461	460	raise	2026-12-24	557	build__1797783639411	B11: LS35 what lesson notes say is true on the board (19 texts corrected; gate 562 in node 9 of 9 on the same bytes)	-	a65ebb51fb84

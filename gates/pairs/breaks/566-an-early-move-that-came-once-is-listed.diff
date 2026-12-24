@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f15535..2f59656 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5949,5 +5949,5 @@ function gamesAsk(rows,q){q=q||{};
+   const out=tally(hit);out.keys=hit.slice().sort((a,b)=>(b.at-a.at)||(a.k<b.k?-1:a.k>b.k?1:0)).map(r=>r.k);
+   if(!rep){const by={};for(const r of hit)for(const s of new Set(gamesReps(r)))(by[s]||(by[s]=[])).push(r);
+-    out.replies=Object.keys(by).filter(s=>by[s].length>=3).map(s=>({reply:s,...tally(by[s])})).sort((a,b)=>(b.n-a.n)||(a.reply<b.reply?-1:a.reply>b.reply?1:0));}
++    out.replies=Object.keys(by).filter(s=>by[s].length>=1).map(s=>({reply:s,...tally(by[s])})).sort((a,b)=>(b.n-a.n)||(a.reply<b.reply?-1:a.reply>b.reply?1:0));}
+   return out;}
+ // plays out the rows not played out yet, one at the least and for ms milliseconds at the most, and says how many are left: a page calls it between frames until it says 0

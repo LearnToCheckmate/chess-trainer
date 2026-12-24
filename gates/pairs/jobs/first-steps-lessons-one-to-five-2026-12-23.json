@@ -1,0 +1,89 @@
+{
+ "job": "first-steps-lessons-one-to-five-2026-12-23",
+ "about": "batch 18 #557 B9, LS30 (his pick A on question 277): First steps, the page and lessons 1 to 5 - the words are the approved ones, what is right comes from the app's move rules (counted three times over), a wrong tap gets its line, the board is the Tactics board and does not move, the words are whole at 14 points and the buttons 44, the place is kept, and a finished lesson is the day's lesson once (TC-LS30a..o, gate 544). Graded in node and, in a browser, on his phone (375x761 with his insets), at 320x568, on his phone held sideways with its real insets and on an iPad upright; the gate itself also runs 375x667 and 568x320. NOT covered: lessons 6 to 10 and the way in (gate 545, LS31); his look in the gallery set.",
+ "gate": "gates/regress/544-first-steps-lessons-one-to-five.js",
+ "checks": [
+  "^TC-LS30[a-o] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "env": {
+    "CT_G544_ONLY": "node"
+   }
+  },
+  {
+   "name": "kunal761",
+   "env": {
+    "CT_G544_CELLS": "kunal761"
+   }
+  },
+  {
+   "name": "se",
+   "env": {
+    "CT_G544_CELLS": "se"
+   }
+  },
+  {
+   "name": "w812h375-insets",
+   "env": {
+    "CT_G544_CELLS": "w812h375-insets"
+   }
+  },
+  {
+   "name": "w820h1180",
+   "env": {
+    "CT_G544_CELLS": "w820h1180"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "one-square-a-piece-can-reach-is-left-out",
+   "patch": "breaks/544-one-square-a-piece-can-reach-is-left-out.diff",
+   "why": "the page's own list of the squares a piece can reach leaves one out, as a list typed by hand could: the rules, the document and the page no longer agree, the eye lights one too few and the count ends one short",
+   "mustFailIn": [
+    "node",
+    "kunal761",
+    "se",
+    "w812h375-insets",
+    "w820h1180"
+   ]
+  },
+  {
+   "name": "a-wrong-tap-says-nothing",
+   "patch": "breaks/544-a-wrong-tap-says-nothing.diff",
+   "why": "a wrong tap on a square is met with silence: no line, no mark",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "w812h375-insets",
+    "w820h1180"
+   ]
+  },
+  {
+   "name": "the-board-is-not-the-tactics-board",
+   "patch": "breaks/544-the-board-is-not-the-tactics-board.diff",
+   "why": "the course's board is 16 points smaller than the Tactics board",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "w812h375-insets",
+    "w820h1180"
+   ]
+  },
+  {
+   "name": "the-place-is-not-kept",
+   "patch": "breaks/544-the-place-is-not-kept.diff",
+   "why": "the place in the course is never written down: leaving and coming back opens lesson 1 again, and no lesson stays ticked",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "w812h375-insets",
+    "w820h1180"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
