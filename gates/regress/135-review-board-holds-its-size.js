@@ -40,8 +40,8 @@ async function tapAndWatch(b){
 }
 async function column(b,tag,taps){
   const before=(await sample(b,400));const w0=before[before.length-1];
-  const graph=await b.page.evaluate(()=>!!document.querySelector('[data-ct="eval-graph"]'));
-  L.say(w0>100&&graph,tag+': TC-R211 PRECONDITION the board is found ('+w0+') and the eval graph is on',{w0,graph});
+  const gr=await b.page.evaluate(()=>{const s=document.querySelector('[data-pad="up"] [data-ct="rev-graph-top"]');return {on:!!document.querySelector('[data-ct="eval-graph"]'),slot:s?Math.round(s.getBoundingClientRect().height*10)/10:null};});const graph=gr.on||(gr.slot!=null&&gr.slot<24);   /* RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the graph over the board, in the room the board leaves it, and none where that room is under 24 (the app's GRAPH_SLIM_MIN): the board comes first. It was asked to be on */
+  L.say(w0>100&&graph,tag+': TC-R211 PRECONDITION the board is found ('+w0+') and the eval graph is on'+(gr.on?'':', or has no room ('+gr.slot+' over the board, 24 needed)'),{w0,gr});
   const seen=[];let prev=w0;
   for(let i=0;i<taps;i++){
     const strip0=await curPly(b);const {tapped,s}=await tapAndWatch(b);const strip1=await curPly(b);
