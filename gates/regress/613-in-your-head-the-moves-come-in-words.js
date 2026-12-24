@@ -27,6 +27,12 @@
 //  THE PAGE (the bundle under test, CT_APP) - WRITTEN, NOT RUN YET. Its blocks are listed over page() below: TC-PZ26l..z.
 // CT_G613_BLOCKS=lines,wrong,steps,page; CT_G613_GEOS=kunal761,app,se,w375h667,side,tablet; CT_G613_LIST=<step>:<from>:<how many> prints lines for a reader, with the sentences of some wrong answers, and tests nothing.
 // CONTROLS: gates/pairs/jobs/see-the-board-in-your-head-2026-12-24.json (the words, in node) and ...--the-page.json (the page: none of its breaks has run).
+// CONTROL-RECORD: 9608af51 2026-12-24 total=4 red=1 scope=env:CT_SRC=the-break,CT_G613_BLOCKS=wrong,CT_G613_STEPS=3 how=#557 PZ26 (batch 18, B28), in node on a copy of chess.jsx: breaks/613-any-check-is-taken-as-right.diff - TC-PZ26g red (moves that only give check are judged right, and their why is not true)
+// CONTROL-RECORD: 07704d3b 2026-12-24 total=4 red=3 scope=env:CT_SRC=the-break,CT_G613_BLOCKS=wrong,CT_G613_STEPS=5,6 how=#557 PZ26 (batch 18, B28), in node on a copy of chess.jsx: breaks/613-a-man-that-was-taken-is-said-to-stand.diff - TC-PZ26e, f and g red (64 taps, 327 pairs and 4 moves of 40 lines get a sentence that is not true)
+// CONTROL-RECORD: 9608af51 2026-12-24 total=3 red=2 scope=env:CT_SRC=the-break,CT_G613_BLOCKS=steps how=#557 PZ26 (batch 18, B28), in node on a copy of chess.jsx: breaks/613-the-next-step-opens-at-five.diff - TC-PZ26i and k red (nine right open three moves ahead)
+// CONTROL-RECORD: 07704d3b 2026-12-24 total=4 red=3 scope=env:CT_SRC=the-break,CT_G613_BLOCKS=lines how=#557 PZ26 (batch 18, B28), in node on a copy of chess.jsx: breaks/613-a-check-is-not-said.diff - TC-PZ26b red (746 of 950 lines), and c and d, which say how many lines are left to judge
+// CONTROL-RECORD: 07704d3b 2026-12-24 total=4 red=4 scope=env:CT_SRC=the-break,CT_G613_BLOCKS=lines how=#557 PZ26 (batch 18, B28), in node on a copy of chess.jsx: breaks/613-a-puzzle-with-no-clear-last-move-is-in-the-list.diff - TC-PZ26a red (g31 is one too many), and b, c and d for the line it has not
+// The real code at 07704d3b: 11 of 11, 950 lines and 502524 sentences, 49 seconds on the shared machine.
 const fs=require('fs');const L=require('../lib');const E=require('../engine-extract');
 const BLOCKS=(process.env.CT_G613_BLOCKS||'lines,wrong,steps,page').split(',');const few=(l)=>l.length?': '+l.slice(0,4).join('; '):'';
 const src=fs.readFileSync(E.SRC_PATH,'utf8'),lines=src.split('\n');

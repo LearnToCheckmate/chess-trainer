@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index f9821f23..4cb979da 100644
+index 3c7f58c..662f51d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8013,7 +8013,7 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
-   U+'[data-mvb] .ct-bubscroll{font-size:17px!important;line-height:23px!important}',
-   /* LY40: Review's list is where he taps a move now that the one line strip (44 to a finger) is not drawn beside it, so under a finger its rows and the two buttons over it are 44
+@@ -8857,3 +8857,3 @@ const PAD_SIDE_CSS=(()=>{const U='[data-pad="side"] ',ct=(...k)=>k.map(x=>U+'[da
       tall; a computer's mouse keeps the closer rows of his picture */
 -  '@media (pointer:coarse){'+ct('rev-list-row')+'{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;min-height:44px!important}'+U+'[data-ct="rev-list-switch"]>button{min-height:44px!important}}',
 +  '@media (pointer:coarse){'+ct('rev-list-row')+'{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}'+U+'[data-ct="rev-list-switch"]>button{min-height:44px!important}}',
  ].join('\n');})();
- /* THE MOVES OF A GAME, IN TWO COLUMNS (LY39): White's and Black's side by side under the number, a tap shows the board after that move, and the list scrolls by itself so that the
-    move on the board is always in sight - the last one while the game goes on, or the one he has stepped back to. `hist` is the live game's own list, `base` the half-moves played
