@@ -3094,6 +3094,14 @@ once: claude/agents/shots/557-wb1-same-before-and-after.txt.
 
 ## Registered at batch 18 from the gate's own source - Ask why runs on Claude for players who say they are 18 or older (gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js)
 
+SC7 (batch 18, B15). Built and not open: ASK_LIVE_DEFAULT is false. No live service is asked: Claude is a function in the gate that answers in the
+shape of Anthropic's own pages, Google's sign-in and database are gates/drive/cloud.js, and behind the callable stands the function's own handler. Its
+controls are the CONTROL-RECORD lines in the gate and the breaks of
+gates/pairs/jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23.json. Not covered: what Claude really answers and what a question costs
+(claude/agents/sc7/his-steps.md, twenty.js), and how Firestore evaluates the rule for the yes (rules-test/, written and not run here).
+
+| id | story | what it asserts |
+|---|---|---|
 | TC-SC7a | US-R386 | Gate 571, the function's own handler in Node with stand-ins for the two Firebase packages and for the network (every read, count, log line and outbound call recorded): an account with no document, one that was not asked, one that took it back, the text "true", a 1, an object and the owner's own account without the yes are each refused with permission-denied and one plain sentence, before the request is read, nothing counted and nothing sent; an account that cannot be read is told to try again and is not asked for the yes; a signed-out call is refused before the database is asked. |
 | TC-SC7b | US-R386 | Gate 571, same stand-ins, an account with the yes: one call, to Anthropic's address, his key in its header and nowhere else, the function given that one secret; the model, the room and the effort, one message and nothing Haiku 5.5 refuses; in it the question in its tags, the position, the move, the better one, his side, the game and the last four questions; and no player's name, clock time, rating, link, note or account. No key of Anthropic's stands in any file the app or the function is made of. |
 | TC-SC7c | US-R386 | Gate 571, the reply: the thinking is skipped and bold stars go; a declined question and a reply with no words are one plain sentence and never the model's own refusal; an answer that ran out of room ends at its last whole sentence. |

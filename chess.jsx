@@ -11168,7 +11168,7 @@ function AppMain(){
     try{await askSay(true);const up=!!askAgeRef.current;setAskAge(null);if(up&&w.from==='why')setAskOpen(true);}catch(e){setAskAge(q=>q?{...q,busy:0,msg:ASK_NOT_KEPT}:q);}};
   const askSwitch=async()=>{if(askSw==='busy')return;setAskSw('');if(needNet('ask',()=>{}))return;const y=askYesRef.current;if(y===null){setAskSw('Your account has not answered yet. Try again in a moment.');return;}if(!y){setAskAge({from:'menu'});return;}
     setAskSw('busy');try{await askSay(false);setAskSw('');}catch(e){setAskSw(ASK_NOT_KEPT);}};
-  useEffect(()=>{if(!cloudUser){setAskAge(null);setAskSw('');}},[cloudUser]);   // signed out: the yes is an account's
+  useEffect(()=>{if(!cloudUser)setAskAge(null);if(!cloudUser||!menuOpen)setAskSw(s=>s==='busy'?s:'');},[cloudUser,menuOpen]);   // signed out: the yes is an account's; and what stood under the switch is not there when the menu is opened again
   const [askLog,setAskLog]=useState(()=>{try{const o=JSON.parse(localStorage.getItem('ct_askwhy')||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}});
   useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);
   const [revLines,setRevLines]=useState(null);const [revLineSel,setRevLineSel]=useState(null);const [revGradeOpen,setRevGradeOpen]=useState(()=>{try{return localStorage.getItem('ct_revgrade')==='1';}catch(e){return false;}});useEffect(()=>{try{localStorage.setItem('ct_revgrade',revGradeOpen?'1':'0');}catch(e){}},[revGradeOpen]);   /* #554 q19 C: the grade-and-explanation sheet, kept as he left it (open or closed) from one review to the next */
