@@ -6122,6 +6122,19 @@ const spotWhen=(on)=>on?', when the '+SPOT_MAN[on[0]]+' sits on '+on.slice(1):''
 function spotLine(s){if(!s||!s.read||s.read<s.of||s.a===null)return '';const w=(v)=>v<=-SPOT_LEVEL?-1:v>=SPOT_LEVEL?1:0,x=w(s.a),y=w(s.b===null?s.a:s.b),W=['level','ahead'];
   const t=x<0?'After 10 moves you are '+spotPawns(-s.a)+' behind.':(x?'Ahead':'Level')+' after 10 moves'+(y<0?', behind after 20.':(y===x?' and after 20.':', '+W[y]+' after 20.'));
   return t+(s.miss?' The move you miss most is '+s.miss.san+spotWhen(s.miss.on)+'.':x<0?' Learn the best way to play it.':y<0?'':' These games slip later on.');}
+/* WHAT HAS BEEN READ OF HIS GAMES is kept on this phone alone (ct_spots: {v, g: a game's key -> what spotRead answered}), so each game is read once and a second visit reads nothing
+   again. It is no progress of his: it does not go to the account, another phone works it out for itself, and a full store loses nothing (it is kept for the session then). v goes up
+   when what is kept of a game changes. */
+const SPOT_K='ct_spots';
+const SPOT_V=1;
+const spotLoad=()=>{try{const o=JSON.parse(localStorage.getItem(SPOT_K)||'null');return o&&o.v===SPOT_V&&skObj(o.g)!==SK_BAD?{...o.g}:{};}catch(e){return {};}};
+const spotSave=(g)=>{try{localStorage.setItem(SPOT_K,JSON.stringify({v:SPOT_V,g}));}catch(e){}};
+const SPOT_GAMES=500;      // the newest so many games are looked at: what he played before them says little about now
+const SPOT_DEPTH=12;       // the light search: this deep,
+const SPOT_NODES=300000;   // and never more than this many positions
+const SPOT_WAIT=8000;      // on Review's list the reading starts when he has been there this long,
+const SPOT_FEW=4;          // and reads so many games,
+const SPOT_REST=20000;     // then rests this long; on the page itself it goes on until all are read
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
