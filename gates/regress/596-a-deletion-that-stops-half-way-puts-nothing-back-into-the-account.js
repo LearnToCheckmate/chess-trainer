@@ -124,7 +124,7 @@ const STUB=function(a){const SS=window.sessionStorage,gs=(k)=>{try{return SS.get
   const cbs=[],pub=(u)=>u?{uid:u.uid,name:u.displayName,email:u.email,photo:u.photoURL}:null,emit=()=>{const u=pub(auth.currentUser);cbs.forEach(f=>{try{f(u);}catch(e){}});};
   window.__g596={calls,store,bad,emit};
   /* every answer of a deletion that is drawn, with its time and kept over the reload that follows a finished one: a sentence that stands for a moment is not missed, and one that is never drawn is not taken as read */
-  {let was='';const look=()=>{const e=document.querySelector('[data-ct="acct-delete-msg"]'),r=e&&e.getBoundingClientRect(),t=e&&r.width>1?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():'';if(t===was)return;was=t;let l=[];try{l=JSON.parse(gs('g596said')||'[]');}catch(x){}l.push([t,Date.now()]);ps('g596said',JSON.stringify(l));};
+  {let was='';const look=()=>{let e=null;try{e=document.querySelector('[data-ct="acct-delete-msg"]');}catch(x){return;/* the page is closed */}const r=e&&e.getBoundingClientRect(),t=e&&r.width>1?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():'';if(t===was)return;was=t;let l=[];try{l=JSON.parse(gs('g596said')||'[]');}catch(x){}l.push([t,Date.now()]);ps('g596said',JSON.stringify(l));};
    const on=()=>{try{new MutationObserver(look).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(x){}};if(document.documentElement)on();else document.addEventListener('DOMContentLoaded',on);}
   const base={ready:true,
     onAuth(cb){cbs.push(cb);setTimeout(()=>{try{cb(pub(auth.currentUser));}catch(e){}},40);return ()=>{};},onGone(cb){if(C.onGone)C.onGone(cb);},onDocGone(cb){if(C.onDocGone)C.onDocGone(cb);},
