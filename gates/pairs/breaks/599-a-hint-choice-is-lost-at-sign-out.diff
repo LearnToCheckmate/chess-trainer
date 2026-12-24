@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index a7fa9b5..1c4dc66 100644
+index a7fa9b5..fd65402 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -9344,7 +9344,7 @@ function AppMain(){
@@ -11,3 +11,12 @@ index a7fa9b5..1c4dc66 100644
    const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
      if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
      {try{const prog={},at0=syncMetaLoad().t;SYNC_KEYS.forEach(k=>{try{const own=!(over&&over[k]!==undefined),v=own?syncGet(k):over[k] /* AC17: what a full store refused goes up from beside it */;if(own&&SYNC_LOOK.indexOf(k)>=0&&leftHere(k,v,at0[k]))return;   /* AC20: the last player's, left on this phone: not this one's to send */if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
+@@ -9353,7 +9353,7 @@ function AppMain(){
+       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
+       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
+         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
+-      const hn=hintSeqRef.current.n,pzToo=done?C.save({...lookForSyncRef.current(),pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
++      const hn=hintSeqRef.current.n,pzToo=done?C.save({pz:pzForSync()}):null;   /* AC13: his puzzles go up a second after each change on their own; the last backup takes them along. AC20: and the colours, the style and the hint choices, in the same way */
+       Promise.all([C.save({ctProgress:prog}),pzToo]).then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}}).catch((err)=>{if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(syncFailMsg(),'err');syncDirtyRef.current=true;});}catch(e){}}};
+   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
+   const syncDirtyRef=useRef(false);   // #550 SYN-08: a failed backup is tried again when the connection comes back
