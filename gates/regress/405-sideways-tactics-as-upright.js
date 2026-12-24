@@ -27,7 +27,7 @@ const SIDE=(process.env.CT_G405_GEOS||'w812h375,w761h375,w667h375,w568h320,w844h
 // the board as the tree before (0f9ba4d7's chess.jsx, trial ea6370048fa3) measured it on Tactics sideways, [left, top, width]
 // RE-KEYED batch 18 TS11 (B14, 24 Dec 2026; gate 543 TC-TS11q): left 0 -> 3 at the five phone sizes. The board stands 3 inside the left edge now, where Puzzles', the drill's, a lesson's, Review's and a
 // game's stand (gate 475 read them all at 50 against Tactics' 47 with his insets), so it does not jump when a practice set opens from its example. Top and width as they were.
-const BOARD={w812h375:[3,0,375],w761h375:[3,0,375],w667h375:[3,0,375],w568h320:[3,0,312],w844h390:[3,0,390],w1280h720:[10,0,720]};
+const BOARD={w812h375:[3,0,375],w761h375:[3,0,375],w667h375:[3,0,375],w568h320:[3,0,312],w844h390:[3,0,390],w1280h720:[13,0,720] /* LY39: 10 until the board and the column of Tactics stood where every other screen's stand */};
 const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1&&r.height<1)return null;return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none';};
   const q=k=>document.querySelector('[data-ct="'+k+'"]');
@@ -49,7 +49,8 @@ const inside=(x,o,s)=>!!x&&!!o&&x.l>=o.l-(s||0.5)&&x.r<=o.r+(s||0.5)&&x.t>=o.t-(
 const sameR=(a,c)=>!!a&&!!c&&Math.abs(a.l-c.l)<=0.5&&Math.abs(a.t-c.t)<=0.5&&Math.abs(a.w-c.w)<=0.5&&Math.abs(a.h-c.h)<=0.5;
 const overlap=(bs)=>{for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const a=bs[i],c=bs[j];if(a.l<c.r-0.5&&c.l<a.r-0.5&&a.t<c.b-0.5&&c.t<a.b-0.5)return a.a+' / '+c.a;}return null;};
 L.run(async()=>{
-  for(const geo of SIDE){const b=await L.launch({geo,name:'g405-'+geo});let m=null,err=null;
+  for(const geo of SIDE){const PAD=geo==='w1280h720',ROWH=PAD?50:44,BARH=PAD?48:44;   /* RE-KEYED batch 18 LY39 (B20; his A on question 284, 'yes, one right column on every screen with a board'; gate 593): in a window 600 or more tall, an iPad's or a computer's, the title line is 48 tall and the two rows 50 */
+    const b=await L.launch({geo,name:'g405-'+geo});let m=null,err=null;
     try{await b.open();await D.states['tactics'](b);await b.settle(1200);m=await b.page.evaluate(READ);}catch(e){err=String(e).slice(0,200);}
     const P=geo.replace(/^w(\d+)h(\d+)$/,'$1x$2')+' tactics: ';
     const up=!!m&&!!m.board&&!!m.bar&&!!m.idea&&m.board.w>=m.vh*0.8&&m.board.r<=(m.idea&&m.idea.l);
@@ -57,7 +58,7 @@ L.run(async()=>{
     if(!up){L.say(b.errs.length===0,P+'TC-TS3 zero app errors',b.errs.slice(0,3));await b.close();continue;}
     // (b) the header
     {const a=m.barBtns.map(x=>x.a);const sz=m.barBtns.every(x=>Math.abs(x.h-44)<=0.5);
-      L.say(JSON.stringify(a)===JSON.stringify(['Back','Menu and settings'])&&m.title==='Tactics'&&Math.abs(m.bar.h-44)<=0.5&&sz&&m.sw.every(x=>!x.inBar),P+'TC-TS3b the header is one line: ['+a.join(', ')+'] around the title "'+m.title+'", '+m.bar.h+' tall, the switch not in it ('+m.sw.filter(x=>x.inBar).length+' in it)',{bar:m.bar,a,title:m.title});}
+      L.say(JSON.stringify(a)===JSON.stringify(['Back','Menu and settings'])&&m.title==='Tactics'&&Math.abs(m.bar.h-BARH)<=0.5&&sz&&m.sw.every(x=>!x.inBar),P+'TC-TS3b the header is one line: ['+a.join(', ')+'] around the title "'+m.title+'", '+m.bar.h+' tall, the switch not in it ('+m.sw.filter(x=>x.inBar).length+' in it)',{bar:m.bar,a,title:m.title});}
     // (c) the chips in the card
     {const t=m.sw.find(x=>x.tx==='Tactics'),s=m.sw.find(x=>x.tx==='Strategy'),l=m.lvl;const line=t&&s&&l?[t,s,l]:[];
       // the level is on the switch's line, or - where the column is too narrow for it (568x320, 'Medium') - on the line under it at the card's right
@@ -73,12 +74,12 @@ L.run(async()=>{
       // thirteen Nexts go round to motif 1 again, which is what (d) to (h) read
       }
     // (d) the icon row
-    {const a=m.rowBtns.map(x=>x.a);const ok=JSON.stringify(a)===JSON.stringify(['Hint','Show answer','Flip'])&&m.rowBtns.every(x=>x.txt===''&&Math.abs(x.h-44)<=0.5&&x.w>=43.5&&inside(x,m.col?{l:m.col.l,r:m.col.r,t:0,b:m.vh}:null))&&!overlap(m.rowBtns);
-      L.say(ok,P+'TC-TS3d the icon row is ['+m.rowBtns.map(x=>x.a+(x.txt?' "'+x.txt+'"':'')+' '+x.w+'x'+x.h).join(', ')+'] - icons, no words, 44 tall, at least 44 wide, in the column',m.rowBtns);}
+    {const a=m.rowBtns.map(x=>x.a);const ok=JSON.stringify(a)===JSON.stringify(['Hint','Show answer','Flip'])&&m.rowBtns.every(x=>x.txt===''&&Math.abs(x.h-ROWH)<=0.5&&x.w>=43.5&&inside(x,m.col?{l:m.col.l,r:m.col.r,t:0,b:m.vh}:null))&&!overlap(m.rowBtns);
+      L.say(ok,P+'TC-TS3d the icon row is ['+m.rowBtns.map(x=>x.a+(x.txt?' "'+x.txt+'"':'')+' '+x.w+'x'+x.h).join(', ')+'] - icons, no words, '+ROWH+' tall, at least 44 wide, in the column',m.rowBtns);}
     // (e) the motif row
     const words=!!m.col&&m.col.w>=330;
     {const c=m.crowBtns;const okA=c.length===3&&c[0].a==='Previous motif'&&/^Motif 1 of \d+, .+: choose a motif$/.test(c[1].a)&&c[2].a==='Next motif';
-      const sz=c.every(x=>Math.abs(x.h-44)<=0.5&&x.w>=43.5)&&!overlap(c);const under=!!m.row&&!!m.crow&&m.crow.t>=m.row.b-0.5&&m.crow.b<=m.vh+0.5&&m.crow.r<=m.vw+0.5&&!!m.col&&m.crow.l>=m.col.l-0.5&&m.crow.r<=m.col.r+0.5;
+      const sz=c.every(x=>Math.abs(x.h-ROWH)<=0.5&&x.w>=43.5)&&!overlap(c);const under=!!m.row&&!!m.crow&&m.crow.t>=m.row.b-0.5&&m.crow.b<=m.vh+0.5&&m.crow.r<=m.vw+0.5&&!!m.col&&m.crow.l>=m.col.l-0.5&&m.crow.r<=m.col.r+0.5;
       const wd=c.length===3&&(words?(/Previous/.test(c[0].txt)&&/Next/.test(c[2].txt)):(c[0].txt===''&&c[2].txt===''));
       L.say(okA&&sz&&under&&wd&&/^Motif 1 of \d+/.test(m.cntTxt||''),P+'TC-TS3e the motif row ['+c.map(x=>x.a.replace(/:.*/,'')+' '+x.w+'x'+x.h).join(', ')+'] reads "'+m.cntTxt+'", under the icon row ('+(m.crow&&m.crow.t)+' after '+(m.row&&m.row.b)+'), words '+(words?'drawn':'not drawn')+' (column '+(m.col&&m.col.w)+')',{c,row:m.row,crow:m.crow,col:m.col});
       let pick=null;try{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="tactics-count"]');e&&e.click();});await b.settle(500);
@@ -94,7 +95,7 @@ L.run(async()=>{
     // (h) Strategy
     {let s=null;try{await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Strategy$/.test((x.innerText||'').trim()));e&&e.click();});await b.settle(800);s=await b.page.evaluate(READ);}catch(e){}
       const c=s?s.crowBtns:[];const t=s&&s.sw.find(x=>x.tx==='Tactics'),st=s&&s.sw.find(x=>x.tx==='Strategy');
-      const ok=!!s&&s.title==='Strategy'&&JSON.stringify(s.barBtns.map(x=>x.a))===JSON.stringify(['Back','Menu and settings'])&&!!t&&!!st&&t.inCard&&st.inCard&&c.length===3&&c[0].a==='Previous idea'&&/^Idea 1 of \d+, .+: choose an idea$/.test(c[1].a)&&c[2].a==='Next idea'&&c.every(x=>Math.abs(x.h-44)<=0.5&&x.w>=43.5)&&!overlap(c) /* RE-KEYED batch 18 #557 B8 (LY21's gap, the app audit of 23 Dec 2026): Strategy's count is a button that opens the idea list, as Tactics' count opens the motif list (gate 430 taps it); WAS two buttons round plain words ('Strategy has no list') */&&/^Idea 1 of \d+/.test(s.cntTxt||'')&&sameR(s.crow,m.crow)&&sameR(s.board,m.board);
+      const ok=!!s&&s.title==='Strategy'&&JSON.stringify(s.barBtns.map(x=>x.a))===JSON.stringify(['Back','Menu and settings'])&&!!t&&!!st&&t.inCard&&st.inCard&&c.length===3&&c[0].a==='Previous idea'&&/^Idea 1 of \d+, .+: choose an idea$/.test(c[1].a)&&c[2].a==='Next idea'&&c.every(x=>Math.abs(x.h-ROWH)<=0.5&&x.w>=43.5)&&!overlap(c) /* RE-KEYED batch 18 #557 B8 (LY21's gap, the app audit of 23 Dec 2026): Strategy's count is a button that opens the idea list, as Tactics' count opens the motif list (gate 430 taps it); WAS two buttons round plain words ('Strategy has no list') */&&/^Idea 1 of \d+/.test(s.cntTxt||'')&&sameR(s.crow,m.crow)&&sameR(s.board,m.board);
       L.say(ok,P+'TC-TS3h Strategy: header ['+(s&&s.barBtns.map(x=>x.a).join(', '))+'] "'+(s&&s.title)+'", the chips in the card ('+(t&&t.inCard)+','+(st&&st.inCard)+'), the row ['+c.map(x=>x.a.replace(/:.*/,'')).join(', ')+'] reads "'+(s&&s.cntTxt)+'" at the motif row\'s rectangle ('+(s&&s.crow&&s.crow.t)+' against '+(m.crow&&m.crow.t)+')',s&&{crow:s.crow,cnt:s.cntTxt,sw:s.sw});}
     L.say(b.errs.length===0,P+'TC-TS3 zero app errors',b.errs.slice(0,3));await b.close();}
 },'G405');

@@ -21,6 +21,9 @@
 //  (z) zero app errors.
 // CT_G542_ONLY=node,two,out,many,full takes some of the parts. In the no-browser tool the part 'out' needs the tool's reload helper.
 // KNOW ITS LIMIT: Firestore is a stand-in. An older build on the other phone neither sends nor takes them, and leaves the account's as they are.
+// CONTROL-RECORD: a4cf57dc 2026-12-24 total=5 red=5 scope=env:CT_G542_ONLY=node,CT_SRC=chess.jsx@69936425 how=#557 AC16 (batch 18, B2), THE TREE BEFORE (chess.jsx md5 442633a933d8, with its own engine-extract.js), in node: no rule for these rows at all, a removed game stands and nothing goes up; this tree 5 of 5
+// CONTROL-RECORD: a4cf57dc 2026-12-24 total=5 red=1 scope=env:CT_G542_ONLY=node,CT_SRC=chess.jsx+542-a-removed-game-comes-back.diff how=#557 AC16 (batch 18, B2), the break a-removed-game-comes-back (chess.jsx md5 7b1bff2dffa3), in node: the other phone's copy puts the game back, so b is red; this tree 5 of 5
+// CONTROL-RECORD: a4cf57dc 2026-12-24 total=5 red=1 scope=env:CT_G542_ONLY=node,CT_SRC=chess.jsx+542-the-review-stays-behind.diff how=#557 AC16 (batch 18, B2), the break the-review-stays-behind (chess.jsx md5 000faa5c1955), in node: the rows go up without their reviews, so c is red; this tree 5 of 5
 const L=require('../lib'),fs=require('fs'),path=require('path'),E=require('../engine-extract.js');
 const ONLY=(process.env.CT_G542_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),FX=path.join(__dirname,'..','fixtures');
 const J=JSON.stringify,P=(s)=>{try{return JSON.parse(s);}catch(e){return null;}},by=(o)=>Buffer.byteLength(typeof o==='string'?o:J(o)),T0=Date.now()-40*864e5,has=typeof E.pasteMerge==='function'&&typeof E.pasteForSync==='function';

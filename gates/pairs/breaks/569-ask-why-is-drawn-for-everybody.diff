@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index d06dff4..6cf88a1 100644
+index 5fe6008..2c65bb6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9517,3 +9517,3 @@ function AppMain(){
-      ASK WHY IS NOT GEMINI'S ANY MORE (SC7): Claude answers it, for players who say they are 18 or older. Until the function is deployed and answers (ASK_LIVE) only his own account sees the button. */
--  const scanOn=devOn,askOn=devOn||ASK_LIVE;
-+  const scanOn=devOn,askOn=true||ASK_LIVE;
+@@ -10389,3 +10389,3 @@ function AppMain(){
+   const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
+-  const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(devOn||ASK_LIVE)&&!ageNoAsk;
++  const scanOn=devOn||SCAN_PHONE,scanOut=!SCAN_PHONE,askOn=(true||ASK_LIVE)&&!ageNoAsk;
    const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 342e835..c57da62 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16483,3 +16483,3 @@ function AppMain(){
+     [lessonPick,'lesson-pick',()=>setLessonPick(false)],
+-    [navKid,null,navKid],                                             // a list one of the page's own parts opened (Tactics)
++    [false,null,navKid],                                             // a list one of the page's own parts opened (Tactics)
+     [pzGo,'pz-go',()=>setPzGo(null)],

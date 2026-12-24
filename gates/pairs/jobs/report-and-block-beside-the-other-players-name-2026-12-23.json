@@ -1,0 +1,71 @@
+{
+ "job": "report-and-block-beside-the-other-players-name-2026-12-23",
+ "about": "batch 18 #557 B2, ON8 (his answer A to question 289 on the Desk, 3:48pm ET Wed 23 Dec 2026, with its four pictures; US-R385): a player reports and blocks another from the three dots beside the name. THIS FILE GRADES WHAT NEEDS NO SCREEN (CT_G570_ONLY=rules,bridge,node): firestore.rules itself, read by gates/drive/rules.js, which answers a request the way the rules say, with the rules' own 29 cases (written for the emulator, never run until now); index.html's own bridge, two and three phones on one store that asks those rules before every write, read and list - each way to the other player before a block, after one made by either, by the screen's own calls and past them, the running game to its end, Quick match, two who search in the same moment (ACCOUNT3-6), a finished game with another in it (ACCOUNT3-5), a report and the five in a day, and the blocks of a deleted account; and the words that are not sent, against 48 harmless ones that hold one of them. The breaks change firestore.rules, index.html and chess.jsx; no bundle is built. The screens are the second file's (--the-app). NOT COVERED: that the service reads the rules as this reader does (the emulator may not be fetched here; the same cases run there), and he publishes them himself.",
+ "gate": "gates/regress/570-report-and-block-beside-the-other-players-name.js",
+ "env": {
+  "CT_G570_ONLY": "rules,bridge,node"
+ },
+ "checks": [
+  "^(rules|bridge|node) TC-ON8[a-o] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the-rules",
+   "match": "^rules "
+  },
+  {
+   "name": "the-bridge-on-the-rules",
+   "match": "^bridge "
+  },
+  {
+   "name": "the-words-and-the-lists",
+   "match": "^node "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-block-holds-nothing",
+   "patch": "breaks/570-a-block-holds-nothing.diff",
+   "why": "the rules do not ask for a block at all, so it holds on the blocker's own screen only: the other can still write, call, challenge and send a request",
+   "mustFailIn": [
+    "the-rules",
+    "the-bridge-on-the-rules"
+   ]
+  },
+  {
+   "name": "a-block-works-one-way",
+   "patch": "breaks/570-a-block-works-one-way.diff",
+   "why": "the rules ask only whether the writer has blocked the other, not whether the other has blocked him: the one who was blocked goes on writing",
+   "mustFailIn": [
+    "the-rules",
+    "the-bridge-on-the-rules"
+   ]
+  },
+  {
+   "name": "a-blocked-player-stays-a-friend",
+   "patch": "breaks/570-a-blocked-player-stays-a-friend.diff",
+   "why": "the block leaves the friendship and the open request where they are, so each still stands in the other's list",
+   "mustFailIn": [
+    "the-bridge-on-the-rules"
+   ]
+  },
+  {
+   "name": "two-at-once-miss-each-other",
+   "patch": "breaks/570-two-at-once-miss-each-other.diff",
+   "why": "Quick match looks for another player once and not again after it has put him in the queue, as before: two who tap in the same moment both wait (ACCOUNT3-6)",
+   "mustFailIn": [
+    "the-bridge-on-the-rules"
+   ]
+  },
+  {
+   "name": "a-harmless-word-is-stopped",
+   "patch": "breaks/570-a-harmless-word-is-stopped.diff",
+   "why": "a listed word is looked for inside other words: class, analysis and Scunthorpe are not sent",
+   "mustFailIn": [
+    "the-words-and-the-lists"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

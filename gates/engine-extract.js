@@ -69,7 +69,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',
   // #550 hint audit: the concrete reading and the two drill texts it feeds
-  'concreteRead','_cheapAttacker','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','PZ_END','pzWon','pzText','PZ_LABEL','PZ_TEACH','pzLabelOf','TACTICS','_themeLabel','pzHintAt','PZ_FINISH','pzMissNote','_checkBy','_mvCapNet','_bearing','IN_CHECK','_crOut','CARD_HINTS','cardHint','_pzMate','_pzMateIn','_pzQuiet','_pzPromo','sameReply','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
+  'concreteRead','_cheapAttacker','_mateInOne','missWhy','_bestCapNet','drillThreatSay','drillVerdict','drillFx','drillFxRead','mistakeHint','WHY_DRILL_MAXW','PZ_END','pzWon','pzText','PZ_LABEL','PZ_TEACH','pzLabelOf','TACTICS','_themeLabel','pzHintAt','PZ_FINISH','pzMissNote','PZ_BAND','pzLetsGo','_pzMat','answerStands','winsBack','theyTake','_checkBy','_mvCapNet','_bearing','IN_CHECK','_crOut','CARD_HINTS','cardHint','_pzMate','_pzMateIn','_pzQuiet','_pzPromo','sameReply','_sanDesc','_pzTxtC','gistInContext','RT_PW','rtV','rtCap','rtSq','rtN','rtRun','rtFirst','rtGist','rtForkT','rtStand','rtLadder','rtLadder0','ladderClaimCheck','FX_THREAT_MIN','FX_MATE_WORD','fxN','FX_MATE_SAY_MAX','fxMateIn','fxMateOf','fxLine','fxU','factSheet','fxThreatReal','ladderEngineCheck','fxPlain','rtQuiet','reviewText0','reviewText','dropTxt','brilHint','mistakeWhy',
   // #550 HEX-T-08: the review sacrifice pieces (the taker and the sentence of the Brilliant card went with batch 18 BR15, which reads the review line); no apostrophes in this list, gate 79 reads its names by quote marks
   'SAC_LINE_MAX','sacTaker','sacLine','sacKeep','refuteTxt',
   // #553 jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19: what a message claims, the one check a mate line passes, and its words (gate 187)
@@ -130,7 +130,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV83: the key a review keeps its second sentences under (gate 557; evalCacheKeyOf, the key of the review store it is made of, is in the list above; no apostrophe here, gate 79 X1)
   'sacKeyOf',
   // batch 18 RV79 (gate 561): the row of a game played here, the two numbers the list keeps, and an online game text from its record (no apostrophe here, gate 79 X1)
-  'PASTE_K','HERE_MAX','hereDay','hereRow','hereTake','pasteCap','onlinePgn','mateLeft','MATE_LEFT_WORDS',
+  'PASTE_K','HERE_MAX','hereDay','hereRow','pasteCap','onlinePgn','mateLeft','MATE_LEFT_WORDS',
+  // batch 18 ON8 (gate 570): the words a chat message is not sent with, a players blocks, and what goes with a report (no apostrophe here, gate 79 X1)
+  'rudeTurn','RUDE_WORDS','RUDE_SAYINGS','RUDE_AS','rudeWord','BLOCKS_K','blocksRead','blocksJoin','reportSaid','REPORT_WHY',
   // batch 18 TS12 (gate 585): the turn an idea of Strategy ends with - its rows, the exact table of king and pawn against king, the judge of a move, the move Show me plays and a kept place (no apostrophe here, gate 79 X1)
   'STRAT','STRAT_TURN','turnOf','turnUci','turnAt','turnNode','kpkTable','KPK','kpkNow','kpkMen','kpkPlies','kpkLook','turnJudge','turnShow','turnKept'];
 

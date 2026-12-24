@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 927ff93..4adcb9e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7865,7 +7865,7 @@
-        313 -> 320. A phone with a home indicator keeps it, since there the 8 is part of the indicator's band. */
-     if(_revRoom-thin.rows>=vw-2||safeBot>=1)return thin;
-     const flush=F({bars32:true,lines:1,tight:true,thin:true,flush:true});flush.rows=thin.rows-8;return flush;},[revStream,vp.h,vw,_revRoom,safeBot]);
+@@ -12143,3 +12143,3 @@ function AppMain(){
+     const flush=F({bars32:true,lines:1,tight:true,thin:true,flush:true});flush.rows=thin.rows-8;return flush;},[revStream,vp.h,vw,_revRoom,safeBot,padUp]);
 -  const revHead=revStream&&revFit.head;
 +  const revHead=revStream&&vp.h>=700;
    /* #555 B2, his q19 answer B (docs/run-answers build__1796689671409-q19-answer, 9:37pm EST Wed 9 Dec 2026): on the analysis board, where
-      Review's tall fit gives the room above the board (the eval graph's place), the ENGINE'S LINE goes there - caption and line - and the
-      band under the board keeps the move's sentence; the board stays at 226. His q21 answer A (build__1796689671409-q21-answer): that also
