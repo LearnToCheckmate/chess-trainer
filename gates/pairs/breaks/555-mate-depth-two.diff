@@ -1,15 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 738183bf..a5b28011 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2978,5 +2978,5 @@ function rtLadder0(a,ctx,V,L,w8only){
+@@ -4035,5 +4035,5 @@
    const F=(a&&a.fx)||null;   // #555 B2: the engine fact sheet (factSheet); with it, mates and threats come from the engine and from nothing else
    // W1, from the engine: the move allows a forced mate of ANY length (its line when the line reaches it)
 -  if(F&&F.after.mate&&F.after.mate.side===Ot&&F.after.line.sans.length){const n=F.after.mate.n,L1=F.after.line;const m0=uciToMove(post,L1.ucis[0]);
 +  if(F&&F.after.mate&&F.after.mate.side===Ot&&F.after.mate.n<=2&&F.after.line.sans.length){const n=F.after.mate.n,L1=F.after.line;const m0=uciToMove(post,L1.ucis[0]);
      const pl0=!!(m0&&np&&np.move&&fxU(np.move)===L1.ucis[0]);const R0=m0?rtN(post,m0,rNum,true):'';
-     if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+' mate.',engine:true};
-@@ -2990,5 +2990,5 @@ function rtLadder0(a,ctx,V,L,w8only){
+     if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+'.',engine:true};   /* the sentence ends with the move: it read 'Black mates at once: ...Qh4 mate.' */
+@@ -4048,5 +4048,5 @@
        return {w:'W1',t:'It allows mate in two: '+(run||RN)+'.'};}}
    // W3, from the engine: the mover had a forced mate of ANY length and the move played let it go (said for an Inaccuracy too)
 -  if(F&&F.best.mate&&F.best.mate.side===M&&!(F.after.mate&&F.after.mate.side===M)&&F.best.u){const bm0=uciToMove(pre,F.best.u);if(bm0){const n=F.best.mate.n,BN0=rtN(pre,bm0,num,false);
