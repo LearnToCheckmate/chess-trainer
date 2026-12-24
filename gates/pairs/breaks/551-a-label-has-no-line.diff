@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f62d21c9..f0c259be 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7012,3 +7012,3 @@ const PZ_LABEL={'Fork':BRIL_KIND_MEANING.fork,'Back-rank mate':BRIL_KIND_MEANING
+   'Decoy':'A sacrifice pulls a piece onto a square where it does its own side harm.','X-ray attack':'A piece attacks or guards right through another piece that stands in the way.',
+-  'Defensive move':'The best move stops their threat first and keeps what you have.','Calm move':'The key move is no check and no capture, and they have no good answer.','Zugzwang':'They would be fine if they could pass, but every move makes things worse.',
++  'Defensive move':'The best move stops their threat first and keeps what you have.','Calm move':'The key move is no check and no capture, and they have no good answer.',
+   'Kingside attack':'Your pieces attack the king on the kingside, the e to h files.','Queenside attack':'Your pieces attack the king on the queenside, the a to d files.','Exposed king':'Their king has little cover, so your checks and threats win something.',

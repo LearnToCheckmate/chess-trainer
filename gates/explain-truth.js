@@ -1,7 +1,7 @@
 // gates/explain-truth.js - #555 seat B2, jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04 (steps 1
 // and 5): THE TRUTH INSTRUMENT. It walks his 40 recorded games (gates/fixtures/kunal: the PGN, the review's raw engine output, and the engine
 // facts gates/record-kunal-40-facts.js recorded at depth 18), builds every Review line the tree under test shows (reviewText, and Coach's
-// take coachWorst) and JUDGES EACH SENTENCE AGAINST THE RECORDED ENGINE FACTS WITH ITS OWN CODE - not with the app's checker or its fact
+// take: takeCost since RV85, coachWorst before it) and JUDGES EACH SENTENCE AGAINST THE RECORDED ENGINE FACTS WITH ITS OWN CODE - not with the app's checker or its fact
 // sheet, so the thing measured is not the thing measuring (CLAUDE.md, "the check and the thing being checked were the same object").
 // The app is handed the same recorded engine output (as a.fx, built by the tree's own factSheet when it has one), so what is judged is
 // whether the WORDS say what the engine shows.
@@ -84,7 +84,7 @@ function walk(E,opts){opts=opts||{};const {P,D,F}=load();const facts=F.facts;con
       const ctx={pos:R.positions[i],ply:R.plies[i],prev:typeof E.revPrev==='function'?E.revPrev({plies:R.plies,positions:R.positions,analysis:A /* RV82: the sheet of the move before, as the app's review hands it */},i):A[i-1],next:A[i+1],   // RV49 (batch 18, B4): the move before as the app hands it (revPrev); it was the analysis row, which carries no move, so no take-back was ever read here
         nextPly:R.plies[i+1],nextPos:R.positions[i+1],moveNo:Math.floor(i/2)+1,label:Lb,userColor:voice==='mine'?M0:voice==='theirs'?OP(M0):null,maxw:150};
       let t=null;try{t=E.reviewText(a,ctx);}catch(x){t={line:'THREW '+x.message,more:''};}
-      let coach='';if(opts.coach!==false&&/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb)){try{coach=(E.coachWorst(rv,i,null)||{}).why||'';}catch(x){coach='THREW '+x.message;}}
+      let coach='';if(opts.coach!==false&&/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb)){try{if(typeof E.takeCost==='function'){const s=E.takeSlip(rv,i,null);coach=s?E.takePick(E.takeCost(s,E.rtV(null))):'';}else coach=(E.coachWorst(rv,i,null)||{}).why||'';}catch(x){coach='THREW '+x.message;}}
       rows.push({id,i,mv:(Math.floor(i/2)+1)+(i%2?'...':'.')+R.plies[i].san,label:Lb,slip:/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb),
         line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):'',coach,pos:R.positions[i],move:R.plies[i].move,post:R.positions[i+1],eng:ENG[i],own:(()=>{const nf=nullAfter(E,R.positions[i+1]);return nf?facts[key(nf)]||null:null;})() /* RV82: what the mover would do with one more move: his threat */,a,san:R.plies[i].san,ev2:e.ev2W[i] /* RV74: the review's own second choice, White's frame */,
         gi,voice,last:i===N-1,rep:(A[i+1]&&A[i+1].bestMove)||(R.plies[i+1]&&R.plies[i+1].move)||null,ev0:Math.max(-99,Math.min(99,e.evW[i]/100)),ev1:Math.max(-99,Math.min(99,e.evW[i+1]/100)),

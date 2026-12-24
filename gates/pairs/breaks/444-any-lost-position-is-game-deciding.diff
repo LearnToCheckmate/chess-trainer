@@ -1,11 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index b3531a5a..651434ff 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3589,5 +3589,5 @@ function revToughI(rv,uc){try{const an=(rv&&rv.analysis)||[],bk=(rv&&rv.summary&
- function revWinner(rv){try{const R=rv.headers&&rv.headers.Result;if(R==='1-0')return 'w';if(R==='0-1')return 'b';if(R==='1/2-1/2')return '';
-     const last=rv.positions[rv.plies.length];return last&&getStatus(last)==='checkmate'?(last.turn==='w'?'b':'w'):'';}catch(e){return '';}}
--function revDecided(rv,i){try{if(rv.cut)return false;const an=rv.analysis,a=an[i],m=revMover(rv,i),s=m==='w'?1:-1;if(revWinner(rv)!==(m==='w'?'b':'w'))return false;
-+function revDecided(rv,i){try{const an=rv.analysis,a=an[i],m=revMover(rv,i),s=m==='w'?1:-1;return s*a.evalAfter<=-3;
-     if(!(s*a.evalBefore>-1.5&&s*a.evalAfter<=-3))return false;   /* the review text's own bands (matStand): 'clearly better' from 1.5, 'winning' from 3 */
-     return !an.slice(i+1).some(x=>x&&typeof x.evalAfter==='number'&&s*x.evalAfter>-1.5);}catch(e){return false;}}
+@@ -4775,5 +4775,5 @@
+   // where it left that side, by the review's own bands (rtStand: about even under half a pawn, clearly better from a pawn and a half, winning from three); of a chance missed, with the chance
+   const a=s.e0,b=s.e1,me=V.k?(V.S(s.side)==='you'?'you':'them'):V.S(s.side),L5='left '+me+' losing';
+-  const w=a<=-1.5?['made a hard game harder']:b<=-3?(a>=3?['turned a winning game into a losing one','threw a winning game away']:a>=0.5?['turned a good game into a losing one',L5]:a>-0.5?['turned an even game into a losing one',L5]:[L5]):
++  const w=b<=-3?['turned an even game into a losing one']:a<=-1.5?['made a hard game harder']:b<=-3?(a>=3?['turned a winning game into a losing one','threw a winning game away']:a>=0.5?['turned a good game into a losing one',L5]:a>-0.5?['turned an even game into a losing one',L5]:[L5]):
+     b>=(a>=3?1.5:0.5)&&a>=1.5?['gave back '+(b<=a*0.7?'much':'part')+' of '+my+' lead']:a>=3?['let a winning game go']:a<=-0.5?['made '+my+' game harder']:b<=-0.5?['gave '+them+' the better game']:a>=0.5?['gave '+my+(a>=1.5?' lead':' edge')+' away']:['cost '+me+' a little'];
+   return say(...((s.L==='Miss'||s.w==='W3')&&BN?w.map(x=>'missed '+BN+' and '+x):[]),...w);}

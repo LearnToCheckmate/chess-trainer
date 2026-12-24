@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6680,7 +6680,7 @@
+ const spotWorkTidy=(o)=>{const num=(x)=>typeof x==='number'&&isFinite(x)&&x>0,rec=(x)=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},by=(x)=>Object.keys(rec(x)).sort(),s={},said={},O=rec(o);
+   for(const id of by(O.s)){const w=rec(O.s[id]),p={};for(const f of by(w.p)){const x=rec(w.p[f]);if(num(x.t))p[f]=x.again?{t:x.t,again:x.again}:{t:x.t,ok:1};}if(Object.keys(p).length)s[id]={at:num(w.at)?w.at:Math.min(...Object.values(p).map(x=>x.t)),p};}
+   for(const id of by(O.said))if(num(O.said[id]))said[id]=O.said[id];return {s,said};};
+-const spotWorkJoin=(a,b)=>{const A=spotWorkTidy(a),B=spotWorkTidy(b);for(const id of Object.keys(B.s)){const y=B.s[id],x=A.s[id]||(A.s[id]=y);for(const f of Object.keys(y.p))if(!x.p[f]||y.p[f].t>x.p[f].t)x.p[f]=y.p[f];x.at=Math.min(x.at,y.at);}
++const spotWorkJoin=(a,b)=>{const A=spotWorkTidy(a),B=spotWorkTidy(b);for(const id of Object.keys(B.s)){const y=B.s[id],x=A.s[id]||(A.s[id]=y);for(const f of Object.keys(y.p))if(!x.p[f]||y.p[f].t<x.p[f].t)x.p[f]=y.p[f];x.at=Math.min(x.at,y.at);}
+   for(const id of Object.keys(B.said))A.said[id]=Math.min(A.said[id]||Infinity,B.said[id]);return spotWorkTidy(A);};
+ const spotWorkLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(SPOT_W)||'null');}catch(e){}return spotWorkTidy(o);};
+ const spotWorkSave=(o)=>{try{localStorage.setItem(SPOT_W,JSON.stringify(spotWorkTidy(o)));}catch(e){}};

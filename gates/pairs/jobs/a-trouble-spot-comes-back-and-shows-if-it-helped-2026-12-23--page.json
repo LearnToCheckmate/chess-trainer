@@ -1,0 +1,62 @@
+{
+ "job": "a-trouble-spot-comes-back-and-shows-if-it-helped-2026-12-23",
+ "about": "DR14 (#557, batch 18 B13), ON THE SCREEN, over the gate's made-up player with every reading and position in the store: the games since the practice on their own line, green where they went better; how many positions are due in the page's first line and on the spot's door; the mended spot under the cards; the coach's line on Home that names a new spot once, never after that, and leaves the last day of a streak its place; and a missed position that is on the door on its day alone. The rules themselves are in the first file. The count on Review's own first page waits for his pick of the door (question 38 of the run).",
+ "gate": "gates/regress/568-a-trouble-spot-comes-back-and-shows-if-it-helped.js",
+ "env": {
+  "CT_G568_ONLY": "page",
+  "CT_G568_GEOS": "kunal761,se,w812h375"
+ },
+ "checks": [
+  "^TC-DR14[p-w] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the page",
+   "match": "^TC-DR14p "
+  },
+  {
+   "name": "Home",
+   "match": "^TC-DR14q "
+  },
+  {
+   "name": "the clock on the screen",
+   "match": "^TC-DR14r "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "home-says-it-on-every-visit",
+   "patch": "breaks/568-home-says-it-on-every-visit.diff",
+   "why": "that Home has named the spot is not kept, so it names it again at the next visit",
+   "mustFailIn": [
+    "Home"
+   ]
+  },
+  {
+   "name": "green-whatever-came-of-it",
+   "patch": "breaks/568-green-whatever-came-of-it.diff",
+   "why": "the line since the practice is green whether it went better or not",
+   "mustFailIn": [
+    "the page"
+   ]
+  },
+  {
+   "name": "the-tap-opens-the-coach",
+   "patch": "breaks/568-the-tap-opens-the-coach.diff",
+   "why": "a tap on the line that names the spot opens the coach's plan and not the page",
+   "mustFailIn": [
+    "Home"
+   ]
+  },
+  {
+   "name": "a-spot-is-used-up-where-nobody-can-read-it",
+   "patch": "breaks/568-a-spot-is-used-up-where-nobody-can-read-it.diff",
+   "why": "on the smallest phone held sideways the coach's line has no place, and the spot is counted as named all the same",
+   "mustFailIn": [
+    "Home"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

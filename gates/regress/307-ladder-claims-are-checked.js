@@ -21,7 +21,8 @@
 // back, 1 fork whose bishop is pinned to its king) and 0 after.
 //  TC-R560a every rung sentence the review shows over his games passes the checker (0 failures).
 //  TC-R560b each of the ten false sentences, by ply: the review line does not carry it, the ladder returns W8 and says which rung it
-//           refused, and Coach's take (coachWorst) does not name it either.
+//           refused, and Coach's take does not name it either. RE-KEYED RV85 (batch 18, B12): the take says what a slip cost in words of its own (takeCost), so a refused claim is
+//           looked for there by what it claims - a piece lost, a fork; a source from before RV85 is read through coachWorst, by the sentence itself, as it was.
 //  TC-R560c the refused set over his games is exactly those plies (ten until #555 B2, twelve then: two W5 plies fall through to a refused W6; nine since batch 18 RV81: three are not made at all) (a parse or rule change that refuses more or fewer is seen here).
 //  TC-R560d every rung sentence in his games is READ by the checker (no 'sentence not read'), so the check cannot pass by not parsing.
 //  TC-R560e the checker is not a rubber stamp: it accepts the other 249 rung sentences (no blanket refusal), with each rung W1..W6 met.
@@ -48,6 +49,7 @@ const TEN=[['1028125854','21.Bf5','W6'],['174422119718','11...Bg4','W6'],['17442
 // RE-KEYED [batch 18 RV81, the reason for a slip is true and says what it cost]: three of the twelve ('Bishop and knight both aim at Black’s pawn on e5, and only Black’s pawn guards it' of 8...Bg6 and
 // 9...Qd7, the pawn on g4 of 26.g4) are not made at all now: the ladder asks what the captures there win before it says it. Nothing is left to refuse, and the sentence must not be back
 const GONE=[['174242764328','26.g4',/both aim at White’s pawn on g4/],['174143105562','9...Qd7',/both aim at Black’s pawn on e5/],['174143105562','8...Bg6',/both aim at Black’s pawn on e5/]];
+const TC=typeof E.takeCost==='function';   // RV85
 const NG=process.env.CT_G307_GAMES?parseInt(process.env.CT_G307_GAMES,10):Infinity;
 
 L.run(async()=>{
@@ -64,7 +66,7 @@ L.run(async()=>{
       const shown=E.rtLadder(a,ctx,E.rtV(null),Lb);const raw=CK.rtLadder0(a,ctx,CK.rtV(null),Lb,false);
       rows.push({id,i,mv:(Math.floor(i/2)+1)+(i%2?'...':'.')+R.plies[i].san,shown,raw,ckShown:CK.ladderClaimCheck(a,ctx,shown),ckRaw:CK.ladderClaimCheck(a,ctx,raw),
         line:(()=>{try{const t=E.reviewText(a,ctx);return t?((t.line||'')+' | '+(t.more||'')):'';}catch(x){return 'THREW '+x.message;}})(),
-        coach:(()=>{try{return (E.coachWorst(rv,i,null)||{}).why||'';}catch(x){return 'THREW '+x.message;}})()});}}
+        coach:(()=>{try{if(TC){const s=E.takeSlip(rv,i,null);return s?E.takePick(E.takeCost(s,E.rtV(null))):'';}return (E.coachWorst(rv,i,null)||{}).why||'';}catch(x){return 'THREW '+x.message;}})()});}}
   const rung=rows.filter(r=>r.shown&&r.shown.w!=='W8'&&r.shown.t),rawRung=rows.filter(r=>r.raw&&r.raw.w!=='W8'&&r.raw.t);
   L.say(games>0&&rows.length>0&&rung.length>0,'TC-R560 PRECONDITION his games walked: '+games+' games, '+plies+' plies, '+rows.length+' graded slips, '+rung.length+' rung sentences shown ('+Math.round((Date.now()-t0)/1000)+' s)');
 
@@ -76,7 +78,7 @@ L.run(async()=>{
   for(const [g,mv,w] of TEN){const r=rows.find(x=>x.id===g&&x.mv===mv);
     if(!r){L.say(NG<Infinity,'TC-R560b '+g+' '+mv+': the ply is in the corpus walked'+(NG<Infinity?' (not walked: CT_G307_GAMES)':''));continue;}
     const said=[r.raw&&r.raw.t,r.raw&&r.raw.short].filter(Boolean);
-    const inLine=said.filter(s=>r.line.indexOf(s)>=0),inCoach=said.filter(s=>r.coach===s);
+    const inLine=said.filter(s=>r.line.indexOf(s)>=0),inCoach=TC?(/^\S+ (?:lost |allowed \S+, (?:forking |a fork))/.test(r.coach)||!r.coach||/^THREW/.test(r.coach)?[r.coach||'nothing']:[]):said.filter(s=>r.coach===s);
     L.say(!!r.raw&&r.raw.w===w&&!r.ckRaw.ok&&r.shown.w==='W8'&&r.shown.refused===w&&inLine.length===0&&inCoach.length===0,
       'TC-R560b '+g+' '+mv+': the '+w+' sentence ("'+(r.raw&&r.raw.t||'').slice(0,90)+'") fails ('+(r.ckRaw.why||[]).join('; ')+') and is not shown: the ladder gives '+(r.shown&&r.shown.w)+' (refused '+(r.shown&&r.shown.refused)+'), the line reads "'+r.line.slice(0,110)+'"',{inLine,inCoach,coach:r.coach});}
 

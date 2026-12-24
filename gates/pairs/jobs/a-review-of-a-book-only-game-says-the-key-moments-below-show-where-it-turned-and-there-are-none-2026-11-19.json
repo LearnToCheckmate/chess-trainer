@@ -11,10 +11,10 @@
  ],
  "breaks": [
   {"name": "book-branch-for-not-lost-gone", "patch": "breaks/g201-book-branch-not-lost-gone.diff",
-   "why": "a won or drawn game with nothing graded is told 'Solid, accurate game throughout.' again (re-made at RV69: the words are part of Coach's take now)",
+   "why": "a won or drawn game with nothing graded is told 'Solid, accurate game throughout.' again (re-made at RV69 and RV85: the words are part of Coach's take now)",
    "mustFailIn": ["kunal761", "se 320x568"]},
   {"name": "lost-says-key-moments-below", "patch": "breaks/g201-lost-says-key-moments-below.diff",
-   "why": "a lost game of book moves is told 'The key moments below show where it turned.' again, with no key moments to show - the defect as found (re-made at RV69)",
+   "why": "a lost game of book moves is told 'The key moments below show where it turned.' again, with no key moments to show - the defect as found (re-made at RV69 and RV85)",
    "mustFailIn": ["kunal761", "se 320x568"]}
  ],
  "timeoutSec": 1200

@@ -71,7 +71,8 @@ const APP=(()=>{try{const a=SRC.indexOf('const LIB_RENAMED='),b=SRC.indexOf('con
   const M=new Function('LIB',SRC.slice(a,b)+';return {migLearnProg,migTrain,migSlate,LIB_RENAMED};')(LIB),G=new Function('LIB',SRC.slice(g0,g1)+';return {libGroups};')(LIB);return {...M,...G};}catch(e){return {err:String(e&&e.message||e)};}})();
 const KEPT=[['Fishing Pole Trap',null],['Nakhmanson Gambit',null],['Halloween Gambit','Critical (5...Ng6 6.e5)'],['Rousseau Gambit','Popular mistake (4.Nc3)']];
 // the places the lessons had in the library before this job (LIB indexes, which ct_lastlesson stores): four pins, the last lesson's among them, and the count
-const PLACE=[["Swallow's Tail Mate",148],['Queen Mate: the Box Method',165],['Nakhmanson Gambit',161],['Fishing Pole Trap',47]],WERE=166;
+// LS42 (#557, batch 18, B9): fourteen lessons are a line of another now, so the numbers after them are lower (148, 165, 161 and 166 before); the app moves a stored number once (LIB_IDX_557, gate 590)
+const PLACE=[["Swallow's Tail Mate",135],['Queen Mate: the Box Method',151],['Nakhmanson Gambit',147],['Fishing Pole Trap',47]],WERE=152;
 // ── TC-LS36-07 and 08: THE ENGINE'S READINGS. Nothing is searched here: the fixture holds the app's own engine (stockfish-18-lite-single, one thread) at depth 18 for every position of the seven lessons'
 // lines, by its FEN, in hundredths of a pawn from White's side, and for the few other positions the words speak of. A line whose moves change has a position without a reading, which is a red line: read it again.
 const FXF=process.env.CT_LS36_FX||path.join(__dirname,'..','fixtures','563-engine-depth-18.json');
@@ -140,7 +141,7 @@ if(require.main===module)L.run(async()=>{
   L.say(!off.length&&!!DV&&LIB.indexOf(DV)>=WERE,'TC-LS36-06 node the '+WERE+' lessons that were there keep their places in the library, and the new one stands after them ('+LIB.indexOf(DV)+')'+(off.length?' - NOT: '+off.join('; '):''),{off,at:LIB.indexOf(DV)});
   L.say(KEPT.every(([n,v])=>!!lineOf(lesson(n),v)),'TC-LS36-06 node the four lines whose moves changed keep their names, which their days are kept under',KEPT.map(([n,v])=>n+(v?' > '+v:'')));
   // the engine
-  const rows=[],holes=[],seen=new Set();for(const a of ALL)if(SEVEN.includes(a.o.name)&&!a.r.bad){[...a.r.P,a.r.end].forEach((g,i)=>{if(pawns(g)==null)holes.push(a.name+' after '+i);});
+  const rows=[],holes=[],seen=new Set();for(const a of ALL)if(SEVEN.includes(a.o.name)&&!a.x.noBook/* LS40 (batch 18): the side lines his own games asked for came later; gate 589 has their moves read by the engine */&&!a.r.bad){[...a.r.P,a.r.end].forEach((g,i)=>{if(pawns(g)==null)holes.push(a.name+' after '+i);});
     // a move that a side line shares with the lesson's own line is one move, and is said where the lesson teaches it first
     a.r.P.forEach((g,i)=>{if(g.turn!==a.o.side)return;const k=a.o.name+'|'+E.toFEN(g)+'|'+a.x.line[i];if(seen.has(k))return;seen.add(k);const p=pawns(g),q=pawns(E.makeMove(g,a.r.M[i])),s=a.o.side==='w'?1:-1;if(p==null||q==null)return;rows.push({l:a.o.name,v:a.x===a.o?null:a.x.name,n:i+1,m:a.x.line[i],was:p,is:q,cost:Math.round(100*(Math.min(10,Math.max(-10,s*p))-Math.min(10,Math.max(-10,s*q))))/100});});}
   L.say(!!ENG&&ENG.depth===18&&!holes.length&&rows.length>=50,'TC-LS36-07 node DENOMINATOR every position of the '+SEVEN.length+' lessons\' lines has the engine\'s reading at depth 18 ('+(ENG?Object.keys(ENG.positions||{}).length:0)+' positions, '+rows.length+' taught moves)'+(holes.length?' - NOT '+holes.length+': '+holes.slice(0,4).join('; '):''),{depth:ENG&&ENG.depth,holes:holes.slice(0,10)});

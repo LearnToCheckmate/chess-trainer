@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17967,7 +17967,7 @@
+      page. The last day of his streak goes before it, and where the line has no place (_noCoach) the spot waits. It counts as named once it has stood there for 600 ms, or is tapped: the fit of Home takes
+      the line away a moment after Home opens where there is no room for it, and a spot nobody has read is not used up. */
+   const [homeSpot,setHomeSpot]=useState(null),spotSaid=(id)=>{const W=spotWork();if(!W.said[id]){W.said[id]=Date.now();spotWorkSave(W);}};
+-  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(_noCoach||streakRisk())return;if(!homeSpot){const f=spotKept().f,x=f.length?spotTell(f,spotWork(),Date.now()):null;if(x)setHomeSpot(x);return;}
++  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(streakRisk())return;if(!homeSpot){const f=spotKept().f,x=f.length?spotTell(f,spotWork(),Date.now()):null;if(x)setHomeSpot(x);return;}
+     const t=setTimeout(()=>spotSaid(homeSpot.id),600);return ()=>clearTimeout(t);},[homeScreen,_noCoach,streakDismiss,homeSpot]);
+   const openCoach=()=>{if(isPro){setCoachOpen(true);}else if(coachUsed/* AC20 */<COACH_FREE_LOOKS){setCoachFree(coachFree+1);setCoachOpen(true);}else{openAcct(COACH_PRO_MSG);}};   /* Pro opens it, the free looks open it, then the message that says why (#553 q28, AC8) */
+   useLayoutEffect(()=>{   // #550 DSK-09: fit Play setup to the window height on a wide window

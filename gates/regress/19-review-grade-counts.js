@@ -146,7 +146,7 @@ const OPENING_LINES=(()=>{
   try{ require(LESSONS_JS); } finally { global.window=prev; }
   const OP=(g.CTLESSONS&&g.CTLESSONS.OPENINGS)||[];
   const out=[];
-  for(const o of OP){ if(o.line)out.push(o.line); if(o.vars)for(const v of o.vars)if(v.line&&!v.noBook/* LS40, batch 18: such a side line is no book */)out.push(v.line); }
+  for(const o of OP){ if(o.line)out.push(o.bookPlies>0?o.line.slice(0,o.bookPlies):o.line/* LS42, batch 18: as the app reads it, a lesson's line can go on past its book */); if(o.vars)for(const v of o.vars)if(v.line&&!v.noBook/* LS40, batch 18: such a side line is no book */)out.push(v.line); }
   return out;
 })();
 

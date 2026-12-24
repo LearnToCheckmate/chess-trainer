@@ -1,19 +1,24 @@
 diff --git a/chess.jsx b/chess.jsx
-index cc5c47e..e49cf9e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10076,3 +10076,3 @@ function AppMain(){
+@@ -10904,5 +10904,5 @@
+       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
        case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);}break;
 -      case 'ct_elo':setMyElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
 +      case 'ct_elo':setCpuElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
        case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
-@@ -10088,3 +10088,3 @@ function AppMain(){
+       case 'ct_coachstyle':if(v)setCoachStyle(v);break;
+@@ -10916,5 +10916,5 @@
+       case 'ct_evalgraph':setEvalGraph(v!=='0');break;
        case 'ct_sound':setSoundOn(v!=='0');break;
 -      case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
 +      case 'ct_bot':setSelBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
+       case 'ct_spotwork':spotWorkRef.current=null;repaint();break;   // DR13: read from the store again, by the page and by the practice
        case 'ct_firststeps':repaint();break;   // LS44: Home reads the store as it draws, for its card and for Next; the page itself is not open now (syncFrontRef)
-@@ -12810,3 +12810,3 @@ function AppMain(){
+@@ -13681,5 +13681,5 @@
+     scanArmRef.current=false;scanGameRef.current=r.scan||null;setScanGame(r.scan||null);setScanBest(null);
      coachIdRef.current=r.coach?r.coach.id:null;setCoachGame(!!r.coach);setCoachNotes(r.coach?r.coach.notes:{});setCoachReqs(r.coach?r.coach.reqs:[]);setCoachNoteAt(null);setCoachEngTxt('');
 -    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);pinLevel({elo:typeof r.elo==='number'?r.elo:myElo,bot:r.bot||null});   /* AC12, rule 6: the game's own, from its record; what he set stays as it is */
 +    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);setCpuElo(r.elo);setSelBot(r.bot);   /* AC12, rule 6: the game's own, from its record; what he set stays as it is */
      playEndRef.current=null;setPlayEnd(null);setPreMv(null);setPromo(null);setPvIdx(null);eloDoneRef.current=false;setEloMsg('');setThinking(false);setPlayHintMv(null);
+     setGame(K.game);setPlayHist(K.hist);setLastMv(K.last);setClock(r.clk?{w:r.clk.w,b:r.clk.b,run:r.clk.run}:{w:0,b:0,run:false});

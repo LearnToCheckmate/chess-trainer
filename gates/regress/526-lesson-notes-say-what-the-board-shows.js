@@ -16,7 +16,7 @@
 //   TC-LS28-04  HITS: a square or man that a note says is hit, guarded, eyed or covered is looked at by a man of the side that moved (an enemy man on the way, or his own rook, bishop, queen or pawn looking the same way, does
 //               not stop the look; any other man of his own does), or is after the move the sentence names; "hits the queen" needs a queen that is hit; "nothing guards" needs nobody.
 //   TC-LS28-05  A MAN ON A SQUARE stands there before or after the move, or can go there next; "no knight on c6" finds none.
-//   TC-LS28-06  FILES: an "open" file has no pawn of the side that uses it, a "half-open" one only the other side's.
+//   TC-LS28-06  FILES: an "open" file has no pawn on it at all, a "half-open" one only the other side's (till LS43 an "open" one could hold the other side's; a tap on the words now says "no pawns on it").
 //   TC-LS28-07  COUNTS: pawns and pieces up or down, "for the pawn", level material, the bishop pair, the second or third attacker, development that is called complete.
 //   TC-LS28-08  MOVES a note names can be played on its board, on the one before, in the line, or one move later; a move with a number has the right number.
 //   TC-LS28-09  "Symmetrical" structures have pawns on the same files, and "forced" or "its only move" stands on a position with one legal move.
@@ -104,7 +104,7 @@ for(const n of NOTES){const {a,z,me}=n,he=opp(me);
       say('man',n,ok,'no '+(own?own[1]+' ':'')+w+' on '+q);}
     // FILES
     for(m of t.matchAll(/\b(half-open|open)\s+([a-h])(?:-?(?:\s+and\s+|\/)([a-h]))?-?\s?files?\b/gi)){if(/\b(to|and|:)\s+$/i.test(t.slice(0,m.index))&&/^open/i.test(m[1])&&/^(Offer|The|Chip|Undermine)/i.test(t)&&!/\bthe\s+$/.test(t.slice(0,m.index)))continue;
-      for(const f of [m[2],m[3]].filter(Boolean)){const x=f.toLowerCase().charCodeAt(0)-97,own=count(z.board,me,(p,r,c)=>p.t==='p'&&c===x),his=count(z.board,he,(p,r,c)=>p.t==='p'&&c===x);say('file',n,/^half/i.test(m[1])?(own===0&&his>0):own===0,'the '+f+'-file has '+own+' pawn(s) of his own and '+his+' of the other side');}}
+      for(const f of [m[2],m[3]].filter(Boolean)){const x=f.toLowerCase().charCodeAt(0)-97,own=count(z.board,me,(p,r,c)=>p.t==='p'&&c===x),his=count(z.board,he,(p,r,c)=>p.t==='p'&&c===x);say('file',n,/^half/i.test(m[1])?(own===0&&his>0):own===0&&his===0,'the '+f+'-file has '+own+' pawn(s) of his own and '+his+' of the other side');}}
     // COUNTS
     const up=(c,g)=>worth(g.board,c)-worth(g.board,opp(c)),either=(i,f)=>{const s=sideOf(t,i,n);return s?f(s):f(me)||f(n.l.side);};
     for(m of t.matchAll(/\b(a|one|two|three|(?:only )?the one)\s+(?:clean\s+|whole\s+)?pawns?\s+(up|down)\b|\b(up|down)\s+(?:only\s+)?(the one|a|one|two|three)\s+(?:clean\s+)?pawns?\b(?! or)/gi)){const k=NUM[(m[1]||m[4]).toLowerCase().replace(/^only |the one/g,'')||'one'],u=/up/i.test(m[2]||m[3])?1:-1;say('count',n,either(m.index,s=>up(s,z)===u*k),'material is '+up('w',z)+' for White');}
