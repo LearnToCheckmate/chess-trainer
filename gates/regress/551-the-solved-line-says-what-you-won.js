@@ -32,7 +32,10 @@
 // KNOW ITS LIMIT: the 60 lines a second reader checks are read by a person (CT_G551_LIST=60 prints them), not here. A Lichess puzzle whose gain comes after its last move keeps "Solved!" alone: nothing is claimed.
 // CT_G551_BLOCKS=words,screen,daily; CT_G551_GEOS=kunal761,se,side. FOR A SECOND READER: CT_G551_LIST=60 prints sixty lines spread over the pack, each with its first board, its moves, its last board
 // and its sentence, and runs nothing else; CT_G551_LIST=g97,g150 prints those.
-// CONTROLS: gates/pairs/jobs/the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23.json.
+// CONTROLS: gates/pairs/jobs/the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23.json (the words) and ...--the-screens.json (the screens: none of its three breaks has run).
+// CONTROL-RECORD: 7ef9d48a 2026-12-24 total=13 red=6 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G551_BLOCKS=words how=#557 PZ23 (batch 18, B1): breaks/551-the-line-ends-in-follows.diff - red: TC-PZ23b (147 lines end in "follows" again), e, f, g, h (no end written by hand is left to hold), i; the real code 13 of 13
+// CONTROL-RECORD: 7ef9d48a 2026-12-24 total=13 red=2 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G551_BLOCKS=words how=#557 PZ23 (batch 18, B1): breaks/551-the-last-capture-is-called-the-gain.diff - red: TC-PZ23c (26 lines name the wrong gain), i; the real code 13 of 13
+// CONTROL-RECORD: 7ef9d48a 2026-12-24 total=13 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G551_BLOCKS=words how=#557 PZ23 (batch 18, B1): breaks/551-a-label-has-no-line.diff - red: TC-PZ23j (Zugzwang); the real code 13 of 13
 const fs=require('fs'),path=require('path');const L=require('../lib');const E=require('../engine-extract');const T=require('../tactic-rules');
 const BLOCKS=(process.env.CT_G551_BLOCKS||'words,screen,daily').split(',');const few=(l)=>l.length?': '+l.slice(0,3).join('; '):'';
 const src=fs.readFileSync(E.SRC_PATH,'utf8'),lines=src.split('\n');
