@@ -3916,6 +3916,28 @@ gates/pairs/jobs/merida-leaves-the-piece-styles-and-classic-names-its-freer-lice
 | TC-LS46f-h | US-R428 | Gate 611, no browser: (f) the winners are named as they write their names, British India stands beside Sultan Khan and nowhere else, and (must not) no flag, no picture, no web address and no word that ties a player to the app; (g) the sentences speak to him as the winner, never call the winner by a color or a name, (must not) write no move down before it is found, and no two are the same; (h) the line at the end is the one whose source is kept, and what it says was given up is gone from the last board. |
 | TC-LS46r | US-R428 | Gate 611, no browser: the reader of facts says no as well as yes: each form of a fact is asked once where it is so and once where it is not, on a board written by hand and on the Opera Game. |
 
+## Registered at batch 18 from the gate's own source - THE DRILLS AND THE NEW TRAININGS COUNT FOR THE DAY (TC-HM24)
+
+HM24, jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24 (question 323, answer A). Gate 623 opens each training by its own door, plays it on the board, reads Home by its words, and runs
+functions/alerts.js on the day as the app stored it. Every part begins with a streak of four that ended yesterday, so a day that does not count is seen at once. The controls are the breaks of
+gates/pairs/jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24.json.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-HM24a | US-R439 | Gate 623, IN NODE, the app's own rule for two phones: the cards of a drill are put together, a drill counted on both is one step and two drills are two, the later day stands whole, what brings nothing new changes nothing, and a record with a bad entry keeps its good ones. |
+| TC-HM24b | US-R439 | Gate 623, IN NODE, DENOMINATOR: the evening function speaks to the player whose streak of yesterday ends tonight, once, and to nobody whose day is done or whose streak has ended. |
+| TC-HM24c | US-R439 | Gate 623 at 375x761 and 320x568, DENOMINATOR: each training was opened and played, with what the screen said of every card. |
+| TC-HM24d | US-R439 | Gate 623: four cards of a drill, right and wrong ones, are nothing yet; opened again, a card he had answered is answered once more and is no fifth one; a right move that only goes on (a trouble spot's card of two moves) is no answer yet. |
+| TC-HM24e | US-R439 | Gate 623: the fifth card counts. Home says one more, the streak is one longer and its warning has gone. |
+| TC-HM24f | US-R439 | Gate 623, (must not): a second round of the same training on the same day adds nothing. |
+| TC-HM24g | US-R439 | Gate 623: a try that was lost in Win them now, and an ending opened and left, are nothing; the win taken and the ending held count. |
+| TC-HM24h | US-R439 | Gate 623: a great game read up to its last question is nothing yet, to its end it counts; (must not) opened again the next day, at its end, it adds nothing. |
+| TC-HM24i-j | US-R439 | Gate 623, after each training: (i) the next day the streak stands and the day begins at 0 of 3; (j) with the day as it was before it one alert goes out in the evening, with the day after it none. |
+| TC-HM24k | US-R439 | Gate 623: a lesson, a puzzle and a drill are the whole day, with its toast; with both puzzles done a drill adds nothing on the card; a lesson and two puzzles are a whole day as before. |
+| TC-HM24l | US-R439 | Gate 623 at 375x761, 320x568 and 568x320: the line under the three dots, the warning and the coach's row name a lesson, a puzzle and a drill, whole and at 12 points or more. |
+| TC-HM24m | US-R439 | Gate 623: three cards before midnight and two after it, in an app nobody closed, are no day; the five of the new day are, and they are the new day's. |
+| TC-HM24n-o | US-R439 | Gate 623: (n) three cards in one tab and two others in a second tab are five; (o) the account brings another phone's three cards and its win, and with two cards here the day has both, here and in what goes up. |
+| TC-HM24u | US-R439 | Gate 623: zero app errors in every part. |
 ## Registered at batch 18 from the gate's own source - online play stays fair when a line drops (gates/regress/622-online-play-stays-fair-when-a-line-drops.js)
 
 *Story US-R438; jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, from the final read's second part. Block node needs no browser: whole games between two phones, second by second on one made-up clock, with the app's own functions, index.html's own bridge and firestore.rules itself on one store. Block screen is read at 375x761 and 320x568.*
