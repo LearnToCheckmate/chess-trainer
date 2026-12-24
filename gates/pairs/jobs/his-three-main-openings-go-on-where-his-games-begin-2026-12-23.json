@@ -46,6 +46,12 @@
    "patch": "breaks/589-a-taught-move-that-loses-a-knight.diff",
    "why": "after 4.O-O the Rousseau ends 8...Rh8, which chases the queen and leaves the knight on g6 to a check, where it taught 8...Kf7; its note is untouched",
    "mustFailIn": ["every taught move by the engine", "the score at each line's end"]
+  },
+  {
+   "name": "words-under-the-held-button",
+   "patch": "breaks/589-words-under-the-held-button.diff",
+   "why": "on a card too tall for the phone the held button stands 14 points higher, as before, and a strip of the words shows under it",
+   "mustFailIn": ["on the smallest phone"]
   }
  ],
  "timeoutSec": 1800

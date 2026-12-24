@@ -30,7 +30,8 @@
 //   TC-LS40i the score at each line's end is what its last note says.
 //   ON THE SCREEN (his phone 375x761 with insets 51,31, and 320x568)
 //   TC-LS40j the Colle's first card has the box YOUR GAMES with its sentence, between its first text and its plan, whole and not under 12 points.
-//   TC-LS40k its button is on the screen as the card comes up, 44 tall and under the finger.
+//   TC-LS40k its button is on the screen as the card comes up, 44 tall and under the finger; and on a card that is too tall for the phone (the Rosen Trap's at 320x568) it is held at the
+//            card's foot, with no strip of the words showing under it.
 //   TC-LS40l under it "Side lines" and the lesson's side lines by name, in the file's order, each 44 tall and under the finger once the card is scrolled to it; a tap opens that line, with
 //            its own first card.
 //   TC-LS40m four games are too few (the French), and games with the other color are not this lesson's (White's Italian): no box; the first card is there.
@@ -41,7 +42,8 @@
 // SWITCHES: CT_G589_PARTS=node,engine,screen (all by default; the node half always runs); CT_G589_GEOS=kunal761,se; CT_LESSONS=<file> reads another lessons.js in the node and engine halves.
 //   CT_G589_LINES=<words> reads only the side lines whose lesson and name match, in the engine half (a scoped run says so and is never the whole of it). CT_SHOTS=<dir> writes pictures.
 // KNOW ITS LIMIT: depth 18 in node, one thread; the box is read in this machine's font; that his own games give the picture's numbers is read outside the repository.
-// NO CONTROL HAS RUN YET ON THE SCREEN HALF, AND THE SCREEN HALF HAS NOT RUN (24 Dec 2026).
+// NO CONTROL HAS RUN YET ON THE SCREEN HALF, AND THE SCREEN HALF HAS NOT RUN (24 Dec 2026). The engine half has, in two scoped runs that make the whole (Rosen|Rousseau, then Colle: 2 of 2 green
+// each); with the break a-taught-move-that-loses-a-knight and CT_G589_LINES=Rousseau TC-LS40h is red (8...Rh8 costs 988), and that run was stopped before TC-LS40i.
 // CONTROL-RECORD: 6823bef5 2026-12-24 total=8 red=4 scope=env:CT_G589_PARTS=node how=#557 LS40 (batch 18, B11), THE LESSONS AS THEY WERE (gates/pairs/breaks/589-the-lessons-stop-where-they-did.diff: the seven side lines taken out) - red: TC-LS40a to d; with them in, 8 of 8 in the same run
 // CONTROL-RECORD: 6823bef5 2026-12-24 total=8 red=3 scope=env:CT_G589_PARTS=node how=#557 LS40 (batch 18, B11), the app finds no games for any lesson, as before - red: TC-LS40e, f and one of g
 // CONTROL-RECORD: 6823bef5 2026-12-24 total=8 red=2 scope=env:CT_G589_PARTS=node how=#557 LS40 (batch 18, B11), a box from four games on - red: TC-LS40e (the French and the Queen's Gambit get one) and f
@@ -176,7 +178,7 @@ const READ=()=>{const t=e=>(e.innerText||'').replace(/\s+/g,' ').trim(),r1=v=>Ma
   const s=small(c,/^You have reached this \d+ times/i),hd=small(c,/^Your games$/i),rows=[],lh=small(c,/^Side lines$/);
   if(lh){const w=lh.parentElement;for(const b of w.querySelectorAll('button')){const st=c.scrollTop;const r0=b.getBoundingClientRect();b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);rows.push({t:t(b).replace(/^\u2713\s*/,''),h:r1(r0.height),hit:!!q&&(q===b||b.contains(q)),cut:b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1});c.scrollTop=st;}}
   const fs=s?Math.min(parseFloat(getComputedStyle(s).fontSize),hd?parseFloat(getComputedStyle(hd).fontSize):99):null;
-  out.card={words:t(c),box:box(c),vh:innerHeight,vw:innerWidth,said:s?t(s):null,head:hd?t(hd):null,sBox:s?box(s):null,fs,cut:s?(s.scrollWidth>s.clientWidth+1||s.scrollHeight>s.clientHeight+1):null,rows,go:{box:box(go),h:r1(g.height),hit:!!h&&(h===go||go.contains(h)),inCard:g.bottom<=cr.bottom+0.5&&g.top>=cr.top-0.5},scroll:c.scrollHeight-c.clientHeight};return out;};
+  out.card={words:t(c),box:box(c),vh:innerHeight,vw:innerWidth,said:s?t(s):null,head:hd?t(hd):null,sBox:s?box(s):null,fs,cut:s?(s.scrollWidth>s.clientWidth+1||s.scrollHeight>s.clientHeight+1):null,rows,go:{box:box(go),h:r1(g.height),held:getComputedStyle(go).position==='sticky',under:r1(cr.bottom-g.bottom),hit:!!h&&(h===go||go.contains(h)),inCard:g.bottom<=cr.bottom+0.5&&g.top>=cr.top-0.5},scroll:c.scrollHeight-c.clientHeight};return out;};
 const SHEET=()=>{const t=e=>(e.innerText||'').replace(/\s+/g,' ').trim();let s=null;for(const e of document.querySelectorAll('div'))if(/^You have reached this \d+ times/.test(t(e))&&e.getBoundingClientRect().height>1&&(!s||s.contains(e)))s=e;const nav=document.querySelector('[data-ct="lesson-sheet-nav"]');return {up:!!nav&&nav.getBoundingClientRect().height>1,said:s?t(s):null};};
 const T0=Date.UTC(2026,9,1),ME='example_player';
 const pgnOf=(m,w,b,R)=>'[Event "Live Chess"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "'+R+'"]\n\n'+m.split(' ').map((x,i)=>(i%2?'':(i/2+1)+'. ')+x).join(' ')+' '+R;
@@ -193,7 +195,7 @@ async function screenHalf(geo){const T=geo+' ';
   // first lesson of a launch is opened after a second and a half on the list, as a player would who looks for it
   const listed=async(b,grp,re,o)=>{await D.group(b,grp);await b.settle(1500);await D.openRow(b,re,o);};
   // the first visit
-  {const b=await launch('first',{});let c=null,f=null,it=null,err=null,line=null;const op=lesson('Colle System');
+  {const b=await launch('first',{});let c=null,f=null,it=null,ro=null,err=null,line=null;const op=lesson('Colle System');
    try{await listed(b,'Openings',/^Colle System$/);await b.settle(700);c=await read(b);if(process.env.CT_SHOTS)await b.shot('557-ls40-colle-'+geo);
      const k=c.card,fine=!!k&&k.said===COLLE;
      L.say(fine&&/^your games$/i.test(k.head||'')&&k.words.indexOf(k.said)>k.words.indexOf(norm(op.idea))&&k.words.indexOf(norm(op.idea))>=0&&k.words.indexOf(k.said)<k.words.indexOf(norm(op.plans))&&!k.cut&&k.fs>=12&&k.sBox[0]>=k.box[0]&&k.sBox[2]<=k.box[2],'TC-LS40j '+T+'the Colle\'s first card says how his games went: "'+(k&&(k.head+': '+k.said))+'", between its first text and its plan, whole, at '+(k&&k.fs)+' points',k&&{said:k.said,head:k.head,words:k.words.slice(0,220),fs:k.fs,cut:k.cut});
@@ -202,7 +204,9 @@ async function screenHalf(geo){const T=geo+' ';
      if(k&&k.rows.length){await b.page.evaluate((n)=>{const e=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').replace(/\s+/g,' ').trim()===n&&x.getBoundingClientRect().height>1);if(e)e.scrollIntoView({block:'center'});},names[0]);await b.settle(200);await D.tapBtn(b,new RegExp('^'+names[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'),700);line=await read(b);if(process.env.CT_SHOTS)await b.shot('557-ls40-line-'+geo);}
      L.say(!!line&&line.title==='Colle System: '+names[0]&&!!line.card&&line.card.words.includes(norm(op.vars[0].idea))&&!line.card.said,'TC-LS40l '+T+'a tap on the first opens it ("'+(line&&line.title)+'") with its own first card, which has no box',line&&{title:line.title,words:line.card&&line.card.words.slice(0,120)});await shut(b);
      await D.openLesson(b,'Openings',/^French Defense$/);await b.settle(500);f=await read(b);await shut(b);await D.openLesson(b,'Openings',/^Italian Game$/);await b.settle(500);it=await read(b);await shut(b);
+     await D.openLesson(b,'Gambits',/^Englund Gambit: Rosen Trap$/);await b.settle(500);ro=await read(b);if(process.env.CT_SHOTS)await b.shot('557-ls40-rosen-'+geo);await shut(b);
    }catch(e){err=String(e&&e.message||e).slice(0,200);}
+   {const k=ro&&ro.card,g=k&&k.go;L.say(!err&&!!k&&k.said===BOX[2][2]&&!k.cut&&g.h>=43.5&&g.hit&&g.inCard&&(geo!=='se'||g.held)&&(!g.held||g.under<=16),'TC-LS40k '+T+'the Rosen Trap\'s card is longer: its button is '+(g&&g.held?'held at the card\'s foot, '+g.under+' over its edge, so no words show under it':'in its place')+', '+(g&&g.h)+' tall and under the finger',{err,go:g,said:k&&k.said,box:k&&k.box,scroll:k&&k.scroll});}
    L.say(!err&&!!f&&!!f.card&&f.card.words.startsWith('French Defense')&&!f.card.said&&!!it&&!!it.card&&it.card.words.startsWith('Italian Game')&&!it.card.said,'TC-LS40m '+T+'no box on the French (four games) and none on White\'s Italian (ten games, all with Black); their first cards are up',{err,f:f&&f.card&&f.card.words.slice(0,60),it:it&&it.card&&it.card.words.slice(0,60)});
    L.say(b.errs.length===0,'TC-LS40s '+T+'first visit: zero app errors',b.errs.slice(0,3));await b.close();}
   // he has been there before
