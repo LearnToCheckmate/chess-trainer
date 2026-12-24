@@ -25,14 +25,14 @@
 //  TC-HM22i (level, his phone) by hand, one line of fifteen left: Practice starts that line, and played clean the plan says 5/5, 15 of 15 lines and "Level 1 complete!".
 //  TC-HM22j (choose, his phone) "you pick for me" gives the first five sound openings, and to a player who has learned two of them the next five.
 //  TC-HM22k (lock, his phone and 320x568) the three free looks used, the Account sheet's first line says what is locked and that Coach mode and the reviews stay free, whole and at 12 points or more.
-//  TC-HM22l (setup, his phone, also with a game in progress) New game has one line under the Coach mode switch that says what it does, whole, and every row of the sheet is still on the screen.
+//  TC-HM22l (setup, his phone, also with a game in progress, and a computer window of 1280x800) New game has one line under the Coach mode switch that says what it does, whole, and every row of the sheet is still on the screen.
 //  TC-HM22m (setup, must not) at 375x679, 320x568 and 568x320 there is no such line, as there is no room, and the switch's spoken name says it.
 //  TC-HM22z zero app errors.
 // KNOW ITS LIMIT: which lesson comes first for whom is the audit's reading, not this gate's. The seven moments are written into the store; two of the steps between them are played by hand.
 // CT_G579_BLOCKS=lists,pick,steps,learn,level,choose,lock,setup CT_G579_GEOS=kunal761,se run parts of it (never the graded run).
 const L=require('../lib');const D=require('../drive/lesson');const H=require('../drive/home');const P=require('../drive/play');const K=require('../drive/kept');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const BLOCKS=(process.env.CT_G579_BLOCKS||'lists,pick,steps,learn,level,choose,lock,setup').split(','),GEOS=(process.env.CT_G579_GEOS||'kunal761,se').split(',');const on=(k)=>BLOCKS.includes(k);
-const NAME={kunal761:'his phone',se:'320x568',kunal:'375x679',w568h320:'568x320'};
+const NAME={kunal761:'his phone',se:'320x568',kunal:'375x679',w568h320:'568x320',w1280h800:'1280x800'};
 const LIB=(()=>{try{const w={};new Function('window',fs.readFileSync(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js'),'utf8'))(w);const C=w.CTLESSONS;return [].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]);}catch(e){return [];}})();
 const op=(n)=>LIB.find(o=>o.name===n);
 const SRC=(()=>{try{return fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8').split('\n');}catch(e){return [];}})();
@@ -150,7 +150,7 @@ async function lock(geo){const T=NAME[geo]+': ',b=await start(geo,'lock');
     if(w)L.say(!w.cut&&w.hit&&w.pt>=12&&w.l>=0&&w.r<=w.vw&&w.top>=0&&w.b<=w.vh,T+'TC-HM22k it is whole, on the screen and '+w.pt+' points (from '+w.top+' to '+w.b+' of '+w.vh+')',w);
   }catch(e){arm(T+'TC-HM22k ',e);}
   L.say(b.errs.length===0,T+'TC-HM22z the lock: zero app errors',b.errs.slice(0,3));await b.close();}
-async function setup(geo,live){const T=NAME[geo]+(live?', with a game in progress':'')+': ',b=await start(geo,'setup'+(live?'-live':'')),room=geo==='kunal761';
+async function setup(geo,live){const T=NAME[geo]+(live?', with a game in progress':'')+': ',b=await start(geo,'setup'+(live?'-live':'')),wide=geo==='w1280h800',room=wide||geo==='kunal761';
   try{await put(b,{});if(live){await K.clockGame(b,{bot:'Pip'});await b.move('e2','e4',900);await K.goHome(b);await b.settle(400);await b.tile('Play');await b.settle(600);}else await P.states['setup'](b);await b.settle(300);
     const s=await b.page.evaluate(()=>{const sh=document.querySelector('[data-ct="setup-sheet"]'),sw=document.querySelector('[data-ct="setup-coach"]');if(!sh||!sw)return null;const tx=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim(),r1=(x)=>Math.round(x*10)/10;
       const e=[...sh.querySelectorAll('div,span')].find(x=>x.children.length===0&&/^Notes, hints /.test(tx(x))&&x.getBoundingClientRect().height>1),q=sw.getBoundingClientRect(),r=e&&e.getBoundingClientRect();
@@ -160,9 +160,9 @@ async function setup(geo,live){const T=NAME[geo]+(live?', with a game in progres
     await b.shot('557-hm22-setup-'+geo+(live?'-live':''));
     if(room)L.say(!!s&&(s.t===LONG||s.t===SHORT)&&!!s.line&&!s.line.cut&&s.line.pt>=12&&s.line.t>=s.sw.b-0.5&&s.line.t<=s.sw.b+8&&s.line.l>=0&&s.line.r<=s.vw+0.5&&(!live||s.resume),T+'TC-HM22l under the Coach mode switch New game says "'+(s&&s.t)+'", whole, '+(s&&s.line&&s.line.pt)+' points',s);
     else L.say(!!s&&s.t===''&&/^Coach mode: notes, hints, takebacks and the engine's view while you play$/.test(s.say),T+'TC-HM22m (must not) New game has no line under the switch, whose spoken name is "'+(s&&s.say)+'"',s);
-    L.say(!!s&&s.rows>=6&&s.off.length===0&&s.start&&s.scroll===0,T+'TC-HM22'+(room?'l':'m')+' every row of the sheet is on the screen at rest ('+(s&&s.rows)+' rows'+(s&&s.off.length?', NOT: '+s.off.join(', '):'')+') and Start game is under the finger',s);
+    L.say(!!s&&s.rows>=(wide?2:6)&&s.off.length===0&&s.start&&s.scroll===0,T+'TC-HM22'+(room?'l':'m')+' every row of the sheet is on the screen at rest ('+(s&&s.rows)+' rows'+(s&&s.off.length?', NOT: '+s.off.join(', '):'')+') and Start game is under the finger',s);
   }catch(e){arm(T+'TC-HM22l ',e);}
   L.say(b.errs.length===0,T+'TC-HM22z New game: zero app errors',b.errs.slice(0,3));await b.close();}
 
 L.run(async()=>{if(on('lists'))lists();const his1=GEOS.includes('kunal761');if(on('pick')&&his1)await pick();if(on('steps'))for(const g of GEOS)await steps(g);if(on('learn')&&his1)await learn();if(on('level')&&his1)await level();if(on('choose')&&his1)await choose();if(on('lock'))for(const g of GEOS)await lock(g);
-  if(on('setup')){if(his1){await setup('kunal761');await setup('kunal761',true);}for(const g of ['kunal','se','w568h320'])if(!process.env.CT_G579_GEOS||GEOS.includes(g))await setup(g);}},'579-the-coach-picks-by-level-and-the-plan-says-its-rule');
+  if(on('setup')){if(his1){await setup('kunal761');await setup('kunal761',true);}for(const g of ['w1280h800','kunal','se','w568h320'])if(!process.env.CT_G579_GEOS||GEOS.includes(g))await setup(g);}},'579-the-coach-picks-by-level-and-the-plan-says-its-rule');
